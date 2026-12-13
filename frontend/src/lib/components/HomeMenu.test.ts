@@ -13,10 +13,11 @@ describe("HomeMenu", () => {
     );
   });
 
-  it("shows learning as coming soon, not as a link", () => {
+  it("links to the learning path", () => {
     render(HomeMenu);
-    expect(screen.getByText("Aprender a jugar")).toBeTruthy();
-    expect(screen.queryByRole("link", { name: /Aprender a jugar/ })).toBeNull();
-    expect(screen.getByText("Próximamente")).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Aprender a jugar/ }).getAttribute("href")).toBe(
+      "/learn",
+    );
+    expect(screen.queryByText("Próximamente")).toBeNull();
   });
 });
