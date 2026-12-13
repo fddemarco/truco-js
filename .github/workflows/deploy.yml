@@ -24,8 +24,11 @@ jobs:
   deploy:
     name: Deploy (${{ github.ref == 'refs/heads/main' && 'production' || 'preview' }})
     needs: checks
-    # Fork PRs get no OIDC token, so they stop after the checks.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    # Fork PRs get no OIDC token, so they stop after the checks. Until infra/bootstrap
+    # is applied the variables are unset, and deploys are skipped instead of failing.
+    if: >-
+      vars.VERCEL_PROJECT_ID != '' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     permissions:
       contents: read
