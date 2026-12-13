@@ -1,5 +1,5 @@
 /**
- * The player on this device: name, character, sound, keys and new-game scoring, kept in
+ * The player on this device: name, character, sound, keys, control scheme and new-game scoring, kept in
  * localStorage.
  * Storage can be missing or blocked (private mode): the profile then lives for the session.
  */
@@ -12,6 +12,7 @@ import {
   type Bindings,
   type KeyChoice,
 } from "$lib/keys";
+import { DEFAULT_SCHEME, isControlScheme, type ControlScheme } from "$lib/controls";
 import { DEFAULT_SCORING, parseScoring, type ScoringPrefs } from "$lib/scoring";
 
 export interface Profile {
@@ -23,6 +24,8 @@ export interface Profile {
   /** Key bindings: a preset, or "custom" with `customKeys`. */
   keys: KeyChoice;
   customKeys: Partial<Bindings>;
+  /** On a desktop: keyboard first (keys, hover menus) or mouse first (visible buttons). */
+  controls: ControlScheme;
   /** New games start with this partido length and canto points (the setup's Puntos tab). */
   scoring: ScoringPrefs;
 }
@@ -36,6 +39,7 @@ export const DEFAULT_PROFILE: Profile = {
   muted: false,
   keys: DEFAULT_PRESET,
   customKeys: {},
+  controls: DEFAULT_SCHEME,
   scoring: DEFAULT_SCORING,
 };
 
@@ -62,6 +66,7 @@ export function parseProfile(raw: string | null): Profile {
         ? (data.keys as KeyChoice)
         : DEFAULT_PROFILE.keys,
     customKeys: parseKeys(data.customKeys),
+    controls: isControlScheme(data.controls) ? data.controls : DEFAULT_PROFILE.controls,
     scoring: parseScoring(data.scoring),
   };
 }

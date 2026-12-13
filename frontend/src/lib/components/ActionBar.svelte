@@ -3,7 +3,7 @@
   import { SENA_NAMES } from "$lib/avatar/avatar";
   import type { GameAction } from "$lib/api/client";
   import { LEAVE, LOUD } from "$lib/animation";
-  import { actionLabel, buttonActions } from "$lib/game";
+  import { actionLabel, ANSWER_KINDS, buttonActions } from "$lib/game";
   import { t } from "$lib/i18n.svelte";
   import { keyHint } from "$lib/keys";
   import { bindings } from "$lib/profile.svelte";
@@ -13,22 +13,30 @@
     onAct: (action: GameAction) => void;
     /** The viewer's real tanto, offered first when declaring. */
     tanto?: number | null;
+    /**
+     * hover: answers in sight, cantos and other moves in menus that open on hover (keyboard
+     * first). open: every move a visible button (mouse first). answers: only what answers the
+     * table (the phone's dock). sheet: only the optional moves, as large touch buttons (the
+     * phone's cantos panel).
+     */
+    layout?: "hover" | "open" | "answers" | "sheet";
   }
 
-  let { actions, onAct, tanto = null }: Props = $props();
+  let { actions, onAct, tanto = null, layout = "hover" }: Props = $props();
 
   // Keys are not shown on the buttons ("how to play" lists them), only told to screen readers.
   const keys = $derived(bindings());
 
-  const ANSWERS = new Set(["quiero", "no_quiero", "son_buenas", "aceptar_perdon"]);
   const buttons = $derived(buttonActions(actions));
   const declarations = $derived(actions.filter((a) => a.kind === "declarar"));
   // While declaring, Son buenas sits with the numbers.
   const answers = $derived(
-    buttons.filter((a) => ANSWERS.has(a.kind) && !(declarations.length && a.kind === "son_buenas")),
+    buttons.filter(
+      (a) => ANSWER_KINDS.has(a.kind) && !(declarations.length && a.kind === "son_buenas"),
+    ),
   );
   const cantos = $derived(buttons.filter((a) => LOUD.has(a.kind)));
-  const others = $derived(buttons.filter((a) => !ANSWERS.has(a.kind) && !LOUD.has(a.kind)));
+  const others = $derived(buttons.filter((a) => !ANSWER_KINDS.has(a.kind) && !LOUD.has(a.kind)));
   const strictSenas = $derived(actions.filter((a) => a.kind === "sena"));
 
   // Declaring: the real tanto first, then Son buenas; any other number (a farol, open to
@@ -53,6 +61,22 @@
   </button>
 {/snippet}
 
+{#snippet big(a: GameAction, tone: string)}
+  <button
+    class="rounded-xl px-3 py-3 text-base font-extrabold shadow-md active:scale-95 {tone}"
+    aria-label={actionLabel(a)}
+    onclick={() => onAct(a)}
+  >
+    {actionLabel(a)}
+  </button>
+{/snippet}
+
+{#snippet senaChip(a: GameAction, tone: string)}
+  <button class="rounded-full px-3 py-1.5 font-bold shadow-md {tone}" onclick={() => onAct(a)}
+    >{a.sena ? SENA_NAMES[a.sena] : ""}</button
+  >
+{/snippet}
+
 <!-- A menu that opens upwards on hover (or keyboard focus): the table stays uncluttered. -->
 {#snippet menu(label: string, tone: string, body: Snippet)}
   <div class="group relative">
@@ -71,8 +95,16 @@
   </div>
 {/snippet}
 
-<div class="flex flex-col items-end gap-2" data-testid="actions">
-  {#if declarations.length}
+<div
+  class="flex flex-col gap-2 {layout === 'sheet'
+    ? 'items-stretch'
+    : layout === 'answers'
+      ? 'items-center'
+      : 'items-end'}"
+  data-testid="actions"
+  data-layout={layout}
+>
+  {#if declarations.length && layout !== "sheet"}
     <div
       class="flex flex-col items-end gap-2 rounded-xl bg-slate-950/75 p-2 shadow-xl"
       role="group"
@@ -113,8 +145,12 @@
       {/if}
     </div>
   {/if}
-  {#if answers.length}
-    <div class="flex flex-wrap justify-end gap-2" role="group" aria-label={t("game.answers")}>
+  {#if answers.length && layout !== "sheet"}
+    <div
+      class="flex flex-wrap gap-2 {layout === 'answers' ? 'justify-center' : 'justify-end'}"
+      role="group"
+      aria-label={t("game.answers")}
+    >
       {#each answers as a (a.kind)}
         {@render chip(
           a,
@@ -125,55 +161,128 @@
       {/each}
     </div>
   {/if}
-  <div class="flex items-end gap-2">
+  {#if layout === "hover"}
+    <div class="flex items-end gap-2">
+      {#if others.length || strictSenas.length}
+        {#snippet more()}
+          <div
+            class="flex flex-col items-end gap-1.5 rounded-xl bg-slate-950/80 p-2 shadow-xl"
+            role="group"
+            aria-label={t("game.other")}
+          >
+            {#each others as a (a.kind)}
+              {@render chip(
+                a,
+                LEAVE.has(a.kind)
+                  ? "bg-white/90 text-red-800 text-xs"
+                  : "bg-white/90 text-slate-800 text-xs",
+              )}
+            {/each}
+            {#if strictSenas.length}
+              <select
+                class="rounded-full border-0 bg-white/90 px-3 py-1 text-xs font-semibold"
+                aria-label={t("game.senaPick")}
+                onchange={(e) => {
+                  const a = strictSenas.find((s) => s.sena === e.currentTarget.value);
+                  if (a) onAct(a);
+                  e.currentTarget.value = "";
+                }}
+              >
+                <option value="">{t("game.senaPick")}</option>
+                {#each strictSenas as a (a.sena)}
+                  <option value={a.sena}>{a.sena ? SENA_NAMES[a.sena] : ""}</option>
+                {/each}
+              </select>
+            {/if}
+          </div>
+        {/snippet}
+        {@render menu(t("game.other"), "bg-white/85 text-slate-800", more)}
+      {/if}
+      {#if cantos.length}
+        {#snippet sing()}
+          <div
+            class="flex flex-col items-end gap-1.5 rounded-xl bg-slate-950/80 p-2 shadow-xl"
+            role="group"
+            aria-label={t("game.cantos")}
+          >
+            {#each cantos as a (a.kind)}
+              {@render chip(a, "bg-amber-400 text-amber-950 ring-2 ring-amber-200")}
+            {/each}
+          </div>
+        {/snippet}
+        {@render menu(t("game.cantos"), "bg-amber-400 text-amber-950 ring-2 ring-amber-200", sing)}
+      {/if}
+    </div>
+  {:else if layout === "open"}
+    <!-- Mouse first: nothing hides behind a hover. -->
+    {#if cantos.length}
+      <div class="flex flex-wrap justify-end gap-2" role="group" aria-label={t("game.cantos")}>
+        {#each cantos as a (a.kind)}
+          {@render chip(a, "bg-amber-400 text-amber-950 ring-2 ring-amber-200")}
+        {/each}
+      </div>
+    {/if}
     {#if others.length || strictSenas.length}
-      {#snippet more()}
-        <div
-          class="flex flex-col items-end gap-1.5 rounded-xl bg-slate-950/80 p-2 shadow-xl"
-          role="group"
-          aria-label={t("game.other")}
-        >
+      <div class="flex flex-wrap justify-end gap-1.5" role="group" aria-label={t("game.other")}>
+        {#each others as a (a.kind)}
+          {@render chip(
+            a,
+            LEAVE.has(a.kind)
+              ? "bg-white/90 text-red-800 text-xs"
+              : "bg-white/90 text-slate-800 text-xs",
+          )}
+        {/each}
+        {#each strictSenas as a (a.sena)}
+          {@render senaChip(a, "bg-sky-100 text-sky-900 text-xs")}
+        {/each}
+      </div>
+    {/if}
+  {:else if layout === "sheet"}
+    <!-- The phone's cantos panel: large buttons, the cantos first. -->
+    {#if cantos.length}
+      <section role="group" aria-label={t("game.cantos")}>
+        <h3 class="mb-1.5 text-xs font-bold tracking-wide text-amber-200/80 uppercase">
+          {t("game.cantos")}
+        </h3>
+        <div class="grid grid-cols-2 gap-2">
+          {#each cantos as a (a.kind)}
+            {@render big(a, "bg-amber-400 text-amber-950 ring-2 ring-amber-200")}
+          {/each}
+        </div>
+      </section>
+    {/if}
+    {#if others.length}
+      <section role="group" aria-label={t("game.other")}>
+        <h3 class="mb-1.5 text-xs font-bold tracking-wide text-amber-200/80 uppercase">
+          {t("game.other")}
+        </h3>
+        <div class="grid grid-cols-2 gap-2">
           {#each others as a (a.kind)}
-            {@render chip(
+            {@render big(
               a,
-              LEAVE.has(a.kind)
-                ? "bg-white/90 text-red-800 text-xs"
-                : "bg-white/90 text-slate-800 text-xs",
+              // Stone, not white: the table theme darkens white.
+              LEAVE.has(a.kind) ? "bg-stone-200 text-red-800" : "bg-stone-200 text-stone-900",
             )}
           {/each}
-          {#if strictSenas.length}
-            <select
-              class="rounded-full border-0 bg-white/90 px-3 py-1 text-xs font-semibold"
-              aria-label={t("game.senaPick")}
-              onchange={(e) => {
-                const a = strictSenas.find((s) => s.sena === e.currentTarget.value);
-                if (a) onAct(a);
-                e.currentTarget.value = "";
-              }}
-            >
-              <option value="">{t("game.senaPick")}</option>
-              {#each strictSenas as a (a.sena)}
-                <option value={a.sena}>{a.sena ? SENA_NAMES[a.sena] : ""}</option>
-              {/each}
-            </select>
-          {/if}
         </div>
-      {/snippet}
-      {@render menu(t("game.other"), "bg-white/85 text-slate-800", more)}
+      </section>
     {/if}
-    {#if cantos.length}
-      {#snippet sing()}
-        <div
-          class="flex flex-col items-end gap-1.5 rounded-xl bg-slate-950/80 p-2 shadow-xl"
-          role="group"
-          aria-label={t("game.cantos")}
-        >
-          {#each cantos as a (a.kind)}
-            {@render chip(a, "bg-amber-400 text-amber-950 ring-2 ring-amber-200")}
+    {#if strictSenas.length}
+      <section role="group" aria-label={t("game.senaPick")}>
+        <h3 class="mb-1.5 text-xs font-bold tracking-wide text-amber-200/80 uppercase">
+          {t("game.senaPick")}
+        </h3>
+        <div class="grid grid-cols-2 gap-2">
+          {#each strictSenas as a (a.sena)}
+            {@render senaChip(a, "rounded-xl bg-sky-100 py-3 text-sm text-sky-900")}
           {/each}
         </div>
-      {/snippet}
-      {@render menu(t("game.cantos"), "bg-amber-400 text-amber-950 ring-2 ring-amber-200", sing)}
+      </section>
     {/if}
-  </div>
+    {#if !cantos.length && !others.length && !strictSenas.length}
+      <p class="py-4 text-center text-sm text-amber-100/70" data-testid="no-cantos">
+        {t("touch.noCantos")}
+      </p>
+    {/if}
+  {/if}
 </div>
