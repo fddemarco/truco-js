@@ -1,0 +1,352 @@
+<script lang="ts">
+  import { marked } from "marked";
+  import Avatar from "$lib/components/Avatar.svelte";
+  import PlayingCard from "$lib/components/PlayingCard.svelte";
+  import { SENA_NAMES } from "$lib/avatar/avatar";
+  import { cardName } from "$lib/cards";
+  import { i18n, t, type MessageKey } from "$lib/i18n.svelte";
+  import { expected, isQuestion, isRight, optionsFor, type Option } from "$lib/tutorial/lesson";
+  import { LEVELS, type Level, type Text, type Who } from "$lib/tutorial/levels";
+  import { startPractice } from "$lib/tutorial/practice";
+  import { completeLevel, stars } from "$lib/tutorial/progress.svelte";
+  import { card, cards } from "$lib/tutorial/truco";
+  import TutorialStat from "./TutorialStat.svelte";
+
+  /**
+   * Plays one level: a step at a time, questions answered on the spot (a tap on an option, or a
+   * number), with the explanation right after. At the end: the score, a practice game against
+   * bots and the next level.
+   */
+  let { level }: { level: Level } = $props();
+
+  let index = $state(0);
+  let answer = $state<string | null>(null); // the option id or number given for this step
+  let typed = $state<number | string>("");
+  let correct = $state(0);
+  let finished = $state(false);
+  let starting = $state(false);
+  let practiceError = $state<string | null>(null);
+
+  const step = $derived(level.steps[index]);
+  const options = $derived(optionsFor(step));
+  const right = $derived(expected(step));
+  const questions = $derived(level.steps.filter(isQuestion).length);
+  const ok = $derived(answer !== null && isRight(step, answer));
+  const number = $derived(LEVELS.indexOf(level) + 1);
+  const next = $derived(LEVELS[LEVELS.indexOf(level) + 1]);
+
+  const tr = (text: Text) => text[i18n.locale];
+  const md = (text: Text) => marked.parseInline(tr(text)) as string;
+  const WHO: Record<Who, MessageKey> = {
+    you: "learn.you",
+    partner: "learn.partner",
+    rival: "learn.rival",
+  };
+
+  function label(o: Option): string {
+    if (o.kind === "card") return cardName(o.card.number, o.card.suit);
+    if (o.kind === "text") return tr(o.text);
+    return t(`learn.${o.key}` as MessageKey);
+  }
+  const rightLabel = $derived.by(() => {
+    const o = options.find((x) => x.id === right);
+    return o ? label(o) : (right ?? "");
+  });
+
+  function give(given: string | number) {
+    const value = String(given ?? "").trim();
+    if (answer !== null || !value) return;
+    answer = value;
+    if (isRight(step, answer)) correct++;
+  }
+
+  function advance() {
+    if (index + 1 < level.steps.length) {
+      index++;
+      answer = null;
+      typed = "";
+      return;
+    }
+    finished = true;
+    completeLevel(level.id, correct, questions);
+  }
+
+  function restart() {
+    index = 0;
+    answer = null;
+    typed = "";
+    correct = 0;
+    finished = false;
+  }
+
+  async function practice() {
+    starting = true;
+    practiceError = await startPractice(level.practice.format, level.practice.mode, level.id);
+    starting = false;
+  }
+
+  function onkeydown(e: KeyboardEvent) {
+    if (e.key !== "Enter" || finished || e.target instanceof HTMLInputElement) return;
+    if (step.kind === "info" || answer !== null) {
+      e.preventDefault();
+      advance();
+    }
+  }
+
+  const tableName = $derived(
+    level.practice.format === "pica_pica" ? t("learn.table.1v1") : t("learn.table.3v3"),
+  );
+</script>
+
+<svelte:window {onkeydown} />
+
+{#snippet hand(codes: string, small = false)}
+  <div class="flex flex-wrap justify-center gap-2">
+    {#each cards(codes) as c, i (i)}
+      <PlayingCard
+        number={c.number}
+        suit={c.suit}
+        class={small ? "w-14 sm:w-16" : "w-16 sm:w-20"}
+      />
+    {/each}
+  </div>
+{/snippet}
+
+{#snippet plays(list: [Who, string][])}
+  <div class="flex flex-wrap justify-center gap-3">
+    {#each list as [who, code], i (i)}
+      {@const c = card(code)}
+      <figure class="flex flex-col items-center gap-1">
+        <PlayingCard number={c.number} suit={c.suit} class="w-14 sm:w-20" />
+        <figcaption
+          class="rounded-full px-2 text-xs font-semibold {who === 'rival'
+            ? 'bg-red-900/50 text-red-100'
+            : 'bg-emerald-900/60 text-emerald-100'}"
+        >
+          {t(WHO[who])}
+        </figcaption>
+      </figure>
+    {/each}
+  </div>
+{/snippet}
+
+<section class="theme-table table-panel mx-auto max-w-3xl space-y-4 rounded-2xl p-4 sm:p-6">
+  <header class="space-y-2">
+    <div class="flex items-center justify-between gap-3 text-xs font-semibold text-amber-100/70">
+      <a href="/learn" class="rounded px-1 hover:text-amber-50">← {t("learn.backToPath")}</a>
+      <span
+        >{t("learn.level", { n: number })} · {t(`learn.table.${level.table}` as MessageKey)}</span
+      >
+    </div>
+    <h1 class="text-2xl font-black text-amber-200">{tr(level.title)}</h1>
+    {#if !finished}
+      <div
+        class="h-1.5 overflow-hidden rounded-full bg-black/30"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={level.steps.length}
+        aria-valuenow={index + 1}
+        aria-label={t("learn.step", { n: index + 1, total: level.steps.length })}
+      >
+        <div
+          class="h-full rounded-full bg-amber-400 transition-all"
+          style="width: {((index + 1) / level.steps.length) * 100}%"
+        ></div>
+      </div>
+    {/if}
+  </header>
+
+  {#if finished}
+    {@const result = { correct, total: questions }}
+    <div class="space-y-4 py-4 text-center" data-testid="lesson-done">
+      <p class="text-4xl text-amber-300" aria-hidden="true">
+        {"★".repeat(stars(result))}{"☆".repeat(3 - stars(result))}
+      </p>
+      <h2 class="text-xl font-bold">{t("learn.finished")}</h2>
+      <p class="text-amber-100/80">{t("learn.score", result)}</p>
+      <div class="flex flex-col items-center gap-2 sm:flex-row sm:justify-center">
+        <button type="button" class="btn btn-primary" disabled={starting} onclick={practice}>
+          {t("learn.practice")}
+        </button>
+        {#if next}
+          <a class="btn" href="/learn/{next.id}">{t("learn.nextLevel")}</a>
+        {:else}
+          <a class="btn" href="/learn">{t("learn.backToPath")}</a>
+        {/if}
+        <button type="button" class="btn" onclick={restart}>{t("learn.replay")}</button>
+      </div>
+      <p class="text-xs text-amber-100/60">
+        {t("learn.practiceHint", {
+          table: tableName,
+          mode: t(`learn.mode.${level.practice.mode}` as MessageKey),
+        })}
+      </p>
+      {#if practiceError}<p class="text-sm text-red-600">{practiceError}</p>{/if}
+    </div>
+  {:else}
+    {#key index}
+      <div class="space-y-4" data-testid="lesson-step" data-kind={step.kind}>
+        {#if step.kind === "info"}
+          <h2 class="text-lg font-bold">{tr(step.title)}</h2>
+          <p class="leading-relaxed text-amber-50/90">{@html md(step.body)}</p>
+          {#if step.cards}<div class="felt-inset rounded-xl p-3">
+              {@render hand(step.cards, true)}
+            </div>{/if}
+        {:else if step.kind === "ronda"}
+          <h2 class="text-lg font-bold">{step.prompt ? tr(step.prompt) : t("learn.whoWins")}</h2>
+          <div class="felt-inset rounded-xl p-3">{@render plays(step.plays)}</div>
+        {:else if step.kind === "mano"}
+          <h2 class="text-lg font-bold">{t("learn.whoTakesMano")}</h2>
+          <div class="felt-inset space-y-2 rounded-xl p-3">
+            <ol class="grid grid-cols-3 gap-2 text-center">
+              {#each step.rondas as r, i (i)}
+                <li class="rounded-lg bg-black/30 p-2">
+                  <span class="block text-xs text-amber-100/70"
+                    >{t("learn.ronda", { n: i + 1 })}</span
+                  >
+                  <span class="font-bold">{t(r === "parda" ? "learn.parda" : WHO[r])}</span>
+                </li>
+              {/each}
+            </ol>
+            <p class="text-center text-sm text-amber-100/80">
+              {t("learn.isMano", { who: t(WHO[step.mano]) })}
+            </p>
+          </div>
+        {:else if step.kind === "tanto"}
+          <h2 class="text-lg font-bold">{t("learn.tantoPrompt")}</h2>
+          <div class="felt-inset rounded-xl p-3">{@render hand(step.hand)}</div>
+        {:else if step.kind === "envido"}
+          <h2 class="text-lg font-bold">{t("learn.envidoPrompt")}</h2>
+          <div class="felt-inset rounded-xl p-4 text-center">
+            <p class="text-xl font-black text-amber-200">
+              {step.chain.map((c) => c.replace("_", " ")).join(" – ")}:
+              {t(step.querido ? "learn.querido" : "learn.noQuerido")}
+            </p>
+            {#if step.scores}
+              <p class="mt-1 text-sm text-amber-100/80">
+                {t("learn.scores", { w: step.scores[0], l: step.scores[1] })}
+              </p>
+            {/if}
+          </div>
+        {:else if step.kind === "choice"}
+          <h2 class="text-lg font-bold">{tr(step.prompt)}</h2>
+          {#if step.table || (step.hand && !step.cardOptions)}
+            <div class="felt-inset space-y-3 rounded-xl p-3">
+              {#if step.table}
+                <p class="text-center text-xs font-semibold text-amber-100/70">
+                  {t("learn.onTable")}
+                </p>
+                {@render plays(step.table)}
+              {/if}
+              {#if step.hand && !step.cardOptions}
+                <p class="text-center text-xs font-semibold text-amber-100/70">
+                  {t("learn.yourHand")}
+                </p>
+                {@render hand(step.hand, true)}
+              {/if}
+            </div>
+          {/if}
+        {/if}
+
+        {#if step.kind !== "ronda" && "sena" in step && step.sena}
+          <div class="flex justify-center">
+            <Avatar
+              character={0}
+              sena={step.sena}
+              label={step.kind === "info" ? SENA_NAMES[step.sena] : "?"}
+              class="w-40"
+            />
+          </div>
+        {/if}
+        {#if step.kind === "info" && step.stat}<TutorialStat stat={step.stat} />{/if}
+
+        {#if options.length}
+          <div
+            class="flex flex-wrap justify-center gap-2"
+            role="group"
+            aria-label={t("learn.check")}
+          >
+            {#each options as o (o.id)}
+              {@const state =
+                answer === null ? "" : o.id === right ? "right" : o.id === answer ? "wrong" : "dim"}
+              <button
+                type="button"
+                class="rounded-xl border-2 transition focus-visible:outline-2 focus-visible:outline-amber-300 disabled:cursor-default
+                  {o.kind === 'card' ? 'p-1' : 'min-h-11 px-4 py-2 font-semibold'}
+                  {state === 'right'
+                  ? 'border-emerald-400 bg-emerald-900/50'
+                  : state === 'wrong'
+                    ? 'border-red-400 bg-red-900/40'
+                    : state === 'dim'
+                      ? 'border-transparent opacity-50'
+                      : 'border-amber-100/20 bg-black/25 hover:-translate-y-0.5 hover:border-amber-300'}"
+                disabled={answer !== null}
+                aria-label={label(o)}
+                onclick={() => give(o.id)}
+              >
+                {#if o.kind === "card"}
+                  <PlayingCard number={o.card.number} suit={o.card.suit} class="w-16 sm:w-20" />
+                {:else}
+                  {label(o)}
+                {/if}
+              </button>
+            {/each}
+          </div>
+        {:else if step.kind === "tanto" || step.kind === "envido"}
+          <form
+            class="flex justify-center gap-2"
+            onsubmit={(e) => {
+              e.preventDefault();
+              if (answer === null) give(typed);
+              else advance();
+            }}
+          >
+            <input
+              class="input w-24 text-center text-lg font-bold"
+              type="number"
+              inputmode="numeric"
+              min="0"
+              max="33"
+              aria-label={step.kind === "tanto" ? t("learn.stat.tanto") : t("learn.points")}
+              bind:value={typed}
+              disabled={answer !== null}
+            />
+            {#if answer === null}
+              <button
+                type="submit"
+                class="btn btn-primary"
+                disabled={typed === "" || typed === null}>{t("learn.check")}</button
+              >
+            {/if}
+          </form>
+        {/if}
+
+        {#if answer !== null}
+          <div
+            class="rounded-xl border p-3 text-sm {ok
+              ? 'border-emerald-400/50 bg-emerald-900/30'
+              : 'border-red-400/50 bg-red-900/30'}"
+            role="status"
+          >
+            <p class="font-bold">
+              {ok ? t("learn.correct") : t("learn.wrong")}
+              {#if !ok}{t("learn.answerWas", { answer: rightLabel })}{/if}
+            </p>
+            {#if "explain" in step && step.explain}<p class="mt-1">{@html md(step.explain)}</p>{/if}
+          </div>
+        {/if}
+      </div>
+    {/key}
+
+    <div class="flex items-center justify-between gap-3 pt-2">
+      <span class="text-xs text-amber-100/60">
+        {t("learn.step", { n: index + 1, total: level.steps.length })}
+      </span>
+      {#if step.kind === "info" || answer !== null}
+        <button type="button" class="btn btn-primary min-h-11 px-6" onclick={advance}>
+          {t("learn.continue")} →
+        </button>
+      {/if}
+    </div>
+  {/if}
+</section>

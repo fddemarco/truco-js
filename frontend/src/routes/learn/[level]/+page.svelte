@@ -1,0 +1,17 @@
+<script lang="ts">
+  import { page } from "$app/state";
+  import Lesson from "$lib/components/tutorial/Lesson.svelte";
+  import { t } from "$lib/i18n.svelte";
+  import { levelById } from "$lib/tutorial/levels";
+
+  const level = $derived(levelById(page.params.level ?? ""));
+</script>
+
+{#if level}
+  <!-- A new level starts from its first step. -->
+  {#key level.id}<Lesson {level} />{/key}
+{:else}
+  <p class="card">
+    {t("learn.notFound")} <a class="underline" href="/learn">{t("learn.backToPath")}</a>
+  </p>
+{/if}

@@ -26,7 +26,6 @@ export const HOME_ENTRIES: MenuEntry[] = [
     icon: "learn",
     title: "home.learn",
     hint: "home.learnHint",
-    soon: true,
   },
   { id: "rules", href: "/rules", icon: "book", title: "home.rules", hint: "home.rulesHint" },
   {

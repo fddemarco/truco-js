@@ -1,0 +1,237 @@
+<script lang="ts">
+  import { onMount } from "svelte";
+  import { api } from "$lib/api/client";
+  import { i18n, t } from "$lib/i18n.svelte";
+  import type { StatKey } from "$lib/tutorial/levels";
+  import {
+    bluffBreakEven,
+    breakEven,
+    DECK,
+    envidoPoints,
+    isBrava,
+    pAnyDealt,
+    pHandHas,
+    pTantoAtLeast,
+    rank,
+    tantoDistribution,
+    trucoPoints,
+    type EnvidoCall,
+  } from "$lib/tutorial/truco";
+
+  let { stat }: { stat: StatKey } = $props();
+
+  const pct = (p: number, digits = 1) =>
+    `${(p * 100).toLocaleString(i18n.locale, { maximumFractionDigits: digits })} %`;
+
+  // Exact over the 9,880 hands; computed once, only by the steps that show it.
+  const dist = $derived(
+    stat === "tantoChart" || stat === "tantoTable" ? tantoDistribution() : null,
+  );
+  const maxShare = $derived(dist ? Math.max(...dist.values()) : 1);
+  const mean = $derived(dist ? [...dist].reduce((sum, [k, v]) => sum + k * v, 0) : 0);
+
+  const chainName = (chain: EnvidoCall[]) =>
+    chain
+      .map((c) => c.replace("_", " "))
+      .join(" – ")
+      .replace(/^./, (x) => x.toUpperCase());
+  const ENVIDO_ROWS: EnvidoCall[][] = [
+    ["envido"],
+    ["real_envido"],
+    ["envido", "envido"],
+    ["envido", "real_envido"],
+    ["envido", "envido", "real_envido"],
+  ];
+  const TRUCO_ROWS = [
+    ["Truco", trucoPoints("truco", true), trucoPoints("truco", false)],
+    ["Retruco", trucoPoints("retruco", true), trucoPoints("retruco", false)],
+    ["Vale cuatro", trucoPoints("vale_cuatro", true), trucoPoints("vale_cuatro", false)],
+  ] as const;
+  // The mano's worth before each bluff: 1 with no truco, then the level already querido.
+  const BLUFF_ROWS = [
+    ["Truco", trucoPoints("truco", true), trucoPoints("truco", false), trucoPoints(null, true)],
+    [
+      "Retruco",
+      trucoPoints("retruco", true),
+      trucoPoints("retruco", false),
+      trucoPoints("truco", true),
+    ],
+    [
+      "Vale cuatro",
+      trucoPoints("vale_cuatro", true),
+      trucoPoints("vale_cuatro", false),
+      trucoPoints("retruco", true),
+    ],
+  ] as const;
+
+  const threeOrBetter = rank({ number: 3, suit: "oro" });
+  const cardOdds = $derived(
+    stat === "cardOdds"
+      ? ([
+          ["learn.stat.specific", 3 / DECK.length],
+          ["learn.stat.brava", pHandHas(isBrava)],
+          ["learn.stat.threeOrBetter", pHandHas((c) => rank(c) >= threeOrBetter)],
+          ["learn.stat.pair", dist ? 0 : pTantoAtLeast(tantoDistribution(), 20)],
+          ["learn.stat.anchoDealt1v1", pAnyDealt(1, 6)],
+          ["learn.stat.anchoDealt3v3", pAnyDealt(1, 18)],
+        ] as const)
+      : [],
+  );
+
+  // Simulated win rates (experiments/win_rates.py), if this server has them.
+  type Row = { tanto: number; picaPica?: number; redonda?: number };
+  let rates = $state<Row[] | null>(null);
+  let loading = $state(false);
+  onMount(async () => {
+    if (stat !== "winRates") return;
+    loading = true;
+    const byTanto = new Map<number, Row>();
+    for (const format of ["pica_pica", "redonda"] as const) {
+      const { data } = await api
+        .GET("/api/analytics/win-rates", {
+          params: { query: { format, canto: "envido", limit: 100 } },
+        })
+        .catch(() => ({ data: undefined }));
+      for (const item of data?.items ?? []) {
+        if (item.tanto === null) continue;
+        const row = byTanto.get(item.tanto) ?? { tanto: item.tanto };
+        row[format === "pica_pica" ? "picaPica" : "redonda"] = item.strength;
+        byTanto.set(item.tanto, row);
+      }
+    }
+    rates = [...byTanto.values()].sort((a, b) => b.tanto - a.tanto);
+    loading = false;
+  });
+</script>
+
+<div class="text-sm" data-testid="stat-{stat}">
+  {#if stat === "tantoChart" && dist}
+    <!-- One series: a single amber, the bars' height is the share of hands. -->
+    <div class="felt-inset rounded-xl p-3">
+      <div class="flex h-40 items-end gap-[2px]" role="img" aria-label={t("learn.stat.share")}>
+        {#each [...dist] as [tanto, share] (tanto)}
+          <div
+            class="group relative flex h-full flex-1 flex-col justify-end"
+            title="{tanto}: {pct(share)}"
+          >
+            <div
+              class="rounded-t-[4px] bg-amber-300 group-hover:bg-amber-200"
+              style="height: {(share / maxShare) * 100}%"
+            ></div>
+          </div>
+        {/each}
+      </div>
+      <div class="mt-1 flex gap-[2px] text-[0.6rem] text-amber-100/70">
+        {#each [...dist] as [tanto] (tanto)}
+          <span class="flex-1 text-center">{tanto % 5 === 0 || tanto === 33 ? tanto : ""}</span>
+        {/each}
+      </div>
+    </div>
+    <p class="mt-2 text-amber-100/80">
+      {t("learn.stat.mean", { mean: mean.toFixed(1), pair: pct(pTantoAtLeast(dist, 20)) })}
+    </p>
+  {:else if stat === "tantoTable" && dist}
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{t("learn.stat.atLeast")}</th>
+          <th>{t("learn.stat.oneHand")}</th>
+          <th>{t("learn.stat.threeHands")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {#each [33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 20, 7] as min (min)}
+          {@const p = pTantoAtLeast(dist, min)}
+          <tr>
+            <td class="font-semibold">{min}</td>
+            <td>{pct(p)}</td>
+            <td>{pct(1 - (1 - p) ** 3)}</td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+  {:else if stat === "cardOdds"}
+    <table class="table">
+      <thead>
+        <tr><th>{t("learn.stat.event")}</th><th>{t("learn.stat.chance")}</th></tr>
+      </thead>
+      <tbody>
+        {#each cardOdds as [key, p] (key)}
+          <tr><td>{t(key)}</td><td class="font-semibold">{pct(p)}</td></tr>
+        {/each}
+      </tbody>
+    </table>
+  {:else if stat === "breakEven"}
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{t("learn.stat.canto")}</th>
+          <th>{t("learn.stat.stakes")}</th>
+          <th>{t("learn.stat.acceptFrom")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {#each ENVIDO_ROWS as chain (chain.join())}
+          {@const q = envidoPoints(chain, true)}
+          {@const n = envidoPoints(chain, false)}
+          <tr>
+            <td>{chainName(chain)}</td>
+            <td>{q} / {n}</td>
+            <td class="font-semibold">{pct(breakEven(q, n))}</td>
+          </tr>
+        {/each}
+        {#each TRUCO_ROWS as [name, q, n] (name)}
+          <tr>
+            <td>{name}</td>
+            <td>{q} / {n}</td>
+            <td class="font-semibold">{pct(breakEven(q, n))}</td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+  {:else if stat === "bluff"}
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{t("learn.stat.bluffWith")}</th>
+          <th>{t("learn.stat.stakes")}</th>
+          <th>{t("learn.stat.foldFrom")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {#each BLUFF_ROWS as [name, q, n, base] (name)}
+          <tr>
+            <td>{name}</td>
+            <td>{q} / {n}</td>
+            <td class="font-semibold">{pct(bluffBreakEven(q, n, base))}</td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+  {:else if stat === "winRates"}
+    {#if loading}
+      <p class="text-amber-100/70">{t("learn.stat.loading")}</p>
+    {:else if !rates?.length}
+      <p class="text-amber-100/70">{t("learn.stat.noData")}</p>
+    {:else}
+      <table class="table">
+        <thead>
+          <tr>
+            <th>{t("learn.stat.tanto")}</th>
+            <th>{t("learn.stat.winRate")}: 1 v 1</th>
+            <th>3 v 3</th>
+          </tr>
+        </thead>
+        <tbody>
+          {#each rates as row (row.tanto)}
+            <tr>
+              <td class="font-semibold">{row.tanto}</td>
+              <td>{row.picaPica === undefined ? "—" : pct(row.picaPica, 0)}</td>
+              <td>{row.redonda === undefined ? "—" : pct(row.redonda, 0)}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    {/if}
+  {/if}
+</div>
