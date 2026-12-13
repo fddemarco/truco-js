@@ -1,0 +1,87 @@
+# CI/CD: checks, then a Vercel deployment authenticated by OIDC (no Vercel token is
+# stored). Pull requests get a preview deployment, main goes to production. Each
+# deployment is smoke-tested on /api/health. Setup: docs/deployment.md, "CI/CD".
+name: CI/CD
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # One run per PR (newer pushes cancel older previews); production runs queue.
+  group: deploy-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Deploy (${{ github.ref == 'refs/heads/main' && 'production' || 'preview' }})
+    needs: checks
+    # Fork PRs get no OIDC token, so they stop after the checks.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # the GitHub OIDC token exchanged for a Vercel one
+    environment:
+      # The environment is in the OIDC token, and Vercel's deploy policy only accepts
+      # these two. production only accepts jobs from main (infra/bootstrap/github.tf).
+      name: ${{ github.ref == 'refs/heads/main' && 'production' || 'preview' }}
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      VERCEL_CLI: vercel@69.1.0
+      VERCEL_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Authenticate Vercel CLI (OIDC)
+        uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a # v1.0.0
+        with:
+          team: ${{ vars.VERCEL_ORG_ID }}
+          policy: ${{ vars.VERCEL_DEPLOY_POLICY_ID }}
+
+      - name: Deploy
+        id: deploy
+        env:
+          PROD: ${{ github.ref == 'refs/heads/main' }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          args=(--yes --meta "githubCommitSha=$GITHUB_SHA" --meta "githubRunId=$GITHUB_RUN_ID")
+          [ -n "$PR_NUMBER" ] && args+=(--meta "githubPrId=$PR_NUMBER")
+          [ "$PROD" = "true" ] && args+=(--prod)
+          # Vercel builds remotely from the uploaded tree (vercel.json, .vercelignore).
+          url=$(pnpm dlx "$VERCEL_CLI" deploy "${args[@]}")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Deployed to $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Smoke test /api/health
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            if body=$(curl -fsS --max-time 20 "$URL/api/health"); then
+              echo "$body"
+              echo "$body" | grep -q '"ok"' && exit 0
+            fi
+            echo "attempt $attempt failed, retrying"
+            sleep $((attempt * 5))
+          done
+          echo "::error::$URL/api/health did not answer ok"
+          exit 1
