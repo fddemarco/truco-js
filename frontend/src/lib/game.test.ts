@@ -360,4 +360,11 @@ describe("tableColumns", () => {
     expect(tableColumns(0, 2)).toEqual({ far: [null, 1, null], near: [null, 0, null] });
     expect(tableColumns(1, 2)).toEqual({ far: [null, 0, null], near: [null, 1, null] });
   });
+
+  it("seats two against two at the ends, two per side", () => {
+    expect(tableColumns(0, 4)).toEqual({ far: [3, null, 2], near: [0, null, 1] });
+    expect(tableColumns(2, 4)).toEqual({ far: [1, null, 0], near: [2, null, 3] });
+    expect(across(1, 4)).toBe(2);
+    expect(seatsAcross(0, 4)).toEqual([3, 2]); // a rival in front, the partner diagonal
+  });
 });

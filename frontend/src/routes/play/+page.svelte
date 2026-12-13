@@ -31,9 +31,10 @@
   let presets = $state<BotPreset[]>([]);
   let saved = $state<BotConfig[]>([]);
   let mode = $state<RuleMode>("strict");
-  // reglamento and redonda: three against three; pica_pica: one against one.
+  // reglamento and redonda: three against three; parejas: two against two; pica_pica: one
+  // against one.
   let format = $state<Format>("reglamento");
-  const players = $derived(format === "pica_pica" ? 2 : 6);
+  const players = $derived(format === "pica_pica" ? 2 : format === "parejas" ? 4 : 6);
   // The home page links here with ?where=online or ?where=local.
   let where = $state<"local" | "online">(
     page.url.searchParams.get("where") === "online" ? "online" : "local",
@@ -79,7 +80,7 @@
     scoringInfo = sc.data ?? null;
   });
 
-  // The seats of this format: all six, or the first two one against one.
+  // The seats of this format: all six, the first four two against two, or the first two.
   const seated = $derived(rows.slice(0, players));
   const humans = $derived(seated.flatMap((r, i) => (r.kind === "human" ? [i] : [])));
 
@@ -186,7 +187,7 @@
 
       <fieldset class="space-y-1 text-sm">
         <legend class="mb-1 font-semibold">{t("play.format")}</legend>
-        {#each ["reglamento", "redonda", "pica_pica"] as const as f (f)}
+        {#each ["reglamento", "redonda", "parejas", "pica_pica"] as const as f (f)}
           <label class="flex items-center gap-2">
             <input type="radio" name="format" value={f} bind:group={format} />
             {t(`play.format.${f}`)}

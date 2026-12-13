@@ -67,6 +67,7 @@ const es = {
   "play.format": "Formato",
   "play.format.reglamento": "Reglamento: 3 contra 3, manos redondas y pica-pica",
   "play.format.redonda": "Solo redondas: 3 contra 3, sin pica-pica",
+  "play.format.parejas": "Parejas: 2 contra 2, solo redondas",
   "play.format.pica_pica": "Pica-pica: 1 contra 1, todo el partido",
   "play.mode.strict": "Estricto: jugadas limitadas, envido automático, señas con probabilidad",
   "play.mode.interactive":
@@ -402,6 +403,7 @@ const en: Record<MessageKey, string> = {
   "play.format": "Format",
   "play.format.reglamento": "Reglamento: 3 against 3, manos redondas and pica-pica",
   "play.format.redonda": "Redondas only: 3 against 3, no pica-pica",
+  "play.format.parejas": "Parejas: 2 against 2, redondas only",
   "play.format.pica_pica": "Pica-pica: 1 against 1, the whole partido",
   "play.mode.strict": "Strict: limited moves, automatic envido, señas by chance",
   "play.mode.interactive":

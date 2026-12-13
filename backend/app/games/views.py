@@ -95,10 +95,11 @@ def build_view(game: "GameSession", me: int | None, look: int | None, now: int) 
             for f in facts(game.stats_log)
         ]
     if me is not None:
-        if len(game.seats) == 2:
+        n = len(game.seats)
+        if n == 2:
             focus = 1 - me  # one against one: the rival is across
         else:
-            focus = look if look is not None and look in seats_across(me) else across(me)
+            focus = look if look is not None and look in seats_across(me, n) else across(me, n)
         view.senas = [s for s in view.senas if s.seat in (me, focus)]
         view.my_cards = [card_model(c) for c in game.cards_of(me)]
         if game.started:
@@ -197,7 +198,7 @@ def seat_view(game: "GameSession", seat: int, contest: Contest | None, now: int)
     return SeatView(
         seat=seat,
         team=team_of(seat),
-        number=number_of(seat),
+        number=number_of(seat, len(game.seats)),
         name=s.name,
         character=s.character,
         kind=s.kind,
