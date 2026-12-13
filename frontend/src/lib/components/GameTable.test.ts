@@ -610,7 +610,7 @@ describe("GameTable, keys and help", () => {
     const senas = screen.getByTestId("howto-senas");
     expect(within(senas).getByText("Ancho de espadas")).toBeTruthy();
     expect(within(senas).getByText("Fruncir la nariz")).toBeTruthy();
-    await fireEvent.click(screen.getByRole("tab", { name: "Teclas" }));
+    await fireEvent.click(screen.getByRole("tab", { name: "Controles" }));
     expect(screen.getByRole("radio", { name: /Cómoda/ }).getAttribute("aria-checked")).toBe("true");
   });
 
@@ -680,5 +680,84 @@ describe("GameTable, keys and help", () => {
       beat: { id: 6, seat: null, kind: "fin_mano", points: [0, 3], ms: 1600, think: 0 },
     });
     expect(screen.queryByText(/Fin de la mano/)).toBeNull();
+  });
+});
+
+describe("GameTable on a phone", () => {
+  afterEach(() => updateProfile({ controls: "keyboard" }));
+  const mobile = { layout: "mobile" };
+  const cantos = [action("truco"), action("envido"), action("me_voy_al_mazo")];
+
+  it("lays the table out vertically, with the answers in sight and the hand to swipe", () => {
+    setup(makeView(), mobile);
+    expect(screen.getByTestId("scene").dataset.layout).toBe("mobile");
+    expect(screen.getByTestId("phone-score-1").textContent).toBe("7");
+    expect(screen.getByRole("button", { name: "Quiero" })).toBeTruthy();
+    expect(screen.getByTestId("swipe-hand")).toBeTruthy();
+  });
+
+  it("plays a card with a double tap", async () => {
+    const { onAct } = setup(makeView(), mobile);
+    const ancho = screen.getByRole("option", { name: "1 de espadas" });
+    for (let i = 0; i < 2; i++) {
+      await fireEvent.pointerDown(ancho, { pointerId: 1 });
+      await fireEvent.pointerUp(ancho, { pointerId: 1 });
+    }
+    expect(onAct).toHaveBeenCalledWith(action("jugar", { card: { number: 1, suit: "espada" } }));
+  });
+
+  it("keeps the cantos in a panel that a swipe down opens and a move closes", async () => {
+    const { onAct } = setup(makeView({ actions: [action("quiero"), ...cantos] }), mobile);
+    expect(screen.queryByRole("button", { name: "Truco" })).toBeNull();
+    expect(screen.getByTestId("cantos-tab").textContent).toContain("3");
+    const table = screen.getByTestId("phone-table");
+    await fireEvent.pointerDown(table, { pointerId: 1, clientX: 100, clientY: 100 });
+    await fireEvent.pointerUp(table, { pointerId: 1, clientX: 105, clientY: 220 });
+    const sheet = screen.getByTestId("cantos-sheet");
+    await fireEvent.click(within(sheet).getByRole("button", { name: "Truco" }));
+    expect(onAct).toHaveBeenCalledWith(action("truco"));
+    expect(screen.queryByTestId("cantos-sheet")).toBeNull();
+    // The tab opens it too, and a swipe up closes it.
+    await fireEvent.click(screen.getByTestId("cantos-tab"));
+    const again = screen.getByTestId("cantos-sheet");
+    await fireEvent.pointerDown(again, { pointerId: 2, clientX: 100, clientY: 300 });
+    await fireEvent.pointerUp(again, { pointerId: 2, clientX: 100, clientY: 150 });
+    expect(screen.queryByTestId("cantos-sheet")).toBeNull();
+  });
+
+  it("turns to another player with a sideways swipe", async () => {
+    setup(makeView(), mobile);
+    const table = screen.getByTestId("phone-table");
+    const before = table.dataset.focus;
+    await fireEvent.pointerDown(table, { pointerId: 1, clientX: 200, clientY: 100 });
+    await fireEvent.pointerUp(table, { pointerId: 1, clientX: 80, clientY: 105 });
+    expect(table.dataset.focus).not.toBe(before);
+  });
+
+  it("makes a seña from the wheel on the viewer's own face, as long as it is held", async () => {
+    vi.useFakeTimers();
+    const { onSena } = setup(makeView({ mode: "interactive" }), mobile);
+    const trigger = screen.getByTestId("sena-trigger");
+    // The wheel opens on the face (kept inside the screen); up and right is the nose.
+    await fireEvent.pointerDown(trigger, { pointerId: 1, clientX: 140, clientY: 140 });
+    expect(screen.getByTestId("sena-wheel")).toBeTruthy();
+    await fireEvent.pointerMove(trigger, { pointerId: 1, clientX: 200, clientY: 80 });
+    vi.advanceTimersByTime(800);
+    await fireEvent.pointerUp(trigger, { pointerId: 1, clientX: 200, clientY: 80 });
+    expect(onSena).toHaveBeenCalledWith("sena_12", "nariz", 800);
+    expect(screen.queryByTestId("sena-wheel")).toBeNull();
+    // Let go in the middle: nothing is sent.
+    await fireEvent.pointerDown(trigger, { pointerId: 1, clientX: 140, clientY: 140 });
+    await fireEvent.pointerUp(trigger, { pointerId: 1, clientX: 142, clientY: 141 });
+    expect(onSena).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows every move as a button when the desktop player is mouse first", async () => {
+    updateProfile({ controls: "mouse" });
+    const { onAct } = setup(makeView({ mode: "interactive", actions: cantos }));
+    expect(screen.getByTestId("actions").dataset.layout).toBe("open");
+    await fireEvent.click(screen.getByRole("button", { name: "Truco" }));
+    expect(onAct).toHaveBeenCalledWith(action("truco"));
+    expect(screen.getByTestId("sena-trigger")).toBeTruthy();
   });
 });

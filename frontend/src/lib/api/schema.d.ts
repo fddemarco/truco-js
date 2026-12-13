@@ -629,7 +629,7 @@ export interface components {
      * Format
      * @enum {string}
      */
-    Format: "reglamento" | "redonda" | "pica_pica";
+    Format: "reglamento" | "redonda" | "parejas" | "pica_pica";
     /** GameCreate */
     GameCreate: {
       /** @default strict */

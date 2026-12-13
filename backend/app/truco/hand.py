@@ -1,6 +1,7 @@
 """Playing a mano redonda or a pica-pica mano (caps. 7, 8, 10–13, 15).
 
-`Contest` plays one mano redonda (6 players) or one duelo de pica-pica (2 players).
+`Contest` plays one mano redonda (6 players, or 4 two against two) or one duelo de pica-pica
+(2 players).
 `PicaPicaHand` chains the three duelos of a pica-pica mano.
 
 Both expose the same step API, meant for the UI and for RL self-play:
@@ -516,11 +517,11 @@ class Contest:
         """Each teammate across the table notices the seña with probability p, each rival across
         it with probability q. In a duelo the rival is the only observer."""
         self._signalled = True
-        ronda = len(self.results)
+        ronda, n = len(self.results), self.config.players
         for observer in self.seats:
             if observer == seat:
                 continue
-            if not self.pica_pica and side(observer) == side(seat):
+            if not self.pica_pica and side(observer, n) == side(seat, n):
                 continue  # only faces across the table can be seen (14.4)
             same_team = team_of(observer) == team_of(seat)
             chance = self.config.sena_notice_p if same_team else self.config.sena_leak_q

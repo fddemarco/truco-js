@@ -1,5 +1,6 @@
 <script lang="ts">
   import { page } from "$app/state";
+  import ControlScheme from "$lib/components/ControlScheme.svelte";
   import CharacterPicker from "$lib/components/CharacterPicker.svelte";
   import HowToPlay from "$lib/components/HowToPlay.svelte";
   import KeyBindings from "$lib/components/KeyBindings.svelte";
@@ -49,11 +50,21 @@
         </div>
       </div>
     {:else if section === "controls"}
-      <!-- One block per input method; more methods (touch, mouse) join as their own blocks. -->
-      <section class="space-y-3" aria-labelledby="controls-keyboard">
-        <h2 id="controls-keyboard" class="font-semibold">{t("settings.controls.keyboard")}</h2>
-        <KeyBindings />
-      </section>
+      <!-- One block per input method: the computer's scheme, the keys, the phone's touch. -->
+      <div class="space-y-6">
+        <section class="space-y-3" aria-labelledby="controls-scheme">
+          <h2 id="controls-scheme" class="font-semibold">{t("controls.title")}</h2>
+          <ControlScheme part="scheme" />
+        </section>
+        <section class="space-y-3" aria-labelledby="controls-keyboard">
+          <h2 id="controls-keyboard" class="font-semibold">{t("settings.controls.keyboard")}</h2>
+          <KeyBindings />
+        </section>
+        <section class="space-y-3" aria-labelledby="controls-touch">
+          <h2 id="controls-touch" class="font-semibold">{t("controls.touchTitle")}</h2>
+          <ControlScheme part="touch" />
+        </section>
+      </div>
     {:else if section === "sound"}
       <SoundSettings />
     {:else if section === "language"}

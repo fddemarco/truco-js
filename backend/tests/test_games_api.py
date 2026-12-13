@@ -628,3 +628,26 @@ def test_redonda_partido_never_deals_pica_pica(client):
         assert end["format"] == "redonda" and max(end["score"]) == 30
         dealt = {e["hand_kind"] for e in end["events"] if e["kind"] == "reparto"}
         assert dealt == {"redonda"}
+
+
+def test_parejas_partido_two_against_two_in_both_modes(client):
+    for mode in ("strict", "interactive"):
+        res = create_format(client, "parejas", [HUMAN] + [BOT] * 3, mode)
+        assert res.status_code == 201, res.text
+        game = res.json()["id"]
+        token = join(client, game, 0)
+        v = my_turn(client, game, token)
+        assert v["format"] == "parejas" and len(v["seats"]) == 4
+        assert [s["team"] for s in v["seats"]] == [0, 1, 0, 1]
+        assert v["cutter"] is None or v["cutter"] in range(4)
+        assert "nos_vamos_al_mazo" in {a["kind"] for a in v["actions"]}
+        end = play_until_the_end(client, game, token)
+        assert max(end["score"]) == 30
+        assert {e["hand_kind"] for e in end["events"] if e["kind"] == "reparto"} == {"redonda"}
+
+
+def test_parejas_needs_four_seats(client):
+    assert create_format(client, "parejas", [HUMAN] + [BOT] * 5).status_code == 422
+    assert create_format(client, "parejas", [HUMAN, BOT]).status_code == 422
+    game = create_format(client, "parejas", [HUMAN] * 4).json()["id"]
+    assert client.post(f"/api/games/{game}/join", json={"seat": 4}).status_code == 409

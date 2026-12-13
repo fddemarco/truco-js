@@ -11,6 +11,8 @@ Formats, also chosen at the start and played in either mode:
 
 - Reglamento: three against three, manos redondas alternating with pica-pica (15.1).
 - Redonda: three against three, every mano redonda (no pica-pica).
+- Parejas: two against two, four seats, every mano redonda. Not in the reglamento (a 3-3
+  table, 1.2): the same rules with two per team and two per side, so no pica-pica.
 - Pica-pica: one against one, a whole partido as a single duelo: two seats, no partners,
   so no señas and no "nos vamos al mazo"; falta envido is what the leader lacks (11.3), not
   the 6 of a duelo inside a pica-pica mano (15.x).
@@ -30,7 +32,11 @@ class RuleMode(StrEnum):
 class Format(StrEnum):
     REGLAMENTO = "reglamento"
     REDONDA = "redonda"
+    PAREJAS = "parejas"
     PICA_PICA = "pica_pica"
+
+
+PLAYERS = {Format.PICA_PICA: 2, Format.PAREJAS: 4}  # every other format seats 6
 
 
 @dataclass(frozen=True)
@@ -43,8 +49,8 @@ class GameConfig:
 
     @property
     def players(self) -> int:
-        """Seats at the table: 6, or 2 for a pica-pica partido (one against one)."""
-        return 2 if self.format == Format.PICA_PICA else 6
+        """Seats at the table: 6, 4 two against two, or 2 one against one (pica-pica)."""
+        return PLAYERS.get(self.format, 6)
 
     @property
     def partners(self) -> bool:

@@ -6,6 +6,10 @@ table take the number of `players`. Teams alternate:
 team 0 sits at even seats and team 1 at odd seats. Players with the same reserved number
 face each other: team 0 number k sits at seat 2(k-1) and team 1 number k at the facing seat.
 
+Two against two (`Format.PAREJAS`, not in the reglamento) seats 0..3 the same way, two per
+side: side 0 has 0-1 and side 1 has 2-3, so 0-3 and 1-2 face each other (rivals) and each
+partner sits diagonally across. The layout helpers take `players` too.
+
 Physical layout: a rectangular table, three per side (1.2). Going around it, side 0 has seats
 0-1-2 from left to right and side 1 continues with 3-4-5, so play moves around the table.
 Directly across are 0-5, 1-4 and 2-3. The pica-pica rivals (`facing`, seat + 3) are across
@@ -40,24 +44,27 @@ def facing(seat: int) -> int:
     return (seat + 3) % SEATS
 
 
-def side(seat: int) -> int:
+def side(seat: int, players: int = SEATS) -> int:
     """Which side of the table the seat is on (0 or 1)."""
-    return seat // 3
+    return seat // (players // 2)
 
 
-def across(seat: int) -> int:
+def across(seat: int, players: int = SEATS) -> int:
     """The seat directly across the table."""
-    return SEATS - 1 - seat
+    return players - 1 - seat
 
 
-def seats_across(seat: int) -> list[int]:
-    """The three seats on the other side, from the viewer's left to their right."""
-    own = [3 * side(seat) + i for i in range(3)]
-    return [across(s) for s in own]
+def seats_across(seat: int, players: int = SEATS) -> list[int]:
+    """The seats on the other side, from the viewer's left to their right."""
+    per_side = players // 2
+    own = [per_side * side(seat, players) + i for i in range(per_side)]
+    return [across(s, players) for s in own]
 
 
-def number_of(seat: int) -> int:
-    """Reserved number 1-2-3 of the player at `seat`."""
+def number_of(seat: int, players: int = SEATS) -> int:
+    """Reserved number 1-2-3 (1-2 two against two) of the player at `seat` (3.4)."""
+    if players != SEATS:
+        return seat // 2 + 1  # no pica-pica, so no duelos to pair up
     return (seat if team_of(seat) == 0 else facing(seat)) // 2 + 1
 
 

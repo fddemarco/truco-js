@@ -51,12 +51,12 @@
     opened = false;
   }
 
-  /** Formats in the order offered; a null id is a format still to come (shown, not chosen). */
-  const FORMATS: { id: Format | null; key: string; vs: string }[] = [
-    { id: "reglamento", key: "reglamento", vs: "3 v 3" },
-    { id: "redonda", key: "redonda", vs: "3 v 3" },
-    { id: null, key: "two_v_two", vs: "2 v 2" },
-    { id: "pica_pica", key: "pica_pica", vs: "1 v 1" },
+  /** Formats in the order offered. */
+  const FORMATS: { id: Format; vs: string }[] = [
+    { id: "reglamento", vs: "3 v 3" },
+    { id: "redonda", vs: "3 v 3" },
+    { id: "parejas", vs: "2 v 2" },
+    { id: "pica_pica", vs: "1 v 1" },
   ];
 
   let scoringInfo = $state<ScoringInfo | null>(null);
@@ -64,9 +64,10 @@
   let presets = $state<BotPreset[]>([]);
   let saved = $state<BotConfig[]>([]);
   let mode = $state<RuleMode>("strict");
-  // reglamento and redonda: three against three; pica_pica: one against one.
+  // reglamento and redonda: three against three; parejas: two against two; pica_pica: one
+  // against one.
   let format = $state<Format>("reglamento");
-  const players = $derived(format === "pica_pica" ? 2 : 6);
+  const players = $derived(format === "pica_pica" ? 2 : format === "parejas" ? 4 : 6);
   // Online unless a link asks for ?where=local.
   let where = $state<"local" | "online">(
     page.url.searchParams.get("where") === "local" ? "local" : "online",
@@ -112,7 +113,7 @@
     scoringInfo = sc.data ?? null;
   });
 
-  // The seats of this format: all six, or the first two one against one.
+  // The seats of this format: all six, the first four two against two, or the first two.
   const seated = $derived(rows.slice(0, players));
   const humans = $derived(seated.flatMap((r, i) => (r.kind === "human" ? [i] : [])));
   const seatsSummary = $derived(
@@ -329,27 +330,19 @@
     <fieldset>
       <legend class="mb-2 text-sm font-semibold">{t("play.format")}</legend>
       <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {#each FORMATS as f (f.key)}
+        {#each FORMATS as f (f.id)}
           {@const chosen = f.id === format}
           <label
-            class="relative flex min-h-28 flex-col rounded-xl border-2 p-3 transition {f.id
-              ? 'cursor-pointer hover:border-amber-300/60'
-              : 'cursor-default opacity-60'} {chosen
+            class="relative flex min-h-28 cursor-pointer flex-col rounded-xl border-2 p-3 transition hover:border-amber-300/60 {chosen
               ? 'border-amber-400 bg-amber-400/15'
               : 'border-amber-100/15 bg-black/20'}"
           >
-            {#if f.id}
-              <input class="sr-only" type="radio" name="format" value={f.id} bind:group={format} />
-            {/if}
+            <input class="sr-only" type="radio" name="format" value={f.id} bind:group={format} />
             <span class="text-xs font-bold tracking-wider text-amber-100/60">{f.vs}</span>
             <span class="mt-1 text-lg leading-tight font-black text-amber-50"
-              >{t(`play.formatTitle.${f.key}` as MessageKey)}</span
+              >{t(`play.formatTitle.${f.id}`)}</span
             >
-            <span class="mt-1 text-xs text-amber-100/70"
-              >{f.id
-                ? t(`play.format.${f.id}`)
-                : `${t("play.formatHint.two_v_two")} · ${t("menu.soon")}`}</span
-            >
+            <span class="mt-1 text-xs text-amber-100/70">{t(`play.format.${f.id}`)}</span>
           </label>
         {/each}
       </div>

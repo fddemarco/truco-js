@@ -41,7 +41,6 @@ or polygons of its face parts, the shapes in front of them, and optional seña t
 """
 
 import argparse
-import math
 import shutil
 import subprocess
 import tomllib
@@ -83,7 +82,8 @@ def characters() -> list[str]:
 
 
 def hexcolour(c) -> str:
-    return "#%02x%02x%02x" % tuple(int(round(v)) for v in c)
+    r, g, b = (int(round(v)) for v in c)
+    return f"#{r:02x}{g:02x}{b:02x}"
 
 
 def rgb(h: str) -> np.ndarray:
@@ -159,7 +159,8 @@ def snap(rgbf: np.ndarray, pal: np.ndarray) -> np.ndarray:
     return ((rgbf[..., None, :] - pal[None, None]) ** 2).sum(-1).argmin(-1)
 
 
-Path_ = list  # a traced shape: [(start, [segment, ...]), ...]; a segment is ("L", p) or ("C", p1, p2, p3)
+# a traced shape: [(start, [segment, ...]), ...]; a segment is ("L", p) or ("C", p1, p2, p3)
+Path_ = list
 
 
 def trace(mask: np.ndarray, sigma: float, speck: float) -> Path_:
@@ -343,7 +344,6 @@ def master_svg(cfg, body, parts, front_shape, ink, skin) -> str:
     line = s.get("line", 3.5)
     by = {p.name: p for p in parts}
     eyes = [by[n] for n in ("eye-L", "eye-R") if n in by]
-    brows = [by[n] for n in ("brow-L", "brow-R") if n in by]
     eye_h = np.mean([p.box[3] - p.box[1] for p in eyes]) if eyes else 20
     lift = s.get("lift", round(0.35 * eye_h, 1))
     ind = "        "
@@ -374,7 +374,7 @@ def master_svg(cfg, body, parts, front_shape, ink, skin) -> str:
     for p in parts:
         base = paths_svg(p.layers, ind)
         x0, y0, x1, y1 = p.box
-        cx, cy, w, h = (x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0
+        cx, cy, w = (x0 + x1) / 2, (y0 + y1) / 2, x1 - x0
         variants = [group(f"{p.name}.base", base, hidden=False)]
         if p.name in ("brow-L", "brow-R"):
             variants.append(group(f"{p.name}.01", base, f"translate(0,{-lift})"))
@@ -390,9 +390,7 @@ def master_svg(cfg, body, parts, front_shape, ink, skin) -> str:
         elif p.name in ("eye-L", "eye-R"):
             k = s.get("widen", 1.12)
             variants.append(
-                group(
-                    f"{p.name}.01", base, f"translate(0,{cy * (1 - k):.2f}) scale(1,{k})"
-                )
+                group(f"{p.name}.01", base, f"translate(0,{cy * (1 - k):.2f}) scale(1,{k})")
             )
             q = s.get("squeeze", 0.78)
             variants.append(
@@ -410,17 +408,21 @@ def master_svg(cfg, body, parts, front_shape, ink, skin) -> str:
             variants.append(group("mouth.06", pucker(mx, my, mw, **colours)))
             variants.append(group("mouth.07", open_mouth(mx, my, mw, **colours)))
         face.append(
-            f'    <g id="{p.name}" inkscape:label="{p.name}">\n' + "\n".join(variants) + "\n    </g>"
+            f'    <g id="{p.name}" inkscape:label="{p.name}">\n'
+            + "\n".join(variants)
+            + "\n    </g>"
         )
         if p.name == "eye-R" or (p.name == "eye-L" and "eye-R" not in by):
             face.append(nose_part())
     if not any(p.name.startswith("eye") for p in parts):
         face.append(nose_part())
 
-    clip = f'<clipPath id="front-clip"><path d="{d_attr(front_shape)}"/></clipPath>' if front_shape else ""
-    front = (
-        '<use xlink:href="#body" clip-path="url(#front-clip)"/>' if front_shape else ""
+    clip = (
+        f'<clipPath id="front-clip"><path d="{d_attr(front_shape)}"/></clipPath>'
+        if front_shape
+        else ""
     )
+    front = '<use xlink:href="#body" clip-path="url(#front-clip)"/>' if front_shape else ""
     return f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
      xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
      width="{SIZE}" height="{SIZE}" viewBox="0 0 {SIZE} {SIZE}" data-skin="{skin}">
@@ -482,11 +484,12 @@ def bite(x, y, s, ink, lip, line, ind):
         ind,
         [
             f'<path d="M{x - 0.27 * s:.1f},{y + 0.1 * s:.1f} Q{x:.1f},{y + 0.36 * s:.1f} '
-            f'{x + 0.27 * s:.1f},{y + 0.1 * s:.1f} Q{x:.1f},{y + 0.2 * s:.1f} '
+            f"{x + 0.27 * s:.1f},{y + 0.1 * s:.1f} Q{x:.1f},{y + 0.2 * s:.1f} "
             f'{x - 0.27 * s:.1f},{y + 0.1 * s:.1f} Z" fill="{lip}" stroke="{ink}" '
             f'stroke-width="{line * 0.5:.2f}" stroke-linejoin="round"/>',
-            f'<path d="M{x - 0.19 * s:.1f},{y + 0.02 * s:.1f} L{x - 0.17 * s:.1f},{y + 0.15 * s:.1f} '
-            f'Q{x:.1f},{y + 0.19 * s:.1f} {x + 0.17 * s:.1f},{y + 0.15 * s:.1f} '
+            f'<path d="M{x - 0.19 * s:.1f},{y + 0.02 * s:.1f} '
+            f"L{x - 0.17 * s:.1f},{y + 0.15 * s:.1f} "
+            f"Q{x:.1f},{y + 0.19 * s:.1f} {x + 0.17 * s:.1f},{y + 0.15 * s:.1f} "
             f'L{x + 0.19 * s:.1f},{y + 0.02 * s:.1f} Z" fill="#ffffff" stroke="{ink}" '
             f'stroke-width="{line * 0.4:.2f}" stroke-linejoin="round"/>',
             f'<path d="M{x:.1f},{y + 0.03 * s:.1f} L{x:.1f},{y + 0.16 * s:.1f}" stroke="{ink}" '
@@ -505,7 +508,8 @@ def pucker(x, y, s, ink, lip, line, ind):
         [
             f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{0.15 * s:.1f}" ry="{0.13 * s:.1f}" '
             f'fill="{lip}" stroke="{ink}" stroke-width="{line * 0.8:.2f}"/>',
-            f'<path d="M{x - 0.07 * s:.1f},{y:.1f} Q{x:.1f},{y - 0.03 * s:.1f} {x + 0.07 * s:.1f},{y:.1f} '
+            f'<path d="M{x - 0.07 * s:.1f},{y:.1f} '
+            f"Q{x:.1f},{y - 0.03 * s:.1f} {x + 0.07 * s:.1f},{y:.1f} "
             f'Q{x:.1f},{y + 0.03 * s:.1f} {x - 0.07 * s:.1f},{y:.1f} Z" fill="{ink}"/>',
             f'<ellipse cx="{x - 0.06 * s:.1f}" cy="{y - 0.07 * s:.1f}" rx="{0.03 * s:.1f}" '
             f'ry="{0.018 * s:.1f}" fill="#ffffff" opacity="0.8"/>',
@@ -521,7 +525,7 @@ def open_mouth(x, y, s, ink, lip, line, ind):
         [
             f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{rx:.1f}" ry="{ry:.1f}" fill="#6b2a30"/>',
             f'<path d="M{x - 0.7 * rx:.1f},{y + 0.62 * ry:.1f} Q{x:.1f},{y - 0.1 * ry:.1f} '
-            f'{x + 0.7 * rx:.1f},{y + 0.62 * ry:.1f} Q{x:.1f},{y + 1.05 * ry:.1f} '
+            f"{x + 0.7 * rx:.1f},{y + 0.62 * ry:.1f} Q{x:.1f},{y + 1.05 * ry:.1f} "
             f'{x - 0.7 * rx:.1f},{y + 0.62 * ry:.1f} Z" fill="{lip}"/>',
             f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{rx:.1f}" ry="{ry:.1f}" fill="none" '
             f'stroke="{ink}" stroke-width="{line * 0.8:.2f}"/>',
@@ -579,7 +583,9 @@ def review(character: str, names: list[str]) -> None:
     for i, (label, im) in enumerate(tiles):
         x = i * 204 + 2
         d.text((x + 4, 2), label, fill=(0, 0, 0), font=font)
-        sheet.paste(im.resize((big, big), Image.LANCZOS), (x, 16), im.resize((big, big), Image.LANCZOS))
+        sheet.paste(
+            im.resize((big, big), Image.LANCZOS), (x, 16), im.resize((big, big), Image.LANCZOS)
+        )
         sm = im.resize((small, small), Image.LANCZOS)
         sheet.paste(sm, (x + 60, 16 + big + 8), sm)
     sheet.save(out / "review.png")
@@ -615,11 +621,16 @@ def install(character: str) -> None:
         print(f"backed up {dest.relative_to(ROOT)} to {backup.relative_to(ROOT)}")
     for f in sorted(pdir.glob("*.png")):
         shutil.copy(f, dest / f.name)
-    print(f"{character}: installed {len(list(pdir.glob('*.png')))} images into {dest.relative_to(ROOT)}")
+    print(
+        f"{character}: installed {len(list(pdir.glob('*.png')))} images "
+        f"into {dest.relative_to(ROOT)}"
+    )
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     ap.add_argument("command", choices=["grid", "build", "render", "install"])
     ap.add_argument("character", help="a character with a config in tools/art/masters/, or all")
     a = ap.parse_args()

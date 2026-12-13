@@ -33,3 +33,13 @@ coverage/
 /assets/
 .neon
 .vercel
+
+# Terraform (infra/): local state, plans and variables
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+*.tfvars
+!*.tfvars.example
+.vercel-oidc-token

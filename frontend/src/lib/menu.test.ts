@@ -17,7 +17,7 @@ describe("settings menu", () => {
     expect(settingsSummary("sound", profile, "es", t)).toBe("Música 40% · Efectos 80%");
     expect(settingsSummary("sound", { ...profile, muted: true }, "es", t)).toBe("Todo silenciado");
     expect(settingsSummary("controls", { ...profile, keys: "custom" }, "es", t)).toBe(
-      "Teclado: Personalizada",
+      "Teclado primero · teclado: Personalizada",
     );
     expect(settingsSummary("language", profile, "en", t)).toBe("English");
   });

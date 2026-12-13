@@ -1,6 +1,7 @@
 """Partido formats (GameConfig.format), each played in both rule modes.
 
 - redonda: three against three, every mano redonda (no pica-pica, 15.1 does not apply).
+- parejas: two against two, four seats, every mano redonda (not in the reglamento).
 - pica_pica: one against one, every mano a single duelo between seats 0 and 1.
 """
 
@@ -12,8 +13,10 @@ from app.truco.config import Format, GameConfig, RuleMode
 from app.truco.envido import tanto
 from app.truco.hand import Action, ActionKind, Contest
 from app.truco.match import HandKind, Match, MatchError
+from app.truco.rounds import hand_winner
 from app.truco.scoring import REGLAMENTO
 from app.truco.signals import BodySpot, Sena, SenaEvent
+from app.truco.table import team_of
 
 K = ActionKind
 MODES = [RuleMode.STRICT, RuleMode.INTERACTIVE]
@@ -96,3 +99,78 @@ def test_no_senas_one_against_one():
     m.deal()
     with pytest.raises(MatchError):
         m.sena(SenaEvent(0, Sena.TRES, BodySpot.LABIO_INFERIOR, 0, 500))
+
+
+# --- parejas: two against two -------------------------------------------------------------
+
+
+@pytest.mark.parametrize("mode", MODES)
+def test_parejas_deals_four_seats_and_never_plays_pica_pica(mode):
+    m = match(Format.PAREJAS, mode, dealer=3)
+    m.score = [12, 7]  # past 5: the reglamento's pica-pica (15.1) does not apply
+    m.pica_pica_started = True
+    hand = m.deal()
+    assert m.hand_kind == HandKind.REDONDA
+    assert isinstance(hand, Contest) and hand.seats == [0, 1, 2, 3]  # mano: dealer's right (5.5)
+    assert all(len(hand.hands[s]) == 3 for s in range(4))
+    m.play(Action(K.NOS_VAMOS), hand.to_act)  # partners: the team may leave together (8.5)
+    assert m.dealer == 0  # the deck goes round the four of them (5.7)
+    assert m.next_hand_kind() == HandKind.REDONDA
+    assert m.deal().seats == [1, 2, 3, 0]
+
+
+@pytest.mark.parametrize("mode", MODES)
+def test_parejas_has_partners_to_signal(mode):
+    m = match(Format.PAREJAS, mode)
+    hand = m.deal()
+    seat = hand.to_act
+    moves = kinds(m, seat)
+    assert K.NOS_VAMOS in moves
+    if mode == RuleMode.STRICT:
+        assert K.SENA in moves  # 14.4, Anexo C
+    else:
+        partner = (seat + 2) % 4
+        m.sena(SenaEvent(seat, Sena.TRES, BodySpot.LABIO_INFERIOR, 0, 500, target=partner))
+        assert hand.sena_events[-1].target == partner
+
+
+@pytest.mark.parametrize("mode", MODES)
+def test_parejas_mano_is_won_by_rondas_between_the_two_teams(mode):
+    # Each ronda all four play once, in turn from mano (7.1-7.3).
+    m = match(Format.PAREJAS, mode)
+    hand = m.deal()
+    while not hand.finished:
+        seat = hand.to_act
+        card = next(a for a in hand.actions_for(seat) if a.kind == K.PLAY)
+        m.play(card, seat)
+    assert all(len(plays) == 4 for plays in hand.rounds[: len(hand.results)])
+    assert hand.winner == hand_winner(hand.results, team_of(hand.mano))
+    assert sum(m.score) == 1  # truco not sung: one point (12.1)
+
+
+def test_parejas_strict_senas_are_seen_only_across_the_table():
+    # Two per side: 0-1 and 2-3. Seat 0 sees 2 (partner, diagonal) and 3 (rival, in front).
+    m = Match(
+        first_dealer=3,
+        rng=random.Random(0),
+        config=GameConfig(RuleMode.STRICT, format=Format.PAREJAS, sena_notice_p=1, sena_leak_q=1),
+    )
+    hand = m.deal()
+    assert hand.to_act == 0
+    m.play(Action.signal(Sena.TRES), 0)
+    assert hand.senas_seen(1) == []  # beside seat 0: no face to see
+    assert [s.sena for s in hand.senas_seen(2)] == [Sena.TRES]
+    assert [s.sena for s in hand.senas_seen(3)] == [Sena.TRES]
+
+
+@pytest.mark.parametrize("mode", MODES)
+def test_parejas_partido_is_played_to_the_target(mode):
+    m = match(Format.PAREJAS, mode)
+    m.score = [29, 0]
+    while not m.finished:
+        hand = m.deal()
+        if team_of(hand.to_act) == 0:  # team 1 leaves every mano: team 0 gets to 30
+            m.play(Action.play(hand.hands[hand.to_act][0]), hand.to_act)
+        m.play(Action(K.NOS_VAMOS), hand.to_act)
+    assert m.result.winner == 0 and max(m.score) == 30
+    assert all(r.kind == HandKind.REDONDA for r in m.history)

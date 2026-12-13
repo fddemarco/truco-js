@@ -32,30 +32,36 @@ export const ACTION_LABELS: Record<ActionKind, string> = {
 // --- seating ---------------------------------------------------------------------------------
 // A rectangular table, three per side (1.2). Going around it, side 0 has seats 0-1-2 from left
 // to right and side 1 continues with 3-4-5, so play (seat + 1, to the right, 5.5) moves around
-// the table. Mirrors `app/truco/table.py`.
+// the table. Two against two (parejas) sits two per side the same way: 0-1 and 2-3. Mirrors
+// `app/truco/table.py`.
 
-export const tableSide = (seat: number): number => Math.floor(seat / 3);
+export const tableSide = (seat: number, players = 6): number => Math.floor(seat / (players / 2));
 
 /** The seat directly across the table (one against one: the rival). */
-export const across = (seat: number, players = 6): number => (players === 2 ? 1 - seat : 5 - seat);
+export const across = (seat: number, players = 6): number => players - 1 - seat;
 
-/** The three seats on the other side, from the viewer's left to their right. */
-export function seatsAcross(viewer: number): number[] {
-  const first = 3 * tableSide(viewer);
-  return [first, first + 1, first + 2].map((s) => across(s));
+/** The seats on the other side, from the viewer's left to their right. */
+export function seatsAcross(viewer: number, players = 6): number[] {
+  const perSide = players / 2;
+  const first = perSide * tableSide(viewer, players);
+  return Array.from({ length: perSide }, (_, i) => across(first + i, players));
 }
 
 /**
  * The table's three columns, from the viewer's left to their right: the players across
  * (`far`) and on the viewer's side (`near`). One against one (a pica-pica partido), the two
- * sit face to face in the middle column; the others are empty (null).
+ * sit face to face in the middle column; two against two, at the ends. Empty columns are null.
  */
 export function tableColumns(
   viewer: number,
   players = 6,
 ): { far: (number | null)[]; near: (number | null)[] } {
   if (players === 2) return { far: [null, 1 - viewer, null], near: [null, viewer, null] };
-  return { far: seatsAcross(viewer), near: [0, 1, 2].map((i) => 3 * tableSide(viewer) + i) };
+  const far = seatsAcross(viewer, players);
+  const first = (players / 2) * tableSide(viewer, players);
+  const near = far.map((_, i) => first + i);
+  if (players === 4) return { far: [far[0], null, far[1]], near: [near[0], null, near[1]] };
+  return { far, near };
 }
 
 /**
@@ -163,6 +169,24 @@ export function actionLabel(action: GameAction): string {
 /** Buttons for the action bar: everything except cards, señas and declarations. */
 export function buttonActions(actions: GameAction[]): GameAction[] {
   return actions.filter((a) => !["jugar", "sena", "declarar"].includes(a.kind));
+}
+
+/** Moves that answer the table: they stay in sight (the rest are optional). */
+export const ANSWER_KINDS: ReadonlySet<string> = new Set([
+  "quiero",
+  "no_quiero",
+  "son_buenas",
+  "aceptar_perdon",
+]);
+
+/**
+ * The optional moves: cantos, other moves and strict-mode señas, everything but the cards,
+ * the answers and the declarations (on a phone they wait in the cantos panel).
+ */
+export function optionalActions(actions: GameAction[]): GameAction[] {
+  return actions.filter(
+    (a) => !["jugar", "declarar"].includes(a.kind) && !ANSWER_KINDS.has(a.kind),
+  );
 }
 
 export function canPlay(view: GameView, number: number, suit: string): boolean {
