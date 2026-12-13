@@ -14,6 +14,9 @@
   } from "$lib/api/client";
   import { avatarPortrait, CHARACTER_NAMES, CHARACTERS, type Character } from "$lib/avatar/avatar";
   import BotManager from "$lib/components/BotManager.svelte";
+  import MenuList from "$lib/components/MenuList.svelte";
+  import MenuRow from "$lib/components/MenuRow.svelte";
+  import PageHeader from "$lib/components/PageHeader.svelte";
   import ScoringEditor from "$lib/components/ScoringEditor.svelte";
   import { drawTeamNames, pruneGames, saveHost } from "$lib/game";
   import { joinSeat } from "$lib/gameSession.svelte";
@@ -22,10 +25,40 @@
   import { scoringSetup } from "$lib/scoring";
 
   // Everything about a game is set here, before it starts: seats, scoring and the bots
-  // themselves. None of it can change during a game.
-  const TABS = ["game", "points", "bots"] as const;
-  type Tab = (typeof TABS)[number];
-  let tab = $state<Tab>(TABS.find((x) => x === page.url.searchParams.get("tab")) ?? "game");
+  // themselves. None of it can change during a game. The first screen asks only what matters
+  // (format and mode) and starts with sensible defaults; the rest is one level down, each in
+  // its own page (?page=seats|points|bots), so the browser's back button closes it.
+  const PAGES = ["seats", "points", "bots"] as const;
+  type SetupPage = (typeof PAGES)[number];
+  const view = $derived.by((): SetupPage | null => {
+    const wanted = page.url.searchParams.get("page") ?? page.url.searchParams.get("tab");
+    return PAGES.find((x) => x === wanted) ?? null;
+  });
+  const PAGE_TITLES: Record<SetupPage, MessageKey> = {
+    seats: "play.page.seats",
+    points: "play.tab.points",
+    bots: "play.tab.bots",
+  };
+  // Opened from the first screen: going back is the browser's back, so history stays tidy.
+  let opened = false;
+  function open(p: SetupPage) {
+    opened = true;
+    goto(`?page=${p}`);
+  }
+  function close() {
+    if (opened) history.back();
+    else goto("/play", { replaceState: true });
+    opened = false;
+  }
+
+  /** Formats in the order offered; a null id is a format still to come (shown, not chosen). */
+  const FORMATS: { id: Format | null; key: string; vs: string }[] = [
+    { id: "reglamento", key: "reglamento", vs: "3 v 3" },
+    { id: "redonda", key: "redonda", vs: "3 v 3" },
+    { id: null, key: "two_v_two", vs: "2 v 2" },
+    { id: "pica_pica", key: "pica_pica", vs: "1 v 1" },
+  ];
+
   let scoringInfo = $state<ScoringInfo | null>(null);
 
   let presets = $state<BotPreset[]>([]);
@@ -34,9 +67,9 @@
   // reglamento and redonda: three against three; pica_pica: one against one.
   let format = $state<Format>("reglamento");
   const players = $derived(format === "pica_pica" ? 2 : 6);
-  // The home page links here with ?where=online or ?where=local.
+  // Online unless a link asks for ?where=local.
   let where = $state<"local" | "online">(
-    page.url.searchParams.get("where") === "online" ? "online" : "local",
+    page.url.searchParams.get("where") === "local" ? "local" : "online",
   );
   let error = $state<string | null>(null);
   let busy = $state(false);
@@ -82,6 +115,13 @@
   // The seats of this format: all six, or the first two one against one.
   const seated = $derived(rows.slice(0, players));
   const humans = $derived(seated.flatMap((r, i) => (r.kind === "human" ? [i] : [])));
+  const seatsSummary = $derived(
+    t("play.seatsSummary", {
+      where: t(`play.whereShort.${where}`),
+      humans: humans.length,
+      bots: seated.length - humans.length,
+    }),
+  );
 
   function setup(row: Row): SeatSetup {
     const character = row.character || null;
@@ -94,8 +134,7 @@
       : { kind: "bot", name: row.name, character, bot_preset: id, bot_id: null };
   }
 
-  async function start(event: Event) {
-    event.preventDefault();
+  async function start() {
     if (!humans.length) {
       error = t("play.needHuman");
       return;
@@ -135,69 +174,27 @@
   }
 </script>
 
-<section class="theme-table table-panel space-y-5 rounded-2xl p-5">
-  <div class="flex flex-wrap items-end justify-between gap-3">
-    <div>
-      <h1 class="text-2xl font-black tracking-wide text-amber-200">{t("play.title")}</h1>
-      <p class="mt-1 text-sm text-amber-100/70">{t("play.intro")}</p>
-    </div>
-    <span class="rounded-full bg-black/30 px-3 py-1 text-xs font-semibold text-amber-100/80">
-      {t("play.summary", { target: profile.scoring.target })}
-    </span>
-  </div>
+<section class="theme-table table-panel mx-auto max-w-4xl space-y-6 rounded-2xl p-4 sm:p-6">
+  {#if view}
+    <PageHeader title={t(PAGE_TITLES[view])} onBack={close} backLabel={t("play.title")} />
 
-  <div class="flex gap-1 border-b border-amber-100/15" role="tablist">
-    {#each TABS as id (id)}
-      <button
-        type="button"
-        role="tab"
-        aria-selected={tab === id}
-        class="-mb-px border-b-2 px-4 py-2 text-sm font-bold {tab === id
-          ? 'border-amber-400 text-amber-200'
-          : 'border-transparent text-amber-100/60 hover:text-amber-50'}"
-        onclick={() => (tab = id)}>{t(`play.tab.${id}` as MessageKey)}</button
-      >
-    {/each}
-  </div>
-
-  {#if tab === "points"}
-    {#if scoringInfo}
-      <ScoringEditor
-        info={scoringInfo}
-        value={profile.scoring}
-        onChange={(scoring) => updateProfile({ scoring })}
-      />
+    {#if view === "points"}
+      {#if scoringInfo}
+        <ScoringEditor
+          info={scoringInfo}
+          value={profile.scoring}
+          onChange={(scoring) => updateProfile({ scoring })}
+        />
+      {:else}
+        <p class="text-sm text-amber-100/70">…</p>
+      {/if}
+    {:else if view === "bots"}
+      <BotManager onChange={loadSaved} />
     {:else}
-      <p class="text-sm text-amber-100/70">…</p>
-    {/if}
-  {:else if tab === "bots"}
-    <BotManager onChange={loadSaved} />
-  {:else}
-    <form class="space-y-5" onsubmit={start}>
-      <fieldset class="space-y-1 text-sm">
-        <legend class="mb-1 font-semibold">{t("play.mode")}</legend>
-        {#each ["strict", "interactive"] as const as m (m)}
-          <label class="flex items-center gap-2">
-            <input type="radio" name="mode" value={m} bind:group={mode} />
-            {t(`play.mode.${m}`)}
-          </label>
-        {/each}
-      </fieldset>
-
-      <fieldset class="space-y-1 text-sm">
-        <legend class="mb-1 font-semibold">{t("play.format")}</legend>
-        {#each ["reglamento", "redonda", "pica_pica"] as const as f (f)}
-          <label class="flex items-center gap-2">
-            <input type="radio" name="format" value={f} bind:group={format} />
-            {t(`play.format.${f}`)}
-          </label>
-        {/each}
-      </fieldset>
-
-      <fieldset class="space-y-1 text-sm">
+      <fieldset class="space-y-2 text-sm">
         <legend class="mb-1 font-semibold">{t("play.where")}</legend>
-        {#each ["local", "online"] as const as w (w)}
-          <label class="flex items-center gap-2">
+        {#each ["online", "local"] as const as w (w)}
+          <label class="flex min-h-10 items-center gap-2">
             <input type="radio" name="where" value={w} bind:group={where} />
             {t(`play.${w}`)}
           </label>
@@ -217,7 +214,7 @@
           {/each}
           <button
             type="button"
-            class="btn"
+            class="btn min-h-9"
             title={t("play.drawNames")}
             aria-label={t("play.drawNames")}
             onclick={() => (teamNames = drawTeamNames(Math.random, teamNames))}>🎲</button
@@ -225,106 +222,190 @@
         </div>
       </fieldset>
 
-      <table class="table">
-        <thead>
-          <tr>
-            <th>{t("play.seat")}</th>
-            <th><span class="sr-only">{t("play.character")}</span></th>
-            <th></th>
-            <th>{t("play.name")}</th>
-            <th>{t("play.character")}</th>
-            <th>{t("play.bot")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {#each seated as row, i (i)}
-            <tr class={i % 2 ? "bg-rose-400/10" : "bg-[#818cf8]/10"} title={teamNames[i % 2]}>
-              <td
-                class="border-l-4 font-semibold {i % 2
-                  ? 'border-l-rose-400 text-rose-200'
-                  : 'border-l-[#818cf8] text-[#c7d2fe]'}"
-              >
-                {i + 1}
-              </td>
-              <td>
-                <!-- the character's face (a "?" until one is picked), a robot for a bot -->
-                <div class="relative h-11 w-11" data-testid="seat-face-{i}">
-                  {#if row.character}
-                    <img
-                      class="h-11 w-11 rounded-full bg-black/20 object-cover ring-2 ring-amber-100/30"
-                      src={avatarPortrait(row.character)}
-                      alt={CHARACTER_NAMES[row.character]}
-                    />
-                  {:else}
-                    <span
-                      class="flex h-11 w-11 items-center justify-center rounded-full border-2 border-dashed border-amber-100/30 text-lg font-bold text-amber-100/50"
-                      aria-label={t("play.anyCharacter")}>?</span
-                    >
-                  {/if}
-                  {#if row.kind === "bot"}
-                    <img
-                      class="absolute -right-1.5 -bottom-1.5 h-6 w-6"
-                      src="/ui/bot.svg"
-                      alt={t("play.bot")}
-                      title={t("play.bot")}
-                      data-testid="seat-bot-{i}"
-                    />
-                  {/if}
-                </div>
-              </td>
-              <td>
-                <select class="input" name="kind-{i}" bind:value={row.kind}>
-                  <option value="human">{t("play.human")}</option>
-                  <option value="bot">{t("play.bot")}</option>
-                </select>
-              </td>
-              <td>
-                <input
-                  class="input"
-                  name="name-{i}"
-                  maxlength="40"
-                  placeholder={row.kind === "bot" && row.character
-                    ? CHARACTER_NAMES[row.character]
-                    : ""}
-                  bind:value={row.name}
+      <!-- One card per seat: a row on wide screens, stacked on narrow ones. -->
+      <ol class="space-y-2" aria-label={t("play.seat")}>
+        {#each seated as row, i (i)}
+          <li
+            class="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 rounded-lg border-l-4 p-2 sm:grid-cols-[auto_auto_7rem_1fr_1fr_1fr] {i %
+            2
+              ? 'border-l-rose-400 bg-rose-400/10'
+              : 'border-l-[#818cf8] bg-[#818cf8]/10'}"
+            title={teamNames[i % 2]}
+          >
+            <span
+              class="hidden w-5 text-center font-semibold sm:block {i % 2
+                ? 'text-rose-200'
+                : 'text-[#c7d2fe]'}">{i + 1}</span
+            >
+            <!-- the character's face (a "?" until one is picked), a robot for a bot -->
+            <div class="relative h-11 w-11" data-testid="seat-face-{i}">
+              {#if row.character}
+                <img
+                  class="h-11 w-11 rounded-full bg-black/20 object-cover ring-2 ring-amber-100/30"
+                  src={avatarPortrait(row.character)}
+                  alt={CHARACTER_NAMES[row.character]}
                 />
-              </td>
-              <td>
-                <select class="input" name="character-{i}" bind:value={row.character}>
-                  <option value="">{t("play.anyCharacter")}</option>
-                  {#each CHARACTERS as c (c)}
-                    <option value={c} disabled={takenBy(i).includes(c)}>{CHARACTER_NAMES[c]}</option
-                    >
-                  {/each}
-                </select>
-              </td>
-              <td>
-                {#if row.kind === "bot"}
-                  <select class="input" name="bot-{i}" bind:value={row.bot}>
-                    {#each presets as p (p.key)}
-                      <option value="preset:{p.key}">{p.name}</option>
-                    {/each}
-                    {#each saved as b (b.id)}
-                      <option value="saved:{b.id}">{b.name}</option>
-                    {/each}
-                  </select>
-                {/if}
-              </td>
-            </tr>
-          {/each}
-        </tbody>
-      </table>
-    </form>
-  {/if}
+              {:else}
+                <span
+                  class="flex h-11 w-11 items-center justify-center rounded-full border-2 border-dashed border-amber-100/30 text-lg font-bold text-amber-100/50"
+                  aria-label={t("play.anyCharacter")}>?</span
+                >
+              {/if}
+              {#if row.kind === "bot"}
+                <img
+                  class="absolute -right-1.5 -bottom-1.5 h-6 w-6"
+                  src="/ui/bot.svg"
+                  alt={t("play.bot")}
+                  title={t("play.bot")}
+                  data-testid="seat-bot-{i}"
+                />
+              {/if}
+            </div>
+            <select
+              class="input"
+              name="kind-{i}"
+              aria-label="{t('play.seat')} {i + 1}"
+              bind:value={row.kind}
+            >
+              <option value="human">{t("play.human")}</option>
+              <option value="bot">{t("play.bot")}</option>
+            </select>
+            <input
+              class="input col-span-2 sm:col-span-1"
+              name="name-{i}"
+              maxlength="40"
+              aria-label={t("play.name")}
+              placeholder={row.kind === "bot" && row.character
+                ? CHARACTER_NAMES[row.character]
+                : t("play.name")}
+              bind:value={row.name}
+            />
+            <select
+              class="input col-span-2 sm:col-span-1"
+              name="character-{i}"
+              aria-label={t("play.character")}
+              bind:value={row.character}
+            >
+              <option value="">{t("play.anyCharacter")}</option>
+              {#each CHARACTERS as c (c)}
+                <option value={c} disabled={takenBy(i).includes(c)}>{CHARACTER_NAMES[c]}</option>
+              {/each}
+            </select>
+            {#if row.kind === "bot"}
+              <select
+                class="input col-span-2 sm:col-span-1"
+                name="bot-{i}"
+                aria-label={t("play.bot")}
+                bind:value={row.bot}
+              >
+                {#each presets as p (p.key)}
+                  <option value="preset:{p.key}">{p.name}</option>
+                {/each}
+                {#each saved as b (b.id)}
+                  <option value="saved:{b.id}">{b.name}</option>
+                {/each}
+              </select>
+            {/if}
+          </li>
+        {/each}
+      </ol>
+    {/if}
 
-  <!-- Starting is always at hand, whichever tab is open. -->
-  <div class="flex items-center gap-3 border-t border-amber-100/15 pt-4">
-    <button
-      class="rounded-xl bg-amber-400 px-6 py-2.5 text-base font-black text-amber-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-amber-300 disabled:opacity-50"
-      type="button"
-      disabled={busy}
-      onclick={start}>{t("play.create")}</button
+    <div class="border-t border-amber-100/15 pt-4">
+      <button
+        type="button"
+        class="rounded-xl bg-amber-400 px-6 py-2.5 font-black text-amber-950 shadow-lg hover:bg-amber-300"
+        onclick={close}>{t("play.done")}</button
+      >
+    </div>
+  {:else}
+    <PageHeader
+      title={t("play.title")}
+      intro={t("play.intro")}
+      back="/"
+      backLabel={t("nav.home")}
+    />
+
+    <fieldset>
+      <legend class="mb-2 text-sm font-semibold">{t("play.format")}</legend>
+      <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {#each FORMATS as f (f.key)}
+          {@const chosen = f.id === format}
+          <label
+            class="relative flex min-h-28 flex-col rounded-xl border-2 p-3 transition {f.id
+              ? 'cursor-pointer hover:border-amber-300/60'
+              : 'cursor-default opacity-60'} {chosen
+              ? 'border-amber-400 bg-amber-400/15'
+              : 'border-amber-100/15 bg-black/20'}"
+          >
+            {#if f.id}
+              <input class="sr-only" type="radio" name="format" value={f.id} bind:group={format} />
+            {/if}
+            <span class="text-xs font-bold tracking-wider text-amber-100/60">{f.vs}</span>
+            <span class="mt-1 text-lg leading-tight font-black text-amber-50"
+              >{t(`play.formatTitle.${f.key}` as MessageKey)}</span
+            >
+            <span class="mt-1 text-xs text-amber-100/70"
+              >{f.id
+                ? t(`play.format.${f.id}`)
+                : `${t("play.formatHint.two_v_two")} · ${t("menu.soon")}`}</span
+            >
+          </label>
+        {/each}
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend class="mb-2 text-sm font-semibold">{t("play.mode")}</legend>
+      <div class="grid gap-2 sm:grid-cols-2">
+        {#each ["strict", "interactive"] as const as m (m)}
+          <label
+            class="flex cursor-pointer items-start gap-3 rounded-xl border-2 p-3 transition hover:border-amber-300/60 {mode ===
+            m
+              ? 'border-amber-400 bg-amber-400/15'
+              : 'border-amber-100/15 bg-black/20'}"
+          >
+            <input class="mt-1" type="radio" name="mode" value={m} bind:group={mode} />
+            <span>
+              <span class="block font-bold text-amber-50">{t(`play.modeTitle.${m}`)}</span>
+              <span class="block text-xs text-amber-100/70">{t(`play.mode.${m}`)}</span>
+            </span>
+          </label>
+        {/each}
+      </div>
+    </fieldset>
+
+    <MenuList title={t("play.options")}>
+      <MenuRow
+        title={t("play.page.seats")}
+        hint={seatsSummary}
+        icon="users"
+        onclick={() => open("seats")}
+      />
+      <MenuRow
+        title={t("play.tab.points")}
+        hint={t("play.summary", { target: profile.scoring.target })}
+        icon="trophy"
+        onclick={() => open("points")}
+      />
+      <MenuRow
+        title={t("play.tab.bots")}
+        hint={saved.length ? t("play.botsSummary", { n: saved.length }) : t("play.botsPresetsOnly")}
+        icon="bot"
+        onclick={() => open("bots")}
+      />
+    </MenuList>
+
+    <div
+      class="sticky bottom-0 -mx-4 -mb-4 flex flex-wrap items-center gap-3 border-t border-amber-100/15 bg-[#2a1a0e]/90 px-4 py-4 backdrop-blur sm:static sm:mx-0 sm:mb-0 sm:bg-transparent sm:px-0 sm:pb-0 sm:backdrop-blur-none"
     >
-    {#if error}<p class="text-sm text-red-300" role="alert">{error}</p>{/if}
-  </div>
+      <button
+        class="w-full rounded-xl bg-amber-400 px-6 py-3 text-lg font-black text-amber-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-amber-300 disabled:opacity-50 sm:w-auto"
+        type="button"
+        disabled={busy}
+        onclick={start}>{t("play.create")}</button
+      >
+      {#if error}<p class="text-sm text-red-300" role="alert">{error}</p>{/if}
+    </div>
+  {/if}
 </section>
