@@ -138,7 +138,7 @@
   // --- seating and camera -----------------------------------------------------------------
   // Columns are physical positions along the table, from the viewer's left to right: the
   // player across in the top row, the one on the viewer's side in the bottom row. One against
-  // one, both sit in the middle column and the others are empty (null).
+  // one, both sit in the middle column; two against two, at the ends. Empty columns are null.
   const players = $derived(view.seats.length);
   const columns = $derived(tableColumns(viewer, players));
   const far = $derived(columns.far);
@@ -160,13 +160,18 @@
     focus = seat;
     onLook?.(seat);
   }
+  /** The next player across on that side, past empty columns (two against two). */
+  function panTarget(step: number): number | null {
+    for (let i = focusIndex + step; i >= 0 && i < far.length; i += step)
+      if (far[i] != null) return far[i];
+    return null;
+  }
   function pan(step: number) {
-    const i = Math.min(2, Math.max(0, focusIndex + step));
-    const seat = far[i];
+    const seat = panTarget(step);
     if (seat != null && seat !== focus) look(seat);
   }
   /** Someone to turn to on that side. */
-  const canPan = (step: number) => far[focusIndex + step] != null;
+  const canPan = (step: number) => panTarget(step) != null;
 
   /** Where a seat sits in the scene, in % of its width and height (for flying cards). */
   function anchor(seat: number): { x: number; y: number } {

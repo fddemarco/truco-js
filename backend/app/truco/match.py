@@ -93,13 +93,13 @@ class Match:
         """Pica-pica alternates with redonda after a team reaches 5, until one reaches 25 (15.1).
 
         With another target, until one is as close to it as 25 is to 30 (scoring). The
-        redonda format never plays pica-pica, and a pica-pica partido (one against one) plays
-        every mano as its single duelo.
+        redonda and parejas (two against two) formats never play pica-pica, and a pica-pica
+        partido (one against one) plays every mano as its single duelo.
         """
         if self.config.format == Format.PICA_PICA:
             return HandKind.PICA_PICA
         if (
-            self.config.format == Format.REDONDA
+            self.config.format in (Format.REDONDA, Format.PAREJAS)
             or not self.pica_pica_started
             or max(self.score) >= self.config.scoring.pica_pica_until
         ):

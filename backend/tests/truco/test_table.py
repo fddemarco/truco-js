@@ -1,6 +1,6 @@
 """Physical seating: three per side, alternating teams, play moving around the table (1.2, 3.5)."""
 
-from app.truco.table import across, facing, right_of, seats_across, side, team_of
+from app.truco.table import across, facing, number_of, right_of, seats_across, side, team_of
 
 
 def test_three_per_side_with_alternating_teams():
@@ -27,3 +27,15 @@ def test_pica_pica_rivals_are_across_or_diagonal():
     assert facing(0) == 3 and across(0) == 5
     for s in range(6):
         assert facing(s) in seats_across(s)  # always on the other side, so visible
+
+
+def test_two_against_two_sits_two_per_side():
+    # Parejas: 0-1 on one side, 2-3 on the other; rivals face each other, partners diagonal.
+    assert [side(s, 4) for s in range(4)] == [0, 0, 1, 1]
+    assert across(0, 4) == 3 and across(1, 4) == 2
+    assert seats_across(0, 4) == [3, 2] and seats_across(2, 4) == [1, 0]
+    for s in range(4):
+        assert team_of(right_of(s, 4)) != team_of(s)
+        assert team_of(across(s, 4)) != team_of(s)
+        assert (s + 2) % 4 in seats_across(s, 4)  # the partner's face can be seen (14.4)
+    assert [number_of(s, 4) for s in range(4)] == [1, 1, 2, 2]
