@@ -5,6 +5,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import { t, type MessageKey } from "$lib/i18n.svelte";
+  import ControlScheme from "./ControlScheme.svelte";
   import HowToPlay from "./HowToPlay.svelte";
   import KeyBindings from "./KeyBindings.svelte";
   import LanguageSettings from "./LanguageSettings.svelte";
@@ -50,7 +51,17 @@
     </div>
     <div class="overflow-y-auto p-4">
       {#if tab === "howto"}<HowToPlay />
-      {:else if tab === "keys"}<KeyBindings />
+      {:else if tab === "keys"}
+        <div class="space-y-5">
+          <ControlScheme part="scheme" />
+          <KeyBindings />
+          <section class="space-y-2">
+            <h3 class="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+              {t("controls.touchTitle")}
+            </h3>
+            <ControlScheme part="touch" />
+          </section>
+        </div>
       {:else if tab === "sound"}<SoundSettings />
       {:else}<LanguageSettings />{/if}
     </div>

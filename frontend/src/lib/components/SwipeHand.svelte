@@ -1,0 +1,180 @@
+<script lang="ts">
+  import type { CardModel } from "$lib/api/client";
+  import { cardName, type Suit } from "$lib/cards";
+  import { clampIndex, swipeSteps, TapTracker } from "$lib/controls";
+  import { fanLayout, fanWidth } from "$lib/game";
+  import { t } from "$lib/i18n.svelte";
+  import PlayingCard from "./PlayingCard.svelte";
+
+  /**
+   * The viewer's hand on a touch screen. Swipe across it to pick a card (the picked one rises),
+   * tap a card to pick it, double tap the picked card to play it. Keyboard: arrows pick, Enter
+   * plays.
+   */
+  interface Props {
+    cards: CardModel[];
+    /** Card width in px. */
+    width: number;
+    playable?: (card: CardModel) => boolean;
+    onPlay?: (card: CardModel) => void;
+    label?: string;
+    /** Say how to play a card (the viewer's move). */
+    showHint?: boolean;
+  }
+
+  let { cards, width, playable = () => false, onPlay, label, showHint = false }: Props = $props();
+
+  const keyOf = (c: CardModel) => `${c.number}-${c.suit}`;
+  const n = $derived(cards.length);
+  const layout = $derived(fanLayout(n, true));
+  const height = $derived(width * 1.55);
+
+  // The picked card, by identity so it survives a card leaving the hand.
+  let pickedKey = $state<string | null>(null);
+  const picked = $derived.by(() => {
+    const i = cards.findIndex((c) => keyOf(c) === pickedKey);
+    if (i >= 0) return i;
+    // Nothing picked yet: the first card that can be played, else the middle.
+    const first = cards.findIndex((c) => playable(c));
+    return first >= 0 ? first : Math.floor((n - 1) / 2);
+  });
+  function pick(i: number) {
+    const c = cards[clampIndex(i, n)];
+    if (c) pickedKey = keyOf(c);
+  }
+
+  const taps = new TapTracker();
+  let drag: { id: number; x0: number; from: number; moved: boolean; card: number | null } | null =
+    null;
+
+  function cardIndexAt(target: EventTarget | null): number | null {
+    const el = target instanceof Element ? target.closest<HTMLElement>("[data-index]") : null;
+    return el ? Number(el.dataset.index) : null;
+  }
+
+  function down(e: PointerEvent) {
+    if (e.button > 0) return;
+    drag = {
+      id: e.pointerId,
+      x0: e.clientX,
+      from: picked,
+      moved: false,
+      card: cardIndexAt(e.target),
+    };
+    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+  }
+  function move(e: PointerEvent) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const steps = swipeSteps(e.clientX - drag.x0);
+    if (Math.abs(e.clientX - drag.x0) > 10) drag.moved = true;
+    if (drag.moved) pick(drag.from + steps);
+  }
+  function up(e: PointerEvent) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const { moved, card } = drag;
+    drag = null;
+    if (moved) {
+      taps.reset();
+      return;
+    }
+    if (card === null) return;
+    const c = cards[card];
+    if (!c) return;
+    if (card !== picked) {
+      // A tap on another card picks it; the next tap on it can play it.
+      pick(card);
+      taps.reset();
+      taps.tap(keyOf(c), e.timeStamp || Date.now());
+      return;
+    }
+    if (taps.tap(keyOf(c), e.timeStamp || Date.now()) && playable(c)) onPlay?.(c);
+  }
+  function keydown(e: KeyboardEvent) {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      e.preventDefault();
+      pick(picked + (e.key === "ArrowLeft" ? -1 : 1));
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      const c = cards[picked];
+      if (c && playable(c)) onPlay?.(c);
+    }
+  }
+</script>
+
+{#if n > 0}
+  <div class="flex flex-col items-center gap-1">
+    <div
+      class="hand relative touch-none select-none"
+      style="width: {fanWidth(n, true) * width}px; height: {height + width * 0.4}px"
+      role="listbox"
+      tabindex="0"
+      aria-label={label}
+      aria-activedescendant="hand-card-{picked}"
+      data-testid="swipe-hand"
+      onpointerdown={down}
+      onpointermove={move}
+      onpointerup={up}
+      onpointercancel={() => (drag = null)}
+      onkeydown={keydown}
+    >
+      {#each layout as pos, i (keyOf(cards[i]))}
+        {@const card = cards[i]}
+        {@const can = playable(card)}
+        {@const on = i === picked}
+        <div
+          id="hand-card-{i}"
+          class="slot absolute top-0 rounded-[4%/2.7%] {can ? 'playable' : 'opacity-70'} {on
+            ? 'picked'
+            : ''}"
+          style="left: {pos.x * width}px; --lift: {pos.lift * width +
+            width * 0.3}px; --rot: {pos.rotate}deg; z-index: {on ? 10 : i}"
+          role="option"
+          aria-selected={on}
+          aria-disabled={!can}
+          aria-label={cardName(card.number, card.suit as Suit)}
+          data-index={i}
+          data-testid="hand-card"
+        >
+          <PlayingCard
+            number={card.number}
+            suit={card.suit as Suit}
+            class="pointer-events-none shadow-lg"
+            style="width: {width}px"
+          />
+        </div>
+      {/each}
+    </div>
+    {#if showHint}
+      <p class="text-[0.65rem] font-semibold text-white/70" data-testid="hand-hint">
+        {t("touch.handHint")}
+      </p>
+    {/if}
+  </div>
+{/if}
+
+<style>
+  .slot {
+    transform: translateY(var(--lift)) rotate(var(--rot));
+    transition:
+      left 0.25s ease-out,
+      transform 0.18s ease-out,
+      box-shadow 0.18s ease-out;
+  }
+  .slot.playable {
+    box-shadow: 0 0 0 2px rgb(52 211 153 / 0.6);
+  }
+  .slot.picked {
+    transform: translateY(0) rotate(0deg) scale(1.12);
+  }
+  .slot.picked.playable {
+    box-shadow:
+      0 0 0 3px #34d399,
+      0 0 22px 4px rgb(52 211 153 / 0.55),
+      0 10px 22px rgb(0 0 0 / 0.45);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .slot {
+      transition: none;
+    }
+  }
+</style>
