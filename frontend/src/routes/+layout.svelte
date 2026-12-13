@@ -75,7 +75,7 @@
 {/snippet}
 
 <div class="min-h-screen">
-  <!-- No top bar: a corner with home, rules and settings. -->
+  <!-- No top bar: a corner with home, rules and settings (home has its own menu). -->
   {#if !home && !atTable}
     <a href="/" class="fixed top-3 left-3 z-40" aria-label={t("nav.home")}>
       <img
@@ -87,7 +87,10 @@
       />
     </a>
   {/if}
-  {#if !atTable}<nav class="fixed top-3 right-3 z-40 flex gap-2" aria-label={t("nav.menu")}>
+  {#if !atTable && !home}<nav
+      class="fixed top-3 right-3 z-40 flex gap-2"
+      aria-label={t("nav.menu")}
+    >
       {@render icon(
         "/rules",
         t("nav.rules"),
@@ -99,7 +102,7 @@
         '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
       )}
     </nav>{/if}
-  <main class="mx-auto max-w-6xl px-4 pt-16 pb-6">
+  <main class="mx-auto max-w-6xl px-4 pb-6 {home ? 'pt-4 sm:pt-8' : 'pt-16'}">
     {#if !access.checked}
       <!-- Asking the server whether a password is needed. -->
     {:else if access.locked}

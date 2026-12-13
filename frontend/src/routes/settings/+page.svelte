@@ -1,68 +1,49 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import CharacterPicker from "$lib/components/CharacterPicker.svelte";
-  import HowToPlay from "$lib/components/HowToPlay.svelte";
-  import KeyBindings from "$lib/components/KeyBindings.svelte";
-  import LanguageSettings from "$lib/components/LanguageSettings.svelte";
-  import SoundSettings from "$lib/components/SoundSettings.svelte";
-  import { t, type MessageKey } from "$lib/i18n.svelte";
-  import { profile, updateProfile } from "$lib/profile.svelte";
+  import { avatarPortrait, CHARACTER_NAMES } from "$lib/avatar/avatar";
+  import MenuList from "$lib/components/MenuList.svelte";
+  import MenuRow from "$lib/components/MenuRow.svelte";
+  import PageHeader from "$lib/components/PageHeader.svelte";
+  import { i18n, t, type MessageKey } from "$lib/i18n.svelte";
+  import { legacySettingsTab, SETTINGS_GROUPS, SETTINGS_ICONS, settingsSummary } from "$lib/menu";
+  import { profile } from "$lib/profile.svelte";
 
-  // Bots are set up with a new game (play/, its Bots tab), never during one.
-  const TABS = ["profile", "howto", "keys", "sound", "language"] as const;
-  type Tab = (typeof TABS)[number];
-  const tab = $derived.by((): Tab => {
-    const wanted = page.url.searchParams.get("tab");
-    return TABS.find((id) => id === wanted) ?? "profile";
+  // The hub: one row per page, each saying what it is set to now. The detail is a tap away,
+  // and only for whoever wants it. Bots are set up with a new game, never here.
+  onMount(() => {
+    // Old links (?tab=keys...) land on their page.
+    const legacy = legacySettingsTab(page.url.searchParams.get("tab"));
+    if (legacy) goto(`/settings/${legacy}`, { replaceState: true });
   });
 </script>
 
-<section class="card space-y-5">
-  <h1 class="text-xl font-semibold">{t("settings.title")}</h1>
-  <div class="flex gap-1 border-b border-slate-200" role="tablist">
-    {#each TABS as id (id)}
-      <button
-        role="tab"
-        aria-selected={tab === id}
-        class="-mb-px border-b-2 px-3 py-2 text-sm font-semibold {tab === id
-          ? 'border-indigo-600 text-indigo-700'
-          : 'border-transparent text-slate-500 hover:text-slate-800'}"
-        onclick={() => goto(`?tab=${id}`, { replaceState: true, noScroll: true })}
-      >
-        {t(`settings.${id}` as MessageKey)}
-      </button>
-    {/each}
-  </div>
+{#snippet portrait()}
+  <img
+    src={avatarPortrait(profile.character)}
+    alt={CHARACTER_NAMES[profile.character]}
+    class="h-10 w-10 shrink-0 rounded-full bg-slate-100 object-cover"
+  />
+{/snippet}
 
-  {#if tab === "profile"}
-    <div class="max-w-2xl space-y-4">
-      <label class="block max-w-sm">
-        <span class="text-sm font-semibold">{t("profile.name")}</span>
-        <input
-          class="input mt-1"
-          maxlength="40"
-          value={profile.name}
-          onchange={(e) => {
-            if (e.currentTarget.value.trim()) updateProfile({ name: e.currentTarget.value });
-          }}
+<div class="mx-auto max-w-2xl space-y-6">
+  <PageHeader title={t("settings.title")} back="/" backLabel={t("nav.home")} />
+
+  {#each SETTINGS_GROUPS as group (group.title)}
+    <MenuList title={t(group.title)}>
+      {#each group.sections as id (id)}
+        <MenuRow
+          title={t(`settings.${id}` as MessageKey)}
+          hint={settingsSummary(id, profile, i18n.locale, t)}
+          icon={SETTINGS_ICONS[id]}
+          href="/settings/{id}"
+          lead={id === "profile" ? portrait : undefined}
         />
-      </label>
-      <div>
-        <p class="mb-1 text-sm font-semibold">{t("profile.character")}</p>
-        <CharacterPicker
-          value={profile.character}
-          onChange={(c) => c && updateProfile({ character: c })}
-        />
-      </div>
-    </div>
-  {:else if tab === "howto"}
-    <HowToPlay />
-  {:else if tab === "keys"}
-    <KeyBindings />
-  {:else if tab === "sound"}
-    <SoundSettings />
-  {:else}
-    <LanguageSettings />
-  {/if}
-</section>
+      {/each}
+      {#if group.title === "settings.group.help"}
+        <MenuRow title={t("nav.rules")} hint={t("home.rulesHint")} icon="book" href="/rules" />
+      {/if}
+    </MenuList>
+  {/each}
+</div>

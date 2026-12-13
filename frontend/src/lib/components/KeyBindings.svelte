@@ -12,14 +12,6 @@
     type KeyChoice,
   } from "$lib/keys";
   import { bindings, profile, updateProfile } from "$lib/profile.svelte";
-  import { CONTROL_SCHEMES } from "$lib/controls";
-
-  const TOUCH: MessageKey[] = [
-    "controls.touch.cards",
-    "controls.touch.cantos",
-    "controls.touch.senas",
-    "controls.touch.look",
-  ];
 
   const CHOICES: KeyChoice[] = [...KEY_PRESETS, "custom"];
 
@@ -64,41 +56,6 @@
 <svelte:window onkeydowncapture={capture} />
 
 <div class="space-y-4">
-  <!-- How the table is played: a desktop scheme, and the phone's gestures. -->
-  <section class="grid gap-4 md:grid-cols-2" data-testid="controls">
-    <div>
-      <h3 class="mb-1 text-xs font-semibold tracking-wide text-slate-500 uppercase">
-        {t("controls.title")}
-      </h3>
-      <div class="grid gap-2" role="radiogroup" aria-label={t("controls.title")}>
-        {#each CONTROL_SCHEMES as scheme (scheme)}
-          <button
-            type="button"
-            role="radio"
-            aria-checked={profile.controls === scheme}
-            class="rounded-xl border-2 p-3 text-left transition {profile.controls === scheme
-              ? 'border-indigo-500 bg-indigo-50'
-              : 'border-slate-200 hover:border-slate-300'}"
-            onclick={() => updateProfile({ controls: scheme })}
-          >
-            <span class="block font-semibold">{t(`controls.${scheme}` as MessageKey)}</span>
-            <span class="block text-xs text-slate-600"
-              >{t(`controls.${scheme}.hint` as MessageKey)}</span
-            >
-          </button>
-        {/each}
-      </div>
-    </div>
-    <div>
-      <h3 class="mb-1 text-xs font-semibold tracking-wide text-slate-500 uppercase">
-        {t("controls.touchTitle")}
-      </h3>
-      <ul class="list-disc space-y-1 pl-5 text-sm text-slate-700">
-        {#each TOUCH as key (key)}<li>{t(key)}</li>{/each}
-      </ul>
-    </div>
-  </section>
-
   <div class="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label={t("keys.layout")}>
     {#each CHOICES as choice (choice)}
       <button
