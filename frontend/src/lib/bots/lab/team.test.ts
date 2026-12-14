@@ -13,6 +13,7 @@ import {
   type TeamBot,
 } from "../bots/team.ts";
 import { cardId as c } from "../sim/cards.ts";
+import { sampleWorld } from "../bots/planner.ts";
 import { Mesa, MesaPartido, SENA } from "../sim/mesa.ts";
 import { Rng } from "../sim/rng.ts";
 import {
@@ -288,6 +289,41 @@ describe("team bots", () => {
     } finally {
       TABLE.offTurn = false;
     }
+  });
+
+  it("the joint planner samples worlds that keep the team's cards and deal every card once", () => {
+    const p = new MesaPartido(6);
+    const m = p.deal(new Rng(4));
+    const out: number[] = [];
+    m.cardsOf(m.toAct, out);
+    m.apply(out[0]);
+    const seat = m.toAct;
+    const obs = observeTeam(m, seat, new TeamObservation());
+    const world = sampleWorld(obs, new Rng(5), new Mesa());
+    const seen = new Set<number>();
+    for (let s = 0; s < 6; s++) {
+      for (let i = s * 3; i < s * 3 + 3; i++) seen.add(world.dealt[i]);
+      if ((s & 1) === (seat & 1))
+        expect([...world.dealt.slice(s * 3, s * 3 + 3)].sort()).toEqual(
+          [...m.dealt.slice(s * 3, s * 3 + 3)].sort(),
+        );
+    }
+    expect(seen.size).toBe(18);
+    expect(seen.has(-1)).toBe(false);
+  });
+
+  it("the joint planner plays legal moves and beats playing alone", () => {
+    const a = buildTeam(resolveTeam("planner:samples=4"));
+    const r = evaluateTeam(
+      resolveTeam("planner:samples=4"),
+      resolveTeam("local-sheriff@alone"),
+      [resolveTeam("local-sheriff@alone")],
+      4,
+      40,
+      1,
+    );
+    expect(r.pool.cand).toBeGreaterThan(0.5);
+    expect(a.name).toBe("planner:samples=4");
   });
 
   it("sweeps transmission error by leak and restores the table", () => {
