@@ -43,3 +43,6 @@ tfplan
 *.tfvars
 !*.tfvars.example
 .vercel-oidc-token
+
+# Speech model for the voice cantos lab (`pnpm vosk-model`)
+frontend/static/models/
