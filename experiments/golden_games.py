@@ -8,9 +8,7 @@ agree on all of it.
 Moves mix uniform random legal moves (they reach odd corners: mazo with cantos pending, raises
 on raises) and the preset bots (they reach the late score: falta envido in malas and buenas).
 
-Actions are encoded as in the sim core: 0-39 play that card (suit index x 10 + number index,
-`new_deck()` order), then envido 40, real envido 41, falta envido 42, truco 43, retruco 44,
-vale cuatro 45, quiero 46, no quiero 47, me voy al mazo 48.
+Actions are encoded as in the sim core (`app/truco/codes.py`).
 
     cd backend && uv run python ../experiments/golden_games.py [--partidos 60] [--seed 1]
 """
@@ -27,37 +25,13 @@ if str(BACKEND) not in sys.path:
 
 from app.bots.settings import PRESETS  # noqa: E402
 from app.bots.strategy import choose_action  # noqa: E402
-from app.truco.cards import NUMBERS, Card, Suit  # noqa: E402
+from app.truco.codes import card_id, code  # noqa: E402
 from app.truco.config import Format, GameConfig  # noqa: E402
-from app.truco.hand import Action, ActionKind  # noqa: E402
 from app.truco.match import Match  # noqa: E402
 from app.truco.scoring import Scoring  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[1] / "frontend/src/lib/bots/sim/golden"
-SUITS = list(Suit)
-CODES = {
-    ActionKind.ENVIDO: 40,
-    ActionKind.REAL_ENVIDO: 41,
-    ActionKind.FALTA_ENVIDO: 42,
-    ActionKind.TRUCO: 43,
-    ActionKind.RETRUCO: 44,
-    ActionKind.VALE_CUATRO: 45,
-    ActionKind.QUIERO: 46,
-    ActionKind.NO_QUIERO: 47,
-    ActionKind.MAZO: 48,
-}
 TARGETS = (30, 30, 30, 15)  # a short partido now and then reaches the end score more often
-
-
-def card_id(card: Card) -> int:
-    return SUITS.index(card.suit) * 10 + NUMBERS.index(card.number)
-
-
-def code(action: Action) -> int:
-    if action.kind == ActionKind.PLAY:
-        assert action.card is not None
-        return card_id(action.card)
-    return CODES[action.kind]
 
 
 def record(seed: int) -> dict:

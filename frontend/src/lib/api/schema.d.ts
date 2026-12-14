@@ -247,6 +247,31 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/games/{game_id}/bot": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Bot State
+     * @description A client-side bot's seat: the mano so far in the sim's codes, for the host's browser
+     *     that plays it (`frontend/src/lib/bots/`).
+     */
+    get: operations["bot_state_api_games__game_id__bot_get"];
+    put?: never;
+    /**
+     * Bot Act
+     * @description A client-side bot's move, as a sim code.
+     */
+    post: operations["bot_act_api_games__game_id__bot_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/games/{game_id}/seats/{seat}/reset": {
     parameters: {
       query?: never;
@@ -399,6 +424,11 @@ export interface components {
       settings?: components["schemas"]["BotSettings-Input"] | null;
       character?: components["schemas"]["Character"] | null;
     };
+    /** BotMove */
+    BotMove: {
+      /** Action */
+      action: number;
+    };
     /** BotPreset */
     BotPreset: {
       /** Key */
@@ -502,6 +532,37 @@ export interface components {
        * @default 0
        */
       bluff: number;
+    };
+    /**
+     * BotState
+     * @description What a client-side bot's seat knows of the mano, in the sim's codes
+     *     (`app/truco/codes.py`): its own dealt cards, the score at the deal and every move.
+     */
+    BotState: {
+      /** Seat */
+      seat: number;
+      /** Version */
+      version: number;
+      /** Target */
+      target: number;
+      /** To Act */
+      to_act: number | null;
+      /** Finished */
+      finished: boolean;
+      /** Mano */
+      mano: number | null;
+      /** Score */
+      score: number[];
+      /** Hand */
+      hand: number[];
+      /** Moves */
+      moves: number[][];
+      /** Points */
+      points: number[];
+      /** Said */
+      said: number[];
+      /** Legal */
+      legal: number[];
     };
     /**
      * Canto
@@ -648,6 +709,13 @@ export interface components {
       id: string;
       /** Host Token */
       host_token: string;
+      /**
+       * Bot Tokens
+       * @default {}
+       */
+      bot_tokens?: {
+        [key: string]: string;
+      };
     };
     /** GameView */
     GameView: {
@@ -895,7 +963,7 @@ export interface components {
        * Kind
        * @enum {string}
        */
-      kind: "human" | "bot";
+      kind: "human" | "bot" | "client_bot";
       /**
        * Name
        * @default
@@ -906,6 +974,8 @@ export interface components {
       bot_preset?: string | null;
       /** Bot Id */
       bot_id?: number | null;
+      /** Client Bot */
+      client_bot?: string | null;
     };
     /** SeatView */
     SeatView: {
@@ -1570,6 +1640,76 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["GameView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  bot_state_api_games__game_id__bot_get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Seat-Token": string;
+      };
+      path: {
+        game_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BotState"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  bot_act_api_games__game_id__bot_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Seat-Token": string;
+      };
+      path: {
+        game_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BotMove"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BotState"];
         };
       };
       /** @description Validation Error */

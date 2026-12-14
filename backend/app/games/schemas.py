@@ -14,11 +14,14 @@ READ = ConfigDict(json_schema_serialization_defaults_required=True)
 
 
 class SeatSetup(BaseModel):
-    kind: Literal["human", "bot"]
+    # client_bot: a bot from the frontend's roster, played by the host's browser (strict
+    # pica-pica only)
+    kind: Literal["human", "bot", "client_bot"]
     name: str = Field("", max_length=40)
     character: Character | None = None  # default: a saved bot's, else one free
     bot_preset: str | None = None  # a preset key, or
     bot_id: int | None = None  # a saved bot
+    client_bot: str | None = Field(None, max_length=40)  # the roster's name, for client_bot
 
 
 TeamName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=24)]
@@ -72,6 +75,32 @@ class GameCreated(BaseModel):
     id: str
     # Whoever created the game: frees a seat whose player lost their token (seat reset).
     host_token: str
+    # Client-side bots' seats -> their tokens, for the host's browser that plays them.
+    bot_tokens: dict[int, str] = {}
+
+
+class BotState(BaseModel):
+    """What a client-side bot's seat knows of the mano, in the sim's codes
+    (`app/truco/codes.py`): its own dealt cards, the score at the deal and every move."""
+
+    model_config = READ
+
+    seat: int
+    version: int
+    target: int
+    to_act: int | None
+    finished: bool  # the partido
+    mano: int | None  # None between manos
+    score: list[int]  # at the deal
+    hand: list[int]  # the three cards dealt to this seat
+    moves: list[list[int]]  # [seat, code] in order
+    points: list[int]  # each team's points so far this mano
+    said: list[int]  # each seat's tanto said aloud when the envido was querido, else -1
+    legal: list[int]  # this seat's legal moves when it is its turn
+
+
+class BotMove(BaseModel):
+    action: int = Field(ge=0, le=48)
 
 
 class JoinRequest(BaseModel):

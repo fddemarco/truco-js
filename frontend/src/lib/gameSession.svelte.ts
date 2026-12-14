@@ -12,7 +12,16 @@ import { BeatQueue, isNewer, stepBeats, type Beat } from "$lib/animation";
 import { api, errorMessage, type GameAction, type GameView } from "$lib/api/client";
 import type { BodySpot, Character, Sena } from "$lib/avatar/avatar";
 import { play, sfxFor } from "$lib/audio.svelte";
-import { forgetToken, loadHost, loadTokens, nextDeal, saveToken, touchGame } from "$lib/game";
+import {
+  forgetToken,
+  loadHost,
+  loadHostedBots,
+  loadTokens,
+  nextDeal,
+  saveToken,
+  touchGame,
+} from "$lib/game";
+import type { HostBots } from "$lib/bots/host";
 import { t } from "$lib/i18n.svelte";
 import { log } from "$lib/log";
 
@@ -78,6 +87,9 @@ export class TableSession {
   plan = $derived(this.view && !this.busy ? nextDeal(this.view, this.mySeats, this.offset) : null);
 
   private lastStep = -1; // the newest step queued or shown
+  // The client-side bots this browser plays (it created the game with some): loaded on demand,
+  // since the bots bring their tables.
+  private hostBots: Promise<HostBots> | null = null;
   private queue: BeatQueue;
   private gone = false;
   private onGone: () => void;
@@ -87,6 +99,9 @@ export class TableSession {
     this.onGone = onGone;
     this.tokens = loadTokens(gameId);
     this.host = loadHost(gameId);
+    const hosted = loadHostedBots(gameId);
+    if (Object.keys(hosted).length)
+      this.hostBots = import("$lib/bots/host").then((m) => new m.HostBots(gameId, hosted));
     this.queue = new BeatQueue(
       (b) => {
         log.debug("beat.start", {
@@ -253,6 +268,7 @@ export class TableSession {
       if (latest && next.version === latest.version) {
         this.latest = { ...latest, senas: next.senas };
         if (!this.queue.busy) this.settle(this.latest);
+        void this.driveBots(next); // a bot move that didn't get through: try again
       } else
         log.debug("game.view_stale", {
           game_id: this.gameId,
@@ -288,8 +304,17 @@ export class TableSession {
     }
     this.lastStep = Math.max(this.lastStep, next.step);
     this.latest = next;
+    void this.driveBots(next);
     if (moves.length) this.queue.push(moves);
     else if (!this.queue.busy) this.settle(next);
+  }
+
+  /** A client-side bot this browser plays has the turn: it moves, and the table refreshes. */
+  private async driveBots(next: GameView): Promise<void> {
+    const turn = next.to_act;
+    if (!this.hostBots || turn === null || turn === undefined || turn in this.tokens) return;
+    const bots = await this.hostBots;
+    if (bots.has(turn) && (await bots.play(turn))) await this.refresh();
   }
 
   private land(b: Beat): void {

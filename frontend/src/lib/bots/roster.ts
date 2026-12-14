@@ -1,0 +1,62 @@
+/**
+ * The client-side bots offered at the table (strict pica-pica), with their Elo from the bot
+ * lab's round robin. `roster.json` holds each one's spec, rating and tier; `pnpm lab roster`
+ * rewrites it from notebook/ratings.json (after `pnpm lab elo`). The champion at four noise
+ * levels gives difficulty levels on one style of play.
+ */
+import data from "./roster.json" with { type: "json" };
+import type { BotSpec } from "./bots/bot.ts";
+import type { Tier } from "./elo.ts";
+
+export type Label = { es: string; en: string };
+
+/** Which rated bots the table offers, by their name in the ratings, with a label. */
+export const PICKS: { key: string; label: Label; level?: Label }[] = [
+  {
+    key: "rl-maniac2-mem",
+    label: { es: "Campeón", en: "Champion" },
+    level: { es: "experto", en: "expert" },
+  },
+  {
+    key: "rl-maniac2-mem~10",
+    label: { es: "Campeón", en: "Champion" },
+    level: { es: "difícil", en: "hard" },
+  },
+  {
+    key: "rl-maniac2-mem~25",
+    label: { es: "Campeón", en: "Champion" },
+    level: { es: "medio", en: "medium" },
+  },
+  {
+    key: "rl-maniac2-mem~50",
+    label: { es: "Campeón", en: "Champion" },
+    level: { es: "fácil", en: "easy" },
+  },
+  { key: "odds2-pool-1", label: { es: "Calculador", en: "Calculator" } },
+  { key: "scorekeeper", label: { es: "Contador", en: "Scorekeeper" } },
+  { key: "mirror", label: { es: "Espejo", en: "Mirror" } },
+  { key: "sheriff", label: { es: "Sheriff", en: "Sheriff" } },
+  { key: "mentiroso", label: { es: "Mentiroso", en: "Bluffer" } },
+  { key: "maniac", label: { es: "Maníaco", en: "Maniac" } },
+  { key: "envidioso", label: { es: "Envidioso", en: "Envido lover" } },
+  { key: "random", label: { es: "Al azar", en: "Random" } },
+];
+
+export type RatedBot = {
+  key: string;
+  label: Label;
+  level?: Label;
+  elo: number;
+  tier: Tier;
+  spec: BotSpec;
+};
+
+type Entry = { elo: number; tier: Tier; spec: BotSpec };
+
+const ENTRIES = data as Record<string, Entry>;
+
+/** The offered bots that have a rating, strongest first. */
+export const ROSTER: RatedBot[] = PICKS.flatMap((p) => {
+  const e = ENTRIES[p.key];
+  return e ? [{ ...p, ...e }] : [];
+}).sort((a, b) => b.elo - a.elo);

@@ -388,6 +388,8 @@ export const GAME_KEEP_MS = 7 * 24 * 3600 * 1000;
 interface StoredGame {
   seats: Record<number, string>;
   host?: string;
+  // Client-side bots this browser plays (it created the game): seat -> token + roster key.
+  bots?: Record<number, { token: string; name: string }>;
   at: number;
 }
 
@@ -433,6 +435,18 @@ export function loadHost(gameId: string): string | null {
 
 export function saveHost(gameId: string, token: string): void {
   writeGame(gameId, (g) => (g.host = token));
+}
+
+/** The client-side bots this browser plays in a game (see $lib/bots/host). */
+export function loadHostedBots(gameId: string): Record<number, { token: string; name: string }> {
+  return { ...(readGame(GAME_PREFIX + gameId)?.bots ?? {}) };
+}
+
+export function saveHostedBots(
+  gameId: string,
+  bots: Record<number, { token: string; name: string }>,
+): void {
+  writeGame(gameId, (g) => (g.bots = bots));
 }
 
 /** Mark a game as in use, so it isn't pruned. */
