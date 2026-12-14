@@ -8,7 +8,8 @@ import { Rng } from "../sim/rng.ts";
 import { resolve } from "./catalog.ts";
 import { Table } from "./play.ts";
 import { clear, diff, estimate } from "./stats.ts";
-import { partidoChances, Trainer } from "./rl.ts";
+import { partidoChances, Trainer, widen } from "./rl.ts";
+import { Net as RlNet } from "../bots/rl.ts";
 import { runTask, type Task } from "./worker.ts";
 
 const task = (over: Partial<Task>): Task => ({
@@ -119,5 +120,47 @@ describe("rl", () => {
     const s = t.update();
     expect(s.steps).toBeGreaterThan(0);
     expect(t.net.w.every(Number.isFinite)).toBe(true);
+  });
+});
+
+describe("rl on partidos", () => {
+  it("widen a net without changing what it plays", () => {
+    const net = new RlNet(4, undefined, 3);
+    for (let i = 0; i < net.w.length; i++) net.w[i] = Math.cos(i);
+    const wide = widen(net, 5);
+    const p = new Float32Array(8);
+    const q = new Float32Array(8);
+    const mask = new Uint8Array([1, 1, 0, 0, 1, 0, 0, 1]);
+    const v1 = net.forward(Float32Array.of(0.1, 0.2, 0.3), mask, p);
+    const v2 = wide.forward(Float32Array.of(0.1, 0.2, 0.3, 0.9, 0.9), mask, q);
+    expect(v2).toBeCloseTo(v1, 5);
+    expect([...q]).toEqual([...p]);
+  });
+
+  it("train on whole partidos with memory", () => {
+    const t = new Trainer({
+      hidden: 8,
+      batch: 4,
+      updates: 1,
+      lr: 0.003,
+      entropy: 0.01,
+      seed: 1,
+      pool: [{ family: "random" }],
+      selfShare: 0.5,
+      leagueShare: 0,
+      partidos: true,
+      memory: true,
+    });
+    expect(t.update().steps).toBeGreaterThan(0);
+    expect(t.net.w.every(Number.isFinite)).toBe(true);
+  });
+
+  it("play the start metric from the same random score for both seats", () => {
+    const t = new Table(30);
+    const bot = build({ family: "random" });
+    // A bot against itself from a random score, duplicated: the luck of the start cancels.
+    let sum = 0;
+    for (let u = 0; u < 200; u++) sum += t.unit("start", 1, u, bot, bot);
+    expect(Math.abs(sum / 200)).toBeLessThan(0.2);
   });
 });

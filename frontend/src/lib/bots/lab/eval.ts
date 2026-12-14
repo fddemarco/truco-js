@@ -138,7 +138,7 @@ function timing(s: Side): Timing {
 /** The report as markdown: the verdict line, then every opponent, weakest first. */
 export function format(r: Report): string {
   const o = r.options;
-  const partido = o.metric === "partido";
+  const partido = o.metric !== "mano";
   // Partido values are wins - 1 per duplicate pair: show a win rate. Mano values are points.
   const show = (e: Estimate | undefined, signed = false) => {
     if (!e) return "";
@@ -150,7 +150,12 @@ export function format(r: Report): string {
       ? `${sign}${m.toFixed(1)}% +/- ${ci.toFixed(1)}`
       : `${sign}${m.toFixed(3)} +/- ${ci.toFixed(3)}`;
   };
-  const unit = partido ? "partidos won" : "points per mano";
+  const unit =
+    o.metric === "start"
+      ? "partidos won from a random score"
+      : partido
+        ? "partidos won"
+        : "points per mano";
   const cand = nameOf(o.cand);
   const base = o.base && nameOf(o.base);
   const lines: string[] = [];

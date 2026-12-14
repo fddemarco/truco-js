@@ -21,6 +21,9 @@ Each says what it changes, why we expect it to help, and how we'd see it.
 - [ ] P2 Weight the deals that build tables2 by how often each style shows up among real players; today the pool's mix decides what a canto means (notes 0011, 0014).
 - [ ] P3 Let two tables versions live side by side (a path per bot instead of one global TABLES2) so table builds can be compared head to head.
 - [x] P1 (notes 0015-0020) Self-play RL (Franco): an actor-critic net over the cantos, league of snapshots + pool, gated eval per iteration. 8M manos (6 minutes) take it from 41% to ~83% over the pool; it beats odds2-pool-1 head to head (66%) but trails it over the pool by ~3.5%.
-- [ ] P1 RL with partido memory: train on whole partidos and give the net running counts of what this rival did in earlier manos (truco sung, folds, bluffs shown at showdown), so it learns the rival instead of a fixed mix; the tables stay pure statistics (Franco).
+- [x] P1 (notes 0021, 0022: whole partidos promoted, +0.6% over odds2-pool-1; the memory added nothing against the pool) RL with partido memory: train on whole partidos and give the net running counts of what this rival did in earlier manos (truco sung, folds, bluffs shown at showdown), so it learns the rival instead of a fixed mix; the tables stay pure statistics (Franco).
 - [ ] P2 RL over the card play too (macro 0 today is the smart rule): add the three cards as actions.
 - [ ] P2 RL eval gate on a rotating seed, and a fresh-seed check before keeping a snapshot: the best-of-N gate result overstates the policy by 2-3% (note 0018).
+- [ ] P2 Rival memory against bots that change style mid-partido (a pool bot that switches presets every few manos): the case where note 0021's memory should pay.
+- [ ] P2 Gate RL iterations on `--metric start` too: the bot plays every score, and the start metric separates bots with tighter intervals.
+- [ ] P2 Card play by the net (today the smart rule plays the card): caller is now the weakest matchup (-5.0%, note 0022).
