@@ -23,7 +23,7 @@
         }
       ],
       "installCommand": "corepack enable && pnpm install --frozen-lockfile",
-      "buildCommand": "pnpm build",
+      "buildCommand": "pnpm vosk-model && pnpm build",
       "outputDirectory": "build",
       "rewrites": [
         {
