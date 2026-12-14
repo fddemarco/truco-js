@@ -9,6 +9,8 @@
  *   rl [--iterations 10] [--updates 50] [--batch 4000] [--hidden 32] [--lr 0.003]
  *      [--reward points|partido] [--ema 0.99] [--partidos 1 --random-start 0.5] [--memory 1] [--gate odds2-pool-1] [--init <rl bot>] [--slug rl] [--hypothesis "..."]
  *                                                  self-play RL; each iteration is gated by an eval
+ *   elo [--units 500] [--slow-units 150] [--bots a,b,...]
+ *                                                  rate bots by Elo from a round robin (notebook/ratings.md)
  *   verdict <note> keep|drop|iterate "summary"     close a note
  *   promote <bot>                                  make it the champion (the old one joins the hall of fame)
  *   status                                         the notebook's state and the next step
@@ -33,6 +35,7 @@ import { BASELINES, SAVED, defaultPool, nameOf, resolve } from "./catalog.ts";
 import * as champions from "./champions.ts";
 import { tune, type Space } from "./tune.ts";
 import { partidoChances, Trainer } from "./rl.ts";
+import { roster, roundRobin, write as writeRatings } from "./ratings.ts";
 import { Net } from "../bots/rl.ts";
 import {
   buildTables,
@@ -338,6 +341,24 @@ async function main(): Promise<void> {
       return tuneCommand(pos, flags);
     case "rl":
       return rlCommand(flags);
+    case "elo": {
+      const bots = flags.bots ? flags.bots.split(",").map(resolve) : roster();
+      const workers = new Pool(flags.workers ? Number(flags.workers) : undefined);
+      try {
+        const units = Number(flags.units ?? 500);
+        const r = await roundRobin(
+          bots,
+          units,
+          Number(flags.seed ?? 1),
+          workers,
+          Number(flags["slow-units"] ?? Math.min(units, 150)),
+        );
+        console.log(writeRatings(r));
+      } finally {
+        await workers.close();
+      }
+      return;
+    }
     case "promote": {
       const spec = resolve(pos[0]);
       champions.promote(spec);

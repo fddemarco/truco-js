@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import * as A from "../sim/actions.ts";
 import { cardId as c } from "../sim/cards.ts";
 import { Duel } from "../sim/duel.ts";
+import { Partido } from "../sim/partido.ts";
 import { Rng } from "../sim/rng.ts";
 import { build, Observation, observe } from "./index.ts";
 import { envidoChance, envidoKeys, trucoChance, trucoChance2, trucoKeys } from "./odds.ts";
@@ -247,5 +248,34 @@ describe("rl memory", () => {
     const again = new RlBot({ hidden: 4, weights: bot.net.toString() });
     expect(again.memory).not.toBeNull();
     expect(new RlBot({ hidden: 4 }).memory).toBeNull();
+  });
+});
+
+describe("styles", () => {
+  it("play legal moves through whole partidos", () => {
+    const specs = [
+      { family: "maniac" },
+      { family: "pasivo" },
+      { family: "scorekeeper" },
+      { family: "mirror" },
+      { family: "noisy", params: { base: '{"family":"mirror"}', epsilon: 0.3 } },
+    ];
+    const rng = new Rng(5);
+    const obs = new Observation();
+    for (const spec of specs) {
+      const bots = [build(spec), build({ family: "random" })];
+      bots[0].reset?.();
+      const p = new Partido(30, 0);
+      while (!p.finished) {
+        const d = p.deal(rng);
+        while (!d.finished) {
+          const o = observe(d, d.toAct, obs);
+          const a = bots[d.toAct].act(o, rng);
+          expect(o.isLegal(a)).toBe(true);
+          d.apply(a);
+        }
+        p.close();
+      }
+    }
   });
 });

@@ -46,7 +46,7 @@ UI ──/api (vite proxy | Vercel rewrite)──▶ FastAPI ──▶ SQLite da
 | Compute the win-rate tables (~10 min) | `make win-rates` (`ARGS="--format redonda --policy random"`, `--deals`, `--skip-envido`...; `DATABASE_URL=... make win-rates` for Neon) |
 | Record golden games for the bots' sim parity test | `make golden` |
 | Bots' sim throughput | `cd frontend && pnpm lab:bench` |
-| Bot lab: status, evaluate, tune, RL (the `bot-lab` skill drives it) | `cd frontend && pnpm lab status` (`pnpm lab eval <bot> --vs champion --hypothesis "..."`, `pnpm lab rl --iterations 20 --slug rl-x`) |
+| Bot lab: status, evaluate, tune, RL, Elo ratings (the `bot-lab` skill drives it) | `cd frontend && pnpm lab status` (`pnpm lab eval <bot> --vs champion --hypothesis "..."`, `pnpm lab rl --iterations 20 --slug rl-x`, `pnpm lab elo` rates every bot into notebook/ratings.md) |
 | Read the logs (backend + frontend, JSON lines) | `tail -f data/logs/app.jsonl` (`LOG_LEVEL=DEBUG` adds polling; browser debug entries such as beats stay in `window.__trucoLogs`) |
 
 Run Python through uv (`cd backend && uv run ...`) and JS through pnpm (`cd frontend && pnpm ...`). Never use pip or npm.
