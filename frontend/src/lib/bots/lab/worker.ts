@@ -2,6 +2,7 @@
 
 import { parentPort } from "node:worker_threads";
 import { build } from "../bots/index.ts";
+import "../bots/cfr.ts";
 import { Table, type Metric } from "./play.ts";
 import type { BotSpec } from "../bots/bot.ts";
 

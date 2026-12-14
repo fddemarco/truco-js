@@ -7,16 +7,18 @@
  *   tune <space> [--pool a,b,...] [--units 1000] [--population 24] [--generations 8] [--validate 3]
  *        [--hypothesis "..."]                    tune a space file, then replay the best on a fresh seed
  *   rl [--iterations 10] [--updates 50] [--batch 4000] [--hidden 32] [--lr 0.003]
- *      [--reward points|partido] [--ema 0.99] [--partidos 1 --random-start 0.5] [--memory 1] [--pfsp 2] [--gate odds2-pool-1] [--init <rl bot>] [--slug rl] [--hypothesis "..."]
+ *      [--reward points|partido] [--ema 0.99] [--partidos 1 --random-start 0.5] [--memory 1] [--pfsp 2] [--magnet 0.5] [--nash 1 --nash-from ratings] [--gate odds2-pool-1] [--init <rl bot>] [--slug rl] [--hypothesis "..."]
  *                                                  self-play RL; each iteration is gated by an eval
  *   es --init <rl bot> [--generations 20] [--pairs 16] [--sigma 0.02] [--lr 0.01] [--units 60]
  *      [--gate champion] [--slug es] [--hypothesis "..."]
  *                                                  evolution strategies on an rl net's weights
- *   elo [--units 500] [--slow-units 150] [--bots a,b,...]
+ *   elo [--units 500] [--slow-units 150] [--bots a,b,...] [--out ratings]
  *                                                  rate bots by Elo from a round robin (notebook/ratings.md)
  *   verdict <note> keep|drop|iterate "summary"     close a note
  *   promote <bot>                                  make it the champion (the old one joins the hall of fame)
  *   status                                         the notebook's state and the next step
+ *   cfr [--iterations 200000] [--min-visits 20] [--chances champion]
+ *                                                  MCCFR on the 1v1 mano, writes cfr.json
  *   tables [--deals 2000000] [--seed 1]            rebuild the win-chance tables (tables.json)
  *          [--policy random|smart] [--out file]    who plays the cards (random: pure statistics)
  *          [--version 2 --bot a,b,...]             v2 (tables2.json): bots drawn from the list, with cantos
@@ -40,6 +42,8 @@ import { tune, type Space } from "./tune.ts";
 import { partidoChances, Trainer } from "./rl.ts";
 import { roster, roundRobin, write as writeRatings } from "./ratings.ts";
 import { generation } from "./es.ts";
+import { nashWeights } from "./nash.ts";
+import { Mccfr, writeCfr } from "./cfr.ts";
 import { Net } from "../bots/rl.ts";
 import {
   buildTables,
@@ -206,10 +210,18 @@ async function rlCommand(f: Record<string, string>): Promise<void> {
       randomStart: Number(f["random-start"] ?? 0.5),
       memory: f.memory === "1",
       pfsp: Number(f.pfsp ?? 0),
+      magnet: Number(f.magnet ?? 0),
     },
     init ? Net.parse(hidden, String(init.params?.weights)) : undefined,
   );
   if (f.reward === "partido") trainer.W = partidoChances(gate, 400_000, 99);
+  if (f.nash === "1") {
+    // Opponents by the Nash mixture of the round robin (ratings.json), with a floor so every
+    // pool bot still shows up.
+    const w = nashWeights(pool.map(nameOf), f["nash-from"] ?? "ratings");
+    trainer.poolWeights = w.map((x) => x + 0.02);
+    console.log(pool.map((b, i) => `${nameOf(b)} ${(w[i] * 100).toFixed(1)}%`).join(", "));
+  }
   const note = f.hypothesis
     ? notebook.open(slug, f.hypothesis, `pnpm lab ${process.argv.slice(2).map(quote).join(" ")}`)
     : null;
@@ -268,6 +280,28 @@ async function rlCommand(f: Record<string, string>): Promise<void> {
   } finally {
     await workers.close();
   }
+}
+
+/** MCCFR on the 1v1 mano (`lab/cfr.ts`): trains and writes the cfr bot's table (cfr.json). */
+function cfrCommand(f: Record<string, string>): void {
+  const iterations = Number(f.iterations ?? 200_000);
+  const minVisits = Number(f["min-visits"] ?? 20);
+  const chances = partidoChances(resolve(f.chances ?? "champion"), 400_000, 99);
+  const m = new Mccfr(chances, Number(f.seed ?? 1));
+  const t0 = performance.now();
+  const step = Math.min(iterations, 20_000);
+  while (m.iterations < iterations) {
+    m.run(Math.min(step, iterations - m.iterations));
+    const s = ((performance.now() - t0) / 1000).toFixed(0);
+    console.log(
+      `${m.iterations.toLocaleString("en")} iterations, ${m.nodes.size.toLocaleString("en")} info sets, ${s}s`,
+    );
+  }
+  const t = m.table(minVisits);
+  writeCfr(t);
+  console.log(
+    `cfr.json: ${t.meta.infosets.toLocaleString("en")} info sets visited ${minVisits}+ times`,
+  );
 }
 
 /** Evolution strategies (`lab/es.ts`) from an rl bot, gated by an eval every few generations. */
@@ -422,6 +456,8 @@ async function main(): Promise<void> {
       return rlCommand(flags);
     case "es":
       return esCommand(flags);
+    case "cfr":
+      return cfrCommand(flags);
     case "elo": {
       const bots = flags.bots ? flags.bots.split(",").map(resolve) : roster();
       const workers = new Pool(flags.workers ? Number(flags.workers) : undefined);
@@ -434,7 +470,7 @@ async function main(): Promise<void> {
           workers,
           Number(flags["slow-units"] ?? Math.min(units, 150)),
         );
-        console.log(writeRatings(r));
+        console.log(writeRatings(r, flags.out ?? "ratings"));
       } finally {
         await workers.close();
       }
@@ -473,7 +509,7 @@ async function main(): Promise<void> {
       return;
     default:
       console.log(
-        "usage: pnpm lab eval|tune|verdict|promote|status|tables|play|bots ... (see src/lib/bots/lab/cli.ts)",
+        "usage: pnpm lab eval|tune|rl|es|cfr|elo|verdict|promote|status|tables|play|bots ... (see src/lib/bots/lab/cli.ts)",
       );
   }
 }
