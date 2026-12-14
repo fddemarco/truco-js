@@ -1,0 +1,27 @@
+{
+  "bot": {
+    "family": "threshold",
+    "name": "mentiroso",
+    "params": {
+      "card_order": "random",
+      "envido_sing_threshold": 21,
+      "envido_call": "real_envido",
+      "envido_accept_threshold": 22,
+      "truco_sing_threshold": 12,
+      "truco_accept_threshold": 8,
+      "truco_raise_threshold": 12,
+      "bluff": 0.5
+    }
+  },
+  "params": {
+    "card_order": { "choices": ["strongest_first", "weakest_first", "cheapest_winner", "random"] },
+    "envido_sing_threshold": { "min": 0, "max": 33, "int": true },
+    "envido_call": { "choices": ["envido", "real_envido", "falta_envido"] },
+    "envido_accept_threshold": { "min": 0, "max": 33, "int": true },
+    "envido_raise_threshold": { "choices": [null, 27, 29, 31, 33] },
+    "truco_sing_threshold": { "min": 1, "max": 14, "int": true },
+    "truco_accept_threshold": { "min": 1, "max": 14, "int": true },
+    "truco_raise_threshold": { "choices": [null, 10, 11, 12, 13, 14] },
+    "bluff": { "min": 0, "max": 1 }
+  }
+}

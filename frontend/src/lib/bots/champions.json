@@ -1,0 +1,33 @@
+{
+  "pica_pica": {
+    "name": "threshold-tuned-1",
+    "family": "threshold",
+    "params": {
+      "card_order": "cheapest_winner",
+      "envido_sing_threshold": 0,
+      "envido_call": "envido",
+      "envido_accept_threshold": 27,
+      "truco_sing_threshold": 11,
+      "truco_accept_threshold": 7,
+      "truco_raise_threshold": 14,
+      "bluff": 0.824,
+      "envido_raise_threshold": 31
+    }
+  },
+  "hall_of_fame": [
+    {
+      "family": "threshold",
+      "name": "mentiroso",
+      "params": {
+        "card_order": "random",
+        "envido_sing_threshold": 21,
+        "envido_call": "real_envido",
+        "envido_accept_threshold": 22,
+        "truco_sing_threshold": 12,
+        "truco_accept_threshold": 8,
+        "truco_raise_threshold": 12,
+        "bluff": 0.5
+      }
+    }
+  ]
+}

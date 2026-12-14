@@ -1,5 +1,8 @@
 // jsdom has no matchMedia; svelte/motion reads prefers-reduced-motion through it.
-if (!window.matchMedia) {
+// Node-environment tests (`// @vitest-environment node`, the bots' lab) have no window.
+const browser = typeof window !== "undefined";
+
+if (browser && !window.matchMedia) {
   window.matchMedia = (query: string) =>
     ({
       matches: false,
@@ -14,7 +17,7 @@ if (!window.matchMedia) {
 }
 
 // jsdom has no PointerEvent: a MouseEvent (with clientX/clientY) that carries a pointerId.
-if (!window.PointerEvent) {
+if (browser && !window.PointerEvent) {
   class PointerEvent extends MouseEvent {
     pointerId: number;
     constructor(type: string, init: PointerEventInit = {}) {

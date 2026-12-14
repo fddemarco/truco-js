@@ -1,0 +1,14 @@
+{
+  "family": "threshold",
+  "params": {
+    "card_order": "cheapest_winner",
+    "envido_sing_threshold": 0,
+    "envido_call": "envido",
+    "envido_accept_threshold": 27,
+    "truco_sing_threshold": 11,
+    "truco_accept_threshold": 7,
+    "truco_raise_threshold": 14,
+    "bluff": 0.824,
+    "envido_raise_threshold": 31
+  }
+}

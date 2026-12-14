@@ -6,11 +6,18 @@ export class Rng {
   private d: number;
 
   constructor(seed: number) {
+    this.a = this.b = this.c = this.d = 0;
+    this.seed(seed);
+  }
+
+  /** Restarts the stream from `seed` (no allocation). */
+  seed(seed: number): this {
     this.a = 0x9e3779b9;
     this.b = 0x243f6a88;
     this.c = 0xb7e15162;
     this.d = seed >>> 0;
     for (let i = 0; i < 12; i++) this.u32();
+    return this;
   }
 
   /** A uint32. */

@@ -16,7 +16,8 @@
     "gen-cards": "node scripts/generate-cards.mjs",
     "import-art": "node scripts/import-art.mjs",
     "gen-api": "openapi-typescript openapi.json --default-non-nullable false -o src/lib/api/schema.d.ts && prettier --write src/lib/api/schema.d.ts",
-    "lab:bench": "node src/lib/bots/lab/bench.ts"
+    "lab:bench": "node src/lib/bots/lab/bench.ts",
+    "lab": "node src/lib/bots/lab/cli.ts"
   },
   "dependencies": {
     "marked": "^18.1.3",
