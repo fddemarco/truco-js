@@ -640,7 +640,11 @@ def test_parejas_partido_two_against_two_in_both_modes(client):
         assert v["format"] == "parejas" and len(v["seats"]) == 4
         assert [s["team"] for s in v["seats"]] == [0, 1, 0, 1]
         assert v["cutter"] is None or v["cutter"] in range(4)
-        assert "nos_vamos_al_mazo" in {a["kind"] for a in v["actions"]}
+        kinds = {a["kind"] for a in v["actions"]}
+        # Interactive: the first turn can be an envido declaration the bots started (11.4),
+        # where nobody can leave the mano.
+        declaring = kinds <= {"declarar", "son_buenas"}
+        assert "nos_vamos_al_mazo" in kinds or (mode == "interactive" and declaring)
         end = play_until_the_end(client, game, token)
         assert max(end["score"]) == 30
         assert {e["hand_kind"] for e in end["events"] if e["kind"] == "reparto"} == {"redonda"}
