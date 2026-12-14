@@ -9,7 +9,7 @@ import { ANSWERING, NOBODY } from "../sim/duel.ts";
 import type { Rng } from "../sim/rng.ts";
 import { register, type Bot, type Params } from "./bot.ts";
 import type { Observation } from "./obs.ts";
-import { envidoChance, trucoChance } from "./odds.ts";
+import { envidoChance, envidoChance2, trucoChance, trucoChance2 } from "./odds.ts";
 import { SmartBot } from "./smart.ts";
 
 export type OddsSettings = {
@@ -25,6 +25,8 @@ export type OddsSettings = {
   score_logic: number;
   lead1: "high" | "mid" | "low";
   lead2: "high" | "low";
+  /** 1: the v1 tables (cards only); 2: v2, which also read the rival's cantos. */
+  tables: number;
 };
 
 /** Pot odds as a start: quiero at a 2-for-1 bet breaks even at 1/3 (12.2, Anexo B). */
@@ -41,6 +43,7 @@ export const ODDS_DEFAULTS: OddsSettings = {
   score_logic: 1,
   lead1: "low",
   lead2: "high",
+  tables: 1,
 };
 
 export class OddsBot implements Bot {
@@ -62,8 +65,12 @@ export class OddsBot implements Bot {
     const rivalLacks = d.target - d.liveScore(obs.rival);
     const envidoOpen =
       obs.isLegal(A.ENVIDO) || obs.isLegal(A.REAL_ENVIDO) || obs.isLegal(A.FALTA_ENVIDO);
-    const pe = envidoOpen || d.envidoPending !== NOBODY ? envidoChance(d, seat, obs.myTanto()) : 0;
-    const pt = trucoChance(d, seat);
+    const v2 = s.tables === 2;
+    const pe =
+      envidoOpen || d.envidoPending !== NOBODY
+        ? (v2 ? envidoChance2 : envidoChance)(d, seat, obs.myTanto())
+        : 0;
+    const pt = (v2 ? trucoChance2 : trucoChance)(d, seat);
     const envidoCall = (p: number) =>
       p >= s.falta && obs.isLegal(A.FALTA_ENVIDO)
         ? A.FALTA_ENVIDO

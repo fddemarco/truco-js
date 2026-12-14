@@ -1,0 +1,17 @@
+{
+  "family": "odds",
+  "params": {
+    "tables": 2,
+    "envido_sing": 0.276,
+    "envido_accept": 0.669,
+    "envido_raise": 0.949,
+    "falta": 0.926,
+    "envido_bluff": 0.44,
+    "truco_sing": 0.651,
+    "truco_accept": 0.238,
+    "truco_raise": 0.617,
+    "bluff": 0.119,
+    "lead1": "low",
+    "lead2": "low"
+  }
+}

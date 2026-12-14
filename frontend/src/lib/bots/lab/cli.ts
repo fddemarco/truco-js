@@ -4,12 +4,13 @@
  *   eval <cand> [--vs <base>] [--pool a,b,...] [--metric partido|mano] [--seed N]
  *        [--ladder 2000,10000,...] [--min-effect X] [--target 30] [--workers N]
  *        [--hypothesis "..." --slug name]        evaluate, with a note when there's a hypothesis
- *   tune <space> [--units 1000] [--population 24] [--generations 8] [--validate 3]
+ *   tune <space> [--pool a,b,...] [--units 1000] [--population 24] [--generations 8] [--validate 3]
  *        [--hypothesis "..."]                    tune a space file, then replay the best on a fresh seed
  *   verdict <note> keep|drop|iterate "summary"     close a note
  *   promote <bot>                                  make it the champion (the old one joins the hall of fame)
  *   status                                         the notebook's state and the next step
  *   tables [--deals 2000000] [--seed 1]            rebuild the win-chance tables (tables.json)
+ *          [--version 2 --bot a,b,...]             v2 (tables2.json): bots drawn from the list, with cantos
  *   play <a> <b> [--seed N]                        one partido, move by move
  *   bots                                           the baselines and bot families
  *
@@ -27,7 +28,14 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { BASELINES, SAVED, defaultPool, nameOf, resolve } from "./catalog.ts";
 import * as champions from "./champions.ts";
 import { tune, type Space } from "./tune.ts";
-import { buildTables, writeTables, TABLES_PATH } from "./tables.ts";
+import {
+  buildTables,
+  buildTables2,
+  writeTables,
+  writeTables2,
+  TABLES_PATH,
+  TABLES2_PATH,
+} from "./tables.ts";
 import { DEFAULT_LADDER, evaluate, format } from "./eval.ts";
 import * as notebook from "./notebook.ts";
 import type { Metric } from "./play.ts";
@@ -85,7 +93,9 @@ async function tuneCommand(pos: string[], f: Record<string, string>): Promise<vo
   const path = existsSync(pos[0]) ? pos[0] : `${SAVED}../spaces/${pos[0]}.json`;
   const space: Space = JSON.parse(readFileSync(path, "utf8"));
   const name = f.slug ?? `${nameOf(space.bot)}-tuned`;
-  const pool = defaultPool().filter((b) => nameOf(b) !== nameOf(space.bot));
+  const pool = (f.pool ? f.pool.split(",").map(resolve) : defaultPool()).filter(
+    (b) => nameOf(b) !== nameOf(space.bot),
+  );
   const metric = (f.metric ?? "partido") as Metric;
   const seed = Number(f.seed ?? 1);
   const target = Number(f.target ?? 30);
@@ -240,15 +250,17 @@ async function main(): Promise<void> {
       return status();
     case "tables": {
       const t0 = performance.now();
-      const t = buildTables(
-        Number(flags.deals ?? 2_000_000),
-        Number(flags.seed ?? 1),
-        Number(flags.min ?? 200),
-      );
-      writeTables(t);
+      const v2 = flags.version === "2";
+      const deals = Number(flags.deals ?? 2_000_000);
+      const seed = Number(flags.seed ?? 1);
+      const min = Number(flags.min ?? 200);
+      const t = v2
+        ? buildTables2(deals, seed, min, (flags.bot ?? "odds-tuned-1").split(",").map(resolve))
+        : buildTables(deals, seed, min);
+      (v2 ? writeTables2 : writeTables)(t);
       const n = (o: object) => Object.keys(o).length;
       console.log(
-        `${n(t.envido)} envido and ${n(t.truco)} truco keys -> ${TABLES_PATH} (${((performance.now() - t0) / 1000).toFixed(0)} s)`,
+        `${n(t.envido)} envido and ${n(t.truco)} truco keys -> ${v2 ? TABLES2_PATH : TABLES_PATH} (${((performance.now() - t0) / 1000).toFixed(0)} s)`,
       );
       return;
     }

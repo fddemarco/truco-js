@@ -10,7 +10,7 @@
 
 import * as A from "../sim/actions.ts";
 import { DECK_SIZE } from "../sim/cards.ts";
-import { Duel } from "../sim/duel.ts";
+import { ANSWERING, Duel } from "../sim/duel.ts";
 import { Rng, mix } from "../sim/rng.ts";
 import { build, register, type Bot, type BotSpec, type Params } from "./bot.ts";
 import { Observation, observe } from "./obs.ts";
@@ -46,8 +46,10 @@ export class PimcBot implements Bot {
   private readonly maxTries: number;
   private readonly surprise: number;
   /** Which decisions to search: "all"; "cards": where the rollout bot would play a card, over
-   * every legal move; "cards_only": the same, over the cards only; "cantos": the rest. */
+   * every legal move; "cards_only": the same, over the cards only; "cantos": the rest;
+   * "answers": only answers to a canto; "sings": where the rollout bot would sing. */
   private readonly search: string;
+  private readonly noRaise: boolean;
   private readonly replay = new Duel();
   private readonly replayRng = new Rng(0);
 
@@ -56,6 +58,7 @@ export class PimcBot implements Bot {
     this.maxTries = Number(params.max_tries ?? 1000);
     this.surprise = Number(params.surprise ?? 0.2);
     this.search = String(params.search ?? "all");
+    this.noRaise = Boolean(params.no_raise ?? 0);
     this.rollout = build((params.rollout as unknown as BotSpec) ?? ROLLOUT);
   }
 
@@ -64,9 +67,20 @@ export class PimcBot implements Bot {
     if (this.search !== "all") {
       const choice = this.rollout.act(obs, rng);
       const isCard = A.isPlay(choice);
-      if ((this.search !== "cantos") !== isCard) return choice;
+      const answering = obs.d.phase === ANSWERING;
+      const searched =
+        this.search === "answers"
+          ? answering
+          : this.search === "sings"
+            ? !answering && !isCard
+            : (this.search !== "cantos") === isCard;
+      if (!searched) return choice;
     }
     const onlyCards = this.search === "cards_only";
+    // `no_raise`: answering, choose only between quiero and no quiero.
+    const skip = (a: number) =>
+      (onlyCards && !A.isPlay(a)) ||
+      (this.noRaise && obs.d.phase === ANSWERING && a !== A.QUIERO && a !== A.NO_QUIERO);
     const totals = this.totals;
     totals.fill(0);
     const base = rng.u32();
@@ -74,7 +88,7 @@ export class PimcBot implements Bot {
       if (!this.determinize(obs, rng)) continue;
       const w = this.surprise < 1 ? this.likelihood(obs.rival, base, s) : 1;
       for (let a = 0; a < obs.nLegal; a++) {
-        if (onlyCards && !A.isPlay(obs.legal[a])) continue;
+        if (skip(obs.legal[a])) continue;
         const sim = this.sim.copyFrom(this.world);
         sim.apply(obs.legal[a]);
         this.rng.seed(mix(base, s)); // the same rollout randomness for every move
@@ -83,7 +97,7 @@ export class PimcBot implements Bot {
     }
     let best = -1;
     for (let a = 0; a < obs.nLegal; a++) {
-      if (onlyCards && !A.isPlay(obs.legal[a])) continue;
+      if (skip(obs.legal[a])) continue;
       if (best < 0 || totals[a] > totals[best]) best = a;
     }
     return obs.legal[best];
