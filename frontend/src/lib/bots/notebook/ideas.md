@@ -16,5 +16,7 @@ Each says what it changes, why we expect it to help, and how we'd see it.
 - [ ] P2 Model the opponent: weight the sampled deals by each opponent's own past moves, not the champion's (caller -5.1% in note 0005).
 - [x] P2 PIMC samples vs time (notes 0007, 0008): 32 loses 0.9%, 512 gains +0.7% +/- 0.8 at 3x the time; keep 128.
 - [-] P1 PIMC with the v2 odds bot (odds2-pool-1) in the rollouts (notes 0012, 0013: searching cantos -11.7%, cards only +0.7% +/- 0.5 at 450x the time).
-- [ ] P2 Rebuild tables2 with odds2-pool-1 in the pool and retune (an iteration of the table/bot loop); watch held-out ahorrativo, which lost 5.5% in note 0011.
+- [-] P2 (note 0014: +1.1% worse over the pool, better head to head) Rebuild tables2 with odds2-pool-1 in the pool and retune (an iteration of the table/bot loop); watch held-out ahorrativo, which lost 5.5% in note 0011.
 - [ ] P2 Pick the search by the rival: card search wins 3-8% against strong bots and loses ~4% against simple ones (note 0013); a cheap read of the rival's style (how often it sings, calls, folds) could switch it on.
+- [ ] P2 Weight the deals that build tables2 by how often each style shows up among real players; today the pool's mix decides what a canto means (notes 0011, 0014).
+- [ ] P3 Let two tables versions live side by side (a path per bot instead of one global TABLES2) so table builds can be compared head to head.
