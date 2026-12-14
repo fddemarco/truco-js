@@ -8,6 +8,7 @@ import { Rng } from "../sim/rng.ts";
 import { resolve } from "./catalog.ts";
 import { Table } from "./play.ts";
 import { clear, diff, estimate } from "./stats.ts";
+import { partidoChances, Trainer } from "./rl.ts";
 import { runTask, type Task } from "./worker.ts";
 
 const task = (over: Partial<Task>): Task => ({
@@ -90,5 +91,33 @@ describe("catalog", () => {
       bluff: 0.3,
       card_order: "random",
     });
+  });
+});
+
+describe("rl", () => {
+  it("give partido chances that are symmetric and certain at the target", () => {
+    const W = partidoChances({ family: "odds" }, 2000, 1);
+    const at = (a: number, b: number, m: number) => W[(a * 31 + b) * 2 + m];
+    expect(at(30, 10, 0)).toBe(1);
+    expect(at(10, 30, 1)).toBe(0);
+    expect(at(20, 5, 0) + at(5, 20, 1)).toBeCloseTo(1, 6);
+    expect(at(25, 0, 0)).toBeGreaterThan(at(0, 25, 0));
+  });
+
+  it("train without errors and keep the policy legal", () => {
+    const t = new Trainer({
+      hidden: 8,
+      batch: 50,
+      updates: 1,
+      lr: 0.003,
+      entropy: 0.01,
+      seed: 1,
+      pool: [{ family: "random" }],
+      selfShare: 0.5,
+      leagueShare: 0,
+    });
+    const s = t.update();
+    expect(s.steps).toBeGreaterThan(0);
+    expect(t.net.w.every(Number.isFinite)).toBe(true);
   });
 });
