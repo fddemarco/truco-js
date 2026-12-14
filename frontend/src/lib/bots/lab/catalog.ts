@@ -33,6 +33,10 @@ export const BASELINES: BotSpec[] = [
       truco_raise_threshold: 13,
     },
   },
+  // Styles that exploit the lab's bots (ratings.md: maniac nearly breaks even with odds2-pool-1).
+  { family: "maniac", name: "maniac" },
+  { family: "scorekeeper", name: "scorekeeper" },
+  { family: "mirror", name: "mirror" },
 ];
 /** Saved bots: `notebook/bots/<name>.json`, named by their file. */
 export const SAVED = fileURLToPath(new URL("../notebook/bots/", import.meta.url));

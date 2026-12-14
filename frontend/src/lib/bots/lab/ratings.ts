@@ -46,11 +46,12 @@ export function roster(): BotSpec[] {
     "pimc-cards",
     "rl-a2c-ft",
     "rl-partido-nomem",
+    "rl-maniac2-mem",
   ].map((n) => {
     if (["maniac", "pasivo", "scorekeeper", "mirror"].includes(n)) return { family: n, name: n };
     return { ...resolve(n), name: n };
   });
-  const levels = [0.1, 0.25, 0.5].map((e) => noisy("rl-partido-nomem", e));
+  const levels = [0.1, 0.25, 0.5].map((e) => noisy("rl-maniac2-mem", e));
   return [...named, ...levels];
 }
 

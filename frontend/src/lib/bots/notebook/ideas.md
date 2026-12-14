@@ -27,5 +27,6 @@ Each says what it changes, why we expect it to help, and how we'd see it.
 - [ ] P2 Rival memory against bots that change style mid-partido (a pool bot that switches presets every few manos): the case where note 0021's memory should pay.
 - [ ] P2 Gate RL iterations on `--metric start` too: the bot plays every score, and the start metric separates bots with tighter intervals.
 - [ ] P2 Card play by the net (today the smart rule plays the card): caller is now the weakest matchup (-5.0%, note 0022).
-- [ ] P1 Train against maniac: every lab bot leaks to it (odds2-pool-1 wins only 54% where Elo predicts 89%, ratings.md). Add maniac to the RL training pool and the default eval pool.
+- [x] P1 (notes 0023-0025: rl-maniac2-mem promoted, 90.7% against maniac) Train against maniac: every lab bot leaks to it (odds2-pool-1 wins only 54% where Elo predicts 89%, ratings.md). Add maniac to the RL training pool and the default eval pool.
 - [ ] P2 Difficulty levels for players from the Elo ladder: the champion at noise 0.5 / 0.25 / 0.1 / 0 sits at about 1165 / 1313 / 1450 / 1584.
+- [ ] P2 Win back smart-tuned-1 (-4.7% for rl-maniac2-mem, note 0025) without losing maniac: weight the training pool by each bot's current loss rate (prioritized opponents).
