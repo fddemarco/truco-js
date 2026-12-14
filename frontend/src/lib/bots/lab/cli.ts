@@ -480,6 +480,8 @@ async function main(): Promise<void> {
       if (flags.notice) TABLE.noticeP = Number(flags.notice);
       if (flags.leak) TABLE.leakQ = Number(flags.leak);
       if (flags.error) TABLE.errorE = Number(flags.error);
+      if (flags["senas-per-turn"]) TABLE.senasPerTurn = Number(flags["senas-per-turn"]);
+      if (flags["off-turn"]) TABLE.offTurn = flags["off-turn"] !== "0";
       // The hypothesis is written before the run.
       const note = flags.hypothesis
         ? notebook.open(

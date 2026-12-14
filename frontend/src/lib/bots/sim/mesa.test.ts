@@ -100,7 +100,7 @@ describe("a mano redonda with partners (strict)", () => {
     expect(m.toAct).toBe(0); // after a parda the mano starts (7.6)
   });
 
-  it("a seña reaches only faces across the table, once per turn (14.4)", () => {
+  it("a seña reaches only faces across the table, senasPerTurn a turn (14.4)", () => {
     const m = four();
     m.rng = new Rng(1);
     m.noticeP = 1;
@@ -108,8 +108,38 @@ describe("a mano redonda with partners (strict)", () => {
     m.apply(SENA); // seat 0 (side 0: seats 0-1); across: 2 (partner) and 3 (rival)
     expect(m.nSeen).toBe(1);
     expect(m.seenBy[0]).toBe(2);
-    expect(legalOf(m).some((a) => a >= SENA)).toBe(false);
     expect(m.toAct).toBe(0);
+    m.apply(SENA + 1);
+    m.apply(SENA + 2);
+    expect(legalOf(m).some((a) => a >= SENA)).toBe(false); // 3 by default
+    m.apply(c(1, "espada"));
+    expect(legalOf(m).some((a) => a >= SENA)).toBe(true); // a new turn
+    const one = four();
+    one.rng = new Rng(1);
+    one.senasPerTurn = 1;
+    one.apply(SENA);
+    expect(legalOf(one).some((a) => a >= SENA)).toBe(false);
+  });
+
+  it("with offTurn, active players make señas while another is to act", () => {
+    const m = four();
+    m.rng = new Rng(1);
+    m.noticeP = 1;
+    m.leakQ = 0;
+    expect(m.canSignalOffTurn(2)).toBe(false); // off by default
+    m.offTurn = true;
+    expect(m.canSignalOffTurn(0)).toBe(false); // the seat to act signals with apply
+    expect(m.canSignalOffTurn(2)).toBe(true);
+    m.signalFrom(2, 4);
+    expect(m.toAct).toBe(0);
+    expect(m.seenBy[0]).toBe(0); // seat 0 is across from seat 2
+    m.signalFrom(2, 4);
+    m.signalFrom(2, 4);
+    expect(m.canSignalOffTurn(2)).toBe(false);
+    m.apply(A.MAZO); // seat 0 leaves: no more señas from it
+    m.offTurn = true;
+    expect(m.canSignalOffTurn(0)).toBe(false);
+    expect(m.canSignalOffTurn(2)).toBe(true); // a new turn
   });
 
   it("a transmission error misreads the seña as another one", () => {

@@ -45,6 +45,8 @@ class GameConfig:
     sena_notice_p: float = 0.8  # strict: chance that each teammate notices a seña
     sena_leak_q: float = 0.15  # strict: chance that each rival detects it
     sena_error_e: float = 0.0  # strict: chance that an observer misreads it as another seña
+    senas_per_turn: int = 3  # strict: señas each player may make between two moves of the game
+    senas_off_turn: bool = False  # strict: active players may make señas while others are to act
     scoring: Scoring = REGLAMENTO  # partido length and canto points (both modes)
     format: Format = Format.REGLAMENTO
 

@@ -5,6 +5,7 @@ import {
   CODES,
   cliqueLayer,
   layerNames,
+  liveLayer,
   oracleLayer,
   senaLayer,
   observeTeam,
@@ -251,9 +252,53 @@ describe("team bots", () => {
     expect(cliqueLayer({}).send(observeTeam(m, 0, new TeamObservation()), new Rng(1))).toBe(-1);
   });
 
+  it("live señas: a partner who plays later shows its card off turn, at its official meaning", () => {
+    const m = mano([
+      [c(4, "oro"), c(5, "copa"), c(6, "basto")],
+      [c(3, "copa"), c(6, "copa"), c(4, "copa")],
+      [c(1, "espada"), c(7, "espada"), c(5, "espada")],
+      [c(1, "basto"), c(6, "oro"), c(12, "copa")],
+    ]);
+    m.offTurn = true;
+    const live = buildTeam(resolveTeam("local-sheriff@live"));
+    const off = observeTeam(m, 2, new TeamObservation());
+    expect(off.nLegal).toBe(8); // only señas, off turn
+    const s1 = live.signal!(off, new Rng(1));
+    expect(s1).toBe(SENA); // the ancho de espadas, as itself
+    m.signalFrom(2, s1 - SENA);
+    const s2 = live.signal!(observeTeam(m, 2, new TeamObservation()), new Rng(1));
+    expect(s2).toBe(SENA + 7); // buen envido (33)
+    m.signalFrom(2, s2 - SENA);
+    expect(live.signal!(observeTeam(m, 2, new TeamObservation()), new Rng(1))).toBe(-1);
+    // Seat 0, the mano, now knows its partner holds the ancho de espadas.
+    const b = liveLayer({}).beliefs(observeTeam(m, 0, new TeamObservation()));
+    expect(b.best).toBe(14);
+    expect(b.tanto).toBe(30);
+  });
+
+  it("plays partidos with off-turn señas", () => {
+    TABLE.offTurn = true;
+    try {
+      const a = buildLineup("local-sheriff@live");
+      const b = buildLineup("local-sheriff@socio");
+      for (const players of [4, 6]) {
+        const r = playPartido([a, b], players, 3, 0, 0);
+        expect(r.winner === 0 || r.winner === 1).toBe(true);
+      }
+    } finally {
+      TABLE.offTurn = false;
+    }
+  });
+
   it("sweeps transmission error by leak and restores the table", () => {
     const md = senaSweep([{ cand: "socio", base: "socio-mute", opp: "socio" }], [0, 1], 4, 4, 1);
     expect(md).toMatch(/\| e \\ q \| 0% \| 100% \|/);
-    expect(TABLE).toEqual({ noticeP: 0.8, leakQ: 0.15, errorE: 0 });
+    expect(TABLE).toEqual({
+      noticeP: 0.8,
+      leakQ: 0.15,
+      errorE: 0,
+      senasPerTurn: 3,
+      offTurn: false,
+    });
   });
 });

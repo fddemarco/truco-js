@@ -11,7 +11,7 @@ both modes. `tests/truco/test_phases.py` pins the table below.
 
 | Phase | Who acts | Legal moves (strict / interactive) | Leaves to |
 |---|---|---|---|
-| `PLAYING` | `turn` (interactive: any active player for cantos, mazo, tapar, mostrar, pardon) | jugar (only `turn`), envido family if `_envido_open`, truco or its raise if the team holds the right, mazo, nos vamos (redonda), seña (strict, once per turn); interactive adds out-of-turn cantos, tapar, mostrar, pedir/aceptar perdón | `ANSWERING` (canto in turn), `PLAYING` (next player / next ronda), `FINISHED` |
+| `PLAYING` | `turn` (interactive: any active player for cantos, mazo, tapar, mostrar, pardon) | jugar (only `turn`), envido family if `_envido_open`, truco or its raise if the team holds the right, mazo, nos vamos (redonda), seña (strict: up to `senas_per_turn` per seat between two moves, 3 by default; with `senas_off_turn` any active player may make them while another is to act); interactive adds out-of-turn cantos, tapar, mostrar, pedir/aceptar perdón | `ANSWERING` (canto in turn), `PLAYING` (next player / next ronda), `FINISHED` |
 | `ANSWERING` | the first active rival after the chanter (interactive: any active rival) | quiero, no quiero; envido pending: a higher envido; truco pending: retruco/vale cuatro (raise = accept), envido if still open (envido first, 13.6); objetar if irregular (12.3); mazo, nos vamos | `PLAYING`, `DECLARING` (interactive envido querido), `ANSWERING` (raise), `FINISHED` |
 | `DECLARING` (interactive) | `declaration.current` | declarar N, son buenas (once someone declared) | `PLAYING` (envido scored, reclamos open) |
 | `FINISHED` | nobody, except reclamos | reclamar (interactive, until the next cut / duelo start) | — |
