@@ -7,8 +7,11 @@
  *   tune <space> [--pool a,b,...] [--units 1000] [--population 24] [--generations 8] [--validate 3]
  *        [--hypothesis "..."]                    tune a space file, then replay the best on a fresh seed
  *   rl [--iterations 10] [--updates 50] [--batch 4000] [--hidden 32] [--lr 0.003]
- *      [--reward points|partido] [--ema 0.99] [--partidos 1 --random-start 0.5] [--memory 1] [--gate odds2-pool-1] [--init <rl bot>] [--slug rl] [--hypothesis "..."]
+ *      [--reward points|partido] [--ema 0.99] [--partidos 1 --random-start 0.5] [--memory 1] [--pfsp 2] [--gate odds2-pool-1] [--init <rl bot>] [--slug rl] [--hypothesis "..."]
  *                                                  self-play RL; each iteration is gated by an eval
+ *   es --init <rl bot> [--generations 20] [--pairs 16] [--sigma 0.02] [--lr 0.01] [--units 60]
+ *      [--gate champion] [--slug es] [--hypothesis "..."]
+ *                                                  evolution strategies on an rl net's weights
  *   elo [--units 500] [--slow-units 150] [--bots a,b,...]
  *                                                  rate bots by Elo from a round robin (notebook/ratings.md)
  *   verdict <note> keep|drop|iterate "summary"     close a note
@@ -36,6 +39,7 @@ import * as champions from "./champions.ts";
 import { tune, type Space } from "./tune.ts";
 import { partidoChances, Trainer } from "./rl.ts";
 import { roster, roundRobin, write as writeRatings } from "./ratings.ts";
+import { generation } from "./es.ts";
 import { Net } from "../bots/rl.ts";
 import {
   buildTables,
@@ -201,6 +205,7 @@ async function rlCommand(f: Record<string, string>): Promise<void> {
       partidos: f.partidos === "1",
       randomStart: Number(f["random-start"] ?? 0.5),
       memory: f.memory === "1",
+      pfsp: Number(f.pfsp ?? 0),
     },
     init ? Net.parse(hidden, String(init.params?.weights)) : undefined,
   );
@@ -259,6 +264,80 @@ async function rlCommand(f: Record<string, string>): Promise<void> {
     }
     const text = lines.join("\n");
     console.log(`\n${text}`);
+    if (note) notebook.addResults(note, text);
+  } finally {
+    await workers.close();
+  }
+}
+
+/** Evolution strategies (`lab/es.ts`) from an rl bot, gated by an eval every few generations. */
+async function esCommand(f: Record<string, string>): Promise<void> {
+  const slug = f.slug ?? "es";
+  const init = resolve(f.init ?? "champion");
+  const hidden = Number(init.params?.hidden ?? 32);
+  let net = Net.parse(hidden, String(init.params?.weights));
+  const gate = resolve(f.gate ?? "champion");
+  const pool = (f.pool ?? RL_POOL).split(",").map(resolve);
+  const o = {
+    pairs: Number(f.pairs ?? 16),
+    sigma: Number(f.sigma ?? 0.02),
+    lr: Number(f.lr ?? 0.01),
+    units: Number(f.units ?? 60),
+    pool,
+    seed: Number(f.seed ?? 1),
+  };
+  const note = f.hypothesis
+    ? notebook.open(slug, f.hypothesis, `pnpm lab ${process.argv.slice(2).map(quote).join(" ")}`)
+    : null;
+  const workers = new Pool(f.workers ? Number(f.workers) : undefined);
+  const lines = [
+    `Gate: ${nameOf(gate)}; eval every ${f.every ?? 5} generations: 2,000 duplicate partido pairs per opponent, seed 7.`,
+    "",
+    "| Generation | Mean fitness (pairs) | vs gate (paired) | Saved |",
+    "| --- | --- | --- | --- |",
+  ];
+  let best = -Infinity;
+  try {
+    for (let g = 1; g <= Number(f.generations ?? 20); g++) {
+      const r = await generation(net, o, g, workers);
+      net = r.net;
+      let cell = "";
+      let saved = "";
+      if (g % Number(f.every ?? 5) === 0) {
+        const cand = {
+          family: "rl",
+          name: `${slug}-${g}`,
+          params: { hidden, weights: net.toString() },
+        };
+        const report = await evaluate(
+          {
+            cand,
+            base: gate,
+            pool,
+            metric: "partido",
+            seed: 7,
+            target: 30,
+            ladder: [2000],
+            minEffect: 0,
+          },
+          workers,
+        );
+        const d = report.overall.diff!;
+        cell = `${d.mean >= 0 ? "+" : ""}${(d.mean * 50).toFixed(1)}% +/- ${(d.ci * 50).toFixed(1)}`;
+        if (d.mean > best) {
+          best = d.mean;
+          writeFileSync(
+            `${SAVED}${slug}.json`,
+            JSON.stringify({ family: "rl", params: cand.params }) + "\n",
+          );
+          saved = "yes";
+        }
+      }
+      const row = `| ${g} | ${((r.mean + 1) * 50).toFixed(1)}% | ${cell} | ${saved} |`;
+      lines.push(row);
+      console.log(row);
+    }
+    const text = lines.join("\n");
     if (note) notebook.addResults(note, text);
   } finally {
     await workers.close();
@@ -341,6 +420,8 @@ async function main(): Promise<void> {
       return tuneCommand(pos, flags);
     case "rl":
       return rlCommand(flags);
+    case "es":
+      return esCommand(flags);
     case "elo": {
       const bots = flags.bots ? flags.bots.split(",").map(resolve) : roster();
       const workers = new Pool(flags.workers ? Number(flags.workers) : undefined);
