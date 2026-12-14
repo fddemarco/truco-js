@@ -1,0 +1,18 @@
+{
+  "bot": { "family": "smart", "name": "smart", "params": {} },
+  "params": {
+    "envido_sing_threshold": { "min": 0, "max": 33, "int": true },
+    "envido_call": { "choices": ["envido", "real_envido"] },
+    "falta_threshold": { "choices": [null, 30, 31, 32, 33] },
+    "envido_accept_threshold": { "min": 20, "max": 33, "int": true },
+    "envido_raise_threshold": { "choices": [null, 28, 29, 30, 31, 32, 33] },
+    "truco_sing_threshold": { "min": 1, "max": 16, "int": true },
+    "truco_accept_threshold": { "min": 1, "max": 16, "int": true },
+    "truco_raise_threshold": { "choices": [null, 11, 12, 13, 14, 15, 16] },
+    "won1_bonus": { "min": 0, "max": 6, "int": true },
+    "bluff": { "min": 0, "max": 1 },
+    "lead1": { "choices": ["high", "mid", "low"] },
+    "lead2": { "choices": ["high", "low"] },
+    "score_logic": { "choices": [0, 1] }
+  }
+}

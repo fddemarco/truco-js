@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help install dev dev-api dev-web test test-api test-web lint fmt gen-api build clean win-rates
+.PHONY: help install dev dev-api dev-web test test-api test-web lint fmt gen-api build clean win-rates golden
 
 API_PORT ?= 8000
 # 0.0.0.0 lets other machines on the network play (online multiplayer)
@@ -46,6 +46,9 @@ gen-api: ## Regenerate the typed frontend API client from FastAPI's OpenAPI sche
 
 win-rates: ## Hand strength (pica-pica exact, redonda Monte Carlo) into the database (ARGS="--format redonda --policy random")
 	cd backend && uv run python ../experiments/win_rates.py $(ARGS)
+
+golden: ## Record seeded Python games for the bots' TS sim parity test (frontend/src/lib/bots/sim/golden/)
+	cd backend && uv run python ../experiments/golden_games.py $(ARGS)
 
 build: ## Production build of the frontend
 	cd frontend && pnpm build

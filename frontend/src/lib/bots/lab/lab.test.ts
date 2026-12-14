@@ -1,0 +1,94 @@
+// @vitest-environment node
+import { describe, expect, it } from "vitest";
+import { build, Observation, observe, PRESETS } from "../bots/index.ts";
+import * as A from "../sim/actions.ts";
+import { cardId as c } from "../sim/cards.ts";
+import { Duel } from "../sim/duel.ts";
+import { Rng } from "../sim/rng.ts";
+import { resolve } from "./catalog.ts";
+import { Table } from "./play.ts";
+import { clear, diff, estimate } from "./stats.ts";
+import { runTask, type Task } from "./worker.ts";
+
+const task = (over: Partial<Task>): Task => ({
+  metric: "partido",
+  seed: 1,
+  from: 0,
+  to: 200,
+  target: 30,
+  me: PRESETS[0],
+  opp: PRESETS[3],
+  ...over,
+});
+
+describe("observation", () => {
+  it("hides the rival's unplayed cards and shows the played ones", () => {
+    const d = new Duel().deal(
+      [c(1, "espada"), c(4, "oro"), c(5, "oro"), c(3, "copa"), c(6, "copa"), c(4, "copa")],
+      0,
+      0,
+      0,
+    );
+    d.apply(c(5, "oro"));
+    d.apply(c(4, "copa"));
+    const obs = observe(d, 0, new Observation());
+    expect([...obs.d.dealt.slice(3)]).toEqual([c(4, "copa"), -1, -1]);
+    expect([...obs.d.hand.slice(3)]).toEqual([-1, -1, -1]);
+    expect(obs.myTanto()).toBe(29);
+    expect(obs.isLegal(c(1, "espada"))).toBe(true);
+    expect(obs.isLegal(A.ENVIDO)).toBe(false); // the first ronda is over (11.2)
+  });
+});
+
+describe("duplicate units", () => {
+  it("are reproducible from the seed", () => {
+    expect(runTask(task({})).values).toEqual(runTask(task({})).values);
+  });
+
+  it("pair two copies of a bot exactly: their difference is 0 on every unit", () => {
+    const a = runTask(task({ metric: "mano" })).values;
+    const b = runTask(task({ metric: "mano", me: { ...PRESETS[0], name: "copy" } })).values;
+    expect(estimate(diff(a, b))).toEqual({ mean: 0, ci: 0, n: 200 });
+  });
+
+  it("a bot against itself scores even on average (the deal's luck cancels)", () => {
+    const { values } = runTask(task({ me: PRESETS[1], opp: PRESETS[1], to: 2000 }));
+    expect(clear(estimate(values))).toBe(false);
+  });
+
+  it("partido values are wins minus one", () => {
+    const table = new Table(30);
+    const v = table.unit("partido", 1, 0, build(PRESETS[0]), build({ family: "random" }));
+    expect([-1, 0, 1]).toContain(v);
+  });
+});
+
+describe("bots", () => {
+  it("every preset only plays legal moves through whole partidos", () => {
+    for (const spec of PRESETS) {
+      expect(() => runTask(task({ me: spec, opp: { family: "random" }, to: 50 }))).not.toThrow();
+    }
+  });
+
+  it("threshold sings envido from its threshold", () => {
+    const bot = build({ family: "threshold", params: { envido_sing_threshold: 29 } });
+    const d = new Duel().deal(
+      [c(7, "oro"), c(2, "oro"), c(4, "basto"), c(3, "copa"), c(6, "copa"), c(4, "copa")],
+      0,
+      0,
+      0,
+    );
+    expect(bot.act(observe(d, 0, new Observation()), new Rng(1))).toBe(A.ENVIDO);
+  });
+});
+
+describe("catalog", () => {
+  it("reads baselines, inline JSON and family:key=value specs", () => {
+    expect(resolve("prolijo")).toBe(PRESETS[0]);
+    expect(resolve('{"family":"random"}')).toEqual({ family: "random" });
+    expect(resolve("threshold:bluff=0.3,card_order=random").params).toEqual({
+      bluff: 0.3,
+      card_order: "random",
+    });
+  });
+});

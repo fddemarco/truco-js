@@ -1,0 +1,268 @@
+/**
+ * The bot lab's command line (`pnpm lab <command>`).
+ *
+ *   eval <cand> [--vs <base>] [--pool a,b,...] [--metric partido|mano] [--seed N]
+ *        [--ladder 2000,10000,...] [--min-effect X] [--target 30] [--workers N]
+ *        [--hypothesis "..." --slug name]        evaluate, with a note when there's a hypothesis
+ *   tune <space> [--units 1000] [--population 24] [--generations 8] [--validate 3]
+ *        [--hypothesis "..."]                    tune a space file, then replay the best on a fresh seed
+ *   verdict <note> keep|drop|iterate "summary"     close a note
+ *   promote <bot>                                  make it the champion (the old one joins the hall of fame)
+ *   status                                         the notebook's state and the next step
+ *   tables [--deals 2000000] [--seed 1]            rebuild the win-chance tables (tables.json)
+ *   play <a> <b> [--seed N]                        one partido, move by move
+ *   bots                                           the baselines and bot families
+ *
+ * Bots are named as in `catalog.ts`: a baseline (`prolijo`), a JSON file, inline JSON, or
+ * `family:key=value,...`.
+ */
+
+import { actionName } from "../sim/actions.ts";
+import { cardName } from "../sim/cards.ts";
+import { logAction, logSeat } from "../sim/duel.ts";
+import { Partido } from "../sim/partido.ts";
+import { Rng, mix } from "../sim/rng.ts";
+import { build, families, Observation, observe } from "../bots/index.ts";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { BASELINES, SAVED, defaultPool, nameOf, resolve } from "./catalog.ts";
+import * as champions from "./champions.ts";
+import { tune, type Space } from "./tune.ts";
+import { buildTables, writeTables, TABLES_PATH } from "./tables.ts";
+import { DEFAULT_LADDER, evaluate, format } from "./eval.ts";
+import * as notebook from "./notebook.ts";
+import type { Metric } from "./play.ts";
+import { Pool } from "./pool.ts";
+
+function parse(argv: string[]): { pos: string[]; flags: Record<string, string> } {
+  const pos: string[] = [];
+  const flags: Record<string, string> = {};
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i].startsWith("--")) flags[argv[i].slice(2)] = argv[++i] ?? "";
+    else pos.push(argv[i]);
+  }
+  return { pos, flags };
+}
+
+async function evalCommand(pos: string[], f: Record<string, string>): Promise<void> {
+  const cand = resolve(pos[0]);
+  const base = f.vs ? resolve(f.vs) : undefined;
+  const names = new Set([nameOf(cand), base && nameOf(base)]);
+  const pool = (f.pool ? f.pool.split(",").map(resolve) : defaultPool()).filter(
+    (b) => !names.has(nameOf(b)),
+  );
+  const options = {
+    cand,
+    base,
+    pool,
+    metric: (f.metric ?? "partido") as Metric,
+    seed: Number(f.seed ?? 1),
+    target: Number(f.target ?? 30),
+    ladder: f.ladder ? f.ladder.split(",").map(Number) : DEFAULT_LADDER,
+    minEffect: Number(f["min-effect"] ?? (f.metric === "mano" ? 0.02 : 0.01)),
+  };
+  const note = f.hypothesis
+    ? notebook.open(
+        f.slug ?? nameOf(cand),
+        f.hypothesis,
+        `pnpm lab ${process.argv.slice(2).map(quote).join(" ")}`,
+      )
+    : null;
+  if (note) console.log(`note ${note.id}: ${note.path}`);
+  const workers = new Pool(f.workers ? Number(f.workers) : undefined);
+  try {
+    const report = await evaluate(options, workers, (r) =>
+      console.log(`${r.units} pairs: ${format(r).split("\n")[0]}`),
+    );
+    const text = format(report);
+    console.log(`\n${text}`);
+    if (note) notebook.addResults(note, text);
+  } finally {
+    await workers.close();
+  }
+}
+
+async function tuneCommand(pos: string[], f: Record<string, string>): Promise<void> {
+  const path = existsSync(pos[0]) ? pos[0] : `${SAVED}../spaces/${pos[0]}.json`;
+  const space: Space = JSON.parse(readFileSync(path, "utf8"));
+  const name = f.slug ?? `${nameOf(space.bot)}-tuned`;
+  const pool = defaultPool().filter((b) => nameOf(b) !== nameOf(space.bot));
+  const metric = (f.metric ?? "partido") as Metric;
+  const seed = Number(f.seed ?? 1);
+  const target = Number(f.target ?? 30);
+  const note = f.hypothesis
+    ? notebook.open(name, f.hypothesis, `pnpm lab ${process.argv.slice(2).map(quote).join(" ")}`)
+    : null;
+  const workers = new Pool(f.workers ? Number(f.workers) : undefined);
+  try {
+    const trials = await tune(
+      {
+        space,
+        pool,
+        metric,
+        seed,
+        target,
+        units: Number(f.units ?? 1000),
+        population: Number(f.population ?? 24),
+        generations: Number(f.generations ?? 8),
+      },
+      workers,
+      (g, best) =>
+        console.log(
+          `generation ${g + 1}: best ${best.score.toFixed(4)} ${JSON.stringify(best.params)}`,
+        ),
+    );
+    // Only the replay on a fresh seed counts: tuning overfits its own seeds.
+    const lines = [
+      `Tuned on seed ${seed}; replayed on seed ${seed + 1000} against the untuned bot.`,
+      "",
+    ];
+    for (const [i, t] of trials.slice(0, Number(f.validate ?? 3)).entries()) {
+      const cand = {
+        ...space.bot,
+        name: `${name}-${i + 1}`,
+        params: { ...space.bot.params, ...t.params },
+      };
+      const report = await evaluate(
+        {
+          cand,
+          base: space.bot,
+          pool,
+          metric,
+          seed: seed + 1000,
+          target,
+          ladder: DEFAULT_LADDER,
+          minEffect: 0.01,
+        },
+        workers,
+      );
+      writeFileSync(
+        `${SAVED}${cand.name}.json`,
+        JSON.stringify({ family: cand.family, params: cand.params }, null, 2) + "\n",
+      );
+      lines.push(
+        `### ${cand.name} (saved; tuning score ${t.score.toFixed(4)})`,
+        "",
+        "`" + JSON.stringify(t.params) + "`",
+        "",
+        format(report),
+        "",
+      );
+    }
+    const text = lines.join("\n");
+    console.log(`\n${text}`);
+    if (note) notebook.addResults(note, text);
+  } finally {
+    await workers.close();
+  }
+}
+
+function status(): void {
+  const all = notebook.notes();
+  const open = all.find((n) => !n.verdict);
+  const recent = all.filter((n) => n.verdict).slice(-3);
+  const champ = champions.read().pica_pica;
+  console.log(`champion: ${nameOf(champ)} (${JSON.stringify(champ.params ?? {})})`);
+  console.log(
+    `notes: ${all.length}, last verdicts: ${recent.map((n) => `${n.id} ${n.verdict}`).join(", ") || "none"}`,
+  );
+  if (open) {
+    const has = open.text.includes("## Results");
+    console.log(
+      `next: ${has ? `read the results of note ${open.id} and give a verdict` : `run note ${open.id} (its command is in the note)`}`,
+    );
+    console.log(`  ${open.path}`);
+  } else if (recent.length === 3 && recent.every((n) => n.verdict === "drop")) {
+    console.log(
+      "next: three drops in a row. Re-ideate from the weakest matchups, then stop for Franco.",
+    );
+  } else {
+    const ideas = existsSync(IDEAS) ? readFileSync(IDEAS, "utf8") : "";
+    const top = ideas.split("\n").find((l) => l.startsWith("- [ ]"));
+    console.log(
+      top
+        ? `next: build and evaluate the top open idea:\n  ${top}`
+        : "next: ideate (no open ideas in ideas.md)",
+    );
+  }
+}
+
+const IDEAS = new URL("../notebook/ideas.md", import.meta.url);
+
+function quote(s: string): string {
+  return /^[\w.,:=/-]+$/.test(s) ? s : `'${s.replaceAll("'", "'\\''")}'`;
+}
+
+function playCommand(pos: string[], f: Record<string, string>): void {
+  const bots = [build(resolve(pos[0])), build(resolve(pos[1]))];
+  const seed = Number(f.seed ?? 1);
+  const p = new Partido(Number(f.target ?? 30), 0);
+  const rngs = [new Rng(mix(seed, 0)), new Rng(mix(seed, 1))];
+  const obs = new Observation();
+  for (let k = 0; !p.finished; k++) {
+    const d = p.deal(new Rng(mix(seed, k, 3)));
+    const hand = (s: number) => [...d.dealt.slice(s * 3, s * 3 + 3)].map(cardName).join(" ");
+    console.log(`mano ${k + 1}, ${p.score[0]}-${p.score[1]}, mano seat ${d.mano}`);
+    console.log(`  ${bots[0].name}: ${hand(0)} | ${bots[1].name}: ${hand(1)}`);
+    while (!d.finished) {
+      const s = d.toAct;
+      d.apply(bots[s].act(observe(d, s, obs), rngs[s]));
+    }
+    const moves = [...d.log.slice(0, d.logLen)].map(
+      (e) => `${logSeat(e)}:${actionName(logAction(e), cardName)}`,
+    );
+    console.log(`  ${moves.join("  ")}  => +${d.points[0]} / +${d.points[1]}`);
+    p.close();
+  }
+  console.log(`${bots[p.winner].name} wins ${p.score[0]}-${p.score[1]}`);
+}
+
+async function main(): Promise<void> {
+  const [command, ...rest] = process.argv.slice(2);
+  const { pos, flags } = parse(rest);
+  switch (command) {
+    case "eval":
+      return evalCommand(pos, flags);
+    case "verdict": {
+      const verdict = pos[1] as notebook.Verdict;
+      if (!notebook.VERDICTS.includes(verdict)) throw new Error(`verdict: ${notebook.VERDICTS}`);
+      notebook.close(notebook.find(pos[0]), verdict, pos[2] ?? "");
+      return;
+    }
+    case "tune":
+      return tuneCommand(pos, flags);
+    case "promote": {
+      const spec = resolve(pos[0]);
+      champions.promote(spec);
+      console.log(`champion: ${nameOf(spec)}`);
+      return;
+    }
+    case "status":
+      return status();
+    case "tables": {
+      const t0 = performance.now();
+      const t = buildTables(
+        Number(flags.deals ?? 2_000_000),
+        Number(flags.seed ?? 1),
+        Number(flags.min ?? 200),
+      );
+      writeTables(t);
+      const n = (o: object) => Object.keys(o).length;
+      console.log(
+        `${n(t.envido)} envido and ${n(t.truco)} truco keys -> ${TABLES_PATH} (${((performance.now() - t0) / 1000).toFixed(0)} s)`,
+      );
+      return;
+    }
+    case "play":
+      return playCommand(pos, flags);
+    case "bots":
+      console.log(`baselines: ${BASELINES.map(nameOf).join(", ")}`);
+      console.log(`families: ${families().join(", ")}`);
+      return;
+    default:
+      console.log(
+        "usage: pnpm lab eval|tune|verdict|promote|status|tables|play|bots ... (see src/lib/bots/lab/cli.ts)",
+      );
+  }
+}
+
+await main();

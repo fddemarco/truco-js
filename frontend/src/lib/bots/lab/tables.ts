@@ -1,0 +1,70 @@
+/**
+ * Writes `tables.json`, the win-chance tables of `bots/odds.ts`: random deals played out by
+ * the smart bot's card play with no cantos; at every turn, each seat's keys are counted with
+ * whether that seat won the envido and the mano.
+ */
+
+import { writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { Partido } from "../sim/partido.ts";
+import { Rng } from "../sim/rng.ts";
+import { envidoKeys, trucoKeys, type Tables } from "../bots/odds.ts";
+import { Observation, observe } from "../bots/obs.ts";
+import { SmartBot } from "../bots/smart.ts";
+
+export const TABLES_PATH = fileURLToPath(new URL("../tables.json", import.meta.url));
+
+/** Card play only: the champion's card rules, never singing. */
+const CARDS_ONLY = { envido_sing_threshold: 99, truco_sing_threshold: 99, bluff: 0, lead1: "low" };
+
+export function buildTables(deals: number, seed: number, minSamples: number): Tables {
+  const rng = new Rng(seed);
+  const bot = new SmartBot(CARDS_ONLY);
+  const obs = new Observation();
+  const envido = new Map<string, [number, number]>();
+  const truco = new Map<string, [number, number]>();
+  const count = (m: Map<string, [number, number]>, k: string, won: boolean) => {
+    const c = m.get(k);
+    if (c) {
+      c[0] += won ? 1 : 0;
+      c[1]++;
+    } else m.set(k, [won ? 1 : 0, 1]);
+  };
+  const p = new Partido(30, 0);
+  const seen: string[][] = [[], []];
+  const envidoSeen: string[][] = [[], []];
+  for (let i = 0; i < deals; i++) {
+    p.dealer = i & 1;
+    const d = p.deal(rng);
+    const tanto = [d.tantoOf(0), d.tantoOf(1)];
+    for (let s = 0; s < 2; s++) {
+      seen[s].length = 0;
+      envidoSeen[s].length = 0;
+    }
+    while (!d.finished) {
+      for (let s = 0; s < 2; s++) {
+        seen[s].push(...trucoKeys(d, s));
+        if (d.rondas === 0) envidoSeen[s].push(...envidoKeys(d, s, tanto[s]));
+      }
+      const seat = d.toAct;
+      d.apply(bot.act(observe(d, seat, obs), rng));
+    }
+    const envidoWinner = tanto[1 - d.mano] > tanto[d.mano] ? 1 - d.mano : d.mano;
+    for (let s = 0; s < 2; s++) {
+      for (const k of new Set(seen[s])) count(truco, k, d.winner === s);
+      for (const k of new Set(envidoSeen[s])) count(envido, k, envidoWinner === s);
+    }
+  }
+  const out = (m: Map<string, [number, number]>) =>
+    Object.fromEntries(
+      [...m]
+        .filter(([, [, n]]) => n >= minSamples)
+        .sort(([a], [b]) => (a < b ? -1 : 1))
+        .map(([k, [w, n]]) => [k, Math.round((w / n) * 1000) / 1000]),
+    );
+  return { meta: { deals, seed, minSamples }, envido: out(envido), truco: out(truco) };
+}
+
+export function writeTables(t: Tables): void {
+  writeFileSync(TABLES_PATH, JSON.stringify(t) + "\n");
+}

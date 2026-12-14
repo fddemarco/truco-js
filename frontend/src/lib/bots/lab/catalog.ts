@@ -1,0 +1,73 @@
+/** Bots by name for the lab's command line: the pool's baselines, files and inline specs. */
+
+import { existsSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { PRESETS, type BotSpec } from "../bots/index.ts";
+import * as champions from "./champions.ts";
+
+/**
+ * The fixed part of every pool: random moves, the server's presets, and bots that punish
+ * what the presets let through (note 0001: the presets fold too often, so a bluffer looks
+ * stronger than it is).
+ */
+export const BASELINES: BotSpec[] = [
+  { family: "random", name: "random" },
+  ...PRESETS,
+  {
+    family: "threshold",
+    name: "caller",
+    params: {
+      card_order: "cheapest_winner",
+      envido_accept_threshold: 20,
+      truco_accept_threshold: 1,
+    },
+  },
+  {
+    family: "threshold",
+    name: "sheriff",
+    params: {
+      card_order: "cheapest_winner",
+      envido_accept_threshold: 24,
+      envido_raise_threshold: 30,
+      truco_accept_threshold: 4,
+      truco_raise_threshold: 13,
+    },
+  },
+];
+/** Saved bots: `notebook/bots/<name>.json`, named by their file. */
+export const SAVED = fileURLToPath(new URL("../notebook/bots/", import.meta.url));
+
+/** The default pool: the baselines, the champion and the hall of fame, each once. */
+export function defaultPool(): BotSpec[] {
+  const c = champions.read();
+  const all = [...BASELINES, { ...c.pica_pica, name: "champion" }, ...c.hall_of_fame];
+  const seen = new Set<string>();
+  return all.filter((b) => !seen.has(nameOf(b)) && seen.add(nameOf(b)));
+}
+
+/**
+ * A bot from the command line: a baseline's name (`prolijo`), `champion`, a saved bot's name
+ * (`notebook/bots/<name>.json`), a JSON file (`my-bot.json`),
+ * inline JSON (`{"family":"threshold","params":{...}}`) or `family:key=value,key=value`.
+ */
+export function resolve(arg: string): BotSpec {
+  const known = BASELINES.find((b) => b.name === arg);
+  if (known) return known;
+  if (arg === "champion") return { ...champions.read().pica_pica, name: "champion" };
+  if (existsSync(`${SAVED}${arg}.json`)) {
+    return { name: arg, ...JSON.parse(readFileSync(`${SAVED}${arg}.json`, "utf8")) };
+  }
+  if (arg.startsWith("{")) return JSON.parse(arg);
+  if (arg.endsWith(".json")) return JSON.parse(readFileSync(arg, "utf8"));
+  const [family, rest] = arg.split(":", 2);
+  const params: Record<string, number | string | null> = {};
+  for (const kv of rest ? rest.split(",") : []) {
+    const [k, v] = kv.split("=");
+    params[k] = v === "null" ? null : Number.isNaN(Number(v)) ? v : Number(v);
+  }
+  return { family, name: arg, params };
+}
+
+export function nameOf(spec: BotSpec): string {
+  return spec.name ?? spec.family;
+}
