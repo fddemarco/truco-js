@@ -18,11 +18,13 @@
 
 import {
   buildTeam,
+  layerNames,
   observeTeam,
   TeamObservation,
   type TeamBot,
   type TeamSpec,
 } from "../bots/team.ts";
+import "../bots/planner.ts";
 import { BASELINES } from "./catalog.ts";
 import { expected, fit, tierOf } from "../elo.ts";
 import { isSena, Mesa, MesaPartido, SENA } from "../sim/mesa.ts";
@@ -39,6 +41,9 @@ export const TEAM_BOTS: Record<string, TeamSpec> = {
     ]),
   ),
   socio: { family: "socio" },
+  // One planner over all the team's cards (bots/planner.ts): the coordination gap's bound.
+  planner: { family: "planner", params: { samples: 64 } },
+  "planner-solo": { family: "planner", params: { samples: 64, share: 0 } },
   "socio-mute": { family: "socio", params: { signal: 0 } },
   "socio-deaf": { family: "socio", params: { read: 0 } },
   "socio-blind": { family: "socio", params: { spy: 0 } },
@@ -351,10 +356,14 @@ export function coordinationGap(
   players: number,
   units: number,
   seed: number,
+  bound = "oracle",
 ): string {
   const base = lineupSpecs(`${core}@alone`);
-  const rows = ["oracle", ...layers].map((layer) => {
-    const r = evaluateTeam(lineupSpecs(`${core}@${layer}`), base, pool, players, units, seed);
+  // The bound: a seña layer (the clique oracle) or a whole team bot (the joint planner).
+  const team = (layer: string) =>
+    layerNames().includes(layer) ? lineupSpecs(`${core}@${layer}`) : lineupSpecs(layer);
+  const rows = [bound, ...layers].map((layer) => {
+    const r = evaluateTeam(team(layer), base, pool, players, units, seed);
     return { layer, diff: r.pool.diff, ci: r.pool.ci };
   });
   const gap = rows[0].diff;
@@ -362,5 +371,5 @@ export function coordinationGap(
     (r) =>
       `| ${r.layer} | ${signed(r.diff)} +/- ${(100 * r.ci).toFixed(1)} | ${Math.round((100 * r.diff) / gap)}% |`,
   );
-  return `**Coordination gap, ${players === 4 ? "2 v 2" : "3 v 3"}, core ${core}: the clique oracle wins ${signed(gap)} of partidos over the same core playing alone.** Each layer's gain over playing alone and its share of that gap, paired over a pool of ${pool.length} teams (${pool.map(lineupName).join(", ")}), ${units.toLocaleString("en")} duplicate partido pairs per opponent, seed ${seed}.\n\n| Layer | Over alone | Share of the gap |\n| --- | --- | --- |\n${lines.join("\n")}`;
+  return `**Coordination gap, ${players === 4 ? "2 v 2" : "3 v 3"}, core ${core}: the ${bound === "oracle" ? "clique oracle" : bound} wins ${signed(gap)} of partidos over the same core playing alone.** Each layer's gain over playing alone and its share of that gap, paired over a pool of ${pool.length} teams (${pool.map(lineupName).join(", ")}), ${units.toLocaleString("en")} duplicate partido pairs per opponent, seed ${seed}.\n\n| Layer | Over alone | Share of the gap |\n| --- | --- | --- |\n${lines.join("\n")}`;
 }

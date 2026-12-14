@@ -14,8 +14,8 @@ READ = ConfigDict(json_schema_serialization_defaults_required=True)
 
 
 class SeatSetup(BaseModel):
-    # client_bot: a bot from the frontend's roster, played by the host's browser (strict
-    # pica-pica only)
+    # client_bot: a bot from the frontend's roster or bot builder, played by the host's
+    # browser (strict pica-pica, parejas or redonda)
     kind: Literal["human", "bot", "client_bot"]
     name: str = Field("", max_length=40)
     character: Character | None = None  # default: a saved bot's, else one free
@@ -97,10 +97,12 @@ class BotState(BaseModel):
     points: list[int]  # each team's points so far this mano
     said: list[int]  # each seat's tanto said aloud when the envido was querido, else -1
     legal: list[int]  # this seat's legal moves when it is its turn
+    players: int = 2  # seats at the table: 2, or 4 / 6 with partners
+    seen: list[list[int]] = []  # [seat, seña 0-7, ronda] of each seña this seat noticed
 
 
 class BotMove(BaseModel):
-    action: int = Field(ge=0, le=48)
+    action: int = Field(ge=0, le=57)  # with partners: nos vamos 49 and the señas 50-57
 
 
 class JoinRequest(BaseModel):

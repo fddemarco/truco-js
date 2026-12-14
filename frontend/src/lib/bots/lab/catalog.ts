@@ -2,7 +2,7 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { PRESETS, type BotSpec } from "../bots/index.ts";
+import { PRESETS, STYLES, type BotSpec } from "../bots/index.ts";
 import * as champions from "./champions.ts";
 
 /**
@@ -13,26 +13,7 @@ import * as champions from "./champions.ts";
 export const BASELINES: BotSpec[] = [
   { family: "random", name: "random" },
   ...PRESETS,
-  {
-    family: "threshold",
-    name: "caller",
-    params: {
-      card_order: "cheapest_winner",
-      envido_accept_threshold: 20,
-      truco_accept_threshold: 1,
-    },
-  },
-  {
-    family: "threshold",
-    name: "sheriff",
-    params: {
-      card_order: "cheapest_winner",
-      envido_accept_threshold: 24,
-      envido_raise_threshold: 30,
-      truco_accept_threshold: 4,
-      truco_raise_threshold: 13,
-    },
-  },
+  ...STYLES,
   // Styles that exploit the lab's bots (ratings.md: maniac nearly breaks even with odds2-pool-1).
   { family: "maniac", name: "maniac" },
   { family: "scorekeeper", name: "scorekeeper" },

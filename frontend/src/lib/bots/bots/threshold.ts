@@ -97,6 +97,31 @@ export const PRESETS: BotSpec[] = [
   },
 ];
 
+/** Threshold styles beyond the presets, from the bot lab: `caller` pays to see, `sheriff`
+ * punishes bluffs (note 0001: the presets fold too often). */
+export const STYLES: BotSpec[] = [
+  {
+    family: "threshold",
+    name: "caller",
+    params: {
+      card_order: "cheapest_winner",
+      envido_accept_threshold: 20,
+      truco_accept_threshold: 1,
+    },
+  },
+  {
+    family: "threshold",
+    name: "sheriff",
+    params: {
+      card_order: "cheapest_winner",
+      envido_accept_threshold: 24,
+      envido_raise_threshold: 30,
+      truco_accept_threshold: 4,
+      truco_raise_threshold: 13,
+    },
+  },
+];
+
 const CALL = { envido: A.ENVIDO, real_envido: A.REAL_ENVIDO, falta_envido: A.FALTA_ENVIDO };
 
 function decide(policy: Policy, value: number, threshold: number): boolean {

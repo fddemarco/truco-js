@@ -539,6 +539,9 @@ export function oracleLayer(params: Params): SenaLayer {
   const base = senaLayer({ ...params, signal: 0, read: 0, lean: 0 });
   const share = Number(params.share ?? 1);
   const lean = Number(params.lean ?? 1);
+  const leanRank = Number(params.oracle_lean_rank ?? 0);
+  const minRank = Number(params.oracle_min_rank ?? 0);
+  const coarseTanto = Number(params.oracle_coarse_tanto ?? 0);
   const mateBest = (obs: TeamObservation, seat: number): number => {
     let best = 0;
     for (let i = seat * 3; i < seat * 3 + 3; i++) {
@@ -555,8 +558,11 @@ export function oracleLayer(params: Params): SenaLayer {
       if (!share) return b;
       for (let o = obs.seat & 1; o < m.players; o += 2) {
         if (o === obs.seat || !m.isActive(o)) continue;
-        b.best = Math.max(b.best, mateBest(obs, o));
-        b.tanto = Math.max(b.tanto, obs.mateTanto[o]);
+        const mb = mateBest(obs, o);
+        if (mb >= minRank) b.best = Math.max(b.best, mb);
+        const mt = obs.mateTanto[o];
+        if (!coarseTanto) b.tanto = Math.max(b.tanto, mt);
+        else if (mt >= 28 && b.tanto < 30) b.tanto = 30; // what buen envido says
       }
       return b;
     },
@@ -570,7 +576,8 @@ export function oracleLayer(params: Params): SenaLayer {
       for (let k = 1; k < m.players; k++) {
         const o = (obs.seat + k) % m.players;
         if ((o & 1) !== obs.team || !m.isActive(o) || (m.rondaMask & (1 << o)) !== 0) continue;
-        if (mateBest(obs, o) > Math.max(rank, RANK[cards[n - 1]])) return cards[0];
+        const mb = mateBest(obs, o);
+        if (mb >= leanRank && mb > Math.max(rank, RANK[cards[n - 1]])) return cards[0];
       }
       return -1;
     },
@@ -743,8 +750,13 @@ const LAYER_KINDS: Record<string, (params: Params) => SenaLayer> = {
   oracle: oracleLayer,
   "oracle-beliefs": (params) => oracleLayer({ ...params, lean: 0 }),
   "oracle-cards": (params) => oracleLayer({ ...params, share: 0 }),
+  "oracle-lean12": (params) => oracleLayer({ ...params, oracle_lean_rank: 12 }),
+  "oracle-nolean": (params) => oracleLayer({ ...params, lean: 0 }),
+  "oracle-coarse-rank": (params) => oracleLayer({ ...params, lean: 0, oracle_min_rank: 10 }),
+  "oracle-coarse-tanto": (params) => oracleLayer({ ...params, lean: 0, oracle_coarse_tanto: 1 }),
   clique: cliqueLayer,
   live: liveLayer,
+  "live-nolean": (params) => liveLayer({ ...params, lean: 0 }),
   "clique-norelay": (params) => cliqueLayer({ ...params, relay: 0 }),
   "clique-nolean": (params) => cliqueLayer({ ...params, lean: 0 }),
 };

@@ -533,7 +533,15 @@ async function main(): Promise<void> {
           .split(",")
           .map(lineupSpecs);
         const layers = (flags.layers ?? "socio,lean,clique").split(",");
-        text = coordinationGap(flags.core ?? "local-sheriff", layers, pool, players, units, seed);
+        text = coordinationGap(
+          flags.core ?? "local-sheriff",
+          layers,
+          pool,
+          players,
+          units,
+          seed,
+          flags.bound ?? "oracle",
+        );
       } else if (pos[0] === "sweep") {
         // Seña noise: `--compare cand/base/opp;...` over the error x leak grid.
         const comparisons = (

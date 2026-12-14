@@ -30,7 +30,7 @@ from app.games.schemas import BotState, EventView, GameView
 from app.games.stats import ENVIDO_CANTOS, PartidoLog
 from app.games.views import MAX_EVENTS, build_view, card_model, steps_for
 from app.truco.cards import Card
-from app.truco.codes import card_id, code, legal_by_code
+from app.truco.codes import SENA_BASE, SENAS, card_id, code, legal_by_code
 from app.truco.config import Format, GameConfig, RuleMode
 from app.truco.hand import Action, ActionKind, Contest, IllegalAction, PicaPicaHand
 from app.truco.match import Match, MatchError, MatchResult
@@ -100,14 +100,20 @@ def now_ms() -> int:
     return int(time.time() * 1000)
 
 
-def _said(contest: Contest | None) -> list[int]:
+# Formats whose seats a client-side bot can play (strict only): the sims are one against one
+# (Duel) and the mano redonda with partners (Mesa).
+CLIENT_BOT_FORMATS = (Format.PICA_PICA, Format.PAREJAS, Format.REDONDA)
+
+
+def _said(contest: Contest | None, players: int = 2) -> list[int]:
     """Each seat's tanto as the table heard it once the envido was querido (11.5); -1 for
-    "son buenas", silence or no envido, as the sim keeps it."""
-    said = [-1, -1]
+    "son buenas", silence or no envido, as the sim keeps it. A pica-pica duel's seats are
+    the partido's, so only the first two count there."""
+    said = [-1] * players
     e = contest.envido if contest is not None else None
     if e is not None and e.accepted:
         for seat, tanto in e.tantos.items():
-            if tanto is not None and seat < 2:
+            if tanto is not None and seat < players:
                 said[seat] = tanto
     return said
 
@@ -134,10 +140,11 @@ class GameSession:
         if any(s.kind == "bot" and s.bot is None and s.client_bot is None for s in seats):
             raise GameError("every bot needs settings")
         if any(s.client_bot for s in seats) and not (
-            config.format == Format.PICA_PICA and config.mode == RuleMode.STRICT
+            config.format in CLIENT_BOT_FORMATS and config.mode == RuleMode.STRICT
         ):
-            # The client-side bots' sim is the strict one against one.
-            raise GameError("client-side bots play only strict pica-pica")
+            # The client-side bots' sims are strict: one against one (Duel) and the mano
+            # redonda with partners (Mesa); the reglamento's mix of both is not simulated.
+            raise GameError("client-side bots play only strict pica-pica, parejas or redonda")
         for s in seats:
             if s.client_bot is not None:
                 s.token = secrets.token_urlsafe(16)
@@ -327,9 +334,16 @@ class GameSession:
             mano=contest.mano if contest else None,
             score=list(self.sim_score) if contest else list(self.match.score),
             hand=[card_id(c) for c in contest.dealt[seat]] if contest else [],
-            moves=[list(m) for m in self.sim_moves] if contest else [],
+            # Others' señas are private: only what this seat noticed, in `seen`.
+            moves=[[s, c] for s, c in self.sim_moves if s == seat or c < SENA_BASE]
+            if contest
+            else [],
             points=list(contest.points) if contest else [0, 0],
-            said=_said(contest),
+            said=_said(contest, self.config.players),
+            players=self.config.players,
+            seen=[[x.seat, SENAS.index(x.sena), x.ronda] for x in contest.senas_seen(seat)]
+            if contest
+            else [],
             legal=sorted(code(a) for a in hand.legal_actions(seat)) if mine else [],
         )
 
@@ -499,8 +513,11 @@ class GameSession:
             card=str(action.card) if action.card else None,
             number=action.number,
         )
-        if self.config.format == Format.PICA_PICA and action.kind != ActionKind.SENA:
-            # An interactive move has no code: no client-side bot plays those games.
+        if self.config.format in CLIENT_BOT_FORMATS and not (
+            self.config.format == Format.PICA_PICA and action.kind == ActionKind.SENA
+        ):
+            # An interactive move has no code: no client-side bot plays those games. Señas
+            # are kept with their seat; a bot's state shows only its own (_bot_state).
             with contextlib.suppress(ValueError):
                 self.sim_moves.append((seat, code(action)))
         card = card_model(action.card) if action.card else None
