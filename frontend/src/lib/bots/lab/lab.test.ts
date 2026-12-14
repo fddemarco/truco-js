@@ -9,6 +9,8 @@ import { resolve } from "./catalog.ts";
 import { Table } from "./play.ts";
 import { clear, diff, estimate } from "./stats.ts";
 import { partidoChances, Trainer, widen } from "./rl.ts";
+import { generation } from "./es.ts";
+import type { Pool } from "./pool.ts";
 import { Net as RlNet } from "../bots/rl.ts";
 import { runTask, type Task } from "./worker.ts";
 
@@ -162,5 +164,40 @@ describe("rl on partidos", () => {
     let sum = 0;
     for (let u = 0; u < 200; u++) sum += t.unit("start", 1, u, bot, bot);
     expect(Math.abs(sum / 200)).toBeLessThan(0.2);
+  });
+});
+
+describe("evolution strategies and prioritized opponents", () => {
+  it("move the weights by a step and keep them finite", async () => {
+    const center = new RlNet(4, undefined, 34);
+    for (let i = 0; i < center.w.length; i++) center.w[i] = Math.sin(i) * 0.1;
+    const fake = { size: 1, run: async (tasks: Task[]) => tasks.map(runTask) } as unknown as Pool;
+    const o = { pairs: 2, sigma: 0.05, lr: 0.01, units: 4, pool: [{ family: "random" }], seed: 1 };
+    const r = await generation(center, o, 1, fake);
+    expect(r.net.w.every(Number.isFinite)).toBe(true);
+    expect(r.net.w.some((v, i) => v !== center.w[i])).toBe(true);
+    expect(r.mean).toBeGreaterThanOrEqual(-1);
+  });
+
+  it("draw the pool bots it loses to more often", () => {
+    const t = new Trainer({
+      hidden: 4,
+      batch: 2,
+      updates: 1,
+      lr: 0.003,
+      entropy: 0.01,
+      seed: 1,
+      pool: [{ family: "random" }, { family: "pasivo" }],
+      selfShare: 0,
+      leagueShare: 0,
+      partidos: true,
+      pfsp: 2,
+    });
+    t.poolWins[0] = 0.2;
+    t.poolWins[1] = 0.99;
+    let hard = 0;
+    for (let i = 0; i < 1000; i++)
+      if ((t as unknown as { drawPool(): number }).drawPool() === 0) hard++;
+    expect(hard).toBeGreaterThan(950);
   });
 });

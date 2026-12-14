@@ -117,8 +117,8 @@ export async function roundRobin(
   };
 }
 
-export function write(r: Ratings): string {
-  writeFileSync(`${NOTEBOOK}ratings.json`, JSON.stringify(r, null, 1) + "\n");
+export function write(r: Ratings, name = "ratings"): string {
+  writeFileSync(`${NOTEBOOK}${name}.json`, JSON.stringify(r, null, 1) + "\n");
   const lines = [
     "# Bot ratings",
     "",
@@ -134,7 +134,7 @@ export function write(r: Ratings): string {
     ...misfits(r),
   ];
   const text = lines.join("\n");
-  writeFileSync(`${NOTEBOOK}ratings.md`, text);
+  writeFileSync(`${NOTEBOOK}${name}.md`, text);
   return text;
 }
 

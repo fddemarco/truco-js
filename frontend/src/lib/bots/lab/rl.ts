@@ -34,6 +34,12 @@ export type RlOptions = {
   randomStart?: number;
   /** Give the net the rival memory (`Memory` in bots/rl.ts). */
   memory?: boolean;
+  /** Prioritized fictitious self-play: draw pool bots by (1 - my recent win rate)^pfsp, so the
+   * learner plays most against whom it loses to; 0 draws them uniformly. */
+  pfsp?: number;
+  /** Magnet: a KL(policy || averaged policy) penalty of this weight, pulling the policy toward
+   * its own moving average (magnetic mirror descent; needs `ema`). */
+  magnet?: number;
   /** Keep an exponential moving average of the weights (e.g. 0.99) and play it at eval time. */
   ema?: number;
 };
@@ -108,6 +114,9 @@ export class Trainer {
   manos = 0;
   W: Float64Array | null = null;
   private readonly avg: Float32Array;
+  /** My recent win rate against each pool bot (partido mode), for `pfsp`. */
+  readonly poolWins: Float64Array;
+  private readonly anchor: Net;
 
   constructor(o: RlOptions, init?: Net) {
     this.o = o;
@@ -127,6 +136,8 @@ export class Trainer {
     this.v = new Float32Array(n);
     this.g = new Float32Array(n);
     this.avg = Float32Array.from(this.net.w);
+    this.poolWins = new Float64Array(this.poolBots.length).fill(0.5);
+    this.anchor = new Net(this.net.hidden, undefined, this.net.inputs);
   }
 
   /** Samples a macro from `net` for the seat to act; returns the engine action. */
@@ -195,6 +206,30 @@ export class Trainer {
     return { steps, mean: total / this.o.batch };
   }
 
+  /** Fixed draw weights for the pool bots (e.g. a Nash mixture), used when pfsp is off. */
+  poolWeights: number[] | null = null;
+
+  private drawPool(): number {
+    const k = this.o.pfsp ?? 0;
+    if (!k && this.poolWeights) {
+      let u = this.rng.next() * this.poolWeights.reduce((a, b) => a + b, 0);
+      for (let i = 0; i < this.poolWeights.length; i++) {
+        u -= this.poolWeights[i];
+        if (u <= 0) return i;
+      }
+      return this.poolWeights.length - 1;
+    }
+    if (!k) return this.rng.int(this.poolBots.length);
+    let sum = 0;
+    for (const w of this.poolWins) sum += (1 - w) ** k + 1e-3;
+    let u = this.rng.next() * sum;
+    for (let i = 0; i < this.poolWins.length; i++) {
+      u -= (1 - this.poolWins[i]) ** k + 1e-3;
+      if (u <= 0) return i;
+    }
+    return this.poolWins.length - 1;
+  }
+
   /** Plays one batch of whole partidos; every learner step gets the partido's result. */
   private playPartidos(): { steps: Step[]; mean: number } {
     const steps: Step[] = [];
@@ -209,11 +244,15 @@ export class Trainer {
         p.score[1] = this.rng.int(30);
       }
       const u = this.rng.next();
-      let rival: Net | Bot;
+      let rival: Net | Bot | undefined;
       if (u < this.o.selfShare) rival = this.net;
       else if (u < this.o.selfShare + this.o.leagueShare && this.league.length)
         rival = this.league[this.rng.int(this.league.length)];
-      else rival = this.poolBots[this.rng.int(this.poolBots.length)];
+      let poolIndex = -1;
+      if (!rival) {
+        poolIndex = this.drawPool();
+        rival = this.poolBots[poolIndex];
+      }
       if (!(rival instanceof Net)) rival.reset?.();
       mem[0].reset();
       mem[1].reset();
@@ -243,6 +282,8 @@ export class Trainer {
         this.manos++;
       }
       const ret = p.winner === me ? 1 : -1;
+      if (poolIndex >= 0)
+        this.poolWins[poolIndex] = 0.98 * this.poolWins[poolIndex] + 0.02 * (ret > 0 ? 1 : 0);
       total += ret;
       for (const s of mine) {
         s.ret = ret;
@@ -262,6 +303,7 @@ export class Trainer {
     const [w1, b1, w2, b2, wv, bv] = net.offsets;
     const p = this.p;
     const dl = new Float32Array(MACROS);
+    const q = new Float32Array(MACROS);
     const dh = new Float32Array(H);
     // Advantages, normalized over the batch.
     const adv = new Float32Array(steps.length);
@@ -280,10 +322,20 @@ export class Trainer {
     let vloss = 0;
     for (let i = 0; i < steps.length; i++) {
       const s = steps[i];
+      if (this.o.magnet) {
+        this.anchor.w.set(this.avg);
+        this.anchor.forward(s.x, s.mask, q);
+      }
       const v = net.forward(s.x, s.mask, p);
       const A = (adv[i] - am) / as;
       let H_ = 0;
       for (let a = 0; a < MACROS; a++) if (s.mask[a] && p[a] > 0) H_ -= p[a] * Math.log(p[a]);
+      let kl = 0;
+      if (this.o.magnet) {
+        for (let a = 0; a < MACROS; a++) {
+          if (s.mask[a] && p[a] > 0) kl += p[a] * (Math.log(p[a]) - Math.log(Math.max(q[a], 1e-9)));
+        }
+      }
       ent += H_;
       for (let a = 0; a < MACROS; a++) {
         if (!s.mask[a]) {
@@ -292,6 +344,8 @@ export class Trainer {
         }
         const lp = Math.log(Math.max(p[a], 1e-9));
         dl[a] = (p[a] - (a === s.a ? 1 : 0)) * A + this.o.entropy * p[a] * (lp + H_);
+        if (this.o.magnet)
+          dl[a] += this.o.magnet * p[a] * (lp - Math.log(Math.max(q[a], 1e-9)) - kl);
       }
       const dv = v - s.ret; // d(0.5 (v - ret)^2)
       vloss += dv * dv;

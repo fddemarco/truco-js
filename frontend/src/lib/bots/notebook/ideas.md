@@ -29,4 +29,9 @@ Each says what it changes, why we expect it to help, and how we'd see it.
 - [ ] P2 Card play by the net (today the smart rule plays the card): caller is now the weakest matchup (-5.0%, note 0022).
 - [x] P1 (notes 0023-0025: rl-maniac2-mem promoted, 90.7% against maniac) Train against maniac: every lab bot leaks to it (odds2-pool-1 wins only 54% where Elo predicts 89%, ratings.md). Add maniac to the RL training pool and the default eval pool.
 - [ ] P2 Difficulty levels for players from the Elo ladder: the champion at noise 0.5 / 0.25 / 0.1 / 0 sits at about 1165 / 1313 / 1450 / 1584.
-- [ ] P2 Win back smart-tuned-1 (-4.7% for rl-maniac2-mem, note 0025) without losing maniac: weight the training pool by each bot's current loss rate (prioritized opponents).
+- [x] P2 (note 0026: prioritized opponents, smart-tuned-1 +7.1%) Win back smart-tuned-1 (-4.7% for rl-maniac2-mem, note 0025) without losing maniac: weight the training pool by each bot's current loss rate (prioritized opponents).
+- [ ] P1 Measure exploitability every time a champion is promoted: train a hunter against it (note 0029) and report its win rate next to the Elo.
+- [ ] P2 Feed the learned showdown model (note 0030) to the RL net as an input or an auxiliary head: 10.7% better than the tables at reading the hand.
+- [ ] P2 Pools by archetype, not by bot (note 0028): folder, caller, maniac, envido-lover, value-singer, bluffer.
+- [x] P2 (notes 0036-0040: magnet keeps exploitability at the champion's level; Nash/PSRO beats the champion head to head; tabular MCCFR unconverged) From the poker research (https://claude.ai/artifact/6riwchficAYvhVKLU8pPAb): a KL penalty toward the averaged weights (magnetic mirror descent / Nash policy gradient); opponents drawn by Nash weights from the round robin; tabular MCCFR for the 1v1 mano with a partido-chance table by score.
+- [ ] P2 Deep CFR or a ReBeL-style value net for the canto decisions only, with hand strength from the random-play tables as the input (note 0040: tables don't converge).
