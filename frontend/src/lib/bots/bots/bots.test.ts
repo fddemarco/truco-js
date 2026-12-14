@@ -6,6 +6,7 @@ import { Duel } from "../sim/duel.ts";
 import { Rng } from "../sim/rng.ts";
 import { build, Observation, observe } from "./index.ts";
 import { envidoChance, envidoKeys, trucoChance, trucoKeys } from "./odds.ts";
+import { PimcBot } from "./pimc.ts";
 
 const deal = (cards: number[], mano = 0, s0 = 0, s1 = 0) =>
   new Duel().deal(cards, mano, s0, s1, 30);
@@ -104,5 +105,43 @@ describe("odds", () => {
       c(2, "oro"),
     ]);
     expect([A.ENVIDO, A.FALTA_ENVIDO]).toContain(act(bot, d));
+  });
+});
+
+describe("pimc", () => {
+  it("plays legal moves through whole partidos", async () => {
+    const { runTask } = await import("../lab/worker.ts");
+    const pimc = { family: "pimc", params: { samples: 8, search: "all" } };
+    expect(() =>
+      runTask({
+        metric: "partido",
+        seed: 3,
+        from: 0,
+        to: 4,
+        target: 30,
+        me: pimc,
+        opp: { family: "random" },
+      }),
+    ).not.toThrow();
+  });
+
+  it("only samples rival hands that fit the tanto they said (11.5)", () => {
+    const d = deal(
+      [c(7, "oro"), c(6, "oro"), c(4, "copa"), c(5, "basto"), c(1, "copa"), c(2, "oro")],
+      1,
+    );
+    d.apply(A.ENVIDO);
+    d.apply(A.QUIERO); // the mano (seat 1) says 5, the pie (seat 0) 33: seat 1 samples a 33
+    const bot = new PimcBot({ samples: 1 });
+    const obs = observe(d, d.toAct, new Observation());
+    const world = (bot as unknown as { world: Duel }).world;
+    const determinize = (
+      bot as unknown as { determinize(o: Observation, r: Rng): boolean }
+    ).determinize.bind(bot);
+    const rng = new Rng(9);
+    for (let i = 0; i < 20; i++) {
+      expect(determinize(obs, rng)).toBe(true);
+      expect(world.tantoOf(0)).toBe(33);
+    }
   });
 });

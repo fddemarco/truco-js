@@ -3,6 +3,7 @@ import "./random.ts";
 import "./threshold.ts";
 import "./smart.ts";
 import "./oddsbot.ts";
+import "./pimc.ts";
 
 export { build, families, type Bot, type BotSpec, type Params } from "./bot.ts";
 export { Observation, observe } from "./obs.ts";

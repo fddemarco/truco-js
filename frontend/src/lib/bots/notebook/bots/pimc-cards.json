@@ -1,0 +1,4 @@
+{
+  "family": "pimc",
+  "params": { "samples": 128, "search": "cards" }
+}
