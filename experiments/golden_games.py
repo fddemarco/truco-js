@@ -8,7 +8,9 @@ agree on all of it.
 Moves mix uniform random legal moves (they reach odd corners: mazo with cantos pending, raises
 on raises) and the preset bots (they reach the late score: falta envido in malas and buenas).
 
-Actions are encoded as in the sim core (`app/truco/codes.py`).
+Actions are encoded as in the sim core (`app/truco/codes.py`). Pica-pica games are replayed by
+`sim/duel.ts`; parejas (2 v 2) and redonda (3 v 3) by `sim/mesa.ts`, with the observers who
+noticed each seña (the engine draws them at random) recorded after the step.
 
     cd backend && uv run python ../experiments/golden_games.py [--partidos 60] [--seed 1]
 """
@@ -27,6 +29,7 @@ from app.bots.settings import PRESETS  # noqa: E402
 from app.bots.strategy import choose_action  # noqa: E402
 from app.truco.codes import card_id, code  # noqa: E402
 from app.truco.config import Format, GameConfig  # noqa: E402
+from app.truco.hand import ActionKind  # noqa: E402
 from app.truco.match import Match  # noqa: E402
 from app.truco.scoring import Scoring  # noqa: E402
 
@@ -34,18 +37,30 @@ OUT = Path(__file__).resolve().parents[1] / "frontend/src/lib/bots/sim/golden"
 TARGETS = (30, 30, 30, 15)  # a short partido now and then reaches the end score more often
 
 
-def record(seed: int) -> dict:
+FORMATS = {
+    "pica_pica": Format.PICA_PICA,
+    "parejas": Format.PAREJAS,  # 2 v 2, every mano redonda (sim/mesa.ts)
+    "redonda": Format.REDONDA,  # 3 v 3, every mano redonda (sim/mesa.ts)
+}
+
+
+def seen_counts(hand, players: int) -> list[int]:
+    return [len(hand.senas_seen(s)) for s in range(players)]
+
+
+def record(seed: int, fmt: str = "pica_pica") -> dict:
     rng = random.Random(seed)
     target = TARGETS[seed % len(TARGETS)]
-    config = GameConfig(format=Format.PICA_PICA, scoring=Scoring(target=target))
+    config = GameConfig(format=FORMATS[fmt], scoring=Scoring(target=target))
+    players = config.players
     match = Match(rng=rng, config=config)
-    presets = [rng.choice(PRESETS).settings for _ in range(2)]
+    presets = [rng.choice(PRESETS).settings for _ in range(players)]
     randomness = rng.choice((0.1, 0.5, 0.9))  # share of uniform random moves
     manos = []
     while not match.finished:
         dealer = match.dealer
         hand = match.deal()
-        cards = [[card_id(c) for c in hand.dealt[s]] for s in (0, 1)]
+        cards = [[card_id(c) for c in hand.dealt[s]] for s in range(players)]
         steps = []
         while not hand.finished:
             seat = hand.to_act
@@ -55,8 +70,14 @@ def record(seed: int) -> dict:
                 action = rng.choice(legal)
             else:
                 action = choose_action(hand, presets[seat], rng, seat)
+            before = seen_counts(hand, players) if players > 2 else None
             match.play(action, seat)
-            steps.append([seat, code(action), sorted(code(a) for a in legal), list(hand.points)])
+            step = [seat, code(action), sorted(code(a) for a in legal), list(hand.points)]
+            if before is not None and action.kind == ActionKind.SENA:
+                # Who noticed the seña (the engine draws it): the sim replays it as given.
+                after = seen_counts(hand, players)
+                step.append([s for s in range(players) if after[s] > before[s]])
+            steps.append(step)
         manos.append({"dealer": dealer, "cards": cards, "steps": steps, "score": list(match.score)})
     assert match.result is not None
     return {"seed": seed, "target": target, "manos": manos, "winner": match.result.winner}
@@ -65,14 +86,17 @@ def record(seed: int) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--partidos", type=int, default=60)
+    parser.add_argument("--team-partidos", type=int, default=20)
     parser.add_argument("--seed", type=int, default=1)
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    path = OUT / "pica_pica.jsonl"
-    with path.open("w") as f:
-        for i in range(args.partidos):
-            f.write(json.dumps(record(args.seed + i), separators=(",", ":")) + "\n")
-    print(f"{args.partidos} partidos -> {path.relative_to(Path.cwd().parent)}")
+    for fmt in FORMATS:
+        path = OUT / f"{fmt}.jsonl"
+        n = args.partidos if fmt == "pica_pica" else args.team_partidos
+        with path.open("w") as f:
+            for i in range(n):
+                f.write(json.dumps(record(args.seed + i, fmt), separators=(",", ":")) + "\n")
+        print(f"{n} partidos -> {path.relative_to(Path.cwd().parent)}")
 
 
 if __name__ == "__main__":
