@@ -46,6 +46,7 @@ import { generation } from "./es.ts";
 import { nashWeights } from "./nash.ts";
 import { Mccfr, writeCfr } from "./cfr.ts";
 import { PICKS } from "../roster.ts";
+import { evaluateTeam, formatEval, resolveTeam, TABLE, TEAM_BOTS, teamElo } from "./team.ts";
 import { Net } from "../bots/rl.ts";
 import {
   buildTables,
@@ -460,6 +461,55 @@ async function main(): Promise<void> {
       return esCommand(flags);
     case "cfr":
       return cfrCommand(flags);
+    case "team": {
+      // Team bots (2 v 2, 3 v 3): `team eval <cand> --vs <base>` or `team elo`.
+      const players = Number(flags.players ?? 4);
+      const seed = Number(flags.seed ?? 1);
+      const units = Number(flags.units ?? 1000);
+      if (flags.notice) TABLE.noticeP = Number(flags.notice);
+      if (flags.leak) TABLE.leakQ = Number(flags.leak);
+      const t0 = performance.now();
+      let text: string;
+      if (pos[0] === "eval") {
+        const cand = resolveTeam(pos[1]);
+        const base = resolveTeam(flags.vs ?? "socio-alone");
+        const pool = (
+          flags.pool ??
+          "team-random,local-prolijo,local-envidioso,local-mentiroso,local-sheriff,socio-alone"
+        )
+          .split(",")
+          .map(resolveTeam);
+        text = formatEval(
+          pos[1],
+          flags.vs ?? "socio-alone",
+          evaluateTeam(cand, base, pool, players, units, seed),
+          players,
+          units,
+          seed,
+        );
+      } else if (pos[0] === "elo") {
+        const names = flags.bots ? flags.bots.split(",") : Object.keys(TEAM_BOTS);
+        text = teamElo(names, players, units, seed);
+        writeFileSync(
+          new URL(
+            `../notebook/ratings-${players === 4 ? "parejas" : "redonda"}.md`,
+            import.meta.url,
+          ),
+          `# Team bot ratings\n\n${text}\n`,
+        );
+      } else throw new Error("team eval <cand> [--vs base] | team elo [--bots a,b]");
+      const note = flags.hypothesis
+        ? notebook.open(
+            flags.slug ?? `team-${pos[0]}`,
+            flags.hypothesis,
+            `pnpm lab ${process.argv.slice(2).map(quote).join(" ")}`,
+          )
+        : null;
+      text += `\n\n${((performance.now() - t0) / 1000).toFixed(0)} s.`;
+      console.log(text);
+      if (note) notebook.addResults(note, text);
+      return;
+    }
     case "roster": {
       // The bots the table offers (roster.ts PICKS), with their Elo from notebook/ratings.json.
       const ratings = JSON.parse(
