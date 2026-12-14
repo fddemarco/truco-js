@@ -10,7 +10,7 @@
 
 import * as A from "../sim/actions.ts";
 import { RANK } from "../sim/cards.ts";
-import { ANSWERING, NOBODY, PARDA } from "../sim/duel.ts";
+import { ANSWERING, Duel, NOBODY, PARDA } from "../sim/duel.ts";
 import type { Rng } from "../sim/rng.ts";
 import { register, type Bot, type Params } from "./bot.ts";
 import type { Observation } from "./obs.ts";
@@ -104,26 +104,111 @@ export function features(obs: Observation, x: Float32Array, mask: Uint8Array): v
   x[k++] = d.rondas / 3;
 }
 
+export const MEMORY = 7;
+
+/**
+ * What this rival did in the earlier manos of the partido, from one seat's own observations:
+ * how often it sang truco and envido, how often it folded to my cantos, and how often a truco
+ * it sang came with weak cards (its played cards' mean truco rank). A mano is committed when
+ * the next one starts (the scores change every mano), from the last observation of it, so moves
+ * after my last turn are missed. `reset` starts a partido.
+ */
+export class Memory {
+  private readonly last = new Duel();
+  private seat = -1;
+  private key = -1;
+  manos = 0;
+  truco = 0;
+  envido = 0;
+  myCantos = 0;
+  folds = 0;
+  trucoManos = 0;
+  weakTruco = 0;
+
+  reset(): void {
+    this.key = -1;
+    this.manos = this.truco = this.envido = this.myCantos = this.folds = 0;
+    this.trucoManos = this.weakTruco = 0;
+  }
+
+  see(obs: Observation): void {
+    const d = obs.d;
+    const key = (d.scores[0] * 64 + d.scores[1]) * 2 + d.mano;
+    if (this.key >= 0 && key !== this.key) this.commit();
+    this.key = key;
+    this.seat = obs.seat;
+    this.last.copyFrom(d);
+  }
+
+  private commit(): void {
+    const d = this.last;
+    const me = this.seat;
+    const r = 1 - me;
+    this.manos++;
+    let sangTruco = false;
+    let sangEnvido = false;
+    for (let i = 0; i < d.logLen; i++) {
+      const who = d.log[i] >> 6;
+      const a = d.log[i] & 63;
+      if (who === me) {
+        if (A.isTruco(a) || A.isEnvido(a)) this.myCantos++;
+      } else if (A.isTruco(a)) sangTruco = true;
+      else if (A.isEnvido(a)) sangEnvido = true;
+      else if (a === A.NO_QUIERO) this.folds++;
+    }
+    if (sangTruco) {
+      this.truco++;
+      let sum = 0;
+      let n = 0;
+      for (let i = 0; i < d.rondas * 2 + d.inRonda; i++) {
+        if (d.playedBy[i] === r) {
+          sum += RANK[d.played[i]];
+          n++;
+        }
+      }
+      if (n) {
+        this.trucoManos++;
+        if (sum / n < 7) this.weakTruco++;
+      }
+    }
+    if (sangEnvido) this.envido++;
+  }
+
+  /** Writes MEMORY features at x[k...], smoothed toward a neutral prior. */
+  write(x: Float32Array, k: number): void {
+    x[k++] = Math.min(this.manos, 10) / 10;
+    x[k++] = (this.truco + 0.5) / (this.manos + 2);
+    x[k++] = (this.envido + 0.5) / (this.manos + 2);
+    x[k++] = (this.folds + 0.5) / (this.myCantos + 2);
+    x[k++] = (this.weakTruco + 0.5) / (this.trucoManos + 2);
+    x[k++] = this.trucoManos / 10;
+    x[k++] = this.myCantos / 20;
+  }
+}
+
 /** A one-hidden-layer net with a policy head (MACROS logits) and a value head. */
 export class Net {
   readonly hidden: number;
+  /** Input size: FEATURES, plus MEMORY with the rival memory. */
+  readonly inputs: number;
   readonly w: Float32Array;
   readonly h: Float32Array;
-  constructor(hidden: number, w?: Float32Array) {
+  constructor(hidden: number, w?: Float32Array, inputs = FEATURES) {
     this.hidden = hidden;
+    this.inputs = inputs;
     this.h = new Float32Array(hidden);
-    this.w = w ?? new Float32Array(Net.size(hidden));
+    this.w = w ?? new Float32Array(Net.size(hidden, inputs));
   }
 
-  static size(hidden: number): number {
-    return hidden * FEATURES + hidden + MACROS * hidden + MACROS + hidden + 1;
+  static size(hidden: number, inputs = FEATURES): number {
+    return hidden * inputs + hidden + MACROS * hidden + MACROS + hidden + 1;
   }
 
   /** Offsets of W1, b1, W2, b2, Wv, bv in `w`. */
   get offsets(): [number, number, number, number, number, number] {
     const H = this.hidden;
     const w1 = 0;
-    const b1 = H * FEATURES;
+    const b1 = H * this.inputs;
     const w2 = b1 + H;
     const b2 = w2 + MACROS * H;
     const wv = b2 + MACROS;
@@ -137,8 +222,8 @@ export class Net {
     const [w1, b1, w2, b2, wv, bv] = this.offsets;
     for (let j = 0; j < H; j++) {
       let s = w[b1 + j];
-      const o = w1 + j * FEATURES;
-      for (let i = 0; i < FEATURES; i++) s += w[o + i] * x[i];
+      const o = w1 + j * this.inputs;
+      for (let i = 0; i < this.inputs; i++) s += w[o + i] * x[i];
       this.h[j] = Math.tanh(s);
     }
     let max = -Infinity;
@@ -169,8 +254,11 @@ export class Net {
     return Array.from(this.w, (v) => Math.round(v * 1e4) / 1e4).join(",");
   }
 
+  /** The input size follows from the weights' length. */
   static parse(hidden: number, s: string): Net {
-    return new Net(hidden, Float32Array.from(s.split(","), Number));
+    const w = Float32Array.from(s.split(","), Number);
+    const inputs = (w.length - Net.size(hidden, 0)) / hidden;
+    return new Net(hidden, w, inputs);
   }
 }
 
@@ -180,19 +268,33 @@ export class RlBot implements Bot {
   readonly net: Net;
   readonly greedy: boolean;
   private readonly cards = new SmartBot({ lead1: "low", lead2: "low" });
-  private readonly x = new Float32Array(FEATURES);
+  private readonly x = new Float32Array(FEATURES + MEMORY);
   private readonly mask = new Uint8Array(MACROS);
   private readonly p = new Float32Array(MACROS);
+  /** The rival memory, when the net takes it (its inputs say so). */
+  readonly memory: Memory | null;
 
   constructor(params: Params = {}) {
     const hidden = Number(params.hidden ?? 32);
-    this.net = params.weights ? Net.parse(hidden, String(params.weights)) : new Net(hidden);
+    const inputs = Number(params.memory ?? 0) ? FEATURES + MEMORY : FEATURES;
+    this.net = params.weights
+      ? Net.parse(hidden, String(params.weights))
+      : new Net(hidden, undefined, inputs);
+    this.memory = this.net.inputs > FEATURES ? new Memory() : null;
     this.greedy = Number(params.greedy ?? 1) === 1;
   }
 
-  /** The macro to play, or -1 when only one is legal. */
+  reset(): void {
+    this.memory?.reset();
+  }
+
+  /** The macro to play. */
   choose(obs: Observation, rng: Rng): number {
     features(obs, this.x, this.mask);
+    if (this.memory) {
+      this.memory.see(obs);
+      this.memory.write(this.x, FEATURES);
+    }
     this.net.forward(this.x, this.mask, this.p);
     if (this.greedy) {
       let best = -1;

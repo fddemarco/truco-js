@@ -18,10 +18,13 @@ import { Rng, mix } from "../sim/rng.ts";
 import type { Bot } from "../bots/bot.ts";
 import { Observation, observe } from "../bots/obs.ts";
 
-export type Metric = "partido" | "mano";
+/** partido: won from 0-0; start: won from a random score (the same for both games of a
+ * unit); mano: points per mano at a random score. */
+export type Metric = "partido" | "start" | "mano";
 const ME = 1;
 const OPP = 2;
 const DEAL = 3;
+const START = 4;
 
 /** Times the candidate's decisions: total, count, and every 16th one for percentiles. */
 export class Clock {
@@ -57,17 +60,30 @@ export class Table {
       this.rngs[mySeat].seed(mix(seed, unit, game, ME));
       this.rngs[1 - mySeat].seed(mix(seed, unit, game, OPP));
       value +=
-        metric === "partido"
-          ? this.partido(seed, unit, seats, mySeat) === mySeat
+        metric !== "mano"
+          ? this.partido(seed, unit, seats, mySeat, metric === "start") === mySeat
             ? 0.5
             : -0.5
           : this.mano(seed, unit, seats, mySeat);
     }
-    return metric === "partido" ? value : value / 2;
+    return metric !== "mano" ? value : value / 2;
   }
 
-  private partido(seed: number, unit: number, seats: Bot[], mySeat: number): number {
+  private partido(
+    seed: number,
+    unit: number,
+    seats: Bot[],
+    mySeat: number,
+    randomStart = false,
+  ): number {
     const p = new Partido(this.target, 0);
+    if (randomStart) {
+      const r = this.dealRng.seed(mix(seed, unit, START));
+      const mine = r.int(this.target);
+      const theirs = r.int(this.target);
+      p.score[mySeat] = mine;
+      p.score[1 - mySeat] = theirs;
+    }
     for (const b of seats) b.reset?.();
     for (let k = 0; !p.finished; k++) {
       this.dealRng.seed(mix(seed, unit, k, DEAL));

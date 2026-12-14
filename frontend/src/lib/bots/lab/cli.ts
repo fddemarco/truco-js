@@ -7,7 +7,7 @@
  *   tune <space> [--pool a,b,...] [--units 1000] [--population 24] [--generations 8] [--validate 3]
  *        [--hypothesis "..."]                    tune a space file, then replay the best on a fresh seed
  *   rl [--iterations 10] [--updates 50] [--batch 4000] [--hidden 32] [--lr 0.003]
- *      [--reward points|partido] [--ema 0.99] [--gate odds2-pool-1] [--init <rl bot>] [--slug rl] [--hypothesis "..."]
+ *      [--reward points|partido] [--ema 0.99] [--partidos 1 --random-start 0.5] [--memory 1] [--gate odds2-pool-1] [--init <rl bot>] [--slug rl] [--hypothesis "..."]
  *                                                  self-play RL; each iteration is gated by an eval
  *   verdict <note> keep|drop|iterate "summary"     close a note
  *   promote <bot>                                  make it the champion (the old one joins the hall of fame)
@@ -195,6 +195,9 @@ async function rlCommand(f: Record<string, string>): Promise<void> {
       selfShare: Number(f.self ?? 0.3),
       leagueShare: Number(f.league ?? 0.3),
       ema: Number(f.ema ?? 0),
+      partidos: f.partidos === "1",
+      randomStart: Number(f["random-start"] ?? 0.5),
+      memory: f.memory === "1",
     },
     init ? Net.parse(hidden, String(init.params?.weights)) : undefined,
   );

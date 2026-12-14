@@ -8,7 +8,7 @@ import { build, Observation, observe } from "./index.ts";
 import { envidoChance, envidoKeys, trucoChance, trucoChance2, trucoKeys } from "./odds.ts";
 import { rivalSignals } from "./signals.ts";
 import { PimcBot } from "./pimc.ts";
-import { features, FEATURES, MACROS, macroOf, Net } from "./rl.ts";
+import { features, FEATURES, MACROS, macroOf, Memory, MEMORY, Net, RlBot } from "./rl.ts";
 
 const deal = (cards: number[], mano = 0, s0 = 0, s1 = 0) =>
   new Duel().deal(cards, mano, s0, s1, 30);
@@ -206,5 +206,46 @@ describe("rl", () => {
     expect(p[5]).toBe(0);
     const bot = build({ family: "rl", params: { hidden: 8, weights: net.toString() } });
     expect(obs.isLegal(bot.act(obs, new Rng(1)))).toBe(true);
+  });
+});
+
+describe("rl memory", () => {
+  it("count the rival's cantos and folds from earlier manos, committed when the next mano starts", () => {
+    const m = new Memory();
+    const obs = new Observation();
+    const d = deal([
+      c(1, "espada"),
+      c(4, "oro"),
+      c(5, "oro"),
+      c(3, "copa"),
+      c(6, "copa"),
+      c(4, "copa"),
+    ]);
+    observe(d, 0, obs);
+    m.see(obs);
+    d.apply(A.TRUCO); // seat 0, mano, sings
+    d.apply(A.NO_QUIERO); // seat 1 folds
+    observe(d, 0, obs);
+    m.see(obs);
+    expect(m.manos).toBe(0);
+    const next = deal(
+      [c(1, "espada"), c(4, "oro"), c(5, "oro"), c(3, "copa"), c(6, "copa"), c(4, "copa")],
+      1,
+      1,
+      0,
+    );
+    observe(next, 0, obs);
+    m.see(obs);
+    expect([m.manos, m.myCantos, m.folds, m.truco]).toEqual([1, 1, 1, 0]);
+    m.reset();
+    expect(m.manos).toBe(0);
+  });
+
+  it("read its input size from the weights, with or without memory", () => {
+    const bot = new RlBot({ hidden: 4, memory: 1 });
+    expect(bot.net.inputs).toBe(FEATURES + MEMORY);
+    const again = new RlBot({ hidden: 4, weights: bot.net.toString() });
+    expect(again.memory).not.toBeNull();
+    expect(new RlBot({ hidden: 4 }).memory).toBeNull();
   });
 });

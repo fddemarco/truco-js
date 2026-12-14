@@ -11,7 +11,7 @@
 import { build, type Bot, type BotSpec } from "../bots/bot.ts";
 import "../bots/index.ts";
 import { Observation, observe } from "../bots/obs.ts";
-import { actionFor, features, FEATURES, MACROS, Net } from "../bots/rl.ts";
+import { actionFor, features, FEATURES, MACROS, Memory, MEMORY, Net } from "../bots/rl.ts";
 import { SmartBot } from "../bots/smart.ts";
 import { Partido } from "../sim/partido.ts";
 import { Rng } from "../sim/rng.ts";
@@ -28,6 +28,12 @@ export type RlOptions = {
   leagueShare: number; // against past snapshots
   /** "points": the mano's points (scaled); "partido": the change in the chance of winning the partido. */
   reward?: "points" | "partido";
+  /** Play whole partidos (`batch` partidos per update), the reward being the partido won (+1)
+   * or lost (-1); `randomStart` of them start at random scores, the rest at 0-0. */
+  partidos?: boolean;
+  randomStart?: number;
+  /** Give the net the rival memory (`Memory` in bots/rl.ts). */
+  memory?: boolean;
   /** Keep an exponential moving average of the weights (e.g. 0.99) and play it at eval time. */
   ema?: number;
 };
@@ -106,7 +112,9 @@ export class Trainer {
   constructor(o: RlOptions, init?: Net) {
     this.o = o;
     this.rng = new Rng(o.seed);
-    this.net = init ?? new Net(o.hidden);
+    const inputs = o.memory ? FEATURES + MEMORY : FEATURES;
+    if (init && init.inputs < inputs) init = widen(init, inputs);
+    this.net = init ?? new Net(o.hidden, undefined, inputs);
     if (!init) {
       for (let i = 0; i < this.net.w.length; i++) this.net.w[i] = (this.rng.next() - 0.5) * 0.2;
       // Start the policy head flat.
@@ -187,9 +195,66 @@ export class Trainer {
     return { steps, mean: total / this.o.batch };
   }
 
+  /** Plays one batch of whole partidos; every learner step gets the partido's result. */
+  private playPartidos(): { steps: Step[]; mean: number } {
+    const steps: Step[] = [];
+    const mem = [new Memory(), new Memory()];
+    const inputs = this.net.inputs;
+    let total = 0;
+    for (let i = 0; i < this.o.batch; i++) {
+      const me = i & 1;
+      const p = new Partido(30, this.rng.int(2));
+      if (this.rng.next() < (this.o.randomStart ?? 0.5)) {
+        p.score[0] = this.rng.int(30);
+        p.score[1] = this.rng.int(30);
+      }
+      const u = this.rng.next();
+      let rival: Net | Bot;
+      if (u < this.o.selfShare) rival = this.net;
+      else if (u < this.o.selfShare + this.o.leagueShare && this.league.length)
+        rival = this.league[this.rng.int(this.league.length)];
+      else rival = this.poolBots[this.rng.int(this.poolBots.length)];
+      if (!(rival instanceof Net)) rival.reset?.();
+      mem[0].reset();
+      mem[1].reset();
+      const mine: Step[] = [];
+      while (!p.finished) {
+        const d = p.deal(this.rng);
+        while (!d.finished) {
+          const seat = d.toAct;
+          const obs = observe(d, seat, this.obs);
+          if (seat === me || rival instanceof Net) {
+            const net = seat === me ? this.net : (rival as Net);
+            const x = new Float32Array(inputs);
+            const mask = new Uint8Array(MACROS);
+            features(obs, x, mask);
+            if (net.inputs > FEATURES) {
+              mem[seat].see(obs);
+              mem[seat].write(x, FEATURES);
+            }
+            const a = this.sample(net, x, mask);
+            let legalCount = 0;
+            for (let k = 0; k < MACROS; k++) legalCount += mask[k];
+            if (seat === me && legalCount > 1) mine.push({ x, mask, a, ret: 0 });
+            d.apply(actionFor(obs, a, this.cards));
+          } else d.apply((rival as Bot).act(obs, this.rng));
+        }
+        p.close();
+        this.manos++;
+      }
+      const ret = p.winner === me ? 1 : -1;
+      total += ret;
+      for (const s of mine) {
+        s.ret = ret;
+        steps.push(s);
+      }
+    }
+    return { steps, mean: total / this.o.batch };
+  }
+
   /** One actor-critic update over a batch; returns stats. */
   update(): { mean: number; steps: number; entropy: number; vloss: number } {
-    const { steps, mean } = this.play();
+    const { steps, mean } = this.o.partidos ? this.playPartidos() : this.play();
     const net = this.net;
     const H = net.hidden;
     const w = net.w;
@@ -244,8 +309,8 @@ export class Trainer {
       for (let j = 0; j < H; j++) {
         g[wv + j] += dv * 0.5 * net.h[j];
         g[b1 + j] += dh[j];
-        const o = w1 + j * FEATURES;
-        for (let k = 0; k < FEATURES; k++) g[o + k] += dh[j] * s.x[k];
+        const o = w1 + j * net.inputs;
+        for (let k = 0; k < net.inputs; k++) g[o + k] += dh[j] * s.x[k];
       }
     }
     // Adam.
@@ -266,7 +331,11 @@ export class Trainer {
 
   /** The policy to play and keep: the weights' moving average when `ema` is set. */
   played(): Net {
-    return new Net(this.net.hidden, Float32Array.from(this.o.ema ? this.avg : this.net.w));
+    return new Net(
+      this.net.hidden,
+      Float32Array.from(this.o.ema ? this.avg : this.net.w),
+      this.net.inputs,
+    );
   }
 
   snapshot(): void {
@@ -280,4 +349,17 @@ export class Trainer {
       params: { hidden: this.net.hidden, weights: this.played().toString() },
     };
   }
+}
+
+/** The same net with more inputs, their weights 0: it plays as before until it learns them. */
+export function widen(net: Net, inputs: number): Net {
+  const H = net.hidden;
+  const out = new Net(H, undefined, inputs);
+  const [w1, b1] = net.offsets;
+  const [, ob1] = out.offsets;
+  for (let j = 0; j < H; j++) {
+    for (let i = 0; i < net.inputs; i++) out.w[j * inputs + i] = net.w[w1 + j * net.inputs + i];
+  }
+  out.w.set(net.w.subarray(b1), ob1);
+  return out;
 }
