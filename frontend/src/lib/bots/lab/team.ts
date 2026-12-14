@@ -318,3 +318,27 @@ export function senaSweep(
   });
   return `${units.toLocaleString("en")} duplicate partido pairs per cell and comparison, ${players === 4 ? "2 v 2" : "3 v 3"}, seed ${seed}.\n\n${out.join("\n")}`;
 }
+
+/** The coordination gap: each seña layer on one core, and the clique oracle (every teammate
+ * sees the team's cards), against the same core playing alone, paired over `pool`. A layer's
+ * share is how much of the oracle's gain over playing alone it reaches. */
+export function coordinationGap(
+  core: string,
+  layers: string[],
+  pool: TeamSpec[][],
+  players: number,
+  units: number,
+  seed: number,
+): string {
+  const base = lineupSpecs(`${core}@alone`);
+  const rows = ["oracle", ...layers].map((layer) => {
+    const r = evaluateTeam(lineupSpecs(`${core}@${layer}`), base, pool, players, units, seed);
+    return { layer, diff: r.pool.diff, ci: r.pool.ci };
+  });
+  const gap = rows[0].diff;
+  const lines = rows.map(
+    (r) =>
+      `| ${r.layer} | ${signed(r.diff)} +/- ${(100 * r.ci).toFixed(1)} | ${Math.round((100 * r.diff) / gap)}% |`,
+  );
+  return `**Coordination gap, ${players === 4 ? "2 v 2" : "3 v 3"}, core ${core}: the clique oracle wins ${signed(gap)} of partidos over the same core playing alone.** Each layer's gain over playing alone and its share of that gap, paired over a pool of ${pool.length} teams (${pool.map(lineupName).join(", ")}), ${units.toLocaleString("en")} duplicate partido pairs per opponent, seed ${seed}.\n\n| Layer | Over alone | Share of the gap |\n| --- | --- | --- |\n${lines.join("\n")}`;
+}

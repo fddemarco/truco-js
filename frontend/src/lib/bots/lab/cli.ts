@@ -49,6 +49,7 @@ import { PICKS } from "../roster.ts";
 import {
   evaluateTeam,
   formatEval,
+  coordinationGap,
   GRIDS,
   lineupSpecs,
   senaSweep,
@@ -521,6 +522,16 @@ async function main(): Promise<void> {
             ),
             `# Team bot ratings\n\n${text}\n`,
           );
+      } else if (pos[0] === "gap") {
+        // How far each seña layer gets toward the clique oracle (`--layers a,b --core c`).
+        const pool = (
+          flags.pool ??
+          "local-sheriff@socio,local-sheriff@alone,local-mentiroso,local-sheriff+local-prolijo,socio-sheriff+local-prolijo"
+        )
+          .split(",")
+          .map(lineupSpecs);
+        const layers = (flags.layers ?? "socio,lean,clique").split(",");
+        text = coordinationGap(flags.core ?? "local-sheriff", layers, pool, players, units, seed);
       } else if (pos[0] === "sweep") {
         // Seña noise: `--compare cand/base/opp;...` over the error x leak grid.
         const comparisons = (
