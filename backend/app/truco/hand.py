@@ -207,6 +207,8 @@ class _Undo:
 class Contest:
     """One mano redonda or one duelo de pica-pica."""
 
+    _signals: dict[int, int] | None = None  # games pickled before the count read none
+
     def __init__(
         self,
         seats: Sequence[int],
@@ -253,7 +255,7 @@ class Contest:
         self._undo: _Undo | None = None
         # Strict mode señas.
         self._seen: dict[int, list[SenaSeen]] = {}
-        self._signalled = False
+        self._signals = {}  # strict: señas each seat made since the last move
 
     @property
     def mano(self) -> int:
@@ -298,7 +300,17 @@ class Contest:
         if seat not in self.seats:
             return []
         if not self.config.interactive and seat != self.to_act:
-            return []  # strict: only the player the game waits for acts
+            # Strict: only the player the game waits for acts; with `senas_off_turn`, the
+            # other active players may make señas meanwhile (the reglamento sets no turn for
+            # them, 14.4).
+            if (
+                self.config.senas_off_turn
+                and seat in self.active
+                and self.phase in (Phase.PLAYING, Phase.ANSWERING)
+                and self._can_signal(seat)
+            ):
+                return [Action.signal(s) for s in Sena]
+            return []
         moves = [Action(ActionKind.RECLAMAR)] if self._claim_open(seat) else []
         match self.phase:
             case Phase.PLAYING if seat in self.active:
@@ -318,7 +330,7 @@ class Contest:
         if kind in STARTING_KINDS:
             self.started = True
         if kind != ActionKind.SENA:
-            self._signalled = False
+            self._signals = {}
         if kind in ENVIDO_ACTIONS or kind in TRUCO_ACTIONS:
             self._undo = _Undo(team, self._snapshot())
         elif kind not in _KEEP_PARDON:
@@ -492,9 +504,19 @@ class Contest:
             moves.append(Action(ActionKind.NOS_VAMOS))
         if self.config.interactive and seat not in self.shown:
             moves.append(Action(ActionKind.MOSTRAR))
-        if not self.config.interactive and not self._signalled and self.config.partners:
-            moves += [Action.signal(s) for s in Sena]  # strict: once per turn
+        if self._can_signal(seat):
+            moves += [Action.signal(s) for s in Sena]  # strict: up to senas_per_turn a turn
         return moves
+
+    def _can_signal(self, seat: int) -> bool:
+        """Strict: señas are free moves, `senas_per_turn` per seat between two moves of the
+        game (a limit of ours: the reglamento sets none, 14.4)."""
+        made = (self._signals or {}).get(seat, 0)
+        return (
+            not self.config.interactive
+            and self.config.partners
+            and made < self.config.senas_per_turn
+        )
 
     # --- transitions ------------------------------------------------------------------
 
@@ -518,7 +540,7 @@ class Contest:
         it with probability q, and whoever notices it misreads it as one of the other señas with
         probability e (a transmission error; no draw when e is 0). In a duelo the rival is the
         only observer."""
-        self._signalled = True
+        self._signals = {**(self._signals or {}), seat: (self._signals or {}).get(seat, 0) + 1}
         ronda, n = len(self.results), self.config.players
         for observer in self.seats:
             if observer == seat:

@@ -18,14 +18,33 @@ def has_sena(contest: Contest) -> bool:
     return any(a.kind == K.SENA for a in contest.legal_actions())
 
 
-def test_sena_is_a_free_action_once_per_turn():
+def test_senas_are_free_actions_up_to_the_limit_per_turn():
+    # Strict only: the reglamento sets no limit (14.4, Anexo C); the engine caps señas per
+    # turn (senas_per_turn, 3 by default) so a turn always ends.
     h = redonda(1, 0)
     assert has_sena(h)
-    h.apply(Action.signal(Sena.ANCHO_DE_ESPADAS))
-    assert h.to_act == 0  # the turn is not used up
+    for _ in range(3):
+        h.apply(Action.signal(Sena.ANCHO_DE_ESPADAS))
+        assert h.to_act == 0  # the turn is not used up
     assert not has_sena(h)
     h.apply(Action.play(HANDS[0][0]))
     assert h.to_act == 1 and has_sena(h)
+
+
+def test_senas_per_turn_is_configurable():
+    config = GameConfig(sena_notice_p=1, sena_leak_q=0, senas_per_turn=1)
+    h = Contest(order_from(0), HANDS, pica_pica=False, config=config, rng=random.Random(0))
+    h.apply(Action.signal(Sena.TRES))
+    assert not has_sena(h)
+    config = GameConfig(senas_per_turn=0)
+    h = Contest(order_from(0), HANDS, pica_pica=False, config=config, rng=random.Random(0))
+    assert not has_sena(h)
+
+
+def test_a_game_pickled_before_the_count_still_signals():
+    h = redonda(1, 0)
+    h.__dict__.pop("_signals")
+    assert has_sena(h)
 
 
 def test_only_the_player_to_act_can_signal():
@@ -120,3 +139,25 @@ def test_no_error_draw_when_e_is_zero():
     a.apply(Action.signal(Sena.DOS))
     b.apply(Action.signal(Sena.DOS))
     assert a.rng.random() == b.rng.random()
+
+
+def test_off_turn_senas_when_configured():
+    # Strict, with senas_off_turn: the reglamento lets any active player make señas at any
+    # time (14.4); the player to act still decides the game's next move.
+    config = GameConfig(sena_notice_p=1, sena_leak_q=0, senas_off_turn=True)
+    h = Contest(order_from(0), HANDS, pica_pica=False, config=config, rng=random.Random(0))
+    off = h.actions_for(4)
+    assert {a.kind for a in off} == {K.SENA} and len(off) == len(Sena)
+    h.apply(Action.signal(Sena.DOS), seat=4)
+    assert h.to_act == 0
+    assert [s.sena for s in h.senas_seen(0)] == [Sena.DOS]  # seat 0 is across from 4
+    for _ in range(2):
+        h.apply(Action.signal(Sena.DOS), seat=4)
+    assert h.actions_for(4) == []  # its 3 for this turn
+    h.apply(Action.play(HANDS[0][0]))
+    assert len(h.actions_for(4)) == len(Sena)  # a new turn
+
+
+def test_no_off_turn_senas_by_default():
+    h = redonda(1, 0)
+    assert h.actions_for(4) == []

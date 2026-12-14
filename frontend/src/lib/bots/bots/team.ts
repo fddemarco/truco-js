@@ -63,9 +63,9 @@ export class TeamObservation {
   readonly legal = new Int8Array(MESA_MAX_LEGAL);
   nLegal = 0;
   /** The señas this seat noticed: seat, seña (0-7) and ronda of each. */
-  readonly seenSeat = new Int8Array(64);
-  readonly seenSena = new Int8Array(64);
-  readonly seenRonda = new Int8Array(64);
+  readonly seenSeat = new Int8Array(1024);
+  readonly seenSena = new Int8Array(1024);
+  readonly seenRonda = new Int8Array(1024);
   nSeen = 0;
   /** The clique oracle's view only (`oracleLayer`, the bound on what señas can share): my
    * partners' unplayed cards (by seat, -1 elsewhere) and their tantos. No other bot reads
@@ -154,13 +154,20 @@ export function observeTeam(mesa: Mesa, seat: number, obs: TeamObservation): Tea
   // Nobody else's notice is known: the copy keeps none.
   m.nSeen = 0;
   m.rng = null;
-  obs.nLegal = mesa.legal(obs.legal);
+  if (seat === mesa.toAct) obs.nLegal = mesa.legal(obs.legal);
+  else {
+    obs.nLegal = 0; // off turn: only señas, if the table allows them
+    if (mesa.canSignalOffTurn(seat)) for (let s = 0; s < 8; s++) obs.legal[obs.nLegal++] = SENA + s;
+  }
   return obs;
 }
 
 export interface TeamBot {
   readonly name: string;
   act(obs: TeamObservation, rng: Rng): number;
+  /** With off-turn señas (`Mesa.offTurn`): a seña to make while another seat is to act, or
+   * -1. Called with this seat's observation; its legal moves are the señas it may make. */
+  signal?(obs: TeamObservation, rng: Rng): number;
   reset?(): void;
 }
 
@@ -359,6 +366,8 @@ export interface SenaLayer {
   beliefs(obs: TeamObservation): Beliefs;
   /** A card the team needs played (cover, lean on a partner), or -1 to leave it to the core. */
   card(obs: TeamObservation): number;
+  /** A seña to make off turn (when the table allows it), or -1. */
+  offTurn?(obs: TeamObservation, rng: Rng): number;
 }
 
 export type LayerParams = {
@@ -509,6 +518,7 @@ function partnerWillBeat(obs: TeamObservation, rank: number, code: SenaCode | nu
 export function compose(core: TeamCore, layer: SenaLayer, name = "team"): TeamBot {
   return {
     name,
+    signal: layer.offTurn ? (obs, rng) => layer.offTurn!(obs, rng) : undefined,
     act(obs, rng) {
       const sena = layer.send(obs, rng);
       if (sena >= 0) return sena;
@@ -680,12 +690,61 @@ function logRonda(m: Mesa, i: number): number {
   return r;
 }
 
+// --- live señas: the reglamento's señas, used as often as the table allows -------------------
+
+/** Official señas at their official meanings only, true (14.4, Anexo C), so a reglamento table
+ * allows it: as soon as it can (on its turn or, if the table allows, off turn), each seat shows
+ * its best card still in hand (from the tres up) once per ronda, and buen envido while the
+ * envido is open. Partners read the latest, lean on a shown card that beats the table, cover,
+ * and read rivals' leaks. With more señas per turn and off-turn señas, a partner who plays
+ * after me can say what it holds before I choose my card. */
+export function liveLayer(params: Params): SenaLayer {
+  const p: LayerParams = { ...LAYER_DEFAULTS, lean: 1, ...(params as Partial<LayerParams>) };
+  const base = senaLayer({ ...p, signal: 0 });
+  const said = (m: Mesa, seat: number, sena: number): boolean => {
+    // Already shown this ronda (the cards played before each log entry place it).
+    let cardsBefore = 0;
+    let shown = false;
+    const from = m.rondaStart[m.rondas];
+    for (let i = 0; i < m.logLen; i++) {
+      const a = m.log[i] & 63;
+      if (a < 40) cardsBefore++;
+      else if (m.log[i] >> 6 === seat && a === SENA + sena && cardsBefore >= from) shown = true;
+    }
+    return shown;
+  };
+  const send = (obs: TeamObservation): number => {
+    const m = obs.m;
+    if (!p.signal) return -1;
+    const n = sorted(obs);
+    if (n && RANK[cards[n - 1]] >= p.signal_rank) {
+      const sena = senaFor(cards[n - 1]);
+      if (sena >= 0 && !said(m, obs.seat, sena) && obs.isLegal(SENA + sena)) return SENA + sena;
+    }
+    if (
+      m.envidoOpen() &&
+      obs.myTanto() >= p.signal_tanto &&
+      !said(m, obs.seat, BUEN_ENVIDO) &&
+      obs.isLegal(SENA + BUEN_ENVIDO)
+    )
+      return SENA + BUEN_ENVIDO;
+    return -1;
+  };
+  return {
+    send,
+    offTurn: send,
+    beliefs: (obs) => base.beliefs(obs),
+    card: (obs) => base.card(obs),
+  };
+}
+
 /** Seña layers that aren't `senaLayer` params: name -> factory. */
 const LAYER_KINDS: Record<string, (params: Params) => SenaLayer> = {
   oracle: oracleLayer,
   "oracle-beliefs": (params) => oracleLayer({ ...params, lean: 0 }),
   "oracle-cards": (params) => oracleLayer({ ...params, share: 0 }),
   clique: cliqueLayer,
+  live: liveLayer,
   "clique-norelay": (params) => cliqueLayer({ ...params, relay: 0 }),
   "clique-nolean": (params) => cliqueLayer({ ...params, lean: 0 }),
 };

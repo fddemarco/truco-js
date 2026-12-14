@@ -25,7 +25,7 @@ import {
 } from "../bots/team.ts";
 import { BASELINES } from "./catalog.ts";
 import { expected, fit, tierOf } from "../elo.ts";
-import { MesaPartido } from "../sim/mesa.ts";
+import { isSena, Mesa, MesaPartido, SENA } from "../sim/mesa.ts";
 import { mix, Rng } from "../sim/rng.ts";
 
 /** Team bots by name: the baselines and the socio's ablations. */
@@ -78,7 +78,7 @@ export function resolveTeam(name: string): TeamSpec {
 
 /** The table's seña odds (strict mode: `GameConfig.sena_notice_p`, `sena_leak_q`,
  * `sena_error_e`), for experiments on what coordination leaks and how noise hurts it. */
-export const TABLE = { noticeP: 0.8, leakQ: 0.15, errorE: 0 };
+export const TABLE = { noticeP: 0.8, leakQ: 0.15, errorE: 0, senasPerTurn: 3, offTurn: false };
 
 /** A team: one bot per seat of the team, in seat order (or one bot for every seat). */
 export type Lineup = TeamBot[];
@@ -124,13 +124,35 @@ export function playPartido(
     m.noticeP = TABLE.noticeP;
     m.leakQ = TABLE.leakQ;
     m.errorE = TABLE.errorE;
+    m.senasPerTurn = TABLE.senasPerTurn;
+    m.offTurn = TABLE.offTurn;
+    if (m.offTurn) offTurnSenas(m, seats, obs, botRng);
     while (!m.finished) {
       const seat = m.toAct;
-      m.apply(seats[seat].act(observeTeam(m, seat, obs), botRng[seat & 1]));
+      const a = seats[seat].act(observeTeam(m, seat, obs), botRng[seat & 1]);
+      m.apply(a);
+      // After each move of the game, the others may make señas (the seat to act signals
+      // with its own moves).
+      if (m.offTurn && !isSena(a) && !m.finished) offTurnSenas(m, seats, obs, botRng);
     }
     p.close();
   }
   return { winner: p.winner, score: [p.score[0], p.score[1]] };
+}
+
+/** Off-turn señas: every other active seat, in order from the seat to act, makes the señas
+ * it wants (up to the table's limit). */
+function offTurnSenas(m: Mesa, seats: TeamBot[], obs: TeamObservation, rng: Rng[]): void {
+  for (let k = 1; k < m.players; k++) {
+    const seat = (m.toAct + k) % m.players;
+    const bot = seats[seat];
+    if (!bot.signal) continue;
+    while (m.canSignalOffTurn(seat)) {
+      const s = bot.signal(observeTeam(m, seat, obs), rng[seat & 1]);
+      if (s < 0) break;
+      m.signalFrom(seat, s - SENA);
+    }
+  }
 }
 
 /** A duplicate unit: A's partidos won (0, 1 or 2) over the two team assignments. */

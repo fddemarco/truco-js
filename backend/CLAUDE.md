@@ -22,7 +22,7 @@ app/
     settings.py    BotSettings (card order, envido/truco policies + thresholds, bluff) + 5 PRESETS
     strategy.py    choose_action(hand, settings, rng, seat): local, non-cooperative, strict + interactive
   truco/         game engine (no FastAPI/DB imports)
-    config.py      RuleMode (strict | interactive), Format (reglamento | redonda | parejas | pica_pica) + GameConfig (mode, format → players/partners, señas odds: notice p, leak q, misread e, scoring)
+    config.py      RuleMode (strict | interactive), Format (reglamento | redonda | parejas | pica_pica) + GameConfig (mode, format → players/partners, señas odds: notice p, leak q, misread e; señas per turn (3) and off-turn señas (off): limits of ours, the reglamento sets none, scoring)
     scoring.py     Scoring: target (malas, pica-pica limit and capping follow it) + points per canto chain (quiero / no quiero; a chain is one family's sequence, defined once; unset = reglamento, no quiero = the querido chain so far); REGLAMENTO
     cards.py       Card, Suit, 40-card deck, truco rank (Anexo A)
     envido.py      tanto, valid envido sequences, envido points (11, Anexo B)

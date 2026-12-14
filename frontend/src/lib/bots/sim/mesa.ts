@@ -29,12 +29,14 @@ export const NOBODY = -1;
 /** Moves past the duel's: the whole team to the mazo, and the eight señas (Anexo C.2). */
 export const NOS_VAMOS = 49;
 export const SENA = 50;
+/** Room for the señas noticed in one mano. */
+const MAX_SEEN = 1024;
 export const SENAS = 8;
 export const MESA_ACTIONS = SENA + SENAS;
 /** Most legal moves at once: 3 cards, 3 envidos, truco, mazo, nos vamos, 8 señas. */
 export const MESA_MAX_LEGAL = 20;
 /** Most moves in a mano (every canto, card and seña). */
-const MAX_LOG = 128;
+const MAX_LOG = 1024; // every move and seña of a mano
 
 const E = 0;
 const R = 1;
@@ -108,14 +110,18 @@ export class Mesa {
   readonly points = new Int16Array(2);
   winner = NOBODY;
   matchPoint = false;
-  signalled = false;
+  /** Señas each seat made since the last move of the game (`senasPerTurn` each). */
+  readonly signals = new Int8Array(6);
+  senasPerTurn = 3;
+  /** Active players may make señas while another is to act (`signalFrom`). */
+  offTurn = false;
 
   /** Señas each seat noticed: `seenBy[k]` saw seat `seenSeat[k]` make seña `seenSena[k]` in
    * ronda `seenRonda[k]`. */
-  readonly seenBy = new Int8Array(64);
-  readonly seenSeat = new Int8Array(64);
-  readonly seenSena = new Int8Array(64);
-  readonly seenRonda = new Int8Array(64);
+  readonly seenBy = new Int8Array(MAX_SEEN);
+  readonly seenSeat = new Int8Array(MAX_SEEN);
+  readonly seenSena = new Int8Array(MAX_SEEN);
+  readonly seenRonda = new Int8Array(MAX_SEEN);
   nSeen = 0;
 
   readonly log = new Int16Array(MAX_LOG);
@@ -162,7 +168,7 @@ export class Mesa {
     this.points[1] = 0;
     this.winner = NOBODY;
     this.matchPoint = false;
-    this.signalled = false;
+    this.signals.fill(0);
     this.nSeen = 0;
     this.logLen = 0;
     this.forceSeen = -1;
@@ -207,14 +213,17 @@ export class Mesa {
     this.points.set(o.points);
     this.winner = o.winner;
     this.matchPoint = o.matchPoint;
-    this.signalled = o.signalled;
-    this.seenBy.set(o.seenBy);
-    this.seenSeat.set(o.seenSeat);
-    this.seenSena.set(o.seenSena);
-    this.seenRonda.set(o.seenRonda);
+    // Only what was written: the seña buffers are long.
+    this.seenBy.set(o.seenBy.subarray(0, o.nSeen));
+    this.seenSeat.set(o.seenSeat.subarray(0, o.nSeen));
+    this.seenSena.set(o.seenSena.subarray(0, o.nSeen));
+    this.seenRonda.set(o.seenRonda.subarray(0, o.nSeen));
     this.nSeen = o.nSeen;
-    this.log.set(o.log);
+    this.log.set(o.log.subarray(0, o.logLen));
     this.logLen = o.logLen;
+    this.signals.set(o.signals);
+    this.senasPerTurn = o.senasPerTurn;
+    this.offTurn = o.offTurn;
     return this;
   }
 
@@ -288,8 +297,35 @@ export class Mesa {
     }
     out[n++] = A.MAZO;
     out[n++] = NOS_VAMOS;
-    if (!this.signalled) for (let s = 0; s < SENAS; s++) out[n++] = SENA + s;
+    if (this.canSignal(seat)) for (let s = 0; s < SENAS; s++) out[n++] = SENA + s;
     return n;
+  }
+
+  /** Whether the seat to act has no señas left this turn. */
+  get signalled(): boolean {
+    return !this.canSignal(this.toAct);
+  }
+
+  canSignal(seat: number): boolean {
+    return this.signals[seat] < this.senasPerTurn;
+  }
+
+  /** With `offTurn`: whether `seat`, not the one to act, may make a seña now (engine:
+   * `actions_for` with `senas_off_turn`). */
+  canSignalOffTurn(seat: number): boolean {
+    return (
+      this.offTurn &&
+      seat !== this.toAct &&
+      this.phase !== FINISHED &&
+      this.isActive(seat) &&
+      this.canSignal(seat)
+    );
+  }
+
+  /** A seña from `seat` while another is to act (unchecked: see `canSignalOffTurn`). */
+  signalFrom(seat: number, sena: number): void {
+    this.log[this.logLen++] = (seat << 6) | (SENA + sena);
+    this.signal(seat, sena);
   }
 
   private envidoMoves(out: { [i: number]: number }, n: number): number {
@@ -305,7 +341,7 @@ export class Mesa {
       this.signal(seat, action - SENA);
       return;
     }
-    this.signalled = false;
+    this.signals.fill(0);
     const team = seat & 1;
     if (action < A.ENVIDO) this.play(seat, action);
     else if (action <= A.FALTA_ENVIDO) this.singEnvido(seat, action - A.ENVIDO);
@@ -350,7 +386,7 @@ export class Mesa {
   }
 
   private signal(seat: number, sena: number): void {
-    this.signalled = true;
+    this.signals[seat]++;
     const half = this.players >> 1;
     const mySide = (seat / half) | 0;
     for (let i = 0; i < this.players; i++) {
