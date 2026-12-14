@@ -30,3 +30,15 @@ Gate: rl-magnet; eval: 2,000 duplicate partido pairs per opponent, seed 7, over 
 | 10        | 1,473,418     | 0.029       | 0.30    | 55.5%             | +2.0% +/- 0.3    | yes (league 10) |
 | 11        | 1,622,036     | 0.047       | 0.30    | 55.6%             | +2.2% +/- 0.3    | yes (league 11) |
 | 12        | 1,770,726     | 0.036       | 0.30    | 55.7%             | +2.3% +/- 0.3    | yes (league 12) |
+
+## Results
+
+### Fresh seed (3001), full pool
+
+`pnpm lab eval rl-psro --vs rl-maniac2-mem --seed 3001 --ladder 2000,10000`: **+0.2% +/- 0.2** over the pool, 53.8% +/- 0.8 head to head against the champion. Exploitability (note 0039): a hunter reaches 84.9% after 8 iterations, against 67% for the champion and rl-magnet.
+
+## Verdict
+
+Verdict: drop
+
+Beats the champion head to head (53.8%) and +0.2% over the pool on a fresh seed, but a hunter beats it 84.9% (note 0039) against the champion's 67%: not promoted. The meta-game needs more strategies before its Nash mixture is a good training distribution.
