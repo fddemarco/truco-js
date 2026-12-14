@@ -112,6 +112,29 @@ describe("a mano redonda with partners (strict)", () => {
     expect(m.toAct).toBe(0);
   });
 
+  it("a transmission error misreads the seña as another one", () => {
+    const counts = new Array(8).fill(0);
+    for (let seed = 0; seed < 800; seed++) {
+      const m = four();
+      m.rng = new Rng(seed);
+      m.noticeP = 1;
+      m.leakQ = 1;
+      m.errorE = 0.5;
+      m.apply(SENA + 4); // tres
+      expect(m.nSeen).toBe(2); // partner 2 and rival 3
+      for (let k = 0; k < m.nSeen; k++) counts[m.seenSena[k]]++;
+    }
+    expect(counts[4] / 1600).toBeGreaterThan(0.45);
+    expect(counts[4] / 1600).toBeLessThan(0.55);
+    expect(counts.every((x) => x > 0)).toBe(true);
+    const all = four();
+    all.rng = new Rng(9);
+    all.noticeP = 1;
+    all.errorE = 1;
+    all.apply(SENA + 4);
+    expect(all.seenSena[0]).not.toBe(4);
+  });
+
   it("plays whole random partidos to the end", () => {
     const rng = new Rng(5);
     const out: number[] = [];

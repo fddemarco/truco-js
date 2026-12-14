@@ -40,3 +40,6 @@ Each says what it changes, why we expect it to help, and how we'd see it.
 - [ ] P2 Spy bots: read leaked rival señas into both answering and card play (which rival holds the brava, whether to save my card), and an adaptive signaller that stops when the rivals show they read señas.
 - [ ] P2 The reglamento format (redondas plus pica-pica manos with three duels): a sim for the three-duel pica-pica hand, then one bot that plays both.
 - [ ] P2 Rated team bots at the table (parejas and redonda, the host's browser plays them), like the 1 v 1 roster.
+- 2026-12-14. Tune the team core's thresholds in team play, with the socio layer on (notes 0051, 0049): reading noise paid as aggression, so the sheriff thresholds are too cautious with partners. A tuned core should absorb that, and then reading's value should drop to its information part.
+- 2026-12-14. A seña layer that knows the table's odds: discount reads by the error e (trust a brava seen twice more than once), lean only when e is low, lie only when q is high or partners can't read (notes 0051, 0052).
+- 2026-12-14. Private conventions: partners agree on a remapped seña set (or a "this one is a lie" marker), so a lie fools rivals but not partners; measure against spying rivals across the leak grid.

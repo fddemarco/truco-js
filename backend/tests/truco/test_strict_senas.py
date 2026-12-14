@@ -9,8 +9,8 @@ from tests.truco.test_hand import HANDS
 K = ActionKind
 
 
-def redonda(p: float, q: float, seed: int = 0) -> Contest:
-    config = GameConfig(sena_notice_p=p, sena_leak_q=q)
+def redonda(p: float, q: float, seed: int = 0, e: float = 0) -> Contest:
+    config = GameConfig(sena_notice_p=p, sena_leak_q=q, sena_error_e=e)
     return Contest(order_from(0), HANDS, pica_pica=False, config=config, rng=random.Random(seed))
 
 
@@ -91,3 +91,32 @@ def test_only_the_official_senas_are_offered():
     offered = {a.sena for a in h.legal_actions() if a.kind == K.SENA}
     assert offered == set(Sena)
     assert {s.value for s in offered} == {f"sena_{n:02}" for n in (1, 2, 3, 4, 5, 6, 7, 12)}
+
+
+def test_transmission_error_misreads_the_sena_for_another():
+    # Strict only (C.2 señas, 14.4 who can see them): an observer who notices a seña misreads
+    # it with probability e, as one of the other seven, for partners and rivals alike.
+    h = redonda(1, 1, e=1)
+    h.apply(Action.signal(Sena.TRES))
+    for observer in (3, 4, 5):
+        [seen] = h.senas_seen(observer)
+        assert seen.seat == 0 and seen.sena != Sena.TRES
+
+
+def test_transmission_error_rate_and_spread():
+    reads: dict[Sena, int] = {}
+    for seed in range(700):
+        h = redonda(1, 0, seed, e=0.5)
+        h.apply(Action.signal(Sena.DOS))
+        [seen] = h.senas_seen(4)
+        reads[seen.sena] = reads.get(seen.sena, 0) + 1
+    assert 0.44 < reads[Sena.DOS] / 700 < 0.56
+    assert set(reads) == set(Sena)  # every other seña turns up
+
+
+def test_no_error_draw_when_e_is_zero():
+    # e = 0 draws nothing, so games recorded before the error existed replay the same.
+    a, b = redonda(0.8, 0.15, 3), redonda(0.8, 0.15, 3, e=0)
+    a.apply(Action.signal(Sena.DOS))
+    b.apply(Action.signal(Sena.DOS))
+    assert a.rng.random() == b.rng.random()

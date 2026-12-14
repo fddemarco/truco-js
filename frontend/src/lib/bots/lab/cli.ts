@@ -46,7 +46,16 @@ import { generation } from "./es.ts";
 import { nashWeights } from "./nash.ts";
 import { Mccfr, writeCfr } from "./cfr.ts";
 import { PICKS } from "../roster.ts";
-import { evaluateTeam, formatEval, resolveTeam, TABLE, TEAM_BOTS, teamElo } from "./team.ts";
+import {
+  evaluateTeam,
+  formatEval,
+  GRIDS,
+  lineupSpecs,
+  senaSweep,
+  TABLE,
+  TEAM_BOTS,
+  teamElo,
+} from "./team.ts";
 import { Net } from "../bots/rl.ts";
 import {
   buildTables,
@@ -462,23 +471,36 @@ async function main(): Promise<void> {
     case "cfr":
       return cfrCommand(flags);
     case "team": {
-      // Team bots (2 v 2, 3 v 3): `team eval <cand> --vs <base>` or `team elo`.
+      // Team bots (2 v 2, 3 v 3): `team eval <cand> --vs <base>`, `team elo` or `team sweep`.
+      // A team is a lineup, `a+b(+c)`: one bot per seat.
       const players = Number(flags.players ?? 4);
       const seed = Number(flags.seed ?? 1);
       const units = Number(flags.units ?? 1000);
       if (flags.notice) TABLE.noticeP = Number(flags.notice);
       if (flags.leak) TABLE.leakQ = Number(flags.leak);
+      if (flags.error) TABLE.errorE = Number(flags.error);
+      // The hypothesis is written before the run.
+      const note = flags.hypothesis
+        ? notebook.open(
+            flags.slug ?? `team-${pos[0]}`,
+            flags.hypothesis,
+            `pnpm lab ${process.argv.slice(2).map(quote).join(" ")}`,
+          )
+        : null;
       const t0 = performance.now();
       let text: string;
       if (pos[0] === "eval") {
-        const cand = resolveTeam(pos[1]);
-        const base = resolveTeam(flags.vs ?? "socio-alone");
+        const cand = lineupSpecs(pos[1]);
+        const base = lineupSpecs(flags.vs ?? "socio-alone");
         const pool = (
           flags.pool ??
-          "team-random,local-prolijo,local-envidioso,local-mentiroso,local-sheriff,socio-alone"
+          // Homogeneous and mixed-strength teams (notes 0049, 0050); a lineup shorter than
+          // the team repeats, so `a+b` in 3 v 3 seats a, b, a.
+          "team-random,local-prolijo,local-envidioso,local-mentiroso,local-sheriff,socio-alone," +
+            "local-sheriff+local-prolijo,local-mentiroso+local-prolijo,socio-sheriff+local-prolijo"
         )
           .split(",")
-          .map(resolveTeam);
+          .map(lineupSpecs);
         text = formatEval(
           pos[1],
           flags.vs ?? "socio-alone",
@@ -490,21 +512,28 @@ async function main(): Promise<void> {
       } else if (pos[0] === "elo") {
         const names = flags.bots ? flags.bots.split(",") : Object.keys(TEAM_BOTS);
         text = teamElo(names, players, units, seed);
-        writeFileSync(
-          new URL(
-            `../notebook/ratings-${players === 4 ? "parejas" : "redonda"}.md`,
-            import.meta.url,
-          ),
-          `# Team bot ratings\n\n${text}\n`,
-        );
-      } else throw new Error("team eval <cand> [--vs base] | team elo [--bots a,b]");
-      const note = flags.hypothesis
-        ? notebook.open(
-            flags.slug ?? `team-${pos[0]}`,
-            flags.hypothesis,
-            `pnpm lab ${process.argv.slice(2).map(quote).join(" ")}`,
-          )
-        : null;
+        // The full roster's ratings go to the notebook; a chosen set only to the note.
+        if (!flags.bots)
+          writeFileSync(
+            new URL(
+              `../notebook/ratings-${players === 4 ? "parejas" : "redonda"}.md`,
+              import.meta.url,
+            ),
+            `# Team bot ratings\n\n${text}\n`,
+          );
+      } else if (pos[0] === "sweep") {
+        // Seña noise: `--compare cand/base/opp;...` over the error x leak grid.
+        const comparisons = (
+          flags.compare ??
+          "local-sheriff@socio/local-sheriff@mute/local-sheriff@socio;local-sheriff@lean/local-sheriff@socio/local-sheriff@socio;local-sheriff@liar/local-sheriff@socio/local-sheriff@socio"
+        )
+          .split(";")
+          .map((x) => {
+            const [cand, base, opp] = x.split("/");
+            return { cand, base, opp };
+          });
+        text = senaSweep(comparisons, GRIDS[flags.grid ?? "log"], players, units, seed);
+      } else throw new Error("team eval <cand> [--vs base] | team elo [--bots a,b] | team sweep");
       text += `\n\n${((performance.now() - t0) / 1000).toFixed(0)} s.`;
       console.log(text);
       if (note) notebook.addResults(note, text);

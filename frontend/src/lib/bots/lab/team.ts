@@ -7,6 +7,13 @@
  * holds the even seats (team 0), in the other the odd ones. The cards of the k-th mano come
  * from a stream keyed by (seed, unit, k), so both partidos see the same deals as far as they
  * both go; señas and the bots' own draws have their own streams.
+ *
+ * A team is a lineup: `a+b` (2 v 2) or `a+b+c` (3 v 3) puts a different bot in each seat of the
+ * team, so mixed-strength teams (strong with weak, and so on) are measured, not just three of
+ * a kind; a single name fills every seat. Each lineup member plays from its own seat, and the
+ * mano rotates, so each plays from every position. A bot name is a `TEAM_BOTS` entry, a
+ * `<core>@<layer>` composition (`local-sheriff@lean`: a threshold baseline as the core and a
+ * seña layer of `LAYERS`), or `family:k=v,...`.
  */
 
 import {
@@ -44,8 +51,21 @@ export const TEAM_BOTS: Record<string, TeamSpec> = {
   },
 };
 
+/** The cores by name: `team-random`, `local` (the default thresholds) and `local-<baseline>`. */
+function coreSpec(name: string): Record<string, number | string | null> {
+  if (name === "team-random") return { core: "team-random" };
+  if (name === "local") return { core: "team-local" };
+  const b = BASELINES.find((x) => x.family === "threshold" && `local-${x.name}` === name);
+  if (!b) throw new Error(`unknown team core: ${name}`);
+  return { core: "team-local", ...(b.params ?? {}) };
+}
+
 export function resolveTeam(name: string): TeamSpec {
   if (TEAM_BOTS[name]) return { ...TEAM_BOTS[name], name };
+  if (name.includes("@") && !name.startsWith("{")) {
+    const [core, layer] = name.split("@");
+    return { family: "composed", name, params: { ...coreSpec(core), layer } };
+  }
   if (name.startsWith("{")) return JSON.parse(name);
   const [family, rest] = name.split(":", 2);
   const params: Record<string, number | string | null> = {};
@@ -56,13 +76,31 @@ export function resolveTeam(name: string): TeamSpec {
   return { family, name, params };
 }
 
-/** The table's seña odds (strict mode: `GameConfig.sena_notice_p` / `sena_leak_q`), for
- * experiments on what coordination leaks. */
-export const TABLE = { noticeP: 0.8, leakQ: 0.15 };
+/** The table's seña odds (strict mode: `GameConfig.sena_notice_p`, `sena_leak_q`,
+ * `sena_error_e`), for experiments on what coordination leaks and how noise hurts it. */
+export const TABLE = { noticeP: 0.8, leakQ: 0.15, errorE: 0 };
 
-/** One partido: `bots[t]` plays every seat of team t. Returns the winning team. */
+/** A team: one bot per seat of the team, in seat order (or one bot for every seat). */
+export type Lineup = TeamBot[];
+
+/** The lineup's names (`a+b+c`) as specs. */
+export function lineupSpecs(name: string): TeamSpec[] {
+  return name.split("+").map(resolveTeam);
+}
+
+/** A lineup of fresh bots: each seat its own instance. */
+export function buildLineup(name: string | TeamSpec[]): Lineup {
+  return (typeof name === "string" ? lineupSpecs(name) : name).map(buildTeam);
+}
+
+function lineupOf(x: TeamBot | Lineup): Lineup {
+  return Array.isArray(x) ? x : [x];
+}
+
+/** One partido: team t's k-th seat (seats t, t + 2, t + 4) is played by `teams[t][k]` (the
+ * lineup repeats if it is shorter). Returns the winning team. */
 export function playPartido(
-  bots: [TeamBot, TeamBot],
+  teams: [TeamBot | Lineup, TeamBot | Lineup],
   players: number,
   seed: number,
   unit: number,
@@ -73,17 +111,22 @@ export function playPartido(
   const obs = new TeamObservation();
   const botRng = [new Rng(mix(seed, unit, game, 1)), new Rng(mix(seed, unit, game, 2))];
   const senaRng = new Rng(mix(seed, unit, game, 3));
-  bots[0].reset?.();
-  bots[1].reset?.();
+  const lineups = [lineupOf(teams[0]), lineupOf(teams[1])];
+  const seats: TeamBot[] = [];
+  for (let s = 0; s < players; s++) {
+    const l = lineups[s & 1];
+    seats.push(l[(s >> 1) % l.length]);
+  }
+  for (const l of lineups) for (const b of l) b.reset?.();
   while (!p.finished) {
     const m = p.deal(new Rng(mix(seed, unit, p.manos, 0)));
     m.rng = senaRng;
     m.noticeP = TABLE.noticeP;
     m.leakQ = TABLE.leakQ;
+    m.errorE = TABLE.errorE;
     while (!m.finished) {
       const seat = m.toAct;
-      const t = seat & 1;
-      m.apply(bots[t].act(observeTeam(m, seat, obs), botRng[t]));
+      m.apply(seats[seat].act(observeTeam(m, seat, obs), botRng[seat & 1]));
     }
     p.close();
   }
@@ -92,8 +135,8 @@ export function playPartido(
 
 /** A duplicate unit: A's partidos won (0, 1 or 2) over the two team assignments. */
 export function playUnit(
-  a: TeamBot,
-  b: TeamBot,
+  a: TeamBot | Lineup,
+  b: TeamBot | Lineup,
   players: number,
   seed: number,
   unit: number,
@@ -108,9 +151,9 @@ export type Matchup = { opponent: string; cand: number; base: number; diff: numb
 /** Candidate vs baseline over a pool: each against every opponent on the same units, paired
  * by unit. Rates are partidos won; `diff` and its 95% interval in points of win rate. */
 export function evaluateTeam(
-  cand: TeamSpec,
-  base: TeamSpec,
-  pool: TeamSpec[],
+  cand: TeamSpec | TeamSpec[],
+  base: TeamSpec | TeamSpec[],
+  pool: (TeamSpec | TeamSpec[])[],
   players: number,
   units: number,
   seed: number,
@@ -118,9 +161,9 @@ export function evaluateTeam(
   const matchups: Matchup[] = [];
   const all: number[] = [];
   for (const opp of pool) {
-    const c = buildTeam(cand);
-    const b = buildTeam(base);
-    const o = buildTeam(opp);
+    const c = specsLineup(cand);
+    const b = specsLineup(base);
+    const o = specsLineup(opp);
     const diffs: number[] = [];
     let cw = 0;
     let bw = 0;
@@ -133,7 +176,7 @@ export function evaluateTeam(
     }
     all.push(...diffs);
     matchups.push({
-      opponent: opp.name ?? opp.family,
+      opponent: lineupName(opp),
       cand: cw / (2 * units),
       base: bw / (2 * units),
       ...meanCi(diffs),
@@ -142,6 +185,14 @@ export function evaluateTeam(
   const c = matchups.reduce((s, x) => s + x.cand, 0) / matchups.length;
   const b = matchups.reduce((s, x) => s + x.base, 0) / matchups.length;
   return { matchups, pool: { opponent: "pool", cand: c, base: b, ...meanCi(all) } };
+}
+
+function specsLineup(x: TeamSpec | TeamSpec[]): Lineup {
+  return (Array.isArray(x) ? x : [x]).map(buildTeam);
+}
+
+function lineupName(x: TeamSpec | TeamSpec[]): string {
+  return (Array.isArray(x) ? x : [x]).map((s) => s.name ?? s.family).join("+");
 }
 
 function meanCi(xs: number[]): { diff: number; ci: number } {
@@ -172,14 +223,14 @@ export function formatEval(
 
 /** Elo for a team format: a round robin of duplicate units between every pair. */
 export function teamElo(names: string[], players: number, units: number, seed: number): string {
-  const specs = names.map(resolveTeam);
+  const specs = names.map(lineupSpecs);
   const n = specs.length;
   const wins = specs.map(() => new Array(n).fill(0));
   const games = specs.map(() => new Array(n).fill(0));
   for (let i = 0; i < n; i++) {
     for (let j = i + 1; j < n; j++) {
-      const a = buildTeam(specs[i]);
-      const b = buildTeam(specs[j]);
+      const a = buildLineup(specs[i]);
+      const b = buildLineup(specs[j]);
       for (let u = 0; u < units; u++) {
         const w = playUnit(a, b, players, mix(seed, i, j), u);
         wins[i][j] += w;
@@ -189,7 +240,8 @@ export function teamElo(names: string[], players: number, units: number, seed: n
       }
     }
   }
-  const rated = fit(names, wins, games, { name: "team-random", rating: 1000 });
+  const anchor = names.includes("team-random") ? "team-random" : names[0];
+  const rated = fit(names, wins, games, { name: anchor, rating: 1000 });
   const order = rated.map((r, i) => ({ ...r, i })).sort((a, b) => b.rating - a.rating);
   const rows = order.map(
     (r, k) =>
@@ -203,5 +255,66 @@ export function teamElo(names: string[], players: number, units: number, seed: n
       pairs++;
     }
   }
-  return `Elo from a round robin of ${n} team bots, ${players === 4 ? "2 v 2" : "3 v 3"}: ${units.toLocaleString("en")} duplicate partido pairs per matchup, seed ${seed}. Anchored on team-random = 1000. Elo's predicted win rate is off by ${((100 * miss) / pairs).toFixed(1)} points on average.\n\n| # | Bot | Elo | +/- | Tier | Won |\n| --- | --- | --- | --- | --- | --- |\n${rows.join("\n")}`;
+  return `Elo from a round robin of ${n} team bots, ${players === 4 ? "2 v 2" : "3 v 3"}: ${units.toLocaleString("en")} duplicate partido pairs per matchup, seed ${seed}. Anchored on ${anchor} = 1000. Elo's predicted win rate is off by ${((100 * miss) / pairs).toFixed(1)} points on average.\n\n| # | Bot | Elo | +/- | Tier | Won |\n| --- | --- | --- | --- | --- | --- |\n${rows.join("\n")}`;
+}
+
+/** The seña grids: log (1, 2, 4 ... 64%) and linear (0, 10 ... 100%). */
+export const GRIDS: Record<string, number[]> = {
+  log: [0.01, 0.02, 0.04, 0.08, 0.16, 0.32, 0.64],
+  linear: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
+};
+
+/** A paired comparison for the sweep: `cand` and `base` lineups, each against `opp`. */
+export type Comparison = { cand: string; base: string; opp: string };
+
+/** Transmission error (rows) by leak (columns): for each cell, each comparison's paired
+ * difference in partidos won (cand minus base, both against opp, on the same units). The
+ * table's notice chance stays at `TABLE.noticeP`. */
+export function senaSweep(
+  comparisons: Comparison[],
+  grid: number[],
+  players: number,
+  units: number,
+  seed: number,
+): string {
+  const saved = { ...TABLE };
+  const out: string[] = [];
+  const cells = comparisons.map(() => grid.map(() => grid.map(() => ({ diff: 0, ci: 0 }))));
+  for (let i = 0; i < grid.length; i++) {
+    for (let j = 0; j < grid.length; j++) {
+      TABLE.errorE = grid[i];
+      TABLE.leakQ = grid[j];
+      comparisons.forEach((c, k) => {
+        const r = evaluateTeam(
+          lineupSpecs(c.cand),
+          lineupSpecs(c.base),
+          [lineupSpecs(c.opp)],
+          players,
+          units,
+          seed,
+        );
+        cells[k][i][j] = { diff: r.pool.diff, ci: r.pool.ci };
+      });
+    }
+  }
+  Object.assign(TABLE, saved);
+  const pc = (x: number) => `${Math.round(100 * x)}%`;
+  comparisons.forEach((c, k) => {
+    const all = cells[k].flat();
+    const ci = all.reduce((s, x) => s + x.ci, 0) / all.length;
+    out.push(
+      `**${c.cand} minus ${c.base}, both against ${c.opp}** (points of partidos won; rows: transmission error e, columns: leak q; notice p = ${pc(TABLE.noticeP)}; 95% interval about +/- ${(100 * ci).toFixed(1)}; * marks a cell outside it)\n`,
+    );
+    out.push(`| e \\ q | ${grid.map(pc).join(" | ")} |`);
+    out.push(`| --- | ${grid.map(() => "---").join(" | ")} |`);
+    for (let i = 0; i < grid.length; i++) {
+      const row = cells[k][i].map(
+        (x) =>
+          `${x.diff >= 0 ? "+" : ""}${(100 * x.diff).toFixed(1)}${Math.abs(x.diff) > x.ci ? "*" : ""}`,
+      );
+      out.push(`| ${pc(grid[i])} | ${row.join(" | ")} |`);
+    }
+    out.push("");
+  });
+  return `${units.toLocaleString("en")} duplicate partido pairs per cell and comparison, ${players === 4 ? "2 v 2" : "3 v 3"}, seed ${seed}.\n\n${out.join("\n")}`;
 }
