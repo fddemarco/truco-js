@@ -14,11 +14,19 @@
   } from "$lib/api/client";
   import { avatarPortrait, CHARACTER_NAMES, CHARACTERS, type Character } from "$lib/avatar/avatar";
   import BotManager from "$lib/components/BotManager.svelte";
+  import TeamBotBuilder from "$lib/components/TeamBotBuilder.svelte";
   import MenuList from "$lib/components/MenuList.svelte";
   import MenuRow from "$lib/components/MenuRow.svelte";
   import PageHeader from "$lib/components/PageHeader.svelte";
   import ScoringEditor from "$lib/components/ScoringEditor.svelte";
   import { ROSTER, type RatedBot } from "$lib/bots/roster";
+  import {
+    loadTeamBots,
+    TEAM_CORES,
+    TEAM_LAYERS,
+    teamKey,
+    type SavedTeamBot,
+  } from "$lib/bots/teams";
   import { drawTeamNames, pruneGames, saveHost, saveHostedBots } from "$lib/game";
   import { joinSeat } from "$lib/gameSession.svelte";
   import { i18n, t, type MessageKey } from "$lib/i18n.svelte";
@@ -29,7 +37,7 @@
   // themselves. None of it can change during a game. The first screen asks only what matters
   // (format and mode) and starts with sensible defaults; the rest is one level down, each in
   // its own page (?page=seats|points|bots), so the browser's back button closes it.
-  const PAGES = ["seats", "points", "bots"] as const;
+  const PAGES = ["seats", "points", "bots", "teamBots"] as const;
   type SetupPage = (typeof PAGES)[number];
   const view = $derived.by((): SetupPage | null => {
     const wanted = page.url.searchParams.get("page") ?? page.url.searchParams.get("tab");
@@ -39,6 +47,7 @@
     seats: "play.page.seats",
     points: "play.tab.points",
     bots: "play.tab.bots",
+    teamBots: "play.tab.teamBots",
   };
   // Opened from the first screen: going back is the browser's back, so history stays tidy.
   let opened = false;
@@ -80,7 +89,9 @@
     kind: "human" | "bot";
     name: string;
     character: Character | ""; // "" = automatic
-    bot: string; // "preset:<key>", "saved:<id>" or "rated:<roster key>" (strict pica-pica)
+    // "preset:<key>", "saved:<id>", "rated:<roster key>" (strict pica-pica), or a team bot
+    // (strict parejas and redonda): "team:<core>@<layer>" or "teamsaved:<builder id>".
+    bot: string;
   }
   // Seat 1 is this player, with their profile; bots play as their character by default.
   let rows = $state<Row[]>(
@@ -110,6 +121,7 @@
       api.GET("/api/games/scoring"),
       loadSaved(),
     ]);
+    loadTeam();
     presets = p.data ?? [];
     scoringInfo = sc.data ?? null;
   });
@@ -146,10 +158,54 @@
     for (const row of rows) if (row.bot.startsWith("rated:")) row.bot = "preset:prolijo";
   });
 
+  // Team bots (bots/teams.ts) play strict parejas and redonda from this browser: a few
+  // suggested combinations and the ones built here (kept 30 days).
+  const teamAllowed = $derived((format === "parejas" || format === "redonda") && mode === "strict");
+  const TEAM_SUGGESTED = [
+    ["sheriff", "live"],
+    ["sheriff", "socio"],
+    ["prolijo", "socio"],
+    ["prolijo", "alone"],
+  ] as const;
+  let teamSaved = $state<SavedTeamBot[]>([]);
+  function loadTeam() {
+    teamSaved = loadTeamBots();
+    for (const row of rows)
+      if (
+        row.bot.startsWith("teamsaved:") &&
+        !teamSaved.some((b) => `teamsaved:${b.id}` === row.bot)
+      )
+        row.bot = "preset:prolijo";
+  }
+  function teamLabel(core: string, layer: string): string {
+    const c = TEAM_CORES.find((x) => x.key === core)?.label[i18n.locale] ?? core;
+    const l = TEAM_LAYERS.find((x) => x.key === layer)?.label[i18n.locale] ?? layer;
+    return `${c} · ${l}`;
+  }
+  /** The `client_bot` key of a row's team bot, or null. */
+  function teamBotOf(row: Row): string | null {
+    if (!teamAllowed || row.kind !== "bot") return null;
+    if (row.bot.startsWith("team:")) return row.bot;
+    if (row.bot.startsWith("teamsaved:")) {
+      const b = teamSaved.find((x) => `teamsaved:${x.id}` === row.bot);
+      return b ? teamKey(b.core, b.layer) : null;
+    }
+    return null;
+  }
+  const teamSeats = $derived(seated.flatMap((r, i) => (teamBotOf(r) ? [i] : [])));
+
+  // Leaving strict parejas and redonda: team bots go back to the default preset.
+  $effect(() => {
+    if (teamAllowed) return;
+    for (const row of rows) if (row.bot.startsWith("team")) row.bot = "preset:prolijo";
+  });
+
   function setup(row: Row): SeatSetup {
     const character = row.character || null;
     const none = { bot_id: null, bot_preset: null, client_bot: null };
     if (row.kind === "human") return { kind: "human", name: row.name, character, ...none };
+    const team = teamBotOf(row);
+    if (team) return { kind: "client_bot", name: row.name, character, ...none, client_bot: team };
     const [kind, id] = row.bot.split(":");
     if (kind === "rated" && ratedAllowed)
       return { kind: "client_bot", name: row.name, character, ...none, client_bot: id };
@@ -187,13 +243,14 @@
     const id = created.data.id;
     pruneGames();
     saveHost(id, created.data.host_token);
-    // This browser plays the rated bots: keep their seats' tokens.
+    // This browser plays the rated and team bots: keep their seats' tokens.
     const tokens = created.data.bot_tokens ?? {};
+    const hosted = (i: number) => teamBotOf(rows[i]) ?? rows[i].bot.slice("rated:".length);
     saveHostedBots(
       id,
       Object.fromEntries(
-        ratedSeats.flatMap((i) =>
-          tokens[i] ? [[i, { token: tokens[i], name: rows[i].bot.slice("rated:".length) }]] : [],
+        [...ratedSeats, ...teamSeats].flatMap((i) =>
+          tokens[i] ? [[i, { token: tokens[i], name: hosted(i) }]] : [],
         ),
       ),
     );
@@ -226,6 +283,8 @@
       {/if}
     {:else if view === "bots"}
       <BotManager onChange={loadSaved} />
+    {:else if view === "teamBots"}
+      <TeamBotBuilder onChange={loadTeam} />
     {:else}
       <fieldset class="space-y-2 text-sm">
         <legend class="mb-1 font-semibold">{t("play.where")}</legend>
@@ -334,6 +393,20 @@
                 aria-label={t("play.bot")}
                 bind:value={row.bot}
               >
+                {#if teamAllowed}
+                  <optgroup label={t("play.teamBotsGroup")}>
+                    {#each TEAM_SUGGESTED as [c, l] (`${c}@${l}`)}
+                      <option value={teamKey(c, l)}>{teamLabel(c, l)}</option>
+                    {/each}
+                  </optgroup>
+                  {#if teamSaved.length}
+                    <optgroup label={t("play.teamBotsSaved")}>
+                      {#each teamSaved as b (b.id)}
+                        <option value="teamsaved:{b.id}">{b.name}</option>
+                      {/each}
+                    </optgroup>
+                  {/if}
+                {/if}
                 {#if ratedAllowed}
                   {#each TIERS_DOWN as tier (tier)}
                     <optgroup label={t(`play.tier.${tier}`)}>
@@ -358,6 +431,9 @@
       </ol>
       {#if ratedSeats.length}
         <p class="text-xs text-amber-100/70">{t("play.ratedOnly")}</p>
+      {/if}
+      {#if teamSeats.length}
+        <p class="text-xs text-amber-100/70">{t("play.teamOnly")}</p>
       {/if}
     {/if}
 
@@ -435,6 +511,14 @@
         hint={saved.length ? t("play.botsSummary", { n: saved.length }) : t("play.botsPresetsOnly")}
         icon="bot"
         onclick={() => open("bots")}
+      />
+      <MenuRow
+        title={t("play.tab.teamBots")}
+        hint={teamSaved.length
+          ? t("play.teamBotsSummary", { n: teamSaved.length })
+          : t("play.teamBotsNone")}
+        icon="users"
+        onclick={() => open("teamBots")}
       />
     </MenuList>
 

@@ -9,4 +9,4 @@ import "./styles.ts";
 
 export { build, families, type Bot, type BotSpec, type Params } from "./bot.ts";
 export { Observation, observe } from "./obs.ts";
-export { PRESETS } from "./threshold.ts";
+export { PRESETS, STYLES } from "./threshold.ts";

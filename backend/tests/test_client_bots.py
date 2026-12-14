@@ -15,9 +15,14 @@ def new_game(client) -> tuple[str, str, str]:
     return body["id"], join(client, body["id"], 0), body["bot_tokens"]["1"]
 
 
-def test_only_strict_pica_pica_has_client_bots(client):
+def test_only_strict_pica_pica_parejas_and_redonda_have_client_bots(client):
     assert create_format(client, "pica_pica", [HUMAN, CLIENT_BOT], "interactive").status_code == 422
-    assert create_format(client, "parejas", [HUMAN, CLIENT_BOT, HUMAN, HUMAN]).status_code == 422
+    four = [HUMAN, CLIENT_BOT, HUMAN, HUMAN]
+    assert create_format(client, "parejas", four, "interactive").status_code == 422
+    assert create_format(client, "parejas", four).status_code == 201
+    six = [HUMAN, CLIENT_BOT, HUMAN, HUMAN, HUMAN, HUMAN]
+    assert create_format(client, "redonda", six).status_code == 201
+    assert create_format(client, "reglamento", six).status_code == 422  # redondas + pica-pica
     nameless = {"kind": "client_bot"}
     assert create_format(client, "pica_pica", [HUMAN, nameless]).status_code == 422
 
@@ -93,3 +98,44 @@ def test_a_partido_played_through_the_bot_endpoint(client):
         assert after["moves"] == [] or after["moves"][-1] == [1, legal[0]] or after["mano"] is None
         v = view(client, game, token)
     assert v["result"] and max(v["score"]) >= 30 and manos > 1
+
+
+def test_a_parejas_partido_played_by_team_bots_and_senas_stay_private(client):
+    # Seat 0 is human; 1, 2 (the human's partner) and 3 are client-side bots.
+    res = create_format(client, "parejas", [HUMAN, CLIENT_BOT, CLIENT_BOT, CLIENT_BOT])
+    assert res.status_code == 201, res.text
+    body = res.json()
+    game, token = body["id"], join(client, body["id"], 0)
+    bots = {int(k): t for k, t in body["bot_tokens"].items()}
+    assert set(bots) == {1, 2, 3}
+    url = f"/api/games/{game}/bot"
+    v = view(client, game, token)
+    signalled = False
+    for _ in range(4000):
+        if v["result"]:
+            break
+        if v["can_deal"]:
+            v = next_mano(client, game, token)
+            continue
+        seat = v["to_act"]
+        if seat == 0:
+            v = client.post(
+                f"/api/games/{game}/act", headers=h(token), json={"action": pick(v["actions"])}
+            ).json()
+            continue
+        state = client.get(url, headers=h(bots[seat])).json()
+        assert state["players"] == 4 and len(state["said"]) == 4
+        # Nobody else's seña is in the moves: only what this seat noticed, in `seen`.
+        assert all(s == seat or c < 50 for s, c in state["moves"])
+        if seat == 2 and not signalled and 50 in state["legal"]:
+            state = client.post(url, headers=h(bots[2]), json={"action": 50}).json()
+            assert state["moves"][-1] == [2, 50]
+            signalled = True
+            # Seat 3 sits on seat 2's side (2-2 layout): it never sees the seña.
+            assert client.get(url, headers=h(bots[3])).json()["seen"] == []
+            continue
+        legal = [c for c in state["legal"] if c < 50]
+        res = client.post(url, headers=h(bots[seat]), json={"action": legal[0]})
+        assert res.status_code == 200, res.text
+        v = view(client, game, token)
+    assert v["result"] and signalled

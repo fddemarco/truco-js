@@ -1,0 +1,64 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import {
+  daysLeft,
+  deleteTeamBot,
+  loadTeamBots,
+  saveTeamBot,
+  TEAM_BOTS_KEEP_MS,
+  TEAM_CORES,
+  TEAM_LAYERS,
+  teamKey,
+  teamSpec,
+  buildTeamBot,
+} from "./teams.ts";
+
+const DAY = 24 * 3600 * 1000;
+
+describe("team bots at the table", () => {
+  beforeEach(() => localStorage.clear());
+
+  it("build every core with every seña layer offered", () => {
+    for (const c of TEAM_CORES)
+      for (const l of TEAM_LAYERS) expect(buildTeamBot(teamKey(c.key, l.key))).not.toBeNull();
+  });
+
+  it("refuse the lab's unfair bots: oracle, planner, codes and cliques", () => {
+    for (const layer of ["oracle", "clique", "coded", "trickster"])
+      expect(teamSpec(teamKey("sheriff", layer))).toBeNull();
+    expect(teamSpec("team:planner@live")).toBeNull();
+    expect(teamSpec("rl-maniac2-mem")).toBeNull();
+  });
+
+  it("keep a saved bot 30 days after its last save, no more", () => {
+    const t0 = 1_000_000_000_000;
+    const a = saveTeamBot({ name: "A", core: "sheriff", layer: "live" }, t0);
+    saveTeamBot({ name: "B", core: "prolijo", layer: "alone" }, t0 + 10 * DAY);
+    expect(loadTeamBots(t0 + 20 * DAY).map((b) => b.name)).toEqual(["B", "A"]);
+    expect(daysLeft(a, t0 + 20 * DAY)).toBe(10);
+    // A is gone after 30 days, and dropped from storage too.
+    expect(loadTeamBots(t0 + 30 * DAY).map((b) => b.name)).toEqual(["B"]);
+    expect(JSON.parse(localStorage.getItem("teamBots")!)).toHaveLength(1);
+    // Saving again starts its 30 days over.
+    const b = loadTeamBots(t0 + 30 * DAY)[0];
+    saveTeamBot({ ...b, name: "B2" }, t0 + 35 * DAY);
+    expect(loadTeamBots(t0 + 35 * DAY + TEAM_BOTS_KEEP_MS - DAY)).toHaveLength(1);
+    expect(loadTeamBots(t0 + 35 * DAY + TEAM_BOTS_KEEP_MS)).toHaveLength(0);
+  });
+
+  it("edit and delete saved bots, and ignore what isn't one", () => {
+    const now = Date.now();
+    const a = saveTeamBot({ name: " Mine ", core: "sheriff", layer: "socio" }, now);
+    expect(a.name).toBe("Mine");
+    saveTeamBot({ id: a.id, name: "Mine", core: "caller", layer: "live" }, now);
+    expect(loadTeamBots(now)).toMatchObject([{ id: a.id, core: "caller", layer: "live" }]);
+    deleteTeamBot(a.id, now);
+    expect(loadTeamBots(now)).toEqual([]);
+    localStorage.setItem(
+      "teamBots",
+      JSON.stringify([{ id: "x", name: "x", core: "sheriff", layer: "oracle", at: now }]),
+    );
+    expect(loadTeamBots(now)).toEqual([]);
+    localStorage.setItem("teamBots", "not json");
+    expect(loadTeamBots(now)).toEqual([]);
+  });
+});

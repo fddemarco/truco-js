@@ -563,6 +563,16 @@ export interface components {
       said: number[];
       /** Legal */
       legal: number[];
+      /**
+       * Players
+       * @default 2
+       */
+      players: number;
+      /**
+       * Seen
+       * @default []
+       */
+      seen: number[][];
     };
     /**
      * Canto

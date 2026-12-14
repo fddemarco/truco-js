@@ -3,7 +3,10 @@ import { build, Observation, observe } from "./bots/index.ts";
 import { Duel } from "./sim/duel.ts";
 import { Partido } from "./sim/partido.ts";
 import { Rng } from "./sim/rng.ts";
-import { decide, rebuild } from "./host.ts";
+import { observeTeam, TeamObservation } from "./bots/team.ts";
+import { isSena, Mesa, MesaPartido } from "./sim/mesa.ts";
+import { decide, decideTeam, rebuild, rebuildMesa } from "./host.ts";
+import { buildTeamBot, teamKey } from "./teams.ts";
 import { ROSTER } from "./roster.ts";
 import type { BotState } from "$lib/api/client";
 
@@ -24,6 +27,36 @@ function stateOf(start: Duel, d: Duel, seat: number): BotState {
     points: [d.points[0], d.points[1]],
     said: [d.said[0], d.said[1]],
     legal: legal.slice(0, n).sort((a, b) => a - b),
+    players: 2,
+    seen: [],
+  };
+}
+
+/** What the server sends a team bot's seat: its own señas among the moves, the rest apart. */
+function teamStateOf(start: Mesa, m: Mesa, seat: number): BotState {
+  const legal: number[] = [];
+  const n = m.legal(legal);
+  const moves = Array.from(m.log.slice(0, m.logLen), (x) => [x >> 6, x & 63]).filter(
+    ([s, a]) => s === seat || !isSena(a),
+  );
+  const seen: number[][] = [];
+  for (let k = 0; k < m.nSeen; k++)
+    if (m.seenBy[k] === seat) seen.push([m.seenSeat[k], m.seenSena[k], m.seenRonda[k]]);
+  return {
+    seat,
+    version: 1,
+    target: m.target,
+    to_act: m.toAct,
+    finished: false,
+    mano: m.mano,
+    score: [start.scores[0], start.scores[1]],
+    hand: Array.from(start.dealt.slice(seat * 3, seat * 3 + 3)),
+    moves,
+    points: [m.points[0], m.points[1]],
+    said: Array.from(m.said.slice(0, m.players)),
+    legal: legal.slice(0, n).sort((a, b) => a - b),
+    players: m.players,
+    seen,
   };
 }
 
@@ -79,5 +112,58 @@ describe("host bots", () => {
     expect(levels).toHaveLength(4);
     expect(levels.map((b) => b.elo)).toEqual([...levels.map((b) => b.elo)].sort((a, b) => b - a));
     expect(new Set(levels.map((b) => b.tier)).size).toBeGreaterThan(1);
+  });
+
+  it("rebuild every decision of team manos the way the seat saw it, señas included", () => {
+    const rng = new Rng(11);
+    let checked = 0;
+    for (const players of [4, 6]) {
+      for (let g = 0; g < 12; g++) {
+        const p = new MesaPartido(players, 30, g % players);
+        p.score[0] = rng.int(30);
+        p.score[1] = rng.int(30);
+        const m = p.deal(rng);
+        const start = new Mesa().copyFrom(m);
+        const bots = Array.from({ length: players }, (_, i) =>
+          buildTeamBot(teamKey(i % 3 ? "sheriff" : "random", i % 2 ? "live" : "socio"))!,
+        );
+        while (!m.finished) {
+          const seat = m.toAct;
+          const s = teamStateOf(start, m, seat);
+          const r = rebuildMesa(s, new Rng(g * 100 + checked));
+          expect(r).not.toBeNull();
+          const mine = observeTeam(m, seat, new TeamObservation());
+          const theirs = observeTeam(r!, seat, new TeamObservation());
+          expect(Array.from(theirs.m.dealt)).toEqual(Array.from(mine.m.dealt));
+          expect(Array.from(theirs.m.hand)).toEqual(Array.from(mine.m.hand));
+          expect(Array.from(theirs.m.points)).toEqual(Array.from(mine.m.points));
+          expect(Array.from(theirs.m.said)).toEqual(Array.from(mine.m.said));
+          expect(theirs.nSeen).toBe(mine.nSeen);
+          expect(Array.from(theirs.seenSena.slice(0, theirs.nSeen))).toEqual(
+            Array.from(mine.seenSena.slice(0, mine.nSeen)),
+          );
+          expect(Array.from(theirs.legal.slice(0, theirs.nLegal))).toEqual(
+            Array.from(mine.legal.slice(0, mine.nLegal)),
+          );
+          const action = decideTeam(bots[seat], s, rng);
+          expect(s.legal).toContain(action);
+          checked++;
+          m.apply(bots[seat].act(observeTeam(m, seat, new TeamObservation()), rng));
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(200);
+  });
+
+  it("team bots only ever send a legal move, even when nothing replays", () => {
+    const rng = new Rng(5);
+    const m = new MesaPartido(4, 30, 0).deal(rng);
+    const s = teamStateOf(new Mesa().copyFrom(m), m, m.toAct);
+    const bot = buildTeamBot(teamKey("sheriff", "live"))!;
+    expect(s.legal).toContain(decideTeam(bot, s, rng));
+    const broken = { ...s, moves: [[s.seat, 47]] };
+    const fallback = decideTeam(bot, broken, rng);
+    expect(s.legal).toContain(fallback);
+    expect(isSena(fallback!)).toBe(false);
   });
 });
