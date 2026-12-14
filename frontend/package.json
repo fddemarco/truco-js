@@ -17,11 +17,14 @@
     "import-art": "node scripts/import-art.mjs",
     "gen-api": "openapi-typescript openapi.json --default-non-nullable false -o src/lib/api/schema.d.ts && prettier --write src/lib/api/schema.d.ts",
     "lab:bench": "node src/lib/bots/lab/bench.ts",
-    "lab": "node src/lib/bots/lab/cli.ts"
+    "lab": "node src/lib/bots/lab/cli.ts",
+    "vosk-model": "node scripts/vosk-model.mjs"
   },
   "dependencies": {
+    "@mediapipe/tasks-vision": "^1.4.0",
     "marked": "^18.1.3",
-    "openapi-fetch": "^0.14.1"
+    "openapi-fetch": "^0.14.1",
+    "vosk-browser": "^0.0.8"
   },
   "devDependencies": {
     "@sveltejs/adapter-static": "^3.0.10",
@@ -31,6 +34,7 @@
     "@tailwindcss/vite": "^4.1.16",
     "@testing-library/svelte": "^5.2.8",
     "@types/node": "^22.18.0",
+    "fflate": "^0.8.4",
     "jsdom": "^26.1.0",
     "openapi-typescript": "^7.10.1",
     "prettier": "^3.6.2",
