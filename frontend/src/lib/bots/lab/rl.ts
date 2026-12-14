@@ -1,0 +1,283 @@
+/**
+ * Self-play RL for the `rl` family (`bots/rl.ts`): advantage actor-critic on whole manos.
+ *
+ * Each batch plays manos at a random score between the learner (sampling its policy) and a
+ * rival drawn from a league: the learner itself, its past snapshots, and the pool bots. The
+ * learner's decisions in a mano share the mano's return (its points minus the rival's, scaled);
+ * the value head is the baseline. Every iteration ends with a paired eval against the gate
+ * bot; a policy that beats the last snapshot becomes a new snapshot and joins the league.
+ */
+
+import { build, type Bot, type BotSpec } from "../bots/bot.ts";
+import "../bots/index.ts";
+import { Observation, observe } from "../bots/obs.ts";
+import { actionFor, features, FEATURES, MACROS, Net } from "../bots/rl.ts";
+import { SmartBot } from "../bots/smart.ts";
+import { Partido } from "../sim/partido.ts";
+import { Rng } from "../sim/rng.ts";
+
+export type RlOptions = {
+  hidden: number;
+  batch: number; // manos per update
+  updates: number; // updates per iteration
+  lr: number;
+  entropy: number;
+  seed: number;
+  pool: BotSpec[];
+  selfShare: number; // share of manos against the learner itself
+  leagueShare: number; // against past snapshots
+  /** "points": the mano's points (scaled); "partido": the change in the chance of winning the partido. */
+  reward?: "points" | "partido";
+  /** Keep an exponential moving average of the weights (e.g. 0.99) and play it at eval time. */
+  ema?: number;
+};
+
+/**
+ * P(seat 0 wins the partido | scores a, b, who is mano), by dynamic programming over the
+ * points a mano gives the mano and the pie, measured from `spec` self-play at random scores.
+ * Indexed [a * 31 + b] * 2 + (seat 0 is mano ? 0 : 1); scores at 30 are terminal.
+ */
+export function partidoChances(spec: BotSpec, manos: number, seed: number): Float64Array {
+  const rng = new Rng(seed);
+  const bot = build(spec);
+  const obs = new Observation();
+  const counts = new Map<number, number>();
+  const p = new Partido(30, 0);
+  for (let i = 0; i < manos; i++) {
+    p.dealer = i & 1;
+    p.score[0] = rng.int(25);
+    p.score[1] = rng.int(25);
+    const d = p.deal(rng);
+    while (!d.finished) d.apply(bot.act(observe(d, d.toAct, obs), rng));
+    const key = Math.min(d.points[d.mano], 30) * 31 + Math.min(d.points[1 - d.mano], 30);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  const dist = [...counts].map(([k, n]) => [Math.floor(k / 31), k % 31, n / manos]);
+  const W = new Float64Array(31 * 31 * 2);
+  for (let sum = 60; sum >= 0; sum--) {
+    for (let a = Math.min(30, sum); a >= 0 && sum - a <= 30; a--) {
+      const b = sum - a;
+      for (let m = 0; m < 2; m++) {
+        const i = (a * 31 + b) * 2 + m;
+        // Both past 30 in one mano: who got there first isn't recorded; call it even.
+        if (a >= 30 && b >= 30) W[i] = 0.5;
+        else if (a >= 30) W[i] = 1;
+        else if (b >= 30) W[i] = 0;
+        else {
+          let w = 0;
+          for (const [x, y, q] of dist) {
+            // m = 0: seat 0 is mano and gets x; then the mano passes.
+            const a2 = Math.min(30, a + (m === 0 ? x : y));
+            const b2 = Math.min(30, b + (m === 0 ? y : x));
+            w += q * W[(a2 * 31 + b2) * 2 + (1 - m)];
+          }
+          W[i] = w;
+        }
+      }
+    }
+  }
+  return W;
+}
+
+/** My chance of winning the partido at my score `me`, the rival's `them`, and whether I'm mano. */
+function chance(W: Float64Array, me: number, them: number, mano: boolean): number {
+  return W[(Math.min(30, me) * 31 + Math.min(30, them)) * 2 + (mano ? 0 : 1)];
+}
+
+type Step = { x: Float32Array; mask: Uint8Array; a: number; ret: number };
+
+export class Trainer {
+  readonly o: RlOptions;
+  readonly net: Net;
+  readonly league: Net[] = [];
+  private readonly rng: Rng;
+  private readonly poolBots: Bot[];
+  private readonly cards = new SmartBot({ lead1: "low", lead2: "low" });
+  private readonly obs = new Observation();
+  private readonly p = new Float32Array(MACROS);
+  private readonly m: Float32Array;
+  private readonly v: Float32Array;
+  private readonly g: Float32Array;
+  private t = 0;
+  manos = 0;
+  W: Float64Array | null = null;
+  private readonly avg: Float32Array;
+
+  constructor(o: RlOptions, init?: Net) {
+    this.o = o;
+    this.rng = new Rng(o.seed);
+    this.net = init ?? new Net(o.hidden);
+    if (!init) {
+      for (let i = 0; i < this.net.w.length; i++) this.net.w[i] = (this.rng.next() - 0.5) * 0.2;
+      // Start the policy head flat.
+      const [, , w2, , wv] = this.net.offsets;
+      for (let i = w2; i < wv; i++) this.net.w[i] *= 0.1;
+    }
+    this.poolBots = o.pool.map((s) => build(s));
+    const n = this.net.w.length;
+    this.m = new Float32Array(n);
+    this.v = new Float32Array(n);
+    this.g = new Float32Array(n);
+    this.avg = Float32Array.from(this.net.w);
+  }
+
+  /** Samples a macro from `net` for the seat to act; returns the engine action. */
+  private sample(net: Net, x: Float32Array, mask: Uint8Array): number {
+    net.forward(x, mask, this.p);
+    let u = this.rng.next();
+    for (let a = 0; a < MACROS; a++) {
+      if (!mask[a]) continue;
+      u -= this.p[a];
+      if (u <= 0) return a;
+    }
+    for (let a = MACROS - 1; a >= 0; a--) if (mask[a]) return a;
+    return 0;
+  }
+
+  /** Plays one batch of manos and returns the learner's steps and mean return. */
+  private play(): { steps: Step[]; mean: number } {
+    const steps: Step[] = [];
+    const p = new Partido(30, 0);
+    let total = 0;
+    for (let i = 0; i < this.o.batch; i++) {
+      const me = i & 1;
+      p.dealer = this.rng.int(2);
+      p.score[0] = this.rng.int(30);
+      p.score[1] = this.rng.int(30);
+      const u = this.rng.next();
+      let rival: Net | Bot;
+      if (u < this.o.selfShare) rival = this.net;
+      else if (u < this.o.selfShare + this.o.leagueShare && this.league.length)
+        rival = this.league[this.rng.int(this.league.length)];
+      else rival = this.poolBots[this.rng.int(this.poolBots.length)];
+      const d = p.deal(this.rng);
+      const mine: Step[] = [];
+      while (!d.finished) {
+        const seat = d.toAct;
+        const obs = observe(d, seat, this.obs);
+        if (seat === me || rival instanceof Net) {
+          const net = seat === me ? this.net : (rival as Net);
+          const x = new Float32Array(FEATURES);
+          const mask = new Uint8Array(MACROS);
+          features(obs, x, mask);
+          const a = this.sample(net, x, mask);
+          let legalCount = 0;
+          for (let k = 0; k < MACROS; k++) legalCount += mask[k];
+          if (seat === me && legalCount > 1) mine.push({ x, mask, a, ret: 0 });
+          d.apply(actionFor(obs, a, this.cards));
+        } else d.apply((rival as Bot).act(obs, this.rng));
+      }
+      // Points won minus lost, capped at what the partido can still use, scaled; or the change
+      // in my chance of winning the partido (the next mano is the other seat's).
+      const iMano = d.mano === me;
+      const ret = this.W
+        ? 4 *
+          (chance(this.W, p.score[me] + d.points[me], p.score[1 - me] + d.points[1 - me], !iMano) -
+            chance(this.W, p.score[me], p.score[1 - me], iMano))
+        : (Math.min(d.points[me], 30 - p.score[me]) -
+            Math.min(d.points[1 - me], 30 - p.score[1 - me])) /
+          4;
+      total += ret;
+      for (const s of mine) {
+        s.ret = ret;
+        steps.push(s);
+      }
+    }
+    this.manos += this.o.batch;
+    return { steps, mean: total / this.o.batch };
+  }
+
+  /** One actor-critic update over a batch; returns stats. */
+  update(): { mean: number; steps: number; entropy: number; vloss: number } {
+    const { steps, mean } = this.play();
+    const net = this.net;
+    const H = net.hidden;
+    const w = net.w;
+    const g = this.g.fill(0);
+    const [w1, b1, w2, b2, wv, bv] = net.offsets;
+    const p = this.p;
+    const dl = new Float32Array(MACROS);
+    const dh = new Float32Array(H);
+    // Advantages, normalized over the batch.
+    const adv = new Float32Array(steps.length);
+    const vals = new Float32Array(steps.length);
+    for (let i = 0; i < steps.length; i++) {
+      vals[i] = net.forward(steps[i].x, steps[i].mask, p);
+      adv[i] = steps[i].ret - vals[i];
+    }
+    let am = 0;
+    let as = 0;
+    for (const a of adv) am += a;
+    am /= adv.length || 1;
+    for (const a of adv) as += (a - am) ** 2;
+    as = Math.sqrt(as / (adv.length || 1)) + 1e-6;
+    let ent = 0;
+    let vloss = 0;
+    for (let i = 0; i < steps.length; i++) {
+      const s = steps[i];
+      const v = net.forward(s.x, s.mask, p);
+      const A = (adv[i] - am) / as;
+      let H_ = 0;
+      for (let a = 0; a < MACROS; a++) if (s.mask[a] && p[a] > 0) H_ -= p[a] * Math.log(p[a]);
+      ent += H_;
+      for (let a = 0; a < MACROS; a++) {
+        if (!s.mask[a]) {
+          dl[a] = 0;
+          continue;
+        }
+        const lp = Math.log(Math.max(p[a], 1e-9));
+        dl[a] = (p[a] - (a === s.a ? 1 : 0)) * A + this.o.entropy * p[a] * (lp + H_);
+      }
+      const dv = v - s.ret; // d(0.5 (v - ret)^2)
+      vloss += dv * dv;
+      for (let j = 0; j < H; j++) {
+        let sum = w[wv + j] * dv * 0.5;
+        for (let a = 0; a < MACROS; a++) sum += w[w2 + a * H + j] * dl[a];
+        dh[j] = sum * (1 - net.h[j] * net.h[j]);
+      }
+      for (let a = 0; a < MACROS; a++) {
+        if (!dl[a]) continue;
+        g[b2 + a] += dl[a];
+        for (let j = 0; j < H; j++) g[w2 + a * H + j] += dl[a] * net.h[j];
+      }
+      g[bv] += dv * 0.5;
+      for (let j = 0; j < H; j++) {
+        g[wv + j] += dv * 0.5 * net.h[j];
+        g[b1 + j] += dh[j];
+        const o = w1 + j * FEATURES;
+        for (let k = 0; k < FEATURES; k++) g[o + k] += dh[j] * s.x[k];
+      }
+    }
+    // Adam.
+    const n = steps.length || 1;
+    this.t++;
+    const b1c = 1 - 0.9 ** this.t;
+    const b2c = 1 - 0.999 ** this.t;
+    for (let i = 0; i < w.length; i++) {
+      const gi = g[i] / n;
+      this.m[i] = 0.9 * this.m[i] + 0.1 * gi;
+      this.v[i] = 0.999 * this.v[i] + 0.001 * gi * gi;
+      w[i] -= (this.o.lr * (this.m[i] / b1c)) / (Math.sqrt(this.v[i] / b2c) + 1e-8);
+    }
+    const e = this.o.ema ?? 0;
+    for (let i = 0; i < w.length; i++) this.avg[i] = e * this.avg[i] + (1 - e) * w[i];
+    return { mean, steps: steps.length, entropy: ent / n, vloss: vloss / n };
+  }
+
+  /** The policy to play and keep: the weights' moving average when `ema` is set. */
+  played(): Net {
+    return new Net(this.net.hidden, Float32Array.from(this.o.ema ? this.avg : this.net.w));
+  }
+
+  snapshot(): void {
+    this.league.push(this.played());
+  }
+
+  spec(name: string): BotSpec {
+    return {
+      family: "rl",
+      name,
+      params: { hidden: this.net.hidden, weights: this.played().toString() },
+    };
+  }
+}

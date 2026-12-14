@@ -20,3 +20,7 @@ Each says what it changes, why we expect it to help, and how we'd see it.
 - [ ] P2 Pick the search by the rival: card search wins 3-8% against strong bots and loses ~4% against simple ones (note 0013); a cheap read of the rival's style (how often it sings, calls, folds) could switch it on.
 - [ ] P2 Weight the deals that build tables2 by how often each style shows up among real players; today the pool's mix decides what a canto means (notes 0011, 0014).
 - [ ] P3 Let two tables versions live side by side (a path per bot instead of one global TABLES2) so table builds can be compared head to head.
+- [x] P1 (notes 0015-0020) Self-play RL (Franco): an actor-critic net over the cantos, league of snapshots + pool, gated eval per iteration. 8M manos (6 minutes) take it from 41% to ~83% over the pool; it beats odds2-pool-1 head to head (66%) but trails it over the pool by ~3.5%.
+- [ ] P1 RL with partido memory: train on whole partidos and give the net running counts of what this rival did in earlier manos (truco sung, folds, bluffs shown at showdown), so it learns the rival instead of a fixed mix; the tables stay pure statistics (Franco).
+- [ ] P2 RL over the card play too (macro 0 today is the smart rule): add the three cards as actions.
+- [ ] P2 RL eval gate on a rotating seed, and a fresh-seed check before keeping a snapshot: the best-of-N gate result overstates the policy by 2-3% (note 0018).

@@ -18,15 +18,18 @@ import { PARDA } from "../sim/duel.ts";
 import type { Duel } from "../sim/duel.ts";
 import tablesJson from "../tables.json" with { type: "json" };
 import tables2Json from "../tables2.json" with { type: "json" };
+import tablesRandomJson from "../tables-random.json" with { type: "json" };
 import { rivalSignals } from "./signals.ts";
 
 export type Tables = {
-  meta: { deals: number; seed: number; minSamples: number };
+  meta: { deals: number; seed: number; minSamples: number; policy?: string };
   envido: Record<string, number>;
   truco: Record<string, number>;
 };
 
 export const TABLES = tablesJson as Tables;
+/** Pure statistics: random card play, no cantos (`pnpm lab tables --out tables-random.json`). */
+export const TABLES_RANDOM = tablesRandomJson as Tables;
 /** v2: built from self-play with cantos, keyed also by what the rival sang (`signals.ts`). */
 export const TABLES2 = tables2Json as Tables;
 

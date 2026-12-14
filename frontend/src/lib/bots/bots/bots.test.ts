@@ -8,6 +8,7 @@ import { build, Observation, observe } from "./index.ts";
 import { envidoChance, envidoKeys, trucoChance, trucoChance2, trucoKeys } from "./odds.ts";
 import { rivalSignals } from "./signals.ts";
 import { PimcBot } from "./pimc.ts";
+import { features, FEATURES, MACROS, macroOf, Net } from "./rl.ts";
 
 const deal = (cards: number[], mano = 0, s0 = 0, s1 = 0) =>
   new Duel().deal(cards, mano, s0, s1, 30);
@@ -173,5 +174,37 @@ describe("pimc", () => {
       expect(determinize(obs, rng)).toBe(true);
       expect(world.tantoOf(0)).toBe(33);
     }
+  });
+});
+
+describe("rl", () => {
+  it("map the engine's actions to macros and back", () => {
+    expect(
+      [0, 39, A.ENVIDO, A.FALTA_ENVIDO, A.RETRUCO, A.QUIERO, A.NO_QUIERO, A.MAZO].map(macroOf),
+    ).toEqual([0, 0, 1, 3, 4, 5, 6, 7]);
+  });
+
+  it("give legal macros probabilities that sum to 1 and illegal ones 0", () => {
+    const d = deal([
+      c(1, "espada"),
+      c(4, "oro"),
+      c(5, "oro"),
+      c(3, "copa"),
+      c(6, "copa"),
+      c(4, "copa"),
+    ]);
+    const obs = observe(d, 0, new Observation());
+    const x = new Float32Array(FEATURES);
+    const mask = new Uint8Array(MACROS);
+    features(obs, x, mask);
+    expect([...mask]).toEqual([1, 1, 1, 1, 1, 0, 0, 1]);
+    const net = new Net(8);
+    for (let i = 0; i < net.w.length; i++) net.w[i] = Math.sin(i);
+    const p = new Float32Array(MACROS);
+    net.forward(x, mask, p);
+    expect(p.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 5);
+    expect(p[5]).toBe(0);
+    const bot = build({ family: "rl", params: { hidden: 8, weights: net.toString() } });
+    expect(obs.isLegal(bot.act(obs, new Rng(1)))).toBe(true);
   });
 });

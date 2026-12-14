@@ -6,10 +6,14 @@
  *        [--hypothesis "..." --slug name]        evaluate, with a note when there's a hypothesis
  *   tune <space> [--pool a,b,...] [--units 1000] [--population 24] [--generations 8] [--validate 3]
  *        [--hypothesis "..."]                    tune a space file, then replay the best on a fresh seed
+ *   rl [--iterations 10] [--updates 50] [--batch 4000] [--hidden 32] [--lr 0.003]
+ *      [--reward points|partido] [--ema 0.99] [--gate odds2-pool-1] [--init <rl bot>] [--slug rl] [--hypothesis "..."]
+ *                                                  self-play RL; each iteration is gated by an eval
  *   verdict <note> keep|drop|iterate "summary"     close a note
  *   promote <bot>                                  make it the champion (the old one joins the hall of fame)
  *   status                                         the notebook's state and the next step
  *   tables [--deals 2000000] [--seed 1]            rebuild the win-chance tables (tables.json)
+ *          [--policy random|smart] [--out file]    who plays the cards (random: pure statistics)
  *          [--version 2 --bot a,b,...]             v2 (tables2.json): bots drawn from the list, with cantos
  *   play <a> <b> [--seed N]                        one partido, move by move
  *   bots                                           the baselines and bot families
@@ -28,6 +32,8 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { BASELINES, SAVED, defaultPool, nameOf, resolve } from "./catalog.ts";
 import * as champions from "./champions.ts";
 import { tune, type Space } from "./tune.ts";
+import { partidoChances, Trainer } from "./rl.ts";
+import { Net } from "../bots/rl.ts";
 import {
   buildTables,
   buildTables2,
@@ -166,6 +172,93 @@ async function tuneCommand(pos: string[], f: Record<string, string>): Promise<vo
   }
 }
 
+const RL_POOL =
+  "odds2-pool-1,odds-tuned-1,smart-tuned-1,caller,sheriff,mentiroso,envidioso,prolijo";
+
+/** Self-play RL (`lab/rl.ts`): train, eval against the gate after every iteration, keep the best. */
+async function rlCommand(f: Record<string, string>): Promise<void> {
+  const slug = f.slug ?? "rl";
+  const gate = resolve(f.gate ?? "odds2-pool-1");
+  const pool = (f.pool ?? RL_POOL).split(",").map(resolve);
+  const evalPool = (f["eval-pool"] ?? RL_POOL).split(",").map(resolve);
+  const init = f.init ? resolve(f.init) : null;
+  const hidden = init ? Number(init.params?.hidden ?? 32) : Number(f.hidden ?? 32);
+  const trainer = new Trainer(
+    {
+      hidden,
+      batch: Number(f.batch ?? 4000),
+      updates: Number(f.updates ?? 50),
+      lr: Number(f.lr ?? 0.003),
+      entropy: Number(f.entropy ?? 0.01),
+      seed: Number(f.seed ?? 1),
+      pool,
+      selfShare: Number(f.self ?? 0.3),
+      leagueShare: Number(f.league ?? 0.3),
+      ema: Number(f.ema ?? 0),
+    },
+    init ? Net.parse(hidden, String(init.params?.weights)) : undefined,
+  );
+  if (f.reward === "partido") trainer.W = partidoChances(gate, 400_000, 99);
+  const note = f.hypothesis
+    ? notebook.open(slug, f.hypothesis, `pnpm lab ${process.argv.slice(2).map(quote).join(" ")}`)
+    : null;
+  const workers = new Pool(f.workers ? Number(f.workers) : undefined);
+  const lines = [
+    `Gate: ${nameOf(gate)}; eval: 2,000 duplicate partido pairs per opponent, seed 7, over ${evalPool.map(nameOf).join(", ")}.`,
+    "",
+    "| Iteration | Manos trained | Mean return | Entropy | Won over the pool | vs gate (paired) | Snapshot |",
+    "| --- | --- | --- | --- | --- | --- | --- |",
+  ];
+  let best = -Infinity;
+  try {
+    for (let it = 1; it <= Number(f.iterations ?? 10); it++) {
+      let mean = 0;
+      let entropy = 0;
+      const updates = Number(f.updates ?? 50);
+      for (let u = 0; u < updates; u++) {
+        const s = trainer.update();
+        mean += s.mean / updates;
+        entropy += s.entropy / updates;
+      }
+      const cand = trainer.spec(`${slug}-${it}`);
+      const report = await evaluate(
+        {
+          cand,
+          base: gate,
+          pool: evalPool,
+          metric: "partido",
+          seed: 7,
+          target: 30,
+          ladder: [2000],
+          minEffect: 0,
+        },
+        workers,
+      );
+      const diff = report.overall.diff!;
+      const better = diff.mean > best;
+      if (better) {
+        best = diff.mean;
+        trainer.snapshot();
+        writeFileSync(
+          `${SAVED}${slug}.json`,
+          JSON.stringify({ family: "rl", params: cand.params }) + "\n",
+        );
+      }
+      // Partido values are wins - 1 per duplicate pair (see eval.ts format).
+      const pct = (x: number) => `${x >= 0 ? "+" : ""}${(x * 50).toFixed(1)}%`;
+      const rate = ((report.overall.cand.mean + 1) * 50).toFixed(1);
+      const row = `| ${it} | ${trainer.manos.toLocaleString("en")} | ${mean.toFixed(3)} | ${entropy.toFixed(2)} | ${rate}% | ${pct(diff.mean)} +/- ${(diff.ci * 50).toFixed(1)} | ${better ? `yes (league ${trainer.league.length})` : "no"} |`;
+      lines.push(row);
+      console.log(row);
+    }
+    const text = lines.join("\n");
+    console.log(`\n${text}`);
+    if (note) notebook.addResults(note, text);
+  } finally {
+    await workers.close();
+  }
+}
+
 function status(): void {
   const all = notebook.notes();
   const open = all.find((n) => !n.verdict);
@@ -240,6 +333,8 @@ async function main(): Promise<void> {
     }
     case "tune":
       return tuneCommand(pos, flags);
+    case "rl":
+      return rlCommand(flags);
     case "promote": {
       const spec = resolve(pos[0]);
       champions.promote(spec);
@@ -256,11 +351,12 @@ async function main(): Promise<void> {
       const min = Number(flags.min ?? 200);
       const t = v2
         ? buildTables2(deals, seed, min, (flags.bot ?? "odds-tuned-1").split(",").map(resolve))
-        : buildTables(deals, seed, min);
-      (v2 ? writeTables2 : writeTables)(t);
+        : buildTables(deals, seed, min, flags.policy ?? "random");
+      if (v2) writeTables2(t);
+      else writeTables(t, flags.out);
       const n = (o: object) => Object.keys(o).length;
       console.log(
-        `${n(t.envido)} envido and ${n(t.truco)} truco keys -> ${v2 ? TABLES2_PATH : TABLES_PATH} (${((performance.now() - t0) / 1000).toFixed(0)} s)`,
+        `${n(t.envido)} envido and ${n(t.truco)} truco keys -> ${v2 ? TABLES2_PATH : (flags.out ?? TABLES_PATH)} (${((performance.now() - t0) / 1000).toFixed(0)} s)`,
       );
       return;
     }

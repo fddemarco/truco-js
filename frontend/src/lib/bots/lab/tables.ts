@@ -1,6 +1,6 @@
 /**
- * Writes `tables.json`, the win-chance tables of `bots/odds.ts`: random deals played out by
- * the smart bot's card play with no cantos; at every turn, each seat's keys are counted with
+ * Writes `tables.json`, the win-chance tables of `bots/odds.ts`: random deals played out with
+ * random card play (or the smart bot's, `--policy smart`) and no cantos; at every turn, each seat's keys are counted with
  * whether that seat won the envido and the mano.
  */
 
@@ -20,9 +20,26 @@ export const TABLES_PATH = fileURLToPath(new URL("../tables.json", import.meta.u
 /** Card play only: the champion's card rules, never singing. */
 const CARDS_ONLY = { envido_sing_threshold: 99, truco_sing_threshold: 99, bluff: 0, lead1: "low" };
 
-export function buildTables(deals: number, seed: number, minSamples: number): Tables {
+/** Random card play, no cantos: the tables as pure statistics of the deal. */
+const RANDOM_CARDS = {
+  act(obs: Observation, rng: Rng): number {
+    let n = 0;
+    for (let i = 0; i < obs.nLegal; i++) if (obs.legal[i] < 40) n++;
+    let k = rng.int(n);
+    for (let i = 0; i < obs.nLegal; i++) if (obs.legal[i] < 40 && k-- === 0) return obs.legal[i];
+    return obs.legal[0];
+  },
+};
+
+/** `policy` plays the cards: "random" (pure statistics, the default) or "smart" (the champion's card rules). */
+export function buildTables(
+  deals: number,
+  seed: number,
+  minSamples: number,
+  policy = "random",
+): Tables {
   const rng = new Rng(seed);
-  const bot = new SmartBot(CARDS_ONLY);
+  const bot = policy === "smart" ? new SmartBot(CARDS_ONLY) : RANDOM_CARDS;
   const obs = new Observation();
   const envido = new Map<string, [number, number]>();
   const truco = new Map<string, [number, number]>();
@@ -65,11 +82,11 @@ export function buildTables(deals: number, seed: number, minSamples: number): Ta
         .sort(([a], [b]) => (a < b ? -1 : 1))
         .map(([k, [w, n]]) => [k, Math.round((w / n) * 1000) / 1000]),
     );
-  return { meta: { deals, seed, minSamples }, envido: out(envido), truco: out(truco) };
+  return { meta: { deals, seed, minSamples, policy }, envido: out(envido), truco: out(truco) };
 }
 
-export function writeTables(t: Tables): void {
-  writeFileSync(TABLES_PATH, JSON.stringify(t) + "\n");
+export function writeTables(t: Tables, path = TABLES_PATH): void {
+  writeFileSync(path, JSON.stringify(t) + "\n");
 }
 
 export const TABLES2_PATH = fileURLToPath(new URL("../tables2.json", import.meta.url));
