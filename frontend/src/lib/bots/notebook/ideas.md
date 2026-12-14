@@ -35,3 +35,8 @@ Each says what it changes, why we expect it to help, and how we'd see it.
 - [ ] P2 Pools by archetype, not by bot (note 0028): folder, caller, maniac, envido-lover, value-singer, bluffer.
 - [x] P2 (notes 0036-0040: magnet keeps exploitability at the champion's level; Nash/PSRO beats the champion head to head; tabular MCCFR unconverged) From the poker research (https://claude.ai/artifact/6riwchficAYvhVKLU8pPAb): a KL penalty toward the averaged weights (magnetic mirror descent / Nash policy gradient); opponents drawn by Nash weights from the round robin; tabular MCCFR for the 1v1 mano with a partido-chance table by score.
 - [ ] P2 Deep CFR or a ReBeL-style value net for the canto decisions only, with hand strength from the random-play tables as the input (note 0040: tables don't converge).
+- [ ] P1 Team señas that carry what the holder can't act on alone: "pass the truco to me" (a partner with a brava stays quiet so the rival doesn't fold early), the envido for the team's best tanto (who should sing it), and answers to a rival's canto from the team's combined hand.
+- [ ] P1 RL for teams: one shared policy for every seat of a team over the TeamObservation (the señas noticed as inputs), trained against the team pool, then a hunter to measure its exploitability, as in 1 v 1.
+- [ ] P2 Spy bots: read leaked rival señas into both answering and card play (which rival holds the brava, whether to save my card), and an adaptive signaller that stops when the rivals show they read señas.
+- [ ] P2 The reglamento format (redondas plus pica-pica manos with three duels): a sim for the three-duel pica-pica hand, then one bot that plays both.
+- [ ] P2 Rated team bots at the table (parejas and redonda, the host's browser plays them), like the 1 v 1 roster.
