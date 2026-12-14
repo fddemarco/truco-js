@@ -8,8 +8,12 @@ Each says what it changes, why we expect it to help, and how we'd see it.
 - [x] P1 Heuristic v2 (note 0003, smart family: +7.0% over the champion, promoted). Score awareness: falta envido and accepting the truco depend on the score (malas/buenas, how much the rival lacks). The threshold bots ignore it entirely.
 - [x] P1 Heuristic v2 (note 0003), card play: keep the best card for the third ronda after winning the first, play the cheapest winner second, and use the parda rules (7.6). Card order is a fixed rule today.
 - [x] P1 (note 0004: odds family, +1.3% over smart, promoted) Win-chance tables per canto from the seen cards (Franco): P(win the envido) by tanto, position and the rival's visible card; P(win the mano) by my cards, rondas and the card on the table. Decide on expected points instead of rank thresholds.
+- [x] P2 (notes 0009-0011) Win-chance tables that read the rival's cantos (tables2.json): only when built from games against a pool of singers, not self-play.
 - [ ] P2 Read the rival: the tanto said in the envido (or "son buenas") bounds the rival's cards; cards already played change what the best remaining card is worth.
 - [x] P2 (note 0005: pimc family, +1.4% over odds and 63.4% head to head, promoted) Sampling search (PIMC): sample the rival's hidden cards consistent with what was said and played, play each sample out with the champion, pick the move with the best expected points.
-- [ ] P1 Search the cantos without strategy fusion: information-set MCTS, or PIMC whose rollouts let the rival decide on the odds tables instead of its sampled cards (note 0005).
+- [-] P1 Search the cantos without strategy fusion (note 0006: not the cause; the rollout rival model is).
+- [ ] P2 A rollout rival that answers like the opponent in front of it: fit its accept and bluff rates online (note 0006).
 - [ ] P2 Model the opponent: weight the sampled deals by each opponent's own past moves, not the champion's (caller -5.1% in note 0005).
-- [ ] P2 PIMC samples vs time: 32 vs 128 vs 512, and the time budget on a phone.
+- [x] P2 PIMC samples vs time (notes 0007, 0008): 32 loses 0.9%, 512 gains +0.7% +/- 0.8 at 3x the time; keep 128.
+- [ ] P1 PIMC with the v2 odds bot (odds2-pool-1) in the rollouts: a better rival model inside the search (notes 0006, 0011).
+- [ ] P2 Rebuild tables2 with odds2-pool-1 in the pool and retune (an iteration of the table/bot loop); watch held-out ahorrativo, which lost 5.5% in note 0011.

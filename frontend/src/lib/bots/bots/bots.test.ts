@@ -5,7 +5,8 @@ import { cardId as c } from "../sim/cards.ts";
 import { Duel } from "../sim/duel.ts";
 import { Rng } from "../sim/rng.ts";
 import { build, Observation, observe } from "./index.ts";
-import { envidoChance, envidoKeys, trucoChance, trucoKeys } from "./odds.ts";
+import { envidoChance, envidoKeys, trucoChance, trucoChance2, trucoKeys } from "./odds.ts";
+import { rivalSignals } from "./signals.ts";
 import { PimcBot } from "./pimc.ts";
 
 const deal = (cards: number[], mano = 0, s0 = 0, s1 = 0) =>
@@ -56,6 +57,35 @@ describe("win-chance tables", () => {
     expect(trucoChance(best, 1)).toBeLessThan(0.05);
     expect(envidoChance(best, 0, 33)).toBe(1);
     expect(envidoChance(best, 0, 0)).toBeLessThan(0.05);
+  });
+});
+
+describe("rival signals (v2 tables)", () => {
+  const hand = () =>
+    deal([c(1, "espada"), c(4, "oro"), c(5, "oro"), c(3, "copa"), c(6, "copa"), c(4, "copa")]);
+
+  it("code the rival's cantos and answers, an answer going to the envido first", () => {
+    const d = hand();
+    expect(rivalSignals(d, 1)).toEqual({ truco: "t0", envido: "e-" });
+    d.apply(A.ENVIDO);
+    d.apply(A.QUIERO);
+    expect(rivalSignals(d, 1).envido).toBe("eE");
+    expect(rivalSignals(d, 0).envido).toBe("e-a");
+    d.apply(A.TRUCO);
+    d.apply(A.RETRUCO);
+    expect(rivalSignals(d, 0)).toEqual({ truco: "t2", envido: "e-a" });
+    expect(rivalSignals(d, 1).truco).toBe("t1");
+  });
+
+  it("lower my chance when the rival raises the truco", () => {
+    const quiet = hand();
+    quiet.apply(c(5, "oro"));
+    const raised = hand();
+    raised.apply(A.TRUCO);
+    raised.apply(A.RETRUCO);
+    raised.apply(A.QUIERO);
+    raised.apply(c(5, "oro"));
+    expect(trucoChance2(raised, 0)).toBeLessThan(trucoChance2(quiet, 0));
   });
 });
 

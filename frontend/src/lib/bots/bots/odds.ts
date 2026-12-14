@@ -17,6 +17,8 @@ import { ENVIDO, RANK } from "../sim/cards.ts";
 import { PARDA } from "../sim/duel.ts";
 import type { Duel } from "../sim/duel.ts";
 import tablesJson from "../tables.json" with { type: "json" };
+import tables2Json from "../tables2.json" with { type: "json" };
+import { rivalSignals } from "./signals.ts";
 
 export type Tables = {
   meta: { deals: number; seed: number; minSamples: number };
@@ -25,6 +27,8 @@ export type Tables = {
 };
 
 export const TABLES = tablesJson as Tables;
+/** v2: built from self-play with cantos, keyed also by what the rival sang (`signals.ts`). */
+export const TABLES2 = tables2Json as Tables;
 
 /** Envido keys, most specific first: `m|27|5` (mano, tanto 27, rival showed a 5), `m|27`. */
 export function envidoKeys(d: Duel, seat: number, tanto: number): [string, string] {
@@ -70,4 +74,26 @@ export function envidoChance(d: Duel, seat: number, tanto: number, t = TABLES): 
 
 export function trucoChance(d: Duel, seat: number, t = TABLES): number {
   return lookup(t.truco, trucoKeys(d, seat), 0.5);
+}
+
+/** v2 keys: the rival's signal in front of every v1 key, most specific first. */
+export function envidoKeys2(d: Duel, seat: number, tanto: number): string[] {
+  const sig = rivalSignals(d, seat).envido;
+  return envidoKeys(d, seat, tanto).map((k) => `${sig}|${k}`);
+}
+
+export function trucoKeys2(d: Duel, seat: number): string[] {
+  const sig = rivalSignals(d, seat).truco;
+  return trucoKeys(d, seat).map((k) => `${sig}|${k}`);
+}
+
+/** v2 chances, falling back to v1 for a key seen too rarely. */
+export function envidoChance2(d: Duel, seat: number, tanto: number): number {
+  const p = lookup(TABLES2.envido, envidoKeys2(d, seat, tanto), -1);
+  return p >= 0 ? p : envidoChance(d, seat, tanto);
+}
+
+export function trucoChance2(d: Duel, seat: number): number {
+  const p = lookup(TABLES2.truco, trucoKeys2(d, seat), -1);
+  return p >= 0 ? p : trucoChance(d, seat);
 }
