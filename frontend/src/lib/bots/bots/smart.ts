@@ -99,6 +99,11 @@ export class SmartBot implements Bot {
     return this.chooseCard(obs, n);
   }
 
+  /** The card this bot's card play picks now. */
+  cardFor(obs: Observation): number {
+    return this.chooseCard(obs, this.sortedCards(obs));
+  }
+
   /** My cards in hand, strongest first; returns how many. */
   private sortedCards(obs: Observation): number {
     const c = this.cards;

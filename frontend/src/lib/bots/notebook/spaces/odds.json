@@ -1,0 +1,16 @@
+{
+  "bot": { "family": "odds", "name": "odds", "params": {} },
+  "params": {
+    "envido_sing": { "min": 0, "max": 1 },
+    "envido_accept": { "min": 0, "max": 1 },
+    "envido_raise": { "min": 0.5, "max": 1 },
+    "falta": { "min": 0.7, "max": 1 },
+    "envido_bluff": { "min": 0, "max": 0.5 },
+    "truco_sing": { "min": 0, "max": 1 },
+    "truco_accept": { "min": 0, "max": 1 },
+    "truco_raise": { "min": 0.3, "max": 1 },
+    "bluff": { "min": 0, "max": 1 },
+    "lead1": { "choices": ["high", "mid", "low"] },
+    "lead2": { "choices": ["high", "low"] }
+  }
+}

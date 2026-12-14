@@ -1,0 +1,108 @@
+// @vitest-environment node
+import { describe, expect, it } from "vitest";
+import * as A from "../sim/actions.ts";
+import { cardId as c } from "../sim/cards.ts";
+import { Duel } from "../sim/duel.ts";
+import { Rng } from "../sim/rng.ts";
+import { build, Observation, observe } from "./index.ts";
+import { envidoChance, envidoKeys, trucoChance, trucoKeys } from "./odds.ts";
+
+const deal = (cards: number[], mano = 0, s0 = 0, s1 = 0) =>
+  new Duel().deal(cards, mano, s0, s1, 30);
+const act = (bot: ReturnType<typeof build>, d: Duel) =>
+  bot.act(observe(d, d.toAct, new Observation()), new Rng(1));
+
+describe("win-chance tables", () => {
+  it("key the envido by position, tanto and the rival's card on the table", () => {
+    const d = deal([
+      c(7, "oro"),
+      c(6, "oro"),
+      c(4, "copa"),
+      c(5, "basto"),
+      c(1, "copa"),
+      c(2, "oro"),
+    ]);
+    expect(envidoKeys(d, 0, 33)).toEqual(["m|33|-", "m|33"]);
+    d.apply(c(4, "copa"));
+    expect(envidoKeys(d, 1, 5)).toEqual(["p|5|4", "p|5"]);
+  });
+
+  it("key the truco by position, rondas, the table and the ranks left", () => {
+    const d = deal([
+      c(1, "espada"),
+      c(4, "oro"),
+      c(5, "oro"),
+      c(3, "copa"),
+      c(6, "copa"),
+      c(4, "copa"),
+    ]);
+    d.apply(c(5, "oro"));
+    expect(trucoKeys(d, 1)[0]).toBe("p||r2|10.3.1");
+    d.apply(c(6, "copa")); // the pie wins the first ronda with a 6 over a 5
+    expect(trucoKeys(d, 1)[0]).toBe("p|W|-|10.1");
+  });
+
+  it("rank the best hands above the worst", () => {
+    const best = deal([
+      c(1, "espada"),
+      c(1, "basto"),
+      c(7, "espada"),
+      c(4, "copa"),
+      c(5, "copa"),
+      c(6, "oro"),
+    ]);
+    expect(trucoChance(best, 0)).toBeGreaterThan(0.95);
+    expect(trucoChance(best, 1)).toBeLessThan(0.05);
+    expect(envidoChance(best, 0, 33)).toBe(1);
+    expect(envidoChance(best, 0, 0)).toBeLessThan(0.05);
+  });
+});
+
+describe("smart", () => {
+  it("accepts when no quiero would hand the rival the partido anyway", () => {
+    const bot = build({
+      family: "smart",
+      params: { truco_accept_threshold: 15, envido_sing_threshold: 99 },
+    });
+    const d = deal(
+      [c(4, "oro"), c(5, "oro"), c(6, "copa"), c(1, "espada"), c(1, "basto"), c(3, "oro")],
+      1,
+      20,
+      29,
+    );
+    d.apply(A.TRUCO); // the rival (mano) sings with 29 points: no quiero is their 30th
+    expect(act(bot, d)).toBe(A.QUIERO);
+  });
+
+  it("answers with the cheapest card that wins", () => {
+    const bot = build({
+      family: "smart",
+      params: { envido_sing_threshold: 99, truco_sing_threshold: 99, bluff: 0 },
+    });
+    const d = deal([
+      c(4, "oro"),
+      c(5, "oro"),
+      c(6, "copa"),
+      c(1, "espada"),
+      c(3, "basto"),
+      c(12, "oro"),
+    ]);
+    d.apply(c(6, "copa"));
+    expect(act(bot, d)).toBe(c(12, "oro"));
+  });
+});
+
+describe("odds", () => {
+  it("sings envido with a sure tanto", () => {
+    const bot = build({ family: "odds", params: { envido_bluff: 0 } });
+    const d = deal([
+      c(7, "oro"),
+      c(6, "oro"),
+      c(4, "copa"),
+      c(5, "basto"),
+      c(1, "copa"),
+      c(2, "oro"),
+    ]);
+    expect([A.ENVIDO, A.FALTA_ENVIDO]).toContain(act(bot, d));
+  });
+});

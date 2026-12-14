@@ -1,24 +1,41 @@
 {
   "pica_pica": {
-    "name": "smart-tuned-1",
-    "family": "smart",
+    "name": "odds-tuned-1",
+    "family": "odds",
     "params": {
-      "envido_sing_threshold": 0,
-      "envido_call": "envido",
-      "falta_threshold": 30,
-      "envido_accept_threshold": 26,
-      "envido_raise_threshold": 32,
-      "truco_sing_threshold": 11,
-      "truco_accept_threshold": 7,
-      "truco_raise_threshold": 11,
-      "won1_bonus": 3,
-      "bluff": 0.421,
+      "envido_sing": 0.329,
+      "envido_accept": 0.682,
+      "envido_raise": 0.958,
+      "falta": 0.93,
+      "envido_bluff": 0.425,
+      "truco_sing": 0.713,
+      "truco_accept": 0.306,
+      "truco_raise": 0.642,
+      "bluff": 0.284,
       "lead1": "low",
-      "lead2": "high",
-      "score_logic": 1
+      "lead2": "low"
     }
   },
   "hall_of_fame": [
+    {
+      "name": "smart-tuned-1",
+      "family": "smart",
+      "params": {
+        "envido_sing_threshold": 0,
+        "envido_call": "envido",
+        "falta_threshold": 30,
+        "envido_accept_threshold": 26,
+        "envido_raise_threshold": 32,
+        "truco_sing_threshold": 11,
+        "truco_accept_threshold": 7,
+        "truco_raise_threshold": 11,
+        "won1_bonus": 3,
+        "bluff": 0.421,
+        "lead1": "low",
+        "lead2": "high",
+        "score_logic": 1
+      }
+    },
     {
       "name": "threshold-tuned-1",
       "family": "threshold",

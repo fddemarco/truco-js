@@ -9,6 +9,7 @@
  *   verdict <note> keep|drop|iterate "summary"     close a note
  *   promote <bot>                                  make it the champion (the old one joins the hall of fame)
  *   status                                         the notebook's state and the next step
+ *   tables [--deals 2000000] [--seed 1]            rebuild the win-chance tables (tables.json)
  *   play <a> <b> [--seed N]                        one partido, move by move
  *   bots                                           the baselines and bot families
  *
@@ -26,6 +27,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { BASELINES, SAVED, defaultPool, nameOf, resolve } from "./catalog.ts";
 import * as champions from "./champions.ts";
 import { tune, type Space } from "./tune.ts";
+import { buildTables, writeTables, TABLES_PATH } from "./tables.ts";
 import { DEFAULT_LADDER, evaluate, format } from "./eval.ts";
 import * as notebook from "./notebook.ts";
 import type { Metric } from "./play.ts";
@@ -236,6 +238,20 @@ async function main(): Promise<void> {
     }
     case "status":
       return status();
+    case "tables": {
+      const t0 = performance.now();
+      const t = buildTables(
+        Number(flags.deals ?? 2_000_000),
+        Number(flags.seed ?? 1),
+        Number(flags.min ?? 200),
+      );
+      writeTables(t);
+      const n = (o: object) => Object.keys(o).length;
+      console.log(
+        `${n(t.envido)} envido and ${n(t.truco)} truco keys -> ${TABLES_PATH} (${((performance.now() - t0) / 1000).toFixed(0)} s)`,
+      );
+      return;
+    }
     case "play":
       return playCommand(pos, flags);
     case "bots":
@@ -244,7 +260,7 @@ async function main(): Promise<void> {
       return;
     default:
       console.log(
-        "usage: pnpm lab eval|tune|verdict|promote|status|play|bots ... (see src/lib/bots/lab/cli.ts)",
+        "usage: pnpm lab eval|tune|verdict|promote|status|tables|play|bots ... (see src/lib/bots/lab/cli.ts)",
       );
   }
 }
