@@ -10,6 +10,8 @@ from app.games import registry
 from app.games.characters import CHARACTER_NAMES, Character, assign_characters
 from app.games.schemas import (
     ActRequest,
+    BotMove,
+    BotState,
     ChainInfo,
     GameCreate,
     GameCreated,
@@ -122,6 +124,9 @@ def scoring_info() -> ScoringInfo:
 @router.post("", status_code=201, dependencies=[rate_limited("games")])
 def new_game(body: GameCreate, session: Session = Depends(get_session)) -> GameCreated:
     bots = {i: _bot(s, session) for i, s in enumerate(body.seats) if s.kind == "bot"}
+    for s in body.seats:
+        if s.kind == "client_bot" and not s.client_bot:
+            raise HTTPException(422, "a client_bot seat needs its client_bot name")
     wanted = [s.character or (bots[i][1] if i in bots else None) for i, s in enumerate(body.seats)]
     characters = assign_characters(wanted)
     seats = []
@@ -131,6 +136,9 @@ def new_game(body: GameCreate, session: Session = Depends(get_session)) -> GameC
             saved_name, _, settings = bots[i]
             name = setup.name.strip() or saved_name or CHARACTER_NAMES[character]
             seats.append(Seat("bot", name, character, settings))
+        elif setup.kind == "client_bot":
+            name = setup.name.strip() or CHARACTER_NAMES[character]
+            seats.append(Seat("bot", name, character, client_bot=setup.client_bot))
         else:
             name = setup.name.strip() or f"Jugador {i + 1}"
             seats.append(Seat("human", name, character))
@@ -142,7 +150,8 @@ def new_game(body: GameCreate, session: Session = Depends(get_session)) -> GameC
         raise HTTPException(503, str(e)) from e
     except GameError as e:
         raise HTTPException(422, str(e)) from e
-    return GameCreated(id=game.id, host_token=game.host_token)
+    tokens = {i: s.token for i, s in enumerate(game.seats) if s.client_bot and s.token}
+    return GameCreated(id=game.id, host_token=game.host_token, bot_tokens=tokens)
 
 
 @router.post("/{game_id}/join")
@@ -185,6 +194,19 @@ def sena(game_id: str, body: SenaRequest, token: SeatToken) -> GameView:
         ),
         body.since,
     )
+
+
+@router.get("/{game_id}/bot")
+def bot_state(game_id: str, token: SeatToken) -> BotState:
+    """A client-side bot's seat: the mano so far in the sim's codes, for the host's browser
+    that plays it (`frontend/src/lib/bots/`)."""
+    return _run(game_id, lambda game: game.bot_state(token))
+
+
+@router.post("/{game_id}/bot")
+def bot_act(game_id: str, body: BotMove, token: SeatToken) -> BotState:
+    """A client-side bot's move, as a sim code."""
+    return _run(game_id, lambda game: game.bot_act(token, body.action))
 
 
 @router.post("/{game_id}/seats/{seat}/reset")

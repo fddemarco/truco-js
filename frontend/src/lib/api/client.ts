@@ -67,6 +67,7 @@ export type Policy = Schemas["Policy"];
 export type EnvidoCall = Schemas["EnvidoCall"];
 
 export type GameView = Schemas["GameView"];
+export type BotState = Schemas["BotState"];
 export type GameAction = Schemas["ActionModel-Output"];
 export type ActionKind = Schemas["ActionKind"];
 export type SeatView = Schemas["SeatView"];

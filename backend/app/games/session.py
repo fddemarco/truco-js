@@ -12,6 +12,7 @@ for every request and saves it back (`__getstate__` leaves out the lock and the 
 are stored one row each).
 """
 
+import contextlib
 import random
 import secrets
 import threading
@@ -25,11 +26,12 @@ import structlog
 from app.bots.settings import BotSettings
 from app.bots.strategy import choose_action
 from app.games.characters import Character, draw_team_names
-from app.games.schemas import EventView, GameView
+from app.games.schemas import BotState, EventView, GameView
 from app.games.stats import ENVIDO_CANTOS, PartidoLog
 from app.games.views import MAX_EVENTS, build_view, card_model, steps_for
 from app.truco.cards import Card
-from app.truco.config import GameConfig
+from app.truco.codes import card_id, code, legal_by_code
+from app.truco.config import Format, GameConfig, RuleMode
 from app.truco.hand import Action, ActionKind, Contest, IllegalAction, PicaPicaHand
 from app.truco.match import Match, MatchError, MatchResult
 from app.truco.rounds import round_winner
@@ -69,6 +71,9 @@ class Seat:
     character: Character
     bot: BotSettings | None = None
     token: str | None = None
+    # A client-side bot (a name from the frontend's roster): it plays from the host's browser
+    # with this seat's token (`bot_state` / `bot_act`) instead of on the server.
+    client_bot: str | None = None
     last_seen_ms: int = 0  # the seat's last view or move (presence)
 
     @property
@@ -95,6 +100,18 @@ def now_ms() -> int:
     return int(time.time() * 1000)
 
 
+def _said(contest: Contest | None) -> list[int]:
+    """Each seat's tanto as the table heard it once the envido was querido (11.5); -1 for
+    "son buenas", silence or no envido, as the sim keeps it."""
+    said = [-1, -1]
+    e = contest.envido if contest is not None else None
+    if e is not None and e.accepted:
+        for seat, tanto in e.tantos.items():
+            if tanto is not None and seat < 2:
+                said[seat] = tanto
+    return said
+
+
 def _duels(hand: Contest | PicaPicaHand | None) -> list[Contest]:
     if isinstance(hand, PicaPicaHand):
         return list(hand.duels)
@@ -114,8 +131,16 @@ class GameSession:
             raise GameError(f"this partido needs {config.players} seats")
         if all(s.kind == "bot" for s in seats):
             raise GameError("at least one seat must be human")
-        if any(s.kind == "bot" and s.bot is None for s in seats):
+        if any(s.kind == "bot" and s.bot is None and s.client_bot is None for s in seats):
             raise GameError("every bot needs settings")
+        if any(s.client_bot for s in seats) and not (
+            config.format == Format.PICA_PICA and config.mode == RuleMode.STRICT
+        ):
+            # The client-side bots' sim is the strict one against one.
+            raise GameError("client-side bots play only strict pica-pica")
+        for s in seats:
+            if s.client_bot is not None:
+                s.token = secrets.token_urlsafe(16)
         self.id = game_id
         self.config = config
         self.seats = seats
@@ -137,6 +162,10 @@ class GameSession:
         self._step_events: list[EventView] = []  # since the last step
         self._contest: Contest | None = None  # last contest shown, kept between manos
         self._announced: MatchResult | None = None  # the result last put in the log
+        # The mano so far in the sim's codes, for client-side bots: the score at the deal and
+        # (seat, code) for every move.
+        self.sim_score: list[int] = [0, 0]
+        self.sim_moves: list[tuple[int, int]] = []
 
     # --- storage ----------------------------------------------------------------------
 
@@ -262,6 +291,48 @@ class GameSession:
             self._touch()
             return self._view(None, None, None)
 
+    def bot_state(self, token: str) -> BotState:
+        """What a client-side bot's seat knows of the mano, in the sim's codes."""
+        with self.lock:
+            seat = self._seen(token)
+            return self._bot_state(seat)
+
+    def bot_act(self, token: str, wanted: int) -> BotState:
+        """A client-side bot moves (a sim code); the host's browser sends it."""
+        with self.lock:
+            seat = self._seen(token)
+            hand = self.match.hand
+            if not self.started or hand is None or hand.to_act != seat:
+                raise GameError("not this seat's turn")
+            action = legal_by_code(hand.legal_actions(seat), wanted)
+            if action is None:
+                raise GameError(f"illegal move {wanted}")
+            self._apply(seat, action)
+            self._run_bots()
+            self._touch()
+            return self._bot_state(seat)
+
+    def _bot_state(self, seat: int) -> BotState:
+        if self.seats[seat].client_bot is None:
+            raise Forbidden("not a client-side bot's seat")
+        hand = self.match.hand
+        contest = hand if isinstance(hand, Contest) else None
+        mine = hand is not None and hand.to_act == seat
+        return BotState(
+            seat=seat,
+            version=self.version,
+            target=self.config.scoring.target,
+            to_act=hand.to_act if hand is not None else None,
+            finished=self.match.finished,
+            mano=contest.mano if contest else None,
+            score=list(self.sim_score) if contest else list(self.match.score),
+            hand=[card_id(c) for c in contest.dealt[seat]] if contest else [],
+            moves=[list(m) for m in self.sim_moves] if contest else [],
+            points=list(contest.points) if contest else [0, 0],
+            said=_said(contest),
+            legal=sorted(code(a) for a in hand.legal_actions(seat)) if mine else [],
+        )
+
     @property
     def next_step(self) -> int:
         """The index the next step gets."""
@@ -376,6 +447,8 @@ class GameSession:
         del self.events[: -MAX_EVENTS * 2]
 
     def _deal(self) -> None:
+        self.sim_score = list(self.match.score)
+        self.sim_moves = []
         self.match.deal()
         self._contest = None
         self.deal_at = None
@@ -426,6 +499,10 @@ class GameSession:
             card=str(action.card) if action.card else None,
             number=action.number,
         )
+        if self.config.format == Format.PICA_PICA and action.kind != ActionKind.SENA:
+            # An interactive move has no code: no client-side bot plays those games.
+            with contextlib.suppress(ValueError):
+                self.sim_moves.append((seat, code(action)))
         card = card_model(action.card) if action.card else None
         event = EventView(seat=seat, kind=str(action.kind), card=card, number=action.number)
         if action.kind == ActionKind.SENA:
@@ -528,8 +605,8 @@ class GameSession:
             if hand is None or self.match.finished:
                 return
             seat = hand.to_act
-            if seat is None or self.seats[seat].kind != "bot":
-                return
+            if seat is None or self.seats[seat].kind != "bot" or self.seats[seat].bot is None:
+                return  # a human, or a client-side bot: the host's browser plays it
             if not self._bot_move(hand, seat):
                 return
         log.error("game.bot_loop_cap", game_id=self.id, moves=MAX_BOT_MOVES)

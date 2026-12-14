@@ -18,9 +18,10 @@
   import MenuRow from "$lib/components/MenuRow.svelte";
   import PageHeader from "$lib/components/PageHeader.svelte";
   import ScoringEditor from "$lib/components/ScoringEditor.svelte";
-  import { drawTeamNames, pruneGames, saveHost } from "$lib/game";
+  import { ROSTER, type RatedBot } from "$lib/bots/roster";
+  import { drawTeamNames, pruneGames, saveHost, saveHostedBots } from "$lib/game";
   import { joinSeat } from "$lib/gameSession.svelte";
-  import { t, type MessageKey } from "$lib/i18n.svelte";
+  import { i18n, t, type MessageKey } from "$lib/i18n.svelte";
   import { profile, updateProfile } from "$lib/profile.svelte";
   import { scoringSetup } from "$lib/scoring";
 
@@ -79,7 +80,7 @@
     kind: "human" | "bot";
     name: string;
     character: Character | ""; // "" = automatic
-    bot: string; // "preset:<key>" or "saved:<id>"
+    bot: string; // "preset:<key>", "saved:<id>" or "rated:<roster key>" (strict pica-pica)
   }
   // Seat 1 is this player, with their profile; bots play as their character by default.
   let rows = $state<Row[]>(
@@ -124,15 +125,39 @@
     }),
   );
 
+  // Rated bots run on the bots' sim, which plays strict one against one: offered only there.
+  const ratedAllowed = $derived(format === "pica_pica" && mode === "strict");
+  function ratedLabel(b: RatedBot): string {
+    const name = b.level
+      ? `${b.label[i18n.locale]} (${b.level[i18n.locale]})`
+      : b.label[i18n.locale];
+    return t("play.ratedBot", { name, elo: b.elo });
+  }
+  const TIERS_DOWN = ["high", "medium", "low"] as const;
+  const ratedSeats = $derived(
+    ratedAllowed
+      ? seated.flatMap((r, i) => (r.kind === "bot" && r.bot.startsWith("rated:") ? [i] : []))
+      : [],
+  );
+
+  // Leaving strict pica-pica: rated bots go back to the default preset.
+  $effect(() => {
+    if (ratedAllowed) return;
+    for (const row of rows) if (row.bot.startsWith("rated:")) row.bot = "preset:prolijo";
+  });
+
   function setup(row: Row): SeatSetup {
     const character = row.character || null;
-    if (row.kind === "human") {
-      return { kind: "human", name: row.name, character, bot_id: null, bot_preset: null };
-    }
+    const none = { bot_id: null, bot_preset: null, client_bot: null };
+    if (row.kind === "human") return { kind: "human", name: row.name, character, ...none };
     const [kind, id] = row.bot.split(":");
-    return kind === "saved"
-      ? { kind: "bot", name: row.name, character, bot_id: Number(id), bot_preset: null }
-      : { kind: "bot", name: row.name, character, bot_preset: id, bot_id: null };
+    if (kind === "rated" && ratedAllowed)
+      return { kind: "client_bot", name: row.name, character, ...none, client_bot: id };
+    if (kind === "saved")
+      return { kind: "bot", name: row.name, character, ...none, bot_id: Number(id) };
+    // A rated bot outside strict pica-pica plays as the default preset.
+    const preset = kind === "preset" ? id : "prolijo";
+    return { kind: "bot", name: row.name, character, ...none, bot_preset: preset };
   }
 
   async function start() {
@@ -162,6 +187,16 @@
     const id = created.data.id;
     pruneGames();
     saveHost(id, created.data.host_token);
+    // This browser plays the rated bots: keep their seats' tokens.
+    const tokens = created.data.bot_tokens ?? {};
+    saveHostedBots(
+      id,
+      Object.fromEntries(
+        ratedSeats.flatMap((i) =>
+          tokens[i] ? [[i, { token: tokens[i], name: rows[i].bot.slice("rated:".length) }]] : [],
+        ),
+      ),
+    );
     // Local: this device takes every human seat. Online: only the first one; the others join
     // from the link, in the lobby. If a join fails the game still opens: the lobby can retry.
     for (const seat of where === "local" ? humans : humans.slice(0, 1)) {
@@ -299,17 +334,31 @@
                 aria-label={t("play.bot")}
                 bind:value={row.bot}
               >
-                {#each presets as p (p.key)}
-                  <option value="preset:{p.key}">{p.name}</option>
-                {/each}
-                {#each saved as b (b.id)}
-                  <option value="saved:{b.id}">{b.name}</option>
-                {/each}
+                {#if ratedAllowed}
+                  {#each TIERS_DOWN as tier (tier)}
+                    <optgroup label={t(`play.tier.${tier}`)}>
+                      {#each ROSTER.filter((b) => b.tier === tier) as b (b.key)}
+                        <option value="rated:{b.key}">{ratedLabel(b)}</option>
+                      {/each}
+                    </optgroup>
+                  {/each}
+                {/if}
+                <optgroup label={t("play.serverBots")}>
+                  {#each presets as p (p.key)}
+                    <option value="preset:{p.key}">{p.name}</option>
+                  {/each}
+                  {#each saved as b (b.id)}
+                    <option value="saved:{b.id}">{b.name}</option>
+                  {/each}
+                </optgroup>
               </select>
             {/if}
           </li>
         {/each}
       </ol>
+      {#if ratedSeats.length}
+        <p class="text-xs text-amber-100/70">{t("play.ratedOnly")}</p>
+      {/if}
     {/if}
 
     <div class="border-t border-amber-100/15 pt-4">

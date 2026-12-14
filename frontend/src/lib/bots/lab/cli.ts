@@ -19,6 +19,7 @@
  *   status                                         the notebook's state and the next step
  *   cfr [--iterations 200000] [--min-visits 20] [--chances champion]
  *                                                  MCCFR on the 1v1 mano, writes cfr.json
+ *   roster                                         the table's rated bots (roster.json) from ratings.json
  *   tables [--deals 2000000] [--seed 1]            rebuild the win-chance tables (tables.json)
  *          [--policy random|smart] [--out file]    who plays the cards (random: pure statistics)
  *          [--version 2 --bot a,b,...]             v2 (tables2.json): bots drawn from the list, with cantos
@@ -44,6 +45,7 @@ import { roster, roundRobin, write as writeRatings } from "./ratings.ts";
 import { generation } from "./es.ts";
 import { nashWeights } from "./nash.ts";
 import { Mccfr, writeCfr } from "./cfr.ts";
+import { PICKS } from "../roster.ts";
 import { Net } from "../bots/rl.ts";
 import {
   buildTables,
@@ -458,6 +460,28 @@ async function main(): Promise<void> {
       return esCommand(flags);
     case "cfr":
       return cfrCommand(flags);
+    case "roster": {
+      // The bots the table offers (roster.ts PICKS), with their Elo from notebook/ratings.json.
+      const ratings = JSON.parse(
+        readFileSync(new URL("../notebook/ratings.json", import.meta.url), "utf8"),
+      );
+      const out: Record<string, { elo: number; tier: string; spec: unknown }> = {};
+      for (const { key } of PICKS) {
+        const b = ratings.bots.find((x: { name: string }) => x.name === key);
+        if (!b) {
+          console.log(`not rated: ${key}`);
+          continue;
+        }
+        const { name: _, ...spec } = b.spec;
+        out[key] = { elo: Math.round(b.rating), tier: b.tier, spec };
+      }
+      writeFileSync(
+        new URL("../roster.json", import.meta.url),
+        JSON.stringify(out, null, 2) + "\n",
+      );
+      console.log(`roster.json: ${Object.keys(out).length} bots`);
+      return;
+    }
     case "elo": {
       const bots = flags.bots ? flags.bots.split(",").map(resolve) : roster();
       const workers = new Pool(flags.workers ? Number(flags.workers) : undefined);
@@ -509,7 +533,7 @@ async function main(): Promise<void> {
       return;
     default:
       console.log(
-        "usage: pnpm lab eval|tune|rl|es|cfr|elo|verdict|promote|status|tables|play|bots ... (see src/lib/bots/lab/cli.ts)",
+        "usage: pnpm lab eval|tune|rl|es|cfr|elo|roster|verdict|promote|status|tables|play|bots ... (see src/lib/bots/lab/cli.ts)",
       );
   }
 }
