@@ -28,6 +28,7 @@ function makeView(overrides: Partial<GameView> = {}): GameView {
       number: 1,
       name: `P${i}`,
       character: CHARACTERS[i],
+      marker: i === 1 ? ("ancla" as const) : null,
       kind: i === 0 ? "human" : "bot",
       joined: true,
       online: true,
@@ -107,6 +108,13 @@ function setup(view: GameView, extra = {}) {
 afterEach(() => vi.useRealTimers());
 
 describe("GameTable", () => {
+  it("shows a bot's marker on top of its picture, and none on the others", () => {
+    setup(makeView());
+    const markers = screen.getAllByTestId("marker");
+    expect(markers.map((m) => m.dataset.marker)).toEqual(["ancla"]);
+    expect(markers[0].getAttribute("alt")).toBe("Ancla");
+  });
+
   it("plays a card that is legal and disables the others", async () => {
     const { onAct } = setup(makeView());
     const ancho = screen.getByRole("button", { name: "1 de espadas" }) as HTMLButtonElement;

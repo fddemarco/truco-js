@@ -6,7 +6,7 @@ from pydantic import ConfigDict, StringConstraints
 from sqlmodel import JSON, Column, Field, SQLModel
 
 from app.bots.settings import BotSettings
-from app.games.characters import Character
+from app.games.characters import Character, Marker
 from app.truco.config import Format
 
 
@@ -28,6 +28,7 @@ class BotConfig(SQLModel, table=True):
     name: str = Field(index=True, unique=True)
     settings: dict[str, Any] = Field(sa_column=Column(JSON))
     character: str | None = None  # its avatar; None = whichever is free at the table
+    marker: str | None = None  # a badge over its picture (Marker); None = none
     # SHA-256 of the token its creator got, needed to change or delete it. None: saved before
     # tokens, so nobody can (it can still be played and duplicated).
     owner: str | None = None
@@ -38,12 +39,14 @@ class BotConfigCreate(SQLModel):
     name: BotName
     settings: BotSettings
     character: Character | None = None
+    marker: Marker | None = None
 
 
 class BotConfigUpdate(SQLModel):
     name: BotName | None = None
     settings: BotSettings | None = None
     character: Character | None = None
+    marker: Marker | None = None
 
 
 class BotConfigRead(SQLModel):
@@ -53,6 +56,7 @@ class BotConfigRead(SQLModel):
     name: str
     settings: BotSettings
     character: Character | None = None
+    marker: Marker | None = None
 
 
 class BotConfigCreated(BotConfigRead):

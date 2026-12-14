@@ -106,7 +106,8 @@ export interface paths {
     get?: never;
     /**
      * Update Bot
-     * @description Change a saved bot. Only the fields sent change; `character: null` clears it.
+     * @description Change a saved bot. Only the fields sent change; `character: null` and `marker: null`
+     *     clear them.
      */
     put: operations["update_bot_api_bots__bot_id__put"];
     post?: never;
@@ -393,6 +394,7 @@ export interface components {
       name: string;
       settings: components["schemas"]["BotSettings-Input"];
       character?: components["schemas"]["Character"] | null;
+      marker?: components["schemas"]["Marker"] | null;
     };
     /**
      * BotConfigCreated
@@ -405,6 +407,7 @@ export interface components {
       name: string;
       settings: components["schemas"]["BotSettings-Output"];
       character: components["schemas"]["Character"] | null;
+      marker: components["schemas"]["Marker"] | null;
       /** Token */
       token: string;
     };
@@ -416,6 +419,7 @@ export interface components {
       name: string;
       settings: components["schemas"]["BotSettings-Output"];
       character: components["schemas"]["Character"] | null;
+      marker: components["schemas"]["Marker"] | null;
     };
     /** BotConfigUpdate */
     BotConfigUpdate: {
@@ -423,6 +427,7 @@ export interface components {
       name?: string | null;
       settings?: components["schemas"]["BotSettings-Input"] | null;
       character?: components["schemas"]["Character"] | null;
+      marker?: components["schemas"]["Marker"] | null;
     };
     /** BotMove */
     BotMove: {
@@ -901,6 +906,43 @@ export interface components {
       /** Token */
       token: string;
     };
+    /**
+     * Marker
+     * @description Badges worn over a bot's picture to tell bots apart (the frontend draws them:
+     *     `frontend/src/lib/markers.json`, `static/ui/markers/`).
+     * @enum {string}
+     */
+    Marker:
+      | "estrella"
+      | "luna"
+      | "sol"
+      | "corazon"
+      | "diamante"
+      | "pica"
+      | "trebol"
+      | "rayo"
+      | "llama"
+      | "gota"
+      | "hoja"
+      | "corona"
+      | "ancla"
+      | "escudo"
+      | "llave"
+      | "ojo"
+      | "campana"
+      | "bandera"
+      | "diana"
+      | "triangulo"
+      | "hexagono"
+      | "cruz"
+      | "ola"
+      | "montana"
+      | "arbol"
+      | "pez"
+      | "pajaro"
+      | "herradura"
+      | "nota"
+      | "flor";
     /** PendingView */
     PendingView: {
       /**
@@ -986,6 +1028,7 @@ export interface components {
       bot_id?: number | null;
       /** Client Bot */
       client_bot?: string | null;
+      marker?: components["schemas"]["Marker"] | null;
     };
     /** SeatView */
     SeatView: {
@@ -998,6 +1041,7 @@ export interface components {
       /** Name */
       name: string;
       character: components["schemas"]["Character"];
+      marker: components["schemas"]["Marker"] | null;
       /**
        * Kind
        * @enum {string}

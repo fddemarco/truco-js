@@ -7,7 +7,7 @@ from sqlmodel import Session
 from app.bots.settings import PRESETS, BotSettings
 from app.db import get_session
 from app.games import registry
-from app.games.characters import CHARACTER_NAMES, Character, assign_characters
+from app.games.characters import CHARACTER_NAMES, Character, Marker, assign_characters
 from app.games.schemas import (
     ActRequest,
     BotMove,
@@ -48,18 +48,22 @@ HostToken = Annotated[str, Header(alias="X-Host-Token")]
 SEAT = Path(ge=0, le=5)
 
 
-def _bot(setup: SeatSetup, session: Session) -> tuple[str | None, Character | None, BotSettings]:
-    """A saved bot keeps its name and character; a preset plays as its seat's character."""
+def _bot(
+    setup: SeatSetup, session: Session
+) -> tuple[str | None, Character | None, BotSettings, Marker | None]:
+    """A saved bot keeps its name, character and marker; a preset plays as its seat's
+    character."""
     if setup.bot_id is not None:
         saved = session.get(BotConfig, setup.bot_id)
         if saved is None:
             raise HTTPException(422, f"Saved bot {setup.bot_id} not found")
         character = Character(saved.character) if saved.character else None
-        return saved.name, character, BotSettings.model_validate(saved.settings)
+        marker = Marker(saved.marker) if saved.marker else None
+        return saved.name, character, BotSettings.model_validate(saved.settings), marker
     preset = next((p for p in PRESETS if p.key == (setup.bot_preset or PRESETS[0].key)), None)
     if preset is None:
         raise HTTPException(422, f"Unknown bot preset {setup.bot_preset!r}")
-    return None, None, preset.settings
+    return None, None, preset.settings, None
 
 
 def _run[T](game_id: str, fn: Callable[[GameSession], T], since: int | None = None) -> T:
@@ -133,12 +137,15 @@ def new_game(body: GameCreate, session: Session = Depends(get_session)) -> GameC
     for i, setup in enumerate(body.seats):
         character = characters[i]
         if i in bots:
-            saved_name, _, settings = bots[i]
+            saved_name, _, settings, saved_marker = bots[i]
             name = setup.name.strip() or saved_name or CHARACTER_NAMES[character]
-            seats.append(Seat("bot", name, character, settings))
+            marker = setup.marker or saved_marker
+            seats.append(Seat("bot", name, character, settings, marker=marker))
         elif setup.kind == "client_bot":
             name = setup.name.strip() or CHARACTER_NAMES[character]
-            seats.append(Seat("bot", name, character, client_bot=setup.client_bot))
+            seats.append(
+                Seat("bot", name, character, client_bot=setup.client_bot, marker=setup.marker)
+            )
         else:
             name = setup.name.strip() or f"Jugador {i + 1}"
             seats.append(Seat("human", name, character))

@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-from app.games.characters import Character
+from app.games.characters import Character, Marker
 from app.truco.config import Format, RuleMode
 from app.truco.hand import ActionKind, Phase
 from app.truco.scoring import DEFAULT_TARGET, MAX_CHAIN_POINTS, MAX_TARGET, MIN_TARGET
@@ -22,6 +22,7 @@ class SeatSetup(BaseModel):
     bot_preset: str | None = None  # a preset key, or
     bot_id: int | None = None  # a saved bot
     client_bot: str | None = Field(None, max_length=40)  # the roster's name, for client_bot
+    marker: Marker | None = None  # a bot's badge; default: a saved bot's. Ignored for humans
 
 
 TeamName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=24)]
@@ -156,6 +157,7 @@ class SeatView(BaseModel):
     number: int  # reserved number 1-2-3 (3.4)
     name: str
     character: Character
+    marker: Marker | None = None  # a bot's badge, worn over its picture
     kind: Literal["human", "bot"]
     joined: bool
     online: bool  # a bot, or a human seen in the last few seconds (a view or a move)

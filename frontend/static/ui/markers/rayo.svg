@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img">
+<title>rayo</title>
+<circle cx="16" cy="16" r="15" fill="#a16207" stroke="#fff7d6" stroke-width="1.6"/>
+<path d="M18.5 5.5 l-9 12 h5.5 l-2 9 9 -12 h-5.5 z" fill="#fff7d6"/>
+</svg>

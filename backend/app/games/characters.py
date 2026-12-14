@@ -14,6 +14,42 @@ class Character(StrEnum):
     FANFARRON = "fanfarron"
 
 
+class Marker(StrEnum):
+    """Badges worn over a bot's picture to tell bots apart (the frontend draws them:
+    `frontend/src/lib/markers.json`, `static/ui/markers/`)."""
+
+    ESTRELLA = "estrella"
+    LUNA = "luna"
+    SOL = "sol"
+    CORAZON = "corazon"
+    DIAMANTE = "diamante"
+    PICA = "pica"
+    TREBOL = "trebol"
+    RAYO = "rayo"
+    LLAMA = "llama"
+    GOTA = "gota"
+    HOJA = "hoja"
+    CORONA = "corona"
+    ANCLA = "ancla"
+    ESCUDO = "escudo"
+    LLAVE = "llave"
+    OJO = "ojo"
+    CAMPANA = "campana"
+    BANDERA = "bandera"
+    DIANA = "diana"
+    TRIANGULO = "triangulo"
+    HEXAGONO = "hexagono"
+    CRUZ = "cruz"
+    OLA = "ola"
+    MONTANA = "montana"
+    ARBOL = "arbol"
+    PEZ = "pez"
+    PAJARO = "pajaro"
+    HERRADURA = "herradura"
+    NOTA = "nota"
+    FLOR = "flor"
+
+
 # Display names: proper names, the same in every language.
 CHARACTER_NAMES = {
     Character.TIBURON: "Tiburón",

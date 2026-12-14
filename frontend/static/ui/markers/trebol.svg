@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img">
+<title>trebol</title>
+<circle cx="16" cy="16" r="15" fill="#15803d" stroke="#fff7d6" stroke-width="1.6"/>
+<g fill="#fff7d6"><circle cx="16" cy="11" r="4"/><circle cx="11" cy="17" r="4"/><circle cx="21" cy="17" r="4"/><path d="M16 15 l2 10 h-4 z"/></g>
+</svg>

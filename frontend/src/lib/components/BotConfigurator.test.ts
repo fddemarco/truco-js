@@ -38,6 +38,7 @@ const saved: BotConfig[] = [
     id: 7,
     name: "Mi bot",
     settings: { ...base, envido_sing: "always" },
+    marker: null,
     character: null,
   },
 ];
@@ -84,11 +85,16 @@ describe("BotConfigurator", () => {
     await fireEvent.click(field("envido_raise"));
     await fireEvent.input(field("name"), { target: { value: "  Ahorrador  " } });
     await fireEvent.click(screen.getByRole("button", { name: /Roca/ }));
+    await fireEvent.click(screen.getByRole("button", { name: "Corona" }));
+    expect(screen.getByRole("button", { name: "Corona" }).getAttribute("aria-pressed")).toBe(
+      "true",
+    );
     expect(onSave).not.toHaveBeenCalled();
     await fireEvent.submit(field("name").form!);
     expect(onSave).toHaveBeenLastCalledWith({
       name: "Ahorrador",
       character: "roca",
+      marker: "corona",
       settings: { ...base, card_order: "cheapest_winner", envido_raise_threshold: 30 },
     });
     expect(screen.getByRole("status").textContent).toContain("Bot guardado");
@@ -97,7 +103,12 @@ describe("BotConfigurator", () => {
 
   it("edits an existing bot in place", async () => {
     const onSave = vi.fn(async (): Promise<string | null> => null);
-    const editing = { name: "Mi bot", character: "novato" as const, settings: saved[0].settings };
+    const editing = {
+      name: "Mi bot",
+      character: "novato" as const,
+      marker: "pez" as const,
+      settings: saved[0].settings,
+    };
     const view = render(BotConfigurator, { presets, saved, editing, onSave });
     const field = (name: string) =>
       view.container.querySelector(`[name="${name}"]`) as HTMLInputElement;
@@ -109,6 +120,7 @@ describe("BotConfigurator", () => {
     expect(onSave).toHaveBeenCalledWith({
       name: "Mi bot",
       character: "novato",
+      marker: "pez",
       settings: { ...saved[0].settings, bluff: 0.5 },
     });
     expect(field("name").value).toBe("Mi bot");

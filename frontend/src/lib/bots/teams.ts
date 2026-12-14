@@ -13,6 +13,8 @@
 // Light imports only: the play page loads this module (the bots with tables load on demand).
 import { PRESETS, STYLES } from "./bots/threshold.ts";
 import { buildTeam, type TeamBot, type TeamSpec } from "./bots/team.ts";
+import type { Marker } from "$lib/api/client";
+import { isMarker } from "$lib/markers";
 
 export type Label = { es: string; en: string };
 
@@ -151,7 +153,15 @@ export function buildTeamBot(key: string): TeamBot | null {
 
 // --- the bot builder's saved combinations, in this browser ---------------------------------
 
-export type SavedTeamBot = { id: string; name: string; core: string; layer: string; at: number };
+export type SavedTeamBot = {
+  id: string;
+  name: string;
+  core: string;
+  layer: string;
+  /** A badge over its picture at the table (`$lib/markers`). */
+  marker?: Marker | null;
+  at: number;
+};
 
 const STORE = "teamBots";
 /** A saved combination is forgotten 30 days after it was last saved. */
@@ -166,6 +176,7 @@ function valid(b: unknown): b is SavedTeamBot {
     typeof x.at === "number" &&
     typeof x.core === "string" &&
     typeof x.layer === "string" &&
+    (x.marker === undefined || x.marker === null || isMarker(x.marker)) &&
     teamSpec(teamKey(x.core, x.layer)) !== null
   );
 }
@@ -195,7 +206,7 @@ export function loadTeamBots(now = Date.now()): SavedTeamBot[] {
 
 /** Saves a combination (a new one without `id`); its 30 days start again. */
 export function saveTeamBot(
-  bot: { id?: string; name: string; core: string; layer: string },
+  bot: { id?: string; name: string; core: string; layer: string; marker?: Marker | null },
   now = Date.now(),
 ): SavedTeamBot {
   const bots = loadTeamBots(now);
@@ -204,6 +215,7 @@ export function saveTeamBot(
     name: bot.name.trim().slice(0, 40),
     core: bot.core,
     layer: bot.layer,
+    marker: bot.marker ?? null,
     at: now,
   };
   write([saved, ...bots.filter((b) => b.id !== saved.id)]);

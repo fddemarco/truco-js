@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import type { BotConfig, BotPreset, BotSettings } from "$lib/api/client";
+  import type { BotConfig, BotPreset, BotSettings, Marker } from "$lib/api/client";
   import type { Character } from "$lib/avatar/avatar";
   import {
     CARD_ORDERS,
@@ -13,6 +13,7 @@
   } from "$lib/bots";
   import { t, type MessageKey } from "$lib/i18n.svelte";
   import CharacterPicker from "./CharacterPicker.svelte";
+  import MarkerPicker from "./MarkerPicker.svelte";
 
   interface Props {
     presets: BotPreset[];
@@ -54,6 +55,7 @@
 
   let name = $state(untrack(() => editing?.name ?? ""));
   let character = $state<Character | null>(untrack(() => editing?.character ?? null));
+  let marker = $state<Marker | null>(untrack(() => editing?.marker ?? null));
   let saving = $state(false);
   let message = $state<{ ok: boolean; text: string } | null>(null);
 
@@ -73,6 +75,7 @@
     const error = await onSave({
       name: name.trim(),
       character,
+      marker,
       settings: $state.snapshot(settings),
     });
     saving = false;
@@ -149,6 +152,12 @@
   <div>
     <p class="mb-1 text-sm font-medium">{t("profile.character")}</p>
     <CharacterPicker value={character} allowAny onChange={(c) => (character = c)} />
+  </div>
+
+  <div>
+    <p class="mb-1 text-sm font-medium">{t("markers.title")}</p>
+    <p class="mb-2 text-xs text-slate-600">{t("markers.hint")}</p>
+    <MarkerPicker value={marker} onChange={(m) => (marker = m)} />
   </div>
 
   <details class="rounded-md border border-slate-200 p-3" open={modified || !!editing}>

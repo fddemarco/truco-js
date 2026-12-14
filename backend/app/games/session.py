@@ -25,7 +25,7 @@ import structlog
 
 from app.bots.settings import BotSettings
 from app.bots.strategy import choose_action
-from app.games.characters import Character, draw_team_names
+from app.games.characters import Character, Marker, draw_team_names
 from app.games.schemas import BotState, EventView, GameView
 from app.games.stats import ENVIDO_CANTOS, PartidoLog
 from app.games.views import MAX_EVENTS, build_view, card_model, steps_for
@@ -75,6 +75,7 @@ class Seat:
     # with this seat's token (`bot_state` / `bot_act`) instead of on the server.
     client_bot: str | None = None
     last_seen_ms: int = 0  # the seat's last view or move (presence)
+    marker: Marker | None = None  # a bot's badge (games saved before it have none)
 
     @property
     def joined(self) -> bool:

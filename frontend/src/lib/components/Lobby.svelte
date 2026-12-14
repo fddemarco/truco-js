@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { GameView } from "$lib/api/client";
   import { avatarPortrait } from "$lib/avatar/avatar";
+  import MarkerBadge from "./MarkerBadge.svelte";
   import { t } from "$lib/i18n.svelte";
 
   // The seats of a game: who has joined and is online, the link to share, joining an open
@@ -59,7 +60,10 @@
   <ul class="grid gap-2 sm:grid-cols-2">
     {#each view.seats as s (s.seat)}
       <li class="flex items-center gap-3 rounded-xl bg-black/20 p-2" data-seat={s.seat}>
-        <img src={avatarPortrait(s.character)} alt="" class="h-10 w-10 rounded-full" />
+        <div class="relative shrink-0">
+          <img src={avatarPortrait(s.character)} alt="" class="h-10 w-10 rounded-full" />
+          <MarkerBadge marker={s.marker} class="-top-1.5 -left-1.5 h-5 w-5" />
+        </div>
         <div class="min-w-0 flex-1">
           <p class="truncate font-semibold">
             {s.name}

@@ -3,6 +3,7 @@
   import type { BodySpot, Sena } from "$lib/avatar/avatar";
   import { t } from "$lib/i18n.svelte";
   import Avatar from "./Avatar.svelte";
+  import MarkerBadge from "./MarkerBadge.svelte";
 
   interface Props {
     seat: SeatView;
@@ -37,6 +38,12 @@
   }: Props = $props();
 
   const SIZES = { lg: "w-28", md: "w-20", sm: "w-16" };
+  // A bot's marker on top of its face, top left (the mano / pie icon is elsewhere).
+  const MARKER_SIZES = {
+    lg: "-top-1 -left-1 h-9 w-9",
+    md: "-top-1 -left-1 h-7 w-7",
+    sm: "-top-1 -left-1 h-6 w-6",
+  };
   // Team colors: indigo for team 0, rose for team 1 (as on the scoreboard).
   const RING = ["ring-indigo-400", "ring-rose-400"];
   const out = $derived(seat.in_play && !seat.active);
@@ -118,6 +125,7 @@
       />
     </div>
     {#if role}{@render icon(role)}{/if}
+    <MarkerBadge marker={seat.marker} class={MARKER_SIZES[size]} />
   </button>
   <div
     class="flex max-w-36 items-center gap-1 truncate rounded-full bg-slate-950/70 px-2 py-0.5 text-xs font-semibold text-white shadow"

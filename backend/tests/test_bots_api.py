@@ -85,6 +85,15 @@ def test_update_a_bot(client):
     assert put(bot, {"name": "X"}, bot_id=999) == 404
     assert put(bot, {"character": "nadie"}) == 422
 
+    # The marker: set, kept when not sent, cleared by null, one of the 30.
+    assert put(bot, {"marker": "corona"}) == 200
+    assert put(bot, {"name": "Uno ter"}) == 200
+    got = client.get("/api/bots").json()
+    assert next(b for b in got if b["id"] == bot["id"])["marker"] == "corona"
+    assert put(bot, {"marker": None}) == 200
+    assert next(b for b in client.get("/api/bots").json() if b["id"] == bot["id"])["marker"] is None
+    assert put(bot, {"marker": "nada"}) == 422
+
 
 def test_only_the_creator_changes_or_deletes_a_bot(client):
     settings = BotSettings().model_dump(mode="json")

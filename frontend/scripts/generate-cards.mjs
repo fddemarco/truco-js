@@ -8,12 +8,15 @@
 // static/ui/stats/<key>.svg          medallions for the end-of-partido facts (app/games/stats.py)
 // static/favicon.svg, static/logo.svg
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const STATIC = join(dirname(fileURLToPath(import.meta.url)), "..", "static");
 
+const MARKERS = JSON.parse(
+  readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "src", "lib", "markers.json")),
+);
 const INK = "#2b2b2b";
 const PAPER = "#fbf7ee";
 const GOLD = "#e0b43a";
@@ -205,6 +208,52 @@ ${STAT_GLYPHS[key]}`,
   );
 }
 
+// --- markers: 30 badges that tell bots apart, worn over a bot's picture ----------------------
+// Keys and colours in src/lib/markers.json (the backend keeps the keys too: app/games/markers.py).
+
+const MARK = "#fff7d6";
+const MARKER_GLYPHS = {
+  estrella: `<path d="M16 6.5 l2.6 5.6 6.1 .7 -4.5 4.2 1.2 6 -5.4 -3 -5.4 3 1.2 -6 -4.5 -4.2 6.1 -.7 z" fill="${MARK}"/>`,
+  luna: `<path d="M19.5 7.5 a9 9 0 1 0 5 14.5 a7.2 7.2 0 1 1 -5 -14.5 z" fill="${MARK}"/>`,
+  sol: `<circle cx="16" cy="16" r="4.6" fill="${MARK}"/><g stroke="${MARK}" stroke-width="2" stroke-linecap="round"><line x1="16" y1="6" x2="16" y2="8.5"/><line x1="16" y1="23.5" x2="16" y2="26"/><line x1="6" y1="16" x2="8.5" y2="16"/><line x1="23.5" y1="16" x2="26" y2="16"/><line x1="8.9" y1="8.9" x2="10.7" y2="10.7"/><line x1="21.3" y1="21.3" x2="23.1" y2="23.1"/><line x1="8.9" y1="23.1" x2="10.7" y2="21.3"/><line x1="21.3" y1="10.7" x2="23.1" y2="8.9"/></g>`,
+  corazon: `<path d="M16 25 C9 19.5 6.5 16.5 6.5 12.8 a4.8 4.8 0 0 1 9.5 -1.4 a4.8 4.8 0 0 1 9.5 1.4 C25.5 16.5 23 19.5 16 25 z" fill="${MARK}"/>`,
+  diamante: `<path d="M16 6 l7.5 10 -7.5 10 -7.5 -10 z" fill="${MARK}"/>`,
+  pica: `<path d="M16 6.5 C11 11.5 7.5 14 7.5 17.3 a4 4 0 0 0 7 2.6 l-1.5 4.6 h6 l-1.5 -4.6 a4 4 0 0 0 7 -2.6 C24.5 14 21 11.5 16 6.5 z" fill="${MARK}"/>`,
+  trebol: `<g fill="${MARK}"><circle cx="16" cy="11" r="4"/><circle cx="11" cy="17" r="4"/><circle cx="21" cy="17" r="4"/><path d="M16 15 l2 10 h-4 z"/></g>`,
+  rayo: `<path d="M18.5 5.5 l-9 12 h5.5 l-2 9 9 -12 h-5.5 z" fill="${MARK}"/>`,
+  llama: `<path d="M16 5.5 c1 4.5 6.5 7 6.5 13 a6.5 6.5 0 0 1 -13 0 c0 -3 1.5 -5 3 -6.5 c0 2.5 1 4 2.5 4.5 c-1 -4 -.5 -7.5 1 -11 z" fill="${MARK}"/>`,
+  gota: `<path d="M16 6 c3.5 5 7 8.5 7 12.5 a7 7 0 0 1 -14 0 c0 -4 3.5 -7.5 7 -12.5 z" fill="${MARK}"/>`,
+  hoja: `<path d="M8 24 c0 -10 6 -16 17 -17 c-.5 11 -6.5 17 -17 17 z" fill="${MARK}"/><path d="M8 24 l10 -10" stroke="#00000055" stroke-width="1.4" stroke-linecap="round"/>`,
+  corona: `<path d="M7 21.5 l-1 -11 5.5 4.5 4.5 -7 4.5 7 5.5 -4.5 -1 11 z" fill="${MARK}"/><rect x="7" y="22.5" width="18" height="3" rx="1" fill="${MARK}"/>`,
+  ancla: `<g fill="none" stroke="${MARK}" stroke-width="2.2" stroke-linecap="round"><circle cx="16" cy="8.5" r="2.3"/><line x1="16" y1="10.8" x2="16" y2="25"/><line x1="11.5" y1="14" x2="20.5" y2="14"/><path d="M8.5 18.5 a7.5 7.5 0 0 0 15 0"/></g>`,
+  escudo: `<path d="M16 6 l8.5 3 v6 c0 5.5 -3.8 9 -8.5 11 c-4.7 -2 -8.5 -5.5 -8.5 -11 v-6 z" fill="${MARK}"/>`,
+  llave: `<g fill="none" stroke="${MARK}" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="4"/><line x1="14" y1="14" x2="24.5" y2="24.5"/><line x1="20" y1="20" x2="17.5" y2="22.5"/><line x1="23" y1="23" x2="20.5" y2="25.5"/></g>`,
+  ojo: `<path d="M5.5 16 c5.5 -8 15.5 -8 21 0 c-5.5 8 -15.5 8 -21 0 z" fill="${MARK}"/><circle cx="16" cy="16" r="3.6" fill="#1c1006"/>`,
+  campana: `<path d="M16 6.5 c-4.5 0 -7 3.5 -7 8 v4 l-2 3 h18 l-2 -3 v-4 c0 -4.5 -2.5 -8 -7 -8 z" fill="${MARK}"/><circle cx="16" cy="24.2" r="2.1" fill="${MARK}"/>`,
+  bandera: `<line x1="9" y1="6" x2="9" y2="26" stroke="${MARK}" stroke-width="2.2" stroke-linecap="round"/><path d="M10 7 h14 l-3.5 4.5 3.5 4.5 h-14 z" fill="${MARK}"/>`,
+  diana: `<circle cx="16" cy="16" r="9.5" fill="none" stroke="${MARK}" stroke-width="2.2"/><circle cx="16" cy="16" r="5.3" fill="none" stroke="${MARK}" stroke-width="2.2"/><circle cx="16" cy="16" r="1.8" fill="${MARK}"/>`,
+  triangulo: `<path d="M16 6.5 l10 17.5 h-20 z" fill="${MARK}"/>`,
+  hexagono: `<path d="M16 6 l8.7 5 v10 l-8.7 5 -8.7 -5 v-10 z" fill="${MARK}"/>`,
+  cruz: `<path d="M13 6.5 h6 v6.5 h6.5 v6 h-6.5 v6.5 h-6 v-6.5 h-6.5 v-6 h6.5 z" fill="${MARK}"/>`,
+  ola: `<g fill="none" stroke="${MARK}" stroke-width="2.4" stroke-linecap="round"><path d="M6 12 q2.5 -3 5 0 t5 0 t5 0 t5 0"/><path d="M6 17 q2.5 -3 5 0 t5 0 t5 0 t5 0"/><path d="M6 22 q2.5 -3 5 0 t5 0 t5 0 t5 0"/></g>`,
+  montana: `<path d="M5.5 24.5 l7.5 -13 4 6.5 3 -4.5 6.5 11 z" fill="${MARK}"/>`,
+  arbol: `<path d="M16 5.5 l6 8 h-3 l5 7 h-16 l5 -7 h-3 z" fill="${MARK}"/><rect x="14.5" y="20.5" width="3" height="5" fill="${MARK}"/>`,
+  pez: `<path d="M6.5 16 c4 -6 11 -6.5 15 0 c-4 6.5 -11 6 -15 0 z M21 16 l5 -4.5 v9 z" fill="${MARK}"/><circle cx="11" cy="15" r="1.3" fill="#1c1006"/>`,
+  pajaro: `<path d="M5.5 13 c3.5 -2 7.5 -1 10.5 3 c3 -4 7 -5 10.5 -3 c-4 .5 -7.5 3.5 -10.5 9 c-3 -5.5 -6.5 -8.5 -10.5 -9 z" fill="${MARK}"/>`,
+  herradura: `<path d="M10 8 v8 a6 6 0 0 0 12 0 v-8" fill="none" stroke="${MARK}" stroke-width="4" stroke-linecap="round"/>`,
+  nota: `<path d="M13 21 v-13.5 l11 -2.5 v13" fill="none" stroke="${MARK}" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="10.5" cy="21.5" rx="3.3" ry="2.6" fill="${MARK}"/><ellipse cx="21.5" cy="18.5" rx="3.3" ry="2.6" fill="${MARK}"/>`,
+  flor: `<g fill="${MARK}"><circle cx="16" cy="10" r="3.8"/><circle cx="21.7" cy="14.2" r="3.8"/><circle cx="19.5" cy="21" r="3.8"/><circle cx="12.5" cy="21" r="3.8"/><circle cx="10.3" cy="14.2" r="3.8"/></g><circle cx="16" cy="16" r="2.8" fill="#fcd34d"/>`,
+};
+
+function marker(key, color) {
+  return svg(
+    key,
+    `<circle cx="16" cy="16" r="15" fill="${color}" stroke="${MARK}" stroke-width="1.6"/>
+${MARKER_GLYPHS[key]}`,
+    { width: 32, height: 32, viewBox: "0 0 32 32" },
+  );
+}
+
 // --- write -------------------------------------------------------------------------
 
 function write(path, content) {
@@ -216,7 +265,8 @@ function write(path, content) {
 for (const suit of Object.keys(SUITS)) write(`suits/${suit}.svg`, suitIcon(suit));
 write("ui/fosforo.svg", fosforo());
 write("ui/bot.svg", bot());
+for (const { key, color } of MARKERS) write(`ui/markers/${key}.svg`, marker(key, color));
 for (const key of Object.keys(STAT_GLYPHS)) write(`ui/stats/${key}.svg`, medallion(key));
 write("favicon.svg", favicon());
 write("logo.svg", logo());
-console.log("wrote suit icons, fósforo, bot, stat medallions, favicon and logo");
+console.log("wrote suit icons, fósforo, bot, markers, stat medallions, favicon and logo");

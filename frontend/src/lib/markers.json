@@ -1,0 +1,182 @@
+[
+  {
+    "key": "estrella",
+    "color": "#b45309",
+    "es": "Estrella",
+    "en": "Star"
+  },
+  {
+    "key": "luna",
+    "color": "#1e3a8a",
+    "es": "Luna",
+    "en": "Moon"
+  },
+  {
+    "key": "sol",
+    "color": "#c2410c",
+    "es": "Sol",
+    "en": "Sun"
+  },
+  {
+    "key": "corazon",
+    "color": "#b91c1c",
+    "es": "Corazón",
+    "en": "Heart"
+  },
+  {
+    "key": "diamante",
+    "color": "#0e7490",
+    "es": "Diamante",
+    "en": "Diamond"
+  },
+  {
+    "key": "pica",
+    "color": "#334155",
+    "es": "Pica",
+    "en": "Spade"
+  },
+  {
+    "key": "trebol",
+    "color": "#15803d",
+    "es": "Trébol",
+    "en": "Club"
+  },
+  {
+    "key": "rayo",
+    "color": "#a16207",
+    "es": "Rayo",
+    "en": "Lightning"
+  },
+  {
+    "key": "llama",
+    "color": "#c2410c",
+    "es": "Llama",
+    "en": "Flame"
+  },
+  {
+    "key": "gota",
+    "color": "#1d4ed8",
+    "es": "Gota",
+    "en": "Drop"
+  },
+  {
+    "key": "hoja",
+    "color": "#3f6212",
+    "es": "Hoja",
+    "en": "Leaf"
+  },
+  {
+    "key": "corona",
+    "color": "#7e22ce",
+    "es": "Corona",
+    "en": "Crown"
+  },
+  {
+    "key": "ancla",
+    "color": "#1e40af",
+    "es": "Ancla",
+    "en": "Anchor"
+  },
+  {
+    "key": "escudo",
+    "color": "#166534",
+    "es": "Escudo",
+    "en": "Shield"
+  },
+  {
+    "key": "llave",
+    "color": "#92400e",
+    "es": "Llave",
+    "en": "Key"
+  },
+  {
+    "key": "ojo",
+    "color": "#0f766e",
+    "es": "Ojo",
+    "en": "Eye"
+  },
+  {
+    "key": "campana",
+    "color": "#a16207",
+    "es": "Campana",
+    "en": "Bell"
+  },
+  {
+    "key": "bandera",
+    "color": "#be123c",
+    "es": "Bandera",
+    "en": "Flag"
+  },
+  {
+    "key": "diana",
+    "color": "#b91c1c",
+    "es": "Diana",
+    "en": "Target"
+  },
+  {
+    "key": "triangulo",
+    "color": "#6d28d9",
+    "es": "Triángulo",
+    "en": "Triangle"
+  },
+  {
+    "key": "hexagono",
+    "color": "#0369a1",
+    "es": "Hexágono",
+    "en": "Hexagon"
+  },
+  {
+    "key": "cruz",
+    "color": "#047857",
+    "es": "Cruz",
+    "en": "Cross"
+  },
+  {
+    "key": "ola",
+    "color": "#0e7490",
+    "es": "Ola",
+    "en": "Wave"
+  },
+  {
+    "key": "montana",
+    "color": "#475569",
+    "es": "Montaña",
+    "en": "Mountain"
+  },
+  {
+    "key": "arbol",
+    "color": "#166534",
+    "es": "Árbol",
+    "en": "Tree"
+  },
+  {
+    "key": "pez",
+    "color": "#0369a1",
+    "es": "Pez",
+    "en": "Fish"
+  },
+  {
+    "key": "pajaro",
+    "color": "#9d174d",
+    "es": "Pájaro",
+    "en": "Bird"
+  },
+  {
+    "key": "herradura",
+    "color": "#78350f",
+    "es": "Herradura",
+    "en": "Horseshoe"
+  },
+  {
+    "key": "nota",
+    "color": "#5b21b6",
+    "es": "Nota",
+    "en": "Note"
+  },
+  {
+    "key": "flor",
+    "color": "#be185d",
+    "es": "Flor",
+    "en": "Flower"
+  }
+]
