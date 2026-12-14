@@ -58,6 +58,7 @@ def create_bot(body: BotConfigCreate, session: Session = Depends(get_session)) -
         name=body.name,
         settings=body.settings.model_dump(mode="json"),
         character=body.character,
+        marker=body.marker,
         owner=_digest(token),
     )
     session.add(bot)
@@ -70,7 +71,8 @@ def create_bot(body: BotConfigCreate, session: Session = Depends(get_session)) -
 def update_bot(
     bot_id: int, body: BotConfigUpdate, token: BotToken, session: Session = Depends(get_session)
 ) -> BotConfigRead:
-    """Change a saved bot. Only the fields sent change; `character: null` clears it."""
+    """Change a saved bot. Only the fields sent change; `character: null` and `marker: null`
+    clear them."""
     bot = _owned(session, bot_id, token)
     if body.name is not None:
         _check_name(session, body.name, bot_id)
@@ -79,6 +81,8 @@ def update_bot(
         bot.settings = body.settings.model_dump(mode="json")
     if "character" in body.model_fields_set:
         bot.character = body.character
+    if "marker" in body.model_fields_set:
+        bot.marker = body.marker
     session.add(bot)
     session.commit()
     session.refresh(bot)

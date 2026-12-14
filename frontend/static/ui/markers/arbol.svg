@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img">
+<title>arbol</title>
+<circle cx="16" cy="16" r="15" fill="#166534" stroke="#fff7d6" stroke-width="1.6"/>
+<path d="M16 5.5 l6 8 h-3 l5 7 h-16 l5 -7 h-3 z" fill="#fff7d6"/><rect x="14.5" y="20.5" width="3" height="5" fill="#fff7d6"/>
+</svg>

@@ -8,6 +8,7 @@
     type BotConfig,
     type BotPreset,
     type Format,
+    type Marker,
     type RuleMode,
     type ScoringInfo,
     type SeatSetup,
@@ -15,6 +16,7 @@
   import { avatarPortrait, CHARACTER_NAMES, CHARACTERS, type Character } from "$lib/avatar/avatar";
   import BotManager from "$lib/components/BotManager.svelte";
   import TeamBotBuilder from "$lib/components/TeamBotBuilder.svelte";
+  import MarkerBadge from "$lib/components/MarkerBadge.svelte";
   import MenuList from "$lib/components/MenuList.svelte";
   import MenuRow from "$lib/components/MenuRow.svelte";
   import PageHeader from "$lib/components/PageHeader.svelte";
@@ -192,6 +194,15 @@
     }
     return null;
   }
+  /** The marker a row's bot wears: a saved bot's or a built team bot's. */
+  function markerOf(row: Row): Marker | null {
+    if (row.kind !== "bot") return null;
+    if (row.bot.startsWith("saved:"))
+      return saved.find((b) => `saved:${b.id}` === row.bot)?.marker ?? null;
+    if (teamAllowed && row.bot.startsWith("teamsaved:"))
+      return teamSaved.find((b) => `teamsaved:${b.id}` === row.bot)?.marker ?? null;
+    return null;
+  }
   const teamSeats = $derived(seated.flatMap((r, i) => (teamBotOf(r) ? [i] : [])));
 
   // Leaving strict parejas and redonda: team bots go back to the default preset.
@@ -205,7 +216,10 @@
     const none = { bot_id: null, bot_preset: null, client_bot: null };
     if (row.kind === "human") return { kind: "human", name: row.name, character, ...none };
     const team = teamBotOf(row);
-    if (team) return { kind: "client_bot", name: row.name, character, ...none, client_bot: team };
+    if (team) {
+      const marker = markerOf(row);
+      return { kind: "client_bot", name: row.name, character, ...none, client_bot: team, marker };
+    }
     const [kind, id] = row.bot.split(":");
     if (kind === "rated" && ratedAllowed)
       return { kind: "client_bot", name: row.name, character, ...none, client_bot: id };
@@ -354,6 +368,7 @@
                   title={t("play.bot")}
                   data-testid="seat-bot-{i}"
                 />
+                <MarkerBadge marker={markerOf(row)} class="-top-1.5 -left-1.5 h-6 w-6" />
               {/if}
             </div>
             <select

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img">
+<title>escudo</title>
+<circle cx="16" cy="16" r="15" fill="#166534" stroke="#fff7d6" stroke-width="1.6"/>
+<path d="M16 6 l8.5 3 v6 c0 5.5 -3.8 9 -8.5 11 c-4.7 -2 -8.5 -5.5 -8.5 -11 v-6 z" fill="#fff7d6"/>
+</svg>

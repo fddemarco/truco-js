@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img">
+<title>hexagono</title>
+<circle cx="16" cy="16" r="15" fill="#0369a1" stroke="#fff7d6" stroke-width="1.6"/>
+<path d="M16 6 l8.7 5 v10 l-8.7 5 -8.7 -5 v-10 z" fill="#fff7d6"/>
+</svg>

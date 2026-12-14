@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img">
+<title>triangulo</title>
+<circle cx="16" cy="16" r="15" fill="#6d28d9" stroke="#fff7d6" stroke-width="1.6"/>
+<path d="M16 6.5 l10 17.5 h-20 z" fill="#fff7d6"/>
+</svg>

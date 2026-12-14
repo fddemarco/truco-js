@@ -201,6 +201,7 @@ def seat_view(game: "GameSession", seat: int, contest: Contest | None, now: int)
         number=number_of(seat, len(game.seats)),
         name=s.name,
         character=s.character,
+        marker=s.marker,
         kind=s.kind,
         joined=s.joined,
         online=s.kind == "bot" or (s.joined and now - s.last_seen_ms < ONLINE_MS),

@@ -4,6 +4,7 @@
   import { CHARACTER_NAMES, isCharacter } from "$lib/avatar/avatar";
   import { t, type MessageKey } from "$lib/i18n.svelte";
   import Avatar from "./Avatar.svelte";
+  import MarkerBadge from "./MarkerBadge.svelte";
   import type { BotDraft } from "$lib/bots";
   import BotConfigurator from "./BotConfigurator.svelte";
   import { botToken, forgetBotToken, saveBotToken } from "$lib/botTokens";
@@ -71,9 +72,15 @@
 
   function duplicate(p: BotPreset | BotConfig) {
     const character = "character" in p ? p.character : null;
+    const marker = "marker" in p ? (p.marker ?? null) : null;
     editor = {
       id: null,
-      draft: { name: t("bots.copyOf", { name: p.name }), character, settings: p.settings },
+      draft: {
+        name: t("bots.copyOf", { name: p.name }),
+        character,
+        marker,
+        settings: p.settings,
+      },
     };
   }
 </script>
@@ -112,20 +119,23 @@
       <ul class="grid gap-3 sm:grid-cols-2">
         {#each saved as bot (bot.id)}
           <li class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3">
-            {#if isCharacter(bot.character)}
-              <Avatar
-                character={bot.character}
-                label={CHARACTER_NAMES[bot.character]}
-                class="w-14"
-              />
-            {:else}
-              <div
-                class="flex h-14 w-14 items-center justify-center rounded-full bg-slate-200 text-xl"
-                aria-hidden="true"
-              >
-                ?
-              </div>
-            {/if}
+            <div class="relative shrink-0">
+              {#if isCharacter(bot.character)}
+                <Avatar
+                  character={bot.character}
+                  label={CHARACTER_NAMES[bot.character]}
+                  class="w-14"
+                />
+              {:else}
+                <div
+                  class="flex h-14 w-14 items-center justify-center rounded-full bg-slate-200 text-xl"
+                  aria-hidden="true"
+                >
+                  ?
+                </div>
+              {/if}
+              <MarkerBadge marker={bot.marker} />
+            </div>
             <span class="flex-1 font-semibold">{bot.name}</span>
             {#if owned(bot)}
               <button
@@ -133,7 +143,12 @@
                 onclick={() =>
                   (editor = {
                     id: bot.id,
-                    draft: { name: bot.name, character: bot.character, settings: bot.settings },
+                    draft: {
+                      name: bot.name,
+                      character: bot.character,
+                      marker: bot.marker ?? null,
+                      settings: bot.settings,
+                    },
                   })}>{t("bots.editShort")}</button
               >
               <button class="btn btn-danger" onclick={() => remove(bot)}>{t("bots.delete")}</button>

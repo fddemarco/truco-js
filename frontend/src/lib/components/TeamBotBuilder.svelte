@@ -1,6 +1,9 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import type { Marker } from "$lib/api/client";
   import { i18n, t } from "$lib/i18n.svelte";
+  import MarkerBadge from "./MarkerBadge.svelte";
+  import MarkerPicker from "./MarkerPicker.svelte";
   import {
     daysLeft,
     DEFAULT_CORE,
@@ -19,7 +22,13 @@
   let { onChange }: { onChange?: () => void } = $props();
 
   let saved = $state<SavedTeamBot[]>([]);
-  let editor = $state<{ id?: string; name: string; core: string; layer: string } | null>(null);
+  let editor = $state<{
+    id?: string;
+    name: string;
+    core: string;
+    layer: string;
+    marker: Marker | null;
+  } | null>(null);
   const core = $derived(TEAM_CORES.find((c) => c.key === editor?.core));
   const layer = $derived(TEAM_LAYERS.find((l) => l.key === editor?.layer));
 
@@ -56,7 +65,8 @@
     {#if !editor}
       <button
         class="btn btn-primary shrink-0"
-        onclick={() => (editor = { name: "", core: DEFAULT_CORE, layer: DEFAULT_LAYER })}
+        onclick={() =>
+          (editor = { name: "", core: DEFAULT_CORE, layer: DEFAULT_LAYER, marker: null })}
       >
         + {t("bots.new")}
       </button>
@@ -99,6 +109,11 @@
         {#if layer}<span class="mt-1 block text-xs text-slate-600">{layer.hint[i18n.locale]}</span
           >{/if}
       </label>
+      <div class="text-sm">
+        <p class="mb-1 font-semibold">{t("markers.title")}</p>
+        <p class="mb-2 text-xs text-slate-600">{t("markers.hint")}</p>
+        <MarkerPicker value={editor.marker} onChange={(m) => editor && (editor.marker = m)} />
+      </div>
       <div class="flex gap-2">
         <button class="btn btn-primary" type="submit">{t("bots.save")}</button>
         <button class="btn" type="button" onclick={() => (editor = null)}>{t("bots.cancel")}</button
@@ -112,25 +127,37 @@
     {#if saved.length}
       <ul class="grid gap-3 sm:grid-cols-2">
         {#each saved as bot (bot.id)}
-          <li class="space-y-2 rounded-xl border border-slate-200 bg-white p-3">
-            <div>
-              <p class="font-semibold">{bot.name}</p>
-              <p class="text-xs text-slate-600">{nameFor(bot.core, bot.layer)}</p>
-              <p class="text-xs text-slate-500">
-                {t("teamBots.expires", { days: daysLeft(bot) })}
-              </p>
+          <li class="flex gap-3 rounded-xl border border-slate-200 bg-white p-3">
+            <!-- a team bot's picture: the bot badge, with its marker on top -->
+            <div class="relative h-14 w-14 shrink-0">
+              <img src="/ui/bot.svg" alt="" class="h-14 w-14" />
+              <MarkerBadge marker={bot.marker} />
             </div>
-            <div class="flex gap-2">
-              <button
-                class="btn"
-                type="button"
-                onclick={() =>
-                  (editor = { id: bot.id, name: bot.name, core: bot.core, layer: bot.layer })}
-                >{t("teamBots.edit")}</button
-              >
-              <button class="btn" type="button" onclick={() => remove(bot)}
-                >{t("bots.delete")}</button
-              >
+            <div class="min-w-0 flex-1 space-y-2">
+              <div>
+                <p class="font-semibold">{bot.name}</p>
+                <p class="text-xs text-slate-600">{nameFor(bot.core, bot.layer)}</p>
+                <p class="text-xs text-slate-500">
+                  {t("teamBots.expires", { days: daysLeft(bot) })}
+                </p>
+              </div>
+              <div class="flex gap-2">
+                <button
+                  class="btn"
+                  type="button"
+                  onclick={() =>
+                    (editor = {
+                      id: bot.id,
+                      name: bot.name,
+                      core: bot.core,
+                      layer: bot.layer,
+                      marker: bot.marker ?? null,
+                    })}>{t("teamBots.edit")}</button
+                >
+                <button class="btn" type="button" onclick={() => remove(bot)}
+                  >{t("bots.delete")}</button
+                >
+              </div>
             </div>
           </li>
         {/each}

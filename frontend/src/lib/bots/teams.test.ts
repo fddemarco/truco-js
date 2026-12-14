@@ -58,6 +58,13 @@ describe("team bots at the table", () => {
       JSON.stringify([{ id: "x", name: "x", core: "sheriff", layer: "oracle", at: now }]),
     );
     expect(loadTeamBots(now)).toEqual([]);
+    // An unknown marker makes the entry invalid; a known one is kept.
+    const at = now;
+    const entry = { id: "y", name: "y", core: "sheriff", layer: "live", at };
+    localStorage.setItem("teamBots", JSON.stringify([{ ...entry, marker: "nope" }]));
+    expect(loadTeamBots(now)).toEqual([]);
+    localStorage.setItem("teamBots", JSON.stringify([{ ...entry, marker: "sol" }]));
+    expect(loadTeamBots(now)[0].marker).toBe("sol");
     localStorage.setItem("teamBots", "not json");
     expect(loadTeamBots(now)).toEqual([]);
   });

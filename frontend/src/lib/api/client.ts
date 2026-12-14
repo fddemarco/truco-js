@@ -62,6 +62,7 @@ export function errorMessage(error: unknown): string {
 export type BotSettings = Schemas["BotSettings-Output"];
 export type BotPreset = Schemas["BotPreset"];
 export type BotConfig = Schemas["BotConfigRead"];
+export type Marker = Schemas["Marker"];
 export type CardOrder = Schemas["CardOrder"];
 export type Policy = Schemas["Policy"];
 export type EnvidoCall = Schemas["EnvidoCall"];

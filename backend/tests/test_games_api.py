@@ -339,6 +339,28 @@ def test_saved_bots_keep_their_name_and_character(client):
     assert (seat["name"], seat["character"]) == ("Doña Rosa", "novato")
 
 
+def test_bots_wear_their_marker_and_humans_none(client):
+    """A saved bot brings its marker; a seat's own marker wins; presets and client bots wear
+    the one their seat asks for, and a human's is ignored."""
+    settings = BotSettings().model_dump(mode="json")
+    bot = client.post(
+        "/api/bots", json={"name": "Marcado", "settings": settings, "marker": "ancla"}
+    ).json()
+    assert bot["marker"] == "ancla"
+    seats = [
+        {**HUMAN, "marker": "sol"},
+        {"kind": "bot", "bot_id": bot["id"]},
+        {"kind": "bot", "bot_id": bot["id"], "marker": "luna"},
+        {**BOT, "marker": "flor"},
+        BOT,
+        BOT,
+    ]
+    markers = [s["marker"] for s in view(client, create(client, seats))["seats"]]
+    assert markers == [None, "ancla", "luna", "flor", None, None]
+    bad = client.post("/api/games", json={"seats": [HUMAN, {**BOT, "marker": "nope"}]})
+    assert bad.status_code == 422
+
+
 def test_team_names_are_drawn_or_given(client):
     drawn = view(client, create(client, [HUMAN] + [BOT] * 5))["team_names"]
     assert len(drawn) == 2 and drawn[0] != drawn[1]
