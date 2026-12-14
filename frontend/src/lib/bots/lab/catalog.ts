@@ -5,7 +5,35 @@ import { fileURLToPath } from "node:url";
 import { PRESETS, type BotSpec } from "../bots/index.ts";
 import * as champions from "./champions.ts";
 
-export const BASELINES: BotSpec[] = [{ family: "random", name: "random" }, ...PRESETS];
+/**
+ * The fixed part of every pool: random moves, the server's presets, and bots that punish
+ * what the presets let through (note 0001: the presets fold too often, so a bluffer looks
+ * stronger than it is).
+ */
+export const BASELINES: BotSpec[] = [
+  { family: "random", name: "random" },
+  ...PRESETS,
+  {
+    family: "threshold",
+    name: "caller",
+    params: {
+      card_order: "cheapest_winner",
+      envido_accept_threshold: 20,
+      truco_accept_threshold: 1,
+    },
+  },
+  {
+    family: "threshold",
+    name: "sheriff",
+    params: {
+      card_order: "cheapest_winner",
+      envido_accept_threshold: 24,
+      envido_raise_threshold: 30,
+      truco_accept_threshold: 4,
+      truco_raise_threshold: 13,
+    },
+  },
+];
 /** Saved bots: `notebook/bots/<name>.json`, named by their file. */
 export const SAVED = fileURLToPath(new URL("../notebook/bots/", import.meta.url));
 
