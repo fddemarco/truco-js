@@ -515,7 +515,9 @@ class Contest:
 
     def _signal(self, seat: int, sena: Sena) -> None:
         """Each teammate across the table notices the seña with probability p, each rival across
-        it with probability q. In a duelo the rival is the only observer."""
+        it with probability q, and whoever notices it misreads it as one of the other señas with
+        probability e (a transmission error; no draw when e is 0). In a duelo the rival is the
+        only observer."""
         self._signalled = True
         ronda, n = len(self.results), self.config.players
         for observer in self.seats:
@@ -526,7 +528,12 @@ class Contest:
             same_team = team_of(observer) == team_of(seat)
             chance = self.config.sena_notice_p if same_team else self.config.sena_leak_q
             if self.rng.random() < chance:
-                self._seen.setdefault(observer, []).append(SenaSeen(seat, sena, ronda))
+                read = sena
+                error = self.config.sena_error_e
+                if error > 0 and self.rng.random() < error:
+                    others = [s for s in Sena if s != sena]
+                    read = others[self.rng.randrange(len(others))]
+                self._seen.setdefault(observer, []).append(SenaSeen(seat, read, ronda))
 
     # --- interactive mode ---------------------------------------------------------------
 

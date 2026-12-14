@@ -10,7 +10,8 @@
  * tantos, said in turn from the mano (11.4-11.6); only the team holding the truco raises
  * (12.1). One player going to the mazo is not the team's answer (8.5); "nos vamos al mazo"
  * takes the whole team out. A seña is a free move, once per turn: each partner across the
- * table notices it with chance `noticeP`, each rival across it with `leakQ` (14.4).
+ * table notices it with chance `noticeP`, each rival across it with `leakQ` (14.4), and whoever
+ * notices it misreads it as one of the other seven with chance `errorE` (a transmission error).
  *
  * Like `Duel`, everything lives in typed arrays allocated once: `copyFrom` is a cheap snapshot.
  */
@@ -67,6 +68,7 @@ export class Mesa {
   mano = 0;
   noticeP = 0.8;
   leakQ = 0.15;
+  errorE = 0;
   /** Señas: who notices is drawn from this, unless `forceSeen` (a seat bitmask) is set. */
   rng: Rng | null = null;
   forceSeen = -1;
@@ -174,6 +176,7 @@ export class Mesa {
     this.mano = o.mano;
     this.noticeP = o.noticeP;
     this.leakQ = o.leakQ;
+    this.errorE = o.errorE;
     this.rng = o.rng;
     this.forceSeen = o.forceSeen;
     this.dealt.set(o.dealt);
@@ -361,7 +364,9 @@ export class Mesa {
         const k = this.nSeen++;
         this.seenBy[k] = o;
         this.seenSeat[k] = seat;
-        this.seenSena[k] = sena;
+        // A misread: one of the other señas. No draw when errorE is 0, as in the engine.
+        const misread = this.errorE > 0 && this.forceSeen < 0 && this.rng!.next() < this.errorE;
+        this.seenSena[k] = misread ? (sena + 1 + this.rng!.int(SENAS - 1)) % SENAS : sena;
         this.seenRonda[k] = this.rondas;
       }
     }

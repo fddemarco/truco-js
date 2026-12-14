@@ -6,14 +6,19 @@
  * Everyone else's unplayed cards are hidden (-1), so a team bot can't cheat; what it knows of
  * its partners' hands comes from señas, and its rivals may have seen the same señas (14.4).
  *
- * Families:
- * - `team-random`: any legal move but señas.
- * - `team-local`: the server's local strategy (`backend/app/bots/strategy.py`) on its own
- *   cards, with the threshold settings (`threshold.ts`); never signals, ignores señas.
- * - `socio`: a partner. Signals its best card (and "buen envido") once per mano, reads its
- *   partners' señas into the team's strength for the truco and the envido, plays low when a
- *   partner already wins the ronda, and reads rivals' leaked señas too. Its params switch each
- *   part on or off, so experiments can measure what coordination is worth and what it leaks.
+ * A team bot is two decoupled parts (`compose`):
+ * - a **core** strategy (`TeamCore`): how it sings, answers and picks a card from a strength.
+ *   `team-random` (any legal move) and `team-local` (the server's local strategy,
+ *   `backend/app/bots/strategy.py`, with the threshold settings of `threshold.ts`).
+ * - a **seña layer** (`SenaLayer`): what it signals (honest, mute, or lying), how it folds the
+ *   señas it noticed into the strength the core plays on (partners' cards and tantos, rivals'
+ *   leaks), and when it overrides the core's card for the team (cover, lean on a partner).
+ * Any core takes any layer, so every strategy can answer señas the same way, and a seña
+ * policy is measured on its own: `TEAM_BOTS` names them `<core>@<layer>`.
+ *
+ * Families: `team-random` and `team-local` (core alone, the `alone` layer), and `composed`
+ * (`params.core`, `params.layer` and the params of both). `socio` is `team-local` thresholds
+ * with the `socio` layer.
  */
 
 import * as A from "../sim/actions.ts";
@@ -199,17 +204,35 @@ function anyLegal(obs: TeamObservation, rng: Rng, avoid: (a: number) => boolean)
   return n ? ok[rng.int(n)] : obs.legal[0];
 }
 
-// --- team-random ----------------------------------------------------------------------------
+// --- cores ----------------------------------------------------------------------------------
 
-registerTeam("team-random", () => ({
-  name: "team-random",
+/** What the seña layer tells the core: the team's strength as this seat knows it. */
+export type Beliefs = {
+  /** The truco rank to play on: mine, or a partner's shown card still in hand. */
+  best: number;
+  /** The tanto to play the envido on. */
+  tanto: number;
+};
+
+/** A core strategy: picks a move on `beliefs`; `card()` is the card it would play, after the
+ * layer had its say (a core may ignore both). */
+export interface TeamCore {
+  act(obs: TeamObservation, rng: Rng, beliefs: Beliefs, card: () => number): number;
+}
+
+type CoreFactory = (params: Params) => TeamCore;
+const CORES = new Map<string, CoreFactory>();
+
+export function registerCore(name: string, make: CoreFactory): void {
+  CORES.set(name, make);
+}
+
+registerCore("team-random", () => ({
   act: (obs, rng) => anyLegal(obs, rng, isSena),
 }));
 
-// --- team-local: the server's strategy, alone ------------------------------------------------
-
-/** The local strategy's decision with the team's strength folded in: `best` is the truco rank
- * it plays on, `tanto` the envido it plays on, `card` how it picks a card. */
+/** The local strategy's decision on the team's strength: `best` is the truco rank it plays on,
+ * `tanto` the envido it plays on, `card` how it picks a card. */
 function local(
   obs: TeamObservation,
   s: Settings,
@@ -277,20 +300,30 @@ function myBest(obs: TeamObservation): number {
   return best;
 }
 
-registerTeam("team-local", (params) => {
+registerCore("team-local", (params) => {
   const s = settingsOf(params);
   return {
-    name: "team-local",
-    act(obs, rng) {
-      const a = local(obs, s, rng, myBest(obs), obs.myTanto(), () => localCard(obs, s, rng));
-      return obs.isLegal(a) ? a : anyLegal(obs, rng, isSena);
-    },
+    act: (obs, rng, b, card) =>
+      local(obs, s, rng, b.best, b.tanto, () => {
+        const c = card();
+        return c >= 0 ? c : localCard(obs, s, rng);
+      }),
   };
 });
 
-// --- socio: a partner -----------------------------------------------------------------------
+// --- the seña layer ---------------------------------------------------------------------------
 
-export type SocioParams = {
+/** How a seat uses señas, whatever its core: send, read into beliefs, and steer the card. */
+export interface SenaLayer {
+  /** A seña to make now (`SENA + i`), or -1. */
+  send(obs: TeamObservation, rng: Rng): number;
+  /** The team's strength for the core, from my cards and the señas I noticed. */
+  beliefs(obs: TeamObservation): Beliefs;
+  /** A card the team needs played (cover, lean on a partner), or -1 to leave it to the core. */
+  card(obs: TeamObservation): number;
+}
+
+export type LayerParams = {
   /** Signal my best card (and buen envido) to my partners. */
   signal: number;
   /** Read my partners' señas into the team's strength. */
@@ -299,59 +332,80 @@ export type SocioParams = {
   spy: number;
   /** Play low when a partner already wins the ronda and no rival is left to beat it. */
   cover: number;
+  /** Play low when a partner still to play this ronda showed a card that beats the table. */
+  lean: number;
+  /** With a hand below `signal_rank`, show a brava I don't hold with this chance (to fool
+   * spying rivals; partners are fooled too). */
+  lie: number;
   /** Signal only cards of this rank or more (11 = the bravas). */
   signal_rank: number;
   /** Buen envido from this tanto. */
   signal_tanto: number;
+  /** Lean only on a shown card of this rank or more. */
+  lean_rank: number;
 };
 
-export const SOCIO_DEFAULTS: SocioParams = {
+export const LAYER_DEFAULTS: LayerParams = {
   signal: 1,
   read: 1,
   spy: 1,
   cover: 1,
+  lean: 0,
+  lie: 0,
   signal_rank: 10,
   signal_tanto: 28,
+  lean_rank: 12,
+};
+
+/** Named seña layers: `<core>@<layer>`; params given to a bot override them. */
+export const LAYERS: Record<string, Partial<LayerParams>> = {
+  alone: { signal: 0, read: 0, spy: 0, cover: 0 },
+  socio: {},
+  mute: { signal: 0 },
+  deaf: { read: 0 },
+  blind: { spy: 0 },
+  nocover: { cover: 0 },
+  lean: { lean: 1 },
+  liar: { lie: 0.5 },
+  "lean-liar": { lean: 1, lie: 0.5 },
 };
 
 /** The seña for a card: by rank (ancho de espadas ... ancho falso), else -1. */
 function senaFor(card: number): number {
   const r = RANK[card];
-  if (r === 14) return 0;
-  if (r === 13) return 1;
-  if (r === 12) return 2;
-  if (r === 11) return 3;
-  if (r === 10) return 4;
-  if (r === 9) return 5;
-  if (r === 8) return 6;
+  if (r >= 8 && r <= 14) return 14 - r;
   return -1;
 }
 
-registerTeam("socio", (params) => {
-  const s = settingsOf(params);
-  const p: SocioParams = { ...SOCIO_DEFAULTS, ...(params as Partial<SocioParams>) };
+function signalledThisMano(m: Mesa, seat: number): boolean {
+  for (let i = 0; i < m.logLen; i++) {
+    if (m.log[i] >> 6 === seat && isSena(m.log[i] & 63)) return true;
+  }
+  return false;
+}
+
+export function senaLayer(params: Params): SenaLayer {
+  const p: LayerParams = { ...LAYER_DEFAULTS, ...(params as Partial<LayerParams>) };
   return {
-    name: "socio",
-    act(obs, rng) {
+    send(obs, rng) {
+      const m = obs.m;
+      if (!p.signal || m.signalled || signalledThisMano(m, obs.seat)) return -1;
+      // Once per mano: my best card worth showing, then buen envido while it matters.
+      const n = sorted(obs);
+      if (n && RANK[cards[n - 1]] >= p.signal_rank) {
+        const sena = senaFor(cards[n - 1]);
+        if (sena >= 0 && obs.isLegal(SENA + sena)) return SENA + sena;
+      } else if (p.lie > 0 && n && rng.next() < p.lie) {
+        const fake = rng.int(4); // one of the four bravas
+        if (obs.isLegal(SENA + fake)) return SENA + fake;
+      }
+      if (m.envidoOpen() && obs.myTanto() >= p.signal_tanto && obs.isLegal(SENA + BUEN_ENVIDO))
+        return SENA + BUEN_ENVIDO;
+      return -1;
+    },
+    beliefs(obs) {
       const m = obs.m;
       const seat = obs.seat;
-      // Señas: once per mano, my best card worth showing, then buen envido while it matters.
-      if (p.signal && !m.signalled) {
-        let signalled = false;
-        for (let i = 0; i < m.logLen; i++) {
-          if (m.log[i] >> 6 === seat && isSena(m.log[i] & 63)) signalled = true;
-        }
-        if (!signalled) {
-          const n = sorted(obs);
-          if (n && RANK[cards[n - 1]] >= p.signal_rank) {
-            const sena = senaFor(cards[n - 1]);
-            if (sena >= 0 && obs.isLegal(SENA + sena)) return SENA + sena;
-          }
-          if (m.envidoOpen() && obs.myTanto() >= p.signal_tanto && obs.isLegal(SENA + BUEN_ENVIDO))
-            return SENA + BUEN_ENVIDO;
-        }
-      }
-      // The team's strength: my best card and what my partners showed and still hold.
       let best = myBest(obs);
       let tanto = obs.myTanto();
       let rivalBest = 0;
@@ -367,17 +421,57 @@ registerTeam("socio", (params) => {
       }
       // A rival known to hold a better card than ours: answer as if one step weaker.
       if (p.spy && rivalBest > best) best = Math.max(1, best - 2);
-      const card = (): number => {
-        const n = sorted(obs);
-        if (n === 0) return obs.legal[0];
-        const { rank, mine } = tableBest(m, obs.team);
-        const [, rivalsLeft] = stillToPlay(m, seat);
-        if (p.cover && mine && rivalsLeft === 0) return cards[0]; // the ronda is ours
-        if (p.cover && mine && rank >= 12) return cards[0]; // a brava holds it: save mine
-        return localCard(obs, s, rng);
-      };
-      const a = local(obs, s, rng, best, tanto, card);
+      return { best, tanto };
+    },
+    card(obs) {
+      const m = obs.m;
+      const n = sorted(obs);
+      if (n === 0) return -1;
+      const { rank, mine } = tableBest(m, obs.team);
+      const [, rivalsLeft] = stillToPlay(m, obs.seat);
+      if (p.cover && mine && rivalsLeft === 0) return cards[0]; // the ronda is ours
+      if (p.cover && mine && rank >= 12) return cards[0]; // a brava holds it: save mine
+      if (p.lean && partnerWillBeat(obs, Math.max(rank + 1, p.lean_rank))) return cards[0];
+      return -1;
+    },
+  };
+}
+
+/** Whether a partner still to play this ronda showed a card of `rank` or more, unplayed. */
+function partnerWillBeat(obs: TeamObservation, rank: number): boolean {
+  const m = obs.m;
+  for (let k = 1; k < m.players; k++) {
+    const o = (obs.seat + k) % m.players;
+    if ((o & 1) !== obs.team || !m.isActive(o) || (m.rondaMask & (1 << o)) !== 0) continue;
+    const shown = obs.shownRank(o);
+    if (shown >= rank && !obs.playedRank(o, shown)) return true;
+  }
+  return false;
+}
+
+/** A team bot from a core and a seña layer. */
+export function compose(core: TeamCore, layer: SenaLayer, name = "team"): TeamBot {
+  return {
+    name,
+    act(obs, rng) {
+      const sena = layer.send(obs, rng);
+      if (sena >= 0) return sena;
+      const a = core.act(obs, rng, layer.beliefs(obs), () => layer.card(obs));
       return obs.isLegal(a) ? a : anyLegal(obs, rng, isSena);
     },
   };
-});
+}
+
+function composed(core: string, layer: string, params: Params): TeamBot {
+  const make = CORES.get(core);
+  if (!make) throw new Error(`unknown team core: ${core}`);
+  if (!(layer in LAYERS)) throw new Error(`unknown seña layer: ${layer}`);
+  return compose(make(params), senaLayer({ ...(LAYERS[layer] as Params), ...params }), core);
+}
+
+registerTeam("composed", (params) =>
+  composed(String(params.core ?? "team-local"), String(params.layer ?? "socio"), params),
+);
+registerTeam("team-random", (params) => composed("team-random", "alone", params));
+registerTeam("team-local", (params) => composed("team-local", "alone", params));
+registerTeam("socio", (params) => composed("team-local", "socio", params));

@@ -44,6 +44,7 @@ class GameConfig:
     mode: RuleMode = RuleMode.STRICT
     sena_notice_p: float = 0.8  # strict: chance that each teammate notices a seña
     sena_leak_q: float = 0.15  # strict: chance that each rival detects it
+    sena_error_e: float = 0.0  # strict: chance that an observer misreads it as another seña
     scoring: Scoring = REGLAMENTO  # partido length and canto points (both modes)
     format: Format = Format.REGLAMENTO
 
