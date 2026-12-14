@@ -2,7 +2,10 @@
 import { describe, expect, it } from "vitest";
 import {
   buildTeam,
-  LAYERS,
+  CODES,
+  cliqueLayer,
+  layerNames,
+  oracleLayer,
   senaLayer,
   observeTeam,
   TeamObservation,
@@ -52,7 +55,7 @@ describe("team bots", () => {
   it("only play legal moves, in both formats", () => {
     for (const players of [4, 6]) {
       const composed = ["team-random", "local-sheriff"].flatMap((core) =>
-        Object.keys(LAYERS).map((layer) => `${core}@${layer}`),
+        layerNames().map((layer) => `${core}@${layer}`),
       );
       for (const name of [...Object.keys(TEAM_BOTS), ...composed]) {
         const bot = buildTeam(resolveTeam(name));
@@ -178,6 +181,74 @@ describe("team bots", () => {
     expect(senaLayer({ lean: 0 }).card(obs)).toBe(-1); // left to the core
     expect(senaLayer({ lean: 1, read: 0 }).beliefs(obs).best).toBeLessThan(14);
     expect(senaLayer({ lean: 1 }).beliefs(obs).best).toBe(14);
+  });
+
+  it("speaks a private code: partners decode it, spies read the official meaning", () => {
+    for (const code of CODES.slice(1)) {
+      const c = code!;
+      expect([...c.encode].sort()).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+      c.encode.forEach((face, meaning) => expect(c.decode[face]).toBe(meaning));
+    }
+    // Seat 0 holds the ancho de espadas; the trickster shows it with the ancho falso's face.
+    const strong = [
+      [c(1, "espada"), c(4, "oro"), c(5, "oro")],
+      [c(3, "copa"), c(6, "copa"), c(4, "copa")],
+      [c(7, "oro"), c(4, "basto"), c(5, "basto")],
+      [c(1, "basto"), c(6, "oro"), c(12, "copa")],
+    ];
+    let m = mano(strong);
+    const face = act("local-sheriff@trickster", m);
+    expect(face).toBe(SENA + 6);
+    m.apply(face);
+    const partner = observeTeam(m, 2, new TeamObservation());
+    const rival = observeTeam(m, 3, new TeamObservation());
+    expect(partner.shownRank(0, CODES[2])).toBe(14);
+    expect(rival.shownRank(0)).toBe(8); // the spy sees an ancho falso
+    // A weak hand: the spy sees the ancho de espadas, the partner reads "nothing".
+    m = mano([
+      [c(4, "oro"), c(5, "copa"), c(6, "basto")],
+      [c(3, "copa"), c(6, "copa"), c(4, "copa")],
+      [c(1, "espada"), c(4, "basto"), c(5, "basto")],
+      [c(1, "basto"), c(6, "oro"), c(12, "copa")],
+    ]);
+    m.apply(act("local-sheriff@trickster", m));
+    expect(observeTeam(m, 3, new TeamObservation()).shownRank(0)).toBe(14);
+    expect(observeTeam(m, 2, new TeamObservation()).shownRank(0, CODES[2])).toBe(0);
+  });
+
+  it("the clique oracle sees its partners' cards, never the rivals'", () => {
+    const m = mano([
+      [c(4, "oro"), c(5, "copa"), c(6, "basto")],
+      [c(3, "copa"), c(6, "copa"), c(4, "copa")],
+      [c(1, "espada"), c(7, "espada"), c(5, "espada")],
+      [c(1, "basto"), c(6, "oro"), c(12, "copa")],
+    ]);
+    const obs = observeTeam(m, 0, new TeamObservation());
+    expect([...obs.mateHand.slice(6, 9)]).toEqual([c(1, "espada"), c(7, "espada"), c(5, "espada")]);
+    expect([...obs.mateHand.slice(3, 6)]).toEqual([-1, -1, -1]); // a rival
+    expect([...obs.mateHand.slice(9, 12)]).toEqual([-1, -1, -1]);
+    const b = oracleLayer({}).beliefs(obs);
+    expect(b.best).toBe(14); // the partner's ancho de espadas
+    expect(b.tanto).toBe(32); // the partner's 7 + 5 de espadas
+    expect(oracleLayer({}).send(obs, new Rng(1))).toBe(-1); // nothing to leak
+  });
+
+  it("the clique says its best card and tanto in code, and partners read it", () => {
+    const m = mano([
+      [c(1, "espada"), c(7, "espada"), c(5, "espada")],
+      [c(3, "copa"), c(6, "copa"), c(4, "copa")],
+      [c(4, "oro"), c(5, "copa"), c(6, "basto")],
+      [c(1, "basto"), c(6, "oro"), c(12, "copa")],
+    ]);
+    const sena = cliqueLayer({}).send(observeTeam(m, 0, new TeamObservation()), new Rng(1));
+    expect(sena).toBe(SENA + 7 - (0 * 2 + 1)); // class 0 (13-14), tanto 28+, reversed face
+    m.apply(sena);
+    const partner = observeTeam(m, 2, new TeamObservation());
+    const b = cliqueLayer({}).beliefs(partner);
+    expect(b.best).toBe(13); // the class's lower bound
+    expect(b.tanto).toBe(30);
+    // Once per ronda.
+    expect(cliqueLayer({}).send(observeTeam(m, 0, new TeamObservation()), new Rng(1))).toBe(-1);
   });
 
   it("sweeps transmission error by leak and restores the table", () => {
