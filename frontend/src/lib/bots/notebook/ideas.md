@@ -15,5 +15,6 @@ Each says what it changes, why we expect it to help, and how we'd see it.
 - [ ] P2 A rollout rival that answers like the opponent in front of it: fit its accept and bluff rates online (note 0006).
 - [ ] P2 Model the opponent: weight the sampled deals by each opponent's own past moves, not the champion's (caller -5.1% in note 0005).
 - [x] P2 PIMC samples vs time (notes 0007, 0008): 32 loses 0.9%, 512 gains +0.7% +/- 0.8 at 3x the time; keep 128.
-- [ ] P1 PIMC with the v2 odds bot (odds2-pool-1) in the rollouts: a better rival model inside the search (notes 0006, 0011).
+- [-] P1 PIMC with the v2 odds bot (odds2-pool-1) in the rollouts (notes 0012, 0013: searching cantos -11.7%, cards only +0.7% +/- 0.5 at 450x the time).
 - [ ] P2 Rebuild tables2 with odds2-pool-1 in the pool and retune (an iteration of the table/bot loop); watch held-out ahorrativo, which lost 5.5% in note 0011.
+- [ ] P2 Pick the search by the rival: card search wins 3-8% against strong bots and loses ~4% against simple ones (note 0013); a cheap read of the rival's style (how often it sings, calls, folds) could switch it on.
