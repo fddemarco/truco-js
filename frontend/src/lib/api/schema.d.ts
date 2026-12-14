@@ -106,7 +106,8 @@ export interface paths {
     get?: never;
     /**
      * Update Bot
-     * @description Change a saved bot. Only the fields sent change; `character: null` and `marker: null` clear them.
+     * @description Change a saved bot. Only the fields sent change; `character: null` and `marker: null`
+     *     clear them.
      */
     put: operations["update_bot_api_bots__bot_id__put"];
     post?: never;
