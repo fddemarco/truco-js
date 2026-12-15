@@ -5,7 +5,7 @@ import { svelteTesting } from "@testing-library/svelte/vite";
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { defineConfig } from "vite";
+import { defineConfig, searchForWorkspaceRoot } from "vite";
 
 // The art's version, appended to its URLs (src/lib/art.ts): a hash of every file in
 // static/avatars and static/cards, so new art gets new URLs past the year-long cache.
@@ -27,6 +27,8 @@ export default defineConfig(({ mode }) => ({
   // The camera's face worker is a module worker (MediaPipe's ES module loader).
   worker: { format: "es" },
   server: {
+    // The offline table's worker bundles the backend's game code (src/lib/local/worker.ts).
+    fs: { allow: [searchForWorkspaceRoot(process.cwd()), "../backend/app"] },
     // `make dev` runs the API on API_PORT; `vercel dev` starts it on a random port and
     // hands it over through the frontend's service binding (vercel.json).
     proxy: {

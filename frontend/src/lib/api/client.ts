@@ -1,10 +1,33 @@
 import createClient from "openapi-fetch";
 import { access, isAccessRefusal } from "$lib/access.svelte";
+import { isLocalRequest, localTable } from "$lib/local/server";
 import { log, requestId } from "$lib/log";
 import type { components, paths } from "./schema";
 
-/** Typed client for the FastAPI backend. Regenerate types with `make gen-api`. */
-export const api = createClient<paths>({ baseUrl: "" });
+/**
+ * Typed client for the FastAPI backend. Regenerate types with `make gen-api`. Offline games
+ * (ids `local.…`) are answered in this browser by the same game code ($lib/local/server).
+ */
+export const api = createClient<paths>({ baseUrl: "", fetch: route });
+
+/** Reads the offline table can answer too, when the server can't be reached. */
+const OFFLINE_READS = new Set(["/api/bots/presets", "/api/games/scoring"]);
+
+async function route(request: Request): Promise<Response> {
+  if (isLocalRequest(request)) return localTable.fetch(request);
+  const fallback = request.method === "GET" && OFFLINE_READS.has(new URL(request.url).pathname);
+  // The body can be read once: keep a copy for the offline table.
+  const copy = fallback ? request.clone() : null;
+  try {
+    return await globalThis.fetch(request);
+  } catch (err) {
+    if (copy) return localTable.fetch(copy);
+    throw err;
+  }
+}
+
+/** Send one request to this browser's offline table instead (e.g. to create a game there). */
+export const offline = { fetch: (request: Request) => localTable.fetch(request) };
 
 // Tracing: each call carries its own X-Request-ID, which the backend binds to every line it
 // logs for the request, and the call is logged here with the same id.

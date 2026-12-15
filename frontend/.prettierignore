@@ -3,3 +3,4 @@ build
 .svelte-kit
 pnpm-lock.yaml
 openapi.json
+static/pyodide/
