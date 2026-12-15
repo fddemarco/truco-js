@@ -1,81 +1,125 @@
 """The database: SQLite locally (DATA_DIR/app.sqlite), Postgres when DATABASE_URL is set (on
 Vercel). Saved bots and running games (see app/models.py).
 
-Tables are created the first time the engine is used, not in the app lifespan: serverless
-runtimes don't reliably run it.
+The schema is versioned with Alembic (backend/migrations/). `migrate` brings a database to the
+latest revision: every production build on Vercel runs it (`python -m app.db migrate`, from
+vercel-build.sh), and the local SQLite is migrated the first time the engine is used, so `make dev`
+and the tests need no step. On Postgres the app never changes the schema itself: a deployment
+whose code is ahead of its database logs `db.schema_behind`. Not in the app lifespan:
+serverless runtimes don't reliably run it.
 """
 
+import sys
 from collections.abc import Iterator
 from functools import lru_cache
 
 import structlog
-from sqlalchemy import Column, Engine, inspect, literal, text
+from sqlalchemy import Connection, Engine
 from sqlalchemy.pool import NullPool
-from sqlmodel import Session, SQLModel, create_engine
+from sqlmodel import Session, create_engine
 
-from app.config import get_settings
+from app.config import BACKEND_DIR, get_settings
 
 log = structlog.get_logger("app")
+
+MIGRATIONS_DIR = BACKEND_DIR / "migrations"
+
+
+def make_engine(url: str | None = None) -> Engine:
+    """An engine on `url`, or on the app's database. Doesn't touch the schema."""
+    settings = get_settings()
+    url = url or settings.db_url
+    if url.startswith("sqlite"):
+        settings.data_dir.mkdir(parents=True, exist_ok=True)
+        return create_engine(url, connect_args={"check_same_thread": False})
+    # Serverless: every instance is short-lived, so the provider's pooler pools.
+    return create_engine(url, poolclass=NullPool, pool_pre_ping=True)
 
 
 @lru_cache
 def get_engine() -> Engine:
-    settings = get_settings()
-    url = settings.db_url
-    if url.startswith("sqlite"):
-        settings.data_dir.mkdir(parents=True, exist_ok=True)
-        engine = create_engine(url, connect_args={"check_same_thread": False})
+    engine = make_engine()
+    if engine.dialect.name == "sqlite":
+        migrate(engine)
     else:
-        # Serverless: every instance is short-lived, so the provider's pooler pools.
-        engine = create_engine(url, poolclass=NullPool, pool_pre_ping=True)
-    init_db(engine)
+        check_schema(engine)
     return engine
 
 
-def init_db(engine: Engine) -> None:
-    from app import models  # noqa: F401  (register tables)
+def _alembic_config(connection: Connection):
+    from alembic.config import Config
 
-    SQLModel.metadata.create_all(engine)
-    add_missing_columns(engine)
+    config = Config(BACKEND_DIR / "alembic.ini")
+    config.set_main_option("script_location", str(MIGRATIONS_DIR))
+    config.attributes["connection"] = connection
+    return config
 
 
-def add_missing_columns(engine: Engine) -> None:
-    """`create_all` never changes a table that already exists, so a database made before a
-    column was added would fail on every query. Add the missing columns that can be added in
-    place: nullable ones, and NOT NULL ones with a constant default (existing rows take it).
-    Anything else needs `make clean`."""
-    existing = inspect(engine)
+def _head() -> str:
+    from alembic.config import Config
+    from alembic.script import ScriptDirectory
+
+    config = Config()
+    config.set_main_option("script_location", str(MIGRATIONS_DIR))
+    return ScriptDirectory.from_config(config).get_current_head()
+
+
+def current_revision(engine: Engine) -> str | None:
+    from alembic.runtime.migration import MigrationContext
+
+    with engine.connect() as conn:
+        return MigrationContext.configure(conn).get_current_revision()
+
+
+def migrate(engine: Engine, revision: str = "head") -> None:
+    """Upgrade the database to `revision`. A database made before Alembic (the app's tables, no
+    alembic_version) is adopted by the baseline revision, which keeps its tables and rows."""
+    from alembic import command
+
     with engine.begin() as conn:
-        for table in SQLModel.metadata.sorted_tables:
-            if not existing.has_table(table.name):
-                continue
-            have = {c["name"] for c in existing.get_columns(table.name)}
-            for column in table.columns:
-                if column.name in have:
-                    continue
-                ddl = _column_ddl(column, engine)
-                if ddl is None:
-                    log.warning("db.column_missing", table=table.name, column=column.name)
-                    continue
-                conn.execute(text(f'ALTER TABLE "{table.name}" ADD COLUMN {ddl}'))
-                log.info("db.column_added", table=table.name, column=column.name)
+        before = _revision(conn)
+        command.upgrade(_alembic_config(conn), revision)
+        after = _revision(conn)
+    if after != before:
+        log.info("db.migrated", before=before, after=after)
 
 
-def _column_ddl(column: Column, engine: Engine) -> str | None:
-    """The ADD COLUMN clause for `column`, or None when it can't be added to a table with rows
-    (NOT NULL without a constant default)."""
-    ddl = f'"{column.name}" {column.type.compile(dialect=engine.dialect)}'
-    if column.nullable:
-        return ddl
-    default = column.default
-    if default is None or not default.is_scalar:
-        return None
-    value = literal(default.arg, column.type).compile(
-        dialect=engine.dialect, compile_kwargs={"literal_binds": True}
-    )
-    return f"{ddl} NOT NULL DEFAULT {value}"
+def _revision(conn: Connection) -> str | None:
+    from alembic.runtime.migration import MigrationContext
+
+    return MigrationContext.configure(conn).get_current_revision()
+
+
+def check_schema(engine: Engine) -> None:
+    """Log when the database isn't at this code's head revision (it was never migrated, or a
+    preview runs a branch with new migrations against the shared database)."""
+    try:
+        current, head = current_revision(engine), _head()
+    except Exception:
+        log.exception("db.schema_check_failed")
+        return
+    if current != head:
+        log.warning("db.schema_behind", current=current, head=head)
 
 
 def get_session() -> Iterator[Session]:
     with Session(get_engine()) as session:
         yield session
+
+
+def main(argv: list[str]) -> None:
+    """`python -m app.db migrate [revision]`: upgrade DATABASE_URL (or the local SQLite). Vercel's
+    production build runs it (vercel-build.sh). `python -m app.db current`: its revision."""
+    command, *args = argv or ["migrate"]
+    engine = make_engine()
+    if command == "migrate":
+        migrate(engine, *args)
+        print(f"Database at revision {current_revision(engine)}")
+    elif command == "current":
+        print(current_revision(engine))
+    else:
+        raise SystemExit("usage: python -m app.db migrate [revision] | current")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

@@ -1,5 +1,0 @@
-# cp terraform.tfvars.example terraform.tfvars (gitignored), then fill in.
-gcp_project_id    = "my-gcp-project"
-state_bucket_name = "my-gcp-project-truco-tfstate"
-vercel_team_id    = "team_xxxxxxxxxxxxxxxxxxxxxxxx"
-vercel_project_id = "prj_xxxxxxxxxxxxxxxxxxxxxxxxxxxx"
