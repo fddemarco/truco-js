@@ -26,7 +26,6 @@ import { t } from "$lib/i18n.svelte";
 import { log } from "$lib/log";
 
 export const POLL_MS = 1000;
-const CUT_MS = 700; // the cut's animation before the deal is asked for
 
 const seatHeader = (token: string) => ({ "X-Seat-Token": token });
 
@@ -67,7 +66,6 @@ export class TableSession {
   offset = $state(0); // server clock minus this device's
   error = $state<string | null>(null);
   offline = $state(false); // the server can't be reached; cleared by the next answer
-  cutting = $state(false);
 
   mySeats = $derived(
     Object.keys(this.tokens)
@@ -84,7 +82,7 @@ export class TableSession {
       : this.view,
   );
   openSeats = $derived(this.view?.seats.filter((s) => s.kind === "human" && !s.joined) ?? []);
-  plan = $derived(this.view && !this.busy ? nextDeal(this.view, this.mySeats, this.offset) : null);
+  plan = $derived(this.view && !this.busy ? nextDeal(this.view, this.offset) : null);
 
   private lastStep = -1; // the newest step queued or shown
   // The client-side bots this browser plays (it created the game with some): loaded on demand,
@@ -185,26 +183,6 @@ export class TableSession {
         body: { action, look: this.look, since: this.since() },
       }),
     );
-  }
-
-  /** The cutter, on this device, cuts before the table's wait is over. */
-  cut(): void {
-    const plan = this.plan;
-    if (this.cutting || !plan?.mine) return;
-    const token = this.tokens[plan.cutter];
-    this.cutting = true;
-    log.info("game.cut", { game_id: this.gameId, seat: plan.cutter });
-    setTimeout(async () => {
-      this.cutting = false;
-      // The table may have dealt meanwhile (its wait ran out): the next view shows the mano.
-      await this.send(
-        api.POST("/api/games/{game_id}/deal", {
-          params: { path: { game_id: this.gameId }, header: seatHeader(token) },
-          body: { look: this.look, since: this.since() },
-        }),
-        [400, 403],
-      );
-    }, CUT_MS);
   }
 
   async sena(s: Sena, spot: BodySpot, durationMs: number): Promise<void> {

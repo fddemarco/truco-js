@@ -8,6 +8,6 @@ class Health(BaseModel):
     status: str
 
 
-@router.get("/health")
+@router.get("/health", summary="Health check")
 def health() -> Health:
     return Health(status="ok")

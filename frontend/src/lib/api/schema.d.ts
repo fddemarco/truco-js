@@ -11,7 +11,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Health */
+    /** Health check */
     get: operations["health_api_health_get"];
     put?: never;
     post?: never;
@@ -28,12 +28,12 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Get Access */
+    /** Is the password needed, and entered? */
     get: operations["get_access_api_access_get"];
     put?: never;
-    /** Enter */
+    /** Enter the password */
     post: operations["enter_api_access_post"];
-    /** Leave */
+    /** Leave (forget the password) */
     delete: operations["leave_api_access_delete"];
     options?: never;
     head?: never;
@@ -48,7 +48,7 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * Win Rates
+     * Hand strength (win rates)
      * @description Hand strength for envido (by tanto) and truco (by truco ranks and card order), in
      *     pica-pica and redonda: the win rate at each seat from the mano and their mean.
      */
@@ -68,7 +68,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** List Presets */
+    /** Local bot presets */
     get: operations["list_presets_api_bots_presets_get"];
     put?: never;
     post?: never;
@@ -85,10 +85,14 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** List Bots */
+    /** Saved bots */
     get: operations["list_bots_api_bots_get"];
     put?: never;
-    /** Create Bot */
+    /**
+     * Save a bot
+     * @description Save a bot's settings under a unique name. The answer's `token` is shown only once:
+     *     send it as `X-Bot-Token` to change or delete the bot.
+     */
     post: operations["create_bot_api_bots_post"];
     delete?: never;
     options?: never;
@@ -105,13 +109,13 @@ export interface paths {
     };
     get?: never;
     /**
-     * Update Bot
+     * Change a saved bot (its creator)
      * @description Change a saved bot. Only the fields sent change; `character: null` and `marker: null`
      *     clear them.
      */
     put: operations["update_bot_api_bots__bot_id__put"];
     post?: never;
-    /** Delete Bot */
+    /** Delete a saved bot (its creator) */
     delete: operations["delete_bot_api_bots__bot_id__delete"];
     options?: never;
     head?: never;
@@ -126,8 +130,9 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * Scoring Info
-     * @description The chains a game can give points to, with the reglamento's (the defaults).
+     * Canto points (defaults)
+     * @description The canto chains a game can give points to, with the reglamento's points (the
+     *     defaults). Send changed ones as `scoring` when creating a game.
      */
     get: operations["scoring_info_api_games_scoring_get"];
     put?: never;
@@ -147,7 +152,13 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** New Game */
+    /**
+     * Create a game
+     * @description A new game with its rule `mode`, `format` and one entry per seat: 2 seats for
+     *     `pica_pica`, 4 for `parejas`, 6 otherwise. Bot seats play themselves; each human seat is
+     *     taken with `POST /{game_id}/join`, and the game starts once all of them are. Keep the
+     *     `host_token`: it frees a seat whose player lost their token.
+     */
     post: operations["new_game_api_games_post"];
     delete?: never;
     options?: never;
@@ -164,7 +175,12 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Join Game */
+    /**
+     * Take a seat
+     * @description Take a free human seat. The answer's `token` is the seat's: send it as
+     *     `X-Seat-Token` to see its cards and to move. 409 if the seat is taken or not a human
+     *     one.
+     */
     post: operations["join_game_api_games__game_id__join_post"];
     delete?: never;
     options?: never;
@@ -180,8 +196,12 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * Game View
-     * @description The table as the seat of `X-Seat-Token` sees it (none: a spectator).
+     * The table (poll this)
+     * @description The table as the seat of `X-Seat-Token` sees it (none: a spectator). With a token,
+     *     `my_cards` are the seat's cards and `actions` its legal moves right now, ready to send to
+     *     `POST /{game_id}/act`. Clients poll this about once a second; the table deals the next
+     *     mano on the first request after `deal_at`.
+     *
      *     `look`: the seat the viewer's camera is on; only its señas are visible (14.4).
      *     `since`: the last step the client has; the view carries the steps after it.
      */
@@ -203,28 +223,17 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Act */
-    post: operations["act_api_games__game_id__act_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/games/{game_id}/deal": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
     /**
-     * Deal
-     * @description The cutter cuts: the next mano is dealt now instead of at `deal_at`.
+     * Move: canto, answer, card, seña...
+     * @description Every move goes here: cantos (`envido`, `real_envido`, `falta_envido`, `truco`,
+     *     `retruco`, `vale_cuatro`), their answers (`quiero`, `no_quiero`), playing a card
+     *     (`jugar` + `card`), leaving (`me_voy_al_mazo`, `nos_vamos_al_mazo`), strict señas
+     *     (`sena` + `sena`) and the interactive-mode moves (`declarar` + `number`, `son_buenas`,
+     *     `reclamar`, `objetar`, `pedir_perdon`, `aceptar_perdon`, `tapar` + `card`, `mostrar` +
+     *     `card`). The legal ones are the view's `actions`: send one as it is. Answers with the
+     *     table after the move, and after the bots that play next.
      */
-    post: operations["deal_api_games__game_id__deal_post"];
+    post: operations["act_api_games__game_id__act_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -240,7 +249,15 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Sena */
+    /**
+     * Make a seña (interactive mode)
+     * @description A timed seña at the table (Anexo C), in interactive games with partners (`parejas`,
+     *     `redonda`, `reglamento`): the gesture (`sena_01`...`sena_12`), where on the face it is
+     *     made (`spot`), for how long, and optionally the partner it is meant for. Every seat whose
+     *     camera is on you sees it live in `senas`. A seña from outside the current duelo is
+     *     interference (15.6). Strict games make señas with `POST /{game_id}/act` instead
+     *     (`{"kind": "sena", "sena": "sena_01"}`).
+     */
     post: operations["sena_api_games__game_id__sena_post"];
     delete?: never;
     options?: never;
@@ -256,14 +273,14 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * Bot State
+     * Client-side bot: its seat's state
      * @description A client-side bot's seat: the mano so far in the sim's codes, for the host's browser
      *     that plays it (`frontend/src/lib/bots/`).
      */
     get: operations["bot_state_api_games__game_id__bot_get"];
     put?: never;
     /**
-     * Bot Act
+     * Client-side bot: move
      * @description A client-side bot's move, as a sim code.
      */
     post: operations["bot_act_api_games__game_id__bot_post"];
@@ -283,7 +300,7 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * Reset Seat
+     * Free a seat (host only)
      * @description The host frees a human seat whose player lost their token; it can be joined again.
      */
     post: operations["reset_seat_api_games__game_id__seats__seat__reset_post"];
@@ -302,7 +319,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Receive Logs */
+    /** Send browser log entries */
     post: operations["receive_logs_api_logs_post"];
     delete?: never;
     options?: never;
@@ -834,8 +851,6 @@ export interface components {
       can_deal: boolean;
       /** Deal At */
       deal_at: number | null;
-      /** Cutter */
-      cutter: number | null;
       result: components["schemas"]["ResultView"] | null;
       /**
        * Events
@@ -1140,16 +1155,6 @@ export interface components {
       /** Events */
       events: components["schemas"]["EventView"][];
       view: components["schemas"]["GameView"];
-    };
-    /**
-     * TokenRequest
-     * @description A move's view options; the seat token goes in the X-Seat-Token header.
-     */
-    TokenRequest: {
-      /** Look */
-      look?: number | null;
-      /** Since */
-      since?: number | null;
     };
     /** ValidationError */
     ValidationError: {
@@ -1523,6 +1528,13 @@ export interface operations {
           "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
+      /** @description Too many games running */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
     };
   };
   join_game_api_games__game_id__join_post: {
@@ -1622,42 +1634,12 @@ export interface operations {
           "application/json": components["schemas"]["GameView"];
         };
       };
-      /** @description Validation Error */
-      422: {
+      /** @description Not a legal move for this seat now */
+      400: {
         headers: {
           [name: string]: unknown;
         };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  deal_api_games__game_id__deal_post: {
-    parameters: {
-      query?: never;
-      header: {
-        "X-Seat-Token": string;
-      };
-      path: {
-        game_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["TokenRequest"];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["GameView"];
-        };
+        content?: never;
       };
       /** @description Validation Error */
       422: {
@@ -1695,6 +1677,13 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["GameView"];
         };
+      };
+      /** @description Strict mode, no partners, or no mano in progress */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Validation Error */
       422: {

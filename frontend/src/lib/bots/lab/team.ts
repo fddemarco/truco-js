@@ -26,6 +26,7 @@ import {
 } from "../bots/team.ts";
 import "../bots/planner.ts";
 import { BASELINES } from "./catalog.ts";
+import { labName, TEAM_CORES, TEAM_LAYERS, teamKey } from "../teamCatalog.ts";
 import { expected, fit, tierOf } from "../elo.ts";
 import { isSena, Mesa, MesaPartido, SENA } from "../sim/mesa.ts";
 import { mix, Rng } from "../sim/rng.ts";
@@ -283,6 +284,45 @@ export function teamElo(names: string[], players: number, units: number, seed: n
     }
   }
   return `Elo from a round robin of ${n} team bots, ${players === 4 ? "2 v 2" : "3 v 3"}: ${units.toLocaleString("en")} duplicate partido pairs per matchup, seed ${seed}. Anchored on ${anchor} = 1000. Elo's predicted win rate is off by ${((100 * miss) / pairs).toFixed(1)} points on average.\n\n| # | Bot | Elo | +/- | Tier | Won |\n| --- | --- | --- | --- | --- | --- |\n${rows.join("\n")}`;
+}
+
+/** Every team bot a table offers (`teamCatalog.ts`), rated by a round robin: Elo, its error
+ * and tier by `team:<core>@<layer>`, anchored on random cards alone (team-random) = 1000. */
+export function teamRoster(
+  players: number,
+  units: number,
+  seed: number,
+): Record<string, { elo: number; error: number; tier: string }> {
+  const combos = TEAM_CORES.flatMap((c) => TEAM_LAYERS.map((l) => [c.key, l.key] as const));
+  const names = combos.map(([c, l]) => labName(c, l));
+  const specs = names.map(lineupSpecs);
+  const n = specs.length;
+  const wins = specs.map(() => new Array(n).fill(0));
+  const games = specs.map(() => new Array(n).fill(0));
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      const a = buildLineup(specs[i]);
+      const b = buildLineup(specs[j]);
+      for (let u = 0; u < units; u++) {
+        const w = playUnit(a, b, players, mix(seed, i, j), u);
+        wins[i][j] += w;
+        wins[j][i] += 2 - w;
+        games[i][j] += 2;
+        games[j][i] += 2;
+      }
+    }
+  }
+  const rated = fit(names, wins, games, { name: labName("random", "alone"), rating: 1000 });
+  return Object.fromEntries(
+    combos.map(([c, l], i) => [
+      teamKey(c, l),
+      {
+        elo: Math.round(rated[i].rating),
+        error: Math.round(rated[i].error),
+        tier: tierOf(rated[i].rating),
+      },
+    ]),
+  );
 }
 
 /** The seña grids: log (1, 2, 4 ... 64%) and linear (0, 10 ... 100%). */

@@ -1,0 +1,248 @@
+# API guide
+
+Every route is under `/api`. The interactive docs are part of the API, so they work wherever it runs:
+
+| | Local (`make dev`) | Deployed (Vercel) |
+|---|---|---|
+| Swagger UI (try requests) | http://localhost:8000/api/docs or http://localhost:5173/api/docs | `https://<domain>/api/docs` |
+| ReDoc (read) | http://localhost:8000/api/redoc | `https://<domain>/api/redoc` |
+| OpenAPI schema | http://localhost:8000/api/openapi.json | `https://<domain>/api/openapi.json` |
+
+In Swagger UI, each game route has a dropdown of ready-made bodies: every canto, its answers, playing a card and the señas. Open a route, click **Try it out**, pick an example and click **Execute**.
+
+The docs themselves need no password, but trying a route does (see [Access](#access-the-password)). Enter the password in the app in the same browser first, or send it with `POST /api/access` in Swagger UI. The cookie is shared either way.
+
+Game terms stay in Spanish in the API as they do in the UI: action kinds are the Spanish expressions (`quiero`, `no_quiero`, `me_voy_al_mazo`). Rule numbers such as (11.4) point into the [reglamento](reglamento-truco-sepica.md).
+
+- [Concepts](#concepts)
+- [Walkthrough: a pica-pica game with curl](#walkthrough-a-pica-pica-game-with-curl)
+- [Cantos and other moves](#cantos-and-other-moves)
+- [Señas](#señas)
+- [Endpoint reference](#endpoint-reference)
+- [Errors](#errors)
+- [Experiments that are not endpoints](#experiments-that-are-not-endpoints)
+
+## Concepts
+
+- **Rule mode** (`mode`, chosen when the game is created):
+  - `strict`: only the player in turn acts and sings, the envido is settled automatically and truthfully, and a seña is a move.
+  - `interactive`: a real table with the engine as referee. Players sing out of turn, declare their tanto (and may lie), claim (`reclamar`), object to irregular cantos, play face down, and make timed señas.
+- **Format** (`format`):
+
+  | Format | Seats | Señas and `nos_vamos_al_mazo`? |
+  |---|---|---|
+  | `pica_pica` | 2 (1 v 1) | no: there is no partner |
+  | `parejas` | 4 (2 v 2, every mano redonda) | yes |
+  | `redonda` | 6 (3 v 3, every mano redonda) | yes |
+  | `reglamento` | 6 (3 v 3, redondas alternating with pica-pica) | yes |
+
+- **Seats** are numbered from 0. Team 0 sits at the even seats and team 1 at the odd ones.
+- **Tokens** always travel in headers, never in URLs:
+  - `X-Seat-Token` comes from joining a seat. It shows that seat's cards and legal moves, and every move needs it.
+  - `X-Host-Token` comes from creating a game, and frees a seat whose player lost their token.
+  - `X-Bot-Token` comes from saving a bot, and changes or deletes that bot.
+- **The table is polled.** The API is stateless (serverless on Vercel), so nothing happens between requests and nothing is pushed. Clients read `GET /api/games/{id}` about once a second. Between manos, the view has `deal_at` (epoch ms), and the first request after that time deals. Nobody cuts: the wait is 3 s after a mano in strict mode and 6 s in interactive mode (so a reclamo still has time).
+- **The view is per seat.** `my_cards`, `my_tanto` and `actions` (your legal moves right now) appear only with your seat token. Everything else is the table as anyone sees it. Send an entry of `actions` back as it is to make that move.
+- **Bots** (presets and saved bots) play by themselves on the server, right after each human move. Client-side bots (`kind: "client_bot"`) are played by the host's browser through `/api/games/{id}/bot`.
+
+## Walkthrough: a pica-pica game with curl
+
+```sh
+API=http://localhost:8000/api          # or https://<domain>/api
+JAR=/tmp/truco.cookies                 # keeps the access cookie
+
+# 0. Only when the server has ACCESS_PASSWORD (production): enter it once.
+curl -s -c $JAR -b $JAR -X POST $API/access -H 'content-type: application/json' \
+  -d '{"password": "<the password>"}'
+
+# 1. Create a game: you against a preset bot.
+curl -s -c $JAR -b $JAR -X POST $API/games -H 'content-type: application/json' -d '{
+  "mode": "strict", "format": "pica_pica",
+  "seats": [{"kind": "human", "name": "Franco"}, {"kind": "bot", "bot_preset": "prolijo"}]
+}'
+# {"id":"QBADpFLL","host_token":"luPJ6F...","bot_tokens":{}}
+GAME=QBADpFLL
+
+# 2. Take seat 0. The game starts once every human seat is taken.
+curl -s -c $JAR -b $JAR -X POST $API/games/$GAME/join -H 'content-type: application/json' \
+  -d '{"seat": 0, "name": "Franco"}'
+# {"seat":0,"token":"MbSmS7..."}
+TOKEN=MbSmS7...
+
+# 3. Look at the table. The first mano is dealt 3 s after the start (6 s in interactive mode).
+curl -s -b $JAR $API/games/$GAME -H "X-Seat-Token: $TOKEN"
+```
+
+The parts of the view worth reading first:
+
+```jsonc
+{
+  "to_act": 0,                 // whose move it is
+  "phase": "answering",        // playing | answering | declaring | finished
+  "my_cards": [{"number": 4, "suit": "espada"}, {"number": 12, "suit": "espada"}, {"number": 10, "suit": "basto"}],
+  "my_tanto": 24,
+  "pending": [{"family": "truco", "chanter": 1, "in_turn": true, "irregular": false}],
+  "actions": [                 // your legal moves: send one as it is
+    {"kind": "quiero"}, {"kind": "no_quiero"}, {"kind": "retruco"},
+    {"kind": "envido"}, {"kind": "real_envido"}, {"kind": "falta_envido"},
+    {"kind": "me_voy_al_mazo"}
+  ],
+  "events": [{"kind": "reparto", "number": 1, "hand_kind": "pica_pica"}, {"seat": 1, "kind": "truco"}],
+  "score": [0, 0]
+}
+```
+
+Here the bot sang truco. The envido goes first (13.6), so answer with envido, then accept the truco and play a card:
+
+```sh
+act() { curl -s -b $JAR -X POST $API/games/$GAME/act -H "X-Seat-Token: $TOKEN" \
+          -H 'content-type: application/json' -d "$1"; }
+act '{"action": {"kind": "envido"}}'
+act '{"action": {"kind": "quiero"}}'
+act '{"action": {"kind": "jugar", "card": {"number": 4, "suit": "espada"}}}'
+```
+
+Every move answers with the new view, after the bots that play next have moved.
+
+## Cantos and other moves
+
+Every move is `POST /api/games/{id}/act` with `X-Seat-Token` and a body `{"action": {...}}`. You can also send `look` (the seat your camera is on) and `since` (the last step you have), as on `GET`.
+
+| Move | `action` | Modes |
+|---|---|---|
+| Play a card | `{"kind": "jugar", "card": {"number": 1, "suit": "espada"}}` | both |
+| Envido / real envido / falta envido | `{"kind": "envido"}`, `{"kind": "real_envido"}`, `{"kind": "falta_envido"}` | both |
+| Truco / retruco / vale cuatro | `{"kind": "truco"}`, `{"kind": "retruco"}`, `{"kind": "vale_cuatro"}` | both |
+| Quiero / no quiero | `{"kind": "quiero"}`, `{"kind": "no_quiero"}` | both |
+| Me voy al mazo | `{"kind": "me_voy_al_mazo"}` | both |
+| Nos vamos al mazo (the whole team) | `{"kind": "nos_vamos_al_mazo"}` | both, with partners |
+| Seña | `{"kind": "sena", "sena": "sena_01"}` | strict, with partners (see [Señas](#señas)) |
+| Declare your tanto | `{"kind": "declarar", "number": 27}` | interactive |
+| Son buenas | `{"kind": "son_buenas"}` | interactive |
+| Reclamar (claim the rival lied or broke a rule) | `{"kind": "reclamar"}` | interactive |
+| Object to an irregular canto (12.3) | `{"kind": "objetar"}` | interactive |
+| Ask for / grant a pardon | `{"kind": "pedir_perdon"}`, `{"kind": "aceptar_perdon"}` | interactive |
+| Play face down / show a card | `{"kind": "tapar", "card": {...}}`, `{"kind": "mostrar", "card": {...}}` | interactive |
+
+Suits are `espada`, `basto`, `oro` and `copa`. Numbers run 1–7 and 10–12.
+
+Raising (retruco or vale cuatro) as an answer also accepts the level below it. In strict mode only `to_act` may move, and a move that isn't in your `actions` answers 400. The canto points each chain is worth are in `GET /api/games/scoring`, and a game can change them with `scoring` when it is created.
+
+## Señas
+
+Señas (Anexo C) only exist with partners: `parejas`, `redonda` and `reglamento`. In `pica_pica` every seña answers 400.
+
+| `sena` | Card it shows | Gesture | `spot` |
+|---|---|---|---|
+| `sena_01` | ancho de espadas | raise both eyebrows | `cejas` |
+| `sena_02` | ancho de bastos | wink the right eye | `ojo_derecho` |
+| `sena_03` | siete de espadas | mouth corner to the right | `comisura_derecha` |
+| `sena_04` | siete de oros | mouth corner to the left | `comisura_izquierda` |
+| `sena_05` | a three | bite the lower lip | `labio_inferior` |
+| `sena_06` | a two | pucker the lips (kiss) | `labios` |
+| `sena_07` | ancho falso | open the mouth slightly | `boca` |
+| `sena_12` | good envido | wrinkle the nose | `nariz` |
+
+How a seña is made depends on the mode:
+
+- **Strict mode: a move.** `POST /api/games/{id}/act` with `{"action": {"kind": "sena", "sena": "sena_01"}}`. It is free (it doesn't pass the turn), up to 3 per seat between two moves of the game, and only when it is your turn. The legal ones appear in `actions`. Each partner across the table notices it with some probability, and each rival across may catch it. What your seat noticed is in the view's `senas_seen` (`[{seat, sena, ronda}]`).
+
+  ```sh
+  act '{"action": {"kind": "sena", "sena": "sena_01"}, "look": 2}'
+  ```
+
+- **Interactive mode: timed.** `POST /api/games/{id}/sena` with the gesture, where on the face it is made, and how long it is held (100–5000 ms). `target` (optional) is the partner it is meant for. Every seat whose camera is on you sees it live in the view's `senas` while it lasts. A seña made from outside the current duelo de pica-pica is interference (15.6) and earns a warning.
+
+  ```sh
+  curl -s -b $JAR -X POST $API/games/$GAME/sena -H "X-Seat-Token: $TOKEN" \
+    -H 'content-type: application/json' \
+    -d '{"sena": "sena_01", "spot": "cejas", "duration_ms": 800, "target": 2, "look": 2}'
+  ```
+
+To try señas, create a parejas game with you and three bots:
+
+```sh
+curl -s -b $JAR -X POST $API/games -H 'content-type: application/json' -d '{
+  "mode": "interactive", "format": "parejas",
+  "seats": [{"kind": "human"}, {"kind": "bot"}, {"kind": "bot"}, {"kind": "bot"}]
+}'
+```
+
+## Endpoint reference
+
+Every route except `health` and `access` needs the access cookie when the server has a password.
+
+### Health and access
+
+| Method and path | What it does |
+|---|---|
+| `GET /api/health` | `{"status": "ok"}` |
+| `GET /api/access` | `{required, granted}`: whether the server has a password, and whether this browser has entered it |
+| `POST /api/access` | `{"password": "..."}` sets the `truco_access` cookie (30 days). Wrong password: 401 `wrong_password`. 10 attempts per 10 minutes per address |
+| `DELETE /api/access` | Forgets the password (clears the cookie) |
+
+### Games
+
+| Method and path | Headers | Body | Answers |
+|---|---|---|---|
+| `GET /api/games/scoring` | | | the canto chains with the reglamento's points, and the default `target` (30) |
+| `POST /api/games` | | `GameCreate`: `mode`, `format`, `seats`, optional `scoring` and `team_names` | 201 `{id, host_token, bot_tokens}` |
+| `POST /api/games/{id}/join` | | `{"seat": 0, "name": "...", "character": "roca"}` (name and character optional) | `{seat, token}` |
+| `GET /api/games/{id}?look=&since=` | `X-Seat-Token` (optional: without it you are a spectator) | | the view (`GameView`) |
+| `POST /api/games/{id}/act` | `X-Seat-Token` | `{"action": {...}, "look": 2, "since": 14}` | the view |
+| `POST /api/games/{id}/sena` | `X-Seat-Token` | `{"sena", "spot", "duration_ms", "target"}` | the view |
+| `POST /api/games/{id}/seats/{seat}/reset` | `X-Host-Token` | | the view. The seat's token stops working and the seat can be joined again |
+| `GET /api/games/{id}/bot` | `X-Seat-Token` (a client bot's) | | `BotState`: the bot's cards and every move, in the sim's integer codes |
+| `POST /api/games/{id}/bot` | `X-Seat-Token` (a client bot's) | `{"action": 12}` (a sim code from `legal`) | `BotState` |
+
+A seat in `POST /api/games`:
+
+```jsonc
+{"kind": "human", "name": "Franco", "character": "roca"}
+{"kind": "bot", "bot_preset": "envidioso", "marker": "estrella"}   // a preset (GET /api/bots/presets)
+{"kind": "bot", "bot_id": 3}                                          // a saved bot (GET /api/bots)
+{"kind": "client_bot", "client_bot": "<name from the frontend's roster>"}  // strict pica_pica, parejas, redonda
+```
+
+Characters: `tiburon`, `maniaca`, `roca`, `novato`, `calculadora` and `fanfarron`. Without one, each seat gets a free one. `scoring` is `{"target": 15, "chains": [{"chain": ["envido", "envido"], "quiero": 5}]}`, and anything left out plays as the reglamento.
+
+### Bots
+
+| Method and path | Headers | What it does |
+|---|---|---|
+| `GET /api/bots/presets` | | The local bot presets (`prolijo`, `envidioso`, `cauteloso`, `mentiroso`, `ahorrativo`) with their settings |
+| `GET /api/bots` | | Saved bots |
+| `POST /api/bots` | | Save a bot: `{"name", "settings", "character", "marker"}`. Answers 201 with a `token`, shown only once |
+| `PUT /api/bots/{id}` | `X-Bot-Token` | Change it. Only the fields sent change |
+| `DELETE /api/bots/{id}` | `X-Bot-Token` | Delete it |
+
+### Analytics
+
+`GET /api/analytics/win-rates` pages the hand-strength table computed offline by `make win-rates`. The filters are `format` (`pica_pica`, `redonda`), `canto` (`envido`, `truco`), `policy`, `tanto`, `hand` (repeat it three times: `hand=1-espada&hand=7-oro&hand=4-copa`), `min_strength`, `max_strength`, `descending`, `limit` (up to 500) and `offset`. Until the experiment has run against that database, the table is empty.
+
+```sh
+curl -s -b $JAR "$API/analytics/win-rates?format=pica_pica&hand=1-espada&hand=7-oro&hand=4-copa"
+```
+
+### Logs
+
+`POST /api/logs` is where the browser ships its log entries (`{"session_id", "entries": [{ts, level, event, fields}]}`). You don't need it to test.
+
+## Errors
+
+The body is `{"detail": "..."}`, and the UI shows `detail`.
+
+| Status | When |
+|---|---|
+| 400 | A move that isn't legal now (`... is not legal for seat 0 now`), or a seña the mode or format doesn't allow |
+| 401 | `access_required` (no access cookie) or `wrong_password` |
+| 403 | An unknown seat, host or bot token |
+| 404 | Unknown game (finished and idle games are swept) or unknown bot |
+| 409 | A seat that is taken or doesn't exist, a bot name in use, or a save that lost a race three times |
+| 422 | A body that doesn't validate, a missing token header, or seats that don't fit the format |
+| 429 | Rate limited (creating games or bots, password attempts, logs). See `Retry-After` |
+| 503 | Too many games running |
+
+## Experiments that are not endpoints
+
+The voice cantos and camera señas experiments run entirely in the browser and call no API. They are pages: `/lab/voz` and `/lab/senas`. See [experiments.md](experiments.md).

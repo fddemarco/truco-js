@@ -277,10 +277,8 @@ class GameView(BaseModel):
     stats: list[StatView] = []  # once the partido is over
     declarations: dict[int, int | None] = {}
     can_deal: bool = False
-    # Between manos: when the table deals by itself (epoch ms, server clock) and who may cut
-    # sooner (POST /deal).
+    # Between manos: when the table deals by itself (epoch ms, server clock).
     deal_at: int | None = None
-    cutter: int | None = None
     result: ResultView | None = None
     events: list[EventView] = []
     senas: list[SenaView] = []

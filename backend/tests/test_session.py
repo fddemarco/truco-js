@@ -10,8 +10,8 @@ from app.bots.settings import PRESETS
 from app.games import session as sessions
 from app.games.characters import Character
 from app.games.session import (
-    BOT_CUTTER_WAIT_MS,
-    HUMAN_CUTTER_WAIT_MS,
+    DEAL_WAIT_MS,
+    INTERACTIVE_DEAL_WAIT_MS,
     Conflict,
     Forbidden,
     GameSession,
@@ -80,10 +80,9 @@ def test_the_table_deals_once_its_wait_is_over(monkeypatch, mode):
     game = new_session(mode=mode)
     assert game.deal_at is None  # waiting for players
     game.join(0)
-    human = game.seats[game.cutter].kind == "human"
-    wait = HUMAN_CUTTER_WAIT_MS if human else BOT_CUTTER_WAIT_MS
+    wait = INTERACTIVE_DEAL_WAIT_MS if mode == RuleMode.INTERACTIVE else DEAL_WAIT_MS
     assert game.deal_at == now[0] + wait
-    assert game.view().deal_at == game.deal_at and game.view().cutter == game.cutter
+    assert game.view().deal_at == game.deal_at
     assert not game.tick(now[0] + wait - 1)
     assert game.match.hand is None
     assert game.tick(now[0] + wait)
@@ -91,16 +90,15 @@ def test_the_table_deals_once_its_wait_is_over(monkeypatch, mode):
     assert game.events[0].kind == "reparto"
 
 
-def test_only_the_cutter_may_cut_sooner():
+def test_nobody_cuts_the_table_deals_by_itself():
+    """The cut (5.5) is left out: no seat can deal sooner, every seat waits for `deal_at`."""
     game = new_session(humans=6)
-    tokens = [game.join(s) for s in range(6)]
-    others = [t for s, t in enumerate(tokens) if s != game.cutter]
-    with pytest.raises(Forbidden):
-        game.deal(others[0])
-    view = game.deal(tokens[game.cutter])
-    assert view.phase is not None and view.deal_at is None
-    with pytest.raises(sessions.GameError):
-        game.deal(tokens[game.cutter])  # a mano is in progress
+    for s in range(6):
+        game.join(s)
+    assert not hasattr(game, "deal") and not hasattr(game, "cutter")
+    assert "cutter" not in game.view().model_dump()
+    assert game.tick(game.deal_at)
+    assert game.match.hand is not None
 
 
 def test_nothing_is_dealt_while_a_mano_is_in_progress():

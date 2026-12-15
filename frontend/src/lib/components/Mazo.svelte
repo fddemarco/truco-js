@@ -2,8 +2,8 @@
   import PlayingCard from "./PlayingCard.svelte";
 
   interface Props {
-    /** idle: a resting deck. shuffling: halves riffling. cutting: the top half goes under. */
-    state?: "idle" | "shuffling" | "cutting";
+    /** idle: a resting deck. shuffling: halves riffling. */
+    state?: "idle" | "shuffling";
     class?: string;
   }
 
@@ -77,29 +77,6 @@
     }
     60% {
       transform: translateX(-8%) rotate(-2deg);
-    }
-  }
-
-  /* Cut: the top half is lifted aside, then the rest goes on top of it. */
-  .mazo[data-state="cutting"] .top {
-    animation: cut 0.7s ease-in-out both;
-  }
-  @keyframes cut {
-    0% {
-      transform: none;
-      z-index: 2;
-    }
-    40% {
-      transform: translate(115%, -20%) rotate(6deg);
-      z-index: 2;
-    }
-    55% {
-      transform: translate(115%, 0);
-      z-index: 0;
-    }
-    100% {
-      transform: none;
-      z-index: 0;
     }
   }
 

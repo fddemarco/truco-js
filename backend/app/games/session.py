@@ -3,7 +3,7 @@
 A client may hold several seat tokens: one device for every human seat is local multiplayer;
 one token per device is online multiplayer. After every move the bots whose turn it is play
 right away. Between manos the table deals by itself at `deal_at` (`tick`, called by
-app/games/registry.py on every request); the cutter may cut sooner (`deal`). Whoever created
+app/games/registry.py on every request); nobody cuts (the cut is left out). Whoever created
 the game holds the host token, which can free a seat whose player lost their token
 (`reset_seat`).
 
@@ -36,16 +36,16 @@ from app.truco.hand import Action, ActionKind, Contest, IllegalAction, PicaPicaH
 from app.truco.match import Match, MatchError, MatchResult
 from app.truco.rounds import round_winner
 from app.truco.signals import BodySpot, Sena, SenaEvent
-from app.truco.table import left_of, team_of
+from app.truco.table import team_of
 
 log = structlog.get_logger("game")
 
 MAX_STEPS = 300  # a mano takes far fewer; older steps are dropped
 MAX_BOT_MOVES = 500  # bot moves in a row; a whole partido takes fewer
-# How long the table waits before dealing the next mano (ms): a bot cutter deals after a pause
-# to read the result; a human one gets time to cut (or reclamar), then the table deals anyway.
-BOT_CUTTER_WAIT_MS = 2000
-HUMAN_CUTTER_WAIT_MS = 10_000
+# How long the table waits before dealing the next mano (ms): a pause to read the result, longer
+# in interactive mode, where reclamos stay open until the next deal (11.7).
+DEAL_WAIT_MS = 3000
+INTERACTIVE_DEAL_WAIT_MS = 6000
 
 
 class GameError(ValueError):
@@ -227,18 +227,6 @@ class GameSession:
             self._touch()
             return self._view(seat, look, since)
 
-    def deal(self, token: str, look: int | None = None, since: int | None = None) -> GameView:
-        """The cutter cuts before `deal_at`: the table deals now."""
-        with self.lock:
-            seat = self._seen(token)
-            if not self._can_deal():
-                raise GameError("can't deal now")
-            if seat != self.cutter:
-                raise Forbidden(f"only the cutter (seat {self.cutter}) cuts")
-            self._deal()
-            self._touch()
-            return self._view(seat, look, since)
-
     def tick(self, now: int) -> bool:
         """Deal if the table's wait is over (`now` in epoch ms). True if it dealt."""
         with self.lock:
@@ -374,12 +362,6 @@ class GameSession:
 
     # --- what's on the table ------------------------------------------------------------
 
-    @property
-    def cutter(self) -> int:
-        """Who cuts the next deal: the player to the dealer's left (the dealer deals to the
-        right, 5.5)."""
-        return left_of(self.match.dealer, len(self.seats))
-
     def _table_hand(self) -> Contest | PicaPicaHand | None:
         """The mano in progress, or the last one, kept on the table until the next deal."""
         m = self.match
@@ -437,8 +419,8 @@ class GameSession:
         if not self._can_deal():
             self.deal_at = None
         elif self.deal_at is None:
-            human = self.seats[self.cutter].kind == "human"
-            self.deal_at = now_ms() + (HUMAN_CUTTER_WAIT_MS if human else BOT_CUTTER_WAIT_MS)
+            interactive = self.config.mode == RuleMode.INTERACTIVE
+            self.deal_at = now_ms() + (INTERACTIVE_DEAL_WAIT_MS if interactive else DEAL_WAIT_MS)
 
     def _commit(self, seat: int | None) -> None:
         """Close a step: the events since the last one, and the table as every human seat and
