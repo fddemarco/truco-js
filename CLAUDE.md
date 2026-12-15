@@ -49,7 +49,6 @@ UI ──/api (vite proxy | Vercel rewrite)──▶ FastAPI ──▶ SQLite da
 | Record golden games for the bots' sim parity test | `make golden` |
 | Bots' sim throughput | `cd frontend && pnpm lab:bench` |
 | Bot lab: status, evaluate, tune, RL, Elo ratings (the `bot-lab` skill drives it) | `cd frontend && pnpm lab status` (`pnpm lab eval <bot> --vs champion --hypothesis "..."`, `pnpm lab rl --iterations 20 --slug rl-x`, `pnpm lab elo` rates every bot into notebook/ratings.md, `pnpm lab cfr --iterations 600000` trains the MCCFR table, `pnpm lab team eval socio-sheriff --vs local-sheriff --players 4`, `pnpm lab team elo --players 6` `pnpm lab team sweep --grid log` and `pnpm lab team gap` (the coordination gap to a clique oracle) for 2 v 2 / 3 v 3, `pnpm lab team roster --units 400` rates every table team bot into teamRoster.json; a team is a lineup `a+b+c` of `<core>@<layer>` bots) |
-| Measure the camera seña detectors on recorded traces (`/lab/senas` → Grabar sesión → Descargar) | `cd frontend && pnpm senas eval <dir> --hypothesis "..."` (logs to `src/lib/senas/notebook/experiments.md`) |
 | Read the logs (backend + frontend, JSON lines) | `tail -f data/logs/app.jsonl` (`LOG_LEVEL=DEBUG` adds polling; browser debug entries such as beats stay in `window.__trucoLogs`) |
 
 Run Python through uv (`cd backend && uv run ...`) and JS through pnpm (`cd frontend && pnpm ...`). Never use pip or npm.

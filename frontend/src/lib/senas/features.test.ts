@@ -10,9 +10,9 @@ import {
   NOSE_W,
   pixels,
 } from "./features";
-import { syntheticTrace } from "./synthetic";
+import { syntheticSession } from "./synthetic";
 
-const face = () => syntheticTrace({ gestures: ["sena_01"], reps: 1 }).frames[0];
+const face = () => syntheticSession().frames[0];
 
 /** Move, scale and rotate every landmark (a face further away, tilted). */
 function transform(lm: ArrayLike<number>, scale: number, angle: number, dx: number) {

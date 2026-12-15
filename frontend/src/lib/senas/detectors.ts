@@ -3,41 +3,30 @@
  * is past its threshold (an activation: 0 at the neutral face, 1 at the threshold).
  *
  * - `blendshapes` (v0, the first lab version): one signal per gesture from a few blendshapes,
- *   threshold halfway to the player's own gesture once calibrated.
+ *   with fixed thresholds.
  * - `geometry` (v1): the same for the gestures blendshapes read well; for wrinkling the nose,
  *   biting the lower lip and frowning, a sum of landmark and crop measurements (`features.ts`),
- *   each in standard deviations of the player's neutral face, combined with the blendshapes
- *   that move with them, minus the faces that move them too (a smile, an open mouth).
- * - `learned`: a softmax regression over every feature, trained on the player's recording
- *   (gestures, neutral faces and confounders), probability 0.5 at the threshold.
+ *   each in spreads of the player's neutral face, combined with the blendshapes that move with
+ *   them, minus the faces that move them too (a smile, an open mouth).
  *
- * A detector's state (calibration, model) is plain JSON. `Pipeline` runs one over frames, live
- * and on replayed traces alike: features, a neutral baseline (the fitted one, or a rolling one
- * while uncalibrated), smoothing, the strongest gesture, and the SenaTracker.
+ * `Pipeline` runs one over the camera's frames: features, a rolling neutral face (the last few
+ * seconds where no gesture was close to its threshold), smoothing, the strongest gesture, and
+ * the SenaTracker.
  *
  * Pure: no camera, no DOM.
  */
-import { DEFAULT_THRESHOLDS, quantile, SenaTracker } from "./face.ts";
-import { features, type FaceFrame, type Features, type View } from "./features.ts";
-import { boundGestures, GESTURES, senaFor, type Binding, type Gesture } from "./gestures.ts";
-import type { Sena } from "./ids.ts";
-import { predict, train, type Example, type LogisticModel } from "./logistic.ts";
+import type { Sena } from "$lib/avatar/avatar";
+import { DEFAULT_THRESHOLDS, quantile, SenaTracker } from "./face";
+import { features, type FaceFrame, type Features, type View } from "./features";
+import { boundGestures, GESTURES, senaFor, type Binding, type Gesture } from "./gestures";
 
-export const DETECTORS = ["blendshapes", "geometry", "learned"] as const;
+export const DETECTORS = ["blendshapes", "geometry"] as const;
 export type DetectorKind = (typeof DETECTORS)[number];
 
 /** The player's neutral face: each feature's median and spread. */
 export interface Baseline {
   median: Features;
   spread: Features;
-}
-
-export interface DetectorState {
-  kind: DetectorKind;
-  neutral?: Baseline;
-  /** Per gesture: the signal at the neutral face and the threshold (signal detectors). */
-  thresholds?: Partial<Record<Gesture, { base: number; at: number }>>;
-  model?: LogisticModel;
 }
 
 const get = (f: Features, k: string) => f[k] ?? 0;
@@ -160,30 +149,20 @@ function signalsOf(kind: DetectorKind): Record<Gesture, Signal> {
   return kind === "geometry" ? { ...BLENDSHAPE_SIGNALS, ...GEOMETRY_SIGNALS } : BLENDSHAPE_SIGNALS;
 }
 
-function defaultThreshold(kind: DetectorKind, g: Gesture) {
-  if (kind === "geometry" && GEOMETRY_SIGNALS[g]) return { base: 0, at: Z_THRESHOLD };
-  return { base: 0, at: BLENDSHAPE_THRESHOLDS[g] };
+function threshold(kind: DetectorKind, g: Gesture): number {
+  return kind === "geometry" && GEOMETRY_SIGNALS[g] ? Z_THRESHOLD : BLENDSHAPE_THRESHOLDS[g];
 }
 
 /** Each enabled gesture's activation for one frame. */
 export function activations(
-  state: DetectorState,
+  kind: DetectorKind,
   f: Features,
   base: Baseline | null,
   enabled: readonly Gesture[],
 ): Partial<Record<Gesture, number>> {
   const out: Partial<Record<Gesture, number>> = {};
-  if (state.kind === "learned") {
-    if (!state.model) return out;
-    const p = predict(state.model, f);
-    for (const g of enabled) out[g] = (p[g] ?? 0) / 0.5;
-    return out;
-  }
-  const signals = signalsOf(state.kind);
-  for (const g of enabled) {
-    const { base: b0, at } = state.thresholds?.[g] ?? defaultThreshold(state.kind, g);
-    out[g] = Math.max(0, (signals[g](f, base) - b0) / (at - b0));
-  }
+  const signals = signalsOf(kind);
+  for (const g of enabled) out[g] = Math.max(0, signals[g](f, base) / threshold(kind, g));
   return out;
 }
 
@@ -195,59 +174,6 @@ export function strongest(act: Partial<Record<Gesture, number>>): Gesture | null
     if (a >= 1 && (!best || a > (act[best] ?? 0))) best = g;
   }
   return best;
-}
-
-/** Frames a detector is fitted on: features with what the player was asked to do. */
-export interface LabelledFeatures {
-  f: Features;
-  /** A gesture, "neutral", or a confounder (any other string). */
-  label: string;
-}
-
-/**
- * Fit a detector to a player's recording. Signal detectors: the neutral level is the median
- * signal on neutral frames, the peak a high quantile on the gesture's frames, and the threshold
- * halfway between them but above almost every neutral frame. The learned detector trains on
- * every frame: each gesture a class, neutral and confounders the class "none".
- */
-export function fit(
-  kind: DetectorKind,
-  frames: LabelledFeatures[],
-  gestures: readonly Gesture[],
-): DetectorState {
-  const neutralFrames = frames.filter((x) => x.label === "neutral").map((x) => x.f);
-  const neutral = neutralFrames.length ? baselineOf(neutralFrames) : undefined;
-  if (kind === "learned") {
-    const examples: Example[] = frames.map((x) => ({
-      x: x.f,
-      y: (gestures as readonly string[]).includes(x.label) ? x.label : "none",
-    }));
-    // Every other frame at most 2000: neighbouring frames are nearly the same.
-    const step = Math.max(1, Math.ceil(examples.length / 2000));
-    const sample = examples.filter((_, i) => i % step === 0);
-    const model = train(sample, {
-      classes: [...gestures, "none"],
-      center: neutral?.median,
-      iterations: 200,
-    });
-    return { kind, neutral, model };
-  }
-  const signals = signalsOf(kind);
-  const thresholds: DetectorState["thresholds"] = {};
-  const base = neutral ?? null;
-  for (const g of gestures) {
-    const own = frames.filter((x) => x.label === g).map((x) => signals[g](x.f, base));
-    const calm = neutralFrames.map((f) => signals[g](f, base));
-    if (!own.length || !calm.length) continue;
-    const lo = quantile(calm, 0.5);
-    const hi = quantile(own, 0.8);
-    const margin = kind === "geometry" && GEOMETRY_SIGNALS[g] ? 1 : 0.05;
-    if (hi > lo + margin) {
-      const at = Math.max(lo + (hi - lo) / 2, quantile(calm, 0.98) + margin / 2);
-      thresholds[g] = { base: lo, at: Math.min(at, hi) };
-    }
-  }
-  return { kind, neutral, thresholds };
 }
 
 /** A seña the pipeline saw made and released. */
@@ -280,10 +206,7 @@ export interface PipelineOptions {
 const ROLLING_FRAMES = 150;
 const ROLLING_MIN = 30;
 
-/**
- * One detector over a stream of frames. Without a fitted neutral face it keeps a rolling one:
- * the frames of the last few seconds where no gesture was close to its threshold.
- */
+/** One detector over a stream of frames, with a rolling neutral face. */
 export class Pipeline {
   private smoothed: Partial<Record<Gesture, number>> = {};
   private tracker: SenaTracker;
@@ -292,11 +215,11 @@ export class Pipeline {
   private sinceBase = 0;
   private holdingSince = 0;
 
-  state: DetectorState;
+  kind: DetectorKind;
   opts: PipelineOptions;
 
-  constructor(state: DetectorState, opts: PipelineOptions) {
-    this.state = state;
+  constructor(kind: DetectorKind, opts: PipelineOptions) {
+    this.kind = kind;
     this.opts = opts;
     this.tracker = new SenaTracker(opts.holdMs);
   }
@@ -305,28 +228,19 @@ export class Pipeline {
     return boundGestures(this.opts.binding);
   }
 
-  private baseline(): Baseline | null {
-    return this.state.neutral ?? this.rollingBase;
-  }
-
   push(frame: FaceFrame): Step {
-    return this.pushFeatures(frame.t, features(frame, this.opts.view, this.opts.mirror));
-  }
-
-  /** The same with the frame's features computed already (replays compute them once). */
-  pushFeatures(t: number, f: Features | null): Step {
-    const frame = { t };
+    const f = features(frame, this.opts.view, this.opts.mirror);
     if (!f) {
       this.smoothed = {};
       const made = this.finish(this.tracker.update(null, frame.t), frame.t);
       return { act: null, gesture: null, holding: null, made };
     }
-    const raw = activations(this.state, f, this.baseline(), this.enabled);
+    const raw = activations(this.kind, f, this.rollingBase, this.enabled);
     const a = this.opts.smooth ?? 0;
     const act: Partial<Record<Gesture, number>> = {};
     for (const g of this.enabled) act[g] = a * (this.smoothed[g] ?? 0) + (1 - a) * (raw[g] ?? 0);
     this.smoothed = act;
-    if (!this.state.neutral) this.roll(f, act);
+    this.roll(f, act);
     const gesture = strongest(act);
     const sena = gesture ? senaFor(this.opts.binding, gesture) : null;
     const before = this.tracker.holding;

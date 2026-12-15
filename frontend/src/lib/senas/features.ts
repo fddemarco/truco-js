@@ -11,15 +11,15 @@
  * Landmark measurements are in a frame of the face: the eye line is the x axis and the
  * distance between the outer eye corners is the unit, so they don't change with the face's
  * distance to the camera or a tilted head. They still differ from face to face, so detectors
- * compare them with the player's neutral face (a calibration or a rolling baseline).
+ * compare them with the player's neutral face (a rolling baseline).
  *
  * Pure: no camera, no DOM.
  */
-import { mirrored, type Blendshapes } from "./face.ts";
+import { mirrored, type Blendshapes } from "./face";
 
-/** One camera frame as the detectors see it, live or replayed from a trace. */
+/** One camera frame as the detectors see it. */
 export interface FaceFrame {
-  /** Milliseconds, on the clock of the recording. */
+  /** Milliseconds (performance.now()). */
   t: number;
   /** Blendshape scores, or null when no face was found. */
   bs: Blendshapes | null;

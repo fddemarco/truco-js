@@ -1,17 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { SENAS } from "$lib/avatar/avatar";
 import { mirrored, quantile, SenaTracker } from "./face";
-import { SENAS as IDS } from "./ids";
 
 describe("mirrored", () => {
   it("swaps every Left/Right pair and keeps the rest", () => {
     expect(mirrored({ mouthLeft: 1, jawOpen: 0.5 })).toEqual({ mouthRight: 1, jawOpen: 0.5 });
-  });
-});
-
-describe("ids", () => {
-  it("lists the avatar's señas in the same order", () => {
-    expect(IDS).toEqual(SENAS);
   });
 });
 

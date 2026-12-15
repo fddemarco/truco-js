@@ -1,12 +1,14 @@
 /**
- * Synthetic traces for the seña tests: a scripted session where each gesture moves the
+ * Synthetic camera frames for the seña tests: a sequence of faces where each gesture moves the
  * blendshapes and landmarks it should, plus noise. Not a model of real faces: it checks the
- * plumbing (recording, replay, fitting, metrics), never which detector is better.
+ * plumbing, never which detector is better.
  */
-import type { Blendshapes } from "./face.ts";
-import { LM, type FaceFrame } from "./features.ts";
-import { recordingScript, type Gesture, type Step, type Target } from "./gestures.ts";
-import type { Trace } from "./trace.ts";
+import type { Blendshapes } from "./face";
+import { LM, type FaceFrame, type View } from "./features";
+import type { Gesture } from "./gestures";
+
+/** What a synthetic face is doing: a gesture, nothing, or a face that is no seña. */
+export type Target = Gesture | "neutral" | "sonrisa" | "hablar";
 
 /** What each target does to the blendshapes, on top of a resting face. */
 const FACES: Partial<Record<Target, Blendshapes>> = {
@@ -87,21 +89,28 @@ function rng(seed: number) {
   };
 }
 
-/** A synthetic trace of a script; `strength` scales every gesture (0.5: a timid player). */
-export function syntheticTrace(
-  opts: {
-    gestures?: readonly Gesture[];
-    reps?: number;
-    seed?: number;
-    strength?: number;
-    fps?: number;
-  } = {},
-): Trace {
-  const script: Step[] = recordingScript(opts.gestures, { reps: opts.reps ?? 2 });
+/** A shown face: what it does, from when to when (ms). */
+export interface Shown {
+  target: Target;
+  from: number;
+  to: number;
+}
+
+/**
+ * Frames of a session: each gesture after 2 s of neutral face, held 3 s, `reps` times, then a
+ * smile and talking. `strength` scales every gesture (0.5: a timid player).
+ */
+export function syntheticSession(
+  opts: { gestures?: readonly Gesture[]; reps?: number; seed?: number; strength?: number } = {},
+): { view: View; frames: FaceFrame[]; shown: Shown[] } {
+  const steps: [Target, number][] = [];
+  for (let r = 0; r < (opts.reps ?? 1); r++)
+    for (const g of opts.gestures ?? []) steps.push(["neutral", 2000], [g, 3000]);
+  steps.push(["sonrisa", 3000], ["hablar", 3000], ["neutral", 2000]);
   const rand = rng(opts.seed ?? 7);
   const noise = (a: number) => (rand() - 0.5) * 2 * a;
   const strength = opts.strength ?? 1;
-  const dt = 1000 / (opts.fps ?? 30);
+  const dt = 1000 / 30;
   const rest = restingLandmarks();
   const names = [
     ...new Set(Object.values(FACES).flatMap((b) => Object.keys(b!))),
@@ -109,33 +118,23 @@ export function syntheticTrace(
     "eyeBlinkRight",
     "jawOpen",
   ].sort();
-  const segments: Trace["segments"] = [];
+  const shown: Shown[] = [];
   const frames: FaceFrame[] = [];
   let t = 0;
-  for (const step of script) {
-    segments.push({ target: step.target, rep: step.rep, from: t, to: t + step.ms });
-    const end = t + step.ms;
+  for (const [target, ms] of steps) {
+    shown.push({ target, from: t, to: t + ms });
+    const end = t + ms;
     for (; t < end; t += dt) {
       // The player reaches the face over 300 ms.
-      const ramp = Math.min(1, (t - (end - step.ms)) / 300);
-      const k = strength * ramp;
+      const k = strength * Math.min(1, (t - (end - ms)) / 300);
       const bs: Blendshapes = {};
       for (const n of names) bs[n] = Math.max(0, 0.03 + noise(0.03));
-      for (const [n, v] of Object.entries(FACES[step.target] ?? {}))
+      for (const [n, v] of Object.entries(FACES[target] ?? {}))
         bs[n] = Math.max(0, v * k + noise(0.04));
       const lm = rest.map((v) => v + noise(0.0005));
-      for (const [i, dy] of MOVES[step.target] ?? []) lm[i * 3 + 1] += dy * 0.2 * k;
+      for (const [i, dy] of MOVES[target] ?? []) lm[i * 3 + 1] += dy * 0.2 * k;
       frames.push({ t, bs, lm });
     }
   }
-  return {
-    version: 1,
-    recordedAt: "2026-01-01T00:00:00Z",
-    note: "synthetic",
-    view: { w: 640, h: 640 },
-    mirror: false,
-    blendshapes: names,
-    segments,
-    frames,
-  };
+  return { view: { w: 640, h: 640 }, frames, shown };
 }

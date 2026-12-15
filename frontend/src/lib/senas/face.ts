@@ -12,7 +12,7 @@
  *
  * Pure: no camera, no DOM.
  */
-import type { Sena } from "./ids.ts";
+import type { Sena } from "$lib/avatar/avatar";
 
 export type Blendshapes = Record<string, number>;
 
@@ -32,7 +32,7 @@ export function mirrored(b: Blendshapes): Blendshapes {
   return out;
 }
 
-/** Thresholds of the blendshape signals before calibration (`detectors.ts`): guesses. */
+/** Thresholds of the blendshape signals (`detectors.ts`): tuned by hand in the lab. */
 export const DEFAULT_THRESHOLDS: Record<Sena, number> = {
   sena_01: 0.45,
   sena_02: 0.4,
