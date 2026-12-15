@@ -7,6 +7,7 @@ import {
   ENVIDO_STAGGER_MS,
   HUMAN_MS,
   isNewer,
+  PACE,
   stepBeats,
   type Beat,
 } from "./animation";
@@ -85,6 +86,24 @@ describe("stepBeats", () => {
     const [human, ronda] = beats([ev("quiero", { seat: 0 }), ev("ronda", { seat: 3 })], bots);
     expect(human).toMatchObject({ ms: HUMAN_MS, think: 0 });
     expect(ronda).toMatchObject({ ms: BANNER_MS, think: 0 });
+  });
+
+  it("scales every beat by the game speed's pace", () => {
+    const events = [ev("truco", { seat: 1 }), ev("ronda", { seat: 1 }), ev("reparto")];
+    const bots = new Set([1]);
+    const [, ronda, deal] = stepBeats([step(events)], bots, PACE.normal);
+    for (const speed of ["fast", "instant"] as const) {
+      const pace = PACE[speed];
+      const [bot, quickRonda, quickDeal] = stepBeats([step(events)], bots, pace);
+      expect(quickRonda.ms).toBe(Math.round(ronda.ms * pace));
+      expect(quickDeal.ms).toBe(Math.round(deal.ms * pace));
+      // a bot still thinks before it acts, for 1-2 s times the pace
+      expect(bot.think).toBeGreaterThan(0);
+      expect(bot.ms).toBeGreaterThanOrEqual(Math.floor(1000 * pace));
+      expect(bot.ms).toBeLessThanOrEqual(Math.ceil(2000 * pace));
+    }
+    expect(PACE.fast).toBeLessThan(PACE.normal);
+    expect(PACE.instant).toBeLessThan(PACE.fast);
   });
 });
 

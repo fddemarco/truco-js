@@ -10,6 +10,17 @@ import type { KaldiRecognizer, Model } from "vosk-browser";
 /** Where the Spanish model is served (`pnpm vosk-model` puts it in static/models/). */
 export const DEFAULT_MODEL_URL = "/models/vosk-model-small-es-0.42.tar.gz";
 
+/** The small Spanish model's sample rate. */
+export const MODEL_RATE = 16000;
+
+/** A ScriptProcessor buffer (a power of two, 256 to 16384) of about 64 ms at `rate`. */
+export function chunkFor(rate: number): number {
+  const target = rate * 0.064;
+  let size = 256;
+  while (size * 2 <= target && size < 16384) size *= 2;
+  return size;
+}
+
 export interface Utterance {
   text: string;
   /** Per-word confidence, when the model reports it. */
@@ -60,10 +71,21 @@ export class PushToTalk {
       audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 },
       video: false,
     });
-    this.context = new AudioContext();
-    this.source = this.context.createMediaStreamSource(this.stream);
+    // The model listens at 16 kHz: let the browser resample (natively, cheaply) instead of
+    // sending three times the samples to the recognizer's worker to resample there. Some
+    // browsers (Firefox) can't feed a microphone into a context at another rate: then the
+    // device's rate.
+    try {
+      this.context = new AudioContext({ sampleRate: MODEL_RATE });
+      this.source = this.context.createMediaStreamSource(this.stream);
+    } catch {
+      void this.context?.close();
+      this.context = new AudioContext();
+      this.source = this.context.createMediaStreamSource(this.stream);
+    }
     // ScriptProcessor is deprecated but works everywhere vosk-browser does; fine for a spike.
-    this.node = this.context.createScriptProcessor(4096, 1, 1);
+    // Chunks of about 64 ms: what's said just before the release reaches the recognizer sooner.
+    this.node = this.context.createScriptProcessor(chunkFor(this.context.sampleRate), 1, 1);
     this.node.onaudioprocess = (e) => {
       try {
         this.recognizer?.acceptWaveform(e.inputBuffer);

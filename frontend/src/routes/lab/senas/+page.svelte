@@ -180,7 +180,7 @@
           >
           <span
             class="absolute top-2 right-2 rounded bg-black/60 px-2 py-0.5 font-mono text-xs text-white"
-            >{fps} fps · {inferMs.toFixed(0)} ms · {delegate}</span
+            >{fps} fps · {inferMs.toFixed(0)} ms · {delegate} · {camera.runsIn}</span
           >
           {#if !face}
             <span

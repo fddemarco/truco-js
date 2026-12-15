@@ -4,6 +4,9 @@
  * all. The server sends each move as a step with the table right after it (`StepView`), so a
  * beat only has to show that table: nothing is rebuilt here. Pure helpers plus a small timed
  * queue; the play page owns the queue and `GameTable` draws the current beat.
+ *
+ * Every time here is the normal pace. The player's game speed (`Speed`, in the profile) scales
+ * them all by its `PACE`, and the table's CSS animations by the same factor (`--pace`).
  */
 import type { CardModel, GameEvent, GameView, StepView } from "$lib/api/client";
 
@@ -20,6 +23,18 @@ export const SWEEP_MS = 900;
 const DEAL_MS = SWEEP_MS + 1500;
 /** A bot thinks this long before it acts, so each of its moves takes 1-2 s. */
 const THINK_MS: [number, number] = [450, 1350];
+
+/** The game speed: how long moves and announcements stay on screen. */
+export const SPEEDS = ["normal", "fast", "instant"] as const;
+export type Speed = (typeof SPEEDS)[number];
+export const DEFAULT_SPEED: Speed = "normal";
+
+/** Each speed's factor on every beat and animation time. */
+export const PACE: Record<Speed, number> = { normal: 1, fast: 0.5, instant: 0.2 };
+
+export function isSpeed(s: unknown): s is Speed {
+  return SPEEDS.includes(s as Speed);
+}
 
 export interface Beat {
   /** Unique within a page, to restart CSS animations. */
@@ -100,13 +115,13 @@ let lastId = 0;
  * One beat per animated event of each step, showing that step's table. A move and what it sets
  * off (a ronda closing, the end of the mano) are one step, so its beats share the table.
  * Steps with nothing to animate (señas, bookkeeping) are folded into the next step's table.
- * `bots` are the seats played by bots: they think first.
+ * `bots` are the seats played by bots: they think first. `pace` scales every time (see PACE).
  */
-export function stepBeats(steps: StepView[], bots: Set<number> = new Set()): Beat[] {
-  return steps.flatMap((step) => beats(step.events, step.view, bots));
+export function stepBeats(steps: StepView[], bots: Set<number> = new Set(), pace = 1): Beat[] {
+  return steps.flatMap((step) => beats(step.events, step.view, bots, pace));
 }
 
-function beats(events: GameEvent[], view: GameView, bots: Set<number>): Beat[] {
+function beats(events: GameEvent[], view: GameView, bots: Set<number>, pace: number): Beat[] {
   return events
     .filter((e) => ANIMATED.has(e.kind))
     .map((e) => {
@@ -127,8 +142,8 @@ function beats(events: GameEvent[], view: GameView, bots: Set<number>): Beat[] {
         card: e.card,
         number: e.number,
         points: e.points,
-        ms,
-        think,
+        ms: Math.round(ms * pace),
+        think: Math.round(think * pace),
         event: e,
         view,
       };

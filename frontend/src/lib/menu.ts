@@ -37,12 +37,20 @@ export const HOME_ENTRIES: MenuEntry[] = [
   },
 ];
 
-export const SETTINGS_SECTIONS = ["profile", "controls", "sound", "language", "howto"] as const;
+export const SETTINGS_SECTIONS = [
+  "profile",
+  "controls",
+  "speed",
+  "sound",
+  "language",
+  "howto",
+] as const;
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
 
 export const SETTINGS_ICONS: Record<SettingsSection, IconName> = {
   profile: "user",
   controls: "controls",
+  speed: "speed",
   sound: "sound",
   language: "language",
   howto: "help",
@@ -51,7 +59,7 @@ export const SETTINGS_ICONS: Record<SettingsSection, IconName> = {
 /** The hub, in groups. */
 export const SETTINGS_GROUPS: { title: MessageKey; sections: SettingsSection[] }[] = [
   { title: "settings.group.you", sections: ["profile"] },
-  { title: "settings.group.game", sections: ["controls", "sound", "language"] },
+  { title: "settings.group.game", sections: ["controls", "speed", "sound", "language"] },
   { title: "settings.group.help", sections: ["howto"] },
 ];
 
@@ -82,6 +90,8 @@ export function settingsSummary(
         scheme: t(`controls.${profile.controls}` as MessageKey),
         keys: t(`keys.preset.${profile.keys}` as MessageKey),
       });
+    case "speed":
+      return t(`speed.${profile.speed}` as MessageKey);
     case "sound":
       return profile.muted
         ? t("settings.muted")

@@ -5,10 +5,11 @@
  *
  * Updates: the view is polled every second (the server is stateless serverless functions, so
  * there's no stream to push changes; a poll also keeps this seat online and lets the table
- * deal once its wait is over). Hidden tabs don't poll. Tokens go in the X-Seat-Token header,
- * never in URLs.
+ * deal once its wait is over). Hidden tabs don't poll. Between manos one more request goes out
+ * right when the table's wait ends (`deal_at`), so the deal doesn't wait for the next poll.
+ * Beats play at the profile's game speed. Tokens go in the X-Seat-Token header, never in URLs.
  */
-import { BeatQueue, isNewer, stepBeats, type Beat } from "$lib/animation";
+import { BeatQueue, isNewer, PACE, stepBeats, type Beat } from "$lib/animation";
 import { api, errorMessage, type GameAction, type GameView } from "$lib/api/client";
 import type { BodySpot, Character, Sena } from "$lib/avatar/avatar";
 import { play, sfxFor } from "$lib/audio.svelte";
@@ -24,8 +25,11 @@ import {
 import type { HostBots } from "$lib/bots/host";
 import { t } from "$lib/i18n.svelte";
 import { log } from "$lib/log";
+import { profile } from "$lib/profile.svelte";
 
 export const POLL_MS = 1000;
+/** How long after `deal_at` the request that deals goes out (clocks are only roughly in sync). */
+export const DEAL_LAG_MS = 60;
 
 const seatHeader = (token: string) => ({ "X-Seat-Token": token });
 
@@ -90,6 +94,8 @@ export class TableSession {
   private hostBots: Promise<HostBots> | null = null;
   private queue: BeatQueue;
   private gone = false;
+  private dealTimer: ReturnType<typeof setTimeout> | null = null;
+  private dealAt: number | null = null; // the deal_at dealTimer is set for
   private onGone: () => void;
 
   constructor(gameId: string, onGone: () => void) {
@@ -144,6 +150,7 @@ export class TableSession {
     document.addEventListener("visibilitychange", visible);
     return () => {
       clearTimeout(timer);
+      this.waitForDeal(null);
       document.removeEventListener("visibilitychange", visible);
       this.queue.stop();
     };
@@ -268,7 +275,7 @@ export class TableSession {
     // Arriving at the table, the moves since our last one (or the deal) play from `base`.
     if (!latest && next.base && steps.length) this.view = next.base;
     const bots = new Set(next.seats.filter((s) => s.kind === "bot").map((s) => s.seat));
-    const moves = stepBeats(steps, bots);
+    const moves = stepBeats(steps, bots, PACE[profile.speed]);
     if (latest && next.version !== latest.version) {
       log.debug("game.view", {
         game_id: this.gameId,
@@ -282,17 +289,44 @@ export class TableSession {
     }
     this.lastStep = Math.max(this.lastStep, next.step);
     this.latest = next;
+    this.waitForDeal(next.deal_at ?? null);
     void this.driveBots(next);
     if (moves.length) this.queue.push(moves);
     else if (!this.queue.busy) this.settle(next);
   }
 
-  /** A client-side bot this browser plays has the turn: it moves, and the table refreshes. */
+  /**
+   * Between manos the server deals on the first request after `deal_at` (server clock): send
+   * one then instead of waiting up to a poll for it. Null clears the timer.
+   */
+  private waitForDeal(dealAt: number | null): void {
+    if (dealAt === this.dealAt) return;
+    if (this.dealTimer) clearTimeout(this.dealTimer);
+    this.dealTimer = null;
+    this.dealAt = dealAt;
+    if (dealAt === null) return;
+    const wait = Math.max(0, dealAt - this.offset - Date.now()) + DEAL_LAG_MS;
+    this.dealTimer = setTimeout(() => {
+      this.dealTimer = null;
+      if (!document.hidden) void this.refresh();
+    }, wait);
+  }
+
+  /**
+   * A client-side bot this browser plays has the turn: it moves, and the table refreshes. When
+   * the move passes the turn to another of our bots, that one moves at once, while the refresh
+   * is on its way, instead of waiting for it.
+   */
   private async driveBots(next: GameView): Promise<void> {
-    const turn = next.to_act;
+    let turn = next.to_act;
     if (!this.hostBots || turn === null || turn === undefined || turn in this.tokens) return;
     const bots = await this.hostBots;
-    if (bots.has(turn) && (await bots.play(turn))) await this.refresh();
+    while (bots.has(turn)) {
+      const after = await bots.play(turn!);
+      if (after === undefined) return;
+      void this.refresh();
+      turn = after;
+    }
   }
 
   private land(b: Beat): void {

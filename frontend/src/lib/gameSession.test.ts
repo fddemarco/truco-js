@@ -9,7 +9,7 @@ vi.mock("$lib/api/client", () => ({
 }));
 vi.mock("$lib/audio.svelte", () => ({ play: vi.fn(), sfxFor: () => null }));
 
-const { TableSession, POLL_MS } = await import("./gameSession.svelte");
+const { TableSession, POLL_MS, DEAL_LAG_MS } = await import("./gameSession.svelte");
 const { loadTokens, saveToken } = await import("./game");
 
 function view(over: Partial<GameView> = {}): GameView {
@@ -89,6 +89,20 @@ describe("TableSession transport", () => {
     await vi.advanceTimersByTimeAsync(POLL_MS * 3);
     expect(GET).toHaveBeenCalledTimes(4);
     Object.defineProperty(document, "hidden", { value: false, configurable: true });
+    stop();
+  });
+
+  it("asks for the deal as soon as the table's wait is over, not at the next poll", async () => {
+    vi.useFakeTimers();
+    const dealAt = Date.now() + 2300; // between two polls
+    GET.mockResolvedValue(ok(view({ deal_at: dealAt })));
+    const game = new TableSession("g1", () => {});
+    const stop = game.start();
+    await vi.advanceTimersByTimeAsync(0);
+    GET.mockClear(); // the polls see the same table, still waiting
+    await vi.advanceTimersByTimeAsync(2300 + DEAL_LAG_MS);
+    // two polls (1 s, 2 s), then the deal right on time rather than at 3 s
+    expect(GET).toHaveBeenCalledTimes(3);
     stop();
   });
 
