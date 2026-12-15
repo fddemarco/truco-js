@@ -43,15 +43,16 @@
 
   // Everything about a game is set here, before it starts: seats, scoring and the bots
   // themselves. None of it can change during a game. The first screen asks only what matters
-  // (format and mode) and starts with sensible defaults; the rest is one level down, each in
-  // its own page (?page=seats|points|bots), so the browser's back button closes it.
-  const PAGES = ["seats", "rivals", "points", "bots", "teamBots"] as const;
+  // (format and Modo Fiesta) and starts with sensible defaults; the rest is one level down,
+  // each in its own page (?page=mode|seats|points|bots), so the browser's back button closes it.
+  const PAGES = ["mode", "seats", "rivals", "points", "bots", "teamBots"] as const;
   type SetupPage = (typeof PAGES)[number];
   const view = $derived.by((): SetupPage | null => {
     const wanted = page.url.searchParams.get("page") ?? page.url.searchParams.get("tab");
     return PAGES.find((x) => x === wanted) ?? null;
   });
   const PAGE_TITLES: Record<SetupPage, MessageKey> = {
+    mode: "play.mode",
     seats: "play.page.seats",
     points: "play.tab.points",
     bots: "play.tab.bots",
@@ -523,6 +524,26 @@
       {/if}
     {:else if view === "teamBots"}
       <TeamBotBuilder onChange={loadTeam} />
+    {:else if view === "mode"}
+      <fieldset>
+        <legend class="sr-only">{t("play.mode")}</legend>
+        <div class="grid gap-2 sm:grid-cols-2">
+          {#each ["strict", "interactive"] as const as m (m)}
+            <label
+              class="flex cursor-pointer items-start gap-3 rounded-xl border-2 p-3 transition hover:border-amber-300/60 {mode ===
+              m
+                ? 'border-amber-400 bg-amber-400/15'
+                : 'border-amber-100/15 bg-black/20'}"
+            >
+              <input class="mt-1" type="radio" name="mode" value={m} bind:group={mode} />
+              <span>
+                <span class="block font-bold text-amber-50">{t(`play.modeTitle.${m}`)}</span>
+                <span class="block text-xs text-amber-100/70">{t(`play.mode.${m}`)}</span>
+              </span>
+            </label>
+          {/each}
+        </div>
+      </fieldset>
     {:else}
       <fieldset class="space-y-2 text-sm">
         <legend class="mb-1 font-semibold">{t("play.where")}</legend>
@@ -696,57 +717,45 @@
       </div>
     </fieldset>
 
-    <fieldset>
-      <legend class="mb-2 text-sm font-semibold">{t("play.mode")}</legend>
-      <div class="grid gap-2 sm:grid-cols-2">
-        {#each ["strict", "interactive"] as const as m (m)}
+    <fieldset data-testid="party-setup" disabled={mode !== "strict"}>
+      <legend class="mb-1 text-sm font-semibold">{t("play.party")}</legend>
+      <p class="mb-2 text-xs text-amber-100/70">
+        {t(mode === "strict" ? "play.party.intro" : "play.party.strictOnly")}
+      </p>
+      <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {#each PARTY_LEVELS as level (level)}
           <label
-            class="flex cursor-pointer items-start gap-3 rounded-xl border-2 p-3 transition hover:border-amber-300/60 {mode ===
-            m
+            class="flex cursor-pointer flex-col rounded-xl border-2 p-2.5 transition hover:border-amber-300/60 {mode !==
+            'strict'
+              ? 'cursor-not-allowed opacity-45'
+              : ''} {(partyOn ? partyLevel : 'off') === level
               ? 'border-amber-400 bg-amber-400/15'
               : 'border-amber-100/15 bg-black/20'}"
           >
-            <input class="mt-1" type="radio" name="mode" value={m} bind:group={mode} />
-            <span>
-              <span class="block font-bold text-amber-50">{t(`play.modeTitle.${m}`)}</span>
-              <span class="block text-xs text-amber-100/70">{t(`play.mode.${m}`)}</span>
-            </span>
+            <input
+              class="sr-only"
+              type="radio"
+              name="party"
+              value={level}
+              bind:group={partyLevel}
+            />
+            <span class="font-bold text-amber-50">{t(`play.party.${level}`)}</span>
+            <span class="text-xs text-amber-100/70">{t(`play.party.${level}Hint`)}</span>
           </label>
         {/each}
       </div>
+      {#if partyOn && (ratedSeats.length || teamSeats.length)}
+        <p class="mt-2 text-xs text-amber-200">{t("play.party.noClientBots")}</p>
+      {/if}
     </fieldset>
 
-    {#if mode === "strict"}
-      <fieldset data-testid="party-setup">
-        <legend class="mb-1 text-sm font-semibold">{t("play.party")}</legend>
-        <p class="mb-2 text-xs text-amber-100/70">{t("play.party.intro")}</p>
-        <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {#each PARTY_LEVELS as level (level)}
-            <label
-              class="flex cursor-pointer flex-col rounded-xl border-2 p-2.5 transition hover:border-amber-300/60 {partyLevel ===
-              level
-                ? 'border-amber-400 bg-amber-400/15'
-                : 'border-amber-100/15 bg-black/20'}"
-            >
-              <input
-                class="sr-only"
-                type="radio"
-                name="party"
-                value={level}
-                bind:group={partyLevel}
-              />
-              <span class="font-bold text-amber-50">{t(`play.party.${level}`)}</span>
-              <span class="text-xs text-amber-100/70">{t(`play.party.${level}Hint`)}</span>
-            </label>
-          {/each}
-        </div>
-        {#if partyOn && (ratedSeats.length || teamSeats.length)}
-          <p class="mt-2 text-xs text-amber-200">{t("play.party.noClientBots")}</p>
-        {/if}
-      </fieldset>
-    {/if}
-
     <MenuList title={t("play.options")}>
+      <MenuRow
+        title={t("play.mode")}
+        hint={t(`play.modeTitle.${mode}`)}
+        icon="controls"
+        onclick={() => open("mode")}
+      />
       <MenuRow
         title={t("play.rivals")}
         hint={rivalsSummary}

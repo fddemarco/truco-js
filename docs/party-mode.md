@@ -456,8 +456,9 @@ Still open, with the answer this plan assumes:
   `usar_poder` action, the `modificador`, `usar_poder`, `flor`, `desafio`, `carta_trucha` and
   `carta_oculta` events, and `CardModel.effect` / `shown_as` (`docs/api.md`). Offline games run the
   same code in Pyodide.
-- **UI** (`frontend/src/lib/party/`, `components/party/`): a Modo Fiesta choice on the setup page
-  (strict only; rated and team bots sit as the preset bot). At the table, a panel under the score
+- **UI** (`frontend/src/lib/party/`, `components/party/`): a Modo Fiesta choice on the setup page's first screen
+  (Apagado by default; strict only, so it is disabled when the mode, now under Más opciones, is
+  Interactivo; rated and team bots sit as the preset bot). At the table, a panel under the score
   (a strip on a phone) shows the deck (revealed markers, then the slots still face down and when
   the next turns up), what is in play, the team's powers (lit when usable now), the rivals'
   powers, the fakes on the table, Espía's and Boca arriba's cards and the flor. A marker reads
