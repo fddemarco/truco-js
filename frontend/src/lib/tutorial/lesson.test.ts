@@ -42,6 +42,20 @@ describe("lesson steps", () => {
     expect(isRight(step, "32")).toBe(false);
   });
 
+  it("is a tree: tiers in order, every level after the levels it requires", () => {
+    const order = ["basic", "intermediate", "advanced"];
+    LEVELS.forEach((level, i) => {
+      for (const id of level.requires) {
+        const before = LEVELS.findIndex((l) => l.id === id);
+        expect(before, `${level.id} requires ${id}`).toBeGreaterThanOrEqual(0);
+        expect(before).toBeLessThan(i);
+        expect(order.indexOf(LEVELS[before].tier)).toBeLessThanOrEqual(order.indexOf(level.tier));
+      }
+    });
+    for (const tier of order) expect(LEVELS.some((l) => l.tier === tier)).toBe(true);
+    expect(LEVELS.filter((l) => !l.requires.length).map((l) => l.id)).toEqual(["cartas"]);
+  });
+
   it("covers 1 v 1 and 3 v 3, with a practice game for each level", () => {
     expect(new Set(LEVELS.map((l) => l.id)).size).toBe(LEVELS.length);
     expect(LEVELS.some((l) => l.practice.format === "pica_pica")).toBe(true);

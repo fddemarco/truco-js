@@ -1,5 +1,8 @@
 /**
- * The learning path: levels in order, each a scoped part of the game, made of steps.
+ * The learning tree: levels in three tiers (basic, intermediate, advanced), each building on
+ * the levels in `requires`, listed so every level comes after its prerequisites. Each is a
+ * scoped part of the game, made of steps. Text is inline markdown with LaTeX math in `$…$`
+ * (displayed: `$$…$$`), rendered by `./markdown`.
  * Lesson text is game content in both languages (like the reglamento pages); answers are
  * checked with `./truco` (cards, rondas, tanto, points), never hard-coded where a rule
  * can compute them. Rule numbers in brackets are the reglamento's.
@@ -7,6 +10,7 @@
 import type { Format, RuleMode } from "$lib/api/client";
 import type { Sena } from "$lib/avatar/avatar";
 import type { Locale } from "$lib/i18n.svelte";
+import { ADVANCED } from "./advanced";
 import type { EnvidoCall } from "./truco";
 
 export type Text = Record<Locale, string>;
@@ -15,7 +19,12 @@ const l = (es: string, en: string): Text => ({ es, en });
 /** Who played a card or took a ronda, seen from the learner. */
 export type Who = "you" | "partner" | "rival";
 
-export type StatKey = "tantoChart" | "tantoTable" | "cardOdds" | "breakEven" | "bluff" | "winRates";
+export type StatKey =
+  "tantoChart" | "tantoTable" | "cardOdds" | "breakEven" | "bluff" | "winRates" | "equilibrium";
+
+/** The learning tree's tiers: the basics, then strategy and the full table, then theory. */
+export type Tier = "basic" | "intermediate" | "advanced";
+export const TIERS: Tier[] = ["basic", "intermediate", "advanced"];
 
 export type Step =
   /** Reading: a title, a short text (inline markdown), and optionally cards, a seña or a stat. */
@@ -49,6 +58,9 @@ export type Step =
 
 export interface Level {
   id: string;
+  /** Its branch of the tree; `requires` are the levels it builds on (never locked). */
+  tier: Tier;
+  requires: string[];
   /** Who plays: one against one or two teams of three. */
   table: "1v1" | "3v3" | "both";
   title: Text;
@@ -61,6 +73,8 @@ export interface Level {
 export const LEVELS: Level[] = [
   {
     id: "cartas",
+    tier: "basic",
+    requires: [],
     table: "1v1",
     title: l("Cartas y rondas", "Cards and rondas"),
     summary: l(
@@ -228,6 +242,8 @@ export const LEVELS: Level[] = [
   },
   {
     id: "envido",
+    tier: "basic",
+    requires: ["cartas"],
     table: "1v1",
     title: l("El envido", "Envido"),
     summary: l(
@@ -373,6 +389,8 @@ export const LEVELS: Level[] = [
   },
   {
     id: "truco",
+    tier: "basic",
+    requires: ["cartas"],
     table: "1v1",
     title: l("El truco", "Truco"),
     summary: l(
@@ -502,6 +520,8 @@ export const LEVELS: Level[] = [
   },
   {
     id: "equipos",
+    tier: "intermediate",
+    requires: ["envido", "truco"],
     table: "3v3",
     title: l("Tres contra tres", "Three against three"),
     summary: l(
@@ -653,6 +673,8 @@ export const LEVELS: Level[] = [
   },
   {
     id: "reglamento",
+    tier: "intermediate",
+    requires: ["equipos"],
     table: "3v3",
     title: l("Redondas y pica-pica", "Redondas and pica-pica"),
     summary: l(
@@ -745,11 +767,13 @@ export const LEVELS: Level[] = [
   },
   {
     id: "estrategia",
+    tier: "intermediate",
+    requires: ["envido", "truco"],
     table: "both",
     title: l("Estrategia y estadísticas", "Strategy and statistics"),
     summary: l(
-      "Cuánto tanto es mucho, qué tan seguido salen las bravas, cuándo conviene querer y cómo jugar las cartas.",
-      "How much tanto is a lot, how often the bravas show up, when to accept and how to play your cards.",
+      "Cuánto tanto es mucho, qué tan seguido salen las bravas, cuándo conviene querer, farolear y subir, y cómo jugar las cartas.",
+      "How much tanto is a lot, how often the bravas show up, when to accept, bluff and raise, and how to play your cards.",
     ),
     practice: { format: "pica_pica", mode: "strict" },
     steps: [
@@ -784,8 +808,8 @@ export const LEVELS: Level[] = [
         kind: "info",
         title: l("¿Quiero o no quiero?", "Quiero or no quiero?"),
         body: l(
-          "Querer vale la pena cuando tu chance de ganar supera **(querido − no querido) / (2 × querido)**: querido ganás o perdés lo mismo; no querido perdés seguro lo de antes.",
-          "Accepting pays when your chance of winning is above **(querido − no querido) / (2 × querido)**: querido you win or lose the same amount; no querido you surely lose the smaller one.",
+          "Querido ganás o perdés lo mismo, $Q$; no querido perdés seguro $N$ (lo de antes). Si tu chance de ganar es $p$, querer vale $pQ - (1-p)Q$, así que conviene cuando $$p > \\frac{Q - N}{2Q}.$$",
+          "Querido you win or lose the same amount, $Q$; no querido you surely lose $N$ (the level before). If your chance of winning is $p$, accepting is worth $pQ - (1-p)Q$, so it pays when $$p > \\frac{Q - N}{2Q}.$$",
         ),
         stat: "breakEven",
       },
@@ -797,7 +821,10 @@ export const LEVELS: Level[] = [
         ),
         options: [l("25 %", "25%"), l("33 %", "33%"), l("50 %", "50%")],
         answer: 1,
-        explain: l("(3 − 1) / (2 × 3) = 1/3.", "(3 − 1) / (2 × 3) = 1/3."),
+        explain: l(
+          "$\\frac{3 - 1}{2 \\cdot 3} = \\frac{1}{3}$.",
+          "$\\frac{3 - 1}{2 \\cdot 3} = \\frac{1}{3}$.",
+        ),
       },
       {
         kind: "choice",
@@ -808,8 +835,8 @@ export const LEVELS: Level[] = [
         options: [l("12,5 %", "12.5%"), l("25 %", "25%"), l("50 %", "50%")],
         answer: 0,
         explain: l(
-          "(4 − 3) / (2 × 4) = 1/8: no querer ya cuesta 3, así que casi siempre conviene querer.",
-          "(4 − 3) / (2 × 4) = 1/8: refusing already costs 3, so accepting almost always pays.",
+          "$\\frac{4 - 3}{2 \\cdot 4} = \\frac{1}{8}$: no querer ya cuesta 3, así que casi siempre conviene querer.",
+          "$\\frac{4 - 3}{2 \\cdot 4} = \\frac{1}{8}$: refusing already costs 3, so accepting almost always pays.",
         ),
       },
       {
@@ -881,24 +908,12 @@ export const LEVELS: Level[] = [
         ),
         stat: "winRates",
       },
-    ],
-  },
-  {
-    id: "avanzado",
-    table: "both",
-    title: l("Estrategia avanzada", "Advanced strategy"),
-    summary: l(
-      "Farolear, subir la apuesta, mentir en el envido, las picardías del modo interactivo y las sanciones.",
-      "Bluffing, raising the stakes, lying about your tanto, the tricks of interactive mode and sanctions.",
-    ),
-    practice: { format: "redonda", mode: "interactive" },
-    steps: [
       {
         kind: "info",
         title: l("El farol", "Bluffing"),
         body: l(
-          "Cantar con una mano que no gana para que el rival no quiera. Callado perdés lo que vale la mano; si cantás, ganás si no quiere y perdés más si quiere. Conviene cuando el rival **no quiere** más seguido que **(querido − antes) / (querido + no querido)**:",
-          "Singing with a hand that can't win so the rival refuses. Staying quiet you lose what the mano is worth; singing, you win if they refuse and lose more if they accept. It pays when the rival **refuses** more often than **(querido − before) / (querido + no querido)**:",
+          "Cantar con una mano que no gana para que el rival no quiera. Callado perdés lo que vale la mano; si cantás, ganás si no quiere y perdés más si quiere. Con $B$ lo que valía la mano antes, callado perdés $B$; cantando ganás $N$ si no quiere (chance $f$) y perdés $Q$ si quiere. Conviene cuando $fN - (1-f)Q > -B$, es decir $$f > \\frac{Q - B}{Q + N}.$$",
+          "Singing with a hand that can't win so the rival refuses. Staying quiet you lose what the mano is worth; singing, you win if they refuse and lose more if they accept. With $B$ what the mano was worth before, staying quiet loses $B$; singing wins $N$ if they refuse (chance $f$) and loses $Q$ if they accept. It pays when $fN - (1-f)Q > -B$, that is $$f > \\frac{Q - B}{Q + N}.$$",
         ),
         stat: "bluff",
       },
@@ -911,8 +926,8 @@ export const LEVELS: Level[] = [
         options: [l("20 %", "20%"), l("33 %", "33%"), l("50 %", "50%")],
         answer: 0,
         explain: l(
-          "Callado perdés 2; con retruco ganás 2 o perdés 3: (3 − 2) / (3 + 2) = 1/5.",
-          "Quiet you lose 2; with retruco you win 2 or lose 3: (3 − 2) / (3 + 2) = 1/5.",
+          "Callado perdés $B = 2$; con retruco ganás $N = 2$ o perdés $Q = 3$: $\\frac{3 - 2}{3 + 2} = \\frac{1}{5}$.",
+          "Quiet you lose $B = 2$; with retruco you win $N = 2$ or lose $Q = 3$: $\\frac{3 - 2}{3 + 2} = \\frac{1}{5}$.",
         ),
       },
       {
@@ -941,6 +956,20 @@ export const LEVELS: Level[] = [
           "33 as mano can't lose: if they accept the falta you win the partido; if not, you get 2.",
         ),
       },
+    ],
+  },
+  {
+    id: "interactivo",
+    tier: "intermediate",
+    requires: ["equipos"],
+    table: "both",
+    title: l("La mesa interactiva", "The interactive table"),
+    summary: l(
+      "Mentir en el envido, señas falsas, cantos fuera de turno, cantos irregulares y sanciones.",
+      "Lying about your tanto, false señas, out-of-turn and irregular cantos, and sanctions.",
+    ),
+    practice: { format: "redonda", mode: "interactive" },
+    steps: [
       {
         kind: "info",
         title: l(
@@ -1050,6 +1079,7 @@ export const LEVELS: Level[] = [
       },
     ],
   },
+  ...ADVANCED,
 ];
 
 export function levelById(id: string): Level | undefined {

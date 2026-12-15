@@ -1,5 +1,5 @@
 /**
- * The learning path's progress on this device (localStorage): each finished level with its
+ * The learning tree's progress on this device (localStorage): each finished level with its
  * best score. Levels are never locked; the path only suggests the next one.
  */
 import { LEVELS, type Level } from "./levels";
@@ -48,7 +48,15 @@ export function resetProgress(): void {
   save();
 }
 
-/** The first level not finished yet, or undefined once the path is done. */
+/** Whether every level this one builds on is finished (a suggestion only: nothing locks). */
+export function ready(level: Level): boolean {
+  return level.requires.every((id) => progress.done[id]);
+}
+
+/**
+ * The first level not finished yet, in tree order (every level comes after the ones it
+ * requires, so it is always ready), or undefined once the tree is done.
+ */
 export function nextLevel(): Level | undefined {
   return LEVELS.find((level) => !progress.done[level.id]);
 }

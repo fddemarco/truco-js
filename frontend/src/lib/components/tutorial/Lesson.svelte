@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { marked } from "marked";
+  import "katex/dist/katex.min.css";
   import Avatar from "$lib/components/Avatar.svelte";
   import PlayingCard from "$lib/components/PlayingCard.svelte";
   import { SENA_NAMES } from "$lib/avatar/avatar";
@@ -14,9 +14,10 @@
     type Option,
     type Result,
   } from "$lib/tutorial/lesson";
-  import { LEVELS, type Level, type Text, type Who } from "$lib/tutorial/levels";
+  import type { Level, Text, Who } from "$lib/tutorial/levels";
+  import { lessonMarkdown } from "$lib/tutorial/markdown";
   import { startPractice } from "$lib/tutorial/practice";
-  import { completeLevel, stars } from "$lib/tutorial/progress.svelte";
+  import { completeLevel, nextLevel, stars } from "$lib/tutorial/progress.svelte";
   import { card, cards } from "$lib/tutorial/truco";
   import Cheatsheet from "./Cheatsheet.svelte";
   import ResultMarker from "./ResultMarker.svelte";
@@ -48,11 +49,11 @@
   const right = $derived(expected(step));
   const questions = $derived(level.steps.filter(isQuestion).length);
   const ok = $derived(answer !== null && isRight(step, answer));
-  const number = $derived(LEVELS.indexOf(level) + 1);
-  const next = $derived(LEVELS[LEVELS.indexOf(level) + 1]);
+  // The tree's suggestion once this level is done: the first unfinished level, in tree order.
+  const next = $derived(finished ? nextLevel() : undefined);
 
   const tr = (text: Text) => text[i18n.locale];
-  const md = (text: Text) => marked.parseInline(tr(text)) as string;
+  const md = (text: Text) => lessonMarkdown(tr(text));
   const WHO: Record<Who, MessageKey> = {
     you: "learn.you",
     partner: "learn.partner",
@@ -185,7 +186,9 @@
           {t("learn.cheats.title")}
         </button>
         <span
-          >{t("learn.level", { n: number })} · {t(`learn.table.${level.table}` as MessageKey)}</span
+          >{t(`learn.tier.${level.tier}` as MessageKey)} · {t(
+            `learn.table.${level.table}` as MessageKey,
+          )}</span
         >
       </span>
     </div>
@@ -247,12 +250,14 @@
         {#if showGuide}{@render guide()}{/if}
         {#if step.kind === "info"}
           <h2 class="text-lg font-bold">{tr(step.title)}</h2>
-          <p class="leading-relaxed text-amber-50/90">{@html md(step.body)}</p>
+          <p class="lesson-text leading-relaxed text-amber-50/90">{@html md(step.body)}</p>
           {#if step.cards}<div class="felt-inset rounded-xl p-3">
               {@render hand(step.cards, true)}
             </div>{/if}
         {:else if step.kind === "ronda"}
-          <h2 class="text-lg font-bold">{step.prompt ? tr(step.prompt) : t("learn.whoWins")}</h2>
+          <h2 class="text-lg font-bold">
+            {#if step.prompt}{@html md(step.prompt)}{:else}{t("learn.whoWins")}{/if}
+          </h2>
           <div class="felt-inset rounded-xl p-3">{@render plays(step.plays)}</div>
         {:else if step.kind === "mano"}
           <h2 class="text-lg font-bold">{t("learn.whoTakesMano")}</h2>
@@ -293,7 +298,7 @@
             {/if}
           </div>
         {:else if step.kind === "choice"}
-          <h2 class="text-lg font-bold">{tr(step.prompt)}</h2>
+          <h2 class="text-lg font-bold">{@html md(step.prompt)}</h2>
           {#if step.table || (step.hand && !step.cardOptions)}
             <div class="felt-inset space-y-3 rounded-xl p-3">
               {#if step.table}

@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { marked } from "marked";
+  import "katex/dist/katex.min.css";
   import { i18n, t } from "$lib/i18n.svelte";
   import type { StatKey, Text } from "$lib/tutorial/levels";
+  import { lessonMarkdown } from "$lib/tutorial/markdown";
   import TutorialStat from "./TutorialStat.svelte";
 
   /**
@@ -9,13 +10,15 @@
    * page, to look up mid-lesson (inside a lesson) or from the learning path.
    */
   const l = (es: string, en: string): Text => ({ es, en });
-  const md = (text: Text) => marked.parseInline(text[i18n.locale]) as string;
+  const md = (text: Text) => lessonMarkdown(text[i18n.locale]);
+  const tex = String.raw;
 
   const TABLES: [StatKey, Text][] = [
     ["tantoTable", l("Tanto: chance de tener al menos", "Tanto: chance of at least")],
     ["cardOdds", l("Cartas", "Cards")],
     ["breakEven", l("¿Quiero o no quiero?", "Quiero or no quiero?")],
     ["bluff", l("Faroles", "Bluffs")],
+    ["equilibrium", l("Equilibrio del farol", "Bluffing equilibrium")],
   ];
 
   const FORMULAS: [Text, Text][] = [
@@ -29,36 +32,57 @@
     [
       l("Querer", "Accepting"),
       l(
-        "Conviene si tu chance de ganar supera **(Q − N) / 2Q** (Q = querido, N = no querido).",
-        "Pays when your chance of winning is above **(Q − N) / 2Q** (Q = querido, N = no querido).",
+        tex`Conviene si tu chance de ganar supera $p^* = \frac{Q - N}{2Q}$ ($Q$ querido, $N$ no querido).`,
+        tex`Pays when your chance of winning is above $p^* = \frac{Q - N}{2Q}$ ($Q$ querido, $N$ no querido).`,
+      ),
+    ],
+    [
+      l("Querer, en chance de partido", "Accepting, in partido equity"),
+      l(
+        tex`$p^* = \frac{W_{nq} - W_-}{W_+ - W_-}$, con $W$ tu chance de ganar el partido después de no querer, perder o ganar. Falta envido en malas: $p^* = W_{nq}$.`,
+        tex`$p^* = \frac{W_{nq} - W_-}{W_+ - W_-}$, with $W$ your chance of winning the partido after refusing, losing or winning. Falta envido in malas: $p^* = W_{nq}$.`,
       ),
     ],
     [
       l("Farol", "Bluff"),
       l(
-        "Con una mano que no gana, cantar conviene si el rival no quiere más seguido que **(Q − B) / (Q + N)** (B = lo que valía la mano antes).",
-        "With a hand that can't win, singing pays when the rival refuses more often than **(Q − B) / (Q + N)** (B = what the mano was worth before).",
+        tex`Con una mano que no gana, cantar conviene si el rival no quiere más seguido que $f^* = \frac{Q - B}{Q + N}$ ($B$ lo que valía la mano antes).`,
+        tex`With a hand that can't win, singing pays when the rival refuses more often than $f^* = \frac{Q - B}{Q + N}$ ($B$ what the mano was worth before).`,
+      ),
+    ],
+    [
+      l("Equilibrio del farol", "Bluffing equilibrium"),
+      l(
+        tex`Faroles entre los cantos: $x^* = \frac{Q - N}{2Q}$. Querer al menos $1 - f^* = \frac{N + B}{Q + N}$ de las veces.`,
+        tex`Bluffs among cantos: $x^* = \frac{Q - N}{2Q}$. Accept at least $1 - f^* = \frac{N + B}{Q + N}$ of the time.`,
+      ),
+    ],
+    [
+      l("Bayes sobre un canto", "Bayes on a canto"),
+      l(
+        tex`$P(t \mid c) = \frac{P(c \mid t)\,P(t)}{\sum_s P(c \mid s)\,P(s)}$: el tanto del rival después de su canto.`,
+        tex`$P(t \mid c) = \frac{P(c \mid t)\,P(t)}{\sum_s P(c \mid s)\,P(s)}$: the rival's tanto after their canto.`,
       ),
     ],
     [
       l("Que se reparta una carta", "A card being dealt"),
       l(
-        "Al menos una de **k** cartas entre **n** repartidas: **1 − C(40 − k, n) / C(40, n)**. Una carta dada: n / 40 (tu mano 3, 1 v 1 6, 3 v 3 18).",
-        "At least one of **k** cards among **n** dealt: **1 − C(40 − k, n) / C(40, n)**. One given card: n / 40 (your hand 3, 1 v 1 6, 3 v 3 18).",
+        tex`Al menos una de $k$ cartas entre $n$ repartidas: $1 - \binom{40 - k}{n} / \binom{40}{n}$. Una carta dada: $n / 40$ (tu mano 3, 1 v 1 6, 3 v 3 18).`,
+        tex`At least one of $k$ cards among $n$ dealt: $1 - \binom{40 - k}{n} / \binom{40}{n}$. One given card: $n / 40$ (your hand 3, 1 v 1 6, 3 v 3 18).`,
       ),
     ],
     [
       l("Al menos m en tu mano", "At least m in your hand"),
       l(
-        "De **k** cartas buscadas: **Σ (i ≥ m) C(k, i) · C(40 − k, 3 − i) / C(40, 3)**, con C(40, 3) = 9.880 manos.",
-        "Out of **k** wanted cards: **Σ (i ≥ m) C(k, i) · C(40 − k, 3 − i) / C(40, 3)**, with C(40, 3) = 9,880 hands.",
+        tex`De $k$ cartas buscadas: $\sum_{i \ge m} \binom{k}{i} \binom{40 - k}{3 - i} / \binom{40}{3}$, con $\binom{40}{3} = 9880$ manos.`,
+        tex`Out of $k$ wanted cards: $\sum_{i \ge m} \binom{k}{i} \binom{40 - k}{3 - i} / \binom{40}{3}$, with $\binom{40}{3} = 9880$ hands.`,
       ),
     ],
     [
       l("Alguno de r rivales", "Any of r rivals"),
       l(
-        "Si una mano tiene chance **p**: **1 − (1 − p)^r** (aproximado: las manos no son del todo independientes).",
-        "If one hand has chance **p**: **1 − (1 − p)^r** (approximate: hands aren't quite independent).",
+        tex`Si una mano tiene chance $p$: $1 - (1 - p)^r$ (aproximado: las manos no son del todo independientes).`,
+        tex`If one hand has chance $p$: $1 - (1 - p)^r$ (approximate: hands aren't quite independent).`,
       ),
     ],
   ];
