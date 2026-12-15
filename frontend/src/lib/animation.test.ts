@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GameEvent, GameView, StepView } from "$lib/api/client";
 import {
+  tableSize,
   ACT_MS,
   BANNER_MS,
   BeatQueue,
@@ -149,5 +150,11 @@ describe("isNewer", () => {
     expect(isNewer(v(6), v(6))).toBe(false);
     expect(isNewer(v(6), v(1, "other"))).toBe(true);
     expect(isNewer(v(6), v(6, "g", 2))).toBe(true); // hot-seat: another seat's cards
+  });
+});
+
+describe("tableSize", () => {
+  it("names the table by its players", () => {
+    expect([2, 4, 6].map(tableSize)).toEqual(["1v1", "2v2", "3v3"]);
   });
 });

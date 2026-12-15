@@ -35,9 +35,19 @@ describe("profile", () => {
     expect(p.cameraGestures).toEqual({ sena_05: "cachetes" });
   });
 
-  it("keeps a known game speed and drops an unknown one", () => {
-    expect(parseProfile(JSON.stringify({ speed: "fast" })).speed).toBe("fast");
-    expect(parseProfile(JSON.stringify({ speed: "warp" })).speed).toBe(DEFAULT_PROFILE.speed);
+  it("keeps a known game speed per table size and drops an unknown one", () => {
+    const speeds = parseProfile(
+      JSON.stringify({ speeds: { "1v1": "fast", "3v3": "warp" } }),
+    ).speeds;
+    expect(speeds).toEqual({ "1v1": "fast", "2v2": "fast", "3v3": "normal" });
+  });
+
+  it("defaults to instant in 1 v 1, fast in 2 v 2 and normal in 3 v 3", () => {
+    expect(DEFAULT_PROFILE.speeds).toEqual({ "1v1": "instant", "2v2": "fast", "3v3": "normal" });
+    // The single speed of older profiles was "normal" for everyone: the defaults by size win.
+    expect(parseProfile(JSON.stringify({ speed: "normal" })).speeds).toEqual(
+      DEFAULT_PROFILE.speeds,
+    );
   });
 
   it("updates and persists", () => {

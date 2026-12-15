@@ -144,11 +144,20 @@
         </div>
       {/each}
     </div>
-    {#if showHint}
-      <p class="text-[0.65rem] font-semibold text-white/70" data-testid="hand-hint">
-        {t("touch.handHint")}
-      </p>
-    {/if}
+    <!-- The hint's line stays when it hides, so the table above doesn't move every turn. -->
+    <p
+      class="text-[0.65rem] font-semibold text-white/70 {showHint ? '' : 'invisible'}"
+      aria-hidden={!showHint}
+      data-testid={showHint ? "hand-hint" : null}
+    >
+      {t("touch.handHint")}
+    </p>
+  </div>
+{:else}
+  <!-- No cards left (the end of the mano): keep the hand's room, so the table doesn't grow. -->
+  <div class="flex flex-col items-center gap-1" aria-hidden="true" data-testid="empty-hand">
+    <div style="height: {height + width * 0.4}px"></div>
+    <p class="invisible text-[0.65rem] font-semibold">{t("touch.handHint")}</p>
   </div>
 {/if}
 

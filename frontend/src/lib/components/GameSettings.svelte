@@ -20,7 +20,11 @@
    * Settings over the table: nothing here leaves the game. Bots, the profile and the scoring
    * are set before a game starts, so they are not here.
    */
-  let { onClose, tab: first = "howto" }: { onClose: () => void; tab?: GameSettingsTab } = $props();
+  let {
+    onClose,
+    tab: first = "howto",
+    players,
+  }: { onClose: () => void; tab?: GameSettingsTab; players: number } = $props();
   let tab = $state(untrack(() => first));
 </script>
 
@@ -66,7 +70,7 @@
           </section>
         </div>
       {:else if tab === "inputs"}<VoiceCameraSettings />
-      {:else if tab === "speed"}<SpeedSettings />
+      {:else if tab === "speed"}<SpeedSettings {players} />
       {:else if tab === "sound"}<SoundSettings />
       {:else}<LanguageSettings />{/if}
     </div>

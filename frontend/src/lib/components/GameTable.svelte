@@ -42,7 +42,7 @@
   } from "$lib/game";
   import { t } from "$lib/i18n.svelte";
   import { actionForKey, commandForCode, senaForCode } from "$lib/keys";
-  import { bindings, profile } from "$lib/profile.svelte";
+  import { bindings, profile, speedFor } from "$lib/profile.svelte";
   import ActionBar from "./ActionBar.svelte";
   import Hand from "./Hand.svelte";
   import GameOver from "./GameOver.svelte";
@@ -366,7 +366,7 @@
   const dealing = $derived(move?.kind === "reparto" ? move : null);
 
   // The game speed: beats come scaled from the queue; the CSS animations follow --pace.
-  const pace = $derived(PACE[profile.speed]);
+  const pace = $derived(PACE[speedFor(view.seats.length)]);
 
   // --- the envido, said out loud ---------------------------------------------------------------
   // Each number (or "son buenas") comes up over its player, ENVIDO_STAGGER_MS after the one
@@ -703,7 +703,7 @@
 
     <!-- what is sung so far, and the pull tab for the cantos -->
     <div class="relative z-30 flex flex-col items-center gap-1 pt-1">
-      <div class="flex items-center gap-1.5 text-[0.65rem] font-bold">
+      <div class="flex min-h-5 items-center gap-1.5 text-[0.65rem] font-bold">
         {#each table.rondas as r, i (i)}
           <span
             class="h-2.5 w-2.5 rounded-full ring-1 ring-white/50 {r === null
@@ -965,19 +965,22 @@
           />
         </div>
       {/if}
-      {#if hint.tone !== "go"}
-        <div
-          class="max-w-full rounded-2xl border-l-4 px-3 py-1 text-[0.7rem] leading-snug font-semibold shadow {TONES[
-            hint.tone
-          ]}"
-          role="status"
-          data-testid="prompt"
-          data-tone={hint.tone}
-        >
-          {t(hint.key, hint.vars ?? {})}
-          {#if view.result}<span class="ml-1 font-mono">{view.score.join("–")}</span>{/if}
-        </div>
-      {/if}
+      <!-- The prompt's line stays when it hides (your move), so the table doesn't move. -->
+      <div class="flex min-h-6 max-w-full items-center">
+        {#if hint.tone !== "go"}
+          <div
+            class="max-w-full rounded-2xl border-l-4 px-3 py-1 text-[0.7rem] leading-snug font-semibold shadow {TONES[
+              hint.tone
+            ]}"
+            role="status"
+            data-testid="prompt"
+            data-tone={hint.tone}
+          >
+            {t(hint.key, hint.vars ?? {})}
+            {#if view.result}<span class="ml-1 font-mono">{view.score.join("–")}</span>{/if}
+          </div>
+        {/if}
+      </div>
     </div>
 
     <!-- voice and camera (opt-in): icons only, on the middle right -->
@@ -1477,7 +1480,11 @@
 {/if}
 
 {#if settingsTab}
-  <GameSettings tab={settingsTab} onClose={() => (settingsTab = null)} />
+  <GameSettings
+    tab={settingsTab}
+    players={view.seats.length}
+    onClose={() => (settingsTab = null)}
+  />
 {/if}
 {#if keymapOpen && !settingsTab}<KeyMap senas={timedSenas} />{/if}
 
