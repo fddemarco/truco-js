@@ -21,6 +21,7 @@ UI ──/api (vite proxy | Vercel rewrite)──▶ FastAPI ──▶ SQLite da
 
 - **Two rule modes**, chosen when a tournament or one-off game starts: strict (restricted moves, for the RL bot) and interactive (simulated real table for multiplayer, engine as referee). See `backend/CLAUDE.md`.
 - **Four formats**, also chosen at the start and played in either mode: reglamento (3 v 3, redondas and pica-pica), redonda (3 v 3, no pica-pica), parejas (2 v 2, four seats, every mano redonda; not in the reglamento) and pica-pica (1 v 1, two seats, no señas).
+- **Docs for people:** `README.md` (entry point and docs index), `docs/api.md` (every endpoint with curl examples; Swagger UI at `/api/docs`), `docs/experiments.md` (the `/lab` pages and offline tools), `docs/deployment.md`. Keep them in sync when you change what they describe.
 - **The rules are the spec.** `docs/reglamento-truco-sepica.md` is the official Se Pica TSA reglamento (Spanish). Engine code cites rule numbers (e.g. `(15.1)`). Check the rule before changing behaviour.
 - `backend/app/truco/` has no web or DB dependencies, so the API and the future RL bot share it. See `backend/CLAUDE.md`.
 - The UI shows the reglamento in Spanish and English (`frontend/src/lib/rules/`). Game terms (mano, ronda, envido, truco, pica-pica, parda, quiero, irse al mazo, malas/buenas, señas...) stay in Spanish in every language, in UI copy too.

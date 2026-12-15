@@ -13,14 +13,16 @@ description: Add or change a FastAPI endpoint (route, models, tests) and regener
    ```python
    router = APIRouter(prefix="/<name>", tags=["<name>"])
 
-   @router.get("")
+   @router.get("", summary="List <name>")
    def list_<name>(session: Session = Depends(get_session)) -> list[<Name>Read]: ...
    ```
    - Annotate every return type, because the OpenAPI schema and TS types come from it.
    - Use sync `def`. Use `HTTPException(404, "...")` for missing rows.
-3. **Mount**: add the module to the router tuple in `backend/app/main.py`, if it's new.
+   - Give it a `summary=` (`tests/test_openapi.py` checks every route has one) and a docstring with what a caller must know: both show in Swagger UI at `/api/docs`. For a request body worth trying by hand, add `openapi_examples` (see `app/games/examples.py`).
+3. **Mount**: add the module to the router tuple in `backend/app/main.py`, if it's new, and describe its tag in `TAGS` (`backend/app/openapi.py`).
 4. **Test**: `backend/tests/test_<name>.py` using the `client` fixture. Cover the happy path, the 404 and validation cases.
 5. **Regenerate types**: `make gen-api`. This updates `frontend/src/lib/api/schema.d.ts`. If you want a short alias, add it in `frontend/src/lib/api/client.ts`, e.g. `export type Foo = Schemas["FooRead"]`.
-6. Run `make lint test`. Typecheck errors in the frontend usually mean callers need updating to the new schema.
+6. **Docs**: add or update the route in `docs/api.md` (the endpoint reference, plus an example if callers will test it by hand).
+7. Run `make lint test`. Typecheck errors in the frontend usually mean callers need updating to the new schema.
 
-New table columns aren't migrated. In dev, run `make clean` to recreate `data/app.sqlite`.
+A new table or column needs a migration: `make migration m="..."`, then review it (see `backend/CLAUDE.md`, Conventions).

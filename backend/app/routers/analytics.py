@@ -29,7 +29,7 @@ def _ranks(code: str | None) -> list[int] | None:
     return None if code is None else [int(r) for r in code.split("-")]
 
 
-@router.get("/win-rates")
+@router.get("/win-rates", summary="Hand strength (win rates)")
 def win_rates(
     session: Session = Depends(get_session),
     format: Format | None = None,  # noqa: A002 (the query parameter's name)
