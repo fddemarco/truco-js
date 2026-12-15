@@ -20,6 +20,9 @@ describe("settings menu", () => {
       "Teclado primero · teclado: Personalizada",
     );
     expect(settingsSummary("language", profile, "en", t)).toBe("English");
+    expect(settingsSummary("inputs", { ...profile, camera: true }, "es", t)).toBe(
+      "Voz: no · Cámara: sí",
+    );
     expect(settingsSummary("speed", { ...profile, speed: "fast" }, "es", t)).toBe("Rápida");
   });
 });

@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  export type GameSettingsTab = "howto" | "keys" | "speed" | "sound" | "language";
+  export type GameSettingsTab = "howto" | "keys" | "inputs" | "speed" | "sound" | "language";
 </script>
 
 <script lang="ts">
@@ -10,9 +10,11 @@
   import KeyBindings from "./KeyBindings.svelte";
   import LanguageSettings from "./LanguageSettings.svelte";
   import SoundSettings from "./SoundSettings.svelte";
+  import VoiceCameraSettings from "./VoiceCameraSettings.svelte";
+
   import SpeedSettings from "./SpeedSettings.svelte";
 
-  const TABS: GameSettingsTab[] = ["howto", "keys", "speed", "sound", "language"];
+  const TABS: GameSettingsTab[] = ["howto", "keys", "inputs", "speed", "sound", "language"];
 
   /**
    * Settings over the table: nothing here leaves the game. Bots, the profile and the scoring
@@ -63,6 +65,7 @@
             <ControlScheme part="touch" />
           </section>
         </div>
+      {:else if tab === "inputs"}<VoiceCameraSettings />
       {:else if tab === "speed"}<SpeedSettings />
       {:else if tab === "sound"}<SoundSettings />
       {:else}<LanguageSettings />{/if}

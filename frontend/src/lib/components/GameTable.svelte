@@ -14,7 +14,17 @@
   import { play } from "$lib/audio.svelte";
   import type { BodySpot, Sena } from "$lib/avatar/avatar";
   import { cardName, type Suit } from "$lib/cards";
-  import { MOBILE_QUERY, SIDEWAYS_QUERY, swipeDirection, type TableLayout } from "$lib/controls";
+  import {
+    MOBILE_QUERY,
+    nextRaise,
+    raisesOf,
+    SIDEWAYS_QUERY,
+    swipeDirection,
+    TapTracker,
+    inSwipeZone,
+    tableGesture,
+    type TableLayout,
+  } from "$lib/controls";
   import {
     ACTION_LABELS,
     HAND_KINDS,
@@ -45,6 +55,7 @@
   import SeatBadge from "./SeatBadge.svelte";
   import SenaWheel from "./SenaWheel.svelte";
   import SwipeHand from "./SwipeHand.svelte";
+  import TableInputs from "./TableInputs.svelte";
 
   interface Props {
     view: GameView;
@@ -478,10 +489,38 @@
     swipe = null;
     if (dir) onSwipe(dir);
   }
+  // Answering by touch (a tap is a left click): swipe up quiero, swipe down no quiero, double
+  // tap shows a raise and cycles through them; with one shown, swipe up sings it and swipe down
+  // puts it away. See $lib/controls tableGesture.
+  const raises = $derived(busy ? [] : raisesOf(view.actions));
+  let raiseAt = $state<number | null>(null);
+  const raise = $derived(raiseAt !== null ? (raises[raiseAt] ?? null) : null);
+  // A new question (or none) forgets the raise shown.
+  $effect(() => {
+    if (!raises.length) raiseAt = null;
+  });
+  const answering = $derived(!busy && view.actions.some((a) => a.kind === "quiero"));
+  const taps = new TapTracker();
   function tableSwipe(dir: ReturnType<typeof swipeDirection>) {
-    if (dir === "down") sheet = "cantos";
-    else if (dir === "left") pan(1);
-    else if (dir === "right") pan(-1);
+    const g = tableGesture(dir, busy ? [] : view.actions, raise);
+    if (!g) return;
+    if (g.kind === "pan") pan(g.by);
+    else if (g.kind === "cantos") sheet = "cantos";
+    else if (g.kind === "hideRaise") raiseAt = null;
+    else {
+      raiseAt = null;
+      onAct(g.action);
+    }
+  }
+  function tableUp(e: PointerEvent) {
+    const start = swipe;
+    swipeEnd(e, tableSwipe);
+    // A tap (no swipe) away from the buttons on the table: two of them show the next raise.
+    if (!start || start.id !== e.pointerId) return;
+    const moved = Math.hypot(e.clientX - start.x, e.clientY - start.y);
+    const onControl = (e.target as Element | null)?.closest?.("button, a, [role='button']");
+    if (moved > 12 || onControl || !raises.length) return;
+    if (taps.tap("table", e.timeStamp || Date.now())) raiseAt = nextRaise(raiseAt, raises.length);
   }
   /** A move from a panel closes it. */
   function actFromSheet(a: GameAction) {
@@ -494,6 +533,11 @@
   }
   function wheelMaking(s: { sena: Sena; spot: BodySpot } | null) {
     making = s ? { code: "wheel", ...s } : null;
+  }
+  // The seña the camera sees held (Ajustes > Voz y cámara), unless a key or the wheel is in use.
+  function cameraMaking(s: { sena: Sena; spot: BodySpot } | null) {
+    if (s) making = { code: "camera", ...s };
+    else if (making?.code === "camera") making = null;
   }
 
   const TONES = {
@@ -705,8 +749,11 @@
       role="presentation"
       data-testid="phone-table"
       data-focus={focus}
-      onpointerdown={swipeStart}
-      onpointerup={(e) => swipeEnd(e, tableSwipe)}
+      onpointerdown={(e) => {
+        // Only from the middle of the screen: its edges belong to the phone's own gestures.
+        if (inSwipeZone(e.clientX, e.clientY, window.innerWidth, window.innerHeight)) swipeStart(e);
+      }}
+      onpointerup={tableUp}
       onpointercancel={() => (swipe = null)}
     >
       <div
@@ -872,26 +919,38 @@
           </span>
         </div>
       {/if}
+      {#if raise}
+        <div
+          class="pointer-events-none absolute top-[40%] left-1/2 z-30 flex -translate-x-1/2 flex-col items-center gap-1 rounded-2xl bg-amber-400 px-5 py-2 text-amber-950 shadow-xl"
+          role="status"
+          data-testid="raise"
+        >
+          <span class="text-xl font-extrabold">¡{ACTION_LABELS[raise.kind] ?? raise.kind}!</span>
+          <span class="text-[0.7rem] font-semibold"
+            >↑ {t("touch.raiseSing")} · ↓ {t("touch.raiseCancel")}{raises.length > 1
+              ? ` · ${t("touch.raiseNext")} (${(raiseAt ?? 0) + 1}/${raises.length})`
+              : ""}</span
+          >
+        </div>
+      {/if}
     </div>
 
-    <!-- the viewer's dock: what to answer, then the hand -->
+    <!-- the viewer's dock: what to answer, then the hand, then what is going on -->
     <div
       class="dock relative z-20 flex flex-col items-center gap-2 px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
     >
-      {#if hint.tone !== "go"}
-        <div
-          class="max-w-full rounded-2xl border-l-4 px-3 py-1 text-[0.7rem] leading-snug font-semibold shadow {TONES[
-            hint.tone
-          ]}"
-          role="status"
-          data-testid="prompt"
-          data-tone={hint.tone}
-        >
-          {t(hint.key, hint.vars ?? {})}
-          {#if view.result}<span class="ml-1 font-mono">{view.score.join("–")}</span>{/if}
-        </div>
-      {/if}
       {#if view.me !== null}
+        {#if answering}
+          <!-- Quiero and no quiero are swipes on the table; a double tap shows a raise. -->
+          <div
+            class="flex flex-wrap justify-center gap-x-3 gap-y-1 rounded-full bg-slate-950/70 px-3 py-1 text-[0.7rem] font-semibold text-white"
+            data-testid="answer-gestures"
+          >
+            <span>↑ {t("touch.swipeQuiero")}</span>
+            <span>↓ {t("touch.swipeNoQuiero")}</span>
+            {#if raises.length}<span>{t("touch.doubleTapRaise")}</span>{/if}
+          </div>
+        {/if}
         {#if !busy}
           <ActionBar actions={view.actions} {onAct} tanto={view.my_tanto} layout="answers" />
         {/if}
@@ -906,7 +965,35 @@
           />
         </div>
       {/if}
+      {#if hint.tone !== "go"}
+        <div
+          class="max-w-full rounded-2xl border-l-4 px-3 py-1 text-[0.7rem] leading-snug font-semibold shadow {TONES[
+            hint.tone
+          ]}"
+          role="status"
+          data-testid="prompt"
+          data-tone={hint.tone}
+        >
+          {t(hint.key, hint.vars ?? {})}
+          {#if view.result}<span class="ml-1 font-mono">{view.score.join("–")}</span>{/if}
+        </div>
+      {/if}
     </div>
+
+    <!-- voice and camera (opt-in): icons only, on the middle right -->
+    {#if view.me !== null}
+      <div class="absolute top-1/2 right-2 z-30 -translate-y-1/2">
+        <TableInputs
+          {view}
+          {busy}
+          timed={timedSenas}
+          {onAct}
+          {onSena}
+          onMaking={cameraMaking}
+          compact
+        />
+      </div>
+    {/if}
 
     <!-- the panels -->
     {#if sheet}
@@ -1203,7 +1290,17 @@
       <div
         class="dock absolute inset-x-0 bottom-0 z-20 grid h-[20%] grid-cols-[1fr_auto_1fr] items-end gap-3 px-4 pb-3"
       >
-        <div>
+        <div class="flex items-end gap-2">
+          {#if view.me !== null}
+            <TableInputs
+              {view}
+              {busy}
+              timed={timedSenas}
+              {onAct}
+              {onSena}
+              onMaking={cameraMaking}
+            />
+          {/if}
           {#if mouseFirst && timedSenas && onSena && view.me !== null}
             <!-- Mouse first: señas from the wheel, held on this button. -->
             <SenaWheel

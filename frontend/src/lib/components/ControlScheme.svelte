@@ -12,6 +12,7 @@
   const TOUCH: MessageKey[] = [
     "controls.touch.cards",
     "controls.touch.cantos",
+    "controls.touch.answers",
     "controls.touch.senas",
     "controls.touch.look",
   ];

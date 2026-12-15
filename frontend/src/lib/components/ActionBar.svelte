@@ -16,7 +16,7 @@
     /**
      * hover: answers in sight, cantos and other moves in menus that open on hover (keyboard
      * first). open: every move a visible button (mouse first). answers: only what answers the
-     * table (the phone's dock). sheet: only the optional moves, as large touch buttons (the
+     * table (the phone's dock), without quiero and no quiero, which are swipes on its table. sheet: only the optional moves, as large touch buttons (the
      * phone's cantos panel).
      */
     layout?: "hover" | "open" | "answers" | "sheet";
@@ -29,10 +29,14 @@
 
   const buttons = $derived(buttonActions(actions));
   const declarations = $derived(actions.filter((a) => a.kind === "declarar"));
-  // While declaring, Son buenas sits with the numbers.
+  // While declaring, Son buenas sits with the numbers. On the phone's dock quiero and no
+  // quiero are swipes on the table, so they have no buttons there.
   const answers = $derived(
     buttons.filter(
-      (a) => ANSWER_KINDS.has(a.kind) && !(declarations.length && a.kind === "son_buenas"),
+      (a) =>
+        ANSWER_KINDS.has(a.kind) &&
+        !(declarations.length && a.kind === "son_buenas") &&
+        !(layout === "answers" && (a.kind === "quiero" || a.kind === "no_quiero")),
     ),
   );
   const cantos = $derived(buttons.filter((a) => LOUD.has(a.kind)));
