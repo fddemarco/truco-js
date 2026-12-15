@@ -51,6 +51,29 @@ describe("Lesson", () => {
     });
   });
 
+  it("goes back to earlier steps, keeping their answers and the score", async () => {
+    render(Lesson, { level });
+    expect(screen.queryByRole("button", { name: /Atrás/ })).toBeNull();
+    await fireEvent.click(screen.getByRole("button", { name: /Continuar/ }));
+    await fireEvent.click(screen.getByRole("button", { name: "12 de oros" }));
+    await fireEvent.click(screen.getByRole("button", { name: /Continuar/ }));
+
+    await fireEvent.click(screen.getByRole("button", { name: /Atrás/ }));
+    expect(screen.getByRole("status").textContent).toContain("¡Bien!");
+    expect((screen.getByRole("button", { name: "7 de copas" }) as HTMLButtonElement).disabled).toBe(
+      true,
+    );
+    await fireEvent.click(screen.getByRole("button", { name: /Atrás/ }));
+    expect(screen.getByText("Hola")).toBeTruthy();
+
+    await fireEvent.click(screen.getByRole("button", { name: /Continuar/ }));
+    await fireEvent.click(screen.getByRole("button", { name: /Continuar/ }));
+    await fireEvent.input(screen.getByRole("spinbutton"), { target: { value: "1" } });
+    await fireEvent.click(screen.getByRole("button", { name: "Comprobar" }));
+    await fireEvent.click(screen.getByRole("button", { name: /Continuar/ }));
+    expect(screen.getByTestId("lesson-done").textContent).toContain("1 de 2 respuestas correctas");
+  });
+
   it("answers once per step", async () => {
     render(Lesson, { level: { ...level, steps: level.steps.slice(1) } });
     await fireEvent.click(screen.getByRole("button", { name: "12 de oros" }));

@@ -384,6 +384,7 @@ const es = {
   "learn.table.both": "1 v 1 y 3 v 3",
   "learn.start": "Empezar",
   "learn.continue": "Continuar",
+  "learn.previous": "Atrás",
   "learn.replay": "Repetir",
   "learn.recommended": "Siguiente",
   "learn.allDone": "Completaste el camino. Repetí cualquier nivel cuando quieras.",
@@ -432,8 +433,10 @@ const es = {
   "learn.stat.specific": "Tener una carta en particular en tu mano",
   "learn.stat.brava": "Tener al menos una brava",
   "learn.stat.threeOrBetter": "Tener un 3 o algo mejor",
-  "learn.stat.anchoDealt1v1": "Que el ancho de espadas esté en juego (1 contra 1)",
-  "learn.stat.anchoDealt3v3": "Que el ancho de espadas esté en juego (3 contra 3)",
+  "learn.stat.anchoDealt1v1":
+    "Que el ancho de espadas le toque a alguno de los 2 jugadores (1 contra 1: se reparten 6 de las 40 cartas)",
+  "learn.stat.anchoDealt3v3":
+    "Que el ancho de espadas le toque a alguno de los 6 jugadores (3 contra 3: se reparten 18 de las 40 cartas)",
   "learn.stat.pair": "Tener dos del mismo palo",
   "learn.stat.canto": "Canto",
   "learn.stat.stakes": "Querido / no querido",
@@ -901,6 +904,7 @@ const en: Record<MessageKey, string> = {
   "learn.table.both": "1 v 1 and 3 v 3",
   "learn.start": "Start",
   "learn.continue": "Continue",
+  "learn.previous": "Back",
   "learn.replay": "Replay",
   "learn.recommended": "Next up",
   "learn.allDone": "You finished the path. Replay any level whenever you like.",
@@ -949,8 +953,10 @@ const en: Record<MessageKey, string> = {
   "learn.stat.specific": "Holding one particular card",
   "learn.stat.brava": "Holding at least one brava",
   "learn.stat.threeOrBetter": "Holding a 3 or better",
-  "learn.stat.anchoDealt1v1": "The ancho de espadas is in play (1 against 1)",
-  "learn.stat.anchoDealt3v3": "The ancho de espadas is in play (3 against 3)",
+  "learn.stat.anchoDealt1v1":
+    "One of the 2 players is dealt the ancho de espadas (1 against 1: 6 of the 40 cards are dealt)",
+  "learn.stat.anchoDealt3v3":
+    "One of the 6 players is dealt the ancho de espadas (3 against 3: 18 of the 40 cards are dealt)",
   "learn.stat.pair": "Holding two of a suit",
   "learn.stat.canto": "Canto",
   "learn.stat.stakes": "Querido / no querido",

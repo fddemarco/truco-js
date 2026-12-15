@@ -775,8 +775,8 @@ export const LEVELS: Level[] = [
         kind: "info",
         title: l("Las cartas que importan", "The cards that matter"),
         body: l(
-          "Exacto, contando sobre el mazo de 40 cartas.",
-          "Exact, counted over the 40-card deck.",
+          "Exacto, contando sobre el mazo de 40 cartas. Que te toque una carta **a vos** es poco probable (7,5 %), pero en 3 contra 3 se reparten 18 cartas: casi la mitad de las manos alguien tiene el ancho de espadas.",
+          "Exact, counted over the 40-card deck. Being dealt a given card **yourself** is unlikely (7.5%), but 3 against 3 deals 18 cards: in almost half the manos someone holds the ancho de espadas.",
         ),
         stat: "cardOdds",
       },

@@ -71,7 +71,7 @@
           ["learn.stat.specific", 3 / DECK.length],
           ["learn.stat.brava", pHandHas(isBrava)],
           ["learn.stat.threeOrBetter", pHandHas((c) => rank(c) >= threeOrBetter)],
-          ["learn.stat.pair", dist ? 0 : pTantoAtLeast(tantoDistribution(), 20)],
+          ["learn.stat.pair", pTantoAtLeast(tantoDistribution(), 20)],
           ["learn.stat.anchoDealt1v1", pAnyDealt(1, 6)],
           ["learn.stat.anchoDealt3v3", pAnyDealt(1, 18)],
         ] as const)

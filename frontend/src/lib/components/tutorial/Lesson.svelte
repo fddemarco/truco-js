@@ -20,14 +20,18 @@
   let { level }: { level: Level } = $props();
 
   let index = $state(0);
-  let answer = $state<string | null>(null); // the option id or number given for this step
+  // The option id or number given at each step, kept so going back shows the earlier answers.
+  let answers = $state<(string | null)[]>([]);
   let typed = $state<number | string>("");
-  let correct = $state(0);
   let finished = $state(false);
   let starting = $state(false);
   let practiceError = $state<string | null>(null);
 
   const step = $derived(level.steps[index]);
+  const answer = $derived(answers[index] ?? null);
+  const correct = $derived(
+    level.steps.filter((s, i) => answers[i] != null && isRight(s, answers[i]!)).length,
+  );
   const options = $derived(optionsFor(step));
   const right = $derived(expected(step));
   const questions = $derived(level.steps.filter(isQuestion).length);
@@ -56,15 +60,17 @@
   function give(given: string | number) {
     const value = String(given ?? "").trim();
     if (answer !== null || !value) return;
-    answer = value;
-    if (isRight(step, answer)) correct++;
+    answers[index] = value;
+  }
+
+  function goTo(i: number) {
+    index = i;
+    typed = answers[i] ?? "";
   }
 
   function advance() {
     if (index + 1 < level.steps.length) {
-      index++;
-      answer = null;
-      typed = "";
+      goTo(index + 1);
       return;
     }
     finished = true;
@@ -72,10 +78,8 @@
   }
 
   function restart() {
-    index = 0;
-    answer = null;
-    typed = "";
-    correct = 0;
+    answers = [];
+    goTo(0);
     finished = false;
   }
 
@@ -342,11 +346,18 @@
       <span class="text-xs text-amber-100/60">
         {t("learn.step", { n: index + 1, total: level.steps.length })}
       </span>
-      {#if step.kind === "info" || answer !== null}
-        <button type="button" class="btn btn-primary min-h-11 px-6" onclick={advance}>
-          {t("learn.continue")} →
-        </button>
-      {/if}
+      <div class="flex gap-2">
+        {#if index > 0}
+          <button type="button" class="btn min-h-11 px-4" onclick={() => goTo(index - 1)}>
+            ← {t("learn.previous")}
+          </button>
+        {/if}
+        {#if step.kind === "info" || answer !== null}
+          <button type="button" class="btn btn-primary min-h-11 px-6" onclick={advance}>
+            {t("learn.continue")} →
+          </button>
+        {/if}
+      </div>
     </div>
   {/if}
 </section>
