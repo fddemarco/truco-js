@@ -16,6 +16,7 @@ A truco tournament webapp with an RL-powered bot. You can play one against one, 
 | Know the rules the engine implements              | [docs/reglamento-truco-sepica.md](docs/reglamento-truco-sepica.md) (Spanish, the spec) and [docs/state-machine.md](docs/state-machine.md) (who may act in each phase of a mano) |
 | Improve the bots                                  | [docs/experiments.md](docs/experiments.md#offline-tools) and the `bot-lab` skill                                                                                                |
 | Make or change art (avatars, señas, cards)        | [docs/art-prompts.md](docs/art-prompts.md)                                                                                                                                      |
+| Read the Party Mode plan (modifiers, balancing)   | [docs/party-mode.md](docs/party-mode.md)                                                                                                                                        |
 
 ## Quick start
 

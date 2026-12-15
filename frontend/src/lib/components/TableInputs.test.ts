@@ -29,6 +29,9 @@ const action = (kind: GameAction["kind"]): GameAction => ({
   card: null,
   number: null,
   sena: null,
+  power: null,
+  target: null,
+  suit: null,
 });
 const view = (over: Partial<GameView> = {}) =>
   ({

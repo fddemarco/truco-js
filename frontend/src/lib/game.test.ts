@@ -50,14 +50,56 @@ describe("activeSenas", () => {
 
 describe("actions", () => {
   it("labels actions with game terms and filters the action bar", () => {
-    expect(actionLabel({ kind: "declarar", number: 31, card: null, sena: null })).toBe("31");
     expect(
-      actionLabel({ kind: "jugar", card: { number: 1, suit: "espada" }, number: null, sena: null }),
+      actionLabel({
+        kind: "declarar",
+        number: 31,
+        card: null,
+        sena: null,
+        power: null,
+        target: null,
+        suit: null,
+      }),
+    ).toBe("31");
+    expect(
+      actionLabel({
+        kind: "jugar",
+        card: { number: 1, suit: "espada" },
+        number: null,
+        sena: null,
+        power: null,
+        target: null,
+        suit: null,
+      }),
     ).toBe("1 de espadas");
     const actions = [
-      { kind: "jugar", card: { number: 1, suit: "espada" }, number: null, sena: null },
-      { kind: "truco", card: null, number: null, sena: null },
-      { kind: "sena", card: null, number: null, sena: "sena_01" },
+      {
+        kind: "jugar",
+        card: { number: 1, suit: "espada" },
+        number: null,
+        sena: null,
+        power: null,
+        target: null,
+        suit: null,
+      },
+      {
+        kind: "truco",
+        card: null,
+        number: null,
+        sena: null,
+        power: null,
+        target: null,
+        suit: null,
+      },
+      {
+        kind: "sena",
+        card: null,
+        number: null,
+        sena: "sena_01",
+        power: null,
+        target: null,
+        suit: null,
+      },
     ] as const;
     expect(buttonActions([...actions]).map((a) => a.kind)).toEqual(["truco"]);
   });
@@ -106,6 +148,9 @@ const act = (kind: GameAction["kind"]): GameAction => ({
   card: null,
   number: null,
   sena: null,
+  power: null,
+  target: null,
+  suit: null,
 });
 
 function table(over: Partial<GameView> = {}): GameView {

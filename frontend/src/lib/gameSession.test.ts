@@ -124,7 +124,15 @@ describe("TableSession errors", () => {
     POST.mockResolvedValue(refused(400, "not your turn"));
     const game = new TableSession("g1", () => {});
     game.seat = 0;
-    await game.act({ kind: "quiero", card: null, number: null, sena: null });
+    await game.act({
+      kind: "quiero",
+      card: null,
+      number: null,
+      sena: null,
+      power: null,
+      target: null,
+      suit: null,
+    });
     expect(game.error).toBe("not your turn");
     GET.mockResolvedValue(ok(view()));
     await game.refresh();

@@ -11,6 +11,9 @@ const action = (kind: GameAction["kind"], extra: Partial<GameAction> = {}): Game
   card: null,
   number: null,
   sena: null,
+  power: null,
+  target: null,
+  suit: null,
   ...extra,
 });
 
@@ -74,6 +77,9 @@ function makeView(overrides: Partial<GameView> = {}): GameView {
         stakes: null,
         tantos: null,
         hand_kind: null,
+        power: null,
+        target: null,
+        team: null,
       },
     ],
     senas: [],
@@ -90,6 +96,7 @@ function makeView(overrides: Partial<GameView> = {}): GameView {
       action("no_quiero"),
     ],
     senas_seen: [],
+    party: null,
     step: 0,
     steps: [],
     base: null,
@@ -501,6 +508,9 @@ describe("GameTable", () => {
       stakes: null,
       tantos: null,
       hand_kind: null,
+      power: null,
+      target: null,
+      team: null,
       ...extra,
     });
     setup(
@@ -538,6 +548,9 @@ describe("GameTable, envido in the log", () => {
     stakes: null,
     tantos: null,
     hand_kind: null,
+    power: null,
+    target: null,
+    team: null,
     ...extra,
   });
 

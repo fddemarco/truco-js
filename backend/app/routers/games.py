@@ -18,6 +18,7 @@ from app.games.schemas import (
     GameView,
     Joined,
     JoinRequest,
+    ModifierInfo,
     ScoringInfo,
     SenaRequest,
 )
@@ -69,6 +70,14 @@ def scoring_info() -> ScoringInfo:
     """The canto chains a game can give points to, with the reglamento's points (the
     defaults). Send changed ones as `scoring` when creating a game."""
     return setup.scoring_info()
+
+
+@router.get("/party/modifiers", summary="Modo Fiesta modifiers")
+def party_modifiers() -> list[ModifierInfo]:
+    """The Modo Fiesta catalogue: every modifier a run can draw, with its scope (jugador,
+    equipo, mesa), kind (instantaneo, carga, etapa, permanente), grant and power (1-5). Send
+    `party` when creating a game to play one; `party.modifiers` limits the draw to some ids."""
+    return setup.party_catalogue()
 
 
 @router.post(

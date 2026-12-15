@@ -32,9 +32,20 @@ const actions = [
     card: { number: number as number, suit: suit as string },
     number: null,
     sena: null,
+    power: null,
+    target: null,
+    suit: null,
   })),
   ...(["envido", "real_envido", "falta_envido", "truco", "me_voy_al_mazo"] as const).map(
-    (kind) => ({ kind, card: null, number: null, sena: null }),
+    (kind) => ({
+      kind,
+      card: null,
+      number: null,
+      sena: null,
+      power: null,
+      target: null,
+      suit: null,
+    }),
   ),
 ];
 const view = { version: 3, me: 0, to_act: 0, actions } as unknown as GameView;

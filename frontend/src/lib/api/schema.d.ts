@@ -143,6 +143,28 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/games/party/modifiers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Modo Fiesta modifiers
+     * @description The Modo Fiesta catalogue: every modifier a run can draw, with its scope (jugador,
+     *     equipo, mesa), kind (instantaneo, carga, etapa, permanente), grant and power (1-5). Send
+     *     `party` when creating a game to play one; `party.modifiers` limits the draw to some ids.
+     */
+    get: operations["party_modifiers_api_games_party_modifiers_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/games": {
     parameters: {
       query?: never;
@@ -397,7 +419,8 @@ export interface components {
       | "pedir_perdon"
       | "aceptar_perdon"
       | "tapar"
-      | "mostrar";
+      | "mostrar"
+      | "usar_poder";
     /** ActionModel */
     "ActionModel-Input": {
       kind: components["schemas"]["ActionKind"];
@@ -405,6 +428,12 @@ export interface components {
       /** Number */
       number?: number | null;
       sena?: components["schemas"]["Sena"] | null;
+      /** Power */
+      power?: string | null;
+      /** Target */
+      target?: number | null;
+      /** Suit */
+      suit?: string | null;
     };
     /** ActionModel */
     "ActionModel-Output": {
@@ -413,6 +442,25 @@ export interface components {
       /** Number */
       number: number | null;
       sena: components["schemas"]["Sena"] | null;
+      /** Power */
+      power: string | null;
+      /** Target */
+      target: number | null;
+      /** Suit */
+      suit: string | null;
+    };
+    /** ActiveModifierView */
+    ActiveModifierView: {
+      /** Id */
+      id: string;
+      /** Team */
+      team: number | null;
+      /** Seat */
+      seat: number | null;
+      /** Target */
+      target: number | null;
+      /** Manos Left */
+      manos_left: number | null;
     };
     /**
      * BodySpot
@@ -739,6 +787,12 @@ export interface components {
       tantos: (number | null)[] | null;
       /** Hand Kind */
       hand_kind: string | null;
+      /** Power */
+      power: string | null;
+      /** Target */
+      target: number | null;
+      /** Team */
+      team: number | null;
     };
     /**
      * Format
@@ -762,6 +816,7 @@ export interface components {
        * @enum {string}
        */
       speed?: "normal" | "fast" | "instant";
+      party?: components["schemas"]["PartySetupModel"] | null;
     };
     /** GameCreated */
     GameCreated: {
@@ -914,6 +969,7 @@ export interface components {
        * @default []
        */
       senas_seen: components["schemas"]["SenaSeenView"][];
+      party: components["schemas"]["PartyView"] | null;
       /**
        * Step
        * @default -1
@@ -936,6 +992,12 @@ export interface components {
       /** Status */
       status: string;
     };
+    /**
+     * Intensity
+     * @description How much the run's modifiers may swing the partido: their powers' sum (party-mode §2.2).
+     * @enum {string}
+     */
+    Intensity: "suave" | "normal" | "caos";
     /** JoinRequest */
     JoinRequest: {
       /** Seat */
@@ -991,6 +1053,109 @@ export interface components {
       | "herradura"
       | "nota"
       | "flor";
+    /**
+     * ModifierInfo
+     * @description One modifier of the Modo Fiesta catalogue (names and texts live in the UI).
+     */
+    ModifierInfo: {
+      /** Id */
+      id: string;
+      /**
+       * Scope
+       * @enum {string}
+       */
+      scope: "jugador" | "equipo" | "mesa";
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "instantaneo" | "carga" | "etapa" | "permanente";
+      /**
+       * Grant
+       * @enum {string}
+       */
+      grant: "sorteo" | "ambos" | "mesa";
+      /** Power */
+      power: number;
+      /**
+       * Rarity
+       * @enum {string}
+       */
+      rarity: "comun" | "rara" | "legendaria";
+      /** Partners Only */
+      partners_only: boolean;
+      /** Passive */
+      passive: boolean;
+      /** Manos */
+      manos: number | null;
+    };
+    /**
+     * PartySetupModel
+     * @description Modo Fiesta: a hidden deck of up to five modifiers, one revealed every 10 points of the
+     *     combined score (docs/party-mode.md). Strict mode only for now, and no client-side bots.
+     */
+    PartySetupModel: {
+      /** @default normal */
+      intensity?: components["schemas"]["Intensity"];
+      /** Modifiers */
+      modifiers?: string[] | null;
+      /** Seed */
+      seed?: number | null;
+    };
+    /**
+     * PartyView
+     * @description Modo Fiesta as the viewer sees it. The deck stays face down until each reveal.
+     */
+    PartyView: {
+      intensity: components["schemas"]["Intensity"];
+      /** Slots */
+      slots: number;
+      /** Revealed */
+      revealed: components["schemas"]["RevealView"][];
+      /** Next At */
+      next_at: number | null;
+      /** Charges */
+      charges: string[][];
+      stage: components["schemas"]["ActiveModifierView"] | null;
+      /**
+       * Permanents
+       * @default []
+       */
+      permanents: components["schemas"]["ActiveModifierView"][];
+      /**
+       * Effects
+       * @default []
+       */
+      effects: components["schemas"]["ActiveModifierView"][];
+      /**
+       * Uses
+       * @default []
+       */
+      uses: components["schemas"]["PowerUseView"][];
+      /**
+       * Face Up
+       * @default {}
+       */
+      face_up: {
+        [key: string]: components["schemas"]["CardModel"];
+      };
+      /**
+       * Peeks
+       * @default []
+       */
+      peeks: components["schemas"]["PeekView"][];
+      /**
+       * Tricked
+       * @default false
+       */
+      tricked: boolean;
+    };
+    /** PeekView */
+    PeekView: {
+      /** Seat */
+      seat: number;
+      card: components["schemas"]["CardModel"];
+    };
     /** PendingView */
     PendingView: {
       /**
@@ -1022,12 +1187,30 @@ export interface components {
      * @enum {string}
      */
     Policy: "always" | "never" | "threshold";
+    /** PowerUseView */
+    PowerUseView: {
+      /** Power */
+      power: string;
+      /** Seat */
+      seat: number;
+      /** Target */
+      target: number | null;
+    };
     /** ResultView */
     ResultView: {
       /** Kind */
       kind: string;
       /** Winner */
       winner: number | null;
+    };
+    /** RevealView */
+    RevealView: {
+      /** Id */
+      id: string;
+      /** Team */
+      team: number | null;
+      /** At */
+      at: number;
     };
     /**
      * RuleMode
@@ -1526,6 +1709,26 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ScoringInfo"];
+        };
+      };
+    };
+  };
+  party_modifiers_api_games_party_modifiers_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModifierInfo"][];
         };
       };
     };

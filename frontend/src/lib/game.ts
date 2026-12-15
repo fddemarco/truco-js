@@ -27,6 +27,7 @@ export const ACTION_LABELS: Record<ActionKind, string> = {
   aceptar_perdon: "Aceptar perdón",
   tapar: "Tapar",
   mostrar: "Mostrar cartas",
+  usar_poder: "Usar poder",
 };
 
 // --- seating ---------------------------------------------------------------------------------

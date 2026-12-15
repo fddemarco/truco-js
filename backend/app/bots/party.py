@@ -1,0 +1,123 @@
+"""Modo Fiesta for the server's bots: when to use a power (docs/party-mode.md §5).
+
+One simple rule per power, from what the bot may know: its own cards as it sees them (a carta
+trucha by its face), the table and the score. A power the rules here don't know is never used,
+so a new modifier is safe for bots before it gets a rule: add one to `RULES`.
+"""
+
+import random
+from collections.abc import Callable, Sequence
+
+from app.bots.settings import BotSettings
+from app.truco.cards import Card
+from app.truco.hand import Action, ActionKind, Contest
+
+ACE = 8  # the rank of a common 1 (Anexo A): the comodín negro asks for one (half are anchos)
+GOOD = 9  # a 2: a hand whose best card is below it is weak
+MAGIC_TANTO = 3
+
+Rule = Callable[[Contest, int, BotSettings, random.Random, list[Action]], Action | None]
+
+
+def _weakest(contest: Contest, seat: int, options: Sequence[Action]) -> list[Action]:
+    """The options that give away the bot's weakest card."""
+    cards = contest.seen_hand(seat)
+    if not cards:
+        return []
+    weakest = contest.real_card(seat, min(cards, key=contest.rank_of))
+    return [a for a in options if a.card == weakest]
+
+
+def _best(contest: Contest, seat: int) -> int:
+    return max((contest.rank_of(c) for c in contest.seen_hand(seat)), default=0)
+
+
+def _first_turn(contest: Contest, seat: int) -> bool:
+    return not any(s == seat for ronda in contest.rounds for s, _ in ronda)
+
+
+def _robo(contest, seat, s, rng, options):
+    if _best(contest, seat) >= GOOD or not _first_turn(contest, seat):
+        return None
+    mine = _weakest(contest, seat, options)
+    return rng.choice(mine) if mine else None
+
+
+def _swap_weakest(contest, seat, s, rng, options):
+    """Cambio: throw the weakest card if it is a low one."""
+    mine = _weakest(contest, seat, options)
+    if not mine or min(contest.rank_of(c) for c in contest.seen_hand(seat)) > 3:
+        return None
+    return mine[0]
+
+
+def _comodin_negro(contest, seat, s, rng, options):
+    mine = [a for a in _weakest(contest, seat, options) if a.number == 1]
+    if not mine or min(contest.rank_of(c) for c in contest.seen_hand(seat)) >= ACE:
+        return None
+    return mine[0]
+
+
+def _comodin_blanco(contest, seat, s, rng, options):
+    """Turn the weakest card into the suit the bot holds most of (a tanto)."""
+    cards: list[Card] = contest.seen_hand(seat)
+    mine = _weakest(contest, seat, options)
+    if not mine or contest.envido is not None or contest.results:
+        return None
+    suits = [c.suit for c in cards]
+    wanted = max(set(suits), key=suits.count)
+    return next((a for a in mine if a.suit == wanted), None)
+
+
+def _barajar(contest, seat, s, rng, options):
+    return rng.choice(options) if rng.random() < 0.3 else None
+
+
+def _at_once(contest, seat, s, rng, options):
+    return rng.choice(options)
+
+
+def _mudo(contest, seat, s, rng, options):
+    return rng.choice(options) if contest.seen_tanto(seat) < s.envido_accept_threshold else None
+
+
+def _tanto_magico(contest, seat, s, rng, options):
+    tanto = contest.seen_tanto(seat)
+    return options[0] if tanto + MAGIC_TANTO >= s.envido_sing_threshold else None
+
+
+def _truco_cargado(contest, seat, s, rng, options):
+    return options[0] if _best(contest, seat) >= s.truco_sing_threshold else None
+
+
+RULES: dict[str, Rule] = {
+    "robo": _robo,
+    "cambio": _swap_weakest,
+    "comodin_blanco": _comodin_blanco,
+    "comodin_negro": _comodin_negro,
+    "barajar_de_nuevo": _barajar,
+    "espia": _at_once,
+    "mudo": _mudo,
+    "tanto_magico": _tanto_magico,
+    "truco_cargado": _truco_cargado,
+}
+
+
+def choose_power(
+    contest: Contest,
+    seat: int,
+    settings: BotSettings,
+    rng: random.Random,
+    legal: Sequence[Action],
+) -> Action | None:
+    """A power to use now, or None to play on."""
+    by_power: dict[str, list[Action]] = {}
+    for a in legal:
+        if a.kind == ActionKind.PODER and a.power is not None:
+            by_power.setdefault(a.power, []).append(a)
+    for power, options in by_power.items():
+        rule = RULES.get(power)
+        choice = rule(contest, seat, settings, rng, options) if rule else None
+        if choice is not None:
+            return choice
+    return None

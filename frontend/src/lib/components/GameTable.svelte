@@ -1039,7 +1039,16 @@
             cards={view.my_cards}
             width={touchCard}
             playable={(c) => !busy && canPlay(view, c.number, c.suit)}
-            onPlay={(c) => onAct({ kind: "jugar", card: c, number: null, sena: null })}
+            onPlay={(c) =>
+              onAct({
+                kind: "jugar",
+                card: c,
+                number: null,
+                sena: null,
+                power: null,
+                target: null,
+                suit: null,
+              })}
             label={t("game.myHand")}
             showHint={myMove && view.actions.some((a) => a.kind === "jugar")}
           />
@@ -1409,7 +1418,16 @@
               width={88}
               open
               playable={(c) => !busy && canPlay(view, c.number, c.suit)}
-              onPlay={(c) => onAct({ kind: "jugar", card: c, number: null, sena: null })}
+              onPlay={(c) =>
+                onAct({
+                  kind: "jugar",
+                  card: c,
+                  number: null,
+                  sena: null,
+                  power: null,
+                  target: null,
+                  suit: null,
+                })}
               label={t("game.myHand")}
             />
           </div>

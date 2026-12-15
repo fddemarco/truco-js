@@ -18,7 +18,7 @@ import secrets
 import threading
 import time
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Literal
 
 import structlog
@@ -28,7 +28,7 @@ from app.bots.strategy import choose_action
 from app.games.characters import Character, Marker, draw_team_names
 from app.games.schemas import BotState, EventView, GameSpeed, GameView
 from app.games.stats import ENVIDO_CANTOS, PartidoLog
-from app.games.views import MAX_EVENTS, build_view, card_model, steps_for
+from app.games.views import MAX_EVENTS, build_view, card_model, mano_party, steps_for
 from app.truco.cards import Card
 from app.truco.codes import SENA_BASE, SENAS, card_id, code, legal_by_code
 from app.truco.config import Format, GameConfig, RuleMode
@@ -147,6 +147,8 @@ class GameSession:
             raise GameError("at least one seat must be human")
         if any(s.kind == "bot" and s.bot is None and s.client_bot is None for s in seats):
             raise GameError("every bot needs settings")
+        if config.party is not None and any(s.client_bot for s in seats):
+            raise GameError("client-side bots don't play Modo Fiesta yet")
         if any(s.client_bot for s in seats) and not (
             config.format in CLIENT_BOT_FORMATS and config.mode == RuleMode.STRICT
         ):
@@ -230,6 +232,10 @@ class GameSession:
             seat = self._seen(token, look)
             if not self.started:
                 raise GameError("waiting for players")
+            party = mano_party(self)
+            if party is not None and action.card is not None:
+                # The player sees a carta trucha by its face: play the real card behind it.
+                action = replace(action, card=party.real(seat, action.card))
             self._apply(seat, action)
             self._run_bots()
             self._touch()
@@ -470,7 +476,18 @@ class GameSession:
     def _deal(self) -> None:
         self.sim_score = list(self.match.score)
         self.sim_moves = []
+        run = self.match.party
+        revealed = len(run.revealed) if run is not None else 0
         self.match.deal()
+        if run is not None:
+            for r in run.revealed[revealed:]:
+                # Instants may have moved the score: the event carries it after the reveal.
+                self._event(
+                    EventView(
+                        kind="modificador", power=r.id, team=r.team, points=list(self.match.score)
+                    )
+                )
+                log.info("game.party_reveal", game_id=self.id, modifier=r.id, team=r.team)
         self._contest = None
         self.deal_at = None
         hand = self.match.hand
@@ -500,6 +517,8 @@ class GameSession:
         had_envido = {id(c) for c in contests if c.envido is not None}
         had_results = {id(c): len(c.results) for c in contests}
         score_before = list(self.match.score)
+        party = mano_party(self)
+        truchas = len(party.trucha_reveals) if party is not None else 0
         try:
             self.match.play(action, seat)
         except (IllegalAction, MatchError) as e:
@@ -532,6 +551,10 @@ class GameSession:
         if action.kind == ActionKind.SENA:
             event.card = event.number = None  # a seña is private
             event.kind = "sena"
+        if action.kind == ActionKind.PODER:
+            # Who used which power at whom is public; the cards it moved are not.
+            event.card = event.number = None
+            event.power, event.target = action.power, action.target
         if str(action.kind) in ENVIDO_CANTOS:
             # What the canto is worth, so everyone knows before it is answered.
             sung = next((c for c in contests if seat in c.seats and c.envido_stakes()), None)
@@ -551,10 +574,13 @@ class GameSession:
                 score_after=list(self.match.score),
             )
         self._event(event)
+        if party is not None:
+            for s, real, _face in party.trucha_reveals[truchas:]:
+                self._event(EventView(seat=s, kind="carta_trucha", card=card_model(real)))
         for c in contests:
             for i in range(had_results[id(c)], len(c.results)):
                 # A ronda closed (7): its winning card's seat, or no seat for a parda.
-                winner, top = round_winner(c.rounds[i], team_of)
+                winner, top = round_winner(c.rounds[i], team_of, c.rank_of)
                 seat_won = top if winner is not None else None
                 self._event(EventView(seat=seat_won, kind="ronda", number=i + 1))
         for c in contests:

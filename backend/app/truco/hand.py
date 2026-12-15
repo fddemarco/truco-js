@@ -23,9 +23,9 @@ import random
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
-from app.truco.cards import Card
+from app.truco.cards import Card, Suit
 from app.truco.config import GameConfig
 from app.truco.envido import (
     VALID_DECLARATIONS,
@@ -39,6 +39,9 @@ from app.truco.rounds import Play, hand_winner, round_winner
 from app.truco.signals import Sena, SenaEvent, SenaSeen
 from app.truco.table import duel_order, other, side, team_of
 from app.truco.truco import LADDER, TrucoCall, next_call
+
+if TYPE_CHECKING:
+    from app.truco.party.mano import ManoParty
 
 
 class ActionKind(StrEnum):
@@ -62,6 +65,7 @@ class ActionKind(StrEnum):
     ACEPTAR_PERDON = "aceptar_perdon"
     TAPAR = "tapar"
     MOSTRAR = "mostrar"
+    PODER = "usar_poder"  # Modo Fiesta: use a charge (docs/party-mode.md)
 
 
 ENVIDO_ACTIONS = {
@@ -93,6 +97,9 @@ class Action:
     card: Card | None = None
     number: int | None = None  # DECLARAR
     sena: Sena | None = None  # SENA
+    power: str | None = None  # PODER: the modifier's id
+    target: int | None = None  # PODER: the seat it aims at
+    suit: Suit | None = None  # PODER: a chosen suit (comodín blanco); a number goes in `number`
 
     @classmethod
     def play(cls, card: Card) -> "Action":
@@ -208,6 +215,7 @@ class Contest:
     """One mano redonda or one duelo de pica-pica."""
 
     _signals: dict[int, int] | None = None  # games pickled before the count read none
+    party: "ManoParty | None" = None  # Modo Fiesta; games pickled before it have none
 
     def __init__(
         self,
@@ -218,7 +226,9 @@ class Contest:
         scores: tuple[int, int] = (0, 0),
         config: GameConfig | None = None,
         rng: random.Random | None = None,
+        party: "ManoParty | None" = None,
     ) -> None:
+        self.party = party
         self.seats = list(seats)  # play order; seats[0] is mano
         self.pica_pica = pica_pica
         self.scores = scores  # partido score when this contest started
@@ -319,6 +329,9 @@ class Contest:
                 moves += self._moves_answering(seat)
             case Phase.DECLARING:
                 moves += self._moves_declaring(seat)
+        if self.party is not None:
+            moves = [m for m in moves if self.party.allows(self, seat, m)]
+            moves += self.party.actions(self, seat)
         return list(dict.fromkeys(moves))
 
     def apply(self, action: Action, seat: int | None = None) -> None:
@@ -386,11 +399,52 @@ class Contest:
             self._undo = None
         elif kind == ActionKind.MOSTRAR:
             self.shown.add(seat)
+        elif kind == ActionKind.PODER:
+            assert self.party is not None
+            self.party.use(self, seat, action)
+        if self.party is not None:
+            self.party.after_action(self, seat, action)
 
         self._settle_cantos()
         # The player in turn left the mano: once nothing blocks, the next one plays.
         if self.phase is Phase.PLAYING and self.turn not in self.active:
             self._advance()
+
+    # --- Modo Fiesta: what the party's rules see ------------------------------------------
+
+    def rank_of(self, card: Card) -> int:
+        """The card's truco rank: Anexo A, or the party's (Jerarquía al revés)."""
+        return self.party.rank(card) if self.party is not None else card.rank
+
+    def tanto_of(self, seat: int) -> int:
+        """`seat`'s real tanto (11.1), with the party's changes (Tanto mágico)."""
+        if self.party is None:
+            return tanto(self.dealt[seat])
+        return self.party.tanto(seat, self.dealt[seat])
+
+    def seen_hand(self, seat: int) -> list[Card]:
+        """`seat`'s unplayed cards as that player sees them (a carta trucha shows its face)."""
+        if self.party is None:
+            return list(self.hands[seat])
+        return [self.party.face(seat, c) for c in self.hands[seat]]
+
+    def seen_tanto(self, seat: int) -> int:
+        """The tanto `seat` believes they have (cartas truchas counted by their faces)."""
+        if self.party is None:
+            return tanto(self.dealt[seat])
+        return self.party.tanto(seat, [self.party.face(seat, c) for c in self.dealt[seat]])
+
+    def real_card(self, seat: int, card: Card) -> Card:
+        """The real card behind a face `seat` sees in their hand."""
+        return self.party.real(seat, card) if self.party is not None else card
+
+    def replace_card(self, seat: int, old: Card, new: Card) -> None:
+        """A power changed an unplayed card of `seat` (its tanto too, while the envido is open)."""
+        hand = self.hands[seat]
+        hand[hand.index(old)] = new
+        dealt = list(self.dealt[seat])
+        dealt[dealt.index(old)] = new
+        self.dealt[seat] = tuple(dealt)
 
     # --- used by PicaPicaHand and Match -------------------------------------------------
 
@@ -549,6 +603,8 @@ class Contest:
                 continue  # only faces across the table can be seen (14.4)
             same_team = team_of(observer) == team_of(seat)
             chance = self.config.sena_notice_p if same_team else self.config.sena_leak_q
+            if self.party is not None:
+                chance = self.party.sena_chance(seat, observer, chance)
             if self.rng.random() < chance:
                 read = sena
                 error = self.config.sena_error_e
@@ -753,18 +809,21 @@ class Contest:
         return quiero, self._envido_value(accepted=False, team=team), team
 
     def _envido_value(self, *, accepted: bool, team: int) -> int:
-        return self.config.scoring.envido_points(
+        points = self.config.scoring.envido_points(
             self.envido_calls,
             accepted,
             pica_pica=self.pica_pica,
             scores=self.live_scores(),
             winner=team,
         )
+        if self.party is not None:
+            points = self.party.envido_points(points, self.envido_calls, accepted)
+        return points
 
     def _resolve_envido(self, *, accepted: bool, chanter: int) -> None:
         if accepted:
             contenders = [s for s in self.seats if s in self.active]
-            real = {s: tanto(self.dealt[s]) for s in contenders}
+            real = {s: self.tanto_of(s) for s in contenders}
             # Declared in turn from mano (11.4–11.6): only what the table would hear, so a tanto
             # kept quiet is never revealed (11.5). The winner is the real best tanto's team.
             tantos: dict[int, int | None]
@@ -796,9 +855,14 @@ class Contest:
         self._close_round()
 
     def _close_round(self) -> None:
-        winner, starter = round_winner(self.rounds[-1], team_of)
+        rank = self.party.rank if self.party is not None else None
+        winner, starter = round_winner(self.rounds[-1], team_of, rank)
         self.results.append(winner)
         decided = hand_winner(self.results, team_of(self.mano))
+        if self.party is not None:
+            party_decided = self.party.hand_winner(self.results, team_of(self.mano))
+            if party_decided is not False:
+                decided = party_decided
         if decided is not None:
             self._finish(decided)
             return
@@ -829,6 +893,17 @@ class Contest:
             points = scoring.truco_no_quiero(self.truco_calls, accepted)
         else:
             points = scoring.truco_quiero(accepted)
+        if self.party is not None:
+            from app.truco.party.base import TrucoOutcome
+
+            outcome = TrucoOutcome(
+                winner=team,
+                rejected=rejected and bool(self.truco_calls),
+                accepted=len(accepted),
+                sung=len(self.truco_calls),
+                starter=self.party.truco_starter,
+            )
+            points = self.party.truco_points(points, outcome)
         self._award(team, points)
 
     def _award(self, team: int, points: int) -> None:
@@ -844,6 +919,8 @@ class Contest:
 class PicaPicaHand:
     """Three successive duelos: 1 vs 1, 2 vs 2, 3 vs 3, with no new deal in between (15.2–15.4)."""
 
+    party: "ManoParty | None" = None  # Modo Fiesta: shared by the three duelos
+
     def __init__(
         self,
         hands: Mapping[int, Sequence[Card]],
@@ -851,7 +928,9 @@ class PicaPicaHand:
         scores: tuple[int, int] = (0, 0),
         config: GameConfig | None = None,
         rng: random.Random | None = None,
+        party: "ManoParty | None" = None,
     ) -> None:
+        self.party = party
         self.hands = hands
         self.scores = scores
         self.config = config or GameConfig()
@@ -967,6 +1046,7 @@ class PicaPicaHand:
             scores=self.live_scores(),
             config=self.config,
             rng=self.rng,
+            party=self.party,
         )
         self.duels.append(duel)
         conceded = [s for s in pair if s in self.conceded]

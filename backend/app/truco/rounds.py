@@ -7,14 +7,19 @@ from app.truco.cards import Card
 Play = tuple[int, Card]  # (seat, card)
 
 
-def round_winner(plays: Sequence[Play], team_of: Callable[[int], int]) -> tuple[int | None, int]:
+def round_winner(
+    plays: Sequence[Play],
+    team_of: Callable[[int], int],
+    rank: Callable[[Card], int] | None = None,
+) -> tuple[int | None, int]:
     """Return (winning team or None for parda, seat that starts the next ronda if not parda).
 
     Teammates tied on the highest card win for their team, and the first of them to play
-    starts the next ronda (7.3).
+    starts the next ronda (7.3). `rank` replaces Anexo A's (Modo Fiesta).
     """
-    best = max(card.rank for _, card in plays)
-    top = [seat for seat, card in plays if card.rank == best]
+    rank_of = rank or (lambda card: card.rank)
+    best = max(rank_of(card) for _, card in plays)
+    top = [seat for seat, card in plays if rank_of(card) == best]
     teams = {team_of(seat) for seat in top}
     if len(teams) > 1:
         return None, top[0]
