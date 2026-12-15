@@ -6,11 +6,16 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from app.truco.cards import Card
+from app.truco.config import Format
 from app.truco.envido import EnvidoCall
-from app.truco.hand import ActionKind
-from app.truco.party.base import Grant, Kind, Modifier, Scope, TrucoOutcome, register
+from app.truco.hand import ENVIDO_ACTIONS, ActionKind
+from app.truco.party.base import Grant, Kind, Modifier, Reaction, Scope, TrucoOutcome, register
+from app.truco.party.mano import Flor as FlorResult
+from app.truco.party.modifiers.common import power
+from app.truco.table import right_of, team_of
 
 if TYPE_CHECKING:
+    from app.truco.config import GameConfig
     from app.truco.hand import Action, Contest
     from app.truco.match import Match
     from app.truco.party.mano import ManoParty
@@ -186,3 +191,95 @@ class Silencio(_Table):
 
     def allows(self, contest: Contest, seat: int, action: Action) -> bool:
         return action.kind != ActionKind.SENA
+
+
+FLOR_POINTS = 3
+MEGA_FLOR_POINTS = 6
+
+
+def flor_value(cards: Sequence[Card]) -> int | None:
+    """Three or more cards of one suit: 20 + the three best envido values of it (else None)."""
+    best = None
+    for suit in {c.suit for c in cards}:
+        same = sorted((c.envido_value for c in cards if c.suit == suit), reverse=True)
+        if len(same) >= 3:
+            value = 20 + sum(same[:3])
+            best = value if best is None else max(best, value)
+    return best
+
+
+@register
+class Flor(_Table):
+    """Flor is in play (not in the reglamento, 1.6): three of a suit scores 3 at the deal and
+    cancels the envido; the best flor wins, the one closest to mano on a tie. Mega flor: every
+    player of a team has one, worth 6."""
+
+    id = "flor"
+    kind = Kind.ETAPA
+    power = 2
+    order = 25  # after the hooks that change the deal
+
+    def on_contest(self, contest: Contest, mano: ManoParty) -> None:
+        values = {s: v for s in mano.order if (v := flor_value(mano.hands[s])) is not None}
+        if not values:
+            return
+        best = max(values, key=lambda s: (values[s], -mano.order.index(s)))
+        team = team_of(best)
+        mates = [s for s in mano.order if team_of(s) == team]
+        mega = len(mates) > 1 and all(s in values for s in mates)
+        points = MEGA_FLOR_POINTS if mega else FLOR_POINTS
+        mano.flor = FlorResult(values, team, points, mega)
+        contest.award(team, points)
+
+    def allows(self, contest: Contest, seat: int, action: Action) -> bool:
+        party = contest.party
+        flor = party is not None and party.flor is not None
+        return not (flor and action.kind in ENVIDO_ACTIONS)
+
+
+@register
+class CuatroCartas(_Table):
+    """Four cards are dealt; three rondas are played, so one stays in the hand."""
+
+    id = "cuatro_cartas"
+    kind = Kind.ETAPA
+    power = 2
+    order = -10  # before every hook that looks at the hands
+
+    def on_deal(self, mano: ManoParty) -> None:
+        for seat in mano.order:
+            card = mano.draw()
+            if card is not None:
+                mano.hands[seat].append(card)
+
+
+@register
+class Pasala(_Table):
+    """At the next deal, before anyone acts, everyone passes one card of their choice to the
+    player on their right. Not with the reglamento's pica-pica manos."""
+
+    id = "pasala"
+    kind = Kind.INSTANTANEO
+    power = 2
+
+    @classmethod
+    def available(cls, config: GameConfig) -> bool:
+        return config.format != Format.REGLAMENTO
+
+    def on_contest(self, contest: Contest, mano: ManoParty) -> None:
+        for seat in contest.seats:
+            options = [power(self.id, card=c) for c in contest.hands[seat]]
+            mano.ask(Reaction(seat, self.id, options, {"by": self}))
+
+    def react(self, contest, seat, action, mano, reaction) -> None:
+        mano.passes[seat] = action.card
+        if any(r.power == self.id for r in mano.reactions):
+            return
+        players = len(contest.seats)
+        given = dict(mano.passes)
+        received = {right_of(s, players): card for s, card in given.items()}
+        for s in contest.seats:
+            contest.replace_card(s, given[s], received[s])
+        for s in contest.seats:
+            mano.moved(s, given[s], right_of(s, players), contest.hands[right_of(s, players)])
+            mano.mark(right_of(s, players), given[s], "pasala")

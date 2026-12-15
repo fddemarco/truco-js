@@ -300,6 +300,13 @@ export function prompt(view: GameView): Prompt {
     };
   }
   const other = view.to_act !== null && view.to_act !== undefined && view.to_act !== view.me;
+  // Modo Fiesta: a power waits for someone's answer (Escudo, Rebobinar, a card to pass).
+  const reaction = view.party?.reaction;
+  if (reaction) {
+    return reaction.seat === view.me
+      ? { tone: "answer", key: "game.prompt.power" }
+      : { tone: "wait", key: "game.prompt.wait", vars: { name: name(reaction.seat) } };
+  }
   switch (view.phase) {
     case "declaring":
       if (!other) return { tone: "answer", key: "game.prompt.declare" };

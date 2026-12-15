@@ -220,7 +220,11 @@ class Match:
                 rng=self.rng,
                 party=party,
             )
-        return self.hand
+        hand = self.hand
+        if hand.finished:
+            # Modo Fiesta: a flor scored at the deal reached the target.
+            self._close_hand(self._hand_points())
+        return hand
 
     def _hand_points(self) -> tuple[int, int]:
         assert self.hand is not None

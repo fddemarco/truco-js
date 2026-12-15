@@ -218,7 +218,7 @@ export function actionForKey(
     if (!card) return null;
     return (
       actions.find(
-        (a) => a.kind === "jugar" && a.card?.number === card.number && a.card.suit === card.suit,
+        (a) => a.kind === "jugar" && a.card?.number === card.number && a.card?.suit === card.suit,
       ) ?? null
     );
   }

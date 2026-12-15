@@ -73,6 +73,8 @@ def _penalty(picks: Sequence[type[Modifier]], intensity: Intensity) -> int:
     broken = max(0, sum(m.rarity() == "legendaria" for m in picks) - legendaries)
     broken += max(0, sum(m.id in SCORE_INSTANTS for m in picks) - 1)
     broken += max(0, sum(m.kind == Kind.ETAPA for m in picks) - MAX_STAGES)
+    families = [m.family for m in picks if m.family is not None]
+    broken += len(families) - len(set(families))
     return miss + 10 * broken
 
 
@@ -164,8 +166,8 @@ class PartyRun:
         self, hands: dict[int, list[Card]], order: Sequence[int], deck: list[Card]
     ) -> ManoParty:
         """The mano's party: the deal hooks run on `hands` (changed in place)."""
-        mano = ManoParty(self, deck, self.rng, hands=hands, order=list(order))
         hooks = [*self._at_deal, *self.rules()]
+        mano = ManoParty(self, deck, self.rng, hands=hands, order=list(order), hooks=hooks)
         self._at_deal = []
         for m in sorted(hooks, key=lambda m: m.order):
             m.on_deal(mano)

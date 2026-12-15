@@ -26,14 +26,22 @@ import structlog
 from app.bots.settings import BotSettings
 from app.bots.strategy import choose_action
 from app.games.characters import Character, Marker, draw_team_names
-from app.games.schemas import BotState, EventView, GameSpeed, GameView
+from app.games.schemas import BotState, CardModel, EventView, GameSpeed, GameView
 from app.games.stats import ENVIDO_CANTOS, PartidoLog
-from app.games.views import MAX_EVENTS, build_view, card_model, mano_party, steps_for
+from app.games.views import (
+    MAX_EVENTS,
+    build_view,
+    card_model,
+    mano_party,
+    played_card,
+    steps_for,
+)
 from app.truco.cards import Card
 from app.truco.codes import SENA_BASE, SENAS, card_id, code, legal_by_code
 from app.truco.config import Format, GameConfig, RuleMode
 from app.truco.hand import Action, ActionKind, Contest, IllegalAction, PicaPicaHand
 from app.truco.match import Match, MatchError, MatchResult
+from app.truco.party.base import REGISTRY
 from app.truco.rounds import round_winner
 from app.truco.signals import BodySpot, Sena, SenaEvent
 from app.truco.table import seats_across, team_of
@@ -414,6 +422,17 @@ class GameSession:
             return []
         return list(contest.hands[seat])
 
+    def played_as_seen(self, seat: int, me: int | None) -> list[CardModel]:
+        """`played` as viewer `me` sees it (Modo Fiesta: cartas ocultas, cartas falsas)."""
+        out = []
+        for c in _duels(self._table_hand()):
+            closed = len(c.results) if not c.finished else len(c.rounds)
+            for i, ronda in enumerate(c.rounds):
+                out += [
+                    played_card(c.party, me, s, card, i >= closed) for s, card in ronda if s == seat
+                ]
+        return out
+
     def played(self, seat: int) -> list[Card]:
         """The cards `seat` played this mano: every duel of a pica-pica hand, kept on the
         table after the mano ends until the next deal."""
@@ -493,13 +512,19 @@ class GameSession:
         hand = self.match.hand
         if hand is not None:
             self.stats_log.deal(len(self.match.history) + 1, hand.hands)
+        mano = run.mano if run is not None else None
+        dealt_number = len(self.match.history) + (1 if hand is not None else 0)
         self._event(
-            EventView(
-                kind="reparto",
-                number=len(self.match.history) + 1,
-                hand_kind=str(self.match.hand_kind),
-            )
+            EventView(kind="reparto", number=dealt_number, hand_kind=str(self.match.hand_kind))
         )
+        if mano is not None and mano.flor is not None:
+            f = mano.flor
+            points = [0, 0]
+            points[f.team] = f.points
+            best = max(v for s, v in f.values.items() if team_of(s) == f.team)
+            self._event(EventView(kind="flor", team=f.team, points=points, number=best))
+        if hand is None:
+            self._after_change(True)  # a flor at the deal reached the target
         self._commit(None)
         self.previous_deal_step, self.deal_step = self.deal_step, self._next_step - 1
         log.info(
@@ -519,6 +544,7 @@ class GameSession:
         score_before = list(self.match.score)
         party = mano_party(self)
         truchas = len(party.trucha_reveals) if party is not None else 0
+        challenges = len(party.challenges) if party is not None else 0
         try:
             self.match.play(action, seat)
         except (IllegalAction, MatchError) as e:
@@ -552,9 +578,19 @@ class GameSession:
             event.card = event.number = None  # a seña is private
             event.kind = "sena"
         if action.kind == ActionKind.PODER:
-            # Who used which power at whom is public; the cards it moved are not.
+            # Who used which power at whom is public; the cards it moved are not, and a secret
+            # power (carta falsa) only tells its team.
             event.card = event.number = None
             event.power, event.target = action.power, action.target
+            mod = REGISTRY.get(action.power or "")
+            if mod is not None and mod.secret and (party is None or not party.reactions):
+                event.seat, event.team = None, team_of(seat)
+        if action.kind == ActionKind.PLAY and party is not None and action.card is not None:
+            # A carta oculta lands face down; a carta falsa fuerte shows its face.
+            if action.card in party.hidden:
+                event.card = None
+            else:
+                event.card = card_model(party.shown(None, seat, action.card))
         if str(action.kind) in ENVIDO_CANTOS:
             # What the canto is worth, so everyone knows before it is answered.
             sung = next((c for c in contests if seat in c.seats and c.envido_stakes()), None)
@@ -577,6 +613,24 @@ class GameSession:
         if party is not None:
             for s, real, _face in party.trucha_reveals[truchas:]:
                 self._event(EventView(seat=s, kind="carta_trucha", card=card_model(real)))
+            for ch in party.challenges[challenges:]:
+                self._event(
+                    EventView(
+                        seat=ch.seat,
+                        kind="desafio",
+                        target=ch.target,
+                        upheld=ch.upheld,
+                        number=ch.points,
+                    )
+                )
+            for c in contests:
+                for i in range(had_results[id(c)], len(c.results)):
+                    for s, card in c.rounds[i]:
+                        if card in party.hidden:
+                            # The ronda closed: a carta oculta is turned up.
+                            self._event(
+                                EventView(seat=s, kind="carta_oculta", card=card_model(card))
+                            )
         for c in contests:
             for i in range(had_results[id(c)], len(c.results)):
                 # A ronda closed (7): its winning card's seat, or no seat for a parda.

@@ -10,6 +10,7 @@ from collections.abc import Callable, Sequence
 
 from app.bots.settings import BotSettings
 from app.truco.cards import Card
+from app.truco.envido import tanto
 from app.truco.hand import Action, ActionKind, Contest
 
 ACE = 8  # the rank of a common 1 (Anexo A): the comodín negro asks for one (half are anchos)
@@ -90,7 +91,53 @@ def _truco_cargado(contest, seat, s, rng, options):
     return options[0] if _best(contest, seat) >= s.truco_sing_threshold else None
 
 
+def _oculta(contest, seat, s, rng, options):
+    """Hide the best card when leading the ronda: the rest play blind."""
+    if contest.table_seen(seat):
+        return None
+    cards = contest.seen_hand(seat)
+    best = contest.real_card(seat, max(cards, key=contest.rank_of))
+    return next((a for a in options if a.card == best), None)
+
+
+def _falsa(contest, seat, s, rng, options):
+    """Débil: a face that lifts the tanto to a winning one, while the envido is open."""
+    if contest.envido is not None or contest.results:
+        return None
+    hand = contest.dealt[seat]
+    now = tanto(hand)
+
+    def faked(a: Action) -> int:
+        face = Card(a.number, a.suit)
+        return tanto([face if c == a.card else c for c in hand])
+
+    best = max(options, key=faked)
+    return best if faked(best) >= max(now + 5, s.envido_sing_threshold) else None
+
+
+def _falsa_fuerte(contest, seat, s, rng, options):
+    """Fuerte: the weakest card shows the strongest face left."""
+    mine = _weakest(contest, seat, options)
+    if not mine:
+        return None
+    return max(mine, key=lambda a: Card(a.number, a.suit).rank)
+
+
+def _pase(contest, seat, s, rng, options):
+    mine = _weakest(contest, seat, options)
+    return mine[0] if mine and _best(contest, seat) < GOOD else None
+
+
+def _desafiar(contest, seat, s, rng, options):
+    return rng.choice(options) if rng.random() < 0.2 else None
+
+
 RULES: dict[str, Rule] = {
+    "carta_oculta": _oculta,
+    "carta_falsa": _falsa,
+    "carta_falsa_fuerte": _falsa_fuerte,
+    "pase_entre_socios": _pase,
+    "desafiar": _desafiar,
     "robo": _robo,
     "cambio": _swap_weakest,
     "comodin_blanco": _comodin_blanco,
@@ -101,6 +148,18 @@ RULES: dict[str, Rule] = {
     "tanto_magico": _tanto_magico,
     "truco_cargado": _truco_cargado,
 }
+
+
+def choose_reaction(
+    contest: Contest, seat: int, rng: random.Random, legal: Sequence[Action]
+) -> Action:
+    """Answer a reaction: shield and rewind whenever offered, give away the weakest card."""
+    reaction = contest.party.reactions[0] if contest.party is not None else None
+    power = reaction.power if reaction is not None else None
+    if power in ("escudo", "rebobinar"):
+        return next(a for a in legal if a.power == power)
+    weakest = _weakest(contest, seat, legal)
+    return weakest[0] if weakest else legal[0]
 
 
 def choose_power(

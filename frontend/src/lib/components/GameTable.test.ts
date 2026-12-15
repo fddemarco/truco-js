@@ -848,3 +848,90 @@ describe("GameTable on a phone", () => {
     expect(screen.getByTestId("sena-trigger")).toBeTruthy();
   });
 });
+
+describe("GameTable in Modo Fiesta", () => {
+  const card = (number: number, suit: string, effect: string | null = null) => ({
+    number,
+    suit,
+    effect,
+    shown_as: null,
+  });
+  const party = (extra: Partial<NonNullable<GameView["party"]>> = {}): GameView["party"] => ({
+    intensity: "normal",
+    slots: 5,
+    revealed: [{ id: "robo", team: 0, at: 10 }],
+    next_at: 20,
+    charges: [["robo", "escudo"], ["espia"]],
+    stage: null,
+    permanents: [],
+    effects: [],
+    uses: [],
+    face_up: {},
+    peeks: [],
+    reaction: null,
+    flor: null,
+    challenges: [],
+    falsas: [0, 0],
+    tricked: false,
+    ...extra,
+  });
+  const robo = (target: number, c: ReturnType<typeof card>) =>
+    action("usar_poder", { power: "robo", target, card: c });
+
+  it("shows the deck: revealed markers and the slots still face down", () => {
+    setup(makeView({ party: party() }));
+    const hud = screen.getByTestId("party-hud");
+    expect(within(hud).getAllByTestId("party-revealed")).toHaveLength(1);
+    expect(within(hud).getAllByRole("img", { name: "Robo" })[0].dataset.scope).toBe("jugador");
+    expect(within(hud).getAllByRole("img", { name: "Escudo" })[0].dataset.scope).toBe("equipo");
+    expect(within(hud).getByText("Próximo a los 20")).toBeTruthy();
+  });
+
+  it("keeps powers off the cantos and asks only what the power needs", async () => {
+    const mine = [card(1, "espada"), card(4, "oro")];
+    const actions = [
+      action("jugar", { card: mine[0] }),
+      ...[1, 3].flatMap((target) => mine.map((c) => robo(target, c))),
+    ];
+    const { onAct } = setup(makeView({ party: party(), my_cards: mine, actions }));
+    expect(screen.queryByText("Usar poder")).toBeNull();
+    // Escudo is passive: never pressed, only offered.
+    expect((screen.getByTestId("power-escudo") as HTMLButtonElement).disabled).toBe(true);
+    await fireEvent.click(screen.getByTestId("power-robo"));
+    const picker = screen.getByTestId("power-picker");
+    expect(within(picker).getByText("¿A quién?")).toBeTruthy();
+    await fireEvent.click(within(picker).getAllByRole("button")[1]); // seat 3
+    expect(within(screen.getByTestId("power-picker")).getByText("¿Qué carta?")).toBeTruthy();
+    await fireEvent.click(
+      within(screen.getByTestId("power-picker")).getByRole("button", { name: "4 de oros" }),
+    );
+    expect(onAct).toHaveBeenCalledWith(robo(3, mine[1]));
+    expect(screen.queryByTestId("power-picker")).toBeNull();
+  });
+
+  it("asks this seat to answer a power aimed at its team", async () => {
+    const actions = [
+      action("usar_poder", { power: "escudo" }),
+      action("usar_poder", { power: "pasar" }),
+    ];
+    const { onAct } = setup(
+      makeView({ party: party({ reaction: { seat: 0, power: "escudo" } }), actions }),
+    );
+    const dialog = screen.getByTestId("party-reaction");
+    await fireEvent.click(within(dialog).getByRole("button", { name: "Escudo" }));
+    expect(onAct).toHaveBeenCalledWith(actions[0]);
+  });
+
+  it("draws smoke around the cards a power touched, and a carta oculta face down", () => {
+    const view = makeView({
+      party: party(),
+      my_cards: [card(1, "espada", "robo"), card(4, "oro")],
+    });
+    view.seats[1].played = [{ number: 0, suit: "", effect: "oculta", shown_as: null }];
+    setup(view);
+    const hand = screen.getByTestId("my-hand");
+    expect(hand.querySelectorAll("[data-effect='robo']")).toHaveLength(1);
+    const stack = screen.getByTestId("stack-1");
+    expect(stack.querySelector("[data-effect='oculta'] img")?.getAttribute("alt")).toBe("Dorso");
+  });
+});

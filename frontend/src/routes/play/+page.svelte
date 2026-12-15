@@ -83,6 +83,10 @@
   let presets = $state<BotPreset[]>([]);
   let saved = $state<BotConfig[]>([]);
   let mode = $state<RuleMode>("strict");
+  // Modo Fiesta (docs/party-mode.md): strict only, played by server bots.
+  const PARTY_LEVELS = ["off", "suave", "normal", "caos"] as const;
+  let partyLevel = $state<(typeof PARTY_LEVELS)[number]>("off");
+  const partyOn = $derived(mode === "strict" && partyLevel !== "off");
   // reglamento and redonda: three against three; parejas: two against two; pica_pica: one
   // against one.
   let format = $state<Format>("reglamento");
@@ -361,13 +365,14 @@
     const character = row.character || null;
     const none = { bot_id: null, bot_preset: null, client_bot: null };
     if (row.kind === "human") return { kind: "human", name: row.name, character, ...none };
-    const team = teamBotOf(row);
+    // Modo Fiesta has no client-side bots yet: they sit as the default preset.
+    const team = partyOn ? null : teamBotOf(row);
     if (team) {
       const marker = markerOf(row);
       return { kind: "client_bot", name: row.name, character, ...none, client_bot: team, marker };
     }
     const [kind, id] = row.bot.split(":");
-    if (kind === "rated" && ratedAllowed) {
+    if (kind === "rated" && ratedAllowed && !partyOn) {
       const marker = markerOf(row);
       return { kind: "client_bot", name: row.name, character, ...none, client_bot: id, marker };
     }
@@ -408,6 +413,7 @@
       team_names: names.every(Boolean) ? names : null,
       scoring: scoringSetup(profile.scoring),
       speed: speedFor(players),
+      party: partyOn && partyLevel !== "off" ? { intensity: partyLevel } : null,
     };
     // Every human on this device: the game runs in this browser, offline. Online games, or
     // a browser that can't, go through the server.
@@ -426,7 +432,7 @@
     const id = created.data.id;
     pruneGames();
     saveHost(id, created.data.host_token);
-    if (ratedAllowed && profile.whispers) saveAssisted(id, "whisper");
+    if (ratedAllowed && !partyOn && profile.whispers) saveAssisted(id, "whisper");
     // This browser plays the rated and team bots: keep their seats' tokens.
     const tokens = created.data.bot_tokens ?? {};
     const hosted = (i: number) => teamBotOf(rows[i]) ?? rows[i].bot.slice("rated:".length);
@@ -709,6 +715,36 @@
         {/each}
       </div>
     </fieldset>
+
+    {#if mode === "strict"}
+      <fieldset data-testid="party-setup">
+        <legend class="mb-1 text-sm font-semibold">{t("play.party")}</legend>
+        <p class="mb-2 text-xs text-amber-100/70">{t("play.party.intro")}</p>
+        <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {#each PARTY_LEVELS as level (level)}
+            <label
+              class="flex cursor-pointer flex-col rounded-xl border-2 p-2.5 transition hover:border-amber-300/60 {partyLevel ===
+              level
+                ? 'border-amber-400 bg-amber-400/15'
+                : 'border-amber-100/15 bg-black/20'}"
+            >
+              <input
+                class="sr-only"
+                type="radio"
+                name="party"
+                value={level}
+                bind:group={partyLevel}
+              />
+              <span class="font-bold text-amber-50">{t(`play.party.${level}`)}</span>
+              <span class="text-xs text-amber-100/70">{t(`play.party.${level}Hint`)}</span>
+            </label>
+          {/each}
+        </div>
+        {#if partyOn && (ratedSeats.length || teamSeats.length)}
+          <p class="mt-2 text-xs text-amber-200">{t("play.party.noClientBots")}</p>
+        {/if}
+      </fieldset>
+    {/if}
 
     <MenuList title={t("play.options")}>
       <MenuRow
