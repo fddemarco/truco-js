@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import {
@@ -17,6 +17,7 @@
   import BotManager from "$lib/components/BotManager.svelte";
   import TeamBotBuilder from "$lib/components/TeamBotBuilder.svelte";
   import MarkerBadge from "$lib/components/MarkerBadge.svelte";
+  import BotGrid, { type BotGroup } from "$lib/components/BotGrid.svelte";
   import MenuList from "$lib/components/MenuList.svelte";
   import MenuRow from "$lib/components/MenuRow.svelte";
   import PageHeader from "$lib/components/PageHeader.svelte";
@@ -27,6 +28,9 @@
     TEAM_CORES,
     TEAM_LAYERS,
     teamKey,
+    coreMarker,
+    teamPicks,
+    teamRating,
     type SavedTeamBot,
   } from "$lib/bots/teams";
   import { drawTeamNames, pruneGames, saveHost, saveHostedBots } from "$lib/game";
@@ -39,7 +43,7 @@
   // themselves. None of it can change during a game. The first screen asks only what matters
   // (format and mode) and starts with sensible defaults; the rest is one level down, each in
   // its own page (?page=seats|points|bots), so the browser's back button closes it.
-  const PAGES = ["seats", "points", "bots", "teamBots"] as const;
+  const PAGES = ["seats", "rivals", "points", "bots", "teamBots"] as const;
   type SetupPage = (typeof PAGES)[number];
   const view = $derived.by((): SetupPage | null => {
     const wanted = page.url.searchParams.get("page") ?? page.url.searchParams.get("tab");
@@ -50,6 +54,7 @@
     points: "play.tab.points",
     bots: "play.tab.bots",
     teamBots: "play.tab.teamBots",
+    rivals: "play.rivals",
   };
   // Opened from the first screen: going back is the browser's back, so history stays tidy.
   let opened = false;
@@ -179,11 +184,18 @@
       )
         row.bot = "preset:prolijo";
   }
-  function teamLabel(core: string, layer: string): string {
+  function teamName(core: string, layer: string): string {
     const c = TEAM_CORES.find((x) => x.key === core)?.label[i18n.locale] ?? core;
     const l = TEAM_LAYERS.find((x) => x.key === layer)?.label[i18n.locale] ?? layer;
     return `${c} · ${l}`;
   }
+  /** The name with its Elo in this format, for the seats' lists. */
+  function teamLabel(core: string, layer: string): string {
+    const fmt = format === "parejas" ? "parejas" : "redonda";
+    const elo = teamRating(teamKey(core, layer), fmt)?.elo;
+    return elo ? `${teamName(core, layer)} · ${elo}` : teamName(core, layer);
+  }
+
   /** The `client_bot` key of a row's team bot, or null. */
   function teamBotOf(row: Row): string | null {
     if (!teamAllowed || row.kind !== "bot") return null;
@@ -197,13 +209,141 @@
   /** The marker a row's bot wears: a saved bot's or a built team bot's. */
   function markerOf(row: Row): Marker | null {
     if (row.kind !== "bot") return null;
+    if (ratedAllowed && row.bot.startsWith("rated:"))
+      return ROSTER.find((b) => `rated:${b.key}` === row.bot)?.marker ?? null;
+    if (teamAllowed && row.bot.startsWith("team:"))
+      return coreMarker(splitKey(row.bot)[0]) as Marker | null;
     if (row.bot.startsWith("saved:"))
       return saved.find((b) => `saved:${b.id}` === row.bot)?.marker ?? null;
-    if (teamAllowed && row.bot.startsWith("teamsaved:"))
-      return teamSaved.find((b) => `teamsaved:${b.id}` === row.bot)?.marker ?? null;
+    if (teamAllowed && row.bot.startsWith("teamsaved:")) {
+      const b = teamSaved.find((x) => `teamsaved:${x.id}` === row.bot);
+      return b ? (b.marker ?? (coreMarker(b.core) as Marker | null)) : null;
+    }
     return null;
   }
   const teamSeats = $derived(seated.flatMap((r, i) => (teamBotOf(r) ? [i] : [])));
+
+  // The strongest bots the format allows, the default for bot seats: the top rated bot in
+  // strict pica-pica, the strongest fair team bot in strict parejas and redonda (note 0060).
+  const strongDefault = $derived(
+    ratedAllowed && ROSTER.length
+      ? `rated:${ROSTER[0].key}`
+      : teamAllowed
+        ? (teamPicks(format === "parejas" ? "parejas" : "redonda")[0]?.key ??
+          teamKey("sheriff", "live"))
+        : null,
+  );
+  // Entering such a format: bot seats still on the default preset take the strong default (a
+  // seat changed by hand keeps its bot).
+  $effect(() => {
+    const strong = strongDefault;
+    if (!strong) return;
+    untrack(() => {
+      for (const row of rows)
+        if (row.kind === "bot" && row.bot === "preset:prolijo") row.bot = strong;
+    });
+  });
+  // The first screen's bot choice: every bot seat at once ("" while they differ).
+  const botSeats = $derived(seated.filter((r) => r.kind === "bot"));
+  const allBots = $derived(
+    botSeats.length && botSeats.every((r) => r.bot === botSeats[0].bot) ? botSeats[0].bot : "",
+  );
+  function setAllBots(bot: string) {
+    if (bot) for (const row of seated) if (row.kind === "bot") row.bot = bot;
+  }
+
+  // The bot picker: a grid ordered by Elo, in groups by title (the builds made here first).
+  const TIER_TITLES = {
+    high: "play.tierTitle.high",
+    medium: "play.tierTitle.medium",
+    low: "play.tierTitle.low",
+  } as const;
+  function splitKey(key: string): [string, string] {
+    const [core, layer] = key.slice("team:".length).split("@");
+    return [core, layer];
+  }
+  const pickerGroups = $derived.by((): BotGroup[] => {
+    const loc = i18n.locale;
+    const groups: BotGroup[] = [];
+    if (ratedAllowed) {
+      for (const tier of TIERS_DOWN)
+        groups.push({
+          title: t(TIER_TITLES[tier]),
+          tone: tier,
+          bots: ROSTER.filter((b) => b.tier === tier).map((b) => ({
+            value: `rated:${b.key}`,
+            name: b.label[loc],
+            sub: b.level?.[loc],
+            elo: b.elo,
+            marker: b.marker,
+          })),
+        });
+    }
+    if (teamAllowed) {
+      const fmt = format === "parejas" ? "parejas" : "redonda";
+      const card = (key: string) => {
+        const [core, layer] = splitKey(key);
+        return {
+          name: TEAM_CORES.find((c) => c.key === core)?.label[loc] ?? core,
+          sub: TEAM_LAYERS.find((l) => l.key === layer)?.label[loc] ?? layer,
+          elo: teamRating(key, fmt)?.elo,
+          marker: coreMarker(core) as Marker | null,
+        };
+      };
+      groups.push({
+        title: t("play.teamBotsSaved"),
+        tone: "plain",
+        bots: teamSaved
+          .map((b) => {
+            const key = teamKey(b.core, b.layer);
+            return {
+              ...card(key),
+              value: `teamsaved:${b.id}`,
+              name: b.name,
+              sub: teamName(b.core, b.layer),
+              marker: b.marker ?? (coreMarker(b.core) as Marker | null),
+            };
+          })
+          .sort((a, b) => (b.elo ?? 0) - (a.elo ?? 0)),
+      });
+      // The picks, and any other combination a seat plays now (so the choice shows).
+      const picks = teamPicks(fmt);
+      for (const row of seated) {
+        const rated = row.bot.startsWith("team:") ? teamRating(row.bot, fmt) : null;
+        if (rated && !picks.some((p) => p.key === row.bot)) picks.push({ key: row.bot, rated });
+      }
+      picks.sort((a, b) => b.rated.elo - a.rated.elo);
+      for (const tier of TIERS_DOWN)
+        groups.push({
+          title: t(TIER_TITLES[tier]),
+          tone: tier,
+          bots: picks
+            .filter((p) => p.rated.tier === tier)
+            .map((p) => ({ ...card(p.key), value: p.key })),
+        });
+    }
+    groups.push({
+      title: t("play.serverBots"),
+      tone: "plain",
+      bots: [
+        ...presets.map((p) => ({ value: `preset:${p.key}`, name: p.name })),
+        ...saved.map((b) => ({ value: `saved:${b.id}`, name: b.name, marker: b.marker })),
+      ],
+    });
+    return groups;
+  });
+  const chosenCard = $derived(
+    allBots ? pickerGroups.flatMap((g) => g.bots).find((b) => b.value === allBots) : undefined,
+  );
+  const rivalsSummary = $derived(
+    !botSeats.length
+      ? t("play.rivalsNone")
+      : chosenCard
+        ? chosenCard.elo
+          ? `${chosenCard.name}${chosenCard.sub ? ` · ${chosenCard.sub}` : ""} · ${t("play.elo", { elo: chosenCard.elo })}`
+          : chosenCard.name
+        : t("play.rivalsMixed"),
+  );
 
   // Leaving strict parejas and redonda: team bots go back to the default preset.
   $effect(() => {
@@ -221,8 +361,10 @@
       return { kind: "client_bot", name: row.name, character, ...none, client_bot: team, marker };
     }
     const [kind, id] = row.bot.split(":");
-    if (kind === "rated" && ratedAllowed)
-      return { kind: "client_bot", name: row.name, character, ...none, client_bot: id };
+    if (kind === "rated" && ratedAllowed) {
+      const marker = markerOf(row);
+      return { kind: "client_bot", name: row.name, character, ...none, client_bot: id, marker };
+    }
     if (kind === "saved")
       return { kind: "bot", name: row.name, character, ...none, bot_id: Number(id) };
     // A rated bot outside strict pica-pica plays as the default preset.
@@ -281,6 +423,43 @@
   }
 </script>
 
+{#snippet rivalsLead()}
+  <span class="relative shrink-0">
+    <span
+      class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-b from-amber-300 to-amber-600"
+    >
+      <img src="/ui/bot.svg" alt="" class="h-7 w-7" />
+    </span>
+    <MarkerBadge marker={chosenCard?.marker} class="-top-1 -left-1 h-5 w-5" />
+  </span>
+{/snippet}
+
+{#snippet strongOptions()}
+  {#if teamAllowed}
+    <optgroup label={t("play.teamBotsGroup")}>
+      {#each TEAM_SUGGESTED as [c, l] (`${c}@${l}`)}
+        <option value={teamKey(c, l)}>{teamLabel(c, l)}</option>
+      {/each}
+    </optgroup>
+    {#if teamSaved.length}
+      <optgroup label={t("play.teamBotsSaved")}>
+        {#each teamSaved as b (b.id)}
+          <option value="teamsaved:{b.id}">{b.name}</option>
+        {/each}
+      </optgroup>
+    {/if}
+  {/if}
+  {#if ratedAllowed}
+    {#each TIERS_DOWN as tier (tier)}
+      <optgroup label={t(`play.tier.${tier}`)}>
+        {#each ROSTER.filter((b) => b.tier === tier) as b (b.key)}
+          <option value="rated:{b.key}">{ratedLabel(b)}</option>
+        {/each}
+      </optgroup>
+    {/each}
+  {/if}
+{/snippet}
+
 <section class="theme-table table-panel mx-auto max-w-4xl space-y-6 rounded-2xl p-4 sm:p-6">
   {#if view}
     <PageHeader title={t(PAGE_TITLES[view])} onBack={close} backLabel={t("play.title")} />
@@ -297,6 +476,17 @@
       {/if}
     {:else if view === "bots"}
       <BotManager onChange={loadSaved} />
+    {:else if view === "rivals"}
+      <p class="text-sm text-amber-100/80" data-testid="rivals-hint">
+        {#if ratedAllowed}{t("play.rivalsRatedHint")}
+        {:else if teamAllowed}{t("play.rivalsTeamHint")}
+        {:else}{t(mode === "strict" ? "play.rivalsWhere.format" : "play.rivalsWhere.mode")}{/if}
+      </p>
+      {#if botSeats.length}
+        <BotGrid groups={pickerGroups} value={allBots} onPick={setAllBots} />
+      {:else}
+        <p class="text-sm text-amber-100/70">{t("play.rivalsNone")}</p>
+      {/if}
     {:else if view === "teamBots"}
       <TeamBotBuilder onChange={loadTeam} />
     {:else}
@@ -408,29 +598,7 @@
                 aria-label={t("play.bot")}
                 bind:value={row.bot}
               >
-                {#if teamAllowed}
-                  <optgroup label={t("play.teamBotsGroup")}>
-                    {#each TEAM_SUGGESTED as [c, l] (`${c}@${l}`)}
-                      <option value={teamKey(c, l)}>{teamLabel(c, l)}</option>
-                    {/each}
-                  </optgroup>
-                  {#if teamSaved.length}
-                    <optgroup label={t("play.teamBotsSaved")}>
-                      {#each teamSaved as b (b.id)}
-                        <option value="teamsaved:{b.id}">{b.name}</option>
-                      {/each}
-                    </optgroup>
-                  {/if}
-                {/if}
-                {#if ratedAllowed}
-                  {#each TIERS_DOWN as tier (tier)}
-                    <optgroup label={t(`play.tier.${tier}`)}>
-                      {#each ROSTER.filter((b) => b.tier === tier) as b (b.key)}
-                        <option value="rated:{b.key}">{ratedLabel(b)}</option>
-                      {/each}
-                    </optgroup>
-                  {/each}
-                {/if}
+                {@render strongOptions()}
                 <optgroup label={t("play.serverBots")}>
                   {#each presets as p (p.key)}
                     <option value="preset:{p.key}">{p.name}</option>
@@ -483,6 +651,12 @@
               >{t(`play.formatTitle.${f.id}`)}</span
             >
             <span class="mt-1 text-xs text-amber-100/70">{t(`play.format.${f.id}`)}</span>
+            {#if mode === "strict" && f.id !== "reglamento"}
+              <span
+                class="mt-auto self-start rounded-full bg-amber-400/20 px-2 py-0.5 text-[11px] font-semibold text-amber-200"
+                >{t(f.id === "pica_pica" ? "play.badge.rated" : "play.badge.team")}</span
+              >
+            {/if}
           </label>
         {/each}
       </div>
@@ -509,6 +683,12 @@
     </fieldset>
 
     <MenuList title={t("play.options")}>
+      <MenuRow
+        title={t("play.rivals")}
+        hint={rivalsSummary}
+        onclick={() => open("rivals")}
+        lead={rivalsLead}
+      />
       <MenuRow
         title={t("play.page.seats")}
         hint={seatsSummary}

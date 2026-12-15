@@ -1,0 +1,135 @@
+/**
+ * The team bots a table offers, by name only (node-safe: the bot lab imports it to rate them):
+ * a core × a fair seña layer, `team:<core>@<layer>`. See teams.ts.
+ */
+export type Label = { es: string; en: string };
+
+type Option = { key: string; label: Label; hint: Label; marker?: string };
+
+/** The cores: how a seat plays its own cards and cantos. */
+export const TEAM_CORES: Option[] = [
+  {
+    key: "sheriff",
+    marker: "escudo",
+    label: { es: "Sheriff", en: "Sheriff" },
+    hint: {
+      es: "Paga para ver y castiga los faroles. El más fuerte.",
+      en: "Pays to see and punishes bluffs. The strongest.",
+    },
+  },
+  {
+    key: "caller",
+    marker: "campana",
+    label: { es: "Pagador", en: "Caller" },
+    hint: { es: "Casi siempre quiere.", en: "Almost always says quiero." },
+  },
+  {
+    key: "ahorrativo",
+    marker: "llave",
+    label: { es: "Ahorrativo", en: "Thrifty" },
+    hint: {
+      es: "Canta con cartas altas y gana con la justa.",
+      en: "Sings on strong cards and wins with the cheapest card.",
+    },
+  },
+  {
+    key: "prolijo",
+    marker: "hexagono",
+    label: { es: "Prolijo", en: "Tidy" },
+    hint: { es: "Juego equilibrado.", en: "Balanced play." },
+  },
+  {
+    key: "envidioso",
+    marker: "corazon",
+    label: { es: "Envidioso", en: "Envido lover" },
+    hint: { es: "Siempre canta y quiere el envido.", en: "Always sings and wants the envido." },
+  },
+  {
+    key: "mentiroso",
+    marker: "luna",
+    label: { es: "Mentiroso", en: "Bluffer" },
+    hint: { es: "Farolea seguido.", en: "Bluffs often." },
+  },
+  {
+    key: "cauteloso",
+    marker: "ancla",
+    label: { es: "Cauteloso", en: "Cautious" },
+    hint: {
+      es: "Nunca envido; truco solo con lo mejor.",
+      en: "No envido; truco only on the best.",
+    },
+  },
+  {
+    key: "random",
+    marker: "trebol",
+    label: { es: "Al azar", en: "Random" },
+    hint: { es: "Cualquier jugada legal.", en: "Any legal move." },
+  },
+];
+
+/** The seña layers: what a seat tells its partners and how it reads them. */
+export const TEAM_LAYERS: Option[] = [
+  {
+    key: "live",
+    label: { es: "En vivo", en: "Live" },
+    hint: {
+      es: "Cada ronda muestra su mejor carta y buen envido; se apoya en lo que muestran los compañeros. El más fuerte.",
+      en: "Each ronda shows its best card and buen envido; leans on what partners show. The strongest.",
+    },
+  },
+  {
+    key: "lean",
+    label: { es: "Socio que se apoya", en: "Leaning partner" },
+    hint: {
+      es: "Como Socio, y juega bajo si un compañero que juega después mostró una carta ganadora.",
+      en: "Like Partner, and plays low if a partner playing later showed a winning card.",
+    },
+  },
+  {
+    key: "socio",
+    label: { es: "Socio", en: "Partner" },
+    hint: {
+      es: "Muestra su mejor carta una vez por mano, lee a sus compañeros y las señas rivales que ve.",
+      en: "Shows its best card once a mano, reads its partners and the rivals' señas it sees.",
+    },
+  },
+  {
+    key: "liar",
+    label: { es: "Socio mentiroso", en: "Lying partner" },
+    hint: {
+      es: "Con mano floja a veces muestra una brava que no tiene: engaña a rivales y compañeros.",
+      en: "With a weak hand it sometimes shows a brava it lacks: fools rivals and partners.",
+    },
+  },
+  {
+    key: "mute",
+    label: { es: "Callado", en: "Quiet" },
+    hint: { es: "Lee señas pero no hace ninguna.", en: "Reads señas but makes none." },
+  },
+  {
+    key: "alone",
+    label: { es: "Sin señas", en: "No señas" },
+    hint: {
+      es: "Ni hace ni lee señas: juega solo.",
+      en: "Neither makes nor reads señas: plays alone.",
+    },
+  },
+];
+
+export const DEFAULT_CORE = "sheriff";
+export const DEFAULT_LAYER = "live";
+
+/** The `client_bot` name of a combination. */
+export function teamKey(core: string, layer: string): string {
+  return `team:${core}@${layer}`;
+}
+
+/** The bot lab's name for a combination (`lab/team.ts`): `local-<style>@<layer>`. */
+export function labName(core: string, layer: string): string {
+  return `${core === "random" ? "team-random" : `local-${core}`}@${layer}`;
+}
+
+/** The marker a team bot wears when its build has none: its style's. */
+export function coreMarker(core: string): string | null {
+  return TEAM_CORES.find((c) => c.key === core)?.marker ?? null;
+}
