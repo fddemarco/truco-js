@@ -9,12 +9,25 @@
   import { play } from "$lib/audio.svelte";
   import { profile } from "$lib/profile.svelte";
   import { preloadAvatars } from "$lib/avatar/preload";
+  import ChampionHint from "$lib/components/tutorial/ChampionHint.svelte";
+  import ChampionWhisper from "$lib/components/tutorial/ChampionWhisper.svelte";
+  import { CHAMPION } from "$lib/bots/roster";
+  import { loadAssisted } from "$lib/game";
+  import { Assistant, httpSeatState } from "$lib/tutorial/assisted.svelte";
 
   // The table: networking, beats and the deal live in TableSession; this page lays it out
   // (lobby, seat switcher, hot-seat curtain).
   const game = new TableSession(page.params.id ?? "", () => goto("/", { replaceState: true }));
   let joinName = $state(profile.name);
   onMount(() => game.start());
+
+  // Assisted mode: the champion suggests this seat's move on its turn, as the tutorial's coach
+  // (a pop-up with the move) or casual play's whispers (an aside).
+  const assist = loadAssisted(game.gameId);
+  const assistant = assist ? new Assistant(httpSeatState(game.gameId, () => game.token)) : null;
+  $effect(() => {
+    void assistant?.update(game.view, game.busy);
+  });
 
   // Fetch every seated character's faces and señas while the lobby fills and the deck is
   // shuffled, so the first seña at the table is already decoded.
@@ -119,5 +132,20 @@
       onSena={view.mode === "interactive" ? (s, spot, ms) => game.sena(s, spot, ms) : undefined}
       onLook={(s) => game.setLook(s)}
     />
+    {#if assist === "whisper"}
+      <ChampionWhisper
+        line={assistant?.hint?.line ?? null}
+        name={CHAMPION.label}
+        marker={CHAMPION.marker}
+      />
+    {:else if assistant}
+      <ChampionHint
+        action={assistant.hint?.action ?? null}
+        name={CHAMPION.label}
+        marker={CHAMPION.marker}
+        elo={CHAMPION.elo}
+        onAct={(a) => game.act(a)}
+      />
+    {/if}
   {/if}
 {/if}

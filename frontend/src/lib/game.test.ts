@@ -364,3 +364,15 @@ describe("tableColumns", () => {
     expect(seatsAcross(0, 4)).toEqual([3, 2]); // a rival in front, the partner diagonal
   });
 });
+
+describe("assisted games", () => {
+  it("remembers how the champion helps at a table, reading older games as the coach", async () => {
+    const { loadAssisted, saveAssisted } = await import("./game");
+    localStorage.clear();
+    expect(loadAssisted("g1")).toBeNull();
+    saveAssisted("g1", "whisper");
+    expect(loadAssisted("g1")).toBe("whisper");
+    localStorage.setItem("game:g2", JSON.stringify({ seats: {}, at: 1, assisted: true }));
+    expect(loadAssisted("g2")).toBe("coach");
+  });
+});

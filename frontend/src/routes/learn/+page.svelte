@@ -98,6 +98,11 @@
   </ol>
 
   <MenuList>
+    <MenuRow
+      title={t("learn.assisted.title")}
+      hint={t("learn.assisted.hint")}
+      href="/learn/asistido"
+    />
     <MenuRow title={t("learn.cheats.title")} hint={t("learn.cheats.intro")} href="/learn/machete" />
   </MenuList>
 
