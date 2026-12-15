@@ -3,6 +3,7 @@
  * hub of rows (each with a one-line summary of its current value) that open one page each, so
  * the detail is there only for whoever goes looking for it.
  */
+import { TABLE_SIZES } from "$lib/animation";
 import { CHARACTER_NAMES } from "$lib/avatar/avatar";
 import type { MessageKey } from "$lib/i18n.svelte";
 import type { IconName } from "$lib/icons";
@@ -101,7 +102,9 @@ export function settingsSummary(
         camera: t(profile.camera ? "inputs.on" : "inputs.off"),
       });
     case "speed":
-      return t(`speed.${profile.speed}` as MessageKey);
+      return TABLE_SIZES.map(
+        (size) => `${size} ${t(`speed.${profile.speeds[size]}` as MessageKey)}`,
+      ).join(" · ");
     case "sound":
       return profile.muted
         ? t("settings.muted")

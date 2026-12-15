@@ -13,7 +13,14 @@ import {
   type KeyChoice,
 } from "$lib/keys";
 import { DEFAULT_SCHEME, isControlScheme, type ControlScheme } from "$lib/controls";
-import { DEFAULT_SPEED, isSpeed, type Speed } from "$lib/animation";
+import {
+  DEFAULT_SPEEDS,
+  TABLE_SIZES,
+  isSpeed,
+  tableSize,
+  type Speed,
+  type TableSize,
+} from "$lib/animation";
 import { DEFAULT_SCORING, parseScoring, type ScoringPrefs } from "$lib/scoring";
 import { isCameraWhen, type CameraWhen } from "$lib/inputs";
 import { ALTERNATIVES, type Alternative } from "$lib/senas/gestures";
@@ -29,8 +36,11 @@ export interface Profile {
   customKeys: Partial<Bindings>;
   /** On a desktop: keyboard first (keys, hover menus) or mouse first (visible buttons). */
   controls: ControlScheme;
-  /** How fast moves play out at the table; new games also deal sooner (see $lib/animation). */
-  speed: Speed;
+  /**
+   * How fast moves play out at the table, by table size; new games also deal sooner (see
+   * $lib/animation). The single `speed` of older profiles is dropped: the defaults by size apply.
+   */
+  speeds: Record<TableSize, Speed>;
   /** New games start with this partido length and canto points (the setup's Puntos tab). */
   scoring: ScoringPrefs;
   /** Opt-in: say cantos aloud (hold the mic button at the table). Off by default. */
@@ -61,7 +71,7 @@ export const DEFAULT_PROFILE: Profile = {
   keys: DEFAULT_PRESET,
   customKeys: {},
   controls: DEFAULT_SCHEME,
-  speed: DEFAULT_SPEED,
+  speeds: DEFAULT_SPEEDS,
   scoring: DEFAULT_SCORING,
   voice: false,
   camera: false,
@@ -93,13 +103,28 @@ export function parseProfile(raw: string | null): Profile {
         : DEFAULT_PROFILE.keys,
     customKeys: parseKeys(data.customKeys),
     controls: isControlScheme(data.controls) ? data.controls : DEFAULT_PROFILE.controls,
-    speed: isSpeed(data.speed) ? data.speed : DEFAULT_PROFILE.speed,
+    speeds: parseSpeeds(data.speeds),
     scoring: parseScoring(data.scoring),
     voice: data.voice === true,
     camera: data.camera === true,
     cameraWhen: isCameraWhen(data.cameraWhen) ? data.cameraWhen : DEFAULT_PROFILE.cameraWhen,
     cameraGestures: parseGestures(data.cameraGestures),
   };
+}
+
+function parseSpeeds(raw: unknown): Record<TableSize, Speed> {
+  const speeds = { ...DEFAULT_SPEEDS };
+  if (!raw || typeof raw !== "object") return speeds;
+  for (const size of TABLE_SIZES) {
+    const s = (raw as Record<string, unknown>)[size];
+    if (isSpeed(s)) speeds[size] = s;
+  }
+  return speeds;
+}
+
+/** The game speed for a table of `players` (2, 4 or 6). */
+export function speedFor(players: number): Speed {
+  return profile.speeds[tableSize(players)];
 }
 
 function parseGestures(raw: unknown): CameraGestures {

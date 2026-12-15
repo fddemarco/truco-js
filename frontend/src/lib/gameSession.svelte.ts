@@ -7,7 +7,8 @@
  * there's no stream to push changes; a poll also keeps this seat online and lets the table
  * deal once its wait is over). Hidden tabs don't poll. Between manos one more request goes out
  * right when the table's wait ends (`deal_at`), so the deal doesn't wait for the next poll.
- * Beats play at the profile's game speed. Tokens go in the X-Seat-Token header, never in URLs.
+ * Beats play at the profile's game speed for the table's size. Tokens go in the X-Seat-Token
+ * header, never in URLs.
  */
 import { BeatQueue, isNewer, PACE, stepBeats, type Beat } from "$lib/animation";
 import { api, errorMessage, type GameAction, type GameView } from "$lib/api/client";
@@ -25,7 +26,7 @@ import {
 import type { HostBots } from "$lib/bots/host";
 import { t } from "$lib/i18n.svelte";
 import { log } from "$lib/log";
-import { profile } from "$lib/profile.svelte";
+import { speedFor } from "$lib/profile.svelte";
 
 export const POLL_MS = 1000;
 /** How long after `deal_at` the request that deals goes out (clocks are only roughly in sync). */
@@ -275,7 +276,7 @@ export class TableSession {
     // Arriving at the table, the moves since our last one (or the deal) play from `base`.
     if (!latest && next.base && steps.length) this.view = next.base;
     const bots = new Set(next.seats.filter((s) => s.kind === "bot").map((s) => s.seat));
-    const moves = stepBeats(steps, bots, PACE[profile.speed]);
+    const moves = stepBeats(steps, bots, PACE[speedFor(next.seats.length)]);
     if (latest && next.version !== latest.version) {
       log.debug("game.view", {
         game_id: this.gameId,

@@ -513,6 +513,7 @@ const es = {
   "settings.muted": "Todo silenciado",
   "settings.howtoHint": "Cartas, envido, truco, señas y teclas.",
   "settings.speed": "Velocidad",
+  "speed.table": "Mesas de {size}",
   "speed.normal": "Normal",
   "speed.normal.hint":
     "Cada jugada con calma: los bots piensan 1-2 s, la mesa espera 3 s para repartir.",
@@ -521,7 +522,7 @@ const es = {
   "speed.instant": "Instantánea",
   "speed.instant.hint": "Las jugadas pasan casi sin espera y la mesa reparte enseguida.",
   "speed.note":
-    "Las jugadas se ven a tu velocidad en este dispositivo. La espera entre manos la fija quien crea la partida, con su velocidad.",
+    "Cada tamaño de mesa tiene su velocidad. Las jugadas se ven a tu velocidad en este dispositivo. La espera entre manos la fija quien crea la partida, con su velocidad.",
   "settings.notFound": "Esa sección de ajustes no existe.",
   "play.formatTitle.reglamento": "Reglamento",
   "play.formatTitle.redonda": "Solo redondas",
@@ -1115,6 +1116,7 @@ const en: Record<MessageKey, string> = {
   "settings.muted": "Everything muted",
   "settings.howtoHint": "Cards, envido, truco, señas and keys.",
   "settings.speed": "Speed",
+  "speed.table": "{size} tables",
   "speed.normal": "Normal",
   "speed.normal.hint": "Every move at an easy pace: bots think 1-2 s, the table waits 3 s to deal.",
   "speed.fast": "Fast",
@@ -1122,7 +1124,7 @@ const en: Record<MessageKey, string> = {
   "speed.instant": "Instant",
   "speed.instant.hint": "Moves play out with almost no wait and the table deals right away.",
   "speed.note":
-    "Moves play at your speed on this device. The wait between manos is set by whoever creates the game, at their speed.",
+    "Each table size has its own speed. Moves play at your speed on this device. The wait between manos is set by whoever creates the game, at their speed.",
   "settings.notFound": "That settings page doesn't exist.",
   "play.formatTitle.reglamento": "Reglamento",
   "play.formatTitle.redonda": "Redondas only",

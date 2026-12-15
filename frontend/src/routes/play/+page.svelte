@@ -36,7 +36,7 @@
   import { drawTeamNames, pruneGames, saveHost, saveHostedBots } from "$lib/game";
   import { joinSeat } from "$lib/gameSession.svelte";
   import { i18n, t, type MessageKey } from "$lib/i18n.svelte";
-  import { profile, updateProfile } from "$lib/profile.svelte";
+  import { profile, speedFor, updateProfile } from "$lib/profile.svelte";
   import { scoringSetup } from "$lib/scoring";
 
   // Everything about a game is set here, before it starts: seats, scoring and the bots
@@ -389,7 +389,7 @@
         seats: seated.map(setup),
         team_names: names.every(Boolean) ? names : null,
         scoring: scoringSetup(profile.scoring),
-        speed: profile.speed,
+        speed: speedFor(players),
       },
     });
     if (created.error || !created.data) {
