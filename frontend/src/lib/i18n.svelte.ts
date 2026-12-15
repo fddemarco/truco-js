@@ -553,6 +553,13 @@ const es = {
   "speed.instant.hint": "Las jugadas pasan casi sin espera y la mesa reparte enseguida.",
   "speed.note":
     "Cada tamaño de mesa tiene su velocidad. Las jugadas se ven a tu velocidad en este dispositivo. La espera entre manos la fija quien crea la partida, con su velocidad.",
+  "settings.cards": "Cartas en la mesa",
+  "cards.small": "Pequeño",
+  "cards.normal": "Normal",
+  "cards.big": "Grande",
+  "cards.custom": "Tamaño de las cartas jugadas: {percent}%",
+  "cards.note":
+    "Las cartas jugadas crecen hasta donde entran en el paño. Si no entran una pila sobre la otra, las pilas se corren a los costados.",
   "settings.notFound": "Esa sección de ajustes no existe.",
   "play.formatTitle.reglamento": "Reglamento",
   "play.formatTitle.redonda": "Solo redondas",
@@ -1185,6 +1192,13 @@ const en: Record<MessageKey, string> = {
   "speed.instant.hint": "Moves play out with almost no wait and the table deals right away.",
   "speed.note":
     "Each table size has its own speed. Moves play at your speed on this device. The wait between manos is set by whoever creates the game, at their speed.",
+  "settings.cards": "Cards on the table",
+  "cards.small": "Small",
+  "cards.normal": "Normal",
+  "cards.big": "Big",
+  "cards.custom": "Played card size: {percent}%",
+  "cards.note":
+    "Played cards grow as far as the felt has room. When two stacks no longer fit one above the other, they move apart sideways.",
   "settings.notFound": "That settings page doesn't exist.",
   "play.formatTitle.reglamento": "Reglamento",
   "play.formatTitle.redonda": "Redondas only",

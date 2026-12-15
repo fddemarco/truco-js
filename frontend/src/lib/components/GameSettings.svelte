@@ -1,5 +1,6 @@
 <script lang="ts" module>
-  export type GameSettingsTab = "howto" | "keys" | "inputs" | "speed" | "sound" | "language";
+  export type GameSettingsTab =
+    "howto" | "keys" | "inputs" | "speed" | "cards" | "sound" | "language";
 </script>
 
 <script lang="ts">
@@ -13,8 +14,17 @@
   import VoiceCameraSettings from "./VoiceCameraSettings.svelte";
 
   import SpeedSettings from "./SpeedSettings.svelte";
+  import CardSizeSettings from "./CardSizeSettings.svelte";
 
-  const TABS: GameSettingsTab[] = ["howto", "keys", "inputs", "speed", "sound", "language"];
+  const TABS: GameSettingsTab[] = [
+    "howto",
+    "keys",
+    "inputs",
+    "speed",
+    "cards",
+    "sound",
+    "language",
+  ];
 
   /**
    * Settings over the table: nothing here leaves the game. Bots, the profile and the scoring
@@ -71,6 +81,7 @@
         </div>
       {:else if tab === "inputs"}<VoiceCameraSettings />
       {:else if tab === "speed"}<SpeedSettings {players} />
+      {:else if tab === "cards"}<CardSizeSettings />
       {:else if tab === "sound"}<SoundSettings />
       {:else}<LanguageSettings />{/if}
     </div>

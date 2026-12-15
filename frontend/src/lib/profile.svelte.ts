@@ -24,6 +24,7 @@ import {
 import { DEFAULT_SCORING, parseScoring, type ScoringPrefs } from "$lib/scoring";
 import { isCameraWhen, type CameraWhen } from "$lib/inputs";
 import { ALTERNATIVES, type Alternative } from "$lib/senas/gestures";
+import { CARD_SIZES, parseCardScale } from "$lib/playedCards";
 
 export interface Profile {
   name: string;
@@ -59,6 +60,11 @@ export interface Profile {
    * the player's turn (assisted mode's casual style). Off by default; new games take it.
    */
   whispers: boolean;
+  /**
+   * How big the played cards are on the felt: 1 is the table's own size ("Pequeño"), up to 2 in
+   * steps of 0.05, as far as the felt has room ($lib/playedCards).
+   */
+  cardScale: number;
 }
 
 /** The señas the camera reads badly with their official face: each may take an alternative. */
@@ -83,6 +89,7 @@ export const DEFAULT_PROFILE: Profile = {
   cameraWhen: "turn",
   cameraGestures: {},
   whispers: false,
+  cardScale: CARD_SIZES.small,
 };
 
 const clamp = (n: unknown, fallback: number) =>
@@ -116,6 +123,7 @@ export function parseProfile(raw: string | null): Profile {
     cameraWhen: isCameraWhen(data.cameraWhen) ? data.cameraWhen : DEFAULT_PROFILE.cameraWhen,
     cameraGestures: parseGestures(data.cameraGestures),
     whispers: data.whispers === true,
+    cardScale: parseCardScale(data.cardScale),
   };
 }
 

@@ -27,3 +27,12 @@ if (browser && !window.PointerEvent) {
   }
   window.PointerEvent = PointerEvent as typeof window.PointerEvent;
 }
+
+// jsdom has no ResizeObserver (Svelte's bind:clientWidth uses it), and lays nothing out anyway.
+if (browser && !window.ResizeObserver) {
+  window.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as unknown as typeof window.ResizeObserver;
+}

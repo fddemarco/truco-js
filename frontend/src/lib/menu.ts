@@ -7,6 +7,7 @@ import { TABLE_SIZES } from "$lib/animation";
 import { CHARACTER_NAMES } from "$lib/avatar/avatar";
 import type { MessageKey } from "$lib/i18n.svelte";
 import type { IconName } from "$lib/icons";
+import { cardSizeOf } from "$lib/playedCards";
 import type { Profile } from "$lib/profile.svelte";
 
 export interface MenuEntry {
@@ -43,6 +44,7 @@ export const SETTINGS_SECTIONS = [
   "controls",
   "inputs",
   "speed",
+  "cards",
   "sound",
   "language",
   "howto",
@@ -54,6 +56,7 @@ export const SETTINGS_ICONS: Record<SettingsSection, IconName> = {
   controls: "controls",
   inputs: "mic",
   speed: "speed",
+  cards: "cards",
   sound: "sound",
   language: "language",
   howto: "help",
@@ -64,7 +67,7 @@ export const SETTINGS_GROUPS: { title: MessageKey; sections: SettingsSection[] }
   { title: "settings.group.you", sections: ["profile"] },
   {
     title: "settings.group.game",
-    sections: ["controls", "inputs", "speed", "sound", "language"],
+    sections: ["controls", "inputs", "speed", "cards", "sound", "language"],
   },
   { title: "settings.group.help", sections: ["howto"] },
 ];
@@ -105,6 +108,11 @@ export function settingsSummary(
       return TABLE_SIZES.map(
         (size) => `${size} ${t(`speed.${profile.speeds[size]}` as MessageKey)}`,
       ).join(" · ");
+    case "cards": {
+      const size = cardSizeOf(profile.cardScale);
+      const percent = `${Math.round(profile.cardScale * 100)}%`;
+      return size ? `${t(`cards.${size}` as MessageKey)} · ${percent}` : percent;
+    }
     case "sound":
       return profile.muted
         ? t("settings.muted")
