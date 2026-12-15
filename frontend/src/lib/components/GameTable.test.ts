@@ -59,7 +59,6 @@ function makeView(overrides: Partial<GameView> = {}): GameView {
     envido: null,
     declarations: {},
     deal_at: null,
-    cutter: null,
     pies: [null, null],
     stats: [],
     can_deal: false,
@@ -99,10 +98,9 @@ function makeView(overrides: Partial<GameView> = {}): GameView {
 
 function setup(view: GameView, extra = {}) {
   const onAct = vi.fn();
-  const onCut = vi.fn();
   const onSena = vi.fn();
-  render(GameTable, { view, viewer: 0, onAct, onCut, onSena, ...extra });
-  return { onAct, onCut, onSena };
+  render(GameTable, { view, viewer: 0, onAct, onSena, ...extra });
+  return { onAct, onSena };
 }
 
 afterEach(() => vi.useRealTimers());
@@ -151,19 +149,11 @@ describe("GameTable", () => {
     expect(onAct).toHaveBeenCalledWith(action("declarar", { number: 31 }));
   });
 
-  it("lets the cutter cut between manos, with the button or the space bar", async () => {
+  it("shuffles and counts down to the next mano, with nothing to cut", () => {
     const view = makeView({ can_deal: true, actions: [], to_act: null });
-    const { onCut } = setup(view, { nextDeal: { cutter: 0, mine: true, endsAt: Date.now() } });
+    setup(view, { nextDeal: { endsAt: Date.now() + 2500 } });
     expect(screen.getByTestId("mazo-deck").dataset.state).toBe("shuffling");
-    await fireEvent.click(screen.getByRole("button", { name: /Cortar/ }));
-    await fireEvent.keyDown(window, { code: "Space" });
-    expect(onCut).toHaveBeenCalledTimes(2);
-  });
-
-  it("counts down to the next mano when someone else cuts", () => {
-    const view = makeView({ can_deal: true, actions: [], to_act: null });
-    setup(view, { nextDeal: { cutter: 4, mine: false, endsAt: Date.now() + 2500 } });
-    expect(screen.getByTestId("next-deal").textContent).toMatch(/3 s.*P4/);
+    expect(screen.getByTestId("next-deal").textContent).toMatch(/3 s/);
     expect(screen.queryByRole("button", { name: /Cortar/ })).toBeNull();
   });
 

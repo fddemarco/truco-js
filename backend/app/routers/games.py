@@ -22,7 +22,6 @@ from app.games.schemas import (
     ScoringSetup,
     SeatSetup,
     SenaRequest,
-    TokenRequest,
 )
 from app.games.session import Conflict, Forbidden, GameError, GameSession, NotFound, Seat
 from app.games.views import to_action
@@ -184,12 +183,6 @@ def game_view(
 def act(game_id: str, body: ActRequest, token: SeatToken) -> GameView:
     action = to_action(body.action)
     return _run(game_id, lambda game: game.act(token, action, body.look, body.since), body.since)
-
-
-@router.post("/{game_id}/deal")
-def deal(game_id: str, body: TokenRequest, token: SeatToken) -> GameView:
-    """The cutter cuts: the next mano is dealt now instead of at `deal_at`."""
-    return _run(game_id, lambda game: game.deal(token, body.look, body.since), body.since)
 
 
 @router.post("/{game_id}/sena")

@@ -25,7 +25,6 @@ function view(over: Partial<GameView> = {}): GameView {
     seats: [],
     actions: [],
     deal_at: null,
-    cutter: null,
     result: null,
     to_act: null,
     ...over,

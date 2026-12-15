@@ -131,19 +131,15 @@ function table(over: Partial<GameView> = {}): GameView {
 
 describe("nextDeal", () => {
   const between = (over: Partial<GameView> = {}) =>
-    table({ can_deal: true, to_act: null, deal_at: 50_000, cutter: 4, ...over });
+    table({ can_deal: true, to_act: null, deal_at: 50_000, ...over });
 
   it("turns the server's deal time into this device's clock", () => {
-    expect(nextDeal(between(), [0], 1000)).toEqual({ cutter: 4, mine: false, endsAt: 49_000 });
-  });
-
-  it("lets the cutter on this device cut", () => {
-    expect(nextDeal(between(), [0, 4], 0)?.mine).toBe(true);
+    expect(nextDeal(between(), 1000)).toEqual({ endsAt: 49_000 });
   });
 
   it("has nothing to deal during a mano or after the partido", () => {
-    expect(nextDeal(between({ deal_at: null, cutter: null }), [0], 0)).toBeNull();
-    expect(nextDeal(between({ result: { kind: "deportivo", winner: 0 } }), [0], 0)).toBeNull();
+    expect(nextDeal(between({ deal_at: null }), 0)).toBeNull();
+    expect(nextDeal(between({ result: { kind: "deportivo", winner: 0 } }), 0)).toBeNull();
   });
 });
 

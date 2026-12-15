@@ -66,20 +66,11 @@ export function tableColumns(
 
 /**
  * The next deal, once a mano is over. The server deals by itself at `deal_at` (its clock; the
- * offset turns it into this device's); the cutter, the player to the dealer's left (5.5), may
- * cut sooner. `mine`: the cutter is on this device, so it shows "Cortar".
+ * offset turns it into this device's). Nobody cuts: the table only counts down.
  */
-export function nextDeal(
-  view: GameView,
-  mySeats: number[],
-  offset: number,
-): { cutter: number; mine: boolean; endsAt: number } | null {
-  if (view.deal_at == null || view.cutter == null || view.result) return null;
-  return {
-    cutter: view.cutter,
-    mine: mySeats.includes(view.cutter),
-    endsAt: view.deal_at - offset,
-  };
+export function nextDeal(view: GameView, offset: number): { endsAt: number } | null {
+  if (view.deal_at == null || view.result) return null;
+  return { endsAt: view.deal_at - offset };
 }
 
 /**

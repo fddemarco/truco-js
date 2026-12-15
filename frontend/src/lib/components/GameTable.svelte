@@ -54,10 +54,7 @@
     busy?: boolean;
     onAct: (action: GameAction) => void;
     /** The next deal, between manos: who cuts, whether it's this device, when it happens. */
-    nextDeal?: { cutter: number; mine: boolean; endsAt: number } | null;
-    /** The cut is being animated. */
-    cutting?: boolean;
-    onCut?: () => void;
+    nextDeal?: { endsAt: number } | null;
     onSena?: (sena: Sena, spot: BodySpot, durationMs: number) => void;
     /** The camera turned to another player across. */
     onLook?: (seat: number) => void;
@@ -75,8 +72,6 @@
     busy = false,
     onAct,
     nextDeal = null,
-    cutting = false,
-    onCut,
     onSena,
     onLook,
     layout,
@@ -166,12 +161,20 @@
 
   // --- seating and camera -----------------------------------------------------------------
   // Columns are physical positions along the table, from the viewer's left to right: the
-  // player across in the top row, the one on the viewer's side in the bottom row. One against
-  // one, both sit in the middle column; two against two, at the ends. Empty columns are null.
+  // player across in the top row, the one on the viewer's side in the bottom row. Only the
+  // columns someone sits in are drawn: one against one a single column, two against two two,
+  // so the table and the played cards grow into the room the missing players leave.
   const players = $derived(view.seats.length);
   const columns = $derived(tableColumns(viewer, players));
-  const far = $derived(columns.far);
-  const near = $derived(columns.near);
+  const used = $derived(
+    [0, 1, 2].filter((c) => columns.far[c] !== null || columns.near[c] !== null),
+  );
+  const far = $derived(used.map((c) => columns.far[c]));
+  const near = $derived(used.map((c) => columns.near[c]));
+  const cols = $derived(far.length);
+  /** On a computer, a shorter table for fewer players: its sides, in % of the stage. */
+  const side = $derived(cols === 3 ? 0 : cols === 2 ? 8 : 24);
+  const gridCols = $derived(`grid-template-columns: repeat(${cols}, minmax(0, 1fr))`);
   const myTeam = $derived(view.me !== null ? view.seats[view.me].team : null);
 
   let focus = $state(0);
@@ -207,14 +210,20 @@
     const top = far.indexOf(seat);
     const col = top >= 0 ? top : near.indexOf(seat);
     // On a phone the table is taller: the far row on top, the near one at the bottom.
-    if (mobile) return { x: ((col + 0.5) * 100) / 3, y: top >= 0 ? 12 : 86 };
-    return { x: ((col + 0.5) * 100) / 3, y: top >= 0 ? 10 : 70 };
+    if (mobile) return { x: ((col + 0.5) * 100) / cols, y: top >= 0 ? 12 : 86 };
+    return { x: side + ((col + 0.5) * (100 - 2 * side)) / cols, y: top >= 0 ? 10 : 70 };
   }
-  /** The mazo sits on the felt in front of the dealer, beside their stack. */
+  /** The mazo sits on the felt in front of the dealer, beside their stack, toward the middle. */
   const mazo = $derived.by(() => {
     const a = anchor(view.dealer);
-    if (mobile) return { x: a.x + 12, y: a.y < 50 ? 34 : 66 };
-    return { x: a.x + 11, y: a.y < 50 ? 31 : 53 };
+    const toMiddle = a.x > 50 ? -1 : 1;
+    if (mobile) {
+      // Fewer players leave a taller felt: the mazo moves onto it, beside the bigger stacks.
+      const y = cols === 3 ? [34, 66] : [44, 62];
+      return { x: a.x + toMiddle * Math.min(24, 36 / cols), y: a.y < 50 ? y[0] : y[1] };
+    }
+    const off = Math.min(11, (100 - 2 * side) / cols / 3);
+    return { x: a.x + toMiddle * off, y: a.y < 50 ? 31 : 53 };
   });
 
   // Señas are only seen face to face: the player across in focus (14.4). Spectators see all.
@@ -412,11 +421,6 @@
       return;
     }
     const command = commandForCode(e.code, keys);
-    if (command === "cut" && nextDeal?.mine && !cutting) {
-      e.preventDefault();
-      onCut?.();
-      return;
-    }
     if (command === "look_left" || command === "look_right") {
       e.preventDefault();
       pan(command === "look_left" ? -1 : 1);
@@ -499,8 +503,8 @@
   {@const lead = leads(seat)}
   <!-- Played cards pile up; hovering spreads them out to read every one. -->
   <div
-    class="stack relative h-24"
-    style="width: {56 + 12 * Math.max(0, cards.length - 1)}px; --n: {Math.max(0, cards.length - 1)}"
+    class="stack relative"
+    style="--n: {Math.max(0, cards.length - 1)}"
     data-testid="stack-{seat}"
   >
     {#each cards as c, i (`${c.number}-${c.suit}`)}
@@ -512,7 +516,7 @@
         style="--i: {i}; z-index: {i}"
         data-lead={lead && last ? lead : undefined}
       >
-        <PlayingCard number={c.number} suit={c.suit as Suit} class="w-14 shadow-md" />
+        <PlayingCard number={c.number} suit={c.suit as Suit} class="w-full shadow-md" />
         {#if lead === "lead" && last}
           <span
             class="star absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-amber-400 text-[0.7rem] text-amber-950 shadow"
@@ -698,11 +702,11 @@
         style="left: {mazo.x}%; top: {mazo.y}%"
         data-testid="mazo"
       >
-        <Mazo class="w-9" state={cutting ? "cutting" : nextDeal && !busy ? "shuffling" : "idle"} />
+        <Mazo class="w-9" state={nextDeal && !busy ? "shuffling" : "idle"} />
       </div>
 
       <!-- the players across -->
-      <div class="relative z-10 grid shrink-0 grid-cols-3">
+      <div class="relative z-10 grid shrink-0" style={gridCols}>
         {#each far as top, col (col)}
           {#if top === null}<div></div>{:else}
             {@const ts = view.seats[top]}
@@ -736,10 +740,12 @@
       </div>
 
       <!-- the played cards, on the felt -->
-      <div class="relative grid min-h-28 flex-1 grid-cols-3">
+      <div
+        class="stacks relative grid flex-1 {cols === 3 ? 'min-h-28' : 'fit min-h-36'}"
+        style="{gridCols}; --cols: {cols}; --card-min: 2.75rem"
+      >
         <div class="felt absolute inset-x-[3%] -inset-y-3 rounded-[2rem]"></div>
-        {#each [0, 1, 2] as col (col)}
-          {@const top = far[col]}
+        {#each far as top, col (col)}
           {@const bottom = near[col]}
           <div class="relative flex flex-col items-center justify-between py-1">
             {#if top !== null}{@render stack(top, "far")}{:else}<div></div>{/if}
@@ -749,7 +755,7 @@
       </div>
 
       <!-- the viewer's side -->
-      <div class="relative z-10 grid shrink-0 grid-cols-3 items-end pt-5 pb-1">
+      <div class="relative z-10 grid shrink-0 items-end pt-5 pb-1" style={gridCols}>
         {#each near as bottom, col (col)}
           {#if bottom === null}<div></div>{:else}
             {@const bs = view.seats[bottom]}
@@ -847,22 +853,11 @@
           class="absolute top-[46%] left-1/2 z-30 flex w-max max-w-[92%] -translate-x-1/2 items-center gap-3 rounded-full bg-slate-950/80 px-4 py-2 text-sm text-white shadow-xl"
           data-testid="next-deal"
         >
-          {#if nextDeal.mine}
-            <span>{t("game.cutPrompt")}</span>
-            <button
-              class="rounded-full bg-amber-400 px-4 py-1.5 font-bold text-amber-950 disabled:opacity-50"
-              disabled={cutting}
-              onpointerdown={(e) => e.stopPropagation()}
-              onclick={() => onCut?.()}>{t("game.cut")}</button
-            >
-          {:else}
-            <span>
-              {t("game.nextIn", {
-                s: Math.max(0, Math.ceil((nextDeal.endsAt - now) / 1000)),
-                name: nameOf(nextDeal.cutter),
-              })}
-            </span>
-          {/if}
+          <span>
+            {t("game.nextIn", {
+              s: Math.max(0, Math.ceil((nextDeal.endsAt - now) / 1000)),
+            })}
+          </span>
         </div>
       {/if}
     </div>
@@ -995,10 +990,15 @@
       <!-- The camera pans to the player across in focus. -->
       <div
         class="camera absolute inset-0"
-        style="transform: translateX({(1 - focusIndex) * 8}%) rotateY({(focusIndex - 1) * -6}deg)"
+        style="transform: translateX({((cols - 1) / 2 - focusIndex) * 8}%) rotateY({(focusIndex -
+          (cols - 1) / 2) *
+          -6}deg)"
         data-focus={focus}
       >
-        <div class="felt absolute inset-x-[2%] top-[21%] bottom-[37%] rounded-[3rem]"></div>
+        <div
+          class="felt absolute top-[21%] bottom-[37%] rounded-[3rem]"
+          style="left: {side + 2}%; right: {side + 2}%"
+        ></div>
 
         <!-- the mazo, in front of the dealer -->
         <div
@@ -1006,17 +1006,14 @@
           style="left: {mazo.x}%; top: {mazo.y}%"
           data-testid="mazo"
         >
-          <Mazo
-            class="w-11"
-            state={cutting ? "cutting" : nextDeal && !busy ? "shuffling" : "idle"}
-          />
+          <Mazo class="w-11" state={nextDeal && !busy ? "shuffling" : "idle"} />
           <span class="absolute -bottom-4 left-1/2 -translate-x-1/2 text-[0.6rem] text-white/80"
             >{t("game.mazo")}</span
           >
         </div>
 
         <!-- the players across, at the far edge -->
-        <div class="absolute inset-x-0 top-0 grid h-[21%] grid-cols-3">
+        <div class="absolute top-0 grid h-[21%]" style="{gridCols}; left: {side}%; right: {side}%">
           {#each far as top, col (col)}
             {#if top === null}<div></div>{:else}
               {@const ts = view.seats[top]}
@@ -1055,9 +1052,11 @@
         </div>
 
         <!-- the played cards on the felt, each stack in front of its player -->
-        <div class="absolute inset-x-0 top-[23%] bottom-[39%] grid grid-cols-3">
-          {#each [0, 1, 2] as col (col)}
-            {@const top = far[col]}
+        <div
+          class="stacks absolute top-[23%] bottom-[39%] grid {cols === 3 ? '' : 'fit'}"
+          style="{gridCols}; left: {side}%; right: {side}%; --cols: {cols}; --card-min: 3.5rem"
+        >
+          {#each far as top, col (col)}
             {@const bottom = near[col]}
             <div class="flex flex-col items-center justify-between py-2">
               {#if top !== null}{@render stack(top, "far")}{/if}
@@ -1067,7 +1066,10 @@
         </div>
 
         <!-- the viewer's side, at the near edge: a mirror of the far one -->
-        <div class="absolute inset-x-0 top-[63%] grid h-[17%] grid-cols-3">
+        <div
+          class="absolute top-[63%] grid h-[17%]"
+          style="{gridCols}; left: {side}%; right: {side}%"
+        >
           {#each near as bottom, col (col)}
             {#if bottom === null}<div></div>{:else}
               {@const bs = view.seats[bottom]}
@@ -1176,21 +1178,11 @@
           class="absolute top-[42%] left-1/2 z-30 flex -translate-x-1/2 items-center gap-3 rounded-full bg-slate-950/80 px-4 py-2 text-sm text-white shadow-xl"
           data-testid="next-deal"
         >
-          {#if nextDeal.mine}
-            <span>{t("game.cutPrompt")}</span>
-            <button
-              class="rounded-full bg-amber-400 px-4 py-1 font-bold text-amber-950 hover:bg-amber-300 disabled:opacity-50"
-              disabled={cutting}
-              onclick={() => onCut?.()}>{t("game.cut")}</button
-            >
-          {:else}
-            <span>
-              {t("game.nextIn", {
-                s: Math.max(0, Math.ceil((nextDeal.endsAt - now) / 1000)),
-                name: nameOf(nextDeal.cutter),
-              })}
-            </span>
-          {/if}
+          <span>
+            {t("game.nextIn", {
+              s: Math.max(0, Math.ceil((nextDeal.endsAt - now) / 1000)),
+            })}
+          </span>
         </div>
       {/if}
 
@@ -1411,20 +1403,36 @@
   /* A stack spreads out on hover, straight and side by side around its centre, so every card
      played can be read. The stack itself never moves: moving it out from under the pointer
      made the hover flicker on and off. */
+  /* Played cards are --card wide: 3.5rem at a full table; with fewer players (.fit) as big as
+     the felt lets two stacks, the far one and the near one, fit one above the other. */
+  .stacks {
+    --card: 3.5rem;
+  }
+  .stacks.fit {
+    container-type: size;
+  }
+  .stacks.fit > * {
+    --card: clamp(var(--card-min), min((100cqh - 1.75rem) / 3.5, 100cqw / var(--cols) / 2.2), 8rem);
+  }
+  .stack {
+    width: calc(var(--card) * (1 + 0.215 * var(--n)));
+    height: calc(var(--card) * 1.715);
+  }
   .stack:hover {
     z-index: 30;
   }
   .played {
-    left: calc(var(--i) * 12px);
-    top: calc(var(--i) * 6px);
+    width: var(--card);
+    left: calc(var(--i) * var(--card) * 0.215);
+    top: calc(var(--i) * var(--card) * 0.107);
     transition:
       left 0.2s ease-out,
       top 0.2s ease-out,
       transform 0.2s ease-out;
   }
   .stack:hover .played {
-    /* the stack is 56 + 12n wide: centre the n + 1 cards, 60px apart, on its middle */
-    left: calc(var(--n) * 6px + (var(--i) - var(--n) / 2) * 60px);
+    /* centre the n + 1 cards, a card and a bit apart, on the stack's middle */
+    left: calc(var(--card) * (var(--n) * 0.107 + (var(--i) - var(--n) / 2) * 1.07));
     top: 0;
     transform: none;
   }

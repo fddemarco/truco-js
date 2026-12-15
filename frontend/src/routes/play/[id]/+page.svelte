@@ -116,8 +116,6 @@
       busy={game.busy}
       onAct={(a) => game.act(a)}
       nextDeal={game.plan}
-      cutting={game.cutting}
-      onCut={() => game.cut()}
       onSena={view.mode === "interactive" ? (s, spot, ms) => game.sena(s, spot, ms) : undefined}
       onLook={(s) => game.setLook(s)}
     />

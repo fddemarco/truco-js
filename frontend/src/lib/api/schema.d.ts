@@ -211,26 +211,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/games/{game_id}/deal": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Deal
-     * @description The cutter cuts: the next mano is dealt now instead of at `deal_at`.
-     */
-    post: operations["deal_api_games__game_id__deal_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/api/games/{game_id}/sena": {
     parameters: {
       query?: never;
@@ -834,8 +814,6 @@ export interface components {
       can_deal: boolean;
       /** Deal At */
       deal_at: number | null;
-      /** Cutter */
-      cutter: number | null;
       result: components["schemas"]["ResultView"] | null;
       /**
        * Events
@@ -1140,16 +1118,6 @@ export interface components {
       /** Events */
       events: components["schemas"]["EventView"][];
       view: components["schemas"]["GameView"];
-    };
-    /**
-     * TokenRequest
-     * @description A move's view options; the seat token goes in the X-Seat-Token header.
-     */
-    TokenRequest: {
-      /** Look */
-      look?: number | null;
-      /** Since */
-      since?: number | null;
     };
     /** ValidationError */
     ValidationError: {
@@ -1610,43 +1578,6 @@ export interface operations {
     requestBody: {
       content: {
         "application/json": components["schemas"]["ActRequest"];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["GameView"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  deal_api_games__game_id__deal_post: {
-    parameters: {
-      query?: never;
-      header: {
-        "X-Seat-Token": string;
-      };
-      path: {
-        game_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["TokenRequest"];
       };
     };
     responses: {

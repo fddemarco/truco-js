@@ -29,7 +29,6 @@ export const PLAY_COMMANDS = [
   "mostrar",
   "tapar",
   "reclamar",
-  "cut",
   "look_left",
   "look_right",
 ] as const;
@@ -65,7 +64,7 @@ export const KEY_GROUPS: { title: MessageKey; commands: Command[] }[] = [
       "reclamar",
     ],
   },
-  { title: "keys.group.table", commands: ["cut", "look_left", "look_right"] },
+  { title: "keys.group.table", commands: ["look_left", "look_right"] },
   { title: "keys.group.senas", commands: SENAS },
 ];
 
@@ -102,7 +101,6 @@ export const PRESET_BINDINGS: Record<KeyPreset, Bindings> = {
     perdon: "KeyV",
     mostrar: "KeyY",
     tapar: "KeyH",
-    cut: "Space",
     look_left: "ArrowLeft",
     look_right: "ArrowRight",
     sena_01: "Digit1",
@@ -128,7 +126,9 @@ export function resolveBindings(choice: KeyChoice, custom: Partial<Bindings> = {
   const taken = new Set(Object.values(custom).filter(Boolean));
   const base = { ...PRESET_BINDINGS[DEFAULT_PRESET] };
   for (const c of COMMANDS) if (!(c in custom) && taken.has(base[c])) base[c] = "";
-  return { ...base, ...custom };
+  // A set saved before a command was dropped (the cut) may still name it.
+  const known = Object.entries(custom).filter(([c]) => (COMMANDS as string[]).includes(c));
+  return { ...base, ...Object.fromEntries(known) };
 }
 
 /** Bind `code` to `command`; any other command on that key is left unbound (no clashes). */

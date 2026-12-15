@@ -26,7 +26,6 @@
     "truco",
     "son_buenas",
     "me_voy_al_mazo",
-    "cut",
     "look_left",
     "look_right",
   ];
