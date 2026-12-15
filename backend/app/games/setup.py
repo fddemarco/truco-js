@@ -9,10 +9,20 @@ from dataclasses import dataclass
 
 from app.bots.settings import PRESETS, BotSettings
 from app.games.characters import CHARACTER_NAMES, Character, Marker, assign_characters
-from app.games.schemas import ChainInfo, GameCreate, ScoringInfo, ScoringSetup, SeatSetup
+from app.games.schemas import (
+    ChainInfo,
+    GameCreate,
+    ModifierInfo,
+    PartySetupModel,
+    ScoringInfo,
+    ScoringSetup,
+    SeatSetup,
+)
 from app.games.session import GameError, Seat
-from app.truco.config import GameConfig
+from app.truco.config import GameConfig, RuleMode
 from app.truco.envido import EnvidoCall
+from app.truco.party.run import catalogue
+from app.truco.party.setup import PartySetup
 from app.truco.scoring import (
     REGLAMENTO,
     ChainPoints,
@@ -96,9 +106,46 @@ def scoring(setup: ScoringSetup | None) -> Scoring:
         raise SetupError(str(e)) from e
 
 
+def party(body: GameCreate) -> PartySetup | None:
+    """Modo Fiesta's setup: strict mode and server bots only for now (docs/party-mode.md §7)."""
+    wanted: PartySetupModel | None = body.party
+    if wanted is None:
+        return None
+    if body.mode != RuleMode.STRICT:
+        raise SetupError("Modo Fiesta is played in strict mode only")
+    if any(s.kind == "client_bot" for s in body.seats):
+        raise SetupError("client-side bots don't play Modo Fiesta yet")
+    known = {m.id for m in catalogue()}
+    unknown = sorted(set(wanted.modifiers or ()) - known)
+    if unknown:
+        raise SetupError(f"Unknown modifiers: {', '.join(unknown)}")
+    modifiers = tuple(wanted.modifiers) if wanted.modifiers is not None else None
+    return PartySetup(intensity=wanted.intensity, modifiers=modifiers, seed=wanted.seed)
+
+
+def party_catalogue() -> list[ModifierInfo]:
+    """Every Modo Fiesta modifier with its scope, kind, grant and power."""
+    return [
+        ModifierInfo(
+            id=m.id,
+            scope=m.scope.value,
+            kind=m.kind.value,
+            grant=m.grant.value,
+            power=m.power,
+            rarity=m.rarity(),
+            partners_only=m.partners_only,
+            passive=m.passive,
+            manos=m.manos,
+        )
+        for m in catalogue()
+    ]
+
+
 def config(body: GameCreate) -> GameConfig:
     try:
-        return GameConfig(mode=body.mode, format=body.format, scoring=scoring(body.scoring))
+        return GameConfig(
+            mode=body.mode, format=body.format, scoring=scoring(body.scoring), party=party(body)
+        )
     except SetupError:
         raise
     except GameError as e:

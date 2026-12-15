@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from app.games.characters import Character, Marker
 from app.truco.config import Format, RuleMode
 from app.truco.hand import ActionKind, Phase
+from app.truco.party.setup import Intensity
 from app.truco.scoring import DEFAULT_TARGET, MAX_CHAIN_POINTS, MAX_TARGET, MIN_TARGET
 from app.truco.signals import BodySpot, Sena
 
@@ -66,6 +67,32 @@ class ScoringInfo(BaseModel):
 GameSpeed = Literal["normal", "fast", "instant"]
 
 
+class PartySetupModel(BaseModel):
+    """Modo Fiesta: a hidden deck of up to five modifiers, one revealed every 10 points of the
+    combined score (docs/party-mode.md). Strict mode only for now, and no client-side bots."""
+
+    intensity: Intensity = Intensity.NORMAL  # how much the modifiers may swing the partido
+    # Only these modifiers may be drawn (ids from GET /api/games/party/modifiers).
+    modifiers: list[str] | None = Field(None, max_length=50)
+    seed: int | None = None  # the same seed draws the same deck and party draws
+
+
+class ModifierInfo(BaseModel):
+    """One modifier of the Modo Fiesta catalogue (names and texts live in the UI)."""
+
+    model_config = READ
+
+    id: str
+    scope: Literal["jugador", "equipo", "mesa"]
+    kind: Literal["instantaneo", "carga", "etapa", "permanente"]
+    grant: Literal["sorteo", "ambos", "mesa"]
+    power: int
+    rarity: Literal["comun", "rara", "legendaria"]
+    partners_only: bool  # only drawn with teammates (2 v 2, 3 v 3)
+    passive: bool  # a charge the engine applies by itself
+    manos: int | None = None  # a stage that lasts this many manos
+
+
 class GameCreate(BaseModel):
     mode: RuleMode = RuleMode.STRICT
     # reglamento: 3 v 3, redondas and pica-pica; redonda: 3 v 3, no pica-pica;
@@ -78,6 +105,7 @@ class GameCreate(BaseModel):
     # The wait between manos: normal (3 s, 6 s interactive), fast (half) or instant (none
     # strict; 1.5 s interactive, where reclamos stay open until the next deal (11.7)).
     speed: GameSpeed = "normal"
+    party: PartySetupModel | None = None  # Modo Fiesta; none: a normal partido
 
 
 class GameCreated(BaseModel):
@@ -135,8 +163,11 @@ class ActionModel(BaseModel):
 
     kind: ActionKind
     card: CardModel | None = None
-    number: int | None = None
+    number: int | None = None  # declarar: the tanto; usar_poder: a chosen number
     sena: Sena | None = None
+    power: str | None = None  # usar_poder: the modifier's id
+    target: int | None = None  # usar_poder: the seat it aims at
+    suit: str | None = None  # usar_poder: a chosen suit
 
 
 class TokenRequest(BaseModel):
@@ -245,11 +276,66 @@ class EventView(BaseModel):
     # son buenas or not in it)
     tantos: list[int | None] | None = None
     hand_kind: str | None = None  # reparto: redonda or pica_pica
+    # Modo Fiesta: modificador (a reveal: `points` is the score after it), usar_poder (who, which
+    # and at whom; what it moved is private) and carta_trucha (a fake card played: `card` is real)
+    power: str | None = None
+    target: int | None = None
+    team: int | None = None  # modificador: the team that received it (None: the table or both)
 
 
 class ResultView(BaseModel):
     kind: str
     winner: int | None
+
+
+class RevealView(BaseModel):
+    model_config = READ
+
+    id: str
+    team: int | None  # who received it; None: the whole table, or both teams
+    at: int  # the combined score it was revealed at
+
+
+class ActiveModifierView(BaseModel):
+    model_config = READ
+
+    id: str
+    team: int | None = None
+    seat: int | None = None  # a power's effect: who used it
+    target: int | None = None  # and at whom
+    manos_left: int | None = None  # a stage that lasts a few manos
+
+
+class PeekView(BaseModel):
+    seat: int  # whose card
+    card: CardModel
+
+
+class PowerUseView(BaseModel):
+    model_config = READ
+
+    power: str
+    seat: int
+    target: int | None = None
+
+
+class PartyView(BaseModel):
+    """Modo Fiesta as the viewer sees it. The deck stays face down until each reveal."""
+
+    model_config = READ
+
+    intensity: Intensity
+    slots: int  # modifiers in the run's deck (up to 5)
+    revealed: list[RevealView]
+    next_at: int | None  # the combined score of the next reveal (None: none left)
+    charges: list[list[str]]  # each team's unused charges (ids)
+    stage: ActiveModifierView | None = None
+    permanents: list[ActiveModifierView] = []
+    effects: list[ActiveModifierView] = []  # left on this mano by the powers used
+    uses: list[PowerUseView] = []  # the powers used this mano
+    face_up: dict[int, CardModel] = {}  # Boca arriba: each seat's card shown to the table
+    peeks: list[PeekView] = []  # private: what the viewer saw with Espía this mano
+    tricked: bool = False  # Carta trucha is on: some faces may be fake
 
 
 class GameView(BaseModel):
@@ -296,9 +382,12 @@ class GameView(BaseModel):
     # Private to the viewer.
     me: int | None = None
     my_cards: list[CardModel] = []
-    my_tanto: int | None = None  # the viewer's real tanto, from the three cards dealt (11.1)
+    # The viewer's tanto from the three cards dealt (11.1), as they see them (Modo Fiesta: a
+    # carta trucha counts by its face, Tanto mágico adds 3).
+    my_tanto: int | None = None
     actions: list[ActionModel] = []
     senas_seen: list[SenaSeenView] = []
+    party: PartyView | None = None  # Modo Fiesta
     # Moves as steps, to show one at a time: the steps after the request's `since`, or on
     # arrival (no `since`) the current mano's since the viewer's last move, from `base`.
     step: int = -1  # the latest step

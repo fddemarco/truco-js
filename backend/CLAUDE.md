@@ -36,6 +36,7 @@ app/
     hand.py        Contest (mano redonda or one duelo) + PicaPicaHand: step API, both modes
     match.py       Match: deals, redonda/pica-pica alternation, 30 cap, reclamos, señas, warnings (19.2), result
     signals.py     Sena catalogue (Anexo C), body spots, SenaSeen (strict), SenaEvent (interactive)
+    party/         Modo Fiesta (docs/party-mode.md): base.py (the `Modifier` plug-in class: metadata + hooks with neutral defaults; `@register` into REGISTRY), run.py (PartyRun: the draft by intensity budget, reveals every `target/3` combined points at the deal, the biased sorteo grant + edge ledger, charges, stage, permanents), mano.py (ManoParty: what a Contest asks during a mano: legal powers, `usar_poder`, ranks, tantos, points, the mano's winner, señas; the undealt deck, cartas truchas' faces, face-up cards, peeks), setup.py (PartySetup, in GameConfig.party), modifiers/ (one class per modifier: jugador.py, equipo.py, mesa.py; a new module is imported in modifiers/__init__.py)
 migrations/      Alembic: env.py (target: SQLModel.metadata), versions/ (0001 baseline: idempotent, adopts a database made before Alembic). alembic.ini for the CLI
 vercel-build.sh  the backend's Vercel build: production builds run `python -m app.db migrate`
 scripts/export_openapi.py   writes ../frontend/openapi.json (used by `make gen-api`)
@@ -45,6 +46,7 @@ tests/           pytest; the `client` fixture gives a TestClient on a tmp DATA_D
 ```
 
 ## Truco engine
+
 - Seats 0..5, play moves right = seat + 1. Team 0 sits at even seats, team 1 at odd ones. Same reserved numbers face each other (`facing(seat) = seat + 3`). Mano = right of the dealer.
 - Step API (shared by UI and RL): `actions_for(seat)`, `apply(action, seat)`, `to_act`, `finished`, `points`. `Contest.phase` (`PLAYING`, `ANSWERING`, `DECLARING`, `FINISHED`) decides who acts and the legal moves; transitions go through `_enter` (see `docs/state-machine.md`). `legal_actions()` and `apply(action)` default to `to_act`. `Match.deal()` starts a mano (and is the cut that closes reclamos), `Match.play(action, seat)` applies one, `Match.sena(event)` records an interactive seña.
 - `Action.kind` values are the Spanish expressions (`quiero`, `no_quiero`, `me_voy_al_mazo`, `real_envido`, `son_buenas`...).
@@ -58,7 +60,10 @@ tests/           pytest; the `client` fixture gives a TestClient on a tmp DATA_D
   - Raising (retruco/vale cuatro) as an answer counts as accepting the previous level.
   - Envido can't be sung once a truco is querido.
 
+- **Modo Fiesta** (`GameConfig.party`, strict only for now): the engine calls `Contest.party` / `Match.party` only where a modifier can change something, and every call is skipped when it is None, so normal games are untouched (the party draws from its own `random.Random(seed)`, so deals stay the same). To add a modifier, write one class in `party/modifiers/` with `@register`, override the hooks it needs, test it in `tests/truco/test_party.py`, add its rule to `app/bots/party.py` (bots never use a power without one) and its texts to the frontend. Strategy code reads cards through `Contest.seen_hand`, `seen_tanto`, `rank_of` and `real_card`, so bots see a carta trucha by its face like a human.
+
 ## Games and multiplayer
+
 - `/api/games`: create (mode, `format` + its seats: 6, 4 for parejas, or 2 for pica_pica, else 422; joining a seat the table doesn't have is 409; human or bot, optional character per seat, team names and `scoring`: target + chains; tournaments always use the reglamento; returns the id and the `host_token`), `GET /api/games/scoring` (the chains with the reglamento's points), join a seat (name, optional character kept if free; returns a token), get the view, act, interactive señas, `/seats/{seat}/reset` (host only).
 - Tokens travel in headers, never in URLs: `X-Seat-Token` (a seat's private cards and actions; required on moves, optional on GET: none is a spectator) and `X-Host-Token` (seat reset). Saved bots: anyone lists and plays them, but changing or deleting one takes the `X-Bot-Token` returned once when it was created (bots saved before tokens can't be changed). Errors: unknown token 403, missing header 422.
 - Access: with `ACCESS_PASSWORD` set, every route but `/api/health` and `/api/access` answers 401 `access_required` without the `truco_access` cookie, which `POST /api/access` sets for the right password (wrong: 401 `wrong_password`). The cookie is `<issued_at>.<hmac>` under `STATE_KEY` over the time and a fingerprint of the password, so a new password or key logs everyone out. Tests turn it on with `ACCESS_PASSWORD` + `get_settings.cache_clear()` (`tests/test_access.py`); the `client` fixture has it off.
@@ -73,16 +78,19 @@ tests/           pytest; the `client` fixture gives a TestClient on a tmp DATA_D
 - Seating is a 3-3 table (`table.side`, `across`, `seats_across`): seats 0-1-2 on one side, 3-4-5 continuing around. Parejas is 2-2: 0-1 and 2-3, so rivals face each other and partners sit diagonally across. A seat's view (`look` on GET and on every POST) only carries the señas of the player across its camera is on, plus its own; spectators see all. `SeatView.played` keeps each seat's cards of the mano (all duelos) until the next deal.
 
 ## Analytics
+
 - `GET /api/analytics/win-rates` (behind the access gate) pages the `win_rate` table, one row per format (`pica_pica` | `redonda`), canto and key: envido rows are a `tanto`, truco rows a set of truco `ranks` (strongest first) and the `policy` (the `CardOrder` every player used). Each has `by_seat` (win rate at each seat counted from the mano: 2 in pica-pica, 6 in redonda, at the deal), `strength` (their mean), `samples` and `exact`. Filters: `format`, `canto`, `policy`, `tanto`, `hand` (three `<number>-<suit>` cards, e.g. `1-espada`: only that hand's tanto and ranks; else 422), `min_strength`/`max_strength`; ordered by `strength` (`descending`, default true), `limit` (≤ 500) and `offset`; returns `total` and `items`.
 - Pica-pica rows are exact (envido by inclusion-exclusion over every rival hand, truco by playing every rival hand per pair of rank signatures; `random` branches over every card). Redonda rows are seeded Monte Carlo (`--deals` per signature, `--envido-deals` per tanto), played with the engine's `choose_card`, `round_winner` and `hand_winner`. The API never writes them; `make win-rates` replaces an experiment's rows (format + canto + policy).
 
 ## Logging
+
 - Structured only: `log = structlog.get_logger("area")`, then `log.info("area.what", key=value, ...)`. Event names are dotted and stable; values are fields, never formatted into the message.
 - Every request has a `request_id` (from `X-Request-ID` or new), bound to all its lines and echoed in the response. Game lines carry `game_id` (and `seat`). `http.request` is the access log (status, duration_ms); polling GETs log at debug.
 - Settings: `LOG_LEVEL` (INFO), `LOG_FORMAT` (console | json), `LOG_FILE` (true; on a read-only filesystem it falls back to the console alone), `LOG_MAX_MB` (5) and `LOG_BACKUPS` (3) for the file's rotation. `make dev` rolls the file over before starting (`python -m app.observability rotate`), so each run starts empty and the previous one is `app.jsonl.1`; `--reload` restarts don't. Frontend entries arrive via `POST /api/logs` with `source="frontend"` and `session_id`; a client field named like a key the server binds (`request_id`) is kept as `client_<key>`.
 - Errors: `log.exception(...)` keeps the stack. Tests read logs with `structlog.testing.capture_logs()`.
 
 ## Conventions
+
 - Type every route's return value (`-> TeamRead`). FastAPI derives `response_model` and OpenAPI from it, which feeds the frontend types.
 - Give every route a `summary=` (`tests/test_openapi.py` checks it) and a docstring for anything a caller must know; Swagger UI at `/api/docs` shows both. Keep `docs/api.md`, the people-facing API guide, in sync with route changes.
 - Use sync `def` routes. They run in a threadpool, and database calls block.
@@ -91,6 +99,7 @@ tests/           pytest; the `client` fixture gives a TestClient on a tmp DATA_D
 - Schema changes (a new table or column, anything): change the model in `models.py`, then `make migration m="..."` (Alembic autogenerate into `migrations/versions/`) and review it: renames come out as drop + add, and data changes are written by hand. `tests/test_migrations.py` fails while models and migrations disagree. Keep each migration compatible with the code before it (the old deployment serves until the new one is live): add nullable or defaulted columns, drop later. Never edit a migration that reached `main`. The local SQLite migrates itself on first use; production is migrated by its Vercel build (`vercel-build.sh`), never by the app (`db.schema_behind` is logged when the code is ahead). Keep queries portable: SQLite locally, Postgres on Vercel (`TEST_DATABASE_URL=... uv run pytest` runs the suite, migrations included, on Postgres).
 
 ## Commands (from backend/)
+
 - `uv run pytest -q`, or `uv run pytest tests/truco/test_hand.py -k envido`
 - `uv run ruff check --fix . && uv run ruff format .`
 - `uv add <pkg>` / `uv add --dev <pkg>`

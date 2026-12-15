@@ -80,10 +80,42 @@ describe("assisted mode's advisor", () => {
 
   it("turns a code into the table's move, if it is legal now", () => {
     const actions: GameAction[] = [
-      { kind: "jugar", card: { number: 7, suit: "oro" }, number: null, sena: null },
-      { kind: "jugar", card: { number: 1, suit: "espada" }, number: null, sena: null },
-      { kind: "truco", card: null, number: null, sena: null },
-      { kind: "me_voy_al_mazo", card: null, number: null, sena: null },
+      {
+        kind: "jugar",
+        card: { number: 7, suit: "oro" },
+        number: null,
+        sena: null,
+        power: null,
+        target: null,
+        suit: null,
+      },
+      {
+        kind: "jugar",
+        card: { number: 1, suit: "espada" },
+        number: null,
+        sena: null,
+        power: null,
+        target: null,
+        suit: null,
+      },
+      {
+        kind: "truco",
+        card: null,
+        number: null,
+        sena: null,
+        power: null,
+        target: null,
+        suit: null,
+      },
+      {
+        kind: "me_voy_al_mazo",
+        card: null,
+        number: null,
+        sena: null,
+        power: null,
+        target: null,
+        suit: null,
+      },
     ];
     expect(toGameAction(cardId(1, "espada"), actions)).toBe(actions[1]);
     expect(toGameAction(cardId(7, "oro"), actions)).toBe(actions[0]);

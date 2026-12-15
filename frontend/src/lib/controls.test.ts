@@ -85,6 +85,9 @@ describe("answering by touch", () => {
     card: null,
     number: null,
     sena: null,
+    power: null,
+    target: null,
+    suit: null,
   });
 
   it("offers raises only while a canto waits for an answer, lowest first", () => {

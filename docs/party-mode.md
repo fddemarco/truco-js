@@ -1,7 +1,7 @@
 # Modo Fiesta (Party Mode): design plan
 
-Status: **plan, nothing built yet.** The project owner's decisions on the first round of questions
-are in §9.
+Status: **v1 engine, API and server bots built** (strict mode, 22 modifiers; what is built is in
+§10). No UI yet. The project owner's decisions on the first round of questions are in §9.
 
 Modo Fiesta is a one-off game option (never in tournaments) that adds twists to a normal partido.
 Every run is different: at the start the game draws a hidden deck of up to five **modificadores**
@@ -95,12 +95,13 @@ The deck is drawn so its powers sum near a threshold `B` set by the table's **in
 
 | Intensidad       | `B` (5 modifiers) | Allowed range | Legendaries |
 | ---------------- | ----------------- | ------------- | ----------- |
-| Suave            | 8                 | 7-9           | none        |
-| Normal (default) | 12                | 10-14         | at most 1   |
-| Caos             | 17                | 15-19         | at most 2   |
+| Suave            | 8-11 (avg ~2)     | 8-11          | none        |
+| Normal (default) | 11-14             | 11-14         | at most 1   |
+| Caos             | 15-18             | 15-18         | at most 2   |
 
-Drafting: sample 5 distinct modifiers from the pool (weighted by rarity: común 3, rara 2,
-legendaria 1), filtered by format and mode; accept if the sum is in range and the constraints hold;
+Drafting: sample 5 distinct modifiers from the pool, weighted by rarity per intensity (común /
+rara / legendaria: Suave 4/1/1, Normal 3/2/1, Caos 1/3/3), filtered by format and mode;
+accept if the sum is in range and the constraints hold;
 retry (up to a few hundred tries, then a deterministic fallback). Constraints:
 
 - No duplicates. At most one score-altering instant (Al revés, Robin Hood, Doble o nada).
@@ -185,7 +186,7 @@ target the rival of their current duelo, and stages apply to every duelo of the 
 
 - A power is used with a new action, `ActionKind.PODER` (`"usar_poder"`), carrying the modifier, the
   card (if any) and the target seat (if any). In strict mode it is legal **on your own turn, in
-  `Phase.PLAYING`**, at most one per turn, and like a seña it doesn't pass the turn. Never while a
+  `Phase.PLAYING`**, at most one per player per ronda, and like a seña it doesn't pass the turn. Never while a
   canto waits for an answer or while the envido is declared.
 - Interactive mode uses the same window in v1: powers are not cantos, so there are no powers out of
   turn, nothing to objetar and nothing to pardon. The engine validates every use.
@@ -422,3 +423,27 @@ Still open, with the answer this plan assumes:
 - **Sanctions**: 1 point (débil) and 2 (fuerte), paid by the challenger when wrong and by the faker
   when caught.
 - **Bias curve**: `0.5 + 0.02 · min(gap, 20)`, so 90% at most. Phase 0 can tune it.
+
+## 10. What is built (v1)
+
+- **Engine** (`backend/app/truco/party/`): the run (draft by intensity, reveals every `target / 3`
+  combined points at the deal, the biased sorteo with the edge ledger, charges, one stage,
+  permanents) and 22 modifiers: Robo, Cambio, Comodín blanco, Comodín negro, Barajar de nuevo,
+  Espía, Mudo, Ancho asegurado, Seguro de truco (passive: spent by the engine on the first no
+  quiero), Tanto mágico, Truco cargado, Señas claras, Carta trucha, Al revés, Robin Hood, Doble o
+  nada, Envido picante, Truco caro, Jerarquía al revés, Muerte súbita, Boca arriba and Silencio.
+- **Not yet**: Carta oculta, Rebobinar, Pase entre socios, Escudo and Carta falsa (they need the
+  reaction phase or a second player's choice), Flor with mega flor, Cuatro cartas and Pasala.
+- **Pluggable**: each modifier is one class (`party/base.py`: metadata plus hooks with neutral
+  defaults: `on_reveal`, `on_deal`, `rank`, `tanto`, `envido_points`, `truco_points`,
+  `hand_winner`, `allows`, `sena_chance`, and `uses`/`use` for charges), registered with
+  `@register`. The draft, reveals, grants, legal moves, the API's catalogue and views pick it up.
+  Bots use a power only with a rule in `app/bots/party.py`.
+- **API**: `party` in `POST /api/games`, `GET /api/games/party/modifiers`, `GameView.party`, the
+  `usar_poder` action and the `modificador`, `usar_poder` and `carta_trucha` events (`docs/api.md`).
+  Offline games run the same code in Pyodide.
+- Small choices made while building: a power is limited to one per player per ronda (a turn
+  without a card played isn't a clear unit); Mudo stops the target _starting_ an envido but lets
+  them raise one they answer; Ancho asegurado goes by the sorteo like other player modifiers.
+- **Next**: the UI (setup row, the five slots, reveal animation, a Poderes menu with targeting),
+  then the Phase 0 power measurements and the second batch.

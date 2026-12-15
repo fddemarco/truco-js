@@ -7,12 +7,17 @@ from typing import TYPE_CHECKING
 
 from app.games.schemas import (
     ActionModel,
+    ActiveModifierView,
     CardModel,
     EnvidoView,
     GameView,
+    PartyView,
+    PeekView,
     PendingView,
     PlayView,
+    PowerUseView,
     ResultView,
+    RevealView,
     SeatView,
     SenaSeenView,
     SenaView,
@@ -22,8 +27,10 @@ from app.games.schemas import (
 from app.games.stats import facts
 from app.truco.cards import Card, Suit
 from app.truco.config import RuleMode
-from app.truco.envido import tanto
-from app.truco.hand import Action, Contest
+from app.truco.hand import Action, Contest, PicaPicaHand
+from app.truco.party.base import Modifier
+from app.truco.party.mano import ManoParty
+from app.truco.party.run import PartyRun
 from app.truco.table import across, number_of, seats_across, team_of
 
 if TYPE_CHECKING:
@@ -44,12 +51,67 @@ def card_model(card: Card) -> CardModel:
 
 def to_action(model: ActionModel) -> Action:
     card = to_card(model.card) if model.card else None
-    return Action(model.kind, card=card, number=model.number, sena=model.sena)
+    return Action(
+        model.kind,
+        card=card,
+        number=model.number,
+        sena=model.sena,
+        power=model.power,
+        target=model.target,
+        suit=Suit(model.suit) if model.suit else None,
+    )
 
 
-def action_model(action: Action) -> ActionModel:
-    card = card_model(action.card) if action.card else None
-    return ActionModel(kind=action.kind, card=card, number=action.number, sena=action.sena)
+def action_model(
+    action: Action, party: ManoParty | None = None, seat: int | None = None
+) -> ActionModel:
+    """A legal move as `seat` sees it: a carta trucha is offered by its face."""
+    card = action.card
+    if card is not None and party is not None and seat is not None:
+        card = party.face(seat, card)
+    return ActionModel(
+        kind=action.kind,
+        card=card_model(card) if card else None,
+        number=action.number,
+        sena=action.sena,
+        power=action.power,
+        target=action.target,
+        suit=str(action.suit) if action.suit else None,
+    )
+
+
+def mano_party(game: "GameSession") -> ManoParty | None:
+    """The Modo Fiesta state of the mano in progress, if any."""
+    hand = game.match.hand
+    if isinstance(hand, (Contest, PicaPicaHand)):
+        return hand.party
+    return None
+
+
+def _active(m: Modifier, manos_left: int | None = None) -> ActiveModifierView:
+    return ActiveModifierView(
+        id=m.id, team=m.team, seat=m.seat, target=m.target, manos_left=manos_left
+    )
+
+
+def party_view(run: PartyRun, mano: ManoParty | None, me: int | None) -> PartyView:
+    view = PartyView(
+        intensity=run.setup.intensity,
+        slots=len(run.deck),
+        revealed=[RevealView(id=r.id, team=r.team, at=r.at) for r in run.revealed],
+        next_at=run.next_at,
+        charges=[[m.id for m in run.charges[t]] for t in (0, 1)],
+        stage=_active(run.stage, run.stage_left) if run.stage else None,
+        permanents=[_active(m) for m in run.permanents],
+        tricked=any(m.id == "carta_trucha" for m in run.permanents),
+    )
+    if mano is not None:
+        view.effects = [_active(m) for m in mano.effects]
+        view.uses = [PowerUseView(power=u.power, seat=u.seat, target=u.target) for u in mano.uses]
+        view.face_up = {s: card_model(c) for s, c in mano.face_up.items()}
+        if me is not None:
+            view.peeks = [PeekView(seat=s, card=card_model(c)) for s, c in mano.peeks.get(me, [])]
+    return view
 
 
 def build_view(game: "GameSession", me: int | None, look: int | None, now: int) -> GameView:
@@ -83,6 +145,8 @@ def build_view(game: "GameSession", me: int | None, look: int | None, now: int) 
     )
     if contest is not None:
         fill_contest(view, contest, live_senas=hand is not None, now=now)
+    if m.party is not None:
+        view.party = party_view(m.party, mano_party(game), me)
     if game.config.mode == RuleMode.INTERACTIVE and len(game.seats) > 2:
         view.looks = [s.look if s.kind == "human" else None for s in game.seats]
     if m.result is not None:
@@ -103,11 +167,15 @@ def build_view(game: "GameSession", me: int | None, look: int | None, now: int) 
         else:
             focus = look if look is not None and look in seats_across(me, n) else across(me, n)
         view.senas = [s for s in view.senas if s.seat in (me, focus)]
-        view.my_cards = [card_model(c) for c in game.cards_of(me)]
+        party = mano_party(game)
+        cards = game.cards_of(me)
+        if party is not None:
+            cards = [party.face(me, c) for c in cards]
+        view.my_cards = [card_model(c) for c in cards]
         if game.started:
-            view.actions = [action_model(a) for a in m.actions_for(me)]
+            view.actions = [action_model(a, party, me) for a in m.actions_for(me)]
         if contest is not None and me in contest.seats:
-            view.my_tanto = tanto(contest.dealt[me])
+            view.my_tanto = contest.seen_tanto(me)
             view.senas_seen = [
                 SenaSeenView(seat=s.seat, sena=s.sena, ronda=s.ronda)
                 for s in contest.senas_seen(me)

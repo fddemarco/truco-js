@@ -21,6 +21,7 @@ Formats, also chosen at the start and played in either mode:
 from dataclasses import dataclass
 from enum import StrEnum
 
+from app.truco.party.setup import PartySetup
 from app.truco.scoring import REGLAMENTO, Scoring
 
 
@@ -49,6 +50,7 @@ class GameConfig:
     senas_off_turn: bool = False  # strict: active players may make señas while others are to act
     scoring: Scoring = REGLAMENTO  # partido length and canto points (both modes)
     format: Format = Format.REGLAMENTO
+    party: PartySetup | None = None  # Modo Fiesta (docs/party-mode.md); None: a normal partido
 
     @property
     def players(self) -> int:

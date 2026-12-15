@@ -1,10 +1,11 @@
 """Choose a bot's next action from its own cards and the table only (no cooperation)."""
 
 import random
+from collections.abc import Callable
 
+from app.bots.party import choose_power
 from app.bots.settings import BotSettings, CardOrder, Policy
 from app.truco.cards import Card
-from app.truco.envido import tanto
 from app.truco.hand import (
     ENVIDO_ACTIONS,
     TRUCO_ACTIONS,
@@ -28,8 +29,16 @@ def decide(policy: Policy, value: int, threshold: int) -> bool:
     return value >= threshold
 
 
-def choose_card(cards: list[Card], table: list[Card], order: CardOrder, rng: random.Random) -> Card:
-    by_rank = sorted(cards, key=lambda c: c.rank)
+def choose_card(
+    cards: list[Card],
+    table: list[Card],
+    order: CardOrder,
+    rng: random.Random,
+    rank: Callable[[Card], int] | None = None,
+) -> Card:
+    """`rank`: the truco rank in force (Anexo A unless Modo Fiesta changes it)."""
+    rank_of = rank or (lambda c: c.rank)
+    by_rank = sorted(cards, key=rank_of)
     if order == CardOrder.STRONGEST_FIRST:
         return by_rank[-1]
     if order == CardOrder.WEAKEST_FIRST:
@@ -39,8 +48,8 @@ def choose_card(cards: list[Card], table: list[Card], order: CardOrder, rng: ran
     # Cheapest winner: beat the best card on the table as cheaply as possible.
     if not table:
         return by_rank[-1]
-    to_beat = max(c.rank for c in table)
-    winners = [c for c in by_rank if c.rank > to_beat]
+    to_beat = max(rank_of(c) for c in table)
+    winners = [c for c in by_rank if rank_of(c) > to_beat]
     return winners[0] if winners else by_rank[0]
 
 
@@ -64,8 +73,12 @@ def choose_action(
     if not legal:
         raise ValueError(f"seat {seat} has nothing to do")
     team = team_of(seat)
-    my_tanto = tanto(contest.dealt[seat])
+    my_tanto = contest.seen_tanto(seat)  # what the bot believes (Modo Fiesta: a trucha's face)
     kinds = {a.kind for a in legal}
+    if K.PODER in kinds:
+        power = choose_power(contest, seat, settings, rng, legal)
+        if power is not None:
+            return power
 
     if contest.phase is Phase.DECLARING:
         assert contest.declaration is not None
@@ -92,14 +105,16 @@ def choose_action(
     if pending is not None and team_of(pending.chanter) == team:
         pending = None  # our own canto: nothing to answer
     action = _decide(contest, seat, settings, rng, singable, pending, my_tanto)
+    if action.card is not None:
+        action = Action.play(contest.real_card(seat, action.card))
     if action in legal:
         return action
     return next((a for a in legal if a.kind == K.PLAY), legal[0])
 
 
 def _decide(contest, seat, s, rng, singable, pending, my_tanto) -> Action:
-    cards = contest.hands[seat]
-    best = max((c.rank for c in cards), default=0)
+    cards = contest.seen_hand(seat)
+    best = max((contest.rank_of(c) for c in cards), default=0)
 
     def envido_call() -> Action | None:
         preferred = next(k for k, call in ENVIDO_ACTIONS.items() if call == s.envido_call)
@@ -145,4 +160,4 @@ def _decide(contest, seat, s, rng, singable, pending, my_tanto) -> Action:
         if sing:
             return truco_call
     table = [card for _, card in contest.rounds[-1]]
-    return Action.play(choose_card(cards, table, s.card_order, rng))
+    return Action.play(choose_card(cards, table, s.card_order, rng, contest.rank_of))

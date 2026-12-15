@@ -128,6 +128,30 @@ Suits are `espada`, `basto`, `oro` and `copa`. Numbers run 1–7 and 10–12.
 
 Raising (retruco or vale cuatro) as an answer also accepts the level below it. In strict mode only `to_act` may move, and a move that isn't in your `actions` answers 400. The canto points each chain is worth are in `GET /api/games/scoring`, and a game can change them with `scoring` when it is created.
 
+## Modo Fiesta (Party Mode)
+
+A game created with `"party": {}` plays Modo Fiesta ([party-mode.md](party-mode.md)): a hidden deck of up to five modifiers, one revealed at the deal each time the two scores together pass another 10 points. Strict mode only for now, and no client-side bots (422 otherwise).
+
+```bash
+curl -s -X POST $API/games -H 'content-type: application/json' -d '{
+  "format": "pica_pica", "seats": [{"kind": "human"}, {"kind": "bot"}],
+  "party": {"intensity": "caos", "modifiers": null, "seed": 7}
+}'
+```
+
+`intensity` is `suave`, `normal` (default) or `caos`; `modifiers` limits the draw to some ids; `seed` draws the same run again. `GET /api/games/party/modifiers` lists the catalogue (id, scope, kind, grant, power, rarity).
+
+The view's `party` has the number of `slots`, the `revealed` modifiers (with the `team` that received each, or null for the table), `next_at` (the combined score of the next reveal), each team's unused `charges`, the active `stage`, `permanents`, the `effects` powers left on this mano, `face_up` cards (Boca arriba) and, for the viewer only, `peeks` (Espía). A charge is used like any move, from `actions`, on your own turn while nothing waits for an answer, once a ronda:
+
+```jsonc
+{"kind": "usar_poder", "power": "robo", "card": {"number": 4, "suit": "copa"}, "target": 1}
+{"kind": "usar_poder", "power": "comodin_blanco", "card": {...}, "suit": "oro"}
+{"kind": "usar_poder", "power": "comodin_negro", "card": {...}, "number": 1}
+{"kind": "usar_poder", "power": "espia", "target": 1}
+```
+
+Events: `modificador` (a reveal: `power`, `team`, and `points`, the score after it), `usar_poder` (`seat`, `power`, `target`; the cards it moved stay private) and `carta_trucha` (a fake card was played: `card` is the real one). With Carta trucha on, `my_cards`, `my_tanto` and your `actions` show a trucha by its fake face; send it back as you see it.
+
 ## Señas
 
 Señas (Anexo C) only exist with partners: `parejas`, `redonda` and `reglamento`. In `pica_pica` every seña answers 400.
@@ -186,7 +210,8 @@ Every route except `health` and `access` needs the access cookie when the server
 | Method and path | Headers | Body | Answers |
 |---|---|---|---|
 | `GET /api/games/scoring` | | | the canto chains with the reglamento's points, and the default `target` (30) |
-| `POST /api/games` | | `GameCreate`: `mode`, `format`, `seats`, optional `scoring`, `team_names` and `speed` (`normal`, `fast`, `instant`) | 201 `{id, host_token, bot_tokens}` |
+| `GET /api/games/party/modifiers` | | | the Modo Fiesta catalogue |
+| `POST /api/games` | | `GameCreate`: `mode`, `format`, `seats`, optional `scoring`, `team_names`, `speed` (`normal`, `fast`, `instant`) and `party` | 201 `{id, host_token, bot_tokens}` |
 | `POST /api/games/{id}/join` | | `{"seat": 0, "name": "...", "character": "roca"}` (name and character optional) | `{seat, token}` |
 | `GET /api/games/{id}?look=&since=` | `X-Seat-Token` (optional: without it you are a spectator) | | the view (`GameView`) |
 | `POST /api/games/{id}/act` | `X-Seat-Token` | `{"action": {...}, "look": 2, "since": 14}` | the view |

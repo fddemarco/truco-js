@@ -9,8 +9,19 @@ const card: GameAction = {
   card: { number: 1, suit: "espada" },
   number: null,
   sena: null,
+  power: null,
+  target: null,
+  suit: null,
 };
-const truco: GameAction = { kind: "truco", card: null, number: null, sena: null };
+const truco: GameAction = {
+  kind: "truco",
+  card: null,
+  number: null,
+  sena: null,
+  power: null,
+  target: null,
+  suit: null,
+};
 
 describe("ChampionHint", () => {
   it("shows the card the champion would play, and plays it on request", async () => {

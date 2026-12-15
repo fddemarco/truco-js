@@ -17,6 +17,9 @@ const act = (kind: ActionKind, extra: Partial<GameAction> = {}): GameAction => (
   card: null,
   number: null,
   sena: null,
+  power: null,
+  target: null,
+  suit: null,
   ...extra,
 });
 const hand = [
