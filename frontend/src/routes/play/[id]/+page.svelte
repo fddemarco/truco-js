@@ -10,6 +10,7 @@
   import { profile } from "$lib/profile.svelte";
   import { preloadAvatars } from "$lib/avatar/preload";
   import ChampionHint from "$lib/components/tutorial/ChampionHint.svelte";
+  import ChampionWhisper from "$lib/components/tutorial/ChampionWhisper.svelte";
   import { CHAMPION } from "$lib/bots/roster";
   import { loadAssisted } from "$lib/game";
   import { Assistant, httpSeatState } from "$lib/tutorial/assisted.svelte";
@@ -20,10 +21,10 @@
   let joinName = $state(profile.name);
   onMount(() => game.start());
 
-  // Assisted mode (the tutorial's): the champion suggests this seat's move on its turn.
-  const assistant = loadAssisted(game.gameId)
-    ? new Assistant(httpSeatState(game.gameId, () => game.token))
-    : null;
+  // Assisted mode: the champion suggests this seat's move on its turn, as the tutorial's coach
+  // (a pop-up with the move) or casual play's whispers (an aside).
+  const assist = loadAssisted(game.gameId);
+  const assistant = assist ? new Assistant(httpSeatState(game.gameId, () => game.token)) : null;
   $effect(() => {
     void assistant?.update(game.view, game.busy);
   });
@@ -131,7 +132,13 @@
       onSena={view.mode === "interactive" ? (s, spot, ms) => game.sena(s, spot, ms) : undefined}
       onLook={(s) => game.setLook(s)}
     />
-    {#if assistant}
+    {#if assist === "whisper"}
+      <ChampionWhisper
+        line={assistant?.hint?.line ?? null}
+        name={CHAMPION.label}
+        marker={CHAMPION.marker}
+      />
+    {:else if assistant}
       <ChampionHint
         action={assistant.hint?.action ?? null}
         name={CHAMPION.label}

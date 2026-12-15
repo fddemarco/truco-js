@@ -10,8 +10,10 @@
 import { api, type GameAction, type GameView } from "$lib/api/client";
 import type { Advisor, SeatStateSource } from "$lib/bots/advisor";
 import { log } from "$lib/log";
+import { Whisperer, type Line } from "./whispers";
 
-export type Hint = { action: GameAction; code: number };
+/** The champion's move, and the aside that tells it (casual play's whispers). */
+export type Hint = { action: GameAction; code: number; line: Line };
 
 /** The seat's state from the API (`GET /api/games/{id}/sim`), with its token. */
 export function httpSeatState(gameId: string, token: () => string | undefined): SeatStateSource {
@@ -39,6 +41,7 @@ export class Assistant {
     to: typeof import("$lib/bots/advisor").toGameAction;
   }> | null = null;
   private readonly source: SeatStateSource;
+  private readonly whisperer = new Whisperer();
 
   constructor(source: SeatStateSource) {
     this.source = source;
@@ -67,7 +70,8 @@ export class Assistant {
       if (this.asked !== version || !state) return;
       const code = advisor.suggest(state);
       const action = code === null ? null : to(code, view.actions);
-      this.hint = action && code !== null ? { action, code } : null;
+      this.hint =
+        action && code !== null ? { action, code, line: this.whisperer.line(code, state) } : null;
       log.debug("tutorial.hint", { version, code });
     } catch {
       if (this.asked === version) this.asked = null; // offline: the next view tries again

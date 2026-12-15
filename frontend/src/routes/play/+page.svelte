@@ -33,7 +33,7 @@
     teamRating,
     type SavedTeamBot,
   } from "$lib/bots/teams";
-  import { drawTeamNames, pruneGames, saveHost, saveHostedBots } from "$lib/game";
+  import { drawTeamNames, pruneGames, saveAssisted, saveHost, saveHostedBots } from "$lib/game";
   import { joinSeat } from "$lib/gameSession.svelte";
   import { i18n, t, type MessageKey } from "$lib/i18n.svelte";
   import { profile, speedFor, updateProfile } from "$lib/profile.svelte";
@@ -400,6 +400,7 @@
     const id = created.data.id;
     pruneGames();
     saveHost(id, created.data.host_token);
+    if (ratedAllowed && profile.whispers) saveAssisted(id, "whisper");
     // This browser plays the rated and team bots: keep their seats' tokens.
     const tokens = created.data.bot_tokens ?? {};
     const hosted = (i: number) => teamBotOf(rows[i]) ?? rows[i].bot.slice("rated:".length);
@@ -690,6 +691,14 @@
         onclick={() => open("rivals")}
         lead={rivalsLead}
       />
+      {#if ratedAllowed}
+        <MenuRow
+          title={t("play.whispers")}
+          hint={profile.whispers ? t("play.whispersOn") : t("play.whispersOff")}
+          icon="bot"
+          onclick={() => updateProfile({ whispers: !profile.whispers })}
+        />
+      {/if}
       <MenuRow
         title={t("play.page.seats")}
         hint={seatsSummary}

@@ -97,7 +97,7 @@ export async function startAssisted(rival: string): Promise<string | null> {
   saveHost(id, created.data.host_token);
   const token = created.data.bot_tokens?.[1];
   if (token) saveHostedBots(id, { 1: { token, name: rival } });
-  saveAssisted(id, true);
+  saveAssisted(id, "coach");
   const joined = await joinSeat(id, 0, profile.name).catch(() => null);
   if (!joined || "error" in joined) return joined ? joined.error : "offline";
   log.info("tutorial.assisted", { rival, game_id: id });

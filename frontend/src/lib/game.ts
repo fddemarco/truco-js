@@ -381,8 +381,9 @@ interface StoredGame {
   host?: string;
   // Client-side bots this browser plays (it created the game): seat -> token + roster key.
   bots?: Record<number, { token: string; name: string }>;
-  // Assisted mode (the tutorial's): the champion suggests this browser's moves.
-  assisted?: boolean;
+  // Assisted mode: the champion suggests this browser's moves, as the tutorial's coach (a
+  // pop-up with the move) or in casual play's whispers (an aside). Older games stored `true`.
+  assisted?: Assist | true;
   at: number;
 }
 
@@ -442,13 +443,17 @@ export function saveHostedBots(
   writeGame(gameId, (g) => (g.bots = bots));
 }
 
-/** Whether the champion suggests this browser's moves in a game (assisted mode). */
-export function loadAssisted(gameId: string): boolean {
-  return readGame(GAME_PREFIX + gameId)?.assisted === true;
+/** How the champion helps at a table: the tutorial's coach or casual play's whispers. */
+export type Assist = "coach" | "whisper";
+
+/** How the champion suggests this browser's moves in a game (assisted mode), if it does. */
+export function loadAssisted(gameId: string): Assist | null {
+  const a = readGame(GAME_PREFIX + gameId)?.assisted;
+  return a === true ? "coach" : a === "coach" || a === "whisper" ? a : null;
 }
 
-export function saveAssisted(gameId: string, assisted: boolean): void {
-  writeGame(gameId, (g) => (g.assisted = assisted));
+export function saveAssisted(gameId: string, assist: Assist): void {
+  writeGame(gameId, (g) => (g.assisted = assist));
 }
 
 /** Mark a game as in use, so it isn't pruned. */

@@ -54,6 +54,11 @@ export interface Profile {
   cameraWhen: CameraWhen;
   /** An easier face for a seña the camera reads badly (input only; the table shows the official one). */
   cameraGestures: CameraGestures;
+  /**
+   * Opt-in: in strict pica-pica the champion bot whispers, as an aside, what it would play on
+   * the player's turn (assisted mode's casual style). Off by default; new games take it.
+   */
+  whispers: boolean;
 }
 
 /** The señas the camera reads badly with their official face: each may take an alternative. */
@@ -77,6 +82,7 @@ export const DEFAULT_PROFILE: Profile = {
   camera: false,
   cameraWhen: "turn",
   cameraGestures: {},
+  whispers: false,
 };
 
 const clamp = (n: unknown, fallback: number) =>
@@ -109,6 +115,7 @@ export function parseProfile(raw: string | null): Profile {
     camera: data.camera === true,
     cameraWhen: isCameraWhen(data.cameraWhen) ? data.cameraWhen : DEFAULT_PROFILE.cameraWhen,
     cameraGestures: parseGestures(data.cameraGestures),
+    whispers: data.whispers === true,
   };
 }
 
