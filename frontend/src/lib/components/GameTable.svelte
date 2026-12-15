@@ -53,6 +53,7 @@
   import PlayingCard from "./PlayingCard.svelte";
   import Scoreboard from "./Scoreboard.svelte";
   import SeatBadge from "./SeatBadge.svelte";
+  import GazeMarker from "./GazeMarker.svelte";
   import SenaWheel from "./SenaWheel.svelte";
   import SwipeHand from "./SwipeHand.svelte";
   import TableInputs from "./TableInputs.svelte";
@@ -253,6 +254,16 @@
     if (view.me !== null && seat === view.me) return making ?? undefined;
     if (view.me !== null && seat !== focus) return undefined;
     return senas.get(seat);
+  }
+
+  // Interactive: where the player across in focus is looking, among the viewer's side, so
+  // partners can tell who sees their señas (14.4).
+  const nearSeats = $derived(
+    near.filter((s): s is number => s !== null).map((s) => ({ seat: s, team: view.seats[s].team })),
+  );
+  function gazeOf(seat: number): number | null {
+    const at = view.looks?.[seat];
+    return at != null && near.includes(at) ? at : null;
   }
 
   /** Mano, or a pie: each team has its own, its last player in the order. */
@@ -583,6 +594,20 @@
   </div>
 {/snippet}
 
+<!-- Under the player across in focus: which of the viewer's side they are looking at. -->
+{#snippet gaze(seat: number)}
+  {@const at = seat === focus ? gazeOf(seat) : null}
+  {#if at !== null}
+    <GazeMarker
+      seats={nearSeats}
+      target={at}
+      me={view.me}
+      name={nameOf(seat)}
+      targetName={nameOf(at)}
+    />
+  {/if}
+{/snippet}
+
 <!-- Far players sit at the top edge of the view: their words show over their face. -->
 {#snippet bubble(seat: number, place: "over" | "above")}
   {@const where = place === "over" ? "top-1/3" : "-top-9"}
@@ -785,6 +810,7 @@
                   sena={senaOf(top)}
                   onclick={() => look(top)}
                 />
+                {@render gaze(top)}
                 <div class="-mt-1">
                   <Hand
                     cards={ts.cards_left}
@@ -1136,6 +1162,7 @@
                     sena={senaOf(top)}
                     onclick={() => look(top)}
                   />
+                  {@render gaze(top)}
                   <Hand
                     cards={ts.cards_left}
                     width={34}

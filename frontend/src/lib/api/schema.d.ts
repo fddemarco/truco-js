@@ -890,6 +890,11 @@ export interface components {
        * @default []
        */
       senas: components["schemas"]["SenaView"][];
+      /**
+       * Looks
+       * @default []
+       */
+      looks: (number | null)[];
       /** Me */
       me: number | null;
       /**

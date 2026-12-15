@@ -290,6 +290,9 @@ class GameView(BaseModel):
     result: ResultView | None = None
     events: list[EventView] = []
     senas: list[SenaView] = []
+    # Interactive: per seat, the player across a human is looking at (null: a bot, or not
+    # known yet). Live, like `senas`: steps leave it empty.
+    looks: list[int | None] = []
     # Private to the viewer.
     me: int | None = None
     my_cards: list[CardModel] = []

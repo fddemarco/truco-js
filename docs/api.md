@@ -151,7 +151,7 @@ How a seña is made depends on the mode:
   act '{"action": {"kind": "sena", "sena": "sena_01"}, "look": 2}'
   ```
 
-- **Interactive mode: timed.** `POST /api/games/{id}/sena` with the gesture, where on the face it is made, and how long it is held (100–5000 ms). `target` (optional) is the partner it is meant for. Every seat whose camera is on you sees it live in the view's `senas` while it lasts. A seña made from outside the current duelo de pica-pica is interference (15.6) and earns a warning.
+- **Interactive mode: timed.** `POST /api/games/{id}/sena` with the gesture, where on the face it is made, and how long it is held (100–5000 ms). `target` (optional) is the partner it is meant for. Every seat whose camera is on you sees it live in the view's `senas` while it lasts. The `look` you send is kept, and every view's `looks` lists, per seat, the player across each human is looking at (bots and humans who haven't sent one: `null`; empty outside interactive 2 v 2 and 3 v 3), so the table shows who can see whose señas. A seña made from outside the current duelo de pica-pica is interference (15.6) and earns a warning.
 
   ```sh
   curl -s -b $JAR -X POST $API/games/$GAME/sena -H "X-Seat-Token: $TOKEN" \
