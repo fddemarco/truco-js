@@ -6,23 +6,29 @@
   import { t, type MessageKey } from "$lib/i18n.svelte";
   import { log } from "$lib/log";
   import { profile } from "$lib/profile.svelte";
-  import {
-    activations,
-    calibrate,
-    SenaTracker,
-    strongest,
-    type Blendshapes,
-    type Calibration,
-    type SenaMade,
-  } from "$lib/senas/face";
+  import { DETECTORS, Pipeline, type DetectorKind, type Made } from "$lib/senas/detectors";
+  import { features, type FaceFrame, type Features, type View } from "$lib/senas/features";
+  import { ALTERNATIVES, isSena, OFFICIAL, type Binding, type Gesture } from "$lib/senas/gestures";
   import { FaceCamera } from "$lib/senas/landmarker";
 
-  const CAL_KEY = "lab:senas:calibration";
   const MIRROR_KEY = "lab:senas:mirror";
+  const DETECTOR_KEY = "lab:senas:detector";
+  const BINDING_KEY = "lab:senas:binding";
+  const SMOOTH_KEY = "lab:senas:smooth";
+  /** The señas the camera reads badly with their official face: each may take an alternative. */
+  const HARD: Sena[] = ["sena_05", "sena_12"];
 
   const camera = new FaceCamera();
-  const tracker = new SenaTracker();
   onDestroy(() => camera.close());
+
+  function stored<T>(key: string, fallback: T): T {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? (JSON.parse(raw) as T) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
 
   let video = $state<HTMLVideoElement>();
   let status = $state<"idle" | "loading" | "on" | "error">("idle");
@@ -32,26 +38,59 @@
   let inferMs = $state(0);
   let face = $state(true);
   let mirror = $state(localStorage.getItem(MIRROR_KEY) === "1");
-  // Biting the lower lip has no blendshape: off until it proves itself.
-  let enabled = $state<Sena[]>(SENAS.filter((s) => s !== "sena_05"));
-  let calibration = $state<Calibration | undefined>(loadCalibration());
-  let act = $state<Record<Sena, number> | null>(null);
+  const storedKind = stored<string>(DETECTOR_KEY, "geometry");
+  let kind = $state<DetectorKind>(
+    (DETECTORS as readonly string[]).includes(storedKind)
+      ? (storedKind as DetectorKind)
+      : "geometry",
+  );
+  let smooth = $state<number>(stored(SMOOTH_KEY, 0.5));
+  let binding = $state<Binding>({ ...OFFICIAL, ...stored<Binding>(BINDING_KEY, {}) });
+  let act = $state<Partial<Record<Gesture, number>> | null>(null);
   let holding = $state<Sena | null>(null);
-  let made = $state<SenaMade[]>([]);
-  let latest: Blendshapes | null = null;
+  let made = $state<Made[]>([]);
+  let latest: Features | null = null;
+  let view: View = { w: 640, h: 480 };
 
-  function loadCalibration(): Calibration | undefined {
-    try {
-      const raw = localStorage.getItem(CAL_KEY);
-      return raw ? (JSON.parse(raw) as Calibration) : undefined;
-    } catch {
-      return undefined;
+  $effect(() => localStorage.setItem(MIRROR_KEY, mirror ? "1" : "0"));
+  $effect(() => localStorage.setItem(DETECTOR_KEY, JSON.stringify(kind)));
+  $effect(() => localStorage.setItem(SMOOTH_KEY, JSON.stringify(smooth)));
+  $effect(() => localStorage.setItem(BINDING_KEY, JSON.stringify(binding)));
+
+  let pipeline: Pipeline | null = null;
+  // A new pipeline whenever a setting changes (the live view starts over).
+  $effect(() => {
+    pipeline = new Pipeline(kind, {
+      binding: $state.snapshot(binding),
+      view,
+      mirror,
+      smooth,
+    });
+    holding = null;
+  });
+
+  let frames: number[] = [];
+  function onReading(frame: FaceFrame) {
+    latest = frame.bs ? features(frame, view, mirror) : null;
+    face = frame.bs !== null;
+    if (!pipeline) {
+      act = null;
+      return;
+    }
+    const step = pipeline.push(frame);
+    act = step.act;
+    holding = step.holding;
+    if (step.made) {
+      made = [step.made, ...made].slice(0, 12);
+      log.info("lab.senas.made", {
+        sena: step.made.sena,
+        gesture: step.made.gesture,
+        duration_ms: step.made.durationMs,
+        detector: kind,
+      });
     }
   }
 
-  $effect(() => localStorage.setItem(MIRROR_KEY, mirror ? "1" : "0"));
-
-  let frames: number[] = [];
   async function start() {
     if (!video) return;
     status = "loading";
@@ -63,20 +102,11 @@
         frames = [...frames.filter((f) => r.at - f < 1000), r.at];
         fps = frames.length;
         inferMs = r.inferMs;
-        face = r.blendshapes !== null;
-        latest = r.blendshapes;
-        if (recording) recording.push(r.blendshapes);
-        if (!r.blendshapes || calibrating) {
-          act = null;
-          return;
+        if (r.view.w !== view.w || r.view.h !== view.h) {
+          view = r.view;
+          if (pipeline) pipeline.opts.view = view;
         }
-        act = activations(r.blendshapes, { mirror, calibration, enabled });
-        const done = tracker.update(strongest(act), r.at);
-        holding = tracker.holding?.sena ?? null;
-        if (done) {
-          made = [done, ...made].slice(0, 12);
-          log.info("lab.senas.made", { sena: done.sena, duration_ms: done.durationMs });
-        }
+        onReading(r.frame);
       });
       status = "on";
       log.info("lab.senas.started", { delegate });
@@ -88,72 +118,42 @@
 
   function stop() {
     camera.stop();
-    tracker.reset();
+    pipeline?.reset();
     status = "idle";
     act = null;
     holding = null;
   }
 
-  // Calibration: two seconds of a neutral face, then two of each enabled seña.
-  const STEP_MS = 2500;
-  let calibrating = $state(false);
-  let calStep = $state<"neutral" | Sena>("neutral");
-  let recording: (Blendshapes | null)[] | null = null;
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const gestureText = (g: Gesture): string =>
+    isSena(g)
+      ? t(`sena.gesture.${SPOTS[g][0]}` as MessageKey)
+      : t(`lab.senas.do.${g}` as MessageKey);
 
-  async function record(ms: number): Promise<Blendshapes[]> {
-    recording = [];
-    await sleep(ms);
-    const got = recording.filter((b): b is Blendshapes => b !== null);
-    recording = null;
-    return got;
-  }
+  const shown = $derived(SENAS.flatMap((s) => (binding[s] ? [[s, binding[s]!] as const] : [])));
 
-  async function runCalibration() {
-    calibrating = true;
-    tracker.reset();
-    calStep = "neutral";
-    await sleep(800);
-    const neutral = await record(STEP_MS);
-    const senaFrames: Partial<Record<Sena, Blendshapes[]>> = {};
-    for (const sena of enabled) {
-      calStep = sena;
-      await sleep(1000);
-      senaFrames[sena] = await record(STEP_MS);
-    }
-    calibration = calibrate(neutral, senaFrames, mirror);
-    localStorage.setItem(CAL_KEY, JSON.stringify(calibration));
-    calibrating = false;
-    log.info("lab.senas.calibrated", { senas: enabled.length });
-  }
-
-  function clearCalibration() {
-    calibration = undefined;
-    localStorage.removeItem(CAL_KEY);
-  }
-
-  function toggle(sena: Sena) {
-    enabled = enabled.includes(sena) ? enabled.filter((s) => s !== sena) : [...enabled, sena];
-  }
-
-  const gesture = (sena: Sena) => t(`sena.gesture.${SPOTS[sena][0]}` as MessageKey);
-
-  // The raw scores, for tuning: the ones the signals read.
+  // The raw values, for tuning: the ones the detectors read most.
   const RAW = [
-    "browInnerUp",
-    "browOuterUpLeft",
-    "browOuterUpRight",
-    "eyeBlinkLeft",
-    "eyeBlinkRight",
-    "mouthLeft",
-    "mouthRight",
-    "mouthRollLower",
-    "mouthPucker",
-    "jawOpen",
     "noseSneerLeft",
     "noseSneerRight",
+    "mouthRollLower",
+    "mouthUpperUpLeft",
+    "browDownLeft",
+    "cheekPuff",
+    "mouthPressLeft",
+    "jawOpen",
+    "mouthSmileLeft",
+    "g.noseLip",
+    "g.alaEye",
+    "g.browEye",
+    "g.eyeOpen",
+    "g.lowerLip",
+    "g.mouthH",
+    "g.lowerLipBack",
+    "p.teeth",
+    "p.lipRed",
+    "p.noseCrease",
   ];
-  let raw = $state<Blendshapes>({});
+  let raw = $state<Features>({});
   const rawTimer = setInterval(() => {
     if (latest) raw = latest;
   }, 250);
@@ -189,27 +189,10 @@
             >
           {/if}
         {/if}
-        {#if calibrating}
-          <div
-            class="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/50 p-4 text-center text-white"
-          >
-            <span class="text-sm opacity-80">{t("lab.senas.calibrating")}</span>
-            <span class="text-xl font-bold"
-              >{calStep === "neutral" ? t("lab.senas.neutral") : gesture(calStep)}</span
-            >
-            {#if calStep !== "neutral"}<span class="text-sm">{SENA_NAMES[calStep]}</span>{/if}
-          </div>
-        {/if}
       </div>
       <div class="flex flex-wrap gap-2">
         {#if status === "on"}
           <button class="btn" onclick={stop}>{t("lab.senas.stop")}</button>
-          <button class="btn" disabled={calibrating} onclick={runCalibration}
-            >{t("lab.senas.calibrate")}</button
-          >
-          {#if calibration}
-            <button class="btn" onclick={clearCalibration}>{t("lab.senas.uncalibrate")}</button>
-          {/if}
         {:else}
           <button class="btn btn-primary" disabled={status === "loading"} onclick={start}>
             {status === "loading" ? t("lab.loading") : t("lab.senas.start")}
@@ -233,9 +216,6 @@
         class="w-40"
       />
       <p class="min-h-6 text-center font-bold">{holding ? SENA_NAMES[holding] : "—"}</p>
-      <p class="text-xs text-slate-500">
-        {calibration ? t("lab.senas.calibrated") : t("lab.senas.defaults")}
-      </p>
       {#if made.length}
         <ul class="w-full divide-y divide-slate-100 text-sm">
           {#each made as m, i (i)}
@@ -249,22 +229,47 @@
     </section>
   </div>
 
+  <section class="card space-y-3">
+    <div class="flex flex-wrap items-end gap-4 text-sm">
+      <label class="space-y-1">
+        <span class="block font-semibold">{t("lab.senas.detector")}</span>
+        <select class="input" bind:value={kind}>
+          {#each DETECTORS as k (k)}
+            <option value={k}>{t(`lab.senas.detector.${k}` as MessageKey)}</option>
+          {/each}
+        </select>
+      </label>
+      <label class="space-y-1">
+        <span class="block font-semibold">{t("lab.senas.smooth")} {smooth.toFixed(1)}</span>
+        <input type="range" min="0" max="0.9" step="0.1" bind:value={smooth} />
+      </label>
+      {#each HARD as sena (sena)}
+        <label class="space-y-1">
+          <span class="block font-semibold"
+            >{t("lab.senas.gestureFor", { sena: SENA_NAMES[sena] })}</span
+          >
+          <select class="input" bind:value={binding[sena]}>
+            <option value={sena}>{t("lab.senas.official")}: {gestureText(sena)}</option>
+            {#each ALTERNATIVES as g (g)}
+              <option value={g}>{gestureText(g)}</option>
+            {/each}
+          </select>
+        </label>
+      {/each}
+    </div>
+    <p class="text-xs text-slate-500">{t("lab.senas.gestureHint")}</p>
+  </section>
+
   <section class="card space-y-2">
     <h2 class="font-semibold">{t("lab.senas.signals")}</h2>
     <p class="text-xs text-slate-500">{t("lab.senas.signalsHint")}</p>
     <ul class="space-y-2">
-      {#each SENAS as sena (sena)}
-        {@const a = act?.[sena] ?? 0}
+      {#each shown as [sena, g] (sena)}
+        {@const a = act?.[g] ?? 0}
         <li class="flex items-center gap-3 text-sm">
-          <input
-            type="checkbox"
-            checked={enabled.includes(sena)}
-            onchange={() => toggle(sena)}
-            aria-label={SENA_NAMES[sena]}
-          />
-          <div class="w-48 shrink-0">
+          <div class="w-56 shrink-0">
             <div class="font-semibold">{SENA_NAMES[sena]}</div>
-            <div class="text-xs text-slate-500">{gesture(sena)}</div>
+            <div class="text-xs text-slate-500">{gestureText(g)}</div>
           </div>
           <div class="relative h-3 flex-1 overflow-hidden rounded-full bg-slate-100">
             <div
@@ -288,7 +293,7 @@
     <ul class="mt-2 grid grid-cols-2 gap-x-6 font-mono text-xs sm:grid-cols-3">
       {#each RAW as name (name)}
         <li class="flex justify-between">
-          <span>{name}</span><span>{(raw[name] ?? 0).toFixed(2)}</span>
+          <span>{name}</span><span>{(raw[name] ?? 0).toFixed(3)}</span>
         </li>
       {/each}
     </ul>
