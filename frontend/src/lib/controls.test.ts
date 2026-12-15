@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
+import type { GameAction } from "$lib/api/client";
 import { SENAS } from "$lib/avatar/avatar";
 import {
   clampIndex,
+  inSwipeZone,
+  nextRaise,
+  raisesOf,
+  tableGesture,
   SENA_WHEEL,
   senaAt,
   senaDuration,
@@ -71,5 +76,49 @@ describe("the seña wheel", () => {
     expect(senaDuration(20)).toBe(150);
     expect(senaDuration(900)).toBe(900);
     expect(senaDuration(9000)).toBe(5000);
+  });
+});
+
+describe("answering by touch", () => {
+  const a = (kind: GameAction["kind"]): GameAction => ({
+    kind,
+    card: null,
+    number: null,
+    sena: null,
+  });
+
+  it("offers raises only while a canto waits for an answer, lowest first", () => {
+    expect(raisesOf([a("truco"), a("envido")])).toEqual([]);
+    expect(
+      raisesOf([a("quiero"), a("no_quiero"), a("envido"), a("retruco")]).map((x) => x.kind),
+    ).toEqual(["retruco", "envido"]);
+  });
+
+  it("cycles the raise shown, back to the first after the highest", () => {
+    expect(nextRaise(null, 2)).toBe(0);
+    expect(nextRaise(0, 2)).toBe(1);
+    expect(nextRaise(1, 2)).toBe(0);
+    expect(nextRaise(null, 0)).toBeNull();
+  });
+
+  it("turns swipes into answers, a shown raise, the cantos panel or a turn", () => {
+    const actions = [a("quiero"), a("no_quiero"), a("retruco")];
+    expect(tableGesture("up", actions, null)).toEqual({ kind: "act", action: a("quiero") });
+    expect(tableGesture("down", actions, null)).toEqual({ kind: "act", action: a("no_quiero") });
+    expect(tableGesture("up", actions, a("retruco"))).toEqual({
+      kind: "act",
+      action: a("retruco"),
+    });
+    expect(tableGesture("down", actions, a("retruco"))).toEqual({ kind: "hideRaise" });
+    expect(tableGesture("down", [a("truco")], null)).toEqual({ kind: "cantos" });
+    expect(tableGesture("up", [a("truco")], null)).toBeNull();
+    expect(tableGesture("left", actions, null)).toEqual({ kind: "pan", by: 1 });
+  });
+
+  it("leaves swipes from the screen's edges to the phone", () => {
+    expect(inSwipeZone(200, 400, 400, 800)).toBe(true);
+    expect(inSwipeZone(10, 400, 400, 800)).toBe(false);
+    expect(inSwipeZone(200, 790, 400, 800)).toBe(false);
+    expect(inSwipeZone(200, 20, 400, 800)).toBe(false);
   });
 });

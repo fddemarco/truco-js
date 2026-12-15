@@ -7,6 +7,7 @@
  *
  * Pure gesture maths lives here so it can be tested without a DOM.
  */
+import type { GameAction } from "$lib/api/client";
 import { SPOTS, type BodySpot, type Sena } from "$lib/avatar/avatar";
 
 export const CONTROL_SCHEMES = ["keyboard", "mouse"] as const;
@@ -125,4 +126,71 @@ export function slicePosition(i: number, n: number, radius: number): { x: number
 /** How long a seña lasts: the time it was held, within what the server takes. */
 export function senaDuration(ms: number): number {
   return Math.min(5000, Math.max(150, Math.round(ms)));
+}
+
+/**
+ * Answering a canto by touch, on the phone's table (a tap is a left click, so a mouse works the
+ * same): swipe up is quiero, swipe down is no quiero, and a double tap shows a raise (the
+ * legal cantos that answer by raising: retruco, vale cuatro, or the envido first); each double
+ * tap shows the next one, back to the first after the highest, so one can go lower again. With
+ * a raise shown, swipe up sings it and swipe down puts it away without answering.
+ */
+export const RAISE_ORDER = [
+  "retruco",
+  "vale_cuatro",
+  "envido",
+  "real_envido",
+  "falta_envido",
+] as const;
+
+/** The raises legal now, in RAISE_ORDER: only while a canto waits for quiero or no quiero. */
+export function raisesOf(actions: readonly GameAction[]): GameAction[] {
+  if (!actions.some((a) => a.kind === "quiero")) return [];
+  return RAISE_ORDER.flatMap((k) => actions.filter((a) => a.kind === k));
+}
+
+/** The raise shown after a double tap: the next one, back to the first after the highest. */
+export function nextRaise(current: number | null, count: number): number | null {
+  if (count === 0) return null;
+  return current === null ? 0 : (current + 1) % count;
+}
+
+/** What a swipe does on the table. */
+export type TableGesture =
+  | { kind: "act"; action: GameAction }
+  | { kind: "hideRaise" }
+  | { kind: "cantos" }
+  | { kind: "pan"; by: 1 | -1 }
+  | null;
+
+export function tableGesture(
+  dir: Swipe,
+  actions: readonly GameAction[],
+  raise: GameAction | null,
+): TableGesture {
+  if (dir === "left") return { kind: "pan", by: 1 };
+  if (dir === "right") return { kind: "pan", by: -1 };
+  const answer = (k: string) => actions.find((a) => a.kind === k) ?? null;
+  if (dir === "up") {
+    if (raise) return { kind: "act", action: raise };
+    const quiero = answer("quiero");
+    return quiero ? { kind: "act", action: quiero } : null;
+  }
+  if (dir === "down") {
+    if (raise) return { kind: "hideRaise" };
+    const no = answer("no_quiero");
+    return no ? { kind: "act", action: no } : { kind: "cantos" };
+  }
+  return null;
+}
+
+/**
+ * Where a table swipe may start: the middle of the screen, away from its edges, where the
+ * phone's own gestures live (back from the sides, home and notifications from the bottom and
+ * top). A drag that starts in the margins is left to the system.
+ */
+export function inSwipeZone(x: number, y: number, width: number, height: number): boolean {
+  const mx = Math.max(32, width * 0.12);
+  const my = Math.max(48, height * 0.08);
+  return x >= mx && x <= width - mx && y >= my && y <= height - my;
 }

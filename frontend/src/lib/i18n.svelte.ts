@@ -287,11 +287,19 @@ const es = {
     "Deslizá el dedo sobre tu mano para elegir una carta; doble toque para jugarla.",
   "controls.touch.cantos":
     "Deslizá hacia abajo sobre la mesa (o tocá la pestaña Cantar) para ver los cantos.",
+  "controls.touch.answers":
+    "Cuando te cantan: deslizá hacia arriba sobre la mesa para Quiero y hacia abajo para No quiero. Doble toque muestra una subida (retruco, envido...) y cada doble toque pasa a la siguiente, volviendo a la primera después de la más alta; deslizá hacia arriba para cantarla o hacia abajo para cancelarla. Los deslizamientos valen en el centro de la pantalla, lejos de los bordes.",
   "controls.touch.senas":
     "Mantené apretada tu cara: se abre la rueda de señas. Deslizá hasta una y sostenela; soltá para hacerla, o soltá en el centro para no hacer nada.",
   "controls.touch.look":
     "Tocá a un rival, o deslizá de costado sobre la mesa, para mirarlo a la cara.",
   "touch.handHint": "Deslizá para elegir · doble toque para jugar",
+  "touch.swipeQuiero": "Quiero",
+  "touch.swipeNoQuiero": "No quiero",
+  "touch.doubleTapRaise": "Doble toque: subir",
+  "touch.raiseSing": "cantar",
+  "touch.raiseCancel": "cancelar",
+  "touch.raiseNext": "doble toque: otro",
   "touch.senas": "Señas",
   "touch.senasHint": "Mantené apretado y deslizá hasta una seña; soltá para hacerla.",
   "touch.holdForSenas": "Mantené para señas",
@@ -874,10 +882,18 @@ const en: Record<MessageKey, string> = {
   "controls.touchTitle": "Touch screen (phone)",
   "controls.touch.cards": "Swipe across your hand to pick a card; double tap it to play it.",
   "controls.touch.cantos": "Swipe down on the table (or tap the Cantar tab) for the cantos.",
+  "controls.touch.answers":
+    "When a canto is sung to you: swipe up on the table for Quiero and down for No quiero. A double tap shows a raise (retruco, envido...) and each double tap moves to the next, back to the first after the highest; swipe up to sing it or down to cancel it. Swipes count in the middle of the screen, away from its edges.",
   "controls.touch.senas":
     "Press and hold your own face: the seña wheel opens. Slide onto one and hold it; release to make it, or release in the middle to cancel.",
   "controls.touch.look": "Tap a rival, or swipe sideways on the table, to look them in the face.",
   "touch.handHint": "Swipe to pick · double tap to play",
+  "touch.swipeQuiero": "Quiero",
+  "touch.swipeNoQuiero": "No quiero",
+  "touch.doubleTapRaise": "Double tap: raise",
+  "touch.raiseSing": "sing it",
+  "touch.raiseCancel": "cancel",
+  "touch.raiseNext": "double tap: next",
   "touch.senas": "Señas",
   "touch.senasHint": "Hold and slide onto a seña; release to make it.",
   "touch.holdForSenas": "Hold for señas",

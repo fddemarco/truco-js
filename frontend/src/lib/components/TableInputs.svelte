@@ -29,8 +29,13 @@
     onSena?: (sena: Sena, spot: BodySpot, durationMs: number) => void;
     /** The seña the camera sees held now, for the viewer's own face. */
     onMaking: (s: { sena: Sena; spot: BodySpot } | null) => void;
+    /** Icons only, stacked (the phone's middle right); what was heard shows to the left. */
+    compact?: boolean;
   }
-  let { view, busy, timed, onAct, onSena, onMaking }: Props = $props();
+  let { view, busy, timed, onAct, onSena, onMaking, compact = false }: Props = $props();
+  const bubble = $derived(
+    compact ? "right-full top-1/2 mr-2 -translate-y-1/2" : "bottom-full left-0 mb-2",
+  );
 
   const showVoice = $derived(profile.voice && view.me !== null);
   const showCamera = $derived(profile.camera && senasInGame(view));
@@ -227,10 +232,13 @@
 </script>
 
 {#if showVoice || showCamera}
-  <div class="relative flex items-end gap-2" data-testid="table-inputs">
+  <div
+    class="relative flex gap-2 {compact ? 'flex-col items-end' : 'items-end'}"
+    data-testid="table-inputs"
+  >
     {#if confirm}
       <div
-        class="absolute bottom-full left-0 mb-2 flex items-center gap-2 rounded-xl bg-white/95 px-3 py-2 text-sm font-semibold whitespace-nowrap text-slate-800 shadow"
+        class="absolute {bubble} z-10 flex items-center gap-2 rounded-xl bg-white/95 px-3 py-2 text-sm font-semibold whitespace-nowrap text-slate-800 shadow"
         role="alertdialog"
         aria-label={t("inputs.confirm", { move: label(confirm) })}
       >
@@ -249,7 +257,7 @@
       </div>
     {:else if talking || said}
       <div
-        class="absolute bottom-full left-0 mb-2 rounded-xl bg-slate-950/80 px-3 py-1 text-sm font-semibold whitespace-nowrap text-white"
+        class="absolute {bubble} z-10 rounded-xl bg-slate-950/80 px-3 py-1 text-sm font-semibold whitespace-nowrap text-white"
         role="status"
       >
         {talking ? partial || t("inputs.listening") : said}
@@ -257,7 +265,7 @@
     {/if}
 
     {#if showCamera}
-      <div class="flex flex-col items-center gap-1">
+      <div class="flex flex-col gap-1 {compact ? 'items-end' : 'items-center'}">
         {#if cameraOn}
           <!-- Mirrored like a selfie; the frames never leave this tab. -->
           <div
@@ -282,10 +290,13 @@
           </div>
         {/if}
         <button
-          class="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-bold shadow {cameraOn
+          class="inline-flex items-center gap-1.5 rounded-full text-sm font-bold shadow {compact
+            ? 'p-3'
+            : 'px-3 py-2'} {cameraOn
             ? 'bg-red-600 text-white'
             : 'bg-white/85 text-slate-800 hover:bg-white'}"
           aria-pressed={cameraOn}
+          aria-label={t("inputs.camera")}
           title={t("inputs.localOnly")}
           data-testid="camera-toggle"
           onclick={() => (cameraOn = !cameraOn)}
@@ -307,7 +318,7 @@
               rx="2"
             />{#if !cameraOn}<path d="M2 2l20 20" />{/if}</svg
           >
-          {t(cameraOn ? "inputs.cameraOn" : "inputs.cameraOff")}
+          {#if !compact}{t(cameraOn ? "inputs.cameraOn" : "inputs.cameraOff")}{/if}
         </button>
         {#if cameraError}<span class="text-xs font-semibold text-rose-200"
             >{t("inputs.cameraError")}</span
@@ -317,7 +328,9 @@
 
     {#if showVoice}
       <button
-        class="inline-flex touch-none items-center gap-1.5 rounded-full px-3 py-2 text-sm font-bold shadow select-none {talking
+        class="inline-flex touch-none items-center gap-1.5 rounded-full text-sm font-bold shadow select-none {compact
+          ? 'p-3'
+          : 'px-3 py-2'} {talking
           ? 'scale-95 bg-red-600 text-white'
           : 'bg-white/85 text-slate-800 hover:bg-white'} disabled:opacity-50"
         disabled={voiceStatus !== "ready" || (!legal && !talking)}
@@ -326,6 +339,7 @@
           : voiceStatus === "loading"
             ? t("inputs.voiceLoading")
             : t("inputs.localOnly")}
+        aria-label={t("inputs.voice")}
         data-testid="voice-button"
         onpointerdown={press}
         onpointerup={() => void release()}
@@ -345,11 +359,13 @@
             d="M12 17v4"
           /><path d="M8 21h8" /></svg
         >
-        {voiceStatus === "loading"
-          ? t("inputs.voiceLoading")
-          : voiceStatus === "error"
-            ? t("inputs.voiceError")
-            : t("inputs.hold")}
+        {#if !compact}
+          {voiceStatus === "loading"
+            ? t("inputs.voiceLoading")
+            : voiceStatus === "error"
+              ? t("inputs.voiceError")
+              : t("inputs.hold")}
+        {/if}
       </button>
     {/if}
   </div>

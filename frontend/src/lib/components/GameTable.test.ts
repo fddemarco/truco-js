@@ -686,11 +686,11 @@ describe("GameTable on a phone", () => {
   const mobile = { layout: "mobile" };
   const cantos = [action("truco"), action("envido"), action("me_voy_al_mazo")];
 
-  it("lays the table out vertically, with the answers in sight and the hand to swipe", () => {
+  it("lays the table out vertically, with how to answer in sight and the hand to swipe", () => {
     setup(makeView(), mobile);
     expect(screen.getByTestId("scene").dataset.layout).toBe("mobile");
     expect(screen.getByTestId("phone-score-1").textContent).toBe("7");
-    expect(screen.getByRole("button", { name: "Quiero" })).toBeTruthy();
+    expect(screen.getByTestId("answer-gestures").textContent).toContain("No quiero");
     expect(screen.getByTestId("swipe-hand")).toBeTruthy();
   });
 
@@ -705,12 +705,12 @@ describe("GameTable on a phone", () => {
   });
 
   it("keeps the cantos in a panel that a swipe down opens and a move closes", async () => {
-    const { onAct } = setup(makeView({ actions: [action("quiero"), ...cantos] }), mobile);
+    const { onAct } = setup(makeView({ actions: [action("jugar"), ...cantos] }), mobile);
     expect(screen.queryByRole("button", { name: "Truco" })).toBeNull();
     expect(screen.getByTestId("cantos-tab").textContent).toContain("3");
     const table = screen.getByTestId("phone-table");
-    await fireEvent.pointerDown(table, { pointerId: 1, clientX: 100, clientY: 100 });
-    await fireEvent.pointerUp(table, { pointerId: 1, clientX: 105, clientY: 220 });
+    await fireEvent.pointerDown(table, { pointerId: 1, clientX: 400, clientY: 200 });
+    await fireEvent.pointerUp(table, { pointerId: 1, clientX: 405, clientY: 320 });
     const sheet = screen.getByTestId("cantos-sheet");
     await fireEvent.click(within(sheet).getByRole("button", { name: "Truco" }));
     expect(onAct).toHaveBeenCalledWith(action("truco"));
@@ -727,9 +727,58 @@ describe("GameTable on a phone", () => {
     setup(makeView(), mobile);
     const table = screen.getByTestId("phone-table");
     const before = table.dataset.focus;
-    await fireEvent.pointerDown(table, { pointerId: 1, clientX: 200, clientY: 100 });
-    await fireEvent.pointerUp(table, { pointerId: 1, clientX: 80, clientY: 105 });
+    await fireEvent.pointerDown(table, { pointerId: 1, clientX: 500, clientY: 300 });
+    await fireEvent.pointerUp(table, { pointerId: 1, clientX: 380, clientY: 305 });
     expect(table.dataset.focus).not.toBe(before);
+  });
+
+  it("answers by swiping on the phone: up quiero, down no quiero, never from the edges", async () => {
+    const actions = [action("quiero"), action("no_quiero"), action("retruco")];
+    const { onAct } = setup(makeView({ actions }), mobile);
+    // No buttons for them: the dock says how to swipe instead.
+    expect(screen.queryByRole("button", { name: "Quiero" })).toBeNull();
+    expect(screen.getByTestId("answer-gestures")).toBeTruthy();
+    const table = screen.getByTestId("phone-table");
+    // From the screen's edge: left to the system.
+    await fireEvent.pointerDown(table, { pointerId: 1, clientX: 400, clientY: 760 });
+    await fireEvent.pointerUp(table, { pointerId: 1, clientX: 400, clientY: 600 });
+    expect(onAct).not.toHaveBeenCalled();
+    await fireEvent.pointerDown(table, { pointerId: 2, clientX: 400, clientY: 400 });
+    await fireEvent.pointerUp(table, { pointerId: 2, clientX: 400, clientY: 280 });
+    expect(onAct).toHaveBeenLastCalledWith(action("quiero"));
+    await fireEvent.pointerDown(table, { pointerId: 3, clientX: 400, clientY: 280 });
+    await fireEvent.pointerUp(table, { pointerId: 3, clientX: 400, clientY: 400 });
+    expect(onAct).toHaveBeenLastCalledWith(action("no_quiero"));
+  });
+
+  it("shows a raise on a double tap, sung with a swipe up or put away with a swipe down", async () => {
+    const actions = [action("quiero"), action("no_quiero"), action("retruco"), action("envido")];
+    const { onAct } = setup(makeView({ actions }), mobile);
+    const table = screen.getByTestId("phone-table");
+    const tap = async (id: number) => {
+      await fireEvent.pointerDown(table, { pointerId: id, clientX: 400, clientY: 300 });
+      await fireEvent.pointerUp(table, { pointerId: id, clientX: 401, clientY: 301 });
+    };
+    await tap(1);
+    await tap(2);
+    expect(screen.getByTestId("raise").textContent).toMatch(/retruco/i);
+    await tap(3);
+    await tap(4);
+    expect(screen.getByTestId("raise").textContent).toContain("Envido");
+    // After the highest, back to the first.
+    await tap(5);
+    await tap(6);
+    expect(screen.getByTestId("raise").textContent).toMatch(/retruco/i);
+    // Down puts it away without answering; then up is quiero again.
+    await fireEvent.pointerDown(table, { pointerId: 7, clientX: 400, clientY: 280 });
+    await fireEvent.pointerUp(table, { pointerId: 7, clientX: 400, clientY: 400 });
+    expect(screen.queryByTestId("raise")).toBeNull();
+    expect(onAct).not.toHaveBeenCalled();
+    await tap(8);
+    await tap(9);
+    await fireEvent.pointerDown(table, { pointerId: 10, clientX: 400, clientY: 400 });
+    await fireEvent.pointerUp(table, { pointerId: 10, clientX: 400, clientY: 280 });
+    expect(onAct).toHaveBeenCalledWith(action("retruco"));
   });
 
   it("makes a seña from the wheel on the viewer's own face, as long as it is held", async () => {
