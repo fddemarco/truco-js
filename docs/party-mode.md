@@ -1,0 +1,365 @@
+# Modo Fiesta (Party Mode): design plan
+
+Status: **plan, nothing built yet.** Open questions for the project owner are at the end.
+
+Modo Fiesta is a one-off game option (never in tournaments) that adds twists to a normal partido.
+Every run is different: at the start the game draws a hidden deck of up to five **modificadores**
+from a seed, and one is revealed each time the table crosses another 10 points. Some are powers
+a player or team can use once, some change the rules for a while, some hit the whole table at once.
+
+The engine stays the referee. Modifiers are rules like any other: pure Python in
+`backend/app/truco/`, tested in both rule modes, and seen by bots through the same per-seat view as
+humans.
+
+## 1. How a run works
+
+### 1.1 When a modifier is revealed
+
+- Let `c = score[0] + score[1]` be the **combined score**. Reveal _k_ (k = 1..5) happens the first
+  time `c >= 10·k`.
+- The reveal happens **at the next deal**, never inside a mano. Scores only change when a mano
+  closes (`Match._close_hand`), and the deal is already the cut that closes reclamos (11.7, 15.9),
+  so a reveal can never be undone by a reclamo that rescores the last mano.
+- If one mano crosses two thresholds (a querido falta envido can), both reveal at that deal, in
+  order.
+- If the mano that crosses a threshold also ends the partido, nothing is revealed.
+- A partido a 30 ends with `c` between 30 and 59, so a run sees **2 to 5** modifiers: 2 only in a
+  30-0 or 30-1 shutout, 5 in a close game. Close games get more chaos, which is the point.
+- With another target (`Scoring.target`, 10 to 60) the step is `round(target / 3)`, still capped at
+  five reveals.
+
+Why the combined score and not each team's own score: it gives exactly the "every 10 points, at
+most 5" that was asked for at 30 points, and it is symmetric (no team "earns" a reveal). It also
+has a nice property: **swapping the scores (Al revés) doesn't change `c`**, so no modifier can
+re-trigger or skip a reveal.
+
+### 1.2 The run's deck
+
+At game creation the server draws the run's five modifiers (the **mazo de la fiesta**) with a
+dedicated `random.Random(party_seed)`, separate from `Match.rng`, so deals stay identical to a
+non-party game with the same seed and the golden games don't move.
+
+- The deck is drawn before any card is dealt and without knowing which team will lead, so it is
+  fair _ex ante_.
+- The table sees five face-down slots from the start (optionally: the next one's rarity, see open
+  questions).
+- The deck **escalates**: modifiers are sorted by power with a little jitter, so the first reveals
+  are milder and the late ones (in close games) are spicier. A legendary (power 4-5) is never in
+  slots 1-2.
+
+### 1.3 Kinds of modifier
+
+| Kind                      | Lasts                                                                                                  | Example                            |
+| ------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------- |
+| **Instantáneo** (instant) | Happens once, at the reveal (or at the deal right after it)                                            | Al revés, Pasala                   |
+| **Carga** (charge)        | A one-use power. Held until used or until the partido ends                                             | Robo, Espía                        |
+| **Etapa** (stage)         | A rule change until the next reveal replaces it; the last one lasts until the end. One stage at a time | Envido picante, Jerarquía al revés |
+| **Permanente**            | Until the end of the partido; stacks with stages                                                       | Carta trucha                       |
+
+### 1.4 Who gets it (grants)
+
+Scope says _who a modifier affects_: one **jugador**, one **equipo**, or the whole **mesa**.
+For player and team modifiers, the grant rule says _who receives it_:
+
+- **Espejo** (mirror, default): each team receives one copy. Fair by construction.
+- **Remonta** (comeback): only the trailing team receives it. On a tie, Espejo.
+- **Mesa**: applies to everyone.
+
+A team charge can be used by any teammate (the first to use it spends it), so seat order inside a
+team doesn't matter. A "player" charge is still held by the team, but it acts on one player's hand
+(the user's) or targets one rival.
+
+## 2. Balancing
+
+### 2.1 Power
+
+Each modifier has a **power** from 1 to 5: how much it can swing the partido.
+
+- For a modifier that favours its holder, power ≈ the holder's gain in win rate. Target scale:
+  **1 power ≈ +4 percentage points** of win probability for the holder in a partido between equal
+  bots, granted at a random point of the partido.
+- For a Mesa modifier, power measures **chaos**: how much more often the team leading at the reveal
+  goes on to lose than without it.
+- Rarity follows power: común (1-2), rara (3), legendaria (4-5).
+
+The numbers in the catalogue below are **estimates**. Phase 0 measures them (§6) and rounds to the
+closest integer.
+
+### 2.2 The run budget
+
+The deck is drawn so its powers sum near a threshold `B` set by the table's **intensidad**:
+
+| Intensidad       | `B` (5 modifiers) | Allowed range | Legendaries                  |
+| ---------------- | ----------------- | ------------- | ---------------------------- |
+| Suave            | 8                 | 7-9           | none                         |
+| Normal (default) | 12                | 10-14         | at most 1                    |
+| Caos             | 17                | 15-19         | at most 2, never two power 5 |
+
+Drafting: sample 5 distinct modifiers from the pool (weighted by rarity: común 3, rara 2,
+legendaria 1), filtered by format and mode; accept if the sum is in range and the constraints hold;
+retry (up to a few hundred tries, then a deterministic fallback). Constraints:
+
+- No duplicates. At most one score-altering instant (Al revés, Robin Hood, Doble o nada).
+- At most two stages (with only five reveals, more would mean a stage replaced right away).
+- Formats: modifiers about partners or señas only in parejas, redonda and reglamento.
+
+### 2.3 Fairness between teams
+
+1. **Symmetric rules.** No rule names a fixed team or seat. Grants depend on the score (Remonta) or
+   are mirrored, and the deck is drawn before the first deal. Both teams have the same chances
+   before the partido starts.
+2. **Edge ledger.** Each grant adds its power to the receiving team's ledger (mirrored grants add
+   to both, Mesa to neither). A Remonta grant that would leave one team more than **6** ahead of
+   the other in the ledger is mirrored instead, so a team that keeps trailing can't snowball
+   forever.
+3. **Comeback is bounded.** Remonta modifiers are at most power 3, except Al revés, which is
+   limited to one per run and the late slots.
+
+## 3. The catalogue (30 modifiers)
+
+Names are UI copy, shown in Spanish and English (`frontend/src/lib/i18n.svelte.ts`); the game terms
+inside them stay in Spanish. P = power. Grant: E = Espejo, R = Remonta, M = Mesa.
+
+### 3.1 Jugador: one player's hand or one target
+
+| #   | Modificador                      | Kind        | P   | Grant | Effect                                                                                                                  |
+| --- | -------------------------------- | ----------- | --- | ----- | ----------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Robo** (Steal)                 | Carga       | 4   | E     | Pick one of your unplayed cards and swap it with a **random** unplayed card of a rival you choose.                      |
+| 2   | **Cambio** (Replace)             | Carga       | 2   | E     | Discard one of your unplayed cards and draw a new one from the undealt deck.                                            |
+| 3   | **Comodín blanco** (White Joker) | Carga       | 2   | E     | One of your cards becomes a card **of the suit you choose**; its number is drawn from the undealt cards of that suit.   |
+| 4   | **Comodín negro** (Black Joker)  | Carga       | 3   | E     | One of your cards becomes a card **of the number you choose**; its suit is drawn from the undealt cards of that number. |
+| 5   | **Barajar de nuevo** (Redraw)    | Carga       | 3   | E     | A rival you choose returns their whole hand and draws three new cards.                                                  |
+| 6   | **Espía** (Peek)                 | Carga       | 2   | E     | See one random unplayed card of a rival you choose (only you).                                                          |
+| 7   | **Ancho asegurado** (Blessing)   | Instantáneo | 3   | R     | At the next deal one player of the team (the one closest to mano) is dealt one card of truco rank ≥ the 3s.             |
+| 8   | **Mudo** (Gag)                   | Carga       | 2   | E     | A rival you choose can't sing envido, real envido or falta envido this mano (answers are still allowed).                |
+| 9   | **Carta oculta** (Hidden card)   | Carga       | 1   | E     | Play one card face-down; it is turned up when the ronda closes, so the players after you play blind.                    |
+
+### 3.2 Equipo: the whole team
+
+| #   | Modificador                          | Kind  | P   | Grant | Effect                                                                                                                                                                           |
+| --- | ------------------------------------ | ----- | --- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 10  | **Rebobinar** (Rewind)               | Carga | 3   | E     | Right after your team loses a ronda (not the one that decides the mano), take it back: those cards return to their hands and the ronda is played again. Cantos and envido stand. |
+| 11  | **Pase entre socios** (Partner swap) | Carga | 2   | E     | Two teammates swap one card each, each choosing what they give. Partner formats only.                                                                                            |
+| 12  | **Escudo** (Shield)                  | Carga | 2   | E     | Cancel one rival power aimed at your team (offered when it is used).                                                                                                             |
+| 13  | **Seguro de truco** (Insurance)      | Carga | 2   | R     | Once, your team's no quiero to a truco, retruco or vale cuatro costs nothing.                                                                                                    |
+| 14  | **Tanto mágico** (Magic tanto)       | Carga | 2   | E     | +3 to your team's tantos for this mano's envido. Announced to the table when used; use before the envido is resolved.                                                            |
+| 15  | **Truco cargado** (Loaded truco)     | Carga | 2   | R     | The next truco chain your team starts this mano is worth +1 at every level, querido or not.                                                                                      |
+| 16  | **Señas claras** (Clear signals)     | Etapa | 1   | E     | Strict mode: your team's señas are always noticed by partners and never leaked to rivals. Partner formats only.                                                                  |
+
+### 3.3 Mesa: everyone at the table
+
+| #   | Modificador                          | Kind          | P   | Grant | Effect                                                                                                                                               |
+| --- | ------------------------------------ | ------------- | --- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 17  | **Carta trucha** (Fake card)         | Permanente    | 2   | M     | From the next deal on, each dealt card has a 10% chance of being _trucha_: its holder sees a fake face. Its real face is revealed when it is played. |
+| 18  | **Al revés** (Reverse)               | Instantáneo   | 5   | M     | The two scores swap.                                                                                                                                 |
+| 19  | **Robin Hood**                       | Instantáneo   | 2   | M     | The leading team gives 3 points to the trailing one (never past the leader's score, never to the target).                                            |
+| 20  | **Doble o nada** (Double or nothing) | Etapa, 1 mano | 3   | M     | The next mano's points count double, except falta envido.                                                                                            |
+| 21  | **Envido picante** (Spicy envido)    | Etapa         | 2   | M     | Envido and real envido are worth double (falta envido unchanged).                                                                                    |
+| 22  | **Truco caro** (Pricey truco)        | Etapa         | 2   | M     | Every truco level is worth one more: truco 3, retruco 4, vale cuatro 5 (no quiero follows: the level below).                                         |
+| 23  | **Jerarquía al revés** (Upside down) | Etapa         | 3   | M     | The truco ranks of Anexo A are reversed: the 4s are the best cards, the ancho de espadas the worst. Envido is unchanged.                             |
+| 24  | **Muerte súbita** (Sudden death)     | Etapa         | 2   | M     | Each mano is a single ronda (everyone plays one card of three). Envido as usual.                                                                     |
+| 25  | **Cuatro cartas** (Four cards)       | Etapa         | 2   | M     | Four cards are dealt; three rondas are played, so one card stays in hand. Tanto from the best two of four.                                           |
+| 26  | **Flor**                             | Etapa         | 2   | M     | Flor is in play (three of one suit), in a simplified form: see §4.4.                                                                                 |
+| 27  | **Pasala** (Pass it)                 | Instantáneo   | 2   | M     | At the next deal, before anyone acts, everyone passes one card of their choice to the player on their right.                                         |
+| 28  | **Boca arriba** (Face up)            | Etapa         | 2   | M     | After each deal, every player's lowest truco card is shown face up to the whole table.                                                               |
+| 29  | **Mazo caro** (Pricey mazo)          | Etapa         | 1   | M     | Irse al mazo costs one extra point.                                                                                                                  |
+| 30  | **Silencio** (Silence)               | Etapa         | 1   | M     | No señas. Partner formats only.                                                                                                                      |
+
+Sum of powers: 67, mean 2.2. A Normal run (`B = 12`) averages 2.4 per modifier, so it leans a
+little towards the stronger half of the pool.
+
+Format notes: in **pica-pica** (1 v 1) Pase entre socios, Señas claras and Silencio are never drawn;
+rival targeting is automatic. In the **reglamento** format's pica-pica manos, a player's powers
+target the rival of their current duelo, and stages apply to every duelo of the mano.
+
+## 4. Interactions with the rules
+
+### 4.1 Timing of powers
+
+- A power is used with a new action, `ActionKind.PODER` (`"usar_poder"`), carrying the modifier, the
+  card (if any) and the target seat (if any). In strict mode it is legal **on your own turn, in
+  `Phase.PLAYING`**, at most one per turn, and like a seña it doesn't pass the turn. Never while a
+  canto waits for an answer or while the envido is declared.
+- Interactive mode uses the same window in v1: powers are not cantos, so there are no powers out of
+  turn, nothing to objetar and nothing to pardon. The engine validates every use.
+- Reactions (Escudo, Rebobinar) need a short new phase, `Phase.REACTING`: the engine stops, offers
+  the holder `usar_poder` or `pasar`, and resumes. It goes through `Contest._enter` like the other
+  transitions and gets its own row in `docs/state-machine.md`. With no holder, there is no stop.
+- A charge is offered only when it can do something: Robo needs a rival with an unplayed card,
+  Comodín negro needs an undealt card of that number, and so on.
+
+### 4.2 Envido
+
+- Hand-changing powers (Robo, Cambio, comodines, Barajar de nuevo, Pase entre socios, Pasala) change
+  the tanto only while the envido is still open. The engine snapshots each hand's tanto **when the
+  envido is resolved** (strict: the moment it is querido) **or declared** (interactive: the hand when
+  the player says their number). Reclamos (11.7) are judged on that snapshot.
+- Envido can only be sung in the first ronda (11.2), so changing a hand later can't buy an envido.
+- **Falta envido is never multiplied** (Doble o nada, Envido picante). With both teams in malas it
+  still decides the partido (B.3); with Al revés having moved the scores, "what the leader lacks"
+  uses the scores at the moment it is querido, as today.
+- Tanto mágico is public: the table hears "+3" when it is used, so "son buenas" (11.5) keeps working.
+
+### 4.3 Truco and the score
+
+- Doubling and Truco caro go through `Scoring`, as extra per-mano multipliers over the configured
+  chains, so custom scoring and the reglamento defaults both keep working.
+- Points are still capped at the target (`Scoring.capped`); a mano can't overshoot 30.
+- Al revés: combined score unchanged, so reveals are unaffected; malas and buenas swap with the
+  scores; pica-pica alternation (15.1) is re-evaluated from the new scores at the next deal.
+- Robin Hood can't hand the trailing team the partido: it stops at target − 1 and at the leader's
+  score.
+- Muerte súbita: a parda in the single ronda goes to the mano, as a mano of three pardas does (7).
+
+### 4.4 Flor (not in the reglamento, 1.6)
+
+The reglamento plays without flor, so this is the one modifier that adds a canto family. A minimal
+version for the party: with three cards of one suit you **must** say "flor" on your first turn (an
+automatic event in strict mode), which is worth 3 points and cancels the envido for the whole table
+this mano. Two flores on rival teams: the higher flor (the tanto of three cards + 20) scores 3, the
+mano wins ties. No contraflor in v1. Flor is the costliest modifier to build (new events, a new
+reclamo case in interactive mode), so it ships in the second batch.
+
+### 4.5 Cards and the deck
+
+- Powers that create cards (Cambio, comodines, Barajar de nuevo, Ancho asegurado) draw only from the
+  **undealt** cards, so the deck never holds duplicates. `Contest` keeps the undealt deck from the
+  deal (3 v 3: 22 cards left, 1 v 1: 34; Cuatro cartas in 3 v 3: 16).
+- Cards that leave a hand (Cambio, Barajar de nuevo) are out of the mano; they don't return to the
+  deck.
+- **Carta trucha**: the fake face is drawn from cards not in its holder's hand. It belongs to the
+  card, so it travels with Robo or Pasala. The holder plays it by its fake face; when it lands, the
+  real face is shown and the ronda is judged on it. Envido uses the real cards: a player who
+  declares the tanto they see is never sanctioned for a mismatch the engine caused, and the points go
+  to the real winner.
+
+### 4.6 Information
+
+Every power that moves cards reveals something: after Robo the rival knows one card you held (the
+one they received) and you know one of theirs. Each seat's view (`app/games/views.py`) carries only
+what that seat may know: Espía's card only for the spy, a stolen card's identity only for the two
+players involved, the trucha's fake face only for its holder. Spectators see everything, as now.
+
+## 5. Bots
+
+- **Server bots** (`app/bots/strategy.py`, both modes) play party games in v1. A new
+  `app/bots/party.py` adds `choose_power(...)` with one simple heuristic per charge, for example:
+  Robo when the bot's best card is below a 2 and before its first card; Cambio on its lowest card if
+  that is a 4-6 non-envido card; Comodín negro asking for a 1 (half the time an ancho); Espía at once;
+  Escudo always; Rebobinar when the lost ronda left the bot with a card that beats the winner. Stage
+  rules reach the strategy through party-aware helpers (`rank(card)` under Jerarquía al revés, tanto
+  with four cards or flor) instead of `Card.rank` directly.
+- Bots never see more than a human in their seat: their input is built from the same per-seat view
+  (fake faces included).
+- **Client-side bots** (rated pica-pica bots, team bots) are **not** offered in party games in v1:
+  the setup refuses `client_bot` seats with 422, like formats they don't support. Their host
+  (`frontend/src/lib/bots/host.ts`) rebuilds each mano by replaying moves on the TS sim, which assumes
+  the dealt hands never change, and the sim must stay equal to the Python engine (`make golden`).
+  Supporting them means porting party rules to `sim/` with golden party games (phase 5).
+- Assisted mode and the champion's whispers are off in party games.
+
+## 6. Measuring power (Phase 0)
+
+`experiments/party_power.py` (Python engine, server bots, like `experiments/win_rates.py`):
+
+- For each player or team modifier: duplicate partidos on the same seeds, with the modifier granted
+  to team A at a random combined score, then the same deals with it granted to nobody. The
+  difference in A's win rate, divided by 4 points, is its power.
+- For each Mesa modifier: how often the team leading at the reveal loses the partido, with and
+  without it.
+- Also checks every modifier ends every game (thousands of random partidos with random modifiers, no
+  exception, no stuck table) and prints a table to paste into §3. Each run's numbers are noted in
+  `frontend/src/lib/bots/notebook/` like the bot lab's.
+
+## 7. Implementation outline
+
+### Phase 1: engine (`backend/app/truco/`)
+
+- `party.py`: `Modifier` (id, scope, kind, power, grant, formats, modes), `CATALOGUE`, `draft(seed,
+config, intensity) -> list[str]`, `PartyRun` (deck, next reveal, revealed, charges per team, active
+  stage, permanents, edge ledger) and the hooks below. No web or DB imports (so Pyodide keeps working
+  and `tests/test_local.py` stays green).
+- `GameConfig.party: PartySetup | None` (intensity, grant mode, an allowlist of modifiers). `None`
+  means a normal game, and every existing test and golden game must be untouched by it.
+- `Match`: holds the `PartyRun`; `_deal` reveals pending modifiers, applies instants and dealing
+  effects (Pasala, Ancho asegurado, Cuatro cartas, Boca arriba, truchas), and passes the active rules
+  to the `Contest`.
+- `Contest`: the undealt deck; `replace_card(seat, old, new)`; tanto snapshots; `PODER` in
+  `actions_for`/`apply`; `Phase.REACTING`; a `rank` and `points` hook for stage rules.
+- `scoring.py`: per-mano multipliers on top of the configured chains.
+- `codes.py`: no codes for powers yet (client bots don't play party games).
+- Tests: `backend/tests/truco/test_party.py`, one test class per modifier, in strict and
+  interactive mode, citing the rules each touches (11.x envido, 12 truco, 7 pardas, 1.4 malas). Draft
+  tests: in budget, constraints hold, same seed same deck, the deck doesn't depend on seats.
+
+### Phase 2: games and API
+
+- `GameCreate.party` (`schemas.py`, `setup.py`); refused for tournaments and client-bot seats.
+- Views: `party` in `GameView` (slots, revealed modifiers, the next threshold, each team's charges,
+  the active stage); new step events `modificador` (a reveal) and `poder` (a use), private details
+  per seat.
+- No database migration: the run is part of the pickled `GameSession`. Games pickled before party
+  mode load with `party = None` (a property with a default, like `Match.players`).
+- `make gen-api`, `docs/api.md`, examples in `app/games/examples.py`.
+- Offline games get it for free: `local.py` runs the same session code in Pyodide.
+
+### Phase 3: UI (`frontend/`)
+
+- Play setup: a "Modo fiesta" card or row (intensidad, grant mode), stored in the profile like the
+  scoring.
+- Table: five slots next to the Scoreboard; a reveal animation at the deal (card flip, name, one
+  line); active stage and permanents as chips; charges as a "Poderes" menu in the ActionBar (desktop
+  hover/open layouts) and the mobile sheet; targeting (pick your card, then a rival); swap, redraw and
+  trucha reveal animations; key bindings in `keys.ts`; the MoveLog lists powers.
+- A how-to page for the mode (es/en) outside the reglamento pages, since none of this is reglamento.
+- End screen fun facts: the run's deck and the power that swung the most points.
+
+### Phase 4: second batch
+
+Flor, Cuatro cartas, Rebobinar and Escudo (the reaction phase) if they were cut from v1; tuning
+from the Phase 0 numbers.
+
+### Phase 5: client-side bots
+
+Port party rules to `frontend/src/lib/bots/sim/`, extend `BotState` with party events, record golden
+party games, then allow rated and team bots in party games.
+
+Suggested v1 cut: strict mode, all formats, modifiers 1-9, 11, 13-15, 17-25, 27-30 (no reaction
+phase, no flor, no four cards), server bots only.
+
+## 8. Edge cases
+
+- **Two thresholds in one mano**: both reveal at the next deal, in order.
+- **Threshold crossed by the final mano**: no reveal.
+- **A reclamo moves the last mano's points**: reveals happen at the deal, after reclamos close, so
+  nothing to undo.
+- **Charge with nothing to act on** (rival with no unplayed cards, no undealt card of that number):
+  not offered.
+- **Unused charges** stay until the partido ends; with at most five reveals there is no cap.
+- **A stage revealed while a stage is active** replaces it from the next deal.
+- **Al revés with a team at target − 1**: fine, nobody reaches the target through it.
+- **Robo of a trucha card**: the fake face travels with it.
+- **Two jokers on the same number**: drawn from undealt cards, so no duplicates; if none remains, the
+  charge is not offered for that number.
+- **Barajar de nuevo after envido was querido**: the envido stands (snapshot); it is only legal before
+  the target has played a card.
+- **Jerarquía al revés and pardas**: ties are still equal ranks, so pardas (7) work unchanged.
+- **Muerte súbita and truco**: the ladder is unchanged; a single parda goes to the mano.
+- **The host leaves**: nothing waits on a timer (the API stays stateless): a pending reaction is
+  just a turn like any other.
+- **Pica-pica manos (reglamento format)**: powers only reach the rival of the current duelo; team
+  charges can be used by whichever teammate is in a duelo.
+
+## 9. Open questions
+
+1. **Trigger**: every 10 points of the _combined_ score (as planned: 2-5 reveals at 30), or every 10
+   of _each team's own_ score (at most 4 at 30, and the team that scores triggers it)?
+2. **Grants**: mirrored to both teams by default (fair by construction), or should powers go to
+   the trailing team (comeback) or to the team that crossed the threshold?
+3. **Al revés**: keep the full score swap (legendary, late slots only), or soften it (the leader gives
+   half its lead)?
+4. **Rebobinar**: undo the last _ronda_ (as planned), or the last _mano_ (its points)?
+5. **Carta trucha**: does the _holder_ see the fake face (as planned), or the _rivals_?
+6. **Show the deck?** Five face-down slots only, or also each slot's rarity, or the next modifier?
+7. **v1 scope**: strict mode only first? Is it fine that rated and team bots wait for phase 5?
+8. **Flor**: ok to add a simplified flor as a party modifier even though the reglamento has none?
