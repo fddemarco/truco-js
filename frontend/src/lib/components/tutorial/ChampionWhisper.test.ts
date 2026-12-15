@@ -1,20 +1,29 @@
-import { fireEvent, render, screen } from "@testing-library/svelte";
-import { describe, expect, it } from "vitest";
-import ChampionWhisper from "./ChampionWhisper.svelte";
+import { render, screen } from "@testing-library/svelte";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import ChampionWhisper, { WHISPER_MS } from "./ChampionWhisper.svelte";
 
 const name = { es: "Campeón", en: "Champion" };
 const line = { es: "Pss... esto da para más.", en: "Psst... this is worth more." };
+const other = { es: "Mmm... 29 de envido es bastante.", en: "Hmm... 29 of envido is plenty." };
 
 describe("ChampionWhisper", () => {
-  it("whispers its line with no buttons to play, and its badge hushes it", async () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("whispers its line with no buttons, then is gone after a moment", async () => {
+    vi.useFakeTimers();
     render(ChampionWhisper, { line, name, marker: "corona" });
-    const box = screen.getByTestId("champion-whisper");
-    expect(box.textContent).toMatch(/esto da para más|worth more/);
-    expect(screen.getAllByRole("button")).toHaveLength(1);
-    await fireEvent.click(screen.getByRole("button"));
-    expect(box.textContent).not.toMatch(/esto da para más|worth more/);
-    await fireEvent.click(screen.getByRole("button"));
-    expect(box.textContent).toMatch(/esto da para más|worth more/);
+    expect(screen.getByTestId("champion-whisper").textContent).toMatch(/da para más|worth more/);
+    expect(screen.queryAllByRole("button")).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(WHISPER_MS + 1000);
+    expect(screen.queryByTestId("champion-whisper")).toBeNull();
+  });
+
+  it("whispers again with the next line", async () => {
+    vi.useFakeTimers();
+    const view = render(ChampionWhisper, { line, name, marker: "corona" });
+    await vi.advanceTimersByTimeAsync(WHISPER_MS + 1000);
+    await view.rerender({ line: other, name, marker: "corona" });
+    expect(screen.getByTestId("champion-whisper").textContent).toMatch(/29/);
   });
 
   it("is not there without a line", () => {
