@@ -23,7 +23,7 @@
 >
   <form class="w-full max-w-2xl space-y-5 rounded-2xl bg-white p-6 shadow-2xl" onsubmit={submit}>
     <div class="flex flex-col items-center text-center">
-      <img src={LOGO} alt="Truco" width="200" height="72" class="h-14 w-auto" />
+      <img src={LOGO} alt="Truco" width="232" height="72" class="h-14 w-auto" />
       <h1 id="welcome-title" class="mt-3 text-2xl font-black">{t("welcome.title")}</h1>
       <p class="text-sm text-slate-600">{t("welcome.intro")}</p>
     </div>

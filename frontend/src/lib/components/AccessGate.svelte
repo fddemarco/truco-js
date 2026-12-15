@@ -40,7 +40,7 @@
     onsubmit={submit}
   >
     <div class="flex flex-col items-center text-center">
-      <img src={LOGO} alt="Truco" width="200" height="72" class="h-14 w-auto" />
+      <img src={LOGO} alt="Truco" width="232" height="72" class="h-14 w-auto" />
       <h1 id="access-title" class="mt-3 text-2xl font-black">{t("access.title")}</h1>
       <p class="text-sm text-slate-600">{t("access.intro")}</p>
     </div>
