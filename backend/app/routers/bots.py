@@ -31,12 +31,12 @@ def _owned(session: Session, bot_id: int, token: str) -> BotConfig:
     return bot
 
 
-@router.get("/presets")
+@router.get("/presets", summary="Local bot presets")
 def list_presets() -> list[BotPreset]:
     return PRESETS
 
 
-@router.get("")
+@router.get("", summary="Saved bots")
 def list_bots(session: Session = Depends(get_session)) -> list[BotConfigRead]:
     bots = session.exec(select(BotConfig).order_by(BotConfig.name)).all()
     return [BotConfigRead.model_validate(b) for b in bots]
@@ -50,8 +50,10 @@ def _check_name(session: Session, name: str, bot_id: int | None = None) -> None:
         raise HTTPException(409, f"A bot named {name!r} already exists")
 
 
-@router.post("", status_code=201, dependencies=[rate_limited("bots")])
+@router.post("", status_code=201, dependencies=[rate_limited("bots")], summary="Save a bot")
 def create_bot(body: BotConfigCreate, session: Session = Depends(get_session)) -> BotConfigCreated:
+    """Save a bot's settings under a unique name. The answer's `token` is shown only once:
+    send it as `X-Bot-Token` to change or delete the bot."""
     _check_name(session, body.name)
     token = secrets.token_urlsafe(16)
     bot = BotConfig(
@@ -67,7 +69,7 @@ def create_bot(body: BotConfigCreate, session: Session = Depends(get_session)) -
     return BotConfigCreated.model_validate(bot, update={"token": token})
 
 
-@router.put("/{bot_id}")
+@router.put("/{bot_id}", summary="Change a saved bot (its creator)")
 def update_bot(
     bot_id: int, body: BotConfigUpdate, token: BotToken, session: Session = Depends(get_session)
 ) -> BotConfigRead:
@@ -89,7 +91,7 @@ def update_bot(
     return BotConfigRead.model_validate(bot)
 
 
-@router.delete("/{bot_id}", status_code=204)
+@router.delete("/{bot_id}", status_code=204, summary="Delete a saved bot (its creator)")
 def delete_bot(bot_id: int, token: BotToken, session: Session = Depends(get_session)) -> Response:
     bot = _owned(session, bot_id, token)
     session.delete(bot)

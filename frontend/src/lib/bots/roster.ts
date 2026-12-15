@@ -6,44 +6,50 @@
  */
 import data from "./roster.json" with { type: "json" };
 import type { BotSpec } from "./bots/bot.ts";
+import type { Marker } from "$lib/api/client";
 import type { Tier } from "./elo.ts";
 
 export type Label = { es: string; en: string };
 
-/** Which rated bots the table offers, by their name in the ratings, with a label. */
-export const PICKS: { key: string; label: Label; level?: Label }[] = [
+/** Which rated bots the table offers, with a label and the marker it wears (its picture). */
+export const PICKS: { key: string; marker: Marker; label: Label; level?: Label }[] = [
   {
     key: "rl-maniac2-mem",
+    marker: "corona",
     label: { es: "Campeón", en: "Champion" },
     level: { es: "experto", en: "expert" },
   },
   {
     key: "rl-maniac2-mem~10",
+    marker: "corona",
     label: { es: "Campeón", en: "Champion" },
     level: { es: "difícil", en: "hard" },
   },
   {
     key: "rl-maniac2-mem~25",
+    marker: "corona",
     label: { es: "Campeón", en: "Champion" },
     level: { es: "medio", en: "medium" },
   },
   {
     key: "rl-maniac2-mem~50",
+    marker: "corona",
     label: { es: "Campeón", en: "Champion" },
     level: { es: "fácil", en: "easy" },
   },
-  { key: "odds2-pool-1", label: { es: "Calculador", en: "Calculator" } },
-  { key: "scorekeeper", label: { es: "Contador", en: "Scorekeeper" } },
-  { key: "mirror", label: { es: "Espejo", en: "Mirror" } },
-  { key: "sheriff", label: { es: "Sheriff", en: "Sheriff" } },
-  { key: "mentiroso", label: { es: "Mentiroso", en: "Bluffer" } },
-  { key: "maniac", label: { es: "Maníaco", en: "Maniac" } },
-  { key: "envidioso", label: { es: "Envidioso", en: "Envido lover" } },
-  { key: "random", label: { es: "Al azar", en: "Random" } },
+  { key: "odds2-pool-1", marker: "diamante", label: { es: "Calculador", en: "Calculator" } },
+  { key: "scorekeeper", marker: "campana", label: { es: "Contador", en: "Scorekeeper" } },
+  { key: "mirror", marker: "ojo", label: { es: "Espejo", en: "Mirror" } },
+  { key: "sheriff", marker: "escudo", label: { es: "Sheriff", en: "Sheriff" } },
+  { key: "mentiroso", marker: "luna", label: { es: "Mentiroso", en: "Bluffer" } },
+  { key: "maniac", marker: "rayo", label: { es: "Maníaco", en: "Maniac" } },
+  { key: "envidioso", marker: "corazon", label: { es: "Envidioso", en: "Envido lover" } },
+  { key: "random", marker: "trebol", label: { es: "Al azar", en: "Random" } },
 ];
 
 export type RatedBot = {
   key: string;
+  marker: Marker;
   label: Label;
   level?: Label;
   elo: number;

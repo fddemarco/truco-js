@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.access import require_access
 from app.config import get_settings
 from app.observability import RequestContextMiddleware, configure_logging, log
+from app.openapi import DESCRIPTION, DOCS_URL, OPENAPI_URL, REDOC_URL, TAGS
 from app.routers import access, analytics, bots, games, health, logs
 from app.signing import state_key
 
@@ -24,7 +25,17 @@ def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging(settings)
     state_key()  # a deploy without STATE_KEY fails here, not on its first game
-    app = FastAPI(title="Truco", lifespan=lifespan)
+    app = FastAPI(
+        title="Truco",
+        summary="Truco tournament webapp with an RL-powered bot",
+        description=DESCRIPTION,
+        openapi_tags=TAGS,
+        # Under /api: only /api/* reaches the backend (Vercel's rewrite, Vite's dev proxy).
+        docs_url=DOCS_URL,
+        redoc_url=REDOC_URL,
+        openapi_url=OPENAPI_URL,
+        lifespan=lifespan,
+    )
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,

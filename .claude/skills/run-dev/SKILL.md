@@ -7,7 +7,7 @@ description: Start the app locally, verify it works end-to-end, and debug common
 
 ## Start
 - First time: `make install`.
-- Both servers: `make dev`. API at http://localhost:8000 (docs at `/docs`), UI at http://localhost:5173.
+- Both servers: `make dev`. API at http://localhost:8000 (Swagger UI at `/api/docs`, also through the UI port), UI at http://localhost:5173.
 - When you start them yourself, run them as background processes: `make dev-api` and `make dev-web` separately, so you can read each one's logs.
 
 ## Smoke test

@@ -22,12 +22,12 @@ class AccessRequest(BaseModel):
     password: str = Field(max_length=200)
 
 
-@router.get("")
+@router.get("", summary="Is the password needed, and entered?")
 def get_access(request: Request) -> AccessRead:
     return AccessRead(required=access.required(), granted=access.granted(request))
 
 
-@router.post("", dependencies=[rate_limited("access")])
+@router.post("", dependencies=[rate_limited("access")], summary="Enter the password")
 def enter(body: AccessRequest, request: Request, response: Response) -> AccessRead:
     if not access.required():
         return AccessRead(required=False, granted=True)
@@ -48,6 +48,6 @@ def enter(body: AccessRequest, request: Request, response: Response) -> AccessRe
     return AccessRead(required=True, granted=True)
 
 
-@router.delete("", status_code=204)
+@router.delete("", status_code=204, summary="Leave (forget the password)")
 def leave(response: Response) -> None:
     response.delete_cookie(access.COOKIE, path="/")

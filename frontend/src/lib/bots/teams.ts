@@ -15,122 +15,14 @@ import { PRESETS, STYLES } from "./bots/threshold.ts";
 import { buildTeam, type TeamBot, type TeamSpec } from "./bots/team.ts";
 import type { Marker } from "$lib/api/client";
 import { isMarker } from "$lib/markers";
+import type { Tier } from "./elo.ts";
+import teamRoster from "./teamRoster.json" with { type: "json" };
 
-export type Label = { es: string; en: string };
+import { TEAM_CORES, TEAM_LAYERS, teamKey } from "./teamCatalog.ts";
 
-type Option = { key: string; label: Label; hint: Label };
-
-/** The cores: how a seat plays its own cards and cantos. */
-export const TEAM_CORES: Option[] = [
-  {
-    key: "sheriff",
-    label: { es: "Sheriff", en: "Sheriff" },
-    hint: {
-      es: "Paga para ver y castiga los faroles. El más fuerte.",
-      en: "Pays to see and punishes bluffs. The strongest.",
-    },
-  },
-  {
-    key: "caller",
-    label: { es: "Pagador", en: "Caller" },
-    hint: { es: "Casi siempre quiere.", en: "Almost always says quiero." },
-  },
-  {
-    key: "ahorrativo",
-    label: { es: "Ahorrativo", en: "Thrifty" },
-    hint: {
-      es: "Canta con cartas altas y gana con la justa.",
-      en: "Sings on strong cards and wins with the cheapest card.",
-    },
-  },
-  {
-    key: "prolijo",
-    label: { es: "Prolijo", en: "Tidy" },
-    hint: { es: "Juego equilibrado.", en: "Balanced play." },
-  },
-  {
-    key: "envidioso",
-    label: { es: "Envidioso", en: "Envido lover" },
-    hint: { es: "Siempre canta y quiere el envido.", en: "Always sings and wants the envido." },
-  },
-  {
-    key: "mentiroso",
-    label: { es: "Mentiroso", en: "Bluffer" },
-    hint: { es: "Farolea seguido.", en: "Bluffs often." },
-  },
-  {
-    key: "cauteloso",
-    label: { es: "Cauteloso", en: "Cautious" },
-    hint: {
-      es: "Nunca envido; truco solo con lo mejor.",
-      en: "No envido; truco only on the best.",
-    },
-  },
-  {
-    key: "random",
-    label: { es: "Al azar", en: "Random" },
-    hint: { es: "Cualquier jugada legal.", en: "Any legal move." },
-  },
-];
-
-/** The seña layers: what a seat tells its partners and how it reads them. */
-export const TEAM_LAYERS: Option[] = [
-  {
-    key: "live",
-    label: { es: "En vivo", en: "Live" },
-    hint: {
-      es: "Cada ronda muestra su mejor carta y buen envido; se apoya en lo que muestran los compañeros. El más fuerte.",
-      en: "Each ronda shows its best card and buen envido; leans on what partners show. The strongest.",
-    },
-  },
-  {
-    key: "lean",
-    label: { es: "Socio que se apoya", en: "Leaning partner" },
-    hint: {
-      es: "Como Socio, y juega bajo si un compañero que juega después mostró una carta ganadora.",
-      en: "Like Partner, and plays low if a partner playing later showed a winning card.",
-    },
-  },
-  {
-    key: "socio",
-    label: { es: "Socio", en: "Partner" },
-    hint: {
-      es: "Muestra su mejor carta una vez por mano, lee a sus compañeros y las señas rivales que ve.",
-      en: "Shows its best card once a mano, reads its partners and the rivals' señas it sees.",
-    },
-  },
-  {
-    key: "liar",
-    label: { es: "Socio mentiroso", en: "Lying partner" },
-    hint: {
-      es: "Con mano floja a veces muestra una brava que no tiene: engaña a rivales y compañeros.",
-      en: "With a weak hand it sometimes shows a brava it lacks: fools rivals and partners.",
-    },
-  },
-  {
-    key: "mute",
-    label: { es: "Callado", en: "Quiet" },
-    hint: { es: "Lee señas pero no hace ninguna.", en: "Reads señas but makes none." },
-  },
-  {
-    key: "alone",
-    label: { es: "Sin señas", en: "No señas" },
-    hint: {
-      es: "Ni hace ni lee señas: juega solo.",
-      en: "Neither makes nor reads señas: plays alone.",
-    },
-  },
-];
-
-export const DEFAULT_CORE = "sheriff";
-export const DEFAULT_LAYER = "live";
+export * from "./teamCatalog.ts";
 
 const STYLE_PARAMS = new Map([...PRESETS, ...STYLES].map((b) => [b.name, b.params ?? {}]));
-
-/** The `client_bot` name of a combination. */
-export function teamKey(core: string, layer: string): string {
-  return `team:${core}@${layer}`;
-}
 
 /** The spec for a `team:<core>@<layer>` name, or null if it isn't a fair table bot. */
 export function teamSpec(key: string): TeamSpec | null {
@@ -229,4 +121,28 @@ export function deleteTeamBot(id: string, now = Date.now()): void {
 /** Days left before a saved combination is forgotten. */
 export function daysLeft(bot: SavedTeamBot, now = Date.now()): number {
   return Math.max(0, Math.ceil((bot.at + TEAM_BOTS_KEEP_MS - now) / (24 * 3600 * 1000)));
+}
+
+// --- Elo: every combination rated in 2 v 2 and 3 v 3 (`pnpm lab team roster`) --------------
+
+type Rated = { elo: number; error: number; tier: Tier };
+const RATINGS = teamRoster as unknown as Record<"parejas" | "redonda", Record<string, Rated>>;
+
+/** A combination's Elo and tier in a team format (anchored on random cards = 1000), if rated. */
+export function teamRating(key: string, format: "parejas" | "redonda"): Rated | null {
+  return RATINGS[format]?.[key] ?? null;
+}
+
+/** The team bots a table offers in its grid: per style, its strongest seña layer and playing
+ * alone; strongest first. */
+export function teamPicks(format: "parejas" | "redonda"): { key: string; rated: Rated }[] {
+  const picks = TEAM_CORES.flatMap((c) => {
+    const layers = TEAM_LAYERS.map((l) => teamKey(c.key, l.key))
+      .map((key) => ({ key, rated: teamRating(key, format) }))
+      .filter((x): x is { key: string; rated: Rated } => x.rated !== null)
+      .sort((a, b) => b.rated.elo - a.rated.elo);
+    const alone = layers.find((x) => x.key.endsWith("@alone"));
+    return [...new Set([layers[0], alone])].filter((x) => x !== undefined);
+  });
+  return picks.sort((a, b) => b.rated.elo - a.rated.elo);
 }

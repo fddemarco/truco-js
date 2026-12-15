@@ -56,6 +56,7 @@ import {
   TABLE,
   TEAM_BOTS,
   teamElo,
+  teamRoster,
 } from "./team.ts";
 import { Net } from "../bots/rl.ts";
 import {
@@ -524,6 +525,30 @@ async function main(): Promise<void> {
             ),
             `# Team bot ratings\n\n${text}\n`,
           );
+      } else if (pos[0] === "roster") {
+        // Every team bot the table offers, rated in 2 v 2 and 3 v 3: teamRoster.json, read
+        // by the setup page (`teams.ts`).
+        const out: Record<string, unknown> = { units, seed };
+        const lines: string[] = [];
+        for (const [format, n] of [
+          ["parejas", 4],
+          ["redonda", 6],
+        ] as const) {
+          const r = teamRoster(n, units, seed);
+          out[format] = r;
+          const top = Object.entries(r).sort((a, b) => b[1].elo - a[1].elo);
+          lines.push(
+            `${format}: ${top
+              .slice(0, 5)
+              .map(([k, v]) => `${k} ${v.elo}`)
+              .join(", ")} ... ${top.at(-1)![0]} ${top.at(-1)![1].elo}`,
+          );
+        }
+        writeFileSync(
+          new URL("../teamRoster.json", import.meta.url),
+          `${JSON.stringify(out, null, 2)}\n`,
+        );
+        text = lines.join("\n");
       } else if (pos[0] === "gap") {
         // How far each seña layer gets toward the clique oracle (`--layers a,b --core c`).
         const pool = (

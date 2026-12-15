@@ -1,11 +1,10 @@
 # Hand state machine
 
-Before this refactor, `Contest` (`backend/app/truco/hand.py`) derives its state from flags (`finished`,
-`declaration`, `pending` + `_blocking()`, `turn`, `claims_open`, `_undo`, `forfeited_to`,
-`annulled`), and the legal moves are rebuilt from those flags twice (`_strict_actions`,
-`_interactive_actions`). Now `Contest.phase` is stored, transitions go through `_enter` /
-`_settle_cantos`, and `actions_for(seat)` dispatches to one `_moves_<phase>` method shared by
-both modes. `tests/truco/test_phases.py` pins the table below.
+`Contest` (`backend/app/truco/hand.py`), one mano redonda or one duelo de pica-pica, stores its
+`phase`. Transitions go through `_enter` / `_settle_cantos`, and `actions_for(seat)` dispatches
+to one `_moves_<phase>` method shared by both rule modes. `tests/truco/test_phases.py` pins the
+table below. The API exposes the phase as `GameView.phase`, and the UI prompt and the bots read
+it instead of re-deriving it from `actions`.
 
 ## States of one contest (mano redonda or one duelo)
 
@@ -25,16 +24,3 @@ contest at once (11.10); a team leaving entirely folds pending cantos (8.5).
   concede (mazo, 15.5); reclamos on duelo i stay open until duelo i+1 starts (15.9).
 - `Match`: `DEALING` → `IN_HAND` → `CLAIMS_OPEN` (interactive, until the next deal) →
   `DEALING` …, or `OVER` (sporting or administrative result) → `HOMOLOGATED`.
-- `GameSession` / UI prompt (`frontend/src/lib/game.ts` `prompt`) should read the phase
-  instead of re-deriving it from `actions`.
-
-## Status
-
-1. Done: `Phase` enum, table tests for both modes (`tests/truco/test_phases.py`).
-2. Done: `_moves_playing`, `_moves_answering`, `_moves_declaring` (+ `_answers`, `_pardon`,
-   `_anytime`), mode differences as explicit branches.
-3. Done: `phase` is stored; `_enter(phase)` replaces `finished` / `declaration` / `_blocking()`
-   checks (`finished` is now a property).
-4. Done: `PicaPicaHand.phase` (the current duelo's), derived from its few flags, which are
-   simple enough not to need explicit transitions. `GameView` carries `phase`; the UI prompt
-   and the bot read it.

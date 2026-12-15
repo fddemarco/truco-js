@@ -62,6 +62,7 @@ DATABASE_URL='<the pooled URL>' make win-rates   # about 10 minutes; replaces th
    - With the Vercel CLI: `vercel deploy` makes a preview, and `vercel deploy --prod` deploys production. `vercel dev` runs both services together locally.
 4. **Check it:**
    - `https://<deployment>/api/health` returns `{"status": "ok"}`.
+   - `https://<deployment>/api/docs` shows the API's Swagger UI (see [api.md](api.md)).
    - Opening the site shows the password screen.
    - After the password, create a game against bots.
 
