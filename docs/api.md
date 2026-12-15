@@ -41,7 +41,7 @@ Game terms stay in Spanish in the API as they do in the UI: action kinds are the
   - `X-Seat-Token` comes from joining a seat. It shows that seat's cards and legal moves, and every move needs it.
   - `X-Host-Token` comes from creating a game, and frees a seat whose player lost their token.
   - `X-Bot-Token` comes from saving a bot, and changes or deletes that bot.
-- **The table is polled.** The API is stateless (serverless on Vercel), so nothing happens between requests and nothing is pushed. Clients read `GET /api/games/{id}` about once a second. Between manos, the view has `deal_at` (epoch ms), and the first request after that time deals. The `cutter` may deal sooner with `POST /api/games/{id}/deal`.
+- **The table is polled.** The API is stateless (serverless on Vercel), so nothing happens between requests and nothing is pushed. Clients read `GET /api/games/{id}` about once a second. Between manos, the view has `deal_at` (epoch ms), and the first request after that time deals. Nobody cuts: the wait is 3 s after a mano in strict mode and 6 s in interactive mode (so a reclamo still has time).
 - **The view is per seat.** `my_cards`, `my_tanto` and `actions` (your legal moves right now) appear only with your seat token. Everything else is the table as anyone sees it. Send an entry of `actions` back as it is to make that move.
 - **Bots** (presets and saved bots) play by themselves on the server, right after each human move. Client-side bots (`kind: "client_bot"`) are played by the host's browser through `/api/games/{id}/bot`.
 
@@ -69,8 +69,7 @@ curl -s -c $JAR -b $JAR -X POST $API/games/$GAME/join -H 'content-type: applicat
 # {"seat":0,"token":"MbSmS7..."}
 TOKEN=MbSmS7...
 
-# 3. Look at the table. The first mano is dealt 2 s after the start when a bot cuts
-#    (10 s when you do: deal now with POST $API/games/$GAME/deal and '{}').
+# 3. Look at the table. The first mano is dealt 3 s after the start (6 s in interactive mode).
 curl -s -b $JAR $API/games/$GAME -H "X-Seat-Token: $TOKEN"
 ```
 
@@ -191,7 +190,6 @@ Every route except `health` and `access` needs the access cookie when the server
 | `POST /api/games/{id}/join` | | `{"seat": 0, "name": "...", "character": "roca"}` (name and character optional) | `{seat, token}` |
 | `GET /api/games/{id}?look=&since=` | `X-Seat-Token` (optional: without it you are a spectator) | | the view (`GameView`) |
 | `POST /api/games/{id}/act` | `X-Seat-Token` | `{"action": {...}, "look": 2, "since": 14}` | the view |
-| `POST /api/games/{id}/deal` | `X-Seat-Token` (the cutter's) | `{}` (or `look`, `since`) | the view, with the next mano dealt |
 | `POST /api/games/{id}/sena` | `X-Seat-Token` | `{"sena", "spot", "duration_ms", "target"}` | the view |
 | `POST /api/games/{id}/seats/{seat}/reset` | `X-Host-Token` | | the view. The seat's token stops working and the seat can be joined again |
 | `GET /api/games/{id}/bot` | `X-Seat-Token` (a client bot's) | | `BotState`: the bot's cards and every move, in the sim's integer codes |
@@ -238,7 +236,7 @@ The body is `{"detail": "..."}`, and the UI shows `detail`.
 |---|---|
 | 400 | A move that isn't legal now (`... is not legal for seat 0 now`), or a seña the mode or format doesn't allow |
 | 401 | `access_required` (no access cookie) or `wrong_password` |
-| 403 | An unknown seat, host or bot token, or a cut by a player who isn't the cutter |
+| 403 | An unknown seat, host or bot token |
 | 404 | Unknown game (finished and idle games are swept) or unknown bot |
 | 409 | A seat that is taken or doesn't exist, a bot name in use, or a save that lost a race three times |
 | 422 | A body that doesn't validate, a missing token header, or seats that don't fit the format |

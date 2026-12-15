@@ -76,7 +76,6 @@ def build_view(game: "GameSession", me: int | None, look: int | None, now: int) 
         to_act=hand.to_act if hand else None,
         can_deal=game.started and hand is None and not m.finished,
         deal_at=game.deal_at,
-        cutter=game.cutter if game.deal_at is not None else None,
         result=ResultView(kind=m.result.kind, winner=m.result.winner) if m.result else None,
         events=game.events[-MAX_EVENTS:],
         me=me,

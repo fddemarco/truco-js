@@ -541,7 +541,7 @@ def test_each_deal_says_its_modality(client):
     assert (deals[-1]["hand_kind"] == "pica_pica") == (v["duel"] is not None)
 
 
-# --- online play: tokens, the cut, the host, the deal on polls ------------------------------
+# --- online play: tokens, the host, the deal on polls ------------------------------
 
 
 def test_moves_need_the_seat_token_header(client):
@@ -553,17 +553,13 @@ def test_moves_need_the_seat_token_header(client):
     assert bad.status_code == 403
 
 
-def test_only_the_cutter_cuts(client):
+def test_nobody_cuts_the_deal(client):
     game = create(client, [HUMAN] * 6)
     tokens = [join(client, game, s) for s in range(6)]
     v = view(client, game)
-    cutter = v["cutter"]
-    assert v["deal_at"] > v["server_ms"]
-    other = (cutter + 1) % 6
-    assert post(client, game, "deal", tokens[other]).status_code == 403
-    res = client.post(f"/api/games/{game}/deal", headers=h(tokens[cutter]), json={"look": None})
-    assert res.status_code == 200, res.text
-    assert res.json()["phase"] == "playing" and res.json()["deal_at"] is None
+    assert v["deal_at"] > v["server_ms"] and "cutter" not in v
+    res = client.post(f"/api/games/{game}/deal", headers=h(tokens[0]), json={"look": None})
+    assert res.status_code in (404, 405)
 
 
 def test_the_host_resets_a_seat_and_it_can_be_joined_again(client):
@@ -615,7 +611,6 @@ def test_pica_pica_partido_one_against_one_in_both_modes(client):
         token = join(client, game, 0)
         v = my_turn(client, game, token)
         assert v["format"] == "pica_pica" and len(v["seats"]) == 2
-        assert v["cutter"] is None or v["cutter"] in (0, 1)
         kinds = {a["kind"] for a in v["actions"]}
         assert "nos_vamos_al_mazo" not in kinds and "sena" not in kinds
         end = play_until_the_end(client, game, token)
@@ -661,7 +656,6 @@ def test_parejas_partido_two_against_two_in_both_modes(client):
         v = my_turn(client, game, token)
         assert v["format"] == "parejas" and len(v["seats"]) == 4
         assert [s["team"] for s in v["seats"]] == [0, 1, 0, 1]
-        assert v["cutter"] is None or v["cutter"] in range(4)
         kinds = {a["kind"] for a in v["actions"]}
         # Interactive: the first turn can be an envido declaration the bots started (11.4),
         # where nobody can leave the mano.
