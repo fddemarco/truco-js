@@ -77,6 +77,7 @@ function makeView(overrides: Partial<GameView> = {}): GameView {
       },
     ],
     senas: [],
+    looks: [],
     me: 0,
     my_tanto: null,
     my_cards: [
@@ -257,6 +258,32 @@ describe("GameTable", () => {
     expect(screen.getByTestId("badge-5").dataset.look).toBe("dim");
     expect(screen.getByTestId("badge-0").dataset.look).toBe("focus");
     expect(avatar(1)).toBe(avatarSrc(characterFor(1)));
+  });
+
+  it("shows where the player across in focus is looking, among the viewer's side", async () => {
+    // Seat 0's side, left to right: 0, 1, 2 (teams blue, red, blue). Across: 5, 4, 3.
+    const looks = [5, null, null, 2, null, 0];
+    setup(makeView({ mode: "interactive", looks }));
+    const gaze = () => screen.queryByTestId("gaze");
+    expect(within(screen.getByTestId("seat-5")).getByTestId("gaze")).toBeTruthy();
+    expect(gaze()?.dataset.target).toBe("0");
+    expect(gaze()?.getAttribute("aria-label")).toBe("P5 te mira a vos");
+    const dots = [...gaze()!.querySelectorAll("[data-seat]")] as HTMLElement[];
+    expect(dots.map((d) => d.dataset.seat)).toEqual(["0", "1", "2"]);
+    expect(dots.map((d) => d.className.includes("bg-rose"))).toEqual([false, true, false]);
+    expect(dots[0].className).toContain("ring-emerald");
+    expect(dots[1].className).not.toContain("ring-emerald");
+
+    // Only the player in focus shows it: turning to 4 (no look known) shows none.
+    await fireEvent.keyDown(window, { key: "ArrowRight", code: "ArrowRight" });
+    expect(gaze()).toBeNull();
+    await fireEvent.keyDown(window, { key: "ArrowRight", code: "ArrowRight" });
+    expect(within(screen.getByTestId("seat-3")).getByTestId("gaze").dataset.target).toBe("2");
+  });
+
+  it("shows no gaze without looks (strict mode)", () => {
+    setup(makeView());
+    expect(screen.queryByTestId("gaze")).toBeNull();
   });
 
   it("keeps every played card on its owner's stack", () => {

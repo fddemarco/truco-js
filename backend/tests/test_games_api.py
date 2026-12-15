@@ -261,6 +261,44 @@ def test_a_seat_only_sees_the_senas_of_the_player_across_it_looks_at(client):
     assert {1, 4} <= {s["seat"] for s in view(client, game)["senas"]}  # spectators see all
 
 
+def test_the_table_sees_where_each_human_is_looking(client):
+    # 14.4: señas are made face to face, so in interactive mode every seat sees which player
+    # across each human is looking at, to know who can see their señas.
+    game = create(client, [HUMAN, HUMAN, BOT, BOT, HUMAN, BOT], mode="interactive")
+    tokens = {s: join(client, game, s) for s in (0, 1, 4)}
+    assert view(client, game)["looks"] == [None] * 6  # nobody has looked yet
+
+    def look(seat, at):
+        res = client.get(f"/api/games/{game}", headers=h(tokens[seat]), params={"look": at})
+        return res.json()["looks"]
+
+    assert look(0, 4)[0] == 4
+    assert look(1, 3)[:2] == [4, 3]
+    assert look(0, 1)[0] == 4  # beside, not across: the look stays
+    seen = look(4, 0)
+    assert seen == [4, 3, None, None, 0, None]  # bots look nowhere
+    assert view(client, game, tokens[1])["looks"] == seen  # kept between requests
+    assert view(client, game)["looks"] == seen  # spectators see it too
+    # Acting carries the look as well.
+    sena = {"sena": "sena_05", "spot": "labio_inferior", "duration_ms": 500, "look": 5}
+    deal(client, game, tokens[0])
+    client.post(f"/api/games/{game}/sena", headers=h(tokens[0]), json=sena)
+    assert view(client, game)["looks"][0] == 5
+
+
+def test_strict_and_one_against_one_tables_show_no_looks(client):
+    strict = create(client, [HUMAN] + [BOT] * 5)
+    token = join(client, strict, 0)
+    res = client.get(f"/api/games/{strict}", headers=h(token), params={"look": 4})
+    assert res.json()["looks"] == []
+    duel = client.post(
+        "/api/games", json={"mode": "interactive", "format": "pica_pica", "seats": [HUMAN, BOT]}
+    ).json()["id"]
+    token = join(client, duel, 0)
+    res = client.get(f"/api/games/{duel}", headers=h(token), params={"look": 1})
+    assert res.json()["looks"] == []
+
+
 def test_played_cards_stay_on_the_table_per_seat(client):
     game = create(client, [HUMAN] + [BOT] * 5)
     token = join(client, game, 0)

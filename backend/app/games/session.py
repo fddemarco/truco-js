@@ -36,7 +36,7 @@ from app.truco.hand import Action, ActionKind, Contest, IllegalAction, PicaPicaH
 from app.truco.match import Match, MatchError, MatchResult
 from app.truco.rounds import round_winner
 from app.truco.signals import BodySpot, Sena, SenaEvent
-from app.truco.table import team_of
+from app.truco.table import seats_across, team_of
 
 log = structlog.get_logger("game")
 
@@ -77,6 +77,9 @@ class Seat:
     client_bot: str | None = None
     last_seen_ms: int = 0  # the seat's last view or move (presence)
     marker: Marker | None = None  # a bot's badge (games saved before it have none)
+    # Interactive: the player across this human's camera is on, as their last request said,
+    # so the players they look at can tell (games saved before it have none).
+    look: int | None = None
 
     @property
     def joined(self) -> bool:
@@ -224,7 +227,7 @@ class GameSession:
         self, token: str, action: Action, look: int | None = None, since: int | None = None
     ) -> GameView:
         with self.lock:
-            seat = self._seen(token)
+            seat = self._seen(token, look)
             if not self.started:
                 raise GameError("waiting for players")
             self._apply(seat, action)
@@ -255,7 +258,7 @@ class GameSession:
         since: int | None = None,
     ) -> GameView:
         with self.lock:
-            seat = self._seen(token)
+            seat = self._seen(token, look)
             warnings = list(self.match.warnings)
             try:
                 event = SenaEvent(seat, sena, spot, now_ms(), duration_ms, target)
@@ -374,7 +377,7 @@ class GameSession:
         The view carries the steps after `since` (see `views.steps_for`).
         """
         with self.lock:
-            me = self._seen(token) if token else None
+            me = self._seen(token, look) if token else None
             return self._view(me, look, since)
 
     # --- what's on the table ------------------------------------------------------------
@@ -413,9 +416,11 @@ class GameSession:
 
     # --- internals ------------------------------------------------------------------
 
-    def _seen(self, token: str) -> int:
+    def _seen(self, token: str, look: int | None = None) -> int:
         seat = self.seat_for(token)
         self.seats[seat].last_seen_ms = now_ms()
+        if look is not None and look in seats_across(seat, len(self.seats)):
+            self.seats[seat].look = look
         return seat
 
     def _view(self, me: int | None, look: int | None, since: int | None) -> GameView:
@@ -450,6 +455,7 @@ class GameSession:
         for me in viewers:
             view = build_view(self, me, None, now)
             view.senas = []  # señas are live, not part of a step
+            view.looks = []  # and so are looks
             views[me] = view
         self.steps.append(Step(self._next_step, seat, events, views))
         self._next_step += 1

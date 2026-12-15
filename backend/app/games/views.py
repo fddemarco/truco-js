@@ -21,6 +21,7 @@ from app.games.schemas import (
 )
 from app.games.stats import facts
 from app.truco.cards import Card, Suit
+from app.truco.config import RuleMode
 from app.truco.envido import tanto
 from app.truco.hand import Action, Contest
 from app.truco.table import across, number_of, seats_across, team_of
@@ -82,6 +83,8 @@ def build_view(game: "GameSession", me: int | None, look: int | None, now: int) 
     )
     if contest is not None:
         fill_contest(view, contest, live_senas=hand is not None, now=now)
+    if game.config.mode == RuleMode.INTERACTIVE and len(game.seats) > 2:
+        view.looks = [s.look if s.kind == "human" else None for s in game.seats]
     if m.result is not None:
         view.stats = [
             StatView(

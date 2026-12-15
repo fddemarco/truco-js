@@ -10,6 +10,8 @@ serve the same table.
   against the table as it is then), up to `SAVE_ATTEMPTS` times.
 - There is no clock: the table deals when a request (clients poll) finds `deal_at` passed.
 - A seat's presence stamp only costs a write once it moved `PRESENCE_SAVE_MS`.
+- A seat turning to another player (`look`) costs a write: the table shows where each
+  player is looking.
 - Idle and finished games are swept when a game is created (`sweep`); past `MAX_LIVE_GAMES`
   unfinished ones, no game is created (`Full`).
 
@@ -54,11 +56,14 @@ class _Loaded:
     version: int  # the game's, as loaded
     next_step: int  # steps from here on are new
     seen: list[int]  # each seat's presence stamp, as loaded
+    looks: list[int | None]  # each seat's look, as loaded
 
     def dirty(self) -> bool:
         game = self.game
         if game.version != self.version or game.next_step != self.next_step:
             return True
+        if [s.look for s in game.seats] != self.looks:
+            return True  # someone turned to another player (shown to the table)
         return any(
             s.last_seen_ms - before >= PRESENCE_SAVE_MS
             for s, before in zip(game.seats, self.seen, strict=True)
@@ -147,6 +152,7 @@ def _load(db: Session, game_id: str, since: int | None) -> _Loaded | None:
         version=game.version,
         next_step=game.next_step,
         seen=[s.last_seen_ms for s in game.seats],
+        looks=[s.look for s in game.seats],
     )
 
 

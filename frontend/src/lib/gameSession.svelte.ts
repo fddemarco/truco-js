@@ -83,7 +83,7 @@ export class TableSession {
   // While beats play nothing can be done, and señas stay live.
   display = $derived(
     this.view && this.busy && this.latest
-      ? { ...this.view, senas: this.latest.senas, actions: [] }
+      ? { ...this.view, senas: this.latest.senas, looks: this.latest.looks, actions: [] }
       : this.view,
   );
   openSeats = $derived(this.view?.seats.filter((s) => s.kind === "human" && !s.joined) ?? []);
@@ -252,7 +252,7 @@ export class TableSession {
     if (!isNewer(latest, next)) {
       // Same version: only señas may have changed. Older: a stale response, dropped.
       if (latest && next.version === latest.version) {
-        this.latest = { ...latest, senas: next.senas };
+        this.latest = { ...latest, senas: next.senas, looks: next.looks };
         if (!this.queue.busy) this.settle(this.latest);
         void this.driveBots(next); // a bot move that didn't get through: try again
       } else
