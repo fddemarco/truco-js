@@ -6,16 +6,16 @@ A truco tournament webapp with an RL-powered bot. You can play one against one, 
 
 ## Documentation
 
-| I want to... | Read |
-|---|---|
-| Run it on my machine | [Quick start](#quick-start) below |
-| Call or test the API (cantos, señas, games, bots) | [docs/api.md](docs/api.md), or the live Swagger UI at `/api/docs` |
-| Try voice cantos or camera señas | Ajustes > Voz y cámara (opt-in, local only); the lab pages in [docs/experiments.md](docs/experiments.md) (`/lab/voz`, `/lab/senas`) |
-| Deploy it (Vercel + Neon, migrations) | [docs/deployment.md](docs/deployment.md) |
-| Understand how the code fits together | [Architecture](#architecture) below, then [backend/CLAUDE.md](backend/CLAUDE.md) and [frontend/CLAUDE.md](frontend/CLAUDE.md) |
-| Know the rules the engine implements | [docs/reglamento-truco-sepica.md](docs/reglamento-truco-sepica.md) (Spanish, the spec) and [docs/state-machine.md](docs/state-machine.md) (who may act in each phase of a mano) |
-| Improve the bots | [docs/experiments.md](docs/experiments.md#offline-tools) and the `bot-lab` skill |
-| Make or change art (avatars, señas, cards) | [docs/art-prompts.md](docs/art-prompts.md) |
+| I want to...                                      | Read                                                                                                                                                                            |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Run it on my machine                              | [Quick start](#quick-start) below                                                                                                                                               |
+| Call or test the API (cantos, señas, games, bots) | [docs/api.md](docs/api.md), or the live Swagger UI at `/api/docs`                                                                                                               |
+| Try voice cantos or camera señas                  | Ajustes > Voz y cámara (opt-in, local only); the lab pages in [docs/experiments.md](docs/experiments.md) (`/lab/voz`, `/lab/senas`)                                             |
+| Deploy it (Vercel + Neon, migrations)             | [docs/deployment.md](docs/deployment.md)                                                                                                                                        |
+| Understand how the code fits together             | [Architecture](#architecture) below, then [backend/CLAUDE.md](backend/CLAUDE.md) and [frontend/CLAUDE.md](frontend/CLAUDE.md)                                                   |
+| Know the rules the engine implements              | [docs/reglamento-truco-sepica.md](docs/reglamento-truco-sepica.md) (Spanish, the spec) and [docs/state-machine.md](docs/state-machine.md) (who may act in each phase of a mano) |
+| Improve the bots                                  | [docs/experiments.md](docs/experiments.md#offline-tools) and the `bot-lab` skill                                                                                                |
+| Make or change art (avatars, señas, cards)        | [docs/art-prompts.md](docs/art-prompts.md)                                                                                                                                      |
 
 ## Quick start
 
@@ -26,15 +26,16 @@ make install
 make dev
 ```
 
-| What | URL |
-|---|---|
-| The app | http://localhost:5173 |
+| What                  | URL                                                                                          |
+| --------------------- | -------------------------------------------------------------------------------------------- |
+| The app               | http://localhost:5173                                                                        |
 | API docs (Swagger UI) | http://localhost:8000/api/docs (also through the app's port: http://localhost:5173/api/docs) |
-| Health check | http://localhost:8000/api/health |
+| Health check          | http://localhost:8000/api/health                                                             |
 
 Locally there is no password, the database is SQLite in `data/app.sqlite` (created and migrated on first use), and logs go to `data/logs/app.jsonl`. Settings are environment variables, documented in [.env.example](.env.example).
 
 - **Play online on your network:** `HOST=0.0.0.0 make dev`, then share `http://<this machine>:5173`.
+- **Offline games:** a game where you're the only human (or everyone plays on this device) runs in the browser, with no server or database, and keeps working without a connection once the page has loaded. `pnpm dev`/`pnpm build` fetch what it needs (Pyodide and pydantic) into `frontend/static/pyodide/`.
 - **Voice cantos lab:** run `cd frontend && pnpm vosk-model` once to fetch the speech model.
 - **Start over:** `make clean` deletes `data/` (the database, running games and logs).
 

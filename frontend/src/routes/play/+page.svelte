@@ -5,6 +5,7 @@
   import {
     api,
     errorMessage,
+    offline,
     type BotConfig,
     type BotPreset,
     type Format,
@@ -35,6 +36,7 @@
   } from "$lib/bots/teams";
   import { drawTeamNames, pruneGames, saveHost, saveHostedBots } from "$lib/game";
   import { joinSeat } from "$lib/gameSession.svelte";
+  import { localGamesAvailable } from "$lib/local/server";
   import { i18n, t, type MessageKey } from "$lib/i18n.svelte";
   import { profile, updateProfile } from "$lib/profile.svelte";
   import { scoringSetup } from "$lib/scoring";
@@ -115,7 +117,8 @@
     seated.flatMap((r, j) => (j !== i && r.character ? [r.character] : []));
 
   async function loadSaved() {
-    saved = (await api.GET("/api/bots")).data ?? [];
+    // Offline, no saved bots: the presets and the browser's bots still play.
+    saved = (await api.GET("/api/bots").catch(() => null))?.data ?? [];
     // A deleted saved bot can't stay on a seat: back to the default preset.
     for (const row of rows)
       if (row.bot.startsWith("saved:") && !saved.some((b) => `saved:${b.id}` === row.bot))
@@ -123,14 +126,17 @@
   }
 
   onMount(async () => {
+    // Offline, the presets and canto points come from the offline table ($lib/api/client).
     const [p, sc] = await Promise.all([
-      api.GET("/api/bots/presets"),
-      api.GET("/api/games/scoring"),
+      api.GET("/api/bots/presets").catch(() => null),
+      api.GET("/api/games/scoring").catch(() => null),
       loadSaved(),
     ]);
     loadTeam();
-    presets = p.data ?? [];
-    scoringInfo = sc.data ?? null;
+    // Start the offline table's engine now, so the first game doesn't wait for it.
+    void localGamesAvailable();
+    presets = p?.data ?? [];
+    scoringInfo = sc?.data ?? null;
   });
 
   // The seats of this format: all six, the first four two against two, or the first two.
@@ -372,6 +378,19 @@
     return { kind: "bot", name: row.name, character, ...none, bot_preset: preset };
   }
 
+  // Everyone who plays is on this device (local multiplayer, or one human against bots).
+  const allHere = $derived(where === "local" || humans.length === 1);
+
+  /** The saved bots seated, for an offline game (the server can't be asked for them). */
+  function savedBots(): Record<number, Omit<BotConfig, "id">> {
+    const ids = new Set(
+      seated.flatMap((r) => (r.kind === "bot" && r.bot.startsWith("saved:") ? [r.bot] : [])),
+    );
+    return Object.fromEntries(
+      saved.filter((b) => ids.has(`saved:${b.id}`)).map(({ id, ...bot }) => [id, bot] as const),
+    );
+  }
+
   async function start() {
     if (!humans.length) {
       error = t("play.needHuman");
@@ -382,18 +401,25 @@
     busy = true;
     error = null;
     const names = teamNames.map((n) => n.trim());
-    const created = await api.POST("/api/games", {
-      body: {
-        mode,
-        format,
-        seats: seated.map(setup),
-        team_names: names.every(Boolean) ? names : null,
-        scoring: scoringSetup(profile.scoring),
-        speed: profile.speed,
-      },
-    });
-    if (created.error || !created.data) {
-      error = errorMessage(created.error);
+    const body = {
+      mode,
+      format,
+      seats: seated.map(setup),
+      team_names: names.every(Boolean) ? names : null,
+      scoring: scoringSetup(profile.scoring),
+      speed: profile.speed,
+    };
+    // Every human on this device: the game runs in this browser, offline. Online games, or
+    // a browser that can't, go through the server.
+    let created = null;
+    if (allHere && (await localGamesAvailable())) {
+      const withBots = { ...body, saved_bots: savedBots() } as typeof body;
+      created = await api.POST("/api/games", { body: withBots, ...offline }).catch(() => null);
+      if (created?.error) created = null;
+    }
+    created ??= await api.POST("/api/games", { body }).catch(() => null);
+    if (!created || created.error || !created.data) {
+      error = created ? errorMessage(created.error) : t("play.noServer");
       busy = false;
       return;
     }

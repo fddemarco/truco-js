@@ -5,8 +5,8 @@
   "type": "module",
   "packageManager": "pnpm@12.15.0",
   "scripts": {
-    "dev": "vite dev",
-    "build": "vite build",
+    "dev": "node scripts/pyodide.mjs && vite dev",
+    "build": "node scripts/pyodide.mjs && vite build",
     "preview": "vite preview",
     "prepare": "svelte-kit sync || echo ''",
     "test": "vitest run",
@@ -18,12 +18,14 @@
     "gen-api": "openapi-typescript openapi.json --default-non-nullable false -o src/lib/api/schema.d.ts && prettier --write src/lib/api/schema.d.ts",
     "lab:bench": "node src/lib/bots/lab/bench.ts",
     "lab": "node src/lib/bots/lab/cli.ts",
-    "vosk-model": "node scripts/vosk-model.mjs"
+    "vosk-model": "node scripts/vosk-model.mjs",
+    "pyodide": "node scripts/pyodide.mjs"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^1.4.0",
     "marked": "^18.1.3",
     "openapi-fetch": "^0.14.1",
+    "pyodide": "314.0.8",
     "vosk-browser": "^0.0.8"
   },
   "devDependencies": {

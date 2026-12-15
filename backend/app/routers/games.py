@@ -4,41 +4,27 @@ from typing import Annotated
 from fastapi import APIRouter, Body, Depends, Header, HTTPException, Path
 from sqlmodel import Session
 
-from app.bots.settings import PRESETS, BotSettings
+from app.bots.settings import BotSettings
 from app.db import get_session
-from app.games import registry
-from app.games.characters import CHARACTER_NAMES, Character, Marker, assign_characters
+from app.games import registry, setup
+from app.games.characters import Character, Marker
 from app.games.examples import ACT_EXAMPLES, CREATE_EXAMPLES, JOIN_EXAMPLES, SENA_EXAMPLES
 from app.games.schemas import (
     ActRequest,
     BotMove,
     BotState,
-    ChainInfo,
     GameCreate,
     GameCreated,
     GameView,
     Joined,
     JoinRequest,
     ScoringInfo,
-    ScoringSetup,
-    SeatSetup,
     SenaRequest,
 )
-from app.games.session import Conflict, Forbidden, GameError, GameSession, NotFound, Seat
+from app.games.session import Conflict, Forbidden, GameError, GameSession, NotFound
 from app.games.views import to_action
 from app.models import BotConfig
 from app.ratelimit import rate_limited
-from app.truco.config import GameConfig
-from app.truco.envido import EnvidoCall
-from app.truco.scoring import (
-    REGLAMENTO,
-    ChainPoints,
-    Scoring,
-    ScoringError,
-    envido_chains,
-    truco_chains,
-)
-from app.truco.truco import TrucoCall
 
 router = APIRouter(prefix="/games", tags=["games"])
 
@@ -48,22 +34,19 @@ HostToken = Annotated[str, Header(alias="X-Host-Token")]
 SEAT = Path(ge=0, le=5)
 
 
-def _bot(
-    setup: SeatSetup, session: Session
-) -> tuple[str | None, Character | None, BotSettings, Marker | None]:
-    """A saved bot keeps its name, character and marker; a preset plays as its seat's
-    character."""
-    if setup.bot_id is not None:
-        saved = session.get(BotConfig, setup.bot_id)
+def _saved_bot(session: Session) -> setup.SavedBotLookup:
+    def lookup(bot_id: int) -> setup.SavedBot | None:
+        saved = session.get(BotConfig, bot_id)
         if saved is None:
-            raise HTTPException(422, f"Saved bot {setup.bot_id} not found")
-        character = Character(saved.character) if saved.character else None
-        marker = Marker(saved.marker) if saved.marker else None
-        return saved.name, character, BotSettings.model_validate(saved.settings), marker
-    preset = next((p for p in PRESETS if p.key == (setup.bot_preset or PRESETS[0].key)), None)
-    if preset is None:
-        raise HTTPException(422, f"Unknown bot preset {setup.bot_preset!r}")
-    return None, None, preset.settings, None
+            return None
+        return setup.SavedBot(
+            name=saved.name,
+            character=Character(saved.character) if saved.character else None,
+            settings=BotSettings.model_validate(saved.settings),
+            marker=Marker(saved.marker) if saved.marker else None,
+        )
+
+    return lookup
 
 
 def _run[T](game_id: str, fn: Callable[[GameSession], T], since: int | None = None) -> T:
@@ -81,49 +64,11 @@ def _run[T](game_id: str, fn: Callable[[GameSession], T], since: int | None = No
         raise HTTPException(400, str(e)) from e
 
 
-def _scoring(setup: ScoringSetup | None) -> Scoring:
-    if setup is None:
-        return REGLAMENTO
-    try:
-        return Scoring.build(
-            setup.target,
-            [(c.chain, ChainPoints(c.quiero, c.no_quiero)) for c in setup.chains],
-        )
-    except ScoringError as e:
-        raise HTTPException(422, str(e)) from e
-
-
 @router.get("/scoring", summary="Canto points (defaults)")
 def scoring_info() -> ScoringInfo:
     """The canto chains a game can give points to, with the reglamento's points (the
     defaults). Send changed ones as `scoring` when creating a game."""
-    chains = []
-    for chain in envido_chains():
-        calls = [EnvidoCall(c) for c in chain]
-        falta = calls[-1] == EnvidoCall.FALTA_ENVIDO
-        quiero = (
-            None
-            if falta
-            else REGLAMENTO.envido_points(calls, True, pica_pica=False, scores=(0, 0), winner=0)
-        )
-        no_quiero = REGLAMENTO.envido_points(calls, False, pica_pica=False, scores=(0, 0), winner=0)
-        chains.append(
-            ChainInfo(family="envido", chain=list(chain), quiero=quiero, no_quiero=no_quiero)
-        )
-    for chain in truco_chains():
-        calls = [TrucoCall(c) for c in chain]
-        chains.append(
-            ChainInfo(
-                family="truco",
-                chain=list(chain),
-                quiero=REGLAMENTO.truco_quiero(calls),
-                no_quiero=REGLAMENTO.truco_no_quiero(calls, calls[:-1]),
-            )
-        )
-    return ScoringInfo(
-        target=REGLAMENTO.target,
-        chains=chains,
-    )
+    return setup.scoring_info()
 
 
 @router.post(
@@ -141,32 +86,10 @@ def new_game(
     `pica_pica`, 4 for `parejas`, 6 otherwise. Bot seats play themselves; each human seat is
     taken with `POST /{game_id}/join`, and the game starts once all of them are. Keep the
     `host_token`: it frees a seat whose player lost their token."""
-    bots = {i: _bot(s, session) for i, s in enumerate(body.seats) if s.kind == "bot"}
-    for s in body.seats:
-        if s.kind == "client_bot" and not s.client_bot:
-            raise HTTPException(422, "a client_bot seat needs its client_bot name")
-    wanted = [s.character or (bots[i][1] if i in bots else None) for i, s in enumerate(body.seats)]
-    characters = assign_characters(wanted)
-    seats = []
-    for i, setup in enumerate(body.seats):
-        character = characters[i]
-        if i in bots:
-            saved_name, _, settings, saved_marker = bots[i]
-            name = setup.name.strip() or saved_name or CHARACTER_NAMES[character]
-            marker = setup.marker or saved_marker
-            seats.append(Seat("bot", name, character, settings, marker=marker))
-        elif setup.kind == "client_bot":
-            name = setup.name.strip() or CHARACTER_NAMES[character]
-            seats.append(
-                Seat("bot", name, character, client_bot=setup.client_bot, marker=setup.marker)
-            )
-        else:
-            name = setup.name.strip() or f"Jugador {i + 1}"
-            seats.append(Seat("human", name, character))
-    names = (body.team_names[0], body.team_names[1]) if body.team_names else None
     try:
-        config = GameConfig(mode=body.mode, format=body.format, scoring=_scoring(body.scoring))
-        game = registry.create_game(config, seats, names, speed=body.speed)
+        seats = setup.seats(body, _saved_bot(session))
+        config = setup.config(body)
+        game = registry.create_game(config, seats, setup.team_names(body), speed=body.speed)
     except registry.Full as e:
         raise HTTPException(503, str(e)) from e
     except GameError as e:
