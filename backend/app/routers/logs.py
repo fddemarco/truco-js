@@ -49,7 +49,9 @@ class ClientLogBatch(BaseModel):
     entries: list[ClientLogEntry] = Field(max_length=100)
 
 
-@router.post("", status_code=204, dependencies=[rate_limited("logs")])
+@router.post(
+    "", status_code=204, dependencies=[rate_limited("logs")], summary="Send browser log entries"
+)
 def receive_logs(batch: ClientLogBatch) -> Response:
     for e in batch.entries:
         method = {"debug": log.debug, "info": log.info, "warn": log.warning, "error": log.error}

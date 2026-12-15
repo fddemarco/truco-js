@@ -3,6 +3,7 @@
 ```
 app/
   main.py        app factory; routers mounted under /api (the `backend` service on Vercel, see ../vercel.json)
+  openapi.py     the API docs' description and tags; Swagger UI at /api/docs, ReDoc at /api/redoc, schema at /api/openapi.json (under /api: only /api/* reaches the backend)
   config.py      Settings (env / ../.env): DATA_DIR, DATABASE_URL, STATE_KEY, ACCESS_PASSWORD, TRUST_PROXY, CORS_ORIGINS, logging
   access.py      the access gate: one shared password (ACCESS_PASSWORD) → a signed 30-day cookie; `require_access` guards every router but health and access
   db.py          engine (SQLite in DATA_DIR, migrated on first use; or Postgres from DATABASE_URL, never migrated by the app) + migrate (Alembic) + get_session dependency; `python -m app.db migrate|current`
@@ -16,6 +17,7 @@ app/
     views.py       per-seat GameView, steps since `since`, card/action model conversions
     registry.py    running games, stored only in the database: run() loads, deals if due, acts, saves (optimistic, retried); sweep of idle games; MAX_LIVE_GAMES cap
     schemas.py     API models for game setup, actions and views
+    examples.py    request examples for /api/docs (every canto, card, seña; tests/test_openapi.py validates them)
     characters.py  Character (the six avatars) + display names, Marker (30 badges worn over a bot's picture; the frontend draws them), assign_characters (no repeats), team names
     stats.py       PartidoLog (cards dealt + moves) and facts(): the end screen's fun facts
   bots/
@@ -80,6 +82,7 @@ tests/           pytest; the `client` fixture gives a TestClient on a tmp DATA_D
 
 ## Conventions
 - Type every route's return value (`-> TeamRead`). FastAPI derives `response_model` and OpenAPI from it, which feeds the frontend types.
+- Give every route a `summary=` (`tests/test_openapi.py` checks it) and a docstring for anything a caller must know; Swagger UI at `/api/docs` shows both. Keep `docs/api.md`, the people-facing API guide, in sync with route changes.
 - Use sync `def` routes. They run in a threadpool, and database calls block.
 - Errors: `raise HTTPException(status, "message")`. The frontend shows `detail`.
 - New router: create `app/routers/<name>.py` with `router = APIRouter(prefix="/<name>", tags=["<name>"])`, then add it to the tuple in `app/main.py`.
