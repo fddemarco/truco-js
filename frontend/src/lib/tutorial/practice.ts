@@ -36,6 +36,7 @@ export async function startPractice(
       seats: practiceSeats(format, profile.name, profile.character),
       team_names: null,
       scoring: null,
+      speed: profile.speed,
     },
   });
   if (created.error || !created.data) return errorMessage(created.error);

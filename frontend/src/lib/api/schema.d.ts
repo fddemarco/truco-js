@@ -734,6 +734,12 @@ export interface components {
       seats: components["schemas"]["SeatSetup"][];
       /** Team Names */
       team_names?: string[] | null;
+      /**
+       * Speed
+       * @default normal
+       * @enum {string}
+       */
+      speed?: "normal" | "fast" | "instant";
     };
     /** GameCreated */
     GameCreated: {

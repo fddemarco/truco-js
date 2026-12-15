@@ -61,6 +61,11 @@ class ScoringInfo(BaseModel):
     chains: list[ChainInfo]
 
 
+# How fast the table moves on: the wait before each deal (the clients' animations follow each
+# player's own setting).
+GameSpeed = Literal["normal", "fast", "instant"]
+
+
 class GameCreate(BaseModel):
     mode: RuleMode = RuleMode.STRICT
     # reglamento: 3 v 3, redondas and pica-pica; redonda: 3 v 3, no pica-pica;
@@ -70,6 +75,9 @@ class GameCreate(BaseModel):
     seats: list[SeatSetup] = Field(min_length=2, max_length=6)  # 6, 4 for parejas, 2 for pica_pica
     # Team 0, team 1. Default: drawn from a list.
     team_names: list[TeamName] | None = Field(None, min_length=2, max_length=2)
+    # The wait between manos: normal (3 s, 6 s interactive), fast (half) or instant (none
+    # strict; 1.5 s interactive, where reclamos stay open until the next deal (11.7)).
+    speed: GameSpeed = "normal"
 
 
 class GameCreated(BaseModel):

@@ -28,6 +28,7 @@ from sqlalchemy import and_, func, or_, update
 from sqlmodel import Session, col, delete, select
 
 from app.db import get_engine
+from app.games.schemas import GameSpeed
 from app.games.session import Conflict, GameError, GameSession, NotFound, Seat, now_ms
 from app.models import GameRecord, GameStep
 from app.signing import seal, unseal
@@ -65,10 +66,13 @@ class _Loaded:
 
 
 def create_game(
-    config: GameConfig, seats: list[Seat], team_names: tuple[str, str] | None = None
+    config: GameConfig,
+    seats: list[Seat],
+    team_names: tuple[str, str] | None = None,
+    speed: GameSpeed = "normal",
 ) -> GameSession:
     sweep()
-    game = GameSession(secrets.token_urlsafe(6), config, seats, team_names=team_names)
+    game = GameSession(secrets.token_urlsafe(6), config, seats, team_names=team_names, speed=speed)
     with Session(get_engine()) as db:
         live = db.exec(
             select(func.count()).select_from(GameRecord).where(col(GameRecord.finished).is_(False))

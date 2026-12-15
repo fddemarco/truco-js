@@ -2,7 +2,15 @@
   import { onMount } from "svelte";
   import { MediaQuery } from "svelte/reactivity";
   import type { GameAction, GameEvent, GameView } from "$lib/api/client";
-  import { BANNERS, ENVIDO_STAGGER_MS, LEAVE, LOUD, SWEEP_MS, type Beat } from "$lib/animation";
+  import {
+    BANNERS,
+    ENVIDO_STAGGER_MS,
+    LEAVE,
+    LOUD,
+    PACE,
+    SWEEP_MS,
+    type Beat,
+  } from "$lib/animation";
   import { play } from "$lib/audio.svelte";
   import type { BodySpot, Sena } from "$lib/avatar/avatar";
   import { cardName, type Suit } from "$lib/cards";
@@ -346,6 +354,9 @@
   const leaving = $derived(move && move.seat !== null && LEAVE.has(move.kind) ? move : null);
   const dealing = $derived(move?.kind === "reparto" ? move : null);
 
+  // The game speed: beats come scaled from the queue; the CSS animations follow --pace.
+  const pace = $derived(PACE[profile.speed]);
+
   // --- the envido, said out loud ---------------------------------------------------------------
   // Each number (or "son buenas") comes up over its player, ENVIDO_STAGGER_MS after the one
   // before, and stays until the envido is over. The best so far turns gold.
@@ -366,7 +377,7 @@
         lastReveal = Date.now();
         revealed = [...revealed, next.seat];
       },
-      Math.max(0, lastReveal + ENVIDO_STAGGER_MS - Date.now()),
+      Math.max(0, lastReveal + ENVIDO_STAGGER_MS * pace - Date.now()),
     );
     return () => clearTimeout(id);
   });
@@ -602,6 +613,7 @@
     class="scene fixed inset-0 z-50 flex h-[100dvh] flex-col overflow-hidden select-none"
     data-testid="scene"
     data-layout="mobile"
+    style="--pace: {pace}"
   >
     <!-- top bar: menu, score, moves -->
     <div
@@ -828,7 +840,7 @@
             <div
               class="travel deal pointer-events-none absolute z-20"
               style="--x0: {mazo.x}%; --y0: {mazo.y}%; --x1: {to.x}%; --y1: {to.y}%; --i: {i}; --after: {swept.length
-                ? SWEEP_MS
+                ? SWEEP_MS * pace
                 : 0}ms"
             >
               <PlayingCard faceDown class="w-7" />
@@ -979,6 +991,7 @@
       : 'relative h-[calc(100vh-6rem)] min-h-[40rem] rounded-2xl shadow-2xl'}"
     data-testid="scene"
     data-immersive={immersive}
+    style="--pace: {pace}"
   >
     <!-- the match: a see-through plaque on the left, out of the table's way -->
     <div class="absolute top-1/2 left-3 z-30 -translate-y-1/2">
@@ -1138,7 +1151,7 @@
               <div
                 class="travel deal pointer-events-none absolute z-20"
                 style="--x0: {mazo.x}%; --y0: {mazo.y}%; --x1: {to.x}%; --y1: {to.y}%; --i: {i}; --after: {swept.length
-                  ? SWEEP_MS
+                  ? SWEEP_MS * pace
                   : 0}ms"
               >
                 <PlayingCard faceDown class="w-8" />
@@ -1455,7 +1468,7 @@
   /* A number said in the envido: it pops up, and the best so far turns gold like the card
      winning a ronda (.lead). */
   .tanto {
-    animation: tanto-in 0.3s ease-out both;
+    animation: tanto-in calc(0.3s * var(--pace, 1)) ease-out both;
     transition:
       transform 0.25s ease-out,
       box-shadow 0.25s ease-out,
@@ -1475,7 +1488,7 @@
     }
   }
   .star {
-    animation: star-in 0.35s ease-out both;
+    animation: star-in calc(0.35s * var(--pace, 1)) ease-out both;
   }
   @keyframes star-in {
     from {
@@ -1485,6 +1498,9 @@
   }
 
   /*
+   * Animations tied to a beat last their time at normal speed times --pace (the game speed),
+   * like the beats themselves.
+   *
    * A beat: a bot thinks for --think ms (dots), then acts; the move is drawn once it's made.
    * Horizontal centring comes from Tailwind's `translate`, so keyframes only move
    * vertically.
@@ -1522,7 +1538,7 @@
   }
 
   .fly {
-    animation: land 0.6s ease-out both;
+    animation: land calc(0.6s * var(--pace, 1)) ease-out both;
   }
   .fly-far {
     --from: translate(0, -120px) rotate(-16deg) scale(1.4);
@@ -1547,7 +1563,7 @@
     }
   }
   .winner {
-    animation: glow 1.6s ease-in-out both;
+    animation: glow calc(1.6s * var(--pace, 1)) ease-in-out both;
   }
   @keyframes glow {
     0%,
@@ -1564,7 +1580,7 @@
   }
 
   .say {
-    animation: say 0.65s ease-out both;
+    animation: say calc(0.65s * var(--pace, 1)) ease-out both;
   }
   .say.loud {
     animation-name: speak-up;
@@ -1607,7 +1623,7 @@
   }
 
   .banner {
-    animation: banner 1.6s ease-out both;
+    animation: banner calc(1.6s * var(--pace, 1)) ease-out both;
   }
   @keyframes banner {
     0% {
@@ -1630,11 +1646,12 @@
     left: var(--x0);
     top: var(--y0);
     translate: -50% -50%;
-    animation: travel 0.55s ease-in-out calc(var(--i) * 70ms) both;
+    animation: travel calc(0.55s * var(--pace, 1)) ease-in-out
+      calc(var(--i) * 70ms * var(--pace, 1)) both;
   }
   .travel.deal {
-    animation-duration: 0.45s;
-    animation-delay: calc(var(--after, 0ms) + var(--i) * 110ms);
+    animation-duration: calc(0.45s * var(--pace, 1));
+    animation-delay: calc(var(--after, 0ms) + var(--i) * 110ms * var(--pace, 1));
   }
   @keyframes travel {
     from {

@@ -16,6 +16,11 @@ describe("profile", () => {
     expect(p).toMatchObject({ name: "Ana", character: "roca", muted: true });
   });
 
+  it("keeps a known game speed and drops an unknown one", () => {
+    expect(parseProfile(JSON.stringify({ speed: "fast" })).speed).toBe("fast");
+    expect(parseProfile(JSON.stringify({ speed: "warp" })).speed).toBe(DEFAULT_PROFILE.speed);
+  });
+
   it("updates and persists", () => {
     updateProfile({ name: "Beto", character: "novato" });
     expect(profile).toMatchObject({ name: "Beto", character: "novato" });

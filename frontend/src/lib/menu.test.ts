@@ -20,5 +20,6 @@ describe("settings menu", () => {
       "Teclado primero · teclado: Personalizada",
     );
     expect(settingsSummary("language", profile, "en", t)).toBe("English");
+    expect(settingsSummary("speed", { ...profile, speed: "fast" }, "es", t)).toBe("Rápida");
   });
 });
