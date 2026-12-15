@@ -5,7 +5,7 @@ app/
   main.py        app factory; routers mounted under /api (the `backend` service on Vercel, see ../vercel.json)
   config.py      Settings (env / ../.env): DATA_DIR, DATABASE_URL, STATE_KEY, ACCESS_PASSWORD, TRUST_PROXY, CORS_ORIGINS, logging
   access.py      the access gate: one shared password (ACCESS_PASSWORD) → a signed 30-day cookie; `require_access` guards every router but health and access
-  db.py          engine (SQLite in DATA_DIR, or Postgres from DATABASE_URL; tables created on first use) + get_session dependency
+  db.py          engine (SQLite in DATA_DIR, migrated on first use; or Postgres from DATABASE_URL, never migrated by the app) + migrate (Alembic) + get_session dependency; `python -m app.db migrate|current`
   models.py      SQLModel tables + Create/Update/Read schemas (BotConfig: saved bots, with an optional character, an optional marker and the hash of their creator's token; GameRecord: a signed pickle of a running game with its optimistic `revision`; GameStep: one signed pickled step per row; RateHit: one rate-limited request; all three internal; WinRate: one row of the hand-strength table written by `experiments/win_rates.py`, read as WinRateRead / WinRatePage)
   routers/       one module per resource; each exposes `router` (health, access: the password gate, bots, games, logs: frontend log intake, analytics: read-only analytical tables)
   observability.py  structlog setup (console + JSON lines in DATA_DIR/logs/app.jsonl) + request-id middleware
@@ -32,6 +32,8 @@ app/
     hand.py        Contest (mano redonda or one duelo) + PicaPicaHand: step API, both modes
     match.py       Match: deals, redonda/pica-pica alternation, 30 cap, reclamos, señas, warnings (19.2), result
     signals.py     Sena catalogue (Anexo C), body spots, SenaSeen (strict), SenaEvent (interactive)
+migrations/      Alembic: env.py (target: SQLModel.metadata), versions/ (0001 baseline: idempotent, adopts a database made before Alembic). alembic.ini for the CLI
+vercel-build.sh  the backend's Vercel build: production builds run `python -m app.db migrate`
 scripts/export_openapi.py   writes ../frontend/openapi.json (used by `make gen-api`)
 tests/           pytest; the `client` fixture gives a TestClient on a tmp DATA_DIR
   truco/         engine tests
@@ -81,7 +83,7 @@ tests/           pytest; the `client` fixture gives a TestClient on a tmp DATA_D
 - Use sync `def` routes. They run in a threadpool, and database calls block.
 - Errors: `raise HTTPException(status, "message")`. The frontend shows `detail`.
 - New router: create `app/routers/<name>.py` with `router = APIRouter(prefix="/<name>", tags=["<name>"])`, then add it to the tuple in `app/main.py`.
-- New table: add a `table=True` model in `models.py`. `init_db()` creates tables when the engine is first used (not in the lifespan, which serverless runtimes may skip) and adds new columns to existing tables when it can (`add_missing_columns`: nullable ones, or NOT NULL with a constant default such as `revision: int = 0`); there are no other migrations. For other schema changes, run `make clean` locally and drop the table in production, or add Alembic when the project needs it. Keep queries portable: SQLite locally, Postgres on Vercel (`TEST_DATABASE_URL=... uv run pytest` runs the suite on Postgres).
+- Schema changes (a new table or column, anything): change the model in `models.py`, then `make migration m="..."` (Alembic autogenerate into `migrations/versions/`) and review it: renames come out as drop + add, and data changes are written by hand. `tests/test_migrations.py` fails while models and migrations disagree. Keep each migration compatible with the code before it (the old deployment serves until the new one is live): add nullable or defaulted columns, drop later. Never edit a migration that reached `main`. The local SQLite migrates itself on first use; production is migrated by its Vercel build (`vercel-build.sh`), never by the app (`db.schema_behind` is logged when the code is ahead). Keep queries portable: SQLite locally, Postgres on Vercel (`TEST_DATABASE_URL=... uv run pytest` runs the suite, migrations included, on Postgres).
 
 ## Commands (from backend/)
 - `uv run pytest -q`, or `uv run pytest tests/truco/test_hand.py -k envido`

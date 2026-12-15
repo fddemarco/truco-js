@@ -2,6 +2,7 @@ import os
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import text
 from sqlmodel import SQLModel
 
 from app import db
@@ -27,9 +28,11 @@ def data_dir(tmp_path, monkeypatch):
     get_settings.cache_clear()
     db.get_engine.cache_clear()
     if TEST_DATABASE_URL:
-        engine = db.get_engine()
+        engine = db.make_engine()
         SQLModel.metadata.drop_all(engine)
-        db.init_db(engine)
+        with engine.begin() as conn:
+            conn.execute(text("DROP TABLE IF EXISTS alembic_version"))
+        db.migrate(engine)
     yield tmp_path
     get_settings.cache_clear()
     db.get_engine.cache_clear()

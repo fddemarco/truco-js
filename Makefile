@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help install dev dev-api dev-web test test-api test-web lint fmt gen-api build clean win-rates golden
+.PHONY: help install dev dev-api dev-web test test-api test-web lint fmt gen-api build clean migrate migration win-rates golden
 
 API_PORT ?= 8000
 # 0.0.0.0 lets other machines on the network play (online multiplayer)
@@ -53,5 +53,11 @@ golden: ## Record seeded Python games for the bots' TS sim parity test (frontend
 build: ## Production build of the frontend
 	cd frontend && pnpm build
 
-clean: ## Delete local data (SQLite; needed after a NOT NULL column without a default is added)
+clean: ## Delete local data (the SQLite database, logs)
 	rm -rf data
+
+migrate: ## Upgrade the database to the latest migration (the local SQLite, or DATABASE_URL=...)
+	cd backend && uv run python -m app.db migrate
+
+migration: ## New migration from the models' changes: make migration m="add bot elo" (review it)
+	cd backend && uv run alembic revision --autogenerate -m "$(m)"

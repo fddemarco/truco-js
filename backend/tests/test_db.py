@@ -80,8 +80,9 @@ def test_without_a_url_the_database_is_sqlite_in_the_data_dir(tmp_path, monkeypa
     assert Settings().db_url == f"sqlite:///{tmp_path / 'fresh' / 'app.sqlite'}"
 
 
-def test_the_engine_creates_its_tables_on_first_use(data_dir):
+def test_the_local_engine_migrates_its_database_on_first_use(data_dir):
     from sqlalchemy import inspect
 
     tables = set(inspect(db.get_engine()).get_table_names())
-    assert {"botconfig", "gamerecord", "gamestep"} <= tables
+    assert {"botconfig", "gamerecord", "gamestep", "alembic_version"} <= tables
+    assert db.current_revision(db.get_engine()) == db._head()

@@ -5,6 +5,7 @@
       "root": "backend",
       "framework": "fastapi",
       "entrypoint": "app.main:app",
+      "buildCommand": "sh vercel-build.sh",
       "functions": {
         "app/main.py": {
           "maxDuration": 30
@@ -36,11 +37,15 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": { "service": "backend" }
+      "destination": {
+        "service": "backend"
+      }
     },
     {
       "source": "/(.*)",
-      "destination": { "service": "frontend" }
+      "destination": {
+        "service": "frontend"
+      }
     }
   ],
   "headers": [

@@ -10,6 +10,7 @@ dependencies = [
     "pydantic-settings>=2.4",
     "structlog>=26.1.0",
     "psycopg[binary]>=3.3.8",
+    "alembic>=1.20.1",
 ]
 
 [dependency-groups]
