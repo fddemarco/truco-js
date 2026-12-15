@@ -18,7 +18,8 @@
     "gen-api": "openapi-typescript openapi.json --default-non-nullable false -o src/lib/api/schema.d.ts && prettier --write src/lib/api/schema.d.ts",
     "lab:bench": "node src/lib/bots/lab/bench.ts",
     "lab": "node src/lib/bots/lab/cli.ts",
-    "vosk-model": "node scripts/vosk-model.mjs"
+    "vosk-model": "node scripts/vosk-model.mjs",
+    "senas": "node src/lib/senas/lab/cli.ts"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^1.4.0",
