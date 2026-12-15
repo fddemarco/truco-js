@@ -68,10 +68,8 @@ def test_a_normal_game_has_no_party(client):
     assert next_mano(client, game, token)["party"] is None
 
 
-def test_party_setup_is_refused_in_interactive_mode_with_unknown_ids_or_client_bots(client):
+def test_party_setup_is_refused_with_unknown_ids_or_client_bots(client):
     body = {"format": "pica_pica", "seats": [HUMAN, BOT]}
-    res = client.post("/api/games", json={**body, "mode": "interactive", "party": {}})
-    assert res.status_code == 422 and "strict" in res.text
     res = client.post("/api/games", json={**body, "party": {"modifiers": ["nope"]}})
     assert res.status_code == 422 and "nope" in res.text
     seats = [HUMAN, {"kind": "client_bot", "client_bot": "champion"}]
@@ -272,3 +270,10 @@ def test_the_owner_sees_its_carta_oculta_on_the_table_and_the_others_see_it_face
     assert (own.number, own.suit, own.effect) == (hidden.number, str(hidden.suit), "oculta")
     (down,) = theirs.seats[0].played
     assert (down.number, down.effect) == (0, "oculta")
+
+
+def test_an_interactive_game_plays_modo_fiesta(client):
+    game = create(client, mode="interactive")
+    token = join(client, game, 0)
+    v = next_mano(client, game, token)
+    assert v["mode"] == "interactive" and v["party"]["slots"] == 5

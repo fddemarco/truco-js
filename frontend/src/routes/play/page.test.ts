@@ -119,13 +119,11 @@ describe("new game setup", () => {
     body = (await created(), POST.mock.calls[0][1] as { body: { party: unknown } });
     expect(body.body.party).toEqual({ intensity: "caos" });
 
-    // Interactive mode, from its own page: Modo Fiesta turns off and can't be picked.
+    // Interactive mode, from its own page: Modo Fiesta stays on.
     await fireEvent.click(screen.getByRole("button", { name: /Modo/ }));
     await fireEvent.click(screen.getByRole("radio", { name: /Interactivo/ }));
     await back();
-    expect((screen.getByTestId("party-setup") as HTMLFieldSetElement).disabled).toBe(true);
-    expect(screen.getByText(/Solo en modo estricto/)).toBeTruthy();
-    body = (await created(), POST.mock.calls[0][1] as { body: { party: unknown } });
-    expect(body.body.party).toBeNull();
+    body = (await created(), POST.mock.calls[0][1] as { body: { party: unknown; mode?: string } });
+    expect(body.body).toMatchObject({ mode: "interactive", party: { intensity: "caos" } });
   });
 });

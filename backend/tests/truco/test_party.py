@@ -12,7 +12,7 @@ import pytest
 from app.bots.settings import PRESETS
 from app.bots.strategy import choose_action
 from app.truco.cards import Card, Suit, new_deck
-from app.truco.config import Format, GameConfig
+from app.truco.config import Format, GameConfig, RuleMode
 from app.truco.hand import Action, ActionKind, Contest, IllegalAction, Phase
 from app.truco.match import Match
 from app.truco.party.base import REGISTRY, Grant, Kind, Modifier
@@ -548,11 +548,13 @@ def test_silencio_takes_the_senas_away():
 # --- whole partidos -----------------------------------------------------------------------
 
 
+@pytest.mark.parametrize("mode", list(RuleMode))
 @pytest.mark.parametrize("fmt", list(Format))
-def test_random_party_partidos_always_end(fmt):
+def test_random_party_partidos_always_end(fmt, mode):
     for seed in range(12):
         rng = random.Random(seed)
-        config = GameConfig(format=fmt, party=PartySetup(intensity=Intensity.CAOS, seed=seed))
+        party = PartySetup(intensity=Intensity.CAOS, seed=seed)
+        config = GameConfig(format=fmt, mode=mode, party=party)
         m = Match(rng=random.Random(seed), config=config)
         for _ in range(2000):
             if m.finished:
@@ -567,11 +569,13 @@ def test_random_party_partidos_always_end(fmt):
         assert len(m.party.revealed) <= DECK_SIZE
 
 
+@pytest.mark.parametrize("mode", list(RuleMode))
 @pytest.mark.parametrize("fmt", [Format.PICA_PICA, Format.PAREJAS, Format.REGLAMENTO])
-def test_server_bots_play_party_partidos_with_every_modifier(fmt):
+def test_server_bots_play_party_partidos_with_every_modifier(fmt, mode):
     settings = PRESETS[0].settings
     for seed in range(4):
-        config = GameConfig(format=fmt, party=PartySetup(intensity=Intensity.CAOS, seed=seed))
+        party = PartySetup(intensity=Intensity.CAOS, seed=seed)
+        config = GameConfig(format=fmt, mode=mode, party=party)
         rng = random.Random(seed)
         m = Match(rng=random.Random(seed), config=config)
         for t in (0, 1):  # every charge from the start, so the bots get to use them
@@ -783,3 +787,35 @@ def test_cuatro_cartas_deals_four_and_plays_three_rondas():
     assert len(contest.hands[0]) == len(contest.hands[1]) == 4
     play_lowest_out(contest)
     assert contest.finished and all(len(h) >= 1 for h in contest.hands.values())
+
+
+# --- interactive mode: the engine as referee (Modo Fiesta in both modes) --------------------
+
+INTERACTIVE = GameConfig(
+    format=Format.PICA_PICA, mode=RuleMode.INTERACTIVE, party=PartySetup(seed=0)
+)
+
+
+def test_powers_are_used_in_interactive_mode_on_the_players_turn():
+    run = run_with(("espia", 0), ("espia", 1), config=INTERACTIVE)
+    contest = duel(run, config=INTERACTIVE)
+    assert powers(contest, 0, "espia")  # seat 0 is mano: its turn to play
+    assert not powers(contest, 1)  # not seat 1's turn
+    contest.apply(Action(K.PODER, power="espia", target=1), 0)
+    assert len(contest.party.peeks[0]) == 1
+
+
+def test_a_tanto_magico_can_be_declared_in_interactive_mode_and_survives_a_reclamo():
+    """11.4: the tanto is said aloud; 11.7: a reclamo checks it against the cards, which with
+    Tanto mágico show their tanto plus 3."""
+    run = run_with(("tanto_magico", 0), config=INTERACTIVE)
+    contest = duel(run, config=INTERACTIVE)
+    contest.apply(Action(K.PODER, power="tanto_magico"), 0)
+    contest.apply(Action(K.ENVIDO), 0)
+    contest.apply(Action(K.QUIERO), 1)
+    assert Action.declare(10) in contest.actions_for(0)  # 7 + 3: not a tanto without magic
+    contest.apply(Action.declare(10), 0)
+    contest.apply(Action(K.SON_BUENAS), 1)
+    assert contest.envido.team == 0
+    contest.apply(Action(K.RECLAMAR), 1)  # the winner shows cards: 7 + 3 counts as 10
+    assert contest.claims == [(1, False)]  # 10 is what these cards show with the magic

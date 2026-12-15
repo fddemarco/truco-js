@@ -20,7 +20,7 @@ The `GameConfig.mode` decides what players may do:
 
 import copy
 import random
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import TYPE_CHECKING, Literal
@@ -557,7 +557,12 @@ class Contest:
         assert d is not None
         if seat != d.current:
             return []
-        moves = [Action.declare(n) for n in VALID_DECLARATIONS]
+        numbers: Iterable[int] = VALID_DECLARATIONS
+        if self.party is not None:
+            # Modo Fiesta: a tanto the rules raise (Tanto mágico) can be said too.
+            shifted = {self.party.shift_tanto(seat, n) for n in VALID_DECLARATIONS}
+            numbers = sorted(set(VALID_DECLARATIONS) | shifted)
+        moves = [Action.declare(n) for n in numbers]
         if d.best is not None:
             moves.append(Action(ActionKind.SON_BUENAS))
         return moves
@@ -693,21 +698,27 @@ class Contest:
         if team != e.team:
             declared = e.tantos[e.winner_seat]
             # The winner must show cards making exactly that number; not if they are in the mazo.
-            upheld = e.winner_seat in self.in_mazo or declared not in provable_tantos(
-                self.dealt[e.winner_seat]
-            )
+            upheld = e.winner_seat in self.in_mazo or declared not in self._provable(e.winner_seat)
         else:
             # A loser's false number only counts if their cards ended up exposed.
             upheld = any(
                 team_of(s) != team
                 and n is not None
                 and self._fully_exposed(s)
-                and n not in provable_tantos(self.dealt[s])
+                and n not in self._provable(s)
                 for s, n in e.tantos.items()
             )
         self.claims.append((seat, upheld))
         if upheld:
             self.award_all_to(team)
+
+    def _provable(self, seat: int) -> set[int]:
+        """The numbers `seat`'s real cards can show (11.7), shifted by Modo Fiesta's rules
+        (Tanto mágico); a carta falsa's face is not among them: shown, it is the real card."""
+        numbers = provable_tantos(self.dealt[seat])
+        if self.party is None:
+            return numbers
+        return {self.party.shift_tanto(seat, n) for n in numbers}
 
     def _fully_exposed(self, seat: int) -> bool:
         played = sum(1 for ronda in self.rounds for s, _ in ronda if s == seat)

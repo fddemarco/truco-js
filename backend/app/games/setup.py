@@ -19,7 +19,7 @@ from app.games.schemas import (
     SeatSetup,
 )
 from app.games.session import GameError, Seat
-from app.truco.config import GameConfig, RuleMode
+from app.truco.config import GameConfig
 from app.truco.envido import EnvidoCall
 from app.truco.party.run import catalogue
 from app.truco.party.setup import PartySetup
@@ -107,12 +107,10 @@ def scoring(setup: ScoringSetup | None) -> Scoring:
 
 
 def party(body: GameCreate) -> PartySetup | None:
-    """Modo Fiesta's setup: strict mode and server bots only for now (docs/party-mode.md §7)."""
+    """Modo Fiesta's setup: either mode, server bots only for now (docs/party-mode.md §7)."""
     wanted: PartySetupModel | None = body.party
     if wanted is None:
         return None
-    if body.mode != RuleMode.STRICT:
-        raise SetupError("Modo Fiesta is played in strict mode only")
     if any(s.kind == "client_bot" for s in body.seats):
         raise SetupError("client-side bots don't play Modo Fiesta yet")
     known = {m.id for m in catalogue()}

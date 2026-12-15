@@ -130,7 +130,7 @@ Raising (retruco or vale cuatro) as an answer also accepts the level below it. I
 
 ## Modo Fiesta (Party Mode)
 
-A game created with `"party": {}` plays Modo Fiesta ([party-mode.md](party-mode.md)): a hidden deck of up to five modifiers, one revealed at the deal each time the two scores together pass another 10 points. Strict mode only for now, and no client-side bots (422 otherwise).
+A game created with `"party": {}` plays Modo Fiesta ([party-mode.md](party-mode.md)): a hidden deck of up to five modifiers, one revealed at the deal each time the two scores together pass another 10 points. Either rule mode; no client-side bots for now (422 otherwise).
 
 ```bash
 curl -s -X POST $API/games -H 'content-type: application/json' -d '{

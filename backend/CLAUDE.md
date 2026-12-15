@@ -60,7 +60,7 @@ tests/           pytest; the `client` fixture gives a TestClient on a tmp DATA_D
   - Raising (retruco/vale cuatro) as an answer counts as accepting the previous level.
   - Envido can't be sung once a truco is querido.
 
-- **Modo Fiesta** (`GameConfig.party`, strict only for now): the engine calls `Contest.party` / `Match.party` only where a modifier can change something, and every call is skipped when it is None, so normal games are untouched (the party draws from its own `random.Random(seed)`, so deals stay the same). To add a modifier, write one class in `party/modifiers/` with `@register`, override the hooks it needs, test it in `tests/truco/test_party.py`, add its rule to `app/bots/party.py` (bots never use a power without one) and its texts and icon to the frontend (`frontend/src/lib/party/catalog.ts`, `icons.ts`). Strategy code reads cards through `Contest.seen_hand`, `seen_tanto`, `rank_of` and `real_card`, so bots see a carta trucha by its face like a human.
+- **Modo Fiesta** (`GameConfig.party`, both modes): the engine calls `Contest.party` / `Match.party` only where a modifier can change something, and every call is skipped when it is None, so normal games are untouched (the party draws from its own `random.Random(seed)`, so deals stay the same). To add a modifier, write one class in `party/modifiers/` with `@register`, override the hooks it needs, test it in `tests/truco/test_party.py`, add its rule to `app/bots/party.py` (bots never use a power without one) and its texts and icon to the frontend (`frontend/src/lib/party/catalog.ts`, `icons.ts`). Strategy code reads cards through `Contest.seen_hand`, `seen_tanto`, `rank_of` and `real_card`, so bots see a carta trucha by its face like a human.
 
 ## Games and multiplayer
 

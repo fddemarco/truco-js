@@ -107,7 +107,10 @@ class ManoParty:
         return value
 
     def tanto(self, seat: int, cards: Sequence[Card]) -> int:
-        value = tanto([self.envido_face(c) for c in cards])
+        return self.shift_tanto(seat, tanto([self.envido_face(c) for c in cards]))
+
+    def shift_tanto(self, seat: int, value: int) -> int:
+        """What the rules make of a tanto of `seat` (Tanto mágico: +3)."""
         for m in self.rules():
             value = m.tanto(seat, value)
         return value
@@ -140,12 +143,12 @@ class ManoParty:
     # --- powers -------------------------------------------------------------------------
 
     def can_use(self, contest: Contest, seat: int) -> bool:
-        """Strict: on your own turn, while playing (not while a canto waits), once a ronda."""
+        """On your own turn, while playing (not while a canto waits), once a ronda. The same in
+        both modes: in interactive mode, the turn is the player due to play a card."""
         from app.truco.hand import Phase
 
         return (
             not self.reactions
-            and not contest.config.interactive
             and contest.phase is Phase.PLAYING
             and seat == contest.turn
             and seat in contest.active

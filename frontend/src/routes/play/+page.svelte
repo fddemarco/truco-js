@@ -84,10 +84,10 @@
   let presets = $state<BotPreset[]>([]);
   let saved = $state<BotConfig[]>([]);
   let mode = $state<RuleMode>("strict");
-  // Modo Fiesta (docs/party-mode.md): strict only, played by server bots.
+  // Modo Fiesta (docs/party-mode.md): either mode, played by server bots.
   const PARTY_LEVELS = ["off", "suave", "normal", "caos"] as const;
   let partyLevel = $state<(typeof PARTY_LEVELS)[number]>("off");
-  const partyOn = $derived(mode === "strict" && partyLevel !== "off");
+  const partyOn = $derived(partyLevel !== "off");
   // reglamento and redonda: three against three; parejas: two against two; pica_pica: one
   // against one.
   let format = $state<Format>("reglamento");
@@ -414,7 +414,7 @@
       team_names: names.every(Boolean) ? names : null,
       scoring: scoringSetup(profile.scoring),
       speed: speedFor(players),
-      party: partyOn && partyLevel !== "off" ? { intensity: partyLevel } : null,
+      party: partyLevel !== "off" ? { intensity: partyLevel } : null,
     };
     // Every human on this device: the game runs in this browser, offline. Online games, or
     // a browser that can't, go through the server.
@@ -717,18 +717,14 @@
       </div>
     </fieldset>
 
-    <fieldset data-testid="party-setup" disabled={mode !== "strict"}>
+    <fieldset data-testid="party-setup">
       <legend class="mb-1 text-sm font-semibold">{t("play.party")}</legend>
-      <p class="mb-2 text-xs text-amber-100/70">
-        {t(mode === "strict" ? "play.party.intro" : "play.party.strictOnly")}
-      </p>
+      <p class="mb-2 text-xs text-amber-100/70">{t("play.party.intro")}</p>
       <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {#each PARTY_LEVELS as level (level)}
           <label
-            class="flex cursor-pointer flex-col rounded-xl border-2 p-2.5 transition hover:border-amber-300/60 {mode !==
-            'strict'
-              ? 'cursor-not-allowed opacity-45'
-              : ''} {(partyOn ? partyLevel : 'off') === level
+            class="flex cursor-pointer flex-col rounded-xl border-2 p-2.5 transition hover:border-amber-300/60 {partyLevel ===
+            level
               ? 'border-amber-400 bg-amber-400/15'
               : 'border-amber-100/15 bg-black/20'}"
           >

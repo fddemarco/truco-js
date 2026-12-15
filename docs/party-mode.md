@@ -1,7 +1,7 @@
 # Modo Fiesta (Party Mode): design plan
 
-Status: **v1 engine, API and server bots built** (strict mode, 22 modifiers; what is built is in
-§10). No UI yet. The project owner's decisions on the first round of questions are in §9.
+Status: **built**: the engine with all 31 modifiers, the API, server bots and the UI, in both rule
+modes (what is built is in §10). The project owner's decisions on the first round of questions are in §9.
 
 Modo Fiesta is a one-off game option (never in tournaments) that adds twists to a normal partido.
 Every run is different: at the start the game draws a hidden deck of up to five **modificadores**
@@ -457,8 +457,8 @@ Still open, with the answer this plan assumes:
   `carta_oculta` events, and `CardModel.effect` / `shown_as` (`docs/api.md`). Offline games run the
   same code in Pyodide.
 - **UI** (`frontend/src/lib/party/`, `components/party/`): a Modo Fiesta choice on the setup page's first screen
-  (Apagado by default; strict only, so it is disabled when the mode, now under Más opciones, is
-  Interactivo; rated and team bots sit as the preset bot). At the table, a panel under the score
+  (Apagado by default; the mode, Estricto or Interactivo, is now under Más opciones; rated and
+  team bots sit as the preset bot). At the table, a panel under the score
   (a strip on a phone) shows the deck (revealed markers, then the slots still face down and when
   the next turns up), what is in play, the team's powers (lit when usable now), the rivals'
   powers, the fakes on the table, Espía's and Boca arriba's cards and the flor. A marker reads
@@ -469,6 +469,11 @@ Still open, with the answer this plan assumes:
   moment. Cards a power touched smoke in the power's colour (red once caught as a fake); the
   owner sees which card, a carta falsa wears its face in the corner, and a carta oculta lies face
   down for everyone else.
+- **Both modes**: Franco asked for Modo Fiesta in interactive mode too. Powers are used the same
+  way (on your own turn to play a card, once a ronda); with Tanto mágico, the raised tanto can be
+  declared and a reclamo checks it against the cards plus 3 (11.7); a carta falsa's face is not
+  provable by a reclamo (shown, the card is the real one), so a reclamo can catch it as a
+  challenge does.
 - Small choices made while building: a power is limited to one per player per ronda (a turn
   without a card played isn't a clear unit); Mudo stops the target _starting_ an envido but lets
   them raise one they answer; Ancho asegurado goes by the sorteo like other player modifiers;
