@@ -63,6 +63,9 @@
       </div>
     {/each}
   </div>
+{:else}
+  <!-- No cards left (the end of the mano): keep the hand's height, so the table doesn't move. -->
+  <div style="height: {height + width * 0.25}px" aria-hidden="true" data-testid="empty-hand"></div>
 {/if}
 
 <style>

@@ -8,7 +8,9 @@
     breakEven,
     DECK,
     envidoPoints,
+    equilibriumBluffShare,
     isBrava,
+    minimumAcceptance,
     pAnyDealt,
     pHandHasAtLeast,
     pTantoAtLeast,
@@ -226,6 +228,29 @@
             <td>{name}</td>
             <td>{q} / {n}</td>
             <td class="font-semibold">{pct(bluffBreakEven(q, n, base))}</td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+  {:else if stat === "equilibrium"}
+    <!-- The polarized model's equilibrium at each truco level (the same stakes as the bluffs). -->
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{t("learn.stat.canto")}</th>
+          <th>{t("learn.stat.bluffShare")}</th>
+          <th>{t("learn.stat.bluffRatio")}</th>
+          <th>{t("learn.stat.minAccept")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {#each BLUFF_ROWS as [name, q, n, base] (name)}
+          {@const x = equilibriumBluffShare(q, n)}
+          <tr>
+            <td>{name}</td>
+            <td class="font-semibold">{pct(x)}</td>
+            <td>1 : {Math.round((1 - x) / x)}</td>
+            <td class="font-semibold">{pct(minimumAcceptance(q, n, base))}</td>
           </tr>
         {/each}
       </tbody>

@@ -22,6 +22,13 @@ function setup(playable = (c: CardModel) => c.number !== 4) {
 }
 
 describe("SwipeHand", () => {
+  it("keeps its room with no cards left, so the table doesn't grow at the end of a mano", () => {
+    render(SwipeHand, { cards: [], width: 80, label: "Mano" });
+    expect(screen.queryByTestId("swipe-hand")).toBeNull();
+    const room = screen.getByTestId("empty-hand").firstElementChild as HTMLElement;
+    expect(room.style.height).toBe(`${80 * 1.55 + 80 * 0.4}px`);
+  });
+
   it("picks the first playable card, and plays it on a double tap", async () => {
     const { onPlay, card, tap } = setup();
     expect(card("1 de espadas").getAttribute("aria-selected")).toBe("true");

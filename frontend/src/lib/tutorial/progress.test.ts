@@ -15,6 +15,17 @@ describe("tutorial progress", () => {
     expect(nextLevel()?.id).toBe("envido");
   });
 
+  it("says when a level's prerequisites are done", async () => {
+    const { completeLevel, ready } = await import("./progress.svelte");
+    const { levelById } = await import("./levels");
+    const equilibrio = levelById("equilibrio")!;
+    expect(ready(levelById("cartas")!)).toBe(true);
+    expect(ready(equilibrio)).toBe(false);
+    completeLevel("probabilidad", 1, 1);
+    completeLevel("valor", 1, 1);
+    expect(ready(equilibrio)).toBe(true);
+  });
+
   it("survives a reload and drops unknown levels", async () => {
     localStorage.setItem(
       "tutorial:progress",

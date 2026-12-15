@@ -5,7 +5,7 @@ import { pruneGames, saveHost } from "$lib/game";
 import { joinSeat } from "$lib/gameSession.svelte";
 import { log } from "$lib/log";
 import type { Character } from "$lib/avatar/avatar";
-import { profile } from "$lib/profile.svelte";
+import { profile, speedFor } from "$lib/profile.svelte";
 
 const BOT_PRESET = "prolijo";
 
@@ -29,14 +29,15 @@ export async function startPractice(
   mode: RuleMode,
   level: string,
 ): Promise<string | null> {
+  const seats = practiceSeats(format, profile.name, profile.character);
   const created = await api.POST("/api/games", {
     body: {
       mode,
       format,
-      seats: practiceSeats(format, profile.name, profile.character),
+      seats,
       team_names: null,
       scoring: null,
-      speed: profile.speed,
+      speed: speedFor(seats.length),
     },
   });
   if (created.error || !created.data) return errorMessage(created.error);

@@ -5,7 +5,8 @@
  * beat only has to show that table: nothing is rebuilt here. Pure helpers plus a small timed
  * queue; the play page owns the queue and `GameTable` draws the current beat.
  *
- * Every time here is the normal pace. The player's game speed (`Speed`, in the profile) scales
+ * Every time here is the normal pace. The player's game speed (`Speed`, in the profile per table
+ * size) scales
  * them all by its `PACE`, and the table's CSS animations by the same factor (`--pace`).
  */
 import type { CardModel, GameEvent, GameView, StepView } from "$lib/api/client";
@@ -27,7 +28,22 @@ const THINK_MS: [number, number] = [450, 1350];
 /** The game speed: how long moves and announcements stay on screen. */
 export const SPEEDS = ["normal", "fast", "instant"] as const;
 export type Speed = (typeof SPEEDS)[number];
-export const DEFAULT_SPEED: Speed = "normal";
+
+/** Tables by size: each keeps its own speed, since a bigger table has more to follow. */
+export const TABLE_SIZES = ["1v1", "2v2", "3v3"] as const;
+export type TableSize = (typeof TABLE_SIZES)[number];
+
+/** A 1 v 1 plays fastest; a 3 v 3, with six players and señas to read, at an easy pace. */
+export const DEFAULT_SPEEDS: Record<TableSize, Speed> = {
+  "1v1": "instant",
+  "2v2": "fast",
+  "3v3": "normal",
+};
+
+/** The table size for a number of players (2, 4 or 6). */
+export function tableSize(players: number): TableSize {
+  return players <= 2 ? "1v1" : players <= 4 ? "2v2" : "3v3";
+}
 
 /** Each speed's factor on every beat and animation time. */
 export const PACE: Record<Speed, number> = { normal: 1, fast: 0.5, instant: 0.2 };

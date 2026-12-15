@@ -8,6 +8,8 @@ vi.mock("$app/navigation", () => ({ goto: vi.fn() }));
 const text = (es: string) => ({ es, en: es });
 const level: Level = {
   id: "cartas",
+  tier: "basic",
+  requires: [],
   table: "1v1",
   title: text("Prueba"),
   summary: text(""),
@@ -79,7 +81,9 @@ describe("Lesson", () => {
     await fireEvent.click(screen.getByRole("button", { name: /Continuar/ }));
     await fireEvent.click(screen.getByRole("button", { name: "12 de oros" }));
     await fireEvent.click(screen.getByRole("button", { name: "Machete" }));
-    expect(screen.getByTestId("cheatsheet").textContent).toContain("(Q − N) / 2Q");
+    // The formulas are typeset with KaTeX.
+    expect(screen.getByTestId("cheatsheet").querySelector(".katex")).toBeTruthy();
+    expect(screen.getByTestId("cheatsheet").textContent).toContain("Querer");
     expect(screen.queryByTestId("lesson-step")).toBeNull();
     await fireEvent.click(screen.getByRole("button", { name: /Volver a la lección/ }));
     expect(screen.getByRole("status").textContent).toContain("¡Bien!");

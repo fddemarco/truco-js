@@ -196,3 +196,68 @@ export function pHandHasAtLeast(test: (c: Card) => boolean, min: number): number
 
 /** The four bravas: 1 de espadas, 1 de bastos, 7 de espadas, 7 de oros (Anexo A). */
 export const isBrava = (c: Card) => rank(c) >= 11;
+
+/**
+ * Card removal: one rival's tanto over the hands left once the `known` cards are out of the
+ * deck (your own hand, cards already shown). Exact over C(40 − k, 3) hands.
+ */
+export function tantoDistributionGiven(known: Card[]): Map<number, number> {
+  const isKnown = (c: Card) => known.some((k) => k.number === c.number && k.suit === c.suit);
+  const hands = allHands(DECK.filter((c) => !isKnown(c)));
+  const counts = new Map<number, number>();
+  for (const h of hands) counts.set(tanto(h), (counts.get(tanto(h)) ?? 0) + 1);
+  return new Map([...counts].sort((a, b) => a[0] - b[0]).map(([k, v]) => [k, v / hands.length]));
+}
+
+/**
+ * The chance that `hand` wins the envido against one rival whose tanto follows `rival`
+ * (by default: any hand from the cards you don't hold). Ties go to the mano (11.6).
+ */
+export function pWinEnvido(
+  hand: Card[],
+  mano: boolean,
+  rival: Map<number, number> = tantoDistributionGiven(hand),
+): number {
+  const mine = tanto(hand);
+  let p = 0;
+  for (const [k, v] of rival) if (k < mine || (k === mine && mano)) p += v;
+  return p;
+}
+
+/**
+ * Bayes' rule on a canto: the rival's tanto once they sang, if they sing with `threshold` or
+ * more and bluff with chance `bluff` below it. P(t | canto) ∝ P(canto | t) · P(t).
+ */
+export function posteriorAfterCanto(
+  prior: Map<number, number>,
+  threshold: number,
+  bluff: number,
+): Map<number, number> {
+  const weighted = [...prior].map(([k, v]) => [k, v * (k >= threshold ? 1 : bluff)] as const);
+  const total = weighted.reduce((sum, [, v]) => sum + v, 0);
+  return new Map(weighted.map(([k, v]) => [k, v / total]));
+}
+
+/**
+ * The polarized model's equilibrium (a hand that surely wins or surely loses, against a hand
+ * that only beats bluffs). Bluffs must be this share of the singing range to leave the rival
+ * indifferent between quiero and no quiero: x = (Q − N) / 2Q, the rival's break-even.
+ */
+export const equilibriumBluffShare = breakEven;
+
+/**
+ * And the rival must accept at least this often to leave a bluff indifferent with giving up
+ * the mano: 1 − (Q − B) / (Q + N) = (N + B) / (Q + N).
+ */
+export function minimumAcceptance(querido: number, noQuerido: number, base: number): number {
+  return 1 - bluffBreakEven(querido, noQuerido, base);
+}
+
+/**
+ * Break-even in partido chances instead of points: accept when the chance of winning the
+ * canto is above (W_refuse − W_lose) / (W_win − W_lose), where each W is the chance of
+ * winning the partido from the score after that outcome.
+ */
+export function equityBreakEven(win: number, lose: number, refuse: number): number {
+  return (refuse - lose) / (win - lose);
+}
