@@ -1,0 +1,488 @@
+{
+  "units": 400,
+  "seed": 91,
+  "parejas": {
+    "team:sheriff@live": {
+      "elo": 1413,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:sheriff@lean": {
+      "elo": 1403,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:sheriff@socio": {
+      "elo": 1402,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:sheriff@liar": {
+      "elo": 1449,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:sheriff@mute": {
+      "elo": 1396,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:sheriff@alone": {
+      "elo": 1370,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:caller@live": {
+      "elo": 1343,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:caller@lean": {
+      "elo": 1342,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:caller@socio": {
+      "elo": 1341,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:caller@liar": {
+      "elo": 1369,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:caller@mute": {
+      "elo": 1337,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:caller@alone": {
+      "elo": 1314,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:ahorrativo@live": {
+      "elo": 1354,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:ahorrativo@lean": {
+      "elo": 1348,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:ahorrativo@socio": {
+      "elo": 1351,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:ahorrativo@liar": {
+      "elo": 1389,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:ahorrativo@mute": {
+      "elo": 1308,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:ahorrativo@alone": {
+      "elo": 1295,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:prolijo@live": {
+      "elo": 1200,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:prolijo@lean": {
+      "elo": 1196,
+      "error": 2,
+      "tier": "low"
+    },
+    "team:prolijo@socio": {
+      "elo": 1191,
+      "error": 2,
+      "tier": "low"
+    },
+    "team:prolijo@liar": {
+      "elo": 1237,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:prolijo@mute": {
+      "elo": 1182,
+      "error": 2,
+      "tier": "low"
+    },
+    "team:prolijo@alone": {
+      "elo": 1101,
+      "error": 2,
+      "tier": "low"
+    },
+    "team:envidioso@live": {
+      "elo": 1242,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:envidioso@lean": {
+      "elo": 1238,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:envidioso@socio": {
+      "elo": 1240,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:envidioso@liar": {
+      "elo": 1258,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:envidioso@mute": {
+      "elo": 1231,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:envidioso@alone": {
+      "elo": 1176,
+      "error": 2,
+      "tier": "low"
+    },
+    "team:mentiroso@live": {
+      "elo": 1298,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:mentiroso@lean": {
+      "elo": 1299,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:mentiroso@socio": {
+      "elo": 1299,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:mentiroso@liar": {
+      "elo": 1319,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:mentiroso@mute": {
+      "elo": 1291,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:mentiroso@alone": {
+      "elo": 1265,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:cauteloso@live": {
+      "elo": 729,
+      "error": 3,
+      "tier": "low"
+    },
+    "team:cauteloso@lean": {
+      "elo": 729,
+      "error": 3,
+      "tier": "low"
+    },
+    "team:cauteloso@socio": {
+      "elo": 739,
+      "error": 3,
+      "tier": "low"
+    },
+    "team:cauteloso@liar": {
+      "elo": 841,
+      "error": 3,
+      "tier": "low"
+    },
+    "team:cauteloso@mute": {
+      "elo": 634,
+      "error": 4,
+      "tier": "low"
+    },
+    "team:cauteloso@alone": {
+      "elo": 636,
+      "error": 4,
+      "tier": "low"
+    },
+    "team:random@live": {
+      "elo": 1000,
+      "error": 2,
+      "tier": "low"
+    },
+    "team:random@lean": {
+      "elo": 1004,
+      "error": 2,
+      "tier": "low"
+    },
+    "team:random@socio": {
+      "elo": 1008,
+      "error": 2,
+      "tier": "low"
+    },
+    "team:random@liar": {
+      "elo": 1007,
+      "error": 2,
+      "tier": "low"
+    },
+    "team:random@mute": {
+      "elo": 1003,
+      "error": 2,
+      "tier": "low"
+    },
+    "team:random@alone": {
+      "elo": 1000,
+      "error": 2,
+      "tier": "low"
+    }
+  },
+  "redonda": {
+    "team:sheriff@live": {
+      "elo": 1377,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:sheriff@lean": {
+      "elo": 1375,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:sheriff@socio": {
+      "elo": 1375,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:sheriff@liar": {
+      "elo": 1413,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:sheriff@mute": {
+      "elo": 1367,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:sheriff@alone": {
+      "elo": 1334,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:caller@live": {
+      "elo": 1314,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:caller@lean": {
+      "elo": 1316,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:caller@socio": {
+      "elo": 1312,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:caller@liar": {
+      "elo": 1326,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:caller@mute": {
+      "elo": 1313,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:caller@alone": {
+      "elo": 1283,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:ahorrativo@live": {
+      "elo": 1320,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:ahorrativo@lean": {
+      "elo": 1318,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:ahorrativo@socio": {
+      "elo": 1316,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:ahorrativo@liar": {
+      "elo": 1355,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:ahorrativo@mute": {
+      "elo": 1279,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:ahorrativo@alone": {
+      "elo": 1261,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:prolijo@live": {
+      "elo": 1123,
+      "error": 2,
+      "tier": "low"
+    },
+    "team:prolijo@lean": {
+      "elo": 1121,
+      "error": 2,
+      "tier": "low"
+    },
+    "team:prolijo@socio": {
+      "elo": 1123,
+      "error": 2,
+      "tier": "low"
+    },
+    "team:prolijo@liar": {
+      "elo": 1138,
+      "error": 2,
+      "tier": "low"
+    },
+    "team:prolijo@mute": {
+      "elo": 1115,
+      "error": 2,
+      "tier": "low"
+    },
+    "team:prolijo@alone": {
+      "elo": 1016,
+      "error": 2,
+      "tier": "low"
+    },
+    "team:envidioso@live": {
+      "elo": 1231,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:envidioso@lean": {
+      "elo": 1227,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:envidioso@socio": {
+      "elo": 1227,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:envidioso@liar": {
+      "elo": 1225,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:envidioso@mute": {
+      "elo": 1222,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:envidioso@alone": {
+      "elo": 1133,
+      "error": 2,
+      "tier": "low"
+    },
+    "team:mentiroso@live": {
+      "elo": 1257,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:mentiroso@lean": {
+      "elo": 1255,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:mentiroso@socio": {
+      "elo": 1260,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:mentiroso@liar": {
+      "elo": 1280,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:mentiroso@mute": {
+      "elo": 1252,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:mentiroso@alone": {
+      "elo": 1225,
+      "error": 2,
+      "tier": "medium"
+    },
+    "team:cauteloso@live": {
+      "elo": 660,
+      "error": 4,
+      "tier": "low"
+    },
+    "team:cauteloso@lean": {
+      "elo": 661,
+      "error": 4,
+      "tier": "low"
+    },
+    "team:cauteloso@socio": {
+      "elo": 658,
+      "error": 4,
+      "tier": "low"
+    },
+    "team:cauteloso@liar": {
+      "elo": 776,
+      "error": 3,
+      "tier": "low"
+    },
+    "team:cauteloso@mute": {
+      "elo": 555,
+      "error": 4,
+      "tier": "low"
+    },
+    "team:cauteloso@alone": {
+      "elo": 562,
+      "error": 4,
+      "tier": "low"
+    },
+    "team:random@live": {
+      "elo": 1004,
+      "error": 2,
+      "tier": "low"
+    },
+    "team:random@lean": {
+      "elo": 1005,
+      "error": 2,
+      "tier": "low"
+    },
+    "team:random@socio": {
+      "elo": 1006,
+      "error": 2,
+      "tier": "low"
+    },
+    "team:random@liar": {
+      "elo": 1002,
+      "error": 2,
+      "tier": "low"
+    },
+    "team:random@mute": {
+      "elo": 1006,
+      "error": 2,
+      "tier": "low"
+    },
+    "team:random@alone": {
+      "elo": 1000,
+      "error": 2,
+      "tier": "low"
+    }
+  }
+}

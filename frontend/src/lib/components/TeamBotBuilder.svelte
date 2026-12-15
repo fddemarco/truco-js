@@ -11,8 +11,11 @@
     deleteTeamBot,
     loadTeamBots,
     saveTeamBot,
+    coreMarker,
     TEAM_CORES,
     TEAM_LAYERS,
+    teamKey,
+    teamRating,
     type SavedTeamBot,
   } from "$lib/bots/teams";
 
@@ -40,6 +43,14 @@
 
   function nameFor(c: string, l: string): string {
     return `${label(c, TEAM_CORES)} · ${label(l, TEAM_LAYERS)}`;
+  }
+
+  /** A combination's Elo in 2 v 2 and 3 v 3. */
+  function elos(core: string, layer: string): string {
+    const key = teamKey(core, layer);
+    const p = teamRating(key, "parejas")?.elo;
+    const r = teamRating(key, "redonda")?.elo;
+    return p && r ? t("teamBots.elo", { parejas: p, redonda: r }) : "";
   }
 
   function save(e: SubmitEvent) {
@@ -109,6 +120,9 @@
         {#if layer}<span class="mt-1 block text-xs text-slate-600">{layer.hint[i18n.locale]}</span
           >{/if}
       </label>
+      <p class="text-sm font-semibold" data-testid="builder-elo">
+        {elos(editor.core, editor.layer)}
+      </p>
       <div class="text-sm">
         <p class="mb-1 font-semibold">{t("markers.title")}</p>
         <p class="mb-2 text-xs text-slate-600">{t("markers.hint")}</p>
@@ -131,12 +145,13 @@
             <!-- a team bot's picture: the bot badge, with its marker on top -->
             <div class="relative h-14 w-14 shrink-0">
               <img src="/ui/bot.svg" alt="" class="h-14 w-14" />
-              <MarkerBadge marker={bot.marker} />
+              <MarkerBadge marker={bot.marker ?? (coreMarker(bot.core) as Marker | null)} />
             </div>
             <div class="min-w-0 flex-1 space-y-2">
               <div>
                 <p class="font-semibold">{bot.name}</p>
                 <p class="text-xs text-slate-600">{nameFor(bot.core, bot.layer)}</p>
+                <p class="text-xs font-semibold text-slate-700">{elos(bot.core, bot.layer)}</p>
                 <p class="text-xs text-slate-500">
                   {t("teamBots.expires", { days: daysLeft(bot) })}
                 </p>

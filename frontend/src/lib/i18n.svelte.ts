@@ -493,6 +493,23 @@ const es = {
   "play.tab.game": "Partida",
   "play.tab.points": "Puntos",
   "play.tab.bots": "Bots",
+  "play.rivals": "Bots rivales y compañeros",
+  "play.elo": "Elo {elo}",
+  "play.tierTitle.high": "Maestros",
+  "play.tierTitle.medium": "Avanzados",
+  "play.tierTitle.low": "Principiantes",
+  "play.rivalsMixed": "Distintos en cada asiento",
+  "play.rivalsRatedHint":
+    "Elegí uno para todos los bots; ordenados por Elo. Juegan desde este navegador. Cada asiento se puede cambiar en Jugadores y equipos.",
+  "play.rivalsTeamHint":
+    "Los bots de equipo se pasan señas y juegan desde este navegador. Armá los tuyos en Bots de equipo; cada asiento se cambia en Jugadores y equipos.",
+  "play.rivalsNone": "No hay bots: todos los asientos son de personas.",
+  "play.rivalsWhere.format":
+    "El Reglamento solo tiene los bots clásicos. Para bots con Elo elegí Pica-pica; para bots de equipo, Parejas o Solo redondas.",
+  "play.rivalsWhere.mode":
+    "En modo interactivo solo están los bots clásicos. Los bots con Elo y los de equipo juegan en modo estricto.",
+  "play.badge.rated": "Bots con Elo",
+  "play.badge.team": "Bots de equipo",
   "play.tab.teamBots": "Bots de equipo",
   "play.teamBotsSummary": "{n} armados en este navegador",
   "play.teamBotsNone": "Armá bots para 2 v 2 y 3 v 3",
@@ -507,6 +524,7 @@ const es = {
   "teamBots.layer": "Señas",
   "teamBots.expires": "Se borra en {days} días",
   "teamBots.edit": "Editar",
+  "teamBots.elo": "Elo {parejas} en 2 v 2 · {redonda} en 3 v 3",
   "teamBots.none": "Todavía no armaste ninguno.",
   "markers.title": "Marca",
   "markers.hint": "Se ve sobre su imagen, en la mesa, para distinguirlo.",
@@ -1022,6 +1040,23 @@ const en: Record<MessageKey, string> = {
   "play.tab.game": "Game",
   "play.tab.points": "Points",
   "play.tab.bots": "Bots",
+  "play.rivals": "Bot rivals and partners",
+  "play.elo": "Elo {elo}",
+  "play.tierTitle.high": "Masters",
+  "play.tierTitle.medium": "Advanced",
+  "play.tierTitle.low": "Beginners",
+  "play.rivalsMixed": "Different on each seat",
+  "play.rivalsRatedHint":
+    "Pick one for every bot seat; ordered by Elo. They play from this browser. Each seat can be changed in Players and teams.",
+  "play.rivalsTeamHint":
+    "Team bots make señas to each other and play from this browser. Build your own in Team bots; each seat is changed in Players and teams.",
+  "play.rivalsNone": "No bots: every seat is a person.",
+  "play.rivalsWhere.format":
+    "The Reglamento has only the classic bots. For rated bots choose Pica-pica; for team bots, Parejas or Redondas only.",
+  "play.rivalsWhere.mode":
+    "Interactive mode has only the classic bots. Rated and team bots play in strict mode.",
+  "play.badge.rated": "Rated bots",
+  "play.badge.team": "Team bots",
   "play.tab.teamBots": "Team bots",
   "play.teamBotsSummary": "{n} built in this browser",
   "play.teamBotsNone": "Build bots for 2 v 2 and 3 v 3",
@@ -1035,6 +1070,7 @@ const en: Record<MessageKey, string> = {
   "teamBots.layer": "Señas",
   "teamBots.expires": "Deleted in {days} days",
   "teamBots.edit": "Edit",
+  "teamBots.elo": "Elo {parejas} in 2 v 2 · {redonda} in 3 v 3",
   "teamBots.none": "You haven't built any yet.",
   "markers.title": "Marker",
   "markers.hint": "Shown over its picture at the table, to tell it apart.",
