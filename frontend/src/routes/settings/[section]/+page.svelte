@@ -7,6 +7,7 @@
   import LanguageSettings from "$lib/components/LanguageSettings.svelte";
   import PageHeader from "$lib/components/PageHeader.svelte";
   import SoundSettings from "$lib/components/SoundSettings.svelte";
+  import VoiceCameraSettings from "$lib/components/VoiceCameraSettings.svelte";
   import { t, type MessageKey } from "$lib/i18n.svelte";
   import { isSettingsSection } from "$lib/menu";
   import { profile, updateProfile } from "$lib/profile.svelte";
@@ -65,6 +66,8 @@
           <ControlScheme part="touch" />
         </section>
       </div>
+    {:else if section === "inputs"}
+      <VoiceCameraSettings />
     {:else if section === "sound"}
       <SoundSettings />
     {:else if section === "language"}

@@ -4,7 +4,7 @@ Work that isn't part of the game yet. Some experiments are browser pages, and so
 
 ## Browser pages (`/lab`)
 
-These pages aren't linked from the menus, so type the URL: `/lab` locally (http://localhost:5173/lab) or on a deployment (`https://<domain>/lab`). They run entirely in your browser and **call no API**: neither the audio nor the camera leaves the device. That is why they don't appear in `/api/docs`. At the table, cantos and señas still go through the buttons, keys and seña wheel, which call `POST /api/games/{id}/act` and `/sena` ([api.md](api.md)).
+These pages aren't linked from the menus, so type the URL: `/lab` locally (http://localhost:5173/lab) or on a deployment (`https://<domain>/lab`). They run entirely in your browser and **call no API**: neither the audio nor the camera leaves the device. That is why they don't appear in `/api/docs`. Both are also in real games as opt-in inputs, off by default: **Ajustes > Voz y cámara** (also a tab of the in-game settings). Voice puts a hold-to-talk microphone button at the table that listens only for the cantos legal right now; irse al mazo and no quiero ask for a tap to confirm. The camera adds a camera button at the table that starts off in every game, even when opted in; once pressed it reads señas during your turn only (it turns off between turns) or the whole game, as the setting says, with the geometry detector (v1) and the easier gestures chosen there. In both cases only the recognised move is sent, through the same calls as a tap: `POST /api/games/{id}/act` for a canto or a strict seña, `/sena` for an interactive one ([api.md](api.md)). No audio, image or transcript is sent or logged.
 
 ### Voice cantos: `/lab/voz`
 

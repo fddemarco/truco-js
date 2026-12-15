@@ -37,6 +37,7 @@
   import SeatBadge from "./SeatBadge.svelte";
   import SenaWheel from "./SenaWheel.svelte";
   import SwipeHand from "./SwipeHand.svelte";
+  import TableInputs from "./TableInputs.svelte";
 
   interface Props {
     view: GameView;
@@ -484,6 +485,11 @@
   function wheelMaking(s: { sena: Sena; spot: BodySpot } | null) {
     making = s ? { code: "wheel", ...s } : null;
   }
+  // The seña the camera sees held (Ajustes > Voz y cámara), unless a key or the wheel is in use.
+  function cameraMaking(s: { sena: Sena; spot: BodySpot } | null) {
+    if (s) making = { code: "camera", ...s };
+    else if (making?.code === "camera") making = null;
+  }
 
   const TONES = {
     go: "border-emerald-400 bg-emerald-50/95 text-emerald-900",
@@ -880,6 +886,7 @@
         </div>
       {/if}
       {#if view.me !== null}
+        <TableInputs {view} {busy} timed={timedSenas} {onAct} {onSena} onMaking={cameraMaking} />
         {#if !busy}
           <ActionBar actions={view.actions} {onAct} tanto={view.my_tanto} layout="answers" />
         {/if}
@@ -1190,7 +1197,17 @@
       <div
         class="dock absolute inset-x-0 bottom-0 z-20 grid h-[20%] grid-cols-[1fr_auto_1fr] items-end gap-3 px-4 pb-3"
       >
-        <div>
+        <div class="flex items-end gap-2">
+          {#if view.me !== null}
+            <TableInputs
+              {view}
+              {busy}
+              timed={timedSenas}
+              {onAct}
+              {onSena}
+              onMaking={cameraMaking}
+            />
+          {/if}
           {#if mouseFirst && timedSenas && onSena && view.me !== null}
             <!-- Mouse first: señas from the wheel, held on this button. -->
             <SenaWheel

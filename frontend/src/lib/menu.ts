@@ -37,12 +37,20 @@ export const HOME_ENTRIES: MenuEntry[] = [
   },
 ];
 
-export const SETTINGS_SECTIONS = ["profile", "controls", "sound", "language", "howto"] as const;
+export const SETTINGS_SECTIONS = [
+  "profile",
+  "controls",
+  "inputs",
+  "sound",
+  "language",
+  "howto",
+] as const;
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
 
 export const SETTINGS_ICONS: Record<SettingsSection, IconName> = {
   profile: "user",
   controls: "controls",
+  inputs: "mic",
   sound: "sound",
   language: "language",
   howto: "help",
@@ -51,7 +59,7 @@ export const SETTINGS_ICONS: Record<SettingsSection, IconName> = {
 /** The hub, in groups. */
 export const SETTINGS_GROUPS: { title: MessageKey; sections: SettingsSection[] }[] = [
   { title: "settings.group.you", sections: ["profile"] },
-  { title: "settings.group.game", sections: ["controls", "sound", "language"] },
+  { title: "settings.group.game", sections: ["controls", "inputs", "sound", "language"] },
   { title: "settings.group.help", sections: ["howto"] },
 ];
 
@@ -81,6 +89,11 @@ export function settingsSummary(
       return t("settings.controlsSummary", {
         scheme: t(`controls.${profile.controls}` as MessageKey),
         keys: t(`keys.preset.${profile.keys}` as MessageKey),
+      });
+    case "inputs":
+      return t("settings.inputsSummary", {
+        voice: t(profile.voice ? "inputs.on" : "inputs.off"),
+        camera: t(profile.camera ? "inputs.on" : "inputs.off"),
       });
     case "sound":
       return profile.muted

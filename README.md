@@ -10,7 +10,7 @@ A truco tournament webapp with an RL-powered bot. You can play one against one, 
 |---|---|
 | Run it on my machine | [Quick start](#quick-start) below |
 | Call or test the API (cantos, señas, games, bots) | [docs/api.md](docs/api.md), or the live Swagger UI at `/api/docs` |
-| Try voice cantos or camera señas | [docs/experiments.md](docs/experiments.md) (`/lab/voz`, `/lab/senas`) |
+| Try voice cantos or camera señas | Ajustes > Voz y cámara (opt-in, local only); the lab pages in [docs/experiments.md](docs/experiments.md) (`/lab/voz`, `/lab/senas`) |
 | Deploy it (Vercel + Neon, migrations) | [docs/deployment.md](docs/deployment.md) |
 | Understand how the code fits together | [Architecture](#architecture) below, then [backend/CLAUDE.md](backend/CLAUDE.md) and [frontend/CLAUDE.md](frontend/CLAUDE.md) |
 | Know the rules the engine implements | [docs/reglamento-truco-sepica.md](docs/reglamento-truco-sepica.md) (Spanish, the spec) and [docs/state-machine.md](docs/state-machine.md) (who may act in each phase of a mano) |

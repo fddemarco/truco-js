@@ -14,6 +14,8 @@ import {
 } from "$lib/keys";
 import { DEFAULT_SCHEME, isControlScheme, type ControlScheme } from "$lib/controls";
 import { DEFAULT_SCORING, parseScoring, type ScoringPrefs } from "$lib/scoring";
+import { isCameraWhen, type CameraWhen } from "$lib/inputs";
+import { ALTERNATIVES, type Alternative } from "$lib/senas/gestures";
 
 export interface Profile {
   name: string;
@@ -28,7 +30,23 @@ export interface Profile {
   controls: ControlScheme;
   /** New games start with this partido length and canto points (the setup's Puntos tab). */
   scoring: ScoringPrefs;
+  /** Opt-in: say cantos aloud (hold the mic button at the table). Off by default. */
+  voice: boolean;
+  /**
+   * Opt-in: make señas with the face. It only puts a camera button at the table: the camera
+   * itself starts off in every game until that button is pressed. Off by default.
+   */
+  camera: boolean;
+  /** Once switched on at a table, the camera reads during the player's turn or the whole game. */
+  cameraWhen: CameraWhen;
+  /** An easier face for a seña the camera reads badly (input only; the table shows the official one). */
+  cameraGestures: CameraGestures;
 }
+
+/** The señas the camera reads badly with their official face: each may take an alternative. */
+export const HARD_SENAS = ["sena_05", "sena_12"] as const;
+export type HardSena = (typeof HARD_SENAS)[number];
+export type CameraGestures = Partial<Record<HardSena, Alternative>>;
 
 const KEY = "profile";
 export const DEFAULT_PROFILE: Profile = {
@@ -41,6 +59,10 @@ export const DEFAULT_PROFILE: Profile = {
   customKeys: {},
   controls: DEFAULT_SCHEME,
   scoring: DEFAULT_SCORING,
+  voice: false,
+  camera: false,
+  cameraWhen: "turn",
+  cameraGestures: {},
 };
 
 const clamp = (n: unknown, fallback: number) =>
@@ -68,7 +90,21 @@ export function parseProfile(raw: string | null): Profile {
     customKeys: parseKeys(data.customKeys),
     controls: isControlScheme(data.controls) ? data.controls : DEFAULT_PROFILE.controls,
     scoring: parseScoring(data.scoring),
+    voice: data.voice === true,
+    camera: data.camera === true,
+    cameraWhen: isCameraWhen(data.cameraWhen) ? data.cameraWhen : DEFAULT_PROFILE.cameraWhen,
+    cameraGestures: parseGestures(data.cameraGestures),
   };
+}
+
+function parseGestures(raw: unknown): CameraGestures {
+  if (!raw || typeof raw !== "object") return {};
+  const out: CameraGestures = {};
+  for (const s of HARD_SENAS) {
+    const g = (raw as Record<string, unknown>)[s];
+    if ((ALTERNATIVES as readonly unknown[]).includes(g)) out[s] = g as Alternative;
+  }
+  return out;
 }
 
 function parseKeys(raw: unknown): Partial<Bindings> {
