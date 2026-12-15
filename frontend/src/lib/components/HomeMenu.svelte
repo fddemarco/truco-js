@@ -38,7 +38,7 @@
       <img
         src={LOGO}
         alt="Truco"
-        width="200"
+        width="232"
         height="72"
         class="h-16 w-auto rounded-lg bg-white/90 px-3 py-1 shadow sm:h-20"
       />

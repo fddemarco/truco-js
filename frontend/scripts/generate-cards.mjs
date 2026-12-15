@@ -6,7 +6,7 @@
 // static/ui/fosforo.svg              matchstick for the tally scoreboard
 // static/ui/bot.svg                  robot badge for bot seats
 // static/ui/stats/<key>.svg          medallions for the end-of-partido facts (app/games/stats.py)
-// static/favicon.svg, static/logo.svg
+// static/favicon.svg, static/logo.svg, static/ui/wood.svg
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -134,14 +134,45 @@ ${symbol("espada", 32, 32, 0.5)}`,
   );
 }
 
+// Three cards fanned from one pivot under the hand, then the name. The text has a fixed
+// length (textLength), so it fits whatever serif the browser falls back to.
 function logo() {
-  const mini = (x, rot, suit) =>
-    `<g transform="rotate(${rot} ${x + 15} 66)"><rect x="${x}" y="14" width="30" height="46" rx="4" fill="${PAPER}" stroke="${INK}" stroke-width="2"/>${symbol(suit, x + 15, 37, 0.3)}</g>`;
+  const mini = (rot, suit) =>
+    `<g transform="rotate(${rot} 50 96)"><rect x="34" y="10" width="32" height="48" rx="4" fill="${PAPER}" stroke="${INK}" stroke-width="2"/>${symbol(suit, 50, 34, 0.3)}</g>`;
   return svg(
     "Truco",
-    `${mini(16, -16, "espada")}${mini(32, 0, "basto")}${mini(48, 16, "oro")}
-<text x="96" y="50" font-family="${FONT}" font-size="36" font-weight="bold" fill="${INK}">Truco</text>`,
-    { width: 200, height: 72, viewBox: "0 0 200 72" },
+    `${mini(-20, "espada")}${mini(0, "basto")}${mini(20, "oro")}
+<text x="100" y="49" textLength="124" lengthAdjust="spacingAndGlyphs" font-family="${FONT}" font-size="38" font-weight="bold" fill="#3b2412">Truco</text>
+<path d="M102 58 H222" stroke="#c9961a" stroke-width="2" stroke-linecap="round"/>`,
+    { width: 232, height: 72, viewBox: "0 0 232 72" },
+  );
+}
+
+// The wood of the table's panels: horizontal growth rings bent into a flowing walnut figure
+// by low-frequency noise, fine pores on top and a soft sheen. Drawn by the browser, no art.
+function wood() {
+  return svg(
+    "Wood",
+    `<defs>
+  <pattern id="rings" width="1200" height="23" patternUnits="userSpaceOnUse">
+    <rect width="1200" height="23" fill="#8d5a2b"/>
+    <rect y="0" width="1200" height="9" fill="#7b4a21"/>
+    <rect y="9" width="1200" height="1.4" fill="#4e2c11"/>
+    <rect y="15" width="1200" height="0.7" fill="#6a3d1a"/>
+  </pattern>
+  <filter id="figure" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.0025 0.009" numOctaves="3" seed="11" result="warp"/>
+    <feDisplacementMap in="SourceGraphic" in2="warp" scale="110" xChannelSelector="R" yChannelSelector="G" result="flow"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.003 0.5" numOctaves="2" seed="5" result="fine"/>
+    <feColorMatrix in="fine" type="matrix" values="0 0 0 0 0.18  0 0 0 0 0.09  0 0 0 0 0.03  0 0 0 2.4 -1.15" result="pores"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.0015 0.008" numOctaves="2" seed="2" result="tone"/>
+    <feColorMatrix in="tone" type="matrix" values="0 0 0 0 0.85  0 0 0 0 0.55  0 0 0 0 0.26  0.55 0 0 0 -0.26" result="sheen"/>
+    <feMerge><feMergeNode in="flow"/><feMergeNode in="sheen"/><feMergeNode in="pores"/></feMerge>
+  </filter>
+</defs>
+<rect x="-80" y="-80" width="1360" height="1360" fill="url(#rings)" filter="url(#figure)"/>
+`,
+    { width: 1200, height: 1200, viewBox: "0 0 1200 1200" },
   );
 }
 
@@ -269,4 +300,5 @@ for (const { key, color } of MARKERS) write(`ui/markers/${key}.svg`, marker(key,
 for (const key of Object.keys(STAT_GLYPHS)) write(`ui/stats/${key}.svg`, medallion(key));
 write("favicon.svg", favicon());
 write("logo.svg", logo());
-console.log("wrote suit icons, fósforo, bot, markers, stat medallions, favicon and logo");
+write("ui/wood.svg", wood());
+console.log("wrote suit icons, fósforo, bot, markers, stat medallions, favicon, logo and wood");

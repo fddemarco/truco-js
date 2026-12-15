@@ -91,15 +91,20 @@ body {
   accent-color: #f59e0b;
 }
 
-/* A wooden plaque over felt: the panel of those screens. */
+/*
+ * A walnut plaque: the panel of those screens. The grain is ui/wood.svg (generated), under a
+ * light varnish that keeps the text readable, with a thin brass inlay inside the edge.
+ */
 .table-panel {
   background:
-    linear-gradient(160deg, rgb(74 44 23 / 0.94), rgb(30 17 8 / 0.94)),
-    url("/ui/wood.webp") center / 480px,
-    #2a1a0e;
-  border: 1px solid rgb(253 230 138 / 0.18);
+    linear-gradient(165deg, rgb(255 230 180 / 0.07), rgb(20 10 4 / 0.38) 55%, rgb(12 6 2 / 0.55)),
+    url("/ui/wood.svg") center / cover,
+    #5e3a1c;
+  border: 1px solid rgb(28 14 5 / 0.9);
   box-shadow:
-    0 0 0 4px rgb(42 22 10 / 0.6),
+    inset 0 0 0 3px rgb(28 14 5 / 0.35),
+    inset 0 0 0 4px rgb(214 170 90 / 0.35),
+    inset 0 1px 0 4px rgb(255 240 210 / 0.06),
     0 24px 60px rgb(0 0 0 / 0.45);
 }
 /* See-through, for what floats over the table (key map, settings over the game). */
