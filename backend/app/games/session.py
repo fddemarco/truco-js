@@ -298,6 +298,18 @@ class GameSession:
             seat = self._seen(token)
             return self._bot_state(seat)
 
+    def seat_state(self, token: str) -> BotState:
+        """What any seat knows of the mano, in the sim's codes: the same state a client-side
+        bot gets, for a player's own seat (assisted mode's hints). Only games whose moves
+        all have codes (strict pica-pica, parejas and redonda) keep it."""
+        with self.lock:
+            seat = self._seen(token)
+            if not (
+                self.config.format in CLIENT_BOT_FORMATS and self.config.mode == RuleMode.STRICT
+            ):
+                raise Forbidden("this game's moves have no sim codes")
+            return self._bot_state(seat, any_seat=True)
+
     def bot_act(self, token: str, wanted: int) -> BotState:
         """A client-side bot moves (a sim code); the host's browser sends it."""
         with self.lock:
@@ -313,8 +325,8 @@ class GameSession:
             self._touch()
             return self._bot_state(seat)
 
-    def _bot_state(self, seat: int) -> BotState:
-        if self.seats[seat].client_bot is None:
+    def _bot_state(self, seat: int, any_seat: bool = False) -> BotState:
+        if not any_seat and self.seats[seat].client_bot is None:
             raise Forbidden("not a client-side bot's seat")
         hand = self.match.hand
         contest = hand if isinstance(hand, Contest) else None

@@ -66,3 +66,6 @@ export const ROSTER: RatedBot[] = PICKS.flatMap((p) => {
   const e = ENTRIES[p.key];
   return e ? [{ ...p, ...e }] : [];
 }).sort((a, b) => b.elo - a.elo);
+
+/** The champion: the strongest rated bot, whose moves assisted mode suggests. */
+export const CHAMPION: RatedBot = ROSTER[0];

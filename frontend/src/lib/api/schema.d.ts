@@ -290,6 +290,28 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/games/{game_id}/sim": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * A seat's state in the sim's codes
+     * @description What the caller's own seat knows of the mano, in the same shape and codes as
+     *     `GET /{game_id}/bot`, for any seat of a strict pica-pica, parejas or redonda game (403
+     *     otherwise). Assisted mode asks the champion bot what it would play from it.
+     */
+    get: operations["seat_state_api_games__game_id__sim_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/games/{game_id}/seats/{seat}/reset": {
     parameters: {
       query?: never;
@@ -1751,6 +1773,39 @@ export interface operations {
         "application/json": components["schemas"]["BotMove"];
       };
     };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BotState"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  seat_state_api_games__game_id__sim_get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Seat-Token": string;
+      };
+      path: {
+        game_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
     responses: {
       /** @description Successful Response */
       200: {

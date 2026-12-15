@@ -256,6 +256,14 @@ def bot_state(game_id: str, token: SeatToken) -> BotState:
     return _run(game_id, lambda game: game.bot_state(token))
 
 
+@router.get("/{game_id}/sim", summary="A seat's state in the sim's codes")
+def seat_state(game_id: str, token: SeatToken) -> BotState:
+    """What the caller's own seat knows of the mano, in the same shape and codes as
+    `GET /{game_id}/bot`, for any seat of a strict pica-pica, parejas or redonda game (403
+    otherwise). Assisted mode asks the champion bot what it would play from it."""
+    return _run(game_id, lambda game: game.seat_state(token))
+
+
 @router.post("/{game_id}/bot", summary="Client-side bot: move")
 def bot_act(game_id: str, body: BotMove, token: SeatToken) -> BotState:
     """A client-side bot's move, as a sim code."""
