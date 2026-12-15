@@ -41,7 +41,7 @@ Game terms stay in Spanish in the API as they do in the UI: action kinds are the
   - `X-Seat-Token` comes from joining a seat. It shows that seat's cards and legal moves, and every move needs it.
   - `X-Host-Token` comes from creating a game, and frees a seat whose player lost their token.
   - `X-Bot-Token` comes from saving a bot, and changes or deletes that bot.
-- **The table is polled.** The API is stateless (serverless on Vercel), so nothing happens between requests and nothing is pushed. Clients read `GET /api/games/{id}` about once a second. Between manos, the view has `deal_at` (epoch ms), and the first request after that time deals. Nobody cuts: the wait is 3 s after a mano in strict mode and 6 s in interactive mode (so a reclamo still has time).
+- **The table is polled.** The API is stateless (serverless on Vercel), so nothing happens between requests and nothing is pushed. Clients read `GET /api/games/{id}` about once a second. Between manos, the view has `deal_at` (epoch ms), and the first request after that time deals. Nobody cuts: the wait is 3 s after a mano in strict mode and 6 s in interactive mode (so a reclamo still has time). A game created with `"speed": "fast"` halves it, and `"instant"` drops it in strict mode (1.5 s in interactive mode). Clients can send a request right at `deal_at` instead of waiting for their next poll.
 - **The view is per seat.** `my_cards`, `my_tanto` and `actions` (your legal moves right now) appear only with your seat token. Everything else is the table as anyone sees it. Send an entry of `actions` back as it is to make that move.
 - **Bots** (presets and saved bots) play by themselves on the server, right after each human move. Client-side bots (`kind: "client_bot"`) are played by the host's browser through `/api/games/{id}/bot`.
 
@@ -186,7 +186,7 @@ Every route except `health` and `access` needs the access cookie when the server
 | Method and path | Headers | Body | Answers |
 |---|---|---|---|
 | `GET /api/games/scoring` | | | the canto chains with the reglamento's points, and the default `target` (30) |
-| `POST /api/games` | | `GameCreate`: `mode`, `format`, `seats`, optional `scoring` and `team_names` | 201 `{id, host_token, bot_tokens}` |
+| `POST /api/games` | | `GameCreate`: `mode`, `format`, `seats`, optional `scoring`, `team_names` and `speed` (`normal`, `fast`, `instant`) | 201 `{id, host_token, bot_tokens}` |
 | `POST /api/games/{id}/join` | | `{"seat": 0, "name": "...", "character": "roca"}` (name and character optional) | `{seat, token}` |
 | `GET /api/games/{id}?look=&since=` | `X-Seat-Token` (optional: without it you are a spectator) | | the view (`GameView`) |
 | `POST /api/games/{id}/act` | `X-Seat-Token` | `{"action": {...}, "look": 2, "since": 14}` | the view |

@@ -166,7 +166,7 @@ def new_game(
     names = (body.team_names[0], body.team_names[1]) if body.team_names else None
     try:
         config = GameConfig(mode=body.mode, format=body.format, scoring=_scoring(body.scoring))
-        game = registry.create_game(config, seats, names)
+        game = registry.create_game(config, seats, names, speed=body.speed)
     except registry.Full as e:
         raise HTTPException(503, str(e)) from e
     except GameError as e:

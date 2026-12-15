@@ -41,6 +41,7 @@ export const SETTINGS_SECTIONS = [
   "profile",
   "controls",
   "inputs",
+  "speed",
   "sound",
   "language",
   "howto",
@@ -51,6 +52,7 @@ export const SETTINGS_ICONS: Record<SettingsSection, IconName> = {
   profile: "user",
   controls: "controls",
   inputs: "mic",
+  speed: "speed",
   sound: "sound",
   language: "language",
   howto: "help",
@@ -59,7 +61,10 @@ export const SETTINGS_ICONS: Record<SettingsSection, IconName> = {
 /** The hub, in groups. */
 export const SETTINGS_GROUPS: { title: MessageKey; sections: SettingsSection[] }[] = [
   { title: "settings.group.you", sections: ["profile"] },
-  { title: "settings.group.game", sections: ["controls", "inputs", "sound", "language"] },
+  {
+    title: "settings.group.game",
+    sections: ["controls", "inputs", "speed", "sound", "language"],
+  },
   { title: "settings.group.help", sections: ["howto"] },
 ];
 
@@ -95,6 +100,8 @@ export function settingsSummary(
         voice: t(profile.voice ? "inputs.on" : "inputs.off"),
         camera: t(profile.camera ? "inputs.on" : "inputs.off"),
       });
+    case "speed":
+      return t(`speed.${profile.speed}` as MessageKey);
     case "sound":
       return profile.muted
         ? t("settings.muted")

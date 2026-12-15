@@ -26,7 +26,7 @@ import structlog
 from app.bots.settings import BotSettings
 from app.bots.strategy import choose_action
 from app.games.characters import Character, Marker, draw_team_names
-from app.games.schemas import BotState, EventView, GameView
+from app.games.schemas import BotState, EventView, GameSpeed, GameView
 from app.games.stats import ENVIDO_CANTOS, PartidoLog
 from app.games.views import MAX_EVENTS, build_view, card_model, steps_for
 from app.truco.cards import Card
@@ -42,10 +42,11 @@ log = structlog.get_logger("game")
 
 MAX_STEPS = 300  # a mano takes far fewer; older steps are dropped
 MAX_BOT_MOVES = 500  # bot moves in a row; a whole partido takes fewer
-# How long the table waits before dealing the next mano (ms): a pause to read the result, longer
-# in interactive mode, where reclamos stay open until the next deal (11.7).
-DEAL_WAIT_MS = 3000
-INTERACTIVE_DEAL_WAIT_MS = 6000
+# How long the table waits before dealing the next mano (ms), by the game's speed: a pause to
+# read the result, longer in interactive mode, where reclamos stay open until the next deal
+# (11.7), so even an instant game leaves them a moment there.
+DEAL_WAIT_MS: dict[GameSpeed, int] = {"normal": 3000, "fast": 1500, "instant": 0}
+INTERACTIVE_DEAL_WAIT_MS: dict[GameSpeed, int] = {"normal": 6000, "fast": 3000, "instant": 1500}
 
 
 class GameError(ValueError):
@@ -126,6 +127,8 @@ def _duels(hand: Contest | PicaPicaHand | None) -> list[Contest]:
 
 
 class GameSession:
+    speed: GameSpeed = "normal"  # games saved before speeds were added load with this
+
     def __init__(
         self,
         game_id: str,
@@ -133,6 +136,7 @@ class GameSession:
         seats: list[Seat],
         rng: random.Random | None = None,
         team_names: tuple[str, str] | None = None,
+        speed: GameSpeed = "normal",
     ) -> None:
         if len(seats) != config.players:
             raise GameError(f"this partido needs {config.players} seats")
@@ -151,6 +155,7 @@ class GameSession:
                 s.token = secrets.token_urlsafe(16)
         self.id = game_id
         self.config = config
+        self.speed = speed
         self.seats = seats
         self.rng = rng or random.Random()
         self.team_names = team_names or draw_team_names(self.rng)
@@ -420,7 +425,8 @@ class GameSession:
             self.deal_at = None
         elif self.deal_at is None:
             interactive = self.config.mode == RuleMode.INTERACTIVE
-            self.deal_at = now_ms() + (INTERACTIVE_DEAL_WAIT_MS if interactive else DEAL_WAIT_MS)
+            waits = INTERACTIVE_DEAL_WAIT_MS if interactive else DEAL_WAIT_MS
+            self.deal_at = now_ms() + waits[self.speed]
 
     def _commit(self, seat: int | None) -> None:
         """Close a step: the events since the last one, and the table as every human seat and

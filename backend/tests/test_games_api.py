@@ -671,3 +671,18 @@ def test_parejas_needs_four_seats(client):
     assert create_format(client, "parejas", [HUMAN, BOT]).status_code == 422
     game = create_format(client, "parejas", [HUMAN] * 4).json()["id"]
     assert client.post(f"/api/games/{game}/join", json={"seat": 4}).status_code == 409
+
+
+def test_an_instant_game_deals_on_the_next_request(client):
+    """`speed: instant` drops the strict wait between manos: no clock to wait for."""
+    res = client.post("/api/games", json={"seats": [HUMAN] + [BOT] * 5, "speed": "instant"})
+    assert res.status_code == 201, res.text
+    game = res.json()["id"]
+    token = join(client, game, 0)
+    dealt = view(client, game, token)
+    assert any(e["kind"] == "reparto" for e in dealt["events"])
+
+
+def test_an_unknown_speed_is_rejected(client):
+    res = client.post("/api/games", json={"seats": [HUMAN] + [BOT] * 5, "speed": "warp"})
+    assert res.status_code == 422

@@ -1,6 +1,6 @@
 /**
- * The player on this device: name, character, sound, keys, control scheme and new-game scoring, kept in
- * localStorage.
+ * The player on this device: name, character, sound, keys, control scheme, game speed and
+ * new-game scoring, kept in localStorage.
  * Storage can be missing or blocked (private mode): the profile then lives for the session.
  */
 import { CHARACTERS, isCharacter, type Character } from "$lib/avatar/avatar";
@@ -13,6 +13,7 @@ import {
   type KeyChoice,
 } from "$lib/keys";
 import { DEFAULT_SCHEME, isControlScheme, type ControlScheme } from "$lib/controls";
+import { DEFAULT_SPEED, isSpeed, type Speed } from "$lib/animation";
 import { DEFAULT_SCORING, parseScoring, type ScoringPrefs } from "$lib/scoring";
 import { isCameraWhen, type CameraWhen } from "$lib/inputs";
 import { ALTERNATIVES, type Alternative } from "$lib/senas/gestures";
@@ -28,6 +29,8 @@ export interface Profile {
   customKeys: Partial<Bindings>;
   /** On a desktop: keyboard first (keys, hover menus) or mouse first (visible buttons). */
   controls: ControlScheme;
+  /** How fast moves play out at the table; new games also deal sooner (see $lib/animation). */
+  speed: Speed;
   /** New games start with this partido length and canto points (the setup's Puntos tab). */
   scoring: ScoringPrefs;
   /** Opt-in: say cantos aloud (hold the mic button at the table). Off by default. */
@@ -58,6 +61,7 @@ export const DEFAULT_PROFILE: Profile = {
   keys: DEFAULT_PRESET,
   customKeys: {},
   controls: DEFAULT_SCHEME,
+  speed: DEFAULT_SPEED,
   scoring: DEFAULT_SCORING,
   voice: false,
   camera: false,
@@ -89,6 +93,7 @@ export function parseProfile(raw: string | null): Profile {
         : DEFAULT_PROFILE.keys,
     customKeys: parseKeys(data.customKeys),
     controls: isControlScheme(data.controls) ? data.controls : DEFAULT_PROFILE.controls,
+    speed: isSpeed(data.speed) ? data.speed : DEFAULT_PROFILE.speed,
     scoring: parseScoring(data.scoring),
     voice: data.voice === true,
     camera: data.camera === true,

@@ -23,5 +23,6 @@ describe("settings menu", () => {
     expect(settingsSummary("inputs", { ...profile, camera: true }, "es", t)).toBe(
       "Voz: no · Cámara: sí",
     );
+    expect(settingsSummary("speed", { ...profile, speed: "fast" }, "es", t)).toBe("Rápida");
   });
 });

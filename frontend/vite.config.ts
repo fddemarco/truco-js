@@ -24,6 +24,8 @@ function artVersion(): string {
 export default defineConfig(({ mode }) => ({
   define: { __ART_VERSION__: JSON.stringify(mode === "test" ? "" : artVersion()) },
   plugins: [tailwindcss(), sveltekit(), svelteTesting()],
+  // The camera's face worker is a module worker (MediaPipe's ES module loader).
+  worker: { format: "es" },
   server: {
     // `make dev` runs the API on API_PORT; `vercel dev` starts it on a random port and
     // hands it over through the frontend's service binding (vercel.json).

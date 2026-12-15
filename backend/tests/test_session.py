@@ -9,6 +9,7 @@ from structlog.testing import capture_logs
 from app.bots.settings import PRESETS
 from app.games import session as sessions
 from app.games.characters import Character
+from app.games.schemas import GameSpeed
 from app.games.session import (
     DEAL_WAIT_MS,
     INTERACTIVE_DEAL_WAIT_MS,
@@ -29,8 +30,12 @@ def seats(humans: int = 1) -> list[Seat]:
     ]
 
 
-def new_session(seed: int = 0, humans: int = 1, mode=RuleMode.STRICT) -> GameSession:
-    return GameSession("g1", GameConfig(mode=mode), seats(humans), rng=random.Random(seed))
+def new_session(
+    seed: int = 0, humans: int = 1, mode=RuleMode.STRICT, speed: GameSpeed = "normal"
+) -> GameSession:
+    return GameSession(
+        "g1", GameConfig(mode=mode), seats(humans), rng=random.Random(seed), speed=speed
+    )
 
 
 def deal_now(game: GameSession) -> None:
@@ -73,21 +78,40 @@ def test_the_result_is_announced_once():
 # --- the table deals by itself ------------------------------------------------------------
 
 
+@pytest.mark.parametrize("speed", ["normal", "fast", "instant"])
 @pytest.mark.parametrize("mode", list(RuleMode))
-def test_the_table_deals_once_its_wait_is_over(monkeypatch, mode):
+def test_the_table_deals_once_its_wait_is_over(monkeypatch, mode, speed):
     now = [1_000_000]
     monkeypatch.setattr(sessions, "now_ms", lambda: now[0])
-    game = new_session(mode=mode)
+    game = new_session(mode=mode, speed=speed)
     assert game.deal_at is None  # waiting for players
     game.join(0)
-    wait = INTERACTIVE_DEAL_WAIT_MS if mode == RuleMode.INTERACTIVE else DEAL_WAIT_MS
+    wait = (INTERACTIVE_DEAL_WAIT_MS if mode == RuleMode.INTERACTIVE else DEAL_WAIT_MS)[speed]
     assert game.deal_at == now[0] + wait
     assert game.view().deal_at == game.deal_at
-    assert not game.tick(now[0] + wait - 1)
-    assert game.match.hand is None
+    if wait:
+        assert not game.tick(now[0] + wait - 1)
+        assert game.match.hand is None
     assert game.tick(now[0] + wait)
     assert game.match.hand is not None or game.match.history  # dealt (bots may finish it)
     assert game.events[0].kind == "reparto"
+
+
+def test_faster_speeds_deal_sooner_but_interactive_keeps_time_for_reclamos():
+    """Reclamos stay open until the next deal (11.7): even instant interactive games wait."""
+    for waits in (DEAL_WAIT_MS, INTERACTIVE_DEAL_WAIT_MS):
+        assert waits["normal"] > waits["fast"] > waits["instant"] >= 0
+    assert DEAL_WAIT_MS["instant"] == 0
+    assert INTERACTIVE_DEAL_WAIT_MS["instant"] > 0
+
+
+def test_a_game_saved_before_speeds_loads_at_normal_speed():
+    game = new_session()
+    state = game.__getstate__()
+    del state["speed"]
+    old = GameSession.__new__(GameSession)
+    old.__setstate__(state)
+    assert old.speed == "normal"
 
 
 def test_nobody_cuts_the_table_deals_by_itself():

@@ -389,6 +389,7 @@
         seats: seated.map(setup),
         team_names: names.every(Boolean) ? names : null,
         scoring: scoringSetup(profile.scoring),
+        speed: profile.speed,
       },
     });
     if (created.error || !created.data) {

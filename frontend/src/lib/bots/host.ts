@@ -197,25 +197,28 @@ export class HostBots {
     return seat !== null && seat !== undefined && this.seats.has(seat);
   }
 
-  /** If `seat` is one of ours and it is its turn, play its move. True if it moved. */
-  async play(seat: number): Promise<boolean> {
+  /**
+   * If `seat` is one of ours and it is its turn, play its move. Returns whose turn it is after
+   * the move (null: nobody's, the mano is over), or undefined if it didn't move.
+   */
+  async play(seat: number): Promise<number | null | undefined> {
     const hosted = this.seats.get(seat);
-    if (!hosted || this.busy) return false;
+    if (!hosted || this.busy) return undefined;
     this.busy = true;
     try {
       const headers = { "X-Seat-Token": hosted.token };
       const params = { path: { game_id: this.gameId }, header: headers };
       const got = await api.GET("/api/games/{game_id}/bot", { params });
-      if (!got.data) return false;
+      if (!got.data) return undefined;
       const action = hosted.team
         ? decideTeam(hosted.team, got.data, this.rng)
         : decide(hosted.bot, got.data, this.rng);
-      if (action === null) return false;
+      if (action === null) return undefined;
       const sent = await api.POST("/api/games/{game_id}/bot", { params, body: { action } });
       log.info("bots.host_move", { game_id: this.gameId, seat, action, ok: !!sent.data });
-      return !!sent.data;
+      return sent.data ? (sent.data.finished ? null : (sent.data.to_act ?? null)) : undefined;
     } catch {
-      return false; // offline: the next poll tries again
+      return undefined; // offline: the next poll tries again
     } finally {
       this.busy = false;
     }
