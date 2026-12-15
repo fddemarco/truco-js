@@ -5,12 +5,21 @@
   import { SENA_NAMES } from "$lib/avatar/avatar";
   import { cardName } from "$lib/cards";
   import { i18n, t, type MessageKey } from "$lib/i18n.svelte";
-  import { expected, isQuestion, isRight, optionsFor, type Option } from "$lib/tutorial/lesson";
+  import {
+    expected,
+    isQuestion,
+    isRight,
+    optionsFor,
+    resultFor,
+    type Option,
+    type Result,
+  } from "$lib/tutorial/lesson";
   import { LEVELS, type Level, type Text, type Who } from "$lib/tutorial/levels";
   import { startPractice } from "$lib/tutorial/practice";
   import { completeLevel, stars } from "$lib/tutorial/progress.svelte";
   import { card, cards } from "$lib/tutorial/truco";
   import Cheatsheet from "./Cheatsheet.svelte";
+  import ResultMarker from "./ResultMarker.svelte";
   import TutorialStat from "./TutorialStat.svelte";
 
   /**
@@ -49,6 +58,16 @@
     partner: "learn.partner",
     rival: "learn.rival",
   };
+
+  // The colour guide: you and your team blue, the rivals red, parda gray.
+  const TEXT: Record<Result, string> = {
+    win: "text-sky-300",
+    lose: "text-red-300",
+    draw: "text-neutral-300",
+  };
+  const showGuide = $derived(
+    step.kind === "ronda" || step.kind === "mano" || (step.kind === "choice" && !!step.table),
+  );
 
   function label(o: Option): string {
     if (o.kind === "card") return cardName(o.card.number, o.card.suit);
@@ -119,6 +138,21 @@
   </div>
 {/snippet}
 
+{#snippet guide()}
+  <ul
+    class="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-amber-100/80"
+    aria-label={t("learn.guide")}
+    data-testid="color-guide"
+  >
+    {#each [["win", "learn.guide.you"], ["lose", "learn.guide.rival"], ["draw", "learn.parda"]] as const as [result, key] (key)}
+      <li class="flex items-center gap-1.5">
+        <ResultMarker {result} label={t(key)} class="h-4 w-4" />
+        <span class={TEXT[result]}>{t(key)}</span>
+      </li>
+    {/each}
+  </ul>
+{/snippet}
+
 {#snippet plays(list: [Who, string][])}
   <div class="flex flex-wrap justify-center gap-3">
     {#each list as [who, code], i (i)}
@@ -127,8 +161,8 @@
         <PlayingCard number={c.number} suit={c.suit} class="w-14 sm:w-20" />
         <figcaption
           class="rounded-full px-2 text-xs font-semibold {who === 'rival'
-            ? 'bg-red-900/50 text-red-100'
-            : 'bg-emerald-900/60 text-emerald-100'}"
+            ? 'bg-red-800/80 text-red-100'
+            : 'bg-sky-700/70 text-sky-50'}"
         >
           {t(WHO[who])}
         </figcaption>
@@ -210,6 +244,7 @@
   {:else}
     {#key index}
       <div class="space-y-4" data-testid="lesson-step" data-kind={step.kind}>
+        {#if showGuide}{@render guide()}{/if}
         {#if step.kind === "info"}
           <h2 class="text-lg font-bold">{tr(step.title)}</h2>
           <p class="leading-relaxed text-amber-50/90">{@html md(step.body)}</p>
@@ -224,16 +259,21 @@
           <div class="felt-inset space-y-2 rounded-xl p-3">
             <ol class="grid grid-cols-3 gap-2 text-center">
               {#each step.rondas as r, i (i)}
-                <li class="rounded-lg bg-black/30 p-2">
+                <li class="flex flex-col items-center gap-1 rounded-lg bg-black/30 p-2">
                   <span class="block text-xs text-amber-100/70"
                     >{t("learn.ronda", { n: i + 1 })}</span
                   >
-                  <span class="font-bold">{t(r === "parda" ? "learn.parda" : WHO[r])}</span>
+                  <ResultMarker
+                    result={resultFor(r)}
+                    label={t(r === "parda" ? "learn.parda" : WHO[r])}
+                  />
                 </li>
               {/each}
             </ol>
             <p class="text-center text-sm text-amber-100/80">
-              {t("learn.isMano", { who: t(WHO[step.mano]) })}
+              {t("learn.isMano", { who: "" })}<span
+                class="font-semibold {TEXT[resultFor(step.mano)]}">{t(WHO[step.mano])}</span
+              >
             </p>
           </div>
         {:else if step.kind === "tanto"}
@@ -310,6 +350,11 @@
               >
                 {#if o.kind === "card"}
                   <PlayingCard number={o.card.number} suit={o.card.suit} class="w-16 sm:w-20" />
+                {:else if o.kind === "label"}
+                  <span class="flex items-center gap-2 {TEXT[resultFor(o.key)]}">
+                    <ResultMarker result={resultFor(o.key)} label={label(o)} class="h-6 w-6" />
+                    {label(o)}
+                  </span>
                 {:else}
                   {label(o)}
                 {/if}

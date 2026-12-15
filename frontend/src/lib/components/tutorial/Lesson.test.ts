@@ -85,6 +85,20 @@ describe("Lesson", () => {
     expect(screen.getByRole("status").textContent).toContain("¡Bien!");
   });
 
+  it("draws each ronda's result as a win, lose or draw marker, with the colour guide", () => {
+    const mano: Level = {
+      ...level,
+      steps: [{ kind: "mano", rondas: ["you", "rival", "parda"], mano: "you", explain: text("") }],
+    };
+    render(Lesson, { level: mano });
+    expect(screen.getByTestId("color-guide")).toBeTruthy();
+    const rondas = screen.getByTestId("lesson-step").querySelectorAll("li [data-result]");
+    expect([...rondas].map((m) => m.getAttribute("data-result"))).toEqual(
+      expect.arrayContaining(["win", "lose", "draw"]),
+    );
+    expect(screen.getAllByRole("img", { name: "Parda" })).toHaveLength(2); // guide + ronda 3
+  });
+
   it("answers once per step", async () => {
     render(Lesson, { level: { ...level, steps: level.steps.slice(1) } });
     await fireEvent.click(screen.getByRole("button", { name: "12 de oros" }));
