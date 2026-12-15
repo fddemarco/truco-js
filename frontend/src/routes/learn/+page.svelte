@@ -61,6 +61,10 @@
     {/each}
   </MenuList>
 
+  <MenuList>
+    <MenuRow title={t("learn.cheats.title")} hint={t("learn.cheats.intro")} href="/learn/machete" />
+  </MenuList>
+
   {#if Object.keys(progress.done).length}
     <div class="text-right">
       <button type="button" class="text-xs text-slate-500 underline" onclick={resetProgress}>

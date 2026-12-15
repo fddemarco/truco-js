@@ -10,6 +10,7 @@
   import { startPractice } from "$lib/tutorial/practice";
   import { completeLevel, stars } from "$lib/tutorial/progress.svelte";
   import { card, cards } from "$lib/tutorial/truco";
+  import Cheatsheet from "./Cheatsheet.svelte";
   import TutorialStat from "./TutorialStat.svelte";
 
   /**
@@ -26,6 +27,8 @@
   let finished = $state(false);
   let starting = $state(false);
   let practiceError = $state<string | null>(null);
+  // The cheatsheet opens in place of the step, so the lesson keeps its step and answers.
+  let cheats = $state(false);
 
   const step = $derived(level.steps[index]);
   const answer = $derived(answers[index] ?? null);
@@ -90,7 +93,7 @@
   }
 
   function onkeydown(e: KeyboardEvent) {
-    if (e.key !== "Enter" || finished || e.target instanceof HTMLInputElement) return;
+    if (e.key !== "Enter" || finished || cheats || e.target instanceof HTMLInputElement) return;
     if (step.kind === "info" || answer !== null) {
       e.preventDefault();
       advance();
@@ -138,9 +141,19 @@
   <header class="space-y-2">
     <div class="flex items-center justify-between gap-3 text-xs font-semibold text-amber-100/70">
       <a href="/learn" class="rounded px-1 hover:text-amber-50">← {t("learn.backToPath")}</a>
-      <span
-        >{t("learn.level", { n: number })} · {t(`learn.table.${level.table}` as MessageKey)}</span
-      >
+      <span class="flex items-center gap-3">
+        <button
+          type="button"
+          class="rounded px-1 underline hover:text-amber-50"
+          aria-pressed={cheats}
+          onclick={() => (cheats = !cheats)}
+        >
+          {t("learn.cheats.title")}
+        </button>
+        <span
+          >{t("learn.level", { n: number })} · {t(`learn.table.${level.table}` as MessageKey)}</span
+        >
+      </span>
     </div>
     <h1 class="text-2xl font-black text-amber-200">{tr(level.title)}</h1>
     {#if !finished}
@@ -160,7 +173,14 @@
     {/if}
   </header>
 
-  {#if finished}
+  {#if cheats}
+    <Cheatsheet />
+    <div class="flex justify-end pt-2">
+      <button type="button" class="btn btn-primary min-h-11 px-6" onclick={() => (cheats = false)}>
+        ← {t("learn.cheats.backToLesson")}
+      </button>
+    </div>
+  {:else if finished}
     {@const result = { correct, total: questions }}
     <div class="space-y-4 py-4 text-center" data-testid="lesson-done">
       <p class="text-4xl text-amber-300" aria-hidden="true">

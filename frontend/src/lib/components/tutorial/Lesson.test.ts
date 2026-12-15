@@ -74,6 +74,17 @@ describe("Lesson", () => {
     expect(screen.getByTestId("lesson-done").textContent).toContain("1 de 2 respuestas correctas");
   });
 
+  it("opens the cheatsheet without losing the lesson's place", async () => {
+    render(Lesson, { level });
+    await fireEvent.click(screen.getByRole("button", { name: /Continuar/ }));
+    await fireEvent.click(screen.getByRole("button", { name: "12 de oros" }));
+    await fireEvent.click(screen.getByRole("button", { name: "Machete" }));
+    expect(screen.getByTestId("cheatsheet").textContent).toContain("(Q − N) / 2Q");
+    expect(screen.queryByTestId("lesson-step")).toBeNull();
+    await fireEvent.click(screen.getByRole("button", { name: /Volver a la lección/ }));
+    expect(screen.getByRole("status").textContent).toContain("¡Bien!");
+  });
+
   it("answers once per step", async () => {
     render(Lesson, { level: { ...level, steps: level.steps.slice(1) } });
     await fireEvent.click(screen.getByRole("button", { name: "12 de oros" }));

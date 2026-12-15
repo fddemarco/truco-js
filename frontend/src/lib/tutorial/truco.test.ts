@@ -11,6 +11,7 @@ import {
   manoWinner,
   pAnyDealt,
   pHandHas,
+  pHandHasAtLeast,
   pTantoAtLeast,
   rondaWinner,
   tanto,
@@ -113,6 +114,10 @@ describe("statistics", () => {
     expect(pAnyDealt(1, 3)).toBeCloseTo(3 / 40, 10);
     expect(pHandHas(isBrava)).toBeCloseTo(1 - 7140 / 9880, 10);
     expect(pAnyDealt(1, 18)).toBeCloseTo(18 / 40, 10);
+    expect(pHandHasAtLeast(isBrava, 1)).toBeCloseTo(pHandHas(isBrava), 10);
+    // Two bravas: C(4,2)·36 + C(4,3) hands; all three: C(4,3).
+    expect(pHandHasAtLeast(isBrava, 2)).toBeCloseTo((6 * 36 + 4) / 9880, 10);
+    expect(pHandHasAtLeast(isBrava, 3)).toBeCloseTo(4 / 9880, 10);
   });
   it("finds the break-even chances", () => {
     expect(breakEven(2, 1)).toBe(0.25);

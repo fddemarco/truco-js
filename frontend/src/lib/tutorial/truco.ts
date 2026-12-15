@@ -185,5 +185,14 @@ export function pHandHas(test: (c: Card) => boolean): number {
   return pAnyDealt(DECK.filter(test).length, 3);
 }
 
+/** The chance that a random hand holds at least `min` cards passing `test` (hypergeometric). */
+export function pHandHasAtLeast(test: (c: Card) => boolean, min: number): number {
+  const m = DECK.filter(test).length;
+  let p = 0;
+  for (let i = min; i <= 3; i++)
+    p += (choose(m, i) * choose(DECK.length - m, 3 - i)) / choose(DECK.length, 3);
+  return p;
+}
+
 /** The four bravas: 1 de espadas, 1 de bastos, 7 de espadas, 7 de oros (Anexo A). */
 export const isBrava = (c: Card) => rank(c) >= 11;
