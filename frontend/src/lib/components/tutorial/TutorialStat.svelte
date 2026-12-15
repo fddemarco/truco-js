@@ -10,7 +10,7 @@
     envidoPoints,
     isBrava,
     pAnyDealt,
-    pHandHas,
+    pHandHasAtLeast,
     pTantoAtLeast,
     rank,
     tantoDistribution,
@@ -20,14 +20,16 @@
 
   let { stat }: { stat: StatKey } = $props();
 
+  // Rare events (under 1 %) get two more digits, so they don't round to 0 %.
   const pct = (p: number, digits = 1) =>
-    `${(p * 100).toLocaleString(i18n.locale, { maximumFractionDigits: digits })} %`;
+    `${(p * 100).toLocaleString(i18n.locale, { maximumFractionDigits: p > 0 && p < 0.01 ? digits + 2 : digits })} %`;
 
   // Exact over the 9,880 hands; computed once, only by the steps that show it.
   const dist = $derived(
     stat === "tantoChart" || stat === "tantoTable" ? tantoDistribution() : null,
   );
-  const maxShare = $derived(dist ? Math.max(...dist.values()) : 1);
+  // Cumulative: the chance of at least each tanto, which reads more easily than the shares.
+  const atLeast = $derived(dist ? [...dist.keys()].map((k) => [k, pTantoAtLeast(dist, k)]) : []);
   const mean = $derived(dist ? [...dist].reduce((sum, [k, v]) => sum + k * v, 0) : 0);
 
   const chainName = (chain: EnvidoCall[]) =>
@@ -69,9 +71,12 @@
     stat === "cardOdds"
       ? ([
           ["learn.stat.specific", 3 / DECK.length],
-          ["learn.stat.brava", pHandHas(isBrava)],
-          ["learn.stat.threeOrBetter", pHandHas((c) => rank(c) >= threeOrBetter)],
-          ["learn.stat.pair", dist ? 0 : pTantoAtLeast(tantoDistribution(), 20)],
+          ["learn.stat.brava1", pHandHasAtLeast(isBrava, 1)],
+          ["learn.stat.brava2", pHandHasAtLeast(isBrava, 2)],
+          ["learn.stat.brava3", pHandHasAtLeast(isBrava, 3)],
+          ["learn.stat.threeOrBetter1", pHandHasAtLeast((c) => rank(c) >= threeOrBetter, 1)],
+          ["learn.stat.threeOrBetter2", pHandHasAtLeast((c) => rank(c) >= threeOrBetter, 2)],
+          ["learn.stat.pair", pTantoAtLeast(tantoDistribution(), 20)],
           ["learn.stat.anchoDealt1v1", pAnyDealt(1, 6)],
           ["learn.stat.anchoDealt3v3", pAnyDealt(1, 18)],
         ] as const)
@@ -106,23 +111,40 @@
 
 <div class="text-sm" data-testid="stat-{stat}">
   {#if stat === "tantoChart" && dist}
-    <!-- One series: a single amber, the bars' height is the share of hands. -->
+    <!-- One series: a single amber, the bars' height is the chance of at least that tanto. -->
     <div class="felt-inset rounded-xl p-3">
-      <div class="flex h-40 items-end gap-[2px]" role="img" aria-label={t("learn.stat.share")}>
-        {#each [...dist] as [tanto, share] (tanto)}
+      <div class="relative h-40">
+        {#each [1, 0.5] as line (line)}
           <div
-            class="group relative flex h-full flex-1 flex-col justify-end"
-            title="{tanto}: {pct(share)}"
+            class="absolute inset-x-0 border-t border-dashed border-amber-100/20"
+            style="bottom: {line * 100}%"
           >
-            <div
-              class="rounded-t-[4px] bg-amber-300 group-hover:bg-amber-200"
-              style="height: {(share / maxShare) * 100}%"
-            ></div>
+            <span
+              class="absolute -top-2 right-0 z-10 rounded bg-black/60 px-1 text-[0.6rem] text-amber-100/80"
+              >{pct(line)}</span
+            >
           </div>
         {/each}
+        <div
+          class="relative flex h-full items-end gap-[2px]"
+          role="img"
+          aria-label={t("learn.stat.share")}
+        >
+          {#each atLeast as [tanto, p] (tanto)}
+            <div
+              class="group relative flex h-full flex-1 flex-col justify-end"
+              title="≥ {tanto}: {pct(p)}"
+            >
+              <div
+                class="rounded-t-[4px] bg-amber-300 group-hover:bg-amber-200"
+                style="height: {p * 100}%"
+              ></div>
+            </div>
+          {/each}
+        </div>
       </div>
       <div class="mt-1 flex gap-[2px] text-[0.6rem] text-amber-100/70">
-        {#each [...dist] as [tanto] (tanto)}
+        {#each atLeast as [tanto] (tanto)}
           <span class="flex-1 text-center">{tanto % 5 === 0 || tanto === 33 ? tanto : ""}</span>
         {/each}
       </div>

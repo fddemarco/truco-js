@@ -19,6 +19,12 @@ export type Option =
   | { id: string; kind: "label"; key: "you" | "rival" | "us" | "them" | "parda" }
   | { id: string; kind: "text"; text: Text };
 
+/** A result seen from your side, drawn by ResultMarker: your team blue, the rivals red. */
+export type Result = "win" | "lose" | "draw";
+export type Side = Who | "us" | "them" | "parda";
+export const resultFor = (side: Side): Result =>
+  side === "parda" ? "draw" : side === "rival" || side === "them" ? "lose" : "win";
+
 const teamOf = (who: Who): Team => (who === "rival" ? 1 : 0);
 
 /** The options to pick from; empty for info steps and numeric answers. */

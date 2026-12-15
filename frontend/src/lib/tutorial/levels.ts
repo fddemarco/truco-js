@@ -757,8 +757,8 @@ export const LEVELS: Level[] = [
         kind: "info",
         title: l("Cuánto tanto sale", "How much tanto comes up"),
         body: l(
-          "Contado sobre las 9.880 manos posibles. Seis de cada diez manos tienen dos cartas del mismo palo (20 o más); el resto queda entre 0 y 7.",
-          "Counted over all 9,880 possible hands. Six hands in ten have two cards of a suit (20 or more); the rest score 0 to 7.",
+          "Cada barra es la chance de tener **al menos** ese tanto, contada sobre las 9.880 manos posibles. Seis de cada diez manos llegan a 20 (dos cartas del mismo palo); las demás quedan entre 0 y 7, por eso no hay barras de 8 a 19.",
+          "Each bar is the chance of having **at least** that tanto, counted over all 9,880 possible hands. Six hands in ten reach 20 (two cards of a suit); the rest score 0 to 7, which is why there are no bars from 8 to 19.",
         ),
         stat: "tantoChart",
       },
@@ -775,8 +775,8 @@ export const LEVELS: Level[] = [
         kind: "info",
         title: l("Las cartas que importan", "The cards that matter"),
         body: l(
-          "Exacto, contando sobre el mazo de 40 cartas.",
-          "Exact, counted over the 40-card deck.",
+          "Exacto, contando sobre el mazo de 40 cartas. Que te toque una carta **a vos** es poco probable (7,5 %), pero en 3 contra 3 se reparten 18 cartas: casi la mitad de las manos alguien tiene el ancho de espadas.",
+          "Exact, counted over the 40-card deck. Being dealt a given card **yourself** is unlikely (7.5%), but 3 against 3 deals 18 cards: in almost half the manos someone holds the ancho de espadas.",
         ),
         stat: "cardOdds",
       },

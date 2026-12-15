@@ -5,11 +5,21 @@
   import { SENA_NAMES } from "$lib/avatar/avatar";
   import { cardName } from "$lib/cards";
   import { i18n, t, type MessageKey } from "$lib/i18n.svelte";
-  import { expected, isQuestion, isRight, optionsFor, type Option } from "$lib/tutorial/lesson";
+  import {
+    expected,
+    isQuestion,
+    isRight,
+    optionsFor,
+    resultFor,
+    type Option,
+    type Result,
+  } from "$lib/tutorial/lesson";
   import { LEVELS, type Level, type Text, type Who } from "$lib/tutorial/levels";
   import { startPractice } from "$lib/tutorial/practice";
   import { completeLevel, stars } from "$lib/tutorial/progress.svelte";
   import { card, cards } from "$lib/tutorial/truco";
+  import Cheatsheet from "./Cheatsheet.svelte";
+  import ResultMarker from "./ResultMarker.svelte";
   import TutorialStat from "./TutorialStat.svelte";
 
   /**
@@ -20,14 +30,20 @@
   let { level }: { level: Level } = $props();
 
   let index = $state(0);
-  let answer = $state<string | null>(null); // the option id or number given for this step
+  // The option id or number given at each step, kept so going back shows the earlier answers.
+  let answers = $state<(string | null)[]>([]);
   let typed = $state<number | string>("");
-  let correct = $state(0);
   let finished = $state(false);
   let starting = $state(false);
   let practiceError = $state<string | null>(null);
+  // The cheatsheet opens in place of the step, so the lesson keeps its step and answers.
+  let cheats = $state(false);
 
   const step = $derived(level.steps[index]);
+  const answer = $derived(answers[index] ?? null);
+  const correct = $derived(
+    level.steps.filter((s, i) => answers[i] != null && isRight(s, answers[i]!)).length,
+  );
   const options = $derived(optionsFor(step));
   const right = $derived(expected(step));
   const questions = $derived(level.steps.filter(isQuestion).length);
@@ -43,6 +59,16 @@
     rival: "learn.rival",
   };
 
+  // The colour guide: you and your team blue, the rivals red, parda gray.
+  const TEXT: Record<Result, string> = {
+    win: "text-sky-300",
+    lose: "text-red-300",
+    draw: "text-neutral-300",
+  };
+  const showGuide = $derived(
+    step.kind === "ronda" || step.kind === "mano" || (step.kind === "choice" && !!step.table),
+  );
+
   function label(o: Option): string {
     if (o.kind === "card") return cardName(o.card.number, o.card.suit);
     if (o.kind === "text") return tr(o.text);
@@ -56,15 +82,17 @@
   function give(given: string | number) {
     const value = String(given ?? "").trim();
     if (answer !== null || !value) return;
-    answer = value;
-    if (isRight(step, answer)) correct++;
+    answers[index] = value;
+  }
+
+  function goTo(i: number) {
+    index = i;
+    typed = answers[i] ?? "";
   }
 
   function advance() {
     if (index + 1 < level.steps.length) {
-      index++;
-      answer = null;
-      typed = "";
+      goTo(index + 1);
       return;
     }
     finished = true;
@@ -72,10 +100,8 @@
   }
 
   function restart() {
-    index = 0;
-    answer = null;
-    typed = "";
-    correct = 0;
+    answers = [];
+    goTo(0);
     finished = false;
   }
 
@@ -86,7 +112,7 @@
   }
 
   function onkeydown(e: KeyboardEvent) {
-    if (e.key !== "Enter" || finished || e.target instanceof HTMLInputElement) return;
+    if (e.key !== "Enter" || finished || cheats || e.target instanceof HTMLInputElement) return;
     if (step.kind === "info" || answer !== null) {
       e.preventDefault();
       advance();
@@ -112,6 +138,21 @@
   </div>
 {/snippet}
 
+{#snippet guide()}
+  <ul
+    class="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-amber-100/80"
+    aria-label={t("learn.guide")}
+    data-testid="color-guide"
+  >
+    {#each [["win", "learn.guide.you"], ["lose", "learn.guide.rival"], ["draw", "learn.parda"]] as const as [result, key] (key)}
+      <li class="flex items-center gap-1.5">
+        <ResultMarker {result} label={t(key)} class="h-4 w-4" />
+        <span class={TEXT[result]}>{t(key)}</span>
+      </li>
+    {/each}
+  </ul>
+{/snippet}
+
 {#snippet plays(list: [Who, string][])}
   <div class="flex flex-wrap justify-center gap-3">
     {#each list as [who, code], i (i)}
@@ -120,8 +161,8 @@
         <PlayingCard number={c.number} suit={c.suit} class="w-14 sm:w-20" />
         <figcaption
           class="rounded-full px-2 text-xs font-semibold {who === 'rival'
-            ? 'bg-red-900/50 text-red-100'
-            : 'bg-emerald-900/60 text-emerald-100'}"
+            ? 'bg-red-800/80 text-red-100'
+            : 'bg-sky-700/70 text-sky-50'}"
         >
           {t(WHO[who])}
         </figcaption>
@@ -134,9 +175,19 @@
   <header class="space-y-2">
     <div class="flex items-center justify-between gap-3 text-xs font-semibold text-amber-100/70">
       <a href="/learn" class="rounded px-1 hover:text-amber-50">← {t("learn.backToPath")}</a>
-      <span
-        >{t("learn.level", { n: number })} · {t(`learn.table.${level.table}` as MessageKey)}</span
-      >
+      <span class="flex items-center gap-3">
+        <button
+          type="button"
+          class="rounded px-1 underline hover:text-amber-50"
+          aria-pressed={cheats}
+          onclick={() => (cheats = !cheats)}
+        >
+          {t("learn.cheats.title")}
+        </button>
+        <span
+          >{t("learn.level", { n: number })} · {t(`learn.table.${level.table}` as MessageKey)}</span
+        >
+      </span>
     </div>
     <h1 class="text-2xl font-black text-amber-200">{tr(level.title)}</h1>
     {#if !finished}
@@ -156,7 +207,14 @@
     {/if}
   </header>
 
-  {#if finished}
+  {#if cheats}
+    <Cheatsheet />
+    <div class="flex justify-end pt-2">
+      <button type="button" class="btn btn-primary min-h-11 px-6" onclick={() => (cheats = false)}>
+        ← {t("learn.cheats.backToLesson")}
+      </button>
+    </div>
+  {:else if finished}
     {@const result = { correct, total: questions }}
     <div class="space-y-4 py-4 text-center" data-testid="lesson-done">
       <p class="text-4xl text-amber-300" aria-hidden="true">
@@ -186,6 +244,7 @@
   {:else}
     {#key index}
       <div class="space-y-4" data-testid="lesson-step" data-kind={step.kind}>
+        {#if showGuide}{@render guide()}{/if}
         {#if step.kind === "info"}
           <h2 class="text-lg font-bold">{tr(step.title)}</h2>
           <p class="leading-relaxed text-amber-50/90">{@html md(step.body)}</p>
@@ -200,16 +259,21 @@
           <div class="felt-inset space-y-2 rounded-xl p-3">
             <ol class="grid grid-cols-3 gap-2 text-center">
               {#each step.rondas as r, i (i)}
-                <li class="rounded-lg bg-black/30 p-2">
+                <li class="flex flex-col items-center gap-1 rounded-lg bg-black/30 p-2">
                   <span class="block text-xs text-amber-100/70"
                     >{t("learn.ronda", { n: i + 1 })}</span
                   >
-                  <span class="font-bold">{t(r === "parda" ? "learn.parda" : WHO[r])}</span>
+                  <ResultMarker
+                    result={resultFor(r)}
+                    label={t(r === "parda" ? "learn.parda" : WHO[r])}
+                  />
                 </li>
               {/each}
             </ol>
             <p class="text-center text-sm text-amber-100/80">
-              {t("learn.isMano", { who: t(WHO[step.mano]) })}
+              {t("learn.isMano", { who: "" })}<span
+                class="font-semibold {TEXT[resultFor(step.mano)]}">{t(WHO[step.mano])}</span
+              >
             </p>
           </div>
         {:else if step.kind === "tanto"}
@@ -286,6 +350,11 @@
               >
                 {#if o.kind === "card"}
                   <PlayingCard number={o.card.number} suit={o.card.suit} class="w-16 sm:w-20" />
+                {:else if o.kind === "label"}
+                  <span class="flex items-center gap-2 {TEXT[resultFor(o.key)]}">
+                    <ResultMarker result={resultFor(o.key)} label={label(o)} class="h-6 w-6" />
+                    {label(o)}
+                  </span>
                 {:else}
                   {label(o)}
                 {/if}
@@ -342,11 +411,18 @@
       <span class="text-xs text-amber-100/60">
         {t("learn.step", { n: index + 1, total: level.steps.length })}
       </span>
-      {#if step.kind === "info" || answer !== null}
-        <button type="button" class="btn btn-primary min-h-11 px-6" onclick={advance}>
-          {t("learn.continue")} →
-        </button>
-      {/if}
+      <div class="flex gap-2">
+        {#if index > 0}
+          <button type="button" class="btn min-h-11 px-4" onclick={() => goTo(index - 1)}>
+            ← {t("learn.previous")}
+          </button>
+        {/if}
+        {#if step.kind === "info" || answer !== null}
+          <button type="button" class="btn btn-primary min-h-11 px-6" onclick={advance}>
+            {t("learn.continue")} →
+          </button>
+        {/if}
+      </div>
     </div>
   {/if}
 </section>
