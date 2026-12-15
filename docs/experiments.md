@@ -21,10 +21,10 @@ Hold the button (or the space bar) and say a canto. The page shows what the reco
 Make the señas with your face and watch whether they are recognised.
 
 - **Engine:** MediaPipe Face Landmarker (`@mediapipe/tasks-vision`). The WASM runtime is bundled, and the model (about 3.7 MB) comes from Google's model storage. It tries the GPU first and falls back to the CPU.
-- **How it reads a seña:** each seña is a combination of face blendshapes (`frontend/src/lib/senas/face.ts`). The page shows a live bar per seña, and a seña counts once it is held for a moment (`SenaTracker`). The duration is reported, like the timed señas of the interactive mode.
-- **Calibration:** record your neutral face and each seña, and thresholds move halfway to your own. Calibration is kept in this browser (`localStorage`). A mirror toggle flips left and right for cameras that mirror.
+- **What it reads:** per frame, the 52 blendshapes, the 478 face landmarks, and two small crops (the mouth, 32x16 colour, and the nose bridge, 24x24 grey) that never leave the page (`frontend/src/lib/senas/features.ts`).
+- **Detectors** (`detectors.ts`, picked on the page): `blendshapes` (v0: a few blendshapes per seña, fixed thresholds) and `geometry` (v1: for the nose wrinkle and the lip bite, which no blendshape captures, landmark distances and crop cues such as teeth showing, lower-lip red and nose creases, each measured from your neutral face over the last few seconds). A smoothing slider steadies the bars. The page shows a live bar per seña, and a seña counts once it is held for a moment (`SenaTracker`). The duration is reported, like the timed señas of the interactive mode.
+- **Easier camera gestures:** Un tres (bite the lower lip) and Buen envido (wrinkle the nose) can each be read from an easier face instead (frown, puff the cheeks, press the lips, close both eyes). This is only how you ask the camera: the table still shows the official seña on your avatar. A mirror toggle flips left and right for cameras that mirror.
 - **Your avatar** (from your profile) makes the seña you hold.
-- `sena_05` (biting the lower lip) is off by default, because MediaPipe has no blendshape for it.
 - **Needs** camera permission (on `localhost` or HTTPS).
 
 ## Offline tools
