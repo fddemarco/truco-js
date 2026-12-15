@@ -42,6 +42,7 @@
   } from "$lib/game";
   import { t } from "$lib/i18n.svelte";
   import { actionForKey, commandForCode, senaForCode } from "$lib/keys";
+  import { playedCardSize } from "$lib/playedCards";
   import { bindings, profile, speedFor } from "$lib/profile.svelte";
   import ActionBar from "./ActionBar.svelte";
   import Hand from "./Hand.svelte";
@@ -233,16 +234,46 @@
     if (mobile) return { x: ((col + 0.5) * 100) / cols, y: top >= 0 ? 12 : 86 };
     return { x: side + ((col + 0.5) * (100 - 2 * side)) / cols, y: top >= 0 ? 10 : 70 };
   }
+  // The played cards: the table's own size times the profile's card size, as far as the felt
+  // has room ($lib/playedCards). Measured from the stacks' area.
+  let stacksWidth = $state(0);
+  let stacksHeight = $state(0);
+  const rem =
+    typeof document === "undefined"
+      ? 16
+      : parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const played = $derived(
+    playedCardSize(
+      {
+        width: stacksWidth,
+        height: stacksHeight,
+        cols,
+        fit: cols < 3,
+        min: (mobile ? 2.75 : 3.5) * rem,
+        rem,
+        mazo: (mobile ? 3.5 : 5.25) * rem,
+      },
+      profile.cardScale,
+    ),
+  );
+  /** Stacks moved apart: the mazo sits in the dealer's column, in the corner they leave free. */
+  const mazoInPile = $derived(played.shift > 0);
+
   /** The mazo sits on the felt in front of the dealer, beside their stack, toward the middle. */
   const mazo = $derived.by(() => {
     const a = anchor(view.dealer);
     const toMiddle = a.x > 50 ? -1 : 1;
+    // Far enough from the column's centre to clear a stack of three cards, within the column.
+    const scene = mobile ? stacksWidth : stacksWidth / (1 - (2 * side) / 100);
+    const clearPx = Math.min(stacksWidth / cols / 2, 0.715 * played.card + (mobile ? 18 : 22) + 4);
+    const clear = scene > 0 ? (clearPx * 100) / scene : 0;
     if (mobile) {
       // Fewer players leave a taller felt: the mazo moves onto it, beside the bigger stacks.
       const y = cols === 3 ? [34, 66] : [44, 62];
-      return { x: a.x + toMiddle * Math.min(24, 36 / cols), y: a.y < 50 ? y[0] : y[1] };
+      const off = Math.max(Math.min(24, 36 / cols), clear);
+      return { x: a.x + toMiddle * off, y: a.y < 50 ? y[0] : y[1] };
     }
-    const off = Math.min(11, (100 - 2 * side) / cols / 3);
+    const off = Math.max(Math.min(11, (100 - 2 * side) / cols / 3), clear);
     return { x: a.x + toMiddle * off, y: a.y < 50 ? 31 : 53 };
   });
 
@@ -562,6 +593,24 @@
 <svelte:window onkeydown={keydown} onkeyup={keyup} onblur={release} bind:innerWidth />
 <svelte:document onfullscreenchange={fullscreenChange} />
 
+{#snippet mazoCards(size: string)}
+  <Mazo class={size} state={nextDeal && !busy ? "shuffling" : "idle"} />
+  {#if !mobile}
+    <span class="absolute -bottom-4 left-1/2 -translate-x-1/2 text-[0.6rem] text-white/80"
+      >{t("game.mazo")}</span
+    >
+  {/if}
+{/snippet}
+
+<!-- Stacks moved apart: the mazo in the corner of the dealer's column they leave free. -->
+{#snippet pileMazo(top: number | null, bottom: number | null)}
+  {#if mazoInPile && (top === view.dealer || bottom === view.dealer)}
+    <div class="pile-mazo relative z-10 {top === view.dealer ? 'far' : 'near'}" data-testid="mazo">
+      {@render mazoCards(mobile ? "w-9" : "w-11")}
+    </div>
+  {/if}
+{/snippet}
+
 {#snippet stack(seat: number, from: "far" | "near" | "me")}
   {@const cards = view.seats[seat].played}
   {@const fly = flying(seat)}
@@ -569,7 +618,7 @@
   {@const lead = leads(seat)}
   <!-- Played cards pile up; hovering spreads them out to read every one. -->
   <div
-    class="stack relative"
+    class="stack relative {from === 'far' ? 'far' : 'near'}"
     style="--n: {Math.max(0, cards.length - 1)}"
     data-testid="stack-{seat}"
   >
@@ -781,13 +830,15 @@
       onpointerup={tableUp}
       onpointercancel={() => (swipe = null)}
     >
-      <div
-        class="absolute z-10 -translate-x-1/2 -translate-y-1/2"
-        style="left: {mazo.x}%; top: {mazo.y}%"
-        data-testid="mazo"
-      >
-        <Mazo class="w-9" state={nextDeal && !busy ? "shuffling" : "idle"} />
-      </div>
+      {#if !mazoInPile}
+        <div
+          class="absolute z-10 -translate-x-1/2 -translate-y-1/2"
+          style="left: {mazo.x}%; top: {mazo.y}%"
+          data-testid="mazo"
+        >
+          {@render mazoCards("w-9")}
+        </div>
+      {/if}
 
       <!-- the players across -->
       <div class="relative z-10 grid shrink-0" style={gridCols}>
@@ -826,15 +877,18 @@
 
       <!-- the played cards, on the felt -->
       <div
-        class="stacks relative grid flex-1 {cols === 3 ? 'min-h-28' : 'fit min-h-36'}"
-        style="{gridCols}; --cols: {cols}; --card-min: 2.75rem"
+        class="stacks relative grid flex-1 {cols === 3 ? 'min-h-28' : 'min-h-36'}"
+        style="{gridCols}; --card: {played.card}px; --shift: {played.shift}px"
+        bind:clientWidth={stacksWidth}
+        bind:clientHeight={stacksHeight}
       >
         <div class="felt absolute inset-x-[3%] -inset-y-3 rounded-[2rem]"></div>
         {#each far as top, col (col)}
           {@const bottom = near[col]}
-          <div class="relative flex flex-col items-center justify-between py-1">
+          <div class="pile relative py-1">
             {#if top !== null}{@render stack(top, "far")}{:else}<div></div>{/if}
             {#if bottom !== null}{@render stack(bottom, bottom === viewer ? "me" : "near")}{/if}
+            {@render pileMazo(top, bottom)}
           </div>
         {/each}
       </div>
@@ -1130,16 +1184,15 @@
         ></div>
 
         <!-- the mazo, in front of the dealer -->
-        <div
-          class="absolute z-10 -translate-x-1/2 -translate-y-1/2"
-          style="left: {mazo.x}%; top: {mazo.y}%"
-          data-testid="mazo"
-        >
-          <Mazo class="w-11" state={nextDeal && !busy ? "shuffling" : "idle"} />
-          <span class="absolute -bottom-4 left-1/2 -translate-x-1/2 text-[0.6rem] text-white/80"
-            >{t("game.mazo")}</span
+        {#if !mazoInPile}
+          <div
+            class="absolute z-10 -translate-x-1/2 -translate-y-1/2"
+            style="left: {mazo.x}%; top: {mazo.y}%"
+            data-testid="mazo"
           >
-        </div>
+            {@render mazoCards("w-11")}
+          </div>
+        {/if}
 
         <!-- the players across, at the far edge -->
         <div class="absolute top-0 grid h-[21%]" style="{gridCols}; left: {side}%; right: {side}%">
@@ -1183,14 +1236,17 @@
 
         <!-- the played cards on the felt, each stack in front of its player -->
         <div
-          class="stacks absolute top-[23%] bottom-[39%] grid {cols === 3 ? '' : 'fit'}"
-          style="{gridCols}; left: {side}%; right: {side}%; --cols: {cols}; --card-min: 3.5rem"
+          class="stacks absolute top-[23%] bottom-[39%] grid"
+          style="{gridCols}; left: {side}%; right: {side}%; --card: {played.card}px; --shift: {played.shift}px"
+          bind:clientWidth={stacksWidth}
+          bind:clientHeight={stacksHeight}
         >
           {#each far as top, col (col)}
             {@const bottom = near[col]}
-            <div class="flex flex-col items-center justify-between py-2">
+            <div class="pile py-2">
               {#if top !== null}{@render stack(top, "far")}{/if}
               {#if bottom !== null}{@render stack(bottom, bottom === viewer ? "me" : "near")}{/if}
+              {@render pileMazo(top, bottom)}
             </div>
           {/each}
         </div>
@@ -1547,20 +1603,41 @@
   /* A stack spreads out on hover, straight and side by side around its centre, so every card
      played can be read. The stack itself never moves: moving it out from under the pointer
      made the hover flicker on and off. */
-  /* Played cards are --card wide: 3.5rem at a full table; with fewer players (.fit) as big as
-     the felt lets two stacks, the far one and the near one, fit one above the other. */
-  .stacks {
-    --card: 3.5rem;
-  }
-  .stacks.fit {
-    container-type: size;
-  }
-  .stacks.fit > * {
-    --card: clamp(var(--card-min), min((100cqh - 1.75rem) / 3.5, 100cqw / var(--cols) / 2.2), 8rem);
-  }
+  /* Played cards are --card wide (playedCardSize: 3.5rem at a full table, as big as the felt
+     allows with fewer players, times the profile's card size). Too big to fit one above the
+     other, the far stack moves --shift to the left and the near one to the right. */
   .stack {
     width: calc(var(--card) * (1 + 0.215 * var(--n)));
     height: calc(var(--card) * 1.715);
+  }
+  /* A column of the felt: the far stack at its top, the near one at its bottom, each held
+     to its edge even when they are big enough to share the height side by side. */
+  .pile {
+    display: grid;
+    justify-items: center;
+  }
+  .pile > :global(*) {
+    grid-area: 1 / 1;
+  }
+  /* The mazo beside the dealer's stack, toward the free corner: right of the far stack's
+     place, left of the near one's. */
+  .pile-mazo.far {
+    align-self: start;
+    margin-top: 0.5rem;
+    translate: calc(50% + 0.5rem) 0;
+  }
+  .pile-mazo.near {
+    align-self: end;
+    margin-bottom: 0.5rem;
+    translate: calc(-50% - 0.5rem) 0;
+  }
+  .stack.far {
+    align-self: start;
+    translate: calc(-1 * var(--shift, 0px)) 0;
+  }
+  .stack.near {
+    align-self: end;
+    translate: var(--shift, 0px) 0;
   }
   .stack:hover {
     z-index: 30;

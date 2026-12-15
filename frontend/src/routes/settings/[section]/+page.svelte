@@ -9,6 +9,7 @@
   import SoundSettings from "$lib/components/SoundSettings.svelte";
   import VoiceCameraSettings from "$lib/components/VoiceCameraSettings.svelte";
   import SpeedSettings from "$lib/components/SpeedSettings.svelte";
+  import CardSizeSettings from "$lib/components/CardSizeSettings.svelte";
   import { t, type MessageKey } from "$lib/i18n.svelte";
   import { isSettingsSection } from "$lib/menu";
   import { profile, updateProfile } from "$lib/profile.svelte";
@@ -71,6 +72,8 @@
       <VoiceCameraSettings />
     {:else if section === "speed"}
       <SpeedSettings />
+    {:else if section === "cards"}
+      <CardSizeSettings />
     {:else if section === "sound"}
       <SoundSettings />
     {:else if section === "language"}

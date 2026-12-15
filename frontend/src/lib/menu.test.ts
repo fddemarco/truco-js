@@ -26,5 +26,7 @@ describe("settings menu", () => {
     expect(settingsSummary("speed", profile, "es", t)).toBe(
       "1v1 Instantánea · 2v2 Rápida · 3v3 Normal",
     );
+    expect(settingsSummary("cards", profile, "es", t)).toBe("Pequeño · 100%");
+    expect(settingsSummary("cards", { ...profile, cardScale: 1.35 }, "es", t)).toBe("135%");
   });
 });
