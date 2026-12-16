@@ -26,7 +26,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import TYPE_CHECKING, ClassVar
+from typing import TYPE_CHECKING, ClassVar, Literal
 
 from app.truco.cards import Card
 
@@ -36,6 +36,9 @@ if TYPE_CHECKING:
     from app.truco.hand import Action, Contest
     from app.truco.match import Match
     from app.truco.party.mano import ManoParty
+
+
+Rarity = Literal["comun", "rara", "legendaria"]
 
 
 class Scope(StrEnum):
@@ -105,7 +108,7 @@ class Modifier:
         return config.partners or not cls.partners_only
 
     @classmethod
-    def rarity(cls) -> str:
+    def rarity(cls) -> Rarity:
         return "comun" if cls.power <= 2 else "rara" if cls.power == 3 else "legendaria"
 
     # --- reveal and deal ----------------------------------------------------------------

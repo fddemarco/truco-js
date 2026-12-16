@@ -347,7 +347,7 @@ class GameSession:
             raise Forbidden("not a client-side bot's seat")
         hand = self.match.hand
         contest = hand if isinstance(hand, Contest) else None
-        mine = hand is not None and hand.to_act == seat
+        legal = hand.legal_actions(seat) if hand is not None and hand.to_act == seat else []
         return BotState(
             seat=seat,
             version=self.version,
@@ -367,7 +367,7 @@ class GameSession:
             seen=[[x.seat, SENAS.index(x.sena), x.ronda] for x in contest.senas_seen(seat)]
             if contest
             else [],
-            legal=sorted(code(a) for a in hand.legal_actions(seat)) if mine else [],
+            legal=sorted(code(a) for a in legal),
         )
 
     @property
@@ -511,7 +511,9 @@ class GameSession:
         self.deal_at = None
         hand = self.match.hand
         if hand is not None:
-            self.stats_log.deal(len(self.match.history) + 1, hand.hands)
+            self.stats_log.deal(
+                len(self.match.history) + 1, {s: list(c) for s, c in hand.hands.items()}
+            )
         mano = run.mano if run is not None else None
         dealt_number = len(self.match.history) + (1 if hand is not None else 0)
         self._event(

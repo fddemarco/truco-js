@@ -160,6 +160,7 @@ class PaseEntreSocios(_TeamCharge):
     def react(self, contest, seat, action, mano, reaction) -> None:
         giver, given = reaction.data["from"], reaction.data["card"]
         back = action.card
+        assert given is not None and back is not None  # both picked a card to pass
         contest.replace_card(giver, given, back)
         contest.replace_card(seat, back, given)
         mano.moved(giver, given, seat, contest.hands[seat])

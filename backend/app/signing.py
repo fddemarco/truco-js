@@ -63,4 +63,4 @@ def unseal(blob: bytes) -> Any:
     mac, data = blob[:DIGEST_SIZE], blob[DIGEST_SIZE:]
     if not hmac.compare_digest(mac, hmac.digest(state_key(), data, "sha256")):
         raise BadSignature("the stored state is not signed with STATE_KEY")
-    return pickle.loads(data)
+    return pickle.loads(data)  # noqa: S301 (only after the signature checks)
