@@ -18,6 +18,12 @@ export const BASELINES: BotSpec[] = [
   { family: "maniac", name: "maniac" },
   { family: "scorekeeper", name: "scorekeeper" },
   { family: "mirror", name: "mirror" },
+  // Sparring partners whose cantos mean something else (sparring.ts): an inverted singer, an
+  // exact late singer, an envido shover and a bot that changes style every few manos.
+  { family: "trampero", name: "trampero" },
+  { family: "calculista", name: "calculista" },
+  { family: "shover", name: "shover" },
+  { family: "camaleon", name: "camaleon" },
 ];
 /** Saved bots: `notebook/bots/<name>.json`, named by their file. */
 export const SAVED = fileURLToPath(new URL("../notebook/bots/", import.meta.url));

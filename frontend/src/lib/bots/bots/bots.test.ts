@@ -5,9 +5,10 @@ import { cardId as c } from "../sim/cards.ts";
 import { Duel } from "../sim/duel.ts";
 import { Partido } from "../sim/partido.ts";
 import { Rng } from "../sim/rng.ts";
-import { build, Observation, observe } from "./index.ts";
+import { build, Observation, observe, type BotSpec } from "./index.ts";
 import { envidoChance, envidoKeys, trucoChance, trucoChance2, trucoKeys } from "./odds.ts";
 import { rivalSignals } from "./signals.ts";
+import { solve } from "./locks.ts";
 import { PimcBot } from "./pimc.ts";
 import { features, FEATURES, MACROS, macroOf, Memory, MEMORY, Net, RlBot } from "./rl.ts";
 
@@ -277,5 +278,128 @@ describe("styles", () => {
         p.close();
       }
     }
+  });
+});
+
+describe("sparring", () => {
+  it("play legal moves through whole partidos", () => {
+    const specs: BotSpec[] = [
+      { family: "trampero" },
+      { family: "calculista" },
+      { family: "shover" },
+      { family: "camaleon", params: { every: 1 } },
+      { family: "lock", params: { base: '{"family":"maniac"}' } },
+    ];
+    const rng = new Rng(7);
+    const obs = new Observation();
+    for (const spec of specs) {
+      const bots = [build(spec), build({ family: "random" })];
+      bots[0].reset?.();
+      const p = new Partido(30, 0);
+      while (!p.finished) {
+        const d = p.deal(rng);
+        while (!d.finished) {
+          const o = observe(d, d.toAct, obs);
+          const a = bots[d.toAct].act(o, rng);
+          expect(o.isLegal(a)).toBe(true);
+          d.apply(a);
+        }
+        p.close();
+      }
+    }
+  });
+
+  it("trampero sings truco on a weak hand and waits on a strong one", () => {
+    const strong = deal([
+      c(1, "espada"),
+      c(1, "basto"),
+      c(4, "copa"),
+      c(4, "oro"),
+      c(5, "copa"),
+      c(6, "oro"),
+    ]);
+    const bluffer = build({ family: "trampero", params: { bluff: 1, envido_bluff: 0 } });
+    expect(act(bluffer, strong)).not.toBe(A.TRUCO);
+    const weak = deal([
+      c(4, "copa"),
+      c(5, "oro"),
+      c(6, "basto"),
+      c(1, "espada"),
+      c(1, "basto"),
+      c(7, "espada"),
+    ]);
+    expect(act(bluffer, weak)).toBe(A.TRUCO);
+  });
+});
+
+describe("locks", () => {
+  // Seat 0 is mano with the 7 de espadas and two low cards; seat 1 holds the two anchos.
+  const cards = [
+    c(7, "espada"),
+    c(4, "copa"),
+    c(5, "copa"),
+    c(1, "espada"),
+    c(1, "basto"),
+    c(6, "oro"),
+  ];
+
+  it("solve the card play exactly once the rival has shown a card", () => {
+    const d = deal(cards);
+    expect(solve(observe(d, 0, new Observation())).hands).toBe(0); // three cards hidden: not solved
+    d.apply(c(4, "copa"));
+    d.apply(c(1, "espada")); // the pie wins the first ronda with the ancho
+    d.apply(c(1, "basto")); // and leads the ancho de bastos: seat 0 can't beat it
+    const s = solve(observe(d, 0, new Observation()));
+    expect(s.hands).toBe(35); // one card hidden, any of the 35 unseen
+    expect(s.wins).toBe(0);
+  });
+
+  it("only count the rival hands that fit the tanto they said (11.5)", () => {
+    const d = deal(cards, 1);
+    d.apply(A.ENVIDO);
+    d.apply(A.QUIERO); // seat 1 (mano) says its tanto: the 6 de oro alone, 6
+    d.apply(c(6, "oro"));
+    const free = new Duel().copyFrom(d);
+    free.said[1] = -1;
+    const said = solve(observe(d, 0, new Observation()));
+    const blind = solve(observe(free, 0, new Observation()));
+    expect(said.hands).toBeGreaterThan(0);
+    expect(said.hands).toBeLessThan(blind.hands);
+  });
+
+  it("lock raises a sure win and stops paying to see a sure loss", () => {
+    const won = deal([
+      c(1, "espada"),
+      c(1, "basto"),
+      c(4, "copa"),
+      c(4, "oro"),
+      c(5, "oro"),
+      c(6, "oro"),
+    ]);
+    won.apply(c(4, "copa"));
+    won.apply(c(6, "oro")); // the pie wins with a 6 and leads again
+    won.apply(c(5, "oro"));
+    const pasivo = build({ family: "lock", params: { base: '{"family":"pasivo"}' } });
+    expect(act(pasivo, won)).toBe(A.TRUCO); // both anchos left against one hidden card
+    // The rival won the first ronda and I the second; my 4 leads the third, and any card
+    // the rival holds wins or ties it (a parda goes to the first ronda's winner, 7.6).
+    const lost = deal([
+      c(6, "copa"),
+      c(7, "espada"),
+      c(4, "oro"),
+      c(1, "espada"),
+      c(5, "copa"),
+      c(6, "oro"),
+    ]);
+    for (const a of [c(6, "copa"), c(1, "espada"), c(5, "copa"), c(7, "espada"), c(4, "oro")])
+      lost.apply(a);
+    lost.apply(A.TRUCO);
+    const caller = build({
+      family: "lock",
+      params: { base: '{"family":"threshold","params":{"truco_accept_threshold":0}}' },
+    });
+    expect(act(caller, lost)).toBe(A.NO_QUIERO);
+    const plain = build({ family: "threshold", params: { truco_accept_threshold: 0 } });
+    expect(act(plain, lost)).toBe(A.QUIERO);
   });
 });
