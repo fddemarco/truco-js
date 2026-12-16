@@ -126,6 +126,16 @@ def mano_party(game: "GameSession") -> ManoParty | None:
     return None
 
 
+def table_party(game: "GameSession") -> ManoParty | None:
+    """The Modo Fiesta state of the mano on the table: the one in progress, or the last one
+    until the next deal, like its cards (a carta falsa's face stays on the table, so the table
+    still knows one was in play, and the challenges made stay listed)."""
+    hand = game.table_hand()
+    if isinstance(hand, (Contest, PicaPicaHand)):
+        return hand.party
+    return None
+
+
 def _active(m: Modifier, manos_left: int | None = None) -> ActiveModifierView:
     return ActiveModifierView(
         id=m.id, team=m.team, seat=m.seat, target=m.target, manos_left=manos_left
@@ -209,7 +219,7 @@ def build_view(game: "GameSession", me: int | None, look: int | None, now: int) 
     if contest is not None:
         fill_contest(view, contest, live_senas=hand is not None, now=now, me=me)
     if m.party is not None:
-        view.party = party_view(m.party, mano_party(game), me)
+        view.party = party_view(m.party, table_party(game), me)
     if game.config.mode == RuleMode.INTERACTIVE and len(game.seats) > 2:
         view.looks = [s.look if s.kind == "human" else None for s in game.seats]
     if m.result is not None:

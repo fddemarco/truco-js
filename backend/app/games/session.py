@@ -396,7 +396,7 @@ class GameSession:
 
     # --- what's on the table ------------------------------------------------------------
 
-    def _table_hand(self) -> Contest | PicaPicaHand | None:
+    def table_hand(self) -> Contest | PicaPicaHand | None:
         """The mano in progress, or the last one, kept on the table until the next deal."""
         m = self.match
         if m.hand is not None:
@@ -425,7 +425,7 @@ class GameSession:
     def played_as_seen(self, seat: int, me: int | None) -> list[CardModel]:
         """`played` as viewer `me` sees it (Modo Fiesta: cartas ocultas, cartas falsas)."""
         out = []
-        for c in _duels(self._table_hand()):
+        for c in _duels(self.table_hand()):
             closed = len(c.results) if not c.finished else len(c.rounds)
             for i, ronda in enumerate(c.rounds):
                 out += [
@@ -436,7 +436,7 @@ class GameSession:
     def played(self, seat: int) -> list[Card]:
         """The cards `seat` played this mano: every duel of a pica-pica hand, kept on the
         table after the mano ends until the next deal."""
-        rondas = [ronda for c in _duels(self._table_hand()) for ronda in c.rounds]
+        rondas = [ronda for c in _duels(self.table_hand()) for ronda in c.rounds]
         return [c for ronda in rondas for s, c in ronda if s == seat]
 
     # --- internals ------------------------------------------------------------------
@@ -538,7 +538,7 @@ class GameSession:
 
     def _apply(self, seat: int, action: Action) -> None:
         had_hand = self.match.hand is not None
-        contests = _duels(self._table_hand())
+        contests = _duels(self.table_hand())
         had_envido = {id(c) for c in contests if c.envido is not None}
         had_results = {id(c): len(c.results) for c in contests}
         score_before = list(self.match.score)

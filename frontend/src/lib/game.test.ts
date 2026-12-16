@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { GameAction, GameView } from "$lib/api/client";
 import {
   activeSenas,
+  cardKeys,
   actionLabel,
   bestSaid,
   tableColumns,
@@ -419,5 +420,13 @@ describe("assisted games", () => {
     expect(loadAssisted("g1")).toBe("whisper");
     localStorage.setItem("game:g2", JSON.stringify({ seats: {}, at: 1, assisted: true }));
     expect(loadAssisted("g2")).toBe("coach");
+  });
+});
+
+describe("cardKeys", () => {
+  it("keys cards by face, numbering the repeats so no two keys match", () => {
+    const down = { number: 0, suit: "" };
+    const cards = [{ number: 1, suit: "espada" }, down, down, { number: 1, suit: "espada" }];
+    expect(cardKeys(cards)).toEqual(["1-espada", "0-", "0-#2", "1-espada#2"]);
   });
 });

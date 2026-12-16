@@ -1,4 +1,5 @@
 /** Messages between the page (./server.ts) and the offline table's worker (./worker.ts). */
+import type { Level } from "$lib/log";
 
 export type WorkerRequest =
   | { id: number; kind: "ready" }
@@ -24,4 +25,7 @@ export type WorkerReply =
       // The game this request changed, pickled: the page keeps it to survive a reload.
       save: { gameId: string; data: string } | null;
     }
-  | { id: number; kind: "failed"; message: string };
+  | { id: number; kind: "failed"; message: string }
+  // A log line of the game code (structlog in the backend), sent whenever it is written: the
+  // page adds it to its own log (`window.__trucoLogs`, shipped like any entry). `id` is 0.
+  | { id: 0; kind: "log"; level: Level; event: string; fields: Record<string, unknown> };

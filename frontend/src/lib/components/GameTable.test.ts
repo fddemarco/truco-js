@@ -887,6 +887,24 @@ describe("GameTable in Modo Fiesta", () => {
     expect(within(hud).getByText("Próximo a los 20")).toBeTruthy();
   });
 
+  it("shows two modifiers revealed by the same mano (one total crossed two marks)", () => {
+    // A mano worth 12 took the combined score from 28 to 40: Robo and Rebobinar both at 40.
+    const revealed = [
+      { id: "robo", team: 1, at: 40 },
+      { id: "rebobinar", team: 1, at: 40 },
+    ];
+    setup(makeView({ party: party({ revealed, next_at: 50 }) }));
+    const hud = screen.getByTestId("party-hud");
+    expect(within(hud).getAllByTestId("party-revealed")).toHaveLength(2);
+  });
+
+  it("stacks cards that look alike (two cartas ocultas face down)", () => {
+    const down = { number: 0, suit: "", effect: null, shown_as: null };
+    const seats = makeView().seats.map((s) => (s.seat === 3 ? { ...s, played: [down, down] } : s));
+    setup(makeView({ party: party(), seats }));
+    expect(screen.getByTestId("stack-3").querySelectorAll(".played")).toHaveLength(2);
+  });
+
   it("keeps powers off the cantos and asks only what the power needs", async () => {
     const mine = [card(1, "espada"), card(4, "oro")];
     const actions = [

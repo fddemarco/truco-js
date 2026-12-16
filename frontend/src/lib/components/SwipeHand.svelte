@@ -2,7 +2,7 @@
   import type { CardModel } from "$lib/api/client";
   import { cardName, type Suit } from "$lib/cards";
   import { clampIndex, swipeSteps, TapTracker } from "$lib/controls";
-  import { fanLayout, fanWidth } from "$lib/game";
+  import { cardKeys, fanLayout, fanWidth } from "$lib/game";
   import { t } from "$lib/i18n.svelte";
   import EffectCard from "./party/EffectCard.svelte";
 
@@ -26,6 +26,7 @@
 
   const keyOf = (c: CardModel) => `${c.number}-${c.suit}`;
   const n = $derived(cards.length);
+  const keys = $derived(cardKeys(cards));
   const layout = $derived(fanLayout(n, true));
   const height = $derived(width * 1.55);
 
@@ -117,7 +118,7 @@
       onpointercancel={() => (drag = null)}
       onkeydown={keydown}
     >
-      {#each layout as pos, i (keyOf(cards[i]))}
+      {#each layout as pos, i (keys[i])}
         {@const card = cards[i]}
         {@const can = playable(card)}
         {@const on = i === picked}

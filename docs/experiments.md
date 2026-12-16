@@ -33,5 +33,6 @@ Make the señas with your face and watch whether they are recognised.
 |---|---|---|
 | Hand strength tables (`experiments/win_rates.py`) | Win rates by tanto and by truco hand for pica-pica (exact) and redonda (Monte Carlo), written to the `win_rate` table that `GET /api/analytics/win-rates` and the tutorial read | `make win-rates` (about 10 minutes; `ARGS="--format redonda --policy random"`; `DATABASE_URL=<pooled URL> make win-rates` for the deployed database) |
 | Golden games (`experiments/golden_games.py`) | Seeded games from the Python engine that the bots' TypeScript simulator must replay exactly | `make golden` |
+| Party views (`experiments/party_views.py`) | Table views of Modo Fiesta games, a few per modifier plus two reveals at once, that the frontend's table tests draw | `make party-views` |
 | Bot lab (`frontend/src/lib/bots/lab/`) | Evaluates, tunes and trains the client-side bots (heuristics, search, RL, MCCFR), rates them with Elo, and keeps a notebook of hypotheses and results | `cd frontend && pnpm lab status`, then the command it suggests. The `bot-lab` skill drives the loop, and `frontend/CLAUDE.md` describes every command |
 | Simulator speed | Throughput of the bots' TypeScript simulator | `cd frontend && pnpm lab:bench` |

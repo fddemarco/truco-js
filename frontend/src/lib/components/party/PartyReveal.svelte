@@ -7,10 +7,19 @@
   let { view }: { view: GameView } = $props();
 
   // A modifier turned up: show it big over the table for a moment. Only reveals that happen
-  // while this table is open (a reload doesn't replay the old ones).
+  // while this table is open (a reload doesn't replay the old ones). One mano can reveal two
+  // (its points crossed two marks): they are shown one after the other.
   let seen = -1;
-  let shown = $state<{ id: string; team: number | null; key: number } | null>(null);
+  type Shown = { id: string; team: number | null; key: number };
+  let queue: Shown[] = [];
+  let shown = $state<Shown | null>(null);
   let timer: ReturnType<typeof setTimeout> | undefined;
+
+  function next() {
+    clearTimeout(timer);
+    shown = queue.shift() ?? null;
+    if (shown) timer = setTimeout(next, 4200);
+  }
 
   $effect(() => {
     const events = view.events;
@@ -20,13 +29,11 @@
     }
     for (let i = seen; i < events.length; i++) {
       const e = events[i];
-      if (e.kind === "modificador" && e.power) {
-        shown = { id: e.power, team: e.team ?? null, key: i };
-        clearTimeout(timer);
-        timer = setTimeout(() => (shown = null), 4200);
-      }
+      if (e.kind === "modificador" && e.power)
+        queue.push({ id: e.power, team: e.team ?? null, key: i });
     }
     seen = events.length;
+    if (!shown && queue.length) next();
   });
 </script>
 
@@ -37,7 +44,7 @@
       class="reveal fixed inset-x-0 top-[22%] z-[55] mx-auto flex w-fit max-w-sm flex-col items-center gap-2 rounded-3xl border-2 bg-[#1c1209]/90 px-6 py-5 text-center text-amber-50 backdrop-blur"
       style="--c: {colourOf(powerOf(shown.id))}; border-color: {colourOf(powerOf(shown.id))}"
       data-testid="party-reveal"
-      onclick={() => (shown = null)}
+      onclick={next}
     >
       <PartyMarker id={shown.id} size={84} />
       <span class="text-[0.7rem] font-black tracking-widest text-amber-200/80 uppercase"

@@ -6,6 +6,7 @@
   import { api } from "$lib/api/client";
   import AccessGate from "$lib/components/AccessGate.svelte";
   import WelcomeDialog from "$lib/components/WelcomeDialog.svelte";
+  import { installReport } from "$lib/debugReport";
   import { installGlobalHandlers, log } from "$lib/log";
   import { LOGO } from "$lib/cards";
   import { i18n, t } from "$lib/i18n.svelte";
@@ -24,6 +25,7 @@
 
   onMount(() => {
     installGlobalHandlers();
+    installReport();
     // The password gate (ACCESS_PASSWORD on the server). If the API can't be reached, the app
     // opens and shows its own errors.
     api.GET("/api/access").then(
