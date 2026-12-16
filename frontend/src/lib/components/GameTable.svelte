@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { MediaQuery } from "svelte/reactivity";
-  import type { GameAction, GameEvent, GameView } from "$lib/api/client";
+  import type { CardModel, GameAction, GameEvent, GameView } from "$lib/api/client";
   import {
     BANNERS,
     ENVIDO_STAGGER_MS,
@@ -13,7 +13,7 @@
   } from "$lib/animation";
   import { play } from "$lib/audio.svelte";
   import type { BodySpot, Sena } from "$lib/avatar/avatar";
-  import { cardName, type Suit } from "$lib/cards";
+  import type { Suit } from "$lib/cards";
   import {
     MOBILE_QUERY,
     nextRaise,
@@ -27,7 +27,6 @@
   } from "$lib/controls";
   import {
     ACTION_LABELS,
-    HAND_KINDS,
     across,
     activeSenas,
     bestSaid,
@@ -57,8 +56,7 @@
   import CardSmoke from "./party/CardSmoke.svelte";
   import PartyHud from "./party/PartyHud.svelte";
   import PartyReveal from "./party/PartyReveal.svelte";
-  import { describeParty } from "$lib/party/events";
-  import { modName } from "$lib/party/catalog";
+  import { describeEvent, said } from "$lib/eventText";
   import Scoreboard from "./Scoreboard.svelte";
   import SeatBadge from "./SeatBadge.svelte";
   import GazeMarker from "./GazeMarker.svelte";
@@ -342,67 +340,7 @@
 
   /** An event in words. `withName: false` leaves out who did it, for the log's avatars. */
   function describe(e: GameEvent | Beat, withName = true): string {
-    const who = nameOf(e.seat);
-    const by = (text: string) => (withName ? `${who}: ${text}` : text);
-    const party = describeParty("event" in e ? e.event : e, nameOf, view.team_names);
-    if (party !== null) return party;
-    switch (e.kind) {
-      case "reparto": {
-        // A beat keeps its event: the deal's modality is there.
-        const hk = ("event" in e ? e.event : e).hand_kind;
-        const kind = hk ? ` · ${HAND_KINDS[hk] ?? hk}` : "";
-        return `— ${t("game.handNumber", { n: e.number ?? "" })}${kind} —`;
-      }
-      case "fin_mano":
-        return t("game.manoPoints", {
-          ta: view.team_names[0],
-          tb: view.team_names[1],
-          a: e.points?.[0] ?? 0,
-          b: e.points?.[1] ?? 0,
-        });
-      case "resultado":
-        return `${e.points?.join("–")}`;
-      case "ronda":
-        if (e.seat == null) return t("game.rondaParda", { n: e.number ?? "" });
-        // The viewer gets their own conjugation: "ganaste vos", not "gana Vos".
-        return e.seat === view.me
-          ? t("game.rondaWonMe", { n: e.number ?? "" })
-          : t("game.rondaWon", { n: e.number ?? "", name: who });
-      case "envido_resuelto": {
-        // No quiero has no winner seat: the chanter's team takes the points.
-        const pts = e.points ?? [0, 0];
-        const team = pts[1] > pts[0] ? 1 : 0;
-        if (e.seat == null)
-          return `${t("game.envidoTeam", { team: view.team_names[team] })} (+${pts[team]})`;
-        const won = t(e.seat === view.me ? "game.envidoWonMe" : "game.envidoWon");
-        const tanto = e.number != null ? ` ${t("game.withTanto", { n: e.number })}` : "";
-        return `${who} ${won}${tanto} (+${pts[team]})`;
-      }
-      case "interferencia":
-        return by(t("game.interference"));
-      case "jugar":
-        return e.card ? by(cardName(e.card.number, e.card.suit as Suit)) : who;
-      case "declarar":
-        return by(t("game.tantoSaid", { n: e.number ?? "" }));
-      case "reclamar":
-        return by(
-          `${ACTION_LABELS.reclamar} (${t("upheld" in e && e.upheld ? "game.claimUpheld" : "game.claimRejected")})`,
-        );
-      default:
-        return by(ACTION_LABELS[e.kind as keyof typeof ACTION_LABELS] ?? e.kind);
-    }
-  }
-
-  /** What a player says out loud in this beat. Game terms: Spanish in every locale. */
-  function said(b: Beat): string {
-    if (b.kind === "declarar") return String(b.number);
-    if (b.kind === "usar_poder") {
-      const power = b.event.power ?? "";
-      return power === "pasar" ? t("party.pass") : `¡${modName(power)}!`;
-    }
-    if (b.kind === "desafio") return `${modName("desafiar")}`;
-    const label = ACTION_LABELS[b.kind as keyof typeof ACTION_LABELS] ?? b.kind;
-    return LOUD.has(b.kind) ? `¡${label}!` : label;
+    return describeEvent(e, view, nameOf, withName);
   }
 
   // The current beat, split into what each part of the table draws. While its player thinks,
@@ -479,6 +417,42 @@
   }
   const keys = $derived(bindings());
   let settingsTab = $state<GameSettingsTab | null>(null);
+
+  /** The game menu, in both layouts (the phone's has a few more rows; icons show on desktop). */
+  const menuItems = $derived(
+    [
+      {
+        label: t("settings.howto"),
+        icon: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+        run: () => (settingsTab = "howto"),
+      },
+      { label: t("settings.controls"), phoneOnly: true, run: () => (settingsTab = "keys") },
+      {
+        label: t("nav.settings"),
+        icon: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+        run: () => (settingsTab = "sound"),
+      },
+      {
+        label: t(immersive ? "game.exitFullscreen" : "game.fullscreen"),
+        phoneOnly: true,
+        run: () => setImmersive(!immersive),
+      },
+      {
+        label: t("game.debugReport"),
+        icon: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/>',
+        run: () => void downloadReport(),
+      },
+    ].filter((item) => mobile || !item.phoneOnly),
+  );
+
+  /** Leaving the table: the game goes on without this device; the link brings it back. */
+  function leaveTable() {
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  }
+
+  function playCard(card: CardModel) {
+    onAct({ kind: "jugar", card, number: null, sena: null, power: null, target: null, suit: null });
+  }
   // Tab, held: the keys in use, over the table.
   let keymapOpen = $state(false);
   function typing(target: EventTarget | null) {
@@ -737,6 +711,123 @@
   {/if}
 {/snippet}
 
+<!-- A seat's badge: the same everywhere but for how it looks and whether it turns the camera. -->
+{#snippet seatBadge(
+  seat: number,
+  look: "focus" | "dim",
+  size: "sm" | "md" | "lg",
+  onclick?: () => void,
+)}
+  <SeatBadge
+    seat={view.seats[seat]}
+    label={nameOf(seat)}
+    {look}
+    {size}
+    mine={view.seats[seat].team === myTeam}
+    role={roleOf(seat)}
+    ownPie={view.seats[seat].team === (myTeam ?? 0)}
+    turn={view.to_act === seat && !busy}
+    acting={acting(seat)}
+    sena={senaOf(seat)}
+    {onclick}
+  />
+{/snippet}
+
+<!-- The mazo in front of the dealer, unless it sits in a pile. -->
+{#snippet mazoOnTable(size: string)}
+  {#if !mazoInPile}
+    <div
+      class="absolute z-10 -translate-x-1/2 -translate-y-1/2"
+      style="left: {mazo.x}%; top: {mazo.y}%"
+      data-testid="mazo"
+    >
+      {@render mazoCards(size)}
+    </div>
+  {/if}
+{/snippet}
+
+<!-- The played cards, one pile per column: the far player's stack, then the near one's. -->
+{#snippet piles(pad: string, keepEmpty: boolean)}
+  {#each far as top, col (col)}
+    {@const bottom = near[col]}
+    <div class="pile {pad}">
+      {#if top !== null}{@render stack(top, "far")}{:else if keepEmpty}<div></div>{/if}
+      {#if bottom !== null}{@render stack(bottom, bottom === viewer ? "me" : "near")}{/if}
+      {@render pileMazo(top, bottom)}
+    </div>
+  {/each}
+{/snippet}
+
+<!-- Cards in flight: a player going to the mazo (their cards slide onto it), and a new deal
+     (the last mano's cards go back to the mazo, then out to every player). -->
+{#snippet travels(size: { leave: string; sweep: string; deal: string })}
+  {#if leaving && leaving.seat !== null}
+    {@const from = anchor(leaving.seat)}
+    {#key leaving.id}
+      {#each [0, 1, 2] as i (i)}
+        <div
+          class="travel pointer-events-none absolute z-20"
+          style="--x0: {from.x}%; --y0: {from.y}%; --x1: {mazo.x}%; --y1: {mazo.y}%; --i: {i}"
+          data-testid="to-mazo"
+        >
+          <PlayingCard faceDown class={size.leave} />
+        </div>
+      {/each}
+    {/key}
+  {/if}
+  {#if dealing}
+    {#key dealing.id}
+      {#each swept as seat, i (seat)}
+        {@const from = anchor(seat)}
+        <div
+          class="travel pointer-events-none absolute z-20"
+          style="--x0: {from.x}%; --y0: {from.y}%; --x1: {mazo.x}%; --y1: {mazo.y}%; --i: {i}"
+          data-testid="sweep"
+        >
+          <PlayingCard faceDown class={size.sweep} />
+        </div>
+      {/each}
+      {#each [...far, ...near].filter((s) => s !== null) as seat, i (seat)}
+        {@const to = anchor(seat)}
+        <div
+          class="travel deal pointer-events-none absolute z-20"
+          style="--x0: {mazo.x}%; --y0: {mazo.y}%; --x1: {to.x}%; --y1: {to.y}%; --i: {i}; --after: {swept.length
+            ? SWEEP_MS * pace
+            : 0}ms"
+        >
+          <PlayingCard faceDown class={size.deal} />
+        </div>
+      {/each}
+    {/key}
+  {/if}
+{/snippet}
+
+<!-- Over the felt: the last move's banner, and the countdown to the next deal. -->
+{#snippet notices(bannerClass: string, nextClass: string)}
+  {#if banner}
+    {#key banner.id}
+      <div
+        class="banner pointer-events-none absolute left-1/2 z-30 -translate-x-1/2 rounded-xl bg-slate-900/85 py-2 font-bold whitespace-nowrap text-white shadow-xl {bannerClass}"
+        role="status"
+      >
+        {describe(banner)}
+      </div>
+    {/key}
+  {/if}
+  {#if nextDeal && !busy}
+    <div
+      class="absolute left-1/2 z-30 flex -translate-x-1/2 items-center gap-3 rounded-full bg-slate-950/80 px-4 py-2 text-sm text-white shadow-xl {nextClass}"
+      data-testid="next-deal"
+    >
+      <span>
+        {t("game.nextIn", {
+          s: Math.max(0, Math.ceil((nextDeal.endsAt - now) / 1000)),
+        })}
+      </span>
+    </div>
+  {/if}
+{/snippet}
+
 {#snippet glyph(path: string)}
   <svg
     viewBox="0 0 24 24"
@@ -865,15 +956,7 @@
       onpointerup={tableUp}
       onpointercancel={() => (swipe = null)}
     >
-      {#if !mazoInPile}
-        <div
-          class="absolute z-10 -translate-x-1/2 -translate-y-1/2"
-          style="left: {mazo.x}%; top: {mazo.y}%"
-          data-testid="mazo"
-        >
-          {@render mazoCards("w-9")}
-        </div>
-      {/if}
+      {@render mazoOnTable("w-9")}
 
       <!-- the players across -->
       <div class="relative z-10 grid shrink-0" style={gridCols}>
@@ -883,19 +966,7 @@
             <div class="flex justify-center pt-3">
               <div class="relative flex flex-col items-center" data-testid="seat-{top}">
                 {@render bubble(top, "over")}
-                <SeatBadge
-                  seat={ts}
-                  label={nameOf(top)}
-                  look={top === focus ? "focus" : "dim"}
-                  size="sm"
-                  mine={ts.team === myTeam}
-                  role={roleOf(top)}
-                  ownPie={view.seats[top].team === (myTeam ?? 0)}
-                  turn={view.to_act === top && !busy}
-                  acting={acting(top)}
-                  sena={senaOf(top)}
-                  onclick={() => look(top)}
-                />
+                {@render seatBadge(top, top === focus ? "focus" : "dim", "sm", () => look(top))}
                 {@render gaze(top)}
                 <div class="-mt-1">
                   <Hand
@@ -918,38 +989,19 @@
         bind:clientHeight={stacksHeight}
       >
         <div class="felt absolute inset-x-[3%] -inset-y-3 rounded-[2rem]"></div>
-        {#each far as top, col (col)}
-          {@const bottom = near[col]}
-          <div class="pile relative py-1">
-            {#if top !== null}{@render stack(top, "far")}{:else}<div></div>{/if}
-            {#if bottom !== null}{@render stack(bottom, bottom === viewer ? "me" : "near")}{/if}
-            {@render pileMazo(top, bottom)}
-          </div>
-        {/each}
+        {@render piles("relative py-1", true)}
       </div>
 
       <!-- the viewer's side -->
       <div class="relative z-10 grid shrink-0 items-end pt-5 pb-1" style={gridCols}>
         {#each near as bottom, col (col)}
           {#if bottom === null}<div></div>{:else}
-            {@const bs = view.seats[bottom]}
             {@const me = bottom === viewer && view.me !== null}
             <div class="flex justify-center">
               <div class="relative flex flex-col items-center" data-testid="seat-{bottom}">
                 {@render bubble(bottom, "above")}
                 {#snippet badge()}
-                  <SeatBadge
-                    seat={bs}
-                    label={nameOf(bottom)}
-                    look={me ? "focus" : "dim"}
-                    size="sm"
-                    mine={bs.team === myTeam}
-                    role={roleOf(bottom)}
-                    ownPie={view.seats[bottom].team === (myTeam ?? 0)}
-                    turn={view.to_act === bottom && !busy}
-                    acting={acting(bottom)}
-                    sena={senaOf(bottom)}
-                  />
+                  {@render seatBadge(bottom, me ? "focus" : "dim", "sm")}
                 {/snippet}
                 {#if me && timedSenas && onSena}
                   <!-- Press and hold your own face: the seña wheel. -->
@@ -971,69 +1023,9 @@
         {/each}
       </div>
 
-      {#if leaving && leaving.seat !== null}
-        {@const from = anchor(leaving.seat)}
-        {#key leaving.id}
-          {#each [0, 1, 2] as i (i)}
-            <div
-              class="travel pointer-events-none absolute z-20"
-              style="--x0: {from.x}%; --y0: {from.y}%; --x1: {mazo.x}%; --y1: {mazo.y}%; --i: {i}"
-              data-testid="to-mazo"
-            >
-              <PlayingCard faceDown class="w-7" />
-            </div>
-          {/each}
-        {/key}
-      {/if}
-      {#if dealing}
-        {#key dealing.id}
-          {#each swept as seat, i (seat)}
-            {@const from = anchor(seat)}
-            <div
-              class="travel pointer-events-none absolute z-20"
-              style="--x0: {from.x}%; --y0: {from.y}%; --x1: {mazo.x}%; --y1: {mazo.y}%; --i: {i}"
-              data-testid="sweep"
-            >
-              <PlayingCard faceDown class="w-7" />
-            </div>
-          {/each}
-          {#each [...far, ...near].filter((s) => s !== null) as seat, i (seat)}
-            {@const to = anchor(seat)}
-            <div
-              class="travel deal pointer-events-none absolute z-20"
-              style="--x0: {mazo.x}%; --y0: {mazo.y}%; --x1: {to.x}%; --y1: {to.y}%; --i: {i}; --after: {swept.length
-                ? SWEEP_MS * pace
-                : 0}ms"
-            >
-              <PlayingCard faceDown class="w-7" />
-            </div>
-          {/each}
-        {/key}
-      {/if}
+      {@render travels({ leave: "w-7", sweep: "w-7", deal: "w-7" })}
 
-      {#if banner}
-        {#key banner.id}
-          <div
-            class="banner pointer-events-none absolute top-[44%] left-1/2 z-30 -translate-x-1/2 rounded-xl bg-slate-900/85 px-4 py-2 text-base font-bold whitespace-nowrap text-white shadow-xl"
-            role="status"
-          >
-            {describe(banner)}
-          </div>
-        {/key}
-      {/if}
-
-      {#if nextDeal && !busy}
-        <div
-          class="absolute top-[46%] left-1/2 z-30 flex w-max max-w-[92%] -translate-x-1/2 items-center gap-3 rounded-full bg-slate-950/80 px-4 py-2 text-sm text-white shadow-xl"
-          data-testid="next-deal"
-        >
-          <span>
-            {t("game.nextIn", {
-              s: Math.max(0, Math.ceil((nextDeal.endsAt - now) / 1000)),
-            })}
-          </span>
-        </div>
-      {/if}
+      {@render notices("top-[44%] px-4 text-base", "top-[46%] w-max max-w-[92%]")}
       {#if raise}
         <div
           class="pointer-events-none absolute top-[40%] left-1/2 z-30 flex -translate-x-1/2 flex-col items-center gap-1 rounded-2xl bg-amber-400 px-5 py-2 text-amber-950 shadow-xl"
@@ -1074,16 +1066,7 @@
             cards={view.my_cards}
             width={touchCard}
             playable={(c) => !busy && canPlay(view, c.number, c.suit)}
-            onPlay={(c) =>
-              onAct({
-                kind: "jugar",
-                card: c,
-                number: null,
-                sena: null,
-                power: null,
-                target: null,
-                suit: null,
-              })}
+            onPlay={playCard}
             label={t("game.myHand")}
             showHint={myMove && view.actions.some((a) => a.kind === "jugar")}
           />
@@ -1160,7 +1143,7 @@
         class="sheet-down absolute inset-x-2 top-14 z-50 flex flex-col divide-y divide-white/15 overflow-hidden rounded-2xl bg-slate-900/90 text-white shadow-xl ring-1 ring-white/20 backdrop-blur-md"
         role="menu"
       >
-        {#each [{ label: t("settings.howto"), run: () => (settingsTab = "howto") }, { label: t("settings.controls"), run: () => (settingsTab = "keys") }, { label: t("nav.settings"), run: () => (settingsTab = "sound") }, { label: t(immersive ? "game.exitFullscreen" : "game.fullscreen"), run: () => setImmersive(!immersive) }, { label: t("game.debugReport"), run: downloadReport }] as item (item.label)}
+        {#each menuItems as item (item.label)}
           <button
             class="px-4 py-3 text-left text-base font-semibold active:bg-white/15"
             role="menuitem"
@@ -1174,8 +1157,7 @@
           href="/"
           class="px-4 py-3 text-left text-base font-semibold text-rose-200 active:bg-white/15"
           role="menuitem"
-          onclick={() => document.fullscreenElement && document.exitFullscreen?.().catch(() => {})}
-          >{t("game.leave")}</a
+          onclick={leaveTable}>{t("game.leave")}</a
         >
       </div>
     {/if}
@@ -1237,15 +1219,7 @@
         ></div>
 
         <!-- the mazo, in front of the dealer -->
-        {#if !mazoInPile}
-          <div
-            class="absolute z-10 -translate-x-1/2 -translate-y-1/2"
-            style="left: {mazo.x}%; top: {mazo.y}%"
-            data-testid="mazo"
-          >
-            {@render mazoCards("w-11")}
-          </div>
-        {/if}
+        {@render mazoOnTable("w-11")}
 
         <!-- the players across, at the far edge -->
         <div class="absolute top-0 grid h-[21%]" style="{gridCols}; left: {side}%; right: {side}%">
@@ -1255,19 +1229,12 @@
               <div class="flex justify-center pt-2">
                 <div class="relative flex flex-col items-center gap-1" data-testid="seat-{top}">
                   {@render bubble(top, "over")}
-                  <SeatBadge
-                    seat={ts}
-                    label={nameOf(top)}
-                    look={top === focus ? "focus" : "dim"}
-                    size={top === focus ? "lg" : "md"}
-                    mine={ts.team === myTeam}
-                    role={roleOf(top)}
-                    ownPie={view.seats[top].team === (myTeam ?? 0)}
-                    turn={view.to_act === top && !busy}
-                    acting={acting(top)}
-                    sena={senaOf(top)}
-                    onclick={() => look(top)}
-                  />
+                  {@render seatBadge(
+                    top,
+                    top === focus ? "focus" : "dim",
+                    top === focus ? "lg" : "md",
+                    () => look(top),
+                  )}
                   {@render gaze(top)}
                   <Hand
                     cards={ts.cards_left}
@@ -1294,14 +1261,7 @@
           bind:clientWidth={stacksWidth}
           bind:clientHeight={stacksHeight}
         >
-          {#each far as top, col (col)}
-            {@const bottom = near[col]}
-            <div class="pile py-2">
-              {#if top !== null}{@render stack(top, "far")}{/if}
-              {#if bottom !== null}{@render stack(bottom, bottom === viewer ? "me" : "near")}{/if}
-              {@render pileMazo(top, bottom)}
-            </div>
-          {/each}
+          {@render piles("py-2", false)}
         </div>
 
         <!-- the viewer's side, at the near edge: a mirror of the far one -->
@@ -1325,66 +1285,18 @@
                       label={t("game.handOf", { name: bs.name })}
                     />
                   {/if}
-                  <SeatBadge
-                    seat={bs}
-                    label={nameOf(bottom)}
-                    look={bottom === viewer && view.me !== null ? "focus" : "dim"}
-                    size="md"
-                    mine={bs.team === myTeam}
-                    role={roleOf(bottom)}
-                    ownPie={view.seats[bottom].team === (myTeam ?? 0)}
-                    turn={view.to_act === bottom && !busy}
-                    acting={acting(bottom)}
-                    sena={senaOf(bottom)}
-                  />
+                  {@render seatBadge(
+                    bottom,
+                    bottom === viewer && view.me !== null ? "focus" : "dim",
+                    "md",
+                  )}
                 </div>
               </div>
             {/if}
           {/each}
         </div>
 
-        <!-- a player going to the mazo: their cards slide onto it -->
-        {#if leaving && leaving.seat !== null}
-          {@const from = anchor(leaving.seat)}
-          {#key leaving.id}
-            {#each [0, 1, 2] as i (i)}
-              <div
-                class="travel pointer-events-none absolute z-20"
-                style="--x0: {from.x}%; --y0: {from.y}%; --x1: {mazo.x}%; --y1: {mazo.y}%; --i: {i}"
-                data-testid="to-mazo"
-              >
-                <PlayingCard faceDown class="w-9" />
-              </div>
-            {/each}
-          {/key}
-        {/if}
-
-        <!-- a new deal: the last mano's cards go back to the mazo, then out to every player -->
-        {#if dealing}
-          {#key dealing.id}
-            {#each swept as seat, i (seat)}
-              {@const from = anchor(seat)}
-              <div
-                class="travel pointer-events-none absolute z-20"
-                style="--x0: {from.x}%; --y0: {from.y}%; --x1: {mazo.x}%; --y1: {mazo.y}%; --i: {i}"
-                data-testid="sweep"
-              >
-                <PlayingCard faceDown class="w-9" />
-              </div>
-            {/each}
-            {#each [...far, ...near].filter((s) => s !== null) as seat, i (seat)}
-              {@const to = anchor(seat)}
-              <div
-                class="travel deal pointer-events-none absolute z-20"
-                style="--x0: {mazo.x}%; --y0: {mazo.y}%; --x1: {to.x}%; --y1: {to.y}%; --i: {i}; --after: {swept.length
-                  ? SWEEP_MS * pace
-                  : 0}ms"
-              >
-                <PlayingCard faceDown class="w-8" />
-              </div>
-            {/each}
-          {/key}
-        {/if}
+        {@render travels({ leave: "w-9", sweep: "w-9", deal: "w-8" })}
       </div>
 
       <button
@@ -1400,30 +1312,8 @@
         onclick={() => pan(1)}>›</button
       >
 
-      {#if banner}
-        {#key banner.id}
-          <div
-            class="banner pointer-events-none absolute top-[40%] left-1/2 z-30 -translate-x-1/2 rounded-xl bg-slate-900/85 px-5 py-2 text-lg font-bold whitespace-nowrap text-white shadow-xl"
-            role="status"
-          >
-            {describe(banner)}
-          </div>
-        {/key}
-      {/if}
-
-      <!-- between manos: the dealer shuffles, the player to their left cuts -->
-      {#if nextDeal && !busy}
-        <div
-          class="absolute top-[42%] left-1/2 z-30 flex -translate-x-1/2 items-center gap-3 rounded-full bg-slate-950/80 px-4 py-2 text-sm text-white shadow-xl"
-          data-testid="next-deal"
-        >
-          <span>
-            {t("game.nextIn", {
-              s: Math.max(0, Math.ceil((nextDeal.endsAt - now) / 1000)),
-            })}
-          </span>
-        </div>
-      {/if}
+      <!-- between manos: the countdown to the deal -->
+      {@render notices("top-[40%] px-5 text-lg", "top-[42%]")}
 
       <!-- the viewer's hand and voice, at the near edge of the table -->
       <div
@@ -1462,16 +1352,7 @@
               width={88}
               open
               playable={(c) => !busy && canPlay(view, c.number, c.suit)}
-              onPlay={(c) =>
-                onAct({
-                  kind: "jugar",
-                  card: c,
-                  number: null,
-                  sena: null,
-                  power: null,
-                  target: null,
-                  suit: null,
-                })}
+              onPlay={playCard}
               label={t("game.myHand")}
             />
           </div>
@@ -1580,21 +1461,20 @@
         <div
           class="hidden min-w-52 flex-col divide-y divide-white/15 overflow-hidden rounded-xl bg-slate-900/55 text-white shadow-lg ring-1 ring-white/20 backdrop-blur-md group-hover:flex"
         >
-          {#each [{ label: t("settings.howto"), icon: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>', run: () => (settingsTab = "howto") }, { label: t("nav.settings"), icon: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>', run: () => (settingsTab = "sound") }, { label: t("game.debugReport"), icon: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/>', run: () => void downloadReport() }] as item (item.label)}
+          {#each menuItems as item (item.label)}
             <button
               class="flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm font-semibold transition-colors hover:bg-white/15"
               onclick={item.run}
             >
               {item.label}
-              {@render glyph(item.icon)}
+              {#if item.icon}{@render glyph(item.icon)}{/if}
             </button>
           {/each}
           <!-- the game goes on without this device; the link brings it back -->
           <a
             href="/"
             class="flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm font-semibold text-rose-200 hover:bg-white/15"
-            onclick={() =>
-              document.fullscreenElement && document.exitFullscreen?.().catch(() => {})}
+            onclick={leaveTable}
           >
             {t("game.leave")}
             {@render glyph(
