@@ -51,3 +51,27 @@ def test_logs_and_bots_are_limited(client, monkeypatch):
 def test_a_full_server_answers_503(client, monkeypatch):
     monkeypatch.setattr(registry, "MAX_LIVE_GAMES", 1)
     assert [new_game(client), new_game(client)] == [201, 503]
+
+
+def test_parallel_requests_cant_pass_on_the_same_count(data_dir, monkeypatch):
+    # Two requests arrive together with one hit left: each writes its hit before counting,
+    # so neither passes on the stale count (counting first, both would have passed).
+    from sqlmodel import Session
+
+    from app.db import get_engine
+
+    limit = Limit(2, 600)
+    monkeypatch.setitem(ratelimit.LIMITS, "games", limit)
+    with Session(get_engine()) as db:
+        ratelimit.check(db, "games", "1.1.1.1")  # one hit left
+        key = f"games:{ratelimit.keyed_hash('1.1.1.1')}"
+        a, b = ratelimit.record(db, key), ratelimit.record(db, key)  # both written...
+        assert ratelimit.count(db, key, limit) == 3  # ...so both see they are over
+        assert a.id != b.id
+
+
+def test_a_refused_hit_is_not_counted(client, monkeypatch):
+    monkeypatch.setitem(ratelimit.LIMITS, "games", Limit(1, 600))
+    assert [new_game(client) for _ in range(3)] == [201, 429, 429]
+    monkeypatch.setitem(ratelimit.LIMITS, "games", Limit(2, 600))
+    assert new_game(client) == 201  # the refused ones left the second hit free

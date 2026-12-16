@@ -5,6 +5,10 @@ Serverless instances share nothing but the database, so the hits live there: one
 row per hit, and a client with `hits` in the last `window_s` of a bucket gets 429. Rows older
 than the longest window are deleted as hits come in.
 
+A hit is written (and committed) before it is counted, so parallel requests can't all pass
+on the same count: of the hits that pass, each one counts every pass committed before it,
+so at most `hits` pass per window. A refused hit is taken back, so it doesn't count.
+
 The client is its address: the socket's, or X-Forwarded-For's first hop with TRUST_PROXY (on
 Vercel). It is stored only as a keyed hash.
 """
@@ -51,23 +55,37 @@ def client_address(request: Request) -> str:
 def check(session: Session, bucket: str, address: str) -> None:
     """Count a hit of `address` on `bucket`, or raise 429 if it is over the limit."""
     limit = LIMITS[bucket]
-    now = datetime.now(UTC)
     key = f"{bucket}:{keyed_hash(address)}"
-    longest = max(rule.window_s for rule in LIMITS.values())
-    session.exec(delete(RateHit).where(col(RateHit.at) < now - timedelta(seconds=longest)))
-    recent = session.exec(
-        select(func.count())
-        .select_from(RateHit)
-        .where(col(RateHit.key) == key, col(RateHit.at) >= now - timedelta(seconds=limit.window_s))
-    ).one()
-    if recent >= limit.hits:
+    hit = record(session, key)
+    if count(session, key, limit) > limit.hits:
+        session.delete(hit)
         session.commit()
         log.warning("http.rate_limited", bucket=bucket)
         raise HTTPException(
             429, "Too many requests, try again later", {"Retry-After": str(limit.window_s)}
         )
-    session.add(RateHit(key=key, at=now))
+
+
+def record(session: Session, key: str) -> RateHit:
+    """Write a hit of `key` (committed, so every other request counts it) and drop the hits
+    older than the longest window."""
+    now = datetime.now(UTC)
+    longest = max(rule.window_s for rule in LIMITS.values())
+    session.exec(delete(RateHit).where(col(RateHit.at) < now - timedelta(seconds=longest)))
+    hit = RateHit(key=key, at=now)
+    session.add(hit)
     session.commit()
+    return hit
+
+
+def count(session: Session, key: str, limit: Limit) -> int:
+    """The hits of `key` in `limit`'s window, this request's included."""
+    since = datetime.now(UTC) - timedelta(seconds=limit.window_s)
+    return session.exec(
+        select(func.count())
+        .select_from(RateHit)
+        .where(col(RateHit.key) == key, col(RateHit.at) >= since)
+    ).one()
 
 
 def rate_limited(bucket: str):

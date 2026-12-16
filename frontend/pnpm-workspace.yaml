@@ -3,3 +3,9 @@ allowBuilds: # pnpm >= 11
   esbuild: true
 onlyBuiltDependencies: # pnpm 10
   - esbuild
+
+# Patched versions of transitive dependencies with advisories (pnpm audit):
+# ws via pyodide (its Node path only), uuid via vosk-browser (bundled, not imported).
+overrides:
+  ws@>=8.0.0 <8.23.0: ^8.23.0
+  uuid@<11.1.1: ^11.1.1
