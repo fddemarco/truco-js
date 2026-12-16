@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help install dev dev-api dev-web test test-api test-web lint fmt gen-api build clean migrate migration win-rates golden party-views
+.PHONY: help install dev dev-api dev-web test test-api test-web coverage lint fmt gen-api build clean migrate migration win-rates golden party-views
 
 API_PORT ?= 8000
 # 0.0.0.0 lets other machines on the network play (online multiplayer)
@@ -32,8 +32,13 @@ test-api:
 test-web:
 	cd frontend && pnpm test
 
+coverage: ## Tests with coverage, failing below the floors (as CI runs them)
+	cd backend && uv run pytest --cov
+	cd frontend && pnpm test:coverage
+
 lint: ## Lint + typecheck everything
 	cd backend && uv run ruff check . ../tools ../experiments && uv run ruff format --check . ../tools ../experiments
+	cd backend && uv run pyright
 	cd frontend && pnpm lint
 
 fmt: ## Format everything

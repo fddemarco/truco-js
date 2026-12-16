@@ -4,7 +4,7 @@ import re
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlmodel import Session, and_, func, or_, select
+from sqlmodel import Session, and_, col, func, or_, select
 
 from app.bots.settings import CardOrder
 from app.db import get_session
@@ -73,11 +73,12 @@ def win_rates(
         filters.append(WinRate.strength <= max_strength)
 
     total = session.exec(select(func.count()).select_from(WinRate).where(*filters)).one()
-    by_strength = WinRate.strength.desc() if descending else WinRate.strength.asc()
+    strength = col(WinRate.strength)
+    by_strength = strength.desc() if descending else strength.asc()
     rows = session.exec(
         select(WinRate)
         .where(*filters)
-        .order_by(by_strength, WinRate.id)
+        .order_by(by_strength, col(WinRate.id))
         .offset(offset)
         .limit(limit)
     ).all()

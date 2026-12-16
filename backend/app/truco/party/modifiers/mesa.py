@@ -272,6 +272,7 @@ class Pasala(_Table):
             mano.ask(Reaction(seat, self.id, options, {"by": self}))
 
     def react(self, contest, seat, action, mano, reaction) -> None:
+        assert action.card is not None  # Pasala's options are cards
         mano.passes[seat] = action.card
         if any(r.power == self.id for r in mano.reactions):
             return

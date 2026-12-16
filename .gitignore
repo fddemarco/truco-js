@@ -37,3 +37,4 @@ coverage/
 # Speech model for the voice cantos lab (`pnpm vosk-model`)
 frontend/static/models/
 frontend/static/pyodide/
+.coverage

@@ -92,15 +92,12 @@ class LocalTables:
         """One API request; returns `{"status", "body", "changed"}` as JSON. `changed` is the
         game whose state moved (to save it with `dump`), else null. The worker passes `query`
         and `headers` as JSON objects in strings."""
-        if isinstance(query, str):
-            query = json.loads(query)
-        if isinstance(headers, str):
-            headers = json.loads(headers)
-        query = query or {}
-        headers = {k.lower(): v for k, v in (headers or {}).items()}
+        params: dict[str, str] = (json.loads(query) if isinstance(query, str) else query) or {}
+        raw: dict[str, str] = (json.loads(headers) if isinstance(headers, str) else headers) or {}
+        headers = {k.lower(): v for k, v in raw.items()}
         payload = json.loads(body) if body else None
         try:
-            status, out, changed = self._route(method.upper(), path, query, headers, payload)
+            status, out, changed = self._route(method.upper(), path, params, headers, payload)
         except ValidationError as e:
             status, out, changed = 422, {"detail": e.errors(include_url=False)}, None
         except (ValueError, KeyError) as e:
@@ -227,7 +224,8 @@ class LocalTables:
         """Put back a game `dump` saved in this browser; False if it no longer loads (saved by
         an older version of the code)."""
         try:
-            game, steps = pickle.loads(base64.b64decode(data))
+            # This browser's own save (localStorage), read by this browser's worker only.
+            game, steps = pickle.loads(base64.b64decode(data))  # noqa: S301
             if not isinstance(game, GameSession) or game.id != game_id:
                 return False
             if not all(isinstance(s, Step) for s in steps):

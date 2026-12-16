@@ -97,7 +97,7 @@ def _view_summary(view: dict[str, Any]) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     parser.add_argument("report", type=Path)
     parser.add_argument("--view", type=int, metavar="SEAT", help="print SEAT's view as JSON")
     parser.add_argument("--logs", action="store_true", help="print the tab's log")

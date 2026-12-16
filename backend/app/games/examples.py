@@ -3,11 +3,13 @@ dropdown, ready to send. `tests/test_openapi.py` checks that each one validates.
 
 from typing import Any
 
-Examples = dict[str, dict[str, Any]]
+from fastapi.openapi.models import Example
+
+Examples = dict[str, Example]
 
 
-def _act(summary: str, action: dict[str, Any], description: str = "") -> dict[str, Any]:
-    example: dict[str, Any] = {"summary": summary, "value": {"action": action}}
+def _act(summary: str, action: dict[str, Any], description: str = "") -> Example:
+    example: Example = {"summary": summary, "value": {"action": action}}
     if description:
         example["description"] = description
     return example

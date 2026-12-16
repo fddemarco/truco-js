@@ -100,6 +100,12 @@ def _oculta(contest, seat, s, rng, options):
     return next((a for a in options if a.card == best), None)
 
 
+def _face(a: Action) -> Card:
+    """The face a carta falsa power would show."""
+    assert a.number is not None and a.suit is not None
+    return Card(a.number, a.suit)
+
+
 def _falsa(contest, seat, s, rng, options):
     """Débil: a face that lifts the tanto to a winning one, while the envido is open."""
     if contest.envido is not None or contest.results:
@@ -108,7 +114,7 @@ def _falsa(contest, seat, s, rng, options):
     now = tanto(hand)
 
     def faked(a: Action) -> int:
-        face = Card(a.number, a.suit)
+        face = _face(a)
         return tanto([face if c == a.card else c for c in hand])
 
     best = max(options, key=faked)
@@ -120,7 +126,7 @@ def _falsa_fuerte(contest, seat, s, rng, options):
     mine = _weakest(contest, seat, options)
     if not mine:
         return None
-    return max(mine, key=lambda a: Card(a.number, a.suit).rank)
+    return max(mine, key=lambda a: _face(a).rank)
 
 
 def _pase(contest, seat, s, rng, options):

@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   backend:
-    name: Backend (ruff, pytest)
+    name: Backend (ruff, pyright, pytest + coverage)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -35,10 +35,12 @@ jobs:
       - run: uv sync --locked
       - run: uv run ruff check . ../tools ../experiments
       - run: uv run ruff format --check . ../tools ../experiments
-      - run: uv run pytest
+      - run: uv run pyright
+      # Coverage fails under [tool.coverage.report] fail_under (pyproject.toml).
+      - run: uv run pytest --cov
 
   frontend:
-    name: Frontend (svelte-check, prettier, vitest, build)
+    name: Frontend (svelte-check, prettier, vitest + coverage, build)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -57,7 +59,8 @@ jobs:
           cache-dependency-path: frontend/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
-      - run: pnpm test
+      # Coverage fails under test.coverage.thresholds (vite.config.ts).
+      - run: pnpm test:coverage
       - run: pnpm build
 
   api-types:

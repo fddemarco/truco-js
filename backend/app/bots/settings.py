@@ -33,17 +33,17 @@ class BotSettings(BaseModel):
 
     card_order: CardOrder = CardOrder.STRONGEST_FIRST
     envido_sing: Policy = Policy.THRESHOLD
-    envido_sing_threshold: int = Field(27, ge=0, le=33)
+    envido_sing_threshold: int = Field(default=27, ge=0, le=33)
     envido_call: EnvidoCall = EnvidoCall.ENVIDO
     envido_accept: Policy = Policy.THRESHOLD
-    envido_accept_threshold: int = Field(25, ge=0, le=33)
-    envido_raise_threshold: int | None = Field(None, ge=0, le=33)  # None: never raises
+    envido_accept_threshold: int = Field(default=25, ge=0, le=33)
+    envido_raise_threshold: int | None = Field(default=None, ge=0, le=33)  # None: never raises
     truco_sing: Policy = Policy.THRESHOLD
-    truco_sing_threshold: int = Field(11, ge=1, le=14)
+    truco_sing_threshold: int = Field(default=11, ge=1, le=14)
     truco_accept: Policy = Policy.THRESHOLD
-    truco_accept_threshold: int = Field(10, ge=1, le=14)
-    truco_raise_threshold: int | None = Field(None, ge=1, le=14)  # retruco/vale cuatro
-    bluff: float = Field(0.0, ge=0, le=1)  # chance to sing truco below the threshold
+    truco_accept_threshold: int = Field(default=10, ge=1, le=14)
+    truco_raise_threshold: int | None = Field(default=None, ge=1, le=14)  # retruco/vale cuatro
+    bluff: float = Field(default=0.0, ge=0, le=1)  # chance to sing truco below the threshold
 
 
 class BotPreset(BaseModel):

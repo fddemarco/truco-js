@@ -16,7 +16,8 @@ def utcnow() -> datetime:
 
 # Response models: fields with defaults are always present in output, so mark
 # them required in the OpenAPI schema (gives non-optional TS types).
-READ_CONFIG = ConfigDict(json_schema_serialization_defaults_required=True)
+# Any: SQLModel types `model_config` as its own (private) config class, a ConfigDict all the same.
+READ_CONFIG: Any = ConfigDict(json_schema_serialization_defaults_required=True)
 
 BotName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
 
@@ -104,7 +105,7 @@ class WinRate(SQLModel, table=True):
     API). Compressed to what decides the canto: envido rows are a tanto, truco rows a set of
     truco ranks (Anexo A) and the card order every player used."""
 
-    __tablename__ = "win_rate"
+    __tablename__ = "win_rate"  # pyright: ignore[reportAssignmentType] (SQLModel types it as declared_attr)
 
     id: int | None = Field(default=None, primary_key=True)
     format: Format  # pica_pica or redonda

@@ -3,6 +3,10 @@
 Unpickling runs code, so a row is unpickled only once its HMAC-SHA256 matches, under a key
 the database doesn't hold. Write access to the database alone can't run code here.
 
+Each use of the key has its own subkey (`subkey`): the game state, the access cookie
+(app/access.py) and the hashed client addresses of the rate limits, so a value made for
+one use is never accepted by another.
+
 The key is STATE_KEY, required with DATABASE_URL (a deploy). Without either (local SQLite),
 DATA_DIR/state.key is made on first use. A new key drops the running games (their rows no
 longer verify); games are short-lived, so that is the whole cost of rotating it.
@@ -35,6 +39,12 @@ def state_key() -> bytes:
     return _key_file(settings.data_dir / "state.key")
 
 
+def subkey(purpose: str) -> bytes:
+    """STATE_KEY's key for one use (HMAC-SHA256 of the purpose's label), so a MAC or hash made
+    for one use is never valid for another."""
+    return hmac.digest(state_key(), f"truco/{purpose}/v1".encode(), "sha256")
+
+
 @lru_cache
 def _key_file(path: Path) -> bytes:
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -50,17 +60,20 @@ def _key_file(path: Path) -> bytes:
 
 def keyed_hash(value: str) -> str:
     """A stable, non-reversible name for `value` (a client address in the rate limits)."""
-    return hmac.new(state_key(), value.encode(), "sha256").hexdigest()[:32]
+    return hmac.new(subkey("client-address"), value.encode(), "sha256").hexdigest()[:32]
 
 
 def seal(obj: Any) -> bytes:
     data = pickle.dumps(obj)
-    return hmac.digest(state_key(), data, "sha256") + data
+    return hmac.digest(subkey("game-state"), data, "sha256") + data
 
 
 def unseal(blob: bytes) -> Any:
     blob = bytes(blob)
     mac, data = blob[:DIGEST_SIZE], blob[DIGEST_SIZE:]
-    if not hmac.compare_digest(mac, hmac.digest(state_key(), data, "sha256")):
+    # Rows saved before the subkeys were signed with STATE_KEY itself. Games last 6 hours at
+    # most (app/games/registry.py), so that fallback can go once a deploy has been up that long.
+    keys = (subkey("game-state"), state_key())
+    if not any(hmac.compare_digest(mac, hmac.digest(k, data, "sha256")) for k in keys):
         raise BadSignature("the stored state is not signed with STATE_KEY")
-    return pickle.loads(data)
+    return pickle.loads(data)  # noqa: S301 (only after the signature checks)

@@ -5,7 +5,7 @@ import time
 
 import pytest
 
-from app import access, ratelimit
+from app import access, ratelimit, signing
 from app.config import get_settings
 from app.ratelimit import Limit
 
@@ -87,6 +87,13 @@ def test_a_new_password_logs_everyone_out(gated, monkeypatch):
 def test_bad_cookies_are_refused(gated, token):
     gated.cookies.set(access.COOKIE, token())
     assert new_game(gated).status_code == 401
+
+
+def test_a_cookie_issued_before_the_subkeys_still_works(gated):
+    # Cookies made with STATE_KEY itself (before each use had its subkey) last until they expire.
+    issued = int(time.time())
+    gated.cookies.set(access.COOKIE, f"{issued}.{access._mac(issued, signing.state_key())}")
+    assert new_game(gated).status_code == 201
 
 
 def test_password_attempts_are_rate_limited(gated, monkeypatch):

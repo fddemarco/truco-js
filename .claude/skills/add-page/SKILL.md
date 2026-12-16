@@ -30,7 +30,7 @@ description: Add a new page/view to the SvelteKit frontend, wired to the typed A
    </section>
    ```
    Use runes only (`$state`, `$derived`, `$effect`, `$props`) and `onclick={...}` handlers. With SSR off, don't create `+page.server.ts` files.
-3. Add the page to `nav` in `frontend/src/routes/+layout.svelte` with a `MessageKey` label. Put every string in both `es` and `en` in `frontend/src/lib/i18n.svelte.ts`. Game terms stay in Spanish in English copy.
+3. Add the page to `nav` in `frontend/src/routes/+layout.svelte` with a `MessageKey` label. Put every string in both `frontend/src/lib/messages/es.ts` and `messages/en.ts`. Game terms stay in Spanish in English copy.
 4. Put reusable pieces in `frontend/src/lib/components/`, and colocate a `*.test.ts` that uses `@testing-library/svelte`.
 5. Style with Tailwind and the shared `.card`, `.btn`, `.btn-primary`, `.input` and `.table` classes.
 6. Run `make lint test`. Then check it in the browser with `make dev` and http://localhost:5173/<name>.

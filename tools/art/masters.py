@@ -538,7 +538,7 @@ def open_mouth(x, y, s, ink, lip, line, ind):
 
 def render(character: str) -> None:
     out = work(character)
-    tree = ET.parse(out / "master.svg")
+    tree = ET.parse(out / "master.svg")  # noqa: S314 (the SVG this tool wrote)
     vdir, pdir = out / "variants", out / "png"
     vdir.mkdir(exist_ok=True)
     pdir.mkdir(exist_ok=True)
@@ -558,7 +558,7 @@ def render(character: str) -> None:
         f = vdir / f"{name}.svg"
         tree.write(f, xml_declaration=True, encoding="utf-8")
         files.append(f)
-    subprocess.run(
+    subprocess.run(  # noqa: S603 (a local tool, run on the developer's own files)
         ["inkscape", "--export-type=png", f"--export-width={SIZE}", f"--export-height={SIZE}"]
         + [str(f) for f in files],
         check=True,

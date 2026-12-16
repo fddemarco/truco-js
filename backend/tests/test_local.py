@@ -196,5 +196,5 @@ stub.get_logger = lambda *a, **k: types.SimpleNamespace(**{
 sys.modules["structlog"] = stub
 import app.games.local
 """
-    done = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True)
+    done = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True)  # noqa: S603
     assert done.returncode == 0, done.stderr

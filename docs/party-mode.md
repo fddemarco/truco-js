@@ -124,7 +124,7 @@ retry (up to a few hundred tries, then a deterministic fallback). Constraints:
 
 ## 3. The catalogue (30 modifiers)
 
-Names are UI copy, shown in Spanish and English (`frontend/src/lib/i18n.svelte.ts`); the game terms
+Names are UI copy, shown in Spanish and English (`frontend/src/lib/messages/`); the game terms
 inside them stay in Spanish. P = power. Grant: S = sorteo (one team, drawn, favouring the trailing
 team), A = ambos (both teams), M = Mesa.
 

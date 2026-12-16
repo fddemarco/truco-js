@@ -39,5 +39,15 @@ export default defineConfig(({ mode }) => ({
     environment: "jsdom",
     include: ["src/**/*.test.ts"],
     setupFiles: ["src/test-setup.ts"],
+    // `pnpm test:coverage` (CI): fails below these floors, set just under the suite's numbers
+    // when they were added (lines 85.7%, branches 88.3%, functions 86.1%).
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,svelte}"],
+      // The bot lab is a Node CLI with its own tests; the API types are generated.
+      exclude: ["src/**/*.test.ts", "src/lib/bots/lab/**", "src/lib/api/schema.d.ts"],
+      reporter: ["text-summary"],
+      thresholds: { lines: 84, statements: 84, branches: 86, functions: 84 },
+    },
   },
 }));

@@ -522,8 +522,8 @@ def overlay_cmd(
         result = erase(result, box, everything=True)
     with tempfile.TemporaryDirectory() as tmp:
         png = Path(tmp) / "overlay.png"
-        subprocess.run(
-            [
+        subprocess.run(  # noqa: S603 (a local tool, run on the developer's own files)
+            [  # noqa: S607 (Inkscape from the PATH)
                 "inkscape",
                 str(svg),
                 "--export-type=png",
