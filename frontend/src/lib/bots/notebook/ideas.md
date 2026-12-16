@@ -47,3 +47,12 @@ Each says what it changes, why we expect it to help, and how we'd see it.
 - 2026-12-14. A joint planner for the clique oracle (one search over the team's cards) to measure how much of the gap per-seat card choice still leaves.
 - 2026-12-14. Rated team bots at the strict table with off-turn señas: the engine has `senas_off_turn`; the UI and the host's bot driver need a seña window for seats not to act (notes 0058, 0060).
 - 2026-12-14. A tighter coordination bound: a joint planner over the team's cards since the per-seat oracle is beaten by live señas in 2 v 2 even without spies (note 0058).
+- [x] P1 (ratings-sparring.md) Sparring partners whose cantos mean something else: trampero (inverted: strong hands wait to raise, weak ones bluff early), calculista (exact and late), shover (envido aggression), camaleon (changes style every 3 manos). They joined the lab's baselines and the RL pool.
+- [x] P1 (notes 0063, 0065) Exact card-play endgames on top of any bot (`lock`): solve every rival hand that fits once at most two are hidden; raise sure wins, fold sure losses, optionally pick every solvable card.
+- [-] P2 (note 0064: +0.2% at the gate) Fine-tune the champion against the sparring partners: the same 32-unit net barely moves.
+- [ ] P1 Give the RL net the solver's exact share of rival hands won (when at most two are hidden) as an input, and train with the lock overlay on, so the net learns only what the solver can't decide.
+- [ ] P2 Rebuild tables2 with trampero among the singers: an inverted singer beats odds2-pool-1 56% (ratings-sparring.md) because tables2 read every canto as honest.
+- [ ] P2 Solver bets short of certainty for the strong bots: sing or raise the truco when the exact share passes a tuned bar (calculista's rule), not only on a sure win.
+- [ ] P1 Measure the lock-cards bot's exploitability (note 0065) before promoting it: a hunter needs a faster solver (cache solves per information set, or train against the champion and apply the overlay only at eval).
+- [ ] P2 Card choice by expectation over the rival hands that fit, weighted by what the rival sang, instead of minimax: note 0065's loss to trampero.
+- [ ] P2 Exploit the said tanto earlier: with 3 rival cards hidden, sampling only hands that fit the tanto said (as pimc does) and solving them would extend the solver to the first ronda after an envido.

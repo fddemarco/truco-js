@@ -5,7 +5,7 @@ import { cardId as c } from "../sim/cards.ts";
 import { Duel } from "../sim/duel.ts";
 import { Partido } from "../sim/partido.ts";
 import { Rng } from "../sim/rng.ts";
-import { build, Observation, observe } from "./index.ts";
+import { build, Observation, observe, type BotSpec } from "./index.ts";
 import { envidoChance, envidoKeys, trucoChance, trucoChance2, trucoKeys } from "./odds.ts";
 import { rivalSignals } from "./signals.ts";
 import { solve } from "./locks.ts";
@@ -283,7 +283,7 @@ describe("styles", () => {
 
 describe("sparring", () => {
   it("play legal moves through whole partidos", () => {
-    const specs = [
+    const specs: BotSpec[] = [
       { family: "trampero" },
       { family: "calculista" },
       { family: "shover" },
