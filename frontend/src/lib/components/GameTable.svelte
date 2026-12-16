@@ -52,6 +52,11 @@
   import Mazo from "./Mazo.svelte";
   import MoveLog from "./MoveLog.svelte";
   import PlayingCard from "./PlayingCard.svelte";
+  import CardSmoke from "./party/CardSmoke.svelte";
+  import PartyHud from "./party/PartyHud.svelte";
+  import PartyReveal from "./party/PartyReveal.svelte";
+  import { describeParty } from "$lib/party/events";
+  import { modName } from "$lib/party/catalog";
   import Scoreboard from "./Scoreboard.svelte";
   import SeatBadge from "./SeatBadge.svelte";
   import GazeMarker from "./GazeMarker.svelte";
@@ -333,6 +338,8 @@
   function describe(e: GameEvent | Beat, withName = true): string {
     const who = nameOf(e.seat);
     const by = (text: string) => (withName ? `${who}: ${text}` : text);
+    const party = describeParty("event" in e ? e.event : e, nameOf, view.team_names);
+    if (party !== null) return party;
     switch (e.kind) {
       case "reparto": {
         // A beat keeps its event: the deal's modality is there.
@@ -383,6 +390,11 @@
   /** What a player says out loud in this beat. Game terms: Spanish in every locale. */
   function said(b: Beat): string {
     if (b.kind === "declarar") return String(b.number);
+    if (b.kind === "usar_poder") {
+      const power = b.event.power ?? "";
+      return power === "pasar" ? t("party.pass") : `¡${modName(power)}!`;
+    }
+    if (b.kind === "desafio") return `${modName("desafiar")}`;
     const label = ACTION_LABELS[b.kind as keyof typeof ACTION_LABELS] ?? b.kind;
     return LOUD.has(b.kind) ? `¡${label}!` : label;
   }
@@ -394,7 +406,7 @@
   const speaking = $derived(
     move &&
       move.seat !== null &&
-      !["jugar", "declarar", "son_buenas"].includes(move.kind) &&
+      !["jugar", "declarar", "son_buenas", "carta_trucha", "carta_oculta"].includes(move.kind) &&
       !BANNERS.has(move.kind)
       ? move
       : null,
@@ -492,7 +504,7 @@
     }
     // Play and sing with the bound keys (see $lib/keys and the settings).
     const action =
-      !busy && !e.repeat ? actionForKey(e.code, view.actions, view.my_cards, keys) : null;
+      !busy && !e.repeat ? actionForKey(e.code, tableMoves, view.my_cards, keys) : null;
     if (action) {
       e.preventDefault();
       onAct(action);
@@ -519,7 +531,9 @@
   // --- touch -------------------------------------------------------------------------------
   // The optional moves (cantos and the rest) wait in a panel: a swipe down on the table opens
   // it, a swipe up (or a tap outside) closes it. Swiping sideways turns to another player.
-  const optional = $derived(busy ? [] : optionalActions(view.actions));
+  // Modo Fiesta's powers have their own panel (PartyHud), not the cantos' bar.
+  const tableMoves = $derived(view.actions.filter((a) => a.kind !== "usar_poder"));
+  const optional = $derived(busy ? [] : optionalActions(tableMoves));
   const table = $derived(status(view));
   let swipe: { id: number; x: number; y: number } | null = null;
   function swipeStart(e: PointerEvent) {
@@ -534,17 +548,17 @@
   // Answering by touch (a tap is a left click): swipe up quiero, swipe down no quiero, double
   // tap shows a raise and cycles through them; with one shown, swipe up sings it and swipe down
   // puts it away. See $lib/controls tableGesture.
-  const raises = $derived(busy ? [] : raisesOf(view.actions));
+  const raises = $derived(busy ? [] : raisesOf(tableMoves));
   let raiseAt = $state<number | null>(null);
   const raise = $derived(raiseAt !== null ? (raises[raiseAt] ?? null) : null);
   // A new question (or none) forgets the raise shown.
   $effect(() => {
     if (!raises.length) raiseAt = null;
   });
-  const answering = $derived(!busy && view.actions.some((a) => a.kind === "quiero"));
+  const answering = $derived(!busy && tableMoves.some((a) => a.kind === "quiero"));
   const taps = new TapTracker();
   function tableSwipe(dir: ReturnType<typeof swipeDirection>) {
-    const g = tableGesture(dir, busy ? [] : view.actions, raise);
+    const g = tableGesture(dir, busy ? [] : tableMoves, raise);
     if (!g) return;
     if (g.kind === "pan") pan(g.by);
     else if (g.kind === "cantos") sheet = "cantos";
@@ -631,7 +645,14 @@
         style="--i: {i}; z-index: {i}"
         data-lead={lead && last ? lead : undefined}
       >
-        <PlayingCard number={c.number} suit={c.suit as Suit} class="w-full shadow-md" />
+        <CardSmoke effect={c.effect}>
+          {#if c.number === 0}
+            <!-- a carta oculta: face down until its ronda closes -->
+            <PlayingCard faceDown class="w-full shadow-md" />
+          {:else}
+            <PlayingCard number={c.number} suit={c.suit as Suit} class="w-full shadow-md" />
+          {/if}
+        </CardSmoke>
         {#if lead === "lead" && last}
           <span
             class="star absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-amber-400 text-[0.7rem] text-amber-950 shadow"
@@ -816,6 +837,13 @@
           >{/if}
       </button>
     </div>
+
+    {#if view.party}
+      <div class="relative z-30 flex justify-center px-2 pt-1">
+        <PartyHud {view} {busy} {onAct} {nameOf} compact />
+      </div>
+      <PartyReveal {view} />
+    {/if}
 
     <!-- the table: swipe down for the cantos, sideways to turn to another player -->
     <div
@@ -1032,7 +1060,7 @@
           </div>
         {/if}
         {#if !busy}
-          <ActionBar actions={view.actions} {onAct} tanto={view.my_tanto} layout="answers" />
+          <ActionBar actions={tableMoves} {onAct} tanto={view.my_tanto} layout="answers" />
         {/if}
         <div data-testid="my-hand">
           <SwipeHand
@@ -1105,7 +1133,7 @@
         onpointerdown={swipeStart}
         onpointerup={(e) => swipeEnd(e, (d) => d === "up" && (sheet = null))}
       >
-        <ActionBar actions={busy ? [] : view.actions} onAct={actFromSheet} layout="sheet" />
+        <ActionBar actions={busy ? [] : tableMoves} onAct={actFromSheet} layout="sheet" />
         <button
           class="mx-auto mt-3 block h-1.5 w-12 rounded-full bg-amber-100/40"
           aria-label={t("help.close")}
@@ -1173,8 +1201,17 @@
     style="--pace: {pace}"
   >
     <!-- the match: a see-through plaque on the left, out of the table's way -->
-    <div class="absolute top-1/2 left-3 z-30 -translate-y-1/2">
+    <!-- (no transform with a party: its dialogs are fixed to the window) -->
+    <div
+      class="absolute left-3 z-30 flex flex-col gap-3 {view.party
+        ? 'top-[24%]'
+        : 'top-1/2 -translate-y-1/2'}"
+    >
       <Scoreboard {view} {myTeam} {nameOf} />
+      <!-- Modo Fiesta: the deck, the powers and what is in play, under the score -->
+      {#if view.party}
+        <PartyHud {view} {busy} {onAct} {nameOf} />
+      {/if}
     </div>
 
     <!-- the table, right of the scoreboard -->
@@ -1434,7 +1471,7 @@
           <div class="flex justify-end">
             {#if !busy}
               <ActionBar
-                actions={view.actions}
+                actions={tableMoves}
                 {onAct}
                 tanto={view.my_tanto}
                 layout={mouseFirst ? "open" : "hover"}
@@ -1560,6 +1597,8 @@
         </div>
       </div>
     </div>
+
+    {#if view.party}<PartyReveal {view} />{/if}
 
     <!-- how to undo the last full-screen change, for a moment -->
     {#if fsHint}

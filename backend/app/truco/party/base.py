@@ -12,6 +12,10 @@ Which hooks run when:
 - Rules (stages, permanents, a charge's effect for the mano, passive charges): `rank`, `tanto`,
   `envido_points`, `truco_points`, `hand_winner`, `allows`, `sena_chance`.
 - Charges: `uses(contest, seat)` lists the legal `usar_poder` actions, `use(...)` applies one.
+- `on_contest(contest, mano)`: once, when the mano's first contest starts (flor, Pasala).
+- `after_ronda(contest, winner, mano)`: a ronda closed and the mano goes on (Rebobinar).
+- Reactions: a modifier may stop the mano for one player's choice (`ManoParty.ask`); that
+  player's legal moves are then only the `Reaction`'s options, and `react(...)` gets the answer.
 
 Instances carry their `team` (who received it, None for the whole table) and, for an effect
 that a charge leaves on the mano, the `seat` that used it and its `target`.
@@ -20,7 +24,7 @@ that a charge leaves on the mano, the `seat` that used it and its `target`.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import TYPE_CHECKING, ClassVar
 
@@ -80,6 +84,10 @@ class Modifier:
     manos: ClassVar[int | None] = None  # a stage that lasts this many manos (else until replaced)
     passive: ClassVar[bool] = False  # a charge the engine applies by itself (no action)
     order: ClassVar[int] = 0  # rule hooks run in this order: additions (0) before products (10)
+    secret: ClassVar[bool] = False  # the table learns the team that used it, not the player
+    shields: ClassVar[bool] = False  # a held charge that can stop a rival power (Escudo)
+    right: ClassVar[str | None] = None  # once revealed, a move every player has (`rights`)
+    family: ClassVar[str | None] = None  # at most one modifier of a family in a run's deck
 
     def __init__(
         self, team: int | None = None, seat: int | None = None, target: int | None = None
@@ -107,6 +115,12 @@ class Modifier:
 
     def on_deal(self, mano: ManoParty) -> None:
         """Change the deal or what the table knows of it."""
+
+    def on_contest(self, contest: Contest, mano: ManoParty) -> None:
+        """The mano's first contest has started: score at once or ask players to choose."""
+
+    def after_ronda(self, contest: Contest, winner: int | None, mano: ManoParty) -> None:
+        """A ronda closed (won by team `winner`, None for a parda) and the mano goes on."""
 
     # --- rules --------------------------------------------------------------------------
 
@@ -144,6 +158,41 @@ class Modifier:
 
     def use(self, contest: Contest, seat: int, action: Action, mano: ManoParty) -> None:
         """Apply one of `uses`; the charge is spent by the caller."""
+
+    @classmethod
+    def rights(cls, contest: Contest, seat: int, mano: ManoParty) -> list[Action]:
+        """A revealed modifier's moves for every player (`right` names them), on their turn."""
+        return []
+
+    @classmethod
+    def exercise(cls, contest: Contest, seat: int, action: Action, mano: ManoParty) -> None:
+        """Apply one of `rights`."""
+
+    def offer(
+        self,
+        contest: Contest,
+        target: int,
+        seat: int,
+        action: Action,
+        charge: Modifier,
+        mano: ManoParty,
+    ) -> None:
+        """A shield held by `target`'s team: ask them whether to stop `charge` (Escudo)."""
+
+    def react(
+        self, contest: Contest, seat: int, action: Action, mano: ManoParty, reaction: Reaction
+    ) -> None:
+        """The answer to a `Reaction` this modifier asked for."""
+
+
+@dataclass
+class Reaction:
+    """The mano waits for `seat` to choose one of `options` (party-mode §4.1, reactions)."""
+
+    seat: int
+    power: str  # the modifier that asked
+    options: list[Action]
+    data: dict = field(default_factory=dict)  # what the modifier needs to finish
 
 
 REGISTRY: dict[str, type[Modifier]] = {}

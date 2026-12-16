@@ -3,6 +3,7 @@
   import { cardName, type Suit } from "$lib/cards";
   import { fanLayout, fanWidth } from "$lib/game";
   import PlayingCard from "./PlayingCard.svelte";
+  import EffectCard from "./party/EffectCard.svelte";
 
   interface Props {
     /** Face-up cards (the viewer's), or a number of face-down ones (everyone else's). */
@@ -50,12 +51,7 @@
             aria-label={cardName(card.number, card.suit as Suit)}
             onclick={() => onPlay?.(card)}
           >
-            <PlayingCard
-              number={card.number}
-              suit={card.suit as Suit}
-              class="shadow-lg"
-              style="width: {width}px"
-            />
+            <EffectCard {card} {width} />
           </button>
         {:else}
           <PlayingCard faceDown class="shadow-md" style="width: {width}px" />

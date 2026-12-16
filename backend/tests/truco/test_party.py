@@ -12,7 +12,7 @@ import pytest
 from app.bots.settings import PRESETS
 from app.bots.strategy import choose_action
 from app.truco.cards import Card, Suit, new_deck
-from app.truco.config import Format, GameConfig
+from app.truco.config import Format, GameConfig, RuleMode
 from app.truco.hand import Action, ActionKind, Contest, IllegalAction, Phase
 from app.truco.match import Match
 from app.truco.party.base import REGISTRY, Grant, Kind, Modifier
@@ -20,6 +20,7 @@ from app.truco.party.run import (
     BUDGETS,
     DECK_SIZE,
     PartyRun,
+    Reveal,
     draft,
     reveal_step,
     trailing_odds,
@@ -547,11 +548,13 @@ def test_silencio_takes_the_senas_away():
 # --- whole partidos -----------------------------------------------------------------------
 
 
+@pytest.mark.parametrize("mode", list(RuleMode))
 @pytest.mark.parametrize("fmt", list(Format))
-def test_random_party_partidos_always_end(fmt):
+def test_random_party_partidos_always_end(fmt, mode):
     for seed in range(12):
         rng = random.Random(seed)
-        config = GameConfig(format=fmt, party=PartySetup(intensity=Intensity.CAOS, seed=seed))
+        party = PartySetup(intensity=Intensity.CAOS, seed=seed)
+        config = GameConfig(format=fmt, mode=mode, party=party)
         m = Match(rng=random.Random(seed), config=config)
         for _ in range(2000):
             if m.finished:
@@ -566,11 +569,13 @@ def test_random_party_partidos_always_end(fmt):
         assert len(m.party.revealed) <= DECK_SIZE
 
 
+@pytest.mark.parametrize("mode", list(RuleMode))
 @pytest.mark.parametrize("fmt", [Format.PICA_PICA, Format.PAREJAS, Format.REGLAMENTO])
-def test_server_bots_play_party_partidos_with_every_modifier(fmt):
+def test_server_bots_play_party_partidos_with_every_modifier(fmt, mode):
     settings = PRESETS[0].settings
     for seed in range(4):
-        config = GameConfig(format=fmt, party=PartySetup(intensity=Intensity.CAOS, seed=seed))
+        party = PartySetup(intensity=Intensity.CAOS, seed=seed)
+        config = GameConfig(format=fmt, mode=mode, party=party)
         rng = random.Random(seed)
         m = Match(rng=random.Random(seed), config=config)
         for t in (0, 1):  # every charge from the start, so the bots get to use them
@@ -585,3 +590,232 @@ def test_server_bots_play_party_partidos_with_every_modifier(fmt):
             seat = m.hand.to_act
             m.play(choose_action(m.hand, settings, rng, seat), seat)
         assert m.finished
+
+
+# --- reactions: a power that waits for a player's choice (§4.1) ----------------------------
+
+PAREJAS_HANDS = {
+    0: [c(1, "espada"), c(7, "oro"), c(4, "copa")],
+    1: [c(3, "basto"), c(5, "basto"), c(6, "copa")],
+    2: [c(2, "oro"), c(2, "copa"), c(4, "oro")],
+    3: [c(5, "oro"), c(5, "copa"), c(6, "oro")],
+}
+
+
+def test_escudo_stops_a_rival_power_aimed_at_its_team():
+    run = run_with(("robo", 0), ("escudo", 1))
+    contest = duel(run)
+    contest.apply(Action(K.PODER, card=c(4, "copa"), power="robo", target=1))
+    assert contest.to_act == 1  # the target's team answers first
+    assert {a.power for a in contest.actions_for(1)} == {"escudo", "pasar"}
+    contest.apply(Action(K.PODER, power="escudo"), 1)
+    assert contest.hands[0] == HANDS[0] and contest.hands[1] == HANDS[1]  # nothing moved
+    assert run.charges == {0: [], 1: []}  # both spent
+    assert contest.to_act == 0
+
+
+def test_declining_the_escudo_lets_the_power_through():
+    run = run_with(("robo", 0), ("escudo", 1))
+    contest = duel(run)
+    contest.apply(Action(K.PODER, card=c(4, "copa"), power="robo", target=1))
+    contest.apply(Action(K.PODER, power="pasar"), 1)
+    assert c(4, "copa") in contest.hands[1]
+    assert [m.id for m in run.charges[1]] == ["escudo"]  # kept for later
+
+
+def test_rebobinar_takes_back_a_lost_ronda():
+    """The ronda is played again (7): its cards return to their hands, cantos stand."""
+    run = run_with(("rebobinar", 0))
+    contest = duel(run)
+    contest.apply(Action.play(c(4, "copa")))
+    contest.apply(Action.play(c(3, "basto")))  # seat 1 wins the first ronda
+    assert contest.to_act == 0 and {a.power for a in contest.actions_for(0)} == {
+        "rebobinar",
+        "pasar",
+    }
+    contest.apply(Action(K.PODER, power="rebobinar"), 0)
+    assert contest.results == [] and contest.rounds == [[]]
+    assert sorted(contest.hands[0], key=str) == sorted(HANDS[0], key=str)
+    assert contest.to_act == 0  # who started the ronda starts it again
+    assert run.charges[0] == []
+
+
+def test_rebobinar_is_not_offered_for_the_ronda_that_decides_the_mano():
+    run = run_with(("rebobinar", 1))
+    contest = duel(run)
+    contest.apply(Action.play(c(1, "espada")))
+    contest.apply(Action.play(c(6, "copa")))  # seat 0 wins: seat 1's team is offered
+    contest.apply(Action(K.PODER, power="pasar"), 1)
+    contest.apply(Action.play(c(7, "oro")))
+    contest.apply(Action.play(c(5, "basto")))  # seat 0 wins again: the mano is decided
+    assert contest.finished and contest.winner == 0
+
+
+def test_pase_entre_socios_swaps_a_card_each_way():
+    run = run_with(("pase_entre_socios", 0), config=PAREJAS)
+    contest = duel(run, PAREJAS_HANDS, config=PAREJAS)
+    contest.apply(Action(K.PODER, card=c(4, "copa"), power="pase_entre_socios", target=2))
+    assert contest.to_act == 2
+    contest.apply(Action(K.PODER, power="pase_entre_socios", card=c(2, "oro")), 2)
+    assert c(2, "oro") in contest.hands[0] and c(4, "copa") in contest.hands[2]
+    assert contest.party.marks[0][c(2, "oro")] == "pase"
+    assert contest.to_act == 0
+
+
+def test_pasala_passes_a_chosen_card_to_the_right():
+    run = run_with(config=PAREJAS)
+    run._at_deal.append(REGISTRY["pasala"]())
+    contest = duel(run, PAREJAS_HANDS, config=PAREJAS)
+    gives = {0: c(4, "copa"), 1: c(6, "copa"), 2: c(4, "oro"), 3: c(6, "oro")}
+    for seat in (0, 1, 2, 3):
+        assert contest.to_act == seat
+        contest.apply(Action(K.PODER, power="pasala", card=gives[seat]), seat)
+    for seat, card in gives.items():
+        assert card in contest.hands[(seat + 1) % 4]
+    assert contest.to_act == 0 and contest.phase is Phase.PLAYING
+
+
+def test_pasala_is_never_drawn_with_the_reglamentos_pica_pica_manos():
+    assert not REGISTRY["pasala"].available(GameConfig(format=Format.REGLAMENTO))
+
+
+# --- cards with a secret ------------------------------------------------------------------
+
+
+def test_carta_oculta_is_face_down_for_the_others_until_its_ronda_closes():
+    run = run_with(("carta_oculta", 0))
+    contest = duel(run)
+    contest.apply(Action(K.PODER, power="carta_oculta", card=c(1, "espada")))
+    contest.apply(Action.play(c(1, "espada")))
+    assert contest.table_seen(1) == [] and contest.table_seen(0) == [c(1, "espada")]
+    assert contest.party.is_hidden_from(1, c(1, "espada"))
+    contest.apply(Action.play(c(3, "basto")))
+    assert contest.results == [0]  # judged on the real card once turned up (7.2)
+
+
+@pytest.mark.parametrize("mod_id", ["carta_falsa", "carta_falsa_fuerte"])
+def test_a_carta_falsa_fakes_the_envido(mod_id):
+    """11.1: the tanto counts the face; both teams get one (Ambos)."""
+    run = run_with((mod_id, 0))
+    contest = duel(run)
+    before = contest.tanto_of(0)
+    contest.apply(Action(K.PODER, power=mod_id, card=c(4, "copa"), number=6, suit=Suit.ORO))
+    assert contest.tanto_of(0) == 33 and before == 7
+    assert REGISTRY[mod_id].grant == Grant.AMBOS and REGISTRY[mod_id].secret
+
+
+def test_a_carta_falsa_fuerte_plays_as_its_face_and_shows_it():
+    run = run_with(("carta_falsa_fuerte", 0))
+    contest = duel(run)
+    contest.apply(
+        Action(K.PODER, power="carta_falsa_fuerte", card=c(4, "copa"), number=1, suit=Suit.BASTO)
+    )
+    contest.apply(Action.play(c(4, "copa")))
+    assert contest.table_seen(1) == [c(1, "basto")]
+    contest.apply(Action.play(c(3, "basto")))
+    assert contest.results == [0]  # the face (ancho de bastos) beats the 3
+
+
+def _caught_setup(mod_id: str) -> tuple[PartyRun, Contest]:
+    run = run_with((mod_id, 0))
+    run.revealed.append(Reveal(mod_id, None, 10))
+    contest = duel(run)
+    contest.apply(Action(K.PODER, power=mod_id, card=c(4, "copa"), number=1, suit=Suit.BASTO))
+    contest.apply(Action.play(c(4, "copa")))
+    return run, contest
+
+
+def test_es_falsa_caught_judges_again_and_sanctions_the_faker():
+    run, contest = _caught_setup("carta_falsa_fuerte")
+    contest.apply(Action.play(c(6, "copa")))  # seat 0 wins the ronda with the fake ancho
+    assert contest.results == [0]
+    contest.apply(Action.play(c(7, "oro")))  # seat 0 leads the second ronda
+    contest.apply(Action(K.PODER, power="desafiar", target=0), 1)
+    assert contest.results == [1]  # the real 4 loses to the 6
+    assert contest.points[1] == 2  # fuerte: a sanction of 2
+    assert contest.party.challenges[0].upheld
+
+
+def test_es_falsa_missed_costs_the_challenger():
+    run = run_with()
+    run.revealed.append(Reveal("carta_falsa", None, 10))
+    contest = duel(run)
+    contest.apply(Action.play(c(4, "copa")))
+    contest.apply(Action(K.PODER, power="desafiar", target=0), 1)
+    assert contest.points == [1, 0]  # débil: 1 to the falsely accused
+    assert not powers(contest, 1, "desafiar")  # once a mano per team
+
+
+def test_carta_falsa_and_its_fuerte_variant_never_share_a_deck():
+    for seed in range(60):
+        deck = draft(random.Random(seed), ONE_V_ONE, PartySetup(intensity=Intensity.CAOS))
+        assert not {"carta_falsa", "carta_falsa_fuerte"} <= set(deck)
+
+
+# --- flor and four cards ------------------------------------------------------------------
+
+
+def test_flor_scores_three_at_the_deal_and_cancels_the_envido():
+    """Flor is not in the reglamento (1.6): a party rule."""
+    run = run_with()
+    stage(run, "flor")
+    hands = {0: [c(7, "oro"), c(6, "oro"), c(5, "oro")], 1: HANDS[1]}
+    contest = duel(run, hands)
+    assert contest.points == [3, 0]
+    assert contest.party.flor.values == {0: 38}
+    assert not {K.ENVIDO, K.REAL_ENVIDO, K.FALTA_ENVIDO} & {a.kind for a in contest.actions_for(0)}
+
+
+def test_the_best_flor_wins_and_mega_flor_is_worth_six():
+    run = run_with(config=PAREJAS)
+    stage(run, "flor")
+    hands = {
+        0: [c(1, "oro"), c(2, "oro"), c(3, "oro")],  # 26
+        1: [c(7, "copa"), c(6, "copa"), c(5, "copa")],  # 38
+        2: [c(4, "espada"), c(5, "espada"), c(12, "espada")],  # 29
+        3: [c(1, "basto"), c(2, "basto"), c(4, "basto")],  # 27
+    }
+    contest = duel(run, hands, config=PAREJAS)
+    f = contest.party.flor
+    assert f.team == 1 and f.mega and contest.points == [0, 6]
+
+
+def test_cuatro_cartas_deals_four_and_plays_three_rondas():
+    run = run_with()
+    stage(run, "cuatro_cartas")
+    contest = duel(run)
+    assert len(contest.hands[0]) == len(contest.hands[1]) == 4
+    play_lowest_out(contest)
+    assert contest.finished and all(len(h) >= 1 for h in contest.hands.values())
+
+
+# --- interactive mode: the engine as referee (Modo Fiesta in both modes) --------------------
+
+INTERACTIVE = GameConfig(
+    format=Format.PICA_PICA, mode=RuleMode.INTERACTIVE, party=PartySetup(seed=0)
+)
+
+
+def test_powers_are_used_in_interactive_mode_on_the_players_turn():
+    run = run_with(("espia", 0), ("espia", 1), config=INTERACTIVE)
+    contest = duel(run, config=INTERACTIVE)
+    assert powers(contest, 0, "espia")  # seat 0 is mano: its turn to play
+    assert not powers(contest, 1)  # not seat 1's turn
+    contest.apply(Action(K.PODER, power="espia", target=1), 0)
+    assert len(contest.party.peeks[0]) == 1
+
+
+def test_a_tanto_magico_can_be_declared_in_interactive_mode_and_survives_a_reclamo():
+    """11.4: the tanto is said aloud; 11.7: a reclamo checks it against the cards, which with
+    Tanto mágico show their tanto plus 3."""
+    run = run_with(("tanto_magico", 0), config=INTERACTIVE)
+    contest = duel(run, config=INTERACTIVE)
+    contest.apply(Action(K.PODER, power="tanto_magico"), 0)
+    contest.apply(Action(K.ENVIDO), 0)
+    contest.apply(Action(K.QUIERO), 1)
+    assert Action.declare(10) in contest.actions_for(0)  # 7 + 3: not a tanto without magic
+    contest.apply(Action.declare(10), 0)
+    contest.apply(Action(K.SON_BUENAS), 1)
+    assert contest.envido.team == 0
+    contest.apply(Action(K.RECLAMAR), 1)  # the winner shows cards: 7 + 3 counts as 10
+    assert contest.claims == [(1, False)]  # 10 is what these cards show with the magic

@@ -106,4 +106,24 @@ describe("new game setup", () => {
     seats = await created();
     expect(seats.slice(1).every((s) => s.kind === "bot")).toBe(true);
   });
+
+  it("keeps Modo Fiesta on the first screen, off by default, and the mode one level down", async () => {
+    render(Page);
+    expect((screen.getByRole("radio", { name: /Apagado/ }) as HTMLInputElement).checked).toBe(true);
+    expect(screen.queryByRole("radio", { name: /Interactivo/ })).toBeNull();
+    let body =
+      (POST.mockClear(), await created(), POST.mock.calls[0][1] as { body: { party: unknown } });
+    expect(body.body.party).toBeNull();
+
+    await fireEvent.click(screen.getByRole("radio", { name: /Caos/ }));
+    body = (await created(), POST.mock.calls[0][1] as { body: { party: unknown } });
+    expect(body.body.party).toEqual({ intensity: "caos" });
+
+    // Interactive mode, from its own page: Modo Fiesta stays on.
+    await fireEvent.click(screen.getByRole("button", { name: /Modo/ }));
+    await fireEvent.click(screen.getByRole("radio", { name: /Interactivo/ }));
+    await back();
+    body = (await created(), POST.mock.calls[0][1] as { body: { party: unknown; mode?: string } });
+    expect(body.body).toMatchObject({ mode: "interactive", party: { intensity: "caos" } });
+  });
 });

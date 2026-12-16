@@ -1,7 +1,7 @@
 # Modo Fiesta (Party Mode): design plan
 
-Status: **v1 engine, API and server bots built** (strict mode, 22 modifiers; what is built is in
-§10). No UI yet. The project owner's decisions on the first round of questions are in §9.
+Status: **built**: the engine with all 31 modifiers, the API, server bots and the UI, in both rule
+modes (what is built is in §10). The project owner's decisions on the first round of questions are in §9.
 
 Modo Fiesta is a one-off game option (never in tournaments) that adds twists to a normal partido.
 Every run is different: at the start the game draws a hidden deck of up to five **modificadores**
@@ -424,26 +424,58 @@ Still open, with the answer this plan assumes:
   when caught.
 - **Bias curve**: `0.5 + 0.02 · min(gap, 20)`, so 90% at most. Phase 0 can tune it.
 
-## 10. What is built (v1)
+## 10. What is built
 
 - **Engine** (`backend/app/truco/party/`): the run (draft by intensity, reveals every `target / 3`
   combined points at the deal, the biased sorteo with the edge ledger, charges, one stage,
-  permanents) and 22 modifiers: Robo, Cambio, Comodín blanco, Comodín negro, Barajar de nuevo,
-  Espía, Mudo, Ancho asegurado, Seguro de truco (passive: spent by the engine on the first no
-  quiero), Tanto mágico, Truco cargado, Señas claras, Carta trucha, Al revés, Robin Hood, Doble o
-  nada, Envido picante, Truco caro, Jerarquía al revés, Muerte súbita, Boca arriba and Silencio.
-- **Not yet**: Carta oculta, Rebobinar, Pase entre socios, Escudo and Carta falsa (they need the
-  reaction phase or a second player's choice), Flor with mega flor, Cuatro cartas and Pasala.
+  permanents) and all 31 modifiers of §3: Robo, Cambio, Comodín blanco, Comodín negro, Barajar de
+  nuevo, Espía, Mudo, Ancho asegurado, Carta oculta, Carta falsa and Carta falsa fuerte; Seguro de
+  truco, Tanto mágico, Truco cargado, Señas claras, Rebobinar, Pase entre socios and Escudo; Carta
+  trucha, Al revés, Robin Hood, Doble o nada, Envido picante, Truco caro, Jerarquía al revés,
+  Muerte súbita, Boca arriba, Silencio, Flor (with mega flor), Cuatro cartas and Pasala.
+- **Reactions**: a power that needs another player's choice queues a `Reaction` (seat, power,
+  options) on the mano. While one is pending, that seat is the one to act and its only moves are
+  the reaction's (`usar_poder` with `power` set, or `pasar`). Escudo is offered when a rival power
+  targets its team, Rebobinar after the team loses a ronda that doesn't decide the mano, Pase
+  entre socios asks the partner for a card, Pasala asks every seat for one at the deal.
+- **Carta falsa**: the owner picks the card and any face not in their hand or on the table. Both
+  teams get one (Ambos). The table knows how many fakes each team holds (`PartyView.falsas`), not
+  which card. While one is in the deck, every player has a `desafiar` right, once a mano per
+  team, at a rival who has played or once the envido is querido. Caught: the cards are exposed,
+  the envido and the rondas judged again on the real cards, and the challenger's team scores the
+  sanction (1 débil, 2 fuerte). Missed: the challenged team scores it.
+- **Flor**: scored at the deal (3, or 6 for a mega flor: every player of the team has one; best
+  flor wins, the closest to mano on a tie) and the envido is off for that mano.
 - **Pluggable**: each modifier is one class (`party/base.py`: metadata plus hooks with neutral
-  defaults: `on_reveal`, `on_deal`, `rank`, `tanto`, `envido_points`, `truco_points`,
-  `hand_winner`, `allows`, `sena_chance`, and `uses`/`use` for charges), registered with
-  `@register`. The draft, reveals, grants, legal moves, the API's catalogue and views pick it up.
-  Bots use a power only with a rule in `app/bots/party.py`.
+  defaults: `on_reveal`, `on_deal`, `on_contest`, `after_ronda`, `rank`, `tanto`,
+  `envido_points`, `truco_points`, `hand_winner`, `allows`, `sena_chance`, `uses`/`use` for
+  charges, `offer`/`react` for reactions and `rights`/`exercise` for rights like `desafiar`),
+  registered with `@register`. The draft, reveals, grants, legal moves, the API's catalogue and
+  views pick it up. Bots use a power only with a rule in `app/bots/party.py`.
 - **API**: `party` in `POST /api/games`, `GET /api/games/party/modifiers`, `GameView.party`, the
-  `usar_poder` action and the `modificador`, `usar_poder` and `carta_trucha` events (`docs/api.md`).
-  Offline games run the same code in Pyodide.
+  `usar_poder` action, the `modificador`, `usar_poder`, `flor`, `desafio`, `carta_trucha` and
+  `carta_oculta` events, and `CardModel.effect` / `shown_as` (`docs/api.md`). Offline games run the
+  same code in Pyodide.
+- **UI** (`frontend/src/lib/party/`, `components/party/`): a Modo Fiesta choice on the setup page's first screen
+  (Apagado by default; the mode, Estricto or Interactivo, is now under Más opciones; rated and
+  team bots sit as the preset bot). At the table, a panel under the score
+  (a strip on a phone) shows the deck (revealed markers, then the slots still face down and when
+  the next turns up), what is in play, the team's powers (lit when usable now), the rivals'
+  powers, the fakes on the table, Espía's and Boca arriba's cards and the flor. A marker reads
+  three ways: its **shape** is the audience (circle: a player, shield: a team, hexagon: the
+  table), its **icon** the meaning, its **colour** the power (1 slate, 2 emerald, 3 sky, 4 violet,
+  5 gold). Using a power asks only what it still needs (target, card, number, suit). A reaction
+  opens a dialog for the seat that answers. A reveal shows the modifier big over the table for a
+  moment. Cards a power touched smoke in the power's colour (red once caught as a fake); the
+  owner sees which card, a carta falsa wears its face in the corner, and a carta oculta lies face
+  down for everyone else.
+- **Both modes**: Franco asked for Modo Fiesta in interactive mode too. Powers are used the same
+  way (on your own turn to play a card, once a ronda); with Tanto mágico, the raised tanto can be
+  declared and a reclamo checks it against the cards plus 3 (11.7); a carta falsa's face is not
+  provable by a reclamo (shown, the card is the real one), so a reclamo can catch it as a
+  challenge does.
 - Small choices made while building: a power is limited to one per player per ronda (a turn
   without a card played isn't a clear unit); Mudo stops the target _starting_ an envido but lets
-  them raise one they answer; Ancho asegurado goes by the sorteo like other player modifiers.
-- **Next**: the UI (setup row, the five slots, reveal animation, a Poderes menu with targeting),
-  then the Phase 0 power measurements and the second batch.
+  them raise one they answer; Ancho asegurado goes by the sorteo like other player modifiers;
+  Pasala isn't drawn in the reglamento format (its pica-pica manos have no one on the right).
+- **Next**: the Phase 0 power measurements, and client-side bots in Modo Fiesta.

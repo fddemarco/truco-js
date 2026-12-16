@@ -130,7 +130,7 @@ Raising (retruco or vale cuatro) as an answer also accepts the level below it. I
 
 ## Modo Fiesta (Party Mode)
 
-A game created with `"party": {}` plays Modo Fiesta ([party-mode.md](party-mode.md)): a hidden deck of up to five modifiers, one revealed at the deal each time the two scores together pass another 10 points. Strict mode only for now, and no client-side bots (422 otherwise).
+A game created with `"party": {}` plays Modo Fiesta ([party-mode.md](party-mode.md)): a hidden deck of up to five modifiers, one revealed at the deal each time the two scores together pass another 10 points. Either rule mode; no client-side bots for now (422 otherwise).
 
 ```bash
 curl -s -X POST $API/games -H 'content-type: application/json' -d '{
@@ -148,9 +148,15 @@ The view's `party` has the number of `slots`, the `revealed` modifiers (with the
 {"kind": "usar_poder", "power": "comodin_blanco", "card": {...}, "suit": "oro"}
 {"kind": "usar_poder", "power": "comodin_negro", "card": {...}, "number": 1}
 {"kind": "usar_poder", "power": "espia", "target": 1}
+{"kind": "usar_poder", "power": "carta_falsa", "card": {...}, "number": 7, "suit": "oro"}
+{"kind": "usar_poder", "power": "desafiar", "target": 1}
 ```
 
-Events: `modificador` (a reveal: `power`, `team`, and `points`, the score after it), `usar_poder` (`seat`, `power`, `target`; the cards it moved stay private) and `carta_trucha` (a fake card was played: `card` is the real one). With Carta trucha on, `my_cards`, `my_tanto` and your `actions` show a trucha by its fake face; send it back as you see it.
+Some powers wait for another player's answer: the view's `party.reaction` (`seat`, `power`) names who answers, that seat is `to_act`, and its only `actions` are the reaction's: `{"kind": "usar_poder", "power": "escudo"}`, `"rebobinar"`, a card to give (`pase_entre_socios`, `pasala`), or `"pasar"`. The view also has `flor` (the flor scored at the deal), `challenges` (each `desafiar`: who, at whom, caught or not, the points) and `falsas` (how many cartas falsas each team holds, never which).
+
+Cards carry what a power did to them, for the viewer: `effect` (`robo`, `cambio`, `comodin`, `barajar`, `espia`, `ancho`, `oculta`, `falsa`, `desenmascarada`, `pase`, `pasala`, `boca_arriba`) and, on your own carta falsa, `shown_as` (the face the table sees). A carta oculta on the table is `{"number": 0, "suit": "", "effect": "oculta"}` for everyone but its owner until its ronda closes.
+
+Events: `modificador` (a reveal: `power`, `team`, and `points`, the score after it), `usar_poder` (`seat`, `power`, `target`; the cards it moved stay private; a carta falsa has no `seat`, only its `team`), `flor` (`team`, `points`, `number` the best flor), `desafio` (`seat`, `target`, `upheld`, `number` the sanction), `carta_trucha` (a fake card was played: `card` is the real one) and `carta_oculta` (turned up: `card`). With Carta trucha on, `my_cards`, `my_tanto` and your `actions` show a trucha by its fake face; send it back as you see it.
 
 ## Señas
 

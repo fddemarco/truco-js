@@ -3,7 +3,7 @@
 import random
 from collections.abc import Callable
 
-from app.bots.party import choose_power
+from app.bots.party import choose_power, choose_reaction
 from app.bots.settings import BotSettings, CardOrder, Policy
 from app.truco.cards import Card
 from app.truco.hand import (
@@ -75,6 +75,8 @@ def choose_action(
     team = team_of(seat)
     my_tanto = contest.seen_tanto(seat)  # what the bot believes (Modo Fiesta: a trucha's face)
     kinds = {a.kind for a in legal}
+    if contest.party is not None and contest.party.reactions:
+        return choose_reaction(contest, seat, rng, legal)  # Modo Fiesta: a choice stops the mano
     if K.PODER in kinds:
         power = choose_power(contest, seat, settings, rng, legal)
         if power is not None:
@@ -159,5 +161,5 @@ def _decide(contest, seat, s, rng, singable, pending, my_tanto) -> Action:
             sing = s.truco_raise_threshold is not None and best >= s.truco_raise_threshold
         if sing:
             return truco_call
-    table = [card for _, card in contest.rounds[-1]]
+    table = contest.table_seen(seat)
     return Action.play(choose_card(cards, table, s.card_order, rng, contest.rank_of))

@@ -4,7 +4,7 @@
   import { clampIndex, swipeSteps, TapTracker } from "$lib/controls";
   import { fanLayout, fanWidth } from "$lib/game";
   import { t } from "$lib/i18n.svelte";
-  import PlayingCard from "./PlayingCard.svelte";
+  import EffectCard from "./party/EffectCard.svelte";
 
   /**
    * The viewer's hand on a touch screen. Swipe across it to pick a card (the picked one rises),
@@ -135,12 +135,7 @@
           data-index={i}
           data-testid="hand-card"
         >
-          <PlayingCard
-            number={card.number}
-            suit={card.suit as Suit}
-            class="pointer-events-none shadow-lg"
-            style="width: {width}px"
-          />
+          <EffectCard {card} {width} class="pointer-events-none shadow-lg" />
         </div>
       {/each}
     </div>

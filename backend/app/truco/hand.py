@@ -20,7 +20,7 @@ The `GameConfig.mode` decides what players may do:
 
 import copy
 import random
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import TYPE_CHECKING, Literal
@@ -266,6 +266,8 @@ class Contest:
         # Strict mode señas.
         self._seen: dict[int, list[SenaSeen]] = {}
         self._signals = {}  # strict: señas each seat made since the last move
+        if party is not None:
+            party.start_contest(self)  # Modo Fiesta: flor, Pasala
 
     @property
     def mano(self) -> int:
@@ -277,6 +279,8 @@ class Contest:
 
     @property
     def to_act(self) -> int | None:
+        if self.party is not None and self.party.reactions and not self.finished:
+            return self.party.reactions[0].seat  # Modo Fiesta: a player's choice stops the mano
         match self.phase:
             case Phase.PLAYING:
                 return self.turn
@@ -309,6 +313,9 @@ class Contest:
         """The legal moves of `seat`: a function of the phase (see `docs/state-machine.md`)."""
         if seat not in self.seats:
             return []
+        if self.party is not None and self.party.reactions and not self.finished:
+            reaction = self.party.reactions[0]
+            return list(reaction.options) if seat == reaction.seat else []
         if not self.config.interactive and seat != self.to_act:
             # Strict: only the player the game waits for acts; with `senas_off_turn`, the
             # other active players may make señas meanwhile (the reglamento sets no turn for
@@ -401,7 +408,7 @@ class Contest:
             self.shown.add(seat)
         elif kind == ActionKind.PODER:
             assert self.party is not None
-            self.party.use(self, seat, action)
+            self.party.handle(self, seat, action)
         if self.party is not None:
             self.party.after_action(self, seat, action)
 
@@ -437,6 +444,36 @@ class Contest:
     def real_card(self, seat: int, card: Card) -> Card:
         """The real card behind a face `seat` sees in their hand."""
         return self.party.real(seat, card) if self.party is not None else card
+
+    def award(self, team: int, points: int) -> None:
+        """Points from a party rule (a flor, a challenge's sanction)."""
+        self._award(team, points)
+
+    def finish(self, team: int) -> None:
+        """A party rule decided the mano (a challenge judged the rondas again)."""
+        self._finish(team)
+
+    def table_seen(self, seat: int) -> list[Card]:
+        """The cards on the table this ronda as `seat` sees them: a carta oculta isn't, a carta
+        falsa fuerte shows its face."""
+        if self.party is None:
+            return [card for _, card in self.rounds[-1]]
+        return [
+            self.party.shown(seat, s, card)
+            for s, card in self.rounds[-1]
+            if not self.party.is_hidden_from(seat, card)
+        ]
+
+    def undo_last_ronda(self) -> None:
+        """Rebobinar: the last ronda's cards go back to their hands and it is played again."""
+        assert self.results and not self.rounds[-1]
+        self.rounds.pop()
+        closed = self.rounds[-1]
+        for s, card in closed:
+            self.hands[s].append(card)
+        self.rounds[-1] = []
+        self.results.pop()
+        self.turn = closed[0][0]
 
     def replace_card(self, seat: int, old: Card, new: Card) -> None:
         """A power changed an unplayed card of `seat` (its tanto too, while the envido is open)."""
@@ -520,7 +557,12 @@ class Contest:
         assert d is not None
         if seat != d.current:
             return []
-        moves = [Action.declare(n) for n in VALID_DECLARATIONS]
+        numbers: Iterable[int] = VALID_DECLARATIONS
+        if self.party is not None:
+            # Modo Fiesta: a tanto the rules raise (Tanto mágico) can be said too.
+            shifted = {self.party.shift_tanto(seat, n) for n in VALID_DECLARATIONS}
+            numbers = sorted(set(VALID_DECLARATIONS) | shifted)
+        moves = [Action.declare(n) for n in numbers]
         if d.best is not None:
             moves.append(Action(ActionKind.SON_BUENAS))
         return moves
@@ -656,21 +698,27 @@ class Contest:
         if team != e.team:
             declared = e.tantos[e.winner_seat]
             # The winner must show cards making exactly that number; not if they are in the mazo.
-            upheld = e.winner_seat in self.in_mazo or declared not in provable_tantos(
-                self.dealt[e.winner_seat]
-            )
+            upheld = e.winner_seat in self.in_mazo or declared not in self._provable(e.winner_seat)
         else:
             # A loser's false number only counts if their cards ended up exposed.
             upheld = any(
                 team_of(s) != team
                 and n is not None
                 and self._fully_exposed(s)
-                and n not in provable_tantos(self.dealt[s])
+                and n not in self._provable(s)
                 for s, n in e.tantos.items()
             )
         self.claims.append((seat, upheld))
         if upheld:
             self.award_all_to(team)
+
+    def _provable(self, seat: int) -> set[int]:
+        """The numbers `seat`'s real cards can show (11.7), shifted by Modo Fiesta's rules
+        (Tanto mágico); a carta falsa's face is not among them: shown, it is the real card."""
+        numbers = provable_tantos(self.dealt[seat])
+        if self.party is None:
+            return numbers
+        return {self.party.shift_tanto(seat, n) for n in numbers}
 
     def _fully_exposed(self, seat: int) -> bool:
         played = sum(1 for ronda in self.rounds for s, _ in ronda if s == seat)
@@ -872,6 +920,8 @@ class Contest:
             nxt = next(s for s in self._after(nxt) if s in self.active)
         self.turn = nxt
         self.rounds.append([])
+        if self.party is not None:
+            self.party.after_ronda(self, winner)
 
     def _fold(self, team: int) -> None:
         """A whole team left the mano: pending cantos count as rejected (8.5, 15.7)."""

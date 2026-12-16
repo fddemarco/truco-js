@@ -156,6 +156,12 @@ class Joined(BaseModel):
 class CardModel(BaseModel):
     number: int
     suit: str
+    # Modo Fiesta, what the viewer should notice about this card: "oculta" (face down: number 0,
+    # suit ""), "falsa" (your carta falsa: `shown_as` is the face the table sees),
+    # "desenmascarada", or the power that touched your card ("robo", "cambio", "comodin",
+    # "barajar", "pase", "pasala", "ancho", "espia": a rival saw it).
+    effect: str | None = None
+    shown_as: "CardModel | None" = None
 
 
 class ActionModel(BaseModel):
@@ -209,7 +215,7 @@ class SeatView(BaseModel):
 
 class PlayView(BaseModel):
     seat: int
-    card: CardModel
+    card: CardModel  # as the viewer sees it (Modo Fiesta: a carta oculta is face down)
 
 
 class PendingView(BaseModel):
@@ -281,6 +287,8 @@ class EventView(BaseModel):
     power: str | None = None
     target: int | None = None
     team: int | None = None  # modificador: the team that received it (None: the table or both)
+    # also flor (`team`, `points`, `number`: the best flor), desafio (`seat` challenged `target`,
+    # `upheld`, `points`: the sanction) and carta_oculta (a face-down card turned up: `card`)
 
 
 class ResultView(BaseModel):
@@ -315,8 +323,34 @@ class PowerUseView(BaseModel):
     model_config = READ
 
     power: str
-    seat: int
+    seat: int | None  # None: a secret power (carta falsa), only its team is told
+    team: int
     target: int | None = None
+
+
+class ReactionView(BaseModel):
+    """The mano waits for `seat` to answer a power (`power`: the modifier asking)."""
+
+    seat: int
+    power: str
+
+
+class FlorView(BaseModel):
+    model_config = READ
+
+    values: dict[int, int]  # seat -> its flor
+    team: int
+    points: int
+    mega: bool
+
+
+class ChallengeView(BaseModel):
+    model_config = READ
+
+    seat: int
+    target: int
+    upheld: bool  # the card was falsa
+    points: int  # the sanction
 
 
 class PartyView(BaseModel):
@@ -335,6 +369,10 @@ class PartyView(BaseModel):
     uses: list[PowerUseView] = []  # the powers used this mano
     face_up: dict[int, CardModel] = {}  # Boca arriba: each seat's card shown to the table
     peeks: list[PeekView] = []  # private: what the viewer saw with Espía this mano
+    reaction: ReactionView | None = None  # a power waits for a player's choice
+    flor: FlorView | None = None
+    challenges: list[ChallengeView] = []  # ¡Es falsa! this mano
+    falsas: list[int] = [0, 0]  # cartas falsas each team has in play this mano (not whose)
     tricked: bool = False  # Carta trucha is on: some faces may be fake
 
 

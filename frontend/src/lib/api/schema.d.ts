@@ -424,7 +424,7 @@ export interface components {
     /** ActionModel */
     "ActionModel-Input": {
       kind: components["schemas"]["ActionKind"];
-      card?: components["schemas"]["CardModel"] | null;
+      card?: components["schemas"]["CardModel-Input"] | null;
       /** Number */
       number?: number | null;
       sena?: components["schemas"]["Sena"] | null;
@@ -438,7 +438,7 @@ export interface components {
     /** ActionModel */
     "ActionModel-Output": {
       kind: components["schemas"]["ActionKind"];
-      card: components["schemas"]["CardModel"] | null;
+      card: components["schemas"]["CardModel-Output"] | null;
       /** Number */
       number: number | null;
       sena: components["schemas"]["Sena"] | null;
@@ -672,11 +672,24 @@ export interface components {
      */
     Canto: "envido" | "truco";
     /** CardModel */
-    CardModel: {
+    "CardModel-Input": {
       /** Number */
       number: number;
       /** Suit */
       suit: string;
+      /** Effect */
+      effect?: string | null;
+      shown_as?: components["schemas"]["CardModel-Input"] | null;
+    };
+    /** CardModel */
+    "CardModel-Output": {
+      /** Number */
+      number: number;
+      /** Suit */
+      suit: string;
+      /** Effect */
+      effect?: string | null;
+      shown_as?: components["schemas"]["CardModel-Output"] | null;
     };
     /**
      * CardOrder
@@ -711,6 +724,17 @@ export interface components {
       quiero?: number | null;
       /** No Quiero */
       no_quiero?: number | null;
+    };
+    /** ChallengeView */
+    ChallengeView: {
+      /** Seat */
+      seat: number;
+      /** Target */
+      target: number;
+      /** Upheld */
+      upheld: boolean;
+      /** Points */
+      points: number;
     };
     /**
      * Character
@@ -774,7 +798,7 @@ export interface components {
       seat: number | null;
       /** Kind */
       kind: string;
-      card: components["schemas"]["CardModel"] | null;
+      card: components["schemas"]["CardModel-Output"] | null;
       /** Number */
       number: number | null;
       /** Points */
@@ -793,6 +817,19 @@ export interface components {
       target: number | null;
       /** Team */
       team: number | null;
+    };
+    /** FlorView */
+    FlorView: {
+      /** Values */
+      values: {
+        [key: string]: number;
+      };
+      /** Team */
+      team: number;
+      /** Points */
+      points: number;
+      /** Mega */
+      mega: boolean;
     };
     /**
      * Format
@@ -956,7 +993,7 @@ export interface components {
        * My Cards
        * @default []
        */
-      my_cards: components["schemas"]["CardModel"][];
+      my_cards: components["schemas"]["CardModel-Output"][];
       /** My Tanto */
       my_tanto: number | null;
       /**
@@ -1137,13 +1174,28 @@ export interface components {
        * @default {}
        */
       face_up: {
-        [key: string]: components["schemas"]["CardModel"];
+        [key: string]: components["schemas"]["CardModel-Output"];
       };
       /**
        * Peeks
        * @default []
        */
       peeks: components["schemas"]["PeekView"][];
+      reaction: components["schemas"]["ReactionView"] | null;
+      flor: components["schemas"]["FlorView"] | null;
+      /**
+       * Challenges
+       * @default []
+       */
+      challenges: components["schemas"]["ChallengeView"][];
+      /**
+       * Falsas
+       * @default [
+       *       0,
+       *       0
+       *     ]
+       */
+      falsas: number[];
       /**
        * Tricked
        * @default false
@@ -1154,7 +1206,7 @@ export interface components {
     PeekView: {
       /** Seat */
       seat: number;
-      card: components["schemas"]["CardModel"];
+      card: components["schemas"]["CardModel-Output"];
     };
     /** PendingView */
     PendingView: {
@@ -1180,7 +1232,7 @@ export interface components {
     PlayView: {
       /** Seat */
       seat: number;
-      card: components["schemas"]["CardModel"];
+      card: components["schemas"]["CardModel-Output"];
     };
     /**
      * Policy
@@ -1192,9 +1244,21 @@ export interface components {
       /** Power */
       power: string;
       /** Seat */
-      seat: number;
+      seat: number | null;
+      /** Team */
+      team: number;
       /** Target */
       target: number | null;
+    };
+    /**
+     * ReactionView
+     * @description The mano waits for `seat` to answer a power (`power`: the modifier asking).
+     */
+    ReactionView: {
+      /** Seat */
+      seat: number;
+      /** Power */
+      power: string;
     };
     /** ResultView */
     ResultView: {
@@ -1292,12 +1356,12 @@ export interface components {
        * Shown
        * @default []
        */
-      shown: components["schemas"]["CardModel"][];
+      shown: components["schemas"]["CardModel-Output"][];
       /**
        * Played
        * @default []
        */
-      played: components["schemas"]["CardModel"][];
+      played: components["schemas"]["CardModel-Output"][];
     };
     /**
      * Sena
@@ -1356,7 +1420,7 @@ export interface components {
        * Cards
        * @default []
        */
-      cards: components["schemas"]["CardModel"][];
+      cards: components["schemas"]["CardModel-Output"][];
     };
     /**
      * StepView
