@@ -32,6 +32,7 @@
     activeSenas,
     bestSaid,
     canPlay,
+    cardKeys,
     envidoSaid,
     leadingCards,
     optionalActions,
@@ -627,6 +628,7 @@
 
 {#snippet stack(seat: number, from: "far" | "near" | "me")}
   {@const cards = view.seats[seat].played}
+  {@const keys = cardKeys(cards)}
   {@const fly = flying(seat)}
   {@const won = wonRonda(seat)}
   {@const lead = leads(seat)}
@@ -636,7 +638,7 @@
     style="--n: {Math.max(0, cards.length - 1)}"
     data-testid="stack-{seat}"
   >
-    {#each cards as c, i (`${c.number}-${c.suit}`)}
+    {#each cards as c, i (keys[i])}
       {@const last = i === cards.length - 1}
       <div
         class="played absolute rounded-[4%/2.7%] {fly !== null && last
@@ -1269,7 +1271,7 @@
                   />
                   {#if ts.shown.length}
                     <div class="flex gap-1">
-                      {#each ts.shown as c (`${c.number}-${c.suit}`)}
+                      {#each ts.shown as c, i (cardKeys(ts.shown)[i])}
                         <PlayingCard number={c.number} suit={c.suit as Suit} class="w-8" />
                       {/each}
                     </div>

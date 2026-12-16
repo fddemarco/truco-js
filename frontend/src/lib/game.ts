@@ -92,6 +92,21 @@ export function leadingCards(
 
 /** Where each card of a hand of `n` sits, in card widths and degrees. Closed, cards overlap
  * 70 %; open (on hover), 70 % of each card shows, spread along an arc. */
+/**
+ * Keys for a keyed `{#each}` over cards: `number-suit`, with `#2`, `#3`... on repeats. Modo
+ * Fiesta can show the same face twice (cartas ocultas are all `0-`, a carta falsa wears a real
+ * card's face), and a duplicate key throws in Svelte and stops the table from rendering.
+ */
+export function cardKeys(cards: readonly { number: number; suit: string }[]): string[] {
+  const seen = new Map<string, number>();
+  return cards.map((c) => {
+    const key = `${c.number}-${c.suit}`;
+    const n = (seen.get(key) ?? 0) + 1;
+    seen.set(key, n);
+    return n === 1 ? key : `${key}#${n}`;
+  });
+}
+
 export function fanLayout(n: number, open: boolean): { x: number; rotate: number; lift: number }[] {
   const step = open ? 0.7 : 0.3;
   const spread = open ? 7 : 3; // degrees between cards

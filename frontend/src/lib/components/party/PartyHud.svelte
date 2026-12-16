@@ -107,7 +107,8 @@
         >{t("party.title")}</span
       >
     {/if}
-    {#each party.revealed as r (r.at)}
+    <!-- by position: two modifiers revealed by the same mano share `at` -->
+    {#each party.revealed as r, i (i)}
       <span title={tip(r.id)} data-testid="party-revealed">
         <PartyMarker id={r.id} size={compact ? 22 : 26} />
       </span>

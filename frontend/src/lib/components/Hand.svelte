@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { CardModel } from "$lib/api/client";
   import { cardName, type Suit } from "$lib/cards";
-  import { fanLayout, fanWidth } from "$lib/game";
+  import { cardKeys, fanLayout, fanWidth } from "$lib/game";
   import PlayingCard from "./PlayingCard.svelte";
   import EffectCard from "./party/EffectCard.svelte";
 
@@ -21,6 +21,7 @@
 
   const faces = $derived(typeof cards === "number" ? null : cards);
   const n = $derived(typeof cards === "number" ? cards : cards.length);
+  const keys = $derived(faces ? cardKeys(faces) : null);
   const spread = $derived(open);
   const layout = $derived(fanLayout(n, spread));
   const height = $derived(width * 1.55);
@@ -35,7 +36,7 @@
     data-open={spread}
     data-testid="hand"
   >
-    {#each layout as pos, i (faces ? `${faces[i].number}-${faces[i].suit}` : i)}
+    {#each layout as pos, i (keys ? keys[i] : i)}
       {@const card = faces?.[i]}
       {@const can = card ? playable(card) : false}
       <div
