@@ -1,0 +1,68 @@
+/**
+ * A bug report of the game on screen, enough to work out its state later: this tab's log
+ * (with the offline engine's lines: every deal, move, reveal and result), the last view the
+ * table drew, and, for an offline game, the whole game as this browser saved it (the worker's
+ * pickle), which `uv run python -m app.games.inspect <report.json>` loads back in the backend
+ * to print the state or replay from it.
+ *
+ * `window.__trucoReport()` in the devtools returns it and downloads it; the table menu's
+ * "Informe de depuración" downloads it too (phones have no console).
+ */
+import type { GameView } from "$lib/api/client";
+import { log, type Entry } from "$lib/log";
+import { isLocalGame, savedLocalGame } from "$lib/local/server";
+
+export interface DebugReport {
+  kind: "truco-debug-report";
+  version: 1;
+  at: string;
+  url: string;
+  user_agent: string;
+  game_id: string | null;
+  seat: number | null;
+  view: GameView | null;
+  /** An offline game as saved in localStorage (base64 pickle), else null. */
+  saved: string | null;
+  logs: Entry[];
+}
+
+let current: { view: GameView; seat: number | null } | null = null;
+
+/** The table keeps this up to date, so a report has the last view it drew. */
+export function setReportView(view: GameView | null, seat: number | null = null) {
+  current = view ? { view, seat } : null;
+  log.context = view ? { game_id: view.id, seat } : {};
+}
+
+export function debugReport(): DebugReport {
+  const gameId = current?.view.id ?? location.pathname.match(/\/play\/([^/]+)/)?.[1] ?? null;
+  return {
+    kind: "truco-debug-report",
+    version: 1,
+    at: new Date().toISOString(),
+    url: location.href,
+    user_agent: navigator.userAgent,
+    game_id: gameId,
+    seat: current?.seat ?? null,
+    view: current?.view ?? null,
+    saved: gameId && isLocalGame(gameId) ? savedLocalGame(gameId) : null,
+    logs: [...log.buffer],
+  };
+}
+
+/** Download the report as a JSON file (and return it). */
+export function downloadReport(): DebugReport {
+  const report = debugReport();
+  log.info("debug.report", { game_id: report.game_id, entries: report.logs.length });
+  const blob = new Blob([JSON.stringify(report)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `truco-${report.game_id ?? "app"}-${report.at.replace(/[:.]/g, "-")}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  return report;
+}
+
+export function installReport(target: Window = window) {
+  (target as unknown as { __trucoReport: () => DebugReport }).__trucoReport = downloadReport;
+}

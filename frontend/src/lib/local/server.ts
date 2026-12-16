@@ -9,6 +9,7 @@
  * game is saved in localStorage after every change, so a reload picks it up again; only the
  * LOCAL_KEEP most recent are kept.
  */
+import { log, type Fields, type Level } from "$lib/log";
 import type { WorkerReply, WorkerRequest } from "./protocol";
 
 export const LOCAL_PREFIX = "local.";
@@ -37,6 +38,11 @@ function readSaved(gameId: string): Saved | null {
   }
 }
 
+/** A saved offline game (the worker's pickle, base64), for a bug report. */
+export function savedLocalGame(gameId: string): string | null {
+  return readSaved(gameId)?.data ?? null;
+}
+
 /** Keep a game (the worker's pickle), and only the LOCAL_KEEP most recent games. */
 export function saveLocalGame(gameId: string, data: string, now = Date.now()): void {
   const keys = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)).filter(
@@ -60,6 +66,18 @@ export function saveLocalGame(gameId: string, data: string, now = Date.now()): v
   }
 }
 
+/** A log line of the offline table's game code, into the page's log (flat fields, as the
+ * backend's JSON lines: lists and objects as JSON text). */
+export function logEngine(level: Level, event: string, fields: Record<string, unknown>) {
+  const flat: Fields = { source: "engine" };
+  for (const [k, v] of Object.entries(fields))
+    flat[k] =
+      v === null || ["string", "number", "boolean"].includes(typeof v)
+        ? (v as Fields[string])
+        : JSON.stringify(v);
+  log.log(level, event, flat);
+}
+
 type Message = WorkerRequest extends infer R ? (R extends unknown ? Omit<R, "id"> : never) : never;
 
 export class LocalTable {
@@ -74,6 +92,10 @@ export class LocalTable {
     if (!this.worker) {
       this.worker = this.makeWorker();
       this.worker.onmessage = (e: MessageEvent<WorkerReply>) => {
+        if (e.data.kind === "log") {
+          logEngine(e.data.level, e.data.event, e.data.fields);
+          return;
+        }
         this.waiting.get(e.data.id)?.(e.data);
         this.waiting.delete(e.data.id);
       };

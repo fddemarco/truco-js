@@ -6,8 +6,10 @@
  *
  * Pyodide and the pydantic wheels are served from /pyodide/ (`pnpm pyodide` puts them in
  * static/, with the versions the backend locks); the Python sources are bundled into this
- * worker at build time. structlog is stubbed: the game code's log lines go nowhere.
+ * worker at build time. structlog is stubbed: the game code's log lines (every deal, move,
+ * reveal and result, as on the server) are posted to the page, which adds them to its log.
  */
+import type { Level } from "$lib/log";
 import type { WorkerReply, WorkerRequest } from "./protocol";
 
 // The game code as text, bundled: the engine, the bots' strategy and the game session. Some
@@ -28,12 +30,42 @@ const BOOT = `
 import sys, types
 sys.path.insert(0, "/game")
 
-class _Quiet:
-    def __getattr__(self, name):
-        return lambda *args, **kwargs: None
+import json, traceback
+
+class _Log:
+    """structlog's logger, enough for the game code: each line goes to the page."""
+
+    def __init__(self, context=None):
+        self.context = context or {}
+
+    def bind(self, **kw):
+        return _Log({**self.context, **kw})
+
+    def _emit(self, level, event, kw):
+        try:
+            _emit_log(level, str(event), json.dumps({**self.context, **kw}, default=str))
+        except Exception:
+            pass  # logging never breaks a game
+
+    def debug(self, event, **kw):
+        self._emit("debug", event, kw)
+
+    def info(self, event, **kw):
+        self._emit("info", event, kw)
+
+    def warning(self, event, **kw):
+        self._emit("warn", event, kw)
+
+    warn = warning
+
+    def error(self, event, **kw):
+        self._emit("error", event, kw)
+
+    def exception(self, event, **kw):
+        self._emit("error", event, {**kw, "exc": traceback.format_exc()})
 
 _structlog = types.ModuleType("structlog")
-_structlog.get_logger = lambda *args, **kwargs: _Quiet()
+_structlog.get_logger = lambda *args, **kwargs: _Log()
 sys.modules["structlog"] = _structlog
 
 from app.games.local import LocalTables
@@ -44,7 +76,7 @@ interface Py {
   runPython(code: string): unknown;
   loadPackage(names: string[]): Promise<unknown>;
   FS: { mkdirTree(path: string): void; writeFile(path: string, data: string): void };
-  globals: { get(name: string): PyTables };
+  globals: { get(name: string): PyTables; set(name: string, value: unknown): void };
 }
 interface PyTables {
   request(
@@ -70,6 +102,15 @@ async function boot(): Promise<PyTables> {
     py.FS.mkdirTree(path.slice(0, path.lastIndexOf("/")));
     py.FS.writeFile(path, text);
   }
+  py.globals.set("_emit_log", (level: Level, event: string, fields: string) => {
+    self.postMessage({
+      id: 0,
+      kind: "log",
+      level,
+      event,
+      fields: JSON.parse(fields) as Record<string, unknown>,
+    } satisfies WorkerReply);
+  });
   py.runPython(BOOT);
   return py.globals.get("tables");
 }

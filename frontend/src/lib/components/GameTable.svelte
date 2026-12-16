@@ -42,6 +42,7 @@
     tableColumns,
   } from "$lib/game";
   import { t } from "$lib/i18n.svelte";
+  import { downloadReport, setReportView } from "$lib/debugReport";
   import { actionForKey, commandForCode, senaForCode } from "$lib/keys";
   import { playedCardSize } from "$lib/playedCards";
   import { bindings, profile, speedFor } from "$lib/profile.svelte";
@@ -181,6 +182,10 @@
     !busy && view.me !== null && view.to_act === view.me && view.actions.length > 0,
   );
   let hadMove = false;
+  // A bug report (table menu, `window.__trucoReport()`) has the last view drawn.
+  $effect(() => setReportView(view, viewer));
+  $effect(() => () => setReportView(null));
+
   $effect(() => {
     if (myMove && !hadMove) play("turn");
     hadMove = myMove;
@@ -1155,7 +1160,7 @@
         class="sheet-down absolute inset-x-2 top-14 z-50 flex flex-col divide-y divide-white/15 overflow-hidden rounded-2xl bg-slate-900/90 text-white shadow-xl ring-1 ring-white/20 backdrop-blur-md"
         role="menu"
       >
-        {#each [{ label: t("settings.howto"), run: () => (settingsTab = "howto") }, { label: t("settings.controls"), run: () => (settingsTab = "keys") }, { label: t("nav.settings"), run: () => (settingsTab = "sound") }, { label: t(immersive ? "game.exitFullscreen" : "game.fullscreen"), run: () => setImmersive(!immersive) }] as item (item.label)}
+        {#each [{ label: t("settings.howto"), run: () => (settingsTab = "howto") }, { label: t("settings.controls"), run: () => (settingsTab = "keys") }, { label: t("nav.settings"), run: () => (settingsTab = "sound") }, { label: t(immersive ? "game.exitFullscreen" : "game.fullscreen"), run: () => setImmersive(!immersive) }, { label: t("game.debugReport"), run: downloadReport }] as item (item.label)}
           <button
             class="px-4 py-3 text-left text-base font-semibold active:bg-white/15"
             role="menuitem"
@@ -1575,7 +1580,7 @@
         <div
           class="hidden min-w-52 flex-col divide-y divide-white/15 overflow-hidden rounded-xl bg-slate-900/55 text-white shadow-lg ring-1 ring-white/20 backdrop-blur-md group-hover:flex"
         >
-          {#each [{ label: t("settings.howto"), icon: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>', run: () => (settingsTab = "howto") }, { label: t("nav.settings"), icon: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>', run: () => (settingsTab = "sound") }] as item (item.label)}
+          {#each [{ label: t("settings.howto"), icon: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>', run: () => (settingsTab = "howto") }, { label: t("nav.settings"), icon: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>', run: () => (settingsTab = "sound") }, { label: t("game.debugReport"), icon: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/>', run: () => void downloadReport() }] as item (item.label)}
             <button
               class="flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm font-semibold transition-colors hover:bg-white/15"
               onclick={item.run}

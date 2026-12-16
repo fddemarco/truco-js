@@ -11,6 +11,10 @@
  *
  * Levels: set `localStorage["log:level"]` to debug | info | warn | error (default: debug in
  * development, info otherwise).
+ *
+ * An offline game's engine logs here too (`source: "engine"`, see $lib/local/server), and
+ * `window.__trucoReport()` (or the table menu's "Informe de depuración") saves everything a
+ * bug report needs: see $lib/debugReport.
  */
 
 export type Level = "debug" | "info" | "warn" | "error";
@@ -70,6 +74,8 @@ const httpSink: Sink = {
 
 export class Logger {
   readonly buffer: Entry[] = [];
+  /** Fields every entry carries while set (the game on screen: `game_id`, `seat`). */
+  context: Fields = {};
   private outbox: Entry[] = [];
   private timer: ReturnType<typeof setTimeout> | null = null;
 
@@ -95,7 +101,12 @@ export class Logger {
 
   log(level: Level, event: string, fields: Fields = {}) {
     if (RANK[level] < RANK[this.level]) return;
-    const entry: Entry = { ts: new Date().toISOString(), level, event, fields };
+    const entry: Entry = {
+      ts: new Date().toISOString(),
+      level,
+      event,
+      fields: { ...this.context, ...fields },
+    };
     this.buffer.push(entry);
     if (this.buffer.length > BUFFER) this.buffer.splice(0, this.buffer.length - BUFFER);
     if (this.console) {
