@@ -16,6 +16,7 @@ app/
     session.py     GameSession: Match + seats (human tokens / bots), moves, steps, bots auto-play, the table's deal (deal_at / tick), host token + seat reset, presence
     views.py       per-seat GameView, steps since `since`, card/action model conversions
     setup.py       GameCreate → seats (presets, saved bots through a lookup, characters, names), scoring, scoring_info: shared by the router and local.py
+    inspect.py     `python -m app.games.inspect report.json`: loads a bug report's saved offline game and prints its state, a seat's view or the log (`load(report)` for tests)
     local.py       offline games: LocalTables answers the game routes' requests in memory (in the browser, through Pyodide; ids `local.…`), the same JSON as the API; dump/restore pickle a game for the page's localStorage. Imports no web or database code
     registry.py    running games, stored only in the database: run() loads, deals if due, acts, saves (optimistic, retried); sweep of idle games; MAX_LIVE_GAMES cap
     schemas.py     API models for game setup, actions and views

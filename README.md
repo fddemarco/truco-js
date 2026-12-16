@@ -55,6 +55,19 @@ tail -f data/logs/app.jsonl      # follow the logs (LOG_LEVEL=DEBUG make dev add
 
 Run Python through uv (`cd backend && uv run ...`) and JavaScript through pnpm (`cd frontend && pnpm ...`). Don't use pip or npm.
 
+### When a game breaks
+
+At the table, open the menu and pick **Informe de depuración** (or run `__trucoReport()` in the browser console). It downloads a JSON report: the tab's log (with every deal, move, reveal and result of an offline game's engine, and any UI error with its stack), the last view the table drew and, for an offline game (`local.…`), the whole game as the browser saved it. Load it back with the same engine:
+
+```bash
+cd backend
+uv run python -m app.games.inspect report.json           # the state: score, hands, deck, who acts, legal moves, last events
+uv run python -m app.games.inspect report.json --view 0  # seat 0's view, as the API's JSON
+uv run python -m app.games.inspect report.json --logs    # the log, one line per entry
+```
+
+`app.games.inspect.load(report)` gives the `GameSession`, to replay the bug in a test. Online games also log on the server (Vercel's logs), and the frontend ships its `info` and higher entries there with `POST /api/logs`.
+
 ## Architecture
 
 ```
