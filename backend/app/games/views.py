@@ -277,7 +277,7 @@ def steps_for(
     return [step_view(s, me) for s in steps[start:]], steps[start - 1].views[me]
 
 
-def step_view(step: "Step", me: int | None) -> StepView:
+def step_view(step: "Step[GameView]", me: int | None) -> StepView:
     return StepView(index=step.index, seat=step.seat, events=step.events, view=step.views[me])
 
 

@@ -1,6 +1,6 @@
 /**
  * Elo ratings for bots now and players later, on the usual 400-point logistic scale: a
- * 400-point gap means the stronger side wins 10 partidos for every 1 it loses.
+ * 400-point gap means the stronger side wins 10 games for every 1 it loses.
  *
  * - `fit` rates a field at once from a round robin (Bradley-Terry by maximum likelihood),
  *   so the order of the games doesn't matter: how the lab rates the bots.

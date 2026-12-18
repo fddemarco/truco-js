@@ -9,8 +9,8 @@
 import type { BotSpec } from "../bots/bot.ts";
 import { Net } from "../bots/rl.ts";
 import { Rng } from "../sim/rng.ts";
-import type { Pool } from "./pool.ts";
-import type { Task } from "./worker.ts";
+import type { Pool } from "@juegos/lab/pool";
+import type { Task } from "@juegos/lab/runner";
 
 export type EsOptions = {
   pairs: number;

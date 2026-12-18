@@ -20,7 +20,7 @@ from typing import Any, Literal
 import structlog
 
 from app.games.characters import Character, Marker
-from app.games.schemas import EventView, GameKind, GameSpeed, GameView
+from app.games.table_schemas import EventView, GameKind, GameSpeed, TableView
 
 log = structlog.get_logger("game")
 
@@ -48,6 +48,13 @@ def now_ms() -> int:
     return int(time.time() * 1000)
 
 
+def as_kind[G: "TableGame[Any]"](game: "TableGame[Any]", kind: type[G]) -> G:
+    """`game` as the game a route expects; a table of another game is not found there."""
+    if not isinstance(game, kind):
+        raise NotFound(f"not a {kind.game} game")
+    return game
+
+
 @dataclass
 class Seat:
     kind: Literal["human", "bot"]
@@ -71,22 +78,23 @@ class Seat:
 
 
 @dataclass
-class Step:
+class Step[V: TableView]:
     """One move and the events it set off, with the table right after it as each human seat
     (and a spectator, None) saw it."""
 
     index: int
     seat: int | None  # who moved; None for a deal or the start
     events: list[EventView]
-    views: dict[int | None, GameView]
+    views: dict[int | None, V]
 
     @property
     def deal(self) -> bool:
         return any(e.kind == "reparto" for e in self.events)
 
 
-class TableGame:
-    """Seats, tokens, presence, steps and the table's deal timer for any table game."""
+class TableGame[V: TableView]:
+    """Seats, tokens, presence, steps and the table's deal timer for any table game; `V` is
+    its view (truco: `GameView`)."""
 
     game: GameKind  # set by each game's class
     speed: GameSpeed = "normal"  # games saved before speeds were added load with this
@@ -109,13 +117,18 @@ class TableGame:
         self.started = False
         self.deal_at: int | None = None  # epoch ms the table deals the next hand
         self.events: list[EventView] = []
-        self.steps: list[Step] = []  # the ones loaded for this request (registry)
+        self.steps: list[Step[V]] = []  # the ones loaded for this request (registry)
         self.deal_step: int | None = None  # the index of the last deal's step
         self.previous_deal_step: int | None = None  # the one before (older steps go)
         self._next_step = 0  # step indexes keep counting across a restore
         self._step_events: list[EventView] = []  # since the last step
 
     # --- the game's hooks -------------------------------------------------------------
+
+    @property
+    def finished(self) -> bool:
+        """Whether the whole game is over (stored games are swept sooner then)."""
+        raise NotImplementedError
 
     def _can_deal(self) -> bool:
         """Whether the table is between hands and should deal the next one."""
@@ -129,16 +142,17 @@ class TableGame:
         """Deal the next hand (and commit its step)."""
         raise NotImplementedError
 
-    def _build_view(self, me: int | None, look: int | None, now: int) -> GameView:
+    def _build_view(self, me: int | None, look: int | None, now: int) -> V:
         """The table as seat `me` (None: a spectator) sees it now."""
         raise NotImplementedError
 
-    def _step_view(self, me: int | None, now: int) -> GameView:
+    def _step_view(self, me: int | None, now: int) -> V:
         """The table as `me` sees it right after a move, kept in that move's step."""
         return self._build_view(me, None, now)
 
-    def _steps_for(self, me: int | None, since: int | None) -> tuple[list[Any], GameView | None]:
-        """The steps a view carries, and the table before them (`base`)."""
+    def _add_steps(self, view: V, me: int | None, since: int | None) -> None:
+        """Put in `view` the steps it carries: the ones after `since`, or on arrival the
+        current hand's since the viewer's last move (and the table before them)."""
         raise NotImplementedError
 
     def _bot_to_act(self) -> int | None:
@@ -204,7 +218,7 @@ class TableGame:
             self._touch()
             return True
 
-    def reset_seat(self, host_token: str, seat: int) -> GameView:
+    def reset_seat(self, host_token: str, seat: int) -> V:
         """The host frees a human seat (its player lost their token): the old token stops
         working and anyone with the link can take the seat again."""
         with self.lock:
@@ -234,7 +248,7 @@ class TableGame:
 
     def view(
         self, token: str | None = None, look: int | None = None, since: int | None = None
-    ) -> GameView:
+    ) -> V:
         """The table as `token`'s seat sees it (none: a spectator); `look` is the seat its
         camera is on. The view carries the steps after `since`."""
         with self.lock:
@@ -248,11 +262,11 @@ class TableGame:
         self.seats[seat].last_seen_ms = now_ms()
         return seat
 
-    def _view(self, me: int | None, look: int | None, since: int | None) -> GameView:
+    def _view(self, me: int | None, look: int | None, since: int | None) -> V:
         view = self._build_view(me, look, now_ms())
         view.game = self.game
         view.step = self.steps[-1].index if self.steps else self._next_step - 1
-        view.steps, view.base = self._steps_for(me, since)
+        self._add_steps(view, me, since)
         return view
 
     def _touch(self) -> None:

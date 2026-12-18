@@ -62,4 +62,10 @@ describe("Lobby", () => {
     render(Lobby, props(lobby([{ joined: true }], true)));
     expect(screen.getByText(/No quedan asientos libres/)).toBeTruthy();
   });
+
+  it("adds the game's word on each seat", () => {
+    const view = lobby([{ joined: true }, {}]);
+    render(Lobby, props(view, { seatNote: (seat: number) => (seat ? "Los Teros" : null) }));
+    expect(screen.getByText(/Los Teros ·/)).toBeTruthy();
+  });
 });

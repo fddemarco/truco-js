@@ -23,7 +23,16 @@ from pydantic import BaseModel, TypeAdapter, ValidationError
 from app.bots.settings import PRESETS, BotPreset, BotSettings
 from app.games import setup
 from app.games.characters import Character, Marker
-from app.games.platform import Conflict, Forbidden, GameError, NotFound, Step, now_ms
+from app.games.platform import (
+    Conflict,
+    Forbidden,
+    GameError,
+    NotFound,
+    Step,
+    TableGame,
+    as_kind,
+    now_ms,
+)
 from app.games.schemas import (
     ActRequest,
     BotMove,
@@ -70,7 +79,7 @@ class LocalTables:
     """The games of this browser tab, by id."""
 
     def __init__(self) -> None:
-        self.games: dict[str, GameSession] = {}
+        self.games: dict[str, TableGame[Any]] = {}
 
     # --- the requests the API client sends -------------------------------------------
 
@@ -124,7 +133,11 @@ class LocalTables:
                 raise ValueError("X-Seat-Token header required")
             return token
 
-        fn: Callable[[GameSession], Any]
+        fn: Callable[[TableGame[Any]], Any]
+
+        def truco(move: Callable[[GameSession], Any]) -> Callable[[TableGame[Any]], Any]:
+            return lambda g: move(as_kind(g, GameSession))  # another game's table: 404
+
         if method == "GET" and rest == "":
             look = _int(query.get("look"))
             fn = lambda g: g.view(token, look, since)  # noqa: E731
@@ -137,20 +150,20 @@ class LocalTables:
             act = ActRequest.model_validate(body)
             action = to_action(act.action)
             t = need_token()
-            fn = lambda g: g.act(t, action, act.look, act.since)  # noqa: E731
+            fn = truco(lambda g: g.act(t, action, act.look, act.since))
         elif method == "POST" and rest == "/sena":
             s = SenaRequest.model_validate(body)
             t = need_token()
-            fn = lambda g: g.sena(  # noqa: E731
-                t, s.sena, s.spot, s.duration_ms, s.target, s.look, s.since
+            fn = truco(
+                lambda g: g.sena(t, s.sena, s.spot, s.duration_ms, s.target, s.look, s.since)
             )
         elif method == "GET" and rest == "/bot":
             t = need_token()
-            fn = lambda g: g.bot_state(t)  # noqa: E731
+            fn = truco(lambda g: g.bot_state(t))
         elif method == "POST" and rest == "/bot":
             move = BotMove.model_validate(body)
             t = need_token()
-            fn = lambda g: g.bot_act(t, move.action)  # noqa: E731
+            fn = truco(lambda g: g.bot_act(t, move.action))
         elif method == "POST" and (r := re.fullmatch(r"/seats/(\d+)/reset", rest)):
             host = headers.get("x-host-token")
             if not host:
@@ -183,7 +196,7 @@ class LocalTables:
         tokens = {i: s.token for i, s in enumerate(game.seats) if s.client_bot and s.token}
         return 201, GameCreated(id=game.id, host_token=game.host_token, bot_tokens=tokens)
 
-    def _run(self, game_id: str, fn: Callable[[GameSession], Any]) -> tuple[int, Any, bool]:
+    def _run(self, game_id: str, fn: Callable[[TableGame[Any]], Any]) -> tuple[int, Any, bool]:
         """`registry.run` in memory: deal if due, call `fn`, drop the steps no view needs."""
         game = self.games.get(game_id)
         if game is None:
@@ -219,7 +232,7 @@ class LocalTables:
         try:
             # This browser's own save (localStorage), read by this browser's worker only.
             game, steps = pickle.loads(base64.b64decode(data))  # noqa: S301
-            if not isinstance(game, GameSession) or game.id != game_id:
+            if not isinstance(game, TableGame) or game.id != game_id:
                 return False
             if not all(isinstance(s, Step) for s in steps):
                 return False

@@ -39,7 +39,7 @@ import { build, families, Observation, observe } from "../bots/index.ts";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { BASELINES, SAVED, defaultPool, nameOf, resolve } from "./catalog.ts";
 import * as champions from "./champions.ts";
-import { tune, type Space } from "./tune.ts";
+import { tune, type Space } from "@juegos/lab/tune";
 import { partidoChances, Trainer } from "./rl.ts";
 import { roster, roundRobin, write as writeRatings } from "./ratings.ts";
 import { generation } from "./es.ts";
@@ -67,10 +67,12 @@ import {
   TABLES_PATH,
   TABLES2_PATH,
 } from "./tables.ts";
-import { DEFAULT_LADDER, evaluate, format } from "./eval.ts";
+import { DEFAULT_LADDER, evaluate, format as formatReport, type Report } from "@juegos/lab/eval";
 import * as notebook from "./notebook.ts";
-import type { Metric } from "./play.ts";
-import { Pool } from "./pool.ts";
+import { truco, type Metric } from "./play.ts";
+import { Pool } from "@juegos/lab/pool";
+
+const format = (r: Report) => formatReport(r, truco);
 
 function parse(argv: string[]): { pos: string[]; flags: Record<string, string> } {
   const pos: string[] = [];
@@ -107,7 +109,7 @@ async function evalCommand(pos: string[], f: Record<string, string>): Promise<vo
       )
     : null;
   if (note) console.log(`note ${note.id}: ${note.path}`);
-  const workers = new Pool(f.workers ? Number(f.workers) : undefined);
+  const workers = new Pool(truco, f.workers ? Number(f.workers) : undefined);
   try {
     const report = await evaluate(options, workers, (r) =>
       console.log(`${r.units} pairs: ${format(r).split("\n")[0]}`),
@@ -133,7 +135,7 @@ async function tuneCommand(pos: string[], f: Record<string, string>): Promise<vo
   const note = f.hypothesis
     ? notebook.open(name, f.hypothesis, `pnpm lab ${process.argv.slice(2).map(quote).join(" ")}`)
     : null;
-  const workers = new Pool(f.workers ? Number(f.workers) : undefined);
+  const workers = new Pool(truco, f.workers ? Number(f.workers) : undefined);
   try {
     const trials = await tune(
       {
@@ -239,7 +241,7 @@ async function rlCommand(f: Record<string, string>): Promise<void> {
   const note = f.hypothesis
     ? notebook.open(slug, f.hypothesis, `pnpm lab ${process.argv.slice(2).map(quote).join(" ")}`)
     : null;
-  const workers = new Pool(f.workers ? Number(f.workers) : undefined);
+  const workers = new Pool(truco, f.workers ? Number(f.workers) : undefined);
   const lines = [
     `Gate: ${nameOf(gate)}; eval: 2,000 duplicate partido pairs per opponent, seed 7, over ${evalPool.map(nameOf).join(", ")}.`,
     "",
@@ -337,7 +339,7 @@ async function esCommand(f: Record<string, string>): Promise<void> {
   const note = f.hypothesis
     ? notebook.open(slug, f.hypothesis, `pnpm lab ${process.argv.slice(2).map(quote).join(" ")}`)
     : null;
-  const workers = new Pool(f.workers ? Number(f.workers) : undefined);
+  const workers = new Pool(truco, f.workers ? Number(f.workers) : undefined);
   const lines = [
     `Gate: ${nameOf(gate)}; eval every ${f.every ?? 5} generations: 2,000 duplicate partido pairs per opponent, seed 7.`,
     "",
@@ -609,7 +611,7 @@ async function main(): Promise<void> {
     }
     case "elo": {
       const bots = flags.bots ? flags.bots.split(",").map(resolve) : roster();
-      const workers = new Pool(flags.workers ? Number(flags.workers) : undefined);
+      const workers = new Pool(truco, flags.workers ? Number(flags.workers) : undefined);
       try {
         const units = Number(flags.units ?? 500);
         const r = await roundRobin(

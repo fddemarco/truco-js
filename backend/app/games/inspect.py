@@ -32,7 +32,8 @@ def load(report: dict[str, Any]) -> GameSession | None:
     tables = LocalTables()
     if not tables.restore(game_id, saved):
         return None
-    return tables.games[game_id]
+    game = tables.games[game_id]
+    return game if isinstance(game, GameSession) else None  # only truco has reports so far
 
 
 def _card(c: dict[str, Any] | Any) -> str:

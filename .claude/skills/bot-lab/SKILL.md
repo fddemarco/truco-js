@@ -43,7 +43,7 @@ saved bots in `bots/`, tuning spaces in `spaces/`. The champion and the hall of 
   soon as the paired difference is clear of 0 or smaller than `--min-effect`. Don't run past it.
 - **Read the weakest matchups**, not just the pool line. `pnpm lab play <a> <b> --seed N` shows a
   partido move by move when a result surprises you.
-- **Tuning:** write `notebook/spaces/<name>.json` (see `lab/tune.ts`), then
+- **Tuning:** write `notebook/spaces/<name>.json` (see `frontend/packages/lab/src/tune.ts`), then
   `pnpm lab tune <name> --hypothesis "..."`. Only the replay on the fresh seed counts.
 
 ## 3. Ideate

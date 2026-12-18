@@ -1,0 +1,72 @@
+"""The layers depend one way, so a game, the platform or the storage can move to its own
+package (or repository) without the others: the deck and each game's rules know nothing of
+the web or the database; the platform (seats, steps, views, storage, the API's shared
+models) knows no game. Checked on the imports in the source."""
+
+import ast
+from pathlib import Path
+
+import pytest
+
+APP = Path(__file__).resolve().parents[1] / "app"
+WEB_OR_DB = ("fastapi", "sqlmodel", "sqlalchemy", "starlette", "app.db", "app.models")
+
+
+def imports(path: Path) -> set[str]:
+    found: set[str] = set()
+    for node in ast.walk(ast.parse(path.read_text())):
+        if isinstance(node, ast.Import):
+            found.update(a.name for a in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            found.add(node.module)
+    return found
+
+
+def modules(*parts: str) -> list[Path]:
+    target = APP.joinpath(*parts)
+    return sorted(target.rglob("*.py")) if target.is_dir() else [target.with_suffix(".py")]
+
+
+def under(name: str, *packages: str) -> bool:
+    return any(name == p or name.startswith(p + ".") for p in packages)
+
+
+# (module or package under app/, what of app/ it may import, whether web or DB code is allowed)
+LAYERS = [
+    # the Spanish deck every card game shares
+    (("cards",), ("app.cards",), False),
+    # a game's rules: the deck and itself
+    (("truco",), ("app.cards", "app.truco"), False),
+    # the platform: seats, tokens, steps, the deal timer and the shared views, for any game
+    (("games", "characters"), (), False),
+    (("games", "table_schemas"), ("app.games.characters",), False),
+    (
+        ("games", "platform"),
+        ("app.games.characters", "app.games.table_schemas"),
+        False,
+    ),
+    # storage: any TableGame, pickled and signed in the database
+    (
+        ("games", "registry"),
+        ("app.games.platform", "app.db", "app.models", "app.signing"),
+        True,
+    ),
+]
+
+
+@pytest.mark.parametrize(("parts", "allowed", "web"), LAYERS, ids=["/".join(p[0]) for p in LAYERS])
+def test_each_layer_imports_only_what_it_sits_on(
+    parts: tuple[str, ...], allowed: tuple[str, ...], web: bool
+) -> None:
+    for path in modules(*parts):
+        for name in imports(path):
+            where = f"{path.relative_to(APP.parent)} imports {name}"
+            if under(name, "app"):
+                assert under(name, *allowed), where
+            if not web:
+                assert not under(name, *WEB_OR_DB), where
+
+
+def test_the_check_reads_imports() -> None:
+    assert "app.cards" in imports(APP / "truco" / "cards.py")
+    assert modules("games", "platform") == [APP / "games" / "platform.py"]

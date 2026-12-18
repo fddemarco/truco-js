@@ -5,10 +5,10 @@ import pickle
 
 import pytest
 
-from app.games import platform
+from app.games import platform, registry
 from app.games import session as truco_session
 from app.games.characters import Character
-from app.games.platform import Conflict, Forbidden, GameError, Seat, TableGame
+from app.games.platform import Conflict, Forbidden, GameError, Seat, TableGame, as_kind
 from app.games.schemas import EventView, GameKind, GameView
 
 
@@ -18,8 +18,8 @@ class Count(TableGame):
     WAIT = 1000
     game = GameKind.TRUCO  # a toy has no kind of its own; the platform only passes it on
 
-    def __init__(self, seats: list[Seat]) -> None:
-        super().__init__("count", seats)
+    def __init__(self, seats: list[Seat], game_id: str = "count") -> None:
+        super().__init__(game_id, seats)
         self.total: int | None = None
         self.turn = 0
         self.hands = 0
@@ -43,8 +43,12 @@ class Count(TableGame):
             self.total, self.hands = None, self.hands + 1
         self._commit(seat)
 
+    @property
+    def finished(self) -> bool:
+        return self.hands >= 2
+
     def _can_deal(self) -> bool:
-        return self.started and self.total is None and self.hands < 2
+        return self.started and self.total is None and not self.finished
 
     def _deal_wait_ms(self) -> int:
         return self.WAIT
@@ -58,8 +62,8 @@ class Count(TableGame):
     def _build_view(self, me: int | None, look: int | None, now: int) -> GameView:
         return GameView.model_construct(id=self.id, version=self.version, to_act=self.turn)
 
-    def _steps_for(self, me, since):
-        return [s.index for s in self.steps if since is not None and s.index > since], None
+    def _add_steps(self, view, me, since):
+        pass  # the toy's view carries no steps
 
     def _bot_to_act(self) -> int | None:
         if self.total is None or self.seats[self.turn].kind != "bot":
@@ -151,3 +155,16 @@ def test_games_stored_before_the_split_still_find_their_seats_and_steps():
     assert truco_session.Seat is Seat
     assert truco_session.Step is platform.Step
     assert issubclass(truco_session.GameSession, TableGame)
+
+
+def test_the_registry_stores_and_runs_any_table_game(client, clock):
+    game = registry.create(lambda game_id: Count([human(), bot()], game_id))
+    token = registry.run(game.id, lambda g: g.join(0))
+    registry.run(game.id, lambda g: g.tick(platform.now_ms() + Count.WAIT))
+    registry.run(game.id, lambda g: as_kind(g, Count).add(token))
+    stored = registry.run(game.id, lambda g: g)
+    assert isinstance(stored, Count) and stored.total == 2 and stored.version == game.version + 3
+    # Truco's own moves don't apply to another game's table.
+    act = {"action": {"kind": "me_voy_al_mazo"}}
+    res = client.post(f"/api/games/{game.id}/act", json=act, headers={"X-Seat-Token": token})
+    assert res.status_code == 404

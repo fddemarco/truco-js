@@ -34,7 +34,8 @@
     teamRating,
     type SavedTeamBot,
   } from "$lib/bots/teams";
-  import { drawTeamNames, pruneGames, saveAssisted, saveHost, saveHostedBots } from "$lib/game";
+  import { drawTeamNames } from "$lib/game";
+  import { pruneGames, saveAssisted, saveHost, saveHostedBots } from "$lib/table/storage";
   import { joinSeat } from "$lib/gameSession.svelte";
   import { localGamesAvailable } from "$lib/local/server";
   import { i18n, t, type MessageKey } from "$lib/i18n.svelte";

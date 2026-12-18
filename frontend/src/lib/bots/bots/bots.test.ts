@@ -143,10 +143,11 @@ describe("odds", () => {
 
 describe("pimc", () => {
   it("plays legal moves through whole partidos", async () => {
-    const { runTask } = await import("../lab/worker.ts");
+    const { runTask } = await import("@juegos/lab/runner");
+    const { truco } = await import("../lab/play.ts");
     const pimc = { family: "pimc", params: { samples: 8, search: "all" } };
     expect(() =>
-      runTask({
+      runTask(truco, {
         metric: "partido",
         seed: 3,
         from: 0,

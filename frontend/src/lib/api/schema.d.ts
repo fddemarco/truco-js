@@ -878,15 +878,15 @@ export interface components {
      * @enum {string}
      */
     GameKind: "truco";
-    /** GameView */
+    /**
+     * GameView
+     * @description A truco table as one seat (or a spectator) sees it.
+     */
     GameView: {
       /** Id */
       id: string;
       /** @default truco */
       game: components["schemas"]["GameKind"];
-      mode: components["schemas"]["RuleMode"];
-      /** @default reglamento */
-      format: components["schemas"]["Format"];
       /** Version */
       version: number;
       /** Server Ms */
@@ -895,10 +895,34 @@ export interface components {
       started: boolean;
       /** Seats */
       seats: components["schemas"]["SeatView"][];
-      /** Team Names */
-      team_names: string[];
       /** Score */
       score: number[];
+      /** To Act */
+      to_act: number | null;
+      /**
+       * Can Deal
+       * @default false
+       */
+      can_deal: boolean;
+      /** Deal At */
+      deal_at: number | null;
+      /**
+       * Events
+       * @default []
+       */
+      events: components["schemas"]["EventView"][];
+      /** Me */
+      me: number | null;
+      /**
+       * Step
+       * @default -1
+       */
+      step: number;
+      mode: components["schemas"]["RuleMode"];
+      /** @default reglamento */
+      format: components["schemas"]["Format"];
+      /** Team Names */
+      team_names: string[];
       /**
        * Target
        * @default 30
@@ -920,8 +944,6 @@ export interface components {
       /** Pie */
       pie: number | null;
       phase: components["schemas"]["Phase"] | null;
-      /** To Act */
-      to_act: number | null;
       /** Duel */
       duel: number[] | null;
       /**
@@ -975,19 +997,7 @@ export interface components {
       declarations: {
         [key: string]: number | null;
       };
-      /**
-       * Can Deal
-       * @default false
-       */
-      can_deal: boolean;
-      /** Deal At */
-      deal_at: number | null;
       result: components["schemas"]["ResultView"] | null;
-      /**
-       * Events
-       * @default []
-       */
-      events: components["schemas"]["EventView"][];
       /**
        * Senas
        * @default []
@@ -998,8 +1008,6 @@ export interface components {
        * @default []
        */
       looks: (number | null)[];
-      /** Me */
-      me: number | null;
       /**
        * My Cards
        * @default []
@@ -1018,11 +1026,6 @@ export interface components {
        */
       senas_seen: components["schemas"]["SenaSeenView"][];
       party: components["schemas"]["PartyView"] | null;
-      /**
-       * Step
-       * @default -1
-       */
-      step: number;
       /**
        * Steps
        * @default []
@@ -1336,14 +1339,13 @@ export interface components {
       client_bot?: string | null;
       marker?: components["schemas"]["Marker"] | null;
     };
-    /** SeatView */
+    /**
+     * SeatView
+     * @description A seat at a truco table.
+     */
     SeatView: {
       /** Seat */
       seat: number;
-      /** Team */
-      team: number;
-      /** Number */
-      number: number;
       /** Name */
       name: string;
       character: components["schemas"]["Character"];
@@ -1357,6 +1359,10 @@ export interface components {
       joined: boolean;
       /** Online */
       online: boolean;
+      /** Team */
+      team: number;
+      /** Number */
+      number: number;
       /** In Play */
       in_play: boolean;
       /** Active */

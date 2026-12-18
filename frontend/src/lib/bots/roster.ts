@@ -7,7 +7,7 @@
 import data from "./roster.json" with { type: "json" };
 import type { BotSpec } from "./bots/bot.ts";
 import type { Marker } from "$lib/api/client";
-import type { Tier } from "./elo.ts";
+import type { Tier } from "@juegos/lab/elo";
 
 export type Label = { es: string; en: string };
 

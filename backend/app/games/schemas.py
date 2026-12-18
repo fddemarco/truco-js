@@ -1,18 +1,25 @@
 """API models for game sessions: setup, per-seat views and actions."""
 
-from enum import StrEnum
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints
 
 from app.games.characters import Character, Marker
+from app.games.table_schemas import READ as READ
+from app.games.table_schemas import CardModel as CardModel
+from app.games.table_schemas import EventView as EventView
+from app.games.table_schemas import GameKind as GameKind
+from app.games.table_schemas import GameSpeed as GameSpeed
+from app.games.table_schemas import Joined as Joined
+from app.games.table_schemas import JoinRequest as JoinRequest
+from app.games.table_schemas import TableSeatView as TableSeatView
+from app.games.table_schemas import TableView as TableView
+from app.games.table_schemas import TokenRequest as TokenRequest
 from app.truco.config import Format, RuleMode
 from app.truco.hand import ActionKind, Phase
 from app.truco.party.setup import Intensity
 from app.truco.scoring import DEFAULT_TARGET, MAX_CHAIN_POINTS, MAX_TARGET, MIN_TARGET
 from app.truco.signals import BodySpot, Sena
-
-READ = ConfigDict(json_schema_serialization_defaults_required=True)
 
 
 class SeatSetup(BaseModel):
@@ -65,9 +72,6 @@ class ScoringInfo(BaseModel):
 
 # How fast the table moves on: the wait before each deal (the clients' animations follow each
 # player's own setting).
-GameSpeed = Literal["normal", "fast", "instant"]
-
-
 class PartySetupModel(BaseModel):
     """Modo Fiesta: a hidden deck of up to five modifiers, one revealed every 10 points of the
     combined score (docs/party-mode.md). Strict mode only for now, and no client-side bots."""
@@ -92,13 +96,6 @@ class ModifierInfo(BaseModel):
     partners_only: bool  # only drawn with teammates (2 v 2, 3 v 3)
     passive: bool  # a charge the engine applies by itself
     manos: int | None = None  # a stage that lasts this many manos
-
-
-class GameKind(StrEnum):
-    """The game a table plays. Truco is the only one so far; the games hub lists the ones to
-    come (escoba de 15, chinchón, chancho va)."""
-
-    TRUCO = "truco"
 
 
 class GameCreate(BaseModel):
@@ -151,28 +148,6 @@ class BotMove(BaseModel):
     action: int = Field(ge=0, le=57)  # with partners: nos vamos 49 and the señas 50-57
 
 
-class JoinRequest(BaseModel):
-    seat: int = Field(ge=0, le=5)
-    name: str = Field("", max_length=40)
-    character: Character | None = None  # kept if no other seat has it
-
-
-class Joined(BaseModel):
-    seat: int
-    token: str
-
-
-class CardModel(BaseModel):
-    number: int
-    suit: str
-    # Modo Fiesta, what the viewer should notice about this card: "oculta" (face down: number 0,
-    # suit ""), "falsa" (your carta falsa: `shown_as` is the face the table sees),
-    # "desenmascarada", or the power that touched your card ("robo", "cambio", "comodin",
-    # "barajar", "pase", "pasala", "ancho", "espia": a rival saw it).
-    effect: str | None = None
-    shown_as: "CardModel | None" = None
-
-
 class ActionModel(BaseModel):
     model_config = READ
 
@@ -183,13 +158,6 @@ class ActionModel(BaseModel):
     power: str | None = None  # usar_poder: the modifier's id
     target: int | None = None  # usar_poder: the seat it aims at
     suit: str | None = None  # usar_poder: a chosen suit
-
-
-class TokenRequest(BaseModel):
-    """A move's view options; the seat token goes in the X-Seat-Token header."""
-
-    look: int | None = Field(None, ge=0, le=5)  # the seat the viewer's camera is on
-    since: int | None = None  # the last step the client has (see GameView.steps)
 
 
 class ActRequest(TokenRequest):
@@ -203,18 +171,11 @@ class SenaRequest(TokenRequest):
     target: int | None = Field(None, ge=0, le=5)
 
 
-class SeatView(BaseModel):
-    model_config = READ
+class SeatView(TableSeatView):
+    """A seat at a truco table."""
 
-    seat: int
     team: int
     number: int  # reserved number 1-2-3 (3.4)
-    name: str
-    character: Character
-    marker: Marker | None = None  # a bot's badge, worn over its picture
-    kind: Literal["human", "bot"]
-    joined: bool
-    online: bool  # a bot, or a human seen in the last few seconds (a view or a move)
     in_play: bool  # takes part in the current mano or duelo
     active: bool
     cards_left: int
@@ -274,30 +235,6 @@ class SenaSeenView(BaseModel):
     seat: int
     sena: Sena
     ronda: int
-
-
-class EventView(BaseModel):
-    model_config = READ
-
-    seat: int | None = None
-    kind: str
-    card: CardModel | None = None
-    number: int | None = None
-    points: list[int] | None = None
-    upheld: bool | None = None
-    # envido canto: what quiero is worth if team 0 / team 1 wins it, then no quiero
-    stakes: list[int] | None = None
-    # envido result: each seat's envido (strict: real tantos; interactive: declared, None for
-    # son buenas or not in it)
-    tantos: list[int | None] | None = None
-    hand_kind: str | None = None  # reparto: redonda or pica_pica
-    # Modo Fiesta: modificador (a reveal: `points` is the score after it), usar_poder (who, which
-    # and at whom; what it moved is private) and carta_trucha (a fake card played: `card` is real)
-    power: str | None = None
-    target: int | None = None
-    team: int | None = None  # modificador: the team that received it (None: the table or both)
-    # also flor (`team`, `points`, `number`: the best flor), desafio (`seat` challenged `target`,
-    # `upheld`, `points`: the sanction) and carta_oculta (a face-down card turned up: `card`)
 
 
 class ResultView(BaseModel):
@@ -385,19 +322,12 @@ class PartyView(BaseModel):
     tricked: bool = False  # Carta trucha is on: some faces may be fake
 
 
-class GameView(BaseModel):
-    model_config = READ
+class GameView(TableView[SeatView]):
+    """A truco table as one seat (or a spectator) sees it."""
 
-    id: str
-    game: GameKind = GameKind.TRUCO  # which game's table this is
     mode: RuleMode
     format: Format = Format.REGLAMENTO
-    version: int
-    server_ms: int
-    started: bool
-    seats: list[SeatView]
     team_names: list[str]
-    score: list[int]
     target: int = 30  # points to win the partido
     malas_max: int = 15  # the last point of malas
     hand_number: int
@@ -406,7 +336,6 @@ class GameView(BaseModel):
     mano: int | None = None
     pie: int | None = None  # the last to play in the mano or duelo
     phase: Phase | None = None  # of the mano (or current duelo) in progress
-    to_act: int | None = None
     duel: list[int] | None = None  # the two seats of the current duelo de pica-pica
     rounds: list[list[PlayView]] = []
     results: list[int | None] = []  # ronda winners (team), None = parda
@@ -418,17 +347,12 @@ class GameView(BaseModel):
     pies: list[int | None] = [None, None]  # each team's last to play in the mano or duelo
     stats: list[StatView] = []  # once the partido is over
     declarations: dict[int, int | None] = {}
-    can_deal: bool = False
-    # Between manos: when the table deals by itself (epoch ms, server clock).
-    deal_at: int | None = None
     result: ResultView | None = None
-    events: list[EventView] = []
     senas: list[SenaView] = []
     # Interactive: per seat, the player across a human is looking at (null: a bot, or not
     # known yet). Live, like `senas`: steps leave it empty.
     looks: list[int | None] = []
     # Private to the viewer.
-    me: int | None = None
     my_cards: list[CardModel] = []
     # The viewer's tanto from the three cards dealt (11.1), as they see them (Modo Fiesta: a
     # carta trucha counts by its face, Tanto mágico adds 3).
@@ -438,7 +362,6 @@ class GameView(BaseModel):
     party: PartyView | None = None  # Modo Fiesta
     # Moves as steps, to show one at a time: the steps after the request's `since`, or on
     # arrival (no `since`) the current mano's since the viewer's last move, from `base`.
-    step: int = -1  # the latest step
     steps: list["StepView"] = []
     base: "GameView | None" = None
 

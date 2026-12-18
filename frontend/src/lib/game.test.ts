@@ -9,13 +9,6 @@ import {
   envidoOrder,
   envidoSaid,
   buttonActions,
-  forgetToken,
-  loadHost,
-  loadTokens,
-  pruneGames,
-  saveHost,
-  saveToken,
-  GAME_KEEP_MS,
   across,
   pendingCanto,
   prompt,
@@ -23,7 +16,6 @@ import {
   fanLayout,
   fanWidth,
   leadingCards,
-  nextDeal,
   tally,
   seatsAcross,
   status,
@@ -106,44 +98,6 @@ describe("actions", () => {
   });
 });
 
-describe("tokens", () => {
-  it("remembers each seat's token per game", () => {
-    saveToken("g1", 0, "a");
-    saveToken("g1", 2, "b");
-    expect(loadTokens("g1")).toEqual({ 0: "a", 2: "b" });
-    expect(loadTokens("other")).toEqual({});
-  });
-
-  it("forgets a freed seat and keeps the host token beside the seats", () => {
-    saveToken("g2", 1, "a");
-    saveHost("g2", "h");
-    forgetToken("g2", 1);
-    expect(loadTokens("g2")).toEqual({});
-    expect(loadHost("g2")).toBe("h");
-  });
-
-  it("reads tokens saved before the host token", () => {
-    localStorage.setItem("game:old", JSON.stringify({ 3: "x" }));
-    expect(loadTokens("old")).toEqual({ 3: "x" });
-  });
-
-  it("prunes games not used for a week", () => {
-    localStorage.clear();
-    saveToken("recent", 0, "a");
-    saveToken("stale", 0, "b");
-    localStorage.setItem("game:legacy", JSON.stringify({ 0: "c" }));
-    localStorage.setItem("other", "kept");
-    const stale = JSON.parse(localStorage.getItem("game:stale")!);
-    localStorage.setItem("game:stale", JSON.stringify({ ...stale, at: 1 }));
-    expect(pruneGames(Date.now(), GAME_KEEP_MS)).toBe(1);
-    expect(loadTokens("stale")).toEqual({});
-    expect(loadTokens("recent")).toEqual({ 0: "a" });
-    expect(loadTokens("legacy")).toEqual({ 0: "c" }); // its clock starts now
-    expect(localStorage.getItem("other")).toBe("kept");
-    expect(pruneGames(Date.now() + GAME_KEEP_MS + 1)).toBe(2);
-  });
-});
-
 const act = (kind: GameAction["kind"]): GameAction => ({
   kind,
   card: null,
@@ -174,20 +128,6 @@ function table(over: Partial<GameView> = {}): GameView {
     ...over,
   } as unknown as GameView;
 }
-
-describe("nextDeal", () => {
-  const between = (over: Partial<GameView> = {}) =>
-    table({ can_deal: true, to_act: null, deal_at: 50_000, ...over });
-
-  it("turns the server's deal time into this device's clock", () => {
-    expect(nextDeal(between(), 1000)).toEqual({ endsAt: 49_000 });
-  });
-
-  it("has nothing to deal during a mano or after the partido", () => {
-    expect(nextDeal(between({ deal_at: null }), 0)).toBeNull();
-    expect(nextDeal(between({ result: { kind: "deportivo", winner: 0 } }), 0)).toBeNull();
-  });
-});
 
 describe("leadingCards", () => {
   const team = (s: number) => s % 2;
@@ -413,7 +353,7 @@ describe("tableColumns", () => {
 
 describe("assisted games", () => {
   it("remembers how the champion helps at a table, reading older games as the coach", async () => {
-    const { loadAssisted, saveAssisted } = await import("./game");
+    const { loadAssisted, saveAssisted } = await import("./table/storage");
     localStorage.clear();
     expect(loadAssisted("g1")).toBeNull();
     saveAssisted("g1", "whisper");

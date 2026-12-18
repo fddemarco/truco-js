@@ -37,7 +37,7 @@ export default defineConfig(({ mode }) => ({
   },
   test: {
     environment: "jsdom",
-    include: ["src/**/*.test.ts"],
+    include: ["src/**/*.test.ts", "packages/*/src/**/*.test.ts"],
     setupFiles: ["src/test-setup.ts"],
     // `pnpm test:coverage` (CI): fails below these floors, set just under the suite's numbers
     // when they were added (lines 85.7%, branches 88.3%, functions 86.1%).

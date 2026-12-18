@@ -11,21 +11,20 @@
  *                 "card_order": {"choices": ["strongest_first", "cheapest_winner"]} } }
  */
 
-import type { BotSpec, Params } from "../bots/bot.ts";
-import { Rng } from "../sim/rng.ts";
-import type { Metric } from "./play.ts";
+import type { Params, Spec } from "./game.ts";
 import type { Pool } from "./pool.ts";
+import { Rng } from "./rng.ts";
+import type { Task } from "./runner.ts";
 import { estimate, meanOf } from "./stats.ts";
-import type { Task } from "./worker.ts";
 
 export type Range = { min: number; max: number; int?: boolean };
 export type Choice = { choices: (string | number | null)[] };
-export type Space = { bot: BotSpec; params: Record<string, Range | Choice> };
+export type Space = { bot: Spec; params: Record<string, Range | Choice> };
 
 export type TuneOptions = {
   space: Space;
-  pool: BotSpec[];
-  metric: Metric;
+  pool: Spec[];
+  metric: string;
   seed: number;
   target: number;
   units: number;
