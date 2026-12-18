@@ -89,7 +89,7 @@ browser (SvelteKit SPA) ──/api──▶ FastAPI ──▶ SQLite (local) | N
 
 ```
 backend/      FastAPI app (app/), the truco engine (app/truco/), Alembic migrations, tests
-frontend/     SvelteKit SPA, client-side bots and their lab (src/lib/bots/)
+frontend/     SvelteKit SPA, client-side bots and their lab (src/lib/bots/), the table kit every game shares (src/lib/table/), the game-agnostic bot lab (packages/lab/)
 experiments/  offline computations that write to the database (win rates, golden games)
 docs/         the reglamento, the API guide, experiments, deployment, art workflow
 tools/art/    the avatar and seña image pipeline
