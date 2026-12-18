@@ -295,6 +295,48 @@ class GameSession(TableGame[GameView]):
     def finished(self) -> bool:
         return self.match.finished
 
+    def describe(self) -> str:
+        """The match, the hands, Modo Fiesta and the legal moves, for a bug report."""
+        game = self
+        m, contest = game.match, game.contest()
+        out = [
+            f"game {game.id}: {game.config.format} {game.config.mode}, "
+            f"{len(game.seats)} seats, target {m.config.scoring.target}",
+            f"score {list(m.score)}, mano {len(m.history) + (1 if m.hand else 0)} "
+            f"({game.match.hand_kind}), finished: {m.result is not None}",
+            f"version {game.version}, deal_at {game.deal_at}",
+        ]
+        if contest is not None:
+            out.append(
+                f"phase {contest.phase}, to_act {contest.to_act}, results {contest.results}, "
+                f"rounds {[[(s, str(c)) for s, c in r] for r in contest.rounds]}"
+            )
+        for i, s in enumerate(game.seats):
+            who = s.kind + (f" ({s.client_bot})" if s.client_bot else "")
+            hand = ", ".join(map(str, game.cards_of(i)))
+            played = ", ".join(map(str, game.played(i)))
+            out.append(f"  seat {i} team {i % 2} {s.name} [{who}]: hand [{hand}] played [{played}]")
+        run = getattr(m, "party", None)
+        if run is not None:
+            revealed = [(r.id, r.team, r.at) for r in run.revealed]
+            charges = [[c.id for c in run.charges[t]] for t in (0, 1)]
+            out.append(
+                f"Modo Fiesta: deck {run.deck}, revealed {revealed}, next_at {run.next_at}, "
+                f"charges {charges}"
+            )
+            if run.mano is not None and run.mano.reactions:
+                r = run.mano.reactions[0]
+                out.append(f"  waiting for seat {r.seat} to answer {r.power}: {r.options}")
+        if contest is not None and contest.to_act is not None:
+            out.append(
+                f"legal moves of seat {contest.to_act}: {contest.legal_actions(contest.to_act)}"
+            )
+        out.append("last events:")
+        for e in game.events[-15:]:
+            fields = {k: v for k, v in e.model_dump(mode="json").items() if v is not None}
+            out.append(f"  {fields}")
+        return "\n".join(out)
+
     def _build_view(self, me: int | None, look: int | None, now: int) -> GameView:
         return build_view(self, me, look, now)
 

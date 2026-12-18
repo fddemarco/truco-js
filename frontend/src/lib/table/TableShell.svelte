@@ -4,6 +4,7 @@
   import { t } from "$lib/i18n.svelte";
   import { profile } from "$lib/profile.svelte";
   import type { Beat } from "./beats";
+  import { setReportView } from "./debugReport";
   import Lobby from "./Lobby.svelte";
   import type { TableSession } from "./session.svelte";
   import type { TableView } from "./types";
@@ -22,6 +23,10 @@
   } = $props();
 
   let joinName = $state(profile.name);
+
+  // A bug report (the table's menu, `window.__trucoReport()`) has the last view drawn.
+  $effect(() => setReportView(game.view, game.seat));
+  $effect(() => () => setReportView(null));
 
   // During the game the host sees seats whose player is away, to free them.
   const away = $derived(

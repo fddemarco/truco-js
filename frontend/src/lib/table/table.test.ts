@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BeatQueue, isNewer, type Beat } from "./beats";
+import { debugReport, setReportView } from "./debugReport";
+import { log } from "$lib/log";
 import {
   forgetToken,
   GAME_KEEP_MS,
@@ -126,6 +128,20 @@ describe("isNewer", () => {
   });
 });
 
+describe("debug reports", () => {
+  it("carry the last view drawn of any game and tag the log with it", () => {
+    setReportView(view({ id: "e1", game: "escoba" }), 1);
+    const report = debugReport();
+    expect(report.game_id).toBe("e1");
+    expect(report.seat).toBe(1);
+    expect(report.view?.game).toBe("escoba");
+    expect(log.context).toEqual({ game_id: "e1", seat: 1 });
+    setReportView(null);
+    expect(debugReport().view).toBeNull();
+    expect(log.context).toEqual({});
+  });
+});
+
 describe("the table kit", () => {
   // Every table game uses this folder, so it knows nothing of any game: only the API client,
   // the app's shell (strings, log, profile, avatars) and itself.
@@ -135,7 +151,7 @@ describe("the table kit", () => {
     /^vitest$/,
     /^@testing-library\//,
     /^\$app\//,
-    /^\$lib\/(api\/client|i18n\.svelte|log|profile\.svelte|avatar\/avatar)$/,
+    /^\$lib\/(api\/client|i18n\.svelte|log|profile\.svelte|avatar\/avatar|local\/server)$/,
     /^\$lib\/components\/MarkerBadge\.svelte$/,
   ];
   const files = import.meta.glob("./*.{ts,svelte}", {

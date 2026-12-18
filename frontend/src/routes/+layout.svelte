@@ -6,7 +6,7 @@
   import { api } from "$lib/api/client";
   import AccessGate from "$lib/components/AccessGate.svelte";
   import WelcomeDialog from "$lib/components/WelcomeDialog.svelte";
-  import { installReport } from "$lib/debugReport";
+  import { installReport } from "$lib/table/debugReport";
   import { installGlobalHandlers, log } from "$lib/log";
   import { LOGO } from "$lib/cards";
   import { i18n, t } from "$lib/i18n.svelte";
