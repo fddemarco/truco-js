@@ -23,6 +23,7 @@ from pydantic import BaseModel, TypeAdapter, ValidationError
 from app.bots.settings import PRESETS, BotPreset, BotSettings
 from app.games import setup
 from app.games.characters import Character, Marker
+from app.games.platform import Conflict, Forbidden, GameError, NotFound, Step, now_ms
 from app.games.schemas import (
     ActRequest,
     BotMove,
@@ -32,15 +33,7 @@ from app.games.schemas import (
     JoinRequest,
     SenaRequest,
 )
-from app.games.session import (
-    Conflict,
-    Forbidden,
-    GameError,
-    GameSession,
-    NotFound,
-    Step,
-    now_ms,
-)
+from app.games.session import GameSession
 from app.games.views import to_action
 
 # Game ids the browser answers itself: the server's are URL-safe base64, which has no dot.

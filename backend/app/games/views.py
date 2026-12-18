@@ -37,7 +37,8 @@ from app.truco.party.run import PartyRun
 from app.truco.table import across, number_of, seats_across, team_of
 
 if TYPE_CHECKING:
-    from app.games.session import GameSession, Step
+    from app.games.platform import Step
+    from app.games.session import GameSession
 
 MAX_EVENTS = 40
 SENA_VISIBLE_MS = 6000

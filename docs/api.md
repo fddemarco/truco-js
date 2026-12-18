@@ -217,7 +217,7 @@ Every route except `health` and `access` needs the access cookie when the server
 |---|---|---|---|
 | `GET /api/games/scoring` | | | the canto chains with the reglamento's points, and the default `target` (30) |
 | `GET /api/games/party/modifiers` | | | the Modo Fiesta catalogue |
-| `POST /api/games` | | `GameCreate`: `mode`, `format`, `seats`, optional `scoring`, `team_names`, `speed` (`normal`, `fast`, `instant`) and `party` | 201 `{id, host_token, bot_tokens}` |
+| `POST /api/games` | | `GameCreate`: `game` (`truco`, the default and so far the only one), `mode`, `format`, `seats`, optional `scoring`, `team_names`, `speed` (`normal`, `fast`, `instant`) and `party` | 201 `{id, host_token, bot_tokens}` |
 | `POST /api/games/{id}/join` | | `{"seat": 0, "name": "...", "character": "roca"}` (name and character optional) | `{seat, token}` |
 | `GET /api/games/{id}?look=&since=` | `X-Seat-Token` (optional: without it you are a spectator) | | the view (`GameView`) |
 | `POST /api/games/{id}/act` | `X-Seat-Token` | `{"action": {...}, "look": 2, "since": 14}` | the view |

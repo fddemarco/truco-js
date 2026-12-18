@@ -2,17 +2,12 @@
 
 import random
 from dataclasses import dataclass
-from enum import StrEnum
 
+from app.cards import NUMBERS_40, SpanishCard
+from app.cards import Suit as Suit  # truco's code (and stored games) name it here
+from app.cards import new_deck as _new_deck
 
-class Suit(StrEnum):
-    ESPADA = "espada"
-    BASTO = "basto"
-    ORO = "oro"
-    COPA = "copa"
-
-
-NUMBERS = (1, 2, 3, 4, 5, 6, 7, 10, 11, 12)
+NUMBERS = NUMBERS_40
 
 # Anexo A: higher = stronger. Cards in the same group tie (parda between rivals).
 _SPECIAL_RANKS = {
@@ -25,14 +20,10 @@ _RANKS_BY_NUMBER = {3: 10, 2: 9, 1: 8, 12: 7, 11: 6, 10: 5, 7: 4, 6: 3, 5: 2, 4:
 
 
 @dataclass(frozen=True)
-class Card:
-    number: int
-    suit: Suit
+class Card(SpanishCard):
+    """A card of the 40-card deck, with its truco rank and envido value."""
 
-    def __post_init__(self) -> None:
-        if self.number not in NUMBERS:
-            raise ValueError(f"invalid card number: {self.number}")
-        object.__setattr__(self, "suit", Suit(self.suit))
+    numbers = NUMBERS
 
     @property
     def rank(self) -> int:
@@ -44,12 +35,9 @@ class Card:
         """1–7 count their number, figuras (10, 11, 12) count 0 (11.1)."""
         return 0 if self.number >= 10 else self.number
 
-    def __str__(self) -> str:
-        return f"{self.number} de {self.suit}s"
-
 
 def new_deck() -> list[Card]:
-    return [Card(n, s) for s in Suit for n in NUMBERS]
+    return _new_deck(Card)
 
 
 def shuffled_deck(rng: random.Random) -> list[Card]:

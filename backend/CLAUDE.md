@@ -12,8 +12,10 @@ app/
   observability.py  structlog setup (console + JSON lines in DATA_DIR/logs/app.jsonl) + request-id middleware
   signing.py     seal/unseal: pickles signed with STATE_KEY's game-state subkey (HMAC-SHA256), checked before unpickling; `subkey(purpose)`: one key per use (game state, access cookie, client-address hashes); the local key file
   ratelimit.py   per-address rate limits kept in the database (`rate_limited(bucket)` route dependency, LIMITS); a hit is written before it is counted, so parallel requests can't overshoot
+  cards/         the Spanish deck shared by every card game: Suit, SpanishCard (1 to 12; a game's card subclasses it with its `numbers`), NUMBERS_40 / NUMBERS_48, new_deck, shuffled. No web or DB imports
   games/
-    session.py     GameSession: Match + seats (human tokens / bots), moves, steps, bots auto-play, the table's deal (deal_at / tick), host token + seat reset, presence
+    platform.py    TableGame: what every table game shares (seats, tokens, join, host + seat reset, presence, steps, the table's deal timer: deal_at / tick, server bots taking turns), Seat, Step, the errors, now_ms. A game subclasses it and fills the hooks (_can_deal, _deal_wait_ms, _deal, _build_view, _steps_for, _bot_to_act, _bot_move) and sets `game` (a GameKind)
+    session.py     GameSession(TableGame): truco at the table: Match, moves, cantos, señas, client-side bots' state, the deal. Re-exports Seat and Step: stored games and steps name them here
     views.py       per-seat GameView, steps since `since`, card/action model conversions
     setup.py       GameCreate → seats (presets, saved bots through a lookup, characters, names), scoring, scoring_info: shared by the router and local.py
     inspect.py     `python -m app.games.inspect report.json`: loads a bug report's saved offline game and prints its state, a seat's view or the log (`load(report)` for tests)
@@ -29,7 +31,7 @@ app/
   truco/         game engine (no FastAPI/DB imports)
     config.py      RuleMode (strict | interactive), Format (reglamento | redonda | parejas | pica_pica) + GameConfig (mode, format → players/partners, señas odds: notice p, leak q, misread e; señas per turn (3) and off-turn señas (off): limits of ours, the reglamento sets none, scoring)
     scoring.py     Scoring: target (malas, pica-pica limit and capping follow it) + points per canto chain (quiero / no quiero; a chain is one family's sequence, defined once; unset = reglamento, no quiero = the querido chain so far); REGLAMENTO
-    cards.py       Card, Suit, 40-card deck, truco rank (Anexo A)
+    cards.py       Card (a 40-card SpanishCard), Suit (from app/cards), 40-card deck, truco rank (Anexo A)
     envido.py      tanto, valid envido sequences, envido points (11, Anexo B)
     truco.py       truco ladder (12)
     rounds.py      ronda winner, pardas table (7)
@@ -65,7 +67,8 @@ tests/           pytest; the `client` fixture gives a TestClient on a tmp DATA_D
 
 ## Games and multiplayer
 
-- `/api/games`: create (mode, `format` + its seats: 6, 4 for parejas, or 2 for pica_pica, else 422; joining a seat the table doesn't have is 409; human or bot, optional character per seat, team names and `scoring`: target + chains; tournaments always use the reglamento; returns the id and the `host_token`), `GET /api/games/scoring` (the chains with the reglamento's points), join a seat (name, optional character kept if free; returns a token), get the view, act, interactive señas, `/seats/{seat}/reset` (host only).
+- **Games:** `GameKind` (schemas.py) names the game a table plays: `GameCreate.game` (default `truco`), `GameView.game` and `GameRecord.game` carry it. Only truco exists so far; the frontend's hub lists the games to come. A new game is an engine package beside `app/truco/` plus a `TableGame` subclass.
+- `/api/games`: create (`game`, mode, `format` + its seats: 6, 4 for parejas, or 2 for pica_pica, else 422; joining a seat the table doesn't have is 409; human or bot, optional character per seat, team names and `scoring`: target + chains; tournaments always use the reglamento; returns the id and the `host_token`), `GET /api/games/scoring` (the chains with the reglamento's points), join a seat (name, optional character kept if free; returns a token), get the view, act, interactive señas, `/seats/{seat}/reset` (host only).
 - Tokens travel in headers, never in URLs: `X-Seat-Token` (a seat's private cards and actions; required on moves, optional on GET: none is a spectator) and `X-Host-Token` (seat reset). Saved bots: anyone lists and plays them, but changing or deleting one takes the `X-Bot-Token` returned once when it was created (bots saved before tokens can't be changed). Errors: unknown token 403, missing header 422.
 - Access: with `ACCESS_PASSWORD` set, every route but `/api/health` and `/api/access` answers 401 `access_required` without the `truco_access` cookie, which `POST /api/access` sets for the right password (wrong: 401 `wrong_password`). The cookie is `<issued_at>.<hmac>` under `STATE_KEY`'s access subkey over the time and a fingerprint of the password, so a new password or key logs everyone out. Tests turn it on with `ACCESS_PASSWORD` + `get_settings.cache_clear()` (`tests/test_access.py`); the `client` fixture has it off.
 - Abuse limits: creating games or bots, password attempts and `POST /api/logs` are rate limited per client address (`app/ratelimit.py`, 429 with `Retry-After`); the address is X-Forwarded-For's first hop only with `TRUST_PROXY` (default on Vercel). No game is created past `MAX_LIVE_GAMES` unfinished ones (503).

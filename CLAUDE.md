@@ -14,13 +14,15 @@ UI ──/api (vite proxy | Vercel rewrite)──▶ FastAPI ──▶ SQLite da
                              ├─ app/truco/   pure-Python game engine
                              ├─ app/bots/    configurable local bot strategies (strict + interactive)
                              ├─ app/routers/analytics.py  read-only analytical tables (win rates)
-                             └─ app/games/   game sessions (stateless: loaded and saved per request): seats, tokens, bots, per-seat views, the deal
+                             ├─ app/cards/   the Spanish deck every card game shares
+                             └─ app/games/   game sessions (stateless: loaded and saved per request): platform.py (seats, tokens, presence, steps, the deal timer, for any table game) + session.py (truco's)
 ```
 
 - **The API is stateless** so it runs as Vercel serverless functions: no game is kept in memory, nothing runs between requests (the table deals when a poll finds its wait over), and clients poll. Don't add background threads, in-process caches of game state, streams or local-disk state. See `backend/CLAUDE.md`.
 
 - **Two rule modes**, chosen when a tournament or one-off game starts: strict (restricted moves, for the RL bot) and interactive (simulated real table for multiplayer, engine as referee). See `backend/CLAUDE.md`.
 - **Four formats**, also chosen at the start and played in either mode: reglamento (3 v 3, redondas and pica-pica), redonda (3 v 3, no pica-pica), parejas (2 v 2, four seats, every mano redonda; not in the reglamento) and pica-pica (1 v 1, two seats, no señas).
+- **A games hub.** `/` is the hub (a tile per game, `frontend/src/lib/games.ts`); truco lives under `/truco` (old `/play`, `/learn`, `/rules` links redirect); the table stays at `/play/<id>` for every game. Escoba de 15, chinchón and chancho va are planned and show as coming soon. A table game is an engine package beside `app/truco/` plus a `TableGame` subclass (`app/games/platform.py`), named by `GameKind`.
 - **Docs for people:** `README.md` (entry point and docs index), `docs/api.md` (every endpoint with curl examples; Swagger UI at `/api/docs`), `docs/experiments.md` (the `/lab` pages and offline tools), `docs/deployment.md`. Keep them in sync when you change what they describe.
 - **The rules are the spec.** `docs/reglamento-truco-sepica.md` is the official Se Pica TSA reglamento (Spanish). Engine code cites rule numbers (e.g. `(15.1)`). Check the rule before changing behaviour.
 - `backend/app/truco/` has no web or DB dependencies, so the API and the future RL bot share it. See `backend/CLAUDE.md`.

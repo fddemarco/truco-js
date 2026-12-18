@@ -14,19 +14,30 @@ are stored one row each).
 
 import contextlib
 import random
-import secrets
-import threading
-import time
 from collections.abc import Sequence
-from dataclasses import dataclass, replace
-from typing import Literal
+from dataclasses import replace
 
 import structlog
 
 from app.bots.settings import BotSettings
 from app.bots.strategy import choose_action
-from app.games.characters import Character, Marker, draw_team_names
-from app.games.schemas import BotState, CardModel, EventView, GameSpeed, GameView
+from app.games import platform
+from app.games.characters import draw_team_names
+from app.games.platform import Forbidden, GameError, TableGame
+
+# Games and steps stored before the platform was split out name these classes here, and
+# unpickling looks them up by that name.
+from app.games.platform import Seat as Seat
+from app.games.platform import Step as Step
+from app.games.schemas import (
+    BotState,
+    CardModel,
+    EventView,
+    GameKind,
+    GameSpeed,
+    GameView,
+    StepView,
+)
 from app.games.stats import ENVIDO_CANTOS, PartidoLog
 from app.games.views import (
     MAX_EVENTS,
@@ -48,69 +59,11 @@ from app.truco.table import seats_across, team_of
 
 log = structlog.get_logger("game")
 
-MAX_STEPS = 300  # a mano takes far fewer; older steps are dropped
-MAX_BOT_MOVES = 500  # bot moves in a row; a whole partido takes fewer
 # How long the table waits before dealing the next mano (ms), by the game's speed: a pause to
 # read the result, longer in interactive mode, where reclamos stay open until the next deal
 # (11.7), so even an instant game leaves them a moment there.
 DEAL_WAIT_MS: dict[GameSpeed, int] = {"normal": 3000, "fast": 1500, "instant": 0}
 INTERACTIVE_DEAL_WAIT_MS: dict[GameSpeed, int] = {"normal": 6000, "fast": 3000, "instant": 1500}
-
-
-class GameError(ValueError):
-    """The move or request is not allowed now (HTTP 400)."""
-
-
-class Forbidden(GameError):
-    """Unknown seat or host token, or not this seat's call (HTTP 403)."""
-
-
-class NotFound(GameError):
-    """No such game (HTTP 404)."""
-
-
-class Conflict(GameError):
-    """The seat can't be taken (HTTP 409)."""
-
-
-@dataclass
-class Seat:
-    kind: Literal["human", "bot"]
-    name: str
-    character: Character
-    bot: BotSettings | None = None
-    token: str | None = None
-    # A client-side bot (a name from the frontend's roster): it plays from the host's browser
-    # with this seat's token (`bot_state` / `bot_act`) instead of on the server.
-    client_bot: str | None = None
-    last_seen_ms: int = 0  # the seat's last view or move (presence)
-    marker: Marker | None = None  # a bot's badge (games saved before it have none)
-    # Interactive: the player across this human's camera is on, as their last request said,
-    # so the players they look at can tell (games saved before it have none).
-    look: int | None = None
-
-    @property
-    def joined(self) -> bool:
-        return self.kind == "bot" or self.token is not None
-
-
-@dataclass
-class Step:
-    """One move and the events it set off, with the table right after it as each human seat
-    (and a spectator, None) saw it."""
-
-    index: int
-    seat: int | None  # who moved; None for a deal or the start
-    events: list[EventView]
-    views: dict[int | None, GameView]
-
-    @property
-    def deal(self) -> bool:
-        return any(e.kind == "reparto" for e in self.events)
-
-
-def now_ms() -> int:
-    return int(time.time() * 1000)
 
 
 # Formats whose seats a client-side bot can play (strict only): the sims are one against one
@@ -137,8 +90,10 @@ def _duels(hand: Contest | PicaPicaHand | None) -> list[Contest]:
     return [hand] if hand is not None else []
 
 
-class GameSession:
-    speed: GameSpeed = "normal"  # games saved before speeds were added load with this
+class GameSession(TableGame):
+    """A truco partido at the table: a `Match` played by the platform's seats."""
+
+    game = GameKind.TRUCO
 
     def __init__(
         self,
@@ -151,10 +106,7 @@ class GameSession:
     ) -> None:
         if len(seats) != config.players:
             raise GameError(f"this partido needs {config.players} seats")
-        if all(s.kind == "bot" for s in seats):
-            raise GameError("at least one seat must be human")
-        if any(s.kind == "bot" and s.bot is None and s.client_bot is None for s in seats):
-            raise GameError("every bot needs settings")
+        super().__init__(game_id, seats, speed)
         if config.party is not None and any(s.client_bot for s in seats):
             raise GameError("client-side bots don't play Modo Fiesta yet")
         if any(s.client_bot for s in seats) and not (
@@ -163,29 +115,11 @@ class GameSession:
             # The client-side bots' sims are strict: one against one (Duel) and the mano
             # redonda with partners (Mesa); the reglamento's mix of both is not simulated.
             raise GameError("client-side bots play only strict pica-pica, parejas or redonda")
-        for s in seats:
-            if s.client_bot is not None:
-                s.token = secrets.token_urlsafe(16)
-        self.id = game_id
         self.config = config
-        self.speed = speed
-        self.seats = seats
         self.rng = rng or random.Random()
         self.team_names = team_names or draw_team_names(self.rng)
         self.match = Match(rng=self.rng, config=config)
-        self.host_token = secrets.token_urlsafe(16)
-        # Reentrant: a move returns the view it leaves, under the same lock.
-        self.lock = threading.RLock()
-        self.version = 0
-        self.started = False
-        self.deal_at: int | None = None  # epoch ms the table deals the next mano
-        self.events: list[EventView] = []
         self.stats_log = PartidoLog()
-        self.steps: list[Step] = []  # the ones loaded for this request (registry)
-        self.deal_step: int | None = None  # the index of the last deal's step
-        self.previous_deal_step: int | None = None  # the one before (older steps go)
-        self._next_step = 0  # step indexes keep counting across a restore
-        self._step_events: list[EventView] = []  # since the last step
         self._contest: Contest | None = None  # last contest shown, kept between manos
         self._announced: MatchResult | None = None  # the result last put in the log
         # The mano so far in the sim's codes, for client-side bots: the score at the deal and
@@ -193,45 +127,7 @@ class GameSession:
         self.sim_score: list[int] = [0, 0]
         self.sim_moves: list[tuple[int, int]] = []
 
-    # --- storage ----------------------------------------------------------------------
-
-    def __getstate__(self) -> dict:
-        # Steps are many full views: the registry stores each in its own row and loads only
-        # the ones a request can need (step indexes go on from `_next_step`).
-        state = self.__dict__.copy()
-        del state["lock"]
-        state["steps"] = []
-        return state
-
-    def __setstate__(self, state: dict) -> None:
-        self.__dict__.update(state)
-        self.lock = threading.RLock()
-
     # --- requests -------------------------------------------------------------------
-
-    def join(self, seat: int, name: str = "", character: Character | None = None) -> str:
-        """Take an open human seat; `character` is kept if no other seat has it."""
-        with self.lock:
-            if seat >= len(self.seats):  # a one-against-one table has two seats
-                raise Conflict(f"seat {seat} is not open")
-            target = self.seats[seat]
-            if target.kind != "human" or target.joined:
-                raise Conflict(f"seat {seat} is not open")
-            target.token = secrets.token_urlsafe(16)
-            target.last_seen_ms = now_ms()
-            if name.strip():
-                target.name = name.strip()
-            taken = {s.character for i, s in enumerate(self.seats) if i != seat}
-            if character is not None and character not in taken:
-                target.character = character
-            log.info("game.joined", game_id=self.id, seat=seat)
-            if not self.started and all(s.joined for s in self.seats):
-                # The table shuffles, cuts and deals the first mano like every other one.
-                self.started = True
-                log.info("game.started", game_id=self.id)
-                self._commit(None)  # the table before the first deal
-            self._touch()
-            return target.token
 
     def act(
         self, token: str, action: Action, look: int | None = None, since: int | None = None
@@ -249,18 +145,6 @@ class GameSession:
             self._touch()
             return self._view(seat, look, since)
 
-    def tick(self, now: int) -> bool:
-        """Deal if the table's wait is over (`now` in epoch ms). True if it dealt."""
-        with self.lock:
-            if self.deal_at is None or now < self.deal_at:
-                return False
-            if not self._can_deal():
-                self.deal_at = None
-                return False
-            self._deal()
-            self._touch()
-            return True
-
     def sena(
         self,
         token: str,
@@ -275,7 +159,7 @@ class GameSession:
             seat = self._seen(token, look)
             warnings = list(self.match.warnings)
             try:
-                event = SenaEvent(seat, sena, spot, now_ms(), duration_ms, target)
+                event = SenaEvent(seat, sena, spot, platform.now_ms(), duration_ms, target)
                 self.match.sena(event)
             except (ValueError, MatchError) as e:
                 log.warning("game.sena_rejected", game_id=self.id, seat=seat, reason=str(e))
@@ -291,23 +175,6 @@ class GameSession:
             self._run_bots()
             self._touch()
             return self._view(seat, look, since)
-
-    def reset_seat(self, host_token: str, seat: int) -> GameView:
-        """The host frees a human seat (its player lost their token): the old token stops
-        working and anyone with the link can take the seat again."""
-        with self.lock:
-            if not secrets.compare_digest(self.host_token, host_token):
-                raise Forbidden("unknown host token")
-            if seat >= len(self.seats):
-                raise Conflict(f"seat {seat} is not taken")
-            target = self.seats[seat]
-            if target.kind != "human" or target.token is None:
-                raise Conflict(f"seat {seat} is not taken")
-            target.token = None
-            target.last_seen_ms = 0
-            log.info("game.seat_reset", game_id=self.id, seat=seat)
-            self._touch()
-            return self._view(None, None, None)
 
     def bot_state(self, token: str) -> BotState:
         """What a client-side bot's seat knows of the mano, in the sim's codes."""
@@ -370,30 +237,6 @@ class GameSession:
             legal=sorted(code(a) for a in legal),
         )
 
-    @property
-    def next_step(self) -> int:
-        """The index the next step gets."""
-        return self._next_step
-
-    def seat_for(self, token: str) -> int:
-        for i, seat in enumerate(self.seats):
-            if seat.token is not None and secrets.compare_digest(seat.token, token):
-                return i
-        raise Forbidden("unknown seat token")
-
-    def view(
-        self, token: str | None = None, look: int | None = None, since: int | None = None
-    ) -> GameView:
-        """The table as `token`'s seat sees it; `look` is the seat its camera is on.
-
-        A seat only sees the señas of the player across it is looking at (and its own), as
-        faces on its own side of the table can't be seen. Spectators see every seña.
-        The view carries the steps after `since` (see `views.steps_for`).
-        """
-        with self.lock:
-            me = self._seen(token, look) if token else None
-            return self._view(me, look, since)
-
     # --- what's on the table ------------------------------------------------------------
 
     def table_hand(self) -> Contest | PicaPicaHand | None:
@@ -442,55 +285,48 @@ class GameSession:
     # --- internals ------------------------------------------------------------------
 
     def _seen(self, token: str, look: int | None = None) -> int:
-        seat = self.seat_for(token)
-        self.seats[seat].last_seen_ms = now_ms()
+        seat = super()._seen(token, look)
         if look is not None and look in seats_across(seat, len(self.seats)):
             self.seats[seat].look = look
         return seat
 
-    def _view(self, me: int | None, look: int | None, since: int | None) -> GameView:
-        view = build_view(self, me, look, now_ms())
-        view.step = self.steps[-1].index if self.steps else self._next_step - 1
-        view.steps, view.base = steps_for(self, me, since)
+    # --- the platform's hooks ---------------------------------------------------------
+
+    def _build_view(self, me: int | None, look: int | None, now: int) -> GameView:
+        return build_view(self, me, look, now)
+
+    def _step_view(self, me: int | None, now: int) -> GameView:
+        view = build_view(self, me, None, now)
+        view.senas = []  # señas are live, not part of a step
+        view.looks = []  # and so are looks
         return view
+
+    def _steps_for(
+        self, me: int | None, since: int | None
+    ) -> tuple[list[StepView], GameView | None]:
+        return steps_for(self, me, since)
 
     def _can_deal(self) -> bool:
         return self.started and self.match.hand is None and not self.match.finished
 
-    def _touch(self) -> None:
-        self.version += 1
-        self._schedule()
+    def _deal_wait_ms(self) -> int:
+        interactive = self.config.mode == RuleMode.INTERACTIVE
+        return (INTERACTIVE_DEAL_WAIT_MS if interactive else DEAL_WAIT_MS)[self.speed]
 
-    def _schedule(self) -> None:
-        """Between manos the table deals by itself after a wait; otherwise nothing is due."""
-        if not self._can_deal():
-            self.deal_at = None
-        elif self.deal_at is None:
-            interactive = self.config.mode == RuleMode.INTERACTIVE
-            waits = INTERACTIVE_DEAL_WAIT_MS if interactive else DEAL_WAIT_MS
-            self.deal_at = now_ms() + waits[self.speed]
-
-    def _commit(self, seat: int | None) -> None:
-        """Close a step: the events since the last one, and the table as every human seat and
-        a spectator see it now, so clients show each move on the table as it was then."""
-        events, self._step_events = self._step_events, []
-        viewers = [None, *(i for i, s in enumerate(self.seats) if s.kind == "human")]
-        now = now_ms()
-        views = {}
-        for me in viewers:
-            view = build_view(self, me, None, now)
-            view.senas = []  # señas are live, not part of a step
-            view.looks = []  # and so are looks
-            views[me] = view
-        self.steps.append(Step(self._next_step, seat, events, views))
-        self._next_step += 1
-        del self.steps[:-MAX_STEPS]
-
-    def _event(self, event: EventView) -> None:
+    def _on_event(self, event: EventView) -> None:
         self.stats_log.move(event.seat, event.kind, event.number)
-        self.events.append(event)
-        self._step_events.append(event)
-        del self.events[: -MAX_EVENTS * 2]
+
+    def _bot_to_act(self) -> int | None:
+        hand = self.match.hand
+        if hand is None or self.match.finished:
+            return None
+        seat = hand.to_act
+        if seat is None or self.seats[seat].kind != "bot" or self.seats[seat].bot is None:
+            return None  # a human, or a client-side bot: the host's browser plays it
+        return seat
+
+    def _event(self, event: EventView) -> None:  # type: ignore[override]
+        super()._event(event, keep=MAX_EVENTS * 2)
 
     def _deal(self) -> None:
         self.sim_score = list(self.match.score)
@@ -702,24 +538,13 @@ class GameSession:
             score=list(m.score),
         )
 
-    def _run_bots(self) -> None:
-        """Bots whose turn it is play now. A bot that fails is logged and plays its first legal
-        move instead, so the human whose move was already applied isn't blamed for it and the
-        game doesn't stall."""
-        for _ in range(MAX_BOT_MOVES):
-            hand = self.match.hand
-            if hand is None or self.match.finished:
-                return
-            seat = hand.to_act
-            if seat is None or self.seats[seat].kind != "bot" or self.seats[seat].bot is None:
-                return  # a human, or a client-side bot: the host's browser plays it
-            if not self._bot_move(hand, seat):
-                return
-        log.error("game.bot_loop_cap", game_id=self.id, moves=MAX_BOT_MOVES)
-
-    def _bot_move(self, hand: Contest | PicaPicaHand, seat: int) -> bool:
+    def _bot_move(self, seat: int) -> bool:
+        """A bot plays. One that fails is logged and plays its first legal move instead, so
+        the human whose move was already applied isn't blamed for it and the game doesn't
+        stall."""
+        hand = self.match.hand
         settings = self.seats[seat].bot
-        assert settings is not None
+        assert hand is not None and isinstance(settings, BotSettings)
         try:
             self._apply(seat, choose_action(hand, settings, self.rng, seat))
             return True

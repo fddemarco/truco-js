@@ -7,17 +7,12 @@ import pytest
 from structlog.testing import capture_logs
 
 from app.bots.settings import PRESETS
+from app.games import platform
 from app.games import session as sessions
 from app.games.characters import Character
+from app.games.platform import Conflict, Forbidden, Seat
 from app.games.schemas import GameSpeed
-from app.games.session import (
-    DEAL_WAIT_MS,
-    INTERACTIVE_DEAL_WAIT_MS,
-    Conflict,
-    Forbidden,
-    GameSession,
-    Seat,
-)
+from app.games.session import DEAL_WAIT_MS, INTERACTIVE_DEAL_WAIT_MS, GameSession
 from app.games.views import ONLINE_MS
 from app.truco.config import GameConfig, RuleMode
 
@@ -82,7 +77,7 @@ def test_the_result_is_announced_once():
 @pytest.mark.parametrize("mode", list(RuleMode))
 def test_the_table_deals_once_its_wait_is_over(monkeypatch, mode, speed):
     now = [1_000_000]
-    monkeypatch.setattr(sessions, "now_ms", lambda: now[0])
+    monkeypatch.setattr(platform, "now_ms", lambda: now[0])
     game = new_session(mode=mode, speed=speed)
     assert game.deal_at is None  # waiting for players
     game.join(0)
@@ -150,7 +145,7 @@ def test_a_move_returns_the_view_it_leaves():
 
 def test_presence_follows_views_and_moves(monkeypatch):
     now = [1_000_000]
-    monkeypatch.setattr(sessions, "now_ms", lambda: now[0])
+    monkeypatch.setattr(platform, "now_ms", lambda: now[0])
     game = new_session(humans=2)
     first = game.join(0)
     assert [s.online for s in game.view().seats][:2] == [True, False]

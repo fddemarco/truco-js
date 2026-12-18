@@ -18,7 +18,8 @@ from pathlib import Path
 from typing import Any
 
 from app.games.local import LocalTables
-from app.games.session import GameSession, now_ms
+from app.games.platform import now_ms
+from app.games.session import GameSession
 from app.games.views import build_view
 
 

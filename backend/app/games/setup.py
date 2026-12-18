@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 from app.bots.settings import PRESETS, BotSettings
 from app.games.characters import CHARACTER_NAMES, Character, Marker, assign_characters
+from app.games.platform import GameError, Seat
 from app.games.schemas import (
     ChainInfo,
     GameCreate,
@@ -18,7 +19,6 @@ from app.games.schemas import (
     ScoringSetup,
     SeatSetup,
 )
-from app.games.session import GameError, Seat
 from app.truco.config import GameConfig
 from app.truco.envido import EnvidoCall
 from app.truco.party.run import catalogue

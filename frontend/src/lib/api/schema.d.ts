@@ -838,6 +838,8 @@ export interface components {
     Format: "reglamento" | "redonda" | "parejas" | "pica_pica";
     /** GameCreate */
     GameCreate: {
+      /** @default truco */
+      game?: components["schemas"]["GameKind"];
       /** @default strict */
       mode?: components["schemas"]["RuleMode"];
       /** @default reglamento */
@@ -869,10 +871,19 @@ export interface components {
         [key: string]: string;
       };
     };
+    /**
+     * GameKind
+     * @description The game a table plays. Truco is the only one so far; the games hub lists the ones to
+     *     come (escoba de 15, chinchón, chancho va).
+     * @enum {string}
+     */
+    GameKind: "truco";
     /** GameView */
     GameView: {
       /** Id */
       id: string;
+      /** @default truco */
+      game: components["schemas"]["GameKind"];
       mode: components["schemas"]["RuleMode"];
       /** @default reglamento */
       format: components["schemas"]["Format"];

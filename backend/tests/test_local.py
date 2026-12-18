@@ -2,8 +2,10 @@
 JSON as the API, with no database."""
 
 import json
+import re
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -198,3 +200,19 @@ import app.games.local
 """
     done = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True)  # noqa: S603
     assert done.returncode == 0, done.stderr
+
+
+def test_the_browser_gets_every_module_the_offline_table_imports():
+    """The worker bundles backend sources by folder (frontend/src/lib/local/worker.ts): every
+    app module app/games/local.py imports must be in one of those folders."""
+    worker = (Path(__file__).parents[2] / "frontend/src/lib/local/worker.ts").read_text()
+    bundled = set(re.findall(r'"\.\./\.\./\.\./\.\./backend/(app[\w/]*)/\*\.py"', worker))
+    script = """
+import sys, app.games.local
+print("\\n".join(sorted(m.__file__ for n, m in sys.modules.items() if n.startswith("app."))))
+"""
+    done = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True)  # noqa: S603
+    assert done.returncode == 0, done.stderr
+    root = Path(__file__).parents[1]
+    folders = {str(Path(f).resolve().parent.relative_to(root)) for f in done.stdout.split()}
+    assert folders <= bundled, folders - bundled

@@ -9,6 +9,7 @@ from app.db import get_session
 from app.games import registry, setup
 from app.games.characters import Character, Marker
 from app.games.examples import ACT_EXAMPLES, CREATE_EXAMPLES, JOIN_EXAMPLES, SENA_EXAMPLES
+from app.games.platform import Conflict, Forbidden, GameError, NotFound
 from app.games.schemas import (
     ActRequest,
     BotMove,
@@ -22,7 +23,7 @@ from app.games.schemas import (
     ScoringInfo,
     SenaRequest,
 )
-from app.games.session import Conflict, Forbidden, GameError, GameSession, NotFound
+from app.games.session import GameSession
 from app.games.views import to_action
 from app.models import BotConfig
 from app.ratelimit import rate_limited
