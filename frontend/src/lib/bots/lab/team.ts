@@ -27,7 +27,7 @@ import {
 import "../bots/planner.ts";
 import { BASELINES } from "./catalog.ts";
 import { labName, TEAM_CORES, TEAM_LAYERS, teamKey } from "../teamCatalog.ts";
-import { expected, fit, tierOf } from "../elo.ts";
+import { expected, fit, tierOf } from "@juegos/lab/elo";
 import { isSena, Mesa, MesaPartido, SENA } from "../sim/mesa.ts";
 import { mix, Rng } from "../sim/rng.ts";
 

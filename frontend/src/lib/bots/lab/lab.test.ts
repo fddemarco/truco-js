@@ -6,13 +6,16 @@ import { cardId as c } from "../sim/cards.ts";
 import { Duel } from "../sim/duel.ts";
 import { Rng } from "../sim/rng.ts";
 import { resolve } from "./catalog.ts";
-import { Table } from "./play.ts";
-import { clear, diff, estimate } from "./stats.ts";
+import { truco, Table } from "./play.ts";
+import { clear, diff, estimate } from "@juegos/lab/stats";
 import { partidoChances, Trainer, widen } from "./rl.ts";
 import { generation } from "./es.ts";
-import type { Pool } from "./pool.ts";
+import type { Pool } from "@juegos/lab/pool";
 import { Net as RlNet } from "../bots/rl.ts";
-import { runTask, type Task } from "./worker.ts";
+import { checkGame } from "@juegos/lab/conformance";
+import { runTask as run, unit, type Task } from "@juegos/lab/runner";
+
+const runTask = (t: Task) => run(truco, t);
 
 const task = (over: Partial<Task>): Task => ({
   metric: "partido",
@@ -45,6 +48,10 @@ describe("observation", () => {
 });
 
 describe("duplicate units", () => {
+  it("keep the lab's contract", () => {
+    checkGame(truco, PRESETS[0], PRESETS[3], { target: 30, units: 20 });
+  });
+
   it("are reproducible from the seed", () => {
     expect(runTask(task({})).values).toEqual(runTask(task({})).values);
   });
@@ -61,8 +68,15 @@ describe("duplicate units", () => {
   });
 
   it("partido values are wins minus one", () => {
-    const table = new Table(30);
-    const v = table.unit("partido", 1, 0, build(PRESETS[0]), build({ family: "random" }));
+    const v = unit(
+      truco,
+      new Table(30),
+      "partido",
+      1,
+      0,
+      build(PRESETS[0]),
+      build({ family: "random" }),
+    );
     expect([-1, 0, 1]).toContain(v);
   });
 });
@@ -162,7 +176,7 @@ describe("rl on partidos", () => {
     const bot = build({ family: "random" });
     // A bot against itself from a random score, duplicated: the luck of the start cancels.
     let sum = 0;
-    for (let u = 0; u < 200; u++) sum += t.unit("start", 1, u, bot, bot);
+    for (let u = 0; u < 200; u++) sum += unit(truco, t, "start", 1, u, bot, bot);
     expect(Math.abs(sum / 200)).toBeLessThan(0.2);
   });
 });
@@ -171,7 +185,11 @@ describe("evolution strategies and prioritized opponents", () => {
   it("move the weights by a step and keep them finite", async () => {
     const center = new RlNet(4, undefined, 34);
     for (let i = 0; i < center.w.length; i++) center.w[i] = Math.sin(i) * 0.1;
-    const fake = { size: 1, run: async (tasks: Task[]) => tasks.map(runTask) } as unknown as Pool;
+    const fake = {
+      game: truco,
+      size: 1,
+      run: async (tasks: Task[]) => tasks.map(runTask),
+    } as unknown as Pool;
     const o = { pairs: 2, sigma: 0.05, lr: 0.01, units: 4, pool: [{ family: "random" }], seed: 1 };
     const r = await generation(center, o, 1, fake);
     expect(r.net.w.every(Number.isFinite)).toBe(true);

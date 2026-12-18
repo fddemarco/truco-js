@@ -5,18 +5,16 @@
  * precise that whatever is left is smaller than `minEffect`.
  */
 
-import type { BotSpec } from "../bots/bot.ts";
-import type { Metric } from "./play.ts";
-import { nameOf } from "./catalog.ts";
+import type { LabGame, Spec } from "./game.ts";
 import type { Pool } from "./pool.ts";
+import type { Result, Task } from "./runner.ts";
 import { clear, diff, estimate, meanOf, percentile, type Estimate } from "./stats.ts";
-import type { Result, Task } from "./worker.ts";
 
 export type EvalOptions = {
-  cand: BotSpec;
-  base?: BotSpec;
-  pool: BotSpec[];
-  metric: Metric;
+  cand: Spec;
+  base?: Spec;
+  pool: Spec[];
+  metric: string;
   seed: number;
   target: number;
   ladder: number[];
@@ -43,6 +41,7 @@ export async function evaluate(
   pool: Pool,
   onStep?: (r: Report) => void,
 ): Promise<Report> {
+  if (!(o.metric in pool.game.metrics)) throw new Error(`no metric ${o.metric}`);
   const start = performance.now();
   const sides = [o.cand, ...(o.base ? [o.base] : [])];
   const acc: Side[] = sides.map(() => ({
@@ -77,7 +76,7 @@ export async function evaluate(
     const results = await pool.run(tasks);
     merge(acc, results, where);
     done = units;
-    report = summarize(o, acc, done, (performance.now() - start) / 1000);
+    report = summarize(pool.game, o, acc, done, (performance.now() - start) / 1000);
     const key = report.overall.diff ?? report.overall.cand;
     if (clear(key)) report.stopped = "clear";
     else if (key.ci < o.minEffect) report.stopped = "precise";
@@ -102,9 +101,15 @@ function merge(acc: Side[], results: Result[], where: [number, number][]): void 
   }
 }
 
-function summarize(o: EvalOptions, acc: Side[], units: number, seconds: number): Report {
+function summarize(
+  game: LabGame,
+  o: EvalOptions,
+  acc: Side[],
+  units: number,
+  seconds: number,
+): Report {
   const [c, b] = acc;
-  const rows: Row[] = o.pool.map((opp, p) => row(nameOf(opp), c.values[p], b?.values[p]));
+  const rows: Row[] = o.pool.map((opp, p) => row(game.name(opp), c.values[p], b?.values[p]));
   const overall = row("pool", meanOf(c.values), b && meanOf(b.values));
   rows.sort((x, y) => x.cand.mean - y.cand.mean); // weakest matchup first
   return {
@@ -136,10 +141,11 @@ function timing(s: Side): Timing {
 }
 
 /** The report as markdown: the verdict line, then every opponent, weakest first. */
-export function format(r: Report): string {
+export function format(r: Report, game: LabGame): string {
   const o = r.options;
-  const partido = o.metric !== "mano";
-  // Partido values are wins - 1 per duplicate pair: show a win rate. Mano values are points.
+  const info = game.metrics[o.metric];
+  const partido = info.kind === "win";
+  // Win values are +1 a win, -1 a loss: show a win rate. Points are shown as they are.
   const show = (e: Estimate | undefined, signed = false) => {
     if (!e) return "";
     const [m, ci] = partido
@@ -150,14 +156,9 @@ export function format(r: Report): string {
       ? `${sign}${m.toFixed(1)}% +/- ${ci.toFixed(1)}`
       : `${sign}${m.toFixed(3)} +/- ${ci.toFixed(3)}`;
   };
-  const unit =
-    o.metric === "start"
-      ? "partidos won from a random score"
-      : partido
-        ? "partidos won"
-        : "points per mano";
-  const cand = nameOf(o.cand);
-  const base = o.base && nameOf(o.base);
+  const unit = info.label;
+  const cand = game.name(o.cand);
+  const base = o.base && game.name(o.base);
   const lines: string[] = [];
   const head = r.overall.diff ?? r.overall.cand;
   const verdict = clear(head)
@@ -174,7 +175,7 @@ export function format(r: Report): string {
   );
   lines.push("");
   lines.push(
-    `${r.units.toLocaleString("en")} duplicate ${o.metric} pairs per opponent, seed ${o.seed}, ` +
+    `${r.units.toLocaleString("en")} duplicate ${o.metric} ${game.rotations === 2 ? "pairs" : "units"} per opponent, seed ${o.seed}, ` +
       `target ${o.target}, ${r.seconds.toFixed(1)} s. ` +
       `ms per decision: ${cand} ${ms(r.ms.cand)}` +
       (r.ms.base ? `; ${base} ${ms(r.ms.base)}` : "") +

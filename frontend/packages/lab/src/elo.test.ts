@@ -1,6 +1,7 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { expected, fit, tierOf, update } from "./elo.ts";
-import { Rng } from "./sim/rng.ts";
+import { Rng } from "./rng.ts";
 
 describe("elo", () => {
   it("expect 10 to 1 at a 400-point gap, and even at equal ratings", () => {

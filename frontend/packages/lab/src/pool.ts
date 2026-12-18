@@ -1,16 +1,23 @@
-/** Runs tasks over worker threads, one per core by default. */
+/** Runs one game's tasks over worker threads, one per core by default. */
 
 import { availableParallelism } from "node:os";
 import { Worker } from "node:worker_threads";
-import type { Result, Task } from "./worker.ts";
+import type { LabGame } from "./game.ts";
+import type { Result, Task } from "./runner.ts";
 
 export class Pool {
+  /** The game every task plays: workers import its adapter module. */
+  readonly game: LabGame;
   private readonly workers: Worker[];
 
-  constructor(size = availableParallelism()) {
+  constructor(game: LabGame, size = availableParallelism()) {
+    this.game = game;
     this.workers = Array.from(
       { length: Math.max(1, size) },
-      () => new Worker(new URL("./worker.ts", import.meta.url)),
+      () =>
+        new Worker(new URL("./worker.ts", import.meta.url), {
+          workerData: { module: game.module },
+        }),
     );
   }
 

@@ -11,5 +11,11 @@ export default {
     // Absolute asset paths: the service worker serves one cached app shell for every route
     // offline (src/service-worker.ts), so its links can't depend on the page's URL.
     paths: { relative: false },
+    // Type-check the workspace packages (packages/*) with the app.
+    typescript: {
+      config: (config) => {
+        config.include.push("../packages/*/src/**/*.ts");
+      },
+    },
   },
 };

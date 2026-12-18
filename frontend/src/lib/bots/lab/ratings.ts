@@ -1,16 +1,15 @@
 /**
- * Rates bots by Elo (`../elo.ts`) from a round robin: every pair plays `units` duplicate
+ * Rates bots by Elo (`@juegos/lab/ratings`) from a round robin: every pair plays `units` duplicate
  * partido pairs (each deal twice, seats swapped) on the worker pool. Writes
  * `notebook/ratings.json` and the table in `notebook/ratings.md`.
  */
 
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import type { Pool } from "@juegos/lab/pool";
+import { misfits, roundRobin as rate, type Ratings } from "@juegos/lab/ratings";
 import type { BotSpec } from "../bots/bot.ts";
-import { expected, fit, tierOf, type Rated } from "../elo.ts";
-import { nameOf, resolve } from "./catalog.ts";
-import type { Pool } from "./pool.ts";
-import type { Task } from "./worker.ts";
+import { resolve } from "./catalog.ts";
 
 const NOTEBOOK = fileURLToPath(new URL("../notebook/", import.meta.url));
 
@@ -59,15 +58,9 @@ export function roster(): BotSpec[] {
   return [...named, ...levels];
 }
 
-export type Ratings = {
-  meta: { units: number; seed: number; target: number; seconds: number };
-  bots: (Rated & { tier: string; spec: BotSpec })[];
-  /** wins[i][j]: partidos bots[i] won against bots[j]. */
-  wins: number[][];
-  games: number[][];
-};
-
-export async function roundRobin(
+/** A round robin of `bots`: `units` duplicate partido pairs per matchup, partidos to 30
+ * (`slowUnits` for pairs with a slow bot). */
+export function roundRobin(
   bots: BotSpec[],
   units: number,
   seed: number,
@@ -75,50 +68,7 @@ export async function roundRobin(
   slowUnits = units,
   slow: string[] = ["pimc-cards"],
 ): Promise<Ratings> {
-  const start = performance.now();
-  const n = bots.length;
-  const wins = bots.map(() => new Array(n).fill(0));
-  const games = bots.map(() => new Array(n).fill(0));
-  const tasks: Task[] = [];
-  const where: [number, number][] = [];
-  for (let i = 0; i < n; i++) {
-    for (let j = i + 1; j < n; j++) {
-      const u =
-        slow.includes(nameOf(bots[i])) || slow.includes(nameOf(bots[j])) ? slowUnits : units;
-      const chunk = Math.max(50, Math.ceil(u / pool.size));
-      for (let from = 0; from < u; from += chunk) {
-        tasks.push({
-          metric: "partido",
-          seed,
-          from,
-          to: Math.min(u, from + chunk),
-          target: 30,
-          me: bots[i],
-          opp: bots[j],
-        });
-        where.push([i, j]);
-      }
-    }
-  }
-  const results = await pool.run(tasks);
-  results.forEach((r, t) => {
-    const [i, j] = where[t];
-    // A unit is two partidos; its value is (my wins - 1): -1, 0 or +1.
-    for (const v of r.values) {
-      wins[i][j] += v + 1;
-      wins[j][i] += 1 - v;
-      games[i][j] += 2;
-      games[j][i] += 2;
-    }
-  });
-  const rated = fit(bots.map(nameOf), wins, games);
-  const order = rated.map((_, i) => i).sort((a, b) => rated[b].rating - rated[a].rating);
-  return {
-    meta: { units, seed, target: 30, seconds: (performance.now() - start) / 1000 },
-    bots: order.map((i) => ({ ...rated[i], tier: tierOf(rated[i].rating), spec: bots[i] })),
-    wins: order.map((i) => order.map((j) => wins[i][j])),
-    games: order.map((i) => order.map((j) => games[i][j])),
-  };
+  return rate(bots, { metric: "partido", units, seed, target: 30, slow, slowUnits }, pool);
 }
 
 export function write(r: Ratings, name = "ratings"): string {
@@ -140,34 +90,4 @@ export function write(r: Ratings, name = "ratings"): string {
   const text = lines.join("\n");
   writeFileSync(`${NOTEBOOK}${name}.md`, text);
   return text;
-}
-
-/** How well one number per bot explains the matchups: Elo assumes A > B > C means A > C,
- * and styles that exploit one another break it. */
-function misfits(r: Ratings): string[] {
-  const rows: [number, string][] = [];
-  let sum = 0;
-  for (let i = 0; i < r.bots.length; i++) {
-    for (let j = i + 1; j < r.bots.length; j++) {
-      if (!r.games[i][j]) continue;
-      const seen = r.wins[i][j] / r.games[i][j];
-      const e = expected(r.bots[i].rating, r.bots[j].rating);
-      sum += Math.abs(seen - e);
-      rows.push([
-        Math.abs(seen - e),
-        `| ${r.bots[i].name} vs ${r.bots[j].name} | ${(100 * e).toFixed(0)}% | ${(100 * seen).toFixed(0)}% |`,
-      ]);
-    }
-  }
-  rows.sort((a, b) => b[0] - a[0]);
-  return [
-    "## Where Elo misses",
-    "",
-    `Elo's predicted win rate is off by ${((100 * sum) / rows.length).toFixed(1)} points on average over the ${rows.length} matchups. The worst:`,
-    "",
-    "| Matchup | Elo predicts | Played |",
-    "| --- | --- | --- |",
-    ...rows.slice(0, 8).map(([, line]) => line),
-    "",
-  ];
 }

@@ -15,7 +15,7 @@ import { PRESETS, STYLES } from "./bots/threshold.ts";
 import { buildTeam, type TeamBot, type TeamSpec } from "./bots/team.ts";
 import type { Marker } from "$lib/api/client";
 import { isMarker } from "$lib/markers";
-import type { Tier } from "./elo.ts";
+import type { Tier } from "@juegos/lab/elo";
 import teamRoster from "./teamRoster.json" with { type: "json" };
 
 import { TEAM_CORES, TEAM_LAYERS, teamKey } from "./teamCatalog.ts";
