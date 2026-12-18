@@ -9,8 +9,8 @@ vi.mock("$lib/api/client", () => ({
 }));
 vi.mock("$lib/audio.svelte", () => ({ play: vi.fn(), sfxFor: () => null }));
 
-const { TableSession, POLL_MS, DEAL_LAG_MS } = await import("./gameSession.svelte");
-const { loadTokens, saveToken } = await import("./game");
+const { TrucoSession: TableSession, POLL_MS, DEAL_LAG_MS } = await import("./gameSession.svelte");
+const { loadTokens, saveToken } = await import("./table/storage");
 
 function view(over: Partial<GameView> = {}): GameView {
   return {

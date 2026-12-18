@@ -1,11 +1,12 @@
 <script lang="ts">
-  import type { GameView } from "$lib/api/client";
   import { avatarPortrait } from "$lib/avatar/avatar";
-  import MarkerBadge from "./MarkerBadge.svelte";
+  import MarkerBadge from "$lib/components/MarkerBadge.svelte";
+  import type { TableView } from "./types";
   import { t } from "$lib/i18n.svelte";
 
   // The seats of a game: who has joined and is online, the link to share, joining an open
-  // seat, and (for the host, who created the game) freeing a seat whose player lost it.
+  // seat, and (for the host, who created the game) freeing a seat whose player lost it. Any
+  // table game: `seatNote` adds the game's word on a seat (truco: its team).
   let {
     view,
     mySeats,
@@ -14,14 +15,16 @@
     name = $bindable(""),
     onJoin,
     onReset,
+    seatNote,
   }: {
-    view: GameView;
+    view: TableView;
     mySeats: number[];
     isHost: boolean;
     url: string;
     name?: string;
     onJoin: (seat: number) => void;
     onReset: (seat: number) => void;
+    seatNote?: (seat: number) => string | null;
   } = $props();
 
   const canJoin = $derived(!mySeats.length);
@@ -70,7 +73,7 @@
             {#if mySeats.includes(s.seat)}<span class="text-amber-300">· {t("game.you")}</span>{/if}
           </p>
           <p class="text-xs text-slate-400">
-            {view.team_names[s.team]} ·
+            {#if seatNote?.(s.seat)}{seatNote(s.seat)} ·{/if}
             {#if s.kind === "bot"}
               Bot
             {:else if !s.joined}

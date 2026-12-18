@@ -4,10 +4,8 @@ import {
   tableSize,
   ACT_MS,
   BANNER_MS,
-  BeatQueue,
   ENVIDO_STAGGER_MS,
   HUMAN_MS,
-  isNewer,
   PACE,
   stepBeats,
   type Beat,
@@ -108,51 +106,6 @@ describe("stepBeats", () => {
     }
     expect(PACE.fast).toBeLessThan(PACE.normal);
     expect(PACE.instant).toBeLessThan(PACE.fast);
-  });
-});
-
-describe("BeatQueue", () => {
-  afterEach(() => vi.useRealTimers());
-
-  it("plays each beat for its own time, then goes idle", () => {
-    vi.useFakeTimers();
-    const seen: string[] = [];
-    const onIdle = vi.fn();
-    const queue = new BeatQueue((b: Beat) => seen.push(b.kind), onIdle);
-    queue.push(beats([ev("truco"), ev("ronda")]));
-    expect(seen).toEqual(["truco"]);
-    vi.advanceTimersByTime(HUMAN_MS);
-    expect(seen).toEqual(["truco", "ronda"]);
-    expect(onIdle).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(BANNER_MS);
-    expect(onIdle).toHaveBeenCalledOnce();
-    expect(queue.busy).toBe(false);
-  });
-
-  it("drops what's left when stopped", () => {
-    vi.useFakeTimers();
-    const seen: string[] = [];
-    const queue = new BeatQueue(
-      (b: Beat) => seen.push(b.kind),
-      () => {},
-    );
-    queue.push(beats([ev("truco"), ev("quiero")]));
-    queue.stop();
-    vi.advanceTimersByTime(HUMAN_MS * 2);
-    expect(seen).toEqual(["truco"]);
-    expect(queue.busy).toBe(false);
-  });
-});
-
-describe("isNewer", () => {
-  it("never lets an older response replace a newer one", () => {
-    const v = (version: number, id = "g", me = 0) => ({ id, version, me }) as GameView;
-    expect(isNewer(null, v(1))).toBe(true);
-    expect(isNewer(v(5), v(6))).toBe(true);
-    expect(isNewer(v(6), v(5))).toBe(false); // a slow poll answering after an action
-    expect(isNewer(v(6), v(6))).toBe(false);
-    expect(isNewer(v(6), v(1, "other"))).toBe(true);
-    expect(isNewer(v(6), v(6, "g", 2))).toBe(true); // hot-seat: another seat's cards
   });
 });
 

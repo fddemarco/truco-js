@@ -1,7 +1,7 @@
 /** A practice game for a level: this device's player against bots, then the table. */
 import { goto } from "$app/navigation";
 import { api, errorMessage, type Format, type RuleMode, type SeatSetup } from "$lib/api/client";
-import { pruneGames, saveAssisted, saveHost, saveHostedBots } from "$lib/game";
+import { pruneGames, saveAssisted, saveHost, saveHostedBots } from "$lib/table/storage";
 import { joinSeat } from "$lib/gameSession.svelte";
 import { log } from "$lib/log";
 import type { Character } from "$lib/avatar/avatar";

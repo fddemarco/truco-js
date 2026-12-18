@@ -10,6 +10,7 @@
  * them all by its `PACE`, and the table's CSS animations by the same factor (`--pace`).
  */
 import type { CardModel, GameEvent, GameView, StepView } from "$lib/api/client";
+import type { Beat as TableBeat } from "$lib/table/beats";
 
 /** How long the move itself (card flight, words) is on screen. */
 export const ACT_MS = 650;
@@ -52,22 +53,13 @@ export function isSpeed(s: unknown): s is Speed {
   return SPEEDS.includes(s as Speed);
 }
 
-export interface Beat {
-  /** Unique within a page, to restart CSS animations. */
-  id: number;
-  seat: number | null;
-  kind: string;
+/** A truco beat: a card played, a canto said or an announcement, with its event. */
+export interface Beat extends TableBeat<GameView> {
   card?: CardModel | null;
   number?: number | null;
   points?: number[] | null;
-  /** Total time on screen. */
-  ms: number;
-  /** The first part of it, before the move shows: the player thinking. */
-  think: number;
   /** The event it shows. */
   event: GameEvent;
-  /** The table once the move is made, as the server saw it (see `stepBeats`). */
-  view: GameView;
 }
 
 /** Cantos said loud: bigger, louder text. */
@@ -115,16 +107,6 @@ function thinkFor(id: number): number {
   return lo + ((id * 7919) % 10) * ((hi - lo) / 9);
 }
 
-/**
- * Whether `next` should replace `latest`. Responses can arrive out of order (a poll sent before
- * an action can answer after it), and an older view must never replace a newer one: its events
- * would not line up and every recent move would replay.
- */
-export function isNewer(latest: GameView | null, next: GameView): boolean {
-  if (latest === null || next.id !== latest.id || next.me !== latest.me) return true;
-  return next.version > latest.version;
-}
-
 let lastId = 0;
 
 /**
@@ -164,44 +146,4 @@ function beats(events: GameEvent[], view: GameView, bots: Set<number>, pace: num
         view,
       };
     });
-}
-
-/**
- * Plays beats one at a time. `onBeat(beat)` fires as each one starts; `onIdle()` once the queue
- * is empty again.
- */
-export class BeatQueue {
-  private queue: Beat[] = [];
-  private timer: ReturnType<typeof setTimeout> | null = null;
-
-  constructor(
-    private onBeat: (beat: Beat) => void,
-    private onIdle: () => void,
-  ) {}
-
-  get busy(): boolean {
-    return this.timer !== null;
-  }
-
-  push(more: Beat[]): void {
-    this.queue.push(...more);
-    if (!this.busy) this.next();
-  }
-
-  private next(): void {
-    const beat = this.queue.shift();
-    if (!beat) {
-      this.timer = null;
-      this.onIdle();
-      return;
-    }
-    this.onBeat(beat);
-    this.timer = setTimeout(() => this.next(), beat.ms);
-  }
-
-  stop(): void {
-    if (this.timer) clearTimeout(this.timer);
-    this.timer = null;
-    this.queue = [];
-  }
 }
