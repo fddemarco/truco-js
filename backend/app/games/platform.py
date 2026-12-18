@@ -20,7 +20,7 @@ from typing import Any, Literal
 import structlog
 
 from app.games.characters import Character, Marker
-from app.games.schemas import EventView, GameKind, GameSpeed, TableView
+from app.games.table_schemas import EventView, GameKind, GameSpeed, TableView
 
 log = structlog.get_logger("game")
 
