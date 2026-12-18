@@ -18,7 +18,7 @@ from app.escoba.game import (
     count,
 )
 
-O, C, E, B = Suit.ORO, Suit.COPA, Suit.ESPADA, Suit.BASTO
+ORO = Suit.ORO
 
 
 def card(text: str) -> Card:
@@ -44,7 +44,7 @@ def hand_with(table: list[Card], hands: list[list[Card]], fmt=Format.MANO_A_MANO
 
 def test_values_add_figures_as_8_9_10():
     """(E1.2) sota 8, caballo 9, rey 10; the others their number."""
-    assert [value(Card(n, O)) for n in (1, 7, 10, 11, 12)] == [1, 7, 8, 9, 10]
+    assert [value(Card(n, ORO)) for n in (1, 7, 10, 11, 12)] == [1, 7, 8, 9, 10]
 
 
 def test_captures_find_every_set_that_makes_15():
@@ -199,4 +199,4 @@ def test_a_tie_at_the_top_plays_another_hand():
 
 
 def test_the_siete_de_oro():
-    assert Card(7, O) == SIETE_DE_ORO
+    assert Card(7, ORO) == SIETE_DE_ORO

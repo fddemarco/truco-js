@@ -127,10 +127,8 @@ def count(piles: list[list[Card]], escobas: list[int]) -> list[Count]:
     oros = _winner([sum(c.suit == Suit.ORO for c in p) for p in piles])  # (E8.2)
     siete = next((t for t, p in enumerate(piles) if SIETE_DE_ORO in p), None)  # (E8.3)
     sevens = [sum(c.number == 7 for c in p) for p in piles]
-    if 4 in sevens:  # all four sevens take the setenta outright (E8.4)
-        best = sevens.index(4)
-    else:
-        best = _winner([setenta(p) for p in piles])
+    # All four sevens take the setenta outright (E8.4).
+    best = sevens.index(4) if 4 in sevens else _winner([setenta(p) for p in piles])
     return [
         Count(
             cartas=int(cartas == t),
