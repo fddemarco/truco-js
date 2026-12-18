@@ -25,6 +25,7 @@ import secrets
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 import structlog
 from sqlalchemy import and_, func, or_, update
@@ -50,7 +51,7 @@ class Full(GameError):
 
 @dataclass
 class _Loaded:
-    game: TableGame
+    game: TableGame[Any]
     revision: int
     version: int  # the game's, as loaded
     next_step: int  # steps from here on are new
@@ -69,7 +70,7 @@ class _Loaded:
         )
 
 
-def create[G: TableGame](make: Callable[[str], G]) -> G:
+def create[G: TableGame[Any]](make: Callable[[str], G]) -> G:
     """Store a new game: `make` builds it with the id given (any game). Sweeps idle games
     first; raises `Full` past `MAX_LIVE_GAMES` unfinished ones."""
     sweep()
@@ -93,7 +94,7 @@ def create[G: TableGame](make: Callable[[str], G]) -> G:
     return game
 
 
-def run[T](game_id: str, fn: Callable[[TableGame], T], since: int | None = None) -> T:
+def run[T](game_id: str, fn: Callable[[TableGame[Any]], T], since: int | None = None) -> T:
     """Load the game (with the steps after `since`), deal if its wait is over, call `fn` and
     save what changed. Raises `NotFound`, `fn`'s errors, or `Conflict` if the table kept
     changing under this request."""

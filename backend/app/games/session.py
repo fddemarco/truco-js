@@ -36,7 +36,6 @@ from app.games.schemas import (
     GameKind,
     GameSpeed,
     GameView,
-    StepView,
 )
 from app.games.stats import ENVIDO_CANTOS, PartidoLog
 from app.games.views import (
@@ -90,7 +89,7 @@ def _duels(hand: Contest | PicaPicaHand | None) -> list[Contest]:
     return [hand] if hand is not None else []
 
 
-class GameSession(TableGame):
+class GameSession(TableGame[GameView]):
     """A truco partido at the table: a `Match` played by the platform's seats."""
 
     game = GameKind.TRUCO
@@ -305,10 +304,8 @@ class GameSession(TableGame):
         view.looks = []  # and so are looks
         return view
 
-    def _steps_for(
-        self, me: int | None, since: int | None
-    ) -> tuple[list[StepView], GameView | None]:
-        return steps_for(self, me, since)
+    def _add_steps(self, view: GameView, me: int | None, since: int | None) -> None:
+        view.steps, view.base = steps_for(self, me, since)
 
     def _can_deal(self) -> bool:
         return self.started and self.match.hand is None and not self.match.finished

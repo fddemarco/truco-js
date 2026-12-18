@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Body, Depends, Header, HTTPException, Path
 from sqlmodel import Session
@@ -51,7 +51,7 @@ def _saved_bot(session: Session) -> setup.SavedBotLookup:
     return lookup
 
 
-def _run[T](game_id: str, fn: Callable[[TableGame], T], since: int | None = None) -> T:
+def _run[T](game_id: str, fn: Callable[[TableGame[Any]], T], since: int | None = None) -> T:
     """Call into the game (loaded and saved by the registry), mapping its errors to HTTP
     status codes. Seats, views and seat resets work on any game."""
     try:

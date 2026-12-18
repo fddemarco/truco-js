@@ -62,8 +62,8 @@ class Count(TableGame):
     def _build_view(self, me: int | None, look: int | None, now: int) -> GameView:
         return GameView.model_construct(id=self.id, version=self.version, to_act=self.turn)
 
-    def _steps_for(self, me, since):
-        return [s.index for s in self.steps if since is not None and s.index > since], None
+    def _add_steps(self, view, me, since):
+        pass  # the toy's view carries no steps
 
     def _bot_to_act(self) -> int | None:
         if self.total is None or self.seats[self.turn].kind != "bot":
