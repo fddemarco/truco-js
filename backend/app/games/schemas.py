@@ -1,5 +1,6 @@
 """API models for game sessions: setup, per-seat views and actions."""
 
+from enum import StrEnum
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
@@ -93,7 +94,15 @@ class ModifierInfo(BaseModel):
     manos: int | None = None  # a stage that lasts this many manos
 
 
+class GameKind(StrEnum):
+    """The game a table plays. Truco is the only one so far; the games hub lists the ones to
+    come (escoba de 15, chinchón, chancho va)."""
+
+    TRUCO = "truco"
+
+
 class GameCreate(BaseModel):
+    game: GameKind = GameKind.TRUCO  # the rest of the body is that game's setup
     mode: RuleMode = RuleMode.STRICT
     # reglamento: 3 v 3, redondas and pica-pica; redonda: 3 v 3, no pica-pica;
     # parejas: 2 v 2, redondas; pica_pica: 1 v 1
@@ -380,6 +389,7 @@ class GameView(BaseModel):
     model_config = READ
 
     id: str
+    game: GameKind = GameKind.TRUCO  # which game's table this is
     mode: RuleMode
     format: Format = Format.REGLAMENTO
     version: int

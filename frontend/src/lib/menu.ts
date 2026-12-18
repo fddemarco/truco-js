@@ -24,12 +24,12 @@ export interface MenuEntry {
 export const HOME_ENTRIES: MenuEntry[] = [
   {
     id: "learn",
-    href: "/learn",
+    href: "/truco/learn",
     icon: "learn",
     title: "home.learn",
     hint: "home.learnHint",
   },
-  { id: "rules", href: "/rules", icon: "book", title: "home.rules", hint: "home.rulesHint" },
+  { id: "rules", href: "/truco/rules", icon: "book", title: "home.rules", hint: "home.rulesHint" },
   {
     id: "settings",
     href: "/settings",

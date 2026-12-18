@@ -72,8 +72,10 @@ describe("GameOver", () => {
 
   it("offers a new game or home, and no way back to the table", () => {
     setup(0);
-    expect(screen.getByRole("link", { name: "Nueva partida" }).getAttribute("href")).toBe("/play");
-    expect(screen.getByRole("link", { name: "Inicio" }).getAttribute("href")).toBe("/");
+    expect(screen.getByRole("link", { name: "Nueva partida" }).getAttribute("href")).toBe(
+      "/truco/play",
+    );
+    expect(screen.getByRole("link", { name: "Inicio" }).getAttribute("href")).toBe("/truco");
     expect(screen.queryByRole("button")).toBeNull();
   });
 });

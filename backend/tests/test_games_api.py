@@ -2,7 +2,7 @@ from app.bots.settings import BotSettings
 from app.games import registry
 from app.truco.cards import Card, Suit
 from app.truco.envido import tanto
-from tests.test_registry import load
+from tests.test_registry import load, records
 
 BOT = {"kind": "bot", "bot_preset": "prolijo"}
 HUMAN = {"kind": "human"}
@@ -724,3 +724,15 @@ def test_an_instant_game_deals_on_the_next_request(client):
 def test_an_unknown_speed_is_rejected(client):
     res = client.post("/api/games", json={"seats": [HUMAN] + [BOT] * 5, "speed": "warp"})
     assert res.status_code == 422
+
+
+def test_a_game_says_which_game_it_plays(client):
+    body = {"game": "truco", "seats": [HUMAN] + [BOT] * 5}
+    game = client.post("/api/games", json=body).json()["id"]
+    assert view(client, game)["game"] == "truco"
+    stored = load(game)
+    assert stored is not None and stored.game == "truco"
+    assert records()[game].game == "truco"
+    # Only truco is played so far; the games hub lists the rest as coming soon.
+    refused = client.post("/api/games", json={**body, "game": "escoba"})
+    assert refused.status_code == 422

@@ -12,6 +12,6 @@
   {#key level.id}<Lesson {level} />{/key}
 {:else}
   <p class="card">
-    {t("learn.notFound")} <a class="underline" href="/learn">{t("learn.backToPath")}</a>
+    {t("learn.notFound")} <a class="underline" href="/truco/learn">{t("learn.backToPath")}</a>
   </p>
 {/if}

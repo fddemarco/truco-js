@@ -10,7 +10,8 @@ from structlog.testing import capture_logs
 
 from app.db import get_engine
 from app.games import registry
-from app.games.session import Conflict, Forbidden, GameSession, NotFound
+from app.games.platform import Conflict, Forbidden, NotFound
+from app.games.session import GameSession
 from app.models import GameRecord, GameStep
 from app.signing import seal
 from app.truco.config import GameConfig, RuleMode
@@ -117,7 +118,7 @@ def test_a_request_after_the_wait_deals_and_saves(data_dir, monkeypatch):
 
 def test_presence_is_saved_only_once_it_moved_enough(data_dir, monkeypatch):
     now = [1_000_000]
-    monkeypatch.setattr("app.games.session.now_ms", lambda: now[0])
+    monkeypatch.setattr("app.games.platform.now_ms", lambda: now[0])
     game = registry.create_game(GameConfig(), seats(humans=2))
     token = registry.run(game.id, lambda g: g.join(0))
     revision = records()[game.id].revision

@@ -1,14 +1,13 @@
 <script lang="ts">
-  import { avatarPortrait, CHARACTER_NAMES } from "$lib/avatar/avatar";
   import { LOGO } from "$lib/cards";
   import { t } from "$lib/i18n.svelte";
   import { HOME_ENTRIES } from "$lib/menu";
-  import { profile } from "$lib/profile.svelte";
   import Icon from "./Icon.svelte";
   import MenuList from "./MenuList.svelte";
   import MenuRow from "./MenuRow.svelte";
+  import ProfileChip from "./ProfileChip.svelte";
 
-  // The start screen: one main action (Jugar), then a short list (learn, reglamento, settings),
+  // Truco's home (/truco): one main action (Jugar), then a short list (learn, reglamento, settings),
   // and the player's own profile in the corner. Everything else is one level down. The banner
   // (static/ui/banner.webp) has fileteado corners and an open paper area on the left, where
   // the menu sits on wide screens.
@@ -18,18 +17,11 @@
   class="hero relative mx-auto max-w-5xl overflow-hidden rounded-2xl px-5 pt-20 pb-8 shadow-xl sm:px-10 lg:aspect-[16/9] lg:p-0"
 >
   <a
-    href="/settings/profile"
-    class="absolute top-4 right-4 z-10 flex items-center gap-2 rounded-full bg-slate-950/45 py-1 pr-4 pl-1 text-sm font-semibold text-white backdrop-blur hover:bg-slate-950/65"
-    aria-label={t("home.profile")}
-    title={t("home.profile")}
+    href="/"
+    class="absolute top-4 left-4 z-10 flex min-h-10 items-center gap-1 rounded-full bg-slate-950/45 py-1 pr-4 pl-2 text-sm font-semibold text-white backdrop-blur hover:bg-slate-950/65"
+    ><Icon name="chevronLeft" class="h-4 w-4" />{t("hub.back")}</a
   >
-    <img
-      src={avatarPortrait(profile.character)}
-      alt={CHARACTER_NAMES[profile.character]}
-      class="h-8 w-8 rounded-full bg-black/20 object-cover"
-    />
-    <span class="max-w-32 truncate">{profile.name || t("home.profile")}</span>
-  </a>
+  <ProfileChip />
 
   <div
     class="mx-auto flex max-w-md flex-col lg:absolute lg:inset-y-0 lg:left-[14%] lg:w-[40%] lg:justify-center"
@@ -46,7 +38,7 @@
     </div>
 
     <a
-      href="/play"
+      href="/truco/play"
       class="mt-6 flex items-center gap-4 rounded-2xl bg-amber-400 px-6 py-5 text-amber-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
     >
       <span

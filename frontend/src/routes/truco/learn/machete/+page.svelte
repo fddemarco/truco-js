@@ -8,7 +8,7 @@
   <PageHeader
     title={t("learn.cheats.title")}
     intro={t("learn.cheats.intro")}
-    back="/learn"
+    back="/truco/learn"
     backLabel={t("learn.backToPath")}
   />
   <div class="theme-table table-panel rounded-2xl p-4 sm:p-6"><Cheatsheet /></div>

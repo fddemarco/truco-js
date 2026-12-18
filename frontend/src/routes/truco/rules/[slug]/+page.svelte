@@ -19,12 +19,12 @@
     </div>
     <nav class="mt-6 flex justify-between border-t border-slate-200 pt-4 text-sm">
       {#if prev}
-        <a class="text-indigo-600 hover:underline" href="/rules/{prev.slug}">
+        <a class="text-indigo-600 hover:underline" href="/truco/rules/{prev.slug}">
           ← {t("rules.prev")}: {prev.title[i18n.locale]}
         </a>
       {:else}<span></span>{/if}
       {#if next}
-        <a class="text-indigo-600 hover:underline" href="/rules/{next.slug}">
+        <a class="text-indigo-600 hover:underline" href="/truco/rules/{next.slug}">
           {t("rules.next")}: {next.title[i18n.locale]} →
         </a>
       {/if}

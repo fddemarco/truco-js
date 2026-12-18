@@ -15,7 +15,7 @@
       {#each SECTIONS as section (section.slug)}
         <li>
           <a
-            href="/rules/{section.slug}"
+            href="/truco/rules/{section.slug}"
             class="block rounded px-2 py-1 {page.params.slug === section.slug
               ? 'bg-indigo-50 font-semibold text-indigo-700'
               : 'text-slate-700 hover:bg-slate-100'}"

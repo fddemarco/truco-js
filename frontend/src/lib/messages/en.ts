@@ -688,4 +688,13 @@ export const en: Record<MessageKey, string> = {
   "party.event.missed": "{who} challenges {target}: it wasn't fake (+{n} to the rivals)",
   "party.event.trucha": "{who}'s card was trucha: {card}",
   "party.event.oculta": "{who}'s carta oculta is turned up: {card}",
+  "hub.title": "What are we playing?",
+  "hub.intro": "Card games with the Spanish deck, against bots or with friends.",
+  "hub.group.cartas": "Card games",
+  "hub.players": "{min} to {max} players",
+  "hub.truco": "With señas, envido and the Se Pica TSA reglamento.",
+  "hub.escoba": "Make 15 with the table and sweep it clean.",
+  "hub.chinchon": "Build runs and sets, and cut with little left in hand.",
+  "hub.chancho": "Pass a card along and, with four of a kind, chancho va!",
+  "hub.back": "Games",
 };

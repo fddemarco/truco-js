@@ -1,6 +1,6 @@
 # Truco
 
-A truco tournament webapp with an RL-powered bot. You can play one against one, two against two or three against three, against people (on one device or online) and bots. It follows the official [Se Pica TSA reglamento](docs/reglamento-truco-sepica.md).
+A card games webapp, starting with truco and an RL-powered bot; escoba de 15, chinchón and chancho va are next (the home page is a hub with a tile per game). You can play one against one, two against two or three against three, against people (on one device or online) and bots. It follows the official [Se Pica TSA reglamento](docs/reglamento-truco-sepica.md).
 
 **Stack:** FastAPI + SQLModel (SQLite locally, Neon Postgres on Vercel) · a pure-Python truco engine · SvelteKit SPA + TypeScript + Tailwind · client-side bots on a TypeScript port of the engine.
 

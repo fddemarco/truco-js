@@ -1,0 +1,21 @@
+import { describe, expect, it } from "vitest";
+import { movedPath } from "./legacy";
+
+describe("movedPath", () => {
+  it("sends truco's old pages under /truco, keeping the rest of the link", () => {
+    expect(movedPath("/play")).toBe("/truco/play");
+    expect(movedPath("/play", "?page=bots")).toBe("/truco/play?page=bots");
+    expect(movedPath("/learn")).toBe("/truco/learn");
+    expect(movedPath("/learn/asistido")).toBe("/truco/learn/asistido");
+    expect(movedPath("/rules/")).toBe("/truco/rules");
+    expect(movedPath("/rules/teams", "?x=1")).toBe("/truco/rules/teams?x=1");
+  });
+
+  it("leaves the table and every other page where they are", () => {
+    expect(movedPath("/play/abc123")).toBeNull();
+    expect(movedPath("/")).toBeNull();
+    expect(movedPath("/settings/profile")).toBeNull();
+    expect(movedPath("/players")).toBeNull();
+    expect(movedPath("/learning")).toBeNull();
+  });
+});

@@ -71,6 +71,8 @@ class GameRecord(SQLModel, table=True):
     saves it back. Internal: never returned by the API."""
 
     id: str = Field(primary_key=True)
+    # The game it plays (a `GameKind`): truco for every game stored before there were others.
+    game: str = Field(default="truco", sa_column_kwargs={"server_default": "truco"})
     state: bytes
     # Bumped by every save; a save only lands on the revision it loaded (optimistic locking).
     revision: int = 0

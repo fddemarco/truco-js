@@ -22,7 +22,7 @@
   <PageHeader
     title={t("learn.assisted.title")}
     intro={t("learn.assisted.intro")}
-    back="/learn"
+    back="/truco/learn"
     backLabel={t("learn.backToPath")}
   />
 

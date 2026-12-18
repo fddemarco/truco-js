@@ -30,8 +30,9 @@ from sqlalchemy import and_, func, or_, update
 from sqlmodel import Session, col, delete, select
 
 from app.db import get_engine
+from app.games.platform import Conflict, GameError, NotFound, Seat, now_ms
 from app.games.schemas import GameSpeed
-from app.games.session import Conflict, GameError, GameSession, NotFound, Seat, now_ms
+from app.games.session import GameSession
 from app.models import GameRecord, GameStep
 from app.signing import seal, unseal
 from app.truco.config import GameConfig
@@ -85,11 +86,12 @@ def create_game(
         if live >= MAX_LIVE_GAMES:
             log.warning("game.full", live=live)
             raise Full("too many games are running, try again later")
-        db.add(GameRecord(id=game.id, state=seal(game), finished=False))
+        db.add(GameRecord(id=game.id, game=str(game.game), state=seal(game), finished=False))
         db.commit()
     log.info(
         "game.created",
         game_id=game.id,
+        game=str(game.game),
         mode=str(config.mode),
         humans=sum(s.kind == "human" for s in seats),
         bots=sum(s.kind == "bot" for s in seats),

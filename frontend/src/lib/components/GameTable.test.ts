@@ -20,6 +20,7 @@ const action = (kind: GameAction["kind"], extra: Partial<GameAction> = {}): Game
 function makeView(overrides: Partial<GameView> = {}): GameView {
   return {
     id: "g",
+    game: "truco",
     mode: "strict",
     format: "reglamento",
     version: 1,

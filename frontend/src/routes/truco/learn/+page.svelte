@@ -23,11 +23,11 @@
 </script>
 
 <section class="mx-auto max-w-2xl space-y-5">
-  <PageHeader title={t("learn.title")} intro={t("learn.intro")} back="/" />
+  <PageHeader title={t("learn.title")} intro={t("learn.intro")} back="/truco" backLabel="Truco" />
 
   {#if upNext}
     <a
-      href="/learn/{upNext.id}"
+      href="/truco/learn/{upNext.id}"
       class="flex items-center justify-between gap-4 rounded-2xl bg-amber-400 px-5 py-4 text-amber-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-amber-300"
     >
       <span>
@@ -70,7 +70,11 @@
         <MenuList>
           {#each levels as level, i (level.id)}
             {@const done = progress.done[level.id]}
-            <MenuRow title={level.title[i18n.locale]} hint={hint(level)} href="/learn/{level.id}">
+            <MenuRow
+              title={level.title[i18n.locale]}
+              hint={hint(level)}
+              href="/truco/learn/{level.id}"
+            >
               {#snippet lead()}
                 <span
                   class="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-full text-sm font-black {done
@@ -101,9 +105,13 @@
     <MenuRow
       title={t("learn.assisted.title")}
       hint={t("learn.assisted.hint")}
-      href="/learn/asistido"
+      href="/truco/learn/asistido"
     />
-    <MenuRow title={t("learn.cheats.title")} hint={t("learn.cheats.intro")} href="/learn/machete" />
+    <MenuRow
+      title={t("learn.cheats.title")}
+      hint={t("learn.cheats.intro")}
+      href="/truco/learn/machete"
+    />
   </MenuList>
 
   {#if Object.keys(progress.done).length}
