@@ -292,6 +292,10 @@ class GameSession(TableGame):
 
     # --- the platform's hooks ---------------------------------------------------------
 
+    @property
+    def finished(self) -> bool:
+        return self.match.finished
+
     def _build_view(self, me: int | None, look: int | None, now: int) -> GameView:
         return build_view(self, me, look, now)
 

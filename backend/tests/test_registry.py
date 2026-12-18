@@ -18,6 +18,11 @@ from app.truco.config import GameConfig, RuleMode
 from tests.test_session import seats
 
 
+def create_game(config: GameConfig, seats: list) -> GameSession:
+    """A truco game stored by the registry, as the create route makes it."""
+    return registry.create(lambda game_id: GameSession(game_id, config, seats))
+
+
 def load(game_id: str) -> GameSession | None:
     """The game as stored (read only: nothing is dealt or saved)."""
     with Session(get_engine()) as db:
@@ -44,7 +49,7 @@ def into_a_mano(game_id: str, humans: int) -> list[str]:
 
 @pytest.mark.parametrize("mode", list(RuleMode))
 def test_a_game_goes_on_across_requests(data_dir, mode):
-    game = registry.create_game(GameConfig(mode=mode), seats(humans=6))
+    game = create_game(GameConfig(mode=mode), seats(humans=6))
     tokens = into_a_mano(game.id, 6)
     seat = load(game.id).match.hand.to_act
     before = registry.run(game.id, lambda g: g.view(tokens[seat]))
@@ -67,7 +72,7 @@ def test_an_unknown_game_is_not_found(data_dir):
 
 
 def test_a_refused_move_saves_nothing(data_dir):
-    game = registry.create_game(GameConfig(), seats())
+    game = create_game(GameConfig(), seats())
     revision = records()[game.id].revision
     with pytest.raises(Forbidden):
         registry.run(game.id, lambda g: g.act("bad token", None))
@@ -75,7 +80,7 @@ def test_a_refused_move_saves_nothing(data_dir):
 
 
 def test_a_save_that_lost_the_race_runs_again(data_dir):
-    game = registry.create_game(GameConfig(), seats(humans=2))
+    game = create_game(GameConfig(), seats(humans=2))
     calls = []
 
     def join(g: GameSession) -> str:
@@ -93,7 +98,7 @@ def test_a_save_that_lost_the_race_runs_again(data_dir):
 
 
 def test_a_table_that_keeps_changing_is_a_conflict(data_dir):
-    game = registry.create_game(GameConfig(), seats(humans=6))
+    game = create_game(GameConfig(), seats(humans=6))
 
     def busy(g: GameSession) -> None:
         free = next(i for i, s in enumerate(g.seats) if not s.joined)
@@ -105,7 +110,7 @@ def test_a_table_that_keeps_changing_is_a_conflict(data_dir):
 
 
 def test_a_request_after_the_wait_deals_and_saves(data_dir, monkeypatch):
-    game = registry.create_game(GameConfig(), seats())
+    game = create_game(GameConfig(), seats())
     registry.run(game.id, lambda g: g.join(0))
     deal_at = load(game.id).deal_at
     assert deal_at is not None
@@ -119,7 +124,7 @@ def test_a_request_after_the_wait_deals_and_saves(data_dir, monkeypatch):
 def test_presence_is_saved_only_once_it_moved_enough(data_dir, monkeypatch):
     now = [1_000_000]
     monkeypatch.setattr("app.games.platform.now_ms", lambda: now[0])
-    game = registry.create_game(GameConfig(), seats(humans=2))
+    game = create_game(GameConfig(), seats(humans=2))
     token = registry.run(game.id, lambda g: g.join(0))
     revision = records()[game.id].revision
     now[0] += registry.PRESENCE_SAVE_MS - 1
@@ -131,7 +136,7 @@ def test_presence_is_saved_only_once_it_moved_enough(data_dir, monkeypatch):
 
 
 def test_only_the_last_manos_steps_are_kept(data_dir):
-    game = registry.create_game(GameConfig(), seats())  # seat 0 human, bots elsewhere
+    game = create_game(GameConfig(), seats())  # seat 0 human, bots elsewhere
     token = registry.run(game.id, lambda g: g.join(0))
 
     def advance(g: GameSession) -> None:
@@ -156,7 +161,7 @@ def test_only_the_last_manos_steps_are_kept(data_dir):
 
 
 def test_a_row_that_no_longer_loads_is_dropped(data_dir):
-    game = registry.create_game(GameConfig(), seats())
+    game = create_game(GameConfig(), seats())
     with Session(get_engine()) as db:
         record = db.get(GameRecord, game.id)
         record.state = seal({"not": "a game"})
@@ -183,7 +188,7 @@ class Payload:
 
 
 def test_a_forged_game_row_is_never_unpickled(data_dir):
-    game = registry.create_game(GameConfig(), seats())
+    game = create_game(GameConfig(), seats())
     with Session(get_engine()) as db:
         record = db.get(GameRecord, game.id)
         record.state = pickle.dumps(Payload())
@@ -197,7 +202,7 @@ def test_a_forged_game_row_is_never_unpickled(data_dir):
 
 
 def test_a_forged_step_row_is_never_unpickled(data_dir):
-    game = registry.create_game(GameConfig(), seats())
+    game = create_game(GameConfig(), seats())
     registry.run(game.id, lambda g: g.join(0))
     [first, *_] = step_indexes(game.id)
     with Session(get_engine()) as db:
@@ -214,10 +219,10 @@ def test_a_forged_step_row_is_never_unpickled(data_dir):
 
 def test_no_game_starts_past_the_live_games_cap(data_dir, monkeypatch):
     monkeypatch.setattr(registry, "MAX_LIVE_GAMES", 2)
-    registry.create_game(GameConfig(), seats())
-    registry.create_game(GameConfig(), seats())
+    create_game(GameConfig(), seats())
+    create_game(GameConfig(), seats())
     with pytest.raises(registry.Full):
-        registry.create_game(GameConfig(), seats())
+        create_game(GameConfig(), seats())
 
 
 def age(game_id: str, seconds: float) -> None:
@@ -229,18 +234,18 @@ def age(game_id: str, seconds: float) -> None:
 
 
 def test_idle_and_finished_games_are_swept_with_their_steps(data_dir):
-    idle = registry.create_game(GameConfig(), seats())
+    idle = create_game(GameConfig(), seats())
     registry.run(idle.id, lambda g: g.join(0))
     assert step_indexes(idle.id)
-    over = registry.create_game(GameConfig(), seats())
+    over = create_game(GameConfig(), seats())
     registry.run(over.id, lambda g: (g.match.warn(1), g.match.warn(1), g._touch()))
-    live = registry.create_game(GameConfig(), seats())
+    live = create_game(GameConfig(), seats())
 
     age(idle.id, registry.IDLE_TTL_S + 1)
     age(over.id, registry.FINISHED_TTL_S + 1)
     age(live.id, registry.FINISHED_TTL_S + 1)  # not finished: not idle yet
     with capture_logs() as logs:
-        registry.create_game(GameConfig(), seats())  # creating a game sweeps
+        create_game(GameConfig(), seats())  # creating a game sweeps
     assert any(e["event"] == "game.swept" and e["count"] == 2 for e in logs)
     assert idle.id not in records() and over.id not in records() and live.id in records()
     assert step_indexes(idle.id) == []

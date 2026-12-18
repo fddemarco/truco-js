@@ -9,7 +9,7 @@ from app.db import get_session
 from app.games import registry, setup
 from app.games.characters import Character, Marker
 from app.games.examples import ACT_EXAMPLES, CREATE_EXAMPLES, JOIN_EXAMPLES, SENA_EXAMPLES
-from app.games.platform import Conflict, Forbidden, GameError, NotFound
+from app.games.platform import Conflict, Forbidden, GameError, NotFound, TableGame, as_kind
 from app.games.schemas import (
     ActRequest,
     BotMove,
@@ -51,9 +51,9 @@ def _saved_bot(session: Session) -> setup.SavedBotLookup:
     return lookup
 
 
-def _run[T](game_id: str, fn: Callable[[GameSession], T], since: int | None = None) -> T:
+def _run[T](game_id: str, fn: Callable[[TableGame], T], since: int | None = None) -> T:
     """Call into the game (loaded and saved by the registry), mapping its errors to HTTP
-    status codes."""
+    status codes. Seats, views and seat resets work on any game."""
     try:
         return registry.run(game_id, fn, since)
     except NotFound as e:
@@ -64,6 +64,11 @@ def _run[T](game_id: str, fn: Callable[[GameSession], T], since: int | None = No
         raise HTTPException(409, str(e)) from e
     except GameError as e:
         raise HTTPException(400, str(e)) from e
+
+
+def _truco[T](game_id: str, fn: Callable[[GameSession], T], since: int | None = None) -> T:
+    """`_run` for truco's own moves: another game's table is 404 here."""
+    return _run(game_id, lambda game: fn(as_kind(game, GameSession)), since)
 
 
 @router.get("/scoring", summary="Canto points (defaults)")
@@ -99,7 +104,10 @@ def new_game(
     try:
         seats = setup.seats(body, _saved_bot(session))
         config = setup.config(body)
-        game = registry.create_game(config, seats, setup.team_names(body), speed=body.speed)
+        names = setup.team_names(body)
+        game = registry.create(
+            lambda game_id: GameSession(game_id, config, seats, team_names=names, speed=body.speed)
+        )
     except registry.Full as e:
         raise HTTPException(503, str(e)) from e
     except GameError as e:
@@ -154,7 +162,7 @@ def act(
     `card`). The legal ones are the view's `actions`: send one as it is. Answers with the
     table after the move, and after the bots that play next."""
     action = to_action(body.action)
-    return _run(game_id, lambda game: game.act(token, action, body.look, body.since), body.since)
+    return _truco(game_id, lambda game: game.act(token, action, body.look, body.since), body.since)
 
 
 @router.post(
@@ -173,7 +181,7 @@ def sena(
     camera is on you sees it live in `senas`. A seña from outside the current duelo is
     interference (15.6). Strict games make señas with `POST /{game_id}/act` instead
     (`{"kind": "sena", "sena": "sena_01"}`)."""
-    return _run(
+    return _truco(
         game_id,
         lambda game: game.sena(
             token, body.sena, body.spot, body.duration_ms, body.target, body.look, body.since
@@ -186,7 +194,7 @@ def sena(
 def bot_state(game_id: str, token: SeatToken) -> BotState:
     """A client-side bot's seat: the mano so far in the sim's codes, for the host's browser
     that plays it (`frontend/src/lib/bots/`)."""
-    return _run(game_id, lambda game: game.bot_state(token))
+    return _truco(game_id, lambda game: game.bot_state(token))
 
 
 @router.get("/{game_id}/sim", summary="A seat's state in the sim's codes")
@@ -194,13 +202,13 @@ def seat_state(game_id: str, token: SeatToken) -> BotState:
     """What the caller's own seat knows of the mano, in the same shape and codes as
     `GET /{game_id}/bot`, for any seat of a strict pica-pica, parejas or redonda game (403
     otherwise). Assisted mode asks the champion bot what it would play from it."""
-    return _run(game_id, lambda game: game.seat_state(token))
+    return _truco(game_id, lambda game: game.seat_state(token))
 
 
 @router.post("/{game_id}/bot", summary="Client-side bot: move")
 def bot_act(game_id: str, body: BotMove, token: SeatToken) -> BotState:
     """A client-side bot's move, as a sim code."""
-    return _run(game_id, lambda game: game.bot_act(token, body.action))
+    return _truco(game_id, lambda game: game.bot_act(token, body.action))
 
 
 @router.post("/{game_id}/seats/{seat}/reset", summary="Free a seat (host only)")

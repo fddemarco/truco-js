@@ -48,6 +48,13 @@ def now_ms() -> int:
     return int(time.time() * 1000)
 
 
+def as_kind[G: "TableGame"](game: "TableGame", kind: type[G]) -> G:
+    """`game` as the game a route expects; a table of another game is not found there."""
+    if not isinstance(game, kind):
+        raise NotFound(f"not a {kind.game} game")
+    return game
+
+
 @dataclass
 class Seat:
     kind: Literal["human", "bot"]
@@ -116,6 +123,11 @@ class TableGame:
         self._step_events: list[EventView] = []  # since the last step
 
     # --- the game's hooks -------------------------------------------------------------
+
+    @property
+    def finished(self) -> bool:
+        """Whether the whole game is over (stored games are swept sooner then)."""
+        raise NotImplementedError
 
     def _can_deal(self) -> bool:
         """Whether the table is between hands and should deal the next one."""

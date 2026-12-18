@@ -2,7 +2,8 @@
 and saves it back (`run`), so any number of short-lived server instances (serverless) can
 serve the same table.
 
-- A game is a pickled `GameSession` in `GameRecord`; its steps are pickled one per row in
+- A game is a pickled `TableGame` (any game: truco's `GameSession`, ...) in `GameRecord`,
+  with its `game` kind; its steps are pickled one per row in
   `GameStep`, and a request loads only the ones its view can need (after `since`, or from
   the step before the current mano's deal).
 - Saves are optimistic: a save lands only on the `revision` it loaded. If another request
@@ -30,12 +31,9 @@ from sqlalchemy import and_, func, or_, update
 from sqlmodel import Session, col, delete, select
 
 from app.db import get_engine
-from app.games.platform import Conflict, GameError, NotFound, Seat, now_ms
-from app.games.schemas import GameSpeed
-from app.games.session import GameSession
+from app.games.platform import Conflict, GameError, NotFound, TableGame, now_ms
 from app.models import GameRecord, GameStep
 from app.signing import seal, unseal
-from app.truco.config import GameConfig
 
 log = structlog.get_logger("game")
 
@@ -52,7 +50,7 @@ class Full(GameError):
 
 @dataclass
 class _Loaded:
-    game: GameSession
+    game: TableGame
     revision: int
     version: int  # the game's, as loaded
     next_step: int  # steps from here on are new
@@ -71,14 +69,11 @@ class _Loaded:
         )
 
 
-def create_game(
-    config: GameConfig,
-    seats: list[Seat],
-    team_names: tuple[str, str] | None = None,
-    speed: GameSpeed = "normal",
-) -> GameSession:
+def create[G: TableGame](make: Callable[[str], G]) -> G:
+    """Store a new game: `make` builds it with the id given (any game). Sweeps idle games
+    first; raises `Full` past `MAX_LIVE_GAMES` unfinished ones."""
     sweep()
-    game = GameSession(secrets.token_urlsafe(6), config, seats, team_names=team_names, speed=speed)
+    game = make(secrets.token_urlsafe(6))
     with Session(get_engine()) as db:
         live = db.exec(
             select(func.count()).select_from(GameRecord).where(col(GameRecord.finished).is_(False))
@@ -92,14 +87,13 @@ def create_game(
         "game.created",
         game_id=game.id,
         game=str(game.game),
-        mode=str(config.mode),
-        humans=sum(s.kind == "human" for s in seats),
-        bots=sum(s.kind == "bot" for s in seats),
+        humans=sum(s.kind == "human" for s in game.seats),
+        bots=sum(s.kind == "bot" for s in game.seats),
     )
     return game
 
 
-def run[T](game_id: str, fn: Callable[[GameSession], T], since: int | None = None) -> T:
+def run[T](game_id: str, fn: Callable[[TableGame], T], since: int | None = None) -> T:
     """Load the game (with the steps after `since`), deal if its wait is over, call `fn` and
     save what changed. Raises `NotFound`, `fn`'s errors, or `Conflict` if the table kept
     changing under this request."""
@@ -129,7 +123,7 @@ def _load(db: Session, game_id: str, since: int | None) -> _Loaded | None:
         return None
     try:
         game = unseal(record.state)
-        if not isinstance(game, GameSession):
+        if not isinstance(game, TableGame):
             raise TypeError(type(game).__name__)
         if since is not None:
             first = since + 1
@@ -164,7 +158,7 @@ def _save(db: Session, loaded: _Loaded) -> bool:
     with game.lock:
         state = seal(game)
         steps = [s for s in game.steps if s.index >= loaded.next_step]
-        finished = game.match.finished
+        finished = game.finished
         keep_from = game.previous_deal_step
     saved = db.exec(
         update(GameRecord)
