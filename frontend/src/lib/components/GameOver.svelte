@@ -121,12 +121,12 @@
 
     <nav class="flex flex-wrap justify-center gap-2">
       <a
-        href="/play"
+        href="/truco/play"
         class="rounded-xl bg-amber-400 px-5 py-2 font-black text-amber-950 shadow hover:bg-amber-300"
         onclick={leave}>{t("end.newGame")}</a
       >
       <a
-        href="/"
+        href="/truco"
         class="rounded-xl bg-white/15 px-5 py-2 font-bold hover:bg-white/25"
         onclick={leave}>{t("end.home")}</a
       >

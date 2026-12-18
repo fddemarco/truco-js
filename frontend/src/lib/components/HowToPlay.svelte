@@ -82,6 +82,6 @@
 
   <p class="text-slate-600">
     {t("howto.more")}
-    <a class="font-semibold text-indigo-700 underline" href="/rules">{t("nav.rules")}</a>
+    <a class="font-semibold text-indigo-700 underline" href="/truco/rules">{t("nav.rules")}</a>
   </p>
 </div>

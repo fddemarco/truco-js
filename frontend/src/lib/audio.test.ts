@@ -44,8 +44,8 @@ describe("audio", () => {
 
   it("plays the menus', the settings' or the table's music by page", () => {
     expect(playlistFor("/")).toBe("menu");
-    expect(playlistFor("/play")).toBe("menu"); // setting up a game
-    expect(playlistFor("/rules/teams")).toBe("menu");
+    expect(playlistFor("/truco/play")).toBe("menu"); // setting up a game
+    expect(playlistFor("/truco/rules/teams")).toBe("menu");
     expect(playlistFor("/settings")).toBe("settings");
     expect(playlistFor("/play/abc123")).toBe("game");
   });

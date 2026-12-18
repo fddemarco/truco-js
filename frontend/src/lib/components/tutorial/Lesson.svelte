@@ -175,7 +175,7 @@
 <section class="theme-table table-panel mx-auto max-w-3xl space-y-4 rounded-2xl p-4 sm:p-6">
   <header class="space-y-2">
     <div class="flex items-center justify-between gap-3 text-xs font-semibold text-amber-100/70">
-      <a href="/learn" class="rounded px-1 hover:text-amber-50">← {t("learn.backToPath")}</a>
+      <a href="/truco/learn" class="rounded px-1 hover:text-amber-50">← {t("learn.backToPath")}</a>
       <span class="flex items-center gap-3">
         <button
           type="button"
@@ -230,9 +230,9 @@
           {t("learn.practice")}
         </button>
         {#if next}
-          <a class="btn" href="/learn/{next.id}">{t("learn.nextLevel")}</a>
+          <a class="btn" href="/truco/learn/{next.id}">{t("learn.nextLevel")}</a>
         {:else}
-          <a class="btn" href="/learn">{t("learn.backToPath")}</a>
+          <a class="btn" href="/truco/learn">{t("learn.backToPath")}</a>
         {/if}
         <button type="button" class="btn" onclick={restart}>{t("learn.replay")}</button>
       </div>

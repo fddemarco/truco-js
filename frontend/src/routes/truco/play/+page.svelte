@@ -67,7 +67,7 @@
   }
   function close() {
     if (opened) history.back();
-    else goto("/play", { replaceState: true });
+    else goto("/truco/play", { replaceState: true });
     opened = false;
   }
 
@@ -683,12 +683,7 @@
       >
     </div>
   {:else}
-    <PageHeader
-      title={t("play.title")}
-      intro={t("play.intro")}
-      back="/"
-      backLabel={t("nav.home")}
-    />
+    <PageHeader title={t("play.title")} intro={t("play.intro")} back="/truco" backLabel="Truco" />
 
     <fieldset>
       <legend class="mb-2 text-sm font-semibold">{t("play.format")}</legend>

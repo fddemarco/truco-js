@@ -15,7 +15,8 @@
 
   let { children } = $props();
 
-  const home = $derived(page.url.pathname === "/");
+  // The hub (/) and each game's home have their own menu and profile corner.
+  const home = $derived(page.url.pathname === "/" || page.url.pathname === "/truco");
   // At the table its own menu has settings and leaving: no corner links that drop the game.
   const atTable = $derived(page.url.pathname.startsWith("/play/"));
 
@@ -94,7 +95,7 @@
       aria-label={t("nav.menu")}
     >
       {@render icon(
-        "/rules",
+        "/truco/rules",
         t("nav.rules"),
         '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
       )}

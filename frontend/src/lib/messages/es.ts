@@ -698,6 +698,15 @@ export const es = {
   "party.event.missed": "{who} desafía a {target}: no era falsa (+{n} para el rival)",
   "party.event.trucha": "La carta de {who} era trucha: {card}",
   "party.event.oculta": "Se da vuelta la carta oculta de {who}: {card}",
+  "hub.title": "¿A qué jugamos?",
+  "hub.intro": "Juegos de cartas con la baraja española, contra bots o con amigos.",
+  "hub.group.cartas": "Juegos de cartas",
+  "hub.players": "{min} a {max} jugadores",
+  "hub.truco": "Con señas, envido y el reglamento Se Pica TSA.",
+  "hub.escoba": "Sumá 15 con la mesa y barré todo de una.",
+  "hub.chinchon": "Armá escaleras y grupos, y cortá con poco en la mano.",
+  "hub.chancho": "Pasá una carta y, con cuatro iguales, ¡chancho va!",
+  "hub.back": "Juegos",
 };
 
 export type MessageKey = keyof typeof es;

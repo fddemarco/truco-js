@@ -42,7 +42,12 @@
         />
       {/each}
       {#if group.title === "settings.group.help"}
-        <MenuRow title={t("nav.rules")} hint={t("home.rulesHint")} icon="book" href="/rules" />
+        <MenuRow
+          title={t("nav.rules")}
+          hint={t("home.rulesHint")}
+          icon="book"
+          href="/truco/rules"
+        />
       {/if}
     </MenuList>
   {/each}

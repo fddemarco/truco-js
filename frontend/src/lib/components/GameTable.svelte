@@ -1154,7 +1154,7 @@
           >
         {/each}
         <a
-          href="/"
+          href="/truco"
           class="px-4 py-3 text-left text-base font-semibold text-rose-200 active:bg-white/15"
           role="menuitem"
           onclick={leaveTable}>{t("game.leave")}</a
@@ -1472,7 +1472,7 @@
           {/each}
           <!-- the game goes on without this device; the link brings it back -->
           <a
-            href="/"
+            href="/truco"
             class="flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm font-semibold text-rose-200 hover:bg-white/15"
             onclick={leaveTable}
           >

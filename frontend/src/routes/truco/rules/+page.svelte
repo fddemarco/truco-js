@@ -10,7 +10,7 @@
     {#each SECTIONS as section (section.slug)}
       <li>
         <a
-          href="/rules/{section.slug}"
+          href="/truco/rules/{section.slug}"
           class="block rounded-md border border-slate-200 p-3 hover:border-indigo-300 hover:bg-indigo-50"
         >
           <span class="font-medium">{section.title[i18n.locale]}</span>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import HomeMenu from "$lib/components/HomeMenu.svelte";
+  import GamesHub from "$lib/components/GamesHub.svelte";
 </script>
 
-<HomeMenu />
+<GamesHub />
