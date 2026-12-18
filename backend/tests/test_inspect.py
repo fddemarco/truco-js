@@ -82,3 +82,35 @@ def test_an_online_report_falls_back_to_the_last_view(tmp_path, monkeypatch, cap
     assert inspect.load(report) is None
     assert inspect.main([str(tmp_path / "online.json")]) == 0
     assert "last view drawn" in capsys.readouterr().out
+
+
+def test_any_table_game_describes_itself_for_a_report(capsys):
+    """The reader works for every game: the platform's summary (seats, clock, events) unless
+    the game adds its own."""
+    from tests.test_platform import Count, bot, human
+
+    game = Count([human(), bot()])
+    text = inspect.summary(game)
+    assert text.startswith(f"game {game.id} (truco): 2 seats, version")
+    assert "  seat 1 " in text and "[bot]" in text
+    assert "last events:" in text
+
+
+def test_an_online_report_of_another_game_prints_its_own_fields(tmp_path, capsys):
+    view = {
+        "id": "g1",
+        "game": "escoba",
+        "version": 4,
+        "score": [3, 1],
+        "to_act": 1,
+        "me": 0,
+        "seats": [{"seat": 0, "name": "Ana", "kind": "human"}],
+        "table_cards": [{"number": 7, "suit": "oro"}],
+    }
+    report = {"at": "t", "url": "u", "game_id": "g1", "saved": None, "view": view, "logs": []}
+    (tmp_path / "r.json").write_text(json.dumps(report))
+    assert inspect.main([str(tmp_path / "r.json")]) == 0
+    out = capsys.readouterr().out
+    assert "game g1 (escoba, last view drawn, version 4)" in out
+    assert "seat 0 Ana [human]" in out
+    assert 'table_cards [{"number": 7, "suit": "oro"}]' in out

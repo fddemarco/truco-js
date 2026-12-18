@@ -1,5 +1,6 @@
 /**
- * A bug report of the game on screen, enough to work out its state later: this tab's log
+ * A bug report of the game on screen, for any table game (TableShell records the view it
+ * draws), enough to work out its state later: this tab's log
  * (with the offline engine's lines: every deal, move, reveal and result), the last view the
  * table drew, and, for an offline game, the whole game as this browser saved it (the worker's
  * pickle), which `uv run python -m app.games.inspect <report.json>` loads back in the backend
@@ -8,9 +9,9 @@
  * `window.__trucoReport()` in the devtools returns it and downloads it; the table menu's
  * "Informe de depuración" downloads it too (phones have no console).
  */
-import type { GameView } from "$lib/api/client";
 import { log, type Entry } from "$lib/log";
 import { isLocalGame, savedLocalGame } from "$lib/local/server";
+import type { TableView } from "./types";
 
 export interface DebugReport {
   kind: "truco-debug-report";
@@ -20,16 +21,16 @@ export interface DebugReport {
   user_agent: string;
   game_id: string | null;
   seat: number | null;
-  view: GameView | null;
+  view: TableView | null;
   /** An offline game as saved in localStorage (base64 pickle), else null. */
   saved: string | null;
   logs: Entry[];
 }
 
-let current: { view: GameView; seat: number | null } | null = null;
+let current: { view: TableView; seat: number | null } | null = null;
 
-/** The table keeps this up to date, so a report has the last view it drew. */
-export function setReportView(view: GameView | null, seat: number | null = null) {
+/** The table shell keeps this up to date, so a report has the last view it drew. */
+export function setReportView(view: TableView | null, seat: number | null = null) {
   current = view ? { view, seat } : null;
   log.context = view ? { game_id: view.id, seat } : {};
 }

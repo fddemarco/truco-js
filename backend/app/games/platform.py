@@ -130,6 +130,21 @@ class TableGame[V: TableView]:
         """Whether the whole game is over (stored games are swept sooner then)."""
         raise NotImplementedError
 
+    def describe(self) -> str:
+        """The state, readable, for a bug report (`python -m app.games.inspect`): the seats,
+        the clock and the last events. A game adds what decides its next move."""
+        out = [
+            f"game {self.id} ({self.game}): {len(self.seats)} seats, version {self.version}, "
+            f"deal_at {self.deal_at}, finished: {self.finished}",
+        ]
+        for i, s in enumerate(self.seats):
+            out.append(f"  seat {i} {s.name} [{s.kind}]")
+        out.append("last events:")
+        for e in self.events[-15:]:
+            fields = {k: v for k, v in e.model_dump(mode="json").items() if v is not None}
+            out.append(f"  {fields}")
+        return "\n".join(out)
+
     def _can_deal(self) -> bool:
         """Whether the table is between hands and should deal the next one."""
         raise NotImplementedError

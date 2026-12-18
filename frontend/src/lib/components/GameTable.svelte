@@ -41,7 +41,7 @@
     tableColumns,
   } from "$lib/game";
   import { t } from "$lib/i18n.svelte";
-  import { downloadReport, setReportView } from "$lib/debugReport";
+  import { downloadReport } from "$lib/table/debugReport";
   import { actionForKey, commandForCode, senaForCode } from "$lib/keys";
   import { playedCardSize } from "$lib/playedCards";
   import { bindings, profile, speedFor } from "$lib/profile.svelte";
@@ -180,9 +180,6 @@
     !busy && view.me !== null && view.to_act === view.me && view.actions.length > 0,
   );
   let hadMove = false;
-  // A bug report (table menu, `window.__trucoReport()`) has the last view drawn.
-  $effect(() => setReportView(view, viewer));
-  $effect(() => () => setReportView(null));
 
   $effect(() => {
     if (myMove && !hadMove) play("turn");
