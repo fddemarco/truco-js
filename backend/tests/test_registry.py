@@ -126,13 +126,59 @@ def test_presence_is_saved_only_once_it_moved_enough(data_dir, monkeypatch):
     monkeypatch.setattr("app.games.platform.now_ms", lambda: now[0])
     game = create_game(GameConfig(), seats(humans=2))
     token = registry.run(game.id, lambda g: g.join(0))
-    revision = records()[game.id].revision
+    joined = load(game.id).seats[0].last_seen_ms
     now[0] += registry.PRESENCE_SAVE_MS - 1
     registry.run(game.id, lambda g: g.view(token))
-    assert records()[game.id].revision == revision
+    assert load(game.id).seats[0].last_seen_ms == joined
     now[0] += 1
     registry.run(game.id, lambda g: g.view(token))
-    assert records()[game.id].revision == revision + 1
+    assert load(game.id).seats[0].last_seen_ms == now[0]
+
+
+def test_a_poll_stamping_presence_never_makes_a_move_run_again(data_dir, monkeypatch):
+    # Every player's poll stamps their seat every few seconds. A move being saved at that
+    # moment used to lose the race and run again from scratch: seconds of lag at the table.
+    now = [1_000_000]
+    monkeypatch.setattr("app.games.platform.now_ms", lambda: now[0])
+    monkeypatch.setattr(registry, "now_ms", lambda: now[0])
+    game = create_game(GameConfig(), seats(humans=2))
+    tokens = into_a_mano(game.id, humans=2)  # nothing to deal for a while
+    now[0] += registry.PRESENCE_SAVE_MS
+    calls = []
+
+    def join_in_the_middle_of_a_poll(g: GameSession) -> None:
+        calls.append(g.version)
+        if len(calls) == 1:  # seat 1's poll stamps its presence meanwhile
+            registry.run(game.id, lambda other: other.view(tokens[1]))
+        g._touch()  # a move: the game changed
+
+    with capture_logs() as logs:
+        registry.run(game.id, join_in_the_middle_of_a_poll)
+    assert len(calls) == 1
+    assert not any(e["event"] == "game.save_conflict" for e in logs)
+
+
+def test_a_presence_stamp_that_lost_to_a_move_is_dropped_not_retried(data_dir, monkeypatch):
+    now = [1_000_000]
+    monkeypatch.setattr("app.games.platform.now_ms", lambda: now[0])
+    monkeypatch.setattr(registry, "now_ms", lambda: now[0])
+    game = create_game(GameConfig(), seats(humans=2))
+    tokens = into_a_mano(game.id, humans=2)  # nothing to deal for a while
+    now[0] += registry.PRESENCE_SAVE_MS
+    version = load(game.id).version
+    calls = []
+
+    def poll_while_a_move_lands(g: GameSession) -> None:
+        calls.append(g.version)
+        if len(calls) == 1:
+            registry.run(game.id, lambda other: other._touch())  # a move saved meanwhile
+        g.view(tokens[0])
+
+    with capture_logs() as logs:
+        registry.run(game.id, poll_while_a_move_lands)
+    assert len(calls) == 1  # the poll answered once
+    assert not any(e["event"] == "game.save_conflict" for e in logs)
+    assert load(game.id).version == version + 1  # the move was kept
 
 
 def test_only_the_last_manos_steps_are_kept(data_dir):

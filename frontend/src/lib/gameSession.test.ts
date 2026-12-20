@@ -11,6 +11,7 @@ vi.mock("$lib/audio.svelte", () => ({ play: vi.fn(), sfxFor: () => null }));
 
 const { TrucoSession: TableSession, POLL_MS, DEAL_LAG_MS } = await import("./gameSession.svelte");
 const { loadTokens, saveToken } = await import("./table/storage");
+const { POLL_STUCK_MS } = await import("./table/session.svelte");
 
 function view(over: Partial<GameView> = {}): GameView {
   return {
@@ -89,6 +90,22 @@ describe("TableSession transport", () => {
     await vi.advanceTimersByTimeAsync(POLL_MS * 3);
     expect(GET).toHaveBeenCalledTimes(4);
     Object.defineProperty(document, "hidden", { value: false, configurable: true });
+    stop();
+  });
+
+  it("sends one poll at a time, unless the last one seems lost", async () => {
+    vi.useFakeTimers();
+    let answer: (v: unknown) => void = () => {};
+    GET.mockImplementation(() => new Promise((r) => (answer = r)));
+    const game = new TableSession("g1", () => {});
+    const stop = game.start(); // the first look at the table goes out at once
+    await vi.advanceTimersByTimeAsync(POLL_MS * 3); // a slow answer: no polls pile up
+    expect(GET).toHaveBeenCalledTimes(1);
+    answer(ok(view()));
+    await vi.advanceTimersByTimeAsync(POLL_MS);
+    expect(GET).toHaveBeenCalledTimes(2); // answered: polling goes on
+    await vi.advanceTimersByTimeAsync(POLL_STUCK_MS + POLL_MS);
+    expect(GET).toHaveBeenCalledTimes(3); // that one never came back: try again
     stop();
   });
 

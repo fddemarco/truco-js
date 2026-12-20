@@ -1,9 +1,11 @@
 import sqlite3
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app import db
 from app.config import get_settings
+from tests.conftest import TEST_DATABASE_URL
 
 
 def test_an_old_database_gets_the_new_nullable_columns(tmp_path, monkeypatch):
@@ -86,3 +88,33 @@ def test_the_local_engine_migrates_its_database_on_first_use(data_dir):
     tables = set(inspect(db.get_engine()).get_table_names())
     assert {"botconfig", "gamerecord", "gamestep", "alembic_version"} <= tables
     assert db.current_revision(db.get_engine()) == db._head()
+
+
+@pytest.mark.skipif(not TEST_DATABASE_URL, reason="Postgres only (TEST_DATABASE_URL)")
+def test_postgres_connections_outlive_a_request(data_dir):
+    # A new connection to Neon is TCP, TLS and the password exchange: most of a poll's round
+    # trips. A warm instance keeps one for the next request instead.
+    from sqlmodel import Session, text
+
+    engine = db.get_engine()
+    seen = []
+    for _ in range(3):
+        with Session(engine) as session:
+            session.exec(text("SELECT 1"))  # type: ignore[call-overload]
+            seen.append(session.connection().connection.dbapi_connection)
+    assert seen[0] is seen[1] is seen[2]
+
+
+@pytest.mark.skipif(not TEST_DATABASE_URL, reason="Postgres only (TEST_DATABASE_URL)")
+def test_a_connection_that_died_while_the_instance_slept_is_replaced(data_dir):
+    from sqlmodel import Session, text
+
+    engine = db.get_engine()
+    with Session(engine) as session:
+        pid = session.exec(text("SELECT pg_backend_pid()")).one()  # type: ignore[call-overload]
+    admin = db.make_engine()  # the server (or the pooler) drops it meanwhile
+    with admin.connect() as conn:
+        conn.execute(text("SELECT pg_terminate_backend(:pid)"), {"pid": pid[0]})
+    admin.dispose()
+    with Session(engine) as session:
+        assert session.exec(text("SELECT 1")).one()[0] == 1  # type: ignore[call-overload]
