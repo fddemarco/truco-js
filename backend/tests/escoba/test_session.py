@@ -6,7 +6,7 @@ import random
 
 import pytest
 
-from app.escoba.bots import Level
+from app.escoba.bots import EscobaLevel
 from app.escoba.game import Config, EscobaFormat
 from app.games.characters import Character
 from app.games.escoba.schemas import EscobaCardIn, EscobaCreate, EscobaSeatSetup, EscobaView
@@ -21,7 +21,7 @@ def table(fmt: EscobaFormat, humans: int = 1, target: int = 15, seed: int = 1) -
     out = [
         Seat("human", f"H{i}", CHARACTERS[i])
         if i < humans
-        else Seat("bot", f"B{i}", CHARACTERS[i], Level.NORMAL)
+        else Seat("bot", f"B{i}", CHARACTERS[i], EscobaLevel.NORMAL)
         for i in range(config.players)
     ]
     return EscobaSession("e1", config, out, rng=random.Random(seed), speed="instant")
@@ -181,12 +181,12 @@ def test_seats_from_a_create_request():
         format=EscobaFormat.MANO_A_MANO,
         seats=[
             EscobaSeatSetup(kind="human", name=" Ana "),
-            EscobaSeatSetup(kind="bot", level=Level.DIFICIL),
+            EscobaSeatSetup(kind="bot", level=EscobaLevel.DIFICIL),
         ],
     )
     human, bot = seats(body)
     assert human.name == "Ana" and human.kind == "human"
-    assert bot.kind == "bot" and bot.bot == Level.DIFICIL and bot.character != human.character
+    assert bot.kind == "bot" and bot.bot == EscobaLevel.DIFICIL and bot.character != human.character
     with pytest.raises(GameError, match="needs 2 seats"):
         seats(body.model_copy(update={"seats": body.seats * 2}))
 

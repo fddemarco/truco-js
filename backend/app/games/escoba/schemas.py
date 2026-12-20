@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from app.escoba.bots import Level
+from app.escoba.bots import EscobaLevel
 from app.escoba.game import EscobaFormat
 from app.games.characters import Character, Marker
 from app.games.table_schemas import (
@@ -23,7 +23,7 @@ class EscobaSeatSetup(BaseModel):
     kind: Literal["human", "bot"]
     name: str = Field("", max_length=40)
     character: Character | None = None  # default: one free
-    level: Level = Level.NORMAL  # a bot's
+    level: EscobaLevel = EscobaLevel.NORMAL  # a bot's
     marker: Marker | None = None  # a bot's badge
 
 

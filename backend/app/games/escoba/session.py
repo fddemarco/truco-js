@@ -1,6 +1,6 @@
 """An escoba partida at the table: `app.escoba`'s `Partida` played by the platform's seats.
 
-Every human seat holds a token; server bots (a `Level` each) play as soon as it is their
+Every human seat holds a token; server bots (a `EscobaLevel` each) play as soon as it is their
 turn. A hand ends with its count (E8), added to the score at once; the table deals the next
 one by itself after a wait (`deal_at`), long enough to read the count. Rules cited as (E5.2)
 are in `docs/reglamento-escoba-15.md`.
@@ -11,7 +11,7 @@ import random
 import structlog
 
 from app.cards import Suit
-from app.escoba.bots import Level, choose
+from app.escoba.bots import EscobaLevel, choose
 from app.escoba.cards import SIETE_DE_ORO, Card, setenta
 from app.escoba.game import Config, EscobaError, Event, Hand, Move, Partida
 from app.games.characters import CHARACTER_NAMES, assign_characters
@@ -97,7 +97,7 @@ class EscobaSession(TableGame[EscobaView]):
             raise GameError(f"this partida needs {config.players} seats")
         if any(s.client_bot for s in seats):
             raise GameError("escoba has no client-side bots")
-        if any(s.kind == "bot" and not isinstance(s.bot, Level) for s in seats):
+        if any(s.kind == "bot" and not isinstance(s.bot, EscobaLevel) for s in seats):
             raise GameError("every escoba bot needs its level")
         super().__init__(game_id, seats, speed)
         self.config = config

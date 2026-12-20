@@ -16,7 +16,7 @@ from app.escoba.cards import SIETE_DE_ORO, Card, value
 from app.escoba.game import FIFTEEN, Hand, Move
 
 
-class Level(StrEnum):
+class EscobaLevel(StrEnum):
     FACIL = "facil"
     NORMAL = "normal"
     DIFICIL = "dificil"
@@ -62,13 +62,13 @@ def _score(hand: Hand, move: Move, careful: bool) -> float:
     return score
 
 
-def choose(hand: Hand, seat: int, level: Level, rng: random.Random) -> Move:
+def choose(hand: Hand, seat: int, level: EscobaLevel, rng: random.Random) -> Move:
     """The bot's move for `seat`, always one of `hand.legal(seat)`."""
     legal = hand.legal(seat)
     if not legal:
         raise ValueError(f"seat {seat} has no move")
-    if level == Level.FACIL:
+    if level == EscobaLevel.FACIL:
         return rng.choice(legal)
-    careful = level == Level.DIFICIL
+    careful = level == EscobaLevel.DIFICIL
     best = max(_score(hand, m, careful) for m in legal)
     return rng.choice([m for m in legal if _score(hand, m, careful) == best])

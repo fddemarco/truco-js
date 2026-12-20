@@ -874,6 +874,11 @@ export interface components {
      * @enum {string}
      */
     EscobaFormat: "parejas" | "mano_a_mano" | "tres" | "cuatro";
+    /**
+     * EscobaLevel
+     * @enum {string}
+     */
+    EscobaLevel: "facil" | "normal" | "dificil";
     /** EscobaMoveView */
     EscobaMoveView: {
       card: components["schemas"]["CardModel-Output"];
@@ -911,7 +916,7 @@ export interface components {
       name?: string;
       character?: components["schemas"]["Character"] | null;
       /** @default normal */
-      level?: components["schemas"]["Level"];
+      level?: components["schemas"]["EscobaLevel"];
       marker?: components["schemas"]["Marker"] | null;
     };
     /** EscobaSeatView */
@@ -1329,11 +1334,6 @@ export interface components {
       /** Token */
       token: string;
     };
-    /**
-     * Level
-     * @enum {string}
-     */
-    Level: "facil" | "normal" | "dificil";
     /**
      * Marker
      * @description Badges worn over a bot's picture to tell bots apart (the frontend draws them:
