@@ -8,7 +8,7 @@
 
 <div class="flex flex-col gap-6 md:flex-row">
   <aside class="md:w-60 md:shrink-0">
-    <h2 class="mb-2 text-xs font-semibold tracking-wide text-slate-500 uppercase">
+    <h2 class="mb-2 text-xs font-semibold tracking-wide text-slate-600 uppercase">
       {t("rules.contents")}
     </h2>
     <ol class="space-y-1 text-sm">

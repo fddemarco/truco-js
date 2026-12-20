@@ -66,7 +66,7 @@
         <h2 class="text-sm font-black tracking-wider text-slate-700 uppercase">
           {t(`learn.tier.${tier}` as MessageKey)}
         </h2>
-        <p class="mb-2 text-xs text-slate-500">{t(`learn.tier.${tier}.intro` as MessageKey)}</p>
+        <p class="mb-2 text-xs text-slate-600">{t(`learn.tier.${tier}.intro` as MessageKey)}</p>
         <MenuList>
           {#each levels as level, i (level.id)}
             {@const done = progress.done[level.id]}
@@ -116,7 +116,7 @@
 
   {#if Object.keys(progress.done).length}
     <div class="text-right">
-      <button type="button" class="text-xs text-slate-500 underline" onclick={resetProgress}>
+      <button type="button" class="text-xs text-slate-600 underline" onclick={resetProgress}>
         {t("learn.reset")}
       </button>
     </div>

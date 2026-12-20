@@ -14,7 +14,7 @@
           class="block rounded-md border border-slate-200 p-3 hover:border-indigo-300 hover:bg-indigo-50"
         >
           <span class="font-medium">{section.title[i18n.locale]}</span>
-          <span class="block text-xs text-slate-500">
+          <span class="block text-xs text-slate-600">
             {t("rules.chapters")}
             {section.chapters}
           </span>
@@ -22,5 +22,5 @@
       </li>
     {/each}
   </ol>
-  <p class="mt-4 text-xs text-slate-500">{t("rules.source")}</p>
+  <p class="mt-4 text-xs text-slate-600">{t("rules.source")}</p>
 </section>

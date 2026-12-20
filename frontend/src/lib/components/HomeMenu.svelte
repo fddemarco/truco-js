@@ -6,6 +6,7 @@
   import MenuList from "./MenuList.svelte";
   import MenuRow from "./MenuRow.svelte";
   import ProfileChip from "./ProfileChip.svelte";
+  import ScreenButton from "./ScreenButton.svelte";
 
   // Truco's home (/truco): one main action (Jugar), then a short list (learn, reglamento, settings),
   // and the player's own profile in the corner. Everything else is one level down. The banner
@@ -16,11 +17,16 @@
 <section
   class="hero relative mx-auto max-w-5xl overflow-hidden rounded-2xl px-5 pt-20 pb-8 shadow-xl sm:px-10 lg:flex lg:min-h-[min(36rem,calc(100dvh-6rem))] lg:items-center lg:py-16 lg:pr-0 lg:pl-[14%]"
 >
-  <a
-    href="/"
-    class="absolute top-4 left-4 z-10 flex min-h-10 items-center gap-1 rounded-full bg-slate-950/45 py-1 pr-4 pl-2 text-sm font-semibold text-white backdrop-blur hover:bg-slate-950/65"
-    ><Icon name="chevronLeft" class="h-4 w-4" />{t("hub.back")}</a
-  >
+  <div class="absolute top-4 left-4 z-10 flex gap-2">
+    <a
+      href="/"
+      class="flex min-h-10 items-center gap-1 rounded-full bg-slate-950/45 py-1 pr-4 pl-2 text-sm font-semibold text-white backdrop-blur hover:bg-slate-950/65"
+      ><Icon name="chevronLeft" class="h-4 w-4" />{t("hub.back")}</a
+    >
+    <ScreenButton
+      class="rounded-full bg-slate-950/45 p-2.5 text-white backdrop-blur hover:bg-slate-950/65"
+    />
+  </div>
   <ProfileChip />
 
   <div class="mx-auto flex max-w-md flex-col lg:mx-0 lg:w-[40%]">
@@ -32,7 +38,9 @@
         height="72"
         class="h-16 w-auto rounded-lg bg-white/90 px-3 py-1 shadow sm:h-20"
       />
-      <p class="mt-3 font-medium text-amber-950/80">{t("home.tagline")}</p>
+      <p class="mt-3 rounded-lg bg-[#f7efdc] px-3 py-1 font-medium text-amber-950 shadow-sm">
+        {t("home.tagline")}
+      </p>
     </div>
 
     <a
@@ -46,7 +54,7 @@
       </span>
       <span class="text-left">
         <span class="block text-2xl font-black">{t("home.play")}</span>
-        <span class="block text-sm text-amber-900">{t("home.playHint")}</span>
+        <span class="block text-sm font-medium text-amber-950">{t("home.playHint")}</span>
       </span>
     </a>
 
