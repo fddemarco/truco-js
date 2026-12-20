@@ -31,12 +31,12 @@ The table is a stack of layers. Each layer is positioned over the whole scene
 (`position: absolute; inset: 0`) and has its own z-index. A layer never makes room for the
 one above it.
 
-| Layer                   | What is in it                                                                                                                                                                                          | z-index                           |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------- |
-| Board (`.layer-board`)  | the felt, the seats, the played cards and the mazo, cards in flight, banners and the deal countdown                                                                                                    | `--z-board` (0)                   |
-| Controls (`.layer-hud`) | desktop: the rail (Jugadas, ☰, scoreboard, Modo Fiesta, prompt) and the dock (TableInputs, the señas bar, the hand, the action panel). Phone: the top bar, the mano strip, the dock, voice and camera | `--z-hud` (10)                    |
-| Panels                  | the menus and the move log (desktop, hanging from the rail), the phone's sheets and their backdrop (inside the controls layer, above its other parts)                                                  | higher, inside the controls layer |
-| Takeovers               | PartyReveal, GameOver, the phone's turn-upright notice; GameSettings and Modo Fiesta's dialogs (fixed, above the scene)                                                                                | 50 and up                         |
+| Layer                   | What is in it                                                                                                                                                                                                    | z-index                           |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| Board (`.layer-board`)  | the felt, the seats, the played cards and the mazo, cards in flight, banners and the deal countdown                                                                                                              | `--z-board` (0)                   |
+| Controls (`.layer-hud`) | desktop: the rail (☰, scoreboard, Modo Fiesta, prompt), Jugadas top right and the dock (TableInputs, the señas bar, the hand, the action panel). Phone: the top bar, the mano strip, the dock, voice and camera | `--z-hud` (10)                    |
+| Panels                  | the menus and the move log (desktop, hanging from the rail), the phone's sheets and their backdrop (inside the controls layer, above its other parts)                                                            | higher, inside the controls layer |
+| Takeovers               | PartyReveal, GameOver, the phone's turn-upright notice; GameSettings and Modo Fiesta's dialogs (fixed, above the scene)                                                                                          | 50 and up                         |
 
 Rules:
 
@@ -175,8 +175,10 @@ the bottom right on a computer and along the bottom on a phone:
 - **No full screen of the app's own on a computer.** The browser's F11 is the only one. On
   a phone, the installed app opens full screen from its icon, and a full-screen button sits
   in the homes' corners and the table menu (not on iPhones, which refuse it).
-- **The table's own menu** (☰, hover on a computer, tap on a phone) has how to play,
-  settings and leaving. Jugadas opens the move log (hover on a computer).
+- **The same two corners on every device:** the menu (☰, a hamburger) top left, with how to
+  play, settings and leaving; Jugadas (a book, the mano's ledger) top right, with the move
+  log. Icons only, named on hover and for screen readers. They open on hover on a computer
+  and on a tap on a phone.
 - **In-game settings** never include bots, the profile or scoring: those are set before a
   game.
 - **Menus use progressive disclosure:** the main choice and sensible defaults first, detail

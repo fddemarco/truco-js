@@ -127,6 +127,9 @@
   // The end of the partido: once the last move has played out.
   const gameOver = $derived(!!view.result && !busy);
 
+  // The moves: a book (the mano's ledger), top right on both layouts, the menu top left.
+  const MOVES_ICON =
+    '<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>';
   // The moves: shown while the pointer is over their button or the panel, never by a click.
   let logOpen = $state(false);
 
@@ -985,11 +988,7 @@
             aria-expanded={sheet === "moves"}
             onclick={() => (sheet = sheet === "moves" ? null : "moves")}
           >
-            {@render glyph(
-              sheet === "moves"
-                ? '<path d="M6 6l12 12M18 6L6 18"/>'
-                : '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
-            )}
+            {@render glyph(sheet === "moves" ? '<path d="M6 6l12 12M18 6L6 18"/>' : MOVES_ICON)}
           </button>
           <div
             class="sheet sheet-down absolute inset-x-2 top-full z-50 mt-2 flex max-h-[calc(100dvh-6rem)] flex-col divide-y divide-white/15 overflow-y-auto rounded-2xl bg-slate-900/90 text-white shadow-xl ring-1 ring-white/20 backdrop-blur-md"
@@ -1253,34 +1252,35 @@
 
     <!-- the controls, over the board: only their own parts catch the pointer -->
     <div class="layer layer-hud hud-desk">
+      <!-- the moves, top right as on the phone: a book, its log hanging from it (on hover) -->
+      <div
+        class="hit absolute top-3 right-3 z-20"
+        data-testid="moves"
+        role="group"
+        aria-label={t("game.moves")}
+        onmouseenter={() => (logOpen = true)}
+        onmouseleave={() => (logOpen = false)}
+      >
+        <span
+          class="block rounded-full p-2 text-slate-700 shadow {logOpen
+            ? 'bg-white'
+            : 'bg-white/85'}"
+          role="img"
+          aria-label={t("game.moves")}
+          title={t("game.moves")}
+        >
+          {@render glyph(MOVES_ICON)}
+        </span>
+        <div
+          class="absolute top-full right-0 z-50 h-[min(60dvh,36rem)] w-[min(18rem,40dvw)] pt-2"
+          {...off(!logOpen)}
+        >
+          <MoveLog {view} text={(e) => describe(e, false)} />
+        </div>
+      </div>
       <aside class="rail hit flex min-h-0 flex-col gap-3 p-3" bind:clientWidth={hudLeft}>
-        <!-- the bar: the moves and the menu (both open on hover) -->
-        <div class="flex items-start justify-end gap-2">
-          <div
-            class="relative"
-            data-testid="moves"
-            role="group"
-            aria-label={t("game.moves")}
-            onmouseenter={() => (logOpen = true)}
-            onmouseleave={() => (logOpen = false)}
-          >
-            <span
-              class="flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold text-slate-700 shadow {logOpen
-                ? 'bg-white'
-                : 'bg-white/85'}"
-            >
-              {@render glyph('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>')}{t(
-                "game.moves",
-              )}
-            </span>
-            <!-- the panel hangs from the button, over the rail and the table -->
-            <div
-              class="absolute top-full left-0 z-50 h-[min(60dvh,36rem)] w-[min(18rem,40dvw)] pt-2"
-              {...off(!logOpen)}
-            >
-              <MoveLog {view} text={(e) => describe(e, false)} />
-            </div>
-          </div>
+        <!-- the menu, top left as on the phone (opens on hover) -->
+        <div class="flex items-start justify-start">
           <div class="group relative">
             <span
               class="block rounded-full bg-white/85 p-2 text-slate-700 shadow group-hover:bg-white"
@@ -1290,7 +1290,7 @@
               {@render glyph('<path d="M4 6h16M4 12h16M4 18h16"/>')}
             </span>
             <!-- one see-through panel, its items rows of the same table -->
-            <div class="invisible absolute top-full right-0 z-50 pt-2 group-hover:visible">
+            <div class="invisible absolute top-full left-0 z-50 pt-2 group-hover:visible">
               <div
                 class="flex min-w-52 flex-col divide-y divide-white/15 overflow-hidden rounded-xl bg-slate-900/55 text-white shadow-lg ring-1 ring-white/20 backdrop-blur-md"
               >
