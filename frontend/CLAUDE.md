@@ -68,6 +68,8 @@ static/
 
 ## Conventions
 
+- The table's look and controls follow `../docs/table-design.md` (layers, colours, fixed slots, key hints, its checklist). Update it when a UI change breaks one of its rules on purpose.
+
 - Menus follow progressive disclosure: a page shows the main choice and sensible defaults; detail lives one level down in its own page (a MenuRow with a summary of the current value, opening a page with a PageHeader back link). Don't add tabs or long forms to a first screen.
 
 - Use Svelte 5 runes only: `$state`, `$derived`, `$effect`, `$props`. Don't use `export let` or `$:`.
