@@ -269,9 +269,9 @@ export const en: Record<MessageKey, string> = {
   "controls.touch.cards":
     "Cards: tap one (or press its key) to play it, or drag it onto the table and let go there. Each card keeps its key for the whole mano.",
   "controls.keyHints":
-    "On a computer, Tab shows or hides the keys on the cards, the cantos and the señas.",
+    "On a computer, Tab shows or hides the keys on the cards and the cantos, and the bar of señas (its keys work either way).",
   "controls.touch.cantos":
-    "Cantos: always in the same place, bottom right (at the very bottom on a phone). On top, the envido row: Envido, Real envido, Falta envido. Below, No quiero (or the mazo, its icon), Quiero (or your tanto) and Truco, which moves up to retruco and vale cuatro by itself; in interactive mode, the row underneath offers the levels past it to skip the chain. What can't be sung stays in its place, invisible.",
+    "Cantos: always in the same place, bottom right (at the very bottom on a phone). On top, the envido row: Envido, Real envido, Falta envido. Below, No quiero (or the mazo, its icon), Quiero (or your tanto) and Truco, which moves up to retruco and vale cuatro by itself; in interactive mode, the row underneath offers the levels past it to skip the chain. What can't be sung now stays in its place, greyed out.",
   "controls.touch.senas":
     "Señas: on a computer, the bar of faces on the left (or keys 1 to 8); on a phone, press and hold your own face and slide onto one in the wheel. It starts after 0.2 s, lasts as long as you hold it and is made when you let go.",
   "controls.touch.look": "Tap a rival, or swipe sideways on the table, to look them in the face.",

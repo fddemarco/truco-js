@@ -270,9 +270,9 @@ export const es = {
   "controls.touch.cards":
     "Cartas: tocá una (o apretá su tecla) para jugarla, o arrastrala hasta la mesa y soltala ahí. Cada carta conserva su tecla toda la mano.",
   "controls.keyHints":
-    "En la computadora, Tab muestra u oculta las teclas sobre las cartas, los cantos y las señas.",
+    "En la computadora, Tab muestra u oculta las teclas sobre las cartas y los cantos, y la barra de señas (sus teclas andan igual).",
   "controls.touch.cantos":
-    "Cantos: siempre en el mismo lugar, abajo a la derecha (abajo de todo en el teléfono). Arriba la fila del envido: Envido, Real envido, Falta envido. Abajo No quiero (o el mazo, con su ícono), Quiero (o tu tanto) y el Truco, que sube solo a retruco y vale cuatro; en modo interactivo, la fila de abajo ofrece los niveles siguientes para saltear la cadena. Lo que no se puede cantar queda invisible en su lugar.",
+    "Cantos: siempre en el mismo lugar, abajo a la derecha (abajo de todo en el teléfono). Arriba la fila del envido: Envido, Real envido, Falta envido. Abajo No quiero (o el mazo, con su ícono), Quiero (o tu tanto) y el Truco, que sube solo a retruco y vale cuatro; en modo interactivo, la fila de abajo ofrece los niveles siguientes para saltear la cadena. Lo que no se puede cantar ahora queda en su lugar, en gris.",
   "controls.touch.senas":
     "Señas: en la computadora, la barra de caras a la izquierda (o las teclas 1 a 8); en el teléfono, mantené apretada tu cara y deslizá hasta una en la rueda. Empieza a los 0,2 s, dura mientras la sostengas y se hace al soltar.",
   "controls.touch.look":

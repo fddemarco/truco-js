@@ -3,8 +3,9 @@
 
   /**
    * A move's button: a click, a tap, Enter or Space makes the move at once. With nothing to do
-   * (`onAct` unset) it keeps its place, invisible, so the panel never moves. `title` names the
-   * move when the button shows only an icon.
+   * (`onAct` unset) it keeps its place, greyed out and disabled, so the panel never moves and a
+   * move that isn't allowed now still shows where it would be. `title` names the move when the
+   * button shows only an icon.
    */
   interface Props {
     onAct?: (() => void) | null;
@@ -31,9 +32,8 @@
 
 <button
   type="button"
-  class="move relative select-none {onAct ? '' : 'invisible'} {cls}"
+  class="move relative select-none {cls}"
   disabled={!onAct}
-  aria-hidden={!onAct || undefined}
   aria-label={label}
   aria-keyshortcuts={keyLabel ?? undefined}
   {title}
@@ -68,6 +68,13 @@
   .move:not(:disabled):active {
     filter: brightness(0.95);
     transform: translateY(1px);
+  }
+  /* Not allowed now: the same button, without its colour, so it reads as off and not as gone. */
+  .move:disabled {
+    filter: grayscale(1) brightness(0.7);
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
   }
   .move:focus-visible {
     outline: 2px solid #fde68a;
