@@ -44,12 +44,12 @@
         {#if game.href}
           <Icon
             name="chevronRight"
-            class="h-5 w-5 shrink-0 text-amber-900/50 transition group-hover:translate-x-0.5 group-hover:text-amber-900"
+            class="h-5 w-5 shrink-0 text-amber-900/80 transition group-hover:translate-x-0.5 group-hover:text-amber-900"
           />
         {/if}
       </div>
-      <p class="text-xs text-amber-900/80 sm:text-sm">{t(game.hint)}</p>
-      <p class="mt-auto pt-2 text-[11px] font-semibold tracking-wide text-amber-900/60 uppercase">
+      <p class="text-xs text-amber-950 sm:text-sm">{t(game.hint)}</p>
+      <p class="mt-auto pt-2 text-[11px] font-semibold tracking-wide text-amber-900 uppercase">
         {t("hub.players", { min: game.players[0], max: game.players[1] })}
       </p>
     </div>
@@ -66,13 +66,13 @@
     >
       <img src={LOGO} alt="Truco" width="232" height="72" class="h-12 w-auto sm:h-14" />
       <h1 class="mt-3 text-2xl font-black text-amber-950 sm:text-4xl">{t("hub.title")}</h1>
-      <p class="mt-2 max-w-md font-medium text-amber-950/75">{t("hub.intro")}</p>
+      <p class="mt-2 max-w-md font-medium text-amber-950">{t("hub.intro")}</p>
     </div>
   </section>
 
   {#each GROUPS as group (group.id)}
     <section aria-labelledby="hub-{group.id}">
-      <h2 id="hub-{group.id}" class="mb-3 px-1 text-lg font-black text-slate-800">
+      <h2 id="hub-{group.id}" class="mb-3 px-1 text-lg font-black text-slate-950">
         {t(group.title)}
       </h2>
       <ul class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
@@ -114,7 +114,7 @@
       #efe4cc;
   }
   .paper {
-    background: rgb(247 239 220 / 0.96);
+    background: #f7efdc;
   }
   .felt {
     background:

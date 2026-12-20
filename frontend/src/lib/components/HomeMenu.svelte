@@ -32,7 +32,9 @@
         height="72"
         class="h-16 w-auto rounded-lg bg-white/90 px-3 py-1 shadow sm:h-20"
       />
-      <p class="mt-3 font-medium text-amber-950/80">{t("home.tagline")}</p>
+      <p class="mt-3 rounded-lg bg-[#f7efdc] px-3 py-1 font-medium text-amber-950 shadow-sm">
+        {t("home.tagline")}
+      </p>
     </div>
 
     <a
@@ -46,7 +48,7 @@
       </span>
       <span class="text-left">
         <span class="block text-2xl font-black">{t("home.play")}</span>
-        <span class="block text-sm text-amber-900">{t("home.playHint")}</span>
+        <span class="block text-sm font-medium text-amber-950">{t("home.playHint")}</span>
       </span>
     </a>
 

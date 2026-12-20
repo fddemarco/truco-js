@@ -18,7 +18,7 @@
   let { title, intro, back, onBack, backLabel, aside }: Props = $props();
   const label = $derived(backLabel ?? t("menu.back"));
   const cls =
-    "-ml-2 inline-flex min-h-10 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-900";
+    "-ml-2 inline-flex min-h-10 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900";
 </script>
 
 <header class="space-y-1">
@@ -32,7 +32,7 @@
   <div class="flex flex-wrap items-end justify-between gap-3">
     <div>
       <h1 class="text-2xl font-black text-slate-900">{title}</h1>
-      {#if intro}<p class="mt-1 text-sm text-slate-500">{intro}</p>{/if}
+      {#if intro}<p class="mt-1 text-sm text-slate-700">{intro}</p>{/if}
     </div>
     {#if aside}{@render aside()}{/if}
   </div>
