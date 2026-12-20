@@ -41,19 +41,20 @@
 <svelte:window onkeydown={(e) => e.code === "Escape" && onClose()} />
 
 <div
-  class="fixed inset-0 z-[60] flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
+  class="fixed inset-0 z-[60] flex items-center justify-center bg-black/55 p-[max(1rem,3dvh)] backdrop-blur-sm"
   role="dialog"
   aria-modal="true"
   aria-label={t("nav.settings")}
 >
-  <div class="theme-table table-panel flex max-h-[90vh] w-full max-w-4xl flex-col rounded-2xl">
+  <div class="theme-table table-panel flex max-h-full w-full max-w-4xl flex-col rounded-2xl">
     <div class="flex items-center gap-2 border-b border-amber-100/15 px-4 pt-3">
-      <div class="flex gap-1" role="tablist">
+      <div class="flex min-w-0 gap-1 overflow-x-auto" role="tablist">
         {#each TABS as id (id)}
           <button
             role="tab"
             aria-selected={tab === id}
-            class="-mb-px border-b-2 px-3 py-2 text-sm font-semibold {tab === id
+            class="-mb-px shrink-0 border-b-2 px-3 whitespace-nowrap py-2 text-sm font-semibold {tab ===
+            id
               ? 'border-amber-400 text-amber-200'
               : 'border-transparent text-amber-100/60 hover:text-amber-50'}"
             onclick={() => (tab = id)}>{t(`settings.${id}` as MessageKey)}</button
@@ -66,7 +67,7 @@
         onclick={onClose}>×</button
       >
     </div>
-    <div class="overflow-y-auto p-4">
+    <div class="min-h-0 overflow-y-auto overscroll-contain p-4">
       {#if tab === "howto"}<HowToPlay />
       {:else if tab === "keys"}
         <div class="space-y-5">

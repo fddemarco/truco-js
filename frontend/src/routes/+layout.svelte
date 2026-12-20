@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { afterNavigate } from "$app/navigation";
   import { page } from "$app/state";
   import { playlistFor, setPlaylist, startMusic, syncMusicVolume } from "$lib/audio.svelte";
   import { access, setAccess } from "$lib/access.svelte";
@@ -11,6 +12,7 @@
   import { LOGO } from "$lib/cards";
   import { i18n, t } from "$lib/i18n.svelte";
   import { profile } from "$lib/profile.svelte";
+  import { off } from "$lib/view";
   import "../app.css";
 
   let { children } = $props();
@@ -51,6 +53,13 @@
   $effect(() => {
     log.info("ui.navigated", { path: page.url.pathname });
   });
+
+  // The page itself never scrolls (app.css): the content does, inside the shell. A new page
+  // starts at its top, as the window would.
+  let scroller = $state<HTMLElement>();
+  afterNavigate(({ to }) => {
+    if (!to?.url.hash) scroller?.scrollTo({ top: 0 });
+  });
 </script>
 
 <svelte:head><title>Truco</title></svelte:head>
@@ -77,10 +86,14 @@
   </a>
 {/snippet}
 
-<div class="min-h-screen">
-  <!-- No top bar: a corner with home, rules and settings (home has its own menu). -->
-  {#if !home && !atTable}
-    <a href="/" class="fixed top-3 left-3 z-40" aria-label={t("nav.home")}>
+<!-- One window-high grid: the corner bar, then the page, which scrolls inside its row. The bar
+     is always there; on the homes (their own menu) and at the table (its own menu) it is off. -->
+<div class="grid h-dvh grid-rows-[auto_minmax(0,1fr)]">
+  <header
+    class="flex items-center justify-between gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2"
+    {...off(home || atTable)}
+  >
+    <a href="/" class="shrink-0" aria-label={t("nav.home")}>
       <img
         src={LOGO}
         alt="Truco"
@@ -89,11 +102,7 @@
         class="h-9 w-auto rounded-lg bg-white/90 px-2 py-0.5 shadow"
       />
     </a>
-  {/if}
-  {#if !atTable && !home}<nav
-      class="fixed top-3 right-3 z-40 flex gap-2"
-      aria-label={t("nav.menu")}
-    >
+    <nav class="flex gap-2" aria-label={t("nav.menu")}>
       {@render icon(
         "/truco/rules",
         t("nav.rules"),
@@ -104,15 +113,21 @@
         t("nav.settings"),
         '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
       )}
-    </nav>{/if}
-  <main class="mx-auto max-w-6xl px-4 pb-6 {home ? 'pt-4 sm:pt-8' : 'pt-16'}">
-    {#if !access.checked}
-      <!-- Asking the server whether a password is needed. -->
-    {:else if access.locked}
-      <AccessGate />
-    {:else}
-      {@render children()}
-    {/if}
+    </nav>
+  </header>
+  <main
+    bind:this={scroller}
+    class="relative min-w-0 overflow-x-clip overflow-y-auto overscroll-contain [scrollbar-gutter:stable]"
+  >
+    <div class="mx-auto w-full max-w-6xl px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      {#if !access.checked}
+        <!-- Asking the server whether a password is needed. -->
+      {:else if access.locked}
+        <AccessGate />
+      {:else}
+        {@render children()}
+      {/if}
+    </div>
   </main>
   {#if access.checked && !access.locked && !profile.name}<WelcomeDialog />{/if}
 </div>

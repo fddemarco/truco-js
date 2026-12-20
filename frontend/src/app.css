@@ -1,11 +1,33 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+/*
+ * The page never grows past the window: the shell (routes/+layout.svelte) is one window-high
+ * grid and the content scrolls inside it. Sizes come from the room there is (flex, grid,
+ * clamp() over viewport and container units), not from fixed pixels.
+ */
+html {
+  height: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 /* The page: a cream paper with a faint fileteado pattern (static/ui/pattern.webp, optional). */
 body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
   background:
     url("/ui/pattern.webp") center / cover fixed,
     #f6f0e2;
+}
+:where(h1, h2, h3, h4, p, li, dd, td) {
+  overflow-wrap: break-word;
+}
+
+/* A part of a layout switched off ($lib/view.ts `off`): it keeps its room, unseen. */
+[data-off] {
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
 
 @layer components {

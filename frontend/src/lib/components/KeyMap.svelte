@@ -18,7 +18,7 @@
 <!-- The keys in use, floating over the table while Tab is held. Read-only: they are changed
      in the settings. -->
 <div
-  class="theme-table table-glass pointer-events-none fixed top-1/2 left-1/2 z-[70] w-[min(56rem,92vw)] -translate-x-1/2 -translate-y-1/2 rounded-2xl p-5"
+  class="theme-table table-glass pointer-events-none fixed top-1/2 left-1/2 z-[70] max-h-[92dvh] w-[min(56rem,92dvw)] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl p-5"
   role="dialog"
   aria-label={t("keymap.title")}
   data-testid="keymap"

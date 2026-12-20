@@ -51,9 +51,9 @@ export interface FeltRoom {
   height: number;
   /** Columns of stacks (players along one side). */
   cols: number;
-  /** Fewer than three columns: the cards grow into the room (else 3.5rem). */
+  /** Fewer than three columns: the cards grow into the room (else 3.5rem at most). */
   fit: boolean;
-  /** The smallest card at a `fit` table, in px. */
+  /** The smallest card, in px. */
   min: number;
   /** One rem in px. */
   rem: number;
@@ -69,7 +69,10 @@ export function playedCardSize(room: FeltRoom, scale: number): { card: number; s
   const height = room.height - 1.75 * room.rem;
   const column = room.width / Math.max(1, room.cols);
   const stacked = Math.min(height / STACKED_HEIGHT, column / STACKED_WIDTH);
-  const small = room.fit ? Math.min(Math.max(room.min, stacked), 8 * room.rem) : 3.5 * room.rem;
+  // A full table: 3.5rem, or less on a short window, down to `min` (the felt keeps its room).
+  const cap = room.fit ? 8 * room.rem : 3.5 * room.rem;
+  const measured = room.width > 0 && room.height > 0;
+  const small = measured ? Math.min(Math.max(room.min, stacked), cap) : room.fit ? room.min : cap;
   if (scale <= 1 || room.width <= 0 || room.height <= 0) return { card: small, shift: 0 };
   const apart = Math.min(
     (height - room.mazo - 0.5 * room.rem) / APART_HEIGHT,

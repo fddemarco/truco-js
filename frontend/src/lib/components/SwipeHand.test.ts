@@ -26,7 +26,8 @@ describe("SwipeHand", () => {
     render(SwipeHand, { cards: [], width: 80, label: "Mano" });
     expect(screen.queryByTestId("swipe-hand")).toBeNull();
     const room = screen.getByTestId("empty-hand").firstElementChild as HTMLElement;
-    expect(room.style.height).toBe(`${80 * 1.55 + 80 * 0.4}px`);
+    expect(room.style.getPropertyValue("--w")).toBe("80px");
+    expect(room.style.height).toBe("calc(1.95 * var(--w))");
   });
 
   it("picks the first playable card, and plays it on a double tap", async () => {

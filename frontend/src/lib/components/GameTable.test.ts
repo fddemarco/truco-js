@@ -6,6 +6,13 @@ import { avatarSrc, CHARACTERS, characterFor } from "$lib/avatar/avatar";
 import { updateProfile } from "$lib/profile.svelte";
 import GameTable from "./GameTable.svelte";
 
+/**
+ * Shown: in the page and not inside a part that is switched off. The table keeps every part in
+ * the page and switches them off ($lib/view `off`), so absent means not shown.
+ */
+const shown = (el: Element | null | undefined) => !!el && !el.closest("[data-off]");
+const shownText = (text: string | RegExp) => screen.queryAllByText(text).filter(shown);
+
 const action = (kind: GameAction["kind"], extra: Partial<GameAction> = {}): GameAction => ({
   kind,
   card: null,
@@ -170,13 +177,14 @@ describe("GameTable", () => {
     setup(makeView({ result: { kind: "deportivo", winner: 1 }, score: [22, 30] }));
     expect(screen.getByTestId("score-1").textContent).toBe("30");
     // The log shows only while hovered (no click); it shows who by their avatar.
-    expect(screen.queryByTestId("events")).toBeNull();
+    expect(shown(screen.getByTestId("events"))).toBe(false);
     await fireEvent.mouseEnter(screen.getByTestId("moves"));
     const log = screen.getByTestId("events");
+    expect(shown(log)).toBe(true);
     expect(log.textContent).toContain("Truco");
     expect(within(log).getByRole("img", { name: "P1" })).toBeTruthy();
     await fireEvent.mouseLeave(screen.getByTestId("moves"));
-    expect(screen.queryByTestId("events")).toBeNull();
+    expect(shown(screen.getByTestId("events"))).toBe(false);
     expect(screen.getByRole("status").textContent).toContain("Ganaron Los Teros");
   });
 
@@ -338,8 +346,8 @@ describe("GameTable", () => {
       thinking: true,
       beat: { id: 7, seat: 3, kind: "truco", ms: 1500, think: 850 },
     });
-    expect(screen.getByLabelText("pensando")).toBeTruthy();
-    expect(screen.queryByText("¡Truco!")).toBeNull();
+    expect(shown(screen.getByLabelText("pensando"))).toBe(true);
+    expect(shownText("¡Truco!")).toHaveLength(0);
     expect(screen.getByTestId("prompt").textContent).toContain("Juega P3");
   });
 
@@ -349,7 +357,7 @@ describe("GameTable", () => {
       beat: { id: 1, seat: 3, kind: "truco", ms: 1500, think: 850 },
     });
     // by the speaker only: no banner across the table
-    expect(screen.getAllByText("¡Truco!")).toHaveLength(1);
+    expect(shownText("¡Truco!")).toHaveLength(1);
     expect(screen.queryByLabelText("pensando")).toBeNull(); // done thinking
     expect(screen.getByTestId("prompt").textContent).toContain("Juega P3");
     expect(screen.queryByRole("button", { name: "Quiero" })).toBeNull();
@@ -373,7 +381,8 @@ describe("GameTable", () => {
     });
     const beat = { id: 9, seat: 3, kind: "envido_resuelto", ms: 2800, think: 0 } as Beat;
     const { rerender } = render(GameTable, { view, viewer: 0, busy: true, beat, onAct: vi.fn() });
-    const said = (seat: number) => screen.queryByTestId(`envido-said-${seat}`);
+    const el = (seat: number) => screen.getByTestId(`envido-said-${seat}`);
+    const said = (seat: number) => (shown(el(seat)) ? el(seat) : null);
     await vi.advanceTimersByTimeAsync(0);
     expect(said(0)?.textContent).toContain("25");
     expect(said(0)?.dataset.best).toBe("true");
@@ -388,7 +397,7 @@ describe("GameTable", () => {
     expect(said(0)?.dataset.best).toBeUndefined();
     expect(said(0)).not.toBeNull(); // the others stay up until the envido is over
     // no passing words as well
-    expect(screen.queryAllByText("30")).toHaveLength(1);
+    expect(shownText("30")).toHaveLength(1);
     await rerender({ view, viewer: 0, busy: false, beat: null, onAct: vi.fn() });
     await vi.advanceTimersByTimeAsync(0);
     expect(said(0)).toBeNull();
@@ -653,16 +662,11 @@ describe("GameTable, keys and help", () => {
     expect(screen.getByRole("radio", { name: /Cómoda/ }).getAttribute("aria-checked")).toBe("true");
   });
 
-  it("fills the window; Escape steps out and the corner button goes back", async () => {
+  it("fills the window in one layout; the corner button goes full screen and Escape steps out", async () => {
     setup(makeView());
     const scene = screen.getByTestId("scene");
-    expect(scene.dataset.immersive).toBe("true");
-    await fireEvent.keyDown(window, { code: "Escape" });
+    expect(scene.dataset.layout).toBe("desktop");
     expect(scene.dataset.immersive).toBe("false");
-    // Leaving says how to come back.
-    expect(screen.getByTestId("fullscreen-hint").textContent).toContain(
-      "volver a pantalla completa",
-    );
     const button = screen.getByRole("button", { name: "Pantalla completa" });
     expect(button.getAttribute("aria-keyshortcuts")).toBe("F11");
     await fireEvent.click(button);
@@ -670,28 +674,37 @@ describe("GameTable, keys and help", () => {
     expect(screen.getByTestId("fullscreen-hint").textContent).toContain(
       "salir de pantalla completa",
     );
+    await fireEvent.keyDown(window, { code: "Escape" });
+    expect(scene.dataset.immersive).toBe("false");
+    // Leaving says how to come back.
+    expect(screen.getByTestId("fullscreen-hint").textContent).toContain(
+      "volver a pantalla completa",
+    );
+    // Full screen or not, it is the same table: nothing was rebuilt.
+    expect(screen.getByTestId("scene")).toBe(scene);
   });
 
   it("toggles full screen with F11, like the button", async () => {
     setup(makeView());
     const scene = screen.getByTestId("scene");
     await fireEvent.keyDown(window, { code: "F11" });
-    expect(scene.dataset.immersive).toBe("false");
-    await fireEvent.keyDown(window, { code: "F11" });
     expect(scene.dataset.immersive).toBe("true");
+    await fireEvent.keyDown(window, { code: "F11" });
+    expect(scene.dataset.immersive).toBe("false");
   });
 
   it("shows the keys in use while Tab is held", async () => {
     updateProfile({ keys: "custom", customKeys: { quiero: "KeyJ" } });
     setup(makeView());
-    expect(screen.queryByTestId("keymap")).toBeNull();
+    expect(shown(screen.getByTestId("keymap"))).toBe(false);
     await fireEvent.keyDown(window, { code: "Tab" });
     const map = screen.getByTestId("keymap");
+    expect(shown(map)).toBe(true);
     const row = within(map).getByText("Quiero").closest("li")!;
     expect(row.textContent).toContain("J");
     expect(within(map).queryByText(/Señas/)).toBeNull(); // strict: no señas keys
     await fireEvent.keyUp(window, { code: "Tab" });
-    expect(screen.queryByTestId("keymap")).toBeNull();
+    expect(shown(screen.getByTestId("keymap"))).toBe(false);
   });
 
   it("opens the settings over the table, without bots", async () => {
@@ -709,7 +722,7 @@ describe("GameTable, keys and help", () => {
 
   it("says nothing when it is the viewer's turn to play: the cards light up instead", () => {
     setup(makeView({ phase: "playing" }));
-    expect(screen.queryByTestId("prompt")).toBeNull();
+    expect(shown(screen.getByTestId("prompt"))).toBe(false);
     expect(screen.getByRole("button", { name: "1 de espadas" }).className).toContain("playable");
   });
 
@@ -731,8 +744,25 @@ describe("GameTable on a phone", () => {
     setup(makeView(), mobile);
     expect(screen.getByTestId("scene").dataset.layout).toBe("mobile");
     expect(screen.getByTestId("phone-score-1").textContent).toBe("7");
+    expect(shown(screen.getByTestId("answer-gestures"))).toBe(true);
     expect(screen.getByTestId("answer-gestures").textContent).toContain("No quiero");
     expect(screen.getByTestId("swipe-hand")).toBeTruthy();
+  });
+
+  it("keeps every part in place: hints and panels switch off instead of coming and going", async () => {
+    setup(makeView({ phase: "playing", actions: [action("jugar")] }), mobile);
+    const parts = ["answer-gestures", "raise", "cantos-sheet", "prompt"].map((id) =>
+      screen.getByTestId(id),
+    );
+    // Nothing to answer, no raise, no panel open, and the prompt hides on the viewer's move.
+    expect(parts.map(shown)).toEqual([false, false, false, false]);
+    const menu = screen.getByRole("menu", { hidden: true });
+    expect(shown(menu)).toBe(false);
+    await fireEvent.click(screen.getByRole("button", { name: "Menú" }));
+    expect(screen.getByRole("menu")).toBe(menu);
+    // An open panel closes with the backdrop; the same panel switches off.
+    await fireEvent.click(screen.getAllByRole("button", { name: "Cerrar" })[0]);
+    expect(shown(menu)).toBe(false);
   });
 
   it("plays a card with a double tap", async () => {
@@ -753,15 +783,17 @@ describe("GameTable on a phone", () => {
     await fireEvent.pointerDown(table, { pointerId: 1, clientX: 400, clientY: 200 });
     await fireEvent.pointerUp(table, { pointerId: 1, clientX: 405, clientY: 320 });
     const sheet = screen.getByTestId("cantos-sheet");
+    expect(shown(sheet)).toBe(true);
     await fireEvent.click(within(sheet).getByRole("button", { name: "Truco" }));
     expect(onAct).toHaveBeenCalledWith(action("truco"));
-    expect(screen.queryByTestId("cantos-sheet")).toBeNull();
-    // The tab opens it too, and a swipe up closes it.
+    expect(shown(sheet)).toBe(false);
+    // The tab opens it too, and a swipe up closes it: the same panel, never rebuilt.
     await fireEvent.click(screen.getByTestId("cantos-tab"));
-    const again = screen.getByTestId("cantos-sheet");
-    await fireEvent.pointerDown(again, { pointerId: 2, clientX: 100, clientY: 300 });
-    await fireEvent.pointerUp(again, { pointerId: 2, clientX: 100, clientY: 150 });
-    expect(screen.queryByTestId("cantos-sheet")).toBeNull();
+    expect(screen.getByTestId("cantos-sheet")).toBe(sheet);
+    expect(shown(sheet)).toBe(true);
+    await fireEvent.pointerDown(sheet, { pointerId: 2, clientX: 100, clientY: 300 });
+    await fireEvent.pointerUp(sheet, { pointerId: 2, clientX: 100, clientY: 150 });
+    expect(shown(sheet)).toBe(false);
   });
 
   it("turns to another player with a sideways swipe", async () => {
@@ -778,7 +810,7 @@ describe("GameTable on a phone", () => {
     const { onAct } = setup(makeView({ actions }), mobile);
     // No buttons for them: the dock says how to swipe instead.
     expect(screen.queryByRole("button", { name: "Quiero" })).toBeNull();
-    expect(screen.getByTestId("answer-gestures")).toBeTruthy();
+    expect(shown(screen.getByTestId("answer-gestures"))).toBe(true);
     const table = screen.getByTestId("phone-table");
     // From the screen's edge: left to the system.
     await fireEvent.pointerDown(table, { pointerId: 1, clientX: 400, clientY: 760 });
@@ -813,7 +845,7 @@ describe("GameTable on a phone", () => {
     // Down puts it away without answering; then up is quiero again.
     await fireEvent.pointerDown(table, { pointerId: 7, clientX: 400, clientY: 280 });
     await fireEvent.pointerUp(table, { pointerId: 7, clientX: 400, clientY: 400 });
-    expect(screen.queryByTestId("raise")).toBeNull();
+    expect(shown(screen.getByTestId("raise"))).toBe(false);
     expect(onAct).not.toHaveBeenCalled();
     await tap(8);
     await tap(9);

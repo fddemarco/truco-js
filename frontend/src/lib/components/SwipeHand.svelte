@@ -4,6 +4,7 @@
   import { clampIndex, swipeSteps, TapTracker } from "$lib/controls";
   import { cardKeys, fanLayout, fanWidth } from "$lib/game";
   import { t } from "$lib/i18n.svelte";
+  import { cssLength, type Length } from "$lib/view";
   import EffectCard from "./party/EffectCard.svelte";
 
   /**
@@ -13,8 +14,8 @@
    */
   interface Props {
     cards: CardModel[];
-    /** Card width in px. */
-    width: number;
+    /** Card width: px, or a CSS length (the table sizes cards from its room). */
+    width: Length;
     playable?: (card: CardModel) => boolean;
     onPlay?: (card: CardModel) => void;
     label?: string;
@@ -28,7 +29,8 @@
   const n = $derived(cards.length);
   const keys = $derived(cardKeys(cards));
   const layout = $derived(fanLayout(n, true));
-  const height = $derived(width * 1.55);
+  // Every size below is in card widths (--w), so the hand follows a CSS length.
+  const w = $derived(cssLength(width));
 
   // The picked card, by identity so it survives a card leaving the hand.
   let pickedKey = $state<string | null>(null);
@@ -106,7 +108,7 @@
   <div class="flex flex-col items-center gap-1">
     <div
       class="hand relative touch-none select-none"
-      style="width: {fanWidth(n, true) * width}px; height: {height + width * 0.4}px"
+      style="--w: {w}; width: calc({fanWidth(n, true)} * var(--w)); height: calc(1.95 * var(--w))"
       role="listbox"
       tabindex="0"
       aria-label={label}
@@ -127,8 +129,8 @@
           class="slot absolute top-0 rounded-[4%/2.7%] {can ? 'playable' : 'opacity-70'} {on
             ? 'picked'
             : ''}"
-          style="left: {pos.x * width}px; --lift: {pos.lift * width +
-            width * 0.3}px; --rot: {pos.rotate}deg; z-index: {on ? 10 : i}"
+          style="left: calc({pos.x} * var(--w)); --lift: calc({pos.lift +
+            0.3} * var(--w)); --rot: {pos.rotate}deg; z-index: {on ? 10 : i}"
           role="option"
           aria-selected={on}
           aria-disabled={!can}
@@ -136,7 +138,7 @@
           data-index={i}
           data-testid="hand-card"
         >
-          <EffectCard {card} {width} class="pointer-events-none shadow-lg" />
+          <EffectCard {card} width="var(--w)" class="pointer-events-none shadow-lg" />
         </div>
       {/each}
     </div>
@@ -152,7 +154,7 @@
 {:else}
   <!-- No cards left (the end of the mano): keep the hand's room, so the table doesn't grow. -->
   <div class="flex flex-col items-center gap-1" aria-hidden="true" data-testid="empty-hand">
-    <div style="height: {height + width * 0.4}px"></div>
+    <div style="--w: {w}; height: calc(1.95 * var(--w))"></div>
     <p class="invisible text-[0.65rem] font-semibold">{t("touch.handHint")}</p>
   </div>
 {/if}
