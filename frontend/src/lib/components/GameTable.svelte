@@ -219,7 +219,9 @@
         width: stacksWidth,
         height: stacksHeight,
         cols,
-        fit: cols < 3,
+        // Desktop: the played cards fill the play area in every format (it grows with the
+        // window); the phone keeps a full table's cards at 3.5rem.
+        fit: !mobile || cols < 3,
         min: (mobile ? 2 : 2.25) * rem,
         rem,
         mazo: (mobile ? 3.5 : 5.25) * rem,
@@ -1153,11 +1155,9 @@
       class="stage layer layer-board [perspective:1100px] [perspective-origin:50%_0%]"
       data-testid="board"
     >
-      <!-- the felt: the whole window, under the controls too -->
-      <div class="felt absolute inset-2 rounded-[3rem]"></div>
-      <!-- The play area: the players and their cards, centered in the room the controls leave,
-           never bigger than --play-w × --play-h. The camera pans it to the player across in
-           focus. -->
+      <!-- The play area: the players and their cards, filling the room the controls leave (in
+           sane proportions), everything in it sized from it. The camera pans it to the player
+           across in focus. -->
       <div class="play">
         <div
           bind:this={camera}
@@ -1166,6 +1166,11 @@
           data-testid="play-area"
           data-focus={focus}
         >
+          <!-- the table: the felt under the players and their cards, as wide as they need
+               (narrower with fewer players); the floor around it fills a wide window -->
+          <div
+            class="felt absolute -inset-y-3 inset-x-[calc(var(--side)-2rem)] rounded-[3rem]"
+          ></div>
           <!-- the players across, at the far edge -->
           <div class="relative grid px-[var(--side)] pt-2" style={gridCols}>
             {#each far as top, col (col)}
@@ -1436,18 +1441,8 @@
     grid-template-rows: minmax(0, 1fr) auto;
   }
   .scene.desk {
-    --seat-lg: clamp(3.5rem, 12dvh, 7rem);
-    --seat-md: clamp(2.75rem, 8.5dvh, 5rem);
-    --back-far: clamp(1.25rem, 4dvh, 2.125rem);
-    --back-near: clamp(1rem, 3dvh, 1.625rem);
-    --hand: clamp(3.5rem, 12.5dvh, 5.5rem);
-    --mazo: clamp(2rem, 6dvh, 2.75rem);
-    --travel: clamp(1.75rem, 5dvh, 2.25rem);
+    --hand: clamp(3.5rem, 12.5dvh, 8rem);
     --side: 0%;
-    /* The play area's largest size, the same for every format: fewer players get narrower
-       columns inside it (--side), not a size of their own. */
-    --play-w: 56rem;
-    --play-h: 38rem;
   }
   .scene.desk[data-cols="2"] {
     --side: 8%;
@@ -1459,13 +1454,25 @@
      its middle. The felt runs under everything; only the players and cards keep clear. */
   .scene.desk .play {
     position: absolute;
-    inset: 0.5rem 2rem var(--hud-bottom, 0px) calc(var(--hud-left, 0px) + 1rem);
+    inset: 1.5rem 2.5rem calc(var(--hud-bottom, 0px) + 0.5rem) calc(var(--hud-left, 0px) + 1.5rem);
+    container-type: size;
     display: grid;
     place-items: center;
   }
   .scene.desk .camera {
-    width: min(100%, var(--play-w));
-    height: min(100%, var(--play-h));
+    /* All the room there is, in sane proportions: never wider than 1.8 times its height
+       (the players would spread out) nor taller than its width over 1.2. */
+    width: min(100cqw, 180cqh);
+    height: min(100cqh, 100cqw / 1.2);
+    /* Everything on the table grows with it, so a big window gets a big table rather than
+       empty felt: the players, their cards, the mazo (and the played cards, playedCardSize). */
+    container-type: size;
+    --seat-lg: clamp(3.5rem, 17cqh, 10rem);
+    --seat-md: clamp(2.75rem, 12cqh, 7rem);
+    --back-far: clamp(1.25rem, 5cqh, 3rem);
+    --back-near: clamp(1rem, 4cqh, 2.5rem);
+    --mazo: clamp(2rem, 8cqh, 4.5rem);
+    --travel: clamp(1.75rem, 6cqh, 3.5rem);
   }
   .hud-desk .rail {
     grid-column: 1;
@@ -1520,6 +1527,16 @@
       radial-gradient(ellipse at 50% 35%, rgb(255 214 150 / 0.18), transparent 60%),
       url("/ui/bg-room.webp") center / cover,
       linear-gradient(180deg, #2a1d14, #120c08);
+  }
+  /* A computer's window is wider than the table: around it a wooden floor (the walnut grain
+     of the panels, darker) that fades into the dark at the window's edges, so the table
+     stands in a room instead of floating on empty space. */
+  .scene.desk {
+    background:
+      radial-gradient(ellipse 75% 70% at 50% 42%, transparent 30%, rgb(6 3 1 / 0.92) 100%),
+      linear-gradient(rgb(18 9 3 / 0.5), rgb(18 9 3 / 0.5)),
+      url("/ui/wood.svg") center / 34rem,
+      #2a1d14;
   }
   .felt {
     background:
