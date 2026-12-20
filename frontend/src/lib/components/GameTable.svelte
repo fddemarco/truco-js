@@ -3,11 +3,13 @@
   import { MediaQuery } from "svelte/reactivity";
   import type { CardModel, GameAction, GameEvent, GameView } from "$lib/api/client";
   import {
+    ACT_MS,
     BANNERS,
     ENVIDO_STAGGER_MS,
     LEAVE,
     LOUD,
-    PACE,
+    paceOf,
+    SAID,
     SWEEP_MS,
     type Beat,
   } from "$lib/animation";
@@ -28,7 +30,6 @@
   import {
     ACTION_LABELS,
     across,
-    activeSenas,
     bestSaid,
     canPlay,
     cardKeys,
@@ -44,7 +45,8 @@
   import { downloadReport } from "$lib/table/debugReport";
   import { actionForKey, commandForCode, senaForCode } from "$lib/keys";
   import { playedCardSize } from "$lib/playedCards";
-  import { bindings, profile, speedFor } from "$lib/profile.svelte";
+  import { bindings, profile } from "$lib/profile.svelte";
+  import { SenaDisplay } from "$lib/senas/timing";
   import ActionBar from "./ActionBar.svelte";
   import Hand from "./Hand.svelte";
   import GameOver from "./GameOver.svelte";
@@ -286,7 +288,9 @@
   // Señas are only seen face to face: the player across in focus (14.4). Spectators see all.
   // The viewer's own face shows the seña while its key is held, not the server's copy, which
   // only arrives on release and would replay it.
-  const senas = $derived(activeSenas(view.senas, now + offset));
+  // Each seña seen stays up at least the player's seña time (Ajustes > Velocidad).
+  const display = new SenaDisplay();
+  const senas = $derived(display.at(view.senas, now + offset, profile.timing.senaMs));
   function senaOf(seat: number) {
     if (view.me !== null && seat === view.me) return making ?? undefined;
     if (view.me !== null && seat !== focus) return undefined;
@@ -360,8 +364,11 @@
   const leaving = $derived(move && move.seat !== null && LEAVE.has(move.kind) ? move : null);
   const dealing = $derived(move?.kind === "reparto" ? move : null);
 
-  // The game speed: beats come scaled from the queue; the CSS animations follow --pace.
-  const pace = $derived(PACE[speedFor(view.seats.length)]);
+  // The player's timing: beats come timed from the queue; the CSS animations follow --pace,
+  // and a canto's words stay up its own time (--say), a move's words the animations' pace.
+  const pace = $derived(paceOf(profile.timing));
+  const sayMs = (kind: string) =>
+    SAID.has(kind) ? profile.timing.cantoMs : Math.round(ACT_MS * pace);
 
   // --- the envido, said out loud ---------------------------------------------------------------
   // Each number (or "son buenas") comes up over its player, ENVIDO_STAGGER_MS after the one
@@ -695,6 +702,7 @@
   {#if speaking && speaking.seat === seat}
     {#key speaking.id}
       <div
+        style="--say: {sayMs(speaking.kind)}ms"
         class="say pointer-events-none absolute left-1/2 z-30 -translate-x-1/2 rounded-full px-3 py-1 font-extrabold whitespace-nowrap shadow-lg {LOUD.has(
           speaking.kind,
         )
@@ -1504,11 +1512,7 @@
 {/if}
 
 {#if settingsTab}
-  <GameSettings
-    tab={settingsTab}
-    players={view.seats.length}
-    onClose={() => (settingsTab = null)}
-  />
+  <GameSettings tab={settingsTab} onClose={() => (settingsTab = null)} />
 {/if}
 {#if keymapOpen && !settingsTab}<KeyMap senas={timedSenas} />{/if}
 
@@ -1729,7 +1733,7 @@
   }
 
   .say {
-    animation: say calc(0.65s * var(--pace, 1)) ease-out both;
+    animation: say var(--say, 0.65s) ease-out both;
   }
   .say.loud {
     animation-name: speak-up;

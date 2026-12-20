@@ -35,19 +35,18 @@ describe("profile", () => {
     expect(p.cameraGestures).toEqual({ sena_05: "cachetes" });
   });
 
-  it("keeps a known game speed per table size and drops an unknown one", () => {
-    const speeds = parseProfile(
-      JSON.stringify({ speeds: { "1v1": "fast", "3v3": "warp" } }),
-    ).speeds;
-    expect(speeds).toEqual({ "1v1": "fast", "2v2": "fast", "3v3": "normal" });
+  it("keeps each timing slider on its range and steps, and drops anything else", () => {
+    const timing = parseProfile(
+      JSON.stringify({ timing: { animations: 3.1, cantoMs: 99999, senaMs: "fast" } }),
+    ).timing;
+    expect(timing).toEqual({ animations: 3, cantoMs: 2500, senaMs: 100 });
   });
 
-  it("defaults to instant in 1 v 1, fast in 2 v 2 and normal in 3 v 3", () => {
-    expect(DEFAULT_PROFILE.speeds).toEqual({ "1v1": "instant", "2v2": "fast", "3v3": "normal" });
-    // The single speed of older profiles was "normal" for everyone: the defaults by size win.
-    expect(parseProfile(JSON.stringify({ speed: "normal" })).speeds).toEqual(
-      DEFAULT_PROFILE.speeds,
-    );
+  it("defaults to the old fast animations, 0.55 s cantos and 0.1 s señas", () => {
+    expect(DEFAULT_PROFILE.timing).toEqual({ animations: 2, cantoMs: 550, senaMs: 100 });
+    // Older profiles kept one speed, then one per table size: the new defaults win.
+    const old = parseProfile(JSON.stringify({ speed: "normal", speeds: { "1v1": "instant" } }));
+    expect(old.timing).toEqual(DEFAULT_PROFILE.timing);
   });
 
   it("updates and persists", () => {

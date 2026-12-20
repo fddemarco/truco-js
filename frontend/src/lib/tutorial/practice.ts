@@ -5,7 +5,8 @@ import { pruneGames, saveAssisted, saveHost, saveHostedBots } from "$lib/table/s
 import { joinSeat } from "$lib/gameSession.svelte";
 import { log } from "$lib/log";
 import type { Character } from "$lib/avatar/avatar";
-import { profile, speedFor } from "$lib/profile.svelte";
+import { profile } from "$lib/profile.svelte";
+import { speedOf } from "$lib/animation";
 import { ROSTER } from "$lib/bots/roster";
 
 const BOT_PRESET = "prolijo";
@@ -38,7 +39,7 @@ export async function startPractice(
       seats,
       team_names: null,
       scoring: null,
-      speed: speedFor(seats.length),
+      speed: speedOf(profile.timing),
     },
   });
   if (created.error || !created.data) return errorMessage(created.error);
@@ -88,7 +89,7 @@ export async function startAssisted(rival: string): Promise<string | null> {
       seats,
       team_names: null,
       scoring: null,
-      speed: speedFor(seats.length),
+      speed: speedOf(profile.timing),
     },
   });
   if (created.error || !created.data) return errorMessage(created.error);
