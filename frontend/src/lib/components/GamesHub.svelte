@@ -3,7 +3,9 @@
   import { gamesIn, GROUPS, tileCards, type GameEntry } from "$lib/games";
   import { t } from "$lib/i18n.svelte";
   import Icon from "./Icon.svelte";
+  import InstallCard from "./InstallCard.svelte";
   import ProfileChip from "./ProfileChip.svelte";
+  import ScreenButton from "./ScreenButton.svelte";
 
   // The app's home (/): a tile per game, grouped by kind, with the player's profile and the
   // shared settings in the corner. A game still being built shows as coming soon. Each game's
@@ -60,6 +62,9 @@
   <section
     class="hero relative overflow-hidden rounded-2xl px-4 pt-16 pb-6 shadow-xl sm:px-10 sm:py-12"
   >
+    <ScreenButton
+      class="absolute top-4 left-4 z-10 rounded-full bg-slate-950/45 p-2.5 text-white backdrop-blur hover:bg-slate-950/65"
+    />
     <ProfileChip />
     <div
       class="paper mx-auto flex max-w-lg flex-col items-center rounded-2xl px-6 py-5 text-center shadow-lg"
@@ -69,6 +74,8 @@
       <p class="mt-2 max-w-md font-medium text-amber-950/75">{t("hub.intro")}</p>
     </div>
   </section>
+
+  <InstallCard />
 
   {#each GROUPS as group (group.id)}
     <section aria-labelledby="hub-{group.id}">

@@ -738,4 +738,11 @@ export const en: Record<MessageKey, string> = {
   "escoba.won": "Partida to {name}!",
   "escoba.again": "Another partida",
   "escoba.games": "Back to the games",
+  "screen.fullscreen": "Full screen",
+  "screen.exitFullscreen": "Exit full screen",
+  "screen.installTitle": "Install the game",
+  "screen.installHint": "Open it from its own icon, full screen, without the browser's bars.",
+  "screen.installIos": "Tap Share, then “Add to Home Screen”.",
+  "screen.install": "Install",
+  "screen.notNow": "Not now",
 };

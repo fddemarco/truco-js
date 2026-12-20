@@ -6,6 +6,7 @@ import type { Beat } from "$lib/animation";
 import { avatarSrc, CHARACTERS, characterFor } from "$lib/avatar/avatar";
 import { SENA_PRESS_MS } from "$lib/controls";
 import { updateProfile } from "$lib/profile.svelte";
+import { appScreen } from "$lib/screen.svelte";
 import GameTable from "./GameTable.svelte";
 
 /**
@@ -898,11 +899,35 @@ describe("GameTable on a phone", () => {
     expect(shown(menu)).toBe(false);
   });
 
-  it("has no full-screen row in the phone's menu", async () => {
+  it("has no full-screen row where the browser has its own or none", async () => {
     setup(makeView(), mobile);
     await fireEvent.click(screen.getByRole("button", { name: "Menú" }));
     expect(screen.queryByRole("menuitem", { name: /pantalla completa/i })).toBeNull();
     expect(screen.getByRole("menuitem", { name: "Cómo jugar" })).toBeTruthy();
+  });
+
+  it("goes full screen from the phone's menu on a touch screen that allows it", async () => {
+    Object.assign(appScreen, { touch: true, supported: true, installed: false });
+    const request = vi.fn(() => {
+      Object.defineProperty(document, "fullscreenElement", {
+        value: document.documentElement,
+        configurable: true,
+      });
+      return Promise.resolve();
+    });
+    document.documentElement.requestFullscreen = request;
+    try {
+      setup(makeView(), mobile);
+      await fireEvent.click(screen.getByRole("button", { name: "Menú" }));
+      await fireEvent.click(screen.getByRole("menuitem", { name: "Pantalla completa" }));
+      expect(request).toHaveBeenCalled();
+      await vi.waitFor(() => expect(appScreen.fullscreen).toBe(true));
+      await fireEvent.click(screen.getByRole("button", { name: "Menú" }));
+      expect(screen.getByRole("menuitem", { name: "Salir de pantalla completa" })).toBeTruthy();
+    } finally {
+      Object.assign(appScreen, { touch: false, supported: false, fullscreen: false });
+      Object.defineProperty(document, "fullscreenElement", { value: null, configurable: true });
+    }
   });
 
   it("opens the settings from the phone's menu and closes them with the × or a tap outside", async () => {
