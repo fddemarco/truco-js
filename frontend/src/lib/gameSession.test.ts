@@ -11,6 +11,7 @@ vi.mock("$lib/audio.svelte", () => ({ play: vi.fn(), sfxFor: () => null }));
 
 const { TrucoSession: TableSession, POLL_MS, DEAL_LAG_MS } = await import("./gameSession.svelte");
 const { loadTokens, saveToken } = await import("./table/storage");
+const { POLL_STUCK_MS } = await import("./table/session.svelte");
 
 function view(over: Partial<GameView> = {}): GameView {
   return {
@@ -92,6 +93,22 @@ describe("TableSession transport", () => {
     stop();
   });
 
+  it("sends one poll at a time, unless the last one seems lost", async () => {
+    vi.useFakeTimers();
+    let answer: (v: unknown) => void = () => {};
+    GET.mockImplementation(() => new Promise((r) => (answer = r)));
+    const game = new TableSession("g1", () => {});
+    const stop = game.start(); // the first look at the table goes out at once
+    await vi.advanceTimersByTimeAsync(POLL_MS * 3); // a slow answer: no polls pile up
+    expect(GET).toHaveBeenCalledTimes(1);
+    answer(ok(view()));
+    await vi.advanceTimersByTimeAsync(POLL_MS);
+    expect(GET).toHaveBeenCalledTimes(2); // answered: polling goes on
+    await vi.advanceTimersByTimeAsync(POLL_STUCK_MS + POLL_MS);
+    expect(GET).toHaveBeenCalledTimes(3); // that one never came back: try again
+    stop();
+  });
+
   it("asks for the deal as soon as the table's wait is over, not at the next poll", async () => {
     vi.useFakeTimers();
     const dealAt = Date.now() + 2300; // between two polls
@@ -167,5 +184,22 @@ describe("TableSession errors", () => {
     expect(game.offline).toBe(true);
     await game.refresh();
     expect(game.offline).toBe(false);
+  });
+
+  it("measures the polls' ping with the server's share, online games only", async () => {
+    const timed = () => ({
+      data: view(),
+      response: new Response(null, { status: 200, headers: { "Server-Timing": "app;dur=40" } }),
+    });
+    GET.mockImplementation(() => Promise.resolve(timed()));
+    const game = new TableSession("g1", () => {});
+    expect(game.ping).toBeNull();
+    await game.refresh();
+    expect(game.ping?.server).toBe(40);
+    expect(game.ping?.total).toBeGreaterThanOrEqual(0);
+
+    const offline = new TableSession("local.abc", () => {});
+    await offline.refresh();
+    expect(offline.ping).toBeNull(); // never leaves the browser: nothing to measure
   });
 });

@@ -13,6 +13,9 @@ serve the same table.
 - A seat's presence stamp only costs a write once it moved `PRESENCE_SAVE_MS`.
 - A seat turning to another player (`look`) costs a write: the table shows where each
   player is looking.
+- Presence and looks are saved on the loaded revision without moving it, and never retried:
+  a move saved meanwhile wins (the stamp comes again with the seat's next poll), and a move
+  never has to run again because a poll stamped a seat while it was being made.
 - Idle and finished games are swept when a game is created (`sweep`); past `MAX_LIVE_GAMES`
   unfinished ones, no game is created (`Full`).
 
@@ -59,9 +62,16 @@ class _Loaded:
     looks: list[int | None]  # each seat's look, as loaded
 
     def dirty(self) -> bool:
+        return self.changed() or self.stamped()
+
+    def changed(self) -> bool:
+        """The game itself changed: a move, a deal, a seat taken or freed."""
         game = self.game
-        if game.version != self.version or game.next_step != self.next_step:
-            return True
+        return game.version != self.version or game.next_step != self.next_step
+
+    def stamped(self) -> bool:
+        """Only presence or looks changed, enough to be worth a write."""
+        game = self.game
         if [s.look for s in game.seats] != self.looks:
             return True  # someone turned to another player (shown to the table)
         return any(
@@ -112,7 +122,11 @@ def run[T](game_id: str, fn: Callable[[TableGame[Any]], T], since: int | None = 
                 if loaded.dirty():
                     _save(db, loaded)
                 raise
-            if not loaded.dirty() or _save(db, loaded):
+            if not loaded.changed():
+                if loaded.stamped():
+                    _save(db, loaded)  # lost to a move saved meanwhile: nothing to redo
+                return result
+            if _save(db, loaded):
                 return result
         log.info("game.save_conflict", game_id=game_id, attempt=attempt + 1)
     raise Conflict("the table changed meanwhile, try again")
@@ -154,19 +168,21 @@ def _load(db: Session, game_id: str, since: int | None) -> _Loaded | None:
 
 
 def _save(db: Session, loaded: _Loaded) -> bool:
-    """Save the game if nobody did since it was loaded; False if someone did."""
+    """Save the game if nobody did since it was loaded; False if someone did. A save of
+    presence or looks alone keeps the revision, so a move loaded before it still saves."""
     game = loaded.game
     with game.lock:
         state = seal(game)
         steps = [s for s in game.steps if s.index >= loaded.next_step]
         finished = game.finished
         keep_from = game.previous_deal_step
+    revision = loaded.revision + 1 if loaded.changed() else loaded.revision
     saved = db.exec(
         update(GameRecord)
         .where(col(GameRecord.id) == game.id, col(GameRecord.revision) == loaded.revision)
         .values(
             state=state,
-            revision=loaded.revision + 1,
+            revision=revision,
             finished=finished,
             updated_at=datetime.now(UTC),
         )

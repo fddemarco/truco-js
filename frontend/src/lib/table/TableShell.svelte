@@ -3,13 +3,14 @@
   import { page } from "$app/state";
   import { t } from "$lib/i18n.svelte";
   import { profile } from "$lib/profile.svelte";
+  import { off } from "$lib/view";
   import type { Beat } from "./beats";
   import { setReportView } from "./debugReport";
   import Lobby from "./Lobby.svelte";
   import type { TableSession } from "./session.svelte";
   import type { TableView } from "./types";
 
-  // Everything around a game's table, for any table game: the error banner, the lobby while
+  // Everything around a game's table, for any table game: the error banner, the ping, the lobby while
   // seats are open, the host's "free seat" for players away, the seat switcher of local
   // multiplayer and the hot-seat curtain. `table` draws the game once it has started.
   let {
@@ -54,6 +55,26 @@
     {game.error ?? t("game.offline")}
   </p>
 {/if}
+
+<!-- The polls' round trip, at the very top: tells a slow network from a slow server. -->
+<p
+  class="ping ping-{game.ping?.level ??
+    'good'} pointer-events-auto fixed top-0.5 left-1/2 z-[59] flex -translate-x-1/2 items-center gap-1.5 rounded-full px-2 py-px text-[11px] font-semibold tabular-nums"
+  title={game.ping
+    ? game.ping.server === null
+      ? t("game.pingTotal", { total: game.ping.total })
+      : t("game.pingDetail", {
+          total: game.ping.total,
+          network: game.ping.network ?? 0,
+          server: game.ping.server,
+        })
+    : undefined}
+  data-testid="ping"
+  {...off(!game.ping || !!game.error || game.offline)}
+>
+  <span class="ping-dot size-1.5 rounded-full" aria-hidden="true"></span>
+  <span>{t("game.ping", { ms: game.ping?.total ?? 0 })}</span>
+</p>
 
 {#if game.view}
   {@const view = game.view}
@@ -114,3 +135,31 @@
     {@render table(view)}
   {/if}
 {/if}
+
+<style>
+  .ping {
+    background: rgb(0 0 0 / 0.45);
+    color: rgb(255 255 255 / 0.85);
+  }
+  .ping-good .ping-dot {
+    background: #4ade80;
+  }
+  .ping-fair .ping-dot {
+    background: #facc15;
+  }
+  .ping-bad .ping-dot {
+    background: #f87171;
+  }
+  .ping-bad {
+    color: #fecaca;
+  }
+  /* A phone's table has its score strip at the very top (MOBILE_QUERY): the ping goes on the
+     left, under the menu button, where the strip leaves room. */
+  @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+    .ping {
+      top: 3.5rem;
+      left: 0.75rem;
+      translate: none;
+    }
+  }
+</style>

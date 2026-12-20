@@ -6,18 +6,23 @@
  *
  * Updates: the view is polled every second (the server is stateless serverless functions, so
  * there's no stream to push changes; a poll also keeps this seat online and lets the table
- * deal once its wait is over). Hidden tabs don't poll. Between hands one more request goes out
+ * deal once its wait is over), one at a time: a tick finding the last poll still out skips.
+ * Hidden tabs don't poll. Between hands one more request goes out
  * right when the table's wait ends (`deal_at`), so the deal doesn't wait for the next poll.
  * Tokens go in the X-Seat-Token header, never in URLs.
  */
 import { api, errorMessage } from "$lib/api/client";
 import { t } from "$lib/i18n.svelte";
 import { log } from "$lib/log";
+import { isLocalGame } from "$lib/local/server";
 import { BeatQueue, isNewer, type Beat } from "./beats";
+import { PingMeter, serverMs, type Ping } from "./ping";
 import { forgetToken, loadHost, loadTokens, saveToken, touchGame } from "./storage";
 import { nextDeal, type TableSeatView, type TableView } from "./types";
 
 export const POLL_MS = 1000;
+/** A poll still unanswered after this long stops holding the next one back. */
+export const POLL_STUCK_MS = 5000;
 /** How long after `deal_at` the request that deals goes out (clocks are only roughly in sync). */
 export const DEAL_LAG_MS = 60;
 
@@ -59,6 +64,8 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
   offset = $state(0); // server clock minus this device's
   error = $state<string | null>(null);
   offline = $state(false); // the server can't be reached; cleared by the next answer
+  ping = $state.raw<Ping | null>(null); // the polls' round trip, online games only
+  private readonly pings = new PingMeter();
 
   mySeats = $derived(
     Object.keys(this.tokens)
@@ -141,11 +148,25 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
   start(): () => void {
     touchGame(this.gameId);
     this.seat = this.mySeats[0] ?? null;
-    void this.refresh();
     let timer: ReturnType<typeof setTimeout>;
+    // One poll at a time: while the last one is still out (a slow network or server), another
+    // would only add load and answer with the same table. One out longer than POLL_STUCK_MS
+    // no longer holds the next back.
+    let out: number | null = null;
+    const poll = async () => {
+      const sent = Date.now();
+      out = sent;
+      try {
+        await this.refresh();
+      } finally {
+        if (out === sent) out = null;
+      }
+    };
+    void poll();
     const loop = () => {
       timer = setTimeout(() => {
-        if (!document.hidden) void this.refresh();
+        const waiting = out !== null && Date.now() - out < POLL_STUCK_MS;
+        if (!document.hidden && !waiting) void poll();
         loop();
       }, POLL_MS);
     };
@@ -169,15 +190,25 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
 
   async refresh(): Promise<void> {
     const token = this.token;
-    await this.send(
-      api.GET("/api/games/{game_id}", {
-        params: {
-          path: { game_id: this.gameId },
-          query: { look: this.look, since: this.since() },
-          header: token ? seatHeader(token) : {},
+    const started = performance.now();
+    const request = api.GET("/api/games/{game_id}", {
+      params: {
+        path: { game_id: this.gameId },
+        query: { look: this.look, since: this.since() },
+        header: token ? seatHeader(token) : {},
+      },
+    }) as Promise<ApiResult<unknown>>;
+    if (!isLocalGame(this.gameId)) {
+      void request.then(
+        (res) => {
+          if (!res.response.ok) return;
+          const took = performance.now() - started;
+          this.ping = this.pings.add(took, serverMs(res.response.headers.get("Server-Timing")));
         },
-      }) as Promise<ApiResult<unknown>>,
-    );
+        () => {},
+      );
+    }
+    await this.send(request);
   }
 
   async join(

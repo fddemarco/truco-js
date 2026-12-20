@@ -151,7 +151,7 @@ describe("the table kit", () => {
     /^vitest$/,
     /^@testing-library\//,
     /^\$app\//,
-    /^\$lib\/(api\/client|i18n\.svelte|log|profile\.svelte|avatar\/avatar|local\/server)$/,
+    /^\$lib\/(api\/client|i18n\.svelte|log|profile\.svelte|avatar\/avatar|local\/server|view)$/,
     /^\$lib\/components\/(MarkerBadge|Icon)\.svelte$/,
   ];
   const files = import.meta.glob("./*.{ts,svelte}", {

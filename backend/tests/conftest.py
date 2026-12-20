@@ -33,7 +33,10 @@ def data_dir(tmp_path, monkeypatch):
         with engine.begin() as conn:
             conn.execute(text("DROP TABLE IF EXISTS alembic_version"))
         db.migrate(engine)
+        engine.dispose()
     yield tmp_path
+    if db.get_engine.cache_info().currsize:
+        db.get_engine().dispose()  # its pooled connections, so the next test can drop tables
     get_settings.cache_clear()
     db.get_engine.cache_clear()
 

@@ -15,7 +15,6 @@ from functools import lru_cache
 
 import structlog
 from sqlalchemy import Connection, Engine
-from sqlalchemy.pool import NullPool
 from sqlmodel import Session, create_engine
 
 from app.config import BACKEND_DIR, get_settings
@@ -23,6 +22,12 @@ from app.config import BACKEND_DIR, get_settings
 log = structlog.get_logger("app")
 
 MIGRATIONS_DIR = BACKEND_DIR / "migrations"
+
+# Postgres connections an instance keeps open between requests, and how many more it may open
+# at once (closed when returned).
+POOL_SIZE = 2
+POOL_OVERFLOW = 8
+POOL_RECYCLE_S = 300
 
 
 def make_engine(url: str | None = None) -> Engine:
@@ -32,8 +37,21 @@ def make_engine(url: str | None = None) -> Engine:
     if url.startswith("sqlite"):
         settings.data_dir.mkdir(parents=True, exist_ok=True)
         return create_engine(url, connect_args={"check_same_thread": False})
-    # Serverless: every instance is short-lived, so the provider's pooler pools.
-    return create_engine(url, poolclass=NullPool, pool_pre_ping=True)
+    # Serverless, but a warm instance serves many requests (a table polls every second): keep
+    # a few connections open between them. A new one costs TCP, TLS and the password exchange,
+    # about 7 round trips to the database, most of a poll's 11 (a pooled one: 4, plus the
+    # ping). The ping finds a connection that died while the instance slept and opens another;
+    # one older than POOL_RECYCLE_S is replaced anyway. The provider's pooler (Neon's PgBouncer,
+    # transaction mode) hands each transaction any server connection, so psycopg must not
+    # prepare statements on one (prepare_threshold=None).
+    return create_engine(
+        url,
+        pool_size=POOL_SIZE,
+        max_overflow=POOL_OVERFLOW,
+        pool_recycle=POOL_RECYCLE_S,
+        pool_pre_ping=True,
+        connect_args={"prepare_threshold": None},
+    )
 
 
 @lru_cache
