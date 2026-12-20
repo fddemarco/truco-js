@@ -9,6 +9,7 @@ const view = {
   team_names: ["Los Pumas", "Los Teros"],
   hand_kind: "redonda",
   hand_number: 3,
+  started: true,
   results: [],
   envido: null,
   envido_calls: [],
@@ -24,6 +25,14 @@ const view = {
 } as unknown as GameView;
 
 describe("Scoreboard", () => {
+  it("says whether the mano is a redonda or a duelo de pica-pica", async () => {
+    const { rerender } = render(Scoreboard, { view, myTeam: 0, nameOf: (s: number) => `P${s}` });
+    expect(screen.getByTestId("hand-kind").textContent).toBe("Redonda");
+    await rerender({ view: { ...view, hand_kind: "pica_pica", hand_number: 4 } });
+    expect(screen.getByTestId("hand-kind").textContent).toBe("Pica-pica");
+    expect(screen.getByText(/Mano 4/)).toBeTruthy();
+  });
+
   it("shows each score as squares of five strokes, the team names, and who plays for each", () => {
     render(Scoreboard, { view, myTeam: 0, nameOf: (s: number) => `P${s}` });
     const pumas = screen.getByRole("group", { name: "Los Pumas" });

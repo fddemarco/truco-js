@@ -51,7 +51,6 @@
       error = t("escoba.needHuman");
       return;
     }
-    document.documentElement.requestFullscreen?.().catch(() => {});
     busy = true;
     error = null;
     const body: EscobaCreate = {

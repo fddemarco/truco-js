@@ -404,8 +404,6 @@
       error = t("play.needHuman");
       return;
     }
-    // The table plays full screen: browsers only allow it from a click, so ask now.
-    document.documentElement.requestFullscreen?.().catch(() => {});
     busy = true;
     error = null;
     const names = teamNames.map((n) => n.trim());
