@@ -533,15 +533,20 @@ export const en: Record<MessageKey, string> = {
   "settings.muted": "Everything muted",
   "settings.howtoHint": "Cards, envido, truco, señas and keys.",
   "settings.speed": "Speed",
-  "speed.table": "{size} tables",
-  "speed.normal": "Normal",
-  "speed.normal.hint": "Every move at an easy pace: bots think 1-2 s, the table waits 3 s to deal.",
-  "speed.fast": "Fast",
-  "speed.fast.hint": "Half the time for each move, each announcement and between manos.",
-  "speed.instant": "Instant",
-  "speed.instant.hint": "Moves play out with almost no wait and the table deals right away.",
+  "speed.animations": "Animations",
+  "speed.animations.hint":
+    "Shuffling, dealing, cards played and taken to the mazo, announcements and the bots' thinking. 1× is the normal pace, 2× the old Fast.",
+  "speed.cantos": "Cantos",
+  "speed.cantos.hint":
+    "How long each canto stays on screen: truco, envido, quiero, a tanto said...",
+  "speed.senas": "Señas",
+  "speed.senas.hint":
+    "The least time a seña stays on screen. It lasts as long as it was held, but never less than this, however quick it was.",
+  "speed.default": "Default: {value}",
+  "speed.reset": "Reset all",
+  "speed.summary": "Animations {animations} · Cantos {cantos} · Señas {senas}",
   "speed.note":
-    "Each table size has its own speed. Moves play at your speed on this device. The wait between manos is set by whoever creates the game, at their speed.",
+    "Everything plays at your pace on this device. The wait between manos is set by whoever creates the game, from their animations.",
   "settings.cards": "Cards on the table",
   "cards.small": "Small",
   "cards.normal": "Normal",

@@ -1,13 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GameEvent, GameView, StepView } from "$lib/api/client";
 import {
-  tableSize,
   ACT_MS,
   BANNER_MS,
+  DEFAULT_TIMING,
   ENVIDO_STAGGER_MS,
   HUMAN_MS,
-  PACE,
+  speedOf,
   stepBeats,
+  timingLabel,
   type Beat,
 } from "./animation";
 
@@ -86,31 +87,50 @@ describe("stepBeats", () => {
     }
     expect(new Set(many.map((b) => b.ms)).size).toBeGreaterThan(1); // not robotic
     const [human, ronda] = beats([ev("quiero", { seat: 0 }), ev("ronda", { seat: 3 })], bots);
-    expect(human).toMatchObject({ ms: HUMAN_MS, think: 0 });
+    expect(human).toMatchObject({ ms: ACT_MS, think: 0 }); // a canto: its own time
+    const [card] = beats([ev("jugar", { seat: 0 })], bots);
+    expect(card).toMatchObject({ ms: HUMAN_MS, think: 0 });
     expect(ronda).toMatchObject({ ms: BANNER_MS, think: 0 });
   });
 
-  it("scales every beat by the game speed's pace", () => {
-    const events = [ev("truco", { seat: 1 }), ev("ronda", { seat: 1 }), ev("reparto")];
+  it("scales every beat by the animations' speed, but a canto lasts its own time", () => {
+    const events = [
+      ev("jugar", { seat: 1 }),
+      ev("truco", { seat: 1 }),
+      ev("quiero", { seat: 0 }),
+      ev("ronda", { seat: 1 }),
+      ev("reparto"),
+    ];
     const bots = new Set([1]);
-    const [, ronda, deal] = stepBeats([step(events)], bots, PACE.normal);
-    for (const speed of ["fast", "instant"] as const) {
-      const pace = PACE[speed];
-      const [bot, quickRonda, quickDeal] = stepBeats([step(events)], bots, pace);
+    const normal = { animations: 1, cantoMs: 900, senaMs: 100 };
+    const [, , , ronda, deal] = stepBeats([step(events)], bots, normal);
+    for (const animations of [2, 5]) {
+      const pace = 1 / animations;
+      const timing = { ...normal, animations };
+      const [card, truco, quiero, quickRonda, quickDeal] = stepBeats([step(events)], bots, timing);
       expect(quickRonda.ms).toBe(Math.round(ronda.ms * pace));
       expect(quickDeal.ms).toBe(Math.round(deal.ms * pace));
       // a bot still thinks before it acts, for 1-2 s times the pace
-      expect(bot.think).toBeGreaterThan(0);
-      expect(bot.ms).toBeGreaterThanOrEqual(Math.floor(1000 * pace));
-      expect(bot.ms).toBeLessThanOrEqual(Math.ceil(2000 * pace));
+      expect(card.think).toBeGreaterThan(0);
+      expect(card.ms).toBeGreaterThanOrEqual(Math.floor(1000 * pace));
+      expect(card.ms).toBeLessThanOrEqual(Math.ceil(2000 * pace));
+      // the bot thinks at the animations' pace, then its canto stays up the canto time
+      expect(truco.ms).toBe(truco.think + 900);
+      expect(truco.think).toBeLessThanOrEqual(Math.ceil(1350 * pace));
+      expect(quiero).toMatchObject({ ms: 900, think: 0 });
     }
-    expect(PACE.fast).toBeLessThan(PACE.normal);
-    expect(PACE.instant).toBeLessThan(PACE.fast);
   });
-});
 
-describe("tableSize", () => {
-  it("names the table by its players", () => {
-    expect([2, 4, 6].map(tableSize)).toEqual(["1v1", "2v2", "3v3"]);
+  it("defaults to the old fast pace, with cantos 0.2 s longer than they were there", () => {
+    const [quiero] = stepBeats([step([ev("quiero", { seat: 0 })])], new Set(), DEFAULT_TIMING);
+    expect(quiero.ms).toBe(HUMAN_MS * 0.5 + 200);
+    expect(speedOf(DEFAULT_TIMING)).toBe("fast");
+    expect(speedOf({ ...DEFAULT_TIMING, animations: 1 })).toBe("normal");
+    expect(speedOf({ ...DEFAULT_TIMING, animations: 5 })).toBe("instant");
+  });
+
+  it("labels each slider's value", () => {
+    expect(timingLabel("animations", 2.5, "es")).toBe("2,5×");
+    expect(timingLabel("cantoMs", 550, "en")).toBe("0.55 s");
   });
 });

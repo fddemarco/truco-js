@@ -539,16 +539,20 @@ export const es = {
   "settings.muted": "Todo silenciado",
   "settings.howtoHint": "Cartas, envido, truco, señas y teclas.",
   "settings.speed": "Velocidad",
-  "speed.table": "Mesas de {size}",
-  "speed.normal": "Normal",
-  "speed.normal.hint":
-    "Cada jugada con calma: los bots piensan 1-2 s, la mesa espera 3 s para repartir.",
-  "speed.fast": "Rápida",
-  "speed.fast.hint": "La mitad del tiempo por jugada, por anuncio y entre manos.",
-  "speed.instant": "Instantánea",
-  "speed.instant.hint": "Las jugadas pasan casi sin espera y la mesa reparte enseguida.",
+  "speed.animations": "Animaciones",
+  "speed.animations.hint":
+    "Mezclar, repartir, jugar cartas y llevarlas al mazo, los anuncios y lo que piensan los bots. 1× es el ritmo normal, 2× la antigua Rápida.",
+  "speed.cantos": "Cantos",
+  "speed.cantos.hint":
+    "Cuánto queda a la vista cada canto: truco, envido, quiero, el tanto dicho...",
+  "speed.senas": "Señas",
+  "speed.senas.hint":
+    "Lo mínimo que queda a la vista una seña. Dura lo que se sostuvo, pero nunca menos que esto, por rápida que haya sido.",
+  "speed.default": "Por defecto: {value}",
+  "speed.reset": "Restablecer todo",
+  "speed.summary": "Animaciones {animations} · Cantos {cantos} · Señas {senas}",
   "speed.note":
-    "Cada tamaño de mesa tiene su velocidad. Las jugadas se ven a tu velocidad en este dispositivo. La espera entre manos la fija quien crea la partida, con su velocidad.",
+    "Todo se ve a tu ritmo en este dispositivo. La espera entre manos la fija quien crea la partida, según sus animaciones.",
   "settings.cards": "Cartas en la mesa",
   "cards.small": "Pequeño",
   "cards.normal": "Normal",
