@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { GameAction, GameView } from "$lib/api/client";
 import {
-  activeSenas,
   cardKeys,
   actionLabel,
   bestSaid,
@@ -26,17 +25,6 @@ describe("seating", () => {
     expect(seatsAcross(4)).toEqual([2, 1, 0]);
     expect(across(2)).toBe(3); // the last of one side faces the first of the other
     expect(across(1)).toBe(4);
-  });
-});
-
-describe("activeSenas", () => {
-  it("keeps only señas being shown now", () => {
-    const senas = [
-      { seat: 1, sena: "sena_01", spot: "cejas", start_ms: 1000, duration_ms: 500, target: null },
-      { seat: 2, sena: "sena_12", spot: "nariz", start_ms: 0, duration_ms: 100, target: null },
-    ] as const;
-    const active = activeSenas([...senas], 1200);
-    expect([...active.keys()]).toEqual([1]);
   });
 });
 

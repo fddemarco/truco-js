@@ -1,4 +1,4 @@
-import type { ActionKind, GameAction, GameView, SenaView } from "$lib/api/client";
+import type { ActionKind, GameAction, GameView } from "$lib/api/client";
 import { cardName, trucoRank, type Suit } from "$lib/cards";
 import type { MessageKey } from "$lib/i18n.svelte";
 
@@ -150,15 +150,6 @@ export function drawTeamNames(random = Math.random, current: string[] = []): [st
   const a = pool[Math.floor(random() * pool.length)];
   const rest = pool.filter((n) => n !== a);
   return [a, rest[Math.floor(random() * rest.length)]];
-}
-
-/** The seña each seat is showing at `serverNow`. */
-export function activeSenas(senas: SenaView[], serverNow: number): Map<number, SenaView> {
-  const active = new Map<number, SenaView>();
-  for (const s of senas) {
-    if (s.start_ms <= serverNow && serverNow <= s.start_ms + s.duration_ms) active.set(s.seat, s);
-  }
-  return active;
 }
 
 export function actionLabel(action: GameAction): string {

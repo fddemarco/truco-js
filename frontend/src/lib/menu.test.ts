@@ -24,7 +24,11 @@ describe("settings menu", () => {
       "Voz: no · Cámara: sí",
     );
     expect(settingsSummary("speed", profile, "es", t)).toBe(
-      "1v1 Instantánea · 2v2 Rápida · 3v3 Normal",
+      "Animaciones 2× · Cantos 0,55 s · Señas 0,1 s",
+    );
+    const slow = { ...profile, timing: { animations: 1.25, cantoMs: 1000, senaMs: 250 } };
+    expect(settingsSummary("speed", slow, "en", t)).toBe(
+      "Animaciones 1.25× · Cantos 1 s · Señas 0.25 s", // the number in the locale given
     );
     expect(settingsSummary("cards", profile, "es", t)).toBe("Pequeño · 100%");
     expect(settingsSummary("cards", { ...profile, cardScale: 1.35 }, "es", t)).toBe("135%");

@@ -1,5 +1,5 @@
 /**
- * The player on this device: name, character, sound, keys, how moves are confirmed, game speed and
+ * The player on this device: name, character, sound, keys, how moves are confirmed, timing and
  * new-game scoring, kept in localStorage.
  * Storage can be missing or blocked (private mode): the profile then lives for the session.
  */
@@ -13,14 +13,7 @@ import {
   type KeyChoice,
 } from "$lib/keys";
 import { DEFAULT_CONFIRM, isConfirmMode, type ConfirmMode } from "$lib/controls";
-import {
-  DEFAULT_SPEEDS,
-  TABLE_SIZES,
-  isSpeed,
-  tableSize,
-  type Speed,
-  type TableSize,
-} from "$lib/animation";
+import { DEFAULT_TIMING, onRange, TIMING_RANGES, type Timing } from "$lib/animation";
 import { DEFAULT_SCORING, parseScoring, type ScoringPrefs } from "$lib/scoring";
 import { isCameraWhen, type CameraWhen } from "$lib/inputs";
 import { ALTERNATIVES, type Alternative } from "$lib/senas/gestures";
@@ -42,10 +35,11 @@ export interface Profile {
    */
   confirm: ConfirmMode;
   /**
-   * How fast moves play out at the table, by table size; new games also deal sooner (see
-   * $lib/animation). The single `speed` of older profiles is dropped: the defaults by size apply.
+   * How fast the table plays out: the animations' speed (new games also deal sooner), how long
+   * cantos and señas stay on screen (see $lib/animation). The older `speed` and `speeds` (one
+   * speed for everything, then one per table size) are dropped: the defaults apply.
    */
-  speeds: Record<TableSize, Speed>;
+  timing: Timing;
   /** New games start with this partido length and canto points (the setup's Puntos tab). */
   scoring: ScoringPrefs;
   /** Opt-in: say cantos aloud (hold the mic button at the table). Off by default. */
@@ -86,7 +80,7 @@ export const DEFAULT_PROFILE: Profile = {
   keys: DEFAULT_PRESET,
   customKeys: {},
   confirm: DEFAULT_CONFIRM,
-  speeds: DEFAULT_SPEEDS,
+  timing: DEFAULT_TIMING,
   scoring: DEFAULT_SCORING,
   voice: false,
   camera: false,
@@ -120,7 +114,7 @@ export function parseProfile(raw: string | null): Profile {
         : DEFAULT_PROFILE.keys,
     customKeys: parseKeys(data.customKeys),
     confirm: isConfirmMode(data.confirm) ? data.confirm : DEFAULT_PROFILE.confirm,
-    speeds: parseSpeeds(data.speeds),
+    timing: parseTiming(data.timing),
     scoring: parseScoring(data.scoring),
     voice: data.voice === true,
     camera: data.camera === true,
@@ -131,19 +125,13 @@ export function parseProfile(raw: string | null): Profile {
   };
 }
 
-function parseSpeeds(raw: unknown): Record<TableSize, Speed> {
-  const speeds = { ...DEFAULT_SPEEDS };
-  if (!raw || typeof raw !== "object") return speeds;
-  for (const size of TABLE_SIZES) {
-    const s = (raw as Record<string, unknown>)[size];
-    if (isSpeed(s)) speeds[size] = s;
+function parseTiming(raw: unknown): Timing {
+  const data = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const timing = { ...DEFAULT_TIMING };
+  for (const key of Object.keys(TIMING_RANGES) as (keyof Timing)[]) {
+    timing[key] = onRange(data[key], TIMING_RANGES[key], DEFAULT_TIMING[key]);
   }
-  return speeds;
-}
-
-/** The game speed for a table of `players` (2, 4 or 6). */
-export function speedFor(players: number): Speed {
-  return profile.speeds[tableSize(players)];
+  return timing;
 }
 
 function parseGestures(raw: unknown): CameraGestures {

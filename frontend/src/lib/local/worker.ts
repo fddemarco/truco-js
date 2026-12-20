@@ -23,6 +23,8 @@ const SOURCES = import.meta.glob(
     "../../../../backend/app/truco/party/modifiers/*.py",
     "../../../../backend/app/bots/*.py",
     "../../../../backend/app/games/*.py",
+    "../../../../backend/app/escoba/*.py",
+    "../../../../backend/app/games/escoba/*.py",
   ],
   { query: "?raw", import: "default", eager: true },
 ) as Record<string, string>;

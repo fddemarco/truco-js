@@ -37,12 +37,26 @@ LAYERS = [
     (("cards",), ("app.cards",), False),
     # a game's rules: the deck and itself
     (("truco",), ("app.cards", "app.truco"), False),
+    (("escoba",), ("app.cards", "app.escoba"), False),
     # the platform: seats, tokens, steps, the deal timer and the shared views, for any game
     (("games", "characters"), (), False),
     (("games", "table_schemas"), ("app.games.characters",), False),
     (
         ("games", "platform"),
         ("app.games.characters", "app.games.table_schemas"),
+        False,
+    ),
+    # escoba at the table: its rules on the platform, nothing of truco's
+    (
+        ("games", "escoba"),
+        (
+            "app.cards",
+            "app.escoba",
+            "app.games.escoba",
+            "app.games.characters",
+            "app.games.table_schemas",
+            "app.games.platform",
+        ),
         False,
     ),
     # storage: any TableGame, pickled and signed in the database
