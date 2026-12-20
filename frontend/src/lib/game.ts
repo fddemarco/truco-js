@@ -169,29 +169,6 @@ export function actionLabel(action: GameAction): string {
   return ACTION_LABELS[action.kind];
 }
 
-/** Buttons for the action bar: everything except cards, señas and declarations. */
-export function buttonActions(actions: GameAction[]): GameAction[] {
-  return actions.filter((a) => !["jugar", "sena", "declarar"].includes(a.kind));
-}
-
-/** Moves that answer the table: they stay in sight (the rest are optional). */
-export const ANSWER_KINDS: ReadonlySet<string> = new Set([
-  "quiero",
-  "no_quiero",
-  "son_buenas",
-  "aceptar_perdon",
-]);
-
-/**
- * The optional moves: cantos, other moves and strict-mode señas, everything but the cards,
- * the answers and the declarations (on a phone they wait in the cantos panel).
- */
-export function optionalActions(actions: GameAction[]): GameAction[] {
-  return actions.filter(
-    (a) => !["jugar", "declarar"].includes(a.kind) && !ANSWER_KINDS.has(a.kind),
-  );
-}
-
 export function canPlay(view: GameView, number: number, suit: string): boolean {
   return view.actions.some(
     (a) => a.kind === "jugar" && a.card?.number === number && a.card?.suit === suit,

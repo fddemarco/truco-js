@@ -1,5 +1,5 @@
 /**
- * The player on this device: name, character, sound, keys, control scheme, game speed and
+ * The player on this device: name, character, sound, keys, how moves are confirmed, game speed and
  * new-game scoring, kept in localStorage.
  * Storage can be missing or blocked (private mode): the profile then lives for the session.
  */
@@ -12,7 +12,7 @@ import {
   type Bindings,
   type KeyChoice,
 } from "$lib/keys";
-import { DEFAULT_SCHEME, isControlScheme, type ControlScheme } from "$lib/controls";
+import { DEFAULT_CONFIRM, isConfirmMode, type ConfirmMode } from "$lib/controls";
 import {
   DEFAULT_SPEEDS,
   TABLE_SIZES,
@@ -35,8 +35,12 @@ export interface Profile {
   /** Key bindings: a preset, or "custom" with `customKeys`. */
   keys: KeyChoice;
   customKeys: Partial<Bindings>;
-  /** On a desktop: keyboard first (keys, hover menus) or mouse first (visible buttons). */
-  controls: ControlScheme;
+  /**
+   * How a move is confirmed, on every device: held until it fills ("hold") or at the first
+   * press ("tap"). The `controls` scheme of older profiles (keyboard or mouse first) is dropped:
+   * the table has one layout per device.
+   */
+  confirm: ConfirmMode;
   /**
    * How fast moves play out at the table, by table size; new games also deal sooner (see
    * $lib/animation). The single `speed` of older profiles is dropped: the defaults by size apply.
@@ -81,7 +85,7 @@ export const DEFAULT_PROFILE: Profile = {
   muted: false,
   keys: DEFAULT_PRESET,
   customKeys: {},
-  controls: DEFAULT_SCHEME,
+  confirm: DEFAULT_CONFIRM,
   speeds: DEFAULT_SPEEDS,
   scoring: DEFAULT_SCORING,
   voice: false,
@@ -115,7 +119,7 @@ export function parseProfile(raw: string | null): Profile {
         ? (data.keys as KeyChoice)
         : DEFAULT_PROFILE.keys,
     customKeys: parseKeys(data.customKeys),
-    controls: isControlScheme(data.controls) ? data.controls : DEFAULT_PROFILE.controls,
+    confirm: isConfirmMode(data.confirm) ? data.confirm : DEFAULT_PROFILE.confirm,
     speeds: parseSpeeds(data.speeds),
     scoring: parseScoring(data.scoring),
     voice: data.voice === true,

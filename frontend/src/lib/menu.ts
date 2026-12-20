@@ -96,7 +96,7 @@ export function settingsSummary(
       return [profile.name, CHARACTER_NAMES[profile.character]].filter(Boolean).join(" · ");
     case "controls":
       return t("settings.controlsSummary", {
-        scheme: t(`controls.${profile.controls}` as MessageKey),
+        scheme: t(`controls.${profile.confirm}` as MessageKey),
         keys: t(`keys.preset.${profile.keys}` as MessageKey),
       });
     case "inputs":
