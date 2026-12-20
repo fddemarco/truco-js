@@ -28,6 +28,7 @@
   import {
     ACTION_LABELS,
     across,
+    HAND_KINDS,
     bestSaid,
     canPlay,
     cardKeys,
@@ -436,11 +437,6 @@
     ].filter((item) => mobile || !item.phoneOnly),
   );
 
-  /** Leaving the table: the game goes on without this device; the link brings it back. */
-  function leaveTable() {
-    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
-  }
-
   function playCard(card: CardModel) {
     onAct({ kind: "jugar", card, number: null, sena: null, power: null, target: null, suit: null });
   }
@@ -825,7 +821,7 @@
      answers, the hand, the prompt). Panels slide over it; every one is always there. -->
 {#snippet phoneTable()}
   <div
-    class="scene phone fixed inset-0 z-50 flex flex-col overflow-hidden select-none"
+    class="scene phone fixed inset-0 z-50 flex flex-col overflow-clip select-none"
     data-testid="scene"
     data-layout="mobile"
     data-cols={cols}
@@ -902,15 +898,21 @@
         <a
           href="/truco"
           class="px-4 py-3 text-left text-base font-semibold text-rose-200 active:bg-white/15"
-          role="menuitem"
-          onclick={leaveTable}>{t("game.leave")}</a
+          role="menuitem">{t("game.leave")}</a
         >
       </div>
     </div>
 
-    <!-- what is sung so far -->
+    <!-- the kind of mano, its rondas and what is sung so far -->
     <div class="relative z-30 flex flex-col items-center gap-1 pt-1">
       <div class="flex min-h-5 items-center gap-1.5 text-[0.65rem] font-bold">
+        <span
+          class="rounded-full px-2 py-0.5 {view.hand_kind === 'pica_pica'
+            ? 'bg-amber-300/90 text-amber-950'
+            : 'bg-white/15 text-white/85'}"
+          data-testid="phone-hand-kind"
+          {...off(!view.hand_kind)}>{HAND_KINDS[view.hand_kind ?? ""] ?? ""}</span
+        >
         {#each table.rondas as r, i (i)}
           <span
             class="size-2.5 rounded-full ring-1 ring-white/50 {r === null
@@ -1097,7 +1099,7 @@
      Every part keeps its place; sizes come from the window (see .scene.desk). -->
 {#snippet deskTable()}
   <div
-    class="scene desk fixed inset-0 z-50 grid overflow-hidden"
+    class="scene desk fixed inset-0 z-50 grid overflow-clip"
     data-testid="scene"
     data-layout="desktop"
     data-cols={cols}
@@ -1157,7 +1159,6 @@
               <a
                 href="/truco"
                 class="flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm font-semibold text-rose-200 hover:bg-white/15"
-                onclick={leaveTable}
               >
                 {t("game.leave")}
                 {@render glyph(
@@ -1338,6 +1339,9 @@
    * clamp() over the viewport (the scene always fills it), and the parts use them. The table's
    * own size class (data-cols: players along one side) narrows the felt for fewer players.
    */
+  /* The scene clips (never `hidden`): the camera's turn can push the felt past the window's
+     edge, and a hidden overflow can still be scrolled, by focus or scrollIntoView (the end of
+     the partido's panel did), which slid the whole table sideways. */
   .scene.desk {
     grid-template-columns: clamp(13rem, 19dvw, 16rem) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) auto;

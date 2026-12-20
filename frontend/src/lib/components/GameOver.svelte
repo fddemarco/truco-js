@@ -68,14 +68,10 @@
     spin: ((i * 53) % 60) - 30,
     suit: SUITS[i % 4],
   }));
-
-  function leave() {
-    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
-  }
 </script>
 
 <div
-  class="end absolute inset-0 z-50 flex items-center justify-center overflow-hidden"
+  class="end absolute inset-0 z-50 flex items-center justify-center overflow-clip"
   data-outcome={outcome}
   data-testid="game-over"
   role="dialog"
@@ -98,7 +94,7 @@
   {/if}
 
   <div
-    class="panel relative flex max-h-[90%] w-[min(34rem,92%)] flex-col gap-4 overflow-y-auto rounded-3xl p-6 text-amber-50 shadow-2xl"
+    class="panel relative flex max-h-[90%] w-[min(34rem,92%)] flex-col gap-4 overflow-x-hidden overflow-y-auto rounded-3xl p-6 text-amber-50 shadow-2xl"
   >
     <div class="text-center">
       <h2 class="title text-4xl font-black tracking-wide">{title}</h2>
@@ -123,12 +119,10 @@
       <a
         href="/truco/play"
         class="rounded-xl bg-amber-400 px-5 py-2 font-black text-amber-950 shadow hover:bg-amber-300"
-        onclick={leave}>{t("end.newGame")}</a
+        >{t("end.newGame")}</a
       >
-      <a
-        href="/truco"
-        class="rounded-xl bg-white/15 px-5 py-2 font-bold hover:bg-white/25"
-        onclick={leave}>{t("end.home")}</a
+      <a href="/truco" class="rounded-xl bg-white/15 px-5 py-2 font-bold hover:bg-white/25"
+        >{t("end.home")}</a
       >
     </nav>
 
@@ -139,7 +133,8 @@
         data-testid="facts"
       >
         {#each awards as f, i (f.key)}
-          <!-- focusable so the keyboard reaches the sentence in its tooltip -->
+          <!-- focusable so the keyboard reaches the sentence in its tooltip, which is as wide as
+               its tile: a wider one stuck out of the panel and gave it a sideways scrollbar -->
           <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
           <li
             class="fact group relative flex flex-col items-center gap-1 rounded-2xl bg-black/25 px-2 pt-3 pb-2 text-center ring-1 ring-amber-200/15 outline-none hover:bg-black/35 hover:ring-amber-300/50 focus-visible:ring-2 focus-visible:ring-amber-300"
@@ -174,7 +169,7 @@
             <span
               id="fact-{f.key}"
               role="tooltip"
-              class="tip pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 w-52 -translate-x-1/2 rounded-lg bg-slate-950/95 px-3 py-2 text-xs leading-snug font-medium text-amber-50 opacity-0 shadow-xl ring-1 ring-amber-200/30 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+              class="tip pointer-events-none absolute inset-x-0 bottom-full z-10 mb-2 rounded-lg bg-slate-950/95 px-3 py-2 text-xs leading-snug font-medium text-amber-50 opacity-0 shadow-xl ring-1 ring-amber-200/30 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
               >{f.text}</span
             >
           </li>
