@@ -1,11 +1,11 @@
 <script lang="ts">
   import type { GameAction } from "$lib/api/client";
-  import { panelSlots, sameAction } from "$lib/controls";
+  import { panelSlots } from "$lib/controls";
   import { ACTION_LABELS, actionLabel } from "$lib/game";
   import { t } from "$lib/i18n.svelte";
   import { keyHint } from "$lib/keys";
   import { bindings } from "$lib/profile.svelte";
-  import HoldButton from "./HoldButton.svelte";
+  import MoveButton from "./MoveButton.svelte";
 
   /**
    * The moves, laid out like a poker client's action panel: every slot always in the same
@@ -13,7 +13,13 @@
    * where it was last time. The envido row sits over the main row like a raise's bet sizes
    * (Falta envido is the all-in); the main row is fold / call / raise (No quiero or the mazo,
    * Quiero or your tanto, the next truco). The rarer moves get a row of their own below, kept
-   * even when empty. Every button is held to confirm (HoldButton).
+   * even when empty. A move is made at once (a click, a tap or its key).
+   *
+   * Colours tell the families apart without favouring any of them: every slot has the same
+   * weight (one saturation, one brightness, white text), so no move looks like the right one.
+   * No green "go" or red "stop" (Quiero violet, No quiero teal), nothing dimmed (the mazo is
+   * slate, not a darker "give up"), and none of the teams' colours (indigo, rose). The envido
+   * is sky, the truco ladder amber; the mazo is an icon.
    */
   interface Props {
     /** The legal moves now (none while the table is behind). */
@@ -21,22 +27,13 @@
     onAct: (action: GameAction) => void;
     /** The viewer's real tanto, the call slot while declaring. */
     tanto?: number | null;
-    /** The move whose key is held at the table: its button fills. */
-    pressing?: GameAction | null;
-    /** Show each move's key (a computer). */
+    /** Show each move's key (a computer, while key hints are on). */
     showKeys?: boolean;
     /** Smaller buttons (the phone). */
     compact?: boolean;
   }
 
-  let {
-    actions,
-    onAct,
-    tanto = null,
-    pressing = null,
-    showKeys = false,
-    compact = false,
-  }: Props = $props();
+  let { actions, onAct, tanto = null, showKeys = false, compact = false }: Props = $props();
 
   const keys = $derived(bindings());
   const slots = $derived(panelSlots(actions, tanto));
@@ -48,15 +45,31 @@
   const numbersOpen = $derived(showNumbers || (slots.numbers.length > 0 && !slots.call));
 
   const size = $derived(compact ? "h-10 text-sm" : "h-11 text-sm");
+  const BASE =
+    "rounded-xl border-b-4 bg-linear-to-b font-extrabold leading-tight shadow-md shadow-black/30 ring-1 ring-white/25 ring-inset";
+  // One weight for all: 500 → 600 gradients, a 800 edge, white text (amber, too light for
+  // white, takes its own darkest text at the same contrast).
   const TONES = {
-    fold: "bg-stone-200 text-stone-900",
-    call: "bg-emerald-500 text-white ring-2 ring-emerald-200",
-    raise: "bg-amber-400 text-amber-950 ring-2 ring-amber-200",
-    envido: "bg-sky-200 text-sky-950 ring-2 ring-sky-100",
-    extra: "bg-stone-200/90 text-stone-800",
-    leave: "bg-stone-200/90 text-red-800",
+    envido: "from-sky-500 to-sky-600 text-white border-sky-800",
+    quiero: "from-violet-500 to-violet-600 text-white border-violet-800",
+    no_quiero: "from-teal-500 to-teal-600 text-white border-teal-800",
+    raise: "from-amber-400 to-amber-500 text-amber-950 border-amber-700",
+    neutral: "from-stone-500 to-stone-600 text-white border-stone-800",
+    mazo: "from-slate-500 to-slate-600 text-white border-slate-800",
   };
+  const MAZO = new Set(["me_voy_al_mazo", "nos_vamos_al_mazo"]);
+  const RAISES = new Set(["truco", "retruco", "vale_cuatro"]);
 
+  /** A move's colour: its family's, the same in every slot and row. */
+  function tone(a: GameAction | null, fallback: keyof typeof TONES): string {
+    if (!a) return TONES[fallback];
+    if (MAZO.has(a.kind)) return TONES.mazo;
+    if (a.kind === "quiero" || a.kind === "aceptar_perdon") return TONES.quiero;
+    if (a.kind === "no_quiero") return TONES.no_quiero;
+    if (RAISES.has(a.kind)) return TONES.raise;
+    if (a.kind === "declarar" || a.kind.includes("envido")) return TONES.envido;
+    return TONES.neutral;
+  }
   function label(a: GameAction | null, fallback: string): string {
     if (!a) return fallback;
     if (a.kind === "declarar") return t("game.declareN", { n: a.number ?? 0 });
@@ -65,24 +78,79 @@
   function keyOf(a: GameAction | null): string | null {
     return showKeys && a ? keyHint(a.kind, keys) : null;
   }
+  /** An extra's key: none on a skipped truco level (the truco key sings the next one). */
+  function extraKey(a: GameAction): string | null {
+    return RAISES.has(a.kind) ? null : keyOf(a);
+  }
   function act(a: GameAction | null) {
     return a ? () => onAct(a) : null;
   }
 </script>
 
-{#snippet slot(a: GameAction | null, fallback: string, tone: string, testid: string)}
-  <HoldButton
-    onAct={act(a)}
-    pressing={sameAction(a, pressing)}
-    keyLabel={keyOf(a)}
-    label={label(a, fallback)}
-    class="w-full rounded-xl px-1.5 leading-tight font-extrabold text-balance shadow-md {size} {tone}"
-    {testid}
-  />
+<!-- The mazo: a card going down onto the deck; the whole team's has the team beside it. -->
+{#snippet mazo(kind: string, small = false)}
+  <svg
+    viewBox="0 0 24 24"
+    class={small ? "size-4" : "size-6"}
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <rect x="5" y="13" width="14" height="8" rx="1.5" />
+    <path d="M7 10.5h10" />
+    <path d="M12 2.5v7" />
+    <path d="M9 6.5l3 3 3-3" />
+  </svg>
+  {#if kind === "nos_vamos_al_mazo"}
+    <svg
+      viewBox="0 0 24 24"
+      class={small ? "size-3" : "size-4"}
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.25"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 21a6.5 6.5 0 0 1 13 0" />
+      <path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 6.5" />
+    </svg>
+  {/if}
+{/snippet}
+
+{#snippet slot(
+  a: GameAction | null,
+  fallback: string,
+  fallbackTone: keyof typeof TONES,
+  testid: string,
+)}
+  {@const name = label(a, fallback)}
+  {#if a && MAZO.has(a.kind)}
+    <MoveButton
+      onAct={act(a)}
+      keyLabel={keyOf(a)}
+      label={name}
+      title={name}
+      class="w-full px-1.5 {BASE} {size} {tone(a, fallbackTone)}"
+      {testid}>{@render mazo(a.kind)}</MoveButton
+    >
+  {:else}
+    <MoveButton
+      onAct={act(a)}
+      keyLabel={keyOf(a)}
+      label={name}
+      class="w-full px-1.5 text-balance {BASE} {size} {tone(a, fallbackTone)}"
+      {testid}
+    />
+  {/if}
 {/snippet}
 
 <div
-  class="panel grid grid-cols-3 gap-1.5 {compact ? 'w-full max-w-sm' : 'w-80'}"
+  class="panel grid grid-cols-3 gap-2 {compact ? 'w-full max-w-sm' : 'w-80'}"
   role="group"
   aria-label={t("game.cantos")}
   data-testid="actions"
@@ -91,44 +159,39 @@
     {@render slot(
       a,
       ACTION_LABELS[(["envido", "real_envido", "falta_envido"] as const)[i]],
-      TONES.envido,
+      "envido",
       `slot-envido-${i}`,
     )}
   {/each}
-  {@render slot(
-    slots.fold,
-    ACTION_LABELS.no_quiero,
-    slots.fold && slots.fold.kind !== "no_quiero" && slots.fold.kind !== "son_buenas"
-      ? TONES.leave
-      : TONES.fold,
-    "slot-fold",
-  )}
-  {@render slot(slots.call, ACTION_LABELS.quiero, TONES.call, "slot-call")}
-  {@render slot(slots.raise, ACTION_LABELS.truco, TONES.raise, "slot-raise")}
+  {@render slot(slots.fold, ACTION_LABELS.no_quiero, "no_quiero", "slot-fold")}
+  {@render slot(slots.call, ACTION_LABELS.quiero, "quiero", "slot-call")}
+  {@render slot(slots.raise, ACTION_LABELS.truco, "raise", "slot-raise")}
 
   <!-- The rarer moves, and the other numbers to declare (a farol): the row stays when empty. -->
   <div
-    class="col-span-3 flex min-h-8 flex-wrap items-center justify-center gap-1.5"
+    class="col-span-3 flex min-h-8 flex-wrap items-center justify-center gap-x-3 gap-y-2"
     role="group"
     aria-label={t("game.other")}
     data-testid="slot-extras"
   >
     {#each slots.extras as a (a.kind)}
-      <HoldButton
+      {@const name = actionLabel(a)}
+      <MoveButton
         onAct={() => onAct(a)}
-        pressing={sameAction(a, pressing)}
-        keyLabel={keyOf(a)}
-        label={actionLabel(a)}
-        class="rounded-full px-3 py-1 text-xs font-bold shadow {a.kind.includes('mazo') ||
-        a.kind === 'tapar'
-          ? TONES.leave
-          : TONES.extra}"
-      />
+        keyLabel={extraKey(a)}
+        label={name}
+        title={MAZO.has(a.kind) ? name : undefined}
+        class="rounded-full border-b-2 bg-linear-to-b px-3 py-1 text-xs font-bold shadow shadow-black/30 {tone(
+          a,
+          'neutral',
+        )}"
+        >{#if MAZO.has(a.kind)}{@render mazo(a.kind, true)}{:else}{name}{/if}</MoveButton
+      >
     {/each}
     {#if slots.numbers.length && slots.call}
       <button
         type="button"
-        class="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white/85 hover:bg-white/25"
+        class="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white/85 ring-1 ring-white/20 hover:bg-white/25"
         aria-expanded={showNumbers}
         onclick={() => (showNumbers = !showNumbers)}>{t("game.otherNumber")}</button
       >
@@ -136,11 +199,10 @@
     {#if numbersOpen}
       <div class="flex flex-wrap justify-center gap-1" data-testid="numbers">
         {#each slots.numbers as a (a.number)}
-          <HoldButton
+          <MoveButton
             onAct={() => onAct(a)}
-            pressing={sameAction(a, pressing)}
             label={String(a.number)}
-            class="min-w-8 rounded-md bg-stone-100 px-2 py-0.5 text-sm font-bold text-stone-900"
+            class="min-w-8 rounded-md border-b-2 bg-linear-to-b px-2 py-0.5 text-sm font-bold {TONES.envido}"
           />
         {/each}
       </div>

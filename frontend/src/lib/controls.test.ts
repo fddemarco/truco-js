@@ -3,12 +3,9 @@ import type { GameAction } from "$lib/api/client";
 import { SENAS } from "$lib/avatar/avatar";
 import {
   droppedOnFelt,
-  Hold,
-  HOLD_MS,
-  holdMs,
   inSwipeZone,
+  keptSlots,
   panelSlots,
-  sameAction,
   SENA_PRESS_MS,
   SENA_WHEEL,
   senaAt,
@@ -78,30 +75,8 @@ const a = (kind: GameAction["kind"], extra: Partial<GameAction> = {}): GameActio
   ...extra,
 });
 
-describe("hold to confirm", () => {
+describe("held input", () => {
   afterEach(() => vi.useRealTimers());
-
-  it("makes the move once held long enough, never if let go early", () => {
-    vi.useFakeTimers();
-    const fire = vi.fn();
-    const hold = new Hold<string>(fire);
-    hold.start("truco", HOLD_MS);
-    vi.advanceTimersByTime(HOLD_MS - 1);
-    expect(hold.cancel()).toBe(true);
-    vi.advanceTimersByTime(HOLD_MS);
-    expect(fire).not.toHaveBeenCalled();
-    hold.start("truco", HOLD_MS);
-    vi.advanceTimersByTime(HOLD_MS);
-    expect(fire).toHaveBeenCalledWith("truco");
-    expect(hold.cancel()).toBe(false);
-  });
-
-  it("makes it at once with one-touch confirmation", () => {
-    const fire = vi.fn();
-    new Hold<string>(fire).start("quiero", holdMs("tap"));
-    expect(fire).toHaveBeenCalledWith("quiero");
-    expect(holdMs("hold")).toBe(HOLD_MS);
-  });
 
   it("starts a seña after its press and times it from then until let go", () => {
     vi.useFakeTimers();
@@ -117,15 +92,6 @@ describe("hold to confirm", () => {
     expect(started).toHaveBeenCalledWith({ sena: "sena_02", spot: "ojo_derecho" });
     vi.advanceTimersByTime(600);
     expect(press.release()).toEqual({ sena: "sena_02", spot: "ojo_derecho", durationMs: 600 });
-  });
-
-  it("tells moves apart by card, number and seña", () => {
-    const one = a("jugar", { card: { number: 1, suit: "espada" } });
-    expect(sameAction(one, a("jugar", { card: { number: 1, suit: "espada" } }))).toBe(true);
-    expect(sameAction(one, a("jugar", { card: { number: 4, suit: "oro" } }))).toBe(false);
-    expect(sameAction(a("declarar", { number: 27 }), a("declarar", { number: 28 }))).toBe(false);
-    expect(sameAction(a("truco"), a("truco"))).toBe(true);
-    expect(sameAction(a("truco"), null)).toBe(false);
   });
 });
 
@@ -169,6 +135,31 @@ describe("the action panel", () => {
     expect(slots.numbers.map((x) => x.number)).toEqual([20, 33]);
     // Unknown tanto: no call, every number offered.
     expect(panelSlots(numbers, null).numbers).toHaveLength(3);
+  });
+
+  it("offers the truco levels past the next one, to skip the chain (12.3)", () => {
+    // Interactive: any higher level may be sung; the next one is the raise.
+    const slots = panelSlots([a("truco"), a("retruco"), a("vale_cuatro")], null);
+    expect(slots.raise?.kind).toBe("truco");
+    expect(kinds(slots.extras)).toEqual(["retruco", "vale_cuatro"]);
+  });
+});
+
+describe("card keys", () => {
+  const card = (number: number, suit = "espada") => ({ number, suit });
+
+  it("keeps each card on its key after another is played", () => {
+    const dealt = [card(1), card(2), card(3)];
+    expect(keptSlots([], dealt)).toEqual(dealt);
+    // The second played: the first and third keep their places (and keys).
+    expect(keptSlots(dealt, [card(1), card(3)])).toEqual(dealt);
+    expect(keptSlots(dealt, [card(3)])).toEqual(dealt);
+  });
+
+  it("starts again from the hand on a new deal or a changed card", () => {
+    const dealt = [card(1), card(2), card(3)];
+    expect(keptSlots(dealt, [card(4), card(5), card(6)])).toEqual([card(4), card(5), card(6)]);
+    expect(keptSlots(dealt, [card(1), card(7, "oro")])).toEqual([card(1), card(7, "oro")]);
   });
 });
 

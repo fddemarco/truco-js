@@ -1,18 +1,16 @@
 <script lang="ts">
   import type { CardModel } from "$lib/api/client";
   import { cardName, type Suit } from "$lib/cards";
-  import { droppedOnFelt, Hold, holdMs, PRESS_SLOP_PX } from "$lib/controls";
+  import { droppedOnFelt, PRESS_SLOP_PX } from "$lib/controls";
   import { cardKeys, fanLayout, fanWidth } from "$lib/game";
-  import { profile } from "$lib/profile.svelte";
   import { cssLength, type Length } from "$lib/view";
   import EffectCard from "./party/EffectCard.svelte";
 
   /**
-   * The viewer's own hand, the same on a phone and a computer. A card is played like every
-   * other move: press and hold it until it fills (let go early to keep it), or, as in every
-   * digital card game, drag it up onto the felt and let go there (anywhere else, it goes back).
-   * With one-touch confirmation a click or tap plays it. Keyboard: Tab to a card, hold Enter
-   * or Space; at the table the card keys are held the same way (`pressing` shows the fill).
+   * The viewer's own hand, the same on a phone and a computer. A click or a tap plays a card,
+   * like every other move; or, as in every digital card game, drag it up onto the felt and let
+   * go there (anywhere else, it goes back). Keyboard: Tab to a card, Enter or Space; at the
+   * table the card keys play them too.
    */
   interface Props {
     cards: CardModel[];
@@ -20,22 +18,12 @@
     width: Length;
     playable?: (card: CardModel) => boolean;
     onPlay?: (card: CardModel) => void;
-    /** The card whose key is held at the table: it fills. */
-    pressing?: CardModel | null;
     /** The key on each card, in order (a computer). */
     keyLabels?: string[];
     label?: string;
   }
 
-  let {
-    cards,
-    width,
-    playable = () => false,
-    onPlay,
-    pressing = null,
-    keyLabels = [],
-    label,
-  }: Props = $props();
+  let { cards, width, playable = () => false, onPlay, keyLabels = [], label }: Props = $props();
 
   const n = $derived(cards.length);
   const keys = $derived(cardKeys(cards));
@@ -48,25 +36,16 @@
   const height = $derived(
     typeof width === "number" ? width * 1.55 : ((handHeight || 88 * 1.85) * 1.55) / 1.85,
   );
-  const ms = $derived(holdMs(profile.confirm));
 
-  // The card held (filling) and the one being dragged, by position.
-  let held = $state<number | null>(null);
+  // The card being dragged, by position, and the press it started from.
   let drag = $state<{ i: number; dx: number; dy: number } | null>(null);
   let press: { id: number; i: number; x: number; y: number } | null = null;
-  const hold = new Hold<number>((i) => {
-    held = null;
-    press = null;
-    play(i);
-  });
 
   function play(i: number) {
     const c = cards[i];
     if (c && playable(c)) onPlay?.(c);
   }
   function reset() {
-    hold.cancel();
-    held = null;
     drag = null;
     press = null;
   }
@@ -75,10 +54,6 @@
     if (e.button > 0 || !playable(cards[i])) return;
     press = { id: e.pointerId, i, x: e.clientX, y: e.clientY };
     (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
-    if (ms > 0) {
-      held = i;
-      hold.start(i, ms);
-    }
   }
   function move(e: PointerEvent) {
     if (!press || e.pointerId !== press.id) return;
@@ -86,8 +61,6 @@
     const dy = e.clientY - press.y;
     if (!drag && Math.hypot(dx, dy) <= PRESS_SLOP_PX) return;
     // Moving turns the press into a drag: only dropping on the felt plays it now.
-    hold.cancel();
-    held = null;
     drag = { i: press.i, dx, dy };
   }
   function up(e: PointerEvent) {
@@ -97,27 +70,13 @@
     reset();
     if (dragged) {
       if (droppedOnFelt(dragged.dy, height)) play(i);
-    } else if (ms === 0) play(i);
-  }
-
-  function keydown(e: KeyboardEvent, i: number) {
-    if (e.key !== "Enter" && e.key !== " ") return;
-    e.preventDefault();
-    e.stopPropagation();
-    if (e.repeat || !playable(cards[i])) return;
-    held = ms > 0 ? i : null;
-    hold.start(i, ms);
-  }
-  function keyup(e: KeyboardEvent) {
-    if (e.key === "Enter" || e.key === " ") reset();
+    } else play(i);
   }
   function click(e: MouseEvent, i: number) {
-    // A screen reader's click has no press behind it: it plays the card.
-    if (e.detail === 0 && held === null) play(i);
+    // A click with no pointer press behind it (Enter, Space, a screen reader) plays the card;
+    // a pointer's press already played it on release.
+    if (e.detail === 0) play(i);
   }
-
-  const same = (a: CardModel | null, b: CardModel) =>
-    !!a && a.number === b.number && a.suit === b.suit;
   // A hand that changes (a card played, a new deal) drops whatever was held.
   $effect(() => {
     void keys.join();
@@ -128,10 +87,7 @@
 {#if n > 0}
   <div
     class="hand relative select-none"
-    style="--w: {w}; width: calc({fanWidth(
-      n,
-      true,
-    )} * var(--w)); height: calc(1.85 * var(--w)); --hold: {ms}ms"
+    style="--w: {w}; width: calc({fanWidth(n, true)} * var(--w)); height: calc(1.85 * var(--w))"
     bind:clientHeight={handHeight}
     role="group"
     aria-label={label}
@@ -154,20 +110,15 @@
         disabled={!can}
         aria-label={cardName(card.number, card.suit as Suit)}
         aria-keyshortcuts={keyLabels[i] || undefined}
-        data-holding={held === i || same(pressing, card) || undefined}
         data-testid="hand-card"
         onpointerdown={(e) => down(e, i)}
         onpointermove={move}
         onpointerup={up}
         onpointercancel={reset}
-        onkeydown={(e) => keydown(e, i)}
-        onkeyup={keyup}
-        onblur={() => held === i && reset()}
         onclick={(e) => click(e, i)}
         oncontextmenu={(e) => e.preventDefault()}
       >
         <EffectCard {card} width="var(--w)" class="pointer-events-none shadow-lg" />
-        <span class="fill pointer-events-none" aria-hidden="true"></span>
         {#if keyLabels[i]}
           <kbd
             class="pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2 rounded bg-slate-950/80 px-1.5 font-mono text-[0.6rem] text-white/80"
@@ -202,10 +153,9 @@
       0 0 0 3px #34d399,
       0 8px 18px rgb(0 0 0 / 0.35);
   }
-  /* Pointed at, focused or held: the card rises, straight, to be read and played. */
+  /* Pointed at or focused: the card rises, straight, to be read and played. */
   .slot.playable:hover,
-  .slot.playable:focus-visible,
-  .slot[data-holding] {
+  .slot.playable:focus-visible {
     transform: translateY(calc(var(--lift) - 18%)) rotate(0deg);
   }
   .slot.dragging {
@@ -218,22 +168,6 @@
     box-shadow:
       0 0 0 3px #fbbf24,
       0 0 26px 6px rgb(251 191 36 / 0.7);
-  }
-  .fill {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: rgb(255 255 255 / 0.4);
-    transform: scaleY(0);
-    transform-origin: bottom;
-  }
-  .slot[data-holding] .fill {
-    animation: fill var(--hold) linear both;
-  }
-  @keyframes fill {
-    to {
-      transform: scaleY(1);
-    }
   }
   @media (prefers-reduced-motion: reduce) {
     .slot {

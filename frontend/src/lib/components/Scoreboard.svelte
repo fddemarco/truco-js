@@ -132,7 +132,7 @@
           {#key gained[team].id}
             {#if gained[team].points}
               <span
-                class="gain pointer-events-none absolute -top-3 left-full ml-1 font-mono text-lg font-black"
+                class="gain pointer-events-none absolute -top-3 right-full mr-1 font-mono text-lg font-black"
                 style="color: {TEAM[team].plus}"
                 data-testid="gain-{team}">+{gained[team].points}</span
               >
@@ -166,9 +166,10 @@
         {/each}
       </div>
 
-      <!-- who plays for this team -->
+      <!-- who plays for this team: under the team's row, inside the rail (the rail scrolls up
+           and down, never sideways) -->
       <div
-        class="pointer-events-none absolute top-0 left-full z-40 ml-3 hidden w-56 rounded-xl bg-white p-2 text-slate-900 shadow-xl group-hover:block"
+        class="pointer-events-none absolute inset-x-0 top-full z-40 mt-1 hidden rounded-xl bg-white p-2 text-slate-900 shadow-xl group-hover:block"
         role="tooltip"
       >
         {#each players as p (p.seat)}
