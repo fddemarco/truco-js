@@ -10,7 +10,7 @@ from app.escoba.game import (
     Config,
     Count,
     EscobaError,
-    Format,
+    EscobaFormat,
     Hand,
     Move,
     Partida,
@@ -30,7 +30,7 @@ def cards(*texts: str) -> list[Card]:
     return [card(t) for t in texts]
 
 
-def hand_with(table: list[Card], hands: list[list[Card]], fmt=Format.MANO_A_MANO) -> Hand:
+def hand_with(table: list[Card], hands: list[list[Card]], fmt=EscobaFormat.MANO_A_MANO) -> Hand:
     """A hand mid-deal with a set table and hands; the stock is whatever is left."""
     h = Hand(Config(fmt), dealer=len(hands) - 1, rng=random.Random(0))
     used = set(table) | {c for hh in hands for c in hh}
@@ -60,7 +60,7 @@ def test_captures_find_every_set_that_makes_15():
 
 def test_the_deal_gives_three_each_and_four_to_the_table():
     """(E3.1) three cards each, four face up; the mano (right of the dealer) plays first."""
-    h = Hand(Config(Format.CUATRO), dealer=2, rng=random.Random(5))
+    h = Hand(Config(EscobaFormat.CUATRO), dealer=2, rng=random.Random(5))
     assert [len(x) for x in h.hands] == [3, 3, 3, 3]
     assert len(h.table) + len(h.piles[2]) == 4  # unless the muestra lifted them (E4)
     assert len(h.stock) == 40 - 12 - 4
@@ -94,7 +94,7 @@ def test_clearing_the_table_is_an_escoba():
 def test_a_muestra_of_15_is_the_dealers_escoba(table, escoba):
     """(E4.1) four table cards that make 15 go to the dealer as an escoba."""
     rng = random.Random(0)
-    h = Hand(Config(Format.MANO_A_MANO), dealer=1, rng=rng)
+    h = Hand(Config(EscobaFormat.MANO_A_MANO), dealer=1, rng=rng)
     h.table, h.piles, h.escobas = cards(*table), [[], []], [0, 0]
     h._muestra()
     assert h.table == [] and h.escobas == [0, escoba] and len(h.piles[1]) == 4
@@ -102,7 +102,7 @@ def test_a_muestra_of_15_is_the_dealers_escoba(table, escoba):
 
 def test_a_muestra_of_30_goes_to_the_dealer_without_escoba():
     """(E4.2) a double 15 «no tendrá valor»: the dealer lifts it, no escoba."""
-    h = Hand(Config(Format.MANO_A_MANO), dealer=0, rng=random.Random(0))
+    h = Hand(Config(EscobaFormat.MANO_A_MANO), dealer=0, rng=random.Random(0))
     h.table, h.piles, h.escobas = cards("12-oro", "12-copa", "5-oro", "5-copa"), [[], []], [0, 0]
     h._muestra()
     assert h.table == [] and h.escobas == [0, 0] and len(h.piles[0]) == 4
@@ -150,9 +150,9 @@ def test_the_count():
 
 def test_four_players_in_pairs_share_a_pile():
     """(E2.1) partners across: seats 0 and 2 lift into one pile."""
-    cfg = Config(Format.PAREJAS)
+    cfg = Config(EscobaFormat.PAREJAS)
     assert [cfg.team_of(s) for s in range(4)] == [0, 1, 0, 1]
-    assert Config(Format.TRES).teams == 3
+    assert Config(EscobaFormat.TRES).teams == 3
 
 
 def test_targets_are_15_21_or_30():
@@ -169,7 +169,7 @@ def play_out(p: Partida, rng: random.Random) -> None:
     p.close()
 
 
-@pytest.mark.parametrize("fmt", list(Format))
+@pytest.mark.parametrize("fmt", list(EscobaFormat))
 def test_whole_partidas_deal_every_card_and_reach_the_target(fmt):
     """(E3.2) every card is dealt and ends in a pile; (E9.2) the partida ends at the target
     with one winner; (E3.3) the deal moves to the right."""
@@ -191,7 +191,7 @@ def test_whole_partidas_deal_every_card_and_reach_the_target(fmt):
 
 def test_a_tie_at_the_top_plays_another_hand():
     """(E9.3) both at the target with equal points: no winner yet."""
-    p = Partida(Config(Format.MANO_A_MANO, target=15), random.Random(1))
+    p = Partida(Config(EscobaFormat.MANO_A_MANO, target=15), random.Random(1))
     p.hand = Hand(p.config, 0, random.Random(1))
     p.hand.result = [Count(escobas=15), Count(escobas=15)]
     p.close()

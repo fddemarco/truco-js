@@ -46,6 +46,19 @@ LAYERS = [
         ("app.games.characters", "app.games.table_schemas"),
         False,
     ),
+    # escoba at the table: its rules on the platform, nothing of truco's
+    (
+        ("games", "escoba"),
+        (
+            "app.cards",
+            "app.escoba",
+            "app.games.escoba",
+            "app.games.characters",
+            "app.games.table_schemas",
+            "app.games.platform",
+        ),
+        False,
+    ),
     # storage: any TableGame, pickled and signed in the database
     (
         ("games", "registry"),

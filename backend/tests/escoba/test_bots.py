@@ -5,12 +5,12 @@ import random
 import pytest
 
 from app.escoba.bots import Level, choose
-from app.escoba.game import Config, Format, Move, Partida
+from app.escoba.game import Config, EscobaFormat, Move, Partida
 from tests.escoba.test_game import card, cards, hand_with
 
 
 @pytest.mark.parametrize("level", list(Level))
-@pytest.mark.parametrize("fmt", list(Format))
+@pytest.mark.parametrize("fmt", list(EscobaFormat))
 def test_bots_play_whole_partidas_with_legal_moves(level, fmt):
     rng = random.Random(3)
     p = Partida(Config(fmt, target=15), rng)

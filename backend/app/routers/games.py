@@ -8,6 +8,7 @@ from app.bots.settings import BotSettings
 from app.db import get_session
 from app.games import registry, setup
 from app.games.characters import Character, Marker
+from app.games.escoba.schemas import EscobaView
 from app.games.examples import ACT_EXAMPLES, CREATE_EXAMPLES, JOIN_EXAMPLES, SENA_EXAMPLES
 from app.games.platform import Conflict, Forbidden, GameError, NotFound, TableGame, as_kind
 from app.games.schemas import (
@@ -51,7 +52,7 @@ def _saved_bot(session: Session) -> setup.SavedBotLookup:
     return lookup
 
 
-def _run[T](game_id: str, fn: Callable[[TableGame[Any]], T], since: int | None = None) -> T:
+def run_game[T](game_id: str, fn: Callable[[TableGame[Any]], T], since: int | None = None) -> T:
     """Call into the game (loaded and saved by the registry), mapping its errors to HTTP
     status codes. Seats, views and seat resets work on any game."""
     try:
@@ -67,8 +68,8 @@ def _run[T](game_id: str, fn: Callable[[TableGame[Any]], T], since: int | None =
 
 
 def _truco[T](game_id: str, fn: Callable[[GameSession], T], since: int | None = None) -> T:
-    """`_run` for truco's own moves: another game's table is 404 here."""
-    return _run(game_id, lambda game: fn(as_kind(game, GameSession)), since)
+    """`run_game` for truco's own moves: another game's table is 404 here."""
+    return run_game(game_id, lambda game: fn(as_kind(game, GameSession)), since)
 
 
 @router.get("/scoring", summary="Canto points (defaults)")
@@ -123,7 +124,7 @@ def join_game(
     """Take a free human seat. The answer's `token` is the seat's: send it as
     `X-Seat-Token` to see its cards and to move. 409 if the seat is taken or not a human
     one."""
-    token = _run(game_id, lambda game: game.join(body.seat, body.name, body.character))
+    token = run_game(game_id, lambda game: game.join(body.seat, body.name, body.character))
     return Joined(seat=body.seat, token=token)
 
 
@@ -133,15 +134,16 @@ def game_view(
     look: int | None = None,
     since: int | None = None,
     x_seat_token: Annotated[str | None, Header(alias="X-Seat-Token")] = None,
-) -> GameView:
-    """The table as the seat of `X-Seat-Token` sees it (none: a spectator). With a token,
+) -> GameView | EscobaView:
+    """The table as the seat of `X-Seat-Token` sees it (none: a spectator), for any game:
+    `game` says which (truco's `GameView`, escoba's `EscobaView`). With a token,
     `my_cards` are the seat's cards and `actions` its legal moves right now, ready to send to
     `POST /{game_id}/act`. Clients poll this about once a second; the table deals the next
     mano on the first request after `deal_at`.
 
     `look`: the seat the viewer's camera is on; only its señas are visible (14.4).
     `since`: the last step the client has; the view carries the steps after it."""
-    return _run(game_id, lambda game: game.view(x_seat_token, look, since), since)
+    return run_game(game_id, lambda game: game.view(x_seat_token, look, since), since)
 
 
 @router.post(
@@ -212,6 +214,8 @@ def bot_act(game_id: str, body: BotMove, token: SeatToken) -> BotState:
 
 
 @router.post("/{game_id}/seats/{seat}/reset", summary="Free a seat (host only)")
-def reset_seat(game_id: str, host_token: HostToken, seat: Annotated[int, SEAT]) -> GameView:
+def reset_seat(
+    game_id: str, host_token: HostToken, seat: Annotated[int, SEAT]
+) -> GameView | EscobaView:
     """The host frees a human seat whose player lost their token; it can be joined again."""
-    return _run(game_id, lambda game: game.reset_seat(host_token, seat))
+    return run_game(game_id, lambda game: game.reset_seat(host_token, seat))

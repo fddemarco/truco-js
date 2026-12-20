@@ -17,7 +17,7 @@ TABLE_SIZE = 4
 TARGETS = (15, 21, 30)  # (E9.1)
 
 
-class Format(StrEnum):
+class EscobaFormat(StrEnum):
     """Who plays (E2): a pair against a pair, or everyone alone."""
 
     PAREJAS = "parejas"  # 2 v 2, partners across (E2.1)
@@ -26,12 +26,17 @@ class Format(StrEnum):
     CUATRO = "cuatro"  # four alone
 
 
-PLAYERS = {Format.PAREJAS: 4, Format.MANO_A_MANO: 2, Format.TRES: 3, Format.CUATRO: 4}
+PLAYERS = {
+    EscobaFormat.PAREJAS: 4,
+    EscobaFormat.MANO_A_MANO: 2,
+    EscobaFormat.TRES: 3,
+    EscobaFormat.CUATRO: 4,
+}
 
 
 @dataclass(frozen=True)
 class Config:
-    format: Format = Format.PAREJAS
+    format: EscobaFormat = EscobaFormat.PAREJAS
     target: int = 30  # (E9.1)
 
     def __post_init__(self) -> None:
@@ -44,11 +49,11 @@ class Config:
 
     @property
     def teams(self) -> int:
-        return 2 if self.format == Format.PAREJAS else self.players
+        return 2 if self.format == EscobaFormat.PAREJAS else self.players
 
     def team_of(self, seat: int) -> int:
         """Partners sit across (E2.1): seats 0 and 2, 1 and 3."""
-        return seat % 2 if self.format == Format.PAREJAS else seat
+        return seat % 2 if self.format == EscobaFormat.PAREJAS else seat
 
 
 class EscobaError(Exception):

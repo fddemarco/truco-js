@@ -122,6 +122,52 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/escoba": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Create an escoba game
+     * @description A new escoba de 15 partida: its `format` (`parejas` 2 v 2 with partners across,
+     *     `mano_a_mano`, `tres` or `cuatro` alone), the `target` (15, 21 or 30) and one entry per
+     *     seat (bots with a `level`: `facil`, `normal`, `dificil`). Human seats are taken with
+     *     `POST /api/games/{game_id}/join`; the partida starts once all of them are.
+     */
+    post: operations["new_game_api_escoba_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/escoba/{game_id}/play": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Play a card
+     * @description Play `card` from your hand, lifting the table cards in `take` that make 15 with it
+     *     (an empty `take`: the card stays on the table, only when it can lift nothing). The view's
+     *     `moves` are the legal ones. Answers with the table after the move and the bots after it.
+     *     Another game's table is 404 here.
+     */
+    post: operations["play_api_escoba__game_id__play_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/games/scoring": {
     parameters: {
       query?: never;
@@ -219,7 +265,8 @@ export interface paths {
     };
     /**
      * The table (poll this)
-     * @description The table as the seat of `X-Seat-Token` sees it (none: a spectator). With a token,
+     * @description The table as the seat of `X-Seat-Token` sees it (none: a spectator), for any game:
+     *     `game` says which (truco's `GameView`, escoba's `EscobaView`). With a token,
      *     `my_cards` are the seat's cards and `actions` its legal moves right now, ready to send to
      *     `POST /{game_id}/act`. Clients poll this about once a second; the table deals the next
      *     mano on the first request after `deal_at`.
@@ -792,6 +839,216 @@ export interface components {
         [key: string]: number | null;
       };
     };
+    /** EscobaCardIn */
+    EscobaCardIn: {
+      /** Number */
+      number: number;
+      /**
+       * Suit
+       * @enum {string}
+       */
+      suit: "espada" | "basto" | "oro" | "copa";
+    };
+    /** EscobaCreate */
+    EscobaCreate: {
+      /** @default parejas */
+      format?: components["schemas"]["EscobaFormat"];
+      /**
+       * Target
+       * @default 30
+       * @enum {integer}
+       */
+      target?: 15 | 21 | 30;
+      /** Seats */
+      seats: components["schemas"]["EscobaSeatSetup"][];
+      /**
+       * Speed
+       * @default normal
+       * @enum {string}
+       */
+      speed?: "normal" | "fast" | "instant";
+    };
+    /**
+     * EscobaFormat
+     * @description Who plays (E2): a pair against a pair, or everyone alone.
+     * @enum {string}
+     */
+    EscobaFormat: "parejas" | "mano_a_mano" | "tres" | "cuatro";
+    /** EscobaMoveView */
+    EscobaMoveView: {
+      card: components["schemas"]["CardModel-Output"];
+      /** Take */
+      take: components["schemas"]["CardModel-Output"][];
+      /** Escoba */
+      escoba: boolean;
+    };
+    /**
+     * EscobaPlay
+     * @description Play `card`, lifting the table cards in `take` (empty: it stays on the table). The
+     *     legal moves are the view's `moves`.
+     */
+    EscobaPlay: {
+      card: components["schemas"]["EscobaCardIn"];
+      /**
+       * Take
+       * @default []
+       */
+      take?: components["schemas"]["EscobaCardIn"][];
+      /** Since */
+      since?: number | null;
+    };
+    /** EscobaSeatSetup */
+    EscobaSeatSetup: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "human" | "bot";
+      /**
+       * Name
+       * @default
+       */
+      name?: string;
+      character?: components["schemas"]["Character"] | null;
+      /** @default normal */
+      level?: components["schemas"]["Level"];
+      marker?: components["schemas"]["Marker"] | null;
+    };
+    /** EscobaSeatView */
+    EscobaSeatView: {
+      /** Seat */
+      seat: number;
+      /** Name */
+      name: string;
+      character: components["schemas"]["Character"];
+      marker: components["schemas"]["Marker"] | null;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "human" | "bot";
+      /** Joined */
+      joined: boolean;
+      /** Online */
+      online: boolean;
+      /** Team */
+      team: number;
+      /** Cards */
+      cards: number;
+    };
+    /**
+     * EscobaStepView
+     * @description One move (a play or a deal) and what it set off, with the table right after it.
+     */
+    EscobaStepView: {
+      /** Index */
+      index: number;
+      /** Seat */
+      seat: number | null;
+      /** Events */
+      events: components["schemas"]["EventView"][];
+      view: components["schemas"]["EscobaView"];
+    };
+    /**
+     * EscobaView
+     * @description The escoba table as one seat (or a spectator) sees it. `score` is by team (each seat's
+     *     own in formats without partners). Events: `reparto` (`seat` the dealer, `cards` the
+     *     table's first four), `muestra` (the dealer lifted the table, `cards`), `jugar` (`card`
+     *     played, `cards` lifted), `escoba` (`seat` cleared the table), `resto` (the last taker
+     *     got `cards`), `fin_mano` (`points` per team) and `resultado` (`points`: the final score,
+     *     `team` the winner).
+     */
+    EscobaView: {
+      /** Id */
+      id: string;
+      /** @default escoba */
+      game: components["schemas"]["GameKind"];
+      /** Version */
+      version: number;
+      /** Server Ms */
+      server_ms: number;
+      /** Started */
+      started: boolean;
+      /** Seats */
+      seats: components["schemas"]["EscobaSeatView"][];
+      /** Score */
+      score: number[];
+      /** To Act */
+      to_act: number | null;
+      /**
+       * Can Deal
+       * @default false
+       */
+      can_deal: boolean;
+      /** Deal At */
+      deal_at: number | null;
+      /**
+       * Events
+       * @default []
+       */
+      events: components["schemas"]["EventView"][];
+      /** Me */
+      me: number | null;
+      /**
+       * Step
+       * @default -1
+       */
+      step: number;
+      format: components["schemas"]["EscobaFormat"];
+      /** Target */
+      target: number;
+      /** Teams */
+      teams: number;
+      /** Hand Number */
+      hand_number: number;
+      /** Dealer */
+      dealer: number | null;
+      /**
+       * Table
+       * @default []
+       */
+      table: components["schemas"]["CardModel-Output"][];
+      /**
+       * My Cards
+       * @default []
+       */
+      my_cards: components["schemas"]["CardModel-Output"][];
+      /**
+       * Stock
+       * @default 0
+       */
+      stock: number;
+      /**
+       * Piles
+       * @default []
+       */
+      piles: number[];
+      /**
+       * Escobas
+       * @default []
+       */
+      escobas: number[];
+      /**
+       * Moves
+       * @default []
+       */
+      moves: components["schemas"]["EscobaMoveView"][];
+      /** Last Count */
+      last_count: components["schemas"]["TeamCountView"][] | null;
+      /** Winner */
+      winner: number | null;
+      /**
+       * Finished
+       * @default false
+       */
+      finished: boolean;
+      /**
+       * Steps
+       * @default []
+       */
+      steps: components["schemas"]["EscobaStepView"][];
+      base: components["schemas"]["EscobaView"] | null;
+    };
     /** EventView */
     EventView: {
       /** Seat */
@@ -799,6 +1056,8 @@ export interface components {
       /** Kind */
       kind: string;
       card: components["schemas"]["CardModel-Output"] | null;
+      /** Cards */
+      cards: components["schemas"]["CardModel-Output"][] | null;
       /** Number */
       number: number | null;
       /** Points */
@@ -838,8 +1097,12 @@ export interface components {
     Format: "reglamento" | "redonda" | "parejas" | "pica_pica";
     /** GameCreate */
     GameCreate: {
-      /** @default truco */
-      game?: components["schemas"]["GameKind"];
+      /**
+       * Game
+       * @default truco
+       * @constant
+       */
+      game?: "truco";
       /** @default strict */
       mode?: components["schemas"]["RuleMode"];
       /** @default reglamento */
@@ -873,11 +1136,10 @@ export interface components {
     };
     /**
      * GameKind
-     * @description The game a table plays. Truco is the only one so far; the games hub lists the ones to
-     *     come (escoba de 15, chinchón, chancho va).
+     * @description The game a table plays. The games hub lists the ones to come (chinchón, chancho va).
      * @enum {string}
      */
-    GameKind: "truco";
+    GameKind: "truco" | "escoba";
     /**
      * GameView
      * @description A truco table as one seat (or a spectator) sees it.
@@ -1067,6 +1329,11 @@ export interface components {
       /** Token */
       token: string;
     };
+    /**
+     * Level
+     * @enum {string}
+     */
+    Level: "facil" | "normal" | "dificil";
     /**
      * Marker
      * @description Badges worn over a bot's picture to tell bots apart (the frontend draws them:
@@ -1453,6 +1720,34 @@ export interface components {
       events: components["schemas"]["EventView"][];
       view: components["schemas"]["GameView"];
     };
+    /**
+     * TeamCountView
+     * @description One team's count of a hand (E8): the points and what earned them.
+     */
+    TeamCountView: {
+      /** Team */
+      team: number;
+      /** Cards */
+      cards: number;
+      /** Oros */
+      oros: number;
+      /** Siete De Oro */
+      siete_de_oro: boolean;
+      /** Setenta */
+      setenta: number | null;
+      /** Escobas */
+      escobas: number;
+      /** Points Cartas */
+      points_cartas: number;
+      /** Points Oros */
+      points_oros: number;
+      /** Points Siete */
+      points_siete: number;
+      /** Points Setenta */
+      points_setenta: number;
+      /** Total */
+      total: number;
+    };
     /** ValidationError */
     ValidationError: {
       /** Location */
@@ -1774,6 +2069,90 @@ export interface operations {
       };
     };
   };
+  new_game_api_escoba_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["EscobaCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GameCreated"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Too many games running */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  play_api_escoba__game_id__play_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Seat-Token": string;
+      };
+      path: {
+        game_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["EscobaPlay"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EscobaView"];
+        };
+      };
+      /** @description Not your turn, or not a legal move */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   scoring_info_api_games_scoring_get: {
     parameters: {
       query?: never;
@@ -1911,7 +2290,8 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["GameView"];
+          "application/json":
+            components["schemas"]["GameView"] | components["schemas"]["EscobaView"];
         };
       };
       /** @description Validation Error */
@@ -2136,7 +2516,8 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["GameView"];
+          "application/json":
+            components["schemas"]["GameView"] | components["schemas"]["EscobaView"];
         };
       };
       /** @description Validation Error */
