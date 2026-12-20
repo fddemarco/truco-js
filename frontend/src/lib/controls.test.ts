@@ -1,32 +1,25 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GameAction } from "$lib/api/client";
 import { SENAS } from "$lib/avatar/avatar";
 import {
-  clampIndex,
+  droppedOnFelt,
+  Hold,
+  HOLD_MS,
+  holdMs,
   inSwipeZone,
-  nextRaise,
-  raisesOf,
-  tableGesture,
+  panelSlots,
+  sameAction,
+  SENA_PRESS_MS,
   SENA_WHEEL,
   senaAt,
   senaDuration,
+  SenaPress,
   slicePosition,
   swipeDirection,
-  swipeSteps,
-  TapTracker,
   wheelSlice,
 } from "./controls";
 
 describe("touch gestures", () => {
-  it("moves the picked card one step per swipe distance, both ways", () => {
-    expect(swipeSteps(10)).toBe(0);
-    expect(swipeSteps(40)).toBe(1);
-    expect(swipeSteps(-80)).toBe(-2);
-    expect(clampIndex(5, 3)).toBe(2);
-    expect(clampIndex(-1, 3)).toBe(0);
-    expect(clampIndex(1, 0)).toBe(0);
-  });
-
   it("reads a swipe only when it goes far enough, mostly one way", () => {
     expect(swipeDirection(5, 120)).toBe("down");
     expect(swipeDirection(0, -90)).toBe("up");
@@ -36,15 +29,10 @@ describe("touch gestures", () => {
     expect(swipeDirection(80, 80)).toBeNull(); // diagonal
   });
 
-  it("counts two taps on the same card within the window as a double tap", () => {
-    const taps = new TapTracker(300);
-    expect(taps.tap("1-espada", 0)).toBe(false);
-    expect(taps.tap("1-espada", 200)).toBe(true);
-    // The pair is used up: a third tap starts over.
-    expect(taps.tap("1-espada", 300)).toBe(false);
-    // Too slow, or another card: not a double tap.
-    expect(taps.tap("1-espada", 700)).toBe(false);
-    expect(taps.tap("4-oro", 750)).toBe(false);
+  it("plays a dragged card once it leaves the hand far enough up", () => {
+    expect(droppedOnFelt(-100, 136)).toBe(true);
+    expect(droppedOnFelt(-60, 136)).toBe(false);
+    expect(droppedOnFelt(200, 136)).toBe(false);
   });
 });
 
@@ -79,45 +67,112 @@ describe("the seña wheel", () => {
   });
 });
 
-describe("answering by touch", () => {
-  const a = (kind: GameAction["kind"]): GameAction => ({
-    kind,
-    card: null,
-    number: null,
-    sena: null,
-    power: null,
-    target: null,
-    suit: null,
+const a = (kind: GameAction["kind"], extra: Partial<GameAction> = {}): GameAction => ({
+  kind,
+  card: null,
+  number: null,
+  sena: null,
+  power: null,
+  target: null,
+  suit: null,
+  ...extra,
+});
+
+describe("hold to confirm", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("makes the move once held long enough, never if let go early", () => {
+    vi.useFakeTimers();
+    const fire = vi.fn();
+    const hold = new Hold<string>(fire);
+    hold.start("truco", HOLD_MS);
+    vi.advanceTimersByTime(HOLD_MS - 1);
+    expect(hold.cancel()).toBe(true);
+    vi.advanceTimersByTime(HOLD_MS);
+    expect(fire).not.toHaveBeenCalled();
+    hold.start("truco", HOLD_MS);
+    vi.advanceTimersByTime(HOLD_MS);
+    expect(fire).toHaveBeenCalledWith("truco");
+    expect(hold.cancel()).toBe(false);
   });
 
-  it("offers raises only while a canto waits for an answer, lowest first", () => {
-    expect(raisesOf([a("truco"), a("envido")])).toEqual([]);
-    expect(
-      raisesOf([a("quiero"), a("no_quiero"), a("envido"), a("retruco")]).map((x) => x.kind),
-    ).toEqual(["retruco", "envido"]);
+  it("makes it at once with one-touch confirmation", () => {
+    const fire = vi.fn();
+    new Hold<string>(fire).start("quiero", holdMs("tap"));
+    expect(fire).toHaveBeenCalledWith("quiero");
+    expect(holdMs("hold")).toBe(HOLD_MS);
   });
 
-  it("cycles the raise shown, back to the first after the highest", () => {
-    expect(nextRaise(null, 2)).toBe(0);
-    expect(nextRaise(0, 2)).toBe(1);
-    expect(nextRaise(1, 2)).toBe(0);
-    expect(nextRaise(null, 0)).toBeNull();
+  it("starts a seña after its press and times it from then until let go", () => {
+    vi.useFakeTimers();
+    const started = vi.fn();
+    const press = new SenaPress(started);
+    press.press("sena_01");
+    vi.advanceTimersByTime(SENA_PRESS_MS - 10);
+    // A brush of the key: nothing made.
+    expect(press.release()).toBeNull();
+    expect(started).not.toHaveBeenCalled();
+    press.press("sena_02");
+    vi.advanceTimersByTime(SENA_PRESS_MS);
+    expect(started).toHaveBeenCalledWith({ sena: "sena_02", spot: "ojo_derecho" });
+    vi.advanceTimersByTime(600);
+    expect(press.release()).toEqual({ sena: "sena_02", spot: "ojo_derecho", durationMs: 600 });
   });
 
-  it("turns swipes into answers, a shown raise, the cantos panel or a turn", () => {
-    const actions = [a("quiero"), a("no_quiero"), a("retruco")];
-    expect(tableGesture("up", actions, null)).toEqual({ kind: "act", action: a("quiero") });
-    expect(tableGesture("down", actions, null)).toEqual({ kind: "act", action: a("no_quiero") });
-    expect(tableGesture("up", actions, a("retruco"))).toEqual({
-      kind: "act",
-      action: a("retruco"),
-    });
-    expect(tableGesture("down", actions, a("retruco"))).toEqual({ kind: "hideRaise" });
-    expect(tableGesture("down", [a("truco")], null)).toEqual({ kind: "cantos" });
-    expect(tableGesture("up", [a("truco")], null)).toBeNull();
-    expect(tableGesture("left", actions, null)).toEqual({ kind: "pan", by: 1 });
+  it("tells moves apart by card, number and seña", () => {
+    const one = a("jugar", { card: { number: 1, suit: "espada" } });
+    expect(sameAction(one, a("jugar", { card: { number: 1, suit: "espada" } }))).toBe(true);
+    expect(sameAction(one, a("jugar", { card: { number: 4, suit: "oro" } }))).toBe(false);
+    expect(sameAction(a("declarar", { number: 27 }), a("declarar", { number: 28 }))).toBe(false);
+    expect(sameAction(a("truco"), a("truco"))).toBe(true);
+    expect(sameAction(a("truco"), null)).toBe(false);
+  });
+});
+
+describe("the action panel", () => {
+  const kinds = (xs: (GameAction | null)[]) => xs.map((x) => x?.kind ?? null);
+
+  it("puts fold, call and raise in their slots when a truco waits for an answer", () => {
+    const slots = panelSlots(
+      [a("quiero"), a("no_quiero"), a("retruco"), a("envido"), a("me_voy_al_mazo")],
+      null,
+    );
+    expect(kinds([slots.fold, slots.call, slots.raise])).toEqual([
+      "no_quiero",
+      "quiero",
+      "retruco",
+    ]);
+    expect(kinds(slots.envido)).toEqual(["envido", null, null]);
+    // The fold slot is taken: the mazo waits with the rarer moves.
+    expect(kinds(slots.extras)).toEqual(["me_voy_al_mazo"]);
   });
 
+  it("folds to the mazo and raises with truco when nobody is asking", () => {
+    const slots = panelSlots(
+      [a("truco"), a("envido"), a("real_envido"), a("falta_envido"), a("nos_vamos_al_mazo")],
+      null,
+    );
+    expect(kinds([slots.fold, slots.call, slots.raise])).toEqual([
+      "nos_vamos_al_mazo",
+      null,
+      "truco",
+    ]);
+    expect(kinds(slots.envido)).toEqual(["envido", "real_envido", "falta_envido"]);
+    expect(slots.extras).toEqual([]);
+  });
+
+  it("declares the real tanto in the call slot, son buenas in the fold slot", () => {
+    const numbers = [20, 27, 33].map((n) => a("declarar", { number: n }));
+    const slots = panelSlots([...numbers, a("son_buenas")], 27);
+    expect(slots.call).toBe(numbers[1]);
+    expect(slots.fold?.kind).toBe("son_buenas");
+    expect(slots.numbers.map((x) => x.number)).toEqual([20, 33]);
+    // Unknown tanto: no call, every number offered.
+    expect(panelSlots(numbers, null).numbers).toHaveLength(3);
+  });
+});
+
+describe("swipes", () => {
   it("leaves swipes from the screen's edges to the phone", () => {
     expect(inSwipeZone(200, 400, 400, 800)).toBe(true);
     expect(inSwipeZone(10, 400, 400, 800)).toBe(false);

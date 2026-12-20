@@ -13,6 +13,7 @@
  * Pure: no camera, no DOM.
  */
 import type { Sena } from "$lib/avatar/avatar";
+import { SENA_PRESS_MS } from "$lib/controls";
 
 export type Blendshapes = Record<string, number>;
 
@@ -50,8 +51,11 @@ export interface SenaMade {
   durationMs: number;
 }
 
-/** A seña must be held this long to count: a blink lasts about 100–150 ms. */
-export const HOLD_MS = 250;
+/**
+ * A seña must be held this long to count, like a seña's key or button (SENA_PRESS_MS): a blink
+ * lasts about 100–150 ms.
+ */
+export const HOLD_MS = SENA_PRESS_MS;
 
 /**
  * Turns per-frame readings into señas: one starts once the same seña is on the face for

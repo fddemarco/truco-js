@@ -1,5 +1,5 @@
 /**
- * The player on this device: name, character, sound, keys, control scheme, timing and
+ * The player on this device: name, character, sound, keys, how moves are confirmed, timing and
  * new-game scoring, kept in localStorage.
  * Storage can be missing or blocked (private mode): the profile then lives for the session.
  */
@@ -12,7 +12,7 @@ import {
   type Bindings,
   type KeyChoice,
 } from "$lib/keys";
-import { DEFAULT_SCHEME, isControlScheme, type ControlScheme } from "$lib/controls";
+import { DEFAULT_CONFIRM, isConfirmMode, type ConfirmMode } from "$lib/controls";
 import { DEFAULT_TIMING, onRange, TIMING_RANGES, type Timing } from "$lib/animation";
 import { DEFAULT_SCORING, parseScoring, type ScoringPrefs } from "$lib/scoring";
 import { isCameraWhen, type CameraWhen } from "$lib/inputs";
@@ -28,8 +28,12 @@ export interface Profile {
   /** Key bindings: a preset, or "custom" with `customKeys`. */
   keys: KeyChoice;
   customKeys: Partial<Bindings>;
-  /** On a desktop: keyboard first (keys, hover menus) or mouse first (visible buttons). */
-  controls: ControlScheme;
+  /**
+   * How a move is confirmed, on every device: held until it fills ("hold") or at the first
+   * press ("tap"). The `controls` scheme of older profiles (keyboard or mouse first) is dropped:
+   * the table has one layout per device.
+   */
+  confirm: ConfirmMode;
   /**
    * How fast the table plays out: the animations' speed (new games also deal sooner), how long
    * cantos and señas stay on screen (see $lib/animation). The older `speed` and `speeds` (one
@@ -75,7 +79,7 @@ export const DEFAULT_PROFILE: Profile = {
   muted: false,
   keys: DEFAULT_PRESET,
   customKeys: {},
-  controls: DEFAULT_SCHEME,
+  confirm: DEFAULT_CONFIRM,
   timing: DEFAULT_TIMING,
   scoring: DEFAULT_SCORING,
   voice: false,
@@ -109,7 +113,7 @@ export function parseProfile(raw: string | null): Profile {
         ? (data.keys as KeyChoice)
         : DEFAULT_PROFILE.keys,
     customKeys: parseKeys(data.customKeys),
-    controls: isControlScheme(data.controls) ? data.controls : DEFAULT_PROFILE.controls,
+    confirm: isConfirmMode(data.confirm) ? data.confirm : DEFAULT_PROFILE.confirm,
     timing: parseTiming(data.timing),
     scoring: parseScoring(data.scoring),
     voice: data.voice === true,

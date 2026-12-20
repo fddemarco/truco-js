@@ -14,17 +14,16 @@
     type Beat,
   } from "$lib/animation";
   import { play } from "$lib/audio.svelte";
-  import type { BodySpot, Sena } from "$lib/avatar/avatar";
+  import { SENAS, type BodySpot, type Sena } from "$lib/avatar/avatar";
   import type { Suit } from "$lib/cards";
   import {
+    Hold,
+    holdMs,
+    inSwipeZone,
     MOBILE_QUERY,
-    nextRaise,
-    raisesOf,
+    SenaPress,
     SIDEWAYS_QUERY,
     swipeDirection,
-    TapTracker,
-    inSwipeZone,
-    tableGesture,
     type TableLayout,
   } from "$lib/controls";
   import {
@@ -35,7 +34,6 @@
     cardKeys,
     envidoSaid,
     leadingCards,
-    optionalActions,
     prompt,
     status,
     type Prompt,
@@ -43,12 +41,14 @@
   } from "$lib/game";
   import { t } from "$lib/i18n.svelte";
   import { downloadReport } from "$lib/table/debugReport";
-  import { actionForKey, commandForCode, senaForCode } from "$lib/keys";
+  import { senaMove, senasInGame } from "$lib/inputs";
+  import { actionForKey, commandForCode, keyLabel, senaForCode } from "$lib/keys";
   import { playedCardSize } from "$lib/playedCards";
   import { bindings, profile } from "$lib/profile.svelte";
   import { SenaDisplay } from "$lib/senas/timing";
-  import ActionBar from "./ActionBar.svelte";
+  import ActionPanel from "./ActionPanel.svelte";
   import Hand from "./Hand.svelte";
+  import MyHand from "./MyHand.svelte";
   import GameOver from "./GameOver.svelte";
   import GameSettings, { type GameSettingsTab } from "./GameSettings.svelte";
   import KeyMap from "./KeyMap.svelte";
@@ -62,8 +62,8 @@
   import Scoreboard from "./Scoreboard.svelte";
   import SeatBadge from "./SeatBadge.svelte";
   import GazeMarker from "./GazeMarker.svelte";
+  import SenaBar from "./SenaBar.svelte";
   import SenaWheel from "./SenaWheel.svelte";
-  import SwipeHand from "./SwipeHand.svelte";
   import TableInputs from "./TableInputs.svelte";
 
   interface Props {
@@ -106,19 +106,18 @@
   }: Props = $props();
 
   // --- layout and controls -------------------------------------------------------------------
-  // A phone (narrow, or a touch screen too short for the wide table) gets the vertical table,
-  // played by touch. A desktop plays keyboard first (keys, hover menus) or mouse first (every
-  // move a visible button, señas from the wheel), as the profile says.
+  // A phone (narrow, or a touch screen too short for the wide table) gets the vertical table.
+  // Both play the same way ($lib/controls): every move held until it fills (or one touch, as
+  // the profile says), the moves in fixed slots (ActionPanel), cards also dragged onto the felt.
   const phone = new MediaQuery(MOBILE_QUERY, false);
   const sidewaysQuery = new MediaQuery(SIDEWAYS_QUERY, false);
   const mobile = $derived(layout ? layout === "mobile" : phone.current);
   const sideways = $derived(mobile && !layout && sidewaysQuery.current);
-  const mouseFirst = $derived(!mobile && profile.controls === "mouse");
   let innerWidth = $state(1024);
   // The phone's own cards: as large as three fit across the screen.
   const touchCard = $derived(Math.max(60, Math.min(84, Math.floor((innerWidth - 40) / 3.2))));
-  // The phone's panels, one at a time: the cantos (swipe down), the moves, the menu.
-  let sheet = $state<"cantos" | "moves" | "menu" | null>(null);
+  // The phone's panels, one at a time: the moves, the menu.
+  let sheet = $state<"moves" | "menu" | null>(null);
 
   let now = $state(Date.now());
   onMount(() => {
@@ -408,18 +407,63 @@
   }
 
   // --- input ---------------------------------------------------------------------------------
+  // Every move is held until it fills (HOLD_MS), or made at once with one-touch confirmation;
+  // señas start once held SENA_PRESS_MS and last until let go ($lib/controls).
   // Timed señas: interactive mode, with a partner to signal (not one against one).
   const timedSenas = $derived(view.mode === "interactive" && view.seats.length > 2);
-  // Interactive señas: hold a key, release to send with the held time as duration.
-  const held = new Map<string, number>();
-  // The seña whose key is down, shown on the viewer's own face until it is released.
+  // Señas in this game at all (strict mode's are moves of the turn): the seña bar's place.
+  const senasHere = $derived(senasInGame(view) && (timedSenas || view.mode === "strict"));
+  // The seña being made, shown on the viewer's own face while held: a key, the bar, the wheel
+  // or the camera (never the server's copy, which only arrives once it is sent).
   let making = $state<{ code: string; sena: Sena; spot: BodySpot } | null>(null);
+  /** Whether the viewer can make this seña now: any time when timed, else a legal move. */
+  function canSena(sena: Sena): boolean {
+    if (view.me === null || !senasHere) return false;
+    if (timedSenas) return !!onSena;
+    return !busy && view.actions.some((a) => a.kind === "sena" && a.sena === sena);
+  }
+  /** A seña made and let go: a move of the turn in strict mode, a timed seña otherwise. */
+  function senaMade(sena: Sena, _spot: BodySpot, durationMs: number) {
+    const move = senaMove(sena, durationMs, busy ? [] : view.actions, timedSenas && !!onSena);
+    if (move?.kind === "act") onAct(move.action);
+    else if (move) onSena?.(move.sena, move.spot, move.durationMs);
+  }
+
+  // A move's key held: its button or card fills, and the move is made once full.
+  let pressingKey = $state<{ code: string; action: GameAction } | null>(null);
+  const keyHold = new Hold<GameAction>((action) => {
+    pressingKey = null;
+    onAct(action);
+  });
+  // A seña's key held.
+  let senaKey = $state<{ code: string; sena: Sena; started: boolean } | null>(null);
+  const keySena = new SenaPress((made) => {
+    if (senaKey) senaKey = { ...senaKey, started: true };
+    making = { code: senaKey?.code ?? "key", ...made };
+  });
+  // The table moved on (moves to watch): nothing held is still to be made.
+  $effect(() => {
+    if (busy) {
+      keyHold.cancel();
+      pressingKey = null;
+    }
+  });
   function release() {
-    held.clear();
+    keyHold.cancel();
+    keySena.cancel();
+    pressingKey = null;
+    senaKey = null;
     making = null;
     keymapOpen = false;
   }
   const keys = $derived(bindings());
+  /** The keys on the viewer's cards, in order, and on each seña (a computer shows them). */
+  const cardKeyLabels = $derived(
+    (["card1", "card2", "card3"] as const).map((c) => keyLabel(keys[c])),
+  );
+  const senaKeyLabels = $derived(
+    Object.fromEntries(SENAS.map((s) => [s, keyLabel(keys[s])])) as Record<Sena, string>,
+  );
   let settingsTab = $state<GameSettingsTab | null>(null);
 
   /** The game menu, in both layouts (the phone's has a few more rows; icons show on desktop). */
@@ -492,93 +536,58 @@
       pan(command === "look_left" ? -1 : 1);
       return;
     }
-    // Play and sing with the bound keys (see $lib/keys and the settings).
-    const action =
-      !busy && !e.repeat ? actionForKey(e.code, tableMoves, view.my_cards, keys) : null;
-    if (action) {
-      e.preventDefault();
-      onAct(action);
+    // Play and sing with the bound keys (see $lib/keys and the settings), held to confirm.
+    if (e.repeat) {
+      if (commandForCode(e.code, keys)) e.preventDefault();
       return;
     }
-    if (!onSena || !timedSenas || e.repeat) return;
-    const sena = senaForCode(e.code, keys);
-    if (sena) {
+    const action = !busy ? actionForKey(e.code, tableMoves, view.my_cards, keys) : null;
+    if (action) {
       e.preventDefault();
-      held.set(e.code, Date.now());
-      making = { code: e.code, ...sena };
+      const ms = holdMs(profile.confirm);
+      pressingKey = ms > 0 ? { code: e.code, action } : null;
+      keyHold.start(action, ms);
+      return;
+    }
+    const sena = senaForCode(e.code, keys);
+    if (sena && canSena(sena.sena)) {
+      e.preventDefault();
+      senaKey = { code: e.code, sena: sena.sena, started: false };
+      keySena.press(sena.sena, sena.spot);
     }
   }
   function keyup(e: KeyboardEvent) {
     if (e.code === "Tab") keymapOpen = false;
-    const start = held.get(e.code);
-    held.delete(e.code);
-    if (making?.code === e.code) making = null;
-    const sena = senaForCode(e.code, keys);
-    if (start === undefined || !sena || !onSena) return;
-    onSena(sena.sena, sena.spot, Math.min(5000, Math.max(150, Date.now() - start)));
+    if (pressingKey?.code === e.code) {
+      // Let go before it filled: taken back.
+      keyHold.cancel();
+      pressingKey = null;
+    }
+    if (senaKey?.code === e.code) {
+      const made = keySena.release();
+      senaKey = null;
+      if (making && making.code === e.code) making = null;
+      if (made) senaMade(made.sena, made.spot, made.durationMs);
+    }
   }
 
   // --- touch -------------------------------------------------------------------------------
-  // The optional moves (cantos and the rest) wait in a panel: a swipe down on the table opens
-  // it, a swipe up (or a tap outside) closes it. Swiping sideways turns to another player.
-  // Modo Fiesta's powers have their own panel (PartyHud), not the cantos' bar.
+  // Swiping sideways on the phone's table turns to another player; every move has its slot in
+  // the panel (ActionPanel). Modo Fiesta's powers have their own panel (PartyHud).
   const tableMoves = $derived(view.actions.filter((a) => a.kind !== "usar_poder"));
-  const optional = $derived(busy ? [] : optionalActions(tableMoves));
+  const panelMoves = $derived(busy ? [] : tableMoves);
   const table = $derived(status(view));
   let swipe: { id: number; x: number; y: number } | null = null;
-  function swipeStart(e: PointerEvent) {
-    swipe = { id: e.pointerId, x: e.clientX, y: e.clientY };
-  }
-  function swipeEnd(e: PointerEvent, onSwipe: (dir: ReturnType<typeof swipeDirection>) => void) {
+  function tableUp(e: PointerEvent) {
     if (!swipe || swipe.id !== e.pointerId) return;
     const dir = swipeDirection(e.clientX - swipe.x, e.clientY - swipe.y);
     swipe = null;
-    if (dir) onSwipe(dir);
+    if (dir === "left") pan(1);
+    else if (dir === "right") pan(-1);
   }
-  // Answering by touch (a tap is a left click): swipe up quiero, swipe down no quiero, double
-  // tap shows a raise and cycles through them; with one shown, swipe up sings it and swipe down
-  // puts it away. See $lib/controls tableGesture.
-  const raises = $derived(busy ? [] : raisesOf(tableMoves));
-  let raiseAt = $state<number | null>(null);
-  const raise = $derived(raiseAt !== null ? (raises[raiseAt] ?? null) : null);
-  // A new question (or none) forgets the raise shown.
-  $effect(() => {
-    if (!raises.length) raiseAt = null;
-  });
-  const answering = $derived(!busy && tableMoves.some((a) => a.kind === "quiero"));
-  const taps = new TapTracker();
-  function tableSwipe(dir: ReturnType<typeof swipeDirection>) {
-    const g = tableGesture(dir, busy ? [] : tableMoves, raise);
-    if (!g) return;
-    if (g.kind === "pan") pan(g.by);
-    else if (g.kind === "cantos") sheet = "cantos";
-    else if (g.kind === "hideRaise") raiseAt = null;
-    else {
-      raiseAt = null;
-      onAct(g.action);
-    }
-  }
-  function tableUp(e: PointerEvent) {
-    const start = swipe;
-    swipeEnd(e, tableSwipe);
-    // A tap (no swipe) away from the buttons on the table: two of them show the next raise.
-    if (!start || start.id !== e.pointerId) return;
-    const moved = Math.hypot(e.clientX - start.x, e.clientY - start.y);
-    const onControl = (e.target as Element | null)?.closest?.("button, a, [role='button']");
-    if (moved > 12 || onControl || !raises.length) return;
-    if (taps.tap("table", e.timeStamp || Date.now())) raiseAt = nextRaise(raiseAt, raises.length);
-  }
-  /** A move from a panel closes it. */
-  function actFromSheet(a: GameAction) {
-    sheet = null;
-    onAct(a);
-  }
-  // The viewer's own seña, from the wheel (touch or mouse first).
-  function wheelSend(sena: Sena, spot: BodySpot, ms: number) {
-    onSena?.(sena, spot, ms);
-  }
-  function wheelMaking(s: { sena: Sena; spot: BodySpot } | null) {
-    making = s ? { code: "wheel", ...s } : null;
+  // The viewer's own seña, from the wheel or the bar: shown on their face once it starts.
+  function senaMaking(s: { sena: Sena; spot: BodySpot } | null) {
+    making = s ? { code: "pointer", ...s } : null;
   }
   // The seña the camera sees held (Ajustes > Voz y cámara), unless a key or the wheel is in use.
   function cameraMaking(s: { sena: Sena; spot: BodySpot } | null) {
@@ -854,8 +863,8 @@
   </svg>
 {/snippet}
 
-<!-- The phone: a vertical table played by touch. The rivals across on top, the viewer's side
-     and hand at the bottom; the optional moves wait in a panel a swipe down opens. -->
+<!-- The phone: a vertical table played by touch. The rivals across on top, the viewer's side,
+     hand and moves at the bottom, where the thumbs are. -->
 {#snippet phoneTable()}
   <div
     class="scene fixed inset-0 z-50 flex h-[100dvh] flex-col overflow-hidden select-none"
@@ -940,7 +949,7 @@
       {/if}
     </div>
 
-    <!-- what is sung so far, and the pull tab for the cantos -->
+    <!-- what is sung so far -->
     <div class="relative z-30 flex flex-col items-center gap-1 pt-1">
       <div class="flex min-h-5 items-center gap-1.5 text-[0.65rem] font-bold">
         {#each table.rondas as r, i (i)}
@@ -966,20 +975,6 @@
           >
         {/if}
       </div>
-      <button
-        class="pull flex items-center gap-1 rounded-b-xl px-4 pt-0.5 pb-1 text-xs font-extrabold shadow {optional.length
-          ? 'ready bg-amber-400 text-amber-950'
-          : 'bg-white/25 text-white/80'}"
-        aria-expanded={sheet === "cantos"}
-        data-testid="cantos-tab"
-        onclick={() => (sheet = sheet === "cantos" ? null : "cantos")}
-      >
-        <span aria-hidden="true">▾</span>
-        {t("game.cantos")}
-        {#if optional.length}<span class="rounded-full bg-amber-950/80 px-1.5 text-amber-100"
-            >{optional.length}</span
-          >{/if}
-      </button>
     </div>
 
     {#if view.party}
@@ -989,7 +984,7 @@
       <PartyReveal {view} />
     {/if}
 
-    <!-- the table: swipe down for the cantos, sideways to turn to another player -->
+    <!-- the table: swipe sideways to turn to another player -->
     <div
       class="relative flex min-h-0 flex-1 touch-none flex-col"
       role="presentation"
@@ -997,7 +992,8 @@
       data-focus={focus}
       onpointerdown={(e) => {
         // Only from the middle of the screen: its edges belong to the phone's own gestures.
-        if (inSwipeZone(e.clientX, e.clientY, window.innerWidth, window.innerHeight)) swipeStart(e);
+        if (inSwipeZone(e.clientX, e.clientY, window.innerWidth, window.innerHeight))
+          swipe = { id: e.pointerId, x: e.clientX, y: e.clientY };
       }}
       onpointerup={tableUp}
       onpointercancel={() => (swipe = null)}
@@ -1049,9 +1045,9 @@
                 {#snippet badge()}
                   {@render seatBadge(bottom, me ? "focus" : "dim", "sm")}
                 {/snippet}
-                {#if me && timedSenas && onSena}
-                  <!-- Press and hold your own face: the seña wheel. -->
-                  <SenaWheel onMaking={wheelMaking} onSend={wheelSend}>
+                {#if me && senasHere}
+                  <!-- Press and hold your own face: the seña wheel (a ping wheel). -->
+                  <SenaWheel onMaking={senaMaking} onSend={senaMade}>
                     <div class="pointer-events-none">{@render badge()}</div>
                   </SenaWheel>
                   {#if !envidoShown.some((x) => x.seat === bottom)}
@@ -1072,49 +1068,20 @@
       {@render travels({ leave: "w-7", sweep: "w-7", deal: "w-7" })}
 
       {@render notices("top-[44%] px-4 text-base", "top-[46%] w-max max-w-[92%]")}
-      {#if raise}
-        <div
-          class="pointer-events-none absolute top-[40%] left-1/2 z-30 flex -translate-x-1/2 flex-col items-center gap-1 rounded-2xl bg-amber-400 px-5 py-2 text-amber-950 shadow-xl"
-          role="status"
-          data-testid="raise"
-        >
-          <span class="text-xl font-extrabold">¡{ACTION_LABELS[raise.kind] ?? raise.kind}!</span>
-          <span class="text-[0.7rem] font-semibold"
-            >↑ {t("touch.raiseSing")} · ↓ {t("touch.raiseCancel")}{raises.length > 1
-              ? ` · ${t("touch.raiseNext")} (${(raiseAt ?? 0) + 1}/${raises.length})`
-              : ""}</span
-          >
-        </div>
-      {/if}
     </div>
 
-    <!-- the viewer's dock: what to answer, then the hand, then what is going on -->
+    <!-- the viewer's dock: the hand, what is going on, then the moves in their fixed slots -->
     <div
-      class="dock relative z-20 flex flex-col items-center gap-2 px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+      class="dock relative z-20 flex flex-col items-center gap-1.5 px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
     >
       {#if view.me !== null}
-        {#if answering}
-          <!-- Quiero and no quiero are swipes on the table; a double tap shows a raise. -->
-          <div
-            class="flex flex-wrap justify-center gap-x-3 gap-y-1 rounded-full bg-slate-950/70 px-3 py-1 text-[0.7rem] font-semibold text-white"
-            data-testid="answer-gestures"
-          >
-            <span>↑ {t("touch.swipeQuiero")}</span>
-            <span>↓ {t("touch.swipeNoQuiero")}</span>
-            {#if raises.length}<span>{t("touch.doubleTapRaise")}</span>{/if}
-          </div>
-        {/if}
-        {#if !busy}
-          <ActionBar actions={tableMoves} {onAct} tanto={view.my_tanto} layout="answers" />
-        {/if}
         <div data-testid="my-hand">
-          <SwipeHand
+          <MyHand
             cards={view.my_cards}
             width={touchCard}
             playable={(c) => !busy && canPlay(view, c.number, c.suit)}
             onPlay={playCard}
             label={t("game.myHand")}
-            showHint={myMove && view.actions.some((a) => a.kind === "jugar")}
           />
         </div>
       {/if}
@@ -1134,6 +1101,9 @@
           </div>
         {/if}
       </div>
+      {#if view.me !== null}
+        <ActionPanel actions={panelMoves} {onAct} tanto={view.my_tanto} compact />
+      {/if}
     </div>
 
     <!-- voice and camera (opt-in): icons only, on the middle right -->
@@ -1159,24 +1129,7 @@
         onclick={() => (sheet = null)}
       ></button>
     {/if}
-    {#if sheet === "cantos"}
-      <div
-        class="sheet-down theme-table table-panel absolute inset-x-0 top-0 z-50 max-h-[75dvh] touch-none overflow-y-auto rounded-b-3xl px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-2"
-        role="dialog"
-        tabindex="-1"
-        aria-label={t("game.cantos")}
-        data-testid="cantos-sheet"
-        onpointerdown={swipeStart}
-        onpointerup={(e) => swipeEnd(e, (d) => d === "up" && (sheet = null))}
-      >
-        <ActionBar actions={busy ? [] : tableMoves} onAct={actFromSheet} layout="sheet" />
-        <button
-          class="mx-auto mt-3 block h-1.5 w-12 rounded-full bg-amber-100/40"
-          aria-label={t("help.close")}
-          onclick={() => (sheet = null)}
-        ></button>
-      </div>
-    {:else if sheet === "moves"}
+    {#if sheet === "moves"}
       <div
         class="sheet-up absolute inset-x-0 bottom-0 z-50 h-[70dvh] p-2"
         role="dialog"
@@ -1339,9 +1292,11 @@
       <!-- between manos: the countdown to the deal -->
       {@render notices("top-[40%] px-5 text-lg", "top-[42%]")}
 
-      <!-- the viewer's hand and voice, at the near edge of the table -->
+      <!-- the viewer's señas, hand and moves, at the near edge of the table: the señas as an
+           ability bar on the left, the cards in the middle, the moves in their fixed slots on
+           the right -->
       <div
-        class="dock absolute inset-x-0 bottom-0 z-20 grid h-[20%] grid-cols-[1fr_auto_1fr] items-end gap-3 px-4 pb-3"
+        class="dock absolute inset-x-0 bottom-0 z-20 grid min-h-[20%] grid-cols-[1fr_auto_1fr] items-end gap-3 px-4 pb-3"
       >
         <div class="flex items-end gap-2">
           {#if view.me !== null}
@@ -1353,42 +1308,39 @@
               {onSena}
               onMaking={cameraMaking}
             />
-          {/if}
-          {#if mouseFirst && timedSenas && onSena && view.me !== null}
-            <!-- Mouse first: señas from the wheel, held on this button. -->
-            <SenaWheel
-              onMaking={wheelMaking}
-              onSend={wheelSend}
-              class="inline-flex items-center gap-2 rounded-full bg-white/85 px-4 py-2 text-sm font-bold text-slate-800 shadow hover:bg-white"
-            >
-              {@render glyph(
-                '<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/>',
-              )}
-              {t("touch.senas")}
-            </SenaWheel>
+            {#if senasHere}
+              <SenaBar
+                character={view.seats[view.me].character}
+                can={canSena}
+                pressing={senaKey}
+                keyLabels={senaKeyLabels}
+                onMaking={senaMaking}
+                onMade={senaMade}
+              />
+            {/if}
           {/if}
         </div>
 
         {#if view.me !== null}
           <div class="flex justify-center" data-testid="my-hand">
-            <Hand
+            <MyHand
               cards={view.my_cards}
               width={88}
-              open
               playable={(c) => !busy && canPlay(view, c.number, c.suit)}
               onPlay={playCard}
+              pressing={pressingKey?.action.kind === "jugar" ? pressingKey.action.card : null}
+              keyLabels={cardKeyLabels}
               label={t("game.myHand")}
             />
           </div>
           <div class="flex justify-end">
-            {#if !busy}
-              <ActionBar
-                actions={tableMoves}
-                {onAct}
-                tanto={view.my_tanto}
-                layout={mouseFirst ? "open" : "hover"}
-              />
-            {/if}
+            <ActionPanel
+              actions={panelMoves}
+              {onAct}
+              tanto={view.my_tanto}
+              pressing={pressingKey?.action ?? null}
+              showKeys
+            />
           </div>
         {/if}
       </div>
@@ -1412,7 +1364,7 @@
     </div>
 
     <!-- upper left, above the scoreboard: Tab shows the keys -->
-    <div class="pointer-events-none absolute top-[18%] left-3 z-40 {mouseFirst ? 'hidden' : ''}">
+    <div class="pointer-events-none absolute top-[18%] left-3 z-40">
       <span
         class="hidden w-fit rounded-full bg-slate-950/45 px-2.5 py-1.5 text-[0.65rem] font-semibold text-white/75 backdrop-blur sm:block"
         aria-hidden="true"><kbd class="font-mono">Tab</kbd> · {t("keymap.title")}</span

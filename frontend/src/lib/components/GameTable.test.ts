@@ -1,8 +1,10 @@
 import { fireEvent, render, screen, within } from "@testing-library/svelte";
+import { tick } from "svelte";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GameAction, GameView } from "$lib/api/client";
 import type { Beat } from "$lib/animation";
 import { avatarSrc, CHARACTERS, characterFor } from "$lib/avatar/avatar";
+import { HOLD_MS, SENA_PRESS_MS } from "$lib/controls";
 import { updateProfile } from "$lib/profile.svelte";
 import GameTable from "./GameTable.svelte";
 
@@ -138,11 +140,74 @@ describe("GameTable", () => {
     expect(onAct).toHaveBeenCalledWith(action("no_quiero"));
   });
 
+  it("makes a move only once its button is held until it fills", async () => {
+    vi.useFakeTimers();
+    const { onAct } = setup(makeView());
+    const quiero = screen.getByTestId("slot-call");
+    // Let go early: taken back.
+    await fireEvent.pointerDown(quiero, { pointerId: 1 });
+    vi.advanceTimersByTime(HOLD_MS - 50);
+    await fireEvent.pointerUp(quiero, { pointerId: 1 });
+    vi.advanceTimersByTime(HOLD_MS);
+    expect(onAct).not.toHaveBeenCalled();
+    await fireEvent.pointerDown(quiero, { pointerId: 2 });
+    expect(quiero.dataset.holding).toBe("true");
+    vi.advanceTimersByTime(HOLD_MS);
+    expect(onAct).toHaveBeenCalledWith(action("quiero"));
+  });
+
+  it("keeps every slot of the panel in place, invisible when it has nothing legal", () => {
+    setup(makeView());
+    // A truco waits for an answer: no quiero, quiero and the raise slot (empty here).
+    expect(screen.getByTestId("slot-fold").textContent).toContain("No quiero");
+    const raise = screen.getByTestId("slot-raise") as HTMLButtonElement;
+    expect(raise.disabled).toBe(true);
+    expect(raise.className).toContain("invisible");
+    expect(screen.getByTestId("slot-envido-0").className).toContain("invisible");
+  });
+
+  it("plays a card held until it fills, or dragged onto the felt", async () => {
+    vi.useFakeTimers();
+    const { onAct } = setup(makeView());
+    const ancho = screen.getByRole("button", { name: "1 de espadas" });
+    const played = action("jugar", { card: { number: 1, suit: "espada" } });
+    await fireEvent.pointerDown(ancho, { pointerId: 1, clientX: 100, clientY: 500 });
+    vi.advanceTimersByTime(HOLD_MS);
+    expect(onAct).toHaveBeenCalledWith(played);
+    // Dragged a little and let go over the hand: it goes back.
+    await fireEvent.pointerDown(ancho, { pointerId: 2, clientX: 100, clientY: 500 });
+    await fireEvent.pointerMove(ancho, { pointerId: 2, clientX: 110, clientY: 470 });
+    await fireEvent.pointerUp(ancho, { pointerId: 2, clientX: 110, clientY: 470 });
+    vi.advanceTimersByTime(HOLD_MS);
+    expect(onAct).toHaveBeenCalledTimes(1);
+    // Dragged up onto the felt: played on letting go.
+    await fireEvent.pointerDown(ancho, { pointerId: 3, clientX: 100, clientY: 500 });
+    await fireEvent.pointerMove(ancho, { pointerId: 3, clientX: 120, clientY: 250 });
+    await fireEvent.pointerUp(ancho, { pointerId: 3, clientX: 120, clientY: 250 });
+    expect(onAct).toHaveBeenCalledTimes(2);
+  });
+
+  it("plays at the first press with one-touch confirmation", async () => {
+    updateProfile({ confirm: "tap" });
+    try {
+      const { onAct } = setup(makeView());
+      await fireEvent.pointerDown(screen.getByTestId("slot-fold"), { pointerId: 1 });
+      expect(onAct).toHaveBeenCalledWith(action("no_quiero"));
+      const ancho = screen.getByRole("button", { name: "1 de espadas" });
+      await fireEvent.pointerDown(ancho, { pointerId: 2, clientX: 10, clientY: 10 });
+      await fireEvent.pointerUp(ancho, { pointerId: 2, clientX: 10, clientY: 10 });
+      expect(onAct).toHaveBeenLastCalledWith(
+        action("jugar", { card: { number: 1, suit: "espada" } }),
+      );
+    } finally {
+      updateProfile({ confirm: "hold" });
+    }
+  });
+
   it("declares the real tanto in one click, other numbers behind a toggle", async () => {
     const declarations = [27, 31].map((n) => action("declarar", { number: n }));
     const view = makeView({ my_tanto: 27, actions: [...declarations, action("son_buenas")] });
     const { onAct } = setup(view);
-    expect(screen.getByText("Tu tanto: 27")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Son buenas" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "31" })).toBeNull();
     await fireEvent.click(screen.getByRole("button", { name: "Otro número" }));
@@ -185,9 +250,45 @@ describe("GameTable", () => {
     vi.useFakeTimers();
     const { onSena } = setup(makeView({ mode: "interactive" }));
     await fireEvent.keyDown(window, { code: "Digit8" });
-    vi.advanceTimersByTime(700);
+    vi.advanceTimersByTime(SENA_PRESS_MS + 700);
     await fireEvent.keyUp(window, { code: "Digit8" });
+    // Timed from when it started, once held for its press.
     expect(onSena).toHaveBeenCalledWith("sena_12", "nariz", 700);
+  });
+
+  it("makes no seña from a key brushed for less than its press", async () => {
+    vi.useFakeTimers();
+    const { onSena } = setup(makeView({ mode: "interactive" }));
+    await fireEvent.keyDown(window, { code: "Digit8" });
+    vi.advanceTimersByTime(SENA_PRESS_MS - 50);
+    await fireEvent.keyUp(window, { code: "Digit8" });
+    vi.advanceTimersByTime(1000);
+    expect(onSena).not.toHaveBeenCalled();
+  });
+
+  it("makes a seña from the bar of faces, held like its key", async () => {
+    vi.useFakeTimers();
+    const { onSena } = setup(makeView({ mode: "interactive" }));
+    const slot = screen.getByTestId("sena-slot-sena_01");
+    await fireEvent.pointerDown(slot, { pointerId: 1 });
+    vi.advanceTimersByTime(SENA_PRESS_MS);
+    await tick();
+    expect(slot.dataset.state).toBe("live");
+    vi.advanceTimersByTime(400);
+    await fireEvent.pointerUp(slot, { pointerId: 1 });
+    expect(onSena).toHaveBeenCalledWith("sena_01", "cejas", 400);
+  });
+
+  it("makes a strict-mode seña of the turn as a move, from its key", async () => {
+    vi.useFakeTimers();
+    const sena = action("sena", { sena: "sena_01" });
+    const { onAct, onSena } = setup(makeView({ actions: [...makeView().actions, sena] }));
+    expect((screen.getByTestId("sena-slot-sena_02") as HTMLButtonElement).disabled).toBe(true);
+    await fireEvent.keyDown(window, { code: "Digit1" });
+    vi.advanceTimersByTime(SENA_PRESS_MS + 300);
+    await fireEvent.keyUp(window, { code: "Digit1" });
+    expect(onAct).toHaveBeenCalledWith(sena);
+    expect(onSena).not.toHaveBeenCalled();
   });
 
   it("ignores seña keys in strict mode", async () => {
@@ -198,6 +299,7 @@ describe("GameTable", () => {
   });
 
   it("shows the viewer's seña on their face while its key is held, not the server's copy", async () => {
+    vi.useFakeTimers();
     const now = Date.now();
     const sena = (seat: number) => ({
       seat,
@@ -217,6 +319,8 @@ describe("GameTable", () => {
     expect(avatar(2)).toBe(avatarSrc(characterFor(2)));
 
     await fireEvent.keyDown(window, { code: "Digit8" });
+    vi.advanceTimersByTime(SENA_PRESS_MS);
+    await tick();
     expect(avatar(0)).toBe(avatarSrc(characterFor(0), "sena_12"));
     expect(onSena).not.toHaveBeenCalled();
     await fireEvent.keyUp(window, { code: "Digit8" });
@@ -225,10 +329,13 @@ describe("GameTable", () => {
   });
 
   it("drops a held seña when the window loses focus, without sending it", async () => {
+    vi.useFakeTimers();
     const { onSena } = setup(makeView({ mode: "interactive" }));
     const avatar = () =>
       screen.getByTestId("seat-0").querySelector("img[data-variant]")?.getAttribute("src");
     await fireEvent.keyDown(window, { code: "Digit8" });
+    vi.advanceTimersByTime(SENA_PRESS_MS);
+    await tick();
     expect(avatar()).toBe(avatarSrc(characterFor(0), "sena_12"));
     await fireEvent.blur(window);
     expect(avatar()).toBe(avatarSrc(characterFor(0)));
@@ -470,12 +577,9 @@ describe("GameTable", () => {
     expect(screen.getByTestId("marker-envido").dataset.state).toBe("sung");
     const teros = screen.getByRole("group", { name: "Los Teros" });
     expect(teros.querySelectorAll('[data-ronda="won"]')).toHaveLength(1);
-    // answers come first and stand out
-    expect(
-      within(screen.getByRole("group", { name: "Responder" })).getByRole("button", {
-        name: "Quiero",
-      }),
-    ).toBeTruthy();
+    // the answers in their slots: no quiero as the fold, quiero as the call
+    expect(screen.getByTestId("slot-fold").textContent).toContain("No quiero");
+    expect(screen.getByTestId("slot-call").textContent).toContain("Quiero");
   });
 
   it("sends the cards of a player who goes to the mazo onto it", () => {
@@ -622,18 +726,33 @@ describe("GameTable, more", () => {
         actions: [action("jugar", { card: { number: 4, suit: "oro" } }), action("truco")],
       }),
     );
+    vi.useFakeTimers();
     await fireEvent.keyDown(window, { code: "KeyD" }); // the second card in hand
+    // Held until it fills, the card shows it filling.
+    expect(screen.getByRole("button", { name: "4 de oros" }).dataset.holding).toBe("true");
+    vi.advanceTimersByTime(HOLD_MS);
     expect(onAct).toHaveBeenLastCalledWith(action("jugar", { card: { number: 4, suit: "oro" } }));
+    await fireEvent.keyUp(window, { code: "KeyD" });
+    // Let go early: taken back.
     await fireEvent.keyDown(window, { code: "KeyR" });
+    await fireEvent.keyUp(window, { code: "KeyR" });
+    vi.advanceTimersByTime(HOLD_MS);
+    expect(onAct).toHaveBeenCalledTimes(1);
+    await fireEvent.keyDown(window, { code: "KeyR" });
+    vi.advanceTimersByTime(HOLD_MS);
     expect(onAct).toHaveBeenLastCalledWith(action("truco"));
   });
 });
 
 describe("GameTable, keys and help", () => {
-  afterEach(() => updateProfile({ keys: "qwerty", customKeys: {} }));
+  afterEach(() => updateProfile({ keys: "qwerty", customKeys: {}, confirm: "hold" }));
 
   it("follows the custom keys chosen in the settings", async () => {
-    updateProfile({ keys: "custom", customKeys: { quiero: "KeyJ", card1: "KeyK" } });
+    updateProfile({
+      keys: "custom",
+      customKeys: { quiero: "KeyJ", card1: "KeyK" },
+      confirm: "tap",
+    });
     const { onAct } = setup(makeView());
     await fireEvent.keyDown(window, { code: "KeyJ" });
     expect(onAct).toHaveBeenLastCalledWith(action("quiero"));
@@ -735,45 +854,34 @@ describe("GameTable's camera", () => {
 });
 
 describe("GameTable on a phone", () => {
-  afterEach(() => updateProfile({ controls: "keyboard" }));
   const mobile = { layout: "mobile" };
   const cantos = [action("truco"), action("envido"), action("me_voy_al_mazo")];
 
-  it("lays the table out vertically, with how to answer in sight and the hand to swipe", () => {
+  it("lays the table out vertically, with the hand and the same panel of moves", () => {
     setup(makeView(), mobile);
     expect(screen.getByTestId("scene").dataset.layout).toBe("mobile");
     expect(screen.getByTestId("phone-score-1").textContent).toBe("7");
-    expect(screen.getByTestId("answer-gestures").textContent).toContain("No quiero");
-    expect(screen.getByTestId("swipe-hand")).toBeTruthy();
+    expect(screen.getByTestId("slot-call").textContent).toContain("Quiero");
+    expect(screen.getByTestId("my-cards")).toBeTruthy();
   });
 
-  it("plays a card with a double tap", async () => {
-    const { onAct } = setup(makeView(), mobile);
-    const ancho = screen.getByRole("option", { name: "1 de espadas" });
-    for (let i = 0; i < 2; i++) {
-      await fireEvent.pointerDown(ancho, { pointerId: 1 });
-      await fireEvent.pointerUp(ancho, { pointerId: 1 });
-    }
+  it("plays a card held until it fills, and sings from the panel the same way", async () => {
+    vi.useFakeTimers();
+    const { onAct } = setup(
+      makeView({ actions: [action("jugar", { card: { number: 1, suit: "espada" } }), ...cantos] }),
+      mobile,
+    );
+    const ancho = screen.getByRole("button", { name: "1 de espadas" });
+    await fireEvent.pointerDown(ancho, { pointerId: 1, clientX: 100, clientY: 600 });
+    vi.advanceTimersByTime(HOLD_MS);
     expect(onAct).toHaveBeenCalledWith(action("jugar", { card: { number: 1, suit: "espada" } }));
-  });
-
-  it("keeps the cantos in a panel that a swipe down opens and a move closes", async () => {
-    const { onAct } = setup(makeView({ actions: [action("jugar"), ...cantos] }), mobile);
-    expect(screen.queryByRole("button", { name: "Truco" })).toBeNull();
-    expect(screen.getByTestId("cantos-tab").textContent).toContain("3");
-    const table = screen.getByTestId("phone-table");
-    await fireEvent.pointerDown(table, { pointerId: 1, clientX: 400, clientY: 200 });
-    await fireEvent.pointerUp(table, { pointerId: 1, clientX: 405, clientY: 320 });
-    const sheet = screen.getByTestId("cantos-sheet");
-    await fireEvent.click(within(sheet).getByRole("button", { name: "Truco" }));
-    expect(onAct).toHaveBeenCalledWith(action("truco"));
-    expect(screen.queryByTestId("cantos-sheet")).toBeNull();
-    // The tab opens it too, and a swipe up closes it.
-    await fireEvent.click(screen.getByTestId("cantos-tab"));
-    const again = screen.getByTestId("cantos-sheet");
-    await fireEvent.pointerDown(again, { pointerId: 2, clientX: 100, clientY: 300 });
-    await fireEvent.pointerUp(again, { pointerId: 2, clientX: 100, clientY: 150 });
-    expect(screen.queryByTestId("cantos-sheet")).toBeNull();
+    const truco = screen.getByTestId("slot-raise");
+    expect(truco.textContent).toContain("Truco");
+    await fireEvent.pointerDown(truco, { pointerId: 2 });
+    vi.advanceTimersByTime(HOLD_MS);
+    expect(onAct).toHaveBeenLastCalledWith(action("truco"));
+    // The mazo is poker's fold, in the fold slot while nobody asks.
+    expect(screen.getByTestId("slot-fold").textContent).toContain("Me voy al mazo");
   });
 
   it("opens the menu under the top bar and closes it from the same button, a tap outside or Escape", async () => {
@@ -824,55 +932,6 @@ describe("GameTable on a phone", () => {
     expect(table.dataset.focus).not.toBe(before);
   });
 
-  it("answers by swiping on the phone: up quiero, down no quiero, never from the edges", async () => {
-    const actions = [action("quiero"), action("no_quiero"), action("retruco")];
-    const { onAct } = setup(makeView({ actions }), mobile);
-    // No buttons for them: the dock says how to swipe instead.
-    expect(screen.queryByRole("button", { name: "Quiero" })).toBeNull();
-    expect(screen.getByTestId("answer-gestures")).toBeTruthy();
-    const table = screen.getByTestId("phone-table");
-    // From the screen's edge: left to the system.
-    await fireEvent.pointerDown(table, { pointerId: 1, clientX: 400, clientY: 760 });
-    await fireEvent.pointerUp(table, { pointerId: 1, clientX: 400, clientY: 600 });
-    expect(onAct).not.toHaveBeenCalled();
-    await fireEvent.pointerDown(table, { pointerId: 2, clientX: 400, clientY: 400 });
-    await fireEvent.pointerUp(table, { pointerId: 2, clientX: 400, clientY: 280 });
-    expect(onAct).toHaveBeenLastCalledWith(action("quiero"));
-    await fireEvent.pointerDown(table, { pointerId: 3, clientX: 400, clientY: 280 });
-    await fireEvent.pointerUp(table, { pointerId: 3, clientX: 400, clientY: 400 });
-    expect(onAct).toHaveBeenLastCalledWith(action("no_quiero"));
-  });
-
-  it("shows a raise on a double tap, sung with a swipe up or put away with a swipe down", async () => {
-    const actions = [action("quiero"), action("no_quiero"), action("retruco"), action("envido")];
-    const { onAct } = setup(makeView({ actions }), mobile);
-    const table = screen.getByTestId("phone-table");
-    const tap = async (id: number) => {
-      await fireEvent.pointerDown(table, { pointerId: id, clientX: 400, clientY: 300 });
-      await fireEvent.pointerUp(table, { pointerId: id, clientX: 401, clientY: 301 });
-    };
-    await tap(1);
-    await tap(2);
-    expect(screen.getByTestId("raise").textContent).toMatch(/retruco/i);
-    await tap(3);
-    await tap(4);
-    expect(screen.getByTestId("raise").textContent).toContain("Envido");
-    // After the highest, back to the first.
-    await tap(5);
-    await tap(6);
-    expect(screen.getByTestId("raise").textContent).toMatch(/retruco/i);
-    // Down puts it away without answering; then up is quiero again.
-    await fireEvent.pointerDown(table, { pointerId: 7, clientX: 400, clientY: 280 });
-    await fireEvent.pointerUp(table, { pointerId: 7, clientX: 400, clientY: 400 });
-    expect(screen.queryByTestId("raise")).toBeNull();
-    expect(onAct).not.toHaveBeenCalled();
-    await tap(8);
-    await tap(9);
-    await fireEvent.pointerDown(table, { pointerId: 10, clientX: 400, clientY: 400 });
-    await fireEvent.pointerUp(table, { pointerId: 10, clientX: 400, clientY: 280 });
-    expect(onAct).toHaveBeenCalledWith(action("retruco"));
-  });
-
   it("makes a seña from the wheel on the viewer's own face, as long as it is held", async () => {
     vi.useFakeTimers();
     const { onSena } = setup(makeView({ mode: "interactive" }), mobile);
@@ -881,23 +940,20 @@ describe("GameTable on a phone", () => {
     await fireEvent.pointerDown(trigger, { pointerId: 1, clientX: 140, clientY: 140 });
     expect(screen.getByTestId("sena-wheel")).toBeTruthy();
     await fireEvent.pointerMove(trigger, { pointerId: 1, clientX: 200, clientY: 80 });
-    vi.advanceTimersByTime(800);
+    vi.advanceTimersByTime(SENA_PRESS_MS + 800);
     await fireEvent.pointerUp(trigger, { pointerId: 1, clientX: 200, clientY: 80 });
     expect(onSena).toHaveBeenCalledWith("sena_12", "nariz", 800);
     expect(screen.queryByTestId("sena-wheel")).toBeNull();
+    // Passing over a slice without resting there: nothing is sent.
+    await fireEvent.pointerDown(trigger, { pointerId: 1, clientX: 140, clientY: 140 });
+    await fireEvent.pointerMove(trigger, { pointerId: 1, clientX: 200, clientY: 80 });
+    vi.advanceTimersByTime(SENA_PRESS_MS - 50);
+    await fireEvent.pointerUp(trigger, { pointerId: 1, clientX: 200, clientY: 80 });
+    expect(onSena).toHaveBeenCalledTimes(1);
     // Let go in the middle: nothing is sent.
     await fireEvent.pointerDown(trigger, { pointerId: 1, clientX: 140, clientY: 140 });
     await fireEvent.pointerUp(trigger, { pointerId: 1, clientX: 142, clientY: 141 });
     expect(onSena).toHaveBeenCalledTimes(1);
-  });
-
-  it("shows every move as a button when the desktop player is mouse first", async () => {
-    updateProfile({ controls: "mouse" });
-    const { onAct } = setup(makeView({ mode: "interactive", actions: cantos }));
-    expect(screen.getByTestId("actions").dataset.layout).toBe("open");
-    await fireEvent.click(screen.getByRole("button", { name: "Truco" }));
-    expect(onAct).toHaveBeenCalledWith(action("truco"));
-    expect(screen.getByTestId("sena-trigger")).toBeTruthy();
   });
 });
 
