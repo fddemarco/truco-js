@@ -1,17 +1,20 @@
 <script lang="ts">
   import { avatarPortrait } from "$lib/avatar/avatar";
+  import Icon from "$lib/components/Icon.svelte";
   import MarkerBadge from "$lib/components/MarkerBadge.svelte";
   import type { TableView } from "./types";
   import { t } from "$lib/i18n.svelte";
 
   // The seats of a game: who has joined and is online, the link to share, joining an open
   // seat, and (for the host, who created the game) freeing a seat whose player lost it. Any
-  // table game: `seatNote` adds the game's word on a seat (truco: its team).
+  // table game: `gameName` names it in the invite, `seatNote` adds the game's word on a seat
+  // (truco: its team).
   let {
     view,
     mySeats,
     isHost,
     url,
+    gameName,
     name = $bindable(""),
     onJoin,
     onReset,
@@ -21,6 +24,7 @@
     mySeats: number[];
     isHost: boolean;
     url: string;
+    gameName: string;
     name?: string;
     onJoin: (seat: number) => void;
     onReset: (seat: number) => void;
@@ -29,15 +33,37 @@
 
   const canJoin = $derived(!mySeats.length);
   let copied = $state(false);
+  let linkInput: HTMLInputElement | undefined = $state();
+
+  // The invite: one line naming the game, and the link. On phones (and most desktops) the
+  // system's share sheet sends it to WhatsApp, Telegram or any other app; where there is
+  // none, direct WhatsApp and Telegram links do.
+  const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
+  const invite = $derived(t("game.invite", { game: gameName }));
+  const whatsapp = $derived(`https://wa.me/?text=${encodeURIComponent(`${invite} ${url}`)}`);
+  const telegram = $derived(
+    `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(invite)}`,
+  );
+
+  async function share() {
+    try {
+      await navigator.share({ text: invite, url });
+    } catch (e) {
+      // Closing the share sheet is no error; any other failure copies the link instead.
+      if ((e as DOMException)?.name !== "AbortError") await copy();
+    }
+  }
 
   async function copy() {
     try {
       await navigator.clipboard.writeText(url);
       copied = true;
-      setTimeout(() => (copied = false), 2000);
     } catch {
-      copied = false; // no clipboard access: the link stays selectable
+      // No clipboard API (a page served over plain http on the local network): the old way.
+      linkInput?.select();
+      copied = document.execCommand?.("copy") ?? false;
     }
+    if (copied) setTimeout(() => (copied = false), 2000);
   }
 </script>
 
@@ -47,11 +73,39 @@
   </h1>
 
   {#if !view.started}
-    <div class="space-y-1 text-sm">
+    <div class="space-y-2 text-sm">
       <p>{t("game.share")}</p>
+      <div class="flex flex-wrap gap-2">
+        {#if canShare}
+          <button class="btn btn-primary flex-1 justify-center py-2 text-base" onclick={share}>
+            <Icon name="share" />{t("game.shareInvite")}
+          </button>
+        {:else}
+          <a
+            class="btn flex-1 justify-center"
+            href={whatsapp}
+            target="_blank"
+            rel="noopener noreferrer">WhatsApp</a
+          >
+          <a
+            class="btn flex-1 justify-center"
+            href={telegram}
+            target="_blank"
+            rel="noopener noreferrer">Telegram</a
+          >
+        {/if}
+      </div>
       <div class="flex gap-2">
-        <input class="input flex-1 font-mono text-xs" readonly value={url} aria-label="URL" />
-        <button class="btn" onclick={copy}>{copied ? t("game.copied") : t("game.copyLink")}</button>
+        <input
+          bind:this={linkInput}
+          class="input flex-1 font-mono text-xs"
+          readonly
+          value={url}
+          aria-label="URL"
+        />
+        <button class="btn" onclick={copy}>
+          <Icon name="link" class="h-4 w-4" />{copied ? t("game.copied") : t("game.copyLink")}
+        </button>
       </div>
     </div>
   {/if}
