@@ -82,6 +82,8 @@ export const en: Record<MessageKey, string> = {
   "game.share": "Share this link so others can join:",
   "game.copyLink": "Copy link",
   "game.copied": "Copied!",
+  "game.invite": "Join my {game} game!",
+  "game.shareInvite": "Share",
   "game.seatOpen": "Open",
   "game.online": "Online",
   "game.away": "Away",

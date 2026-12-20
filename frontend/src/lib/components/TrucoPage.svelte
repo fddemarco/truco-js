@@ -45,7 +45,7 @@
     game.view ? game.view.team_names[game.view.seats[seat].team] : null;
 </script>
 
-<TableShell {game} seatNote={teamOf}>
+<TableShell {game} gameName="truco" seatNote={teamOf}>
   {#snippet table(view)}
     <GameTable
       view={game.display ?? view}

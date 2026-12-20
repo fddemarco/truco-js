@@ -78,6 +78,8 @@ export const es = {
   "game.share": "Compartí este enlace para que se unan:",
   "game.copyLink": "Copiar enlace",
   "game.copied": "¡Copiado!",
+  "game.invite": "¡Sumate a mi partida de {game}!",
+  "game.shareInvite": "Compartir",
   "game.seatOpen": "Libre",
   "game.online": "Conectado",
   "game.away": "Ausente",
