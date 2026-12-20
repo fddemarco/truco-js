@@ -738,6 +738,15 @@ describe("GameTable, keys and help", () => {
   });
 });
 
+describe("GameTable's camera", () => {
+  it("stays flat, so every played card can be hovered wherever the camera turns", async () => {
+    // jsdom has no hit testing: read the component's own CSS. With preserve-3d, Chrome lost the
+    // stacks on the side the camera turned away from (the rightmost ones when looking right).
+    const source = (await import("./GameTable.svelte?raw")).default;
+    expect(source).not.toMatch(/transform-style:\s*preserve-3d/);
+  });
+});
+
 describe("GameTable on a phone", () => {
   afterEach(() => updateProfile({ controls: "keyboard" }));
   const mobile = { layout: "mobile" };
@@ -797,6 +806,46 @@ describe("GameTable on a phone", () => {
     await fireEvent.pointerDown(sheet, { pointerId: 2, clientX: 100, clientY: 300 });
     await fireEvent.pointerUp(sheet, { pointerId: 2, clientX: 100, clientY: 150 });
     expect(shown(sheet)).toBe(false);
+  });
+
+  it("opens the menu under the top bar and closes it from the same button, a tap outside or Escape", async () => {
+    setup(makeView(), mobile);
+    const button = screen.getByRole("button", { name: "Menú" });
+    await fireEvent.click(button);
+    // The menu hangs from the bar (under the notch), and the bar stays above the backdrop.
+    const menu = screen.getByTestId("phone-menu");
+    expect(screen.getByTestId("phone-bar").contains(menu)).toBe(true);
+    expect(shown(menu)).toBe(true);
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    await fireEvent.click(button);
+    expect(shown(menu)).toBe(false);
+    await fireEvent.click(button);
+    await fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
+    expect(shown(menu)).toBe(false);
+    await fireEvent.click(button);
+    await fireEvent.keyDown(window, { code: "Escape" });
+    expect(shown(menu)).toBe(false);
+  });
+
+  it("names the browser's own full screen in the phone's menu", async () => {
+    setup(makeView(), mobile);
+    await fireEvent.click(screen.getByRole("button", { name: "Menú" }));
+    // Arrived by a link, the browser is not in full screen: the row offers it, not leaving it.
+    expect(screen.getByRole("menuitem", { name: "Pantalla completa" })).toBeTruthy();
+  });
+
+  it("opens the settings from the phone's menu and closes them with the × or a tap outside", async () => {
+    setup(makeView(), mobile);
+    await fireEvent.click(screen.getByRole("button", { name: "Menú" }));
+    await fireEvent.click(screen.getByRole("menuitem", { name: "Ajustes" }));
+    let dialog = screen.getByRole("dialog", { name: "Ajustes" });
+    await fireEvent.click(within(dialog).getByRole("button", { name: "Cerrar" }));
+    expect(screen.queryByRole("dialog", { name: "Ajustes" })).toBeNull();
+    await fireEvent.click(screen.getByRole("button", { name: "Menú" }));
+    await fireEvent.click(screen.getByRole("menuitem", { name: "Ajustes" }));
+    dialog = screen.getByRole("dialog", { name: "Ajustes" });
+    await fireEvent.click(dialog); // the dimmed backdrop around the panel
+    expect(screen.queryByRole("dialog", { name: "Ajustes" })).toBeNull();
   });
 
   it("turns to another player with a sideways swipe", async () => {
