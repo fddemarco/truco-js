@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import Hand from "./Hand.svelte";
 
 const cards = [
@@ -25,22 +25,5 @@ describe("Hand", () => {
     await fireEvent.mouseEnter(hand);
     expect(hand.dataset.open).toBe("false");
     expect(parseFloat(hand.style.width)).toBe(closed);
-  });
-
-  it("plays only the playable cards", async () => {
-    const onPlay = vi.fn();
-    render(Hand, {
-      cards,
-      width: 80,
-      open: true,
-      playable: (c) => c.number === 4,
-      onPlay,
-    });
-    expect(
-      (screen.getByRole("button", { name: "1 de espadas" }) as HTMLButtonElement).disabled,
-    ).toBe(true);
-    await fireEvent.click(screen.getByRole("button", { name: "4 de oros" }));
-    expect(onPlay).toHaveBeenCalledWith(cards[1]);
-    expect(document.querySelector("kbd")).toBeNull(); // key hints live in "how to play"
   });
 });

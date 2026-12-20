@@ -4,16 +4,16 @@ import { profile, updateProfile } from "$lib/profile.svelte";
 import ControlScheme from "./ControlScheme.svelte";
 
 describe("ControlScheme", () => {
-  afterEach(() => updateProfile({ controls: "keyboard" }));
+  afterEach(() => updateProfile({ confirm: "hold" }));
 
-  it("switches the desktop scheme to mouse first and back", async () => {
+  it("switches confirmation from holding to one touch and back", async () => {
     render(ControlScheme, { part: "scheme" });
-    const mouse = screen.getByRole("radio", { name: /Mouse primero/ });
-    expect(mouse.getAttribute("aria-checked")).toBe("false");
-    await fireEvent.click(mouse);
-    expect(profile.controls).toBe("mouse");
-    expect(mouse.getAttribute("aria-checked")).toBe("true");
-    await fireEvent.click(screen.getByRole("radio", { name: /Teclado primero/ }));
-    expect(profile.controls).toBe("keyboard");
+    const tap = screen.getByRole("radio", { name: /Un toque/ });
+    expect(tap.getAttribute("aria-checked")).toBe("false");
+    await fireEvent.click(tap);
+    expect(profile.confirm).toBe("tap");
+    expect(tap.getAttribute("aria-checked")).toBe("true");
+    await fireEvent.click(screen.getByRole("radio", { name: /Mantener para confirmar/ }));
+    expect(profile.confirm).toBe("hold");
   });
 });

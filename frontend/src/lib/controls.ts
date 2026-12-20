@@ -1,21 +1,174 @@
 /**
- * How the player drives the table. On a phone (a narrow or touch screen held upright) the table
- * is vertical and played by touch: swipe across the hand to pick a card, double tap it to play,
- * swipe down for the cantos, press and hold your own face for the seña wheel. On a desktop the
- * player picks a scheme: keyboard first (keys for everything, menus open on hover) or mouse
- * first (every canto a visible button, señas from the same wheel).
+ * How the player drives the table. One rule for every move, on every device: press and hold it
+ * until it fills (HOLD_MS), let go early to take it back. Cards, cantos and señas, by mouse,
+ * finger or key, all confirm the same way; a card can also be dragged onto the felt, as in
+ * every digital card game, and dropping it there is its confirmation. The player may switch to
+ * one touch (`confirm: "tap"`): a press then acts at once. Señas always need SENA_PRESS_MS
+ * held to start, then last as long as they are held.
  *
- * Pure gesture maths lives here so it can be tested without a DOM.
+ * The moves sit in a poker-style panel whose slots never move (panelSlots): the envido row
+ * above, like a raise's bet sizes, and the main row below, like fold / call / raise.
+ *
+ * Pure maths lives here so it can be tested without a DOM.
  */
 import type { GameAction } from "$lib/api/client";
 import { SPOTS, type BodySpot, type Sena } from "$lib/avatar/avatar";
 
-export const CONTROL_SCHEMES = ["keyboard", "mouse"] as const;
-export type ControlScheme = (typeof CONTROL_SCHEMES)[number];
-export const DEFAULT_SCHEME: ControlScheme = "keyboard";
+export const CONFIRM_MODES = ["hold", "tap"] as const;
+export type ConfirmMode = (typeof CONFIRM_MODES)[number];
+export const DEFAULT_CONFIRM: ConfirmMode = "hold";
 
-export function isControlScheme(value: unknown): value is ControlScheme {
-  return typeof value === "string" && (CONTROL_SCHEMES as readonly string[]).includes(value);
+export function isConfirmMode(value: unknown): value is ConfirmMode {
+  return typeof value === "string" && (CONFIRM_MODES as readonly string[]).includes(value);
+}
+
+/** How long a move is held to confirm it (cards and cantos). */
+export const HOLD_MS = 300;
+/** How long a seña is held before it starts: a brush of a key or a finger makes none. */
+export const SENA_PRESS_MS = 200;
+/** Pixels a press may wander and still be a press (beyond it, a card is being dragged). */
+export const PRESS_SLOP_PX = 8;
+
+/** The hold a move needs before it is made, in ms (0: at once). */
+export function holdMs(mode: ConfirmMode): number {
+  return mode === "tap" ? 0 : HOLD_MS;
+}
+
+/**
+ * A press that confirms once held long enough: `start` arms it, `cancel` takes it back, and
+ * `fire` runs after `ms` (at once for 0). One press at a time; a new start replaces the old.
+ */
+export class Hold<T> {
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  current: T | null = null;
+  constructor(private fire: (what: T) => void) {}
+  start(what: T, ms: number) {
+    this.cancel();
+    if (ms <= 0) {
+      this.fire(what);
+      return;
+    }
+    this.current = what;
+    this.timer = setTimeout(() => {
+      this.timer = null;
+      this.current = null;
+      this.fire(what);
+    }, ms);
+  }
+  /** Take the press back; true if one was still waiting. */
+  cancel(): boolean {
+    const waiting = this.timer !== null;
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+    this.current = null;
+    return waiting;
+  }
+}
+
+/**
+ * A seña held on a key, a button or the wheel: it starts once held SENA_PRESS_MS (`onStart`
+ * shows it on the viewer's face) and lasts until it is let go; `release` says what was made,
+ * if it started, and for how long it was shown.
+ */
+export class SenaPress {
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private since: number | null = null;
+  current: { sena: Sena; spot: BodySpot } | null = null;
+  constructor(private onStart: (made: { sena: Sena; spot: BodySpot }) => void) {}
+  press(sena: Sena, spot: BodySpot = SPOTS[sena][0]) {
+    this.cancel();
+    const made = { sena, spot };
+    this.current = made;
+    this.timer = setTimeout(() => {
+      this.timer = null;
+      this.since = Date.now();
+      this.onStart(made);
+    }, SENA_PRESS_MS);
+  }
+  /** Whether the seña held has started (is on the face). */
+  get started(): boolean {
+    return this.since !== null;
+  }
+  /** Let go: the seña made and its length, or null if it was let go before it started. */
+  release(): { sena: Sena; spot: BodySpot; durationMs: number } | null {
+    const made =
+      this.current && this.since !== null
+        ? { ...this.current, durationMs: senaDuration(Date.now() - this.since) }
+        : null;
+    this.cancel();
+    return made;
+  }
+  /** Drop the seña without making it. */
+  cancel() {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+    this.since = null;
+    this.current = null;
+  }
+}
+
+/** Whether a dragged card has left the hand far enough up to land on the felt. */
+export function droppedOnFelt(dy: number, cardHeight: number): boolean {
+  return dy < -0.6 * cardHeight;
+}
+
+/** The same move: a card by its face, a number by its value, anything else by its kind. */
+export function sameAction(a: GameAction | null, b: GameAction | null): boolean {
+  if (!a || !b || a.kind !== b.kind) return false;
+  if (a.kind === "jugar") return a.card?.number === b.card?.number && a.card?.suit === b.card?.suit;
+  if (a.kind === "declarar") return a.number === b.number;
+  if (a.kind === "sena") return a.sena === b.sena;
+  return true;
+}
+
+/**
+ * The action panel's slots, which never move (a slot with nothing legal stays, invisible):
+ * - envido: Envido, Real envido, Falta envido, the bet sizes over the raise (falta is the
+ *   all-in), legal to open or to raise an envido;
+ * - fold: No quiero, else Son buenas (while declaring), else the mazo (poker's fold);
+ * - call: Quiero, else Aceptar perdón, else the viewer's real tanto (while declaring);
+ * - raise: the next truco level (Truco, Quiero retruco, Quiero vale cuatro);
+ * - extras: the rarer moves (the interactive mode's, the mazo when the fold slot holds an
+ *   answer, other numbers to declare), in a row of their own.
+ */
+export interface PanelSlots {
+  envido: [GameAction | null, GameAction | null, GameAction | null];
+  fold: GameAction | null;
+  call: GameAction | null;
+  raise: GameAction | null;
+  extras: GameAction[];
+  /** Numbers to declare besides the real tanto (a farol, open to reclamo, 11.8). */
+  numbers: GameAction[];
+}
+
+const EXTRA_ORDER = [
+  "me_voy_al_mazo",
+  "nos_vamos_al_mazo",
+  "son_buenas",
+  "pedir_perdon",
+  "objetar",
+  "reclamar",
+  "mostrar",
+  "tapar",
+] as const;
+
+export function panelSlots(actions: readonly GameAction[], tanto: number | null): PanelSlots {
+  const of = (kind: string) => actions.find((a) => a.kind === kind) ?? null;
+  const declarations = actions.filter((a) => a.kind === "declarar");
+  const real = declarations.find((d) => d.number === tanto) ?? null;
+  const fold =
+    of("no_quiero") ?? of("son_buenas") ?? of("me_voy_al_mazo") ?? of("nos_vamos_al_mazo");
+  const call = of("quiero") ?? of("aceptar_perdon") ?? real;
+  const raise = of("truco") ?? of("retruco") ?? of("vale_cuatro");
+  const shown = new Set([fold, call, raise]);
+  return {
+    envido: [of("envido"), of("real_envido"), of("falta_envido")],
+    fold,
+    call,
+    raise,
+    extras: EXTRA_ORDER.map(of).filter((a): a is GameAction => a !== null && !shown.has(a)),
+    numbers: declarations.filter((d) => d !== real),
+  };
 }
 
 /** The table's layout: "mobile" is the vertical touch table. */
@@ -30,24 +183,6 @@ export const MOBILE_QUERY = "(max-width: 767px), (pointer: coarse) and (max-heig
 export const SIDEWAYS_QUERY =
   "(pointer: coarse) and (orientation: landscape) and (max-height: 500px)";
 
-/** Pixels a finger travels before a touch counts as a swipe. */
-export const SWIPE_PX = 36;
-/** Two taps on the same card within this long play it. */
-export const DOUBLE_TAP_MS = 320;
-
-/**
- * Cards a horizontal drag moves the selection by: one per SWIPE_PX, sign by direction. The
- * selection follows the finger (dragging right picks a card further right).
- */
-export function swipeSteps(dx: number, stepPx = SWIPE_PX): number {
-  return Math.trunc(dx / stepPx);
-}
-
-/** Keep a selection inside a hand of `n` cards. */
-export function clampIndex(i: number, n: number): number {
-  return n <= 0 ? 0 : Math.min(n - 1, Math.max(0, i));
-}
-
 export type Swipe = "down" | "up" | "left" | "right" | null;
 
 /** The direction of a finished drag, if it went far enough and mostly one way. */
@@ -59,22 +194,6 @@ export function swipeDirection(dx: number, dy: number, minPx = 60): Swipe {
   if (ay > ax * 1.4) return dy > 0 ? "down" : "up";
   if (ax > ay * 1.4) return dx > 0 ? "right" : "left";
   return null;
-}
-
-/** A tap that follows another on the same target soon enough is a double tap. */
-export class TapTracker {
-  private last: { key: string; at: number } | null = null;
-  constructor(private windowMs = DOUBLE_TAP_MS) {}
-  /** Record a tap; true if it completes a double tap (the pair is then forgotten). */
-  tap(key: string, at: number): boolean {
-    const double =
-      this.last !== null && this.last.key === key && at - this.last.at <= this.windowMs;
-    this.last = double ? null : { key, at };
-    return double;
-  }
-  reset() {
-    this.last = null;
-  }
 }
 
 /**
@@ -126,62 +245,6 @@ export function slicePosition(i: number, n: number, radius: number): { x: number
 /** How long a seña lasts: the time it was held, within what the server takes. */
 export function senaDuration(ms: number): number {
   return Math.min(5000, Math.max(150, Math.round(ms)));
-}
-
-/**
- * Answering a canto by touch, on the phone's table (a tap is a left click, so a mouse works the
- * same): swipe up is quiero, swipe down is no quiero, and a double tap shows a raise (the
- * legal cantos that answer by raising: retruco, vale cuatro, or the envido first); each double
- * tap shows the next one, back to the first after the highest, so one can go lower again. With
- * a raise shown, swipe up sings it and swipe down puts it away without answering.
- */
-export const RAISE_ORDER = [
-  "retruco",
-  "vale_cuatro",
-  "envido",
-  "real_envido",
-  "falta_envido",
-] as const;
-
-/** The raises legal now, in RAISE_ORDER: only while a canto waits for quiero or no quiero. */
-export function raisesOf(actions: readonly GameAction[]): GameAction[] {
-  if (!actions.some((a) => a.kind === "quiero")) return [];
-  return RAISE_ORDER.flatMap((k) => actions.filter((a) => a.kind === k));
-}
-
-/** The raise shown after a double tap: the next one, back to the first after the highest. */
-export function nextRaise(current: number | null, count: number): number | null {
-  if (count === 0) return null;
-  return current === null ? 0 : (current + 1) % count;
-}
-
-/** What a swipe does on the table. */
-export type TableGesture =
-  | { kind: "act"; action: GameAction }
-  | { kind: "hideRaise" }
-  | { kind: "cantos" }
-  | { kind: "pan"; by: 1 | -1 }
-  | null;
-
-export function tableGesture(
-  dir: Swipe,
-  actions: readonly GameAction[],
-  raise: GameAction | null,
-): TableGesture {
-  if (dir === "left") return { kind: "pan", by: 1 };
-  if (dir === "right") return { kind: "pan", by: -1 };
-  const answer = (k: string) => actions.find((a) => a.kind === k) ?? null;
-  if (dir === "up") {
-    if (raise) return { kind: "act", action: raise };
-    const quiero = answer("quiero");
-    return quiero ? { kind: "act", action: quiero } : null;
-  }
-  if (dir === "down") {
-    if (raise) return { kind: "hideRaise" };
-    const no = answer("no_quiero");
-    return no ? { kind: "act", action: no } : { kind: "cantos" };
-  }
-  return null;
 }
 
 /**

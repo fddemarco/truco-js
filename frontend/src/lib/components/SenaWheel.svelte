@@ -1,13 +1,14 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { SENA_NAMES, type BodySpot, type Sena } from "$lib/avatar/avatar";
-  import { SENA_WHEEL, senaAt, senaDuration, slicePosition, WHEEL_DEADZONE } from "$lib/controls";
+  import { SENA_WHEEL, senaAt, SenaPress, slicePosition, WHEEL_DEADZONE } from "$lib/controls";
   import { t } from "$lib/i18n.svelte";
 
   /**
    * Señas by touch or mouse: press and hold the trigger (the viewer's own face on a phone), a
-   * wheel of señas opens around the finger; slide onto one and keep holding: the seña lasts as
-   * long as it is held there. Lift to send it, or lift in the middle to send nothing.
+   * wheel of señas opens around the finger, like a game's ping wheel; slide onto one and keep
+   * holding: it starts after SENA_PRESS_MS there (a finger passing over a slice makes none) and
+   * lasts as long as it is held. Lift to send it, or lift in the middle to send nothing.
    */
   interface Props {
     /** The seña being made, shown on the viewer's face while held. */
@@ -34,7 +35,11 @@
 
   let wheel = $state<{ id: number; x: number; y: number } | null>(null);
   let current = $state<{ sena: Sena; spot: BodySpot } | null>(null);
-  let since = 0;
+  let started = $state(false);
+  const press = new SenaPress((made) => {
+    started = true;
+    onMaking(made);
+  });
 
   function down(e: PointerEvent) {
     if (e.button > 0 || disabled) return;
@@ -57,20 +62,25 @@
     if (!wheel || e.pointerId !== wheel.id) return;
     const next = senaAt(e.clientX - wheel.x, e.clientY - wheel.y);
     if (next?.sena === current?.sena) return;
+    // Another slice: the seña before it ends unsent, and this one starts once held.
+    if (started) onMaking(null);
+    started = false;
     current = next;
-    since = Date.now();
-    onMaking(next);
+    if (next) press.press(next.sena, next.spot);
+    else press.cancel();
   }
   function up(e: PointerEvent) {
     if (!wheel || e.pointerId !== wheel.id) return;
     move(e);
-    const made = current;
+    const made = press.release();
     close();
-    if (made) onSend(made.sena, made.spot, senaDuration(Date.now() - since));
+    if (made) onSend(made.sena, made.spot, made.durationMs);
   }
   function close() {
+    press.cancel();
     wheel = null;
-    if (current) onMaking(null);
+    if (started) onMaking(null);
+    started = false;
     current = null;
   }
 </script>
@@ -108,10 +118,12 @@
       {#each SENA_WHEEL as sena, i (sena)}
         {@const p = slicePosition(i, SENA_WHEEL.length, RADIUS)}
         <div
-          class="absolute flex w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-xl px-1.5 py-1 text-center text-[0.65rem] leading-tight font-bold shadow-lg transition {current?.sena ===
+          class="absolute flex w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-xl px-1.5 py-1 text-center text-[0.65rem] leading-tight font-bold shadow-lg transition {current?.sena !==
           sena
-            ? 'scale-110 bg-amber-400 text-amber-950'
-            : 'bg-slate-900/85 text-white'}"
+            ? 'bg-slate-900/85 text-white'
+            : started
+              ? 'scale-110 bg-amber-400 text-amber-950'
+              : 'scale-105 bg-amber-200 text-amber-950'}"
           style="left: {p.x}px; top: {p.y}px"
           role="menuitem"
           aria-current={current?.sena === sena || undefined}
