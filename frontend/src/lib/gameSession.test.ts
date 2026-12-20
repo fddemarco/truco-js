@@ -168,4 +168,21 @@ describe("TableSession errors", () => {
     await game.refresh();
     expect(game.offline).toBe(false);
   });
+
+  it("measures the polls' ping with the server's share, online games only", async () => {
+    const timed = () => ({
+      data: view(),
+      response: new Response(null, { status: 200, headers: { "Server-Timing": "app;dur=40" } }),
+    });
+    GET.mockImplementation(() => Promise.resolve(timed()));
+    const game = new TableSession("g1", () => {});
+    expect(game.ping).toBeNull();
+    await game.refresh();
+    expect(game.ping?.server).toBe(40);
+    expect(game.ping?.total).toBeGreaterThanOrEqual(0);
+
+    const offline = new TableSession("local.abc", () => {});
+    await offline.refresh();
+    expect(offline.ping).toBeNull(); // never leaves the browser: nothing to measure
+  });
 });

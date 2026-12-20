@@ -125,7 +125,9 @@ def rotate_log(settings: Settings) -> None:
 
 class RequestContextMiddleware:
     """Bind a request id to everything logged during a request, echo it in the response, and
-    log one `http.request` line per request with its status and duration."""
+    log one `http.request` line per request with its status and duration. The response also
+    says how long the server took (`Server-Timing: app;dur=<ms>`), so a client can tell its
+    network's share of a round trip from the server's (the table's ping)."""
 
     def __init__(self, app: ASGIApp) -> None:
         self.app = app
@@ -148,6 +150,8 @@ class RequestContextMiddleware:
                 status = message["status"]
                 message.setdefault("headers", [])
                 message["headers"].append((REQUEST_ID_HEADER.encode(), request_id.encode()))
+                took = (time.perf_counter() - start) * 1000
+                message["headers"].append((b"server-timing", f"app;dur={took:.1f}".encode()))
             await send(message)
 
         try:

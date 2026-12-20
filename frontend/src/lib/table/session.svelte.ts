@@ -13,7 +13,9 @@
 import { api, errorMessage } from "$lib/api/client";
 import { t } from "$lib/i18n.svelte";
 import { log } from "$lib/log";
+import { isLocalGame } from "$lib/local/server";
 import { BeatQueue, isNewer, type Beat } from "./beats";
+import { PingMeter, serverMs, type Ping } from "./ping";
 import { forgetToken, loadHost, loadTokens, saveToken, touchGame } from "./storage";
 import { nextDeal, type TableSeatView, type TableView } from "./types";
 
@@ -59,6 +61,8 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
   offset = $state(0); // server clock minus this device's
   error = $state<string | null>(null);
   offline = $state(false); // the server can't be reached; cleared by the next answer
+  ping = $state.raw<Ping | null>(null); // the polls' round trip, online games only
+  private readonly pings = new PingMeter();
 
   mySeats = $derived(
     Object.keys(this.tokens)
@@ -169,15 +173,25 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
 
   async refresh(): Promise<void> {
     const token = this.token;
-    await this.send(
-      api.GET("/api/games/{game_id}", {
-        params: {
-          path: { game_id: this.gameId },
-          query: { look: this.look, since: this.since() },
-          header: token ? seatHeader(token) : {},
+    const started = performance.now();
+    const request = api.GET("/api/games/{game_id}", {
+      params: {
+        path: { game_id: this.gameId },
+        query: { look: this.look, since: this.since() },
+        header: token ? seatHeader(token) : {},
+      },
+    }) as Promise<ApiResult<unknown>>;
+    if (!isLocalGame(this.gameId)) {
+      void request.then(
+        (res) => {
+          if (!res.response.ok) return;
+          const took = performance.now() - started;
+          this.ping = this.pings.add(took, serverMs(res.response.headers.get("Server-Timing")));
         },
-      }) as Promise<ApiResult<unknown>>,
-    );
+        () => {},
+      );
+    }
+    await this.send(request);
   }
 
   async join(

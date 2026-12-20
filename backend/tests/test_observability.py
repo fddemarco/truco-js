@@ -10,6 +10,14 @@ def test_every_response_carries_a_request_id(client):
     assert traced.headers["x-request-id"] == "abc123"  # a caller's id is kept, for tracing
 
 
+def test_every_response_says_how_long_the_server_took(client):
+    # The table's ping splits a round trip into the network's share and the server's.
+    res = client.get("/api/health")
+    name, dur = res.headers["server-timing"].split(";dur=")
+    assert name == "app"
+    assert float(dur) >= 0
+
+
 def test_requests_and_game_actions_are_logged_with_their_context(client):
     with capture_logs() as logs:
         res = client.post(

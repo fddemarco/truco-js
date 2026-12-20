@@ -93,7 +93,7 @@ tests/           pytest; the `client` fixture gives a TestClient on a tmp DATA_D
 ## Logging
 
 - Structured only: `log = structlog.get_logger("area")`, then `log.info("area.what", key=value, ...)`. Event names are dotted and stable; values are fields, never formatted into the message.
-- Every request has a `request_id` (from `X-Request-ID` or new), bound to all its lines and echoed in the response. Game lines carry `game_id` (and `seat`). `http.request` is the access log (status, duration_ms); polling GETs log at debug.
+- Every request has a `request_id` (from `X-Request-ID` or new), bound to all its lines and echoed in the response. Game lines carry `game_id` (and `seat`). `http.request` is the access log (status, duration_ms); polling GETs log at debug. Every response says how long the server took (`Server-Timing: app;dur=<ms>`): the table's ping splits a round trip into network and server with it (a cold start's boot comes before it, so it counts as network).
 - Settings: `LOG_LEVEL` (INFO), `LOG_FORMAT` (console | json), `LOG_FILE` (true; on a read-only filesystem it falls back to the console alone), `LOG_MAX_MB` (5) and `LOG_BACKUPS` (3) for the file's rotation. `make dev` rolls the file over before starting (`python -m app.observability rotate`), so each run starts empty and the previous one is `app.jsonl.1`; `--reload` restarts don't. Frontend entries arrive via `POST /api/logs` with `source="frontend"` and `session_id`; a client field named like a key the server binds (`request_id`) is kept as `client_<key>`.
 - Errors: `log.exception(...)` keeps the stack. Tests read logs with `structlog.testing.capture_logs()`.
 
