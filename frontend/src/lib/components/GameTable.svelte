@@ -130,7 +130,7 @@
   // goes through the Fullscreen API like the button, so the page always knows the state and
   // Escape, F11 and the button agree. Every change says, for a moment, how to undo it.
   let immersive = $state(true);
-  let screenWide = false; // the browser itself is in full screen
+  let screenWide = $state(false); // the browser itself is in full screen
   let fsHint = $state<"enter" | "exit" | "back" | null>(null);
   let fsHintTimer: ReturnType<typeof setTimeout> | undefined;
   function hintFullscreen(kind: "enter" | "exit" | "back") {
@@ -430,9 +430,10 @@
         run: () => (settingsTab = "sound"),
       },
       {
-        label: t(immersive ? "game.exitFullscreen" : "game.fullscreen"),
+        // The phone's table always fills the page: this row is the browser's own full screen.
+        label: t(screenWide ? "game.exitFullscreen" : "game.fullscreen"),
         phoneOnly: true,
-        run: () => setImmersive(!immersive),
+        run: () => setImmersive(!screenWide),
       },
       {
         label: t("game.debugReport"),
@@ -459,6 +460,11 @@
   }
   function keydown(e: KeyboardEvent) {
     if (typing(e.target) || e.ctrlKey || e.metaKey || e.altKey || settingsTab) return;
+    // The phone's panels close with Escape too (a keyboard or a remote), before anything else.
+    if (e.code === "Escape" && mobile && sheet) {
+      sheet = null;
+      return;
+    }
     if (e.code === "F11") {
       e.preventDefault();
       setImmersive(!immersive);
@@ -849,17 +855,24 @@
     data-layout="mobile"
     style="--pace: {pace}"
   >
-    <!-- top bar: menu, score, moves -->
+    <!-- top bar: menu, score, moves. Above the panels' backdrop, so its buttons close what they
+         opened; the menu hangs from it, under the notch wherever the bar ends. -->
     <div
-      class="relative z-40 flex items-center gap-2 px-2 pt-[max(0.5rem,env(safe-area-inset-top))]"
+      class="relative z-[45] flex items-center gap-2 px-2 pt-[max(0.5rem,env(safe-area-inset-top))]"
+      data-testid="phone-bar"
     >
       <button
         class="rounded-full bg-white/85 p-2 text-slate-700 shadow"
         aria-label={t("game.menu")}
         aria-expanded={sheet === "menu"}
+        aria-haspopup="menu"
         onclick={() => (sheet = sheet === "menu" ? null : "menu")}
       >
-        {@render glyph('<path d="M4 6h16M4 12h16M4 18h16"/>')}
+        {@render glyph(
+          sheet === "menu"
+            ? '<path d="M6 6l12 12M18 6L6 18"/>'
+            : '<path d="M4 6h16M4 12h16M4 18h16"/>',
+        )}
       </button>
       <div
         class="flex min-w-0 flex-1 items-stretch justify-center gap-1 rounded-full bg-slate-950/70 px-2 py-1 text-white shadow"
@@ -887,8 +900,36 @@
         aria-expanded={sheet === "moves"}
         onclick={() => (sheet = sheet === "moves" ? null : "moves")}
       >
-        {@render glyph('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>')}
+        {@render glyph(
+          sheet === "moves"
+            ? '<path d="M6 6l12 12M18 6L6 18"/>'
+            : '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+        )}
       </button>
+      {#if sheet === "menu"}
+        <div
+          class="sheet-down absolute inset-x-2 top-full z-50 mt-2 flex max-h-[calc(100dvh-6rem)] flex-col divide-y divide-white/15 overflow-y-auto rounded-2xl bg-slate-900/90 text-white shadow-xl ring-1 ring-white/20 backdrop-blur-md"
+          role="menu"
+          data-testid="phone-menu"
+        >
+          {#each menuItems as item (item.label)}
+            <button
+              class="px-4 py-3 text-left text-base font-semibold active:bg-white/15"
+              role="menuitem"
+              onclick={() => {
+                sheet = null;
+                item.run();
+              }}>{item.label}</button
+            >
+          {/each}
+          <a
+            href="/truco"
+            class="px-4 py-3 text-left text-base font-semibold text-rose-200 active:bg-white/15"
+            role="menuitem"
+            onclick={leaveTable}>{t("game.leave")}</a
+          >
+        </div>
+      {/if}
     </div>
 
     <!-- what is sung so far, and the pull tab for the cantos -->
@@ -1134,28 +1175,6 @@
         aria-label={t("game.moves")}
       >
         <MoveLog {view} text={(e) => describe(e, false)} />
-      </div>
-    {:else if sheet === "menu"}
-      <div
-        class="sheet-down absolute inset-x-2 top-14 z-50 flex flex-col divide-y divide-white/15 overflow-hidden rounded-2xl bg-slate-900/90 text-white shadow-xl ring-1 ring-white/20 backdrop-blur-md"
-        role="menu"
-      >
-        {#each menuItems as item (item.label)}
-          <button
-            class="px-4 py-3 text-left text-base font-semibold active:bg-white/15"
-            role="menuitem"
-            onclick={() => {
-              sheet = null;
-              item.run();
-            }}>{item.label}</button
-          >
-        {/each}
-        <a
-          href="/truco"
-          class="px-4 py-3 text-left text-base font-semibold text-rose-200 active:bg-white/15"
-          role="menuitem"
-          onclick={leaveTable}>{t("game.leave")}</a
-        >
       </div>
     {/if}
 
@@ -1513,9 +1532,11 @@
 {#if keymapOpen && !settingsTab}<KeyMap senas={timedSenas} />{/if}
 
 <style>
+  /* Flat on purpose: everything on the table lies in the camera's one plane, and with
+     preserve-3d the browser's hit test lost the played cards on the side the camera turns
+     away from (the rightmost stacks could not be hovered when looking right). */
   .camera {
     transition: transform 0.4s ease-out;
-    transform-style: preserve-3d;
   }
 
   /* The room and the table. Art from static/ui/ when it exists; gradients underneath. */
