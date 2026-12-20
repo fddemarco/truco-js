@@ -36,33 +36,44 @@
 
 <svelte:window onkeydown={(e) => e.code === "Escape" && onClose()} />
 
+<!-- A tap outside the panel closes it, like Escape and the ×: on a phone there is no Escape. -->
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <div
-  class="fixed inset-0 z-[60] flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
+  class="fixed inset-0 z-[60] flex items-center justify-center bg-black/55 p-2 backdrop-blur-sm sm:p-4"
   role="dialog"
   aria-modal="true"
   aria-label={t("nav.settings")}
+  tabindex="-1"
+  onclick={(e) => e.target === e.currentTarget && onClose()}
 >
-  <div class="theme-table table-panel flex max-h-[90vh] w-full max-w-4xl flex-col rounded-2xl">
-    <div class="flex items-center gap-2 border-b border-amber-100/15 px-4 pt-3">
-      <div class="flex gap-1" role="tablist">
+  <div
+    class="theme-table table-panel flex max-h-[90dvh] w-full max-w-4xl min-w-0 flex-col rounded-2xl"
+  >
+    <div class="flex min-w-0 items-center gap-2 border-b border-amber-100/15 pt-3 pl-2 sm:pl-4">
+      <!-- The tabs scroll sideways when they don't fit (a phone): the × never leaves the screen. -->
+      <div class="tabs flex min-w-0 flex-1 gap-1 overflow-x-auto" role="tablist">
         {#each TABS as id (id)}
           <button
             role="tab"
             aria-selected={tab === id}
-            class="-mb-px border-b-2 px-3 py-2 text-sm font-semibold {tab === id
+            class="-mb-px shrink-0 border-b-2 px-3 py-2 text-sm font-semibold whitespace-nowrap {tab ===
+            id
               ? 'border-amber-400 text-amber-200'
               : 'border-transparent text-amber-100/60 hover:text-amber-50'}"
-            onclick={() => (tab = id)}>{t(`settings.${id}` as MessageKey)}</button
+            onclick={() => (tab = id)}
+            {@attach (el) => {
+              if (tab === id) el.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+            }}>{t(`settings.${id}` as MessageKey)}</button
           >
         {/each}
       </div>
       <button
-        class="ml-auto rounded-full px-2 text-2xl leading-none text-amber-100/60 hover:text-amber-50"
+        class="mr-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-2xl leading-none text-amber-100/60 hover:text-amber-50"
         aria-label={t("help.close")}
         onclick={onClose}>×</button
       >
     </div>
-    <div class="overflow-y-auto p-4">
+    <div class="min-h-0 overflow-y-auto p-4">
       {#if tab === "howto"}<HowToPlay />
       {:else if tab === "keys"}
         <div class="space-y-5">
@@ -83,3 +94,9 @@
     </div>
   </div>
 </div>
+
+<style>
+  .tabs {
+    scrollbar-width: none;
+  }
+</style>
