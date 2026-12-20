@@ -28,7 +28,6 @@
   import {
     ACTION_LABELS,
     across,
-    HAND_KINDS,
     bestSaid,
     canPlay,
     cardKeys,
@@ -51,6 +50,7 @@
   import { off } from "$lib/view";
   import ActionPanel from "./ActionPanel.svelte";
   import Hand from "./Hand.svelte";
+  import HandKindIcon from "./HandKindIcon.svelte";
   import MyHand from "./MyHand.svelte";
   import GameOver from "./GameOver.svelte";
   import GameSettings, { type GameSettingsTab } from "./GameSettings.svelte";
@@ -127,6 +127,9 @@
   // The end of the partido: once the last move has played out.
   const gameOver = $derived(!!view.result && !busy);
 
+  // The moves: a book (the mano's ledger), top right on both layouts, the menu top left.
+  const MOVES_ICON =
+    '<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>';
   // The moves: shown while the pointer is over their button or the panel, never by a click.
   let logOpen = $state(false);
 
@@ -201,6 +204,10 @@
   // The played cards: the table's own size times the profile's card size, as far as the felt
   // has room ($lib/playedCards). Measured from the stacks' area.
   let stacksWidth = $state(0);
+  // The controls over the board (the rail, the dock): the board keeps its players clear of them.
+  let hudTop = $state(0);
+  let hudLeft = $state(0);
+  let hudBottom = $state(0);
   let stacksHeight = $state(0);
   const rem =
     typeof document === "undefined"
@@ -212,7 +219,9 @@
         width: stacksWidth,
         height: stacksHeight,
         cols,
-        fit: cols < 3,
+        // Desktop: the played cards fill the play area in every format (it grows with the
+        // window); the phone keeps a full table's cards at 3.5rem.
+        fit: !mobile || cols < 3,
         min: (mobile ? 2 : 2.25) * rem,
         rem,
         mazo: (mobile ? 3.5 : 5.25) * rem,
@@ -230,7 +239,7 @@
     return col > (cols - 1) / 2 ? "left" : "right";
   }
 
-  // Señas are only seen face to face: the player across in focus (14.4). Spectators see all.
+  // Señas are only seen face to face: the player across in focus (14.4). Spectators see none (the server sends them no card information).
   // The viewer's own face shows the seña while its key is held, not the server's copy, which
   // only arrives on release and would replay it.
   // Each seña seen stays up at least the player's seña time (Ajustes > Velocidad).
@@ -825,269 +834,291 @@
   </svg>
 {/snippet}
 
-<!-- The phone: a vertical table played by touch, in one column that fills the screen: the bar,
-     what is sung, the table (rivals across on top, the viewer's side below) and the dock (the
-     answers, the hand, the prompt). Panels slide over it; every one is always there. -->
+<!-- The phone: a vertical table played by touch, filling the screen, in layers (see .layer).
+     The board fills the whole screen: rivals across on top, the felt with the played cards, the
+     viewer's side below. The controls float over it: the bar and what is sung on top, the dock
+     at the bottom (the hand, the prompt, the answers). The board keeps its players and cards
+     clear of them by their measured size (--hud-top, --hud-bottom); the felt itself runs under
+     them. Panels slide over everything; every one is always there. -->
 {#snippet phoneTable()}
   <div
-    class="scene phone fixed inset-0 z-50 flex flex-col overflow-clip select-none"
+    class="scene phone fixed inset-0 z-50 overflow-clip select-none"
     data-testid="scene"
     data-layout="mobile"
     data-cols={cols}
-    style="--pace: {pace}"
+    style="--pace: {pace}; --hud-top: {hudTop}px; --hud-bottom: {hudBottom}px"
   >
-    <!-- top bar: menu, score, moves. Above the panels' backdrop, so its buttons close what they
-         opened; the menu hangs from it, under the notch wherever the bar ends. -->
-    <div
-      class="relative z-[45] flex items-center gap-2 px-2 pt-[max(0.5rem,env(safe-area-inset-top))]"
-      data-testid="phone-bar"
-    >
-      <button
-        class="shrink-0 rounded-full bg-white/85 p-2 text-slate-700 shadow"
-        aria-label={t("game.menu")}
-        aria-expanded={sheet === "menu"}
-        aria-haspopup="menu"
-        onclick={() => (sheet = sheet === "menu" ? null : "menu")}
-      >
-        {@render glyph(
-          sheet === "menu"
-            ? '<path d="M6 6l12 12M18 6L6 18"/>'
-            : '<path d="M4 6h16M4 12h16M4 18h16"/>',
-        )}
-      </button>
+    <!-- the board -->
+    <div class="layer layer-board" data-testid="board">
+      <!-- the table: swipe sideways to turn to another player -->
       <div
-        class="flex min-w-0 flex-1 items-stretch justify-center gap-1 rounded-full bg-slate-950/70 px-2 py-1 text-white shadow"
-        data-testid="phone-score"
+        bind:this={camera}
+        class="relative flex size-full touch-none flex-col pt-[var(--hud-top)] pb-[var(--hud-bottom)]"
+        role="presentation"
+        data-testid="phone-table"
+        data-focus={focus}
+        onpointerdown={(e) => {
+          // Only from the middle of the screen: its edges belong to the phone's own gestures.
+          if (inSwipeZone(e.clientX, e.clientY, window.innerWidth, window.innerHeight))
+            swipe = { id: e.pointerId, x: e.clientX, y: e.clientY };
+        }}
+        onpointerup={tableUp}
+        onpointercancel={() => (swipe = null)}
       >
-        {#each [0, 1] as team (team)}
-          <span
-            class="flex min-w-0 items-center gap-1.5 px-1 text-xs font-semibold {team === myTeam
-              ? 'text-white'
-              : 'text-white/75'}"
-          >
-            <span class="size-2 shrink-0 rounded-full {team ? 'bg-rose-400' : 'bg-indigo-400'}"
-            ></span>
-            <span class="truncate">{view.team_names[team]}</span>
-            <span class="font-mono text-base font-extrabold" data-testid="phone-score-{team}"
-              >{view.score[team]}</span
-            >
-          </span>
-          {#if team === 0}<span class="self-center text-white/40">·</span>{/if}
-        {/each}
-      </div>
-      <button
-        class="shrink-0 rounded-full bg-white/85 p-2 text-slate-700 shadow"
-        aria-label={t("game.moves")}
-        aria-expanded={sheet === "moves"}
-        onclick={() => (sheet = sheet === "moves" ? null : "moves")}
-      >
-        {@render glyph(
-          sheet === "moves"
-            ? '<path d="M6 6l12 12M18 6L6 18"/>'
-            : '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
-        )}
-      </button>
-      <div
-        class="sheet sheet-down absolute inset-x-2 top-full z-50 mt-2 flex max-h-[calc(100dvh-6rem)] flex-col divide-y divide-white/15 overflow-y-auto rounded-2xl bg-slate-900/90 text-white shadow-xl ring-1 ring-white/20 backdrop-blur-md"
-        role="menu"
-        data-testid="phone-menu"
-        data-open={sheet === "menu"}
-        {...off(sheet !== "menu")}
-      >
-        {#each menuItems as item (item.label)}
-          <button
-            class="px-4 py-3 text-left text-base font-semibold active:bg-white/15"
-            role="menuitem"
-            onclick={() => {
-              sheet = null;
-              item.run();
-            }}>{item.label}</button
-          >
-        {/each}
-        <a
-          href="/truco"
-          class="px-4 py-3 text-left text-base font-semibold text-rose-200 active:bg-white/15"
-          role="menuitem">{t("game.leave")}</a
-        >
-      </div>
-    </div>
-
-    <!-- the kind of mano, its rondas and what is sung so far -->
-    <div class="relative z-30 flex flex-col items-center gap-1 pt-1">
-      <div class="flex min-h-5 items-center gap-1.5 text-[0.65rem] font-bold">
-        <span
-          class="rounded-full px-2 py-0.5 {view.hand_kind === 'pica_pica'
-            ? 'bg-amber-300/90 text-amber-950'
-            : 'bg-white/15 text-white/85'}"
-          data-testid="phone-hand-kind"
-          {...off(!view.hand_kind)}>{HAND_KINDS[view.hand_kind ?? ""] ?? ""}</span
-        >
-        {#each table.rondas as r, i (i)}
-          <span
-            class="size-2.5 rounded-full ring-1 ring-white/50 {r === null
-              ? 'bg-white/10'
-              : r === 'parda'
-                ? 'bg-slate-300'
-                : r === 0
-                  ? 'bg-indigo-400'
-                  : 'bg-rose-400'}"
-            title={t("game.rondaN", { n: i + 1 })}
-          ></span>
-        {/each}
-        <span class="rounded-full bg-sky-200/90 px-2 py-0.5 text-sky-950" {...off(!table.envido)}
-          >{table.envido?.label ?? ""}</span
-        >
-        <span class="rounded-full bg-amber-300/90 px-2 py-0.5 text-amber-950" {...off(!table.truco)}
-          >{table.truco?.label ?? ""}</span
-        >
-      </div>
-    </div>
-
-    <!-- Modo Fiesta: a game option, so its strip is there for the whole game or never -->
-    {#if view.party}
-      <div class="relative z-30 flex justify-center px-2 pt-1">
-        <PartyHud {view} {busy} {onAct} {nameOf} compact />
-      </div>
-      <PartyReveal {view} />
-    {/if}
-
-    <!-- the table: swipe sideways to turn to another player -->
-    <div
-      bind:this={camera}
-      class="relative flex min-h-0 flex-1 touch-none flex-col"
-      role="presentation"
-      data-testid="phone-table"
-      data-focus={focus}
-      onpointerdown={(e) => {
-        // Only from the middle of the screen: its edges belong to the phone's own gestures.
-        if (inSwipeZone(e.clientX, e.clientY, window.innerWidth, window.innerHeight))
-          swipe = { id: e.pointerId, x: e.clientX, y: e.clientY };
-      }}
-      onpointerup={tableUp}
-      onpointercancel={() => (swipe = null)}
-    >
-      <!-- the players across -->
-      <div class="relative z-10 grid shrink-0" style={gridCols}>
-        {#each far as top, col (col)}
-          {#if top === null}<div></div>{:else}
-            {@const ts = view.seats[top]}
-            <div class="flex min-w-0 justify-center pt-2">
-              <div class="relative flex flex-col items-center" data-testid="seat-{top}">
-                {@render bubble(top, "over")}
-                {@render seatBadge(top, top === focus ? "focus" : "dim", "sm", () => look(top))}
-                {@render gaze(top)}
-                <div class="-mt-1 flex items-start gap-1">
-                  <Hand
-                    cards={ts.cards_left}
-                    width="var(--back)"
-                    label={t("game.handOf", { name: ts.name })}
-                  />
-                  {#each ts.shown as c, i (cardKeys(ts.shown)[i])}
-                    <PlayingCard number={c.number} suit={c.suit as Suit} class="w-[var(--back)]" />
-                  {/each}
+        <!-- the felt: the whole screen, under the controls too -->
+        <div class="felt absolute inset-x-[3%] inset-y-1 rounded-[2rem]"></div>
+        <!-- the players across -->
+        <div class="relative z-10 grid shrink-0" style={gridCols}>
+          {#each far as top, col (col)}
+            {#if top === null}<div></div>{:else}
+              {@const ts = view.seats[top]}
+              <div class="flex min-w-0 justify-center pt-2">
+                <div class="relative flex flex-col items-center" data-testid="seat-{top}">
+                  {@render bubble(top, "over")}
+                  {@render seatBadge(top, top === focus ? "focus" : "dim", "sm", () => look(top))}
+                  {@render gaze(top)}
+                  <div class="-mt-1 flex items-start gap-1">
+                    <Hand
+                      cards={ts.cards_left}
+                      width="var(--back)"
+                      label={t("game.handOf", { name: ts.name })}
+                    />
+                    {#each ts.shown as c, i (cardKeys(ts.shown)[i])}
+                      <PlayingCard
+                        number={c.number}
+                        suit={c.suit as Suit}
+                        class="w-[var(--back)]"
+                      />
+                    {/each}
+                  </div>
                 </div>
               </div>
-            </div>
-          {/if}
-        {/each}
-      </div>
+            {/if}
+          {/each}
+        </div>
 
-      <!-- the played cards, on the felt -->
-      <div
-        class="stacks relative grid min-h-0 flex-1 py-3"
-        style="{gridCols}; --card: {played.card}px; --shift: {played.shift}px"
-        bind:clientWidth={stacksWidth}
-        bind:clientHeight={stacksHeight}
-      >
-        <div class="felt absolute inset-x-[3%] inset-y-0 rounded-[2rem]"></div>
-        {@render piles()}
-      </div>
+        <!-- the played cards, on the felt -->
+        <div
+          class="stacks relative grid min-h-0 flex-1 py-3"
+          style="{gridCols}; --card: {played.card}px; --shift: {played.shift}px"
+          bind:clientWidth={stacksWidth}
+          bind:clientHeight={stacksHeight}
+        >
+          {@render piles()}
+        </div>
 
-      <!-- the viewer's side -->
-      <div class="relative z-10 grid shrink-0 items-end pt-5 pb-1" style={gridCols}>
-        {#each near as bottom, col (col)}
-          {#if bottom === null}<div></div>{:else}
-            {@const me = bottom === viewer && view.me !== null}
-            {@const wheel = me && senasHere}
-            <div class="flex min-w-0 justify-center">
-              <div class="relative flex flex-col items-center" data-testid="seat-{bottom}">
-                {@render bubble(bottom, "above")}
-                {#if me}
-                  <!-- Press and hold your own face: the seña wheel (when the game has señas). -->
-                  <SenaWheel onMaking={senaMaking} onSend={senaMade} disabled={!wheel}>
-                    <div class="pointer-events-none">
-                      {@render seatBadge(bottom, "focus", "sm")}
-                    </div>
-                  </SenaWheel>
-                  <span
-                    class="pointer-events-none absolute -top-5 left-1/2 -translate-x-1/2 rounded-full bg-slate-950/70 px-2 py-0.5 text-[0.6rem] font-semibold whitespace-nowrap text-white/80"
-                    {...off(!wheel || envidoShown.some((x) => x.seat === bottom))}
-                    >{t("touch.holdForSenas")}</span
-                  >
-                {:else}
-                  {@render seatBadge(bottom, "dim", "sm")}
-                {/if}
+        <!-- the viewer's side -->
+        <div class="relative z-10 grid shrink-0 items-end pt-5 pb-1" style={gridCols}>
+          {#each near as bottom, col (col)}
+            {#if bottom === null}<div></div>{:else}
+              {@const me = bottom === viewer && view.me !== null}
+              {@const wheel = me && senasHere}
+              <div class="flex min-w-0 justify-center">
+                <div class="relative flex flex-col items-center" data-testid="seat-{bottom}">
+                  {@render bubble(bottom, "above")}
+                  {#if me}
+                    <!-- Press and hold your own face: the seña wheel (when the game has señas). -->
+                    <SenaWheel onMaking={senaMaking} onSend={senaMade} disabled={!wheel}>
+                      <div class="pointer-events-none">
+                        {@render seatBadge(bottom, "focus", "sm")}
+                      </div>
+                    </SenaWheel>
+                    <span
+                      class="pointer-events-none absolute -top-5 left-1/2 -translate-x-1/2 rounded-full bg-slate-950/70 px-2 py-0.5 text-[0.6rem] font-semibold whitespace-nowrap text-white/80"
+                      {...off(!wheel || envidoShown.some((x) => x.seat === bottom))}
+                      >{t("touch.holdForSenas")}</span
+                    >
+                  {:else}
+                    {@render seatBadge(bottom, "dim", "sm")}
+                  {/if}
+                </div>
               </div>
-            </div>
-          {/if}
-        {/each}
-      </div>
+            {/if}
+          {/each}
+        </div>
 
-      {@render travels()}
-      {@render notices()}
+        {@render travels()}
+        {@render notices()}
+      </div>
     </div>
 
-    <!-- the viewer's dock: the hand, what is going on, then the moves in their fixed slots -->
-    <div
-      class="dock relative z-20 flex flex-col items-center gap-1.5 px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
-    >
-      <div data-testid="my-hand" {...off(view.me === null)}>
-        <MyHand
-          cards={view.my_cards}
-          width="var(--hand)"
-          playable={(c) => !busy && canPlay(view, c.number, c.suit)}
-          onPlay={playCard}
-          label={t("game.myHand")}
+    <!-- the controls, over the board: only their own parts catch the pointer -->
+    <div class="layer layer-hud flex flex-col">
+      <div class="relative z-[45] flex flex-col" bind:clientHeight={hudTop}>
+        <!-- top bar: menu, score, moves. Above the panels' backdrop, so its buttons close what they
+             opened; the menu hangs from it, under the notch wherever the bar ends. -->
+        <div
+          class="hit relative z-[45] flex items-center gap-2 px-2 pt-[max(0.5rem,env(safe-area-inset-top))]"
+          data-testid="phone-bar"
+        >
+          <button
+            class="shrink-0 rounded-full bg-white/85 p-2 text-slate-700 shadow"
+            aria-label={t("game.menu")}
+            aria-expanded={sheet === "menu"}
+            aria-haspopup="menu"
+            onclick={() => (sheet = sheet === "menu" ? null : "menu")}
+          >
+            {@render glyph(
+              sheet === "menu"
+                ? '<path d="M6 6l12 12M18 6L6 18"/>'
+                : '<path d="M4 6h16M4 12h16M4 18h16"/>',
+            )}
+          </button>
+          <div
+            class="flex min-w-0 flex-1 items-stretch justify-center gap-1 rounded-full bg-slate-950/70 px-2 py-1 text-white shadow"
+            data-testid="phone-score"
+          >
+            {#each [0, 1] as team (team)}
+              <span
+                class="flex min-w-0 items-center gap-1.5 px-1 text-xs font-semibold {team === myTeam
+                  ? 'text-white'
+                  : 'text-white/75'}"
+              >
+                <span class="size-2 shrink-0 rounded-full {team ? 'bg-rose-400' : 'bg-indigo-400'}"
+                ></span>
+                <span class="truncate">{view.team_names[team]}</span>
+                <span class="font-mono text-base font-extrabold" data-testid="phone-score-{team}"
+                  >{view.score[team]}</span
+                >
+              </span>
+              {#if team === 0}<span class="self-center text-white/40">·</span>{/if}
+            {/each}
+          </div>
+          <button
+            class="shrink-0 rounded-full bg-white/85 p-2 text-slate-700 shadow"
+            aria-label={t("game.moves")}
+            aria-expanded={sheet === "moves"}
+            onclick={() => (sheet = sheet === "moves" ? null : "moves")}
+          >
+            {@render glyph(sheet === "moves" ? '<path d="M6 6l12 12M18 6L6 18"/>' : MOVES_ICON)}
+          </button>
+          <div
+            class="sheet sheet-down absolute inset-x-2 top-full z-50 mt-2 flex max-h-[calc(100dvh-6rem)] flex-col divide-y divide-white/15 overflow-y-auto rounded-2xl bg-slate-900/90 text-white shadow-xl ring-1 ring-white/20 backdrop-blur-md"
+            role="menu"
+            data-testid="phone-menu"
+            data-open={sheet === "menu"}
+            {...off(sheet !== "menu")}
+          >
+            {#each menuItems as item (item.label)}
+              <button
+                class="px-4 py-3 text-left text-base font-semibold active:bg-white/15"
+                role="menuitem"
+                onclick={() => {
+                  sheet = null;
+                  item.run();
+                }}>{item.label}</button
+              >
+            {/each}
+            <a
+              href="/truco"
+              class="px-4 py-3 text-left text-base font-semibold text-rose-200 active:bg-white/15"
+              role="menuitem">{t("game.leave")}</a
+            >
+          </div>
+        </div>
+
+        <!-- the kind of mano, its rondas and what is sung so far -->
+        <div class="relative flex flex-col items-center gap-1 pt-1">
+          <div class="flex min-h-5 items-center gap-1.5 text-[0.65rem] font-bold">
+            <span
+              class="flex items-center rounded-full px-2 py-0.5 {view.hand_kind === 'pica_pica'
+                ? 'bg-amber-300/90 text-amber-950'
+                : 'bg-white/15 text-white/85'}"
+              data-testid="phone-hand-kind"
+              {...off(!view.hand_kind)}><HandKindIcon kind={view.hand_kind ?? "redonda"} /></span
+            >
+            {#each table.rondas as r, i (i)}
+              <span
+                class="size-2.5 rounded-full ring-1 ring-white/50 {r === null
+                  ? 'bg-white/10'
+                  : r === 'parda'
+                    ? 'bg-slate-300'
+                    : r === 0
+                      ? 'bg-indigo-400'
+                      : 'bg-rose-400'}"
+                title={t("game.rondaN", { n: i + 1 })}
+              ></span>
+            {/each}
+            <span
+              class="rounded-full bg-sky-200/90 px-2 py-0.5 text-sky-950"
+              {...off(!table.envido)}>{table.envido?.label ?? ""}</span
+            >
+            <span
+              class="rounded-full bg-amber-300/90 px-2 py-0.5 text-amber-950"
+              {...off(!table.truco)}>{table.truco?.label ?? ""}</span
+            >
+          </div>
+        </div>
+
+        <!-- Modo Fiesta: a game option, so its strip is there for the whole game or never -->
+        {#if view.party}
+          <div class="hit relative flex justify-center px-2 pt-1">
+            <PartyHud {view} {busy} {onAct} {nameOf} compact />
+          </div>
+        {/if}
+      </div>
+
+      <!-- the viewer's dock: the hand, what is going on, then the moves in their fixed slots -->
+      <div
+        class="dock hit mt-auto flex flex-col items-center gap-1.5 px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+        bind:clientHeight={hudBottom}
+      >
+        <!-- a spectator has no hand and no moves: they take no room at all -->
+        <div data-testid="my-hand" class:hidden={view.me === null}>
+          <MyHand
+            cards={view.my_cards}
+            width="var(--hand)"
+            playable={(c) => !busy && canPlay(view, c.number, c.suit)}
+            onPlay={playCard}
+            label={t("game.myHand")}
+          />
+        </div>
+        <div class="flex min-h-6 max-w-full items-center">
+          {@render promptLine("py-1 text-[0.7rem] leading-snug font-semibold")}
+        </div>
+        <div class="w-full" class:hidden={view.me === null}>
+          <ActionPanel
+            actions={panelMoves}
+            {onAct}
+            tanto={view.my_tanto}
+            trucoLevel={view.truco_level}
+            compact
+          />
+        </div>
+      </div>
+
+      <!-- voice and camera (opt-in): icons only, on the middle right -->
+      <div class="hit absolute top-1/2 right-2 z-30 -translate-y-1/2" {...off(view.me === null)}>
+        <TableInputs
+          {view}
+          {busy}
+          timed={timedSenas}
+          {onAct}
+          {onSena}
+          onMaking={cameraMaking}
+          compact
         />
       </div>
-      <div class="flex min-h-6 max-w-full items-center">
-        {@render promptLine("py-1 text-[0.7rem] leading-snug font-semibold")}
+
+      <!-- the panels, one at a time, over the table -->
+      <button
+        class="hit absolute inset-0 z-40 bg-black/40"
+        aria-label={t("help.close")}
+        onclick={() => (sheet = null)}
+        {...off(!sheet)}
+      ></button>
+      <div
+        class="sheet sheet-up hit absolute inset-x-0 bottom-0 z-50 flex h-[70%] flex-col p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+        role="dialog"
+        aria-label={t("game.moves")}
+        data-open={sheet === "moves"}
+        {...off(sheet !== "moves")}
+      >
+        <MoveLog {view} text={(e) => describe(e, false)} />
       </div>
-      <div class="w-full" {...off(view.me === null)}>
-        <ActionPanel actions={panelMoves} {onAct} tanto={view.my_tanto} compact />
-      </div>
     </div>
 
-    <!-- voice and camera (opt-in): icons only, on the middle right -->
-    <div class="absolute top-1/2 right-2 z-30 -translate-y-1/2" {...off(view.me === null)}>
-      <TableInputs
-        {view}
-        {busy}
-        timed={timedSenas}
-        {onAct}
-        {onSena}
-        onMaking={cameraMaking}
-        compact
-      />
-    </div>
-
-    <!-- the panels, one at a time, over the table -->
-    <button
-      class="absolute inset-0 z-40 bg-black/40"
-      aria-label={t("help.close")}
-      onclick={() => (sheet = null)}
-      {...off(!sheet)}
-    ></button>
-    <div
-      class="sheet sheet-up absolute inset-x-0 bottom-0 z-50 flex h-[70%] flex-col p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
-      role="dialog"
-      aria-label={t("game.moves")}
-      data-open={sheet === "moves"}
-      {...off(sheet !== "moves")}
-    >
-      <MoveLog {view} text={(e) => describe(e, false)} />
-    </div>
-
+    {#if view.party}<PartyReveal {view} />{/if}
     {#if gameOver}
       <GameOver {view} {myTeam} nameOf={(seat) => nameOf(seat)} />
     {/if}
@@ -1102,226 +1133,251 @@
   </div>
 {/snippet}
 
-<!-- The computer: first person at the table, filling the window. A rail on the left (the bar,
-     the score, Modo Fiesta, what is going on), the table on the right (the players across, the
-     felt, the viewer's side) and the dock under it (voice and señas, the hand, the moves).
-     Every part keeps its place; sizes come from the window (see .scene.desk). -->
+<!-- The computer: first person at the table, filling the window, in layers (see .layer). The
+     board fills the whole window: the players across, the felt with the played cards, the
+     viewer's side. The controls float over it: a rail on the left (the bar, the score, Modo
+     Fiesta, what is going on) and the dock at the bottom (voice and señas, the hand, the
+     moves). The board keeps its players and cards clear of the controls by their measured
+     size (--hud-left, --hud-bottom); the felt itself runs under them. Every part keeps its
+     place; sizes come from the window (see .scene.desk). -->
 {#snippet deskTable()}
   <div
-    class="scene desk fixed inset-0 z-50 grid overflow-clip"
+    class="scene desk fixed inset-0 z-50 overflow-clip"
     data-testid="scene"
     data-layout="desktop"
     data-cols={cols}
-    style="--pace: {pace}"
+    style="--pace: {pace}; --hud-left: {hudLeft}px; --hud-bottom: {view.me === null
+      ? 0
+      : hudBottom}px"
   >
-    <aside class="rail relative z-40 flex min-h-0 flex-col gap-3 p-3">
-      <!-- the bar: the moves and the menu (both open on hover) -->
-      <div class="flex items-start justify-end gap-2">
-        <div
-          class="relative"
-          data-testid="moves"
-          role="group"
-          aria-label={t("game.moves")}
-          onmouseenter={() => (logOpen = true)}
-          onmouseleave={() => (logOpen = false)}
-        >
-          <span
-            class="flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold text-slate-700 shadow {logOpen
-              ? 'bg-white'
-              : 'bg-white/85'}"
-          >
-            {@render glyph('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>')}{t(
-              "game.moves",
-            )}
-          </span>
-          <!-- the panel hangs from the button, over the rail and the table -->
-          <div
-            class="absolute top-full left-0 z-50 h-[min(60dvh,36rem)] w-[min(18rem,40dvw)] pt-2"
-            {...off(!logOpen)}
-          >
-            <MoveLog {view} text={(e) => describe(e, false)} />
-          </div>
-        </div>
-        <div class="group relative">
-          <span
-            class="block rounded-full bg-white/85 p-2 text-slate-700 shadow group-hover:bg-white"
-            role="img"
-            aria-label={t("game.menu")}
-          >
-            {@render glyph('<path d="M4 6h16M4 12h16M4 18h16"/>')}
-          </span>
-          <!-- one see-through panel, its items rows of the same table -->
-          <div class="invisible absolute top-full right-0 z-50 pt-2 group-hover:visible">
-            <div
-              class="flex min-w-52 flex-col divide-y divide-white/15 overflow-hidden rounded-xl bg-slate-900/55 text-white shadow-lg ring-1 ring-white/20 backdrop-blur-md"
-            >
-              {#each menuItems as item (item.label)}
-                <button
-                  class="flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm font-semibold transition-colors hover:bg-white/15"
-                  onclick={item.run}
-                >
-                  {item.label}
-                  {#if item.icon}{@render glyph(item.icon)}{/if}
-                </button>
-              {/each}
-              <!-- the game goes on without this device; the link brings it back -->
-              <a
-                href="/truco"
-                class="flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm font-semibold text-rose-200 hover:bg-white/15"
-              >
-                {t("game.leave")}
-                {@render glyph(
-                  '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>',
-                )}
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- the match, and Modo Fiesta's deck and powers under it; they scroll if the window is
-           too short for both, never sideways (a +N gain or a hover card may poke out) -->
-      <div
-        class="board flex min-h-0 flex-1 flex-col justify-center gap-3 overflow-x-hidden overflow-y-auto"
-      >
-        <Scoreboard {view} {myTeam} {nameOf} />
-        {#if view.party}
-          <PartyHud {view} {busy} {onAct} {nameOf} />
-        {/if}
-      </div>
-
-      <!-- whose move it is ("your turn" needs no words: the playable cards light up green) -->
-      {@render promptLine("py-2 text-sm font-semibold backdrop-blur")}
-    </aside>
-
-    <!-- the table -->
+    <!-- the board -->
     <section
-      class="stage relative min-h-0 min-w-0 [perspective:1100px] [perspective-origin:50%_0%]"
+      class="stage layer layer-board [perspective:1100px] [perspective-origin:50%_0%]"
+      data-testid="board"
     >
-      <!-- The camera pans to the player across in focus. -->
-      <div
-        bind:this={camera}
-        class="camera grid size-full grid-rows-[auto_minmax(0,1fr)_auto]"
-        style="--pan: {(cols - 1) / 2 - focusIndex}"
-        data-focus={focus}
-      >
-        <!-- the players across, at the far edge -->
-        <div class="grid px-[var(--edge)] pt-2" style={gridCols}>
-          {#each far as top, col (col)}
-            {#if top === null}<div></div>{:else}
-              {@const ts = view.seats[top]}
-              <div class="flex min-w-0 justify-center">
-                <div class="relative flex flex-col items-center gap-1" data-testid="seat-{top}">
-                  {@render bubble(top, "over")}
-                  {@render seatBadge(
-                    top,
-                    top === focus ? "focus" : "dim",
-                    top === focus ? "lg" : "md",
-                    () => look(top),
-                  )}
-                  {@render gaze(top)}
-                  <div class="flex items-start gap-1">
-                    <Hand
-                      cards={ts.cards_left}
-                      width="var(--back-far)"
-                      label={t("game.handOf", { name: ts.name })}
-                    />
-                    {#each ts.shown as c, i (cardKeys(ts.shown)[i])}
-                      <PlayingCard
-                        number={c.number}
-                        suit={c.suit as Suit}
-                        class="w-[var(--back-far)]"
+      <!-- The play area: the players and their cards, filling the room the controls leave (in
+           sane proportions), everything in it sized from it. The camera pans it to the player
+           across in focus. -->
+      <div class="play">
+        <div
+          bind:this={camera}
+          class="camera relative grid grid-rows-[auto_minmax(0,1fr)_auto]"
+          style="--pan: {(cols - 1) / 2 - focusIndex}"
+          data-testid="play-area"
+          data-focus={focus}
+        >
+          <!-- the table: the felt under the players and their cards, as wide as they need
+               (narrower with fewer players); the floor around it fills a wide window -->
+          <div
+            class="felt absolute -inset-y-3 inset-x-[calc(var(--side)-2rem)] rounded-[3rem]"
+          ></div>
+          <!-- the players across, at the far edge -->
+          <div class="relative grid px-[var(--side)] pt-2" style={gridCols}>
+            {#each far as top, col (col)}
+              {#if top === null}<div></div>{:else}
+                {@const ts = view.seats[top]}
+                <div class="flex min-w-0 justify-center">
+                  <div class="relative flex flex-col items-center gap-1" data-testid="seat-{top}">
+                    {@render bubble(top, "over")}
+                    {@render seatBadge(
+                      top,
+                      top === focus ? "focus" : "dim",
+                      top === focus ? "lg" : "md",
+                      () => look(top),
+                    )}
+                    {@render gaze(top)}
+                    <div class="flex items-start gap-1">
+                      <Hand
+                        cards={ts.cards_left}
+                        width="var(--back-far)"
+                        label={t("game.handOf", { name: ts.name })}
                       />
-                    {/each}
+                      {#each ts.shown as c, i (cardKeys(ts.shown)[i])}
+                        <PlayingCard
+                          number={c.number}
+                          suit={c.suit as Suit}
+                          class="w-[var(--back-far)]"
+                        />
+                      {/each}
+                    </div>
                   </div>
                 </div>
-              </div>
-            {/if}
-          {/each}
-        </div>
-
-        <!-- the felt, and on it the played cards, each stack in front of its player -->
-        <div class="relative min-h-0 px-[var(--edge)] py-2">
-          <div
-            class="felt absolute inset-y-0 inset-x-[calc(var(--edge)-1.5rem)] rounded-[3rem]"
-          ></div>
-          <div
-            class="stacks relative grid size-full py-3"
-            style="{gridCols}; --card: {played.card}px; --shift: {played.shift}px"
-            bind:clientWidth={stacksWidth}
-            bind:clientHeight={stacksHeight}
-          >
-            {@render piles()}
+              {/if}
+            {/each}
           </div>
-        </div>
 
-        <!-- the viewer's side, at the near edge: a mirror of the far one -->
-        <div class="grid px-[var(--edge)] pt-7" style={gridCols}>
-          {#each near as bottom, col (col)}
-            {#if bottom === null}<div></div>{:else}
-              {@const bs = view.seats[bottom]}
-              <div class="flex min-w-0 justify-center">
-                <div
-                  class="relative flex flex-col items-center justify-start gap-1"
-                  data-testid="seat-{bottom}"
-                >
-                  {@render bubble(bottom, "above")}
-                  {#if bottom !== viewer}
-                    <Hand
-                      cards={bs.cards_left}
-                      width="var(--back-near)"
-                      label={t("game.handOf", { name: bs.name })}
-                    />
-                  {/if}
-                  {@render seatBadge(
-                    bottom,
-                    bottom === viewer && view.me !== null ? "focus" : "dim",
-                    "md",
-                  )}
+          <!-- the played cards, each stack in front of its player -->
+          <div class="relative min-h-0 px-[var(--side)] py-2">
+            <div
+              class="stacks relative grid size-full py-3"
+              style="{gridCols}; --card: {played.card}px; --shift: {played.shift}px"
+              bind:clientWidth={stacksWidth}
+              bind:clientHeight={stacksHeight}
+            >
+              {@render piles()}
+            </div>
+          </div>
+
+          <!-- the viewer's side, at the near edge (a mirror of the far one), clear of the dock -->
+          <div class="relative grid px-[var(--side)] pt-4 pb-2" style={gridCols}>
+            {#each near as bottom, col (col)}
+              {#if bottom === null}<div></div>{:else}
+                {@const bs = view.seats[bottom]}
+                <div class="flex min-w-0 justify-center">
+                  <div
+                    class="relative flex flex-col items-center justify-start gap-1"
+                    data-testid="seat-{bottom}"
+                  >
+                    {@render bubble(bottom, "above")}
+                    {#if bottom !== viewer}
+                      <Hand
+                        cards={bs.cards_left}
+                        width="var(--back-near)"
+                        label={t("game.handOf", { name: bs.name })}
+                      />
+                    {/if}
+                    {@render seatBadge(
+                      bottom,
+                      bottom === viewer && view.me !== null ? "focus" : "dim",
+                      "md",
+                    )}
+                  </div>
                 </div>
-              </div>
-            {/if}
-          {/each}
-        </div>
+              {/if}
+            {/each}
+          </div>
 
-        {@render travels()}
+          {@render travels()}
+        </div>
       </div>
 
       <!-- between manos: the countdown to the deal -->
       {@render notices()}
     </section>
 
-    <!-- the viewer's hand, between their voice and señas on the left and the moves on the right -->
-    <div
-      class="dock relative z-20 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-3 px-4 pt-1 pb-3"
-      {...off(view.me === null)}
-    >
-      <div class="flex min-w-0 flex-wrap items-end gap-2">
-        <TableInputs {view} {busy} timed={timedSenas} {onAct} {onSena} onMaking={cameraMaking} />
-        <!-- the señas as an ability bar (when the game has señas) -->
-        <div {...off(!senasHere)}>
-          <SenaBar
-            character={view.seats[view.me ?? viewer].character}
-            can={canSena}
-            pressing={senaKey}
-            keyLabels={senaKeyLabels}
-            onMaking={senaMaking}
-            onMade={senaMade}
-          />
+    <!-- the controls, over the board: only their own parts catch the pointer -->
+    <div class="layer layer-hud hud-desk">
+      <!-- the moves, top right as on the phone: a book, its log hanging from it (on hover) -->
+      <div
+        class="hit absolute top-3 right-3 z-20"
+        data-testid="moves"
+        role="group"
+        aria-label={t("game.moves")}
+        onmouseenter={() => (logOpen = true)}
+        onmouseleave={() => (logOpen = false)}
+      >
+        <span
+          class="block rounded-full p-2 text-slate-700 shadow {logOpen
+            ? 'bg-white'
+            : 'bg-white/85'}"
+          role="img"
+          aria-label={t("game.moves")}
+          title={t("game.moves")}
+        >
+          {@render glyph(MOVES_ICON)}
+        </span>
+        <div
+          class="absolute top-full right-0 z-50 h-[min(60dvh,36rem)] w-[min(18rem,40dvw)] pt-2"
+          {...off(!logOpen)}
+        >
+          <MoveLog {view} text={(e) => describe(e, false)} />
         </div>
       </div>
-      <div class="flex justify-center" data-testid="my-hand">
-        <MyHand
-          cards={view.my_cards}
-          width="var(--hand)"
-          playable={(c) => !busy && canPlay(view, c.number, c.suit)}
-          onPlay={playCard}
-          keyLabels={cardKeyLabels}
-          label={t("game.myHand")}
-        />
-      </div>
-      <div class="flex min-w-0 justify-end">
-        <ActionPanel actions={panelMoves} {onAct} tanto={view.my_tanto} showKeys={keyHints} />
+      <aside class="rail hit flex min-h-0 flex-col gap-3 p-3" bind:clientWidth={hudLeft}>
+        <!-- the menu, top left as on the phone (opens on hover) -->
+        <div class="flex items-start justify-start">
+          <div class="group relative">
+            <span
+              class="block rounded-full bg-white/85 p-2 text-slate-700 shadow group-hover:bg-white"
+              role="img"
+              aria-label={t("game.menu")}
+            >
+              {@render glyph('<path d="M4 6h16M4 12h16M4 18h16"/>')}
+            </span>
+            <!-- one see-through panel, its items rows of the same table -->
+            <div class="invisible absolute top-full left-0 z-50 pt-2 group-hover:visible">
+              <div
+                class="flex min-w-52 flex-col divide-y divide-white/15 overflow-hidden rounded-xl bg-slate-900/55 text-white shadow-lg ring-1 ring-white/20 backdrop-blur-md"
+              >
+                {#each menuItems as item (item.label)}
+                  <button
+                    class="flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm font-semibold transition-colors hover:bg-white/15"
+                    onclick={item.run}
+                  >
+                    {item.label}
+                    {#if item.icon}{@render glyph(item.icon)}{/if}
+                  </button>
+                {/each}
+                <!-- the game goes on without this device; the link brings it back -->
+                <a
+                  href="/truco"
+                  class="flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm font-semibold text-rose-200 hover:bg-white/15"
+                >
+                  {t("game.leave")}
+                  {@render glyph(
+                    '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>',
+                  )}
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- the match, and Modo Fiesta's deck and powers under it; they scroll if the window is
+           too short for both, never sideways (a +N gain or a hover card may poke out) -->
+        <div
+          class="scores flex min-h-0 flex-1 flex-col justify-center gap-3 overflow-x-hidden overflow-y-auto"
+        >
+          <Scoreboard {view} {myTeam} {nameOf} />
+          {#if view.party}
+            <PartyHud {view} {busy} {onAct} {nameOf} />
+          {/if}
+        </div>
+
+        <!-- whose move it is ("your turn" needs no words: the playable cards light up green) -->
+        {@render promptLine("py-2 text-sm font-semibold backdrop-blur")}
+      </aside>
+
+      <!-- the viewer's hand, between their voice and señas on the left and the moves on the right -->
+      <div
+        class="dock grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-3 px-4 pt-1 pb-3"
+        bind:clientHeight={hudBottom}
+        {...off(view.me === null)}
+      >
+        <div class="hit flex min-w-0 flex-wrap items-end gap-2 justify-self-start">
+          <TableInputs {view} {busy} timed={timedSenas} {onAct} {onSena} onMaking={cameraMaking} />
+          <!-- the señas as an ability bar (when the game has señas), part of the key hints: Tab
+             shows or hides it with the keys (its keys work either way) -->
+          <div {...off(!senasHere || !keyHints)} data-testid="sena-bar-slot">
+            <SenaBar
+              character={view.seats[view.me ?? viewer].character}
+              can={canSena}
+              pressing={senaKey}
+              keyLabels={senaKeyLabels}
+              onMaking={senaMaking}
+              onMade={senaMade}
+            />
+          </div>
+        </div>
+        <div class="hit flex justify-center" data-testid="my-hand">
+          <MyHand
+            cards={view.my_cards}
+            width="var(--hand)"
+            playable={(c) => !busy && canPlay(view, c.number, c.suit)}
+            onPlay={playCard}
+            keyLabels={cardKeyLabels}
+            label={t("game.myHand")}
+          />
+        </div>
+        <div class="hit flex min-w-0 justify-end justify-self-end">
+          <ActionPanel
+            actions={panelMoves}
+            {onAct}
+            tanto={view.my_tanto}
+            showKeys={keyHints}
+            trucoLevel={view.truco_level}
+          />
+        </div>
       </div>
     </div>
 
@@ -1351,18 +1407,42 @@
   /* The scene clips (never `hidden`): the camera's turn can push the felt past the window's
      edge, and a hidden overflow can still be scrolled, by focus or scrollIntoView (the end of
      the partido's panel did), which slid the whole table sideways. */
-  .scene.desk {
+  /*
+   * The table's layers, bottom to top, each positioned over the whole scene with its own
+   * z-index: the board (the felt, the players, the played cards and the cards in flight), the
+   * controls over it (the rail, the dock, the phone's bars), the panels that open from them
+   * (menus, the moves), then whatever takes over the table (Modo Fiesta's reveal, the end of
+   * the partido, the phone's turn-upright notice). The board never makes room for the
+   * controls: it fills the scene, and keeps its players and cards clear of them by their size.
+   */
+  .scene {
+    --z-board: 0;
+    --z-hud: 10;
+  }
+  .layer {
+    position: absolute;
+    inset: 0;
+  }
+  .layer-board {
+    z-index: var(--z-board);
+    isolation: isolate;
+  }
+  /* The controls' layer lets the pointer through to the board, but for the controls. */
+  .layer-hud {
+    z-index: var(--z-hud);
+    pointer-events: none;
+  }
+  .layer-hud .hit {
+    pointer-events: auto;
+  }
+  .hud-desk {
+    display: grid;
     grid-template-columns: clamp(13rem, 19dvw, 16rem) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) auto;
-    --seat-lg: clamp(3.5rem, 12dvh, 7rem);
-    --seat-md: clamp(2.75rem, 8.5dvh, 5rem);
-    --back-far: clamp(1.25rem, 4dvh, 2.125rem);
-    --back-near: clamp(1rem, 3dvh, 1.625rem);
-    --hand: clamp(3.5rem, 12.5dvh, 5.5rem);
-    --mazo: clamp(2rem, 6dvh, 2.75rem);
-    --travel: clamp(1.75rem, 5dvh, 2.25rem);
+  }
+  .scene.desk {
+    --hand: clamp(3.5rem, 12.5dvh, 8rem);
     --side: 0%;
-    --edge: max(3rem, var(--side));
   }
   .scene.desk[data-cols="2"] {
     --side: 8%;
@@ -1370,16 +1450,41 @@
   .scene.desk[data-cols="1"] {
     --side: 22%;
   }
-  .scene.desk .rail {
+  /* The room the controls leave (right of the rail, above the dock), with the play area in
+     its middle. The felt runs under everything; only the players and cards keep clear. */
+  .scene.desk .play {
+    position: absolute;
+    inset: 1.5rem 2.5rem calc(var(--hud-bottom, 0px) + 0.5rem) calc(var(--hud-left, 0px) + 1.5rem);
+    container-type: size;
+    display: grid;
+    place-items: center;
+  }
+  .scene.desk .camera {
+    /* All the room there is, in sane proportions: never wider than 1.8 times its height
+       (the players would spread out) nor taller than its width over 1.2. */
+    width: min(100cqw, 180cqh);
+    height: min(100cqh, 100cqw / 1.2);
+    /* Everything on the table grows with it, so a big window gets a big table rather than
+       empty felt: the players, their cards, the mazo (and the played cards, playedCardSize). */
+    container-type: size;
+    --seat-lg: clamp(3.5rem, 17cqh, 10rem);
+    --seat-md: clamp(2.75rem, 12cqh, 7rem);
+    --back-far: clamp(1.25rem, 5cqh, 3rem);
+    --back-near: clamp(1rem, 4cqh, 2.5rem);
+    --mazo: clamp(2rem, 8cqh, 4.5rem);
+    --travel: clamp(1.75rem, 6cqh, 3.5rem);
+  }
+  .hud-desk .rail {
+    grid-column: 1;
     grid-row: 1 / -1;
   }
-  .scene.desk .stage {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .scene.desk .dock {
+  .hud-desk .dock {
     grid-column: 2;
     grid-row: 2;
+  }
+  /* The notices sit in the middle of the felt the players leave free, over the dock's top. */
+  .scene.desk .notices {
+    top: calc(50% - var(--hud-bottom, 0px) / 2);
   }
   .scene.phone {
     --seat-sm: clamp(2.5rem, 8dvh, 4rem);
@@ -1411,7 +1516,7 @@
      on the side the camera turns away from (the rightmost stacks could not be hovered when
      looking right). */
   .camera {
-    transform: translateX(calc(var(--pan, 0) * min(8%, var(--edge) - 1.5rem)))
+    transform: translateX(calc(var(--pan, 0) * min(8%, 1.5rem)))
       rotateY(calc(var(--pan, 0) * 1.5deg));
     transition: transform 0.4s ease-out;
   }
@@ -1422,6 +1527,16 @@
       radial-gradient(ellipse at 50% 35%, rgb(255 214 150 / 0.18), transparent 60%),
       url("/ui/bg-room.webp") center / cover,
       linear-gradient(180deg, #2a1d14, #120c08);
+  }
+  /* A computer's window is wider than the table: around it a wooden floor (the walnut grain
+     of the panels, darker) that fades into the dark at the window's edges, so the table
+     stands in a room instead of floating on empty space. */
+  .scene.desk {
+    background:
+      radial-gradient(ellipse 75% 70% at 50% 42%, transparent 30%, rgb(6 3 1 / 0.92) 100%),
+      linear-gradient(rgb(18 9 3 / 0.5), rgb(18 9 3 / 0.5)),
+      url("/ui/wood.svg") center / 34rem,
+      #2a1d14;
   }
   .felt {
     background:
@@ -1435,7 +1550,7 @@
       0 0 0 3px #2a160a,
       0 18px 40px rgb(0 0 0 / 0.5);
   }
-  .dock {
+  .scene.phone .dock {
     background: linear-gradient(0deg, rgb(10 6 3 / 0.85), rgb(10 6 3 / 0.45) 60%, transparent);
   }
 

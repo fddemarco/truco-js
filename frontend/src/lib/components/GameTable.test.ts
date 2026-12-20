@@ -155,14 +155,34 @@ describe("GameTable", () => {
     expect(onAct).toHaveBeenCalledWith(action("quiero"));
   });
 
-  it("keeps every slot of the panel in place, invisible when it has nothing legal", () => {
-    setup(makeView());
+  it("keeps every slot of the panel in place, greyed out when it has nothing legal", async () => {
+    const { onAct } = setup(makeView({ truco_level: 1 }));
     // A truco waits for an answer: no quiero, quiero and the raise slot (empty here).
     expect(screen.getByTestId("slot-fold").textContent).toContain("No quiero");
     const raise = screen.getByTestId("slot-raise") as HTMLButtonElement;
     expect(raise.disabled).toBe(true);
-    expect(raise.className).toContain("invisible");
-    expect(screen.getByTestId("slot-envido-0").className).toContain("invisible");
+    // Still there and named (the next truco), not hidden: a canto not allowed now.
+    expect(raise.className).not.toContain("invisible");
+    expect(raise.getAttribute("aria-hidden")).toBeNull();
+    expect(raise.textContent).toContain("Quiero retruco");
+    const envido = screen.getByTestId("slot-envido-0") as HTMLButtonElement;
+    expect(envido.disabled).toBe(true);
+    expect(envido.textContent).toContain("Envido");
+    expect(envido.querySelector("kbd")).toBeNull(); // no key on a move that can't be made
+    await fireEvent.click(raise);
+    expect(onAct).not.toHaveBeenCalled();
+  });
+
+  it("greys out the whole panel while it is not the viewer's move", () => {
+    setup(makeView({ to_act: 1, actions: [] }));
+    for (const id of ["slot-envido-0", "slot-envido-1", "slot-envido-2", "slot-call"]) {
+      const slot = screen.getByTestId(id) as HTMLButtonElement;
+      expect(slot.disabled).toBe(true);
+      expect(slot.textContent?.trim()).not.toBe("");
+    }
+    // The fold slot holds the mazo, the raise slot the truco.
+    expect((screen.getByTestId("slot-fold") as HTMLButtonElement).title).toBe("Me voy al mazo");
+    expect(screen.getByTestId("slot-raise").textContent).toContain("Truco");
   });
 
   it("plays a card at the first press, or dragged onto the felt", async () => {
@@ -441,7 +461,8 @@ describe("GameTable", () => {
     expect(shownText("¡Truco!")).toHaveLength(1);
     expect(screen.queryByLabelText("pensando")).toBeNull(); // done thinking
     expect(screen.getByTestId("prompt").textContent).toContain("Juega P3");
-    expect(screen.queryByRole("button", { name: "Quiero" })).toBeNull();
+    // Every canto stays in its place, greyed out, until the table catches up.
+    expect(screen.getByRole("button", { name: "Quiero" }).hasAttribute("disabled")).toBe(true);
     expect(screen.getByRole("button", { name: "1 de espadas" }).hasAttribute("disabled")).toBe(
       true,
     );
@@ -552,7 +573,7 @@ describe("GameTable", () => {
     );
     const hint = screen.getByTestId("prompt");
     expect(hint.dataset.tone).toBe("answer");
-    expect(hint.textContent).toContain("P1 cantó Truco");
+    expect(hint.textContent).toContain("P1: Truco. ¿Querés?"); // short and direct
     // The scoreboard marks how the truco and the envido stand, and the rondas won.
     expect(screen.getByTestId("marker-truco").dataset.state).toBe("sung");
     expect(screen.getByTestId("marker-envido").dataset.state).toBe("sung");
@@ -799,6 +820,50 @@ describe("GameTable, keys and help", () => {
     expect(quiero().querySelector("kbd")?.textContent).toBe("J");
   });
 
+  it("hides the bar of señas with the key hints, its keys still making them", async () => {
+    vi.useFakeTimers();
+    const { onSena } = setup(makeView({ mode: "interactive" }));
+    const bar = () => screen.getByTestId("sena-bar-slot");
+    expect(bar().hasAttribute("data-off")).toBe(false);
+    await fireEvent.keyDown(window, { code: "Tab" });
+    expect(bar().hasAttribute("data-off")).toBe(true);
+    expect(bar().hasAttribute("inert")).toBe(true);
+    await fireEvent.keyDown(window, { code: "Digit1" });
+    vi.advanceTimersByTime(SENA_PRESS_MS + 300);
+    await fireEvent.keyUp(window, { code: "Digit1" });
+    expect(onSena).toHaveBeenCalledWith("sena_01", "cejas", 300);
+    await fireEvent.keyDown(window, { code: "Tab" });
+    expect(bar().hasAttribute("data-off")).toBe(false);
+  });
+
+  it("keeps the players and cards in one play area, whatever the format", () => {
+    setup(makeView());
+    const area = screen.getByTestId("play-area");
+    expect(screen.getByTestId("board").contains(area)).toBe(true);
+    expect(area.querySelector('[data-testid="seat-0"]')).toBeTruthy();
+    expect(area.querySelector(".stacks")).toBeTruthy();
+  });
+
+  it("keeps no room for the controls of a spectator, who has none", () => {
+    setup(makeView({ me: null, my_cards: [], actions: [] }));
+    expect(screen.getByTestId("scene").style.getPropertyValue("--hud-bottom")).toBe("0px");
+  });
+
+  it("lays the board under the controls, each in its own layer", () => {
+    setup(makeView());
+    const board = screen.getByTestId("board");
+    const hud = screen.getByTestId("my-hand").closest(".layer-hud");
+    // Siblings over the whole scene, the board first (under), the controls after it.
+    expect(hud).toBeTruthy();
+    expect(board.classList.contains("layer-board")).toBe(true);
+    expect(board.parentElement).toBe(hud!.parentElement);
+    expect(board.compareDocumentPosition(hud!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // The board holds the players and the played cards; the controls none of them.
+    expect(board.querySelector('[data-testid="seat-0"]')).toBeTruthy();
+    expect(hud!.querySelector('[data-testid^="seat-"]')).toBeNull();
+    expect(board.querySelector('[data-testid="actions"]')).toBeNull();
+  });
+
   it("opens the settings over the table, without bots", async () => {
     setup(makeView());
     await fireEvent.click(screen.getByRole("button", { name: "Ajustes" }));
@@ -846,6 +911,23 @@ describe("GameTable on a phone", () => {
     expect(screen.getByTestId("phone-score-1").textContent).toBe("7");
     expect(screen.getByTestId("slot-call").textContent).toContain("Quiero");
     expect(screen.getByTestId("my-cards")).toBeTruthy();
+  });
+
+  it("gives a spectator no hand and no moves, and no room for them", () => {
+    setup(makeView({ me: null, my_cards: [], actions: [] }), mobile);
+    expect(screen.getByTestId("my-hand").classList.contains("hidden")).toBe(true);
+    expect(screen.getByTestId("actions").parentElement!.classList.contains("hidden")).toBe(true);
+  });
+
+  it("lays the board under the bars and the dock, each in its own layer", () => {
+    setup(makeView(), mobile);
+    const board = screen.getByTestId("board");
+    const hud = screen.getByTestId("phone-bar").closest(".layer-hud");
+    expect(hud).toBeTruthy();
+    expect(board.parentElement).toBe(hud!.parentElement);
+    expect(board.querySelector('[data-testid="phone-table"]')).toBeTruthy();
+    expect(hud!.querySelector('[data-testid="actions"]')).toBeTruthy();
+    expect(hud!.querySelector('[data-testid^="seat-"]')).toBeNull();
   });
 
   it("plays a card at a tap, and sings from the panel the same way", async () => {

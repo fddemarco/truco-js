@@ -258,7 +258,7 @@ def test_a_seat_only_sees_the_senas_of_the_player_across_it_looks_at(client):
     assert seen_by(0) == set()  # the default look is straight across: seat 5
     assert 1 not in seen_by(0, look=1)  # beside, never visible, even if asked
     assert seen_by(1) == {1, 4}  # its own, and 4 straight across
-    assert {1, 4} <= {s["seat"] for s in view(client, game)["senas"]}  # spectators see all
+    assert view(client, game)["senas"] == []  # spectators see none: no card information
 
 
 def test_the_table_sees_where_each_human_is_looking(client):

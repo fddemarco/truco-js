@@ -233,7 +233,11 @@ def build_view(game: "GameSession", me: int | None, look: int | None, now: int) 
             )
             for f in facts(game.stats_log)
         ]
-    if me is not None:
+    if me is None:
+        # A spectator watches the game as played, with no card information: señas tell
+        # partners about their cards (14.4), so a spectator sees none.
+        view.senas = []
+    else:
         n = len(game.seats)
         if n == 2:
             focus = 1 - me  # one against one: the rival is across

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { GameAction } from "$lib/api/client";
+  import type { ActionKind, GameAction } from "$lib/api/client";
   import { panelSlots } from "$lib/controls";
   import { ACTION_LABELS, actionLabel } from "$lib/game";
   import { t } from "$lib/i18n.svelte";
@@ -9,8 +9,8 @@
 
   /**
    * The moves, laid out like a poker client's action panel: every slot always in the same
-   * place, invisible while it has nothing legal, so the panel never moves and a move is always
-   * where it was last time. The envido row sits over the main row like a raise's bet sizes
+   * place, greyed out and disabled while it has nothing legal (showing the move it usually
+   * holds), so the panel never moves and a move is always where it was last time. The envido row sits over the main row like a raise's bet sizes
    * (Falta envido is the all-in); the main row is fold / call / raise (No quiero or the mazo,
    * Quiero or your tanto, the next truco). The rarer moves get a row of their own below, kept
    * even when empty. A move is made at once (a click, a tap or its key).
@@ -31,9 +31,20 @@
     showKeys?: boolean;
     /** Smaller buttons (the phone). */
     compact?: boolean;
+    /** The truco sung so far (0 none, 3 vale cuatro): the raise slot, greyed, names the next. */
+    trucoLevel?: number;
   }
 
-  let { actions, onAct, tanto = null, showKeys = false, compact = false }: Props = $props();
+  let {
+    actions,
+    onAct,
+    tanto = null,
+    showKeys = false,
+    compact = false,
+    trucoLevel = 0,
+  }: Props = $props();
+  const LADDER = ["truco", "retruco", "vale_cuatro"] as const;
+  const nextRaise = $derived(LADDER[Math.min(Math.max(trucoLevel, 0), 2)]);
 
   const keys = $derived(bindings());
   const slots = $derived(panelSlots(actions, tanto));
@@ -61,7 +72,7 @@
   const RAISES = new Set(["truco", "retruco", "vale_cuatro"]);
 
   /** A move's colour: its family's, the same in every slot and row. */
-  function tone(a: GameAction | null, fallback: keyof typeof TONES): string {
+  function tone(a: Pick<GameAction, "kind"> | null, fallback: keyof typeof TONES): string {
     if (!a) return TONES[fallback];
     if (MAZO.has(a.kind)) return TONES.mazo;
     if (a.kind === "quiero" || a.kind === "aceptar_perdon") return TONES.quiero;
@@ -122,28 +133,25 @@
   {/if}
 {/snippet}
 
-{#snippet slot(
-  a: GameAction | null,
-  fallback: string,
-  fallbackTone: keyof typeof TONES,
-  testid: string,
-)}
-  {@const name = label(a, fallback)}
-  {#if a && MAZO.has(a.kind)}
+<!-- A slot shows its move, or greyed out the move it usually holds (`idle`). -->
+{#snippet slot(a: GameAction | null, idle: ActionKind, testid: string)}
+  {@const shown = a ?? { kind: idle }}
+  {@const name = a ? label(a, ACTION_LABELS[idle]) : ACTION_LABELS[idle]}
+  {#if MAZO.has(shown.kind)}
     <MoveButton
       onAct={act(a)}
       keyLabel={keyOf(a)}
       label={name}
       title={name}
-      class="w-full px-1.5 {BASE} {size} {tone(a, fallbackTone)}"
-      {testid}>{@render mazo(a.kind)}</MoveButton
+      class="w-full px-1.5 {BASE} {size} {tone(shown, 'mazo')}"
+      {testid}>{@render mazo(shown.kind)}</MoveButton
     >
   {:else}
     <MoveButton
       onAct={act(a)}
       keyLabel={keyOf(a)}
       label={name}
-      class="w-full px-1.5 text-balance {BASE} {size} {tone(a, fallbackTone)}"
+      class="w-full px-1.5 text-balance {BASE} {size} {tone(shown, 'neutral')}"
       {testid}
     />
   {/if}
@@ -156,16 +164,11 @@
   data-testid="actions"
 >
   {#each slots.envido as a, i (i)}
-    {@render slot(
-      a,
-      ACTION_LABELS[(["envido", "real_envido", "falta_envido"] as const)[i]],
-      "envido",
-      `slot-envido-${i}`,
-    )}
+    {@render slot(a, (["envido", "real_envido", "falta_envido"] as const)[i], `slot-envido-${i}`)}
   {/each}
-  {@render slot(slots.fold, ACTION_LABELS.no_quiero, "no_quiero", "slot-fold")}
-  {@render slot(slots.call, ACTION_LABELS.quiero, "quiero", "slot-call")}
-  {@render slot(slots.raise, ACTION_LABELS.truco, "raise", "slot-raise")}
+  {@render slot(slots.fold, "me_voy_al_mazo", "slot-fold")}
+  {@render slot(slots.call, "quiero", "slot-call")}
+  {@render slot(slots.raise, nextRaise, "slot-raise")}
 
   <!-- The rarer moves, and the other numbers to declare (a farol): the row stays when empty. -->
   <div
