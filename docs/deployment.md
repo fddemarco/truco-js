@@ -114,7 +114,6 @@ push to main          ─▶ Vercel production: build ─▶ alembic upgrade ─
 every PR and main     ─▶ GitHub Actions ci.yml: ruff, pyright, pytest + coverage (migrations too), svelte-check, prettier, vitest + coverage, build, `make gen-api` drift
 lockfile PRs, main,   ─▶ GitHub Actions audit.yml: pip-audit (locked runtime packages), pnpm audit --prod (high and critical)
   every Monday
-weekly                ─▶ Dependabot (.github/dependabot.yml): uv, pnpm and Actions updates, minor and patch grouped
 ```
 
 ### Connect the repository (once)
