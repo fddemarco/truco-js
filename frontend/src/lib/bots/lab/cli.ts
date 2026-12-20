@@ -24,6 +24,11 @@
  *          [--policy random|smart] [--out file]    who plays the cards (random: pure statistics)
  *          [--version 2 --bot a,b,...]             v2 (tables2.json): bots drawn from the list, with cantos
  *   play <a> <b> [--seed N]                        one partido, move by move
+ *   human new <slug> [--bot champion] [--target 30]  play a bot yourself, one move per command,
+ *   human show|move <slug> [move]                  seeing only your own cards (human.ts)
+ *   human review <slug> [--advisor champion]       a finished game: both hands, the champion's
+ *                                                  picks in your seat, the mano it would have scored
+ *   human stats                                    every game played by hand
  *   bots                                           the baselines and bot families
  *
  * Bots are named as in `catalog.ts`: a baseline (`prolijo`), a JSON file, inline JSON, or
@@ -69,6 +74,7 @@ import {
 } from "./tables.ts";
 import { DEFAULT_LADDER, evaluate, format as formatReport, type Report } from "@juegos/lab/eval";
 import * as notebook from "./notebook.ts";
+import * as human from "./human.ts";
 import { truco, type Metric } from "./play.ts";
 import { Pool } from "@juegos/lab/pool";
 
@@ -454,6 +460,22 @@ function playCommand(pos: string[], f: Record<string, string>): void {
   console.log(`${bots[p.winner].name} wins ${p.score[0]}-${p.score[1]}`);
 }
 
+/** A person against a bot, one move per command (human.ts). */
+function humanCommand(pos: string[], f: Record<string, string>): void {
+  const [sub, slug, ...rest] = pos;
+  if (sub === "stats") return console.log(human.stats());
+  if (!slug) throw new Error("usage: pnpm lab human new|show|move|review|stats <slug> ...");
+  if (sub === "new") {
+    const g = human.start(slug, f.bot ?? "champion", Number(f.target ?? 30));
+    return console.log(human.status(g, human.replay(g)));
+  }
+  const g = human.load(slug);
+  if (sub === "show") return console.log(human.status(g, human.replay(g)));
+  if (sub === "move") return console.log(human.move(g, rest.join(" ")));
+  if (sub === "review") return console.log(human.review(g, f.advisor ?? "champion"));
+  throw new Error(`unknown: human ${sub}`);
+}
+
 async function main(): Promise<void> {
   const [command, ...rest] = process.argv.slice(2);
   const { pos, flags } = parse(rest);
@@ -654,6 +676,8 @@ async function main(): Promise<void> {
     }
     case "play":
       return playCommand(pos, flags);
+    case "human":
+      return humanCommand(pos, flags);
     case "bots":
       console.log(`baselines: ${BASELINES.map(nameOf).join(", ")}`);
       console.log(`families: ${families().join(", ")}`);
