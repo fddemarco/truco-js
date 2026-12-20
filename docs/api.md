@@ -217,9 +217,9 @@ Every route except `health` and `access` needs the access cookie when the server
 |---|---|---|---|
 | `GET /api/games/scoring` | | | the canto chains with the reglamento's points, and the default `target` (30) |
 | `GET /api/games/party/modifiers` | | | the Modo Fiesta catalogue |
-| `POST /api/games` | | `GameCreate`: `game` (`truco`, the default and so far the only one), `mode`, `format`, `seats`, optional `scoring`, `team_names`, `speed` (`normal`, `fast`, `instant`) and `party` | 201 `{id, host_token, bot_tokens}` |
+| `POST /api/games` | | `GameCreate` (truco): `game` (`truco`, the default; other games have their own create route), `mode`, `format`, `seats`, optional `scoring`, `team_names`, `speed` (`normal`, `fast`, `instant`) and `party` | 201 `{id, host_token, bot_tokens}` |
 | `POST /api/games/{id}/join` | | `{"seat": 0, "name": "...", "character": "roca"}` (name and character optional) | `{seat, token}` |
-| `GET /api/games/{id}?look=&since=` | `X-Seat-Token` (optional: without it you are a spectator) | | the view (`GameView`) |
+| `GET /api/games/{id}?look=&since=` | `X-Seat-Token` (optional: without it you are a spectator) | | the view of any game: `game` says which (truco's `GameView`, escoba's `EscobaView`) |
 | `POST /api/games/{id}/act` | `X-Seat-Token` | `{"action": {...}, "look": 2, "since": 14}` | the view |
 | `POST /api/games/{id}/sena` | `X-Seat-Token` | `{"sena", "spot", "duration_ms", "target"}` | the view |
 | `POST /api/games/{id}/seats/{seat}/reset` | `X-Host-Token` | | the view. The seat's token stops working and the seat can be joined again |
@@ -237,6 +237,24 @@ A seat in `POST /api/games`:
 ```
 
 Characters: `tiburon`, `maniaca`, `roca`, `novato`, `calculadora` and `fanfarron`. Without one, each seat gets a free one. `scoring` is `{"target": 15, "chains": [{"chain": ["envido", "envido"], "quiero": 5}]}`, and anything left out plays as the reglamento.
+
+### Escoba de 15
+
+Joining, the view and seat resets are the routes above, for every game. Escoba adds two:
+
+| Method and path | Headers | Body | Answers |
+|---|---|---|---|
+| `POST /api/escoba` | | `EscobaCreate`: `format` (`parejas` 2 v 2, `mano_a_mano`, `tres`, `cuatro`), `target` (15, 21 or 30), `seats` (one per player: `{"kind": "human", "name"}` or `{"kind": "bot", "level": "facil" \| "normal" \| "dificil"}`), `speed` | 201 `{id, host_token}` |
+| `POST /api/escoba/{id}/play` | `X-Seat-Token` | `{"card": {"number": 7, "suit": "oro"}, "take": [{"number": 5, "suit": "copa"}, {"number": 3, "suit": "basto"}], "since": 14}` (an empty `take` drops the card) | the view (`EscobaView`) |
+
+The view has the table cards, your hand (`my_cards`), your legal `moves` (each a card and what it lifts; send one as it is), `piles` and `escobas` per team this hand, `stock`, `dealer`, and `last_count`, the last hand's count (cards, oros, siete de oro, setenta, escobas). Events: `reparto`, `muestra`, `jugar` (`cards`: what it lifted), `escoba`, `resto`, `fin_mano` and `resultado`. The rules are [docs/reglamento-escoba-15.md](reglamento-escoba-15.md).
+
+```sh
+GAME=$(curl -s -b $JAR -X POST $API/escoba -H 'content-type: application/json' \
+  -d '{"format": "mano_a_mano", "target": 15, "seats": [{"kind": "human"}, {"kind": "bot", "level": "normal"}]}' | jq -r .id)
+TOKEN=$(curl -s -b $JAR -X POST $API/games/$GAME/join -H 'content-type: application/json' -d '{"seat": 0}' | jq -r .token)
+curl -s -b $JAR $API/games/$GAME -H "X-Seat-Token: $TOKEN" | jq '{table, my_cards, moves}'
+```
 
 ### Bots
 

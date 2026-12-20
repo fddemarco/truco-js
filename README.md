@@ -1,22 +1,22 @@
 # Truco
 
-A card games webapp, starting with truco and an RL-powered bot; escoba de 15, chinchón and chancho va are next (the home page is a hub with a tile per game). You can play one against one, two against two or three against three, against people (on one device or online) and bots. It follows the official [Se Pica TSA reglamento](docs/reglamento-truco-sepica.md).
+A card games webapp: truco with an RL-powered bot, and escoba de 15; chinchón and chancho va are next (the home page is a hub with a tile per game). You can play one against one, two against two or three against three, against people (on one device or online) and bots. It follows the official [Se Pica TSA reglamento](docs/reglamento-truco-sepica.md).
 
 **Stack:** FastAPI + SQLModel (SQLite locally, Neon Postgres on Vercel) · a pure-Python truco engine · SvelteKit SPA + TypeScript + Tailwind · client-side bots on a TypeScript port of the engine.
 
 ## Documentation
 
-| I want to...                                      | Read                                                                                                                                                                            |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Run it on my machine                              | [Quick start](#quick-start) below                                                                                                                                               |
-| Call or test the API (cantos, señas, games, bots) | [docs/api.md](docs/api.md), or the live Swagger UI at `/api/docs`                                                                                                               |
-| Try voice cantos or camera señas                  | Ajustes > Voz y cámara (opt-in, local only); the lab pages in [docs/experiments.md](docs/experiments.md) (`/lab/voz`, `/lab/senas`)                                             |
-| Deploy it (Vercel + Neon, migrations)             | [docs/deployment.md](docs/deployment.md)                                                                                                                                        |
-| Understand how the code fits together             | [Architecture](#architecture) below, then [backend/CLAUDE.md](backend/CLAUDE.md) and [frontend/CLAUDE.md](frontend/CLAUDE.md)                                                   |
-| Know the rules the engine implements              | [docs/reglamento-truco-sepica.md](docs/reglamento-truco-sepica.md) (Spanish, the spec) and [docs/state-machine.md](docs/state-machine.md) (who may act in each phase of a mano) |
-| Improve the bots                                  | [docs/experiments.md](docs/experiments.md#offline-tools) and the `bot-lab` skill                                                                                                |
-| Make or change art (avatars, señas, cards)        | [docs/art-prompts.md](docs/art-prompts.md)                                                                                                                                      |
-| Read the Party Mode plan (modifiers, balancing)   | [docs/party-mode.md](docs/party-mode.md)                                                                                                                                        |
+| I want to...                                      | Read                                                                                                                                                                                                                                                  |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Run it on my machine                              | [Quick start](#quick-start) below                                                                                                                                                                                                                     |
+| Call or test the API (cantos, señas, games, bots) | [docs/api.md](docs/api.md), or the live Swagger UI at `/api/docs`                                                                                                                                                                                     |
+| Try voice cantos or camera señas                  | Ajustes > Voz y cámara (opt-in, local only); the lab pages in [docs/experiments.md](docs/experiments.md) (`/lab/voz`, `/lab/senas`)                                                                                                                   |
+| Deploy it (Vercel + Neon, migrations)             | [docs/deployment.md](docs/deployment.md)                                                                                                                                                                                                              |
+| Understand how the code fits together             | [Architecture](#architecture) below, then [backend/CLAUDE.md](backend/CLAUDE.md) and [frontend/CLAUDE.md](frontend/CLAUDE.md)                                                                                                                         |
+| Know the rules the engine implements              | [docs/reglamento-truco-sepica.md](docs/reglamento-truco-sepica.md) (Spanish, the spec) and [docs/state-machine.md](docs/state-machine.md) (who may act in each phase of a mano); escoba: [docs/reglamento-escoba-15.md](docs/reglamento-escoba-15.md) |
+| Improve the bots                                  | [docs/experiments.md](docs/experiments.md#offline-tools) and the `bot-lab` skill                                                                                                                                                                      |
+| Make or change art (avatars, señas, cards)        | [docs/art-prompts.md](docs/art-prompts.md)                                                                                                                                                                                                            |
+| Read the Party Mode plan (modifiers, balancing)   | [docs/party-mode.md](docs/party-mode.md)                                                                                                                                                                                                              |
 
 ## Quick start
 

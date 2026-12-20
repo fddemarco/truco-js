@@ -16,6 +16,7 @@ const ev = (kind: string, extra: Partial<GameEvent> = {}): GameEvent => ({
   seat: 1,
   kind,
   card: null,
+  cards: null,
   number: null,
   points: null,
   upheld: null,
