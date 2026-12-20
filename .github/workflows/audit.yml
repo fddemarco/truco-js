@@ -1,8 +1,7 @@
 # Known vulnerabilities in the dependencies that ship: the backend's locked Python packages
 # (pip-audit) and the frontend's production packages (pnpm audit, high and critical).
 # Apart from the checks (ci.yml) so a new advisory doesn't fail unrelated pull requests:
-# it runs when a lockfile changes, on main, and every Monday. Dependabot proposes the
-# fixes (.github/dependabot.yml).
+# it runs when a lockfile changes, on main, and every Monday. Updates are made by hand.
 name: Audit
 
 on:
@@ -55,5 +54,5 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      # The packages the app ships; dev tools (vitest, the SvelteKit build) are Dependabot's.
+      # The packages the app ships; dev tools (vitest, the SvelteKit build) are left out.
       - run: pnpm audit --prod --audit-level high
