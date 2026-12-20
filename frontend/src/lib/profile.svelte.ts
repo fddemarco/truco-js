@@ -1,5 +1,5 @@
 /**
- * The player on this device: name, character, sound, keys, how moves are confirmed, timing and
+ * The player on this device: name, character, sound, keys, key hints, timing and
  * new-game scoring, kept in localStorage.
  * Storage can be missing or blocked (private mode): the profile then lives for the session.
  */
@@ -12,7 +12,6 @@ import {
   type Bindings,
   type KeyChoice,
 } from "$lib/keys";
-import { DEFAULT_CONFIRM, isConfirmMode, type ConfirmMode } from "$lib/controls";
 import { DEFAULT_TIMING, onRange, TIMING_RANGES, type Timing } from "$lib/animation";
 import { DEFAULT_SCORING, parseScoring, type ScoringPrefs } from "$lib/scoring";
 import { isCameraWhen, type CameraWhen } from "$lib/inputs";
@@ -29,11 +28,11 @@ export interface Profile {
   keys: KeyChoice;
   customKeys: Partial<Bindings>;
   /**
-   * How a move is confirmed, on every device: held until it fills ("hold") or at the first
-   * press ("tap"). The `controls` scheme of older profiles (keyboard or mouse first) is dropped:
-   * the table has one layout per device.
+   * The keys on the table's cards, cantos and señas (a computer): Tab at the table shows or
+   * hides them. On by default. Cards and cantos act at once: the older `confirm` (hold to
+   * confirm or one touch) and `controls` (keyboard or mouse first) are dropped.
    */
-  confirm: ConfirmMode;
+  keyHints: boolean;
   /**
    * How fast the table plays out: the animations' speed (new games also deal sooner), how long
    * cantos and señas stay on screen (see $lib/animation). The older `speed` and `speeds` (one
@@ -79,7 +78,7 @@ export const DEFAULT_PROFILE: Profile = {
   muted: false,
   keys: DEFAULT_PRESET,
   customKeys: {},
-  confirm: DEFAULT_CONFIRM,
+  keyHints: true,
   timing: DEFAULT_TIMING,
   scoring: DEFAULT_SCORING,
   voice: false,
@@ -113,7 +112,7 @@ export function parseProfile(raw: string | null): Profile {
         ? (data.keys as KeyChoice)
         : DEFAULT_PROFILE.keys,
     customKeys: parseKeys(data.customKeys),
-    confirm: isConfirmMode(data.confirm) ? data.confirm : DEFAULT_PROFILE.confirm,
+    keyHints: data.keyHints !== false,
     timing: parseTiming(data.timing),
     scoring: parseScoring(data.scoring),
     voice: data.voice === true,

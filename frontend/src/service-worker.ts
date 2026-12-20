@@ -13,6 +13,10 @@
  * - Our own files: the cache first; sound and anything else is cached the first time it is
  *   fetched. Art URLs carry `?v=<hash>` (src/lib/art.ts): matched without it, since each
  *   deploy has its own cache.
+ * - Sound: `<audio>` asks for byte ranges. The whole file is fetched once (without the range)
+ *   and cached, and each range is answered from it with a 206, as media elements expect.
+ * - A request the network can't answer (offline, or aborted: an `<audio>` that stopped)
+ *   answers a network error instead of leaving a rejected promise in the worker.
  * - The API: never cached, except the few reads the setup page needs (bot presets, saved
  *   bots, canto points), which fall back to their last answer offline.
  * - Never cached: the voice lab's speech model (tens of MB, fetched on demand).
@@ -104,6 +108,61 @@ async function asset(request: Request): Promise<Response> {
   return res;
 }
 
+/** The bytes a `Range: bytes=a-b` header asks for, within `size`; null for anything else. */
+function byteRange(header: string, size: number): { start: number; end: number } | null {
+  const m = /^bytes=(\d*)-(\d*)$/.exec(header.trim());
+  if (!m || (m[1] === "" && m[2] === "")) return null;
+  let start: number;
+  let end: number;
+  if (m[1] === "") {
+    // the last n bytes
+    start = Math.max(0, size - Number(m[2]));
+    end = size - 1;
+  } else {
+    start = Number(m[1]);
+    end = m[2] === "" ? size - 1 : Math.min(Number(m[2]), size - 1);
+  }
+  return start <= end && start < size ? { start, end } : null;
+}
+
+/** A sound file, whole from the cache (fetched once without the range), sliced to the range. */
+async function media(request: Request): Promise<Response> {
+  const cache = await caches.open(CACHE);
+  const url = new URL(request.url);
+  url.search = "";
+  let whole = await cache.match(url.href);
+  if (!whole) {
+    const res = await fetch(url.href);
+    if (res.status !== 200) return res;
+    await cache.put(url.href, res.clone());
+    whole = res;
+  }
+  const header = request.headers.get("range");
+  if (!header) return whole;
+  const body = await whole.arrayBuffer();
+  const range = byteRange(header, body.byteLength);
+  if (!range) {
+    return new Response(null, {
+      status: 416,
+      headers: { "content-range": `bytes */${body.byteLength}` },
+    });
+  }
+  return new Response(body.slice(range.start, range.end + 1), {
+    status: 206,
+    headers: {
+      "content-type": whole.headers.get("content-type") ?? "audio/ogg",
+      "content-range": `bytes ${range.start}-${range.end}/${body.byteLength}`,
+      "content-length": String(range.end - range.start + 1),
+      "accept-ranges": "bytes",
+    },
+  });
+}
+
+/** The answer, or a network error if it failed (offline, aborted): never a rejection. */
+function settled(answer: Promise<Response>): Promise<Response> {
+  return answer.catch(() => Response.error());
+}
+
 sw.addEventListener("fetch", (event) => {
   // In development `build` is empty and Vite serves modules: leave every request alone.
   if (!build.length) return;
@@ -112,10 +171,11 @@ sw.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== sw.location.origin) return;
   if (url.pathname.startsWith("/api/")) {
-    if (API_READS.includes(url.pathname)) event.respondWith(apiRead(request));
+    if (API_READS.includes(url.pathname)) event.respondWith(settled(apiRead(request)));
     return;
   }
   if (url.pathname.startsWith("/models/")) return;
   if (request.mode === "navigate") event.respondWith(page(request));
-  else event.respondWith(asset(request));
+  else if (url.pathname.startsWith("/audio/")) event.respondWith(settled(media(request)));
+  else event.respondWith(settled(asset(request)));
 });

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GameAction, GameView } from "$lib/api/client";
 import type { Beat } from "$lib/animation";
 import { avatarSrc, CHARACTERS, characterFor } from "$lib/avatar/avatar";
-import { HOLD_MS, SENA_PRESS_MS } from "$lib/controls";
+import { SENA_PRESS_MS } from "$lib/controls";
 import { updateProfile } from "$lib/profile.svelte";
 import GameTable from "./GameTable.svelte";
 
@@ -118,8 +118,8 @@ function makeView(overrides: Partial<GameView> = {}): GameView {
 function setup(view: GameView, extra = {}) {
   const onAct = vi.fn();
   const onSena = vi.fn();
-  render(GameTable, { view, viewer: 0, onAct, onSena, ...extra });
-  return { onAct, onSena };
+  const { rerender } = render(GameTable, { view, viewer: 0, onAct, onSena, ...extra });
+  return { onAct, onSena, rerender };
 }
 
 afterEach(() => vi.useRealTimers());
@@ -147,19 +147,10 @@ describe("GameTable", () => {
     expect(onAct).toHaveBeenCalledWith(action("no_quiero"));
   });
 
-  it("makes a move only once its button is held until it fills", async () => {
-    vi.useFakeTimers();
+  it("makes a move at the first click, with no hold to confirm", async () => {
     const { onAct } = setup(makeView());
-    const quiero = screen.getByTestId("slot-call");
-    // Let go early: taken back.
-    await fireEvent.pointerDown(quiero, { pointerId: 1 });
-    vi.advanceTimersByTime(HOLD_MS - 50);
-    await fireEvent.pointerUp(quiero, { pointerId: 1 });
-    vi.advanceTimersByTime(HOLD_MS);
-    expect(onAct).not.toHaveBeenCalled();
-    await fireEvent.pointerDown(quiero, { pointerId: 2 });
-    expect(quiero.dataset.holding).toBe("true");
-    vi.advanceTimersByTime(HOLD_MS);
+    await fireEvent.click(screen.getByTestId("slot-call"));
+    expect(onAct).toHaveBeenCalledTimes(1);
     expect(onAct).toHaveBeenCalledWith(action("quiero"));
   });
 
@@ -173,42 +164,23 @@ describe("GameTable", () => {
     expect(screen.getByTestId("slot-envido-0").className).toContain("invisible");
   });
 
-  it("plays a card held until it fills, or dragged onto the felt", async () => {
-    vi.useFakeTimers();
+  it("plays a card at the first press, or dragged onto the felt", async () => {
     const { onAct } = setup(makeView());
     const ancho = screen.getByRole("button", { name: "1 de espadas" });
     const played = action("jugar", { card: { number: 1, suit: "espada" } });
     await fireEvent.pointerDown(ancho, { pointerId: 1, clientX: 100, clientY: 500 });
-    vi.advanceTimersByTime(HOLD_MS);
+    await fireEvent.pointerUp(ancho, { pointerId: 1, clientX: 100, clientY: 500 });
     expect(onAct).toHaveBeenCalledWith(played);
     // Dragged a little and let go over the hand: it goes back.
     await fireEvent.pointerDown(ancho, { pointerId: 2, clientX: 100, clientY: 500 });
     await fireEvent.pointerMove(ancho, { pointerId: 2, clientX: 110, clientY: 470 });
     await fireEvent.pointerUp(ancho, { pointerId: 2, clientX: 110, clientY: 470 });
-    vi.advanceTimersByTime(HOLD_MS);
     expect(onAct).toHaveBeenCalledTimes(1);
     // Dragged up onto the felt: played on letting go.
     await fireEvent.pointerDown(ancho, { pointerId: 3, clientX: 100, clientY: 500 });
     await fireEvent.pointerMove(ancho, { pointerId: 3, clientX: 120, clientY: 250 });
     await fireEvent.pointerUp(ancho, { pointerId: 3, clientX: 120, clientY: 250 });
     expect(onAct).toHaveBeenCalledTimes(2);
-  });
-
-  it("plays at the first press with one-touch confirmation", async () => {
-    updateProfile({ confirm: "tap" });
-    try {
-      const { onAct } = setup(makeView());
-      await fireEvent.pointerDown(screen.getByTestId("slot-fold"), { pointerId: 1 });
-      expect(onAct).toHaveBeenCalledWith(action("no_quiero"));
-      const ancho = screen.getByRole("button", { name: "1 de espadas" });
-      await fireEvent.pointerDown(ancho, { pointerId: 2, clientX: 10, clientY: 10 });
-      await fireEvent.pointerUp(ancho, { pointerId: 2, clientX: 10, clientY: 10 });
-      expect(onAct).toHaveBeenLastCalledWith(
-        action("jugar", { card: { number: 1, suit: "espada" } }),
-      );
-    } finally {
-      updateProfile({ confirm: "hold" });
-    }
   });
 
   it("declares the real tanto in one click, other numbers behind a toggle", async () => {
@@ -537,9 +509,8 @@ describe("GameTable", () => {
     expect(screen.getByTestId("seat-1")).toBeTruthy();
     expect(screen.queryByTestId("seat-2")).toBeNull();
     expect(screen.getByTestId("scene").querySelector('[data-focus="1"]')).toBeTruthy();
-    for (const name of ["Mirar a la izquierda", "Mirar a la derecha"]) {
-      expect((screen.getByRole("button", { name }) as HTMLButtonElement).disabled).toBe(true);
-    }
+    // Turning is done on the players themselves (or the keys): no arrow buttons.
+    expect(screen.queryByRole("button", { name: /Mirar a la/ })).toBeNull();
   });
 
   it("sweeps the last mano's cards back to the mazo as a new mano is dealt", () => {
@@ -729,38 +700,52 @@ describe("GameTable, more", () => {
     expect(pie(5).dataset.own).toBe("false");
   });
 
-  it("plays and sings from the keyboard", async () => {
+  it("plays and sings from the keyboard, at once", async () => {
     const { onAct } = setup(
       makeView({
         actions: [action("jugar", { card: { number: 4, suit: "oro" } }), action("truco")],
       }),
     );
-    vi.useFakeTimers();
     await fireEvent.keyDown(window, { code: "KeyD" }); // the second card in hand
-    // Held until it fills, the card shows it filling.
-    expect(screen.getByRole("button", { name: "4 de oros" }).dataset.holding).toBe("true");
-    vi.advanceTimersByTime(HOLD_MS);
     expect(onAct).toHaveBeenLastCalledWith(action("jugar", { card: { number: 4, suit: "oro" } }));
     await fireEvent.keyUp(window, { code: "KeyD" });
-    // Let go early: taken back.
     await fireEvent.keyDown(window, { code: "KeyR" });
-    await fireEvent.keyUp(window, { code: "KeyR" });
-    vi.advanceTimersByTime(HOLD_MS);
-    expect(onAct).toHaveBeenCalledTimes(1);
-    await fireEvent.keyDown(window, { code: "KeyR" });
-    vi.advanceTimersByTime(HOLD_MS);
     expect(onAct).toHaveBeenLastCalledWith(action("truco"));
+    expect(onAct).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps each card on its key after another one is played", async () => {
+    const hand = [
+      { number: 1, suit: "espada" },
+      { number: 4, suit: "oro" },
+      { number: 7, suit: "copa" },
+    ];
+    const play = (c: { number: number; suit: string }) => action("jugar", { card: c });
+    const view = makeView({ phase: "playing", my_cards: hand, actions: hand.map(play) });
+    const { onAct, rerender } = setup(view);
+    const props = (v: GameView) => ({ view: v, viewer: 0, onAct, onSena: vi.fn() });
+    const keyOn = (name: string) =>
+      screen.getByRole("button", { name }).getAttribute("aria-keyshortcuts");
+    expect(keyOn("7 de copas")).toBe("F");
+    // The 4 de oros (D) is played: the 7 de copas stays on F, nothing moves onto D.
+    const left = [hand[0], hand[2]];
+    await rerender(props({ ...view, my_cards: left, actions: left.map(play) }));
+    expect(keyOn("1 de espadas")).toBe("S");
+    expect(keyOn("7 de copas")).toBe("F");
+    await fireEvent.keyDown(window, { code: "KeyD" });
+    expect(onAct).not.toHaveBeenCalled();
+    await fireEvent.keyDown(window, { code: "KeyF" });
+    expect(onAct).toHaveBeenLastCalledWith(play(hand[2]));
   });
 });
 
 describe("GameTable, keys and help", () => {
-  afterEach(() => updateProfile({ keys: "qwerty", customKeys: {}, confirm: "hold" }));
+  afterEach(() => updateProfile({ keys: "qwerty", customKeys: {}, keyHints: true }));
 
   it("follows the custom keys chosen in the settings", async () => {
     updateProfile({
       keys: "custom",
       customKeys: { quiero: "KeyJ", card1: "KeyK" },
-      confirm: "tap",
     });
     const { onAct } = setup(makeView());
     await fireEvent.keyDown(window, { code: "KeyJ" });
@@ -774,59 +759,43 @@ describe("GameTable, keys and help", () => {
     );
   });
 
-  it("opens how to play from the menu, with the señas by meaning", async () => {
+  it("opens how to play from the menu, on its own: the settings have no copy of it", async () => {
     setup(makeView());
     await fireEvent.click(screen.getByRole("button", { name: "Cómo jugar" }));
-    const senas = screen.getByTestId("howto-senas");
+    const howto = screen.getByRole("dialog", { name: "Cómo jugar" });
+    const senas = within(howto).getByTestId("howto-senas");
     expect(within(senas).getByText("Ancho de espadas")).toBeTruthy();
     expect(within(senas).getByText("Fruncir la nariz")).toBeTruthy();
-    await fireEvent.click(screen.getByRole("tab", { name: "Controles" }));
+    expect(within(howto).queryByRole("tab")).toBeNull();
+    await fireEvent.keyDown(window, { code: "Escape" });
+    await fireEvent.click(screen.getByRole("button", { name: "Ajustes" }));
+    const settings = screen.getByRole("dialog", { name: "Ajustes" });
+    expect(within(settings).queryByRole("tab", { name: "Cómo jugar" })).toBeNull();
+    await fireEvent.click(within(settings).getByRole("tab", { name: "Controles" }));
     expect(screen.getByRole("radio", { name: /Cómoda/ }).getAttribute("aria-checked")).toBe("true");
   });
 
-  it("fills the window in one layout; the corner button goes full screen and Escape steps out", async () => {
+  it("fills the window in one layout, with no full-screen button of its own", async () => {
     setup(makeView());
-    const scene = screen.getByTestId("scene");
-    expect(scene.dataset.layout).toBe("desktop");
-    expect(scene.dataset.immersive).toBe("false");
-    const button = screen.getByRole("button", { name: "Pantalla completa" });
-    expect(button.getAttribute("aria-keyshortcuts")).toBe("F11");
-    await fireEvent.click(button);
-    expect(scene.dataset.immersive).toBe("true");
-    expect(screen.getByTestId("fullscreen-hint").textContent).toContain(
-      "salir de pantalla completa",
-    );
-    await fireEvent.keyDown(window, { code: "Escape" });
-    expect(scene.dataset.immersive).toBe("false");
-    // Leaving says how to come back.
-    expect(screen.getByTestId("fullscreen-hint").textContent).toContain(
-      "volver a pantalla completa",
-    );
-    // Full screen or not, it is the same table: nothing was rebuilt.
-    expect(screen.getByTestId("scene")).toBe(scene);
+    expect(screen.getByTestId("scene").dataset.layout).toBe("desktop");
+    expect(screen.queryByRole("button", { name: /pantalla completa/i })).toBeNull();
   });
 
-  it("toggles full screen with F11, like the button", async () => {
-    setup(makeView());
-    const scene = screen.getByTestId("scene");
-    await fireEvent.keyDown(window, { code: "F11" });
-    expect(scene.dataset.immersive).toBe("true");
-    await fireEvent.keyDown(window, { code: "F11" });
-    expect(scene.dataset.immersive).toBe("false");
-  });
-
-  it("shows the keys in use while Tab is held", async () => {
+  it("shows or hides the keys on the cards, cantos and señas with Tab", async () => {
     updateProfile({ keys: "custom", customKeys: { quiero: "KeyJ" } });
     setup(makeView());
-    expect(shown(screen.getByTestId("keymap"))).toBe(false);
+    const quiero = () => screen.getByTestId("slot-call");
+    const ancho = () => screen.getByRole("button", { name: "1 de espadas" });
+    expect(quiero().querySelector("kbd")?.textContent).toBe("J");
+    expect(ancho().querySelector("kbd")?.textContent).toBe("S");
     await fireEvent.keyDown(window, { code: "Tab" });
-    const map = screen.getByTestId("keymap");
-    expect(shown(map)).toBe(true);
-    const row = within(map).getByText("Quiero").closest("li")!;
-    expect(row.textContent).toContain("J");
-    expect(within(map).queryByText(/Señas/)).toBeNull(); // strict: no señas keys
+    expect(quiero().querySelector("kbd")).toBeNull();
+    expect(ancho().querySelector("kbd")).toBeNull();
+    // A toggle, kept in the profile: letting go of Tab changes nothing.
     await fireEvent.keyUp(window, { code: "Tab" });
-    expect(shown(screen.getByTestId("keymap"))).toBe(false);
+    expect(quiero().querySelector("kbd")).toBeNull();
+    await fireEvent.keyDown(window, { code: "Tab" });
+    expect(quiero().querySelector("kbd")?.textContent).toBe("J");
   });
 
   it("opens the settings over the table, without bots", async () => {
@@ -878,23 +847,23 @@ describe("GameTable on a phone", () => {
     expect(screen.getByTestId("my-cards")).toBeTruthy();
   });
 
-  it("plays a card held until it fills, and sings from the panel the same way", async () => {
-    vi.useFakeTimers();
+  it("plays a card at a tap, and sings from the panel the same way", async () => {
     const { onAct } = setup(
       makeView({ actions: [action("jugar", { card: { number: 1, suit: "espada" } }), ...cantos] }),
       mobile,
     );
     const ancho = screen.getByRole("button", { name: "1 de espadas" });
     await fireEvent.pointerDown(ancho, { pointerId: 1, clientX: 100, clientY: 600 });
-    vi.advanceTimersByTime(HOLD_MS);
+    await fireEvent.pointerUp(ancho, { pointerId: 1, clientX: 100, clientY: 600 });
     expect(onAct).toHaveBeenCalledWith(action("jugar", { card: { number: 1, suit: "espada" } }));
     const truco = screen.getByTestId("slot-raise");
     expect(truco.textContent).toContain("Truco");
-    await fireEvent.pointerDown(truco, { pointerId: 2 });
-    vi.advanceTimersByTime(HOLD_MS);
+    await fireEvent.click(truco);
     expect(onAct).toHaveBeenLastCalledWith(action("truco"));
-    // The mazo is poker's fold, in the fold slot while nobody asks.
-    expect(screen.getByTestId("slot-fold").textContent).toContain("Me voy al mazo");
+    // The mazo is poker's fold, in the fold slot while nobody asks: an icon, named for readers.
+    const fold = screen.getByTestId("slot-fold");
+    expect(fold.getAttribute("aria-label")).toBe("Me voy al mazo");
+    expect(fold.textContent?.trim()).toBe("");
   });
 
   it("keeps every part in place: hints and panels switch off instead of coming and going", async () => {
@@ -929,11 +898,11 @@ describe("GameTable on a phone", () => {
     expect(shown(menu)).toBe(false);
   });
 
-  it("names the browser's own full screen in the phone's menu", async () => {
+  it("has no full-screen row in the phone's menu", async () => {
     setup(makeView(), mobile);
     await fireEvent.click(screen.getByRole("button", { name: "Menú" }));
-    // Arrived by a link, the browser is not in full screen: the row offers it, not leaving it.
-    expect(screen.getByRole("menuitem", { name: "Pantalla completa" })).toBeTruthy();
+    expect(screen.queryByRole("menuitem", { name: /pantalla completa/i })).toBeNull();
+    expect(screen.getByRole("menuitem", { name: "Cómo jugar" })).toBeTruthy();
   });
 
   it("opens the settings from the phone's menu and closes them with the × or a tap outside", async () => {

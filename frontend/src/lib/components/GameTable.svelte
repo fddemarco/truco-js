@@ -17,9 +17,8 @@
   import { SENAS, type BodySpot, type Sena } from "$lib/avatar/avatar";
   import type { Suit } from "$lib/cards";
   import {
-    Hold,
-    holdMs,
     inSwipeZone,
+    keptSlots,
     MOBILE_QUERY,
     SenaPress,
     SIDEWAYS_QUERY,
@@ -44,7 +43,7 @@
   import { senaMove, senasInGame } from "$lib/inputs";
   import { actionForKey, commandForCode, keyLabel, senaForCode } from "$lib/keys";
   import { playedCardSize } from "$lib/playedCards";
-  import { bindings, profile } from "$lib/profile.svelte";
+  import { bindings, profile, updateProfile } from "$lib/profile.svelte";
   import { SenaDisplay } from "$lib/senas/timing";
   import { off } from "$lib/view";
   import ActionPanel from "./ActionPanel.svelte";
@@ -52,7 +51,6 @@
   import MyHand from "./MyHand.svelte";
   import GameOver from "./GameOver.svelte";
   import GameSettings, { type GameSettingsTab } from "./GameSettings.svelte";
-  import KeyMap from "./KeyMap.svelte";
   import Mazo from "./Mazo.svelte";
   import MoveLog from "./MoveLog.svelte";
   import PlayingCard from "./PlayingCard.svelte";
@@ -123,51 +121,6 @@
     return () => clearInterval(id);
   });
 
-  // --- full screen ---------------------------------------------------------------------------
-  // The table always fills the window, in one layout. Full screen only hides the browser's
-  // bars (the new-game button asks for it). F11 and the corner button toggle it, Escape steps
-  // out. F11 goes through the Fullscreen API like the button, so the page always knows the
-  // state and Escape, F11 and the button agree. Every change says, for a moment, how to undo it.
-  let immersive = $state(typeof document !== "undefined" && !!document.fullscreenElement);
-  let screenWide = $state(false); // the browser itself is in full screen
-  let fsHint = $state<"enter" | "exit" | "back" | null>(null);
-  let fsHintTimer: ReturnType<typeof setTimeout> | undefined;
-  function hintFullscreen(kind: "enter" | "exit" | "back") {
-    // A phone has no F11 or Escape to undo it with.
-    if (mobile) return;
-    fsHint = kind;
-    clearTimeout(fsHintTimer);
-    fsHintTimer = setTimeout(() => (fsHint = null), 3500);
-  }
-  function setImmersive(on: boolean) {
-    immersive = on;
-    if (on && !document.fullscreenElement) {
-      document.documentElement.requestFullscreen?.().catch(() => {});
-    }
-    if (!on && document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
-    hintFullscreen(on ? "exit" : "back");
-  }
-  function fullscreenChange() {
-    // The browser's own Escape leaves full screen without a keydown reaching the page.
-    if (screenWide && !document.fullscreenElement) {
-      immersive = false;
-      hintFullscreen("back");
-    }
-    screenWide = !!document.fullscreenElement;
-  }
-  onMount(() => {
-    // Arriving by a link (no click to allow it), the browser keeps its bars: say how to go
-    // full screen.
-    const id = setTimeout(
-      () => !document.fullscreenElement && !mobile && hintFullscreen("enter"),
-      800,
-    );
-    return () => {
-      clearTimeout(id);
-      clearTimeout(fsHintTimer);
-    };
-  });
-
   // The end of the partido: once the last move has played out.
   const gameOver = $derived(!!view.result && !busy);
 
@@ -226,8 +179,6 @@
     const seat = panTarget(step);
     if (seat != null && seat !== focus) look(seat);
   }
-  /** Someone to turn to on that side. */
-  const canPan = (step: number) => panTarget(step) != null;
 
   // Where things are, for cards flying between them: measured from the layout itself (the
   // seats and the mazo sit in the grid), in % of the scene that holds the flying cards.
@@ -399,8 +350,8 @@
   }
 
   // --- input ---------------------------------------------------------------------------------
-  // Every move is held until it fills (HOLD_MS), or made at once with one-touch confirmation;
-  // señas start once held SENA_PRESS_MS and last until let go ($lib/controls).
+  // Cards and cantos are made at once (a click, a tap or their key); señas start once held
+  // SENA_PRESS_MS and last until let go ($lib/controls).
   // Timed señas: interactive mode, with a partner to signal (not one against one).
   const timedSenas = $derived(view.mode === "interactive" && view.seats.length > 2);
   // Señas in this game at all (strict mode's are moves of the turn): the seña bar's place.
@@ -421,40 +372,45 @@
     else if (move) onSena?.(move.sena, move.spot, move.durationMs);
   }
 
-  // A move's key held: its button or card fills, and the move is made once full.
-  let pressingKey = $state<{ code: string; action: GameAction } | null>(null);
-  const keyHold = new Hold<GameAction>((action) => {
-    pressingKey = null;
-    onAct(action);
-  });
   // A seña's key held.
   let senaKey = $state<{ code: string; sena: Sena; started: boolean } | null>(null);
   const keySena = new SenaPress((made) => {
     if (senaKey) senaKey = { ...senaKey, started: true };
     making = { code: senaKey?.code ?? "key", ...made };
   });
-  // The table moved on (moves to watch): nothing held is still to be made.
-  $effect(() => {
-    if (busy) {
-      keyHold.cancel();
-      pressingKey = null;
-    }
-  });
   function release() {
-    keyHold.cancel();
     keySena.cancel();
-    pressingKey = null;
     senaKey = null;
     making = null;
-    keymapOpen = false;
   }
   const keys = $derived(bindings());
-  /** The keys on the viewer's cards, in order, and on each seña (a computer shows them). */
-  const cardKeyLabels = $derived(
-    (["card1", "card2", "card3"] as const).map((c) => keyLabel(keys[c])),
-  );
+  // The keys on the cards, the cantos and the señas (a computer): Tab shows or hides them.
+  const keyHints = $derived(profile.keyHints);
+  // The hand as dealt this mano: each card keeps its key after the others are played (S D F
+  // on cards 1 2 3; playing the second leaves S and F where they were).
+  let dealtBefore = { hand: -1, cards: [] as CardModel[] };
+  const dealt = $derived.by(() => {
+    const before = dealtBefore.hand === view.hand_number ? dealtBefore.cards : [];
+    const cards = keptSlots(before, view.my_cards);
+    dealtBefore = { hand: view.hand_number, cards };
+    return cards;
+  });
+  /** The key on each of the viewer's cards, in the hand's order. */
+  const cardKeyLabels = $derived.by(() => {
+    if (!keyHints) return [];
+    const taken = new Set<number>();
+    return view.my_cards.map((c) => {
+      const i = dealt.findIndex(
+        (d, j) => !taken.has(j) && d.number === c.number && d.suit === c.suit,
+      );
+      taken.add(i);
+      return i >= 0 && i < 3 ? keyLabel(keys[(["card1", "card2", "card3"] as const)[i]]) : "";
+    });
+  });
   const senaKeyLabels = $derived(
-    Object.fromEntries(SENAS.map((s) => [s, keyLabel(keys[s])])) as Record<Sena, string>,
+    keyHints
+      ? (Object.fromEntries(SENAS.map((s) => [s, keyLabel(keys[s])])) as Record<Sena, string>)
+      : {},
   );
   let settingsTab = $state<GameSettingsTab | null>(null);
 
@@ -473,12 +429,6 @@
         run: () => (settingsTab = "sound"),
       },
       {
-        // The phone's table always fills the page: this row is the browser's own full screen.
-        label: t(screenWide ? "game.exitFullscreen" : "game.fullscreen"),
-        phoneOnly: true,
-        run: () => setImmersive(!screenWide),
-      },
-      {
         label: t("game.debugReport"),
         icon: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/>',
         run: () => void downloadReport(),
@@ -494,8 +444,6 @@
   function playCard(card: CardModel) {
     onAct({ kind: "jugar", card, number: null, sena: null, power: null, target: null, suit: null });
   }
-  // Tab, held: the keys in use, over the table.
-  let keymapOpen = $state(false);
   function typing(target: EventTarget | null) {
     return (
       target instanceof HTMLElement && ["INPUT", "SELECT", "TEXTAREA"].includes(target.tagName)
@@ -508,18 +456,10 @@
       sheet = null;
       return;
     }
-    if (e.code === "F11") {
-      e.preventDefault();
-      setImmersive(!immersive);
-      return;
-    }
     if (e.code === "Tab") {
+      // Tab shows or hides the keys on the cards, the cantos and the señas.
       e.preventDefault();
-      keymapOpen = true;
-      return;
-    }
-    if (e.code === "Escape" && immersive) {
-      setImmersive(false);
+      if (!e.repeat) updateProfile({ keyHints: !profile.keyHints });
       return;
     }
     const command = commandForCode(e.code, keys);
@@ -528,17 +468,16 @@
       pan(command === "look_left" ? -1 : 1);
       return;
     }
-    // Play and sing with the bound keys (see $lib/keys and the settings), held to confirm.
+    // Play and sing with the bound keys (see $lib/keys and the settings), at once. A card key
+    // plays the card dealt in its place (`dealt`), whatever was played before it.
     if (e.repeat) {
       if (commandForCode(e.code, keys)) e.preventDefault();
       return;
     }
-    const action = !busy ? actionForKey(e.code, tableMoves, view.my_cards, keys) : null;
+    const action = !busy ? actionForKey(e.code, tableMoves, dealt, keys) : null;
     if (action) {
       e.preventDefault();
-      const ms = holdMs(profile.confirm);
-      pressingKey = ms > 0 ? { code: e.code, action } : null;
-      keyHold.start(action, ms);
+      onAct(action);
       return;
     }
     const sena = senaForCode(e.code, keys);
@@ -549,12 +488,6 @@
     }
   }
   function keyup(e: KeyboardEvent) {
-    if (e.code === "Tab") keymapOpen = false;
-    if (pressingKey?.code === e.code) {
-      // Let go before it filled: taken back.
-      keyHold.cancel();
-      pressingKey = null;
-    }
     if (senaKey?.code === e.code) {
       const made = keySena.release();
       senaKey = null;
@@ -587,6 +520,13 @@
     else if (making?.code === "camera") making = null;
   }
 
+  // Quiero and No quiero said aloud: the colours of their buttons (ActionPanel), equal weight.
+  const SAY_TONES: Record<string, string> = {
+    quiero: "bg-violet-500 text-white",
+    aceptar_perdon: "bg-violet-500 text-white",
+    no_quiero: "bg-teal-500 text-white",
+  };
+
   const TONES = {
     go: "border-emerald-400 bg-emerald-50/95 text-emerald-900",
     answer: "border-amber-400 bg-amber-50/95 text-amber-950",
@@ -596,7 +536,6 @@
 </script>
 
 <svelte:window onkeydown={keydown} onkeyup={keyup} onblur={release} />
-<svelte:document onfullscreenchange={fullscreenChange} />
 
 <!-- The mazo on the felt, in the dealer's column (see mazoSide). -->
 {#snippet pileMazo(top: number | null, bottom: number | null, col: number)}
@@ -703,7 +642,7 @@
     {#if thinks && beat}
       {#key beat.id}
         <span
-          class="thinking block rounded-full bg-white/95 px-3 py-1 text-sm font-bold text-slate-600 shadow"
+          class="thinking block rounded-full bg-white/95 px-3 py-1 text-sm font-bold whitespace-nowrap text-slate-600 shadow"
           style="--think: {beat.think}ms"
           aria-label={t("game.thinking")}
         >
@@ -721,7 +660,7 @@
             speaking.kind,
           )
             ? 'loud bg-amber-400 text-xl text-amber-950'
-            : 'bg-white text-sm text-slate-900'}"
+            : (SAY_TONES[speaking.kind] ?? 'bg-white text-slate-900') + ' text-sm'}"
         >
           {said(speaking)}
         </span>
@@ -1161,28 +1100,14 @@
     class="scene desk fixed inset-0 z-50 grid overflow-hidden"
     data-testid="scene"
     data-layout="desktop"
-    data-immersive={immersive}
     data-cols={cols}
     style="--pace: {pace}"
   >
     <aside class="rail relative z-40 flex min-h-0 flex-col gap-3 p-3">
-      <!-- the bar: full screen, the moves and the menu (both open on hover) -->
-      <div class="flex items-start gap-2">
-        <button
-          class="shrink-0 rounded-full bg-white/85 p-2 text-slate-700 shadow hover:bg-white"
-          aria-label={t(immersive ? "game.exitFullscreen" : "game.fullscreen")}
-          aria-keyshortcuts="F11"
-          title="{t(immersive ? 'game.exitFullscreen' : 'game.fullscreen')} (F11)"
-          onclick={() => setImmersive(!immersive)}
-        >
-          {@render glyph(
-            immersive
-              ? '<path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>'
-              : '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>',
-          )}
-        </button>
+      <!-- the bar: the moves and the menu (both open on hover) -->
+      <div class="flex items-start justify-end gap-2">
         <div
-          class="relative ml-auto"
+          class="relative"
           data-testid="moves"
           role="group"
           aria-label={t("game.moves")}
@@ -1244,15 +1169,11 @@
         </div>
       </div>
 
-      <!-- Tab shows the keys -->
-      <span
-        class="pointer-events-none w-fit rounded-full bg-slate-950/45 px-2.5 py-1.5 text-[0.65rem] font-semibold text-white/75 backdrop-blur"
-        ><kbd class="font-mono">Tab</kbd> · {t("keymap.title")}</span
-      >
-
       <!-- the match, and Modo Fiesta's deck and powers under it; they scroll if the window is
-           too short for both -->
-      <div class="flex min-h-0 flex-1 flex-col justify-center gap-3 overflow-y-auto">
+           too short for both, never sideways (a +N gain or a hover card may poke out) -->
+      <div
+        class="board flex min-h-0 flex-1 flex-col justify-center gap-3 overflow-x-hidden overflow-y-auto"
+      >
         <Scoreboard {view} {myTeam} {nameOf} />
         {#if view.party}
           <PartyHud {view} {busy} {onAct} {nameOf} />
@@ -1274,7 +1195,7 @@
         style="--pan: {(cols - 1) / 2 - focusIndex}"
         data-focus={focus}
       >
-        <!-- the players across, at the far edge (room on the sides for the turn buttons) -->
+        <!-- the players across, at the far edge -->
         <div class="grid px-[var(--edge)] pt-2" style={gridCols}>
           {#each far as top, col (col)}
             {#if top === null}<div></div>{:else}
@@ -1356,36 +1277,8 @@
         {@render travels()}
       </div>
 
-      <button
-        class="absolute top-6 left-1 z-20 rounded-full bg-white/80 px-3 py-1 text-xl shadow disabled:opacity-30"
-        aria-label={t("game.lookLeft")}
-        disabled={!canPan(-1)}
-        onclick={() => pan(-1)}>‹</button
-      >
-      <button
-        class="absolute top-6 right-1 z-20 rounded-full bg-white/80 px-3 py-1 text-xl shadow disabled:opacity-30"
-        aria-label={t("game.lookRight")}
-        disabled={!canPan(1)}
-        onclick={() => pan(1)}>›</button
-      >
-
       <!-- between manos: the countdown to the deal -->
       {@render notices()}
-
-      <!-- how to undo the last full-screen change, for a moment -->
-      <div
-        class="theme-table table-glass pointer-events-none absolute bottom-3 left-1/2 z-40 -translate-x-1/2 rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap"
-        role="status"
-        data-testid="fullscreen-hint"
-        {...off(!fsHint)}
-      >
-        {#if fsHint}
-          {@html t(`game.fsHint.${fsHint}`, {
-            f11: '<kbd class="rounded border border-amber-200/40 bg-black/30 px-1.5 font-mono text-amber-200">F11</kbd>',
-            esc: '<kbd class="rounded border border-amber-200/40 bg-black/30 px-1.5 font-mono text-amber-200">Esc</kbd>',
-          })}
-        {/if}
-      </div>
     </section>
 
     <!-- the viewer's hand, between their voice and señas on the left and the moves on the right -->
@@ -1413,19 +1306,12 @@
           width="var(--hand)"
           playable={(c) => !busy && canPlay(view, c.number, c.suit)}
           onPlay={playCard}
-          pressing={pressingKey?.action.kind === "jugar" ? pressingKey.action.card : null}
           keyLabels={cardKeyLabels}
           label={t("game.myHand")}
         />
       </div>
       <div class="flex min-w-0 justify-end">
-        <ActionPanel
-          actions={panelMoves}
-          {onAct}
-          tanto={view.my_tanto}
-          pressing={pressingKey?.action ?? null}
-          showKeys
-        />
+        <ActionPanel actions={panelMoves} {onAct} tanto={view.my_tanto} showKeys={keyHints} />
       </div>
     </div>
 
@@ -1445,7 +1331,6 @@
 {#if settingsTab}
   <GameSettings tab={settingsTab} onClose={() => (settingsTab = null)} />
 {/if}
-<div {...off(!keymapOpen || !!settingsTab)}><KeyMap senas={timedSenas} /></div>
 
 <style>
   /*
@@ -1508,13 +1393,13 @@
   }
 
   /* The camera turns to the player across in focus (--pan: columns from the middle), never
-     so far that the felt leaves the window. Flat on purpose: everything on the table lies in
+     so far that the felt leaves the window, and only a notch: a slight turn of the table. Flat on purpose: everything on the table lies in
      the camera's one plane, and with preserve-3d the browser's hit test lost the played cards
      on the side the camera turns away from (the rightmost stacks could not be hovered when
      looking right). */
   .camera {
     transform: translateX(calc(var(--pan, 0) * min(8%, var(--edge) - 1.5rem)))
-      rotateY(calc(var(--pan, 0) * 6deg));
+      rotateY(calc(var(--pan, 0) * 1.5deg));
     transition: transform 0.4s ease-out;
   }
 

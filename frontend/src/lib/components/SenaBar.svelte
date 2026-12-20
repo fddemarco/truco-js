@@ -2,17 +2,19 @@
   import {
     avatarSrc,
     SENA_NAMES,
+    SENAS,
     SPOTS,
     type BodySpot,
     type Character,
     type Sena,
   } from "$lib/avatar/avatar";
-  import { SENA_PRESS_MS, SENA_WHEEL, SenaPress } from "$lib/controls";
+  import { SENA_PRESS_MS, SenaPress } from "$lib/controls";
   import { t } from "$lib/i18n.svelte";
 
   /**
    * The señas as an ability bar, the way MOBAs and MMOs lay out abilities: one slot per seña,
-   * your own face making it, its key in the corner. Hold a slot (or its key) and the seña
+   * your own face making it, its key in the corner, in two rows of four in the order of their
+   * keys (1–4 above, 5–8 below). Hold a slot (or its key) and the seña
    * starts after SENA_PRESS_MS; it lasts as long as it is held, and letting go sends it. A
    * slot whose seña can't be made now stays in place, dimmed.
    */
@@ -67,7 +69,7 @@
   style="--press: {SENA_PRESS_MS}ms"
   data-testid="sena-bar"
 >
-  {#each SENA_WHEEL as sena (sena)}
+  {#each SENAS as sena (sena)}
     {@const on = can(sena)}
     {@const state = shown?.sena === sena ? (shown.started ? "live" : "press") : null}
     <button

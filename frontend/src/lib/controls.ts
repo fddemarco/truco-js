@@ -1,69 +1,20 @@
 /**
- * How the player drives the table. One rule for every move, on every device: press and hold it
- * until it fills (HOLD_MS), let go early to take it back. Cards, cantos and señas, by mouse,
- * finger or key, all confirm the same way; a card can also be dragged onto the felt, as in
- * every digital card game, and dropping it there is its confirmation. The player may switch to
- * one touch (`confirm: "tap"`): a press then acts at once. Señas always need SENA_PRESS_MS
- * held to start, then last as long as they are held.
+ * How the player drives the table. Cards and cantos act at once: a click, a tap or their key
+ * makes the move (a card can also be dragged onto the felt, as in every digital card game).
+ * Señas are the one held input: they start once held SENA_PRESS_MS and last until let go.
  *
  * The moves sit in a poker-style panel whose slots never move (panelSlots): the envido row
  * above, like a raise's bet sizes, and the main row below, like fold / call / raise.
  *
  * Pure maths lives here so it can be tested without a DOM.
  */
-import type { GameAction } from "$lib/api/client";
+import type { CardModel, GameAction } from "$lib/api/client";
 import { SPOTS, type BodySpot, type Sena } from "$lib/avatar/avatar";
 
-export const CONFIRM_MODES = ["hold", "tap"] as const;
-export type ConfirmMode = (typeof CONFIRM_MODES)[number];
-export const DEFAULT_CONFIRM: ConfirmMode = "hold";
-
-export function isConfirmMode(value: unknown): value is ConfirmMode {
-  return typeof value === "string" && (CONFIRM_MODES as readonly string[]).includes(value);
-}
-
-/** How long a move is held to confirm it (cards and cantos). */
-export const HOLD_MS = 300;
 /** How long a seña is held before it starts: a brush of a key or a finger makes none. */
 export const SENA_PRESS_MS = 200;
 /** Pixels a press may wander and still be a press (beyond it, a card is being dragged). */
 export const PRESS_SLOP_PX = 8;
-
-/** The hold a move needs before it is made, in ms (0: at once). */
-export function holdMs(mode: ConfirmMode): number {
-  return mode === "tap" ? 0 : HOLD_MS;
-}
-
-/**
- * A press that confirms once held long enough: `start` arms it, `cancel` takes it back, and
- * `fire` runs after `ms` (at once for 0). One press at a time; a new start replaces the old.
- */
-export class Hold<T> {
-  private timer: ReturnType<typeof setTimeout> | null = null;
-  current: T | null = null;
-  constructor(private fire: (what: T) => void) {}
-  start(what: T, ms: number) {
-    this.cancel();
-    if (ms <= 0) {
-      this.fire(what);
-      return;
-    }
-    this.current = what;
-    this.timer = setTimeout(() => {
-      this.timer = null;
-      this.current = null;
-      this.fire(what);
-    }, ms);
-  }
-  /** Take the press back; true if one was still waiting. */
-  cancel(): boolean {
-    const waiting = this.timer !== null;
-    if (this.timer) clearTimeout(this.timer);
-    this.timer = null;
-    this.current = null;
-    return waiting;
-  }
-}
 
 /**
  * A seña held on a key, a button or the wheel: it starts once held SENA_PRESS_MS (`onStart`
@@ -112,15 +63,6 @@ export function droppedOnFelt(dy: number, cardHeight: number): boolean {
   return dy < -0.6 * cardHeight;
 }
 
-/** The same move: a card by its face, a number by its value, anything else by its kind. */
-export function sameAction(a: GameAction | null, b: GameAction | null): boolean {
-  if (!a || !b || a.kind !== b.kind) return false;
-  if (a.kind === "jugar") return a.card?.number === b.card?.number && a.card?.suit === b.card?.suit;
-  if (a.kind === "declarar") return a.number === b.number;
-  if (a.kind === "sena") return a.sena === b.sena;
-  return true;
-}
-
 /**
  * The action panel's slots, which never move (a slot with nothing legal stays, invisible):
  * - envido: Envido, Real envido, Falta envido, the bet sizes over the raise (falta is the
@@ -128,8 +70,9 @@ export function sameAction(a: GameAction | null, b: GameAction | null): boolean 
  * - fold: No quiero, else Son buenas (while declaring), else the mazo (poker's fold);
  * - call: Quiero, else Aceptar perdón, else the viewer's real tanto (while declaring);
  * - raise: the next truco level (Truco, Quiero retruco, Quiero vale cuatro);
- * - extras: the rarer moves (the interactive mode's, the mazo when the fold slot holds an
- *   answer, other numbers to declare), in a row of their own.
+ * - extras: the rarer moves (the interactive mode's, a truco level past the next one, which
+ *   skips the chain (irregular, 12.3: the rivals may object), the mazo when the fold slot holds
+ *   an answer, other numbers to declare), in a row of their own.
  */
 export interface PanelSlots {
   envido: [GameAction | null, GameAction | null, GameAction | null];
@@ -142,6 +85,8 @@ export interface PanelSlots {
 }
 
 const EXTRA_ORDER = [
+  "retruco",
+  "vale_cuatro",
   "me_voy_al_mazo",
   "nos_vamos_al_mazo",
   "son_buenas",
@@ -169,6 +114,19 @@ export function panelSlots(actions: readonly GameAction[], tanto: number | null)
     extras: EXTRA_ORDER.map(of).filter((a): a is GameAction => a !== null && !shown.has(a)),
     numbers: declarations.filter((d) => d !== real),
   };
+}
+
+const sameCard = (a: CardModel, b: CardModel) => a.number === b.number && a.suit === b.suit;
+
+/**
+ * The hand as dealt this mano, so each card keeps its key (card1, card2, card3) after others
+ * are played: with S D F on cards 1 2 3, playing the second leaves S and F on the other two.
+ * `dealt` is the last answer for this mano ([] on a new one); a card that wasn't in it (a new
+ * deal, a card a power changed) starts the slots again from the hand.
+ */
+export function keptSlots(dealt: readonly CardModel[], hand: readonly CardModel[]): CardModel[] {
+  const kept = hand.length > 0 && hand.every((c) => dealt.some((d) => sameCard(c, d)));
+  return kept ? [...dealt] : [...hand];
 }
 
 /** The table's layout: "mobile" is the vertical touch table. */

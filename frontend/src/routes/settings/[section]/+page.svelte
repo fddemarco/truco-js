@@ -53,19 +53,15 @@
         </div>
       </div>
     {:else if section === "controls"}
-      <!-- One block per input method: the computer's scheme, the keys, the phone's touch. -->
+      <!-- One block per input method: the keys, then how cards, cantos and señas are played. -->
       <div class="space-y-6">
-        <section class="space-y-3" aria-labelledby="controls-scheme">
-          <h2 id="controls-scheme" class="font-semibold">{t("controls.title")}</h2>
-          <ControlScheme part="scheme" />
-        </section>
         <section class="space-y-3" aria-labelledby="controls-keyboard">
           <h2 id="controls-keyboard" class="font-semibold">{t("settings.controls.keyboard")}</h2>
           <KeyBindings />
         </section>
         <section class="space-y-3" aria-labelledby="controls-touch">
           <h2 id="controls-touch" class="font-semibold">{t("controls.touchTitle")}</h2>
-          <ControlScheme part="touch" />
+          <ControlScheme />
         </section>
       </div>
     {:else if section === "inputs"}
