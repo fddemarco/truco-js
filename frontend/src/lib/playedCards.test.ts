@@ -4,8 +4,9 @@ import { cardSizeOf, parseCardScale, playedCardSize, type FeltRoom } from "./pla
 const rem = 16;
 // One against one on a computer: a wide felt, short for two stacks one above the other.
 const duel: FeltRoom = { width: 750, height: 342, cols: 1, fit: true, min: 56, rem, mazo: 84 };
-// Three against three: narrow columns, cards 3.5rem at the table's own size.
-const redonda: FeltRoom = { width: 1170, height: 342, cols: 3, fit: false, min: 56, rem, mazo: 84 };
+// Three against three: narrow columns, cards 3.5rem at the table's own size (less on a short
+// window, down to 2.25rem).
+const redonda: FeltRoom = { width: 1170, height: 342, cols: 3, fit: false, min: 36, rem, mazo: 84 };
 
 describe("played card size", () => {
   it("keeps the table's own size at the smallest setting", () => {
@@ -32,9 +33,12 @@ describe("played card size", () => {
     expect(narrow.card * 3.1).toBeLessThanOrEqual(300 + 1e-9);
   });
 
-  it("never shrinks below the table's own size", () => {
-    const tiny = { ...redonda, height: 120 };
-    expect(playedCardSize(tiny, 2).card).toBe(56);
+  it("shrinks a full table's cards on a short felt, so two stacks still fit, down to the smallest", () => {
+    // (225 - 28) / 3.5 = 56.3: room for the table's own size
+    expect(playedCardSize({ ...redonda, height: 225 }, 1).card).toBe(56);
+    // (182 - 28) / 3.5 = 44
+    expect(playedCardSize({ ...redonda, height: 182 }, 1).card).toBeCloseTo(44);
+    expect(playedCardSize({ ...redonda, height: 120 }, 2).card).toBe(36);
   });
 
   it("is the table's own size before the felt is measured", () => {

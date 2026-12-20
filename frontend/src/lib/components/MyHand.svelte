@@ -4,6 +4,7 @@
   import { droppedOnFelt, Hold, holdMs, PRESS_SLOP_PX } from "$lib/controls";
   import { cardKeys, fanLayout, fanWidth } from "$lib/game";
   import { profile } from "$lib/profile.svelte";
+  import { cssLength, type Length } from "$lib/view";
   import EffectCard from "./party/EffectCard.svelte";
 
   /**
@@ -15,8 +16,8 @@
    */
   interface Props {
     cards: CardModel[];
-    /** Card width in px. */
-    width: number;
+    /** Card width: px, or a CSS length (the table sizes cards from its room). */
+    width: Length;
     playable?: (card: CardModel) => boolean;
     onPlay?: (card: CardModel) => void;
     /** The card whose key is held at the table: it fills. */
@@ -39,7 +40,14 @@
   const n = $derived(cards.length);
   const keys = $derived(cardKeys(cards));
   const layout = $derived(fanLayout(n, true));
-  const height = $derived(width * 1.55);
+  // Every size below is in card widths (--w), so the hand follows a CSS length. A card's
+  // height in px (how far a drag must go to reach the felt) is measured from the hand; until
+  // it is laid out, a desktop card's (88 px wide).
+  const w = $derived(cssLength(width));
+  let handHeight = $state(0);
+  const height = $derived(
+    typeof width === "number" ? width * 1.55 : ((handHeight || 88 * 1.85) * 1.55) / 1.85,
+  );
   const ms = $derived(holdMs(profile.confirm));
 
   // The card held (filling) and the one being dragged, by position.
@@ -120,7 +128,11 @@
 {#if n > 0}
   <div
     class="hand relative select-none"
-    style="width: {fanWidth(n, true) * width}px; height: {height + width * 0.3}px; --hold: {ms}ms"
+    style="--w: {w}; width: calc({fanWidth(
+      n,
+      true,
+    )} * var(--w)); height: calc(1.85 * var(--w)); --hold: {ms}ms"
+    bind:clientHeight={handHeight}
     role="group"
     aria-label={label}
     data-testid="my-cards"
@@ -135,8 +147,8 @@
         class="slot absolute top-0 rounded-[4%/2.7%] {can ? 'playable' : 'brightness-75'} {dragging
           ? 'dragging'
           : ''} {armed ? 'armed' : ''}"
-        style="left: {pos.x * width}px; --lift: {pos.lift * width +
-          width * 0.2}px; --rot: {pos.rotate}deg; z-index: {dragging ? 20 : i}; {dragging
+        style="left: calc({pos.x} * var(--w)); --lift: calc({pos.lift +
+          0.2} * var(--w)); --rot: {pos.rotate}deg; z-index: {dragging ? 20 : i}; {dragging
           ? `--dx: ${drag?.dx}px; --dy: ${drag?.dy}px`
           : ''}"
         disabled={!can}
@@ -154,7 +166,7 @@
         onclick={(e) => click(e, i)}
         oncontextmenu={(e) => e.preventDefault()}
       >
-        <EffectCard {card} {width} class="pointer-events-none shadow-lg" />
+        <EffectCard {card} width="var(--w)" class="pointer-events-none shadow-lg" />
         <span class="fill pointer-events-none" aria-hidden="true"></span>
         {#if keyLabels[i]}
           <kbd
@@ -167,7 +179,11 @@
   </div>
 {:else}
   <!-- No cards left (the end of the mano): keep the hand's room, so the table doesn't move. -->
-  <div style="height: {height + width * 0.3}px" aria-hidden="true" data-testid="empty-hand"></div>
+  <div
+    style="--w: {w}; height: calc(1.85 * var(--w))"
+    aria-hidden="true"
+    data-testid="empty-hand"
+  ></div>
 {/if}
 
 <style>

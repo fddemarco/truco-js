@@ -33,7 +33,7 @@
   }
 </script>
 
-<div class="flex min-h-[70vh] items-center justify-center">
+<div class="flex min-h-[80dvh] items-center justify-center">
   <form
     class="w-full max-w-sm space-y-5 rounded-2xl bg-white p-6 shadow-2xl"
     aria-labelledby="access-title"

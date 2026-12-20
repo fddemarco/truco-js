@@ -37,12 +37,11 @@
     onclick,
   }: Props = $props();
 
-  const SIZES = { lg: "w-28", md: "w-20", sm: "w-16" };
-  // A bot's marker on top of its face, top left (the mano / pie icon is elsewhere).
-  const MARKER_SIZES = {
-    lg: "-top-1 -left-1 h-9 w-9",
-    md: "-top-1 -left-1 h-7 w-7",
-    sm: "-top-1 -left-1 h-6 w-6",
+  // The face's width: the table sets --seat-lg/md/sm from its room (else 7, 5 and 4 rem).
+  const SIZES = {
+    lg: "w-[var(--seat-lg,7rem)]",
+    md: "w-[var(--seat-md,5rem)]",
+    sm: "w-[var(--seat-sm,4rem)]",
   };
   // Team colors: indigo for team 0, rose for team 1 (as on the scoreboard).
   const RING = ["ring-indigo-400", "ring-rose-400"];
@@ -51,7 +50,7 @@
 
 {#snippet icon(kind: "mano" | "pie")}
   <span
-    class="absolute -right-1 -bottom-1 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br shadow ring-1 {kind ===
+    class="absolute -right-1 -bottom-1 z-10 flex size-[clamp(1.25rem,32%,1.75rem)] items-center justify-center rounded-full bg-gradient-to-br shadow ring-1 {kind ===
       'pie' && !ownPie
       ? 'from-slate-400 to-slate-600 text-slate-100 ring-slate-300/60'
       : kind === 'pie'
@@ -64,7 +63,7 @@
     {#if kind === "mano"}
       <svg
         viewBox="0 0 24 24"
-        class="h-4 w-4"
+        class="size-[60%]"
         fill="none"
         stroke="currentColor"
         stroke-width="2"
@@ -80,7 +79,7 @@
         />
       </svg>
     {:else}
-      <svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor" aria-hidden="true">
+      <svg viewBox="0 0 24 24" class="size-[60%]" fill="currentColor" aria-hidden="true">
         <path
           d="M9.5 22c-2.6 0-3.8-2.1-3.6-4.6.2-2.6 1.5-4.4 1.6-6.6.1-1.9 1.2-3.3 3-3.3 2.1 0 3.2 1.7 3 4.1-.2 2.5-1.3 4.6-1.3 6.8 0 2.2-.4 3.6-2.7 3.6z"
         />
@@ -125,7 +124,8 @@
       />
     </div>
     {#if role}{@render icon(role)}{/if}
-    <MarkerBadge marker={seat.marker} class={MARKER_SIZES[size]} />
+    <!-- A bot's marker on top of its face, top left (the mano / pie icon is elsewhere). -->
+    <MarkerBadge marker={seat.marker} class="-top-1 -left-1 size-[34%]" />
   </button>
   <div
     class="flex max-w-36 items-center gap-1 truncate rounded-full bg-slate-950/70 px-2 py-0.5 text-xs font-semibold text-white shadow"

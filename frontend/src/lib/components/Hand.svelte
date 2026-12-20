@@ -2,6 +2,7 @@
   import type { CardModel } from "$lib/api/client";
   import { cardName, type Suit } from "$lib/cards";
   import { cardKeys, fanLayout, fanWidth } from "$lib/game";
+  import { cssLength, type Length } from "$lib/view";
   import PlayingCard from "./PlayingCard.svelte";
   import EffectCard from "./party/EffectCard.svelte";
 
@@ -11,8 +12,8 @@
      * The viewer's own hand, played from, is MyHand.
      */
     cards: CardModel[] | number;
-    /** Card width in px. */
-    width: number;
+    /** Card width: px, or a CSS length (the table sizes cards from its room). */
+    width: Length;
     /** Fan the cards out; otherwise they sit closed. */
     open?: boolean;
     label?: string;
@@ -25,13 +26,14 @@
   const keys = $derived(faces ? cardKeys(faces) : null);
   const spread = $derived(open);
   const layout = $derived(fanLayout(n, spread));
-  const height = $derived(width * 1.55);
+  // Every size below is in card widths (--w), so the hand follows a CSS length.
+  const w = $derived(cssLength(width));
 </script>
 
 {#if n > 0}
   <div
     class="hand relative"
-    style="width: {fanWidth(n, spread) * width}px; height: {height + width * 0.25}px"
+    style="--w: {w}; width: calc({fanWidth(n, spread)} * var(--w)); height: calc(1.8 * var(--w))"
     role="group"
     aria-label={label}
     data-open={spread}
@@ -41,8 +43,8 @@
       {@const card = faces?.[i]}
       <div
         class="slot absolute top-0"
-        style="left: {pos.x * width}px; transform: translateY({pos.lift * width +
-          width * 0.12}px) rotate({pos.rotate}deg); z-index: {i}"
+        style="left: calc({pos.x} * var(--w)); transform: translateY(calc({pos.lift +
+          0.12} * var(--w))) rotate({pos.rotate}deg); z-index: {i}"
       >
         {#if card}
           <div
@@ -50,17 +52,21 @@
             role="img"
             aria-label={cardName(card.number, card.suit as Suit)}
           >
-            <EffectCard {card} {width} />
+            <EffectCard {card} width="var(--w)" />
           </div>
         {:else}
-          <PlayingCard faceDown class="shadow-md" style="width: {width}px" />
+          <PlayingCard faceDown class="shadow-md" style="width: var(--w)" />
         {/if}
       </div>
     {/each}
   </div>
 {:else}
   <!-- No cards left (the end of the mano): keep the hand's height, so the table doesn't move. -->
-  <div style="height: {height + width * 0.25}px" aria-hidden="true" data-testid="empty-hand"></div>
+  <div
+    style="--w: {w}; height: calc(1.8 * var(--w))"
+    aria-hidden="true"
+    data-testid="empty-hand"
+  ></div>
 {/if}
 
 <style>

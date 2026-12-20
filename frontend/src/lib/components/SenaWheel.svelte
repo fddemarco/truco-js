@@ -16,10 +16,19 @@
     onSend: (sena: Sena, spot: BodySpot, durationMs: number) => void;
     label?: string;
     class?: string;
+    /** No señas here: the trigger shows its children and opens nothing. */
+    disabled?: boolean;
     children: Snippet;
   }
 
-  let { onMaking, onSend, label = t("touch.senas"), class: cls = "", children }: Props = $props();
+  let {
+    onMaking,
+    onSend,
+    label = t("touch.senas"),
+    class: cls = "",
+    disabled = false,
+    children,
+  }: Props = $props();
 
   const RADIUS = 108;
   const MARGIN = RADIUS + 44;
@@ -33,7 +42,7 @@
   });
 
   function down(e: PointerEvent) {
-    if (e.button > 0) return;
+    if (e.button > 0 || disabled) return;
     e.preventDefault();
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
     // The wheel opens on the trigger, kept inside the screen.
@@ -82,7 +91,8 @@
   tabindex="-1"
   class="cursor-pointer touch-none select-none {cls}"
   aria-label={label}
-  title={t("touch.senasHint")}
+  aria-disabled={disabled || undefined}
+  title={disabled ? undefined : t("touch.senasHint")}
   data-testid="sena-trigger"
   onpointerdown={down}
   onpointermove={move}

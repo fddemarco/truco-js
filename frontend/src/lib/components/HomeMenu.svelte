@@ -14,7 +14,7 @@
 </script>
 
 <section
-  class="hero relative mx-auto max-w-5xl overflow-hidden rounded-2xl px-5 pt-20 pb-8 shadow-xl sm:px-10 lg:aspect-[16/9] lg:p-0"
+  class="hero relative mx-auto max-w-5xl overflow-hidden rounded-2xl px-5 pt-20 pb-8 shadow-xl sm:px-10 lg:flex lg:min-h-[min(36rem,calc(100dvh-6rem))] lg:items-center lg:py-16 lg:pr-0 lg:pl-[14%]"
 >
   <a
     href="/"
@@ -23,9 +23,7 @@
   >
   <ProfileChip />
 
-  <div
-    class="mx-auto flex max-w-md flex-col lg:absolute lg:inset-y-0 lg:left-[14%] lg:w-[40%] lg:justify-center"
-  >
+  <div class="mx-auto flex max-w-md flex-col lg:mx-0 lg:w-[40%]">
     <div class="flex flex-col items-center text-center">
       <img
         src={LOGO}

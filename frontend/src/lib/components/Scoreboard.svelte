@@ -89,7 +89,10 @@
   </span>
 {/snippet}
 
-<div class="plaque flex w-60 flex-col gap-2 rounded-2xl p-3 text-amber-50" data-testid="scoreboard">
+<div
+  class="plaque flex w-full flex-col gap-2 rounded-2xl p-3 text-amber-50"
+  data-testid="scoreboard"
+>
   {#each [0, 1] as team (team)}
     {@const score = view.score[team]}
     {@const players = view.seats.filter((s) => s.team === team)}
