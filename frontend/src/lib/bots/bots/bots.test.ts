@@ -404,3 +404,30 @@ describe("locks", () => {
     expect(act(plain, lost)).toBe(A.QUIERO);
   });
 });
+
+describe("trap (note 0066)", () => {
+  const trap = (params: Record<string, number> = {}) =>
+    build({ family: "trap", params: { base: '{"family":"smart"}', ...params } });
+
+  /** Seat 0 wins the first ronda, loses the second; seat 1 leads the last with a truco. */
+  function lastRonda(mine: number): Duel {
+    const d = deal([c(12, "oro"), c(4, "copa"), mine, c(11, "copa"), c(6, "oro"), c(5, "copa")]);
+    for (const a of [c(12, "oro"), c(11, "copa"), c(4, "copa"), c(6, "oro"), A.TRUCO]) {
+      d.apply(a);
+    }
+    return d;
+  }
+
+  it("raises a last-ronda truco with a 2 or better before the rival's card is seen", () => {
+    expect(act(trap(), lastRonda(c(2, "espada")))).toBe(A.RETRUCO);
+    expect(act(trap(), lastRonda(c(1, "espada")))).toBe(A.RETRUCO);
+  });
+
+  it("leaves weaker cards to the base", () => {
+    const d = lastRonda(c(10, "basto"));
+    expect(act(trap(), d)).toBe(act(build({ family: "smart" }), d));
+    expect(act(trap({ raise: 0 }), lastRonda(c(1, "espada")))).toBe(
+      act(build({ family: "smart" }), lastRonda(c(1, "espada"))),
+    );
+  });
+});
