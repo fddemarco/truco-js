@@ -821,7 +821,7 @@
      answers, the hand, the prompt). Panels slide over it; every one is always there. -->
 {#snippet phoneTable()}
   <div
-    class="scene phone fixed inset-0 z-50 flex flex-col overflow-hidden select-none"
+    class="scene phone fixed inset-0 z-50 flex flex-col overflow-clip select-none"
     data-testid="scene"
     data-layout="mobile"
     data-cols={cols}
@@ -1099,7 +1099,7 @@
      Every part keeps its place; sizes come from the window (see .scene.desk). -->
 {#snippet deskTable()}
   <div
-    class="scene desk fixed inset-0 z-50 grid overflow-hidden"
+    class="scene desk fixed inset-0 z-50 grid overflow-clip"
     data-testid="scene"
     data-layout="desktop"
     data-cols={cols}
@@ -1339,6 +1339,9 @@
    * clamp() over the viewport (the scene always fills it), and the parts use them. The table's
    * own size class (data-cols: players along one side) narrows the felt for fewer players.
    */
+  /* The scene clips (never `hidden`): the camera's turn can push the felt past the window's
+     edge, and a hidden overflow can still be scrolled, by focus or scrollIntoView (the end of
+     the partido's panel did), which slid the whole table sideways. */
   .scene.desk {
     grid-template-columns: clamp(13rem, 19dvw, 16rem) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) auto;
