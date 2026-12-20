@@ -24,6 +24,9 @@ request and add a line to the [decision log](#decision-log).
    everything that is only there to teach the keys.
 6. **Game terms stay in Spanish.** Mano, envido, truco, quiero, señas, pica-pica... stay in
    Spanish in every language, in buttons and help text too.
+7. **A wide window shows a room, not more felt.** The felt is as big as what is on it.
+   Whatever room is left over is scenery (a floor that fades into a void), never empty
+   green. See [Scenery](#scenery).
 
 ## Layers
 
@@ -40,13 +43,9 @@ one above it.
 
 Rules:
 
-- **A table on a floor (computer), a felt that fills the screen (phone).** On a computer the
-  felt is a table around the play area: under the players across, the played cards and the
-  viewer's side, narrower with fewer players (1 v 1, 2 v 2). Around it is the floor, a dark
-  wooden floor that fades into a void at the window's edges, so a wide window shows a room
-  rather than empty green. The hand and the controls sit on the floor. On a phone the felt
-  fills the screen, under the controls too. Either way the controls never take room from
-  the felt: they float over it.
+- **The floor and the felt are both board.** The floor, the felt and everything on them
+  are in the board layer; the controls float over them and never take room from the felt.
+  What goes on the floor and what goes on the felt is in [Scenery](#scenery).
 - **The play area fills the room, and everything in it grows with it.** On a computer the
   players and their cards sit in one play area that takes the room the controls leave, in
   sane proportions (no wider than 1.8 times its height, no taller than its width over 1.2).
@@ -62,6 +61,39 @@ Rules:
   you can click or hover catch it (`.hit`). A new control inside the layer needs `.hit`.
 - **A new element goes into one of these layers.** Don't use a z-index between layers to
   win a stacking fight. If an element needs a new layer, add it to the table above.
+
+## Scenery
+
+What the board looks like around the game. The rules, by device:
+
+| Device   | Felt                                                                                                                                               | Around it                                                                              |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Computer | a table, bounded to the play area: the players across, the played cards and the viewer's side, with a short rim (2rem across, 0.75rem up and down) | the floor: dark walnut boards that fade into a void (near black) at the window's edges |
+| Phone    | fills the screen, under the bars and the dock too                                                                                                  | nothing: a phone's screen is about as wide as the table, so a floor only wastes room   |
+
+Rules:
+
+- **The felt holds the game, and only the game.** Players, their hand backs, the played
+  cards, the mazo and cards in flight go on the felt. The viewer's hand, the controls, the
+  rail and the dock sit on the floor (computer) or float over the felt's edge (phone).
+- **The felt's size comes from the players, never from the window.** It wraps the play area
+  (`.camera`), which grows with the window in the proportions under
+  [Layers](#layers). Fewer players along a side make it narrower (`--side` by `data-cols`:
+  0% at 3 v 3, 8% at 2 v 2, 22% at 1 v 1), so a 1 v 1 on a wide screen is a small table on
+  a big floor, not a stretched felt.
+- **The floor is one layered background on `.scene.desk`,** from the top: a radial void
+  (`ellipse 75% 70% at 50% 42%`, clear to 30%, `rgb(6 3 1 / 0.92)` at the edge), a 50%
+  darkening, the wood pattern (`/ui/wood.svg`, 34rem tiles, the grain of the table's own
+  rim, itself an SVG of ring stripes bent by `feTurbulence` noise, no raster), and
+  `#2a1d14` under it all. It is pure CSS, and static: no animation, no blur, no parallax, so it
+  costs nothing per frame.
+- **The floor stays dark and quiet.** The void keeps the eye on the felt: the brightest
+  thing on screen is the table, never the scenery. Don't add props, logos, light sources or
+  texture to the floor that compete with the cards. Any new scenery (walls, a lamp, a room)
+  goes on `.scene.desk` under the void, in the board layer, and must pass the same test.
+- **Controls on the floor read on dark wood.** A control that sits off the felt uses
+  `.table-panel` / `.table-glass` or its own dark backing; don't rely on the felt's green
+  behind it.
 
 ## Layout
 
@@ -90,17 +122,18 @@ Rules:
 
 ## Colour
 
-| Use            | Colours                                                                                                              | Never                     |
-| -------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| Teams          | indigo (team 0), rose (team 1): seat rings, score dots, ronda pips                                                   | on moves or anything else |
-| Envido family  | sky                                                                                                                  |                           |
-| Truco ladder   | amber                                                                                                                |                           |
-| Quiero         | violet                                                                                                               | green ("go")              |
-| No quiero      | teal                                                                                                                 | red ("stop")              |
-| The mazo       | slate, as an icon                                                                                                    | a darker "give up" shade  |
-| Mano kind icon | Redonda (arrows going round) neutral, Pica-pica (two arrows meeting) amber, so a duelo stands out; the name on hover |                           |
-| Prompt         | emerald (your move), amber (answer), slate (wait), indigo (result)                                                   |                           |
-| Ronda results  | win blue check, loss red cross, parda grey equals (tutorial)                                                         |                           |
+| Use            | Colours                                                                                                              | Never                                     |
+| -------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| Teams          | indigo (team 0), rose (team 1): seat rings, score dots, ronda pips                                                   | on moves or anything else                 |
+| Envido family  | sky                                                                                                                  |                                           |
+| Truco ladder   | amber                                                                                                                |                                           |
+| Quiero         | violet                                                                                                               | green ("go")                              |
+| No quiero      | teal                                                                                                                 | red ("stop")                              |
+| The mazo       | slate, as an icon                                                                                                    | a darker "give up" shade                  |
+| Mano kind icon | Redonda (arrows going round) neutral, Pica-pica (two arrows meeting) amber, so a duelo stands out; the name on hover |                                           |
+| Floor          | dark walnut (`wood.svg`, darkened by half) fading to near black (`rgb(6 3 1)`) at the edges                          | green, or anything brighter than the felt |
+| Prompt         | emerald (your move), amber (answer), slate (wait), indigo (result)                                                   |                                           |
+| Ronda results  | win blue check, loss red cross, parda grey equals (tutorial)                                                         |                                           |
 
 Every move button has the same weight: a 500→600 gradient, an 800 edge and white text. Amber
 gets its own darkest text, at the same contrast. A disabled move loses its colour (greyscale,
@@ -196,6 +229,8 @@ the bottom right on a computer and along the bottom on a phone:
 ## Checklist for a UI change
 
 - [ ] Does the board still get the whole window, with every control in the controls layer?
+- [ ] On a computer, is the felt still only as big as the play area, with the floor around
+      it, in 1 v 1, 2 v 2 and 3 v 3? Is the felt still the brightest thing on screen?
 - [ ] Does every control keep its place in every state (greyed out, not gone)?
 - [ ] Are the colours from the table above, with team colours only on teams?
 - [ ] Does it work the same by mouse, finger and key?
