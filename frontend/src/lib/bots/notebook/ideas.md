@@ -56,3 +56,5 @@ Each says what it changes, why we expect it to help, and how we'd see it.
 - [ ] P1 Measure the lock-cards bot's exploitability (note 0065) before promoting it: a hunter needs a faster solver (cache solves per information set, or train against the champion and apply the overlay only at eval).
 - [ ] P2 Card choice by expectation over the rival hands that fit, weighted by what the rival sang, instead of minimax: note 0065's loss to trampero.
 - [ ] P2 Exploit the said tanto earlier: with 3 rival cards hidden, sampling only hands that fit the tanto said (as pimc does) and solving them would extend the solver to the first ronda after an envido.
+- [ ] P1 Close the last-ronda leak in training (note 0066): add `trap-champ` (raises a ronda-3 truco with a 2 or better) to the RL pool, or give the net the rival's raise as a feature for the ronda-3 answer, then check the champion no longer loses head to head to it.
+- [ ] P2 Keep playing the champion by hand (`pnpm lab human new <slug>`) and review each partido: a person finds leaks a hunter's win rate doesn't name. Fit a sparring bot to the logged moves once there are about 15 partidos.

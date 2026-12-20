@@ -8,6 +8,7 @@ import "./rl.ts";
 import "./styles.ts";
 import "./locks.ts";
 import "./sparring.ts";
+import "./trap.ts";
 
 export { build, families, type Bot, type BotSpec, type Params } from "./bot.ts";
 export { Observation, observe } from "./obs.ts";
