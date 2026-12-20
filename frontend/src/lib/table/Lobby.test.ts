@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GameView } from "$lib/api/client";
 import { CHARACTERS } from "$lib/avatar/avatar";
 import Lobby from "./Lobby.svelte";
@@ -26,6 +26,7 @@ const props = (view: GameView, over: Record<string, unknown> = {}) => ({
   mySeats: [],
   isHost: false,
   url: "http://x/play/g1",
+  gameName: "truco",
   onJoin: vi.fn(),
   onReset: vi.fn(),
   ...over,
@@ -67,5 +68,62 @@ describe("Lobby", () => {
     const view = lobby([{ joined: true }, {}]);
     render(Lobby, props(view, { seatNote: (seat: number) => (seat ? "Los Teros" : null) }));
     expect(screen.getByText(/Los Teros ·/)).toBeTruthy();
+  });
+
+  describe("sharing the link", () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    it("opens the system's share sheet with the invite and the link", async () => {
+      const share = vi.fn().mockResolvedValue(undefined);
+      vi.stubGlobal("navigator", { ...navigator, share });
+      render(Lobby, props(lobby([{ joined: true }, {}])));
+      await fireEvent.click(screen.getByRole("button", { name: "Compartir" }));
+      expect(share).toHaveBeenCalledWith({
+        text: "¡Sumate a mi partida de truco!",
+        url: "http://x/play/g1",
+      });
+    });
+
+    it("copies the link when the share sheet fails, not when it is closed", async () => {
+      const writeText = vi.fn().mockResolvedValue(undefined);
+      const share = vi
+        .fn()
+        .mockRejectedValueOnce(new DOMException("closed", "AbortError"))
+        .mockRejectedValueOnce(new DOMException("denied", "NotAllowedError"));
+      vi.stubGlobal("navigator", { ...navigator, share, clipboard: { writeText } });
+      render(Lobby, props(lobby([{ joined: true }, {}])));
+      const button = screen.getByRole("button", { name: "Compartir" });
+      await fireEvent.click(button);
+      expect(writeText).not.toHaveBeenCalled();
+      await fireEvent.click(button);
+      expect(writeText).toHaveBeenCalledWith("http://x/play/g1");
+      expect(await screen.findByText("¡Copiado!")).toBeTruthy();
+    });
+
+    it("links to WhatsApp and Telegram where there is no share sheet", () => {
+      vi.stubGlobal("navigator", { ...navigator, share: undefined });
+      render(Lobby, props(lobby([{ joined: true }, {}])));
+      expect(screen.queryByRole("button", { name: "Compartir" })).toBeNull();
+      const text = encodeURIComponent("¡Sumate a mi partida de truco! http://x/play/g1");
+      expect(screen.getByRole("link", { name: "WhatsApp" }).getAttribute("href")).toBe(
+        `https://wa.me/?text=${text}`,
+      );
+      expect(screen.getByRole("link", { name: "Telegram" }).getAttribute("href")).toContain(
+        "https://t.me/share/url?url=http%3A%2F%2Fx%2Fplay%2Fg1",
+      );
+    });
+
+    it("names the game in the invite", async () => {
+      const share = vi.fn().mockResolvedValue(undefined);
+      vi.stubGlobal("navigator", { ...navigator, share });
+      render(Lobby, props(lobby([{ joined: true }, {}]), { gameName: "escoba de 15" }));
+      await fireEvent.click(screen.getByRole("button", { name: "Compartir" }));
+      expect(share.mock.calls[0][0].text).toBe("¡Sumate a mi partida de escoba de 15!");
+    });
+
+    it("hides the invite once the game has started", () => {
+      render(Lobby, props(lobby([{ joined: true }, {}], true)));
+      expect(screen.queryByRole("button", { name: /Copiar enlace/ })).toBeNull();
+    });
   });
 });

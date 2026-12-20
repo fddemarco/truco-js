@@ -24,7 +24,7 @@
   });
 </script>
 
-<TableShell {game}>
+<TableShell {game} gameName="escoba de 15">
   {#snippet table(view)}
     <EscobaTable
       {view}

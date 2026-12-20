@@ -15,10 +15,13 @@
   // multiplayer and the hot-seat curtain. `table` draws the game once it has started.
   let {
     game,
+    gameName,
     table,
     seatNote,
   }: {
     game: TableSession<V, B>;
+    /** The game's name, as the invite to the table says it. */
+    gameName: string;
     table: Snippet<[V]>;
     seatNote?: (seat: number) => string | null;
   } = $props();
@@ -81,6 +84,7 @@
       mySeats={game.mySeats}
       isHost={game.host !== null}
       url={page.url.href}
+      {gameName}
       bind:name={joinName}
       onJoin={(s) => game.join(s, joinName, profile.character)}
       onReset={(s) => game.resetSeat(s)}

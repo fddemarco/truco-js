@@ -6,12 +6,14 @@
   import { access, setAccess } from "$lib/access.svelte";
   import { api } from "$lib/api/client";
   import AccessGate from "$lib/components/AccessGate.svelte";
+  import ScreenButton from "$lib/components/ScreenButton.svelte";
   import WelcomeDialog from "$lib/components/WelcomeDialog.svelte";
   import { installReport } from "$lib/table/debugReport";
   import { installGlobalHandlers, log } from "$lib/log";
   import { LOGO } from "$lib/cards";
   import { i18n, t } from "$lib/i18n.svelte";
   import { profile } from "$lib/profile.svelte";
+  import { watchScreen } from "$lib/screen.svelte";
   import { off } from "$lib/view";
   import "../app.css";
 
@@ -29,6 +31,9 @@
   onMount(() => {
     installGlobalHandlers();
     installReport();
+    // Full screen and installing on phones (lib/screen.svelte.ts). Chrome offers its install
+    // prompt once, early: listen from the start.
+    const unwatchScreen = watchScreen();
     // The password gate (ACCESS_PASSWORD on the server). If the API can't be reached, the app
     // opens and shows its own errors.
     api.GET("/api/access").then(
@@ -43,7 +48,10 @@
     const start = () => startMusic().then((playing) => playing && stop());
     gestures.forEach((g) => window.addEventListener(g, start));
     start();
-    return stop;
+    return () => {
+      stop();
+      unwatchScreen();
+    };
   });
 
   // Each part of the app has its own music; the volume follows the settings.
@@ -103,6 +111,9 @@
       />
     </a>
     <nav class="flex gap-2" aria-label={t("nav.menu")}>
+      <ScreenButton
+        class="rounded-full bg-white/90 p-2 text-slate-700 shadow ring-1 ring-slate-200 backdrop-blur hover:bg-white hover:text-slate-950"
+      />
       {@render icon(
         "/truco/rules",
         t("nav.rules"),

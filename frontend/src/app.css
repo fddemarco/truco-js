@@ -11,6 +11,14 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
+/*
+ * Light only: phones that darken pages on their own (Chrome's auto dark theme, Samsung
+ * Internet, MIUI) recolour the text but not the background images, which left dark text turned
+ * light on the light banner and pattern. `only light` (with the meta in app.html) opts out.
+ */
+:root {
+  color-scheme: only light;
+}
 /* The page: a cream paper with a faint fileteado pattern (static/ui/pattern.webp, optional). */
 body {
   height: 100%;
@@ -71,10 +79,10 @@ body {
   --color-slate-100: rgb(255 248 230 / 0.08);
   --color-slate-200: rgb(253 230 138 / 0.18);
   --color-slate-300: rgb(253 230 138 / 0.3);
-  --color-slate-400: rgb(254 243 199 / 0.5);
-  --color-slate-500: rgb(254 243 199 / 0.62);
-  --color-slate-600: rgb(254 243 199 / 0.75);
-  --color-slate-700: rgb(254 243 199 / 0.88);
+  --color-slate-400: rgb(254 243 199 / 0.62);
+  --color-slate-500: rgb(254 243 199 / 0.8);
+  --color-slate-600: rgb(254 243 199 / 0.9);
+  --color-slate-700: rgb(254 243 199 / 0.95);
   --color-slate-800: #fef3c7;
   --color-slate-900: #fffbeb;
   --color-slate-950: #fffbeb;

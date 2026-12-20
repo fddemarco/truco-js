@@ -81,6 +81,8 @@ export const es = {
   "game.share": "Compartí este enlace para que se unan:",
   "game.copyLink": "Copiar enlace",
   "game.copied": "¡Copiado!",
+  "game.invite": "¡Sumate a mi partida de {game}!",
+  "game.shareInvite": "Compartir",
   "game.seatOpen": "Libre",
   "game.online": "Conectado",
   "game.away": "Ausente",
@@ -748,6 +750,14 @@ export const es = {
   "escoba.won": "¡Partida para {name}!",
   "escoba.again": "Otra partida",
   "escoba.games": "Volver a los juegos",
+  "screen.fullscreen": "Pantalla completa",
+  "screen.exitFullscreen": "Salir de pantalla completa",
+  "screen.installTitle": "Instalá el juego",
+  "screen.installHint":
+    "Abrilo desde su ícono, a pantalla completa y sin las barras del navegador.",
+  "screen.installIos": "Tocá Compartir y después «Agregar a inicio».",
+  "screen.install": "Instalar",
+  "screen.notNow": "Ahora no",
 };
 
 export type MessageKey = keyof typeof es;

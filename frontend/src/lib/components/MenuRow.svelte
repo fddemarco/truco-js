@@ -37,11 +37,11 @@
   {/if}
   <span class="min-w-0 flex-1">
     <span class="block font-semibold text-slate-900">{title}</span>
-    {#if hint}<span class="block text-sm text-slate-500">{hint}</span>{/if}
+    {#if hint}<span class="block text-sm text-slate-600">{hint}</span>{/if}
   </span>
   {#if soon}
     <span
-      class="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-500"
+      class="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600"
       >{t("menu.soon")}</span
     >
   {:else}
@@ -53,7 +53,7 @@
 {/snippet}
 
 {#if soon}
-  <div class="{base} cursor-default opacity-70" aria-disabled="true">{@render body()}</div>
+  <div class="{base} cursor-default opacity-80" aria-disabled="true">{@render body()}</div>
 {:else if href}
   <a {href} class="{base} hover:bg-slate-50">{@render body()}</a>
 {:else}

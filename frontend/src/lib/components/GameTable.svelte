@@ -40,11 +40,13 @@
     tableColumns,
   } from "$lib/game";
   import { t } from "$lib/i18n.svelte";
+  import { ICONS } from "$lib/icons";
   import { downloadReport } from "$lib/table/debugReport";
   import { senaMove, senasInGame } from "$lib/inputs";
   import { actionForKey, commandForCode, keyLabel, senaForCode } from "$lib/keys";
   import { playedCardSize } from "$lib/playedCards";
   import { bindings, profile, updateProfile } from "$lib/profile.svelte";
+  import { appScreen, toggleFullscreen } from "$lib/screen.svelte";
   import { SenaDisplay } from "$lib/senas/timing";
   import { off } from "$lib/view";
   import ActionPanel from "./ActionPanel.svelte";
@@ -434,7 +436,14 @@
         icon: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/>',
         run: () => void downloadReport(),
       },
-    ].filter((item) => mobile || !item.phoneOnly),
+      // Phones have no full screen of their own (lib/screen.svelte.ts); computers use theirs.
+      {
+        label: t(appScreen.fullscreen ? "screen.exitFullscreen" : "screen.fullscreen"),
+        icon: ICONS[appScreen.fullscreen ? "shrink" : "expand"],
+        hidden: !appScreen.canFullscreen,
+        run: () => void toggleFullscreen(),
+      },
+    ].filter((item) => (mobile || !item.phoneOnly) && !item.hidden),
   );
 
   function playCard(card: CardModel) {

@@ -7,10 +7,13 @@
 // static/ui/bot.svg                  robot badge for bot seats
 // static/ui/stats/<key>.svg          medallions for the end-of-partido facts (app/games/stats.py)
 // static/favicon.svg, static/logo.svg, static/ui/wood.svg
+// static/icons/icon-*.png, static/apple-touch-icon.png   the installed app's icons
+//                                    (static/manifest.webmanifest lists them)
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import sharp from "sharp";
 
 const STATIC = join(dirname(fileURLToPath(import.meta.url)), "..", "static");
 
@@ -131,6 +134,25 @@ function favicon() {
     `<rect x="12" y="2" width="40" height="60" rx="5" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/>
 ${symbol("espada", 32, 32, 0.5)}`,
     { width: 64, height: 64, viewBox: "0 0 64 64" },
+  );
+}
+
+// The installed app's icon: two cards fanned on the table's felt, the ancho de espadas in front.
+// The felt fills the square (`full`: a maskable icon, and iOS rounds the corners itself) or a
+// rounded tile (the plain icon). The cards stay inside the middle 80% circle that a maskable
+// icon keeps whatever shape the phone cuts.
+function appIcon({ full }) {
+  const tile = full
+    ? `<rect width="100" height="100" fill="url(#felt)"/>`
+    : `<rect width="100" height="100" rx="22" fill="url(#felt)"/>`;
+  const back = (rot, suit) =>
+    `<g transform="rotate(${rot} 50 78)"><rect x="33" y="22" width="34" height="51" rx="4" fill="${PAPER}" stroke="${INK}" stroke-width="2"/>${symbol(suit, 50, 47.5, 0.4)}</g>`;
+  return svg(
+    "Truco",
+    `<defs><radialGradient id="felt" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#2a7a44"/><stop offset="1" stop-color="#12482a"/></radialGradient></defs>
+${tile}
+<g transform="translate(-1 4)">${back(-14, "basto")}${back(10, "espada")}</g>`,
+    { width: 100, height: 100, viewBox: "0 0 100 100" },
   );
 }
 
@@ -301,4 +323,20 @@ for (const key of Object.keys(STAT_GLYPHS)) write(`ui/stats/${key}.svg`, medalli
 write("favicon.svg", favicon());
 write("logo.svg", logo());
 write("ui/wood.svg", wood());
-console.log("wrote suit icons, fósforo, bot, markers, stat medallions, favicon, logo and wood");
+
+async function png(path, content, size) {
+  const full = join(STATIC, path);
+  mkdirSync(dirname(full), { recursive: true });
+  await sharp(Buffer.from(content), { density: (72 * size) / 100 })
+    .resize(size, size)
+    .png({ compressionLevel: 9 })
+    .toFile(full);
+}
+await png("icons/icon-192.png", appIcon({ full: false }), 192);
+await png("icons/icon-512.png", appIcon({ full: false }), 512);
+await png("icons/icon-maskable-192.png", appIcon({ full: true }), 192);
+await png("icons/icon-maskable-512.png", appIcon({ full: true }), 512);
+await png("apple-touch-icon.png", appIcon({ full: true }), 180);
+console.log(
+  "wrote suit icons, fósforo, bot, markers, stat medallions, favicon, logo, wood and app icons",
+);
