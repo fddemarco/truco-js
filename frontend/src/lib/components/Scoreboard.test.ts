@@ -27,9 +27,12 @@ const view = {
 describe("Scoreboard", () => {
   it("says whether the mano is a redonda or a duelo de pica-pica", async () => {
     const { rerender } = render(Scoreboard, { view, myTeam: 0, nameOf: (s: number) => `P${s}` });
-    expect(screen.getByTestId("hand-kind").textContent).toBe("Redonda");
+    // An icon, named for screen readers and on hover.
+    const kind = () => screen.getByTestId("hand-kind").querySelector("svg")!;
+    expect(kind().getAttribute("aria-label")).toBe("Redonda");
+    expect(kind().querySelector("title")?.textContent).toBe("Redonda");
     await rerender({ view: { ...view, hand_kind: "pica_pica", hand_number: 4 } });
-    expect(screen.getByTestId("hand-kind").textContent).toBe("Pica-pica");
+    expect(kind().getAttribute("aria-label")).toBe("Pica-pica");
     expect(screen.getByText(/Mano 4/)).toBeTruthy();
   });
 

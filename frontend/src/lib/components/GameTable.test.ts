@@ -573,7 +573,7 @@ describe("GameTable", () => {
     );
     const hint = screen.getByTestId("prompt");
     expect(hint.dataset.tone).toBe("answer");
-    expect(hint.textContent).toContain("P1 cantó Truco");
+    expect(hint.textContent).toContain("P1: Truco. ¿Querés?"); // short and direct
     // The scoreboard marks how the truco and the envido stand, and the rondas won.
     expect(screen.getByTestId("marker-truco").dataset.state).toBe("sung");
     expect(screen.getByTestId("marker-envido").dataset.state).toBe("sung");
@@ -836,6 +836,19 @@ describe("GameTable, keys and help", () => {
     expect(bar().hasAttribute("data-off")).toBe(false);
   });
 
+  it("keeps the players and cards in one play area, whatever the format", () => {
+    setup(makeView());
+    const area = screen.getByTestId("play-area");
+    expect(screen.getByTestId("board").contains(area)).toBe(true);
+    expect(area.querySelector('[data-testid="seat-0"]')).toBeTruthy();
+    expect(area.querySelector(".stacks")).toBeTruthy();
+  });
+
+  it("keeps no room for the controls of a spectator, who has none", () => {
+    setup(makeView({ me: null, my_cards: [], actions: [] }));
+    expect(screen.getByTestId("scene").style.getPropertyValue("--hud-bottom")).toBe("0px");
+  });
+
   it("lays the board under the controls, each in its own layer", () => {
     setup(makeView());
     const board = screen.getByTestId("board");
@@ -898,6 +911,12 @@ describe("GameTable on a phone", () => {
     expect(screen.getByTestId("phone-score-1").textContent).toBe("7");
     expect(screen.getByTestId("slot-call").textContent).toContain("Quiero");
     expect(screen.getByTestId("my-cards")).toBeTruthy();
+  });
+
+  it("gives a spectator no hand and no moves, and no room for them", () => {
+    setup(makeView({ me: null, my_cards: [], actions: [] }), mobile);
+    expect(screen.getByTestId("my-hand").classList.contains("hidden")).toBe(true);
+    expect(screen.getByTestId("actions").parentElement!.classList.contains("hidden")).toBe(true);
   });
 
   it("lays the board under the bars and the dock, each in its own layer", () => {

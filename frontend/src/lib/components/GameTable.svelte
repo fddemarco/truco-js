@@ -28,7 +28,6 @@
   import {
     ACTION_LABELS,
     across,
-    HAND_KINDS,
     bestSaid,
     canPlay,
     cardKeys,
@@ -51,6 +50,7 @@
   import { off } from "$lib/view";
   import ActionPanel from "./ActionPanel.svelte";
   import Hand from "./Hand.svelte";
+  import HandKindIcon from "./HandKindIcon.svelte";
   import MyHand from "./MyHand.svelte";
   import GameOver from "./GameOver.svelte";
   import GameSettings, { type GameSettingsTab } from "./GameSettings.svelte";
@@ -234,7 +234,7 @@
     return col > (cols - 1) / 2 ? "left" : "right";
   }
 
-  // Señas are only seen face to face: the player across in focus (14.4). Spectators see all.
+  // Señas are only seen face to face: the player across in focus (14.4). Spectators see none (the server sends them no card information).
   // The viewer's own face shows the seña while its key is held, not the server's copy, which
   // only arrives on release and would replay it.
   // Each seña seen stays up at least the player's seña time (Ajustes > Velocidad).
@@ -1020,11 +1020,11 @@
         <div class="relative flex flex-col items-center gap-1 pt-1">
           <div class="flex min-h-5 items-center gap-1.5 text-[0.65rem] font-bold">
             <span
-              class="rounded-full px-2 py-0.5 {view.hand_kind === 'pica_pica'
+              class="flex items-center rounded-full px-2 py-0.5 {view.hand_kind === 'pica_pica'
                 ? 'bg-amber-300/90 text-amber-950'
                 : 'bg-white/15 text-white/85'}"
               data-testid="phone-hand-kind"
-              {...off(!view.hand_kind)}>{HAND_KINDS[view.hand_kind ?? ""] ?? ""}</span
+              {...off(!view.hand_kind)}><HandKindIcon kind={view.hand_kind ?? "redonda"} /></span
             >
             {#each table.rondas as r, i (i)}
               <span
@@ -1062,7 +1062,8 @@
         class="dock hit mt-auto flex flex-col items-center gap-1.5 px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
         bind:clientHeight={hudBottom}
       >
-        <div data-testid="my-hand" {...off(view.me === null)}>
+        <!-- a spectator has no hand and no moves: they take no room at all -->
+        <div data-testid="my-hand" class:hidden={view.me === null}>
           <MyHand
             cards={view.my_cards}
             width="var(--hand)"
@@ -1074,7 +1075,7 @@
         <div class="flex min-h-6 max-w-full items-center">
           {@render promptLine("py-1 text-[0.7rem] leading-snug font-semibold")}
         </div>
-        <div class="w-full" {...off(view.me === null)}>
+        <div class="w-full" class:hidden={view.me === null}>
           <ActionPanel
             actions={panelMoves}
             {onAct}
@@ -1144,104 +1145,106 @@
     data-testid="scene"
     data-layout="desktop"
     data-cols={cols}
-    style="--pace: {pace}; --hud-left: {hudLeft}px; --hud-bottom: {hudBottom}px"
+    style="--pace: {pace}; --hud-left: {hudLeft}px; --hud-bottom: {view.me === null
+      ? 0
+      : hudBottom}px"
   >
     <!-- the board -->
     <section
       class="stage layer layer-board [perspective:1100px] [perspective-origin:50%_0%]"
       data-testid="board"
     >
-      <!-- The camera pans to the player across in focus. -->
-      <div
-        bind:this={camera}
-        class="camera relative grid size-full grid-rows-[auto_minmax(0,1fr)_auto]"
-        style="--pan: {(cols - 1) / 2 - focusIndex}"
-        data-focus={focus}
-      >
-        <!-- the felt: the whole window, under the controls too -->
+      <!-- the felt: the whole window, under the controls too -->
+      <div class="felt absolute inset-2 rounded-[3rem]"></div>
+      <!-- The play area: the players and their cards, centered in the room the controls leave,
+           never bigger than --play-w × --play-h. The camera pans it to the player across in
+           focus. -->
+      <div class="play">
         <div
-          class="felt absolute inset-y-2 inset-x-[calc(var(--edge)-1.5rem)] rounded-[3rem]"
-        ></div>
-        <!-- the players across, at the far edge -->
-        <div class="relative grid pt-2 pr-[var(--edge)] pl-[var(--edge-left)]" style={gridCols}>
-          {#each far as top, col (col)}
-            {#if top === null}<div></div>{:else}
-              {@const ts = view.seats[top]}
-              <div class="flex min-w-0 justify-center">
-                <div class="relative flex flex-col items-center gap-1" data-testid="seat-{top}">
-                  {@render bubble(top, "over")}
-                  {@render seatBadge(
-                    top,
-                    top === focus ? "focus" : "dim",
-                    top === focus ? "lg" : "md",
-                    () => look(top),
-                  )}
-                  {@render gaze(top)}
-                  <div class="flex items-start gap-1">
-                    <Hand
-                      cards={ts.cards_left}
-                      width="var(--back-far)"
-                      label={t("game.handOf", { name: ts.name })}
-                    />
-                    {#each ts.shown as c, i (cardKeys(ts.shown)[i])}
-                      <PlayingCard
-                        number={c.number}
-                        suit={c.suit as Suit}
-                        class="w-[var(--back-far)]"
+          bind:this={camera}
+          class="camera relative grid grid-rows-[auto_minmax(0,1fr)_auto]"
+          style="--pan: {(cols - 1) / 2 - focusIndex}"
+          data-testid="play-area"
+          data-focus={focus}
+        >
+          <!-- the players across, at the far edge -->
+          <div class="relative grid px-[var(--side)] pt-2" style={gridCols}>
+            {#each far as top, col (col)}
+              {#if top === null}<div></div>{:else}
+                {@const ts = view.seats[top]}
+                <div class="flex min-w-0 justify-center">
+                  <div class="relative flex flex-col items-center gap-1" data-testid="seat-{top}">
+                    {@render bubble(top, "over")}
+                    {@render seatBadge(
+                      top,
+                      top === focus ? "focus" : "dim",
+                      top === focus ? "lg" : "md",
+                      () => look(top),
+                    )}
+                    {@render gaze(top)}
+                    <div class="flex items-start gap-1">
+                      <Hand
+                        cards={ts.cards_left}
+                        width="var(--back-far)"
+                        label={t("game.handOf", { name: ts.name })}
                       />
-                    {/each}
+                      {#each ts.shown as c, i (cardKeys(ts.shown)[i])}
+                        <PlayingCard
+                          number={c.number}
+                          suit={c.suit as Suit}
+                          class="w-[var(--back-far)]"
+                        />
+                      {/each}
+                    </div>
                   </div>
                 </div>
-              </div>
-            {/if}
-          {/each}
-        </div>
-
-        <!-- the played cards, each stack in front of its player -->
-        <div class="relative min-h-0 py-2 pr-[var(--edge)] pl-[var(--edge-left)]">
-          <div
-            class="stacks relative grid size-full py-3"
-            style="{gridCols}; --card: {played.card}px; --shift: {played.shift}px"
-            bind:clientWidth={stacksWidth}
-            bind:clientHeight={stacksHeight}
-          >
-            {@render piles()}
+              {/if}
+            {/each}
           </div>
-        </div>
 
-        <!-- the viewer's side, at the near edge (a mirror of the far one), clear of the dock -->
-        <div
-          class="relative grid pt-4 pr-[var(--edge)] pb-[var(--hud-bottom)] pl-[var(--edge-left)]"
-          style={gridCols}
-        >
-          {#each near as bottom, col (col)}
-            {#if bottom === null}<div></div>{:else}
-              {@const bs = view.seats[bottom]}
-              <div class="flex min-w-0 justify-center">
-                <div
-                  class="relative flex flex-col items-center justify-start gap-1"
-                  data-testid="seat-{bottom}"
-                >
-                  {@render bubble(bottom, "above")}
-                  {#if bottom !== viewer}
-                    <Hand
-                      cards={bs.cards_left}
-                      width="var(--back-near)"
-                      label={t("game.handOf", { name: bs.name })}
-                    />
-                  {/if}
-                  {@render seatBadge(
-                    bottom,
-                    bottom === viewer && view.me !== null ? "focus" : "dim",
-                    "md",
-                  )}
+          <!-- the played cards, each stack in front of its player -->
+          <div class="relative min-h-0 px-[var(--side)] py-2">
+            <div
+              class="stacks relative grid size-full py-3"
+              style="{gridCols}; --card: {played.card}px; --shift: {played.shift}px"
+              bind:clientWidth={stacksWidth}
+              bind:clientHeight={stacksHeight}
+            >
+              {@render piles()}
+            </div>
+          </div>
+
+          <!-- the viewer's side, at the near edge (a mirror of the far one), clear of the dock -->
+          <div class="relative grid px-[var(--side)] pt-4 pb-2" style={gridCols}>
+            {#each near as bottom, col (col)}
+              {#if bottom === null}<div></div>{:else}
+                {@const bs = view.seats[bottom]}
+                <div class="flex min-w-0 justify-center">
+                  <div
+                    class="relative flex flex-col items-center justify-start gap-1"
+                    data-testid="seat-{bottom}"
+                  >
+                    {@render bubble(bottom, "above")}
+                    {#if bottom !== viewer}
+                      <Hand
+                        cards={bs.cards_left}
+                        width="var(--back-near)"
+                        label={t("game.handOf", { name: bs.name })}
+                      />
+                    {/if}
+                    {@render seatBadge(
+                      bottom,
+                      bottom === viewer && view.me !== null ? "focus" : "dim",
+                      "md",
+                    )}
+                  </div>
                 </div>
-              </div>
-            {/if}
-          {/each}
-        </div>
+              {/if}
+            {/each}
+          </div>
 
-        {@render travels()}
+          {@render travels()}
+        </div>
       </div>
 
       <!-- between manos: the countdown to the deal -->
@@ -1441,15 +1444,28 @@
     --mazo: clamp(2rem, 6dvh, 2.75rem);
     --travel: clamp(1.75rem, 5dvh, 2.25rem);
     --side: 0%;
-    --edge: max(3rem, var(--side));
-    /* The players and their cards start right of the rail; the felt runs under it. */
-    --edge-left: max(var(--edge), var(--hud-left, 0px) + 1rem);
+    /* The play area's largest size, the same for every format: fewer players get narrower
+       columns inside it (--side), not a size of their own. */
+    --play-w: 56rem;
+    --play-h: 38rem;
   }
   .scene.desk[data-cols="2"] {
     --side: 8%;
   }
   .scene.desk[data-cols="1"] {
     --side: 22%;
+  }
+  /* The room the controls leave (right of the rail, above the dock), with the play area in
+     its middle. The felt runs under everything; only the players and cards keep clear. */
+  .scene.desk .play {
+    position: absolute;
+    inset: 0.5rem 2rem var(--hud-bottom, 0px) calc(var(--hud-left, 0px) + 1rem);
+    display: grid;
+    place-items: center;
+  }
+  .scene.desk .camera {
+    width: min(100%, var(--play-w));
+    height: min(100%, var(--play-h));
   }
   .hud-desk .rail {
     grid-column: 1;
@@ -1493,7 +1509,7 @@
      on the side the camera turns away from (the rightmost stacks could not be hovered when
      looking right). */
   .camera {
-    transform: translateX(calc(var(--pan, 0) * min(8%, var(--edge) - 1.5rem)))
+    transform: translateX(calc(var(--pan, 0) * min(8%, 1.5rem)))
       rotateY(calc(var(--pan, 0) * 1.5deg));
     transition: transform 0.4s ease-out;
   }

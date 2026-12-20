@@ -3,7 +3,8 @@
   import { Tween } from "svelte/motion";
   import { cubicOut } from "svelte/easing";
   import type { GameView } from "$lib/api/client";
-  import { HAND_KINDS, status, tally } from "$lib/game";
+  import { status, tally } from "$lib/game";
+  import HandKindIcon from "./HandKindIcon.svelte";
   import { t } from "$lib/i18n.svelte";
   import { off } from "$lib/view";
   import Avatar from "./Avatar.svelte";
@@ -186,22 +187,24 @@
     </div>
   {/each}
 
-  <!-- the mano: which one, and how the envido and truco stand -->
-  <div class="flex items-center gap-3 border-t border-amber-100/15 px-2 pt-2 text-[0.65rem]">
-    <!-- which mano, and whether it is a redonda or a duelo de pica-pica -->
+  <!-- the mano: which one, and how the envido and truco stand, in the middle of the plaque -->
+  <div
+    class="flex items-center justify-center gap-3 border-t border-amber-100/15 px-2 pt-2 text-[0.65rem]"
+  >
+    <!-- which mano, and whether it is a redonda or a duelo de pica-pica (an icon, named on hover) -->
     <span class="flex items-center gap-1.5 font-semibold text-amber-100/70" {...off(!view.started)}>
       {t("game.handNumber", { n: view.hand_number })}
       {#if view.hand_kind}
         <span
-          class="rounded-full px-1.5 py-px font-bold {view.hand_kind === 'pica_pica'
+          class="flex items-center rounded-full px-1.5 py-0.5 {view.hand_kind === 'pica_pica'
             ? 'bg-amber-300/90 text-amber-950'
             : 'bg-amber-100/15 text-amber-50'}"
           data-testid="hand-kind"
-          data-kind={view.hand_kind}>{HAND_KINDS[view.hand_kind] ?? view.hand_kind}</span
+          data-kind={view.hand_kind}><HandKindIcon kind={view.hand_kind} /></span
         >
       {/if}
     </span>
-    <span class="ml-auto flex gap-3">
+    <span class="flex gap-3">
       {@render marker(
         "envido",
         "E",

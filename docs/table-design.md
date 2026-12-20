@@ -41,6 +41,11 @@ one above it.
 Rules:
 
 - **The board fills the window.** The felt runs under the controls, to the window's edge.
+- **The play area has a maximum size.** On a computer the players and their cards sit in one
+  play area, centered in the room the controls leave and never bigger than `--play-w` ×
+  `--play-h` (56 × 38 rem). The cap is the same for every format: 1 v 1 and 2 v 2 get
+  narrower columns inside it (`--side`), not a size of their own. On a big screen the green
+  felt fills the rest.
 - **The board keeps its players and cards clear of the controls,** using the controls'
   measured size: `--hud-left` and `--hud-bottom` on a computer, `--hud-top` and
   `--hud-bottom` on a phone. Use these variables. Don't add a grid row or column for a
@@ -61,6 +66,8 @@ Rules:
   `minmax(0, 1fr)` or a parent's `%`, never fixed pixels. The table's sizes live as CSS
   variables in `.scene.desk` and `.scene.phone` (`--seat-*`, `--hand`, `--back-*`,
   `--mazo`), and `data-cols` narrows the felt when fewer players sit at a side.
+- **Spectators take no room.** A spectator has no hand and no moves, so the table keeps no
+  room for them; the server sends them no card information (no hand, no tanto, no señas).
 - **One layout per device.** A phone (`MOBILE_QUERY`) gets the vertical touch table, and a
   computer gets the wide one. There is no second layout for a state.
 - **Parts stay in the page.** A state (open, answering, spectator) switches a part off with
@@ -75,17 +82,17 @@ Rules:
 
 ## Colour
 
-| Use            | Colours                                                            | Never                     |
-| -------------- | ------------------------------------------------------------------ | ------------------------- |
-| Teams          | indigo (team 0), rose (team 1): seat rings, score dots, ronda pips | on moves or anything else |
-| Envido family  | sky                                                                |                           |
-| Truco ladder   | amber                                                              |                           |
-| Quiero         | violet                                                             | green ("go")              |
-| No quiero      | teal                                                               | red ("stop")              |
-| The mazo       | slate, as an icon                                                  | a darker "give up" shade  |
-| Mano kind chip | Redonda neutral, Pica-pica amber (a duelo stands out)              |                           |
-| Prompt         | emerald (your move), amber (answer), slate (wait), indigo (result) |                           |
-| Ronda results  | win blue check, loss red cross, parda grey equals (tutorial)       |                           |
+| Use            | Colours                                                                                                              | Never                     |
+| -------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| Teams          | indigo (team 0), rose (team 1): seat rings, score dots, ronda pips                                                   | on moves or anything else |
+| Envido family  | sky                                                                                                                  |                           |
+| Truco ladder   | amber                                                                                                                |                           |
+| Quiero         | violet                                                                                                               | green ("go")              |
+| No quiero      | teal                                                                                                                 | red ("stop")              |
+| The mazo       | slate, as an icon                                                                                                    | a darker "give up" shade  |
+| Mano kind icon | Redonda (arrows going round) neutral, Pica-pica (two arrows meeting) amber, so a duelo stands out; the name on hover |                           |
+| Prompt         | emerald (your move), amber (answer), slate (wait), indigo (result)                                                   |                           |
+| Ronda results  | win blue check, loss red cross, parda grey equals (tutorial)                                                         |                           |
 
 Every move button has the same weight: a 500→600 gradient, an 800 edge and white text. Amber
 gets its own darkest text, at the same contrast. A disabled move loses its colour (greyscale,
@@ -219,4 +226,4 @@ From the controls redesign (PR #52):
 | #54 | One table layout per device; nothing past the window; sizes from `clamp()`; parts switched with `off()` instead of mounted                                                                                                                                                                                                                                              |
 | #56 | Moves act at once (no hold to confirm; señas stay held); cards keep their key for the whole mano; Tab toggles the key hints; neutral move colours (Quiero violet, No quiero teal, no green or red, no team colours); the mazo as an icon; the camera turns 1.5° a column (was 6°); señas bar in key order; no blur over the live table; the rail never scrolls sideways |
 | #57 | The mano's kind always shown (Redonda / Pica-pica chip); no app full screen on a computer; no scrollbar at the end of a partido; the scene clips instead of hiding                                                                                                                                                                                                      |
-| #61 | The board is its own layer under the controls and fills the window; the controls float over it and let the pointer through; disallowed cantos grey out in place; the señas bar hides with the key hints                                                                                                                                                                 |
+| #61 | The board is its own layer under the controls and fills the window; the controls float over it and let the pointer through; disallowed cantos grey out in place; the señas bar hides with the key hints; the play area capped at 56 × 38 rem for every format; spectators take no room and see no señas; the mano's kind as an icon in the scoreboard, its row centered |
