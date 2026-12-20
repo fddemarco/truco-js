@@ -42,7 +42,6 @@ if TYPE_CHECKING:
 
 MAX_EVENTS = 40
 SENA_VISIBLE_MS = 6000
-ONLINE_MS = 20_000  # a human seat seen (a view or a move) this recently is online
 
 
 def to_card(model: CardModel) -> Card:
@@ -257,24 +256,9 @@ def build_view(game: "GameSession", me: int | None, look: int | None, now: int) 
 def steps_for(
     game: "GameSession", me: int | None, since: int | None
 ) -> tuple[list[StepView], GameView | None]:
-    """The steps after `since`. Without it (a viewer arriving at the table), the current
-    mano's steps since the viewer's last move, or since the deal, so the moves they missed
-    play out from `base`, the table before them."""
-    steps = game.steps
-    if since is not None:
-        return [step_view(s, me) for s in steps if s.index > since], None
-    if game.match.hand is None:
-        return [], None
-    deal = next((i for i in range(len(steps) - 1, -1, -1) if steps[i].deal), None)
-    if deal is None:
-        return [], None
-    start = deal
-    for i in range(deal + 1, len(steps)):
-        if me is not None and steps[i].seat == me:
-            start = i + 1
-    if start == 0 or start >= len(steps):
-        return [], None
-    return [step_view(s, me) for s in steps[start:]], steps[start - 1].views[me]
+    """The steps after `since`, or on arrival the current mano's (`TableGame._steps_since`)."""
+    steps, base = game._steps_since(me, since, game.match.hand is not None)  # pyright: ignore[reportPrivateUsage]
+    return [step_view(s, me) for s in steps], base
 
 
 def step_view(step: "Step[GameView]", me: int | None) -> StepView:
@@ -351,7 +335,7 @@ def seat_view(
         marker=s.marker,
         kind=s.kind,
         joined=s.joined,
-        online=s.kind == "bot" or (s.joined and now - s.last_seen_ms < ONLINE_MS),
+        online=s.online(now),
         in_play=in_play,
         active=in_play and contest is not None and seat in contest.active,
         cards_left=len(game.cards_of(seat)),

@@ -21,8 +21,12 @@ from typing import Any
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
 from app.bots.settings import PRESETS, BotPreset, BotSettings
+from app.escoba.game import Config as EscobaConfig
 from app.games import setup
 from app.games.characters import Character, Marker
+from app.games.escoba.schemas import EscobaCreate, EscobaPlay
+from app.games.escoba.session import EscobaSession
+from app.games.escoba.session import seats as escoba_seats
 from app.games.platform import (
     Conflict,
     Forbidden,
@@ -121,11 +125,28 @@ class LocalTables:
             status, out = self._create(LocalCreate.model_validate(body))
             changed = out.id if isinstance(out, GameCreated) else None
             return status, out, changed
+        if method == "POST" and path == "/api/escoba":
+            status, out = self._create_escoba(EscobaCreate.model_validate(body))
+            changed = out.id if isinstance(out, GameCreated) else None
+            return status, out, changed
+        token = headers.get("x-seat-token")
+        e = re.fullmatch(r"/api/escoba/([^/]+)/play", path)
+        if method == "POST" and e:
+            move = EscobaPlay.model_validate(body)
+            if not token:
+                raise ValueError("X-Seat-Token header required")
+            seat_token = token
+            status, out, changed = self._run(
+                e.group(1),
+                lambda g: as_kind(g, EscobaSession).play(
+                    seat_token, move.card, move.take, move.since
+                ),
+            )
+            return status, out, e.group(1) if changed else None
         m = re.fullmatch(r"/api/games/([^/]+)(/.*)?", path)
         if not m:
             return 404, {"detail": "Not Found"}, None
         game_id, rest = m.group(1), m.group(2) or ""
-        token = headers.get("x-seat-token")
         since = _int(query.get("since"))
 
         def need_token() -> str:
@@ -195,6 +216,16 @@ class LocalTables:
         self.games[game.id] = game
         tokens = {i: s.token for i, s in enumerate(game.seats) if s.client_bot and s.token}
         return 201, GameCreated(id=game.id, host_token=game.host_token, bot_tokens=tokens)
+
+    def _create_escoba(self, body: EscobaCreate) -> Answer:
+        try:
+            config = EscobaConfig(body.format, body.target)
+            seats = escoba_seats(body)
+            game = EscobaSession(PREFIX + secrets.token_urlsafe(6), config, seats, speed=body.speed)
+        except (GameError, ValueError) as e:
+            return _error(422, str(e))
+        self.games[game.id] = game
+        return 201, GameCreated(id=game.id, host_token=game.host_token)
 
     def _run(self, game_id: str, fn: Callable[[TableGame[Any]], Any]) -> tuple[int, Any, bool]:
         """`registry.run` in memory: deal if due, call `fn`, drop the steps no view needs."""

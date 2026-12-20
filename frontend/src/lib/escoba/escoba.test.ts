@@ -1,0 +1,179 @@
+import { fireEvent, render, screen } from "@testing-library/svelte";
+import { describe, expect, it, vi } from "vitest";
+import { isLocalRequest } from "$lib/local/server";
+import EscobaTable from "./EscobaTable.svelte";
+import { stepBeat, THINK_MS } from "./session.svelte";
+import { eventText, teamName } from "./text";
+import type { EscobaEvent, EscobaView, TeamCount } from "./types";
+
+const c = (number: number, suit: string) => ({ number, suit, effect: null, shown_as: null });
+const ev = (kind: string, extra: Partial<EscobaEvent> = {}): EscobaEvent => ({
+  seat: null,
+  kind,
+  card: null,
+  cards: null,
+  number: null,
+  points: null,
+  upheld: null,
+  stakes: null,
+  tantos: null,
+  hand_kind: null,
+  power: null,
+  target: null,
+  team: null,
+  ...extra,
+});
+
+function seat(i: number, name: string, team: number, cards = 3) {
+  return {
+    seat: i,
+    name,
+    character: "roca" as const,
+    marker: null,
+    kind: i === 0 ? ("human" as const) : ("bot" as const),
+    joined: true,
+    online: true,
+    team,
+    cards,
+  };
+}
+
+function makeView(extra: Partial<EscobaView> = {}): EscobaView {
+  return {
+    id: "e1",
+    game: "escoba",
+    version: 3,
+    server_ms: 0,
+    started: true,
+    seats: [seat(0, "Ana", 0), seat(1, "Beto", 1)],
+    score: [4, 7],
+    to_act: 0,
+    can_deal: false,
+    deal_at: null,
+    events: [],
+    me: 0,
+    step: 5,
+    format: "mano_a_mano",
+    target: 15,
+    teams: 2,
+    hand_number: 2,
+    dealer: 1,
+    table: [c(5, "copa"), c(3, "basto"), c(10, "oro")],
+    my_cards: [c(7, "oro"), c(12, "espada"), c(2, "copa")],
+    stock: 24,
+    piles: [2, 0],
+    escobas: [0, 0],
+    moves: [
+      { card: c(7, "oro"), take: [c(5, "copa"), c(3, "basto")], escoba: false },
+      { card: c(12, "espada"), take: [c(5, "copa")], escoba: false },
+      { card: c(2, "copa"), take: [c(3, "basto"), c(10, "oro")], escoba: false },
+    ],
+    last_count: null,
+    winner: null,
+    finished: false,
+    steps: [],
+    base: null,
+    ...extra,
+  } as EscobaView;
+}
+
+function table(view: EscobaView, onPlay = vi.fn(), events: EscobaEvent[] = []) {
+  render(EscobaTable, {
+    props: { view, events, busy: false, thinking: false, beatSeat: null, onPlay },
+  });
+  return onPlay;
+}
+
+describe("the escoba table", () => {
+  it("plays a card in two taps: the card, then what it lifts", async () => {
+    const onPlay = table(makeView());
+    expect(screen.getByText(/Te toca/)).toBeTruthy();
+    await fireEvent.click(screen.getByRole("button", { name: /7 de oros/ }));
+    const take = screen.getByRole("button", { name: /Llevarse 5 de copas \+ 3 de bastos/ });
+    await fireEvent.click(take);
+    expect(onPlay).toHaveBeenCalledWith(c(7, "oro"), [c(5, "copa"), c(3, "basto")]);
+  });
+
+  it("plays a card with a single move on a second tap", async () => {
+    const onPlay = table(makeView());
+    const rey = screen.getByRole("button", { name: /12 de espadas/ });
+    await fireEvent.click(rey);
+    await fireEvent.click(rey);
+    expect(onPlay).toHaveBeenCalledWith(c(12, "espada"), [c(5, "copa")]);
+  });
+
+  it("lets nothing be played out of turn", async () => {
+    const onPlay = table(makeView({ to_act: 1 }));
+    expect(screen.getByText("Juega Beto")).toBeTruthy();
+    const card = screen.getByRole("button", { name: /7 de oros/ }) as HTMLButtonElement;
+    expect(card.disabled).toBe(true);
+    expect(onPlay).not.toHaveBeenCalled();
+  });
+
+  it("tells the move on screen in words, an escoba louder", () => {
+    const view = makeView({ to_act: 1 });
+    table(view, vi.fn(), [
+      ev("jugar", { seat: 1, card: c(5, "oro"), cards: [c(10, "copa")] }),
+      ev("escoba", { seat: 1 }),
+    ]);
+    expect(screen.getByText("¡Escoba de Beto!")).toBeTruthy();
+  });
+
+  it("shows the count between hands and the winner at the end", () => {
+    const count = (team: number, total: number): TeamCount =>
+      ({
+        team,
+        cards: 20,
+        oros: 5,
+        siete_de_oro: team === 0,
+        setenta: 70,
+        escobas: team,
+        points_cartas: 0,
+        points_oros: 0,
+        points_siete: team === 0 ? 1 : 0,
+        points_setenta: 0,
+        total,
+      }) as unknown as TeamCount;
+    table(
+      makeView({
+        to_act: null,
+        score: [16, 8],
+        last_count: [count(0, 1), count(1, 1)],
+        finished: true,
+        winner: 0,
+        my_cards: [],
+        moves: [],
+      }),
+    );
+    expect(screen.getByText("¡Partida para Ana!")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Otra partida" }).getAttribute("href")).toBe("/escoba");
+  });
+});
+
+describe("escoba's words and beats", () => {
+  it("names teams by their players", () => {
+    const view = makeView({
+      seats: [seat(0, "Ana", 0), seat(1, "Beto", 1), seat(2, "Caro", 0), seat(3, "Dani", 1)],
+    });
+    expect(teamName(view, 0)).toBe("Ana y Caro");
+    expect(eventText(ev("jugar", { seat: 3, card: c(4, "copa") }), view)).toBe(
+      "Dani tira el 4 de copas",
+    );
+    expect(eventText(ev("resultado", { team: 1 }), view)).toBe("¡Partida para Beto y Dani!");
+  });
+
+  it("gives others' moves a moment to think and an escoba more time", () => {
+    const view = makeView();
+    const mine = stepBeat({ index: 1, seat: 0, events: [ev("jugar")], view }, 0);
+    const theirs = stepBeat({ index: 2, seat: 1, events: [ev("jugar"), ev("escoba")], view }, 0);
+    expect(mine.think).toBe(0);
+    expect(theirs.think).toBe(THINK_MS);
+    expect(theirs.kind).toBe("jugar");
+    expect(theirs.ms - theirs.think).toBeGreaterThan(mine.ms);
+  });
+
+  it("answers an offline escoba game's moves in this browser", () => {
+    expect(isLocalRequest(new Request("http://x/api/escoba/local.ab/play"))).toBe(true);
+    expect(isLocalRequest(new Request("http://x/api/escoba/ab12/play"))).toBe(false);
+  });
+});

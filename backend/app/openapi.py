@@ -44,10 +44,15 @@ TAGS = [
     },
     {
         "name": "games",
-        "description": "Game sessions: create, join a seat, read the table, move (cantos, "
-        "cards, señas), cut, and the moves of client-side bots. Seat tokens travel in the "
-        "`X-Seat-Token` header, never in the URL. Clients poll `GET /api/games/{game_id}` "
-        "about once a second: there is no push.",
+        "description": "Game sessions: create a truco game, join a seat, read the table (of "
+        "any game), move (cantos, cards, señas), and the moves of client-side bots. Seat tokens "
+        "travel in the `X-Seat-Token` header, never in the URL. Clients poll "
+        "`GET /api/games/{game_id}` about once a second: there is no push.",
+    },
+    {
+        "name": "escoba",
+        "description": "Escoba de 15: create a partida and play a card. Joining a seat and "
+        "reading the table go through `games`, like every table game.",
     },
     {
         "name": "bots",

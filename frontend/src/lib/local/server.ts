@@ -21,7 +21,9 @@ export const isLocalGame = (gameId: string) => gameId.startsWith(LOCAL_PREFIX);
 /** A request for an offline game, which this browser answers itself. */
 export function isLocalRequest(request: Request): boolean {
   const path = new URL(request.url, "http://x").pathname;
-  return path.startsWith("/api/games/" + LOCAL_PREFIX);
+  return (
+    path.startsWith("/api/games/" + LOCAL_PREFIX) || path.startsWith("/api/escoba/" + LOCAL_PREFIX)
+  );
 }
 
 interface Saved {

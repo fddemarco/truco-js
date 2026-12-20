@@ -10,10 +10,9 @@ from app.bots.settings import PRESETS
 from app.games import platform
 from app.games import session as sessions
 from app.games.characters import Character
-from app.games.platform import Conflict, Forbidden, Seat
+from app.games.platform import ONLINE_MS, Conflict, Forbidden, Seat
 from app.games.schemas import GameSpeed
 from app.games.session import DEAL_WAIT_MS, INTERACTIVE_DEAL_WAIT_MS, GameSession
-from app.games.views import ONLINE_MS
 from app.truco.config import GameConfig, RuleMode
 
 CHARACTERS = list(Character)

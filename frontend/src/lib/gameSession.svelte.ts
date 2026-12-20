@@ -1,16 +1,16 @@
 /**
  * A truco game in this browser: the table kit's session (`$lib/table/session.svelte`: tokens,
  * polling, the deal timer, beats, seats) plus truco's moves and señas, its beats (see
- * $lib/animation, at the profile's game speed for the table's size) and the client-side bots
+ * $lib/animation, at the profile's timing) and the client-side bots
  * this browser hosts.
  */
-import { PACE, stepBeats, type Beat } from "$lib/animation";
+import { stepBeats, type Beat } from "$lib/animation";
 import { api, type GameAction, type GameView } from "$lib/api/client";
 import type { BodySpot, Sena } from "$lib/avatar/avatar";
 import { play, sfxFor } from "$lib/audio.svelte";
 import type { HostBots } from "$lib/bots/host";
 import { log } from "$lib/log";
-import { speedFor } from "$lib/profile.svelte";
+import { profile } from "$lib/profile.svelte";
 import { seatHeader, TableSession, type ApiResult } from "$lib/table/session.svelte";
 import { loadHostedBots } from "$lib/table/storage";
 
@@ -77,7 +77,7 @@ export class TrucoSession extends TableSession<GameView, Beat> {
     // Arriving at the table, the moves since our last one (or the deal) play from `base`.
     if (!latest && next.base && steps.length) this.view = next.base;
     const bots = new Set(next.seats.filter((s) => s.kind === "bot").map((s) => s.seat));
-    return stepBeats(steps, bots, PACE[speedFor(next.seats.length)]);
+    return stepBeats(steps, bots, profile.timing);
   }
 
   protected override refreshed(latest: GameView, next: GameView): GameView {

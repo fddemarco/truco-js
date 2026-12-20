@@ -43,7 +43,7 @@ export const GAMES: readonly GameEntry[] = [
     name: "Escoba de 15",
     group: "cartas",
     hint: "hub.escoba",
-    href: null,
+    href: "/escoba",
     players: [2, 4],
     cards: [
       [7, "oro"],

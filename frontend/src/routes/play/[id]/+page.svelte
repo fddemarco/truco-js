@@ -2,76 +2,49 @@
   import { onMount } from "svelte";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import GameTable from "$lib/components/GameTable.svelte";
-  import { TrucoSession } from "$lib/gameSession.svelte";
-  import { play } from "$lib/audio.svelte";
-  import { preloadAvatars } from "$lib/avatar/preload";
-  import ChampionHint from "$lib/components/tutorial/ChampionHint.svelte";
-  import ChampionWhisper from "$lib/components/tutorial/ChampionWhisper.svelte";
-  import { CHAMPION } from "$lib/bots/roster";
-  import TableShell from "$lib/table/TableShell.svelte";
-  import { loadAssisted } from "$lib/table/storage";
-  import { Assistant, httpSeatState } from "$lib/tutorial/assisted.svelte";
+  import { api } from "$lib/api/client";
+  import { t } from "$lib/i18n.svelte";
+  import { log } from "$lib/log";
+  import TrucoPage from "$lib/components/TrucoPage.svelte";
+  import EscobaPage from "$lib/escoba/EscobaPage.svelte";
 
-  // The table: networking, beats and the deal live in the session; TableShell lays out what
-  // every table game shares (lobby, seat switcher, hot-seat curtain) and this page draws
-  // truco's table inside it.
-  const game = new TrucoSession(page.params.id ?? "", () => goto("/", { replaceState: true }));
-  onMount(() => game.start());
+  // The table of any game: one look at the game (as a spectator) says which, then its page
+  // takes over (its session polls from there).
+  const gameId = page.params.id ?? "";
+  let kind = $state<string | null>(null);
+  let offline = $state(false);
 
-  // Assisted mode: the champion suggests this seat's move on its turn, as the tutorial's coach
-  // (a pop-up with the move) or casual play's whispers (an aside).
-  const assist = loadAssisted(game.gameId);
-  const assistant = assist ? new Assistant(httpSeatState(game.gameId, () => game.token)) : null;
-  $effect(() => {
-    void assistant?.update(game.view, game.busy);
+  onMount(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    let stopped = false;
+    const ask = async () => {
+      const res = await api
+        .GET("/api/games/{game_id}", { params: { path: { game_id: gameId } } })
+        .catch(() => null);
+      if (stopped) return;
+      if (res?.data) {
+        kind = res.data.game ?? "truco";
+        offline = false;
+      } else if (res?.response.status === 404) {
+        log.warn("game.not_found", { game_id: gameId });
+        void goto("/", { replaceState: true });
+      } else {
+        offline = true;
+        timer = setTimeout(ask, 1000);
+      }
+    };
+    void ask();
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
   });
-
-  // Fetch every seated character's faces and señas while the lobby fills and the deck is
-  // shuffled, so the first seña at the table is already decoded.
-  $effect(() => {
-    if (game.view) preloadAvatars(game.view.seats.map((s) => s.character));
-  });
-
-  // The table shuffles while it waits to deal (the server deals at `deal_at`).
-  const shuffleAt = $derived(game.plan?.endsAt ?? null);
-  $effect(() => {
-    if (shuffleAt !== null) play("shuffle");
-  });
-
-  const teamOf = (seat: number) =>
-    game.view ? game.view.team_names[game.view.seats[seat].team] : null;
 </script>
 
-<TableShell {game} seatNote={teamOf}>
-  {#snippet table(view)}
-    <GameTable
-      view={game.display ?? view}
-      viewer={game.seat ?? 0}
-      offset={game.offset}
-      beat={game.beat}
-      thinking={game.thinking}
-      swept={game.swept}
-      busy={game.busy}
-      onAct={(a) => game.act(a)}
-      nextDeal={game.plan}
-      onSena={view.mode === "interactive" ? (s, spot, ms) => game.sena(s, spot, ms) : undefined}
-      onLook={(s) => game.setLook(s)}
-    />
-    {#if assist === "whisper"}
-      <ChampionWhisper
-        line={assistant?.hint?.line ?? null}
-        name={CHAMPION.label}
-        marker={CHAMPION.marker}
-      />
-    {:else if assistant}
-      <ChampionHint
-        action={assistant.hint?.action ?? null}
-        name={CHAMPION.label}
-        marker={CHAMPION.marker}
-        elo={CHAMPION.elo}
-        onAct={(a) => game.act(a)}
-      />
-    {/if}
-  {/snippet}
-</TableShell>
+{#if kind === "escoba"}
+  <EscobaPage {gameId} />
+{:else if kind !== null}
+  <TrucoPage {gameId} />
+{:else if offline}
+  <p class="mt-8 text-center text-sm text-red-400" role="alert">{t("game.offline")}</p>
+{/if}

@@ -733,6 +733,6 @@ def test_a_game_says_which_game_it_plays(client):
     stored = load(game)
     assert stored is not None and stored.game == "truco"
     assert records()[game].game == "truco"
-    # Only truco is played so far; the games hub lists the rest as coming soon.
+    # Other games have their own create route (escoba: POST /api/escoba).
     refused = client.post("/api/games", json={**body, "game": "escoba"})
     assert refused.status_code == 422
