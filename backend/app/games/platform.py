@@ -26,6 +26,7 @@ log = structlog.get_logger("game")
 
 MAX_STEPS = 300  # a hand takes far fewer; older steps are dropped
 MAX_BOT_MOVES = 500  # bot moves in a row; a whole partido takes fewer
+ONLINE_MS = 20_000  # a human seat seen (a view or a move) this recently is online
 
 
 class GameError(ValueError):
@@ -75,6 +76,10 @@ class Seat:
     @property
     def joined(self) -> bool:
         return self.kind == "bot" or self.token is not None
+
+    def online(self, now: int) -> bool:
+        """A bot, or a human seen in the last `ONLINE_MS` (a view or a move)."""
+        return self.kind == "bot" or (self.joined and now - self.last_seen_ms < ONLINE_MS)
 
 
 @dataclass
@@ -276,6 +281,29 @@ class TableGame[V: TableView]:
         seat = self.seat_for(token)
         self.seats[seat].last_seen_ms = now_ms()
         return seat
+
+    def _steps_since(
+        self, me: int | None, since: int | None, in_hand: bool
+    ) -> tuple[list[Step[V]], V | None]:
+        """The steps a view carries (`_add_steps`): the ones after `since`. Without it (a
+        viewer arriving at the table) and while a hand is being played (`in_hand`), the
+        hand's steps since the viewer's last move, or since the last deal, so the moves they
+        missed play out from the second value, the table before them as `me` saw it."""
+        steps = self.steps
+        if since is not None:
+            return [s for s in steps if s.index > since], None
+        if not in_hand:
+            return [], None
+        deal = next((i for i in range(len(steps) - 1, -1, -1) if steps[i].deal), None)
+        if deal is None:
+            return [], None
+        start = deal
+        for i in range(deal + 1, len(steps)):
+            if me is not None and steps[i].seat == me:
+                start = i + 1
+        if start == 0 or start >= len(steps):
+            return [], None
+        return steps[start:], steps[start - 1].views[me]
 
     def _view(self, me: int | None, look: int | None, since: int | None) -> V:
         view = self._build_view(me, look, now_ms())

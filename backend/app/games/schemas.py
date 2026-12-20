@@ -99,7 +99,8 @@ class ModifierInfo(BaseModel):
 
 
 class GameCreate(BaseModel):
-    game: GameKind = GameKind.TRUCO  # the rest of the body is that game's setup
+    # Only truco is created here; another game has its own create route (escoba: /api/escoba).
+    game: Literal[GameKind.TRUCO] = GameKind.TRUCO
     mode: RuleMode = RuleMode.STRICT
     # reglamento: 3 v 3, redondas and pica-pica; redonda: 3 v 3, no pica-pica;
     # parejas: 2 v 2, redondas; pica_pica: 1 v 1
