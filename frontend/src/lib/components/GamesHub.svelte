@@ -2,9 +2,9 @@
   import { LOGO } from "$lib/cards";
   import { gamesIn, GROUPS, tileCards, type GameEntry } from "$lib/games";
   import { t } from "$lib/i18n.svelte";
+  import HomeCorner from "./HomeCorner.svelte";
   import Icon from "./Icon.svelte";
   import InstallCard from "./InstallCard.svelte";
-  import ProfileChip from "./ProfileChip.svelte";
   import ScreenButton from "./ScreenButton.svelte";
 
   // The app's home (/): a tile per game, grouped by kind, with the player's profile and the
@@ -65,7 +65,7 @@
     <ScreenButton
       class="absolute top-4 left-4 z-10 rounded-full bg-slate-950/45 p-2.5 text-white backdrop-blur hover:bg-slate-950/65"
     />
-    <ProfileChip />
+    <HomeCorner />
     <div
       class="paper mx-auto flex max-w-lg flex-col items-center rounded-2xl px-6 py-5 text-center shadow-lg"
     >
