@@ -1,6 +1,6 @@
 /**
  * How big the played cards are on the felt. They follow the room the felt has: most of it is
- * theirs (`FILL`, up to a cap per device, `max`) and the rest is the margin around them; the
+ * theirs (`fill`, up to a cap per device, `max`) and the rest is the margin around them; the
  * profile's `cardScale` makes them smaller, down to half, in steps of 5%.
  *
  * Each column of the felt holds two stacks, the player across on top and the one on the
@@ -48,8 +48,6 @@ const STACKED_WIDTH = 1.4;
 // with a gap between them.
 const APART_HEIGHT = 1.78;
 const APART_WIDTH = 2.85;
-/** How much of the room the cards take; the rest is air, split evenly around the stacks. */
-const FILL = 0.86;
 /** How far each stack moves off the column's centre when they sit side by side, in cards. */
 export const APART_SHIFT = 0.72;
 
@@ -62,6 +60,8 @@ export interface FeltRoom {
   /** The smallest and the biggest card, in px. */
   min: number;
   max: number;
+  /** How much of the room the cards take; the rest is air, split evenly around the stacks. */
+  fill: number;
   /** One rem in px. */
   rem: number;
   /** The mazo's height in px, for the corner it takes among the stacks (0: it isn't there). */
@@ -84,10 +84,23 @@ export function playedCardSize(
   const stacked = Math.min(height / STACKED_HEIGHT, column / STACKED_WIDTH);
   const corner = room.mazo > 0 ? room.mazo + 0.5 * room.rem : 0;
   const apart = Math.min((height - corner) / APART_HEIGHT, column / APART_WIDTH);
-  const full = Math.min(room.max, FILL * Math.max(stacked, apart));
+  const full = Math.min(room.max, room.fill * Math.max(stacked, apart));
   const card = Math.max(room.min, full * scale);
   // Side by side when one above the other would leave them no air.
-  const aside = apart > stacked && card > FILL * stacked + 0.5;
+  const aside = apart > stacked && card > room.fill * stacked + 0.5;
   const taken = aside ? APART_HEIGHT * card + corner : STACKED_HEIGHT * card;
   return { card, shift: aside ? APART_SHIFT * card : 0, margin: Math.max(0, height - taken) / 3 };
+}
+
+/** How far apart the cards of a stack sit once it is spread out, in card widths. */
+export const SPREAD = 1.07;
+
+/**
+ * How far a stack spread out to be read moves sideways, in px, so no card leaves the stacks'
+ * area (`width`). `centre` is the middle of the stack, from the area's left edge.
+ */
+export function spreadNudge(centre: number, card: number, cards: number, width: number): number {
+  const half = (card * (1 + SPREAD * Math.max(0, cards - 1))) / 2;
+  if (2 * half >= width) return width / 2 - centre;
+  return Math.max(0, half - centre) - Math.max(0, centre + half - width);
 }
