@@ -141,8 +141,9 @@ def test_a_poll_stamping_presence_never_makes_a_move_run_again(data_dir, monkeyp
     now = [1_000_000]
     monkeypatch.setattr("app.games.platform.now_ms", lambda: now[0])
     monkeypatch.setattr(registry, "now_ms", lambda: now[0])
-    game = create_game(GameConfig(), seats(humans=2))
-    tokens = into_a_mano(game.id, humans=2)  # nothing to deal for a while
+    # Every seat human: no bot is due to move when time jumps, so only the stamp races.
+    game = create_game(GameConfig(), seats(humans=6))
+    tokens = into_a_mano(game.id, humans=6)  # nothing to deal for a while
     now[0] += registry.PRESENCE_SAVE_MS
     calls = []
 
@@ -162,8 +163,9 @@ def test_a_presence_stamp_that_lost_to_a_move_is_dropped_not_retried(data_dir, m
     now = [1_000_000]
     monkeypatch.setattr("app.games.platform.now_ms", lambda: now[0])
     monkeypatch.setattr(registry, "now_ms", lambda: now[0])
-    game = create_game(GameConfig(), seats(humans=2))
-    tokens = into_a_mano(game.id, humans=2)  # nothing to deal for a while
+    # Every seat human: no bot is due to move when time jumps, so only the stamp races.
+    game = create_game(GameConfig(), seats(humans=6))
+    tokens = into_a_mano(game.id, humans=6)  # nothing to deal for a while
     now[0] += registry.PRESENCE_SAVE_MS
     version = load(game.id).version
     calls = []
