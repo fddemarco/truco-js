@@ -11,11 +11,13 @@
 import { build, type Bot, type BotSpec } from "../bots/bot.ts";
 import "../bots/index.ts";
 import { Observation, observe } from "../bots/obs.ts";
-import { actionFor, features, FEATURES, MACROS, Memory, MEMORY, Net } from "../bots/rl.ts";
+import { actionFor, features, FEATURES, MACROS, Memory, MEMORY, Net, RECENT } from "../bots/rl.ts";
 import { SmartBot } from "../bots/smart.ts";
-import type { Duel } from "../sim/duel.ts";
+import { ENVIDO, MAZO, NO_QUIERO } from "../sim/actions.ts";
+import { NOBODY, type Duel } from "../sim/duel.ts";
 import { Partido } from "../sim/partido.ts";
 import { Rng } from "../sim/rng.ts";
+import { situationKey, Visits } from "./situations.ts";
 
 export type RlOptions = {
   hidden: number;
@@ -44,8 +46,17 @@ export type RlOptions = {
    * and traps still pay later; the score no longer depends on the manos before. Needs
    * `credit`. */
   situations?: number;
+  /** The share of manos (0-1) that start at a random point of the mano, in partidos or random
+   * situations: the learner's first moves are random, the rival answers with its own policy (so
+   * its cantos still mean what they mean), and the learner takes over at a decision picked by
+   * how rarely its situation was trained on (`Visits`). Random moves are not trained on. An
+   * extra input marks these manos, so what is learned from their odd histories needn't leak
+   * into normal play (arXiv 2605.14379); it is 0 in play and dropped from the saved net. */
+  scramble?: number;
   /** Give the net the rival memory (`Memory` in bots/rl.ts). */
   memory?: boolean;
+  /** With `memory`, also what the rival did in the last few manos (`Memory.writeRecent`). */
+  recent?: boolean;
   /** Prioritized fictitious self-play: draw pool bots by (1 - my recent win rate)^pfsp, so the
    * learner plays most against whom it loses to; 0 draws them uniformly. */
   pfsp?: number;
@@ -138,6 +149,8 @@ export class Trainer {
   readonly net: Net;
   readonly league: Net[] = [];
   private readonly rng: Rng;
+  /** The input that marks scrambled manos, or -1. */
+  private readonly flag: number;
   private readonly poolBots: Bot[];
   private readonly cards = new SmartBot({ lead1: "low", lead2: "low" });
   private readonly obs = new Observation();
@@ -152,11 +165,15 @@ export class Trainer {
   /** My recent win rate against each pool bot (partido mode), for `pfsp`. */
   readonly poolWins: Float64Array;
   private readonly anchor: Net;
+  /** The situations trained on so far (with `scramble`). */
+  readonly visits = new Visits();
 
   constructor(o: RlOptions, init?: Net) {
     this.o = o;
     this.rng = new Rng(o.seed);
-    const inputs = o.memory ? FEATURES + MEMORY : FEATURES;
+    const known = FEATURES + (o.memory ? MEMORY + (o.recent ? RECENT : 0) : 0);
+    this.flag = o.scramble ? known : -1;
+    const inputs = known + (o.scramble ? 1 : 0);
     if (init && init.inputs < inputs) init = widen(init, inputs);
     this.net = init ?? new Net(o.hidden, undefined, inputs);
     if (!init) {
@@ -278,8 +295,33 @@ export class Trainer {
     return { rival, poolIndex };
   }
 
-  /** Plays a dealt mano out, the learner at seat `me`; its decisions go to `mine`. */
-  private playMano(d: Duel, me: number, rival: Net | Bot, mem: Memory[], mine: Step[]): void {
+  /** A random move that doesn't end the mano: half the time a card, if one can be played, else
+   * any canto or answer but going to the mazo and refusing a truco. */
+  private randomMove(obs: Observation): number {
+    const legal = Array.from(obs.legal.subarray(0, obs.nLegal));
+    const envido = obs.d.envidoPending !== NOBODY;
+    const cards = legal.filter((a) => a < ENVIDO);
+    const said = legal.filter((a) => a >= ENVIDO && a !== MAZO && (a !== NO_QUIERO || envido));
+    const from = cards.length && (!said.length || this.rng.next() < 0.5) ? cards : said;
+    return from[this.rng.int(from.length)];
+  }
+
+  /** Whether the next mano starts at a random point. */
+  private scrambles(): boolean {
+    return this.o.scramble ? this.rng.next() < this.o.scramble : false;
+  }
+
+  /** Plays a dealt mano out, the learner at seat `me`; its decisions go to `mine`. With
+   * `scramble` its first moves are random, until it takes over (see `RlOptions.scramble`). */
+  private playMano(
+    d: Duel,
+    me: number,
+    rival: Net | Bot,
+    mem: Memory[],
+    mine: Step[],
+    scramble = false,
+  ): void {
+    const scrambled = scramble;
     while (!d.finished) {
       const seat = d.toAct;
       const obs = observe(d, seat, this.obs);
@@ -291,11 +333,21 @@ export class Trainer {
         if (net.inputs > FEATURES) {
           mem[seat].see(obs);
           mem[seat].write(x, FEATURES);
+          if (this.o.recent) mem[seat].writeRecent(x, FEATURES + MEMORY);
         }
-        const a = this.sample(net, x, mask);
+        if (scrambled && seat === me) x[this.flag] = 1;
         let legalCount = 0;
         for (let k = 0; k < MACROS; k++) legalCount += mask[k];
-        if (seat === me && legalCount > 1) mine.push({ x, mask, a, ret: 0 });
+        const choice = seat === me && legalCount > 1;
+        const key = choice && this.flag >= 0 ? situationKey(d, me, obs.myTanto()) : 0;
+        if (scramble && choice && this.rng.next() < this.visits.startChance(key)) scramble = false;
+        if (scramble && seat === me) {
+          d.apply(this.randomMove(obs));
+          continue;
+        }
+        const a = this.sample(net, x, mask);
+        if (choice) mine.push({ x, mask, a, ret: 0 });
+        if (choice && this.flag >= 0) this.visits.add(key);
         d.apply(actionFor(obs, a, this.cards));
       } else d.apply(rival.act(obs, this.rng));
     }
@@ -334,7 +386,7 @@ export class Trainer {
         const d = p.deal(this.rng);
         starts.push(mine.length);
         if (W) before.push(chance(W, p.score[me], p.score[1 - me], d.mano === me));
-        this.playMano(d, me, rival, mem, mine);
+        this.playMano(d, me, rival, mem, mine, this.scrambles());
         p.close();
       }
       const ret = p.winner === me ? 1 : -1;
@@ -376,7 +428,7 @@ export class Trainer {
         const iMano = d.mano === me;
         starts.push(mine.length);
         before.push(chance(W, p.score[me], p.score[1 - me], iMano));
-        this.playMano(d, me, rival, mem, mine);
+        this.playMano(d, me, rival, mem, mine, this.scrambles());
         p.close();
         after.push(
           p.finished ? (p.winner === me ? 1 : 0) : chance(W, p.score[me], p.score[1 - me], !iMano),
@@ -488,11 +540,9 @@ export class Trainer {
 
   /** The policy to play and keep: the weights' moving average when `ema` is set. */
   played(): Net {
-    return new Net(
-      this.net.hidden,
-      Float32Array.from(this.o.ema ? this.avg : this.net.w),
-      this.net.inputs,
-    );
+    const w = Float32Array.from(this.o.ema ? this.avg : this.net.w);
+    const net = new Net(this.net.hidden, w, this.net.inputs);
+    return this.flag >= 0 ? narrow(net, this.flag) : net;
   }
 
   snapshot(): void {
@@ -518,5 +568,14 @@ export function widen(net: Net, inputs: number): Net {
     for (let i = 0; i < net.inputs; i++) out.w[j * inputs + i] = net.w[w1 + j * net.inputs + i];
   }
   out.w.set(net.w.subarray(b1), ob1);
+  return out;
+}
+
+/** The same net with only its first `inputs` inputs: it plays as if the rest were 0. */
+export function narrow(net: Net, inputs: number): Net {
+  const out = new Net(net.hidden, undefined, inputs);
+  for (let j = 0; j < net.hidden; j++)
+    out.w.set(net.w.subarray(j * net.inputs, j * net.inputs + inputs), j * inputs);
+  out.w.set(net.w.subarray(net.offsets[1]), out.offsets[1]);
   return out;
 }

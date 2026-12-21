@@ -104,7 +104,12 @@ export function features(obs: Observation, x: Float32Array, mask: Uint8Array): v
   x[k++] = d.rondas / 3;
 }
 
+/** The rival memory's inputs: totals over the partido, and with `RECENT` more, what the rival
+ * did in the last few manos. */
 export const MEMORY = 10;
+export const RECENT = 4;
+/** How much of the recent memory each mano keeps: 0.6 halves it in under two manos. */
+const KEEP = 0.6;
 
 /**
  * What this rival did in the earlier manos of the partido, from one seat's own observations:
@@ -115,6 +120,9 @@ export const MEMORY = 10;
  * inputs read only the first seven. A mano is committed when
  * the next one starts (the scores change every mano), from the last observation of it, so moves
  * after my last turn are missed. `reset` starts a partido.
+ *
+ * Totals lose the order of the manos. `writeRecent` keeps it: the same habits with the last
+ * manos weighing most, so folding first and raising later looks different from the reverse.
  */
 export class Memory {
   private readonly last = new Duel();
@@ -132,8 +140,11 @@ export class Memory {
   envidoWon = 0;
   raiseCalled = 0;
   raiseWon = 0;
+  /** Truco sung, envido sung, envido raised, one of my cantos refused: recent manos most. */
+  readonly recent = new Float32Array(RECENT);
 
   reset(): void {
+    this.recent.fill(0);
     this.key = -1;
     this.manos = this.truco = this.envido = this.myCantos = this.folds = 0;
     this.trucoManos = this.weakTruco = 0;
@@ -157,6 +168,7 @@ export class Memory {
     let sangTruco = false;
     let sangEnvido = false;
     let raised = false;
+    const folds = this.folds;
     for (let i = 0; i < d.logLen; i++) {
       const who = d.log[i] >> 6;
       const a = d.log[i] & 63;
@@ -193,6 +205,14 @@ export class Memory {
       }
     }
     if (sangEnvido) this.envido++;
+    const did = [sangTruco, sangEnvido, raised, this.folds > folds];
+    for (let i = 0; i < RECENT; i++)
+      this.recent[i] = KEEP * this.recent[i] + (did[i] ? 1 - KEEP : 0);
+  }
+
+  /** Writes the RECENT features at x[k...], each from 0 (not lately) to 1 (every mano). */
+  writeRecent(x: Float32Array, k: number): void {
+    x.set(this.recent, k);
   }
 
   /** Writes MEMORY features at x[k...], smoothed toward a neutral prior. */
@@ -213,7 +233,7 @@ export class Memory {
 /** A one-hidden-layer net with a policy head (MACROS logits) and a value head. */
 export class Net {
   readonly hidden: number;
-  /** Input size: FEATURES, plus MEMORY with the rival memory. */
+  /** Input size: FEATURES, plus MEMORY with the rival memory, plus RECENT with its order. */
   readonly inputs: number;
   readonly w: Float32Array;
   readonly h: Float32Array;
@@ -292,7 +312,7 @@ export class RlBot implements Bot {
   readonly net: Net;
   readonly greedy: boolean;
   private readonly cards = new SmartBot({ lead1: "low", lead2: "low" });
-  private readonly x = new Float32Array(FEATURES + MEMORY);
+  private readonly x = new Float32Array(FEATURES + MEMORY + RECENT);
   private readonly mask = new Uint8Array(MACROS);
   private readonly p = new Float32Array(MACROS);
   /** The rival memory, when the net takes it (its inputs say so). */
@@ -341,6 +361,7 @@ export class RlBot implements Bot {
     if (this.memory) {
       this.memory.see(obs);
       this.memory.write(this.x, FEATURES);
+      this.memory.writeRecent(this.x, FEATURES + MEMORY);
     }
     this.net.forward(this.x, this.mask, this.p);
     if (this.greedy) {

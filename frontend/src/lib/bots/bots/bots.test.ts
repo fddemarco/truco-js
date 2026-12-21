@@ -10,7 +10,7 @@ import { envidoChance, envidoKeys, trucoChance, trucoChance2, trucoKeys } from "
 import { rivalSignals } from "./signals.ts";
 import { solve } from "./locks.ts";
 import { PimcBot } from "./pimc.ts";
-import { features, FEATURES, MACROS, macroOf, Memory, MEMORY, Net, RlBot } from "./rl.ts";
+import { features, FEATURES, MACROS, macroOf, Memory, MEMORY, Net, RECENT, RlBot } from "./rl.ts";
 
 const deal = (cards: number[], mano = 0, s0 = 0, s1 = 0) =>
   new Duel().deal(cards, mano, s0, s1, 30);
@@ -269,6 +269,47 @@ describe("rl memory", () => {
     m.write(x, 0);
     expect(x[8]).toBeCloseTo(2 / 3);
     expect(x[9]).toBeCloseTo(1 / 5);
+  });
+
+  it("tell folding first and raising later from the reverse, which the totals don't", () => {
+    const obs = new Observation();
+    const cards = [
+      c(4, "copa"),
+      c(5, "basto"),
+      c(6, "espada"),
+      c(7, "oro"),
+      c(6, "oro"),
+      c(4, "basto"),
+    ];
+    // Seat 1 answers seat 0's envido, mano by mano: folds, or raises and is paid.
+    const remember = (answers: ("fold" | "raise")[]) => {
+      const m = new Memory();
+      answers.forEach((answer, i) => {
+        const d = deal(cards, 0, i, 0);
+        d.apply(A.ENVIDO);
+        if (answer === "fold") d.apply(A.NO_QUIERO);
+        else {
+          d.apply(A.REAL_ENVIDO);
+          d.apply(A.QUIERO);
+        }
+        m.see(observe(d, 0, obs));
+      });
+      m.see(observe(deal(cards, 0, answers.length, 0), 0, obs));
+      const totals = new Float32Array(MEMORY);
+      const recent = new Float32Array(RECENT);
+      m.write(totals, 0);
+      m.writeRecent(recent, 0);
+      return { totals: [...totals], recent: [...recent] };
+    };
+    const trap = remember(["fold", "fold", "raise", "raise"]);
+    const reverse = remember(["raise", "raise", "fold", "fold"]);
+    expect(trap.totals).toEqual(reverse.totals);
+    const [, envido, raised, folded] = trap.recent;
+    expect(raised).toBeCloseTo(0.64);
+    expect(folded).toBeCloseTo(0.36 * 0.64);
+    expect(envido).toBeCloseTo(raised); // the raise is its only canto
+    expect(reverse.recent[2]).toBeCloseTo(folded);
+    expect(reverse.recent[3]).toBeCloseTo(raised);
   });
 
   it("with clutch, never fold when no quiero hands the rival the partido", () => {

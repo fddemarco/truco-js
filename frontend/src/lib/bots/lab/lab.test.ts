@@ -4,11 +4,13 @@ import { build, Observation, observe, PRESETS } from "../bots/index.ts";
 import * as A from "../sim/actions.ts";
 import { cardId as c } from "../sim/cards.ts";
 import { Duel } from "../sim/duel.ts";
+import { Partido } from "../sim/partido.ts";
 import { Rng } from "../sim/rng.ts";
 import { resolve } from "./catalog.ts";
 import { truco, Table } from "./play.ts";
 import { clear, diff, estimate } from "@juegos/lab/stats";
-import { creditManos, partidoChances, Trainer, widen } from "./rl.ts";
+import { creditManos, narrow, partidoChances, Trainer, widen } from "./rl.ts";
+import { situationKey, Visits } from "./situations.ts";
 import { generation } from "./es.ts";
 import type { Pool } from "@juegos/lab/pool";
 import { Net as RlNet } from "../bots/rl.ts";
@@ -228,6 +230,60 @@ describe("rl on partidos", () => {
     expect(t.update().steps).toBeGreaterThan(0);
     expect(t.manos).toBe(30);
     expect(t.net.w.every(Number.isFinite)).toBe(true);
+  });
+
+  it("start manos at a random point, marked by an input the saved net drops", () => {
+    const t = new Trainer({
+      hidden: 8,
+      batch: 6,
+      updates: 1,
+      lr: 0.003,
+      entropy: 0.01,
+      seed: 1,
+      pool: [{ family: "derecho", params: { warm: 4 } }],
+      selfShare: 0.3,
+      leagueShare: 0,
+      memory: true,
+      recent: true,
+      partidos: true,
+      credit: 0.5,
+      scramble: 0.5,
+    });
+    t.W = partidoChances({ family: "random" }, 500, 1);
+    const { steps } = t.update();
+    expect(t.visits.total).toBe(steps); // every decision trained on is counted, no random move is
+    expect(t.net.inputs).toBe(49);
+    expect(t.played().inputs).toBe(48);
+    const x = new Float32Array(49).fill(0.3);
+    x[48] = 0;
+    const mask = new Uint8Array(8).fill(1);
+    const wide = new Float32Array(8);
+    const narrowed = new Float32Array(8);
+    t.net.forward(x, mask, wide);
+    narrow(t.net, 48).forward(x.subarray(0, 48), mask, narrowed);
+    expect([...narrowed]).toEqual([...wide]);
+  });
+
+  it("hash a situation from one seat only, and prefer to start in the rare ones", () => {
+    const rng = new Rng(3);
+    const d = new Partido(30, 0).deal(rng);
+    const me = d.toAct;
+    const key = situationKey(d, me, 25);
+    expect(situationKey(d, me, 26)).toBe(key); // the same thing to decide on
+    expect(situationKey(d, me, 33)).not.toBe(key);
+    const hidden = d.hand[(1 - me) * 3];
+    d.hand[(1 - me) * 3] = -1; // the rival's hidden cards don't show
+    expect(situationKey(d, me, 25)).toBe(key);
+    d.hand[(1 - me) * 3] = hidden;
+
+    const v = new Visits();
+    expect(v.startChance(1)).toBe(1);
+    for (let i = 0; i < 98; i++) v.add(1);
+    v.add(2);
+    v.add(3);
+    expect(v.startChance(2)).toBe(1);
+    expect(v.startChance(1)).toBeCloseTo(Math.sqrt(100 / 3 / 98));
+    expect([v.distinct, v.holding(0.5), v.holding(1)]).toEqual([3, 1, 3]);
   });
 
   it("play the start metric from the same random score for both seats", () => {
