@@ -116,7 +116,7 @@ class EscobaView(TableView[EscobaSeatView]):
     escobas: list[int] = []  # each team's escobas this hand
     moves: list[EscobaMoveView] = []  # the viewer's legal moves, on their turn
     assisted: bool = False  # the partida gives hints
-    hint: EscobaMoveView | None = None  # assisted: the move a dificil bot would make, on their turn
+    hint: EscobaMoveView | None = None  # assisted: a dificil bot's move, on their turn
     last_count: list[TeamCountView] | None = None  # the last finished hand's count
     winner: int | None = None  # the team that won the partida
     finished: bool = False

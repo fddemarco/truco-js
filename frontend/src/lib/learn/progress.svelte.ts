@@ -25,20 +25,22 @@ function load(game: string): Record<string, LevelResult> {
   }
 }
 
+// What changed in this session, by game; the rest is read from localStorage. Reading never
+// writes this state, so pages can call `progressOf` inside `$derived`.
 const done = $state<Record<string, Record<string, LevelResult>>>({});
 
-/** The finished levels of a game, loaded on first use. */
+/** The finished levels of a game. */
 export function progressOf(game: string): Record<string, LevelResult> {
-  done[game] ??= load(game);
-  return done[game];
+  return done[game] ?? load(game);
 }
 
 /** Record a finished level, keeping the best score. */
 export function completeLevel(game: string, id: string, correct: number, total: number): void {
-  const mine = progressOf(game);
+  const mine = { ...progressOf(game) };
   const before = mine[id];
   if (!before || correct / Math.max(total, 1) >= before.correct / Math.max(before.total, 1))
     mine[id] = { correct, total };
+  done[game] = mine;
   try {
     localStorage.setItem(key(game), JSON.stringify(mine));
   } catch {

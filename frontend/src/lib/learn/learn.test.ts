@@ -225,6 +225,13 @@ describe("CourseMap", () => {
     resetProgress("prueba");
   });
 
+  it("reads a game's stored progress the first time it draws", () => {
+    localStorage.setItem("learn:fresh", JSON.stringify({ uno: { correct: 2, total: 2 } }));
+    render(CourseMap, { course: { ...course, game: "fresh" } });
+    expect(screen.getByLabelText("3/3")).toBeTruthy();
+    expect(screen.getByTestId("up-next").getAttribute("href")).toBe("/prueba/learn/dos");
+  });
+
   it("lists the levels, the next one first, and resets", async () => {
     render(CourseMap, { course });
     expect(screen.getByTestId("up-next").getAttribute("href")).toBe("/prueba/learn/uno");

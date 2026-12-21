@@ -146,7 +146,7 @@ class ChinchonView(TableView[ChinchonSeatView]):
     drawn: CardModel | None = None  # the card the viewer just drew, while they throw
     moves: list[ChinchonMoveView] = []  # the viewer's legal moves, on their turn
     assisted: bool = False  # the partida gives hints
-    hint: ChinchonMoveView | None = None  # assisted: the move a dificil bot would make, on their turn
+    hint: ChinchonMoveView | None = None  # assisted: a dificil bot's move, on their turn
     last_hand: HandResultView | None = None
     winner: int | None = None  # the seat that won the partida
     finished: bool = False

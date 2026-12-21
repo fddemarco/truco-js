@@ -200,7 +200,8 @@ def test_the_table_describes_itself_for_a_bug_report():
 
 def test_hints_leave_the_deals_alone():
     """A hint has its own dice: an assisted table deals and plays as an unassisted one."""
-    plain, helped = table(EscobaFormat.MANO_A_MANO, humans=1), table(EscobaFormat.MANO_A_MANO, humans=1)
+    plain = table(EscobaFormat.MANO_A_MANO, humans=1)
+    helped = table(EscobaFormat.MANO_A_MANO, humans=1)
     helped.assisted = True
     for game in (plain, helped):
         (token,) = start(game)

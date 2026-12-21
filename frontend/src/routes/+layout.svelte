@@ -12,6 +12,7 @@
   import { installGlobalHandlers, log } from "$lib/log";
   import { LOGO } from "$lib/cards";
   import { i18n, t } from "$lib/i18n.svelte";
+  import { GAMES } from "$lib/games";
   import { profile } from "$lib/profile.svelte";
   import { watchScreen } from "$lib/screen.svelte";
   import { off } from "$lib/view";
@@ -20,7 +21,15 @@
   let { children } = $props();
 
   // The hub (/) and each game's home have their own menu and profile corner.
-  const home = $derived(page.url.pathname === "/" || page.url.pathname === "/truco");
+  const home = $derived(
+    page.url.pathname === "/" || GAMES.some((g) => g.href === page.url.pathname),
+  );
+  // The corner's rules are the rules of the game whose section this is (truco's elsewhere).
+  const rulesHref = $derived(
+    `${
+      GAMES.find((g) => g.href && page.url.pathname.startsWith(`${g.href}/`))?.href ?? "/truco"
+    }/rules`,
+  );
   // At the table its own menu has settings and leaving: no corner links that drop the game.
   const atTable = $derived(page.url.pathname.startsWith("/play/"));
 
@@ -115,7 +124,7 @@
         class="rounded-full bg-white/90 p-2 text-slate-700 shadow ring-1 ring-slate-200 backdrop-blur hover:bg-white hover:text-slate-950"
       />
       {@render icon(
-        "/truco/rules",
+        rulesHref,
         t("nav.rules"),
         '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
       )}
