@@ -1541,7 +1541,7 @@
     background:
       radial-gradient(ellipse 75% 70% at 50% 42%, transparent 30%, rgb(6 3 1 / 0.92) 100%),
       linear-gradient(rgb(18 9 3 / 0.5), rgb(18 9 3 / 0.5)),
-      url("/ui/wood.svg") center / 34rem,
+      url("/ui/wood-grain.webp") center / 34rem,
       #2a1d14;
   }
   .felt {

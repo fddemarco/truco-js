@@ -4,11 +4,15 @@
   import { profile } from "$lib/profile.svelte";
 
   // The player's own portrait and name in a home screen's corner, a link to their profile.
+  // `compact` leaves the name off on a phone, where the corner shares the top with a back link.
+  let { compact = false }: { compact?: boolean } = $props();
 </script>
 
 <a
   href="/settings/profile"
-  class="absolute top-4 right-4 z-10 flex items-center gap-2 rounded-full bg-slate-950/45 py-1 pr-4 pl-1 text-sm font-semibold text-white backdrop-blur hover:bg-slate-950/65"
+  class="flex min-w-0 items-center gap-2 rounded-full bg-slate-950/45 py-1 pl-1 {compact
+    ? 'pr-1 sm:pr-4'
+    : 'pr-4'} text-sm font-semibold text-white backdrop-blur hover:bg-slate-950/65"
   aria-label={t("home.profile")}
   title={t("home.profile")}
 >
@@ -17,5 +21,7 @@
     alt={CHARACTER_NAMES[profile.character]}
     class="h-8 w-8 rounded-full bg-black/20 object-cover"
   />
-  <span class="max-w-32 truncate">{profile.name || t("home.profile")}</span>
+  <span class="max-w-32 min-w-0 truncate {compact ? 'max-sm:hidden' : ''}"
+    >{profile.name || t("home.profile")}</span
+  >
 </a>

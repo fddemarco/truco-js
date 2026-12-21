@@ -6,7 +6,8 @@
 // static/ui/fosforo.svg              matchstick for the tally scoreboard
 // static/ui/bot.svg                  robot badge for bot seats
 // static/ui/stats/<key>.svg          medallions for the end-of-partido facts (app/games/stats.py)
-// static/favicon.svg, static/logo.svg, static/ui/wood.svg
+// static/favicon.svg, static/logo.svg
+// static/ui/wood-grain.webp          the walnut grain of .table-panel and the table's floor
 // static/icons/icon-*.png, static/apple-touch-icon.png   the installed app's icons
 //                                    (static/manifest.webmanifest lists them)
 
@@ -171,7 +172,9 @@ function logo() {
 }
 
 // The wood of the table's panels: horizontal growth rings bent into a flowing walnut figure
-// by low-frequency noise, fine pores on top and a soft sheen. Drawn by the browser, no art.
+// by low-frequency noise, fine pores on top and a soft sheen. Drawn here once into a WebP
+// (ui/wood-grain.webp): as an SVG background the browser ran its noise filters again on every
+// repaint, which made the wooden menus slow to scroll on phones.
 function wood() {
   return svg(
     "Wood",
@@ -322,7 +325,6 @@ for (const { key, color } of MARKERS) write(`ui/markers/${key}.svg`, marker(key,
 for (const key of Object.keys(STAT_GLYPHS)) write(`ui/stats/${key}.svg`, medallion(key));
 write("favicon.svg", favicon());
 write("logo.svg", logo());
-write("ui/wood.svg", wood());
 
 async function png(path, content, size) {
   const full = join(STATIC, path);
@@ -337,6 +339,21 @@ await png("icons/icon-512.png", appIcon({ full: false }), 512);
 await png("icons/icon-maskable-192.png", appIcon({ full: true }), 192);
 await png("icons/icon-maskable-512.png", appIcon({ full: true }), 512);
 await png("apple-touch-icon.png", appIcon({ full: true }), 180);
+
+// The wood is drawn with 80 px to spare on every side and cut back to 1200: the grain is bent
+// in from beyond the edges, which librsvg leaves empty on a canvas that ends at them.
+async function woodGrain(path) {
+  const spare = wood().replace(
+    'viewBox="0 0 1200 1200" width="1200" height="1200"',
+    'viewBox="-80 -80 1360 1360" width="1360" height="1360"',
+  );
+  const full = await sharp(Buffer.from(spare)).png().toBuffer();
+  await sharp(full)
+    .extract({ left: 80, top: 80, width: 1200, height: 1200 })
+    .webp({ quality: 75 })
+    .toFile(join(STATIC, path));
+}
+await woodGrain("ui/wood-grain.webp");
 console.log(
-  "wrote suit icons, fósforo, bot, markers, stat medallions, favicon, logo, wood and app icons",
+  "wrote suit icons, fósforo, bot, markers, stat medallions, favicon, logo, app icons and wood",
 );

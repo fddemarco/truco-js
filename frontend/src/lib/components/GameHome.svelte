@@ -1,10 +1,10 @@
 <script lang="ts">
   import { GAMES, tileCards, type GameId } from "$lib/games";
   import { t } from "$lib/i18n.svelte";
+  import HomeCorner from "./HomeCorner.svelte";
   import Icon from "./Icon.svelte";
   import MenuList from "./MenuList.svelte";
   import MenuRow from "./MenuRow.svelte";
-  import ProfileChip from "./ProfileChip.svelte";
   import ScreenButton from "./ScreenButton.svelte";
 
   // A game's home (/escoba, /chinchon), the shape of truco's: its cards on the felt, one main
@@ -30,7 +30,7 @@
         class="rounded-full bg-slate-950/45 p-2.5 text-white backdrop-blur hover:bg-slate-950/65"
       />
     </div>
-    <ProfileChip />
+    <HomeCorner compact />
     {#each cards as src, i (src)}
       <img
         {src}

@@ -7,6 +7,8 @@ import { es, type MessageKey } from "./messages/es";
 
 export type Locale = "es" | "en";
 export const LOCALES: Locale[] = ["es", "en"];
+/** Each language's name in itself, as a language picker shows it. */
+export const LOCALE_NAMES: Record<Locale, string> = { es: "Español", en: "English" };
 
 const STORAGE_KEY = "locale";
 
@@ -18,18 +20,38 @@ function isLocale(value: unknown): value is Locale {
   return LOCALES.includes(value as Locale);
 }
 
-function storedLocale(): Locale {
-  try {
-    const value = localStorage.getItem(STORAGE_KEY);
-    if (isLocale(value)) return value;
-  } catch {
-    // Storage unavailable: fall back to the default.
+/**
+ * The first of the browser's preferred languages (`navigator.languages`, which follows the
+ * system's language unless the player changed it in the browser) that the app speaks, by its
+ * primary subtag (`es-AR` is `es`). Spanish when none is: the app's own language.
+ */
+export function preferredLocale(languages: readonly string[]): Locale {
+  for (const tag of languages) {
+    const primary = tag.toLowerCase().split("-")[0];
+    if (isLocale(primary)) return primary;
   }
   return "es";
 }
 
-export const i18n = $state({ locale: storedLocale() });
+function browserLanguages(): readonly string[] {
+  if (typeof navigator === "undefined") return [];
+  return navigator.languages?.length ? navigator.languages : [navigator.language ?? ""];
+}
 
+/** The player's own choice if they made one, else the browser's language. */
+function initialLocale(): Locale {
+  try {
+    const value = localStorage.getItem(STORAGE_KEY);
+    if (isLocale(value)) return value;
+  } catch {
+    // Storage unavailable: go by the browser.
+  }
+  return preferredLocale(browserLanguages());
+}
+
+export const i18n = $state({ locale: initialLocale() });
+
+/** The player's choice: kept, so the browser's language no longer decides. */
 export function setLocale(locale: Locale): void {
   i18n.locale = locale;
   try {

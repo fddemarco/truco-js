@@ -2,10 +2,10 @@
   import { LOGO } from "$lib/cards";
   import { t } from "$lib/i18n.svelte";
   import { HOME_ENTRIES } from "$lib/menu";
+  import HomeCorner from "./HomeCorner.svelte";
   import Icon from "./Icon.svelte";
   import MenuList from "./MenuList.svelte";
   import MenuRow from "./MenuRow.svelte";
-  import ProfileChip from "./ProfileChip.svelte";
   import ScreenButton from "./ScreenButton.svelte";
 
   // Truco's home (/truco): one main action (Jugar), then a short list (learn, reglamento, settings),
@@ -27,7 +27,7 @@
       class="rounded-full bg-slate-950/45 p-2.5 text-white backdrop-blur hover:bg-slate-950/65"
     />
   </div>
-  <ProfileChip />
+  <HomeCorner compact />
 
   <div class="mx-auto flex max-w-md flex-col lg:mx-0 lg:w-[40%]">
     <div class="flex flex-col items-center text-center">

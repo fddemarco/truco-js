@@ -83,8 +83,9 @@ Rules:
   a big floor, not a stretched felt.
 - **The floor is one layered background on `.scene.desk`,** from the top: a radial void
   (`ellipse 75% 70% at 50% 42%`, clear to 30%, `rgb(6 3 1 / 0.92)` at the edge), a 50%
-  darkening, the wood pattern (`/ui/wood.svg`, 34rem tiles, the grain of the table's own
-  rim, itself an SVG of ring stripes bent by `feTurbulence` noise, no raster), and
+  darkening, the wood pattern (`/ui/wood-grain.webp`, 34rem tiles, the grain of the menus'
+  `.table-panel`: ring stripes bent by `feTurbulence` noise, drawn once by `pnpm gen-cards`;
+  as an SVG background the browser ran the noise again on every repaint), and
   `#2a1d14` under it all. It is pure CSS, and static: no animation, no blur, no parallax, so it
   costs nothing per frame.
 - **The floor stays dark and quiet.** The void keeps the eye on the felt: the brightest
@@ -131,7 +132,7 @@ Rules:
 | No quiero      | teal                                                                                                                 | red ("stop")                              |
 | The mazo       | slate, as an icon                                                                                                    | a darker "give up" shade                  |
 | Mano kind icon | Redonda (arrows going round) neutral, Pica-pica (two arrows meeting) amber, so a duelo stands out; the name on hover |                                           |
-| Floor          | dark walnut (`wood.svg`, darkened by half) fading to near black (`rgb(6 3 1)`) at the edges                          | green, or anything brighter than the felt |
+| Floor          | dark walnut (`wood-grain.webp`, darkened by half) fading to near black (`rgb(6 3 1)`) at the edges                   | green, or anything brighter than the felt |
 | Prompt         | emerald (your move), amber (answer), slate (wait), indigo (result)                                                   |                                           |
 | Ronda results  | win blue check, loss red cross, parda grey equals (tutorial)                                                         |                                           |
 
