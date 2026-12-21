@@ -15,11 +15,11 @@
 
   let { effect, children, class: cls = "" }: Props = $props();
 
-  // A wisp of coloured smoke rising around a card a power touched, in the power's colour: a
-  // blurred glow broken up by turbulence (one SVG filter per card), drifting slowly.
-  const n = next++;
-  const uid = `smoke-${n}`;
-  const seed = (n * 37) % 97;
+  // A wisp of coloured smoke rising around a card a power touched, in the power's colour,
+  // drifting slowly. Its shape is a prebuilt image (ui/smoke.webp, `pnpm gen-cards`) used as a
+  // mask, not an SVG noise filter the browser has to work out for every card and redraw. Every
+  // other card wears it mirrored, so neighbours don't match.
+  const mirrored = next++ % 2 === 1;
   const colour = $derived(effect ? effectColour(effect) : null);
   const source = $derived(effect ? effectSource(effect) : null);
 </script>
@@ -31,20 +31,8 @@
     title={source ? modName(source) : undefined}
     data-effect={effect}
   >
-    <svg width="0" height="0" class="absolute" aria-hidden="true">
-      <filter id={uid} x="-50%" y="-50%" width="200%" height="200%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" {seed} />
-        <feDisplacementMap
-          in="SourceGraphic"
-          scale="26"
-          xChannelSelector="R"
-          yChannelSelector="G"
-        />
-        <feGaussianBlur stdDeviation="2.5" />
-      </filter>
-    </svg>
-    <div class="smoke a" style="filter: url(#{uid})" aria-hidden="true"></div>
-    <div class="smoke b" style="filter: url(#{uid})" aria-hidden="true"></div>
+    <div class="smoke a" class:mirrored aria-hidden="true"></div>
+    <div class="smoke b" class:mirrored aria-hidden="true"></div>
     <div class="relative z-10 rounded-[6%/4%] shadow-[0_0_10px_var(--smoke)]">
       {@render children()}
     </div>
@@ -57,15 +45,14 @@
   .smoke {
     position: absolute;
     inset: -24% -30%;
-    border-radius: 45%;
     pointer-events: none;
     z-index: 0;
     background: radial-gradient(
       closest-side,
       color-mix(in srgb, var(--smoke) 85%, white) 0%,
-      var(--smoke) 55%,
-      transparent 100%
+      var(--smoke) 55%
     );
+    mask: url("/ui/smoke.webp") center / 100% 100% no-repeat;
     opacity: 0.9;
     animation: drift 7s ease-in-out infinite alternate;
   }
@@ -74,6 +61,9 @@
     opacity: 0.6;
     animation-duration: 9s;
     animation-direction: alternate-reverse;
+  }
+  .smoke.mirrored {
+    scale: -1 1;
   }
   @keyframes drift {
     from {

@@ -181,7 +181,9 @@ SVG is the source format, at 800×1200 (a raster PNG/JPG with the same name also
 ## Part 3: The table (room, felt, wood)
 
 Optional: without these the table falls back to CSS gradients. Put them in `assets/ui/` and run
-`pnpm import-art --partial`; they are written to `frontend/static/ui/*.webp`.
+`pnpm import-art --partial`; they are written to `frontend/static/ui/*.webp`. Then name each
+one in the CSS that uses it (`.scene` and `.felt` in `GameTable.svelte`, `.felt-inset` in
+`app.css`): the CSS doesn't name them while the files don't exist.
 
 ### 3.1 Style guide
 

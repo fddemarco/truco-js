@@ -85,10 +85,15 @@ Rules:
 - **The floor is one layered background on `.scene.desk`,** from the top: a radial void
   (`ellipse 75% 70% at 50% 42%`, clear to 30%, `rgb(6 3 1 / 0.92)` at the edge), a 50%
   darkening, the wood pattern (`/ui/wood-grain.webp`, 34rem tiles, the grain of the menus'
-  `.table-panel`: ring stripes bent by `feTurbulence` noise, drawn once by `pnpm gen-cards`;
-  as an SVG background the browser ran the noise again on every repaint), and
+  `.table-panel`: ring stripes bent by noise, painted once by `pnpm gen-cards`), and
   `#2a1d14` under it all. It is pure CSS, and static: no animation, no blur, no parallax, so it
   costs nothing per frame.
+- **Textures are static images at a fixed size.** A texture (wood, smoke) is a seamless
+  image from `pnpm gen-cards`, laid in `rem` from a fixed corner: never `cover` or `%` on a
+  box that grows with its content, never a noise filter (`feTurbulence`) in a page. Where
+  what is over it changes, it is a layer of its own (`.table-panel::before`), so a click
+  doesn't repaint it. `.table-panel` clips what hangs outside it (its rounded corners).
+  The CSS only names images that exist. `src/lib/textures.test.ts` checks these.
 - **The floor stays dark and quiet.** The void keeps the eye on the felt: the brightest
   thing on screen is the table, never the scenery. Don't add props, logos, light sources or
   texture to the floor that compete with the cards. Any new scenery (walls, a lamp, a room)

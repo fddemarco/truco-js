@@ -1545,11 +1545,11 @@
     transition: transform 0.4s ease-out;
   }
 
-  /* The room and the table. Art from static/ui/ when it exists; gradients underneath. */
+  /* The room and the table, in gradients. Only name art that is in static/ui/: a missing image
+     is requested again each time a table opens (docs/art-prompts.md §3 has prompts for more). */
   .scene {
     background:
       radial-gradient(ellipse at 50% 35%, rgb(255 214 150 / 0.18), transparent 60%),
-      url("/ui/bg-room.webp") center / cover,
       linear-gradient(180deg, #2a1d14, #120c08);
   }
   /* A computer's window is wider than the table: around it a wooden floor (the walnut grain
@@ -1565,10 +1565,8 @@
   .felt {
     background:
       radial-gradient(ellipse at 50% 45%, rgb(255 255 255 / 0.12), transparent 65%),
-      url("/ui/felt.webp") center / 320px,
       radial-gradient(ellipse at 50% 40%, #2f8a4a, #155d2c 75%);
     border: 14px solid #5b3418;
-    border-image: url("/ui/wood.webp") 40 round;
     box-shadow:
       inset 0 0 40px rgb(0 0 0 / 0.55),
       0 0 0 3px #2a160a,
