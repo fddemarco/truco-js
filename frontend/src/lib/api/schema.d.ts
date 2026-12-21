@@ -381,6 +381,28 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/games/{game_id}/record": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * A finished partido in the sim's codes
+     * @description The whole partido, mano by mano (dealer, both hands, every move as [seat, code]), for a
+     *     seated player once it is over: strict pica-pica with the default canto points only (403
+     *     otherwise, 400 while it runs). Send it to `POST /api/training/wins` after a win.
+     */
+    get: operations["training_record_api_games__game_id__record_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/games/{game_id}/seats/{seat}/reset": {
     parameters: {
       query?: never;
@@ -412,6 +434,28 @@ export interface paths {
     put?: never;
     /** Send browser log entries */
     post: operations["receive_logs_api_logs_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/training/wins": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Keep a partido won against a bot
+     * @description A strict pica-pica partido (`GET /api/games/{id}/record`) whose player beat a client-side
+     *     bot. The engine replays it first: 422 if a move isn't legal, the partido doesn't end as
+     *     recorded, or the player's seat didn't win.
+     */
+    post: operations["keep_win_api_training_wins_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1758,6 +1802,87 @@ export interface components {
       /** Total */
       total: number;
     };
+    /** TrainingGameRead */
+    TrainingGameRead: {
+      /** Id */
+      id: number;
+      /** Game Id */
+      game_id: string;
+      /** Bot */
+      bot: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+    };
+    /**
+     * TrainingMano
+     * @description One mano of a training record: the dealer, both hands (seat 0's three cards, then
+     *     seat 1's) and every move as [seat, code], in the sim's codes (`app/truco/codes.py`).
+     */
+    TrainingMano: {
+      /** Dealer */
+      dealer: number;
+      /** Cards */
+      cards: number[][];
+      /** Steps */
+      steps: [number, number][];
+    };
+    /**
+     * TrainingRecord
+     * @description A finished strict pica-pica partido, mano by mano in the sim's codes: the bot lab's
+     *     golden games' shape. `GET /api/games/{id}/record` gives it to a seated player; `POST
+     *     /api/training/wins` stores a player's win over a client-side bot.
+     */
+    "TrainingRecord-Input": {
+      /** Game Id */
+      game_id: string;
+      /** Seat */
+      seat: number;
+      /**
+       * Player
+       * @default
+       */
+      player?: string;
+      /** Bot */
+      bot?: string | null;
+      /** Target */
+      target: number;
+      /** Score */
+      score: number[];
+      /** Winner */
+      winner: number;
+      /** Manos */
+      manos: components["schemas"]["TrainingMano"][];
+    };
+    /**
+     * TrainingRecord
+     * @description A finished strict pica-pica partido, mano by mano in the sim's codes: the bot lab's
+     *     golden games' shape. `GET /api/games/{id}/record` gives it to a seated player; `POST
+     *     /api/training/wins` stores a player's win over a client-side bot.
+     */
+    "TrainingRecord-Output": {
+      /** Game Id */
+      game_id: string;
+      /** Seat */
+      seat: number;
+      /**
+       * Player
+       * @default
+       */
+      player: string;
+      /** Bot */
+      bot: string | null;
+      /** Target */
+      target: number;
+      /** Score */
+      score: number[];
+      /** Winner */
+      winner: number;
+      /** Manos */
+      manos: components["schemas"]["TrainingMano"][];
+    };
     /** ValidationError */
     ValidationError: {
       /** Location */
@@ -2506,6 +2631,39 @@ export interface operations {
       };
     };
   };
+  training_record_api_games__game_id__record_get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Seat-Token": string;
+      };
+      path: {
+        game_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TrainingRecord-Output"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   reset_seat_api_games__game_id__seats__seat__reset_post: {
     parameters: {
       query?: never;
@@ -2560,6 +2718,39 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  keep_win_api_training_wins_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TrainingRecord-Input"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TrainingGameRead"];
+        };
       };
       /** @description Validation Error */
       422: {

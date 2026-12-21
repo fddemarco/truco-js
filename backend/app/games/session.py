@@ -36,6 +36,8 @@ from app.games.schemas import (
     GameKind,
     GameSpeed,
     GameView,
+    TrainingMano,
+    TrainingRecord,
 )
 from app.games.stats import ENVIDO_CANTOS, PartidoLog
 from app.games.views import (
@@ -125,6 +127,16 @@ class GameSession(TableGame[GameView]):
         # (seat, code) for every move.
         self.sim_score: list[int] = [0, 0]
         self.sim_moves: list[tuple[int, int]] = []
+        # Strict pica-pica: every mano so far in the sim's codes (dealer, both hands, moves),
+        # for `training_record`. Games saved before it have none.
+        self.sim_record: list[TrainingMano] | None = [] if self._records() else None
+
+    def _records(self) -> bool:
+        return (
+            self.config.format == Format.PICA_PICA
+            and self.config.mode == RuleMode.STRICT
+            and self.config.party is None
+        )
 
     # --- requests -------------------------------------------------------------------
 
@@ -235,6 +247,28 @@ class GameSession(TableGame[GameView]):
             else [],
             legal=sorted(code(a) for a in legal),
         )
+
+    def training_record(self, token: str) -> TrainingRecord:
+        """The finished partido mano by mano in the sim's codes, for a seated player: strict
+        pica-pica with the default canto points only (what the bots' sim plays)."""
+        with self.lock:
+            seat = self._seen(token)
+            record = getattr(self, "sim_record", None)
+            if record is None or self.config.scoring.chains:
+                raise Forbidden("only strict pica-pica games with the default points keep one")
+            result = self.match.result
+            if result is None:
+                raise GameError("the partido isn't over")
+            return TrainingRecord(
+                game_id=self.id,
+                seat=seat,
+                player=self.seats[seat].name,
+                bot=self.seats[1 - seat].client_bot,
+                target=self.config.scoring.target,
+                score=list(result.score),
+                winner=result.winner,
+                manos=record,
+            )
 
     # --- what's on the table ------------------------------------------------------------
 
@@ -376,6 +410,7 @@ class GameSession(TableGame[GameView]):
         self.sim_moves = []
         run = self.match.party
         revealed = len(run.revealed) if run is not None else 0
+        dealer = self.match.dealer
         self.match.deal()
         if run is not None:
             for r in run.revealed[revealed:]:
@@ -392,6 +427,15 @@ class GameSession(TableGame[GameView]):
         if hand is not None:
             self.stats_log.deal(
                 len(self.match.history) + 1, {s: list(c) for s, c in hand.hands.items()}
+            )
+        record = getattr(self, "sim_record", None)
+        if record is not None and isinstance(hand, Contest):
+            record.append(
+                TrainingMano(
+                    dealer=dealer,
+                    cards=[[card_id(c) for c in hand.dealt[s]] for s in (0, 1)],
+                    steps=[],
+                )
             )
         mano = run.mano if run is not None else None
         dealt_number = len(self.match.history) + (1 if hand is not None else 0)
@@ -453,6 +497,9 @@ class GameSession(TableGame[GameView]):
             # are kept with their seat; a bot's state shows only its own (_bot_state).
             with contextlib.suppress(ValueError):
                 self.sim_moves.append((seat, code(action)))
+                record = getattr(self, "sim_record", None)
+                if record:
+                    record[-1].steps.append((seat, code(action)))
         card = card_model(action.card) if action.card else None
         event = EventView(seat=seat, kind=str(action.kind), card=card, number=action.number)
         if action.kind == ActionKind.SENA:
