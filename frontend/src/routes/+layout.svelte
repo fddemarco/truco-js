@@ -3,9 +3,6 @@
   import { afterNavigate } from "$app/navigation";
   import { page } from "$app/state";
   import { playlistFor, setPlaylist, startMusic, syncMusicVolume } from "$lib/audio.svelte";
-  import { access, setAccess } from "$lib/access.svelte";
-  import { api } from "$lib/api/client";
-  import AccessGate from "$lib/components/AccessGate.svelte";
   import ScreenButton from "$lib/components/ScreenButton.svelte";
   import WelcomeDialog from "$lib/components/WelcomeDialog.svelte";
   import { installReport } from "$lib/table/debugReport";
@@ -43,12 +40,6 @@
     // Full screen and installing on phones (lib/screen.svelte.ts). Chrome offers its install
     // prompt once, early: listen from the start.
     const unwatchScreen = watchScreen();
-    // The password gate (ACCESS_PASSWORD on the server). If the API can't be reached, the app
-    // opens and shows its own errors.
-    api.GET("/api/access").then(
-      ({ data }) => setAccess(data ?? { required: false, granted: true }),
-      () => setAccess({ required: false, granted: true }),
-    );
     log.info("ui.started", { path: page.url.pathname, locale: i18n.locale });
     // Try the music right away; browsers that block sound before a gesture get another try on
     // each one until it plays (pointerdown alone doesn't count everywhere, e.g. on touch).
@@ -140,14 +131,8 @@
     class="relative min-w-0 overflow-x-clip overflow-y-auto overscroll-contain [scrollbar-gutter:stable]"
   >
     <div class="mx-auto w-full max-w-6xl px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-      {#if !access.checked}
-        <!-- Asking the server whether a password is needed. -->
-      {:else if access.locked}
-        <AccessGate />
-      {:else}
-        {@render children()}
-      {/if}
+      {@render children()}
     </div>
   </main>
-  {#if access.checked && !access.locked && !profile.name}<WelcomeDialog />{/if}
+  {#if !profile.name}<WelcomeDialog />{/if}
 </div>

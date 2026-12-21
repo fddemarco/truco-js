@@ -22,8 +22,6 @@ class Settings(BaseSettings):
     # is never unpickled. Required with DATABASE_URL; locally, DATA_DIR/state.key is made on
     # first use. At least 32 characters (`openssl rand -base64 32`).
     state_key: str | None = None
-    # One shared password in front of the app (app/access.py). Unset: no gate (local dev).
-    access_password: str | None = None
     # Take the client's address from X-Forwarded-For (rate limits, app/ratelimit.py). Only
     # behind a proxy that sets it, as Vercel's edge does (on by default there); otherwise a
     # client could forge it.

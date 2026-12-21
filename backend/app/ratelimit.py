@@ -40,8 +40,6 @@ LIMITS = {
     "logs": Limit(240, 60),
     # Training records: one per partido won.
     "training": Limit(30, 600),
-    # Password attempts (app/access.py).
-    "access": Limit(10, 600),
 }
 
 

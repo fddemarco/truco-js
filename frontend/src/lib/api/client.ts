@@ -1,5 +1,4 @@
 import createClient from "openapi-fetch";
-import { access, isAccessRefusal } from "$lib/access.svelte";
 import { isLocalRequest, localTable } from "$lib/local/server";
 import { log, requestId } from "$lib/log";
 import type { components, paths } from "./schema";
@@ -38,14 +37,7 @@ api.use({
     started.set(request, performance.now());
     return request;
   },
-  async onResponse({ request, response }) {
-    if (response.status === 401) {
-      const body = await response
-        .clone()
-        .json()
-        .catch(() => null);
-      if (isAccessRefusal(response.status, body)) access.locked = true;
-    }
+  onResponse({ request, response }) {
     const fields = {
       method: request.method,
       path: new URL(request.url, "http://x").pathname,
