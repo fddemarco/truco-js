@@ -346,6 +346,7 @@ describe("sparring", () => {
       { family: "shover" },
       { family: "camaleon", params: { every: 1 } },
       { family: "derecho" },
+      { family: "derecho", params: { warm: 4 } },
       { family: "lock", params: { base: '{"family":"maniac"}' } },
     ];
     const rng = new Rng(7);
@@ -432,6 +433,27 @@ describe("sparring", () => {
     ]);
     top.apply(A.REAL_ENVIDO);
     expect(act(derecho, top)).toBe(A.QUIERO);
+  });
+
+  it("calentador (derecho with warm) keeps a big tanto quiet as mano, waiting to raise", () => {
+    const warm = build({ family: "derecho", params: { warm: 4 } });
+    // Seat 0, mano, holds 33: plain derecho sings it, calentador plays a card.
+    const big = [
+      c(7, "oro"),
+      c(6, "oro"),
+      c(4, "basto"),
+      c(4, "copa"),
+      c(5, "basto"),
+      c(6, "espada"),
+    ];
+    expect(act(build({ family: "derecho" }), deal(big))).toBe(A.ENVIDO);
+    const move = act(warm, deal(big));
+    expect(move).toBeLessThan(A.ENVIDO);
+    // Then the rival's envido meets a real envido.
+    const d = deal(big);
+    d.apply(move);
+    d.apply(A.ENVIDO);
+    expect(act(warm, d)).toBe(A.REAL_ENVIDO);
   });
 });
 

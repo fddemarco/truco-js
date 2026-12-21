@@ -188,14 +188,31 @@ export class DerechoBot implements Bot {
   private readonly cards = new Int8Array(3);
   private readonly play = new SmartBot({ lead1: "low", lead2: "low" });
   private readonly bluff: number;
+  /** `warm`: the trap that person describes. For the first `warm` manos it sings envido on
+   * low tantos and folds when it's raised, so it looks like an envido thief; from the start, a
+   * tanto of 27 or more never sings first and waits for the rival's envido to raise it. 0 (the
+   * default) is plain derecho. */
+  private readonly warm: number;
+  private manos = 0;
+  private lastKey = -1;
   constructor(params: Params = {}) {
     this.bluff = Number(params.bluff ?? 0.6);
+    this.warm = Number(params.warm ?? 0);
+  }
+  reset(): void {
+    this.manos = 0;
+    this.lastKey = -1;
   }
   act(obs: Observation, rng: Rng): number {
     const d = obs.d;
     const tanto = obs.myTanto();
     const power = handPower(obs, this.cards);
     const what = answeringWhat(obs);
+    const key = (d.scores[0] * 64 + d.scores[1]) * 2 + d.mano;
+    if (key !== this.lastKey) {
+      if (this.lastKey >= 0) this.manos++;
+      this.lastKey = key;
+    }
     if (what === "envido") {
       // A plain envido is raised only with a real tanto; a raise is paid only with one.
       // envidoCalls holds call - ENVIDO: 0 is a plain envido.
@@ -213,8 +230,15 @@ export class DerechoBot implements Bot {
       }
       return power >= 18 ? A.QUIERO : A.NO_QUIERO;
     }
-    if (obs.isLegal(A.ENVIDO) && (tanto >= 26 || (tanto <= 7 && rng.next() < 0.15)))
-      return A.ENVIDO;
+    if (obs.isLegal(A.ENVIDO)) {
+      if (this.warm > 0) {
+        const pie = d.mano !== obs.seat;
+        if (tanto >= 27) {
+          if (pie && tanto >= 30) return A.ENVIDO; // the last chance to sing it
+        } else if (tanto >= 26) return A.ENVIDO;
+        else if (tanto < 24 && rng.next() < (this.manos < this.warm ? 0.6 : 0.25)) return A.ENVIDO;
+      } else if (tanto >= 26 || (tanto <= 7 && rng.next() < 0.15)) return A.ENVIDO;
+    }
     const truco = firstLegal(obs, A.TRUCO, A.RETRUCO, A.VALE_CUATRO);
     if (truco >= 0) {
       const wonFirst = d.rondas > 0 && d.results[0] === obs.seat;
