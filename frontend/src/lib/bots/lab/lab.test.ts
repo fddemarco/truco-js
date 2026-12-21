@@ -8,7 +8,7 @@ import { Rng } from "../sim/rng.ts";
 import { resolve } from "./catalog.ts";
 import { truco, Table } from "./play.ts";
 import { clear, diff, estimate } from "@juegos/lab/stats";
-import { partidoChances, Trainer, widen } from "./rl.ts";
+import { creditManos, partidoChances, Trainer, widen } from "./rl.ts";
 import { generation } from "./es.ts";
 import type { Pool } from "@juegos/lab/pool";
 import { Net as RlNet } from "../bots/rl.ts";
@@ -167,6 +167,43 @@ describe("rl on partidos", () => {
       partidos: true,
       memory: true,
     });
+    expect(t.update().steps).toBeGreaterThan(0);
+    expect(t.net.w.every(Number.isFinite)).toBe(true);
+  });
+
+  it("credit each mano's decisions with its own change in the chance of the partido", () => {
+    // Three manos of 2, 0 and 1 decisions; my chance goes 0.5, 0.7, 0.4, then I win.
+    const credited = (lambda: number) => {
+      const steps = [{ ret: 1 }, { ret: 1 }, { ret: 1 }];
+      creditManos(steps, [0, 2, 2], [0.5, 0.7, 0.4], 1, lambda);
+      return steps.map((s) => s.ret);
+    };
+    const [a, b, c] = credited(0);
+    expect(a).toBeCloseTo(0.4); // where the first mano left me: 2 x 0.7 - 1
+    expect(b).toBeCloseTo(0.4);
+    expect(c).toBeCloseTo(1); // the last mano won the partido
+    for (const x of credited(1)) expect(x).toBeCloseTo(1); // the result, as without credit
+    // Half of the later manos' changes: 0.4 + 0.5 x (-0.6 + 0.5 x 1.2).
+    expect(credited(0.5)[0]).toBeCloseTo(0.4);
+    expect(credited(0.9)[0]).toBeCloseTo(0.4 + 0.9 * (-0.6 + 0.9 * 1.2));
+  });
+
+  it("train on whole partidos with per-mano credit, which needs the partido chances", () => {
+    const t = new Trainer({
+      hidden: 8,
+      batch: 4,
+      updates: 1,
+      lr: 0.003,
+      entropy: 0.01,
+      seed: 1,
+      pool: [{ family: "random" }],
+      selfShare: 0.5,
+      leagueShare: 0,
+      partidos: true,
+      credit: 0.5,
+    });
+    expect(() => t.update()).toThrow(/chances/);
+    t.W = partidoChances({ family: "random" }, 500, 1);
     expect(t.update().steps).toBeGreaterThan(0);
     expect(t.net.w.every(Number.isFinite)).toBe(true);
   });

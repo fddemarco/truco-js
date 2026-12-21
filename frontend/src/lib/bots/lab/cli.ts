@@ -7,7 +7,7 @@
  *   tune <space> [--pool a,b,...] [--units 1000] [--population 24] [--generations 8] [--validate 3]
  *        [--hypothesis "..."]                    tune a space file, then replay the best on a fresh seed
  *   rl [--iterations 10] [--updates 50] [--batch 4000] [--hidden 32] [--lr 0.003]
- *      [--reward points|partido] [--ema 0.99] [--partidos 1 --random-start 0.5] [--memory 1] [--pfsp 2] [--magnet 0.5] [--nash 1 --nash-from ratings] [--gate odds2-pool-1] [--init <rl bot>] [--slug rl] [--hypothesis "..."]
+ *      [--reward points|partido] [--ema 0.99] [--partidos 1 --random-start 0.5 --credit 0.5] [--eval-every 5] [--memory 1] [--pfsp 2] [--magnet 0.5] [--nash 1 --nash-from ratings] [--gate odds2-pool-1] [--init <rl bot>] [--slug rl] [--hypothesis "..."]
  *                                                  self-play RL; each iteration is gated by an eval
  *   es --init <rl bot> [--generations 20] [--pairs 16] [--sigma 0.02] [--lr 0.01] [--units 60]
  *      [--gate champion] [--slug es] [--hypothesis "..."]
@@ -230,13 +230,15 @@ async function rlCommand(f: Record<string, string>): Promise<void> {
       ema: Number(f.ema ?? 0),
       partidos: f.partidos === "1",
       randomStart: Number(f["random-start"] ?? 0.5),
+      credit: f.credit === undefined ? undefined : Number(f.credit),
       memory: f.memory === "1",
       pfsp: Number(f.pfsp ?? 0),
       magnet: Number(f.magnet ?? 0),
     },
     init ? Net.parse(hidden, String(init.params?.weights)) : undefined,
   );
-  if (f.reward === "partido") trainer.W = partidoChances(gate, 400_000, 99);
+  if (f.reward === "partido" || f.credit !== undefined)
+    trainer.W = partidoChances(gate, 400_000, 99);
   if (f.nash === "1") {
     // Opponents by the Nash mixture of the round robin (ratings.json), with a floor so every
     // pool bot still shows up.
@@ -256,7 +258,10 @@ async function rlCommand(f: Record<string, string>): Promise<void> {
   ];
   let best = -Infinity;
   try {
-    for (let it = 1; it <= Number(f.iterations ?? 10); it++) {
+    const iterations = Number(f.iterations ?? 10);
+    // The gate's eval costs more than the training it checks: `--eval-every n` skips some.
+    const evalEvery = Number(f["eval-every"] ?? 1);
+    for (let it = 1; it <= iterations; it++) {
       let mean = 0;
       let entropy = 0;
       const updates = Number(f.updates ?? 50);
@@ -265,6 +270,7 @@ async function rlCommand(f: Record<string, string>): Promise<void> {
         mean += s.mean / updates;
         entropy += s.entropy / updates;
       }
+      if (it % evalEvery && it !== iterations) continue;
       const cand = trainer.spec(`${slug}-${it}`);
       const report = await evaluate(
         {

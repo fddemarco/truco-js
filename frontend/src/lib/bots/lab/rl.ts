@@ -32,6 +32,11 @@ export type RlOptions = {
    * or lost (-1); `randomStart` of them start at random scores, the rest at 0-0. */
   partidos?: boolean;
   randomStart?: number;
+  /** In whole partidos, credit each mano's decisions with that mano's change in the chance of
+   * winning the partido (`W`), plus `credit` times the next mano's credit and so on (a lambda
+   * return across manos). 0: only its own mano. 1, like leaving it out: the partido's result,
+   * shared by every decision, with all the other manos' luck in it. */
+  credit?: number;
   /** Give the net the rival memory (`Memory` in bots/rl.ts). */
   memory?: boolean;
   /** Prioritized fictitious self-play: draw pool bots by (1 - my recent win rate)^pfsp, so the
@@ -97,6 +102,31 @@ function chance(W: Float64Array, me: number, them: number, mano: boolean): numbe
 }
 
 type Step = { x: Float32Array; mask: Uint8Array; a: number; ret: number };
+
+/**
+ * Sets each decision's return from the manos of a partido: `starts[k]` is the first decision
+ * of mano k in `steps`, `before[k]` my chance of the partido when it was dealt, `ret` the
+ * result (+1 or -1). The return stays on the result's scale (2 x chance - 1): the standing
+ * before the mano plus the credited changes, so the critic keeps its meaning, and lambda 1
+ * gives exactly `ret`.
+ */
+export function creditManos(
+  steps: { ret: number }[],
+  starts: number[],
+  before: number[],
+  ret: number,
+  lambda: number,
+): void {
+  let credit = 0;
+  let end = steps.length;
+  for (let k = starts.length - 1; k >= 0; k--) {
+    const standing = 2 * before[k] - 1;
+    const after = k + 1 < before.length ? 2 * before[k + 1] - 1 : ret;
+    credit = after - standing + lambda * credit;
+    for (let i = starts[k]; i < end; i++) steps[i].ret = standing + credit;
+    end = starts[k];
+  }
+}
 
 export class Trainer {
   readonly o: RlOptions;
@@ -235,6 +265,8 @@ export class Trainer {
     const steps: Step[] = [];
     const mem = [new Memory(), new Memory()];
     const inputs = this.net.inputs;
+    const credit = this.o.credit ?? null;
+    if (credit !== null && !this.W) throw new Error("credit needs the partido chances (W)");
     let total = 0;
     for (let i = 0; i < this.o.batch; i++) {
       const me = i & 1;
@@ -257,8 +289,15 @@ export class Trainer {
       mem[0].reset();
       mem[1].reset();
       const mine: Step[] = [];
+      // Where each mano's decisions start in `mine`, and my chance of the partido before it.
+      const starts: number[] = [];
+      const before: number[] = [];
       while (!p.finished) {
         const d = p.deal(this.rng);
+        if (credit !== null && this.W) {
+          starts.push(mine.length);
+          before.push(chance(this.W, p.score[me], p.score[1 - me], d.mano === me));
+        }
         while (!d.finished) {
           const seat = d.toAct;
           const obs = observe(d, seat, this.obs);
@@ -285,10 +324,9 @@ export class Trainer {
       if (poolIndex >= 0)
         this.poolWins[poolIndex] = 0.98 * this.poolWins[poolIndex] + 0.02 * (ret > 0 ? 1 : 0);
       total += ret;
-      for (const s of mine) {
-        s.ret = ret;
-        steps.push(s);
-      }
+      for (const s of mine) s.ret = ret;
+      if (credit !== null) creditManos(mine, starts, before, ret, credit);
+      for (const s of mine) steps.push(s);
     }
     return { steps, mean: total / this.o.batch };
   }
@@ -320,10 +358,10 @@ export class Trainer {
     as = Math.sqrt(as / (adv.length || 1)) + 1e-6;
     let ent = 0;
     let vloss = 0;
+    if (this.o.magnet) this.anchor.w.set(this.avg);
     for (let i = 0; i < steps.length; i++) {
       const s = steps[i];
       if (this.o.magnet) {
-        this.anchor.w.set(this.avg);
         this.anchor.forward(s.x, s.mask, q);
       }
       const v = net.forward(s.x, s.mask, p);
