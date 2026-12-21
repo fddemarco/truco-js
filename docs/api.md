@@ -340,10 +340,10 @@ The body is `{"detail": "..."}`, and the UI shows `detail`.
 | 400 | A move that isn't legal now (`... is not legal for seat 0 now`), or a seña the mode or format doesn't allow |
 | 401 | `access_required` (no access cookie) or `wrong_password` |
 | 403 | An unknown seat, host or bot token |
-| 404 | Unknown game (finished and idle games are swept) or unknown bot |
+| 404 | Unknown game (finished and idle games are swept) |
 | 409 | A seat that is taken or doesn't exist, a bot name in use, or a save that lost a race three times |
 | 422 | A body that doesn't validate, a missing token header, or seats that don't fit the format |
-| 429 | Rate limited (creating games, training records, password attempts, logs). See `Retry-After` |
+| 429 | Rate limited (creating games, training records, password attempts, logs; see `Retry-After`), or this address already has 3 games open (unfinished and played in the last 10 minutes) |
 | 503 | Too many games running |
 
 ## Experiments that are not endpoints

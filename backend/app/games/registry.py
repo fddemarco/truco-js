@@ -18,6 +18,10 @@ serve the same table.
   never has to run again because a poll stamped a seat while it was being made.
 - Idle and finished games are swept when a game is created (`sweep`); past `MAX_LIVE_GAMES`
   unfinished ones, no game is created (`Full`).
+- A game keeps its creator (a keyed hash of their address, app/ratelimit.py). One creator may
+  have `MAX_GAMES_PER_CREATOR` games open at once (`TooMany`): unfinished, and saved in the
+  last `OPEN_GAME_IDLE_S` (every table that is played or polled saves at least every few
+  seconds, so a game left behind stops counting soon, long before it is swept).
 
 Rows are pickles signed with STATE_KEY (app/signing.py) and unpickled only if the signature
 matches, so whoever can write the database still can't run code here. A row that doesn't
@@ -46,10 +50,16 @@ FINISHED_TTL_S = 3600  # a finished one, sooner
 SAVE_ATTEMPTS = 3
 PRESENCE_SAVE_MS = 5000  # presence is shown with 20 s of slack (SeatView.online)
 MAX_LIVE_GAMES = 500  # unfinished games at once, so a flood can't fill the database
+MAX_GAMES_PER_CREATOR = 3  # open games one address may have at once
+OPEN_GAME_IDLE_S = 600  # a game nobody saved for this long no longer counts as open
 
 
 class Full(GameError):
     """Too many games are running to start another (HTTP 503)."""
+
+
+class TooMany(GameError):
+    """This creator has `MAX_GAMES_PER_CREATOR` games open already (HTTP 429)."""
 
 
 @dataclass
@@ -80,9 +90,10 @@ class _Loaded:
         )
 
 
-def create[G: TableGame[Any]](make: Callable[[str], G]) -> G:
+def create[G: TableGame[Any]](make: Callable[[str], G], creator: str | None = None) -> G:
     """Store a new game: `make` builds it with the id given (any game). Sweeps idle games
-    first; raises `Full` past `MAX_LIVE_GAMES` unfinished ones."""
+    first; raises `Full` past `MAX_LIVE_GAMES` unfinished ones, and `TooMany` when `creator`
+    has `MAX_GAMES_PER_CREATOR` open."""
     sweep()
     game = make(secrets.token_urlsafe(6))
     with Session(get_engine()) as db:
@@ -92,8 +103,21 @@ def create[G: TableGame[Any]](make: Callable[[str], G]) -> G:
         if live >= MAX_LIVE_GAMES:
             log.warning("game.full", live=live)
             raise Full("too many games are running, try again later")
-        db.add(GameRecord(id=game.id, game=str(game.game), state=seal(game), finished=False))
+        record = GameRecord(
+            id=game.id, game=str(game.game), state=seal(game), finished=False, creator=creator
+        )
+        db.add(record)
         db.commit()
+        # Written before it is counted (as the rate limits do), so parallel requests can't all
+        # pass on the same count; a refused game is taken back.
+        if creator is not None and open_games(db, creator) > MAX_GAMES_PER_CREATOR:
+            db.delete(record)
+            db.commit()
+            log.warning("game.too_many", limit=MAX_GAMES_PER_CREATOR)
+            raise TooMany(
+                f"you have {MAX_GAMES_PER_CREATOR} games open already: finish or leave one "
+                f"(a game left behind stops counting {OPEN_GAME_IDLE_S // 60} minutes later)"
+            )
     log.info(
         "game.created",
         game_id=game.id,
@@ -102,6 +126,20 @@ def create[G: TableGame[Any]](make: Callable[[str], G]) -> G:
         bots=sum(s.kind == "bot" for s in game.seats),
     )
     return game
+
+
+def open_games(db: Session, creator: str) -> int:
+    """The creator's open games: unfinished, and saved in the last `OPEN_GAME_IDLE_S`."""
+    since = datetime.now(UTC) - timedelta(seconds=OPEN_GAME_IDLE_S)
+    return db.exec(
+        select(func.count())
+        .select_from(GameRecord)
+        .where(
+            col(GameRecord.creator) == creator,
+            col(GameRecord.finished).is_(False),
+            col(GameRecord.updated_at) >= since,
+        )
+    ).one()
 
 
 def run[T](game_id: str, fn: Callable[[TableGame[Any]], T], since: int | None = None) -> T:

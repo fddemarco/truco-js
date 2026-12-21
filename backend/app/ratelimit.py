@@ -53,6 +53,11 @@ def client_address(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
+def client_key(request: Request) -> str:
+    """The client as stored: a keyed hash of its address (a game's `creator`)."""
+    return keyed_hash(client_address(request))
+
+
 def check(session: Session, bucket: str, address: str) -> None:
     """Count a hit of `address` on `bucket`, or raise 429 if it is over the limit."""
     limit = LIMITS[bucket]

@@ -273,6 +273,32 @@ def test_no_game_starts_past_the_live_games_cap(data_dir, monkeypatch):
         create_game(GameConfig(), seats())
 
 
+def test_a_creator_has_at_most_three_games_open(data_dir, monkeypatch):
+    monkeypatch.setattr(registry, "MAX_GAMES_PER_CREATOR", 3)
+
+    def make(creator: str | None = "a") -> GameSession:
+        return registry.create(lambda i: GameSession(i, GameConfig(), seats()), creator=creator)
+
+    first, second, _ = make(), make(), make()
+    with pytest.raises(registry.TooMany):
+        make()
+    assert len(records()) == 3  # the refused game was taken back
+    # Others, and games without a creator, don't count against it.
+    make("b")
+    make(None)
+    # A finished game, or one left behind (nobody saved it for a while), frees its place.
+    with Session(get_engine()) as db:
+        record = db.get(GameRecord, first.id)
+        record.finished = True
+        db.add(record)
+        db.commit()
+    make()
+    age(second.id, registry.OPEN_GAME_IDLE_S + 1)
+    make()
+    with pytest.raises(registry.TooMany):
+        make()
+
+
 def age(game_id: str, seconds: float) -> None:
     with Session(get_engine()) as db:
         record = db.get(GameRecord, game_id)

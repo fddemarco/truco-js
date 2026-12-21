@@ -30,6 +30,9 @@ class GameRecord(SQLModel, table=True):
     revision: int = 0
     finished: bool = False
     updated_at: datetime = Field(default_factory=utcnow, index=True)
+    # Who created it: a keyed hash of their address (app/ratelimit.py), for the limit of open
+    # games per creator. None: created before the limit, or by a test.
+    creator: str | None = Field(default=None, index=True, max_length=32)
 
 
 class GameStep(SQLModel, table=True):

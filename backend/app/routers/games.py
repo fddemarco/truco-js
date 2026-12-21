@@ -1,7 +1,7 @@
 from collections.abc import Callable
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Body, Header, HTTPException, Path
+from fastapi import APIRouter, Body, Depends, Header, HTTPException, Path
 
 from app.games import registry, setup
 from app.games.chancho.schemas import ChanchoView
@@ -25,7 +25,7 @@ from app.games.schemas import (
 )
 from app.games.session import GameSession
 from app.games.views import to_action
-from app.ratelimit import rate_limited
+from app.ratelimit import client_key, rate_limited
 
 router = APIRouter(prefix="/games", tags=["games"])
 
@@ -75,10 +75,14 @@ def party_modifiers() -> list[ModifierInfo]:
     status_code=201,
     dependencies=[rate_limited("games")],
     summary="Create a game",
-    responses={503: {"description": "Too many games running"}},
+    responses={
+        429: {"description": "Too many requests, or this address has 3 games open"},
+        503: {"description": "Too many games running"},
+    },
 )
 def new_game(
     body: Annotated[GameCreate, Body(openapi_examples=CREATE_EXAMPLES)],
+    creator: Annotated[str, Depends(client_key)],
 ) -> GameCreated:
     """A new game with its rule `mode`, `format` and one entry per seat: 2 seats for
     `pica_pica`, 4 for `parejas`, 6 otherwise. Bot seats play themselves; each human seat is
@@ -89,10 +93,13 @@ def new_game(
         config = setup.config(body)
         names = setup.team_names(body)
         game = registry.create(
-            lambda game_id: GameSession(game_id, config, seats, team_names=names, speed=body.speed)
+            lambda game_id: GameSession(game_id, config, seats, team_names=names, speed=body.speed),
+            creator=creator,
         )
     except registry.Full as e:
         raise HTTPException(503, str(e)) from e
+    except registry.TooMany as e:
+        raise HTTPException(429, str(e)) from e
     except GameError as e:
         raise HTTPException(422, str(e)) from e
     tokens = {i: s.token for i, s in enumerate(game.seats) if s.client_bot and s.token}

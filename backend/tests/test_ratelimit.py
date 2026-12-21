@@ -44,6 +44,22 @@ def test_logs_are_limited(client, monkeypatch):
     assert [client.post("/api/logs", json=batch).status_code for _ in range(2)] == [204, 429]
 
 
+def test_an_address_has_at_most_three_games_open(client, monkeypatch):
+    monkeypatch.setattr(registry, "MAX_GAMES_PER_CREATOR", 3)
+    monkeypatch.setenv("TRUST_PROXY", "true")
+    get_settings.cache_clear()
+    a, b = {"X-Forwarded-For": "1.1.1.1"}, {"X-Forwarded-For": "2.2.2.2"}
+    assert [new_game(client, a) for _ in range(4)] == [201, 201, 201, 429]
+    assert new_game(client, b) == 201
+    escoba = {
+        "format": "mano_a_mano",
+        "seats": [{"kind": "human"}, {"kind": "bot", "level": "facil"}],
+    }
+    res = client.post("/api/escoba", json=escoba, headers=a)
+    assert res.status_code == 429, res.text
+    assert "3 games open" in res.json()["detail"]
+
+
 def test_a_full_server_answers_503(client, monkeypatch):
     monkeypatch.setattr(registry, "MAX_LIVE_GAMES", 1)
     assert [new_game(client), new_game(client)] == [201, 503]

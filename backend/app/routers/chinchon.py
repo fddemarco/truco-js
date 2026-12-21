@@ -3,7 +3,7 @@ and seat resets are every table game's (`/api/games/...`)."""
 
 from typing import Annotated
 
-from fastapi import APIRouter, Body, HTTPException
+from fastapi import APIRouter, Body, Depends, HTTPException
 from fastapi.openapi.models import Example
 
 from app.games import registry
@@ -11,7 +11,7 @@ from app.games.chinchon.schemas import ChinchonCreate, ChinchonPlay, ChinchonVie
 from app.games.chinchon.session import ChinchonSession, config, seats
 from app.games.platform import GameError, as_kind
 from app.games.schemas import GameCreated
-from app.ratelimit import rate_limited
+from app.ratelimit import client_key, rate_limited
 from app.routers.games import SeatToken, run_game
 
 router = APIRouter(prefix="/chinchon", tags=["chinchon"])
@@ -60,10 +60,14 @@ PLAY_EXAMPLES: dict[str, Example] = {
     status_code=201,
     dependencies=[rate_limited("games")],
     summary="Create a chinchón game",
-    responses={503: {"description": "Too many games running"}},
+    responses={
+        429: {"description": "Too many requests, or this address has 3 games open"},
+        503: {"description": "Too many games running"},
+    },
 )
 def new_game(
     body: Annotated[ChinchonCreate, Body(openapi_examples=CREATE_EXAMPLES)],
+    creator: Annotated[str, Depends(client_key)],
 ) -> GameCreated:
     """A new chinchón partida for 2 to 4 players, one entry per seat (bots with a `level`:
     `facil`, `normal`, `dificil`), with its options: the `deck` (50 with two comodines, 48 or
@@ -80,10 +84,13 @@ def new_game(
                 speed=body.speed,
                 assisted=body.assisted,
                 party=body.party.setup() if body.party else None,
-            )
+            ),
+            creator=creator,
         )
     except registry.Full as e:
         raise HTTPException(503, str(e)) from e
+    except registry.TooMany as e:
+        raise HTTPException(429, str(e)) from e
     except (GameError, ValueError) as e:
         raise HTTPException(422, str(e)) from e
     tokens = {i: s.token for i, s in enumerate(game.seats) if s.client_bot and s.token}
