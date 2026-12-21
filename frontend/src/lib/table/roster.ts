@@ -2,7 +2,8 @@
  * A game's rated bots for its setup page, from the roster the lab writes (`pnpm games-lab
  * <game> elo`: every bot's Elo, anchored on random = 1000): the server's levels, played on the
  * server, and the browser bots this game offers, played by the host's browser (`seatBots.ts`).
- * Grouped by tier, strongest first, as the setup page's bot grid shows them.
+ * Grouped by tier (by the gap to the game's strongest bot), strongest first, as the setup
+ * page's bot grid shows them.
  */
 
 export type RosterBot = {
@@ -17,7 +18,18 @@ export type Roster = { units: number; bots: RosterBot[] };
 /** A bot a seat can have: `level:<facil|normal|dificil>` on the server, `bot:<name>` in this
  * browser. */
 export type BotChoice = { value: string; name: string; elo?: number; browser: boolean };
-export type BotChoiceGroup = { tier: "high" | "medium" | "low"; bots: BotChoice[] };
+export type Tier = "high" | "medium" | "low";
+export type BotChoiceGroup = { tier: Tier; bots: BotChoice[] };
+
+/** A game's own tiers, by the gap to its strongest bot: the lab's fixed ones (anchored on
+ * random moves) don't fit a game where random moves never win, like chinchón. */
+export const TIER_GAPS = { high: 150, medium: 400 };
+const tierOf = (elo: number | undefined, best: number): Tier =>
+  elo === undefined || best - elo > TIER_GAPS.medium
+    ? "low"
+    : best - elo > TIER_GAPS.high
+      ? "medium"
+      : "high";
 
 export const levelChoice = (level: string) => `level:${level}`;
 export const browserChoice = (name: string) => `bot:${name}`;
@@ -40,12 +52,11 @@ export function rosterGroups(
   label: (name: string) => string,
 ): BotChoiceGroup[] {
   const elo = new Map(roster.bots.map((b) => [b.name, b]));
-  const choices: (BotChoice & { tier: string })[] = [
+  const choices: BotChoice[] = [
     ...levels.map((l) => ({
       value: levelChoice(l),
       name: label(l),
       elo: elo.get(l)?.elo,
-      tier: elo.get(l)?.tier ?? "low",
       browser: false,
     })),
     ...offered
@@ -54,13 +65,13 @@ export function rosterGroups(
         value: browserChoice(n),
         name: label(n),
         elo: elo.get(n)!.elo,
-        tier: elo.get(n)!.tier,
         browser: true,
       })),
   ].sort((a, b) => (b.elo ?? 0) - (a.elo ?? 0));
+  const best = choices[0]?.elo ?? 0;
   return (["high", "medium", "low"] as const).map((tier) => ({
     tier,
-    bots: choices.filter((c) => c.tier === tier).map(({ tier: _, ...c }) => c),
+    bots: choices.filter((c) => tierOf(c.elo, best) === tier),
   }));
 }
 

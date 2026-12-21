@@ -55,13 +55,13 @@ describe("a game's rated bots for its setup page", () => {
     units: 10,
     bots: [
       { name: "pimc", spec: { family: "pimc" }, elo: 1500, error: 9, tier: "high" },
-      { name: "dificil", spec: { family: "greedy" }, elo: 1300, error: 9, tier: "medium" },
+      { name: "dificil", spec: { family: "greedy" }, elo: 1300, error: 9, tier: "high" },
       { name: "facil", spec: { family: "random" }, elo: 1000, error: 9, tier: "low" },
-      { name: "heur-x", spec: { family: "heur" }, elo: 1350, error: 9, tier: "medium" },
+      { name: "heur-x", spec: { family: "heur" }, elo: 1400, error: 9, tier: "high" },
     ],
   };
 
-  it("group the server's levels and the offered browser bots by tier, strongest first", () => {
+  it("group the server's levels and the offered browser bots by their gap to the best", () => {
     const groups = rosterGroups(
       roster,
       ["facil", "normal", "dificil"],
@@ -69,8 +69,8 @@ describe("a game's rated bots for its setup page", () => {
       (n) => n,
     );
     expect(groups.map((g) => g.bots.map((b) => b.value))).toEqual([
-      ["bot:pimc"],
-      ["bot:heur-x", "level:dificil"],
+      ["bot:pimc", "bot:heur-x"],
+      ["level:dificil"],
       ["level:facil", "level:normal"],
     ]);
     expect(groups[0].bots[0]).toMatchObject({ elo: 1500, browser: true });
