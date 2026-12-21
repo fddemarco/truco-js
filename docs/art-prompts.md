@@ -157,8 +157,8 @@ Draw them in the same cartoon-ink style, as full-length figures (not mirrored ha
 ### 2.4 Comodines and dorso
 
 - **`comodin-1.png`**: > [deck style guide, without the corner numerals] A **comodín** (joker) card: a grinning jester in a red and gold harlequin outfit, juggling the four suit symbols (coin, goblet, sword, club).
-- **`comodin-2.png`**: > [same] A second, different **comodín**: a jester in a blue and green harlequin outfit, doing a handstand and balancing a goblet on one foot.
-The two comodines in `assets/cards/` are drawn from these descriptions as SVG, in the deck's paper, frame and ink, by `uv run tools/art/comodines.py` (a gold star in two corners stands in for the numerals). Paint new ones with the prompts above to replace them.
+- **`comodin-2.png`**: > [same] A second, different **comodín**: a jester in a burgundy and gold harlequin outfit, doing a handstand and balancing a goblet on one foot, the other three suit symbols flying around him.
+The model paints a whole card; only its figure is kept. Save the two paintings in `assets/work/` and run `uv run tools/art/comodines.py <comodín 1> <comodín 2>`: it turns each painting's paper into transparency, drops its frame and corner ornaments, and puts the figure on the deck's own card (paper, frame, a gold star in two corners in place of the numerals), embedded as a 256-colour PNG in `assets/cards/comodin-{1,2}.svg`. Check the cut-outs in `assets/work/comodines.png`, then run `pnpm import-art --partial` and commit only the two `comodin-*.webp` (the import re-encodes the other cards too).
 - **`dorso.png`**: > A playing-card **back**, portrait 2:3 at 800×1200, filling the whole image edge to edge, rounded corners. A repeating **dark oxblood (#8e1b17) and gold (#e0b43a) rhombus pattern** with small gold dots, a double gold frame, and a central cream oval medallion holding a small blue sword. It must be **symmetric under 180° rotation**, with no text.
 
 ### 2.5 File names (`assets/cards/…`)
