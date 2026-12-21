@@ -7,7 +7,8 @@
  * Seña and spot values match the backend's `Sena` and `BodySpot` enums.
  */
 
-import { artUrl } from "$lib/art";
+// Relative, not $lib: plain Node (`pnpm import-art`) imports this module.
+import { artUrl } from "../art.ts";
 
 export type Sena =
   "sena_01" | "sena_02" | "sena_03" | "sena_04" | "sena_05" | "sena_06" | "sena_07" | "sena_12";
@@ -48,7 +49,7 @@ export const SENA_NAMES: Record<Sena, string> = {
   sena_12: "Buen envido",
 };
 
-/** The six characters, one per seat (see `docs/art-prompts.md`). */
+/** The seven characters; seat i defaults to the i-th (see `docs/art-prompts.md`). */
 export const CHARACTERS = [
   "tiburon",
   "maniaca",
@@ -56,6 +57,7 @@ export const CHARACTERS = [
   "novato",
   "calculadora",
   "fanfarron",
+  "cabulera",
 ] as const;
 
 export type Character = (typeof CHARACTERS)[number];
@@ -68,6 +70,7 @@ export const CHARACTER_NAMES: Record<Character, string> = {
   novato: "Novato",
   calculadora: "Calculadora",
   fanfarron: "Fanfarrón",
+  cabulera: "Cabulera",
 };
 
 export function isCharacter(value: unknown): value is Character {

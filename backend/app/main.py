@@ -7,7 +7,7 @@ from app.access import require_access
 from app.config import get_settings
 from app.observability import RequestContextMiddleware, configure_logging, log
 from app.openapi import DESCRIPTION, DOCS_URL, OPENAPI_URL, REDOC_URL, TAGS
-from app.routers import access, analytics, bots, escoba, games, health, logs
+from app.routers import access, analytics, bots, escoba, games, health, logs, training
 from app.signing import state_key
 
 
@@ -50,7 +50,7 @@ def create_app() -> FastAPI:
     # Behind the password (app/access.py) when ACCESS_PASSWORD is set: all but these two.
     for module in (health, access):
         api.include_router(module.router)
-    for module in (analytics, bots, escoba, games, logs):
+    for module in (analytics, bots, escoba, games, logs, training):
         api.include_router(module.router, dependencies=[Depends(require_access)])
     app.include_router(api)
     return app

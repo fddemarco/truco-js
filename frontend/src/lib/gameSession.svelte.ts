@@ -13,6 +13,7 @@ import { log } from "$lib/log";
 import { profile } from "$lib/profile.svelte";
 import { seatHeader, TableSession, type ApiResult } from "$lib/table/session.svelte";
 import { loadHostedBots } from "$lib/table/storage";
+import { isChampionWin, keepChampionWin } from "$lib/training";
 
 export { DEAL_LAG_MS, joinSeat, POLL_MS } from "$lib/table/session.svelte";
 
@@ -28,6 +29,8 @@ export class TrucoSession extends TableSession<GameView, Beat> {
   // The client-side bots this browser plays (it created the game with some): loaded on demand,
   // since the bots bring their tables.
   private hostBots: Promise<HostBots> | null = null;
+  // The partido's end was checked for a win over the champion to keep ($lib/training).
+  private trainingChecked = false;
 
   constructor(gameId: string, onGone: () => void) {
     super(gameId, onGone);
@@ -86,6 +89,19 @@ export class TrucoSession extends TableSession<GameView, Beat> {
 
   protected override arrived(next: GameView): void {
     void this.driveBots(next);
+    if (next.result && !this.trainingChecked) {
+      this.trainingChecked = true;
+      void this.keepWin(next.result.winner);
+    }
+  }
+
+  /** Beating the champion one against one: the partido goes to the server as training
+   * material, quietly (no network, no record: nothing happens). */
+  private async keepWin(winner: number | null): Promise<void> {
+    const seat = this.seat;
+    const token = seat === null ? undefined : this.tokens[seat];
+    if (seat === null || !token || !(await isChampionWin(this.gameId, seat, winner))) return;
+    await keepChampionWin(this.gameId, seat, token);
   }
 
   protected override land(b: Beat): void {

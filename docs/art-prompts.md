@@ -1,6 +1,6 @@
 # Art prompts: avatars, señas and cards
 
-The table art is raster images made with an image model from the prompts below. Source art lives in `assets/` at the repo root, which is gitignored. Only the imported WebPs in `frontend/static/` are committed.
+The table art is raster images made with an image model from the prompts below. Cabulera, the seventh avatar, has only her base painted: her señas are SVG layers drawn over it by `tools/art/senas.py` (§1.5), which works for any avatar. Source art lives in `assets/` at the repo root and is committed with the imported WebPs in `frontend/static/`; only work files (`assets/work/`) are gitignored. Each seña SVG from `tools/art/senas.py` embeds its painted base, so an avatar made that way is about 6 MB of SVG.
 
 ## Workflow
 
@@ -26,7 +26,7 @@ The table art is raster images made with an image model from the prompts below. 
 
 **Cards.** Save them as `assets/cards/<name>.svg` (names in §2.5); they need no processing.
 
-Then run `cd frontend && pnpm import-art`. It lists missing or misnamed files and writes nothing until the set is complete; `--partial` imports what is there. Avatar variants are not trimmed, because they share the frame. Check the result in the app (`make dev`) and commit `frontend/static/avatars/` and `frontend/static/cards/`.
+Then run `cd frontend && pnpm import-art`. It lists missing or misnamed files and writes nothing until the set is complete; `--partial` imports what is there, and `--dry-run` only reports what is missing or misnamed. Avatar variants are not trimmed, because they share the frame. Check the result in the app (`make dev`) and commit `frontend/static/avatars/` and `frontend/static/cards/`.
 
 ### Review bar (avatars)
 
@@ -37,7 +37,7 @@ A cell is approved only if all of these hold:
 - **Readable at 80 px** next to the neutral face. Check the bottom row of the review sheet. Moustaches and hair easily hide mouth señas.
 - **Same character and frame:** outfit, colours and props match, and nothing is cut off in the aligned frame.
 
-Total: **54 avatar images** (6 characters × 9) and **51 cards** (48 + 2 comodines + dorso).
+Total: **63 avatar images** (7 characters × 9, plus a portrait each) and **51 cards** (48 + 2 comodines + dorso).
 
 ---
 
@@ -51,9 +51,9 @@ Why these constraints:
 
 - The reglamento forbids covering the face (Anexo C.1), and señas must read at the table's size of about **80 px**. Faces must stay big and uncluttered, and eyebrows, eyes, mouth and nose must stay clearly visible.
 - Every seña is a facial gesture. There is no 08, 09, 10 or 11 (C.3).
-- Use the same framing and scale for all six characters so the table looks even. The import script trims empty margins and fits each image into 512×512.
+- Use the same framing and scale for every character so the table looks even. The import script trims empty margins and fits each image into 512×512.
 
-### 1.2 The six characters
+### 1.2 The characters
 
 Poker-table archetypes with a truco flavour. Each character's **base** prompt is the style guide plus the sheet below. Keep the sheet's colours and props in every variant.
 
@@ -65,6 +65,7 @@ Poker-table archetypes with a truco flavour. Each character's **base** prompt is
 | 4   | `novato`      | The fish: nervous beginner, tells everywhere        | Light-blue knit **beanie** with a pom-pom, big round anxious eyes, a single sweat drop on the temple, a wobbly unsure smile. Baggy green hoodie with the strings uneven. Accent colour mint #5bbf9a.                                                                                                         |
 | 5   | `calculadora` | The pro: counts every card, all maths               | Neat bob haircut in dark purple, **round thin-rimmed glasses with clear lenses** (eyes fully visible), a focused raised-corner smirk, headphones resting around the neck. Grey zip hoodie. A small pencil behind one ear. Accent colour violet #7a4f9a.                                                      |
 | 6   | `fanfarron`   | The showman: loud, bluffs for fun                   | Wide-brimmed **gaucho hat** tipped back (it must not shade the eyes), a wide closed-mouth showman grin with one eyebrow cocked, a gold chain over a red neckerchief, a puffed-out chest. A white shirt with a dark leather vest. Accent colour gold #d19a2a.                                                 |
+| 7   | `cabulera`    | The superstitious one: plays by rituals and lucky charms | Base painted from the prompt in §1.5, señas drawn by `tools/art/senas.py`. Auburn space buns tied with red **cintas rojas**, short bangs well above the brows, a four-leaf clover hair clip, simple dot eyes. Cobalt cardigan over a cream top, a gold horseshoe pendant, a red thread round one wrist. Accent colour cobalt #2f5fb3. |
 
 Base prompt template:
 
@@ -100,6 +101,17 @@ and then add the line from the table. Keep señas **subtle but clearly readable 
 - [ ] Wink and mouth-corner señas are on the **correct side** (character's right = viewer's left).
 - [ ] Each seña is visible when the image is shrunk to 80 px, but it is not a cartoon grimace.
 - [ ] The face is never covered, and the background is transparent.
+
+
+### 1.5 Señas as SVG layers over a painted base (`tools/art/senas.py`)
+
+Instead of asking the model for nine images and aligning them, paint only the base and draw the señas. `tools/art/senas.py` covers the one feature a seña moves (brows, eyes or mouth) with the skin colour and draws the new feature on top, in the cast's simple style (dot eyes with lashes, thin brows, a line mouth). The rest of the face stays the painted pixels, so the head never moves and every seña reads the same way on every avatar. Cabulera is made this way; any other avatar can be too.
+
+1. **Paint the base** with the style guide (§1.1) on a **plain white background**, adding to the character sheet: _"Neutral resting expression: head perfectly level and symmetric, eyes open and looking straight ahead, eyebrows relaxed, a small closed gentle smile, a tiny simple nose. Short bangs that end well above the eyebrows. Leave plain skin around the eyes, nose and mouth: no freckles, dimples, wrinkles or blush lines near the mouth."_ Cabulera's sheet: _a superstitious young woman, two round auburn space buns each tied with a red ribbon bow (cinta roja), a small green four-leaf clover hair clip on the hair, warm light skin, a cobalt-blue knit cardigan (#2f5fb3) over a cream top, a small gold horseshoe pendant, a red thread round one wrist._
+2. **Save it** as `assets/bases/<id>.png` and write `tools/art/faces/<id>.json`: the head frame (a square box of the base) and, in its pixels, the eye centres, three points along each brow, the mouth's centre and the skin colour. The script's docstring shows the format; `faces/cabulera.json` is an example. Feature sizes scale with the distance between the eyes.
+3. **Draw:** `uv run tools/art/senas.py <id>` writes `assets/avatars/<id>/` (base and the eight señas as SVG, the cut-out as `portrait.png`). Then `cd frontend && pnpm import-art --partial` and commit `frontend/static/avatars/<id>/`.
+
+Review the result against the bar above (right side, readable at 80 px). If a feature lands wrong, fix the face file rather than the output.
 
 ---
 

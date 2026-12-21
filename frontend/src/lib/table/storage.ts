@@ -15,6 +15,8 @@ interface StoredGame {
   // Assisted mode: the champion suggests this browser's moves, as the tutorial's coach (a
   // pop-up with the move) or in casual play's whispers (an aside). Older games stored `true`.
   assisted?: Assist | true;
+  // The partido was kept on the server as training material ($lib/training): sent once.
+  kept?: boolean;
   at: number;
 }
 
@@ -85,6 +87,15 @@ export function loadAssisted(gameId: string): Assist | null {
 
 export function saveAssisted(gameId: string, assist: Assist): void {
   writeGame(gameId, (g) => (g.assisted = assist));
+}
+
+/** Whether this game was already kept as training material ($lib/training). */
+export function loadKept(gameId: string): boolean {
+  return readGame(GAME_PREFIX + gameId)?.kept === true;
+}
+
+export function saveKept(gameId: string): void {
+  writeGame(gameId, (g) => (g.kept = true));
 }
 
 /** Mark a game as in use, so it isn't pruned. */
