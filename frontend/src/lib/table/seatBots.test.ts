@@ -37,6 +37,16 @@ describe("the bots this browser plays at a table", () => {
     ]);
   });
 
+  it("play on from the view their move answered while the turn stays theirs", async () => {
+    saveHostedBots("g1", { 1: { token: "t1", name: "heur" } });
+    get.mockResolvedValue({ data: view(1, 1) });
+    const drew = { ...view(1, 1), version: 2 } as TableView;
+    const player = vi.fn().mockResolvedValueOnce(drew).mockResolvedValueOnce(view(0, 1));
+    expect(await SeatBots.hosted("g1", async () => player)!.drive(view(1))).toBe(true);
+    expect(player.mock.calls.map(([v]) => v.version)).toEqual([1, 2]);
+    expect(get).toHaveBeenCalledTimes(1);
+  });
+
   it("are none in a game this browser didn't create with bots", () => {
     expect(SeatBots.hosted("g2", async () => vi.fn())).toBeNull();
   });

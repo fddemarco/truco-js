@@ -20,6 +20,7 @@ const state: BotState = {
   legal: [...hand, 40, 41, 42, 43, 48].sort((a, b) => a - b),
   players: 2,
   seen: [],
+  next: null,
 };
 
 const actions = [

@@ -21,3 +21,4 @@ One short file per decision that is architectural: wide impact, global effect, o
 | [0005](0005-open-the-app-without-a-password.md)      | Open the app to everyone, without a password                             | Accepted | 2026-12-21 |
 | [0006](0006-reward-decisions-and-gate-promotions.md) | Bots learn from what each decision is worth; promotions pass gates       | Accepted | 2026-12-21 |
 | [0007](0007-end-games-a-player-left.md)              | End a game 30 seconds after a player leaves                              | Accepted | 2026-12-21 |
+| [0008](0008-fewer-requests-per-table.md)             | Poll every 2 seconds, and one request per hosted bot move                | Accepted | 2026-12-21 |

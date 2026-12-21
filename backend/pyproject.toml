@@ -20,6 +20,7 @@ dev = [
     "ruff>=0.6",
     "pyright>=1.1.414",
     "pytest-cov>=7.1.0",
+    "pytest-xdist>=3.9.0",
 ]
 
 [tool.uv]
@@ -53,6 +54,8 @@ venv = ".venv"
 
 [tool.coverage.run]
 source = ["app"]
+# Python 3.12's sys.monitoring: the same lines measured, in about two thirds of the time.
+core = "sysmon"
 
 [tool.coverage.report]
 # CI fails below this (`pytest --cov`); the suite was at 97% when it was set.

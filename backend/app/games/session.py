@@ -206,8 +206,9 @@ class GameSession(TableGame[GameView]):
                 raise Forbidden("this game's moves have no sim codes")
             return self._bot_state(seat, any_seat=True)
 
-    def bot_act(self, token: str, wanted: int) -> BotState:
-        """A client-side bot moves (a sim code); the host's browser sends it."""
+    def bot_act(self, token: str, wanted: int, then: Sequence[str] = ()) -> BotState:
+        """A client-side bot moves (a sim code); the host's browser sends it. If the turn
+        passes to a client-side bot whose token is in `then`, its state comes along."""
         with self.lock:
             seat = self._seen(token)
             hand = self.match.hand
@@ -219,7 +220,13 @@ class GameSession(TableGame[GameView]):
             self._apply(seat, action)
             self._run_bots()
             self._touch()
-            return self._bot_state(seat)
+            state = self._bot_state(seat)
+            turn = state.to_act
+            if turn is not None and turn != seat:
+                other = self.seats[turn]
+                if other.client_bot is not None and other.token in then:
+                    state.next = self._bot_state(turn)
+            return state
 
     def _bot_state(self, seat: int, any_seat: bool = False) -> BotState:
         if not any_seat and self.seats[seat].client_bot is None:

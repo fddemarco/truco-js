@@ -208,7 +208,7 @@ class LocalTables:
         elif method == "POST" and rest == "/bot":
             move = BotMove.model_validate(body)
             t = need_token()
-            fn = truco(lambda g: g.bot_act(t, move.action))
+            fn = truco(lambda g: g.bot_act(t, move.action, move.then))
         elif method == "POST" and rest == "/forfeit":
             t = need_token()
             fn = lambda g: g.forfeit(t)  # noqa: E731

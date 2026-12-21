@@ -38,7 +38,7 @@ describe("Logger", () => {
     log.info("a");
     log.warn("b");
     expect(batches).toHaveLength(0);
-    vi.advanceTimersByTime(2000);
+    vi.advanceTimersByTime(10_000);
     expect(batches).toEqual([
       [expect.objectContaining({ event: "a" }), expect.objectContaining({ event: "b" })],
     ]);
