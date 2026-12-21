@@ -65,7 +65,7 @@ scripts/import-art.mjs       imports raster art from ../assets/ (gitignored) as 
 static/
   cards/                 <n>-<suit>.webp (1–12 × 4 suits), comodin-1/2.webp, dorso.webp
   avatars/<character>/<variant>.webp   base + one per seña (9, see avatar.ts VARIANTS) + portrait.webp for avatar selection
-  suits/<suit>.svg, ui/fosforo.svg, ui/bot.svg, ui/wood.svg (the walnut grain of .table-panel, drawn with SVG noise), favicon.svg, logo.svg
+  suits/<suit>.svg, ui/fosforo.svg, ui/bot.svg, ui/wood-grain.webp (the walnut grain of .table-panel and the table's floor, drawn with SVG noise by `pnpm gen-cards` and kept as a WebP: as an SVG background its filters ran again on every repaint, which made the wooden menus slow to scroll), favicon.svg, logo.svg
   manifest.webmanifest   the app is installable (Add to Home screen): opens `display: fullscreen` from its icon (standalone on iPhones), icons/icon-*.png (plain and maskable) and apple-touch-icon.png, linked with the iOS tags in app.html
   ui/{bg-room,felt,wood,banner,pattern}.webp, audio/*.ogg   optional table art, home banner, page background and sound (`pnpm import-art`; prompts in docs/art-prompts.md parts 3–4)
 ```
