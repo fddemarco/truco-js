@@ -29,6 +29,7 @@ function stateOf(start: Duel, d: Duel, seat: number): BotState {
     legal: legal.slice(0, n).sort((a, b) => a - b),
     players: 2,
     seen: [],
+    next: null,
   };
 }
 
@@ -57,6 +58,7 @@ function teamStateOf(start: Mesa, m: Mesa, seat: number): BotState {
     legal: legal.slice(0, n).sort((a, b) => a - b),
     players: m.players,
     seen,
+    next: null,
   };
 }
 

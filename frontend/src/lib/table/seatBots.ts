@@ -2,7 +2,8 @@
  * Client-side bots this browser plays at a table of any game (it created the game with some,
  * their seat tokens kept in `storage.ts`): when one has the turn, it reads the table as its seat
  * sees it, with the seat's token, the same view a person gets, and the game's player picks and
- * sends its move. Then the next of our bots, if the turn is still ours. Truco's bots play
+ * sends its move. Then the next of our bots, if the turn is still ours; one that keeps the turn
+ * plays on from the view its move answered. Truco's bots play
  * through their own state route instead (`$lib/bots/host`).
  */
 import { api } from "$lib/api/client";
@@ -50,6 +51,14 @@ export class SeatBots<V extends TableView> {
     return seat !== null && seat !== undefined && seat in this.bots;
   }
 
+  /** The table as a bot's seat sees it. */
+  private async look(bot: HostedBot): Promise<V | undefined> {
+    const res = await api.GET("/api/games/{game_id}", {
+      params: { path: { game_id: this.gameId }, header: { "X-Seat-Token": bot.token } },
+    });
+    return res.data as V | undefined;
+  }
+
   /** If one of our bots has the turn in `next`, it moves, and so does the next of ours after
    * it. True if any moved (the caller refreshes the table). One drive at a time. */
   async drive(next: V): Promise<boolean> {
@@ -58,18 +67,17 @@ export class SeatBots<V extends TableView> {
     let moved = false;
     try {
       let turn = next.to_act;
+      let kept: V | null = null; // the seat's view after its move, when it moves again
       for (let i = 0; i < MAX_CHAIN && this.has(turn); i++) {
         const bot = this.bots[turn!];
-        const res = await api.GET("/api/games/{game_id}", {
-          params: { path: { game_id: this.gameId }, header: { "X-Seat-Token": bot.token } },
-        });
-        const view = res.data as V | undefined;
+        const view: V | undefined = kept ?? (await this.look(bot));
         if (!view || view.to_act !== turn || view.result) break;
         this.player ??= this.load();
         const after = await (await this.player)(view, bot);
         if (!after) break;
         log.info("game.seat_bot", { game_id: this.gameId, seat: turn, bot: bot.name });
         moved = true;
+        kept = after.to_act === turn ? after : null;
         turn = after.to_act;
       }
     } catch (e) {

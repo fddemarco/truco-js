@@ -152,7 +152,7 @@ def game_view(
     `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's
     `ChinchonView`, chancho va's `ChanchoView`). With a token,
     `my_cards` are the seat's cards and `actions` its legal moves right now, ready to send to
-    `POST /{game_id}/act`. Clients poll this about once a second; the table deals the next
+    `POST /{game_id}/act`. Clients poll this about every 2 s; the table deals the next
     mano on the first request after `deal_at`.
 
     `look`: the seat the viewer's camera is on; only its señas are visible (14.4).
@@ -161,7 +161,7 @@ def game_view(
     Conditional: the answer's `ETag`, sent back as `If-None-Match` with the same token, `look`
     and `since`, gets an empty 304 while nothing at the table changed and nothing is due,
     without loading the game. A 304 doesn't mark the seat as seen: poll without it every few
-    seconds (the app does every 4 s), or the seat shows as away after 20 s."""
+    seconds (the app does every 6 s), or the seat shows as away after 20 s."""
     response.headers.update(NO_STORE)
     if if_none_match is not None:
         view_rev = registry.peek(game_id)
@@ -247,8 +247,9 @@ def training_record(game_id: str, token: SeatToken) -> TrainingRecord:
 
 @router.post("/{game_id}/bot", summary="Client-side bot: move")
 def bot_act(game_id: str, body: BotMove, token: SeatToken) -> BotState:
-    """A client-side bot's move, as a sim code."""
-    return _truco(game_id, lambda game: game.bot_act(token, body.action))
+    """A client-side bot's move, as a sim code. `then`: the tokens of the host's other
+    client-side bots; when the turn passes to one of them, `next` has its state."""
+    return _truco(game_id, lambda game: game.bot_act(token, body.action, body.then))
 
 
 @router.post("/{game_id}/seats/{seat}/reset", summary="Free a seat (host only)")

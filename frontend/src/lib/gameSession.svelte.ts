@@ -114,19 +114,28 @@ export class TrucoSession extends TableSession<GameView, Beat> {
   }
 
   /**
-   * A client-side bot this browser plays has the turn: it moves, and the table refreshes. When
-   * the move passes the turn to another of our bots, that one moves at once, while the refresh
-   * is on its way, instead of waiting for it.
+   * A client-side bot this browser plays has the turn: it moves, and so does the next of ours,
+   * at once. The table refreshes after the last of them, and before that only when it has
+   * nothing left to play: one refresh brings every move since the last (a partnered mano has
+   * dozens, señas included), and they play as beats in order anyway.
    */
   private async driveBots(next: GameView): Promise<void> {
     let turn = next.to_act;
     if (!this.hostBots || turn === null || turn === undefined || turn in this.tokens) return;
     const bots = await this.hostBots;
+    let unseen = false; // moves made that no refresh has asked for
+    let asking = false;
     while (bots.has(turn)) {
       const after = await bots.play(turn!);
-      if (after === undefined) return;
-      void this.refresh();
+      if (after === undefined) break;
       turn = after;
+      unseen = true;
+      if (bots.has(turn) && !this.queue.busy && !asking) {
+        unseen = false;
+        asking = true;
+        void this.refresh().finally(() => (asking = false));
+      }
     }
+    if (unseen) await this.refresh();
   }
 }
