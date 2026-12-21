@@ -175,7 +175,7 @@ describe("rl on partidos", () => {
     // Three manos of 2, 0 and 1 decisions; my chance goes 0.5, 0.7, 0.4, then I win.
     const credited = (lambda: number) => {
       const steps = [{ ret: 1 }, { ret: 1 }, { ret: 1 }];
-      creditManos(steps, [0, 2, 2], [0.5, 0.7, 0.4], 1, lambda);
+      creditManos(steps, [0, 2, 2], [0.5, 0.7, 0.4], [0.7, 0.4, 1], lambda);
       return steps.map((s) => s.ret);
     };
     const [a, b, c] = credited(0);
@@ -205,6 +205,28 @@ describe("rl on partidos", () => {
     expect(() => t.update()).toThrow(/chances/);
     t.W = partidoChances({ family: "random" }, 500, 1);
     expect(t.update().steps).toBeGreaterThan(0);
+    expect(t.net.w.every(Number.isFinite)).toBe(true);
+  });
+
+  it("train on random situations: sessions of manos at random scores against one rival", () => {
+    const o = {
+      hidden: 8,
+      batch: 6,
+      updates: 1,
+      lr: 0.003,
+      entropy: 0.01,
+      seed: 1,
+      pool: [{ family: "derecho", params: { warm: 4 } }],
+      selfShare: 0.3,
+      leagueShare: 0,
+      memory: true,
+      situations: 5,
+    };
+    expect(() => new Trainer(o).update()).toThrow(/credit/);
+    const t = new Trainer({ ...o, credit: 0.5 });
+    t.W = partidoChances({ family: "random" }, 500, 1);
+    expect(t.update().steps).toBeGreaterThan(0);
+    expect(t.manos).toBe(30);
     expect(t.net.w.every(Number.isFinite)).toBe(true);
   });
 

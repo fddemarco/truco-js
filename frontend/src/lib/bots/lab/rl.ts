@@ -13,6 +13,7 @@ import "../bots/index.ts";
 import { Observation, observe } from "../bots/obs.ts";
 import { actionFor, features, FEATURES, MACROS, Memory, MEMORY, Net } from "../bots/rl.ts";
 import { SmartBot } from "../bots/smart.ts";
+import type { Duel } from "../sim/duel.ts";
 import { Partido } from "../sim/partido.ts";
 import { Rng } from "../sim/rng.ts";
 
@@ -37,6 +38,12 @@ export type RlOptions = {
    * return across manos). 0: only its own mano. 1, like leaving it out: the partido's result,
    * shared by every decision, with all the other manos' luck in it. */
   credit?: number;
+  /** Train on random situations instead of partidos: each of the `batch` sessions is this many
+   * manos against one rival, and before every mano the score is drawn at random (0-29 each).
+   * The rival and what each side has seen of the other carry on from mano to mano, so habits
+   * and traps still pay later; the score no longer depends on the manos before. Needs
+   * `credit`. */
+  situations?: number;
   /** Give the net the rival memory (`Memory` in bots/rl.ts). */
   memory?: boolean;
   /** Prioritized fictitious self-play: draw pool bots by (1 - my recent win rate)^pfsp, so the
@@ -104,26 +111,24 @@ function chance(W: Float64Array, me: number, them: number, mano: boolean): numbe
 type Step = { x: Float32Array; mask: Uint8Array; a: number; ret: number };
 
 /**
- * Sets each decision's return from the manos of a partido: `starts[k]` is the first decision
- * of mano k in `steps`, `before[k]` my chance of the partido when it was dealt, `ret` the
- * result (+1 or -1). The return stays on the result's scale (2 x chance - 1): the standing
- * before the mano plus the credited changes, so the critic keeps its meaning, and lambda 1
- * gives exactly `ret`.
+ * Sets each decision's return from the manos it was made in: `starts[k]` is the first decision
+ * of mano k in `steps`, `before[k]` and `after[k]` my chance of the partido when it was dealt
+ * and once it ended. The return stays on the result's scale (2 x chance - 1): the standing
+ * before the mano plus its change and `lambda` times the next mano's credit, so the critic
+ * keeps its meaning. Over a whole partido lambda 1 gives exactly the result, +1 or -1.
  */
 export function creditManos(
   steps: { ret: number }[],
   starts: number[],
   before: number[],
-  ret: number,
+  after: number[],
   lambda: number,
 ): void {
   let credit = 0;
   let end = steps.length;
   for (let k = starts.length - 1; k >= 0; k--) {
-    const standing = 2 * before[k] - 1;
-    const after = k + 1 < before.length ? 2 * before[k + 1] - 1 : ret;
-    credit = after - standing + lambda * credit;
-    for (let i = starts[k]; i < end; i++) steps[i].ret = standing + credit;
+    credit = 2 * (after[k] - before[k]) + lambda * credit;
+    for (let i = starts[k]; i < end; i++) steps[i].ret = 2 * before[k] - 1 + credit;
     end = starts[k];
   }
 }
@@ -260,13 +265,57 @@ export class Trainer {
     return this.poolWins.length - 1;
   }
 
-  /** Plays one batch of whole partidos; every learner step gets the partido's result. */
+  /** The rival of the next partido or session: myself, a past snapshot or a pool bot
+   * (`poolIndex`, else -1). */
+  private drawRival(): { rival: Net | Bot; poolIndex: number } {
+    const u = this.rng.next();
+    if (u < this.o.selfShare) return { rival: this.net, poolIndex: -1 };
+    if (u < this.o.selfShare + this.o.leagueShare && this.league.length)
+      return { rival: this.league[this.rng.int(this.league.length)], poolIndex: -1 };
+    const poolIndex = this.drawPool();
+    const rival = this.poolBots[poolIndex];
+    rival.reset?.();
+    return { rival, poolIndex };
+  }
+
+  /** Plays a dealt mano out, the learner at seat `me`; its decisions go to `mine`. */
+  private playMano(d: Duel, me: number, rival: Net | Bot, mem: Memory[], mine: Step[]): void {
+    while (!d.finished) {
+      const seat = d.toAct;
+      const obs = observe(d, seat, this.obs);
+      if (seat === me || rival instanceof Net) {
+        const net = seat === me ? this.net : (rival as Net);
+        const x = new Float32Array(this.net.inputs);
+        const mask = new Uint8Array(MACROS);
+        features(obs, x, mask);
+        if (net.inputs > FEATURES) {
+          mem[seat].see(obs);
+          mem[seat].write(x, FEATURES);
+        }
+        const a = this.sample(net, x, mask);
+        let legalCount = 0;
+        for (let k = 0; k < MACROS; k++) legalCount += mask[k];
+        if (seat === me && legalCount > 1) mine.push({ x, mask, a, ret: 0 });
+        d.apply(actionFor(obs, a, this.cards));
+      } else d.apply(rival.act(obs, this.rng));
+    }
+    this.manos++;
+  }
+
+  private won(poolIndex: number, share: number): void {
+    if (poolIndex < 0) return;
+    const w = 0.98 * this.poolWins[poolIndex] + 0.02 * share;
+    this.poolWins[poolIndex] = Math.min(1, Math.max(0, w));
+  }
+
+  /** Plays one batch of whole partidos; every learner step gets the partido's result, or its
+   * mano's credit (`credit`). */
   private playPartidos(): { steps: Step[]; mean: number } {
     const steps: Step[] = [];
     const mem = [new Memory(), new Memory()];
-    const inputs = this.net.inputs;
     const credit = this.o.credit ?? null;
-    if (credit !== null && !this.W) throw new Error("credit needs the partido chances (W)");
+    const W = this.W;
+    if (credit !== null && !W) throw new Error("credit needs the partido chances (W)");
     let total = 0;
     for (let i = 0; i < this.o.batch; i++) {
       const me = i & 1;
@@ -275,57 +324,69 @@ export class Trainer {
         p.score[0] = this.rng.int(30);
         p.score[1] = this.rng.int(30);
       }
-      const u = this.rng.next();
-      let rival: Net | Bot | undefined;
-      if (u < this.o.selfShare) rival = this.net;
-      else if (u < this.o.selfShare + this.o.leagueShare && this.league.length)
-        rival = this.league[this.rng.int(this.league.length)];
-      let poolIndex = -1;
-      if (!rival) {
-        poolIndex = this.drawPool();
-        rival = this.poolBots[poolIndex];
-      }
-      if (!(rival instanceof Net)) rival.reset?.();
+      const { rival, poolIndex } = this.drawRival();
       mem[0].reset();
       mem[1].reset();
       const mine: Step[] = [];
-      // Where each mano's decisions start in `mine`, and my chance of the partido before it.
       const starts: number[] = [];
       const before: number[] = [];
       while (!p.finished) {
         const d = p.deal(this.rng);
-        if (credit !== null && this.W) {
-          starts.push(mine.length);
-          before.push(chance(this.W, p.score[me], p.score[1 - me], d.mano === me));
-        }
-        while (!d.finished) {
-          const seat = d.toAct;
-          const obs = observe(d, seat, this.obs);
-          if (seat === me || rival instanceof Net) {
-            const net = seat === me ? this.net : (rival as Net);
-            const x = new Float32Array(inputs);
-            const mask = new Uint8Array(MACROS);
-            features(obs, x, mask);
-            if (net.inputs > FEATURES) {
-              mem[seat].see(obs);
-              mem[seat].write(x, FEATURES);
-            }
-            const a = this.sample(net, x, mask);
-            let legalCount = 0;
-            for (let k = 0; k < MACROS; k++) legalCount += mask[k];
-            if (seat === me && legalCount > 1) mine.push({ x, mask, a, ret: 0 });
-            d.apply(actionFor(obs, a, this.cards));
-          } else d.apply((rival as Bot).act(obs, this.rng));
-        }
+        starts.push(mine.length);
+        if (W) before.push(chance(W, p.score[me], p.score[1 - me], d.mano === me));
+        this.playMano(d, me, rival, mem, mine);
         p.close();
-        this.manos++;
       }
       const ret = p.winner === me ? 1 : -1;
-      if (poolIndex >= 0)
-        this.poolWins[poolIndex] = 0.98 * this.poolWins[poolIndex] + 0.02 * (ret > 0 ? 1 : 0);
+      this.won(poolIndex, ret > 0 ? 1 : 0);
       total += ret;
-      for (const s of mine) s.ret = ret;
-      if (credit !== null) creditManos(mine, starts, before, ret, credit);
+      if (credit === null) for (const s of mine) s.ret = ret;
+      else creditManos(mine, starts, before, [...before.slice(1), ret > 0 ? 1 : 0], credit);
+      for (const s of mine) steps.push(s);
+    }
+    return { steps, mean: total / this.o.batch };
+  }
+
+  /** Plays one batch of sessions of random situations (`situations`). A session's result is
+   * its manos' summed change in the chance of the partido, which over a partido from 0-0 is
+   * the win or the loss. */
+  private playSituations(manos: number): { steps: Step[]; mean: number } {
+    const steps: Step[] = [];
+    const mem = [new Memory(), new Memory()];
+    const W = this.W;
+    const credit = this.o.credit;
+    if (!W || credit === undefined) throw new Error("situations need credit and the chances (W)");
+    let total = 0;
+    for (let i = 0; i < this.o.batch; i++) {
+      const me = i & 1;
+      const { rival, poolIndex } = this.drawRival();
+      mem[0].reset();
+      mem[1].reset();
+      const mine: Step[] = [];
+      const starts: number[] = [];
+      const before: number[] = [];
+      const after: number[] = [];
+      let gain = 0;
+      let dealer = this.rng.int(2);
+      for (let k = 0; k < manos; k++) {
+        const p = new Partido(30, dealer);
+        p.score[0] = this.rng.int(30);
+        p.score[1] = this.rng.int(30);
+        const d = p.deal(this.rng);
+        const iMano = d.mano === me;
+        starts.push(mine.length);
+        before.push(chance(W, p.score[me], p.score[1 - me], iMano));
+        this.playMano(d, me, rival, mem, mine);
+        p.close();
+        after.push(
+          p.finished ? (p.winner === me ? 1 : 0) : chance(W, p.score[me], p.score[1 - me], !iMano),
+        );
+        gain += after[k] - before[k];
+        dealer = 1 - dealer;
+      }
+      this.won(poolIndex, 0.5 + gain);
+      total += 2 * gain;
+      creditManos(mine, starts, before, after, credit);
       for (const s of mine) steps.push(s);
     }
     return { steps, mean: total / this.o.batch };
@@ -333,7 +394,11 @@ export class Trainer {
 
   /** One actor-critic update over a batch; returns stats. */
   update(): { mean: number; steps: number; entropy: number; vloss: number } {
-    const { steps, mean } = this.o.partidos ? this.playPartidos() : this.play();
+    const { steps, mean } = this.o.situations
+      ? this.playSituations(this.o.situations)
+      : this.o.partidos
+        ? this.playPartidos()
+        : this.play();
     const net = this.net;
     const H = net.hidden;
     const w = net.w;
