@@ -2,7 +2,7 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { PRESETS, STYLES, type BotSpec } from "../bots/index.ts";
+import { CARACTERES, PRESETS, STYLES, type BotSpec } from "../bots/index.ts";
 import * as champions from "./champions.ts";
 
 /**
@@ -28,6 +28,8 @@ export const BASELINES: BotSpec[] = [
   { family: "camaleon", name: "camaleon" },
   { family: "derecho", name: "derecho" },
   { family: "derecho", name: "calentador", params: { warm: 4 } },
+  // People's habits: more risk when losing near the end, greed with strong hands, traps.
+  ...CARACTERES,
 ];
 /** Saved bots: `notebook/bots/<name>.json`, named by their file. */
 export const SAVED = fileURLToPath(new URL("../notebook/bots/", import.meta.url));

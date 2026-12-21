@@ -5,7 +5,8 @@ import { cardId as c } from "../sim/cards.ts";
 import { Duel } from "../sim/duel.ts";
 import { Partido } from "../sim/partido.ts";
 import { Rng } from "../sim/rng.ts";
-import { build, Observation, observe, type BotSpec } from "./index.ts";
+import { standing } from "./caracter.ts";
+import { build, CARACTERES, Observation, observe, type BotSpec } from "./index.ts";
 import { envidoChance, envidoKeys, trucoChance, trucoChance2, trucoKeys } from "./odds.ts";
 import { rivalSignals } from "./signals.ts";
 import { solve } from "./locks.ts";
@@ -379,6 +380,55 @@ describe("styles", () => {
   });
 });
 
+describe("caracteres", () => {
+  const seat0 = (hand: number[]) => [...hand, c(3, "copa"), c(6, "copa"), c(12, "copa")];
+  const bot = (params: Record<string, number>) =>
+    build({ family: "caracter", params: { risk: 0, greed: 0, trap: 0, bluff: 0, ...params } });
+
+  it("risk more when losing near the end and less when winning, not before", () => {
+    const cards = seat0([c(2, "oro"), c(4, "copa"), c(5, "basto")]);
+    expect(standing(deal(cards, 0, 5, 14), 0)).toBeCloseTo(0);
+    expect(standing(deal(cards, 0, 20, 27), 0)).toBe(-1);
+    expect(standing(deal(cards, 0, 27, 20), 0)).toBe(1);
+    // The rival, mano, sings truco: how many hands each pays over the same deals.
+    const pays = (risk: number, mine: number, theirs: number) => {
+      const rng = new Rng(5);
+      const who = bot({ risk });
+      let paid = 0;
+      for (let i = 0; i < 400; i++) {
+        const p = new Partido(30, 0);
+        p.score[0] = mine;
+        p.score[1] = theirs;
+        const d = p.deal(rng);
+        expect(d.mano).toBe(1);
+        d.apply(A.TRUCO);
+        if (act(who, d) !== A.NO_QUIERO) paid++;
+      }
+      return paid;
+    };
+    expect(pays(1, 17, 23)).toBeGreaterThan(pays(0, 17, 23));
+    expect(pays(1, 27, 20)).toBeLessThan(pays(0, 27, 20));
+    expect(pays(1, 5, 12)).toBe(pays(0, 5, 12));
+  });
+
+  it("raise a strong hand with greed, and with a trap wait for the rival's envido", () => {
+    const strong = seat0([c(7, "oro"), c(6, "oro"), c(4, "basto")]); // 33 of tanto
+    expect(act(bot({}), deal(strong))).not.toBe(A.TRUCO);
+    expect([A.ENVIDO, A.FALTA_ENVIDO]).toContain(act(bot({}), deal(strong)));
+    const trapped = act(bot({ trap: 1 }), deal(strong));
+    expect(trapped).toBeLessThan(A.ENVIDO); // mano: it plays a card and waits
+    const d = deal(strong, 1);
+    d.apply(A.ENVIDO);
+    expect([A.REAL_ENVIDO, A.FALTA_ENVIDO]).toContain(act(bot({ trap: 1 }), d));
+  });
+
+  it("never refuse when that alone loses the partido", () => {
+    const d = deal(seat0([c(4, "oro"), c(5, "basto"), c(6, "espada")]), 1, 20, 29);
+    d.apply(A.TRUCO);
+    for (const spec of CARACTERES) expect(act(build(spec), d)).not.toBe(A.NO_QUIERO);
+  });
+});
+
 describe("sparring", () => {
   it("play legal moves through whole partidos", () => {
     const specs: BotSpec[] = [
@@ -389,6 +439,7 @@ describe("sparring", () => {
       { family: "derecho" },
       { family: "derecho", params: { warm: 4 } },
       { family: "lock", params: { base: '{"family":"maniac"}' } },
+      ...CARACTERES,
     ];
     const rng = new Rng(7);
     const obs = new Observation();

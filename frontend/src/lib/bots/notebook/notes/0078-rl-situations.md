@@ -26,3 +26,5 @@ Gate: rl-derecho-2-clutch; eval: 2,000 duplicate partido pairs per opponent, see
 Verdict: drop
 
 Refuted: -0.2% +/- 0.3 at the gate at round 20, against +0.9% +/- 0.3 for whole partidos with the same credit (note 0077). It played more manos than note 0077, not the same number as the hypothesis says: 4,320,000 against 2,862,743. The start metric was not run on it. One run of each.
+
+Correction, 2026-12-21: this run learned from wrong chances of the partido (`partidoChances` played both seats with one bot instance, whose rival memory mixed them, so it folded almost every mano: 24-28 read 4.7%, played partidos give 14%). The result says nothing about the idea; it only describes the bot this run made.

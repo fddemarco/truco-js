@@ -26,3 +26,5 @@ Gate: rl-derecho-2-clutch; eval: 2,000 duplicate partido pairs per opponent, see
 Verdict: iterate
 
 +0.9% +/- 0.3 at the gate at round 20: 0.4% above note 0072, short of the 0.5% predicted, and above credit 0 (+0.2% +/- 0.4, note 0076). One run of each. Fresh deals in note 0079.
+
+Correction, 2026-12-21: this run learned from wrong chances of the partido (`partidoChances` played both seats with one bot instance, whose rival memory mixed them, so it folded almost every mano: 24-28 read 4.7%, played partidos give 14%). The result says nothing about the idea; it only describes the bot this run made.

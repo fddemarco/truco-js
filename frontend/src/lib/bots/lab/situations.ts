@@ -3,6 +3,8 @@
  * trainer starts manos where it has been least (`Trainer`'s `scramble`).
  */
 
+import type { Observation } from "../bots/obs.ts";
+import { macroOf } from "../bots/rl.ts";
 import { ENVIDO } from "../sim/actions.ts";
 import { RANK } from "../sim/cards.ts";
 import { type Duel } from "../sim/duel.ts";
@@ -41,6 +43,15 @@ export function situationKey(d: Duel, me: number, tanto: number): number {
   const lead = d.rondas * 2;
   mix(d.inRonda === 1 && d.playedBy[lead] === rival ? 310 + third(RANK[d.played[lead]]) : 309);
   return h >>> 0;
+}
+
+/** The situation, the moves it allows and whether either side is near the end: what a bot's
+ * losses are added up by (`leaks.ts`). */
+export function leakKey(d: Duel, me: number, obs: Observation): string {
+  let moves = 0;
+  for (let i = 0; i < obs.nLegal; i++) moves |= 1 << macroOf(obs.legal[i]);
+  const near = (seat: number) => (d.scores[seat] >= d.target - 6 ? 1 : 0);
+  return `${situationKey(d, me, obs.myTanto())}/${moves}/${near(me)}${near(1 - me)}`;
 }
 
 /** How many decisions were trained on in each situation. */

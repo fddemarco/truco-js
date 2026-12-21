@@ -11,13 +11,23 @@
 import { build, type Bot, type BotSpec } from "../bots/bot.ts";
 import "../bots/index.ts";
 import { Observation, observe } from "../bots/obs.ts";
-import { actionFor, features, FEATURES, MACROS, Memory, MEMORY, Net, RECENT } from "../bots/rl.ts";
+import {
+  actionFor,
+  features,
+  FEATURES,
+  macroOf,
+  MACROS,
+  Memory,
+  MEMORY,
+  Net,
+  RECENT,
+} from "../bots/rl.ts";
 import { SmartBot } from "../bots/smart.ts";
 import { ENVIDO, MAZO, NO_QUIERO } from "../sim/actions.ts";
-import { NOBODY, type Duel } from "../sim/duel.ts";
+import { Duel, NOBODY } from "../sim/duel.ts";
 import { Partido } from "../sim/partido.ts";
 import { Rng } from "../sim/rng.ts";
-import { situationKey, Visits } from "./situations.ts";
+import { leakKey, situationKey, Visits } from "./situations.ts";
 
 export type RlOptions = {
   hidden: number;
@@ -53,6 +63,16 @@ export type RlOptions = {
    * extra input marks these manos, so what is learned from their odd histories needn't leak
    * into normal play (arXiv 2605.14379); it is 0 in play and dropped from the saved net. */
   scramble?: number;
+  /** Focus on the decisions that change the partido: weight of a second gradient, from
+   * replaying this share of decisions (`replayShare`) with every legal move, the same hidden
+   * cards and both policies. Each move is worth the chance of the partido (`W`) at the mano's
+   * end, so a decision teaches in proportion to what its choice is worth, and the luck of the
+   * deal is the same for every move. It sees one mano only: what pays in later manos still
+   * comes from `credit`. */
+  replay?: number;
+  replayShare?: number;
+  /** Situations (`leakKey`) whose decisions are always replayed. */
+  focus?: Set<string>;
   /** Give the net the rival memory (`Memory` in bots/rl.ts). */
   memory?: boolean;
   /** With `memory`, also what the rival did in the last few manos (`Memory.writeRecent`). */
@@ -67,27 +87,48 @@ export type RlOptions = {
   ema?: number;
 };
 
+/** Width in points of the score buckets `partidoChances` measures the manos in. */
+const BUCKET = 5;
+
 /**
  * P(seat 0 wins the partido | scores a, b, who is mano), by dynamic programming over the
- * points a mano gives the mano and the pie, measured from `spec` self-play at random scores.
+ * points a mano gives each seat, measured in `spec` self-play. Each seat is its own bot (they
+ * remember their rival), the partidos start at random scores and are played to the end, and the
+ * points are kept per pair of score buckets, since bots bet differently near the end.
  * Indexed [a * 31 + b] * 2 + (seat 0 is mano ? 0 : 1); scores at 30 are terminal.
  */
 export function partidoChances(spec: BotSpec, manos: number, seed: number): Float64Array {
   const rng = new Rng(seed);
-  const bot = build(spec);
+  const seats = [build(spec), build(spec)];
   const obs = new Observation();
-  const counts = new Map<number, number>();
-  const p = new Partido(30, 0);
-  for (let i = 0; i < manos; i++) {
-    p.dealer = i & 1;
-    p.score[0] = rng.int(25);
-    p.score[1] = rng.int(25);
-    const d = p.deal(rng);
-    while (!d.finished) d.apply(bot.act(observe(d, d.toAct, obs), rng));
-    const key = Math.min(d.points[d.mano], 30) * 31 + Math.min(d.points[1 - d.mano], 30);
-    counts.set(key, (counts.get(key) ?? 0) + 1);
+  const cells = Math.ceil(30 / BUCKET);
+  // Per (mano's bucket, pie's bucket), how often each pair of points came; and over all.
+  const counts = Array.from({ length: cells * cells }, () => new Map<number, number>());
+  const all = new Map<number, number>();
+  const cell = (mano: number, pie: number) =>
+    Math.floor(mano / BUCKET) * cells + Math.floor(pie / BUCKET);
+  for (let played = 0, g = 0; played < manos; g++) {
+    const p = new Partido(30, g & 1);
+    p.score[0] = rng.int(30);
+    p.score[1] = rng.int(30);
+    for (const bot of seats) bot.reset?.();
+    while (!p.finished) {
+      const d = p.deal(rng);
+      const at = counts[cell(p.score[d.mano], p.score[1 - d.mano])];
+      while (!d.finished) d.apply(seats[d.toAct].act(observe(d, d.toAct, obs), rng));
+      const key = Math.min(d.points[d.mano], 30) * 31 + Math.min(d.points[1 - d.mano], 30);
+      at.set(key, (at.get(key) ?? 0) + 1);
+      all.set(key, (all.get(key) ?? 0) + 1);
+      p.close();
+      played++;
+    }
   }
-  const dist = [...counts].map(([k, n]) => [Math.floor(k / 31), k % 31, n / manos]);
+  const dists = counts.map((own) => {
+    const from = own.size ? own : all;
+    let n = 0;
+    for (const c of from.values()) n += c;
+    return [...from].map(([k, c]) => [Math.floor(k / 31), k % 31, c / n]);
+  });
   const W = new Float64Array(31 * 31 * 2);
   for (let sum = 60; sum >= 0; sum--) {
     for (let a = Math.min(30, sum); a >= 0 && sum - a <= 30; a--) {
@@ -100,8 +141,8 @@ export function partidoChances(spec: BotSpec, manos: number, seed: number): Floa
         else if (b >= 30) W[i] = 0;
         else {
           let w = 0;
-          for (const [x, y, q] of dist) {
-            // m = 0: seat 0 is mano and gets x; then the mano passes.
+          // m = 0: seat 0 is mano and gets x; then the mano passes.
+          for (const [x, y, q] of dists[m === 0 ? cell(a, b) : cell(b, a)]) {
             const a2 = Math.min(30, a + (m === 0 ? x : y));
             const b2 = Math.min(30, b + (m === 0 ? y : x));
             w += q * W[(a2 * 31 + b2) * 2 + (1 - m)];
@@ -119,7 +160,8 @@ function chance(W: Float64Array, me: number, them: number, mano: boolean): numbe
   return W[(Math.min(30, me) * 31 + Math.min(30, them)) * 2 + (mano ? 0 : 1)];
 }
 
-type Step = { x: Float32Array; mask: Uint8Array; a: number; ret: number };
+/** `q`: each legal macro's worth (chance of the partido), when the decision was replayed. */
+type Step = { x: Float32Array; mask: Uint8Array; a: number; ret: number; q?: Float32Array };
 
 /**
  * Sets each decision's return from the manos it was made in: `starts[k]` is the first decision
@@ -165,10 +207,17 @@ export class Trainer {
   /** My recent win rate against each pool bot (partido mode), for `pfsp`. */
   readonly poolWins: Float64Array;
   private readonly anchor: Net;
+  /** For `replay`: the mano being replayed, and the rival's last real turn in this one. */
+  private readonly branch = new Duel();
+  private readonly branchObs = new Observation();
+  private readonly rivalView = new Duel();
+  private rivalTurn = false;
   /** The situations trained on so far (with `scramble`). */
   readonly visits = new Visits();
 
   constructor(o: RlOptions, init?: Net) {
+    if (o.replay && !o.partidos && !o.situations)
+      throw new Error("replay needs partidos or situations");
     this.o = o;
     this.rng = new Rng(o.seed);
     const known = FEATURES + (o.memory ? MEMORY + (o.recent ? RECENT : 0) : 0);
@@ -311,6 +360,55 @@ export class Trainer {
     return this.o.scramble ? this.rng.next() < this.o.scramble : false;
   }
 
+  /** What each legal macro is worth to `me` at the decision in `obs`: play it on the real cards,
+   * then the mano out, me by the net's best move and the rival by its own policy. */
+  private replays(d: Duel, me: number, rival: Net | Bot, mem: Memory[], obs: Observation) {
+    const out = new Float32Array(MACROS);
+    const x = new Float32Array(this.net.inputs);
+    const mask = new Uint8Array(MACROS);
+    const legal = new Uint8Array(MACROS);
+    for (let i = 0; i < obs.nLegal; i++) legal[macroOf(obs.legal[i])] = 1;
+    for (let first = 0; first < MACROS; first++) {
+      if (!legal[first]) continue;
+      const e = this.branch.copyFrom(d);
+      e.apply(actionFor(obs, first, this.cards));
+      while (!e.finished) {
+        const seat = e.toAct;
+        const o = observe(e, seat, this.branchObs);
+        if (seat !== me && !(rival instanceof Net)) {
+          e.apply(rival.act(o, this.rng));
+          continue;
+        }
+        const net = seat === me ? this.net : (rival as Net);
+        x.fill(0);
+        features(o, x, mask);
+        this.remember(mem[seat], o, x, net);
+        let a = this.sample(net, x, mask);
+        if (seat === me) for (let k = 0; k < MACROS; k++) if (this.p[k] > this.p[a]) a = k;
+        e.apply(actionFor(o, a, this.cards));
+      }
+      const mine = d.scores[me] + e.points[me];
+      const theirs = d.scores[1 - me] + e.points[1 - me];
+      out[first] = chance(this.W!, mine, theirs, d.mano !== me);
+    }
+    // The memories last saw a replay: show them the real mano again.
+    mem[me].see(obs);
+    if (this.rivalTurn) {
+      const o = observe(this.rivalView, 1 - me, this.branchObs);
+      if (rival instanceof Net) mem[1 - me].see(o);
+      else rival.act(o, this.rng);
+    }
+    return out;
+  }
+
+  /** Shows a memory the observation and writes its inputs, if the net reads them. */
+  private remember(mem: Memory, obs: Observation, x: Float32Array, net: Net): void {
+    if (net.inputs <= FEATURES) return;
+    mem.see(obs);
+    mem.write(x, FEATURES);
+    if (this.o.recent) mem.writeRecent(x, FEATURES + MEMORY);
+  }
+
   /** Plays a dealt mano out, the learner at seat `me`; its decisions go to `mine`. With
    * `scramble` its first moves are random, until it takes over (see `RlOptions.scramble`). */
   private playMano(
@@ -322,19 +420,21 @@ export class Trainer {
     scramble = false,
   ): void {
     const scrambled = scramble;
+    const replayShare = this.o.replay ? (this.o.replayShare ?? 0.5) : 0;
+    this.rivalTurn = false;
     while (!d.finished) {
       const seat = d.toAct;
+      if (replayShare && seat !== me) {
+        this.rivalView.copyFrom(d);
+        this.rivalTurn = true;
+      }
       const obs = observe(d, seat, this.obs);
       if (seat === me || rival instanceof Net) {
         const net = seat === me ? this.net : (rival as Net);
         const x = new Float32Array(this.net.inputs);
         const mask = new Uint8Array(MACROS);
         features(obs, x, mask);
-        if (net.inputs > FEATURES) {
-          mem[seat].see(obs);
-          mem[seat].write(x, FEATURES);
-          if (this.o.recent) mem[seat].writeRecent(x, FEATURES + MEMORY);
-        }
+        this.remember(mem[seat], obs, x, net);
         if (scrambled && seat === me) x[this.flag] = 1;
         let legalCount = 0;
         for (let k = 0; k < MACROS; k++) legalCount += mask[k];
@@ -346,9 +446,17 @@ export class Trainer {
           continue;
         }
         const a = this.sample(net, x, mask);
-        if (choice) mine.push({ x, mask, a, ret: 0 });
+        const action = actionFor(obs, a, this.cards);
+        const step: Step = { x, mask, a, ret: 0 };
+        if (choice) mine.push(step);
+        if (
+          choice &&
+          replayShare &&
+          (this.rng.next() < replayShare || this.o.focus?.has(leakKey(d, me, obs)))
+        )
+          step.q = this.replays(d, me, rival, mem, obs);
         if (choice && this.flag >= 0) this.visits.add(key);
-        d.apply(actionFor(obs, a, this.cards));
+        d.apply(action);
       } else d.apply(rival.act(obs, this.rng));
     }
     this.manos++;
@@ -367,7 +475,8 @@ export class Trainer {
     const mem = [new Memory(), new Memory()];
     const credit = this.o.credit ?? null;
     const W = this.W;
-    if (credit !== null && !W) throw new Error("credit needs the partido chances (W)");
+    if ((credit !== null || this.o.replay) && !W)
+      throw new Error("credit and replay need the partido chances (W)");
     let total = 0;
     for (let i = 0; i < this.o.batch; i++) {
       const me = i & 1;
@@ -491,6 +600,10 @@ export class Trainer {
           if (s.mask[a] && p[a] > 0) kl += p[a] * (Math.log(p[a]) - Math.log(Math.max(q[a], 1e-9)));
         }
       }
+      // The replayed worths on the returns' scale (2 x chance), as an exact advantage per move.
+      const replay = s.q ? ((this.o.replay ?? 0) * 2) / as : 0;
+      let worth = 0;
+      if (s.q) for (let a = 0; a < MACROS; a++) worth += p[a] * s.q[a];
       ent += H_;
       for (let a = 0; a < MACROS; a++) {
         if (!s.mask[a]) {
@@ -499,6 +612,7 @@ export class Trainer {
         }
         const lp = Math.log(Math.max(p[a], 1e-9));
         dl[a] = (p[a] - (a === s.a ? 1 : 0)) * A + this.o.entropy * p[a] * (lp + H_);
+        if (s.q) dl[a] -= replay * p[a] * (s.q[a] - worth);
         if (this.o.magnet)
           dl[a] += this.o.magnet * p[a] * (lp - Math.log(Math.max(q[a], 1e-9)) - kl);
       }

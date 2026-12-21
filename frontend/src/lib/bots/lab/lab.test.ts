@@ -11,6 +11,8 @@ import { truco, Table } from "./play.ts";
 import { clear, diff, estimate } from "@juegos/lab/stats";
 import { creditManos, narrow, partidoChances, Trainer, widen } from "./rl.ts";
 import { situationKey, Visits } from "./situations.ts";
+import { findLeaks, formatLeaks } from "./leaks.ts";
+import { cycle } from "./improve.ts";
 import { generation } from "./es.ts";
 import type { Pool } from "@juegos/lab/pool";
 import { Net as RlNet } from "../bots/rl.ts";
@@ -264,6 +266,37 @@ describe("rl on partidos", () => {
     expect([...narrowed]).toEqual([...wide]);
   });
 
+  it("replay decisions with every legal move, and learn the one worth more", () => {
+    const o = {
+      hidden: 16,
+      batch: 100,
+      updates: 1,
+      lr: 0.01,
+      entropy: 0.01,
+      seed: 1,
+      pool: [{ family: "maniac" }],
+      selfShare: 0,
+      leagueShare: 0,
+      memory: true,
+      partidos: true,
+      credit: 0.5,
+    };
+    expect(() => new Trainer({ ...o, partidos: false, replay: 4 })).toThrow(/replay/);
+    // From a random policy, forty short updates win clearly more against a bot that sings on
+    // anything: about 30% of the partidos first, over 45% by the end.
+    const t = new Trainer({ ...o, replay: 4 });
+    t.W = partidoChances(resolve("odds2-pool-1"), 5000, 1);
+    const won = (updates: number) => {
+      let sum = 0;
+      for (let i = 0; i < updates; i++) sum += t.update().mean;
+      return 0.5 + sum / updates / 2;
+    };
+    const early = won(5);
+    won(30);
+    expect(won(5)).toBeGreaterThan(early + 0.08);
+    expect(t.net.w.every(Number.isFinite)).toBe(true);
+  });
+
   it("hash a situation from one seat only, and prefer to start in the rare ones", () => {
     const rng = new Rng(3);
     const d = new Partido(30, 0).deal(rng);
@@ -332,5 +365,52 @@ describe("evolution strategies and prioritized opponents", () => {
     for (let i = 0; i < 1000; i++)
       if ((t as unknown as { drawPool(): number }).drawPool() === 0) hard++;
     expect(hard).toBeGreaterThan(950);
+  });
+});
+
+describe("the improvement loop", () => {
+  const W = partidoChances(resolve("odds2-pool-1"), 20_000, 1);
+
+  it("measures the chances of the partido as played, for a bot that remembers its rival", () => {
+    // The champion remembers its rival. Measured with one instance in both seats it folded
+    // everything and 24-28 read 5%; played partidos give 14%.
+    const chances = partidoChances(resolve("champion"), 40_000, 1);
+    const i = (24 * 31 + 28) * 2;
+    expect((chances[i] + chances[i + 1]) / 2).toBeGreaterThan(0.1);
+  });
+
+  it("finds that a bot which folds everything loses by refusing, not by its cards", () => {
+    const r = findLeaks({ family: "pasivo" }, [resolve("mentiroso")], W, { manos: 3000, seed: 1 });
+    expect(r.loss).toBeGreaterThan(0);
+    expect(r.leaks[0].better).not.toBe("no quiero");
+    expect(r.leaks[0].n * r.leaks[0].loss).toBeGreaterThan(r.leaks[1].n * r.leaks[1].loss);
+    expect(formatLeaks(r, "pasivo", 1).split("\n")).toHaveLength(5);
+  });
+
+  it("runs a cycle and promotes only a candidate that is better and no easier to exploit", async () => {
+    const pool = {
+      run: (tasks: Task[]) => Promise.resolve(tasks.map((t) => run(truco, t))),
+      size: 1,
+      game: truco,
+    } as unknown as Pool;
+    const o = {
+      pool: [resolve("maniac"), resolve("derecho")],
+      slow: ["derecho"],
+      updates: 2,
+      hunterUpdates: 1,
+      batch: 10,
+      leakManos: 1000,
+      chanceManos: 2000,
+      ladder: [20],
+      hunterPairs: 20,
+      focus: 5,
+      seed: 1,
+    };
+    const r = await cycle(resolve("champion"), [], o, "candidate", pool);
+    expect(r.candidate.params?.clutch).toBe(1); // the champion's own switch stays on
+    const { mean, ci } = r.report.overall.diff!;
+    expect(r.hunted === null).toBe(mean - ci <= 0);
+    if (r.promote) expect(r.hunted!.candidate).toBeLessThan(r.hunted!.champion + r.hunted!.margin);
+    else expect(r.why).toMatch(/not better|easier to exploit/);
   });
 });
