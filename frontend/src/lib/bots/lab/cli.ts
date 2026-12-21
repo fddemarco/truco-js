@@ -14,7 +14,7 @@
  *                                                  evolution strategies on an rl net's weights
  *   leaks [<bot>] [--manos 200000] [--seed 1] [--show 15]
  *                                                  the bot's costliest decisions
- *   improve [--cycles 1] [--updates 600] [--seed 1000]
+ *   improve [--cycles 1] [--updates 300] [--seed 1000] [--hunters a,b]
  *                                                  the self-improving loop: find the champion's
  *                                                  leaks, train on them, evaluate, hunt, promote
  *   elo [--units 500] [--slow-units 150] [--bots a,b,...] [--out ratings]
@@ -255,8 +255,8 @@ async function rlCommand(f: Record<string, string>): Promise<void> {
   if (f.reward === "partido" || f.credit !== undefined || f.replay)
     trainer.W = partidoChances(gate, 400_000, 99);
   // Against each rival, not against itself: `--versus 1`.
-  if (trainer.W && f.versus === "1")
-    trainer.poolW = pool.map((b) => partidoChances(gate, 60_000, 99, b));
+  const versus = (bot: BotSpec) => pool.map((b) => partidoChances(bot, 30_000, 99, b));
+  if (trainer.W && f.versus === "1") trainer.poolW = versus(init ?? gate);
   if (f.nash === "1") {
     // Opponents by the Nash mixture of the round robin (ratings.json), with a floor so every
     // pool bot still shows up.
@@ -280,6 +280,9 @@ async function rlCommand(f: Record<string, string>): Promise<void> {
     // The gate's eval costs more than the training it checks: `--eval-every n` skips some.
     const evalEvery = Number(f["eval-every"] ?? 1);
     for (let it = 1; it <= iterations; it++) {
+      // The chances against each rival change as the bot learns to beat it.
+      if (trainer.poolW.length && it > 1 && it % 5 === 1)
+        trainer.poolW = versus(trainer.spec(slug));
       let mean = 0;
       let entropy = 0;
       const updates = Number(f.updates ?? 50);
@@ -349,7 +352,8 @@ async function improveCommand(f: Record<string, string>): Promise<void> {
   const workers = new Pool(truco, f.workers ? Number(f.workers) : undefined);
   const cycles = Number(f.cycles ?? 1);
   const seed = Number(f.seed ?? 1000);
-  let hunters: BotSpec[] = [];
+  // Bots trained against earlier champions, if any (`--hunters a,b`): they join the pool.
+  let hunters: BotSpec[] = f.hunters ? f.hunters.split(",").map(resolve) : [];
   try {
     for (let i = 0; i < cycles; i++) {
       const champion = resolve("champion");
@@ -367,13 +371,14 @@ async function improveCommand(f: Record<string, string>): Promise<void> {
         {
           pool: defaultPool(),
           slow: SLOW,
-          updates: Number(f.updates ?? 600),
+          updates: Number(f.updates ?? 300),
           hunterUpdates: Number(f["hunter-updates"] ?? 450),
           batch: Number(f.batch ?? 400),
           leakManos: Number(f["leak-manos"] ?? 200_000),
-          chanceManos: 60_000,
+          chanceManos: 30_000,
           ladder: f.ladder ? f.ladder.split(",").map(Number) : [2000, 10_000],
-          hunterPairs: 10_000,
+          hunterPairs: 2000,
+          huntersEach: Number(f["hunters-each"] ?? 2),
           focus: Number(f.focus ?? 200),
           seed: seed + 100 * i,
         },
@@ -387,11 +392,14 @@ async function improveCommand(f: Record<string, string>): Promise<void> {
       );
       notebook.addResults(note, `${formatLeaks(r.leaks, nameOf(real))}\n\n${format(r.report)}`);
       const verdict = r.promote ? "keep" : r.hunted ? "iterate" : "drop";
-      notebook.close(note, verdict, `${r.why}.${r.promote ? " Promoted." : " Not promoted."}`);
+      notebook.close(
+        notebook.find(note.id),
+        verdict,
+        `${r.why}.${r.promote ? " Promoted." : " Not promoted."}`,
+      );
       console.log(`note ${note.id}: ${verdict}, ${r.why}`);
       if (r.promote) champions.promote({ ...r.candidate, name });
-      // The latest hunters only: older ones were met by the bots before.
-      if (r.hunters.length) hunters = r.hunters;
+      hunters = [...hunters, ...r.hunters];
     }
   } finally {
     await workers.close();

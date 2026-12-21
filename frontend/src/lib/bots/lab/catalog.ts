@@ -30,6 +30,8 @@ export const BASELINES: BotSpec[] = [
   { family: "derecho", name: "calentador", params: { warm: 4 } },
   // People's habits: more risk when losing near the end, greed with strong hands, traps.
   ...CARACTERES,
+  // Falta envido at every chance: what a bot trained against the champion found (note 0090).
+  { family: "faltero", name: "faltero" },
 ];
 /** Saved bots: `notebook/bots/<name>.json`, named by their file. */
 export const SAVED = fileURLToPath(new URL("../notebook/bots/", import.meta.url));

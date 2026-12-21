@@ -63,7 +63,9 @@ line in `ideas.md`: priority, what changes, why it should help, how we'd see it.
 - **drop**: not better. **iterate**: promising but unresolved; the follow-up is a new note.
 - A keep that beats the champion: first measure its exploitability. Train a hunter against it only
   (`pnpm lab rl --partidos 1 --memory 1 --init <bot> --self 0 --league 0 --pool <bot> --eval-pool <bot> --gate smart-tuned-1 --iterations 15 --slug hunter-x`,
-  about 5 min; the "Won over the pool" column is the hunter's win rate against it). Promote only if
+  about 5 min; the "Won over the pool" column is the hunter's win rate against it, a floor: one
+  hunter can miss a hole another finds (note 0090), so train two seeds and try `faltero` and the
+  earlier hunters too). Promote only if
   it is no easier to exploit than the champion (notes 0029, 0033: a pool gain can open a bigger hole).
   Then `pnpm lab promote <bot>` (the old champion joins the hall of fame).
 - Then one line in `insights.md` citing the note, and tick or drop the idea in `ideas.md`.

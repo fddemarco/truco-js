@@ -12,6 +12,10 @@
  *
  * All of them pay when refusing alone would lose the partido. `remador` comes back from behind,
  * `codicioso` presses every strong hand, `zorro` traps and bluffs.
+ *
+ * `faltero` is one trick on its own, found by a bot trained against the champion (note 0090):
+ * falta envido at every chance, whatever its tanto, and an honest truco. It takes the points of
+ * every refusal, so it beats whoever waits for a great tanto to pay.
  */
 
 import * as A from "../sim/actions.ts";
@@ -123,6 +127,27 @@ export class CaracterBot implements Bot {
   }
 }
 
+export class FalteroBot implements Bot {
+  readonly name = "faltero";
+  private readonly cards = new SmartBot({ lead1: "low", lead2: "low" });
+
+  act(obs: Observation, _rng: Rng): number {
+    if (obs.isLegal(A.FALTA_ENVIDO)) return A.FALTA_ENVIDO;
+    const d = obs.d;
+    const p = trucoChance(d, obs.seat);
+    if (d.phase === ANSWERING && d.answerableChanter() !== obs.seat) {
+      if (d.envidoPending !== NOBODY) return obs.myTanto() >= 29 ? A.QUIERO : A.NO_QUIERO;
+      return p > 0.5 ? A.QUIERO : A.NO_QUIERO;
+    }
+    if (p > 0.8) {
+      const truco = firstLegal(obs, A.TRUCO, A.RETRUCO, A.VALE_CUATRO);
+      if (truco >= 0) return truco;
+    }
+    return this.cards.cardFor(obs);
+  }
+}
+
+register("faltero", () => new FalteroBot());
 register("caracter", (params) => new CaracterBot(params));
 
 export const CARACTERES: BotSpec[] = [

@@ -422,6 +422,17 @@ describe("caracteres", () => {
     expect([A.REAL_ENVIDO, A.FALTA_ENVIDO]).toContain(act(bot({ trap: 1 }), d));
   });
 
+  it("faltero sings the falta on anything, and folds a weak truco", () => {
+    const weak = seat0([c(4, "copa"), c(5, "basto"), c(6, "espada")]);
+    const faltero = build({ family: "faltero" });
+    expect(act(faltero, deal(weak))).toBe(A.FALTA_ENVIDO);
+    const d = deal(weak, 1);
+    d.apply(c(3, "copa"));
+    d.apply(c(4, "copa"));
+    d.apply(A.TRUCO);
+    expect(act(faltero, d)).toBe(A.NO_QUIERO);
+  });
+
   it("never refuse when that alone loses the partido", () => {
     const d = deal(seat0([c(4, "oro"), c(5, "basto"), c(6, "espada")]), 1, 20, 29);
     d.apply(A.TRUCO);
@@ -440,6 +451,7 @@ describe("sparring", () => {
       { family: "derecho", params: { warm: 4 } },
       { family: "lock", params: { base: '{"family":"maniac"}' } },
       ...CARACTERES,
+      { family: "faltero" },
     ];
     const rng = new Rng(7);
     const obs = new Observation();

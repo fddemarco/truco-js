@@ -6,8 +6,9 @@
  *    worth (`replay` in `rl.ts`), always at those situations, against the pool, the champion
  *    and the hunters of earlier cycles;
  * 3. evaluates it against the champion on deals neither has seen (a seed per cycle);
- * 4. if it wins, trains a hunter against it and one against the champion, alike, and promotes
- *    the candidate only if its hunter wins no more. Whatever happens, the hunters join the pool,
+ * 4. if it wins, trains hunters against it and against the champion, alike, and promotes the
+ *    candidate only if its best hunter wins no more. One hunter can miss a hole another finds
+ *    (notes 0071, 0090), so there are several, and every earlier hunter is tried too. Whatever happens, the hunters join the pool,
  *    so the next candidate has met whoever beats this one best.
  *
  * Every cycle is a note in the notebook, with its hypothesis written before the run.
@@ -35,6 +36,8 @@ export type ImproveOptions = {
   /** Duplicate partido pairs per opponent, growing until the difference is clear. */
   ladder: number[];
   hunterPairs: number;
+  /** Hunters trained against each of the two, each from its own seed. */
+  huntersEach: number;
   /** Leaks to focus on, costliest first. */
   focus: number;
   seed: number;
@@ -75,37 +78,47 @@ function trainFrom(spec: BotSpec, seed: number, o: Partial<Trainer["o"]>): Train
   );
 }
 
-/** A net trained against `target` alone, and its win rate against it. */
-async function hunt(
+/** Hunters: nets trained against `target` alone. */
+function trainHunters(target: BotSpec, name: string, o: ImproveOptions, seed: number): BotSpec[] {
+  return Array.from({ length: o.huntersEach }, (_, i) => {
+    const t = trainFrom(target, seed + i, {
+      pool: [target],
+      batch: o.batch,
+      lr: 0.003,
+      selfShare: 0,
+      pfsp: 0,
+    });
+    for (let u = 0; u < o.hunterUpdates; u++) t.update();
+    return t.spec(`${name}-${i + 1}`);
+  });
+}
+
+/** The win rate against `target` of the hunter that beats it most. */
+async function worst(
   target: BotSpec,
-  name: string,
+  hunters: BotSpec[],
   o: ImproveOptions,
   seed: number,
   workers: Pool,
-): Promise<{ hunter: BotSpec; rate: number; ci: number }> {
-  const t = trainFrom(target, seed, {
-    pool: [target],
-    batch: o.batch,
-    lr: 0.003,
-    selfShare: 0,
-    pfsp: 0,
-  });
-  for (let u = 0; u < o.hunterUpdates; u++) t.update();
-  const hunter = t.spec(name);
-  const r = await evaluate(
-    {
-      cand: hunter,
-      pool: [target],
-      metric: "partido",
-      seed: seed + 1,
-      target: 30,
-      ladder: [o.hunterPairs],
-      minEffect: 0,
-    },
-    workers,
-  );
-  const { mean, ci } = r.overall.cand;
-  return { hunter, rate: (mean + 1) / 2, ci: ci / 2 };
+): Promise<{ rate: number; ci: number }> {
+  let found = { rate: 0, ci: 0 };
+  for (const cand of hunters) {
+    const r = await evaluate(
+      {
+        cand,
+        pool: [target],
+        metric: "partido",
+        seed,
+        target: 30,
+        ladder: [o.hunterPairs],
+        minEffect: 0,
+      },
+      workers,
+    );
+    const { mean, ci } = r.overall.cand;
+    if ((mean + 1) / 2 > found.rate) found = { rate: (mean + 1) / 2, ci: ci / 2 };
+  }
+  return found;
 }
 
 /** One cycle from `champion` (an rl bot), with the earlier cycles' hunters in the pool. */
@@ -142,6 +155,9 @@ export async function cycle(
   t.W = partidoChances(champion, o.chanceManos, o.seed);
   t.poolW = versus;
   for (let u = 1; u <= o.updates; u++) {
+    // The chances against each rival change as it learns to beat it.
+    if (u > 1 && u % 150 === 1)
+      t.poolW = pool.map((b) => partidoChances(t.spec(name), o.chanceManos, o.seed, b));
     t.update();
     if (u % 100 === 0) log(`trained ${u} of ${o.updates} updates`);
   }
@@ -168,17 +184,23 @@ export async function cycle(
   if (diff.mean - diff.ci <= 0)
     return { ...done, hunted: null, hunters: [], promote: false, why: `not better: ${gain}` };
 
-  const a = await hunt(candidate, `${name}-hunter`, o, o.seed + 4, workers);
-  const b = await hunt(champion, `${name}-champion-hunter`, o, o.seed + 4, workers);
+  // Every hunter is tried on both, whichever it was trained against, and the earlier ones too.
+  const fresh = [
+    ...trainHunters(candidate, `${name}-hunter`, o, o.seed + 10),
+    ...trainHunters(champion, `${name}-champion-hunter`, o, o.seed + 10),
+  ];
+  const all = [...hunters, ...fresh];
+  const a = await worst(candidate, all, o, o.seed + 4, workers);
+  const b = await worst(champion, all, o, o.seed + 4, workers);
   const margin = Math.hypot(a.ci, b.ci);
   const safe = a.rate <= b.rate + margin;
   const pct = (x: number) => `${(100 * x).toFixed(1)}%`;
-  const hunting = `a hunter wins ${pct(a.rate)} against it, ${pct(b.rate)} against the champion`;
+  const hunting = `the best hunter wins ${pct(a.rate)} against it, ${pct(b.rate)} against the champion`;
   log(hunting);
   return {
     ...done,
     hunted: { candidate: a.rate, champion: b.rate, margin },
-    hunters: [a.hunter, b.hunter],
+    hunters: fresh,
     promote: safe,
     why: `${safe ? "better and no easier to exploit" : "better but easier to exploit"}: ${gain}; ${hunting}`,
   };

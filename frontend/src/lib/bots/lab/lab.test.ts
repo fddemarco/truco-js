@@ -413,6 +413,7 @@ describe("the improvement loop", () => {
       chanceManos: 2000,
       ladder: [20],
       hunterPairs: 20,
+      huntersEach: 1,
       focus: 5,
       seed: 1,
     };
