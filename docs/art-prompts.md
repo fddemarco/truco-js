@@ -158,6 +158,7 @@ Draw them in the same cartoon-ink style, as full-length figures (not mirrored ha
 
 - **`comodin-1.png`**: > [deck style guide, without the corner numerals] A **comodín** (joker) card: a grinning jester in a red and gold harlequin outfit, juggling the four suit symbols (coin, goblet, sword, club).
 - **`comodin-2.png`**: > [same] A second, different **comodín**: a jester in a blue and green harlequin outfit, doing a handstand and balancing a goblet on one foot.
+The two comodines in `assets/cards/` are drawn from these descriptions as SVG, in the deck's paper, frame and ink, by `uv run tools/art/comodines.py` (a gold star in two corners stands in for the numerals). Paint new ones with the prompts above to replace them.
 - **`dorso.png`**: > A playing-card **back**, portrait 2:3 at 800×1200, filling the whole image edge to edge, rounded corners. A repeating **dark oxblood (#8e1b17) and gold (#e0b43a) rhombus pattern** with small gold dots, a double gold frame, and a central cream oval medallion holding a small blue sword. It must be **symmetric under 180° rotation**, with no text.
 
 ### 2.5 File names (`assets/cards/…`)
