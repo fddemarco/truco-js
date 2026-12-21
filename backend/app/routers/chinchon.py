@@ -81,7 +81,8 @@ def new_game(
         raise HTTPException(503, str(e)) from e
     except (GameError, ValueError) as e:
         raise HTTPException(422, str(e)) from e
-    return GameCreated(id=game.id, host_token=game.host_token)
+    tokens = {i: s.token for i, s in enumerate(game.seats) if s.client_bot and s.token}
+    return GameCreated(id=game.id, host_token=game.host_token, bot_tokens=tokens)
 
 
 @router.post(

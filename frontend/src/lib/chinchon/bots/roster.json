@@ -1,0 +1,121 @@
+{
+  "units": 300,
+  "bots": [
+    {
+      "name": "heur-tuned-1",
+      "spec": {
+        "name": "heur-tuned-1",
+        "family": "heur",
+        "params": {
+          "outs": 0.206,
+          "late": 2.994,
+          "take": 6,
+          "feed": 3.731,
+          "hold": 0,
+          "young": 22,
+          "pair": 0.951
+        }
+      },
+      "elo": 2195,
+      "error": 6,
+      "tier": "high"
+    },
+    {
+      "name": "heur-tuned-3",
+      "spec": {
+        "name": "heur-tuned-3",
+        "family": "heur",
+        "params": {
+          "outs": 0.214,
+          "late": 3,
+          "take": 5.263,
+          "feed": 3.77,
+          "hold": 0,
+          "young": 22,
+          "pair": 1.992
+        }
+      },
+      "elo": 2185,
+      "error": 6,
+      "tier": "high"
+    },
+    {
+      "name": "heur-tuned-2",
+      "spec": {
+        "name": "heur-tuned-2",
+        "family": "heur",
+        "params": {
+          "outs": 0.187,
+          "late": 1.627,
+          "take": 4.919,
+          "feed": 2.368,
+          "hold": 0,
+          "young": 11,
+          "pair": 1.337
+        }
+      },
+      "elo": 2182,
+      "error": 6,
+      "tier": "high"
+    },
+    {
+      "name": "normal",
+      "spec": {
+        "family": "server",
+        "name": "normal",
+        "params": {
+          "level": "normal"
+        }
+      },
+      "elo": 2144,
+      "error": 6,
+      "tier": "high"
+    },
+    {
+      "name": "facil",
+      "spec": {
+        "family": "server",
+        "name": "facil",
+        "params": {
+          "level": "facil"
+        }
+      },
+      "elo": 2138,
+      "error": 6,
+      "tier": "high"
+    },
+    {
+      "name": "dificil",
+      "spec": {
+        "family": "server",
+        "name": "dificil",
+        "params": {
+          "level": "dificil"
+        }
+      },
+      "elo": 2023,
+      "error": 6,
+      "tier": "high"
+    },
+    {
+      "name": "heur",
+      "spec": {
+        "family": "heur",
+        "name": "heur"
+      },
+      "elo": 1938,
+      "error": 7,
+      "tier": "high"
+    },
+    {
+      "name": "random",
+      "spec": {
+        "family": "random",
+        "name": "random"
+      },
+      "elo": 1000,
+      "error": 62,
+      "tier": "low"
+    }
+  ]
+}

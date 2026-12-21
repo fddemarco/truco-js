@@ -63,7 +63,7 @@ export type Step =
 
 /** A seat of a practice table: the learner (`human`) or a bot. */
 export interface PracticeSeat {
-  kind: "human" | "bot";
+  kind: "human" | "bot" | "client_bot";
 }
 
 /**

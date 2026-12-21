@@ -1,0 +1,13 @@
+{
+  "bot": { "family": "heur", "name": "heur" },
+  "params": {
+    "escoba": { "min": 0.3, "max": 2 },
+    "card": { "min": 0, "max": 0.2 },
+    "oro": { "min": 0, "max": 0.4 },
+    "siete": { "min": 0.2, "max": 2 },
+    "setenta": { "min": 0, "max": 0.3 },
+    "risk": { "min": 0, "max": 2.5 },
+    "keep": { "min": 0, "max": 0.3 },
+    "last": { "min": 0, "max": 1 }
+  }
+}

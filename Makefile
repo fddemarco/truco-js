@@ -54,6 +54,7 @@ win-rates: ## Hand strength (pica-pica exact, redonda Monte Carlo) into the data
 
 golden: ## Record seeded Python games for the bots' TS sim parity test (frontend/src/lib/bots/sim/golden/)
 	cd backend && uv run python ../experiments/golden_games.py $(ARGS)
+	cd backend && uv run python ../experiments/golden_card_games.py
 
 party-views: ## Record Modo Fiesta table views per modifier for the frontend's tests (frontend/src/lib/components/party/views.json)
 	cd backend && uv run python ../experiments/party_views.py $(ARGS)

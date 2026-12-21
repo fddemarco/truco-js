@@ -20,12 +20,13 @@ game: a game plugs in through an adapter (`src/game.ts`).
 ## Adding a game
 
 1. Write an adapter module whose default export is a `LabGame` with `module: import.meta.url`
-   (truco's: `src/lib/bots/lab/play.ts`). It must load in plain Node: relative `.ts`
+   (truco's: `src/lib/bots/lab/play.ts`; escoba's and chinchón's: `src/lib/escoba/lab/play.ts`, `src/lib/chinchon/lab/play.ts`). It must load in plain Node: relative `.ts`
    imports, erasable TypeScript only, no Vite aliases or DOM.
 2. Key every deal by (seed, unit) and every bot's random stream by (seed, unit, rotation,
    role), so candidates on one seed are paired (see the docstring of `game.ts`).
 3. Call `checkGame(game, a, b, { target })` from the game's tests.
-4. Drive it: `new Pool(game)`, then `evaluate`, `tune` or `roundRobin`.
+4. Drive it: `new Pool(game)`, then `evaluate`, `tune` or `roundRobin`, or add it to
+   `src/lib/lab/games.ts` and use the card games' command line (`pnpm games-lab <game> eval|tune|elo`).
 
 Rules for this package: it imports nothing but itself and `node:` built-ins (a test checks),
 and stays erasable TypeScript so Node runs it without a build.

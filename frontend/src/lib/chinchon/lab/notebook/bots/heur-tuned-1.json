@@ -1,0 +1,12 @@
+{
+  "family": "heur",
+  "params": {
+    "outs": 0.206,
+    "late": 2.994,
+    "take": 6,
+    "feed": 3.731,
+    "hold": 0,
+    "young": 22,
+    "pair": 0.951
+  }
+}

@@ -22,11 +22,13 @@ CardSuit = Literal["espada", "basto", "oro", "copa", "comodin"]
 
 
 class ChinchonSeatSetup(BaseModel):
-    kind: Literal["human", "bot"]
+    # client_bot: a bot of the frontend's roster, played by the host's browser
+    kind: Literal["human", "bot", "client_bot"]
     name: str = Field("", max_length=40)
     character: Character | None = None  # default: one free
     level: ChinchonLevel = ChinchonLevel.NORMAL  # a bot's
     marker: Marker | None = None  # a bot's badge
+    client_bot: str | None = Field(None, max_length=40)  # the roster's name, for client_bot
 
 
 class ChinchonCreate(BaseModel):
@@ -140,6 +142,9 @@ class ChinchonView(TableView[ChinchonSeatView]):
     stock: int = 0  # cards in the mazo
     pozo: CardModel | None = None  # the pozo's top card
     pozo_size: int = 0
+    pozo_cards: list[CardModel] = []  # the whole pozo, its top last (thrown face up)
+    # The cards each seat took from the pozo this hand and still holds (all saw them taken).
+    known: list[list[CardModel]] = []
     rebuilt: bool = False  # the pozo already became the mazo this hand
     my_cards: list[CardModel] = []
     arrangement: ArrangementView | None = None  # the viewer's hand in juegos

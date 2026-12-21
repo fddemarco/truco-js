@@ -124,3 +124,41 @@ def test_no_hints_unless_assisted(api):
     game, tokens = start(api, [HUMAN, HUMAN])
     views = [api.get(f"/api/games/{game}", t).json() for t in tokens]
     assert all(v["hint"] is None and not v["assisted"] for v in views)
+
+
+def test_a_client_bot_seat_is_played_by_the_host_with_its_token(api):
+    """The host's browser plays a client-side bot through its seat's token (from the create
+    answer), with the same view and play route as a person."""
+    seats = [HUMAN, {"kind": "client_bot", "client_bot": "heur"}]
+    res = api.post("/api/escoba", {"format": "mano_a_mano", "target": 15, "seats": seats})
+    assert res.status_code == 201
+    created = res.json()
+    game, bot_token = created["id"], created["bot_tokens"]["1"]
+    token = api.post(f"/api/games/{game}/join", {"seat": 0}).json()["token"]
+    view = api.get(f"/api/games/{game}", bot_token).json()
+    assert view["me"] == 1 and view["seats"][1]["kind"] == "bot"
+    assert view["steps"] == [] and len(view["lifted"]) == 2
+    end = play_out(api, game, [token, bot_token])
+    assert end["finished"] and end["winner"] is not None
+
+
+def test_the_lifted_cards_are_public(api):
+    game, tokens = start(api, [HUMAN, HUMAN])
+    for _ in range(40):
+        view = api.get(f"/api/games/{game}", tokens[0]).json()
+        if any(view["lifted"]):
+            break
+        mine = tokens[0] if view["to_act"] == 0 else tokens[1]
+        move = api.get(f"/api/games/{game}", mine).json()["moves"][0]
+        api.post(f"/api/escoba/{game}/play", {"card": move["card"], "take": move["take"]}, mine)
+    spectator = api.get(f"/api/games/{game}").json()
+    assert spectator["lifted"] == view["lifted"] and any(view["lifted"])
+    assert sum(len(p) for p in view["lifted"]) == sum(view["piles"])
+    assert spectator["last_taker"] is not None
+
+
+def test_a_client_bot_seat_needs_its_name(api):
+    body = {"format": "mano_a_mano", "seats": [HUMAN, {"kind": "client_bot"}]}
+    assert api.post("/api/escoba", body).status_code == 422
+    bots = [{"kind": "client_bot", "client_bot": "heur"}] * 2
+    assert api.post("/api/escoba", {"format": "mano_a_mano", "seats": bots}).status_code == 422

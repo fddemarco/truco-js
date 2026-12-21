@@ -252,7 +252,8 @@ class LocalTables:
         except (GameError, ValueError) as e:
             return _error(422, str(e))
         self.games[game.id] = game
-        return 201, GameCreated(id=game.id, host_token=game.host_token)
+        tokens = {i: s.token for i, s in enumerate(game.seats) if s.client_bot and s.token}
+        return 201, GameCreated(id=game.id, host_token=game.host_token, bot_tokens=tokens)
 
     def _create_chinchon(self, body: ChinchonCreate) -> Answer:
         try:
@@ -268,7 +269,8 @@ class LocalTables:
         except (GameError, ValueError) as e:
             return _error(422, str(e))
         self.games[game.id] = game
-        return 201, GameCreated(id=game.id, host_token=game.host_token)
+        tokens = {i: s.token for i, s in enumerate(game.seats) if s.client_bot and s.token}
+        return 201, GameCreated(id=game.id, host_token=game.host_token, bot_tokens=tokens)
 
     def _run(self, game_id: str, fn: Callable[[TableGame[Any]], Any]) -> tuple[int, Any, bool]:
         """`registry.run` in memory: deal if due, call `fn`, drop the steps no view needs."""

@@ -122,3 +122,39 @@ def test_no_hints_unless_assisted(api):
     game, tokens = start(api, [HUMAN, HUMAN])
     views = [api.get(f"/api/games/{game}", t).json() for t in tokens]
     assert all(v["hint"] is None and not v["assisted"] for v in views)
+
+
+def test_a_client_bot_seat_is_played_by_the_host_with_its_token(api):
+    """The host's browser plays a client-side bot through its seat's token (from the create
+    answer), with the same view and play route as a person."""
+    seats = [HUMAN, {"kind": "client_bot", "client_bot": "heur"}]
+    created = api.post("/api/chinchon", {"seats": seats, "speed": "instant"}).json()
+    game, bot_token = created["id"], created["bot_tokens"]["1"]
+    token = api.post(f"/api/games/{game}/join", {"seat": 0}).json()["token"]
+    view = api.get(f"/api/games/{game}", bot_token).json()
+    assert view["me"] == 1 and view["seats"][1]["kind"] == "bot" and view["steps"] == []
+    assert view["pozo_cards"] == [view["pozo"]] and view["known"] == [[], []]
+    end = play_out(api, game, [token, bot_token])
+    assert end["finished"] and end["winner"] is not None
+
+
+def test_cards_taken_from_the_pozo_are_known_until_thrown(api):
+    game, tokens = start(api, [HUMAN, HUMAN])
+    view = api.get(f"/api/games/{game}").json()
+    seat = view["to_act"]
+    mine = tokens[seat]
+    top = view["pozo"]
+    api.post(f"/api/chinchon/{game}/play", {"kind": "robar", "source": "pozo"}, mine)
+    view = api.get(f"/api/games/{game}", tokens[1 - seat]).json()
+    assert view["known"][seat] == [top] and view["pozo_cards"] == []
+    throw = next(c for c in api.get(f"/api/games/{game}", mine).json()["my_cards"] if c != top)
+    if throw["suit"] == "comodin":  # a comodín can't go to the pozo
+        cards = api.get(f"/api/games/{game}", mine).json()["my_cards"]
+        throw = next(c for c in cards if c != top and c["suit"] != "comodin")
+    api.post(f"/api/chinchon/{game}/play", {"kind": "tirar", "card": throw}, mine)
+    view = api.get(f"/api/games/{game}").json()
+    assert view["known"][seat] == [top] and view["pozo_cards"] == [throw]
+
+
+def test_a_client_bot_seat_needs_its_name(api):
+    assert api.post("/api/chinchon", {"seats": [HUMAN, {"kind": "client_bot"}]}).status_code == 422

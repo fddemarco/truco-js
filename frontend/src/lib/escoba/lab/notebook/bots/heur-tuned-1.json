@@ -1,0 +1,13 @@
+{
+  "family": "heur",
+  "params": {
+    "escoba": 1.232,
+    "card": 0.192,
+    "oro": 0.19,
+    "siete": 1.73,
+    "setenta": 0.148,
+    "risk": 1.914,
+    "keep": 0.179,
+    "last": 0.504
+  }
+}

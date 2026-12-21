@@ -996,7 +996,7 @@ export interface components {
        * Kind
        * @enum {string}
        */
-      kind: "human" | "bot";
+      kind: "human" | "bot" | "client_bot";
       /**
        * Name
        * @default
@@ -1006,6 +1006,8 @@ export interface components {
       /** @default normal */
       level?: components["schemas"]["ChinchonLevel"];
       marker?: components["schemas"]["Marker"] | null;
+      /** Client Bot */
+      client_bot?: string | null;
     };
     /** ChinchonSeatView */
     ChinchonSeatView: {
@@ -1118,6 +1120,16 @@ export interface components {
        * @default 0
        */
       pozo_size: number;
+      /**
+       * Pozo Cards
+       * @default []
+       */
+      pozo_cards: components["schemas"]["CardModel-Output"][];
+      /**
+       * Known
+       * @default []
+       */
+      known: components["schemas"]["CardModel-Output"][][];
       /**
        * Rebuilt
        * @default false
@@ -1281,7 +1293,7 @@ export interface components {
        * Kind
        * @enum {string}
        */
-      kind: "human" | "bot";
+      kind: "human" | "bot" | "client_bot";
       /**
        * Name
        * @default
@@ -1291,6 +1303,8 @@ export interface components {
       /** @default normal */
       level?: components["schemas"]["EscobaLevel"];
       marker?: components["schemas"]["Marker"] | null;
+      /** Client Bot */
+      client_bot?: string | null;
     };
     /** EscobaSeatView */
     EscobaSeatView: {
@@ -1406,6 +1420,13 @@ export interface components {
        * @default []
        */
       escobas: number[];
+      /**
+       * Lifted
+       * @default []
+       */
+      lifted: components["schemas"]["CardModel-Output"][][];
+      /** Last Taker */
+      last_taker: number | null;
       /**
        * Moves
        * @default []

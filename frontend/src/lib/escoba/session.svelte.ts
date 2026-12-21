@@ -7,6 +7,7 @@ import { api } from "$lib/api/client";
 import { play as sound } from "$lib/audio.svelte";
 import { seatHeader, TableSession, type ApiResult } from "$lib/table/session.svelte";
 import type { Beat } from "$lib/table/beats";
+import { SeatBots } from "$lib/table/seatBots";
 import type { Card, EscobaEvent, EscobaStepView, EscobaView } from "./types";
 
 export interface EscobaBeat extends Beat<EscobaView> {
@@ -41,6 +42,18 @@ export function stepBeat(step: EscobaStepView, me: number | null): EscobaBeat {
 }
 
 export class EscobaSession extends TableSession<EscobaView, EscobaBeat> {
+  // The bots this browser plays at the table (it created the game with some): loaded with
+  // their engine only when one has the turn.
+  private readonly seatBots = SeatBots.hosted<EscobaView>(this.gameId, () =>
+    import("./bots/table").then((m) => m.playEscoba),
+  );
+
+  protected override arrived(next: EscobaView): void {
+    void this.seatBots?.drive(next).then((moved) => {
+      if (moved) void this.refresh();
+    });
+  }
+
   /** The events of the beat on screen, or of the latest view's last step. */
   lastEvents = $derived<EscobaEvent[]>(this.beat?.events ?? []);
 

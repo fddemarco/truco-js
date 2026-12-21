@@ -5,3 +5,4 @@ pnpm-lock.yaml
 openapi.json
 static/pyodide/
 src/lib/components/party/views.json
+src/lib/*/lab/ratings.md
