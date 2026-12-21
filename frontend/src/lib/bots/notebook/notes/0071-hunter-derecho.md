@@ -38,4 +38,4 @@ Gate: smart-tuned-1; eval: 2,000 duplicate partido pairs per opponent, seed 7, o
 
 Verdict: keep
 
-Hunter at note 0029's settings: 66.6% against rl-derecho-2-clutch after 2.3M manos (best gate 67.3%), the same as the 67.2% it won against the champion: no easier to exploit. Promote.
+Hunter at note 0029's settings: 66.6% against rl-derecho-2-clutch after 2.3M manos (best gate 67.3%), the same as the 67.2% it won against the champion: this hunter finds no more to exploit. Promote.

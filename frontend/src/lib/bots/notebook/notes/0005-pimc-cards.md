@@ -44,4 +44,4 @@ Searching every decision lost to the champion (-0.21 +/- 0.13 points per mano at
 
 Verdict: keep
 
-Kept and promoted: +1.4% +/- 0.4 of partidos over the champion over the pool and 63.4% +/- 1.0 head to head, at 2.1 ms per decision at the p95 (0.6 ms mean) in Node. The search pays where the champion would play a card: it can sing truco or envido instead when the sampled deals say so, and play the better card. Searching answers to cantos loses: most likely strategy fusion (the rollouts call and fold as if they could see the rival's cards), so cantos stay with the odds bot. Weakest: caller (-5.1%), which accepts every truco.
+Kept and promoted: +1.4% +/- 0.4 of partidos over the champion over the pool and 63.4% +/- 1.0 head to head, at 2.1 ms per decision at the p95 (0.6 ms mean) in Node. The search pays where the champion would play a card: it can sing truco or envido instead when the sampled deals say so, and play the better card. Searching answers to cantos loses, so cantos stay with the odds bot. Weakest: caller (-5.1%), which accepts every truco.

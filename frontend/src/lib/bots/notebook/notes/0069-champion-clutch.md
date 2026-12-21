@@ -47,4 +47,4 @@ pnpm lab eval champion-clutch --vs champion --workers 3 --slug champion-clutch -
 
 Verdict: keep
 
-+0.2% +/- 0.0 of partidos over the pool (2,000 pairs per opponent), better or level against all 21 opponents, p95 0.012 ms. It only removes refusals that lose the partido on the spot, so it can't be exploited; it goes on every RL champion from now on.
++0.2% +/- 0.0 of partidos over the pool (2,000 pairs per opponent), better or level against all 21 opponents, p95 0.012 ms. It only removes refusals and mazos that lose the partido on the spot, so no rival can gain from it.

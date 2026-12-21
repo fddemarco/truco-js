@@ -46,4 +46,4 @@ The leak is real but narrow: the champion sings the truco for the last ronda wit
 
 Verdict: keep
 
-Raising the last-ronda truco with a 2 or better beats the champion 52.2% head to head and +0.1% over the pool; slow play adds nothing. Not promoted: the gain is a patch over one RL leak, better closed in training.
+Raising the last-ronda truco with a 2 or better beats the champion 52.2% head to head and +0.1% over the pool; slow play adds nothing. Not promoted: the pool gain is 0.1%.

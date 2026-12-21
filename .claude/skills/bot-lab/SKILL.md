@@ -77,5 +77,7 @@ seems wrong, a bot the Observation can't express, a new dependency.
 
 ## Keep the notebook honest
 
-Never edit a hypothesis after its run, never delete a note, every note ends with a verdict, and
-an insight always cites a note.
+Never edit a hypothesis or a result after its run, never delete a note, every note ends with a
+verdict, and an insight always cites a note. Verdicts and insights say what was measured. Name a
+cause only when a run changed that one thing, say when it was a single run, and correct in place
+a conclusion that later turns out unsupported.

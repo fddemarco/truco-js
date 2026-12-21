@@ -43,4 +43,4 @@ Gate: rl-maniac2-mem; eval: 2,000 duplicate partido pairs per opponent, seed 7, 
 
 Verdict: iterate
 
-+1.0% +/- 0.2 over the pool at the gate after 2.9M manos, meeting the hypothesis's pool half, but it still pays derecho's real envido with 24-26 of tanto every time and wins none: the pool's raisers are mostly bluffers (shover raises about 8.6 times a partido, derecho 0.5), so paying stays right on average. Its pool gain goes to a fresh-seed eval with clutch (note 0070).
++1.0% +/- 0.2 over the pool at the gate after 2.9M manos, meeting the hypothesis's pool half, but it still pays derecho's real envido with 24-26 of tanto every time and wins none. Shover, which raises on weak tantos, raises about 8.6 times a partido, and derecho 0.5. Its pool gain goes to a fresh-seed eval with clutch (note 0070).

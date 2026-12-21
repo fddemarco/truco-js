@@ -87,4 +87,4 @@ Head to head (seed 1001, 2,000 pairs): rl-partido-mem wins 63.7% +/- 1.1 against
 
 Verdict: drop
 
-Whole partidos fixed the RL bot, but the memory did not add to it: on a fresh seed -0.2% +/- 0.3 against odds2-pool-1 from 0-0 and +1.4% +/- 0.3 from random scores, while the same run without memory (note 0022) does +0.6% and +1.3%. Over one partido the memory's rates stay close to their prior, and the pool bots don't change style between manos, so the cantos of the current mano already say most of it. Keep the code for opponents that do adapt.
+The bot closed its gap, and the memory did not add to it: on a fresh seed -0.2% +/- 0.3 against odds2-pool-1 from 0-0 and +1.4% +/- 0.3 from random scores, while the same run without memory (note 0022) does +0.6% and +1.3%. Keep the code for opponents that do adapt.

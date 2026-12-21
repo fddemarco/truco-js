@@ -35,4 +35,4 @@ pnpm lab eval pimc-odds2-co --vs odds2-pool-1 --seed 2001 --ladder 1000 --pool c
 
 Verdict: drop
 
-Under the 1% bar: +0.7% +/- 0.5 of partidos over the pool at 450x the time (p95 2.7 ms). Card search pays against strong rivals (odds-tuned-1 +8.3%, pimc-cards +5.5%, smart-tuned-1 +3.4%) and costs against simple ones (prolijo -4.3%, envidioso -4.0%), where the rollout rival model is wrong. odds2-pool-1 stays champion.
+Under the 1% bar: +0.7% +/- 0.5 of partidos over the pool at 450x the time (p95 2.7 ms). Card search pays against strong rivals (odds-tuned-1 +8.3%, pimc-cards +5.5%, smart-tuned-1 +3.4%) and costs against simple ones (prolijo -4.3%, envidioso -4.0%). odds2-pool-1 stays champion.

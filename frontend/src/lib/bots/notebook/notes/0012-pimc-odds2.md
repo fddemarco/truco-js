@@ -37,4 +37,4 @@ Screening runs (seed 1001, 500 pairs, pool caller, envidioso, odds-tuned-1): tur
 
 Verdict: iterate
 
-Refuted: -11.7% +/- 1.0 of partidos over the pool. The search sings cantos into a rollout rival that reads them as strength and folds; callers punish it (caller -20.6%). Searching the cards only wins +1.9% +/- 1.0 on a screening pool: note 0013 tests it on the full pool.
+Refuted: -11.7% +/- 1.0 of partidos over the pool. Its weakest matchup is caller (-20.6%). Searching the cards only wins +1.9% +/- 1.0 on a screening pool: note 0013 tests it on the full pool.

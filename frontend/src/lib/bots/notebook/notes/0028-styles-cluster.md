@@ -41,4 +41,4 @@ Centroids (sings truco, sings envido, folds, weak truco):
 
 Verdict: keep
 
-Confirmed: one partido of memory identifies the style archetype (57% purity unsupervised, 62% supervised, against 7.7% by chance), so the memory is informative: that is why it paid against maniac (note 0025), which sits alone at (0.75, 0.75, 0.11). The pool is about 6 archetypes, not 13 bots: future pools should cover archetypes (folder, caller, maniac, envido-lover, value-singer, bluffer) rather than add near-duplicates.
+Confirmed: one partido of memory identifies the style archetype (57% purity unsupervised, 62% supervised, against 7.7% by chance), so the memory is informative. Maniac sits alone at (0.75, 0.75, 0.11). The pool is about 6 archetypes, not 13 bots: future pools should cover archetypes (folder, caller, maniac, envido-lover, value-singer, bluffer) rather than add near-duplicates.

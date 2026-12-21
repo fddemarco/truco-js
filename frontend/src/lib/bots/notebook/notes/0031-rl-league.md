@@ -76,4 +76,4 @@ Gate: rl-pfsp; eval: 2,000 duplicate partido pairs per opponent, seed 7, over od
 
 Verdict: drop
 
-Half confirmed: with the hunter in its pool the main agent holds the hunter to 42.1% (from 56.6% for rl-pfsp and 67.2% for rl-maniac2-mem), but it gives back 0.7% +/- 0.2 over the pool. Against a fixed exploiter the league works; one exploiter is too narrow a target, and es-pfsp already holds the same hunter to 49.7% without training on it. A league needs fresh exploiters each round (note 0033 measures es-pfsp with its own).
+Half confirmed: with the hunter in its pool the main agent holds the hunter to 42.1% (from 56.6% for rl-pfsp and 67.2% for rl-maniac2-mem), but it gives back 0.7% +/- 0.2 over the pool. es-pfsp already holds the same hunter to 49.7% without training on it. Note 0033 measures es-pfsp with its own hunter.

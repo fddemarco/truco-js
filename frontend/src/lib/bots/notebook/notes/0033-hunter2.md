@@ -50,4 +50,4 @@ For the record, es-pfsp against rl-maniac2-mem on another fresh seed (2001): **+
 
 Verdict: drop
 
-Refuted, and the most important result of the hour: es-pfsp is more exploitable, not less. A fresh hunter wins 86.1% +/- 0.7 against it (and 82.8% against rl-pfsp, 61.2% against rl-maniac2-mem), against note 0029's 67% for the old champion. es-pfsp gains +1.3% over the pool yet loses 47.7% head to head to the old champion. Prioritized opponents and ES climbed the pool by specializing against fixed bots, and a learner finds the holes that leaves. es-pfsp is not promoted: the pool score alone is not a safe promotion rule.
+Refuted: es-pfsp is more exploitable, not less. A fresh hunter wins 86.1% +/- 0.7 against it (and 82.8% against rl-pfsp, 61.2% against rl-maniac2-mem), against note 0029's 67% for the old champion. es-pfsp gains +1.3% over the pool yet loses 47.7% head to head to the old champion. es-pfsp is not promoted: the pool score alone is not a safe promotion rule.

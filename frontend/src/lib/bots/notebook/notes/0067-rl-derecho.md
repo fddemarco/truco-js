@@ -33,4 +33,4 @@ Gate: rl-maniac2-mem; eval: 2,000 duplicate partido pairs per opponent, seed 7, 
 
 Verdict: iterate
 
-+0.3% +/- 0.1 over the pool at the gate (derecho included) after 1.4M manos, under the hypothesis. It wins more against derecho (78.6% of partidos against the champion's 74.9%, same deals) but still pays derecho's real envido with 24-26 of tanto every time and wins none: the magnet-held fine-tune barely moves envido answers. Next: the same run longer and sharper (note 0068).
++0.3% +/- 0.1 over the pool at the gate (derecho included) after 1.4M manos, under the hypothesis. It wins more against derecho (78.6% of partidos against the champion's 74.9%, same deals) but still pays derecho's real envido with 24-26 of tanto every time and wins none. Next: the same run longer and sharper (note 0068).
