@@ -69,5 +69,6 @@
   "flick": true,
   "lashes": false,
   "brow_width": 11,
-  "ink_only": true
+  "ink_only": true,
+  "crease": "#b07250"
 }

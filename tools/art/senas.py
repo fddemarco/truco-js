@@ -29,6 +29,7 @@ pixels of the base; leave them out for Cabulera's style):
     "lashes": false,            # no lashes (Cabulera's two on each eye's outer side)
     "brow_width": 15,           # the brows' thickness
     "ink_only": true,           # erase only the painted strokes, not the skin around them
+    "crease": "#b07250",        # the nose wrinkles' colour (12), a shade darker than the skin
 
 With `eye_size`, the eye erasers fit the painted eye and its lid instead of Cabulera's, so they
 stay off blush marks close under the eyes. With `ink_only`, an eraser paints the skin colour only
@@ -124,6 +125,7 @@ class Face:
     lashes: bool = True
     brow_width: float | None = None
     ink_only: bool = False
+    crease: str = CREASE
 
     def _erase(self, shape: str, mask: str = "ink") -> str:
         return f'<g mask="url(#{mask})">{shape}</g>' if self.ink_only else shape
@@ -263,7 +265,7 @@ class Face:
         y, k = (self.eyes[0][1] + self.eyes[1][1]) / 2, self.k
         arcs = [(-22, 3, 0, 3, -11), (2, 3, 24, 3, -11), (-17, 23, 19, 23, -12)]
         return "".join(
-            f'<path d="M {x + a * k} {y + ay * k} Q {x + (a + b) / 2 * k} {y + (ay + h) * k} {x + b * k} {y + by * k}" fill="none" stroke="{CREASE}" stroke-width="{5 * k}" stroke-linecap="round"/>'
+            f'<path d="M {x + a * k} {y + ay * k} Q {x + (a + b) / 2 * k} {y + (ay + h) * k} {x + b * k} {y + by * k}" fill="none" stroke="{self.crease}" stroke-width="{5 * k}" stroke-linecap="round"/>'
             for a, ay, b, by, h in arcs
         )
 
@@ -402,6 +404,7 @@ def build(character: str, out: Path | None = None) -> Path:
         lashes=spec.get("lashes", True),
         brow_width=spec.get("brow_width"),
         ink_only=spec.get("ink_only", False),
+        crease=spec.get("crease", CREASE),
     )
     out = out or ROOT / "assets" / "avatars" / character
     out.mkdir(parents=True, exist_ok=True)
