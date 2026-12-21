@@ -58,8 +58,8 @@ export interface Profile {
    */
   whispers: boolean;
   /**
-   * How big the played cards are on the felt: 1 is the table's own size ("Pequeño"), up to 2 in
-   * steps of 0.05, as far as the felt has room ($lib/playedCards).
+   * How big the played cards are on the felt: 1 is as big as the felt has room for
+   * ("Grande", the default), down to 0.5 in steps of 0.05 ($lib/playedCards).
    */
   cardScale: number;
 }
@@ -86,7 +86,7 @@ export const DEFAULT_PROFILE: Profile = {
   cameraWhen: "turn",
   cameraGestures: {},
   whispers: false,
-  cardScale: CARD_SIZES.small,
+  cardScale: CARD_SIZES.big,
 };
 
 const clamp = (n: unknown, fallback: number) =>

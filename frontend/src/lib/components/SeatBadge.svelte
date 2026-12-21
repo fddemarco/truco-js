@@ -94,7 +94,7 @@
 {/snippet}
 
 <div
-  class="seat relative flex flex-col items-center gap-1 transition duration-300"
+  class="seat relative flex flex-col items-center gap-0.5 transition duration-300"
   data-look={look}
   data-testid="badge-{seat.seat}"
 >

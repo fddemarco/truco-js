@@ -503,7 +503,7 @@ export const en: Record<MessageKey, string> = {
   "cards.big": "Big",
   "cards.custom": "Played card size: {percent}%",
   "cards.note":
-    "Played cards grow as far as the felt has room. When two stacks no longer fit one above the other, they move apart sideways.",
+    "100% is as big as the felt has room for. When two stacks don't fit one above the other, they move apart sideways.",
   "settings.notFound": "That settings page doesn't exist.",
   "play.formatTitle.reglamento": "Reglamento",
   "play.formatTitle.redonda": "Redondas only",
