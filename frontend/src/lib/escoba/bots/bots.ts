@@ -191,7 +191,8 @@ export function heurScore(o: Obs, m: Move, w: HeurWeights, pool: number[]): numb
   const half = DECK_SIZE / 2;
   const cardsOpen = mine.length <= half && others.every((p) => p.length <= half);
   const orosMine = mine.filter((c) => SUIT[c] === ORO).length;
-  const orosOpen = orosMine <= 5 && others.every((p) => p.filter((c) => SUIT[c] === ORO).length <= 5);
+  const orosOpen =
+    orosMine <= 5 && others.every((p) => p.filter((c) => SUIT[c] === ORO).length <= 5);
   // The setenta race: a card is worth what it adds over the best of its suit so far.
   const bestOf = [0, 0, 0, 0];
   for (const c of mine) bestOf[SUIT[c]] = Math.max(bestOf[SUIT[c]], SETENTA[c]);
@@ -216,9 +217,7 @@ export function heurScore(o: Obs, m: Move, w: HeurWeights, pool: number[]): numb
     if (c === SIETE_DE_ORO) v -= w.siete * 0.5;
   }
   // The table it leaves: can the next player sweep it?
-  const left = m.take.length
-    ? o.table.filter((c) => !m.take.includes(c))
-    : [...o.table, m.card];
+  const left = m.take.length ? o.table.filter((c) => !m.take.includes(c)) : [...o.table, m.card];
   const sum = tableSum(left);
   const next = (seat + 1) % seating.players;
   if (left.length && sweepable(sum) && teamOf(seating, next) !== team) {

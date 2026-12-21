@@ -19,7 +19,15 @@ export const SIETE_DE_ORO = ORO * 10 + 6;
 export const VALUE = new Int8Array(DECK_SIZE);
 /** A card's setenta value (E8.4). */
 export const SETENTA = new Int8Array(DECK_SIZE);
-const SETENTA_BY_NUMBER: Record<number, number> = { 7: 21, 6: 18, 1: 16, 5: 15, 4: 14, 3: 13, 2: 12 };
+const SETENTA_BY_NUMBER: Record<number, number> = {
+  7: 21,
+  6: 18,
+  1: 16,
+  5: 15,
+  4: 14,
+  3: 13,
+  2: 12,
+};
 for (let id = 0; id < DECK_SIZE; id++) {
   const n = NUMBER[id];
   VALUE[id] = n <= 7 ? n : n - 2;
@@ -41,8 +49,7 @@ export type Count = {
 
 /** The players of a format and its teams: partners sit across in parejas (E2.1). */
 export type Seating = { players: number; teams: number };
-export const teamOf = (s: Seating, seat: number) =>
-  s.teams === s.players ? seat : seat % s.teams;
+export const teamOf = (s: Seating, seat: number) => (s.teams === s.players ? seat : seat % s.teams);
 
 /** Every set of table cards that makes 15 with `card` (E5.2), fewest cards first. */
 export function captures(card: number, table: readonly number[]): number[][] {

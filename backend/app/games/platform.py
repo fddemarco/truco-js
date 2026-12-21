@@ -309,7 +309,10 @@ class TableGame[V: TableView]:
         view = self._build_view(me, look, now_ms())
         view.game = self.game
         view.step = self.steps[-1].index if self.steps else self._next_step - 1
-        self._add_steps(view, me, since)
+        if me is None or self.seats[me].kind == "human":
+            # Steps keep the views of human seats only: a client-side bot's seat (the host's
+            # browser playing it) gets the table as it is now.
+            self._add_steps(view, me, since)
         return view
 
     def _touch(self) -> None:

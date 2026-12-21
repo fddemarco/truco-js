@@ -7,6 +7,7 @@ import { api } from "$lib/api/client";
 import { play as sound } from "$lib/audio.svelte";
 import { seatHeader, TableSession, type ApiResult } from "$lib/table/session.svelte";
 import type { Beat } from "$lib/table/beats";
+import { SeatBots } from "$lib/table/seatBots";
 import type { Card, ChinchonEvent, ChinchonStepView, ChinchonView } from "./types";
 
 export interface ChinchonBeat extends Beat<ChinchonView> {
@@ -50,6 +51,18 @@ type CardBody = {
 };
 
 export class ChinchonSession extends TableSession<ChinchonView, ChinchonBeat> {
+  // The bots this browser plays at the table (it created the game with some): loaded with
+  // their engine only when one has the turn.
+  private readonly seatBots = SeatBots.hosted<ChinchonView>(this.gameId, () =>
+    import("./bots/table").then((m) => m.playChinchon),
+  );
+
+  protected override arrived(next: ChinchonView): void {
+    void this.seatBots?.drive(next).then((moved) => {
+      if (moved) void this.refresh();
+    });
+  }
+
   protected beatsFor(
     next: ChinchonView,
     latest: ChinchonView | null,

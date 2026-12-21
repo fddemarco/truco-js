@@ -1,0 +1,12 @@
+{
+  "bot": { "family": "heur", "name": "heur" },
+  "params": {
+    "outs": { "min": 0, "max": 1.5 },
+    "late": { "min": 0, "max": 3 },
+    "take": { "min": -3, "max": 6 },
+    "feed": { "min": 0, "max": 8 },
+    "hold": { "min": 0, "max": 5, "int": true },
+    "young": { "min": 0, "max": 30, "int": true },
+    "pair": { "min": 0, "max": 5 }
+  }
+}

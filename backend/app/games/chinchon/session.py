@@ -49,12 +49,30 @@ def seats(body: ChinchonCreate) -> list[Seat]:
     characters = assign_characters([s.character for s in body.seats])
     out = []
     for i, (s, character) in enumerate(zip(body.seats, characters, strict=True)):
-        if s.kind == "bot":
+        if s.kind == "client_bot" and not s.client_bot:
+            raise GameError("a client_bot seat needs its client_bot name")
+        if s.kind in ("bot", "client_bot"):
             name = s.name.strip() or CHARACTER_NAMES[character]
-            out.append(Seat("bot", name, character, s.level, marker=s.marker))
+            client = s.client_bot if s.kind == "client_bot" else None
+            level = None if client else s.level
+            out.append(Seat("bot", name, character, level, client_bot=client, marker=s.marker))
         else:
             out.append(Seat("human", s.name.strip() or f"Jugador {i + 1}", character))
     return out
+
+
+def known_cards(hand: Hand, players: int) -> list[list[Piece]]:
+    """The cards each seat took from the pozo this hand and still holds: everyone saw them
+    taken, and a card thrown again leaves (the bots' public information)."""
+    known: list[list[Piece]] = [[] for _ in range(players)]
+    for e in hand.events:
+        if e.seat is None or e.card is None:
+            continue
+        if e.kind == "robar" and e.source == "pozo":
+            known[e.seat].append(e.card)
+        elif e.kind == "tirar" and e.card in known[e.seat]:
+            known[e.seat].remove(e.card)
+    return known
 
 
 def card_model(card: Piece) -> CardModel:
@@ -111,9 +129,10 @@ class ChinchonSession(TableGame[ChinchonView]):
     ) -> None:
         if len(seats) != config.players:
             raise GameError(f"this partida needs {config.players} seats")
-        if any(s.client_bot for s in seats):
-            raise GameError("chinchón has no client-side bots")
-        if any(s.kind == "bot" and not isinstance(s.bot, ChinchonLevel) for s in seats):
+        if any(
+            s.kind == "bot" and s.client_bot is None and not isinstance(s.bot, ChinchonLevel)
+            for s in seats
+        ):
             raise GameError("every chinchón bot needs its level")
         super().__init__(game_id, seats, speed)
         self.config = config
@@ -188,7 +207,9 @@ class ChinchonSession(TableGame[ChinchonView]):
         if hand is None or hand.to_act is None:
             return None
         seat = hand.to_act
-        return seat if self.seats[seat].kind == "bot" else None
+        s = self.seats[seat]
+        # A client-side bot is played by the host's browser.
+        return seat if s.kind == "bot" and s.client_bot is None else None
 
     def _bot_move(self, seat: int) -> bool:
         """A bot moves; one that fails is logged and plays its first legal move."""
@@ -259,6 +280,8 @@ class ChinchonSession(TableGame[ChinchonView]):
         view.pozo = card_model(hand.pozo[-1]) if hand.pozo else None
         view.pozo_size = len(hand.pozo)
         view.rebuilt = hand.rebuilt
+        view.pozo_cards = cards(hand.pozo)
+        view.known = [cards(k) for k in known_cards(hand, config.players)]
         if me is None or not running or me not in hand.hands:
             return view
         held = hand.hands[me]

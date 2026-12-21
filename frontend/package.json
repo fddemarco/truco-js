@@ -20,7 +20,8 @@
     "lab:bench": "node src/lib/bots/lab/bench.ts",
     "lab": "node src/lib/bots/lab/cli.ts",
     "vosk-model": "node scripts/vosk-model.mjs",
-    "pyodide": "node scripts/pyodide.mjs"
+    "pyodide": "node scripts/pyodide.mjs",
+    "games-lab": "node src/lib/lab/cli.ts"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^1.4.0",

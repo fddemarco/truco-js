@@ -20,11 +20,13 @@ from app.games.table_schemas import (
 
 
 class EscobaSeatSetup(BaseModel):
-    kind: Literal["human", "bot"]
+    # client_bot: a bot of the frontend's roster, played by the host's browser
+    kind: Literal["human", "bot", "client_bot"]
     name: str = Field("", max_length=40)
     character: Character | None = None  # default: one free
     level: EscobaLevel = EscobaLevel.NORMAL  # a bot's
     marker: Marker | None = None  # a bot's badge
+    client_bot: str | None = Field(None, max_length=40)  # the roster's name, for client_bot
 
 
 class EscobaCreate(BaseModel):
@@ -114,6 +116,9 @@ class EscobaView(TableView[EscobaSeatView]):
     stock: int = 0  # cards left to deal
     piles: list[int] = []  # cards each team lifted this hand
     escobas: list[int] = []  # each team's escobas this hand
+    # The cards each team lifted this hand (lifted face up: everyone saw them), for bots.
+    lifted: list[list[CardModel]] = []
+    last_taker: int | None = None  # the seat that lifted last this hand (E7.2)
     moves: list[EscobaMoveView] = []  # the viewer's legal moves, on their turn
     assisted: bool = False  # the partida gives hints
     hint: EscobaMoveView | None = None  # assisted: a dificil bot's move, on their turn

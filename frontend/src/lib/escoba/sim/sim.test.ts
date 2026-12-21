@@ -32,7 +32,11 @@ describe("the escoba sim replays the Python engine's games", () => {
 
   for (const g of golden) {
     it(`partida ${g.seed}: ${g.players} players to ${g.target}`, () => {
-      const partida = new Partida({ players: g.players, teams: g.teams }, g.target, g.hands[0].dealer);
+      const partida = new Partida(
+        { players: g.players, teams: g.teams },
+        g.target,
+        g.hands[0].dealer,
+      );
       for (const h of g.hands) {
         const hand = partida.deal(h.deck);
         expect(hand.dealer).toBe(h.dealer);
@@ -64,7 +68,13 @@ describe("escoba's rules on ids", () => {
   });
 
   it("gives no point on a tie, and the setenta to four sevens (E8.4, E8.6)", () => {
-    const c = count([[6, 16, 26, 36], [0, 10, 20, 30]], [0, 1]);
+    const c = count(
+      [
+        [6, 16, 26, 36],
+        [0, 10, 20, 30],
+      ],
+      [0, 1],
+    );
     expect(c.map((x) => x.setenta)).toEqual([1, 0]);
     expect(c.map((x) => x.cartas)).toEqual([0, 0]);
     expect(c[1].total).toBe(1);
