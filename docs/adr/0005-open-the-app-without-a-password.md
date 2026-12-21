@@ -23,6 +23,6 @@ Remove the password: its routes (`/api/access`), its cookie, its screen and the 
 
 - The free plans still cap use, at about 46 hours of a full 3 v 3 table a month (deployment.md section 7). Past that, the site stops for everyone, whether the traffic is abuse or just popularity.
 - Vercel Hobby allows non-commercial use only.
-- Previews are open too, and they share the production database.
+- Only the production domain is open. Previews share its database, so they stay behind a Vercel login (Vercel Authentication, Standard Protection).
 - Limits are per address, so many addresses together can still use up the quotas. The answers to that are Attack Mode, then blocking addresses.
 - Bringing a gate back means reverting this pull request.

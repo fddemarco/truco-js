@@ -73,7 +73,7 @@ There are no accounts and no password: anyone with the URL can play. What protec
 
 To shut strangers out in an emergency, turn on **Attack Mode** in Vercel (Firewall), which challenges every visitor, or block the address in the firewall.
 
-Previews are as open as production and share its database. To limit previews to people invited to the Vercel project, turn on Vercel Authentication for them in Settings → Deployment Protection. Don't extend it to production.
+Previews aren't public. They share production's database, so Vercel Authentication is on with **Standard Protection** (Settings → Deployment Protection), which asks for a Vercel login everywhere except the [production domain](https://vercel.com/docs/deployment-protection). Don't change it to All Deployments: that would lock players out of production.
 
 ## 4. Testing against Postgres
 
@@ -112,7 +112,7 @@ lockfile PRs, main,   ─▶ GitHub Actions audit.yml: pip-audit (locked runtime
 
 1. In the Vercel project: **Settings → Git → Connect Git Repository**, pick GitHub and `fddemarco/truco-js`. Install the Vercel GitHub app on the repository when asked.
 2. **Settings → Git:** keep the production branch as `main`.
-3. **Settings → Deployment Protection:** keep Vercel Authentication off for production, which is open to everyone (section 3).
+3. **Settings → Deployment Protection:** keep Vercel Authentication on **Standard Protection**: previews need a Vercel login, and the production domain stays open to everyone (section 3).
 4. Optional: in **Settings → Deployment Checks**, require the GitHub checks (`ci.yml`), so production waits for them. Without it, Vercel deploys `main` while the checks are still running.
 5. Push to `main` (or redeploy the latest deployment) and check `https://<domain>/api/health`.
 
@@ -183,5 +183,5 @@ To check them, play an online game and open Firewall → Traffic filtered by the
 - **Connection errors under load:** check that `DATABASE_URL` is the pooled (`-pooler`) one.
 - **A production build fails in `vercel-build.sh`:** a migration failed, and the build log has its error. Nothing went live. Fix the migration and push again. "DATABASE_URL is not set" means the variable is missing for Production.
 - **`db.schema_behind` in the logs:** the deployment's code expects a newer schema than the database has. That's expected on a preview of a branch with a new migration. On production, run `DATABASE_URL=<URL> make migrate`.
-- **A preview shows the Vercel login:** Vercel Authentication is on. Turn it off under Settings → Deployment Protection.
+- **A preview shows the Vercel login:** that's expected (section 3). Log in with an account that has access to the project. If the production domain shows it, Deployment Protection is on All Deployments: set it back to Standard Protection.
 - **A deploy fails on Python dependencies:** `backend/uv.lock` is out of date with `pyproject.toml`. Run `cd backend && uv lock` and commit it.
