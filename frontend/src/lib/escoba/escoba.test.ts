@@ -17,6 +17,7 @@ const ev = (kind: string, extra: Partial<EscobaEvent> = {}): EscobaEvent => ({
   upheld: null,
   stakes: null,
   tantos: null,
+  source: null,
   hand_kind: null,
   power: null,
   target: null,

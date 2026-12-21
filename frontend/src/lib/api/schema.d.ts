@@ -122,6 +122,53 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/chinchon": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Create a chinchón game
+     * @description A new chinchón partida for 2 to 4 players, one entry per seat (bots with a `level`:
+     *     `facil`, `normal`, `dificil`), with its options: the `deck` (50 with two comodines, 48 or
+     *     40), the `limit` (100 or 101), `menos_diez` and `reenganche`. Human seats are taken with
+     *     `POST /api/games/{game_id}/join`; the partida starts once all of them are.
+     */
+    post: operations["new_game_api_chinchon_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/chinchon/{game_id}/play": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Draw, throw or cut
+     * @description On your turn, `robar` from the `mazo` or the `pozo`, then `tirar` a card to the pozo
+     *     (not a comodín, nor the card just taken from the pozo) or `cortar` putting a card face
+     *     down, when what is left out of your juegos adds up to 5 or less. The view's `moves` are
+     *     the legal ones (a cut's with the points it leaves). Answers with the table after the move
+     *     and the bots after it. Another game's table is 404 here.
+     */
+    post: operations["play_api_chinchon__game_id__play_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/escoba": {
     parameters: {
       query?: never;
@@ -266,7 +313,8 @@ export interface paths {
     /**
      * The table (poll this)
      * @description The table as the seat of `X-Seat-Token` sees it (none: a spectator), for any game:
-     *     `game` says which (truco's `GameView`, escoba's `EscobaView`). With a token,
+     *     `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's
+     *     `ChinchonView`). With a token,
      *     `my_cards` are the seat's cards and `actions` its legal moves right now, ready to send to
      *     `POST /{game_id}/act`. Clients poll this about once a second; the table deals the next
      *     mano on the first request after `deal_at`.
@@ -552,6 +600,18 @@ export interface components {
       target: number | null;
       /** Manos Left */
       manos_left: number | null;
+    };
+    /**
+     * ArrangementView
+     * @description A hand split into juegos and the cards left (the ones that count).
+     */
+    ArrangementView: {
+      /** Melds */
+      melds: components["schemas"]["CardModel-Output"][][];
+      /** Loose */
+      loose: components["schemas"]["CardModel-Output"][];
+      /** Points */
+      points: number;
     };
     /**
      * BodySpot
@@ -842,6 +902,249 @@ export interface components {
       | "sombra"
       | "cazadora"
       | "voltio";
+    /** ChinchonCardIn */
+    ChinchonCardIn: {
+      /** Number */
+      number: number;
+      /**
+       * Suit
+       * @enum {string}
+       */
+      suit: "espada" | "basto" | "oro" | "copa" | "comodin";
+    };
+    /** ChinchonCreate */
+    ChinchonCreate: {
+      /** Seats */
+      seats: components["schemas"]["ChinchonSeatSetup"][];
+      /**
+       * Deck
+       * @default 50
+       * @enum {integer}
+       */
+      deck?: 40 | 48 | 50;
+      /**
+       * Limit
+       * @default 100
+       * @enum {integer}
+       */
+      limit?: 100 | 101;
+      /**
+       * Menos Diez
+       * @default true
+       */
+      menos_diez?: boolean;
+      /**
+       * Reenganche
+       * @default false
+       */
+      reenganche?: boolean;
+      /**
+       * Speed
+       * @default normal
+       * @enum {string}
+       */
+      speed?: "normal" | "fast" | "instant";
+    };
+    /**
+     * ChinchonLevel
+     * @enum {string}
+     */
+    ChinchonLevel: "facil" | "normal" | "dificil";
+    /** ChinchonMoveView */
+    ChinchonMoveView: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "robar" | "tirar" | "cortar";
+      /** Source */
+      source: ("mazo" | "pozo") | null;
+      card: components["schemas"]["CardModel-Output"] | null;
+      /** Points */
+      points: number | null;
+      /**
+       * Chinchon
+       * @default false
+       */
+      chinchon: boolean;
+    };
+    /**
+     * ChinchonPlay
+     * @description `robar` from the `source` (`mazo` or `pozo`), `tirar` a `card` to the pozo, or
+     *     `cortar` putting `card` face down. The legal moves are the view's `moves`.
+     */
+    ChinchonPlay: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "robar" | "tirar" | "cortar";
+      /** Source */
+      source?: ("mazo" | "pozo") | null;
+      card?: components["schemas"]["ChinchonCardIn"] | null;
+      /** Since */
+      since?: number | null;
+    };
+    /** ChinchonSeatSetup */
+    ChinchonSeatSetup: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "human" | "bot";
+      /**
+       * Name
+       * @default
+       */
+      name?: string;
+      character?: components["schemas"]["Character"] | null;
+      /** @default normal */
+      level?: components["schemas"]["ChinchonLevel"];
+      marker?: components["schemas"]["Marker"] | null;
+    };
+    /** ChinchonSeatView */
+    ChinchonSeatView: {
+      /** Seat */
+      seat: number;
+      /** Name */
+      name: string;
+      character: components["schemas"]["Character"];
+      marker: components["schemas"]["Marker"] | null;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "human" | "bot";
+      /** Joined */
+      joined: boolean;
+      /** Online */
+      online: boolean;
+      /** Cards */
+      cards: number;
+      /** Score */
+      score: number;
+      /** Out */
+      out: boolean;
+      /** Rejoined */
+      rejoined: boolean;
+    };
+    /**
+     * ChinchonStepView
+     * @description One move (a draw, a throw, a cut or a deal) and what it set off, with the table right
+     *     after it.
+     */
+    ChinchonStepView: {
+      /** Index */
+      index: number;
+      /** Seat */
+      seat: number | null;
+      /** Events */
+      events: components["schemas"]["EventView"][];
+      view: components["schemas"]["ChinchonView"];
+    };
+    /**
+     * ChinchonView
+     * @description The chinchón table as one seat (or a spectator) sees it. `score` is by seat. Events:
+     *     `reparto` (`seat` the dealer, `card` the first of the pozo), `robar` (`seat`, `source`
+     *     mazo or pozo, `card` only for the pozo's), `tirar` (`card` to the pozo), `rearmar` (the
+     *     pozo became the mazo), `cortar` (`seat`), `chinchon` (right after the cut that was
+     *     one), `fin_mano` (`points` per seat, 0 for a seat out), `eliminado` (`seat` passed
+     *     the limit), `reenganche` (`seat` is back, `number` its score) and `resultado` (`seat`
+     *     the winner, `points` the final score).
+     */
+    ChinchonView: {
+      /** Id */
+      id: string;
+      /** @default chinchon */
+      game: components["schemas"]["GameKind"];
+      /** Version */
+      version: number;
+      /** Server Ms */
+      server_ms: number;
+      /** Started */
+      started: boolean;
+      /** Seats */
+      seats: components["schemas"]["ChinchonSeatView"][];
+      /** Score */
+      score: number[];
+      /** To Act */
+      to_act: number | null;
+      /**
+       * Can Deal
+       * @default false
+       */
+      can_deal: boolean;
+      /** Deal At */
+      deal_at: number | null;
+      /**
+       * Events
+       * @default []
+       */
+      events: components["schemas"]["EventView"][];
+      /** Me */
+      me: number | null;
+      /**
+       * Step
+       * @default -1
+       */
+      step: number;
+      /** Deck */
+      deck: number;
+      /** Limit */
+      limit: number;
+      /** Menos Diez */
+      menos_diez: boolean;
+      /** Reenganche */
+      reenganche: boolean;
+      /** Hand Number */
+      hand_number: number;
+      /** Dealer */
+      dealer: number | null;
+      /** Phase */
+      phase: ("robar" | "tirar" | "terminada") | null;
+      /**
+       * Stock
+       * @default 0
+       */
+      stock: number;
+      pozo: components["schemas"]["CardModel-Output"] | null;
+      /**
+       * Pozo Size
+       * @default 0
+       */
+      pozo_size: number;
+      /**
+       * Rebuilt
+       * @default false
+       */
+      rebuilt: boolean;
+      /**
+       * My Cards
+       * @default []
+       */
+      my_cards: components["schemas"]["CardModel-Output"][];
+      arrangement: components["schemas"]["ArrangementView"] | null;
+      drawn: components["schemas"]["CardModel-Output"] | null;
+      /**
+       * Moves
+       * @default []
+       */
+      moves: components["schemas"]["ChinchonMoveView"][];
+      last_hand: components["schemas"]["HandResultView"] | null;
+      /** Winner */
+      winner: number | null;
+      /**
+       * Finished
+       * @default false
+       */
+      finished: boolean;
+      /**
+       * Steps
+       * @default []
+       */
+      steps: components["schemas"]["ChinchonStepView"][];
+      base: components["schemas"]["ChinchonView"] | null;
+    };
     /** ClientLogBatch */
     ClientLogBatch: {
       /** Session Id */
@@ -1117,6 +1420,8 @@ export interface components {
       card: components["schemas"]["CardModel-Output"] | null;
       /** Cards */
       cards: components["schemas"]["CardModel-Output"][] | null;
+      /** Source */
+      source: string | null;
       /** Number */
       number: number | null;
       /** Points */
@@ -1195,10 +1500,10 @@ export interface components {
     };
     /**
      * GameKind
-     * @description The game a table plays. The games hub lists the ones to come (chinchón, chancho va).
+     * @description The game a table plays. The games hub lists the ones to come (chancho va).
      * @enum {string}
      */
-    GameKind: "truco" | "escoba";
+    GameKind: "truco" | "escoba" | "chinchon";
     /**
      * GameView
      * @description A truco table as one seat (or a spectator) sees it.
@@ -1358,6 +1663,18 @@ export interface components {
     HTTPValidationError: {
       /** Detail */
       detail?: components["schemas"]["ValidationError"][];
+    };
+    /**
+     * HandResultView
+     * @description The last finished hand: who cut, whether it was a chinchón, everyone's hand.
+     */
+    HandResultView: {
+      /** Cutter */
+      cutter: number | null;
+      /** Chinchon */
+      chinchon: boolean;
+      /** Seats */
+      seats: components["schemas"]["SeatHandView"][];
     };
     /** Health */
     Health: {
@@ -1638,6 +1955,22 @@ export interface components {
        * @default []
        */
       chains?: components["schemas"]["ChainSetup"][];
+    };
+    /**
+     * SeatHandView
+     * @description How one seat laid down at the end of a hand (C6.3) and its count (C7).
+     */
+    SeatHandView: {
+      /** Seat */
+      seat: number;
+      /** Melds */
+      melds: components["schemas"]["CardModel-Output"][][];
+      /** Laid Off */
+      laid_off: components["schemas"]["CardModel-Output"][];
+      /** Loose */
+      loose: components["schemas"]["CardModel-Output"][];
+      /** Points */
+      points: number;
     };
     /** SeatSetup */
     SeatSetup: {
@@ -2204,6 +2537,90 @@ export interface operations {
       };
     };
   };
+  new_game_api_chinchon_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ChinchonCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GameCreated"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Too many games running */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  play_api_chinchon__game_id__play_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Seat-Token": string;
+      };
+      path: {
+        game_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ChinchonPlay"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ChinchonView"];
+        };
+      };
+      /** @description Not your turn, or not a legal move */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   new_game_api_escoba_post: {
     parameters: {
       query?: never;
@@ -2426,7 +2843,9 @@ export interface operations {
         };
         content: {
           "application/json":
-            components["schemas"]["GameView"] | components["schemas"]["EscobaView"];
+            | components["schemas"]["GameView"]
+            | components["schemas"]["EscobaView"]
+            | components["schemas"]["ChinchonView"];
         };
       };
       /** @description Validation Error */
@@ -2685,7 +3104,9 @@ export interface operations {
         };
         content: {
           "application/json":
-            components["schemas"]["GameView"] | components["schemas"]["EscobaView"];
+            | components["schemas"]["GameView"]
+            | components["schemas"]["EscobaView"]
+            | components["schemas"]["ChinchonView"];
         };
       };
       /** @description Validation Error */

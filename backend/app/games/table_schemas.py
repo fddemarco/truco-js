@@ -14,10 +14,11 @@ READ = ConfigDict(json_schema_serialization_defaults_required=True)
 
 
 class GameKind(StrEnum):
-    """The game a table plays. The games hub lists the ones to come (chinchón, chancho va)."""
+    """The game a table plays. The games hub lists the ones to come (chancho va)."""
 
     TRUCO = "truco"
     ESCOBA = "escoba"  # escoba de 15
+    CHINCHON = "chinchon"
 
 
 GameSpeed = Literal["normal", "fast", "instant"]
@@ -59,6 +60,7 @@ class EventView(BaseModel):
     kind: str
     card: CardModel | None = None
     cards: list[CardModel] | None = None  # escoba: the cards a play lifted, or a deal's table
+    source: str | None = None  # chinchón robar: mazo or pozo
     number: int | None = None
     points: list[int] | None = None
     upheld: bool | None = None

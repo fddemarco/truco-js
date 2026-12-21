@@ -55,6 +55,11 @@ TAGS = [
         "reading the table go through `games`, like every table game.",
     },
     {
+        "name": "chinchon",
+        "description": "Chinchón: create a partida and move (draw, throw or cut). Joining a "
+        "seat and reading the table go through `games`, like every table game.",
+    },
+    {
         "name": "bots",
         "description": "Local bot presets and saved bots. Anyone lists and plays a saved bot; "
         "changing or deleting one takes the `X-Bot-Token` returned when it was created.",

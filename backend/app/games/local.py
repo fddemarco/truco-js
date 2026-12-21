@@ -24,6 +24,10 @@ from app.bots.settings import PRESETS, BotPreset, BotSettings
 from app.escoba.game import Config as EscobaConfig
 from app.games import setup
 from app.games.characters import Character, Marker
+from app.games.chinchon.schemas import ChinchonCreate, ChinchonPlay
+from app.games.chinchon.session import ChinchonSession
+from app.games.chinchon.session import config as chinchon_config
+from app.games.chinchon.session import seats as chinchon_seats
 from app.games.escoba.schemas import EscobaCreate, EscobaPlay
 from app.games.escoba.session import EscobaSession
 from app.games.escoba.session import seats as escoba_seats
@@ -129,7 +133,21 @@ class LocalTables:
             status, out = self._create_escoba(EscobaCreate.model_validate(body))
             changed = out.id if isinstance(out, GameCreated) else None
             return status, out, changed
+        if method == "POST" and path == "/api/chinchon":
+            status, out = self._create_chinchon(ChinchonCreate.model_validate(body))
+            changed = out.id if isinstance(out, GameCreated) else None
+            return status, out, changed
         token = headers.get("x-seat-token")
+        c = re.fullmatch(r"/api/chinchon/([^/]+)/play", path)
+        if method == "POST" and c:
+            play = ChinchonPlay.model_validate(body)
+            if not token:
+                raise ValueError("X-Seat-Token header required")
+            chinchon_token = token
+            status, out, changed = self._run(
+                c.group(1), lambda g: as_kind(g, ChinchonSession).play(chinchon_token, play)
+            )
+            return status, out, c.group(1) if changed else None
         e = re.fullmatch(r"/api/escoba/([^/]+)/play", path)
         if method == "POST" and e:
             move = EscobaPlay.model_validate(body)
@@ -225,6 +243,18 @@ class LocalTables:
             config = EscobaConfig(body.format, body.target)
             seats = escoba_seats(body)
             game = EscobaSession(PREFIX + secrets.token_urlsafe(6), config, seats, speed=body.speed)
+        except (GameError, ValueError) as e:
+            return _error(422, str(e))
+        self.games[game.id] = game
+        return 201, GameCreated(id=game.id, host_token=game.host_token)
+
+    def _create_chinchon(self, body: ChinchonCreate) -> Answer:
+        try:
+            config = chinchon_config(body)
+            seats = chinchon_seats(body)
+            game = ChinchonSession(
+                PREFIX + secrets.token_urlsafe(6), config, seats, speed=body.speed
+            )
         except (GameError, ValueError) as e:
             return _error(422, str(e))
         self.games[game.id] = game

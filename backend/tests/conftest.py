@@ -7,6 +7,8 @@ from sqlmodel import SQLModel
 
 from app import db
 from app.config import get_settings
+from app.games import local
+from tests.table_api import Api, Browser
 
 # Run the suite against Postgres too: TEST_DATABASE_URL=postgresql://... uv run pytest
 # (its tables are dropped before every test). Unset: a fresh SQLite file per test.
@@ -47,3 +49,11 @@ def client(data_dir):
 
     with TestClient(create_app()) as c:
         yield c
+
+
+@pytest.fixture(params=["server", "offline"])
+def api(request, client, monkeypatch) -> Api:
+    if request.param == "server":
+        return Api(client=client)
+    monkeypatch.setattr(local, "now_ms", lambda: 10**15)
+    return Api(browser=Browser())
