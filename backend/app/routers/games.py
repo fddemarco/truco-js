@@ -123,6 +123,11 @@ def join_game(
     return Joined(seat=body.seat, token=token)
 
 
+# Without this the browser keeps the view and adds If-None-Match itself to the app's plain
+# polls: the server answers 304 to those too, and an idle player's seat is never marked as seen.
+NO_STORE = {"Cache-Control": "no-store"}
+
+
 def _etag(view_rev: int, token: str | None, look: int | None, since: int | None) -> str:
     """The view's tag: the table's `view_rev` and the request's own view of it (the seat,
     the camera, the steps the client has)."""
@@ -157,12 +162,13 @@ def game_view(
     and `since`, gets an empty 304 while nothing at the table changed and nothing is due,
     without loading the game. A 304 doesn't mark the seat as seen: poll without it every few
     seconds (the app does every 4 s), or the seat shows as away after 20 s."""
+    response.headers.update(NO_STORE)
     if if_none_match is not None:
         view_rev = registry.peek(game_id)
         if view_rev is not None:
             tag = _etag(view_rev, x_seat_token, look, since)
             if if_none_match == tag:
-                return Response(status_code=304, headers={"ETag": tag})  # type: ignore[return-value]
+                return Response(status_code=304, headers={"ETag": tag, **NO_STORE})  # type: ignore[return-value]
     seen = registry.Seen()
     view = run_game(game_id, lambda game: game.view(x_seat_token, look, since), since, seen)
     if seen.view_rev > 0:
