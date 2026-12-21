@@ -36,3 +36,10 @@ if (browser && !window.ResizeObserver) {
     disconnect() {}
   } as unknown as typeof window.ResizeObserver;
 }
+
+// The UI starts in the browser's language (lib/i18n.svelte.ts); jsdom's is English. The tests
+// are written against the Spanish copy, so their browser speaks Spanish.
+if (browser) {
+  Object.defineProperty(navigator, "languages", { value: ["es-AR", "es"], configurable: true });
+  Object.defineProperty(navigator, "language", { value: "es-AR", configurable: true });
+}
