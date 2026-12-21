@@ -399,6 +399,12 @@ async function improveCommand(f: Record<string, string>): Promise<void> {
       );
       console.log(`note ${note.id}: ${verdict}, ${r.why}`);
       if (r.promote) champions.promote({ ...r.candidate, name });
+      // Kept on disk, so a later run can start from them (`--hunters`).
+      for (const h of r.hunters)
+        writeFileSync(
+          `${SAVED}${nameOf(h)}.json`,
+          JSON.stringify({ family: "rl", params: h.params }) + "\n",
+        );
       hunters = [...hunters, ...r.hunters];
     }
   } finally {

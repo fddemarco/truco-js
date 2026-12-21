@@ -68,3 +68,4 @@ Each says what it changes, why we expect it to help, and how we'd see it.
 - [x] P1 Rule bots with people's habits (`caracter.ts`: remador, codicioso, zorro): more risk when losing near the end, raises with strong hands, traps and bluffs.
 - [x] P1 (`pnpm lab improve`) A self-improving loop: find the costliest decisions of the champion, train on them, evaluate on fresh deals, measure exploitability, promote only on both.
 - [ ] P1 Win back what note 0095 lost against the rule bots (envidioso -7.4%, caller -7.2%, sheriff -4.7%, remador -3.0%) without reopening the falta hole: the pool's prioritized draw (`--pfsp 3`) gives most partidos to the hunters.
+- [ ] P1 A bigger net (`--hidden 64`) for the loop: with 32 hidden units, note 0096 closed the hunters' holes by getting worse against most other rivals, and opened a new one.

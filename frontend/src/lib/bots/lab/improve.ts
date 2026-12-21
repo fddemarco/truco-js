@@ -5,7 +5,8 @@
  * 2. trains a candidate from the champion's weights, rewarding each decision by what it is
  *    worth (`replay` in `rl.ts`), always at those situations, against the pool, the champion
  *    and the hunters of earlier cycles;
- * 3. evaluates it against the champion on deals neither has seen (a seed per cycle);
+ * 3. evaluates it against the champion on deals neither has seen (a seed per cycle), over the
+ *    pool without the hunters;
  * 4. if it wins, trains hunters against it and against the champion, alike, and promotes the
  *    candidate only if its best hunter wins no more. One hunter can miss a hole another finds
  *    (notes 0071, 0090), so there are several, and every earlier hunter is tried too. Whatever happens, the hunters join the pool,
@@ -23,7 +24,8 @@ import { findLeaks, type Leaks } from "./leaks.ts";
 import { partidoChances, Trainer } from "./rl.ts";
 
 export type ImproveOptions = {
-  /** Trained against, and evaluated against but for `slow` ones. */
+  /** Trained and evaluated against, but for the `slow` ones: a bot that takes milliseconds a move
+   * holds up every partido of the training. */
   pool: BotSpec[];
   slow: string[];
   /** Updates of `batch` partidos for the candidate and for each hunter. */
@@ -130,16 +132,12 @@ export async function cycle(
   workers: Pool,
   log: (line: string) => void = () => {},
 ): Promise<Cycle> {
-  const pool = [...o.pool, ...hunters].filter((b) => nameOf(b) !== nameOf(champion));
-  const fast = pool.filter((b) => !o.slow.includes(nameOf(b)));
+  const pool = [...o.pool, ...hunters].filter(
+    (b) => nameOf(b) !== nameOf(champion) && !o.slow.includes(nameOf(b)),
+  );
   // The chances against each rival: a favourite shouldn't bet like an equal.
   const versus = pool.map((b) => partidoChances(champion, o.chanceManos, o.seed, b));
-  const leaks = findLeaks(
-    champion,
-    fast,
-    fast.map((b) => versus[pool.indexOf(b)]),
-    { manos: o.leakManos, seed: o.seed + 1 },
-  );
+  const leaks = findLeaks(champion, pool, versus, { manos: o.leakManos, seed: o.seed + 1 });
   const costly = leaks.leaks.filter((l) => l.loss > 0).slice(0, o.focus);
   log(`leaks: ${costly.length} situations to focus on`);
 
@@ -168,7 +166,9 @@ export async function cycle(
     {
       cand: candidate,
       base: champion,
-      pool: fast,
+      // Not the hunters it just trained against: beating those would hide a loss to the rest
+      // (note 0096). They count in the exploitability check below.
+      pool: pool.filter((b) => !hunters.includes(b)),
       metric: "partido",
       seed: o.seed + 3,
       target: 30,
