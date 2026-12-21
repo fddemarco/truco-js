@@ -36,6 +36,23 @@ export const BASELINES: BotSpec[] = [
 /** Saved bots: `notebook/bots/<name>.json`, named by their file. */
 export const SAVED = fileURLToPath(new URL("../notebook/bots/", import.meta.url));
 
+/** Bots trained only to beat a champion or a candidate, kept as a test (`improve.ts`): a new
+ * champion must hold against them. Out of the default pool and never trained against, or they
+ * would stop telling anything (note 0096). */
+export const EXPLOITERS = [
+  "hunter",
+  "hunter2",
+  "hunter3",
+  "hunter-credit-half",
+  "hunter-derecho",
+  "hunter-faltero-29",
+  "hunter-faltero-30",
+  "hunter-magnet",
+  "hunter-psro",
+  "hunter-replay",
+  "hunter-versus",
+];
+
 /** The default pool: the baselines, the champion and the hall of fame, each once. */
 export function defaultPool(): BotSpec[] {
   const c = champions.read();

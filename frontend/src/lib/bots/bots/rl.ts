@@ -237,45 +237,49 @@ export class Net {
   readonly inputs: number;
   readonly w: Float32Array;
   readonly h: Float32Array;
+  /** Offsets of W1, b1, W2, b2, Wv, bv in `w`. */
+  readonly offsets: readonly [number, number, number, number, number, number];
+  /** Which inputs aren't 0 in the last `forward`: most are, and they add nothing. */
+  readonly on: Int32Array;
+  nOn = 0;
   constructor(hidden: number, w?: Float32Array, inputs = FEATURES) {
     this.hidden = hidden;
     this.inputs = inputs;
     this.h = new Float32Array(hidden);
     this.w = w ?? new Float32Array(Net.size(hidden, inputs));
+    this.on = new Int32Array(inputs);
+    const b1 = hidden * inputs;
+    const w2 = b1 + hidden;
+    const b2 = w2 + MACROS * hidden;
+    const wv = b2 + MACROS;
+    this.offsets = [0, b1, w2, b2, wv, wv + hidden];
   }
 
   static size(hidden: number, inputs = FEATURES): number {
     return hidden * inputs + hidden + MACROS * hidden + MACROS + hidden + 1;
   }
 
-  /** Offsets of W1, b1, W2, b2, Wv, bv in `w`. */
-  get offsets(): [number, number, number, number, number, number] {
-    const H = this.hidden;
-    const w1 = 0;
-    const b1 = H * this.inputs;
-    const w2 = b1 + H;
-    const b2 = w2 + MACROS * H;
-    const wv = b2 + MACROS;
-    return [w1, b1, w2, b2, wv, wv + H];
-  }
-
   /** Writes masked softmax probabilities to `p` and returns the value. */
   forward(x: Float32Array, mask: Uint8Array, p: Float32Array): number {
     const H = this.hidden;
-    const w = this.w;
+    const I = this.inputs;
+    const { w, h, on } = this;
     const [w1, b1, w2, b2, wv, bv] = this.offsets;
+    let n = 0;
+    for (let i = 0; i < I; i++) if (x[i] !== 0) on[n++] = i;
+    this.nOn = n;
     for (let j = 0; j < H; j++) {
       let s = w[b1 + j];
-      const o = w1 + j * this.inputs;
-      for (let i = 0; i < this.inputs; i++) s += w[o + i] * x[i];
-      this.h[j] = Math.tanh(s);
+      const o = w1 + j * I;
+      for (let k = 0; k < n; k++) s += w[o + on[k]] * x[on[k]];
+      h[j] = Math.tanh(s);
     }
     let max = -Infinity;
     for (let a = 0; a < MACROS; a++) {
       if (!mask[a]) continue;
       let s = w[b2 + a];
       const o = w2 + a * H;
-      for (let j = 0; j < H; j++) s += w[o + j] * this.h[j];
+      for (let j = 0; j < H; j++) s += w[o + j] * h[j];
       p[a] = s;
       if (s > max) max = s;
     }
@@ -290,7 +294,7 @@ export class Net {
     }
     for (let a = 0; a < MACROS; a++) p[a] /= z;
     let v = w[bv];
-    for (let j = 0; j < H; j++) v += w[wv + j] * this.h[j];
+    for (let j = 0; j < H; j++) v += w[wv + j] * h[j];
     return v;
   }
 

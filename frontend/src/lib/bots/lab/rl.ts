@@ -177,6 +177,23 @@ function chance(W: Float64Array, me: number, them: number, mano: boolean): numbe
 /** `q`: each legal macro's worth (chance of the partido), when the decision was replayed. */
 type Step = { x: Float32Array; mask: Uint8Array; a: number; ret: number; q?: Float32Array };
 
+/** A batch of decisions, and the sums its advantages are normalized with, which add up over
+ * several batches (`crew.ts`). */
+export type Batch = {
+  steps: Step[];
+  adv: Float32Array;
+  mean: number;
+  sum: number;
+  squares: number;
+};
+export type UpdateStats = { mean: number; steps: number; entropy: number; vloss: number };
+
+/** Mean and deviation of the advantages, from their sums. */
+export function spread(n: number, sum: number, squares: number): { mean: number; sd: number } {
+  const mean = sum / (n || 1);
+  return { mean, sd: Math.sqrt(Math.max(0, squares / (n || 1) - mean * mean)) + 1e-6 };
+}
+
 /**
  * Sets each decision's return from the manos it was made in: `starts[k]` is the first decision
  * of mano k in `steps`, `before[k]` and `after[k]` my chance of the partido when it was dealt
@@ -213,14 +230,17 @@ export class Trainer {
   private readonly p = new Float32Array(MACROS);
   private readonly m: Float32Array;
   private readonly v: Float32Array;
-  private readonly g: Float32Array;
+  /** The last gradient, summed over its decisions. */
+  readonly g: Float32Array;
   private t = 0;
   manos = 0;
   /** The chance of the partido (`partidoChances`) against myself, and against each pool bot
    * where it is known (`poolW`); the reward of a mano or a move is read from the rival's. */
   W: Float64Array | null = null;
   poolW: Float64Array[] = [];
-  private readonly avg: Float32Array;
+  readonly avg: Float32Array;
+  /** Results against pool bots since `collect` began: which, and my share (1 won, 0 lost). */
+  readonly results: [number, number][] = [];
   /** My recent win rate against each pool bot (partido mode), for `pfsp`. */
   readonly poolWins: Float64Array;
   private readonly anchor: Net;
@@ -487,8 +507,9 @@ export class Trainer {
     this.manos++;
   }
 
-  private won(poolIndex: number, share: number): void {
+  won(poolIndex: number, share: number): void {
     if (poolIndex < 0) return;
+    this.results.push([poolIndex, share]);
     const w = 0.98 * this.poolWins[poolIndex] + 0.02 * share;
     this.poolWins[poolIndex] = Math.min(1, Math.max(0, w));
   }
@@ -580,12 +601,36 @@ export class Trainer {
   }
 
   /** One actor-critic update over a batch; returns stats. */
-  update(): { mean: number; steps: number; entropy: number; vloss: number } {
+  update(): UpdateStats {
+    const batch = this.collect();
+    const n = batch.steps.length;
+    const { mean, sd } = spread(n, batch.sum, batch.squares);
+    const { entropy, vloss } = this.gradient(batch, mean, sd);
+    this.step(n);
+    return { mean: batch.mean, steps: n, entropy: entropy / (n || 1), vloss: vloss / (n || 1) };
+  }
+
+  /** Plays a batch and works out each decision's advantage. */
+  collect(): Batch {
+    this.results.length = 0;
     const { steps, mean } = this.o.situations
       ? this.playSituations(this.o.situations)
       : this.o.partidos
         ? this.playPartidos()
         : this.play();
+    const adv = new Float32Array(steps.length);
+    let sum = 0;
+    let squares = 0;
+    for (let i = 0; i < steps.length; i++) {
+      adv[i] = steps[i].ret - this.net.forward(steps[i].x, steps[i].mask, this.p);
+      sum += adv[i];
+      squares += adv[i] * adv[i];
+    }
+    return { steps, adv, mean, sum, squares };
+  }
+
+  /** Sums the batch's gradient into `g`; `am` and `as` are its advantages' mean and deviation. */
+  gradient({ steps, adv }: Batch, am: number, as: number): { entropy: number; vloss: number } {
     const net = this.net;
     const H = net.hidden;
     const w = net.w;
@@ -595,19 +640,6 @@ export class Trainer {
     const dl = new Float32Array(MACROS);
     const q = new Float32Array(MACROS);
     const dh = new Float32Array(H);
-    // Advantages, normalized over the batch.
-    const adv = new Float32Array(steps.length);
-    const vals = new Float32Array(steps.length);
-    for (let i = 0; i < steps.length; i++) {
-      vals[i] = net.forward(steps[i].x, steps[i].mask, p);
-      adv[i] = steps[i].ret - vals[i];
-    }
-    let am = 0;
-    let as = 0;
-    for (const a of adv) am += a;
-    am /= adv.length || 1;
-    for (const a of adv) as += (a - am) ** 2;
-    as = Math.sqrt(as / (adv.length || 1)) + 1e-6;
     let ent = 0;
     let vloss = 0;
     if (this.o.magnet) this.anchor.w.set(this.avg);
@@ -659,23 +691,28 @@ export class Trainer {
         g[wv + j] += dv * 0.5 * net.h[j];
         g[b1 + j] += dh[j];
         const o = w1 + j * net.inputs;
-        for (let k = 0; k < net.inputs; k++) g[o + k] += dh[j] * s.x[k];
+        for (let k = 0; k < net.nOn; k++) g[o + net.on[k]] += dh[j] * s.x[net.on[k]];
       }
     }
+    return { entropy: ent, vloss };
+  }
+
+  /** Moves the weights by `g`, summed over `n` decisions. */
+  step(n: number): void {
+    const w = this.net.w;
+    const g = this.g;
     // Adam.
-    const n = steps.length || 1;
     this.t++;
     const b1c = 1 - 0.9 ** this.t;
     const b2c = 1 - 0.999 ** this.t;
     for (let i = 0; i < w.length; i++) {
-      const gi = g[i] / n;
+      const gi = g[i] / (n || 1);
       this.m[i] = 0.9 * this.m[i] + 0.1 * gi;
       this.v[i] = 0.999 * this.v[i] + 0.001 * gi * gi;
       w[i] -= (this.o.lr * (this.m[i] / b1c)) / (Math.sqrt(this.v[i] / b2c) + 1e-8);
     }
     const e = this.o.ema ?? 0;
     for (let i = 0; i < w.length; i++) this.avg[i] = e * this.avg[i] + (1 - e) * w[i];
-    return { mean, steps: steps.length, entropy: ent / n, vloss: vloss / n };
   }
 
   /** The policy to play and keep: the weights' moving average when `ema` is set. */
