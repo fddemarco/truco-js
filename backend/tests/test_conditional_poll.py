@@ -113,3 +113,14 @@ def test_a_row_from_before_conditional_polls_always_loads(client):
 
 def test_an_unknown_game_is_404_with_or_without_a_tag(client):
     assert poll(client, "nope", None, 'W/"1-x"').status_code == 404
+
+
+def test_the_browser_may_not_keep_the_view(client):
+    # A stored view would make the browser turn plain polls into conditional ones, whose 304
+    # doesn't mark the seat as seen: an idle player would show as away.
+    game, tokens = table(client)
+    no_deal_due(game)
+    first = poll(client, game, tokens[0])
+    again = poll(client, game, tokens[0], first.headers["ETag"])
+    assert (first.status_code, again.status_code) == (200, 304)
+    assert first.headers["Cache-Control"] == again.headers["Cache-Control"] == "no-store"
