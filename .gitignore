@@ -29,8 +29,8 @@ coverage/
 # Claude Code personal settings
 .claude/settings.local.json
 
-# Source art from the image model (imported into frontend/static/ with `pnpm import-art`)
-/assets/
+# Work files of tools/art/ (the source art in assets/ is committed)
+/assets/work/
 .neon
 .vercel
 
