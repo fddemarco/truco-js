@@ -19,7 +19,7 @@ UI ──/api (vite proxy | Vercel rewrite)──▶ FastAPI ──▶ SQLite da
                              └─ app/games/   game sessions (stateless: loaded and saved per request): platform.py (seats, tokens, presence, steps, the deal timer, for any table game) + session.py (truco's)
 ```
 
-- **The API is stateless** so it runs as Vercel serverless functions: no game is kept in memory, nothing runs between requests (the table deals when a poll finds its wait over), and clients poll. Don't add background threads, in-process caches of game state, streams or local-disk state. See `backend/CLAUDE.md`.
+- **The API is stateless** so it runs as Vercel serverless functions: no game is kept in memory, nothing runs between requests (the table deals when a poll finds its wait over), and clients poll, conditionally (ETag and 304: an unchanged table reads two columns, not the game). Don't add background threads, in-process caches of game state, streams or local-disk state. See `backend/CLAUDE.md`.
 
 - **Two rule modes**, chosen when a tournament or one-off game starts: strict (restricted moves, for the RL bot) and interactive (simulated real table for multiplayer, engine as referee). See `backend/CLAUDE.md`.
 - **Four formats**, also chosen at the start and played in either mode: reglamento (3 v 3, redondas and pica-pica), redonda (3 v 3, no pica-pica), parejas (2 v 2, four seats, every mano redonda; not in the reglamento) and pica-pica (1 v 1, two seats, no señas).

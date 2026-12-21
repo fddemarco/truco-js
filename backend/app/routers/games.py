@@ -1,7 +1,8 @@
+import hashlib
 from collections.abc import Callable
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Body, Depends, Header, HTTPException, Path
+from fastapi import APIRouter, Body, Depends, Header, HTTPException, Path, Response
 
 from app.games import registry, setup
 from app.games.chancho.schemas import ChanchoView
@@ -35,11 +36,16 @@ HostToken = Annotated[str, Header(alias="X-Host-Token")]
 SEAT = Path(ge=0, le=5)
 
 
-def run_game[T](game_id: str, fn: Callable[[TableGame[Any]], T], since: int | None = None) -> T:
+def run_game[T](
+    game_id: str,
+    fn: Callable[[TableGame[Any]], T],
+    since: int | None = None,
+    seen: registry.Seen | None = None,
+) -> T:
     """Call into the game (loaded and saved by the registry), mapping its errors to HTTP
     status codes. Seats, views and seat resets work on any game."""
     try:
-        return registry.run(game_id, fn, since)
+        return registry.run(game_id, fn, since, seen)
     except NotFound as e:
         raise HTTPException(404, str(e)) from e
     except Forbidden as e:
@@ -117,12 +123,25 @@ def join_game(
     return Joined(seat=body.seat, token=token)
 
 
-@router.get("/{game_id}", summary="The table (poll this)")
+def _etag(view_rev: int, token: str | None, look: int | None, since: int | None) -> str:
+    """The view's tag: the table's `view_rev` and the request's own view of it (the seat,
+    the camera, the steps the client has)."""
+    asked = hashlib.sha256(f"{token or ''}|{look}|{since}".encode()).hexdigest()[:16]
+    return f'W/"{view_rev}-{asked}"'
+
+
+@router.get(
+    "/{game_id}",
+    summary="The table (poll this)",
+    responses={304: {"description": "Nothing changed since the view `If-None-Match` names"}},
+)
 def game_view(
     game_id: str,
+    response: Response,
     look: int | None = None,
     since: int | None = None,
     x_seat_token: Annotated[str | None, Header(alias="X-Seat-Token")] = None,
+    if_none_match: Annotated[str | None, Header(alias="If-None-Match")] = None,
 ) -> GameView | EscobaView | ChinchonView | ChanchoView:
     """The table as the seat of `X-Seat-Token` sees it (none: a spectator), for any game:
     `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's
@@ -132,8 +151,23 @@ def game_view(
     mano on the first request after `deal_at`.
 
     `look`: the seat the viewer's camera is on; only its señas are visible (14.4).
-    `since`: the last step the client has; the view carries the steps after it."""
-    return run_game(game_id, lambda game: game.view(x_seat_token, look, since), since)
+    `since`: the last step the client has; the view carries the steps after it.
+
+    Conditional: the answer's `ETag`, sent back as `If-None-Match` with the same token, `look`
+    and `since`, gets an empty 304 while nothing at the table changed and nothing is due,
+    without loading the game. A 304 doesn't mark the seat as seen: poll without it every few
+    seconds (the app does every 4 s), or the seat shows as away after 20 s."""
+    if if_none_match is not None:
+        view_rev = registry.peek(game_id)
+        if view_rev is not None:
+            tag = _etag(view_rev, x_seat_token, look, since)
+            if if_none_match == tag:
+                return Response(status_code=304, headers={"ETag": tag})  # type: ignore[return-value]
+    seen = registry.Seen()
+    view = run_game(game_id, lambda game: game.view(x_seat_token, look, since), since, seen)
+    if seen.view_rev > 0:
+        response.headers["ETag"] = _etag(seen.view_rev, x_seat_token, look, since)
+    return view
 
 
 @router.post(

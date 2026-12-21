@@ -324,6 +324,11 @@ export interface paths {
      *
      *     `look`: the seat the viewer's camera is on; only its señas are visible (14.4).
      *     `since`: the last step the client has; the view carries the steps after it.
+     *
+     *     Conditional: the answer's `ETag`, sent back as `If-None-Match` with the same token, `look`
+     *     and `since`, gets an empty 304 while nothing at the table changed and nothing is due,
+     *     without loading the game. A 304 doesn't mark the seat as seen: poll without it every few
+     *     seconds (the app does every 4 s), or the seat shows as away after 20 s.
      */
     get: operations["game_view_api_games__game_id__get"];
     put?: never;
@@ -3095,6 +3100,7 @@ export interface operations {
       };
       header?: {
         "X-Seat-Token"?: string | null;
+        "If-None-Match"?: string | null;
       };
       path: {
         game_id: string;
@@ -3115,6 +3121,13 @@ export interface operations {
             | components["schemas"]["ChinchonView"]
             | components["schemas"]["ChanchoView"];
         };
+      };
+      /** @description Nothing changed since the view `If-None-Match` names */
+      304: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Validation Error */
       422: {

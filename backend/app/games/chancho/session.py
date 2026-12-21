@@ -135,6 +135,11 @@ class ChanchoSession(TableGame[ChanchoView]):
 
     # --- the platform's hooks ---------------------------------------------------------
 
+    def wake_at(self) -> int | None:
+        """The bots' hands are moments of the table too."""
+        times = [super().wake_at(), *self.pending.values()]
+        return min((t for t in times if t is not None), default=None)
+
     @property
     def finished(self) -> bool:
         return self.partida.finished

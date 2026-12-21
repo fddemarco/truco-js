@@ -3,6 +3,7 @@ from enum import StrEnum
 from typing import Any
 
 from pydantic import ConfigDict
+from sqlalchemy import BigInteger
 from sqlmodel import JSON, Column, Field, SQLModel
 
 from app.truco.config import Format
@@ -36,6 +37,12 @@ class GameRecord(SQLModel, table=True):
     # Until the game starts: when it is dropped if its seats aren't all taken (the game's own
     # `lobby_until`, kept here so `sweep` finds it). None once started.
     lobby_until: datetime | None = Field(default=None, index=True)
+    # Bumped by every save that changes what any viewer sees (a move, a deal, a seat, a look;
+    # not presence alone): with `wake_at`, all a conditional poll reads (app/routers/games.py).
+    view_rev: int = Field(default=0, sa_column_kwargs={"server_default": "0"})
+    # The table's next moment of its own (epoch ms on its clock): a deal, a bot's hand, the
+    # lobby's deadline. A request from then on must load the game. None: none due.
+    wake_at: int | None = Field(default=None, sa_type=BigInteger)
 
 
 class GameStep(SQLModel, table=True):

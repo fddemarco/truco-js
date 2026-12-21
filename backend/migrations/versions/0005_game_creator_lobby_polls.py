@@ -1,6 +1,7 @@
 """Who created a game (a keyed hash of their address), for the limit of open games per
-creator, and until when its seats may fill before it is dropped (app/games/registry.py).
-Games from before have neither: they never count and never expire in the lobby.
+creator; until when its seats may fill before it is dropped; and `view_rev` and `wake_at`
+for conditional polls (app/games/registry.py). Games from before have none of them: they
+never count, never expire in the lobby, and their polls always load them (`view_rev` 0).
 
 Revision ID: 0005
 Revises: 0004
@@ -29,10 +30,14 @@ def upgrade() -> None:
             sa.Column("lobby_until", sqlmodel.sql.sqltypes.UTCDateTime(), nullable=True)
         )
         batch.create_index(batch.f("ix_gamerecord_lobby_until"), ["lobby_until"], unique=False)
+        batch.add_column(sa.Column("view_rev", sa.Integer(), nullable=False, server_default="0"))
+        batch.add_column(sa.Column("wake_at", sa.BigInteger(), nullable=True))
 
 
 def downgrade() -> None:
     with op.batch_alter_table("gamerecord") as batch:
+        batch.drop_column("wake_at")
+        batch.drop_column("view_rev")
         batch.drop_index(batch.f("ix_gamerecord_lobby_until"))
         batch.drop_column("lobby_until")
         batch.drop_index(batch.f("ix_gamerecord_creator"))

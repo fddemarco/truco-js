@@ -138,6 +138,13 @@ class TableGame[V: TableView]:
         """Whether the whole game is over (stored games are swept sooner then)."""
         raise NotImplementedError
 
+    def wake_at(self) -> int | None:
+        """The table's next moment of its own (epoch ms): when a request must run it even if
+        nobody moved. The deal, or the lobby's deadline; a game with more (chancho's bots)
+        adds them."""
+        times = [self.deal_at, None if self.started else self.lobby_until]
+        return min((t for t in times if t is not None), default=None)
+
     def describe(self) -> str:
         """The state, readable, for a bug report (`python -m app.games.inspect`): the seats,
         the clock and the last events. A game adds what decides its next move."""

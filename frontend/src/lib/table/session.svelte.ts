@@ -22,6 +22,13 @@ import { forgetToken, loadHost, loadTokens, saveToken, touchGame } from "./stora
 import { nextDeal, type TableSeatView, type TableView } from "./types";
 
 export const POLL_MS = 1000;
+/**
+ * Polls are conditional (the server's ETag back as If-None-Match): while nothing at the table
+ * changed, the server answers an empty 304 without loading the game. A 304 doesn't mark the
+ * seat as seen, so one poll this often stays a full one (the server shows a seat as away 20 s
+ * after it was last seen).
+ */
+export const FULL_POLL_MS = 4000;
 /** A poll still unanswered after this long stops holding the next one back. */
 export const POLL_STUCK_MS = 5000;
 /** How long after `deal_at` the request that deals goes out (clocks are only roughly in sync). */
@@ -82,6 +89,9 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
   protected lastStep = -1; // the newest step queued or shown
   protected readonly queue: BeatQueue<B>;
   private gone = false;
+  /** The last full poll's ETag and when it came: what a conditional poll sends. */
+  private etag: string | null = null;
+  private fullAt = 0;
   private dealTimer: ReturnType<typeof setTimeout> | null = null;
   private dealAt: number | null = null; // the deal_at dealTimer is set for
   private onGone: () => void;
@@ -192,14 +202,29 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
   async refresh(): Promise<void> {
     const token = this.token;
     const started = performance.now();
-    const request = api.GET("/api/games/{game_id}", {
-      params: {
-        path: { game_id: this.gameId },
-        query: { look: this.look, since: this.since() },
-        header: token ? seatHeader(token) : {},
-      },
-    }) as Promise<ApiResult<unknown>>;
-    if (!isLocalGame(this.gameId)) {
+    const local = isLocalGame(this.gameId);
+    // The server checks the tag against the seat, camera and steps asked for, so a poll that
+    // asks for anything else simply gets the full table.
+    const conditional =
+      !local && this.etag !== null && Date.now() - this.fullAt < FULL_POLL_MS
+        ? { "If-None-Match": this.etag }
+        : {};
+    const request = api
+      .GET("/api/games/{game_id}", {
+        params: {
+          path: { game_id: this.gameId },
+          query: { look: this.look, since: this.since() },
+          header: { ...(token ? seatHeader(token) : {}), ...conditional },
+        },
+      })
+      .then((res) => {
+        if (res.data && !local) {
+          this.etag = res.response.headers.get("ETag");
+          this.fullAt = Date.now();
+        }
+        return res;
+      }) as Promise<ApiResult<unknown>>;
+    if (!local) {
       void request.then(
         (res) => {
           if (!res.response.ok) return;
@@ -337,6 +362,8 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
     if (res.data) {
       this.error = null;
       this.show(res.data as V);
+    } else if (res.response.status === 304) {
+      this.error = null; // a conditional poll: nothing changed
     } else if (!quiet.includes(res.response.status)) this.fail(res.error, res.response.status);
   }
 

@@ -52,7 +52,7 @@ def create_app() -> FastAPI:
         allow_origins=settings.cors_origins,
         allow_methods=["*"],
         allow_headers=["*"],
-        expose_headers=["X-Request-ID", "Server-Timing"],
+        expose_headers=["X-Request-ID", "Server-Timing", "ETag"],
     )
     # Outermost, so the request id covers CORS handling and errors too.
     app.add_middleware(RequestContextMiddleware)
