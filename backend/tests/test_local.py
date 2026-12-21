@@ -11,6 +11,7 @@ import pytest
 
 from app.games import local
 from app.games.local import LocalTables
+from app.truco.replay import ManoRecord, replay_pica_pica
 from tests.test_games_api import BOT, HUMAN, pick
 
 CLIENT_BOT = {"kind": "client_bot", "client_bot": "rl-maniac2-mem"}
@@ -216,3 +217,18 @@ print("\\n".join(sorted(m.__file__ for n, m in sys.modules.items() if n.startswi
     root = Path(__file__).parents[1]
     folders = {str(Path(f).resolve().parent.relative_to(root)) for f in done.stdout.split()}
     assert folders <= bundled, folders - bundled
+
+
+def test_a_finished_offline_partido_gives_its_record(browser):
+    game, token = start(browser, [HUMAN, BOT], "pica_pica")
+    assert browser.get(f"/api/games/{game}/record", h(token)).status_code == 400  # still running
+    end = play_until_the_end(browser, game, token)
+    res = browser.get(f"/api/games/{game}/record", h(token))
+    assert res.status_code == 200, res.text
+    rec = res.json()
+    assert rec["game_id"] == game and rec["seat"] == 0 and rec["bot"] is None
+    assert rec["score"] == end["score"] and rec["winner"] == end["result"]["winner"]
+    result = replay_pica_pica(
+        rec["target"], [ManoRecord(m["dealer"], m["cards"], m["steps"]) for m in rec["manos"]]
+    )
+    assert list(result.score) == rec["score"]

@@ -181,6 +181,9 @@ class LocalTables:
         elif method == "GET" and rest == "/bot":
             t = need_token()
             fn = truco(lambda g: g.bot_state(t))
+        elif method == "GET" and rest == "/record":
+            t = need_token()
+            fn = truco(lambda g: g.training_record(t))
         elif method == "POST" and rest == "/bot":
             move = BotMove.model_validate(body)
             t = need_token()
