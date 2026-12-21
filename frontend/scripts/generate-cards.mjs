@@ -8,6 +8,7 @@
 // static/ui/stats/<key>.svg          medallions for the end-of-partido facts (app/games/stats.py)
 // static/favicon.svg, static/logo.svg
 // static/ui/wood-grain.webp          the walnut grain of .table-panel and the table's floor
+// static/ui/smoke.webp               the smoke around a card a power touched (Modo Fiesta)
 // static/icons/icon-*.png, static/apple-touch-icon.png   the installed app's icons
 //                                    (static/manifest.webmanifest lists them)
 
@@ -171,34 +172,109 @@ function logo() {
   );
 }
 
-// The wood of the table's panels: horizontal growth rings bent into a flowing walnut figure
-// by low-frequency noise, fine pores on top and a soft sheen. Drawn here once into a WebP
-// (ui/wood-grain.webp): as an SVG background the browser ran its noise filters again on every
-// repaint, which made the wooden menus slow to scroll on phones.
+// The wood of the table's panels: horizontal growth rings bent into a flowing walnut figure by
+// low-frequency noise, fine pores on top and a soft sheen. Painted here once into a WebP
+// (ui/wood-grain.webp), never by the browser: as an SVG background its noise filters ran again
+// on every repaint. The tile repeats without a seam in both directions, so the CSS shows it at
+// one fixed size and a panel that grows or shrinks never rescales it: the noise wraps around
+// the tile and the rings' period divides it.
+const WOOD = 1200;
+const RING = 24;
+/** A ring's bands down its period, in px: [where it ends, its colour]. */
+const RING_BANDS = [
+  [9.4, "#7b4a21"],
+  [10.8, "#4e2c11"],
+  [15.6, "#8d5a2b"],
+  [16.4, "#6a3d1a"],
+  [RING, "#8d5a2b"],
+];
+
+/** Gradient noise, about -1 to 1, at (u, v) from 0 to 1, `across` by `down` cells over a tile
+ * that it wraps around; each octave doubles the cells and halves the weight. */
+function tileNoise(across, down, octaves, seed) {
+  const gradient = (octave, i, j) => {
+    let h = Math.imul(i + 1, 374761393) ^ Math.imul(j + 1, 668265263);
+    h = Math.imul(h ^ (h >>> 13) ^ Math.imul(seed * 31 + octave, 1274126177), 1103515245);
+    const angle = ((h ^ (h >>> 16)) >>> 0) * ((2 * Math.PI) / 2 ** 32);
+    return [Math.cos(angle), Math.sin(angle)];
+  };
+  const smooth = (t) => t * t * (3 - 2 * t);
+  const layers = Array.from({ length: octaves }, (_, o) => {
+    const [cols, rows] = [across * 2 ** o, down * 2 ** o];
+    const grid = Array.from({ length: rows }, (_, j) =>
+      Array.from({ length: cols }, (_, i) => gradient(o, i, j)),
+    );
+    return { cols, rows, grid, weight: 2 ** -o };
+  });
+  return (u, v) => {
+    let sum = 0;
+    for (const { cols, rows, grid, weight } of layers) {
+      const [i, j] = [Math.floor(u * cols), Math.floor(v * rows)];
+      const [fx, fy] = [u * cols - i, v * rows - j];
+      const corner = (di, dj) => {
+        const [gx, gy] = grid[(j + dj) % rows][(i + di) % cols];
+        return gx * (fx - di) + gy * (fy - dj);
+      };
+      const top = corner(0, 0) + (corner(1, 0) - corner(0, 0)) * smooth(fx);
+      const bottom = corner(0, 1) + (corner(1, 1) - corner(0, 1)) * smooth(fx);
+      sum += weight * (top + (bottom - top) * smooth(fy));
+    }
+    return sum;
+  };
+}
+
+/** The wood tile's pixels, RGB. */
 function wood() {
-  return svg(
-    "Wood",
-    `<defs>
-  <pattern id="rings" width="1200" height="23" patternUnits="userSpaceOnUse">
-    <rect width="1200" height="23" fill="#8d5a2b"/>
-    <rect y="0" width="1200" height="9" fill="#7b4a21"/>
-    <rect y="9" width="1200" height="1.4" fill="#4e2c11"/>
-    <rect y="15" width="1200" height="0.7" fill="#6a3d1a"/>
-  </pattern>
-  <filter id="figure" x="0" y="0" width="100%" height="100%">
-    <feTurbulence type="fractalNoise" baseFrequency="0.0025 0.009" numOctaves="3" seed="11" result="warp"/>
-    <feDisplacementMap in="SourceGraphic" in2="warp" scale="110" xChannelSelector="R" yChannelSelector="G" result="flow"/>
-    <feTurbulence type="fractalNoise" baseFrequency="0.003 0.5" numOctaves="2" seed="5" result="fine"/>
-    <feColorMatrix in="fine" type="matrix" values="0 0 0 0 0.18  0 0 0 0 0.09  0 0 0 0 0.03  0 0 0 2.4 -1.15" result="pores"/>
-    <feTurbulence type="fractalNoise" baseFrequency="0.0015 0.008" numOctaves="2" seed="2" result="tone"/>
-    <feColorMatrix in="tone" type="matrix" values="0 0 0 0 0.85  0 0 0 0 0.55  0 0 0 0 0.26  0.55 0 0 0 -0.26" result="sheen"/>
-    <feMerge><feMergeNode in="flow"/><feMergeNode in="sheen"/><feMergeNode in="pores"/></feMerge>
-  </filter>
-</defs>
-<rect x="-80" y="-80" width="1360" height="1360" fill="url(#rings)" filter="url(#figure)"/>
-`,
-    { width: 1200, height: 1200, viewBox: "0 0 1200 1200" },
-  );
+  const rgb = (hex) => [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16));
+  const bands = RING_BANDS.map(([end, colour]) => [end, rgb(colour)]);
+  const ringAt = (y) => bands.find(([end]) => ((y % RING) + RING) % RING < end)[1];
+  const warp = tileNoise(3, 11, 3, 11);
+  const pores = tileNoise(4, 600, 1, 5);
+  const tone = tileNoise(2, 10, 2, 2);
+  const mix = (from, to, share) => from + (to - from) * Math.min(1, Math.max(0, share));
+  const pixels = Buffer.alloc(WOOD * WOOD * 3);
+  const SAMPLES = 4; // per pixel, down the rings, so their thin lines stay smooth
+  for (let y = 0; y < WOOD; y++) {
+    for (let x = 0; x < WOOD; x++) {
+      const [u, v] = [x / WOOD, y / WOOD];
+      const bend = 52 * warp(u, v);
+      const sheen = 0.03 + 0.42 * tone(u, v);
+      const pore = 1.1 * pores(u, v) - 0.12;
+      const sum = [0, 0, 0];
+      for (let s = 0; s < SAMPLES; s++) {
+        ringAt(y + s / SAMPLES + bend).forEach((c, k) => (sum[k] += c / SAMPLES));
+      }
+      sum.forEach((c, k) => {
+        const lit = mix(c, [224, 176, 120][k], sheen);
+        pixels[(y * WOOD + x) * 3 + k] = Math.round(mix(lit, [84, 48, 22][k], pore));
+      });
+    }
+  }
+  return pixels;
+}
+
+// The wisp of smoke around a card a power touched (party/CardSmoke.svelte): a soft oval broken
+// up by noise, as a mask over the power's colour. Painted here once, so the browser has no
+// noise filter to run for every such card.
+const SMOKE = { width: 192, height: 256 };
+
+/** The smoke's pixels, RGBA: only the alpha counts. */
+function smoke() {
+  const { width, height } = SMOKE;
+  const [dx, dy] = [tileNoise(5, 6, 3, 7), tileNoise(5, 6, 3, 23)];
+  const pixels = Buffer.alloc(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const [u, v] = [x / width, y / height];
+      const across = 2 * u - 1 + 0.24 * dx(u, v);
+      const down = 2 * v - 1 + 0.2 * dy(u, v);
+      // Solid to the middle, gone before the image's edge.
+      const edge = Math.min(1, Math.max(0, (1.02 - Math.hypot(across, down)) / 0.5));
+      const rim = Math.min(1, 8 * Math.min(u, v, 1 - u, 1 - v));
+      pixels[(y * width + x) * 4 + 3] = Math.round(255 * edge * rim);
+    }
+  }
+  return pixels;
 }
 
 // --- end-of-partido medallions: a gold-rimmed disc of dark wood, one glyph each ----------
@@ -340,20 +416,13 @@ await png("icons/icon-maskable-192.png", appIcon({ full: true }), 192);
 await png("icons/icon-maskable-512.png", appIcon({ full: true }), 512);
 await png("apple-touch-icon.png", appIcon({ full: true }), 180);
 
-// The wood is drawn with 80 px to spare on every side and cut back to 1200: the grain is bent
-// in from beyond the edges, which librsvg leaves empty on a canvas that ends at them.
-async function woodGrain(path) {
-  const spare = wood().replace(
-    'viewBox="0 0 1200 1200" width="1200" height="1200"',
-    'viewBox="-80 -80 1360 1360" width="1360" height="1360"',
-  );
-  const full = await sharp(Buffer.from(spare)).png().toBuffer();
-  await sharp(full)
-    .extract({ left: 80, top: 80, width: 1200, height: 1200 })
-    .webp({ quality: 75 })
-    .toFile(join(STATIC, path));
-}
-await woodGrain("ui/wood-grain.webp");
+await sharp(wood(), { raw: { width: WOOD, height: WOOD, channels: 3 } })
+  .webp({ quality: 75 })
+  .toFile(join(STATIC, "ui/wood-grain.webp"));
+await sharp(smoke(), { raw: { ...SMOKE, channels: 4 } })
+  .blur(3)
+  .webp({ quality: 60, alphaQuality: 70 })
+  .toFile(join(STATIC, "ui/smoke.webp"));
 console.log(
-  "wrote suit icons, fósforo, bot, markers, stat medallions, favicon, logo, app icons and wood",
+  "wrote suit icons, fósforo, bot, markers, stat medallions, favicon, logo, app icons, wood and smoke",
 );
