@@ -113,6 +113,6 @@ tests/           pytest; the `client` fixture gives a TestClient on a tmp DATA_D
 
 ## Commands (from backend/)
 
-- `uv run pytest -q`, or `uv run pytest tests/truco/test_hand.py -k envido`
+- `uv run pytest -q`, or `uv run pytest tests/truco/test_hand.py -k envido`. The whole suite: `make test-api` (`-n auto --dist worksteal`: a process per core, about 1 minute instead of 5; one process with `TEST_DATABASE_URL`, whose tables the tests share). A test that plays a whole game creates it with `speed: instant` and sends `since` with every request, as the app does: without them it waits for real deals and loads the hand's steps on every request.
 - `uv run ruff check --fix . && uv run ruff format .`
 - `uv add <pkg>` / `uv add --dev <pkg>`

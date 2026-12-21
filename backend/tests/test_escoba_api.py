@@ -27,22 +27,28 @@ def start(api: Api, seats, fmt="mano_a_mano", target=15, **options) -> tuple[str
 
 
 def play_out(api: Api, game: str, tokens: list[str]) -> dict:
-    """Every human plays its first legal move until the partida is over."""
-    view = api.get(f"/api/games/{game}", tokens[0]).json()
+    """Every human plays its first legal move until the partida is over.
+
+    Requests say the last step they have (`since`), as the app's do: without it every
+    answer carries the hand so far.
+    """
+    url = f"/api/games/{game}"
+    seats = {api.get(url, t).json()["me"]: t for t in tokens}
+    view = api.get(url, tokens[0]).json()
     for _ in range(3000):
         if view["finished"]:
             return view
-        turn = view["to_act"]
-        mine = [t for t in tokens if api.get(f"/api/games/{game}", t).json()["me"] == turn]
-        if turn is None or not mine:
-            view = api.get(f"/api/games/{game}", tokens[0]).json()  # the next deal
+        since = {"since": view["step"]}
+        mine = seats.get(view["to_act"])
+        if mine is None:
+            view = api.get(url, tokens[0], since).json()  # the next deal
             continue
-        seen = api.get(f"/api/games/{game}", mine[0]).json()
+        seen = api.get(url, mine, since).json()
         move = seen["moves"][0]
         res = api.post(
             f"/api/escoba/{game}/play",
             {"card": move["card"], "take": move["take"], "since": seen["step"]},
-            mine[0],
+            mine,
         )
         assert res.status_code == 200, res.json()
         view = res.json()
@@ -130,7 +136,8 @@ def test_a_client_bot_seat_is_played_by_the_host_with_its_token(api):
     """The host's browser plays a client-side bot through its seat's token (from the create
     answer), with the same view and play route as a person."""
     seats = [HUMAN, {"kind": "client_bot", "client_bot": "heur"}]
-    res = api.post("/api/escoba", {"format": "mano_a_mano", "target": 15, "seats": seats})
+    body = {"format": "mano_a_mano", "target": 15, "seats": seats, "speed": "instant"}
+    res = api.post("/api/escoba", body)
     assert res.status_code == 201
     created = res.json()
     game, bot_token = created["id"], created["bot_tokens"]["1"]

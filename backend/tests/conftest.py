@@ -15,6 +15,11 @@ from tests.table_api import Api, Browser
 TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL")
 
 
+def pytest_xdist_auto_num_workers() -> int | None:
+    """`-n auto`: one worker on Postgres, whose tables every test drops; else one per core."""
+    return 1 if TEST_DATABASE_URL else None
+
+
 @pytest.fixture
 def data_dir(tmp_path, monkeypatch):
     """A temporary DATA_DIR (SQLite and logs), or a clean TEST_DATABASE_URL."""

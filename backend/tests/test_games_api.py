@@ -58,8 +58,9 @@ def post(client, game, path, token, body=None):
     return client.post(f"/api/games/{game}/{path}", headers=h(token), json=body or {})
 
 
-def view(client, game, token=None) -> dict:
-    return client.get(f"/api/games/{game}", headers=h(token)).json()
+def view(client, game, token=None, since=None) -> dict:
+    params = {"since": since} if since is not None else {}
+    return client.get(f"/api/games/{game}", headers=h(token), params=params).json()
 
 
 def my_turn(client, game, token) -> dict:
@@ -86,17 +87,18 @@ def pick(actions: list[dict]) -> dict:
 
 
 def play_until_the_end(client, game, token) -> dict:
+    """Requests say the last step they have (`since`), as the app's do: without it every
+    answer carries the mano so far."""
     v = view(client, game, token)
     for _ in range(3000):
         if v["result"]:
             return v
         if v["can_deal"]:
-            v = next_mano(client, game, token)
+            v = next_mano(client, game, token, v["step"])
             continue
         assert v["to_act"] == v["me"], "bots should have played until it is our turn"
-        res = client.post(
-            f"/api/games/{game}/act", headers=h(token), json={"action": pick(v["actions"])}
-        )
+        move = {"action": pick(v["actions"]), "since": v["step"]}
+        res = client.post(f"/api/games/{game}/act", headers=h(token), json=move)
         assert res.status_code == 200, res.text
         v = res.json()
     raise AssertionError("the partido didn't end")
