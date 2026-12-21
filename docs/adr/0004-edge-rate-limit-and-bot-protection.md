@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-21
-- **Pull request:** see the index
+- **Pull request:** #84
 
 ## Context
 
