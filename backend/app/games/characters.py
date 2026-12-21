@@ -13,6 +13,9 @@ class Character(StrEnum):
     CALCULADORA = "calculadora"
     FANFARRON = "fanfarron"
     CABULERA = "cabulera"
+    SOMBRA = "sombra"
+    CAZADORA = "cazadora"
+    VOLTIO = "voltio"
 
 
 class Marker(StrEnum):
@@ -60,6 +63,9 @@ CHARACTER_NAMES = {
     Character.CALCULADORA: "Calculadora",
     Character.FANFARRON: "Fanfarrón",
     Character.CABULERA: "Cabulera",
+    Character.SOMBRA: "Sombra",
+    Character.CAZADORA: "Cazadora",
+    Character.VOLTIO: "Voltio",
 }
 
 TEAM_NAMES = (

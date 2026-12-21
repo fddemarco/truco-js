@@ -14,7 +14,7 @@
   let { value, onChange, allowAny = false, taken = [] }: Props = $props();
 </script>
 
-<div class="grid grid-cols-4 gap-2 sm:grid-cols-7" role="group" aria-label={t("profile.character")}>
+<div class="grid grid-cols-4 gap-2 sm:grid-cols-5" role="group" aria-label={t("profile.character")}>
   {#each CHARACTERS as c (c)}
     {@const selected = value === c}
     <button
@@ -39,7 +39,7 @@
   {#if allowAny}
     <button
       type="button"
-      class="col-span-4 rounded-xl border-2 p-2 text-xs font-semibold sm:col-span-7 {value === null
+      class="col-span-4 rounded-xl border-2 p-2 text-xs font-semibold sm:col-span-5 {value === null
         ? 'border-amber-400 bg-amber-400/15'
         : 'border-transparent hover:border-slate-300'}"
       aria-pressed={value === null}

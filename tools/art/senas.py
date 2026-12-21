@@ -20,6 +20,22 @@ line mouth. Where they go comes from a face file, `tools/art/faces/<character>.j
       "seeds": [[330, 930], [690, 930]]       # optional: white gaps enclosed by the drawing
     }
 
+Optional keys match the redrawn features to a base painted with other eyes and brows (all in
+pixels of the base; leave them out for Cabulera's style):
+
+    "eye_size": [21.5, 26.5],   # the painted eye's half width and half height
+    "lid": 10,                  # a lid line over each eye, this thick
+    "flick": true,              # a small flick at the lid's outer end
+    "lashes": false,            # no lashes (Cabulera's two on each eye's outer side)
+    "brow_width": 15,           # the brows' thickness
+    "ink_only": true,           # erase only the painted strokes, not the skin around them
+    "crease": "#b07250",        # the nose wrinkles' colour (12), a shade darker than the skin
+
+With `eye_size`, the eye erasers fit the painted eye and its lid instead of Cabulera's, so they
+stay off blush marks close under the eyes. With `ink_only`, an eraser paints the skin colour only
+over the base's dark strokes (and a 3 px rim), so shading and blush next to a feature stay as
+painted: use it when the skin isn't one flat colour near the features.
+
 All positions are pixels of the base. Sizes scale with the distance between the eyes (192 px
 for Cabulera, whose base is 1024 px wide). Then:
 
@@ -103,29 +119,66 @@ class Face:
     brows: list[list[list[float]]]
     mouth: list[float]
     skin: str
+    eye_size: list[float] | None = None
+    lid: float | None = None
+    flick: bool = False
+    lashes: bool = True
+    brow_width: float | None = None
+    ink_only: bool = False
+    crease: str = CREASE
+
+    def _erase(self, shape: str, mask: str = "ink") -> str:
+        return f'<g mask="url(#{mask})">{shape}</g>' if self.ink_only else shape
 
     @property
     def k(self) -> float:
         """Scale: the eyes are 192 px apart on Cabulera's 1024 px base."""
         return (self.eyes[1][0] - self.eyes[0][0]) / 192
 
+    @property
+    def eye_r(self) -> tuple[float, float]:
+        """The eye's half width and half height."""
+        if self.eye_size:
+            return self.eye_size[0], self.eye_size[1]
+        return 25 * self.k, 36 * self.k
+
+    @property
+    def bw(self) -> float:
+        """The brow's thickness."""
+        return self.brow_width or 8 * self.k
+
+    def _lid_span(self) -> float:
+        return 1.9 * self.eye_r[0]
+
     # erasers: the skin colour over one feature
 
     def erase_eye(self, i: int) -> str:
         (x, y), k = self.eyes[i], self.k
-        return (
+        if self.eye_size:
+            rx, ry = self.eye_r
+            if self.lid:
+                rx = self._lid_span() + self.lid + (8 * k if self.flick else 0)
+            return self._erase(
+                f'<ellipse cx="{x}" cy="{y - 2 * k}" rx="{rx + 6 * k}" ry="{ry + 9 * k}" fill="{self.skin}"/>',
+                "eye",
+            )
+        return self._erase(
             f'<ellipse cx="{x}" cy="{y - 2 * k}" rx="{44 * k}" ry="{50 * k}" fill="{self.skin}"/>'
         )
 
     def erase_brow(self, i: int) -> str:
         (x0, y0), (_, ym), (x1, y1) = self.brows[i]
         k = self.k
-        top, bottom = min(y0, ym, y1) - 11 * k, max(y0, ym, y1) + 13 * k
-        return f'<rect x="{x0 - 14 * k}" y="{top}" width="{x1 - x0 + 28 * k}" height="{bottom - top}" rx="{18 * k}" fill="{self.skin}"/>'
+        m = max(11 * k, self.bw / 2 + 5 * k)
+        top, bottom = min(y0, ym, y1) - m, max(y0, ym, y1) + m + 2 * k
+        pad = self.bw / 2 + 4 * k if self.brow_width else 14 * k  # past the round caps
+        return self._erase(
+            f'<rect x="{x0 - pad}" y="{top}" width="{x1 - x0 + 2 * pad}" height="{bottom - top}" rx="{min(18 * k, m) if self.brow_width else 18 * k}" fill="{self.skin}"/>'
+        )
 
     def erase_mouth(self) -> str:
         (x, y), k = self.mouth, self.k
-        return (
+        return self._erase(
             f'<ellipse cx="{x}" cy="{y + 2 * k}" rx="{64 * k}" ry="{26 * k}" fill="{self.skin}"/>'
         )
 
@@ -136,32 +189,53 @@ class Face:
         the lower lid up (the cheeks rising, for 12)."""
         (x, y), k = self.eyes[i], self.k
         s = -1 if i == 0 else 1  # outward
-        ry, cy = (36 + wide) * k, y + wide * 0.4 * k
-        lashes = "".join(
-            f'<path d="M {x + s * dx * k} {y + dy * k} Q {x + s * (dx + 8) * k} {y + (dy - 6) * k} {x + s * (dx + 14) * k} {y + (dy - 4) * k}" fill="none" stroke="{INK}" stroke-width="{4 * k}" stroke-linecap="round"/>'
-            for dx, dy in ((20, -24), (24, -14))
-        )
+        rx, ry0 = self.eye_r
+        ry, cy = ry0 + wide * k, y + wide * 0.4 * k
+        lashes = ""
+        if self.lashes:
+            lashes = "".join(
+                f'<path d="M {x + s * dx * k} {y + dy * k} Q {x + s * (dx + 8) * k} {y + (dy - 6) * k} {x + s * (dx + 14) * k} {y + (dy - 4) * k}" fill="none" stroke="{INK}" stroke-width="{4 * k}" stroke-linecap="round"/>'
+                for dx, dy in ((20, -24), (24, -14))
+            )
+        if self.lid:
+            # A lid line arching over the eye's top, its ends a little lower.
+            top, span, end = cy - ry, self._lid_span(), cy - ry * 0.55
+            lashes += f'<path d="M {x - span} {end} Q {x} {2 * top - end + self.lid * 0.3} {x + span} {end}" fill="none" stroke="{INK}" stroke-width="{self.lid}" stroke-linecap="round"/>'
+            if self.flick:
+                lashes += self._flick(x + s * span, end)
         lid = ""
         if squint:
             b, q = y + ry, squint * k
+            low = (3 if self.eye_size else 24) * k  # the patch's bottom, below the eye
             lid = (
-                f'<path d="M {x - 30 * k} {b + 8 * k} Q {x} {b - q - 10 * k} {x + 30 * k} {b + 8 * k} L {x + 30 * k} {b + 24 * k} L {x - 30 * k} {b + 24 * k} Z" fill="{self.skin}"/>'
+                f'<path d="M {x - 30 * k} {b + 8 * k} Q {x} {b - q - 10 * k} {x + 30 * k} {b + 8 * k} L {x + 30 * k} {b + low} L {x - 30 * k} {b + low} Z" fill="{self.skin}"/>'
                 f'<path d="M {x - 23 * k} {b - q * 0.55} Q {x} {b - q - 8 * k} {x + 23 * k} {b - q * 0.55}" fill="none" stroke="{INK}" stroke-width="{5 * k}" stroke-linecap="round"/>'
             )
+        hx, hy = rx * 7 / 25, ry0 * 8 / 36  # the highlight
         return (
-            f'<ellipse cx="{x}" cy="{cy}" rx="{25 * k}" ry="{ry}" fill="{INK}"/>'
-            f'<ellipse cx="{x - 8 * k}" cy="{cy - ry * 0.36}" rx="{7 * k}" ry="{8 * k}" fill="#ffffff"/>'
+            f'<ellipse cx="{x}" cy="{cy}" rx="{rx}" ry="{ry}" fill="{INK}"/>'
+            f'<ellipse cx="{x - rx * 0.32}" cy="{cy - ry * 0.36}" rx="{hx}" ry="{hy}" fill="#ffffff"/>'
             + lashes
             + lid
         )
 
+    def _flick(self, x: float, y: float) -> str:
+        """A short stroke up and out from the lid's outer end (x, y)."""
+        s, k = (-1 if x < self.mouth[0] else 1), self.k
+        return f'<path d="M {x} {y} Q {x + s * 7 * k} {y + 1 * k} {x + s * 11 * k} {y - 8 * k}" fill="none" stroke="{INK}" stroke-width="{(self.lid or 6 * k) * 0.8}" stroke-linecap="round"/>'
+
     def wink(self, i: int) -> str:
         (x, y), k = self.eyes[i], self.k
         s = -1 if i == 0 else 1
-        return (
-            f'<path d="M {x - 28 * k} {y + 12 * k} Q {x} {y - 18 * k} {x + 28 * k} {y + 12 * k}" fill="none" stroke="{INK}" stroke-width="{7 * k}" stroke-linecap="round"/>'
-            f'<path d="M {x + s * 26 * k} {y + 6 * k} L {x + s * 38 * k} {y - 2 * k}" stroke="{INK}" stroke-width="{4.5 * k}" stroke-linecap="round"/>'
-        )
+        w = 28 * k if not self.eye_size else self.eye_r[0] * 1.5
+        width = max(7 * k, self.lid or 0)
+        arc = f'<path d="M {x - w} {y + 12 * k} Q {x} {y - 18 * k} {x + w} {y + 12 * k}" fill="none" stroke="{INK}" stroke-width="{width}" stroke-linecap="round"/>'
+        if self.lashes:
+            return (
+                arc
+                + f'<path d="M {x + s * 26 * k} {y + 6 * k} L {x + s * 38 * k} {y - 2 * k}" stroke="{INK}" stroke-width="{4.5 * k}" stroke-linecap="round"/>'
+            )
+        return arc + (self._flick(x + s * w, y + 12 * k) if self.flick else "")
 
     def brow(self, i: int, lift: float = 0, arch: float = 0, tilt: float = 0) -> str:
         """The brow moved up by lift (down if negative), arched more by arch; tilt lowers its
@@ -174,15 +248,16 @@ class Face:
         else:
             y0 += tilt * k
         c = 2 * ym - (y0 + y1) / 2  # the curve passes through the brow's middle point
-        return f'<path d="M {x0} {y0} Q {xm} {c} {x1} {y1}" fill="none" stroke="{INK}" stroke-width="{8 * k}" stroke-linecap="round"/>'
+        return f'<path d="M {x0} {y0} Q {xm} {c} {x1} {y1}" fill="none" stroke="{INK}" stroke-width="{self.bw}" stroke-linecap="round"/>'
 
     def frown(self, i: int) -> str:
         """A flat heavy brow pulled down, its inner end lowest (12)."""
         (ex, _), k = self.eyes[i], self.k
         s = 1 if i == 0 else -1  # toward the centre
         y = min(p[1] for p in self.brows[i])
-        outer, inner = (ex - s * 34 * k, y + 7 * k), (ex + s * 30 * k, y + 23 * k)
-        return f'<path d="M {outer[0]} {outer[1]} Q {(outer[0] + inner[0]) / 2} {y + 7 * k} {inner[0]} {inner[1]}" fill="none" stroke="{INK}" stroke-width="{9 * k}" stroke-linecap="round"/>'
+        f = (self.brows[i][2][0] - self.brows[i][0][0]) / (68 * k)  # brow length: 68 on Cabulera
+        outer, inner = (ex - s * 34 * k * f, y + 7 * k), (ex + s * 30 * k * f, y + 23 * k)
+        return f'<path d="M {outer[0]} {outer[1]} Q {(outer[0] + inner[0]) / 2} {y + 7 * k} {inner[0]} {inner[1]}" fill="none" stroke="{INK}" stroke-width="{self.bw * 9 / 8}" stroke-linecap="round"/>'
 
     def wrinkles(self) -> str:
         """Skin-coloured creases on the bridge of the nose (12)."""
@@ -190,7 +265,7 @@ class Face:
         y, k = (self.eyes[0][1] + self.eyes[1][1]) / 2, self.k
         arcs = [(-22, 3, 0, 3, -11), (2, 3, 24, 3, -11), (-17, 23, 19, 23, -12)]
         return "".join(
-            f'<path d="M {x + a * k} {y + ay * k} Q {x + (a + b) / 2 * k} {y + (ay + h) * k} {x + b * k} {y + by * k}" fill="none" stroke="{CREASE}" stroke-width="{5 * k}" stroke-linecap="round"/>'
+            f'<path d="M {x + a * k} {y + ay * k} Q {x + (a + b) / 2 * k} {y + (ay + h) * k} {x + b * k} {y + by * k}" fill="none" stroke="{self.crease}" stroke-width="{5 * k}" stroke-linecap="round"/>'
             for a, ay, b, by, h in arcs
         )
 
@@ -273,29 +348,75 @@ class Face:
 # --- output ----------------------------------------------------------------------------------
 
 
-def frame_svg(png: bytes, size: tuple[int, int], frame: list[int], layers: str) -> str:
+def ink_masks(base: Image.Image, skin: str) -> dict[str, bytes]:
+    """Where an ink-only eraser paints: white over the base's dark strokes and a 3 px rim, black
+    elsewhere. The eyes' mask also fills small holes in the strokes (an eye's highlight)."""
+    rgb = np.array(base.convert("RGB")).astype(int)
+    s = int(skin[1:3], 16) + int(skin[3:5], 16) + int(skin[5:7], 16)
+    ink = (rgb.mean(axis=2) < s / 3 - 60) & (np.array(base)[..., 3] > 0)
+    filled = ink
+    for _ in range(7):
+        filled = _grow(filled)
+    for _ in range(7):
+        filled = ~_grow(~filled)
+    out = {}
+    for name, m in (("ink", ink), ("eye", filled)):
+        for _ in range(3):
+            m = _grow(m)
+        buf = io.BytesIO()
+        Image.fromarray((m * 255).astype(np.uint8), "L").save(buf, "PNG")
+        out[name] = buf.getvalue()
+    return out
+
+
+def frame_svg(
+    png: bytes,
+    size: tuple[int, int],
+    frame: list[int],
+    layers: str,
+    masks: dict[str, bytes] | None = None,
+) -> str:
     x0, y0, x1, y1 = frame
     data = base64.b64encode(png).decode()
+    defs = "".join(
+        f'<mask id="{name}" maskUnits="userSpaceOnUse" x="0" y="0" width="{size[0]}" height="{size[1]}">'
+        f'<image width="{size[0]}" height="{size[1]}" xlink:href="data:image/png;base64,{base64.b64encode(m).decode()}"/></mask>'
+        for name, m in (masks or {}).items()
+        if f"url(#{name})" in layers
+    )
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="{x0} {y0} {x1 - x0} {y1 - y0}">'
         f'<image width="{size[0]}" height="{size[1]}" xlink:href="data:image/png;base64,{data}"/>'
-        f"{layers}</svg>\n"
+        f"{defs}{layers}</svg>\n"
     )
 
 
 def build(character: str, out: Path | None = None) -> Path:
     spec = json.loads((FACES / f"{character}.json").read_text())
-    face = Face(spec["eyes"], spec["brows"], spec["mouth"], spec["skin"])
+    face = Face(
+        spec["eyes"],
+        spec["brows"],
+        spec["mouth"],
+        spec["skin"],
+        eye_size=spec.get("eye_size"),
+        lid=spec.get("lid"),
+        flick=spec.get("flick", False),
+        lashes=spec.get("lashes", True),
+        brow_width=spec.get("brow_width"),
+        ink_only=spec.get("ink_only", False),
+        crease=spec.get("crease", CREASE),
+    )
     out = out or ROOT / "assets" / "avatars" / character
     out.mkdir(parents=True, exist_ok=True)
     base = cutout(ROOT / spec["base"], spec.get("seeds", []))
     buf = io.BytesIO()
     base.save(buf, "PNG")
     png = buf.getvalue()
+    masks = ink_masks(base, face.skin) if face.ink_only else None
     (out / "base.svg").write_text(frame_svg(png, base.size, spec["frame"], ""))
     for sena in SENAS:
         (out / f"{sena}.svg").write_text(
-            frame_svg(png, base.size, spec["frame"], face.layers(sena))
+            frame_svg(png, base.size, spec["frame"], face.layers(sena), masks)
         )
     # The portrait is the whole cut-out (import-art trims and squares it).
     base.save(out / "portrait.png")
