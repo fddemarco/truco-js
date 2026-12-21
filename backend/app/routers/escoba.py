@@ -3,7 +3,7 @@ resets are every table game's (`/api/games/...`)."""
 
 from typing import Annotated
 
-from fastapi import APIRouter, Body, HTTPException
+from fastapi import APIRouter, Body, Depends, HTTPException
 from fastapi.openapi.models import Example
 
 from app.escoba.game import Config
@@ -12,7 +12,7 @@ from app.games.escoba.schemas import EscobaCreate, EscobaPlay, EscobaView
 from app.games.escoba.session import EscobaSession, seats
 from app.games.platform import GameError, as_kind
 from app.games.schemas import GameCreated
-from app.ratelimit import rate_limited
+from app.ratelimit import client_key, rate_limited
 from app.routers.games import SeatToken, run_game
 
 router = APIRouter(prefix="/escoba", tags=["escoba"])
@@ -61,10 +61,14 @@ PLAY_EXAMPLES: dict[str, Example] = {
     status_code=201,
     dependencies=[rate_limited("games")],
     summary="Create an escoba game",
-    responses={503: {"description": "Too many games running"}},
+    responses={
+        429: {"description": "Too many requests, or this address has 3 games open"},
+        503: {"description": "Too many games running"},
+    },
 )
 def new_game(
     body: Annotated[EscobaCreate, Body(openapi_examples=CREATE_EXAMPLES)],
+    creator: Annotated[str, Depends(client_key)],
 ) -> GameCreated:
     """A new escoba de 15 partida: its `format` (`parejas` 2 v 2 with partners across,
     `mano_a_mano`, `tres` or `cuatro` alone), the `target` (15, 21 or 30) and one entry per
@@ -81,10 +85,13 @@ def new_game(
                 speed=body.speed,
                 assisted=body.assisted,
                 party=body.party.setup() if body.party else None,
-            )
+            ),
+            creator=creator,
         )
     except registry.Full as e:
         raise HTTPException(503, str(e)) from e
+    except registry.TooMany as e:
+        raise HTTPException(429, str(e)) from e
     except (GameError, ValueError) as e:
         raise HTTPException(422, str(e)) from e
     tokens = {i: s.token for i, s in enumerate(game.seats) if s.client_bot and s.token}

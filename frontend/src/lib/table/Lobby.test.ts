@@ -33,6 +33,28 @@ const props = (view: GameView, over: Record<string, unknown> = {}) => ({
 });
 
 describe("Lobby", () => {
+  it("counts down to the time the table closes if its seats don't fill", async () => {
+    vi.useFakeTimers();
+    try {
+      const now = Date.now();
+      const view = { ...lobby([{}, {}]), lobby_until: now + 90_500 } as GameView;
+      // The server's clock is 10 s ahead of this device's.
+      render(Lobby, props(view, { offset: 10_000 }));
+      expect(screen.getByTestId("lobby-countdown").textContent).toContain("1:21");
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(screen.getByTestId("lobby-countdown").textContent).toContain("1:19");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("shows no countdown once the game started or without a deadline", () => {
+    render(Lobby, props({ ...lobby([{ joined: true }], true), lobby_until: 1 } as GameView));
+    expect(screen.queryByTestId("lobby-countdown")).toBeNull();
+    render(Lobby, props(lobby([{}])));
+    expect(screen.queryByTestId("lobby-countdown")).toBeNull();
+  });
+
   it("lets a newcomer join an open seat", async () => {
     const view = lobby([{ joined: true, online: true }, {}, { kind: "bot", joined: true }]);
     const p = props(view);

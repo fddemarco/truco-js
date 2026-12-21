@@ -35,7 +35,7 @@ const PRECACHE = [
   ...build,
   ...files.filter((f) => !f.startsWith("/models/") && !f.startsWith("/audio/")),
 ];
-const API_READS = ["/api/bots/presets", "/api/bots", "/api/games/scoring"];
+const API_READS = ["/api/bots/presets", "/api/games/scoring"];
 
 sw.addEventListener("install", (event) => {
   event.waitUntil(

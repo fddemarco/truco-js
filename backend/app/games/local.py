@@ -20,14 +20,13 @@ from typing import Any
 
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
-from app.bots.settings import PRESETS, BotPreset, BotSettings
+from app.bots.settings import PRESETS, BotPreset
 from app.escoba.game import Config as EscobaConfig
 from app.games import setup
 from app.games.chancho.schemas import ChanchoCreate, ChanchoPlay
 from app.games.chancho.session import ChanchoSession
 from app.games.chancho.session import config as chancho_config
 from app.games.chancho.session import seats as chancho_seats
-from app.games.characters import Character, Marker
 from app.games.chinchon.schemas import ChinchonCreate, ChinchonPlay
 from app.games.chinchon.session import ChinchonSession
 from app.games.chinchon.session import config as chinchon_config
@@ -59,20 +58,6 @@ from app.games.views import to_action
 
 # Game ids the browser answers itself: the server's are URL-safe base64, which has no dot.
 PREFIX = "local."
-
-
-class SavedBotIn(BaseModel):
-    """A bot saved on the server, sent along by the page (offline, the server can't be
-    asked)."""
-
-    name: str
-    character: Character | None = None
-    marker: Marker | None = None
-    settings: BotSettings
-
-
-class LocalCreate(GameCreate):
-    saved_bots: dict[int, SavedBotIn] = {}
 
 
 _PRESETS = TypeAdapter(list[BotPreset])
@@ -130,7 +115,7 @@ class LocalTables:
         if method == "GET" and path == "/api/games/party/modifiers":
             return 200, [m.model_dump(mode="json") for m in setup.party_catalogue()], None
         if method == "POST" and path == "/api/games":
-            status, out = self._create(LocalCreate.model_validate(body))
+            status, out = self._create(GameCreate.model_validate(body))
             changed = out.id if isinstance(out, GameCreated) else None
             return status, out, changed
         if method == "POST" and path == "/api/escoba":
@@ -235,13 +220,9 @@ class LocalTables:
         status, out, changed = self._run(game_id, fn)
         return status, out, game_id if changed else None
 
-    def _create(self, body: LocalCreate) -> Answer:
-        saved = {
-            i: setup.SavedBot(b.name, b.character, b.settings, b.marker)
-            for i, b in body.saved_bots.items()
-        }
+    def _create(self, body: GameCreate) -> Answer:
         try:
-            seats = setup.seats(body, saved.get)
+            seats = setup.seats(body)
             config = setup.config(body)
             game = GameSession(
                 PREFIX + secrets.token_urlsafe(6),

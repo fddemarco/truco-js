@@ -25,6 +25,8 @@ export interface TableView {
   to_act?: number | null;
   /** When the table deals next (server clock), while it waits to. */
   deal_at?: number | null;
+  /** Before the start: when the server drops the game if its seats aren't all taken. */
+  lobby_until?: number | null;
   /** The seat this view is for (null: a spectator). */
   me?: number | null;
   /** The newest step: what the client asks to replay from. */

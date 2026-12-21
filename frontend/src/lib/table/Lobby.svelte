@@ -8,9 +8,12 @@
   // The seats of a game: who has joined and is online, the link to share, joining an open
   // seat, and (for the host, who created the game) freeing a seat whose player lost it. Any
   // table game: `gameName` names it in the invite, `seatNote` adds the game's word on a seat
-  // (truco: its team).
+  // (truco: its team). Before the start, a countdown to the time the server drops the game
+  // if its seats aren't all taken (`lobby_until`; `offset` is the server's clock minus this
+  // device's).
   let {
     view,
+    offset = 0,
     mySeats,
     isHost,
     url,
@@ -21,6 +24,7 @@
     seatNote,
   }: {
     view: TableView;
+    offset?: number;
     mySeats: number[];
     isHost: boolean;
     url: string;
@@ -32,6 +36,21 @@
   } = $props();
 
   const canJoin = $derived(!mySeats.length);
+
+  let now = $state(Date.now());
+  $effect(() => {
+    if (view.started || !view.lobby_until) return;
+    const timer = setInterval(() => (now = Date.now()), 1000);
+    return () => clearInterval(timer);
+  });
+  const left = $derived(
+    !view.started && view.lobby_until
+      ? Math.max(0, Math.ceil((view.lobby_until - offset - now) / 1000))
+      : null,
+  );
+  const countdown = $derived(
+    left === null ? "" : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`,
+  );
   let copied = $state(false);
   let linkInput: HTMLInputElement | undefined = $state();
 
@@ -71,6 +90,12 @@
   <h1 class="text-xl font-black tracking-wide text-amber-200">
     {view.started ? t("game.joinTitle") : t("game.waiting")}
   </h1>
+
+  {#if left !== null}
+    <p class="text-sm text-amber-100/90" role="timer" data-testid="lobby-countdown">
+      {t("game.lobbyCloses", { time: countdown })}
+    </p>
+  {/if}
 
   {#if !view.started}
     <div class="space-y-2 text-sm">
