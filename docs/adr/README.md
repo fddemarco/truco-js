@@ -12,9 +12,10 @@ One short file per decision that is architectural: wide impact, global effect, o
 
 ## Index
 
-| #                                                  | Decision                                                                 | Status   | Date       |
-| -------------------------------------------------- | ------------------------------------------------------------------------ | -------- | ---------- |
-| [0001](0001-no-bots-stored-on-the-server.md)       | No bots are stored on the server                                         | Accepted | 2026-12-21 |
-| [0002](0002-limit-game-creation.md)                | Limit game creation: 3 open games per address, 5 minutes to fill a lobby | Accepted | 2026-12-21 |
-| [0003](0003-conditional-polls.md)                  | Conditional polls (ETag and 304) instead of push                         | Accepted | 2026-12-21 |
-| [0004](0004-edge-rate-limit-and-bot-protection.md) | Rate limit the API and challenge bots at Vercel's edge                   | Accepted | 2026-12-21 |
+| #                                                    | Decision                                                                 | Status   | Date       |
+| ---------------------------------------------------- | ------------------------------------------------------------------------ | -------- | ---------- |
+| [0001](0001-no-bots-stored-on-the-server.md)         | No bots are stored on the server                                         | Accepted | 2026-12-21 |
+| [0002](0002-limit-game-creation.md)                  | Limit game creation: 3 open games per address, 5 minutes to fill a lobby | Accepted | 2026-12-21 |
+| [0003](0003-conditional-polls.md)                    | Conditional polls (ETag and 304) instead of push                         | Accepted | 2026-12-21 |
+| [0004](0004-edge-rate-limit-and-bot-protection.md)   | Rate limit the API and challenge bots at Vercel's edge                   | Accepted | 2026-12-21 |
+| [0005](0005-reward-decisions-and-gate-promotions.md) | Bots learn from what each decision is worth; promotions pass gates       | Accepted | 2026-12-21 |

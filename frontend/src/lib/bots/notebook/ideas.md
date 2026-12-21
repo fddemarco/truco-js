@@ -61,9 +61,10 @@ Each says what it changes, why we expect it to help, and how we'd see it.
 - [x] P1 Learn from the champion's losses to people: three wins sent as training material (`training_game`) showed it pays honest real envido raises with 21-27 of tanto and refuses a falta envido at the rival's match point (notes 0067-0071: derecho, clutch, rl-derecho-2-clutch promoted).
 - [ ] P1 Stop paying an honest raiser's real envido with 24-26 (notes 0067, 0068: still paid every time, won none). Either weigh the pool toward people's styles (derecho, trampero; a choice about who we expect to play, insight 2026-12-14 on note 0014), or decide the answer to a raise from the tanto table conditioned on the rival's raise and its memory, outside the net.
 - [ ] P2 Turn the training wins into a check: replay every `training_game` partido with the champion in the bot's seat and count the decisions it would now take differently (a regression set from real people).
-- [ ] P1 Reward every mano with its change in the chance of the partido (`--credit`). Notes 0076-0081 trained on wrong chances; note 0085 repeats it with them fixed.
-- [ ] P1 Reward each decision by what it is worth: replay it with every legal move on the same cards (`--replay`, note 0086).
+- [-] P1 (note 0085: +0.0% +/- 0.4) Reward every mano with its change in the chance of the partido (`--credit`). Notes 0076-0081 trained on wrong chances.
+- [x] P1 (notes 0086-0095) Reward each decision by what it is worth: replay it with every legal move on the same cards (`--replay`), priced against the actual rival (`--versus`).
 - [ ] P1 Give the net the rival's last few manos, whose order the totals lose (`--recent`): fold first and raise later is a trap, the reverse isn't. Note 0083 trained on wrong chances.
 - [ ] P2 Random scores before every mano (`--situations`) and starts at a random point of the mano (`--scramble`): notes 0078 and 0082 trained on wrong chances.
 - [x] P1 Rule bots with people's habits (`caracter.ts`: remador, codicioso, zorro): more risk when losing near the end, raises with strong hands, traps and bluffs.
-- [ ] P1 A self-improving loop: find the costliest decisions of the champion, train on them, evaluate on fresh deals, measure exploitability, promote only on both.
+- [x] P1 (`pnpm lab improve`) A self-improving loop: find the costliest decisions of the champion, train on them, evaluate on fresh deals, measure exploitability, promote only on both.
+- [ ] P1 Win back what note 0095 lost against the rule bots (envidioso -7.4%, caller -7.2%, sheriff -4.7%, remador -3.0%) without reopening the falta hole: the pool's prioritized draw (`--pfsp 3`) gives most partidos to the hunters.
