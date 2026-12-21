@@ -1,0 +1,116 @@
+/**
+ * The tutorial kit any game can use: a course is a list of levels, each a few steps (reading,
+ * a question with options, or a number to type) and a practice game at the end. A game writes
+ * only its levels, with answers computed by its own rules where a rule decides them (`answer`
+ * checks that exactly one option is right), and the kit plays them (`LessonPlayer`, `Course`).
+ * Truco's learning tree (`$lib/tutorial`) is older and richer; it stays its own.
+ */
+import type { Character } from "$lib/avatar/avatar";
+import { cardName, type Suit } from "$lib/cards";
+import type { Locale } from "$lib/i18n.svelte";
+
+export type Text = Record<Locale, string>;
+export const l = (es: string, en: string): Text => ({ es, en });
+
+/** A card on screen: a Spanish card, or a comodín (suit `comodin`, number 1 or 2). */
+export interface Card {
+  number: number;
+  suit: string;
+}
+
+const SUITS: Record<string, string> = { o: "oro", c: "copa", e: "espada", b: "basto" };
+
+/** Cards from codes: `7o 12e 1b`, and `J1` / `J2` for the comodines. */
+export function cards(codes: string): Card[] {
+  return codes
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((code) => {
+      const joker = code.match(/^J([12])$/);
+      if (joker) return { number: Number(joker[1]), suit: "comodin" };
+      const m = code.match(/^(1[0-2]|[1-9])([ocebOCEB])$/);
+      if (!m) throw new Error(`bad card code ${code}`);
+      return { number: Number(m[1]), suit: SUITS[m[2].toLowerCase()] };
+    });
+}
+
+export const cardLabel = (c: Card) =>
+  c.suit === "comodin" ? "comodín" : cardName(c.number, c.suit as Suit);
+
+/** A row of cards with a caption above it (the table, your hand, a juego...). */
+export interface CardRow {
+  caption?: Text;
+  cards: Card[];
+}
+
+export interface Option {
+  text?: Text;
+  cards?: Card[];
+}
+
+export type Step =
+  | { kind: "info"; title: Text; body: Text; rows?: CardRow[] }
+  | {
+      kind: "choice";
+      prompt: Text;
+      rows?: CardRow[];
+      options: Option[];
+      /** The right option's index. */
+      answer: number;
+      explain: Text;
+    }
+  | { kind: "number"; prompt: Text; rows?: CardRow[]; answer: number; explain: Text };
+
+/** A seat of a practice table: the learner (`human`) or a bot. */
+export interface PracticeSeat {
+  kind: "human" | "bot";
+}
+
+/**
+ * A game against bots to try a level out: the game's create route and its body for the
+ * learner's name and character (one `human` seat, the rest bots), played on this device.
+ */
+export interface Practice {
+  path: string;
+  body: (me: { name: string; character: Character | null }) => { seats: PracticeSeat[] };
+}
+
+export interface Level {
+  id: string;
+  title: Text;
+  summary: Text;
+  steps: Step[];
+  practice: Practice;
+}
+
+export interface Course {
+  /** The game's id, which keys the progress on this device. */
+  game: string;
+  /** Its home, e.g. `/escoba`: lessons live under `<base>/learn`. */
+  base: string;
+  /** The game's name, and a line on what the course teaches. */
+  name: string;
+  intro: Text;
+  levels: Level[];
+}
+
+/**
+ * The index of the one option `right` accepts. Throws when none or several are right, so a
+ * lesson whose answer the rules don't single out fails its tests instead of misleading.
+ */
+export function answer<T>(options: T[], right: (option: T) => boolean): number {
+  const hits = options.flatMap((o, i) => (right(o) ? [i] : []));
+  if (hits.length !== 1) throw new Error(`${hits.length} right options, expected one`);
+  return hits[0];
+}
+
+export const isQuestion = (step: Step) => step.kind !== "info";
+
+export const levelOf = (course: Course, id: string) => course.levels.find((x) => x.id === id);
+
+/** The index of the option with the lowest score; throws on a tie, as `answer` does. */
+export function lowest<T>(options: T[], score: (option: T) => number): number {
+  const scores = options.map(score);
+  const min = Math.min(...scores);
+  return answer(scores, (s) => s === min);
+}

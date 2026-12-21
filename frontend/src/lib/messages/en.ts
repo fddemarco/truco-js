@@ -415,6 +415,8 @@ export const en: Record<MessageKey, string> = {
   "learn.finished": "Level complete!",
   "learn.score": "{correct} of {total} answers right",
   "learn.practice": "Practice against bots",
+  "learn.practiceBot": "Practice against a bot",
+  "learn.practiceBotHint": "A one-on-one game on this device, with hints.",
   "learn.practiceHint": "A {table} game in {mode} mode, against bots.",
   "learn.mode.strict": "strict",
   "learn.mode.interactive": "interactive",
@@ -745,6 +747,9 @@ export const en: Record<MessageKey, string> = {
   "escoba.won": "Partida to {name}!",
   "escoba.again": "Another partida",
   "escoba.games": "Back to the games",
+  "gameHome.playHint": "Set up a table with bots or people, here or by link.",
+  "gameHome.learnHint": "Short lessons and a practice game with hints.",
+  "gameHome.rulesHint": "The rules the app plays by.",
   "chinchon.title": "Chinchón",
   "chinchon.intro":
     "2 to 4 players. Build escaleras and piernas, cut with little left in hand and don't pass the limit.",

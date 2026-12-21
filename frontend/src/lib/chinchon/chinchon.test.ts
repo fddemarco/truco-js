@@ -209,7 +209,7 @@ describe("the chinchón table", () => {
     expect(screen.getByText("-10")).toBeTruthy();
     expect(screen.getByText("+12")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Otra partida" }).getAttribute("href")).toBe(
-      "/chinchon",
+      "/chinchon/play",
     );
   });
 });

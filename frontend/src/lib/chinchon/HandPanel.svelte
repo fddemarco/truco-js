@@ -90,7 +90,7 @@
     {/if}
     {#if view.finished}
       <div class="mt-4 flex justify-center gap-2">
-        <a class="btn btn-primary" href="/chinchon">{t("chinchon.again")}</a>
+        <a class="btn btn-primary" href="/chinchon/play">{t("chinchon.again")}</a>
         <a class="btn" href="/">{t("chinchon.games")}</a>
       </div>
     {:else}

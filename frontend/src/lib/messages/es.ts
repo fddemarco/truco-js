@@ -418,6 +418,8 @@ export const es = {
   "learn.finished": "¡Nivel completo!",
   "learn.score": "{correct} de {total} respuestas correctas",
   "learn.practice": "Practicar contra bots",
+  "learn.practiceBot": "Practicar contra un bot",
+  "learn.practiceBotHint": "Una partida mano a mano en este dispositivo, con pistas.",
   "learn.practiceHint": "Una partida de {table} en modo {mode}, contra bots.",
   "learn.mode.strict": "estricto",
   "learn.mode.interactive": "interactivo",
@@ -752,6 +754,9 @@ export const es = {
   "escoba.won": "¡Partida para {name}!",
   "escoba.again": "Otra partida",
   "escoba.games": "Volver a los juegos",
+  "gameHome.playHint": "Armá la mesa con bots o con gente, acá o por enlace.",
+  "gameHome.learnHint": "Lecciones cortas y una partida de práctica con pistas.",
+  "gameHome.rulesHint": "Las reglas con las que juega la app.",
   "chinchon.title": "Chinchón",
   "chinchon.intro":
     "De 2 a 4 jugadores. Armá escaleras y piernas, cortá con poco en la mano y no te pases del límite.",
