@@ -84,8 +84,8 @@ Rules:
 - **The floor is one layered background on `.scene.desk`,** from the top: a radial void
   (`ellipse 75% 70% at 50% 42%`, clear to 30%, `rgb(6 3 1 / 0.92)` at the edge), a 50%
   darkening, the wood pattern (`/ui/wood-grain.webp`, 34rem tiles, the grain of the menus'
-  `.table-panel`: ring stripes bent by `feTurbulence` noise, drawn once by `pnpm gen-cards`;
-  as an SVG background the browser ran the noise again on every repaint), and
+  `.table-panel`: ring stripes bent by noise, painted once by `pnpm gen-cards`; see
+  [static textures](ui-decisions/static-textures.md)), and
   `#2a1d14` under it all. It is pure CSS, and static: no animation, no blur, no parallax, so it
   costs nothing per frame.
 - **The floor stays dark and quiet.** The void keeps the eye on the felt: the brightest
