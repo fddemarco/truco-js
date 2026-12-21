@@ -87,4 +87,4 @@ Head to head (seed 1001, 2,000 pairs): rl-partido-nomem wins 61.9% +/- 1.1 again
 
 Verdict: keep
 
-Confirmed and promoted: trained on whole partidos (half from random starting scores, reward = partido won), the RL bot beats odds2-pool-1 on a fresh seed by +0.6% +/- 0.3 of partidos from 0-0 and +1.3% +/- 0.3 from random scores, and 61.9% head to head, at 0.004 ms per decision. The loss to simple bots is gone (ahorrativo from -10.3% to +4.9%, prolijo -9.8% to +0.4%): rewarding manos taught it to win points, rewarding partidos teaches it when points matter. Weakest: caller -5.0%.
+Confirmed and promoted: trained on whole partidos (half from random starting scores, reward = partido won), the RL bot beats odds2-pool-1 on a fresh seed by +0.6% +/- 0.3 of partidos from 0-0 and +1.3% +/- 0.3 from random scores, and 61.9% head to head, at 0.004 ms per decision. The loss to simple bots is gone (ahorrativo from -10.3% to +4.9%, prolijo -9.8% to +0.4%). Weakest: caller -5.0%. Against note 0018 this run changed three things at once (whole partidos, the result as the reward, random starting scores), so it doesn't show that a reward per mano is worse.

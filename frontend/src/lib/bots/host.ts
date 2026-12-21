@@ -20,7 +20,7 @@ import { observeTeam, TeamObservation, type TeamBot } from "./bots/team.ts";
 import { Duel } from "./sim/duel.ts";
 import { isSena, Mesa } from "./sim/mesa.ts";
 import { Rng } from "./sim/rng.ts";
-import { ROSTER } from "./roster.ts";
+import { ratedBot } from "./roster.ts";
 import { buildTeamBot } from "./teams.ts";
 
 type State = Pick<
@@ -182,7 +182,7 @@ export class HostBots {
           continue;
         }
       }
-      const rated = ROSTER.find((r) => r.key === h.name);
+      const rated = ratedBot(h.name);
       if (!rated) {
         log.warn("bots.host_unknown", { game_id: gameId, seat: Number(seat), name: h.name });
         continue;

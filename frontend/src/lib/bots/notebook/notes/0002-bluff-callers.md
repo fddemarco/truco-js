@@ -28,4 +28,4 @@ pnpm lab eval champion --vs mentiroso --pool caller,sheriff --hypothesis 'The ch
 
 Verdict: drop
 
-Hypothesis refuted, which is good news: against caller and sheriff, which accept truco with a 1-4 and envido with 20-24, the champion still wins 54.6% and 58.8% (+16.8% +/- 1.0 over mentiroso). Its bluffs are not just an exploit of folders. caller and sheriff join the baseline pool from now on.
+Hypothesis refuted: against caller and sheriff, which accept truco with a 1-4 and envido with 20-24, the champion still wins 54.6% and 58.8% (+16.8% +/- 1.0 over mentiroso). caller and sheriff join the baseline pool from now on.

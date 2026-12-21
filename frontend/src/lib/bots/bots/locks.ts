@@ -59,6 +59,15 @@ function minimax(d: Duel, me: number, depth = 0): number {
   return best;
 }
 
+/** Outcomes by the rival's hidden ranks: the card play turns only on ranks (equal ranks tie),
+ * so hands with the same ones are played out once. -1: not yet. Cleared per root position. */
+const byRanks = new Int8Array(16 * 16);
+const ranksKey = (a: number, b: number): number => {
+  const x = a >= 0 ? RANK[a] : 0;
+  const y = b >= 0 ? RANK[b] : 0;
+  return x > y ? x * 16 + y : y * 16 + x;
+};
+
 /**
  * Solves the card play from `obs` for its seat. With a truco waiting for my answer it is
  * solved as if querido; with an envido waiting, or with three rival cards hidden, it isn't.
@@ -84,6 +93,7 @@ export function solve(obs: Observation, cards = false): Solution {
     if (!seen) unseen[nUnseen++] = c;
   }
   const said = d.said[r];
+  byRanks.fill(-1);
   const tryHand = (a: number, b: number) => {
     // The rival's whole hand: what it played plus `a`, `b` (-1 when not hidden).
     let k = 0;
@@ -91,13 +101,18 @@ export function solve(obs: Observation, cards = false): Solution {
     if (a >= 0) cardsOut[k++] = a;
     if (b >= 0) cardsOut[k++] = b;
     if (said >= 0 && tanto(cardsOut[0], cardsOut[1], cardsOut[2]) !== said) return;
+    out.hands++;
+    const key = ranksKey(a, b);
+    if (byRanks[key] >= 0) {
+      out.wins += byRanks[key];
+      return;
+    }
     scratch.copyFrom(d);
     for (let i = r * 3; i < r * 3 + 3; i++) scratch.hand[i] = -1;
     if (a >= 0) scratch.hand[r * 3] = a;
     if (b >= 0) scratch.hand[r * 3 + 1] = b;
     if (scratch.phase === ANSWERING) scratch.apply(A.QUIERO);
-    out.hands++;
-    out.wins += minimax(scratch, me);
+    out.wins += byRanks[key] = minimax(scratch, me);
   };
   if (hidden === 0) tryHand(-1, -1);
   else if (hidden === 1) for (let i = 0; i < nUnseen; i++) tryHand(unseen[i], -1);
@@ -136,19 +151,24 @@ function bestCard(
   for (const card of mine) {
     let wins = 0;
     let fits = 0;
+    byRanks.fill(-1);
     const check = (a: number, b: number): boolean => {
       let k = 0;
       for (let i = 0; i < nPlayed; i++) cardsOut[k++] = rivalPlayed[i];
       if (a >= 0) cardsOut[k++] = a;
       if (b >= 0) cardsOut[k++] = b;
       if (said >= 0 && tanto(cardsOut[0], cardsOut[1], cardsOut[2]) !== said) return true;
-      scratch.copyFrom(d);
-      for (let i = r * 3; i < r * 3 + 3; i++) scratch.hand[i] = -1;
-      if (a >= 0) scratch.hand[r * 3] = a;
-      if (b >= 0) scratch.hand[r * 3 + 1] = b;
-      scratch.apply(card);
       fits++;
-      const won = minimax(scratch, me) === 1;
+      const key = ranksKey(a, b);
+      if (byRanks[key] < 0) {
+        scratch.copyFrom(d);
+        for (let i = r * 3; i < r * 3 + 3; i++) scratch.hand[i] = -1;
+        if (a >= 0) scratch.hand[r * 3] = a;
+        if (b >= 0) scratch.hand[r * 3 + 1] = b;
+        scratch.apply(card);
+        byRanks[key] = minimax(scratch, me);
+      }
+      const won = byRanks[key] === 1;
       if (won) wins++;
       return won || !all;
     };

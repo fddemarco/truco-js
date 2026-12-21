@@ -501,7 +501,7 @@ export const es = {
   "cards.big": "Grande",
   "cards.custom": "Tamaño de las cartas jugadas: {percent}%",
   "cards.note":
-    "Las cartas jugadas crecen hasta donde entran en el paño. Si no entran una pila sobre la otra, las pilas se corren a los costados.",
+    "100% es el tamaño más grande en la mesa. Si no entran una pila sobre la otra, las pilas se corren a los costados.",
   "settings.notFound": "Esa sección de ajustes no existe.",
   "play.formatTitle.reglamento": "Reglamento",
   "play.formatTitle.redonda": "Solo redondas",

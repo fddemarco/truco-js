@@ -57,4 +57,4 @@ Next, if retried: a much coarser abstraction for the cantos only (hand strength 
 
 Verdict: iterate
 
-Tabular MCCFR at 600k iterations is unconverged in a 1.7M info set abstraction: -21.1% over the pool with the champion as fallback, -15.6% using it only for answers. Needs a far coarser abstraction or value nets.
+Tabular MCCFR at 600k iterations is unconverged in a 1.7M info set abstraction: -21.1% over the pool with the champion as fallback, -15.6% using it only for answers. Longer runs and coarser abstractions weren't tried.

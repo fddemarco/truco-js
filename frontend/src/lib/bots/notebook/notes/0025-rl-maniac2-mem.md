@@ -76,4 +76,4 @@ Head to head (seed 1001, 2,000 pairs): rl-maniac2-mem wins 52.8% +/- 0.9 against
 
 Verdict: keep
 
-Confirmed and promoted: with the rival memory and maniac weighted up, the RL bot beats the champion rl-partido-nomem by +1.9% +/- 0.2 over the pool (+1.5% from random scores) and 52.8% head to head; against maniac 72.5% to 90.7%, scorekeeper +5.3%, mirror +3.5%. Here the memory pays (0024 without it: +1.5%), unlike note 0021: maniac's habits are exactly what it measures. It gives back 4.7% against smart-tuned-1.
+Confirmed and promoted: with the rival memory and maniac weighted up, the RL bot beats the champion rl-partido-nomem by +1.9% +/- 0.2 over the pool (+1.5% from random scores) and 52.8% head to head; against maniac 72.5% to 90.7%, scorekeeper +5.3%, mirror +3.5%. The same run without the memory (note 0024) gained 1.5%. It gives back 4.7% against smart-tuned-1.

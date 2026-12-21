@@ -28,4 +28,4 @@ Over the pool, sampled es-pfsp against greedy rl-maniac2-mem: **-2.1% +/- 0.2** 
 
 Verdict: drop
 
-Half confirmed: sampling cuts the hunter's edge against es-pfsp by 8 points, but costs 3.4% over the pool, and the hunter was trained against the greedy policy, so a hunter trained against the sampled one would take some of that back. The policy's own probabilities are not an equilibrium mix; mixing has to be learned (a KL penalty toward the averaged policy, or regret matching, from the poker research), not switched on.
+Half confirmed: sampling cuts the hunter's edge against es-pfsp by 8 points, but costs 3.4% over the pool, and the hunter was trained against the greedy policy, so this doesn't measure the sampled policy's own exploitability.

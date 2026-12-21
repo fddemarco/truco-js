@@ -31,4 +31,4 @@ Gate: rl-maniac2-mem; eval: 2,000 duplicate partido pairs per opponent, seed 7, 
 
 Verdict: drop
 
-+0.2% +/- 0.1 at the gate after 1.1M manos, the best of 8 gated evals (note 0018: that overstates by 2-3%), under the +0.5% hypothesis. The sparring partners are already beaten 81-93% by the champion; fine-tuning the same 32-unit net on them moves little, as in notes 0016-0019.
++0.2% +/- 0.1 at the gate after 1.1M manos, the best of 8 gated evals (note 0018: that overstates by 2-3%), under the +0.5% hypothesis. The champion already beat the sparring partners 81-93%.

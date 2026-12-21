@@ -38,4 +38,4 @@ Gate: smart-tuned-1; eval: 2,000 duplicate partido pairs per opponent, seed 7, o
 
 Verdict: keep
 
-Confirmed: the exploitability came from prioritized opponents, not from ES. A fresh hunter wins 83.7% against rl-pfsp at the gate (seed 7), about what note 0033's hunter gets against es-pfsp (86%) and far above note 0029's 67% against rl-maniac2-mem. Drawing the opponents it loses to most specializes the policy against the fixed pool; the price is a bigger hole against a learner.
+Confirmed: rl-pfsp is as exploitable before ES as es-pfsp is after it. A fresh hunter wins 83.7% against rl-pfsp at the gate (seed 7), about what note 0033's hunter gets against es-pfsp (86%) and far above note 0029's 67% against rl-maniac2-mem.

@@ -31,4 +31,4 @@ Stopped after 8 of 15 iterations: the answer was already clear.
 
 Verdict: drop
 
-Hunter wins 84.9% against rl-psro after 8 iterations, as much as against rl-pfsp: Nash-weighted sampling over a small population put 45% on one exploiter and overfit to beating it.
+Hunter wins 84.9% against rl-psro after 8 iterations, as much as against rl-pfsp. The Nash mixture it trained on put 45% on one exploiter.

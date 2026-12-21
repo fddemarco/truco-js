@@ -77,4 +77,4 @@ Gate: rl-pfsp; eval every 10 generations: 2,000 duplicate partido pairs per oppo
 
 Verdict: keep
 
-Confirmed: ES stacks on policy gradient. 30 generations from rl-pfsp gain +0.5% +/- 0.2 over it on a fresh seed (about +1.3% over rl-maniac2-mem). The two optimizers find different improvements: the policy gradient trains a stochastic policy on a reward, ES polishes the greedy policy on the real metric.
+Confirmed: ES stacks on policy gradient. 30 generations from rl-pfsp gain +0.5% +/- 0.2 over it on a fresh seed (about +1.3% over rl-maniac2-mem).

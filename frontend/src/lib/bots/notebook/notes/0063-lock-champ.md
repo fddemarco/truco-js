@@ -46,4 +46,4 @@ pnpm lab eval lock-champ --vs champion --hypothesis 'An exact card-play solver o
 
 Verdict: keep
 
-Clear of 0 but under the hypothesis: +0.5% +/- 0.1 of partidos over the pool (20 bots, new sparring partners included), better or level against 18 of 19, -0.3% +/- 0.6 vs odds2-pool-1; p95 3.2 ms. Sure wins and sure losses are rare enough that the gain is small but free.
+Clear of 0 but under the hypothesis: +0.5% +/- 0.1 of partidos over the pool (20 bots, new sparring partners included), better or level against 18 of 19, -0.3% +/- 0.6 vs odds2-pool-1; p95 3.2 ms.

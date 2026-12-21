@@ -34,7 +34,7 @@ Each says what it changes, why we expect it to help, and how we'd see it.
 - [ ] P2 Feed the learned showdown model (note 0030) to the RL net as an input or an auxiliary head: 10.7% better than the tables at reading the hand.
 - [ ] P2 Pools by archetype, not by bot (note 0028): folder, caller, maniac, envido-lover, value-singer, bluffer.
 - [x] P2 (notes 0036-0040: magnet keeps exploitability at the champion's level; Nash/PSRO beats the champion head to head; tabular MCCFR unconverged) From the poker research (research/poker-ai.md): a KL penalty toward the averaged weights (magnetic mirror descent / Nash policy gradient); opponents drawn by Nash weights from the round robin; tabular MCCFR for the 1v1 mano with a partido-chance table by score.
-- [ ] P2 Deep CFR or a ReBeL-style value net for the canto decisions only, with hand strength from the random-play tables as the input (note 0040: tables don't converge).
+- [ ] P2 Deep CFR or a ReBeL-style value net for the canto decisions only, with hand strength from the random-play tables as the input (note 0040: tables were far from converged at 600k iterations).
 - [ ] P1 Team señas that carry what the holder can't act on alone: "pass the truco to me" (a partner with a brava stays quiet so the rival doesn't fold early), the envido for the team's best tanto (who should sing it), and answers to a rival's canto from the team's combined hand.
 - [ ] P1 RL for teams: one shared policy for every seat of a team over the TeamObservation (the señas noticed as inputs), trained against the team pool, then a hunter to measure its exploitability, as in 1 v 1.
 - [ ] P2 Spy bots: read leaked rival señas into both answering and card play (which rival holds the brava, whether to save my card), and an adaptive signaller that stops when the rivals show they read señas.
@@ -49,7 +49,7 @@ Each says what it changes, why we expect it to help, and how we'd see it.
 - 2026-12-14. A tighter coordination bound: a joint planner over the team's cards since the per-seat oracle is beaten by live señas in 2 v 2 even without spies (note 0058).
 - [x] P1 (ratings-sparring.md) Sparring partners whose cantos mean something else: trampero (inverted: strong hands wait to raise, weak ones bluff early), calculista (exact and late), shover (envido aggression), camaleon (changes style every 3 manos). They joined the lab's baselines and the RL pool.
 - [x] P1 (notes 0063, 0065) Exact card-play endgames on top of any bot (`lock`): solve every rival hand that fits once at most two are hidden; raise sure wins, fold sure losses, optionally pick every solvable card.
-- [-] P2 (note 0064: +0.2% at the gate) Fine-tune the champion against the sparring partners: the same 32-unit net barely moves.
+- [-] P2 (note 0064: +0.2% at the gate) Fine-tune the champion against the sparring partners.
 - [ ] P1 Give the RL net the solver's exact share of rival hands won (when at most two are hidden) as an input, and train with the lock overlay on, so the net learns only what the solver can't decide.
 - [ ] P2 Rebuild tables2 with trampero among the singers: an inverted singer beats odds2-pool-1 56% (ratings-sparring.md) because tables2 read every canto as honest.
 - [ ] P2 Solver bets short of certainty for the strong bots: sing or raise the truco when the exact share passes a tuned bar (calculista's rule), not only on a sure win.
@@ -58,3 +58,13 @@ Each says what it changes, why we expect it to help, and how we'd see it.
 - [ ] P2 Exploit the said tanto earlier: with 3 rival cards hidden, sampling only hands that fit the tanto said (as pimc does) and solving them would extend the solver to the first ronda after an envido.
 - [ ] P1 Close the last-ronda leak in training (note 0066): add `trap-champ` (raises a ronda-3 truco with a 2 or better) to the RL pool, or give the net the rival's raise as a feature for the ronda-3 answer, then check the champion no longer loses head to head to it.
 - [ ] P2 Keep playing the champion by hand (`pnpm lab human new <slug>`) and review each partido: a person finds leaks a hunter's win rate doesn't name. Fit a sparring bot to the logged moves once there are about 15 partidos.
+- [x] P1 Learn from the champion's losses to people: three wins sent as training material (`training_game`) showed it pays honest real envido raises with 21-27 of tanto and refuses a falta envido at the rival's match point (notes 0067-0071: derecho, clutch, rl-derecho-2-clutch promoted).
+- [ ] P1 Stop paying an honest raiser's real envido with 24-26 (notes 0067, 0068: still paid every time, won none). Either weigh the pool toward people's styles (derecho, trampero; a choice about who we expect to play, insight 2026-12-14 on note 0014), or decide the answer to a raise from the tanto table conditioned on the rival's raise and its memory, outside the net.
+- [ ] P2 Turn the training wins into a check: replay every `training_game` partido with the champion in the bot's seat and count the decisions it would now take differently (a regression set from real people).
+- [-] P1 (note 0085: +0.0% +/- 0.4) Reward every mano with its change in the chance of the partido (`--credit`). Notes 0076-0081 trained on wrong chances.
+- [x] P1 (notes 0086-0095) Reward each decision by what it is worth: replay it with every legal move on the same cards (`--replay`), priced against the actual rival (`--versus`).
+- [ ] P1 Give the net the rival's last few manos, whose order the totals lose (`--recent`): fold first and raise later is a trap, the reverse isn't. Note 0083 trained on wrong chances.
+- [ ] P2 Random scores before every mano (`--situations`) and starts at a random point of the mano (`--scramble`): notes 0078 and 0082 trained on wrong chances.
+- [x] P1 Rule bots with people's habits (`caracter.ts`: remador, codicioso, zorro): more risk when losing near the end, raises with strong hands, traps and bluffs.
+- [x] P1 (`pnpm lab improve`) A self-improving loop: find the costliest decisions of the champion, train on them, evaluate on fresh deals, measure exploitability, promote only on both.
+- [ ] P1 Win back what note 0095 lost against the rule bots (envidioso -7.4%, caller -7.2%, sheriff -4.7%, remador -3.0%) without reopening the falta hole: the pool's prioritized draw (`--pfsp 3`) gives most partidos to the hunters.

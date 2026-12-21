@@ -41,4 +41,4 @@ Gate: rl-magnet; eval: 2,000 duplicate partido pairs per opponent, seed 7, over 
 
 Verdict: drop
 
-Beats the champion head to head (53.8%) and +0.2% over the pool on a fresh seed, but a hunter beats it 84.9% (note 0039) against the champion's 67%: not promoted. The meta-game needs more strategies before its Nash mixture is a good training distribution.
+Beats the champion head to head (53.8%) and +0.2% over the pool on a fresh seed, but a hunter beats it 84.9% (note 0039) against the champion's 67%: not promoted.

@@ -14,31 +14,34 @@ export type Label = { es: string; en: string };
 /** Which rated bots the table offers, with a label and the marker it wears (its picture). */
 export const PICKS: { key: string; marker: Marker; label: Label; level?: Label }[] = [
   {
-    key: "rl-maniac2-mem",
+    key: "rl-faltero-clutch",
     marker: "corona",
     label: { es: "Campeón", en: "Champion" },
     level: { es: "experto", en: "expert" },
   },
   {
-    key: "rl-maniac2-mem~10",
+    key: "rl-faltero-clutch~10",
     marker: "corona",
     label: { es: "Campeón", en: "Champion" },
     level: { es: "difícil", en: "hard" },
   },
   {
-    key: "rl-maniac2-mem~25",
+    key: "rl-faltero-clutch~25",
     marker: "corona",
     label: { es: "Campeón", en: "Champion" },
     level: { es: "medio", en: "medium" },
   },
   {
-    key: "rl-maniac2-mem~50",
+    key: "rl-faltero-clutch~50",
     marker: "corona",
     label: { es: "Campeón", en: "Champion" },
     level: { es: "fácil", en: "easy" },
   },
   { key: "odds2-pool-1", marker: "diamante", label: { es: "Calculador", en: "Calculator" } },
   { key: "scorekeeper", marker: "campana", label: { es: "Contador", en: "Scorekeeper" } },
+  { key: "remador", marker: "ancla", label: { es: "Remador", en: "Comeback" } },
+  { key: "codicioso", marker: "llama", label: { es: "Codicioso", en: "Greedy" } },
+  { key: "zorro", marker: "pica", label: { es: "Zorro", en: "Fox" } },
   { key: "mirror", marker: "ojo", label: { es: "Espejo", en: "Mirror" } },
   { key: "sheriff", marker: "escudo", label: { es: "Sheriff", en: "Sheriff" } },
   { key: "mentiroso", marker: "luna", label: { es: "Mentiroso", en: "Bluffer" } },
@@ -69,3 +72,22 @@ export const ROSTER: RatedBot[] = PICKS.flatMap((p) => {
 
 /** The champion: the strongest rated bot, whose moves assisted mode suggests. */
 export const CHAMPION: RatedBot = ROSTER[0];
+
+/** Former champions' keys, each to the bot that took its place at the table, so a game a
+ * browser hosted against one keeps playing after a promotion. */
+const RETIRED: Record<string, string> = {
+  "rl-derecho-2-clutch": "rl-faltero-clutch",
+  "rl-derecho-2-clutch~10": "rl-faltero-clutch~10",
+  "rl-derecho-2-clutch~25": "rl-faltero-clutch~25",
+  "rl-derecho-2-clutch~50": "rl-faltero-clutch~50",
+  "rl-maniac2-mem": "rl-faltero-clutch",
+  "rl-maniac2-mem~10": "rl-faltero-clutch~10",
+  "rl-maniac2-mem~25": "rl-faltero-clutch~25",
+  "rl-maniac2-mem~50": "rl-faltero-clutch~50",
+};
+
+/** The rated bot a seat's `client_bot` names, a retired champion's key included. */
+export function ratedBot(key: string): RatedBot | undefined {
+  const name = RETIRED[key] ?? key;
+  return ROSTER.find((r) => r.key === name);
+}

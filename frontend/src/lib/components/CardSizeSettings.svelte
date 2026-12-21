@@ -12,7 +12,7 @@
 
   /**
    * How big the played cards are on the felt: three presets, and a slider in 5% steps for
-   * anything between. The felt's room still caps them (see $lib/playedCards).
+   * anything between. 100% is the biggest the felt takes (see $lib/playedCards).
    */
   const presets = Object.keys(CARD_SIZES) as CardSize[];
   const chosen = $derived(cardSizeOf(profile.cardScale));

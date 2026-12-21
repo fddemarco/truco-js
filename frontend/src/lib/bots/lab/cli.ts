@@ -7,11 +7,16 @@
  *   tune <space> [--pool a,b,...] [--units 1000] [--population 24] [--generations 8] [--validate 3]
  *        [--hypothesis "..."]                    tune a space file, then replay the best on a fresh seed
  *   rl [--iterations 10] [--updates 50] [--batch 4000] [--hidden 32] [--lr 0.003]
- *      [--reward points|partido] [--ema 0.99] [--partidos 1 --random-start 0.5] [--memory 1] [--pfsp 2] [--magnet 0.5] [--nash 1 --nash-from ratings] [--gate odds2-pool-1] [--init <rl bot>] [--slug rl] [--hypothesis "..."]
+ *      [--reward points|partido] [--ema 0.99] [--partidos 1 --random-start 0.5 --credit 0.5 --versus 1 --situations 18 --scramble 0.5 --replay 4 --replay-share 0.5] [--eval-every 5] [--memory 1 --recent 1] [--pfsp 2] [--magnet 0.5] [--nash 1 --nash-from ratings] [--gate odds2-pool-1] [--init <rl bot>] [--slug rl] [--hypothesis "..."]
  *                                                  self-play RL; each iteration is gated by an eval
  *   es --init <rl bot> [--generations 20] [--pairs 16] [--sigma 0.02] [--lr 0.01] [--units 60]
  *      [--gate champion] [--slug es] [--hypothesis "..."]
  *                                                  evolution strategies on an rl net's weights
+ *   leaks [<bot>] [--manos 200000] [--seed 1] [--show 15]
+ *                                                  the bot's costliest decisions
+ *   improve [--cycles 1] [--updates 300] [--seed 1000] [--hunters a,b]
+ *                                                  the self-improving loop: find the champion's
+ *                                                  leaks, train on them, evaluate, hunt, promote
  *   elo [--units 500] [--slow-units 150] [--bots a,b,...] [--out ratings]
  *                                                  rate bots by Elo from a round robin (notebook/ratings.md)
  *   verdict <note> keep|drop|iterate "summary"     close a note
@@ -40,13 +45,15 @@ import { cardName } from "../sim/cards.ts";
 import { logAction, logSeat } from "../sim/duel.ts";
 import { Partido } from "../sim/partido.ts";
 import { Rng, mix } from "../sim/rng.ts";
-import { build, families, Observation, observe } from "../bots/index.ts";
+import { build, families, Observation, observe, type BotSpec } from "../bots/index.ts";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { BASELINES, SAVED, defaultPool, nameOf, resolve } from "./catalog.ts";
 import * as champions from "./champions.ts";
 import { tune, type Space } from "@juegos/lab/tune";
 import { partidoChances, Trainer } from "./rl.ts";
 import { roster, roundRobin, write as writeRatings } from "./ratings.ts";
+import { findLeaks, formatLeaks } from "./leaks.ts";
+import { cycle } from "./improve.ts";
 import { generation } from "./es.ts";
 import { nashWeights } from "./nash.ts";
 import { Mccfr, writeCfr } from "./cfr.ts";
@@ -205,6 +212,9 @@ async function tuneCommand(pos: string[], f: Record<string, string>): Promise<vo
   }
 }
 
+/** Bots too slow to train or measure leaks against. */
+const SLOW = ["pimc-cards", "calculista"];
+
 const RL_POOL =
   "odds2-pool-1,odds-tuned-1,smart-tuned-1,caller,sheriff,mentiroso,envidioso,prolijo";
 
@@ -230,13 +240,23 @@ async function rlCommand(f: Record<string, string>): Promise<void> {
       ema: Number(f.ema ?? 0),
       partidos: f.partidos === "1",
       randomStart: Number(f["random-start"] ?? 0.5),
+      credit: f.credit === undefined ? undefined : Number(f.credit),
+      situations: f.situations ? Number(f.situations) : undefined,
+      scramble: f.scramble ? Number(f.scramble) : undefined,
+      replay: f.replay ? Number(f.replay) : undefined,
+      replayShare: f["replay-share"] ? Number(f["replay-share"]) : undefined,
       memory: f.memory === "1",
+      recent: f.recent === "1",
       pfsp: Number(f.pfsp ?? 0),
       magnet: Number(f.magnet ?? 0),
     },
     init ? Net.parse(hidden, String(init.params?.weights)) : undefined,
   );
-  if (f.reward === "partido") trainer.W = partidoChances(gate, 400_000, 99);
+  if (f.reward === "partido" || f.credit !== undefined || f.replay)
+    trainer.W = partidoChances(gate, 400_000, 99);
+  // Against each rival, not against itself: `--versus 1`.
+  const versus = (bot: BotSpec) => pool.map((b) => partidoChances(bot, 30_000, 99, b));
+  if (trainer.W && f.versus === "1") trainer.poolW = versus(init ?? gate);
   if (f.nash === "1") {
     // Opponents by the Nash mixture of the round robin (ratings.json), with a floor so every
     // pool bot still shows up.
@@ -256,7 +276,13 @@ async function rlCommand(f: Record<string, string>): Promise<void> {
   ];
   let best = -Infinity;
   try {
-    for (let it = 1; it <= Number(f.iterations ?? 10); it++) {
+    const iterations = Number(f.iterations ?? 10);
+    // The gate's eval costs more than the training it checks: `--eval-every n` skips some.
+    const evalEvery = Number(f["eval-every"] ?? 1);
+    for (let it = 1; it <= iterations; it++) {
+      // The chances against each rival change as the bot learns to beat it.
+      if (trainer.poolW.length && it > 1 && it % 5 === 1)
+        trainer.poolW = versus(trainer.spec(slug));
       let mean = 0;
       let entropy = 0;
       const updates = Number(f.updates ?? 50);
@@ -265,6 +291,7 @@ async function rlCommand(f: Record<string, string>): Promise<void> {
         mean += s.mean / updates;
         entropy += s.entropy / updates;
       }
+      if (it % evalEvery && it !== iterations) continue;
       const cand = trainer.spec(`${slug}-${it}`);
       const report = await evaluate(
         {
@@ -299,6 +326,81 @@ async function rlCommand(f: Record<string, string>): Promise<void> {
     const text = lines.join("\n");
     console.log(`\n${text}`);
     if (note) notebook.addResults(note, text);
+  } finally {
+    await workers.close();
+  }
+}
+
+/** Where a bot loses the partido by its choices (`lab/leaks.ts`). */
+function leaksCommand(pos: string[], f: Record<string, string>): void {
+  const bot = resolve(pos[0] ?? "champion");
+  const pool = (f.pool ? f.pool.split(",").map(resolve) : defaultPool()).filter(
+    (b) => nameOf(b) !== nameOf(bot) && !SLOW.includes(nameOf(b)),
+  );
+  const chances = pool.map((b) => partidoChances(bot, 60_000, 99, b));
+  const r = findLeaks(bot, pool, chances, {
+    manos: Number(f.manos ?? 200_000),
+    seed: Number(f.seed ?? 1),
+  });
+  console.log(formatLeaks(r, nameOf(bot), Number(f.show ?? 15)));
+}
+
+/** The self-improving loop (`lab/improve.ts`): each cycle is a note, and its promotions are
+ * written to champions.json. The table offers a new champion once it is rated (`elo`, then
+ * PICKS in roster.ts and `roster`). */
+async function improveCommand(f: Record<string, string>): Promise<void> {
+  const workers = new Pool(truco, f.workers ? Number(f.workers) : undefined);
+  const cycles = Number(f.cycles ?? 1);
+  const seed = Number(f.seed ?? 1000);
+  // Bots trained against earlier champions, if any (`--hunters a,b`): they join the pool.
+  let hunters: BotSpec[] = f.hunters ? f.hunters.split(",").map(resolve) : [];
+  try {
+    for (let i = 0; i < cycles; i++) {
+      const champion = resolve("champion");
+      const real = champions.read().pica_pica;
+      if (champion.family !== "rl") throw new Error("the loop trains rl bots only");
+      const note = notebook.open(
+        `${f.slug ?? "improve"}-${i + 1}`,
+        `Trained on the decisions that cost ${nameOf(real)} most, each rewarded by what it is worth, a candidate beats it over the pool on fresh deals and is no easier to exploit.`,
+        `pnpm lab ${process.argv.slice(2).map(quote).join(" ")}`,
+      );
+      const name = `rl-improve-${note.id}`;
+      const r = await cycle(
+        champion,
+        hunters,
+        {
+          pool: defaultPool(),
+          slow: SLOW,
+          updates: Number(f.updates ?? 300),
+          hunterUpdates: Number(f["hunter-updates"] ?? 450),
+          batch: Number(f.batch ?? 400),
+          leakManos: Number(f["leak-manos"] ?? 200_000),
+          chanceManos: 30_000,
+          ladder: f.ladder ? f.ladder.split(",").map(Number) : [2000, 10_000],
+          hunterPairs: 2000,
+          huntersEach: Number(f["hunters-each"] ?? 2),
+          focus: Number(f.focus ?? 200),
+          seed: seed + 100 * i,
+        },
+        name,
+        workers,
+        (line) => console.log(`note ${note.id}: ${line}`),
+      );
+      writeFileSync(
+        `${SAVED}${name}.json`,
+        JSON.stringify({ family: "rl", params: r.candidate.params }) + "\n",
+      );
+      notebook.addResults(note, `${formatLeaks(r.leaks, nameOf(real))}\n\n${format(r.report)}`);
+      const verdict = r.promote ? "keep" : r.hunted ? "iterate" : "drop";
+      notebook.close(
+        notebook.find(note.id),
+        verdict,
+        `${r.why}.${r.promote ? " Promoted." : " Not promoted."}`,
+      );
+      console.log(`note ${note.id}: ${verdict}, ${r.why}`);
+      if (r.promote) champions.promote({ ...r.candidate, name });
+      hunters = [...hunters, ...r.hunters];
+    }
   } finally {
     await workers.close();
   }
@@ -655,6 +757,10 @@ async function main(): Promise<void> {
       console.log(`champion: ${nameOf(spec)}`);
       return;
     }
+    case "leaks":
+      return leaksCommand(pos, flags);
+    case "improve":
+      return improveCommand(flags);
     case "status":
       return status();
     case "tables": {

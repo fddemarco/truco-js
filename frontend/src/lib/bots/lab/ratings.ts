@@ -42,6 +42,12 @@ export function roster(): BotSpec[] {
     "calculista",
     "shover",
     "camaleon",
+    "derecho",
+    "calentador",
+    "remador",
+    "codicioso",
+    "zorro",
+    "faltero",
     "threshold-tuned-1",
     "smart-tuned-1",
     "odds-tuned-1",
@@ -50,11 +56,13 @@ export function roster(): BotSpec[] {
     "rl-a2c-ft",
     "rl-partido-nomem",
     "rl-maniac2-mem",
+    "rl-derecho-2-clutch",
+    "rl-faltero-clutch",
   ].map((n) => {
     if (["maniac", "pasivo", "scorekeeper", "mirror"].includes(n)) return { family: n, name: n };
     return { ...resolve(n), name: n };
   });
-  const levels = [0.1, 0.25, 0.5].map((e) => noisy("rl-maniac2-mem", e));
+  const levels = [0.1, 0.25, 0.5].map((e) => noisy("rl-faltero-clutch", e));
   return [...named, ...levels];
 }
 

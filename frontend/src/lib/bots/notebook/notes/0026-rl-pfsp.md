@@ -67,4 +67,4 @@ Gate: rl-maniac2-mem; eval: 2,000 duplicate partido pairs per opponent, seed 7, 
 
 Verdict: keep
 
-Confirmed: drawing pool bots by (1 - my win rate)^2 wins back smart-tuned-1 (69.2% to 76.3%, +7.1% +/- 0.7) and keeps maniac (90.5%), +0.8% +/- 0.2 over the champion on a fresh seed. Prioritized opponents fix the weak matchup that uniform sampling left. Not promoted alone: note 0031 builds on it.
+Confirmed: drawing pool bots by (1 - my win rate)^2 wins back smart-tuned-1 (69.2% to 76.3%, +7.1% +/- 0.7) and keeps maniac (90.5%), +0.8% +/- 0.2 over the champion on a fresh seed. Not promoted alone: note 0031 builds on it.
