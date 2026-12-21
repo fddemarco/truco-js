@@ -7,7 +7,8 @@
  * Seña and spot values match the backend's `Sena` and `BodySpot` enums.
  */
 
-import { artUrl } from "$lib/art";
+// Relative, not $lib: plain Node (`pnpm import-art`) imports this module.
+import { artUrl } from "../art.ts";
 
 export type Sena =
   "sena_01" | "sena_02" | "sena_03" | "sena_04" | "sena_05" | "sena_06" | "sena_07" | "sena_12";
