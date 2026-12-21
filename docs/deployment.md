@@ -8,6 +8,7 @@ browser ──▶ Vercel ─┬─ /*      service "frontend": static SPA (front
 ```
 
 `vercel.json` holds the Vercel side, as one project with two [services](https://vercel.com/docs/services):
+
 - `frontend`: root `frontend/`, `pnpm vosk-model && pnpm build` to `build/` (the first fetches the speech model for the `/lab/voz` experiment, about 40 MB, and never fails the build; `pnpm build` also fetches Pyodide's pydantic wheels from PyPI for offline games, see `frontend/CLAUDE.md`), and its own rewrite so client routes fall back to `index.html`;
 - `backend`: root `backend/`, the FastAPI preset with `app.main:app` as the entrypoint (30 s max per request);
 - the top-level rewrites: `/api/*` goes to `backend`, which sees the full path (`/api/...`, as FastAPI mounts it), and everything else goes to `frontend`. Both are public, and neither calls the other server-side. The frontend declares one service binding, `BACKEND_URL`, used only by `vercel dev`: there the Vite dev server receives `/api` requests and proxies them to the backend's port;
@@ -48,13 +49,13 @@ DATABASE_URL='<the pooled URL>' make win-rates   # about 10 minutes; replaces th
 1. **Import the repo** in Vercel (Add New → Project). Keep the repo root as the root directory: `vercel.json` sets everything else.
 2. **Add the environment variables** in Settings → Environment Variables, for both **Preview** and **Production**:
 
-   | Variable | Value |
-   |---|---|
-   | `DATABASE_URL` | Neon's pooled connection string for the `production` branch. `postgres://` URLs work as they are. |
-   | `STATE_KEY` | `openssl rand -base64 32`. It signs the game state stored in the database, and the API won't start without it. A new key drops the running games and logs everyone out. |
-   | `ACCESS_PASSWORD` | The one password players enter (see below). |
-   | `LOG_FILE` | `false` (the function's filesystem is read-only). |
-   | `LOG_FORMAT` | `json`. |
+   | Variable          | Value                                                                                                                                                                   |
+   | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `DATABASE_URL`    | Neon's pooled connection string for the `production` branch. `postgres://` URLs work as they are.                                                                       |
+   | `STATE_KEY`       | `openssl rand -base64 32`. It signs the game state stored in the database, and the API won't start without it. A new key drops the running games and logs everyone out. |
+   | `ACCESS_PASSWORD` | The one password players enter (see below).                                                                                                                             |
+   | `LOG_FILE`        | `false` (the function's filesystem is read-only).                                                                                                                       |
+   | `LOG_FORMAT`      | `json`.                                                                                                                                                                 |
 
 3. **Deploy:** Vercel's GitHub integration deploys (section 6):
    - Every push to a branch, and so every pull request, gets a **preview** deployment with its own URL, linked from the PR.
@@ -71,6 +72,7 @@ Environment variable changes only apply to new deployments, so redeploy after ch
 ## 3. Access: the password gate
 
 With `ACCESS_PASSWORD` set:
+
 - the API answers `401 access_required` to everything except `/api/health` and `/api/access`;
 - the browser enters the password on the password screen (`POST /api/access`), which sets an HttpOnly cookie for 30 days;
 - password attempts are limited to 10 per 10 minutes per address.
@@ -78,6 +80,7 @@ With `ACCESS_PASSWORD` set:
 Changing `ACCESS_PASSWORD` (or `STATE_KEY`) logs everyone out. If it's unset, there is no gate, which is how local dev runs.
 
 The static SPA itself loads for anyone, but it can't do anything without the API. The gate covers previews and production alike. Vercel's own options were left out on purpose:
+
 - Password Protection isn't on the free plan.
 - Vercel Authentication lets in only Vercel users you invite.
 
@@ -127,6 +130,7 @@ lockfile PRs, main,   ─▶ GitHub Actions audit.yml: pip-audit (locked runtime
 ### Database migrations
 
 The `backend` service's build command (`vercel.json`) is `backend/vercel-build.sh`:
+
 - In a **production** build (`VERCEL_ENV=production`), it runs `python -m app.db migrate` against the `DATABASE_URL` Vercel holds. A failed migration fails the build, so the deployment never goes live, and the previous one keeps serving.
 - **Preview** builds don't migrate, because previews use the production database. A preview of a branch with a new migration runs its code on the old schema, so try such a change locally or on a Neon branch (section 4), not on its preview.
 
@@ -143,6 +147,32 @@ make test                          # fails if the models and the migrations disa
 ```
 
 The old deployment keeps serving until the new one is live, so for a moment the old code runs on the new schema. Keep each migration compatible with the code before it: add a column as nullable or with a default, and drop or rename in a later deploy, once nothing reads the old one.
+
+## 7. Capacity and going public
+
+The free plans, not the design, decide how much the app can host. Each table is its own row, saves can't overwrite each other (optimistic `revision`), and connections go through Neon's pooler, so many tables can run at once. What runs out is the monthly quota. These figures were checked in December 2026 ([Neon free plan](https://neon.com/docs/introduction/free-plan), [Vercel Hobby](https://vercel.com/docs/plans/hobby)):
+
+| Plan         | Quota                                                                            | What happens at the limit                                                                          |
+| ------------ | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Neon free    | 100 CU-hours of compute, 5 GB of network transfer, 1 GB of storage a month       | Compute or transfer used up: the database is suspended until next month. Storage full: writes fail |
+| Vercel Hobby | 1,000,000 function calls, 4 hours of active CPU a month; non-commercial use only | The feature stops until 30 days have passed                                                        |
+
+**What a table costs.** Only online games reach the server: a game where every person plays on one device runs in the browser. Each online player polls once a second, so a full 3 v 3 table makes about 21,600 requests an hour, and Vercel's quota is about 46 such table-hours a month. Loading a table reads its pickled state, which measured 8 to 36 KB over a 3 v 3 mano. Before conditional polls, that came to roughly 0.5 GB of Neon transfer per table-hour, or about 10 table-hours a month. Now an unchanged table answers 304 after reading two small columns, and each player makes one full poll every 4 s, which cuts that transfer by roughly three quarters. Every poll still counts as a Vercel call.
+
+**Protections against abuse:**
+
+- Creating games, training records and password attempts are rate limited per address (`backend/app/ratelimit.py`).
+- One address may have 3 games open at once (unfinished and played in the last 10 minutes). Players on one network (a club's Wi-Fi) share an address, so they share that limit.
+- An online game whose seats don't fill within 5 minutes is deleted, and its lobby counts down to that.
+- At most 500 unfinished games exist at once. Idle games are deleted after 6 hours, finished ones after 1.
+- Bots aren't stored on the server. Saved bots were removed because anyone could create them and they never expired.
+- Still open: polls and moves have no rate limit, so one script looping on a game could use up the month's quotas. The password gate (section 3) is what keeps strangers out today.
+
+**Options that were considered:**
+
+- **Conditional polls** (built): the standard HTTP way to make polling cheap. Both [GitHub's API](https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api) and [GitLab](https://docs.gitlab.com/development/polling/) recommend it. GitLab keeps its tags in Redis; here they are `view_rev` and `wake_at` on the game's row (`backend/CLAUDE.md`).
+- **WebSockets or server-sent events** (not built): Vercel functions can hold WebSockets with Fluid compute, but each connection is pinned to one instance. Players on different instances would need a shared pub/sub service (Redis or a hosted realtime provider) to hear each other's moves. A stream also keeps a function running for the whole game. Real push means adding such a service, or an always-on server elsewhere.
+- **Peer to peer** (not built): the browser can already run the whole engine (offline games), so the host's browser could referee over WebRTC. The game would end when the host's phone locks or the host leaves. The host's browser would hold every player's cards, so the host could cheat, which rules it out for tournaments. Some networks also need a paid relay server to connect.
 
 ## Troubleshooting
 

@@ -68,9 +68,10 @@ def test_a_database_from_before_alembic_is_adopted_with_its_rows(tmp_path, monke
         {k: e[k] for k in ("event", "before", "after", "log_level") if k in e} for e in logs
     ]
     with engine.connect() as conn:
-        assert conn.execute(text("SELECT name, owner FROM botconfig")).all() == [("Viejo", None)]
         assert conn.execute(text("SELECT id, revision FROM gamerecord")).all() == [("viejo", 0)]
-    assert {"gamestep", "ratehit", "win_rate"} <= set(inspect(engine).get_table_names())
+    tables = set(inspect(engine).get_table_names())
+    assert {"gamestep", "ratehit", "win_rate", "training_game"} <= tables
+    assert "botconfig" not in tables  # saved bots were dropped (0004)
     db.migrate(engine)  # already at head: nothing to do
     assert db.current_revision(engine) == db._head()
 

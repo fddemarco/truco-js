@@ -1,14 +1,11 @@
 """Turning a `GameCreate` into a table: seats (bots with their settings, characters, names) and
 scoring, and the canto chains a game can score. No web or database imports, so the API
 (`routers/games.py`) and the browser's offline games (`app/games/local.py`, run by Pyodide)
-build games the same way. A saved bot is looked up through the caller's `saved_bot`.
+build games the same way.
 """
 
-from collections.abc import Callable
-from dataclasses import dataclass
-
 from app.bots.settings import PRESETS, BotSettings
-from app.games.characters import CHARACTER_NAMES, Character, Marker, assign_characters
+from app.games.characters import CHARACTER_NAMES, assign_characters
 from app.games.platform import GameError, Seat
 from app.games.schemas import (
     ChainInfo,
@@ -38,51 +35,27 @@ class SetupError(GameError):
     """The game asked for can't be set up (HTTP 422)."""
 
 
-@dataclass(frozen=True)
-class SavedBot:
-    """A bot saved on the server, as a game needs it."""
-
-    name: str
-    character: Character | None
-    settings: BotSettings
-    marker: Marker | None = None
-
-
-SavedBotLookup = Callable[[int], SavedBot | None]
-
-
-def _bot(
-    setup: SeatSetup, saved_bot: SavedBotLookup
-) -> tuple[str | None, Character | None, BotSettings, Marker | None]:
-    """A saved bot keeps its name, character and marker; a preset plays as its seat's
-    character."""
-    if setup.bot_id is not None:
-        saved = saved_bot(setup.bot_id)
-        if saved is None:
-            raise SetupError(f"Saved bot {setup.bot_id} not found")
-        return saved.name, saved.character, saved.settings, saved.marker
+def _settings(setup: SeatSetup) -> BotSettings:
+    """A bot seat's preset: it plays as its seat's character."""
     preset = next((p for p in PRESETS if p.key == (setup.bot_preset or PRESETS[0].key)), None)
     if preset is None:
         raise SetupError(f"Unknown bot preset {setup.bot_preset!r}")
-    return None, None, preset.settings, None
+    return preset.settings
 
 
-def seats(body: GameCreate, saved_bot: SavedBotLookup) -> list[Seat]:
+def seats(body: GameCreate) -> list[Seat]:
     """The table's seats: characters assigned without repeats, names defaulted."""
-    bots = {i: _bot(s, saved_bot) for i, s in enumerate(body.seats) if s.kind == "bot"}
+    bots = {i: _settings(s) for i, s in enumerate(body.seats) if s.kind == "bot"}
     for s in body.seats:
         if s.kind == "client_bot" and not s.client_bot:
             raise SetupError("a client_bot seat needs its client_bot name")
-    wanted = [s.character or (bots[i][1] if i in bots else None) for i, s in enumerate(body.seats)]
-    characters = assign_characters(wanted)
+    characters = assign_characters([s.character for s in body.seats])
     out = []
     for i, setup in enumerate(body.seats):
         character = characters[i]
         if i in bots:
-            saved_name, _, settings, saved_marker = bots[i]
-            name = setup.name.strip() or saved_name or CHARACTER_NAMES[character]
-            marker = setup.marker or saved_marker
-            out.append(Seat("bot", name, character, settings, marker=marker))
+            name = setup.name.strip() or CHARACTER_NAMES[character]
+            out.append(Seat("bot", name, character, bots[i], marker=setup.marker))
         elif setup.kind == "client_bot":
             name = setup.name.strip() or CHARACTER_NAMES[character]
             out.append(

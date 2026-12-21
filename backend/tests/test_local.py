@@ -122,17 +122,6 @@ def test_errors_answer_like_the_api(browser):
     assert res.status_code == 400
 
 
-def test_saved_bots_come_from_the_page(browser):
-    settings = {"card_order": "weakest_first"}
-    saved = {"7": {"name": "Rulo", "character": "roca", "settings": settings}}
-    res = create(browser, [HUMAN, {"kind": "bot", "bot_id": 7}], "pica_pica", saved_bots=saved)
-    assert res.status_code == 201, res.text
-    seats = browser.get(f"/api/games/{res.json()['id']}").json()["seats"]
-    assert seats[1]["name"] == "Rulo" and seats[1]["character"] == "roca"
-    missing = create(browser, [HUMAN, {"kind": "bot", "bot_id": 8}], "pica_pica")
-    assert missing.status_code == 422
-
-
 def test_client_bots_play_through_the_bot_routes(browser):
     res = create(browser, [HUMAN, CLIENT_BOT], "pica_pica")
     game, bot = res.json()["id"], res.json()["bot_tokens"]["1"]

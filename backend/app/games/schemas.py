@@ -28,11 +28,10 @@ class SeatSetup(BaseModel):
     # browser (strict pica-pica, parejas or redonda)
     kind: Literal["human", "bot", "client_bot"]
     name: str = Field("", max_length=40)
-    character: Character | None = None  # default: a saved bot's, else one free
-    bot_preset: str | None = None  # a preset key, or
-    bot_id: int | None = None  # a saved bot
+    character: Character | None = None  # default: one free
+    bot_preset: str | None = None  # a preset key (GET /api/bots/presets)
     client_bot: str | None = Field(None, max_length=40)  # the roster's name, for client_bot
-    marker: Marker | None = None  # a bot's badge; default: a saved bot's. Ignored for humans
+    marker: Marker | None = None  # a bot's badge. Ignored for humans
 
 
 TeamName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=24)]

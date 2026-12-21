@@ -253,3 +253,14 @@ def test_a_partida_plays_to_the_end(clock, players, level, eliminacion):  # (V8)
     if eliminacion:
         assert view.winner is not None and sum(not o for o in p.out) == 1
     assert "letters" in game.describe()
+
+
+def test_the_bots_hands_are_moments_of_the_table(clock):
+    # A conditional poll is answered without loading the game only before `wake_at`: the
+    # bots' hands, before the race's deadline, must wake it.
+    game = table(seed=5)
+    (token,) = start(game)
+    give_four(game, 0)
+    game.play(token, ChanchoPlay(kind="chancho"))
+    assert game.pending and game.deal_at is not None
+    assert game.wake_at() == min(game.pending.values()) < game.deal_at

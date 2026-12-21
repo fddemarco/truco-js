@@ -78,50 +78,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/bots": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Saved bots */
-    get: operations["list_bots_api_bots_get"];
-    put?: never;
-    /**
-     * Save a bot
-     * @description Save a bot's settings under a unique name. The answer's `token` is shown only once:
-     *     send it as `X-Bot-Token` to change or delete the bot.
-     */
-    post: operations["create_bot_api_bots_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/bots/{bot_id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    /**
-     * Change a saved bot (its creator)
-     * @description Change a saved bot. Only the fields sent change; `character: null` and `marker: null`
-     *     clear them.
-     */
-    put: operations["update_bot_api_bots__bot_id__put"];
-    post?: never;
-    /** Delete a saved bot (its creator) */
-    delete: operations["delete_bot_api_bots__bot_id__delete"];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/api/chancho": {
     parameters: {
       query?: never;
@@ -368,6 +324,11 @@ export interface paths {
      *
      *     `look`: the seat the viewer's camera is on; only its señas are visible (14.4).
      *     `since`: the last step the client has; the view carries the steps after it.
+     *
+     *     Conditional: the answer's `ETag`, sent back as `If-None-Match` with the same token, `look`
+     *     and `since`, gets an empty 304 while nothing at the table changed and nothing is due,
+     *     without loading the game. A 304 doesn't mark the seat as seen: poll without it every few
+     *     seconds (the app does every 4 s), or the seat shows as away after 20 s.
      */
     get: operations["game_view_api_games__game_id__get"];
     put?: never;
@@ -673,47 +634,6 @@ export interface components {
       | "labios"
       | "boca"
       | "nariz";
-    /** BotConfigCreate */
-    BotConfigCreate: {
-      /** Name */
-      name: string;
-      settings: components["schemas"]["BotSettings-Input"];
-      character?: components["schemas"]["Character"] | null;
-      marker?: components["schemas"]["Marker"] | null;
-    };
-    /**
-     * BotConfigCreated
-     * @description A new bot, with the token that changes or deletes it (`X-Bot-Token`). Shown only once.
-     */
-    BotConfigCreated: {
-      /** Id */
-      id: number;
-      /** Name */
-      name: string;
-      settings: components["schemas"]["BotSettings-Output"];
-      character: components["schemas"]["Character"] | null;
-      marker: components["schemas"]["Marker"] | null;
-      /** Token */
-      token: string;
-    };
-    /** BotConfigRead */
-    BotConfigRead: {
-      /** Id */
-      id: number;
-      /** Name */
-      name: string;
-      settings: components["schemas"]["BotSettings-Output"];
-      character: components["schemas"]["Character"] | null;
-      marker: components["schemas"]["Marker"] | null;
-    };
-    /** BotConfigUpdate */
-    BotConfigUpdate: {
-      /** Name */
-      name?: string | null;
-      settings?: components["schemas"]["BotSettings-Input"] | null;
-      character?: components["schemas"]["Character"] | null;
-      marker?: components["schemas"]["Marker"] | null;
-    };
     /** BotMove */
     BotMove: {
       /** Action */
@@ -725,62 +645,14 @@ export interface components {
       key: string;
       /** Name */
       name: string;
-      settings: components["schemas"]["BotSettings-Output"];
+      settings: components["schemas"]["BotSettings"];
     };
     /**
      * BotSettings
      * @description Envido thresholds are tantos (0–33). Truco thresholds compare the bot's best remaining
      *     card on the truco hierarchy, 1 (a 4) to 14 (1 de espadas), Anexo A.
      */
-    "BotSettings-Input": {
-      /** @default strongest_first */
-      card_order?: components["schemas"]["CardOrder"];
-      /** @default threshold */
-      envido_sing?: components["schemas"]["Policy"];
-      /**
-       * Envido Sing Threshold
-       * @default 27
-       */
-      envido_sing_threshold?: number;
-      /** @default envido */
-      envido_call?: components["schemas"]["EnvidoCall"];
-      /** @default threshold */
-      envido_accept?: components["schemas"]["Policy"];
-      /**
-       * Envido Accept Threshold
-       * @default 25
-       */
-      envido_accept_threshold?: number;
-      /** Envido Raise Threshold */
-      envido_raise_threshold?: number | null;
-      /** @default threshold */
-      truco_sing?: components["schemas"]["Policy"];
-      /**
-       * Truco Sing Threshold
-       * @default 11
-       */
-      truco_sing_threshold?: number;
-      /** @default threshold */
-      truco_accept?: components["schemas"]["Policy"];
-      /**
-       * Truco Accept Threshold
-       * @default 10
-       */
-      truco_accept_threshold?: number;
-      /** Truco Raise Threshold */
-      truco_raise_threshold?: number | null;
-      /**
-       * Bluff
-       * @default 0
-       */
-      bluff?: number;
-    };
-    /**
-     * BotSettings
-     * @description Envido thresholds are tantos (0–33). Truco thresholds compare the bot's best remaining
-     *     card on the truco hierarchy, 1 (a 4) to 14 (1 de espadas), Anexo A.
-     */
-    "BotSettings-Output": {
+    BotSettings: {
       /** @default strongest_first */
       card_order: components["schemas"]["CardOrder"];
       /** @default threshold */
@@ -1098,6 +970,8 @@ export interface components {
       can_deal: boolean;
       /** Deal At */
       deal_at: number | null;
+      /** Lobby Until */
+      lobby_until: number | null;
       /**
        * Events
        * @default []
@@ -1360,6 +1234,8 @@ export interface components {
       can_deal: boolean;
       /** Deal At */
       deal_at: number | null;
+      /** Lobby Until */
+      lobby_until: number | null;
       /**
        * Events
        * @default []
@@ -1653,6 +1529,8 @@ export interface components {
       can_deal: boolean;
       /** Deal At */
       deal_at: number | null;
+      /** Lobby Until */
+      lobby_until: number | null;
       /**
        * Events
        * @default []
@@ -1860,6 +1738,8 @@ export interface components {
       can_deal: boolean;
       /** Deal At */
       deal_at: number | null;
+      /** Lobby Until */
+      lobby_until: number | null;
       /**
        * Events
        * @default []
@@ -2366,8 +2246,6 @@ export interface components {
       character?: components["schemas"]["Character"] | null;
       /** Bot Preset */
       bot_preset?: string | null;
-      /** Bot Id */
-      bot_id?: number | null;
       /** Client Bot */
       client_bot?: string | null;
       marker?: components["schemas"]["Marker"] | null;
@@ -2819,127 +2697,6 @@ export interface operations {
       };
     };
   };
-  list_bots_api_bots_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["BotConfigRead"][];
-        };
-      };
-    };
-  };
-  create_bot_api_bots_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["BotConfigCreate"];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["BotConfigCreated"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  update_bot_api_bots__bot_id__put: {
-    parameters: {
-      query?: never;
-      header: {
-        "X-Bot-Token": string;
-      };
-      path: {
-        bot_id: number;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["BotConfigUpdate"];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["BotConfigRead"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  delete_bot_api_bots__bot_id__delete: {
-    parameters: {
-      query?: never;
-      header: {
-        "X-Bot-Token": string;
-      };
-      path: {
-        bot_id: number;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
   new_game_api_chancho_post: {
     parameters: {
       query?: never;
@@ -2970,6 +2727,13 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
         };
+      };
+      /** @description Too many requests, or this address has 3 games open */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Too many games running */
       503: {
@@ -3055,6 +2819,13 @@ export interface operations {
           "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
+      /** @description Too many requests, or this address has 3 games open */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
       /** @description Too many games running */
       503: {
         headers: {
@@ -3138,6 +2909,13 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
         };
+      };
+      /** @description Too many requests, or this address has 3 games open */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Too many games running */
       503: {
@@ -3263,6 +3041,13 @@ export interface operations {
           "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
+      /** @description Too many requests, or this address has 3 games open */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
       /** @description Too many games running */
       503: {
         headers: {
@@ -3315,6 +3100,7 @@ export interface operations {
       };
       header?: {
         "X-Seat-Token"?: string | null;
+        "If-None-Match"?: string | null;
       };
       path: {
         game_id: string;
@@ -3335,6 +3121,13 @@ export interface operations {
             | components["schemas"]["ChinchonView"]
             | components["schemas"]["ChanchoView"];
         };
+      };
+      /** @description Nothing changed since the view `If-None-Match` names */
+      304: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Validation Error */
       422: {

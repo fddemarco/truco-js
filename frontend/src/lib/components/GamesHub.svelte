@@ -6,10 +6,14 @@
   import Icon from "./Icon.svelte";
   import InstallCard from "./InstallCard.svelte";
   import ScreenButton from "./ScreenButton.svelte";
+  import { takeNotice } from "$lib/table/notice";
 
   // The app's home (/): a tile per game, grouped by kind, with the player's profile and the
   // shared settings in the corner. A game still being built shows as coming soon. Each game's
   // own home (/truco...) has its play, learn and rules.
+
+  // Why a table sent the player here, if it did (a game whose seats didn't fill in time).
+  let notice = $state(takeNotice());
 
   /** A fanned hand: each card turned a little more, centred on the middle one. */
   function fan(i: number, n: number): string {
@@ -74,6 +78,19 @@
       <p class="mt-2 max-w-md font-medium text-amber-950">{t("hub.intro")}</p>
     </div>
   </section>
+
+  {#if notice}
+    <p
+      class="flex items-center justify-between gap-3 rounded-xl bg-amber-100 px-4 py-3 text-sm font-medium text-amber-950 shadow ring-1 ring-amber-900/15"
+      role="status"
+    >
+      {t("game.lobbyExpired")}
+      <button
+        class="shrink-0 rounded-full px-3 py-1 font-semibold hover:bg-amber-200"
+        onclick={() => (notice = null)}>{t("help.close")}</button
+      >
+    </p>
+  {/if}
 
   <InstallCard />
 

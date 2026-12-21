@@ -66,8 +66,7 @@ TAGS = [
     },
     {
         "name": "bots",
-        "description": "Local bot presets and saved bots. Anyone lists and plays a saved bot; "
-        "changing or deleting one takes the `X-Bot-Token` returned when it was created.",
+        "description": "The local bot presets a bot seat plays as (`bot_preset`).",
     },
     {
         "name": "analytics",

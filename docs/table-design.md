@@ -7,7 +7,7 @@ pages or any in-game dialog. A new table game (escoba, chinchón...) follows the
 through the shared table kit (`frontend/src/lib/table/`).
 
 When a change breaks a rule here on purpose, change the rule in this file in the same pull
-request and add a line to the [decision log](#decision-log).
+request and add a line to the UI decision log ([ui-decisions/](ui-decisions/README.md)).
 
 ## Principles
 
@@ -84,10 +84,15 @@ Rules:
 - **The floor is one layered background on `.scene.desk`,** from the top: a radial void
   (`ellipse 75% 70% at 50% 42%`, clear to 30%, `rgb(6 3 1 / 0.92)` at the edge), a 50%
   darkening, the wood pattern (`/ui/wood-grain.webp`, 34rem tiles, the grain of the menus'
-  `.table-panel`: ring stripes bent by `feTurbulence` noise, drawn once by `pnpm gen-cards`;
-  as an SVG background the browser ran the noise again on every repaint), and
+  `.table-panel`: ring stripes bent by noise, painted once by `pnpm gen-cards`), and
   `#2a1d14` under it all. It is pure CSS, and static: no animation, no blur, no parallax, so it
   costs nothing per frame.
+- **Textures are static images at a fixed size.** A texture (wood, smoke) is a seamless
+  image from `pnpm gen-cards`, laid in `rem` from a fixed corner: never `cover` or `%` on a
+  box that grows with its content, never a noise filter (`feTurbulence`) in a page. Where
+  what is over it changes, it is a layer of its own (`.table-panel::before`), so a click
+  doesn't repaint it. `.table-panel` clips what hangs outside it (its rounded corners).
+  The CSS only names images that exist. `src/lib/textures.test.ts` checks these.
 - **The floor stays dark and quiet.** The void keeps the eye on the felt: the brightest
   thing on screen is the table, never the scenery. Don't add props, logos, light sources or
   texture to the floor that compete with the cards. Any new scenery (walls, a lamp, a room)
@@ -266,13 +271,3 @@ From the controls redesign (PR #52):
   ([casting modes](https://wiki.leagueoflegends.com/en-us/Quick_cast)).
 - **Poker tables fill the screen.** The table is the whole window, and the controls sit
   over its edges: hence the board layer under the controls.
-
-## Decision log
-
-| PR  | Decision                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| #52 | Poker-style action panel with fixed slots; one hand component with drag onto the felt; señas as an ability bar (computer) and a ping wheel (phone); hold to confirm every move (later dropped, #56)                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| #54 | One table layout per device; nothing past the window; sizes from `clamp()`; parts switched with `off()` instead of mounted                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| #56 | Moves act at once (no hold to confirm; señas stay held); cards keep their key for the whole mano; Tab toggles the key hints; neutral move colours (Quiero violet, No quiero teal, no green or red, no team colours); the mazo as an icon; the camera turns 1.5° a column (was 6°); señas bar in key order; no blur over the live table; the rail never scrolls sideways                                                                                                                                                                                                                                                     |
-| #57 | The mano's kind always shown (Redonda / Pica-pica chip); no app full screen on a computer; no scrollbar at the end of a partido; the scene clips instead of hiding                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| #61 | The board is its own layer under the controls (on a computer a felt filling the window was tried, then a wooden floor with a void came back around a bounded table; the phone keeps its full felt); the controls float over it and let the pointer through; disallowed cantos grey out in place; the señas bar hides with the key hints; the play area fills the room and everything in it scales with it (a fixed 56 × 38 rem cap was tried first and left big windows mostly empty felt); spectators take no room and see no señas; the mano's kind as an icon in the scoreboard, its row centered; short, direct prompts |

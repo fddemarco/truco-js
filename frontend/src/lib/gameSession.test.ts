@@ -11,7 +11,8 @@ vi.mock("$lib/audio.svelte", () => ({ play: vi.fn(), sfxFor: () => null }));
 
 const { TrucoSession: TableSession, POLL_MS, DEAL_LAG_MS } = await import("./gameSession.svelte");
 const { loadTokens, saveToken } = await import("./table/storage");
-const { POLL_STUCK_MS } = await import("./table/session.svelte");
+const { FULL_POLL_MS, POLL_STUCK_MS } = await import("./table/session.svelte");
+const { takeNotice } = await import("./table/notice");
 
 function view(over: Partial<GameView> = {}): GameView {
   return {
@@ -132,6 +133,67 @@ describe("TableSession transport", () => {
     const [, options] = GET.mock.calls[0];
     expect(options.params.header).toEqual({ "X-Seat-Token": "secret" });
     expect(JSON.stringify(options.params.query)).not.toContain("secret");
+  });
+});
+
+describe("conditional polls", () => {
+  const tagged = (data: GameView, etag: string) => ({
+    data,
+    response: new Response(null, { status: 200, headers: { ETag: etag } }),
+  });
+  const notModified = () => ({ error: "", response: new Response(null, { status: 304 }) });
+  const sentTag = (call: number) => GET.mock.calls[call][1].params.header["If-None-Match"];
+
+  it("send the last full poll's tag, and keep the table on a 304", async () => {
+    vi.useFakeTimers();
+    GET.mockResolvedValueOnce(tagged(view({ version: 3 }), 'W/"7-a"'));
+    const game = new TableSession("g1", () => {});
+    await game.refresh();
+    expect(sentTag(0)).toBeUndefined();
+    GET.mockResolvedValueOnce(notModified());
+    await game.refresh();
+    expect(sentTag(1)).toBe('W/"7-a"');
+    expect(game.latest?.version).toBe(3);
+    expect(game.error).toBeNull();
+  });
+
+  it("stay a full poll every few seconds, so the seat is seen", async () => {
+    vi.useFakeTimers();
+    GET.mockResolvedValue(tagged(view(), 'W/"7-a"'));
+    const game = new TableSession("g1", () => {});
+    await game.refresh();
+    vi.advanceTimersByTime(FULL_POLL_MS);
+    await game.refresh();
+    expect(sentTag(1)).toBeUndefined();
+  });
+
+  it("never go to the browser's own table", async () => {
+    GET.mockResolvedValue(tagged(view(), 'W/"7-a"'));
+    const game = new TableSession("local.abc", () => {});
+    await game.refresh();
+    await game.refresh();
+    expect(sentTag(1)).toBeUndefined();
+  });
+});
+
+describe("a lobby whose seats didn't fill", () => {
+  it("sends everyone home with a note once its deadline passes", async () => {
+    sessionStorage.clear();
+    const gone = vi.fn();
+    const game = new TableSession("g1", gone);
+    GET.mockResolvedValueOnce(ok(view({ started: false, lobby_until: Date.now() - 1 })));
+    await game.refresh();
+    GET.mockResolvedValue(refused(404, "Game not found"));
+    await game.refresh();
+    expect(gone).toHaveBeenCalledTimes(1);
+    expect(takeNotice()).toBe("lobby_expired");
+  });
+
+  it("says nothing when a game is simply gone", async () => {
+    sessionStorage.clear();
+    GET.mockResolvedValue(refused(404, "Game not found"));
+    await new TableSession("g1", () => {}).refresh();
+    expect(takeNotice()).toBeNull();
   });
 });
 
