@@ -52,6 +52,8 @@ Game terms stay in Spanish in the API as they do in the UI: action kinds are the
 API=http://localhost:8000/api          # or https://<domain>/api
 JAR=/tmp/truco.cookies                 # keeps the access cookie
 
+# Production's firewall challenges scripts like curl (deployment.md section 7), so run this
+# against a local server.
 # 0. Only when the server has ACCESS_PASSWORD (production): enter it once.
 curl -s -c $JAR -b $JAR -X POST $API/access -H 'content-type: application/json' \
   -d '{"password": "<the password>"}'

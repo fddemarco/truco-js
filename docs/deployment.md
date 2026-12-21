@@ -166,7 +166,20 @@ The free plans, not the design, decide how much the app can host. Each table is 
 - An online game whose seats don't fill within 5 minutes is deleted, and its lobby counts down to that.
 - At most 500 unfinished games exist at once. Idle games are deleted after 6 hours, finished ones after 1.
 - Bots aren't stored on the server. Saved bots were removed because anyone could create them and they never expired.
-- Still open: polls and moves have no rate limit, so one script looping on a game could use up the month's quotas. The password gate (section 3) is what keeps strangers out today.
+- Every `/api/` request is rate limited per IP at Vercel's edge, before it reaches the function, and non-browser clients are challenged (see the firewall settings below). The password gate (section 3) still keeps strangers out.
+
+**Vercel Firewall settings.** They live only in the dashboard (Project → Firewall), so they're written down here. Requests the firewall stops never start a function, never touch Neon, and don't count as CDN requests or data transfer ([WAF usage and pricing](https://vercel.com/docs/vercel-firewall/vercel-waf/usage-and-pricing)). The reasons are in [ADR 0004](adr/0004-edge-rate-limit-and-bot-protection.md).
+
+| Setting                         | Value                                                                                                                                                           |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bot Management → Bot Protection | **Challenge**: clients that don't behave like a browser get a JavaScript challenge. Verified bots (search engines, monitors) pass                               |
+| Bot Management → AI Bots        | On (Deny for some categories, Allow for others)                                                                                                                 |
+| Custom rule `API rate limit`    | If Request Path **starts with** `/api/` → **Rate Limit**, Fixed Window, **60 s**, **600** requests, key **IP Address** only, action **Too Many Requests (429)** |
+| BotID                           | Not set up: its check runs only in JavaScript servers, and Hobby gets only the Basic level                                                                      |
+
+Why 600 a minute: each player's browser polls once a second (60 a minute), bots played from the host's browser call the API only on their own turn, and offline games don't call it. Six players on one Wi-Fi stay near 400 a minute, while a looping script is cut off within a minute. Don't key the rule on JA4 Digest: every copy of one browser version shares that fingerprint. Hobby allows 3 custom rules, one of them a rate limit, and 1,000,000 rate-limited requests a month ([rate limiting](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting)).
+
+To check them, play an online game and open Firewall → Traffic filtered by the rule: nothing should be blocked. If players get stuck, set the rule's action, or Bot Protection, to **Log** and publish.
 
 **Options that were considered:**
 
@@ -177,6 +190,7 @@ The free plans, not the design, decide how much the app can host. Each table is 
 ## Troubleshooting
 
 - **The API fails at startup with "STATE_KEY must be set":** `STATE_KEY` is missing for that environment. Preview and Production each need their own copy.
+- **Requests answer 429, or `curl` gets a challenge page:** that's the Vercel Firewall (section 7), not the app. A browser over 600 API requests a minute is limited until the minute ends. Scripts are challenged by Bot Protection: run them against a preview with it off, or locally.
 - **Everything answers 401:** the browser hasn't entered the password, or the password or `STATE_KEY` changed. Reload the page to get the password screen.
 - **Connection errors under load:** check that `DATABASE_URL` is the pooled (`-pooler`) one.
 - **A production build fails in `vercel-build.sh`:** a migration failed, and the build log has its error. Nothing went live. Fix the migration and push again. "DATABASE_URL is not set" means the variable is missing for Production.
