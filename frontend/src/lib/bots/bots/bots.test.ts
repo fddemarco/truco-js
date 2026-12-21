@@ -5,12 +5,13 @@ import { cardId as c } from "../sim/cards.ts";
 import { Duel } from "../sim/duel.ts";
 import { Partido } from "../sim/partido.ts";
 import { Rng } from "../sim/rng.ts";
-import { build, Observation, observe, type BotSpec } from "./index.ts";
+import { standing } from "./caracter.ts";
+import { build, CARACTERES, Observation, observe, type BotSpec } from "./index.ts";
 import { envidoChance, envidoKeys, trucoChance, trucoChance2, trucoKeys } from "./odds.ts";
 import { rivalSignals } from "./signals.ts";
 import { solve } from "./locks.ts";
 import { PimcBot } from "./pimc.ts";
-import { features, FEATURES, MACROS, macroOf, Memory, MEMORY, Net, RlBot } from "./rl.ts";
+import { features, FEATURES, MACROS, macroOf, Memory, MEMORY, Net, RECENT, RlBot } from "./rl.ts";
 
 const deal = (cards: number[], mano = 0, s0 = 0, s1 = 0) =>
   new Duel().deal(cards, mano, s0, s1, 30);
@@ -244,6 +245,103 @@ describe("rl memory", () => {
     expect(m.manos).toBe(0);
   });
 
+  it("count how often the rival's envido raises won when they were querido", () => {
+    const m = new Memory();
+    const obs = new Observation();
+    // Seat 1 holds 33 of tanto and raises seat 0's envido; seat 0 pays with 6 and loses.
+    const cards = [
+      c(4, "copa"),
+      c(5, "basto"),
+      c(6, "espada"),
+      c(7, "oro"),
+      c(6, "oro"),
+      c(4, "basto"),
+    ];
+    const d = deal(cards);
+    d.apply(A.ENVIDO);
+    d.apply(A.REAL_ENVIDO);
+    d.apply(A.QUIERO);
+    observe(d, 0, obs);
+    m.see(obs);
+    observe(deal(cards, 1, d.points[0], d.points[1]), 0, obs);
+    m.see(obs);
+    expect([m.envidoCalled, m.envidoWon, m.raiseCalled, m.raiseWon]).toEqual([1, 1, 1, 1]);
+    const x = new Float32Array(MEMORY);
+    m.write(x, 0);
+    expect(x[8]).toBeCloseTo(2 / 3);
+    expect(x[9]).toBeCloseTo(1 / 5);
+  });
+
+  it("tell folding first and raising later from the reverse, which the totals don't", () => {
+    const obs = new Observation();
+    const cards = [
+      c(4, "copa"),
+      c(5, "basto"),
+      c(6, "espada"),
+      c(7, "oro"),
+      c(6, "oro"),
+      c(4, "basto"),
+    ];
+    // Seat 1 answers seat 0's envido, mano by mano: folds, or raises and is paid.
+    const remember = (answers: ("fold" | "raise")[]) => {
+      const m = new Memory();
+      answers.forEach((answer, i) => {
+        const d = deal(cards, 0, i, 0);
+        d.apply(A.ENVIDO);
+        if (answer === "fold") d.apply(A.NO_QUIERO);
+        else {
+          d.apply(A.REAL_ENVIDO);
+          d.apply(A.QUIERO);
+        }
+        m.see(observe(d, 0, obs));
+      });
+      m.see(observe(deal(cards, 0, answers.length, 0), 0, obs));
+      const totals = new Float32Array(MEMORY);
+      const recent = new Float32Array(RECENT);
+      m.write(totals, 0);
+      m.writeRecent(recent, 0);
+      return { totals: [...totals], recent: [...recent] };
+    };
+    const trap = remember(["fold", "fold", "raise", "raise"]);
+    const reverse = remember(["raise", "raise", "fold", "fold"]);
+    expect(trap.totals).toEqual(reverse.totals);
+    const [, envido, raised, folded] = trap.recent;
+    expect(raised).toBeCloseTo(0.64);
+    expect(folded).toBeCloseTo(0.36 * 0.64);
+    expect(envido).toBeCloseTo(raised); // the raise is its only canto
+    expect(reverse.recent[2]).toBeCloseTo(folded);
+    expect(reverse.recent[3]).toBeCloseTo(raised);
+  });
+
+  it("with clutch, never fold when no quiero hands the rival the partido", () => {
+    // A net that always wants to fold.
+    const net = new Net(4);
+    const [, , , b2] = net.offsets;
+    net.w[b2 + 6] = 10;
+    const weights = net.toString();
+    const cards = [
+      c(4, "copa"),
+      c(5, "basto"),
+      c(6, "espada"),
+      c(7, "oro"),
+      c(2, "copa"),
+      c(4, "basto"),
+    ];
+    const d = deal(cards, 0, 23, 29); // the rival, seat 1, is at 29
+    d.apply(A.ENVIDO);
+    d.apply(A.FALTA_ENVIDO); // a no quiero gives seat 1 the envido's 2 points: the partido
+    const folds = new RlBot({ hidden: 4, weights });
+    const clutch = new RlBot({ hidden: 4, weights, clutch: 1 });
+    expect(act(folds, d)).toBe(A.NO_QUIERO);
+    expect(act(clutch, d)).not.toBe(A.NO_QUIERO);
+    expect(act(clutch, d)).not.toBe(A.MAZO);
+    // Far from the end, the same fold is allowed.
+    const early = deal(cards, 0, 10, 12);
+    early.apply(A.ENVIDO);
+    early.apply(A.FALTA_ENVIDO);
+    expect(act(clutch, early)).toBe(A.NO_QUIERO);
+  });
+
   it("read its input size from the weights, with or without memory", () => {
     const bot = new RlBot({ hidden: 4, memory: 1 });
     expect(bot.net.inputs).toBe(FEATURES + MEMORY);
@@ -282,6 +380,66 @@ describe("styles", () => {
   });
 });
 
+describe("caracteres", () => {
+  const seat0 = (hand: number[]) => [...hand, c(3, "copa"), c(6, "copa"), c(12, "copa")];
+  const bot = (params: Record<string, number>) =>
+    build({ family: "caracter", params: { risk: 0, greed: 0, trap: 0, bluff: 0, ...params } });
+
+  it("risk more when losing near the end and less when winning, not before", () => {
+    const cards = seat0([c(2, "oro"), c(4, "copa"), c(5, "basto")]);
+    expect(standing(deal(cards, 0, 5, 14), 0)).toBeCloseTo(0);
+    expect(standing(deal(cards, 0, 20, 27), 0)).toBe(-1);
+    expect(standing(deal(cards, 0, 27, 20), 0)).toBe(1);
+    // The rival, mano, sings truco: how many hands each pays over the same deals.
+    const pays = (risk: number, mine: number, theirs: number) => {
+      const rng = new Rng(5);
+      const who = bot({ risk });
+      let paid = 0;
+      for (let i = 0; i < 400; i++) {
+        const p = new Partido(30, 0);
+        p.score[0] = mine;
+        p.score[1] = theirs;
+        const d = p.deal(rng);
+        expect(d.mano).toBe(1);
+        d.apply(A.TRUCO);
+        if (act(who, d) !== A.NO_QUIERO) paid++;
+      }
+      return paid;
+    };
+    expect(pays(1, 17, 23)).toBeGreaterThan(pays(0, 17, 23));
+    expect(pays(1, 27, 20)).toBeLessThan(pays(0, 27, 20));
+    expect(pays(1, 5, 12)).toBe(pays(0, 5, 12));
+  });
+
+  it("raise a strong hand with greed, and with a trap wait for the rival's envido", () => {
+    const strong = seat0([c(7, "oro"), c(6, "oro"), c(4, "basto")]); // 33 of tanto
+    expect(act(bot({}), deal(strong))).not.toBe(A.TRUCO);
+    expect([A.ENVIDO, A.FALTA_ENVIDO]).toContain(act(bot({}), deal(strong)));
+    const trapped = act(bot({ trap: 1 }), deal(strong));
+    expect(trapped).toBeLessThan(A.ENVIDO); // mano: it plays a card and waits
+    const d = deal(strong, 1);
+    d.apply(A.ENVIDO);
+    expect([A.REAL_ENVIDO, A.FALTA_ENVIDO]).toContain(act(bot({ trap: 1 }), d));
+  });
+
+  it("faltero sings the falta on anything, and folds a weak truco", () => {
+    const weak = seat0([c(4, "copa"), c(5, "basto"), c(6, "espada")]);
+    const faltero = build({ family: "faltero" });
+    expect(act(faltero, deal(weak))).toBe(A.FALTA_ENVIDO);
+    const d = deal(weak, 1);
+    d.apply(c(3, "copa"));
+    d.apply(c(4, "copa"));
+    d.apply(A.TRUCO);
+    expect(act(faltero, d)).toBe(A.NO_QUIERO);
+  });
+
+  it("never refuse when that alone loses the partido", () => {
+    const d = deal(seat0([c(4, "oro"), c(5, "basto"), c(6, "espada")]), 1, 20, 29);
+    d.apply(A.TRUCO);
+    for (const spec of CARACTERES) expect(act(build(spec), d)).not.toBe(A.NO_QUIERO);
+  });
+});
+
 describe("sparring", () => {
   it("play legal moves through whole partidos", () => {
     const specs: BotSpec[] = [
@@ -289,7 +447,11 @@ describe("sparring", () => {
       { family: "calculista" },
       { family: "shover" },
       { family: "camaleon", params: { every: 1 } },
+      { family: "derecho" },
+      { family: "derecho", params: { warm: 4 } },
       { family: "lock", params: { base: '{"family":"maniac"}' } },
+      ...CARACTERES,
+      { family: "faltero" },
     ];
     const rng = new Rng(7);
     const obs = new Observation();
@@ -330,6 +492,72 @@ describe("sparring", () => {
       c(7, "espada"),
     ]);
     expect(act(bluffer, weak)).toBe(A.TRUCO);
+  });
+
+  it("derecho raises an envido to real only with a big tanto, and pays a raise only with one", () => {
+    const derecho = build({ family: "derecho" });
+    const big = deal([
+      c(4, "copa"),
+      c(5, "basto"),
+      c(6, "espada"),
+      c(7, "oro"),
+      c(6, "oro"),
+      c(4, "basto"),
+    ]);
+    big.apply(A.ENVIDO); // seat 0, mano
+    expect(act(derecho, big)).toBe(A.REAL_ENVIDO); // 33
+    const small = deal([
+      c(4, "copa"),
+      c(5, "basto"),
+      c(6, "espada"),
+      c(7, "oro"),
+      c(2, "copa"),
+      c(4, "basto"),
+    ]);
+    small.apply(A.ENVIDO);
+    expect(act(derecho, small)).toBe(A.NO_QUIERO); // 7
+    // 27 against a real envido: not enough to pay a raise; 33 is.
+    const mid = deal([
+      c(4, "copa"),
+      c(5, "basto"),
+      c(6, "espada"),
+      c(7, "oro"),
+      c(12, "oro"),
+      c(4, "basto"),
+    ]);
+    mid.apply(A.REAL_ENVIDO);
+    expect(act(derecho, mid)).toBe(A.NO_QUIERO);
+    const top = deal([
+      c(4, "copa"),
+      c(5, "basto"),
+      c(6, "espada"),
+      c(7, "oro"),
+      c(6, "oro"),
+      c(4, "basto"),
+    ]);
+    top.apply(A.REAL_ENVIDO);
+    expect(act(derecho, top)).toBe(A.QUIERO);
+  });
+
+  it("calentador (derecho with warm) keeps a big tanto quiet as mano, waiting to raise", () => {
+    const warm = build({ family: "derecho", params: { warm: 4 } });
+    // Seat 0, mano, holds 33: plain derecho sings it, calentador plays a card.
+    const big = [
+      c(7, "oro"),
+      c(6, "oro"),
+      c(4, "basto"),
+      c(4, "copa"),
+      c(5, "basto"),
+      c(6, "espada"),
+    ];
+    expect(act(build({ family: "derecho" }), deal(big))).toBe(A.ENVIDO);
+    const move = act(warm, deal(big));
+    expect(move).toBeLessThan(A.ENVIDO);
+    // Then the rival's envido meets a real envido.
+    const d = deal(big);
+    d.apply(move);
+    d.apply(A.ENVIDO);
+    expect(act(warm, d)).toBe(A.REAL_ENVIDO);
   });
 });
 

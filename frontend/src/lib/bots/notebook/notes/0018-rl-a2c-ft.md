@@ -72,4 +72,4 @@ Head to head (seed 1001, 2,000 pairs): rl-a2c-ft wins 66.0% +/- 1.2 against odds
 
 Verdict: iterate
 
-Refuted over the pool, but the best RL policy yet: its gate best (-1.1%) was selection luck, and on a fresh seed it is -3.8% +/- 0.7 behind odds2-pool-1 over the pool (rl-partido -3.6%). Yet it beats odds2-pool-1 head to head, 66.0% +/- 1.2, and odds-tuned-1 68.5%: self-play and the league taught it to beat strong singers, while it loses to the simple ones (ahorrativo -10.3%, prolijo -9.8%, sheriff -6.5%). Next: more manos against the pool (note 0020).
+Refuted over the pool, but the best RL policy yet: its gate best (-1.1%) was selection luck, and on a fresh seed it is -3.8% +/- 0.7 behind odds2-pool-1 over the pool (rl-partido -3.6%). Yet it beats odds2-pool-1 head to head, 66.0% +/- 1.2, and odds-tuned-1 68.5%, and does worse than odds2-pool-1 against the simple bots (ahorrativo -10.3%, prolijo -9.8%, sheriff -6.5%). Next: more manos against the pool (note 0020).

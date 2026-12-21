@@ -4,11 +4,15 @@ import { build, Observation, observe, PRESETS } from "../bots/index.ts";
 import * as A from "../sim/actions.ts";
 import { cardId as c } from "../sim/cards.ts";
 import { Duel } from "../sim/duel.ts";
+import { Partido } from "../sim/partido.ts";
 import { Rng } from "../sim/rng.ts";
 import { resolve } from "./catalog.ts";
 import { truco, Table } from "./play.ts";
 import { clear, diff, estimate } from "@juegos/lab/stats";
-import { partidoChances, Trainer, widen } from "./rl.ts";
+import { creditManos, narrow, partidoChances, Trainer, widen } from "./rl.ts";
+import { situationKey, Visits } from "./situations.ts";
+import { findLeaks, formatLeaks } from "./leaks.ts";
+import { cycle } from "./improve.ts";
 import { generation } from "./es.ts";
 import type { Pool } from "@juegos/lab/pool";
 import { Net as RlNet } from "../bots/rl.ts";
@@ -171,6 +175,150 @@ describe("rl on partidos", () => {
     expect(t.net.w.every(Number.isFinite)).toBe(true);
   });
 
+  it("credit each mano's decisions with its own change in the chance of the partido", () => {
+    // Three manos of 2, 0 and 1 decisions; my chance goes 0.5, 0.7, 0.4, then I win.
+    const credited = (lambda: number) => {
+      const steps = [{ ret: 1 }, { ret: 1 }, { ret: 1 }];
+      creditManos(steps, [0, 2, 2], [0.5, 0.7, 0.4], [0.7, 0.4, 1], lambda);
+      return steps.map((s) => s.ret);
+    };
+    const [a, b, c] = credited(0);
+    expect(a).toBeCloseTo(0.4); // where the first mano left me: 2 x 0.7 - 1
+    expect(b).toBeCloseTo(0.4);
+    expect(c).toBeCloseTo(1); // the last mano won the partido
+    for (const x of credited(1)) expect(x).toBeCloseTo(1); // the result, as without credit
+    // Half of the later manos' changes: 0.4 + 0.5 x (-0.6 + 0.5 x 1.2).
+    expect(credited(0.5)[0]).toBeCloseTo(0.4);
+    expect(credited(0.9)[0]).toBeCloseTo(0.4 + 0.9 * (-0.6 + 0.9 * 1.2));
+  });
+
+  it("train on whole partidos with per-mano credit, which needs the partido chances", () => {
+    const t = new Trainer({
+      hidden: 8,
+      batch: 4,
+      updates: 1,
+      lr: 0.003,
+      entropy: 0.01,
+      seed: 1,
+      pool: [{ family: "random" }],
+      selfShare: 0.5,
+      leagueShare: 0,
+      partidos: true,
+      credit: 0.5,
+    });
+    expect(() => t.update()).toThrow(/chances/);
+    t.W = partidoChances({ family: "random" }, 500, 1);
+    expect(t.update().steps).toBeGreaterThan(0);
+    expect(t.net.w.every(Number.isFinite)).toBe(true);
+  });
+
+  it("train on random situations: sessions of manos at random scores against one rival", () => {
+    const o = {
+      hidden: 8,
+      batch: 6,
+      updates: 1,
+      lr: 0.003,
+      entropy: 0.01,
+      seed: 1,
+      pool: [{ family: "derecho", params: { warm: 4 } }],
+      selfShare: 0.3,
+      leagueShare: 0,
+      memory: true,
+      situations: 5,
+    };
+    expect(() => new Trainer(o).update()).toThrow(/credit/);
+    const t = new Trainer({ ...o, credit: 0.5 });
+    t.W = partidoChances({ family: "random" }, 500, 1);
+    expect(t.update().steps).toBeGreaterThan(0);
+    expect(t.manos).toBe(30);
+    expect(t.net.w.every(Number.isFinite)).toBe(true);
+  });
+
+  it("start manos at a random point, marked by an input the saved net drops", () => {
+    const t = new Trainer({
+      hidden: 8,
+      batch: 6,
+      updates: 1,
+      lr: 0.003,
+      entropy: 0.01,
+      seed: 1,
+      pool: [{ family: "derecho", params: { warm: 4 } }],
+      selfShare: 0.3,
+      leagueShare: 0,
+      memory: true,
+      recent: true,
+      partidos: true,
+      credit: 0.5,
+      scramble: 0.5,
+    });
+    t.W = partidoChances({ family: "random" }, 500, 1);
+    const { steps } = t.update();
+    expect(t.visits.total).toBe(steps); // every decision trained on is counted, no random move is
+    expect(t.net.inputs).toBe(49);
+    expect(t.played().inputs).toBe(48);
+    const x = new Float32Array(49).fill(0.3);
+    x[48] = 0;
+    const mask = new Uint8Array(8).fill(1);
+    const wide = new Float32Array(8);
+    const narrowed = new Float32Array(8);
+    t.net.forward(x, mask, wide);
+    narrow(t.net, 48).forward(x.subarray(0, 48), mask, narrowed);
+    expect([...narrowed]).toEqual([...wide]);
+  });
+
+  it("replay decisions with every legal move, and learn the one worth more", () => {
+    const o = {
+      hidden: 16,
+      batch: 100,
+      updates: 1,
+      lr: 0.01,
+      entropy: 0.01,
+      seed: 1,
+      pool: [{ family: "maniac" }],
+      selfShare: 0,
+      leagueShare: 0,
+      memory: true,
+      partidos: true,
+      credit: 0.5,
+    };
+    expect(() => new Trainer({ ...o, partidos: false, replay: 4 })).toThrow(/replay/);
+    // From a random policy, forty short updates win clearly more against a bot that sings on
+    // anything: about 30% of the partidos first, over 45% by the end.
+    const t = new Trainer({ ...o, replay: 4 });
+    t.W = partidoChances(resolve("odds2-pool-1"), 5000, 1);
+    const won = (updates: number) => {
+      let sum = 0;
+      for (let i = 0; i < updates; i++) sum += t.update().mean;
+      return 0.5 + sum / updates / 2;
+    };
+    const early = won(5);
+    won(30);
+    expect(won(5)).toBeGreaterThan(early + 0.08);
+    expect(t.net.w.every(Number.isFinite)).toBe(true);
+  });
+
+  it("hash a situation from one seat only, and prefer to start in the rare ones", () => {
+    const rng = new Rng(3);
+    const d = new Partido(30, 0).deal(rng);
+    const me = d.toAct;
+    const key = situationKey(d, me, 25);
+    expect(situationKey(d, me, 26)).toBe(key); // the same thing to decide on
+    expect(situationKey(d, me, 33)).not.toBe(key);
+    const hidden = d.hand[(1 - me) * 3];
+    d.hand[(1 - me) * 3] = -1; // the rival's hidden cards don't show
+    expect(situationKey(d, me, 25)).toBe(key);
+    d.hand[(1 - me) * 3] = hidden;
+
+    const v = new Visits();
+    expect(v.startChance(1)).toBe(1);
+    for (let i = 0; i < 98; i++) v.add(1);
+    v.add(2);
+    v.add(3);
+    expect(v.startChance(2)).toBe(1);
+    expect(v.startChance(1)).toBeCloseTo(Math.sqrt(100 / 3 / 98));
+    expect([v.distinct, v.holding(0.5), v.holding(1)]).toEqual([3, 1, 3]);
+  });
+
   it("play the start metric from the same random score for both seats", () => {
     const t = new Table(30);
     const bot = build({ family: "random" });
@@ -217,5 +365,63 @@ describe("evolution strategies and prioritized opponents", () => {
     for (let i = 0; i < 1000; i++)
       if ((t as unknown as { drawPool(): number }).drawPool() === 0) hard++;
     expect(hard).toBeGreaterThan(950);
+  });
+});
+
+describe("the improvement loop", () => {
+  const W = partidoChances(resolve("odds2-pool-1"), 20_000, 1);
+
+  it("measures the chances of the partido as played, for a bot that remembers its rival", () => {
+    // The champion remembers its rival. Measured with one instance in both seats it folded
+    // everything and 24-28 read 5%; played partidos give 14%.
+    const chances = partidoChances(resolve("champion"), 10_000, 1);
+    const i = (24 * 31 + 28) * 2;
+    expect((chances[i] + chances[i + 1]) / 2).toBeGreaterThan(0.1);
+  });
+
+  it("measures them against a rival: a stronger bot has more than half from level", () => {
+    const chances = partidoChances(resolve("odds2-pool-1"), 10_000, 1, { family: "random" });
+    const level = (10 * 31 + 10) * 2;
+    expect(chances[level]).toBeGreaterThan(0.8);
+    expect(chances[level + 1]).toBeGreaterThan(0.8);
+  });
+
+  it("finds that a bot which folds everything loses by refusing, not by its cards", () => {
+    const r = findLeaks({ family: "pasivo" }, [resolve("mentiroso")], [W], {
+      manos: 3000,
+      seed: 1,
+    });
+    expect(r.loss).toBeGreaterThan(0);
+    expect(r.leaks[0].better).not.toBe("no quiero");
+    expect(r.leaks[0].n * r.leaks[0].loss).toBeGreaterThan(r.leaks[1].n * r.leaks[1].loss);
+    expect(formatLeaks(r, "pasivo", 1).split("\n")).toHaveLength(5);
+  });
+
+  it("runs a cycle and promotes only a candidate that is better and no easier to exploit", async () => {
+    const pool = {
+      run: (tasks: Task[]) => Promise.resolve(tasks.map((t) => run(truco, t))),
+      size: 1,
+      game: truco,
+    } as unknown as Pool;
+    const o = {
+      pool: [resolve("maniac"), resolve("derecho")],
+      slow: ["derecho"],
+      updates: 2,
+      hunterUpdates: 1,
+      batch: 10,
+      leakManos: 1000,
+      chanceManos: 2000,
+      ladder: [20],
+      hunterPairs: 20,
+      huntersEach: 1,
+      focus: 5,
+      seed: 1,
+    };
+    const r = await cycle(resolve("champion"), [], o, "candidate", pool);
+    expect(r.candidate.params?.clutch).toBe(1); // the champion's own switch stays on
+    const { mean, ci } = r.report.overall.diff!;
+    expect(r.hunted === null).toBe(mean - ci <= 0);
+    if (r.promote) expect(r.hunted!.candidate).toBeLessThan(r.hunted!.champion + r.hunted!.margin);
+    else expect(r.why).toMatch(/not better|easier to exploit/);
   });
 });

@@ -46,4 +46,4 @@ pnpm lab eval lock-cards-champ --vs champion --ladder 1000,4000 --hypothesis 'Le
 
 Verdict: keep
 
-Clear of 0: +0.8% +/- 0.2 of partidos over the pool (1,000 pairs per opponent; lock alone gave +0.5%), +6.0% +/- 1.6 against pimc-cards and +1.6-2.3% against odds-tuned-1, smart-tuned-1, scorekeeper, sheriff and caller, but -2.3% +/- 0.8 against trampero and -0.9% +/- 0.7 against camaleon: the minimax card choice assumes a rival who sees my cards, which an inverted singer punishes. p95 7.0 ms. Not promoted yet: a hunter can't train against it at this speed (about 200x slower per decision than the champion), so its exploitability is unmeasured.
+Clear of 0: +0.8% +/- 0.2 of partidos over the pool (1,000 pairs per opponent; lock alone gave +0.5%), +6.0% +/- 1.6 against pimc-cards and +1.6-2.3% against odds-tuned-1, smart-tuned-1, scorekeeper, sheriff and caller, but -2.3% +/- 0.8 against trampero and -0.9% +/- 0.7 against camaleon. p95 7.0 ms. Not promoted yet: a hunter can't train against it at this speed (about 200x slower per decision than the champion), so its exploitability is unmeasured.

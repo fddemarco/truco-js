@@ -2,7 +2,7 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { PRESETS, STYLES, type BotSpec } from "../bots/index.ts";
+import { CARACTERES, PRESETS, STYLES, type BotSpec } from "../bots/index.ts";
 import * as champions from "./champions.ts";
 
 /**
@@ -19,11 +19,19 @@ export const BASELINES: BotSpec[] = [
   { family: "scorekeeper", name: "scorekeeper" },
   { family: "mirror", name: "mirror" },
   // Sparring partners whose cantos mean something else (sparring.ts): an inverted singer, an
-  // exact late singer, an envido shover and a bot that changes style every few manos.
+  // exact late singer, an envido shover, a bot that changes style every few manos, and a
+  // human's style (honest envido raises, truco bluffs once a ronda is won; note 0067) and its
+  // trap (calentador: low envidos and folds first, then a big tanto waits to raise).
   { family: "trampero", name: "trampero" },
   { family: "calculista", name: "calculista" },
   { family: "shover", name: "shover" },
   { family: "camaleon", name: "camaleon" },
+  { family: "derecho", name: "derecho" },
+  { family: "derecho", name: "calentador", params: { warm: 4 } },
+  // People's habits: more risk when losing near the end, greed with strong hands, traps.
+  ...CARACTERES,
+  // Falta envido at every chance: what a bot trained against the champion found (note 0090).
+  { family: "faltero", name: "faltero" },
 ];
 /** Saved bots: `notebook/bots/<name>.json`, named by their file. */
 export const SAVED = fileURLToPath(new URL("../notebook/bots/", import.meta.url));

@@ -60,4 +60,4 @@ Head to head (seed 1001, 2,000 pairs): rl-a2c-pool wins 57.0% +/- 1.1 against od
 
 Verdict: drop
 
-Refuted: 70% of manos against the pool made it worse, -4.2% +/- 0.7 behind odds2-pool-1 over the pool on a fresh seed (rl-a2c-ft: -3.8%), still -9.5% to -12.4% against sheriff, ahorrativo and prolijo, and only 57.0% head to head against odds2-pool-1 (from 66.0%). Within one mano the net can't tell which rival it faces, so more pool manos only average it over the mix; it needs memory of the rival across the partido (ideas.md).
+Refuted: 70% of manos against the pool made it worse, -4.2% +/- 0.7 behind odds2-pool-1 over the pool on a fresh seed (rl-a2c-ft: -3.8%), still -9.5% to -12.4% against sheriff, ahorrativo and prolijo, and only 57.0% head to head against odds2-pool-1 (from 66.0%). Next: memory of the rival across the partido (ideas.md).

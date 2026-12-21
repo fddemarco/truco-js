@@ -48,4 +48,4 @@ Gate: smart-tuned-1; eval: 2,000 duplicate partido pairs per opponent, seed 7, o
 
 Verdict: keep
 
-Confirmed: the champion is exploitable. A hunter trained only against the frozen champion (2.4M manos, about 5 min) wins 67.2% +/- 0.8 against it on a fresh seed, while it is a poor bot overall (caller 67.2%, prolijo 83.5%). In poker terms the champion is far from an equilibrium: one best-response step gains 17 points. The fix is the league: train the main agent against its exploiters (note 0031).
+Confirmed: the champion is exploitable. A hunter trained only against the frozen champion (2.4M manos, about 5 min) wins 67.2% +/- 0.8 against it on a fresh seed, while it is a poor bot overall (caller 67.2%, prolijo 83.5%). One best-response run gains 17 points. Next: train the main agent against its exploiters (note 0031).

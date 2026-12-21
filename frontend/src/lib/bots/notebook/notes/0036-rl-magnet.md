@@ -35,4 +35,4 @@ Gate: rl-maniac2-mem; eval: 2,000 duplicate partido pairs per opponent, seed 7, 
 
 Verdict: keep
 
-Magnet 0.5 keeps a +0.4% gain at the gate and the hunter in note 0037 gets 67.3% against it, the champion's level and far under rl-pfsp's 84%: the KL term removes the exploitability that pfsp alone caused.
+Magnet 0.5 keeps a +0.4% gain at the gate and the hunter in note 0037 gets 67.3% against it, the champion's level and far under rl-pfsp's 84%. One run each.
