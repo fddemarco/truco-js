@@ -43,7 +43,7 @@
   import { downloadReport } from "$lib/table/debugReport";
   import { senaMove, senasInGame } from "$lib/inputs";
   import { actionForKey, commandForCode, keyLabel, senaForCode } from "$lib/keys";
-  import { playedCardSize } from "$lib/playedCards";
+  import { playedCardSize, SPREAD, spreadNudge, STACK_DX, STACK_DY } from "$lib/playedCards";
   import { bindings, profile, updateProfile } from "$lib/profile.svelte";
   import { appScreen, toggleFullscreen } from "$lib/screen.svelte";
   import { SenaDisplay } from "$lib/senas/timing";
@@ -201,14 +201,15 @@
   }
   const seatSpot = (seat: number) => spot(`[data-testid="seat-${seat}"]`);
   const mazoSpot = () => spot('[data-testid="mazo"]');
-  // The played cards: the table's own size times the profile's card size, as far as the felt
-  // has room ($lib/playedCards). Measured from the stacks' area.
+  // The played cards: sized from the room the felt has, times the profile's card size
+  // ($lib/playedCards). Measured from the stacks' area.
   let stacksWidth = $state(0);
   // The controls over the board (the rail, the dock): the board keeps its players clear of them.
   let hudTop = $state(0);
   let hudLeft = $state(0);
   let hudBottom = $state(0);
   let stacksHeight = $state(0);
+  let mazoHeight = $state(0);
   const rem =
     typeof document === "undefined"
       ? 16
@@ -219,20 +220,21 @@
         width: stacksWidth,
         height: stacksHeight,
         cols,
-        // Desktop: the played cards fill the play area in every format (it grows with the
-        // window); the phone keeps a full table's cards at 3.5rem.
-        fit: !mobile || cols < 3,
         min: (mobile ? 2 : 2.25) * rem,
+        max: (mobile ? 4.05 : 10.1) * rem,
+        fill: mobile ? 0.71 : 0.83,
         rem,
-        mazo: (mobile ? 3.5 : 5.25) * rem,
+        // On a phone the mazo sits beside the dealer, off the cards' part of the felt.
+        mazo: mobile ? 0 : mazoHeight + 0.75 * rem,
       },
       profile.cardScale,
     ),
   );
   /**
-   * The mazo sits on the felt in front of the dealer, in their column: beside their stack,
-   * toward the middle of the table, or, when the stacks moved apart, in the corner they leave
-   * free (top right for a dealer across, bottom left for one on the viewer's side).
+   * The mazo sits in front of the dealer. On a computer, on the felt in their column: beside
+   * their stack, toward the middle of the table, or, when the stacks moved apart, in the corner
+   * they leave free (top right for a dealer across, bottom left for one on the viewer's side).
+   * On a phone, beside their face, toward the middle, so the cards get the whole felt.
    */
   const mazoInPile = $derived(played.shift > 0);
   function mazoSide(col: number): "left" | "right" {
@@ -558,6 +560,7 @@
       class="pile-mazo relative z-10 {top === view.dealer ? 'far' : 'near'} {mazoInPile
         ? 'corner'
         : mazoSide(col)}"
+      bind:clientHeight={mazoHeight}
       data-testid="mazo"
     >
       <Mazo class="w-full" state={nextDeal && !busy ? "shuffling" : "idle"} />
@@ -566,16 +569,28 @@
   {/if}
 {/snippet}
 
-{#snippet stack(seat: number, from: "far" | "near" | "me")}
+<!-- A phone's mazo: beside the dealer's face, toward the middle of the table. -->
+{#snippet seatMazo(seat: number, col: number)}
+  {#if seat === view.dealer}
+    <div class="seat-mazo {mazoSide(col)}" data-testid="mazo">
+      <Mazo class="w-full" state={nextDeal && !busy ? "shuffling" : "idle"} />
+    </div>
+  {/if}
+{/snippet}
+
+{#snippet stack(seat: number, from: "far" | "near" | "me", col: number)}
   {@const cards = view.seats[seat].played}
   {@const keys = cardKeys(cards)}
   {@const fly = flying(seat)}
   {@const won = wonRonda(seat)}
   {@const lead = leads(seat)}
+  {@const centre =
+    ((col + 0.5) * stacksWidth) / cols + (from === "far" ? -played.shift : played.shift)}
+  {@const nudge = spreadNudge(centre, played.card, cards.length, stacksWidth)}
   <!-- Played cards pile up; hovering spreads them out to read every one. -->
   <div
     class="stack relative {from === 'far' ? 'far' : 'near'}"
-    style="--n: {Math.max(0, cards.length - 1)}"
+    style="--n: {Math.max(0, cards.length - 1)}; --nudge: {nudge}px"
     data-testid="stack-{seat}"
   >
     {#each cards as c, i (keys[i])}
@@ -711,9 +726,9 @@
   {#each far as top, col (col)}
     {@const bottom = near[col]}
     <div class="pile">
-      {#if top !== null}{@render stack(top, "far")}{/if}
-      {#if bottom !== null}{@render stack(bottom, bottom === viewer ? "me" : "near")}{/if}
-      {@render pileMazo(top, bottom, col)}
+      {#if top !== null}{@render stack(top, "far", col)}{/if}
+      {#if bottom !== null}{@render stack(bottom, bottom === viewer ? "me" : "near", col)}{/if}
+      {#if !mobile}{@render pileMazo(top, bottom, col)}{/if}
     </div>
   {/each}
 {/snippet}
@@ -853,7 +868,7 @@
       <!-- the table: swipe sideways to turn to another player -->
       <div
         bind:this={camera}
-        class="relative flex size-full touch-none flex-col pt-[var(--hud-top)] pb-[var(--hud-bottom)]"
+        class="felt-room relative flex size-full touch-none flex-col pt-[var(--hud-top)] pb-[var(--hud-bottom)]"
         role="presentation"
         data-testid="phone-table"
         data-focus={focus}
@@ -872,17 +887,15 @@
           {#each far as top, col (col)}
             {#if top === null}<div></div>{:else}
               {@const ts = view.seats[top]}
-              <div class="flex min-w-0 justify-center pt-2">
+              <div class="flex min-w-0 justify-center pt-1">
                 <div class="relative flex flex-col items-center" data-testid="seat-{top}">
                   {@render bubble(top, "over")}
                   {@render seatBadge(top, top === focus ? "focus" : "dim", "sm", () => look(top))}
                   {@render gaze(top)}
-                  <div class="-mt-1 flex items-start gap-1">
-                    <Hand
-                      cards={ts.cards_left}
-                      width="var(--back)"
-                      label={t("game.handOf", { name: ts.name })}
-                    />
+                  <!-- No hand here: the cards played say how many are left. A card shown floats
+                       under the face, off the played cards' room. -->
+                  {@render seatMazo(top, col)}
+                  <div class="absolute top-full left-1/2 flex -translate-x-1/2 gap-1">
                     {#each ts.shown as c, i (cardKeys(ts.shown)[i])}
                       <PlayingCard
                         number={c.number}
@@ -899,8 +912,8 @@
 
         <!-- the played cards, on the felt -->
         <div
-          class="stacks relative grid min-h-0 flex-1 py-3"
-          style="{gridCols}; --card: {played.card}px; --shift: {played.shift}px"
+          class="stacks relative grid min-h-0 flex-1 py-1.5"
+          style="{gridCols}; --card: {played.card}px; --shift: {played.shift}px; --air: {played.margin}px; --dx: {STACK_DX}; --dy: {STACK_DY}; --spread: {SPREAD}"
           bind:clientWidth={stacksWidth}
           bind:clientHeight={stacksHeight}
         >
@@ -908,7 +921,7 @@
         </div>
 
         <!-- the viewer's side -->
-        <div class="relative z-10 grid shrink-0 items-end pt-5 pb-1" style={gridCols}>
+        <div class="relative z-10 grid shrink-0 items-end pt-2.5 pb-3" style={gridCols}>
           {#each near as bottom, col (col)}
             {#if bottom === null}<div></div>{:else}
               {@const me = bottom === viewer && view.me !== null}
@@ -924,13 +937,14 @@
                       </div>
                     </SenaWheel>
                     <span
-                      class="pointer-events-none absolute -top-5 left-1/2 -translate-x-1/2 rounded-full bg-slate-950/70 px-2 py-0.5 text-[0.6rem] font-semibold whitespace-nowrap text-white/80"
+                      class="pointer-events-none absolute top-full left-1/2 mt-0.5 -translate-x-1/2 rounded-full bg-slate-950/70 px-2 py-0.5 text-[0.6rem] font-semibold whitespace-nowrap text-white/80"
                       {...off(!wheel || envidoShown.some((x) => x.seat === bottom))}
                       >{t("touch.holdForSenas")}</span
                     >
                   {:else}
                     {@render seatBadge(bottom, "dim", "sm")}
                   {/if}
+                  {@render seatMazo(bottom, col)}
                 </div>
               </div>
             {/if}
@@ -1060,11 +1074,16 @@
 
       <!-- the viewer's dock: the hand, what is going on, then the moves in their fixed slots -->
       <div
-        class="dock hit mt-auto flex flex-col items-center gap-1.5 px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+        class="dock hit mt-auto flex flex-col items-center gap-0.5 px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
         bind:clientHeight={hudBottom}
       >
         <!-- a spectator has no hand and no moves: they take no room at all -->
-        <div data-testid="my-hand" class:hidden={view.me === null}>
+        <!-- (the hand's box ends a bit under its cards: the prompt moves up into that) -->
+        <div
+          class="mb-[calc(var(--hand)*-0.15)]"
+          data-testid="my-hand"
+          class:hidden={view.me === null}
+        >
           <MyHand
             cards={view.my_cards}
             width="var(--hand)"
@@ -1073,8 +1092,8 @@
             label={t("game.myHand")}
           />
         </div>
-        <div class="flex min-h-6 max-w-full items-center">
-          {@render promptLine("py-1 text-[0.7rem] leading-snug font-semibold")}
+        <div class="pointer-events-none relative z-30 flex min-h-5 max-w-full items-center">
+          {@render promptLine("py-0.5 text-[0.7rem] leading-snug font-semibold")}
         </div>
         <div class="w-full" class:hidden={view.me === null}>
           <ActionPanel
@@ -1175,12 +1194,12 @@
             class="felt absolute -inset-y-3 inset-x-[calc(var(--side)-2rem)] rounded-[3rem]"
           ></div>
           <!-- the players across, at the far edge -->
-          <div class="relative grid px-[var(--side)] pt-2" style={gridCols}>
+          <div class="relative grid px-[var(--side)] pt-1" style={gridCols}>
             {#each far as top, col (col)}
               {#if top === null}<div></div>{:else}
                 {@const ts = view.seats[top]}
                 <div class="flex min-w-0 justify-center">
-                  <div class="relative flex flex-col items-center gap-1" data-testid="seat-{top}">
+                  <div class="relative flex flex-col items-center gap-0.5" data-testid="seat-{top}">
                     {@render bubble(top, "over")}
                     {@render seatBadge(
                       top,
@@ -1210,10 +1229,10 @@
           </div>
 
           <!-- the played cards, each stack in front of its player -->
-          <div class="relative min-h-0 px-[var(--side)] py-2">
+          <div class="relative min-h-0 px-[var(--side)] py-1">
             <div
-              class="stacks relative grid size-full py-3"
-              style="{gridCols}; --card: {played.card}px; --shift: {played.shift}px"
+              class="stacks relative grid size-full py-1.5"
+              style="{gridCols}; --card: {played.card}px; --shift: {played.shift}px; --air: {played.margin}px; --dx: {STACK_DX}; --dy: {STACK_DY}; --spread: {SPREAD}"
               bind:clientWidth={stacksWidth}
               bind:clientHeight={stacksHeight}
             >
@@ -1222,13 +1241,13 @@
           </div>
 
           <!-- the viewer's side, at the near edge (a mirror of the far one), clear of the dock -->
-          <div class="relative grid px-[var(--side)] pt-4 pb-2" style={gridCols}>
+          <div class="relative grid px-[var(--side)] pt-2 pb-1" style={gridCols}>
             {#each near as bottom, col (col)}
               {#if bottom === null}<div></div>{:else}
                 {@const bs = view.seats[bottom]}
                 <div class="flex min-w-0 justify-center">
                   <div
-                    class="relative flex flex-col items-center justify-start gap-1"
+                    class="relative flex flex-col items-center justify-start gap-0.5"
                     data-testid="seat-{bottom}"
                   >
                     {@render bubble(bottom, "above")}
@@ -1447,7 +1466,7 @@
     grid-template-rows: minmax(0, 1fr) auto;
   }
   .scene.desk {
-    --hand: clamp(3.5rem, 12.5dvh, 8rem);
+    --hand: clamp(3.45rem, min(9.5dvw, 13.6dvh), 8.7rem);
     --side: 0%;
   }
   .scene.desk[data-cols="2"] {
@@ -1467,16 +1486,17 @@
   }
   .scene.desk .camera {
     /* All the room there is, in sane proportions: never wider than 1.8 times its height
-       (the players would spread out) nor taller than its width over 1.2. */
-    width: min(100cqw, 180cqh);
+       (the players would spread out) nor taller than its width over 1.2. The 3rem are for the
+       camera's pan (1.5rem a side), so a turned table keeps its rim inside the window. */
+    width: min(100cqw - 3rem, 180cqh);
     height: min(100cqh, 100cqw / 1.2);
     /* Everything on the table grows with it, so a big window gets a big table rather than
        empty felt: the players, their cards, the mazo (and the played cards, playedCardSize). */
     container-type: size;
-    --seat-lg: clamp(3.5rem, 17cqh, 10rem);
-    --seat-md: clamp(2.75rem, 12cqh, 7rem);
-    --back-far: clamp(1.25rem, 5cqh, 3rem);
-    --back-near: clamp(1rem, 4cqh, 2.5rem);
+    --seat-lg: clamp(2.8rem, 13.9cqh, 8rem);
+    --seat-md: clamp(2.2rem, 9.9cqh, 5.6rem);
+    --back-far: clamp(1.125rem, 4.4cqh, 2.7rem);
+    --back-near: clamp(0.9rem, 3.5cqh, 2.25rem);
     --mazo: clamp(2rem, 8cqh, 4.5rem);
     --travel: clamp(1.75rem, 6cqh, 3.5rem);
   }
@@ -1493,10 +1513,10 @@
     top: calc(50% - var(--hud-bottom, 0px) / 2);
   }
   .scene.phone {
-    --seat-sm: clamp(2.5rem, 8dvh, 4rem);
+    --seat-sm: clamp(2rem, 6.4dvh, 3.2rem);
     --back: clamp(0.875rem, 2.4dvh, 1.125rem);
-    --hand: clamp(3rem, min(24dvw, 10dvh), 5.25rem);
-    --mazo: clamp(1.75rem, 5dvh, 2.25rem);
+    --hand: clamp(2.95rem, min(23.8dvw, 9.9dvh), 5.2rem);
+    --mazo: clamp(1.5rem, 4dvh, 1.75rem);
     --travel: 1.75rem;
   }
 
@@ -1554,6 +1574,11 @@
       0 0 0 3px #2a160a,
       0 18px 40px rgb(0 0 0 / 0.5);
   }
+  /* The phone's players and cards stay on the felt: inside its 3% inset, its 14px rim and 5px
+     of padding. (A computer's felt already reaches 18px past them.) */
+  .scene.phone .felt-room {
+    padding-inline: calc(3% + 14px + 5px);
+  }
   .scene.phone .dock {
     background: linear-gradient(0deg, rgb(10 6 3 / 0.85), rgb(10 6 3 / 0.45) 60%, transparent);
   }
@@ -1561,12 +1586,12 @@
   /* A stack spreads out on hover, straight and side by side around its centre, so every card
      played can be read. The stack itself never moves: moving it out from under the pointer
      made the hover flicker on and off. */
-  /* Played cards are --card wide (playedCardSize: 3.5rem at a full table, as big as the felt
-     allows with fewer players, times the profile's card size). Too big to fit one above the
+  /* Played cards are --card wide (playedCardSize: from the room the felt has, times the
+     profile's card size), each --dx, --dy card widths off the one under it. Too big to fit one above the
      other, the far stack moves --shift to the left and the near one to the right. */
   .stack {
-    width: calc(var(--card) * (1 + 0.215 * var(--n)));
-    height: calc(var(--card) * 1.715);
+    width: calc(var(--card) * (1 + var(--dx) * var(--n)));
+    height: calc(var(--card) * (1.5 + 2 * var(--dy)));
   }
   /* A column of the felt: the far stack at its top, the near one at its bottom, each held
      to its edge even when they are big enough to share the height side by side. */
@@ -1575,6 +1600,8 @@
     display: grid;
     justify-items: center;
     min-height: 0;
+    /* The room the cards leave: as much over and under them as between them. */
+    padding-block: var(--air, 0px);
   }
   .pile > :global(*) {
     grid-area: 1 / 1;
@@ -1592,10 +1619,10 @@
     align-self: end;
   }
   .pile-mazo.right {
-    translate: calc(0.715 * var(--card) + 0.5rem + 50%) 0;
+    translate: calc(0.67 * var(--card) + 0.5rem + 50%) 0;
   }
   .pile-mazo.left {
-    translate: calc(-0.715 * var(--card) - 0.5rem - 50%) 0;
+    translate: calc(-0.67 * var(--card) - 0.5rem - 50%) 0;
   }
   .pile-mazo.corner.far {
     margin-top: 0.5rem;
@@ -1605,6 +1632,20 @@
     margin-bottom: 0.5rem;
     translate: calc(-50% - 0.5rem) 0;
   }
+  /* On a phone, the mazo sits beside the dealer's face, level with its middle and clear of the
+     mano / pie icon. */
+  .seat-mazo {
+    position: absolute;
+    top: calc(var(--seat-sm) / 2 + 0.25rem);
+    translate: 0 -50%;
+    width: var(--mazo);
+  }
+  .seat-mazo.left {
+    right: calc(50% + var(--seat-sm) / 2 + 0.75rem);
+  }
+  .seat-mazo.right {
+    left: calc(50% + var(--seat-sm) / 2 + 0.75rem);
+  }
   .mazo-label {
     position: absolute;
     bottom: -1rem;
@@ -1612,9 +1653,6 @@
     translate: -50% 0;
     font-size: 0.6rem;
     color: rgb(255 255 255 / 0.8);
-  }
-  .phone .mazo-label {
-    display: none;
   }
   .stack.far {
     align-self: start;
@@ -1629,16 +1667,20 @@
   }
   .played {
     width: var(--card);
-    left: calc(var(--i) * var(--card) * 0.215);
-    top: calc(var(--i) * var(--card) * 0.107);
+    left: calc(var(--i) * var(--card) * var(--dx));
+    top: calc(var(--i) * var(--card) * var(--dy));
     transition:
       left 0.2s ease-out,
       top 0.2s ease-out,
       transform 0.2s ease-out;
   }
   .stack:hover .played {
-    /* centre the n + 1 cards, a card and a bit apart, on the stack's middle */
-    left: calc(var(--card) * (var(--n) * 0.107 + (var(--i) - var(--n) / 2) * 1.07));
+    /* centre the n + 1 cards, a card and a bit apart, on the stack's middle,
+       moved in when a card would leave the felt (spreadNudge) */
+    left: calc(
+      var(--card) * (var(--n) * var(--dx) / 2 + (var(--i) - var(--n) / 2) * var(--spread)) +
+        var(--nudge, 0px)
+    );
     top: 0;
     transform: none;
   }

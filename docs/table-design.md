@@ -48,7 +48,8 @@ Rules:
   What goes on the floor and what goes on the felt is in [Scenery](#scenery).
 - **The play area fills the room, and everything in it grows with it.** On a computer the
   players and their cards sit in one play area that takes the room the controls leave, in
-  sane proportions (no wider than 1.8 times its height, no taller than its width over 1.2).
+  sane proportions (no wider than 1.8 times its height, no taller than its width over 1.2),
+  less the 1.5rem a side the camera pans.
   The avatars, hand backs, the mazo and the played cards are sized from it (container
   units, `cqh`; `playedCardSize`), so a big window gets a big table. The
   rule is the same for every format: 1 v 1 and 2 v 2 get narrower columns inside it
@@ -119,9 +120,20 @@ Rules:
 - **Parts stay in the page.** A state (open, answering, spectator) switches a part off with
   `off()` from `$lib/view` (invisible, inert, keeps its room) or with a class. Never add or
   remove a part on demand. Only GameSettings and GameOver mount when they open.
-- **Played cards** follow `playedCardSize`: 3.5rem at a full table, as big as two stacks fit
-  with fewer players, times the player's card size (Ajustes > Cartas). When two stacks
-  don't fit one above the other, they move apart sideways.
+- **Played cards follow the felt's room.** `playedCardSize` gives them most of what fits in
+  every format (83% on a computer, up to 10.1rem wide; 71% on a phone, up to 4.05rem), times the player's card
+  size (Ajustes > Cartas: 100% is the biggest, down to 50%). The rest is margin, the same
+  over, between and under the two stacks. When two stacks don't fit one above the other with
+  that air, they move apart sideways. No stack covers another or the mazo.
+- **The faces stay small.** They and the hand share the height with the played cards. Before
+  you make one of them bigger, check what it costs the cards in 3 v 3 on a phone, the
+  tightest table.
+- **On a phone nothing sits between a face and the played cards.** The rivals' hands aren't
+  drawn (the cards played say how many are left), and the mazo is beside the dealer's face,
+  toward the middle. On a computer a hand sits by its face and the mazo on the felt.
+- **Cards stay on the felt,** at least 5px inside its rim, at rest and when a stack spreads
+  out to be read (`.felt-room`, `spreadNudge`). The viewer's hand is the exception on a
+  computer: it sits on the floor.
 - **The camera turns only a notch:** 1.5° per column toward the player across in focus, and
   it pans only within the felt's edge. Everything on the table lies flat in the camera's one
   plane (no `preserve-3d`), so every card can be hovered.
