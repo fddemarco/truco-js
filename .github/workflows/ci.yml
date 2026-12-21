@@ -37,7 +37,8 @@ jobs:
       - run: uv run ruff format --check . ../tools ../experiments
       - run: uv run pyright
       # Coverage fails under [tool.coverage.report] fail_under (pyproject.toml).
-      - run: uv run pytest --cov
+      # One process per core: on one, the suite takes about 5 minutes instead of 1.
+      - run: uv run pytest --cov -n auto --dist worksteal
 
   frontend:
     name: Frontend (svelte-check, prettier, vitest + coverage, build)

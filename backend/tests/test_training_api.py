@@ -30,11 +30,10 @@ def play_out(client, game, token, bot, bot_code=lambda legal: MAZO) -> dict:
         if v["result"]:
             return v
         if v["can_deal"]:
-            v = next_mano(client, game, token)
+            v = next_mano(client, game, token, v["step"])
         elif v["to_act"] == 0:
-            res = client.post(
-                f"/api/games/{game}/act", headers=h(token), json={"action": pick(v["actions"])}
-            )
+            move = {"action": pick(v["actions"]), "since": v["step"]}
+            res = client.post(f"/api/games/{game}/act", headers=h(token), json=move)
             assert res.status_code == 200, res.text
             v = res.json()
         else:
@@ -42,7 +41,7 @@ def play_out(client, game, token, bot, bot_code=lambda legal: MAZO) -> dict:
             move = {"action": bot_code(state["legal"])}
             sent = client.post(f"/api/games/{game}/bot", headers=h(bot), json=move)
             assert sent.status_code == 200
-            v = view(client, game, token)
+            v = view(client, game, token, v["step"])
     raise AssertionError("the partido didn't end")
 
 

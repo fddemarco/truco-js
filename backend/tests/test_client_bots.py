@@ -62,13 +62,12 @@ def test_a_partido_played_through_the_bot_endpoint(client):
         if v["result"]:
             break
         if v["can_deal"]:
-            v = next_mano(client, game, token)
+            v = next_mano(client, game, token, v["step"])
             manos += 1
             continue
         if v["to_act"] == 0:
-            res = client.post(
-                f"/api/games/{game}/act", headers=h(token), json={"action": pick(v["actions"])}
-            )
+            move = {"action": pick(v["actions"]), "since": v["step"]}
+            res = client.post(f"/api/games/{game}/act", headers=h(token), json=move)
             assert res.status_code == 200, res.text
             v = res.json()
             continue
@@ -97,7 +96,7 @@ def test_a_partido_played_through_the_bot_endpoint(client):
         assert res.status_code == 200, res.text
         after = res.json()
         assert after["moves"] == [] or after["moves"][-1] == [1, legal[0]] or after["mano"] is None
-        v = view(client, game, token)
+        v = view(client, game, token, v["step"])
     assert v["result"] and max(v["score"]) >= 30 and manos > 1
 
 
@@ -116,13 +115,12 @@ def test_a_parejas_partido_played_by_team_bots_and_senas_stay_private(client):
         if v["result"]:
             break
         if v["can_deal"]:
-            v = next_mano(client, game, token)
+            v = next_mano(client, game, token, v["step"])
             continue
         seat = v["to_act"]
         if seat == 0:
-            v = client.post(
-                f"/api/games/{game}/act", headers=h(token), json={"action": pick(v["actions"])}
-            ).json()
+            move = {"action": pick(v["actions"]), "since": v["step"]}
+            v = client.post(f"/api/games/{game}/act", headers=h(token), json=move).json()
             continue
         state = client.get(url, headers=h(bots[seat])).json()
         assert state["players"] == 4 and len(state["said"]) == 4
@@ -138,7 +136,7 @@ def test_a_parejas_partido_played_by_team_bots_and_senas_stay_private(client):
         legal = [c for c in state["legal"] if c < 50]
         res = client.post(url, headers=h(bots[seat]), json={"action": legal[0]})
         assert res.status_code == 200, res.text
-        v = view(client, game, token)
+        v = view(client, game, token, v["step"])
     assert v["result"] and signalled
 
 

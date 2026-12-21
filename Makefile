@@ -6,6 +6,8 @@ API_PORT ?= 8000
 HOST ?= 127.0.0.1
 WEB_PORT ?= 5173
 export API_PORT
+# The backend's tests on every core (pytest-xdist)
+PARALLEL = -n auto --dist worksteal
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
@@ -27,13 +29,13 @@ dev-web: ## Run the Vite dev server (proxies /api to the API)
 test: test-api test-web ## Run all tests
 
 test-api:
-	cd backend && uv run pytest
+	cd backend && uv run pytest $(PARALLEL)
 
 test-web:
 	cd frontend && pnpm test
 
 coverage: ## Tests with coverage, failing below the floors (as CI runs them)
-	cd backend && uv run pytest --cov
+	cd backend && uv run pytest --cov $(PARALLEL)
 	cd frontend && pnpm test:coverage
 
 lint: ## Lint + typecheck everything
