@@ -10,9 +10,10 @@ import type { SenaView } from "$lib/api/client";
 
 /**
  * A seña that ended this long before it was first seen (arriving at the table, which shows the
- * last few seconds' señas) is not shown late: only one missed between two polls is.
+ * last few seconds' señas) is not shown late: only one missed between two polls is, so this is
+ * longer than the time between them (`POLL_MS`, 2 s) and an answer's trip.
  */
-export const LATE_MS = 2000;
+export const LATE_MS = 3000;
 
 /**
  * The seña each seat shows, keeping every seña seen on screen at least `minMs`. Times are on

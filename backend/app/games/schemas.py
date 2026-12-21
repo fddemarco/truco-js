@@ -133,6 +133,8 @@ class BotState(BaseModel):
     legal: list[int]  # this seat's legal moves when it is its turn
     players: int = 2  # seats at the table: 2, or 4 / 6 with partners
     seen: list[list[int]] = []  # [seat, seña 0-7, ronda] of each seña this seat noticed
+    # After a move sent with `then`: the state of the seat to act now, when its token was there.
+    next: "BotState | None" = None
 
 
 class TrainingMano(BaseModel):
@@ -169,6 +171,9 @@ class TrainingRecord(BaseModel):
 
 class BotMove(BaseModel):
     action: int = Field(ge=0, le=57)  # with partners: nos vamos 49 and the señas 50-57
+    # Tokens of the host's other client-side bots: if one of them plays next, the answer
+    # carries its state too (`BotState.next`), so the host doesn't ask for it.
+    then: list[Annotated[str, Field(max_length=64)]] = Field(default=[], max_length=5)
 
 
 class ActionModel(BaseModel):

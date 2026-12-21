@@ -300,7 +300,7 @@ export interface paths {
      *     `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's
      *     `ChinchonView`, chancho va's `ChanchoView`). With a token,
      *     `my_cards` are the seat's cards and `actions` its legal moves right now, ready to send to
-     *     `POST /{game_id}/act`. Clients poll this about once a second; the table deals the next
+     *     `POST /{game_id}/act`. Clients poll this about every 2 s; the table deals the next
      *     mano on the first request after `deal_at`.
      *
      *     `look`: the seat the viewer's camera is on; only its señas are visible (14.4).
@@ -309,7 +309,7 @@ export interface paths {
      *     Conditional: the answer's `ETag`, sent back as `If-None-Match` with the same token, `look`
      *     and `since`, gets an empty 304 while nothing at the table changed and nothing is due,
      *     without loading the game. A 304 doesn't mark the seat as seen: poll without it every few
-     *     seconds (the app does every 4 s), or the seat shows as away after 20 s.
+     *     seconds (the app does every 6 s), or the seat shows as away after 20 s.
      */
     get: operations["game_view_api_games__game_id__get"];
     put?: never;
@@ -387,7 +387,8 @@ export interface paths {
     put?: never;
     /**
      * Client-side bot: move
-     * @description A client-side bot's move, as a sim code.
+     * @description A client-side bot's move, as a sim code. `then`: the tokens of the host's other
+     *     client-side bots; when the turn passes to one of them, `next` has its state.
      */
     post: operations["bot_act_api_games__game_id__bot_post"];
     delete?: never;
@@ -607,6 +608,11 @@ export interface components {
     BotMove: {
       /** Action */
       action: number;
+      /**
+       * Then
+       * @default []
+       */
+      then?: string[];
     };
     /** BotPreset */
     BotPreset: {
@@ -704,6 +710,7 @@ export interface components {
        * @default []
        */
       seen: number[][];
+      next: components["schemas"]["BotState"] | null;
     };
     /**
      * Canto

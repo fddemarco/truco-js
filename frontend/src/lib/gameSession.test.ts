@@ -80,18 +80,36 @@ describe("TableSession.show", () => {
 });
 
 describe("TableSession transport", () => {
-  it("polls every second, and not while hidden", async () => {
+  it("polls every POLL_MS, and not while hidden", async () => {
     vi.useFakeTimers();
     GET.mockResolvedValue(ok(view()));
     const game = new TableSession("g1", () => {});
     const stop = game.start();
     await vi.advanceTimersByTimeAsync(POLL_MS * 3);
-    expect(GET).toHaveBeenCalledTimes(4); // on start, then each second
+    expect(GET).toHaveBeenCalledTimes(4); // on start, then each POLL_MS
     Object.defineProperty(document, "hidden", { value: true, configurable: true });
     await vi.advanceTimersByTimeAsync(POLL_MS * 3);
     expect(GET).toHaveBeenCalledTimes(4);
     Object.defineProperty(document, "hidden", { value: false, configurable: true });
     stop();
+  });
+
+  it("counts the next poll from the server's last answer, a move's included", async () => {
+    vi.useFakeTimers();
+    saveToken("g1", 0, "t");
+    GET.mockResolvedValue(ok(view()));
+    POST.mockResolvedValue(ok(view({ version: 2 })));
+    const game = new TableSession("g1", () => {});
+    const stop = game.start();
+    await vi.advanceTimersByTimeAsync(POLL_MS - 100);
+    await game.act({ kind: "quiero" } as Parameters<typeof game.act>[0]);
+    await vi.advanceTimersByTimeAsync(POLL_MS - 100);
+    expect(GET).toHaveBeenCalledTimes(1); // the move's answer was the table: no poll yet
+    await vi.advanceTimersByTimeAsync(100);
+    expect(GET).toHaveBeenCalledTimes(2);
+    stop();
+    await vi.advanceTimersByTimeAsync(POLL_MS * 3);
+    expect(GET).toHaveBeenCalledTimes(2);
   });
 
   it("sends one poll at a time, unless the last one seems lost", async () => {
@@ -100,7 +118,7 @@ describe("TableSession transport", () => {
     GET.mockImplementation(() => new Promise((r) => (answer = r)));
     const game = new TableSession("g1", () => {});
     const stop = game.start(); // the first look at the table goes out at once
-    await vi.advanceTimersByTimeAsync(POLL_MS * 3); // a slow answer: no polls pile up
+    await vi.advanceTimersByTimeAsync(POLL_MS * 2); // a slow answer: no polls pile up
     expect(GET).toHaveBeenCalledTimes(1);
     answer(ok(view()));
     await vi.advanceTimersByTimeAsync(POLL_MS);
@@ -112,14 +130,14 @@ describe("TableSession transport", () => {
 
   it("asks for the deal as soon as the table's wait is over, not at the next poll", async () => {
     vi.useFakeTimers();
-    const dealAt = Date.now() + 2300; // between two polls
+    const dealAt = Date.now() + POLL_MS * 2 + 300; // between two polls
     GET.mockResolvedValue(ok(view({ deal_at: dealAt })));
     const game = new TableSession("g1", () => {});
     const stop = game.start();
     await vi.advanceTimersByTimeAsync(0);
     GET.mockClear(); // the polls see the same table, still waiting
-    await vi.advanceTimersByTimeAsync(2300 + DEAL_LAG_MS);
-    // two polls (1 s, 2 s), then the deal right on time rather than at 3 s
+    await vi.advanceTimersByTimeAsync(POLL_MS * 2 + 300 + DEAL_LAG_MS);
+    // two polls, then the deal right on time rather than at the third
     expect(GET).toHaveBeenCalledTimes(3);
     stop();
   });
@@ -165,6 +183,22 @@ describe("conditional polls", () => {
     vi.advanceTimersByTime(FULL_POLL_MS);
     await game.refresh();
     expect(sentTag(1)).toBeUndefined();
+  });
+
+  it("are full often enough at an idle table for the seat to stay online", async () => {
+    vi.useFakeTimers();
+    const full: number[] = [];
+    GET.mockImplementation(async (_path, init) => {
+      if (init.params.header["If-None-Match"]) return notModified();
+      full.push(Date.now());
+      return tagged(view(), 'W/"7-a"');
+    });
+    const stop = new TableSession("g1", () => {}).start();
+    await vi.advanceTimersByTimeAsync(60_000);
+    stop();
+    const gaps = full.slice(1).map((at, i) => at - full[i]);
+    expect(gaps.length).toBeGreaterThan(8);
+    expect(Math.max(...gaps)).toBeLessThanOrEqual(6500); // ONLINE_MS, on the server, is 20 s
   });
 
   it("never go to the browser's own table", async () => {

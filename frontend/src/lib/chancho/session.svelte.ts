@@ -47,6 +47,9 @@ export const otherHandDown = (view: ChanchoView | null) =>
   !!view?.race && view.seats.some((s) => s.planted && s.seat !== view.me);
 
 export class ChanchoSession extends TableSession<ChanchoView, ChanchoBeat> {
+  /** Everyone plays at once and a race lasts 5 s (V6.3): waiting longer to see a hand go down
+   * would leave little of it. */
+  protected override readonly pollMs = 1000;
   /** When this browser first showed someone else's hand on the table (performance.now()). */
   private raceSeen: number | null = null;
   private raceAt: number | null = null; // the race it belongs to (its first hand's time)

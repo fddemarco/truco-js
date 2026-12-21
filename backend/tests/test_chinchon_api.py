@@ -26,21 +26,27 @@ def start(api: Api, seats, **options) -> tuple[str, list[str]]:
 
 
 def play_out(api: Api, game: str, tokens: list[str]) -> dict:
-    """Every human cuts when it can, else plays its first legal move, until the end."""
-    view = api.get(f"/api/games/{game}", tokens[0]).json()
+    """Every human cuts when it can, else plays its first legal move, until the end.
+
+    Requests say the last step they have (`since`), as the app's do: without it every
+    answer carries the hand so far.
+    """
+    url = f"/api/games/{game}"
+    seats = {api.get(url, t).json()["me"]: t for t in tokens}
+    view = api.get(url, tokens[0]).json()
     for _ in range(5000):
         if view["finished"]:
             return view
-        turn = view["to_act"]
-        mine = [t for t in tokens if api.get(f"/api/games/{game}", t).json()["me"] == turn]
-        if turn is None or not mine:
-            view = api.get(f"/api/games/{game}", tokens[0]).json()  # the next deal
+        since = {"since": view["step"]}
+        mine = seats.get(view["to_act"])
+        if mine is None:
+            view = api.get(url, tokens[0], since).json()  # the next deal
             continue
-        seen = api.get(f"/api/games/{game}", mine[0]).json()
+        seen = api.get(url, mine, since).json()
         moves = seen["moves"]
         move = next((m for m in moves if m["kind"] == "cortar"), moves[0])
         body = {"kind": move["kind"], "source": move["source"], "card": move["card"]}
-        res = api.post(f"/api/chinchon/{game}/play", {**body, "since": seen["step"]}, mine[0])
+        res = api.post(f"/api/chinchon/{game}/play", {**body, "since": seen["step"]}, mine)
         assert res.status_code == 200, res.json()
         view = res.json()
     pytest.fail("the partida didn't end")

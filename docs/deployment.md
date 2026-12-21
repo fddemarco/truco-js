@@ -103,7 +103,7 @@ Vercel deploys from GitHub on its own. GitHub Actions only runs the checks and h
 ```
 push to a branch / PR ─▶ Vercel preview     (no migrations)
 push to main          ─▶ Vercel production: build ─▶ alembic upgrade ─▶ live
-every PR and main     ─▶ GitHub Actions ci.yml: ruff, pyright, pytest + coverage (migrations too), svelte-check, prettier, vitest + coverage, build, `make gen-api` drift
+every PR and main     ─▶ GitHub Actions ci.yml: ruff, pyright, pytest + coverage on every core (migrations too), svelte-check, prettier, vitest + coverage, build, `make gen-api` drift
 lockfile PRs, main,   ─▶ GitHub Actions audit.yml: pip-audit (locked runtime packages), pnpm audit --prod (high and critical)
   every Monday
 ```
@@ -146,7 +146,7 @@ The free plans, not the design, decide how much the app can host. Each table is 
 | Neon free    | 100 CU-hours of compute, 5 GB of network transfer, 1 GB of storage a month       | Compute or transfer used up: the database is suspended until next month. Storage full: writes fail |
 | Vercel Hobby | 1,000,000 function calls, 4 hours of active CPU a month; non-commercial use only | The feature stops until 30 days have passed                                                        |
 
-**What a table costs.** Only online games reach the server: a game where every person plays on one device runs in the browser. Each online player polls once a second, so a full 3 v 3 table makes about 21,600 requests an hour, and Vercel's quota is about 46 such table-hours a month. Loading a table reads its pickled state, which measured 8 to 36 KB over a 3 v 3 mano. Before conditional polls, that came to roughly 0.5 GB of Neon transfer per table-hour, or about 10 table-hours a month. Now an unchanged table answers 304 after reading two small columns, and each player makes one full poll every 4 s, which cuts that transfer by roughly three quarters. Every poll still counts as a Vercel call.
+**What a table costs.** Only online games reach the server: a game where every person plays on one device runs in the browser. Each online player polls every 2 seconds, so a full 3 v 3 table of people makes about 10,800 requests an hour, and Vercel's quota is about 92 such table-hours a month. Bots played from the host's browser add between one and two requests per move, on the host's side only ([ADR 0008](adr/0008-fewer-requests-per-table.md)). Loading a table reads its pickled state, which measured 8 to 36 KB over a 3 v 3 mano. Before conditional polls, that came to roughly 0.5 GB of Neon transfer per table-hour, or about 10 table-hours a month. Now an unchanged table answers 304 after reading two small columns, and each player makes one full poll every 6 s, which cuts that transfer by more than three quarters. Every poll still counts as a Vercel call.
 
 **Protections against abuse:**
 
@@ -166,7 +166,7 @@ The free plans, not the design, decide how much the app can host. Each table is 
 | Custom rule `API rate limit`    | If Request Path **starts with** `/api/` → **Rate Limit**, Fixed Window, **60 s**, **600** requests, key **IP Address** only, action **Too Many Requests (429)** |
 | BotID                           | Not set up: its check runs only in JavaScript servers, and Hobby gets only the Basic level                                                                      |
 
-Why 600 a minute: each player's browser polls once a second (60 a minute), bots played from the host's browser call the API only on their own turn, and offline games don't call it. Six players on one Wi-Fi stay near 400 a minute, while a looping script is cut off within a minute. Don't key the rule on JA4 Digest: every copy of one browser version shares that fingerprint. Hobby allows 3 custom rules, one of them a rate limit, and 1,000,000 rate-limited requests a month ([rate limiting](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting)).
+Why 600 a minute: each player's browser polls every 2 seconds (30 a minute; once a second in chancho va), bots played from the host's browser call the API only on their own turn, and offline games don't call it. Six players on one Wi-Fi stay well under it (near 400 a minute in chancho va), while a looping script is cut off within a minute. Don't key the rule on JA4 Digest: every copy of one browser version shares that fingerprint. Hobby allows 3 custom rules, one of them a rate limit, and 1,000,000 rate-limited requests a month ([rate limiting](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting)).
 
 To check them, play an online game and open Firewall → Traffic filtered by the rule: nothing should be blocked. If players get stuck, set the rule's action, or Bot Protection, to **Log** and publish.
 
