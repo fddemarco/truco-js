@@ -35,6 +35,13 @@ def card_id(card: Card) -> int:
     return SUITS.index(card.suit) * 10 + NUMBERS.index(card.number)
 
 
+def card_of(card: int) -> Card:
+    """The card with that id (`card_id`'s inverse); ValueError outside 0-39."""
+    if not 0 <= card < len(SUITS) * len(NUMBERS):
+        raise ValueError(f"no card {card}")
+    return Card(NUMBERS[card % 10], SUITS[card // 10])
+
+
 def code(action: Action) -> int:
     """The code of a move; ValueError for one the sim doesn't have (interactive moves)."""
     if action.kind == ActionKind.PLAY:

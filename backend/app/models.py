@@ -89,6 +89,33 @@ class GameStep(SQLModel, table=True):
     state: bytes
 
 
+class TrainingGame(SQLModel, table=True):
+    """A strict pica-pica partido a player won against a client-side bot, kept as training
+    material for stronger bots (`POST /api/training/wins`). `manos` is the bot lab's golden
+    games' shape: every mano's dealer, both hands and every move as [seat, code]."""
+
+    __tablename__ = "training_game"  # pyright: ignore[reportAssignmentType] (SQLModel types it as declared_attr)
+
+    id: int | None = Field(default=None, primary_key=True)
+    game_id: str = Field(index=True, unique=True, max_length=64)
+    bot: str = Field(index=True, max_length=40)  # the rival's roster name
+    player: str = Field(default="", max_length=40)  # the winner's name at the table
+    seat: int  # the player's seat
+    target: int
+    score: list[int] = Field(sa_column=Column(JSON, nullable=False))  # final, by seat
+    manos: list[dict[str, Any]] = Field(sa_column=Column(JSON, nullable=False))
+    created_at: datetime = Field(default_factory=utcnow, index=True)
+
+
+class TrainingGameRead(SQLModel):
+    model_config = READ_CONFIG
+
+    id: int
+    game_id: str
+    bot: str
+    created_at: datetime
+
+
 class RateHit(SQLModel, table=True):
     """One request counted by app/ratelimit.py. Internal."""
 

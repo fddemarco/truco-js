@@ -226,6 +226,7 @@ Every route except `health` and `access` needs the access cookie when the server
 | `GET /api/games/{id}/bot` | `X-Seat-Token` (a client bot's) | | `BotState`: the bot's cards and every move, in the sim's integer codes |
 | `GET /api/games/{id}/sim` | `X-Seat-Token` (any seat's) | | `BotState` for the caller's own seat, in strict pica-pica, parejas and redonda (403 otherwise): what assisted mode asks the champion bot about |
 | `POST /api/games/{id}/bot` | `X-Seat-Token` (a client bot's) | `{"action": 12}` (a sim code from `legal`) | `BotState` |
+| `GET /api/games/{id}/record` | `X-Seat-Token` (any seat's) | | `TrainingRecord`: the finished partido in the sim's codes (each mano's dealer, both hands, every move), for strict pica-pica with the reglamento's canto points (403 otherwise, 400 while it runs). What the next route takes |
 
 A seat in `POST /api/games`:
 
@@ -265,6 +266,19 @@ curl -s -b $JAR $API/games/$GAME -H "X-Seat-Token: $TOKEN" | jq '{table, my_card
 | `POST /api/bots` | | Save a bot: `{"name", "settings", "character", "marker"}`. Answers 201 with a `token`, shown only once |
 | `PUT /api/bots/{id}` | `X-Bot-Token` | Change it. Only the fields sent change |
 | `DELETE /api/bots/{id}` | `X-Bot-Token` | Delete it |
+
+### Training
+
+When a player beats the champion bot one against one, the browser sends the partido here to keep it as training material for stronger bots (`frontend/src/lib/training.ts`; with no network it just isn't sent). The server replays the record with the engine before keeping it, so it only stores partidos that happened by the rules and that the player won.
+
+| Method and path | What it does |
+|---|---|
+| `POST /api/training/wins` | Keep a partido won against a bot: the body is the `TrainingRecord` from `GET /api/games/{id}/record`. Answers `{id, game_id, bot, created_at}`; the same `game_id` again answers the row already kept. 422 when there's no bot, the record doesn't replay, or the seat didn't win by that score. The rows are in the `training_game` table |
+
+```sh
+REC=$(curl -s -b $JAR $API/games/$GAME/record -H "X-Seat-Token: $TOKEN")
+curl -s -b $JAR -X POST $API/training/wins -H 'content-type: application/json' -d "$REC"
+```
 
 ### Analytics
 
