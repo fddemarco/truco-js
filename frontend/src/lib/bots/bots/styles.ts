@@ -18,7 +18,7 @@ import type { Rng } from "../sim/rng.ts";
 import { build, register, type Bot, type BotSpec, type Params } from "./bot.ts";
 import type { Observation } from "./obs.ts";
 import { envidoChance, trucoChance } from "./odds.ts";
-import { Memory } from "./rl.ts";
+import { Memory, MEMORY } from "./rl.ts";
 import { SmartBot } from "./smart.ts";
 
 /** My strongest card in hand by truco rank. */
@@ -99,7 +99,7 @@ export class MirrorBot implements Bot {
   readonly name = "mirror";
   private readonly cards = new SmartBot({ lead1: "low", lead2: "low" });
   private readonly memory = new Memory();
-  private readonly x = new Float32Array(7);
+  private readonly x = new Float32Array(MEMORY);
   reset(): void {
     this.memory.reset();
   }

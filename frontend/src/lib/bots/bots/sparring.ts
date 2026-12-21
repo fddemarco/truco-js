@@ -15,6 +15,10 @@
  *   truco tight and honest.
  * - camaleon (chameleon): changes style every few manos (maniac, cauteloso, trampero,
  *   sheriff), so a reader of the rival's past manos keeps meeting someone else.
+ * - derecho (straight): a human's style from three partidos that beat the champion (note
+ *   0067). Its envido raises are honest (real envido only with 27 or more) while its truco
+ *   bluffs: once a ronda is won it sings on most hands. The champion paid every such raise
+ *   with 21 to 27, because its pool's raisers (shover, mentiroso) bluff them.
  */
 
 import * as A from "../sim/actions.ts";
@@ -179,6 +183,47 @@ export class ShoverBot implements Bot {
   }
 }
 
+export class DerechoBot implements Bot {
+  readonly name = "derecho";
+  private readonly cards = new Int8Array(3);
+  private readonly play = new SmartBot({ lead1: "low", lead2: "low" });
+  private readonly bluff: number;
+  constructor(params: Params = {}) {
+    this.bluff = Number(params.bluff ?? 0.6);
+  }
+  act(obs: Observation, rng: Rng): number {
+    const d = obs.d;
+    const tanto = obs.myTanto();
+    const power = handPower(obs, this.cards);
+    const what = answeringWhat(obs);
+    if (what === "envido") {
+      // A plain envido is raised only with a real tanto; a raise is paid only with one.
+      // envidoCalls holds call - ENVIDO: 0 is a plain envido.
+      const raised = d.envidoLen > 0 && d.envidoCalls[d.envidoLen - 1] !== 0;
+      if (!raised && tanto >= 27) {
+        const raise = firstLegal(obs, A.REAL_ENVIDO);
+        if (raise >= 0) return raise;
+      }
+      return tanto >= (raised ? 28 : 24) ? A.QUIERO : A.NO_QUIERO;
+    }
+    if (what === "truco") {
+      if (power >= 23) {
+        const raise = firstLegal(obs, A.RETRUCO, A.VALE_CUATRO);
+        if (raise >= 0) return raise;
+      }
+      return power >= 18 ? A.QUIERO : A.NO_QUIERO;
+    }
+    if (obs.isLegal(A.ENVIDO) && (tanto >= 26 || (tanto <= 7 && rng.next() < 0.15)))
+      return A.ENVIDO;
+    const truco = firstLegal(obs, A.TRUCO, A.RETRUCO, A.VALE_CUATRO);
+    if (truco >= 0) {
+      const wonFirst = d.rondas > 0 && d.results[0] === obs.seat;
+      if (power >= 21 || (wonFirst && truco === A.TRUCO && rng.next() < this.bluff)) return truco;
+    }
+    return this.play.cardFor(obs);
+  }
+}
+
 /** The styles camaleon cycles through. */
 const PHASES = ["maniac", "cauteloso", "trampero", "sheriff"];
 
@@ -217,3 +262,4 @@ register("trampero", (params) => new TramperoBot(params));
 register("calculista", () => new CalculistaBot());
 register("shover", () => new ShoverBot());
 register("camaleon", (params) => new CamaleonBot(params));
+register("derecho", (params) => new DerechoBot(params));

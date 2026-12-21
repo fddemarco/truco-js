@@ -104,12 +104,15 @@ export function features(obs: Observation, x: Float32Array, mask: Uint8Array): v
   x[k++] = d.rondas / 3;
 }
 
-export const MEMORY = 7;
+export const MEMORY = 10;
 
 /**
  * What this rival did in the earlier manos of the partido, from one seat's own observations:
- * how often it sang truco and envido, how often it folded to my cantos, and how often a truco
- * it sang came with weak cards (its played cards' mean truco rank). A mano is committed when
+ * how often it sang truco and envido, how often it folded to my cantos, how often a truco
+ * it sang came with weak cards (its played cards' mean truco rank), and how often its envido
+ * cantos won when they were querido, raises (real or falta envido) apart: an honest raiser's
+ * win and a bluffer's don't look alike (note 0067). Nets trained before the last three
+ * inputs read only the first seven. A mano is committed when
  * the next one starts (the scores change every mano), from the last observation of it, so moves
  * after my last turn are missed. `reset` starts a partido.
  */
@@ -124,11 +127,17 @@ export class Memory {
   folds = 0;
   trucoManos = 0;
   weakTruco = 0;
+  /** Its envido cantos that were querido, and how many it won; raises apart. */
+  envidoCalled = 0;
+  envidoWon = 0;
+  raiseCalled = 0;
+  raiseWon = 0;
 
   reset(): void {
     this.key = -1;
     this.manos = this.truco = this.envido = this.myCantos = this.folds = 0;
     this.trucoManos = this.weakTruco = 0;
+    this.envidoCalled = this.envidoWon = this.raiseCalled = this.raiseWon = 0;
   }
 
   see(obs: Observation): void {
@@ -147,14 +156,26 @@ export class Memory {
     this.manos++;
     let sangTruco = false;
     let sangEnvido = false;
+    let raised = false;
     for (let i = 0; i < d.logLen; i++) {
       const who = d.log[i] >> 6;
       const a = d.log[i] & 63;
       if (who === me) {
         if (A.isTruco(a) || A.isEnvido(a)) this.myCantos++;
       } else if (A.isTruco(a)) sangTruco = true;
-      else if (A.isEnvido(a)) sangEnvido = true;
-      else if (a === A.NO_QUIERO) this.folds++;
+      else if (A.isEnvido(a)) {
+        sangEnvido = true;
+        if (a !== A.ENVIDO) raised = true;
+      } else if (a === A.NO_QUIERO) this.folds++;
+    }
+    if (sangEnvido && d.envidoDone && d.envidoAccepted) {
+      const won = d.envidoTeam === r ? 1 : 0;
+      this.envidoCalled++;
+      this.envidoWon += won;
+      if (raised) {
+        this.raiseCalled++;
+        this.raiseWon += won;
+      }
     }
     if (sangTruco) {
       this.truco++;
@@ -183,6 +204,9 @@ export class Memory {
     x[k++] = (this.weakTruco + 0.5) / (this.trucoManos + 2);
     x[k++] = this.trucoManos / 10;
     x[k++] = this.myCantos / 20;
+    x[k++] = (this.envidoWon + 1) / (this.envidoCalled + 2);
+    x[k++] = (this.raiseWon + 1) / (this.raiseCalled + 2);
+    x[k++] = Math.min(this.raiseCalled, 5) / 5;
   }
 }
 
@@ -273,6 +297,10 @@ export class RlBot implements Bot {
   private readonly p = new Float32Array(MACROS);
   /** The rival memory, when the net takes it (its inputs say so). */
   readonly memory: Memory | null;
+  /** `clutch`: never answer no quiero, nor go to the mazo, when that alone hands the rival
+   * the partido (note 0069): a refusal there loses for sure, any other answer may not. */
+  readonly clutch: boolean;
+  private readonly scratch = new Duel();
 
   constructor(params: Params = {}) {
     const hidden = Number(params.hidden ?? 32);
@@ -282,6 +310,24 @@ export class RlBot implements Bot {
       : new Net(hidden, undefined, inputs);
     this.memory = this.net.inputs > FEATURES ? new Memory() : null;
     this.greedy = Number(params.greedy ?? 1) === 1;
+    this.clutch = Number(params.clutch ?? 0) === 1;
+  }
+
+  /** Masks out no quiero and the mazo where either ends the partido for the rival. */
+  private maskLosingFolds(obs: Observation): void {
+    const r = 1 - obs.seat;
+    let others = 0;
+    for (let a = 0; a < MACROS; a++) if (this.mask[a] && a < 6) others++;
+    if (!others) return;
+    for (const [macro, action] of [
+      [6, A.NO_QUIERO],
+      [7, A.MAZO],
+    ]) {
+      if (!this.mask[macro] || !obs.isLegal(action)) continue;
+      const d = this.scratch.copyFrom(obs.d);
+      d.apply(action);
+      if (d.liveScore(r) >= d.target) this.mask[macro] = 0;
+    }
   }
 
   reset(): void {
@@ -291,6 +337,7 @@ export class RlBot implements Bot {
   /** The macro to play. */
   choose(obs: Observation, rng: Rng): number {
     features(obs, this.x, this.mask);
+    if (this.clutch) this.maskLosingFolds(obs);
     if (this.memory) {
       this.memory.see(obs);
       this.memory.write(this.x, FEATURES);

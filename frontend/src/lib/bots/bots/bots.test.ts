@@ -244,6 +244,62 @@ describe("rl memory", () => {
     expect(m.manos).toBe(0);
   });
 
+  it("count how often the rival's envido raises won when they were querido", () => {
+    const m = new Memory();
+    const obs = new Observation();
+    // Seat 1 holds 33 of tanto and raises seat 0's envido; seat 0 pays with 6 and loses.
+    const cards = [
+      c(4, "copa"),
+      c(5, "basto"),
+      c(6, "espada"),
+      c(7, "oro"),
+      c(6, "oro"),
+      c(4, "basto"),
+    ];
+    const d = deal(cards);
+    d.apply(A.ENVIDO);
+    d.apply(A.REAL_ENVIDO);
+    d.apply(A.QUIERO);
+    observe(d, 0, obs);
+    m.see(obs);
+    observe(deal(cards, 1, d.points[0], d.points[1]), 0, obs);
+    m.see(obs);
+    expect([m.envidoCalled, m.envidoWon, m.raiseCalled, m.raiseWon]).toEqual([1, 1, 1, 1]);
+    const x = new Float32Array(MEMORY);
+    m.write(x, 0);
+    expect(x[8]).toBeCloseTo(2 / 3);
+    expect(x[9]).toBeCloseTo(1 / 5);
+  });
+
+  it("with clutch, never fold when no quiero hands the rival the partido", () => {
+    // A net that always wants to fold.
+    const net = new Net(4);
+    const [, , , b2] = net.offsets;
+    net.w[b2 + 6] = 10;
+    const weights = net.toString();
+    const cards = [
+      c(4, "copa"),
+      c(5, "basto"),
+      c(6, "espada"),
+      c(7, "oro"),
+      c(2, "copa"),
+      c(4, "basto"),
+    ];
+    const d = deal(cards, 0, 23, 29); // the rival, seat 1, is at 29
+    d.apply(A.ENVIDO);
+    d.apply(A.FALTA_ENVIDO); // a no quiero gives seat 1 the envido's 2 points: the partido
+    const folds = new RlBot({ hidden: 4, weights });
+    const clutch = new RlBot({ hidden: 4, weights, clutch: 1 });
+    expect(act(folds, d)).toBe(A.NO_QUIERO);
+    expect(act(clutch, d)).not.toBe(A.NO_QUIERO);
+    expect(act(clutch, d)).not.toBe(A.MAZO);
+    // Far from the end, the same fold is allowed.
+    const early = deal(cards, 0, 10, 12);
+    early.apply(A.ENVIDO);
+    early.apply(A.FALTA_ENVIDO);
+    expect(act(clutch, early)).toBe(A.NO_QUIERO);
+  });
+
   it("read its input size from the weights, with or without memory", () => {
     const bot = new RlBot({ hidden: 4, memory: 1 });
     expect(bot.net.inputs).toBe(FEATURES + MEMORY);
@@ -289,6 +345,7 @@ describe("sparring", () => {
       { family: "calculista" },
       { family: "shover" },
       { family: "camaleon", params: { every: 1 } },
+      { family: "derecho" },
       { family: "lock", params: { base: '{"family":"maniac"}' } },
     ];
     const rng = new Rng(7);
@@ -330,6 +387,51 @@ describe("sparring", () => {
       c(7, "espada"),
     ]);
     expect(act(bluffer, weak)).toBe(A.TRUCO);
+  });
+
+  it("derecho raises an envido to real only with a big tanto, and pays a raise only with one", () => {
+    const derecho = build({ family: "derecho" });
+    const big = deal([
+      c(4, "copa"),
+      c(5, "basto"),
+      c(6, "espada"),
+      c(7, "oro"),
+      c(6, "oro"),
+      c(4, "basto"),
+    ]);
+    big.apply(A.ENVIDO); // seat 0, mano
+    expect(act(derecho, big)).toBe(A.REAL_ENVIDO); // 33
+    const small = deal([
+      c(4, "copa"),
+      c(5, "basto"),
+      c(6, "espada"),
+      c(7, "oro"),
+      c(2, "copa"),
+      c(4, "basto"),
+    ]);
+    small.apply(A.ENVIDO);
+    expect(act(derecho, small)).toBe(A.NO_QUIERO); // 7
+    // 27 against a real envido: not enough to pay a raise; 33 is.
+    const mid = deal([
+      c(4, "copa"),
+      c(5, "basto"),
+      c(6, "espada"),
+      c(7, "oro"),
+      c(12, "oro"),
+      c(4, "basto"),
+    ]);
+    mid.apply(A.REAL_ENVIDO);
+    expect(act(derecho, mid)).toBe(A.NO_QUIERO);
+    const top = deal([
+      c(4, "copa"),
+      c(5, "basto"),
+      c(6, "espada"),
+      c(7, "oro"),
+      c(6, "oro"),
+      c(4, "basto"),
+    ]);
+    top.apply(A.REAL_ENVIDO);
+    expect(act(derecho, top)).toBe(A.QUIERO);
   });
 });
 
