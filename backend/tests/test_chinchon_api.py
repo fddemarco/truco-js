@@ -67,7 +67,11 @@ def test_the_table_is_read_and_joined_like_any_game(api):
     game, (token,) = start(api, [HUMAN, bot()])
     view = api.get(f"/api/games/{game}", token).json()
     assert view["game"] == "chinchon" and view["me"] == 0 and view["started"]
-    assert len(view["my_cards"]) in (7, 8)
+    if view["phase"] == "terminada":
+        # The bot may cut on its first turn: the hand is over and counted before ours.
+        assert view["my_cards"] == [] and view["last_hand"] is not None
+    else:
+        assert len(view["my_cards"]) in (7, 8)
     spectator = api.get(f"/api/games/{game}").json()
     assert spectator["my_cards"] == [] and spectator["me"] is None
     assert api.post(f"/api/games/{game}/join", {"seat": 1}).status_code == 409
