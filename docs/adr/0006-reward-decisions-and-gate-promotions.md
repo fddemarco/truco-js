@@ -1,6 +1,6 @@
 # 0006. Bots learn from what each decision is worth, and a champion is promoted only through gates
 
-- **Status:** Accepted
+- **Status:** Accepted; its check with newly trained hunters is superseded by [0009](0009-test-champions-on-a-fixed-population.md)
 - **Date:** 2026-12-21
 - **Pull request:** #81
 

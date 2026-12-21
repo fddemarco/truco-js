@@ -11,8 +11,8 @@
  *    the one that beats the champion most. Nothing trains against them: a candidate that did
  *    beat those four and lost to nearly everyone else (note 0096).
  *
- * No exploiter is trained here: that was most of a cycle's time (ADR 0007). A hole none of the
- * bots here knows goes unseen, so one trained by hand now and then joins `EXPLOITERS`.
+ * No exploiter is trained here: that was most of a cycle's time (ADR 0009). A hole of the
+ * candidate's own goes unseen (note 0097), so an exploiter trained by hand joins `EXPLOITERS`.
  *
  * Every cycle is a note in the notebook, with its hypothesis written before the run.
  */

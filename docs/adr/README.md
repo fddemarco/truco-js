@@ -20,3 +20,4 @@ One short file per decision that is architectural: wide impact, global effect, o
 | [0004](0004-edge-rate-limit-and-bot-protection.md)   | Rate limit the API and challenge bots at Vercel's edge                   | Accepted | 2026-12-21 |
 | [0005](0005-open-the-app-without-a-password.md)      | Open the app to everyone, without a password                             | Accepted | 2026-12-21 |
 | [0006](0006-reward-decisions-and-gate-promotions.md) | Bots learn from what each decision is worth; promotions pass gates       | Accepted | 2026-12-21 |
+| [0009](0009-test-champions-on-a-fixed-population.md) | New champions are tested on a fixed population, not on new exploiters    | Accepted | 2026-12-21 |
