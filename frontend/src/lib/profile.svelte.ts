@@ -58,7 +58,7 @@ export interface Profile {
    */
   whispers: boolean;
   /**
-   * How big the played cards are on the felt: 1 is as big as the felt has room for
+   * How big the played cards are on the felt: 1 is the biggest the table draws
    * ("Grande", the default), down to 0.5 in steps of 0.05 ($lib/playedCards).
    */
   cardScale: number;

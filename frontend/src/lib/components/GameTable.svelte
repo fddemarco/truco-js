@@ -201,7 +201,7 @@
   }
   const seatSpot = (seat: number) => spot(`[data-testid="seat-${seat}"]`);
   const mazoSpot = () => spot('[data-testid="mazo"]');
-  // The played cards: as big as the felt has room for, times the profile's card size
+  // The played cards: sized from the room the felt has, times the profile's card size
   // ($lib/playedCards). Measured from the stacks' area.
   let stacksWidth = $state(0);
   // The controls over the board (the rail, the dock): the board keeps its players clear of them.
@@ -221,7 +221,7 @@
         height: stacksHeight,
         cols,
         min: (mobile ? 2 : 2.25) * rem,
-        max: (mobile ? 5.6 : 14) * rem,
+        max: (mobile ? 4.5 : 11.2) * rem,
         rem,
         // On a phone the mazo sits beside the dealer, off the cards' part of the felt.
         mazo: mobile ? 0 : mazoHeight + 0.75 * rem,
@@ -916,7 +916,7 @@
         <!-- the played cards, on the felt -->
         <div
           class="stacks relative grid min-h-0 flex-1 py-1.5"
-          style="{gridCols}; --card: {played.card}px; --shift: {played.shift}px; --dx: {STACK_DX}; --dy: {STACK_DY}"
+          style="{gridCols}; --card: {played.card}px; --shift: {played.shift}px; --air: {played.margin}px; --dx: {STACK_DX}; --dy: {STACK_DY}"
           bind:clientWidth={stacksWidth}
           bind:clientHeight={stacksHeight}
         >
@@ -924,7 +924,7 @@
         </div>
 
         <!-- the viewer's side -->
-        <div class="relative z-10 grid shrink-0 items-end pt-2.5 pb-0.5" style={gridCols}>
+        <div class="relative z-10 grid shrink-0 items-end pt-2.5 pb-1.5" style={gridCols}>
           {#each near as bottom, col (col)}
             {#if bottom === null}<div></div>{:else}
               {@const me = bottom === viewer && view.me !== null}
@@ -1077,7 +1077,7 @@
 
       <!-- the viewer's dock: the hand, what is going on, then the moves in their fixed slots -->
       <div
-        class="dock hit mt-auto flex flex-col items-center gap-1.5 px-2 pt-1 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+        class="dock hit mt-auto flex flex-col items-center gap-1.5 px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
         bind:clientHeight={hudBottom}
       >
         <!-- a spectator has no hand and no moves: they take no room at all -->
@@ -1230,7 +1230,7 @@
           <div class="relative min-h-0 px-[var(--side)] py-1">
             <div
               class="stacks relative grid size-full py-1.5"
-              style="{gridCols}; --card: {played.card}px; --shift: {played.shift}px; --dx: {STACK_DX}; --dy: {STACK_DY}"
+              style="{gridCols}; --card: {played.card}px; --shift: {played.shift}px; --air: {played.margin}px; --dx: {STACK_DX}; --dy: {STACK_DY}"
               bind:clientWidth={stacksWidth}
               bind:clientHeight={stacksHeight}
             >
@@ -1464,7 +1464,7 @@
     grid-template-rows: minmax(0, 1fr) auto;
   }
   .scene.desk {
-    --hand: clamp(3.15rem, 11.25dvh, 7.2rem);
+    --hand: clamp(3.45rem, 12.4dvh, 7.9rem);
     --side: 0%;
   }
   .scene.desk[data-cols="2"] {
@@ -1477,7 +1477,7 @@
      its middle. The felt runs under everything; only the players and cards keep clear. */
   .scene.desk .play {
     position: absolute;
-    inset: 1.5rem 2.5rem calc(var(--hud-bottom, 0px) + 0.25rem) calc(var(--hud-left, 0px) + 1.5rem);
+    inset: 1.5rem 2.5rem calc(var(--hud-bottom, 0px) + 0.5rem) calc(var(--hud-left, 0px) + 1.5rem);
     container-type: size;
     display: grid;
     place-items: center;
@@ -1491,8 +1491,8 @@
     /* Everything on the table grows with it, so a big window gets a big table rather than
        empty felt: the players, their cards, the mazo (and the played cards, playedCardSize). */
     container-type: size;
-    --seat-lg: clamp(2.8rem, 13cqh, 8rem);
-    --seat-md: clamp(2.2rem, 9.2cqh, 5.6rem);
+    --seat-lg: clamp(2.8rem, 13.5cqh, 8rem);
+    --seat-md: clamp(2.2rem, 9.6cqh, 5.6rem);
     --back-far: clamp(1.125rem, 4.4cqh, 2.7rem);
     --back-near: clamp(0.9rem, 3.5cqh, 2.25rem);
     --mazo: clamp(2rem, 8cqh, 4.5rem);
@@ -1513,7 +1513,7 @@
   .scene.phone {
     --seat-sm: clamp(2rem, 6.4dvh, 3.2rem);
     --back: clamp(0.875rem, 2.4dvh, 1.125rem);
-    --hand: clamp(2.7rem, min(21.6dvw, 9dvh), 4.725rem);
+    --hand: clamp(2.95rem, min(23.8dvw, 9.9dvh), 5.2rem);
     --mazo: clamp(1.5rem, 4dvh, 1.75rem);
     --travel: 1.75rem;
   }
@@ -1579,7 +1579,7 @@
   /* A stack spreads out on hover, straight and side by side around its centre, so every card
      played can be read. The stack itself never moves: moving it out from under the pointer
      made the hover flicker on and off. */
-  /* Played cards are --card wide (playedCardSize: as big as the felt allows, times the
+  /* Played cards are --card wide (playedCardSize: from the room the felt has, times the
      profile's card size), each --dx, --dy card widths off the one under it. Too big to fit one above the
      other, the far stack moves --shift to the left and the near one to the right. */
   .stack {
@@ -1593,6 +1593,8 @@
     display: grid;
     justify-items: center;
     min-height: 0;
+    /* The room the cards leave: as much over and under them as between them. */
+    padding-block: var(--air, 0px);
   }
   .pile > :global(*) {
     grid-area: 1 / 1;

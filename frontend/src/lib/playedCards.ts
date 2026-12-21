@@ -1,7 +1,7 @@
 /**
- * How big the played cards are on the felt. They are the biggest thing on the table: as big as
- * the felt has room for (up to a cap per device, `max`); the profile's `cardScale` makes them
- * smaller, down to half, in steps of 5%.
+ * How big the played cards are on the felt. They follow the room the felt has: most of it is
+ * theirs (`FILL`, up to a cap per device, `max`) and the rest is the margin around them; the
+ * profile's `cardScale` makes them smaller, down to half, in steps of 5%.
  *
  * Each column of the felt holds two stacks, the player across on top and the one on the
  * viewer's side below. When two stacks of the chosen size don't fit one above the other, they
@@ -48,6 +48,8 @@ const STACKED_WIDTH = 1.4;
 // with a gap between them.
 const APART_HEIGHT = 1.78;
 const APART_WIDTH = 2.85;
+/** How much of the room the cards take; the rest is air, split evenly around the stacks. */
+const FILL = 0.86;
 /** How far each stack moves off the column's centre when they sit side by side, in cards. */
 export const APART_SHIFT = 0.72;
 
@@ -67,20 +69,25 @@ export interface FeltRoom {
 }
 
 /**
- * The played cards' width in px, and how far each stack moves sideways (0 when they fit one
- * above the other). `scale` 1 is the biggest the room takes.
+ * The played cards' width in px, how far each stack moves sideways (0 when they fit one above
+ * the other), and the margin in px over the far stack and under the near one (the same as
+ * between them). `scale` 1 is the biggest the table draws.
  */
-export function playedCardSize(room: FeltRoom, scale: number): { card: number; shift: number } {
-  if (room.width <= 0 || room.height <= 0) return { card: room.min, shift: 0 };
+export function playedCardSize(
+  room: FeltRoom,
+  scale: number,
+): { card: number; shift: number; margin: number } {
+  if (room.width <= 0 || room.height <= 0) return { card: room.min, shift: 0, margin: 0 };
   // The area's own padding and a hair around the cards.
   const height = room.height - room.rem;
   const column = room.width / Math.max(1, room.cols);
   const stacked = Math.min(height / STACKED_HEIGHT, column / STACKED_WIDTH);
   const corner = room.mazo > 0 ? room.mazo + 0.5 * room.rem : 0;
   const apart = Math.min((height - corner) / APART_HEIGHT, column / APART_WIDTH);
-  const full = Math.min(room.max, Math.max(stacked, apart));
+  const full = Math.min(room.max, FILL * Math.max(stacked, apart));
   const card = Math.max(room.min, full * scale);
-  // Side by side only when that is what makes them fit.
-  const shift = card > stacked + 0.5 && apart > stacked ? APART_SHIFT * card : 0;
-  return { card, shift };
+  // Side by side when one above the other would leave them no air.
+  const aside = apart > stacked && card > FILL * stacked + 0.5;
+  const taken = aside ? APART_HEIGHT * card + corner : STACKED_HEIGHT * card;
+  return { card, shift: aside ? APART_SHIFT * card : 0, margin: Math.max(0, height - taken) / 3 };
 }

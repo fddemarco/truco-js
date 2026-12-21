@@ -120,14 +120,14 @@ Rules:
 - **Parts stay in the page.** A state (open, answering, spectator) switches a part off with
   `off()` from `$lib/view` (invisible, inert, keeps its room) or with a class. Never add or
   remove a part on demand. Only GameSettings and GameOver mount when they open.
-- **Played cards are the biggest thing on the felt.** `playedCardSize` makes them as big as
-  the felt has room for in every format (up to 14rem wide on a computer, 5.6rem on a phone),
-  times the player's card size (Ajustes > Cartas: 100% is the biggest, down to 50%). When two
-  stacks don't fit one above the other, they move apart sideways. No stack covers another or
-  the mazo.
-- **What surrounds the played cards stays small and close.** Avatars, hand backs, the hand and
-  the margins between them give their room to the played cards. Before you make one of them
-  bigger, check what it costs the cards in 3 v 3 on a phone, the tightest table.
+- **Played cards follow the felt's room.** `playedCardSize` gives them 86% of what fits in
+  every format (up to 11.2rem wide on a computer, 4.5rem on a phone), times the player's card
+  size (Ajustes > Cartas: 100% is the biggest, down to 50%). The rest is margin, the same
+  over, between and under the two stacks. When two stacks don't fit one above the other with
+  that air, they move apart sideways. No stack covers another or the mazo.
+- **The faces stay small.** They and the hand share the height with the played cards. Before
+  you make one of them bigger, check what it costs the cards in 3 v 3 on a phone, the
+  tightest table.
 - **On a phone nothing sits between a face and the played cards.** A rival's hand is beside
   their face, away from the middle, and the mazo is beside the dealer's face, toward the
   middle. On a computer the hand sits under the face and the mazo on the felt.

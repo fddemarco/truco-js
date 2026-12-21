@@ -3,17 +3,17 @@ import { cardSizeOf, parseCardScale, playedCardSize, type FeltRoom } from "./pla
 
 const rem = 16;
 // One against one on a computer: a wide felt, short for two stacks one above the other.
-const duel: FeltRoom = { width: 569, height: 308, cols: 1, min: 36, max: 224, rem, mazo: 80 };
+const duel: FeltRoom = { width: 569, height: 308, cols: 1, min: 36, max: 179, rem, mazo: 80 };
 // Three against three on a computer: narrower columns, and the mazo's corner in the height.
-const redonda: FeltRoom = { width: 967, height: 271, cols: 3, min: 36, max: 224, rem, mazo: 80 };
+const redonda: FeltRoom = { width: 967, height: 271, cols: 3, min: 36, max: 179, rem, mazo: 80 };
 // Three against three on a phone: columns too narrow for two stacks side by side, no mazo.
-const phone: FeltRoom = { width: 390, height: 278, cols: 3, min: 32, max: 90, rem, mazo: 0 };
+const phone: FeltRoom = { width: 390, height: 278, cols: 3, min: 32, max: 72, rem, mazo: 0 };
 
 describe("played card size", () => {
   it("moves the stacks apart sideways when that makes room for bigger cards", () => {
     const { card, shift } = playedCardSize(duel, 1);
-    // one stack and the mazo in the height: (308 - 16 - 80 - 8) / 1.78
-    expect(card).toBeCloseTo(204 / 1.78);
+    // 86% of what fits, one stack and the mazo in the height: (308 - 16 - 80 - 8) / 1.78
+    expect(card).toBeCloseTo((0.86 * 204) / 1.78);
     expect(shift).toBeCloseTo(0.72 * card);
   });
 
@@ -27,12 +27,20 @@ describe("played card size", () => {
 
   it("keeps the stacks one above the other on narrow columns", () => {
     const { card, shift } = playedCardSize(phone, 1);
-    expect(card).toBeCloseTo((278 - 16) / 3.45);
+    expect(card).toBeCloseTo((0.86 * (278 - 16)) / 3.45);
     expect(shift).toBe(0);
   });
 
   it("stops at the device's biggest card", () => {
-    expect(playedCardSize({ ...phone, height: 600 }, 1).card).toBe(90);
+    expect(playedCardSize({ ...phone, height: 600 }, 1).card).toBe(72);
+  });
+
+  it("leaves the same margin over, between and under the stacks", () => {
+    const { card, margin } = playedCardSize(phone, 1);
+    expect(margin).toBeGreaterThan(0);
+    expect(3 * margin + 3.45 * card).toBeCloseTo(278 - 16);
+    const apart = playedCardSize(duel, 1);
+    expect(3 * apart.margin + 1.78 * apart.card + 80 + 8).toBeCloseTo(308 - 16);
   });
 
   it("shrinks by the player's scale, one above the other again once they fit", () => {
@@ -44,7 +52,11 @@ describe("played card size", () => {
 
   it("never goes under the smallest card, nor before the felt is measured", () => {
     expect(playedCardSize({ ...phone, height: 60 }, 1).card).toBe(32);
-    expect(playedCardSize({ ...redonda, width: 0, height: 0 }, 1)).toEqual({ card: 36, shift: 0 });
+    expect(playedCardSize({ ...redonda, width: 0, height: 0 }, 1)).toEqual({
+      card: 36,
+      shift: 0,
+      margin: 0,
+    });
   });
 });
 
