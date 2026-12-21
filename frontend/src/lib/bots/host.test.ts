@@ -108,7 +108,7 @@ describe("host bots", () => {
   });
 
   it("offer the champion at four levels, rated and strongest first", () => {
-    const levels = ROSTER.filter((b) => b.key.startsWith("rl-derecho-2-clutch"));
+    const levels = ROSTER.filter((b) => b.key.startsWith("rl-faltero-clutch"));
     expect(levels).toHaveLength(4);
     expect(levels.map((b) => b.elo)).toEqual([...levels.map((b) => b.elo)].sort((a, b) => b - a));
     expect(new Set(levels.map((b) => b.tier)).size).toBeGreaterThan(1);
@@ -116,7 +116,7 @@ describe("host bots", () => {
 
   it("keep a retired champion's games playing with the bot that replaced it", () => {
     expect(ratedBot("rl-maniac2-mem")?.key).toBe(CHAMPION.key);
-    expect(ratedBot("rl-maniac2-mem~25")?.key).toBe("rl-derecho-2-clutch~25");
+    expect(ratedBot("rl-maniac2-mem~25")?.key).toBe("rl-faltero-clutch~25");
     expect(ratedBot("nobody")).toBeUndefined();
   });
 

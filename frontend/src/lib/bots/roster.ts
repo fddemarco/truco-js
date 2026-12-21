@@ -14,25 +14,25 @@ export type Label = { es: string; en: string };
 /** Which rated bots the table offers, with a label and the marker it wears (its picture). */
 export const PICKS: { key: string; marker: Marker; label: Label; level?: Label }[] = [
   {
-    key: "rl-derecho-2-clutch",
+    key: "rl-faltero-clutch",
     marker: "corona",
     label: { es: "Campeón", en: "Champion" },
     level: { es: "experto", en: "expert" },
   },
   {
-    key: "rl-derecho-2-clutch~10",
+    key: "rl-faltero-clutch~10",
     marker: "corona",
     label: { es: "Campeón", en: "Champion" },
     level: { es: "difícil", en: "hard" },
   },
   {
-    key: "rl-derecho-2-clutch~25",
+    key: "rl-faltero-clutch~25",
     marker: "corona",
     label: { es: "Campeón", en: "Champion" },
     level: { es: "medio", en: "medium" },
   },
   {
-    key: "rl-derecho-2-clutch~50",
+    key: "rl-faltero-clutch~50",
     marker: "corona",
     label: { es: "Campeón", en: "Champion" },
     level: { es: "fácil", en: "easy" },
@@ -76,10 +76,14 @@ export const CHAMPION: RatedBot = ROSTER[0];
 /** Former champions' keys, each to the bot that took its place at the table, so a game a
  * browser hosted against one keeps playing after a promotion. */
 const RETIRED: Record<string, string> = {
-  "rl-maniac2-mem": "rl-derecho-2-clutch",
-  "rl-maniac2-mem~10": "rl-derecho-2-clutch~10",
-  "rl-maniac2-mem~25": "rl-derecho-2-clutch~25",
-  "rl-maniac2-mem~50": "rl-derecho-2-clutch~50",
+  "rl-derecho-2-clutch": "rl-faltero-clutch",
+  "rl-derecho-2-clutch~10": "rl-faltero-clutch~10",
+  "rl-derecho-2-clutch~25": "rl-faltero-clutch~25",
+  "rl-derecho-2-clutch~50": "rl-faltero-clutch~50",
+  "rl-maniac2-mem": "rl-faltero-clutch",
+  "rl-maniac2-mem~10": "rl-faltero-clutch~10",
+  "rl-maniac2-mem~25": "rl-faltero-clutch~25",
+  "rl-maniac2-mem~50": "rl-faltero-clutch~50",
 };
 
 /** The rated bot a seat's `client_bot` names, a retired champion's key included. */
