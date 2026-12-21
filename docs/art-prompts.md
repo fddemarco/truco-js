@@ -1,6 +1,6 @@
 # Art prompts: avatars, señas and cards
 
-The table art is raster images made with an image model from the prompts below. Cabulera, the seventh avatar, has only her base painted: her señas are SVG layers drawn over it by `tools/art/senas.py` (§1.5), which works for any avatar. Source art lives in `assets/` at the repo root, which is gitignored. Only the imported WebPs in `frontend/static/` are committed.
+The table art is raster images made with an image model from the prompts below. Cabulera, the seventh avatar, has only her base painted: her señas are SVG layers drawn over it by `tools/art/senas.py` (§1.5), which works for any avatar. Source art lives in `assets/` at the repo root and is committed with the imported WebPs in `frontend/static/`; only work files (`assets/work/`) are gitignored. Each seña SVG from `tools/art/senas.py` embeds its painted base, so an avatar made that way is about 6 MB of SVG.
 
 ## Workflow
 
