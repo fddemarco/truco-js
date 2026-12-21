@@ -2,9 +2,9 @@
 parity tests (`frontend/src/lib/escoba/sim/`, `frontend/src/lib/chinchon/sim/`).
 
 Like `golden_games.py` for truco: the Python engine is the spec. Every shuffle is recorded as
-the deck it left (the TS port deals from it), then every move with the legal moves before it (chinchón's cuts),
-and each hand's count, so the TS tests replay the games and must agree on all of it. Moves mix
-uniform random legal moves and the server bots at every level.
+the deck it left (the TS port deals from it), then every move with the legal moves before it
+(chinchón's: the cuts), and each hand's count, so the TS tests replay the games and must agree
+on all of it. Moves mix uniform random legal moves and the server bots at every level.
 
 Card ids: escoba, suit x 10 + number index (the truco sim's ids: espada, basto, oro, copa;
 1-7, 10-12); chinchón, suit x 12 + number - 1, and 48, 49 for the comodines.
@@ -97,9 +97,7 @@ def record_escoba(seed: int) -> dict:
                 "dealer": hand.dealer,
                 "deck": deck,
                 "steps": steps,
-                "count": [
-                    [c.cartas, c.oros, c.siete, c.setenta, c.escobas] for c in hand.result
-                ],
+                "count": [[c.cartas, c.oros, c.siete, c.setenta, c.escobas] for c in hand.result],
                 "score": list(partida.score),
             }
         )
