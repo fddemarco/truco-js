@@ -24,6 +24,8 @@
 // Sources may be SVG or any raster sharp reads (png, jpg, webp); SVG is preferred when both
 // exist. assets/ (repo root) is gitignored.
 // Without --partial the script refuses to write anything unless every expected file is there.
+// --dry-run reports what is missing or misnamed and writes nothing (CI runs it through
+// src/lib/importArt.test.ts, so the script can't break unnoticed).
 
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync } from "node:fs";
@@ -39,6 +41,7 @@ const STATIC = join(ROOT, "static");
 const EXTS = [".svg", ".png", ".webp", ".jpg", ".jpeg"];
 const PLURAL = { espada: "espadas", basto: "bastos", oro: "oros", copa: "copas" };
 const partial = process.argv.includes("--partial");
+const dryRun = process.argv.includes("--dry-run");
 
 const SQUARE = { width: 512, height: 512, fit: "contain" };
 const CARD = { width: 400, height: 600, fit: "fill" };
@@ -159,6 +162,11 @@ const extra = [join(SRC, "avatars"), join(SRC, "cards"), join(SRC, "ui")]
 if (extra.length) {
   console.warn(`Ignoring ${extra.length} unexpected file(s) (check the names):`);
   for (const f of extra) console.warn(`  assets/${f}`);
+}
+if (dryRun) {
+  const ready = found.filter((e) => e.path).length;
+  console.log(`dry run: ${ready} of ${expected.length} image(s) have a source; nothing written`);
+  process.exit(0);
 }
 if (missing.length) {
   console.warn(`Missing ${missing.length} of ${expected.length} image(s):`);

@@ -3,7 +3,8 @@
  * Card names are game terms, so they stay in Spanish in every locale.
  */
 
-import { artUrl } from "$lib/art";
+// Relative, not $lib: plain Node (`pnpm import-art`) imports this module.
+import { artUrl } from "./art.ts";
 export type Suit = "espada" | "basto" | "oro" | "copa";
 
 export const SUITS: Suit[] = ["espada", "basto", "oro", "copa"];

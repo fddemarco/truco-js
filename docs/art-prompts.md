@@ -26,7 +26,7 @@ The table art is raster images made with an image model from the prompts below. 
 
 **Cards.** Save them as `assets/cards/<name>.svg` (names in §2.5); they need no processing.
 
-Then run `cd frontend && pnpm import-art`. It lists missing or misnamed files and writes nothing until the set is complete; `--partial` imports what is there. Avatar variants are not trimmed, because they share the frame. Check the result in the app (`make dev`) and commit `frontend/static/avatars/` and `frontend/static/cards/`.
+Then run `cd frontend && pnpm import-art`. It lists missing or misnamed files and writes nothing until the set is complete; `--partial` imports what is there, and `--dry-run` only reports what is missing or misnamed. Avatar variants are not trimmed, because they share the frame. Check the result in the app (`make dev`) and commit `frontend/static/avatars/` and `frontend/static/cards/`.
 
 ### Review bar (avatars)
 
