@@ -1,6 +1,6 @@
 {
   "rl-derecho-2-clutch": {
-    "elo": 1616,
+    "elo": 1597,
     "tier": "high",
     "spec": {
       "family": "rl",
@@ -12,8 +12,8 @@
     }
   },
   "rl-derecho-2-clutch~10": {
-    "elo": 1455,
-    "tier": "high",
+    "elo": 1442,
+    "tier": "medium",
     "spec": {
       "family": "noisy",
       "params": {
@@ -23,7 +23,7 @@
     }
   },
   "rl-derecho-2-clutch~25": {
-    "elo": 1306,
+    "elo": 1298,
     "tier": "medium",
     "spec": {
       "family": "noisy",
@@ -34,7 +34,7 @@
     }
   },
   "rl-derecho-2-clutch~50": {
-    "elo": 1143,
+    "elo": 1141,
     "tier": "low",
     "spec": {
       "family": "noisy",
@@ -45,7 +45,7 @@
     }
   },
   "odds2-pool-1": {
-    "elo": 1510,
+    "elo": 1489,
     "tier": "high",
     "spec": {
       "family": "odds",
@@ -66,21 +66,60 @@
     }
   },
   "scorekeeper": {
-    "elo": 1436,
+    "elo": 1421,
     "tier": "medium",
     "spec": {
       "family": "scorekeeper"
     }
   },
+  "remador": {
+    "elo": 1409,
+    "tier": "medium",
+    "spec": {
+      "family": "caracter",
+      "params": {
+        "risk": 1,
+        "greed": 0.3,
+        "trap": 0.1,
+        "bluff": 0.06
+      }
+    }
+  },
+  "codicioso": {
+    "elo": 1399,
+    "tier": "medium",
+    "spec": {
+      "family": "caracter",
+      "params": {
+        "risk": 0.3,
+        "greed": 1,
+        "trap": 0,
+        "bluff": 0.05
+      }
+    }
+  },
+  "zorro": {
+    "elo": 1414,
+    "tier": "medium",
+    "spec": {
+      "family": "caracter",
+      "params": {
+        "risk": 0.6,
+        "greed": 0.6,
+        "trap": 0.7,
+        "bluff": 0.15
+      }
+    }
+  },
   "mirror": {
-    "elo": 1420,
+    "elo": 1407,
     "tier": "medium",
     "spec": {
       "family": "mirror"
     }
   },
   "sheriff": {
-    "elo": 1312,
+    "elo": 1300,
     "tier": "medium",
     "spec": {
       "family": "threshold",
@@ -94,7 +133,7 @@
     }
   },
   "mentiroso": {
-    "elo": 1289,
+    "elo": 1278,
     "tier": "medium",
     "spec": {
       "family": "threshold",
@@ -111,14 +150,14 @@
     }
   },
   "maniac": {
-    "elo": 1158,
+    "elo": 1155,
     "tier": "low",
     "spec": {
       "family": "maniac"
     }
   },
   "envidioso": {
-    "elo": 1177,
+    "elo": 1162,
     "tier": "low",
     "spec": {
       "family": "threshold",

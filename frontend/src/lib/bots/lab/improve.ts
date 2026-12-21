@@ -119,8 +119,14 @@ export async function cycle(
 ): Promise<Cycle> {
   const pool = [...o.pool, ...hunters].filter((b) => nameOf(b) !== nameOf(champion));
   const fast = pool.filter((b) => !o.slow.includes(nameOf(b)));
-  const W = partidoChances(champion, o.chanceManos, o.seed);
-  const leaks = findLeaks(champion, fast, W, { manos: o.leakManos, seed: o.seed + 1 });
+  // The chances against each rival: a favourite shouldn't bet like an equal.
+  const versus = pool.map((b) => partidoChances(champion, o.chanceManos, o.seed, b));
+  const leaks = findLeaks(
+    champion,
+    fast,
+    fast.map((b) => versus[pool.indexOf(b)]),
+    { manos: o.leakManos, seed: o.seed + 1 },
+  );
   const costly = leaks.leaks.filter((l) => l.loss > 0).slice(0, o.focus);
   log(`leaks: ${costly.length} situations to focus on`);
 
@@ -133,7 +139,8 @@ export async function cycle(
     replayShare: 0.5,
     focus: new Set(costly.map((l) => l.key)),
   });
-  t.W = W;
+  t.W = partidoChances(champion, o.chanceManos, o.seed);
+  t.poolW = versus;
   for (let u = 1; u <= o.updates; u++) {
     t.update();
     if (u % 100 === 0) log(`trained ${u} of ${o.updates} updates`);

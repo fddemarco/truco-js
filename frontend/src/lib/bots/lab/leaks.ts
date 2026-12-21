@@ -80,10 +80,11 @@ function describe(d: Duel, me: number, tanto: number): string {
     .join("; ");
 }
 
+/** `chances[i]` is the bot's chance of the partido against `pool[i]`. */
 export function findLeaks(
   spec: BotSpec,
   pool: BotSpec[],
-  W: Float64Array,
+  chances: Float64Array[],
   o: { manos: number; seed: number; minSeen?: number },
 ): Leaks {
   const rng = new Rng(o.seed);
@@ -100,7 +101,9 @@ export function findLeaks(
   let manos = 0;
   for (let g = 0; manos < o.manos; g++) {
     const me = g & 1;
-    const rival = rivals[(g >> 1) % rivals.length];
+    const against = (g >> 1) % rivals.length;
+    const rival = rivals[against];
+    const W = chances[against];
     const seats: Bot[] = me ? [rival, bot] : [bot, rival];
     for (const b of seats) b.reset?.();
     const p = new Partido(30, rng.int(2));

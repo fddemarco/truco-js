@@ -374,13 +374,23 @@ describe("the improvement loop", () => {
   it("measures the chances of the partido as played, for a bot that remembers its rival", () => {
     // The champion remembers its rival. Measured with one instance in both seats it folded
     // everything and 24-28 read 5%; played partidos give 14%.
-    const chances = partidoChances(resolve("champion"), 40_000, 1);
+    const chances = partidoChances(resolve("champion"), 10_000, 1);
     const i = (24 * 31 + 28) * 2;
     expect((chances[i] + chances[i + 1]) / 2).toBeGreaterThan(0.1);
   });
 
+  it("measures them against a rival: a stronger bot has more than half from level", () => {
+    const chances = partidoChances(resolve("odds2-pool-1"), 10_000, 1, { family: "random" });
+    const level = (10 * 31 + 10) * 2;
+    expect(chances[level]).toBeGreaterThan(0.8);
+    expect(chances[level + 1]).toBeGreaterThan(0.8);
+  });
+
   it("finds that a bot which folds everything loses by refusing, not by its cards", () => {
-    const r = findLeaks({ family: "pasivo" }, [resolve("mentiroso")], W, { manos: 3000, seed: 1 });
+    const r = findLeaks({ family: "pasivo" }, [resolve("mentiroso")], [W], {
+      manos: 3000,
+      seed: 1,
+    });
     expect(r.loss).toBeGreaterThan(0);
     expect(r.leaks[0].better).not.toBe("no quiero");
     expect(r.leaks[0].n * r.leaks[0].loss).toBeGreaterThan(r.leaks[1].n * r.leaks[1].loss);

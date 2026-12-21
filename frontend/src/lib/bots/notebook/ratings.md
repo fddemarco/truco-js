@@ -1,50 +1,54 @@
 # Bot ratings
 
-Elo from a round robin of 29 bots: 500 duplicate partido pairs per matchup (partidos to 30), seed 1, 393 s. Anchored on random = 1000; tiers: low below 1200, medium below 1450, high from 1450. Rebuild with `pnpm lab elo`.
+Elo from a round robin of 33 bots: 500 duplicate partido pairs per matchup (partidos to 30), seed 1, 479 s. Anchored on random = 1000; tiers: low below 1200, medium below 1450, high from 1450. Rebuild with `pnpm lab elo`.
 
 | #   | Bot                    | Elo  | +/- | Tier   | Partidos | Won   |
 | --- | ---------------------- | ---- | --- | ------ | -------- | ----- |
-| 1   | rl-derecho-2-clutch    | 1616 | 6   | high   | 27,300   | 81.4% |
-| 2   | rl-maniac2-mem         | 1599 | 6   | high   | 27,300   | 80.0% |
-| 3   | rl-partido-nomem       | 1582 | 5   | high   | 27,300   | 78.5% |
-| 4   | pimc-cards             | 1562 | 9   | high   | 8,400    | 76.1% |
-| 5   | rl-a2c-ft              | 1560 | 5   | high   | 27,300   | 76.5% |
-| 6   | odds2-pool-1           | 1510 | 5   | high   | 27,300   | 71.6% |
-| 7   | odds-tuned-1           | 1496 | 5   | high   | 27,300   | 70.1% |
-| 8   | smart-tuned-1          | 1481 | 5   | high   | 27,300   | 68.6% |
-| 9   | rl-derecho-2-clutch~10 | 1455 | 5   | high   | 27,300   | 65.7% |
-| 10  | threshold-tuned-1      | 1449 | 5   | medium | 27,300   | 65.1% |
-| 11  | scorekeeper            | 1436 | 5   | medium | 27,300   | 63.6% |
-| 12  | mirror                 | 1420 | 5   | medium | 27,300   | 61.9% |
-| 13  | derecho                | 1372 | 5   | medium | 27,300   | 56.4% |
-| 14  | trampero               | 1326 | 5   | medium | 27,300   | 51.2% |
-| 15  | sheriff                | 1312 | 5   | medium | 27,300   | 49.5% |
-| 16  | rl-derecho-2-clutch~25 | 1306 | 5   | medium | 27,300   | 48.8% |
-| 17  | mentiroso              | 1289 | 5   | medium | 27,300   | 46.9% |
-| 18  | shover                 | 1256 | 5   | medium | 27,300   | 43.2% |
-| 19  | caller                 | 1253 | 5   | medium | 27,300   | 42.9% |
-| 20  | calculista             | 1244 | 5   | medium | 27,300   | 41.9% |
-| 21  | ahorrativo             | 1230 | 5   | medium | 27,300   | 40.3% |
-| 22  | envidioso              | 1177 | 5   | low    | 27,300   | 34.8% |
-| 23  | maniac                 | 1158 | 5   | low    | 27,300   | 32.9% |
-| 24  | camaleon               | 1155 | 5   | low    | 27,300   | 32.7% |
-| 25  | rl-derecho-2-clutch~50 | 1143 | 5   | low    | 27,300   | 31.5% |
-| 26  | prolijo                | 1142 | 5   | low    | 27,300   | 31.4% |
-| 27  | random                 | 1000 | 6   | low    | 27,300   | 20.0% |
-| 28  | cauteloso              | 411  | 17  | low    | 27,300   | 2.8%  |
-| 29  | pasivo                 | 336  | 18  | low    | 27,300   | 1.8%  |
+| 1   | rl-derecho-2-clutch    | 1597 | 5   | high   | 31,300   | 80.3% |
+| 2   | rl-maniac2-mem         | 1579 | 5   | high   | 31,300   | 78.8% |
+| 3   | rl-partido-nomem       | 1564 | 5   | high   | 31,300   | 77.4% |
+| 4   | rl-a2c-ft              | 1551 | 5   | high   | 31,300   | 76.1% |
+| 5   | pimc-cards             | 1543 | 9   | high   | 9,600    | 74.9% |
+| 6   | odds2-pool-1           | 1489 | 5   | high   | 31,300   | 69.7% |
+| 7   | odds-tuned-1           | 1475 | 4   | high   | 31,300   | 68.2% |
+| 8   | smart-tuned-1          | 1459 | 4   | high   | 31,300   | 66.4% |
+| 9   | rl-derecho-2-clutch~10 | 1442 | 4   | medium | 31,300   | 64.6% |
+| 10  | threshold-tuned-1      | 1427 | 4   | medium | 31,300   | 62.8% |
+| 11  | scorekeeper            | 1421 | 4   | medium | 31,300   | 62.2% |
+| 12  | zorro                  | 1414 | 4   | medium | 31,300   | 61.3% |
+| 13  | remador                | 1409 | 4   | medium | 31,300   | 60.7% |
+| 14  | mirror                 | 1407 | 4   | medium | 31,300   | 60.5% |
+| 15  | codicioso              | 1399 | 4   | medium | 31,300   | 59.6% |
+| 16  | derecho                | 1377 | 4   | medium | 31,300   | 56.9% |
+| 17  | calentador             | 1358 | 4   | medium | 31,300   | 54.7% |
+| 18  | trampero               | 1305 | 4   | medium | 31,300   | 48.3% |
+| 19  | sheriff                | 1300 | 4   | medium | 31,300   | 47.8% |
+| 20  | rl-derecho-2-clutch~25 | 1298 | 4   | medium | 31,300   | 47.6% |
+| 21  | mentiroso              | 1278 | 4   | medium | 31,300   | 45.2% |
+| 22  | shover                 | 1254 | 4   | medium | 31,300   | 42.5% |
+| 23  | calculista             | 1246 | 4   | medium | 31,300   | 41.5% |
+| 24  | caller                 | 1236 | 4   | medium | 31,300   | 40.4% |
+| 25  | ahorrativo             | 1230 | 4   | medium | 31,300   | 39.7% |
+| 26  | envidioso              | 1162 | 5   | low    | 31,300   | 32.6% |
+| 27  | maniac                 | 1155 | 5   | low    | 31,300   | 31.9% |
+| 28  | camaleon               | 1155 | 5   | low    | 31,300   | 31.8% |
+| 29  | rl-derecho-2-clutch~50 | 1141 | 5   | low    | 31,300   | 30.5% |
+| 30  | prolijo                | 1127 | 5   | low    | 31,300   | 29.2% |
+| 31  | random                 | 1000 | 6   | low    | 31,300   | 19.1% |
+| 32  | cauteloso              | 402  | 16  | low    | 31,300   | 2.5%  |
+| 33  | pasivo                 | 325  | 18  | low    | 31,300   | 1.5%  |
 
 ## Where Elo misses
 
-Elo's predicted win rate is off by 6.2 points on average over the 406 matchups. The worst:
+Elo's predicted win rate is off by 6.5 points on average over the 528 matchups. The worst:
 
-| Matchup                  | Elo predicts | Played |
-| ------------------------ | ------------ | ------ |
-| calculista vs envidioso  | 60%          | 14%    |
-| odds2-pool-1 vs maniac   | 88%          | 51%    |
-| trampero vs caller       | 60%          | 25%    |
-| maniac vs prolijo        | 52%          | 20%    |
-| derecho vs shover        | 66%          | 35%    |
-| derecho vs trampero      | 56%          | 87%    |
-| odds2-pool-1 vs trampero | 74%          | 44%    |
-| camaleon vs prolijo      | 52%          | 23%    |
+| Matchup                 | Elo predicts | Played |
+| ----------------------- | ------------ | ------ |
+| calculista vs envidioso | 62%          | 14%    |
+| odds2-pool-1 vs maniac  | 87%          | 51%    |
+| trampero vs caller      | 60%          | 25%    |
+| maniac vs prolijo       | 54%          | 20%    |
+| calentador vs mentiroso | 61%          | 29%    |
+| calentador vs shover    | 64%          | 32%    |
+| derecho vs shover       | 67%          | 35%    |
+| camaleon vs prolijo     | 54%          | 23%    |

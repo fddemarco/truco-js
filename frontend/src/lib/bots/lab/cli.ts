@@ -7,7 +7,7 @@
  *   tune <space> [--pool a,b,...] [--units 1000] [--population 24] [--generations 8] [--validate 3]
  *        [--hypothesis "..."]                    tune a space file, then replay the best on a fresh seed
  *   rl [--iterations 10] [--updates 50] [--batch 4000] [--hidden 32] [--lr 0.003]
- *      [--reward points|partido] [--ema 0.99] [--partidos 1 --random-start 0.5 --credit 0.5 --situations 18 --scramble 0.5 --replay 4 --replay-share 0.5] [--eval-every 5] [--memory 1 --recent 1] [--pfsp 2] [--magnet 0.5] [--nash 1 --nash-from ratings] [--gate odds2-pool-1] [--init <rl bot>] [--slug rl] [--hypothesis "..."]
+ *      [--reward points|partido] [--ema 0.99] [--partidos 1 --random-start 0.5 --credit 0.5 --versus 1 --situations 18 --scramble 0.5 --replay 4 --replay-share 0.5] [--eval-every 5] [--memory 1 --recent 1] [--pfsp 2] [--magnet 0.5] [--nash 1 --nash-from ratings] [--gate odds2-pool-1] [--init <rl bot>] [--slug rl] [--hypothesis "..."]
  *                                                  self-play RL; each iteration is gated by an eval
  *   es --init <rl bot> [--generations 20] [--pairs 16] [--sigma 0.02] [--lr 0.01] [--units 60]
  *      [--gate champion] [--slug es] [--hypothesis "..."]
@@ -254,6 +254,9 @@ async function rlCommand(f: Record<string, string>): Promise<void> {
   );
   if (f.reward === "partido" || f.credit !== undefined || f.replay)
     trainer.W = partidoChances(gate, 400_000, 99);
+  // Against each rival, not against itself: `--versus 1`.
+  if (trainer.W && f.versus === "1")
+    trainer.poolW = pool.map((b) => partidoChances(gate, 60_000, 99, b));
   if (f.nash === "1") {
     // Opponents by the Nash mixture of the round robin (ratings.json), with a floor so every
     // pool bot still shows up.
@@ -331,8 +334,8 @@ function leaksCommand(pos: string[], f: Record<string, string>): void {
   const pool = (f.pool ? f.pool.split(",").map(resolve) : defaultPool()).filter(
     (b) => nameOf(b) !== nameOf(bot) && !SLOW.includes(nameOf(b)),
   );
-  const W = partidoChances(resolve(f.chances ?? "champion"), 400_000, 99);
-  const r = findLeaks(bot, pool, W, {
+  const chances = pool.map((b) => partidoChances(bot, 60_000, 99, b));
+  const r = findLeaks(bot, pool, chances, {
     manos: Number(f.manos ?? 200_000),
     seed: Number(f.seed ?? 1),
   });
@@ -368,7 +371,7 @@ async function improveCommand(f: Record<string, string>): Promise<void> {
           hunterUpdates: Number(f["hunter-updates"] ?? 450),
           batch: Number(f.batch ?? 400),
           leakManos: Number(f["leak-manos"] ?? 200_000),
-          chanceManos: 400_000,
+          chanceManos: 60_000,
           ladder: f.ladder ? f.ladder.split(",").map(Number) : [2000, 10_000],
           hunterPairs: 10_000,
           focus: Number(f.focus ?? 200),

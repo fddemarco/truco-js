@@ -91,22 +91,34 @@ export type RlOptions = {
 const BUCKET = 5;
 
 /**
- * P(seat 0 wins the partido | scores a, b, who is mano), by dynamic programming over the
- * points a mano gives each seat, measured in `spec` self-play. Each seat is its own bot (they
- * remember their rival), the partidos start at random scores and are played to the end, and the
- * points are kept per pair of score buckets, since bots bet differently near the end.
- * Indexed [a * 31 + b] * 2 + (seat 0 is mano ? 0 : 1); scores at 30 are terminal.
+ * P(`spec` wins the partido against `rival` | its score a, the rival's b, who is mano), by
+ * dynamic programming over the points a mano gives each, measured in partidos between them from
+ * random scores. The rival matters: from 10-10 a much stronger bot wins far more than half, so a
+ * fair bet on the whole partido costs it, and equal chances would teach it to take that bet.
+ * Without a rival it is self-play, and the table is symmetric. Each seat is its own bot (they
+ * remember their rival), and the points are kept per pair of score buckets, since bots bet
+ * differently near the end.
+ * Indexed [a * 31 + b] * 2 + (`spec` is mano ? 0 : 1); scores at 30 are terminal.
  */
-export function partidoChances(spec: BotSpec, manos: number, seed: number): Float64Array {
+export function partidoChances(
+  spec: BotSpec,
+  manos: number,
+  seed: number,
+  rival?: BotSpec,
+): Float64Array {
   const rng = new Rng(seed);
-  const seats = [build(spec), build(spec)];
+  const seats = [build(spec), build(rival ?? spec)];
   const obs = new Observation();
   const cells = Math.ceil(30 / BUCKET);
-  // Per (mano's bucket, pie's bucket), how often each pair of points came; and over all.
-  const counts = Array.from({ length: cells * cells }, () => new Map<number, number>());
-  const all = new Map<number, number>();
-  const cell = (mano: number, pie: number) =>
-    Math.floor(mano / BUCKET) * cells + Math.floor(pie / BUCKET);
+  type Counts = Map<number, number>;
+  const add = (to: Counts, key: number) => to.set(key, (to.get(key) ?? 0) + 1);
+  // By who is mano (0: spec) and the pair of buckets, how often each pair of points came; and
+  // over every score, for a pair never seen.
+  const counts: Counts[][] = [0, 1].map(() =>
+    Array.from({ length: cells * cells }, () => new Map()),
+  );
+  const all: Counts[] = [new Map(), new Map()];
+  const cell = (a: number, b: number) => Math.floor(a / BUCKET) * cells + Math.floor(b / BUCKET);
   for (let played = 0, g = 0; played < manos; g++) {
     const p = new Partido(30, g & 1);
     p.score[0] = rng.int(30);
@@ -114,21 +126,26 @@ export function partidoChances(spec: BotSpec, manos: number, seed: number): Floa
     for (const bot of seats) bot.reset?.();
     while (!p.finished) {
       const d = p.deal(rng);
-      const at = counts[cell(p.score[d.mano], p.score[1 - d.mano])];
       while (!d.finished) d.apply(seats[d.toAct].act(observe(d, d.toAct, obs), rng));
-      const key = Math.min(d.points[d.mano], 30) * 31 + Math.min(d.points[1 - d.mano], 30);
-      at.set(key, (at.get(key) ?? 0) + 1);
-      all.set(key, (all.get(key) ?? 0) + 1);
+      // In self-play every mano counts from both seats.
+      for (const me of rival ? [0] : [0, 1]) {
+        const key = Math.min(d.points[me], 30) * 31 + Math.min(d.points[1 - me], 30);
+        const m = d.mano === me ? 0 : 1;
+        add(counts[m][cell(p.score[me], p.score[1 - me])], key);
+        add(all[m], key);
+      }
       p.close();
       played++;
     }
   }
-  const dists = counts.map((own) => {
-    const from = own.size ? own : all;
-    let n = 0;
-    for (const c of from.values()) n += c;
-    return [...from].map(([k, c]) => [Math.floor(k / 31), k % 31, c / n]);
-  });
+  const dists = counts.map((byCell, m) =>
+    byCell.map((own) => {
+      const from = own.size ? own : all[m];
+      let n = 0;
+      for (const c of from.values()) n += c;
+      return [...from].map(([k, c]) => [Math.floor(k / 31), k % 31, c / n]);
+    }),
+  );
   const W = new Float64Array(31 * 31 * 2);
   for (let sum = 60; sum >= 0; sum--) {
     for (let a = Math.min(30, sum); a >= 0 && sum - a <= 30; a--) {
@@ -141,12 +158,9 @@ export function partidoChances(spec: BotSpec, manos: number, seed: number): Floa
         else if (b >= 30) W[i] = 0;
         else {
           let w = 0;
-          // m = 0: seat 0 is mano and gets x; then the mano passes.
-          for (const [x, y, q] of dists[m === 0 ? cell(a, b) : cell(b, a)]) {
-            const a2 = Math.min(30, a + (m === 0 ? x : y));
-            const b2 = Math.min(30, b + (m === 0 ? y : x));
-            w += q * W[(a2 * 31 + b2) * 2 + (1 - m)];
-          }
+          for (const [x, y, q] of dists[m][cell(a, b)])
+            // Then the mano passes.
+            w += q * W[(Math.min(30, a + x) * 31 + Math.min(30, b + y)) * 2 + (1 - m)];
           W[i] = w;
         }
       }
@@ -202,7 +216,10 @@ export class Trainer {
   private readonly g: Float32Array;
   private t = 0;
   manos = 0;
+  /** The chance of the partido (`partidoChances`) against myself, and against each pool bot
+   * where it is known (`poolW`); the reward of a mano or a move is read from the rival's. */
   W: Float64Array | null = null;
+  poolW: Float64Array[] = [];
   private readonly avg: Float32Array;
   /** My recent win rate against each pool bot (partido mode), for `pfsp`. */
   readonly poolWins: Float64Array;
@@ -362,7 +379,14 @@ export class Trainer {
 
   /** What each legal macro is worth to `me` at the decision in `obs`: play it on the real cards,
    * then the mano out, me by the net's best move and the rival by its own policy. */
-  private replays(d: Duel, me: number, rival: Net | Bot, mem: Memory[], obs: Observation) {
+  private replays(
+    d: Duel,
+    me: number,
+    rival: Net | Bot,
+    mem: Memory[],
+    obs: Observation,
+    W: Float64Array,
+  ): Float32Array {
     const out = new Float32Array(MACROS);
     const x = new Float32Array(this.net.inputs);
     const mask = new Uint8Array(MACROS);
@@ -389,7 +413,7 @@ export class Trainer {
       }
       const mine = d.scores[me] + e.points[me];
       const theirs = d.scores[1 - me] + e.points[1 - me];
-      out[first] = chance(this.W!, mine, theirs, d.mano !== me);
+      out[first] = chance(W, mine, theirs, d.mano !== me);
     }
     // The memories last saw a replay: show them the real mano again.
     mem[me].see(obs);
@@ -417,6 +441,7 @@ export class Trainer {
     rival: Net | Bot,
     mem: Memory[],
     mine: Step[],
+    W: Float64Array | null,
     scramble = false,
   ): void {
     const scrambled = scramble;
@@ -454,7 +479,7 @@ export class Trainer {
           replayShare &&
           (this.rng.next() < replayShare || this.o.focus?.has(leakKey(d, me, obs)))
         )
-          step.q = this.replays(d, me, rival, mem, obs);
+          step.q = this.replays(d, me, rival, mem, obs, W!);
         if (choice && this.flag >= 0) this.visits.add(key);
         d.apply(action);
       } else d.apply(rival.act(obs, this.rng));
@@ -474,8 +499,7 @@ export class Trainer {
     const steps: Step[] = [];
     const mem = [new Memory(), new Memory()];
     const credit = this.o.credit ?? null;
-    const W = this.W;
-    if ((credit !== null || this.o.replay) && !W)
+    if ((credit !== null || this.o.replay) && !this.W)
       throw new Error("credit and replay need the partido chances (W)");
     let total = 0;
     for (let i = 0; i < this.o.batch; i++) {
@@ -486,6 +510,7 @@ export class Trainer {
         p.score[1] = this.rng.int(30);
       }
       const { rival, poolIndex } = this.drawRival();
+      const W = this.poolW[poolIndex] ?? this.W;
       mem[0].reset();
       mem[1].reset();
       const mine: Step[] = [];
@@ -495,7 +520,7 @@ export class Trainer {
         const d = p.deal(this.rng);
         starts.push(mine.length);
         if (W) before.push(chance(W, p.score[me], p.score[1 - me], d.mano === me));
-        this.playMano(d, me, rival, mem, mine, this.scrambles());
+        this.playMano(d, me, rival, mem, mine, W, this.scrambles());
         p.close();
       }
       const ret = p.winner === me ? 1 : -1;
@@ -514,13 +539,14 @@ export class Trainer {
   private playSituations(manos: number): { steps: Step[]; mean: number } {
     const steps: Step[] = [];
     const mem = [new Memory(), new Memory()];
-    const W = this.W;
     const credit = this.o.credit;
-    if (!W || credit === undefined) throw new Error("situations need credit and the chances (W)");
+    if (!this.W || credit === undefined)
+      throw new Error("situations need credit and the chances (W)");
     let total = 0;
     for (let i = 0; i < this.o.batch; i++) {
       const me = i & 1;
       const { rival, poolIndex } = this.drawRival();
+      const W = this.poolW[poolIndex] ?? this.W;
       mem[0].reset();
       mem[1].reset();
       const mine: Step[] = [];
@@ -537,7 +563,7 @@ export class Trainer {
         const iMano = d.mano === me;
         starts.push(mine.length);
         before.push(chance(W, p.score[me], p.score[1 - me], iMano));
-        this.playMano(d, me, rival, mem, mine, this.scrambles());
+        this.playMano(d, me, rival, mem, mine, W, this.scrambles());
         p.close();
         after.push(
           p.finished ? (p.winner === me ? 1 : 0) : chance(W, p.score[me], p.score[1 - me], !iMano),

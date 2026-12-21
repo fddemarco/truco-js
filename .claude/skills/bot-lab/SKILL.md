@@ -46,6 +46,10 @@ saved bots in `bots/`, tuning spaces in `spaces/`. The champion and the hall of 
 - **Tuning:** write `notebook/spaces/<name>.json` (see `frontend/packages/lab/src/tune.ts`), then
   `pnpm lab tune <name> --hypothesis "..."`. Only the replay on the fresh seed counts.
 
+- **RL runs itself:** `pnpm lab improve --cycles 3` does the whole loop for the RL champion (leaks,
+  training on them, fresh deals, hunters, promotion), a note per cycle. `pnpm lab leaks <bot>`
+  lists where a bot loses by choosing badly.
+
 ## 3. Ideate
 
 Sources, in order: the weakest matchups of the last notes, partidos the champion lost
