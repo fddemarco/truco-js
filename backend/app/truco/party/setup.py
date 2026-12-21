@@ -1,23 +1,6 @@
-"""What a Modo Fiesta game is set up with (no engine imports, so `GameConfig` can hold it).
+"""What a Modo Fiesta game is set up with: the game-agnostic core's (`app.party.core`), named
+here for truco's `GameConfig`. See `docs/party-mode.md`."""
 
-See `docs/party-mode.md`.
-"""
+from app.party.core import Intensity, PartySetup
 
-from dataclasses import dataclass
-from enum import StrEnum
-
-
-class Intensity(StrEnum):
-    """How much the run's modifiers may swing the partido: their powers' sum (party-mode §2.2)."""
-
-    SUAVE = "suave"
-    NORMAL = "normal"
-    CAOS = "caos"
-
-
-@dataclass(frozen=True)
-class PartySetup:
-    intensity: Intensity = Intensity.NORMAL
-    # Only these modifiers may be drawn (ids from the catalogue); None: every one that fits.
-    modifiers: tuple[str, ...] | None = None
-    seed: int | None = None  # the run's own stream: the deck and every party draw
+__all__ = ["Intensity", "PartySetup"]

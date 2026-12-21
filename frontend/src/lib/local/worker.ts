@@ -18,6 +18,7 @@ const SOURCES = import.meta.glob(
   [
     "../../../../backend/app/__init__.py",
     "../../../../backend/app/cards/*.py",
+    "../../../../backend/app/party/*.py",
     "../../../../backend/app/truco/*.py",
     "../../../../backend/app/truco/party/*.py",
     "../../../../backend/app/truco/party/modifiers/*.py",

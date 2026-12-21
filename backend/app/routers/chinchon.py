@@ -74,7 +74,12 @@ def new_game(
         table = seats(body)
         game = registry.create(
             lambda game_id: ChinchonSession(
-                game_id, rules, table, speed=body.speed, assisted=body.assisted
+                game_id,
+                rules,
+                table,
+                speed=body.speed,
+                assisted=body.assisted,
+                party=body.party.setup() if body.party else None,
             )
         )
     except registry.Full as e:

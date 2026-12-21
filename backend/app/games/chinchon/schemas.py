@@ -14,6 +14,8 @@ from app.games.table_schemas import (
     EventView,
     GameKind,
     GameSpeed,
+    PartySetupModel,
+    TablePartyView,
     TableSeatView,
     TableView,
 )
@@ -42,6 +44,8 @@ class ChinchonCreate(BaseModel):
     speed: GameSpeed = "normal"
     # Assisted: each human seat's view carries a `hint`, the move a dificil bot would make.
     assisted: bool = False
+    # Modo Fiesta (docs/party-mode.md §11): server bots only.
+    party: PartySetupModel | None = None
 
 
 class ChinchonCardIn(BaseModel):
@@ -145,6 +149,7 @@ class ChinchonView(TableView[ChinchonSeatView]):
     pozo_cards: list[CardModel] = []  # the whole pozo, its top last (thrown face up)
     # The cards each seat took from the pozo this hand and still holds (all saw them taken).
     known: list[list[CardModel]] = []
+    party: TablePartyView | None = None  # Modo Fiesta
     rebuilt: bool = False  # the pozo already became the mazo this hand
     my_cards: list[CardModel] = []
     arrangement: ArrangementView | None = None  # the viewer's hand in juegos

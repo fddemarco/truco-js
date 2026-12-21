@@ -4,11 +4,14 @@
   import PlayingCard from "$lib/components/PlayingCard.svelte";
   import ScreenButton from "$lib/components/ScreenButton.svelte";
   import { i18n, t } from "$lib/i18n.svelte";
+  import PartyReveal from "$lib/components/party/PartyReveal.svelte";
+  import TablePartyStrip from "$lib/components/party/TablePartyStrip.svelte";
   import TableMenu from "$lib/table/TableMenu.svelte";
   import rulesEn from "./rules/en.md?raw";
   import rulesEs from "./rules/es.md?raw";
   import CardFace from "./Card.svelte";
   import HandPanel from "./HandPanel.svelte";
+  import { CHINCHON_PARTY } from "./party";
   import { cardText, eventText } from "./text";
   import {
     byNumber,
@@ -145,6 +148,7 @@
   // Card width on the felt and in the hand: eight cards and the gaps between juegos fit a
   // phone's width.
   const handCard = "width: min(4.75rem, calc((100vw - 3rem) / 8.6))";
+  const seatName = (seat: number) => view.seats[seat]?.name ?? "";
 </script>
 
 <div
@@ -169,6 +173,14 @@
         </div>
       {/each}
       <span class="text-amber-100/60">{t("chinchon.handNumber", { n: view.hand_number })}</span>
+      {#if view.party}
+        <TablePartyStrip
+          party={view.party}
+          catalogue={CHINCHON_PARTY}
+          sideName={seatName}
+          nextText={(n) => t("chinchon.party.next", { n: n + 1 })}
+        />
+      {/if}
     </div>
     <ScreenButton class="rounded-full bg-black/30 p-1.5 text-amber-50 hover:bg-black/45" />
   </header>
@@ -371,6 +383,9 @@
 
   {#if showHand}
     <HandPanel {view} />
+  {/if}
+  {#if view.party}
+    <PartyReveal revealed={view.party.revealed} sideName={seatName} catalogue={CHINCHON_PARTY} />
   {/if}
 </div>
 

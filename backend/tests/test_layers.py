@@ -35,13 +35,20 @@ def under(name: str, *packages: str) -> bool:
 LAYERS = [
     # the Spanish deck every card game shares
     (("cards",), ("app.cards",), False),
-    # a game's rules: the deck and itself
-    (("truco",), ("app.cards", "app.truco"), False),
-    (("escoba",), ("app.cards", "app.escoba"), False),
-    (("chinchon",), ("app.cards", "app.chinchon"), False),
+    # Modo Fiesta's game-agnostic core: kinds, the draft, the sorteo
+    (("party",), ("app.party",), False),
+    # a game's rules: the deck, the party core and itself
+    (("truco",), ("app.cards", "app.party", "app.truco"), False),
+    (("escoba",), ("app.cards", "app.party", "app.escoba"), False),
+    (("chinchon",), ("app.cards", "app.party", "app.chinchon"), False),
     # the platform: seats, tokens, steps, the deal timer and the shared views, for any game
     (("games", "characters"), (), False),
-    (("games", "table_schemas"), ("app.games.characters",), False),
+    (("games", "table_schemas"), ("app.games.characters", "app.party"), False),
+    (
+        ("games", "party_view"),
+        ("app.games.table_schemas", "app.party"),
+        False,
+    ),
     (
         ("games", "platform"),
         ("app.games.characters", "app.games.table_schemas"),
@@ -52,8 +59,10 @@ LAYERS = [
         ("games", "escoba"),
         (
             "app.cards",
+            "app.party",
             "app.escoba",
             "app.games.escoba",
+            "app.games.party_view",
             "app.games.characters",
             "app.games.table_schemas",
             "app.games.platform",
@@ -65,8 +74,10 @@ LAYERS = [
         ("games", "chinchon"),
         (
             "app.cards",
+            "app.party",
             "app.chinchon",
             "app.games.chinchon",
+            "app.games.party_view",
             "app.games.characters",
             "app.games.table_schemas",
             "app.games.platform",

@@ -248,6 +248,7 @@ class LocalTables:
                 seats,
                 speed=body.speed,
                 assisted=body.assisted,
+                party=body.party.setup() if body.party else None,
             )
         except (GameError, ValueError) as e:
             return _error(422, str(e))
@@ -265,6 +266,7 @@ class LocalTables:
                 seats,
                 speed=body.speed,
                 assisted=body.assisted,
+                party=body.party.setup() if body.party else None,
             )
         except (GameError, ValueError) as e:
             return _error(422, str(e))

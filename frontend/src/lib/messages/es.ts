@@ -759,6 +759,13 @@ export const es = {
   "gameHome.playHint": "Armá la mesa con bots o con gente, acá o por enlace.",
   "gameHome.learnHint": "Lecciones cortas y una partida de práctica con pistas.",
   "gameHome.rulesHint": "Las reglas con las que juega la app.",
+  "table.party.swapped":
+    "Los bots del navegador no juegan el Modo Fiesta: esos asientos juegan con el bot difícil.",
+  "escoba.party.intro":
+    "Un mazo oculto de modificadores: se da vuelta uno cada {n} puntos, sumando los de todos.",
+  "escoba.party.next": "El próximo se da vuelta a los {n} puntos sumados",
+  "chinchon.party.intro": "Un mazo oculto de modificadores: se da vuelta uno cada dos manos.",
+  "chinchon.party.next": "El próximo se da vuelta antes de la mano {n}",
   "table.hint": "Pista",
   "table.moreBots": "Más bots",
   "table.botsTitle": "Bots",
@@ -837,6 +844,7 @@ export const es = {
   "chinchon.ev.finMano": "Fin de la mano",
   "chinchon.ev.sinCorte": "Se acabó el mazo otra vez: fin de la mano",
   "chinchon.ev.eliminado": "{name} queda afuera",
+  "chinchon.ev.segundaVida": "Segunda vida: {name} vuelve con {n}",
   "chinchon.ev.reenganche": "{name} se reengancha con {n}",
   "chinchon.ev.resultado": "¡Partida para {name}!",
   "chinchon.hand.title": "Cómo bajó cada uno",

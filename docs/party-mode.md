@@ -479,3 +479,53 @@ Still open, with the answer this plan assumes:
   them raise one they answer; Ancho asegurado goes by the sorteo like other player modifiers;
   Pasala isn't drawn in the reglamento format (its pica-pica manos have no one on the right).
 - **Next**: the Phase 0 power measurements, and client-side bots in Modo Fiesta.
+
+## 11. Escoba and chinchón
+
+Both card games have Modo Fiesta too, on the same run as truco's. `backend/app/party/core.py` is
+the shared core: the kinds, scopes, grants and intensities, the draft by power budget (§2.2),
+the biased sorteo with its edge ledger (§2.3) and the reveal schedule. Truco's run
+(`app/truco/party/run.py`) drafts through it, and each card game keeps its catalogue and run
+beside its engine (`app/escoba/party.py`, `app/chinchon/party.py`). There are no charges or
+powers to use: every modifier is a rule (etapa or permanente) or happens at once (instantáneo),
+so the tables need no picker and server bots play it as they are. Browser bots don't play it yet:
+the setup page sits them as the difícil level.
+
+- **When:** at the deal, as truco. Escoba reveals one every `target / 3` combined points (5, 7 or
+  10). Chinchón has no shared score to count, so it reveals one every two hands played.
+- **Who:** a mesa modifier is everyone's. An equipo or jugador one goes by sorteo to a side
+  (escoba: a team; chinchón: a seat still in), the last one more often (`trailing_odds` of the gap
+  in points, chinchón's in fives).
+- **Stages:** at most one rule at a time; it lasts until the next stage, or one hand for the short
+  ones (Doble o nada, Pozo cerrado). Up to three stages a run.
+
+| Escoba          | Kind        | Power | What it does                                                         |
+| --------------- | ----------- | ----- | -------------------------------------------------------------------- |
+| Escoba doble    | etapa       | 2     | every escoba is worth two points                                     |
+| Fiebre de oro   | etapa       | 2     | the oros and the siete de oro are worth two each                     |
+| Doble o nada    | etapa (1)   | 3     | the next hand's points count double                                  |
+| A la vista      | etapa       | 2     | every hand is played face up (`open_hands` in the view)              |
+| El resto es mío | permanente  | 2     | the cards left at the end go to this team (sorteo)                   |
+| Propina         | instantáneo | 1     | this team scores one point, never the winning one (sorteo)           |
+| Al revés        | instantáneo | 4     | the leader and the last swap scores, none moving more than five      |
+| Robin Hood      | instantáneo | 2     | the leader gives the last two points, never past its own score       |
+
+| Chinchón     | Kind        | Power | What it does                                                              |
+| ------------ | ----------- | ----- | ------------------------------------------------------------------------- |
+| Corte libre  | etapa       | 3     | a cut may leave up to ten loose points                                    |
+| Menos veinte | etapa       | 2     | a cut with nothing loose scores −20                                       |
+| Pozo cerrado | etapa (1)   | 2     | for one hand nobody takes from the pozo                                   |
+| Mazo corto   | etapa       | 1     | the pozo never becomes the mazo: the hand ends when the mazo runs out     |
+| Doble o nada | etapa (1)   | 3     | the next hand's points count double (a menos diez too)                    |
+| Borrón       | instantáneo | 3     | this player's score drops by ten, never below 0 (sorteo)                  |
+| Al revés     | instantáneo | 4     | the most and the fewest points still in swap, none moving more than 15    |
+| Segunda vida | permanente  | 3     | once, past the limit, this player comes back as with the reenganche (sorteo) |
+
+The API takes `party` on `POST /api/escoba` and `POST /api/chinchon` (as truco's), and the
+views carry `party` (`TablePartyView`: the deck's slots, what was revealed and to whom, the
+progress and the next reveal, the stage and its hands left, the permanents) and the
+`modificador` events (`power`; escoba's `team`, chinchón's `seat`). At the table a strip beside
+the score shows the deck on truco's markers, a tap lists what each one does, and a reveal shows
+the modifier big for a moment (`PartyReveal`, shared with truco). Tests:
+`backend/tests/{escoba,chinchon}/test_party.py` (every modifier's rule, whole partidas at every
+intensity), `tests/test_party_core.py` and the API tests.

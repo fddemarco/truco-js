@@ -13,33 +13,19 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from app.party import core
+from app.party.core import LEDGER_CAP, trailing_odds
 from app.truco.cards import Card
 from app.truco.party import modifiers  # noqa: F401  (registers the catalogue)
 from app.truco.party.base import REGISTRY, Grant, Kind, Modifier
 from app.truco.party.mano import ManoParty
-from app.truco.party.setup import Intensity, PartySetup
+from app.truco.party.setup import PartySetup
 
 if TYPE_CHECKING:
     from app.truco.config import GameConfig
     from app.truco.match import Match
 
-DECK_SIZE = 5  # at most five modifiers a partido
-# Intensity -> (lowest and highest sum of the five powers, legendaries allowed) (§2.2).
-BUDGETS: dict[Intensity, tuple[int, int, int]] = {
-    Intensity.SUAVE: (8, 11, 0),
-    Intensity.NORMAL: (11, 14, 1),
-    Intensity.CAOS: (15, 18, 2),
-}
-# How often each rarity is drawn, by intensity: a chaotic run leans on the rare ones.
-RARITY_WEIGHT: dict[Intensity, dict[str, int]] = {
-    Intensity.SUAVE: {"comun": 4, "rara": 1, "legendaria": 1},
-    Intensity.NORMAL: {"comun": 3, "rara": 2, "legendaria": 1},
-    Intensity.CAOS: {"comun": 1, "rara": 3, "legendaria": 3},
-}
-SCORE_INSTANTS = {"al_reves", "robin_hood", "doble_o_nada"}  # at most one a run
-MAX_STAGES = 2
-LEDGER_CAP = 6  # beyond this edge in powers received, the sorteo goes back to 50/50 (§2.3)
-TRIES = 400
+SCORE_INSTANTS = frozenset({"al_reves", "robin_hood", "doble_o_nada"})  # at most one a run
 
 
 def catalogue() -> list[type[Modifier]]:
@@ -52,11 +38,6 @@ def reveal_step(target: int) -> int:
     return max(1, round(target / 3))
 
 
-def trailing_odds(gap: int) -> float:
-    """The chance that the trailing team receives a sorteo modifier (§1.4)."""
-    return 0.5 + 0.02 * min(gap, 20)
-
-
 def pool(config: GameConfig, setup: PartySetup) -> list[type[Modifier]]:
     allowed = set(setup.modifiers) if setup.modifiers is not None else None
     return [
@@ -66,57 +47,10 @@ def pool(config: GameConfig, setup: PartySetup) -> list[type[Modifier]]:
     ]
 
 
-def _penalty(picks: Sequence[type[Modifier]], intensity: Intensity) -> int:
-    low, high, legendaries = BUDGETS[intensity]
-    total = sum(m.power for m in picks)
-    miss = low - total if total < low else total - high if total > high else 0
-    broken = max(0, sum(m.rarity() == "legendaria" for m in picks) - legendaries)
-    broken += max(0, sum(m.id in SCORE_INSTANTS for m in picks) - 1)
-    broken += max(0, sum(m.kind == Kind.ETAPA for m in picks) - MAX_STAGES)
-    families = [m.family for m in picks if m.family is not None]
-    broken += len(families) - len(set(families))
-    return miss + 10 * broken
-
-
-def _sample(
-    rng: random.Random, options: list[type[Modifier]], n: int, intensity: Intensity
-) -> list[type[Modifier]]:
-    left = list(options)
-    picks = []
-    for _ in range(n):
-        weights = [RARITY_WEIGHT[intensity][m.rarity()] for m in left]
-        pick = rng.choices(left, weights)[0]
-        left.remove(pick)
-        picks.append(pick)
-    return picks
-
-
 def draft(rng: random.Random, config: GameConfig, setup: PartySetup) -> list[str]:
-    """The run's hidden deck: up to five modifiers whose powers sum within the intensity's
-    range, escalating (milder first, no legendary in the first two slots)."""
-    options = pool(config, setup)
-    n = min(DECK_SIZE, len(options))
-    if n == 0:
-        return []
-    best: tuple[int, list[type[Modifier]]] | None = None
-    for _ in range(TRIES):
-        picks = _sample(rng, options, n, setup.intensity)
-        penalty = _penalty(picks, setup.intensity)
-        if best is None or penalty < best[0]:
-            best = (penalty, picks)
-        if penalty == 0:
-            break
-    assert best is not None
-    picks = best[1]
-    common = sorted(
-        (m for m in picks if m.rarity() != "legendaria"),
-        key=lambda m: m.power + rng.random() * 1.5,
-    )
-    deck = [m.id for m in common]
-    for legend in (m for m in picks if m.rarity() == "legendaria"):
-        lowest = min(2, len(deck))
-        deck.insert(rng.randint(lowest, len(deck)), legend.id)
-    return deck
+    """The run's hidden deck (the core's draft, `app.party.core.draft`) from the modifiers that
+    fit this table."""
+    return core.draft(rng, pool(config, setup), setup.intensity, SCORE_INSTANTS)
 
 
 @dataclass

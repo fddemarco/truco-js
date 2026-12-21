@@ -158,3 +158,22 @@ def test_cards_taken_from_the_pozo_are_known_until_thrown(api):
 
 def test_a_client_bot_seat_needs_its_name(api):
     assert api.post("/api/chinchon", {"seats": [HUMAN, {"kind": "client_bot"}]}).status_code == 422
+
+
+def test_a_modo_fiesta_partida_reveals_its_modifiers(api):
+    """Modo Fiesta (docs/party-mode.md §11): a reveal every two hands, at the deal."""
+    party = {"modifiers": ["corte_libre", "doble_o_nada"], "seed": 2}
+    game, tokens = start(api, [HUMAN, bot("dificil")], party=party)
+    view = api.get(f"/api/games/{game}", tokens[0]).json()
+    assert view["party"]["slots"] == 2 and view["party"]["next_at"] == 2
+    end = play_out(api, game, tokens)
+    revealed = [r["id"] for r in end["party"]["revealed"]]
+    assert set(revealed) <= {"corte_libre", "doble_o_nada"}
+    assert end["party"]["progress"] >= 2 * len(revealed)
+
+
+def test_modo_fiesta_refuses_client_bots_and_unknown_modifiers(api):
+    seats = [HUMAN, {"kind": "client_bot", "client_bot": "heur"}]
+    assert api.post("/api/chinchon", {"seats": seats, "party": {}}).status_code == 422
+    body = {"seats": [HUMAN, bot()], "party": {"modifiers": ["robo"]}}
+    assert api.post("/api/chinchon", body).status_code == 422

@@ -1118,7 +1118,10 @@
       </div>
     </div>
 
-    {#if view.party}<PartyReveal {view} />{/if}
+    {#if view.party}<PartyReveal
+        revealed={view.party.revealed.map((r) => ({ id: r.id, side: r.team }))}
+        sideName={(t) => view.team_names[t]}
+      />{/if}
     {#if gameOver}
       <GameOver {view} {myTeam} nameOf={(seat) => nameOf(seat)} />
     {/if}
@@ -1381,7 +1384,10 @@
       </div>
     </div>
 
-    {#if view.party}<PartyReveal {view} />{/if}
+    {#if view.party}<PartyReveal
+        revealed={view.party.revealed.map((r) => ({ id: r.id, side: r.team }))}
+        sideName={(t) => view.team_names[t]}
+      />{/if}
     {#if gameOver}
       <GameOver {view} {myTeam} nameOf={(seat) => nameOf(seat)} />
     {/if}

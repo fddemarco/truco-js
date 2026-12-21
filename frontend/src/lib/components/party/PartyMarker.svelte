@@ -1,5 +1,12 @@
 <script lang="ts">
-  import { colourOf, modName, powerOf, scopeOf } from "$lib/party/catalog";
+  import {
+    colourOf,
+    MODIFIERS,
+    modName,
+    powerOf,
+    scopeOf,
+    type Catalogue,
+  } from "$lib/party/catalog";
   import { HIDDEN_ICON, MOD_ICONS, SHAPES } from "$lib/party/icons";
 
   interface Props {
@@ -10,15 +17,21 @@
     /** Dimmed (spent, or not usable now). */
     dim?: boolean;
     class?: string;
+    /** The game's modifiers (default: truco's). */
+    catalogue?: Catalogue;
   }
 
-  let { id, size = 32, dim = false, class: cls = "" }: Props = $props();
+  let { id, size = 32, dim = false, class: cls = "", catalogue = MODIFIERS }: Props = $props();
 
   // Shape: who it affects. Icon: what it does. Colour: how strong it is.
-  const scope = $derived(id === null || id === "desafiar" ? "jugador" : scopeOf(id));
-  const colour = $derived(id === null ? "#94a3b8" : colourOf(id === "desafiar" ? 3 : powerOf(id)));
-  const icon = $derived(id === null ? HIDDEN_ICON : (MOD_ICONS[id] ?? HIDDEN_ICON));
-  const strong = $derived(id !== null && powerOf(id) >= 4);
+  const scope = $derived(id === null || id === "desafiar" ? "jugador" : scopeOf(id, catalogue));
+  const colour = $derived(
+    id === null ? "#94a3b8" : colourOf(id === "desafiar" ? 3 : powerOf(id, catalogue)),
+  );
+  const icon = $derived(
+    id === null ? HIDDEN_ICON : (catalogue[id]?.icon ?? MOD_ICONS[id] ?? HIDDEN_ICON),
+  );
+  const strong = $derived(id !== null && powerOf(id, catalogue) >= 4);
 </script>
 
 <svg
@@ -28,7 +41,7 @@
   class="marker shrink-0 {strong ? 'strong' : ''} {dim ? 'opacity-40 grayscale' : ''} {cls}"
   style="--c: {colour}"
   role="img"
-  aria-label={id === null ? "?" : modName(id)}
+  aria-label={id === null ? "?" : modName(id, catalogue)}
   data-scope={scope}
 >
   <g fill="#1c1209" fill-opacity="0.85" stroke={colour} stroke-width="1.6">

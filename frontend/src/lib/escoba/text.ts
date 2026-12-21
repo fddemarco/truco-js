@@ -1,6 +1,8 @@
 /** Escoba's words at the table: who a team is, and a line for each event. */
 import { cardName, type Suit } from "$lib/cards";
 import { t } from "$lib/i18n.svelte";
+import { modName } from "$lib/party/catalog";
+import { ESCOBA_PARTY } from "./party";
 import type { Card, EscobaEvent, EscobaView } from "./types";
 
 export const cardText = (c: Card) => cardName(c.number, c.suit as Suit);
@@ -33,6 +35,12 @@ export function eventText(e: EscobaEvent, view: Pick<EscobaView, "seats">): stri
       return t("escoba.ev.resto", { name });
     case "fin_mano":
       return t("escoba.ev.finMano");
+    case "modificador": {
+      const power = modName(e.power ?? "", ESCOBA_PARTY);
+      return e.team !== null && e.team !== undefined
+        ? t("party.event.revealTeam", { name: power, team: teamName(view, e.team) })
+        : t("party.event.reveal", { name: power });
+    }
     case "resultado":
       return e.team !== null && e.team !== undefined
         ? t("escoba.ev.resultado", { name: teamName(view, e.team) })

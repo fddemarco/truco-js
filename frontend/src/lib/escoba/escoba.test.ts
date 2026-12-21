@@ -176,6 +176,52 @@ describe("the escoba table", () => {
   });
 });
 
+describe("escoba's Modo Fiesta", () => {
+  const party = (extra = {}) => ({
+    intensity: "normal" as const,
+    slots: 5,
+    revealed: [{ id: "escoba_doble", side: null, at: 5 }],
+    progress: 11,
+    next_at: 10,
+    stage: { id: "escoba_doble", side: null, at: 0 },
+    stage_hands: null,
+    permanents: [],
+    ...extra,
+  });
+
+  it("shows the deck at the table and what each modifier does on a tap", async () => {
+    table(makeView({ party: party() }));
+    const strip = screen.getByTestId("party-strip");
+    // one face up, four still face down
+    expect(strip.querySelectorAll("svg[role=img]")).toHaveLength(5);
+    await fireEvent.click(screen.getByRole("button", { name: "Modo Fiesta" }));
+    const panel = screen.getByTestId("party-panel");
+    expect(panel.textContent).toContain("Escoba doble");
+    expect(panel.textContent).toContain("Cada escoba vale dos puntos.");
+    expect(panel.textContent).toContain("a los 10 puntos");
+  });
+
+  it("names the team that got a modifier", async () => {
+    const view = makeView({
+      party: party({ revealed: [{ id: "propina", side: 1, at: 5 }], stage: null }),
+    });
+    table(view);
+    await fireEvent.click(screen.getByRole("button", { name: "Modo Fiesta" }));
+    expect(screen.getByTestId("party-panel").textContent).toContain("Propina · Beto");
+    expect(eventText(ev("modificador", { power: "propina", team: 1 }), view)).toBe(
+      "Modificador: Propina para Beto",
+    );
+    expect(eventText(ev("modificador", { power: "escoba_doble" }), view)).toBe(
+      "Modificador: Escoba doble",
+    );
+  });
+
+  it("shows everyone's cards face up under a la vista", () => {
+    table(makeView({ party: party(), open_hands: [[], [c(1, "oro"), c(4, "basto")]] }));
+    expect(screen.getByTestId("open-hand-1").querySelectorAll("img")).toHaveLength(2);
+  });
+});
+
 describe("escoba's words and beats", () => {
   it("names teams by their players", () => {
     const view = makeView({
