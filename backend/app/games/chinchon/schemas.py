@@ -38,6 +38,8 @@ class ChinchonCreate(BaseModel):
     reenganche: bool = False  # a player out may come back once, with the highest score
     # The wait after a hand's count before the next deal: normal, fast (half) or instant.
     speed: GameSpeed = "normal"
+    # Assisted: each human seat's view carries a `hint`, the move a dificil bot would make.
+    assisted: bool = False
 
 
 class ChinchonCardIn(BaseModel):
@@ -143,6 +145,8 @@ class ChinchonView(TableView[ChinchonSeatView]):
     arrangement: ArrangementView | None = None  # the viewer's hand in juegos
     drawn: CardModel | None = None  # the card the viewer just drew, while they throw
     moves: list[ChinchonMoveView] = []  # the viewer's legal moves, on their turn
+    assisted: bool = False  # the partida gives hints
+    hint: ChinchonMoveView | None = None  # assisted: a dificil bot's move, on their turn
     last_hand: HandResultView | None = None
     winner: int | None = None  # the seat that won the partida
     finished: bool = False

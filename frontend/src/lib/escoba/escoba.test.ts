@@ -103,6 +103,29 @@ describe("the escoba table", () => {
     expect(onPlay).toHaveBeenCalledWith(c(12, "espada"), [c(5, "copa")]);
   });
 
+  it("shows the hint in assisted mode, on its card and its option", async () => {
+    const hint = { card: c(2, "copa"), take: [c(3, "basto"), c(10, "oro")], escoba: false };
+    table(makeView({ assisted: true, hint }));
+    expect(screen.getByTestId("hint").textContent).toContain(
+      "Pista: jugá el 2 de copas y levantá 3 de bastos + 10 de oros.",
+    );
+    expect(screen.getAllByTestId("hint-card")).toHaveLength(1);
+    await fireEvent.click(screen.getByRole("button", { name: /2 de copas/ }));
+    expect(screen.getByRole("button", { name: /Pista.*Llevarse 3 de bastos/ })).toBeTruthy();
+  });
+
+  it("hints a card that stays on the table, and nothing off turn", () => {
+    const hint = { card: c(12, "espada"), take: [], escoba: false };
+    table(makeView({ assisted: true, hint }));
+    expect(screen.getByTestId("hint").textContent).toContain("queda en la mesa");
+  });
+
+  it("shows no hint when it isn't your turn", () => {
+    const hint = { card: c(12, "espada"), take: [], escoba: false };
+    table(makeView({ assisted: true, hint, to_act: 1 }));
+    expect(screen.queryByTestId("hint")).toBeNull();
+  });
+
   it("lets nothing be played out of turn", async () => {
     const onPlay = table(makeView({ to_act: 1 }));
     expect(screen.getByText("Juega Beto")).toBeTruthy();
@@ -147,7 +170,9 @@ describe("the escoba table", () => {
       }),
     );
     expect(screen.getByText("¡Partida para Ana!")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Otra partida" }).getAttribute("href")).toBe("/escoba");
+    expect(screen.getByRole("link", { name: "Otra partida" }).getAttribute("href")).toBe(
+      "/escoba/play",
+    );
   });
 });
 

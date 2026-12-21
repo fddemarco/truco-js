@@ -12,10 +12,9 @@ def bot(level="normal"):
     return {"kind": "bot", "level": level}
 
 
-def start(api: Api, seats, fmt="mano_a_mano", target=15) -> tuple[str, list[str]]:
-    res = api.post(
-        "/api/escoba", {"format": fmt, "target": target, "seats": seats, "speed": "instant"}
-    )
+def start(api: Api, seats, fmt="mano_a_mano", target=15, **options) -> tuple[str, list[str]]:
+    body = {"format": fmt, "target": target, "seats": seats, "speed": "instant", **options}
+    res = api.post("/api/escoba", body)
     assert res.status_code == 201, res.json()
     game = res.json()["id"]
     tokens = []
@@ -104,3 +103,24 @@ def test_a_setup_that_does_not_fit_the_format_is_422(api):
     assert api.post("/api/escoba", body).status_code == 422
     body = {"format": "mano_a_mano", "seats": [bot(), bot()]}
     assert api.post("/api/escoba", body).status_code == 422
+
+
+def test_an_assisted_partida_hints_the_move_on_your_turn(api):
+    game, tokens = start(api, [HUMAN, HUMAN], assisted=True)
+    views = [api.get(f"/api/games/{game}", t).json() for t in tokens]
+    turn = next(v for v in views if v["to_act"] == v["me"])
+    idle = next(v for v in views if v["to_act"] != v["me"])
+    assert turn["assisted"] and idle["assisted"]
+    assert turn["hint"] in turn["moves"] and idle["hint"] is None
+    # the same view gives the same hint, and the hint plays
+    again = api.get(f"/api/games/{game}", tokens[turn["me"]]).json()
+    assert again["hint"] == turn["hint"]
+    hint = turn["hint"]
+    body = {"card": hint["card"], "take": hint["take"], "since": turn["step"]}
+    assert api.post(f"/api/escoba/{game}/play", body, tokens[turn["me"]]).status_code == 200
+
+
+def test_no_hints_unless_assisted(api):
+    game, tokens = start(api, [HUMAN, HUMAN])
+    views = [api.get(f"/api/games/{game}", t).json() for t in tokens]
+    assert all(v["hint"] is None and not v["assisted"] for v in views)

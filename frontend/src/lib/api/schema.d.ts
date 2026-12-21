@@ -944,6 +944,11 @@ export interface components {
        * @enum {string}
        */
       speed?: "normal" | "fast" | "instant";
+      /**
+       * Assisted
+       * @default false
+       */
+      assisted?: boolean;
     };
     /**
      * ChinchonLevel
@@ -1130,6 +1135,12 @@ export interface components {
        * @default []
        */
       moves: components["schemas"]["ChinchonMoveView"][];
+      /**
+       * Assisted
+       * @default false
+       */
+      assisted: boolean;
+      hint: components["schemas"]["ChinchonMoveView"] | null;
       last_hand: components["schemas"]["HandResultView"] | null;
       /** Winner */
       winner: number | null;
@@ -1224,6 +1235,11 @@ export interface components {
        * @enum {string}
        */
       speed?: "normal" | "fast" | "instant";
+      /**
+       * Assisted
+       * @default false
+       */
+      assisted?: boolean;
     };
     /**
      * EscobaFormat
@@ -1395,6 +1411,12 @@ export interface components {
        * @default []
        */
       moves: components["schemas"]["EscobaMoveView"][];
+      /**
+       * Assisted
+       * @default false
+       */
+      assisted: boolean;
+      hint: components["schemas"]["EscobaMoveView"] | null;
       /** Last Count */
       last_count: components["schemas"]["TeamCountView"][] | null;
       /** Winner */

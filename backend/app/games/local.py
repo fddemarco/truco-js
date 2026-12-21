@@ -242,7 +242,13 @@ class LocalTables:
         try:
             config = EscobaConfig(body.format, body.target)
             seats = escoba_seats(body)
-            game = EscobaSession(PREFIX + secrets.token_urlsafe(6), config, seats, speed=body.speed)
+            game = EscobaSession(
+                PREFIX + secrets.token_urlsafe(6),
+                config,
+                seats,
+                speed=body.speed,
+                assisted=body.assisted,
+            )
         except (GameError, ValueError) as e:
             return _error(422, str(e))
         self.games[game.id] = game
@@ -253,7 +259,11 @@ class LocalTables:
             config = chinchon_config(body)
             seats = chinchon_seats(body)
             game = ChinchonSession(
-                PREFIX + secrets.token_urlsafe(6), config, seats, speed=body.speed
+                PREFIX + secrets.token_urlsafe(6),
+                config,
+                seats,
+                speed=body.speed,
+                assisted=body.assisted,
             )
         except (GameError, ValueError) as e:
             return _error(422, str(e))

@@ -73,7 +73,9 @@ def new_game(
         rules = config(body)
         table = seats(body)
         game = registry.create(
-            lambda game_id: ChinchonSession(game_id, rules, table, speed=body.speed)
+            lambda game_id: ChinchonSession(
+                game_id, rules, table, speed=body.speed, assisted=body.assisted
+            )
         )
     except registry.Full as e:
         raise HTTPException(503, str(e)) from e

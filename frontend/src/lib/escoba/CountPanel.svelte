@@ -91,7 +91,7 @@
     </table>
     {#if view.finished}
       <div class="mt-4 flex justify-center gap-2">
-        <a class="btn btn-primary" href="/escoba">{t("escoba.again")}</a>
+        <a class="btn btn-primary" href="/escoba/play">{t("escoba.again")}</a>
         <a class="btn" href="/">{t("escoba.games")}</a>
       </div>
     {:else}

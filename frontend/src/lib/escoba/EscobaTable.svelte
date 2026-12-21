@@ -3,7 +3,10 @@
   import Hand from "$lib/components/Hand.svelte";
   import PlayingCard from "$lib/components/PlayingCard.svelte";
   import ScreenButton from "$lib/components/ScreenButton.svelte";
-  import { t } from "$lib/i18n.svelte";
+  import { i18n, t } from "$lib/i18n.svelte";
+  import TableMenu from "$lib/table/TableMenu.svelte";
+  import rulesEn from "./rules/en.md?raw";
+  import rulesEs from "./rules/es.md?raw";
   import CountPanel from "./CountPanel.svelte";
   import { cardsText, eventText, teamName } from "./text";
   import {
@@ -36,6 +39,7 @@
     beatSeat: number | null;
     onPlay: (card: Card, take: Card[]) => void;
   } = $props();
+  const rules = $derived(i18n.locale === "en" ? rulesEn : rulesEs);
 
   const me = $derived(view.me ?? null);
   const n = $derived(view.seats.length);
@@ -60,6 +64,22 @@
     (hovered ?? (options.length === 1 ? options[0] : null))?.take.some((x) => sameCard(x, c)) ??
     false;
   const option = (c: Card) => options.some((m) => m.take.some((x) => sameCard(x, c)));
+
+  // Assisted mode: the server's hint for this turn, marked on its card and its option.
+  const hint = $derived(myTurn ? (view.hint ?? null) : null);
+  const isHintCard = (c: Card) => hint !== null && sameCard(hint.card, c);
+  const isHint = (m: EscobaMove) =>
+    hint !== null &&
+    sameCard(m.card, hint.card) &&
+    m.take.length === hint.take.length &&
+    m.take.every((x) => hint.take.some((y) => sameCard(x, y)));
+  const hintText = $derived(
+    hint === null
+      ? null
+      : hint.take.length
+        ? t("escoba.hint.take", { card: cardsText([hint.card]), cards: cardsText(hint.take) })
+        : t("escoba.hint.drop", { card: cardsText([hint.card]) }),
+  );
 
   function pick(c: Card) {
     if (!myTurn) return;
@@ -96,24 +116,32 @@
   class="table-panel fixed inset-0 z-30 flex flex-col overflow-hidden gap-2 p-2 pt-[max(0.5rem,env(safe-area-inset-top))] text-amber-50 select-none"
 >
   <!-- the score: each team (or player) against the target -->
-  <header class="flex flex-wrap items-center justify-center gap-2 text-sm" data-testid="score">
-    {#each teams as team (team)}
-      <div
-        class="rounded-full px-3 py-1 {team === teamOfMe
-          ? 'bg-amber-400/25 ring-1 ring-amber-300/60'
-          : 'bg-black/30'}"
+  <header class="flex items-start gap-2 text-sm">
+    <TableMenu home="/escoba" {rules} />
+    <div
+      class="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-2"
+      data-testid="score"
+    >
+      {#each teams as team (team)}
+        <div
+          class="rounded-full px-3 py-1 {team === teamOfMe
+            ? 'bg-amber-400/25 ring-1 ring-amber-300/60'
+            : 'bg-black/30'}"
+        >
+          <span class="font-semibold">{teamName(view, team)}</span>
+          <span class="ml-1 font-black tabular-nums">{view.score[team]}</span>
+          <span class="text-amber-100/60">/ {view.target}</span>
+          {#if view.escobas[team]}
+            <span class="ml-1 text-amber-300" title={t("escoba.count.escobas")}
+              >{"🧹".repeat(Math.min(view.escobas[team], 5))}</span
+            >
+          {/if}
+        </div>
+      {/each}
+      <span class="text-xs text-amber-100/60"
+        >{t("escoba.handNumber", { n: view.hand_number })}</span
       >
-        <span class="font-semibold">{teamName(view, team)}</span>
-        <span class="ml-1 font-black tabular-nums">{view.score[team]}</span>
-        <span class="text-amber-100/60">/ {view.target}</span>
-        {#if view.escobas[team]}
-          <span class="ml-1 text-amber-300" title={t("escoba.count.escobas")}
-            >{"🧹".repeat(Math.min(view.escobas[team], 5))}</span
-          >
-        {/if}
-      </div>
-    {/each}
-    <span class="text-xs text-amber-100/60">{t("escoba.handNumber", { n: view.hand_number })}</span>
+    </div>
     <ScreenButton class="rounded-full bg-black/30 p-1.5 text-amber-50 hover:bg-black/45" />
   </header>
 
@@ -188,6 +216,11 @@
   <!-- this seat: what the picked card can do, then the hand -->
   {#if me !== null}
     <section class="flex flex-col items-center gap-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+      {#if hintText}
+        <p class="text-center text-xs font-semibold text-emerald-200" data-testid="hint">
+          💡 {hintText}
+        </p>
+      {/if}
       <div class="flex min-h-10 flex-wrap justify-center gap-2">
         {#if myTurn && !selected}
           <span class="text-sm text-amber-200">{t("escoba.yourTurn")} · {t("escoba.pickCard")}</span
@@ -206,6 +239,7 @@
             onfocus={() => (hovered = m)}
             onblur={() => (hovered = null)}
           >
+            {#if isHint(m)}<span aria-label={t("table.hint")}>💡</span>{/if}
             {m.take.length ? t("escoba.take", { cards: cardsText(m.take) }) : t("escoba.drop")}
             {#if m.escoba}🧹{/if}
           </button>
@@ -214,16 +248,25 @@
       <div class="flex justify-center gap-2" data-testid="my-hand">
         {#each view.my_cards as c (`${c.number}-${c.suit}`)}
           <button
-            class="rounded-lg transition {selected && sameCard(selected, c)
+            class="relative rounded-lg transition {selected && sameCard(selected, c)
               ? '-translate-y-3 ring-4 ring-amber-300'
               : myTurn
                 ? 'hover:-translate-y-1'
-                : 'opacity-90'}"
+                : 'opacity-90'} {isHintCard(c) && !(selected && sameCard(selected, c))
+              ? 'ring-2 ring-emerald-300'
+              : ''}"
             disabled={!myTurn}
             aria-pressed={selected !== null && sameCard(selected, c)}
             onclick={() => pick(c)}
           >
             <PlayingCard number={c.number} suit={suitOf(c)} class="w-20 sm:w-24" />
+            {#if isHintCard(c)}
+              <span
+                class="absolute -top-2 -left-1.5 rounded-full bg-emerald-300 px-1 text-xs"
+                title={t("table.hint")}
+                data-testid="hint-card">💡</span
+              >
+            {/if}
           </button>
         {/each}
       </div>

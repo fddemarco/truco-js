@@ -245,10 +245,12 @@ Joining, the view and seat resets are the routes above, for every game. Escoba a
 
 | Method and path | Headers | Body | Answers |
 |---|---|---|---|
-| `POST /api/escoba` | | `EscobaCreate`: `format` (`parejas` 2 v 2, `mano_a_mano`, `tres`, `cuatro`), `target` (15, 21 or 30), `seats` (one per player: `{"kind": "human", "name"}` or `{"kind": "bot", "level": "facil" \| "normal" \| "dificil"}`), `speed` | 201 `{id, host_token}` |
+| `POST /api/escoba` | | `EscobaCreate`: `format` (`parejas` 2 v 2, `mano_a_mano`, `tres`, `cuatro`), `target` (15, 21 or 30), `seats` (one per player: `{"kind": "human", "name"}` or `{"kind": "bot", "level": "facil" \| "normal" \| "dificil"}`), `speed`, `assisted` (default false: hints, below) | 201 `{id, host_token}` |
 | `POST /api/escoba/{id}/play` | `X-Seat-Token` | `{"card": {"number": 7, "suit": "oro"}, "take": [{"number": 5, "suit": "copa"}, {"number": 3, "suit": "basto"}], "since": 14}` (an empty `take` drops the card) | the view (`EscobaView`) |
 
 The view has the table cards, your hand (`my_cards`), your legal `moves` (each a card and what it lifts; send one as it is), `piles` and `escobas` per team this hand, `stock`, `dealer`, and `last_count`, the last hand's count (cards, oros, siete de oro, setenta, escobas). Events: `reparto`, `muestra`, `jugar` (`cards`: what it lifted), `escoba`, `resto`, `fin_mano` and `resultado`. The rules are [docs/reglamento-escoba-15.md](reglamento-escoba-15.md).
+
+An `assisted` partida (escoba or chinchón) says so in the view (`assisted`), and on a human seat's turn its view carries `hint`: one of its `moves`, the one a `dificil` bot would make (escoba: the card and what it lifts; chinchón: where to draw from, then the card to throw or cut with). The hint has its own dice, so asking for it twice gives the same move and the partida's deals don't change.
 
 ```sh
 GAME=$(curl -s -b $JAR -X POST $API/escoba -H 'content-type: application/json' \
@@ -263,7 +265,7 @@ Chinchón adds two routes too:
 
 | Method and path | Headers | Body | Answers |
 |---|---|---|---|
-| `POST /api/chinchon` | | `ChinchonCreate`: `seats` (2 to 4: `{"kind": "human", "name"}` or `{"kind": "bot", "level": "facil" \| "normal" \| "dificil"}`), `deck` (50 with two comodines, 48 or 40), `limit` (100 or 101), `menos_diez` (default true), `reenganche` (default false), `speed` | 201 `{id, host_token}` |
+| `POST /api/chinchon` | | `ChinchonCreate`: `seats` (2 to 4: `{"kind": "human", "name"}` or `{"kind": "bot", "level": "facil" \| "normal" \| "dificil"}`), `deck` (50 with two comodines, 48 or 40), `limit` (100 or 101), `menos_diez` (default true), `reenganche` (default false), `speed`, `assisted` (default false: hints, below) | 201 `{id, host_token}` |
 | `POST /api/chinchon/{id}/play` | `X-Seat-Token` | `{"kind": "robar", "source": "mazo" \| "pozo"}`, `{"kind": "tirar", "card": {"number": 12, "suit": "espada"}}` or `{"kind": "cortar", "card": ...}`, each with `since` | the view (`ChinchonView`) |
 
 A comodín is `{"number": 1 or 2, "suit": "comodin"}`. The view has the `pozo`'s top card and `pozo_size`, the cards left in the mazo (`stock`), your hand (`my_cards`) and how it splits into juegos (`arrangement`: `melds`, `loose`, `points`), the card you just drew (`drawn`), your legal `moves` (a cut's with the `points` it leaves and whether it is a `chinchon`), each seat's `score`, `out` and `rejoined`, and `last_hand`: how everyone laid down (juegos, cards added to others' juegos, loose cards, points). Events: `reparto`, `robar` (`source`; `card` only from the pozo), `tirar`, `rearmar`, `cortar`, `chinchon`, `fin_mano`, `eliminado`, `reenganche` and `resultado`. The rules are [docs/reglamento-chinchon.md](reglamento-chinchon.md).

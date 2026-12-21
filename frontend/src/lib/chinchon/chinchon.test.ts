@@ -160,6 +160,25 @@ describe("the chinchón table", () => {
     expect(onCut).toHaveBeenCalledWith(c(12, "espada"));
   });
 
+  it("hints where to draw from in assisted mode", () => {
+    table(makeView({ assisted: true, hint: move("robar", null, { source: "pozo" }) }));
+    expect(screen.getByTestId("hint").textContent).toContain("Pista: robá del pozo.");
+    expect(screen.getByRole("button", { name: "Pozo: 7 de copas" }).dataset.hint).toBe("true");
+    expect(screen.getByRole("button", { name: "Mazo" }).dataset.hint).toBeUndefined();
+  });
+
+  it("hints the card to throw or to cut with", () => {
+    const view = throwing();
+    table({ ...view, assisted: true, hint: move("cortar", c(12, "espada"), { points: 0 }) });
+    expect(screen.getByTestId("hint").textContent).toContain("Pista: cortá con el 12 de espadas.");
+    expect(screen.getAllByTestId("hint-card")).toHaveLength(1);
+  });
+
+  it("words a hint to throw", () => {
+    table({ ...throwing(), assisted: true, hint: move("tirar", c(4, "oro")) });
+    expect(screen.getByTestId("hint").textContent).toContain("Pista: tirá el 4 de oros.");
+  });
+
   it("lets nothing be played out of turn", async () => {
     const { onDraw } = table(makeView({ to_act: 1, moves: [] }));
     expect(screen.getByText("Juega Beto")).toBeTruthy();
@@ -209,7 +228,7 @@ describe("the chinchón table", () => {
     expect(screen.getByText("-10")).toBeTruthy();
     expect(screen.getByText("+12")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Otra partida" }).getAttribute("href")).toBe(
-      "/chinchon",
+      "/chinchon/play",
     );
   });
 });

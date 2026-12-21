@@ -98,3 +98,27 @@ def test_a_setup_that_does_not_fit_is_422(api):
     assert api.post("/api/chinchon", {"seats": [HUMAN] * 5}).status_code == 422
     assert api.post("/api/chinchon", {"seats": [HUMAN, bot()], "deck": 44}).status_code == 422
     assert api.post("/api/chinchon", {"seats": [bot(), bot()]}).status_code == 422
+
+
+def test_an_assisted_partida_hints_the_move_on_your_turn(api):
+    game, tokens = start(api, [HUMAN, HUMAN], assisted=True)
+    views = [api.get(f"/api/games/{game}", t).json() for t in tokens]
+    turn = next(v for v in views if v["to_act"] == v["me"])
+    idle = next(v for v in views if v["to_act"] != v["me"])
+    assert turn["assisted"] and idle["assisted"] and idle["hint"] is None
+    token = tokens[turn["me"]]
+    for _ in range(2):  # robar, then tirar or cortar: each hinted, each legal
+        hint = turn["hint"]
+        assert hint in turn["moves"]
+        assert api.get(f"/api/games/{game}", token).json()["hint"] == hint
+        body = {"kind": hint["kind"], "source": hint["source"], "card": hint["card"]}
+        res = api.post(f"/api/chinchon/{game}/play", {**body, "since": turn["step"]}, token)
+        assert res.status_code == 200, res.json()
+        turn = res.json()
+    assert turn["hint"] is None or turn["to_act"] == turn["me"]
+
+
+def test_no_hints_unless_assisted(api):
+    game, tokens = start(api, [HUMAN, HUMAN])
+    views = [api.get(f"/api/games/{game}", t).json() for t in tokens]
+    assert all(v["hint"] is None and not v["assisted"] for v in views)
