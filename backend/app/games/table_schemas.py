@@ -113,6 +113,9 @@ class TableView[S: TableSeatView](BaseModel):
     can_deal: bool = False
     # Between hands: when the table deals by itself (epoch ms, server clock).
     deal_at: int | None = None
+    # Before the start: when the game is dropped if its seats aren't all taken (epoch ms,
+    # server clock). None once started, and for offline games.
+    lobby_until: int | None = None
     events: list[EventView] = []
     me: int | None = None  # the viewer's seat; None for a spectator
     step: int = -1  # the latest step

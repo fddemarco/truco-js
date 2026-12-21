@@ -9,11 +9,7 @@ vi.mock("$lib/api/client", () => ({
   api: {
     GET: vi.fn(async (path: string) => ({
       data:
-        path === "/api/bots/presets"
-          ? [{ key: "prolijo", name: "Prolijo", settings: {} }]
-          : path === "/api/bots"
-            ? []
-            : null,
+        path === "/api/bots/presets" ? [{ key: "prolijo", name: "Prolijo", settings: {} }] : null,
     })),
     POST,
   },

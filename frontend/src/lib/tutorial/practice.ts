@@ -20,8 +20,8 @@ export function practiceSeats(
   const players = format === "pica_pica" ? 2 : 6;
   return Array.from({ length: players }, (_, i) =>
     i === 0
-      ? { kind: "human", name, character, bot_id: null, bot_preset: null }
-      : { kind: "bot", name: "", character: null, bot_id: null, bot_preset: BOT_PRESET },
+      ? { kind: "human", name, character, bot_preset: null }
+      : { kind: "bot", name: "", character: null, bot_preset: BOT_PRESET },
   );
 }
 
@@ -68,7 +68,7 @@ export function assistedSeats(
   name: string,
   character: Character | null,
 ): SeatSetup[] {
-  const none = { bot_id: null, bot_preset: null };
+  const none = { bot_preset: null };
   const marker = ROSTER.find((b) => b.key === rival)?.marker ?? null;
   return [
     { kind: "human", name, character, ...none, client_bot: null },

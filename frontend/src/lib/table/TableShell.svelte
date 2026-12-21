@@ -81,6 +81,7 @@
   {#if showLobby}
     <Lobby
       {view}
+      offset={game.offset}
       mySeats={game.mySeats}
       isHost={game.host !== null}
       url={page.url.href}

@@ -6,7 +6,6 @@
     api,
     errorMessage,
     offline,
-    type BotConfig,
     type BotPreset,
     type Format,
     type Marker,
@@ -15,7 +14,6 @@
     type SeatSetup,
   } from "$lib/api/client";
   import { avatarPortrait, CHARACTER_NAMES, CHARACTERS, type Character } from "$lib/avatar/avatar";
-  import BotManager from "$lib/components/BotManager.svelte";
   import TeamBotBuilder from "$lib/components/TeamBotBuilder.svelte";
   import MarkerBadge from "$lib/components/MarkerBadge.svelte";
   import BotGrid, { type BotGroup } from "$lib/components/BotGrid.svelte";
@@ -48,8 +46,8 @@
   // Everything about a game is set here, before it starts: seats, scoring and the bots
   // themselves. None of it can change during a game. The first screen asks only what matters
   // (format and Modo Fiesta) and starts with sensible defaults; the rest is one level down,
-  // each in its own page (?page=mode|seats|points|bots), so the browser's back button closes it.
-  const PAGES = ["mode", "seats", "rivals", "points", "bots", "teamBots"] as const;
+  // each in its own page (?page=mode|seats|points|teamBots), so the browser's back button closes it.
+  const PAGES = ["mode", "seats", "rivals", "points", "teamBots"] as const;
   type SetupPage = (typeof PAGES)[number];
   const view = $derived.by((): SetupPage | null => {
     const wanted = page.url.searchParams.get("page") ?? page.url.searchParams.get("tab");
@@ -59,7 +57,6 @@
     mode: "play.mode",
     seats: "play.page.seats",
     points: "play.tab.points",
-    bots: "play.tab.bots",
     teamBots: "play.tab.teamBots",
     rivals: "play.rivals",
   };
@@ -86,7 +83,6 @@
   let scoringInfo = $state<ScoringInfo | null>(null);
 
   let presets = $state<BotPreset[]>([]);
-  let saved = $state<BotConfig[]>([]);
   let mode = $state<RuleMode>("strict");
   // Modo Fiesta (docs/party-mode.md): either mode, played by server bots.
   const PARTY_LEVELS = ["off", "suave", "normal", "caos"] as const;
@@ -107,7 +103,7 @@
     kind: "human" | "bot";
     name: string;
     character: Character | ""; // "" = automatic
-    // "preset:<key>", "saved:<id>", "rated:<roster key>" (strict pica-pica), or a team bot
+    // "preset:<key>", "rated:<roster key>" (strict pica-pica), or a team bot
     // (strict parejas and redonda): "team:<core>@<layer>" or "teamsaved:<builder id>".
     bot: string;
   }
@@ -125,21 +121,11 @@
   const takenBy = (i: number) =>
     seated.flatMap((r, j) => (j !== i && r.character ? [r.character] : []));
 
-  async function loadSaved() {
-    // Offline, no saved bots: the presets and the browser's bots still play.
-    saved = (await api.GET("/api/bots").catch(() => null))?.data ?? [];
-    // A deleted saved bot can't stay on a seat: back to the default preset.
-    for (const row of rows)
-      if (row.bot.startsWith("saved:") && !saved.some((b) => `saved:${b.id}` === row.bot))
-        row.bot = "preset:prolijo";
-  }
-
   onMount(async () => {
     // Offline, the presets and canto points come from the offline table ($lib/api/client).
     const [p, sc] = await Promise.all([
       api.GET("/api/bots/presets").catch(() => null),
       api.GET("/api/games/scoring").catch(() => null),
-      loadSaved(),
     ]);
     loadTeam();
     // Start the offline table's engine now, so the first game doesn't wait for it.
@@ -221,15 +207,13 @@
     }
     return null;
   }
-  /** The marker a row's bot wears: a saved bot's or a built team bot's. */
+  /** The marker a row's bot wears: a rated bot's or a team bot's. */
   function markerOf(row: Row): Marker | null {
     if (row.kind !== "bot") return null;
     if (ratedAllowed && row.bot.startsWith("rated:"))
       return ROSTER.find((b) => `rated:${b.key}` === row.bot)?.marker ?? null;
     if (teamAllowed && row.bot.startsWith("team:"))
       return coreMarker(splitKey(row.bot)[0]) as Marker | null;
-    if (row.bot.startsWith("saved:"))
-      return saved.find((b) => `saved:${b.id}` === row.bot)?.marker ?? null;
     if (teamAllowed && row.bot.startsWith("teamsaved:")) {
       const b = teamSaved.find((x) => `teamsaved:${x.id}` === row.bot);
       return b ? (b.marker ?? (coreMarker(b.core) as Marker | null)) : null;
@@ -368,10 +352,7 @@
     groups.push({
       title: t("play.serverBots"),
       tone: "plain",
-      bots: [
-        ...presets.map((p) => ({ value: `preset:${p.key}`, name: p.name })),
-        ...saved.map((b) => ({ value: `saved:${b.id}`, name: b.name, marker: b.marker })),
-      ],
+      bots: presets.map((p) => ({ value: `preset:${p.key}`, name: p.name })),
     });
     return groups;
   });
@@ -396,7 +377,7 @@
 
   function setup(row: Row): SeatSetup {
     const character = row.character || null;
-    const none = { bot_id: null, bot_preset: null, client_bot: null };
+    const none = { bot_preset: null, client_bot: null };
     if (row.kind === "human") return { kind: "human", name: row.name, character, ...none };
     // Modo Fiesta has no client-side bots yet: they sit as the default preset.
     const team = partyOn ? null : teamBotOf(row);
@@ -409,8 +390,6 @@
       const marker = markerOf(row);
       return { kind: "client_bot", name: row.name, character, ...none, client_bot: id, marker };
     }
-    if (kind === "saved")
-      return { kind: "bot", name: row.name, character, ...none, bot_id: Number(id) };
     // A rated bot outside strict pica-pica plays as the default preset.
     const preset = kind === "preset" ? id : "prolijo";
     return { kind: "bot", name: row.name, character, ...none, bot_preset: preset };
@@ -418,16 +397,6 @@
 
   // Everyone who plays is on this device (local multiplayer, or one human against bots).
   const allHere = $derived(where === "local" || humans.length === 1);
-
-  /** The saved bots seated, for an offline game (the server can't be asked for them). */
-  function savedBots(): Record<number, Omit<BotConfig, "id">> {
-    const ids = new Set(
-      seated.flatMap((r) => (r.kind === "bot" && r.bot.startsWith("saved:") ? [r.bot] : [])),
-    );
-    return Object.fromEntries(
-      saved.filter((b) => ids.has(`saved:${b.id}`)).map(({ id, ...bot }) => [id, bot] as const),
-    );
-  }
 
   async function start() {
     if (!humans.length) {
@@ -450,8 +419,7 @@
     // a browser that can't, go through the server.
     let created = null;
     if (allHere && (await localGamesAvailable())) {
-      const withBots = { ...body, saved_bots: savedBots() } as typeof body;
-      created = await api.POST("/api/games", { body: withBots, ...offline }).catch(() => null);
+      created = await api.POST("/api/games", { body, ...offline }).catch(() => null);
       if (created?.error) created = null;
     }
     created ??= await api.POST("/api/games", { body }).catch(() => null);
@@ -539,8 +507,6 @@
       {:else}
         <p class="text-sm text-amber-100/70">…</p>
       {/if}
-    {:else if view === "bots"}
-      <BotManager onChange={loadSaved} />
     {:else if view === "rivals"}
       <p class="text-sm text-amber-100/80" data-testid="rivals-hint">
         {#if ratedAllowed}{t("play.rivalsRatedHint")}
@@ -688,9 +654,6 @@
                   {#each presets as p (p.key)}
                     <option value="preset:{p.key}">{p.name}</option>
                   {/each}
-                  {#each saved as b (b.id)}
-                    <option value="saved:{b.id}">{b.name}</option>
-                  {/each}
                 </optgroup>
               </select>
             {/if}
@@ -802,12 +765,6 @@
         hint={t("play.summary", { target: profile.scoring.target })}
         icon="trophy"
         onclick={() => open("points")}
-      />
-      <MenuRow
-        title={t("play.tab.bots")}
-        hint={saved.length ? t("play.botsSummary", { n: saved.length }) : t("play.botsPresetsOnly")}
-        icon="bot"
-        onclick={() => open("bots")}
       />
       <MenuRow
         title={t("play.tab.teamBots")}

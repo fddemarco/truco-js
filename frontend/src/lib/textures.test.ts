@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 
-// Textures are prebuilt images (docs/ui-decisions/static-textures.md): the browser never works
+// Textures are prebuilt images (docs/table-design.md, Scenery): the browser never works
 // one out while a menu or a table is on screen, and never asks for one that isn't there.
 const sources = readdirSync("src", { recursive: true, withFileTypes: true })
   .filter((f) => f.isFile() && /\.(svelte|css)$/.test(f.name))

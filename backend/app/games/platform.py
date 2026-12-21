@@ -103,6 +103,9 @@ class TableGame[V: TableView]:
 
     game: GameKind  # set by each game's class
     speed: GameSpeed = "normal"  # games saved before speeds were added load with this
+    # Epoch ms the server drops the game if its seats haven't all been taken (app/games/
+    # registry.py sets it for online games; None: no deadline, as offline games).
+    lobby_until: int | None = None
 
     def __init__(self, game_id: str, seats: list[Seat], speed: GameSpeed = "normal") -> None:
         if all(s.kind == "bot" for s in seats):
@@ -134,6 +137,13 @@ class TableGame[V: TableView]:
     def finished(self) -> bool:
         """Whether the whole game is over (stored games are swept sooner then)."""
         raise NotImplementedError
+
+    def wake_at(self) -> int | None:
+        """The table's next moment of its own (epoch ms): when a request must run it even if
+        nobody moved. The deal, or the lobby's deadline; a game with more (chancho's bots)
+        adds them."""
+        times = [self.deal_at, None if self.started else self.lobby_until]
+        return min((t for t in times if t is not None), default=None)
 
     def describe(self) -> str:
         """The state, readable, for a bug report (`python -m app.games.inspect`): the seats,
@@ -308,6 +318,7 @@ class TableGame[V: TableView]:
     def _view(self, me: int | None, look: int | None, since: int | None) -> V:
         view = self._build_view(me, look, now_ms())
         view.game = self.game
+        view.lobby_until = None if self.started else self.lobby_until
         view.step = self.steps[-1].index if self.steps else self._next_step - 1
         if me is None or self.seats[me].kind == "human":
             # Steps keep the views of human seats only: a client-side bot's seat (the host's

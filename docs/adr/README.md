@@ -1,0 +1,19 @@
+# Architecture decision records
+
+One short file per decision that is architectural: wide impact, global effect, or hard to change later. Examples: how state is stored, the API's shape, what runs where (server, browser, offline), security and abuse limits, data that is deleted or kept, dependencies on a hosting plan.
+
+**UI and design decisions never go here**, however wide their effect: the table's look, layout, colours, controls and copy are logged in [ui-decisions/](../ui-decisions/README.md). Other decisions that aren't architectural stay in their own docs too: Modo Fiesta's in [party-mode.md](../party-mode.md) §9, and game rules in the reglamentos.
+
+## How to add one
+
+- Copy [template.md](template.md) to `NNNN-short-title.md`, with the next number.
+- Write it in the pull request that makes the decision, and add it to the index below.
+- Never rewrite an accepted record. When a decision changes, write a new one and mark the old one `Superseded by NNNN`.
+
+## Index
+
+| #                                            | Decision                                                                 | Status   | Date       |
+| -------------------------------------------- | ------------------------------------------------------------------------ | -------- | ---------- |
+| [0001](0001-no-bots-stored-on-the-server.md) | No bots are stored on the server                                         | Accepted | 2026-12-21 |
+| [0002](0002-limit-game-creation.md)          | Limit game creation: 3 open games per address, 5 minutes to fill a lobby | Accepted | 2026-12-21 |
+| [0003](0003-conditional-polls.md)            | Conditional polls (ETag and 304) instead of push                         | Accepted | 2026-12-21 |
