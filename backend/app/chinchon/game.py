@@ -4,13 +4,18 @@ player is left).
 Rules cited as (C6.1) are in `docs/reglamento-chinchon.md`.
 """
 
+from __future__ import annotations
+
 import random
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 from app.chinchon.cards import Comodin, DeckSize, Piece, deck, order
 from app.chinchon.melds import Arrangement, LaidDown, arrange, is_chinchon, lay_down
+
+if TYPE_CHECKING:
+    from app.chinchon.party import ChinchonModifier, ChinchonParty
 
 HAND_SIZE = 7  # (C3.1)
 MAX_CUT = 5  # loose points a cut allows (C6.1)
@@ -71,6 +76,8 @@ class Event:
     - rearmar: the mazo ran out and the pozo became the mazo (C7.4)
     - cortar: `seat` cut (`chinchon` when it was one)
     - fin_mano: the count (`points` per seat; None for a seat out of the game)
+    - modificador: Modo Fiesta revealed `power` (`seat` received it; None: the whole table),
+      before the deal; `points` is the scores after it
     """
 
     kind: str
@@ -79,6 +86,7 @@ class Event:
     card: Piece | None = None
     chinchon: bool = False
     points: tuple[int | None, ...] = ()
+    power: str | None = None
 
 
 @dataclass
@@ -101,6 +109,8 @@ class Hand:
     chinchon: bool = False
     laid: dict[int, LaidDown] = field(default_factory=dict)  # each seat's hand at the end
     points: dict[int, int] = field(default_factory=dict)  # the count, by seat
+    # Modo Fiesta: the modifiers in play this hand (the stage and the permanents)
+    rules: list[ChinchonModifier] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         self.stock = deck(self.config.deck)
@@ -142,12 +152,22 @@ class Hand:
         rest = list(hand)
         rest.remove(card)
         laid = arrange(rest, self.config.numbers)
-        return laid if laid.points <= MAX_CUT else None
+        limit = MAX_CUT
+        for m in self.rules:
+            limit = m.max_cut(limit)
+        return laid if laid.points <= limit else None
+
+    @property
+    def pozo_open(self) -> bool:
+        """Whether the pozo's top card may be taken (C4.1; Modo Fiesta may close it)."""
+        return all(m.pozo_open() for m in self.rules)
 
     def legal(self, seat: int) -> list[Move]:
         if seat != self.to_act or self.finished:
             return []
         if self.phase == Phase.DRAW:
+            if not self.pozo_open:
+                return [Move("robar", "mazo")]
             return [Move("robar", "mazo"), Move("robar", "pozo")]
         hand = self.hands[seat]
         moves = [Move("tirar", card=c) for c in hand if self.can_throw(c)]
@@ -174,6 +194,8 @@ class Hand:
         if self.phase != Phase.DRAW:
             raise ChinchonError("you already drew: throw a card or cut")
         if source == "pozo":
+            if not self.pozo_open:
+                raise ChinchonError("the pozo is closed this hand")
             card = self.pozo.pop()
             self.taken = card
             self.events.append(Event("robar", seat, "pozo", card))
@@ -188,7 +210,7 @@ class Hand:
 
     def _rebuild(self) -> bool:
         """The pozo but its top card, shuffled, becomes the mazo, once (C7.4)."""
-        if self.rebuilt or len(self.pozo) < 2:
+        if self.rebuilt or len(self.pozo) < 2 or not all(m.rebuild() for m in self.rules):
             return False
         self.rebuilt = True
         self.stock, self.pozo = self.pozo[:-1], self.pozo[-1:]
@@ -248,7 +270,13 @@ class Hand:
         for s in self.seats:
             self.points[s] = self.laid[s].points
         if cutter is not None and not self.laid[cutter].loose:
-            self.points[cutter] = MENOS_DIEZ if self.config.menos_diez else 0  # (C7.2, C7.3)
+            clean = MENOS_DIEZ if self.config.menos_diez else 0  # (C7.2, C7.3)
+            for m in self.rules:
+                clean = m.clean_cut(clean)
+            self.points[cutter] = clean
+        for m in self.rules:
+            for s in self.seats:
+                self.points[s] = m.points(s, self.points[s])
         self.to_act = None
         self.phase = Phase.OVER
         self.events.append(
@@ -275,6 +303,7 @@ class Partida:
     history: list[dict[int, int]] = field(default_factory=list)
     winner: int | None = None
     events: list[Event] = field(default_factory=list)  # eliminado, reenganche, resultado
+    party: ChinchonParty | None = None  # Modo Fiesta (docs/party-mode.md §11)
 
     def __post_init__(self) -> None:
         self.scores = [0] * self.config.players
@@ -300,7 +329,12 @@ class Partida:
             self.dealer = later[0] if later else self.seats_in[0]
         elif self.dealer in self.out:
             self.dealer = self.seats_in[0]
-        self.hand = Hand(self.config, self.seats_in, self.dealer, self.rng)
+        reveals = self.party.before_deal(self) if self.party is not None else []
+        rules = self.party.rules() if self.party is not None else []
+        self.hand = Hand(self.config, self.seats_in, self.dealer, self.rng, rules=rules)
+        self.hand.events[:0] = [
+            Event("modificador", r.side, power=r.id, points=tuple(self.scores)) for r in reveals
+        ]
         return self.hand
 
     def close(self) -> None:
@@ -313,6 +347,8 @@ class Partida:
         self.history.append(hand.points)
         for seat, p in hand.points.items():
             self.scores[seat] += p
+        if self.party is not None:
+            self.party.after_hand()
         if hand.chinchon and hand.cutter is not None:
             self._win(hand.cutter)  # (C7.3)
             return
@@ -336,8 +372,24 @@ class Partida:
                     self.out.discard(s)
                     self.scores[s] = top
                     self.events.append(Event("reenganche", s, points=(top,)))
+        self._second_life(busted)
         if len(self.seats_in) == 1:
             self._win(self.seats_in[0])  # (C9.1)
+
+    def _second_life(self, busted: list[int]) -> None:
+        """Modo Fiesta's Segunda vida: its holder, out, comes back once with the highest score
+        of those still in, as with the reenganche (C8.2)."""
+        if self.party is None:
+            return
+        for m in list(self.party.permanents):
+            for s in busted:
+                if s in self.out and m.rejoin(s) and self.seats_in:
+                    self.party.permanents.remove(m)
+                    top = max(self.scores[t] for t in self.seats_in)
+                    self.out.discard(s)
+                    self.scores[s] = top
+                    self.events.append(Event("reenganche", s, points=(top,), power=m.id))
+                    break
 
     def _win(self, seat: int) -> None:
         self.winner = seat

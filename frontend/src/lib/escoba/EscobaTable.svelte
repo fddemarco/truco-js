@@ -4,10 +4,13 @@
   import PlayingCard from "$lib/components/PlayingCard.svelte";
   import ScreenButton from "$lib/components/ScreenButton.svelte";
   import { i18n, t } from "$lib/i18n.svelte";
+  import PartyReveal from "$lib/components/party/PartyReveal.svelte";
+  import TablePartyStrip from "$lib/components/party/TablePartyStrip.svelte";
   import TableMenu from "$lib/table/TableMenu.svelte";
   import rulesEn from "./rules/en.md?raw";
   import rulesEs from "./rules/es.md?raw";
   import CountPanel from "./CountPanel.svelte";
+  import { ESCOBA_PARTY } from "./party";
   import { cardsText, eventText, teamName } from "./text";
   import {
     movesOf,
@@ -110,6 +113,8 @@
 
   const teamOfMe = $derived(me !== null ? view.seats[me].team : null);
   const teams = $derived(Array.from({ length: view.teams }, (_, i) => i));
+  // Modo Fiesta's a la vista: everyone's cards face up.
+  const openHand = (seat: number) => view.open_hands?.[seat] ?? [];
 </script>
 
 <div
@@ -141,6 +146,14 @@
       <span class="text-xs text-amber-100/60"
         >{t("escoba.handNumber", { n: view.hand_number })}</span
       >
+      {#if view.party}
+        <TablePartyStrip
+          party={view.party}
+          catalogue={ESCOBA_PARTY}
+          sideName={(team) => teamName(view, team)}
+          nextText={(n) => t("escoba.party.next", { n })}
+        />
+      {/if}
     </div>
     <ScreenButton class="rounded-full bg-black/30 p-1.5 text-amber-50 hover:bg-black/45" />
   </header>
@@ -169,7 +182,13 @@
           <span class="text-[0.65rem] text-amber-200">{t("escoba.partner")}</span>
         {/if}
         <div class="mt-0.5 h-8">
-          {#if s.cards}
+          {#if openHand(s.seat).length}
+            <div class="flex gap-0.5" data-testid="open-hand-{s.seat}">
+              {#each openHand(s.seat) as c, k (k)}
+                <PlayingCard number={c.number} suit={suitOf(c)} class="w-6 sm:w-8" />
+              {/each}
+            </div>
+          {:else if s.cards}
             <Hand cards={s.cards} width={16} label={s.name} />
           {/if}
         </div>
@@ -285,6 +304,13 @@
 
   {#if showCount}
     <CountPanel {view} />
+  {/if}
+  {#if view.party}
+    <PartyReveal
+      revealed={view.party.revealed}
+      sideName={(team) => teamName(view, team)}
+      catalogue={ESCOBA_PARTY}
+    />
   {/if}
 </div>
 

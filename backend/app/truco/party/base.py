@@ -25,9 +25,9 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from enum import StrEnum
-from typing import TYPE_CHECKING, ClassVar, Literal
+from typing import TYPE_CHECKING, ClassVar
 
+from app.party.core import Grant, Kind, Rarity, Scope, rarity_of
 from app.truco.cards import Card
 
 if TYPE_CHECKING:
@@ -38,32 +38,8 @@ if TYPE_CHECKING:
     from app.truco.party.mano import ManoParty
 
 
-Rarity = Literal["comun", "rara", "legendaria"]
-
-
-class Scope(StrEnum):
-    """Who a modifier affects (party-mode §1.4)."""
-
-    JUGADOR = "jugador"
-    EQUIPO = "equipo"
-    MESA = "mesa"
-
-
-class Kind(StrEnum):
-    """How long it lasts (party-mode §1.3)."""
-
-    INSTANTANEO = "instantaneo"  # once, at the reveal or the deal right after it
-    CARGA = "carga"  # a one-use power, held until used or the partido ends
-    ETAPA = "etapa"  # a rule until the next reveal replaces it
-    PERMANENTE = "permanente"  # until the end; stacks with the stage
-
-
-class Grant(StrEnum):
-    """Who receives it (party-mode §1.4)."""
-
-    SORTEO = "sorteo"  # one team, drawn with odds favouring the trailing team
-    AMBOS = "ambos"  # each team gets one
-    MESA = "mesa"  # everyone
+# The kinds, scopes and grants every game's modifiers share (`app.party.core`).
+__all__ = ["Grant", "Kind", "Rarity", "Scope"]
 
 
 @dataclass(frozen=True)
@@ -109,7 +85,7 @@ class Modifier:
 
     @classmethod
     def rarity(cls) -> Rarity:
-        return "comun" if cls.power <= 2 else "rara" if cls.power == 3 else "legendaria"
+        return rarity_of(cls.power)
 
     # --- reveal and deal ----------------------------------------------------------------
 

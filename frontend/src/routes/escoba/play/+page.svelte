@@ -13,6 +13,7 @@
     type EscobaFormat,
     type EscobaLevel,
   } from "$lib/escoba/types";
+  import PartySetup, { type PartyLevel } from "$lib/table/PartySetup.svelte";
   import { levelChoice, parseChoice } from "$lib/table/roster";
   import { t, type MessageKey } from "$lib/i18n.svelte";
   import { localGamesAvailable } from "$lib/local/server";
@@ -31,6 +32,9 @@
   let format = $state<EscobaFormat>("mano_a_mano");
   let target = $state<number>(30);
   let assisted = $state(false);
+  // Modo Fiesta: server bots only, so a browser bot sits as the difícil level.
+  let partyLevel = $state<PartyLevel>("off");
+  const partyOn = $derived(partyLevel !== "off");
   let where = $state<"local" | "online">("local");
   let rows = $state<Row[]>(
     Array.from({ length: 4 }, (_, i) => ({
@@ -56,11 +60,16 @@
   // The bot grid for one seat, one level down (the browser's back returns).
   const picking = $derived(Number(page.url.searchParams.get("bots") ?? -1));
 
+  const browserBots = $derived(seated.some((r) => r.kind === "bot" && "bot" in parseChoice(r.bot)));
+
   function seatFor(r: Row, i: number): EscobaCreate["seats"][number] {
     if (r.kind === "human")
       return { kind: "human", name: r.name, character: i === 0 ? profile.character : null };
     const choice = parseChoice(r.bot);
-    if ("bot" in choice) return { kind: "client_bot", client_bot: choice.bot };
+    if ("bot" in choice)
+      return partyOn
+        ? { kind: "bot", level: "dificil" }
+        : { kind: "client_bot", client_bot: choice.bot };
     return { kind: "bot", level: choice.level as EscobaLevel };
   }
 
@@ -77,6 +86,7 @@
       format,
       target: target as EscobaCreate["target"],
       assisted,
+      party: partyOn ? { intensity: partyLevel as Exclude<PartyLevel, "off"> } : null,
       seats: seated.map(seatFor),
     };
     const made = await createTable({
@@ -87,7 +97,7 @@
       bots: Object.fromEntries(
         seated.flatMap((r, i) => {
           const choice = parseChoice(r.bot);
-          return r.kind === "bot" && "bot" in choice ? [[i, choice.bot]] : [];
+          return r.kind === "bot" && "bot" in choice && !partyOn ? [[i, choice.bot]] : [];
         }),
       ),
     });
@@ -162,6 +172,12 @@
         {t("table.assisted")}
       </label>
     </fieldset>
+
+    <PartySetup
+      bind:value={partyLevel}
+      intro={t("escoba.party.intro", { n: Math.round(target / 3) })}
+      swapped={browserBots}
+    />
 
     <fieldset class="space-y-2">
       <legend class="mb-2 text-sm font-semibold">{t("escoba.seats")}</legend>

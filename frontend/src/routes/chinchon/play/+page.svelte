@@ -16,6 +16,7 @@
   import { localGamesAvailable } from "$lib/local/server";
   import { profile } from "$lib/profile.svelte";
   import { createTable } from "$lib/table/create";
+  import PartySetup, { type PartyLevel } from "$lib/table/PartySetup.svelte";
   import { levelChoice, parseChoice } from "$lib/table/roster";
 
   // A new chinchón partida: 2 to 4 players (you first, then bots: a server level, or a rated
@@ -33,6 +34,9 @@
   let menosDiez = $state(true);
   let reenganche = $state(false);
   let assisted = $state(false);
+  // Modo Fiesta: server bots only, so a browser bot sits as the difícil level.
+  let partyLevel = $state<PartyLevel>("off");
+  const partyOn = $derived(partyLevel !== "off");
   let where = $state<"local" | "online">("local");
   let rows = $state<Row[]>([
     { kind: "human", name: profile.name, bot: levelChoice("normal") },
@@ -52,11 +56,16 @@
   // The bot grid for one seat, one level down (the browser's back returns).
   const picking = $derived(Number(page.url.searchParams.get("bots") ?? -1));
 
+  const browserBots = $derived(rows.some((r) => r.kind === "bot" && "bot" in parseChoice(r.bot)));
+
   function seatFor(r: Row, i: number): ChinchonCreate["seats"][number] {
     if (r.kind === "human")
       return { kind: "human", name: r.name, character: i === 0 ? profile.character : null };
     const choice = parseChoice(r.bot);
-    if ("bot" in choice) return { kind: "client_bot", client_bot: choice.bot };
+    if ("bot" in choice)
+      return partyOn
+        ? { kind: "bot", level: "dificil" }
+        : { kind: "client_bot", client_bot: choice.bot };
     return { kind: "bot", level: choice.level as ChinchonLevel };
   }
 
@@ -79,6 +88,7 @@
       menos_diez: menosDiez,
       reenganche,
       assisted,
+      party: partyOn ? { intensity: partyLevel as Exclude<PartyLevel, "off"> } : null,
       seats: rows.map(seatFor),
     };
     const made = await createTable({
@@ -89,7 +99,7 @@
       bots: Object.fromEntries(
         rows.flatMap((r, i) => {
           const choice = parseChoice(r.bot);
-          return r.kind === "bot" && "bot" in choice ? [[i, choice.bot]] : [];
+          return r.kind === "bot" && "bot" in choice && !partyOn ? [[i, choice.bot]] : [];
         }),
       ),
     });
@@ -221,6 +231,8 @@
         {t("table.assisted")}
       </label>
     </fieldset>
+
+    <PartySetup bind:value={partyLevel} intro={t("chinchon.party.intro")} swapped={browserBots} />
 
     {#if humans.length > 1}
       <fieldset class="space-y-1 text-sm">

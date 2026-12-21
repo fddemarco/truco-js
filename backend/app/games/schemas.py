@@ -12,6 +12,7 @@ from app.games.table_schemas import GameKind as GameKind
 from app.games.table_schemas import GameSpeed as GameSpeed
 from app.games.table_schemas import Joined as Joined
 from app.games.table_schemas import JoinRequest as JoinRequest
+from app.games.table_schemas import PartySetupModel as PartySetupModel
 from app.games.table_schemas import TableSeatView as TableSeatView
 from app.games.table_schemas import TableView as TableView
 from app.games.table_schemas import TokenRequest as TokenRequest
@@ -72,16 +73,6 @@ class ScoringInfo(BaseModel):
 
 # How fast the table moves on: the wait before each deal (the clients' animations follow each
 # player's own setting).
-class PartySetupModel(BaseModel):
-    """Modo Fiesta: a hidden deck of up to five modifiers, one revealed every 10 points of the
-    combined score (docs/party-mode.md). Strict mode only for now, and no client-side bots."""
-
-    intensity: Intensity = Intensity.NORMAL  # how much the modifiers may swing the partido
-    # Only these modifiers may be drawn (ids from GET /api/games/party/modifiers).
-    modifiers: list[str] | None = Field(None, max_length=50)
-    seed: int | None = None  # the same seed draws the same deck and party draws
-
-
 class ModifierInfo(BaseModel):
     """One modifier of the Modo Fiesta catalogue (names and texts live in the UI)."""
 

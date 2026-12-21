@@ -162,3 +162,41 @@ def test_a_client_bot_seat_needs_its_name(api):
     assert api.post("/api/escoba", body).status_code == 422
     bots = [{"kind": "client_bot", "client_bot": "heur"}] * 2
     assert api.post("/api/escoba", {"format": "mano_a_mano", "seats": bots}).status_code == 422
+
+
+def test_a_modo_fiesta_partida_reveals_its_modifiers(api):
+    """Modo Fiesta (docs/party-mode.md §11): the deck face down, a reveal every third of the
+    target at the deal, the stage in play, A la vista's open hands."""
+    party = {"modifiers": ["a_la_vista"], "seed": 3}
+    game, tokens = start(api, [HUMAN, bot("dificil")], party=party)
+    view = api.get(f"/api/games/{game}", tokens[0]).json()
+    assert view["party"]["slots"] == 1 and view["party"]["next_at"] == 5
+    assert view["party"]["revealed"] == [] and view["open_hands"] == []
+    end = play_out(api, game, tokens)
+    assert end["party"]["revealed"][0]["id"] == "a_la_vista"
+    kinds = [e["kind"] for e in end["events"]]
+    assert end["party"]["stage"]["id"] == "a_la_vista" or "modificador" in kinds
+
+
+def test_a_la_vista_shows_every_hand(api):
+    game, tokens = start(api, [HUMAN, HUMAN], party={"modifiers": ["a_la_vista"], "seed": 1})
+    for _ in range(200):
+        view = api.get(f"/api/games/{game}", tokens[0]).json()
+        if view["open_hands"]:
+            break
+        mine = tokens[view["to_act"]] if view["to_act"] is not None else None
+        if mine is None:
+            continue
+        move = api.get(f"/api/games/{game}", mine).json()["moves"][0]
+        api.post(f"/api/escoba/{game}/play", {"card": move["card"], "take": move["take"]}, mine)
+    spectator = api.get(f"/api/games/{game}").json()
+    assert len(spectator["open_hands"]) == 2
+    assert spectator["open_hands"][0] == view["my_cards"]
+
+
+def test_modo_fiesta_refuses_client_bots_and_unknown_modifiers(api):
+    seats = [HUMAN, {"kind": "client_bot", "client_bot": "pimc"}]
+    body = {"format": "mano_a_mano", "seats": seats, "party": {}}
+    assert api.post("/api/escoba", body).status_code == 422
+    body = {"format": "mano_a_mano", "seats": [HUMAN, bot()], "party": {"modifiers": ["robo"]}}
+    assert api.post("/api/escoba", body).status_code == 422

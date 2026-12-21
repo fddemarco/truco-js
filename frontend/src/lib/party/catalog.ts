@@ -15,14 +15,22 @@ import { i18n } from "$lib/i18n.svelte";
 
 export type Scope = "jugador" | "equipo" | "mesa";
 
-interface Entry {
+export interface Entry {
   scope: Scope;
   power: number;
   es: [name: string, text: string];
   en: [name: string, text: string];
+  /** Its icon (24×24 line drawing); else truco's icon of the same id (icons.ts). */
+  icon?: string;
 }
 
-export const MODIFIERS: Record<string, Entry> = {
+/**
+ * A game's modifiers. Truco's is `MODIFIERS`; escoba and chinchón keep theirs beside their
+ * tables (`lib/<game>/party.ts`) and pass it to the markers, the strip and the reveal.
+ */
+export type Catalogue = Record<string, Entry>;
+
+export const MODIFIERS: Catalogue = {
   // jugador
   robo: {
     scope: "jugador",
@@ -244,22 +252,22 @@ export const DESAFIAR: Pick<Entry, "es" | "en"> = {
   en: ["¡Es falsa!", "Challenge a rival's card. If it isn't fake, your team pays."],
 };
 
-export function modName(id: string): string {
+export function modName(id: string, cat: Catalogue = MODIFIERS): string {
   if (id === "desafiar") return DESAFIAR[i18n.locale][0];
-  return MODIFIERS[id]?.[i18n.locale][0] ?? id;
+  return cat[id]?.[i18n.locale][0] ?? id;
 }
 
-export function modText(id: string): string {
+export function modText(id: string, cat: Catalogue = MODIFIERS): string {
   if (id === "desafiar") return DESAFIAR[i18n.locale][1];
-  return MODIFIERS[id]?.[i18n.locale][1] ?? "";
+  return cat[id]?.[i18n.locale][1] ?? "";
 }
 
-export function scopeOf(id: string): Scope {
-  return MODIFIERS[id]?.scope ?? "jugador";
+export function scopeOf(id: string, cat: Catalogue = MODIFIERS): Scope {
+  return cat[id]?.scope ?? "jugador";
 }
 
-export function powerOf(id: string): number {
-  return MODIFIERS[id]?.power ?? 2;
+export function powerOf(id: string, cat: Catalogue = MODIFIERS): number {
+  return cat[id]?.power ?? 2;
 }
 
 /**

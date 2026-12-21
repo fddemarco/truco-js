@@ -949,6 +949,7 @@ export interface components {
        * @default false
        */
       assisted?: boolean;
+      party?: components["schemas"]["PartySetupModel"] | null;
     };
     /**
      * ChinchonLevel
@@ -1130,6 +1131,7 @@ export interface components {
        * @default []
        */
       known: components["schemas"]["CardModel-Output"][][];
+      party: components["schemas"]["TablePartyView"] | null;
       /**
        * Rebuilt
        * @default false
@@ -1252,6 +1254,7 @@ export interface components {
        * @default false
        */
       assisted?: boolean;
+      party?: components["schemas"]["PartySetupModel"] | null;
     };
     /**
      * EscobaFormat
@@ -1427,6 +1430,12 @@ export interface components {
       lifted: components["schemas"]["CardModel-Output"][][];
       /** Last Taker */
       last_taker: number | null;
+      party: components["schemas"]["TablePartyView"] | null;
+      /**
+       * Open Hands
+       * @default []
+       */
+      open_hands: components["schemas"]["CardModel-Output"][][];
       /**
        * Moves
        * @default []
@@ -1726,7 +1735,7 @@ export interface components {
     };
     /**
      * Intensity
-     * @description How much the run's modifiers may swing the partido: their powers' sum (party-mode §2.2).
+     * @description How much the run's modifiers may swing the partida: their powers' sum (§2.2).
      * @enum {string}
      */
     Intensity: "suave" | "normal" | "caos";
@@ -1821,10 +1830,19 @@ export interface components {
       /** Manos */
       manos: number | null;
     };
+    /** PartyRevealView */
+    PartyRevealView: {
+      /** Id */
+      id: string;
+      /** Side */
+      side: number | null;
+      /** At */
+      at: number;
+    };
     /**
      * PartySetupModel
-     * @description Modo Fiesta: a hidden deck of up to five modifiers, one revealed every 10 points of the
-     *     combined score (docs/party-mode.md). Strict mode only for now, and no client-side bots.
+     * @description Modo Fiesta: a hidden deck of up to five modifiers, revealed one by one as the partida
+     *     goes on (docs/party-mode.md). Server bots only: no client-side bots yet.
      */
     PartySetupModel: {
       /** @default normal */
@@ -2149,6 +2167,30 @@ export interface components {
       /** Events */
       events: components["schemas"]["EventView"][];
       view: components["schemas"]["GameView"];
+    };
+    /**
+     * TablePartyView
+     * @description Escoba's and chinchón's Modo Fiesta as the table sees it: the deck stays face down
+     *     until each reveal. Truco's richer one is `PartyView`.
+     */
+    TablePartyView: {
+      intensity: components["schemas"]["Intensity"];
+      /** Slots */
+      slots: number;
+      /** Revealed */
+      revealed: components["schemas"]["PartyRevealView"][];
+      /** Progress */
+      progress: number;
+      /** Next At */
+      next_at: number | null;
+      stage: components["schemas"]["PartyRevealView"] | null;
+      /** Stage Hands */
+      stage_hands: number | null;
+      /**
+       * Permanents
+       * @default []
+       */
+      permanents: components["schemas"]["PartyRevealView"][];
     };
     /**
      * TeamCountView

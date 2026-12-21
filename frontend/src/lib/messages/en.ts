@@ -752,6 +752,13 @@ export const en: Record<MessageKey, string> = {
   "gameHome.playHint": "Set up a table with bots or people, here or by link.",
   "gameHome.learnHint": "Short lessons and a practice game with hints.",
   "gameHome.rulesHint": "The rules the app plays by.",
+  "table.party.swapped":
+    "Browser bots don't play Modo Fiesta: those seats play the difícil bot instead.",
+  "escoba.party.intro":
+    "A hidden deck of modifiers: one turns up every {n} points, counting everyone's.",
+  "escoba.party.next": "The next one turns up at {n} points in all",
+  "chinchon.party.intro": "A hidden deck of modifiers: one turns up every two hands.",
+  "chinchon.party.next": "The next one turns up before hand {n}",
   "table.hint": "Hint",
   "table.moreBots": "More bots",
   "table.botsTitle": "Bots",
@@ -830,6 +837,7 @@ export const en: Record<MessageKey, string> = {
   "chinchon.ev.finMano": "End of the hand",
   "chinchon.ev.sinCorte": "The mazo ran out again: end of the hand",
   "chinchon.ev.eliminado": "{name} is out",
+  "chinchon.ev.segundaVida": "Segunda vida: {name} comes back with {n}",
   "chinchon.ev.reenganche": "{name} rejoins with {n}",
   "chinchon.ev.resultado": "Partida to {name}!",
   "chinchon.hand.title": "How everyone laid down",
