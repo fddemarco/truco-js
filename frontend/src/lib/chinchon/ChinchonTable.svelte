@@ -97,6 +97,18 @@
     return t("chinchon.cutPoints", { n: cutMove.points ?? 0 });
   });
 
+  // Assisted mode: the server's hint for this turn, on the mazo, the pozo or a card.
+  const hint = $derived(myTurn ? (view.hint ?? null) : null);
+  const hintSource = (source: "mazo" | "pozo") => hint?.kind === "robar" && hint.source === source;
+  const isHintCard = (c: Card) =>
+    hint !== null && hint.kind !== "robar" && !!hint.card && sameCard(hint.card, c);
+  const hintText = $derived.by(() => {
+    if (hint === null) return null;
+    if (hint.kind === "robar") return t("chinchon.hint.robar", { source: hint.source ?? "mazo" });
+    const card = hint.card ? cardText(hint.card) : "";
+    return t(hint.kind === "cortar" ? "chinchon.hint.cortar" : "chinchon.hint.tirar", { card });
+  });
+
   function pick(c: Card) {
     if (!throwing) return;
     if (selected && sameCard(selected, c)) {
@@ -141,19 +153,22 @@
   <!-- the score: every player against the limit -->
   <header class="flex items-start gap-2 text-xs">
     <TableMenu home="/chinchon" {rules} />
-    <div class="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-1.5" data-testid="score">
-    {#each view.seats as s (s.seat)}
-      <div
-        class="rounded-full px-2.5 py-1 {s.seat === me
-          ? 'bg-amber-400/25 ring-1 ring-amber-300/60'
-          : 'bg-black/30'} {s.out ? 'opacity-50' : ''}"
-      >
-        <span class="font-semibold {s.out ? 'line-through' : ''}">{s.name}</span>
-        <span class="ml-1 font-black tabular-nums">{s.score}</span>
-        <span class="text-amber-100/60">/ {view.limit}</span>
-      </div>
-    {/each}
-    <span class="text-amber-100/60">{t("chinchon.handNumber", { n: view.hand_number })}</span>
+    <div
+      class="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-1.5"
+      data-testid="score"
+    >
+      {#each view.seats as s (s.seat)}
+        <div
+          class="rounded-full px-2.5 py-1 {s.seat === me
+            ? 'bg-amber-400/25 ring-1 ring-amber-300/60'
+            : 'bg-black/30'} {s.out ? 'opacity-50' : ''}"
+        >
+          <span class="font-semibold {s.out ? 'line-through' : ''}">{s.name}</span>
+          <span class="ml-1 font-black tabular-nums">{s.score}</span>
+          <span class="text-amber-100/60">/ {view.limit}</span>
+        </div>
+      {/each}
+      <span class="text-amber-100/60">{t("chinchon.handNumber", { n: view.hand_number })}</span>
     </div>
     <ScreenButton class="rounded-full bg-black/30 p-1.5 text-amber-50 hover:bg-black/45" />
   </header>
@@ -205,8 +220,9 @@
     <div class="flex flex-col items-center gap-1">
       <button
         class="relative rounded-lg transition {canDraw('mazo')
-          ? 'ring-4 ring-amber-300 hover:-translate-y-1'
+          ? `ring-4 hover:-translate-y-1 ${hintSource('mazo') ? 'ring-emerald-300' : 'ring-amber-300'}`
           : ''}"
+        data-hint={hintSource("mazo") || undefined}
         disabled={!canDraw("mazo")}
         aria-label={t("chinchon.mazo")}
         onclick={() => onDraw("mazo")}
@@ -227,8 +243,9 @@
     <div class="flex flex-col items-center gap-1">
       <button
         class="rounded-lg transition {canDraw('pozo')
-          ? 'ring-4 ring-amber-300 hover:-translate-y-1'
+          ? `ring-4 hover:-translate-y-1 ${hintSource('pozo') ? 'ring-emerald-300' : 'ring-amber-300'}`
           : ''}"
+        data-hint={hintSource("pozo") || undefined}
         disabled={!canDraw("pozo")}
         aria-label={view.pozo
           ? `${t("chinchon.pozo")}: ${cardText(view.pozo)}`
@@ -259,6 +276,11 @@
   <!-- this seat: the prompt, the buttons, then the hand -->
   {#if me !== null}
     <section class="flex flex-col items-center gap-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+      {#if hintText}
+        <p class="text-center text-xs font-semibold text-emerald-200" data-testid="hint">
+          💡 {hintText}
+        </p>
+      {/if}
       <div class="min-h-5 text-center text-sm">
         {#if drawing}
           <span class="text-amber-200">{t("chinchon.yourTurn")} · {t("chinchon.drawHint")}</span>
@@ -305,7 +327,10 @@
                   ? '-translate-y-3 ring-4 ring-amber-300'
                   : throwing
                     ? 'hover:-translate-y-1'
-                    : ''} {isDrawn && !isSelected ? 'ring-2 ring-sky-300' : ''}"
+                    : ''} {isDrawn && !isSelected ? 'ring-2 ring-sky-300' : ''} {isHintCard(c) &&
+                !isSelected
+                  ? 'ring-2 ring-emerald-300'
+                  : ''}"
                 disabled={!throwing}
                 aria-pressed={isSelected}
                 aria-label={cardText(c)}
@@ -313,6 +338,13 @@
                 onclick={() => pick(c)}
               >
                 <CardFace card={c} style={handCard} />
+                {#if isHintCard(c)}
+                  <span
+                    class="absolute -top-2 -left-1.5 rounded-full bg-emerald-300 px-1 text-[0.65rem]"
+                    title={t("table.hint")}
+                    data-testid="hint-card">💡</span
+                  >
+                {/if}
                 {#if canCut(c)}
                   <span
                     class="absolute -top-1.5 -right-1 rounded-full bg-amber-300 px-1 text-[0.6rem] text-amber-950"

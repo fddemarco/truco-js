@@ -21,6 +21,7 @@ const practice: Practice = {
     format: "mano_a_mano",
     target: 15,
     speed: "normal",
+    assisted: true,
     seats: [
       { kind: "human", name, character },
       { kind: "bot", level: "facil" },

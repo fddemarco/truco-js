@@ -77,6 +77,7 @@ describe("chinchón course", () => {
   it("practises against a fácil bot", () => {
     const body = CHINCHON_COURSE.levels[0].practice.body({ name: "Ana", character: null });
     expect(body).toMatchObject({
+      assisted: true,
       seats: [
         { kind: "human", name: "Ana" },
         { kind: "bot", level: "facil" },

@@ -757,6 +757,13 @@ export const es = {
   "gameHome.playHint": "Armá la mesa con bots o con gente, acá o por enlace.",
   "gameHome.learnHint": "Lecciones cortas y una partida de práctica con pistas.",
   "gameHome.rulesHint": "Las reglas con las que juega la app.",
+  "table.hint": "Pista",
+  "table.assisted": "Con pistas: en tu turno, la jugada que haría un bot difícil",
+  "escoba.hint.take": "Pista: jugá el {card} y levantá {cards}.",
+  "escoba.hint.drop": "Pista: jugá el {card}, que queda en la mesa.",
+  "chinchon.hint.robar": "Pista: robá del {source}.",
+  "chinchon.hint.tirar": "Pista: tirá el {card}.",
+  "chinchon.hint.cortar": "Pista: cortá con el {card}.",
   "chinchon.title": "Chinchón",
   "chinchon.intro":
     "De 2 a 4 jugadores. Armá escaleras y piernas, cortá con poco en la mano y no te pases del límite.",

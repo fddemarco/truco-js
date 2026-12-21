@@ -34,6 +34,8 @@ class EscobaCreate(BaseModel):
     seats: list[EscobaSeatSetup] = Field(min_length=2, max_length=4)  # one per player
     # The wait after a hand's count before the next deal: normal, fast (half) or instant.
     speed: GameSpeed = "normal"
+    # Assisted: each human seat's view carries a `hint`, the move a dificil bot would make.
+    assisted: bool = False
 
 
 class EscobaCardIn(BaseModel):
@@ -113,6 +115,8 @@ class EscobaView(TableView[EscobaSeatView]):
     piles: list[int] = []  # cards each team lifted this hand
     escobas: list[int] = []  # each team's escobas this hand
     moves: list[EscobaMoveView] = []  # the viewer's legal moves, on their turn
+    assisted: bool = False  # the partida gives hints
+    hint: EscobaMoveView | None = None  # assisted: the move a dificil bot would make, on their turn
     last_count: list[TeamCountView] | None = None  # the last finished hand's count
     winner: int | None = None  # the team that won the partida
     finished: bool = False

@@ -107,6 +107,7 @@ class ChinchonSession(TableGame[ChinchonView]):
         seats: list[Seat],
         rng: random.Random | None = None,
         speed: GameSpeed = "normal",
+        assisted: bool = False,
     ) -> None:
         if len(seats) != config.players:
             raise GameError(f"this partida needs {config.players} seats")
@@ -120,6 +121,7 @@ class ChinchonSession(TableGame[ChinchonView]):
         self.partida = Partida(config, self.rng)
         self._shown = 0  # the current hand's events already in the table's log
         self._shown_partida = 0  # the partida's (eliminado, reenganche, resultado)
+        self.assisted = assisted
 
     # --- requests -------------------------------------------------------------------
 
@@ -248,6 +250,7 @@ class ChinchonSession(TableGame[ChinchonView]):
             winner=p.winner,
             finished=p.finished,
             last_hand=self._last_hand,
+            assisted=self.assisted,
         )
         if hand is None:
             return view
@@ -267,11 +270,20 @@ class ChinchonSession(TableGame[ChinchonView]):
         if hand.to_act == me and hand.phase == Phase.DISCARD:
             view.drawn = card_model(held[-1])
         view.moves = [self._move_view(hand, me, m) for m in hand.legal(me)]
+        if self.assisted and hand.to_act == me and self.seats[me].kind == "human":
+            hint = choose(hand, me, ChinchonLevel.DIFICIL, self._hint_rng())
+            view.hint = self._move_view(hand, me, hint)
         return view
 
     # --- internals ------------------------------------------------------------------
 
     _last_hand: HandResultView | None = None  # the last finished hand, everyone's juegos
+    assisted = False  # games saved before hints existed
+
+    def _hint_rng(self) -> random.Random:
+        """A hint's own dice, seeded by the table's version: the same view gives the same
+        hint, and the partida's rng (the deals) is never touched."""
+        return random.Random(f"{self.id}:{self.version}")
 
     def _move_view(self, hand: Hand, me: int, move: Move) -> ChinchonMoveView:
         view = ChinchonMoveView(

@@ -27,6 +27,7 @@
   let limit = $state<ChinchonCreate["limit"]>(100);
   let menosDiez = $state(true);
   let reenganche = $state(false);
+  let assisted = $state(false);
   let where = $state<"local" | "online">("local");
   let rows = $state<Row[]>([
     { kind: "human", name: profile.name, level: "normal" },
@@ -57,6 +58,7 @@
       limit,
       menos_diez: menosDiez,
       reenganche,
+      assisted,
       seats: rows.map((r, i) =>
         r.kind === "human"
           ? { kind: "human", name: r.name, character: i === 0 ? profile.character : null }
@@ -176,6 +178,10 @@
     <label class="flex min-h-10 items-center gap-2">
       <input type="checkbox" bind:checked={reenganche} />
       {t("chinchon.reenganche")}
+    </label>
+    <label class="flex min-h-10 items-center gap-2">
+      <input type="checkbox" bind:checked={assisted} />
+      {t("table.assisted")}
     </label>
   </fieldset>
 

@@ -74,7 +74,9 @@ def new_game(
         config = Config(body.format, body.target)
         table = seats(body)
         game = registry.create(
-            lambda game_id: EscobaSession(game_id, config, table, speed=body.speed)
+            lambda game_id: EscobaSession(
+                game_id, config, table, speed=body.speed, assisted=body.assisted
+            )
         )
     except registry.Full as e:
         raise HTTPException(503, str(e)) from e

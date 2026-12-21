@@ -18,6 +18,7 @@ const practice: Practice = {
     menos_diez: true,
     reenganche: false,
     speed: "normal",
+    assisted: true,
     seats: [
       { kind: "human", name, character },
       { kind: "bot", level: "facil" },

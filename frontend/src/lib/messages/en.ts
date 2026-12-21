@@ -750,6 +750,13 @@ export const en: Record<MessageKey, string> = {
   "gameHome.playHint": "Set up a table with bots or people, here or by link.",
   "gameHome.learnHint": "Short lessons and a practice game with hints.",
   "gameHome.rulesHint": "The rules the app plays by.",
+  "table.hint": "Hint",
+  "table.assisted": "With hints: on your turn, the move a difícil bot would make",
+  "escoba.hint.take": "Hint: play the {card} and pick up {cards}.",
+  "escoba.hint.drop": "Hint: play the {card}; it stays on the table.",
+  "chinchon.hint.robar": "Hint: draw from the {source}.",
+  "chinchon.hint.tirar": "Hint: throw the {card}.",
+  "chinchon.hint.cortar": "Hint: cut with the {card}.",
   "chinchon.title": "Chinchón",
   "chinchon.intro":
     "2 to 4 players. Build escaleras and piernas, cut with little left in hand and don't pass the limit.",

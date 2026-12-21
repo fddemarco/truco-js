@@ -24,6 +24,7 @@
 
   let format = $state<EscobaFormat>("mano_a_mano");
   let target = $state<number>(30);
+  let assisted = $state(false);
   let where = $state<"local" | "online">("local");
   let rows = $state<Row[]>(
     Array.from({ length: 4 }, (_, i) => ({
@@ -54,6 +55,7 @@
     const body: EscobaCreate = {
       format,
       target: target as EscobaCreate["target"],
+      assisted,
       seats: seated.map((r, i) =>
         r.kind === "human"
           ? { kind: "human", name: r.name, character: i === 0 ? profile.character : null }
@@ -115,6 +117,10 @@
         </label>
       {/each}
     </div>
+    <label class="mt-2 flex min-h-10 items-center gap-2 text-sm">
+      <input type="checkbox" bind:checked={assisted} />
+      {t("table.assisted")}
+    </label>
   </fieldset>
 
   <fieldset class="space-y-2">

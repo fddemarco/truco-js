@@ -196,3 +196,26 @@ def test_the_table_describes_itself_for_a_bug_report():
     start(game)
     text = game.describe()
     assert "escoba" in text and "seat 0 holds" in text and "to act" in text
+
+
+def test_hints_leave_the_deals_alone():
+    """A hint has its own dice: an assisted table deals and plays as an unassisted one."""
+    plain, helped = table(EscobaFormat.MANO_A_MANO, humans=1), table(EscobaFormat.MANO_A_MANO, humans=1)
+    helped.assisted = True
+    for game in (plain, helped):
+        (token,) = start(game)
+        for _ in range(12):
+            view = game.view(token)
+            if view.finished or view.to_act != view.me:
+                break
+            assert (view.hint is not None) == game.assisted
+            play_first(game, token, view)
+    assert plain.partida.hand.hands == helped.partida.hand.hands
+    assert plain.partida.hand.table == helped.partida.hand.table
+
+
+def test_old_saved_tables_have_no_hints():
+    game = table(EscobaFormat.MANO_A_MANO, humans=1)
+    del game.__dict__["assisted"]  # pickled before hints existed
+    (token,) = start(game)
+    assert game.view(token).hint is None

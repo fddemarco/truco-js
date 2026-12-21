@@ -62,6 +62,14 @@ def to_card(card: EscobaCardIn) -> Card:
         raise GameError(f"no such card: {card.number} de {card.suit}") from e
 
 
+def move_view(hand: Hand, move: Move) -> EscobaMoveView:
+    return EscobaMoveView(
+        card=card_model(move.card),
+        take=[card_model(c) for c in move.take],
+        escoba=bool(move.take) and len(move.take) == len(hand.table),
+    )
+
+
 def count_view(team: int, pile: list[Card], escobas: int, hand: Hand) -> TeamCountView:
     assert hand.result is not None
     c = hand.result[team]
@@ -92,6 +100,7 @@ class EscobaSession(TableGame[EscobaView]):
         seats: list[Seat],
         rng: random.Random | None = None,
         speed: GameSpeed = "normal",
+        assisted: bool = False,
     ) -> None:
         if len(seats) != config.players:
             raise GameError(f"this partida needs {config.players} seats")
@@ -104,6 +113,7 @@ class EscobaSession(TableGame[EscobaView]):
         self.rng = rng or random.Random()
         self.partida = Partida(config, self.rng)
         self._shown = 0  # the current hand's events already in the table's log
+        self.assisted = assisted
 
     # --- requests -------------------------------------------------------------------
 
@@ -222,6 +232,7 @@ class EscobaSession(TableGame[EscobaView]):
             dealer=p.dealer if hand is not None else None,
             winner=p.winner,
             finished=p.finished,
+            assisted=self.assisted,
         )
         if hand is not None:
             view.table = [card_model(c) for c in hand.table]
@@ -230,20 +241,22 @@ class EscobaSession(TableGame[EscobaView]):
             view.escobas = list(hand.escobas)
             if me is not None:
                 view.my_cards = [card_model(c) for c in hand.hands[me]]
-                view.moves = [
-                    EscobaMoveView(
-                        card=card_model(m.card),
-                        take=[card_model(c) for c in m.take],
-                        escoba=bool(m.take) and len(m.take) == len(hand.table),
-                    )
-                    for m in hand.legal(me)
-                ]
+                view.moves = [move_view(hand, m) for m in hand.legal(me)]
+                if self.assisted and hand.to_act == me and self.seats[me].kind == "human":
+                    hint = choose(hand, me, EscobaLevel.DIFICIL, self._hint_rng())
+                    view.hint = move_view(hand, hint)
         view.last_count = self._last_count
         return view
 
     # --- internals ------------------------------------------------------------------
 
     _last_count: list[TeamCountView] | None = None  # the last finished hand's count
+    assisted = False  # games saved before hints existed
+
+    def _hint_rng(self) -> random.Random:
+        """A hint's own dice, seeded by the table's version: the same view gives the same
+        hint, and the partida's rng (the deals) is never touched."""
+        return random.Random(f"{self.id}:{self.version}")
 
     def _play(self, seat: int, move: Move) -> None:
         hand = self.partida.hand
