@@ -787,7 +787,17 @@ export interface components {
      * Character
      * @enum {string}
      */
-    Character: "tiburon" | "maniaca" | "roca" | "novato" | "calculadora" | "fanfarron" | "cabulera";
+    Character:
+      | "tiburon"
+      | "maniaca"
+      | "roca"
+      | "novato"
+      | "calculadora"
+      | "fanfarron"
+      | "cabulera"
+      | "sombra"
+      | "cazadora"
+      | "voltio";
     /** ClientLogBatch */
     ClientLogBatch: {
       /** Session Id */
