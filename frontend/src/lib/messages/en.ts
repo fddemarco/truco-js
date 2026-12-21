@@ -252,7 +252,7 @@ export const en: Record<MessageKey, string> = {
   "play.teamNames": "Team names",
   "play.drawNames": "Draw other names",
   "play.character": "Character",
-  "play.anyCharacter": "Automatic",
+  "play.anyCharacter": "Random",
   "game.rondaWonMe": "Ronda {n}: you win",
   "game.envidoWonMe": "won the envido",
   "game.nextIn": "Next mano in {s} s",
@@ -567,6 +567,8 @@ export const en: Record<MessageKey, string> = {
   "play.tierTitle.high": "Masters",
   "play.tierTitle.medium": "Advanced",
   "play.tierTitle.low": "Beginners",
+  "play.dice": "Random bots",
+  "play.diceHint": "Draw the bots and their characters at random",
   "play.rivalsMixed": "Different on each seat",
   "play.rivalsRatedHint":
     "Pick one for every bot seat; ordered by Elo. They play from this browser. Each seat can be changed in Players and teams.",

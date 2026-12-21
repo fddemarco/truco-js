@@ -236,7 +236,7 @@ A seat in `POST /api/games`:
 {"kind": "client_bot", "client_bot": "<name from the frontend's roster>"}  // strict pica_pica, parejas, redonda
 ```
 
-Characters: `tiburon`, `maniaca`, `roca`, `novato`, `calculadora` and `fanfarron`. Without one, each seat gets a free one. `scoring` is `{"target": 15, "chains": [{"chain": ["envido", "envido"], "quiero": 5}]}`, and anything left out plays as the reglamento.
+Characters: `tiburon`, `maniaca`, `roca`, `novato`, `calculadora` and `fanfarron`. Without one, each seat draws a free one at random. `scoring` is `{"target": 15, "chains": [{"chain": ["envido", "envido"], "quiero": 5}]}`, and anything left out plays as the reglamento.
 
 ### Escoba de 15
 
