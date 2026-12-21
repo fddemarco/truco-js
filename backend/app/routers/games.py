@@ -7,6 +7,7 @@ from sqlmodel import Session
 from app.bots.settings import BotSettings
 from app.db import get_session
 from app.games import registry, setup
+from app.games.chancho.schemas import ChanchoView
 from app.games.characters import Character, Marker
 from app.games.chinchon.schemas import ChinchonView
 from app.games.escoba.schemas import EscobaView
@@ -136,10 +137,10 @@ def game_view(
     look: int | None = None,
     since: int | None = None,
     x_seat_token: Annotated[str | None, Header(alias="X-Seat-Token")] = None,
-) -> GameView | EscobaView | ChinchonView:
+) -> GameView | EscobaView | ChinchonView | ChanchoView:
     """The table as the seat of `X-Seat-Token` sees it (none: a spectator), for any game:
     `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's
-    `ChinchonView`). With a token,
+    `ChinchonView`, chancho va's `ChanchoView`). With a token,
     `my_cards` are the seat's cards and `actions` its legal moves right now, ready to send to
     `POST /{game_id}/act`. Clients poll this about once a second; the table deals the next
     mano on the first request after `deal_at`.
@@ -227,6 +228,6 @@ def bot_act(game_id: str, body: BotMove, token: SeatToken) -> BotState:
 @router.post("/{game_id}/seats/{seat}/reset", summary="Free a seat (host only)")
 def reset_seat(
     game_id: str, host_token: HostToken, seat: Annotated[int, SEAT]
-) -> GameView | EscobaView | ChinchonView:
+) -> GameView | EscobaView | ChinchonView | ChanchoView:
     """The host frees a human seat whose player lost their token; it can be joined again."""
     return run_game(game_id, lambda game: game.reset_seat(host_token, seat))

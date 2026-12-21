@@ -219,7 +219,7 @@ Every route except `health` and `access` needs the access cookie when the server
 | `GET /api/games/party/modifiers` | | | the Modo Fiesta catalogue |
 | `POST /api/games` | | `GameCreate` (truco): `game` (`truco`, the default; other games have their own create route), `mode`, `format`, `seats`, optional `scoring`, `team_names`, `speed` (`normal`, `fast`, `instant`) and `party` | 201 `{id, host_token, bot_tokens}` |
 | `POST /api/games/{id}/join` | | `{"seat": 0, "name": "...", "character": "roca"}` (name and character optional) | `{seat, token}` |
-| `GET /api/games/{id}?look=&since=` | `X-Seat-Token` (optional: without it you are a spectator, who sees the game as played with no card information: no hand, no tanto, no señas) | | the view of any game: `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's `ChinchonView`) |
+| `GET /api/games/{id}?look=&since=` | `X-Seat-Token` (optional: without it you are a spectator, who sees the game as played with no card information: no hand, no tanto, no señas) | | the view of any game: `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's `ChinchonView`, chancho va's `ChanchoView`) |
 | `POST /api/games/{id}/act` | `X-Seat-Token` | `{"action": {...}, "look": 2, "since": 14}` | the view |
 | `POST /api/games/{id}/sena` | `X-Seat-Token` | `{"sena", "spot", "duration_ms", "target"}` | the view |
 | `POST /api/games/{id}/seats/{seat}/reset` | `X-Host-Token` | | the view. The seat's token stops working and the seat can be joined again |
@@ -280,6 +280,26 @@ GAME=$(curl -s -b $JAR -X POST $API/chinchon -H 'content-type: application/json'
 TOKEN=$(curl -s -b $JAR -X POST $API/games/$GAME/join -H 'content-type: application/json' -d '{"seat": 0}' | jq -r .token)
 curl -s -b $JAR -X POST $API/chinchon/$GAME/play -H "X-Seat-Token: $TOKEN" \
   -H 'content-type: application/json' -d '{"kind": "robar", "source": "mazo"}' | jq '{my_cards, arrangement, moves}'
+```
+
+### Chancho va
+
+Chancho va is a race: everyone chooses at once and the first hand down starts five seconds for the rest. Its two routes:
+
+| Method and path | Headers | Body | Answers |
+|---|---|---|---|
+| `POST /api/chancho` | | `ChanchoCreate`: `seats` (3 to 6: `{"kind": "human", "name"}` or `{"kind": "bot", "level": "facil" \| "normal" \| "dificil"}`), `eliminacion` (default false: whoever completes CHANCHO is out and the rest play on), `speed`, `assisted` (default false: hints) | 201 `{id, host_token, bot_tokens}` |
+| `POST /api/chancho/{id}/play` | `X-Seat-Token` | `{"kind": "pasar", "card": {"number": 3, "suit": "oro"}}` (the card you pass to the left; send another to change it until everyone has chosen, V4.3) or `{"kind": "chancho", "reaction_ms": 420}` (put your hand down), each with `since` | the view (`ChanchoView`) |
+
+The view has your four cards (`my_cards`), the card you chose (`my_choice`), whether cards are still being passed (`passing`) and how many passes went round (`passes`), the numbers in play (`numbers`: one per player), each seat's `letters`, `out`, `chose` and `planted` (a hand on the table), and `race` while one runs: the first hand down (`first`), its time (`at`) and the `deadline`; `deal_at` is that deadline, so ask for the view then. `reaction_ms` is how long you took since your screen first showed another hand down: the server puts your hand at the first one's time plus that (at least 150 ms, never later than when it arrives), so polling and the network don't count against you; with no race on, it is ignored. Between rounds `last_round` says who gathered four (`first`, `number`) or went down en falso (`falsa`), every hand in `order` with its `ms` after the first, and who got a letter (`letters`); at the end `chanchos` (whoever completed the word) and, with eliminación, the `winner`. A bot's choice is hidden: a bot holding four shows as having chosen. Events: `reparto`, `pase`, `chancho` (`number`), `mano` (`number`: ms after the first), `falsa`, `letra` (`number`: the letters it now has), `eliminado` and `resultado`. Assisted, the view's `hint` is the card a `dificil` bot would pass, or `chancho: true` when your hand should go down. The rules are [docs/reglamento-chancho-va.md](reglamento-chancho-va.md).
+
+```sh
+GAME=$(curl -s -b $JAR -X POST $API/chancho -H 'content-type: application/json' \
+  -d '{"seats": [{"kind": "human"}, {"kind": "bot", "level": "normal"}, {"kind": "bot", "level": "dificil"}]}' | jq -r .id)
+TOKEN=$(curl -s -b $JAR -X POST $API/games/$GAME/join -H 'content-type: application/json' -d '{"seat": 0}' | jq -r .token)
+CARD=$(curl -s -b $JAR $API/games/$GAME -H "X-Seat-Token: $TOKEN" | jq -c '.my_cards[0] | {number, suit}')
+curl -s -b $JAR -X POST $API/chancho/$GAME/play -H "X-Seat-Token: $TOKEN" \
+  -H 'content-type: application/json' -d "{\"kind\": \"pasar\", \"card\": $CARD}" | jq '{my_cards, my_choice, passes, race}'
 ```
 
 ### Bots

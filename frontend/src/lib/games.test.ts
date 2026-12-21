@@ -2,13 +2,9 @@ import { describe, expect, it } from "vitest";
 import { GAMES, GROUPS, gamesIn, tileCards } from "./games";
 
 describe("the games catalogue", () => {
-  it("opens truco, escoba and chinchón and lists the card game still being built", () => {
+  it("opens every card game in its own section", () => {
     expect(GAMES.map((g) => g.id)).toEqual(["truco", "escoba", "chinchon", "chancho"]);
-    expect(GAMES.filter((g) => g.href).map((g) => g.href)).toEqual([
-      "/truco",
-      "/escoba",
-      "/chinchon",
-    ]);
+    expect(GAMES.map((g) => g.href)).toEqual(["/truco", "/escoba", "/chinchon", "/chancho"]);
   });
 
   it("puts every game in a group the hub shows", () => {
