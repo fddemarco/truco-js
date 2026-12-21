@@ -1,6 +1,6 @@
 # Art prompts: avatars, señas and cards
 
-The table art is raster images made with an image model from the prompts below, except Cabulera, the seventh avatar, which is SVG drawn by a script (§1.5). Source art lives in `assets/` at the repo root, which is gitignored. Only the imported WebPs in `frontend/static/` are committed.
+The table art is raster images made with an image model from the prompts below. Cabulera, the seventh avatar, has only her base painted: her señas are SVG layers drawn over it by `tools/art/senas.py` (§1.5), which works for any avatar. Source art lives in `assets/` at the repo root, which is gitignored. Only the imported WebPs in `frontend/static/` are committed.
 
 ## Workflow
 
@@ -65,7 +65,7 @@ Poker-table archetypes with a truco flavour. Each character's **base** prompt is
 | 4   | `novato`      | The fish: nervous beginner, tells everywhere        | Light-blue knit **beanie** with a pom-pom, big round anxious eyes, a single sweat drop on the temple, a wobbly unsure smile. Baggy green hoodie with the strings uneven. Accent colour mint #5bbf9a.                                                                                                         |
 | 5   | `calculadora` | The pro: counts every card, all maths               | Neat bob haircut in dark purple, **round thin-rimmed glasses with clear lenses** (eyes fully visible), a focused raised-corner smirk, headphones resting around the neck. Grey zip hoodie. A small pencil behind one ear. Accent colour violet #7a4f9a.                                                      |
 | 6   | `fanfarron`   | The showman: loud, bluffs for fun                   | Wide-brimmed **gaucho hat** tipped back (it must not shade the eyes), a wide closed-mouth showman grin with one eyebrow cocked, a gold chain over a red neckerchief, a puffed-out chest. A white shirt with a dark leather vest. Accent colour gold #d19a2a.                                                 |
-| 7   | `cabulera`    | The superstitious one: plays by rituals and lucky charms | Drawn in SVG, not prompted (§1.5). Auburn space buns tied with red **cintas rojas**, short scalloped bangs above the brows, a four-leaf clover hair clip, big brown eyes. Cobalt cardigan over a cream top, a gold horseshoe pendant, a red thread round one wrist. Accent colour cobalt #2f5fb3. |
+| 7   | `cabulera`    | The superstitious one: plays by rituals and lucky charms | Base painted from the prompt in §1.5, señas drawn by `tools/art/senas.py`. Auburn space buns tied with red **cintas rojas**, short bangs well above the brows, a four-leaf clover hair clip, simple dot eyes. Cobalt cardigan over a cream top, a gold horseshoe pendant, a red thread round one wrist. Accent colour cobalt #2f5fb3. |
 
 Base prompt template:
 
@@ -103,14 +103,15 @@ and then add the line from the table. Keep señas **subtle but clearly readable 
 - [ ] The face is never covered, and the background is transparent.
 
 
-### 1.5 Cabulera: an avatar drawn in SVG
+### 1.5 Señas as SVG layers over a painted base (`tools/art/senas.py`)
 
-Cabulera is vector art written by `tools/art/cabulera.py` instead of image-model output. One drawing of the whole bust: the head frame shared by base and señas is one viewBox of it, the portrait a taller one, and only the face changes between variants, so she needs no cutting out or alignment. To change her, edit the script, then:
+Instead of asking the model for nine images and aligning them, paint only the base and draw the señas. `tools/art/senas.py` covers the one feature a seña moves (brows, eyes or mouth) with the skin colour and draws the new feature on top, in the cast's simple style (dot eyes with lashes, thin brows, a line mouth). The rest of the face stays the painted pixels, so the head never moves and every seña reads the same way on every avatar. Cabulera is made this way; any other avatar can be too.
 
-    uv run tools/art/cabulera.py          # writes assets/avatars/cabulera/*.svg
-    cd frontend && pnpm import-art --partial
+1. **Paint the base** with the style guide (§1.1) on a **plain white background**, adding to the character sheet: _"Neutral resting expression: head perfectly level and symmetric, eyes open and looking straight ahead, eyebrows relaxed, a small closed gentle smile, a tiny simple nose. Short bangs that end well above the eyebrows. Leave plain skin around the eyes, nose and mouth: no freckles, dimples, wrinkles or blush lines near the mouth."_ Cabulera's sheet: _a superstitious young woman, two round auburn space buns each tied with a red ribbon bow (cinta roja), a small green four-leaf clover hair clip on the hair, warm light skin, a cobalt-blue knit cardigan (#2f5fb3) over a cream top, a small gold horseshoe pendant, a red thread round one wrist._
+2. **Save it** as `assets/bases/<id>.png` and write `tools/art/faces/<id>.json`: the head frame (a square box of the base) and, in its pixels, the eye centres, three points along each brow, the mouth's centre and the skin colour. The script's docstring shows the format; `faces/cabulera.json` is an example. Feature sizes scale with the distance between the eyes.
+3. **Draw:** `uv run tools/art/senas.py <id>` writes `assets/avatars/<id>/` (base and the eight señas as SVG, the cut-out as `portrait.png`). Then `cd frontend && pnpm import-art --partial` and commit `frontend/static/avatars/<id>/`.
 
-and commit `frontend/static/avatars/cabulera/`. The review bar above still applies (right side, readable at 80 px).
+Review the result against the bar above (right side, readable at 80 px). If a feature lands wrong, fix the face file rather than the output.
 
 ---
 
