@@ -1,5 +1,8 @@
+import random
+
 from app.bots.settings import BotSettings
 from app.games import registry
+from app.games.characters import CHARACTER_NAMES, Character, assign_characters
 from app.truco.cards import Card, Suit
 from app.truco.envido import tanto
 from tests.test_registry import load, records
@@ -107,7 +110,8 @@ def test_one_human_against_bots_plays_a_full_partido(client):
     assert v["started"] and v["me"] == 0
     assert len(v["my_cards"]) == 3
     # A bot plays as its character.
-    assert v["seats"][0]["name"] == "Ana" and v["seats"][1]["name"] == "Maníaca"
+    bot = v["seats"][1]
+    assert v["seats"][0]["name"] == "Ana" and bot["name"] == CHARACTER_NAMES[bot["character"]]
     end = play_until_the_end(client, game, token)
     assert max(end["score"]) == 30
     assert end["result"]["winner"] in (0, 1)
@@ -363,7 +367,21 @@ def test_characters_are_never_repeated_and_choices_are_kept(client):
     characters = [s["character"] for s in v["seats"]]
     assert characters[0] == "roca"
     assert len(set(characters)) == 6
-    assert v["seats"][1]["name"] == "Maníaca"  # lost "roca": took a free one, and its name
+    # Lost "roca": took a free one, and its name.
+    assert characters[1] != "roca"
+    assert v["seats"][1]["name"] == CHARACTER_NAMES[characters[1]]
+
+
+def test_characters_left_free_are_drawn_at_random():
+    # A seat without a wanted character draws one of the free ones, so bot matches don't
+    # always show the same faces.
+    wanted = [Character.ROCA, None, None, Character.ROCA]
+    drawn = {tuple(assign_characters(wanted, random.Random(seed))) for seed in range(40)}
+    assert len(drawn) > 1
+    for characters in drawn:
+        assert characters[0] == Character.ROCA and len(set(characters)) == 4
+    # Every character can be drawn for a free seat.
+    assert {c[1] for c in drawn} == set(Character) - {Character.ROCA}
 
 
 def test_saved_bots_keep_their_name_and_character(client):

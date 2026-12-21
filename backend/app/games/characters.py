@@ -76,13 +76,15 @@ TEAM_NAMES = (
 )
 
 
-def assign_characters(wanted: Sequence[Character | None]) -> list[Character]:
+def assign_characters(
+    wanted: Sequence[Character | None], rng: random.Random | None = None
+) -> list[Character]:
     """One character per seat, never repeated.
 
-    Wanted characters are kept in seat order (a repeat loses it); the other seats take their
-    default (seat i → the i-th character) if free, else the next free one.
+    Wanted characters are kept in seat order (a repeat loses it); the other seats draw one at
+    random from those still free, so bots look different from one game to the next.
     """
-    characters = list(Character)
+    rng = rng or random.Random()
     result: list[Character | None] = [None] * len(wanted)
     taken: set[Character] = set()
     for i, c in enumerate(wanted):
@@ -92,12 +94,7 @@ def assign_characters(wanted: Sequence[Character | None]) -> list[Character]:
     for i in range(len(wanted)):
         if result[i] is not None:
             continue
-        start = i % len(characters)
-        free = next(
-            characters[(start + k) % len(characters)]
-            for k in range(len(characters))
-            if characters[(start + k) % len(characters)] not in taken
-        )
+        free = rng.choice([c for c in Character if c not in taken])
         result[i] = free
         taken.add(free)
     return [c for c in result if c is not None]
