@@ -56,7 +56,7 @@ export const GAMES: readonly GameEntry[] = [
     name: "Chinchón",
     group: "cartas",
     hint: "hub.chinchon",
-    href: null,
+    href: "/chinchon",
     players: [2, 4],
     cards: [
       [5, "copa"],

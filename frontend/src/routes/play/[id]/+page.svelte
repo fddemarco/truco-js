@@ -6,6 +6,7 @@
   import { t } from "$lib/i18n.svelte";
   import { log } from "$lib/log";
   import TrucoPage from "$lib/components/TrucoPage.svelte";
+  import ChinchonPage from "$lib/chinchon/ChinchonPage.svelte";
   import EscobaPage from "$lib/escoba/EscobaPage.svelte";
 
   // The table of any game: one look at the game (as a spectator) says which, then its page
@@ -43,6 +44,8 @@
 
 {#if kind === "escoba"}
   <EscobaPage {gameId} />
+{:else if kind === "chinchon"}
+  <ChinchonPage {gameId} />
 {:else if kind !== null}
   <TrucoPage {gameId} />
 {:else if offline}

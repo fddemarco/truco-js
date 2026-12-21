@@ -37,7 +37,14 @@
     class="flex aspect-[2/3] {size} items-center justify-center overflow-hidden rounded-lg border-2 border-dashed border-slate-400 bg-white p-0.5 text-center text-[0.55rem] leading-tight text-slate-700 {props.class ??
       ''}"
   >
-    {image.alt}
+    {#if "comodin" in props}
+      <!-- no art for the comodines yet: a star and the name, at any width -->
+      <span class="flex flex-col items-center [overflow-wrap:anywhere]"
+        ><span class="text-[1.4em] text-amber-500" aria-hidden="true">★</span>{image.alt}</span
+      >
+    {:else}
+      {image.alt}
+    {/if}
   </div>
 {:else}
   <img

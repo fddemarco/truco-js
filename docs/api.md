@@ -257,6 +257,25 @@ TOKEN=$(curl -s -b $JAR -X POST $API/games/$GAME/join -H 'content-type: applicat
 curl -s -b $JAR $API/games/$GAME -H "X-Seat-Token: $TOKEN" | jq '{table, my_cards, moves}'
 ```
 
+### Chinchón
+
+Chinchón adds two routes too:
+
+| Method and path | Headers | Body | Answers |
+|---|---|---|---|
+| `POST /api/chinchon` | | `ChinchonCreate`: `seats` (2 to 4: `{"kind": "human", "name"}` or `{"kind": "bot", "level": "facil" \| "normal" \| "dificil"}`), `deck` (50 with two comodines, 48 or 40), `limit` (100 or 101), `menos_diez` (default true), `reenganche` (default false), `speed` | 201 `{id, host_token}` |
+| `POST /api/chinchon/{id}/play` | `X-Seat-Token` | `{"kind": "robar", "source": "mazo" \| "pozo"}`, `{"kind": "tirar", "card": {"number": 12, "suit": "espada"}}` or `{"kind": "cortar", "card": ...}`, each with `since` | the view (`ChinchonView`) |
+
+A comodín is `{"number": 1 or 2, "suit": "comodin"}`. The view has the `pozo`'s top card and `pozo_size`, the cards left in the mazo (`stock`), your hand (`my_cards`) and how it splits into juegos (`arrangement`: `melds`, `loose`, `points`), the card you just drew (`drawn`), your legal `moves` (a cut's with the `points` it leaves and whether it is a `chinchon`), each seat's `score`, `out` and `rejoined`, and `last_hand`: how everyone laid down (juegos, cards added to others' juegos, loose cards, points). Events: `reparto`, `robar` (`source`; `card` only from the pozo), `tirar`, `rearmar`, `cortar`, `chinchon`, `fin_mano`, `eliminado`, `reenganche` and `resultado`. The rules are [docs/reglamento-chinchon.md](reglamento-chinchon.md).
+
+```sh
+GAME=$(curl -s -b $JAR -X POST $API/chinchon -H 'content-type: application/json' \
+  -d '{"seats": [{"kind": "human"}, {"kind": "bot", "level": "dificil"}]}' | jq -r .id)
+TOKEN=$(curl -s -b $JAR -X POST $API/games/$GAME/join -H 'content-type: application/json' -d '{"seat": 0}' | jq -r .token)
+curl -s -b $JAR -X POST $API/chinchon/$GAME/play -H "X-Seat-Token: $TOKEN" \
+  -H 'content-type: application/json' -d '{"kind": "robar", "source": "mazo"}' | jq '{my_cards, arrangement, moves}'
+```
+
 ### Bots
 
 | Method and path | Headers | What it does |
