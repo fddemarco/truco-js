@@ -24,6 +24,8 @@
   import PageHeader from "$lib/components/PageHeader.svelte";
   import ScoringEditor from "$lib/components/ScoringEditor.svelte";
   import { ROSTER, type RatedBot } from "$lib/bots/roster";
+  import { dicePool, drawBots, drawCharacters, type BotPool } from "$lib/bots/dice";
+  import Icon from "$lib/components/Icon.svelte";
   import {
     loadTeamBots,
     TEAM_CORES,
@@ -256,6 +258,34 @@
         if (row.kind === "bot" && row.bot === "preset:prolijo") row.bot = strong;
     });
   });
+  // The dice: every bot seat gets a bot drawn from everything the format seats (Modo Fiesta:
+  // server bots only) and a free character; a person's chosen character is kept. Each roll
+  // draws again, so bot matches don't repeat.
+  const dicePoolKind = $derived<BotPool>(
+    partyOn ? "classic" : ratedAllowed ? "rated" : teamAllowed ? "team" : "classic",
+  );
+  function rollDice() {
+    const bots = drawBots(
+      seated.map((r) => r.kind === "bot"),
+      dicePool(
+        dicePoolKind,
+        presets.map((p) => p.key),
+      ),
+      dicePoolKind === "team",
+    );
+    const kept = seated.flatMap((r) => (r.kind === "human" && r.character ? [r.character] : []));
+    const characters = drawCharacters(
+      CHARACTERS.filter((c) => !kept.includes(c)),
+      bots.filter(Boolean).length,
+    );
+    seated.forEach((row, i) => {
+      const bot = bots[i];
+      if (!bot) return;
+      row.bot = bot;
+      row.character = characters.pop() ?? "";
+    });
+  }
+
   // The first screen's bot choice: every bot seat at once ("" while they differ).
   const botSeats = $derived(seated.filter((r) => r.kind === "bot"));
   const allBots = $derived(
@@ -793,11 +823,22 @@
       class="sticky bottom-0 -mx-4 -mb-4 flex flex-wrap items-center gap-3 border-t border-amber-100/15 bg-[#2a1a0e]/90 px-4 py-4 backdrop-blur sm:static sm:mx-0 sm:mb-0 sm:bg-transparent sm:px-0 sm:pb-0 sm:backdrop-blur-none"
     >
       <button
-        class="w-full rounded-xl bg-amber-400 px-6 py-3 text-lg font-black text-amber-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-amber-300 disabled:opacity-50 sm:w-auto"
+        class="min-w-0 flex-1 rounded-xl bg-amber-400 px-6 py-3 text-lg font-black text-amber-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-amber-300 disabled:opacity-50 sm:flex-none"
         type="button"
         disabled={busy}
         onclick={start}>{t("play.create")}</button
       >
+      <button
+        type="button"
+        class="flex items-center gap-2 self-stretch rounded-xl border-2 border-amber-300/60 px-4 font-bold text-amber-100 transition hover:-translate-y-0.5 hover:border-amber-300 hover:bg-amber-400/15 disabled:opacity-50"
+        title={t("play.diceHint")}
+        aria-label={t("play.diceHint")}
+        disabled={busy || !botSeats.length}
+        onclick={rollDice}
+      >
+        <Icon name="dice" class="h-6 w-6" />
+        <span class="hidden sm:inline">{t("play.dice")}</span>
+      </button>
       {#if error}<p class="text-sm text-red-300" role="alert">{error}</p>{/if}
     </div>
   {/if}

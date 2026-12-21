@@ -253,7 +253,7 @@ export const es = {
   "play.teamNames": "Nombres de los equipos",
   "play.drawNames": "Sortear otros nombres",
   "play.character": "Personaje",
-  "play.anyCharacter": "Automático",
+  "play.anyCharacter": "Al azar",
   "game.rondaWonMe": "Ronda {n}: ganaste vos",
   "game.envidoWonMe": "ganaste el envido",
   "game.nextIn": "Siguiente mano en {s} s",
@@ -572,6 +572,8 @@ export const es = {
   "play.tierTitle.high": "Maestros",
   "play.tierTitle.medium": "Avanzados",
   "play.tierTitle.low": "Principiantes",
+  "play.dice": "Sortear bots",
+  "play.diceHint": "Sortear los bots y sus personajes",
   "play.rivalsMixed": "Distintos en cada asiento",
   "play.rivalsRatedHint":
     "Elegí uno para todos los bots; ordenados por Elo. Juegan desde este navegador. Cada asiento se puede cambiar en Jugadores y equipos.",

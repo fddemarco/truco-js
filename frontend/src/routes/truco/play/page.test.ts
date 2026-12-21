@@ -23,7 +23,7 @@ vi.mock("$app/navigation", async () => ({ goto: (await import("./testPage.svelte
 vi.mock("$app/state", async () => ({ page: (await import("./testPage.svelte")).page }));
 
 import { ROSTER } from "$lib/bots/roster";
-import { coreMarker, teamPicks } from "$lib/bots/teams";
+import { coreMarker, teamPicks, teamSpec } from "$lib/bots/teams";
 import Page from "./+page.svelte";
 import { page } from "./testPage.svelte";
 
@@ -105,6 +105,36 @@ describe("new game setup", () => {
     await chooseFormat(/Reglamento/);
     seats = await created();
     expect(seats.slice(1).every((s) => s.kind === "bot")).toBe(true);
+  });
+
+  it("keeps the champion by default and draws bots and characters with the dice", async () => {
+    render(Page);
+    await chooseFormat(/Pica-pica/);
+    expect((await created())[1].client_bot).toBe(ROSTER[0].key);
+    const dice = screen.getByRole("button", { name: /Sortear los bots/ });
+    const keys = ROSTER.map((b) => b.key);
+    const bots = new Set<string | null>();
+    const faces = new Set<string | null | undefined>();
+    for (let i = 0; i < 30; i++) {
+      await fireEvent.click(dice);
+      const [me, bot] = (await created()) as { client_bot: string | null; character?: string }[];
+      expect(keys).toContain(bot.client_bot);
+      expect(bot.character).toBeTruthy();
+      expect(bot.character).not.toBe(me.character);
+      bots.add(bot.client_bot);
+      faces.add(bot.character);
+    }
+    expect(bots.size).toBeGreaterThan(3);
+    expect(faces.size).toBeGreaterThan(2);
+
+    // With partners: one team bot per team.
+    await chooseFormat(/Parejas/);
+    await fireEvent.click(dice);
+    const seats = await created();
+    expect(seats.slice(1).every((s) => s.kind === "client_bot" && teamSpec(s.client_bot!))).toBe(
+      true,
+    );
+    expect(seats[1].client_bot).toBe(seats[3].client_bot);
   });
 
   it("keeps Modo Fiesta on the first screen, off by default, and the mode one level down", async () => {
