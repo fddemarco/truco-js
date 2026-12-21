@@ -1,4 +1,4 @@
-# 0005. Bots learn from what each decision is worth, and a champion is promoted only through gates
+# 0006. Bots learn from what each decision is worth, and a champion is promoted only through gates
 
 - **Status:** Accepted
 - **Date:** 2026-12-21
