@@ -18,6 +18,10 @@ serve the same table.
   never has to run again because a poll stamped a seat while it was being made.
 - Idle and finished games are swept when a game is created (`sweep`); past `MAX_LIVE_GAMES`
   unfinished ones, no game is created (`Full`).
+- An online game whose seats aren't all taken `LOBBY_TTL_S` after it was created is dropped:
+  the first request after that answers 404 (`lobby_expired`), so everyone in its lobby,
+  the host too, leaves it; `sweep` drops the ones nobody asks for. The view's `lobby_until`
+  lets the lobby count down.
 - A game keeps its creator (a keyed hash of their address, app/ratelimit.py). One creator may
   have `MAX_GAMES_PER_CREATOR` games open at once (`TooMany`): unfinished, and saved in the
   last `OPEN_GAME_IDLE_S` (every table that is played or polled saves at least every few
@@ -52,6 +56,10 @@ PRESENCE_SAVE_MS = 5000  # presence is shown with 20 s of slack (SeatView.online
 MAX_LIVE_GAMES = 500  # unfinished games at once, so a flood can't fill the database
 MAX_GAMES_PER_CREATOR = 3  # open games one address may have at once
 OPEN_GAME_IDLE_S = 600  # a game nobody saved for this long no longer counts as open
+LOBBY_TTL_S = 300  # the time to take every seat of a new online game
+
+
+LOBBY_EXPIRED = "lobby_expired"  # the 404's detail for a game whose seats didn't fill in time
 
 
 class Full(GameError):
@@ -96,6 +104,9 @@ def create[G: TableGame[Any]](make: Callable[[str], G], creator: str | None = No
     has `MAX_GAMES_PER_CREATOR` open."""
     sweep()
     game = make(secrets.token_urlsafe(6))
+    # The game's deadline is on the table's clock (now_ms), the row's on the database's.
+    game.lobby_until = now_ms() + LOBBY_TTL_S * 1000
+    lobby_until = datetime.now(UTC) + timedelta(seconds=LOBBY_TTL_S)
     with Session(get_engine()) as db:
         live = db.exec(
             select(func.count()).select_from(GameRecord).where(col(GameRecord.finished).is_(False))
@@ -104,7 +115,12 @@ def create[G: TableGame[Any]](make: Callable[[str], G], creator: str | None = No
             log.warning("game.full", live=live)
             raise Full("too many games are running, try again later")
         record = GameRecord(
-            id=game.id, game=str(game.game), state=seal(game), finished=False, creator=creator
+            id=game.id,
+            game=str(game.game),
+            state=seal(game),
+            finished=False,
+            creator=creator,
+            lobby_until=lobby_until,
         )
         db.add(record)
         db.commit()
@@ -152,7 +168,13 @@ def run[T](game_id: str, fn: Callable[[TableGame[Any]], T], since: int | None = 
             if loaded is None:
                 raise NotFound("Game not found")
             game = loaded.game
-            game.tick(now_ms())
+            now = now_ms()
+            if not game.started and game.lobby_until is not None and now >= game.lobby_until:
+                log.info("game.lobby_expired", game_id=game_id)
+                _delete(db, [game_id])
+                db.commit()
+                raise NotFound(LOBBY_EXPIRED)
+            game.tick(now)
             try:
                 result = fn(game)
             except Exception:
@@ -211,6 +233,7 @@ def _save(db: Session, loaded: _Loaded) -> bool:
     game = loaded.game
     with game.lock:
         state = seal(game)
+        started = game.started
         steps = [s for s in game.steps if s.index >= loaded.next_step]
         finished = game.finished
         keep_from = game.previous_deal_step
@@ -223,6 +246,7 @@ def _save(db: Session, loaded: _Loaded) -> bool:
             revision=revision,
             finished=finished,
             updated_at=datetime.now(UTC),
+            **({"lobby_until": None} if started else {}),
         )
     )
     if saved.rowcount != 1:
@@ -242,7 +266,8 @@ def _save(db: Session, loaded: _Loaded) -> bool:
 
 
 def sweep() -> list[str]:
-    """Drop the games nobody saved for a while (finished ones sooner), with their steps."""
+    """Drop the games nobody saved for a while (finished ones sooner) and the ones whose seats
+    didn't fill in time, with their steps."""
     wall = datetime.now(UTC)
     with Session(get_engine()) as db:
         gone = list(
@@ -250,6 +275,7 @@ def sweep() -> list[str]:
                 select(GameRecord.id).where(
                     or_(
                         col(GameRecord.updated_at) < wall - timedelta(seconds=IDLE_TTL_S),
+                        col(GameRecord.lobby_until) < wall,
                         and_(
                             col(GameRecord.finished),
                             col(GameRecord.updated_at) < wall - timedelta(seconds=FINISHED_TTL_S),

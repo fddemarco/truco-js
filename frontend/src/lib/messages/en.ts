@@ -50,6 +50,8 @@ export const en: Record<MessageKey, string> = {
   "game.pingDetail": "Ping: {total} ms = network {network} ms + server {server} ms",
   "game.waiting": "Waiting for every player to join…",
   "game.share": "Share this link so others can join:",
+  "game.lobbyCloses": "If every seat isn't taken, the table closes in {time}.",
+  "game.lobbyExpired": "The table closed: not every seat was taken within 5 minutes.",
   "game.copyLink": "Copy link",
   "game.copied": "Copied!",
   "game.invite": "Join my {game} game!",

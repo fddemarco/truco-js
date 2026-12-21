@@ -965,6 +965,8 @@ export interface components {
       can_deal: boolean;
       /** Deal At */
       deal_at: number | null;
+      /** Lobby Until */
+      lobby_until: number | null;
       /**
        * Events
        * @default []
@@ -1227,6 +1229,8 @@ export interface components {
       can_deal: boolean;
       /** Deal At */
       deal_at: number | null;
+      /** Lobby Until */
+      lobby_until: number | null;
       /**
        * Events
        * @default []
@@ -1520,6 +1524,8 @@ export interface components {
       can_deal: boolean;
       /** Deal At */
       deal_at: number | null;
+      /** Lobby Until */
+      lobby_until: number | null;
       /**
        * Events
        * @default []
@@ -1727,6 +1733,8 @@ export interface components {
       can_deal: boolean;
       /** Deal At */
       deal_at: number | null;
+      /** Lobby Until */
+      lobby_until: number | null;
       /**
        * Events
        * @default []

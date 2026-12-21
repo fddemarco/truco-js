@@ -33,6 +33,9 @@ class GameRecord(SQLModel, table=True):
     # Who created it: a keyed hash of their address (app/ratelimit.py), for the limit of open
     # games per creator. None: created before the limit, or by a test.
     creator: str | None = Field(default=None, index=True, max_length=32)
+    # Until the game starts: when it is dropped if its seats aren't all taken (the game's own
+    # `lobby_until`, kept here so `sweep` finds it). None once started.
+    lobby_until: datetime | None = Field(default=None, index=True)
 
 
 class GameStep(SQLModel, table=True):

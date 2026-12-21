@@ -17,6 +17,7 @@ import { log } from "$lib/log";
 import { isLocalGame } from "$lib/local/server";
 import { BeatQueue, isNewer, type Beat } from "./beats";
 import { PingMeter, serverMs, type Ping } from "./ping";
+import { leaveNotice } from "./notice";
 import { forgetToken, loadHost, loadTokens, saveToken, touchGame } from "./storage";
 import { nextDeal, type TableSeatView, type TableView } from "./types";
 
@@ -359,6 +360,11 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
       if (this.gone) return;
       this.gone = true;
       log.warn("game.not_found", { game_id: this.gameId });
+      // Its seats didn't fill in time (the lobby's countdown): the hub says why. Only the
+      // first request after the deadline hears so; the others see the deadline passed.
+      const until = this.latest && !this.latest.started ? this.latest.lobby_until : null;
+      if (errorMessage(err) === "lobby_expired" || (until && Date.now() + this.offset >= until))
+        leaveNotice("lobby_expired");
       this.onGone();
       return;
     }

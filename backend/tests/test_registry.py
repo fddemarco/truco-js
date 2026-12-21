@@ -273,6 +273,41 @@ def test_no_game_starts_past_the_live_games_cap(data_dir, monkeypatch):
         create_game(GameConfig(), seats())
 
 
+def test_a_game_whose_seats_dont_fill_in_time_is_dropped(data_dir, monkeypatch):
+    game = create_game(GameConfig(), seats(humans=2))
+    deadline = load(game.id).lobby_until
+    assert deadline is not None
+    assert registry.run(game.id, lambda g: g.view()).lobby_until == deadline  # the countdown
+    registry.run(game.id, lambda g: g.join(0))  # one of the two seats: not enough
+    monkeypatch.setattr(registry, "now_ms", lambda: deadline)
+    with pytest.raises(NotFound, match=registry.LOBBY_EXPIRED):
+        registry.run(game.id, lambda g: g.view())
+    assert game.id not in records()
+
+
+def test_a_full_table_has_no_lobby_deadline(data_dir, monkeypatch):
+    game = create_game(GameConfig(), seats(humans=2))
+    registry.run(game.id, lambda g: g.join(0))
+    registry.run(game.id, lambda g: g.join(1))
+    assert records()[game.id].lobby_until is None
+    deadline = registry.LOBBY_TTL_S * 1000
+    monkeypatch.setattr(registry, "now_ms", lambda: load(game.id).lobby_until + deadline)
+    assert registry.run(game.id, lambda g: g.view()).lobby_until is None  # started: plays on
+
+
+def test_the_sweep_drops_lobbies_nobody_filled(data_dir):
+    waiting = create_game(GameConfig(), seats(humans=2))
+    full = create_game(GameConfig(), seats())
+    registry.run(full.id, lambda g: g.join(0))
+    with Session(get_engine()) as db:
+        record = db.get(GameRecord, waiting.id)
+        record.lobby_until = datetime.now(UTC) - timedelta(seconds=1)
+        db.add(record)
+        db.commit()
+    assert registry.sweep() == [waiting.id]
+    assert set(records()) == {full.id}
+
+
 def test_a_creator_has_at_most_three_games_open(data_dir, monkeypatch):
     monkeypatch.setattr(registry, "MAX_GAMES_PER_CREATOR", 3)
 

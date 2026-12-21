@@ -47,6 +47,8 @@ export const es = {
   "game.pingDetail": "Ping: {total} ms = red {network} ms + servidor {server} ms",
   "game.waiting": "Esperando que se unan todos los jugadores…",
   "game.share": "Compartí este enlace para que se unan:",
+  "game.lobbyCloses": "Si no se ocupan todos los asientos, la mesa se cierra en {time}.",
+  "game.lobbyExpired": "La mesa se cerró: no se ocuparon todos los asientos en 5 minutos.",
   "game.copyLink": "Copiar enlace",
   "game.copied": "¡Copiado!",
   "game.invite": "¡Sumate a mi partida de {game}!",
