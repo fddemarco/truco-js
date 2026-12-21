@@ -14,18 +14,14 @@ rule numbers like (11.4) point into it. The full guide, with curl walkthroughs, 
 
 ### Trying it here
 
-1. **Password.** When the server has `ACCESS_PASSWORD` set (production), every route but
-   `health` and `access` answers 401 `access_required` until you send the password with
-   `POST /api/access` below (or enter it in the app: the cookie is shared). Locally there is
-   no password.
-2. **Create a game** with `POST /api/games`. Pick the *Pica-pica against a bot* example: it
+1. **Create a game** with `POST /api/games`. Pick the *Pica-pica against a bot* example: it
    answers with the game's `id`.
-3. **Take your seat** with `POST /api/games/{game_id}/join` (seat 0). It answers with your
+2. **Take your seat** with `POST /api/games/{game_id}/join` (seat 0). It answers with your
    seat `token`. Paste it into the `X-Seat-Token` field of the routes below.
-4. **Look at the table** with `GET /api/games/{game_id}`. The first mano is dealt a couple of
+3. **Look at the table** with `GET /api/games/{game_id}`. The first mano is dealt a couple of
    seconds after everyone joined (`deal_at`), on the first request after that. Once it is
    dealt, `my_cards` are your cards and `actions` your legal moves right now.
-5. **Move** with `POST /api/games/{game_id}/act`: send one of `actions` as `action`. The
+4. **Move** with `POST /api/games/{game_id}/act`: send one of `actions` as `action`. The
    examples cover every canto (envido, truco and their answers), playing a card and the strict
    señas. Interactive-mode señas, with a body spot and a duration, are
    `POST /api/games/{game_id}/sena`.
@@ -36,12 +32,7 @@ the API too: action kinds are the Spanish expressions (`quiero`, `no_quiero`,
 """
 
 TAGS = [
-    {"name": "health", "description": "Liveness check. Never behind the password."},
-    {
-        "name": "access",
-        "description": "The shared password (`ACCESS_PASSWORD`). Entering it sets the "
-        "`truco_access` cookie (30 days) that every other route checks.",
-    },
+    {"name": "health", "description": "Liveness check."},
     {
         "name": "games",
         "description": "Game sessions: create a truco game, join a seat, read the table (of "

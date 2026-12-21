@@ -10,8 +10,6 @@ Every route is under `/api`. The interactive docs are part of the API, so they w
 
 In Swagger UI, each game route has a dropdown of ready-made bodies: every canto, its answers, playing a card and the señas. Open a route, click **Try it out**, pick an example and click **Execute**.
 
-The docs themselves need no password, but trying a route does (see [Access](#access-the-password)). Enter the password in the app in the same browser first, or send it with `POST /api/access` in Swagger UI. The cookie is shared either way.
-
 Game terms stay in Spanish in the API as they do in the UI: action kinds are the Spanish expressions (`quiero`, `no_quiero`, `me_voy_al_mazo`). Rule numbers such as (11.4) point into the [reglamento](reglamento-truco-sepica.md).
 
 - [Concepts](#concepts)
@@ -49,17 +47,11 @@ Game terms stay in Spanish in the API as they do in the UI: action kinds are the
 ## Walkthrough: a pica-pica game with curl
 
 ```sh
-API=http://localhost:8000/api          # or https://<domain>/api
-JAR=/tmp/truco.cookies                 # keeps the access cookie
-
-# Production's firewall challenges scripts like curl (deployment.md section 7), so run this
-# against a local server.
-# 0. Only when the server has ACCESS_PASSWORD (production): enter it once.
-curl -s -c $JAR -b $JAR -X POST $API/access -H 'content-type: application/json' \
-  -d '{"password": "<the password>"}'
+# A local server: production's firewall challenges scripts like curl (deployment.md section 7).
+API=http://localhost:8000/api
 
 # 1. Create a game: you against a preset bot.
-curl -s -c $JAR -b $JAR -X POST $API/games -H 'content-type: application/json' -d '{
+curl -s -X POST $API/games -H 'content-type: application/json' -d '{
   "mode": "strict", "format": "pica_pica",
   "seats": [{"kind": "human", "name": "Franco"}, {"kind": "bot", "bot_preset": "prolijo"}]
 }'
@@ -67,13 +59,13 @@ curl -s -c $JAR -b $JAR -X POST $API/games -H 'content-type: application/json' -
 GAME=QBADpFLL
 
 # 2. Take seat 0. The game starts once every human seat is taken.
-curl -s -c $JAR -b $JAR -X POST $API/games/$GAME/join -H 'content-type: application/json' \
+curl -s -X POST $API/games/$GAME/join -H 'content-type: application/json' \
   -d '{"seat": 0, "name": "Franco"}'
 # {"seat":0,"token":"MbSmS7..."}
 TOKEN=MbSmS7...
 
 # 3. Look at the table. The first mano is dealt 3 s after the start (6 s in interactive mode).
-curl -s -b $JAR $API/games/$GAME -H "X-Seat-Token: $TOKEN"
+curl -s $API/games/$GAME -H "X-Seat-Token: $TOKEN"
 ```
 
 The parts of the view worth reading first:
@@ -98,7 +90,7 @@ The parts of the view worth reading first:
 Here the bot sang truco. The envido goes first (13.6), so answer with envido, then accept the truco and play a card:
 
 ```sh
-act() { curl -s -b $JAR -X POST $API/games/$GAME/act -H "X-Seat-Token: $TOKEN" \
+act() { curl -s -X POST $API/games/$GAME/act -H "X-Seat-Token: $TOKEN" \
           -H 'content-type: application/json' -d "$1"; }
 act '{"action": {"kind": "envido"}}'
 act '{"action": {"kind": "quiero"}}'
@@ -187,7 +179,7 @@ How a seña is made depends on the mode:
 - **Interactive mode: timed.** `POST /api/games/{id}/sena` with the gesture, where on the face it is made, and how long it is held (100–5000 ms). `target` (optional) is the partner it is meant for. Every seat whose camera is on you sees it live in the view's `senas` while it lasts. The `look` you send is kept, and every view's `looks` lists, per seat, the player across each human is looking at (bots and humans who haven't sent one: `null`; empty outside interactive 2 v 2 and 3 v 3), so the table shows who can see whose señas. A seña made from outside the current duelo de pica-pica is interference (15.6) and earns a warning.
 
   ```sh
-  curl -s -b $JAR -X POST $API/games/$GAME/sena -H "X-Seat-Token: $TOKEN" \
+  curl -s -X POST $API/games/$GAME/sena -H "X-Seat-Token: $TOKEN" \
     -H 'content-type: application/json' \
     -d '{"sena": "sena_01", "spot": "cejas", "duration_ms": 800, "target": 2, "look": 2}'
   ```
@@ -195,7 +187,7 @@ How a seña is made depends on the mode:
 To try señas, create a parejas game with you and three bots:
 
 ```sh
-curl -s -b $JAR -X POST $API/games -H 'content-type: application/json' -d '{
+curl -s -X POST $API/games -H 'content-type: application/json' -d '{
   "mode": "interactive", "format": "parejas",
   "seats": [{"kind": "human"}, {"kind": "bot"}, {"kind": "bot"}, {"kind": "bot"}]
 }'
@@ -203,16 +195,11 @@ curl -s -b $JAR -X POST $API/games -H 'content-type: application/json' -d '{
 
 ## Endpoint reference
 
-Every route except `health` and `access` needs the access cookie when the server has a password.
-
-### Health and access
+### Health
 
 | Method and path | What it does |
 |---|---|
 | `GET /api/health` | `{"status": "ok"}` |
-| `GET /api/access` | `{required, granted}`: whether the server has a password, and whether this browser has entered it |
-| `POST /api/access` | `{"password": "..."}` sets the `truco_access` cookie (30 days). Wrong password: 401 `wrong_password`. 10 attempts per 10 minutes per address |
-| `DELETE /api/access` | Forgets the password (clears the cookie) |
 
 ### Games
 
@@ -259,10 +246,10 @@ Modo Fiesta (escoba or chinchón, [party-mode.md §11](party-mode.md#11-escoba-a
 An `assisted` partida (escoba or chinchón) says so in the view (`assisted`), and on a human seat's turn its view carries `hint`: one of its `moves`, the one a `dificil` bot would make (escoba: the card and what it lifts; chinchón: where to draw from, then the card to throw or cut with). The hint has its own dice, so asking for it twice gives the same move and the partida's deals don't change.
 
 ```sh
-GAME=$(curl -s -b $JAR -X POST $API/escoba -H 'content-type: application/json' \
+GAME=$(curl -s -X POST $API/escoba -H 'content-type: application/json' \
   -d '{"format": "mano_a_mano", "target": 15, "seats": [{"kind": "human"}, {"kind": "bot", "level": "normal"}]}' | jq -r .id)
-TOKEN=$(curl -s -b $JAR -X POST $API/games/$GAME/join -H 'content-type: application/json' -d '{"seat": 0}' | jq -r .token)
-curl -s -b $JAR $API/games/$GAME -H "X-Seat-Token: $TOKEN" | jq '{table, my_cards, moves}'
+TOKEN=$(curl -s -X POST $API/games/$GAME/join -H 'content-type: application/json' -d '{"seat": 0}' | jq -r .token)
+curl -s $API/games/$GAME -H "X-Seat-Token: $TOKEN" | jq '{table, my_cards, moves}'
 ```
 
 ### Chinchón
@@ -277,10 +264,10 @@ Chinchón adds two routes too:
 A comodín is `{"number": 1 or 2, "suit": "comodin"}`. The view has the `pozo`'s top card, `pozo_size` and the whole pile (`pozo_cards`, its top last: every card in it was thrown face up), the cards each seat took from the pozo and still holds (`known`), the cards left in the mazo (`stock`), your hand (`my_cards`) and how it splits into juegos (`arrangement`: `melds`, `loose`, `points`), the card you just drew (`drawn`), your legal `moves` (a cut's with the `points` it leaves and whether it is a `chinchon`), each seat's `score`, `out` and `rejoined`, and `last_hand`: how everyone laid down (juegos, cards added to others' juegos, loose cards, points). Events: `reparto`, `robar` (`source`; `card` only from the pozo), `tirar`, `rearmar`, `cortar`, `chinchon`, `fin_mano`, `eliminado`, `reenganche` and `resultado`. The rules are [docs/reglamento-chinchon.md](reglamento-chinchon.md).
 
 ```sh
-GAME=$(curl -s -b $JAR -X POST $API/chinchon -H 'content-type: application/json' \
+GAME=$(curl -s -X POST $API/chinchon -H 'content-type: application/json' \
   -d '{"seats": [{"kind": "human"}, {"kind": "bot", "level": "dificil"}]}' | jq -r .id)
-TOKEN=$(curl -s -b $JAR -X POST $API/games/$GAME/join -H 'content-type: application/json' -d '{"seat": 0}' | jq -r .token)
-curl -s -b $JAR -X POST $API/chinchon/$GAME/play -H "X-Seat-Token: $TOKEN" \
+TOKEN=$(curl -s -X POST $API/games/$GAME/join -H 'content-type: application/json' -d '{"seat": 0}' | jq -r .token)
+curl -s -X POST $API/chinchon/$GAME/play -H "X-Seat-Token: $TOKEN" \
   -H 'content-type: application/json' -d '{"kind": "robar", "source": "mazo"}' | jq '{my_cards, arrangement, moves}'
 ```
 
@@ -296,11 +283,11 @@ Chancho va is a race: everyone chooses at once and the first hand down starts fi
 The view has your four cards (`my_cards`), the card you chose (`my_choice`), whether cards are still being passed (`passing`) and how many passes went round (`passes`), the numbers in play (`numbers`: one per player), each seat's `letters`, `out`, `chose` and `planted` (a hand on the table), and `race` while one runs: the first hand down (`first`), its time (`at`) and the `deadline`; `deal_at` is that deadline, so ask for the view then. `reaction_ms` is how long you took since your screen first showed another hand down: the server puts your hand at the first one's time plus that (at least 150 ms, never later than when it arrives), so polling and the network don't count against you; with no race on, it is ignored. Between rounds `last_round` says who gathered four (`first`, `number`) or went down en falso (`falsa`), every hand in `order` with its `ms` after the first, and who got a letter (`letters`); at the end `chanchos` (whoever completed the word) and, with eliminación, the `winner`. A bot's choice is hidden: a bot holding four shows as having chosen. Events: `reparto`, `pase`, `chancho` (`number`), `mano` (`number`: ms after the first), `falsa`, `letra` (`number`: the letters it now has), `eliminado` and `resultado`. Assisted, the view's `hint` is the card a `dificil` bot would pass, or `chancho: true` when your hand should go down. The rules are [docs/reglamento-chancho-va.md](reglamento-chancho-va.md).
 
 ```sh
-GAME=$(curl -s -b $JAR -X POST $API/chancho -H 'content-type: application/json' \
+GAME=$(curl -s -X POST $API/chancho -H 'content-type: application/json' \
   -d '{"seats": [{"kind": "human"}, {"kind": "bot", "level": "normal"}, {"kind": "bot", "level": "dificil"}]}' | jq -r .id)
-TOKEN=$(curl -s -b $JAR -X POST $API/games/$GAME/join -H 'content-type: application/json' -d '{"seat": 0}' | jq -r .token)
-CARD=$(curl -s -b $JAR $API/games/$GAME -H "X-Seat-Token: $TOKEN" | jq -c '.my_cards[0] | {number, suit}')
-curl -s -b $JAR -X POST $API/chancho/$GAME/play -H "X-Seat-Token: $TOKEN" \
+TOKEN=$(curl -s -X POST $API/games/$GAME/join -H 'content-type: application/json' -d '{"seat": 0}' | jq -r .token)
+CARD=$(curl -s $API/games/$GAME -H "X-Seat-Token: $TOKEN" | jq -c '.my_cards[0] | {number, suit}')
+curl -s -X POST $API/chancho/$GAME/play -H "X-Seat-Token: $TOKEN" \
   -H 'content-type: application/json' -d "{\"kind\": \"pasar\", \"card\": $CARD}" | jq '{my_cards, my_choice, passes, race}'
 ```
 
@@ -319,8 +306,8 @@ When a player beats the champion bot one against one, the browser sends the part
 | `POST /api/training/wins` | Keep a partido won against a bot: the body is the `TrainingRecord` from `GET /api/games/{id}/record`. Answers `{id, game_id, bot, created_at}`; the same `game_id` again answers the row already kept. 422 when there's no bot, the record doesn't replay, or the seat didn't win by that score. The rows are in the `training_game` table |
 
 ```sh
-REC=$(curl -s -b $JAR $API/games/$GAME/record -H "X-Seat-Token: $TOKEN")
-curl -s -b $JAR -X POST $API/training/wins -H 'content-type: application/json' -d "$REC"
+REC=$(curl -s $API/games/$GAME/record -H "X-Seat-Token: $TOKEN")
+curl -s -X POST $API/training/wins -H 'content-type: application/json' -d "$REC"
 ```
 
 ### Analytics
@@ -328,7 +315,7 @@ curl -s -b $JAR -X POST $API/training/wins -H 'content-type: application/json' -
 `GET /api/analytics/win-rates` pages the hand-strength table computed offline by `make win-rates`. The filters are `format` (`pica_pica`, `redonda`), `canto` (`envido`, `truco`), `policy`, `tanto`, `hand` (repeat it three times: `hand=1-espada&hand=7-oro&hand=4-copa`), `min_strength`, `max_strength`, `descending`, `limit` (up to 500) and `offset`. Until the experiment has run against that database, the table is empty.
 
 ```sh
-curl -s -b $JAR "$API/analytics/win-rates?format=pica_pica&hand=1-espada&hand=7-oro&hand=4-copa"
+curl -s "$API/analytics/win-rates?format=pica_pica&hand=1-espada&hand=7-oro&hand=4-copa"
 ```
 
 ### Logs
@@ -342,12 +329,11 @@ The body is `{"detail": "..."}`, and the UI shows `detail`.
 | Status | When |
 |---|---|
 | 400 | A move that isn't legal now (`... is not legal for seat 0 now`), or a seña the mode or format doesn't allow |
-| 401 | `access_required` (no access cookie) or `wrong_password` |
 | 403 | An unknown seat, host or bot token |
 | 404 | Unknown game (finished and idle games are swept) |
 | 409 | A seat that is taken or doesn't exist, a bot name in use, or a save that lost a race three times |
 | 422 | A body that doesn't validate, a missing token header, or seats that don't fit the format |
-| 429 | Rate limited (creating games, training records, password attempts, logs; see `Retry-After`), or this address already has 3 games open (unfinished and played in the last 10 minutes) |
+| 429 | Rate limited (creating games, training records, logs; see `Retry-After`), or this address already has 3 games open (unfinished and played in the last 10 minutes) |
 | 503 | Too many games running |
 
 ## Experiments that are not endpoints

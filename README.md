@@ -35,7 +35,7 @@ make dev
 | API docs (Swagger UI) | http://localhost:8000/api/docs (also through the app's port: http://localhost:5173/api/docs) |
 | Health check          | http://localhost:8000/api/health                                                             |
 
-Locally there is no password, the database is SQLite in `data/app.sqlite` (created and migrated on first use), and logs go to `data/logs/app.jsonl`. Settings are environment variables, documented in [.env.example](.env.example).
+Locally, the database is SQLite in `data/app.sqlite` (created and migrated on first use), and logs go to `data/logs/app.jsonl`. Settings are environment variables, documented in [.env.example](.env.example).
 
 - **Play online on your network:** `HOST=0.0.0.0 make dev`, then share `http://<this machine>:5173`.
 - **Offline games:** a game where you're the only human (or everyone plays on this device) runs in the browser, with no server or database, and keeps working without a connection once the page has loaded. `pnpm dev`/`pnpm build` fetch what it needs (Pyodide and pydantic) into `frontend/static/pyodide/`.

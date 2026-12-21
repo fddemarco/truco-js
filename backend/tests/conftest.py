@@ -26,7 +26,6 @@ def data_dir(tmp_path, monkeypatch):
         monkeypatch.setenv("DATABASE_URL", "")  # also hides one in ../.env
         monkeypatch.setenv("STATE_KEY", "")  # a key file in the tmp DATA_DIR
     monkeypatch.setenv("TRUST_PROXY", "false")
-    monkeypatch.setenv("ACCESS_PASSWORD", "")  # the gate is off unless a test turns it on
     # Every test client is one address: the open-games limit is off unless a test turns it on.
     monkeypatch.setattr(registry, "MAX_GAMES_PER_CREATOR", 10**6)
     get_settings.cache_clear()

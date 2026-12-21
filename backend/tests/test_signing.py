@@ -44,11 +44,11 @@ def test_a_short_state_key_is_refused(data_dir, monkeypatch):
 
 
 def test_each_use_has_its_own_key(data_dir):
-    # A MAC made for one use (the access cookie, a client's hash) is never a valid seal.
-    uses = {signing.subkey(p) for p in ("game-state", "access", "client-address")}
-    assert len(uses) == 3 and signing.state_key() not in uses
+    # A MAC made for one use (a client's hash) is never a valid seal.
+    uses = {signing.subkey(p) for p in ("game-state", "client-address")}
+    assert len(uses) == 2 and signing.state_key() not in uses
     data = pickle.dumps({"a": 1})
-    forged = hmac.digest(signing.subkey("access"), data, "sha256") + data
+    forged = hmac.digest(signing.subkey("client-address"), data, "sha256") + data
     with pytest.raises(signing.BadSignature):
         signing.unseal(forged)
 

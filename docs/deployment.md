@@ -1,6 +1,6 @@
 # Deployment
 
-The app runs on free tiers. The database is **Neon** Postgres. **Vercel** serves both the SPA (static files) and the API (FastAPI as a Python function). Since Vercel's free plan has no password protection, the app has its own password gate.
+The app runs on free tiers. The database is **Neon** Postgres. **Vercel** serves both the SPA (static files) and the API (FastAPI as a Python function). Anyone with the URL can play: there is no password (section 3).
 
 ```
 browser ──▶ Vercel ─┬─ /*      service "frontend": static SPA (frontend/build)
@@ -49,13 +49,12 @@ DATABASE_URL='<the pooled URL>' make win-rates   # about 10 minutes; replaces th
 1. **Import the repo** in Vercel (Add New → Project). Keep the repo root as the root directory: `vercel.json` sets everything else.
 2. **Add the environment variables** in Settings → Environment Variables, for both **Preview** and **Production**:
 
-   | Variable          | Value                                                                                                                                                                   |
-   | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-   | `DATABASE_URL`    | Neon's pooled connection string for the `production` branch. `postgres://` URLs work as they are.                                                                       |
-   | `STATE_KEY`       | `openssl rand -base64 32`. It signs the game state stored in the database, and the API won't start without it. A new key drops the running games and logs everyone out. |
-   | `ACCESS_PASSWORD` | The one password players enter (see below).                                                                                                                             |
-   | `LOG_FILE`        | `false` (the function's filesystem is read-only).                                                                                                                       |
-   | `LOG_FORMAT`      | `json`.                                                                                                                                                                 |
+   | Variable       | Value                                                                                                                                             |
+   | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `DATABASE_URL` | Neon's pooled connection string for the `production` branch. `postgres://` URLs work as they are.                                                 |
+   | `STATE_KEY`    | `openssl rand -base64 32`. It signs the game state stored in the database, and the API won't start without it. A new key drops the running games. |
+   | `LOG_FILE`     | `false` (the function's filesystem is read-only).                                                                                                 |
+   | `LOG_FORMAT`   | `json`.                                                                                                                                           |
 
 3. **Deploy:** Vercel's GitHub integration deploys (section 6):
    - Every push to a branch, and so every pull request, gets a **preview** deployment with its own URL, linked from the PR.
@@ -64,27 +63,17 @@ DATABASE_URL='<the pooled URL>' make win-rates   # about 10 minutes; replaces th
 4. **Check it:**
    - `https://<deployment>/api/health` returns `{"status": "ok"}`.
    - `https://<deployment>/api/docs` shows the API's Swagger UI (see [api.md](api.md)).
-   - Opening the site shows the password screen.
-   - After the password, create a game against bots.
+   - Opening the site shows the games hub. Create a game against bots.
 
 Environment variable changes only apply to new deployments, so redeploy after changing one.
 
-## 3. Access: the password gate
+## 3. Access: open to everyone
 
-With `ACCESS_PASSWORD` set:
+There are no accounts and no password: anyone with the URL can play. What protects the free quotas is the Vercel Firewall and the app's own limits (section 7). The reasons are in [ADR 0005](adr/0005-open-the-app-without-a-password.md).
 
-- the API answers `401 access_required` to everything except `/api/health` and `/api/access`;
-- the browser enters the password on the password screen (`POST /api/access`), which sets an HttpOnly cookie for 30 days;
-- password attempts are limited to 10 per 10 minutes per address.
+To shut strangers out in an emergency, turn on **Attack Mode** in Vercel (Firewall), which challenges every visitor, or block the address in the firewall.
 
-Changing `ACCESS_PASSWORD` (or `STATE_KEY`) logs everyone out. If it's unset, there is no gate, which is how local dev runs.
-
-The static SPA itself loads for anyone, but it can't do anything without the API. The gate covers previews and production alike. Vercel's own options were left out on purpose:
-
-- Password Protection isn't on the free plan.
-- Vercel Authentication lets in only Vercel users you invite.
-
-Real accounts can replace the gate later. The code is in `backend/app/access.py`.
+Previews aren't public. They share production's database, so Vercel Authentication is on with **Standard Protection** (Settings → Deployment Protection), which asks for a Vercel login everywhere except the [production domain](https://vercel.com/docs/deployment-protection). Don't change it to All Deployments: that would lock players out of production.
 
 ## 4. Testing against Postgres
 
@@ -98,7 +87,7 @@ cd backend && TEST_DATABASE_URL='<dev branch pooled URL>' uv run pytest
 To run the whole app locally on that branch:
 
 ```sh
-DATABASE_URL='<dev URL>' STATE_KEY="$(openssl rand -base64 32)" ACCESS_PASSWORD=test make dev
+DATABASE_URL='<dev URL>' STATE_KEY="$(openssl rand -base64 32)" make dev
 ```
 
 ## 5. Logs
@@ -123,7 +112,7 @@ lockfile PRs, main,   ─▶ GitHub Actions audit.yml: pip-audit (locked runtime
 
 1. In the Vercel project: **Settings → Git → Connect Git Repository**, pick GitHub and `fddemarco/truco-js`. Install the Vercel GitHub app on the repository when asked.
 2. **Settings → Git:** keep the production branch as `main`.
-3. **Settings → Deployment Protection:** keep Vercel Authentication off. The app has its own password gate (section 3).
+3. **Settings → Deployment Protection:** keep Vercel Authentication on **Standard Protection**: previews need a Vercel login, and the production domain stays open to everyone (section 3).
 4. Optional: in **Settings → Deployment Checks**, require the GitHub checks (`ci.yml`), so production waits for them. Without it, Vercel deploys `main` while the checks are still running.
 5. Push to `main` (or redeploy the latest deployment) and check `https://<domain>/api/health`.
 
@@ -161,12 +150,12 @@ The free plans, not the design, decide how much the app can host. Each table is 
 
 **Protections against abuse:**
 
-- Creating games, training records and password attempts are rate limited per address (`backend/app/ratelimit.py`).
+- Creating games and training records are rate limited per address (`backend/app/ratelimit.py`).
 - One address may have 3 games open at once (unfinished and played in the last 10 minutes). Players on one network (a club's Wi-Fi) share an address, so they share that limit.
 - An online game whose seats don't fill within 5 minutes is deleted, and its lobby counts down to that.
 - At most 500 unfinished games exist at once. Idle games are deleted after 6 hours, finished ones after 1.
 - Bots aren't stored on the server. Saved bots were removed because anyone could create them and they never expired.
-- Every `/api/` request is rate limited per IP at Vercel's edge, before it reaches the function, and non-browser clients are challenged (see the firewall settings below). The password gate (section 3) still keeps strangers out.
+- Every `/api/` request is rate limited per IP at Vercel's edge, before it reaches the function, and non-browser clients are challenged (see the firewall settings below).
 
 **Vercel Firewall settings.** They live only in the dashboard (Project → Firewall), so they're written down here. Requests the firewall stops never start a function, never touch Neon, and don't count as CDN requests or data transfer ([WAF usage and pricing](https://vercel.com/docs/vercel-firewall/vercel-waf/usage-and-pricing)). The reasons are in [ADR 0004](adr/0004-edge-rate-limit-and-bot-protection.md).
 
@@ -191,9 +180,8 @@ To check them, play an online game and open Firewall → Traffic filtered by the
 
 - **The API fails at startup with "STATE_KEY must be set":** `STATE_KEY` is missing for that environment. Preview and Production each need their own copy.
 - **Requests answer 429, or `curl` gets a challenge page:** that's the Vercel Firewall (section 7), not the app. A browser over 600 API requests a minute is limited until the minute ends. Scripts are challenged by Bot Protection: run them against a preview with it off, or locally.
-- **Everything answers 401:** the browser hasn't entered the password, or the password or `STATE_KEY` changed. Reload the page to get the password screen.
 - **Connection errors under load:** check that `DATABASE_URL` is the pooled (`-pooler`) one.
 - **A production build fails in `vercel-build.sh`:** a migration failed, and the build log has its error. Nothing went live. Fix the migration and push again. "DATABASE_URL is not set" means the variable is missing for Production.
 - **`db.schema_behind` in the logs:** the deployment's code expects a newer schema than the database has. That's expected on a preview of a branch with a new migration. On production, run `DATABASE_URL=<URL> make migrate`.
-- **A preview shows the Vercel login:** Vercel Authentication is on. Turn it off under Settings → Deployment Protection.
+- **A preview shows the Vercel login:** that's expected (section 3). Log in with an account that has access to the project. If the production domain shows it, Deployment Protection is on All Deployments: set it back to Standard Protection.
 - **A deploy fails on Python dependencies:** `backend/uv.lock` is out of date with `pyproject.toml`. Run `cd backend && uv lock` and commit it.

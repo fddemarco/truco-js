@@ -3,9 +3,8 @@
 Unpickling runs code, so a row is unpickled only once its HMAC-SHA256 matches, under a key
 the database doesn't hold. Write access to the database alone can't run code here.
 
-Each use of the key has its own subkey (`subkey`): the game state, the access cookie
-(app/access.py) and the hashed client addresses of the rate limits, so a value made for
-one use is never accepted by another.
+Each use of the key has its own subkey (`subkey`): the game state and the hashed
+client addresses of the rate limits, so a value made for one use is never accepted by another.
 
 The key is STATE_KEY, required with DATABASE_URL (a deploy). Without either (local SQLite),
 DATA_DIR/state.key is made on first use. A new key drops the running games (their rows no
