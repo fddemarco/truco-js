@@ -11,6 +11,7 @@ from app.routers import (
     access,
     analytics,
     bots,
+    chancho,
     chinchon,
     escoba,
     games,
@@ -60,7 +61,7 @@ def create_app() -> FastAPI:
     # Behind the password (app/access.py) when ACCESS_PASSWORD is set: all but these two.
     for module in (health, access):
         api.include_router(module.router)
-    for module in (analytics, bots, chinchon, escoba, games, logs, training):
+    for module in (analytics, bots, chancho, chinchon, escoba, games, logs, training):
         api.include_router(module.router, dependencies=[Depends(require_access)])
     app.include_router(api)
     return app

@@ -23,6 +23,10 @@ from pydantic import BaseModel, TypeAdapter, ValidationError
 from app.bots.settings import PRESETS, BotPreset, BotSettings
 from app.escoba.game import Config as EscobaConfig
 from app.games import setup
+from app.games.chancho.schemas import ChanchoCreate, ChanchoPlay
+from app.games.chancho.session import ChanchoSession
+from app.games.chancho.session import config as chancho_config
+from app.games.chancho.session import seats as chancho_seats
 from app.games.characters import Character, Marker
 from app.games.chinchon.schemas import ChinchonCreate, ChinchonPlay
 from app.games.chinchon.session import ChinchonSession
@@ -137,7 +141,21 @@ class LocalTables:
             status, out = self._create_chinchon(ChinchonCreate.model_validate(body))
             changed = out.id if isinstance(out, GameCreated) else None
             return status, out, changed
+        if method == "POST" and path == "/api/chancho":
+            status, out = self._create_chancho(ChanchoCreate.model_validate(body))
+            changed = out.id if isinstance(out, GameCreated) else None
+            return status, out, changed
         token = headers.get("x-seat-token")
+        v = re.fullmatch(r"/api/chancho/([^/]+)/play", path)
+        if method == "POST" and v:
+            move_v = ChanchoPlay.model_validate(body)
+            if not token:
+                raise ValueError("X-Seat-Token header required")
+            chancho_token = token
+            status, out, changed = self._run(
+                v.group(1), lambda g: as_kind(g, ChanchoSession).play(chancho_token, move_v)
+            )
+            return status, out, v.group(1) if changed else None
         c = re.fullmatch(r"/api/chinchon/([^/]+)/play", path)
         if method == "POST" and c:
             play = ChinchonPlay.model_validate(body)
@@ -255,6 +273,20 @@ class LocalTables:
         self.games[game.id] = game
         tokens = {i: s.token for i, s in enumerate(game.seats) if s.client_bot and s.token}
         return 201, GameCreated(id=game.id, host_token=game.host_token, bot_tokens=tokens)
+
+    def _create_chancho(self, body: ChanchoCreate) -> Answer:
+        try:
+            game = ChanchoSession(
+                PREFIX + secrets.token_urlsafe(6),
+                chancho_config(body),
+                chancho_seats(body),
+                speed=body.speed,
+                assisted=body.assisted,
+            )
+        except (GameError, ValueError) as e:
+            return _error(422, str(e))
+        self.games[game.id] = game
+        return 201, GameCreated(id=game.id, host_token=game.host_token, bot_tokens={})
 
     def _create_chinchon(self, body: ChinchonCreate) -> Answer:
         try:

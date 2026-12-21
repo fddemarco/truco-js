@@ -15,11 +15,12 @@ READ = ConfigDict(json_schema_serialization_defaults_required=True)
 
 
 class GameKind(StrEnum):
-    """The game a table plays. The games hub lists the ones to come (chancho va)."""
+    """The game a table plays."""
 
     TRUCO = "truco"
     ESCOBA = "escoba"  # escoba de 15
     CHINCHON = "chinchon"
+    CHANCHO = "chancho"  # chancho va
 
 
 GameSpeed = Literal["normal", "fast", "instant"]

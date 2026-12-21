@@ -6,6 +6,7 @@
   import { t } from "$lib/i18n.svelte";
   import { log } from "$lib/log";
   import TrucoPage from "$lib/components/TrucoPage.svelte";
+  import ChanchoPage from "$lib/chancho/ChanchoPage.svelte";
   import ChinchonPage from "$lib/chinchon/ChinchonPage.svelte";
   import EscobaPage from "$lib/escoba/EscobaPage.svelte";
 
@@ -46,6 +47,8 @@
   <EscobaPage {gameId} />
 {:else if kind === "chinchon"}
   <ChinchonPage {gameId} />
+{:else if kind === "chancho"}
+  <ChanchoPage {gameId} />
 {:else if kind !== null}
   <TrucoPage {gameId} />
 {:else if offline}

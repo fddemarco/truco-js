@@ -122,6 +122,53 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/chancho": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Create a chancho va game
+     * @description A new chancho va partida: 3 to 6 seats (bots with a `level`: `facil`, `normal`,
+     *     `dificil`) and `eliminacion` (who completes CHANCHO is out and the rest play on). Human
+     *     seats are taken with `POST /api/games/{game_id}/join`; the partida starts once all of them
+     *     are.
+     */
+    post: operations["new_game_api_chancho_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/chancho/{game_id}/play": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Pass a card or put the hand down
+     * @description `pasar`: the card you pass to the left; the pass happens once everyone chose (you can
+     *     change it until then). `chancho`: put your hand on the table, first with four of a kind
+     *     (without them it is a mano en falso: a letter), or after someone else; then send
+     *     `reaction_ms`, how long you took since your table showed their hand. Another game's
+     *     table is 404 here.
+     */
+    post: operations["play_api_chancho__game_id__play_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/chinchon": {
     parameters: {
       query?: never;
@@ -314,7 +361,7 @@ export interface paths {
      * The table (poll this)
      * @description The table as the seat of `X-Seat-Token` sees it (none: a spectator), for any game:
      *     `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's
-     *     `ChinchonView`). With a token,
+     *     `ChinchonView`, chancho va's `ChanchoView`). With a token,
      *     `my_cards` are the seat's cards and `actions` its legal moves right now, ready to send to
      *     `POST /{game_id}/act`. Clients poll this about once a second; the table deals the next
      *     mano on the first request after `deal_at`.
@@ -886,6 +933,235 @@ export interface components {
       upheld: boolean;
       /** Points */
       points: number;
+    };
+    /** ChanchoCardIn */
+    ChanchoCardIn: {
+      /** Number */
+      number: number;
+      /**
+       * Suit
+       * @enum {string}
+       */
+      suit: "espada" | "basto" | "oro" | "copa";
+    };
+    /** ChanchoCreate */
+    ChanchoCreate: {
+      /** Seats */
+      seats: components["schemas"]["ChanchoSeatSetup"][];
+      /**
+       * Eliminacion
+       * @default false
+       */
+      eliminacion?: boolean;
+      /**
+       * Speed
+       * @default normal
+       * @enum {string}
+       */
+      speed?: "normal" | "fast" | "instant";
+      /**
+       * Assisted
+       * @default false
+       */
+      assisted?: boolean;
+    };
+    /** ChanchoHintView */
+    ChanchoHintView: {
+      card: components["schemas"]["CardModel-Output"] | null;
+      /**
+       * Chancho
+       * @default false
+       */
+      chancho: boolean;
+    };
+    /**
+     * ChanchoLevel
+     * @enum {string}
+     */
+    ChanchoLevel: "facil" | "normal" | "dificil";
+    /**
+     * ChanchoPlay
+     * @description `pasar`: choose `card` to pass to the left (it can change until everyone chose).
+     *     `chancho`: put the hand on the table; after someone else did, `reaction_ms` is how long
+     *     you took since your table showed their hand (the server's clock counts otherwise).
+     */
+    ChanchoPlay: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "pasar" | "chancho";
+      card?: components["schemas"]["ChanchoCardIn"] | null;
+      /** Reaction Ms */
+      reaction_ms?: number | null;
+      /** Since */
+      since?: number | null;
+    };
+    /** ChanchoSeatSetup */
+    ChanchoSeatSetup: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "human" | "bot";
+      /**
+       * Name
+       * @default
+       */
+      name?: string;
+      character?: components["schemas"]["Character"] | null;
+      /** @default normal */
+      level?: components["schemas"]["ChanchoLevel"];
+      marker?: components["schemas"]["Marker"] | null;
+    };
+    /** ChanchoSeatView */
+    ChanchoSeatView: {
+      /** Seat */
+      seat: number;
+      /** Name */
+      name: string;
+      character: components["schemas"]["Character"];
+      marker: components["schemas"]["Marker"] | null;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "human" | "bot";
+      /** Joined */
+      joined: boolean;
+      /** Online */
+      online: boolean;
+      /** Cards */
+      cards: number;
+      /** Letters */
+      letters: number;
+      /**
+       * Out
+       * @default false
+       */
+      out: boolean;
+      /**
+       * Chose
+       * @default false
+       */
+      chose: boolean;
+      /**
+       * Planted
+       * @default false
+       */
+      planted: boolean;
+    };
+    /**
+     * ChanchoStepView
+     * @description One move (a deal, a pass, a hand down, the round's end) and what it set off, with the
+     *     table right after it.
+     */
+    ChanchoStepView: {
+      /** Index */
+      index: number;
+      /** Seat */
+      seat: number | null;
+      /** Events */
+      events: components["schemas"]["EventView"][];
+      view: components["schemas"]["ChanchoView"];
+    };
+    /**
+     * ChanchoView
+     * @description The chancho va table as one seat (or a spectator) sees it. `score` is every seat's
+     *     letters. Events: `reparto` (`seat` the dealer), `pase` (`number`: the round's passes),
+     *     `chancho` (`seat` put the hand down with the four `number`s), `mano` (`seat` followed,
+     *     `number` ms after the first), `falsa` (`seat` put it down without four), `letra` (`seat`
+     *     got one, `number` its letters now), `eliminado` and `resultado` (`seat`: the chancho, or
+     *     with eliminación the winner; `points`: every seat's letters).
+     */
+    ChanchoView: {
+      /** Id */
+      id: string;
+      /** @default chancho */
+      game: components["schemas"]["GameKind"];
+      /** Version */
+      version: number;
+      /** Server Ms */
+      server_ms: number;
+      /** Started */
+      started: boolean;
+      /** Seats */
+      seats: components["schemas"]["ChanchoSeatView"][];
+      /** Score */
+      score: number[];
+      /** To Act */
+      to_act: number | null;
+      /**
+       * Can Deal
+       * @default false
+       */
+      can_deal: boolean;
+      /** Deal At */
+      deal_at: number | null;
+      /**
+       * Events
+       * @default []
+       */
+      events: components["schemas"]["EventView"][];
+      /** Me */
+      me: number | null;
+      /**
+       * Step
+       * @default -1
+       */
+      step: number;
+      /** Word */
+      word: string;
+      /** Eliminacion */
+      eliminacion: boolean;
+      /** Numbers */
+      numbers: number[];
+      /** Hand Number */
+      hand_number: number;
+      /** Dealer */
+      dealer: number | null;
+      /**
+       * My Cards
+       * @default []
+       */
+      my_cards: components["schemas"]["CardModel-Output"][];
+      my_choice: components["schemas"]["CardModel-Output"] | null;
+      /**
+       * Passing
+       * @default false
+       */
+      passing: boolean;
+      /**
+       * Passes
+       * @default 0
+       */
+      passes: number;
+      race: components["schemas"]["RaceView"] | null;
+      last_round: components["schemas"]["RoundResultView"] | null;
+      /**
+       * Assisted
+       * @default false
+       */
+      assisted: boolean;
+      hint: components["schemas"]["ChanchoHintView"] | null;
+      /**
+       * Chanchos
+       * @default []
+       */
+      chanchos: number[];
+      /** Winner */
+      winner: number | null;
+      /**
+       * Finished
+       * @default false
+       */
+      finished: boolean;
+      /**
+       * Steps
+       * @default []
+       */
+      steps: components["schemas"]["ChanchoStepView"][];
+      base: components["schemas"]["ChanchoView"] | null;
     };
     /**
      * Character
@@ -1552,10 +1828,10 @@ export interface components {
     };
     /**
      * GameKind
-     * @description The game a table plays. The games hub lists the ones to come (chancho va).
+     * @description The game a table plays.
      * @enum {string}
      */
-    GameKind: "truco" | "escoba" | "chinchon";
+    GameKind: "truco" | "escoba" | "chinchon" | "chancho";
     /**
      * GameView
      * @description A truco table as one seat (or a spectator) sees it.
@@ -1941,6 +2217,13 @@ export interface components {
      * @enum {string}
      */
     Phase: "playing" | "answering" | "declaring" | "finished";
+    /** PlantView */
+    PlantView: {
+      /** Seat */
+      seat: number;
+      /** Ms */
+      ms: number;
+    };
     /** PlayView */
     PlayView: {
       /** Seat */
@@ -1962,6 +2245,18 @@ export interface components {
       team: number;
       /** Target */
       target: number | null;
+    };
+    /**
+     * RaceView
+     * @description A hand is on the table: everyone else puts theirs down before `deadline` (V6).
+     */
+    RaceView: {
+      /** First */
+      first: number;
+      /** At */
+      at: number;
+      /** Deadline */
+      deadline: number;
     };
     /**
      * ReactionView
@@ -1988,6 +2283,29 @@ export interface components {
       team: number | null;
       /** At */
       at: number;
+    };
+    /**
+     * RoundResultView
+     * @description How the last round ended: the hands in the order they went down, or a mano en falso,
+     *     and who got a letter.
+     */
+    RoundResultView: {
+      /** First */
+      first: number | null;
+      /** Number */
+      number: number | null;
+      /** Falsa */
+      falsa: number | null;
+      /**
+       * Order
+       * @default []
+       */
+      order: components["schemas"]["PlantView"][];
+      /**
+       * Letters
+       * @default []
+       */
+      letters: number[];
     };
     /**
      * RuleMode
@@ -2622,6 +2940,90 @@ export interface operations {
       };
     };
   };
+  new_game_api_chancho_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ChanchoCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GameCreated"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Too many games running */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  play_api_chancho__game_id__play_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Seat-Token": string;
+      };
+      path: {
+        game_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ChanchoPlay"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ChanchoView"];
+        };
+      };
+      /** @description Not a legal move now */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   new_game_api_chinchon_post: {
     parameters: {
       query?: never;
@@ -2930,7 +3332,8 @@ export interface operations {
           "application/json":
             | components["schemas"]["GameView"]
             | components["schemas"]["EscobaView"]
-            | components["schemas"]["ChinchonView"];
+            | components["schemas"]["ChinchonView"]
+            | components["schemas"]["ChanchoView"];
         };
       };
       /** @description Validation Error */
@@ -3191,7 +3594,8 @@ export interface operations {
           "application/json":
             | components["schemas"]["GameView"]
             | components["schemas"]["EscobaView"]
-            | components["schemas"]["ChinchonView"];
+            | components["schemas"]["ChinchonView"]
+            | components["schemas"]["ChanchoView"];
         };
       };
       /** @description Validation Error */
