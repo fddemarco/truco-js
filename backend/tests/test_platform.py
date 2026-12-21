@@ -9,7 +9,7 @@ from app.games import platform, registry
 from app.games import session as truco_session
 from app.games.characters import Character
 from app.games.platform import Conflict, Forbidden, GameError, Seat, TableGame, as_kind
-from app.games.schemas import EventView, GameKind, GameView
+from app.games.schemas import EventView, GameKind, GameView, SeatView
 
 
 class Count(TableGame):
@@ -60,7 +60,10 @@ class Count(TableGame):
         self._run_bots()
 
     def _build_view(self, me: int | None, look: int | None, now: int) -> GameView:
-        return GameView.model_construct(id=self.id, version=self.version, to_act=self.turn)
+        seats = [SeatView.model_construct(seat=i) for i in range(len(self.seats))]
+        return GameView.model_construct(
+            id=self.id, version=self.version, to_act=self.turn, seats=seats
+        )
 
     def _add_steps(self, view, me, since):
         pass  # the toy's view carries no steps

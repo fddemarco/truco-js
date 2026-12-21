@@ -105,6 +105,7 @@ class ChanchoSession(TableGame[ChanchoView]):
         """The token's seat chooses its card to pass, or puts its hand on the table."""
         with self.lock:
             seat = self._seen(token)
+            self._check_running()
             rnd = self._round()
             if seat not in rnd.seats:
                 raise GameError("you are out of the partida")
@@ -128,6 +129,8 @@ class ChanchoSession(TableGame[ChanchoView]):
     def tick(self, now: int) -> bool:
         """The race's clock (bots' hands, the deadline), then the deal if it is due."""
         with self.lock:
+            if self.ended is not None:
+                return False
             moved = self._advance(now)
             if moved:
                 self._touch()
@@ -137,12 +140,17 @@ class ChanchoSession(TableGame[ChanchoView]):
 
     def wake_at(self) -> int | None:
         """The bots' hands are moments of the table too."""
+        if self.ended is not None:
+            return None
         times = [super().wake_at(), *self.pending.values()]
         return min((t for t in times if t is not None), default=None)
 
     @property
     def finished(self) -> bool:
-        return self.partida.finished
+        return self.ended is not None or self.partida.finished
+
+    def _playing(self, seat: int) -> bool:
+        return not self.partida.out[seat]
 
     def describe(self) -> str:
         p = self.partida
@@ -159,7 +167,7 @@ class ChanchoSession(TableGame[ChanchoView]):
 
     def _can_deal(self) -> bool:
         rnd = self.partida.round
-        return self.started and (rnd is None or rnd.finished) and not self.partida.finished
+        return self.started and (rnd is None or rnd.finished) and not self.finished
 
     def _deal_wait_ms(self) -> int:
         return 0 if self.partida.round is None else DEAL_WAIT_MS[self.speed]
@@ -240,7 +248,7 @@ class ChanchoSession(TableGame[ChanchoView]):
             assisted=self.assisted,
             chanchos=list(p.chanchos),
             winner=p.winner,
-            finished=p.finished,
+            finished=self.finished,
         )
         if rnd is not None:
             view.passing = rnd.passing
@@ -253,7 +261,11 @@ class ChanchoSession(TableGame[ChanchoView]):
                 view.my_cards = [card_model(c) for c in rnd.hands[me]]
                 mine = rnd.choices.get(me)
                 view.my_choice = card_model(mine) if mine is not None else None
-                if self.assisted and self.seats[me].kind == "human" and not rnd.finished:
+                if (
+                    self.assisted
+                    and self.seats[me].kind == "human"
+                    and not (rnd.finished or self.finished)
+                ):
                     view.hint = self._hint(rnd, me)
         return view
 

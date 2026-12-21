@@ -109,7 +109,9 @@
   const swept = $derived(events.some((e) => e.kind === "escoba"));
 
   const handOver = $derived(view.to_act === null || view.to_act === undefined);
-  const showCount = $derived(handOver && !busy && view.last_count !== null && view.hand_number > 0);
+  const showCount = $derived(
+    !view.ended && handOver && !busy && view.last_count !== null && view.hand_number > 0,
+  );
 
   const teamOfMe = $derived(me !== null ? view.seats[me].team : null);
   const teams = $derived(Array.from({ length: view.teams }, (_, i) => i));

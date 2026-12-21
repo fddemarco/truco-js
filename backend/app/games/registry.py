@@ -196,9 +196,10 @@ def run[T](
     since: int | None = None,
     seen: Seen | None = None,
 ) -> T:
-    """Load the game (with the steps after `since`), deal if its wait is over, call `fn` and
-    save what changed. Raises `NotFound`, `fn`'s errors, or `Conflict` if the table kept
-    changing under this request. `seen` gets the `view_rev` the answer shows."""
+    """Load the game (with the steps after `since`), end the wait for a player who left if it
+    is over, deal if due, call `fn` and save what changed. Raises `NotFound`, `fn`'s errors,
+    or `Conflict` if the table kept changing under this request. `seen` gets the `view_rev`
+    the answer shows."""
     for attempt in range(SAVE_ATTEMPTS):
         with Session(get_engine()) as db:
             loaded = _load(db, game_id, since)
@@ -211,6 +212,7 @@ def run[T](
                 _delete(db, [game_id])
                 db.commit()
                 raise NotFound(LOBBY_EXPIRED)
+            game.check_away(now)
             game.tick(now)
             try:
                 result = fn(game)

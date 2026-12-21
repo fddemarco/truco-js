@@ -10,7 +10,7 @@ vi.mock("$lib/api/client", () => ({
 vi.mock("$lib/audio.svelte", () => ({ play: vi.fn(), sfxFor: () => null }));
 
 const { TrucoSession: TableSession, POLL_MS, DEAL_LAG_MS } = await import("./gameSession.svelte");
-const { loadTokens, saveToken } = await import("./table/storage");
+const { loadTokens, saveHost, saveToken } = await import("./table/storage");
 const { FULL_POLL_MS, POLL_STUCK_MS } = await import("./table/session.svelte");
 const { takeNotice } = await import("./table/notice");
 
@@ -263,5 +263,82 @@ describe("TableSession errors", () => {
     const offline = new TableSession("local.abc", () => {});
     await offline.refresh();
     expect(offline.ping).toBeNull(); // never leaves the browser: nothing to measure
+  });
+});
+
+describe("ending a game", () => {
+  const people = [0, 1].map((seat) => ({ seat, kind: "human", joined: true, online: true }));
+  const running = (over: Partial<GameView> = {}) =>
+    view({ started: true, seats: people as unknown as GameView["seats"], ...over });
+  const paths = () => POST.mock.calls.map((c) => c[0]);
+
+  it("tells the table this player left when the page closes or they go elsewhere", async () => {
+    saveToken("g1", 0, "a");
+    GET.mockResolvedValue(ok(running()));
+    POST.mockResolvedValue({ response: new Response(null, { status: 204 }) });
+    const game = new TableSession("g1", () => {});
+    const stop = game.start();
+    await vi.waitFor(() => expect(game.latest).not.toBeNull());
+    window.dispatchEvent(new Event("pagehide"));
+    expect(paths()).toEqual(["/api/games/{game_id}/leave"]);
+    expect(POST.mock.calls[0][1]).toMatchObject({
+      params: { header: { "X-Seat-Token": "a" } },
+      keepalive: true,
+    });
+    stop();
+    expect(POST).toHaveBeenCalledTimes(2);
+    window.dispatchEvent(new Event("pagehide"));
+    expect(POST).toHaveBeenCalledTimes(2); // disconnected
+  });
+
+  it("says nothing when nobody waits: over, not started, or only bots left", () => {
+    saveToken("g1", 0, "a");
+    const bots = [people[0], { ...people[1], kind: "bot" }] as unknown as GameView["seats"];
+    for (const over of [
+      { started: false },
+      { result: { kind: "deportivo", winner: 0 } as GameView["result"] },
+      { ended: { reason: "host", seat: null, winners: [] } as GameView["ended"] },
+      { seats: bots },
+    ]) {
+      GET.mockReturnValue(new Promise(() => {}));
+      const game = new TableSession("g1", () => {});
+      const stop = game.start();
+      game.show(running(over));
+      stop();
+    }
+    expect(POST).not.toHaveBeenCalled();
+  });
+
+  it("sends the tokens of the other seats played on this device", async () => {
+    saveToken("g1", 0, "a");
+    saveToken("g1", 1, "b");
+    GET.mockResolvedValue(ok(running()));
+    const game = new TableSession("g1", () => {});
+    game.seat = 0;
+    await game.refresh();
+    expect(GET.mock.calls[0][1].params.header).toEqual({
+      "X-Seat-Token": "a",
+      "X-Other-Seats": "b",
+    });
+  });
+
+  it("forfeits with the seat's token, ends with the host's, and shows the table after", async () => {
+    saveToken("g1", 0, "a");
+    saveHost("g1", "h");
+    const game = new TableSession("g1", () => {});
+    game.seat = 0;
+    const over = { reason: "forfeit", seat: 0, winners: [1] } as GameView["ended"];
+    GET.mockResolvedValue(ok(running({ version: 2, ended: over })));
+    POST.mockResolvedValue(ok(running()));
+    await game.forfeit();
+    expect(game.view?.ended).toEqual(over);
+    await game.end();
+    expect(POST.mock.calls.map((c) => c[1].params.header)).toEqual([
+      { "X-Seat-Token": "a" },
+      { "X-Host-Token": "h" },
+    ]);
+    POST.mockResolvedValue(refused(400, "the game is over"));
+    await game.end();
+    expect(game.error).toBe("the game is over");
   });
 });

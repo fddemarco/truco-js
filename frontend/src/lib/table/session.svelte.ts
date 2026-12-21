@@ -17,6 +17,7 @@ import { log } from "$lib/log";
 import { isLocalGame } from "$lib/local/server";
 import { BeatQueue, isNewer, type Beat } from "./beats";
 import { PingMeter, serverMs, type Ping } from "./ping";
+import { running } from "./exit";
 import { leaveNotice } from "./notice";
 import { forgetToken, loadHost, loadTokens, saveToken, touchGame } from "./storage";
 import { nextDeal, type TableSeatView, type TableView } from "./types";
@@ -186,7 +187,12 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
       if (!document.hidden) void this.refresh();
     };
     document.addEventListener("visibilitychange", visible);
+    // Closing the page (or going elsewhere in the app, below) tells the table this player left.
+    const leaving = () => void this.leave();
+    window.addEventListener("pagehide", leaving);
     return () => {
+      window.removeEventListener("pagehide", leaving);
+      leaving();
       clearTimeout(timer);
       this.waitForDeal(null);
       document.removeEventListener("visibilitychange", visible);
@@ -209,12 +215,17 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
       !local && this.etag !== null && Date.now() - this.fullAt < FULL_POLL_MS
         ? { "If-None-Match": this.etag }
         : {};
+    // Other people playing on this device are here too.
+    const others = local ? [] : this.mySeats.filter((s) => s !== this.seat);
+    const alsoHere = others.length
+      ? { "X-Other-Seats": others.map((s) => this.tokens[s]).join(",") }
+      : {};
     const request = api
       .GET("/api/games/{game_id}", {
         params: {
           path: { game_id: this.gameId },
           query: { look: this.look, since: this.since() },
-          header: { ...(token ? seatHeader(token) : {}), ...conditional },
+          header: { ...(token ? seatHeader(token) : {}), ...conditional, ...alsoHere },
         },
       })
       .then((res) => {
@@ -261,6 +272,55 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
       api.POST("/api/games/{game_id}/seats/{seat}/reset", {
         params: { path: { game_id: this.gameId, seat }, header: { "X-Host-Token": this.host } },
       }) as Promise<ApiResult<unknown>>,
+    );
+  }
+
+  /** Give the game up: it ends for everyone and this player's side loses. */
+  async forfeit(): Promise<void> {
+    if (!this.token) return;
+    log.info("game.forfeit", { game_id: this.gameId, seat: this.seat });
+    await this.finish(
+      api.POST("/api/games/{game_id}/forfeit", {
+        params: { path: { game_id: this.gameId }, header: seatHeader(this.token) },
+      }) as Promise<ApiResult<unknown>>,
+    );
+  }
+
+  /** The host ends the game for everyone, with no winner. */
+  async end(): Promise<void> {
+    if (!this.host) return;
+    log.info("game.end", { game_id: this.gameId });
+    await this.finish(
+      api.POST("/api/games/{game_id}/end", {
+        params: { path: { game_id: this.gameId }, header: { "X-Host-Token": this.host } },
+      }) as Promise<ApiResult<unknown>>,
+    );
+  }
+
+  /** The table after it ended comes with this seat's own view. */
+  private async finish(request: Promise<ApiResult<unknown>>): Promise<void> {
+    const res = await this.reach(request);
+    if (!res) return;
+    if (res.error !== undefined) this.fail(res.error, res.response.status);
+    else await this.refresh();
+  }
+
+  /**
+   * This device leaves an online table: the others see it at once, and the game ends after
+   * the server's wait unless it comes back (any poll does it). `keepalive`: it still goes out
+   * while the page closes. If it doesn't, the server notices some seconds later.
+   */
+  private async leave(): Promise<void> {
+    if (isLocalGame(this.gameId) || !running(this.latest)) return;
+    const people = this.latest?.seats.filter((s) => s.kind === "human").length ?? 0;
+    if (people <= this.mySeats.length) return; // nobody else to wait for them
+    await Promise.allSettled(
+      this.mySeats.map((s) =>
+        api.POST("/api/games/{game_id}/leave", {
+          params: { path: { game_id: this.gameId }, header: seatHeader(this.tokens[s]) },
+          keepalive: true,
+        }),
+      ),
     );
   }
 

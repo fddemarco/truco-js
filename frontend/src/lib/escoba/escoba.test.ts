@@ -34,6 +34,7 @@ function seat(i: number, name: string, team: number, cards = 3) {
     kind: i === 0 ? ("human" as const) : ("bot" as const),
     joined: true,
     online: true,
+    forfeit_at: null,
     team,
     cards,
   };

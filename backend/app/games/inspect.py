@@ -46,7 +46,7 @@ def summary(game: TableGame[Any]) -> str:
 
 # The fields every table game's view has (TableView); the rest are the game's own.
 SHARED = {"id", "game", "version", "server_ms", "started", "seats", "score", "to_act"}
-SHARED |= {"can_deal", "deal_at", "events", "me", "step", "steps", "base"}
+SHARED |= {"ended", "can_deal", "deal_at", "events", "me", "step", "steps", "base"}
 
 
 def _view_summary(view: dict[str, Any]) -> str:

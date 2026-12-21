@@ -3,7 +3,9 @@
  * `backend/app/schemas.py`): the table kit in this folder is written against these fields
  * only. A game's own view (truco's `GameView`) adds the rest.
  */
-import type { Marker, SeatView } from "$lib/api/client";
+import type { EndView, Marker, SeatView } from "$lib/api/client";
+
+export type { EndView };
 
 export interface TableSeatView {
   seat: number;
@@ -13,6 +15,8 @@ export interface TableSeatView {
   kind: string;
   joined: boolean;
   online: boolean;
+  /** They left: when the game ends without them (server clock). */
+  forfeit_at?: number | null;
 }
 
 export interface TableView {
@@ -33,6 +37,10 @@ export interface TableView {
   step: number;
   /** Set once the game is over (it deals no more). */
   result?: unknown;
+  /** The same, in the games that say it this way (not truco). */
+  finished?: boolean;
+  /** Set once the game ended before its rules ended it: a forfeit, a player who left, the host. */
+  ended?: EndView | null;
 }
 
 /** When the table deals next on this device's clock, if it is waiting to. */

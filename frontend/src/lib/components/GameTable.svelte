@@ -41,6 +41,7 @@
   import { t } from "$lib/i18n.svelte";
   import { ICONS } from "$lib/icons";
   import { downloadReport } from "$lib/table/debugReport";
+  import { tableExit } from "$lib/table/exit";
   import { senaMove, senasInGame } from "$lib/inputs";
   import { actionForKey, commandForCode, keyLabel, senaForCode } from "$lib/keys";
   import { playedCardSize, SPREAD, spreadNudge, STACK_DX, STACK_DY } from "$lib/playedCards";
@@ -428,6 +429,7 @@
   );
   let settingsTab = $state<GameSettingsTab | null>(null);
 
+  const exit = tableExit();
   /** The game menu, in both layouts (the phone's has a few more rows; icons show on desktop). */
   const menuItems = $derived(
     [
@@ -453,6 +455,18 @@
         icon: ICONS[appScreen.fullscreen ? "shrink" : "expand"],
         hidden: !appScreen.canFullscreen,
         run: () => void toggleFullscreen(),
+      },
+      {
+        label: t("game.forfeit"),
+        icon: ICONS.flag,
+        hidden: !exit?.can("forfeit"),
+        run: () => exit?.ask("forfeit"),
+      },
+      {
+        label: t("game.end"),
+        icon: ICONS.stop,
+        hidden: !exit?.can("end"),
+        run: () => exit?.ask("end"),
       },
     ].filter((item) => (mobile || !item.phoneOnly) && !item.hidden),
   );

@@ -210,7 +210,7 @@ def build_view(game: "GameSession", me: int | None, look: int | None, now: int) 
         dealer=m.dealer,
         phase=hand.phase if hand else None,
         to_act=hand.to_act if hand else None,
-        can_deal=game.started and hand is None and not m.finished,
+        can_deal=game.started and hand is None and not game.finished,
         deal_at=game.deal_at,
         result=ResultView(kind=m.result.kind, winner=m.result.winner) if m.result else None,
         events=game.events[-MAX_EVENTS:],
@@ -246,7 +246,7 @@ def build_view(game: "GameSession", me: int | None, look: int | None, now: int) 
         view.senas = [s for s in view.senas if s.seat in (me, focus)]
         party = mano_party(game)
         view.my_cards = [hand_card(party, me, c) for c in game.cards_of(me)]
-        if game.started:
+        if game.started and game.ended is None:
             view.actions = [action_model(a, party, me) for a in m.actions_for(me)]
         if contest is not None and me in contest.seats:
             view.my_tanto = contest.seen_tanto(me)

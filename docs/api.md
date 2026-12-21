@@ -37,10 +37,11 @@ Game terms stay in Spanish in the API as they do in the UI: action kinds are the
 - **Seats** are numbered from 0. Team 0 sits at the even seats and team 1 at the odd ones.
 - **Tokens** always travel in headers, never in URLs:
   - `X-Seat-Token` comes from joining a seat. It shows that seat's cards and legal moves, and every move needs it.
-  - `X-Host-Token` comes from creating a game, and frees a seat whose player lost their token.
+  - `X-Host-Token` comes from creating a game. It frees a seat whose player lost their token, and ends the game.
 - **The table is polled.** The API is stateless (serverless on Vercel), so nothing happens between requests and nothing is pushed. Clients read `GET /api/games/{id}` about once a second. Between manos, the view has `deal_at` (epoch ms), and the first request after that time deals. Nobody cuts: the wait is 3 s after a mano in strict mode and 6 s in interactive mode (so a reclamo still has time). A game created with `"speed": "fast"` halves it, and `"instant"` drops it in strict mode (1.5 s in interactive mode). Clients can send a request right at `deal_at` instead of waiting for their next poll.
 - **Polls are conditional.** The view comes with an `ETag`. Send it back as `If-None-Match` (with the same token, `look` and `since`) and, while nothing at the table changed and nothing is due, the answer is an empty `304 Not Modified` that doesn't load the game. A 304 doesn't mark your seat as seen, so make a plain poll every few seconds (the app does every 4 s): a seat shows as away 20 s after it was last seen.
 - **A new online game has 5 minutes to fill its seats.** Until it starts, the view has `lobby_until` (epoch ms, server clock). After it, the game is deleted and the next request answers `404 lobby_expired`. One address may have 3 games open at once (unfinished and played in the last 10 minutes); a fourth answers 429.
+- **A game can end early.** A player forfeits (`/forfeit`), the host ends it (`/end`), or a player leaves and doesn't come back: while someone else is at the table, a player who said they left (`/leave`) or is away gets 30 s, shown as their seat's `forfeit_at` (epoch ms, server clock), and any request with their token stops the wait. The view then has `ended`: `reason` (`forfeit`, `away`, `host`), `seat` (who gave up or left) and `winners` (the seats of the only other side left; empty when several were playing, or when the host ended it). Several seats played on one device send the other seats' tokens in `X-Other-Seats` (commas between them) on `GET`, so none of them shows as away.
 - **The view is per seat.** `my_cards`, `my_tanto` and `actions` (your legal moves right now) appear only with your seat token. Everything else is the table as anyone sees it. Send an entry of `actions` back as it is to make that move.
 - **Bots** (the presets) play by themselves on the server, right after each human move. Client-side bots (`kind: "client_bot"`) are played by the host's browser through `/api/games/{id}/bot`.
 
@@ -213,6 +214,9 @@ curl -s -X POST $API/games -H 'content-type: application/json' -d '{
 | `POST /api/games/{id}/act` | `X-Seat-Token` | `{"action": {...}, "look": 2, "since": 14}` | the view |
 | `POST /api/games/{id}/sena` | `X-Seat-Token` | `{"sena", "spot", "duration_ms", "target"}` | the view |
 | `POST /api/games/{id}/seats/{seat}/reset` | `X-Host-Token` | | the view. The seat's token stops working and the seat can be joined again |
+| `POST /api/games/{id}/forfeit` | `X-Seat-Token` | | the view, with `ended`. This player's side loses |
+| `POST /api/games/{id}/leave` | `X-Seat-Token` | | 204. The player closed the table: the others wait 30 s for them |
+| `POST /api/games/{id}/end` | `X-Host-Token` | | the view, with `ended`. Nobody wins |
 | `GET /api/games/{id}/bot` | `X-Seat-Token` (a client bot's) | | `BotState`: the bot's cards and every move, in the sim's integer codes |
 | `GET /api/games/{id}/sim` | `X-Seat-Token` (any seat's) | | `BotState` for the caller's own seat, in strict pica-pica, parejas and redonda (403 otherwise): what assisted mode asks the champion bot about |
 | `POST /api/games/{id}/bot` | `X-Seat-Token` (a client bot's) | `{"action": 12}` (a sim code from `legal`) | `BotState` |
@@ -230,7 +234,7 @@ Characters: `tiburon`, `maniaca`, `roca`, `novato`, `calculadora`, `fanfarron`, 
 
 ### Escoba de 15
 
-Joining, the view and seat resets are the routes above, for every game. Escoba adds two:
+Joining, the view, seat resets and ending early are the routes above, for every game. Escoba adds two:
 
 | Method and path | Headers | Body | Answers |
 |---|---|---|---|

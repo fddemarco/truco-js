@@ -6,10 +6,11 @@
   import type { IconName } from "$lib/icons";
   import { t } from "$lib/i18n.svelte";
   import { downloadReport } from "./debugReport";
+  import { tableExit } from "./exit";
 
   /**
    * The table's menu for any game (truco has its own, richer one): the game's rules and the
-   * settings over the table, a bug report, and leaving. Nothing here stops the game: the
+   * settings over the table, a bug report, giving the game up (or ending it) and leaving. Nothing here stops the game: the
    * panels open over it, without blur (docs/table-design.md), and leaving keeps the seat's
    * token, so the link brings this device back.
    *
@@ -18,19 +19,27 @@
    */
   let { home, rules, class: cls = "" }: { home: string; rules: string; class?: string } = $props();
 
+  const exit = tableExit();
   let open = $state(false);
   let panel = $state<"rules" | "settings" | null>(null);
   const html = $derived(panel === "rules" ? marked.parse(rules, { async: false }) : "");
 
-  const items: { id: "rules" | "settings" | "report"; label: () => string; icon: IconName }[] = [
+  type Item = "rules" | "settings" | "report" | "forfeit" | "end";
+  const all: { id: Item; label: () => string; icon: IconName }[] = [
     { id: "rules", label: () => t("home.rules"), icon: "book" },
     { id: "settings", label: () => t("nav.settings"), icon: "gear" },
     { id: "report", label: () => t("game.debugReport"), icon: "download" },
+    { id: "forfeit", label: () => t("game.forfeit"), icon: "flag" },
+    { id: "end", label: () => t("game.end"), icon: "stop" },
   ];
+  const items = $derived(
+    all.filter((x) => (x.id !== "forfeit" && x.id !== "end") || exit?.can(x.id)),
+  );
 
-  function choose(id: (typeof items)[number]["id"]) {
+  function choose(id: Item) {
     open = false;
     if (id === "report") downloadReport();
+    else if (id === "forfeit" || id === "end") exit?.ask(id);
     else panel = id;
   }
 
