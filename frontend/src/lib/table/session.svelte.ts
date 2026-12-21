@@ -4,11 +4,12 @@
  * the transport that keeps it fresh. A game subclasses it for its moves and its beats (truco:
  * `$lib/gameSession.svelte`).
  *
- * Updates: the view is polled every second (the server is stateless serverless functions, so
- * there's no stream to push changes; a poll also keeps this seat online and lets the table
- * deal once its wait is over), one at a time: a tick finding the last poll still out skips.
- * Hidden tabs don't poll. Between hands one more request goes out
- * right when the table's wait ends (`deal_at`), so the deal doesn't wait for the next poll.
+ * Updates: the view is polled `POLL_MS` after the server's last answer, a move's included (the
+ * server is stateless serverless functions, so there's no stream to push changes; a poll also
+ * keeps this seat online and lets the table deal once its wait is over), one at a time: a tick
+ * finding the last poll still out skips. Hidden tabs don't poll. Between hands one more
+ * request goes out right when the table's wait ends (`deal_at`), so the deal doesn't wait for
+ * the next poll.
  * Tokens go in the X-Seat-Token header, never in URLs.
  */
 import { api, errorMessage } from "$lib/api/client";
@@ -21,14 +22,15 @@ import { leaveNotice } from "./notice";
 import { forgetToken, loadHost, loadTokens, saveToken, touchGame } from "./storage";
 import { nextDeal, type TableSeatView, type TableView } from "./types";
 
-export const POLL_MS = 1000;
+/** The time between polls. Each is a function call on the server's quota (docs/adr/0008). */
+export const POLL_MS = 2000;
 /**
  * Polls are conditional (the server's ETag back as If-None-Match): while nothing at the table
  * changed, the server answers an empty 304 without loading the game. A 304 doesn't mark the
- * seat as seen, so one poll this often stays a full one (the server shows a seat as away 20 s
- * after it was last seen).
+ * seat as seen, so the first poll this long after a full one is full too: one in three, every
+ * 6 s (the server shows a seat as away 20 s after it was last seen).
  */
-export const FULL_POLL_MS = 4000;
+export const FULL_POLL_MS = 5000;
 /** A poll still unanswered after this long stops holding the next one back. */
 export const POLL_STUCK_MS = 5000;
 /** How long after `deal_at` the request that deals goes out (clocks are only roughly in sync). */
@@ -92,6 +94,10 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
   /** The last full poll's ETag and when it came: what a conditional poll sends. */
   private etag: string | null = null;
   private fullAt = 0;
+  /** The time between this game's polls (a game that is a race polls more often). */
+  protected readonly pollMs: number = POLL_MS;
+  /** Put the next poll `pollMs` from now; null while disconnected. */
+  private pollLater: (() => void) | null = null;
   private dealTimer: ReturnType<typeof setTimeout> | null = null;
   private dealAt: number | null = null; // the deal_at dealTimer is set for
   private onGone: () => void;
@@ -173,20 +179,23 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
         if (out === sent) out = null;
       }
     };
-    void poll();
-    const loop = () => {
+    const later = () => {
+      clearTimeout(timer);
       timer = setTimeout(() => {
+        later();
         const waiting = out !== null && Date.now() - out < POLL_STUCK_MS;
         if (!document.hidden && !waiting) void poll();
-        loop();
-      }, POLL_MS);
+      }, this.pollMs);
     };
-    loop();
+    this.pollLater = later;
+    later();
+    void poll();
     const visible = () => {
       if (!document.hidden) void this.refresh();
     };
     document.addEventListener("visibilitychange", visible);
     return () => {
+      this.pollLater = null;
       clearTimeout(timer);
       this.waitForDeal(null);
       document.removeEventListener("visibilitychange", visible);
@@ -359,6 +368,8 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
   protected async send(request: Promise<ApiResult<unknown>>, quiet: number[] = []) {
     const res = await this.reach(request);
     if (!res) return;
+    // Just heard from the server (a move, a deal, a bot's turn): the next poll counts from now.
+    this.pollLater?.();
     if (res.data) {
       this.error = null;
       this.show(res.data as V);

@@ -82,7 +82,7 @@ browser (SvelteKit SPA) ──/api──▶ FastAPI ──▶ SQLite (local) | N
    └─ lib/bots/  client-side bots, played by the host's browser on a TypeScript port of the engine
 ```
 
-- **Stateless API.** No game is kept in memory, and nothing runs between requests. Every request loads the game from the database and saves it back, and clients poll the table about once a second. That is what lets it run as Vercel serverless functions.
+- **Stateless API.** No game is kept in memory, and nothing runs between requests. Every request loads the game from the database and saves it back, and clients poll the table about every 2 seconds. That is what lets it run as Vercel serverless functions.
 - **Two rule modes:** `strict` (only the player in turn acts, the envido is settled truthfully, señas are moves; built for the bots and RL) and `interactive` (a real table with the engine as referee: cantos out of turn, declared and possibly false tantos, reclamos, timed señas).
 - **Four formats:** `reglamento` (3 v 3, redondas and pica-pica), `redonda` (3 v 3), `parejas` (2 v 2, not in the reglamento) and `pica_pica` (1 v 1).
 - **The rules are the spec.** The engine cites rule numbers from the reglamento, and engine changes come with tests that cite the rule they cover.

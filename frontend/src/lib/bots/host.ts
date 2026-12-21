@@ -7,7 +7,9 @@
  * tantos said). `rebuild` turns that into a sim `Duel`: the rival's unplayed cards are unknown,
  * so it deals them at random among those consistent with what happened (same legal moves, same
  * points, same tantos said); bots only see an `Observation`, which hides them again anyway.
- * `HostBots` asks for the state when a bot's turn comes, picks the move and sends it.
+ * `HostBots` asks for the state when a bot's turn comes, picks the move and sends it. The
+ * answer to a move brings the state of whichever of our bots plays next (`then`, `next`), so a
+ * run of bot moves costs one request each.
  *
  * With partners, `rebuildMesa` does the same on a sim `Mesa`: every other seat's unplayed cards
  * are dealt at random among those that replay the moves; the server sends only this seat's own
@@ -170,6 +172,8 @@ export class HostBots {
   > = new Map();
   private readonly rng = new Rng(Date.now() >>> 0);
   private busy = false;
+  /** The state our last move's answer brought, when the turn is still one of our bots'. */
+  private kept: BotState | null = null;
 
   constructor(gameId: string, hosted: Record<number, HostedBot>) {
     this.gameId = gameId;
@@ -208,15 +212,21 @@ export class HostBots {
     try {
       const headers = { "X-Seat-Token": hosted.token };
       const params = { path: { game_id: this.gameId }, header: headers };
-      const got = await api.GET("/api/games/{game_id}/bot", { params });
-      if (!got.data) return undefined;
+      const kept = this.kept?.seat === seat ? this.kept : null;
+      this.kept = null; // used once: after a refused move the server is asked again
+      const state = kept ?? (await api.GET("/api/games/{game_id}/bot", { params })).data;
+      if (!state) return undefined;
       const action = hosted.team
-        ? decideTeam(hosted.team, got.data, this.rng)
-        : decide(hosted.bot, got.data, this.rng);
+        ? decideTeam(hosted.team, state, this.rng)
+        : decide(hosted.bot, state, this.rng);
       if (action === null) return undefined;
-      const sent = await api.POST("/api/games/{game_id}/bot", { params, body: { action } });
+      const then = [...this.seats].filter(([s]) => s !== seat).map(([, h]) => h.token);
+      const sent = await api.POST("/api/games/{game_id}/bot", { params, body: { action, then } });
       log.info("bots.host_move", { game_id: this.gameId, seat, action, ok: !!sent.data });
-      return sent.data ? (sent.data.finished ? null : (sent.data.to_act ?? null)) : undefined;
+      if (!sent.data) return undefined;
+      if (sent.data.finished) return null;
+      this.kept = sent.data.to_act === seat ? sent.data : (sent.data.next ?? null);
+      return sent.data.to_act ?? null;
     } catch {
       return undefined; // offline: the next poll tries again
     } finally {

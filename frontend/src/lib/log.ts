@@ -30,7 +30,7 @@ export interface Entry {
 const RANK: Record<Level, number> = { debug: 10, info: 20, warn: 30, error: 40 };
 const BUFFER = 500;
 const BATCH = 50;
-const FLUSH_MS = 2000;
+const FLUSH_MS = 10_000; // each batch is a request; errors and a closing page don't wait
 
 function newId(): string {
   try {

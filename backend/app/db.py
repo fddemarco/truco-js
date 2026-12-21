@@ -37,7 +37,7 @@ def make_engine(url: str | None = None) -> Engine:
     if url.startswith("sqlite"):
         settings.data_dir.mkdir(parents=True, exist_ok=True)
         return create_engine(url, connect_args={"check_same_thread": False})
-    # Serverless, but a warm instance serves many requests (a table polls every second): keep
+    # Serverless, but a warm instance serves many requests (a table polls every 2 s): keep
     # a few connections open between them. A new one costs TCP, TLS and the password exchange,
     # about 7 round trips to the database, most of a poll's 11 (a pooled one: 4, plus the
     # ping). The ping finds a connection that died while the instance slept and opens another;

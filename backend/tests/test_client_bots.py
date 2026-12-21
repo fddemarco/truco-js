@@ -142,6 +142,67 @@ def test_a_parejas_partido_played_by_team_bots_and_senas_stay_private(client):
     assert v["result"] and signalled
 
 
+def test_a_move_brings_the_state_of_the_hosts_bot_that_plays_next(client):
+    # Seat 0 is human; 1, 2 and 3 are client-side bots.
+    res = create_format(client, "parejas", [HUMAN, CLIENT_BOT, CLIENT_BOT, CLIENT_BOT])
+    body = res.json()
+    game, token = body["id"], join(client, body["id"], 0)
+    bots = {int(k): t for k, t in body["bot_tokens"].items()}
+    url = f"/api/games/{game}/bot"
+    brought = 0
+    for _ in range(200):
+        v = view(client, game, token)
+        if v["result"] or brought >= 5:
+            break
+        if v["can_deal"]:
+            next_mano(client, game, token)
+            continue
+        seat = v["to_act"]
+        if seat == 0:
+            action = {"action": pick(v["actions"])}
+            client.post(f"/api/games/{game}/act", headers=h(token), json=action)
+            continue
+        others = [t for s, t in bots.items() if s != seat]
+        legal = client.get(url, headers=h(bots[seat])).json()["legal"]
+        move = {"action": legal[0], "then": others}
+        state = client.post(url, headers=h(bots[seat]), json=move).json()
+        turn = state["to_act"]
+        if turn in bots and turn != seat:
+            assert state["next"] == client.get(url, headers=h(bots[turn])).json()
+            brought += 1
+        else:
+            assert state["next"] is None
+    assert brought >= 5
+
+
+def test_a_move_never_brings_a_state_its_tokens_dont_open(client):
+    res = create_format(client, "parejas", [HUMAN, CLIENT_BOT, CLIENT_BOT, CLIENT_BOT])
+    body = res.json()
+    game, token = body["id"], join(client, body["id"], 0)
+    bots = {int(k): t for k, t in body["bot_tokens"].items()}
+    url = f"/api/games/{game}/bot"
+    passed = 0
+    for _ in range(100):
+        v = view(client, game, token)
+        if v["result"] or passed >= 5:
+            break
+        if v["can_deal"]:
+            next_mano(client, game, token)
+            continue
+        seat = v["to_act"]
+        if seat == 0:
+            action = {"action": pick(v["actions"])}
+            client.post(f"/api/games/{game}/act", headers=h(token), json=action)
+            continue
+        legal = client.get(url, headers=h(bots[seat])).json()["legal"]
+        # A person's token (seat 0's) and a wrong one open nothing.
+        move = {"action": legal[0], "then": [token, "nope"]}
+        state = client.post(url, headers=h(bots[seat]), json=move).json()
+        assert state["next"] is None
+        passed += state["to_act"] not in (None, seat)
+    assert passed >= 5
+
+
 def test_a_player_reads_their_own_seat_in_sim_codes_for_assisted_hints(client):
     game, token, bot = new_game(client)
     url = f"/api/games/{game}/sim"
