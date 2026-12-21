@@ -7,7 +7,7 @@ import { observeTeam, TeamObservation } from "./bots/team.ts";
 import { isSena, Mesa, MesaPartido } from "./sim/mesa.ts";
 import { decide, decideTeam, rebuild, rebuildMesa } from "./host.ts";
 import { buildTeamBot, teamKey } from "./teams.ts";
-import { ROSTER } from "./roster.ts";
+import { CHAMPION, ratedBot, ROSTER } from "./roster.ts";
 import type { BotState } from "$lib/api/client";
 
 /** What the server sends a bot's seat, from a sim duel at the deal and its moves. */
@@ -108,10 +108,16 @@ describe("host bots", () => {
   });
 
   it("offer the champion at four levels, rated and strongest first", () => {
-    const levels = ROSTER.filter((b) => b.key.startsWith("rl-maniac2-mem"));
+    const levels = ROSTER.filter((b) => b.key.startsWith("rl-derecho-2-clutch"));
     expect(levels).toHaveLength(4);
     expect(levels.map((b) => b.elo)).toEqual([...levels.map((b) => b.elo)].sort((a, b) => b - a));
     expect(new Set(levels.map((b) => b.tier)).size).toBeGreaterThan(1);
+  });
+
+  it("keep a retired champion's games playing with the bot that replaced it", () => {
+    expect(ratedBot("rl-maniac2-mem")?.key).toBe(CHAMPION.key);
+    expect(ratedBot("rl-maniac2-mem~25")?.key).toBe("rl-derecho-2-clutch~25");
+    expect(ratedBot("nobody")).toBeUndefined();
   });
 
   it("rebuild every decision of team manos the way the seat saw it, señas included", () => {
