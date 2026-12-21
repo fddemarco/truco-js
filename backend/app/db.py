@@ -1,5 +1,5 @@
 """The database: SQLite locally (DATA_DIR/app.sqlite), Postgres when DATABASE_URL is set (on
-Vercel). Saved bots and running games (see app/models.py).
+Vercel). Running games, training records and the analytics tables (see app/models.py).
 
 The schema is versioned with Alembic (backend/migrations/). `migrate` brings a database to the
 latest revision: every production build on Vercel runs it (`python -m app.db migrate`, from

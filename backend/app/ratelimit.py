@@ -1,5 +1,5 @@
-"""Rate limits for the routes anyone can call that write rows (creating games and bots) or
-logs (frontend log intake).
+"""Rate limits for the routes anyone can call that write rows (creating games, training
+records) or logs (frontend log intake).
 
 Serverless instances share nothing but the database, so the hits live there: one `RateHit`
 row per hit, and a client with `hits` in the last `window_s` of a bucket gets 429. Rows older
@@ -36,7 +36,6 @@ class Limit:
 
 LIMITS = {
     "games": Limit(30, 600),
-    "bots": Limit(30, 600),
     # A busy page ships a batch every 2 s; a whole table on one address stays under this.
     "logs": Limit(240, 60),
     # Training records: one per partido won.

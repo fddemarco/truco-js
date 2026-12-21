@@ -1,12 +1,10 @@
 from datetime import UTC, datetime
 from enum import StrEnum
-from typing import Annotated, Any
+from typing import Any
 
-from pydantic import ConfigDict, StringConstraints
+from pydantic import ConfigDict
 from sqlmodel import JSON, Column, Field, SQLModel
 
-from app.bots.settings import BotSettings
-from app.games.characters import Character, Marker
 from app.truco.config import Format
 
 
@@ -18,52 +16,6 @@ def utcnow() -> datetime:
 # them required in the OpenAPI schema (gives non-optional TS types).
 # Any: SQLModel types `model_config` as its own (private) config class, a ConfigDict all the same.
 READ_CONFIG: Any = ConfigDict(json_schema_serialization_defaults_required=True)
-
-BotName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
-
-
-class BotConfig(SQLModel, table=True):
-    """A bot saved from the advanced settings, under its own name."""
-
-    id: int | None = Field(default=None, primary_key=True)
-    name: str = Field(index=True, unique=True)
-    settings: dict[str, Any] = Field(sa_column=Column(JSON))
-    character: str | None = None  # its avatar; None = whichever is free at the table
-    marker: str | None = None  # a badge over its picture (Marker); None = none
-    # SHA-256 of the token its creator got, needed to change or delete it. None: saved before
-    # tokens, so nobody can (it can still be played and duplicated).
-    owner: str | None = None
-    created_at: datetime = Field(default_factory=utcnow)
-
-
-class BotConfigCreate(SQLModel):
-    name: BotName
-    settings: BotSettings
-    character: Character | None = None
-    marker: Marker | None = None
-
-
-class BotConfigUpdate(SQLModel):
-    name: BotName | None = None
-    settings: BotSettings | None = None
-    character: Character | None = None
-    marker: Marker | None = None
-
-
-class BotConfigRead(SQLModel):
-    model_config = READ_CONFIG
-
-    id: int
-    name: str
-    settings: BotSettings
-    character: Character | None = None
-    marker: Marker | None = None
-
-
-class BotConfigCreated(BotConfigRead):
-    """A new bot, with the token that changes or deletes it (`X-Bot-Token`). Shown only once."""
-
-    token: str
 
 
 class GameRecord(SQLModel, table=True):

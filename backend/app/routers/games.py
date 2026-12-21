@@ -1,14 +1,10 @@
 from collections.abc import Callable
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Body, Depends, Header, HTTPException, Path
-from sqlmodel import Session
+from fastapi import APIRouter, Body, Header, HTTPException, Path
 
-from app.bots.settings import BotSettings
-from app.db import get_session
 from app.games import registry, setup
 from app.games.chancho.schemas import ChanchoView
-from app.games.characters import Character, Marker
 from app.games.chinchon.schemas import ChinchonView
 from app.games.escoba.schemas import EscobaView
 from app.games.examples import ACT_EXAMPLES, CREATE_EXAMPLES, JOIN_EXAMPLES, SENA_EXAMPLES
@@ -29,7 +25,6 @@ from app.games.schemas import (
 )
 from app.games.session import GameSession
 from app.games.views import to_action
-from app.models import BotConfig
 from app.ratelimit import rate_limited
 
 router = APIRouter(prefix="/games", tags=["games"])
@@ -38,21 +33,6 @@ router = APIRouter(prefix="/games", tags=["games"])
 SeatToken = Annotated[str, Header(alias="X-Seat-Token")]
 HostToken = Annotated[str, Header(alias="X-Host-Token")]
 SEAT = Path(ge=0, le=5)
-
-
-def _saved_bot(session: Session) -> setup.SavedBotLookup:
-    def lookup(bot_id: int) -> setup.SavedBot | None:
-        saved = session.get(BotConfig, bot_id)
-        if saved is None:
-            return None
-        return setup.SavedBot(
-            name=saved.name,
-            character=Character(saved.character) if saved.character else None,
-            settings=BotSettings.model_validate(saved.settings),
-            marker=Marker(saved.marker) if saved.marker else None,
-        )
-
-    return lookup
 
 
 def run_game[T](game_id: str, fn: Callable[[TableGame[Any]], T], since: int | None = None) -> T:
@@ -99,14 +79,13 @@ def party_modifiers() -> list[ModifierInfo]:
 )
 def new_game(
     body: Annotated[GameCreate, Body(openapi_examples=CREATE_EXAMPLES)],
-    session: Session = Depends(get_session),
 ) -> GameCreated:
     """A new game with its rule `mode`, `format` and one entry per seat: 2 seats for
     `pica_pica`, 4 for `parejas`, 6 otherwise. Bot seats play themselves; each human seat is
     taken with `POST /{game_id}/join`, and the game starts once all of them are. Keep the
     `host_token`: it frees a seat whose player lost their token."""
     try:
-        seats = setup.seats(body, _saved_bot(session))
+        seats = setup.seats(body)
         config = setup.config(body)
         names = setup.team_names(body)
         game = registry.create(

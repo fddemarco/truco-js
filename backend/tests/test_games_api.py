@@ -1,6 +1,5 @@
 import random
 
-from app.bots.settings import BotSettings
 from app.games import registry
 from app.games.characters import CHARACTER_NAMES, Character, assign_characters
 from app.truco.cards import Card, Suit
@@ -197,15 +196,7 @@ def test_bots_answer_right_away(client):
     assert answered and answered[-1]["seat"] % 2 == 1
 
 
-def test_games_with_saved_bots(client):
-    settings = BotSettings(envido_sing="always").model_dump(mode="json")
-    bot = client.post("/api/bots", json={"name": "Mío", "settings": settings}).json()
-    game = create(client, [HUMAN] + [{"kind": "bot", "bot_id": bot["id"]}] * 5)
-    assert view(client, game)["seats"][1]["name"] == "Mío"
-    missing = client.post(
-        "/api/games", json={"seats": [HUMAN] + [{"kind": "bot", "bot_id": 999}] * 5}
-    )
-    assert missing.status_code == 422
+def test_bots_play_a_known_preset(client):
     unknown = client.post(
         "/api/games", json={"seats": [HUMAN] + [{"kind": "bot", "bot_preset": "x"}] * 5}
     )
@@ -384,29 +375,12 @@ def test_characters_left_free_are_drawn_at_random():
     assert {c[1] for c in drawn} == set(Character) - {Character.ROCA}
 
 
-def test_saved_bots_keep_their_name_and_character(client):
-    settings = BotSettings().model_dump(mode="json")
-    bot = client.post(
-        "/api/bots", json={"name": "Doña Rosa", "settings": settings, "character": "novato"}
-    ).json()
-    saved = {"kind": "bot", "bot_id": bot["id"]}
-    game = create(client, [HUMAN, saved] + [BOT] * 4)
-    seat = view(client, game)["seats"][1]
-    assert (seat["name"], seat["character"]) == ("Doña Rosa", "novato")
-
-
 def test_bots_wear_their_marker_and_humans_none(client):
-    """A saved bot brings its marker; a seat's own marker wins; presets and client bots wear
-    the one their seat asks for, and a human's is ignored."""
-    settings = BotSettings().model_dump(mode="json")
-    bot = client.post(
-        "/api/bots", json={"name": "Marcado", "settings": settings, "marker": "ancla"}
-    ).json()
-    assert bot["marker"] == "ancla"
+    """Bots wear the marker their seat asks for, and a human's is ignored."""
     seats = [
         {**HUMAN, "marker": "sol"},
-        {"kind": "bot", "bot_id": bot["id"]},
-        {"kind": "bot", "bot_id": bot["id"], "marker": "luna"},
+        {**BOT, "marker": "ancla"},
+        {**BOT, "marker": "luna"},
         {**BOT, "marker": "flor"},
         BOT,
         BOT,

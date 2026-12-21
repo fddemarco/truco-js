@@ -40,10 +40,9 @@ Game terms stay in Spanish in the API as they do in the UI: action kinds are the
 - **Tokens** always travel in headers, never in URLs:
   - `X-Seat-Token` comes from joining a seat. It shows that seat's cards and legal moves, and every move needs it.
   - `X-Host-Token` comes from creating a game, and frees a seat whose player lost their token.
-  - `X-Bot-Token` comes from saving a bot, and changes or deletes that bot.
 - **The table is polled.** The API is stateless (serverless on Vercel), so nothing happens between requests and nothing is pushed. Clients read `GET /api/games/{id}` about once a second. Between manos, the view has `deal_at` (epoch ms), and the first request after that time deals. Nobody cuts: the wait is 3 s after a mano in strict mode and 6 s in interactive mode (so a reclamo still has time). A game created with `"speed": "fast"` halves it, and `"instant"` drops it in strict mode (1.5 s in interactive mode). Clients can send a request right at `deal_at` instead of waiting for their next poll.
 - **The view is per seat.** `my_cards`, `my_tanto` and `actions` (your legal moves right now) appear only with your seat token. Everything else is the table as anyone sees it. Send an entry of `actions` back as it is to make that move.
-- **Bots** (presets and saved bots) play by themselves on the server, right after each human move. Client-side bots (`kind: "client_bot"`) are played by the host's browser through `/api/games/{id}/bot`.
+- **Bots** (the presets) play by themselves on the server, right after each human move. Client-side bots (`kind: "client_bot"`) are played by the host's browser through `/api/games/{id}/bot`.
 
 ## Walkthrough: a pica-pica game with curl
 
@@ -233,7 +232,6 @@ A seat in `POST /api/games`:
 ```jsonc
 {"kind": "human", "name": "Franco", "character": "roca"}
 {"kind": "bot", "bot_preset": "envidioso", "marker": "estrella"}   // a preset (GET /api/bots/presets)
-{"kind": "bot", "bot_id": 3}                                          // a saved bot (GET /api/bots)
 {"kind": "client_bot", "client_bot": "<name from the frontend's roster>"}  // strict pica_pica, parejas, redonda
 ```
 
@@ -307,10 +305,6 @@ curl -s -b $JAR -X POST $API/chancho/$GAME/play -H "X-Seat-Token: $TOKEN" \
 | Method and path | Headers | What it does |
 |---|---|---|
 | `GET /api/bots/presets` | | The local bot presets (`prolijo`, `envidioso`, `cauteloso`, `mentiroso`, `ahorrativo`) with their settings |
-| `GET /api/bots` | | Saved bots |
-| `POST /api/bots` | | Save a bot: `{"name", "settings", "character", "marker"}`. Answers 201 with a `token`, shown only once |
-| `PUT /api/bots/{id}` | `X-Bot-Token` | Change it. Only the fields sent change |
-| `DELETE /api/bots/{id}` | `X-Bot-Token` | Delete it |
 
 ### Training
 
@@ -349,7 +343,7 @@ The body is `{"detail": "..."}`, and the UI shows `detail`.
 | 404 | Unknown game (finished and idle games are swept) or unknown bot |
 | 409 | A seat that is taken or doesn't exist, a bot name in use, or a save that lost a race three times |
 | 422 | A body that doesn't validate, a missing token header, or seats that don't fit the format |
-| 429 | Rate limited (creating games or bots, password attempts, logs). See `Retry-After` |
+| 429 | Rate limited (creating games, training records, password attempts, logs). See `Retry-After` |
 | 503 | Too many games running |
 
 ## Experiments that are not endpoints

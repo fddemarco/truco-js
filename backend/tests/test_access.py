@@ -41,7 +41,7 @@ def test_the_gate_refuses_the_api_without_the_cookie(gated):
     res = new_game(gated)
     assert res.status_code == 401
     assert res.json()["detail"] == "access_required"
-    assert gated.get("/api/bots").status_code == 401
+    assert gated.get("/api/bots/presets").status_code == 401
     assert gated.post("/api/logs", json={"session_id": "s", "entries": []}).status_code == 401
     assert gated.get("/api/health").status_code == 200
 

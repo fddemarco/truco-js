@@ -38,14 +38,10 @@ def test_forwarded_addresses_count_only_behind_a_trusted_proxy(client, monkeypat
     assert [new_game(client, a), new_game(client, b), new_game(client, b)] == [201, 201, 429]
 
 
-def test_logs_and_bots_are_limited(client, monkeypatch):
+def test_logs_are_limited(client, monkeypatch):
     monkeypatch.setitem(ratelimit.LIMITS, "logs", Limit(1, 60))
-    monkeypatch.setitem(ratelimit.LIMITS, "bots", Limit(1, 600))
     batch = {"session_id": "s", "entries": []}
     assert [client.post("/api/logs", json=batch).status_code for _ in range(2)] == [204, 429]
-    bot = {"name": "B", "settings": {}}
-    assert client.post("/api/bots", json=bot).status_code == 201
-    assert client.post("/api/bots", json=bot | {"name": "C"}).status_code == 429
 
 
 def test_a_full_server_answers_503(client, monkeypatch):
