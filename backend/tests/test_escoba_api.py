@@ -3,41 +3,13 @@ on the server and offline (`app/games/local.py`, the same JSON)."""
 
 import pytest
 
-from app.games import local
-from tests.test_local import Browser
+from tests.table_api import Api
 
 HUMAN = {"kind": "human"}
 
 
 def bot(level="normal"):
     return {"kind": "bot", "level": level}
-
-
-class Api:
-    """The server's TestClient or the browser's LocalTables, behind one interface."""
-
-    def __init__(self, client=None, browser: Browser | None = None) -> None:
-        self.client, self.browser = client, browser
-
-    def post(self, path, body, token=None):
-        headers = {"X-Seat-Token": token} if token else {}
-        if self.browser is not None:
-            return self.browser.post(path, headers, body)
-        return self.client.post(path, json=body, headers=headers)
-
-    def get(self, path, token=None, params=None):
-        headers = {"X-Seat-Token": token} if token else {}
-        if self.browser is not None:
-            return self.browser.get(path, headers, params)
-        return self.client.get(path, headers=headers, params=params)
-
-
-@pytest.fixture(params=["server", "offline"])
-def api(request, client, monkeypatch) -> Api:
-    if request.param == "server":
-        return Api(client=client)
-    monkeypatch.setattr(local, "now_ms", lambda: 10**15)
-    return Api(browser=Browser())
 
 
 def start(api: Api, seats, fmt="mano_a_mano", target=15) -> tuple[str, list[str]]:
