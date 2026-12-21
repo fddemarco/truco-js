@@ -1,6 +1,6 @@
 # Art prompts: avatars, señas and cards
 
-The table art is raster images made with an image model from the prompts below. Source art lives in `assets/` at the repo root, which is gitignored. Only the imported WebPs in `frontend/static/` are committed.
+The table art is raster images made with an image model from the prompts below, except Cabulera, the seventh avatar, which is SVG drawn by a script (§1.5). Source art lives in `assets/` at the repo root, which is gitignored. Only the imported WebPs in `frontend/static/` are committed.
 
 ## Workflow
 
@@ -37,7 +37,7 @@ A cell is approved only if all of these hold:
 - **Readable at 80 px** next to the neutral face. Check the bottom row of the review sheet. Moustaches and hair easily hide mouth señas.
 - **Same character and frame:** outfit, colours and props match, and nothing is cut off in the aligned frame.
 
-Total: **54 avatar images** (6 characters × 9) and **51 cards** (48 + 2 comodines + dorso).
+Total: **63 avatar images** (7 characters × 9, plus a portrait each) and **51 cards** (48 + 2 comodines + dorso).
 
 ---
 
@@ -51,9 +51,9 @@ Why these constraints:
 
 - The reglamento forbids covering the face (Anexo C.1), and señas must read at the table's size of about **80 px**. Faces must stay big and uncluttered, and eyebrows, eyes, mouth and nose must stay clearly visible.
 - Every seña is a facial gesture. There is no 08, 09, 10 or 11 (C.3).
-- Use the same framing and scale for all six characters so the table looks even. The import script trims empty margins and fits each image into 512×512.
+- Use the same framing and scale for every character so the table looks even. The import script trims empty margins and fits each image into 512×512.
 
-### 1.2 The six characters
+### 1.2 The characters
 
 Poker-table archetypes with a truco flavour. Each character's **base** prompt is the style guide plus the sheet below. Keep the sheet's colours and props in every variant.
 
@@ -65,6 +65,7 @@ Poker-table archetypes with a truco flavour. Each character's **base** prompt is
 | 4   | `novato`      | The fish: nervous beginner, tells everywhere        | Light-blue knit **beanie** with a pom-pom, big round anxious eyes, a single sweat drop on the temple, a wobbly unsure smile. Baggy green hoodie with the strings uneven. Accent colour mint #5bbf9a.                                                                                                         |
 | 5   | `calculadora` | The pro: counts every card, all maths               | Neat bob haircut in dark purple, **round thin-rimmed glasses with clear lenses** (eyes fully visible), a focused raised-corner smirk, headphones resting around the neck. Grey zip hoodie. A small pencil behind one ear. Accent colour violet #7a4f9a.                                                      |
 | 6   | `fanfarron`   | The showman: loud, bluffs for fun                   | Wide-brimmed **gaucho hat** tipped back (it must not shade the eyes), a wide closed-mouth showman grin with one eyebrow cocked, a gold chain over a red neckerchief, a puffed-out chest. A white shirt with a dark leather vest. Accent colour gold #d19a2a.                                                 |
+| 7   | `cabulera`    | The superstitious one: plays by rituals and lucky charms | Drawn in SVG, not prompted (§1.5). Auburn space buns tied with red **cintas rojas**, short scalloped bangs above the brows, a four-leaf clover hair clip, big brown eyes. Cobalt cardigan over a cream top, a gold horseshoe pendant, a red thread round one wrist. Accent colour cobalt #2f5fb3. |
 
 Base prompt template:
 
@@ -100,6 +101,16 @@ and then add the line from the table. Keep señas **subtle but clearly readable 
 - [ ] Wink and mouth-corner señas are on the **correct side** (character's right = viewer's left).
 - [ ] Each seña is visible when the image is shrunk to 80 px, but it is not a cartoon grimace.
 - [ ] The face is never covered, and the background is transparent.
+
+
+### 1.5 Cabulera: an avatar drawn in SVG
+
+Cabulera is vector art written by `tools/art/cabulera.py` instead of image-model output. One drawing of the whole bust: the head frame shared by base and señas is one viewBox of it, the portrait a taller one, and only the face changes between variants, so she needs no cutting out or alignment. To change her, edit the script, then:
+
+    uv run tools/art/cabulera.py          # writes assets/avatars/cabulera/*.svg
+    cd frontend && pnpm import-art --partial
+
+and commit `frontend/static/avatars/cabulera/`. The review bar above still applies (right side, readable at 80 px).
 
 ---
 

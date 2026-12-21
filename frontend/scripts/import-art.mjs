@@ -29,9 +29,25 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync } from "node:fs";
 import { basename, dirname, extname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { register } from "node:module";
 import sharp from "sharp";
-import { CHARACTERS, VARIANTS } from "../src/lib/avatar/avatar.ts";
-import { NUMBERS, SUITS } from "../src/lib/cards.ts";
+
+// The app's modules import each other as `$lib/...` (a SvelteKit alias): map it to src/lib/
+// so Node can load them here.
+register(
+  "data:text/javascript," +
+    encodeURIComponent(`
+      const lib = ${JSON.stringify(new URL("../src/lib/", import.meta.url).href)};
+      export async function resolve(spec, ctx, next) {
+        if (!spec.startsWith("$lib/")) return next(spec, ctx);
+        const path = spec.slice(5);
+        return next(lib + (path.includes(".") ? path : path + ".ts"), ctx);
+      }`),
+);
+// Art URLs carry a version the build defines (vite.config.ts); none here.
+globalThis.__ART_VERSION__ = "";
+const { CHARACTERS, VARIANTS } = await import("../src/lib/avatar/avatar.ts");
+const { NUMBERS, SUITS } = await import("../src/lib/cards.ts");
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = join(ROOT, "..", "assets");

@@ -48,7 +48,7 @@ export const SENA_NAMES: Record<Sena, string> = {
   sena_12: "Buen envido",
 };
 
-/** The six characters, one per seat (see `docs/art-prompts.md`). */
+/** The seven characters; seat i defaults to the i-th (see `docs/art-prompts.md`). */
 export const CHARACTERS = [
   "tiburon",
   "maniaca",
@@ -56,6 +56,7 @@ export const CHARACTERS = [
   "novato",
   "calculadora",
   "fanfarron",
+  "cabulera",
 ] as const;
 
 export type Character = (typeof CHARACTERS)[number];
@@ -68,6 +69,7 @@ export const CHARACTER_NAMES: Record<Character, string> = {
   novato: "Novato",
   calculadora: "Calculadora",
   fanfarron: "Fanfarrón",
+  cabulera: "Cabulera",
 };
 
 export function isCharacter(value: unknown): value is Character {

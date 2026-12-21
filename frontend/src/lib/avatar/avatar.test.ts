@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { avatarPortrait, avatarSrc, avatarVariants, characterFor, variantFor } from "./avatar";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import {
+  avatarPortrait,
+  avatarSrc,
+  avatarVariants,
+  CHARACTERS,
+  characterFor,
+  variantFor,
+} from "./avatar";
 
 describe("avatarSrc", () => {
   it("shows the base image without a seña", () => {
@@ -36,6 +45,17 @@ describe("characterFor", () => {
   it("gives each of six seats its own character and wraps around", () => {
     const six = [0, 1, 2, 3, 4, 5].map(characterFor);
     expect(new Set(six).size).toBe(6);
-    expect(characterFor(6)).toBe(characterFor(0));
+    expect(characterFor(CHARACTERS.length)).toBe(characterFor(0));
+  });
+});
+
+describe("static art", () => {
+  // Tests run from frontend/.
+  const file = (url: string) => join(process.cwd(), "static", url);
+
+  it.each(CHARACTERS)("has every image of %s", (c) => {
+    for (const src of [...avatarVariants(c), avatarPortrait(c)]) {
+      expect(existsSync(file(src)), src).toBe(true);
+    }
   });
 });
