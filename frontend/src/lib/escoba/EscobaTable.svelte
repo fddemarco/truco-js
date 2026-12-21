@@ -3,7 +3,10 @@
   import Hand from "$lib/components/Hand.svelte";
   import PlayingCard from "$lib/components/PlayingCard.svelte";
   import ScreenButton from "$lib/components/ScreenButton.svelte";
-  import { t } from "$lib/i18n.svelte";
+  import { i18n, t } from "$lib/i18n.svelte";
+  import TableMenu from "$lib/table/TableMenu.svelte";
+  import rulesEn from "./rules/en.md?raw";
+  import rulesEs from "./rules/es.md?raw";
   import CountPanel from "./CountPanel.svelte";
   import { cardsText, eventText, teamName } from "./text";
   import {
@@ -36,6 +39,7 @@
     beatSeat: number | null;
     onPlay: (card: Card, take: Card[]) => void;
   } = $props();
+  const rules = $derived(i18n.locale === "en" ? rulesEn : rulesEs);
 
   const me = $derived(view.me ?? null);
   const n = $derived(view.seats.length);
@@ -96,7 +100,9 @@
   class="table-panel fixed inset-0 z-30 flex flex-col overflow-hidden gap-2 p-2 pt-[max(0.5rem,env(safe-area-inset-top))] text-amber-50 select-none"
 >
   <!-- the score: each team (or player) against the target -->
-  <header class="flex flex-wrap items-center justify-center gap-2 text-sm" data-testid="score">
+  <header class="flex items-start gap-2 text-sm">
+    <TableMenu home="/escoba" {rules} />
+    <div class="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-2" data-testid="score">
     {#each teams as team (team)}
       <div
         class="rounded-full px-3 py-1 {team === teamOfMe
@@ -114,6 +120,7 @@
       </div>
     {/each}
     <span class="text-xs text-amber-100/60">{t("escoba.handNumber", { n: view.hand_number })}</span>
+    </div>
     <ScreenButton class="rounded-full bg-black/30 p-1.5 text-amber-50 hover:bg-black/45" />
   </header>
 

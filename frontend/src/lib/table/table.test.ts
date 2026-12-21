@@ -144,15 +144,16 @@ describe("debug reports", () => {
 
 describe("the table kit", () => {
   // Every table game uses this folder, so it knows nothing of any game: only the API client,
-  // the app's shell (strings, log, profile, avatars) and itself.
+  // the app's shell (strings, log, profile, avatars, icons, the shared settings) and itself.
   const ALLOWED = [
     /^\.\//,
     /^svelte$/,
+    /^marked$/,
     /^vitest$/,
     /^@testing-library\//,
     /^\$app\//,
-    /^\$lib\/(api\/client|i18n\.svelte|log|profile\.svelte|avatar\/avatar|local\/server|view)$/,
-    /^\$lib\/components\/(MarkerBadge|Icon)\.svelte$/,
+    /^\$lib\/(api\/client|i18n\.svelte|log|profile\.svelte|avatar\/avatar|local\/server|view|icons)$/,
+    /^\$lib\/components\/(MarkerBadge|Icon|SoundSettings|LanguageSettings)\.svelte$/,
   ];
   const files = import.meta.glob("./*.{ts,svelte}", {
     query: "?raw",
