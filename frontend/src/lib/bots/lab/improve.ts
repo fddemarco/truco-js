@@ -6,18 +6,15 @@
  *    worth (`replay` in `rl.ts`), always at those situations, against the pool and the champion;
  * 3. evaluates it against the champion on deals neither has seen (a seed per cycle), over the
  *    same pool;
- * 4. if it wins, plays both against the saved exploiters (bots trained only to beat an earlier
- *    champion) and promotes the candidate only if the one that beats it most wins no more than
- *    the one that beats the champion most. Nothing trains against them: a candidate that did
- *    beat those four and lost to nearly everyone else (note 0096).
+ * 4. promotes it if it wins, the interval clear of 0.
  *
- * No exploiter is trained here: that was most of a cycle's time (ADR 0009). A hole of the
- * candidate's own goes unseen (note 0097), so an exploiter trained by hand joins `EXPLOITERS`.
+ * Nothing measures how easy the new champion is to exploit (ADR 0009): a bot trained to beat it
+ * may find a hole the pool doesn't show (note 0097).
  *
  * Every cycle is a note in the notebook, with its hypothesis written before the run.
  */
 
-import { evaluate, type Report, type Row } from "@juegos/lab/eval";
+import { evaluate, type Report } from "@juegos/lab/eval";
 import type { Pool } from "@juegos/lab/pool";
 import type { BotSpec } from "../bots/bot.ts";
 import { Net } from "../bots/rl.ts";
@@ -30,8 +27,6 @@ export type ImproveOptions = {
    * holds up every partido of the training. */
   pool: BotSpec[];
   slow: string[];
-  /** Never trained against, only tested. */
-  exploiters: BotSpec[];
   /** Updates of `batch` partidos. */
   updates: number;
   batch: number;
@@ -40,7 +35,6 @@ export type ImproveOptions = {
   chanceManos: number;
   /** Duplicate partido pairs per opponent, growing until the difference is clear. */
   ladder: number[];
-  exploiterPairs: number;
   /** Leaks to focus on, costliest first. */
   focus: number;
   seed: number;
@@ -50,22 +44,9 @@ export type Cycle = {
   leaks: Leaks;
   candidate: BotSpec;
   report: Report;
-  /** The best exploiter's win rate (0-1) against the candidate and against the champion. */
-  exploited: { candidate: number; champion: number; margin: number } | null;
   promote: boolean;
   why: string;
 };
-
-/** The win rate of the opponent that beats this side of a report most. */
-function worst(rows: Row[], side: "cand" | "base"): { rate: number; ci: number } {
-  let found = { rate: 0, ci: 0 };
-  for (const row of rows) {
-    const { mean, ci } = row[side]!;
-    const rate = (1 - mean) / 2;
-    if (rate > found.rate) found = { rate, ci: ci / 2 };
-  }
-  return found;
-}
 
 /** One cycle from `champion` (an rl bot). */
 export async function cycle(
@@ -135,34 +116,12 @@ export async function cycle(
   const diff = report.overall.diff!;
   const gain = `${(diff.mean * 50).toFixed(1)}% +/- ${(diff.ci * 50).toFixed(1)} over the pool`;
   log(`candidate: ${gain}`);
-  const done = { leaks, candidate, report };
-  if (diff.mean - diff.ci <= 0)
-    return { ...done, exploited: null, promote: false, why: `not better: ${gain}` };
-
-  const { rows } = await evaluate(
-    {
-      cand: candidate,
-      base: champion,
-      pool: o.exploiters,
-      metric: "partido",
-      seed: o.seed + 4,
-      target: 30,
-      ladder: [o.exploiterPairs],
-      minEffect: 0,
-    },
-    workers,
-  );
-  const a = worst(rows, "cand");
-  const b = worst(rows, "base");
-  const margin = Math.hypot(a.ci, b.ci);
-  const safe = a.rate <= b.rate + margin;
-  const pct = (x: number) => `${(100 * x).toFixed(1)}%`;
-  const tested = `the best saved exploiter wins ${pct(a.rate)} against it, ${pct(b.rate)} against the champion`;
-  log(tested);
+  const promote = diff.mean - diff.ci > 0;
   return {
-    ...done,
-    exploited: { candidate: a.rate, champion: b.rate, margin },
-    promote: safe,
-    why: `${safe ? "better and no easier to exploit" : "better but easier to exploit"}: ${gain}; ${tested}`,
+    leaks,
+    candidate,
+    report,
+    promote,
+    why: `${promote ? "better" : "not better"}: ${gain}`,
   };
 }

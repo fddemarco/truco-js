@@ -30,13 +30,13 @@ Each says what it changes, why we expect it to help, and how we'd see it.
 - [x] P1 (notes 0023-0025: rl-maniac2-mem promoted, 90.7% against maniac) Train against maniac: every lab bot leaks to it (odds2-pool-1 wins only 54% where Elo predicts 89%, ratings.md). Add maniac to the RL training pool and the default eval pool.
 - [ ] P2 Difficulty levels for players from the Elo ladder: the champion at noise 0.5 / 0.25 / 0.1 / 0 sits at about 1165 / 1313 / 1450 / 1584.
 - [x] P2 (note 0026: prioritized opponents, smart-tuned-1 +7.1%) Win back smart-tuned-1 (-4.7% for rl-maniac2-mem, note 0025) without losing maniac: weight the training pool by each bot's current loss rate (prioritized opponents).
-- [ ] P1 Measure exploitability every time a champion is promoted: train a hunter against it (note 0029) and report its win rate next to the Elo.
+- [-] P1 Measure exploitability every time a champion is promoted: train a hunter against it (note 0029) and report its win rate next to the Elo. Dropped: no new hunters are trained (ADR 0009).
 - [ ] P2 Feed the learned showdown model (note 0030) to the RL net as an input or an auxiliary head: 10.7% better than the tables at reading the hand.
 - [ ] P2 Pools by archetype, not by bot (note 0028): folder, caller, maniac, envido-lover, value-singer, bluffer.
 - [x] P2 (notes 0036-0040: magnet keeps exploitability at the champion's level; Nash/PSRO beats the champion head to head; tabular MCCFR unconverged) From the poker research (research/poker-ai.md): a KL penalty toward the averaged weights (magnetic mirror descent / Nash policy gradient); opponents drawn by Nash weights from the round robin; tabular MCCFR for the 1v1 mano with a partido-chance table by score.
 - [ ] P2 Deep CFR or a ReBeL-style value net for the canto decisions only, with hand strength from the random-play tables as the input (note 0040: tables were far from converged at 600k iterations).
 - [ ] P1 Team señas that carry what the holder can't act on alone: "pass the truco to me" (a partner with a brava stays quiet so the rival doesn't fold early), the envido for the team's best tanto (who should sing it), and answers to a rival's canto from the team's combined hand.
-- [ ] P1 RL for teams: one shared policy for every seat of a team over the TeamObservation (the señas noticed as inputs), trained against the team pool, then a hunter to measure its exploitability, as in 1 v 1.
+- [ ] P1 RL for teams: one shared policy for every seat of a team over the TeamObservation (the señas noticed as inputs), trained against the team pool, as in 1 v 1.
 - [ ] P2 Spy bots: read leaked rival señas into both answering and card play (which rival holds the brava, whether to save my card), and an adaptive signaller that stops when the rivals show they read señas.
 - [ ] P2 The reglamento format (redondas plus pica-pica manos with three duels): a sim for the three-duel pica-pica hand, then one bot that plays both.
 - [ ] P2 Rated team bots at the table (parejas and redonda, the host's browser plays them), like the 1 v 1 roster.
@@ -53,7 +53,7 @@ Each says what it changes, why we expect it to help, and how we'd see it.
 - [ ] P1 Give the RL net the solver's exact share of rival hands won (when at most two are hidden) as an input, and train with the lock overlay on, so the net learns only what the solver can't decide.
 - [ ] P2 Rebuild tables2 with trampero among the singers: an inverted singer beats odds2-pool-1 56% (ratings-sparring.md) because tables2 read every canto as honest.
 - [ ] P2 Solver bets short of certainty for the strong bots: sing or raise the truco when the exact share passes a tuned bar (calculista's rule), not only on a sure win.
-- [ ] P1 Measure the lock-cards bot's exploitability (note 0065) before promoting it: a hunter needs a faster solver (cache solves per information set, or train against the champion and apply the overlay only at eval).
+- [-] P1 Measure the lock-cards bot's exploitability (note 0065) before promoting it: a hunter needs a faster solver (cache solves per information set, or train against the champion and apply the overlay only at eval). Dropped: no new hunters are trained (ADR 0009).
 - [ ] P2 Card choice by expectation over the rival hands that fit, weighted by what the rival sang, instead of minimax: note 0065's loss to trampero.
 - [ ] P2 Exploit the said tanto earlier: with 3 rival cards hidden, sampling only hands that fit the tanto said (as pimc does) and solving them would extend the solver to the first ronda after an envido.
 - [ ] P1 Close the last-ronda leak in training (note 0066): add `trap-champ` (raises a ronda-3 truco with a 2 or better) to the RL pool, or give the net the rival's raise as a feature for the ronda-3 answer, then check the champion no longer loses head to head to it.

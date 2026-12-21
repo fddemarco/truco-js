@@ -16,8 +16,7 @@
  *                                                  the bot's costliest decisions
  *   improve [--cycles 1] [--updates 300] [--seed 1000]
  *                                                  the self-improving loop: find the champion's
- *                                                  leaks, train on them, evaluate, test against
- *                                                  the saved exploiters, promote
+ *                                                  leaks, train on them, evaluate, promote
  *   elo [--units 500] [--slow-units 150] [--bots a,b,...] [--out ratings]
  *                                                  rate bots by Elo from a round robin (notebook/ratings.md)
  *   verdict <note> keep|drop|iterate "summary"     close a note
@@ -48,7 +47,7 @@ import { Partido } from "../sim/partido.ts";
 import { Rng, mix } from "../sim/rng.ts";
 import { build, families, Observation, observe, type BotSpec } from "../bots/index.ts";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { BASELINES, EXPLOITERS, SAVED, defaultPool, nameOf, resolve } from "./catalog.ts";
+import { BASELINES, SAVED, defaultPool, nameOf, resolve } from "./catalog.ts";
 import * as champions from "./champions.ts";
 import { tune, type Space } from "@juegos/lab/tune";
 import { partidoChances } from "./rl.ts";
@@ -371,7 +370,7 @@ async function improveCommand(f: Record<string, string>): Promise<void> {
       if (champion.family !== "rl") throw new Error("the loop trains rl bots only");
       const note = notebook.open(
         `${f.slug ?? "improve"}-${i + 1}`,
-        `Trained on the decisions that cost ${nameOf(real)} most, each rewarded by what it is worth, a candidate beats it over the pool on fresh deals and holds as well against the saved exploiters.`,
+        `Trained on the decisions that cost ${nameOf(real)} most, each rewarded by what it is worth, a candidate beats it over the pool on fresh deals.`,
         `pnpm lab ${process.argv.slice(2).map(quote).join(" ")}`,
       );
       const name = `rl-improve-${note.id}`;
@@ -381,12 +380,10 @@ async function improveCommand(f: Record<string, string>): Promise<void> {
           pool: defaultPool(),
           slow: SLOW,
           updates: Number(f.updates ?? 300),
-          exploiters: EXPLOITERS.map(resolve),
           batch: Number(f.batch ?? 400),
           leakManos: Number(f["leak-manos"] ?? 200_000),
           chanceManos: 30_000,
           ladder: f.ladder ? f.ladder.split(",").map(Number) : [2000, 10_000],
-          exploiterPairs: 2000,
           focus: Number(f.focus ?? 200),
           seed: seed + 100 * i,
         },
@@ -400,7 +397,7 @@ async function improveCommand(f: Record<string, string>): Promise<void> {
         JSON.stringify({ family: "rl", params: r.candidate.params }) + "\n",
       );
       notebook.addResults(note, `${formatLeaks(r.leaks, nameOf(real))}\n\n${format(r.report)}`);
-      const verdict = r.promote ? "keep" : r.exploited ? "iterate" : "drop";
+      const verdict = r.promote ? "keep" : "drop";
       notebook.close(
         notebook.find(note.id),
         verdict,

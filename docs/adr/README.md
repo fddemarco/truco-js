@@ -21,4 +21,4 @@ One short file per decision that is architectural: wide impact, global effect, o
 | [0005](0005-open-the-app-without-a-password.md)      | Open the app to everyone, without a password                             | Accepted | 2026-12-21 |
 | [0006](0006-reward-decisions-and-gate-promotions.md) | Bots learn from what each decision is worth; promotions pass gates       | Accepted | 2026-12-21 |
 | [0008](0008-fewer-requests-per-table.md)             | Poll every 2 seconds, and one request per hosted bot move                | Accepted | 2026-12-21 |
-| [0009](0009-test-champions-on-a-fixed-population.md) | New champions are tested on a fixed population, not on new exploiters    | Accepted | 2026-12-21 |
+| [0009](0009-promote-on-the-test-population-alone.md) | A new champion only has to beat the old one over the test population     | Accepted | 2026-12-21 |

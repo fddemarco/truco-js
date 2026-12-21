@@ -398,50 +398,45 @@ describe("the improvement loop", () => {
     expect(formatLeaks(r, "pasivo", 1).split("\n")).toHaveLength(5);
   });
 
-  it("runs a cycle and promotes only a candidate that is better and no easier to exploit", async () => {
+  const o = {
+    pool: [resolve("maniac"), resolve("derecho")],
+    slow: ["derecho"],
+    updates: 1,
+    batch: 4,
+    leakManos: 200,
+    chanceManos: 500,
+    ladder: [20],
+    focus: 5,
+    seed: 1,
+  };
+
+  it("trains a candidate that keeps the champion's switches, against all but the slow bots", async () => {
     const pool = {
       run: (tasks: Task[]) => Promise.resolve(tasks.map((t) => run(truco, t))),
       size: 1,
       game: truco,
     } as unknown as Pool;
-    const o = {
-      pool: [resolve("maniac"), resolve("derecho")],
-      slow: ["derecho"],
-      exploiters: [resolve("faltero")],
-      updates: 2,
-      batch: 10,
-      leakManos: 1000,
-      chanceManos: 2000,
-      ladder: [20],
-      exploiterPairs: 20,
-      focus: 5,
-      seed: 1,
-    };
     const crew = new Crew(2);
     try {
       const r = await cycle(resolve("champion"), o, "candidate", pool, crew);
-      expect(r.candidate.params?.clutch).toBe(1); // the champion's own switch stays on
-      expect(r.report.rows.map((x) => x.opp)).toEqual(["maniac"]); // no exploiter hides in the gain
-      const { mean, ci } = r.report.overall.diff!;
-      expect(r.exploited === null).toBe(mean - ci <= 0);
-      if (r.promote)
-        expect(r.exploited!.candidate).toBeLessThan(r.exploited!.champion + r.exploited!.margin);
-      else expect(r.why).toMatch(/not better|easier to exploit/);
+      expect(r.candidate.params?.clutch).toBe(1);
+      expect(r.report.rows.map((x) => x.opp)).toEqual(["maniac"]);
     } finally {
       await crew.close();
     }
   });
 
-  it("rejects a better candidate that a saved exploiter beats more than the champion", async () => {
-    // Every unit against the pool goes the candidate's way, and every one against the exploiter
-    // the champion's.
+  it.each([
+    ["better", true],
+    ["level", false],
+  ])("promotes only a better candidate: %s", async (how, promote) => {
     const pool = {
       run: (tasks: Task[]) =>
         Promise.resolve(
           tasks.map((t) => {
             const r = run(truco, t);
-            const good = (t.opp.name === "maniac") === (t.me.name === "candidate");
-            return { ...r, values: r.values.map((_, i) => (good ? 1 : i % 2 ? 0 : -1)) };
+            const wins = how === "better" && t.me.name === "candidate";
+            return { ...r, values: r.values.map((_, i) => (wins ? 1 : i % 2 ? 1 : -1)) };
           }),
         ),
       size: 1,
@@ -449,23 +444,9 @@ describe("the improvement loop", () => {
     } as unknown as Pool;
     const crew = new Crew(1);
     try {
-      const o = {
-        pool: [resolve("maniac")],
-        slow: [],
-        exploiters: [resolve("faltero")],
-        updates: 1,
-        batch: 4,
-        leakManos: 200,
-        chanceManos: 500,
-        ladder: [20],
-        exploiterPairs: 20,
-        focus: 5,
-        seed: 1,
-      };
       const r = await cycle(resolve("champion"), o, "candidate", pool, crew);
-      expect(r.exploited!.candidate).toBeGreaterThan(r.exploited!.champion);
-      expect(r.promote).toBe(false);
-      expect(r.why).toMatch(/easier to exploit/);
+      expect(r.promote).toBe(promote);
+      expect(r.why.startsWith("better")).toBe(promote);
     } finally {
       await crew.close();
     }

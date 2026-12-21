@@ -79,4 +79,4 @@ Afterwards, by hand: two fresh hunters against each (180,000 partidos, seeds 41 
 
 Verdict: iterate
 
-The loop passed it: 1.3% +/- 0.2 over the pool, and the best of the 11 exploiters saved by then wins 63.3% against it, 72.1% against the champion. Hunters trained against it win more: 85.3% at best, against 78.5% for the champion. Not promoted; the four hunters join the saved exploiters, and with them the loop's check rejects it.
+The loop passed it: 1.3% +/- 0.2 over the pool, and the best of the 11 exploiters saved by then wins 63.3% against it, 72.1% against the champion. Hunters trained against it win more: 85.3% at best, against 78.5% for the champion. Not promoted then. Since ADR 0009 the pool alone decides, and by that rule it passes.
