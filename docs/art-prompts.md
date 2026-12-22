@@ -171,6 +171,8 @@ The model paints a whole card; only its figure is kept. Save the two paintings i
 
 SVG is the source format, at 800×1200 (a raster PNG/JPG with the same name also works). `pnpm import-art` renders each card to `frontend/static/cards/<n>-<suit>.webp` at 400×600. The app serves WebP rather than SVG because the cards' paper texture is an SVG filter, which is slow to repaint with many cards on the table. Each SVG must be self-contained, with no references to other files.
 
+The mahjong tiles aren't made with the image model: `cd frontend && pnpm gen-mahjong` draws them as SVG into `frontend/static/mahjong/` (`frontend/scripts/mahjong-tiles.mjs`; the Chinese characters are outlines of Noto Serif TC, OFL, taken by `tools/art/mahjong_glyphs.py`).
+
 ### 2.6 Review checklist
 
 - [ ] The pip count matches the number on every 1–9 card.
