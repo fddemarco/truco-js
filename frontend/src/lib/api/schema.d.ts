@@ -344,8 +344,8 @@ export interface paths {
      * The table (poll this)
      * @description The table as the seat of `X-Seat-Token` sees it (none: a spectator), for any game:
      *     `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's
-     *     `ChinchonView`, chancho va's `ChanchoView`,
-     *     dominó's `DominoView`). With a token,
+     *     `ChinchonView`, chancho va's `ChanchoView`, dominó's `DominoView`,
+     *     the word game's `PalabrasView`). With a token,
      *     `my_cards` are the seat's cards and `actions` its legal moves right now, ready to send to
      *     `POST /{game_id}/act`. Before an online game starts, its room (`RoomView`, `room: true`).
      *     Clients poll this about every 2 s; the table deals the next
@@ -588,6 +588,51 @@ export interface paths {
     put?: never;
     /** Send browser log entries */
     post: operations["receive_logs_api_logs_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/palabras": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Create a word game
+     * @description A new partida: 2 to 4 seats (bots with a `level`: `facil`, `normal`, `dificil`) and
+     *     `lengua`, the language of the tiles and the dictionary (`es` or `en`). Human seats are taken
+     *     with `POST /api/games/{game_id}/join`; the partida starts once all of them are.
+     */
+    post: operations["new_game_api_palabras_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/palabras/{game_id}/play": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Play a word, change tiles or pass
+     * @description `jugar`: the tiles you put down and their squares (rows and columns from 0). A word that
+     *     isn't in the dictionary is refused with 400 (`not in the dictionary: ...`) and the turn is
+     *     still yours. `cambiar`: the letters you put back for others. Another game's table is 404
+     *     here.
+     */
+    post: operations["play_api_palabras__game_id__play_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1795,6 +1840,8 @@ export interface components {
       stakes: number[] | null;
       /** Tantos */
       tantos: (number | null)[] | null;
+      /** Words */
+      words: string[] | null;
       /** Hand Kind */
       hand_kind: string | null;
       /** Power */
@@ -2403,6 +2450,8 @@ export interface components {
       stakes: number[] | null;
       /** Tantos */
       tantos: (number | null)[] | null;
+      /** Words */
+      words: string[] | null;
       /** Hand Kind */
       hand_kind: string | null;
       /** Power */
@@ -2474,7 +2523,7 @@ export interface components {
      * @description The game a table plays.
      * @enum {string}
      */
-    GameKind: "truco" | "escoba" | "chinchon" | "chancho" | "domino";
+    GameKind: "truco" | "escoba" | "chinchon" | "chancho" | "domino" | "palabras";
     /**
      * GameOptions
      * @description How a truco table plays, whoever sits at it.
@@ -2712,6 +2761,12 @@ export interface components {
       token: string;
     };
     /**
+     * Lengua
+     * @description The language a partida is played in, whatever the app's is.
+     * @enum {string}
+     */
+    Lengua: "es" | "en";
+    /**
      * Marker
      * @description Badges worn over a bot's picture to tell bots apart (the frontend draws them:
      *     `frontend/src/lib/markers.json`, `static/ui/markers/`).
@@ -2783,6 +2838,265 @@ export interface components {
       passive: boolean;
       /** Manos */
       manos: number | null;
+    };
+    /** PalabrasCreate */
+    PalabrasCreate: {
+      /**
+       * Game
+       * @default palabras
+       * @constant
+       */
+      game?: "palabras";
+      /** @default es */
+      lengua?: components["schemas"]["Lengua"];
+      /**
+       * Speed
+       * @default normal
+       * @enum {string}
+       */
+      speed?: "normal" | "fast" | "instant";
+      /**
+       * Assisted
+       * @default false
+       */
+      assisted?: boolean;
+      /** Seats */
+      seats: components["schemas"]["PalabrasSeatSetup"][];
+    };
+    /**
+     * PalabrasHintView
+     * @description What a dificil bot would do: a play, or else `change` these tiles (none: pass).
+     */
+    PalabrasHintView: {
+      /** Word */
+      word: string | null;
+      /**
+       * Points
+       * @default 0
+       */
+      points: number;
+      /**
+       * Tiles
+       * @default []
+       */
+      tiles: components["schemas"]["PlacedTile-Output"][];
+      /**
+       * Change
+       * @default []
+       */
+      change: string[];
+    };
+    /**
+     * PalabrasLevel
+     * @enum {string}
+     */
+    PalabrasLevel: "facil" | "normal" | "dificil";
+    /**
+     * PalabrasPlay
+     * @description `jugar` puts `tiles` on the board, `cambiar` changes the `letters` of the rack for others
+     *     from the bag, `pasar` passes.
+     */
+    PalabrasPlay: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "jugar" | "cambiar" | "pasar";
+      /**
+       * Tiles
+       * @default []
+       */
+      tiles?: components["schemas"]["PlacedTile-Input"][];
+      /**
+       * Letters
+       * @default []
+       */
+      letters?: string[];
+      /** Since */
+      since?: number | null;
+    };
+    /** PalabrasRoomOptions */
+    PalabrasRoomOptions: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      game: "palabras";
+      /** @default es */
+      lengua?: components["schemas"]["Lengua"];
+      /**
+       * Speed
+       * @default normal
+       * @enum {string}
+       */
+      speed?: "normal" | "fast" | "instant";
+      /**
+       * Assisted
+       * @default false
+       */
+      assisted?: boolean;
+      /**
+       * Players
+       * @default 2
+       */
+      players?: number;
+    };
+    /** PalabrasSeatSetup */
+    PalabrasSeatSetup: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "human" | "bot";
+      /**
+       * Name
+       * @default
+       */
+      name?: string;
+      character?: components["schemas"]["Character"] | null;
+      /** @default normal */
+      level?: components["schemas"]["PalabrasLevel"];
+      marker?: components["schemas"]["Marker"] | null;
+    };
+    /** PalabrasSeatView */
+    PalabrasSeatView: {
+      /** Seat */
+      seat: number;
+      /** Name */
+      name: string;
+      character: components["schemas"]["Character"];
+      marker: components["schemas"]["Marker"] | null;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "human" | "bot";
+      /** Joined */
+      joined: boolean;
+      /** Online */
+      online: boolean;
+      /** Forfeit At */
+      forfeit_at: number | null;
+      /** Tiles */
+      tiles: number;
+      /** Score */
+      score: number;
+      /**
+       * Left
+       * @default []
+       */
+      left: string[];
+      /**
+       * Adjustment
+       * @default 0
+       */
+      adjustment: number;
+    };
+    /**
+     * PalabrasStepView
+     * @description One turn (or the deal) and what it set off, with the table right after it.
+     */
+    PalabrasStepView: {
+      /** Index */
+      index: number;
+      /** Seat */
+      seat: number | null;
+      /** Events */
+      events: components["schemas"]["EventView"][];
+      view: components["schemas"]["PalabrasView"];
+    };
+    /**
+     * PalabrasView
+     * @description The word game's table as one seat (or a spectator) sees it. `score` is by seat. Events:
+     *     `reparto` (`seat` starts), `jugar` (`seat`, `words`, `points`: the play's, one number),
+     *     `cambiar` (`seat`, `number` of tiles), `pasar` (`seat`), `fin` (`seat` went out, or None;
+     *     `points`: what each seat's tiles left change) and `resultado` (`points`: the final
+     *     score).
+     */
+    PalabrasView: {
+      /** Id */
+      id: string;
+      /** @default palabras */
+      game: components["schemas"]["GameKind"];
+      /** Version */
+      version: number;
+      /** Server Ms */
+      server_ms: number;
+      /** Started */
+      started: boolean;
+      /** Seats */
+      seats: components["schemas"]["PalabrasSeatView"][];
+      /** Score */
+      score: number[];
+      /** To Act */
+      to_act: number | null;
+      /**
+       * Can Deal
+       * @default false
+       */
+      can_deal: boolean;
+      /** Deal At */
+      deal_at: number | null;
+      /** Lobby Until */
+      lobby_until: number | null;
+      ended: components["schemas"]["EndView"] | null;
+      /**
+       * Events
+       * @default []
+       */
+      events: components["schemas"]["EventView"][];
+      /** Me */
+      me: number | null;
+      /**
+       * Step
+       * @default -1
+       */
+      step: number;
+      lengua: components["schemas"]["Lengua"];
+      /** Rows */
+      rows: string[];
+      /** Bag */
+      bag: number;
+      /**
+       * My Rack
+       * @default []
+       */
+      my_rack: string[];
+      /**
+       * Turn
+       * @default 0
+       */
+      turn: number;
+      /**
+       * Quiet
+       * @default 0
+       */
+      quiet: number;
+      /** Quiet Limit */
+      quiet_limit: number;
+      last_play: components["schemas"]["WordPlayView"] | null;
+      /**
+       * Assisted
+       * @default false
+       */
+      assisted: boolean;
+      hint: components["schemas"]["PalabrasHintView"] | null;
+      /**
+       * Winners
+       * @default []
+       */
+      winners: number[];
+      /**
+       * Finished
+       * @default false
+       */
+      finished: boolean;
+      /**
+       * Steps
+       * @default []
+       */
+      steps: components["schemas"]["PalabrasStepView"][];
+      base: components["schemas"]["PalabrasView"] | null;
     };
     /** PartyRevealView */
     PartyRevealView: {
@@ -2895,6 +3209,40 @@ export interface components {
      * @enum {string}
      */
     Phase: "playing" | "answering" | "declaring" | "finished";
+    /**
+     * PlacedTile
+     * @description A tile on a square: its letter, and whether a comodín stands for it.
+     */
+    "PlacedTile-Input": {
+      /** Row */
+      row: number;
+      /** Col */
+      col: number;
+      /** Letter */
+      letter: string;
+      /**
+       * Comodin
+       * @default false
+       */
+      comodin?: boolean;
+    };
+    /**
+     * PlacedTile
+     * @description A tile on a square: its letter, and whether a comodín stands for it.
+     */
+    "PlacedTile-Output": {
+      /** Row */
+      row: number;
+      /** Col */
+      col: number;
+      /** Letter */
+      letter: string;
+      /**
+       * Comodin
+       * @default false
+       */
+      comodin: boolean;
+    };
     /** PlantView */
     PlantView: {
       /** Seat */
@@ -3011,7 +3359,8 @@ export interface components {
         | components["schemas"]["EscobaOptions"]
         | components["schemas"]["ChinchonRoomOptions"]
         | components["schemas"]["ChanchoRoomOptions"]
-        | components["schemas"]["DominoOptions"];
+        | components["schemas"]["DominoOptions"]
+        | components["schemas"]["PalabrasRoomOptions"];
     };
     /** RoomJoined */
     RoomJoined: {
@@ -3147,7 +3496,8 @@ export interface components {
         | components["schemas"]["EscobaOptions"]
         | components["schemas"]["ChinchonRoomOptions"]
         | components["schemas"]["ChanchoRoomOptions"]
-        | components["schemas"]["DominoOptions"];
+        | components["schemas"]["DominoOptions"]
+        | components["schemas"]["PalabrasRoomOptions"];
     };
     /**
      * RoundResultView
@@ -3538,6 +3888,29 @@ export interface components {
       samples: number;
       /** Exact */
       exact: boolean;
+    };
+    /**
+     * WordPlayView
+     * @description A play: the tiles put down, the words made (the main one first) and the points.
+     */
+    WordPlayView: {
+      /** Seat */
+      seat: number;
+      /** Tiles */
+      tiles: components["schemas"]["PlacedTile-Output"][];
+      /** Words */
+      words: components["schemas"]["WordView"][];
+      /** Points */
+      points: number;
+      /** Full Rack */
+      full_rack: boolean;
+    };
+    /** WordView */
+    WordView: {
+      /** Word */
+      word: string;
+      /** Points */
+      points: number;
     };
   };
   responses: never;
@@ -4145,6 +4518,7 @@ export interface operations {
             | components["schemas"]["ChinchonView"]
             | components["schemas"]["ChanchoView"]
             | components["schemas"]["DominoView"]
+            | components["schemas"]["PalabrasView"]
             | components["schemas"]["RoomView"];
         };
       };
@@ -4415,7 +4789,8 @@ export interface operations {
             | components["schemas"]["EscobaView"]
             | components["schemas"]["ChinchonView"]
             | components["schemas"]["ChanchoView"]
-            | components["schemas"]["DominoView"];
+            | components["schemas"]["DominoView"]
+            | components["schemas"]["PalabrasView"];
         };
       };
       /** @description Validation Error */
@@ -4453,7 +4828,8 @@ export interface operations {
             | components["schemas"]["EscobaView"]
             | components["schemas"]["ChinchonView"]
             | components["schemas"]["ChanchoView"]
-            | components["schemas"]["DominoView"];
+            | components["schemas"]["DominoView"]
+            | components["schemas"]["PalabrasView"];
         };
       };
       /** @description Not started, over already, or this player is out of it */
@@ -4529,7 +4905,8 @@ export interface operations {
             | components["schemas"]["EscobaView"]
             | components["schemas"]["ChinchonView"]
             | components["schemas"]["ChanchoView"]
-            | components["schemas"]["DominoView"];
+            | components["schemas"]["DominoView"]
+            | components["schemas"]["PalabrasView"];
         };
       };
       /** @description Not started, or over already */
@@ -4565,6 +4942,97 @@ export interface operations {
     responses: {
       /** @description Successful Response */
       204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  new_game_api_palabras_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PalabrasCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GameCreated"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Too many requests, or this address has 3 games open */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Too many games running */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  play_api_palabras__game_id__play_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Seat-Token": string;
+      };
+      path: {
+        game_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PalabrasPlay"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PalabrasView"];
+        };
+      };
+      /** @description Not a legal move now, or a word not in the dictionary */
+      400: {
         headers: {
           [name: string]: unknown;
         };
@@ -4688,7 +5156,8 @@ export interface operations {
           | components["schemas"]["EscobaOptions"]
           | components["schemas"]["ChinchonRoomOptions"]
           | components["schemas"]["ChanchoRoomOptions"]
-          | components["schemas"]["DominoOptions"];
+          | components["schemas"]["DominoOptions"]
+          | components["schemas"]["PalabrasRoomOptions"];
       };
     };
     responses: {

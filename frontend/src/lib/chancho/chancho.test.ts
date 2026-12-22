@@ -21,6 +21,7 @@ const ev = (kind: string, extra: Partial<ChanchoEvent> = {}): ChanchoEvent => ({
   power: null,
   target: null,
   team: null,
+  words: null,
   ...extra,
 });
 

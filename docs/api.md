@@ -211,7 +211,7 @@ curl -s -X POST $API/games -H 'content-type: application/json' -d '{
 | `GET /api/games/party/modifiers` | | | the Modo Fiesta catalogue |
 | `POST /api/games` | | `GameCreate` (truco): `game` (`truco`, the default; other games have their own create route), `mode`, `format`, `seats`, optional `scoring`, `team_names`, `speed` (`normal`, `fast`, `instant`) and `party` | 201 `{id, host_token, bot_tokens}` |
 | `POST /api/games/{id}/join` | | `{"seat": 0, "name": "...", "character": "roca"}` (name and character optional) | `{seat, token}` |
-| `GET /api/games/{id}?look=&since=` | `X-Seat-Token` (optional: without it you are a spectator, who sees the game as played with no card information: no hand, no tanto, no señas) | | the view of any game: `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's `ChinchonView`, chancho va's `ChanchoView`, dominó's `DominoView`) |
+| `GET /api/games/{id}?look=&since=` | `X-Seat-Token` (optional: without it you are a spectator, who sees the game as played with no card information: no hand, no tanto, no señas) | | the view of any game: `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's `ChinchonView`, chancho va's `ChanchoView`, dominó's `DominoView`, Letrero's `PalabrasView`) |
 | `POST /api/games/{id}/act` | `X-Seat-Token` | `{"action": {...}, "look": 2, "since": 14}` | the view |
 | `POST /api/games/{id}/sena` | `X-Seat-Token` | `{"sena", "spot", "duration_ms", "target"}` | the view |
 | `POST /api/games/{id}/seats/{seat}/reset` | `X-Host-Token` | | the view. The seat's token stops working and the seat can be joined again |
@@ -249,8 +249,9 @@ Where an online game of any kind is set up with other people ([ADR 0011](adr/001
 | `chinchon` | `players` (2 to 4), `deck`, `limit`, `menos_diez`, `reenganche`, `assisted`, `speed`, `party`      |
 | `chancho`  | `players` (3 to 6), `eliminacion`, `assisted`, `speed`                                            |
 | `domino`   | `format`, `target`, `assisted`, `speed`                                                           |
+| `palabras` | `players` (2 to 4), `lengua` (`es`, `en`), `assisted`, `speed`                                     |
 
-A bot is `{"place": 1, "kind": "bot"}` with a `bot_preset` (truco) or a `level` (`facil`, `normal`, `dificil`: the others), or `{"place": 1, "kind": "client_bot", "client_bot": "<name>"}`, which the host's browser plays (not in chancho or dominó). `seats[].bot` says which: `preset:<key>`, `level:<level>` or the `client_bot`.
+A bot is `{"place": 1, "kind": "bot"}` with a `bot_preset` (truco) or a `level` (`facil`, `normal`, `dificil`: the others), or `{"place": 1, "kind": "client_bot", "client_bot": "<name>"}`, which the host's browser plays (not in chancho, dominó or palabras). `seats[].bot` says which: `preset:<key>`, `level:<level>` or the `client_bot`.
 
 A room closes 5 minutes after it was created (404 `lobby_expired`). `POST /api/games/{id}/leave` frees your place 8 seconds later unless you come back.
 
@@ -345,6 +346,26 @@ TOKEN=$(curl -s -X POST $API/games/$GAME/join -H 'content-type: application/json
 MOVE=$(curl -s $API/games/$GAME -H "X-Seat-Token: $TOKEN" | jq -c '.moves[0]')
 curl -s -X POST $API/domino/$GAME/play -H "X-Seat-Token: $TOKEN" \
   -H 'content-type: application/json' -d "$MOVE" | jq '{line, my_tiles, moves}'
+```
+
+### Letrero (palabras)
+
+The crossword board game. The tiles are dealt once and there are no waits: the bots after you play before your move is answered. Its two routes:
+
+| Method and path | Headers | Body | Answers |
+|---|---|---|---|
+| `POST /api/palabras` | | `PalabrasCreate`: `seats` (2 to 4: `{"kind": "human", "name"}` or `{"kind": "bot", "level": "facil" \| "normal" \| "dificil"}`), `lengua` (`es`, the default, or `en`: the tiles and the dictionary), `speed`, `assisted` (default false: hints) | 201 `{id, host_token, bot_tokens}` |
+| `POST /api/palabras/{id}/play` | `X-Seat-Token` | `{"kind": "jugar", "tiles": [{"row": 6, "col": 6, "letter": "S"}, ...]}` (each new tile and its square, from 0; `"comodin": true` when a comodín stands for the letter), `{"kind": "cambiar", "letters": ["K", "?"]}` or `{"kind": "pasar"}`, each with `since` | the view (`PalabrasView`), or 400 when it isn't a play. `not in the dictionary: XYZ, ...` names the words that don't count: it is still your turn |
+
+The view has the board in `rows` (13 strings: a letter, in lower case where a comodín stands for it, or `.`), your tiles in `my_rack` (`?` is a comodín), how many are left in the `bag`, each seat's `tiles` and `score`, the `last_play` (its tiles, `words` with their points, `points`, `full_rack`), and `quiet`, the turns in a row without a word, which end the partida at `quiet_limit`. Once `finished`, each seat's `left` tiles, the `adjustment` they made to its score, and the `winners` (several on a tie). Events: `reparto` (`seat` starts), `jugar` (`words`, `points`), `cambiar` (`number`), `pasar`, `fin` and `resultado`. Assisted, the view's `hint` on your turn is what a `dificil` bot would do: a `word`, its `points` and `tiles`, or the tiles to `change`. The rules are [docs/reglamento-palabras.md](reglamento-palabras.md).
+
+```sh
+GAME=$(curl -s -X POST $API/palabras -H 'content-type: application/json' \
+  -d '{"lengua": "en", "assisted": true, "seats": [{"kind": "human"}, {"kind": "bot", "level": "normal"}]}' | jq -r .id)
+TOKEN=$(curl -s -X POST $API/games/$GAME/join -H 'content-type: application/json' -d '{"seat": 0}' | jq -r .token)
+TILES=$(curl -s $API/games/$GAME -H "X-Seat-Token: $TOKEN" | jq -c .hint.tiles)
+curl -s -X POST $API/palabras/$GAME/play -H "X-Seat-Token: $TOKEN" \
+  -H 'content-type: application/json' -d "{\"kind\": \"jugar\", \"tiles\": $TILES}" | jq '{rows, last_play, my_rack}'
 ```
 
 ### Bots

@@ -194,6 +194,7 @@ describe("partida local of the other card games", () => {
     ],
     ["chancho", "/api/chancho", { eliminacion: false }, 4, null],
     ["domino", "/api/domino", { format: "mano_a_mano", target: 100 }, 2, null],
+    ["palabras", "/api/palabras", { lengua: "es" }, 2, null],
   ] as const)(
     "%s is ready to start against its champion",
     async (game, path, body, places, bot) => {

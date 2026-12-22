@@ -58,16 +58,19 @@ describe("HomeMenu", () => {
   });
 });
 
-describe.each(["escoba", "chinchon", "chancho", "domino"] as const)("the home of %s", (game) => {
-  it("has the same two ways to play", async () => {
-    goto.mockClear();
-    createRoom.mockClear();
-    render(GameHome, { game });
-    expect(screen.getByRole("link", { name: /^Partida local/ }).getAttribute("href")).toBe(
-      `/${game}/local`,
-    );
-    await fireEvent.click(screen.getByRole("button", { name: /^Crear sala/ }));
-    await vi.waitFor(() => expect(goto).toHaveBeenCalledWith("/play/r1"));
-    expect(createRoom).toHaveBeenCalledWith(expect.objectContaining({ id: game }));
-  });
-});
+describe.each(["escoba", "chinchon", "chancho", "domino", "palabras"] as const)(
+  "the home of %s",
+  (game) => {
+    it("has the same two ways to play", async () => {
+      goto.mockClear();
+      createRoom.mockClear();
+      render(GameHome, { game });
+      expect(screen.getByRole("link", { name: /^Partida local/ }).getAttribute("href")).toBe(
+        `/${game}/local`,
+      );
+      await fireEvent.click(screen.getByRole("button", { name: /^Crear sala/ }));
+      await vi.waitFor(() => expect(goto).toHaveBeenCalledWith("/play/r1"));
+      expect(createRoom).toHaveBeenCalledWith(expect.objectContaining({ id: game }));
+    });
+  },
+);

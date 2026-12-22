@@ -6,9 +6,10 @@
  */
 import { cardSrc, type Suit } from "$lib/cards";
 import type { MessageKey } from "$lib/i18n.svelte";
+import { NAME as PALABRAS } from "$lib/palabras/types";
 
 /** Games played at a table with other people or bots, set up with the shared screens. */
-export type TableGameId = "truco" | "escoba" | "chinchon" | "chancho" | "domino";
+export type TableGameId = "truco" | "escoba" | "chinchon" | "chancho" | "domino" | "palabras";
 /** Games for one person, played entirely in the browser (docs/adr/0013). */
 export const SOLO_GAMES = ["mahjong", "solitario"] as const;
 export type SoloGameId = (typeof SOLO_GAMES)[number];
@@ -93,6 +94,15 @@ export const GAMES: readonly GameEntry[] = [
     href: "/domino",
     players: [2, 4],
     art: ["/domino/5-3.svg", "/domino/6-6.svg", "/domino/6-5.svg"],
+  },
+  {
+    id: "palabras",
+    name: PALABRAS,
+    group: "mesa",
+    hint: "hub.palabras",
+    href: "/palabras",
+    players: [2, 4],
+    art: ["/palabras/tablero.svg"],
   },
   {
     id: "solitario",

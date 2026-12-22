@@ -12,18 +12,19 @@ One short file per decision that is architectural: wide impact, global effect, o
 
 ## Index
 
-| #                                                    | Decision                                                                 | Status   | Date       |
-| ---------------------------------------------------- | ------------------------------------------------------------------------ | -------- | ---------- |
-| [0001](0001-no-bots-stored-on-the-server.md)         | No bots are stored on the server                                         | Accepted | 2026-12-21 |
-| [0002](0002-limit-game-creation.md)                  | Limit game creation: 3 open games per address, 5 minutes to fill a lobby | Accepted | 2026-12-21 |
-| [0003](0003-conditional-polls.md)                    | Conditional polls (ETag and 304) instead of push                         | Accepted | 2026-12-21 |
-| [0004](0004-edge-rate-limit-and-bot-protection.md)   | Rate limit the API and challenge bots at Vercel's edge                   | Accepted | 2026-12-21 |
-| [0005](0005-open-the-app-without-a-password.md)      | Open the app to everyone, without a password                             | Accepted | 2026-12-21 |
-| [0006](0006-reward-decisions-and-gate-promotions.md) | Bots learn from what each decision is worth; promotions pass gates       | Accepted | 2026-12-21 |
-| [0007](0007-end-games-a-player-left.md)              | End a game 30 seconds after a player leaves                              | Accepted | 2026-12-21 |
-| [0008](0008-fewer-requests-per-table.md)             | Poll every 2 seconds, and one request per hosted bot move                | Accepted | 2026-12-21 |
-| [0009](0009-promote-on-the-test-population-alone.md) | A new champion only has to beat the old one over the test population     | Accepted | 2026-12-21 |
-| [0010](0010-client-side-bots-play-every-mode.md)     | Client-side bots play every mode, with a server bot behind each          | Accepted | 2026-12-22 |
-| [0011](0011-a-room-becomes-its-game.md)              | An online game starts as a room, in the game's own row                   | Accepted | 2026-12-22 |
-| [0012](0012-one-room-for-every-game.md)              | One room for every game, with each game's options told apart by name     | Accepted | 2026-12-22 |
-| [0013](0013-one-player-games-run-in-the-browser.md)  | One-player games run entirely in the browser                             | Accepted | 2026-12-22 |
+| #                                                    | Decision                                                                    | Status   | Date       |
+| ---------------------------------------------------- | --------------------------------------------------------------------------- | -------- | ---------- |
+| [0001](0001-no-bots-stored-on-the-server.md)         | No bots are stored on the server                                            | Accepted | 2026-12-21 |
+| [0002](0002-limit-game-creation.md)                  | Limit game creation: 3 open games per address, 5 minutes to fill a lobby    | Accepted | 2026-12-21 |
+| [0003](0003-conditional-polls.md)                    | Conditional polls (ETag and 304) instead of push                            | Accepted | 2026-12-21 |
+| [0004](0004-edge-rate-limit-and-bot-protection.md)   | Rate limit the API and challenge bots at Vercel's edge                      | Accepted | 2026-12-21 |
+| [0005](0005-open-the-app-without-a-password.md)      | Open the app to everyone, without a password                                | Accepted | 2026-12-21 |
+| [0006](0006-reward-decisions-and-gate-promotions.md) | Bots learn from what each decision is worth; promotions pass gates          | Accepted | 2026-12-21 |
+| [0007](0007-end-games-a-player-left.md)              | End a game 30 seconds after a player leaves                                 | Accepted | 2026-12-21 |
+| [0008](0008-fewer-requests-per-table.md)             | Poll every 2 seconds, and one request per hosted bot move                   | Accepted | 2026-12-21 |
+| [0009](0009-promote-on-the-test-population-alone.md) | A new champion only has to beat the old one over the test population        | Accepted | 2026-12-21 |
+| [0010](0010-client-side-bots-play-every-mode.md)     | Client-side bots play every mode, with a server bot behind each             | Accepted | 2026-12-22 |
+| [0011](0011-a-room-becomes-its-game.md)              | An online game starts as a room, in the game's own row                      | Accepted | 2026-12-22 |
+| [0012](0012-one-room-for-every-game.md)              | One room for every game, with each game's options told apart by name        | Accepted | 2026-12-22 |
+| [0013](0013-one-player-games-run-in-the-browser.md)  | One-player games run entirely in the browser                                | Accepted | 2026-12-22 |
+| [0015](0015-word-lists-with-free-licences.md)        | The word game's dictionaries come from free word lists, built into the repo | Accepted | 2026-12-22 |

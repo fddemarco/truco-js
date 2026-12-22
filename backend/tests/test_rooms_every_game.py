@@ -41,6 +41,7 @@ class Any(Table):
         ({"game": "chancho", "players": 5, "eliminacion": True}, 5, False),
         ({"game": "domino", "format": "tres", "target": 50}, 3, False),
         ({"game": "domino", "format": "parejas"}, 4, True),
+        ({"game": "palabras", "players": 3, "lengua": "en", "assisted": True}, 3, False),
     ],
 )
 def test_a_room_becomes_its_game(client, clock, options, size, teams):  # noqa: F811
@@ -59,7 +60,8 @@ def test_a_room_becomes_its_game(client, clock, options, size, teams):  # noqa: 
             assert view[key] == value
     clock[0] = view["deal_at"] or clock[0]  # they deal their first hand at once
     view = table.view(beto)
-    assert view["my_tiles" if options["game"] == "domino" else "my_cards"]
+    own = {"domino": "my_tiles", "palabras": "my_rack"}
+    assert view[own.get(options["game"], "my_cards")]
 
 
 def test_the_same_people_play_another(client, clock):  # noqa: F811

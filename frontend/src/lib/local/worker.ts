@@ -32,9 +32,33 @@ const SOURCES = import.meta.glob(
     "../../../../backend/app/games/chancho/*.py",
     "../../../../backend/app/domino/*.py",
     "../../../../backend/app/games/domino/*.py",
+    "../../../../backend/app/palabras/*.py",
+    "../../../../backend/app/games/palabras/*.py",
   ],
   { query: "?raw", import: "default", eager: true },
 ) as Record<string, string>;
+
+// The word game's dictionaries: files of their own beside the build (the service worker keeps
+// them), written where app/palabras/lexicon.py reads them.
+const WORDS = import.meta.glob("../../../../backend/app/palabras/words/*.{dawg,txt}", {
+  query: "?url",
+  import: "default",
+  eager: true,
+}) as Record<string, string>;
+
+/** Where a backend file goes in the worker's own file system. */
+const gamePath = (file: string) =>
+  "/game/" + file.slice(file.indexOf("backend/") + "backend/".length);
+
+async function wordFiles(): Promise<[string, Uint8Array][]> {
+  return Promise.all(
+    Object.entries(WORDS).map(async ([file, url]): Promise<[string, Uint8Array]> => {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`${url}: ${res.status}`);
+      return [gamePath(file), new Uint8Array(await res.arrayBuffer())];
+    }),
+  );
+}
 
 const BOOT = `
 import sys, types
@@ -85,7 +109,7 @@ tables = LocalTables()
 interface Py {
   runPython(code: string): unknown;
   loadPackage(names: string[]): Promise<unknown>;
-  FS: { mkdirTree(path: string): void; writeFile(path: string, data: string): void };
+  FS: { mkdirTree(path: string): void; writeFile(path: string, data: string | Uint8Array): void };
   globals: { get(name: string): PyTables; set(name: string, value: unknown): void };
 }
 interface PyTables {
@@ -103,12 +127,13 @@ interface PyTables {
 
 async function boot(): Promise<PyTables> {
   const base = new URL("/pyodide/", self.location.origin).href;
+  const words = wordFiles();
   const wheels: string[] = await (await fetch(base + "wheels.json")).json();
   const { loadPyodide } = await import(/* @vite-ignore */ base + "pyodide.mjs");
   const py: Py = await loadPyodide({ indexURL: base });
   await py.loadPackage(wheels.map((w) => base + w));
-  for (const [file, text] of Object.entries(SOURCES)) {
-    const path = "/game/" + file.slice(file.indexOf("backend/") + "backend/".length);
+  const sources = Object.entries(SOURCES).map(([file, text]) => [gamePath(file), text] as const);
+  for (const [path, text] of [...sources, ...(await words)]) {
     py.FS.mkdirTree(path.slice(0, path.lastIndexOf("/")));
     py.FS.writeFile(path, text);
   }

@@ -22,6 +22,7 @@ const ev = (kind: string, extra: Partial<EscobaEvent> = {}): EscobaEvent => ({
   power: null,
   target: null,
   team: null,
+  words: null,
   ...extra,
 });
 

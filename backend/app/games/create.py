@@ -22,11 +22,17 @@ from app.games.domino.session import seats as domino_seats
 from app.games.escoba.schemas import EscobaCreate
 from app.games.escoba.session import EscobaSession
 from app.games.escoba.session import seats as escoba_seats
+from app.games.palabras.schemas import PalabrasCreate
+from app.games.palabras.session import PalabrasSession
+from app.games.palabras.session import config as palabras_config
+from app.games.palabras.session import seats as palabras_seats
 from app.games.platform import TableGame
 from app.games.schemas import GameCreate, GameCreated
 from app.games.session import GameSession
 
-type Create = GameCreate | EscobaCreate | ChinchonCreate | ChanchoCreate | DominoCreate
+type Create = (
+    GameCreate | EscobaCreate | ChinchonCreate | ChanchoCreate | DominoCreate | PalabrasCreate
+)
 
 
 def table(game_id: str, body: Create) -> TableGame[Any]:
@@ -62,6 +68,14 @@ def table(game_id: str, body: Create) -> TableGame[Any]:
                 game_id,
                 DominoConfig(body.format, body.target),
                 domino_seats(body),
+                speed=body.speed,
+                assisted=body.assisted,
+            )
+        case PalabrasCreate():
+            return PalabrasSession(
+                game_id,
+                palabras_config(body),
+                palabras_seats(body),
                 speed=body.speed,
                 assisted=body.assisted,
             )

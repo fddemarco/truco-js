@@ -43,6 +43,7 @@ LAYERS = [
     (("chinchon",), ("app.cards", "app.party", "app.chinchon"), False),
     (("chancho",), ("app.cards", "app.chancho"), False),
     (("domino",), ("app.domino",), False),
+    (("palabras",), ("app.palabras",), False),
     # the platform: seats, tokens, steps, the deal timer and the shared views, for any game
     (("games", "characters"), (), False),
     (("games", "table_schemas"), ("app.games.characters", "app.party"), False),
@@ -105,6 +106,18 @@ LAYERS = [
         (
             "app.domino",
             "app.games.domino",
+            "app.games.characters",
+            "app.games.table_schemas",
+            "app.games.platform",
+        ),
+        False,
+    ),
+    # the word game at the table: its rules on the platform, nothing of truco's
+    (
+        ("games", "palabras"),
+        (
+            "app.palabras",
+            "app.games.palabras",
             "app.games.characters",
             "app.games.table_schemas",
             "app.games.platform",
