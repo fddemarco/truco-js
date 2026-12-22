@@ -310,29 +310,38 @@ export class Stage {
     this.renderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight, false);
   }
 
-  /**
-   * Runs `step(t)` with t from 0 to 1 over `seconds`. `maxDt` caps how much one frame may
-   * advance: with it, a stutter slows the motion down instead of skipping part of it.
-   */
-  animate(seconds: number, step: (t: number) => void, maxDt = 1): Promise<void> {
+  /** Calls `step` every frame with the seconds since the last one, until it says it is done. */
+  loop(step: (dt: number) => boolean): Promise<void> {
     return new Promise((done) => {
-      if (seconds <= 0) {
-        step(1);
-        this.draw();
-        return done();
-      }
-      let t = 0;
       let first = true;
       const tick = (dt: number) => {
-        if (!first) t = Math.min(1, t + Math.min(dt, maxDt) / seconds);
+        // The clock was stopped until now: the first frame is the start.
+        const over = step(first ? 0 : dt);
         first = false;
-        step(t);
-        if (t < 1) return;
+        if (!over) return;
         this.ticks.delete(tick);
         done();
       };
       this.ticks.add(tick);
       this.draw();
+    });
+  }
+
+  /**
+   * Runs `step(t)` with t from 0 to 1 over `seconds`. `maxDt` caps how much one frame may
+   * advance: with it, a stutter slows the motion down instead of skipping part of it.
+   */
+  async animate(seconds: number, step: (t: number) => void, maxDt = 1): Promise<void> {
+    if (seconds <= 0) {
+      step(1);
+      this.draw();
+      return;
+    }
+    let t = 0;
+    await this.loop((dt) => {
+      t = Math.min(1, t + Math.min(dt, maxDt) / seconds);
+      step(t);
+      return t === 1;
     });
   }
 

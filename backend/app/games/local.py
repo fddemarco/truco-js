@@ -16,7 +16,7 @@ import pickle
 import re
 import secrets
 from collections.abc import Callable
-from typing import Any
+from typing import Any, cast
 
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
@@ -31,6 +31,8 @@ from app.games.domino.schemas import DominoCreate, DominoPlay
 from app.games.domino.session import DominoSession
 from app.games.escoba.schemas import EscobaCreate, EscobaPlay
 from app.games.escoba.session import EscobaSession
+from app.games.generala.schemas import GeneralaCreate, GeneralaPlay
+from app.games.generala.session import GeneralaSession
 from app.games.palabras.schemas import PalabrasCreate, PalabrasPlay
 from app.games.palabras.session import PalabrasSession
 from app.games.platform import (
@@ -59,18 +61,22 @@ PREFIX = "local."
 
 
 _PRESETS = TypeAdapter(list[BotPreset])
-_CREATES: dict[
-    str,
-    type[
-        GameCreate | EscobaCreate | ChinchonCreate | ChanchoCreate | DominoCreate | PalabrasCreate
-    ],
-] = {
+_CREATES: dict[str, type[BaseModel]] = {
     "/api/games": GameCreate,
     "/api/escoba": EscobaCreate,
     "/api/chinchon": ChinchonCreate,
     "/api/chancho": ChanchoCreate,
     "/api/domino": DominoCreate,
     "/api/palabras": PalabrasCreate,
+    "/api/generala": GeneralaCreate,
+}
+# The games whose move is one model and their session's `play(token, move)`.
+_PLAYS: dict[str, tuple[type[BaseModel], type[Any]]] = {
+    "chinchon": (ChinchonPlay, ChinchonSession),
+    "chancho": (ChanchoPlay, ChanchoSession),
+    "domino": (DominoPlay, DominoSession),
+    "palabras": (PalabrasPlay, PalabrasSession),
+    "generala": (GeneralaPlay, GeneralaSession),
 }
 type Answer = tuple[int, Any]
 
@@ -126,48 +132,18 @@ class LocalTables:
         if method == "GET" and path == "/api/games/party/modifiers":
             return 200, [m.model_dump(mode="json") for m in setup.party_catalogue()], None
         if method == "POST" and path in _CREATES:
-            return self._create(_CREATES[path].model_validate(body))
+            return self._create(cast(Create, _CREATES[path].model_validate(body)))
         token = headers.get("x-seat-token")
-        v = re.fullmatch(r"/api/chancho/([^/]+)/play", path)
-        if method == "POST" and v:
-            move_v = ChanchoPlay.model_validate(body)
+        p = re.fullmatch(r"/api/(\w+)/([^/]+)/play", path)
+        if method == "POST" and p and p.group(1) in _PLAYS:
+            model, session = _PLAYS[p.group(1)]
+            played = model.model_validate(body)
             if not token:
                 raise ValueError("X-Seat-Token header required")
-            chancho_token = token
             status, out, changed = self._run(
-                v.group(1), lambda g: as_kind(g, ChanchoSession).play(chancho_token, move_v)
+                p.group(2), lambda g: as_kind(g, session).play(token, played)
             )
-            return status, out, v.group(1) if changed else None
-        d = re.fullmatch(r"/api/domino/([^/]+)/play", path)
-        if method == "POST" and d:
-            move_d = DominoPlay.model_validate(body)
-            if not token:
-                raise ValueError("X-Seat-Token header required")
-            domino_token = token
-            status, out, changed = self._run(
-                d.group(1), lambda g: as_kind(g, DominoSession).play(domino_token, move_d)
-            )
-            return status, out, d.group(1) if changed else None
-        w = re.fullmatch(r"/api/palabras/([^/]+)/play", path)
-        if method == "POST" and w:
-            move_w = PalabrasPlay.model_validate(body)
-            if not token:
-                raise ValueError("X-Seat-Token header required")
-            palabras_token = token
-            status, out, changed = self._run(
-                w.group(1), lambda g: as_kind(g, PalabrasSession).play(palabras_token, move_w)
-            )
-            return status, out, w.group(1) if changed else None
-        c = re.fullmatch(r"/api/chinchon/([^/]+)/play", path)
-        if method == "POST" and c:
-            play = ChinchonPlay.model_validate(body)
-            if not token:
-                raise ValueError("X-Seat-Token header required")
-            chinchon_token = token
-            status, out, changed = self._run(
-                c.group(1), lambda g: as_kind(g, ChinchonSession).play(chinchon_token, play)
-            )
-            return status, out, c.group(1) if changed else None
+            return status, out, p.group(2) if changed else None
         e = re.fullmatch(r"/api/escoba/([^/]+)/play", path)
         if method == "POST" and e:
             move = EscobaPlay.model_validate(body)

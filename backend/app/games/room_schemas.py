@@ -9,6 +9,7 @@ from app.games.characters import Character
 from app.games.chinchon.schemas import ChinchonOptions
 from app.games.domino.schemas import DominoOptions
 from app.games.escoba.schemas import EscobaOptions
+from app.games.generala.schemas import GeneralaOptions
 from app.games.palabras.schemas import PalabrasOptions
 from app.games.schemas import GameOptions, SeatSetup
 from app.games.table_schemas import READ, TableSeatView, TableView
@@ -28,6 +29,10 @@ class PalabrasRoomOptions(PalabrasOptions):
     players: int = Field(2, ge=2, le=4)
 
 
+class GeneralaRoomOptions(GeneralaOptions):
+    players: int = Field(2, ge=2, le=6)
+
+
 # What a room is set to: each game's own options, told apart by `game`.
 RoomOptions = Annotated[
     GameOptions
@@ -35,7 +40,8 @@ RoomOptions = Annotated[
     | ChinchonRoomOptions
     | ChanchoRoomOptions
     | DominoOptions
-    | PalabrasRoomOptions,
+    | PalabrasRoomOptions
+    | GeneralaRoomOptions,
     Field(discriminator="game"),
 ]
 

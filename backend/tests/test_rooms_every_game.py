@@ -42,6 +42,7 @@ class Any(Table):
         ({"game": "domino", "format": "tres", "target": 50}, 3, False),
         ({"game": "domino", "format": "parejas"}, 4, True),
         ({"game": "palabras", "players": 3, "lengua": "en", "assisted": True}, 3, False),
+        ({"game": "generala", "players": 6, "doble": False}, 6, False),
     ],
 )
 def test_a_room_becomes_its_game(client, clock, options, size, teams):  # noqa: F811
@@ -60,7 +61,7 @@ def test_a_room_becomes_its_game(client, clock, options, size, teams):  # noqa: 
             assert view[key] == value
     clock[0] = view["deal_at"] or clock[0]  # they deal their first hand at once
     view = table.view(beto)
-    own = {"domino": "my_tiles", "palabras": "my_rack"}
+    own = {"domino": "my_tiles", "palabras": "my_rack", "generala": "boxes"}
     assert view[own.get(options["game"], "my_cards")]
 
 
@@ -104,8 +105,9 @@ def test_browser_bots_sit_where_the_game_has_them(client):
     chancho = Any(client, game="chancho", players=3)
     chancho.ask("PUT", "bots", {"bots": [{**bot, "place": 1}]}, status=400)
     chancho.ask("PUT", "bots", {"bots": [{"kind": "client_bot", "place": 1}]}, status=400)
-    domino = Any(client, game="domino")
-    domino.ask("PUT", "bots", {"bots": [{**bot, "place": 1}]}, status=400)
+    for game in ("domino", "generala"):
+        other = Any(client, game=game)
+        other.ask("PUT", "bots", {"bots": [{**bot, "place": 1}]}, status=400)
 
 
 def test_in_modo_fiesta_a_browser_bot_plays_as_the_strongest_level(client):
