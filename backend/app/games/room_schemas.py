@@ -10,6 +10,7 @@ from app.games.chinchon.schemas import ChinchonOptions
 from app.games.domino.schemas import DominoOptions
 from app.games.escoba.schemas import EscobaOptions
 from app.games.generala.schemas import GeneralaOptions
+from app.games.naval.schemas import NavalOptions
 from app.games.palabras.schemas import PalabrasOptions
 from app.games.schemas import GameOptions, SeatSetup
 from app.games.table_schemas import READ, TableSeatView, TableView
@@ -41,7 +42,8 @@ RoomOptions = Annotated[
     | ChanchoRoomOptions
     | DominoOptions
     | PalabrasRoomOptions
-    | GeneralaRoomOptions,
+    | GeneralaRoomOptions
+    | NavalOptions,
     Field(discriminator="game"),
 ]
 

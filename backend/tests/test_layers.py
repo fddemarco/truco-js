@@ -45,6 +45,7 @@ LAYERS = [
     (("domino",), ("app.domino",), False),
     (("palabras",), ("app.palabras",), False),
     (("generala",), ("app.generala",), False),
+    (("naval",), ("app.naval",), False),
     # the platform: seats, tokens, steps, the deal timer and the shared views, for any game
     (("games", "characters"), (), False),
     (("games", "table_schemas"), ("app.games.characters", "app.party"), False),
@@ -131,6 +132,18 @@ LAYERS = [
         (
             "app.generala",
             "app.games.generala",
+            "app.games.characters",
+            "app.games.table_schemas",
+            "app.games.platform",
+        ),
+        False,
+    ),
+    # batalla naval at the table: its rules on the platform, nothing of truco's
+    (
+        ("games", "naval"),
+        (
+            "app.naval",
+            "app.games.naval",
             "app.games.characters",
             "app.games.table_schemas",
             "app.games.platform",

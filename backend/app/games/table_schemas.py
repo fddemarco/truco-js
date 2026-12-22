@@ -24,6 +24,7 @@ class GameKind(StrEnum):
     DOMINO = "domino"
     PALABRAS = "palabras"  # the word game
     GENERALA = "generala"
+    NAVAL = "naval"  # batalla naval
 
 
 GameSpeed = Literal["normal", "fast", "instant"]

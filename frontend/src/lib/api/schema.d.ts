@@ -345,9 +345,9 @@ export interface paths {
      * @description The table as the seat of `X-Seat-Token` sees it (none: a spectator), for any game:
      *     `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's
      *     `ChinchonView`, chancho va's `ChanchoView`, dominó's `DominoView`,
-     *     the word game's `PalabrasView`, generala's `GeneralaView`). With a token,
-     *     `my_cards` are the seat's cards and `actions` its legal moves right now, ready to send to
-     *     `POST /{game_id}/act`. Before an online game starts, its room (`RoomView`, `room: true`).
+     *     the word game's `PalabrasView`, generala's `GeneralaView`, batalla naval's
+     *     `NavalView`). With a token, `my_cards` are the seat's cards and `actions` its legal moves
+     *     right now, ready to send to `POST /{game_id}/act`. Before an online game starts, its room (`RoomView`, `room: true`).
      *     Clients poll this about every 2 s; the table deals the next
      *     mano on the first request after `deal_at`.
      *
@@ -633,6 +633,53 @@ export interface paths {
     put?: never;
     /** Send browser log entries */
     post: operations["receive_logs_api_logs_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/naval": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Create a batalla naval game
+     * @description A new partida: two seats (bots with a `level`: `facil`, `normal`, `dificil`), `tiros` (a
+     *     turn's shots: `uno`, `repite` after a hit, or a `salva` of one per ship afloat), `fleet`
+     *     (`clasica`: five ships; `cuaderno`: the paper game's ten) and `touching`, whether a fleet's
+     *     ships may touch. Human seats are taken with `POST /api/games/{game_id}/join`; the partida
+     *     starts once all of them are.
+     */
+    post: operations["new_game_api_naval_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/naval/{game_id}/play": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Place the ships or shoot
+     * @description `colocar`: the whole fleet in `ships`, once; both players place at the same time.
+     *     `tirar`: fire at `cells` of the rival's waters, as many as the view's `volley`. A cell is a
+     *     number, row by row: 0 is A1, 16 is B7, 99 is J10. The rival's ships are never in the view
+     *     until they are sunk or the partida is over. Another game's table is 404 here.
+     */
+    post: operations["play_api_naval__game_id__play_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -2523,6 +2570,11 @@ export interface components {
       /** Team */
       team: number | null;
     };
+    /**
+     * Fleet
+     * @enum {string}
+     */
+    Fleet: "clasica" | "cuaderno";
     /** FlorView */
     FlorView: {
       /** Values */
@@ -2585,7 +2637,8 @@ export interface components {
      * @description The game a table plays.
      * @enum {string}
      */
-    GameKind: "truco" | "escoba" | "chinchon" | "chancho" | "domino" | "palabras" | "generala";
+    GameKind:
+      "truco" | "escoba" | "chinchon" | "chancho" | "domino" | "palabras" | "generala" | "naval";
     /**
      * GameOptions
      * @description How a truco table plays, whoever sits at it.
@@ -3203,6 +3256,307 @@ export interface components {
       /** Manos */
       manos: number | null;
     };
+    /** NavalCreate */
+    NavalCreate: {
+      /**
+       * Game
+       * @default naval
+       * @constant
+       */
+      game?: "naval";
+      /** @default repite */
+      tiros?: components["schemas"]["Tiros"];
+      /** @default clasica */
+      fleet?: components["schemas"]["Fleet"];
+      /**
+       * Touching
+       * @default false
+       */
+      touching?: boolean;
+      /**
+       * Speed
+       * @default normal
+       * @enum {string}
+       */
+      speed?: "normal" | "fast" | "instant";
+      /**
+       * Assisted
+       * @default false
+       */
+      assisted?: boolean;
+      /** Seats */
+      seats: components["schemas"]["NavalSeatSetup"][];
+    };
+    /** NavalEventView */
+    NavalEventView: {
+      /** Seat */
+      seat: number | null;
+      /** Kind */
+      kind: string;
+      card: components["schemas"]["CardModel-Output"] | null;
+      /** Cards */
+      cards: components["schemas"]["CardModel-Output"][] | null;
+      /** Source */
+      source: string | null;
+      /** Number */
+      number: number | null;
+      /** Points */
+      points: number[] | null;
+      /** Upheld */
+      upheld: boolean | null;
+      /** Stakes */
+      stakes: number[] | null;
+      /** Tantos */
+      tantos: (number | null)[] | null;
+      /** Words */
+      words: string[] | null;
+      /** Hand Kind */
+      hand_kind: string | null;
+      /** Power */
+      power: string | null;
+      /** Target */
+      target: number | null;
+      /** Team */
+      team: number | null;
+      /**
+       * Shots
+       * @default []
+       */
+      shots: components["schemas"]["ShotView"][];
+    };
+    /**
+     * NavalLevel
+     * @enum {string}
+     */
+    NavalLevel: "facil" | "normal" | "dificil";
+    /**
+     * NavalOptions
+     * @description How a batalla naval table plays, whoever sits at it.
+     */
+    NavalOptions: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      game: "naval";
+      /** @default repite */
+      tiros?: components["schemas"]["Tiros"];
+      /** @default clasica */
+      fleet?: components["schemas"]["Fleet"];
+      /**
+       * Touching
+       * @default false
+       */
+      touching?: boolean;
+      /**
+       * Speed
+       * @default normal
+       * @enum {string}
+       */
+      speed?: "normal" | "fast" | "instant";
+      /**
+       * Assisted
+       * @default false
+       */
+      assisted?: boolean;
+    };
+    /**
+     * NavalPlay
+     * @description `colocar` places the whole fleet (`ships`), once. `tirar` fires at `cells` of the rival's
+     *     waters, as many as the view's `volley`.
+     */
+    NavalPlay: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "colocar" | "tirar";
+      /**
+       * Ships
+       * @default []
+       */
+      ships?: components["schemas"]["ShipModel-Input"][];
+      /**
+       * Cells
+       * @default []
+       */
+      cells?: number[];
+      /** Since */
+      since?: number | null;
+    };
+    /** NavalSeatSetup */
+    NavalSeatSetup: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "human" | "bot";
+      /**
+       * Name
+       * @default
+       */
+      name?: string;
+      character?: components["schemas"]["Character"] | null;
+      /** @default normal */
+      level?: components["schemas"]["NavalLevel"];
+      marker?: components["schemas"]["Marker"] | null;
+    };
+    /**
+     * NavalSeatView
+     * @description A player and what everyone can see of their waters.
+     */
+    NavalSeatView: {
+      /** Seat */
+      seat: number;
+      /** Name */
+      name: string;
+      character: components["schemas"]["Character"];
+      marker: components["schemas"]["Marker"] | null;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "human" | "bot";
+      /** Joined */
+      joined: boolean;
+      /** Online */
+      online: boolean;
+      /** Forfeit At */
+      forfeit_at: number | null;
+      /** Ready */
+      ready: boolean;
+      /** Ships */
+      ships: components["schemas"]["ShipModel-Output"][] | null;
+      /**
+       * Sunk
+       * @default []
+       */
+      sunk: components["schemas"]["ShipModel-Output"][];
+      /**
+       * Hits
+       * @default []
+       */
+      hits: number[];
+      /**
+       * Water
+       * @default []
+       */
+      water: number[];
+      /**
+       * Clear
+       * @default []
+       */
+      clear: number[];
+    };
+    /**
+     * NavalStepView
+     * @description One move (the start, a fleet placed, a volley) and what it set off, with the table right
+     *     after it.
+     */
+    NavalStepView: {
+      /** Index */
+      index: number;
+      /** Seat */
+      seat: number | null;
+      /** Events */
+      events: components["schemas"]["NavalEventView"][];
+      view: components["schemas"]["NavalView"];
+    };
+    /**
+     * NavalView
+     * @description The batalla naval table as a seat sees it: never where the rival's ships afloat are, nor
+     *     anyone's for a spectator. `score` is the ships each seat sank. While the ships are placed
+     *     (`placing`), `to_act` is the viewer until theirs are, since both place at the same time.
+     *     Events: `reparto` (it starts), `colocar` (`seat` is ready), `empieza` (`seat` shoots first),
+     *     `tirar` (`seat`, `shots`) and `resultado` (`seat` won).
+     */
+    NavalView: {
+      /** Id */
+      id: string;
+      /** @default naval */
+      game: components["schemas"]["GameKind"];
+      /** Version */
+      version: number;
+      /** Server Ms */
+      server_ms: number;
+      /** Started */
+      started: boolean;
+      /** Seats */
+      seats: components["schemas"]["NavalSeatView"][];
+      /** Score */
+      score: number[];
+      /** To Act */
+      to_act: number | null;
+      /**
+       * Can Deal
+       * @default false
+       */
+      can_deal: boolean;
+      /** Deal At */
+      deal_at: number | null;
+      /** Lobby Until */
+      lobby_until: number | null;
+      ended: components["schemas"]["EndView"] | null;
+      /**
+       * Events
+       * @default []
+       */
+      events: components["schemas"]["NavalEventView"][];
+      /** Me */
+      me: number | null;
+      /**
+       * Step
+       * @default -1
+       */
+      step: number;
+      tiros: components["schemas"]["Tiros"];
+      fleet: components["schemas"]["Fleet"];
+      /** Fleet Ships */
+      fleet_ships: components["schemas"]["ShipKind"][];
+      /** Touching */
+      touching: boolean;
+      /**
+       * Placing
+       * @default false
+       */
+      placing: boolean;
+      /**
+       * Turn
+       * @default 0
+       */
+      turn: number;
+      /**
+       * Volley
+       * @default 0
+       */
+      volley: number;
+      /**
+       * Assisted
+       * @default false
+       */
+      assisted: boolean;
+      /**
+       * Hint
+       * @default []
+       */
+      hint: number[];
+      /**
+       * Winners
+       * @default []
+       */
+      winners: number[];
+      /**
+       * Finished
+       * @default false
+       */
+      finished: boolean;
+      /**
+       * Steps
+       * @default []
+       */
+      steps: components["schemas"]["NavalStepView"][];
+      base: components["schemas"]["NavalView"] | null;
+    };
     /** PalabrasCreate */
     PalabrasCreate: {
       /**
@@ -3658,6 +4012,11 @@ export interface components {
       /** Power */
       power: string;
     };
+    /**
+     * Result
+     * @enum {string}
+     */
+    Result: "agua" | "tocado" | "hundido";
     /** ResultView */
     ResultView: {
       /** Kind */
@@ -3725,7 +4084,8 @@ export interface components {
         | components["schemas"]["ChanchoRoomOptions"]
         | components["schemas"]["DominoOptions"]
         | components["schemas"]["PalabrasRoomOptions"]
-        | components["schemas"]["GeneralaRoomOptions"];
+        | components["schemas"]["GeneralaRoomOptions"]
+        | components["schemas"]["NavalOptions"];
     };
     /** RoomJoined */
     RoomJoined: {
@@ -3863,7 +4223,8 @@ export interface components {
         | components["schemas"]["ChanchoRoomOptions"]
         | components["schemas"]["DominoOptions"]
         | components["schemas"]["PalabrasRoomOptions"]
-        | components["schemas"]["GeneralaRoomOptions"];
+        | components["schemas"]["GeneralaRoomOptions"]
+        | components["schemas"]["NavalOptions"];
     };
     /**
      * RoundResultView
@@ -4035,6 +4396,46 @@ export interface components {
       duration_ms: number;
     };
     /**
+     * ShipKind
+     * @enum {string}
+     */
+    ShipKind: "portaaviones" | "acorazado" | "crucero" | "submarino" | "destructor" | "lancha";
+    /**
+     * ShipModel
+     * @description A ship on the board: its first cell (the top or left one) and whether it goes down.
+     */
+    "ShipModel-Input": {
+      kind: components["schemas"]["ShipKind"];
+      /** Cell */
+      cell: number;
+      /**
+       * Down
+       * @default false
+       */
+      down?: boolean;
+    };
+    /**
+     * ShipModel
+     * @description A ship on the board: its first cell (the top or left one) and whether it goes down.
+     */
+    "ShipModel-Output": {
+      kind: components["schemas"]["ShipKind"];
+      /** Cell */
+      cell: number;
+      /**
+       * Down
+       * @default false
+       */
+      down: boolean;
+    };
+    /** ShotView */
+    ShotView: {
+      /** Cell */
+      cell: number;
+      result: components["schemas"]["Result"];
+      ship: components["schemas"]["ShipModel-Output"] | null;
+    };
+    /**
      * Side
      * @description An end of the line.
      * @enum {string}
@@ -4135,6 +4536,12 @@ export interface components {
       /** B */
       b: number;
     };
+    /**
+     * Tiros
+     * @description How many shots a turn has (N4).
+     * @enum {string}
+     */
+    Tiros: "uno" | "repite" | "salva";
     /** TrainingGameRead */
     TrainingGameRead: {
       /** Id */
@@ -4886,6 +5293,7 @@ export interface operations {
             | components["schemas"]["DominoView"]
             | components["schemas"]["PalabrasView"]
             | components["schemas"]["GeneralaView"]
+            | components["schemas"]["NavalView"]
             | components["schemas"]["RoomView"];
         };
       };
@@ -5158,7 +5566,8 @@ export interface operations {
             | components["schemas"]["ChanchoView"]
             | components["schemas"]["DominoView"]
             | components["schemas"]["PalabrasView"]
-            | components["schemas"]["GeneralaView"];
+            | components["schemas"]["GeneralaView"]
+            | components["schemas"]["NavalView"];
         };
       };
       /** @description Validation Error */
@@ -5198,7 +5607,8 @@ export interface operations {
             | components["schemas"]["ChanchoView"]
             | components["schemas"]["DominoView"]
             | components["schemas"]["PalabrasView"]
-            | components["schemas"]["GeneralaView"];
+            | components["schemas"]["GeneralaView"]
+            | components["schemas"]["NavalView"];
         };
       };
       /** @description Not started, over already, or this player is out of it */
@@ -5276,7 +5686,8 @@ export interface operations {
             | components["schemas"]["ChanchoView"]
             | components["schemas"]["DominoView"]
             | components["schemas"]["PalabrasView"]
-            | components["schemas"]["GeneralaView"];
+            | components["schemas"]["GeneralaView"]
+            | components["schemas"]["NavalView"];
         };
       };
       /** @description Not started, or over already */
@@ -5403,6 +5814,97 @@ export interface operations {
     responses: {
       /** @description Successful Response */
       204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  new_game_api_naval_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NavalCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GameCreated"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Too many requests, or this address has 3 games open */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Too many games running */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  play_api_naval__game_id__play_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Seat-Token": string;
+      };
+      path: {
+        game_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NavalPlay"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["NavalView"];
+        };
+      };
+      /** @description Not a legal move now */
+      400: {
         headers: {
           [name: string]: unknown;
         };
@@ -5619,7 +6121,8 @@ export interface operations {
           | components["schemas"]["ChanchoRoomOptions"]
           | components["schemas"]["DominoOptions"]
           | components["schemas"]["PalabrasRoomOptions"]
-          | components["schemas"]["GeneralaRoomOptions"];
+          | components["schemas"]["GeneralaRoomOptions"]
+          | components["schemas"]["NavalOptions"];
       };
     };
     responses: {

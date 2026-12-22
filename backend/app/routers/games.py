@@ -11,6 +11,7 @@ from app.games.domino.schemas import DominoView
 from app.games.escoba.schemas import EscobaView
 from app.games.examples import ACT_EXAMPLES, CREATE_EXAMPLES, JOIN_EXAMPLES, SENA_EXAMPLES
 from app.games.generala.schemas import GeneralaView
+from app.games.naval.schemas import NavalView
 from app.games.palabras.schemas import PalabrasView
 from app.games.platform import Conflict, Forbidden, GameError, NotFound, TableGame, as_kind
 from app.games.room_schemas import RoomView
@@ -40,7 +41,14 @@ HostToken = Annotated[str, Header(alias="X-Host-Token")]
 SEAT = Path(ge=0, le=5)
 # The view of any game: its `game` says which.
 AnyView = (
-    GameView | EscobaView | ChinchonView | ChanchoView | DominoView | PalabrasView | GeneralaView
+    GameView
+    | EscobaView
+    | ChinchonView
+    | ChanchoView
+    | DominoView
+    | PalabrasView
+    | GeneralaView
+    | NavalView
 )
 
 
@@ -161,9 +169,9 @@ def game_view(
     """The table as the seat of `X-Seat-Token` sees it (none: a spectator), for any game:
     `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's
     `ChinchonView`, chancho va's `ChanchoView`, dominó's `DominoView`,
-    the word game's `PalabrasView`, generala's `GeneralaView`). With a token,
-    `my_cards` are the seat's cards and `actions` its legal moves right now, ready to send to
-    `POST /{game_id}/act`. Before an online game starts, its room (`RoomView`, `room: true`).
+    the word game's `PalabrasView`, generala's `GeneralaView`, batalla naval's
+    `NavalView`). With a token, `my_cards` are the seat's cards and `actions` its legal moves
+    right now, ready to send to `POST /{game_id}/act`. Before an online game starts, its room (`RoomView`, `room: true`).
     Clients poll this about every 2 s; the table deals the next
     mano on the first request after `deal_at`.
 
