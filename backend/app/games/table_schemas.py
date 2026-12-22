@@ -21,6 +21,7 @@ class GameKind(StrEnum):
     ESCOBA = "escoba"  # escoba de 15
     CHINCHON = "chinchon"
     CHANCHO = "chancho"  # chancho va
+    PALABRAS = "palabras"  # the word game
 
 
 GameSpeed = Literal["normal", "fast", "instant"]
@@ -71,6 +72,7 @@ class EventView(BaseModel):
     # envido result: each seat's envido (strict: real tantos; interactive: declared, None for
     # son buenas or not in it)
     tantos: list[int | None] | None = None
+    words: list[str] | None = None  # palabras jugar: the words made, the main one first
     hand_kind: str | None = None  # reparto: redonda or pica_pica
     # Modo Fiesta: modificador (a reveal: `points` is the score after it), usar_poder (who, which
     # and at whom; what it moved is private) and carta_trucha (a fake card played: `card` is real)

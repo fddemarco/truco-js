@@ -1,0 +1,8 @@
+# Abbreviations, symbols and letters on their own that RLA-ES lists as words and the game
+# doesn't take (P5.2).
+abc ad adv ap apdo art av avd avda ayto bibl blv blvd bs bv cap cdad cent cf cfr cgo ch cinc cit cl
+clac cm cod cts cta cte ctvo dcha dcho dda ddo diag dicc dpto dr dra dto ed edit ef ej ejem esp etc fca
+fdo fig fol fon geom gob gral gta hab hno hna ib imp impr in incl ing inst is izq izqdo jhs kg
+km lda ldo lic loc max min mm ms mtro nro ntra num ob oc op pag pat pbro pdta pdte pg pl plza pp ppal
+pral prof prov pte pta pts pza qu rdo reg rel rev rte rvd rvda rvdo sdad sig soc sr sra sres srta ss
+sta sto telef tel tfno tit tpo trad univ vid vol vs vto xto york
