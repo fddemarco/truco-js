@@ -34,6 +34,19 @@ const tierOf = (elo: number | undefined, best: number): Tier =>
 export const levelChoice = (level: string) => `level:${level}`;
 export const browserChoice = (name: string) => `bot:${name}`;
 
+/** The bots of a game that only has the server's levels, strongest first. */
+export const levelGroups = (label: (name: string) => string): BotChoiceGroup[] =>
+  (
+    [
+      ["high", "dificil"],
+      ["medium", "normal"],
+      ["low", "facil"],
+    ] as const
+  ).map(([tier, level]) => ({
+    tier,
+    bots: [{ value: levelChoice(level), name: label(level), browser: false }],
+  }));
+
 /** What a choice is: a server level or a browser bot's name. */
 export function parseChoice(value: string): { level: string } | { bot: string } {
   return value.startsWith("bot:")

@@ -80,7 +80,7 @@ class DominoEventView(EventView):
     side: Side | None = None
 
 
-class HandResultView(BaseModel):
+class DominoHandResultView(BaseModel):
     """How the last hand ended."""
 
     model_config = READ
@@ -126,7 +126,7 @@ class DominoView(TableView[DominoSeatView]):
     moves: list[DominoMoveView] = []  # the viewer's legal moves, on their turn
     assisted: bool = False  # the partida gives hints
     hint: DominoMoveView | None = None  # assisted: a dificil bot's move, on their turn
-    last_hand: HandResultView | None = None
+    last_hand: DominoHandResultView | None = None
     winner: int | None = None  # the team that won the partida
     finished: bool = False
     # The steps after the request's `since` (on arrival: the hand's since the viewer's last

@@ -3,7 +3,7 @@
 import type { Schemas } from "$lib/api/client";
 import { t } from "$lib/i18n.svelte";
 import { cardGame, HINTS } from "$lib/setup/cards";
-import { levelChoice } from "$lib/table/roster";
+import { levelGroups } from "$lib/table/roster";
 import { MAX_PLAYERS, MIN_PLAYERS } from "./types";
 
 export const CHANCHO = cardGame<Schemas["ChanchoRoomOptions"]>({
@@ -29,16 +29,6 @@ export const CHANCHO = cardGame<Schemas["ChanchoRoomOptions"]>({
     HINTS,
   ],
   party: null,
-  bots: (label) =>
-    (
-      [
-        ["high", "dificil"],
-        ["medium", "normal"],
-        ["low", "facil"],
-      ] as const
-    ).map(([tier, level]) => ({
-      tier,
-      bots: [{ value: levelChoice(level), name: label(level), browser: false }],
-    })),
+  bots: levelGroups,
   sharesDevice: false,
 });

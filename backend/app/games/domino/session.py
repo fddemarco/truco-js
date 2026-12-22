@@ -28,12 +28,12 @@ from app.games.characters import CHARACTER_NAMES, assign_characters
 from app.games.domino.schemas import (
     DominoCreate,
     DominoEventView,
+    DominoHandResultView,
     DominoMoveView,
     DominoPlay,
     DominoSeatView,
     DominoStepView,
     DominoView,
-    HandResultView,
     TileModel,
 )
 from app.games.platform import GameError, Seat, Step, TableGame
@@ -97,7 +97,7 @@ class DominoSession(TableGame[DominoView]):
         self.partida = Partida(config, self.rng)
         self.assisted = assisted
         self._shown = 0  # the current hand's events already in the table's log
-        self._last_hand: HandResultView | None = None
+        self._last_hand: DominoHandResultView | None = None
 
     # --- requests -------------------------------------------------------------------
 
@@ -271,7 +271,7 @@ class DominoSession(TableGame[DominoView]):
     def _close(self, hand: Hand) -> None:
         result = hand.result
         assert result is not None
-        self._last_hand = HandResultView(
+        self._last_hand = DominoHandResultView(
             out=result.out,
             winner=result.winner,
             points=list(result.points),
