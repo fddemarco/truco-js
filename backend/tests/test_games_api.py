@@ -4,6 +4,7 @@ from app.games import registry
 from app.games.characters import CHARACTER_NAMES, Character, assign_characters
 from app.truco.cards import Card, Suit
 from app.truco.envido import tanto
+from app.truco.match import HandKind, HandRecord
 from tests.test_registry import load, records
 
 BOT = {"kind": "bot", "bot_preset": "prolijo"}
@@ -700,22 +701,25 @@ def test_parejas_partido_two_against_two_in_both_modes(client):
 
 def test_two_against_two_plays_pica_pica_in_both_modes(client):
     for mode in ("strict", "interactive"):
-        dealt: set[str] = set()
-        for _ in range(8):  # a partido can jump past pica-pica's points (15.1) in one mano
-            res = create_format(client, "parejas_pica_pica", [HUMAN] + [BOT] * 3, mode)
-            assert res.status_code == 201, res.text
-            game = res.json()["id"]
-            token = join(client, game, 0)
-            v = view(client, game, token)
-            assert v["format"] == "parejas_pica_pica"
-            # Rivals across the table share a number: they play each other's duelo (3.5, 15.2).
-            assert [s["number"] for s in v["seats"]] == [1, 2, 2, 1]
-            end = play_until_the_end(client, game, token)
-            assert max(end["score"]) == 30
-            dealt |= {e["hand_kind"] for e in end["events"] if e["kind"] == "reparto"}
-            if "pica_pica" in dealt:
-                break
-        assert dealt == {"redonda", "pica_pica"}
+        res = create_format(client, "parejas_pica_pica", [HUMAN] + [BOT] * 3, mode)
+        assert res.status_code == 201, res.text
+        game = res.json()["id"]
+
+        def past_the_first_redonda(session):
+            session.match.score = [9, 7]  # within pica-pica's points (15.1)
+            session.match.pica_pica_started = True
+            session.match.history.append(HandRecord(HandKind.REDONDA, 0, (0, 0)))
+            session.version += 1
+
+        registry.run(game, past_the_first_redonda)
+        token = join(client, game, 0)
+        v = my_turn(client, game, token)
+        assert v["format"] == "parejas_pica_pica" and v["hand_kind"] == "pica_pica"
+        # Rivals across the table share a number: they play each other's duelo (3.5, 15.2).
+        assert [s["number"] for s in v["seats"]] == [1, 2, 2, 1]
+        assert [s["in_play"] for s in v["seats"]] == [True, False, False, True]
+        end = play_until_the_end(client, game, token)
+        assert max(end["score"]) == 30
 
 
 def test_parejas_needs_four_seats(client):
