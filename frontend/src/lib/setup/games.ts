@@ -4,6 +4,7 @@ import { CHANCHO } from "$lib/chancho/setup";
 import { CHINCHON } from "$lib/chinchon/setup";
 import { DOMINO } from "$lib/domino/setup";
 import { ESCOBA } from "$lib/escoba/setup";
+import { GENERALA } from "$lib/generala/setup";
 import { PALABRAS } from "$lib/palabras/setup";
 import type { SetupGame } from "./game";
 import { TRUCO } from "./truco.svelte";
@@ -18,6 +19,7 @@ const GAMES: Record<TableGameId, AnyGame> = {
   chancho: CHANCHO,
   domino: DOMINO,
   palabras: PALABRAS,
+  generala: GENERALA,
 };
 
 export const setupOf = (game: string): AnyGame => GAMES[game as TableGameId] ?? TRUCO;

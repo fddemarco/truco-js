@@ -15,6 +15,7 @@
     "lint": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && prettier --check .",
     "format": "prettier --write .",
     "gen-cards": "node scripts/generate-cards.mjs",
+    "bake-throws": "node scripts/bake-throws.mjs",
     "gen-mahjong": "node scripts/mahjong-tiles.mjs",
     "import-art": "node scripts/import-art.mjs",
     "gen-api": "openapi-typescript openapi.json --default-non-nullable false -o src/lib/api/schema.d.ts && prettier --write src/lib/api/schema.d.ts",
@@ -35,6 +36,7 @@
     "vosk-browser": "^0.0.8"
   },
   "devDependencies": {
+    "@dimforge/rapier3d-compat": "0.19.3",
     "@sveltejs/adapter-static": "^3.0.10",
     "@sveltejs/kit": "^2.48.0",
     "@sveltejs/vite-plugin-svelte": "^6.2.1",
