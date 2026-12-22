@@ -44,6 +44,7 @@ LAYERS = [
     # conga is written as what it changes of chinchón (docs/adr/0018)
     (("conga",), ("app.cards", "app.chinchon", "app.conga"), False),
     (("chancho",), ("app.cards", "app.chancho"), False),
+    (("casita",), ("app.cards", "app.casita"), False),
     (("domino",), ("app.domino",), False),
     (("palabras",), ("app.palabras",), False),
     (("generala",), ("app.generala",), False),
@@ -113,6 +114,19 @@ LAYERS = [
             "app.cards",
             "app.chancho",
             "app.games.chancho",
+            "app.games.characters",
+            "app.games.table_schemas",
+            "app.games.platform",
+        ),
+        False,
+    ),
+    # casita robada at the table: its rules on the platform, nothing of truco's
+    (
+        ("games", "casita"),
+        (
+            "app.cards",
+            "app.casita",
+            "app.games.casita",
             "app.games.characters",
             "app.games.table_schemas",
             "app.games.platform",

@@ -15,6 +15,7 @@ export type TableGameId =
   | "chinchon"
   | "conga"
   | "chancho"
+  | "casita"
   | "domino"
   | "palabras"
   | "generala"
@@ -106,6 +107,19 @@ export const GAMES: readonly GameEntry[] = [
       [4, "basto"],
       [4, "oro"],
       [4, "copa"],
+    ],
+  },
+  {
+    id: "casita",
+    name: "Casita robada",
+    group: "cartas",
+    hint: "hub.casita",
+    href: "/casita",
+    players: [2, 4],
+    cards: [
+      [12, "oro"],
+      [12, "copa"],
+      [6, "espada"],
     ],
   },
   {

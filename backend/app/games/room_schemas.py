@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
+from app.games.casita.schemas import CasitaOptions
 from app.games.chancho.schemas import ChanchoOptions
 from app.games.characters import Character
 from app.games.chinchon.schemas import ChinchonOptions
@@ -31,6 +32,10 @@ class ChanchoRoomOptions(ChanchoOptions):
     players: int = Field(4, ge=3, le=6)
 
 
+class CasitaRoomOptions(CasitaOptions):
+    players: int = Field(2, ge=2, le=4)
+
+
 class PalabrasRoomOptions(PalabrasOptions):
     players: int = Field(2, ge=2, le=4)
 
@@ -46,6 +51,7 @@ RoomOptions = Annotated[
     | ChinchonRoomOptions
     | CongaRoomOptions
     | ChanchoRoomOptions
+    | CasitaRoomOptions
     | DominoOptions
     | PalabrasRoomOptions
     | GeneralaRoomOptions

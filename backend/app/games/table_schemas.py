@@ -22,6 +22,7 @@ class GameKind(StrEnum):
     CHINCHON = "chinchon"
     CONGA = "conga"
     CHANCHO = "chancho"  # chancho va
+    CASITA = "casita"  # casita robada
     DOMINO = "domino"
     PALABRAS = "palabras"  # the word game
     GENERALA = "generala"
