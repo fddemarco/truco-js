@@ -54,7 +54,7 @@ RANKS = {1: "A", 11: "J", 12: "Q", 13: "K"} | {n: str(n) for n in range(2, 11)}
 SUIT_COLOR = {"spades": BLACK, "hearts": RED, "diamonds": RED, "clubs": BLACK}
 
 
-# --- drawing helpers --------------------------------------------------------------------------
+# --- drawing helpers ---------------------------------------------------------------------------
 
 
 def path(d: str, fill: str = "none", width: float = 5, stroke: str = INK, extra: str = "") -> str:
@@ -67,6 +67,19 @@ def path(d: str, fill: str = "none", width: float = 5, stroke: str = INK, extra:
 def circle(x: float, y: float, r: float, fill: str, width: float = 3) -> str:
     return (
         f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{fill}" stroke="{INK}" '
+        f'stroke-width="{width}"/>'
+    )
+
+
+def dot(x: float, y: float, r: float, fill: str) -> str:
+    """A circle with no outline: eyes and their light."""
+    return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{fill}"/>'
+
+
+def bar(x: int, y: int, w: int, h: int, fill: str, width: int, rx: int = 0) -> str:
+    round_ = f' rx="{rx}"' if rx else ""
+    return (
+        f'<rect x="{x}" y="{y}" width="{w}" height="{h}"{round_} fill="{fill}" stroke="{INK}" '
         f'stroke-width="{width}"/>'
     )
 
@@ -101,7 +114,7 @@ def polygon_star(points: int, outer: float, inner: float) -> str:
     return "M" + " L".join(pts) + " Z"
 
 
-# --- pips ---------------------------------------------------------------------------------------
+# --- pips --------------------------------------------------------------------------------------
 
 # Each suit in a box about 100 tall, centred on (0, 0).
 STEM = "M0,8 C-1,30 -8,43 -22,50 L22,50 C8,43 1,30 0,8 Z"
@@ -146,7 +159,10 @@ def pip(suit: str, x: float, y: float, size: float, *, turn: float = 0, shadow: 
         # The shadow falls the same way on every pip, whichever way up it is.
         dx, dy = (-4, -6) if turn == 180 else (4, 6)
         out += f'<g transform="translate({dx},{dy})" fill="{INK}" opacity="0.14">{shapes}</g>'
-    out += f'<g fill="{INK}" stroke="{INK}" stroke-width="{line * 2:.2f}" stroke-linejoin="round">{shapes}</g>'
+    out += (
+        f'<g fill="{INK}" stroke="{INK}" stroke-width="{line * 2:.2f}" stroke-linejoin="round">'
+        f"{shapes}</g>"
+    )
     out += f'<g fill="{color}">{shapes}</g>'
     out += (
         f'<path d="{SHINE[suit]}" fill="none" stroke="#fff" stroke-width="5" '
@@ -181,7 +197,7 @@ def number_card(n: int, suit: str) -> str:
     )
 
 
-# --- the card: paper, frame, index ----------------------------------------------------------------
+# --- the card: paper, frame, index -------------------------------------------------------------
 
 
 def paper() -> str:
@@ -252,7 +268,7 @@ def card(color: str, corner: str, body: str) -> str:
     )
 
 
-# --- aces -------------------------------------------------------------------------------------------
+# --- aces --------------------------------------------------------------------------------------
 
 
 def sparkle(x: float, y: float, r: float) -> str:
@@ -296,11 +312,15 @@ def ace(suit: str) -> str:
                 ),
                 (
                     f'<g fill="none" stroke="{GOLD}" stroke-width="1.5" stroke-linecap="round">'
-                    '<path d="M0,-30 C-3,-18 -20,-10 -25,3 C-29,14 -16,20 -12,11 C-10,5 -17,3 -18,8"/>'
+                    '<path d="M0,-30 C-3,-18 -20,-10 -25,3 C-29,14 -16,20 -12,11 '
+                    'C-10,5 -17,3 -18,8"/>'
                     '<path d="M0,-30 C3,-18 20,-10 25,3 C29,14 16,20 12,11 C10,5 17,3 18,8"/>'
                     '<path d="M-33,12 C-34,22 -26,27 -20,24 M33,12 C34,22 26,27 20,24"/></g>'
                 ),
-                f'<path d="M0,-17 L7,-3 L0,11 L-7,-3 Z" fill="{RED}" stroke="{GOLD}" stroke-width="1.6"/>',
+                (
+                    f'<path d="M0,-17 L7,-3 L0,11 L-7,-3 Z" fill="{RED}" stroke="{GOLD}" '
+                    'stroke-width="1.6"/>'
+                ),
                 *(
                     f'<circle cx="{x}" cy="{y}" r="1.7" fill="{GOLD}"/>'
                     for x, y in ((0, -35), (0, 17), (-11, -4), (11, -4), (-26, 17), (26, 17))
@@ -313,7 +333,7 @@ def ace(suit: str) -> str:
     return out
 
 
-# --- courts ------------------------------------------------------------------------------------------
+# --- courts ------------------------------------------------------------------------------------
 #
 # A court is half a figure, drawn once and turned: local coordinates have (0, 0) at the card's
 # centre and the panel's top edge at -PANEL_H. A slanted sash hides the join.
@@ -359,11 +379,11 @@ def spots(points: list[tuple[float, float]]) -> str:
 
 def face(*, wink: bool, smile: bool, lashes: bool = False) -> str:
     """The Spanish deck's face, on a head of radius 58 at (0, 0)."""
-    out = '<circle cx="-20" cy="2" r="5.8" fill="#2b1d14"/><circle cx="-18.5" cy="0" r="1.9" fill="#fff"/>'
+    out = dot(-20, 2, 5.8, INK) + dot(-18.5, 0, 1.9, "#fff")
     if wink:
         out += path("M11,3 q9,-8 18,0", width=4)
     else:
-        out += '<circle cx="20" cy="2" r="5.8" fill="#2b1d14"/><circle cx="21.5" cy="0" r="1.9" fill="#fff"/>'
+        out += dot(20, 2, 5.8, INK) + dot(21.5, 0, 1.9, "#fff")
     out += path("M-31,-14 q11,-8 21,-2 M10,-16 q10,-6 21,2", width=3.5)
     if lashes:
         out += path("M-26,-1 l-7,-4 M-25,4 l-7,1", width=2.6)
@@ -426,7 +446,7 @@ def king_head(suit: str, hair: str) -> str:
     out += path(
         "M-64,-34 L-68,-104 L-38,-74 L-22,-122 L0,-80 L22,-122 L38,-74 L68,-104 L64,-34 Z", GOLD
     )
-    out += f'<rect x="-66" y="-58" width="132" height="26" rx="5" fill="{DARK_GOLD}" stroke="{INK}" stroke-width="4"/>'
+    out += bar(-66, -58, 132, 26, DARK_GOLD, 4, rx=5)
     out += "".join(
         circle(x, y, 7.5, GOLD) for x, y in ((-68, -108), (-22, -127), (22, -127), (68, -108))
     )
@@ -449,7 +469,7 @@ def queen_head(suit: str, hair: str) -> str:
         width=2.5,
         extra='opacity="0.4"',
     )
-    out += f'<rect x="-19" y="46" width="38" height="50" fill="{SKIN}" stroke="{INK}" stroke-width="5"/>'
+    out += bar(-19, 46, 38, 50, SKIN, 5)
     out += head()
     out += face(wink=False, smile=False, lashes=True)
     # Hair parted in the middle, falling over the temples.
@@ -476,7 +496,7 @@ def jack_head(suit: str, hair: str, hat: str) -> str:
         "C78,44 80,0 54,-30 Z",
         hair,
     )
-    out += f'<rect x="-19" y="46" width="38" height="50" fill="{SKIN}" stroke="{INK}" stroke-width="5"/>'
+    out += bar(-19, 46, 38, 50, SKIN, 5)
     out += head()
     out += face(wink=(11, suit) in WINKS, smile=True)
     out += path(
@@ -488,7 +508,10 @@ def jack_head(suit: str, hair: str, hat: str) -> str:
     out += path("M36,-66 C62,-92 80,-112 108,-126 C100,-96 78,-68 46,-50 Z", ERMINE, 4)
     out += path("M42,-58 C64,-78 82,-98 100,-118", width=2.5)
     out += path("M-58,-54 C-62,-104 50,-116 60,-62 Z", hat)
-    out += f'<ellipse cx="0" cy="-46" rx="76" ry="21" fill="{hat}" stroke="{INK}" stroke-width="5" transform="rotate(-5,0,-46)"/>'
+    out += (
+        f'<ellipse cx="0" cy="-46" rx="76" ry="21" fill="{hat}" stroke="{INK}" '
+        'stroke-width="5" transform="rotate(-5,0,-46)"/>'
+    )
     out += path("M-58,-42 Q0,-32 58,-52", width=5, stroke=GOLD)
     out += circle(42, -56, 9, GOLD)
     return out
@@ -504,7 +527,7 @@ def sword(length: float = 250) -> str:
     out += path(f"M0,-20 L0,{top + 40}", width=2, extra='opacity="0.5"')
     out += path("M-46,-24 Q0,-12 46,-24 L46,-10 Q0,2 -46,-10 Z", GOLD, 4)
     out += circle(-47, -17, 9, GOLD) + circle(47, -17, 9, GOLD)
-    out += f'<rect x="-9" y="-6" width="18" height="52" rx="5" fill="{WOOD}" stroke="{INK}" stroke-width="4"/>'
+    out += bar(-9, -6, 18, 52, WOOD, 4, rx=5)
     return out + circle(0, 54, 13, GOLD, 4)
 
 
@@ -517,7 +540,7 @@ def axe() -> str:
         "M56,-258 C64,-230 64,-200 56,-172", stroke="#ffffff", width=4, extra='opacity="0.8"'
     )
     out += path("M-8,-236 L-36,-226 L-36,-204 L-8,-194 Z", STEEL)
-    out += f'<rect x="-13" y="-252" width="26" height="74" rx="5" fill="{GOLD}" stroke="{INK}" stroke-width="4"/>'
+    out += bar(-13, -252, 26, 74, GOLD, 4, rx=5)
     return out + circle(0, -276, 11, GOLD, 4)
 
 
@@ -528,7 +551,7 @@ def halberd() -> str:
         "M8,-238 C28,-240 44,-250 50,-262 C60,-232 60,-206 50,-178 C40,-190 26,-196 8,-198 Z", STEEL
     )
     out += path("M-8,-232 C-22,-230 -34,-222 -42,-208 C-34,-206 -20,-204 -8,-206 Z", STEEL)
-    out += f'<rect x="-12" y="-244" width="24" height="54" rx="5" fill="{GOLD}" stroke="{INK}" stroke-width="4"/>'
+    out += bar(-12, -244, 24, 54, GOLD, 4, rx=5)
     return out + path(
         "M0,-186 C-18,-166 -10,-150 -16,-132 M0,-186 C12,-166 6,-150 10,-134", stroke=RED, width=7
     )
@@ -638,7 +661,7 @@ def hourglass() -> str:
     out += path("M-25,-122 C-20,-106 -5,-98 0,-88 C5,-98 20,-106 25,-122 Z", GOLD, 2.5)
     out += path("M-28,-26 C-22,-46 -8,-54 0,-58 C8,-54 22,-46 28,-26 Z", GOLD, 2.5)
     for y in (-164, -24):
-        out += f'<rect x="-44" y="{y}" width="88" height="18" rx="6" fill="{WOOD}" stroke="{INK}" stroke-width="4"/>'
+        out += bar(-44, y, 88, 18, WOOD, 4, rx=6)
     return out + path("M-38,-146 L-38,-24 M38,-146 L38,-24", width=5)
 
 
@@ -789,7 +812,8 @@ def two_ended(half: str, wash: str, sash: str, badge: str) -> str:
     angle = math.degrees(math.atan2(-SLANT, PANEL_W))
     long = PANEL_W + 20
     band = (
-        f'<g transform="rotate({angle:.2f})"><rect x="{-long}" y="-25" width="{2 * long}" height="50" '
+        f'<g transform="rotate({angle:.2f})"><rect x="{-long}" y="-25" width="{2 * long}" '
+        'height="50" '
         f'fill="{GOLD}" stroke="{INK}" stroke-width="5"/>'
         f'<rect x="{-long}" y="-15" width="{2 * long}" height="30" fill="{sash}" stroke="{INK}" '
         'stroke-width="2.5"/>'
@@ -813,7 +837,7 @@ def court_card(rank: int, suit: str) -> str:
     return two_ended(court(rank, suit), main, main, pip(suit, -152, -430, 92))
 
 
-# --- jokers ------------------------------------------------------------------------------------------
+# --- jokers ------------------------------------------------------------------------------------
 
 
 def joker_half(main: str, accent: str, hair: str) -> str:
@@ -834,7 +858,7 @@ def joker_half(main: str, accent: str, hair: str) -> str:
     puppet += path("M30,-172 C34,-214 62,-212 60,-180 C48,-194 30,-186 22,-160 Z", accent, 4)
     puppet += path("M-28,-172 C-22,-206 -10,-216 0,-232 C10,-216 22,-206 28,-172 Z", GOLD, 4)
     puppet += circle(0, -164, 26, SKIN, 4)
-    puppet += '<circle cx="-9" cy="-166" r="3" fill="#2b1d14"/><circle cx="9" cy="-166" r="3" fill="#2b1d14"/>'
+    puppet += dot(-9, -166, 3, INK) + dot(9, -166, 3, INK)
     puppet += path("M-10,-156 q10,10 20,0", width=2.6)
     puppet += path("M-26,-142 L-14,-122 L0,-136 L14,-122 L26,-142 Z", ERMINE, 3.5)
     puppet += (
@@ -859,10 +883,15 @@ def joker_half(main: str, accent: str, hair: str) -> str:
         path(f"M{x},-22 L{x + 5},-10 L{x},2 L{x - 5},-10 Z", main, 2) for x in (-20, 20)
     )
     eyes = (
-        '<circle cx="-20" cy="4" r="5.8" fill="#2b1d14"/><circle cx="20" cy="4" r="5.8" fill="#2b1d14"/>'
-        '<circle cx="-18.5" cy="2" r="1.9" fill="#fff"/><circle cx="21.5" cy="2" r="1.9" fill="#fff"/>'
+        dot(-20, 4, 5.8, INK)
+        + dot(20, 4, 5.8, INK)
+        + dot(-18.5, 2, 1.9, "#fff")
+        + dot(21.5, 2, 1.9, "#fff")
     )
-    cheeks = f'<g fill="{RED}" opacity="0.5"><circle cx="-36" cy="22" r="10"/><circle cx="36" cy="22" r="10"/></g>'
+    cheeks = (
+        f'<g fill="{RED}" opacity="0.5"><circle cx="-36" cy="22" r="10"/>'
+        '<circle cx="36" cy="22" r="10"/></g>'
+    )
     hair_d = "M-56,-10 C-76,10 -74,40 -62,50 L-40,40 Z M56,-10 C76,10 74,40 62,50 L40,40 Z"
     figure = (
         path(hair_d, hair) + head() + marks + eyes + cheeks + circle(0, 14, 8, RED, 3) + grin + hat
@@ -907,7 +936,7 @@ def joker(name: str) -> str:
     return card(frame_color, at(INDEX_X, 134, star), body)
 
 
-# --- the back ----------------------------------------------------------------------------------------
+# --- the back ----------------------------------------------------------------------------------
 
 
 def back() -> str:
@@ -942,10 +971,12 @@ def back() -> str:
         paper()
         + f'<defs><clipPath id="field"><rect {inner}/></clipPath></defs>'
         + f'<rect {box} fill="{RED}" stroke="{INK}" stroke-width="5"/>'
-        + f'<rect x="{x0 + 11}" y="{y0 + 11}" width="{w - 22}" height="{h - 22}" rx="16" fill="none" '
+        + f'<rect x="{x0 + 11}" y="{y0 + 11}" width="{w - 22}" height="{h - 22}" rx="16" '
+        f'fill="none" '
         f'stroke="{GOLD}" stroke-width="5" stroke-dasharray="1 14" stroke-linecap="round"/>'
         + f'<rect {inner} fill="{NAVY}"/>'
-        + f'<g clip-path="url(#field)"><path d="{lattice}" stroke="{GOLD}" stroke-width="4" fill="none"/>'
+        + f'<g clip-path="url(#field)"><path d="{lattice}" stroke="{GOLD}" '
+        'stroke-width="4" fill="none"/>'
         + f'<g fill="{GOLD}">{both_ways(cells)}</g></g>'
         + f'<rect {inner} fill="none" stroke="{INK}" stroke-width="7"/>'
         + f'<rect {inner} fill="none" stroke="{GOLD}" stroke-width="3.5"/>'
