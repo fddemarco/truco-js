@@ -696,7 +696,7 @@ export const en: Record<MessageKey, string> = {
   "domino.won": "{name} wins the partida!",
   "domino.hand.cierre": "Cierre",
   "domino.hand.tie": "A tie for the lowest: nobody scores",
-  "domino.hand.wins": "{name} scores {points}",
+  "domino.hand.wins": "{points} points for {name}",
   "domino.hand.pips": "{n} points in hand",
   "domino.hand.none": "No tiles",
   "domino.hand.next": "The next mano is coming…",

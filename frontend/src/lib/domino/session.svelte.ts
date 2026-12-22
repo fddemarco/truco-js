@@ -13,6 +13,8 @@ export interface DominoBeat extends Beat<DominoView> {
   events: DominoEvent[];
 }
 
+// The server waits these times before the next deal: keep SHOW_MS and SHOW_END_MS in the backend's
+// `app/games/domino/session.py` equal.
 export const THINK_MS = 600; // a bot or another player, before its tile shows
 const PLAY_MS = 600;
 const DRAW_MS = 450;

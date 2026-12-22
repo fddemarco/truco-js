@@ -702,7 +702,7 @@ export const es = {
   "domino.won": "¡Partida para {name}!",
   "domino.hand.cierre": "Cierre",
   "domino.hand.tie": "Empate en lo más bajo: nadie anota",
-  "domino.hand.wins": "{name} anota {points}",
+  "domino.hand.wins": "{points} puntos para {name}",
   "domino.hand.pips": "{n} puntos en la mano",
   "domino.hand.none": "Sin fichas",
   "domino.hand.next": "Sigue la próxima mano…",

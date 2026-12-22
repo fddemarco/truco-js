@@ -42,7 +42,11 @@ from app.games.table_schemas import EventView, GameKind, GameSpeed
 log = structlog.get_logger("game")
 
 # The wait after a hand before the next deal (ms), by speed: time to read the points.
-DEAL_WAIT_MS: dict[GameSpeed, int] = {"normal": 6000, "fast": 3000, "instant": 0}
+DEAL_WAIT_MS: dict[GameSpeed, int] = {"normal": 6000, "fast": 5000, "instant": 0}
+# How long the table shows each move (ms), by its event: the beats of the frontend's
+# `lib/domino/session.svelte.ts`, thinking included.
+SHOW_MS = {"jugar": 1200, "robar": 450, "pasar": 900}
+SHOW_END_MS = 1500  # the last tile, before the points cover the line
 MAX_EVENTS = 40  # the table's event log
 
 
@@ -148,7 +152,18 @@ class DominoSession(TableGame[DominoView]):
         return self.started and (hand is None or hand.finished) and not self.finished
 
     def _deal_wait_ms(self) -> int:
-        return 0 if self.partida.hand is None else DEAL_WAIT_MS[self.speed]
+        """The time to read the points, after the moves still to be shown: bots and passes can
+        play out the rest of a hand in the request of a person's last move."""
+        if self.partida.hand is None or self.speed == "instant":
+            return 0
+        pending = SHOW_END_MS
+        for step in reversed(self.steps):
+            kind = step.events[0].kind if step.events else ""
+            person = step.seat is not None and self.seats[step.seat].kind == "human"
+            if kind not in SHOW_MS or (person and kind != "pasar"):
+                break
+            pending += SHOW_MS[kind]
+        return DEAL_WAIT_MS[self.speed] + pending
 
     def _deal(self) -> None:
         self.deal_at = None

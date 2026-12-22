@@ -13,7 +13,7 @@
     sides = [],
     fresh = null,
     hinted = null,
-    maxUnit = 30,
+    maxUnit,
     onPlace,
   }: {
     line: readonly Tile[];
@@ -24,7 +24,7 @@
     fresh?: Tile | null;
     /** Assisted mode: the end the hint picks. */
     hinted?: Side | null;
-    /** The biggest half a tile may be (px). */
+    /** The biggest half a tile may be (px); by default, more on a big felt. */
     maxUnit?: number;
     onPlace?: (side: Side) => void;
   } = $props();
@@ -36,7 +36,8 @@
   const BASE = 40;
   const reach = $derived(reachFor(width || 320, height || 240));
   const layout = $derived(layoutLine(line, first, reach));
-  const unit = $derived(unitFor(layout, width || 320, height || 240, maxUnit));
+  const roomy = $derived(Math.min(46, Math.max(30, Math.min(width, height) / 14)));
+  const unit = $derived(unitFor(layout, width || 320, height || 240, maxUnit ?? roomy));
   const centre = $derived({
     x: (layout.box.left + layout.box.right) / 2,
     y: (layout.box.top + layout.box.bottom) / 2,

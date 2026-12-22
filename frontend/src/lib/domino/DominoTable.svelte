@@ -156,7 +156,7 @@
 {/snippet}
 
 <div
-  class="table-panel fixed inset-0 z-30 flex flex-col gap-2 overflow-hidden p-2 pt-[max(0.5rem,env(safe-area-inset-top))] text-amber-50 select-none"
+  class="table-panel fixed inset-0 z-30 flex flex-col gap-2 overflow-hidden p-2 pt-[max(0.5rem,env(safe-area-inset-top))] text-amber-50 md:pt-[max(1.5rem,env(safe-area-inset-top))] select-none"
 >
   <!-- the score: each team (or player) against the target -->
   <header class="flex items-start gap-2 text-sm">

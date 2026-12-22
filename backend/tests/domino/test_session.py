@@ -10,7 +10,7 @@ from app.domino.game import Config, DominoFormat
 from app.games import platform
 from app.games.domino import session as module
 from app.games.domino.schemas import DominoCreate, DominoPlay
-from app.games.domino.session import DominoSession, seats
+from app.games.domino.session import DEAL_WAIT_MS, SHOW_END_MS, SHOW_MS, DominoSession, seats
 from app.games.platform import GameError, Seat
 from tests.domino.test_game import tiles
 
@@ -133,3 +133,21 @@ def test_the_seats_match_the_format():
     made[1].bot = "?"
     with pytest.raises(GameError):
         DominoSession("g", Config(), made)
+
+
+def test_the_deal_waits_for_the_moves_still_to_be_shown(clock):
+    """The bots can play out a hand after a person's last move, passes included: the points
+    are on screen for the whole wait, not covered by the moves that led to them."""
+    longest = 0
+    for seed in range(12):
+        game, (token,) = table("parejas", seed=seed)
+        deal(game, clock)
+        game.speed = "normal"
+        while (view := game.view(token)).to_act is not None:
+            last = view.step
+            game.play(token, body(view.moves[0]))
+        after = [s for s in game.steps if s.index > last + 1]
+        shown = SHOW_END_MS + sum(SHOW_MS[s.events[0].kind] for s in after)
+        assert game.deal_at == clock[0] + DEAL_WAIT_MS["normal"] + shown
+        longest = max(longest, shown)
+    assert longest > DEAL_WAIT_MS["normal"]

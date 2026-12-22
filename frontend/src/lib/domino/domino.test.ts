@@ -209,7 +209,7 @@ describe("the dominó table", () => {
     table(makeView({ to_act: null, moves: [], last_hand }));
     const panel = screen.getByTestId("hand-result");
     expect(panel.textContent).toContain("Cierre");
-    expect(panel.textContent).toContain("Ana anota 7");
+    expect(panel.textContent).toContain("7 puntos para Ana");
     expect(screen.getByTestId("left-1").textContent).toContain("10 puntos en la mano");
     expect(
       within(screen.getByTestId("left-1")).getByRole("img", { name: "Ficha 5-5" }),
