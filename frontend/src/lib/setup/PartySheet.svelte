@@ -1,19 +1,21 @@
 <script lang="ts">
   import { t } from "$lib/i18n.svelte";
-  import { PARTY_LEVELS, type PartyLevel } from "./setup";
+  import { PARTY_LEVELS, type PartyLevel } from "./game";
   import Sheet from "./Sheet.svelte";
 
   /** Modo Fiesta's intensity: one tap picks it and closes the menu. */
   interface Props {
     value: PartyLevel;
+    intro: string;
+    note?: string;
     onPick: (value: PartyLevel) => void;
     onClose: () => void;
   }
-  let { value, onPick, onClose }: Props = $props();
+  let { value, intro, note, onPick, onClose }: Props = $props();
 </script>
 
 <Sheet title={t("play.party")} icon="devil" iconClass="text-[#ff7a59]" {onClose}>
-  <p class="mb-3 text-sm text-amber-100/80">{t("play.party.intro")}</p>
+  <p class="mb-3 text-sm text-amber-100/80">{intro}</p>
   <div class="space-y-2">
     {#each PARTY_LEVELS as level (level)}
       {@const chosen = level === value}
@@ -39,4 +41,5 @@
       </button>
     {/each}
   </div>
+  {#if note}<p class="mt-3 text-sm text-amber-100/75">{note}</p>{/if}
 </Sheet>

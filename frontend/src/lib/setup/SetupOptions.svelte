@@ -1,180 +1,124 @@
-<script lang="ts">
+<script lang="ts" generics="O extends RoomOptions">
   import { page } from "$app/state";
-  import { api, type ScoringInfo } from "$lib/api/client";
-  import ScoringEditor from "$lib/components/ScoringEditor.svelte";
-  import { i18n, t } from "$lib/i18n.svelte";
-  import type { ScoringPrefs } from "$lib/scoring";
+  import type { RoomOptions } from "$lib/api/client";
+  import { t } from "$lib/i18n.svelte";
+  import { partyOf, withParty, type SetupGame } from "./game";
   import OptionButton from "./OptionButton.svelte";
   import PartySheet from "./PartySheet.svelte";
   import Segmented from "./Segmented.svelte";
   import Sheet from "./Sheet.svelte";
-  import { SIZES, versus, type TableSetup } from "./setup";
   import { backSheet, closeSheets, openSheet } from "./sheets";
+  import Toggle from "./Toggle.svelte";
 
   /**
-   * How a truco table plays: the number of players in sight, everything else in two floating
-   * menus (Personalizar and Modo Fiesta) whose buttons say what is set.
+   * How a table of any game plays: how many in sight, everything else in floating menus
+   * (Personalizar and, where the game has it, Modo Fiesta) whose buttons say what is set.
    */
   interface Props {
-    setup: TableSetup;
-    scoring: ScoringPrefs;
-    onSetup: (changes: Partial<TableSetup>) => void;
-    onScoring: (scoring: ScoringPrefs) => void;
-    /** The champion's whispers, where a table can have them: on or off. */
-    whispers?: { on: boolean; onChange: (on: boolean) => void };
+    game: SetupGame<O>;
+    options: O;
+    onChange: (options: O) => void;
+    /** A game on this device. */
+    local?: boolean;
   }
-  let { setup, scoring, onSetup, onScoring, whispers }: Props = $props();
+  let { game, options, onChange, local = false }: Props = $props();
 
   const sheet = $derived(page.state.sheet);
-  const sizes = SIZES.map((size) => ({ value: size, label: versus(size) }));
-  // The usual lengths, and the one set in the points page when it is another.
-  const targets = $derived(
-    [...new Set([15, 30, scoring.target])]
-      .sort((a, b) => a - b)
-      .map((n) => ({ value: n, label: String(n) })),
-  );
-  const onlyRedondas = $derived(setup.size > 2 && setup.soloRedondas);
-  const summary = $derived(
-    [
-      ...(onlyRedondas ? [t("setup.onlyRedondas")] : []),
-      t(onlyRedondas ? "setup.alsoTo" : "setup.to", { target: scoring.target }),
-      t(`play.modeTitle.${setup.mode}`).toLocaleLowerCase(i18n.locale),
-    ].join(", "),
-  );
-  const customized = $derived(
-    onlyRedondas || setup.mode !== "strict" || scoring.target !== 30 || scoring.chains.length > 0,
-  );
-
-  let info = $state<ScoringInfo | null>(null);
-  $effect(() => {
-    if (sheet === "points" && !info)
-      void api.GET("/api/games/scoring").then(
-        (r) => (info = r.data ?? null),
-        () => {},
-      );
-  });
+  const sizes = $derived(game.sizes());
+  const fields = $derived(game.fields(options, local));
+  const inner = $derived(fields.find((f) => f.kind === "page" && sheet === `option:${f.id}`));
+  const party = $derived(partyOf(options));
 </script>
 
-{#snippet toggle(label: string, on: boolean, onChange: (on: boolean) => void)}
-  <button
-    type="button"
-    role="switch"
-    aria-checked={on}
-    aria-label={label}
-    class="flex h-8 w-14 shrink-0 items-center rounded-full border border-amber-100/25 p-1 transition {on
-      ? 'justify-end bg-amber-400'
-      : 'justify-start bg-black/45'}"
-    onclick={() => onChange(!on)}
-  >
-    <span class="h-6 w-6 rounded-full {on ? 'bg-amber-950' : 'bg-amber-50'}"></span>
-  </button>
-{/snippet}
-
 <div class="space-y-3">
-  <Segmented
-    name="size"
-    label={t("setup.players")}
-    options={sizes}
-    value={setup.size}
-    onChange={(size) => onSetup({ size })}
-    large
-  />
-  <div class="grid grid-cols-2 gap-3">
+  <div>
+    {#if sizes.every((s) => s.label === String(s.value))}
+      <!-- Bare numbers say what they count. -->
+      <p class="mb-1.5 font-bold text-amber-50" aria-hidden="true">{t("setup.players")}</p>
+    {/if}
+    <Segmented
+      name="size"
+      label={t("setup.players")}
+      options={sizes}
+      value={game.size(options)}
+      onChange={(size) => onChange(game.resize(options, size))}
+      large
+    />
+  </div>
+  <div class="grid gap-3 {game.party ? 'grid-cols-2' : ''}">
     <OptionButton
       icon="sliders"
       title={t("setup.customize")}
-      hint={summary}
-      active={customized}
+      hint={game.facts(options).join(", ")}
+      active={fields.some((f) => f.changed)}
       onclick={() => openSheet("customize")}
     />
-    <OptionButton
-      icon="devil"
-      iconClass="text-[#ff7a59]"
-      title={t("play.party")}
-      hint={t(`play.party.${setup.party}`)}
-      active={setup.party !== "off"}
-      onclick={() => openSheet("party")}
-    />
+    {#if game.party}
+      <OptionButton
+        icon="devil"
+        iconClass="text-[#ff7a59]"
+        title={t("play.party")}
+        hint={t(`play.party.${party}`)}
+        active={party !== "off"}
+        onclick={() => openSheet("party")}
+      />
+    {/if}
   </div>
 </div>
 
 {#if sheet === "customize"}
   <Sheet title={t("setup.customize")} onClose={closeSheets}>
     <div class="divide-y divide-amber-100/15">
-      {#if setup.size > 2}
-        <div class="flex items-center justify-between gap-4 py-4">
-          <div>
-            <p class="font-bold text-amber-50">{t("setup.onlyRedondas")}</p>
-            <p class="text-sm text-amber-100/75">{t("setup.onlyRedondasHint")}</p>
-          </div>
-          {@render toggle(t("setup.onlyRedondas"), setup.soloRedondas, (soloRedondas) =>
-            onSetup({ soloRedondas }),
-          )}
-        </div>
-      {/if}
-      <div class="flex items-center justify-between gap-4 py-4">
-        <p class="font-bold text-amber-50">{t("setup.target")}</p>
-        <Segmented
-          name="target"
-          label={t("setup.target")}
-          options={targets}
-          value={scoring.target}
-          onChange={(target) => onScoring({ ...scoring, target })}
-        />
-      </div>
-      <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4">
-        <div class="min-w-36 flex-1">
-          <p class="font-bold text-amber-50">{t("setup.rules")}</p>
-          <p class="text-sm text-amber-100/75">{t(`setup.rules.${setup.mode}`)}</p>
-        </div>
-        <Segmented
-          name="mode"
-          label={t("setup.rules")}
-          options={(["strict", "interactive"] as const).map((m) => ({
-            value: m,
-            label: t(`play.modeTitle.${m}`),
-          }))}
-          value={setup.mode}
-          onChange={(mode) => onSetup({ mode })}
-        />
-      </div>
-      {#if whispers}
-        <div class="flex items-center justify-between gap-4 py-4">
-          <div>
-            <p class="font-bold text-amber-50">{t("play.whispers")}</p>
-            <p class="text-sm text-amber-100/75">{t("setup.whispersHint")}</p>
-          </div>
-          {@render toggle(t("play.whispers"), whispers.on, whispers.onChange)}
-        </div>
-      {/if}
-      <button
-        type="button"
-        class="flex w-full items-center justify-between gap-4 py-4 text-left"
-        onclick={() => openSheet("points")}
-      >
-        <span>
-          <span class="block font-bold text-amber-50">{t("setup.points")}</span>
-          <span class="block text-sm text-amber-100/75"
-            >{scoring.chains.length ? t("setup.pointsOwn") : "Reglamento"}</span
+      {#each fields as f (f.id)}
+        {#if f.kind === "page"}
+          <button
+            type="button"
+            class="flex w-full items-center justify-between gap-4 py-4 text-left"
+            onclick={() => openSheet(`option:${f.id}`)}
           >
-        </span>
-        <span class="text-2xl text-amber-100/75" aria-hidden="true">›</span>
-      </button>
+            <span>
+              <span class="block font-bold text-amber-50">{f.label}</span>
+              <span class="block text-sm text-amber-100/75">{f.hint}</span>
+            </span>
+            <span class="text-2xl text-amber-100/75" aria-hidden="true">›</span>
+          </button>
+        {:else}
+          <div
+            class="flex items-center justify-between gap-x-4 gap-y-2 py-4 {f.kind === 'choice'
+              ? 'flex-wrap'
+              : ''}"
+          >
+            <div class={f.kind === "choice" && f.hint ? "min-w-36 flex-1" : ""}>
+              <p class="font-bold text-amber-50">{f.label}</p>
+              {#if f.hint}<p class="text-sm text-amber-100/75">{f.hint}</p>{/if}
+            </div>
+            {#if f.kind === "toggle"}
+              <Toggle label={f.label} on={f.on} onChange={(on) => onChange(f.set(on))} />
+            {:else}
+              <Segmented
+                name={f.id}
+                label={f.label}
+                options={f.options}
+                value={f.value}
+                onChange={(value) => onChange(f.set(value))}
+              />
+            {/if}
+          </div>
+        {/if}
+      {/each}
     </div>
   </Sheet>
-{:else if sheet === "points"}
-  <Sheet title={t("setup.points")} wide onClose={closeSheets} onBack={backSheet}>
-    {#if info}
-      <ScoringEditor {info} value={scoring} onChange={onScoring} />
-    {:else}
-      <p class="py-8 text-center text-amber-100/70">…</p>
-    {/if}
+{:else if inner?.kind === "page"}
+  <Sheet title={inner.label} wide onClose={closeSheets} onBack={backSheet}>
+    <inner.page {options} {onChange} />
   </Sheet>
-{:else if sheet === "party"}
+{:else if sheet === "party" && game.party}
   <PartySheet
-    value={setup.party}
-    onPick={(party) => {
-      onSetup({ party });
+    value={party}
+    intro={game.party.intro(options)}
+    note={game.party.note?.()}
+    onPick={(level) => {
+      onChange(withParty(options, level));
       closeSheets();
     }}
     onClose={closeSheets}

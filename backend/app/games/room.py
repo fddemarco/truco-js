@@ -1,7 +1,7 @@
 """Rooms: where people gather before an online game, at the link the game will have.
 
 Whoever creates the room is its host. Anyone with the link joins without choosing anything:
-they get the first free place, so the teams fill in turns (places alternate between them), or
+they get the first free place, so teams fill in turns (places alternate between them), or
 a bot's, or they wait outside the teams when every place has a person. The host picks what is
 played, moves people, puts bots in free places and starts.
 
@@ -24,14 +24,18 @@ from typing import Any
 
 import structlog
 
-from app.games import platform, setup
+from app.games import platform, room_games
 from app.games.characters import CHARACTER_NAMES, Character
 from app.games.platform import Conflict, Forbidden, GameError, NotFound, Seat, TableGame
-from app.games.room_schemas import HostedBot, RoomBot, RoomSeatView, RoomStarted, RoomView
-from app.games.schemas import GameCreate, GameOptions, SeatSetup
-from app.games.session import GameSession
+from app.games.room_schemas import (
+    HostedBot,
+    RoomBot,
+    RoomOptions,
+    RoomSeatView,
+    RoomStarted,
+    RoomView,
+)
 from app.games.table_schemas import GameKind
-from app.truco.config import PLAYERS
 
 log = structlog.get_logger("game")
 
@@ -44,23 +48,28 @@ class Member(Seat):
     id: str = ""
     place: int | None = None
     left_at: int | None = None  # when they closed the page, until seen again
-    setup: SeatSetup | None = None  # a bot's, for its seat in the game
+    setup: RoomBot | None = None  # a bot's, for its seat in the game
 
 
 class Room(TableGame[RoomView]):
-    game = GameKind.TRUCO
+    game = GameKind.TRUCO  # its options say which
     seats: list[Member]  # type: ignore[assignment]  # everyone in the room, in join order
 
-    def __init__(self, game_id: str, options: GameOptions, name: str, character: Any) -> None:
-        setup.config(options)  # refuses what can't be played
+    def __init__(self, game_id: str, options: RoomOptions, name: str, character: Any) -> None:
+        room_games.check(options)
         self.options = options
+        self.game = options.game
         self.host = ""
         super().__init__(game_id, [self._person(name, character, [])])
         self._settle()
 
     @property
     def places(self) -> int:
-        return PLAYERS.get(self.options.format, 6)
+        return room_games.rules(self.options).places(self.options)
+
+    @property
+    def teams(self) -> bool:
+        return room_games.rules(self.options).teams(self.options)
 
     @property
     def people(self) -> list[Member]:
@@ -88,6 +97,7 @@ class Room(TableGame[RoomView]):
             score=[],
             me=me,
             places=self.places,
+            teams=self.teams,
             options=self.options,
             seats=[
                 RoomSeatView(
@@ -101,7 +111,7 @@ class Room(TableGame[RoomView]):
                     kind=m.kind,
                     joined=True,
                     online=m.online(now),
-                    bot=_bot_name(m.setup),
+                    bot=_bot_name(self.game, m.setup),
                 )
                 for i, m in enumerate(self.seats)
             ],
@@ -160,10 +170,12 @@ class Room(TableGame[RoomView]):
 
     # --- what the host decides ------------------------------------------------------------
 
-    def configure(self, token: str, options: GameOptions) -> RoomView:
+    def configure(self, token: str, options: RoomOptions) -> RoomView:
         with self.lock:
             me = self._as_host(token)
-            setup.config(options)
+            if options.game != self.game:
+                raise GameError(f"this is a {self.game} room")
+            room_games.check(options)
             self.options = options
             self._settle()
             return self._changed(me)
@@ -184,12 +196,17 @@ class Room(TableGame[RoomView]):
             return self._changed(me)
 
     def shuffle(self, token: str, rng: random.Random | None = None) -> RoomView:
-        """Teams at random, with as many people in each as can be; bots take what is left."""
+        """Places at random: in teams, with as many people in each as can be. Bots take what is
+        left."""
         rng = rng or random.SystemRandom()
         with self.lock:
             me = self._as_host(token)
-            first = rng.randrange(2)
-            order = [p ^ first for p in range(self.places)]  # the teams in turns
+            order = list(range(self.places))
+            if self.teams:
+                first = rng.randrange(2)
+                order = [p ^ first for p in order]  # the teams in turns
+            else:
+                rng.shuffle(order)
             people, bots = self.people, [m for m in self.seats if m.kind == "bot"]
             rng.shuffle(people)
             rng.shuffle(bots)
@@ -229,19 +246,11 @@ class Room(TableGame[RoomView]):
             players = [m for m in seated if m is not None]
             if len(players) < self.places:
                 raise GameError("there are free places")
-            body = GameCreate(
-                **self.options.model_dump(), seats=[self._seat_setup(m) for m in players]
-            )
-            table = setup.seats(body)
-            for seat, m in zip(table, players, strict=True):
-                seat.token, seat.last_seen_ms, seat.left = m.token, m.last_seen_ms, m.left
-            game = GameSession(
-                self.id,
-                setup.config(self.options),
-                table,
-                team_names=setup.team_names(self.options),
-                speed=self.options.speed,
-            )
+            sitters = [room_games.Sitter(m.name, m.character, m.setup) for m in players]
+            game = room_games.table(self.id, self.options, sitters)
+            for seat, m in zip(game.seats, players, strict=True):
+                if m.kind == "human":
+                    seat.token, seat.last_seen_ms, seat.left = m.token, m.last_seen_ms, m.left
             # The clients drop views older than theirs, and steps are kept by their index.
             game.version, game._next_step = self.version, self._next_step
             game.room = self
@@ -323,7 +332,7 @@ class Room(TableGame[RoomView]):
     def _seat_bots(self, bots: Sequence[RoomBot]) -> None:
         for wanted in bots:
             self._check_place(wanted.place)
-            settings = setup.check_bot(wanted)
+            room_games.check(self.options, wanted)
             there = self._at(wanted.place)
             if there is not None and there.kind == "human":
                 continue  # they came in while the host was choosing
@@ -337,12 +346,11 @@ class Room(TableGame[RoomView]):
                 "bot",
                 wanted.name.strip() or CHARACTER_NAMES[character],
                 character,
-                bot=settings,
                 client_bot=wanted.client_bot if wanted.kind == "client_bot" else None,
                 marker=wanted.marker,
                 id=secrets.token_urlsafe(6),
                 place=wanted.place,
-                setup=SeatSetup.model_validate(wanted.model_dump(exclude={"place"})),
+                setup=wanted,
             )
             self.seats.append(bot)
 
@@ -354,15 +362,11 @@ class Room(TableGame[RoomView]):
             bot.name = CHARACTER_NAMES[free[0]]
         bot.character = free[0]
 
-    def _seat_setup(self, m: Member) -> SeatSetup:
-        base = m.setup or SeatSetup.model_validate({"kind": "human"})
-        return base.model_copy(update={"name": m.name, "character": m.character})
 
-
-def _bot_name(setup: SeatSetup | None) -> str | None:
-    if setup is None:
-        return None
-    return setup.client_bot if setup.kind == "client_bot" else f"preset:{setup.bot_preset or ''}"
+def _bot_name(game: GameKind, bot: RoomBot | None) -> str | None:
+    if bot is None or bot.kind == "client_bot":
+        return bot and bot.client_bot
+    return f"preset:{bot.bot_preset or ''}" if game == GameKind.TRUCO else f"level:{bot.level}"
 
 
 def _room_of(game: TableGame[Any], token: str) -> tuple[Room, int]:

@@ -1,0 +1,69 @@
+"""Turning each game's create request into its table, for everywhere one is made: the API's
+create routes, a room when it starts (app/games/room_games.py) and the browser's offline games
+(app/games/local.py, so no web or database imports). What can't be played raises `GameError`,
+or `ValueError` from the engine."""
+
+from typing import Any
+
+from app.escoba.game import Config as EscobaConfig
+from app.games import setup
+from app.games.chancho.schemas import ChanchoCreate
+from app.games.chancho.session import ChanchoSession
+from app.games.chancho.session import config as chancho_config
+from app.games.chancho.session import seats as chancho_seats
+from app.games.chinchon.schemas import ChinchonCreate
+from app.games.chinchon.session import ChinchonSession
+from app.games.chinchon.session import config as chinchon_config
+from app.games.chinchon.session import seats as chinchon_seats
+from app.games.escoba.schemas import EscobaCreate
+from app.games.escoba.session import EscobaSession
+from app.games.escoba.session import seats as escoba_seats
+from app.games.platform import TableGame
+from app.games.schemas import GameCreate, GameCreated
+from app.games.session import GameSession
+
+type Create = GameCreate | EscobaCreate | ChinchonCreate | ChanchoCreate
+
+
+def table(game_id: str, body: Create) -> TableGame[Any]:
+    match body:
+        case EscobaCreate():
+            return EscobaSession(
+                game_id,
+                EscobaConfig(body.format, body.target),
+                escoba_seats(body),
+                speed=body.speed,
+                assisted=body.assisted,
+                party=body.party.setup() if body.party else None,
+            )
+        case ChinchonCreate():
+            return ChinchonSession(
+                game_id,
+                chinchon_config(body),
+                chinchon_seats(body),
+                speed=body.speed,
+                assisted=body.assisted,
+                party=body.party.setup() if body.party else None,
+            )
+        case ChanchoCreate():
+            return ChanchoSession(
+                game_id,
+                chancho_config(body),
+                chancho_seats(body),
+                speed=body.speed,
+                assisted=body.assisted,
+            )
+        case _:
+            return GameSession(
+                game_id,
+                setup.config(body),
+                setup.seats(body),
+                team_names=setup.team_names(body),
+                speed=body.speed,
+            )
+
+
+def created(game: TableGame[Any]) -> GameCreated:
+    """The answer to a create request."""
+    tokens = {i: s.token for i, s in enumerate(game.seats) if s.client_bot and s.token}
+    return GameCreated(id=game.id, host_token=game.host_token, bot_tokens=tokens)

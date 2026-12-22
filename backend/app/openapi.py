@@ -42,10 +42,10 @@ TAGS = [
     },
     {
         "name": "rooms",
-        "description": "Where an online truco game is set up: create a room, share its id, and "
-        "its host chooses what to play, the teams and the bots, and starts. The room is read "
-        "with `GET /api/games/{game_id}` and becomes the game under the same id, for the same "
-        "tokens.",
+        "description": "Where an online game of any kind is set up: create a room, share its "
+        "id, and its host chooses what to play, the teams and the bots, and starts. The room is "
+        "read with `GET /api/games/{game_id}` and becomes the game under the same id, for the "
+        "same tokens.",
     },
     {
         "name": "escoba",

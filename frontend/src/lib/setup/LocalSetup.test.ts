@@ -19,20 +19,24 @@ import { teamChampion } from "$lib/bots/teams";
 import { DEFAULT_PROFILE, updateProfile } from "$lib/profile.svelte";
 import { loadAssisted } from "$lib/table/storage";
 import LocalSetup from "./LocalSetup.svelte";
+import { setupOf } from "./games";
 import { resetNav } from "./testNav.svelte";
 
 type Table = {
+  path: string;
   body: {
     format: string;
     mode: string;
     party: { intensity: string } | null;
     scoring: { target: number } | null;
-    seats: { kind: string; name: string; character: string; client_bot?: string }[];
+    seats: { kind: string; name: string; character: string; client_bot?: string; level?: string }[];
+    [option: string]: unknown;
   };
   people: (string | null)[];
   bots: Record<number, string>;
 };
 
+const open = (game = "truco") => render(LocalSetup, { game: setupOf(game) });
 const click = (role: string, name: RegExp | string) =>
   fireEvent.click(screen.getByRole(role, { name }));
 const menu = () => screen.queryByRole("dialog");
@@ -54,7 +58,7 @@ describe("partida local", () => {
   });
 
   it("is ready to start: one against one with the champion", async () => {
-    render(LocalSetup);
+    open();
     const table = await started();
     expect(table.body).toMatchObject({
       format: "pica_pica",
@@ -71,7 +75,7 @@ describe("partida local", () => {
     ["2 v 2", 4, "parejas_pica_pica"],
     ["3 v 3", 6, "reglamento"],
   ] as const)("plays %s with pica-pica and the champion team", async (label, size, format) => {
-    render(LocalSetup);
+    open();
     await click("radio", label);
     expect(screen.getByTestId("bots").textContent).toContain("Equipo campeón");
     const table = await started();
@@ -80,7 +84,7 @@ describe("partida local", () => {
   });
 
   it("customizes in a menu, and remembers it for the next table", async () => {
-    const { unmount } = render(LocalSetup);
+    const { unmount } = open();
     await click("button", /Personalizar/);
     expect(screen.queryByRole("switch", { name: "Solo redondas" })).toBeNull(); // 1 v 1
     await click("button", "Cerrar");
@@ -94,12 +98,12 @@ describe("partida local", () => {
     const expected = { format: "parejas", mode: "interactive", scoring: { target: 15 } };
     expect((await started()).body).toMatchObject(expected);
     unmount();
-    render(LocalSetup);
+    open();
     expect((await started()).body).toMatchObject(expected);
   });
 
   it("goes back from the points page to Personalizar", async () => {
-    render(LocalSetup);
+    open();
     await click("button", /Personalizar/);
     await click("button", /Puntos de cada canto/);
     await click("button", "Volver");
@@ -107,7 +111,7 @@ describe("partida local", () => {
   });
 
   it("picks Modo Fiesta with one tap", async () => {
-    render(LocalSetup);
+    open();
     await click("button", /Modo Fiesta/);
     await click("button", /Caos/);
     expect(menu()).toBeNull();
@@ -116,7 +120,7 @@ describe("partida local", () => {
   });
 
   it("changes every bot at once, or draws them", async () => {
-    render(LocalSetup);
+    open();
     await fireEvent.click(screen.getByTestId("bots"));
     const easy = ROSTER.find((b) => b.key.endsWith("~50"))!;
     await fireEvent.click(document.querySelector(`[data-value="rated:${easy.key}"]`)!);
@@ -131,7 +135,7 @@ describe("partida local", () => {
   });
 
   it("changes one place: a person who shares the device, or another bot", async () => {
-    render(LocalSetup);
+    open();
     await click("radio", "2 v 2");
     const places = () =>
       screen.getAllByRole("button", { name: /Sheriff$|En este dispositivo$|Vos$/ });
@@ -151,7 +155,7 @@ describe("partida local", () => {
   });
 
   it("offers the champion's whispers only where it can give them", async () => {
-    render(LocalSetup);
+    open();
     await click("button", /Personalizar/);
     await click("switch", "Susurros del campeón");
     await click("button", "Cerrar");
@@ -163,10 +167,120 @@ describe("partida local", () => {
   });
 
   it("says why it couldn't start", async () => {
-    render(LocalSetup);
+    open();
     createTable.mockResolvedValueOnce({ error: "Sin conexión" });
     await click("button", "Empezar");
     expect((await screen.findByRole("alert")).textContent).toBe("Sin conexión");
     expect(goto).not.toHaveBeenCalled();
+  });
+});
+
+describe("partida local of the other card games", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    resetNav();
+    goto.mockClear();
+    updateProfile({ ...DEFAULT_PROFILE, name: "Franco", character: "sombra" });
+  });
+
+  it.each([
+    ["escoba", "/api/escoba", { format: "mano_a_mano", target: 30, party: null }, 2, "pimc"],
+    [
+      "chinchon",
+      "/api/chinchon",
+      { deck: 50, limit: 100, menos_diez: true, reenganche: false, party: null },
+      2,
+      "heur-tuned-1",
+    ],
+    ["chancho", "/api/chancho", { eliminacion: false }, 4, null],
+  ] as const)(
+    "%s is ready to start against its champion",
+    async (game, path, body, places, bot) => {
+      open(game);
+      expect(screen.getByTestId("bots").textContent).toContain("Campeón");
+      const table = await started();
+      expect(table.path).toBe(path);
+      expect(table.body).toMatchObject({ ...body, assisted: false });
+      expect(table.people).toEqual(["Franco", ...Array(places - 1).fill(null)]);
+      const rest = table.body.seats.slice(1);
+      if (bot) expect(table.bots).toEqual({ 1: bot });
+      else expect(rest.every((s) => s.kind === "bot" && s.level === "dificil")).toBe(true);
+      expect(new Set(table.body.seats.map((s) => s.character)).size).toBe(places);
+    },
+  );
+
+  it("customizes each with its own options, and remembers them", async () => {
+    const { unmount } = open("chinchon");
+    await click("radio", "4");
+    await click("button", /Personalizar/);
+    await click("radio", "40");
+    await click("radio", "101");
+    await click("switch", "Menos diez");
+    await click("switch", "Reenganche");
+    await click("switch", "Con pistas");
+    await click("button", "Cerrar");
+    const button = screen.getByRole("button", { name: /Personalizar/ }).textContent;
+    expect(button).toContain("40 cartas, a 101, sin menos diez, reenganche, con pistas");
+    const options = { deck: 40, limit: 101, menos_diez: false, reenganche: true, assisted: true };
+    expect((await started()).body).toMatchObject(options);
+    unmount();
+    open("chinchon");
+    const again = await started();
+    expect(again.body).toMatchObject(options);
+    expect(again.people).toHaveLength(4);
+  });
+
+  it("starts as usual when what was stored can't be played", async () => {
+    localStorage.setItem(
+      "setup:escoba",
+      JSON.stringify({ options: { format: "seis", target: 7 }, bots: { all: "bot:gone" } }),
+    );
+    open("escoba");
+    const table = await started();
+    expect(table.body).toMatchObject({ format: "mano_a_mano", target: 30 });
+    expect(table.bots).toEqual({ 1: "pimc" });
+  });
+
+  it("plays Modo Fiesta with the server's strongest bot, and says so", async () => {
+    open("escoba");
+    await click("button", /Modo Fiesta/);
+    expect(menu()!.textContent).toContain("juegan con el bot difícil");
+    await click("button", /^Caos/);
+    const table = await started();
+    expect(table.body.party).toEqual({ intensity: "caos" });
+    expect(table.body.seats[1]).toMatchObject({ kind: "bot", level: "dificil" });
+    expect(table.bots).toEqual({});
+  });
+
+  it("shows partners in escoba's 2 v 2 only", async () => {
+    open("escoba");
+    expect(screen.queryByText("Equipo 1")).toBeNull();
+    await click("radio", "2 v 2");
+    expect(screen.getByText("Equipo 1")).toBeTruthy();
+    await click("radio", "De a 3");
+    expect(screen.queryByText("Equipo 1")).toBeNull();
+    expect((await started()).people).toEqual(["Franco", null, null]);
+  });
+
+  it("picks bots for everyone, or draws them", async () => {
+    open("escoba");
+    await fireEvent.click(screen.getByTestId("bots"));
+    expect(screen.queryByRole("button", { name: /Todos los bots/ })).toBeNull(); // all in sight
+    await fireEvent.click(document.querySelector('[data-value="level:facil"]')!);
+    expect((await started()).body.seats[1]).toMatchObject({ kind: "bot", level: "facil" });
+    const drawn = new Set<string>();
+    for (let i = 0; i < 25; i++) {
+      await click("button", "Bots al azar");
+      const bot = (await started()).body.seats[1];
+      drawn.add(bot.client_bot ?? bot.level!);
+    }
+    expect(drawn.size).toBeGreaterThan(2);
+  });
+
+  it("has no one else on this device where the game is a race, nor Modo Fiesta", async () => {
+    open("chancho");
+    expect(screen.queryByRole("button", { name: /Modo Fiesta/ })).toBeNull();
+    await fireEvent.click(screen.getAllByRole("button", { name: /Difícil$/ })[0]);
+    expect(within(menu()!).queryByRole("radio", { name: "Persona" })).toBeNull();
   });
 });

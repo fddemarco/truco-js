@@ -1,7 +1,7 @@
 /**
- * Creating a table of any game and sitting its people, as every setup page does: in this
- * browser (offline, the Pyodide worker) when every person plays on this device, else on the
- * server; the host's token is kept, so are the tokens of the client-side bots this browser
+ * Creating a table of any game whose people all play on this device (Partida local, a lesson's
+ * practice game) and sitting them: in this browser (offline, the Pyodide worker), or on the
+ * server where that can't run. An online game starts as a room instead (`$lib/room`). The host's token is kept, so are the tokens of the client-side bots this browser
  * plays (`seatBots.ts`), and each person on this device joins their seat.
  */
 import { api, errorMessage, offline } from "$lib/api/client";
@@ -16,8 +16,6 @@ export interface NewTable {
   body: object;
   /** Who sits where: the people's names; bots are null. */
   people: (string | null)[];
-  /** `local`: everyone on this device; `online`: only the first person here, the rest by link. */
-  where: "local" | "online";
   /** Client-side bots this browser plays, by seat: their names (`client_bot` in the body). */
   bots?: Record<number, string>;
 }
@@ -35,7 +33,7 @@ export async function createTable(table: NewTable): Promise<{ id: string } | { e
       ...init,
     }).catch(() => null);
   let created: Created | null = null;
-  if ((table.where === "local" || humans.length === 1) && (await localGamesAvailable())) {
+  if (await localGamesAvailable()) {
     created = await post(offline);
     if (created?.error) created = null;
   }
@@ -50,7 +48,7 @@ export async function createTable(table: NewTable): Promise<{ id: string } | { e
     tokens[seat] ? [[Number(seat), { token: tokens[seat], name }] as const] : [],
   );
   if (hosted.length) saveHostedBots(id, Object.fromEntries(hosted));
-  for (const seat of table.where === "local" ? humans : humans.slice(0, 1)) {
+  for (const seat of humans) {
     const joined = await joinSeat(id, seat, table.people[seat] ?? "").catch(() => null);
     if (!joined || "error" in joined) return { error: joined ? joined.error : t("game.offline") };
   }

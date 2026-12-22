@@ -1,22 +1,21 @@
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 
-from app.games import registry
-from app.games.platform import Conflict, GameError, TableGame
+from app.games.platform import Conflict, TableGame
 from app.games.room import Room, again, started
 from app.games.room_schemas import (
     RoomBots,
     RoomCreate,
     RoomJoined,
     RoomMove,
+    RoomOptions,
     RoomPlayer,
     RoomStarted,
     RoomView,
 )
-from app.games.schemas import GameOptions
 from app.ratelimit import client_key, rate_limited
-from app.routers.games import SeatToken, run_game
+from app.routers.games import SeatToken, make_game, run_game
 
 router = APIRouter(prefix="/rooms", tags=["rooms"])
 
@@ -38,21 +37,13 @@ def _room(game: TableGame[Any]) -> Room:
     },
 )
 def new_room(body: RoomCreate, creator: Annotated[str, Depends(client_key)]) -> RoomJoined:
-    """A room for an online game, with its creator in it as the host. Its `id` is the game's
-    too: `GET /api/games/{id}` answers a `RoomView` (`room: true`) until the host starts, then
-    the game's view, for the same token. The room closes 5 minutes after it was created if
-    the game hasn't started."""
-    try:
-        room = registry.create(
-            lambda game_id: Room(game_id, body.options, body.name, body.character),
-            creator=creator,
-        )
-    except registry.Full as e:
-        raise HTTPException(503, str(e)) from e
-    except registry.TooMany as e:
-        raise HTTPException(429, str(e)) from e
-    except GameError as e:
-        raise HTTPException(422, str(e)) from e
+    """A room for an online game (`options.game` says which), with its creator in it as the
+    host. Its `id` is the game's too: `GET /api/games/{id}` answers a `RoomView` (`room: true`)
+    until the host starts, then the game's view, for the same token. The room closes 5 minutes
+    after it was created if the game hasn't started."""
+    room = make_game(
+        lambda game_id: Room(game_id, body.options, body.name, body.character), creator
+    )
     token = room.seats[0].token
     assert token is not None
     return RoomJoined(id=room.id, token=token)
@@ -70,19 +61,19 @@ def join_room(game_id: str, body: RoomPlayer) -> RoomJoined:
 
 
 @router.put("/{game_id}/options", summary="Choose what to play (host only)")
-def set_options(game_id: str, body: GameOptions, token: SeatToken) -> RoomView:
+def set_options(game_id: str, body: RoomOptions, token: SeatToken) -> RoomView:
     """Changing how many play keeps everyone who fits in their place."""
     return run_game(game_id, lambda game: _room(game).configure(token, body))
 
 
 @router.post("/{game_id}/move", summary="Move someone (host only)")
 def move(game_id: str, body: RoomMove, token: SeatToken) -> RoomView:
-    """Puts a person or a bot in a place (even places are team 0); whoever was there takes
+    """Puts a person or a bot in a place (in teams, even places are team 0); whoever was there takes
     theirs."""
     return run_game(game_id, lambda game: _room(game).move(token, body.member, body.place))
 
 
-@router.post("/{game_id}/shuffle", summary="Draw the teams (host only)")
+@router.post("/{game_id}/shuffle", summary="Draw the teams, or the places (host only)")
 def shuffle(game_id: str, token: SeatToken) -> RoomView:
     return run_game(game_id, lambda game: _room(game).shuffle(token))
 

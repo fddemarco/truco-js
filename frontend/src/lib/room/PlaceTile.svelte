@@ -9,7 +9,8 @@
    * host it is a button (and, with a mouse, can be dragged onto another place).
    */
   interface Props {
-    team: 0 | 1;
+    /** Null: a game without teams. */
+    team: 0 | 1 | null;
     who: RoomSeat | null;
     hint: string;
     /** Picked to be moved. */
@@ -22,14 +23,19 @@
   }
   let { team, who, hint, selected = false, target = false, onclick, onDrop }: Props = $props();
 
+  const TEAM = [
+    { fill: "bg-[#818cf8]/20", edge: "border-[#818cf8]/40" },
+    { fill: "bg-rose-400/20", edge: "border-rose-400/40" },
+  ];
+  const own = $derived(
+    team === null ? { fill: "bg-black/35", edge: "border-amber-100/15" } : TEAM[team],
+  );
   const colour = $derived(
     selected
       ? "border-2 border-amber-300 bg-amber-400/25"
-      : !who
-        ? `border border-dashed ${target ? "border-amber-300" : "border-amber-100/35"} bg-black/15`
-        : `border ${team ? "bg-rose-400/20" : "bg-[#818cf8]/20"} ${
-            target ? "border-amber-300" : team ? "border-rose-400/40" : "border-[#818cf8]/40"
-          }`,
+      : who
+        ? `border ${own.fill} ${target ? "border-amber-300" : own.edge}`
+        : `border border-dashed bg-black/15 ${target ? "border-amber-300" : "border-amber-100/35"}`,
   );
   const cls =
     "flex min-h-18 w-full min-w-0 items-center gap-2 rounded-2xl p-2 text-left transition sm:min-h-24 sm:gap-3 sm:p-4";

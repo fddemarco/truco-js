@@ -1,14 +1,16 @@
 <script lang="ts">
   import { GAMES, tileCards, type GameId } from "$lib/games";
   import { t } from "$lib/i18n.svelte";
+  import { setupOf } from "$lib/setup/games";
   import HomeCorner from "./HomeCorner.svelte";
   import Icon from "./Icon.svelte";
   import MenuList from "./MenuList.svelte";
   import MenuRow from "./MenuRow.svelte";
+  import PlayButtons from "./PlayButtons.svelte";
   import ScreenButton from "./ScreenButton.svelte";
 
-  // A game's home (/escoba, /chinchon), the shape of truco's: its cards on the felt, one main
-  // action (Jugar), then learning, the rules and the shared settings, one level down each.
+  // A game's home (/escoba, /chinchon), the shape of truco's: its cards on the felt, the two
+  // ways to play, then learning, the rules and the shared settings, one level down each.
   let { game }: { game: GameId } = $props();
 
   const entry = $derived(GAMES.find((g) => g.id === game)!);
@@ -48,20 +50,7 @@
         {t("hub.players", { min: entry.players[0], max: entry.players[1] })}
       </p>
     </div>
-    <a
-      href="{base}/play"
-      class="flex items-center gap-4 rounded-2xl bg-amber-400 px-6 py-5 text-amber-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
-    >
-      <span
-        class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-amber-950/10"
-      >
-        <Icon name="play" class="h-6 w-6 translate-x-0.5" />
-      </span>
-      <span class="text-left">
-        <span class="block text-2xl font-black">{t("home.play")}</span>
-        <span class="block text-sm font-medium text-amber-950">{t("gameHome.playHint")}</span>
-      </span>
-    </a>
+    <PlayButtons game={setupOf(game)} />
     <nav aria-label={t("nav.menu")}>
       <MenuList>
         <MenuRow

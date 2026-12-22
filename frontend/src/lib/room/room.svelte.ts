@@ -3,14 +3,12 @@
  * coming and going) over the room's own requests. Its one token is this person's; when the
  * host starts, the same token is their seat in the game.
  */
-import { api, errorMessage, type GameOptions, type RoomBot, type RoomView } from "$lib/api/client";
+import { api, errorMessage, type RoomBot, type RoomOptions, type RoomView } from "$lib/api/client";
 import type { Character } from "$lib/avatar/avatar";
-import { speedOf } from "$lib/animation";
-import { drawTeamNames } from "$lib/game";
 import { t } from "$lib/i18n.svelte";
 import { log } from "$lib/log";
 import { profile } from "$lib/profile.svelte";
-import { loadSetup } from "$lib/setup/setup";
+import type { SetupGame } from "$lib/setup/game";
 import { seatHeader, TableSession, type ApiResult } from "$lib/table/session.svelte";
 import {
   loadRoom,
@@ -21,14 +19,12 @@ import {
   takeSeat,
 } from "$lib/table/storage";
 import type { TableView } from "$lib/table/types";
-import { toOptions } from "./options";
 
-/** Create a room set as this player's last table, with them in it. */
-export async function createRoom(): Promise<{ id: string } | { error: string }> {
-  const options = toOptions(loadSetup(), profile.scoring, {
-    team_names: drawTeamNames(),
-    speed: speedOf(profile.timing),
-  });
+/** Create a room set as this player's last table of a game, with them in it. */
+export async function createRoom(
+  game: Pick<SetupGame, "load">,
+): Promise<{ id: string } | { error: string }> {
+  const { options } = game.load();
   const res = await api
     .POST("/api/rooms", { body: { options, name: profile.name, character: profile.character } })
     .catch(() => null);
@@ -130,7 +126,7 @@ export class RoomSession extends TableSession<RoomView> {
   }
 
   /** What is chosen shows at once; the answer brings where it left everyone. */
-  async configure(options: GameOptions): Promise<void> {
+  async configure(options: RoomOptions): Promise<void> {
     if (this.view) this.view = { ...this.view, options };
     await this.ask(api.PUT("/api/rooms/{game_id}/options", { params: this.params, body: options }));
     if (this.error || this.offline) this.view = this.latest;

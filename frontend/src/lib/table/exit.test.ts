@@ -73,7 +73,7 @@ describe("the end screen", () => {
       "P1 se fue y no volvió a tiempo.",
     );
     expect(screen.getByRole("link", { name: "Nueva partida" }).getAttribute("href")).toBe(
-      "/escoba/play",
+      "/escoba",
     );
   });
 

@@ -92,3 +92,5 @@ export function gamesIn(group: GameGroup): GameEntry[] {
 export function tileCards(game: GameEntry): string[] {
   return game.cards.map(([n, s]) => cardSrc(n, s));
 }
+
+export const nameOfGame = (id: GameId): string => GAMES.find((g) => g.id === id)?.name ?? id;

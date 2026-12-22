@@ -61,11 +61,11 @@
 </script>
 
 {#if kind === "escoba"}
-  <EscobaPage {gameId} />
+  <EscobaPage {gameId} onRoom={show} />
 {:else if kind === "chinchon"}
-  <ChinchonPage {gameId} />
+  <ChinchonPage {gameId} onRoom={show} />
 {:else if kind === "chancho"}
-  <ChanchoPage {gameId} />
+  <ChanchoPage {gameId} onRoom={show} />
 {:else if kind === "room"}
   <RoomPage {gameId} onStarted={show} />
 {:else if kind !== null}

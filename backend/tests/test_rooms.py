@@ -28,7 +28,11 @@ class Table:
 
     def __init__(self, client, fmt="parejas_pica_pica", **options):
         self.client = client
-        body = {"options": {"format": fmt, **options}, "name": "Ana", "character": "sombra"}
+        body = {
+            "options": {"game": "truco", "format": fmt, **options},
+            "name": "Ana",
+            "character": "sombra",
+        }
         res = client.post("/api/rooms", json=body)
         assert res.status_code == 201, res.text
         self.id, self.host = res.json()["id"], res.json()["token"]
@@ -54,7 +58,7 @@ class Table:
         return res.json()
 
     def options(self, fmt, **options):
-        return self.ask("PUT", "options", {"format": fmt, **options})
+        return self.ask("PUT", "options", {"game": "truco", "format": fmt, **options})
 
     def bots(self, *places, bot=PRESET):
         return self.ask("PUT", "bots", {"bots": [{**bot, "place": p} for p in places]})
@@ -141,7 +145,7 @@ def test_only_the_host_decides(client):
     beto = table.join("Beto")
     ana = member(table.view(), "Ana")
     asks = [
-        ("PUT", "options", {"format": "pica_pica"}),
+        ("PUT", "options", {"game": "truco", "format": "pica_pica"}),
         ("POST", "move", {"member": ana, "place": 1}),
         ("POST", "shuffle", None),
         ("PUT", "bots", {"bots": []}),
@@ -182,7 +186,7 @@ def test_an_unknown_bot_is_refused(client, bot):
 
 
 def test_what_cant_be_played_is_refused(client):
-    bad = {"format": "pica_pica", "party": {"modifiers": ["nope"]}}
+    bad = {"game": "truco", "format": "pica_pica", "party": {"modifiers": ["nope"]}}
     assert client.post("/api/rooms", json={"options": bad}).status_code == 422
     table = Table(client)
     table.ask("PUT", "options", bad, status=400)
@@ -241,7 +245,7 @@ def test_when_the_host_leaves_the_next_person_is_the_host(client, clock):
     clock[0] += LEAVE_GRACE_MS
     view = table.view(beto)
     assert [(s["name"], s["host"], s["place"]) for s in view["seats"]] == [("Beto", True, 1)]
-    table.ask("PUT", "options", {"format": "pica_pica"}, token=beto)
+    table.ask("PUT", "options", {"game": "truco", "format": "pica_pica"}, token=beto)
 
 
 def test_an_unanswered_poll_wakes_when_someone_who_left_is_out(client, clock):

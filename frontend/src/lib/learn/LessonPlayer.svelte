@@ -93,7 +93,6 @@
       path: level.practice.path,
       body,
       people: body.seats.map((s) => (s.kind === "human" ? profile.name : null)),
-      where: "local",
     });
     if ("error" in made) {
       practiceError = made.error;

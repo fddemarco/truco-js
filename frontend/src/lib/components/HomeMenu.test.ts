@@ -2,12 +2,15 @@ import { fireEvent, render, screen } from "@testing-library/svelte";
 import { describe, expect, it, vi } from "vitest";
 
 const { createRoom, goto } = vi.hoisted(() => ({
-  createRoom: vi.fn(async (): Promise<{ id: string } | { error: string }> => ({ id: "r1" })),
+  createRoom: vi.fn(async (_: unknown): Promise<{ id: string } | { error: string }> => ({
+    id: "r1",
+  })),
   goto: vi.fn(),
 }));
 vi.mock("$lib/room/room.svelte", () => ({ createRoom }));
 vi.mock("$app/navigation", () => ({ goto }));
 
+import GameHome from "./GameHome.svelte";
 import HomeMenu from "./HomeMenu.svelte";
 
 describe("HomeMenu", () => {
@@ -52,5 +55,19 @@ describe("HomeMenu", () => {
   it("goes back to the games hub", () => {
     render(HomeMenu);
     expect(screen.getByRole("link", { name: /Juegos/ }).getAttribute("href")).toBe("/");
+  });
+});
+
+describe.each(["escoba", "chinchon", "chancho"] as const)("the home of %s", (game) => {
+  it("has the same two ways to play", async () => {
+    goto.mockClear();
+    createRoom.mockClear();
+    render(GameHome, { game });
+    expect(screen.getByRole("link", { name: /^Partida local/ }).getAttribute("href")).toBe(
+      `/${game}/local`,
+    );
+    await fireEvent.click(screen.getByRole("button", { name: /^Crear sala/ }));
+    await vi.waitFor(() => expect(goto).toHaveBeenCalledWith("/play/r1"));
+    expect(createRoom).toHaveBeenCalledWith(expect.objectContaining({ id: game }));
   });
 });

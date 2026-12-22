@@ -1,0 +1,130 @@
+"""What a room needs to know of each game (app/games/room.py): how many places its options
+make, whether they are two teams, and the table it becomes. A game's
+rooms need nothing else, so a new game adds one `RoomGame` here."""
+
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from typing import Any
+
+from app.escoba.game import Config as EscobaConfig
+from app.escoba.game import EscobaFormat
+from app.games import create
+from app.games.chancho.schemas import ChanchoCreate, ChanchoSeatSetup
+from app.games.chinchon.schemas import ChinchonCreate, ChinchonSeatSetup
+from app.games.escoba.schemas import EscobaCreate, EscobaOptions, EscobaSeatSetup
+from app.games.platform import GameError, TableGame
+from app.games.room_schemas import (
+    ChanchoRoomOptions,
+    ChinchonRoomOptions,
+    RoomBot,
+    RoomOptions,
+)
+from app.games.schemas import GameCreate, GameOptions, SeatSetup
+from app.truco.config import PLAYERS
+
+
+@dataclass(frozen=True)
+class Sitter:
+    """Who takes a place of the game: a person, or a bot as the host chose it."""
+
+    name: str
+    character: Any
+    bot: RoomBot | None = None
+
+
+@dataclass(frozen=True)
+class RoomGame:
+    places: Callable[[Any], int]
+    teams: Callable[[Any], bool]  # two teams, on alternate places; else everyone alone
+    body: Callable[[Any, Sequence[Sitter]], create.Create]
+
+
+def _truco_body(options: GameOptions, sitters: Sequence[Sitter]) -> GameCreate:
+    seats = [
+        SeatSetup(
+            kind=s.bot.kind if s.bot else "human",
+            name=s.name,
+            character=s.character,
+            bot_preset=s.bot.bot_preset if s.bot else None,
+            client_bot=s.bot.client_bot if s.bot else None,
+            marker=s.bot.marker if s.bot else None,
+        )
+        for s in sitters
+    ]
+    return GameCreate(**options.model_dump(), seats=seats)
+
+
+def _card_seat(s: Sitter, party: bool) -> dict[str, Any]:
+    """A seat of the other card games. Their client-side bots don't play Modo Fiesta: there
+    they sit as the server's strongest level."""
+    seat: dict[str, Any] = {"kind": "human", "name": s.name, "character": s.character}
+    if s.bot is None:
+        return seat
+    seat |= {"kind": s.bot.kind, "level": s.bot.level, "marker": s.bot.marker}
+    if s.bot.kind == "client_bot":
+        if party:
+            seat |= {"kind": "bot", "level": "dificil"}
+        else:
+            seat["client_bot"] = s.bot.client_bot
+    return seat
+
+
+def _escoba_body(options: EscobaOptions, sitters: Sequence[Sitter]) -> EscobaCreate:
+    party = options.party is not None
+    seats = [EscobaSeatSetup(**_card_seat(s, party)) for s in sitters]
+    return EscobaCreate(**options.model_dump(), seats=seats)
+
+
+def _chinchon_body(options: ChinchonRoomOptions, sitters: Sequence[Sitter]) -> ChinchonCreate:
+    party = options.party is not None
+    seats = [ChinchonSeatSetup(**_card_seat(s, party)) for s in sitters]
+    return ChinchonCreate(**options.model_dump(exclude={"players"}), seats=seats)
+
+
+def _chancho_body(options: ChanchoRoomOptions, sitters: Sequence[Sitter]) -> ChanchoCreate:
+    seats = []
+    for s in sitters:
+        if s.bot is not None and s.bot.kind == "client_bot":
+            raise GameError("chancho va has no client-side bots")
+        seats.append(ChanchoSeatSetup(**_card_seat(s, False)))
+    return ChanchoCreate(**options.model_dump(exclude={"players"}), seats=seats)
+
+
+TRUCO = RoomGame(
+    places=lambda o: PLAYERS.get(o.format, 6),
+    teams=lambda o: True,
+    body=_truco_body,
+)
+ESCOBA = RoomGame(
+    places=lambda o: EscobaConfig(o.format, o.target).players,
+    teams=lambda o: o.format == EscobaFormat.PAREJAS,
+    body=_escoba_body,
+)
+CHINCHON = RoomGame(places=lambda o: o.players, teams=lambda o: False, body=_chinchon_body)
+CHANCHO = RoomGame(places=lambda o: o.players, teams=lambda o: False, body=_chancho_body)
+
+
+def rules(options: RoomOptions) -> RoomGame:
+    match options:
+        case EscobaOptions():
+            return ESCOBA
+        case ChinchonRoomOptions():
+            return CHINCHON
+        case ChanchoRoomOptions():
+            return CHANCHO
+        case _:
+            return TRUCO
+
+
+def check(options: RoomOptions, bot: RoomBot | None = None) -> None:
+    """Refuse options, or a bot, the game can't be played with, before it starts: whatever a
+    table made with them would refuse. Raises `GameError`."""
+    people = [Sitter("", None)] * (rules(options).places(options) - (bot is not None))
+    try:
+        table("", options, [*people, *([Sitter("", None, bot)] if bot else [])])
+    except ValueError as e:
+        raise GameError(str(e)) from e
+
+
+def table(game_id: str, options: RoomOptions, sitters: Sequence[Sitter]) -> TableGame[Any]:
+    return create.table(game_id, rules(options).body(options, sitters))

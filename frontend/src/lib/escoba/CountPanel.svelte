@@ -2,6 +2,7 @@
   import { t } from "$lib/i18n.svelte";
   import { teamName } from "./text";
   import type { EscobaView } from "./types";
+  import NextGame from "$lib/table/NextGame.svelte";
 
   // Between hands: the last hand's count (E8), each team's points and what earned them, and
   // the score; once someone reached the target, who won and where to go next.
@@ -90,10 +91,7 @@
       </tbody>
     </table>
     {#if view.finished}
-      <div class="mt-4 flex justify-center gap-2">
-        <a class="btn btn-primary" href="/escoba/play">{t("escoba.again")}</a>
-        <a class="btn" href="/">{t("escoba.games")}</a>
-      </div>
+      <div class="mt-4"><NextGame {view} /></div>
     {:else}
       <p class="mt-3 text-center text-xs text-amber-100/60">{t("escoba.count.next")}</p>
     {/if}

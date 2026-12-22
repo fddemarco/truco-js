@@ -4,15 +4,19 @@
   import { play } from "$lib/audio.svelte";
   import { preloadAvatars } from "$lib/avatar/preload";
   import TableShell from "$lib/table/TableShell.svelte";
+  import type { TableView } from "$lib/table/types";
   import ChanchoTable from "./ChanchoTable.svelte";
   import { ChanchoSession } from "./session.svelte";
+  import { CHANCHO } from "./setup";
 
   // A chancho va table: the session keeps it fresh and plays the moves as beats; TableShell
   // draws what every table game shares (lobby, seat switcher, hot-seat curtain).
-  let { gameId }: { gameId: string } = $props();
+  let { gameId, onRoom }: { gameId: string; onRoom?: (next: TableView) => void } = $props();
 
   // svelte-ignore state_referenced_locally
   const game = new ChanchoSession(gameId, () => goto("/", { replaceState: true }));
+  // svelte-ignore state_referenced_locally
+  game.onTurned = onRoom ?? null;
   onMount(() => game.start());
 
   $effect(() => {
@@ -24,7 +28,7 @@
   });
 </script>
 
-<TableShell {game} gameName="chancho va">
+<TableShell {game} gameName={CHANCHO.name}>
   {#snippet table(view)}
     <ChanchoTable
       {view}

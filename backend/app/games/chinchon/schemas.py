@@ -33,8 +33,10 @@ class ChinchonSeatSetup(BaseModel):
     client_bot: str | None = Field(None, max_length=40)  # the roster's name, for client_bot
 
 
-class ChinchonCreate(BaseModel):
-    seats: list[ChinchonSeatSetup] = Field(min_length=2, max_length=4)  # one per player
+class ChinchonOptions(BaseModel):
+    """How a chinchón table plays, whoever sits at it."""
+
+    game: Literal[GameKind.CHINCHON] = GameKind.CHINCHON
     # 50: the 48-card deck and two comodines; 48 without them; 40 without 8s and 9s
     deck: Literal[40, 48, 50] = 50
     limit: Literal[100, 101] = 100  # a player passing it is out
@@ -46,6 +48,10 @@ class ChinchonCreate(BaseModel):
     assisted: bool = False
     # Modo Fiesta (docs/party-mode.md §11): server bots only.
     party: PartySetupModel | None = None
+
+
+class ChinchonCreate(ChinchonOptions):
+    seats: list[ChinchonSeatSetup] = Field(min_length=2, max_length=4)  # one per player
 
 
 class ChinchonCardIn(BaseModel):

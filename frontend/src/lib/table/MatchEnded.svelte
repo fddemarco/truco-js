@@ -1,13 +1,13 @@
 <script lang="ts">
   import { t } from "$lib/i18n.svelte";
-  import { endOutcome, newGame, tableExit } from "./exit";
+  import { endOutcome } from "./exit";
+  import NextGame from "./NextGame.svelte";
   import type { TableView } from "./types";
 
   // A game that ended before its rules ended it, for any table game: who gave up or left (or
   // that the host ended it), who wins by it, and where to go next.
   let { view, mySeats }: { view: TableView; mySeats: number[] } = $props();
 
-  const exit = tableExit();
   const ended = $derived(view.ended!);
   const outcome = $derived(endOutcome(view, mySeats));
   const title = $derived(
@@ -44,15 +44,6 @@
     {:else if !winners}
       <p class="text-sm text-amber-100/70">{t("exit.noWinner")}</p>
     {/if}
-    <nav class="flex flex-wrap justify-center gap-2 pt-2">
-      {#if exit?.again}
-        <button class="btn btn-primary" onclick={exit.again.go}
-          >{t(exit.again.open ? "room.back" : "room.again")}</button
-        >
-      {:else}
-        <a class="btn btn-primary" href={newGame(view)}>{t("end.newGame")}</a>
-      {/if}
-      <a class="btn" href="/">{t("escoba.games")}</a>
-    </nav>
+    <div class="pt-2"><NextGame {view} /></div>
   </div>
 </div>
