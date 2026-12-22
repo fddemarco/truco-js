@@ -3,9 +3,11 @@ import { describe, expect, it } from "vitest";
 import HomeMenu from "./HomeMenu.svelte";
 
 describe("HomeMenu", () => {
-  it("leads with one way to play, then rules and settings one level down", () => {
+  it("leads with playing online or on this device, then rules and settings one level down", () => {
     render(HomeMenu);
-    expect(screen.getByRole("link", { name: /^Jugar/ }).getAttribute("href")).toBe("/truco/play");
+    expect(screen.getByRole("link", { name: /^Jugar en línea/ }).getAttribute("href")).toBe(
+      "/truco/play",
+    );
     expect(screen.getByRole("link", { name: /Reglamento/ }).getAttribute("href")).toBe(
       "/truco/rules",
     );
