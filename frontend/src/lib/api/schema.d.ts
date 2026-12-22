@@ -199,6 +199,54 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/conga": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Create a conga game
+     * @description A new conga partida for 2 to 4 players, one entry per seat (bots with a `level`:
+     *     `facil`, `normal`, `dificil`), with its options: the `deck` (40 or 48 cards with the as de
+     *     oros as comodín, or 50 with two), the `limit` (70, 100 or 150) and `reenganche`. Human
+     *     seats are taken with `POST /api/games/{game_id}/join`; the partida starts once all of them
+     *     are.
+     */
+    post: operations["new_game_api_conga_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/conga/{game_id}/play": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Draw, throw or cut
+     * @description On your turn, `robar` from the `mazo` or the `pozo`, then `tirar` a card to the pozo or
+     *     `cortar` putting a card face down, as at chinchón. The mano opens the hand with eight cards
+     *     and only throws; `cut_blocked` says why a hand that adds up to 5 or less may not cut. The
+     *     view's `moves` are the legal ones. Answers with the table after the move and the bots after
+     *     it. Another game's table is 404 here.
+     */
+    post: operations["play_api_conga__game_id__play_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/escoba": {
     parameters: {
       query?: never;
@@ -344,7 +392,7 @@ export interface paths {
      * The table (poll this)
      * @description The table as the seat of `X-Seat-Token` sees it (none: a spectator), for any game:
      *     `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's
-     *     `ChinchonView`, chancho va's `ChanchoView`, dominó's `DominoView`,
+     *     and conga's `ChinchonView`, chancho va's `ChanchoView`, dominó's `DominoView`,
      *     the word game's `PalabrasView`, generala's `GeneralaView`). With a token,
      *     `my_cards` are the seat's cards and `actions` its legal moves right now, ready to send to
      *     `POST /{game_id}/act`. Before an online game starts, its room (`RoomView`, `room: true`).
@@ -1704,7 +1752,9 @@ export interface components {
     };
     /**
      * ChinchonView
-     * @description The chinchón table as one seat (or a spectator) sees it. `score` is by seat. Events:
+     * @description A chinchón or conga table (`game` says which) as one seat (or a spectator) sees it.
+     *     `score` is by seat. At conga `chinchon` is a conga: seven cards in one escalera, with no
+     *     comodín. Events:
      *     `reparto` (`seat` the dealer, `card` the first of the pozo), `robar` (`seat`, `source`
      *     mazo or pozo, `card` only for the pozo's), `tirar` (`card` to the pozo), `rearmar` (the
      *     pozo became the mazo), `cortar` (`seat`), `chinchon` (right after the cut that was
@@ -1804,6 +1854,8 @@ export interface components {
        * @default []
        */
       moves: components["schemas"]["ChinchonMoveView"][];
+      /** Cut Blocked */
+      cut_blocked: ("vuelta" | "comodines" | "limite") | null;
       /**
        * Assisted
        * @default false
@@ -1850,6 +1902,103 @@ export interface components {
       fields?: {
         [key: string]: unknown;
       };
+    };
+    /** CongaCreate */
+    CongaCreate: {
+      /**
+       * Game
+       * @default conga
+       * @constant
+       */
+      game?: "conga";
+      /**
+       * Deck
+       * @default 40
+       * @enum {integer}
+       */
+      deck?: 40 | 48 | 50;
+      /**
+       * Limit
+       * @default 100
+       * @enum {integer}
+       */
+      limit?: 70 | 100 | 150;
+      /**
+       * Reenganche
+       * @default true
+       */
+      reenganche?: boolean;
+      /**
+       * Speed
+       * @default normal
+       * @enum {string}
+       */
+      speed?: "normal" | "fast" | "instant";
+      /**
+       * Assisted
+       * @default false
+       */
+      assisted?: boolean;
+      /** Seats */
+      seats: components["schemas"]["CongaSeatSetup"][];
+    };
+    /** CongaRoomOptions */
+    CongaRoomOptions: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      game: "conga";
+      /**
+       * Deck
+       * @default 40
+       * @enum {integer}
+       */
+      deck?: 40 | 48 | 50;
+      /**
+       * Limit
+       * @default 100
+       * @enum {integer}
+       */
+      limit?: 70 | 100 | 150;
+      /**
+       * Reenganche
+       * @default true
+       */
+      reenganche?: boolean;
+      /**
+       * Speed
+       * @default normal
+       * @enum {string}
+       */
+      speed?: "normal" | "fast" | "instant";
+      /**
+       * Assisted
+       * @default false
+       */
+      assisted?: boolean;
+      /**
+       * Players
+       * @default 2
+       */
+      players?: number;
+    };
+    /** CongaSeatSetup */
+    CongaSeatSetup: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "human" | "bot";
+      /**
+       * Name
+       * @default
+       */
+      name?: string;
+      character?: components["schemas"]["Character"] | null;
+      /** @default normal */
+      level?: components["schemas"]["ChinchonLevel"];
+      marker?: components["schemas"]["Marker"] | null;
     };
     /** DominoCreate */
     DominoCreate: {
@@ -2585,7 +2734,8 @@ export interface components {
      * @description The game a table plays.
      * @enum {string}
      */
-    GameKind: "truco" | "escoba" | "chinchon" | "chancho" | "domino" | "palabras" | "generala";
+    GameKind:
+      "truco" | "escoba" | "chinchon" | "conga" | "chancho" | "domino" | "palabras" | "generala";
     /**
      * GameOptions
      * @description How a truco table plays, whoever sits at it.
@@ -3722,6 +3872,7 @@ export interface components {
         | components["schemas"]["GameOptions"]
         | components["schemas"]["EscobaOptions"]
         | components["schemas"]["ChinchonRoomOptions"]
+        | components["schemas"]["CongaRoomOptions"]
         | components["schemas"]["ChanchoRoomOptions"]
         | components["schemas"]["DominoOptions"]
         | components["schemas"]["PalabrasRoomOptions"]
@@ -3860,6 +4011,7 @@ export interface components {
         | components["schemas"]["GameOptions"]
         | components["schemas"]["EscobaOptions"]
         | components["schemas"]["ChinchonRoomOptions"]
+        | components["schemas"]["CongaRoomOptions"]
         | components["schemas"]["ChanchoRoomOptions"]
         | components["schemas"]["DominoOptions"]
         | components["schemas"]["PalabrasRoomOptions"]
@@ -4598,6 +4750,97 @@ export interface operations {
     };
   };
   play_api_chinchon__game_id__play_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Seat-Token": string;
+      };
+      path: {
+        game_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ChinchonPlay"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ChinchonView"];
+        };
+      };
+      /** @description Not your turn, or not a legal move */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  new_game_api_conga_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CongaCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GameCreated"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Too many requests, or this address has 3 games open */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Too many games running */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  play_api_conga__game_id__play_post: {
     parameters: {
       query?: never;
       header: {
@@ -5616,6 +5859,7 @@ export interface operations {
           | components["schemas"]["GameOptions"]
           | components["schemas"]["EscobaOptions"]
           | components["schemas"]["ChinchonRoomOptions"]
+          | components["schemas"]["CongaRoomOptions"]
           | components["schemas"]["ChanchoRoomOptions"]
           | components["schemas"]["DominoOptions"]
           | components["schemas"]["PalabrasRoomOptions"]

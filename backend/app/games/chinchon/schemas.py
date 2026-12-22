@@ -133,7 +133,9 @@ class ChinchonStepView(BaseModel):
 
 
 class ChinchonView(TableView[ChinchonSeatView]):
-    """The chinchón table as one seat (or a spectator) sees it. `score` is by seat. Events:
+    """A chinchón or conga table (`game` says which) as one seat (or a spectator) sees it.
+    `score` is by seat. At conga `chinchon` is a conga: seven cards in one escalera, with no
+    comodín. Events:
     `reparto` (`seat` the dealer, `card` the first of the pozo), `robar` (`seat`, `source`
     mazo or pozo, `card` only for the pozo's), `tirar` (`card` to the pozo), `rearmar` (the
     pozo became the mazo), `cortar` (`seat`), `chinchon` (right after the cut that was
@@ -161,6 +163,9 @@ class ChinchonView(TableView[ChinchonSeatView]):
     arrangement: ArrangementView | None = None  # the viewer's hand in juegos
     drawn: CardModel | None = None  # the card the viewer just drew, while they throw
     moves: list[ChinchonMoveView] = []  # the viewer's legal moves, on their turn
+    # conga: why the viewer, with 5 or fewer loose, may not cut now: it is the first round
+    # (K6.2), they hold both comodines (K6.3) or they would end over the limit (K6.4)
+    cut_blocked: Literal["vuelta", "comodines", "limite"] | None = None
     assisted: bool = False  # the partida gives hints
     hint: ChinchonMoveView | None = None  # assisted: a dificil bot's move, on their turn
     last_hand: HandResultView | None = None

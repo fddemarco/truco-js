@@ -54,7 +54,7 @@ def now_ms() -> int:
 
 def as_kind[G: "TableGame[Any]"](game: "TableGame[Any]", kind: type[G]) -> G:
     """`game` as the game a route expects; a table of another game is not found there."""
-    if not isinstance(game, kind):
+    if not isinstance(game, kind) or game.game != kind.game:  # conga's is a chinchón session
         raise NotFound(f"not a {kind.game} game")
     return game
 

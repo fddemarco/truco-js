@@ -160,7 +160,7 @@ def game_view(
 ) -> AnyView | RoomView:
     """The table as the seat of `X-Seat-Token` sees it (none: a spectator), for any game:
     `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's
-    `ChinchonView`, chancho va's `ChanchoView`, dominó's `DominoView`,
+    and conga's `ChinchonView`, chancho va's `ChanchoView`, dominó's `DominoView`,
     the word game's `PalabrasView`, generala's `GeneralaView`). With a token,
     `my_cards` are the seat's cards and `actions` its legal moves right now, ready to send to
     `POST /{game_id}/act`. Before an online game starts, its room (`RoomView`, `room: true`).
