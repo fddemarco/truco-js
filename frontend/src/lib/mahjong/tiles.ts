@@ -39,6 +39,17 @@ export const fullSet = (): Face[] => [
 export const faceSrc = (face: Face, locale: Locale): string =>
   `/mahjong/${face === "ww" && locale === "en" ? "ww-en" : face}.svg`;
 
+let images: HTMLImageElement[] = [];
+/** Fetches every face ahead of time and holds them, so no tile is ever dealt blank. */
+export function preloadFaces(locale: Locale): void {
+  if (typeof Image === "undefined" || images.length) return;
+  images = FACES.map((face) => {
+    const image = new Image();
+    image.src = faceSrc(face, locale);
+    return image;
+  });
+}
+
 const SUITS: Record<Locale, Record<string, string>> = {
   es: { d: "círculos", b: "bambúes", c: "caracteres" },
   en: { d: "dots", b: "bamboos", c: "characters" },

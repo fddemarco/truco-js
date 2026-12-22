@@ -1,15 +1,17 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import BigChoice from "$lib/components/BigChoice.svelte";
   import GameHome from "$lib/components/GameHome.svelte";
-  import { t } from "$lib/i18n.svelte";
+  import { i18n, t } from "$lib/i18n.svelte";
   import { closeSheets, openSheet } from "$lib/setup/sheets";
   import Sheet from "$lib/setup/Sheet.svelte";
   import { clock, newGame } from "./game";
   import LayoutPicker from "./LayoutPicker.svelte";
   import { layoutOf, type LayoutId } from "./layouts";
   import { gameSave, loadOptions, optionsSave, recordsSave } from "./store";
+  import { preloadFaces } from "./tiles";
 
   // Mahjong's home, with its own ways to play: go on with the game left halfway (or deal one
   // of the last layout), or choose another layout.
@@ -17,6 +19,8 @@
   const going = saved?.moves.length ? saved : null;
   const options = loadOptions();
   const layout = layoutOf(going?.layout ?? options.layout);
+
+  onMount(() => preloadFaces(i18n.locale));
 
   function pick(id: LayoutId) {
     optionsSave.save({ ...options, layout: id });

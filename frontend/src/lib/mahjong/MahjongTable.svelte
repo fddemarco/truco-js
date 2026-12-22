@@ -15,6 +15,7 @@
   import rulesEn from "./rules/en.md?raw";
   import rulesEs from "./rules/es.md?raw";
   import { MahjongSession } from "./session.svelte";
+  import { preloadFaces } from "./tiles";
 
   // The mahjong table, one screen: the time and what is left on top, the tiles on the felt in
   // the middle, as big as they fit, and the buttons at the bottom (at the side when the screen
@@ -27,6 +28,7 @@
 
   // The clock stops while the page is out of sight, and what was played is kept.
   onMount(() => {
+    preloadFaces(i18n.locale);
     const timer = setInterval(() => session.tick(), 1000);
     const seen = () => (document.hidden ? session.pause() : undefined);
     const gone = () => session.pause();
