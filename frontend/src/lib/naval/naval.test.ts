@@ -222,6 +222,9 @@ describe("shooting", () => {
     expect(marks(rival(), "aimed")).toEqual([]);
     await vi.advanceTimersByTimeAsync(3000);
     expect(line()).toBe("Te toca: elegí dónde tirar");
+    await fireEvent.click(cell("A1"));
+    await fireEvent.click(cell("C3"));
+    expect(line()).toBe("Apuntás a C3");
   });
 
   it("takes as many cells as ships afloat in a salva (N4.3)", async () => {

@@ -133,6 +133,7 @@
     if (!myTurn) return;
     asked = null;
     if (known.has(cell)) return mutter("naval.known");
+    muttered = null;
     if (aimed.includes(cell)) {
       if (count === 1) fire();
       else aimed = aimed.filter((c) => c !== cell);
