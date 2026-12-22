@@ -39,7 +39,7 @@ one above it.
 | Board (`.layer-board`)  | the floor, the felt, the seats, the played cards and the mazo, cards in flight, banners and the deal countdown                                                                                                   | `--z-board` (0)                   |
 | Controls (`.layer-hud`) | desktop: the rail (☰, scoreboard, Modo Fiesta, prompt), Jugadas top right and the dock (TableInputs, the señas bar, the hand, the action panel). Phone: the top bar, the mano strip, the dock, voice and camera | `--z-hud` (10)                    |
 | Panels                  | the menus and the move log (desktop, hanging from the rail), the phone's sheets and their backdrop (inside the controls layer, above its other parts)                                                            | higher, inside the controls layer |
-| Takeovers               | PartyReveal, GameOver, the phone's turn-upright notice; GameSettings and Modo Fiesta's dialogs (fixed, above the scene)                                                                                          | 50 and up                         |
+| Takeovers               | PartyReveal, GameOver, MatchEnded (a game that ended early), the phone's turn-upright notice; GameSettings and Modo Fiesta's dialogs (fixed, above the scene)                                                                                          | 50 and up                         |
 
 Rules:
 
@@ -179,7 +179,8 @@ the bottom right on a computer and along the bottom on a phone:
   usually holds (the mazo, Quiero, the next truco level), greyed out and disabled, with no
   key badge. Invisible slots looked like a bug.
 - **Moves act at once:** a click, a tap or their key. There is no hold to confirm and no
-  confirmation dialog.
+  confirmation dialog. Only giving the game up (Rendirse) and, for the host, ending it ask
+  first: they end it for everyone.
 - **Irse al mazo is an icon** (a card going onto the deck, plus people for the whole team),
   with its name as its label and tooltip.
 

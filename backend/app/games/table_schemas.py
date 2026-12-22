@@ -93,6 +93,25 @@ class TableSeatView(BaseModel):
     kind: Literal["human", "bot"]
     joined: bool
     online: bool  # a bot, or a human seen in the last few seconds (a view or a move)
+    # This player left and the table waits for them: when the game ends without them (epoch
+    # ms, server clock). None while they are here.
+    forfeit_at: int | None = None
+
+
+# forfeit: a player gave up; away: a player left and didn't come back; host: the host ended it
+EndReason = Literal["forfeit", "away", "host"]
+
+
+class EndView(BaseModel):
+    """A game that ended before its rules ended it."""
+
+    model_config = READ
+
+    reason: EndReason
+    seat: int | None = None  # who forfeited or left
+    # The seats that win by it; empty when the host ended the game, or when more than one
+    # side was left playing.
+    winners: list[int] = []
 
 
 class TableView[S: TableSeatView](BaseModel):
@@ -116,6 +135,7 @@ class TableView[S: TableSeatView](BaseModel):
     # Before the start: when the game is dropped if its seats aren't all taken (epoch ms,
     # server clock). None once started, and for offline games.
     lobby_until: int | None = None
+    ended: EndView | None = None  # set once the game ended before its rules ended it
     events: list[EventView] = []
     me: int | None = None  # the viewer's seat; None for a spectator
     step: int = -1  # the latest step

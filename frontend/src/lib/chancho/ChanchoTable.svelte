@@ -44,7 +44,9 @@
   const canPass = $derived(playing && view.passing && !busy);
   const canPlant = $derived(playing && !mine?.planted && !busy);
   const race = $derived(view.race ?? null);
-  const showRound = $derived(!busy && (view.can_deal || view.finished) && !!view.last_round);
+  const showRound = $derived(
+    !view.ended && !busy && (view.can_deal || view.finished) && !!view.last_round,
+  );
 
   const hint = $derived(playing && !mine?.planted ? (view.hint ?? null) : null);
   const hintText = $derived(

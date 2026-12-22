@@ -209,6 +209,14 @@ class LocalTables:
             move = BotMove.model_validate(body)
             t = need_token()
             fn = truco(lambda g: g.bot_act(t, move.action, move.then))
+        elif method == "POST" and rest == "/forfeit":
+            t = need_token()
+            fn = lambda g: g.forfeit(t)  # noqa: E731
+        elif method == "POST" and rest == "/end":
+            host = headers.get("x-host-token")
+            if not host:
+                raise ValueError("X-Host-Token header required")
+            fn = lambda g: g.end(host)  # noqa: E731
         elif method == "POST" and (r := re.fullmatch(r"/seats/(\d+)/reset", rest)):
             host = headers.get("x-host-token")
             if not host:

@@ -310,6 +310,10 @@ export interface paths {
      *     and `since`, gets an empty 304 while nothing at the table changed and nothing is due,
      *     without loading the game. A 304 doesn't mark the seat as seen: poll without it every few
      *     seconds (the app does every 6 s), or the seat shows as away after 20 s.
+     *
+     *     A player away while others wait has 30 s to come back (their seat's `forfeit_at`), then
+     *     the game ends (`ended`). A device playing several seats sends the other seats' tokens in
+     *     `X-Other-Seats`, separated by commas, so they all count as here.
      */
     get: operations["game_view_api_games__game_id__get"];
     put?: never;
@@ -455,6 +459,69 @@ export interface paths {
      * @description The host frees a human seat whose player lost their token; it can be joined again.
      */
     post: operations["reset_seat_api_games__game_id__seats__seat__reset_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/games/{game_id}/forfeit": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Give the game up
+     * @description The seat's player gives up: the game ends for everyone, and their side loses. The
+     *     view's `ended` says who and which seats win (none when several sides were still playing).
+     */
+    post: operations["forfeit_api_games__game_id__forfeit_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/games/{game_id}/leave": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Say this player left the table
+     * @description The app sends it when a player closes the table, so the others see it at once instead
+     *     of 20 s later. The game ends 30 s after unless the player is seen again (any view or move
+     *     with the token).
+     */
+    post: operations["leave_api_games__game_id__leave_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/games/{game_id}/end": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * End the game (host only)
+     * @description The host ends a running game for everyone, with no winner.
+     */
+    post: operations["end_game_api_games__game_id__end_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -879,6 +946,8 @@ export interface components {
       joined: boolean;
       /** Online */
       online: boolean;
+      /** Forfeit At */
+      forfeit_at: number | null;
       /** Cards */
       cards: number;
       /** Letters */
@@ -948,6 +1017,7 @@ export interface components {
       deal_at: number | null;
       /** Lobby Until */
       lobby_until: number | null;
+      ended: components["schemas"]["EndView"] | null;
       /**
        * Events
        * @default []
@@ -1153,6 +1223,8 @@ export interface components {
       joined: boolean;
       /** Online */
       online: boolean;
+      /** Forfeit At */
+      forfeit_at: number | null;
       /** Cards */
       cards: number;
       /** Score */
@@ -1212,6 +1284,7 @@ export interface components {
       deal_at: number | null;
       /** Lobby Until */
       lobby_until: number | null;
+      ended: components["schemas"]["EndView"] | null;
       /**
        * Events
        * @default []
@@ -1323,6 +1396,24 @@ export interface components {
       fields?: {
         [key: string]: unknown;
       };
+    };
+    /**
+     * EndView
+     * @description A game that ended before its rules ended it.
+     */
+    EndView: {
+      /**
+       * Reason
+       * @enum {string}
+       */
+      reason: "forfeit" | "away" | "host";
+      /** Seat */
+      seat: number | null;
+      /**
+       * Winners
+       * @default []
+       */
+      winners: number[];
     };
     /**
      * EnvidoCall
@@ -1454,6 +1545,8 @@ export interface components {
       joined: boolean;
       /** Online */
       online: boolean;
+      /** Forfeit At */
+      forfeit_at: number | null;
       /** Team */
       team: number;
       /** Cards */
@@ -1507,6 +1600,7 @@ export interface components {
       deal_at: number | null;
       /** Lobby Until */
       lobby_until: number | null;
+      ended: components["schemas"]["EndView"] | null;
       /**
        * Events
        * @default []
@@ -1716,6 +1810,7 @@ export interface components {
       deal_at: number | null;
       /** Lobby Until */
       lobby_until: number | null;
+      ended: components["schemas"]["EndView"] | null;
       /**
        * Events
        * @default []
@@ -2246,6 +2341,8 @@ export interface components {
       joined: boolean;
       /** Online */
       online: boolean;
+      /** Forfeit At */
+      forfeit_at: number | null;
       /** Team */
       team: number;
       /** Number */
@@ -3005,6 +3102,7 @@ export interface operations {
       };
       header?: {
         "X-Seat-Token"?: string | null;
+        "X-Other-Seats"?: string | null;
         "If-None-Match"?: string | null;
       };
       path: {
@@ -3295,6 +3393,125 @@ export interface operations {
             | components["schemas"]["ChinchonView"]
             | components["schemas"]["ChanchoView"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  forfeit_api_games__game_id__forfeit_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Seat-Token": string;
+      };
+      path: {
+        game_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json":
+            | components["schemas"]["GameView"]
+            | components["schemas"]["EscobaView"]
+            | components["schemas"]["ChinchonView"]
+            | components["schemas"]["ChanchoView"];
+        };
+      };
+      /** @description Not started, over already, or this player is out of it */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  leave_api_games__game_id__leave_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Seat-Token": string;
+      };
+      path: {
+        game_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  end_game_api_games__game_id__end_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Host-Token": string;
+      };
+      path: {
+        game_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json":
+            | components["schemas"]["GameView"]
+            | components["schemas"]["EscobaView"]
+            | components["schemas"]["ChinchonView"]
+            | components["schemas"]["ChanchoView"];
+        };
+      };
+      /** @description Not started, or over already */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Validation Error */
       422: {

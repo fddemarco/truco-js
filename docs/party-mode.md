@@ -397,7 +397,7 @@ challenges), Flor with mega flor, and Cuatro cartas; interactive mode comes afte
 - **Jerarquía al revés and pardas**: ties are still equal ranks, so pardas (7) work unchanged.
 - **Muerte súbita and truco**: the ladder is unchanged; a single parda goes to the mano.
 - **The host leaves**: nothing waits on a timer (the API stays stateless): a pending reaction is
-  just a turn like any other.
+  just a turn like any other. A player who doesn't come back ends the game (ADR 0007).
 - **Pica-pica manos (reglamento format)**: powers only reach the rival of the current duelo; team
   charges can be used by whichever teammate is in a duelo.
 

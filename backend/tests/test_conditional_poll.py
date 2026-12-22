@@ -68,8 +68,9 @@ def test_presence_alone_keeps_the_tag(client, monkeypatch):
     monkeypatch.setattr(registry, "now_ms", lambda: now[0])
     # Every seat human: nothing plays by itself, so after the deal only presence moves.
     game, tokens = table(client, humans=6)
-    now[0] += 60_000
-    poll(client, game, tokens[0])  # the first deal
+    now[0] += 10_000  # nobody is away yet: that would start the wait for them (`forfeit_at`)
+    for token in tokens:
+        poll(client, game, token)  # the first of them deals
     etag = poll(client, game, tokens[0]).headers["ETag"]
     now[0] += registry.PRESENCE_SAVE_MS  # seat 1's next poll stamps its presence: a write
     poll(client, game, tokens[1])

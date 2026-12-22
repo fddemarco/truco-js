@@ -145,8 +145,7 @@ class GameSession(TableGame[GameView]):
     ) -> GameView:
         with self.lock:
             seat = self._seen(token, look)
-            if not self.started:
-                raise GameError("waiting for players")
+            self._check_running()
             party = mano_party(self)
             if party is not None and action.card is not None:
                 # The player sees a carta trucha by its face: play the real card behind it.
@@ -168,6 +167,8 @@ class GameSession(TableGame[GameView]):
     ) -> GameView:
         with self.lock:
             seat = self._seen(token, look)
+            if self.ended is not None:
+                raise GameError("the game is over")
             warnings = list(self.match.warnings)
             try:
                 event = SenaEvent(seat, sena, spot, platform.now_ms(), duration_ms, target)
@@ -211,7 +212,7 @@ class GameSession(TableGame[GameView]):
         with self.lock:
             seat = self._seen(token)
             hand = self.match.hand
-            if not self.started or hand is None or hand.to_act != seat:
+            if self.finished or not self.started or hand is None or hand.to_act != seat:
                 raise GameError("not this seat's turn")
             action = legal_by_code(hand.legal_actions(seat), wanted)
             if action is None:
@@ -232,13 +233,14 @@ class GameSession(TableGame[GameView]):
             raise Forbidden("not a client-side bot's seat")
         hand = self.match.hand
         contest = hand if isinstance(hand, Contest) else None
-        legal = hand.legal_actions(seat) if hand is not None and hand.to_act == seat else []
+        to_act = hand.to_act if hand is not None and not self.finished else None
+        legal = hand.legal_actions(seat) if hand is not None and to_act == seat else []
         return BotState(
             seat=seat,
             version=self.version,
             target=self.config.scoring.target,
-            to_act=hand.to_act if hand is not None else None,
-            finished=self.match.finished,
+            to_act=to_act,
+            finished=self.finished,
             mano=contest.mano if contest else None,
             score=list(self.sim_score) if contest else list(self.match.score),
             hand=[card_id(c) for c in contest.dealt[seat]] if contest else [],
@@ -334,7 +336,10 @@ class GameSession(TableGame[GameView]):
 
     @property
     def finished(self) -> bool:
-        return self.match.finished
+        return self.ended is not None or self.match.finished
+
+    def _side(self, seat: int) -> int:
+        return team_of(seat)
 
     def describe(self) -> str:
         """The match, the hands, Modo Fiesta and the legal moves, for a bug report."""
@@ -345,7 +350,7 @@ class GameSession(TableGame[GameView]):
             f"{len(game.seats)} seats, target {m.config.scoring.target}",
             f"score {list(m.score)}, mano {len(m.history) + (1 if m.hand else 0)} "
             f"({game.match.hand_kind}), finished: {m.result is not None}",
-            f"version {game.version}, deal_at {game.deal_at}",
+            f"version {game.version}, deal_at {game.deal_at}, ended: {game.ended}",
         ]
         if contest is not None:
             out.append(
@@ -391,7 +396,7 @@ class GameSession(TableGame[GameView]):
         view.steps, view.base = steps_for(self, me, since)
 
     def _can_deal(self) -> bool:
-        return self.started and self.match.hand is None and not self.match.finished
+        return self.started and self.match.hand is None and not self.finished
 
     def _deal_wait_ms(self) -> int:
         interactive = self.config.mode == RuleMode.INTERACTIVE

@@ -144,7 +144,7 @@
   const chinchon = $derived(events.some((e) => e.kind === "chinchon"));
 
   const handOver = $derived(view.phase === "terminada" || view.finished);
-  const showHand = $derived(handOver && !busy && view.last_hand !== null);
+  const showHand = $derived(!view.ended && handOver && !busy && view.last_hand !== null);
   // Card width on the felt and in the hand: eight cards and the gaps between juegos fit a
   // phone's width.
   const handCard = "width: min(4.75rem, calc((100vw - 3rem) / 8.6))";

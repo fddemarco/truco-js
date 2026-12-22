@@ -146,6 +146,7 @@ def game_view(
     look: int | None = None,
     since: int | None = None,
     x_seat_token: Annotated[str | None, Header(alias="X-Seat-Token")] = None,
+    x_other_seats: Annotated[str | None, Header(alias="X-Other-Seats")] = None,
     if_none_match: Annotated[str | None, Header(alias="If-None-Match")] = None,
 ) -> GameView | EscobaView | ChinchonView | ChanchoView:
     """The table as the seat of `X-Seat-Token` sees it (none: a spectator), for any game:
@@ -161,7 +162,11 @@ def game_view(
     Conditional: the answer's `ETag`, sent back as `If-None-Match` with the same token, `look`
     and `since`, gets an empty 304 while nothing at the table changed and nothing is due,
     without loading the game. A 304 doesn't mark the seat as seen: poll without it every few
-    seconds (the app does every 6 s), or the seat shows as away after 20 s."""
+    seconds (the app does every 6 s), or the seat shows as away after 20 s.
+
+    A player away while others wait has 30 s to come back (their seat's `forfeit_at`), then
+    the game ends (`ended`). A device playing several seats sends the other seats' tokens in
+    `X-Other-Seats`, separated by commas, so they all count as here."""
     response.headers.update(NO_STORE)
     if if_none_match is not None:
         view_rev = registry.peek(game_id)
@@ -170,7 +175,8 @@ def game_view(
             if if_none_match == tag:
                 return Response(status_code=304, headers={"ETag": tag, **NO_STORE})  # type: ignore[return-value]
     seen = registry.Seen()
-    view = run_game(game_id, lambda game: game.view(x_seat_token, look, since), since, seen)
+    others = [t for t in (x_other_seats or "").split(",") if t][:5]
+    view = run_game(game_id, lambda game: game.view(x_seat_token, look, since, others), since, seen)
     if seen.view_rev > 0:
         response.headers["ETag"] = _etag(seen.view_rev, x_seat_token, look, since)
     return view
@@ -258,3 +264,34 @@ def reset_seat(
 ) -> GameView | EscobaView | ChinchonView | ChanchoView:
     """The host frees a human seat whose player lost their token; it can be joined again."""
     return run_game(game_id, lambda game: game.reset_seat(host_token, seat))
+
+
+@router.post(
+    "/{game_id}/forfeit",
+    summary="Give the game up",
+    responses={400: {"description": "Not started, over already, or this player is out of it"}},
+)
+def forfeit(game_id: str, token: SeatToken) -> GameView | EscobaView | ChinchonView | ChanchoView:
+    """The seat's player gives up: the game ends for everyone, and their side loses. The
+    view's `ended` says who and which seats win (none when several sides were still playing)."""
+    return run_game(game_id, lambda game: game.forfeit(token))
+
+
+@router.post("/{game_id}/leave", status_code=204, summary="Say this player left the table")
+def leave(game_id: str, token: SeatToken) -> None:
+    """The app sends it when a player closes the table, so the others see it at once instead
+    of 20 s later. The game ends 30 s after unless the player is seen again (any view or move
+    with the token)."""
+    run_game(game_id, lambda game: game.leave(token))
+
+
+@router.post(
+    "/{game_id}/end",
+    summary="End the game (host only)",
+    responses={400: {"description": "Not started, or over already"}},
+)
+def end_game(
+    game_id: str, host_token: HostToken
+) -> GameView | EscobaView | ChinchonView | ChanchoView:
+    """The host ends a running game for everyone, with no winner."""
+    return run_game(game_id, lambda game: game.end(host_token))

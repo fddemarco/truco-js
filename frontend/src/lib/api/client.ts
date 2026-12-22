@@ -83,6 +83,8 @@ export type BotState = Schemas["BotState"];
 export type GameAction = Schemas["ActionModel-Output"];
 export type ActionKind = Schemas["ActionKind"];
 export type SeatView = Schemas["SeatView"];
+/** How a game ended before its rules ended it (any table game). */
+export type EndView = Schemas["EndView"];
 export type SeatSetup = Schemas["SeatSetup"];
 export type GameEvent = Schemas["EventView"];
 export type StepView = Schemas["StepView"];

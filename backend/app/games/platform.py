@@ -11,22 +11,25 @@ for every request and saves it back, and app/games/local.py runs the same code i
 `now_ms` is read through this module (`platform.now_ms()`), so tests patch it in one place.
 """
 
+import contextlib
 import secrets
 import threading
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
 
 import structlog
 
 from app.games.characters import Character, Marker
-from app.games.table_schemas import EventView, GameKind, GameSpeed, TableView
+from app.games.table_schemas import EndReason, EndView, EventView, GameKind, GameSpeed, TableView
 
 log = structlog.get_logger("game")
 
 MAX_STEPS = 300  # a hand takes far fewer; older steps are dropped
 MAX_BOT_MOVES = 500  # bot moves in a row; a whole partido takes fewer
 ONLINE_MS = 20_000  # a human seat seen (a view or a move) this recently is online
+FORFEIT_MS = 30_000  # how long the table waits for a player who left before the game ends
 
 
 class GameError(ValueError):
@@ -72,6 +75,10 @@ class Seat:
     # Truco's interactive mode: the player across this human's camera is on, as their last
     # request said, so the players they look at can tell (games saved before it have none).
     look: int | None = None
+    left: bool = False  # said they left the table (`TableGame.leave`), until seen again
+    # While someone at the table waits for this away player: when the game ends without them
+    # (epoch ms).
+    forfeit_at: int | None = None
 
     @property
     def joined(self) -> bool:
@@ -79,7 +86,9 @@ class Seat:
 
     def online(self, now: int) -> bool:
         """A bot, or a human seen in the last `ONLINE_MS` (a view or a move)."""
-        return self.kind == "bot" or (self.joined and now - self.last_seen_ms < ONLINE_MS)
+        if self.kind == "bot":
+            return True
+        return self.joined and not self.left and now - self.last_seen_ms < ONLINE_MS
 
 
 @dataclass
@@ -106,6 +115,9 @@ class TableGame[V: TableView]:
     # Epoch ms the server drops the game if its seats haven't all been taken (app/games/
     # registry.py sets it for online games; None: no deadline, as offline games).
     lobby_until: int | None = None
+    # Set once the game ended before its rules ended it: a player forfeited or left, or the
+    # host closed it. No move or deal comes after.
+    ended: EndView | None = None
 
     def __init__(self, game_id: str, seats: list[Seat], speed: GameSpeed = "normal") -> None:
         if all(s.kind == "bot" for s in seats):
@@ -135,14 +147,18 @@ class TableGame[V: TableView]:
 
     @property
     def finished(self) -> bool:
-        """Whether the whole game is over (stored games are swept sooner then)."""
+        """Whether the whole game is over, by its rules or `ended` (stored games are swept
+        sooner then)."""
         raise NotImplementedError
 
     def wake_at(self) -> int | None:
         """The table's next moment of its own (epoch ms): when a request must run it even if
-        nobody moved. The deal, or the lobby's deadline; a game with more (chancho's bots)
-        adds them."""
+        nobody moved. The deal, the lobby's deadline, or the end of the wait for a player
+        who left; a game with more (chancho's bots) adds them."""
+        if self.ended is not None:
+            return None
         times = [self.deal_at, None if self.started else self.lobby_until]
+        times += [s.forfeit_at for s in self.seats]
         return min((t for t in times if t is not None), default=None)
 
     def describe(self) -> str:
@@ -154,11 +170,21 @@ class TableGame[V: TableView]:
         ]
         for i, s in enumerate(self.seats):
             out.append(f"  seat {i} {s.name} [{s.kind}]")
+        if self.ended is not None:
+            out.append(f"ended: {self.ended}")
         out.append("last events:")
         for e in self.events[-15:]:
             fields = {k: v for k, v in e.model_dump(mode="json").items() if v is not None}
             out.append(f"  {fields}")
         return "\n".join(out)
+
+    def _side(self, seat: int) -> int:
+        """Who `seat` plays for: its team, or itself in games without teams."""
+        return seat
+
+    def _playing(self, seat: int) -> bool:
+        """Whether `seat` is still in the game (not eliminated)."""
+        return True
 
     def _can_deal(self) -> bool:
         """Whether the table is between hands and should deal the next one."""
@@ -239,7 +265,7 @@ class TableGame[V: TableView]:
     def tick(self, now: int) -> bool:
         """Deal if the table's wait is over (`now` in epoch ms). True if it dealt."""
         with self.lock:
-            if self.deal_at is None or now < self.deal_at:
+            if self.ended is not None or self.deal_at is None or now < self.deal_at:
                 return False
             if not self._can_deal():
                 self.deal_at = None
@@ -261,9 +287,97 @@ class TableGame[V: TableView]:
                 raise Conflict(f"seat {seat} is not taken")
             target.token = None
             target.last_seen_ms = 0
+            # The host waits for someone else to take it: no countdown on an open seat.
+            target.left, target.forfeit_at = False, None
             log.info("game.seat_reset", game_id=self.id, seat=seat)
             self._touch()
             return self._view(None, None, None)
+
+    # --- ending before the rules do -----------------------------------------------------
+
+    def forfeit(self, token: str) -> V:
+        """The token's player gives the game up: it ends now, and their side loses."""
+        with self.lock:
+            seat = self._seen(token)
+            self._check_unfinished()
+            if self.seats[seat].kind != "human":
+                raise Forbidden("only a player can forfeit")
+            if not self._playing(seat):
+                raise GameError("you are out of the game already")
+            self._end("forfeit", seat)
+            return self._view(seat, None, None)
+
+    def end(self, host_token: str) -> V:
+        """The host ends the game for everyone; nobody wins."""
+        with self.lock:
+            if not secrets.compare_digest(self.host_token, host_token):
+                raise Forbidden("unknown host token")
+            self._check_unfinished()
+            self._end("host", None)
+            return self._view(None, None, None)
+
+    def leave(self, token: str) -> None:
+        """The token's player left the table (closed it): they are away from now, without
+        waiting `ONLINE_MS`. Any request of theirs after this brings them back."""
+        with self.lock:
+            seat = self.seats[self.seat_for(token)]
+            if seat.kind == "human":
+                seat.left = True
+                self.check_away(now_ms())
+
+    def check_away(self, now: int) -> None:
+        """Start, stop or end the wait for players who left (online games, on every request).
+        The table waits `FORFEIT_MS` for each, counted only while someone else is there to
+        wait: a table everyone left stays as it was, and a player eliminated may go."""
+        with self.lock:
+            if not self.started or self.finished:
+                return
+            waited_for = any(s.kind == "human" and s.online(now) for s in self.seats)
+            changed = False
+            for i, s in enumerate(self.seats):
+                away = waited_for and s.joined and not s.online(now) and self._playing(i)
+                if away and s.forfeit_at is None:
+                    s.forfeit_at = now + FORFEIT_MS
+                    log.info("game.player_away", game_id=self.id, seat=i, left=s.left)
+                elif not away and s.forfeit_at is not None:
+                    s.forfeit_at = None
+                else:
+                    continue
+                changed = True
+            due = [(s.forfeit_at, i) for i, s in enumerate(self.seats) if s.forfeit_at is not None]
+            if due and min(due)[0] <= now:
+                self._end("away", min(due)[1])
+            elif changed:
+                self._touch()
+
+    def _end(self, reason: EndReason, seat: int | None) -> None:
+        """End the game now. The side of `seat` loses; the winner is the only other side left,
+        and nobody when there are several (or no seat to blame)."""
+        winners: list[int] = []
+        if seat is not None:
+            playing = [i for i in range(len(self.seats)) if self._playing(i)]
+            rivals = [i for i in playing if self._side(i) != self._side(seat)]
+            if len({self._side(i) for i in rivals}) == 1:
+                winners = rivals
+        self.ended = EndView(reason=reason, seat=seat, winners=winners)
+        for s in self.seats:
+            s.forfeit_at = None
+        log.info("game.ended", game_id=self.id, reason=reason, seat=seat, winners=winners)
+        self._touch()
+
+    def _check_running(self) -> None:
+        """Refuse a move at a table that hasn't started or was `ended`. A game its rules
+        finished may still take some (truco's reclamos, 11.7), so it decides those itself."""
+        if not self.started:
+            raise GameError("waiting for players")
+        if self.ended is not None:
+            raise GameError("the game is over")
+
+    def _check_unfinished(self) -> None:
+        """Refuse to end a game that isn't being played."""
+        self._check_running()
+        if self.finished:
+            raise GameError("the game is over")
 
     @property
     def next_step(self) -> int:
@@ -277,11 +391,19 @@ class TableGame[V: TableView]:
         raise Forbidden("unknown seat token")
 
     def view(
-        self, token: str | None = None, look: int | None = None, since: int | None = None
+        self,
+        token: str | None = None,
+        look: int | None = None,
+        since: int | None = None,
+        others: Sequence[str] = (),
     ) -> V:
         """The table as `token`'s seat sees it (none: a spectator); `look` is the seat its
-        camera is on. The view carries the steps after `since`."""
+        camera is on. The view carries the steps after `since`. `others` are the tokens of
+        more seats on the same device: seen too."""
         with self.lock:
+            for other in others:
+                with contextlib.suppress(Forbidden):  # a seat the host freed
+                    self._seen(other)
             me = self._seen(token, look) if token else None
             return self._view(me, look, since)
 
@@ -289,7 +411,12 @@ class TableGame[V: TableView]:
 
     def _seen(self, token: str, look: int | None = None) -> int:
         seat = self.seat_for(token)
-        self.seats[seat].last_seen_ms = now_ms()
+        s = self.seats[seat]
+        s.last_seen_ms = now_ms()
+        if s.left or s.forfeit_at is not None:
+            s.left, s.forfeit_at = False, None  # back in time
+            log.info("game.player_back", game_id=self.id, seat=seat)
+            self._touch()
         return seat
 
     def _steps_since(
@@ -319,6 +446,11 @@ class TableGame[V: TableView]:
         view = self._build_view(me, look, now_ms())
         view.game = self.game
         view.lobby_until = None if self.started else self.lobby_until
+        for s, shown in zip(self.seats, view.seats, strict=True):
+            shown.forfeit_at = s.forfeit_at
+        if self.ended is not None:
+            view.ended = self.ended
+            view.to_act = None
         view.step = self.steps[-1].index if self.steps else self._next_step - 1
         if me is None or self.seats[me].kind == "human":
             # Steps keep the views of human seats only: a client-side bot's seat (the host's
@@ -328,7 +460,10 @@ class TableGame[V: TableView]:
 
     def _touch(self) -> None:
         self.version += 1
-        self._schedule()
+        if self.ended is not None:
+            self.deal_at = None
+        else:
+            self._schedule()
 
     def _schedule(self) -> None:
         """Between hands the table deals by itself after a wait; otherwise nothing is due."""

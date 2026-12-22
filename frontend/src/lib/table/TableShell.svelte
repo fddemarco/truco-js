@@ -6,13 +6,18 @@
   import { off } from "$lib/view";
   import type { Beat } from "./beats";
   import { setReportView } from "./debugReport";
+  import AwayPlayers from "./AwayPlayers.svelte";
+  import { canExit, provideTableExit, running, type ExitKind } from "./exit";
+  import ExitDialog from "./ExitDialog.svelte";
   import Lobby from "./Lobby.svelte";
+  import MatchEnded from "./MatchEnded.svelte";
   import type { TableSession } from "./session.svelte";
   import type { TableView } from "./types";
 
   // Everything around a game's table, for any table game: the error banner, the ping, the lobby while
-  // seats are open, the host's "free seat" for players away, the seat switcher of local
-  // multiplayer and the hot-seat curtain. `table` draws the game once it has started.
+  // seats are open, the wait for players who left (and the host's "free seat"), giving the
+  // game up or ending it and the screen after, the seat switcher of local multiplayer and the
+  // hot-seat curtain. `table` draws the game once it has started.
   let {
     game,
     gameName,
@@ -32,14 +37,28 @@
   $effect(() => setReportView(game.view, game.seat));
   $effect(() => () => setReportView(null));
 
-  // During the game the host sees seats whose player is away, to free them.
+  // The players the game waits for, and for the host any other one away, to free their seat.
+  // From the newest view: a step's own, shown while moves play, has no countdown.
   const away = $derived(
-    game.host && game.view?.started
-      ? game.view.seats.filter(
-          (s) => s.kind === "human" && s.joined && !s.online && !game.mySeats.includes(s.seat),
+    game.latest && running(game.latest)
+      ? game.latest.seats.filter(
+          (s) =>
+            s.kind === "human" &&
+            s.joined &&
+            !game.mySeats.includes(s.seat) &&
+            (s.forfeit_at || (game.host && !s.online)),
         )
       : [],
   );
+  // Giving the game up or ending it: the table's menu asks, after a confirmation it happens.
+  let asking = $state<ExitKind | null>(null);
+  const can = (kind: ExitKind) =>
+    canExit(kind, game.latest, game.seat, game.mySeats, game.host !== null);
+  provideTableExit({ can, ask: (kind) => (asking = kind) });
+  function exit(kind: ExitKind) {
+    asking = null;
+    void (kind === "end" ? game.end() : game.forfeit());
+  }
   const showLobby = $derived(
     game.view !== null &&
       (!game.view.started || (!game.mySeats.length && game.openSeats.length > 0)),
@@ -95,19 +114,17 @@
     <p class="mb-3 text-center text-sm text-slate-400">{t("game.noSeats")}</p>
   {/if}
 
-  {#if away.length}
-    <div
-      class="theme-table table-glass fixed right-3 bottom-3 z-[55] space-y-1 rounded-xl p-3 text-sm"
-    >
-      {#each away as s (s.seat)}
-        <p class="flex items-center gap-2">
-          <span>{s.name} · <span class="text-red-400">{t("game.away")}</span></span>
-          <button class="btn" title={t("game.resetHint")} onclick={() => game.resetSeat(s.seat)}>
-            {t("game.resetSeat")}
-          </button>
-        </p>
-      {/each}
-    </div>
+  <AwayPlayers
+    seats={away}
+    offset={game.offset}
+    isHost={game.host !== null}
+    onReset={(s) => game.resetSeat(s)}
+  />
+  {#if view.ended}
+    <MatchEnded {view} mySeats={game.mySeats} />
+  {:else if asking && can(asking)}
+    {@const kind = asking}
+    <ExitDialog {kind} onConfirm={() => exit(kind)} onClose={() => (asking = null)} />
   {/if}
 
   {#if game.local}
@@ -121,7 +138,7 @@
     </div>
   {/if}
 
-  {#if game.seat !== null && !game.revealed}
+  {#if game.seat !== null && !game.revealed && !view.ended}
     <!-- Hot-seat curtain: hide the previous player's cards until the next one is ready. -->
     <section class="card flex flex-col items-center gap-3 py-16 text-center" role="dialog">
       <p class="text-xl font-semibold">{t("game.turnOf", { name: view.seats[game.seat].name })}</p>

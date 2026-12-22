@@ -2,6 +2,11 @@ import { fireEvent, render, screen } from "@testing-library/svelte";
 import { describe, expect, it, vi } from "vitest";
 import TableMenu from "./TableMenu.svelte";
 
+const { exit } = vi.hoisted(() => ({
+  exit: { can: vi.fn((kind: string) => kind === "forfeit"), ask: vi.fn() },
+}));
+vi.mock("./exit", () => ({ tableExit: () => exit }));
+
 const { downloadReport } = vi.hoisted(() => ({ downloadReport: vi.fn() }));
 vi.mock("./debugReport", () => ({ downloadReport }));
 
@@ -35,6 +40,15 @@ describe("TableMenu", () => {
     expect(screen.queryByRole("menu")).toBeNull();
     await fireEvent.click(screen.getByTestId("table-menu"));
     await fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("offers what this player may do to end the game, and asks for it", async () => {
+    render(TableMenu, { home: "/escoba", rules: "" });
+    await fireEvent.click(screen.getByTestId("table-menu"));
+    expect(screen.queryByRole("menuitem", { name: /Terminar/ })).toBeNull();
+    await fireEvent.click(screen.getByRole("menuitem", { name: /Rendirse/ }));
+    expect(exit.ask).toHaveBeenCalledWith("forfeit");
     expect(screen.queryByRole("menu")).toBeNull();
   });
 });

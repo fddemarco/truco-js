@@ -160,8 +160,9 @@ class ChinchonSession(TableGame[ChinchonView]):
         """The token's seat draws, throws or cuts; the bots after it play too."""
         with self.lock:
             seat = self._seen(token)
+            self._check_running()
             hand = self.partida.hand
-            if not self.started or hand is None or hand.finished:
+            if hand is None or hand.finished:
                 raise GameError("no hand is being played")
             card = to_card(move.card) if move.card is not None else None
             self._play(seat, Move(move.kind, move.source, card))
@@ -173,7 +174,10 @@ class ChinchonSession(TableGame[ChinchonView]):
 
     @property
     def finished(self) -> bool:
-        return self.partida.finished
+        return self.ended is not None or self.partida.finished
+
+    def _playing(self, seat: int) -> bool:
+        return seat not in self.partida.out
 
     def describe(self) -> str:
         p = self.partida
@@ -194,7 +198,7 @@ class ChinchonSession(TableGame[ChinchonView]):
 
     def _can_deal(self) -> bool:
         hand = self.partida.hand
-        return self.started and (hand is None or hand.finished) and not self.partida.finished
+        return self.started and (hand is None or hand.finished) and not self.finished
 
     def _deal_wait_ms(self) -> int:
         return 0 if self.partida.hand is None else DEAL_WAIT_MS[self.speed]
@@ -281,7 +285,7 @@ class ChinchonSession(TableGame[ChinchonView]):
             hand_number=len(p.history) + int(running),
             dealer=p.dealer if hand is not None else None,
             winner=p.winner,
-            finished=p.finished,
+            finished=self.finished,
             last_hand=self._last_hand,
             assisted=self.assisted,
         )
@@ -306,6 +310,8 @@ class ChinchonSession(TableGame[ChinchonView]):
         )
         if hand.to_act == me and hand.phase == Phase.DISCARD:
             view.drawn = card_model(held[-1])
+        if self.ended is not None:
+            return view
         view.moves = [self._move_view(hand, me, m) for m in hand.legal(me)]
         if self.assisted and hand.to_act == me and self.seats[me].kind == "human":
             hint = choose(hand, me, ChinchonLevel.DIFICIL, self._hint_rng())

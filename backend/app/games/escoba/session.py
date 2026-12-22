@@ -140,8 +140,9 @@ class EscobaSession(TableGame[EscobaView]):
         """The token's seat plays `card`, lifting `take`; the bots after it play too."""
         with self.lock:
             seat = self._seen(token)
+            self._check_running()
             hand = self.partida.hand
-            if not self.started or hand is None or hand.finished:
+            if hand is None or hand.finished:
                 raise GameError("no hand is being played")
             self._play(seat, Move(to_card(card), tuple(to_card(c) for c in take)))
             self._run_bots()
@@ -152,7 +153,10 @@ class EscobaSession(TableGame[EscobaView]):
 
     @property
     def finished(self) -> bool:
-        return self.partida.finished
+        return self.ended is not None or self.partida.finished
+
+    def _side(self, seat: int) -> int:
+        return self.config.team_of(seat)
 
     def describe(self) -> str:
         p = self.partida
@@ -167,7 +171,7 @@ class EscobaSession(TableGame[EscobaView]):
 
     def _can_deal(self) -> bool:
         hand = self.partida.hand
-        return self.started and (hand is None or hand.finished) and not self.partida.finished
+        return self.started and (hand is None or hand.finished) and not self.finished
 
     def _deal_wait_ms(self) -> int:
         return 0 if self.partida.hand is None else DEAL_WAIT_MS[self.speed]
@@ -250,7 +254,7 @@ class EscobaSession(TableGame[EscobaView]):
             hand_number=len(p.history) + int(hand is not None and hand.result is None),
             dealer=p.dealer if hand is not None else None,
             winner=p.winner,
-            finished=p.finished,
+            finished=self.finished,
             assisted=self.assisted,
         )
         if hand is not None:
@@ -264,6 +268,7 @@ class EscobaSession(TableGame[EscobaView]):
                 view.open_hands = [[card_model(c) for c in cards] for cards in hand.hands]
             if me is not None:
                 view.my_cards = [card_model(c) for c in hand.hands[me]]
+            if me is not None and self.ended is None:
                 view.moves = [move_view(hand, m) for m in hand.legal(me)]
                 if self.assisted and hand.to_act == me and self.seats[me].kind == "human":
                     hint = choose(hand, me, EscobaLevel.DIFICIL, self._hint_rng())
