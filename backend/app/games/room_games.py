@@ -14,11 +14,13 @@ from app.games.chancho.schemas import ChanchoCreate, ChanchoSeatSetup
 from app.games.chinchon.schemas import ChinchonCreate, ChinchonSeatSetup
 from app.games.domino.schemas import DominoCreate, DominoOptions, DominoSeatSetup
 from app.games.escoba.schemas import EscobaCreate, EscobaOptions, EscobaSeatSetup
+from app.games.generala.schemas import GeneralaCreate, GeneralaSeatSetup
 from app.games.palabras.schemas import PalabrasCreate, PalabrasSeatSetup
 from app.games.platform import GameError, TableGame
 from app.games.room_schemas import (
     ChanchoRoomOptions,
     ChinchonRoomOptions,
+    GeneralaRoomOptions,
     PalabrasRoomOptions,
     RoomBot,
     RoomOptions,
@@ -112,6 +114,15 @@ def _palabras_body(options: PalabrasRoomOptions, sitters: Sequence[Sitter]) -> P
     return PalabrasCreate(**options.model_dump(exclude={"players"}), seats=seats)
 
 
+def _generala_body(options: GeneralaRoomOptions, sitters: Sequence[Sitter]) -> GeneralaCreate:
+    seats = []
+    for s in sitters:
+        if s.bot is not None and s.bot.kind == "client_bot":
+            raise GameError("generala has no client-side bots")
+        seats.append(GeneralaSeatSetup(**_card_seat(s, False)))
+    return GeneralaCreate(**options.model_dump(exclude={"players"}), seats=seats)
+
+
 TRUCO = RoomGame(
     places=lambda o: PLAYERS.get(o.format, 6),
     teams=lambda o: True,
@@ -130,6 +141,7 @@ DOMINO = RoomGame(
     body=_domino_body,
 )
 PALABRAS = RoomGame(places=lambda o: o.players, teams=lambda o: False, body=_palabras_body)
+GENERALA = RoomGame(places=lambda o: o.players, teams=lambda o: False, body=_generala_body)
 
 
 def rules(options: RoomOptions) -> RoomGame:
@@ -144,6 +156,8 @@ def rules(options: RoomOptions) -> RoomGame:
             return DOMINO
         case PalabrasRoomOptions():
             return PALABRAS
+        case GeneralaRoomOptions():
+            return GENERALA
         case _:
             return TRUCO
 

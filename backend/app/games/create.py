@@ -22,6 +22,10 @@ from app.games.domino.session import seats as domino_seats
 from app.games.escoba.schemas import EscobaCreate
 from app.games.escoba.session import EscobaSession
 from app.games.escoba.session import seats as escoba_seats
+from app.games.generala.schemas import GeneralaCreate
+from app.games.generala.session import GeneralaSession
+from app.games.generala.session import config as generala_config
+from app.games.generala.session import seats as generala_seats
 from app.games.palabras.schemas import PalabrasCreate
 from app.games.palabras.session import PalabrasSession
 from app.games.palabras.session import config as palabras_config
@@ -31,7 +35,13 @@ from app.games.schemas import GameCreate, GameCreated
 from app.games.session import GameSession
 
 type Create = (
-    GameCreate | EscobaCreate | ChinchonCreate | ChanchoCreate | DominoCreate | PalabrasCreate
+    GameCreate
+    | EscobaCreate
+    | ChinchonCreate
+    | ChanchoCreate
+    | DominoCreate
+    | PalabrasCreate
+    | GeneralaCreate
 )
 
 
@@ -76,6 +86,14 @@ def table(game_id: str, body: Create) -> TableGame[Any]:
                 game_id,
                 palabras_config(body),
                 palabras_seats(body),
+                speed=body.speed,
+                assisted=body.assisted,
+            )
+        case GeneralaCreate():
+            return GeneralaSession(
+                game_id,
+                generala_config(body),
+                generala_seats(body),
                 speed=body.speed,
                 assisted=body.assisted,
             )

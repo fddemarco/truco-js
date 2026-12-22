@@ -23,6 +23,7 @@ class GameKind(StrEnum):
     CHANCHO = "chancho"  # chancho va
     DOMINO = "domino"
     PALABRAS = "palabras"  # the word game
+    GENERALA = "generala"
 
 
 GameSpeed = Literal["normal", "fast", "instant"]

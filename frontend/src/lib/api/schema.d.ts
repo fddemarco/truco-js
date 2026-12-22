@@ -345,7 +345,7 @@ export interface paths {
      * @description The table as the seat of `X-Seat-Token` sees it (none: a spectator), for any game:
      *     `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's
      *     `ChinchonView`, chancho va's `ChanchoView`, dominó's `DominoView`,
-     *     the word game's `PalabrasView`). With a token,
+     *     the word game's `PalabrasView`, generala's `GeneralaView`). With a token,
      *     `my_cards` are the seat's cards and `actions` its legal moves right now, ready to send to
      *     `POST /{game_id}/act`. Before an online game starts, its room (`RoomView`, `room: true`).
      *     Clients poll this about every 2 s; the table deals the next
@@ -571,6 +571,51 @@ export interface paths {
      * @description The host ends a running game for everyone, with no winner.
      */
     post: operations["end_game_api_games__game_id__end_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/generala": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Create a generala game
+     * @description A new partida: 2 to 6 seats (bots with a `level`: `facil`, `normal`, `dificil`) and
+     *     `doble`, whether the sheet has the doble generala. Human seats are taken with
+     *     `POST /api/games/{game_id}/join`; the partida starts once all of them are.
+     */
+    post: operations["new_game_api_generala_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/generala/{game_id}/play": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Roll the dice or write a box
+     * @description `tirar`: roll, keeping the dice at the indexes in `keep` (0 to 4); the server decides the
+     *     numbers, which come back in `dice`. Three rolls a turn at most. `anotar`: write the dice in
+     *     `box`, one of the keys of the view's `worth`, and end the turn. Another game's table is 404
+     *     here.
+     */
+    post: operations["play_api_generala__game_id__play_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1083,6 +1128,23 @@ export interface components {
       falta: number;
       next: components["schemas"]["BotState"] | null;
     };
+    /**
+     * Box
+     * @description A box of the sheet (G1.2), in its order.
+     * @enum {string}
+     */
+    Box:
+      | "uno"
+      | "dos"
+      | "tres"
+      | "cuatro"
+      | "cinco"
+      | "seis"
+      | "escalera"
+      | "full"
+      | "poker"
+      | "generala"
+      | "doble";
     /**
      * Canto
      * @enum {string}
@@ -2523,7 +2585,7 @@ export interface components {
      * @description The game a table plays.
      * @enum {string}
      */
-    GameKind: "truco" | "escoba" | "chinchon" | "chancho" | "domino" | "palabras";
+    GameKind: "truco" | "escoba" | "chinchon" | "chancho" | "domino" | "palabras" | "generala";
     /**
      * GameOptions
      * @description How a truco table plays, whoever sits at it.
@@ -2706,6 +2768,308 @@ export interface components {
        */
       steps: components["schemas"]["StepView"][];
       base: components["schemas"]["GameView"] | null;
+    };
+    /** GeneralaCreate */
+    GeneralaCreate: {
+      /**
+       * Game
+       * @default generala
+       * @constant
+       */
+      game?: "generala";
+      /**
+       * Doble
+       * @default true
+       */
+      doble?: boolean;
+      /**
+       * Speed
+       * @default normal
+       * @enum {string}
+       */
+      speed?: "normal" | "fast" | "instant";
+      /**
+       * Assisted
+       * @default false
+       */
+      assisted?: boolean;
+      /** Seats */
+      seats: components["schemas"]["GeneralaSeatSetup"][];
+    };
+    /** GeneralaEventView */
+    GeneralaEventView: {
+      /** Seat */
+      seat: number | null;
+      /** Kind */
+      kind: string;
+      card: components["schemas"]["CardModel-Output"] | null;
+      /** Cards */
+      cards: components["schemas"]["CardModel-Output"][] | null;
+      /** Source */
+      source: string | null;
+      /** Number */
+      number: number | null;
+      /** Points */
+      points: number[] | null;
+      /** Upheld */
+      upheld: boolean | null;
+      /** Stakes */
+      stakes: number[] | null;
+      /** Tantos */
+      tantos: (number | null)[] | null;
+      /** Words */
+      words: string[] | null;
+      /** Hand Kind */
+      hand_kind: string | null;
+      /** Power */
+      power: string | null;
+      /** Target */
+      target: number | null;
+      /** Team */
+      team: number | null;
+      /**
+       * Dice
+       * @default []
+       */
+      dice: number[];
+      /**
+       * Kept
+       * @default []
+       */
+      kept: number[];
+      /** Seed */
+      seed: number | null;
+      box: components["schemas"]["Box"] | null;
+    };
+    /**
+     * GeneralaHintView
+     * @description What a dificil bot would do: write `box`, or else roll keeping `keep`.
+     */
+    GeneralaHintView: {
+      box: components["schemas"]["Box"] | null;
+      /**
+       * Keep
+       * @default []
+       */
+      keep: number[];
+    };
+    /**
+     * GeneralaLevel
+     * @enum {string}
+     */
+    GeneralaLevel: "facil" | "normal" | "dificil";
+    /**
+     * GeneralaPlay
+     * @description `tirar` rolls the dice, except the ones at the indexes in `keep` (none on the turn's
+     *     first roll). `anotar` writes them in `box` and ends the turn.
+     */
+    GeneralaPlay: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "tirar" | "anotar";
+      /**
+       * Keep
+       * @default []
+       */
+      keep?: number[];
+      box?: components["schemas"]["Box"] | null;
+      /** Since */
+      since?: number | null;
+    };
+    /** GeneralaRoomOptions */
+    GeneralaRoomOptions: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      game: "generala";
+      /**
+       * Doble
+       * @default true
+       */
+      doble?: boolean;
+      /**
+       * Speed
+       * @default normal
+       * @enum {string}
+       */
+      speed?: "normal" | "fast" | "instant";
+      /**
+       * Assisted
+       * @default false
+       */
+      assisted?: boolean;
+      /**
+       * Players
+       * @default 2
+       */
+      players?: number;
+    };
+    /** GeneralaSeatSetup */
+    GeneralaSeatSetup: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "human" | "bot";
+      /**
+       * Name
+       * @default
+       */
+      name?: string;
+      character?: components["schemas"]["Character"] | null;
+      /** @default normal */
+      level?: components["schemas"]["GeneralaLevel"];
+      marker?: components["schemas"]["Marker"] | null;
+    };
+    /** GeneralaSeatView */
+    GeneralaSeatView: {
+      /** Seat */
+      seat: number;
+      /** Name */
+      name: string;
+      character: components["schemas"]["Character"];
+      marker: components["schemas"]["Marker"] | null;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "human" | "bot";
+      /** Joined */
+      joined: boolean;
+      /** Online */
+      online: boolean;
+      /** Forfeit At */
+      forfeit_at: number | null;
+      /** Sheet */
+      sheet: {
+        [key: string]: number;
+      };
+      /** Total */
+      total: number;
+    };
+    /**
+     * GeneralaStepView
+     * @description One move (the start, a roll, a box written) and what it set off, with the table right
+     *     after it.
+     */
+    GeneralaStepView: {
+      /** Index */
+      index: number;
+      /** Seat */
+      seat: number | null;
+      /** Events */
+      events: components["schemas"]["GeneralaEventView"][];
+      view: components["schemas"]["GeneralaView"];
+    };
+    /**
+     * GeneralaView
+     * @description The generala table; everyone sees the same, but for `me` and the hint. `score` is by
+     *     seat. Events: `reparto` (`seat` starts), `tirar` (`seat`, `dice`, `kept`, `seed`), `anotar`
+     *     (`seat`, `box`, `dice`, `points`: one number), `servida` (`seat` rolled a generala at once
+     *     and wins) and `resultado` (`points`: the final score).
+     */
+    GeneralaView: {
+      /** Id */
+      id: string;
+      /** @default generala */
+      game: components["schemas"]["GameKind"];
+      /** Version */
+      version: number;
+      /** Server Ms */
+      server_ms: number;
+      /** Started */
+      started: boolean;
+      /** Seats */
+      seats: components["schemas"]["GeneralaSeatView"][];
+      /** Score */
+      score: number[];
+      /** To Act */
+      to_act: number | null;
+      /**
+       * Can Deal
+       * @default false
+       */
+      can_deal: boolean;
+      /** Deal At */
+      deal_at: number | null;
+      /** Lobby Until */
+      lobby_until: number | null;
+      ended: components["schemas"]["EndView"] | null;
+      /**
+       * Events
+       * @default []
+       */
+      events: components["schemas"]["GeneralaEventView"][];
+      /** Me */
+      me: number | null;
+      /**
+       * Step
+       * @default -1
+       */
+      step: number;
+      /** Doble */
+      doble: boolean;
+      /** Boxes */
+      boxes: components["schemas"]["Box"][];
+      /**
+       * Turn
+       * @default 0
+       */
+      turn: number;
+      /**
+       * Dice
+       * @default []
+       */
+      dice: number[];
+      /**
+       * Kept
+       * @default []
+       */
+      kept: number[];
+      /**
+       * Rolls
+       * @default 0
+       */
+      rolls: number;
+      /**
+       * Rolls Left
+       * @default 0
+       */
+      rolls_left: number;
+      /**
+       * Worth
+       * @default {}
+       */
+      worth: {
+        [key: string]: number;
+      };
+      /**
+       * Assisted
+       * @default false
+       */
+      assisted: boolean;
+      hint: components["schemas"]["GeneralaHintView"] | null;
+      /** Servida */
+      servida: number | null;
+      /**
+       * Winners
+       * @default []
+       */
+      winners: number[];
+      /**
+       * Finished
+       * @default false
+       */
+      finished: boolean;
+      /**
+       * Steps
+       * @default []
+       */
+      steps: components["schemas"]["GeneralaStepView"][];
+      base: components["schemas"]["GeneralaView"] | null;
     };
     /** HTTPValidationError */
     HTTPValidationError: {
@@ -3360,7 +3724,8 @@ export interface components {
         | components["schemas"]["ChinchonRoomOptions"]
         | components["schemas"]["ChanchoRoomOptions"]
         | components["schemas"]["DominoOptions"]
-        | components["schemas"]["PalabrasRoomOptions"];
+        | components["schemas"]["PalabrasRoomOptions"]
+        | components["schemas"]["GeneralaRoomOptions"];
     };
     /** RoomJoined */
     RoomJoined: {
@@ -3497,7 +3862,8 @@ export interface components {
         | components["schemas"]["ChinchonRoomOptions"]
         | components["schemas"]["ChanchoRoomOptions"]
         | components["schemas"]["DominoOptions"]
-        | components["schemas"]["PalabrasRoomOptions"];
+        | components["schemas"]["PalabrasRoomOptions"]
+        | components["schemas"]["GeneralaRoomOptions"];
     };
     /**
      * RoundResultView
@@ -4519,6 +4885,7 @@ export interface operations {
             | components["schemas"]["ChanchoView"]
             | components["schemas"]["DominoView"]
             | components["schemas"]["PalabrasView"]
+            | components["schemas"]["GeneralaView"]
             | components["schemas"]["RoomView"];
         };
       };
@@ -4790,7 +5157,8 @@ export interface operations {
             | components["schemas"]["ChinchonView"]
             | components["schemas"]["ChanchoView"]
             | components["schemas"]["DominoView"]
-            | components["schemas"]["PalabrasView"];
+            | components["schemas"]["PalabrasView"]
+            | components["schemas"]["GeneralaView"];
         };
       };
       /** @description Validation Error */
@@ -4829,7 +5197,8 @@ export interface operations {
             | components["schemas"]["ChinchonView"]
             | components["schemas"]["ChanchoView"]
             | components["schemas"]["DominoView"]
-            | components["schemas"]["PalabrasView"];
+            | components["schemas"]["PalabrasView"]
+            | components["schemas"]["GeneralaView"];
         };
       };
       /** @description Not started, over already, or this player is out of it */
@@ -4906,10 +5275,102 @@ export interface operations {
             | components["schemas"]["ChinchonView"]
             | components["schemas"]["ChanchoView"]
             | components["schemas"]["DominoView"]
-            | components["schemas"]["PalabrasView"];
+            | components["schemas"]["PalabrasView"]
+            | components["schemas"]["GeneralaView"];
         };
       };
       /** @description Not started, or over already */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  new_game_api_generala_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["GeneralaCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GameCreated"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Too many requests, or this address has 3 games open */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Too many games running */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  play_api_generala__game_id__play_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Seat-Token": string;
+      };
+      path: {
+        game_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["GeneralaPlay"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GeneralaView"];
+        };
+      };
+      /** @description Not a legal move now */
       400: {
         headers: {
           [name: string]: unknown;
@@ -5157,7 +5618,8 @@ export interface operations {
           | components["schemas"]["ChinchonRoomOptions"]
           | components["schemas"]["ChanchoRoomOptions"]
           | components["schemas"]["DominoOptions"]
-          | components["schemas"]["PalabrasRoomOptions"];
+          | components["schemas"]["PalabrasRoomOptions"]
+          | components["schemas"]["GeneralaRoomOptions"];
       };
     };
     responses: {

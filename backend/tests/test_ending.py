@@ -120,6 +120,7 @@ def test_nobody_can_forfeit_before_the_start_or_for_a_bot(client):
         ("/api/chinchon", {}, [1]),
         ("/api/domino", {}, [1]),
         ("/api/palabras", {}, [1]),
+        ("/api/generala", {}, [1]),
         # Three play each for themselves: two are left, so nobody wins.
         ("/api/chancho", {"humans": 3}, []),
     ],
@@ -143,6 +144,7 @@ MOVES = {
     "/api/chancho": {"kind": "chancho"},
     "/api/domino": {"kind": "robar"},
     "/api/palabras": {"kind": "pasar"},
+    "/api/generala": {"kind": "tirar"},
 }
 
 
