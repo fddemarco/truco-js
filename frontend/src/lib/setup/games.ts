@@ -6,6 +6,7 @@ import { DOMINO } from "$lib/domino/setup";
 import { ESCOBA } from "$lib/escoba/setup";
 import { GENERALA } from "$lib/generala/setup";
 import { PALABRAS } from "$lib/palabras/setup";
+import { POKER } from "$lib/poker/setup";
 import type { SetupGame } from "./game";
 import { TRUCO } from "./truco.svelte";
 
@@ -20,6 +21,7 @@ const GAMES: Record<TableGameId, AnyGame> = {
   domino: DOMINO,
   palabras: PALABRAS,
   generala: GENERALA,
+  poker: POKER,
 };
 
 export const setupOf = (game: string): AnyGame => GAMES[game as TableGameId] ?? TRUCO;

@@ -17,6 +17,7 @@
   import EscobaPage from "$lib/escoba/EscobaPage.svelte";
   import GeneralaPage from "$lib/generala/GeneralaPage.svelte";
   import PalabrasPage from "$lib/palabras/PalabrasPage.svelte";
+  import PokerPage from "$lib/poker/PokerPage.svelte";
 
   // The table of any game: one look at the game (as a spectator) says which, then its page
   // takes over (its session polls from there).
@@ -75,6 +76,8 @@
   <PalabrasPage {gameId} onRoom={show} />
 {:else if kind === "generala"}
   <GeneralaPage {gameId} onRoom={show} />
+{:else if kind === "poker"}
+  <PokerPage {gameId} onRoom={show} />
 {:else if kind === "room"}
   <RoomPage {gameId} onStarted={show} />
 {:else if kind !== null}
