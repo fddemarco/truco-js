@@ -53,20 +53,27 @@ function joined(p: Placed, q: Placed): boolean {
 
 describe("the line on the felt", () => {
   it("never overlaps, and every tile touches the one before by the same number", () => {
+    // Collected and asserted once: an assertion per pair of tiles takes seconds.
+    const problems: string[] = [];
     for (let seed = 1; seed <= 300; seed++) {
       const { line, first } = randomLine(seed);
       for (const reach of [4, 7, 12]) {
         const { tiles } = layoutLine(line, first, reach);
-        expect(tiles).toHaveLength(line.length);
+        const check = (ok: boolean, what: string, i: number) => {
+          if (!ok) problems.push(`seed ${seed} reach ${reach} tile ${i}: ${what}`);
+        };
+        check(tiles.length === line.length, "missing tiles", tiles.length);
         tiles.forEach((p, i) => {
-          expect([p.first, p.second].sort()).toEqual([line[i].a, line[i].b].sort());
-          if (i)
-            expect(joined(tiles[i - 1], p), `seed ${seed} reach ${reach} tile ${i}`).toBe(true);
-          for (const q of tiles.slice(i + 1)) expect(overlap(p, q), `seed ${seed}`).toBe(false);
-          expect(Math.abs(p.x)).toBeLessThanOrEqual(reach + 1);
+          const { a, b } = line[i];
+          const same = (p.first === a && p.second === b) || (p.first === b && p.second === a);
+          check(same, "another tile", i);
+          check(i === 0 || joined(tiles[i - 1], p), "not joined", i);
+          check(!tiles.slice(i + 1).some((q) => overlap(p, q)), "overlaps", i);
+          check(Math.abs(p.x) <= reach + 1, "too far out", i);
         });
       }
     }
+    expect(problems).toEqual([]);
   });
 
   it("never moves a tile that is down", () => {
