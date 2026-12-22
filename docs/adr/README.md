@@ -30,3 +30,4 @@ One short file per decision that is architectural: wide impact, global effect, o
 | [0015](0015-word-lists-with-free-licences.md)        | The word game's dictionaries come from free word lists, built into the repo | Accepted | 2026-12-22 |
 | [0016](0016-3d-tables-with-threejs.md)               | 3D tables are drawn with three.js, and only show what the rules decided     | Accepted | 2026-12-22 |
 | [0017](0017-dice-results-from-the-server.md) | The server rolls the dice, and the throw is a recording turned to land on them | Accepted | 2026-12-22 |
+| [0018](0018-conga-is-chinchons-engine-with-other-rules.md) | Conga is chinchón's engine and table with other rules, not a copy | Accepted | 2026-12-22 |
