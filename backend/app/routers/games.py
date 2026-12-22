@@ -5,6 +5,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Body, Depends, Header, HTTPException, Path, Response
 
 from app.games import create, registry, setup
+from app.games.casita.schemas import CasitaView
 from app.games.chancho.schemas import ChanchoView
 from app.games.chinchon.schemas import ChinchonView
 from app.games.domino.schemas import DominoView
@@ -45,6 +46,7 @@ AnyView = (
     | EscobaView
     | ChinchonView
     | ChanchoView
+    | CasitaView
     | DominoView
     | PalabrasView
     | GeneralaView
@@ -168,8 +170,8 @@ def game_view(
 ) -> AnyView | RoomView:
     """The table as the seat of `X-Seat-Token` sees it (none: a spectator), for any game:
     `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's
-    and conga's `ChinchonView`, chancho va's `ChanchoView`, dominó's `DominoView`,
-    the word game's `PalabrasView`, generala's `GeneralaView`,
+    and conga's `ChinchonView`, chancho va's `ChanchoView`, casita robada's `CasitaView`,
+    dominó's `DominoView`, the word game's `PalabrasView`, generala's `GeneralaView`,
     poker's `PokerView`). With a token,
     `my_cards` are the seat's cards and `actions` its legal moves right now, ready to send to
     `POST /{game_id}/act`. Before an online game starts, its room (`RoomView`, `room: true`).

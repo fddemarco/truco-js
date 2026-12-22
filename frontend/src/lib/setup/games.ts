@@ -1,5 +1,6 @@
 /** Every game that is set up with the shared screens. A new one is added here. */
 import type { TableGameId } from "$lib/games";
+import { CASITA } from "$lib/casita/setup";
 import { CHANCHO } from "$lib/chancho/setup";
 import { CHINCHON } from "$lib/chinchon/setup";
 import { CONGA } from "$lib/conga/setup";
@@ -20,6 +21,7 @@ const GAMES: Record<TableGameId, AnyGame> = {
   chinchon: CHINCHON,
   conga: CONGA,
   chancho: CHANCHO,
+  casita: CASITA,
   domino: DOMINO,
   palabras: PALABRAS,
   generala: GENERALA,

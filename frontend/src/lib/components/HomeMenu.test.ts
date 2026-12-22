@@ -63,6 +63,7 @@ describe.each([
   "chinchon",
   "conga",
   "chancho",
+  "casita",
   "domino",
   "palabras",
   "generala",

@@ -10,6 +10,7 @@ from app.domino.game import Config as DominoConfig
 from app.escoba.game import Config as EscobaConfig
 from app.escoba.game import EscobaFormat
 from app.games import create
+from app.games.casita.schemas import CasitaCreate, CasitaSeatSetup
 from app.games.chancho.schemas import ChanchoCreate, ChanchoSeatSetup
 from app.games.chinchon.schemas import ChinchonCreate, ChinchonSeatSetup
 from app.games.conga.schemas import CongaCreate, CongaSeatSetup
@@ -20,6 +21,7 @@ from app.games.palabras.schemas import PalabrasCreate, PalabrasSeatSetup
 from app.games.platform import GameError, TableGame
 from app.games.poker.schemas import PokerCreate, PokerSeatSetup
 from app.games.room_schemas import (
+    CasitaRoomOptions,
     ChanchoRoomOptions,
     ChinchonRoomOptions,
     CongaRoomOptions,
@@ -109,6 +111,15 @@ def _chancho_body(options: ChanchoRoomOptions, sitters: Sequence[Sitter]) -> Cha
     return ChanchoCreate(**options.model_dump(exclude={"players"}), seats=seats)
 
 
+def _casita_body(options: CasitaRoomOptions, sitters: Sequence[Sitter]) -> CasitaCreate:
+    seats = []
+    for s in sitters:
+        if s.bot is not None and s.bot.kind == "client_bot":
+            raise GameError("casita robada has no client-side bots")
+        seats.append(CasitaSeatSetup(**_card_seat(s, False)))
+    return CasitaCreate(**options.model_dump(exclude={"players"}), seats=seats)
+
+
 def _domino_body(options: DominoOptions, sitters: Sequence[Sitter]) -> DominoCreate:
     seats = []
     for s in sitters:
@@ -158,6 +169,7 @@ ESCOBA = RoomGame(
 CHINCHON = RoomGame(places=lambda o: o.players, teams=lambda o: False, body=_chinchon_body)
 CONGA = RoomGame(places=lambda o: o.players, teams=lambda o: False, body=_conga_body)
 CHANCHO = RoomGame(places=lambda o: o.players, teams=lambda o: False, body=_chancho_body)
+CASITA = RoomGame(places=lambda o: o.players, teams=lambda o: False, body=_casita_body)
 DOMINO = RoomGame(
     places=lambda o: DominoConfig(o.format, o.target).players,
     teams=lambda o: DominoConfig(o.format, o.target).pairs,
@@ -178,6 +190,8 @@ def rules(options: RoomOptions) -> RoomGame:
             return CONGA
         case ChanchoRoomOptions():
             return CHANCHO
+        case CasitaRoomOptions():
+            return CASITA
         case DominoOptions():
             return DOMINO
         case PalabrasRoomOptions():
