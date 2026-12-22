@@ -86,6 +86,20 @@ export const GAMES: readonly GameEntry[] = [
     ],
   },
   {
+    id: "solitario",
+    name: "Solitario español",
+    group: "solitarios",
+    hint: "hub.solitario",
+    href: "/solitario",
+    players: [1, 1],
+    cards: [
+      [12, "oro"],
+      [11, "copa"],
+      [10, "espada"],
+      [7, "basto"],
+    ],
+  },
+  {
     id: "mahjong",
     name: "Mahjong solitario",
     group: "solitarios",

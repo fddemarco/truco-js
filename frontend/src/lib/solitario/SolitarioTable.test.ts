@@ -1,0 +1,190 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const { goto } = vi.hoisted(() => ({ goto: vi.fn() }));
+vi.mock("$app/navigation", async () => ({
+  goto,
+  pushState: (await import("$lib/setup/testNav.svelte")).pushState,
+}));
+vi.mock("$app/state", async () => ({ page: (await import("$lib/setup/testNav.svelte")).page }));
+
+import { resetNav } from "$lib/setup/testNav.svelte";
+import { targetsOf, type Options, type Source } from "./game";
+import { layoutOf } from "./layout";
+import { loadGame, statsOf } from "./records";
+import { newGame, SolitarioSession } from "./session.svelte";
+import SolitarioHome from "./SolitarioHome.svelte";
+import SolitarioTable from "./SolitarioTable.svelte";
+
+const ONE: Options = { deck: 40, draw: 1 };
+const line = () => screen.getByTestId("line").textContent?.trim();
+const status = () => screen.getByTestId("status").textContent?.trim();
+const cardEl = (card: number) => document.querySelector(`[data-card="${card}"]`)!;
+
+function open() {
+  const game = new SolitarioSession();
+  render(SolitarioTable, { game });
+  return game;
+}
+
+/** Turns the mazo or taps cards by the hints until a card can be moved to a column. */
+function untilColumnMove(game: SolitarioSession): { source: Source; column: number } {
+  for (let i = 0; i < 100; i++) {
+    game.askHint();
+    if (game.hint?.kind !== "move") throw new Error("no way from here");
+    const { move } = game.hint;
+    if (move.kind === "move" && move.target.to === "column")
+      return { source: move.source, column: move.target.column };
+    game.play(move);
+  }
+  throw new Error("no such move");
+}
+
+vi.mock("$lib/audio.svelte", () => ({ play: vi.fn() }));
+
+beforeEach(() => {
+  localStorage.clear();
+  resetNav();
+  goto.mockClear();
+});
+
+describe("the solitario's table", () => {
+  it("draws the whole deck, and says each face-up card aloud", () => {
+    const game = open();
+    expect(document.querySelectorAll("[data-card]")).toHaveLength(40);
+    expect(screen.getAllByRole("button", { name: /^\d+ de / })).toHaveLength(7);
+    expect(screen.getByTestId("stock").textContent?.trim()).toBe("12");
+    expect(status()).toBe("0:00 · 0 jugadas");
+    expect(game.count).toBe(0);
+  });
+
+  it("turns the mazo with a click or the space bar, and undoes it", async () => {
+    open();
+    await fireEvent.click(screen.getByTestId("stock"));
+    await fireEvent.keyDown(document.body, { key: " " });
+    expect(status()).toBe("0:00 · 2 jugadas");
+    await fireEvent.click(screen.getByRole("button", { name: "Deshacer" }));
+    await fireEvent.keyDown(document.body, { key: "z", ctrlKey: true });
+    expect(status()).toBe("0:00 · 0 jugadas");
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Deshacer" }).disabled).toBe(true);
+  });
+
+  it("shows the hint in words and on the felt", async () => {
+    open();
+    await fireEvent.click(screen.getByRole("button", { name: "Pista" }));
+    expect(line()).toMatch(/^(Llevá el \d+ de|Da vuelta el)/);
+    expect(screen.getAllByTestId("lit")).toHaveLength(1);
+  });
+
+  it("drags a card to the column it is dropped on", async () => {
+    const game = open();
+    const { source, column } = untilColumnMove(game);
+    const { state } = game;
+    const at = layoutOf(state, { width: 960, height: 640 });
+    const card =
+      source.from === "column"
+        ? state.columns[source.column].cards[source.index]
+        : state.waste[state.waste.length - 1];
+    const from = at.cards.get(card)!;
+    const last = state.columns[column].cards.at(-1);
+    const to = last === undefined ? at.columns[column] : at.cards.get(last)!;
+    await waitFor(() => expect(cardEl(card).classList).toContain("playable"));
+    await fireEvent.pointerDown(cardEl(card), { clientX: from.x, clientY: from.y });
+    await fireEvent.pointerMove(window, { clientX: to.x, clientY: to.y });
+    expect(cardEl(card).classList).toContain("held");
+    expect(screen.getAllByTestId("lit")).toHaveLength(targetsOf(state, source).length);
+    await fireEvent.pointerUp(window);
+    await fireEvent.click(cardEl(card)); // the browser's click after the drag isn't a tap
+    expect(game.count).toBe(loadGame()?.moves.length);
+    expect(game.state.columns[column].cards).toContain(card);
+  });
+
+  it("puts a card dropped on nothing back, and shakes one with nowhere to go", async () => {
+    const game = open();
+    const lone = game.state.columns.findIndex(
+      (c, column) =>
+        !targetsOf(game.state, { from: "column", column, index: c.cards.length - 1 }).length,
+    );
+    const card = game.state.columns[lone].cards.at(-1)!;
+    await fireEvent.pointerDown(cardEl(card), { clientX: 0, clientY: 0 });
+    await fireEvent.pointerMove(window, { clientX: 40, clientY: 40 });
+    await fireEvent.pointerUp(window);
+    await fireEvent.click(cardEl(card));
+    expect(game.count).toBe(0);
+    await fireEvent.click(cardEl(card));
+    expect(game.count).toBe(0);
+    expect(cardEl(card).querySelector(".refused")).toBeTruthy();
+  });
+
+  it("says when nothing useful is left", async () => {
+    // Played without a thought: whatever turns a card over or empties the pozo, as it comes.
+    for (let seed = 0; seed < 60; seed++) {
+      newGame({ deck: 40, draw: 3 }, seed);
+      const game = new SolitarioSession();
+      const uncover = () =>
+        game.state.columns.some(
+          ({ down }, column) => down > 0 && game.tap({ from: "column", column, index: down }),
+        );
+      for (let i = 0; i < 200 && !game.stuck && !game.won; i++)
+        if (!uncover() && !game.tap({ from: "waste" })) game.turn();
+      if (!game.stuck) continue;
+      render(SolitarioTable, { game });
+      expect(line()).toMatch(/^No queda ninguna jugada útil/);
+      return;
+    }
+    throw new Error("no deal got stuck");
+  });
+
+  it("wins, says how it went and deals another", async () => {
+    const game = open();
+    for (let i = 0; i < 500 && !game.won; i++) {
+      game.askHint();
+      if (game.hint?.kind === "move") game.play(game.hint.move);
+    }
+    expect(await screen.findByRole("dialog", { name: "¡Lo resolviste!" })).toBeTruthy();
+    expect(screen.getByText("Ganaste 1 de 1")).toBeTruthy();
+    await fireEvent.click(screen.getByRole("button", { name: "Otra partida" }));
+    expect(screen.queryByTestId("won")).toBeNull();
+    expect(game.count).toBe(0);
+    expect(statsOf(ONE)).toMatchObject({ played: 1, won: 1 });
+  });
+
+  it("sets up a new game over the table, or starts this one over", async () => {
+    const game = open();
+    const start = game.state;
+    await fireEvent.click(screen.getByTestId("stock"));
+    await fireEvent.click(screen.getByRole("button", { name: "Nueva" }));
+    await fireEvent.click(screen.getByRole("button", { name: "Volver a empezar esta" }));
+    expect(game.state).toEqual(start);
+    await fireEvent.keyDown(document.body, { key: "n" });
+    await fireEvent.click(screen.getByRole("radio", { name: "de a tres" }));
+    await fireEvent.click(screen.getByRole("radio", { name: "48 cartas" }));
+    await fireEvent.click(screen.getByRole("button", { name: "Repartir" }));
+    expect(game.options).toEqual({ deck: 48, draw: 3 });
+    expect(document.querySelectorAll("[data-card]")).toHaveLength(48);
+  });
+});
+
+describe("the solitario's home", () => {
+  it("plays, and goes on with a game left half way", () => {
+    const { unmount } = render(SolitarioHome);
+    expect(screen.getByRole("link", { name: /^Jugar/ }).getAttribute("href")).toBe(
+      "/solitario/play",
+    );
+    expect(screen.queryByTestId("records")).toBeNull();
+    unmount();
+    new SolitarioSession().turn();
+    render(SolitarioHome);
+    expect(screen.getByRole("link", { name: /^Seguir la partida/ })).toBeTruthy();
+    expect(screen.getByTestId("records").textContent?.trim()).toBe("Ganaste 0 de 1");
+  });
+
+  it("deals a new game with its options", async () => {
+    render(SolitarioHome);
+    await fireEvent.click(screen.getByRole("button", { name: /^Partida nueva/ }));
+    await fireEvent.click(screen.getByRole("radio", { name: "de a tres" }));
+    await fireEvent.click(screen.getByRole("button", { name: "Repartir" }));
+    expect(goto).toHaveBeenCalledWith("/solitario/play", { replaceState: true });
+    expect(loadGame()?.options).toEqual({ deck: 40, draw: 3 });
+  });
+});
