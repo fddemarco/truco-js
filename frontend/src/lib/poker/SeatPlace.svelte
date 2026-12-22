@@ -60,7 +60,9 @@
     {/if}
     {#if button}
       <span
-        class="absolute -bottom-0.5 -left-2 flex h-5 w-5 items-center justify-center rounded-full bg-amber-50 text-[0.65rem] font-black text-slate-900 shadow ring-1 ring-slate-900/40"
+        class="absolute -bottom-0.5 {seat.cards.length
+          ? '-left-7'
+          : '-left-2'} flex h-5 w-5 items-center justify-center rounded-full bg-amber-50 text-[0.65rem] font-black text-slate-900 shadow ring-1 ring-slate-900/40"
         title={t("poker.button")}
         aria-label={t("poker.button")}>D</span
       >
@@ -68,7 +70,7 @@
   </div>
   {#if over && seat.won}
     <span
-      class="absolute -top-2 z-10 rounded-full bg-amber-300 px-2 text-xs font-black whitespace-nowrap text-amber-950 shadow"
+      class="absolute -top-4 z-10 rounded-full bg-amber-300 px-2 text-xs font-black whitespace-nowrap text-amber-950 shadow"
       >+{chips(seat.won)}</span
     >
   {:else if did}
