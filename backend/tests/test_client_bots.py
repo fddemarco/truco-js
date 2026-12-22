@@ -417,6 +417,10 @@ def test_every_table_has_a_sim_state_for_hints(client):
         assert res.status_code == 201, res.text
         game = res.json()["id"]
         token = join(client, game, 0)
-        next_mano(client, game, token)
+        # The server's bots may end a mano before the player's turn (a truco nobody wants), and
+        # between manos there is no hand to read: deal until one waits for the player.
+        for _ in range(50):
+            if not next_mano(client, game, token)["can_deal"]:
+                break
         res = client.get(f"/api/games/{game}/sim", headers=h(token))
         assert res.status_code == 200 and len(res.json()["hand"]) == 3
