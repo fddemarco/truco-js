@@ -61,6 +61,12 @@ export function setLocale(locale: Locale): void {
   }
 }
 
+/** How many play a game: "2 a 6 jugadores", "4 jugadores", "1 jugador". */
+export function playersText([min, max]: readonly [min: number, max: number]): string {
+  if (min !== max) return t("hub.players", { min, max });
+  return min === 1 ? t("hub.onePlayer") : t("hub.exactPlayers", { n: min });
+}
+
 /** For keys that come from the server (e.g. a stat's kind): only known ones get words. */
 export function isMessageKey(key: string): key is MessageKey {
   return key in messages.es;

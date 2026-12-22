@@ -1,7 +1,7 @@
 <script lang="ts">
   import { LOGO } from "$lib/cards";
   import { gamesIn, GROUPS, tileCards, type GameEntry } from "$lib/games";
-  import { t } from "$lib/i18n.svelte";
+  import { playersText, t } from "$lib/i18n.svelte";
   import HomeCorner from "./HomeCorner.svelte";
   import Icon from "./Icon.svelte";
   import InstallCard from "./InstallCard.svelte";
@@ -13,6 +13,8 @@
   // The app's home (/): a tile per game, grouped by kind, with the player's profile and the
   // shared settings in the corner. A game still being built shows as coming soon. Each game's
   // own home (/truco...) has its play, learn and rules.
+
+  const groups = GROUPS.filter((g) => gamesIn(g.id).length > 0);
 
   // Why a table sent the player here, if it did. On a first visit the welcome dialog goes first.
   let notice = $state(takeNotice());
@@ -58,7 +60,7 @@
       </div>
       <p class="text-xs text-amber-950 sm:text-sm">{t(game.hint)}</p>
       <p class="mt-auto pt-2 text-[11px] font-semibold tracking-wide text-amber-900 uppercase">
-        {t("hub.players", { min: game.players[0], max: game.players[1] })}
+        {playersText(game.players)}
       </p>
     </div>
   </div>
@@ -83,7 +85,7 @@
 
   <InstallCard />
 
-  {#each GROUPS as group (group.id)}
+  {#each groups as group (group.id)}
     <section aria-labelledby="hub-{group.id}">
       <h2 id="hub-{group.id}" class="mb-3 px-1 text-lg font-black text-slate-950">
         {t(group.title)}
