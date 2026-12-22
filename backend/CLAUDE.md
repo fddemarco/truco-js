@@ -36,7 +36,7 @@ app/
     schemas.py     truco's API models for game setup, actions and views (GameView extends TableView[SeatView]); re-exports table_schemas' names, which pickled games may name here
     examples.py    request examples for /api/docs (every canto, card, seña; tests/test_openapi.py validates them)
     characters.py  Character (the six avatars) + display names, Marker (30 badges worn over a bot's picture; the frontend draws them), assign_characters (no repeats; seats without a wanted character draw a free one at random), team names
-    stats.py       PartidoLog (cards dealt + moves) and facts(): the end screen's fun facts
+    stats.py       PartidoLog (cards dealt + moves) and facts(): the end screen's fun facts; summaries(): each player's own numbers (`GameView.player_stats`, the same for every viewer)
   bots/
     settings.py    BotSettings (card order, envido/truco policies + thresholds, bluff) + 5 PRESETS
     strategy.py    choose_action(hand, settings, rng, seat): local, non-cooperative, strict + interactive

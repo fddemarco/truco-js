@@ -10,12 +10,14 @@ from app.games.schemas import (
     ActiveModifierView,
     CardModel,
     ChallengeView,
+    DealtHandView,
     EnvidoView,
     FlorView,
     GameView,
     PartyView,
     PeekView,
     PendingView,
+    PlayerSummaryView,
     PlayView,
     PowerUseView,
     ReactionView,
@@ -27,7 +29,7 @@ from app.games.schemas import (
     StatView,
     StepView,
 )
-from app.games.stats import facts
+from app.games.stats import DealtHand, PlayerSummary, facts, summaries
 from app.truco.cards import Card, Suit
 from app.truco.config import RuleMode
 from app.truco.hand import Action, Contest, PicaPicaHand
@@ -187,6 +189,29 @@ def party_view(run: PartyRun, mano: ManoParty | None, me: int | None) -> PartyVi
     return view
 
 
+def dealt_hand(hand: DealtHand) -> DealtHandView:
+    return DealtHandView(
+        value=hand.value, mano=hand.mano, cards=[card_model(c) for c in hand.cards]
+    )
+
+
+def player_summary(p: PlayerSummary) -> PlayerSummaryView:
+    return PlayerSummaryView(
+        seat=p.seat,
+        strength=p.strength,
+        best_hand=dealt_hand(p.best_hand),
+        best_tanto=dealt_hand(p.best_tanto),
+        rondas=p.rondas,
+        envidos=p.envidos,
+        truco_cantos=p.truco_cantos,
+        envido_cantos=p.envido_cantos,
+        bluffs=p.bluffs,
+        quieros=p.quieros,
+        no_quieros=p.no_quieros,
+        mazos=p.mazos,
+    )
+
+
 def build_view(game: "GameSession", me: int | None, look: int | None, now: int) -> GameView:
     """The table as it is now for seat `me` (None: a spectator)."""
     m = game.match
@@ -233,6 +258,7 @@ def build_view(game: "GameSession", me: int | None, look: int | None, now: int) 
             )
             for f in facts(game.stats_log)
         ]
+        view.player_stats = [player_summary(p) for p in summaries(game.stats_log)]
     if me is None:
         # A spectator watches the game as played, with no card information: señas tell
         # partners about their cards (14.4), so a spectator sees none.

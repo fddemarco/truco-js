@@ -2302,6 +2302,15 @@ export interface components {
       level?: components["schemas"]["ChinchonLevel"];
       marker?: components["schemas"]["Marker"] | null;
     };
+    /** DealtHandView */
+    DealtHandView: {
+      /** Value */
+      value: number;
+      /** Mano */
+      mano: number;
+      /** Cards */
+      cards: components["schemas"]["CardModel-Output"][];
+    };
     /** DominoCreate */
     DominoCreate: {
       /**
@@ -3186,6 +3195,11 @@ export interface components {
        * @default []
        */
       stats: components["schemas"]["StatView"][];
+      /**
+       * Player Stats
+       * @default []
+       */
+      player_stats: components["schemas"]["PlayerSummaryView"][];
       /**
        * Declarations
        * @default {}
@@ -4085,6 +4099,35 @@ export interface components {
       /** Seat */
       seat: number;
       card: components["schemas"]["CardModel-Output"];
+    };
+    /**
+     * PlayerSummaryView
+     * @description One player's own numbers in the partido, for their tab of the end screen (see
+     *     app/games/stats.py). Every viewer gets every player's.
+     */
+    PlayerSummaryView: {
+      /** Seat */
+      seat: number;
+      /** Strength */
+      strength: number;
+      best_hand: components["schemas"]["DealtHandView"];
+      best_tanto: components["schemas"]["DealtHandView"];
+      /** Rondas */
+      rondas: number;
+      /** Envidos */
+      envidos: number;
+      /** Truco Cantos */
+      truco_cantos: number;
+      /** Envido Cantos */
+      envido_cantos: number;
+      /** Bluffs */
+      bluffs: number;
+      /** Quieros */
+      quieros: number;
+      /** No Quieros */
+      no_quieros: number;
+      /** Mazos */
+      mazos: number;
     };
     /**
      * Policy

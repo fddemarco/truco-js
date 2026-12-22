@@ -1,4 +1,4 @@
-from app.games.stats import PartidoLog, facts
+from app.games.stats import PartidoLog, facts, summaries
 from app.truco.cards import Card, Suit
 
 
@@ -17,6 +17,7 @@ def by_key(log: PartidoLog) -> dict:
 
 def test_no_deal_no_facts():
     assert facts(PartidoLog()) == []
+    assert summaries(PartidoLog()) == []
 
 
 def test_luck_and_best_hands_come_from_the_cards_dealt():
@@ -51,3 +52,50 @@ def test_counts_skip_what_nobody_did():
     f = by_key(log)
     assert f["rondas"].seat == 1 and f["envido_king"].seat == 1
     assert "prudent" not in f and "liar" not in f
+
+
+def test_each_player_has_their_own_summary():
+    log = PartidoLog()
+    log.deal(1, {0: STRONG, 1: WEAK})
+    log.move(1, "envido")  # tanto 9: a bluff
+    log.move(0, "no_quiero")
+    log.move(0, "truco")
+    log.move(1, "quiero")
+    log.move(0, "ronda")
+    log.move(None, "ronda")  # a parda is nobody's
+    log.deal(2, {0: WEAK, 1: TANTO_33})
+    log.move(1, "envido")
+    log.move(0, "quiero")
+    log.move(1, "envido_resuelto")
+    log.move(1, "retruco")
+    log.move(0, "me_voy_al_mazo")
+    zero, one = summaries(log)
+
+    assert (zero.seat, one.seat) == (0, 1)
+    assert zero.strength == round((sum(c.rank for c in STRONG + WEAK)) / 2, 1)
+    assert (zero.best_hand.mano, zero.best_hand.cards) == (1, tuple(STRONG))
+    assert (one.best_hand.mano, one.best_hand.cards) == (2, tuple(TANTO_33))
+    assert (one.best_tanto.value, one.best_tanto.mano) == (33, 2)
+    assert (zero.rondas, one.rondas) == (1, 0)
+    assert (zero.envidos, one.envidos) == (0, 1)
+    assert (zero.truco_cantos, zero.envido_cantos) == (1, 0)
+    assert (one.truco_cantos, one.envido_cantos) == (1, 2)
+    assert (zero.quieros, zero.no_quieros, zero.mazos) == (1, 1, 1)
+    assert (one.quieros, one.no_quieros, one.mazos) == (1, 0, 0)
+    assert one.bluffs >= 1 and zero.bluffs == 0
+
+
+def test_the_facts_are_the_summaries_best():
+    log = PartidoLog()
+    log.deal(1, {0: STRONG, 1: WEAK, 2: TANTO_33})
+    for seat, kind in [(1, "truco"), (1, "envido"), (2, "ronda"), (0, "no_quiero")]:
+        log.move(seat, kind)
+    f = by_key(log)
+    players = summaries(log)
+    assert f["luckiest"].value == max(p.strength for p in players)
+    assert f["strongest_hand"].cards == players[0].best_hand.cards
+    assert f["best_tanto"].value == players[2].best_tanto.value
+    assert f["liar"].value == players[1].bluffs
+    assert f["loudest"].value == players[1].truco_cantos + players[1].envido_cantos
+    assert f["rondas"].value == players[2].rondas
+    assert f["prudent"].value == players[0].no_quieros + players[0].mazos
