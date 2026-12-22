@@ -106,6 +106,52 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/domino": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Create a dominó game
+     * @description A new dominó partida: its `format` (`mano_a_mano`, `parejas` 2 v 2 with partners
+     *     across, `tres` or `cuatro` alone), the `target` (50 or 100) and one entry per seat (bots
+     *     with a `level`: `facil`, `normal`, `dificil`). Human seats are taken with
+     *     `POST /api/games/{game_id}/join`; the partida starts once all of them are.
+     */
+    post: operations["new_game_api_domino_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/domino/{game_id}/play": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Play a tile or draw one
+     * @description Put a `tile` at one `side` of the line, or, when none of yours fits, draw one from the
+     *     pozo (`robar`). The view's `moves` are the legal ones. Whoever can do neither passes by
+     *     itself. Answers with the table after the move and the bots after it. Another game's table
+     *     is 404 here.
+     */
+    post: operations["play_api_domino__game_id__play_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/chinchon": {
     parameters: {
       query?: never;
@@ -298,7 +344,7 @@ export interface paths {
      * The table (poll this)
      * @description The table as the seat of `X-Seat-Token` sees it (none: a spectator), for any game:
      *     `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's
-     *     `ChinchonView`, chancho va's `ChanchoView`,
+     *     `ChinchonView`, chancho va's `ChanchoView`, dominó's `DominoView`,
      *     the word game's `PalabrasView`). With a token,
      *     `my_cards` are the seat's cards and `actions` its legal moves right now, ready to send to
      *     `POST /{game_id}/act`. Before an online game starts, its room (`RoomView`, `room: true`).
@@ -1743,6 +1789,319 @@ export interface components {
         [key: string]: unknown;
       };
     };
+    /** DominoCreate */
+    DominoCreate: {
+      /**
+       * Game
+       * @default domino
+       * @constant
+       */
+      game?: "domino";
+      /** @default mano_a_mano */
+      format?: components["schemas"]["DominoFormat"];
+      /**
+       * Target
+       * @default 100
+       * @enum {integer}
+       */
+      target?: 50 | 100;
+      /**
+       * Speed
+       * @default normal
+       * @enum {string}
+       */
+      speed?: "normal" | "fast" | "instant";
+      /**
+       * Assisted
+       * @default false
+       */
+      assisted?: boolean;
+      /** Seats */
+      seats: components["schemas"]["DominoSeatSetup"][];
+    };
+    /** DominoEventView */
+    DominoEventView: {
+      /** Seat */
+      seat: number | null;
+      /** Kind */
+      kind: string;
+      card: components["schemas"]["CardModel-Output"] | null;
+      /** Cards */
+      cards: components["schemas"]["CardModel-Output"][] | null;
+      /** Source */
+      source: string | null;
+      /** Number */
+      number: number | null;
+      /** Points */
+      points: number[] | null;
+      /** Upheld */
+      upheld: boolean | null;
+      /** Stakes */
+      stakes: number[] | null;
+      /** Tantos */
+      tantos: (number | null)[] | null;
+      /** Words */
+      words: string[] | null;
+      /** Hand Kind */
+      hand_kind: string | null;
+      /** Power */
+      power: string | null;
+      /** Target */
+      target: number | null;
+      /** Team */
+      team: number | null;
+      tile: components["schemas"]["TileModel"] | null;
+      side: components["schemas"]["Side"] | null;
+    };
+    /**
+     * DominoFormat
+     * @description Who plays (D2.1): everyone alone, or a pair against a pair.
+     * @enum {string}
+     */
+    DominoFormat: "mano_a_mano" | "parejas" | "tres" | "cuatro";
+    /**
+     * DominoHandResultView
+     * @description How the last hand ended.
+     */
+    DominoHandResultView: {
+      /** Out */
+      out: number | null;
+      /** Winner */
+      winner: number | null;
+      /** Points */
+      points: number[];
+      /** Left */
+      left: components["schemas"]["TileModel"][][];
+    };
+    /**
+     * DominoLevel
+     * @enum {string}
+     */
+    DominoLevel: "facil" | "normal" | "dificil";
+    /** DominoMoveView */
+    DominoMoveView: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "jugar" | "robar";
+      tile: components["schemas"]["TileModel"] | null;
+      side: components["schemas"]["Side"] | null;
+    };
+    /**
+     * DominoOptions
+     * @description How a dominó table plays, whoever sits at it.
+     */
+    DominoOptions: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      game: "domino";
+      /** @default mano_a_mano */
+      format?: components["schemas"]["DominoFormat"];
+      /**
+       * Target
+       * @default 100
+       * @enum {integer}
+       */
+      target?: 50 | 100;
+      /**
+       * Speed
+       * @default normal
+       * @enum {string}
+       */
+      speed?: "normal" | "fast" | "instant";
+      /**
+       * Assisted
+       * @default false
+       */
+      assisted?: boolean;
+    };
+    /**
+     * DominoPlay
+     * @description `jugar`: put `tile` at `side` of the line (default: the right). `robar`: draw one from
+     *     the pozo. The legal moves are the view's `moves`; the table passes by itself.
+     */
+    DominoPlay: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "jugar" | "robar";
+      tile?: components["schemas"]["TileModel"] | null;
+      side?: components["schemas"]["Side"] | null;
+      /** Since */
+      since?: number | null;
+    };
+    /** DominoSeatSetup */
+    DominoSeatSetup: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "human" | "bot";
+      /**
+       * Name
+       * @default
+       */
+      name?: string;
+      character?: components["schemas"]["Character"] | null;
+      /** @default normal */
+      level?: components["schemas"]["DominoLevel"];
+      marker?: components["schemas"]["Marker"] | null;
+    };
+    /** DominoSeatView */
+    DominoSeatView: {
+      /** Seat */
+      seat: number;
+      /** Name */
+      name: string;
+      character: components["schemas"]["Character"];
+      marker: components["schemas"]["Marker"] | null;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "human" | "bot";
+      /** Joined */
+      joined: boolean;
+      /** Online */
+      online: boolean;
+      /** Forfeit At */
+      forfeit_at: number | null;
+      /** Team */
+      team: number;
+      /** Tiles */
+      tiles: number;
+      /**
+       * Lacks
+       * @default []
+       */
+      lacks: number[];
+    };
+    /**
+     * DominoStepView
+     * @description One move (a deal, a tile, a draw, a pass) and what it set off, with the table right
+     *     after it.
+     */
+    DominoStepView: {
+      /** Index */
+      index: number;
+      /** Seat */
+      seat: number | null;
+      /** Events */
+      events: components["schemas"]["DominoEventView"][];
+      view: components["schemas"]["DominoView"];
+    };
+    /**
+     * DominoView
+     * @description The dominó table as one seat (or a spectator) sees it. `score` is by team (each seat's
+     *     own in formats without partners). Events: `reparto` (`seat` opens the hand), `jugar`
+     *     (`tile` put at `side`), `robar`, `pasar`, `domino` (`seat` went out), `cierre`,
+     *     `fin_mano` (`points` per team, `team` the hand's winner, if any) and `resultado`
+     *     (`points`: the final score, `team` the winner).
+     */
+    DominoView: {
+      /** Id */
+      id: string;
+      /** @default domino */
+      game: components["schemas"]["GameKind"];
+      /** Version */
+      version: number;
+      /** Server Ms */
+      server_ms: number;
+      /** Started */
+      started: boolean;
+      /** Seats */
+      seats: components["schemas"]["DominoSeatView"][];
+      /** Score */
+      score: number[];
+      /** To Act */
+      to_act: number | null;
+      /**
+       * Can Deal
+       * @default false
+       */
+      can_deal: boolean;
+      /** Deal At */
+      deal_at: number | null;
+      /** Lobby Until */
+      lobby_until: number | null;
+      ended: components["schemas"]["EndView"] | null;
+      /**
+       * Events
+       * @default []
+       */
+      events: components["schemas"]["DominoEventView"][];
+      /** Me */
+      me: number | null;
+      /**
+       * Step
+       * @default -1
+       */
+      step: number;
+      format: components["schemas"]["DominoFormat"];
+      /** Target */
+      target: number;
+      /** Teams */
+      teams: number;
+      /** Hand Number */
+      hand_number: number;
+      /** Opener */
+      opener: number | null;
+      salida: components["schemas"]["TileModel"] | null;
+      /**
+       * Line
+       * @default []
+       */
+      line: components["schemas"]["TileModel"][];
+      /**
+       * First
+       * @default 0
+       */
+      first: number;
+      /**
+       * My Tiles
+       * @default []
+       */
+      my_tiles: components["schemas"]["TileModel"][];
+      /**
+       * Pozo
+       * @default 0
+       */
+      pozo: number;
+      /**
+       * Drawable
+       * @default 0
+       */
+      drawable: number;
+      /**
+       * Moves
+       * @default []
+       */
+      moves: components["schemas"]["DominoMoveView"][];
+      /**
+       * Assisted
+       * @default false
+       */
+      assisted: boolean;
+      hint: components["schemas"]["DominoMoveView"] | null;
+      last_hand: components["schemas"]["DominoHandResultView"] | null;
+      /** Winner */
+      winner: number | null;
+      /**
+       * Finished
+       * @default false
+       */
+      finished: boolean;
+      /**
+       * Steps
+       * @default []
+       */
+      steps: components["schemas"]["DominoStepView"][];
+      base: components["schemas"]["DominoView"] | null;
+    };
     /**
      * EndView
      * @description A game that ended before its rules ended it.
@@ -2164,7 +2523,7 @@ export interface components {
      * @description The game a table plays.
      * @enum {string}
      */
-    GameKind: "truco" | "escoba" | "chinchon" | "chancho" | "palabras";
+    GameKind: "truco" | "escoba" | "chinchon" | "chancho" | "domino" | "palabras";
     /**
      * GameOptions
      * @description How a truco table plays, whoever sits at it.
@@ -3000,6 +3359,7 @@ export interface components {
         | components["schemas"]["EscobaOptions"]
         | components["schemas"]["ChinchonRoomOptions"]
         | components["schemas"]["ChanchoRoomOptions"]
+        | components["schemas"]["DominoOptions"]
         | components["schemas"]["PalabrasRoomOptions"];
     };
     /** RoomJoined */
@@ -3136,6 +3496,7 @@ export interface components {
         | components["schemas"]["EscobaOptions"]
         | components["schemas"]["ChinchonRoomOptions"]
         | components["schemas"]["ChanchoRoomOptions"]
+        | components["schemas"]["DominoOptions"]
         | components["schemas"]["PalabrasRoomOptions"];
     };
     /**
@@ -3308,6 +3669,12 @@ export interface components {
       duration_ms: number;
     };
     /**
+     * Side
+     * @description An end of the line.
+     * @enum {string}
+     */
+    Side: "izquierda" | "derecha";
+    /**
      * StatView
      * @description A fun fact about the partido, for the end screen (see app/games/stats.py).
      */
@@ -3391,6 +3758,16 @@ export interface components {
       points_setenta: number;
       /** Total */
       total: number;
+    };
+    /**
+     * TileModel
+     * @description A tile by its two numbers. In the line, `a` is the one on the left.
+     */
+    TileModel: {
+      /** A */
+      a: number;
+      /** B */
+      b: number;
     };
     /** TrainingGameRead */
     TrainingGameRead: {
@@ -3699,6 +4076,97 @@ export interface operations {
         };
       };
       /** @description Not a legal move now */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  new_game_api_domino_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DominoCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GameCreated"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Too many requests, or this address has 3 games open */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Too many games running */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  play_api_domino__game_id__play_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Seat-Token": string;
+      };
+      path: {
+        game_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DominoPlay"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DominoView"];
+        };
+      };
+      /** @description Not your turn, or not a legal move */
       400: {
         headers: {
           [name: string]: unknown;
@@ -4049,6 +4517,7 @@ export interface operations {
             | components["schemas"]["EscobaView"]
             | components["schemas"]["ChinchonView"]
             | components["schemas"]["ChanchoView"]
+            | components["schemas"]["DominoView"]
             | components["schemas"]["PalabrasView"]
             | components["schemas"]["RoomView"];
         };
@@ -4320,6 +4789,7 @@ export interface operations {
             | components["schemas"]["EscobaView"]
             | components["schemas"]["ChinchonView"]
             | components["schemas"]["ChanchoView"]
+            | components["schemas"]["DominoView"]
             | components["schemas"]["PalabrasView"];
         };
       };
@@ -4358,6 +4828,7 @@ export interface operations {
             | components["schemas"]["EscobaView"]
             | components["schemas"]["ChinchonView"]
             | components["schemas"]["ChanchoView"]
+            | components["schemas"]["DominoView"]
             | components["schemas"]["PalabrasView"];
         };
       };
@@ -4434,6 +4905,7 @@ export interface operations {
             | components["schemas"]["EscobaView"]
             | components["schemas"]["ChinchonView"]
             | components["schemas"]["ChanchoView"]
+            | components["schemas"]["DominoView"]
             | components["schemas"]["PalabrasView"];
         };
       };
@@ -4684,6 +5156,7 @@ export interface operations {
           | components["schemas"]["EscobaOptions"]
           | components["schemas"]["ChinchonRoomOptions"]
           | components["schemas"]["ChanchoRoomOptions"]
+          | components["schemas"]["DominoOptions"]
           | components["schemas"]["PalabrasRoomOptions"];
       };
     };

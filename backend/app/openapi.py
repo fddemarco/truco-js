@@ -63,6 +63,11 @@ TAGS = [
         "down). Joining a seat and reading the table go through `games`, like every table game.",
     },
     {
+        "name": "domino",
+        "description": "Dominó: create a partida and move (play a tile or draw one). Joining a "
+        "seat and reading the table go through `games`, like every table game.",
+    },
+    {
         "name": "palabras",
         "description": "The word game: create a partida in Spanish or English and move (play a "
         "word, change tiles or pass). Joining a seat and reading the table go through `games`, "

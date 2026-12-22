@@ -27,6 +27,8 @@ from app.games.chancho.session import ChanchoSession
 from app.games.chinchon.schemas import ChinchonCreate, ChinchonPlay
 from app.games.chinchon.session import ChinchonSession
 from app.games.create import Create, created, table
+from app.games.domino.schemas import DominoCreate, DominoPlay
+from app.games.domino.session import DominoSession
 from app.games.escoba.schemas import EscobaCreate, EscobaPlay
 from app.games.escoba.session import EscobaSession
 from app.games.palabras.schemas import PalabrasCreate, PalabrasPlay
@@ -58,12 +60,16 @@ PREFIX = "local."
 
 _PRESETS = TypeAdapter(list[BotPreset])
 _CREATES: dict[
-    str, type[GameCreate | EscobaCreate | ChinchonCreate | ChanchoCreate | PalabrasCreate]
+    str,
+    type[
+        GameCreate | EscobaCreate | ChinchonCreate | ChanchoCreate | DominoCreate | PalabrasCreate
+    ],
 ] = {
     "/api/games": GameCreate,
     "/api/escoba": EscobaCreate,
     "/api/chinchon": ChinchonCreate,
     "/api/chancho": ChanchoCreate,
+    "/api/domino": DominoCreate,
     "/api/palabras": PalabrasCreate,
 }
 type Answer = tuple[int, Any]
@@ -132,6 +138,16 @@ class LocalTables:
                 v.group(1), lambda g: as_kind(g, ChanchoSession).play(chancho_token, move_v)
             )
             return status, out, v.group(1) if changed else None
+        d = re.fullmatch(r"/api/domino/([^/]+)/play", path)
+        if method == "POST" and d:
+            move_d = DominoPlay.model_validate(body)
+            if not token:
+                raise ValueError("X-Seat-Token header required")
+            domino_token = token
+            status, out, changed = self._run(
+                d.group(1), lambda g: as_kind(g, DominoSession).play(domino_token, move_d)
+            )
+            return status, out, d.group(1) if changed else None
         w = re.fullmatch(r"/api/palabras/([^/]+)/play", path)
         if method == "POST" and w:
             move_w = PalabrasPlay.model_validate(body)

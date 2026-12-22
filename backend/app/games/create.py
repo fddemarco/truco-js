@@ -5,6 +5,7 @@ or `ValueError` from the engine."""
 
 from typing import Any
 
+from app.domino.game import Config as DominoConfig
 from app.escoba.game import Config as EscobaConfig
 from app.games import setup
 from app.games.chancho.schemas import ChanchoCreate
@@ -15,6 +16,9 @@ from app.games.chinchon.schemas import ChinchonCreate
 from app.games.chinchon.session import ChinchonSession
 from app.games.chinchon.session import config as chinchon_config
 from app.games.chinchon.session import seats as chinchon_seats
+from app.games.domino.schemas import DominoCreate
+from app.games.domino.session import DominoSession
+from app.games.domino.session import seats as domino_seats
 from app.games.escoba.schemas import EscobaCreate
 from app.games.escoba.session import EscobaSession
 from app.games.escoba.session import seats as escoba_seats
@@ -26,7 +30,9 @@ from app.games.platform import TableGame
 from app.games.schemas import GameCreate, GameCreated
 from app.games.session import GameSession
 
-type Create = GameCreate | EscobaCreate | ChinchonCreate | ChanchoCreate | PalabrasCreate
+type Create = (
+    GameCreate | EscobaCreate | ChinchonCreate | ChanchoCreate | DominoCreate | PalabrasCreate
+)
 
 
 def table(game_id: str, body: Create) -> TableGame[Any]:
@@ -54,6 +60,14 @@ def table(game_id: str, body: Create) -> TableGame[Any]:
                 game_id,
                 chancho_config(body),
                 chancho_seats(body),
+                speed=body.speed,
+                assisted=body.assisted,
+            )
+        case DominoCreate():
+            return DominoSession(
+                game_id,
+                DominoConfig(body.format, body.target),
+                domino_seats(body),
                 speed=body.speed,
                 assisted=body.assisted,
             )

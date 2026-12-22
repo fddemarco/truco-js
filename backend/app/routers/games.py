@@ -7,6 +7,7 @@ from fastapi import APIRouter, Body, Depends, Header, HTTPException, Path, Respo
 from app.games import create, registry, setup
 from app.games.chancho.schemas import ChanchoView
 from app.games.chinchon.schemas import ChinchonView
+from app.games.domino.schemas import DominoView
 from app.games.escoba.schemas import EscobaView
 from app.games.examples import ACT_EXAMPLES, CREATE_EXAMPLES, JOIN_EXAMPLES, SENA_EXAMPLES
 from app.games.palabras.schemas import PalabrasView
@@ -37,7 +38,7 @@ SeatToken = Annotated[str, Header(alias="X-Seat-Token")]
 HostToken = Annotated[str, Header(alias="X-Host-Token")]
 SEAT = Path(ge=0, le=5)
 # The view of any game: its `game` says which.
-AnyView = GameView | EscobaView | ChinchonView | ChanchoView | PalabrasView
+AnyView = GameView | EscobaView | ChinchonView | ChanchoView | DominoView | PalabrasView
 
 
 def run_game[T](
@@ -156,7 +157,7 @@ def game_view(
 ) -> AnyView | RoomView:
     """The table as the seat of `X-Seat-Token` sees it (none: a spectator), for any game:
     `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's
-    `ChinchonView`, chancho va's `ChanchoView`,
+    `ChinchonView`, chancho va's `ChanchoView`, dominó's `DominoView`,
     the word game's `PalabrasView`). With a token,
     `my_cards` are the seat's cards and `actions` its legal moves right now, ready to send to
     `POST /{game_id}/act`. Before an online game starts, its room (`RoomView`, `room: true`).

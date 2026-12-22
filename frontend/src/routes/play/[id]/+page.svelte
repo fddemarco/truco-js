@@ -13,6 +13,7 @@
   import TrucoPage from "$lib/components/TrucoPage.svelte";
   import ChanchoPage from "$lib/chancho/ChanchoPage.svelte";
   import ChinchonPage from "$lib/chinchon/ChinchonPage.svelte";
+  import DominoPage from "$lib/domino/DominoPage.svelte";
   import EscobaPage from "$lib/escoba/EscobaPage.svelte";
   import PalabrasPage from "$lib/palabras/PalabrasPage.svelte";
 
@@ -67,6 +68,8 @@
   <ChinchonPage {gameId} onRoom={show} />
 {:else if kind === "chancho"}
   <ChanchoPage {gameId} onRoom={show} />
+{:else if kind === "domino"}
+  <DominoPage {gameId} onRoom={show} />
 {:else if kind === "palabras"}
   <PalabrasPage {gameId} onRoom={show} />
 {:else if kind === "room"}
