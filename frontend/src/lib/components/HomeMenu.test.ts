@@ -68,6 +68,7 @@ describe.each([
   "domino",
   "palabras",
   "generala",
+  "naval",
 ] as const)("the home of %s", (game) => {
   it("has the same two ways to play", async () => {
     goto.mockClear();

@@ -13,6 +13,7 @@ from app.games.conga.schemas import CongaOptions
 from app.games.domino.schemas import DominoOptions
 from app.games.escoba.schemas import EscobaOptions
 from app.games.generala.schemas import GeneralaOptions
+from app.games.naval.schemas import NavalOptions
 from app.games.palabras.schemas import PalabrasOptions
 from app.games.schemas import GameOptions, SeatSetup
 from app.games.table_schemas import READ, TableSeatView, TableView
@@ -55,7 +56,8 @@ RoomOptions = Annotated[
     | DominoOptions
     | PalabrasRoomOptions
     | GeneralaRoomOptions
-    | CanastaOptions,
+    | CanastaOptions
+    | NavalOptions,
     Field(discriminator="game"),
 ]
 

@@ -1,0 +1,26 @@
+{
+  "side": 10,
+  "lengths": {
+    "portaaviones": 5,
+    "acorazado": 4,
+    "crucero": 3,
+    "submarino": 3,
+    "destructor": 2,
+    "lancha": 1
+  },
+  "fleets": {
+    "clasica": ["portaaviones", "acorazado", "crucero", "submarino", "destructor"],
+    "cuaderno": [
+      "acorazado",
+      "crucero",
+      "crucero",
+      "destructor",
+      "destructor",
+      "destructor",
+      "lancha",
+      "lancha",
+      "lancha",
+      "lancha"
+    ]
+  }
+}

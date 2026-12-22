@@ -39,6 +39,8 @@ from app.games.escoba.schemas import EscobaCreate, EscobaPlay
 from app.games.escoba.session import EscobaSession
 from app.games.generala.schemas import GeneralaCreate, GeneralaPlay
 from app.games.generala.session import GeneralaSession
+from app.games.naval.schemas import NavalCreate, NavalPlay
+from app.games.naval.session import NavalSession
 from app.games.palabras.schemas import PalabrasCreate, PalabrasPlay
 from app.games.palabras.session import PalabrasSession
 from app.games.platform import (
@@ -78,6 +80,7 @@ _CREATES: dict[str, type[BaseModel]] = {
     "/api/palabras": PalabrasCreate,
     "/api/generala": GeneralaCreate,
     "/api/canasta": CanastaCreate,
+    "/api/naval": NavalCreate,
 }
 # The games whose move is one model and their session's `play(token, move)`.
 _PLAYS: dict[str, tuple[type[BaseModel], type[Any]]] = {
@@ -89,6 +92,7 @@ _PLAYS: dict[str, tuple[type[BaseModel], type[Any]]] = {
     "palabras": (PalabrasPlay, PalabrasSession),
     "generala": (GeneralaPlay, GeneralaSession),
     "canasta": (CanastaPlay, CanastaSession),
+    "naval": (NavalPlay, NavalSession),
 }
 type Answer = tuple[int, Any]
 

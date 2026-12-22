@@ -95,6 +95,11 @@ TAGS = [
         "every table game.",
     },
     {
+        "name": "naval",
+        "description": "Batalla naval: create a partida and move (place the ships or shoot). "
+        "Joining a seat and reading the table go through `games`, like every table game.",
+    },
+    {
         "name": "bots",
         "description": "The local bot presets a bot seat plays as (`bot_preset`).",
     },

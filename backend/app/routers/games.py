@@ -13,6 +13,7 @@ from app.games.domino.schemas import DominoView
 from app.games.escoba.schemas import EscobaView
 from app.games.examples import ACT_EXAMPLES, CREATE_EXAMPLES, JOIN_EXAMPLES, SENA_EXAMPLES
 from app.games.generala.schemas import GeneralaView
+from app.games.naval.schemas import NavalView
 from app.games.palabras.schemas import PalabrasView
 from app.games.platform import Conflict, Forbidden, GameError, NotFound, TableGame, as_kind
 from app.games.room_schemas import RoomView
@@ -51,6 +52,7 @@ AnyView = (
     | DominoView
     | PalabrasView
     | GeneralaView
+    | NavalView
 )
 
 
@@ -172,10 +174,11 @@ def game_view(
     `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's
     and conga's `ChinchonView`, chancho va's `ChanchoView`, casita robada's `CasitaView`,
     canasta's `CanastaView`, dominó's `DominoView`, the word game's `PalabrasView`,
-    generala's `GeneralaView`). With a token, `my_cards` are the seat's cards and `actions`
-    its legal moves right now, ready to send to `POST /{game_id}/act`. Before an online game
-    starts, its room (`RoomView`, `room: true`). Clients poll this about every 2 s; the table
-    deals the next mano on the first request after `deal_at`.
+    generala's `GeneralaView`, batalla naval's `NavalView`). With a token, `my_cards` are the
+    seat's cards and `actions` its legal moves right now, ready to send to
+    `POST /{game_id}/act`. Before an online game starts, its room (`RoomView`, `room: true`).
+    Clients poll this about every 2 s; the table deals the next
+    mano on the first request after `deal_at`.
 
     `look`: the seat the viewer's camera is on; only its señas are visible (14.4).
     `since`: the last step the client has; the view carries the steps after it.

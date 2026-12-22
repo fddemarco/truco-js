@@ -38,6 +38,10 @@ from app.games.generala.schemas import GeneralaCreate
 from app.games.generala.session import GeneralaSession
 from app.games.generala.session import config as generala_config
 from app.games.generala.session import seats as generala_seats
+from app.games.naval.schemas import NavalCreate
+from app.games.naval.session import NavalSession
+from app.games.naval.session import config as naval_config
+from app.games.naval.session import seats as naval_seats
 from app.games.palabras.schemas import PalabrasCreate
 from app.games.palabras.session import PalabrasSession
 from app.games.palabras.session import config as palabras_config
@@ -57,6 +61,7 @@ type Create = (
     | PalabrasCreate
     | GeneralaCreate
     | CanastaCreate
+    | NavalCreate
 )
 
 
@@ -133,6 +138,14 @@ def table(game_id: str, body: Create) -> TableGame[Any]:
                 game_id,
                 CanastaConfig(body.format, body.target),
                 canasta_seats(body),
+                speed=body.speed,
+                assisted=body.assisted,
+            )
+        case NavalCreate():
+            return NavalSession(
+                game_id,
+                naval_config(body),
+                naval_seats(body),
                 speed=body.speed,
                 assisted=body.assisted,
             )
