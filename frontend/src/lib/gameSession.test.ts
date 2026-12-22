@@ -223,11 +223,11 @@ describe("a lobby whose seats didn't fill", () => {
     expect(takeNotice()).toBe("lobby_expired");
   });
 
-  it("says nothing when a game is simply gone", async () => {
+  it("isn't blamed when a game is simply gone", async () => {
     sessionStorage.clear();
     GET.mockResolvedValue(refused(404, "Game not found"));
     await new TableSession("g1", () => {}).refresh();
-    expect(takeNotice()).toBeNull();
+    expect(takeNotice()).toBe("game_gone");
   });
 });
 

@@ -48,7 +48,15 @@ export const es = {
   "game.waiting": "Esperando que se unan todos los jugadores…",
   "game.share": "Compartí este enlace para que se unan:",
   "game.lobbyCloses": "Si no se ocupan todos los asientos, la mesa se cierra en {time}.",
-  "game.lobbyExpired": "La mesa se cerró: no se ocuparon todos los asientos en 5 minutos.",
+  "notice.lobby_expired.title": "La mesa se cerró",
+  "notice.lobby_expired.text": "No se ocuparon todos los asientos en 5 minutos.",
+  "notice.game_gone.title": "Esta partida ya no está",
+  "notice.game_gone.text":
+    "El enlace no es correcto, o la partida terminó y se borró. Pedí un enlace nuevo o empezá otra partida.",
+  "notice.local_gone.title": "Esta partida no está en este navegador",
+  "notice.local_gone.text":
+    "Se juega sin conexión y solo se abre en el navegador donde se creó, que guarda las últimas {n}.",
+  "notice.ok": "Entendido",
   "game.copyLink": "Copiar enlace",
   "game.copied": "¡Copiado!",
   "game.invite": "¡Sumate a mi partida de {game}!",
