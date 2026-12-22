@@ -10,12 +10,12 @@ import { LENGTH } from "./board";
 import type { ShipKind } from "./types";
 
 const PAINT = {
-  hull: "#8397a0",
+  hull: "#5d82a3",
   keel: "#8d2f25",
-  deck: "#b08a5a",
-  steel: "#c5cfd2",
-  dark: "#3b474d",
-  white: "#f1ead8",
+  deck: "#7f8d99",
+  steel: "#a4bcd0",
+  dark: "#24364a",
+  white: "#e4ecf2",
   red: "#c23a2b",
 };
 type Paint = keyof typeof PAINT;
@@ -155,11 +155,14 @@ const MODELS: Record<ShipKind, () => Part[]> = {
   ],
 };
 
+/** They are squat: seen a little from the side, a tall ship would seem to lie on another cell. */
+const FLAT = 0.62;
+
 /** The ships' shapes, each made once for the table that asks. */
 export function shipShapes(): (kind: ShipKind) => THREE.BufferGeometry {
   const made = new Map<ShipKind, THREE.BufferGeometry>();
   return (kind) => {
-    const shape = made.get(kind) ?? mergeGeometries(MODELS[kind]());
+    const shape = made.get(kind) ?? mergeGeometries(MODELS[kind]()).scale(1, FLAT, 1);
     made.set(kind, shape);
     return shape;
   };

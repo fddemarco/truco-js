@@ -221,6 +221,12 @@
       ? (events.map((e) => eventText(e, view)).findLast((x) => x !== null) ?? null)
       : null,
   );
+  /** A hit that shoots again (N4.2): what it did stays on the line until the next aim. */
+  const again = $derived.by(() => {
+    const e = view.tiros === "repite" ? view.events.at(-1) : undefined;
+    if (e?.kind !== "tirar" || e.seat !== me) return null;
+    return t("naval.again", { news: eventText(e, view) ?? "" });
+  });
   const line = $derived.by(() => {
     if (muttered) return t(muttered);
     if (firing && told)
@@ -231,7 +237,7 @@
       return t("naval.waitPlacing", { name: nameOf(view.seats.findIndex((s) => !s.ready)) });
     if (myTurn) {
       if (hinted) return t("naval.hint", { cells: cellNames(aimed) });
-      if (!aimed.length) return t("naval.aim");
+      if (!aimed.length) return again ?? t("naval.aim");
       if (aimed.length < count) return t("naval.aimMore", { n: count - aimed.length });
       return t("naval.aimed", { cells: cellNames(aimed) });
     }
@@ -502,8 +508,11 @@
     filter: grayscale(1);
     opacity: 0.5;
   }
-  /* A wide window has both seas in sight. */
+  /* A wide window has both seas in sight, and room between the players for the ping. */
   @media (orientation: landscape) {
+    .scores {
+      gap: 5rem;
+    }
     .tool.look {
       display: none;
     }

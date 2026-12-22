@@ -67,7 +67,7 @@ const targets = ["G3", "C7", "C8", "B7"];
 
 const placed = [ship("acorazado", "C3"), ship("submarino", "F8", true)];
 /** Where the cruiser could go. */
-const spots = [ship("crucero", "D4"), ship("crucero", "E5"), ship("crucero", "D6", true)];
+const spots = [ship("crucero", "D4"), ship("crucero", "E4"), ship("crucero", "D6", true)];
 const around = halo(cellsOf(ship("destructor", "E5")));
 const FLEET = FLEETS.clasica;
 const cellCount = (kinds: readonly ShipKind[]) =>

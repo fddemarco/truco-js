@@ -907,6 +907,7 @@ export const en: Record<MessageKey, string> = {
   "naval.ready": "Ready",
   "naval.waitPlacing": "{name} is placing their fleet…",
   "naval.aim": "Your turn: choose where to shoot",
+  "naval.again": "{news} · Shoot again",
   "naval.aimMore": "Choose {n} more",
   "naval.aimed": "Aiming at {cells}",
   "naval.known": "You already know what is there",

@@ -35,7 +35,7 @@ const SEA = SIDE + STRIP;
 const AIMS = 10;
 /** A ship dragged is held this high; one sunk sits this low. */
 const HELD = 0.5;
-const SUNK = -0.2;
+const SUNK = -0.1;
 const LIST = 0.16;
 
 const seaX = (side: Side) => (side ? APART : -APART);
@@ -51,11 +51,11 @@ const spotOf = (side: Side, cell: number, y = 0) =>
 function seaPaint(): THREE.MeshStandardMaterial {
   const map = painted(1408, 1408, (c, n) => {
     const u = n / SEA;
-    c.fillStyle = "#16303c";
+    c.fillStyle = "#0a1c3c";
     c.fillRect(0, 0, n, n);
     const deep = c.createRadialGradient(6 * u, 6 * u, u, 6 * u, 6 * u, 7.6 * u);
-    deep.addColorStop(0, "#1b7f95");
-    deep.addColorStop(1, "#0b4c66");
+    deep.addColorStop(0, "#0a68b4");
+    deep.addColorStop(1, "#043264");
     c.fillStyle = deep;
     c.fillRect(u, u, n, n);
     // Swell: long strokes, light and dark, all more or less one way.
@@ -69,7 +69,7 @@ function seaPaint(): THREE.MeshStandardMaterial {
       c.quadraticCurveTo(x + long / 2, y - 8 + Math.random() * 4, x + long, y + Math.random() * 6);
       c.stroke();
     }
-    c.fillStyle = "#16303c";
+    c.fillStyle = "#0a1c3c";
     c.fillRect(0, 0, n, u);
     c.fillRect(0, 0, u, n);
     c.strokeStyle = "rgb(214 240 245 / 0.42)";
@@ -116,7 +116,7 @@ function seaPaint(): THREE.MeshStandardMaterial {
     },
     { colour: false, repeat: [3, 3] },
   );
-  return standard({ map, bumpMap, bumpScale: 1.4, roughness: 0.42, envMapIntensity: 0.5 });
+  return standard({ map, bumpMap, bumpScale: 0.9, roughness: 0.78, envMapIntensity: 0.35 });
 }
 
 /** A peg: a pin with a round head. */
@@ -125,11 +125,11 @@ const pegShape = () =>
     [
       [0, -0.1],
       [0.09, -0.1],
-      [0.09, 0.12],
-      [0.2, 0.15],
-      [0.25, 0.27],
-      [0.2, 0.4],
-      [0, 0.45],
+      [0.09, 0.04],
+      [0.2, 0.06],
+      [0.25, 0.14],
+      [0.2, 0.24],
+      [0, 0.28],
     ],
     20,
   );
@@ -328,7 +328,7 @@ class SeaScene extends Table3D implements SeaShow {
       top: 0.4,
       back: -HALF,
       front: HALF,
-      tilt: tall ? 1.3 : 1.2,
+      tilt: tall ? 1.36 : 1.3,
       spread: 0.95,
     };
   };
@@ -421,7 +421,7 @@ class SeaScene extends Table3D implements SeaShow {
 
   // --- the pointer ----------------------------------------------------------------------
 
-  /** The cell of a sea under the pointer; `loose`: off its edges too, as [row, col]. */
+  /** Which row and column of a sea is under the pointer, off its edges too. */
   private under(event: MouseEvent, side: Side): [row: number, col: number] | null {
     const at = this.stage.touch(event);
     if (!at) return null;
@@ -448,13 +448,20 @@ class SeaScene extends Table3D implements SeaShow {
     const hold = boat.position.clone().sub(ground);
     return {
       move: (e) => {
-        const [now, at] = [this.under(e, 0), this.stage.touch(e)];
-        if (!now || !at) return;
+        const at = this.stage.touch(e)?.add(hold);
+        if (!at) return;
         this.held = boat;
         boat.turn++;
-        to = onBoard(kind, down, now[0] - (down ? grip : 0), now[1] - (down ? 0 : grip));
+        // The cells nearest to the ship, wherever on it the finger is.
+        const [first, half] = [spotOf(0, 0), middleOf(kind)];
+        to = onBoard(
+          kind,
+          down,
+          Math.round(at.z - first.z - (down ? half : 0)),
+          Math.round(at.x - first.x - (down ? 0 : half)),
+        );
         const good = asks.fits(i, to);
-        boat.position.copy(at.add(hold)).setY(HELD);
+        boat.position.copy(at).setY(HELD);
         boat.mesh.material = good ? this.paint : this.refused;
         this.stand(to, good);
         this.stage.draw();
@@ -551,7 +558,7 @@ class SeaScene extends Table3D implements SeaShow {
         const down = sea.sunk.some((s) => same(s, ship));
         for (const cell of cellsOf(ship)) (down ? sunk : afloat).add(cell);
       }
-      const deck = (cell: number) => (afloat.has(cell) ? 0.42 : sunk.has(cell) ? 0.22 : 0.02);
+      const deck = (cell: number) => (afloat.has(cell) ? 0.26 : sunk.has(cell) ? 0.17 : 0.02);
       for (const cell of sea.hits) put("hits", side, cell, deck(cell));
       for (const cell of sea.water) put("water", side, cell, 0.02);
       for (const cell of sea.clear) put("clear", side, cell, 0.015);

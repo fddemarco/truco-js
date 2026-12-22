@@ -29,7 +29,9 @@
     <div class="mt-3 grid min-h-0 grid-cols-2 gap-3 overflow-y-auto">
       {#each [near, other(near as Side)] as seat, i (seat)}
         <figure class="min-w-0 text-center">
-          <SeaChart sea={seaOf(view, seat)} label={names[i]} />
+          <div class="mx-auto max-w-[max(9rem,calc(100dvh-15rem))]">
+            <SeaChart sea={seaOf(view, seat)} label={names[i]} />
+          </div>
           <figcaption class="mt-1.5 text-sm">
             <b class="block truncate">{names[i]}</b>
             <span class="text-amber-100/80">

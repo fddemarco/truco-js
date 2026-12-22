@@ -218,7 +218,9 @@
     gap: 2%;
   }
   .box {
+    display: grid;
     flex: 0 1 auto;
+    align-items: center;
     height: 100%;
     max-width: 49%;
     aspect-ratio: 1;
@@ -226,6 +228,11 @@
   .tap,
   .under {
     fill: transparent;
+  }
+  /* The keys have their own cursor. */
+  .tap,
+  .grab {
+    outline: none;
   }
   .tap {
     cursor: crosshair;

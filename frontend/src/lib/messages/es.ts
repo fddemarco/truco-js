@@ -889,7 +889,8 @@ export const es = {
   "naval.fleetFact.clasica": "cinco barcos",
   "naval.fleetFact.cuaderno": "diez barcos",
   "naval.touching": "Barcos pegados",
-  "naval.touchingHint": "Dos barcos se pueden tocar. Si no, siempre queda agua alrededor de cada uno.",
+  "naval.touchingHint":
+    "Dos barcos se pueden tocar. Si no, siempre queda agua alrededor de cada uno.",
   "naval.touchingFact": "barcos pegados",
   "naval.ship.portaaviones": "Portaaviones",
   "naval.ship.acorazado": "Acorazado",
@@ -913,6 +914,7 @@ export const es = {
   "naval.ready": "Listo",
   "naval.waitPlacing": "{name} está ubicando su flota…",
   "naval.aim": "Te toca: elegí dónde tirar",
+  "naval.again": "{news} · Tirás de nuevo",
   "naval.aimMore": "Elegí {n} más",
   "naval.aimed": "Apuntás a {cells}",
   "naval.known": "Ahí ya sabés lo que hay",

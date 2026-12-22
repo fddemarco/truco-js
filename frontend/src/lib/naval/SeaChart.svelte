@@ -76,7 +76,7 @@
   .sea {
     display: block;
     width: 100%;
-    height: 100%;
+    aspect-ratio: 1;
     touch-action: manipulation;
   }
   .frame {
