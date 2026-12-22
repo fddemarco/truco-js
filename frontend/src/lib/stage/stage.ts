@@ -347,8 +347,12 @@ export class Stage {
 
   wait = (seconds: number): Promise<void> => this.animate(seconds, () => {});
 
-  /** The first object of `list` under the pointer. */
-  pick<T extends THREE.Object3D>(event: MouseEvent, list: readonly T[]): T | null {
+  /** Where the pointer touches the level plane at height `y`. */
+  touch(event: MouseEvent, y = 0): THREE.Vector3 | null {
+    return this.ray(event).ray.intersectPlane(new THREE.Plane(vec(0, 1, 0), -y), vec(0, 0, 0));
+  }
+
+  private ray(event: MouseEvent): THREE.Raycaster {
     const r = this.canvas.getBoundingClientRect();
     const at = new THREE.Vector2(
       ((event.clientX - r.left) / r.width) * 2 - 1,
@@ -356,7 +360,13 @@ export class Stage {
     );
     const ray = new THREE.Raycaster();
     ray.setFromCamera(at, this.camera);
-    let node: THREE.Object3D | null = ray.intersectObjects([...list], true)[0]?.object ?? null;
+    return ray;
+  }
+
+  /** The first object of `list` under the pointer. */
+  pick<T extends THREE.Object3D>(event: MouseEvent, list: readonly T[]): T | null {
+    const hits = this.ray(event).intersectObjects([...list], true);
+    let node: THREE.Object3D | null = hits[0]?.object ?? null;
     for (; node; node = node.parent) {
       const found = list.find((o) => o === node);
       if (found) return found;

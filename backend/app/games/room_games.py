@@ -17,6 +17,7 @@ from app.games.conga.schemas import CongaCreate, CongaSeatSetup
 from app.games.domino.schemas import DominoCreate, DominoOptions, DominoSeatSetup
 from app.games.escoba.schemas import EscobaCreate, EscobaOptions, EscobaSeatSetup
 from app.games.generala.schemas import GeneralaCreate, GeneralaSeatSetup
+from app.games.naval.schemas import NavalCreate, NavalOptions, NavalSeatSetup
 from app.games.palabras.schemas import PalabrasCreate, PalabrasSeatSetup
 from app.games.platform import GameError, TableGame
 from app.games.room_schemas import (
@@ -30,6 +31,7 @@ from app.games.room_schemas import (
     RoomOptions,
 )
 from app.games.schemas import GameCreate, GameOptions, SeatSetup
+from app.naval.game import PLAYERS as NAVAL_PLAYERS
 from app.truco.config import PLAYERS
 
 
@@ -145,6 +147,15 @@ def _generala_body(options: GeneralaRoomOptions, sitters: Sequence[Sitter]) -> G
     return GeneralaCreate(**options.model_dump(exclude={"players"}), seats=seats)
 
 
+def _naval_body(options: NavalOptions, sitters: Sequence[Sitter]) -> NavalCreate:
+    seats = []
+    for s in sitters:
+        if s.bot is not None and s.bot.kind == "client_bot":
+            raise GameError("batalla naval has no client-side bots")
+        seats.append(NavalSeatSetup(**_card_seat(s, False)))
+    return NavalCreate(**options.model_dump(), seats=seats)
+
+
 TRUCO = RoomGame(
     places=lambda o: PLAYERS.get(o.format, 6),
     teams=lambda o: True,
@@ -166,6 +177,7 @@ DOMINO = RoomGame(
 )
 PALABRAS = RoomGame(places=lambda o: o.players, teams=lambda o: False, body=_palabras_body)
 GENERALA = RoomGame(places=lambda o: o.players, teams=lambda o: False, body=_generala_body)
+NAVAL = RoomGame(places=lambda o: NAVAL_PLAYERS, teams=lambda o: False, body=_naval_body)
 
 
 def rules(options: RoomOptions) -> RoomGame:
@@ -186,6 +198,8 @@ def rules(options: RoomOptions) -> RoomGame:
             return PALABRAS
         case GeneralaRoomOptions():
             return GENERALA
+        case NavalOptions():
+            return NAVAL
         case _:
             return TRUCO
 
