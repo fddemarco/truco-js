@@ -31,6 +31,7 @@ Game terms stay in Spanish in the API as they do in the UI: action kinds are the
   |---|---|---|
   | `pica_pica` | 2 (1 v 1) | no: there is no partner |
   | `parejas` | 4 (2 v 2, every mano redonda) | yes |
+  | `parejas_pica_pica` | 4 (2 v 2, redondas alternating with pica-pica, two duelos a mano) | yes |
   | `redonda` | 6 (3 v 3, every mano redonda) | yes |
   | `reglamento` | 6 (3 v 3, redondas alternating with pica-pica) | yes |
 
@@ -156,7 +157,7 @@ Events: `modificador` (a reveal: `power`, `team`, and `points`, the score after 
 
 ## Señas
 
-Señas (Anexo C) only exist with partners: `parejas`, `redonda` and `reglamento`. In `pica_pica` every seña answers 400.
+Señas (Anexo C) only exist with partners, in every format but `pica_pica`. In `pica_pica` every seña answers 400.
 
 | `sena` | Card it shows | Gesture | `spot` |
 |---|---|---|---|
@@ -217,9 +218,9 @@ curl -s -X POST $API/games -H 'content-type: application/json' -d '{
 | `POST /api/games/{id}/forfeit` | `X-Seat-Token` | | the view, with `ended`. This player's side loses |
 | `POST /api/games/{id}/leave` | `X-Seat-Token` | | 204. The player closed the table: the others wait 30 s for them |
 | `POST /api/games/{id}/end` | `X-Host-Token` | | the view, with `ended`. Nobody wins |
-| `GET /api/games/{id}/bot` | `X-Seat-Token` (a client bot's) | | `BotState`: the bot's cards and every move, in the sim's integer codes |
-| `GET /api/games/{id}/sim` | `X-Seat-Token` (any seat's) | | `BotState` for the caller's own seat, in strict pica-pica, parejas and redonda (403 otherwise): what assisted mode asks the champion bot about |
-| `POST /api/games/{id}/bot` | `X-Seat-Token` (a client bot's) | `{"action": 12}` (a sim code from `legal`), optionally `then`: the tokens of your other client bots | `BotState`; when the turn passes to a bot in `then`, `next` has that bot's `BotState` |
+| `GET /api/games/{id}/bot` | `X-Seat-Token` (a client bot's) | | `BotState`: the bot's cards and every move, in the sim's integer codes. In a pica-pica mano it is the duelo in progress (`duel`, its two seats; `falta`, the fixed 6). `mano` is null when there is nothing for the browser's bot to play |
+| `GET /api/games/{id}/sim` | `X-Seat-Token` (any seat's) | | `BotState` for the caller's own seat, at any table: what assisted mode asks the champion bot about |
+| `POST /api/games/{id}/bot` | `X-Seat-Token` (a client bot's) | `{"action": 12}` (a sim code from `legal`, or null to have the server's bot play this move), optionally `then`: the tokens of your other client bots | `BotState`; when the turn passes to a bot in `then`, `next` has that bot's `BotState` |
 | `GET /api/games/{id}/record` | `X-Seat-Token` (any seat's) | | `TrainingRecord`: the finished partido in the sim's codes (each mano's dealer, both hands, every move), for strict pica-pica with the reglamento's canto points (403 otherwise, 400 while it runs). What the next route takes |
 
 A seat in `POST /api/games`:
@@ -227,7 +228,7 @@ A seat in `POST /api/games`:
 ```jsonc
 {"kind": "human", "name": "Franco", "character": "roca"}
 {"kind": "bot", "bot_preset": "envidioso", "marker": "estrella"}   // a preset (GET /api/bots/presets)
-{"kind": "client_bot", "client_bot": "<name from the frontend's roster>"}  // strict pica_pica, parejas, redonda
+{"kind": "client_bot", "client_bot": "<name from the frontend's roster>"}  // any format and mode
 ```
 
 Characters: `tiburon`, `maniaca`, `roca`, `novato`, `calculadora`, `fanfarron`, `cabulera`, `sombra`, `cazadora` and `voltio`. Without one, each seat draws a free one at random. `scoring` is `{"target": 15, "chains": [{"chain": ["envido", "envido"], "quiero": 5}]}`, and anything left out plays as the reglamento.

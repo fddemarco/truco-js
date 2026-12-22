@@ -21,8 +21,8 @@
   import MenuRow from "$lib/components/MenuRow.svelte";
   import PageHeader from "$lib/components/PageHeader.svelte";
   import ScoringEditor from "$lib/components/ScoringEditor.svelte";
-  import { ROSTER, type RatedBot } from "$lib/bots/roster";
-  import { dicePool, drawBots, drawCharacters, type BotPool } from "$lib/bots/dice";
+  import { CHAMPION, ROSTER, type RatedBot } from "$lib/bots/roster";
+  import { dicePool, drawBots, drawCharacters } from "$lib/bots/dice";
   import Icon from "$lib/components/Icon.svelte";
   import {
     loadTeamBots,
@@ -30,6 +30,8 @@
     TEAM_LAYERS,
     teamKey,
     coreMarker,
+    teamChampion,
+    teamFormat,
     teamPicks,
     teamRating,
     type SavedTeamBot,
@@ -76,6 +78,7 @@
   const FORMATS: { id: Format; vs: string }[] = [
     { id: "reglamento", vs: "3 v 3" },
     { id: "redonda", vs: "3 v 3" },
+    { id: "parejas_pica_pica", vs: "2 v 2" },
     { id: "parejas", vs: "2 v 2" },
     { id: "pica_pica", vs: "1 v 1" },
   ];
@@ -84,14 +87,13 @@
 
   let presets = $state<BotPreset[]>([]);
   let mode = $state<RuleMode>("strict");
-  // Modo Fiesta (docs/party-mode.md): either mode, played by server bots.
+  // Modo Fiesta (docs/party-mode.md): either mode, with any bots.
   const PARTY_LEVELS = ["off", "suave", "normal", "caos"] as const;
   let partyLevel = $state<(typeof PARTY_LEVELS)[number]>("off");
-  const partyOn = $derived(partyLevel !== "off");
-  // reglamento and redonda: three against three; parejas: two against two; pica_pica: one
-  // against one.
+  // reglamento and redonda: three against three; the parejas formats: two against two;
+  // pica_pica: one against one.
   let format = $state<Format>("reglamento");
-  const players = $derived(format === "pica_pica" ? 2 : format === "parejas" ? 4 : 6);
+  const players = $derived(format === "pica_pica" ? 2 : format.startsWith("parejas") ? 4 : 6);
   // Online unless a link asks for ?where=local.
   let where = $state<"local" | "online">(
     page.url.searchParams.get("where") === "local" ? "local" : "online",
@@ -103,8 +105,8 @@
     kind: "human" | "bot";
     name: string;
     character: Character | ""; // "" = automatic
-    // "preset:<key>", "rated:<roster key>" (strict pica-pica), or a team bot
-    // (strict parejas and redonda): "team:<core>@<layer>" or "teamsaved:<builder id>".
+    // "preset:<key>", "rated:<roster key>" (one against one), or a team bot (with
+    // partners): "team:<core>@<layer>" or "teamsaved:<builder id>".
     bot: string;
   }
   // Seat 1 is this player, with their profile; bots play as their character by default.
@@ -145,8 +147,9 @@
     }),
   );
 
-  // Rated bots run on the bots' sim, which plays strict one against one: offered only there.
-  const ratedAllowed = $derived(format === "pica_pica" && mode === "strict");
+  // The bots this browser plays, in either mode and in Modo Fiesta (ADR 0010): the rated ones
+  // one against one, the team bots with partners.
+  const ratedAllowed = $derived(players === 2);
   function ratedLabel(b: RatedBot): string {
     const name = b.level
       ? `${b.label[i18n.locale]} (${b.level[i18n.locale]})`
@@ -160,15 +163,14 @@
       : [],
   );
 
-  // Leaving strict pica-pica: rated bots go back to the default preset.
-  $effect(() => {
-    if (ratedAllowed) return;
-    for (const row of rows) if (row.bot.startsWith("rated:")) row.bot = "preset:prolijo";
-  });
+  // The champion's whispers: strict one against one, where what it says fits the table.
+  const whispersAllowed = $derived(
+    format === "pica_pica" && mode === "strict" && partyLevel === "off",
+  );
 
-  // Team bots (bots/teams.ts) play strict parejas and redonda from this browser: a few
-  // suggested combinations and the ones built here (kept 30 days).
-  const teamAllowed = $derived((format === "parejas" || format === "redonda") && mode === "strict");
+  // Team bots (bots/teams.ts): a few suggested combinations and the ones built here (kept 30
+  // days).
+  const teamAllowed = $derived(players > 2);
   const TEAM_SUGGESTED = [
     ["sheriff", "live"],
     ["sheriff", "socio"],
@@ -192,8 +194,7 @@
   }
   /** The name with its Elo in this format, for the seats' lists. */
   function teamLabel(core: string, layer: string): string {
-    const fmt = format === "parejas" ? "parejas" : "redonda";
-    const elo = teamRating(teamKey(core, layer), fmt)?.elo;
+    const elo = teamRating(teamKey(core, layer), teamFormat(players))?.elo;
     return elo ? `${teamName(core, layer)} · ${elo}` : teamName(core, layer);
   }
 
@@ -222,40 +223,27 @@
   }
   const teamSeats = $derived(seated.flatMap((r, i) => (teamBotOf(r) ? [i] : [])));
 
-  // The strongest bots the format allows, the default for bot seats: the top rated bot in
-  // strict pica-pica, the strongest fair team bot in strict parejas and redonda (note 0060).
-  const strongDefault = $derived(
-    ratedAllowed && ROSTER.length
-      ? `rated:${ROSTER[0].key}`
-      : teamAllowed
-        ? (teamPicks(format === "parejas" ? "parejas" : "redonda")[0]?.key ??
-          teamKey("sheriff", "live"))
-        : null,
-  );
-  // Entering such a format: bot seats still on the default preset take the strong default (a
-  // seat changed by hand keeps its bot).
+  // The champion, the default for bot seats: the top rated bot one against one, the strongest
+  // fair team bot with partners (note 0060).
+  const strongDefault = $derived(ratedAllowed ? `rated:${CHAMPION.key}` : teamChampion(players));
+  // Entering a format: bot seats still on the default preset, or on a bot that only plays the
+  // other kind of table, take its champion (a seat changed by hand keeps its bot).
   $effect(() => {
     const strong = strongDefault;
-    if (!strong) return;
+    const other = teamAllowed ? "rated:" : "team";
     untrack(() => {
       for (const row of rows)
-        if (row.kind === "bot" && row.bot === "preset:prolijo") row.bot = strong;
+        if (row.bot === "preset:prolijo" || row.bot.startsWith(other)) row.bot = strong;
     });
   });
-  // The dice: every bot seat gets a bot drawn from everything the format seats (Modo Fiesta:
-  // server bots only) and a free character; a person's chosen character is kept. Each roll
-  // draws again, so bot matches don't repeat.
-  const dicePoolKind = $derived<BotPool>(
-    partyOn ? "classic" : ratedAllowed ? "rated" : teamAllowed ? "team" : "classic",
-  );
+  // The dice: every bot seat gets a bot drawn from everything the format seats and a free
+  // character; a person's chosen character is kept. Each roll draws again, so bot matches
+  // don't repeat.
   function rollDice() {
     const bots = drawBots(
       seated.map((r) => r.kind === "bot"),
-      dicePool(
-        dicePoolKind,
-        presets.map((p) => p.key),
-      ),
-      dicePoolKind === "team",
+      dicePool(teamAllowed ? "team" : "rated"),
+      teamAllowed,
     );
     const kept = seated.flatMap((r) => (r.kind === "human" && r.character ? [r.character] : []));
     const characters = drawCharacters(
@@ -307,7 +295,7 @@
         });
     }
     if (teamAllowed) {
-      const fmt = format === "parejas" ? "parejas" : "redonda";
+      const fmt = teamFormat(players);
       const card = (key: string) => {
         const [core, layer] = splitKey(key);
         return {
@@ -369,28 +357,21 @@
         : t("play.rivalsMixed"),
   );
 
-  // Leaving strict parejas and redonda: team bots go back to the default preset.
-  $effect(() => {
-    if (teamAllowed) return;
-    for (const row of rows) if (row.bot.startsWith("team")) row.bot = "preset:prolijo";
-  });
-
   function setup(row: Row): SeatSetup {
     const character = row.character || null;
     const none = { bot_preset: null, client_bot: null };
     if (row.kind === "human") return { kind: "human", name: row.name, character, ...none };
-    // Modo Fiesta has no client-side bots yet: they sit as the default preset.
-    const team = partyOn ? null : teamBotOf(row);
+    const team = teamBotOf(row);
     if (team) {
       const marker = markerOf(row);
       return { kind: "client_bot", name: row.name, character, ...none, client_bot: team, marker };
     }
     const [kind, id] = row.bot.split(":");
-    if (kind === "rated" && ratedAllowed && !partyOn) {
+    if (kind === "rated" && ratedAllowed) {
       const marker = markerOf(row);
       return { kind: "client_bot", name: row.name, character, ...none, client_bot: id, marker };
     }
-    // A rated bot outside strict pica-pica plays as the default preset.
+    // A rated bot with partners plays as the default preset.
     const preset = kind === "preset" ? id : "prolijo";
     return { kind: "bot", name: row.name, character, ...none, bot_preset: preset };
   }
@@ -431,7 +412,7 @@
     const id = created.data.id;
     pruneGames();
     saveHost(id, created.data.host_token);
-    if (ratedAllowed && !partyOn && profile.whispers) saveAssisted(id, "whisper");
+    if (whispersAllowed && profile.whispers) saveAssisted(id, "whisper");
     // This browser plays the rated and team bots: keep their seats' tokens.
     const tokens = created.data.bot_tokens ?? {};
     const hosted = (i: number) => teamBotOf(rows[i]) ?? rows[i].bot.slice("rated:".length);
@@ -510,8 +491,7 @@
     {:else if view === "rivals"}
       <p class="text-sm text-amber-100/80" data-testid="rivals-hint">
         {#if ratedAllowed}{t("play.rivalsRatedHint")}
-        {:else if teamAllowed}{t("play.rivalsTeamHint")}
-        {:else}{t(mode === "strict" ? "play.rivalsWhere.format" : "play.rivalsWhere.mode")}{/if}
+        {:else}{t("play.rivalsTeamHint")}{/if}
       </p>
       {#if botSeats.length}
         <BotGrid groups={pickerGroups} value={allBots} onPick={setAllBots} />
@@ -680,7 +660,7 @@
 
     <fieldset>
       <legend class="mb-2 text-sm font-semibold">{t("play.format")}</legend>
-      <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div class="grid grid-cols-2 gap-2 sm:grid-cols-5">
         {#each FORMATS as f (f.id)}
           {@const chosen = f.id === format}
           <label
@@ -694,12 +674,6 @@
               >{t(`play.formatTitle.${f.id}`)}</span
             >
             <span class="mt-1 text-xs text-amber-100/70">{t(`play.format.${f.id}`)}</span>
-            {#if mode === "strict" && f.id !== "reglamento"}
-              <span
-                class="mt-auto self-start rounded-full bg-amber-400/20 px-2 py-0.5 text-[11px] font-semibold text-amber-200"
-                >{t(f.id === "pica_pica" ? "play.badge.rated" : "play.badge.team")}</span
-              >
-            {/if}
           </label>
         {/each}
       </div>
@@ -728,9 +702,6 @@
           </label>
         {/each}
       </div>
-      {#if partyOn && (ratedSeats.length || teamSeats.length)}
-        <p class="mt-2 text-xs text-amber-200">{t("play.party.noClientBots")}</p>
-      {/if}
     </fieldset>
 
     <MenuList title={t("play.options")}>
@@ -746,7 +717,7 @@
         onclick={() => open("rivals")}
         lead={rivalsLead}
       />
-      {#if ratedAllowed}
+      {#if whispersAllowed}
         <MenuRow
           title={t("play.whispers")}
           hint={profile.whispers ? t("play.whispersOn") : t("play.whispersOff")}

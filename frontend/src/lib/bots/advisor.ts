@@ -11,7 +11,7 @@
  */
 import type { BotState, GameAction } from "$lib/api/client";
 import { build, Observation, observe, type Bot } from "./bots/index.ts";
-import { rebuild } from "./host.ts";
+import { duelState, rebuild } from "./host.ts";
 import { CHAMPION, type RatedBot } from "./roster.ts";
 import * as A from "./sim/actions.ts";
 import { NUMBERS, SUITS } from "./sim/cards.ts";
@@ -37,7 +37,8 @@ export class Advisor {
    * there is nothing to suggest: not its turn, a table with partners, or a mano it can't
    * replay. The same state asked twice gets the same answer (and the bot sees it once).
    */
-  suggest(s: BotState): number | null {
+  suggest(state: BotState): number | null {
+    const s = duelState(state);
     if (s.players !== 2 || s.to_act !== s.seat || !s.legal.length) return null;
     const key = `${s.version}:${s.seat}:${s.moves.length}`;
     const known = this.asked.get(key);

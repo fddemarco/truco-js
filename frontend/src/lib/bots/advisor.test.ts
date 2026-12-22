@@ -28,6 +28,8 @@ function stateOf(start: Duel, d: Duel, seat: number, version: number): BotState 
     legal: legal.slice(0, n).sort((a, b) => a - b),
     players: 2,
     seen: [],
+    duel: [],
+    falta: 0,
     next: null,
   };
 }

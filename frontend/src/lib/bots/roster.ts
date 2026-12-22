@@ -1,6 +1,6 @@
 /**
- * The client-side bots offered at the table (strict pica-pica), with their Elo from the bot
- * lab's round robin. `roster.json` holds each one's spec, rating and tier; `pnpm lab roster`
+ * The client-side bots offered one against one, with their Elo from the bot
+ * lab's round robin (strict pica-pica). `roster.json` holds each one's spec, rating and tier; `pnpm lab roster`
  * rewrites it from notebook/ratings.json (after `pnpm lab elo`). The champion at four noise
  * levels gives difficulty levels on one style of play.
  */

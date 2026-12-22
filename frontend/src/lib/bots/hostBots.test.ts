@@ -10,10 +10,11 @@ vi.mock("$lib/api/client", () => ({
 vi.mock("$lib/audio.svelte", () => ({ play: vi.fn(), sfxFor: () => null }));
 
 const { HostBots } = await import("./host");
+const { teamChampion } = await import("./teams");
 const { TrucoSession } = await import("$lib/gameSession.svelte");
 const { saveHostedBots, saveToken } = await import("$lib/table/storage");
 
-/** A state no sim deal replays (no mano), so the bot plays its first legal card. */
+/** A state no sim deal replays (no mano), so the bot leaves the move to the server. */
 const state = (seat: number, to_act: number | null, over: Partial<BotState> = {}) =>
   ({
     seat,
@@ -30,6 +31,8 @@ const state = (seat: number, to_act: number | null, over: Partial<BotState> = {}
     legal: to_act === seat ? [seat] : [],
     players: 4,
     seen: [],
+    duel: [],
+    falta: 0,
     next: null,
     ...over,
   }) as BotState;
@@ -56,6 +59,30 @@ describe("the bots the host's browser plays", () => {
     expect(GET).toHaveBeenCalledTimes(1);
     expect(sent(1).body.then).toEqual(["t2", "t3"]);
     expect(sent(2).params.header).toEqual({ "X-Seat-Token": "t2" });
+    expect(sent(0).body.action).toBeNull(); // the server's bot plays it
+  });
+
+  it("seat the champion of whatever the mano asks: partners in a redonda, a duelo alone", async () => {
+    // The same seat, at a 2 v 2 table with pica-pica. Seat 1 leads, against 2 across the table.
+    const redonda = { mano: 1, hand: [0, 1, 2], legal: [0, 1, 2, 40, 41, 42, 43, 48, 49] };
+    const duelo = { ...redonda, legal: [0, 1, 2, 40, 41, 42, 43, 48], duel: [2, 1], falta: 6 };
+    for (const name of ["rl-faltero-clutch", teamChampion(4), "team:random@alone"]) {
+      const bots = new HostBots("g1", { 1: { token: "t1", name } });
+      for (const over of [redonda, duelo]) {
+        GET.mockResolvedValueOnce({ data: state(1, 1, { ...over, said: [-1, -1, -1, -1] }) });
+        POST.mockResolvedValueOnce({ data: state(1, 2) });
+        expect(await bots.play(1)).toBe(2);
+        expect(over.legal).toContain(POST.mock.lastCall![1].body.action);
+      }
+    }
+  });
+
+  it("leave an unknown bot's seat to the server, so the table never stalls", async () => {
+    const bots = new HostBots("g1", { 1: { token: "t1", name: "nobody" } });
+    GET.mockResolvedValueOnce({ data: state(1, 1, { mano: 1, hand: [0, 1, 2] }) });
+    POST.mockResolvedValueOnce({ data: state(1, 2) });
+    expect(await bots.play(1)).toBe(2);
+    expect(sent(0).body.action).toBeNull();
   });
 
   it("ask again after a refused move, and when the server doesn't send the next state", async () => {

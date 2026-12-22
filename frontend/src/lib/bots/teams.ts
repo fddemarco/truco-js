@@ -1,5 +1,5 @@
 /**
- * Team bots at a real table (strict parejas and redonda): a core strategy × a seña layer
+ * Team bots at a real table (2 v 2 and 3 v 3): a core strategy × a seña layer
  * (`bots/team.ts`), and the bot builder's saved combinations, kept in this browser.
  *
  * Only fair bots are offered: a seat sees its own cards and the señas it noticed, and makes
@@ -12,13 +12,14 @@
  */
 // Light imports only: the play page loads this module (the bots with tables load on demand).
 import { PRESETS, STYLES } from "./bots/threshold.ts";
+import type { BotSpec } from "./bots/bot.ts";
 import { buildTeam, type TeamBot, type TeamSpec } from "./bots/team.ts";
 import type { Marker } from "$lib/api/client";
 import { isMarker } from "$lib/markers";
 import type { Tier } from "@juegos/lab/elo";
 import teamRoster from "./teamRoster.json" with { type: "json" };
 
-import { TEAM_CORES, TEAM_LAYERS, teamKey } from "./teamCatalog.ts";
+import { DEFAULT_CORE, DEFAULT_LAYER, TEAM_CORES, TEAM_LAYERS, teamKey } from "./teamCatalog.ts";
 
 export * from "./teamCatalog.ts";
 
@@ -41,6 +42,25 @@ export function teamSpec(key: string): TeamSpec | null {
 export function buildTeamBot(key: string): TeamBot | null {
   const spec = teamSpec(key);
   return spec ? buildTeam(spec) : null;
+}
+
+/** A team bot's own style one against one, for the duelos of a pica-pica mano (15.2). */
+export function soloSpec(key: string): BotSpec | null {
+  const core = teamSpec(key) && /^team:([a-z-]+)@/.exec(key)?.[1];
+  if (!core) return null;
+  return core === "random"
+    ? { family: "random" }
+    : { family: "threshold", name: core, params: STYLE_PARAMS.get(core) ?? {} };
+}
+
+/** The champion with partners: the strongest team bot at a table of `players`. */
+export function teamChampion(players: number): string {
+  return teamPicks(teamFormat(players))[0]?.key ?? teamKey(DEFAULT_CORE, DEFAULT_LAYER);
+}
+
+/** The ratings that apply to a table of `players`: 2 v 2 or 3 v 3, with pica-pica or not. */
+export function teamFormat(players: number): "parejas" | "redonda" {
+  return players === 4 ? "parejas" : "redonda";
 }
 
 // --- the bot builder's saved combinations, in this browser ---------------------------------

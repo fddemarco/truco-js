@@ -26,7 +26,8 @@ export const en: Record<MessageKey, string> = {
   "play.format": "Format",
   "play.format.reglamento": "Manos redondas and pica-pica",
   "play.format.redonda": "No pica-pica",
-  "play.format.parejas": "Redondas only",
+  "play.format.parejas": "No pica-pica",
+  "play.format.parejas_pica_pica": "Manos redondas and pica-pica",
   "play.format.pica_pica": "Head to head, the whole partido",
   "play.mode.strict": "Limited moves, automatic envido, señas by chance",
   "play.mode.interactive":
@@ -528,7 +529,8 @@ export const en: Record<MessageKey, string> = {
   "play.formatTitle.reglamento": "Reglamento",
   "play.formatTitle.redonda": "Redondas only",
   "play.formatTitle.pica_pica": "Pica-pica",
-  "play.formatTitle.parejas": "Parejas",
+  "play.formatTitle.parejas": "Parejas, redondas only",
+  "play.formatTitle.parejas_pica_pica": "Parejas",
   "play.options": "More options",
   "play.page.seats": "Players and teams",
   "play.seatsSummary": "{where} · people: {humans} · bots: {bots}",
@@ -559,12 +561,6 @@ export const en: Record<MessageKey, string> = {
   "play.rivalsTeamHint":
     "Team bots make señas to each other and play from this browser. Build your own in Team bots; each seat is changed in Players and teams.",
   "play.rivalsNone": "No bots: every seat is a person.",
-  "play.rivalsWhere.format":
-    "The Reglamento has only the classic bots. For rated bots choose Pica-pica; for team bots, Parejas or Redondas only.",
-  "play.rivalsWhere.mode":
-    "Interactive mode has only the classic bots. Rated and team bots play in strict mode.",
-  "play.badge.rated": "Rated bots",
-  "play.badge.team": "Team bots",
   "play.tab.teamBots": "Team bots",
   "play.teamBotsSummary": "{n} built in this browser",
   "play.teamBotsNone": "Build bots for 2 v 2 and 3 v 3",
@@ -572,7 +568,7 @@ export const en: Record<MessageKey, string> = {
   "play.teamBotsSaved": "Your team bots",
   "play.teamOnly": "Team bots play from this browser: keep the game open while it lasts.",
   "teamBots.intro":
-    "For Parejas and Solo redondas in strict mode. Choose how it plays its cards and cantos, and how it uses señas with its partners (official señas only, at their meaning). They are kept in this browser and deleted 30 days after the last save.",
+    "For 2 v 2 and 3 v 3. Choose how it plays its cards and cantos, and how it uses señas with its partners (official señas only, at their meaning). They are kept in this browser and deleted 30 days after the last save.",
   "teamBots.builder": "Build a team bot",
   "teamBots.core": "Playing style",
   "teamBots.layer": "Señas",
@@ -617,8 +613,6 @@ export const en: Record<MessageKey, string> = {
   "play.party.caosHint": "The strongest, up to two legendaries.",
   "play.party.intro":
     "A hidden deck of five modifiers: one is turned up every 10 points, both teams' scores added.",
-  "play.party.noClientBots":
-    "Rated and team bots don't play it: they are swapped for the preset bot.",
   "game.prompt.power": "Your call on a power",
   "party.title": "Modo Fiesta",
   "party.next": "Next at {n}",

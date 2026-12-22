@@ -18,8 +18,8 @@ vi.mock("$lib/api/client", () => ({
 vi.mock("$app/navigation", async () => ({ goto: (await import("./testPage.svelte")).goto }));
 vi.mock("$app/state", async () => ({ page: (await import("./testPage.svelte")).page }));
 
-import { ROSTER } from "$lib/bots/roster";
-import { coreMarker, teamPicks, teamSpec } from "$lib/bots/teams";
+import { CHAMPION, ROSTER } from "$lib/bots/roster";
+import { coreMarker, teamChampion, teamPicks, teamSpec } from "$lib/bots/teams";
 import Page from "./+page.svelte";
 import { page } from "./testPage.svelte";
 
@@ -51,16 +51,29 @@ describe("new game setup", () => {
     return tick();
   }
 
-  it("says where the rated and team bots are when the format has none", async () => {
+  it("sits the champion by default in every format, mode and Modo Fiesta", async () => {
     render(Page);
-    await openRivals();
-    expect(screen.getByTestId("rivals-hint").textContent).toMatch(/Pica-pica/);
-    expect(screen.queryByRole("button", { name: /Elo|·/ })).toBeNull();
+    const champions = {
+      reglamento: teamChampion(6),
+      redonda: teamChampion(6),
+      parejas_pica_pica: teamChampion(4),
+      parejas: teamChampion(4),
+      pica_pica: CHAMPION.key,
+    };
+    await fireEvent.click(screen.getByRole("button", { name: /Modo/ }));
+    await fireEvent.click(screen.getByRole("radio", { name: /Interactivo/ }));
+    await back();
+    await fireEvent.click(screen.getByRole("radio", { name: /Caos/ }));
+    for (const [format, key] of Object.entries(champions)) {
+      await fireEvent.click(document.querySelector(`input[name=format][value=${format}]`)!);
+      const bots = (await created()).slice(1);
+      expect(bots.map((s) => [s.kind, s.client_bot])).toEqual(bots.map(() => ["client_bot", key]));
+    }
   });
 
-  it("offers strict pica-pica's rated bots as a grid by Elo, the strongest by default", async () => {
+  it("offers pica-pica's rated bots as a grid by Elo, the strongest by default", async () => {
     render(Page);
-    await chooseFormat(/Pica-pica/);
+    await chooseFormat(/Pica-pica Mano a mano/);
     expect(screen.getByRole("button", { name: /Bots rivales/ }).textContent).toContain(
       String(ROSTER[0].elo),
     );
@@ -76,9 +89,9 @@ describe("new game setup", () => {
     expect(seats[1]).toMatchObject({ kind: "client_bot", client_bot: ROSTER.at(-1)!.key });
   });
 
-  it("plays strict parejas with team bots, rated, picked from the grid", async () => {
+  it("plays parejas with team bots, rated, picked from the grid", async () => {
     render(Page);
-    await chooseFormat(/Parejas/);
+    await chooseFormat(/Parejas, solo/);
     let seats = await created();
     const top = teamPicks("parejas")[0];
     expect(seats.slice(1).map((s) => s.client_bot)).toEqual(Array(3).fill(top.key));
@@ -97,15 +110,15 @@ describe("new game setup", () => {
     await back();
     seats = await created();
     expect(seats.slice(1).map((s) => s.client_bot)).toEqual(Array(3).fill(weakest.dataset.value));
-    // Back to the reglamento: classic bots again.
-    await chooseFormat(/Reglamento/);
+    // One against one: the rated champion again, never a team bot.
+    await chooseFormat(/Pica-pica Mano a mano/);
     seats = await created();
-    expect(seats.slice(1).every((s) => s.kind === "bot")).toBe(true);
+    expect(seats[1].client_bot).toBe(CHAMPION.key);
   });
 
   it("keeps the champion by default and draws bots and characters with the dice", async () => {
     render(Page);
-    await chooseFormat(/Pica-pica/);
+    await chooseFormat(/Pica-pica Mano a mano/);
     expect((await created())[1].client_bot).toBe(ROSTER[0].key);
     const dice = screen.getByRole("button", { name: /Sortear los bots/ });
     const keys = ROSTER.map((b) => b.key);
@@ -124,7 +137,7 @@ describe("new game setup", () => {
     expect(faces.size).toBeGreaterThan(2);
 
     // With partners: one team bot per team.
-    await chooseFormat(/Parejas/);
+    await chooseFormat(/Parejas, solo/);
     await fireEvent.click(dice);
     const seats = await created();
     expect(seats.slice(1).every((s) => s.kind === "client_bot" && teamSpec(s.client_bot!))).toBe(

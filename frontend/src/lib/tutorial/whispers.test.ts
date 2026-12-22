@@ -24,6 +24,8 @@ function state(hand: number[], moves: number[][] = []): BotState {
     legal: [],
     players: 2,
     seen: [],
+    duel: [],
+    falta: 0,
     next: null,
   };
 }
