@@ -25,6 +25,8 @@
 
   const sheet = $derived(page.state.sheet);
   const sizes = $derived(game.sizes());
+  const sizeLabel = $derived(game.sizeLabel?.());
+  const sizeHint = $derived(game.sizeHint?.(options));
   const fields = $derived(game.fields(options, local));
   const inner = $derived(fields.find((f) => f.kind === "page" && sheet === `option:${f.id}`));
   const party = $derived(partyOf(options));
@@ -32,18 +34,21 @@
 
 <div class="space-y-3">
   <div>
-    {#if sizes.every((s) => s.label === String(s.value))}
+    {#if sizeLabel || sizes.every((s) => s.label === String(s.value))}
       <!-- Bare numbers say what they count. -->
-      <p class="mb-1.5 font-bold text-amber-50" aria-hidden="true">{t("setup.players")}</p>
+      <p class="mb-1.5 font-bold text-amber-50" aria-hidden="true">
+        {sizeLabel ?? t("setup.players")}
+      </p>
     {/if}
     <Segmented
       name="size"
-      label={t("setup.players")}
+      label={sizeLabel ?? t("setup.players")}
       options={sizes}
       value={game.size(options)}
       onChange={(size) => onChange(game.resize(options, size))}
       large
     />
+    {#if sizeHint}<p class="mt-1.5 text-sm text-amber-100/75">{sizeHint}</p>{/if}
   </div>
   <div class="grid gap-3 {game.party ? 'grid-cols-2' : ''}">
     <OptionButton

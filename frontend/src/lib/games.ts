@@ -20,6 +20,7 @@ export type TableGameId =
   | "domino"
   | "palabras"
   | "generala"
+  | "naval"
   | "poker";
 /** Games for one person, played entirely in the browser (docs/adr/0013). */
 export const SOLO_GAMES = ["mahjong", "solitario", "bolita"] as const;
@@ -158,6 +159,15 @@ export const GAMES: readonly GameEntry[] = [
     href: "/generala",
     players: [2, 6],
     art: ["/generala/dados.svg"],
+  },
+  {
+    id: "naval",
+    name: "Batalla naval",
+    group: "mesa",
+    hint: "hub.naval",
+    href: "/naval",
+    players: [2, 2],
+    art: ["/naval/mar.svg"],
   },
   {
     id: "solitario",

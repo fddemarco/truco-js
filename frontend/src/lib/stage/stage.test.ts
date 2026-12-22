@@ -1,6 +1,6 @@
 /**
  * three.js reaches only the pages with a 3D table (docs/adr/0016): the modules that import it
- * are the stage's and each game's `scene.ts`, and nothing else imports those but with
+ * are the stage's and each game's `scene.ts` (and its `models.ts`), and nothing else imports those but with
  * `await import()` or for their types.
  */
 import { readdirSync, readFileSync } from "node:fs";
@@ -22,9 +22,9 @@ function imports(path: string): string[] {
     .map((m) => (m[1].startsWith(".") ? `$lib/${relative(LIB, join(path, "..", m[1]))}` : m[1]));
 }
 
-const HEAVY = /^(three(\/|$)|\$lib\/stage\/(stage|room|surfaces|table)$)|\/scene$/;
+const HEAVY = /^(three(\/|$)|\$lib\/stage\/(stage|room|surfaces|table)$)|\/(scene|models)$/;
 const inScene = (path: string) =>
-  path.endsWith("/scene.ts") || /\/stage\/(stage|room|surfaces|table)\.ts$/.test(path);
+  /\/(scene|models)\.ts$/.test(path) || /\/stage\/(stage|room|surfaces|table)\.ts$/.test(path);
 
 describe("the 3D stage", () => {
   it("is loaded only by the scenes", () => {

@@ -211,7 +211,7 @@ curl -s -X POST $API/games -H 'content-type: application/json' -d '{
 | `GET /api/games/party/modifiers` | | | the Modo Fiesta catalogue |
 | `POST /api/games` | | `GameCreate` (truco): `game` (`truco`, the default; other games have their own create route), `mode`, `format`, `seats`, optional `scoring`, `team_names`, `speed` (`normal`, `fast`, `instant`) and `party` | 201 `{id, host_token, bot_tokens}` |
 | `POST /api/games/{id}/join` | | `{"seat": 0, "name": "...", "character": "roca"}` (name and character optional) | `{seat, token}` |
-| `GET /api/games/{id}?look=&since=` | `X-Seat-Token` (optional: without it you are a spectator, who sees the game as played with no card information: no hand, no tanto, no señas) | | the view of any game: `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's and conga's `ChinchonView`, chancho va's `ChanchoView`, casita robada's `CasitaView`, dominó's `DominoView`, Letrero's `PalabrasView`, generala's `GeneralaView`, poker's `PokerView`) |
+| `GET /api/games/{id}?look=&since=` | `X-Seat-Token` (optional: without it you are a spectator, who sees the game as played with no card information: no hand, no tanto, no señas) | | the view of any game: `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's and conga's `ChinchonView`, chancho va's `ChanchoView`, casita robada's `CasitaView`, dominó's `DominoView`, Letrero's `PalabrasView`, generala's `GeneralaView`, batalla naval's `NavalView`, poker's `PokerView`) |
 | `POST /api/games/{id}/act` | `X-Seat-Token` | `{"action": {...}, "look": 2, "since": 14}` | the view |
 | `POST /api/games/{id}/sena` | `X-Seat-Token` | `{"sena", "spot", "duration_ms", "target"}` | the view |
 | `POST /api/games/{id}/seats/{seat}/reset` | `X-Host-Token` | | the view. The seat's token stops working and the seat can be joined again |
@@ -253,9 +253,10 @@ Where an online game of any kind is set up with other people ([ADR 0011](adr/001
 | `domino`   | `format`, `target`, `assisted`, `speed`                                                           |
 | `palabras` | `players` (2 to 4), `lengua` (`es`, `en`), `assisted`, `speed`                                     |
 | `generala` | `players` (2 to 6), `doble`, `assisted`, `speed` |
+| `naval` | `tiros` (`uno`, `repite`, `salva`), `fleet` (`clasica`, `cuaderno`), `touching`, `assisted`, `speed` |
 | `poker` | `players` (2 to 6), `stack`, `pace`, `assisted`, `speed` |
 
-A bot is `{"place": 1, "kind": "bot"}` with a `bot_preset` (truco) or a `level` (`facil`, `normal`, `dificil`: the others), or `{"place": 1, "kind": "client_bot", "client_bot": "<name>"}`, which the host's browser plays (not in conga, chancho, casita, dominó, palabras, generala or poker). `seats[].bot` says which: `preset:<key>`, `level:<level>` or the `client_bot`.
+A bot is `{"place": 1, "kind": "bot"}` with a `bot_preset` (truco) or a `level` (`facil`, `normal`, `dificil`: the others), or `{"place": 1, "kind": "client_bot", "client_bot": "<name>"}`, which the host's browser plays (not in conga, chancho, casita, dominó, palabras, generala, naval or poker). `seats[].bot` says which: `preset:<key>`, `level:<level>` or the `client_bot`.
 
 A room closes 5 minutes after it was created (404 `lobby_expired`). `POST /api/games/{id}/leave` frees your place 8 seconds later unless you come back.
 
@@ -431,6 +432,28 @@ curl -s -X POST $API/generala/$GAME/play -H "X-Seat-Token: $TOKEN" \
   -H 'content-type: application/json' -d '{"kind": "tirar", "keep": [0, 1]}' | jq '{dice, rolls_left, hint}'
 ```
 
+### Batalla naval
+
+Two seas of 10 by 10. Both players place their ships at the same time; whoever starts is drawn once both are ready, and the bots play before your move is answered. Its two routes:
+
+| Method and path | Headers | Body | Answers |
+|---|---|---|---|
+| `POST /api/naval` | | `NavalCreate`: `seats` (2: `{"kind": "human", "name"}` or `{"kind": "bot", "level": "facil" \| "normal" \| "dificil"}`), `tiros` (`uno`: a shot each; `repite`, the default: a hit shoots again; `salva`: as many shots as ships you have afloat), `fleet` (`clasica`: five ships, or `cuaderno`: ten), `touching` (default false: ships may touch), `speed`, `assisted` (default false: hints) | 201 `{id, host_token, bot_tokens}` |
+| `POST /api/naval/{id}/play` | `X-Seat-Token` | `{"kind": "colocar", "ships": [{"kind": "crucero", "cell": 16, "down": false}, ...]}` (the whole fleet, once) or `{"kind": "tirar", "cells": [16]}` (as many cells as the view's `volley`), each with `since` | the view (`NavalView`), or 400 when the move isn't legal |
+
+A cell is a number, row by row: 0 is A1, 16 is B7, 99 is J10. A ship's `cell` is its first one, and it goes on to the right, or `down`. The view has `fleet_ships` (what each player places), `placing`, `turn`, `volley` and, for each seat, `ready`, the `hits` and `water` in their sea, the cells known to be water without a shot (`clear`), the ships `sunk`, and `ships`: all of them on your own seat, and `null` on the rival's until the game is over. Events: `reparto` (it begins), `colocar` (`seat` is ready), `empieza` (`seat` starts), `tirar` (`shots`: `cell`, `result` of `agua`, `tocado` or `hundido`, and the `ship` sunk) and `resultado`. Assisted, the view's `hint` on your turn is where a `dificil` bot would shoot. The rules are [docs/reglamento-batalla-naval.md](reglamento-batalla-naval.md).
+
+```sh
+GAME=$(curl -s -X POST $API/naval -H 'content-type: application/json' \
+  -d '{"assisted": true, "seats": [{"kind": "human"}, {"kind": "bot", "level": "normal"}]}' | jq -r .id)
+TOKEN=$(curl -s -X POST $API/games/$GAME/join -H 'content-type: application/json' -d '{"seat": 0}' | jq -r .token)
+curl -s -X POST $API/naval/$GAME/play -H "X-Seat-Token: $TOKEN" -H 'content-type: application/json' \
+  -d '{"kind": "colocar", "ships": [{"kind": "portaaviones", "cell": 0, "down": false},
+    {"kind": "acorazado", "cell": 20, "down": false}, {"kind": "crucero", "cell": 40, "down": false},
+    {"kind": "submarino", "cell": 60, "down": false}, {"kind": "destructor", "cell": 80, "down": false}]}' \
+  | jq '{to_act, volley, hint}'
+curl -s -X POST $API/naval/$GAME/play -H "X-Seat-Token: $TOKEN" \
+  -H 'content-type: application/json' -d '{"kind": "tirar", "cells": [44]}' | jq '.seats[1] | {hits, water, sunk}'
 ### Póker
 
 No-limit Texas Hold'em, a tournament with play chips that exist only inside the game ([ADR 0019](adr/0019-poker-is-a-tournament-with-play-chips.md)). The server deals, and the bots after you play before your move is answered. Its two routes:
