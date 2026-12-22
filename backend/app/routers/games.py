@@ -91,7 +91,7 @@ def new_game(
     creator: Annotated[str, Depends(client_key)],
 ) -> GameCreated:
     """A new game with its rule `mode`, `format` and one entry per seat: 2 seats for
-    `pica_pica`, 4 for `parejas`, 6 otherwise. Bot seats play themselves; each human seat is
+    `pica_pica`, 4 for `parejas` and `parejas_pica_pica`, 6 otherwise. Bot seats play themselves; each human seat is
     taken with `POST /{game_id}/join`, and the game starts once all of them are. Keep the
     `host_token`: it frees a seat whose player lost their token."""
     try:
@@ -213,8 +213,8 @@ def sena(
     body: Annotated[SenaRequest, Body(openapi_examples=SENA_EXAMPLES)],
     token: SeatToken,
 ) -> GameView:
-    """A timed seña at the table (Anexo C), in interactive games with partners (`parejas`,
-    `redonda`, `reglamento`): the gesture (`sena_01`...`sena_12`), where on the face it is
+    """A timed seña at the table (Anexo C), in interactive games with partners (every
+    format but `pica_pica`): the gesture (`sena_01`...`sena_12`), where on the face it is
     made (`spot`), for how long, and optionally the partner it is meant for. Every seat whose
     camera is on you sees it live in `senas`. A seña from outside the current duelo is
     interference (15.6). Strict games make señas with `POST /{game_id}/act` instead

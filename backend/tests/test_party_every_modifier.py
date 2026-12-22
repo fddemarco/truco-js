@@ -26,7 +26,7 @@ from app.truco.party.base import REGISTRY, Kind
 from app.truco.party.modifiers.equipo import PASAR
 
 BOT = {"kind": "bot", "bot_preset": "prolijo"}
-PLAYERS = {"pica_pica": 2, "parejas": 4, "redonda": 6, "reglamento": 6}
+PLAYERS = {"pica_pica": 2, "parejas": 4, "parejas_pica_pica": 4, "redonda": 6, "reglamento": 6}
 MAX_REQUESTS = 6000
 # What a `usar_poder` move may name: a modifier, a right every player has once one is
 # revealed (¡Es falsa!: "desafiar"), or declining a reaction.

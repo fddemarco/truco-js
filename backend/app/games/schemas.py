@@ -93,10 +93,11 @@ class GameCreate(BaseModel):
     game: Literal[GameKind.TRUCO] = GameKind.TRUCO
     mode: RuleMode = RuleMode.STRICT
     # reglamento: 3 v 3, redondas and pica-pica; redonda: 3 v 3, no pica-pica;
-    # parejas: 2 v 2, redondas; pica_pica: 1 v 1
+    # parejas_pica_pica: 2 v 2, redondas and pica-pica; parejas: 2 v 2, no pica-pica;
+    # pica_pica: 1 v 1
     format: Format = Format.REGLAMENTO
     scoring: ScoringSetup | None = None  # default: the reglamento
-    seats: list[SeatSetup] = Field(min_length=2, max_length=6)  # 6, 4 for parejas, 2 for pica_pica
+    seats: list[SeatSetup] = Field(min_length=2, max_length=6)  # as the format needs
     # Team 0, team 1. Default: drawn from a list.
     team_names: list[TeamName] | None = Field(None, min_length=2, max_length=2)
     # The wait between manos: normal (3 s, 6 s interactive), fast (half) or instant (none

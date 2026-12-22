@@ -698,9 +698,30 @@ def test_parejas_partido_two_against_two_in_both_modes(client):
         assert {e["hand_kind"] for e in end["events"] if e["kind"] == "reparto"} == {"redonda"}
 
 
+def test_two_against_two_plays_pica_pica_in_both_modes(client):
+    for mode in ("strict", "interactive"):
+        dealt: set[str] = set()
+        for _ in range(8):  # a partido can jump past pica-pica's points (15.1) in one mano
+            res = create_format(client, "parejas_pica_pica", [HUMAN] + [BOT] * 3, mode)
+            assert res.status_code == 201, res.text
+            game = res.json()["id"]
+            token = join(client, game, 0)
+            v = view(client, game, token)
+            assert v["format"] == "parejas_pica_pica"
+            # Rivals across the table share a number: they play each other's duelo (3.5, 15.2).
+            assert [s["number"] for s in v["seats"]] == [1, 2, 2, 1]
+            end = play_until_the_end(client, game, token)
+            assert max(end["score"]) == 30
+            dealt |= {e["hand_kind"] for e in end["events"] if e["kind"] == "reparto"}
+            if "pica_pica" in dealt:
+                break
+        assert dealt == {"redonda", "pica_pica"}
+
+
 def test_parejas_needs_four_seats(client):
     assert create_format(client, "parejas", [HUMAN] + [BOT] * 5).status_code == 422
     assert create_format(client, "parejas", [HUMAN, BOT]).status_code == 422
+    assert create_format(client, "parejas_pica_pica", [HUMAN] + [BOT] * 5).status_code == 422
     game = create_format(client, "parejas", [HUMAN] * 4).json()["id"]
     assert client.post(f"/api/games/{game}/join", json={"seat": 4}).status_code == 409
 

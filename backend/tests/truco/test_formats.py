@@ -2,6 +2,7 @@
 
 - redonda: three against three, every mano redonda (no pica-pica, 15.1 does not apply).
 - parejas: two against two, four seats, every mano redonda (not in the reglamento).
+- parejas_pica_pica: two against two, redondas alternating with pica-pica (15.1), two duelos.
 - pica_pica: one against one, every mano a single duelo between seats 0 and 1.
 """
 
@@ -11,12 +12,12 @@ import pytest
 
 from app.truco.config import Format, GameConfig, RuleMode
 from app.truco.envido import tanto
-from app.truco.hand import Action, ActionKind, Contest
+from app.truco.hand import Action, ActionKind, Contest, PicaPicaHand
 from app.truco.match import HandKind, Match, MatchError
 from app.truco.rounds import hand_winner
 from app.truco.scoring import REGLAMENTO
 from app.truco.signals import BodySpot, Sena, SenaEvent
-from app.truco.table import team_of
+from app.truco.table import duel_order, number_of, team_of
 
 K = ActionKind
 MODES = [RuleMode.STRICT, RuleMode.INTERACTIVE]
@@ -174,3 +175,103 @@ def test_parejas_partido_is_played_to_the_target(mode):
         m.play(Action(K.NOS_VAMOS), hand.to_act)
     assert m.result.winner == 0 and max(m.score) == 30
     assert all(r.kind == HandKind.REDONDA for r in m.history)
+
+
+# --- parejas_pica_pica: two against two, with pica-pica --------------------------------------
+
+
+def pica_pica_mano(mode: RuleMode, dealer: int = 3, score: tuple[int, int] = (6, 3)) -> Match:
+    """A 2 v 2 partido whose next mano is pica-pica (15.1)."""
+    m = match(Format.PAREJAS_PICA_PICA, mode, dealer=(dealer - 1) % 4)
+    m.deal()
+    m.play(Action(K.NOS_VAMOS), m.hand.to_act)
+    m.score = list(score)
+    m.pica_pica_started = True
+    return m
+
+
+def test_two_against_two_duel_order_follows_the_table_from_mano():
+    # Each player, from the mano on, against the rival of the same number (15.2, 15.4).
+    assert duel_order(0, 4) == [(0, 3), (1, 2)]
+    assert duel_order(1, 4) == [(1, 2), (3, 0)]  # seat 2 already played, against 1
+    assert duel_order(2, 4) == [(2, 1), (3, 0)]
+    assert duel_order(3, 4) == [(3, 0), (1, 2)]
+    for mano in range(4):
+        pairs = duel_order(mano, 4)
+        assert sorted(s for pair in pairs for s in pair) == [0, 1, 2, 3]
+        for a, b in pairs:
+            assert team_of(a) != team_of(b) and number_of(a, 4) == number_of(b, 4)
+
+
+@pytest.mark.parametrize("mode", MODES)
+def test_two_against_two_alternates_redonda_and_pica_pica(mode):
+    # Redondas until a team reaches 5, then one of each until a team reaches 25 (15.1).
+    m = match(Format.PAREJAS_PICA_PICA, mode, dealer=3)
+    m.score = [4, 0]
+    seen = []
+    while max(m.score) < 9:
+        hand = m.deal()
+        seen.append(m.hand_kind)
+        while m.hand is hand:
+            m.play(Action(K.MAZO if isinstance(hand, PicaPicaHand) else K.NOS_VAMOS), hand.to_act)
+    assert seen[0] == HandKind.REDONDA  # nobody had 5 yet
+    first = seen.index(HandKind.PICA_PICA)
+    for a, b in zip(seen[first:], seen[first + 1 :], strict=False):
+        assert a != b
+    m.score = [25, 3]
+    assert m.next_hand_kind() == HandKind.REDONDA
+
+
+@pytest.mark.parametrize("mode", MODES)
+def test_two_against_two_pica_pica_plays_two_duelos_with_one_deal(mode):
+    m = pica_pica_mano(mode)
+    hand = m.deal()
+    assert isinstance(hand, PicaPicaHand) and hand.pairs == [(0, 3), (1, 2)]
+    dealt = {s: list(c) for s, c in hand.hands.items()}
+    assert all(len(c) == 3 for c in dealt.values())
+    assert hand.current.seats == [0, 3] and hand.current.pica_pica
+    assert K.NOS_VAMOS not in kinds(m, 0)  # each duelo is one against one (15.5)
+    m.play(Action(K.MAZO), 0)
+    assert hand.current.seats == [1, 2]
+    assert {s: list(c) for s, c in hand.current.hands.items()} == {1: dealt[1], 2: dealt[2]}
+    m.play(Action(K.MAZO), 1)
+    assert m.hand is None  # two duelos and the mano is over (15.3)
+    # Seat 0 left, a point for team 1; seat 1 left, a point for team 0 (both add up).
+    assert m.history[-1].points == (1, 1) and m.score == [7, 4]
+
+
+@pytest.mark.parametrize("mode", MODES)
+def test_two_against_two_duelo_falta_envido_is_six(mode):
+    m = pica_pica_mano(mode)  # 15.8, whatever the leader lacks
+    hand = m.deal()
+    m.play(Action(K.FALTA_ENVIDO), 0)
+    m.play(Action(K.QUIERO), 3)
+    duel = hand.duels[0]
+    while duel.envido is None:  # interactive: each says their real tanto, or son buenas
+        seat = hand.to_act
+        truth = Action.declare(tanto(duel.dealt[seat]))
+        m.play(truth if truth in m.actions_for(seat) else Action(K.SON_BUENAS), seat)
+    assert duel.envido.points == 6
+
+
+def test_two_against_two_a_sena_from_outside_the_duelo_is_interference():
+    m = pica_pica_mano(RuleMode.INTERACTIVE)  # 15.6, C.3
+    hand = m.deal()
+    m.sena(SenaEvent(1, Sena.TRES, BodySpot.LABIO_INFERIOR, 0, 500, target=3))
+    assert m.warnings == [0, 1]
+    m.play(Action(K.MAZO), 0)  # team 0 leaves, but the duelo's points are its own anyway
+    assert hand.duels[0].points == [1, 0]
+
+
+@pytest.mark.parametrize("mode", MODES)
+def test_two_against_two_with_pica_pica_is_played_to_the_target(mode):
+    rng = random.Random(11)
+    m = match(Format.PAREJAS_PICA_PICA, mode)
+    for _ in range(5000):
+        if m.finished:
+            break
+        hand = m.hand or m.deal()
+        moves = [a for a in hand.legal_actions() if a.kind in (K.PLAY, K.MAZO)]
+        m.play(rng.choice(moves), hand.to_act)
+    assert m.finished and max(m.score) == 30
+    assert {r.kind for r in m.history} == {HandKind.REDONDA, HandKind.PICA_PICA}

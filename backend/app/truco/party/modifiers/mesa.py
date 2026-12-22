@@ -6,7 +6,6 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from app.truco.cards import Card
-from app.truco.config import Format
 from app.truco.envido import EnvidoCall
 from app.truco.hand import ENVIDO_ACTIONS, ActionKind
 from app.truco.party.base import Grant, Kind, Modifier, Reaction, Scope, TrucoOutcome, register
@@ -256,7 +255,8 @@ class CuatroCartas(_Table):
 @register
 class Pasala(_Table):
     """At the next deal, before anyone acts, everyone passes one card of their choice to the
-    player on their right. Not with the reglamento's pica-pica manos."""
+    player on their right. Not where pica-pica manos alternate (15.1): two or three
+    duelos would each pass their own cards."""
 
     id = "pasala"
     kind = Kind.INSTANTANEO
@@ -264,7 +264,7 @@ class Pasala(_Table):
 
     @classmethod
     def available(cls, config: GameConfig) -> bool:
-        return config.format != Format.REGLAMENTO
+        return not config.mixed
 
     def on_contest(self, contest: Contest, mano: ManoParty) -> None:
         for seat in contest.seats:

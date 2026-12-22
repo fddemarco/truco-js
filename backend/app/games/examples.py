@@ -25,6 +25,15 @@ CREATE_EXAMPLES: Examples = {
             "seats": [{"kind": "human", "name": "Franco"}, {"kind": "bot"}],
         },
     },
+    "parejas_pica_pica": {
+        "summary": "2 v 2 with pica-pica, you and three bots (strict)",
+        "description": "Redondas alternate with pica-pica, two duelos a mano.",
+        "value": {
+            "mode": "strict",
+            "format": "parejas_pica_pica",
+            "seats": [{"kind": "human"}, {"kind": "bot"}, {"kind": "bot"}, {"kind": "bot"}],
+        },
+    },
     "parejas_strict": {
         "summary": "Parejas, you and three bots (strict)",
         "description": "Two against two: señas as moves (`/act` with kind `sena`).",
