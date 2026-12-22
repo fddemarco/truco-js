@@ -14,6 +14,7 @@
   import ChanchoPage from "$lib/chancho/ChanchoPage.svelte";
   import ChinchonPage from "$lib/chinchon/ChinchonPage.svelte";
   import EscobaPage from "$lib/escoba/EscobaPage.svelte";
+  import PalabrasPage from "$lib/palabras/PalabrasPage.svelte";
 
   // The table of any game: one look at the game (as a spectator) says which, then its page
   // takes over (its session polls from there).
@@ -66,6 +67,8 @@
   <ChinchonPage {gameId} onRoom={show} />
 {:else if kind === "chancho"}
   <ChanchoPage {gameId} onRoom={show} />
+{:else if kind === "palabras"}
+  <PalabrasPage {gameId} onRoom={show} />
 {:else if kind === "room"}
   <RoomPage {gameId} onStarted={show} />
 {:else if kind !== null}

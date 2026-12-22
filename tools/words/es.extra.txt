@@ -1,4 +1,5 @@
 # Words in use that RLA-ES 2.8 lacks, added by hand. One per line, accents and all.
+jugás
 pibe pibes piba pibas pibita pibitas pibito pibitos
 kiwi kiwis pingüino pingüinos pingüina pingüinas
 peli pelis poli polis celu celus compu compus bici bicis

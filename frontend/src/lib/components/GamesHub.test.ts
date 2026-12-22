@@ -12,6 +12,7 @@ describe("GamesHub", () => {
     expect(screen.getByRole("link", { name: /Escoba de 15/ }).getAttribute("href")).toBe("/escoba");
     expect(screen.getByRole("link", { name: /Chinchón/ }).getAttribute("href")).toBe("/chinchon");
     expect(screen.getByRole("link", { name: /Chancho va/ }).getAttribute("href")).toBe("/chancho");
+    expect(screen.getByRole("link", { name: /Letrero/ }).getAttribute("href")).toBe("/palabras");
     expect(screen.queryAllByText("Próximamente")).toHaveLength(0);
   });
 

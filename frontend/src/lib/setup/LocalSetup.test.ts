@@ -193,6 +193,7 @@ describe("partida local of the other card games", () => {
       "heur-tuned-1",
     ],
     ["chancho", "/api/chancho", { eliminacion: false }, 4, null],
+    ["palabras", "/api/palabras", { lengua: "es" }, 2, null],
   ] as const)(
     "%s is ready to start against its champion",
     async (game, path, body, places, bot) => {

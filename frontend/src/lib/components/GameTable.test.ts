@@ -96,6 +96,7 @@ function makeView(overrides: Partial<GameView> = {}): GameView {
         power: null,
         target: null,
         team: null,
+        words: null,
       },
     ],
     senas: [],
@@ -625,6 +626,7 @@ describe("GameTable", () => {
       power: null,
       target: null,
       team: null,
+      words: null,
       ...extra,
     });
     setup(
@@ -667,6 +669,7 @@ describe("GameTable, envido in the log", () => {
     power: null,
     target: null,
     team: null,
+    words: null,
     ...extra,
   });
 

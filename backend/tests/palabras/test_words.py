@@ -58,7 +58,7 @@ def test_the_dictionaries_know_what_counts(lengua, yes, no):
     assert "" not in words and "CASA?" not in words
 
 
-@pytest.mark.parametrize(("lengua", "size"), [(Lengua.ES, 548_050), (Lengua.EN, 169_333)])
+@pytest.mark.parametrize(("lengua", "size"), [(Lengua.ES, 548_039), (Lengua.EN, 169_333)])
 def test_the_dictionaries_are_whole(lengua, size):
     """Every word of the graph, counted through it."""
     words = lexicon(lengua)

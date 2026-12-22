@@ -58,7 +58,7 @@ describe("HomeMenu", () => {
   });
 });
 
-describe.each(["escoba", "chinchon", "chancho"] as const)("the home of %s", (game) => {
+describe.each(["escoba", "chinchon", "chancho", "palabras"] as const)("the home of %s", (game) => {
   it("has the same two ways to play", async () => {
     goto.mockClear();
     createRoom.mockClear();

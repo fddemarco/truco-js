@@ -27,6 +27,7 @@ const ev = (kind: string, extra: Partial<GameEvent> = {}): GameEvent => ({
   power: null,
   target: null,
   team: null,
+  words: null,
   ...extra,
 });
 

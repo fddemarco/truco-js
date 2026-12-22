@@ -96,6 +96,7 @@ frontend/     SvelteKit SPA, client-side bots and their lab (src/lib/bots/), the
 experiments/  offline computations that write to the database (win rates, golden games)
 docs/         the reglamento, the API guide, experiments, deployment, art workflow
 tools/art/    the avatar and seña image pipeline
+tools/words/  builds the word game's dictionaries from their free sources
 data/         local state: database, logs (gitignored)
 .claude/      Claude Code skills and the auto-format hook (see CLAUDE.md)
 ```
