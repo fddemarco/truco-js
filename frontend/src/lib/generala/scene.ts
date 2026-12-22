@@ -505,18 +505,21 @@ class DiceTable extends Table3D implements DiceShow {
 
   /** Stands these dice on the rack; the others go back to the felt. */
   private keep(kept: readonly number[]): void {
-    this.dice.forEach((die, i) => {
-      if (!die.visible || kept.includes(i) === (die.slot !== null)) return;
-      if (kept.includes(i)) {
-        const taken = this.dice.map((d) => d.slot);
-        die.slot = [0, 1, 2, 3, 4].find((slot) => !taken.includes(slot))!;
-        void this.slide(die, this.place(die.slot), straight(die.quaternion));
-      } else {
-        die.slot = null;
-        die.home.position = this.free(die);
-        void this.slide(die, die.home.position, die.home.turn);
-      }
-    });
+    const moving = this.dice.filter(
+      (die, i) => die.visible && kept.includes(i) !== (die.slot !== null),
+    );
+    // Those that leave go first, so the others find the rack's places from the left.
+    const leaving = moving.filter((d) => d.slot !== null);
+    for (const die of leaving) {
+      die.slot = null;
+      die.home.position = this.free(die);
+      void this.slide(die, die.home.position, die.home.turn);
+    }
+    for (const die of moving.filter((d) => !leaving.includes(d))) {
+      const taken = this.dice.map((d) => d.slot);
+      die.slot = [0, 1, 2, 3, 4].find((slot) => !taken.includes(slot))!;
+      void this.slide(die, this.place(die.slot), straight(die.quaternion));
+    }
     this.stage.draw();
   }
 

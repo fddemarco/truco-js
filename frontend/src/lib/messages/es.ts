@@ -856,7 +856,7 @@ export const es = {
   "generala.writeIt": "Anotar",
   "generala.crossOut": "Tachar",
   "generala.yourTurn": "Te toca: tirá los dados",
-  "generala.keepOrWrite": "Tocá los dados que guardás, o elegí una casilla",
+  "generala.keepOrWrite": "Guardá dados o elegí una casilla",
   "generala.write": "Elegí una casilla",
   "generala.willWrite": "{box}: {n} puntos",
   "generala.willCross": "{box} no suma nada: queda en 0",

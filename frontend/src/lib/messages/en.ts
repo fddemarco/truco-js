@@ -850,7 +850,7 @@ export const en: Record<MessageKey, string> = {
   "generala.writeIt": "Write",
   "generala.crossOut": "Cross out",
   "generala.yourTurn": "Your turn: roll the dice",
-  "generala.keepOrWrite": "Tap the dice to keep, or choose a box",
+  "generala.keepOrWrite": "Keep dice or choose a box",
   "generala.write": "Choose a box",
   "generala.willWrite": "{box}: {n} points",
   "generala.willCross": "{box} scores nothing: it stays at 0",

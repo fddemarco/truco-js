@@ -1,7 +1,7 @@
 /**
  * What five dice are worth, for the lessons (docs/reglamento-generala.md, G4 and G5). At the
- * table the server counts: `backend/app/generala/sheet.py`, which `rules.json` keeps equal to
- * this (`tests/generala/test_shared.py` and `rules.test.ts`).
+ * table the server counts: `backend/app/generala/sheet.py`. `made.json`, every roll that makes a
+ * game, keeps the two equal (`tests/generala/test_shared.py` and `rules.test.ts`).
  */
 import type { Box } from "./types";
 

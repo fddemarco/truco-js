@@ -253,7 +253,11 @@
     >
       {#each view.seats as s (s.seat)}
         <span class="score" class:on={running && turn === s.seat} class:me={s.seat === me}>
-          <Avatar character={s.character} label={s.name} class="w-7 shrink-0" />
+          <Avatar
+            character={s.character}
+            label={s.name}
+            class="{view.seats.length > 4 ? 'w-5' : 'w-7'} shrink-0"
+          />
           <b>{s.total}</b>
         </span>
       {/each}
@@ -263,7 +267,7 @@
 
   <aside class="side" bind:this={side}>
     <Planilla
-      {view}
+      view={{ ...view, worth }}
       turn={running ? turn : null}
       {chosen}
       {fresh}
@@ -341,7 +345,7 @@
           onclick={() => (sheetOpen = false)}><Icon name="close" class="h-5 w-5" /></button
         >
       </div>
-      <Planilla {view} turn={running ? turn : null} {fresh} />
+      <Planilla view={{ ...view, worth }} turn={running ? turn : null} {fresh} />
     </div>
   </div>
 {/if}

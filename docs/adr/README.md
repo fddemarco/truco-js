@@ -29,3 +29,4 @@ One short file per decision that is architectural: wide impact, global effect, o
 | [0013](0013-one-player-games-run-in-the-browser.md)  | One-player games run entirely in the browser                                | Accepted | 2026-12-22 |
 | [0015](0015-word-lists-with-free-licences.md)        | The word game's dictionaries come from free word lists, built into the repo | Accepted | 2026-12-22 |
 | [0016](0016-3d-tables-with-threejs.md)               | 3D tables are drawn with three.js, and only show what the rules decided     | Accepted | 2026-12-22 |
+| [0017](0017-dice-results-from-the-server.md) | The server rolls the dice, and the throw is a recording turned to land on them | Accepted | 2026-12-22 |

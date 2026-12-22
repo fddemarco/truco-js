@@ -211,7 +211,7 @@ curl -s -X POST $API/games -H 'content-type: application/json' -d '{
 | `GET /api/games/party/modifiers` | | | the Modo Fiesta catalogue |
 | `POST /api/games` | | `GameCreate` (truco): `game` (`truco`, the default; other games have their own create route), `mode`, `format`, `seats`, optional `scoring`, `team_names`, `speed` (`normal`, `fast`, `instant`) and `party` | 201 `{id, host_token, bot_tokens}` |
 | `POST /api/games/{id}/join` | | `{"seat": 0, "name": "...", "character": "roca"}` (name and character optional) | `{seat, token}` |
-| `GET /api/games/{id}?look=&since=` | `X-Seat-Token` (optional: without it you are a spectator, who sees the game as played with no card information: no hand, no tanto, no señas) | | the view of any game: `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's `ChinchonView`, chancho va's `ChanchoView`, dominó's `DominoView`, Letrero's `PalabrasView`) |
+| `GET /api/games/{id}?look=&since=` | `X-Seat-Token` (optional: without it you are a spectator, who sees the game as played with no card information: no hand, no tanto, no señas) | | the view of any game: `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's `ChinchonView`, chancho va's `ChanchoView`, dominó's `DominoView`, Letrero's `PalabrasView`, generala's `GeneralaView`) |
 | `POST /api/games/{id}/act` | `X-Seat-Token` | `{"action": {...}, "look": 2, "since": 14}` | the view |
 | `POST /api/games/{id}/sena` | `X-Seat-Token` | `{"sena", "spot", "duration_ms", "target"}` | the view |
 | `POST /api/games/{id}/seats/{seat}/reset` | `X-Host-Token` | | the view. The seat's token stops working and the seat can be joined again |
@@ -250,8 +250,9 @@ Where an online game of any kind is set up with other people ([ADR 0011](adr/001
 | `chancho`  | `players` (3 to 6), `eliminacion`, `assisted`, `speed`                                            |
 | `domino`   | `format`, `target`, `assisted`, `speed`                                                           |
 | `palabras` | `players` (2 to 4), `lengua` (`es`, `en`), `assisted`, `speed`                                     |
+| `generala` | `players` (2 to 6), `doble`, `assisted`, `speed` |
 
-A bot is `{"place": 1, "kind": "bot"}` with a `bot_preset` (truco) or a `level` (`facil`, `normal`, `dificil`: the others), or `{"place": 1, "kind": "client_bot", "client_bot": "<name>"}`, which the host's browser plays (not in chancho, dominó or palabras). `seats[].bot` says which: `preset:<key>`, `level:<level>` or the `client_bot`.
+A bot is `{"place": 1, "kind": "bot"}` with a `bot_preset` (truco) or a `level` (`facil`, `normal`, `dificil`: the others), or `{"place": 1, "kind": "client_bot", "client_bot": "<name>"}`, which the host's browser plays (not in chancho, dominó, palabras or generala). `seats[].bot` says which: `preset:<key>`, `level:<level>` or the `client_bot`.
 
 A room closes 5 minutes after it was created (404 `lobby_expired`). `POST /api/games/{id}/leave` frees your place 8 seconds later unless you come back.
 
@@ -366,6 +367,27 @@ TOKEN=$(curl -s -X POST $API/games/$GAME/join -H 'content-type: application/json
 TILES=$(curl -s $API/games/$GAME -H "X-Seat-Token: $TOKEN" | jq -c .hint.tiles)
 curl -s -X POST $API/palabras/$GAME/play -H "X-Seat-Token: $TOKEN" \
   -H 'content-type: application/json' -d "{\"kind\": \"jugar\", \"tiles\": $TILES}" | jq '{rows, last_play, my_rack}'
+```
+
+### Generala
+
+Five dice and a score sheet. The server rolls ([ADR 0017](adr/0017-dice-results-from-the-server.md)); there are no waits, and the bots after you play before your move is answered. Its two routes:
+
+| Method and path | Headers | Body | Answers |
+|---|---|---|---|
+| `POST /api/generala` | | `GeneralaCreate`: `seats` (2 to 6: `{"kind": "human", "name"}` or `{"kind": "bot", "level": "facil" \| "normal" \| "dificil"}`), `doble` (default true: a box for the doble generala), `speed`, `assisted` (default false: hints) | 201 `{id, host_token, bot_tokens}` |
+| `POST /api/generala/{id}/play` | `X-Seat-Token` | `{"kind": "tirar", "keep": [0, 3]}` (roll all the dice but those, by index; `keep` is empty on the turn's first roll) or `{"kind": "anotar", "box": "full"}` (write the dice in a box, or cross it out if they are worth nothing there; the turn ends), each with `since` | the view (`GeneralaView`), or 400 when the move isn't legal |
+
+The boxes are `uno` to `seis`, `escalera`, `full`, `poker`, `generala` and `doble`. The view has the five `dice` in order (empty before the turn's first roll), the indexes `kept` for the last roll, `rolls` and `rolls_left`, what the dice are `worth` in each open box of whoever's turn it is, and each seat's `sheet` (points by box, 0 for one crossed out) and `total`. Once `finished`, the `winners` (several on a tie) and `servida`, the seat that won with a generala on its first roll. Events: `reparto` (`seat` starts), `tirar` (`dice`, `kept`, and `seed`, which only says how the dice tumble), `anotar` (`box`, `points`), `servida` and `resultado`. Assisted, the view's `hint` on your turn is what a `dificil` bot would do: a `box` to write, or the indexes to `keep`. The rules are [docs/reglamento-generala.md](reglamento-generala.md).
+
+```sh
+GAME=$(curl -s -X POST $API/generala -H 'content-type: application/json' \
+  -d '{"assisted": true, "seats": [{"kind": "human"}, {"kind": "bot", "level": "normal"}]}' | jq -r .id)
+TOKEN=$(curl -s -X POST $API/games/$GAME/join -H 'content-type: application/json' -d '{"seat": 0}' | jq -r .token)
+curl -s -X POST $API/generala/$GAME/play -H "X-Seat-Token: $TOKEN" \
+  -H 'content-type: application/json' -d '{"kind": "tirar"}' | jq '{dice, worth, hint}'
+curl -s -X POST $API/generala/$GAME/play -H "X-Seat-Token: $TOKEN" \
+  -H 'content-type: application/json' -d '{"kind": "tirar", "keep": [0, 1]}' | jq '{dice, rolls_left, hint}'
 ```
 
 ### Bots

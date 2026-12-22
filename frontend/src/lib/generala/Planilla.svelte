@@ -177,6 +177,9 @@
     font-size: 1.1rem;
     font-weight: 900;
   }
+  .many tfoot td {
+    font-size: 0.95rem;
+  }
   tfoot th[scope="row"] {
     font-size: 0.9rem;
   }

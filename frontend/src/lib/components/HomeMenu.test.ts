@@ -58,7 +58,7 @@ describe("HomeMenu", () => {
   });
 });
 
-describe.each(["escoba", "chinchon", "chancho", "domino", "palabras"] as const)(
+describe.each(["escoba", "chinchon", "chancho", "domino", "palabras", "generala"] as const)(
   "the home of %s",
   (game) => {
     it("has the same two ways to play", async () => {
