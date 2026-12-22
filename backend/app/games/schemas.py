@@ -125,15 +125,20 @@ class BotState(BaseModel):
     target: int
     to_act: int | None
     finished: bool  # the partido
-    mano: int | None  # None between manos
-    score: list[int]  # at the deal
+    # None when there is nothing the sim can hold: between manos, another seat's duelo, or a
+    # mano whose cards or rules Modo Fiesta changed (the server plays those moments itself).
+    mano: int | None
+    score: list[int]  # when the mano (or the duelo) started
     hand: list[int]  # the three cards dealt to this seat
-    moves: list[list[int]]  # [seat, code] in order
-    points: list[int]  # each team's points so far this mano
+    moves: list[list[int]]  # [seat, code] in order; a duelo's own only
+    points: list[int]  # each team's points so far this mano (or duelo)
     said: list[int]  # each seat's tanto said aloud when the envido was querido, else -1
     legal: list[int]  # this seat's legal moves when it is its turn
     players: int = 2  # seats at the table: 2, or 4 / 6 with partners
     seen: list[list[int]] = []  # [seat, seña 0-7, ronda] of each seña this seat noticed
+    # The seats of the duelo in progress in a pica-pica mano, team 0's first (15.2); else empty.
+    duel: list[int] = []
+    falta: int = 0  # a fixed falta envido (15.8: 6 in a duelo); 0: what the leader lacks (11.3)
     # After a move sent with `then`: the state of the seat to act now, when its token was there.
     next: "BotState | None" = None
 
@@ -171,7 +176,9 @@ class TrainingRecord(BaseModel):
 
 
 class BotMove(BaseModel):
-    action: int = Field(ge=0, le=57)  # with partners: nos vamos 49 and the señas 50-57
+    # With partners: nos vamos 49 and the señas 50-57. None: the browser's bot can't tell what
+    # to play (a mano its sim can't replay), so the server's bot plays this move for it.
+    action: int | None = Field(ge=0, le=57)
     # Tokens of the host's other client-side bots: if one of them plays next, the answer
     # carries its state too (`BotState.next`), so the host doesn't ask for it.
     then: list[Annotated[str, Field(max_length=64)]] = Field(default=[], max_length=5)

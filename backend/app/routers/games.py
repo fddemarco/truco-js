@@ -91,9 +91,9 @@ def new_game(
     creator: Annotated[str, Depends(client_key)],
 ) -> GameCreated:
     """A new game with its rule `mode`, `format` and one entry per seat: 2 seats for
-    `pica_pica`, 4 for `parejas` and `parejas_pica_pica`, 6 otherwise. Bot seats play themselves; each human seat is
-    taken with `POST /{game_id}/join`, and the game starts once all of them are. Keep the
-    `host_token`: it frees a seat whose player lost their token."""
+    `pica_pica`, 4 for `parejas` and `parejas_pica_pica`, 6 otherwise. Bot seats play
+    themselves; each human seat is taken with `POST /{game_id}/join`, and the game starts once
+    all of them are. Keep the `host_token`: it frees a seat whose player lost their token."""
     try:
         seats = setup.seats(body)
         config = setup.config(body)
@@ -238,8 +238,8 @@ def bot_state(game_id: str, token: SeatToken) -> BotState:
 @router.get("/{game_id}/sim", summary="A seat's state in the sim's codes")
 def seat_state(game_id: str, token: SeatToken) -> BotState:
     """What the caller's own seat knows of the mano, in the same shape and codes as
-    `GET /{game_id}/bot`, for any seat of a strict pica-pica, parejas or redonda game (403
-    otherwise). Assisted mode asks the champion bot what it would play from it."""
+    `GET /{game_id}/bot`, for any seat. Assisted mode asks the champion bot what it
+    would play from it."""
     return _truco(game_id, lambda game: game.seat_state(token))
 
 
@@ -253,7 +253,8 @@ def training_record(game_id: str, token: SeatToken) -> TrainingRecord:
 
 @router.post("/{game_id}/bot", summary="Client-side bot: move")
 def bot_act(game_id: str, body: BotMove, token: SeatToken) -> BotState:
-    """A client-side bot's move, as a sim code. `then`: the tokens of the host's other
+    """A client-side bot's move, as a sim code; null when the browser's bot can't tell what to
+    play, and the server's bot plays this move for it. `then`: the tokens of the host's other
     client-side bots; when the turn passes to one of them, `next` has its state."""
     return _truco(game_id, lambda game: game.bot_act(token, body.action, body.then))
 

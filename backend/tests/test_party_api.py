@@ -68,13 +68,10 @@ def test_a_normal_game_has_no_party(client):
     assert next_mano(client, game, token)["party"] is None
 
 
-def test_party_setup_is_refused_with_unknown_ids_or_client_bots(client):
+def test_party_setup_is_refused_with_unknown_ids(client):
     body = {"format": "pica_pica", "seats": [HUMAN, BOT]}
     res = client.post("/api/games", json={**body, "party": {"modifiers": ["nope"]}})
     assert res.status_code == 422 and "nope" in res.text
-    seats = [HUMAN, {"kind": "client_bot", "client_bot": "champion"}]
-    res = client.post("/api/games", json={**body, "seats": seats, "party": {}})
-    assert res.status_code == 422
 
 
 def test_using_a_power_through_the_api(client):

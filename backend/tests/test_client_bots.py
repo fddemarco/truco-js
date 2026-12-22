@@ -1,10 +1,27 @@
 """Client-side bots: seats the host's browser plays through `/bot`, in the sim's codes."""
 
+import random
+from dataclasses import replace
+
+import pytest
+
+from app.games.characters import Character
+from app.games.platform import Forbidden, Seat
+from app.games.session import GameSession
 from app.truco.codes import card_id as code_of
 from app.truco.codes import code
+from app.truco.config import PLAYERS as SEATS
+from app.truco.config import Format, GameConfig, RuleMode
+from app.truco.hand import Action
+from app.truco.hand import ActionKind as K
+from app.truco.party import run
+from app.truco.party.base import REGISTRY
+from app.truco.party.setup import PartySetup
 from tests.test_games_api import BOT, HUMAN, create_format, h, join, next_mano, pick, view
 from tests.test_registry import load
 
+PLAYERS = {str(f): SEATS.get(f, 6) for f in Format}
+ROCA = Character.ROCA
 CLIENT_BOT = {"kind": "client_bot", "client_bot": "rl-maniac2-mem"}
 
 
@@ -16,16 +33,180 @@ def new_game(client) -> tuple[str, str, str]:
     return body["id"], join(client, body["id"], 0), body["bot_tokens"]["1"]
 
 
-def test_only_strict_pica_pica_parejas_and_redonda_have_client_bots(client):
-    assert create_format(client, "pica_pica", [HUMAN, CLIENT_BOT], "interactive").status_code == 422
-    four = [HUMAN, CLIENT_BOT, HUMAN, HUMAN]
-    assert create_format(client, "parejas", four, "interactive").status_code == 422
-    assert create_format(client, "parejas", four).status_code == 201
-    six = [HUMAN, CLIENT_BOT, HUMAN, HUMAN, HUMAN, HUMAN]
-    assert create_format(client, "redonda", six).status_code == 201
-    assert create_format(client, "reglamento", six).status_code == 422  # redondas + pica-pica
+def test_a_client_bot_needs_a_name(client):
     nameless = {"kind": "client_bot"}
     assert create_format(client, "pica_pica", [HUMAN, nameless]).status_code == 422
+
+
+# --- every mode (docs/adr/0010-client-side-bots-play-every-mode.md) --------------------------
+
+
+def host(fmt: str, mode: str, party: dict | None, seed: int, moves=None) -> dict:
+    """A partido of one person against client-side bots, played as the host's browser does:
+    each bot's state is read when its turn comes and a move sent. `moves(state, contest)`
+    picks it (default: a legal code at random, or none in 1 of 5 turns, as when the sim can't
+    replay the mano). Returns what was seen."""
+    rng = random.Random(seed)
+    players = PLAYERS[fmt]
+    config = GameConfig(
+        mode=RuleMode(mode),
+        format=Format(fmt),
+        party=PartySetup(modifiers=tuple(party["modifiers"]), seed=seed) if party else None,
+    )
+    seats = [Seat("human", "Ana", ROCA)] + [
+        Seat("bot", f"Bot {i}", ROCA, client_bot="champion") for i in range(1, players)
+    ]
+    game = GameSession("g", config, seats, random.Random(seed), speed="instant")
+    me = game.join(0, "Ana")
+    out: dict = {"game": game, "states": 0, "server": 0, "duels": set(), "events": set()}
+    for _ in range(6000):
+        if game.finished:
+            break
+        if game.match.hand is None:
+            game.deal_at = 0
+            game.tick(0)
+            continue
+        seat = game.match.hand.to_act
+        if seat == 0:
+            legal = game.match.hand.legal_actions(0)
+            human = [a for a in legal if a.kind not in (K.SENA, K.RECLAMAR, K.MOSTRAR)]
+            game.act(me, _as_seen(game, rng.choice(human)))
+            continue
+        token = game.seats[seat].token
+        state = game.bot_state(token)
+        assert state.to_act == seat and state.legal, (state, game.describe())
+        assert state.mano is not None  # else the server plays: the browser is never asked
+        out["states"] += 1
+        if state.duel:
+            out["duels"].add(tuple(state.duel))
+        legal = [c for c in state.legal if c < 50]
+        wanted = None if rng.random() < 0.2 else rng.choice(legal)
+        if moves is not None:
+            wanted = moves(state, game)
+        game.bot_act(token, wanted)
+        out["events"] |= {(e.seat, e.kind) for e in game.events}
+    assert game.finished, game.describe()
+    return out
+
+
+def _as_seen(game, action):
+    """The person names a carta trucha by its face."""
+    contest = game.contest()
+    if action.card is None or contest is None or contest.party is None:
+        return action
+    return replace(action, card=contest.party.face(0, action.card))
+
+
+@pytest.mark.parametrize("mode", ["strict", "interactive"])
+@pytest.mark.parametrize("fmt", list(PLAYERS))
+def test_client_bots_play_a_partido_in_every_format_and_mode(fmt, mode):
+    seen = [host(fmt, mode, None, seed) for seed in range(6)]
+    assert all(s["states"] for s in seen)
+    duels = set().union(*(s["duels"] for s in seen))
+    if fmt == "parejas_pica_pica":
+        assert duels == {(0, 3), (2, 1)}  # team 0's seat first (15.2)
+    elif fmt == "reglamento":
+        assert duels == {(0, 3), (2, 5), (4, 1)}
+    else:
+        assert not duels
+    if mode == "interactive":
+        events = set().union(*(s["events"] for s in seen))
+        # The server declares their envido (11.4): the sims know no such move.
+        assert any(kind in ("declarar", "son_buenas") and seat for seat, kind in events)
+
+
+@pytest.mark.parametrize("mode", ["strict", "interactive"])
+@pytest.mark.parametrize("mod_id", sorted(REGISTRY))
+def test_client_bots_play_modo_fiesta_with_every_modifier(mod_id, mode, monkeypatch):
+    monkeypatch.setattr(run, "reveal_step", lambda _: 1)
+    # One against one and with partners; 2 v 2 with pica-pica plays both kinds of mano.
+    for fmt in ("pica_pica", "parejas_pica_pica", "parejas"):
+        if not REGISTRY[mod_id].available(GameConfig(mode=RuleMode(mode), format=Format(fmt))):
+            continue
+        if fmt == "parejas" and mod_id != "pasala":
+            continue  # covered by the format before it, which Pasala isn't drawn for
+        host(fmt, mode, {"modifiers": [mod_id]}, seed=5)
+
+
+def test_the_browser_is_told_nothing_of_a_hidden_or_fake_card():
+    """A carta oculta's real card must not reach the host's browser in the bots' moves."""
+    seats = [Seat("human", "Ana", ROCA), Seat("bot", "Bot", ROCA, client_bot="x")]
+    config = GameConfig(format=Format.PICA_PICA, party=PartySetup(modifiers=("carta_oculta",)))
+    game = GameSession("g", config, seats, random.Random(1))
+    game.join(0, "Ana")
+    game._deal()
+    hand = game.match.hand
+    bot = game.seats[1].token
+    assert game.bot_state(bot).mano is not None
+    card = hand.hands[0][0]
+    hand.party.hidden[card] = 0
+    game.sim_moves.append((0, code_of(card)))
+    state = game.bot_state(bot)
+    assert state.mano is None and state.moves == [] and state.hand == []
+
+
+def test_a_duelo_state_has_only_its_own_moves_and_a_fixed_falta():
+    game = duelo()
+    hand = game.match.hand
+    first, second = hand.pairs
+    for seat in first:
+        if game.seats[seat].client_bot:
+            state = game.bot_state(game.seats[seat].token)
+            assert state.duel == sorted(first, key=lambda s: s % 2)
+            assert state.falta == 6 and state.players == 4  # 15.8
+            assert state.score == game.match.score
+            assert all(c < 50 for c in state.legal)  # one against one: no señas
+    # Whoever waits for their duelo has nothing to play yet (15.5).
+    waiting = next(s for s in second if game.seats[s].client_bot)
+    assert game.bot_state(game.seats[waiting].token).mano is None
+    game._apply(first[0], Action(K.MAZO))
+    now = game.bot_state(game.seats[waiting].token)
+    assert now.moves == [] and now.score == [
+        a + b for a, b in zip([6, 3], hand.points, strict=True)
+    ]
+    assert now.points == [0, 0]
+
+
+def duelo() -> GameSession:
+    """A 2 v 2 partido at 6-3, in a pica-pica mano just dealt."""
+    seats = [Seat("human", "Ana", ROCA)] + [
+        Seat("bot", f"Bot {i}", ROCA, client_bot="x") for i in (1, 2, 3)
+    ]
+    config = GameConfig(format=Format.PAREJAS_PICA_PICA)
+    game = GameSession("g", config, seats, random.Random(2))
+    game.join(0, "Ana")
+    game._deal()
+    game._apply(game.match.hand.to_act, Action(K.NOS_VAMOS))
+    game.match.score = [6, 3]
+    game.match.pica_pica_started = True
+    game._deal()
+    return game
+
+
+def test_a_withdrawn_canto_leaves_the_bots_moves():
+    """After a pardon (10.3) the sims replay the mano as if the canto was never sung."""
+    seats = [Seat("human", "Ana", ROCA), Seat("bot", "Bot", ROCA, client_bot="x")]
+    config = GameConfig(mode=RuleMode.INTERACTIVE, format=Format.PICA_PICA)
+    for seed in range(10):
+        game = GameSession("g", config, seats, random.Random(seed))
+        game.join(0, "Ana")
+        game._deal()
+        if game.match.hand.to_act == 0:
+            break
+    me = game.seats[0].token
+    game.act(me, Action(K.TRUCO))
+    assert game.sim_moves == [(0, 43)]
+    game.act(me, Action(K.PERDON))  # the server's bot accepts for its seat
+    assert game.sim_moves == [] and game.match.hand.to_act == 0
+    assert game.match.hand.truco_level == 0
+
+
+def test_a_person_cant_have_the_server_play_their_seat():
+    game = duelo()
+    game.match.hand.current.turn = 0
+    assert game.match.hand.to_act == 0
+    with pytest.raises(Forbidden):
+        game.bot_act(game.seats[0].token, None)
 
 
 def test_the_seat_is_a_bot_that_waits_for_the_host(client):
@@ -77,7 +258,7 @@ def test_a_partido_played_through_the_bot_endpoint(client):
         # What the seat knows: its own cards, the score at the deal, every move, the points.
         assert state["to_act"] == 1 and state["mano"] == contest.mano
         assert len(state["hand"]) == 3 and state["points"] == list(contest.points)
-        assert state["score"] == g.sim_score
+        assert state["score"] == list(contest.scores)
         played = [c for s, c in state["moves"] if c < 40]
         assert len(played) == sum(len(r) for r in contest.rounds)
         legal = sorted(code(a) for a in contest.legal_actions(1))
@@ -227,7 +408,7 @@ def test_a_player_reads_their_own_seat_in_sim_codes_for_assisted_hints(client):
     assert client.get(url, headers={"X-Seat-Token": "nope"}).status_code in (401, 403, 404)
 
 
-def test_no_sim_state_where_moves_have_no_codes(client):
+def test_every_table_has_a_sim_state_for_hints(client):
     for fmt, seats, mode in (
         ("pica_pica", [HUMAN, BOT], "interactive"),
         ("reglamento", [HUMAN, BOT, BOT, BOT, BOT, BOT], "strict"),
@@ -236,4 +417,6 @@ def test_no_sim_state_where_moves_have_no_codes(client):
         assert res.status_code == 201, res.text
         game = res.json()["id"]
         token = join(client, game, 0)
-        assert client.get(f"/api/games/{game}/sim", headers=h(token)).status_code == 403
+        next_mano(client, game, token)
+        res = client.get(f"/api/games/{game}/sim", headers=h(token))
+        assert res.status_code == 200 and len(res.json()["hand"]) == 3

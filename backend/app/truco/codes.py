@@ -55,12 +55,14 @@ def code(action: Action) -> int:
     return CODES[action.kind]
 
 
+def sim_code(action: Action) -> int | None:
+    """The code of a move, or None for one the sim doesn't have."""
+    try:
+        return code(action)
+    except ValueError:
+        return None
+
+
 def legal_by_code(legal: Sequence[Action], wanted: int) -> Action | None:
     """The legal move with that code, if any."""
-    for action in legal:
-        try:
-            if code(action) == wanted:
-                return action
-        except ValueError:
-            continue
-    return None
+    return next((a for a in legal if sim_code(a) == wanted), None)

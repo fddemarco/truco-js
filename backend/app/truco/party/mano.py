@@ -97,6 +97,16 @@ class ManoParty:
         held = [m for t in (0, 1) for m in self.run.charges[t] if m.passive]
         return sorted([*self.run.rules(), *self.effects, *held], key=lambda m: m.order)
 
+    def by_the_book(self) -> bool:
+        """Whether this mano's cards, tantos and rondas are judged as the reglamento says and
+        every card is what it shows, so the bots' sims can hold it. Points may still differ."""
+        if self.falsas or self.hidden or any(self.fakes.values()):
+            return False
+        judges = ("rank", "tanto", "hand_winner")
+        return all(
+            getattr(type(m), j) is getattr(Modifier, j) for m in self.rules() for j in judges
+        )
+
     def rank(self, card: Card) -> int:
         falsa = self.falsas.get(card)
         if falsa is not None and falsa.strong and card not in self.exposed:
