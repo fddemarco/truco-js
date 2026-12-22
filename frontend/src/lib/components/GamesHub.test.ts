@@ -15,6 +15,9 @@ describe("GamesHub", () => {
     expect(screen.getByRole("link", { name: /Solitario español/ }).getAttribute("href")).toBe(
       "/solitario",
     );
+    const mahjong = screen.getByRole("link", { name: /Mahjong solitario/ });
+    expect(mahjong.getAttribute("href")).toBe("/mahjong");
+    expect(mahjong.textContent).toContain("1 jugador");
     expect(screen.queryAllByText("Próximamente")).toHaveLength(0);
   });
 

@@ -99,6 +99,15 @@ export const GAMES: readonly GameEntry[] = [
       [7, "basto"],
     ],
   },
+  {
+    id: "mahjong",
+    name: "Mahjong solitario",
+    group: "solitarios",
+    hint: "hub.mahjong",
+    href: "/mahjong",
+    players: [1, 1],
+    art: ["/mahjong/fan-b1.svg", "/mahjong/fan-dr.svg", "/mahjong/fan-d1.svg"],
+  },
 ];
 
 export const GROUPS: readonly { id: GameGroup; title: MessageKey }[] = [
