@@ -14,6 +14,13 @@ describe("audio", () => {
     updateProfile({ muted: false, sfxVolume: 0.8 });
   });
 
+  it("plays the table's music in a one-player game too", () => {
+    expect(playlistFor("/play/abc")).toBe("game");
+    expect(playlistFor("/mahjong/play")).toBe("game");
+    expect(playlistFor("/mahjong")).toBe("menu");
+    expect(playlistFor("/mahjong/learn")).toBe("menu");
+  });
+
   it("gives moves their sound", () => {
     expect(sfxFor("jugar")).toBe("card");
     expect(sfxFor("reparto")).toBeNull();

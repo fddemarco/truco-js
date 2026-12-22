@@ -5,6 +5,7 @@
  * tries to start on load and again on each click or key press until it plays. Each part of the app has its own playlist: the menus,
  * the settings and the table (see `playlistFor`).
  */
+import { isPlayPath } from "$lib/games";
 import { profile } from "$lib/profile.svelte";
 
 export type Sfx = "card" | "shuffle" | "turn";
@@ -18,7 +19,7 @@ const PLAYLISTS: Record<Playlist, string[]> = {
 
 /** The music for a page: the table has its own, the settings theirs, the rest the menus'. */
 export function playlistFor(path: string): Playlist {
-  if (/^\/play\/[^/]+/.test(path)) return "game";
+  if (isPlayPath(path)) return "game";
   if (path.startsWith("/settings")) return "settings";
   return "menu";
 }

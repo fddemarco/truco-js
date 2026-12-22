@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/svelte";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { answer, cardLabel, cards, l, levelOf, lowest, type Course } from "./course";
 import { courseProblems } from "./check";
+import Icon from "$lib/components/Icon.svelte";
 import CourseMap from "./CourseMap.svelte";
 import LessonPage from "./LessonPage.svelte";
 import { completeLevel, nextLevel, progressOf, resetProgress, stars } from "./progress.svelte";
@@ -243,5 +244,41 @@ describe("CourseMap", () => {
     await vi.waitFor(() => expect(screen.getByText(/Completaste el camino/)).toBeTruthy());
     await fireEvent.click(screen.getByText("Reiniciar progreso"));
     expect(screen.getByTestId("up-next").getAttribute("href")).toBe("/prueba/learn/uno");
+  });
+});
+
+describe("a one-player game's course", () => {
+  const solo: Course = {
+    ...course,
+    game: "solo",
+    levels: [
+      {
+        ...course.levels[1],
+        practice: { href: "/prueba/play" },
+        steps: [
+          {
+            kind: "info",
+            title: l("Fichas", "Tiles"),
+            body: l("Mirá.", "Look."),
+            figure: { component: Icon, props: { name: "dice", class: "the-figure" } },
+          },
+        ],
+      },
+    ],
+  };
+
+  it("draws the game's own figures, and practises on its page", async () => {
+    goto.mockClear();
+    const { container } = render(LessonPage, { course: solo, id: "dos" });
+    expect(container.querySelector(".the-figure")).toBeTruthy();
+    await fireEvent.click(screen.getByRole("button", { name: /Seguir|Continuar/ }));
+    await fireEvent.click(screen.getByRole("button", { name: "Jugar una partida" }));
+    expect(goto).toHaveBeenCalledWith("/prueba/play");
+  });
+
+  it("is checked like any other", () => {
+    expect(courseProblems(solo)).toEqual([]);
+    const bad = { ...solo, levels: [{ ...solo.levels[0], practice: { href: "prueba" } }] };
+    expect(courseProblems(bad)).toEqual(["dos: practice needs a page"]);
   });
 });
