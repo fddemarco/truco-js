@@ -558,10 +558,10 @@ export interface paths {
     put?: never;
     /**
      * Create a room
-     * @description A room for an online game, with its creator in it as the host. Its `id` is the game's
-     *     too: `GET /api/games/{id}` answers a `RoomView` (`room: true`) until the host starts, then
-     *     the game's view, for the same token. The room closes 5 minutes after it was created if
-     *     the game hasn't started.
+     * @description A room for an online game (`options.game` says which), with its creator in it as the
+     *     host. Its `id` is the game's too: `GET /api/games/{id}` answers a `RoomView` (`room: true`)
+     *     until the host starts, then the game's view, for the same token. The room closes 5 minutes
+     *     after it was created if the game hasn't started.
      */
     post: operations["new_room_api_rooms_post"];
     delete?: never;
@@ -621,7 +621,7 @@ export interface paths {
     put?: never;
     /**
      * Move someone (host only)
-     * @description Puts a person or a bot in a place (even places are team 0); whoever was there takes
+     * @description Puts a person or a bot in a place (in teams, even places are team 0); whoever was there takes
      *     theirs.
      */
     post: operations["move_api_rooms__game_id__move_post"];
@@ -640,7 +640,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Draw the teams (host only) */
+    /** Draw the teams, or the places (host only) */
     post: operations["shuffle_api_rooms__game_id__shuffle_post"];
     delete?: never;
     options?: never;
@@ -1073,8 +1073,12 @@ export interface components {
     };
     /** ChanchoCreate */
     ChanchoCreate: {
-      /** Seats */
-      seats: components["schemas"]["ChanchoSeatSetup"][];
+      /**
+       * Game
+       * @default chancho
+       * @constant
+       */
+      game?: "chancho";
       /**
        * Eliminacion
        * @default false
@@ -1091,6 +1095,8 @@ export interface components {
        * @default false
        */
       assisted?: boolean;
+      /** Seats */
+      seats: components["schemas"]["ChanchoSeatSetup"][];
     };
     /** ChanchoHintView */
     ChanchoHintView: {
@@ -1123,6 +1129,35 @@ export interface components {
       reaction_ms?: number | null;
       /** Since */
       since?: number | null;
+    };
+    /** ChanchoRoomOptions */
+    ChanchoRoomOptions: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      game: "chancho";
+      /**
+       * Eliminacion
+       * @default false
+       */
+      eliminacion?: boolean;
+      /**
+       * Speed
+       * @default normal
+       * @enum {string}
+       */
+      speed?: "normal" | "fast" | "instant";
+      /**
+       * Assisted
+       * @default false
+       */
+      assisted?: boolean;
+      /**
+       * Players
+       * @default 4
+       */
+      players?: number;
     };
     /** ChanchoSeatSetup */
     ChanchoSeatSetup: {
@@ -1322,8 +1357,12 @@ export interface components {
     };
     /** ChinchonCreate */
     ChinchonCreate: {
-      /** Seats */
-      seats: components["schemas"]["ChinchonSeatSetup"][];
+      /**
+       * Game
+       * @default chinchon
+       * @constant
+       */
+      game?: "chinchon";
       /**
        * Deck
        * @default 50
@@ -1358,6 +1397,8 @@ export interface components {
        */
       assisted?: boolean;
       party?: components["schemas"]["PartySetupModel"] | null;
+      /** Seats */
+      seats: components["schemas"]["ChinchonSeatSetup"][];
     };
     /**
      * ChinchonLevel
@@ -1398,6 +1439,53 @@ export interface components {
       card?: components["schemas"]["ChinchonCardIn"] | null;
       /** Since */
       since?: number | null;
+    };
+    /** ChinchonRoomOptions */
+    ChinchonRoomOptions: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      game: "chinchon";
+      /**
+       * Deck
+       * @default 50
+       * @enum {integer}
+       */
+      deck?: 40 | 48 | 50;
+      /**
+       * Limit
+       * @default 100
+       * @enum {integer}
+       */
+      limit?: 100 | 101;
+      /**
+       * Menos Diez
+       * @default true
+       */
+      menos_diez?: boolean;
+      /**
+       * Reenganche
+       * @default false
+       */
+      reenganche?: boolean;
+      /**
+       * Speed
+       * @default normal
+       * @enum {string}
+       */
+      speed?: "normal" | "fast" | "instant";
+      /**
+       * Assisted
+       * @default false
+       */
+      assisted?: boolean;
+      party?: components["schemas"]["PartySetupModel"] | null;
+      /**
+       * Players
+       * @default 2
+       */
+      players?: number;
     };
     /** ChinchonSeatSetup */
     ChinchonSeatSetup: {
@@ -1664,6 +1752,12 @@ export interface components {
     };
     /** EscobaCreate */
     EscobaCreate: {
+      /**
+       * Game
+       * @default escoba
+       * @constant
+       */
+      game?: "escoba";
       /** @default parejas */
       format?: components["schemas"]["EscobaFormat"];
       /**
@@ -1672,8 +1766,6 @@ export interface components {
        * @enum {integer}
        */
       target?: 15 | 21 | 30;
-      /** Seats */
-      seats: components["schemas"]["EscobaSeatSetup"][];
       /**
        * Speed
        * @default normal
@@ -1686,6 +1778,8 @@ export interface components {
        */
       assisted?: boolean;
       party?: components["schemas"]["PartySetupModel"] | null;
+      /** Seats */
+      seats: components["schemas"]["EscobaSeatSetup"][];
     };
     /**
      * EscobaFormat
@@ -1705,6 +1799,37 @@ export interface components {
       take: components["schemas"]["CardModel-Output"][];
       /** Escoba */
       escoba: boolean;
+    };
+    /**
+     * EscobaOptions
+     * @description How an escoba table plays, whoever sits at it.
+     */
+    EscobaOptions: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      game: "escoba";
+      /** @default parejas */
+      format?: components["schemas"]["EscobaFormat"];
+      /**
+       * Target
+       * @default 30
+       * @enum {integer}
+       */
+      target?: 15 | 21 | 30;
+      /**
+       * Speed
+       * @default normal
+       * @enum {string}
+       */
+      speed?: "normal" | "fast" | "instant";
+      /**
+       * Assisted
+       * @default false
+       */
+      assisted?: boolean;
+      party?: components["schemas"]["PartySetupModel"] | null;
     };
     /**
      * EscobaPlay
@@ -1998,11 +2123,10 @@ export interface components {
      */
     GameOptions: {
       /**
-       * Game
-       * @default truco
-       * @constant
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
        */
-      game?: "truco";
+      game: "truco";
       /** @default strict */
       mode?: components["schemas"]["RuleMode"];
       /** @default reglamento */
@@ -2498,6 +2622,12 @@ export interface components {
       /** Client Bot */
       client_bot?: string | null;
       marker?: components["schemas"]["Marker"] | null;
+      /**
+       * Level
+       * @default normal
+       * @enum {string}
+       */
+      level?: "facil" | "normal" | "dificil";
       /** Place */
       place: number;
     };
@@ -2517,7 +2647,12 @@ export interface components {
        */
       name?: string;
       character?: components["schemas"]["Character"] | null;
-      options: components["schemas"]["GameOptions"];
+      /** Options */
+      options:
+        | components["schemas"]["GameOptions"]
+        | components["schemas"]["EscobaOptions"]
+        | components["schemas"]["ChinchonRoomOptions"]
+        | components["schemas"]["ChanchoRoomOptions"];
     };
     /** RoomJoined */
     RoomJoined: {
@@ -2645,7 +2780,14 @@ export interface components {
       room: true;
       /** Places */
       places: number;
-      options: components["schemas"]["GameOptions"];
+      /** Teams */
+      teams: boolean;
+      /** Options */
+      options:
+        | components["schemas"]["GameOptions"]
+        | components["schemas"]["EscobaOptions"]
+        | components["schemas"]["ChinchonRoomOptions"]
+        | components["schemas"]["ChanchoRoomOptions"];
     };
     /**
      * RoundResultView
@@ -4070,7 +4212,11 @@ export interface operations {
     };
     requestBody: {
       content: {
-        "application/json": components["schemas"]["GameOptions"];
+        "application/json":
+          | components["schemas"]["GameOptions"]
+          | components["schemas"]["EscobaOptions"]
+          | components["schemas"]["ChinchonRoomOptions"]
+          | components["schemas"]["ChanchoRoomOptions"];
       };
     };
     responses: {

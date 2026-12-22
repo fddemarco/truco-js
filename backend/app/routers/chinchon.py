@@ -3,16 +3,15 @@ and seat resets are every table game's (`/api/games/...`)."""
 
 from typing import Annotated
 
-from fastapi import APIRouter, Body, Depends, HTTPException
+from fastapi import APIRouter, Body, Depends
 from fastapi.openapi.models import Example
 
-from app.games import registry
 from app.games.chinchon.schemas import ChinchonCreate, ChinchonPlay, ChinchonView
-from app.games.chinchon.session import ChinchonSession, config, seats
-from app.games.platform import GameError, as_kind
+from app.games.chinchon.session import ChinchonSession
+from app.games.platform import as_kind
 from app.games.schemas import GameCreated
 from app.ratelimit import client_key, rate_limited
-from app.routers.games import SeatToken, run_game
+from app.routers.games import SeatToken, create_game, run_game
 
 router = APIRouter(prefix="/chinchon", tags=["chinchon"])
 
@@ -73,28 +72,7 @@ def new_game(
     `facil`, `normal`, `dificil`), with its options: the `deck` (50 with two comodines, 48 or
     40), the `limit` (100 or 101), `menos_diez` and `reenganche`. Human seats are taken with
     `POST /api/games/{game_id}/join`; the partida starts once all of them are."""
-    try:
-        rules = config(body)
-        table = seats(body)
-        game = registry.create(
-            lambda game_id: ChinchonSession(
-                game_id,
-                rules,
-                table,
-                speed=body.speed,
-                assisted=body.assisted,
-                party=body.party.setup() if body.party else None,
-            ),
-            creator=creator,
-        )
-    except registry.Full as e:
-        raise HTTPException(503, str(e)) from e
-    except registry.TooMany as e:
-        raise HTTPException(429, str(e)) from e
-    except (GameError, ValueError) as e:
-        raise HTTPException(422, str(e)) from e
-    tokens = {i: s.token for i, s in enumerate(game.seats) if s.client_bot and s.token}
-    return GameCreated(id=game.id, host_token=game.host_token, bot_tokens=tokens)
+    return create_game(body, creator)
 
 
 @router.post(

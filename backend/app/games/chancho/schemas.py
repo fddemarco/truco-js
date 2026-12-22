@@ -26,14 +26,20 @@ class ChanchoSeatSetup(BaseModel):
     marker: Marker | None = None  # a bot's badge
 
 
-class ChanchoCreate(BaseModel):
-    seats: list[ChanchoSeatSetup] = Field(min_length=3, max_length=6)  # one per player
+class ChanchoOptions(BaseModel):
+    """How a chancho va table plays, whoever sits at it."""
+
+    game: Literal[GameKind.CHANCHO] = GameKind.CHANCHO
     # Eliminación: who completes CHANCHO is out and the rest play on until one is left.
     eliminacion: bool = False
     # The wait after a round before the next deal: normal, fast (half) or instant.
     speed: GameSpeed = "normal"
     # Assisted: each human seat's view carries a `hint`, what a dificil bot would do.
     assisted: bool = False
+
+
+class ChanchoCreate(ChanchoOptions):
+    seats: list[ChanchoSeatSetup] = Field(min_length=3, max_length=6)  # one per player
 
 
 class ChanchoCardIn(BaseModel):

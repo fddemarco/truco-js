@@ -4,7 +4,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Body, Depends, Header, HTTPException, Path, Response
 
-from app.games import registry, setup
+from app.games import create, registry, setup
 from app.games.chancho.schemas import ChanchoView
 from app.games.chinchon.schemas import ChinchonView
 from app.games.escoba.schemas import EscobaView
@@ -57,6 +57,22 @@ def run_game[T](
         raise HTTPException(400, str(e)) from e
 
 
+def make_game[G: TableGame[Any]](make: Callable[[str], G], creator: str) -> G:
+    """Store a new game (or room), mapping why it can't be made to HTTP status codes."""
+    try:
+        return registry.create(make, creator=creator)
+    except registry.Full as e:
+        raise HTTPException(503, str(e)) from e
+    except registry.TooMany as e:
+        raise HTTPException(429, str(e)) from e
+    except (GameError, ValueError) as e:
+        raise HTTPException(422, str(e)) from e
+
+
+def create_game(body: create.Create, creator: str) -> GameCreated:
+    return create.created(make_game(lambda game_id: create.table(game_id, body), creator))
+
+
 def _truco[T](game_id: str, fn: Callable[[GameSession], T], since: int | None = None) -> T:
     """`run_game` for truco's own moves: another game's table is 404 here."""
     return run_game(game_id, lambda game: fn(as_kind(game, GameSession)), since)
@@ -95,22 +111,7 @@ def new_game(
     `pica_pica`, 4 for `parejas` and `parejas_pica_pica`, 6 otherwise. Bot seats play
     themselves; each human seat is taken with `POST /{game_id}/join`, and the game starts once
     all of them are. Keep the `host_token`: it frees a seat whose player lost their token."""
-    try:
-        seats = setup.seats(body)
-        config = setup.config(body)
-        names = setup.team_names(body)
-        game = registry.create(
-            lambda game_id: GameSession(game_id, config, seats, team_names=names, speed=body.speed),
-            creator=creator,
-        )
-    except registry.Full as e:
-        raise HTTPException(503, str(e)) from e
-    except registry.TooMany as e:
-        raise HTTPException(429, str(e)) from e
-    except GameError as e:
-        raise HTTPException(422, str(e)) from e
-    tokens = {i: s.token for i, s in enumerate(game.seats) if s.client_bot and s.token}
-    return GameCreated(id=game.id, host_token=game.host_token, bot_tokens=tokens)
+    return create_game(body, creator)
 
 
 @router.post("/{game_id}/join", summary="Take a seat")

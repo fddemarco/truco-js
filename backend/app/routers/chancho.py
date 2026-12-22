@@ -4,16 +4,15 @@ hand on the table). Joining, the view and seat resets are every table game's
 
 from typing import Annotated
 
-from fastapi import APIRouter, Body, Depends, HTTPException
+from fastapi import APIRouter, Body, Depends
 from fastapi.openapi.models import Example
 
-from app.games import registry
 from app.games.chancho.schemas import ChanchoCreate, ChanchoPlay, ChanchoView
-from app.games.chancho.session import ChanchoSession, config, seats
-from app.games.platform import GameError, as_kind
+from app.games.chancho.session import ChanchoSession
+from app.games.platform import as_kind
 from app.games.schemas import GameCreated
 from app.ratelimit import client_key, rate_limited
-from app.routers.games import SeatToken, run_game
+from app.routers.games import SeatToken, create_game, run_game
 
 router = APIRouter(prefix="/chancho", tags=["chancho"])
 
@@ -72,22 +71,7 @@ def new_game(
     `dificil`) and `eliminacion` (who completes CHANCHO is out and the rest play on). Human
     seats are taken with `POST /api/games/{game_id}/join`; the partida starts once all of them
     are."""
-    try:
-        cfg = config(body)
-        table = seats(body)
-        game = registry.create(
-            lambda game_id: ChanchoSession(
-                game_id, cfg, table, speed=body.speed, assisted=body.assisted
-            ),
-            creator=creator,
-        )
-    except registry.Full as e:
-        raise HTTPException(503, str(e)) from e
-    except registry.TooMany as e:
-        raise HTTPException(429, str(e)) from e
-    except (GameError, ValueError) as e:
-        raise HTTPException(422, str(e)) from e
-    return GameCreated(id=game.id, host_token=game.host_token, bot_tokens={})
+    return create_game(body, creator)
 
 
 @router.post(

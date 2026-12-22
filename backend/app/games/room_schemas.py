@@ -1,14 +1,32 @@
 """API models of the rooms where an online game is set up (app/games/room.py)."""
 
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
+from app.games.chancho.schemas import ChanchoOptions
 from app.games.characters import Character
+from app.games.chinchon.schemas import ChinchonOptions
+from app.games.escoba.schemas import EscobaOptions
 from app.games.schemas import GameOptions, SeatSetup
 from app.games.table_schemas import READ, TableSeatView, TableView
 
 MAX_PLACES = 6
+
+
+class ChinchonRoomOptions(ChinchonOptions):
+    players: int = Field(2, ge=2, le=4)
+
+
+class ChanchoRoomOptions(ChanchoOptions):
+    players: int = Field(4, ge=3, le=6)
+
+
+# What a room is set to: each game's own options, told apart by `game`.
+RoomOptions = Annotated[
+    GameOptions | EscobaOptions | ChinchonRoomOptions | ChanchoRoomOptions,
+    Field(discriminator="game"),
+]
 
 
 class RoomPlayer(BaseModel):
@@ -19,7 +37,7 @@ class RoomPlayer(BaseModel):
 
 
 class RoomCreate(RoomPlayer):
-    options: GameOptions
+    options: RoomOptions
 
 
 class RoomJoined(BaseModel):
@@ -34,6 +52,8 @@ class RoomMove(BaseModel):
 
 class RoomBot(SeatSetup):
     kind: Literal["bot", "client_bot"]  # type: ignore[reportIncompatibleVariableOverride]
+    # Every game's but truco's, whose server bots have a `bot_preset`
+    level: Literal["facil", "normal", "dificil"] = "normal"
     place: int = Field(ge=0, lt=MAX_PLACES)
 
 
@@ -59,9 +79,9 @@ class RoomSeatView(TableSeatView):
     model_config = READ
 
     id: str  # names them in the host's requests
-    place: int | None  # their seat once the game starts (even: team 0); None: waiting
+    place: int | None  # their seat once the game starts (in teams, even: team 0); None: waiting
     host: bool = False
-    bot: str | None = None  # a bot's name: `client_bot`, or "preset:<key>"
+    bot: str | None = None  # a bot's: `client_bot`, "preset:<key>" or "level:<level>"
 
 
 class RoomView(TableView[RoomSeatView]):
@@ -71,4 +91,5 @@ class RoomView(TableView[RoomSeatView]):
 
     room: Literal[True] = True
     places: int  # how many play
-    options: GameOptions
+    teams: bool  # two teams, on alternate places; else everyone plays alone
+    options: RoomOptions

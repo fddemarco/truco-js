@@ -31,17 +31,23 @@ class EscobaSeatSetup(BaseModel):
     client_bot: str | None = Field(None, max_length=40)  # the roster's name, for client_bot
 
 
-class EscobaCreate(BaseModel):
+class EscobaOptions(BaseModel):
+    """How an escoba table plays, whoever sits at it."""
+
+    game: Literal[GameKind.ESCOBA] = GameKind.ESCOBA
     # parejas: 2 v 2, partners across; mano_a_mano: 1 v 1; tres, cuatro: everyone alone
     format: EscobaFormat = EscobaFormat.PAREJAS
     target: Literal[15, 21, 30] = 30  # the points that win the partida
-    seats: list[EscobaSeatSetup] = Field(min_length=2, max_length=4)  # one per player
     # The wait after a hand's count before the next deal: normal, fast (half) or instant.
     speed: GameSpeed = "normal"
     # Assisted: each human seat's view carries a `hint`, the move a dificil bot would make.
     assisted: bool = False
     # Modo Fiesta (docs/party-mode.md §11): server bots only.
     party: PartySetupModel | None = None
+
+
+class EscobaCreate(EscobaOptions):
+    seats: list[EscobaSeatSetup] = Field(min_length=2, max_length=4)  # one per player
 
 
 class EscobaCardIn(BaseModel):

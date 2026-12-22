@@ -21,19 +21,14 @@ from typing import Any
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
 from app.bots.settings import PRESETS, BotPreset
-from app.escoba.game import Config as EscobaConfig
 from app.games import setup
 from app.games.chancho.schemas import ChanchoCreate, ChanchoPlay
 from app.games.chancho.session import ChanchoSession
-from app.games.chancho.session import config as chancho_config
-from app.games.chancho.session import seats as chancho_seats
 from app.games.chinchon.schemas import ChinchonCreate, ChinchonPlay
 from app.games.chinchon.session import ChinchonSession
-from app.games.chinchon.session import config as chinchon_config
-from app.games.chinchon.session import seats as chinchon_seats
+from app.games.create import Create, created, table
 from app.games.escoba.schemas import EscobaCreate, EscobaPlay
 from app.games.escoba.session import EscobaSession
-from app.games.escoba.session import seats as escoba_seats
 from app.games.platform import (
     Conflict,
     Forbidden,
@@ -48,7 +43,6 @@ from app.games.schemas import (
     ActRequest,
     BotMove,
     GameCreate,
-    GameCreated,
     Joined,
     JoinRequest,
     SenaRequest,
@@ -61,6 +55,12 @@ PREFIX = "local."
 
 
 _PRESETS = TypeAdapter(list[BotPreset])
+_CREATES: dict[str, type[GameCreate | EscobaCreate | ChinchonCreate | ChanchoCreate]] = {
+    "/api/games": GameCreate,
+    "/api/escoba": EscobaCreate,
+    "/api/chinchon": ChinchonCreate,
+    "/api/chancho": ChanchoCreate,
+}
 type Answer = tuple[int, Any]
 
 
@@ -114,22 +114,8 @@ class LocalTables:
             return 200, setup.scoring_info(), None
         if method == "GET" and path == "/api/games/party/modifiers":
             return 200, [m.model_dump(mode="json") for m in setup.party_catalogue()], None
-        if method == "POST" and path == "/api/games":
-            status, out = self._create(GameCreate.model_validate(body))
-            changed = out.id if isinstance(out, GameCreated) else None
-            return status, out, changed
-        if method == "POST" and path == "/api/escoba":
-            status, out = self._create_escoba(EscobaCreate.model_validate(body))
-            changed = out.id if isinstance(out, GameCreated) else None
-            return status, out, changed
-        if method == "POST" and path == "/api/chinchon":
-            status, out = self._create_chinchon(ChinchonCreate.model_validate(body))
-            changed = out.id if isinstance(out, GameCreated) else None
-            return status, out, changed
-        if method == "POST" and path == "/api/chancho":
-            status, out = self._create_chancho(ChanchoCreate.model_validate(body))
-            changed = out.id if isinstance(out, GameCreated) else None
-            return status, out, changed
+        if method == "POST" and path in _CREATES:
+            return self._create(_CREATES[path].model_validate(body))
         token = headers.get("x-seat-token")
         v = re.fullmatch(r"/api/chancho/([^/]+)/play", path)
         if method == "POST" and v:
@@ -228,72 +214,13 @@ class LocalTables:
         status, out, changed = self._run(game_id, fn)
         return status, out, game_id if changed else None
 
-    def _create(self, body: GameCreate) -> Answer:
+    def _create(self, body: Create) -> tuple[int, Any, str | None]:
         try:
-            seats = setup.seats(body)
-            config = setup.config(body)
-            game = GameSession(
-                PREFIX + secrets.token_urlsafe(6),
-                config,
-                seats,
-                team_names=setup.team_names(body),
-                speed=body.speed,
-            )
-        except GameError as e:
-            return _error(422, str(e))
-        self.games[game.id] = game
-        tokens = {i: s.token for i, s in enumerate(game.seats) if s.client_bot and s.token}
-        return 201, GameCreated(id=game.id, host_token=game.host_token, bot_tokens=tokens)
-
-    def _create_escoba(self, body: EscobaCreate) -> Answer:
-        try:
-            config = EscobaConfig(body.format, body.target)
-            seats = escoba_seats(body)
-            game = EscobaSession(
-                PREFIX + secrets.token_urlsafe(6),
-                config,
-                seats,
-                speed=body.speed,
-                assisted=body.assisted,
-                party=body.party.setup() if body.party else None,
-            )
+            game = table(PREFIX + secrets.token_urlsafe(6), body)
         except (GameError, ValueError) as e:
-            return _error(422, str(e))
+            return *_error(422, str(e)), None
         self.games[game.id] = game
-        tokens = {i: s.token for i, s in enumerate(game.seats) if s.client_bot and s.token}
-        return 201, GameCreated(id=game.id, host_token=game.host_token, bot_tokens=tokens)
-
-    def _create_chancho(self, body: ChanchoCreate) -> Answer:
-        try:
-            game = ChanchoSession(
-                PREFIX + secrets.token_urlsafe(6),
-                chancho_config(body),
-                chancho_seats(body),
-                speed=body.speed,
-                assisted=body.assisted,
-            )
-        except (GameError, ValueError) as e:
-            return _error(422, str(e))
-        self.games[game.id] = game
-        return 201, GameCreated(id=game.id, host_token=game.host_token, bot_tokens={})
-
-    def _create_chinchon(self, body: ChinchonCreate) -> Answer:
-        try:
-            config = chinchon_config(body)
-            seats = chinchon_seats(body)
-            game = ChinchonSession(
-                PREFIX + secrets.token_urlsafe(6),
-                config,
-                seats,
-                speed=body.speed,
-                assisted=body.assisted,
-                party=body.party.setup() if body.party else None,
-            )
-        except (GameError, ValueError) as e:
-            return _error(422, str(e))
-        self.games[game.id] = game
-        tokens = {i: s.token for i, s in enumerate(game.seats) if s.client_bot and s.token}
-        return 201, GameCreated(id=game.id, host_token=game.host_token, bot_tokens=tokens)
+        return 201, created(game), game.id
 
     def _run(self, game_id: str, fn: Callable[[TableGame[Any]], Any]) -> tuple[int, Any, bool]:
         """`registry.run` in memory: deal if due, call `fn`, drop the steps no view needs."""
