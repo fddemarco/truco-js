@@ -2,9 +2,10 @@
   import { onMount } from "svelte";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import { api } from "$lib/api/client";
+  import { api, errorMessage } from "$lib/api/client";
   import { t } from "$lib/i18n.svelte";
   import { log } from "$lib/log";
+  import { goneNotice, leaveNotice } from "$lib/table/notice";
   import TrucoPage from "$lib/components/TrucoPage.svelte";
   import ChanchoPage from "$lib/chancho/ChanchoPage.svelte";
   import ChinchonPage from "$lib/chinchon/ChinchonPage.svelte";
@@ -29,6 +30,8 @@
         offline = false;
       } else if (res?.response.status === 404) {
         log.warn("game.not_found", { game_id: gameId });
+        // A wrong link, or a game already deleted: the hub says why.
+        leaveNotice(goneNotice(gameId, errorMessage(res.error)));
         void goto("/", { replaceState: true });
       } else {
         offline = true;

@@ -51,7 +51,15 @@ export const en: Record<MessageKey, string> = {
   "game.waiting": "Waiting for every player to join…",
   "game.share": "Share this link so others can join:",
   "game.lobbyCloses": "If every seat isn't taken, the table closes in {time}.",
-  "game.lobbyExpired": "The table closed: not every seat was taken within 5 minutes.",
+  "notice.lobby_expired.title": "The table closed",
+  "notice.lobby_expired.text": "Not every seat was taken within 5 minutes.",
+  "notice.game_gone.title": "This game is gone",
+  "notice.game_gone.text":
+    "The link is wrong, or the game ended and was deleted. Ask for a new link or start another game.",
+  "notice.local_gone.title": "This game isn't in this browser",
+  "notice.local_gone.text":
+    "It is played offline and only opens in the browser that created it, which keeps the last {n}.",
+  "notice.ok": "Got it",
   "game.copyLink": "Copy link",
   "game.copied": "Copied!",
   "game.invite": "Join my {game} game!",

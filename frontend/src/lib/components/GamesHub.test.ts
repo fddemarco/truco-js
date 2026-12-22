@@ -1,5 +1,8 @@
-import { render, screen } from "@testing-library/svelte";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/svelte";
+import { tick } from "svelte";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { updateProfile } from "$lib/profile.svelte";
+import { leaveNotice } from "$lib/table/notice";
 import GamesHub from "./GamesHub.svelte";
 
 describe("GamesHub", () => {
@@ -18,5 +21,39 @@ describe("GamesHub", () => {
       "/settings/profile",
     );
     expect(screen.getByRole("link", { name: /Ajustes/ }).getAttribute("href")).toBe("/settings");
+  });
+});
+
+describe("GamesHub, sent there by a table", () => {
+  beforeEach(() => updateProfile({ name: "Ana" }));
+  afterEach(() => updateProfile({ name: "" }));
+
+  it("says why in a pop-up, once", async () => {
+    leaveNotice("game_gone");
+    const { unmount } = render(GamesHub);
+    expect(screen.getByRole("alertdialog", { name: "Esta partida ya no está" })).toBeTruthy();
+    await fireEvent.click(screen.getByRole("button", { name: "Entendido" }));
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    unmount();
+    render(GamesHub);
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
+
+  it("closes with Escape", async () => {
+    leaveNotice("lobby_expired");
+    render(GamesHub);
+    expect(screen.getByRole("alertdialog", { name: "La mesa se cerró" })).toBeTruthy();
+    await fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
+
+  it("waits for a new player's name", async () => {
+    updateProfile({ name: "" });
+    leaveNotice("game_gone");
+    render(GamesHub);
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    updateProfile({ name: "Ana" });
+    await tick();
+    expect(screen.getByRole("alertdialog")).toBeTruthy();
   });
 });
