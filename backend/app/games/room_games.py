@@ -12,16 +12,20 @@ from app.escoba.game import Config as EscobaConfig
 from app.escoba.game import EscobaFormat
 from app.games import create
 from app.games.canasta.schemas import CanastaCreate, CanastaOptions, CanastaSeatSetup
+from app.games.casita.schemas import CasitaCreate, CasitaSeatSetup
 from app.games.chancho.schemas import ChanchoCreate, ChanchoSeatSetup
 from app.games.chinchon.schemas import ChinchonCreate, ChinchonSeatSetup
+from app.games.conga.schemas import CongaCreate, CongaSeatSetup
 from app.games.domino.schemas import DominoCreate, DominoOptions, DominoSeatSetup
 from app.games.escoba.schemas import EscobaCreate, EscobaOptions, EscobaSeatSetup
 from app.games.generala.schemas import GeneralaCreate, GeneralaSeatSetup
 from app.games.palabras.schemas import PalabrasCreate, PalabrasSeatSetup
 from app.games.platform import GameError, TableGame
 from app.games.room_schemas import (
+    CasitaRoomOptions,
     ChanchoRoomOptions,
     ChinchonRoomOptions,
+    CongaRoomOptions,
     GeneralaRoomOptions,
     PalabrasRoomOptions,
     RoomBot,
@@ -89,6 +93,15 @@ def _chinchon_body(options: ChinchonRoomOptions, sitters: Sequence[Sitter]) -> C
     return ChinchonCreate(**options.model_dump(exclude={"players"}), seats=seats)
 
 
+def _conga_body(options: CongaRoomOptions, sitters: Sequence[Sitter]) -> CongaCreate:
+    seats = []
+    for s in sitters:
+        if s.bot is not None and s.bot.kind == "client_bot":
+            raise GameError("conga has no client-side bots")
+        seats.append(CongaSeatSetup(**_card_seat(s, False)))
+    return CongaCreate(**options.model_dump(exclude={"players"}), seats=seats)
+
+
 def _chancho_body(options: ChanchoRoomOptions, sitters: Sequence[Sitter]) -> ChanchoCreate:
     seats = []
     for s in sitters:
@@ -96,6 +109,15 @@ def _chancho_body(options: ChanchoRoomOptions, sitters: Sequence[Sitter]) -> Cha
             raise GameError("chancho va has no client-side bots")
         seats.append(ChanchoSeatSetup(**_card_seat(s, False)))
     return ChanchoCreate(**options.model_dump(exclude={"players"}), seats=seats)
+
+
+def _casita_body(options: CasitaRoomOptions, sitters: Sequence[Sitter]) -> CasitaCreate:
+    seats = []
+    for s in sitters:
+        if s.bot is not None and s.bot.kind == "client_bot":
+            raise GameError("casita robada has no client-side bots")
+        seats.append(CasitaSeatSetup(**_card_seat(s, False)))
+    return CasitaCreate(**options.model_dump(exclude={"players"}), seats=seats)
 
 
 def _domino_body(options: DominoOptions, sitters: Sequence[Sitter]) -> DominoCreate:
@@ -145,7 +167,9 @@ ESCOBA = RoomGame(
     body=_escoba_body,
 )
 CHINCHON = RoomGame(places=lambda o: o.players, teams=lambda o: False, body=_chinchon_body)
+CONGA = RoomGame(places=lambda o: o.players, teams=lambda o: False, body=_conga_body)
 CHANCHO = RoomGame(places=lambda o: o.players, teams=lambda o: False, body=_chancho_body)
+CASITA = RoomGame(places=lambda o: o.players, teams=lambda o: False, body=_casita_body)
 DOMINO = RoomGame(
     places=lambda o: DominoConfig(o.format, o.target).players,
     teams=lambda o: DominoConfig(o.format, o.target).pairs,
@@ -166,8 +190,12 @@ def rules(options: RoomOptions) -> RoomGame:
             return ESCOBA
         case ChinchonRoomOptions():
             return CHINCHON
+        case CongaRoomOptions():
+            return CONGA
         case ChanchoRoomOptions():
             return CHANCHO
+        case CasitaRoomOptions():
+            return CASITA
         case DominoOptions():
             return DOMINO
         case PalabrasRoomOptions():

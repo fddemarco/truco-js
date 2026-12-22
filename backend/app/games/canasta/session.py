@@ -3,7 +3,7 @@
 Every human seat holds a token; server bots (a `CanastaLevel` each) play as soon as it is
 their turn. Each move is a step: taking cards, putting some down, throwing one. A hand ends
 with a cut or without mazo, scored at once; the table deals the next one by itself after a
-wait (`deal_at`). Rules cited as (K5.2) are in `docs/reglamento-canasta.md`.
+wait (`deal_at`). Rules cited as (T5.2) are in `docs/reglamento-canasta.md`.
 """
 
 import random

@@ -6,6 +6,7 @@ from fastapi import APIRouter, Body, Depends, Header, HTTPException, Path, Respo
 
 from app.games import create, registry, setup
 from app.games.canasta.schemas import CanastaView
+from app.games.casita.schemas import CasitaView
 from app.games.chancho.schemas import ChanchoView
 from app.games.chinchon.schemas import ChinchonView
 from app.games.domino.schemas import DominoView
@@ -45,10 +46,11 @@ AnyView = (
     | EscobaView
     | ChinchonView
     | ChanchoView
+    | CasitaView
+    | CanastaView
     | DominoView
     | PalabrasView
     | GeneralaView
-    | CanastaView
 )
 
 
@@ -168,12 +170,12 @@ def game_view(
 ) -> AnyView | RoomView:
     """The table as the seat of `X-Seat-Token` sees it (none: a spectator), for any game:
     `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's
-    `ChinchonView`, chancho va's `ChanchoView`, dominó's `DominoView`,
-    the word game's `PalabrasView`, generala's `GeneralaView`, canasta's
-    `CanastaView`). With a token, `my_cards` are the seat's cards and `actions` its legal
-    moves right now, ready to send to `POST /{game_id}/act`. Before an online game starts, its
-    room (`RoomView`, `room: true`). Clients poll this about every 2 s; the table deals the next
-    mano on the first request after `deal_at`.
+    and conga's `ChinchonView`, chancho va's `ChanchoView`, casita robada's `CasitaView`,
+    canasta's `CanastaView`, dominó's `DominoView`, the word game's `PalabrasView`,
+    generala's `GeneralaView`). With a token, `my_cards` are the seat's cards and `actions`
+    its legal moves right now, ready to send to `POST /{game_id}/act`. Before an online game
+    starts, its room (`RoomView`, `room: true`). Clients poll this about every 2 s; the table
+    deals the next mano on the first request after `deal_at`.
 
     `look`: the seat the viewer's camera is on; only its señas are visible (14.4).
     `since`: the last step the client has; the view carries the steps after it.

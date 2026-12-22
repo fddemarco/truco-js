@@ -177,7 +177,7 @@ def _play_out(world: Hand, seat: int, move: Move, style: Style, rng: random.Rand
 
 
 def _lays(hand: Hand, seat: int, style: Style) -> tuple[Lay, ...]:
-    """What to put down now, leaving two cards to go on (K5.4)."""
+    """What to put down now, leaving two cards to go on (T5.4)."""
     team, cards = hand.config.team_of(seat), hand.hands[seat]
     if not hand.opened(team):
         found = opening(cards, hand.to_open(team))

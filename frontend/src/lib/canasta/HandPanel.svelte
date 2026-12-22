@@ -5,7 +5,7 @@
   import { teamName } from "./text";
   import { cardKeys, type CanastaView, type Card } from "./types";
 
-  // Between hands: who cut, what each team scored line by line (K10), the cards everyone was
+  // Between hands: who cut, what each team scored line by line (T10), the cards everyone was
   // left with and the score; once someone reached the target, who won and where to go next.
   let { view }: { view: CanastaView } = $props();
 

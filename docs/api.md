@@ -211,7 +211,7 @@ curl -s -X POST $API/games -H 'content-type: application/json' -d '{
 | `GET /api/games/party/modifiers` | | | the Modo Fiesta catalogue |
 | `POST /api/games` | | `GameCreate` (truco): `game` (`truco`, the default; other games have their own create route), `mode`, `format`, `seats`, optional `scoring`, `team_names`, `speed` (`normal`, `fast`, `instant`) and `party` | 201 `{id, host_token, bot_tokens}` |
 | `POST /api/games/{id}/join` | | `{"seat": 0, "name": "...", "character": "roca"}` (name and character optional) | `{seat, token}` |
-| `GET /api/games/{id}?look=&since=` | `X-Seat-Token` (optional: without it you are a spectator, who sees the game as played with no card information: no hand, no tanto, no señas) | | the view of any game: `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's `ChinchonView`, chancho va's `ChanchoView`, canasta's `CanastaView`, dominó's `DominoView`, Letrero's `PalabrasView`, generala's `GeneralaView`) |
+| `GET /api/games/{id}?look=&since=` | `X-Seat-Token` (optional: without it you are a spectator, who sees the game as played with no card information: no hand, no tanto, no señas) | | the view of any game: `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's and conga's `ChinchonView`, chancho va's `ChanchoView`, casita robada's `CasitaView`, canasta's `CanastaView`, dominó's `DominoView`, Letrero's `PalabrasView`, generala's `GeneralaView`) |
 | `POST /api/games/{id}/act` | `X-Seat-Token` | `{"action": {...}, "look": 2, "since": 14}` | the view |
 | `POST /api/games/{id}/sena` | `X-Seat-Token` | `{"sena", "spot", "duration_ms", "target"}` | the view |
 | `POST /api/games/{id}/seats/{seat}/reset` | `X-Host-Token` | | the view. The seat's token stops working and the seat can be joined again |
@@ -247,13 +247,15 @@ Where an online game of any kind is set up with other people ([ADR 0011](adr/001
 | `truco`    | `format`, `mode`, `scoring`, `team_names`, `speed`, `party`                                       |
 | `escoba`   | `format`, `target`, `assisted`, `speed`, `party`                                                  |
 | `chinchon` | `players` (2 to 4), `deck`, `limit`, `menos_diez`, `reenganche`, `assisted`, `speed`, `party`      |
+| `conga`    | `players` (2 to 4), `deck`, `limit`, `reenganche`, `assisted`, `speed`                             |
 | `chancho`  | `players` (3 to 6), `eliminacion`, `assisted`, `speed`                                            |
+| `casita`   | `players` (2 to 4), `target`, `assisted`, `speed`                                                  |
 | `canasta`  | `format`, `target`, `assisted`, `speed`                                                           |
 | `domino`   | `format`, `target`, `assisted`, `speed`                                                           |
 | `palabras` | `players` (2 to 4), `lengua` (`es`, `en`), `assisted`, `speed`                                     |
 | `generala` | `players` (2 to 6), `doble`, `assisted`, `speed` |
 
-A bot is `{"place": 1, "kind": "bot"}` with a `bot_preset` (truco) or a `level` (`facil`, `normal`, `dificil`: the others), or `{"place": 1, "kind": "client_bot", "client_bot": "<name>"}`, which the host's browser plays (not in chancho, canasta, dominó, palabras or generala). `seats[].bot` says which: `preset:<key>`, `level:<level>` or the `client_bot`.
+A bot is `{"place": 1, "kind": "bot"}` with a `bot_preset` (truco) or a `level` (`facil`, `normal`, `dificil`: the others), or `{"place": 1, "kind": "client_bot", "client_bot": "<name>"}`, which the host's browser plays (not in conga, chancho, casita, canasta, dominó, palabras or generala). `seats[].bot` says which: `preset:<key>`, `level:<level>` or the `client_bot`.
 
 A room closes 5 minutes after it was created (404 `lobby_expired`). `POST /api/games/{id}/leave` frees your place 8 seconds later unless you come back.
 
@@ -310,6 +312,24 @@ curl -s -X POST $API/chinchon/$GAME/play -H "X-Seat-Token: $TOKEN" \
   -H 'content-type: application/json' -d '{"kind": "robar", "source": "mazo"}' | jq '{my_cards, arrangement, moves}'
 ```
 
+### Conga
+
+Conga is chinchón's sibling and is played at the same table: the move is a `ChinchonPlay` and the view a `ChinchonView` with `game` `conga` (`chinchon` in a move, in `last_hand` and as an event is then a conga: seven cards in one escalera with no comodín). Its two routes:
+
+| Method and path | Headers | Body | Answers |
+|---|---|---|---|
+| `POST /api/conga` | | `CongaCreate`: `seats` (2 to 4: `{"kind": "human", "name"}` or `{"kind": "bot", "level": "facil" \| "normal" \| "dificil"}`), `deck` (40, the default, or 48, with the as de oros as comodín; or 50, with two), `limit` (70, 100 or 150), `reenganche` (default true), `speed`, `assisted` (default false: hints) | 201 `{id, host_token, bot_tokens}` |
+| `POST /api/conga/{id}/play` | `X-Seat-Token` | as chinchón's | the view (`ChinchonView`) |
+
+The as de oros is always `{"number": 1, "suit": "oro"}`, and is the comodín unless `deck` is 50. The mano opens the hand: eight cards, `phase` `tirar`, no `pozo` and no `drawn`. `cut_blocked` says why a hand with 5 or fewer loose may not cut on your turn: `vuelta` (the first round), `comodines` (you hold both) or `limite` (you would end over the limit). The rules are [docs/reglamento-conga.md](reglamento-conga.md).
+
+```sh
+GAME=$(curl -s -X POST $API/conga -H 'content-type: application/json' \
+  -d '{"seats": [{"kind": "human"}, {"kind": "bot", "level": "dificil"}]}' | jq -r .id)
+TOKEN=$(curl -s -X POST $API/games/$GAME/join -H 'content-type: application/json' -d '{"seat": 0}' | jq -r .token)
+curl -s $API/games/$GAME -H "X-Seat-Token: $TOKEN" | jq '{phase, my_cards, arrangement, moves, cut_blocked}'
+```
+
 ### Chancho va
 
 Chancho va is a race: everyone chooses at once and the first hand down starts five seconds for the rest. Its two routes:
@@ -330,6 +350,24 @@ curl -s -X POST $API/chancho/$GAME/play -H "X-Seat-Token: $TOKEN" \
   -H 'content-type: application/json' -d "{\"kind\": \"pasar\", \"card\": $CARD}" | jq '{my_cards, my_choice, passes, race}'
 ```
 
+### Casita robada
+
+Casita robada adds two routes:
+
+| Method and path | Headers | Body | Answers |
+|---|---|---|---|
+| `POST /api/casita` | | `CasitaCreate`: `seats` (2 to 4: `{"kind": "human", "name"}` or `{"kind": "bot", "level": "facil" \| "normal" \| "dificil"}`), `target` (1, 2 or 3 hands to win, default 1), `speed`, `assisted` (default false: hints) | 201 `{id, host_token, bot_tokens}` (`bot_tokens` is always empty: the server plays its bots) |
+| `POST /api/casita/{id}/play` | `X-Seat-Token` | `{"kind": "levantar" \| "robar" \| "agregar" \| "tirar", "card": {"number": 7, "suit": "oro"}}`, with `target` (the seat robbed) for `robar`, and `since` | the view (`CasitaView`) |
+
+The view has the `table`'s cards, your hand (`my_cards`), the cards left in the mazo (`stock`), each seat's `casita` (how many cards) and its `top` card, your legal `moves` (send one as it is), the hands won (`score`) and, with `assisted`, a `hint` on your turn (the move a `dificil` bot would make). `last_hand` has each casita's cards and the winner, null when the most is a tie. The rules are in [reglamento-casita-robada.md](reglamento-casita-robada.md).
+
+```bash
+GAME=$(curl -s -X POST $API/casita -H 'content-type: application/json' \
+  -d '{"seats": [{"kind": "human"}, {"kind": "bot", "level": "normal"}]}' | jq -r .id)
+TOKEN=$(curl -s -X POST $API/games/$GAME/join -H 'content-type: application/json' -d '{"seat": 0}' | jq -r .token)
+MOVE=$(curl -s $API/games/$GAME -H "X-Seat-Token: $TOKEN" | jq -c '.moves[0]')
+curl -s -X POST $API/casita/$GAME/play -H "X-Seat-Token: $TOKEN" \
+  -H 'content-type: application/json' -d "$MOVE" | jq '{table, seats: [.seats[] | {name, casita, top}]}'
 ### Canasta
 
 Canasta adds two routes:

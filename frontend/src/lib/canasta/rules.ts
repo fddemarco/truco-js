@@ -9,13 +9,13 @@ export const CANASTA = 7;
 export const MAX_WILDS = 3;
 
 export const isJoker = (c: Card) => c.suit === "joker";
-/** A comodín: a joker or a two (K1.2). */
+/** A comodín: a joker or a two (T1.2). */
 export const isWild = (c: Card) => isJoker(c) || c.number === 2;
 export const isRed = (c: Card) => c.suit === "heart" || c.suit === "diamond";
 export const isRedThree = (c: Card) => !isJoker(c) && c.number === 3 && isRed(c);
 export const isBlackThree = (c: Card) => !isJoker(c) && c.number === 3 && !isRed(c);
 
-/** What a card is worth (K1.3). */
+/** What a card is worth (T1.3). */
 export function value(c: Card): number {
   if (isJoker(c)) return 50;
   if (c.number <= 2) return 20;
@@ -25,37 +25,37 @@ export const total = (cards: readonly Card[]) => cards.reduce((n, c) => n + valu
 
 export type Problem = "number" | "cards" | "naturals" | "wilds" | "threes";
 
-/** Why these cards can't be a juego of `number`, or null if they can (K6.1, K6.2). */
+/** Why these cards can't be a juego of `number`, or null if they can (T6.1, T6.2). */
 export function problem(number: number, cards: readonly Card[]): Problem | null {
   const wilds = cards.filter(isWild).length;
   if (cards.some((c) => !isWild(c) && c.number !== number)) return "number";
-  if (number === 3 && (wilds || cards.some(isRedThree))) return "threes"; // (K8.5)
+  if (number === 3 && (wilds || cards.some(isRedThree))) return "threes"; // (T8.5)
   if (cards.length - wilds < 2) return "naturals";
   if (wilds > MAX_WILDS) return "wilds";
   return cards.length < 3 ? "cards" : null;
 }
 
-/** What a juego's canasta is worth: 0 with fewer than seven cards (K6.4, K10.2). */
+/** What a juego's canasta is worth: 0 with fewer than seven cards (T6.4, T10.2). */
 export function bonus(cards: readonly Card[]): number {
   if (cards.length < CANASTA) return 0;
   return cards.some(isWild) ? 300 : 500;
 }
 
-/** The points a side opens with, by its score (K6.5). */
+/** The points a side opens with, by its score (T6.5). */
 export function minimum(score: number): number {
   if (score < 0) return 15;
   if (score < 1500) return 50;
   return score < 3000 ? 90 : 120;
 }
 
-/** What red threes are worth to a side (K4.2, K4.3). */
+/** What red threes are worth to a side (T4.2, T4.3). */
 export function redThrees(count: number, opened: boolean): number {
   const points = count === 4 ? 800 : count * 100;
   return opened ? points : -points;
 }
 
 /**
- * Whether a hand can take a pozo by its top card (K7.2 to K7.4). `frozen` holds for a side
+ * Whether a hand can take a pozo by its top card (T7.2 to T7.4). `frozen` holds for a side
  * that hasn't opened too; `meld` is whether the side has a juego of that number.
  */
 export function canTake(
@@ -86,7 +86,7 @@ export function readLays(
   if (!selected.length) return no(null);
   const wilds = selected.filter(isWild);
   const naturals = selected.filter((c) => !isWild(c));
-  if (naturals.some((c) => c.number === 3)) return no("threes"); // (K8.5): the cut lays them
+  if (naturals.some((c) => c.number === 3)) return no("threes"); // (T8.5): the cut lays them
   const lays: Lay[] = [...new Set(naturals.map((c) => c.number))].map((number) => ({
     number,
     cards: naturals.filter((c) => c.number === number),

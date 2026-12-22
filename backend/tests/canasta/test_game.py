@@ -1,4 +1,4 @@
-"""Canasta's rules (docs/reglamento-canasta.md, cited as (K5.2))."""
+"""Canasta's rules (docs/reglamento-canasta.md, cited as (T5.2))."""
 
 import random
 from collections import Counter
@@ -61,20 +61,20 @@ def kinds(hand):
     return [e.kind for e in hand.events]
 
 
-# --- K1: the cards ------------------------------------------------------------------------
+# --- T1: the cards ------------------------------------------------------------------------
 
 
 def test_the_deck_and_what_each_card_is_worth():
     deck = full_deck()
-    assert len(deck) == 108 and sum(map(is_wild, deck)) == 12  # (K1.1, K1.2)
+    assert len(deck) == 108 and sum(map(is_wild, deck)) == 12  # (T1.1, T1.2)
     assert sum(map(is_red_three, deck)) == 4
     worth = {"*": 50, "2p": 20, "Ac": 20, "Kd": 10, "8t": 10, "7p": 5, "4c": 5, "3p": 5}
-    assert {code: value(c(code)) for code in worth} == worth  # (K1.3)
+    assert {code: value(c(code)) for code in worth} == worth  # (T1.3)
     with pytest.raises(ValueError, match="joker"):
         card(3, "joker")
 
 
-# --- K3, K4: the deal and the red threes ----------------------------------------------------
+# --- T3, T4: the deal and the red threes ----------------------------------------------------
 
 
 @pytest.mark.parametrize(
@@ -84,15 +84,15 @@ def test_the_deck_and_what_each_card_is_worth():
 def test_the_deal(fmt, players, size, draws):
     for seed in range(40):
         hand = Hand(Config(CanastaFormat(fmt)), random.Random(seed))
-        assert [len(h) for h in hand.hands] == [size] * players  # (K3.1)
-        assert not any(is_red_three(x) for h in hand.hands for x in h)  # (K4.1)
+        assert [len(h) for h in hand.hands] == [size] * players  # (T3.1)
+        assert not any(is_red_three(x) for h in hand.hands for x in h)  # (T4.1)
         assert not is_wild(hand.pozo[-1]) and not is_red_three(hand.pozo[-1])
-        assert hand.frozen == (len(hand.pozo) > 1)  # (K3.3)
+        assert hand.frozen == (len(hand.pozo) > 1)  # (T3.3)
         everything = [*hand.mazo, *hand.pozo, *sum(hand.hands, []), *sum(hand.red_threes, [])]
         assert Counter(everything) == Counter(full_deck())
         before = len(hand.mazo)
         hand.play(0, Move("robar"))
-        assert len(hand.hands[0]) == size + draws  # (K5.1)
+        assert len(hand.hands[0]) == size + draws  # (T5.1)
         assert before - len(hand.mazo) >= draws
 
 
@@ -112,10 +112,10 @@ def test_what_red_threes_are_worth(reds, opened, points):
     hand = turn("4p 5p", down=down)
     hand.red_threes[0] = cs(reds)
     hand.end(None)
-    assert hand.result.counts[0].red_threes == points  # (K4.2, K4.3)
+    assert hand.result.counts[0].red_threes == points  # (T4.2, T4.3)
 
 
-# --- K5: the turn ---------------------------------------------------------------------------
+# --- T5: the turn ---------------------------------------------------------------------------
 
 
 def test_a_turn_in_order():
@@ -134,13 +134,13 @@ def test_a_turn_in_order():
 def test_a_card_has_to_stay_to_go_on():
     hand = turn("Kp Kc Kd Qp", down={12: "Qc Qd Qt"})
     with pytest.raises(CanastaError, match="canasta to cut"):
-        hand.play(0, Move("bajar", (lay(13, "Kp Kc Kd"),)))  # (K5.4)
+        hand.play(0, Move("bajar", (lay(13, "Kp Kc Kd"),)))  # (T5.4)
     hand = turn("Qp", down={12: "Qc Qd Qt"})
     with pytest.raises(CanastaError, match="can't cut"):
         hand.play(0, Move("tirar", card=c("Qp")))
 
 
-# --- K6: juegos, canastas and opening -------------------------------------------------------
+# --- T6: juegos, canastas and opening -------------------------------------------------------
 
 
 @pytest.mark.parametrize(
@@ -176,13 +176,13 @@ def test_bad_lays_are_refused():
 def test_a_side_has_one_juego_of_each_number():
     hand = turn("Kp Kt 5p 5c 6p", down={13: "Kp Kc Kd"})
     hand.play(0, Move("bajar", (lay(13, "Kp Kt"),)))
-    assert len(hand.melds[0][13].cards) == 5  # (K6.3)
+    assert len(hand.melds[0][13].cards) == 5  # (T6.3)
 
 
 def test_a_clean_canasta_becomes_dirty():
     hand = turn("Kt * 5p 6p 7p", down={13: "Kp Kc Kd Kp Kc Kd"})
     hand.play(0, Move("bajar", (lay(13, "Kt"),)))
-    assert hand.melds[0][13].bonus == 500 and hand.events[-1].clean  # (K6.4, K10.2)
+    assert hand.melds[0][13].bonus == 500 and hand.events[-1].clean  # (T6.4, T10.2)
     hand.play(0, Move("bajar", (lay(13, "*"),)))
     assert hand.melds[0][13].bonus == 300 and kinds(hand).count("canasta") == 1
 
@@ -192,7 +192,7 @@ def test_a_clean_canasta_becomes_dirty():
     [(-5, 15), (0, 50), (1495, 50), (1500, 90), (2995, 90), (3000, 120), (4995, 120)],
 )
 def test_the_minimum_to_open(score, points):
-    assert minimum(score) == points  # (K6.5)
+    assert minimum(score) == points  # (T6.5)
 
 
 def test_opening_takes_its_points():
@@ -201,12 +201,12 @@ def test_opening_takes_its_points():
         hand.play(0, Move("bajar", (lay(13, "Kp Kc Kd"),)))
     with pytest.raises(CanastaError, match="50 points"):
         hand.play(0, Move("bajar", (lay(13, "Kp Kc Kd"), lay(6, "6p 6c 6d"))))
-    hand.play(0, Move("bajar", (lay(13, "Kp Kc Kd"), lay(9, "9c 9d *"))))  # 100 (K6.6)
+    hand.play(0, Move("bajar", (lay(13, "Kp Kc Kd"), lay(9, "9c 9d *"))))  # 100 (T6.6)
     assert hand.to_open(0) == 0
     assert hand.opened(0) and not hand.opened(1)
 
 
-# --- K7: the pozo ---------------------------------------------------------------------------
+# --- T7: the pozo ---------------------------------------------------------------------------
 
 
 def take(hand, number, codes="", *others):
@@ -217,7 +217,7 @@ def test_the_pozo_joins_a_juego_of_the_side():
     hand = table("5p 6p", pozo="8p 7p Kt", down={13: "Kp Kc Kd"})
     assert hand.takes(0) == [(Lay(13, ()),)]
     take(hand, 13)
-    assert len(hand.melds[0][13].cards) == 4 and hand.pozo == []  # (K7.1, K7.2)
+    assert len(hand.melds[0][13].cards) == 4 and hand.pozo == []  # (T7.1, T7.2)
     assert Counter(hand.hands[0]) == Counter(cs("5p 6p 8p 7p"))
     assert hand.known[0] == cs("8p 7p") and hand.phase == Phase.JUGAR
     hand.play(0, Move("tirar", card=c("8p")))
@@ -234,7 +234,7 @@ def test_the_pozo_with_a_natural_card_and_a_comodin():
 def test_a_frozen_pozo_takes_two_natural_cards():
     down = {13: "Kp Kc Kd", 9: "9c 9d 9t"}
     hand = table("9c * 5p 6p", pozo="2p 9p", down=down)
-    assert hand.frozen and hand.takes(0) == []  # (K7.3)
+    assert hand.frozen and hand.takes(0) == []  # (T7.3)
     for codes in ("", "9c *"):
         with pytest.raises(CanastaError, match="frozen"):
             take(hand, 9, codes)
@@ -254,11 +254,11 @@ def test_a_comodin_or_a_black_three_stops_it(top):
     hand = table("3p 3t 5p 6p", pozo=f"8p {top}", down={13: "Kp Kc Kd"})
     assert hand.takes(0) == []
     with pytest.raises(CanastaError, match="can't be taken"):
-        take(hand, 3, "3p 3t")  # (K7.4)
+        take(hand, 3, "3p 3t")  # (T7.4)
 
 
 def test_opening_with_the_pozo_counts_its_top_card_only():
-    # 9 9 and the 9 on top are 30; the kings under it don't count (K7.5).
+    # 9 9 and the 9 on top are 30; the kings under it don't count (T7.5).
     hand = table("9c 9d Kp Kc 5p 6p", pozo="Kt Kd 9p")
     with pytest.raises(CanastaError, match="50 points"):
         take(hand, 9, "9c 9d")
@@ -287,19 +287,19 @@ def test_one_card_does_not_take_one_card():
     hand = table("5p", pozo="Kt", down={13: "Kp Kc Kd Kp Kc Kd Kp"})
     assert hand.takes(0) == []
     with pytest.raises(CanastaError, match="one card"):
-        take(hand, 13)  # (K7.6)
+        take(hand, 13)  # (T7.6)
 
 
 def test_the_red_three_in_the_pozo_goes_with_it():
     hand = table("9c 9d 5p 6p", pozo="3c 9p", down={13: "Kp Kc Kd"})
-    assert hand.frozen  # (K7.3)
+    assert hand.frozen  # (T7.3)
     before = len(hand.mazo)
     take(hand, 9, "9c 9d")
-    assert hand.red_threes[0] == cs("3c") and len(hand.mazo) == before  # (K4.4)
+    assert hand.red_threes[0] == cs("3c") and len(hand.mazo) == before  # (T4.4)
     assert Counter(hand.hands[0]) == Counter(cs("5p 6p"))
 
 
-# --- K8: cutting ----------------------------------------------------------------------------
+# --- T8: cutting ----------------------------------------------------------------------------
 
 SEVEN = {13: "Kp Kc Kd Kt Kp Kc Kd"}
 
@@ -308,18 +308,18 @@ def test_cutting_with_and_without_a_discard():
     hand = turn("Qp Qc Qd 5p", down=SEVEN)
     hand.play(0, Move("bajar", (lay(12, "Qp Qc Qd"),)))
     hand.play(0, Move("tirar", card=c("5p")))
-    assert hand.result.cutter == 0 and hand.pozo[-1] == c("5p")  # (K8.1)
+    assert hand.result.cutter == 0 and hand.pozo[-1] == c("5p")  # (T8.1)
     hand = turn("Qp Qc Qd", down=SEVEN)
     hand.play(0, Move("bajar", (lay(12, "Qp Qc Qd"),)))
     count = hand.result.counts[0]
     assert (count.cards, count.canastas, count.cut, count.left) == (100, 500, 100, 15)
-    assert count.points == 100 + 500 + 100 - 15  # its partner held 3p 4c 4t (K10)
+    assert count.points == 100 + 500 + 100 - 15  # its partner held 3p 4c 4t (T10)
     assert hand.result.counts[1].points == -30 and kinds(hand)[-2:] == ["cortar", "fin_mano"]
 
 
 def test_mano_a_mano_takes_two_canastas():
     hand = turn("Qp Qc Qd", fmt="mano_a_mano", down=SEVEN)
-    assert hand.way_out(0) is None  # (K8.2)
+    assert hand.way_out(0) is None  # (T8.2)
     hand = turn("Qt", fmt="mano_a_mano", down=SEVEN | {12: "Qp Qc Qd Qt Qp Qc"})
     hand.play(0, Move("cortar"))
     assert hand.result.counts[0].canastas == 1000
@@ -343,7 +343,7 @@ def test_the_partner_says_whether_to_cut():
     with pytest.raises(CanastaError, match="robar now"):
         hand.play(2, Move("robar"))
     hand.play(2, Move("responder", yes=False))
-    assert hand.to_act == 0 and hand.way_out(0) is None and not hand.can_ask(0)  # (K8.3)
+    assert hand.to_act == 0 and hand.way_out(0) is None and not hand.can_ask(0)  # (T8.3)
     with pytest.raises(CanastaError, match="can't cut"):
         hand.play(0, Move("cortar"))
     hand.play(0, Move("bajar", (lay(12, "Qp Qc Qd"),)))
@@ -377,7 +377,7 @@ def test_going_out_hidden():
     whole = "Kp Kc Kd Kt Kp Kc Kd Qp Qc Qd 5p"
     hand = turn(whole)
     hand.play(0, Move("cortar"))
-    assert hand.result.hidden and hand.result.counts[0].cut == 200  # (K8.4, K10.3)
+    assert hand.result.hidden and hand.result.counts[0].cut == 200  # (T8.4, T10.3)
     # Not after putting something down before, nor adding to the partner's juegos.
     hand = turn(whole)
     hand.has_laid[0] = True
@@ -402,19 +402,19 @@ def test_putting_cards_down_is_remembered_for_the_hidden_cut():
 def test_black_threes_go_down_only_to_cut():
     hand = turn("3p 3t 3p 5p 6p", down=SEVEN)
     with pytest.raises(CanastaError, match="only to cut"):
-        hand.play(0, Move("bajar", (lay(3, "3p 3t 3p"),)))  # (K8.5)
+        hand.play(0, Move("bajar", (lay(3, "3p 3t 3p"),)))  # (T8.5)
     hand = turn("3p 3t 3p 5p", down=SEVEN)
     hand.play(0, Move("cortar"))
     assert len(hand.melds[0][3].cards) == 3 and hand.result.counts[0].cards == 85
 
 
-# --- K9: the end of the mazo ----------------------------------------------------------------
+# --- T9: the end of the mazo ----------------------------------------------------------------
 
 
 def test_the_hand_ends_when_nobody_can_go_on():
     hand = turn("5p 6p 7p", mazo="")
     hand.play(0, Move("tirar", card=c("5p")))
-    assert hand.finished and hand.result.cutter is None and "sin_mazo" in kinds(hand)  # (K9.1)
+    assert hand.finished and hand.result.cutter is None and "sin_mazo" in kinds(hand)  # (T9.1)
 
 
 def test_without_mazo_the_pozo_can_still_be_taken_or_left():
@@ -436,7 +436,7 @@ def test_without_mazo_the_pozo_can_still_be_taken_or_left():
 def test_a_red_three_at_the_bottom_ends_the_hand():
     hand = table("5p 6p", mazo="8p 3d", fmt="mano_a_mano")
     hand.play(0, Move("robar"))
-    assert hand.finished and hand.red_threes[0] == cs("3d")  # (K9.2)
+    assert hand.finished and hand.red_threes[0] == cs("3d")  # (T9.2)
     assert Counter(hand.result.left[0]) == Counter(cs("5p 6p 8p"))
     with pytest.raises(CanastaError, match="over"):
         hand.play(0, Move("robar"))
@@ -445,10 +445,10 @@ def test_a_red_three_at_the_bottom_ends_the_hand():
 def test_the_last_card_alone_is_a_whole_draw():
     hand = table("5p 6p", mazo="8p", fmt="mano_a_mano")
     hand.play(0, Move("robar"))
-    assert hand.drawn == cs("8p") and hand.phase == Phase.JUGAR  # (K5.1)
+    assert hand.drawn == cs("8p") and hand.phase == Phase.JUGAR  # (T5.1)
 
 
-# --- K11: the partida -----------------------------------------------------------------------
+# --- T11: the partida -----------------------------------------------------------------------
 
 
 def test_the_partida_goes_to_the_target():
@@ -466,12 +466,12 @@ def test_the_partida_goes_to_the_target():
     p.close()  # once
     assert p.score == [70 + 500 + 800 + 100, 0] and not p.finished
     second = p.deal()
-    assert second.starter == (first.starter + 1) % 4 and second.minimums == [50, 50]  # (K2.2)
+    assert second.starter == (first.starter + 1) % 4 and second.minimums == [50, 50]  # (T2.2)
     second.melds = [{13: Meld(13, cs("Kp Kc Kd"))}, {}]
     second.hands, second.red_threes = [[] for _ in range(4)], [[], []]
     second.end(None)
     p.close()
-    assert p.winner == 0 and p.score == [1500, 0]  # (K11.2)
+    assert p.winner == 0 and p.score == [1500, 0]  # (T11.2)
     with pytest.raises(CanastaError, match="over"):
         p.deal()
 

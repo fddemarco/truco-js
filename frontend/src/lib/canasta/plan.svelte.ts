@@ -1,6 +1,6 @@
 /**
  * What this seat is about to do, before it is sent: the cards picked in the hand, and the
- * juegos set aside until they add up to what the side needs to open (K6.5). Cards are kept by
+ * juegos set aside until they add up to what the side needs to open (T6.5). Cards are kept by
  * their key, since two decks have every card twice.
  */
 import { minimum as minimumAt, readLays, total, type Why } from "./rules";
@@ -161,7 +161,7 @@ export class Plan {
   }
 
   /**
-   * Taking the pozo with the juegos set aside (K7.5): the pozo's top card with two natural ones
+   * Taking the pozo with the juegos set aside (T7.5): the pozo's top card with two natural ones
    * of the hand, and the rest as they were. Null when that isn't enough, or there are none.
    */
   readonly takeAside = $derived.by<Lay[] | null>(() => {

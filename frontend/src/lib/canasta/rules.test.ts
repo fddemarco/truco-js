@@ -19,7 +19,7 @@ import type { Card } from "./types";
 const none = new Map<number, Card[]>();
 
 describe("canasta's rules for the table and the lessons", () => {
-  it("counts cards, canastas, the opening and the red threes (K1.3, K4, K6.5, K10.2)", () => {
+  it("counts cards, canastas, the opening and the red threes (T1.3, T4, T6.5, T10.2)", () => {
     expect(total(cards("* 2c Ap Kd 8t 7c 4d 3p"))).toBe(50 + 20 + 20 + 10 + 10 + 5 + 5 + 5);
     expect([-5, 0, 1495, 1500, 2995, 3000].map(minimum)).toEqual([15, 50, 50, 90, 90, 120]);
     expect(bonus(cards("Kp Kc Kd Kt Kp Kc"))).toBe(0);
@@ -29,7 +29,7 @@ describe("canasta's rules for the table and the lessons", () => {
     expect(() => cards("14p")).toThrow();
   });
 
-  it("knows what a juego is (K6.1, K6.2, K8.5)", () => {
+  it("knows what a juego is (T6.1, T6.2, T8.5)", () => {
     expect(problem(7, cards("7p 7c *"))).toBeNull();
     expect(problem(7, cards("7p 7c"))).toBe("cards");
     expect(problem(7, cards("7p * 2c"))).toBe("naturals");
@@ -52,7 +52,7 @@ describe("canasta's rules for the table and the lessons", () => {
     expect(readLays(cards("Kp Kc Qp Qc *"), none).why).toBe("oneByOne");
   });
 
-  it("knows when the pozo can be taken (K7.2 to K7.4)", () => {
+  it("knows when the pozo can be taken (T7.2 to T7.4)", () => {
     const hand = cards("9p 2c 5d");
     expect(canTake(cards("9d")[0], hand)).toBe(true);
     expect(canTake(cards("9d")[0], hand, { frozen: true })).toBe(false);

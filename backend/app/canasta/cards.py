@@ -1,4 +1,4 @@
-"""Canasta's cards (K1): two English decks and four jokers, 108 in all. Two copies of a card
+"""Canasta's cards (T1): two English decks and four jokers, 108 in all. Two copies of a card
 are equal, so a hand is a list where a card may be twice."""
 
 import random
@@ -28,7 +28,7 @@ class Joker:
 
 type Card = EnglishCard | Joker
 
-# The numbers that make juegos (K6.1), as a hand is read: the ace last.
+# The numbers that make juegos (T6.1), as a hand is read: the ace last.
 NUMBERS = (4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 1)
 
 
@@ -40,7 +40,7 @@ def card(number: int, suit: str) -> Card:
 
 
 def is_wild(c: Card) -> bool:
-    """A comodín: a joker or a two (K1.2)."""
+    """A comodín: a joker or a two (T1.2)."""
     return isinstance(c, Joker) or c.number == 2
 
 
@@ -53,7 +53,7 @@ def is_black_three(c: Card) -> bool:
 
 
 def value(c: Card) -> int:
-    """What a card is worth, down or in the hand (K1.3). Red threes are prizes (K4)."""
+    """What a card is worth, down or in the hand (T1.3). Red threes are prizes (T4)."""
     if isinstance(c, Joker):
         return 50
     if c.number in (1, 2):
@@ -66,7 +66,7 @@ def total(cards: Iterable[Card]) -> int:
 
 
 def full_deck() -> list[Card]:
-    """The 108 cards (K1.1)."""
+    """The 108 cards (T1.1)."""
     return [*english_deck(), *english_deck(), *(Joker(n) for n in (1, 2, 1, 2))]
 
 

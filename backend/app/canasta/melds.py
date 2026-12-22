@@ -1,4 +1,4 @@
-"""Juegos and canastas (K6), and the two searches the table and the bots need: the cheapest
+"""Juegos and canastas (T6), and the two searches the table and the bots need: the cheapest
 way to open (`opening`) and the best way to put a whole hand down (`way_out`)."""
 
 from collections.abc import Iterable, Mapping, Sequence
@@ -15,15 +15,15 @@ from app.canasta.cards import (
     value,
 )
 
-MAX_WILDS = 3  # (K6.2)
-CANASTA = 7  # (K6.4)
-CLEAN_BONUS = 500  # (K10.2)
+MAX_WILDS = 3  # (T6.2)
+CANASTA = 7  # (T6.4)
+CLEAN_BONUS = 500  # (T10.2)
 DIRTY_BONUS = 300
 
 
 @dataclass
 class Meld:
-    """A side's juego of one number, whoever put it down (K6.3)."""
+    """A side's juego of one number, whoever put it down (T6.3)."""
 
     number: int
     cards: list[Card] = field(default_factory=list)
@@ -64,9 +64,9 @@ type Melds = Mapping[int, Meld]
 
 
 def refusal(lay: Lay, meld: Meld | None) -> str | None:
-    """Why `lay` can't go down on `meld` (None: a new juego), or None if it can (K6)."""
+    """Why `lay` can't go down on `meld` (None: a new juego), or None if it can (T6)."""
     if lay.number == THREE:
-        # (K8.5): whether the seat goes out with them is the hand's to say
+        # (T8.5): whether the seat goes out with them is the hand's to say
         if not all(is_black_three(c) for c in lay.cards):
             return "threes go down without comodines"
         return None if len(lay.cards) >= 3 else "a juego needs three cards"
@@ -92,9 +92,9 @@ def by_number(cards: Iterable[Card]) -> dict[int, list[Card]]:
 
 
 def opening(cards: Sequence[Card], minimum: int, top: Card | None = None) -> list[Lay] | None:
-    """The cheapest juegos from `cards` that reach `minimum` (K6.5, K6.6): as few comodines as
+    """The cheapest juegos from `cards` that reach `minimum` (T6.5, T6.6): as few comodines as
     can be, then as few cards. With `top` (the pozo's), one of them uses it with two natural
-    cards of the hand, and `top` counts but isn't in the `Lay` (K7.3, K7.5)."""
+    cards of the hand, and `top` counts but isn't in the `Lay` (T7.3, T7.5)."""
     groups = {n: held for n, held in by_number(cards).items() if len(held) >= 2}
     if top is not None and top.number not in groups:
         return None
@@ -140,7 +140,7 @@ class WayOut:
 
 def way_out(cards: Sequence[Card], melds: Melds, canastas: int, minimum: int) -> WayOut | None:
     """The best way to get rid of every card at once, leaving the side with `canastas` at
-    least (K8.1, K8.2); `minimum` is what it still has to open with (0: it opened). The best
+    least (T8.1, T8.2); `minimum` is what it still has to open with (0: it opened). The best
     is the one worth the most, so clean canastas stay clean when they can."""
     alone = [n for n, held in by_number(cards).items() if len(held) == 1 and n not in melds]
     if len(alone) > 1:
@@ -167,10 +167,10 @@ def _all_down(rest: list[Card], melds: Melds, canastas: int) -> tuple[list[Lay],
     """Every card of `rest` in juegos, and what the side's canastas are then worth."""
     threes = [c for c in rest if is_black_three(c)]
     if len(threes) in (1, 2):
-        return None  # (K8.5)
+        return None  # (T8.5)
     held = by_number(rest)
     if any(len(held[n]) < 2 and n not in melds for n in held):
-        return None  # (K6.2)
+        return None  # (T6.2)
     wilds = [c for c in rest if is_wild(c)]
     numbers = [n for n in NUMBERS if n in held or n in melds]
     # By comodines still to place and canastas so far: the best bonus and how many comodines
