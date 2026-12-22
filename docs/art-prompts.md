@@ -182,12 +182,12 @@ The mahjong tiles aren't made with the image model: `cd frontend && pnpm gen-mah
 
 ### 2.7 The English deck
 
-52 cards, two jokers and a back for poker and other games to come. No image model: `tools/art/english_deck.py` draws every card as vector shapes, on the Spanish deck's paper and frame, with its ink line, palette and faces.
+52 cards, two jokers and a back, for canasta and other games with this deck. No image model: `tools/art/english_deck.py` draws every card as vector shapes, on the Spanish deck's paper and frame, with its ink line, palette and faces.
 
 1. Change the drawing in the script and run `uv run tools/art/english_deck.py`. It rewrites `assets/cards/english/`: `<suit>s_<NN>.svg` for suit = `spade`, `heart`, `diamond`, `club` and NN = `01` (ace) … `13` (king), `joker-red.svg`, `joker-black.svg` and `back.svg`. It needs Liberation Serif Bold (`--font` says where) to outline the corner letters; the SVGs need no font.
 2. Run `cd frontend && pnpm import-art --partial`. It writes `frontend/static/cards/english/<n>-<suit>.webp`, `joker-{red,black}.webp` and `back.webp`. It re-encodes the other cards too: commit only the English ones.
 
-In the app, `$lib/englishCards.ts` has the deck and `EnglishCard.svelte` shows a card. The service worker leaves this deck out of what it caches at install, because no game uses it yet; the first offline game that does takes `/cards/english/` out of that list in `src/service-worker.ts`.
+In the app, `$lib/englishCards.ts` has the deck and `EnglishCard.svelte` shows a card. The service worker caches it with the rest of the art, so games with this deck play offline.
 
 What a change keeps:
 
