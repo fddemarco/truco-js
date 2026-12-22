@@ -5,9 +5,13 @@ or `ValueError` from the engine."""
 
 from typing import Any
 
+from app.canasta.game import Config as CanastaConfig
 from app.domino.game import Config as DominoConfig
 from app.escoba.game import Config as EscobaConfig
 from app.games import setup
+from app.games.canasta.schemas import CanastaCreate
+from app.games.canasta.session import CanastaSession
+from app.games.canasta.session import seats as canasta_seats
 from app.games.chancho.schemas import ChanchoCreate
 from app.games.chancho.session import ChanchoSession
 from app.games.chancho.session import config as chancho_config
@@ -42,6 +46,7 @@ type Create = (
     | DominoCreate
     | PalabrasCreate
     | GeneralaCreate
+    | CanastaCreate
 )
 
 
@@ -94,6 +99,14 @@ def table(game_id: str, body: Create) -> TableGame[Any]:
                 game_id,
                 generala_config(body),
                 generala_seats(body),
+                speed=body.speed,
+                assisted=body.assisted,
+            )
+        case CanastaCreate():
+            return CanastaSession(
+                game_id,
+                CanastaConfig(body.format, body.target),
+                canasta_seats(body),
                 speed=body.speed,
                 assisted=body.assisted,
             )

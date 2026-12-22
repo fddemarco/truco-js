@@ -9,6 +9,7 @@ from app.openapi import DESCRIPTION, DOCS_URL, OPENAPI_URL, REDOC_URL, TAGS
 from app.routers import (
     analytics,
     bots,
+    canasta,
     chancho,
     chinchon,
     domino,
@@ -64,6 +65,7 @@ def create_app() -> FastAPI:
         health,
         analytics,
         bots,
+        canasta,
         chancho,
         domino,
         chinchon,

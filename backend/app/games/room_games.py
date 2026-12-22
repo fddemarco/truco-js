@@ -6,10 +6,12 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from app.canasta.game import Config as CanastaConfig
 from app.domino.game import Config as DominoConfig
 from app.escoba.game import Config as EscobaConfig
 from app.escoba.game import EscobaFormat
 from app.games import create
+from app.games.canasta.schemas import CanastaCreate, CanastaOptions, CanastaSeatSetup
 from app.games.chancho.schemas import ChanchoCreate, ChanchoSeatSetup
 from app.games.chinchon.schemas import ChinchonCreate, ChinchonSeatSetup
 from app.games.domino.schemas import DominoCreate, DominoOptions, DominoSeatSetup
@@ -123,6 +125,15 @@ def _generala_body(options: GeneralaRoomOptions, sitters: Sequence[Sitter]) -> G
     return GeneralaCreate(**options.model_dump(exclude={"players"}), seats=seats)
 
 
+def _canasta_body(options: CanastaOptions, sitters: Sequence[Sitter]) -> CanastaCreate:
+    seats = []
+    for s in sitters:
+        if s.bot is not None and s.bot.kind == "client_bot":
+            raise GameError("canasta has no client-side bots")
+        seats.append(CanastaSeatSetup(**_card_seat(s, False)))
+    return CanastaCreate(**options.model_dump(), seats=seats)
+
+
 TRUCO = RoomGame(
     places=lambda o: PLAYERS.get(o.format, 6),
     teams=lambda o: True,
@@ -142,6 +153,11 @@ DOMINO = RoomGame(
 )
 PALABRAS = RoomGame(places=lambda o: o.players, teams=lambda o: False, body=_palabras_body)
 GENERALA = RoomGame(places=lambda o: o.players, teams=lambda o: False, body=_generala_body)
+CANASTA = RoomGame(
+    places=lambda o: CanastaConfig(o.format, o.target).players,
+    teams=lambda o: CanastaConfig(o.format, o.target).pairs,
+    body=_canasta_body,
+)
 
 
 def rules(options: RoomOptions) -> RoomGame:
@@ -158,6 +174,8 @@ def rules(options: RoomOptions) -> RoomGame:
             return PALABRAS
         case GeneralaRoomOptions():
             return GENERALA
+        case CanastaOptions():
+            return CANASTA
         case _:
             return TRUCO
 

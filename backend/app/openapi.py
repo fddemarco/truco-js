@@ -79,6 +79,12 @@ TAGS = [
         "Joining a seat and reading the table go through `games`, like every table game.",
     },
     {
+        "name": "canasta",
+        "description": "Canasta: create a partida and move (draw or take the pozo, put cards "
+        "down, throw one, cut). Joining a seat and reading the table go through `games`, like "
+        "every table game.",
+    },
+    {
         "name": "bots",
         "description": "The local bot presets a bot seat plays as (`bot_preset`).",
     },
