@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cards } from "$lib/learn/course";
+import { cards, type TablePractice } from "$lib/learn/course";
 import { courseProblems } from "$lib/learn/check";
 import { CHANCHO_COURSE } from "./course";
 import { collecting, deckSize, fourOf, goodPass, letterFor, lettersLeft } from "./rules";
@@ -42,7 +42,10 @@ describe("chancho va course", () => {
   });
 
   it("practises against three fácil bots with hints", () => {
-    const body = CHANCHO_COURSE.levels[0].practice.body({ name: "Ana", character: null });
+    const body = (CHANCHO_COURSE.levels[0].practice as TablePractice).body({
+      name: "Ana",
+      character: null,
+    });
     expect(body).toMatchObject({ assisted: true });
     expect(body.seats[0]).toMatchObject({ kind: "human", name: "Ana" });
     expect(body.seats.slice(1)).toEqual(Array(3).fill({ kind: "bot", level: "facil" }));

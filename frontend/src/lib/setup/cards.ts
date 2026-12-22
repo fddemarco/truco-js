@@ -6,7 +6,7 @@
 import type { RoomOptions } from "$lib/api/client";
 import { speedOf } from "$lib/animation";
 import type { BotCard, BotGroup } from "$lib/components/BotGrid.svelte";
-import type { GameId } from "$lib/games";
+import type { TableGameId } from "$lib/games";
 import { t, type MessageKey } from "$lib/i18n.svelte";
 import { profile } from "$lib/profile.svelte";
 import { parseChoice, type BotChoiceGroup } from "$lib/table/roster";
@@ -35,7 +35,7 @@ export interface CardOption<O> {
 }
 
 export interface CardGame<O extends RoomOptions> {
-  id: GameId & O["game"];
+  id: TableGameId & O["game"];
   name: string;
   path: string;
   /** The option that says how many play. */

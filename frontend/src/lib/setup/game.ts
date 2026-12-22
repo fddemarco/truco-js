@@ -7,7 +7,7 @@ import type { Component } from "svelte";
 import type { RoomBot, RoomOptions } from "$lib/api/client";
 import type { Character } from "$lib/avatar/avatar";
 import type { BotCard, BotGroup } from "$lib/components/BotGrid.svelte";
-import type { GameId } from "$lib/games";
+import type { TableGameId } from "$lib/games";
 
 export const PARTY_LEVELS = ["off", "suave", "normal", "caos"] as const;
 export type PartyLevel = (typeof PARTY_LEVELS)[number];
@@ -70,7 +70,7 @@ export interface LastTable<O> {
 }
 
 export interface SetupGame<O extends RoomOptions = RoomOptions> {
-  id: GameId;
+  id: TableGameId;
   /** As an invitation says it. */
   name: string;
   /** This player's last table, kept in this browser, or the game's usual one. */

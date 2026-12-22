@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cards } from "$lib/learn/course";
+import { cards, type TablePractice } from "$lib/learn/course";
 import { courseProblems } from "$lib/learn/check";
 import { ESCOBA_COURSE, handPoints } from "./course";
 import { better, captures, setenta, sum, sweepable, sweeps, value } from "./rules";
@@ -53,7 +53,10 @@ describe("escoba course", () => {
   });
 
   it("practises one on one against a fácil bot", () => {
-    const body = ESCOBA_COURSE.levels[0].practice.body({ name: "Ana", character: null });
+    const body = (ESCOBA_COURSE.levels[0].practice as TablePractice).body({
+      name: "Ana",
+      character: null,
+    });
     expect(body).toMatchObject({
       format: "mano_a_mano",
       assisted: true,
