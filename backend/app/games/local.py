@@ -45,6 +45,8 @@ from app.games.platform import (
     as_kind,
     now_ms,
 )
+from app.games.poker.schemas import PokerCreate, PokerPlay
+from app.games.poker.session import PokerSession
 from app.games.schemas import (
     ActRequest,
     BotMove,
@@ -69,6 +71,7 @@ _CREATES: dict[str, type[BaseModel]] = {
     "/api/domino": DominoCreate,
     "/api/palabras": PalabrasCreate,
     "/api/generala": GeneralaCreate,
+    "/api/poker": PokerCreate,
 }
 # The games whose move is one model and their session's `play(token, move)`.
 _PLAYS: dict[str, tuple[type[BaseModel], type[Any]]] = {
@@ -77,6 +80,7 @@ _PLAYS: dict[str, tuple[type[BaseModel], type[Any]]] = {
     "domino": (DominoPlay, DominoSession),
     "palabras": (PalabrasPlay, PalabrasSession),
     "generala": (GeneralaPlay, GeneralaSession),
+    "poker": (PokerPlay, PokerSession),
 }
 type Answer = tuple[int, Any]
 

@@ -17,11 +17,13 @@ from app.games.escoba.schemas import EscobaCreate, EscobaOptions, EscobaSeatSetu
 from app.games.generala.schemas import GeneralaCreate, GeneralaSeatSetup
 from app.games.palabras.schemas import PalabrasCreate, PalabrasSeatSetup
 from app.games.platform import GameError, TableGame
+from app.games.poker.schemas import PokerCreate, PokerSeatSetup
 from app.games.room_schemas import (
     ChanchoRoomOptions,
     ChinchonRoomOptions,
     GeneralaRoomOptions,
     PalabrasRoomOptions,
+    PokerRoomOptions,
     RoomBot,
     RoomOptions,
 )
@@ -123,6 +125,15 @@ def _generala_body(options: GeneralaRoomOptions, sitters: Sequence[Sitter]) -> G
     return GeneralaCreate(**options.model_dump(exclude={"players"}), seats=seats)
 
 
+def _poker_body(options: PokerRoomOptions, sitters: Sequence[Sitter]) -> PokerCreate:
+    seats = []
+    for s in sitters:
+        if s.bot is not None and s.bot.kind == "client_bot":
+            raise GameError("poker has no client-side bots")
+        seats.append(PokerSeatSetup(**_card_seat(s, False)))
+    return PokerCreate(**options.model_dump(exclude={"players"}), seats=seats)
+
+
 TRUCO = RoomGame(
     places=lambda o: PLAYERS.get(o.format, 6),
     teams=lambda o: True,
@@ -142,6 +153,7 @@ DOMINO = RoomGame(
 )
 PALABRAS = RoomGame(places=lambda o: o.players, teams=lambda o: False, body=_palabras_body)
 GENERALA = RoomGame(places=lambda o: o.players, teams=lambda o: False, body=_generala_body)
+POKER = RoomGame(places=lambda o: o.players, teams=lambda o: False, body=_poker_body)
 
 
 def rules(options: RoomOptions) -> RoomGame:
@@ -158,6 +170,8 @@ def rules(options: RoomOptions) -> RoomGame:
             return PALABRAS
         case GeneralaRoomOptions():
             return GENERALA
+        case PokerRoomOptions():
+            return POKER
         case _:
             return TRUCO
 

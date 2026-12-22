@@ -24,6 +24,7 @@ class GameKind(StrEnum):
     DOMINO = "domino"
     PALABRAS = "palabras"  # the word game
     GENERALA = "generala"
+    POKER = "poker"  # Texas hold'em
 
 
 GameSpeed = Literal["normal", "fast", "instant"]

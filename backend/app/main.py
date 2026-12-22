@@ -18,6 +18,7 @@ from app.routers import (
     health,
     logs,
     palabras,
+    poker,
     rooms,
     training,
 )
@@ -70,6 +71,7 @@ def create_app() -> FastAPI:
         escoba,
         games,
         generala,
+        poker,
         logs,
         palabras,
         rooms,

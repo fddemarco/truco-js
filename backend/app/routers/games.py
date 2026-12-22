@@ -13,6 +13,7 @@ from app.games.examples import ACT_EXAMPLES, CREATE_EXAMPLES, JOIN_EXAMPLES, SEN
 from app.games.generala.schemas import GeneralaView
 from app.games.palabras.schemas import PalabrasView
 from app.games.platform import Conflict, Forbidden, GameError, NotFound, TableGame, as_kind
+from app.games.poker.schemas import PokerView
 from app.games.room_schemas import RoomView
 from app.games.schemas import (
     ActRequest,
@@ -40,7 +41,14 @@ HostToken = Annotated[str, Header(alias="X-Host-Token")]
 SEAT = Path(ge=0, le=5)
 # The view of any game: its `game` says which.
 AnyView = (
-    GameView | EscobaView | ChinchonView | ChanchoView | DominoView | PalabrasView | GeneralaView
+    GameView
+    | EscobaView
+    | ChinchonView
+    | ChanchoView
+    | DominoView
+    | PalabrasView
+    | GeneralaView
+    | PokerView
 )
 
 
@@ -161,7 +169,8 @@ def game_view(
     """The table as the seat of `X-Seat-Token` sees it (none: a spectator), for any game:
     `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's
     `ChinchonView`, chancho va's `ChanchoView`, dominó's `DominoView`,
-    the word game's `PalabrasView`, generala's `GeneralaView`). With a token,
+    the word game's `PalabrasView`, generala's `GeneralaView`,
+    poker's `PokerView`). With a token,
     `my_cards` are the seat's cards and `actions` its legal moves right now, ready to send to
     `POST /{game_id}/act`. Before an online game starts, its room (`RoomView`, `room: true`).
     Clients poll this about every 2 s; the table deals the next

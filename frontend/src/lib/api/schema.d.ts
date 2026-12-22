@@ -345,7 +345,8 @@ export interface paths {
      * @description The table as the seat of `X-Seat-Token` sees it (none: a spectator), for any game:
      *     `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's
      *     `ChinchonView`, chancho va's `ChanchoView`, dominó's `DominoView`,
-     *     the word game's `PalabrasView`, generala's `GeneralaView`). With a token,
+     *     the word game's `PalabrasView`, generala's `GeneralaView`,
+     *     poker's `PokerView`). With a token,
      *     `my_cards` are the seat's cards and `actions` its legal moves right now, ready to send to
      *     `POST /{game_id}/act`. Before an online game starts, its room (`RoomView`, `room: true`).
      *     Clients poll this about every 2 s; the table deals the next
@@ -616,6 +617,51 @@ export interface paths {
      *     here.
      */
     post: operations["play_api_generala__game_id__play_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/poker": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Create a Texas hold'em game
+     * @description A new partida of no-limit Texas hold'em, a tournament with play chips: 2 to 6 seats
+     *     (bots with a `level`: `facil`, `normal`, `dificil`), the `stack` everyone starts with and
+     *     the hands between levels of blinds (`pace`). Human seats are taken with
+     *     `POST /api/games/{game_id}/join`; the partida starts once all of them are.
+     */
+    post: operations["new_game_api_poker_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/poker/{game_id}/play": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Fold, check, call, bet or raise
+     * @description `irse` folds, `pasar` checks, `igualar` calls and `apostar` bets or raises to `to` chips
+     *     in front of the seat, between the view's `options.min_to` and `options.max_to` (all-in) in
+     *     chips of 5. Another game's table is 404 here.
+     */
+    post: operations["play_api_poker__game_id__play_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -2585,7 +2631,8 @@ export interface components {
      * @description The game a table plays.
      * @enum {string}
      */
-    GameKind: "truco" | "escoba" | "chinchon" | "chancho" | "domino" | "palabras" | "generala";
+    GameKind:
+      "truco" | "escoba" | "chinchon" | "chancho" | "domino" | "palabras" | "generala" | "poker";
     /**
      * GameOptions
      * @description How a truco table plays, whoever sits at it.
@@ -3077,6 +3124,22 @@ export interface components {
       detail?: components["schemas"]["ValidationError"][];
     };
     /**
+     * HandKind
+     * @description From the lowest to the highest (H8).
+     * @enum {string}
+     */
+    HandKind:
+      | "carta_alta"
+      | "par"
+      | "doble_par"
+      | "pierna"
+      | "escalera"
+      | "color"
+      | "full"
+      | "poker"
+      | "escalera_color"
+      | "escalera_real";
+    /**
      * HandResultView
      * @description The last finished hand: who cut, whether it was a chinchón, everyone's hand.
      */
@@ -3130,6 +3193,15 @@ export interface components {
      * @enum {string}
      */
     Lengua: "es" | "en";
+    /**
+     * MadeHandView
+     * @description What a player's cards make with the board.
+     */
+    MadeHandView: {
+      kind: components["schemas"]["HandKind"];
+      /** Cards */
+      cards: components["schemas"]["CardModel-Output"][];
+    };
     /**
      * Marker
      * @description Badges worn over a bot's picture to tell bots apart (the frontend draws them:
@@ -3620,11 +3692,393 @@ export interface components {
       seat: number;
       card: components["schemas"]["CardModel-Output"];
     };
+    /** PokerCreate */
+    PokerCreate: {
+      /**
+       * Game
+       * @default poker
+       * @constant
+       */
+      game?: "poker";
+      /**
+       * Stack
+       * @default 1000
+       * @enum {integer}
+       */
+      stack?: 1000 | 2000 | 4000;
+      /**
+       * Pace
+       * @default 8
+       * @enum {integer}
+       */
+      pace?: 4 | 8 | 12;
+      /**
+       * Speed
+       * @default normal
+       * @enum {string}
+       */
+      speed?: "normal" | "fast" | "instant";
+      /**
+       * Assisted
+       * @default false
+       */
+      assisted?: boolean;
+      /** Seats */
+      seats: components["schemas"]["PokerSeatSetup"][];
+    };
+    /** PokerEventView */
+    PokerEventView: {
+      /** Seat */
+      seat: number | null;
+      /** Kind */
+      kind: string;
+      card: components["schemas"]["CardModel-Output"] | null;
+      /** Cards */
+      cards: components["schemas"]["CardModel-Output"][] | null;
+      /** Source */
+      source: string | null;
+      /** Number */
+      number: number | null;
+      /** Points */
+      points: number[] | null;
+      /** Upheld */
+      upheld: boolean | null;
+      /** Stakes */
+      stakes: number[] | null;
+      /** Tantos */
+      tantos: (number | null)[] | null;
+      /** Words */
+      words: string[] | null;
+      /** Hand Kind */
+      hand_kind: string | null;
+      /** Power */
+      power: string | null;
+      /** Target */
+      target: number | null;
+      /** Team */
+      team: number | null;
+      /**
+       * Amount
+       * @default 0
+       */
+      amount: number;
+      /**
+       * To
+       * @default 0
+       */
+      to: number;
+      /**
+       * All In
+       * @default false
+       */
+      all_in: boolean;
+      street: components["schemas"]["Street"] | null;
+    };
+    /** PokerHintView */
+    PokerHintView: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "irse" | "pasar" | "igualar" | "apostar";
+      /** To */
+      to: number | null;
+      /** Chance */
+      chance: number;
+    };
+    /**
+     * PokerLevel
+     * @enum {string}
+     */
+    PokerLevel: "facil" | "normal" | "dificil";
+    /**
+     * PokerOptionsView
+     * @description What the viewer may do now.
+     */
+    PokerOptionsView: {
+      /** Call */
+      call: number;
+      /** Min To */
+      min_to: number | null;
+      /** Max To */
+      max_to: number | null;
+    };
+    /**
+     * PokerPlay
+     * @description `irse` folds, `pasar` checks, `igualar` calls and `apostar` bets or raises to `to`: the
+     *     chips in front of the seat afterwards. The view's `options` says what is legal.
+     */
+    PokerPlay: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "irse" | "pasar" | "igualar" | "apostar";
+      /** To */
+      to?: number | null;
+      /** Since */
+      since?: number | null;
+    };
+    /** PokerRoomOptions */
+    PokerRoomOptions: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      game: "poker";
+      /**
+       * Stack
+       * @default 1000
+       * @enum {integer}
+       */
+      stack?: 1000 | 2000 | 4000;
+      /**
+       * Pace
+       * @default 8
+       * @enum {integer}
+       */
+      pace?: 4 | 8 | 12;
+      /**
+       * Speed
+       * @default normal
+       * @enum {string}
+       */
+      speed?: "normal" | "fast" | "instant";
+      /**
+       * Assisted
+       * @default false
+       */
+      assisted?: boolean;
+      /**
+       * Players
+       * @default 4
+       */
+      players?: number;
+    };
+    /** PokerSeatSetup */
+    PokerSeatSetup: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "human" | "bot";
+      /**
+       * Name
+       * @default
+       */
+      name?: string;
+      character?: components["schemas"]["Character"] | null;
+      /** @default normal */
+      level?: components["schemas"]["PokerLevel"];
+      marker?: components["schemas"]["Marker"] | null;
+    };
+    /** PokerSeatView */
+    PokerSeatView: {
+      /** Seat */
+      seat: number;
+      /** Name */
+      name: string;
+      character: components["schemas"]["Character"];
+      marker: components["schemas"]["Marker"] | null;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "human" | "bot";
+      /** Joined */
+      joined: boolean;
+      /** Online */
+      online: boolean;
+      /** Forfeit At */
+      forfeit_at: number | null;
+      /** Chips */
+      chips: number;
+      /**
+       * Bet
+       * @default 0
+       */
+      bet: number;
+      /**
+       * Dealt
+       * @default false
+       */
+      dealt: boolean;
+      /**
+       * Folded
+       * @default false
+       */
+      folded: boolean;
+      /**
+       * All In
+       * @default false
+       */
+      all_in: boolean;
+      /** Did */
+      did: string | null;
+      /**
+       * Cards
+       * @default []
+       */
+      cards: components["schemas"]["CardModel-Output"][];
+      made: components["schemas"]["MadeHandView"] | null;
+      /**
+       * Won
+       * @default 0
+       */
+      won: number;
+      /** Place */
+      place: number | null;
+    };
+    /**
+     * PokerStepView
+     * @description One move (a deal, a player's, the next cards, the showdown) and what it set off, with
+     *     the table right after it.
+     */
+    PokerStepView: {
+      /** Index */
+      index: number;
+      /** Seat */
+      seat: number | null;
+      /** Events */
+      events: components["schemas"]["PokerEventView"][];
+      view: components["schemas"]["PokerView"];
+    };
+    /**
+     * PokerView
+     * @description The poker table as one seat (or a spectator) sees it: nobody else's cards until they are
+     *     shown. `score` is the chips behind, by seat. Events: `reparto` (`seat` has the button),
+     *     `ciega`, `irse`, `pasar`, `igualar`, `apostar` and `subir` (`amount`, `to`, `all_in`),
+     *     `devolver` (what nobody matched), `calle` (`cards`, `street`), `mostrar` (`cards`), `pozo`
+     *     (`seat` takes `amount`), `afuera` (`seat` is out, `number` its place) and `resultado`
+     *     (`seat` won the partida).
+     */
+    PokerView: {
+      /** Id */
+      id: string;
+      /** @default poker */
+      game: components["schemas"]["GameKind"];
+      /** Version */
+      version: number;
+      /** Server Ms */
+      server_ms: number;
+      /** Started */
+      started: boolean;
+      /** Seats */
+      seats: components["schemas"]["PokerSeatView"][];
+      /** Score */
+      score: number[];
+      /** To Act */
+      to_act: number | null;
+      /**
+       * Can Deal
+       * @default false
+       */
+      can_deal: boolean;
+      /** Deal At */
+      deal_at: number | null;
+      /** Lobby Until */
+      lobby_until: number | null;
+      ended: components["schemas"]["EndView"] | null;
+      /**
+       * Events
+       * @default []
+       */
+      events: components["schemas"]["PokerEventView"][];
+      /** Me */
+      me: number | null;
+      /**
+       * Step
+       * @default -1
+       */
+      step: number;
+      /** Stack */
+      stack: number;
+      /** Pace */
+      pace: number;
+      /**
+       * Hand Number
+       * @default 0
+       */
+      hand_number: number;
+      /** Small */
+      small: number;
+      /** Big */
+      big: number;
+      /** Next Blinds */
+      next_blinds: number[];
+      /** Level Hands */
+      level_hands: number;
+      /** Button */
+      button: number | null;
+      /** Small Seat */
+      small_seat: number | null;
+      /** Big Seat */
+      big_seat: number | null;
+      street: components["schemas"]["Street"] | null;
+      /**
+       * Board
+       * @default []
+       */
+      board: components["schemas"]["CardModel-Output"][];
+      /**
+       * Pot
+       * @default 0
+       */
+      pot: number;
+      /**
+       * Pots
+       * @default []
+       */
+      pots: components["schemas"]["PotView"][];
+      /**
+       * Hand Over
+       * @default false
+       */
+      hand_over: boolean;
+      /**
+       * Showdown
+       * @default false
+       */
+      showdown: boolean;
+      /**
+       * My Cards
+       * @default []
+       */
+      my_cards: components["schemas"]["CardModel-Output"][];
+      my_hand: components["schemas"]["MadeHandView"] | null;
+      options: components["schemas"]["PokerOptionsView"] | null;
+      /**
+       * Assisted
+       * @default false
+       */
+      assisted: boolean;
+      hint: components["schemas"]["PokerHintView"] | null;
+      /** Winner */
+      winner: number | null;
+      /**
+       * Finished
+       * @default false
+       */
+      finished: boolean;
+      /**
+       * Steps
+       * @default []
+       */
+      steps: components["schemas"]["PokerStepView"][];
+      base: components["schemas"]["PokerView"] | null;
+    };
     /**
      * Policy
      * @enum {string}
      */
     Policy: "always" | "never" | "threshold";
+    /** PotView */
+    PotView: {
+      /** Amount */
+      amount: number;
+      /** Seats */
+      seats: number[];
+    };
     /** PowerUseView */
     PowerUseView: {
       /** Power */
@@ -3725,7 +4179,8 @@ export interface components {
         | components["schemas"]["ChanchoRoomOptions"]
         | components["schemas"]["DominoOptions"]
         | components["schemas"]["PalabrasRoomOptions"]
-        | components["schemas"]["GeneralaRoomOptions"];
+        | components["schemas"]["GeneralaRoomOptions"]
+        | components["schemas"]["PokerRoomOptions"];
     };
     /** RoomJoined */
     RoomJoined: {
@@ -3863,7 +4318,8 @@ export interface components {
         | components["schemas"]["ChanchoRoomOptions"]
         | components["schemas"]["DominoOptions"]
         | components["schemas"]["PalabrasRoomOptions"]
-        | components["schemas"]["GeneralaRoomOptions"];
+        | components["schemas"]["GeneralaRoomOptions"]
+        | components["schemas"]["PokerRoomOptions"];
     };
     /**
      * RoundResultView
@@ -4073,6 +4529,11 @@ export interface components {
       events: components["schemas"]["EventView"][];
       view: components["schemas"]["GameView"];
     };
+    /**
+     * Street
+     * @enum {string}
+     */
+    Street: "preflop" | "flop" | "turn" | "river";
     /**
      * TablePartyView
      * @description Escoba's and chinchón's Modo Fiesta as the table sees it: the deck stays face down
@@ -4886,6 +5347,7 @@ export interface operations {
             | components["schemas"]["DominoView"]
             | components["schemas"]["PalabrasView"]
             | components["schemas"]["GeneralaView"]
+            | components["schemas"]["PokerView"]
             | components["schemas"]["RoomView"];
         };
       };
@@ -5158,7 +5620,8 @@ export interface operations {
             | components["schemas"]["ChanchoView"]
             | components["schemas"]["DominoView"]
             | components["schemas"]["PalabrasView"]
-            | components["schemas"]["GeneralaView"];
+            | components["schemas"]["GeneralaView"]
+            | components["schemas"]["PokerView"];
         };
       };
       /** @description Validation Error */
@@ -5198,7 +5661,8 @@ export interface operations {
             | components["schemas"]["ChanchoView"]
             | components["schemas"]["DominoView"]
             | components["schemas"]["PalabrasView"]
-            | components["schemas"]["GeneralaView"];
+            | components["schemas"]["GeneralaView"]
+            | components["schemas"]["PokerView"];
         };
       };
       /** @description Not started, over already, or this player is out of it */
@@ -5276,7 +5740,8 @@ export interface operations {
             | components["schemas"]["ChanchoView"]
             | components["schemas"]["DominoView"]
             | components["schemas"]["PalabrasView"]
-            | components["schemas"]["GeneralaView"];
+            | components["schemas"]["GeneralaView"]
+            | components["schemas"]["PokerView"];
         };
       };
       /** @description Not started, or over already */
@@ -5368,6 +5833,97 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["GeneralaView"];
+        };
+      };
+      /** @description Not a legal move now */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  new_game_api_poker_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PokerCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GameCreated"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Too many requests, or this address has 3 games open */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Too many games running */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  play_api_poker__game_id__play_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Seat-Token": string;
+      };
+      path: {
+        game_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PokerPlay"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PokerView"];
         };
       };
       /** @description Not a legal move now */
@@ -5619,7 +6175,8 @@ export interface operations {
           | components["schemas"]["ChanchoRoomOptions"]
           | components["schemas"]["DominoOptions"]
           | components["schemas"]["PalabrasRoomOptions"]
-          | components["schemas"]["GeneralaRoomOptions"];
+          | components["schemas"]["GeneralaRoomOptions"]
+          | components["schemas"]["PokerRoomOptions"];
       };
     };
     responses: {
