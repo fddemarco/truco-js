@@ -110,8 +110,18 @@ const berths = () =>
     .getAllByRole("button")
     .map((b) => b.getAttribute("aria-label")!);
 
-beforeEach(() => vi.useFakeTimers());
-afterEach(() => vi.useRealTimers());
+beforeEach(() => {
+  vi.useFakeTimers();
+  // The same fleets in every run.
+  let seed = 7;
+  vi.spyOn(Math, "random").mockImplementation(
+    () => (seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31,
+  );
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 
 describe("placing the fleet", () => {
   it("starts with a fleet that can go as it is", async () => {
@@ -127,10 +137,12 @@ describe("placing the fleet", () => {
     const { onPlace } = table(placing());
     await key("5"); // the destroyer
     const before = berths();
-    // One of the four ways is always free, or over a ship.
-    for (const way of ["ArrowLeft", "ArrowUp", "ArrowRight"]) await key(way);
+    await key("ArrowLeft");
     expect(berths().slice(0, 4)).toEqual(before.slice(0, 4));
     expect(berths()[4]).not.toBe(before[4]);
+    await key("ArrowRight");
+    expect(berths()).toEqual(before);
+    await key("ArrowUp");
     await key("r");
     await key("Enter");
     const [ships] = onPlace.mock.calls[0];
@@ -171,7 +183,6 @@ describe("placing the fleet", () => {
     await fireEvent.click(button(/Listo/));
     const [[one]] = onPlace.mock.calls[0];
     expect(cellsOf(one)).toContain(cellNamed("D3"));
-    vi.restoreAllMocks();
   });
 
   it("waits for the rival, saying nothing of their ships (N2.6)", () => {

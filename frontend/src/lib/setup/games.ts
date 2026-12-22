@@ -2,6 +2,7 @@
 import type { TableGameId } from "$lib/games";
 import { CHANCHO } from "$lib/chancho/setup";
 import { CHINCHON } from "$lib/chinchon/setup";
+import { CONGA } from "$lib/conga/setup";
 import { DOMINO } from "$lib/domino/setup";
 import { ESCOBA } from "$lib/escoba/setup";
 import { GENERALA } from "$lib/generala/setup";
@@ -17,6 +18,7 @@ const GAMES: Record<TableGameId, AnyGame> = {
   truco: TRUCO,
   escoba: ESCOBA,
   chinchon: CHINCHON,
+  conga: CONGA,
   chancho: CHANCHO,
   domino: DOMINO,
   palabras: PALABRAS,

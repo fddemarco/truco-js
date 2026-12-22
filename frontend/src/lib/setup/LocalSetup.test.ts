@@ -192,6 +192,7 @@ describe("partida local of the other card games", () => {
       2,
       "heur-tuned-1",
     ],
+    ["conga", "/api/conga", { deck: 40, limit: 100, reenganche: true }, 2, null],
     ["chancho", "/api/chancho", { eliminacion: false }, 4, null],
     ["domino", "/api/domino", { format: "mano_a_mano", target: 100 }, 2, null],
     ["palabras", "/api/palabras", { lengua: "es" }, 2, null],

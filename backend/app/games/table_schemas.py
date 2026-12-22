@@ -20,6 +20,7 @@ class GameKind(StrEnum):
     TRUCO = "truco"
     ESCOBA = "escoba"  # escoba de 15
     CHINCHON = "chinchon"
+    CONGA = "conga"
     CHANCHO = "chancho"  # chancho va
     DOMINO = "domino"
     PALABRAS = "palabras"  # the word game
@@ -66,7 +67,7 @@ class EventView(BaseModel):
     kind: str
     card: CardModel | None = None
     cards: list[CardModel] | None = None  # escoba: the cards a play lifted, or a deal's table
-    source: str | None = None  # chinchón robar: mazo or pozo
+    source: str | None = None  # chinchón and conga robar: mazo or pozo
     number: int | None = None
     points: list[int] | None = None
     upheld: bool | None = None

@@ -38,6 +38,7 @@ class Any(Table):
             3,
             False,
         ),
+        ({"game": "conga", "players": 4, "deck": 48, "limit": 70, "reenganche": False}, 4, False),
         ({"game": "chancho", "players": 5, "eliminacion": True}, 5, False),
         ({"game": "domino", "format": "tres", "target": 50}, 3, False),
         ({"game": "domino", "format": "parejas"}, 4, True),

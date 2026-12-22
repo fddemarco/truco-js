@@ -7,11 +7,15 @@
   import type { TableView } from "$lib/table/types";
   import ChinchonTable from "./ChinchonTable.svelte";
   import { ChinchonSession } from "./session.svelte";
-  import { CHINCHON } from "./setup";
+  import { VARIANTS, type ChinchonGame } from "./variants";
 
-  // A chinchón table: the session keeps it fresh and plays the moves as beats; TableShell
+  // A chinchón or conga table: the session keeps it fresh and plays the moves as beats; TableShell
   // draws what every table game shares (lobby, seat switcher, hot-seat curtain).
-  let { gameId, onRoom }: { gameId: string; onRoom?: (next: TableView) => void } = $props();
+  let {
+    gameId,
+    game: played = "chinchon",
+    onRoom,
+  }: { gameId: string; game?: ChinchonGame; onRoom?: (next: TableView) => void } = $props();
 
   // svelte-ignore state_referenced_locally
   const game = new ChinchonSession(gameId, () => goto("/", { replaceState: true }));
@@ -28,7 +32,7 @@
   });
 </script>
 
-<TableShell {game} gameName={CHINCHON.name}>
+<TableShell {game} gameName={VARIANTS[played].name}>
   {#snippet table(view)}
     <ChinchonTable
       {view}

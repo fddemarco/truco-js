@@ -13,7 +13,5 @@ def test_the_browser_has_the_engines_ships() -> None:
     assert json.loads(SHARED.read_text()) == {
         "side": SIDE,
         "lengths": {kind.value: length for kind, length in LENGTH.items()},
-        "fleets": {
-            fleet.value: [kind.value for kind in kinds] for fleet, kinds in FLEETS.items()
-        },
+        "fleets": {fleet.value: [kind.value for kind in kinds] for fleet, kinds in FLEETS.items()},
     }

@@ -3,6 +3,7 @@
   import { t } from "$lib/i18n.svelte";
   import CardFace from "./Card.svelte";
   import { cardKey, type ChinchonView } from "./types";
+  import { variantOf } from "./variants";
   import NextGame from "$lib/table/NextGame.svelte";
 
   // Between hands: how everyone laid down (their juegos, what they added to others' juegos
@@ -14,6 +15,7 @@
   const cutter = $derived(result?.cutter ?? null);
   const name = (seat: number | null | undefined) =>
     seat !== null && seat !== undefined ? (view.seats[seat]?.name ?? "") : "";
+  const variant = $derived(variantOf(view));
   const mini = "w-7 sm:w-9";
 </script>
 
@@ -30,7 +32,7 @@
     {#if result}
       <p class="mb-2 text-center text-sm font-semibold text-amber-100/80">
         {#if result.chinchon}
-          <span class="text-amber-300">{t("chinchon.ev.chinchon", { name: name(cutter) })}</span>
+          <span class="text-amber-300">{t(variant.won, { name: name(cutter) })}</span>
         {:else if cutter !== null}
           {t("chinchon.hand.cutBy", { name: name(cutter) })}
         {:else}
@@ -61,7 +63,11 @@
             <div class="flex flex-wrap items-end gap-2">
               {#each s.melds as meld, i (i)}
                 <div class="flex gap-0.5 border-b-2 border-amber-300/70 pb-0.5">
-                  {#each meld as c (cardKey(c))}<CardFace card={c} class={mini} />{/each}
+                  {#each meld as c (cardKey(c))}<CardFace
+                      card={c}
+                      wild={variant.wild(c, view)}
+                      class={mini}
+                    />{/each}
                 </div>
               {/each}
               {#if s.laid_off.length}
@@ -69,14 +75,22 @@
                   <span class="mr-0.5 text-[0.65rem] text-amber-100/60"
                     >{t("chinchon.hand.laidOff")}</span
                   >
-                  {#each s.laid_off as c (cardKey(c))}<CardFace card={c} class={mini} />{/each}
+                  {#each s.laid_off as c (cardKey(c))}<CardFace
+                      card={c}
+                      wild={variant.wild(c, view)}
+                      class={mini}
+                    />{/each}
                 </div>
               {/if}
               {#if s.loose.length}
                 <div class="flex items-end gap-0.5 opacity-80">
                   <span class="mr-0.5 text-[0.65rem] text-rose-200">{t("chinchon.hand.loose")}</span
                   >
-                  {#each s.loose as c (cardKey(c))}<CardFace card={c} class={mini} />{/each}
+                  {#each s.loose as c (cardKey(c))}<CardFace
+                      card={c}
+                      wild={variant.wild(c, view)}
+                      class={mini}
+                    />{/each}
                 </div>
               {/if}
             </div>
