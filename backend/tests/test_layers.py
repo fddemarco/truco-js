@@ -42,6 +42,7 @@ LAYERS = [
     (("escoba",), ("app.cards", "app.party", "app.escoba"), False),
     (("chinchon",), ("app.cards", "app.party", "app.chinchon"), False),
     (("chancho",), ("app.cards", "app.chancho"), False),
+    (("domino",), ("app.domino",), False),
     # the platform: seats, tokens, steps, the deal timer and the shared views, for any game
     (("games", "characters"), (), False),
     (("games", "table_schemas"), ("app.games.characters", "app.party"), False),
@@ -92,6 +93,18 @@ LAYERS = [
             "app.cards",
             "app.chancho",
             "app.games.chancho",
+            "app.games.characters",
+            "app.games.table_schemas",
+            "app.games.platform",
+        ),
+        False,
+    ),
+    # dominó at the table: its rules on the platform, nothing of truco's
+    (
+        ("games", "domino"),
+        (
+            "app.domino",
+            "app.games.domino",
             "app.games.characters",
             "app.games.table_schemas",
             "app.games.platform",

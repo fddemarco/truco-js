@@ -8,14 +8,14 @@ import { cardSrc, type Suit } from "$lib/cards";
 import type { MessageKey } from "$lib/i18n.svelte";
 
 /** Games played at a table with other people or bots, set up with the shared screens. */
-export type TableGameId = "truco" | "escoba" | "chinchon" | "chancho";
+export type TableGameId = "truco" | "escoba" | "chinchon" | "chancho" | "domino";
 /** Games for one person, played entirely in the browser (docs/adr/0013). */
 export const SOLO_GAMES = ["mahjong", "solitario"] as const;
 export type SoloGameId = (typeof SOLO_GAMES)[number];
 export type GameId = TableGameId | SoloGameId;
 
 /** Kinds of game, as the hub groups them. Social and arcade games join later. */
-export type GameGroup = "cartas" | "solitarios";
+export type GameGroup = "cartas" | "mesa" | "solitarios";
 
 export interface GameEntry {
   id: GameId;
@@ -86,6 +86,15 @@ export const GAMES: readonly GameEntry[] = [
     ],
   },
   {
+    id: "domino",
+    name: "Dominó",
+    group: "mesa",
+    hint: "hub.domino",
+    href: "/domino",
+    players: [2, 4],
+    art: ["/domino/5-3.svg", "/domino/6-6.svg", "/domino/6-5.svg"],
+  },
+  {
     id: "solitario",
     name: "Solitario español",
     group: "solitarios",
@@ -112,6 +121,7 @@ export const GAMES: readonly GameEntry[] = [
 
 export const GROUPS: readonly { id: GameGroup; title: MessageKey }[] = [
   { id: "cartas", title: "hub.group.cartas" },
+  { id: "mesa", title: "hub.group.mesa" },
   { id: "solitarios", title: "hub.group.solitarios" },
 ];
 
