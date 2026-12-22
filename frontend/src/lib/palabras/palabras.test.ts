@@ -71,7 +71,10 @@ function table(view: PalabrasView, extra: { unknown?: string[] } = {}) {
   return { onPlay, onSwap, onPass };
 }
 const press = (...keys: string[]) =>
-  keys.reduce((all, key) => all.then(() => fireEvent.keyDown(window, { key })), tick());
+  keys.reduce<Promise<unknown>>(
+    (all, key) => all.then(() => fireEvent.keyDown(window, { key })),
+    tick(),
+  );
 const square = (row: number, col: number) =>
   document.querySelector<HTMLElement>(`[data-square="${row}-${col}"]`)!;
 const tile = (letter: string) =>
