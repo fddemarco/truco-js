@@ -15,12 +15,16 @@ class Card(SpanishCard):
 
 @dataclass(frozen=True)
 class Comodin:
-    """One of the two comodines (C1.1): `index` 1 or 2 tells them apart."""
+    """One of the two comodines (C1.1): `index` 1 or 2 tells them apart. Another game may
+    count it differently when loose (`worth`) or have one of the deck's cards as its comodín
+    (`face`: conga's as de oros)."""
 
     index: int
+    worth: int = COMODIN_POINTS
+    face: Card | None = None
 
     def __str__(self) -> str:
-        return f"comodín {self.index}"
+        return str(self.face) if self.face is not None else f"comodín {self.index}"
 
 
 type Piece = Card | Comodin
@@ -41,4 +45,4 @@ def deck(size: DeckSize) -> list[Piece]:
 
 def points(piece: Piece) -> int:
     """What a card left in hand adds up (C1.3)."""
-    return COMODIN_POINTS if isinstance(piece, Comodin) else piece.number
+    return piece.worth if isinstance(piece, Comodin) else piece.number

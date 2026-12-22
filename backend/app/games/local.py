@@ -26,6 +26,8 @@ from app.games.chancho.schemas import ChanchoCreate, ChanchoPlay
 from app.games.chancho.session import ChanchoSession
 from app.games.chinchon.schemas import ChinchonCreate, ChinchonPlay
 from app.games.chinchon.session import ChinchonSession
+from app.games.conga.schemas import CongaCreate
+from app.games.conga.session import CongaSession
 from app.games.create import Create, created, table
 from app.games.domino.schemas import DominoCreate, DominoPlay
 from app.games.domino.session import DominoSession
@@ -65,6 +67,7 @@ _CREATES: dict[str, type[BaseModel]] = {
     "/api/games": GameCreate,
     "/api/escoba": EscobaCreate,
     "/api/chinchon": ChinchonCreate,
+    "/api/conga": CongaCreate,
     "/api/chancho": ChanchoCreate,
     "/api/domino": DominoCreate,
     "/api/palabras": PalabrasCreate,
@@ -73,6 +76,7 @@ _CREATES: dict[str, type[BaseModel]] = {
 # The games whose move is one model and their session's `play(token, move)`.
 _PLAYS: dict[str, tuple[type[BaseModel], type[Any]]] = {
     "chinchon": (ChinchonPlay, ChinchonSession),
+    "conga": (ChinchonPlay, CongaSession),
     "chancho": (ChanchoPlay, ChanchoSession),
     "domino": (DominoPlay, DominoSession),
     "palabras": (PalabrasPlay, PalabrasSession),

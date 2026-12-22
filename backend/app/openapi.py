@@ -58,6 +58,11 @@ TAGS = [
         "seat and reading the table go through `games`, like every table game.",
     },
     {
+        "name": "conga",
+        "description": "Conga, chinchón's sibling: create a partida and move (draw, throw or "
+        "cut). Joining a seat and reading the table go through `games`, like every table game.",
+    },
+    {
         "name": "chancho",
         "description": "Chancho va: create a partida and move (pass a card or put the hand "
         "down). Joining a seat and reading the table go through `games`, like every table game.",

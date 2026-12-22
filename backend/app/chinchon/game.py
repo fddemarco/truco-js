@@ -9,7 +9,7 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, ClassVar, Literal
 
 from app.chinchon.cards import Comodin, DeckSize, Piece, deck, order
 from app.chinchon.melds import Arrangement, LaidDown, arrange, is_chinchon, lay_down
@@ -32,6 +32,8 @@ class ChinchonError(Exception):
 
 @dataclass(frozen=True)
 class Config:
+    limits: ClassVar[tuple[int, ...]] = LIMITS
+
     players: int = 4
     deck: DeckSize = 50  # (C1.1)
     limit: int = 100  # (C8.1)
@@ -43,12 +45,16 @@ class Config:
             raise ValueError(f"chinchón is played by {PLAYERS[0]} to {PLAYERS[-1]}")
         if self.deck not in (40, 48, 50):
             raise ValueError("the deck has 40, 48 or 50 cards")
-        if self.limit not in LIMITS:
-            raise ValueError(f"the limit is one of {LIMITS}")
+        if self.limit not in self.limits:
+            raise ValueError(f"the limit is one of {self.limits}")
 
     @property
     def numbers(self) -> tuple[int, ...]:
         return order(self.deck)
+
+    def cards(self) -> list[Piece]:
+        """The deck a hand is dealt from (C1.1)."""
+        return deck(self.deck)
 
 
 class Phase(StrEnum):
@@ -91,7 +97,8 @@ class Event:
 
 @dataclass
 class Hand:
-    """One hand, from the deal to the count (C3 to C7), among the seats still in."""
+    """One hand, from the deal to the count (C3 to C7), among the seats still in. Conga's
+    (`app/conga/game.py`) changes how it opens, who may cut and when cards are laid off."""
 
     config: Config
     seats: list[int]  # the seats still in the game, in order
@@ -113,13 +120,17 @@ class Hand:
     rules: list[ChinchonModifier] = field(default_factory=list)
 
     def __post_init__(self) -> None:
-        self.stock = deck(self.config.deck)
+        self.stock = self.config.cards()
         self.rng.shuffle(self.stock)
         self.hands = {s: [] for s in self.seats}
         seat = self.dealer
         for _ in range(HAND_SIZE * len(self.seats)):  # one at a time (C3.1)
             seat = self._after(seat)
             self.hands[seat].append(self.stock.pop())
+        self._open()
+
+    def _open(self) -> None:
+        """The first pozo, and the turn to the dealer's next (C3.1, C3.3)."""
         self.pozo = [self.stock.pop()]
         self.events.append(Event("reparto", self.dealer, card=self.pozo[-1]))
         self.to_act = self._after(self.dealer)
@@ -254,6 +265,10 @@ class Hand:
         self.laid[seat] = LaidDown([list(m) for m in laid.melds], [], list(laid.loose))
         self._close(seat)
 
+    def _lays_off(self) -> bool:
+        """Whether cards may be laid off on the others' juegos (C6.3)."""
+        return True
+
     def _close(self, cutter: int | None) -> None:
         """Everyone lays down, in order from the cutter's next (C6.3) or, with no cut, from
         the seat to draw (C7.4); then the count (C7)."""
@@ -265,7 +280,8 @@ class Hand:
         seat = start
         for _ in range(len(self.seats)):
             if seat != cutter:
-                self.laid[seat] = lay_down(self.hands[seat], table, numbers)
+                shared = table if self._lays_off() else []
+                self.laid[seat] = lay_down(self.hands[seat], shared, numbers)
             seat = self._after(seat)
         for s in self.seats:
             self.points[s] = self.laid[s].points
@@ -331,11 +347,14 @@ class Partida:
             self.dealer = self.seats_in[0]
         reveals = self.party.before_deal(self) if self.party is not None else []
         rules = self.party.rules() if self.party is not None else []
-        self.hand = Hand(self.config, self.seats_in, self.dealer, self.rng, rules=rules)
+        self.hand = self._new_hand(rules)
         self.hand.events[:0] = [
             Event("modificador", r.side, power=r.id, points=tuple(self.scores)) for r in reveals
         ]
         return self.hand
+
+    def _new_hand(self, rules: list[ChinchonModifier]) -> Hand:
+        return Hand(self.config, self.seats_in, self.dealer, self.rng, rules=rules)
 
     def close(self) -> None:
         """Add a finished hand's count: who is out, who rejoins, who won (C7 to C9)."""
