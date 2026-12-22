@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 from app.games.chancho.schemas import ChanchoOptions
 from app.games.characters import Character
 from app.games.chinchon.schemas import ChinchonOptions
+from app.games.domino.schemas import DominoOptions
 from app.games.escoba.schemas import EscobaOptions
 from app.games.schemas import GameOptions, SeatSetup
 from app.games.table_schemas import READ, TableSeatView, TableView
@@ -24,7 +25,7 @@ class ChanchoRoomOptions(ChanchoOptions):
 
 # What a room is set to: each game's own options, told apart by `game`.
 RoomOptions = Annotated[
-    GameOptions | EscobaOptions | ChinchonRoomOptions | ChanchoRoomOptions,
+    GameOptions | EscobaOptions | ChinchonRoomOptions | ChanchoRoomOptions | DominoOptions,
     Field(discriminator="game"),
 ]
 

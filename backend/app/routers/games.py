@@ -7,6 +7,7 @@ from fastapi import APIRouter, Body, Depends, Header, HTTPException, Path, Respo
 from app.games import create, registry, setup
 from app.games.chancho.schemas import ChanchoView
 from app.games.chinchon.schemas import ChinchonView
+from app.games.domino.schemas import DominoView
 from app.games.escoba.schemas import EscobaView
 from app.games.examples import ACT_EXAMPLES, CREATE_EXAMPLES, JOIN_EXAMPLES, SENA_EXAMPLES
 from app.games.platform import Conflict, Forbidden, GameError, NotFound, TableGame, as_kind
@@ -150,10 +151,11 @@ def game_view(
     x_seat_token: Annotated[str | None, Header(alias="X-Seat-Token")] = None,
     x_other_seats: Annotated[str | None, Header(alias="X-Other-Seats")] = None,
     if_none_match: Annotated[str | None, Header(alias="If-None-Match")] = None,
-) -> GameView | EscobaView | ChinchonView | ChanchoView | RoomView:
+) -> GameView | EscobaView | ChinchonView | ChanchoView | DominoView | RoomView:
     """The table as the seat of `X-Seat-Token` sees it (none: a spectator), for any game:
     `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's
-    `ChinchonView`, chancho va's `ChanchoView`). With a token,
+    `ChinchonView`, chancho va's `ChanchoView`,
+    dominó's `DominoView`). With a token,
     `my_cards` are the seat's cards and `actions` its legal moves right now, ready to send to
     `POST /{game_id}/act`. Before an online game starts, its room (`RoomView`, `room: true`).
     Clients poll this about every 2 s; the table deals the next
@@ -265,7 +267,7 @@ def bot_act(game_id: str, body: BotMove, token: SeatToken) -> BotState:
 @router.post("/{game_id}/seats/{seat}/reset", summary="Free a seat (host only)")
 def reset_seat(
     game_id: str, host_token: HostToken, seat: Annotated[int, SEAT]
-) -> GameView | EscobaView | ChinchonView | ChanchoView:
+) -> GameView | EscobaView | ChinchonView | ChanchoView | DominoView:
     """The host frees a human seat whose player lost their token; it can be joined again."""
     return run_game(game_id, lambda game: game.reset_seat(host_token, seat))
 
@@ -275,7 +277,9 @@ def reset_seat(
     summary="Give the game up",
     responses={400: {"description": "Not started, over already, or this player is out of it"}},
 )
-def forfeit(game_id: str, token: SeatToken) -> GameView | EscobaView | ChinchonView | ChanchoView:
+def forfeit(
+    game_id: str, token: SeatToken
+) -> GameView | EscobaView | ChinchonView | ChanchoView | DominoView:
     """The seat's player gives up: the game ends for everyone, and their side loses. The
     view's `ended` says who and which seats win (none when several sides were still playing)."""
     return run_game(game_id, lambda game: game.forfeit(token))
@@ -296,6 +300,6 @@ def leave(game_id: str, token: SeatToken) -> None:
 )
 def end_game(
     game_id: str, host_token: HostToken
-) -> GameView | EscobaView | ChinchonView | ChanchoView:
+) -> GameView | EscobaView | ChinchonView | ChanchoView | DominoView:
     """The host ends a running game for everyone, with no winner."""
     return run_game(game_id, lambda game: game.end(host_token))

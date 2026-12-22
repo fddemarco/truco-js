@@ -21,6 +21,7 @@ class GameKind(StrEnum):
     ESCOBA = "escoba"  # escoba de 15
     CHINCHON = "chinchon"
     CHANCHO = "chancho"  # chancho va
+    DOMINO = "domino"
 
 
 GameSpeed = Literal["normal", "fast", "instant"]

@@ -63,6 +63,11 @@ TAGS = [
         "down). Joining a seat and reading the table go through `games`, like every table game.",
     },
     {
+        "name": "domino",
+        "description": "Dominó: create a partida and move (play a tile or draw one). Joining a "
+        "seat and reading the table go through `games`, like every table game.",
+    },
+    {
         "name": "bots",
         "description": "The local bot presets a bot seat plays as (`bot_preset`).",
     },
