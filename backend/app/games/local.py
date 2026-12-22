@@ -22,6 +22,8 @@ from pydantic import BaseModel, TypeAdapter, ValidationError
 
 from app.bots.settings import PRESETS, BotPreset
 from app.games import setup
+from app.games.casita.schemas import CasitaCreate, CasitaPlay
+from app.games.casita.session import CasitaSession
 from app.games.chancho.schemas import ChanchoCreate, ChanchoPlay
 from app.games.chancho.session import ChanchoSession
 from app.games.chinchon.schemas import ChinchonCreate, ChinchonPlay
@@ -66,6 +68,7 @@ _CREATES: dict[str, type[BaseModel]] = {
     "/api/escoba": EscobaCreate,
     "/api/chinchon": ChinchonCreate,
     "/api/chancho": ChanchoCreate,
+    "/api/casita": CasitaCreate,
     "/api/domino": DominoCreate,
     "/api/palabras": PalabrasCreate,
     "/api/generala": GeneralaCreate,
@@ -74,6 +77,7 @@ _CREATES: dict[str, type[BaseModel]] = {
 _PLAYS: dict[str, tuple[type[BaseModel], type[Any]]] = {
     "chinchon": (ChinchonPlay, ChinchonSession),
     "chancho": (ChanchoPlay, ChanchoSession),
+    "casita": (CasitaPlay, CasitaSession),
     "domino": (DominoPlay, DominoSession),
     "palabras": (PalabrasPlay, PalabrasSession),
     "generala": (GeneralaPlay, GeneralaSession),

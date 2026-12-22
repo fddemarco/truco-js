@@ -42,6 +42,7 @@ LAYERS = [
     (("escoba",), ("app.cards", "app.party", "app.escoba"), False),
     (("chinchon",), ("app.cards", "app.party", "app.chinchon"), False),
     (("chancho",), ("app.cards", "app.chancho"), False),
+    (("casita",), ("app.cards", "app.casita"), False),
     (("domino",), ("app.domino",), False),
     (("palabras",), ("app.palabras",), False),
     (("generala",), ("app.generala",), False),
@@ -95,6 +96,19 @@ LAYERS = [
             "app.cards",
             "app.chancho",
             "app.games.chancho",
+            "app.games.characters",
+            "app.games.table_schemas",
+            "app.games.platform",
+        ),
+        False,
+    ),
+    # casita robada at the table: its rules on the platform, nothing of truco's
+    (
+        ("games", "casita"),
+        (
+            "app.cards",
+            "app.casita",
+            "app.games.casita",
             "app.games.characters",
             "app.games.table_schemas",
             "app.games.platform",

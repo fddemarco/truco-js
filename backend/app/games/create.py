@@ -8,6 +8,10 @@ from typing import Any
 from app.domino.game import Config as DominoConfig
 from app.escoba.game import Config as EscobaConfig
 from app.games import setup
+from app.games.casita.schemas import CasitaCreate
+from app.games.casita.session import CasitaSession
+from app.games.casita.session import config as casita_config
+from app.games.casita.session import seats as casita_seats
 from app.games.chancho.schemas import ChanchoCreate
 from app.games.chancho.session import ChanchoSession
 from app.games.chancho.session import config as chancho_config
@@ -39,6 +43,7 @@ type Create = (
     | EscobaCreate
     | ChinchonCreate
     | ChanchoCreate
+    | CasitaCreate
     | DominoCreate
     | PalabrasCreate
     | GeneralaCreate
@@ -70,6 +75,14 @@ def table(game_id: str, body: Create) -> TableGame[Any]:
                 game_id,
                 chancho_config(body),
                 chancho_seats(body),
+                speed=body.speed,
+                assisted=body.assisted,
+            )
+        case CasitaCreate():
+            return CasitaSession(
+                game_id,
+                casita_config(body),
+                casita_seats(body),
                 speed=body.speed,
                 assisted=body.assisted,
             )

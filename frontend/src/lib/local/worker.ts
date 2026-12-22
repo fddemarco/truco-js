@@ -30,6 +30,8 @@ const SOURCES = import.meta.glob(
     "../../../../backend/app/games/chinchon/*.py",
     "../../../../backend/app/chancho/*.py",
     "../../../../backend/app/games/chancho/*.py",
+    "../../../../backend/app/casita/*.py",
+    "../../../../backend/app/games/casita/*.py",
     "../../../../backend/app/domino/*.py",
     "../../../../backend/app/games/domino/*.py",
     "../../../../backend/app/palabras/*.py",

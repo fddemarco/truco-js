@@ -39,6 +39,7 @@ class Any(Table):
             False,
         ),
         ({"game": "chancho", "players": 5, "eliminacion": True}, 5, False),
+        ({"game": "casita", "players": 3, "target": 2}, 3, False),
         ({"game": "domino", "format": "tres", "target": 50}, 3, False),
         ({"game": "domino", "format": "parejas"}, 4, True),
         ({"game": "palabras", "players": 3, "lengua": "en", "assisted": True}, 3, False),
@@ -105,7 +106,7 @@ def test_browser_bots_sit_where_the_game_has_them(client):
     chancho = Any(client, game="chancho", players=3)
     chancho.ask("PUT", "bots", {"bots": [{**bot, "place": 1}]}, status=400)
     chancho.ask("PUT", "bots", {"bots": [{"kind": "client_bot", "place": 1}]}, status=400)
-    for game in ("domino", "generala"):
+    for game in ("casita", "domino", "generala"):
         other = Any(client, game=game)
         other.ask("PUT", "bots", {"bots": [{**bot, "place": 1}]}, status=400)
 

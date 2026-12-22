@@ -13,8 +13,14 @@ describe("isPlayPath", () => {
 describe("the games catalogue", () => {
   it("opens every card game in its own section", () => {
     const cards = gamesIn("cartas");
-    expect(cards.map((g) => g.id)).toEqual(["truco", "escoba", "chinchon", "chancho"]);
-    expect(cards.map((g) => g.href)).toEqual(["/truco", "/escoba", "/chinchon", "/chancho"]);
+    expect(cards.map((g) => g.id)).toEqual(["truco", "escoba", "chinchon", "chancho", "casita"]);
+    expect(cards.map((g) => g.href)).toEqual([
+      "/truco",
+      "/escoba",
+      "/chinchon",
+      "/chancho",
+      "/casita",
+    ]);
   });
 
   it("puts every game in a group the hub shows", () => {

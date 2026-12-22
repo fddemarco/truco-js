@@ -59,6 +59,52 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/casita": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Create a casita robada game
+     * @description A new casita robada partida: 2 to 4 seats (bots with a `level`: `facil`, `normal`,
+     *     `dificil`) and the `target`, the hands someone has to win (1, 2 or 3). Human seats are
+     *     taken with `POST /api/games/{game_id}/join`; the partida starts once all of them are.
+     */
+    post: operations["new_game_api_casita_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/casita/{game_id}/play": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Play a card
+     * @description Play `card` from your hand to take the table's cards of its number (`levantar`), a
+     *     casita that shows its number (`robar`, with the `target` seat), to put it on your own
+     *     casita (`agregar`) or, only when none of your cards can do any of that, to leave it on the
+     *     table (`tirar`). The view's `moves` are the legal ones. Answers with the table after the
+     *     move and the bots after it. Another game's table is 404 here.
+     */
+    post: operations["play_api_casita__game_id__play_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/chancho": {
     parameters: {
       query?: never;
@@ -344,7 +390,7 @@ export interface paths {
      * The table (poll this)
      * @description The table as the seat of `X-Seat-Token` sees it (none: a spectator), for any game:
      *     `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's
-     *     `ChinchonView`, chancho va's `ChanchoView`, dominó's `DominoView`,
+     *     `ChinchonView`, chancho va's `ChanchoView`, casita robada's `CasitaView`, dominó's `DominoView`,
      *     the word game's `PalabrasView`, generala's `GeneralaView`). With a token,
      *     `my_cards` are the seat's cards and `actions` its legal moves right now, ready to send to
      *     `POST /{game_id}/act`. Before an online game starts, its room (`RoomView`, `room: true`).
@@ -1175,6 +1221,262 @@ export interface components {
      * @enum {string}
      */
     CardOrder: "strongest_first" | "weakest_first" | "cheapest_winner" | "random";
+    /** CasitaCardIn */
+    CasitaCardIn: {
+      /** Number */
+      number: number;
+      /**
+       * Suit
+       * @enum {string}
+       */
+      suit: "espada" | "basto" | "oro" | "copa";
+    };
+    /** CasitaCreate */
+    CasitaCreate: {
+      /**
+       * Game
+       * @default casita
+       * @constant
+       */
+      game?: "casita";
+      /**
+       * Target
+       * @default 1
+       * @enum {integer}
+       */
+      target?: 1 | 2 | 3;
+      /**
+       * Speed
+       * @default normal
+       * @enum {string}
+       */
+      speed?: "normal" | "fast" | "instant";
+      /**
+       * Assisted
+       * @default false
+       */
+      assisted?: boolean;
+      /** Seats */
+      seats: components["schemas"]["CasitaSeatSetup"][];
+    };
+    /**
+     * CasitaLevel
+     * @enum {string}
+     */
+    CasitaLevel: "facil" | "normal" | "dificil";
+    /** CasitaMoveView */
+    CasitaMoveView: {
+      kind: components["schemas"]["MoveKind"];
+      card: components["schemas"]["CardModel-Output"];
+      /** Target */
+      target: number | null;
+    };
+    /**
+     * CasitaPlay
+     * @description Play `card`: `levantar` takes the table's cards of its number, `robar` the casita of
+     *     the seat `target`, `agregar` puts it on your own casita and `tirar` leaves it on the
+     *     table. The legal moves are the view's `moves`.
+     */
+    CasitaPlay: {
+      kind: components["schemas"]["MoveKind"];
+      card: components["schemas"]["CasitaCardIn"];
+      /** Target */
+      target?: number | null;
+      /** Since */
+      since?: number | null;
+    };
+    /**
+     * CasitaResultView
+     * @description How the last hand ended.
+     */
+    CasitaResultView: {
+      /** Cards */
+      cards: number[];
+      /** Winner */
+      winner: number | null;
+    };
+    /** CasitaRoomOptions */
+    CasitaRoomOptions: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      game: "casita";
+      /**
+       * Target
+       * @default 1
+       * @enum {integer}
+       */
+      target?: 1 | 2 | 3;
+      /**
+       * Speed
+       * @default normal
+       * @enum {string}
+       */
+      speed?: "normal" | "fast" | "instant";
+      /**
+       * Assisted
+       * @default false
+       */
+      assisted?: boolean;
+      /**
+       * Players
+       * @default 2
+       */
+      players?: number;
+    };
+    /** CasitaSeatSetup */
+    CasitaSeatSetup: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "human" | "bot";
+      /**
+       * Name
+       * @default
+       */
+      name?: string;
+      character?: components["schemas"]["Character"] | null;
+      /** @default normal */
+      level?: components["schemas"]["CasitaLevel"];
+      marker?: components["schemas"]["Marker"] | null;
+    };
+    /** CasitaSeatView */
+    CasitaSeatView: {
+      /** Seat */
+      seat: number;
+      /** Name */
+      name: string;
+      character: components["schemas"]["Character"];
+      marker: components["schemas"]["Marker"] | null;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "human" | "bot";
+      /** Joined */
+      joined: boolean;
+      /** Online */
+      online: boolean;
+      /** Forfeit At */
+      forfeit_at: number | null;
+      /** Cards */
+      cards: number;
+      /** Casita */
+      casita: number;
+      top: components["schemas"]["CardModel-Output"] | null;
+    };
+    /**
+     * CasitaStepView
+     * @description One move (a play or a deal) and what it set off, with the table right after it.
+     */
+    CasitaStepView: {
+      /** Index */
+      index: number;
+      /** Seat */
+      seat: number | null;
+      /** Events */
+      events: components["schemas"]["EventView"][];
+      view: components["schemas"]["CasitaView"];
+    };
+    /**
+     * CasitaView
+     * @description The casita robada table as one seat (or a spectator) sees it. `score` is the hands each
+     *     seat has won. Events: `reparto` (`seat` the dealer, `cards` the table's first four),
+     *     `levantar` (`card` played, `cards` taken), `robar` (the casita of `target`, `number`
+     *     cards), `agregar`, `tirar`, `resto` (the last taker got `cards`), `fin_mano` (`points`:
+     *     each casita's cards, `team`: the seat that won the hand, if any) and `resultado`
+     *     (`points`: the final score, `team` the winner).
+     */
+    CasitaView: {
+      /** Id */
+      id: string;
+      /** @default casita */
+      game: components["schemas"]["GameKind"];
+      /** Version */
+      version: number;
+      /** Server Ms */
+      server_ms: number;
+      /** Started */
+      started: boolean;
+      /** Seats */
+      seats: components["schemas"]["CasitaSeatView"][];
+      /** Score */
+      score: number[];
+      /** To Act */
+      to_act: number | null;
+      /**
+       * Can Deal
+       * @default false
+       */
+      can_deal: boolean;
+      /** Deal At */
+      deal_at: number | null;
+      /** Lobby Until */
+      lobby_until: number | null;
+      ended: components["schemas"]["EndView"] | null;
+      /**
+       * Events
+       * @default []
+       */
+      events: components["schemas"]["EventView"][];
+      /** Me */
+      me: number | null;
+      /**
+       * Step
+       * @default -1
+       */
+      step: number;
+      /** Target */
+      target: number;
+      /** Hand Number */
+      hand_number: number;
+      /** Dealer */
+      dealer: number | null;
+      /**
+       * Table
+       * @default []
+       */
+      table: components["schemas"]["CardModel-Output"][];
+      /**
+       * My Cards
+       * @default []
+       */
+      my_cards: components["schemas"]["CardModel-Output"][];
+      /**
+       * Stock
+       * @default 0
+       */
+      stock: number;
+      /** Last Taker */
+      last_taker: number | null;
+      /**
+       * Moves
+       * @default []
+       */
+      moves: components["schemas"]["CasitaMoveView"][];
+      /**
+       * Assisted
+       * @default false
+       */
+      assisted: boolean;
+      hint: components["schemas"]["CasitaMoveView"] | null;
+      last_hand: components["schemas"]["CasitaResultView"] | null;
+      /** Winner */
+      winner: number | null;
+      /**
+       * Finished
+       * @default false
+       */
+      finished: boolean;
+      /**
+       * Steps
+       * @default []
+       */
+      steps: components["schemas"]["CasitaStepView"][];
+      base: components["schemas"]["CasitaView"] | null;
+    };
     /**
      * ChainInfo
      * @description A canto chain that can be configured, with the reglamento's points.
@@ -2585,7 +2887,8 @@ export interface components {
      * @description The game a table plays.
      * @enum {string}
      */
-    GameKind: "truco" | "escoba" | "chinchon" | "chancho" | "domino" | "palabras" | "generala";
+    GameKind:
+      "truco" | "escoba" | "chinchon" | "chancho" | "casita" | "domino" | "palabras" | "generala";
     /**
      * GameOptions
      * @description How a truco table plays, whoever sits at it.
@@ -3203,6 +3506,12 @@ export interface components {
       /** Manos */
       manos: number | null;
     };
+    /**
+     * MoveKind
+     * @description What a card does (R4).
+     * @enum {string}
+     */
+    MoveKind: "levantar" | "robar" | "agregar" | "tirar";
     /** PalabrasCreate */
     PalabrasCreate: {
       /**
@@ -3723,6 +4032,7 @@ export interface components {
         | components["schemas"]["EscobaOptions"]
         | components["schemas"]["ChinchonRoomOptions"]
         | components["schemas"]["ChanchoRoomOptions"]
+        | components["schemas"]["CasitaRoomOptions"]
         | components["schemas"]["DominoOptions"]
         | components["schemas"]["PalabrasRoomOptions"]
         | components["schemas"]["GeneralaRoomOptions"];
@@ -3861,6 +4171,7 @@ export interface components {
         | components["schemas"]["EscobaOptions"]
         | components["schemas"]["ChinchonRoomOptions"]
         | components["schemas"]["ChanchoRoomOptions"]
+        | components["schemas"]["CasitaRoomOptions"]
         | components["schemas"]["DominoOptions"]
         | components["schemas"]["PalabrasRoomOptions"]
         | components["schemas"]["GeneralaRoomOptions"];
@@ -4364,6 +4675,97 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["BotPreset"][];
+        };
+      };
+    };
+  };
+  new_game_api_casita_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CasitaCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GameCreated"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Too many requests, or this address has 3 games open */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Too many games running */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  play_api_casita__game_id__play_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Seat-Token": string;
+      };
+      path: {
+        game_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CasitaPlay"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CasitaView"];
+        };
+      };
+      /** @description Not your turn, or not a legal move */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };
@@ -4883,6 +5285,7 @@ export interface operations {
             | components["schemas"]["EscobaView"]
             | components["schemas"]["ChinchonView"]
             | components["schemas"]["ChanchoView"]
+            | components["schemas"]["CasitaView"]
             | components["schemas"]["DominoView"]
             | components["schemas"]["PalabrasView"]
             | components["schemas"]["GeneralaView"]
@@ -5156,6 +5559,7 @@ export interface operations {
             | components["schemas"]["EscobaView"]
             | components["schemas"]["ChinchonView"]
             | components["schemas"]["ChanchoView"]
+            | components["schemas"]["CasitaView"]
             | components["schemas"]["DominoView"]
             | components["schemas"]["PalabrasView"]
             | components["schemas"]["GeneralaView"];
@@ -5196,6 +5600,7 @@ export interface operations {
             | components["schemas"]["EscobaView"]
             | components["schemas"]["ChinchonView"]
             | components["schemas"]["ChanchoView"]
+            | components["schemas"]["CasitaView"]
             | components["schemas"]["DominoView"]
             | components["schemas"]["PalabrasView"]
             | components["schemas"]["GeneralaView"];
@@ -5274,6 +5679,7 @@ export interface operations {
             | components["schemas"]["EscobaView"]
             | components["schemas"]["ChinchonView"]
             | components["schemas"]["ChanchoView"]
+            | components["schemas"]["CasitaView"]
             | components["schemas"]["DominoView"]
             | components["schemas"]["PalabrasView"]
             | components["schemas"]["GeneralaView"];
@@ -5617,6 +6023,7 @@ export interface operations {
           | components["schemas"]["EscobaOptions"]
           | components["schemas"]["ChinchonRoomOptions"]
           | components["schemas"]["ChanchoRoomOptions"]
+          | components["schemas"]["CasitaRoomOptions"]
           | components["schemas"]["DominoOptions"]
           | components["schemas"]["PalabrasRoomOptions"]
           | components["schemas"]["GeneralaRoomOptions"];

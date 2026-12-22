@@ -63,6 +63,11 @@ TAGS = [
         "down). Joining a seat and reading the table go through `games`, like every table game.",
     },
     {
+        "name": "casita",
+        "description": "Casita robada: create a partida and play a card. Joining a seat and "
+        "reading the table go through `games`, like every table game.",
+    },
+    {
         "name": "domino",
         "description": "Dominó: create a partida and move (play a tile or draw one). Joining a "
         "seat and reading the table go through `games`, like every table game.",

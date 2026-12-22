@@ -193,6 +193,7 @@ describe("partida local of the other card games", () => {
       "heur-tuned-1",
     ],
     ["chancho", "/api/chancho", { eliminacion: false }, 4, null],
+    ["casita", "/api/casita", { target: 1 }, 2, null],
     ["domino", "/api/domino", { format: "mano_a_mano", target: 100 }, 2, null],
     ["palabras", "/api/palabras", { lengua: "es" }, 2, null],
     ["generala", "/api/generala", { doble: true }, 2, null],
