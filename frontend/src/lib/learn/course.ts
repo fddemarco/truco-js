@@ -5,6 +5,7 @@
  * checks that exactly one option is right), and the kit plays them (`LessonPlayer`, `Course`).
  * Truco's learning tree (`$lib/tutorial`) is older and richer; it stays its own.
  */
+import type { Component } from "svelte";
 import type { Character } from "$lib/avatar/avatar";
 import { cardName, type Suit } from "$lib/cards";
 import type { Locale } from "$lib/i18n.svelte";
@@ -43,23 +44,39 @@ export interface CardRow {
   cards: Card[];
 }
 
+/** Anything a game draws in its lessons besides cards (tiles, a small board): its component. */
+export interface Figure {
+  component: Component<any>;
+  props: Record<string, unknown>;
+}
+
+/** An answer: words, cards or the game's own figure (`text` then names it). */
 export interface Option {
   text?: Text;
   cards?: Card[];
+  figure?: Figure;
 }
 
 export type Step =
-  | { kind: "info"; title: Text; body: Text; rows?: CardRow[] }
+  | { kind: "info"; title: Text; body: Text; rows?: CardRow[]; figure?: Figure }
   | {
       kind: "choice";
       prompt: Text;
       rows?: CardRow[];
+      figure?: Figure;
       options: Option[];
       /** The right option's index. */
       answer: number;
       explain: Text;
     }
-  | { kind: "number"; prompt: Text; rows?: CardRow[]; answer: number; explain: Text };
+  | {
+      kind: "number";
+      prompt: Text;
+      rows?: CardRow[];
+      figure?: Figure;
+      answer: number;
+      explain: Text;
+    };
 
 /** A seat of a practice table: the learner (`human`) or a bot. */
 export interface PracticeSeat {
@@ -70,10 +87,17 @@ export interface PracticeSeat {
  * A game against bots to try a level out: the game's create route and its body for the
  * learner's name and character (one `human` seat, the rest bots), played on this device.
  */
-export interface Practice {
+export interface TablePractice {
   path: string;
   body: (me: { name: string; character: Character | null }) => { seats: PracticeSeat[] };
 }
+
+/** A one-player game's practice: the page that starts it. */
+export interface SoloPractice {
+  href: string;
+}
+
+export type Practice = TablePractice | SoloPractice;
 
 export interface Level {
   id: string;

@@ -7,10 +7,15 @@
 import { cardSrc, type Suit } from "$lib/cards";
 import type { MessageKey } from "$lib/i18n.svelte";
 
-export type GameId = "truco" | "escoba" | "chinchon" | "chancho";
+/** Games played at a table with other people or bots, set up with the shared screens. */
+export type TableGameId = "truco" | "escoba" | "chinchon" | "chancho";
+/** Games for one person, played entirely in the browser (docs/adr/0013). */
+export const SOLO_GAMES = ["mahjong", "solitario"] as const;
+export type SoloGameId = (typeof SOLO_GAMES)[number];
+export type GameId = TableGameId | SoloGameId;
 
 /** Kinds of game, as the hub groups them. Social and arcade games join later. */
-export type GameGroup = "cartas";
+export type GameGroup = "cartas" | "solitarios";
 
 export interface GameEntry {
   id: GameId;
@@ -21,7 +26,9 @@ export interface GameEntry {
   href: string | null;
   players: readonly [min: number, max: number];
   /** The cards fanned on its tile, a hand that says what the game is about. */
-  cards: readonly (readonly [number, Suit])[];
+  cards?: readonly (readonly [number, Suit])[];
+  /** Images fanned there instead, for a game that isn't played with the Spanish deck. */
+  art?: readonly string[];
 }
 
 export const GAMES: readonly GameEntry[] = [
@@ -78,19 +85,36 @@ export const GAMES: readonly GameEntry[] = [
       [4, "copa"],
     ],
   },
+  {
+    id: "mahjong",
+    name: "Mahjong solitario",
+    group: "solitarios",
+    hint: "hub.mahjong",
+    href: "/mahjong",
+    players: [1, 1],
+    art: ["/mahjong/fan-b1.svg", "/mahjong/fan-dr.svg", "/mahjong/fan-d1.svg"],
+  },
 ];
 
 export const GROUPS: readonly { id: GameGroup; title: MessageKey }[] = [
   { id: "cartas", title: "hub.group.cartas" },
+  { id: "solitarios", title: "hub.group.solitarios" },
 ];
 
 export function gamesIn(group: GameGroup): GameEntry[] {
   return GAMES.filter((g) => g.group === group);
 }
 
-/** The art of a tile's cards. */
+/** The art fanned on a game's tile: its own, or its cards. */
 export function tileCards(game: GameEntry): string[] {
-  return game.cards.map(([n, s]) => cardSrc(n, s));
+  return game.art ? [...game.art] : (game.cards ?? []).map(([n, s]) => cardSrc(n, s));
 }
+
+/**
+ * Whether a page is a game being played: any table (`/play/<id>`), or a one-player game
+ * (`/<game>/play`). There the app's own bar is off and the music is the table's.
+ */
+export const isPlayPath = (path: string): boolean =>
+  /^\/play\/[^/]+/.test(path) || SOLO_GAMES.some((id) => path.startsWith(`/${id}/play`));
 
 export const nameOfGame = (id: GameId): string => GAMES.find((g) => g.id === id)?.name ?? id;

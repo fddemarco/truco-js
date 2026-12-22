@@ -35,6 +35,7 @@
   let practiceError = $state<string | null>(null);
 
   const home = $derived(`${course.base}/learn`);
+  const solo = $derived("href" in level.practice);
   const step = $derived(level.steps[index]);
   const answer = $derived(answers[index] ?? null);
   const rightOf = (i: number) => {
@@ -86,11 +87,13 @@
   }
 
   async function practice() {
+    const { practice } = level;
+    if ("href" in practice) return goto(practice.href);
     starting = true;
     practiceError = null;
-    const body = level.practice.body({ name: profile.name, character: profile.character });
+    const body = practice.body({ name: profile.name, character: profile.character });
     const made = await createTable({
-      path: level.practice.path,
+      path: practice.path,
       body,
       people: body.seats.map((s) => (s.kind === "human" ? profile.name : null)),
     });
@@ -173,7 +176,7 @@
       <p class="text-amber-100/80">{t("learn.score", result)}</p>
       <div class="flex flex-col items-center gap-2 sm:flex-row sm:justify-center">
         <button type="button" class="btn btn-primary" disabled={starting} onclick={practice}>
-          {t("learn.practiceBot")}
+          {t(solo ? "learn.practiceSolo" : "learn.practiceBot")}
         </button>
         {#if next}
           <a class="btn" href="{home}/{next.id}">{t("learn.nextLevel")}</a>
@@ -182,7 +185,7 @@
         {/if}
         <button type="button" class="btn" onclick={restart}>{t("learn.replay")}</button>
       </div>
-      <p class="text-xs text-amber-100/60">{t("learn.practiceBotHint")}</p>
+      {#if !solo}<p class="text-xs text-amber-100/60">{t("learn.practiceBotHint")}</p>{/if}
       {#if practiceError}<p class="text-sm text-red-300">{practiceError}</p>{/if}
     </div>
   {:else}
@@ -195,6 +198,11 @@
           <h2 class="text-lg font-bold">{@html md(step.prompt)}</h2>
         {/if}
         {#if step.rows?.length}{@render rows(step.rows)}{/if}
+        {#if step.figure}
+          <div class="felt-inset flex justify-center rounded-xl p-3">
+            <step.figure.component {...step.figure.props} />
+          </div>
+        {/if}
 
         {#if step.kind === "choice"}
           <div
@@ -208,7 +216,7 @@
               <button
                 type="button"
                 class="flex flex-col items-center gap-1 rounded-xl border-2 transition focus-visible:outline-2 focus-visible:outline-amber-300 disabled:cursor-default
-                  {o.cards?.length ? 'p-1.5' : 'min-h-11 px-4 py-2'} font-semibold
+                  {o.cards?.length || o.figure ? 'p-1.5' : 'min-h-11 px-4 py-2'} font-semibold
                   {state === 'right'
                   ? 'border-emerald-400 bg-emerald-900/50'
                   : state === 'wrong'
@@ -226,6 +234,7 @@
                     {#each o.cards as c, j (j)}{@render face(c, "w-11 sm:w-14")}{/each}
                   </span>
                 {/if}
+                {#if o.figure}<o.figure.component {...o.figure.props} />{/if}
                 {#if o.text}<span>{tr(o.text)}</span>{/if}
               </button>
             {/each}

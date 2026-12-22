@@ -12,6 +12,9 @@ describe("GamesHub", () => {
     expect(screen.getByRole("link", { name: /Escoba de 15/ }).getAttribute("href")).toBe("/escoba");
     expect(screen.getByRole("link", { name: /Chinchón/ }).getAttribute("href")).toBe("/chinchon");
     expect(screen.getByRole("link", { name: /Chancho va/ }).getAttribute("href")).toBe("/chancho");
+    const mahjong = screen.getByRole("link", { name: /Mahjong solitario/ });
+    expect(mahjong.getAttribute("href")).toBe("/mahjong");
+    expect(mahjong.textContent).toContain("1 jugador");
     expect(screen.queryAllByText("Próximamente")).toHaveLength(0);
   });
 
