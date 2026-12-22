@@ -171,8 +171,8 @@ describe("the escoba table", () => {
       }),
     );
     expect(screen.getByText("¡Partida para Ana!")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Otra partida" }).getAttribute("href")).toBe(
-      "/escoba/play",
+    expect(screen.getByRole("link", { name: "Nueva partida" }).getAttribute("href")).toBe(
+      "/escoba",
     );
   });
 });

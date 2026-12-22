@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { CHARACTERS } from "$lib/avatar/avatar";
+import { dicePool } from "$lib/bots/dice";
 import { CHAMPION, ROSTER } from "$lib/bots/roster";
 import { saveTeamBot, loadTeamBots, teamChampion } from "$lib/bots/teams";
 import { botCard, botGroups, botSeat, championOf, shortlist, type BotSources } from "./bots";
@@ -112,15 +113,15 @@ describe("the places", () => {
   it("the dice change bots and characters, not people", () => {
     const shared = seats.map((s, i) => (i === 3 ? { ...s, kind: "human" as const } : s));
     for (let n = 0; n < 20; n++) {
-      const rolled = rollBots(shared, 6);
+      const rolled = rollBots(shared, 6, dicePool("team"), true);
       expect(rolled[0]).toEqual(shared[0]);
       expect(rolled[3]).toEqual(shared[3]);
       expect(faces(rolled)).toBe(6);
       expect(rolled[1].bot).toMatch(/^team:/);
       expect(rolled[1].bot).toBe(rolled[5].bot); // partners share it
     }
-    expect(rollBots(seats, 2)[1].bot).toMatch(/^rated:/);
-    expect(rollBots(seats, 2)[2].bot).toBeNull();
+    expect(rollBots(seats, 2, dicePool("rated"), false)[1].bot).toMatch(/^rated:/);
+    expect(rollBots(seats, 2, dicePool("rated"), false)[2].bot).toBeNull();
   });
 
   it("swap characters instead of repeating them", () => {

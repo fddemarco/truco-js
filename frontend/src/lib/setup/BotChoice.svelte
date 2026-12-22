@@ -5,7 +5,7 @@
   import { page } from "$app/state";
   import { t } from "$lib/i18n.svelte";
   import { markerUrl } from "$lib/markers";
-  import { botGroups, championOf, shortlist, type BotSources } from "./bots";
+  import type { BotMenu } from "./game";
   import Sheet from "./Sheet.svelte";
   import { backSheet, closeSheets, openSheet } from "./sheets";
 
@@ -15,7 +15,7 @@
    * `allBots` or `buildBots`.
    */
   interface Props {
-    src: BotSources;
+    menu: BotMenu;
     /** The bot chosen now, "" when the seats' bots differ. */
     value: string;
     /** Whom the choice is for. */
@@ -25,10 +25,9 @@
     /** The builder saved or deleted a bot. */
     onBuilt: () => void;
   }
-  let { src, value, hint, onPick, onDice, onBuilt }: Props = $props();
+  let { menu, value, hint, onPick, onDice, onBuilt }: Props = $props();
 
   const sheet = $derived(page.state.sheet);
-  const champion = $derived(championOf(src.size));
   const pick = (bot: string) => {
     onPick(bot);
     closeSheets();
@@ -51,7 +50,7 @@
       {/if}
     </div>
     <ul class="grid grid-cols-2 gap-2.5">
-      {#each shortlist(src) as b (b.value)}
+      {#each menu.short as b (b.value)}
         {@const chosen = b.value === value}
         <li>
           <button
@@ -67,26 +66,26 @@
             <span class="min-w-0">
               <span class="block truncate leading-tight font-bold text-amber-50">{b.name}</span>
               <span class="block truncate text-sm text-amber-100/75 tabular-nums"
-                >{[src.size === 2 ? b.sub : b.value === champion && t("setup.champion"), b.elo]
-                  .filter(Boolean)
-                  .join(" · ")}</span
+                >{[b.sub, b.elo].filter(Boolean).join(" · ")}</span
               >
             </span>
           </button>
         </li>
       {/each}
     </ul>
-    <button
-      type="button"
-      class="mt-3 flex min-h-12 w-full items-center justify-between border-t border-amber-100/15 pt-3 text-left font-bold text-amber-50"
-      onclick={() => openSheet("allBots")}
-      >{t(src.size === 2 ? "setup.allBots" : "setup.allBotsBuild")}
-      <span class="text-2xl text-amber-100/75" aria-hidden="true">›</span></button
-    >
+    {#if menu.more}
+      <button
+        type="button"
+        class="mt-3 flex min-h-12 w-full items-center justify-between border-t border-amber-100/15 pt-3 text-left font-bold text-amber-50"
+        onclick={() => openSheet("allBots")}
+        >{t(menu.builds ? "setup.allBotsBuild" : "setup.allBots")}
+        <span class="text-2xl text-amber-100/75" aria-hidden="true">›</span></button
+      >
+    {/if}
   </Sheet>
 {:else if sheet === "allBots"}
   <Sheet title={t("setup.allBots")} wide onClose={closeSheets} onBack={backSheet}>
-    {#if src.size > 2}
+    {#if menu.builds}
       <button
         type="button"
         class="mb-5 flex min-h-12 w-full items-center gap-3 rounded-xl border border-dashed border-amber-200/40 px-4 font-bold text-amber-50 hover:border-amber-300"
@@ -94,7 +93,7 @@
         ><Icon name="bot" class="h-6 w-6" />{t("setup.buildBot")}</button
       >
     {/if}
-    <BotGrid groups={botGroups(src, value)} {value} onPick={pick} />
+    <BotGrid groups={menu.groups(value)} {value} onPick={pick} />
   </Sheet>
 {:else if sheet === "buildBots"}
   <Sheet title={t("play.tab.teamBots")} wide onClose={closeSheets} onBack={backSheet}>

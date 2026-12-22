@@ -1,74 +1,82 @@
-<script lang="ts">
+<script lang="ts" generics="O extends RoomOptions">
   import { onMount } from "svelte";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import { api, type BotPreset } from "$lib/api/client";
-  import { speedOf } from "$lib/animation";
+  import type { RoomOptions } from "$lib/api/client";
   import { CHARACTER_NAMES } from "$lib/avatar/avatar";
-  import { loadTeamBots } from "$lib/bots/teams";
   import BotGrid from "$lib/components/BotGrid.svelte";
   import CharacterPicker from "$lib/components/CharacterPicker.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import { drawTeamNames } from "$lib/game";
-  import { i18n, t } from "$lib/i18n.svelte";
+  import { t } from "$lib/i18n.svelte";
   import { localGamesAvailable } from "$lib/local/server";
   import { markerUrl } from "$lib/markers";
-  import { profile, updateProfile } from "$lib/profile.svelte";
-  import { scoringSetup } from "$lib/scoring";
+  import { profile } from "$lib/profile.svelte";
   import { createTable } from "$lib/table/create";
-  import { saveAssisted } from "$lib/table/storage";
   import BotChoice from "./BotChoice.svelte";
-  import { botCard, botGroups, botSeat, championOf, type BotSources } from "./bots";
+  import type { SetupGame } from "./game";
   import { firstSeats, rollBots, withCharacter, type Seat } from "./seats";
   import SeatTile from "./SeatTile.svelte";
   import Segmented from "./Segmented.svelte";
   import SetupOptions from "./SetupOptions.svelte";
   import Sheet from "./Sheet.svelte";
-  import { formatOf, loadSetup, saveSetup, type TableSetup } from "./setup";
   import { backSheet, closeSheets, openSheet } from "./sheets";
 
-  // Partida local: one screen, ready to start. This player against the champion (or what they
-  // played last), with every bot's character drawn at random. A tap on a place changes it: its
-  // character, its bot, or a person who shares this device.
-  let setup = $state<TableSetup>(loadSetup());
+  // Partida local, of any game: one screen, ready to start. This player against the champion
+  // (or what they played last), with every bot's character drawn at random. A tap on a place
+  // changes it: its character, its bot, or a person who shares this device.
+  let { game }: { game: SetupGame<O> } = $props();
+
+  // svelte-ignore state_referenced_locally
+  const last = game.load();
+  let options = $state.raw(last.options);
+  let chosen = $state(last.bots); // the bot of every seat, by the menu's key
   let seats = $state<Seat[]>(firstSeats({ name: profile.name, character: profile.character }));
-  let teamNames = $state<[string, string]>(drawTeamNames());
-  let saved = $state(loadTeamBots());
-  let presets = $state<BotPreset[]>([]);
   let busy = $state(false);
   let error = $state<string | null>(null);
 
-  onMount(async () => {
+  onMount(() => {
     // Start the offline table's engine now, so the game doesn't wait for it.
     void localGamesAvailable();
-    presets = (await api.GET("/api/bots/presets").catch(() => null))?.data ?? [];
+    game.prepare?.();
   });
 
-  function change(changes: Partial<TableSetup>) {
-    setup = { ...setup, ...changes };
-    saveSetup(setup);
+  const remember = () => game.save({ options, bots: $state.snapshot(chosen) });
+  function change(next: O) {
+    options = next;
+    remember();
   }
 
-  const src = $derived<BotSources>({ size: setup.size, locale: i18n.locale, saved, presets });
+  const places = $derived(game.places(options));
+  const teams = $derived(game.teams(options));
+  const teamNames = $derived(game.teamNames?.(options));
+  const rename = (names: [string, string]) => {
+    if (game.renameTeams) options = game.renameTeams(options, names);
+  };
+
+  const menu = $derived(game.bots(options));
   /** A choice that can still sit here, else the champion. */
-  const valid = (bot: string | null | undefined) => (bot && botCard(bot, src) ? bot : null);
-  const tableBot = $derived(valid(setup.bots[setup.size]) ?? championOf(setup.size));
+  const valid = (bot: string | null | undefined) => (bot && menu.card(bot) ? bot : null);
+  const tableBot = $derived(valid(chosen[menu.key]) ?? menu.champion);
   const botOf = (seat: Seat) => valid(seat.bot) ?? tableBot;
 
-  const seated = $derived(seats.slice(0, setup.size));
+  const seated = $derived(seats.slice(0, places));
   const bots = $derived(seated.filter((s) => s.kind === "bot"));
   /** The bot every bot seat plays, "" while they differ. */
   const shared = $derived(
     bots.length && bots.every((s) => botOf(s) === botOf(bots[0])) ? botOf(bots[0]) : "",
   );
-  const sharedCard = $derived(shared ? botCard(shared, src) : null);
-  const isChampion = $derived(shared === championOf(setup.size));
+  const sharedMarker = $derived(shared && menu.card(shared)?.marker);
+  const summary = $derived(
+    shared ? menu.describe(shared) : { title: t("setup.mixedBots"), sub: "" },
+  );
 
   function pickForAll(bot: string) {
-    change({ bots: { ...setup.bots, [setup.size]: bot } });
+    chosen = { ...chosen, [menu.key]: bot };
     seats = seats.map((s) => ({ ...s, bot: null }));
+    remember();
   }
-  const roll = () => (seats = rollBots(seats, setup.size));
+  const roll = () => (seats = rollBots(seats, places, menu.dice, teams && places > 2));
 
   // The place being changed, in the `seat` menu.
   let editing = $state(0);
@@ -86,38 +94,27 @@
       : s.name.trim() || (i ? t("setup.person", { n: i + 1 }) : t("setup.you"));
   function hintOf(s: Seat, i: number): string {
     if (s.kind === "human") return i ? t("setup.sharesDevice") : t("setup.you");
-    const card = botCard(botOf(s), src);
-    return [card?.name, setup.size === 2 && card?.elo].filter(Boolean).join(" · ");
+    const card = menu.card(botOf(s));
+    return [card?.name, places === 2 && card?.elo].filter(Boolean).join(" · ");
   }
-
-  const whispersAllowed = $derived(
-    setup.size === 2 && setup.mode === "strict" && setup.party === "off",
-  );
 
   async function start() {
     busy = true;
     error = null;
-    const sits = seated.map((s, i) =>
-      s.kind === "human"
-        ? { kind: s.kind, name: nameOf(s, i), character: s.character }
-        : { ...botSeat(botOf(s), src), name: "", character: s.character },
+    const { path, body } = game.table(
+      options,
+      seated.map((s, i) =>
+        s.kind === "human"
+          ? { kind: s.kind, name: nameOf(s, i), character: s.character }
+          : { ...menu.seat(botOf(s)), name: "", character: s.character },
+      ),
     );
-    const names = teamNames.map((n) => n.trim());
     const table = await createTable({
-      path: "/api/games",
-      body: {
-        mode: setup.mode,
-        format: formatOf(setup),
-        seats: sits,
-        team_names: names.every(Boolean) ? names : null,
-        scoring: scoringSetup(profile.scoring),
-        speed: speedOf(profile.timing),
-        party: setup.party === "off" ? null : { intensity: setup.party },
-      },
+      path,
+      body,
       people: seated.map((s, i) => (s.kind === "human" ? nameOf(s, i) : null)),
-      where: "local",
       bots: Object.fromEntries(
-        sits.flatMap((s, i) => ("client_bot" in s && s.client_bot ? [[i, s.client_bot]] : [])),
+        body.seats.flatMap((s, i) => (s.client_bot ? [[i, s.client_bot]] : [])),
       ),
     });
     if ("error" in table) {
@@ -125,7 +122,7 @@
       busy = false;
       return;
     }
-    if (whispersAllowed && profile.whispers) saveAssisted(table.id, "whisper");
+    game.created?.(table.id, options);
     await goto(`/play/${table.id}`);
   }
 </script>
@@ -135,7 +132,7 @@
 >
   <header class="flex items-center gap-1 px-4 pt-3 sm:px-6 sm:pt-5">
     <a
-      href="/truco"
+      href="/{game.id}"
       class="-ml-2 flex h-11 w-11 items-center justify-center rounded-full text-amber-100 hover:bg-white/10"
       aria-label={t("menu.back")}><Icon name="chevronLeft" class="h-6 w-6" /></a
     >
@@ -146,15 +143,7 @@
     class="flex-1 gap-8 space-y-5 px-3 py-4 sm:px-6 lg:grid lg:grid-cols-[22.5rem_1fr] lg:space-y-0"
   >
     <div class="space-y-3">
-      <SetupOptions
-        {setup}
-        scoring={profile.scoring}
-        onSetup={change}
-        onScoring={(scoring) => updateProfile({ scoring })}
-        whispers={whispersAllowed
-          ? { on: profile.whispers, onChange: (whispers) => updateProfile({ whispers }) }
-          : undefined}
-      />
+      <SetupOptions {game} {options} onChange={change} local />
       {#if bots.length}
         <button
           type="button"
@@ -163,25 +152,17 @@
           data-testid="bots"
           onclick={() => openSheet("bots")}
         >
-          {#if sharedCard?.marker}
-            <img src={markerUrl(sharedCard.marker)} alt="" class="h-11 w-11 shrink-0" />
+          {#if sharedMarker}
+            <img src={markerUrl(sharedMarker)} alt="" class="h-11 w-11 shrink-0" />
           {:else}
             <img src="/ui/bot.svg" alt="" class="h-11 w-11 shrink-0" />
           {/if}
           <span class="min-w-0 flex-1">
-            <span class="block truncate text-lg leading-tight font-bold text-amber-50">
-              {#if isChampion}{t(setup.size === 2 ? "setup.champion" : "setup.championTeam")}
-              {:else}{sharedCard?.name ?? t("setup.mixedBots")}{/if}
-            </span>
-            {#if sharedCard}
-              <span class="block truncate text-sm text-amber-100/75">
-                {[
-                  setup.size === 2 ? sharedCard.sub : isChampion ? sharedCard.name : sharedCard.sub,
-                  sharedCard.elo && t("play.elo", { elo: sharedCard.elo }),
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </span>
+            <span class="block truncate text-lg leading-tight font-bold text-amber-50"
+              >{summary.title}</span
+            >
+            {#if summary.sub}
+              <span class="block truncate text-sm text-amber-100/75">{summary.sub}</span>
             {/if}
           </span>
           <span class="shrink-0 font-semibold text-amber-100/90">{t("setup.change")} ›</span>
@@ -191,23 +172,28 @@
 
     <div class="space-y-3">
       <div class="grid grid-cols-2 gap-3">
-        {#each [0, 1] as team (team)}
-          <button
-            type="button"
-            class="truncate text-left font-bold hover:underline {team
-              ? 'text-rose-200'
-              : 'text-[#c7d2fe]'}"
-            title={t("play.teamNames")}
-            onclick={() => openSheet("teams")}>{teamNames[team]}</button
-          >
-        {/each}
+        {#if teams}
+          {#each [0, 1] as team (team)}
+            {@const colour = team ? "text-rose-200" : "text-[#c7d2fe]"}
+            {#if teamNames}
+              <button
+                type="button"
+                class="truncate text-left font-bold hover:underline {colour}"
+                title={t("play.teamNames")}
+                onclick={() => openSheet("teams")}>{teamNames[team]}</button
+              >
+            {:else}
+              <p class="font-bold {colour}">{t("setup.team", { n: team + 1 })}</p>
+            {/if}
+          {/each}
+        {/if}
         {#each seated as seat, i (i)}
           <SeatTile
-            team={i % 2 ? 1 : 0}
+            team={teams ? (i % 2 ? 1 : 0) : null}
             name={nameOf(seat, i)}
             hint={hintOf(seat, i)}
             character={seat.character}
-            marker={seat.kind === "bot" ? botCard(botOf(seat), src)?.marker : null}
+            marker={seat.kind === "bot" ? menu.card(botOf(seat))?.marker : null}
             onclick={() => edit(i)}
           />
         {/each}
@@ -236,18 +222,18 @@
 </section>
 
 <BotChoice
-  {src}
+  {menu}
   value={shared}
   hint={t("setup.sameBot")}
   onPick={pickForAll}
   onDice={roll}
-  onBuilt={() => (saved = loadTeamBots())}
+  onBuilt={() => game.prepare?.()}
 />
 
 {#if page.state.sheet === "seat"}
   <Sheet title={nameOf(edited, editing)} onClose={closeSheets}>
     <div class="space-y-4">
-      {#if editing > 0}
+      {#if editing > 0 && game.sharesDevice}
         <Segmented
           name="kind"
           label={t("setup.whoPlays")}
@@ -272,7 +258,7 @@
           />
         </label>
       {:else}
-        {@const card = botCard(botOf(edited), src)}
+        {@const card = menu.card(botOf(edited))}
         <button
           type="button"
           class="flex w-full items-center gap-3 rounded-xl border border-amber-100/15 bg-black/35 p-3 text-left hover:border-amber-300/60"
@@ -300,7 +286,7 @@
 {:else if page.state.sheet === "seatBot"}
   <Sheet title={nameOf(edited, editing)} wide onClose={closeSheets} onBack={backSheet}>
     <BotGrid
-      groups={botGroups(src, botOf(edited))}
+      groups={menu.groups(botOf(edited))}
       value={botOf(edited)}
       onPick={(bot) => {
         update({ bot });
@@ -308,7 +294,7 @@
       }}
     />
   </Sheet>
-{:else if page.state.sheet === "teams"}
+{:else if page.state.sheet === "teams" && teamNames}
   <Sheet title={t("play.teamNames")} onClose={closeSheets}>
     <div class="space-y-3">
       {#each [0, 1] as team (team)}
@@ -319,13 +305,17 @@
           name="team-{team}"
           aria-label="{t('play.teamNames')} {team + 1}"
           maxlength="24"
-          bind:value={teamNames[team]}
+          value={teamNames[team]}
+          oninput={(e) => {
+            const { value } = e.currentTarget;
+            rename(team ? [teamNames[0], value] : [value, teamNames[1]]);
+          }}
         />
       {/each}
       <button
         type="button"
         class="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-amber-100/15 bg-black/35 font-bold text-amber-50 hover:border-amber-300/60"
-        onclick={() => (teamNames = drawTeamNames(Math.random, teamNames))}
+        onclick={() => rename(drawTeamNames(Math.random, teamNames))}
         ><Icon name="dice" class="h-5 w-5" />{t("play.drawNames")}</button
       >
     </div>

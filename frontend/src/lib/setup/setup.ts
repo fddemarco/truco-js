@@ -1,16 +1,13 @@
 /**
- * What a truco table is set up with, shared by the screens that create one: how many play, the
- * options of its floating menus and the bots. The last table's settings are kept in this
- * browser, so the next one starts from them.
+ * What a truco table is set up with: how many play, the options of its floating menus and the
+ * bots. The last table's settings are kept in this browser, so the next one starts from them.
  */
 import type { Format, RuleMode } from "$lib/api/client";
+import { PARTY_LEVELS, type PartyLevel } from "./game";
 
 /** How many sit at the table: 1 v 1, 2 v 2 and 3 v 3. */
 export const SIZES = [2, 4, 6] as const;
 export type Size = (typeof SIZES)[number];
-
-export const PARTY_LEVELS = ["off", "suave", "normal", "caos"] as const;
-export type PartyLevel = (typeof PARTY_LEVELS)[number];
 
 export interface TableSetup {
   size: Size;

@@ -193,7 +193,6 @@ describe("LessonPlayer", () => {
       expect.objectContaining({
         path: "/api/prueba",
         people: [expect.any(String), null],
-        where: "local",
       }),
     );
     createTable.mockResolvedValueOnce({ id: "local.1" });

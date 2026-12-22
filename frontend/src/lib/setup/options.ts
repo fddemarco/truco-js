@@ -1,7 +1,9 @@
-/** Between what the setup screens hold (`TableSetup`, the scoring) and a room's options. */
+/** Between what truco remembers of a table (`TableSetup`, the scoring) and its options. */
 import type { GameOptions } from "$lib/api/client";
+import { updateProfile } from "$lib/profile.svelte";
 import { DEFAULT_SCORING, scoringSetup, type ScoringPrefs } from "$lib/scoring";
-import { formatOf, PARTY_LEVELS, type Size, type TableSetup } from "$lib/setup/setup";
+import { PARTY_LEVELS } from "./game";
+import { formatOf, loadSetup, type Size, type TableSetup } from "./setup";
 
 export type RoomSetup = Omit<TableSetup, "bots">;
 
@@ -44,4 +46,23 @@ export function fromOptions(
         }
       : DEFAULT_SCORING,
   };
+}
+
+export const read = (options: GameOptions) => fromOptions(options, loadSetup().soloRedondas);
+
+/** The options with something changed. */
+export function change(
+  options: GameOptions,
+  changes: Partial<RoomSetup>,
+  scoring?: ScoringPrefs,
+): GameOptions {
+  const { setup, scoring: before } = read(options);
+  const { team_names, speed } = options;
+  return toOptions({ ...setup, ...changes }, scoring ?? before, { team_names, speed });
+}
+
+/** The points are part of the profile: changing them is remembered at once. */
+export function withScoring(options: GameOptions, scoring: ScoringPrefs): GameOptions {
+  updateProfile({ scoring });
+  return change(options, {}, scoring);
 }

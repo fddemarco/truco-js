@@ -2,6 +2,7 @@
   import { t } from "$lib/i18n.svelte";
   import { numberName } from "./text";
   import { lettersOf, type ChanchoView } from "./types";
+  import NextGame from "$lib/table/NextGame.svelte";
 
   // Between rounds: who had chancho, the hands in the order they went down (and how long
   // each took), who got a letter; once the partida is over, the chancho (or, with
@@ -74,10 +75,7 @@
       </tbody>
     </table>
     {#if view.finished}
-      <div class="mt-4 flex justify-center gap-2">
-        <a class="btn btn-primary" href="/chancho/play">{t("chancho.again")}</a>
-        <a class="btn" href="/">{t("chancho.games")}</a>
-      </div>
+      <div class="mt-4"><NextGame {view} /></div>
     {:else}
       <p class="mt-3 text-center text-xs text-amber-100/60">{t("chancho.round.next")}</p>
     {/if}

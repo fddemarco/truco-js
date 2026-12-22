@@ -214,8 +214,8 @@ describe("the chancho va table", () => {
       }),
     );
     expect(screen.getByText("Beto: ¡chancho!")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Otra partida" }).getAttribute("href")).toBe(
-      "/chancho/play",
+    expect(screen.getByRole("link", { name: "Nueva partida" }).getAttribute("href")).toBe(
+      "/chancho",
     );
   });
 

@@ -56,6 +56,6 @@ export function endOutcome(view: TableView, mySeats: number[]): "win" | "lose" |
 export const secondsLeft = (forfeitAt: number, now: number, offset: number): number =>
   Math.max(0, Math.ceil((forfeitAt - offset - now) / 1000));
 
-/** Where another game like this one is set up. */
+/** Where another game like this one is set up: on this device, or the game's home. */
 export const newGame = (view: { id: string; game: string }): string =>
-  view.game !== "truco" ? `/${view.game}/play` : isLocalGame(view.id) ? "/truco/local" : "/truco";
+  `/${view.game}${isLocalGame(view.id) ? "/local" : ""}`;

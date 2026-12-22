@@ -196,6 +196,55 @@ describe("the host's room", () => {
   });
 });
 
+describe("the room of another card game", () => {
+  const chinchon = (over: Partial<RoomView> = {}) =>
+    room({
+      game: "chinchon",
+      places: 3,
+      teams: false,
+      seats: [seat(0, "Ana"), seat(1, "Beto")],
+      options: { game: "chinchon", players: 3, deck: 40, limit: 101, party: null },
+      ...over,
+    } as unknown as Partial<RoomView>);
+
+  it("has the same screen, with the game's own options and bots", async () => {
+    await open(chinchon());
+    await click("radio", "4");
+    expect(calls(PUT, "/options")[0].body).toMatchObject({
+      game: "chinchon",
+      players: 4,
+      deck: 40,
+      limit: 101,
+    });
+    await click("button", "Sortear lugares"); // no teams here
+    await click("button", /Empezar/);
+    expect(calls(POST, "/start")[0].body.bots).toMatchObject([
+      { kind: "client_bot", client_bot: "heur-tuned-1", place: 2 },
+    ]);
+    expect(screen.getByRole("link", { name: "Salir de la sala" }).getAttribute("href")).toBe(
+      "/chinchon",
+    );
+  });
+
+  it("names the bots in it", async () => {
+    const bot = (i: number, name: string) =>
+      seat(i, "Sombra", { kind: "bot", bot: name, host: false });
+    await open(
+      chinchon({ seats: [seat(0, "Ana"), bot(1, "level:facil"), bot(2, "heur-tuned-1")] }),
+    );
+    expect(screen.getByRole("button", { name: /Sombra.*Fácil/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Sombra.*Cortador/ })).toBeTruthy();
+  });
+
+  it("tells a guest what they will play", async () => {
+    await open(chinchon({ me: 1 }));
+    const text = screen.getByTestId("room").textContent;
+    expect(text).toContain("3 jugadores");
+    expect(text).toContain("40 cartas · A 101");
+    expect(text).toContain("Ana empieza la partida");
+  });
+});
+
 describe("a guest's room", () => {
   const people = [seat(0, "Ana"), seat(1, "Beto")];
 

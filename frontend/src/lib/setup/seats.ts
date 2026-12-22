@@ -1,7 +1,6 @@
 /** The places of a game on this device: this player, bots, and anyone sharing the screen. */
 import { CHARACTERS, type Character } from "$lib/avatar/avatar";
-import { dicePool, drawBots, drawCharacters } from "$lib/bots/dice";
-import { SIZES, type Size } from "./setup";
+import { drawBots, drawCharacters } from "$lib/bots/dice";
 
 export interface Seat {
   kind: "human" | "bot";
@@ -12,7 +11,7 @@ export interface Seat {
   bot: string | null;
 }
 
-const MOST = SIZES[SIZES.length - 1];
+const MOST = 6;
 
 /** Every place up to six, so changing the size keeps who was there. Bots get characters at random. */
 export function firstSeats(me: { name: string; character: Character }): Seat[] {
@@ -26,12 +25,18 @@ export function firstSeats(me: { name: string; character: Character }): Seat[] {
   ];
 }
 
-/** The dice: a bot at random for every bot at the table (partners share it) and new characters. */
-export function rollBots(seats: readonly Seat[], size: Size): Seat[] {
+/** The dice: a bot of `pool` at random for every bot in the first `places` (partners, in
+ * `teams`, share it) and new characters. */
+export function rollBots(
+  seats: readonly Seat[],
+  places: number,
+  pool: readonly string[],
+  teams: boolean,
+): Seat[] {
   const rolled = drawBots(
-    seats.map((s, i) => i < size && s.kind === "bot"),
-    dicePool(size === 2 ? "rated" : "team"),
-    size > 2,
+    seats.map((s, i) => i < places && s.kind === "bot"),
+    pool,
+    teams,
   );
   const people = seats.flatMap((s) => (s.kind === "human" ? [s.character] : []));
   const faces = drawCharacters(

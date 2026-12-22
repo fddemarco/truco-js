@@ -5,7 +5,8 @@
 
   /** One place at a table being set up: who sits there, in their team's colour. */
   interface Props {
-    team: 0 | 1;
+    /** Null: a game without teams. */
+    team: 0 | 1 | null;
     name: string;
     hint: string;
     character: Character;
@@ -17,9 +18,12 @@
 
 <button
   type="button"
-  class="flex min-h-18 w-full min-w-0 items-center gap-2 rounded-2xl border p-2 text-left transition sm:min-h-24 sm:gap-3 sm:p-4 {team
-    ? 'border-rose-400/40 bg-rose-400/20 hover:border-rose-300'
-    : 'border-[#818cf8]/40 bg-[#818cf8]/20 hover:border-[#a5b4fc]'}"
+  class="flex min-h-18 w-full min-w-0 items-center gap-2 rounded-2xl border p-2 text-left transition sm:min-h-24 sm:gap-3 sm:p-4 {team ===
+  null
+    ? 'border-amber-100/15 bg-black/35 hover:border-amber-300/60'
+    : team
+      ? 'border-rose-400/40 bg-rose-400/20 hover:border-rose-300'
+      : 'border-[#818cf8]/40 bg-[#818cf8]/20 hover:border-[#a5b4fc]'}"
   aria-haspopup="dialog"
   {onclick}
 >

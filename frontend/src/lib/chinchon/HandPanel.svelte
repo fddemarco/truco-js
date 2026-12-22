@@ -3,6 +3,7 @@
   import { t } from "$lib/i18n.svelte";
   import CardFace from "./Card.svelte";
   import { cardKey, type ChinchonView } from "./types";
+  import NextGame from "$lib/table/NextGame.svelte";
 
   // Between hands: how everyone laid down (their juegos, what they added to others' juegos
   // and what was left loose), the points of the hand and the score; once one player is left
@@ -89,10 +90,7 @@
       </ul>
     {/if}
     {#if view.finished}
-      <div class="mt-4 flex justify-center gap-2">
-        <a class="btn btn-primary" href="/chinchon/play">{t("chinchon.again")}</a>
-        <a class="btn" href="/">{t("chinchon.games")}</a>
-      </div>
+      <div class="mt-4"><NextGame {view} /></div>
     {:else}
       <p class="mt-3 text-center text-xs text-amber-100/60">{t("chinchon.hand.next")}</p>
     {/if}

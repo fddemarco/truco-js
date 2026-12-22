@@ -88,6 +88,8 @@ export type EndView = Schemas["EndView"];
 export type SeatSetup = Schemas["SeatSetup"];
 export type GameOptions = Schemas["GameOptions"];
 export type RoomView = Schemas["RoomView"];
+/** What a room is set to: one game's options, told apart by `game`. */
+export type RoomOptions = RoomView["options"];
 export type RoomSeat = Schemas["RoomSeatView"];
 export type RoomBot = Schemas["RoomBot"];
 export type GameEvent = Schemas["EventView"];
