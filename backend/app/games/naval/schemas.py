@@ -55,7 +55,7 @@ class ShipModel(BaseModel):
 
     kind: ShipKind
     cell: Cell
-    down: bool = False
+    down: bool
 
 
 class NavalPlay(BaseModel):

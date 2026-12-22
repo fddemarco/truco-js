@@ -3,13 +3,13 @@
   import { log } from "$lib/log";
   import { calm } from "./ease";
   import type { Insets } from "./stage";
-  import type { Table3D } from "./table";
+  import type { Drag, Table3D } from "./table";
 
   /**
    * The canvas a 3D table is drawn on, filling its box. `open` loads the scene (a dynamic
    * import, so three.js comes only here) and makes it; `onready` gets it, `onfail` is called
-   * when it can't be drawn. A tap goes to the table; dragging turns the head a little, and
-   * letting go brings it back.
+   * when it can't be drawn. A tap goes to the table; dragging moves what the table lets the
+   * pointer take hold of, or else turns the head a little, and letting go brings it back.
    */
   interface Props {
     label: string;
@@ -57,19 +57,21 @@
     };
   });
 
-  let press: { x: number; y: number; moved: boolean } | null = null;
+  let press: { x: number; y: number; moved: boolean; drag: Drag | null } | null = null;
 
   function onpointerdown(e: PointerEvent) {
-    press = { x: e.clientX, y: e.clientY, moved: false };
+    press = { x: e.clientX, y: e.clientY, moved: false, drag: table?.grab(e) ?? null };
     canvas.setPointerCapture(e.pointerId);
   }
   function onpointermove(e: PointerEvent) {
-    if (!table || calm()) return;
+    if (!table) return;
     if (press) {
       const [dx, dy] = [e.clientX - press.x, e.clientY - press.y];
       press.moved ||= Math.hypot(dx, dy) > 8;
-      if (press.moved) table.stage.lookAt(-dx * 0.0025, dy * 0.002);
-    } else if (e.pointerType === "mouse") {
+      if (press.drag) {
+        if (press.moved) press.drag.move(e);
+      } else if (press.moved && !calm()) table.stage.lookAt(-dx * 0.0025, dy * 0.002);
+    } else if (e.pointerType === "mouse" && !calm()) {
       // A mouse just moving over the table: a hint of depth, a degree or two.
       table.stage.lookAt(
         (e.clientX / innerWidth - 0.5) * -0.05,
@@ -78,12 +80,14 @@
     }
   }
   function onpointerup(e: PointerEvent) {
-    const tapped = press && !press.moved;
+    const tapped = press && !press.moved && !press.drag;
+    press?.drag?.drop(press.moved);
     press = null;
     table?.stage.lookAt(0, 0);
     if (tapped) table?.tap(e);
   }
   function onpointercancel() {
+    press?.drag?.drop(true);
     press = null;
     table?.stage.lookAt(0, 0);
   }

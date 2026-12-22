@@ -347,7 +347,8 @@ export interface paths {
      *     `ChinchonView`, chancho va's `ChanchoView`, dominó's `DominoView`,
      *     the word game's `PalabrasView`, generala's `GeneralaView`, batalla naval's
      *     `NavalView`). With a token, `my_cards` are the seat's cards and `actions` its legal moves
-     *     right now, ready to send to `POST /{game_id}/act`. Before an online game starts, its room (`RoomView`, `room: true`).
+     *     right now, ready to send to `POST /{game_id}/act`. Before an online game starts, its room
+     *     (`RoomView`, `room: true`).
      *     Clients poll this about every 2 s; the table deals the next
      *     mano on the first request after `deal_at`.
      *
@@ -3375,7 +3376,7 @@ export interface components {
        * Ships
        * @default []
        */
-      ships?: components["schemas"]["ShipModel-Input"][];
+      ships?: components["schemas"]["ShipModel"][];
       /**
        * Cells
        * @default []
@@ -3426,12 +3427,12 @@ export interface components {
       /** Ready */
       ready: boolean;
       /** Ships */
-      ships: components["schemas"]["ShipModel-Output"][] | null;
+      ships: components["schemas"]["ShipModel"][] | null;
       /**
        * Sunk
        * @default []
        */
-      sunk: components["schemas"]["ShipModel-Output"][];
+      sunk: components["schemas"]["ShipModel"][];
       /**
        * Hits
        * @default []
@@ -4404,28 +4405,11 @@ export interface components {
      * ShipModel
      * @description A ship on the board: its first cell (the top or left one) and whether it goes down.
      */
-    "ShipModel-Input": {
+    ShipModel: {
       kind: components["schemas"]["ShipKind"];
       /** Cell */
       cell: number;
-      /**
-       * Down
-       * @default false
-       */
-      down?: boolean;
-    };
-    /**
-     * ShipModel
-     * @description A ship on the board: its first cell (the top or left one) and whether it goes down.
-     */
-    "ShipModel-Output": {
-      kind: components["schemas"]["ShipKind"];
-      /** Cell */
-      cell: number;
-      /**
-       * Down
-       * @default false
-       */
+      /** Down */
       down: boolean;
     };
     /** ShotView */
@@ -4433,7 +4417,7 @@ export interface components {
       /** Cell */
       cell: number;
       result: components["schemas"]["Result"];
-      ship: components["schemas"]["ShipModel-Output"] | null;
+      ship: components["schemas"]["ShipModel"] | null;
     };
     /**
      * Side

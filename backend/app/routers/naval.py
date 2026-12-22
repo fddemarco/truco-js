@@ -36,10 +36,10 @@ PLAY_EXAMPLES: dict[str, Example] = {
         "value": {
             "kind": "colocar",
             "ships": [
-                {"kind": "portaaviones", "cell": 0},
-                {"kind": "acorazado", "cell": 20},
-                {"kind": "crucero", "cell": 40},
-                {"kind": "submarino", "cell": 60},
+                {"kind": "portaaviones", "cell": 0, "down": False},
+                {"kind": "acorazado", "cell": 20, "down": False},
+                {"kind": "crucero", "cell": 40, "down": False},
+                {"kind": "submarino", "cell": 60, "down": False},
                 {"kind": "destructor", "cell": 89, "down": True},
             ],
         },

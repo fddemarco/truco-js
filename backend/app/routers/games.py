@@ -171,7 +171,8 @@ def game_view(
     `ChinchonView`, chancho va's `ChanchoView`, dominó's `DominoView`,
     the word game's `PalabrasView`, generala's `GeneralaView`, batalla naval's
     `NavalView`). With a token, `my_cards` are the seat's cards and `actions` its legal moves
-    right now, ready to send to `POST /{game_id}/act`. Before an online game starts, its room (`RoomView`, `room: true`).
+    right now, ready to send to `POST /{game_id}/act`. Before an online game starts, its room
+    (`RoomView`, `room: true`).
     Clients poll this about every 2 s; the table deals the next
     mano on the first request after `deal_at`.
 
