@@ -243,11 +243,13 @@ the bottom right on a computer and along the bottom on a phone:
   game.
 - **Menus use progressive disclosure:** the main choice and sensible defaults first, detail
   one page down (a row with a summary of its value), and always one way back, top left.
-- **Setting up a truco table is one screen, ready to start:** the number of players and who
+- **Setting up a table is one screen, the same for every game, ready to start:** the number
+  of players and who
   sits where stay in sight; every other option lives in a floating menu whose button says
   what is set. A menu comes from the bottom edge on a phone and is centered on a computer,
   closes with the ×, Escape, a tap outside or the phone's back button, and a single choice
-  closes it by itself. One gold button per screen: the next thing to do. In a room that is
+  closes it by itself. A game only lists its options (`frontend/src/lib/setup/game.ts`); it
+  has no setup screen of its own. One gold button per screen: the next thing to do. In a room that is
   Invitar while places are free and Empezar once they are full.
 - **Every user-facing string goes through `t()`,** in Spanish and English.
 

@@ -5,6 +5,7 @@
   import { drawBots } from "$lib/bots/dice";
   import BotGrid from "$lib/components/BotGrid.svelte";
   import Icon from "$lib/components/Icon.svelte";
+  import { nameOfGame } from "$lib/games";
   import { t } from "$lib/i18n.svelte";
   import { profile } from "$lib/profile.svelte";
   import BotChoice from "$lib/setup/BotChoice.svelte";
@@ -196,9 +197,12 @@
       class="-ml-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-amber-100 hover:bg-white/10"
       aria-label={t("room.leave")}><Icon name="chevronLeft" class="h-6 w-6" /></a
     >
-    <h1 class="min-w-0 flex-1 truncate text-2xl font-black text-amber-50">
-      {host ? t("room.of", { name: nameOf(host) }) : t("room.title")}
-    </h1>
+    <div class="min-w-0 flex-1">
+      <h1 class="truncate text-2xl leading-tight font-black text-amber-50">
+        {host ? t("room.of", { name: nameOf(host) }) : t("room.title")}
+      </h1>
+      <p class="text-sm font-semibold text-amber-200">{nameOfGame(game.id)}</p>
+    </div>
     {#if left !== null}
       <p
         class="shrink-0 text-sm font-semibold tabular-nums {left < 60

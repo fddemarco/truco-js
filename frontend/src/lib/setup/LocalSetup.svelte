@@ -8,6 +8,7 @@
   import CharacterPicker from "$lib/components/CharacterPicker.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import { drawTeamNames } from "$lib/game";
+  import { nameOfGame } from "$lib/games";
   import { t } from "$lib/i18n.svelte";
   import { localGamesAvailable } from "$lib/local/server";
   import { markerUrl } from "$lib/markers";
@@ -136,7 +137,10 @@
       class="-ml-2 flex h-11 w-11 items-center justify-center rounded-full text-amber-100 hover:bg-white/10"
       aria-label={t("menu.back")}><Icon name="chevronLeft" class="h-6 w-6" /></a
     >
-    <h1 class="text-2xl font-black text-amber-50">{t("setup.local")}</h1>
+    <div>
+      <h1 class="text-2xl leading-tight font-black text-amber-50">{t("setup.local")}</h1>
+      <p class="text-sm font-semibold text-amber-200">{nameOfGame(game.id)}</p>
+    </div>
   </header>
 
   <div

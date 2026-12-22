@@ -225,20 +225,31 @@ curl -s -X POST $API/games -H 'content-type: application/json' -d '{
 
 #### Rooms
 
-Where an online truco game is set up with other people ([ADR 0011](adr/0011-a-room-becomes-its-game.md)). A room's id is its game's: share it, and poll `GET /api/games/{id}` with your token. Until the host starts, the answer is a `RoomView` (`room: true`): `places` (how many play), `options`, and in `seats` everyone here, each with an `id`, their `place` (even: team 0; null: waiting outside the teams) and whether they are the `host`. After that it is the game's view, for the same token. All of these take `X-Seat-Token`, except creating and joining.
+Where an online game of any kind is set up with other people ([ADR 0011](adr/0011-a-room-becomes-its-game.md), [0012](adr/0012-one-room-for-every-game.md)). A room's id is its game's: share it, and poll `GET /api/games/{id}` with your token. Until the host starts, the answer is a `RoomView` (`room: true`): `places` (how many play), `options`, and in `seats` everyone here, each with an `id`, their `place` (null: waiting, with no place) and whether they are the `host`. With `teams: true` the even places are one team and the odd ones the other; else everyone plays alone. After that it is the game's view, for the same token. All of these take `X-Seat-Token`, except creating and joining.
 
 | Endpoint                                  | Who                  | Body                                                                                    | Answer                                                   |
 | ----------------------------------------- | -------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| `POST /api/rooms`                         | anyone               | `{"options": {...}, "name", "character"}`; `options` is a `GameCreate` without `seats`  | 201 `{id, token}`; its creator is the host               |
+| `POST /api/rooms`                         | anyone               | `{"options": {...}, "name", "character"}`; `options` as below  | 201 `{id, token}`; its creator is the host               |
 | `POST /api/rooms/{id}/join`               | anyone               | `{"name", "character"}`                                                                 | `{id, token}`. 409 once started, or with 10 people       |
 | `PUT /api/rooms/{id}/options`             | host                 | `options`                                                                               | the room                                                 |
 | `POST /api/rooms/{id}/move`               | host                 | `{"member": "<id>", "place": 2}`                                                        | the room. Whoever was there takes the other's place      |
-| `POST /api/rooms/{id}/shuffle`            | host                 |                                                                                         | the room, with the teams at random                       |
+| `POST /api/rooms/{id}/shuffle`            | host                 |                                                                                         | the room, with everyone in a random place                       |
 | `PUT /api/rooms/{id}/bots`                | host                 | `{"bots": [{"place": 1, "kind": "client_bot", ...}]}`, each a bot seat with its `place` | the room                                                 |
 | `DELETE /api/rooms/{id}/members/{member}` | host                 |                                                                                         | the room, without that person or bot                     |
 | `POST /api/rooms/{id}/start`              | host                 | `{"bots": [...]}` for the free places                                                   | `{host_token, bots}`: `bots` has the `{token, name}` of the client-side bots, by seat. 400 if a place is still free |
 | `GET /api/rooms/{id}/started` | host | | the same answer, once started |
 | `POST /api/rooms/{id}/again`              | anyone who was in it |                                                                                         | the room again, once the game is over                    |
+
+`options` always names its `game`, which a room keeps, and has that game's create body without `seats`:
+
+| `game`     | Options                                                                                          |
+| ---------- | ------------------------------------------------------------------------------------------------ |
+| `truco`    | `format`, `mode`, `scoring`, `team_names`, `speed`, `party`                                       |
+| `escoba`   | `format`, `target`, `assisted`, `speed`, `party`                                                  |
+| `chinchon` | `players` (2 to 4), `deck`, `limit`, `menos_diez`, `reenganche`, `assisted`, `speed`, `party`      |
+| `chancho`  | `players` (3 to 6), `eliminacion`, `assisted`, `speed`                                            |
+
+A bot is `{"place": 1, "kind": "bot"}` with a `bot_preset` (truco) or a `level` (`facil`, `normal`, `dificil`: the others), or `{"place": 1, "kind": "client_bot", "client_bot": "<name>"}`, which the host's browser plays (not in chancho). `seats[].bot` says which: `preset:<key>`, `level:<level>` or the `client_bot`.
 
 A room closes 5 minutes after it was created (404 `lobby_expired`). `POST /api/games/{id}/leave` frees your place 8 seconds later unless you come back.
 

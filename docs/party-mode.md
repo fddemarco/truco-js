@@ -488,7 +488,7 @@ the biased sorteo with its edge ledger (§2.3) and the reveal schedule. Truco's 
 beside its engine (`app/escoba/party.py`, `app/chinchon/party.py`). There are no charges or
 powers to use: every modifier is a rule (etapa or permanente) or happens at once (instantáneo),
 so the tables need no picker and server bots play it as they are. Browser bots don't play it yet:
-the setup page sits them as the difícil level.
+they sit as the difícil level, and the Modo Fiesta menu says so.
 
 - **When:** at the deal, as truco. Escoba reveals one every `target / 3` combined points (5, 7 or
   10). Chinchón has no shared score to count, so it reveals one every two hands played.
