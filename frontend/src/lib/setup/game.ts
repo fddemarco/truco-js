@@ -80,6 +80,9 @@ export interface SetupGame<O extends RoomOptions = RoomOptions> {
   /** The main choice, always in sight: how many play. */
   sizes(): Choice[];
   size(options: O): Value;
+  /** What the main choice is called where it isn't how many play, and a line on what is set. */
+  sizeLabel?(): string | null;
+  sizeHint?(options: O): string | null;
   resize(options: O, size: Value): O;
   places(options: O): number;
   /** Two teams, on alternate places; else everyone plays alone. */

@@ -9,6 +9,13 @@ export interface TableOptions {
   mutter: (text: MessageKey) => void;
 }
 
+/** Something of the game the pointer has taken hold of. */
+export interface Drag {
+  move(event: PointerEvent): void;
+  /** Let go; `moved` is false for a tap. */
+  drop(moved: boolean): void;
+}
+
 export abstract class Table3D {
   readonly stage: Stage;
   readonly room: Room;
@@ -21,6 +28,12 @@ export abstract class Table3D {
   /** A tap (or a click) on the table. The game's things go first, then the room's. */
   tap(event: MouseEvent): void {
     if (!this.tapGame(event) && !this.stage.steady) this.room.tap(event);
+  }
+
+  /** What a press takes hold of, so dragging moves it instead of the head. Nothing, usually. */
+  grab(event: PointerEvent): Drag | null {
+    void event;
+    return null;
   }
 
   /** True if the tap was on one of the game's things. */

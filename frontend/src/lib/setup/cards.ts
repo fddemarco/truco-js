@@ -38,8 +38,9 @@ export interface CardGame<O extends RoomOptions> {
   id: TableGameId & O["game"];
   name: string;
   path: string;
-  /** The option that says how many play. */
-  size: Omit<CardOption<O>, "label" | "hint" | "fact">;
+  /** The option that says how many play. One with a `label` is about something else: the main
+   * choice of a game that is always for the same number of people. */
+  size: Omit<CardOption<O>, "label" | "fact"> & { label?: MessageKey };
   places(options: O): number;
   teams?(options: O): boolean;
   title(options: O): string;
@@ -152,6 +153,8 @@ export function cardGame<O extends RoomOptions>(game: CardGame<O>): SetupGame<O>
     },
     sizes: () => game.size.values.map((v) => ({ value: v as Value, label: nameOf(game.size, v) })),
     size: (options) => get(options, game.size.key) as Value,
+    sizeLabel: () => (game.size.label ? t(game.size.label) : null),
+    sizeHint: (options) => game.size.hint?.(get(options, game.size.key)) ?? null,
     resize: (options, size) => set(options, game.size.key, size),
     places: (options) => game.places(options),
     teams: (options) => game.teams?.(options) ?? false,
