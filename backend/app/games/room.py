@@ -27,7 +27,7 @@ import structlog
 from app.games import platform, setup
 from app.games.characters import CHARACTER_NAMES, Character
 from app.games.platform import Conflict, Forbidden, GameError, NotFound, Seat, TableGame
-from app.games.room_schemas import RoomBot, RoomSeatView, RoomStarted, RoomView
+from app.games.room_schemas import HostedBot, RoomBot, RoomSeatView, RoomStarted, RoomView
 from app.games.schemas import GameCreate, GameOptions, SeatSetup
 from app.games.session import GameSession
 from app.games.table_schemas import GameKind
@@ -373,14 +373,20 @@ def _room_of(game: TableGame[Any], token: str) -> tuple[Room, int]:
 
 
 def started(game: TableGame[Any], token: str) -> RoomStarted:
-    """What the host's browser needs to run the game: the answer to starting it, and again if
-    that answer got lost."""
+    """What the host's browser needs to run the game: the answer to starting it, and to asking
+    again after a reload."""
+    if isinstance(game, Room):
+        raise Conflict("the game hasn't started")
     room, me = _room_of(game, token)
     if room.seats[me].id != room.host:
         raise Forbidden("only the host can do this")
     return RoomStarted(
         host_token=game.host_token,
-        bot_tokens={i: s.token for i, s in enumerate(game.seats) if s.client_bot and s.token},
+        bots={
+            i: HostedBot(token=s.token, name=s.client_bot)
+            for i, s in enumerate(game.seats)
+            if s.client_bot and s.token
+        },
     )
 
 

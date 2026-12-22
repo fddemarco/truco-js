@@ -271,10 +271,14 @@ def test_the_room_becomes_its_game_for_the_same_link_and_tokens(client, clock):
     table = Table(client, team_names=["Los Pumas", "Los Teros"], mode="interactive")
     beto = table.join("Beto")
     room = table.view()
+    table.ask("GET", "started", status=409)
     table.ask("POST", "start", {"bots": []}, status=400)  # two places are free
     table.ask("POST", "move", {"member": member(room, "Beto"), "place": 2})
     started = table.start(1, 3, bot=CLIENT)
-    assert set(started["bot_tokens"]) == {"1", "3"}
+    assert [(i, b["name"]) for i, b in started["bots"].items()] == [
+        ("1", "team:sheriff@live"),
+        ("3", "team:sheriff@live"),
+    ]
     view = table.view(beto)
     assert "room" not in view and view["started"] and view["version"] > room["version"]
     assert view["me"] == 2 and view["mode"] == "interactive"
@@ -286,8 +290,9 @@ def test_the_room_becomes_its_game_for_the_same_link_and_tokens(client, clock):
     clock[0] = view["deal_at"]
     assert len(table.view(beto)["my_cards"]) == 3
     # The answer can be asked for again (a lost one), by the host alone.
-    assert table.start() == started
-    table.ask("POST", "start", {"bots": []}, token=beto, status=403)
+    assert table.ask("GET", "started") == started
+    table.ask("GET", "started", token=beto, status=403)
+    table.ask("POST", "start", {"bots": []}, status=409)
     # The host's token works on the game, and the room's requests don't any more.
     table.ask("POST", "shuffle", status=409)
     assert client.post(f"/api/rooms/{table.id}/join", json={}).status_code == 409
@@ -298,12 +303,10 @@ def test_the_room_becomes_its_game_for_the_same_link_and_tokens(client, clock):
 def test_every_format_starts_from_a_room(client):
     for fmt, size in [("pica_pica", 2), ("parejas", 4), ("reglamento", 6), ("redonda", 6)]:
         table = Table(client, fmt)
-        table.start(*range(1, size))
+        started = table.start(*range(1, size))
         view = table.view()
         assert view["format"] == fmt and len(view["seats"]) == size
-        client.post(
-            f"/api/games/{table.id}/end", headers={"X-Host-Token": table.start()["host_token"]}
-        )
+        client.post(f"/api/games/{table.id}/end", headers={"X-Host-Token": started["host_token"]})
 
 
 def test_who_waited_can_watch_the_game(client):

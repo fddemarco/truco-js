@@ -3,6 +3,7 @@
   import { avatarSrc, characterFor } from "$lib/avatar/avatar";
   import { CARD_BACK, cardName, suitSrc, type Suit } from "$lib/cards";
   import { isMessageKey, t } from "$lib/i18n.svelte";
+  import { newGame, tableExit } from "$lib/table/exit";
   import PlayingCard from "./PlayingCard.svelte";
 
   interface Props {
@@ -13,6 +14,7 @@
   }
 
   let { view, myTeam, nameOf }: Props = $props();
+  const exit = tableExit();
 
   const winner = $derived(view.result?.winner ?? null);
   const outcome = $derived(
@@ -116,11 +118,19 @@
     </div>
 
     <nav class="flex flex-wrap justify-center gap-2">
-      <a
-        href={view.id.startsWith("local.") ? "/truco/local" : "/truco/play"}
-        class="rounded-xl bg-amber-400 px-5 py-2 font-black text-amber-950 shadow hover:bg-amber-300"
-        >{t("end.newGame")}</a
-      >
+      {#if exit?.again}
+        <button
+          type="button"
+          class="rounded-xl bg-amber-400 px-5 py-2 font-black text-amber-950 shadow hover:bg-amber-300"
+          onclick={exit.again.go}>{t(exit.again.open ? "room.back" : "room.again")}</button
+        >
+      {:else}
+        <a
+          href={newGame(view)}
+          class="rounded-xl bg-amber-400 px-5 py-2 font-black text-amber-950 shadow hover:bg-amber-300"
+          >{t("end.newGame")}</a
+        >
+      {/if}
       <a href="/truco" class="rounded-xl bg-white/15 px-5 py-2 font-bold hover:bg-white/25"
         >{t("end.home")}</a
       >

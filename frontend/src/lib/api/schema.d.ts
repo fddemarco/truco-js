@@ -698,10 +698,29 @@ export interface paths {
     /**
      * Start the game (host only)
      * @description Starts with everyone who has a place, and `bots` in the free ones. The host's browser
-     *     plays the client-side bots with `bot_tokens`; asking again once started gives the same
-     *     answer.
+     *     plays the client-side ones with the answer's `bots`.
      */
     post: operations["start_api_rooms__game_id__start_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/rooms/{game_id}/started": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * What starting answered (host only)
+     * @description The same answer again, for a host whose browser lost it.
+     */
+    get: operations["started_game_api_rooms__game_id__started_get"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -2179,6 +2198,13 @@ export interface components {
       /** Status */
       status: string;
     };
+    /** HostedBot */
+    HostedBot: {
+      /** Token */
+      token: string;
+      /** Name */
+      name: string;
+    };
     /**
      * Intensity
      * @description How much the run's modifiers may swing the partida: their powers' sum (§2.2).
@@ -2561,11 +2587,11 @@ export interface components {
       /** Host Token */
       host_token: string;
       /**
-       * Bot Tokens
+       * Bots
        * @default {}
        */
-      bot_tokens?: {
-        [key: string]: string;
+      bots?: {
+        [key: string]: components["schemas"]["HostedBot"];
       };
     };
     /**
@@ -4241,6 +4267,39 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  started_game_api_rooms__game_id__started_get: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Seat-Token": string;
+      };
+      path: {
+        game_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RoomStarted"];
+        };
       };
       /** @description Validation Error */
       422: {

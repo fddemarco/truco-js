@@ -11,6 +11,7 @@
   import ExitDialog from "./ExitDialog.svelte";
   import Lobby from "./Lobby.svelte";
   import MatchEnded from "./MatchEnded.svelte";
+  import { loadRoom } from "./storage";
   import type { TableSession } from "./session.svelte";
   import type { TableView } from "./types";
 
@@ -54,7 +55,15 @@
   let asking = $state<ExitKind | null>(null);
   const can = (kind: ExitKind) =>
     canExit(kind, game.latest, game.seat, game.mySeats, game.host !== null);
-  provideTableExit({ can, ask: (kind) => (asking = kind) });
+  // svelte-ignore state_referenced_locally
+  const inRoom = loadRoom(game.gameId) !== null;
+  provideTableExit({
+    can,
+    ask: (kind) => (asking = kind),
+    get again() {
+      return inRoom ? { go: () => void game.again(), open: game.roomOpen } : null;
+    },
+  });
   function exit(kind: ExitKind) {
     asking = null;
     void (kind === "end" ? game.end() : game.forfeit());

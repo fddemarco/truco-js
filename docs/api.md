@@ -236,7 +236,8 @@ Where an online truco game is set up with other people ([ADR 0011](adr/0011-a-ro
 | `POST /api/rooms/{id}/shuffle`            | host                 |                                                                                         | the room, with the teams at random                       |
 | `PUT /api/rooms/{id}/bots`                | host                 | `{"bots": [{"place": 1, "kind": "client_bot", ...}]}`, each a bot seat with its `place` | the room                                                 |
 | `DELETE /api/rooms/{id}/members/{member}` | host                 |                                                                                         | the room, without that person or bot                     |
-| `POST /api/rooms/{id}/start`              | host                 | `{"bots": [...]}` for the free places                                                   | `{host_token, bot_tokens}`. 400 if a place is still free |
+| `POST /api/rooms/{id}/start`              | host                 | `{"bots": [...]}` for the free places                                                   | `{host_token, bots}`: `bots` has the `{token, name}` of the client-side bots, by seat. 400 if a place is still free |
+| `GET /api/rooms/{id}/started` | host | | the same answer, once started |
 | `POST /api/rooms/{id}/again`              | anyone who was in it |                                                                                         | the room again, once the game is over                    |
 
 A room closes 5 minutes after it was created (404 `lobby_expired`). `POST /api/games/{id}/leave` frees your place 8 seconds later unless you come back.

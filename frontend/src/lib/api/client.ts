@@ -86,6 +86,10 @@ export type SeatView = Schemas["SeatView"];
 /** How a game ended before its rules ended it (any table game). */
 export type EndView = Schemas["EndView"];
 export type SeatSetup = Schemas["SeatSetup"];
+export type GameOptions = Schemas["GameOptions"];
+export type RoomView = Schemas["RoomView"];
+export type RoomSeat = Schemas["RoomSeatView"];
+export type RoomBot = Schemas["RoomBot"];
 export type GameEvent = Schemas["EventView"];
 export type StepView = Schemas["StepView"];
 export type SenaView = Schemas["SenaView"];

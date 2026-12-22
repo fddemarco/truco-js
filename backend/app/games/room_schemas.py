@@ -41,11 +41,16 @@ class RoomBots(BaseModel):
     bots: list[RoomBot] = Field([], max_length=MAX_PLACES)
 
 
+class HostedBot(BaseModel):
+    token: str  # its seat's
+    name: str  # its `client_bot`
+
+
 class RoomStarted(BaseModel):
     """What the host's browser needs to run the game it started."""
 
     host_token: str
-    bot_tokens: dict[int, str] = {}  # client-side bots' seats -> their tokens
+    bots: dict[int, HostedBot] = {}  # the client-side bots it plays, by seat
 
 
 class RoomSeatView(TableSeatView):

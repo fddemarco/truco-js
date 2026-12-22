@@ -106,14 +106,14 @@ def remove(game_id: str, member: str, token: SeatToken) -> RoomView:
 )
 def start(game_id: str, body: RoomBots, token: SeatToken) -> RoomStarted:
     """Starts with everyone who has a place, and `bots` in the free ones. The host's browser
-    plays the client-side bots with `bot_tokens`; asking again once started gives the same
-    answer."""
-    return run_game(
-        game_id,
-        lambda game: (
-            game.start(token, body.bots) if isinstance(game, Room) else started(game, token)
-        ),
-    )
+    plays the client-side ones with the answer's `bots`."""
+    return run_game(game_id, lambda game: _room(game).start(token, body.bots))
+
+
+@router.get("/{game_id}/started", summary="What starting answered (host only)")
+def started_game(game_id: str, token: SeatToken) -> RoomStarted:
+    """The same answer again, for a host whose browser lost it."""
+    return run_game(game_id, lambda game: started(game, token))
 
 
 @router.post(
