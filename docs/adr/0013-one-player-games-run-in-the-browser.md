@@ -2,13 +2,13 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-22
-- **Pull request:** #
+- **Pull request:** #99
 
 ## Context
 
 The app is adding games for one person, starting with mahjong solitaire and a solitaire with the Spanish deck. Every game so far is a table: several seats, hidden hands, bots, people on other devices. Those need the server as the referee, or its Python code in the browser through Pyodide when everyone is on one device, and a `TableGame`, a `GameKind`, a room and polling around it.
 
-A one-player game has none of that. Nobody else plays, so there is nobody to hide a card from or to cheat, and nothing to keep in step. It does need quick answers: a mahjong hint plays thousands of random games to the end, and a tap should show at once.
+A one-player game has none of that. Nobody else plays, so there is nobody to hide a card from or to cheat, and nothing to keep in step. It does need quick answers: a mahjong hint plays hundreds of random games to the end, and a tap should show at once.
 
 ## Decision
 

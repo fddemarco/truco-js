@@ -12,6 +12,10 @@
 //   SVG filter, slow to repaint with many cards on the table. Comodines are optional (truco
 //   plays without them).
 //
+// assets/cards/english/<suit>s_<NN>.svg, joker-{red,black}.svg, back.svg
+//                                      ->  static/cards/english/<n>-<suit>.webp, ...
+//   The English deck, drawn by tools/art/english_deck.py.
+//
 // assets/ui/{bg-room,felt,wood}.png  ->  static/ui/<name>.webp   (optional: the table has
 //   gradient fallbacks)
 // assets/ui/banner.jpg, pattern.jpg   ->  static/ui/<name>.webp   (optional: the home page
@@ -34,6 +38,7 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { CHARACTERS, VARIANTS } from "../src/lib/avatar/avatar.ts";
 import { NUMBERS, SUITS } from "../src/lib/cards.ts";
+import { ENGLISH_NUMBERS, ENGLISH_SUITS, JOKERS } from "../src/lib/englishCards.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = join(ROOT, "..", "assets");
@@ -80,6 +85,18 @@ const expected = [
     name: `cards/${n}`,
     size: CARD,
     optional: true,
+  })),
+  ...ENGLISH_SUITS.flatMap((s) =>
+    ENGLISH_NUMBERS.map((n) => ({
+      src: `cards/english/${s}s_${String(n).padStart(2, "0")}`,
+      name: `cards/english/${n}-${s}`,
+      size: CARD,
+    })),
+  ),
+  ...[...JOKERS.map((j) => `joker-${j}`), "back"].map((n) => ({
+    src: `cards/english/${n}`,
+    name: `cards/english/${n}`,
+    size: CARD,
   })),
   {
     src: "ui/bg-room",

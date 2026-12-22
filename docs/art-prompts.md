@@ -37,7 +37,7 @@ A cell is approved only if all of these hold:
 - **Readable at 80 px** next to the neutral face. Check the bottom row of the review sheet. Moustaches and hair easily hide mouth señas.
 - **Same character and frame:** outfit, colours and props match, and nothing is cut off in the aligned frame.
 
-Total: **100 avatar images** (10 characters × 9, plus a portrait each) and **51 cards** (48 + 2 comodines + dorso).
+Total: **100 avatar images** (10 characters × 9, plus a portrait each) and **51 cards** (48 + 2 comodines + dorso). The English deck (55 cards) is drawn by code instead (§2.7).
 
 ---
 
@@ -171,12 +171,30 @@ The model paints a whole card; only its figure is kept. Save the two paintings i
 
 SVG is the source format, at 800×1200 (a raster PNG/JPG with the same name also works). `pnpm import-art` renders each card to `frontend/static/cards/<n>-<suit>.webp` at 400×600. The app serves WebP rather than SVG because the cards' paper texture is an SVG filter, which is slow to repaint with many cards on the table. Each SVG must be self-contained, with no references to other files.
 
+The mahjong tiles aren't made with the image model: `cd frontend && pnpm gen-mahjong` draws them as SVG into `frontend/static/mahjong/` (`frontend/scripts/mahjong-tiles.mjs`; the Chinese characters are outlines of Noto Serif TC, OFL, taken by `tools/art/mahjong_glyphs.py`).
+
 ### 2.6 Review checklist
 
 - [ ] The pip count matches the number on every 1–9 card.
 - [ ] The corner numerals are correct and the suit colour and pinta gaps match the suit.
 - [ ] All 51 cards share the same paper, frame and line style.
 - [ ] The cards are readable at the table's size (about 96 px wide).
+
+### 2.7 The English deck
+
+52 cards, two jokers and a back for poker and other games to come. No image model: `tools/art/english_deck.py` draws every card as vector shapes, on the Spanish deck's paper and frame, with its ink line, palette and faces.
+
+1. Change the drawing in the script and run `uv run tools/art/english_deck.py`. It rewrites `assets/cards/english/`: `<suit>s_<NN>.svg` for suit = `spade`, `heart`, `diamond`, `club` and NN = `01` (ace) … `13` (king), `joker-red.svg`, `joker-black.svg` and `back.svg`. It needs Liberation Serif Bold (`--font` says where) to outline the corner letters; the SVGs need no font.
+2. Run `cd frontend && pnpm import-art --partial`. It writes `frontend/static/cards/english/<n>-<suit>.webp`, `joker-{red,black}.webp` and `back.webp`. It re-encodes the other cards too: commit only the English ones.
+
+In the app, `$lib/englishCards.ts` has the deck and `EnglishCard.svelte` shows a card. The service worker leaves this deck out of what it caches at install, because no game uses it yet; the first offline game that does takes `/cards/english/` out of that list in `src/service-worker.ts`.
+
+What a change keeps:
+
+- Suits are black and red only, on the pips, the indices and the frame. The clothes take the colour of the Spanish suit each one matches (picas blue, corazones red, diamantes gold, tréboles green).
+- The index (letter and suit) is in the left column, clear of the pips and the court's panel, so a fanned hand reads by it.
+- Indices, courts and jokers read the same both ways up; the back is identical upside down, so a turned card gives nothing away.
+- The names games give wild cards hold: the king of hearts has his sword behind his head and no moustache, the king of diamonds has an axe, and the king of diamonds and the jacks of spades and hearts have one eye closed.
 
 ## Part 3: The table (room, felt, wood)
 

@@ -48,6 +48,18 @@ export const ICONS = {
     '<path d="M3 8h9"/><path d="M18 8h3"/><circle cx="15" cy="8" r="3"/><path d="M3 16h3"/><path d="M12 16h9"/><circle cx="9" cy="16" r="3"/>',
   devil:
     '<path d="M5.2 9.3C3.4 8 2.8 5.5 3.5 2.5c1.2 2 2.8 3 5 3.3"/><path d="M18.8 9.3C20.600 8 21.2 5.5 20.5 2.5c-1.2 2-2.8 3-5 3.3"/><path d="M8.5 5.8a9 9 0 0 1 7 0 7.5 7.5 0 0 1 4 6.7c0 4.5-3.5 7.5-7.5 9-4-1.5-7.5-4.5-7.5-9a7.5 7.5 0 0 1 4-6.7z"/><path d="m8 11 2.5 1.2"/><path d="m16 11-2.5 1.2"/><path d="M8.5 15.5c2 1.7 5 1.7 7 0"/>',
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  bulb: '<path d="M9 18h6"/><path d="M10 21.5h4"/><path d="M8.5 15a6.5 6.5 0 1 1 7 0c-.6.5-.8 1.2-.8 2H9.3c0-.8-.2-1.5-.8-2z"/>',
+  shuffle:
+    '<path d="M3 7h3.5c2 0 3.3 1 4.5 3l2 4c1.2 2 2.5 3 4.5 3H21"/><path d="M3 17h3.5c1.5 0 2.6-.6 3.5-1.7"/><path d="M14 8.7C14.9 7.6 16 7 17.5 7H21"/><path d="m18 4 3 3-3 3"/><path d="m18 14 3 3-3 3"/>',
+  eye: '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  shapes:
+    '<path d="M12 3l4.5 7h-9z"/><rect x="3.5" y="14" width="7" height="7" rx="1"/><circle cx="17" cy="17.5" r="3.5"/>',
+  restart: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>',
+  plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
+  recycle:
+    '<path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15"/><path d="M4 20v-5h5"/>',
+  finish: '<path d="m6 11 6-6 6 6"/><path d="m6 18 6-6 6 6"/>',
   leave:
     '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>',
 } as const;

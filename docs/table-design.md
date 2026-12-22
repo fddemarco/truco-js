@@ -131,6 +131,11 @@ Rules:
 - **On a phone nothing sits between a face and the played cards.** The rivals' hands aren't
   drawn (the cards played say how many are left), and the mazo is beside the dealer's face,
   toward the middle. On a computer a hand sits by its face and the mazo on the felt.
+- **A covered card says its number and suit.** Where cards overlap in a column (the solitario),
+  the strip of each one that stays in sight is a plain band with its number and suit, big
+  enough to read, over the art. On a card narrower than 80px the uncovered ones carry a
+  bigger number in the corner too: the printed one is unreadable there. A long column draws
+  its cards closer together; it never goes past the felt or scrolls.
 - **Cards stay on the felt,** at least 5px inside its rim, at rest and when a stack spreads
   out to be read (`.felt-room`, `spreadNudge`). The viewer's hand is the exception on a
   computer: it sits on the floor.
