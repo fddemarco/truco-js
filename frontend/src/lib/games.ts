@@ -85,6 +85,20 @@ export const GAMES: readonly GameEntry[] = [
       [4, "copa"],
     ],
   },
+  {
+    id: "solitario",
+    name: "Solitario español",
+    group: "solitarios",
+    hint: "hub.solitario",
+    href: "/solitario",
+    players: [1, 1],
+    cards: [
+      [12, "oro"],
+      [11, "copa"],
+      [10, "espada"],
+      [7, "basto"],
+    ],
+  },
 ];
 
 export const GROUPS: readonly { id: GameGroup; title: MessageKey }[] = [
