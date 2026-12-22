@@ -15,6 +15,7 @@ from app import (
     db,
     models,  # noqa: F401  (register tables)
 )
+from tests.conftest import TEST_DATABASE_URL
 
 
 def _diff(engine):
@@ -74,6 +75,27 @@ def test_a_database_from_before_alembic_is_adopted_with_its_rows(tmp_path, monke
     assert "botconfig" not in tables  # saved bots were dropped (0004)
     db.migrate(engine)  # already at head: nothing to do
     assert db.current_revision(engine) == db._head()
+
+
+@pytest.mark.skipif(not TEST_DATABASE_URL, reason="Postgres only (TEST_DATABASE_URL)")
+def test_production_s_older_format_enum_gets_every_format(data_dir):
+    # Production's enum was made before `parejas` and adopted as it was (0001): 0006 failed there
+    # with `"PAREJAS" is not an existing enum label`, and with it the production build.
+    from alembic import command
+
+    engine = db.get_engine()
+    with engine.begin() as conn:
+        command.downgrade(db._alembic_config(conn), "0005")
+        conn.execute(text("ALTER TABLE win_rate ALTER COLUMN format TYPE varchar"))
+        conn.execute(text("DROP TYPE format"))
+        conn.execute(text("CREATE TYPE format AS ENUM ('REGLAMENTO', 'REDONDA', 'PICA_PICA')"))
+        conn.execute(
+            text("ALTER TABLE win_rate ALTER COLUMN format TYPE format USING format::format")
+        )
+    db.migrate(engine)
+    with engine.connect() as conn:
+        labels = conn.execute(text("SELECT unnest(enum_range(NULL::format))::text")).scalars().all()
+    assert labels == ["REGLAMENTO", "REDONDA", "PAREJAS", "PAREJAS_PICA_PICA", "PICA_PICA"]
 
 
 def test_postgres_never_migrates_on_first_use_and_says_when_behind(monkeypatch):

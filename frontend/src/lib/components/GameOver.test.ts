@@ -4,6 +4,7 @@ import type { GameView } from "$lib/api/client";
 import GameOver from "./GameOver.svelte";
 
 const view = {
+  id: "abc",
   team_names: ["Los Pumas", "Los Teros"],
   score: [30, 22],
   result: { kind: "deportivo", winner: 0 },
@@ -25,8 +26,12 @@ const view = {
   ],
 } as unknown as GameView;
 
-function setup(myTeam: number | null) {
-  render(GameOver, { view, myTeam, nameOf: (s: number) => (s === 0 ? "Vos" : `P${s}`) });
+function setup(myTeam: number | null, changes: Partial<GameView> = {}) {
+  render(GameOver, {
+    view: { ...view, ...changes },
+    myTeam,
+    nameOf: (s: number) => (s === 0 ? "Vos" : `P${s}`),
+  });
 }
 
 describe("GameOver", () => {
@@ -77,5 +82,12 @@ describe("GameOver", () => {
     );
     expect(screen.getByRole("link", { name: "Inicio" }).getAttribute("href")).toBe("/truco");
     expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("sets up another local game after one", () => {
+    setup(0, { id: "local.abc" });
+    expect(screen.getByRole("link", { name: "Nueva partida" }).getAttribute("href")).toBe(
+      "/truco/local",
+    );
   });
 });

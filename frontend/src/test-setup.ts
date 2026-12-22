@@ -37,6 +37,13 @@ if (browser && !window.ResizeObserver) {
   } as unknown as typeof window.ResizeObserver;
 }
 
+// jsdom doesn't open modal dialogs: show them, without the focus trap and the backdrop.
+if (browser && !HTMLDialogElement.prototype.showModal) {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+}
+
 // The UI starts in the browser's language (lib/i18n.svelte.ts); jsdom's is English. The tests
 // are written against the Spanish copy, so their browser speaks Spanish.
 if (browser) {

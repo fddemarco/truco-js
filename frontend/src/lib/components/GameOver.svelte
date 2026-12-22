@@ -117,7 +117,7 @@
 
     <nav class="flex flex-wrap justify-center gap-2">
       <a
-        href="/truco/play"
+        href={view.id.startsWith("local.") ? "/truco/local" : "/truco/play"}
         class="rounded-xl bg-amber-400 px-5 py-2 font-black text-amber-950 shadow hover:bg-amber-300"
         >{t("end.newGame")}</a
       >

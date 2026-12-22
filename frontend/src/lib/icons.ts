@@ -42,6 +42,11 @@ export const ICONS = {
   download: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/>',
   flag: '<path d="M5 22V4"/><path d="M5 4h13l-3 4.5L18 13H5"/>',
   stop: '<circle cx="12" cy="12" r="10"/><path d="M9 9h6v6H9z"/>',
+  close: '<path d="M6 6l12 12"/><path d="M18 6 6 18"/>',
+  sliders:
+    '<path d="M3 8h9"/><path d="M18 8h3"/><circle cx="15" cy="8" r="3"/><path d="M3 16h3"/><path d="M12 16h9"/><circle cx="9" cy="16" r="3"/>',
+  devil:
+    '<path d="M5.2 9.3C3.4 8 2.8 5.5 3.5 2.5c1.2 2 2.8 3 5 3.3"/><path d="M18.8 9.3C20.600 8 21.2 5.5 20.5 2.5c-1.2 2-2.8 3-5 3.3"/><path d="M8.5 5.8a9 9 0 0 1 7 0 7.5 7.5 0 0 1 4 6.7c0 4.5-3.5 7.5-7.5 9-4-1.5-7.5-4.5-7.5-9a7.5 7.5 0 0 1 4-6.7z"/><path d="m8 11 2.5 1.2"/><path d="m16 11-2.5 1.2"/><path d="M8.5 15.5c2 1.7 5 1.7 7 0"/>',
   leave:
     '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>',
 } as const;

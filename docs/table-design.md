@@ -39,7 +39,7 @@ one above it.
 | Board (`.layer-board`)  | the floor, the felt, the seats, the played cards and the mazo, cards in flight, banners and the deal countdown                                                                                                   | `--z-board` (0)                   |
 | Controls (`.layer-hud`) | desktop: the rail (☰, scoreboard, Modo Fiesta, prompt), Jugadas top right and the dock (TableInputs, the señas bar, the hand, the action panel). Phone: the top bar, the mano strip, the dock, voice and camera | `--z-hud` (10)                    |
 | Panels                  | the menus and the move log (desktop, hanging from the rail), the phone's sheets and their backdrop (inside the controls layer, above its other parts)                                                            | higher, inside the controls layer |
-| Takeovers               | PartyReveal, GameOver, MatchEnded (a game that ended early), the phone's turn-upright notice; GameSettings and Modo Fiesta's dialogs (fixed, above the scene)                                                                                          | 50 and up                         |
+| Takeovers               | PartyReveal, GameOver, MatchEnded (a game that ended early), the phone's turn-upright notice; GameSettings and Modo Fiesta's dialogs (fixed, above the scene)                                                    | 50 and up                         |
 
 Rules:
 
@@ -243,6 +243,11 @@ the bottom right on a computer and along the bottom on a phone:
   game.
 - **Menus use progressive disclosure:** the main choice and sensible defaults first, detail
   one page down (a row with a summary of its value), and always one way back, top left.
+- **Setting up a truco table is one screen, ready to start:** the number of players and who
+  sits where stay in sight; every other option lives in a floating menu whose button says
+  what is set. A menu comes from the bottom edge on a phone and is centered on a computer,
+  closes with the ×, Escape, a tap outside or the phone's back button, and a single choice
+  closes it by itself. One gold button per screen.
 - **Every user-facing string goes through `t()`,** in Spanish and English.
 
 ## Checklist for a UI change

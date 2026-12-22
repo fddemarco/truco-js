@@ -1,0 +1,133 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { CHARACTERS } from "$lib/avatar/avatar";
+import { CHAMPION, ROSTER } from "$lib/bots/roster";
+import { saveTeamBot, loadTeamBots, teamChampion } from "$lib/bots/teams";
+import { botCard, botGroups, botSeat, championOf, shortlist, type BotSources } from "./bots";
+import { firstSeats, rollBots, withCharacter } from "./seats";
+import { DEFAULT_SETUP, formatOf, loadSetup, parseSetup, saveSetup, SIZES } from "./setup";
+
+const src = (size: 2 | 4 | 6, more: Partial<BotSources> = {}): BotSources => ({
+  size,
+  locale: "es",
+  saved: [],
+  presets: [{ key: "prolijo", name: "Prolijo" } as never],
+  ...more,
+});
+
+beforeEach(() => localStorage.clear());
+
+describe("the table's settings", () => {
+  it("plays pica-pica with partners unless only redondas is on", () => {
+    const formats = SIZES.flatMap((size) =>
+      [false, true].map((soloRedondas) => formatOf({ size, soloRedondas })),
+    );
+    expect(formats).toEqual([
+      "pica_pica",
+      "pica_pica",
+      "parejas_pica_pica",
+      "parejas",
+      "reglamento",
+      "redonda",
+    ]);
+  });
+
+  it("remembers the last table and drops what it can't read", () => {
+    const setup = { ...DEFAULT_SETUP, size: 6 as const, party: "caos" as const, bots: { 6: "x" } };
+    saveSetup(setup);
+    expect(loadSetup()).toEqual(setup);
+    expect(parseSetup("{")).toEqual(DEFAULT_SETUP);
+    expect(parseSetup('{"size":5,"mode":"x","party":3,"bots":[1],"soloRedondas":1}')).toEqual(
+      DEFAULT_SETUP,
+    );
+  });
+});
+
+describe("the bots a table offers", () => {
+  it("has a champion for each size, first in its short list", () => {
+    expect(championOf(2)).toBe(`rated:${CHAMPION.key}`);
+    for (const size of [4, 6] as const) expect(championOf(size)).toBe(teamChampion(size));
+    for (const size of SIZES) {
+      const list = shortlist(src(size));
+      expect(list).toHaveLength(6);
+      expect(list[0].value).toBe(championOf(size));
+      const elos = list.map((b) => b.elo!);
+      expect(elos).toEqual([...elos].sort((a, b) => b - a));
+    }
+  });
+
+  it("offers every level of the champion one against one, and one bot of each style in teams", () => {
+    const levels = ROSTER.filter((b) => b.level).map((b) => `rated:${b.key}`);
+    const values = shortlist(src(2)).map((b) => b.value);
+    expect(values).toEqual(expect.arrayContaining(levels));
+    const names = shortlist(src(6)).map((b) => b.name);
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  it("only seats a bot where it can play", () => {
+    expect(botCard(championOf(2), src(4))).toBeNull();
+    expect(botCard(championOf(4), src(2))).toBeNull();
+    for (const bad of ["rated:none", "team:none@live", "team:x", "teamsaved:gone", "preset:none"])
+      for (const size of SIZES) expect(botCard(bad, src(size))).toBeNull();
+    // A choice that is gone plays as the champion.
+    expect(botSeat("teamsaved:gone", src(4))).toMatchObject({
+      kind: "client_bot",
+      client_bot: championOf(4),
+    });
+  });
+
+  it("sends each kind of bot as the server knows it", () => {
+    expect(botSeat("preset:prolijo", src(2))).toMatchObject({ kind: "bot", bot_preset: "prolijo" });
+    expect(botSeat(championOf(2), src(2))).toMatchObject({
+      client_bot: CHAMPION.key,
+      marker: CHAMPION.marker,
+    });
+    const mine = saveTeamBot({ name: "Mío", core: "prolijo", layer: "socio", marker: "ojo" });
+    const saved = src(4, { saved: loadTeamBots() });
+    expect(botSeat(`teamsaved:${mine.id}`, saved)).toMatchObject({
+      client_bot: "team:prolijo@socio",
+      marker: "ojo",
+    });
+    expect(botGroups(saved, "")[0].bots[0]).toMatchObject({ name: "Mío" });
+  });
+
+  it("lists every bot by Elo in groups, the chosen one included", () => {
+    const chosen = "team:cauteloso@mute";
+    const all = botGroups(src(4), chosen).flatMap((g) => g.bots.map((b) => b.value));
+    expect(all).toContain(chosen);
+    expect(all).toContain("preset:prolijo");
+    expect(new Set(all).size).toBe(all.length);
+  });
+});
+
+describe("the places", () => {
+  const seats = firstSeats({ name: "Franco", character: "sombra" });
+  const faces = (s: typeof seats) => new Set(s.map((x) => x.character)).size;
+
+  it("start with this player and bots of different characters", () => {
+    expect(seats.map((s) => s.kind)).toEqual(["human", ...Array(5).fill("bot")]);
+    expect(seats[0].character).toBe("sombra");
+    expect(faces(seats)).toBe(6);
+  });
+
+  it("the dice change bots and characters, not people", () => {
+    const shared = seats.map((s, i) => (i === 3 ? { ...s, kind: "human" as const } : s));
+    for (let n = 0; n < 20; n++) {
+      const rolled = rollBots(shared, 6);
+      expect(rolled[0]).toEqual(shared[0]);
+      expect(rolled[3]).toEqual(shared[3]);
+      expect(faces(rolled)).toBe(6);
+      expect(rolled[1].bot).toMatch(/^team:/);
+      expect(rolled[1].bot).toBe(rolled[5].bot); // partners share it
+    }
+    expect(rollBots(seats, 2)[1].bot).toMatch(/^rated:/);
+    expect(rollBots(seats, 2)[2].bot).toBeNull();
+  });
+
+  it("swap characters instead of repeating them", () => {
+    const taken = withCharacter(seats, 1, "sombra");
+    expect(taken[1].character).toBe("sombra");
+    expect(taken[0].character).toBe(seats[1].character);
+    const free = CHARACTERS.find((c) => !seats.some((s) => s.character === c))!;
+    expect(faces(withCharacter(seats, 1, free))).toBe(6);
+  });
+});
