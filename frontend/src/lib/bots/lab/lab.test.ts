@@ -5,13 +5,14 @@ import * as A from "../sim/actions.ts";
 import { cardId as c } from "../sim/cards.ts";
 import { Duel } from "../sim/duel.ts";
 import { Partido } from "../sim/partido.ts";
-import { Rng } from "../sim/rng.ts";
+import { mix, Rng } from "../sim/rng.ts";
 import { resolve } from "./catalog.ts";
 import { truco, Table } from "./play.ts";
 import { clear, diff, estimate } from "@juegos/lab/stats";
 import { creditManos, narrow, partidoChances, Trainer, widen } from "./rl.ts";
 import { situationKey, Visits } from "./situations.ts";
 import { findLeaks, formatLeaks } from "./leaks.ts";
+import { Crew, CrewTrainer, Hand } from "./crew.ts";
 import { cycle } from "./improve.ts";
 import { generation } from "./es.ts";
 import type { Pool } from "@juegos/lab/pool";
@@ -397,31 +398,138 @@ describe("the improvement loop", () => {
     expect(formatLeaks(r, "pasivo", 1).split("\n")).toHaveLength(5);
   });
 
-  it("runs a cycle and promotes only a candidate that is better and no easier to exploit", async () => {
+  const o = {
+    pool: [resolve("maniac"), resolve("derecho")],
+    slow: ["derecho"],
+    updates: 1,
+    batch: 4,
+    leakManos: 200,
+    chanceManos: 500,
+    ladder: [20],
+    focus: 5,
+    seed: 1,
+  };
+
+  it("trains a candidate that keeps the champion's switches, against all but the slow bots", async () => {
     const pool = {
       run: (tasks: Task[]) => Promise.resolve(tasks.map((t) => run(truco, t))),
       size: 1,
       game: truco,
     } as unknown as Pool;
-    const o = {
-      pool: [resolve("maniac"), resolve("derecho")],
-      slow: ["derecho"],
-      updates: 2,
-      hunterUpdates: 1,
-      batch: 10,
-      leakManos: 1000,
-      chanceManos: 2000,
-      ladder: [20],
-      hunterPairs: 20,
-      huntersEach: 1,
-      focus: 5,
-      seed: 1,
+    const crew = new Crew(2);
+    try {
+      const r = await cycle(resolve("champion"), o, "candidate", pool, crew);
+      expect(r.candidate.params?.clutch).toBe(1);
+      expect(r.report.rows.map((x) => x.opp)).toEqual(["maniac"]);
+    } finally {
+      await crew.close();
+    }
+  });
+
+  it.each([
+    ["better", true],
+    ["level", false],
+  ])("promotes only a better candidate: %s", async (how, promote) => {
+    const pool = {
+      run: (tasks: Task[]) =>
+        Promise.resolve(
+          tasks.map((t) => {
+            const r = run(truco, t);
+            const wins = how === "better" && t.me.name === "candidate";
+            return { ...r, values: r.values.map((_, i) => (wins ? 1 : i % 2 ? 1 : -1)) };
+          }),
+        ),
+      size: 1,
+      game: truco,
+    } as unknown as Pool;
+    const crew = new Crew(1);
+    try {
+      const r = await cycle(resolve("champion"), o, "candidate", pool, crew);
+      expect(r.promote).toBe(promote);
+      expect(r.why.startsWith("better")).toBe(promote);
+    } finally {
+      await crew.close();
+    }
+  });
+});
+
+describe("training on several threads", () => {
+  const champion = resolve("champion");
+  const W = partidoChances(resolve("odds2-pool-1"), 5_000, 1);
+  const o = {
+    hidden: 32,
+    batch: 8,
+    updates: 1,
+    lr: 0.005,
+    entropy: 0.01,
+    seed: 1,
+    pool: [resolve("maniac"), resolve("sheriff")],
+    selfShare: 0.1,
+    leagueShare: 0.2,
+    partidos: true,
+    memory: true,
+    pfsp: 3,
+    ema: 0.98,
+    magnet: 0.5,
+    credit: 0.5,
+    replay: 4,
+  };
+  const init = () => RlNet.parse(32, String(champion.params?.weights));
+  /** A crew without threads: the same jobs, answered here. */
+  function local(size: number): Crew {
+    const hands = Array.from({ length: size }, () => new Hand());
+    const ask = (i: number, job: Parameters<Hand["handle"]>[0]) =>
+      Promise.resolve(structuredClone(hands[i].handle(structuredClone(job))));
+    return {
+      size,
+      ask,
+      all: (job: Parameters<Hand["handle"]>[0]) => Promise.all(hands.map((_, i) => ask(i, job))),
+    } as unknown as Crew;
+  }
+
+  it("moves the weights exactly as one thread does with the same batch", async () => {
+    const crew = await CrewTrainer.start(o, local(1), init());
+    await crew.rivals(W, []);
+    const alone = new Trainer({ ...o, seed: mix(o.seed, 0) }, init());
+    alone.W = W;
+    for (let i = 0; i < 3; i++) {
+      if (i === 1) {
+        alone.snapshot();
+        await crew.snapshot();
+      }
+      expect(await crew.update()).toEqual(alone.update());
+    }
+    expect(crew.spec("a").params).toEqual(alone.spec("a").params);
+    expect(crew.t.manos).toBe(alone.manos);
+    expect([...crew.t.poolWins]).toEqual([...alone.poolWins]);
+  });
+
+  it("splits the batch between threads, and gives the same bot every time", async () => {
+    const train = async (crew: Crew) => {
+      const t = await CrewTrainer.start(o, crew, init());
+      await t.rivals(W, []);
+      const { steps } = await t.update();
+      expect(steps).toBeGreaterThan(0);
+      return t.spec("a").params?.weights;
     };
-    const r = await cycle(resolve("champion"), [], o, "candidate", pool);
-    expect(r.candidate.params?.clutch).toBe(1); // the champion's own switch stays on
-    const { mean, ci } = r.report.overall.diff!;
-    expect(r.hunted === null).toBe(mean - ci <= 0);
-    if (r.promote) expect(r.hunted!.candidate).toBeLessThan(r.hunted!.champion + r.hunted!.margin);
-    else expect(r.why).toMatch(/not better|easier to exploit/);
+    const crew = new Crew(2);
+    try {
+      expect(await train(crew)).toBe(await train(local(2)));
+      const [a, b] = await crew.chances(champion, [undefined, resolve("maniac")], 2_000, 1);
+      expect(a).toEqual(partidoChances(champion, 2_000, 1));
+      expect(b).toEqual(partidoChances(champion, 2_000, 1, resolve("maniac")));
+      const pool = [resolve("maniac")];
+      const leaks = await crew.leaks(champion, pool, [b], { manos: 2_000, seed: 1 });
+      expect(leaks.manos).toBeGreaterThanOrEqual(2_000);
+      expect(leaks.leaks.length).toBeGreaterThan(0);
+    } finally {
+      await crew.close();
+    }
+  });
+
+  it("reports a failed job instead of hanging", async () => {
+    const crew = new Crew(1);
+    await expect(crew.all({ do: "gradient", mean: 0, sd: 1 })).rejects.toThrow(/needs a trainer/);
+    await crew.close();
   });
 });

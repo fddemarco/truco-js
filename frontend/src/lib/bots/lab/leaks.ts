@@ -53,7 +53,7 @@ export type Leaks = {
   leaks: Leak[];
 };
 
-type Cell = {
+export type Cell = {
   n: [number, number];
   chosen: [number, number];
   worth: [Float64Array, Float64Array];
@@ -80,6 +80,9 @@ function describe(d: Duel, me: number, tanto: number): string {
     .join("; ");
 }
 
+/** What one run saw, by situation; several runs add up (`rankLeaks`). */
+export type Seen = { cells: Map<string, Cell>; decisions: number; manos: number };
+
 /** `chances[i]` is the bot's chance of the partido against `pool[i]`. */
 export function findLeaks(
   spec: BotSpec,
@@ -87,6 +90,16 @@ export function findLeaks(
   chances: Float64Array[],
   o: { manos: number; seed: number; minSeen?: number },
 ): Leaks {
+  return rankLeaks([seeLeaks(spec, pool, chances, o)], o.minSeen);
+}
+
+/** Plays the manos and adds up what every move was worth in each situation. */
+export function seeLeaks(
+  spec: BotSpec,
+  pool: BotSpec[],
+  chances: Float64Array[],
+  o: { manos: number; seed: number },
+): Seen {
   const rng = new Rng(o.seed);
   const bot = build(spec);
   const rivals = pool.map((s) => build(s));
@@ -96,7 +109,6 @@ export function findLeaks(
   const branch = new Duel();
   const rivalView = new Duel();
   const cells = new Map<string, Cell>();
-  const minSeen = o.minSeen ?? 15;
   let decisions = 0;
   let manos = 0;
   for (let g = 0; manos < o.manos; g++) {
@@ -159,6 +171,30 @@ export function findLeaks(
         d.apply(action);
       }
       p.close();
+    }
+  }
+  return { cells, decisions, manos };
+}
+
+/** The situations of several runs together, costliest first. */
+export function rankLeaks(runs: Seen[], minSeen = 15): Leaks {
+  const cells = new Map<string, Cell>();
+  let decisions = 0;
+  let manos = 0;
+  for (const run of runs) {
+    decisions += run.decisions;
+    manos += run.manos;
+    for (const [key, from] of run.cells) {
+      const to = cells.get(key);
+      if (!to) {
+        cells.set(key, from);
+        continue;
+      }
+      for (const h of [0, 1]) {
+        to.n[h] += from.n[h];
+        to.chosen[h] += from.chosen[h];
+        for (let m = 0; m < MACROS; m++) to.worth[h][m] += from.worth[h][m];
+      }
     }
   }
   const leaks: Leak[] = [];

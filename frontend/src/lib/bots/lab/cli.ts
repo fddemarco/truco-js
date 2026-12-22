@@ -14,9 +14,9 @@
  *                                                  evolution strategies on an rl net's weights
  *   leaks [<bot>] [--manos 200000] [--seed 1] [--show 15]
  *                                                  the bot's costliest decisions
- *   improve [--cycles 1] [--updates 300] [--seed 1000] [--hunters a,b]
+ *   improve [--cycles 1] [--updates 300] [--seed 1000]
  *                                                  the self-improving loop: find the champion's
- *                                                  leaks, train on them, evaluate, hunt, promote
+ *                                                  leaks, train on them, evaluate, promote
  *   elo [--units 500] [--slow-units 150] [--bots a,b,...] [--out ratings]
  *                                                  rate bots by Elo from a round robin (notebook/ratings.md)
  *   verdict <note> keep|drop|iterate "summary"     close a note
@@ -50,9 +50,10 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { BASELINES, SAVED, defaultPool, nameOf, resolve } from "./catalog.ts";
 import * as champions from "./champions.ts";
 import { tune, type Space } from "@juegos/lab/tune";
-import { partidoChances, Trainer } from "./rl.ts";
+import { partidoChances } from "./rl.ts";
 import { roster, roundRobin, write as writeRatings } from "./ratings.ts";
-import { findLeaks, formatLeaks } from "./leaks.ts";
+import { formatLeaks } from "./leaks.ts";
+import { Crew, CrewTrainer } from "./crew.ts";
 import { cycle } from "./improve.ts";
 import { generation } from "./es.ts";
 import { nashWeights } from "./nash.ts";
@@ -226,7 +227,8 @@ async function rlCommand(f: Record<string, string>): Promise<void> {
   const evalPool = (f["eval-pool"] ?? RL_POOL).split(",").map(resolve);
   const init = f.init ? resolve(f.init) : null;
   const hidden = init ? Number(init.params?.hidden ?? 32) : Number(f.hidden ?? 32);
-  const trainer = new Trainer(
+  const crew = new Crew();
+  const trainer = await CrewTrainer.start(
     {
       hidden,
       batch: Number(f.batch ?? 4000),
@@ -250,20 +252,23 @@ async function rlCommand(f: Record<string, string>): Promise<void> {
       pfsp: Number(f.pfsp ?? 0),
       magnet: Number(f.magnet ?? 0),
     },
+    crew,
     init ? Net.parse(hidden, String(init.params?.weights)) : undefined,
   );
-  if (f.reward === "partido" || f.credit !== undefined || f.replay)
-    trainer.W = partidoChances(gate, 400_000, 99);
+  const priced = f.reward === "partido" || f.credit !== undefined || !!f.replay;
+  const W = priced ? (await crew.chances(gate, [undefined], 400_000, 99))[0] : null;
   // Against each rival, not against itself: `--versus 1`.
-  const versus = (bot: BotSpec) => pool.map((b) => partidoChances(bot, 30_000, 99, b));
-  if (trainer.W && f.versus === "1") trainer.poolW = versus(init ?? gate);
+  const versus = (bot: BotSpec) =>
+    W && f.versus === "1" ? crew.chances(bot, pool, 30_000, 99) : Promise.resolve([]);
+  let poolWeights: number[] | null = null;
   if (f.nash === "1") {
     // Opponents by the Nash mixture of the round robin (ratings.json), with a floor so every
     // pool bot still shows up.
     const w = nashWeights(pool.map(nameOf), f["nash-from"] ?? "ratings");
-    trainer.poolWeights = w.map((x) => x + 0.02);
+    poolWeights = w.map((x) => x + 0.02);
     console.log(pool.map((b, i) => `${nameOf(b)} ${(w[i] * 100).toFixed(1)}%`).join(", "));
   }
+  await trainer.rivals(W, await versus(init ?? gate), poolWeights);
   const note = f.hypothesis
     ? notebook.open(slug, f.hypothesis, `pnpm lab ${process.argv.slice(2).map(quote).join(" ")}`)
     : null;
@@ -281,13 +286,13 @@ async function rlCommand(f: Record<string, string>): Promise<void> {
     const evalEvery = Number(f["eval-every"] ?? 1);
     for (let it = 1; it <= iterations; it++) {
       // The chances against each rival change as the bot learns to beat it.
-      if (trainer.poolW.length && it > 1 && it % 5 === 1)
-        trainer.poolW = versus(trainer.spec(slug));
+      if (W && f.versus === "1" && it > 1 && it % 5 === 1)
+        await trainer.rivals(W, await versus(trainer.spec(slug)), poolWeights);
       let mean = 0;
       let entropy = 0;
       const updates = Number(f.updates ?? 50);
       for (let u = 0; u < updates; u++) {
-        const s = trainer.update();
+        const s = await trainer.update();
         mean += s.mean / updates;
         entropy += s.entropy / updates;
       }
@@ -310,7 +315,7 @@ async function rlCommand(f: Record<string, string>): Promise<void> {
       const better = diff.mean > best;
       if (better) {
         best = diff.mean;
-        trainer.snapshot();
+        await trainer.snapshot();
         writeFileSync(
           `${SAVED}${slug}.json`,
           JSON.stringify({ family: "rl", params: cand.params }) + "\n",
@@ -319,7 +324,7 @@ async function rlCommand(f: Record<string, string>): Promise<void> {
       // Partido values are wins - 1 per duplicate pair (see eval.ts format).
       const pct = (x: number) => `${x >= 0 ? "+" : ""}${(x * 50).toFixed(1)}%`;
       const rate = ((report.overall.cand.mean + 1) * 50).toFixed(1);
-      const row = `| ${it} | ${trainer.manos.toLocaleString("en")} | ${mean.toFixed(3)} | ${entropy.toFixed(2)} | ${rate}% | ${pct(diff.mean)} +/- ${(diff.ci * 50).toFixed(1)} | ${better ? `yes (league ${trainer.league.length})` : "no"} |`;
+      const row = `| ${it} | ${trainer.t.manos.toLocaleString("en")} | ${mean.toFixed(3)} | ${entropy.toFixed(2)} | ${rate}% | ${pct(diff.mean)} +/- ${(diff.ci * 50).toFixed(1)} | ${better ? `yes (league ${trainer.t.league.length})` : "no"} |`;
       lines.push(row);
       console.log(row);
     }
@@ -327,22 +332,27 @@ async function rlCommand(f: Record<string, string>): Promise<void> {
     console.log(`\n${text}`);
     if (note) notebook.addResults(note, text);
   } finally {
-    await workers.close();
+    await Promise.all([workers.close(), crew.close()]);
   }
 }
 
 /** Where a bot loses the partido by its choices (`lab/leaks.ts`). */
-function leaksCommand(pos: string[], f: Record<string, string>): void {
+async function leaksCommand(pos: string[], f: Record<string, string>): Promise<void> {
   const bot = resolve(pos[0] ?? "champion");
   const pool = (f.pool ? f.pool.split(",").map(resolve) : defaultPool()).filter(
     (b) => nameOf(b) !== nameOf(bot) && !SLOW.includes(nameOf(b)),
   );
-  const chances = pool.map((b) => partidoChances(bot, 60_000, 99, b));
-  const r = findLeaks(bot, pool, chances, {
-    manos: Number(f.manos ?? 200_000),
-    seed: Number(f.seed ?? 1),
-  });
-  console.log(formatLeaks(r, nameOf(bot), Number(f.show ?? 15)));
+  const crew = new Crew();
+  try {
+    const chances = await crew.chances(bot, pool, 60_000, 99);
+    const r = await crew.leaks(bot, pool, chances, {
+      manos: Number(f.manos ?? 200_000),
+      seed: Number(f.seed ?? 1),
+    });
+    console.log(formatLeaks(r, nameOf(bot), Number(f.show ?? 15)));
+  } finally {
+    await crew.close();
+  }
 }
 
 /** The self-improving loop (`lab/improve.ts`): each cycle is a note, and its promotions are
@@ -352,8 +362,7 @@ async function improveCommand(f: Record<string, string>): Promise<void> {
   const workers = new Pool(truco, f.workers ? Number(f.workers) : undefined);
   const cycles = Number(f.cycles ?? 1);
   const seed = Number(f.seed ?? 1000);
-  // Bots trained against earlier champions, if any (`--hunters a,b`): they join the pool.
-  let hunters: BotSpec[] = f.hunters ? f.hunters.split(",").map(resolve) : [];
+  const crew = new Crew();
   try {
     for (let i = 0; i < cycles; i++) {
       const champion = resolve("champion");
@@ -361,29 +370,26 @@ async function improveCommand(f: Record<string, string>): Promise<void> {
       if (champion.family !== "rl") throw new Error("the loop trains rl bots only");
       const note = notebook.open(
         `${f.slug ?? "improve"}-${i + 1}`,
-        `Trained on the decisions that cost ${nameOf(real)} most, each rewarded by what it is worth, a candidate beats it over the pool on fresh deals and is no easier to exploit.`,
+        `Trained on the decisions that cost ${nameOf(real)} most, each rewarded by what it is worth, a candidate beats it over the pool on fresh deals.`,
         `pnpm lab ${process.argv.slice(2).map(quote).join(" ")}`,
       );
       const name = `rl-improve-${note.id}`;
       const r = await cycle(
         champion,
-        hunters,
         {
           pool: defaultPool(),
           slow: SLOW,
           updates: Number(f.updates ?? 300),
-          hunterUpdates: Number(f["hunter-updates"] ?? 450),
           batch: Number(f.batch ?? 400),
           leakManos: Number(f["leak-manos"] ?? 200_000),
           chanceManos: 30_000,
           ladder: f.ladder ? f.ladder.split(",").map(Number) : [2000, 10_000],
-          hunterPairs: 2000,
-          huntersEach: Number(f["hunters-each"] ?? 2),
           focus: Number(f.focus ?? 200),
           seed: seed + 100 * i,
         },
         name,
         workers,
+        crew,
         (line) => console.log(`note ${note.id}: ${line}`),
       );
       writeFileSync(
@@ -391,7 +397,7 @@ async function improveCommand(f: Record<string, string>): Promise<void> {
         JSON.stringify({ family: "rl", params: r.candidate.params }) + "\n",
       );
       notebook.addResults(note, `${formatLeaks(r.leaks, nameOf(real))}\n\n${format(r.report)}`);
-      const verdict = r.promote ? "keep" : r.hunted ? "iterate" : "drop";
+      const verdict = r.promote ? "keep" : "drop";
       notebook.close(
         notebook.find(note.id),
         verdict,
@@ -399,16 +405,9 @@ async function improveCommand(f: Record<string, string>): Promise<void> {
       );
       console.log(`note ${note.id}: ${verdict}, ${r.why}`);
       if (r.promote) champions.promote({ ...r.candidate, name });
-      // Kept on disk, so a later run can start from them (`--hunters`).
-      for (const h of r.hunters)
-        writeFileSync(
-          `${SAVED}${nameOf(h)}.json`,
-          JSON.stringify({ family: "rl", params: h.params }) + "\n",
-        );
-      hunters = [...hunters, ...r.hunters];
     }
   } finally {
-    await workers.close();
+    await Promise.all([workers.close(), crew.close()]);
   }
 }
 
