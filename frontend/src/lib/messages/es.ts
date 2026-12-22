@@ -23,7 +23,8 @@ export const es = {
   "play.format": "Formato",
   "play.format.reglamento": "Manos redondas y pica-pica",
   "play.format.redonda": "Sin pica-pica",
-  "play.format.parejas": "Solo redondas",
+  "play.format.parejas": "Sin pica-pica",
+  "play.format.parejas_pica_pica": "Manos redondas y pica-pica",
   "play.format.pica_pica": "Mano a mano, todo el partido",
   "play.mode.strict": "Jugadas limitadas, envido automático, señas con probabilidad",
   "play.mode.interactive":
@@ -533,7 +534,8 @@ export const es = {
   "play.formatTitle.reglamento": "Reglamento",
   "play.formatTitle.redonda": "Solo redondas",
   "play.formatTitle.pica_pica": "Pica-pica",
-  "play.formatTitle.parejas": "Parejas",
+  "play.formatTitle.parejas": "Parejas, solo redondas",
+  "play.formatTitle.parejas_pica_pica": "Parejas",
   "play.options": "Más opciones",
   "play.page.seats": "Jugadores y equipos",
   "play.seatsSummary": "{where} · personas: {humans} · bots: {bots}",
@@ -565,12 +567,6 @@ export const es = {
   "play.rivalsTeamHint":
     "Los bots de equipo se pasan señas y juegan desde este navegador. Armá los tuyos en Bots de equipo; cada asiento se cambia en Jugadores y equipos.",
   "play.rivalsNone": "No hay bots: todos los asientos son de personas.",
-  "play.rivalsWhere.format":
-    "El Reglamento solo tiene los bots clásicos. Para bots con Elo elegí Pica-pica; para bots de equipo, Parejas o Solo redondas.",
-  "play.rivalsWhere.mode":
-    "En modo interactivo solo están los bots clásicos. Los bots con Elo y los de equipo juegan en modo estricto.",
-  "play.badge.rated": "Bots con Elo",
-  "play.badge.team": "Bots de equipo",
   "play.tab.teamBots": "Bots de equipo",
   "play.teamBotsSummary": "{n} armados en este navegador",
   "play.teamBotsNone": "Armá bots para 2 v 2 y 3 v 3",
@@ -579,7 +575,7 @@ export const es = {
   "play.teamOnly":
     "Los bots de equipo juegan desde este navegador: dejá la partida abierta mientras dure.",
   "teamBots.intro":
-    "Para Parejas y Solo redondas en modo estricto. Elegí cómo juega sus cartas y cantos, y cómo usa las señas con sus compañeros (solo las señas oficiales, con su significado). Se guardan en este navegador y se borran a los 30 días del último guardado.",
+    "Para 2 v 2 y 3 v 3. Elegí cómo juega sus cartas y cantos, y cómo usa las señas con sus compañeros (solo las señas oficiales, con su significado). Se guardan en este navegador y se borran a los 30 días del último guardado.",
   "teamBots.builder": "Armar un bot de equipo",
   "teamBots.core": "Estilo de juego",
   "teamBots.layer": "Señas",
@@ -625,8 +621,6 @@ export const es = {
   "play.party.caosHint": "Los más fuertes, hasta dos legendarios.",
   "play.party.intro":
     "Un mazo oculto de cinco modificadores: se da vuelta uno cada 10 puntos sumando los dos equipos.",
-  "play.party.noClientBots":
-    "No se juega con bots puntuados ni de equipo: se cambian por el bot predefinido.",
   "game.prompt.power": "Te toca decidir un poder",
   "party.title": "Modo Fiesta",
   "party.next": "Próximo a los {n}",

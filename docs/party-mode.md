@@ -298,11 +298,11 @@ players involved, the trucha's fake face only for its holder. Spectators see eve
   with four cards or flor) instead of `Card.rank` directly.
 - Bots never see more than a human in their seat: their input is built from the same per-seat view
   (fake faces included).
-- **Client-side bots** (rated pica-pica bots, team bots) are **not** offered in party games in v1:
-  the setup refuses `client_bot` seats with 422, like formats they don't support. Their host
-  (`frontend/src/lib/bots/host.ts`) rebuilds each mano by replaying moves on the TS sim, which assumes
-  the dealt hands never change, and the sim must stay equal to the Python engine (`make golden`).
-  Supporting them means porting party rules to `sim/` with golden party games (phase 5).
+- **Client-side bots** (the champion, rated bots, team bots) play party games with the server's bot
+  behind them (`docs/adr/0010-client-side-bots-play-every-mode.md`). The server's bot answers
+  reactions, decides on powers, and plays the manos the strict sim would misjudge
+  (`ManoParty.by_the_book`: a changed `rank`, `tanto` or `hand_winner`, a fake or hidden card) or
+  can't replay. The browser plays the rest by the reglamento.
 - Assisted mode and the champion's whispers are off in party games.
 
 ## 6. Measuring power (Phase 0)
@@ -334,14 +334,14 @@ config, intensity) -> list[str]`, `PartyRun` (deck, next reveal, revealed, charg
 - `Contest`: the undealt deck; `replace_card(seat, old, new)`; tanto snapshots; `PODER` in
   `actions_for`/`apply`; `Phase.REACTING`; a `rank` and `points` hook for stage rules.
 - `scoring.py`: per-mano multipliers on top of the configured chains.
-- `codes.py`: no codes for powers yet (client bots don't play party games).
+- `codes.py`: no codes for powers (the server's bot decides on them for client bots).
 - Tests: `backend/tests/truco/test_party.py`, one test class per modifier, in strict and
   interactive mode, citing the rules each touches (11.x envido, 12 truco, 7 pardas, 1.4 malas). Draft
   tests: in budget, constraints hold, same seed same deck, the deck doesn't depend on seats.
 
 ### Phase 2: games and API
 
-- `GameCreate.party` (`schemas.py`, `setup.py`); refused for tournaments and client-bot seats.
+- `GameCreate.party` (`schemas.py`, `setup.py`); refused for tournaments.
 - Views: `party` in `GameView` (slots, revealed modifiers, the next threshold, each team's charges,
   the active stage); new step events `modificador` (a reveal) and `poder` (a use), private details
   per seat.
@@ -368,8 +368,8 @@ from the Phase 0 numbers.
 
 ### Phase 5: client-side bots
 
-Port party rules to `frontend/src/lib/bots/sim/`, extend `BotState` with party events, record golden
-party games, then allow rated and team bots in party games.
+**Done another way** (ADR 0010): they play party games with the server's bot behind them, without
+porting the party rules to `frontend/src/lib/bots/sim/`.
 
 v1 cut (decided): **strict mode, server bots only**, all formats, modifiers 1-9, 11, 13-24, 27, 28
 and 30. The second batch adds the reaction phase (Rebobinar, Escudo, Carta falsa and its
@@ -457,8 +457,7 @@ Still open, with the answer this plan assumes:
   `carta_oculta` events, and `CardModel.effect` / `shown_as` (`docs/api.md`). Offline games run the
   same code in Pyodide.
 - **UI** (`frontend/src/lib/party/`, `components/party/`): a Modo Fiesta choice on the setup page's first screen
-  (Apagado by default; the mode, Estricto or Interactivo, is now under Más opciones; rated and
-  team bots sit as the preset bot). At the table, a panel under the score
+  (Apagado by default; the mode, Estricto or Interactivo, is now under Más opciones). At the table, a panel under the score
   (a strip on a phone) shows the deck (revealed markers, then the slots still face down and when
   the next turns up), what is in play, the team's powers (lit when usable now), the rivals'
   powers, the fakes on the table, Espía's and Boca arriba's cards and the flor. A marker reads
@@ -478,7 +477,7 @@ Still open, with the answer this plan assumes:
   without a card played isn't a clear unit); Mudo stops the target _starting_ an envido but lets
   them raise one they answer; Ancho asegurado goes by the sorteo like other player modifiers;
   Pasala isn't drawn in the reglamento format (its pica-pica manos have no one on the right).
-- **Next**: the Phase 0 power measurements, and client-side bots in Modo Fiesta.
+- **Next**: the Phase 0 power measurements.
 
 ## 11. Escoba and chinchón
 

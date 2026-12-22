@@ -11,29 +11,22 @@ const seeded = (seed: number) => {
 
 describe("the setup page's dice", () => {
   it("draws from the whole rated roster, the RL champion included, but no random player", () => {
-    const pool = dicePool("rated", []);
+    const pool = dicePool("rated");
     expect(pool).toContain("rated:rl-faltero-clutch");
     expect(pool).not.toContain("rated:random");
     expect(pool).toHaveLength(ROSTER.length - 1);
   });
 
   it("draws from every fair team bot, each a playable combination", () => {
-    const pool = dicePool("team", []);
+    const pool = dicePool("team");
     const cores = TEAM_CORES.filter((c) => c.key !== "random").length;
     expect(pool).toHaveLength(cores * TEAM_LAYERS.length);
     expect(pool.every((key) => teamSpec(key) !== null)).toBe(true);
     expect(pool.some((key) => key.includes("random"))).toBe(false);
   });
 
-  it("draws from the classic presets elsewhere", () => {
-    expect(dicePool("classic", ["prolijo", "mentiroso"])).toEqual([
-      "preset:prolijo",
-      "preset:mentiroso",
-    ]);
-  });
-
   it("draws only for bot seats, and differently each roll", () => {
-    const pool = dicePool("rated", []);
+    const pool = dicePool("rated");
     const rolls = Array.from({ length: 40 }, (_, seed) =>
       drawBots([false, true], pool, false, seeded(seed)),
     );
@@ -45,7 +38,7 @@ describe("the setup page's dice", () => {
   });
 
   it("gives partners one draw in a team format, and each team its own", () => {
-    const pool = dicePool("team", []);
+    const pool = dicePool("team");
     const seats = [false, true, true, true, true, true];
     const rolls = Array.from({ length: 20 }, (_, seed) =>
       drawBots(seats, pool, true, seeded(seed)),

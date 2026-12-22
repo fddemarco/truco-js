@@ -6,9 +6,9 @@ table take the number of `players`. Teams alternate:
 team 0 sits at even seats and team 1 at odd seats. Players with the same reserved number
 face each other: team 0 number k sits at seat 2(k-1) and team 1 number k at the facing seat.
 
-Two against two (`Format.PAREJAS`, not in the reglamento) seats 0..3 the same way, two per
-side: side 0 has 0-1 and side 1 has 2-3, so 0-3 and 1-2 face each other (rivals) and each
-partner sits diagonally across. The layout helpers take `players` too.
+Two against two (the parejas formats, not in the reglamento) seats 0..3 the same way, two per
+side: side 0 has 0-1 and side 1 has 2-3, so 0-3 and 1-2 face each other (rivals, and the
+pica-pica pairs) and each partner sits diagonally across. The layout helpers take `players` too.
 
 Physical layout: a rectangular table, three per side (1.2). Going around it, side 0 has seats
 0-1-2 from left to right and side 1 continues with 3-4-5, so play moves around the table.
@@ -40,8 +40,12 @@ def left_of(seat: int, players: int = SEATS) -> int:
     return (seat - 1) % players
 
 
-def facing(seat: int) -> int:
-    return (seat + 3) % SEATS
+def facing(seat: int, players: int = SEATS) -> int:
+    """The rival with the same reserved number (3.5), who is also the pica-pica rival (15.2).
+
+    Two against two it is the rival across: seat + 2 is the partner.
+    """
+    return across(seat, players) if players == 4 else (seat + 3) % SEATS
 
 
 def side(seat: int, players: int = SEATS) -> int:
@@ -63,9 +67,9 @@ def seats_across(seat: int, players: int = SEATS) -> list[int]:
 
 def number_of(seat: int, players: int = SEATS) -> int:
     """Reserved number 1-2-3 (1-2 two against two) of the player at `seat` (3.4)."""
-    if players != SEATS:
-        return seat // 2 + 1  # no pica-pica, so no duelos to pair up
-    return (seat if team_of(seat) == 0 else facing(seat)) // 2 + 1
+    if players == 2:
+        return 1
+    return (seat if team_of(seat) == 0 else facing(seat, players)) // 2 + 1
 
 
 def order_from(start: int, players: int = SEATS) -> list[int]:
@@ -77,9 +81,17 @@ def mano_of(dealer: int, players: int = SEATS) -> int:
     return right_of(dealer, players)
 
 
-def duel_order(mano: int) -> list[tuple[int, int]]:
-    """Pica-pica duels in play order, each as (duel mano, rival) (15.4)."""
-    return [((mano + i) % SEATS, facing((mano + i) % SEATS)) for i in range(3)]
+def duel_order(mano: int, players: int = SEATS) -> list[tuple[int, int]]:
+    """Pica-pica duels in play order, each as (duel mano, rival) (15.4).
+
+    Around the table from the mano, each player not in a duelo yet opens one with the rival of
+    the same number.
+    """
+    pairs: list[tuple[int, int]] = []
+    for seat in order_from(mano, players):
+        if not any(seat in pair for pair in pairs):
+            pairs.append((seat, facing(seat, players)))
+    return pairs
 
 
 def choose_first_dealer(rng: random.Random, players: int = SEATS) -> int:

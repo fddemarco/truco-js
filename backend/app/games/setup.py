@@ -80,12 +80,10 @@ def scoring(setup: ScoringSetup | None) -> Scoring:
 
 
 def party(body: GameCreate) -> PartySetup | None:
-    """Modo Fiesta's setup: either mode, server bots only for now (docs/party-mode.md §7)."""
+    """Modo Fiesta's setup (docs/party-mode.md §7)."""
     wanted: PartySetupModel | None = body.party
     if wanted is None:
         return None
-    if any(s.kind == "client_bot" for s in body.seats):
-        raise SetupError("client-side bots don't play Modo Fiesta yet")
     known = {m.id for m in catalogue()}
     unknown = sorted(set(wanted.modifiers or ()) - known)
     if unknown:

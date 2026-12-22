@@ -5,7 +5,7 @@ import { Partido } from "./sim/partido.ts";
 import { Rng } from "./sim/rng.ts";
 import { observeTeam, TeamObservation } from "./bots/team.ts";
 import { isSena, Mesa, MesaPartido } from "./sim/mesa.ts";
-import { decide, decideTeam, rebuild, rebuildMesa } from "./host.ts";
+import { decide, decideTeam, duelState, rebuild, rebuildMesa } from "./host.ts";
 import { buildTeamBot, teamKey } from "./teams.ts";
 import { CHAMPION, ratedBot, ROSTER } from "./roster.ts";
 import type { BotState } from "$lib/api/client";
@@ -29,6 +29,8 @@ function stateOf(start: Duel, d: Duel, seat: number): BotState {
     legal: legal.slice(0, n).sort((a, b) => a - b),
     players: 2,
     seen: [],
+    duel: [],
+    falta: 0,
     next: null,
   };
 }
@@ -58,6 +60,8 @@ function teamStateOf(start: Mesa, m: Mesa, seat: number): BotState {
     legal: legal.slice(0, n).sort((a, b) => a - b),
     players: m.players,
     seen,
+    duel: [],
+    falta: 0,
     next: null,
   };
 }
@@ -104,9 +108,9 @@ describe("host bots", () => {
       const bot = build(rated.spec);
       expect(s.legal).toContain(decide(bot, s, rng));
     }
-    // A state no deal can replay (a move the sim refuses) still gets a legal move.
+    // A state no deal can replay (a move the sim refuses) has no answer: the server plays it.
     const broken = { ...s, moves: [[s.seat, 47]] };
-    expect(s.legal).toContain(decide(build({ family: "random" }), broken, rng));
+    expect(decide(build({ family: "random" }), broken, rng)).toBeNull();
   });
 
   it("offer the champion at four levels, rated and strongest first", () => {
@@ -163,15 +167,61 @@ describe("host bots", () => {
     expect(checked).toBeGreaterThan(200);
   });
 
-  it("team bots only ever send a legal move, even when nothing replays", () => {
+  it("see the server's points and tantos when the sim counts them otherwise", () => {
+    // Modo Fiesta and custom points change what a canto is worth.
+    const d = new Duel().deal([0, 1, 2, 10, 11, 12], 0, 5, 5);
+    const start = new Duel().copyFrom(d);
+    d.apply(40);
+    d.apply(46);
+    const s = { ...stateOf(start, d, 0), points: [0, 7], said: [-1, 33] };
+    const r = rebuild(s, new Rng(1))!;
+    expect(Array.from(r.points)).toEqual([0, 7]);
+    expect(Array.from(r.said)).toEqual([-1, 33]);
+  });
+
+  it("play a duelo of a pica-pica mano one against one, with its falta envido of 6", () => {
+    // Seat 5 (team 1) is mano against seat 2 (team 0), who answers a falta envido.
+    const d = new Duel();
+    d.falta = 6;
+    d.deal([0, 1, 2, 10, 11, 12], 1, 3, 20);
+    const start = new Duel().copyFrom(d);
+    d.apply(42);
+    const s: BotState = {
+      ...stateOf(start, d, 0),
+      seat: 2,
+      to_act: 2,
+      mano: 5,
+      moves: [[5, 42]],
+      said: [-1, -1, -1, -1, -1, -1],
+      players: 6,
+      duel: [2, 5],
+      falta: 6,
+    };
+    const solo = duelState(s);
+    expect(solo).toMatchObject({ seat: 0, to_act: 0, mano: 1, moves: [[1, 42]], players: 2 });
+    expect(solo.said).toEqual([-1, -1]);
+    const r = rebuild(solo, new Rng(1))!;
+    expect(r.envidoValue(true, 1)).toBe(6); // (15.8), not the 10 the leader lacks
+    expect(s.legal).toContain(decide(build(CHAMPION.spec), solo, new Rng(1)));
+  });
+
+  it("offer no señas where the table has none to make", () => {
+    const m = new MesaPartido(4, 30, 0).deal(new Rng(5));
+    const s = teamStateOf(new Mesa().copyFrom(m), m, m.toAct);
+    const legal = s.legal.filter((a) => !isSena(a));
+    for (let seed = 0; seed < 20; seed++)
+      expect(legal).toContain(
+        decideTeam(buildTeamBot(teamKey("sheriff", "live"))!, { ...s, legal }, new Rng(seed)),
+      );
+  });
+
+  it("team bots only ever send a legal move, and none when nothing replays", () => {
     const rng = new Rng(5);
     const m = new MesaPartido(4, 30, 0).deal(rng);
     const s = teamStateOf(new Mesa().copyFrom(m), m, m.toAct);
     const bot = buildTeamBot(teamKey("sheriff", "live"))!;
     expect(s.legal).toContain(decideTeam(bot, s, rng));
     const broken = { ...s, moves: [[s.seat, 47]] };
-    const fallback = decideTeam(bot, broken, rng);
-    expect(s.legal).toContain(fallback);
-    expect(isSena(fallback!)).toBe(false);
+    expect(decideTeam(bot, broken, rng)).toBeNull();
   });
 });

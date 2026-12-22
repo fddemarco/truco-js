@@ -38,4 +38,4 @@ def test_two_against_two_sits_two_per_side():
         assert team_of(right_of(s, 4)) != team_of(s)
         assert team_of(across(s, 4)) != team_of(s)
         assert (s + 2) % 4 in seats_across(s, 4)  # the partner's face can be seen (14.4)
-    assert [number_of(s, 4) for s in range(4)] == [1, 1, 2, 2]
+    assert [number_of(s, 4) for s in range(4)] == [1, 2, 2, 1]  # 0-3 and 1-2 are the pairs (3.5)

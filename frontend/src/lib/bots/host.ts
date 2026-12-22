@@ -1,6 +1,8 @@
 /**
- * Client-side bots at a real table: the host's browser plays their seats (strict pica-pica,
- * and with partners, strict parejas and redonda: `teams.ts`).
+ * Client-side bots at a real table: the host's browser plays their seats, in every format and
+ * mode, Modo Fiesta included (docs/adr/0010-client-side-bots-play-every-mode.md). One against
+ * one the rated bots play (`roster.ts`); with partners, the team bots (`teams.ts`), and each
+ * duelo of a pica-pica mano is played one against one by the same seat (`Hosted.solo`).
  *
  * The server keeps the game and sends each bot's seat what it knows in the sim's codes
  * (`GET /api/games/{id}/bot`: its cards, the score at the deal, every move, the points, the
@@ -14,6 +16,11 @@
  * With partners, `rebuildMesa` does the same on a sim `Mesa`: every other seat's unplayed cards
  * are dealt at random among those that replay the moves; the server sends only this seat's own
  * señas among the moves and, apart, the señas it noticed (`seen`), which replace the sim's.
+ *
+ * The sims play by the strict reglamento. When no deal replays the mano (a canto out of turn,
+ * a power that moved cards) the bot has no answer: `HostBots` sends no action and the server's
+ * bot plays that move. The server also plays by itself what the sims don't know at all
+ * (declaring the envido, reactions, powers).
  */
 import { api, type BotState } from "$lib/api/client";
 import { log } from "$lib/log";
@@ -22,13 +29,32 @@ import { observeTeam, TeamObservation, type TeamBot } from "./bots/team.ts";
 import { Duel } from "./sim/duel.ts";
 import { isSena, Mesa } from "./sim/mesa.ts";
 import { Rng } from "./sim/rng.ts";
-import { ratedBot } from "./roster.ts";
-import { buildTeamBot } from "./teams.ts";
+import { CHAMPION, ratedBot } from "./roster.ts";
+import { buildTeamBot, soloSpec, teamChampion } from "./teams.ts";
 
 type State = Pick<
   BotState,
-  "seat" | "target" | "mano" | "score" | "hand" | "moves" | "points" | "said" | "to_act"
+  "seat" | "target" | "mano" | "score" | "hand" | "moves" | "points" | "said" | "to_act" | "falta"
 >;
+
+/**
+ * A duelo of a pica-pica mano (`duel`: its two seats, team 0's first) as the one against one
+ * sim seats it, each player at their team's number. Any other state comes back as it is.
+ */
+export function duelState(s: BotState): BotState {
+  if (!s.duel.length) return s;
+  const at = (seat: number | null) => (seat === null ? null : seat % 2);
+  return {
+    ...s,
+    seat: s.seat % 2,
+    to_act: at(s.to_act),
+    mano: at(s.mano),
+    moves: s.moves.map(([seat, a]) => [seat % 2, a]),
+    said: s.duel.map((seat) => s.said[seat]),
+    players: 2,
+    duel: [],
+  };
+}
 
 const TRIES = 4000;
 
@@ -47,8 +73,9 @@ function replays(d: Duel, s: State, cards: number[], legal: number[]): boolean {
 
 /**
  * The mano as a sim duel the bot's seat can act in, or null if no deal of the rival's hidden
- * cards replays it (then the caller falls back to a legal move). `strict` = false accepts a
- * deal that replays the moves even if the points or tantos differ.
+ * cards replays it. `strict` = false accepts a deal that replays the moves even if the points
+ * or tantos differ (custom canto points, Modo Fiesta, a lie in the envido); the server's are
+ * what the bot sees either way.
  */
 export function rebuild(s: State, rng: Rng, strict = true): Duel | null {
   if (s.mano === null || s.mano === undefined || s.to_act !== s.seat) return null;
@@ -57,6 +84,7 @@ export function rebuild(s: State, rng: Rng, strict = true): Duel | null {
   const known = new Set([...s.hand, ...shown]);
   const unseen = Array.from({ length: 40 }, (_, i) => i).filter((c) => !known.has(c));
   const d = new Duel();
+  d.falta = s.falta;
   const legal: number[] = [];
   for (let t = 0; t < TRIES; t++) {
     const hidden = [...shown];
@@ -64,7 +92,11 @@ export function rebuild(s: State, rng: Rng, strict = true): Duel | null {
     while (hidden.length < 3) hidden.push(pool.splice(rng.int(pool.length), 1)[0]);
     const cards = s.seat === 0 ? [...s.hand, ...hidden] : [...hidden, ...s.hand];
     if (!replays(d, s, cards, legal)) continue;
-    if (!strict) return d;
+    if (!strict) {
+      d.points.set(s.points);
+      d.said.set(s.said);
+      return d;
+    }
     if (d.points[0] !== s.points[0] || d.points[1] !== s.points[1]) continue;
     if (d.said[rival] !== s.said[rival]) continue;
     return d;
@@ -72,19 +104,19 @@ export function rebuild(s: State, rng: Rng, strict = true): Duel | null {
   return strict ? rebuild(s, rng, false) : null;
 }
 
-/** The bot's move for its seat in `s`: always one of `s.legal`. */
+/** The bot's move for its seat in `s`, one of `s.legal`; null when its sim can't tell (the
+ * server's bot plays that move). */
 export function decide(bot: Bot, s: BotState, rng: Rng): number | null {
-  if (s.to_act !== s.seat || !s.legal.length) return null;
   const d = rebuild(s, rng);
   if (d) {
     const action = bot.act(observe(d, s.seat, new Observation()), rng);
     if (s.legal.includes(action)) return action;
   }
-  log.warn("bots.host_fallback", { seat: s.seat, rebuilt: d !== null });
-  return s.legal.find((a) => a < 40) ?? s.legal[0];
+  log.info("bots.host_fallback", { seat: s.seat, rebuilt: d !== null });
+  return null;
 }
 
-type TeamState = State & Pick<BotState, "players" | "seen">;
+type TeamState = State & Pick<BotState, "players" | "seen" | "legal">;
 
 const TEAM_TRIES = 400;
 
@@ -115,6 +147,8 @@ export function rebuildMesa(s: TeamState, rng: Rng): Mesa | null {
   const known = new Set([...s.hand, ...shown.flat()]);
   const unseen = Array.from({ length: 40 }, (_, i) => i).filter((c) => !known.has(c));
   const m = new Mesa();
+  // Interactive señas are gestures at the table, not moves: the bot has none to make.
+  if (!s.legal.some(isSena) && !s.moves.some(([, a]) => isSena(a))) m.senasPerTurn = 0;
   const legal: number[] = [];
   let fallback: number[] | null = null;
   let matched = false;
@@ -148,28 +182,41 @@ export function rebuildMesa(s: TeamState, rng: Rng): Mesa | null {
   return m;
 }
 
-/** A team bot's move for its seat in `s`: always one of `s.legal`. */
+/** A team bot's move for its seat in `s`, one of `s.legal`, or null as in `decide`. */
 export function decideTeam(bot: TeamBot, s: BotState, rng: Rng): number | null {
-  if (s.to_act !== s.seat || !s.legal.length) return null;
   const m = rebuildMesa(s, rng);
   if (m) {
     const action = bot.act(observeTeam(m, s.seat, new TeamObservation()), rng);
     if (s.legal.includes(action)) return action;
   }
-  log.warn("bots.host_fallback", { seat: s.seat, rebuilt: m !== null, players: s.players });
-  return s.legal.find((a) => a < 40) ?? s.legal.find((a) => !isSena(a)) ?? s.legal[0];
+  log.info("bots.host_fallback", { seat: s.seat, rebuilt: m !== null, players: s.players });
+  return null;
 }
 
 export type HostedBot = { token: string; name: string };
 
+/** A seat's bot: who plays it one against one (a whole partido or a duelo), and with partners. */
+type Hosted = { token: string; solo: Bot; team: TeamBot | null };
+
+/** The one against one and team players of a `client_bot` name. The champion is each mode's
+ * own: whoever sits as one champion plays as the other where the table asks for it. */
+function hosted(h: HostedBot, players: number): Hosted | null {
+  const own = h.name.startsWith("team:") ? buildTeamBot(h.name) : null;
+  const rated = ratedBot(h.name);
+  if (!own && !rated) return null;
+  const champion = [4, 6].some((n) => teamChampion(n) === h.name);
+  const solo = build(rated?.spec ?? (champion ? CHAMPION.spec : soloSpec(h.name)!));
+  const team = own ?? (players > 2 ? buildTeamBot(teamChampion(players)) : null);
+  solo.reset?.();
+  team?.reset?.();
+  return { token: h.token, solo, team };
+}
+
 /** The client-side bots this browser plays in one game. */
 export class HostBots {
   private readonly gameId: string;
-  private readonly seats: Map<
-    number,
-    | { token: string; bot: Bot; team?: undefined }
-    | { token: string; team: TeamBot; bot?: undefined }
-  > = new Map();
+  private readonly names: Map<number, HostedBot>;
+  private readonly seats = new Map<number, Hosted | null>();
   private readonly rng = new Rng(Date.now() >>> 0);
   private busy = false;
   /** The state our last move's answer brought, when the turn is still one of our bots'. */
@@ -177,28 +224,32 @@ export class HostBots {
 
   constructor(gameId: string, hosted: Record<number, HostedBot>) {
     this.gameId = gameId;
-    for (const [seat, h] of Object.entries(hosted)) {
-      if (h.name.startsWith("team:")) {
-        const team = buildTeamBot(h.name);
-        if (team) {
-          team.reset?.();
-          this.seats.set(Number(seat), { token: h.token, team });
-          continue;
-        }
-      }
-      const rated = ratedBot(h.name);
-      if (!rated) {
-        log.warn("bots.host_unknown", { game_id: gameId, seat: Number(seat), name: h.name });
-        continue;
-      }
-      const bot = build(rated.spec);
-      bot.reset?.();
-      this.seats.set(Number(seat), { token: h.token, bot });
-    }
+    this.names = new Map(Object.entries(hosted).map(([seat, h]) => [Number(seat), h]));
   }
 
   has(seat: number | null | undefined): boolean {
-    return seat !== null && seat !== undefined && this.seats.has(seat);
+    return seat !== null && seat !== undefined && this.names.has(seat);
+  }
+
+  /** The seat's bot, built when it first plays (the table's size is known by then). */
+  private bot(seat: number, players: number): Hosted | null {
+    let bot = this.seats.get(seat);
+    if (bot === undefined) {
+      const h = this.names.get(seat)!;
+      bot = hosted(h, players);
+      this.seats.set(seat, bot);
+      if (!bot) log.warn("bots.host_unknown", { game_id: this.gameId, seat, name: h.name });
+    }
+    return bot;
+  }
+
+  /** The bot's move in `state`, or null to leave it to the server's bot. */
+  private decide(seat: number, state: BotState): number | null {
+    const bot = this.bot(seat, state.players);
+    if (!bot) return null;
+    if (state.players === 2 || state.duel.length)
+      return decide(bot.solo, duelState(state), this.rng);
+    return bot.team ? decideTeam(bot.team, state, this.rng) : null;
   }
 
   /**
@@ -206,21 +257,18 @@ export class HostBots {
    * the move (null: nobody's, the mano is over), or undefined if it didn't move.
    */
   async play(seat: number): Promise<number | null | undefined> {
-    const hosted = this.seats.get(seat);
-    if (!hosted || this.busy) return undefined;
+    const token = this.names.get(seat)?.token;
+    if (!token || this.busy) return undefined;
     this.busy = true;
     try {
-      const headers = { "X-Seat-Token": hosted.token };
+      const headers = { "X-Seat-Token": token };
       const params = { path: { game_id: this.gameId }, header: headers };
       const kept = this.kept?.seat === seat ? this.kept : null;
       this.kept = null; // used once: after a refused move the server is asked again
       const state = kept ?? (await api.GET("/api/games/{game_id}/bot", { params })).data;
-      if (!state) return undefined;
-      const action = hosted.team
-        ? decideTeam(hosted.team, state, this.rng)
-        : decide(hosted.bot, state, this.rng);
-      if (action === null) return undefined;
-      const then = [...this.seats].filter(([s]) => s !== seat).map(([, h]) => h.token);
+      if (state?.to_act !== seat) return undefined;
+      const action = this.decide(seat, state);
+      const then = [...this.names].filter(([s]) => s !== seat).map(([, h]) => h.token);
       const sent = await api.POST("/api/games/{game_id}/bot", { params, body: { action, then } });
       log.info("bots.host_move", { game_id: this.gameId, seat, action, ok: !!sent.data });
       if (!sent.data) return undefined;

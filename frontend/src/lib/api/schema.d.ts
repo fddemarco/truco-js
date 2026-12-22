@@ -254,9 +254,9 @@ export interface paths {
     /**
      * Create a game
      * @description A new game with its rule `mode`, `format` and one entry per seat: 2 seats for
-     *     `pica_pica`, 4 for `parejas`, 6 otherwise. Bot seats play themselves; each human seat is
-     *     taken with `POST /{game_id}/join`, and the game starts once all of them are. Keep the
-     *     `host_token`: it frees a seat whose player lost their token.
+     *     `pica_pica`, 4 for `parejas` and `parejas_pica_pica`, 6 otherwise. Bot seats play
+     *     themselves; each human seat is taken with `POST /{game_id}/join`, and the game starts once
+     *     all of them are. Keep the `host_token`: it frees a seat whose player lost their token.
      */
     post: operations["new_game_api_games_post"];
     delete?: never;
@@ -361,8 +361,8 @@ export interface paths {
     put?: never;
     /**
      * Make a seña (interactive mode)
-     * @description A timed seña at the table (Anexo C), in interactive games with partners (`parejas`,
-     *     `redonda`, `reglamento`): the gesture (`sena_01`...`sena_12`), where on the face it is
+     * @description A timed seña at the table (Anexo C), in interactive games with partners (every
+     *     format but `pica_pica`): the gesture (`sena_01`...`sena_12`), where on the face it is
      *     made (`spot`), for how long, and optionally the partner it is meant for. Every seat whose
      *     camera is on you sees it live in `senas`. A seña from outside the current duelo is
      *     interference (15.6). Strict games make señas with `POST /{game_id}/act` instead
@@ -391,7 +391,8 @@ export interface paths {
     put?: never;
     /**
      * Client-side bot: move
-     * @description A client-side bot's move, as a sim code. `then`: the tokens of the host's other
+     * @description A client-side bot's move, as a sim code; null when the browser's bot can't tell what to
+     *     play, and the server's bot plays this move for it. `then`: the tokens of the host's other
      *     client-side bots; when the turn passes to one of them, `next` has its state.
      */
     post: operations["bot_act_api_games__game_id__bot_post"];
@@ -411,8 +412,8 @@ export interface paths {
     /**
      * A seat's state in the sim's codes
      * @description What the caller's own seat knows of the mano, in the same shape and codes as
-     *     `GET /{game_id}/bot`, for any seat of a strict pica-pica, parejas or redonda game (403
-     *     otherwise). Assisted mode asks the champion bot what it would play from it.
+     *     `GET /{game_id}/bot`, for any seat. Assisted mode asks the champion bot what it
+     *     would play from it.
      */
     get: operations["seat_state_api_games__game_id__sim_get"];
     put?: never;
@@ -674,7 +675,7 @@ export interface components {
     /** BotMove */
     BotMove: {
       /** Action */
-      action: number;
+      action: number | null;
       /**
        * Then
        * @default []
@@ -777,6 +778,16 @@ export interface components {
        * @default []
        */
       seen: number[][];
+      /**
+       * Duel
+       * @default []
+       */
+      duel: number[];
+      /**
+       * Falta
+       * @default 0
+       */
+      falta: number;
       next: components["schemas"]["BotState"] | null;
     };
     /**
@@ -1734,7 +1745,7 @@ export interface components {
      * Format
      * @enum {string}
      */
-    Format: "reglamento" | "redonda" | "parejas" | "pica_pica";
+    Format: "reglamento" | "redonda" | "parejas" | "parejas_pica_pica" | "pica_pica";
     /** GameCreate */
     GameCreate: {
       /**

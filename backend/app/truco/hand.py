@@ -2,7 +2,7 @@
 
 `Contest` plays one mano redonda (6 players, or 4 two against two) or one duelo de pica-pica
 (2 players).
-`PicaPicaHand` chains the three duelos of a pica-pica mano.
+`PicaPicaHand` chains the duelos of a pica-pica mano (three, or two in 2 v 2).
 
 Both expose the same step API, meant for the UI and for RL self-play:
 `actions_for(seat)`, `apply(action, seat)`, `to_act` (the seat the game is waiting for),
@@ -967,9 +967,12 @@ class Contest:
 
 
 class PicaPicaHand:
-    """Three successive duelos: 1 vs 1, 2 vs 2, 3 vs 3, with no new deal in between (15.2–15.4)."""
+    """Successive duelos: 1 vs 1, 2 vs 2, 3 vs 3, with no new deal in between (15.2–15.4).
 
-    party: "ManoParty | None" = None  # Modo Fiesta: shared by the three duelos
+    Two against two plays two: 1 vs 1 and 2 vs 2.
+    """
+
+    party: "ManoParty | None" = None  # Modo Fiesta: shared by the duelos
 
     def __init__(
         self,
@@ -985,7 +988,7 @@ class PicaPicaHand:
         self.scores = scores
         self.config = config or GameConfig()
         self.rng = rng or random.Random()
-        self.pairs = duel_order(mano)
+        self.pairs = duel_order(mano, self.config.players)
         self.duels: list[Contest] = []
         self.conceded: set[int] = set()  # future-duelo players who joined the mazo (15.5)
         self.finished = False

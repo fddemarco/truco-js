@@ -11,8 +11,10 @@ Formats, also chosen at the start and played in either mode:
 
 - Reglamento: three against three, manos redondas alternating with pica-pica (15.1).
 - Redonda: three against three, every mano redonda (no pica-pica).
-- Parejas: two against two, four seats, every mano redonda. Not in the reglamento (a 3-3
-  table, 1.2): the same rules with two per team and two per side, so no pica-pica.
+- Parejas pica-pica: two against two, four seats, manos redondas alternating with pica-pica
+  as in the reglamento (15.1), two duelos a mano. Not in the reglamento (a 3-3 table, 1.2):
+  the same rules with two per team and two per side.
+- Parejas: two against two, every mano redonda (no pica-pica).
 - Pica-pica: one against one, a whole partido as a single duelo: two seats, no partners,
   so no señas and no "nos vamos al mazo"; falta envido is what the leader lacks (11.3), not
   the 6 of a duelo inside a pica-pica mano (15.x).
@@ -34,10 +36,14 @@ class Format(StrEnum):
     REGLAMENTO = "reglamento"
     REDONDA = "redonda"
     PAREJAS = "parejas"
+    PAREJAS_PICA_PICA = "parejas_pica_pica"
     PICA_PICA = "pica_pica"
 
 
-PLAYERS = {Format.PICA_PICA: 2, Format.PAREJAS: 4}  # every other format seats 6
+# Every other format seats 6.
+PLAYERS = {Format.PICA_PICA: 2, Format.PAREJAS: 4, Format.PAREJAS_PICA_PICA: 4}
+# Manos redondas alternating with pica-pica (15.1).
+MIXED_FORMATS = (Format.REGLAMENTO, Format.PAREJAS_PICA_PICA)
 
 
 @dataclass(frozen=True)
@@ -61,6 +67,11 @@ class GameConfig:
     def partners(self) -> bool:
         """Each player has teammates (señas, nos vamos al mazo); not one against one."""
         return self.players > 2
+
+    @property
+    def mixed(self) -> bool:
+        """Manos redondas alternate with pica-pica (15.1): the reglamento, three or two a side."""
+        return self.format in MIXED_FORMATS
 
     @property
     def interactive(self) -> bool:
