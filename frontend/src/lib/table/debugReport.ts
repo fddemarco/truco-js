@@ -24,6 +24,8 @@ export interface DebugReport {
   view: TableView | null;
   /** An offline game as saved in localStorage (base64 pickle), else null. */
   saved: string | null;
+  /** What a one-player game keeps in localStorage ($lib/solo/save), when one is on screen. */
+  solo: Record<string, string> | null;
   logs: Entry[];
 }
 
@@ -33,6 +35,18 @@ let current: { view: TableView; seat: number | null } | null = null;
 export function setReportView(view: TableView | null, seat: number | null = null) {
   current = view ? { view, seat } : null;
   log.context = view ? { game_id: view.id, seat } : {};
+}
+
+/** The entries of the one-player game being played (`/<game>/play`), as they are stored. */
+function soloEntries(): Record<string, string> | null {
+  const game = location.pathname.match(/^\/([^/]+)\/play\/?$/)?.[1];
+  if (!game) return null;
+  const key = `solo:${game}`;
+  return Object.fromEntries(
+    Object.keys(localStorage)
+      .filter((k) => k === key || k.startsWith(`${key}:`))
+      .map((k) => [k, localStorage.getItem(k) ?? ""]),
+  );
 }
 
 export function debugReport(): DebugReport {
@@ -47,6 +61,7 @@ export function debugReport(): DebugReport {
     seat: current?.seat ?? null,
     view: current?.view ?? null,
     saved: gameId && isLocalGame(gameId) ? savedLocalGame(gameId) : null,
+    solo: soloEntries(),
     logs: [...log.buffer],
   };
 }

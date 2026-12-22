@@ -1,6 +1,7 @@
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import { GAMES, tileCards, type GameId } from "$lib/games";
-  import { t } from "$lib/i18n.svelte";
+  import { playersText, t } from "$lib/i18n.svelte";
   import { setupOf } from "$lib/setup/games";
   import HomeCorner from "./HomeCorner.svelte";
   import Icon from "./Icon.svelte";
@@ -11,7 +12,8 @@
 
   // A game's home (/escoba, /chinchon), the shape of truco's: its cards on the felt, the two
   // ways to play, then learning, the rules and the shared settings, one level down each.
-  let { game }: { game: GameId } = $props();
+  // A one-player game has no room or bots: it brings its own ways to play.
+  let { game, play }: { game: GameId; play?: Snippet } = $props();
 
   const entry = $derived(GAMES.find((g) => g.id === game)!);
   const base = $derived(entry.href ?? `/${game}`);
@@ -47,10 +49,10 @@
       <h1 class="text-3xl font-black text-amber-100">{entry.name}</h1>
       <p class="mt-1 text-sm text-amber-100/80">{t(entry.hint)}</p>
       <p class="mt-1 text-xs font-semibold tracking-wide text-amber-200/70 uppercase">
-        {t("hub.players", { min: entry.players[0], max: entry.players[1] })}
+        {playersText(entry.players)}
       </p>
     </div>
-    <PlayButtons game={setupOf(game)} />
+    {#if play}{@render play()}{:else}<PlayButtons game={setupOf(game)} />{/if}
     <nav aria-label={t("nav.menu")}>
       <MenuList>
         <MenuRow

@@ -1,5 +1,5 @@
 /** Every game that is set up with the shared screens. A new one is added here. */
-import type { GameId } from "$lib/games";
+import type { TableGameId } from "$lib/games";
 import { CHANCHO } from "$lib/chancho/setup";
 import { CHINCHON } from "$lib/chinchon/setup";
 import { ESCOBA } from "$lib/escoba/setup";
@@ -9,11 +9,11 @@ import { TRUCO } from "./truco.svelte";
 /** A game whose options only it reads. */
 export type AnyGame = SetupGame<any>;
 
-const GAMES: Record<GameId, AnyGame> = {
+const GAMES: Record<TableGameId, AnyGame> = {
   truco: TRUCO,
   escoba: ESCOBA,
   chinchon: CHINCHON,
   chancho: CHANCHO,
 };
 
-export const setupOf = (game: string): AnyGame => GAMES[game as GameId] ?? TRUCO;
+export const setupOf = (game: string): AnyGame => GAMES[game as TableGameId] ?? TRUCO;

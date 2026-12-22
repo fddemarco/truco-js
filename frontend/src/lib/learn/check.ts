@@ -12,9 +12,13 @@ export function courseProblems(course: Course): string[] {
     ids.add(level.id);
     if (!filled(level.title) || !filled(level.summary)) out.push(`${level.id}: missing text`);
     if (!level.steps.length) out.push(`${level.id}: no steps`);
-    const seats = level.practice.body({ name: "x", character: null }).seats;
-    if (seats.filter((s) => s.kind === "human").length !== 1)
-      out.push(`${level.id}: practice needs one human`);
+    if ("href" in level.practice) {
+      if (!level.practice.href.startsWith("/")) out.push(`${level.id}: practice needs a page`);
+    } else {
+      const seats = level.practice.body({ name: "x", character: null }).seats;
+      if (seats.filter((s) => s.kind === "human").length !== 1)
+        out.push(`${level.id}: practice needs one human`);
+    }
     level.steps.forEach((step: Step, i) => {
       const where = `${level.id} step ${i + 1}`;
       const texts = step.kind === "info" ? [step.title, step.body] : [step.prompt, step.explain];

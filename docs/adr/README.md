@@ -26,3 +26,4 @@ One short file per decision that is architectural: wide impact, global effect, o
 | [0010](0010-client-side-bots-play-every-mode.md)     | Client-side bots play every mode, with a server bot behind each          | Accepted | 2026-12-22 |
 | [0011](0011-a-room-becomes-its-game.md)              | An online game starts as a room, in the game's own row                   | Accepted | 2026-12-22 |
 | [0012](0012-one-room-for-every-game.md)              | One room for every game, with each game's options told apart by name     | Accepted | 2026-12-22 |
+| [0013](0013-one-player-games-run-in-the-browser.md)  | One-player games run entirely in the browser                             | Accepted | 2026-12-22 |

@@ -9,7 +9,7 @@
   import { installGlobalHandlers, log } from "$lib/log";
   import { LOGO } from "$lib/cards";
   import { i18n, t } from "$lib/i18n.svelte";
-  import { GAMES } from "$lib/games";
+  import { GAMES, isPlayPath } from "$lib/games";
   import { profile } from "$lib/profile.svelte";
   import { watchScreen } from "$lib/screen.svelte";
   import { off } from "$lib/view";
@@ -28,7 +28,7 @@
     }/rules`,
   );
   // At the table its own menu has settings and leaving: no corner links that drop the game.
-  const atTable = $derived(page.url.pathname.startsWith("/play/"));
+  const atTable = $derived(isPlayPath(page.url.pathname));
 
   $effect(() => {
     document.documentElement.lang = i18n.locale;

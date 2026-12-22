@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cards } from "$lib/learn/course";
+import { cards, type TablePractice } from "$lib/learn/course";
 import { courseProblems } from "$lib/learn/check";
 import { CHINCHON_COURSE } from "./course";
 import {
@@ -75,7 +75,10 @@ describe("chinchón course", () => {
   });
 
   it("practises against a fácil bot", () => {
-    const body = CHINCHON_COURSE.levels[0].practice.body({ name: "Ana", character: null });
+    const body = (CHINCHON_COURSE.levels[0].practice as TablePractice).body({
+      name: "Ana",
+      character: null,
+    });
     expect(body).toMatchObject({
       assisted: true,
       seats: [
