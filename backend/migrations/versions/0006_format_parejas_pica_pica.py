@@ -1,6 +1,9 @@
 """The format `parejas_pica_pica` (two against two with pica-pica) among the values of
 `win_rate.format`: a native enum on Postgres, a VARCHAR as long as the longest name on SQLite.
 
+Production's enum is older than `parejas`: `create_all` made it with three values, and nothing
+changed it since (0001 adopted the table as it was). So `PAREJAS` is added first where missing.
+
 Revision ID: 0006
 Revises: 0005
 Create Date: 2026-12-22
@@ -22,6 +25,7 @@ AFTER = sa.Enum("REGLAMENTO", "REDONDA", "PAREJAS", "PAREJAS_PICA_PICA", "PICA_P
 
 def upgrade() -> None:
     if op.get_bind().dialect.name == "postgresql":
+        op.execute("ALTER TYPE format ADD VALUE IF NOT EXISTS 'PAREJAS' AFTER 'REDONDA'")
         op.execute("ALTER TYPE format ADD VALUE IF NOT EXISTS 'PAREJAS_PICA_PICA' AFTER 'PAREJAS'")
         return
     with op.batch_alter_table("win_rate") as batch:
