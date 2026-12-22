@@ -5,12 +5,13 @@
  * stay in Spanish in every language.
  */
 import { cardSrc, type Suit } from "$lib/cards";
+import { englishCardSrc, jokerSrc } from "$lib/englishCards";
 import type { MessageKey } from "$lib/i18n.svelte";
 import { NAME as PALABRAS } from "$lib/palabras/types";
 
 /** Games played at a table with other people or bots, set up with the shared screens. */
 export type TableGameId =
-  "truco" | "escoba" | "chinchon" | "chancho" | "domino" | "palabras" | "generala";
+  "truco" | "escoba" | "chinchon" | "chancho" | "canasta" | "domino" | "palabras" | "generala";
 /** Games for one person, played entirely in the browser (docs/adr/0013). */
 export const SOLO_GAMES = ["mahjong", "solitario", "bolita"] as const;
 export type SoloGameId = (typeof SOLO_GAMES)[number];
@@ -86,6 +87,15 @@ export const GAMES: readonly GameEntry[] = [
       [4, "oro"],
       [4, "copa"],
     ],
+  },
+  {
+    id: "canasta",
+    name: "Canasta",
+    group: "cartas",
+    hint: "hub.canasta",
+    href: "/canasta",
+    players: [2, 4],
+    art: [englishCardSrc(13, "heart"), englishCardSrc(13, "spade"), jokerSrc("red")],
   },
   {
     id: "domino",

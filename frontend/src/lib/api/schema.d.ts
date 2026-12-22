@@ -59,6 +59,53 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/canasta": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Create a canasta game
+     * @description A new canasta partida: its `format` (`parejas` 2 v 2 with partners across,
+     *     `mano_a_mano`, or `tres` alone), the `target` (1500, 3000 or 5000) and one entry per seat
+     *     (bots with a `level`: `facil`, `normal`, `dificil`). Human seats are taken with
+     *     `POST /api/games/{game_id}/join`; the partida starts once all of them are.
+     */
+    post: operations["new_game_api_canasta_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/canasta/{game_id}/play": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Take cards, put them down, throw one or cut
+     * @description A turn is several moves: `robar` or `levantar` first, then any number of `bajar`, and
+     *     `tirar` to end it, or `cortar`. The view's `phase` says which it is, `takes` the ways to
+     *     take the pozo and `way_out` how the hand would go down whole. In parejas, `preguntar`
+     *     asks the partner whether to cut and `responder` answers. Answers with the table after the
+     *     move and the bots after it. Another game's table is 404 here.
+     */
+    post: operations["play_api_canasta__game_id__play_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/chancho": {
     parameters: {
       query?: never;
@@ -345,10 +392,10 @@ export interface paths {
      * @description The table as the seat of `X-Seat-Token` sees it (none: a spectator), for any game:
      *     `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's
      *     `ChinchonView`, chancho va's `ChanchoView`, dominó's `DominoView`,
-     *     the word game's `PalabrasView`, generala's `GeneralaView`). With a token,
-     *     `my_cards` are the seat's cards and `actions` its legal moves right now, ready to send to
-     *     `POST /{game_id}/act`. Before an online game starts, its room (`RoomView`, `room: true`).
-     *     Clients poll this about every 2 s; the table deals the next
+     *     the word game's `PalabrasView`, generala's `GeneralaView`, canasta's
+     *     `CanastaView`). With a token, `my_cards` are the seat's cards and `actions` its legal
+     *     moves right now, ready to send to `POST /{game_id}/act`. Before an online game starts, its
+     *     room (`RoomView`, `room: true`). Clients poll this about every 2 s; the table deals the next
      *     mano on the first request after `deal_at`.
      *
      *     `look`: the seat the viewer's camera is on; only its señas are visible (14.4).
@@ -1146,10 +1193,416 @@ export interface components {
       | "generala"
       | "doble";
     /**
+     * CanastaCountView
+     * @description What a team scored in a hand.
+     */
+    CanastaCountView: {
+      /** Cards */
+      cards: number;
+      /** Canastas */
+      canastas: number;
+      /** Red Threes */
+      red_threes: number;
+      /** Cut */
+      cut: number;
+      /** Left */
+      left: number;
+      /** Points */
+      points: number;
+    };
+    /** CanastaCreate */
+    CanastaCreate: {
+      /**
+       * Game
+       * @default canasta
+       * @constant
+       */
+      game?: "canasta";
+      /** @default parejas */
+      format?: components["schemas"]["CanastaFormat"];
+      /**
+       * Target
+       * @default 5000
+       * @enum {integer}
+       */
+      target?: 1500 | 3000 | 5000;
+      /**
+       * Speed
+       * @default normal
+       * @enum {string}
+       */
+      speed?: "normal" | "fast" | "instant";
+      /**
+       * Assisted
+       * @default false
+       */
+      assisted?: boolean;
+      /** Seats */
+      seats: components["schemas"]["CanastaSeatSetup"][];
+    };
+    /** CanastaEventView */
+    CanastaEventView: {
+      /** Seat */
+      seat: number | null;
+      /** Kind */
+      kind: string;
+      card: components["schemas"]["CardModel-Output"] | null;
+      /** Cards */
+      cards: components["schemas"]["CardModel-Output"][] | null;
+      /** Source */
+      source: string | null;
+      /** Number */
+      number: number | null;
+      /** Points */
+      points: number[] | null;
+      /** Upheld */
+      upheld: boolean | null;
+      /** Stakes */
+      stakes: number[] | null;
+      /** Tantos */
+      tantos: (number | null)[] | null;
+      /** Words */
+      words: string[] | null;
+      /** Hand Kind */
+      hand_kind: string | null;
+      /** Power */
+      power: string | null;
+      /** Target */
+      target: number | null;
+      /** Team */
+      team: number | null;
+      /** Clean */
+      clean: boolean | null;
+      /** Yes */
+      yes: boolean | null;
+      /** Hidden */
+      hidden: boolean | null;
+    };
+    /**
+     * CanastaFormat
+     * @description Who plays (K2.1).
+     * @enum {string}
+     */
+    CanastaFormat: "parejas" | "mano_a_mano" | "tres";
+    /**
+     * CanastaHandResultView
+     * @description How the last hand ended.
+     */
+    CanastaHandResultView: {
+      /** Cutter */
+      cutter: number | null;
+      /** Hidden */
+      hidden: boolean;
+      /** Counts */
+      counts: components["schemas"]["CanastaCountView"][];
+      /** Left */
+      left: components["schemas"]["CardModel-Output"][][];
+    };
+    /**
+     * CanastaLevel
+     * @enum {string}
+     */
+    CanastaLevel: "facil" | "normal" | "dificil";
+    /**
+     * CanastaMoveView
+     * @description A move, as `CanastaPlay` takes it.
+     */
+    CanastaMoveView: {
+      /** Kind */
+      kind: string;
+      /**
+       * Lays
+       * @default []
+       */
+      lays: components["schemas"]["LayView"][];
+      card: components["schemas"]["CardModel-Output"] | null;
+      /**
+       * Yes
+       * @default false
+       */
+      yes: boolean;
+    };
+    /**
+     * CanastaOptions
+     * @description How a canasta table plays, whoever sits at it.
+     */
+    CanastaOptions: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      game: "canasta";
+      /** @default parejas */
+      format?: components["schemas"]["CanastaFormat"];
+      /**
+       * Target
+       * @default 5000
+       * @enum {integer}
+       */
+      target?: 1500 | 3000 | 5000;
+      /**
+       * Speed
+       * @default normal
+       * @enum {string}
+       */
+      speed?: "normal" | "fast" | "instant";
+      /**
+       * Assisted
+       * @default false
+       */
+      assisted?: boolean;
+    };
+    /**
+     * CanastaPlay
+     * @description - `robar`: draw from the mazo
+     *     - `levantar`: take the pozo; the first of `lays` is what joins its top card (no cards: it
+     *       joins a juego of the side by itself), the others go down with it
+     *     - `terminar`: with no mazo left, end the hand instead of taking the pozo
+     *     - `bajar`: put `lays` down
+     *     - `tirar`: throw `card`, which ends the turn
+     *     - `cortar`: put the whole hand down, as the view's `way_out` says
+     *     - `preguntar`: ask the partner whether to cut; `responder`: answer it (`yes`)
+     */
+    CanastaPlay: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind:
+        | "robar"
+        | "levantar"
+        | "terminar"
+        | "bajar"
+        | "tirar"
+        | "cortar"
+        | "preguntar"
+        | "responder";
+      /**
+       * Lays
+       * @default []
+       */
+      lays?: components["schemas"]["LayBody"][];
+      card?: components["schemas"]["CardBody"] | null;
+      /**
+       * Yes
+       * @default false
+       */
+      yes?: boolean;
+      /** Since */
+      since?: number | null;
+    };
+    /** CanastaSeatSetup */
+    CanastaSeatSetup: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "human" | "bot";
+      /**
+       * Name
+       * @default
+       */
+      name?: string;
+      character?: components["schemas"]["Character"] | null;
+      /** @default normal */
+      level?: components["schemas"]["CanastaLevel"];
+      marker?: components["schemas"]["Marker"] | null;
+    };
+    /** CanastaSeatView */
+    CanastaSeatView: {
+      /** Seat */
+      seat: number;
+      /** Name */
+      name: string;
+      character: components["schemas"]["Character"];
+      marker: components["schemas"]["Marker"] | null;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "human" | "bot";
+      /** Joined */
+      joined: boolean;
+      /** Online */
+      online: boolean;
+      /** Forfeit At */
+      forfeit_at: number | null;
+      /** Team */
+      team: number;
+      /** Cards */
+      cards: number;
+    };
+    /**
+     * CanastaSideView
+     * @description A team's part of the table (each seat's own in formats without partners).
+     */
+    CanastaSideView: {
+      /** Melds */
+      melds: components["schemas"]["MeldView"][];
+      /** Red Threes */
+      red_threes: components["schemas"]["CardModel-Output"][];
+      /** Minimum */
+      minimum: number;
+      /** Opened */
+      opened: boolean;
+      /** Canastas */
+      canastas: number;
+    };
+    /**
+     * CanastaStepView
+     * @description One move and what it set off, with the table right after it.
+     */
+    CanastaStepView: {
+      /** Index */
+      index: number;
+      /** Seat */
+      seat: number | null;
+      /** Events */
+      events: components["schemas"]["CanastaEventView"][];
+      view: components["schemas"]["CanastaView"];
+    };
+    /**
+     * CanastaView
+     * @description The canasta table as one seat (or a spectator) sees it. `score` is by team (each
+     *     seat's own in formats without partners). Events: `reparto` (`seat` starts), `tres_rojo`
+     *     (`cards` put on the table), `robar` (`number` cards from the mazo), `levantar` (the pozo:
+     *     `number` cards, `card` on top), `bajar` (`cards` to the juego of `number`), `canasta`
+     *     (that juego became one, `clean` or not), `tirar` (`card`), `preguntar`, `responder`
+     *     (`yes`), `cortar` (`hidden`: en oculta), `sin_mazo` (the hand ended without a cut),
+     *     `fin_mano` (`points` per team) and `resultado` (`points`: the final score, `team` the
+     *     winner).
+     */
+    CanastaView: {
+      /** Id */
+      id: string;
+      /** @default canasta */
+      game: components["schemas"]["GameKind"];
+      /** Version */
+      version: number;
+      /** Server Ms */
+      server_ms: number;
+      /** Started */
+      started: boolean;
+      /** Seats */
+      seats: components["schemas"]["CanastaSeatView"][];
+      /** Score */
+      score: number[];
+      /** To Act */
+      to_act: number | null;
+      /**
+       * Can Deal
+       * @default false
+       */
+      can_deal: boolean;
+      /** Deal At */
+      deal_at: number | null;
+      /** Lobby Until */
+      lobby_until: number | null;
+      ended: components["schemas"]["EndView"] | null;
+      /**
+       * Events
+       * @default []
+       */
+      events: components["schemas"]["CanastaEventView"][];
+      /** Me */
+      me: number | null;
+      /**
+       * Step
+       * @default -1
+       */
+      step: number;
+      format: components["schemas"]["CanastaFormat"];
+      /** Target */
+      target: number;
+      /** Teams */
+      teams: number;
+      /** Canastas To Cut */
+      canastas_to_cut: number;
+      /** Hand Number */
+      hand_number: number;
+      /** Starter */
+      starter: number | null;
+      phase: components["schemas"]["app__canasta__game__Phase"] | null;
+      /**
+       * Mazo
+       * @default 0
+       */
+      mazo: number;
+      /**
+       * Pozo
+       * @default 0
+       */
+      pozo: number;
+      pozo_top: components["schemas"]["CardModel-Output"] | null;
+      /**
+       * Frozen
+       * @default false
+       */
+      frozen: boolean;
+      /**
+       * Sides
+       * @default []
+       */
+      sides: components["schemas"]["CanastaSideView"][];
+      /**
+       * My Cards
+       * @default []
+       */
+      my_cards: components["schemas"]["CardModel-Output"][];
+      /**
+       * Drawn
+       * @default []
+       */
+      drawn: components["schemas"]["CardModel-Output"][];
+      /**
+       * Takes
+       * @default []
+       */
+      takes: components["schemas"]["LayView"][][];
+      way_out: components["schemas"]["WayOutView"] | null;
+      /**
+       * Can Ask
+       * @default false
+       */
+      can_ask: boolean;
+      /** Answer */
+      answer: boolean | null;
+      /**
+       * Assisted
+       * @default false
+       */
+      assisted: boolean;
+      hint: components["schemas"]["CanastaMoveView"] | null;
+      last_hand: components["schemas"]["CanastaHandResultView"] | null;
+      /** Winner */
+      winner: number | null;
+      /**
+       * Finished
+       * @default false
+       */
+      finished: boolean;
+      /**
+       * Steps
+       * @default []
+       */
+      steps: components["schemas"]["CanastaStepView"][];
+      base: components["schemas"]["CanastaView"] | null;
+    };
+    /**
      * Canto
      * @enum {string}
      */
     Canto: "envido" | "truco";
+    /** CardBody */
+    CardBody: {
+      /** Number */
+      number: number;
+      /**
+       * Suit
+       * @enum {string}
+       */
+      suit: "spade" | "heart" | "diamond" | "club" | "joker";
+    };
     /** CardModel */
     "CardModel-Input": {
       /** Number */
@@ -2585,7 +3038,8 @@ export interface components {
      * @description The game a table plays.
      * @enum {string}
      */
-    GameKind: "truco" | "escoba" | "chinchon" | "chancho" | "domino" | "palabras" | "generala";
+    GameKind:
+      "truco" | "escoba" | "chinchon" | "chancho" | "domino" | "palabras" | "generala" | "canasta";
     /**
      * GameOptions
      * @description How a truco table plays, whoever sits at it.
@@ -2679,7 +3133,7 @@ export interface components {
       mano: number | null;
       /** Pie */
       pie: number | null;
-      phase: components["schemas"]["Phase"] | null;
+      phase: components["schemas"]["app__truco__hand__Phase"] | null;
       /** Duel */
       duel: number[] | null;
       /**
@@ -3125,6 +3579,23 @@ export interface components {
       token: string;
     };
     /**
+     * LayBody
+     * @description Cards of the hand that go to the side's juego of `number`: a new one, or more for it.
+     */
+    LayBody: {
+      /** Number */
+      number: number;
+      /** Cards */
+      cards: components["schemas"]["CardBody"][];
+    };
+    /** LayView */
+    LayView: {
+      /** Number */
+      number: number;
+      /** Cards */
+      cards: components["schemas"]["CardModel-Output"][];
+    };
+    /**
      * Lengua
      * @description The language a partida is played in, whatever the app's is.
      * @enum {string}
@@ -3167,6 +3638,20 @@ export interface components {
       | "herradura"
       | "nota"
       | "flor";
+    /**
+     * MeldView
+     * @description A juego on the table; the natural cards first.
+     */
+    MeldView: {
+      /** Number */
+      number: number;
+      /** Cards */
+      cards: components["schemas"]["CardModel-Output"][];
+      /** Canasta */
+      canasta: boolean;
+      /** Clean */
+      clean: boolean;
+    };
     /**
      * ModifierInfo
      * @description One modifier of the Modo Fiesta catalogue (names and texts live in the UI).
@@ -3568,12 +4053,6 @@ export interface components {
       irregular: boolean;
     };
     /**
-     * Phase
-     * @description The phase of a contest; see `docs/state-machine.md`.
-     * @enum {string}
-     */
-    Phase: "playing" | "answering" | "declaring" | "finished";
-    /**
      * PlacedTile
      * @description A tile on a square: its letter, and whether a comodín stands for it.
      */
@@ -3725,7 +4204,8 @@ export interface components {
         | components["schemas"]["ChanchoRoomOptions"]
         | components["schemas"]["DominoOptions"]
         | components["schemas"]["PalabrasRoomOptions"]
-        | components["schemas"]["GeneralaRoomOptions"];
+        | components["schemas"]["GeneralaRoomOptions"]
+        | components["schemas"]["CanastaOptions"];
     };
     /** RoomJoined */
     RoomJoined: {
@@ -3863,7 +4343,8 @@ export interface components {
         | components["schemas"]["ChanchoRoomOptions"]
         | components["schemas"]["DominoOptions"]
         | components["schemas"]["PalabrasRoomOptions"]
-        | components["schemas"]["GeneralaRoomOptions"];
+        | components["schemas"]["GeneralaRoomOptions"]
+        | components["schemas"]["CanastaOptions"];
     };
     /**
      * RoundResultView
@@ -4229,6 +4710,15 @@ export interface components {
       /** Context */
       ctx?: Record<string, never>;
     };
+    /**
+     * WayOutView
+     * @description How the viewer would cut now: what goes down and the card thrown, if one is.
+     */
+    WayOutView: {
+      /** Lays */
+      lays: components["schemas"]["LayView"][];
+      discard: components["schemas"]["CardModel-Output"] | null;
+    };
     /** WinRatePage */
     WinRatePage: {
       /** Total */
@@ -4278,6 +4768,17 @@ export interface components {
       /** Points */
       points: number;
     };
+    /**
+     * Phase
+     * @enum {string}
+     */
+    app__canasta__game__Phase: "robar" | "jugar" | "responder" | "terminada";
+    /**
+     * Phase
+     * @description The phase of a contest; see `docs/state-machine.md`.
+     * @enum {string}
+     */
+    app__truco__hand__Phase: "playing" | "answering" | "declaring" | "finished";
   };
   responses: never;
   parameters: never;
@@ -4364,6 +4865,97 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["BotPreset"][];
+        };
+      };
+    };
+  };
+  new_game_api_canasta_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CanastaCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GameCreated"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Too many requests, or this address has 3 games open */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Too many games running */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  play_api_canasta__game_id__play_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Seat-Token": string;
+      };
+      path: {
+        game_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CanastaPlay"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CanastaView"];
+        };
+      };
+      /** @description Not your turn, or not a legal move */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };
@@ -4886,6 +5478,7 @@ export interface operations {
             | components["schemas"]["DominoView"]
             | components["schemas"]["PalabrasView"]
             | components["schemas"]["GeneralaView"]
+            | components["schemas"]["CanastaView"]
             | components["schemas"]["RoomView"];
         };
       };
@@ -5158,7 +5751,8 @@ export interface operations {
             | components["schemas"]["ChanchoView"]
             | components["schemas"]["DominoView"]
             | components["schemas"]["PalabrasView"]
-            | components["schemas"]["GeneralaView"];
+            | components["schemas"]["GeneralaView"]
+            | components["schemas"]["CanastaView"];
         };
       };
       /** @description Validation Error */
@@ -5198,7 +5792,8 @@ export interface operations {
             | components["schemas"]["ChanchoView"]
             | components["schemas"]["DominoView"]
             | components["schemas"]["PalabrasView"]
-            | components["schemas"]["GeneralaView"];
+            | components["schemas"]["GeneralaView"]
+            | components["schemas"]["CanastaView"];
         };
       };
       /** @description Not started, over already, or this player is out of it */
@@ -5276,7 +5871,8 @@ export interface operations {
             | components["schemas"]["ChanchoView"]
             | components["schemas"]["DominoView"]
             | components["schemas"]["PalabrasView"]
-            | components["schemas"]["GeneralaView"];
+            | components["schemas"]["GeneralaView"]
+            | components["schemas"]["CanastaView"];
         };
       };
       /** @description Not started, or over already */
@@ -5619,7 +6215,8 @@ export interface operations {
           | components["schemas"]["ChanchoRoomOptions"]
           | components["schemas"]["DominoOptions"]
           | components["schemas"]["PalabrasRoomOptions"]
-          | components["schemas"]["GeneralaRoomOptions"];
+          | components["schemas"]["GeneralaRoomOptions"]
+          | components["schemas"]["CanastaOptions"];
       };
     };
     responses: {
