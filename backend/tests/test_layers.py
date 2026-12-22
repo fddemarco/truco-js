@@ -41,6 +41,8 @@ LAYERS = [
     (("truco",), ("app.cards", "app.party", "app.truco"), False),
     (("escoba",), ("app.cards", "app.party", "app.escoba"), False),
     (("chinchon",), ("app.cards", "app.party", "app.chinchon"), False),
+    # conga is written as what it changes of chinchón (docs/adr/0018)
+    (("conga",), ("app.cards", "app.chinchon", "app.conga"), False),
     (("chancho",), ("app.cards", "app.chancho"), False),
     (("domino",), ("app.domino",), False),
     (("palabras",), ("app.palabras",), False),
@@ -83,6 +85,21 @@ LAYERS = [
             "app.chinchon",
             "app.games.chinchon",
             "app.games.party_view",
+            "app.games.characters",
+            "app.games.table_schemas",
+            "app.games.platform",
+        ),
+        False,
+    ),
+    # conga at the table: its rules on chinchón's table
+    (
+        ("games", "conga"),
+        (
+            "app.party",
+            "app.chinchon",
+            "app.conga",
+            "app.games.chinchon",
+            "app.games.conga",
             "app.games.characters",
             "app.games.table_schemas",
             "app.games.platform",

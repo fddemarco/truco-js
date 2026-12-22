@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 from app.games.chancho.schemas import ChanchoOptions
 from app.games.characters import Character
 from app.games.chinchon.schemas import ChinchonOptions
+from app.games.conga.schemas import CongaOptions
 from app.games.domino.schemas import DominoOptions
 from app.games.escoba.schemas import EscobaOptions
 from app.games.generala.schemas import GeneralaOptions
@@ -19,6 +20,10 @@ MAX_PLACES = 6
 
 
 class ChinchonRoomOptions(ChinchonOptions):
+    players: int = Field(2, ge=2, le=4)
+
+
+class CongaRoomOptions(CongaOptions):
     players: int = Field(2, ge=2, le=4)
 
 
@@ -43,6 +48,7 @@ RoomOptions = Annotated[
     GameOptions
     | EscobaOptions
     | ChinchonRoomOptions
+    | CongaRoomOptions
     | ChanchoRoomOptions
     | DominoOptions
     | PalabrasRoomOptions

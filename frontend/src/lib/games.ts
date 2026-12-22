@@ -11,7 +11,15 @@ import { NAME as PALABRAS } from "$lib/palabras/types";
 
 /** Games played at a table with other people or bots, set up with the shared screens. */
 export type TableGameId =
-  "truco" | "escoba" | "chinchon" | "chancho" | "domino" | "palabras" | "generala" | "poker";
+  | "truco"
+  | "escoba"
+  | "chinchon"
+  | "conga"
+  | "chancho"
+  | "domino"
+  | "palabras"
+  | "generala"
+  | "poker";
 /** Games for one person, played entirely in the browser (docs/adr/0013). */
 export const SOLO_GAMES = ["mahjong", "solitario", "bolita"] as const;
 export type SoloGameId = (typeof SOLO_GAMES)[number];
@@ -72,6 +80,19 @@ export const GAMES: readonly GameEntry[] = [
       [5, "copa"],
       [6, "copa"],
       [7, "copa"],
+    ],
+  },
+  {
+    id: "conga",
+    name: "Conga",
+    group: "cartas",
+    hint: "hub.conga",
+    href: "/conga",
+    players: [2, 4],
+    cards: [
+      [11, "copa"],
+      [12, "copa"],
+      [1, "oro"],
     ],
   },
   {

@@ -118,6 +118,7 @@ def test_nobody_can_forfeit_before_the_start_or_for_a_bot(client):
     [
         ("/api/escoba", {"format": "mano_a_mano"}, [1]),
         ("/api/chinchon", {}, [1]),
+        ("/api/conga", {}, [1]),
         ("/api/domino", {}, [1]),
         ("/api/palabras", {}, [1]),
         ("/api/generala", {}, [1]),
@@ -142,6 +143,7 @@ def test_the_other_games_end_the_same_way(client, clock, path, body, winners):
 MOVES = {
     "/api/escoba": {"card": {"number": 1, "suit": "oro"}, "take": []},
     "/api/chinchon": {"kind": "robar", "source": "mazo"},
+    "/api/conga": {"kind": "robar", "source": "mazo"},
     "/api/chancho": {"kind": "chancho"},
     "/api/domino": {"kind": "robar"},
     "/api/palabras": {"kind": "pasar"},

@@ -81,7 +81,9 @@ def known_cards(hand: Hand, players: int) -> list[list[Piece]]:
 
 def card_model(card: Piece) -> CardModel:
     if isinstance(card, Comodin):
-        return CardModel(number=card.index, suit="comodin")
+        if card.face is None:
+            return CardModel(number=card.index, suit="comodin")
+        card = card.face
     return CardModel(number=card.number, suit=str(card.suit))
 
 
@@ -118,7 +120,8 @@ def hand_result(hand: Hand) -> HandResultView:
 
 
 class ChinchonSession(TableGame[ChinchonView]):
-    """A chinchón partida at the table."""
+    """A chinchón partida at the table. Conga's (`app/games/conga/session.py`) is this one
+    with its own partida and bots."""
 
     game = GameKind.CHINCHON
 
@@ -138,7 +141,7 @@ class ChinchonSession(TableGame[ChinchonView]):
             s.kind == "bot" and s.client_bot is None and not isinstance(s.bot, ChinchonLevel)
             for s in seats
         ):
-            raise GameError("every chinchón bot needs its level")
+            raise GameError("every bot needs its level")
         if party is not None:
             if any(s.client_bot for s in seats):
                 raise GameError("client-side bots don't play Modo Fiesta yet")
@@ -148,11 +151,24 @@ class ChinchonSession(TableGame[ChinchonView]):
         super().__init__(game_id, seats, speed)
         self.config = config
         self.rng = rng or random.Random()
-        run = ChinchonParty(party, config) if party is not None else None
-        self.partida = Partida(config, self.rng, party=run)
+        self.partida = self._new_partida(party)
         self._shown = 0  # the current hand's events already in the table's log
         self._shown_partida = 0  # the partida's (eliminado, reenganche, resultado)
         self.assisted = assisted
+
+    # --- what conga changes ---------------------------------------------------------
+
+    def _new_partida(self, party: PartySetup | None) -> Partida:
+        run = ChinchonParty(party, self.config) if party is not None else None
+        return Partida(self.config, self.rng, party=run)
+
+    def _choose(self, hand: Hand, seat: int, level: ChinchonLevel, rng: random.Random) -> Move:
+        """A server bot's move."""
+        return choose(hand, seat, level, rng)
+
+    def _piece(self, card: ChinchonCardIn) -> Piece:
+        """The card a request names."""
+        return to_card(card)
 
     # --- requests -------------------------------------------------------------------
 
@@ -164,7 +180,7 @@ class ChinchonSession(TableGame[ChinchonView]):
             hand = self.partida.hand
             if hand is None or hand.finished:
                 raise GameError("no hand is being played")
-            card = to_card(move.card) if move.card is not None else None
+            card = self._piece(move.card) if move.card is not None else None
             self._play(seat, Move(move.kind, move.source, card))
             self._run_bots()
             self._touch()
@@ -232,7 +248,7 @@ class ChinchonSession(TableGame[ChinchonView]):
         hand = self.partida.hand
         assert hand is not None
         try:
-            self._play(seat, choose(hand, seat, self.seats[seat].bot, self.rng))
+            self._play(seat, self._choose(hand, seat, self.seats[seat].bot, self.rng))
             return True
         except Exception:
             log.exception("game.bot_failed", game_id=self.id, seat=seat)
@@ -252,6 +268,7 @@ class ChinchonSession(TableGame[ChinchonView]):
         hand = p.hand
         running = hand is not None and not hand.finished
         view = ChinchonView(
+            game=self.game,
             id=self.id,
             version=self.version,
             server_ms=now,
@@ -314,7 +331,7 @@ class ChinchonSession(TableGame[ChinchonView]):
             return view
         view.moves = [self._move_view(hand, me, m) for m in hand.legal(me)]
         if self.assisted and hand.to_act == me and self.seats[me].kind == "human":
-            hint = choose(hand, me, ChinchonLevel.DIFICIL, self._hint_rng())
+            hint = self._choose(hand, me, ChinchonLevel.DIFICIL, self._hint_rng())
             view.hint = self._move_view(hand, me, hint)
         return view
 

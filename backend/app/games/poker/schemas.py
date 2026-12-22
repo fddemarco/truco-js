@@ -30,7 +30,7 @@ class PokerSeatSetup(BaseModel):
 
 class PokerOptions(BaseModel):
     """How a poker table plays, whoever sits at it. The chips are only this game's: nobody
-    buys them or keeps them (docs/adr/0018)."""
+    buys them or keeps them (docs/adr/0019)."""
 
     game: Literal[GameKind.POKER] = GameKind.POKER
     stack: Literal[1000, 2000, 4000] = 1000  # the chips everyone starts with

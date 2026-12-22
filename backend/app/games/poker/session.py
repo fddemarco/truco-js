@@ -1,5 +1,5 @@
 """A partida of Texas hold'em at the table: `app.poker`'s `Partida` played by the platform's
-seats, with play chips (docs/adr/0018).
+seats, with play chips (docs/adr/0019).
 
 Every human seat holds a token; server bots (a `PokerLevel` each) play as soon as it is their
 turn. Each move, each street and the showdown is a step of its own, so clients can show the

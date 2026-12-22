@@ -7,12 +7,11 @@
   import PartyReveal from "$lib/components/party/PartyReveal.svelte";
   import TablePartyStrip from "$lib/components/party/TablePartyStrip.svelte";
   import TableMenu from "$lib/table/TableMenu.svelte";
-  import rulesEn from "./rules/en.md?raw";
-  import rulesEs from "./rules/es.md?raw";
   import CardFace from "./Card.svelte";
   import HandPanel from "./HandPanel.svelte";
   import { CHINCHON_PARTY } from "./party";
   import { cardText, eventText } from "./text";
+  import { variantOf } from "./variants";
   import {
     byNumber,
     bySuit,
@@ -27,7 +26,7 @@
   // Chinchón's table, inside the table kit's shell: the other players across the top, the
   // mazo and the pozo on the felt, this seat's hand at the bottom. On your turn you tap the
   // mazo or the pozo to draw, then pick a card and throw it (a second tap throws it too) or
-  // cut with it. Buttons keep their place and grey out when they can't be used.
+  // cut with it. Conga is played on this same table (`variants.ts`). Buttons keep their place and grey out when they can't be used.
   let {
     view,
     events,
@@ -48,7 +47,8 @@
     onThrow: (card: Card) => void;
     onCut: (card: Card) => void;
   } = $props();
-  const rules = $derived(i18n.locale === "en" ? rulesEn : rulesEs);
+  const variant = $derived(variantOf(view));
+  const rules = $derived(variant.rules[i18n.locale === "en" ? "en" : "es"]);
 
   type Sort = "juegos" | "palo" | "numero";
   const SORTS: Sort[] = ["juegos", "palo", "numero"];
@@ -95,7 +95,7 @@
 
   const cutLabel = $derived.by(() => {
     if (!cutMove) return t("chinchon.cut");
-    if (cutMove.chinchon) return t("chinchon.cutChinchon");
+    if (cutMove.chinchon) return t(variant.cut);
     if (cutMove.points === 0 && view.menos_diez) return t("chinchon.cutMenosDiez");
     return t("chinchon.cutPoints", { n: cutMove.points ?? 0 });
   });
@@ -136,6 +136,13 @@
     onCut(card);
   }
 
+  // What to do with the card in hand: the mano opens conga's pozo, and a hand low enough to
+  // cut says why it may not yet.
+  const throwPrompt = $derived.by(() => {
+    if (view.cut_blocked) return t(`conga.blocked.${view.cut_blocked}`);
+    return t(view.pozo || view.drawn ? "chinchon.throwHint" : "conga.open");
+  });
+
   const line = $derived.by(() => {
     const shown = events.length ? events : view.events.slice(-2);
     const texts = shown.map((e) => eventText(e, view)).filter((x): x is string => x !== null);
@@ -156,7 +163,7 @@
 >
   <!-- the score: every player against the limit -->
   <header class="flex items-start gap-2 text-xs">
-    <TableMenu home="/chinchon" {rules} />
+    <TableMenu home={variant.home} {rules} />
     <div
       class="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-1.5"
       data-testid="score"
@@ -297,7 +304,7 @@
         {#if drawing}
           <span class="text-amber-200">{t("chinchon.yourTurn")} · {t("chinchon.drawHint")}</span>
         {:else if throwing}
-          <span class="text-amber-200">{t("chinchon.throwHint")}</span>
+          <span class="text-amber-200">{throwPrompt}</span>
         {:else if view.to_act !== null && view.to_act !== undefined && !handOver}
           <span class="text-amber-100/70"
             >{t("chinchon.turnOf", { name: view.seats[view.to_act].name })}</span
@@ -345,11 +352,13 @@
                   : ''}"
                 disabled={!throwing}
                 aria-pressed={isSelected}
-                aria-label={cardText(c)}
+                aria-label={variant.wild(c, view)
+                  ? `${cardText(c)}, ${t("chinchon.wild")}`
+                  : cardText(c)}
                 title={isDrawn ? t("chinchon.drawn") : undefined}
                 onclick={() => pick(c)}
               >
-                <CardFace card={c} style={handCard} />
+                <CardFace card={c} wild={variant.wild(c, view)} style={handCard} />
                 {#if isHintCard(c)}
                   <span
                     class="absolute -top-2 -left-1.5 rounded-full bg-emerald-300 px-1 text-[0.65rem]"
