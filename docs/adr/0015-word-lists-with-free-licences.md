@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-22
-- **Pull request:** #PRNUM
+- **Pull request:** #101
 
 ## Context
 
