@@ -118,6 +118,11 @@ class TableGame[V: TableView]:
     # Set once the game ended before its rules ended it: a player forfeited or left, or the
     # host closed it. No move or deal comes after.
     ended: EndView | None = None
+    # What this table turned into during a request, stored in its place under the same id: a
+    # room into its game, a finished game back into its room (app/games/room.py).
+    successor: "TableGame[Any] | None" = None
+    # The room this game was started from, if any (its people, for another game).
+    room: "TableGame[Any] | None" = None
 
     def __init__(self, game_id: str, seats: list[Seat], speed: GameSpeed = "normal") -> None:
         if all(s.kind == "bot" for s in seats):
@@ -255,12 +260,15 @@ class TableGame[V: TableView]:
                 target.character = character
             log.info("game.joined", game_id=self.id, seat=seat)
             if not self.started and all(s.joined for s in self.seats):
-                # The table shuffles and deals the first hand like every other one.
-                self.started = True
-                log.info("game.started", game_id=self.id)
-                self._commit(None)  # the table before the first deal
+                self._begin()
             self._touch()
             return target.token
+
+    def _begin(self) -> None:
+        """Everyone is here: the table shuffles and deals the first hand like every other."""
+        self.started = True
+        log.info("game.started", game_id=self.id)
+        self._commit(None)  # the table before the first deal
 
     def tick(self, now: int) -> bool:
         """Deal if the table's wait is over (`now` in epoch ms). True if it dealt."""

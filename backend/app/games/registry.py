@@ -22,6 +22,8 @@ serve the same table.
   the first request after that answers 404 (`lobby_expired`), so everyone in its lobby,
   the host too, leaves it; `sweep` drops the ones nobody asks for. The view's `lobby_until`
   lets the lobby count down.
+- A room (app/games/room.py) is a stored game too: when it starts, the game takes its row
+  (`TableGame.successor`), so its link, its people's tokens and the count of steps go on.
 - Conditional polls (`peek`): a row keeps `view_rev`, bumped by every save that changes
   what any viewer sees (presence alone doesn't), and `wake_at`, the table's next moment of
   its own (`TableGame.wake_at`). A poll that already has the view of `view_rev`, before
@@ -91,6 +93,7 @@ class _Loaded:
     next_step: int  # steps from here on are new
     seen: list[int]  # each seat's presence stamp, as loaded
     looks: list[int | None]  # each seat's look, as loaded
+    was_started: bool
 
     def dirty(self) -> bool:
         return self.changed() or self.stamped()
@@ -216,6 +219,11 @@ def run[T](
             game.tick(now)
             try:
                 result = fn(game)
+                if game.successor is not None:
+                    # The room became its game, or the other way: this row holds it from now on.
+                    loaded.game, game.successor = game.successor, None
+                    if not loaded.game.started:
+                        loaded.game.lobby_until = now + LOBBY_TTL_S * 1000
             except Exception:
                 # A refused move changes nothing, but a deal the tick made is kept.
                 if loaded.dirty():
@@ -272,6 +280,7 @@ def _load(db: Session, game_id: str, since: int | None) -> _Loaded | None:
         next_step=game.next_step,
         seen=[s.last_seen_ms for s in game.seats],
         looks=[s.look for s in game.seats],
+        was_started=game.started,
     )
 
 
@@ -289,6 +298,10 @@ def _save(db: Session, loaded: _Loaded) -> int | None:
         steps = [s for s in game.steps if s.index >= loaded.next_step]
         finished = game.finished
         keep_from = game.previous_deal_step
+    # A game that went back to its room has a new deadline, on the database's clock.
+    reopened = not started and loaded.was_started
+    deadline = datetime.now(UTC) + timedelta(seconds=LOBBY_TTL_S)
+    lobby = {"lobby_until": deadline if reopened else None} if started or reopened else {}
     revision = loaded.revision + 1 if loaded.changed() else loaded.revision
     view_rev = col(GameRecord.view_rev) + 1 if shown else col(GameRecord.view_rev)
     saved = db.exec(
@@ -301,7 +314,7 @@ def _save(db: Session, loaded: _Loaded) -> int | None:
             updated_at=datetime.now(UTC),
             view_rev=view_rev,
             wake_at=wake_at,
-            **({"lobby_until": None} if started else {}),
+            **lobby,
         )
         .returning(col(GameRecord.view_rev))
     ).first()

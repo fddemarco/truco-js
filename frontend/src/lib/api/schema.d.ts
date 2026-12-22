@@ -300,7 +300,8 @@ export interface paths {
      *     `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's
      *     `ChinchonView`, chancho va's `ChanchoView`). With a token,
      *     `my_cards` are the seat's cards and `actions` its legal moves right now, ready to send to
-     *     `POST /{game_id}/act`. Clients poll this about every 2 s; the table deals the next
+     *     `POST /{game_id}/act`. Before an online game starts, its room (`RoomView`, `room: true`).
+     *     Clients poll this about every 2 s; the table deals the next
      *     mano on the first request after `deal_at`.
      *
      *     `look`: the seat the viewer's camera is on; only its señas are visible (14.4).
@@ -540,6 +541,187 @@ export interface paths {
     put?: never;
     /** Send browser log entries */
     post: operations["receive_logs_api_logs_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/rooms": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Create a room
+     * @description A room for an online game, with its creator in it as the host. Its `id` is the game's
+     *     too: `GET /api/games/{id}` answers a `RoomView` (`room: true`) until the host starts, then
+     *     the game's view, for the same token. The room closes 5 minutes after it was created if
+     *     the game hasn't started.
+     */
+    post: operations["new_room_api_rooms_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/rooms/{game_id}/join": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Come into the room
+     * @description Anyone with the link: the server gives them a place, in join order.
+     */
+    post: operations["join_room_api_rooms__game_id__join_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/rooms/{game_id}/options": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Choose what to play (host only)
+     * @description Changing how many play keeps everyone who fits in their place.
+     */
+    put: operations["set_options_api_rooms__game_id__options_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/rooms/{game_id}/move": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Move someone (host only)
+     * @description Puts a person or a bot in a place (even places are team 0); whoever was there takes
+     *     theirs.
+     */
+    post: operations["move_api_rooms__game_id__move_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/rooms/{game_id}/shuffle": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Draw the teams (host only) */
+    post: operations["shuffle_api_rooms__game_id__shuffle_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/rooms/{game_id}/bots": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Put bots in free places (host only)
+     * @description Each bot goes to its `place`, over the bot that was there; one a person has taken
+     *     meanwhile is left out. Someone who joins later takes a bot's place.
+     */
+    put: operations["set_bots_api_rooms__game_id__bots_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/rooms/{game_id}/members/{member}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Remove someone (host only) */
+    delete: operations["remove_api_rooms__game_id__members__member__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/rooms/{game_id}/start": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Start the game (host only)
+     * @description Starts with everyone who has a place, and `bots` in the free ones. The host's browser
+     *     plays the client-side bots with `bot_tokens`; asking again once started gives the same
+     *     answer.
+     */
+    post: operations["start_api_rooms__game_id__start_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/rooms/{game_id}/again": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Back to the room, once the game is over
+     * @description Anyone who was in the room takes everybody back to it, for 5 more minutes.
+     */
+    post: operations["play_again_api_rooms__game_id__again_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1759,8 +1941,6 @@ export interface components {
       /** @default reglamento */
       format?: components["schemas"]["Format"];
       scoring?: components["schemas"]["ScoringSetup"] | null;
-      /** Seats */
-      seats: components["schemas"]["SeatSetup"][];
       /** Team Names */
       team_names?: string[] | null;
       /**
@@ -1770,6 +1950,8 @@ export interface components {
        */
       speed?: "normal" | "fast" | "instant";
       party?: components["schemas"]["PartySetupModel"] | null;
+      /** Seats */
+      seats: components["schemas"]["SeatSetup"][];
     };
     /** GameCreated */
     GameCreated: {
@@ -1791,6 +1973,32 @@ export interface components {
      * @enum {string}
      */
     GameKind: "truco" | "escoba" | "chinchon" | "chancho";
+    /**
+     * GameOptions
+     * @description How a truco table plays, whoever sits at it.
+     */
+    GameOptions: {
+      /**
+       * Game
+       * @default truco
+       * @constant
+       */
+      game?: "truco";
+      /** @default strict */
+      mode?: components["schemas"]["RuleMode"];
+      /** @default reglamento */
+      format?: components["schemas"]["Format"];
+      scoring?: components["schemas"]["ScoringSetup"] | null;
+      /** Team Names */
+      team_names?: string[] | null;
+      /**
+       * Speed
+       * @default normal
+       * @enum {string}
+       */
+      speed?: "normal" | "fast" | "instant";
+      party?: components["schemas"]["PartySetupModel"] | null;
+    };
     /**
      * GameView
      * @description A truco table as one seat (or a spectator) sees it.
@@ -2245,6 +2453,173 @@ export interface components {
       team: number | null;
       /** At */
       at: number;
+    };
+    /** RoomBot */
+    RoomBot: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "bot" | "client_bot";
+      /**
+       * Name
+       * @default
+       */
+      name?: string;
+      character?: components["schemas"]["Character"] | null;
+      /** Bot Preset */
+      bot_preset?: string | null;
+      /** Client Bot */
+      client_bot?: string | null;
+      marker?: components["schemas"]["Marker"] | null;
+      /** Place */
+      place: number;
+    };
+    /** RoomBots */
+    RoomBots: {
+      /**
+       * Bots
+       * @default []
+       */
+      bots?: components["schemas"]["RoomBot"][];
+    };
+    /** RoomCreate */
+    RoomCreate: {
+      /**
+       * Name
+       * @default
+       */
+      name?: string;
+      character?: components["schemas"]["Character"] | null;
+      options: components["schemas"]["GameOptions"];
+    };
+    /** RoomJoined */
+    RoomJoined: {
+      /** Id */
+      id: string;
+      /** Token */
+      token: string;
+    };
+    /** RoomMove */
+    RoomMove: {
+      /** Member */
+      member: string;
+      /** Place */
+      place: number;
+    };
+    /**
+     * RoomPlayer
+     * @description Who comes in.
+     */
+    RoomPlayer: {
+      /**
+       * Name
+       * @default
+       */
+      name?: string;
+      character?: components["schemas"]["Character"] | null;
+    };
+    /**
+     * RoomSeatView
+     * @description Someone in the room; `seat` is only their position in the list.
+     */
+    RoomSeatView: {
+      /** Seat */
+      seat: number;
+      /** Name */
+      name: string;
+      character: components["schemas"]["Character"];
+      marker: components["schemas"]["Marker"] | null;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "human" | "bot";
+      /** Joined */
+      joined: boolean;
+      /** Online */
+      online: boolean;
+      /** Forfeit At */
+      forfeit_at: number | null;
+      /** Id */
+      id: string;
+      /** Place */
+      place: number | null;
+      /**
+       * Host
+       * @default false
+       */
+      host: boolean;
+      /** Bot */
+      bot: string | null;
+    };
+    /**
+     * RoomStarted
+     * @description What the host's browser needs to run the game it started.
+     */
+    RoomStarted: {
+      /** Host Token */
+      host_token: string;
+      /**
+       * Bot Tokens
+       * @default {}
+       */
+      bot_tokens?: {
+        [key: string]: string;
+      };
+    };
+    /**
+     * RoomView
+     * @description A room: the people and bots in it (`seats`) and what they are about to play.
+     */
+    RoomView: {
+      /** Id */
+      id: string;
+      /** @default truco */
+      game: components["schemas"]["GameKind"];
+      /** Version */
+      version: number;
+      /** Server Ms */
+      server_ms: number;
+      /** Started */
+      started: boolean;
+      /** Seats */
+      seats: components["schemas"]["RoomSeatView"][];
+      /** Score */
+      score: number[];
+      /** To Act */
+      to_act: number | null;
+      /**
+       * Can Deal
+       * @default false
+       */
+      can_deal: boolean;
+      /** Deal At */
+      deal_at: number | null;
+      /** Lobby Until */
+      lobby_until: number | null;
+      ended: components["schemas"]["EndView"] | null;
+      /**
+       * Events
+       * @default []
+       */
+      events: components["schemas"]["EventView"][];
+      /** Me */
+      me: number | null;
+      /**
+       * Step
+       * @default -1
+       */
+      step: number;
+      /**
+       * Room
+       * @default true
+       * @constant
+       */
+      room: true;
+      /** Places */
+      places: number;
+      options: components["schemas"]["GameOptions"];
     };
     /**
      * RoundResultView
@@ -3133,7 +3508,8 @@ export interface operations {
             | components["schemas"]["GameView"]
             | components["schemas"]["EscobaView"]
             | components["schemas"]["ChinchonView"]
-            | components["schemas"]["ChanchoView"];
+            | components["schemas"]["ChanchoView"]
+            | components["schemas"]["RoomView"];
         };
       };
       /** @description Nothing changed since the view `If-None-Match` names */
@@ -3550,6 +3926,357 @@ export interface operations {
     responses: {
       /** @description Successful Response */
       204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  new_room_api_rooms_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RoomCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RoomJoined"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Too many requests, or this address has 3 games open */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Too many games running */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  join_room_api_rooms__game_id__join_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        game_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RoomPlayer"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RoomJoined"];
+        };
+      };
+      /** @description The game has started, or 10 people are here */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  set_options_api_rooms__game_id__options_put: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Seat-Token": string;
+      };
+      path: {
+        game_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["GameOptions"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RoomView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  move_api_rooms__game_id__move_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Seat-Token": string;
+      };
+      path: {
+        game_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RoomMove"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RoomView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  shuffle_api_rooms__game_id__shuffle_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Seat-Token": string;
+      };
+      path: {
+        game_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RoomView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  set_bots_api_rooms__game_id__bots_put: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Seat-Token": string;
+      };
+      path: {
+        game_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RoomBots"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RoomView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  remove_api_rooms__game_id__members__member__delete: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Seat-Token": string;
+      };
+      path: {
+        game_id: string;
+        member: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RoomView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  start_api_rooms__game_id__start_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Seat-Token": string;
+      };
+      path: {
+        game_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RoomBots"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RoomStarted"];
+        };
+      };
+      /** @description There are free places */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  play_again_api_rooms__game_id__again_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Seat-Token": string;
+      };
+      path: {
+        game_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RoomView"];
+        };
+      };
+      /** @description The game isn't over */
+      400: {
         headers: {
           [name: string]: unknown;
         };
