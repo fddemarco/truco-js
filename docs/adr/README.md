@@ -28,3 +28,4 @@ One short file per decision that is architectural: wide impact, global effect, o
 | [0012](0012-one-room-for-every-game.md)              | One room for every game, with each game's options told apart by name        | Accepted | 2026-12-22 |
 | [0013](0013-one-player-games-run-in-the-browser.md)  | One-player games run entirely in the browser                                | Accepted | 2026-12-22 |
 | [0015](0015-word-lists-with-free-licences.md)        | The word game's dictionaries come from free word lists, built into the repo | Accepted | 2026-12-22 |
+| [0016](0016-3d-tables-with-threejs.md)               | 3D tables are drawn with three.js, and only show what the rules decided     | Accepted | 2026-12-22 |

@@ -143,6 +143,20 @@ Rules:
   it pans only within the felt's edge. Everything on the table lies flat in the camera's one
   plane (no `preserve-3d`), so every card can be hovered.
 
+## 3D tables
+
+The cup game is drawn in 3D (`frontend/src/lib/stage/`, [ADR 0016](adr/0016-3d-tables-with-threejs.md)). Card, tile and board games stay flat: their faces have to be read. The stage fills the board layer, and the controls float over it as at any table. Its own rules:
+
+- **The camera moves between moments, never during one.** Low and wide to open, steep enough to play that nothing hides anything (about 55°), close for a result. A move takes 0.5 to 1.6 s. While something has to be followed, the camera and the player's look stay still.
+- **The shot fits the room the controls leave.** A scene says what must be in sight (`Shot`), and the stage finds the distance for each window. Never place the camera by hand.
+- **One lamp.** Warm, from behind and above; a dim fill from the player's side; a cool rim. The felt and what is on it are the brightest things in the picture.
+- **Everything stands on something.** A thing on the table has its shadow and a dark patch under it (`contact`), which fades as it goes up.
+- **Nothing jumps.** A thing moves only from where it is, from one round to the next too. If the game has to go back, it rewinds.
+- **Scenery is allowed here, off the felt.** It stands beside the game or behind it, it never moves by itself, and a tap may make it do something small. It can't touch the game, cover it or say anything about it. Two or three things at most in a tall window.
+- **Nothing is drawn while nothing moves,** and a slow device gets fewer pixels before it gets fewer frames.
+- **Reduced motion** cuts camera moves and flourishes. A movement that is the game (a shuffle) stays.
+- **There is always a flat table** with the same rules, for a browser without WebGL, and everything can be played from the keyboard.
+
 ## Colour
 
 | Use            | Colours                                                                                                              | Never                                     |
