@@ -13,6 +13,7 @@ from app.games import create
 from app.games.casita.schemas import CasitaCreate, CasitaSeatSetup
 from app.games.chancho.schemas import ChanchoCreate, ChanchoSeatSetup
 from app.games.chinchon.schemas import ChinchonCreate, ChinchonSeatSetup
+from app.games.conga.schemas import CongaCreate, CongaSeatSetup
 from app.games.domino.schemas import DominoCreate, DominoOptions, DominoSeatSetup
 from app.games.escoba.schemas import EscobaCreate, EscobaOptions, EscobaSeatSetup
 from app.games.generala.schemas import GeneralaCreate, GeneralaSeatSetup
@@ -22,6 +23,7 @@ from app.games.room_schemas import (
     CasitaRoomOptions,
     ChanchoRoomOptions,
     ChinchonRoomOptions,
+    CongaRoomOptions,
     GeneralaRoomOptions,
     PalabrasRoomOptions,
     RoomBot,
@@ -89,6 +91,15 @@ def _chinchon_body(options: ChinchonRoomOptions, sitters: Sequence[Sitter]) -> C
     return ChinchonCreate(**options.model_dump(exclude={"players"}), seats=seats)
 
 
+def _conga_body(options: CongaRoomOptions, sitters: Sequence[Sitter]) -> CongaCreate:
+    seats = []
+    for s in sitters:
+        if s.bot is not None and s.bot.kind == "client_bot":
+            raise GameError("conga has no client-side bots")
+        seats.append(CongaSeatSetup(**_card_seat(s, False)))
+    return CongaCreate(**options.model_dump(exclude={"players"}), seats=seats)
+
+
 def _chancho_body(options: ChanchoRoomOptions, sitters: Sequence[Sitter]) -> ChanchoCreate:
     seats = []
     for s in sitters:
@@ -145,6 +156,7 @@ ESCOBA = RoomGame(
     body=_escoba_body,
 )
 CHINCHON = RoomGame(places=lambda o: o.players, teams=lambda o: False, body=_chinchon_body)
+CONGA = RoomGame(places=lambda o: o.players, teams=lambda o: False, body=_conga_body)
 CHANCHO = RoomGame(places=lambda o: o.players, teams=lambda o: False, body=_chancho_body)
 CASITA = RoomGame(places=lambda o: o.players, teams=lambda o: False, body=_casita_body)
 DOMINO = RoomGame(
@@ -162,6 +174,8 @@ def rules(options: RoomOptions) -> RoomGame:
             return ESCOBA
         case ChinchonRoomOptions():
             return CHINCHON
+        case CongaRoomOptions():
+            return CONGA
         case ChanchoRoomOptions():
             return CHANCHO
         case CasitaRoomOptions():

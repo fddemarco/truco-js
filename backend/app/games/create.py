@@ -20,6 +20,10 @@ from app.games.chinchon.schemas import ChinchonCreate
 from app.games.chinchon.session import ChinchonSession
 from app.games.chinchon.session import config as chinchon_config
 from app.games.chinchon.session import seats as chinchon_seats
+from app.games.conga.schemas import CongaCreate
+from app.games.conga.session import CongaSession
+from app.games.conga.session import config as conga_config
+from app.games.conga.session import seats as conga_seats
 from app.games.domino.schemas import DominoCreate
 from app.games.domino.session import DominoSession
 from app.games.domino.session import seats as domino_seats
@@ -42,6 +46,7 @@ type Create = (
     GameCreate
     | EscobaCreate
     | ChinchonCreate
+    | CongaCreate
     | ChanchoCreate
     | CasitaCreate
     | DominoCreate
@@ -69,6 +74,14 @@ def table(game_id: str, body: Create) -> TableGame[Any]:
                 speed=body.speed,
                 assisted=body.assisted,
                 party=body.party.setup() if body.party else None,
+            )
+        case CongaCreate():
+            return CongaSession(
+                game_id,
+                conga_config(body),
+                conga_seats(body),
+                speed=body.speed,
+                assisted=body.assisted,
             )
         case ChanchoCreate():
             return ChanchoSession(

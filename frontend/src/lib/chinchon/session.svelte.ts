@@ -1,5 +1,5 @@
 /**
- * A chinchón game in this browser: the table kit's session (`$lib/table`) plus chinchón's
+ * A chinchón or conga game in this browser: the table kit's session (`$lib/table`) plus chinchón's
  * moves (draw, throw, cut) and its beats (each step of the server, a move or a deal, one at a
  * time, with the bots taking a moment to think before they draw).
  */
@@ -101,8 +101,10 @@ export class ChinchonSession extends TableSession<ChinchonView, ChinchonBeat> {
   }): Promise<void> {
     const token = this.token;
     if (!token) return;
+    const path =
+      this.view?.game === "conga" ? "/api/conga/{game_id}/play" : "/api/chinchon/{game_id}/play";
     await this.send(
-      api.POST("/api/chinchon/{game_id}/play", {
+      api.POST(path, {
         params: { path: { game_id: this.gameId }, header: seatHeader(token) },
         body: { ...body, since: this.since() },
       }) as Promise<ApiResult<unknown>>,

@@ -66,8 +66,8 @@
 
 {#if kind === "escoba"}
   <EscobaPage {gameId} onRoom={show} />
-{:else if kind === "chinchon"}
-  <ChinchonPage {gameId} onRoom={show} />
+{:else if kind === "chinchon" || kind === "conga"}
+  <ChinchonPage {gameId} game={kind} onRoom={show} />
 {:else if kind === "chancho"}
   <ChanchoPage {gameId} onRoom={show} />
 {:else if kind === "casita"}

@@ -61,6 +61,7 @@ describe("HomeMenu", () => {
 describe.each([
   "escoba",
   "chinchon",
+  "conga",
   "chancho",
   "casita",
   "domino",
