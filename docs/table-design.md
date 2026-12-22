@@ -247,7 +247,8 @@ the bottom right on a computer and along the bottom on a phone:
   sits where stay in sight; every other option lives in a floating menu whose button says
   what is set. A menu comes from the bottom edge on a phone and is centered on a computer,
   closes with the ×, Escape, a tap outside or the phone's back button, and a single choice
-  closes it by itself. One gold button per screen.
+  closes it by itself. One gold button per screen: the next thing to do. In a room that is
+  Invitar while places are free and Empezar once they are full.
 - **Every user-facing string goes through `t()`,** in Spanish and English.
 
 ## Checklist for a UI change

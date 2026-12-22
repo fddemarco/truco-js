@@ -10,15 +10,18 @@
   import { CHAMPION } from "$lib/bots/roster";
   import TableShell from "$lib/table/TableShell.svelte";
   import { loadAssisted } from "$lib/table/storage";
+  import type { TableView } from "$lib/table/types";
   import { Assistant, httpSeatState } from "$lib/tutorial/assisted.svelte";
 
   // The table: networking, beats and the deal live in the session; TableShell lays out what
   // every table game shares (lobby, seat switcher, hot-seat curtain) and this page draws
   // truco's table inside it.
-  let { gameId }: { gameId: string } = $props();
+  let { gameId, onRoom }: { gameId: string; onRoom?: (next: TableView) => void } = $props();
 
   // svelte-ignore state_referenced_locally
   const game = new TrucoSession(gameId, () => goto("/", { replaceState: true }));
+  // svelte-ignore state_referenced_locally
+  game.onTurned = onRoom ?? null;
   onMount(() => game.start());
 
   // Assisted mode: the champion suggests this seat's move on its turn, as the tutorial's coach

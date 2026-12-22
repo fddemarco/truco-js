@@ -88,7 +88,9 @@ class ModifierInfo(BaseModel):
     manos: int | None = None  # a stage that lasts this many manos
 
 
-class GameCreate(BaseModel):
+class GameOptions(BaseModel):
+    """How a truco table plays, whoever sits at it."""
+
     # Only truco is created here; another game has its own create route (escoba: /api/escoba).
     game: Literal[GameKind.TRUCO] = GameKind.TRUCO
     mode: RuleMode = RuleMode.STRICT
@@ -97,13 +99,16 @@ class GameCreate(BaseModel):
     # pica_pica: 1 v 1
     format: Format = Format.REGLAMENTO
     scoring: ScoringSetup | None = None  # default: the reglamento
-    seats: list[SeatSetup] = Field(min_length=2, max_length=6)  # as the format needs
     # Team 0, team 1. Default: drawn from a list.
     team_names: list[TeamName] | None = Field(None, min_length=2, max_length=2)
     # The wait between manos: normal (3 s, 6 s interactive), fast (half) or instant (none
     # strict; 1.5 s interactive, where reclamos stay open until the next deal (11.7)).
     speed: GameSpeed = "normal"
     party: PartySetupModel | None = None  # Modo Fiesta; none: a normal partido
+
+
+class GameCreate(GameOptions):
+    seats: list[SeatSetup] = Field(min_length=2, max_length=6)  # as the format needs
 
 
 class GameCreated(BaseModel):

@@ -6,6 +6,10 @@
   import { t } from "$lib/i18n.svelte";
   import { log } from "$lib/log";
   import { goneNotice, leaveNotice } from "$lib/table/notice";
+  import { loadRoom } from "$lib/table/storage";
+  import type { TableView } from "$lib/table/types";
+  import { enterGame } from "$lib/room/room.svelte";
+  import RoomPage from "$lib/room/RoomPage.svelte";
   import TrucoPage from "$lib/components/TrucoPage.svelte";
   import ChanchoPage from "$lib/chancho/ChanchoPage.svelte";
   import ChinchonPage from "$lib/chinchon/ChinchonPage.svelte";
@@ -15,6 +19,16 @@
   // takes over (its session polls from there).
   const gameId = page.params.id ?? "";
   let kind = $state<string | null>(null);
+
+  /** What a view shows: a game by its name, or the room it is set up in (ADR 0011). */
+  async function show(next: TableView) {
+    if ("room" in next) kind = "room";
+    else {
+      const token = loadRoom(gameId);
+      if (token) await enterGame(gameId, token);
+      kind = next.game ?? "truco";
+    }
+  }
   let offline = $state(false);
 
   onMount(() => {
@@ -26,8 +40,8 @@
         .catch(() => null);
       if (stopped) return;
       if (res?.data) {
-        kind = res.data.game ?? "truco";
         offline = false;
+        await show(res.data);
       } else if (res?.response.status === 404) {
         log.warn("game.not_found", { game_id: gameId });
         // A wrong link, or a game already deleted: the hub says why.
@@ -52,8 +66,10 @@
   <ChinchonPage {gameId} />
 {:else if kind === "chancho"}
   <ChanchoPage {gameId} />
+{:else if kind === "room"}
+  <RoomPage {gameId} onStarted={show} />
 {:else if kind !== null}
-  <TrucoPage {gameId} />
+  <TrucoPage {gameId} onRoom={show} />
 {:else if offline}
   <p class="mt-8 text-center text-sm text-red-400" role="alert">{t("game.offline")}</p>
 {/if}

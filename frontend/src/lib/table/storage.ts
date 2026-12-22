@@ -17,6 +17,8 @@ interface StoredGame {
   assisted?: Assist | true;
   // The partido was kept on the server as training material ($lib/training): sent once.
   kept?: boolean;
+  // This browser's person in the game's room (ADR 0011): the same token as their seat's.
+  room?: string;
   at: number;
 }
 
@@ -54,6 +56,26 @@ export function saveToken(gameId: string, seat: number, token: string): void {
 /** The seat was freed by the host: its token no longer works. */
 export function forgetToken(gameId: string, seat: number): void {
   writeGame(gameId, (g) => delete g.seats[seat]);
+}
+
+export function loadRoom(gameId: string): string | null {
+  return readGame(GAME_PREFIX + gameId)?.room ?? null;
+}
+
+export function saveRoom(gameId: string, token: string | null): void {
+  writeGame(gameId, (g) => (token === null ? delete g.room : (g.room = token)));
+}
+
+/** The room started its game: this browser has that seat in it (null: none, it watches), and
+ * nothing of the last one. */
+export function takeSeat(gameId: string, seat: number | null, token: string): void {
+  writeGame(gameId, (g) => {
+    g.seats = seat === null ? {} : { [seat]: token };
+    delete g.host;
+    delete g.bots;
+    delete g.assisted;
+    delete g.kept;
+  });
 }
 
 export function loadHost(gameId: string): string | null {

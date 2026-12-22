@@ -10,6 +10,7 @@ from app.games.platform import GameError, Seat
 from app.games.schemas import (
     ChainInfo,
     GameCreate,
+    GameOptions,
     ModifierInfo,
     PartySetupModel,
     ScoringInfo,
@@ -43,17 +44,23 @@ def _settings(setup: SeatSetup) -> BotSettings:
     return preset.settings
 
 
+def check_bot(setup: SeatSetup) -> BotSettings | None:
+    """A bot seat's settings (None: a client-side bot, named by `client_bot`)."""
+    if setup.kind == "bot":
+        return _settings(setup)
+    if not setup.client_bot:
+        raise SetupError("a client_bot seat needs its client_bot name")
+    return None
+
+
 def seats(body: GameCreate) -> list[Seat]:
     """The table's seats: characters assigned without repeats, names defaulted."""
-    bots = {i: _settings(s) for i, s in enumerate(body.seats) if s.kind == "bot"}
-    for s in body.seats:
-        if s.kind == "client_bot" and not s.client_bot:
-            raise SetupError("a client_bot seat needs its client_bot name")
+    bots = {i: check_bot(s) for i, s in enumerate(body.seats) if s.kind != "human"}
     characters = assign_characters([s.character for s in body.seats])
     out = []
     for i, setup in enumerate(body.seats):
         character = characters[i]
-        if i in bots:
+        if setup.kind == "bot":
             name = setup.name.strip() or CHARACTER_NAMES[character]
             out.append(Seat("bot", name, character, bots[i], marker=setup.marker))
         elif setup.kind == "client_bot":
@@ -79,7 +86,7 @@ def scoring(setup: ScoringSetup | None) -> Scoring:
         raise SetupError(str(e)) from e
 
 
-def party(body: GameCreate) -> PartySetup | None:
+def party(body: GameOptions) -> PartySetup | None:
     """Modo Fiesta's setup (docs/party-mode.md §7)."""
     wanted: PartySetupModel | None = body.party
     if wanted is None:
@@ -110,7 +117,7 @@ def party_catalogue() -> list[ModifierInfo]:
     ]
 
 
-def config(body: GameCreate) -> GameConfig:
+def config(body: GameOptions) -> GameConfig:
     try:
         return GameConfig(
             mode=body.mode, format=body.format, scoring=scoring(body.scoring), party=party(body)
@@ -121,7 +128,7 @@ def config(body: GameCreate) -> GameConfig:
         raise SetupError(str(e)) from e
 
 
-def team_names(body: GameCreate) -> tuple[str, str] | None:
+def team_names(body: GameOptions) -> tuple[str, str] | None:
     return (body.team_names[0], body.team_names[1]) if body.team_names else None
 
 

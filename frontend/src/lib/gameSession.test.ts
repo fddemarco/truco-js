@@ -10,7 +10,7 @@ vi.mock("$lib/api/client", () => ({
 vi.mock("$lib/audio.svelte", () => ({ play: vi.fn(), sfxFor: () => null }));
 
 const { TrucoSession: TableSession, POLL_MS, DEAL_LAG_MS } = await import("./gameSession.svelte");
-const { loadTokens, saveHost, saveToken } = await import("./table/storage");
+const { loadTokens, saveHost, saveRoom, saveToken } = await import("./table/storage");
 const { FULL_POLL_MS, POLL_STUCK_MS } = await import("./table/session.svelte");
 const { takeNotice } = await import("./table/notice");
 
@@ -374,5 +374,37 @@ describe("ending a game", () => {
     POST.mockResolvedValue(refused(400, "the game is over"));
     await game.end();
     expect(game.error).toBe("the game is over");
+  });
+});
+
+describe("a game made in a room", () => {
+  const room = { ...view({ version: 9 }), room: true } as unknown as GameView;
+
+  it("switches to the room at once, but leaves the end of a game on screen", () => {
+    const game = new TableSession("g1", () => {});
+    const turned = (game.onTurned = vi.fn());
+    game.show(view({ started: true, result: { kind: "normal", winner: 0 } as never }));
+    game.show(room);
+    expect(turned).not.toHaveBeenCalled();
+    expect(game.roomOpen).toBe(true);
+    game.show(view({ version: 10, started: true })); // someone started another
+    expect(game.roomOpen).toBe(false);
+    game.show(room);
+    expect(turned).toHaveBeenCalledWith(room);
+  });
+
+  it("goes back to its room with this browser's own token", async () => {
+    const game = new TableSession("g1", () => {});
+    const turned = (game.onTurned = vi.fn());
+    await game.again(); // not made in a room
+    expect(POST).not.toHaveBeenCalled();
+    saveRoom("g1", "mine");
+    POST.mockResolvedValueOnce(ok(room));
+    await game.again();
+    expect(POST.mock.calls[0][1].params.header).toEqual({ "X-Seat-Token": "mine" });
+    expect(turned).toHaveBeenCalledWith(room);
+    POST.mockResolvedValueOnce(refused(409, "the game is not over"));
+    await game.again();
+    expect(game.error).toBe("the game is not over");
   });
 });

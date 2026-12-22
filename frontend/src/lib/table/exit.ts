@@ -4,6 +4,7 @@
  * menu (TableMenu, truco's own) only adds the rows. Outside a shell there is none.
  */
 import { getContext, setContext } from "svelte";
+import { isLocalGame } from "$lib/local/server";
 import type { TableView } from "./types";
 
 export type ExitKind = "forfeit" | "end";
@@ -11,6 +12,9 @@ export type ExitKind = "forfeit" | "end";
 export interface TableExit {
   can(kind: ExitKind): boolean;
   ask(kind: ExitKind): void;
+  /** Once the game is over, back to its room (null: it had none, or this device wasn't in it);
+   * `open`: someone is there already. */
+  again: { go(): void; open: boolean } | null;
 }
 
 const KEY = Symbol("table-exit");
@@ -51,3 +55,7 @@ export function endOutcome(view: TableView, mySeats: number[]): "win" | "lose" |
 /** Seconds left of the wait for a player who left (`forfeit_at`, on the server's clock). */
 export const secondsLeft = (forfeitAt: number, now: number, offset: number): number =>
   Math.max(0, Math.ceil((forfeitAt - offset - now) / 1000));
+
+/** Where another game like this one is set up. */
+export const newGame = (view: { id: string; game: string }): string =>
+  view.game !== "truco" ? `/${view.game}/play` : isLocalGame(view.id) ? "/truco/local" : "/truco";

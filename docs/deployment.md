@@ -152,7 +152,7 @@ The free plans, not the design, decide how much the app can host. Each table is 
 
 - Creating games and training records are rate limited per address (`backend/app/ratelimit.py`).
 - One address may have 3 games open at once (unfinished and played in the last 10 minutes). Players on one network (a club's Wi-Fi) share an address, so they share that limit.
-- An online game whose seats don't fill within 5 minutes is deleted, and its lobby counts down to that.
+- An online game or truco room that hasn't started 5 minutes after it was created is deleted, and its screen counts down to that.
 - At most 500 unfinished games exist at once. Idle games are deleted after 6 hours, finished ones after 1.
 - Bots aren't stored on the server. Saved bots were removed because anyone could create them and they never expired.
 - Every `/api/` request is rate limited per IP at Vercel's edge, before it reaches the function, and non-browser clients are challenged (see the firewall settings below).

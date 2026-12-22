@@ -1,12 +1,36 @@
-import { render, screen } from "@testing-library/svelte";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/svelte";
+import { describe, expect, it, vi } from "vitest";
+
+const { createRoom, goto } = vi.hoisted(() => ({
+  createRoom: vi.fn(async (): Promise<{ id: string } | { error: string }> => ({ id: "r1" })),
+  goto: vi.fn(),
+}));
+vi.mock("$lib/room/room.svelte", () => ({ createRoom }));
+vi.mock("$app/navigation", () => ({ goto }));
+
 import HomeMenu from "./HomeMenu.svelte";
 
 describe("HomeMenu", () => {
-  it("leads with playing online or on this device, then rules and settings one level down", () => {
+  it("makes a room in one tap, and goes to it", async () => {
     render(HomeMenu);
-    expect(screen.getByRole("link", { name: /^Jugar en línea/ }).getAttribute("href")).toBe(
-      "/truco/play",
+    await fireEvent.click(screen.getByRole("button", { name: /^Crear sala/ }));
+    await vi.waitFor(() => expect(goto).toHaveBeenCalledWith("/play/r1"));
+  });
+
+  it("says why a room can't be made, and lets the player try again", async () => {
+    createRoom.mockResolvedValueOnce({ error: "Sin conexión" });
+    render(HomeMenu);
+    await fireEvent.click(screen.getByRole("button", { name: /^Crear sala/ }));
+    expect((await screen.findByRole("alert")).textContent).toContain("Sin conexión");
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: /^Crear sala/ }).disabled).toBe(
+      false,
+    );
+  });
+
+  it("offers this device, then rules and settings one level down", () => {
+    render(HomeMenu);
+    expect(screen.getByRole("link", { name: /^Partida local/ }).getAttribute("href")).toBe(
+      "/truco/local",
     );
     expect(screen.getByRole("link", { name: /Reglamento/ }).getAttribute("href")).toBe(
       "/truco/rules",

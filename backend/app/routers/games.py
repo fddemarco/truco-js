@@ -10,6 +10,7 @@ from app.games.chinchon.schemas import ChinchonView
 from app.games.escoba.schemas import EscobaView
 from app.games.examples import ACT_EXAMPLES, CREATE_EXAMPLES, JOIN_EXAMPLES, SENA_EXAMPLES
 from app.games.platform import Conflict, Forbidden, GameError, NotFound, TableGame, as_kind
+from app.games.room_schemas import RoomView
 from app.games.schemas import (
     ActRequest,
     BotMove,
@@ -148,12 +149,13 @@ def game_view(
     x_seat_token: Annotated[str | None, Header(alias="X-Seat-Token")] = None,
     x_other_seats: Annotated[str | None, Header(alias="X-Other-Seats")] = None,
     if_none_match: Annotated[str | None, Header(alias="If-None-Match")] = None,
-) -> GameView | EscobaView | ChinchonView | ChanchoView:
+) -> GameView | EscobaView | ChinchonView | ChanchoView | RoomView:
     """The table as the seat of `X-Seat-Token` sees it (none: a spectator), for any game:
     `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's
     `ChinchonView`, chancho va's `ChanchoView`). With a token,
     `my_cards` are the seat's cards and `actions` its legal moves right now, ready to send to
-    `POST /{game_id}/act`. Clients poll this about every 2 s; the table deals the next
+    `POST /{game_id}/act`. Before an online game starts, its room (`RoomView`, `room: true`).
+    Clients poll this about every 2 s; the table deals the next
     mano on the first request after `deal_at`.
 
     `look`: the seat the viewer's camera is on; only its señas are visible (14.4).

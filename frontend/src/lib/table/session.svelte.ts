@@ -20,7 +20,7 @@ import { BeatQueue, isNewer, type Beat } from "./beats";
 import { PingMeter, serverMs, type Ping } from "./ping";
 import { running } from "./exit";
 import { goneNotice, leaveNotice } from "./notice";
-import { forgetToken, loadHost, loadTokens, saveToken, touchGame } from "./storage";
+import { forgetToken, loadHost, loadRoom, loadTokens, saveToken, touchGame } from "./storage";
 import { nextDeal, type TableSeatView, type TableView } from "./types";
 
 /** The time between polls. Each is a function call on the server's quota (docs/adr/0008). */
@@ -102,6 +102,13 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
   private dealTimer: ReturnType<typeof setTimeout> | null = null;
   private dealAt: number | null = null; // the deal_at dealTimer is set for
   private onGone: () => void;
+  /**
+   * The game's room (ADR 0011) lives at the same address: a room's session gets the game when
+   * it starts, and a game's gets the room when its people go back to it. The page switches.
+   */
+  protected readonly inRoom: boolean = false;
+  onTurned: ((next: TableView) => void) | null = null;
+  roomOpen = $state(false); // the game is over here and someone went back to the room
 
   constructor(gameId: string, onGone: () => void) {
     this.gameId = gameId;
@@ -319,7 +326,7 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
    * the server's wait unless it comes back (any poll does it). `keepalive`: it still goes out
    * while the page closes. If it doesn't, the server notices some seconds later.
    */
-  private async leave(): Promise<void> {
+  protected async leave(): Promise<void> {
     if (isLocalGame(this.gameId) || !running(this.latest)) return;
     const people = this.latest?.seats.filter((s) => s.kind === "human").length ?? 0;
     if (people <= this.mySeats.length) return; // nobody else to wait for them
@@ -346,6 +353,11 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
   }
 
   show(next: V): void {
+    if ("room" in next !== this.inRoom) {
+      this.turned(next);
+      return;
+    }
+    this.roomOpen = false;
     this.offset = next.server_ms - Date.now();
     const latest = this.latest;
     if (!isNewer(latest, next)) {
@@ -388,6 +400,26 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
     this.arrived(next);
     if (moves.length) this.queue.push(moves);
     else if (!this.queue.busy) this.settle(next);
+  }
+
+  /** The other kind of view. The end of a game stays on screen until the player leaves it. */
+  protected turned(next: TableView): void {
+    if (!this.inRoom && this.latest?.started && !running(this.latest)) this.roomOpen = true;
+    else this.onTurned?.(next);
+  }
+
+  /** Once the game is over: back to its room, with everyone who was in it. */
+  async again(): Promise<void> {
+    const token = loadRoom(this.gameId);
+    if (!token) return;
+    const res = await this.reach(
+      api.POST("/api/rooms/{game_id}/again", {
+        params: { path: { game_id: this.gameId }, header: seatHeader(token) },
+      }),
+    );
+    if (!res) return;
+    if (res.data) this.onTurned?.(res.data);
+    else this.fail(res.error, res.response.status);
   }
 
   /**
@@ -451,7 +483,19 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
     }
   }
 
-  private fail(err: unknown, status?: number): void {
+  /** The host freed our seat (we were away): its token is dead; watch, or join again. */
+  protected seatLost(seat: number): void {
+    log.warn("game.seat_lost", { game_id: this.gameId, seat });
+    forgetToken(this.gameId, seat);
+    this.tokens = loadTokens(this.gameId);
+    this.seat = this.mySeats[0] ?? null;
+    this.latest = null;
+    this.lastStep = -1;
+    this.error = t("game.seatLost");
+    void this.refresh();
+  }
+
+  protected fail(err: unknown, status?: number): void {
     if (status === 404) {
       // The game is over and gone (evicted), or the link is wrong: go home instead of
       // polling a 404 forever.
@@ -467,15 +511,7 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
       return;
     }
     if (status === 403 && this.seat !== null) {
-      // The host freed our seat (we were away): its token is dead; watch, or join again.
-      log.warn("game.seat_lost", { game_id: this.gameId, seat: this.seat });
-      forgetToken(this.gameId, this.seat);
-      this.tokens = loadTokens(this.gameId);
-      this.seat = this.mySeats[0] ?? null;
-      this.latest = null;
-      this.lastStep = -1;
-      this.error = t("game.seatLost");
-      void this.refresh();
+      this.seatLost(this.seat);
       return;
     }
     this.error = errorMessage(err);

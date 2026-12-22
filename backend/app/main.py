@@ -15,6 +15,7 @@ from app.routers import (
     games,
     health,
     logs,
+    rooms,
     training,
 )
 from app.signing import state_key
@@ -56,7 +57,18 @@ def create_app() -> FastAPI:
     app.add_middleware(RequestContextMiddleware)
 
     api = APIRouter(prefix="/api")
-    for module in (health, analytics, bots, chancho, chinchon, escoba, games, logs, training):
+    for module in (
+        health,
+        analytics,
+        bots,
+        chancho,
+        chinchon,
+        escoba,
+        games,
+        logs,
+        rooms,
+        training,
+    ):
         api.include_router(module.router)
     app.include_router(api)
     return app

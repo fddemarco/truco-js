@@ -41,6 +41,13 @@ TAGS = [
         "`GET /api/games/{game_id}` about every 2 s: there is no push.",
     },
     {
+        "name": "rooms",
+        "description": "Where an online truco game is set up: create a room, share its id, and "
+        "its host chooses what to play, the teams and the bots, and starts. The room is read "
+        "with `GET /api/games/{game_id}` and becomes the game under the same id, for the same "
+        "tokens.",
+    },
+    {
         "name": "escoba",
         "description": "Escoba de 15: create a partida and play a card. Joining a seat and "
         "reading the table go through `games`, like every table game.",
