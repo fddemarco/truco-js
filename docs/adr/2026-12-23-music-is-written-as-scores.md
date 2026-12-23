@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-23
+- **Pull request:** #130
 
 ## Context
 
