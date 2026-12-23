@@ -237,7 +237,7 @@
           })}
           aria-current={running && turn === s.seat ? "true" : undefined}
         >
-          <Avatar character={s.character} label={s.name} class="w-8 shrink-0" />
+          <Avatar character={s.character} label={s.name} class="avatar" />
           <span class="who">
             <span class="name">{s.name}</span>
             <span class="pips" aria-hidden="true">
@@ -343,6 +343,10 @@
   .players li.on {
     box-shadow: 0 0 0 2px #fcd34d;
   }
+  .players :global(.avatar) {
+    width: 2rem;
+    flex: none;
+  }
   .who {
     display: grid;
     min-width: 0;
@@ -446,6 +450,29 @@
   .tool:disabled {
     filter: grayscale(1);
     opacity: 0.5;
+  }
+  /* Four players across a phone. */
+  @media (max-width: 30rem) {
+    .players {
+      gap: 0.2rem;
+    }
+    .players li {
+      gap: 0.2rem;
+      padding-inline: 0.2rem;
+    }
+    .players :global(.avatar) {
+      width: 1.6rem;
+    }
+    .name {
+      font-size: 0.7rem;
+    }
+    .pips {
+      gap: 0.1rem;
+    }
+    .pips i {
+      width: 0.5rem;
+      height: 0.5rem;
+    }
   }
   /* A phone lying down: the controls go beside the board, not under it. */
   @media (orientation: landscape) and (max-height: 500px) {

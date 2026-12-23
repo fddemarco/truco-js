@@ -55,6 +55,8 @@ const TRAY = 0.62;
 /** Where the die waits for its number, in the tray's own measures: where a throw begins. */
 const HAND = vec(2.385, 3.19, 1.71);
 const HOP_HEIGHT = 0.55;
+/** The rings: what can move, what the hint would move, and where a rival gets eaten. */
+const [CAN, HINT, EATS] = ["#fde047", "#ffffff", "#f43f5e"];
 
 /** The printed board, from the same drawing as the flat one. */
 function printed(home: number): THREE.CanvasTexture {
@@ -89,16 +91,22 @@ const PAWN = [
   [0, 0.94],
 ];
 
-/** A ring lying on the board. */
-function ring(inner: number, outer: number, colour: string): THREE.Mesh {
-  const mesh = new THREE.Mesh(
-    new THREE.RingGeometry(inner, outer, 40),
-    new THREE.MeshBasicMaterial({ color: colour, transparent: true, depthWrite: false }),
-  );
+/** A ring lying on the board, edged in black so it shows on any of its colours. */
+function ring(inner: number, outer: number): Ring {
+  const flat = (from: number, to: number, color: string) =>
+    new THREE.Mesh(
+      new THREE.RingGeometry(from, to, 40),
+      new THREE.MeshBasicMaterial({ color, transparent: true, depthWrite: false }),
+    );
+  const mesh: Ring = flat(inner, outer, CAN);
+  const edge = flat(inner - 0.05, outer + 0.05, "#1c0f05");
+  edge.position.z = -0.004;
+  mesh.add(edge);
   mesh.rotation.x = -Math.PI / 2;
   mesh.visible = false;
   return mesh;
 }
+type Ring = THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>;
 
 interface Token {
   seat: number;
@@ -128,8 +136,8 @@ class LudoBoard extends Table3D implements LudoShow {
   private readonly dieShade: Contact;
   private readonly pawn = spun(PAWN, 32);
   private readonly inks = COLOURS.map((color) => standard({ color, roughness: 0.3 }));
-  private readonly unders: THREE.Mesh[];
-  private readonly marks: THREE.Mesh[];
+  private readonly unders: Ring[];
+  private readonly marks: Ring[];
   private tokens: Token[] = [];
   private sides: readonly Side[] = [];
   private offers: readonly Offer[] = [];
@@ -168,8 +176,8 @@ class LudoBoard extends Table3D implements LudoShow {
     this.tray.position.y = FLOOR * (1 - TRAY);
     scene.add(this.tray);
 
-    this.unders = Array.from({ length: 4 }, () => ring(0.36, 0.52, "#fff3cf"));
-    this.marks = Array.from({ length: 4 }, () => ring(0.27, 0.42, "#d97706"));
+    this.unders = Array.from({ length: 4 }, () => ring(0.38, 0.5));
+    this.marks = Array.from({ length: 4 }, () => ring(0.24, 0.38));
     scene.add(...this.unders, ...this.marks);
 
     this.lie(0);
@@ -223,10 +231,10 @@ class LudoBoard extends Table3D implements LudoShow {
       const strong = hinted === o.token;
       under.position.set(o.from[0], TOP + 0.02, o.from[1]);
       under.scale.setScalar(strong ? 1.35 : 1);
-      (under.material as THREE.MeshBasicMaterial).color.set(strong ? "#fbbf24" : "#fff3cf");
+      under.material.color.set(strong ? HINT : CAN);
       mark.position.set(o.to[0], TOP + 0.015, o.to[1]);
       mark.scale.setScalar(strong ? 1.2 : 1);
-      (mark.material as THREE.MeshBasicMaterial).color.set(o.eats ? "#e11d48" : "#d97706");
+      mark.material.color.set(o.eats ? EATS : strong ? HINT : CAN);
     });
     this.stage.draw();
   }
