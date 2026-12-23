@@ -781,9 +781,8 @@ export const en: Record<MessageKey, string> = {
   "party.event.missed": "{who} challenges {target}: it wasn't fake (+{n} to the rivals)",
   "party.event.trucha": "{who}'s card was trucha: {card}",
   "party.event.oculta": "{who}'s carta oculta is turned up: {card}",
-  "hub.call": "Deal me in",
   "hub.intro":
-    "Good, sit down. There are {n} games on the table, to play with friends, against bots or with no witnesses. Each box holds as many matches as it takes players.",
+    "There are {n} games on the table, to play with friends, against bots or with no witnesses. Each box holds as many matches as it takes players.",
   "hub.group.cartas": "Cards on the table",
   "hub.group.mesa": "Dice, tiles and battleships",
   "hub.group.solitarios": "While you wait for the others",

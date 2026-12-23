@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/svelte";
+import { fireEvent, render, screen, within } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { updateProfile } from "$lib/profile.svelte";
@@ -31,10 +31,17 @@ describe("GamesHub", () => {
     expect(screen.queryAllByText("Próximamente")).toHaveLength(0);
   });
 
+  it("puts truco among the card games, the first of them", () => {
+    render(GamesHub);
+    const cards = screen.getByRole("region", { name: "Cartas sobre la mesa" });
+    const names = within(cards).getAllByRole("heading", { level: 3 });
+    expect(names[0].textContent).toBe("Truco");
+    expect(names.length).toBeGreaterThan(1);
+  });
+
   it("says its title in words too, and puts a match per player in each box", () => {
     const { container } = render(GamesHub);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("Ignitro");
-    expect(screen.getByText("¡Falta uno!")).toBeTruthy();
     const matches = (id: string) => container.querySelectorAll(`.matchbox.${id} .head`).length;
     expect(matches("truco")).toBe(6);
     expect(matches("naval")).toBe(2);
