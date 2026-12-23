@@ -37,7 +37,7 @@ def test_the_catalogue_lists_every_modifier(client):
     res = client.get("/api/games/party/modifiers")
     assert res.status_code == 200
     mods = {m["id"]: m for m in res.json()}
-    assert set(mods) == set(REGISTRY)
+    assert set(mods) == {cls.id for cls in REGISTRY.values() if cls.drawn}
     assert mods["robo"] == {
         "id": "robo",
         "scope": "jugador",
@@ -47,7 +47,7 @@ def test_the_catalogue_lists_every_modifier(client):
         "rarity": "legendaria",
         "partners_only": False,
         "passive": False,
-        "manos": None,
+        "manos": 3,
     }
 
 
@@ -134,8 +134,36 @@ def test_a_reveal_is_an_event_at_the_deal(client):
     v = next_mano(client, game, token)
     reveal = next(e for e in v["events"] if e["kind"] == "modificador")
     assert reveal["power"] == "envido_picante" and reveal["team"] is None
-    assert v["party"]["stage"]["id"] == "envido_picante"
-    assert v["party"]["revealed"] == [{"id": "envido_picante", "team": None, "at": 10}]
+    assert v["party"]["in_play"] == {
+        "id": "envido_picante",
+        "kind": "etapa",
+        "team": None,
+        "manos": 3,
+        "manos_left": 3,
+        "passive": False,
+    }
+    assert v["party"]["revealed"] == [
+        {"id": "envido_picante", "team": None, "at": 10, "score": None, "odds": None}
+    ]
+
+
+def test_the_view_says_who_got_a_power_and_why(client):
+    game = create(client, {"seed": 1, "modifiers": ["espia"]})
+    token = join(client, game, 0)
+    next_mano(client, game, token)
+
+    def ten_points(g):
+        g.match.hand = None
+        g.match.score = [10, 0]
+        g.deal_at = 0
+        g.version += 1
+
+    registry.run(game, ten_points)
+    party = view(client, game, token)["party"]
+    (reveal,) = party["revealed"]
+    assert party["in_play"]["id"] == "espia" and party["in_play"]["team"] == reveal["team"]
+    assert reveal["score"] == [10, 0]
+    assert round(reveal["odds"], 2) == (0.7 if reveal["team"] == 1 else 0.3)
 
 
 def _my_turn(client, game, token) -> dict:

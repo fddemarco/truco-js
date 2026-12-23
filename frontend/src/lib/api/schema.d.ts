@@ -1216,8 +1216,6 @@ export interface components {
       seat: number | null;
       /** Target */
       target: number | null;
-      /** Manos Left */
-      manos_left: number | null;
     };
     /**
      * ArrangementView
@@ -4145,6 +4143,28 @@ export interface components {
       name: string;
     };
     /**
+     * InPlayView
+     * @description The modifier in play: one at a time, for a number of manos (its grant: the last of
+     *     `revealed`).
+     */
+    InPlayView: {
+      /** Id */
+      id: string;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "instantaneo" | "carga" | "etapa" | "permanente";
+      /** Team */
+      team: number | null;
+      /** Manos */
+      manos: number;
+      /** Manos Left */
+      manos_left: number;
+      /** Passive */
+      passive: boolean;
+    };
+    /**
      * Intensity
      * @description How much the run's modifiers may swing the partida: their powers' sum (§2.2).
      * @enum {string}
@@ -4285,7 +4305,7 @@ export interface components {
       /** Passive */
       passive: boolean;
       /** Manos */
-      manos: number | null;
+      manos: number;
     };
     /**
      * MoveKind
@@ -4887,14 +4907,9 @@ export interface components {
       revealed: components["schemas"]["RevealView"][];
       /** Next At */
       next_at: number | null;
+      in_play: components["schemas"]["InPlayView"] | null;
       /** Charges */
       charges: string[][];
-      stage: components["schemas"]["ActiveModifierView"] | null;
-      /**
-       * Permanents
-       * @default []
-       */
-      permanents: components["schemas"]["ActiveModifierView"][];
       /**
        * Effects
        * @default []
@@ -5474,6 +5489,10 @@ export interface components {
       team: number | null;
       /** At */
       at: number;
+      /** Score */
+      score: number[] | null;
+      /** Odds */
+      odds: number | null;
     };
     /** RoomBot */
     RoomBot: {

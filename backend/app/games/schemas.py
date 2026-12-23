@@ -85,7 +85,7 @@ class ModifierInfo(BaseModel):
     rarity: Literal["comun", "rara", "legendaria"]
     partners_only: bool  # only drawn with teammates (2 v 2, 3 v 3)
     passive: bool  # a charge the engine applies by itself
-    manos: int | None = None  # a stage that lasts this many manos
+    manos: int  # how many it is in play (a charge, at most: it ends when used)
 
 
 class GameOptions(BaseModel):
@@ -317,6 +317,24 @@ class RevealView(BaseModel):
     id: str
     team: int | None  # who received it; None: the whole table, or both teams
     at: int  # the combined score it was revealed at
+    # Why that team: each team's score at the sorteo and the chance (0 to 1) this one had. Null
+    # without a sorteo.
+    score: list[int] | None = None
+    odds: float | None = None
+
+
+class InPlayView(BaseModel):
+    """The modifier in play: one at a time, for a number of manos (its grant: the last of
+    `revealed`)."""
+
+    model_config = READ
+
+    id: str
+    kind: Literal["instantaneo", "carga", "etapa", "permanente"]
+    team: int | None  # who has it; null: the whole table, or both teams (a charge)
+    manos: int  # how many it lasts
+    manos_left: int  # counting the one on the table
+    passive: bool  # a charge the engine applies or offers by itself
 
 
 class ActiveModifierView(BaseModel):
@@ -326,7 +344,6 @@ class ActiveModifierView(BaseModel):
     team: int | None = None
     seat: int | None = None  # a power's effect: who used it
     target: int | None = None  # and at whom
-    manos_left: int | None = None  # a stage that lasts a few manos
 
 
 class PeekView(BaseModel):
@@ -376,10 +393,11 @@ class PartyView(BaseModel):
     intensity: Intensity
     slots: int  # modifiers in the run's deck (up to 5)
     revealed: list[RevealView]
-    next_at: int | None  # the combined score of the next reveal (None: none left)
+    # The combined score of the next reveal (None: none left). Already reached: it waits for the
+    # modifier in play to end.
+    next_at: int | None
+    in_play: InPlayView | None = None
     charges: list[list[str]]  # each team's unused charges (ids)
-    stage: ActiveModifierView | None = None
-    permanents: list[ActiveModifierView] = []
     effects: list[ActiveModifierView] = []  # left on this mano by the powers used
     uses: list[PowerUseView] = []  # the powers used this mano
     face_up: dict[int, CardModel] = {}  # Boca arriba: each seat's card shown to the table

@@ -61,6 +61,7 @@
   import CardSmoke from "./party/CardSmoke.svelte";
   import PartyHud from "./party/PartyHud.svelte";
   import PartyReveal from "./party/PartyReveal.svelte";
+  import { lastsText } from "$lib/party/inPlay";
   import { describeEvent, said } from "$lib/eventText";
   import Scoreboard from "./Scoreboard.svelte";
   import SeatBadge from "./SeatBadge.svelte";
@@ -1155,6 +1156,7 @@
     {#if view.party}<PartyReveal
         revealed={view.party.revealed.map((r) => ({ id: r.id, side: r.team }))}
         sideName={(t) => view.team_names[t]}
+        note={lastsText(view.party)}
       />{/if}
     {#if gameOver}
       <GameOver {view} {myTeam} nameOf={(seat) => nameOf(seat)} />
@@ -1431,6 +1433,7 @@
     {#if view.party}<PartyReveal
         revealed={view.party.revealed.map((r) => ({ id: r.id, side: r.team }))}
         sideName={(t) => view.team_names[t]}
+        note={lastsText(view.party)}
       />{/if}
     {#if gameOver}
       <GameOver {view} {myTeam} nameOf={(seat) => nameOf(seat)} />
