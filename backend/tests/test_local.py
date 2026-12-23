@@ -99,6 +99,7 @@ def test_a_partido_against_bots_plays_to_the_end_offline(browser, fmt, players, 
     assert max(end["score"]) == 30
     assert end["result"]["winner"] in (0, 1)
     assert end["stats"] is not None  # the end screen's fun facts
+    assert len(end["player_stats"]) == players  # and each player's own
 
 
 def test_the_setup_page_gets_presets_and_scoring_offline(browser, client):

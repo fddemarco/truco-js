@@ -79,6 +79,8 @@ export type BotPreset = Schemas["BotPreset"];
 export type Marker = Schemas["Marker"];
 
 export type GameView = Schemas["GameView"];
+/** One player's own numbers in the finished partido, for their tab of the end screen. */
+export type PlayerSummary = Schemas["PlayerSummaryView"];
 export type BotState = Schemas["BotState"];
 export type GameAction = Schemas["ActionModel-Output"];
 export type ActionKind = Schemas["ActionKind"];

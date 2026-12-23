@@ -78,6 +78,7 @@ function makeView(overrides: Partial<GameView> = {}): GameView {
     lobby_until: null,
     pies: [null, null],
     stats: [],
+    player_stats: [],
     can_deal: false,
     result: null,
     events: [

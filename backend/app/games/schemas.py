@@ -261,6 +261,34 @@ class StatView(BaseModel):
     cards: list[CardModel] = []
 
 
+class DealtHandView(BaseModel):
+    model_config = READ
+
+    value: int  # the sum of truco ranks (Anexo A), or the tanto
+    mano: int
+    cards: list[CardModel]
+
+
+class PlayerSummaryView(BaseModel):
+    """One player's own numbers in the partido, for their tab of the end screen (see
+    app/games/stats.py). Every viewer gets every player's."""
+
+    model_config = READ
+
+    seat: int
+    strength: float
+    best_hand: DealtHandView
+    best_tanto: DealtHandView
+    rondas: int
+    envidos: int
+    truco_cantos: int
+    envido_cantos: int
+    bluffs: int
+    quieros: int
+    no_quieros: int
+    mazos: int
+
+
 class SenaView(BaseModel):
     model_config = READ
 
@@ -387,6 +415,7 @@ class GameView(TableView[SeatView]):
     envido: EnvidoView | None = None
     pies: list[int | None] = [None, None]  # each team's last to play in the mano or duelo
     stats: list[StatView] = []  # once the partido is over
+    player_stats: list[PlayerSummaryView] = []  # the same, one per seat
     declarations: dict[int, int | None] = {}
     result: ResultView | None = None
     senas: list[SenaView] = []

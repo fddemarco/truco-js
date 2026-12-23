@@ -4,7 +4,9 @@
   import { CARD_BACK, cardName, suitSrc, type Suit } from "$lib/cards";
   import { isMessageKey, t } from "$lib/i18n.svelte";
   import { newGame, tableExit } from "$lib/table/exit";
-  import PlayingCard from "./PlayingCard.svelte";
+  import { off } from "$lib/view";
+  import PlayerSummary from "./PlayerSummary.svelte";
+  import StatTile from "./StatTile.svelte";
 
   interface Props {
     view: GameView;
@@ -58,8 +60,56 @@
   const manos = $derived(facts.find((f) => f.key === "manos") ?? null);
   const awards = $derived(facts.filter((f) => f.key !== "manos" && f.seat !== null));
 
+  function panel(id: Tab) {
+    // With no players' tabs (no summaries), the general one is just the panel's content.
+    if (!players.length) return {};
+    return {
+      role: "tabpanel",
+      id: `end-panel-${id}`,
+      "aria-labelledby": `end-tab-${id}`,
+      ...off(tab !== id),
+    } as const;
+  }
+
   function character(seat: number) {
     return view.seats?.[seat]?.character ?? characterFor(seat);
+  }
+
+  // The tabs: the whole table's summary, then one per player, the same for everyone: the viewer
+  // first, then the rest of their team, then the rivals (a spectator reads team 0 first).
+  const first = $derived(view.me ?? 0);
+  const players = $derived([...view.player_stats].sort((a, b) => place(a.seat) - place(b.seat)));
+  const tabs = $derived<Tab[]>(["general", ...players.map((p) => p.seat)]);
+  const average = $derived(
+    Math.round((players.reduce((sum, p) => sum + p.strength, 0) / players.length) * 10) / 10,
+  );
+  type Tab = "general" | number;
+  let tab = $state<Tab>("general");
+  let tabList = $state<HTMLElement>();
+
+  function teamOf(seat: number): number {
+    return view.seats[seat].team;
+  }
+
+  function place(seat: number): number {
+    const n = view.seats.length;
+    const rival = teamOf(seat) === teamOf(first) ? 0 : n;
+    return rival + ((seat - first + n) % n);
+  }
+
+  /** The arrows, Home and End move between the tabs, as in any tab list. */
+  function onTabKey(e: KeyboardEvent) {
+    const at = tabs.indexOf(tab);
+    const to = {
+      ArrowRight: (at + 1) % tabs.length,
+      ArrowLeft: (at - 1 + tabs.length) % tabs.length,
+      Home: 0,
+      End: tabs.length - 1,
+    }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    tab = tabs[to];
+    tabList?.querySelectorAll<HTMLElement>("[role=tab]")[to]?.focus();
   }
 
   // Win: the four suits rain down in gold. Lose: face-down cards drift down and fade.
@@ -96,11 +146,11 @@
   {/if}
 
   <div
-    class="panel relative flex max-h-[90%] w-[min(34rem,92%)] flex-col gap-4 overflow-x-hidden overflow-y-auto rounded-3xl p-6 text-amber-50 shadow-2xl"
+    class="panel relative flex max-h-[92%] w-[min(38rem,94%)] flex-col gap-2 rounded-3xl p-3 sm:gap-3 sm:p-6 text-amber-50 shadow-2xl"
   >
     <div class="text-center">
-      <h2 class="title text-4xl font-black tracking-wide">{title}</h2>
-      <p class="mt-1 font-mono text-2xl font-bold" data-testid="final-score">
+      <h2 class="title text-3xl font-black sm:text-4xl tracking-wide">{title}</h2>
+      <p class="mt-1 font-mono text-base font-bold sm:text-2xl" data-testid="final-score">
         <span class="text-indigo-200">{view.team_names[0]} {view.score[0]}</span>
         <span class="text-amber-100/50">–</span>
         <span class="text-rose-200">{view.score[1]} {view.team_names[1]}</span>
@@ -121,71 +171,107 @@
       {#if exit?.again}
         <button
           type="button"
-          class="rounded-xl bg-amber-400 px-5 py-2 font-black text-amber-950 shadow hover:bg-amber-300"
+          class="rounded-xl bg-amber-400 px-5 py-1.5 sm:py-2 font-black text-amber-950 shadow hover:bg-amber-300"
           onclick={exit.again.go}>{t(exit.again.open ? "room.back" : "room.again")}</button
         >
       {:else}
         <a
           href={newGame(view)}
-          class="rounded-xl bg-amber-400 px-5 py-2 font-black text-amber-950 shadow hover:bg-amber-300"
+          class="rounded-xl bg-amber-400 px-5 py-1.5 sm:py-2 font-black text-amber-950 shadow hover:bg-amber-300"
           >{t("end.newGame")}</a
         >
       {/if}
-      <a href="/truco" class="rounded-xl bg-white/15 px-5 py-2 font-bold hover:bg-white/25"
+      <a
+        href="/truco"
+        class="rounded-xl bg-white/15 px-5 py-1.5 sm:py-2 font-bold hover:bg-white/25"
         >{t("end.home")}</a
       >
     </nav>
 
-    {#if awards.length}
-      <ul
-        class="grid grid-cols-2 gap-2.5 sm:grid-cols-3"
-        aria-label={t("end.facts")}
-        data-testid="facts"
+    {#if players.length}
+      <!-- A tab each, sharing the width: no scrolling sideways with six players on a phone. -->
+      <div
+        class="flex shrink-0 gap-0.5 border-b border-amber-100/15 sm:gap-1"
+        role="tablist"
+        tabindex="-1"
+        aria-label={t("end.tabs")}
+        bind:this={tabList}
+        onkeydown={onTabKey}
       >
-        {#each awards as f, i (f.key)}
-          <!-- focusable so the keyboard reaches the sentence in its tooltip, which is as wide as
-               its tile: a wider one stuck out of the panel and gave it a sideways scrollbar -->
-          <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-          <li
-            class="fact group relative flex flex-col items-center gap-1 rounded-2xl bg-black/25 px-2 pt-3 pb-2 text-center ring-1 ring-amber-200/15 outline-none hover:bg-black/35 hover:ring-amber-300/50 focus-visible:ring-2 focus-visible:ring-amber-300"
-            style="--i: {i}"
-            tabindex="0"
-            aria-describedby="fact-{f.key}"
-            data-testid="fact-{f.key}"
+        {#each tabs as id (id)}
+          <button
+            type="button"
+            role="tab"
+            id="end-tab-{id}"
+            aria-controls="end-panel-{id}"
+            aria-selected={tab === id}
+            aria-label={id === "general" ? t("end.general") : nameOf(id)}
+            title={id === "general" ? t("end.general") : nameOf(id)}
+            tabindex={tab === id ? 0 : -1}
+            class="tab flex min-w-0 flex-1 flex-col items-center gap-1 rounded-t-lg border-b-2 px-0.5 pt-1.5 pb-1 text-[0.65rem] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:text-xs {tab ===
+            id
+              ? 'border-amber-400 bg-black/25 text-amber-200'
+              : 'border-transparent text-amber-100/70 hover:bg-black/15 hover:text-amber-50'}"
+            onclick={() => (tab = id)}
           >
-            <div class="relative">
-              <img src="/ui/stats/{f.key}.svg" alt="" class="medal h-14 w-14" />
+            {#if id === "general"}
+              <img src="/ui/stats/manos.svg" alt="" class="h-8 w-8" />
+            {:else}
               <img
-                src={avatarSrc(character(f.seat!))}
+                src={avatarSrc(character(id))}
                 alt=""
-                class="absolute -right-3 -bottom-1 h-8 w-8 rounded-full bg-amber-950 object-cover ring-2 ring-amber-300"
+                class="h-8 w-8 rounded-full bg-amber-950 object-cover ring-2 {teamOf(id)
+                  ? 'ring-rose-300'
+                  : 'ring-indigo-300'}"
               />
-            </div>
-            <span class="text-[0.65rem] font-bold tracking-wider text-amber-200/80 uppercase"
-              >{f.title}</span
-            >
-            <span class="max-w-full truncate text-sm font-semibold">{nameOf(f.seat!)}</span>
-            {#if f.cards.length}
-              <span class="flex gap-0.5" aria-hidden="true">
-                {#each f.cards as c (`${c.number}-${c.suit}`)}
-                  <PlayingCard number={c.number} suit={c.suit as Suit} class="w-6" />
-                {/each}
-              </span>
-            {:else if f.value != null}
-              <span class="font-mono text-2xl leading-none font-black text-amber-300"
-                >{f.value}</span
-              >
             {/if}
-            <span
-              id="fact-{f.key}"
-              role="tooltip"
-              class="tip pointer-events-none absolute inset-x-0 bottom-full z-10 mb-2 rounded-lg bg-slate-950/95 px-3 py-2 text-xs leading-snug font-medium text-amber-50 opacity-0 shadow-xl ring-1 ring-amber-200/30 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
-              >{f.text}</span
+            <span class="max-w-full truncate"
+              >{id === "general" ? t("end.general") : nameOf(id)}</span
             >
-          </li>
+          </button>
         {/each}
-      </ul>
+      </div>
     {/if}
+
+    <!-- Every summary is in the page, one over the other: the panel is as tall as the tallest, so
+         changing tabs moves nothing. Each scrolls by itself. -->
+    <div class="panels -mx-2 grid min-h-0">
+      <div class="summary p-2" {...panel("general")}>
+        {#if awards.length}
+          <ul
+            class="grid grid-cols-2 gap-2.5 sm:grid-cols-3"
+            aria-label={t("end.facts")}
+            data-testid="facts"
+          >
+            {#each awards as f, i (f.key)}
+              <StatTile
+                id="fact-{f.key}"
+                medal={f.key}
+                title={f.title}
+                text={f.text}
+                face={avatarSrc(character(f.seat!))}
+                value={f.cards.length ? null : f.value}
+                cards={f.cards}
+                index={i}
+              >
+                <span class="max-w-full truncate text-sm font-semibold">{nameOf(f.seat!)}</span>
+              </StatTile>
+            {/each}
+          </ul>
+        {/if}
+      </div>
+      {#each players as p (p.seat)}
+        <div class="summary p-2" {...panel(p.seat)}>
+          <PlayerSummary
+            summary={p}
+            {average}
+            name={nameOf(p.seat)}
+            teamName={view.team_names[teamOf(p.seat)]}
+            awards={awards.filter((f) => f.seat === p.seat).map((f) => f.key)}
+          />
+        </div>
+      {/each}
+    </div>
   </div>
 </div>
 
@@ -232,16 +318,13 @@
     animation-duration: 5s;
     opacity: 0.7;
   }
-  .fact {
-    animation: rise 0.4s ease-out calc(0.8s + var(--i) * 120ms) both;
+  .panels {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   }
-  .medal {
-    filter: drop-shadow(0 3px 6px rgb(0 0 0 / 0.5));
-    transition: transform 0.2s ease-out;
-  }
-  .fact:hover .medal,
-  .fact:focus-visible .medal {
-    transform: scale(1.08) rotate(-4deg);
+  .summary {
+    grid-area: 1 / 1;
+    min-height: 0;
+    overflow: hidden auto;
   }
   @keyframes veil {
     from {
@@ -278,8 +361,7 @@
     .veil,
     .panel,
     .title,
-    .piece,
-    .fact {
+    .piece {
       animation: none !important;
     }
     .piece {

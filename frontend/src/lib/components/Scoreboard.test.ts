@@ -30,7 +30,7 @@ describe("Scoreboard", () => {
     // An icon, named for screen readers and on hover.
     const kind = () => screen.getByTestId("hand-kind").querySelector("svg")!;
     expect(kind().getAttribute("aria-label")).toBe("Redonda");
-    expect(kind().querySelector("title")?.textContent).toBe("Redonda");
+    expect(kind().closest("[title]")?.getAttribute("title")).toBe("Redonda");
     await rerender({ view: { ...view, hand_kind: "pica_pica", hand_number: 4 } });
     expect(kind().getAttribute("aria-label")).toBe("Pica-pica");
     expect(screen.getByText(/Mano 4/)).toBeTruthy();
