@@ -29,6 +29,7 @@ In `frontend/src/lib/<id>/`, beside the game's own table, session, course and ru
 - **`table.ts`**: `export { default }` from the component that is its table at `/play/<id>`. It takes `gameId`, `game` and `onRoom`.
 - **`guide.ts`**: `export default` its how to play.
 - **`sample.ts`**: what a new table is by default, for the tests of every game.
+- **`music.ts`**: `export default` the paths of its three or four songs, in `static/audio/<id>/`. Their scores go in `frontend/scripts/music/scores/<id>.ts` and `pnpm music <id>` records them (`.claude/rules/music.md`). It can come later: without it, the music that was playing goes on.
 
 And its pages: `frontend/src/routes/<id>/` (`+page.svelte`, `local`, `learn`, `learn/[level]`, `rules`).
 
@@ -43,7 +44,7 @@ And its pages: `frontend/src/routes/<id>/` (`+page.svelte`, `local`, `learn`, `l
 
 ## A one-player game
 
-It lives in the browser only (ADR 0013): the frontend's `entry.ts` (with `group: "solitarios"`), `messages.ts`, `label.ts` and `guide.ts`, its pages at `/<id>` and `/<id>/play`, its reglamento and its `.claude/rules/<id>.md`.
+It lives in the browser only (ADR 0013): the frontend's `entry.ts` (with `group: "solitarios"`), `messages.ts`, `label.ts`, `guide.ts` and `music.ts`, its pages at `/<id>` and `/<id>/play`, its reglamento and its `.claude/rules/<id>.md`.
 
 ## Check it
 
