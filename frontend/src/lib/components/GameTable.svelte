@@ -68,6 +68,7 @@
   import SenaBar from "./SenaBar.svelte";
   import SenaWheel from "./SenaWheel.svelte";
   import TableInputs from "./TableInputs.svelte";
+  import FloorShow from "$lib/eggs/FloorShow.svelte";
 
   interface Props {
     view: GameView;
@@ -1191,6 +1192,15 @@
       class="stage layer layer-board [perspective:1100px] [perspective-origin:50%_0%]"
       data-testid="board"
     >
+      <!-- the floor's surprises, under the table -->
+      <FloorShow
+        gameId={view.id}
+        target={view.target}
+        points={view.score[0] + view.score[1]}
+        manos={nextDeal && !busy ? view.hand_number : view.hand_number - 1}
+        over={!!view.result}
+        {pace}
+      />
       <!-- The play area: the players and their cards, filling the room the controls leave (in
            sane proportions), everything in it sized from it. The camera pans it to the player
            across in focus. -->
@@ -1482,13 +1492,30 @@
   }
   .scene.desk {
     --hand: clamp(3.45rem, min(9.5dvw, 13.6dvh), 8.7rem);
-    --side: 0%;
+    /* The free part of the play area at each side, with fewer players: a share of its width. */
+    --side-share: 0;
+    --side: calc(var(--side-share) * 100%);
+    /* The play area (.play, .camera), worked out here too for what sits on the floor. */
+    --play-w: calc(100dvw - var(--hud-left, 0px) - 4rem);
+    --play-h: calc(100dvh - var(--hud-bottom, 0px) - 2rem);
+    --table-w: min(var(--play-w) - 3rem, var(--play-h) * 1.8);
+    /* The floor from the window's edge to the felt's (its rim reaches 2rem past the players). */
+    --floor-left: calc(
+      var(--hud-left, 0px) + 1.5rem + (var(--play-w) - var(--table-w)) / 2 + var(--side-share) *
+        var(--table-w) - 2rem
+    );
+    --floor-right: calc(var(--floor-left) - var(--hud-left, 0px) + 1rem);
+    /* The scoreboard takes the floor it has, up to about a third of the window's height: less
+       the rail's padding, the camera's pan (1.5rem) and a little air. */
+    --score-w: max(var(--hud-left, 0px) - 1.5rem, min(var(--floor-left) - 3.25rem, 34dvh, 32rem));
+    /* 14.5rem is the plaque at its smallest size on a computer (the rail's 16rem). */
+    --score-unit: max(1rem, var(--score-w) / 14.5);
   }
   .scene.desk[data-cols="2"] {
-    --side: 8%;
+    --side-share: 0.08;
   }
   .scene.desk[data-cols="1"] {
-    --side: 22%;
+    --side-share: 0.22;
   }
   /* The room the controls leave (right of the rail, above the dock), with the play area in
      its middle. The felt runs under everything; only the players and cards keep clear. */
@@ -1518,6 +1545,16 @@
   .hud-desk .rail {
     grid-column: 1;
     grid-row: 1 / -1;
+  }
+  /* The scoreboard (and Modo Fiesta under it) may be wider than the rail: over the floor beside
+     the table, and in a tall window clear of the dock too, level with the felt's middle. */
+  .hud-desk .scores {
+    width: var(--score-w);
+  }
+  @media (min-height: 50rem) {
+    .hud-desk .scores {
+      margin-bottom: max(0px, var(--hud-bottom, 0px) - 6rem);
+    }
   }
   .hud-desk .dock {
     grid-column: 2;

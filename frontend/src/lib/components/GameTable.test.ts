@@ -132,6 +132,20 @@ function setup(view: GameView, extra = {}) {
 afterEach(() => vi.useRealTimers());
 
 describe("GameTable", () => {
+  it("keeps the floor's surprises on a computer, under the table and out of the way", () => {
+    setup(makeView(), { layout: "desktop" });
+    const floor = screen.getByTestId("floor-show");
+    expect(screen.getByTestId("board").contains(floor)).toBe(true);
+    expect(floor.getAttribute("aria-hidden")).toBe("true");
+    const felt = document.querySelector(".felt")!;
+    expect(floor.compareDocumentPosition(felt) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("has none on a phone, where the felt fills the screen", () => {
+    setup(makeView(), { layout: "mobile" });
+    expect(screen.queryByTestId("floor-show")).toBeNull();
+  });
+
   it("shows a bot's marker on top of its picture, and none on the others", () => {
     setup(makeView());
     const markers = screen.getAllByTestId("marker");
