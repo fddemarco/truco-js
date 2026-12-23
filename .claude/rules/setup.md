@@ -9,7 +9,7 @@ paths:
 # Setting up a table, and rooms
 
 - **Online games start as a room**, whichever the game (`backend/app/games/room.py`, `/api/rooms`, ADR 0011 and 0012;
-  what it needs of each game is in `room_games.py`): a stored `TableGame` where people gather at the game's link and the host sets it up;
+  what it needs of each game is in its `GameEntry`): a stored `TableGame` where people gather at the game's link and the host sets it up;
   starting puts the game in the same row (same id, same tokens), and the finished game can go back to its room.
 
 ## Backend
@@ -17,13 +17,13 @@ paths:
 - `backend/app/games/room.py`: Room (ADR 0011): where an online game of any kind is set up, a TableGame that deals nothing.
   People join in turns (a free place, a bot's, or waiting), the host (a member, by their seat token) sets the options, moves, shuffles, seats bots and starts;
   `successor` puts the game in the room's row, which keeps the room for `again`.
-  room_games.py says what it needs of each game (RoomGame: places, teams, the create body;
+  room_games.py asks the game's entry (`app/games/<id>/entry.py`: places, teams, the create body;
   ADR 0012), room_schemas.py has its models (RoomOptions: each game's options told apart by `game`), routers/rooms.py its routes
 
 ## Frontend
 
 - `frontend/src/lib/setup/`: setting up a table of any game: game.ts (SetupGame: what the shared screens need of a game: sizes, Personalizar's fields, facts, its BotMenu, the create request;
-  partyOf / withParty), games.ts (setupOf: every game's), cards.ts (cardGame: every other game's, from a list of options each, in lib/<game>/setup.ts;
+  partyOf / withParty), games.ts (setupOf: every game's lib/<id>/setup.ts), cards.ts (cardGame: every other game's, from a list of options each, in lib/<game>/setup.ts;
   the last table kept in localStorage `setup:<game>`), truco.svelte.ts (TRUCO), options.ts (truco's TableSetup and scoring to its options and back), PointsPage.svelte (the points of each canto), setup.ts (truco's TableSetup: size 2/4/6, soloRedondas, mode, party, a bot per size;
   formatOf; the last one kept in localStorage `tableSetup`), bots.ts (a bot choice as a string: its card, the short list, every group, the seat it makes;
   championOf a size), seats.ts (the places on this device: random characters, the dice, swapping characters), sheets.ts (which floating menu is open, as a shallow-routing history entry `page.state.sheet`, so the phone's back button closes it;

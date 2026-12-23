@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { GAMES, tileCards, type GameId } from "$lib/games";
+  import { GAMES, tileCards } from "$lib/games";
   import { playersText, t } from "$lib/i18n.svelte";
   import { setupOf } from "$lib/setup/games";
   import HomeCorner from "./HomeCorner.svelte";
@@ -13,7 +13,7 @@
   // A game's home (/escoba, /chinchon), the shape of truco's: its cards on the felt, the two
   // ways to play, then learning, the rules and the shared settings, one level down each.
   // A one-player game has no room or bots: it brings its own ways to play.
-  let { game, play }: { game: GameId; play?: Snippet } = $props();
+  let { game, play }: { game: string; play?: Snippet } = $props();
 
   const entry = $derived(GAMES.find((g) => g.id === game)!);
   const base = $derived(entry.href ?? `/${game}`);

@@ -25,7 +25,7 @@ from app.games.casita.schemas import (
 )
 from app.games.characters import CHARACTER_NAMES, assign_characters
 from app.games.platform import GameError, Seat, TableGame
-from app.games.table_schemas import CardModel, EventView, GameKind, GameSpeed
+from app.games.table_schemas import CardModel, EventView, GameSpeed
 
 log = structlog.get_logger("game")
 
@@ -74,7 +74,7 @@ def to_move(body: CasitaPlay) -> Move:
 class CasitaSession(TableGame[CasitaView]):
     """A casita robada partida at the table."""
 
-    game = GameKind.CASITA
+    game = "casita"
 
     def __init__(
         self,

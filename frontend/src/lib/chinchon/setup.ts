@@ -53,3 +53,5 @@ export const CHINCHON = cardGame<Schemas["ChinchonRoomOptions"]>({
   bots: choiceGroups,
   sharesDevice: true,
 });
+
+export default CHINCHON;

@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { GAMES, GROUPS, gamesIn, isPlayPath, tileCards } from "./games";
+import { isMessageKey } from "./i18n.svelte";
+import { es } from "./messages/es";
+import { SETUPS } from "./setup/games";
+import { TABLES } from "./tables";
 
 describe("isPlayPath", () => {
   it("knows a table and a one-player game from the pages around them", () => {
@@ -11,28 +15,9 @@ describe("isPlayPath", () => {
 });
 
 describe("the games catalogue", () => {
-  it("opens every card game in its own section", () => {
-    const cards = gamesIn("cartas");
-    expect(cards.map((g) => g.id)).toEqual([
-      "truco",
-      "escoba",
-      "chinchon",
-      "conga",
-      "chancho",
-      "casita",
-      "canasta",
-      "poker",
-    ]);
-    expect(cards.map((g) => g.href)).toEqual([
-      "/truco",
-      "/escoba",
-      "/chinchon",
-      "/conga",
-      "/chancho",
-      "/casita",
-      "/canasta",
-      "/poker",
-    ]);
+  it("shows truco first, and each game at its own address", () => {
+    expect(GAMES[0].id).toBe("truco");
+    for (const game of GAMES) expect(game.href).toBe(`/${game.id}`);
   });
 
   it("puts every game in a group the hub shows", () => {
@@ -47,6 +32,55 @@ describe("the games catalogue", () => {
       expect(max).toBeGreaterThanOrEqual(min);
       expect(tileCards(game).length).toBeGreaterThan(0);
       expect(tileCards(game).every((src) => /\.(webp|svg)$/.test(src))).toBe(true);
+    }
+  });
+});
+
+// A game registers itself with files of its own: what is missing is named here
+// (docs/adding-a-game.md).
+const files = Object.keys(import.meta.glob(["./*/*.ts", "../routes/*/**/+page.svelte"]));
+const has = (path: string) => files.includes(path);
+
+describe.each(GAMES.map((g) => [g.id, g] as const))("the files of %s", (id, game) => {
+  const solo = game.group === "solitarios";
+
+  it("are all there", () => {
+    const own = ["entry", "messages", "label"];
+    // Truco's guide is its tutorial's, and its setup has tests of its own.
+    if (id !== "truco") own.push("guide");
+    if (!solo) own.push("setup", "table");
+    if (!solo && id !== "truco") own.push("sample");
+    expect(own.filter((file) => !has(`./${id}/${file}.ts`))).toEqual([]);
+    const pages = ["", "learn/", "rules/", solo ? "play/" : "local/"];
+    expect(pages.filter((page) => !has(`../routes/${id}/${page}+page.svelte`))).toEqual([]);
+  });
+
+  it("say what they are of", () => {
+    expect(files.filter((f) => f === `./${id}/entry.ts`)).toHaveLength(1);
+    expect(isMessageKey(game.hint)).toBe(true);
+    if (!solo) {
+      expect(SETUPS[id].id).toBe(id);
+      expect(TABLES[id]).toBeTruthy();
+    }
+  });
+});
+
+describe("the games' own texts", () => {
+  const own = import.meta.glob<Record<"es" | "en", Record<string, string>>>("./*/messages.ts", {
+    eager: true,
+    import: "default",
+  });
+
+  it("don't write over the shared ones, nor over another game's", () => {
+    const keys = [...Object.keys(es), ...Object.values(own).flatMap((m) => Object.keys(m.es))];
+    expect(keys.filter((key, i) => keys.indexOf(key) !== i)).toEqual([]);
+  });
+
+  it("start with their game's id", () => {
+    for (const [path, { es }] of Object.entries(own)) {
+      const id = path.split("/")[1];
+      for (const key of Object.keys(es))
+        expect(key === `hub.${id}` || key.startsWith(`${id}.`), key).toBe(true);
     }
   });
 });

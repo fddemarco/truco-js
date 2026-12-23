@@ -14,15 +14,17 @@ app/
   cards/         the decks the card games share. english.py: the English one (EnglishCard, 1 to 13; canasta adds its jokers). The Spanish one: Suit, SpanishCard (1 to 12; a game's card subclasses it with its `numbers`), NUMBERS_40 / NUMBERS_48, new_deck, shuffled. No web or DB imports
   <game>/        a game's rules, one package each (no web or DB imports); what is in it: ../.claude/rules/<game>.md
   games/
-    <game>/        that game at the table (session.py, schemas.py): ../.claude/rules/<game>.md
-    platform.py    TableGame: what every table game shares (seats, tokens, join, host + seat reset, presence, steps, the table's deal timer: deal_at / tick, server bots taking turns), Seat, Step, the errors, now_ms. A game subclasses it and fills the hooks (_can_deal, _deal_wait_ms, _deal, _build_view, _add_steps, _bot_to_act, _bot_move), sets `game` (a GameKind) and `finished`; `as_kind` narrows a loaded game to one kind (404 otherwise)
+    <game>/        that game at the table (session.py, schemas.py, entry.py): ../.claude/rules/<game>.md
+    platform.py    TableGame: what every table game shares (seats, tokens, join, host + seat reset, presence, steps, the table's deal timer: deal_at / tick, server bots taking turns), Seat, Step, the errors, now_ms. A game subclasses it and fills the hooks (_can_deal, _deal_wait_ms, _deal, _build_view, _add_steps, _bot_to_act, _bot_move), sets `game` (its id) and `finished`; `as_kind` narrows a loaded game to one kind (404 otherwise)
     session.py     GameSession(TableGame): truco at the table: Match, moves, cantos, señas, client-side bots' state, the deal. Re-exports Seat and Step: stored games and steps name them here
     views.py       per-seat GameView, steps since `since`, card/action model conversions
     setup.py       GameCreate → seats (presets, characters, names), scoring, scoring_info: shared by the router and local.py
     inspect.py     `python -m app.games.inspect report.json`: loads a bug report's saved offline game, of any table game, and prints its state (the game's `describe()`: the platform's seats, clock and events, which truco's GameSession extends with the match, hands, Modo Fiesta and legal moves), a seat's view or the log (`load(report)` for tests); an online report prints the last view drawn, its shared fields and the game's own
+    entry.py       GameEntry: what the app needs of a game (its models, session, places, what the API docs say), and how a room's options and people become its create request. Sitter
+    catalogue.py   GAMES: every game's ENTRY, found in <game>/entry.py on disk (in the browser too)
     create.py      the table a create request of any game asks for: shared by the routers, rooms and local.py
     registry.py    running games of any kind, stored only in the database: create(make) stores a new one, run() loads, deals if due, acts, saves (optimistic, retried); sweep of idle games; MAX_LIVE_GAMES cap; MAX_GAMES_PER_CREATOR open games per address
-    table_schemas.py  the models every table game shares (GameKind, GameSpeed, JoinRequest/Joined, TokenRequest, CardModel, EventView, TableSeatView, TableView[S], PartySetupModel, TablePartyView: the card games' Modo Fiesta); imports no game
+    table_schemas.py  the models every table game shares (GameSpeed, JoinRequest/Joined, TokenRequest, CardModel, EventView, TableSeatView, TableView[S], PartySetupModel, TablePartyView: the card games' Modo Fiesta); imports no game
     party_view.py  TablePartyView from escoba's or chinchón's run (imports no game)
     schemas.py     truco's API models for game setup, actions and views (GameView extends TableView[SeatView]); re-exports table_schemas' names, which pickled games may name here
     examples.py    request examples for /api/docs (every canto, card, seña; tests/test_openapi.py validates them)
@@ -85,11 +87,11 @@ tests/           pytest; the `client` fixture gives a TestClient on a tmp DATA_D
 - **Layers:** the deck (`app/cards`) and each game's rules (`app/truco`) import no web or database code;
   the platform (`platform.py`, `table_schemas.py`, `characters.py`) imports no game;
   storage (`registry.py`) runs any `TableGame`. `tests/test_layers.py` checks these imports, so a game or the platform can move to its own package.
-  Add a row there for a new game's package.
-- **Games:** `GameKind` (table_schemas.py) names the game a table plays;
-  every view and `GameRecord.game` carry it. `POST /api/games` creates truco only (`GameCreate.game` is `truco`);
+  It checks every game's package by itself; only one that sits on another game's rules needs saying there.
+- **Games:** each one's id is its package's name, and its `ENTRY` (`app/games/<id>/entry.py`, a `GameEntry`) registers it: `catalogue.GAMES` finds them all.
+  Every view and `GameRecord.game` carry it. `POST /api/games` creates truco only (`GameCreate.game` is `truco`);
   a game creates its tables at its own route (`POST /api/<game>`) and moves there too, while join, `GET /api/games/{id}` (answers any game's view: a union of the views) and seat reset are shared.
-  A new game is an engine package beside `app/truco/`, a `TableGame` subclass in `app/games/<game>/`, its router, its instructions in `../.claude/rules/<game>.md` and its routes in `../docs/api/<game>.md`, a row in `tests/test_layers.py`, its routes in `local.py` and its sources in the offline worker's bundle.
+  The routers, the API docs' tags, the union of the views, the rooms' options, the offline tables and the shared tests (`tests/samples.py`) come from the entries, so a new game edits none of them: `../docs/adding-a-game.md`.
   The platform picks a view's steps (`_steps_since`) and seat presence (`Seat.online`).
 - `/api/games`: create (`game`, mode, `format` + its seats: 6, 4 for the parejas formats, or 2 for pica_pica, else 422;
   joining a seat the table doesn't have is 409; human or bot, optional character per seat, team names and `scoring`: target + chains;

@@ -11,7 +11,6 @@ from app.games.characters import Character, Marker
 from app.games.table_schemas import (
     READ,
     EventView,
-    GameKind,
     GameSpeed,
     TableSeatView,
     TableView,
@@ -29,7 +28,7 @@ class DominoSeatSetup(BaseModel):
 class DominoOptions(BaseModel):
     """How a dominó table plays, whoever sits at it."""
 
-    game: Literal[GameKind.DOMINO] = GameKind.DOMINO
+    game: Literal["domino"] = "domino"
     # mano_a_mano: 1 v 1; parejas: 2 v 2, partners across; tres, cuatro: everyone alone
     format: DominoFormat = DominoFormat.MANO_A_MANO
     target: Literal[50, 100] = 100  # the points that win the partida
@@ -110,7 +109,7 @@ class DominoView(TableView[DominoSeatView]):
     `fin_mano` (`points` per team, `team` the hand's winner, if any) and `resultado`
     (`points`: the final score, `team` the winner)."""
 
-    game: GameKind = GameKind.DOMINO
+    game: str = "domino"
     events: list[DominoEventView] = []  # type: ignore[reportIncompatibleVariableOverride]
     format: DominoFormat
     target: int

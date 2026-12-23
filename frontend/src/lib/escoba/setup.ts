@@ -35,3 +35,5 @@ export const ESCOBA = cardGame<Schemas["EscobaOptions"]>({
   bots: choiceGroups,
   sharesDevice: true,
 });
+
+export default ESCOBA;

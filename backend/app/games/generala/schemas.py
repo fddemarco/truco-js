@@ -9,7 +9,6 @@ from app.games.characters import Character, Marker
 from app.games.table_schemas import (
     READ,
     EventView,
-    GameKind,
     GameSpeed,
     TableSeatView,
     TableView,
@@ -32,11 +31,17 @@ class GeneralaSeatSetup(BaseModel):
 class GeneralaOptions(BaseModel):
     """How a generala table plays, whoever sits at it."""
 
-    game: Literal[GameKind.GENERALA] = GameKind.GENERALA
+    game: Literal["generala"] = "generala"
     doble: bool = True  # with a box for the doble generala
     speed: GameSpeed = "normal"  # every table has it; nothing waits between hands here
     # Assisted: each human seat's view carries a `hint`, the move a dificil bot would make.
     assisted: bool = False
+
+
+class GeneralaRoomOptions(GeneralaOptions):
+    """What a room is set to: its seats come from who is in it."""
+
+    players: int = Field(2, ge=2, le=6)
 
 
 class GeneralaCreate(GeneralaOptions):
@@ -92,7 +97,7 @@ class GeneralaView(TableView[GeneralaSeatView]):
     (`seat`, `box`, `dice`, `points`: one number), `servida` (`seat` rolled a generala at once
     and wins) and `resultado` (`points`: the final score)."""
 
-    game: GameKind = GameKind.GENERALA
+    game: str = "generala"
     events: list[GeneralaEventView] = []  # type: ignore[reportIncompatibleVariableOverride]
     doble: bool
     boxes: list[Box]  # of every sheet, in order

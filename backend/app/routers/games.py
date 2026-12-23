@@ -1,22 +1,14 @@
 import hashlib
 from collections.abc import Callable
-from typing import Annotated, Any
+from typing import TYPE_CHECKING, Annotated, Any, Union
 
 from fastapi import APIRouter, Body, Depends, Header, HTTPException, Path, Response
+from pydantic import BaseModel
 
 from app.games import create, registry, setup
-from app.games.canasta.schemas import CanastaView
-from app.games.casita.schemas import CasitaView
-from app.games.chancho.schemas import ChanchoView
-from app.games.chinchon.schemas import ChinchonView
-from app.games.domino.schemas import DominoView
-from app.games.escoba.schemas import EscobaView
+from app.games.catalogue import GAMES
 from app.games.examples import ACT_EXAMPLES, CREATE_EXAMPLES, JOIN_EXAMPLES, SENA_EXAMPLES
-from app.games.generala.schemas import GeneralaView
-from app.games.naval.schemas import NavalView
-from app.games.palabras.schemas import PalabrasView
 from app.games.platform import Conflict, Forbidden, GameError, NotFound, TableGame, as_kind
-from app.games.poker.schemas import PokerView
 from app.games.room_schemas import RoomView
 from app.games.schemas import (
     ActRequest,
@@ -42,20 +34,11 @@ router = APIRouter(prefix="/games", tags=["games"])
 SeatToken = Annotated[str, Header(alias="X-Seat-Token")]
 HostToken = Annotated[str, Header(alias="X-Host-Token")]
 SEAT = Path(ge=0, le=5)
-# The view of any game: its `game` says which.
-AnyView = (
-    GameView
-    | EscobaView
-    | ChinchonView
-    | ChanchoView
-    | CasitaView
-    | CanastaView
-    | DominoView
-    | PalabrasView
-    | GeneralaView
-    | NavalView
-    | PokerView
-)
+if TYPE_CHECKING:
+    type AnyView = Any
+else:
+    # The view of any game (`GameEntry.view`): its `game` says which.
+    AnyView = Union[tuple(entry.view for entry in GAMES.values())]  # noqa: UP007
 
 
 def run_game[T](
@@ -90,7 +73,7 @@ def make_game[G: TableGame[Any]](make: Callable[[str], G], creator: str) -> G:
         raise HTTPException(422, str(e)) from e
 
 
-def create_game(body: create.Create, creator: str) -> GameCreated:
+def create_game(body: BaseModel, creator: str) -> GameCreated:
     return create.created(make_game(lambda game_id: create.table(game_id, body), creator))
 
 

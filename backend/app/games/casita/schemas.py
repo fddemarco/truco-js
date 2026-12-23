@@ -12,7 +12,6 @@ from app.games.table_schemas import (
     READ,
     CardModel,
     EventView,
-    GameKind,
     GameSpeed,
     TableSeatView,
     TableView,
@@ -30,12 +29,18 @@ class CasitaSeatSetup(BaseModel):
 class CasitaOptions(BaseModel):
     """How a casita robada table plays, whoever sits at it."""
 
-    game: Literal[GameKind.CASITA] = GameKind.CASITA
+    game: Literal["casita"] = "casita"
     target: Literal[1, 2, 3] = 1  # the hands someone has to win
     # The wait after a hand before the next deal: normal, fast (half) or instant.
     speed: GameSpeed = "normal"
     # Assisted: each human seat's view carries a `hint`, the move a dificil bot would make.
     assisted: bool = False
+
+
+class CasitaRoomOptions(CasitaOptions):
+    """What a room is set to: its seats come from who is in it."""
+
+    players: int = Field(2, ge=2, le=4)
 
 
 class CasitaCreate(CasitaOptions):
@@ -101,7 +106,7 @@ class CasitaView(TableView[CasitaSeatView]):
     each casita's cards, `team`: the seat that won the hand, if any) and `resultado`
     (`points`: the final score, `team` the winner)."""
 
-    game: GameKind = GameKind.CASITA
+    game: str = "casita"
     target: int
     hand_number: int  # 0 before the first deal
     dealer: int | None = None

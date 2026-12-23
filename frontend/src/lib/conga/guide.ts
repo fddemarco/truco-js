@@ -85,3 +85,5 @@ export const CONGA_GUIDE: Guide = {
     },
   ],
 };
+
+export default CONGA_GUIDE;

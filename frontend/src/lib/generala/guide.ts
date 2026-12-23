@@ -145,3 +145,5 @@ export const GENERALA_GUIDE: Guide = {
     },
   ],
 };
+
+export default GENERALA_GUIDE;
