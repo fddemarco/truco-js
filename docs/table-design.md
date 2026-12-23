@@ -298,6 +298,11 @@ the bottom right on a computer and along the bottom on a phone:
   has no fade and no delay. Nothing depends on one: fingers get none.
 - **In-game settings** never include bots, the profile or scoring: those are set before a
   game.
+- **How to play reads top down:** the controls first, then the examples, then the whole
+  reglamento, the same in the table's menu and on the game's rules page. An example is one idea:
+  a line or two, a picture with the game's own cards or pieces, and the result in words (never
+  only a colour). What the picture claims is worked out by the game's rules, not typed. Keys
+  are listed only where there is a keyboard.
 - **Menus use progressive disclosure:** the main choice and sensible defaults first, detail
   one page down (a row with a summary of its value), and always one way back, top left.
 - **Setting up a table is one screen, the same for every game, ready to start:** the number

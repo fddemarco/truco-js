@@ -1,18 +1,22 @@
 <script lang="ts">
   import { SENA_NAMES, SENAS, SPOTS } from "$lib/avatar/avatar";
+  import Examples from "$lib/guide/Examples.svelte";
+  import KeyList from "$lib/guide/KeyList.svelte";
   import { t, type MessageKey } from "$lib/i18n.svelte";
   import { keyLabel, PLAY_COMMANDS, type PlayCommand } from "$lib/keys";
-  import { bindings } from "$lib/profile.svelte";
+  import { bindings, profile } from "$lib/profile.svelte";
+  import { TRUCO_EXAMPLES } from "$lib/tutorial/guide";
+  import Avatar from "./Avatar.svelte";
+  import ControlScheme from "./ControlScheme.svelte";
+
+  /**
+   * How to play truco: the controls at the top, then examples with cards for someone new to it,
+   * and the señas with the face that makes each one (the other games': guide/GuideView).
+   * `link`: a last line that leads to the reglamento, where it isn't on the same page.
+   */
+  let { link = true }: { link?: boolean } = $props();
 
   const keys = $derived(bindings());
-  const SECTIONS: MessageKey[] = [
-    "howto.goal",
-    "howto.mano",
-    "howto.ranks",
-    "howto.envido",
-    "howto.truco",
-    "howto.picaPica",
-  ];
   // The keys a player needs most, in the order of play.
   const MAIN: PlayCommand[] = [
     "card1",
@@ -30,58 +34,53 @@
     "look_right",
   ];
   const rest = PLAY_COMMANDS.filter((c) => !MAIN.includes(c));
+  const listed = (commands: PlayCommand[]) =>
+    commands.map((c) => ({ key: keyLabel(keys[c]), does: t(`keys.cmd.${c}` as MessageKey) }));
+  const heading = "text-lg font-black text-slate-900";
 </script>
 
-<div class="space-y-5 text-sm">
-  <div class="grid gap-3 md:grid-cols-2">
-    {#each SECTIONS as key (key)}
-      <section class="rounded-xl bg-slate-50 p-3">
-        <h3 class="font-semibold">{t(`${key}.title` as MessageKey)}</h3>
-        <p class="mt-1 text-slate-700">{t(key)}</p>
-      </section>
-    {/each}
-  </div>
+<div class="space-y-6 text-sm">
+  <section class="space-y-2" data-testid="guide-controls">
+    <h2 class={heading}>{t("guide.controls")}</h2>
+    <ControlScheme />
+    <KeyList keys={listed(MAIN)} testid="howto-keys" />
+    <details class="pointer-coarse:hidden">
+      <summary class="cursor-pointer py-1 font-semibold text-slate-700">
+        {t("howto.moreKeys")}
+      </summary>
+      <KeyList keys={listed(rest)} />
+    </details>
+  </section>
 
-  <section>
-    <h3 class="mb-2 font-semibold">{t("howto.keys")}</h3>
-    <div class="grid gap-x-6 gap-y-1 sm:grid-cols-2" data-testid="howto-keys">
-      {#each [...MAIN, ...rest] as c (c)}
-        <div class="flex items-center justify-between border-b border-slate-100 py-1">
-          <span>{t(`keys.cmd.${c}` as MessageKey)}</span>
-          <kbd
-            class="min-w-8 rounded-md border border-slate-300 bg-white px-2 text-center font-mono font-bold"
-            >{keyLabel(keys[c]) || "—"}</kbd
-          >
-        </div>
-      {/each}
-    </div>
+  <section class="space-y-2">
+    <h2 class={heading}>{t("guide.examples")}</h2>
+    <Examples examples={TRUCO_EXAMPLES} />
   </section>
 
   <section>
-    <h3 class="font-semibold">{t("howto.senas.title")}</h3>
+    <h2 class={heading}>{t("howto.senas.title")}</h2>
     <p class="mb-2 text-slate-600">{t("howto.senas")}</p>
-    <table class="table" data-testid="howto-senas">
-      <thead>
-        <tr>
-          <th>{t("howto.senas.meaning")}</th>
-          <th>{t("howto.senas.gesture")}</th>
-          <th>{t("howto.senas.key")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {#each SENAS as s (s)}
-          <tr>
-            <td class="font-semibold">{SENA_NAMES[s]}</td>
-            <td>{t(`sena.gesture.${SPOTS[s][0]}` as MessageKey)}</td>
-            <td><kbd class="font-mono font-bold">{keyLabel(keys[s]) || "—"}</kbd></td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
+    <ul class="grid gap-2 sm:grid-cols-2" data-testid="howto-senas">
+      {#each SENAS as s (s)}
+        <li class="flex items-center gap-3 rounded-xl bg-slate-50 p-2">
+          <Avatar character={profile.character} label={SENA_NAMES[s]} sena={s} class="w-16" />
+          <div class="min-w-0 flex-1">
+            <p class="font-bold text-slate-900">{SENA_NAMES[s]}</p>
+            <p class="text-slate-700">{t(`sena.gesture.${SPOTS[s][0]}` as MessageKey)}</p>
+          </div>
+          <kbd
+            class="mr-1 min-w-8 rounded-md border border-slate-300 bg-white px-2 text-center font-mono font-bold pointer-coarse:hidden"
+            aria-label={t("howto.senas.key")}>{keyLabel(keys[s]) || "—"}</kbd
+          >
+        </li>
+      {/each}
+    </ul>
   </section>
 
-  <p class="text-slate-600">
-    {t("howto.more")}
-    <a class="font-semibold text-indigo-700 underline" href="/truco/rules">{t("nav.rules")}</a>
-  </p>
+  {#if link}
+    <p class="text-slate-600">
+      {t("howto.more")}
+      <a class="font-semibold text-indigo-700 underline" href="/truco/rules">{t("nav.rules")}</a>
+    </p>
+  {/if}
 </div>

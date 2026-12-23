@@ -13,6 +13,7 @@
   import FlatCups from "./FlatCups.svelte";
   import { MISSES, type Options } from "./game";
   import NewGame from "./NewGame.svelte";
+  import { BOLITA_GUIDE } from "./guide";
   import { SURPRISE_ICONS } from "./party";
   import rulesEn from "./rules/en.md?raw";
   import rulesEs from "./rules/es.md?raw";
@@ -108,7 +109,7 @@
   <div class="vignette"></div>
 
   <header class="bar" bind:this={bar} bind:offsetHeight={barHeight}>
-    <TableMenu home="/bolita" {rules} />
+    <TableMenu home="/bolita" guide={BOLITA_GUIDE} {rules} />
     <div class="stats" data-testid="bolita-stats">
       <span class={stat}>{t("bolita.count", { n: session.game.found })}</span>
       <span class={stat}>{t("bolita.bestShort", { n: session.best })}</span>
