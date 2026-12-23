@@ -48,6 +48,7 @@ export function roster(): BotSpec[] {
     "codicioso",
     "zorro",
     "faltero",
+    "veleta-2",
     "threshold-tuned-1",
     "smart-tuned-1",
     "odds-tuned-1",

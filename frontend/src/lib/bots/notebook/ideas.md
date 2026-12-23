@@ -73,3 +73,7 @@ Each says what it changes, why we expect it to help, and how we'd see it.
 - [ ] P1 Mix the two ways to learn: a policy with a value head on every move (`--learn value` did best on the held-out bots for its training time, note 0105).
 - [ ] P2 `deep` for teams: the same net over a TeamObservation, the partners' señas as inputs.
 - [ ] P2 `deep` runs longer than an hour, with the learning rate held up: the checks of note 0108 flattened as its rate fell.
+- [x] P1 (Franco; notes 0112-0116: veleta-2, at the table as Veleta) Small bandits over rule bots that hedge: the worst rivals matter, not the mean.
+- [ ] P2 Teach a bandit from more than the points: whether the rival paid or refused the falta says at once if faltero works, and a partido has only about 15 manos to learn from.
+- [ ] P2 Keep what a bandit learned about a person from one partido to the next (in their browser), so it starts from the arm that worked last time.
+- [ ] P3 Tune by the worst quarter (`tune --metric` only knows means): veleta-2's prior came from a one-off random search.

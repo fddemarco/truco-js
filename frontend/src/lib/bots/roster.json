@@ -1,6 +1,6 @@
 {
   "deep-32-long": {
-    "elo": 1785,
+    "elo": 1777,
     "tier": "high",
     "spec": {
       "family": "deep",
@@ -13,7 +13,7 @@
     }
   },
   "deep-32-long~10": {
-    "elo": 1568,
+    "elo": 1565,
     "tier": "high",
     "spec": {
       "family": "noisy",
@@ -24,7 +24,7 @@
     }
   },
   "deep-32-long~25": {
-    "elo": 1381,
+    "elo": 1380,
     "tier": "medium",
     "spec": {
       "family": "noisy",
@@ -46,7 +46,7 @@
     }
   },
   "odds2-pool-1": {
-    "elo": 1425,
+    "elo": 1423,
     "tier": "medium",
     "spec": {
       "family": "odds",
@@ -74,7 +74,7 @@
     }
   },
   "remador": {
-    "elo": 1386,
+    "elo": 1387,
     "tier": "medium",
     "spec": {
       "family": "caracter",
@@ -87,7 +87,7 @@
     }
   },
   "codicioso": {
-    "elo": 1376,
+    "elo": 1377,
     "tier": "medium",
     "spec": {
       "family": "caracter",
@@ -100,7 +100,7 @@
     }
   },
   "zorro": {
-    "elo": 1390,
+    "elo": 1392,
     "tier": "medium",
     "spec": {
       "family": "caracter",
@@ -112,8 +112,22 @@
       }
     }
   },
+  "veleta-2": {
+    "elo": 1437,
+    "tier": "medium",
+    "spec": {
+      "family": "bandit",
+      "params": {
+        "arms": "[{\"family\":\"odds\",\"params\":{\"envido_sing\":0.329,\"envido_accept\":0.682,\"envido_raise\":0.958,\"falta\":0.93,\"envido_bluff\":0.425,\"truco_sing\":0.713,\"truco_accept\":0.306,\"truco_raise\":0.642,\"bluff\":0.284,\"lead1\":\"low\",\"lead2\":\"low\"},\"name\":\"odds-tuned-1\"},{\"family\":\"threshold\",\"params\":{\"card_order\":\"cheapest_winner\",\"envido_sing_threshold\":0,\"envido_call\":\"envido\",\"envido_accept_threshold\":27,\"truco_sing_threshold\":11,\"truco_accept_threshold\":7,\"truco_raise_threshold\":14,\"bluff\":0.824,\"envido_raise_threshold\":31},\"name\":\"threshold-tuned-1\"},{\"family\":\"faltero\",\"name\":\"faltero\"}]",
+        "prior": "0.35,0.45,0.2",
+        "rule": "thompson",
+        "strength": 2,
+        "noise": 0.2
+      }
+    }
+  },
   "mirror": {
-    "elo": 1384,
+    "elo": 1385,
     "tier": "medium",
     "spec": {
       "family": "mirror"
@@ -134,7 +148,7 @@
     }
   },
   "mentiroso": {
-    "elo": 1265,
+    "elo": 1264,
     "tier": "medium",
     "spec": {
       "family": "threshold",
@@ -158,7 +172,7 @@
     }
   },
   "envidioso": {
-    "elo": 1155,
+    "elo": 1154,
     "tier": "low",
     "spec": {
       "family": "threshold",

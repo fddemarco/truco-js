@@ -42,6 +42,7 @@ export const PICKS: { key: string; marker: Marker; label: Label; level?: Label }
   { key: "remador", marker: "ancla", label: { es: "Remador", en: "Comeback" } },
   { key: "codicioso", marker: "llama", label: { es: "Codicioso", en: "Greedy" } },
   { key: "zorro", marker: "pica", label: { es: "Zorro", en: "Fox" } },
+  { key: "veleta-2", marker: "bandera", label: { es: "Veleta", en: "Weathervane" } },
   { key: "mirror", marker: "ojo", label: { es: "Espejo", en: "Mirror" } },
   { key: "sheriff", marker: "escudo", label: { es: "Sheriff", en: "Sheriff" } },
   { key: "mentiroso", marker: "luna", label: { es: "Mentiroso", en: "Bluffer" } },

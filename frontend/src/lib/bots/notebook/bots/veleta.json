@@ -1,0 +1,10 @@
+{
+  "family": "bandit",
+  "params": {
+    "arms": "[{\"family\":\"smart\",\"params\":{\"envido_sing_threshold\":0,\"envido_call\":\"envido\",\"falta_threshold\":30,\"envido_accept_threshold\":26,\"envido_raise_threshold\":32,\"truco_sing_threshold\":11,\"truco_accept_threshold\":7,\"truco_raise_threshold\":11,\"won1_bonus\":3,\"bluff\":0.421,\"lead1\":\"low\",\"lead2\":\"high\",\"score_logic\":1},\"name\":\"smart-tuned-1\"},{\"family\":\"threshold\",\"params\":{\"card_order\":\"cheapest_winner\",\"envido_sing_threshold\":0,\"envido_call\":\"envido\",\"envido_accept_threshold\":27,\"truco_sing_threshold\":11,\"truco_accept_threshold\":7,\"truco_raise_threshold\":14,\"bluff\":0.824,\"envido_raise_threshold\":31},\"name\":\"threshold-tuned-1\"},{\"family\":\"derecho\",\"name\":\"derecho\"},{\"family\":\"faltero\",\"name\":\"faltero\"}]",
+    "prior": "0.5,0.25,0.1,0.15",
+    "rule": "thompson",
+    "strength": 3,
+    "noise": 0.2
+  }
+}
