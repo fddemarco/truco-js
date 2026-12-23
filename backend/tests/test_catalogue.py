@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from app.games.catalogue import GAMES
+from app.games.local import _entry
 
 BACKEND = Path(__file__).resolve().parents[1]
 OTHERS = [game for game in GAMES if game != "truco"]
@@ -24,6 +25,7 @@ def test_an_entry_names_its_game_everywhere(game: str) -> None:
     assert entry.id == game
     assert entry.options().game == game  # and every option has a default
     assert entry.session.game == game
+    assert _entry(entry.path) is entry  # where the offline tables look for it
     assert entry.create.model_fields["game"].default == game
 
 

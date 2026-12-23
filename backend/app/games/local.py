@@ -23,7 +23,8 @@ from pydantic import BaseModel, TypeAdapter, ValidationError
 from app.bots.settings import PRESETS, BotPreset
 from app.games import setup
 from app.games.catalogue import GAMES
-from app.games.create import created, table
+from app.games.create import created
+from app.games.entry import GameEntry
 from app.games.platform import (
     Conflict,
     Forbidden,
@@ -49,14 +50,18 @@ PREFIX = "local."
 
 
 _PRESETS = TypeAdapter(list[BotPreset])
-# By the path they are created with, and by the one they move with.
-_CREATES = {f"/api/{entry.path}": entry.create for entry in GAMES.values()}
-_PLAYS = {entry.path: entry for entry in GAMES.values() if entry.play}
 type Answer = tuple[int, Any]
 
 
 def _error(status: int, detail: Any) -> Answer:
     return status, {"detail": detail}
+
+
+def _entry(path: str) -> GameEntry | None:
+    """The game whose routes are at `/api/<path>`: its id, but for truco, whose are the shared
+    ones. Only that game's code is imported (`GAMES`)."""
+    entry = GAMES.get("truco" if path == "games" else path)
+    return entry if entry and entry.path == path else None
 
 
 def _int(value: str | None) -> int | None:
@@ -105,13 +110,12 @@ class LocalTables:
             return 200, setup.scoring_info(), None
         if method == "GET" and path == "/api/games/party/modifiers":
             return 200, [m.model_dump(mode="json") for m in setup.party_catalogue()], None
-        if method == "POST" and path in _CREATES:
-            return self._create(_CREATES[path].model_validate(body))
+        p = re.fullmatch(r"/api/(\w+)", path)
+        if method == "POST" and p and (entry := _entry(p.group(1))):
+            return self._create(entry, body)
         token = headers.get("x-seat-token")
         p = re.fullmatch(r"/api/(\w+)/([^/]+)/play", path)
-        if method == "POST" and p and p.group(1) in _PLAYS:
-            entry = _PLAYS[p.group(1)]
-            assert entry.play is not None
+        if method == "POST" and p and (entry := _entry(p.group(1))) and entry.play:
             played = entry.play.model_validate(body)
             if not token:
                 raise ValueError("X-Seat-Token header required")
@@ -181,9 +185,10 @@ class LocalTables:
         status, out, changed = self._run(game_id, fn)
         return status, out, game_id if changed else None
 
-    def _create(self, body: BaseModel) -> tuple[int, Any, str | None]:
+    def _create(self, entry: GameEntry, body: Any) -> tuple[int, Any, str | None]:
+        request = entry.create.model_validate(body)
         try:
-            game = table(PREFIX + secrets.token_urlsafe(6), body)
+            game = entry.table(PREFIX + secrets.token_urlsafe(6), request)
         except (GameError, ValueError) as e:
             return *_error(422, str(e)), None
         self.games[game.id] = game

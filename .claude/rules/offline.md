@@ -15,6 +15,7 @@ paths:
   `pnpm pyodide` (run by `pnpm dev` and `pnpm build`) puts Pyodide and the pydantic wheels the backend locks in `uv.lock` in `frontend/static/pyodide/` (gitignored), with a snapshot of a Python already started and the bytecode of the sources, which only save time (docs/adr/2026-12-23-the-engine-starts-from-a-snapshot.md).
   Every player's engine starts from the same snapshot: state from the standard library that must differ between them (`random`) is set again in the worker's `BOOT`.
   The Python code shipped to the browser must not import FastAPI, SQLModel or the database (`tests/test_local.py` checks it).
+  It imports a game's code when that game is first played, so a new game adds nothing to the wait of the others (`docs/adr/2026-12-23-the-browser-loads-only-the-game-it-plays.md`).
   Online games still go through the server.
 
 ## Backend

@@ -188,9 +188,57 @@ stub.get_logger = lambda *a, **k: types.SimpleNamespace(**{
     n: (lambda *a, **k: None) for n in ("debug", "info", "warning", "error", "exception")})
 sys.modules["structlog"] = stub
 import app.games.local
+from app.games.catalogue import GAMES
+list(GAMES.values())
 """
     done = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True)  # noqa: S603
     assert done.returncode == 0, done.stderr
+
+
+def test_the_browser_loads_only_the_games_it_plays():
+    """Each game's code is imported by its first request."""
+    script = """
+import json, sys
+from app.games.catalogue import GAMES
+from app.games.local import LocalTables
+
+def loaded():
+    return sorted(g for g in GAMES if f"app.games.{g}.entry" in sys.modules)
+
+def create(game):
+    seats = [{"kind": "human"}, {"kind": "bot"}]
+    return json.loads(tables.request("POST", f"/api/{game}", body=json.dumps({"seats": seats})))
+
+tables = LocalTables()
+steps = [loaded()]
+made = create("domino")
+steps.append(loaded())
+saved = tables.dump(made["body"]["id"])
+create("naval")
+steps.append(loaded())
+assert json.loads(tables.request("POST", "/api/nada"))["status"] == 404
+print(json.dumps([made["status"], steps, made["body"]["id"], saved]))
+"""
+    status, steps, game_id, saved = _run(script)
+    assert status == 201
+    assert steps == [[], ["domino"], ["domino", "naval"]]
+    # A page that opens on a saved game has loaded none: its pickle brings the game's code.
+    again = """
+import json, sys
+from app.games.local import LocalTables
+tables = LocalTables()
+game, data = sys.argv[1:]
+ok = tables.restore(game, data)
+view = json.loads(tables.request("GET", f"/api/games/{game}"))
+print(json.dumps([ok, view["status"], view["body"]["game"]]))
+"""
+    assert _run(again, game_id, saved) == [True, 200, "domino"]
+
+
+def _run(script: str, *args: str):
+    done = subprocess.run([sys.executable, "-c", script, *args], capture_output=True, text=True)  # noqa: S603
+    assert done.returncode == 0, done.stderr
+    return json.loads(done.stdout.splitlines()[-1])
 
 
 def test_the_browser_gets_every_module_the_offline_table_imports():
@@ -207,6 +255,8 @@ def test_the_browser_gets_every_module_the_offline_table_imports():
     bundled = found[""] - found["!"]
     script = """
 import sys, app.games.local
+from app.games.catalogue import GAMES
+list(GAMES.values())
 print("\\n".join(sorted(m.__file__ for n, m in sys.modules.items() if n.startswith("app."))))
 """
     done = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True)  # noqa: S603
