@@ -126,3 +126,5 @@ export const NAVAL_GUIDE: Guide = {
     },
   ],
 };
+
+export default NAVAL_GUIDE;

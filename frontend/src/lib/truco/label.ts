@@ -1,0 +1,56 @@
+import {
+  BLUE,
+  card,
+  dot,
+  frame,
+  gag,
+  INK,
+  oval,
+  PAPER,
+  path,
+  PINK,
+  plate,
+  rays,
+  RED,
+  stroke,
+  word,
+  YELLOW,
+} from "$lib/hub/press";
+
+/** Truco: a man in a boina gives the seña of the ancho de espadas, his eyebrows up. */
+export default function truco(name: string): string {
+  return [
+    plate(YELLOW),
+    rays(92, 96, 14, "#ee9a26"),
+    frame(INK, 7, 3),
+    path("M22 193C24 160 48 148 92 148C138 148 160 160 164 193Z", BLUE),
+    path("M66 147L92 172L119 147L112 138H72Z", RED),
+    oval(51, 98, 9, 13, PAPER),
+    oval(133, 98, 9, 13, PAPER),
+    path("M54 78C54 50 130 50 130 78V104C130 134 112 150 92 150C72 150 54 134 54 104Z", PAPER),
+    dot(66, 116, 8, PINK),
+    dot(119, 116, 8, PINK),
+    path("M40 66C34 34 72 18 102 22C140 26 156 46 146 62C120 54 68 54 40 66Z", INK),
+    stroke("M97 21L101 11", 5),
+    oval(76, 94, 8, 9, "#fff", 2.5),
+    oval(108, 94, 8, 9, "#fff", 2.5),
+    dot(79, 95, 4),
+    dot(111, 95, 4),
+    gag(
+      "translateY(-9px)",
+      stroke("M62 80C66 70 80 69 86 75", 7),
+      stroke("M99 75C105 69 119 70 122 80", 7),
+    ),
+    path("M92 92C88 106 80 112 88 117C94 120 102 118 102 113", PAPER),
+    path(
+      "M92 120C84 116 66 118 56 130C68 134 84 134 92 127C100 134 116 134 128 130C118 118 100 116 92 120Z",
+      INK,
+    ),
+    card(120, 168, -16, RED),
+    card(141, 163, 2, RED),
+    card(162, 167, 20, RED),
+    path("M106 193C108 180 122 176 140 181C156 176 172 184 172 193Z", PAPER),
+    word(name, 222, 106, 60, { fill: RED, under: INK, turn: -7 }),
+    stroke("M178 131C200 122 240 117 272 116", 6),
+  ].join("");
+}

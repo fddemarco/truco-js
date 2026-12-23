@@ -33,7 +33,6 @@ from app.games.schemas import (
     BotState,
     CardModel,
     EventView,
-    GameKind,
     GameSpeed,
     GameView,
     TrainingMano,
@@ -95,7 +94,7 @@ def _duels(hand: Contest | PicaPicaHand | None) -> list[Contest]:
 class GameSession(TableGame[GameView]):
     """A truco partido at the table: a `Match` played by the platform's seats."""
 
-    game = GameKind.TRUCO
+    game = "truco"
     # The turn for which a client-side bot was last asked for a Modo Fiesta power (mano,
     # duelo, ronda, seat): one chance a turn. Games saved before it have none.
     _power_asked: tuple[int, int, int, int] | None = None

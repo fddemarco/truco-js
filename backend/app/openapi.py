@@ -2,6 +2,8 @@
 API as a whole. They live under `/api` because only `/api/*` reaches the backend, on Vercel and
 through the Vite dev proxy. The full guide, with curl examples, is `docs/api.md`."""
 
+from app.games.catalogue import GAMES
+
 DOCS_URL = "/api/docs"
 REDOC_URL = "/api/redoc"
 OPENAPI_URL = "/api/openapi.json"
@@ -31,6 +33,8 @@ the API too: action kinds are the Spanish expressions (`quiero`, `no_quiero`,
 `me_voy_al_mazo`).
 """
 
+_SHARED = "Joining a seat and reading the table go through `games`, like every table game."
+
 TAGS = [
     {"name": "health", "description": "Liveness check."},
     {
@@ -47,64 +51,11 @@ TAGS = [
         "read with `GET /api/games/{game_id}` and becomes the game under the same id, for the "
         "same tokens.",
     },
-    {
-        "name": "escoba",
-        "description": "Escoba de 15: create a partida and play a card. Joining a seat and "
-        "reading the table go through `games`, like every table game.",
-    },
-    {
-        "name": "chinchon",
-        "description": "Chinchón: create a partida and move (draw, throw or cut). Joining a "
-        "seat and reading the table go through `games`, like every table game.",
-    },
-    {
-        "name": "conga",
-        "description": "Conga, chinchón's sibling: create a partida and move (draw, throw or "
-        "cut). Joining a seat and reading the table go through `games`, like every table game.",
-    },
-    {
-        "name": "chancho",
-        "description": "Chancho va: create a partida and move (pass a card or put the hand "
-        "down). Joining a seat and reading the table go through `games`, like every table game.",
-    },
-    {
-        "name": "casita",
-        "description": "Casita robada: create a partida and play a card. Joining a seat and "
-        "reading the table go through `games`, like every table game.",
-    },
-    {
-        "name": "domino",
-        "description": "Dominó: create a partida and move (play a tile or draw one). Joining a "
-        "seat and reading the table go through `games`, like every table game.",
-    },
-    {
-        "name": "palabras",
-        "description": "The word game: create a partida in Spanish or English and move (play a "
-        "word, change tiles or pass). Joining a seat and reading the table go through `games`, "
-        "like every table game.",
-    },
-    {
-        "name": "generala",
-        "description": "Generala: create a partida and move (roll the dice or write a box). "
-        "Joining a seat and reading the table go through `games`, like every table game.",
-    },
-    {
-        "name": "canasta",
-        "description": "Canasta: create a partida and move (draw or take the pozo, put cards "
-        "down, throw one, cut). Joining a seat and reading the table go through `games`, like "
-        "every table game.",
-    },
-    {
-        "name": "naval",
-        "description": "Batalla naval: create a partida and move (place the ships or shoot). "
-        "Joining a seat and reading the table go through `games`, like every table game.",
-    },
-    {
-        "name": "poker",
-        "description": "No-limit Texas hold'em with play chips: create a partida and move (fold, "
-        "check, call, bet or raise). Joining a seat and reading the table go through `games`, "
-        "like every table game.",
-    },
+    *(
+        {"name": entry.path, "description": f"{entry.about} {_SHARED}"}
+        for entry in GAMES.values()
+        if entry.about  # truco's is the shared one, `games`
+    ),
     {
         "name": "bots",
         "description": "The local bot presets a bot seat plays as (`bot_preset`).",

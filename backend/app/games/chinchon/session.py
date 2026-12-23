@@ -33,7 +33,7 @@ from app.games.chinchon.schemas import (
 )
 from app.games.party_view import party_view
 from app.games.platform import GameError, Seat, Step, TableGame
-from app.games.table_schemas import CardModel, EventView, GameKind, GameSpeed
+from app.games.table_schemas import CardModel, EventView, GameSpeed
 from app.party.core import PartySetup
 
 log = structlog.get_logger("game")
@@ -123,7 +123,7 @@ class ChinchonSession(TableGame[ChinchonView]):
     """A chinchón partida at the table. Conga's (`app/games/conga/session.py`) is this one
     with its own partida and bots."""
 
-    game = GameKind.CHINCHON
+    game = "chinchon"
 
     def __init__(
         self,

@@ -118,3 +118,5 @@ export const MAHJONG_GUIDE: Guide = {
     },
   ],
 };
+
+export default MAHJONG_GUIDE;

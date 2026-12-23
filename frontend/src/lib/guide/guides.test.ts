@@ -1,44 +1,22 @@
 import { fireEvent, render, screen, within } from "@testing-library/svelte";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BOLITA_GUIDE } from "$lib/bolita/guide";
-import { CANASTA_GUIDE } from "$lib/canasta/guide";
+import { byGame } from "$lib/byGame";
 import { trucoRank } from "$lib/cards";
-import { CASITA_GUIDE } from "$lib/casita/guide";
-import { CHANCHO_GUIDE } from "$lib/chancho/guide";
-import { CHINCHON_GUIDE } from "$lib/chinchon/guide";
 import HowToPlay from "$lib/components/HowToPlay.svelte";
-import { CONGA_GUIDE } from "$lib/conga/guide";
-import { DOMINO_GUIDE } from "$lib/domino/guide";
 import { ESCOBA_GUIDE } from "$lib/escoba/guide";
-import { GENERALA_GUIDE } from "$lib/generala/guide";
 import { i18n } from "$lib/i18n.svelte";
-import { MAHJONG_GUIDE } from "$lib/mahjong/guide";
-import { NAVAL_GUIDE } from "$lib/naval/guide";
-import { PALABRAS_GUIDE } from "$lib/palabras/guide";
-import { POKER_GUIDE } from "$lib/poker/guide";
-import { SOLITARIO_GUIDE } from "$lib/solitario/guide";
 import { LADDER, TRUCO_EXAMPLES } from "$lib/tutorial/guide";
 import { guideProblems, only, type Guide } from "./guide";
 import GuideView from "./GuideView.svelte";
 
 // Each guide also checks its own examples as it loads: a hand that can't cut, a tile that
 // doesn't fit or a sum that is wrong throws, and this file fails.
-const GUIDES: Record<string, Guide> = {
-  escoba: ESCOBA_GUIDE,
-  chinchon: CHINCHON_GUIDE,
-  conga: CONGA_GUIDE,
-  chancho: CHANCHO_GUIDE,
-  casita: CASITA_GUIDE,
-  canasta: CANASTA_GUIDE,
-  domino: DOMINO_GUIDE,
-  palabras: PALABRAS_GUIDE,
-  generala: GENERALA_GUIDE,
-  naval: NAVAL_GUIDE,
-  poker: POKER_GUIDE,
-  solitario: SOLITARIO_GUIDE,
-  mahjong: MAHJONG_GUIDE,
-  bolita: BOLITA_GUIDE,
-};
+const GUIDES = byGame(
+  import.meta.glob<Guide>(["../*/guide.ts", "!./guide.ts", "!../tutorial/guide.ts"], {
+    eager: true,
+    import: "default",
+  }),
+);
 
 const follows = (a: Element, b: Element) =>
   Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);

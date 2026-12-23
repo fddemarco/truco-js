@@ -52,7 +52,7 @@ class Member(Seat):
 
 
 class Room(TableGame[RoomView]):
-    game = GameKind.TRUCO  # its options say which
+    game = "truco"  # its options say which
     seats: list[Member]  # type: ignore[assignment]  # everyone in the room, in join order
 
     def __init__(self, game_id: str, options: RoomOptions, name: str, character: Any) -> None:
@@ -366,7 +366,7 @@ class Room(TableGame[RoomView]):
 def _bot_name(game: GameKind, bot: RoomBot | None) -> str | None:
     if bot is None or bot.kind == "client_bot":
         return bot and bot.client_bot
-    return f"preset:{bot.bot_preset or ''}" if game == GameKind.TRUCO else f"level:{bot.level}"
+    return f"preset:{bot.bot_preset or ''}" if game == "truco" else f"level:{bot.level}"
 
 
 def _room_of(game: TableGame[Any], token: str) -> tuple[Room, int]:

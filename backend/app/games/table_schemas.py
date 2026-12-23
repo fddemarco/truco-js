@@ -3,7 +3,6 @@ joining a seat, the shared seat and table views and the events. Each game's sche
 them (truco: `app/games/schemas.py`, which also re-exports these, so pickled games that name
 them there still load). Imports no game."""
 
-from enum import StrEnum
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -14,22 +13,9 @@ from app.party.core import Intensity, PartySetup
 READ = ConfigDict(json_schema_serialization_defaults_required=True)
 
 
-class GameKind(StrEnum):
-    """The game a table plays."""
-
-    TRUCO = "truco"
-    ESCOBA = "escoba"  # escoba de 15
-    CHINCHON = "chinchon"
-    CONGA = "conga"
-    CHANCHO = "chancho"  # chancho va
-    CASITA = "casita"  # casita robada
-    DOMINO = "domino"
-    PALABRAS = "palabras"  # the word game
-    GENERALA = "generala"
-    CANASTA = "canasta"
-    NAVAL = "naval"  # batalla naval
-    POKER = "poker"  # Texas hold'em
-
+# The id of the game a table plays: its package's name (app/games/catalogue.py has them all). It
+# was an enum of them; games stored then still load, as the strings its members were.
+GameKind = str
 
 GameSpeed = Literal["normal", "fast", "instant"]
 
@@ -131,7 +117,7 @@ class TableView[S: TableSeatView](BaseModel):
     model_config = READ
 
     id: str
-    game: GameKind = GameKind.TRUCO  # which game's table this is
+    game: GameKind = "truco"  # which game's table this is
     version: int
     server_ms: int
     started: bool

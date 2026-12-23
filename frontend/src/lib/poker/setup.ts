@@ -44,3 +44,5 @@ export const POKER = cardGame<Schemas["PokerRoomOptions"]>({
   bots: levelGroups,
   sharesDevice: true,
 });
+
+export default POKER;

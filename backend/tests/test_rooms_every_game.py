@@ -6,8 +6,11 @@ import random
 import pytest
 
 from app.games import registry
+from app.games.catalogue import GAMES
+from app.games.chancho.schemas import ChanchoRoomOptions
+from app.games.chinchon.schemas import ChinchonRoomOptions
 from app.games.room import Room
-from app.games.room_schemas import ChanchoRoomOptions, ChinchonRoomOptions
+from tests.samples import SAMPLES
 from tests.test_rooms import Table, clock, member, places  # noqa: F401  (clock: a fixture)
 
 NORMAL = {"kind": "bot", "level": "dificil", "marker": "escudo"}
@@ -27,39 +30,23 @@ class Any(Table):
 
 
 @pytest.mark.parametrize(
-    ("options", "size", "teams"),
+    ("game", "room"),
     [
-        ({"game": "escoba", "format": "mano_a_mano", "target": 15}, 2, False),
-        ({"game": "escoba", "format": "tres"}, 3, False),
-        ({"game": "escoba", "format": "parejas"}, 4, True),
-        ({"game": "escoba", "format": "cuatro"}, 4, False),
-        (
-            {"game": "chinchon", "players": 3, "deck": 40, "limit": 101, "reenganche": True},
-            3,
-            False,
-        ),
-        ({"game": "conga", "players": 4, "deck": 48, "limit": 70, "reenganche": False}, 4, False),
-        ({"game": "chancho", "players": 5, "eliminacion": True}, 5, False),
-        ({"game": "casita", "players": 3, "target": 2}, 3, False),
-        ({"game": "domino", "format": "tres", "target": 50}, 3, False),
-        ({"game": "domino", "format": "parejas"}, 4, True),
-        ({"game": "palabras", "players": 3, "lengua": "en", "assisted": True}, 3, False),
-        ({"game": "generala", "players": 6, "doble": False}, 6, False),
-        ({"game": "canasta", "format": "parejas", "target": 3000}, 4, True),
-        ({"game": "canasta", "format": "tres"}, 3, False),
-        ({"game": "naval", "tiros": "salva", "fleet": "cuaderno", "touching": True}, 2, False),
-        ({"game": "poker", "players": 5, "stack": 4000, "pace": 12}, 5, False),
+        pytest.param(game, room, id=f"{game}-{room.places}{'-teams' * room.teams}")
+        for game, sample in SAMPLES.items()
+        for room in sample.rooms
     ],
 )
-def test_a_room_becomes_its_game(client, clock, options, size, teams):  # noqa: F811
+def test_a_room_becomes_its_game(client, clock, game, room):  # noqa: F811
+    options, size, teams = {"game": game, **room.options}, room.places, room.teams
     table = Any(client, **options)
     beto = table.join("Beto")
-    room = table.view()
-    assert (room["game"], room["places"], room["teams"]) == (options["game"], size, teams)
-    assert room["options"].items() >= options.items()
+    before = table.view()
+    assert (before["game"], before["places"], before["teams"]) == (game, size, teams)
+    assert before["options"].items() >= options.items()
     table.start(*range(2, size), bot=NORMAL)
     view = table.view(beto)
-    assert view["game"] == options["game"] and view["started"] and view["me"] == 1
+    assert view["game"] == game and view["started"] and view["me"] == 1
     assert [s["name"] for s in view["seats"]][:2] == ["Ana", "Beto"]
     assert all(s["marker"] == "escudo" for s in view["seats"][2:])
     for key, value in options.items():
@@ -67,8 +54,7 @@ def test_a_room_becomes_its_game(client, clock, options, size, teams):  # noqa: 
             assert view[key] == value
     clock[0] = view["deal_at"] or clock[0]  # they deal their first hand at once
     view = table.view(beto)
-    own = {"domino": "my_tiles", "palabras": "my_rack", "generala": "boxes", "naval": "placing"}
-    assert view[own.get(options["game"], "my_cards")]
+    assert view[SAMPLES[game].dealt]
 
 
 def test_the_same_people_play_another(client, clock):  # noqa: F811
@@ -111,7 +97,7 @@ def test_browser_bots_sit_where_the_game_has_them(client):
     chancho = Any(client, game="chancho", players=3)
     chancho.ask("PUT", "bots", {"bots": [{**bot, "place": 1}]}, status=400)
     chancho.ask("PUT", "bots", {"bots": [{"kind": "client_bot", "place": 1}]}, status=400)
-    for game in ("casita", "canasta", "domino", "generala", "naval", "poker"):
+    for game in (g for g, entry in GAMES.items() if not entry.client_bots):
         other = Any(client, game=game)
         other.ask("PUT", "bots", {"bots": [{**bot, "place": 1}]}, status=400)
 
