@@ -7,7 +7,7 @@ import CupsFigure from "./CupsFigure.svelte";
 import { answerOf, rateAfter, type Round, type Swap } from "./game";
 
 /** A shuffle from pairs of places, counted from 0. */
-const shuffle = (start: number, ...pairs: [number, number][]): Round => ({
+export const shuffle = (start: number, ...pairs: [number, number][]): Round => ({
   start,
   steps: pairs.map(([a, b]) => ({ swaps: [{ a, b, front: true }], rate: 1 })),
 });

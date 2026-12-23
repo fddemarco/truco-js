@@ -163,7 +163,7 @@
 >
   <!-- the score: every player against the limit -->
   <header class="flex items-start gap-2 text-xs">
-    <TableMenu home={variant.home} {rules} />
+    <TableMenu home={variant.home} guide={variant.guide} {rules} />
     <div
       class="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-1.5"
       data-testid="score"

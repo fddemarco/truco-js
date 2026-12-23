@@ -259,15 +259,15 @@ export const en: Record<MessageKey, string> = {
   "settings.keys": "Controls",
   "game.rondaN": "Ronda {n}",
   "controls.touchTitle": "Cards, cantos and señas",
-  "controls.touch.cards":
-    "Cards: tap one (or press its key) to play it, or drag it onto the table and let go there. Each card keeps its key for the whole mano.",
+  "controls.touch.cards": "Cards: tap one to play it, or drag it onto the table.",
   "controls.keyHints":
-    "On a computer, Tab shows or hides the keys on the cards and the cantos, and the bar of señas (its keys work either way).",
+    "Keys: on a computer, Tab shows or hides the keys and the bar of señas (the keys work either way).",
   "controls.touch.cantos":
-    "Cantos: always in the same place, bottom right (at the very bottom on a phone). On top, the envido row: Envido, Real envido, Falta envido. Below, No quiero (or the mazo, its icon), Quiero (or your tanto) and Truco, which moves up to retruco and vale cuatro by itself; in interactive mode, the row underneath offers the levels past it to skip the chain. What can't be sung now stays in its place, greyed out.",
+    "Cantos: the buttons are always in the same place, bottom right (at the very bottom on a phone). On top, the envido; below, No quiero, Quiero and Truco. The icon is irse al mazo. Greyed out: what can't be sung now.",
   "controls.touch.senas":
-    "Señas: on a computer, the bar of faces on the left (or keys 1 to 8); on a phone, press and hold your own face and slide onto one in the wheel. It starts after 0.2 s, lasts as long as you hold it and is made when you let go.",
-  "controls.touch.look": "Tap a rival, or swipe sideways on the table, to look them in the face.",
+    "Señas: on a phone, press and hold your own face, slide onto a seña and let go. On a computer, press and hold a face in the bar on the left. It lasts as long as you hold it.",
+  "controls.touch.look":
+    "Look: tap a rival, or swipe sideways on the table, to look them in the face.",
   "touch.senas": "Señas",
   "touch.senasHint": "Hold and slide onto a seña; hold it and let go to make it.",
   "touch.holdForSenas": "Hold for señas",
@@ -310,30 +310,14 @@ export const en: Record<MessageKey, string> = {
   "keys.cmd.reclamar": "Reclamar (claim)",
   "keys.cmd.look_left": "Look left",
   "keys.cmd.look_right": "Look right",
-  "howto.goal.title": "Goal",
-  "howto.goal":
-    "Two teams of three, seated alternately. The first team to reach 30 points wins: 15 malas and 15 buenas.",
-  "howto.mano.title": "The mano",
-  "howto.mano":
-    "Each player gets 3 cards and up to 3 rondas are played: the team that wins two wins the mano. The mano (right of the dealer) starts and the pie plays last. The highest card wins each ronda; a tie is a parda.",
-  "howto.ranks.title": "Cards, highest first",
-  "howto.ranks":
-    "Ancho de espadas, ancho de bastos, 7 de espadas, 7 de oros, the 3s, the 2s, anchos falsos (1 de copas and de oros), the 12s, 11s, 10s, 7 de copas and de bastos, the 6s, 5s and 4s.",
-  "howto.envido.title": "Envido",
-  "howto.envido":
-    "During the first ronda you can sing envido, real envido or falta envido. The highest tanto wins: two cards of the same suit count 20 plus their values (figures count 0); otherwise your highest card counts.",
-  "howto.truco.title": "Truco",
-  "howto.truco":
-    "You can sing truco (worth 2), and whoever accepted it may raise to retruco (3) and vale cuatro (4). Answer quiero, no quiero, or raise. If it's refused, the singer takes what it was worth before.",
-  "howto.picaPica.title": "Pica-pica",
-  "howto.picaPica":
-    "Once a team reaches 5, manos redondas alternate with pica-pica manos: three one-on-one duels with the same cards. From 25 on, they are all redondas again.",
-  "howto.keys": "Keys",
+  "guide.controls": "Controls",
+  "guide.examples": "Examples",
+  "guide.rules": "The full reglamento",
+  "guide.toRules": "Go to the full reglamento",
+  "howto.moreKeys": "More keys",
   "howto.senas.title": "Señas",
   "howto.senas":
     "The only señas allowed (Anexo C). They may be true or false; only the player looking at you face to face sees them.",
-  "howto.senas.meaning": "Means",
-  "howto.senas.gesture": "Gesture",
   "howto.senas.key": "Key",
   "howto.more": "The full rules are in",
   "sena.gesture.cejas": "Raise both eyebrows",
@@ -346,7 +330,7 @@ export const en: Record<MessageKey, string> = {
   "sena.gesture.nariz": "Wrinkle the nose",
   "home.learn": "Learn to play",
   "home.learnHint": "Short levels in three branches: from the rules to game theory.",
-  "home.rulesHint": "The official Se Pica TSA reglamento, by topic.",
+  "home.rulesHint": "How to play, with examples, and the official Se Pica TSA reglamento.",
   "home.settingsHint": "Profile, controls, sound and language.",
   "home.profile": "Your profile",
   "menu.soon": "Coming soon",
@@ -646,7 +630,7 @@ export const en: Record<MessageKey, string> = {
   "settings.controlsSummary": "Keyboard: {keys}",
   "settings.soundSummary": "Music {music}% · Effects {sfx}%",
   "settings.muted": "Everything muted",
-  "settings.howtoHint": "Cards, envido, truco, señas and keys.",
+  "settings.howtoHint": "The controls, examples with cards and the señas.",
   "settings.speed": "Speed",
   "speed.animations": "Animations",
   "speed.animations.hint":
@@ -845,7 +829,7 @@ export const en: Record<MessageKey, string> = {
   "escoba.count.next": "The next hand is coming…",
   "escoba.won": "Partida to {name}!",
   "gameHome.learnHint": "Short lessons and a practice game with hints.",
-  "gameHome.rulesHint": "The rules the app plays by.",
+  "gameHome.rulesHint": "The controls, examples with pictures and every rule.",
   "canasta.title": "Canasta",
   "canasta.rules": "Rules",
   "canasta.format.parejas": "Parejas",

@@ -23,6 +23,7 @@
   } from "./game";
   import { layoutOf, overlap, type Box } from "./layout";
   import NewGame from "./NewGame.svelte";
+  import { SOLITARIO_GUIDE } from "./guide";
   import rulesEn from "./rules/en.md?raw";
   import rulesEs from "./rules/es.md?raw";
   import { FINISH_MS, SolitarioSession } from "./session.svelte";
@@ -249,7 +250,7 @@
   style="--pace: {pace}"
 >
   <header class="grid grid-cols-[2.5rem_1fr_2.5rem] items-center px-2 py-1.5 text-sm">
-    <TableMenu home="/solitario" {rules} />
+    <TableMenu home="/solitario" guide={SOLITARIO_GUIDE} {rules} />
     <p class="text-center font-semibold tabular-nums" data-testid="status">
       {t("solitario.status", { time: timeText(game.ms), n: game.count })}
     </p>
