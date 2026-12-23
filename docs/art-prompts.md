@@ -254,7 +254,7 @@ One matchbook per game for the hub (`/`). Truco's is painted and sets the style.
 
 1. Attach `assets/hub/truco.jpg` as the style reference and send the style guide with the game's lines.
 2. Save the picture as `assets/hub/<id>.jpg` (or `.png`).
-3. Add the game to `PAINTED` in `frontend/src/lib/hub/painted.ts` and run `cd frontend && pnpm import-art --only hub`. It cuts out the plain background and writes `static/hub/<id>.webp` and `<id>-small.webp`; put the size of the first one in `PAINTED`.
+3. Add the game to `PAINTED` in `frontend/src/lib/hub/painted.ts` and run `cd frontend && pnpm import-art --only hub`. It cuts out the plain background and writes `static/hub/<id>.webp` and `<id>-small.webp`; put the size of the first one in `PAINTED`. A whole matchbook is a `book`; flat 3:2 artwork is a `label`, printed on the drawn box and not cut out (Escoba's).
 
 ### 5.1 Style guide (paste at the top of every prompt)
 

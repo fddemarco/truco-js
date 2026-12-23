@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { GameEntry } from "$lib/games";
   import { LABELS } from "./labels";
+  import { PAINTED } from "./painted";
 
   // A game as a matchbox seen from above: its printed label on the sleeve, the striker along the
   // side, and the tray a little open with as many matches as people can play. Pointing at it (or
@@ -8,6 +9,7 @@
   // around it, with the game's name, is the hub's.
   let { game }: { game: GameEntry } = $props();
 
+  const painted = $derived(PAINTED[game.id]);
   const matches = $derived(Array.from({ length: game.players[1] }, (_, i) => i));
   const gap = $derived(Math.min(20, 104 / game.players[1]));
 </script>
@@ -47,7 +49,19 @@
     {/each}
   </svg>
   <div class="sleeve">
-    <svg class="label" viewBox="0 0 300 200">{@html LABELS[game.id](game.name)}</svg>
+    {#if painted}
+      <img
+        class="label"
+        src="/hub/{game.id}.webp"
+        srcset="/hub/{game.id}-small.webp 480w, /hub/{game.id}.webp {painted.width}w"
+        sizes="(min-width: 640px) 17rem, 45vw"
+        width={painted.width}
+        height={painted.height}
+        alt=""
+      />
+    {:else}
+      <svg class="label" viewBox="0 0 300 200">{@html LABELS[game.id](game.name)}</svg>
+    {/if}
     <div class="striker"></div>
   </div>
 </div>
@@ -69,6 +83,7 @@
   .label {
     display: block;
     width: 100%;
+    height: auto;
     border-radius: 2px 2px 0 0;
     font-family: "Ranchers", "Arial Black", sans-serif;
     user-select: none;

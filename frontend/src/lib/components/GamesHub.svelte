@@ -31,7 +31,7 @@
 </script>
 
 {#snippet entry(game: GameEntry, big: boolean)}
-  {#if PAINTED[game.id]}<Matchbook {game} {big} />{:else}<Matchbox {game} />{/if}
+  {#if PAINTED[game.id]?.shape === "book"}<Matchbook {game} {big} />{:else}<Matchbox {game} />{/if}
   <div class="caption">
     <!-- The name is lettered on the box: here it is for whoever can't see it. -->
     <h3 class="sr-only">{game.name}</h3>

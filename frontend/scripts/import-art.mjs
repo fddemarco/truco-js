@@ -22,7 +22,7 @@
 //   hero and the tiled page background)
 // assets/hub/<game>.(png|jpg)         ->  static/hub/<game>.webp, <game>-small.webp  (optional:
 //   the hub draws a game's box itself until its matchbook is painted). The plain background
-//   around the matchbook is cut out.
+//   around a whole matchbook is cut out.
 // assets/audio/<name>.(ogg|mp3|wav)  ->  static/audio/<name>.ogg  (optional; needs ffmpeg).
 //   Names in AUDIO below. Every sound is cleaned up on the way (see AUDIO): music is trimmed
 //   of silence, faded and normalised to -16 LUFS (two passes); effects are cut to the sound itself,
@@ -133,7 +133,7 @@ const expected = [
     optional: true,
   })),
   // Twice the widest each is shown: the first box of the hub, and the ones in its grid.
-  ...Object.keys(PAINTED).flatMap((g) =>
+  ...Object.entries(PAINTED).flatMap(([g, { shape }]) =>
     [
       ["", 800],
       ["-small", 480],
@@ -141,8 +141,8 @@ const expected = [
       src: `hub/${g}`,
       name: `hub/${g}${suffix}`,
       size: { width },
-      cutout: true,
-      trim: true,
+      cutout: shape === "book",
+      trim: shape === "book",
     })),
   ),
 ];
