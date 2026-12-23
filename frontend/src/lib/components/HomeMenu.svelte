@@ -4,7 +4,7 @@
   import { GAMES } from "$lib/games";
   import BarTable from "$lib/hub/BarTable.svelte";
   import Matchbook from "$lib/hub/Matchbook.svelte";
-  import PlayBox from "$lib/hub/PlayBox.svelte";
+  import PlaySign from "$lib/hub/PlaySign.svelte";
   import { playersText, t } from "$lib/i18n.svelte";
   import { TRUCO } from "$lib/setup/truco.svelte";
   import HomeHeader from "./HomeHeader.svelte";
@@ -42,11 +42,10 @@
     <h1 class="sr-only">{game.name}</h1>
     <div class="book"><Matchbook {game} big /></div>
     <div class="intro">
-      <p class="lead">{t("home.lead")}</p>
       <p>{t("home.tagline")}</p>
       <p class="mt-1 font-bold">{playersText(game.players)}</p>
     </div>
-    <div class="play"><PlayButtons game={TRUCO} choice={PlayBox} /></div>
+    <div class="play"><PlayButtons game={TRUCO} choice={PlaySign} /></div>
     <nav class="more" aria-label={t("nav.menu")}>
       {#each CARDS as card (card.href)}
         <a href={card.href} class="card-link">
@@ -94,7 +93,7 @@
   }
   .intro {
     grid-area: intro;
-    font-size: clamp(0.875rem, 4vw, 1rem);
+    font-size: clamp(1rem, 4.6vw, 1.125rem);
     line-height: 1.45;
   }
   .play {
@@ -126,26 +125,17 @@
     }
     .intro {
       max-width: 34rem;
-      font-size: clamp(1rem, 1.6vw, 1.125rem);
+      align-self: end;
+      font-size: clamp(1.125rem, 1.9vw, 1.5rem);
+    }
+    .play {
+      align-self: start;
     }
     .more {
       grid-template-columns: 1fr 1fr auto;
       gap: clamp(1.25rem, 3.5vw, 2.5rem);
       align-items: center;
       margin-top: 1rem;
-    }
-  }
-
-  .lead {
-    margin-bottom: 0.35em;
-    font-family: "Ranchers", "Arial Black", sans-serif;
-    font-size: clamp(1.4rem, 6.4vw, 1.75rem);
-    line-height: 1.05;
-    text-wrap: balance;
-  }
-  @media (min-width: 900px), (min-width: 640px) and (orientation: landscape) {
-    .lead {
-      font-size: clamp(2rem, 4.4vw, 3.25rem);
     }
   }
 

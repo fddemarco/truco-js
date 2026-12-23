@@ -7,7 +7,7 @@
 
   // The two ways to play any game, on its home: a room for an online game (one tap: it is set
   // as the last table, and changed inside), or on this device. `choice` draws each of them:
-  // truco's home, on the bar's table, has its own (PlayBox).
+  // truco's home, on the bar's table, has its own (PlaySign).
   let {
     game,
     choice: Choice = BigChoice,
