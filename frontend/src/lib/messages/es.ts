@@ -15,9 +15,8 @@ export const es = {
   "bots.name": "Nombre del bot",
   "bots.save": "Guardar bot",
   "bots.delete": "Borrar",
-  "home.quiero": "¡Quiero!",
-  "home.tagline":
-    "Te cantaron truco y no arrugaste. Hay señas, envido y el reglamento Se Pica TSA. Las mentiras las ponés vos.",
+  "home.lead": "Te cantaron truco y no arrugaste.",
+  "home.tagline": "Hay señas, envido y el reglamento Se Pica TSA. Las mentiras las ponés vos.",
   "home.rules": "Reglamento",
   "play.bot": "Bot",
   "play.name": "Nombre",

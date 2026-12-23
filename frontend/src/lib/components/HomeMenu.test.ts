@@ -52,10 +52,9 @@ describe("HomeMenu", () => {
     expect(screen.queryByText("Próximamente")).toBeNull();
   });
 
-  it("is titled Truco, and says the answer its matches spell", () => {
+  it("is titled Truco", () => {
     render(HomeMenu);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Truco");
-    expect(screen.getByText("¡Quiero!")).toBeTruthy();
   });
 
   it("goes back to the games hub", () => {

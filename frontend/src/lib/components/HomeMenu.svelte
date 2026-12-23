@@ -4,7 +4,6 @@
   import { GAMES } from "$lib/games";
   import BarTable from "$lib/hub/BarTable.svelte";
   import Matchbook from "$lib/hub/Matchbook.svelte";
-  import MatchLettering from "$lib/hub/MatchLettering.svelte";
   import PlayBox from "$lib/hub/PlayBox.svelte";
   import { playersText, t } from "$lib/i18n.svelte";
   import { TRUCO } from "$lib/setup/truco.svelte";
@@ -13,7 +12,7 @@
   import PlayButtons from "./PlayButtons.svelte";
 
   // Truco's home (/truco), on the hub's table: its matchbook is the one just picked up there,
-  // it says truco, and the matches beside it answer ¡Quiero!. Then the two ways to play
+  // and says the game's name. Beside it, the two ways to play
   // (PlayButtons), and two cards for what is one level down: the four, the worst of the deck,
   // to start learning, and the ancho de espadas, which ends any argument, for the reglamento.
 
@@ -42,11 +41,8 @@
   <div class="layout">
     <h1 class="sr-only">{game.name}</h1>
     <div class="book"><Matchbook {game} big /></div>
-    <div class="said">
-      <p class="sr-only">{t("home.quiero")}</p>
-      <MatchLettering text={t("home.quiero")} />
-    </div>
     <div class="intro">
+      <p class="lead">{t("home.lead")}</p>
       <p>{t("home.tagline")}</p>
       <p class="mt-1 font-bold">{playersText(game.players)}</p>
     </div>
@@ -79,12 +75,11 @@
     --ink: #f8e6bd;
   }
 
-  /* A phone: the book and what it is beside each other, the answer under both, then the menu. */
+  /* A phone: the book and what it is beside each other, then the menu. */
   .layout {
     display: grid;
     grid-template:
       "book intro" auto
-      "said said" auto
       "play play" auto
       "more more" auto / 44% minmax(0, 1fr);
     gap: 1.25rem 1.1rem;
@@ -96,9 +91,6 @@
   .book {
     grid-area: book;
     transform: rotate(-2.2deg);
-  }
-  .said {
-    grid-area: said;
   }
   .intro {
     grid-area: intro;
@@ -124,7 +116,6 @@
     }
     .layout {
       grid-template:
-        "book said" auto
         "book intro" auto
         "book play" auto
         "more more" auto / minmax(0, min(23rem, 36vw)) minmax(0, 1fr);
@@ -142,6 +133,19 @@
       gap: clamp(1.25rem, 3.5vw, 2.5rem);
       align-items: center;
       margin-top: 1rem;
+    }
+  }
+
+  .lead {
+    margin-bottom: 0.35em;
+    font-family: "Ranchers", "Arial Black", sans-serif;
+    font-size: clamp(1.4rem, 6.4vw, 1.75rem);
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+  @media (min-width: 900px), (min-width: 640px) and (orientation: landscape) {
+    .lead {
+      font-size: clamp(2rem, 4.4vw, 3.25rem);
     }
   }
 

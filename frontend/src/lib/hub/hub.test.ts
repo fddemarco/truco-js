@@ -17,10 +17,6 @@ describe("the hub's title in matches", () => {
     expect(canSpell(lines)).toBe(true);
   });
 
-  it("spells the answer on truco's home, in every language", () => {
-    for (const messages of [es, en]) expect(canSpell(messages["home.quiero"])).toBe(true);
-  });
-
   it("keeps every match inside the drawing, and lays the same ones every time", () => {
     const word = spell(es["hub.titleLines"]);
     expect(word).toEqual(spell(es["hub.titleLines"]));
