@@ -192,13 +192,14 @@ The cup game, generala and batalla naval are drawn in 3D (`frontend/src/lib/stag
 
 ## Looks
 
-The card games have two looks, chosen in Ajustes > Estilo or at a card table: classic (wood and felt, the default, everything else in this guide) and arcade (moving paint, slate panels, chunky buttons, pixel lettering). Arcade changes how things look, never where they are or what they do.
+The card games have two looks, chosen in Ajustes > Estilo or at a card table: classic (wood and felt, the default, everything else in this guide) and arcade (moving paint, slate panels, chunky buttons, sturdy lettering). Arcade changes how things look, never where they are or what they do.
 
 - **All of it is in one stylesheet** (`frontend/src/lib/look/arcade.css`), under `:root[data-look="arcade"]`. A component never asks which look is on. Where it names a colour of its own, it names it as a variable with the classic one as the default (`var(--panel-dark, #1c1209)`).
 - **It dresses the card games only:** their homes, setup, lessons, rules, rooms and tables. Each has its own three-colour paint, dark enough for white text on all of it (`paint.test.ts`).
 - **The paint moves, on purpose.** It breaks the rule that the floor is static and quiet, because a living table is what this look is for. In exchange it is slow, in large pixels and few flat tones, darker where the cards go, drawn small at 12 frames a second, stopped while the page is hidden, and still with reduced motion.
 - **A card's picture moves, its button doesn't.** Cards in the hand float, wobble under the pointer and land with a bounce, inside a button that stays where it is.
 - **The colours keep their meaning:** teams, envido, truco, quiero and no quiero are the same families as below, as flat inks. Long reading (the reglamentos) keeps a plain letter.
+- **Its letter is read at a glance.** Rubik: sturdy, with soft corners, and every number clear when small. No pixel fonts: the first one (Jersey 10) was hard to read.
 
 ## Day and night
 
@@ -214,7 +215,8 @@ Night follows the device until the player chooses with the button in the homes' 
 - **The title is the app's name,** Ignitro, in matches (`APP_NAME`, `lib/app.ts`), and the logo is the same matches made small. What the table shouts (¡Falta uno!) goes under it. Truco names only the game.
 - **The matches in sight are the players it takes at most,** in the box's tray or standing behind the matchbook's cover, and the caption says it in words.
 - **What is written on the table stands out from it.** By day the wood is pale, so the title's matches and the text are dark; by night the wood is near-black and both are pale: at least 4.5 to 1, over the sun's stripes and the grain too. Pale matches on the pale wood were lost, and a painted teal table (tried in #119) lost the bar. A name on a label has an ink line around it.
-- **By night the title is the lamp:** its matches light up, and the boxes further away get darker, never so dark that a name can't be read. The one pointed at is held to the light.
+- **By night the title is the lamp:** its matches light up and the wood gets darker away from them. The boxes don't: every game is as bright as truco, or the far ones look switched off.
+- **A home scrolls the whole window.** On the hub the header is only its buttons (language, night, profile), which stay in place while the table scrolls under them. Never an empty strip of table: it cut the boxes in mid-air.
 - **The bar talks.** Titles and the lines under them are said by someone at the table, about that game: its bluff, its bad luck, its arguments. A line that would fit any other games site ("choose a game", "fun for everyone") is rewritten. Buttons, settings and rules stay plain, so what a thing does is never a riddle.
 - **Nothing moves by itself** but the flames, a few drawings a second and still with reduced motion.
 

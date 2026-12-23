@@ -58,12 +58,16 @@
 <div class="hub relative mx-auto max-w-6xl">
   <div class="dark" aria-hidden="true"></div>
 
-  <div class="relative z-20 h-18">
+  <!-- The header: its buttons stay in place over the table, which scrolls under them. Between them
+       it is nothing, neither painted nor in the way of a tap. -->
+  <header
+    class="pointer-events-none sticky top-[env(safe-area-inset-top)] z-20 -mt-3 h-18 *:pointer-events-auto"
+  >
     <ScreenButton
       class="absolute top-4 left-0 z-10 rounded-full bg-slate-950/45 p-2.5 text-white backdrop-blur hover:bg-slate-950/65"
     />
-    <div class="absolute inset-y-0 -right-4 left-0"><HomeCorner /></div>
-  </div>
+    <div class="absolute top-0 -right-4 left-0 h-0"><HomeCorner /></div>
+  </header>
 
   <section class="grid items-center gap-x-10 gap-y-6 sm:grid-cols-2 sm:pb-2">
     <div class="relative z-10">
@@ -149,8 +153,10 @@
     );
   }
 
+  /* Over the night's dark: every box is as bright as the first, wherever it is on the table. */
   .box {
     position: relative;
+    z-index: 1;
     display: block;
     border-radius: 4px;
     outline-offset: 6px;
@@ -159,8 +165,6 @@
     outline: 3px solid var(--ink);
   }
   .caption {
-    position: relative;
-    z-index: 2;
     padding: 0.7rem 8% 0 0.1rem;
   }
   /* A matchbook is taller than a box: the first one leaves room for the games below. */
@@ -207,7 +211,7 @@
   .dark {
     position: absolute;
     inset: 0 calc(50% - 50vw);
-    z-index: 1;
+    z-index: 0;
     pointer-events: none;
     mask-image: linear-gradient(transparent, #000 8rem);
     opacity: 0;
@@ -221,10 +225,6 @@
   }
   :global(:root[data-theme="night"]) .dark {
     opacity: 1;
-  }
-  /* The box in the hand is held to the light. */
-  .box:is(:hover, :focus-visible) {
-    z-index: 3;
   }
   @media (prefers-reduced-motion: reduce) {
     .dark {

@@ -195,8 +195,11 @@ def test_bots_answer_right_away(client):
     v = client.post(
         f"/api/games/{game}/act", headers=h(token), json={"action": {"kind": "truco"}}
     ).json()
-    answered = [e for e in v["events"] if e["kind"] in ("quiero", "no_quiero")]
-    assert answered and answered[-1]["seat"] % 2 == 1
+    # The answer to this truco: in pica-pica the bots may go on to the next duelo and sing there.
+    events = v["events"]
+    mine = max(i for i, e in enumerate(events) if e["kind"] == "truco" and e["seat"] == 0)
+    answered = [e for e in events[mine:] if e["kind"] in ("quiero", "no_quiero")]
+    assert answered and answered[0]["seat"] % 2 == 1
 
 
 def test_bots_play_a_known_preset(client):

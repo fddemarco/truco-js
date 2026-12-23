@@ -657,7 +657,7 @@ export const en: Record<MessageKey, string> = {
   "look.classic": "Classic",
   "look.classicHint": "Wood and green felt.",
   "look.arcade": "Arcade",
-  "look.arcadeHint": "Moving paint, pixel lettering and lively cards.",
+  "look.arcadeHint": "Moving paint, bold lettering and lively cards.",
   "look.note":
     "Changes every card game on this device: its menus, its lessons and its tables. Each game has its own colours.",
   "settings.cards": "Cards on the table",
