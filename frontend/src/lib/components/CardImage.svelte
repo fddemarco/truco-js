@@ -37,9 +37,12 @@
     {#if fallback}{@render fallback()}{:else}{alt}{/if}
   </div>
 {:else}
+  <!-- Drawn together with what moves it (decoding="sync"): a played card is a new element, and
+       an image decoded on the side leaves its first frames blank. -->
   <img
     {src}
     {alt}
+    decoding="sync"
     width="200"
     height="300"
     draggable="false"

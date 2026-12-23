@@ -3,6 +3,7 @@ paths:
   - "frontend/src/lib/local/**"
   - "backend/app/games/local.py"
   - "frontend/src/service-worker.ts"
+  - "frontend/src/lib/precache.ts"
   - "frontend/scripts/pyodide.mjs"
 ---
 
@@ -10,7 +11,7 @@ paths:
 
 - **Offline games** (`frontend/src/lib/local/`, `backend/app/games/local.py`): a game where every human plays on this device (one human against bots, or local multiplayer) runs in the browser, with the backend's own Python game code in Pyodide (a Web Worker), so it needs no network once the page has loaded.
   Its id starts with `local.`; the API client sends its requests to the worker, which answers with the same JSON as the server, so the table, polling and client-side bots are unchanged.
-  The game is kept in localStorage after every move. A service worker (`frontend/src/service-worker.ts`) caches the app, the art and Pyodide.
+  The game is kept in localStorage after every move. A service worker (`frontend/src/service-worker.ts`) caches the app, the art and Pyodide, a few files at a time and copying the unchanged ones from the last deploy (`frontend/src/lib/precache.ts`, docs/adr/2026-12-23-a-new-version-installs-quietly.md).
   `pnpm pyodide` (run by `pnpm dev` and `pnpm build`) puts Pyodide and the pydantic wheels the backend locks in `uv.lock` in `frontend/static/pyodide/` (gitignored).
   The Python code shipped to the browser must not import FastAPI, SQLModel or the database (`tests/test_local.py` checks it).
   Online games still go through the server.

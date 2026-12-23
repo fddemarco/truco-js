@@ -5,6 +5,7 @@
   import { TrucoSession } from "$lib/gameSession.svelte";
   import { play } from "$lib/audio.svelte";
   import { preloadAvatars } from "$lib/avatar/preload";
+  import { preloadDeck } from "$lib/cardPreload";
   import ChampionHint from "$lib/components/tutorial/ChampionHint.svelte";
   import ChampionWhisper from "$lib/components/tutorial/ChampionWhisper.svelte";
   import { CHAMPION } from "$lib/bots/roster";
@@ -22,6 +23,7 @@
   const game = new TrucoSession(gameId, () => goto("/", { replaceState: true }));
   // svelte-ignore state_referenced_locally
   game.onTurned = onRoom ?? null;
+  onMount(() => preloadDeck("spanish"));
   onMount(() => game.start());
 
   // Assisted mode: the champion suggests this seat's move on its turn, as the tutorial's coach

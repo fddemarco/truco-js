@@ -5,6 +5,7 @@
   import { play as playSound } from "$lib/audio.svelte";
   import { SUITS, suitSrc } from "$lib/cards";
   import Icon from "$lib/components/Icon.svelte";
+  import { preloadDeck } from "$lib/cardPreload";
   import PlayingCard from "$lib/components/PlayingCard.svelte";
   import ScreenButton from "$lib/components/ScreenButton.svelte";
   import { i18n, t } from "$lib/i18n.svelte";
@@ -47,6 +48,7 @@
   const cards = $derived(Array.from({ length: deck }, (_, card) => card));
 
   // --- the time ---------------------------------------------------------------------------
+  onMount(() => preloadDeck("spanish"));
   onMount(() => {
     let last = performance.now();
     const every = setInterval(() => {
