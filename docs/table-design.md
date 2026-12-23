@@ -192,13 +192,14 @@ The cup game, generala and batalla naval are drawn in 3D (`frontend/src/lib/stag
 
 ## Looks
 
-The card games have two looks, chosen in Ajustes > Estilo or at a card table: classic (wood and felt, the default, everything else in this guide) and arcade (moving paint, slate panels, chunky buttons, pixel lettering). Arcade changes how things look, never where they are or what they do.
+The card games have two looks, chosen in Ajustes > Estilo or at a card table: classic (wood and felt, the default, everything else in this guide) and arcade (moving paint, slate panels, chunky buttons, sturdy lettering). Arcade changes how things look, never where they are or what they do.
 
 - **All of it is in one stylesheet** (`frontend/src/lib/look/arcade.css`), under `:root[data-look="arcade"]`. A component never asks which look is on. Where it names a colour of its own, it names it as a variable with the classic one as the default (`var(--panel-dark, #1c1209)`).
 - **It dresses the card games only:** their homes, setup, lessons, rules, rooms and tables. Each has its own three-colour paint, dark enough for white text on all of it (`paint.test.ts`).
 - **The paint moves, on purpose.** It breaks the rule that the floor is static and quiet, because a living table is what this look is for. In exchange it is slow, in large pixels and few flat tones, darker where the cards go, drawn small at 12 frames a second, stopped while the page is hidden, and still with reduced motion.
 - **A card's picture moves, its button doesn't.** Cards in the hand float, wobble under the pointer and land with a bounce, inside a button that stays where it is.
 - **The colours keep their meaning:** teams, envido, truco, quiero and no quiero are the same families as below, as flat inks. Long reading (the reglamentos) keeps a plain letter.
+- **Its letter is read at a glance.** Rubik: sturdy, with soft corners, and every number clear when small. No pixel fonts: the first one (Jersey 10) was hard to read.
 
 ## Day and night
 

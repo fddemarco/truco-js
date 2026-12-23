@@ -8,15 +8,14 @@
  */
 
 /*
- * Jersey 10 (Sarah Cadigan-Fried, SIL Open Font License): a narrow pixel letter where every
- * number and capital stays apart. It is drawn small for its size, so it is enlarged here and the
- * app's own sizes hold. The browser only fetches it where the look is on.
+ * Rubik (SIL Open Font License): a sturdy letter with soft corners, clear when small, in every
+ * weight the app uses. The browser only fetches it where the look is on.
  */
 @font-face {
-  font-family: "Jersey 10";
-  src: url("@fontsource/jersey-10/files/jersey-10-latin-400-normal.woff2") format("woff2");
+  font-family: "Rubik";
+  src: url("@fontsource-variable/rubik/files/rubik-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 900;
   font-display: swap;
-  size-adjust: 135%;
 }
 
 :root[data-look="arcade"] {
@@ -24,11 +23,12 @@
   --slate-deep: #1f2a31;
   --slate-lit: #3d4f5a;
   --edge: #8fa3ad;
-  --font-sans: "Jersey 10", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Rubik", ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-sans);
   --default-font-family: var(--font-sans);
-  /* It has one weight: the browser's made-up bold would smear the pixels. */
-  font-synthesis: none;
+  /* Heavier than bold, Rubik's small zeros close up and its lines get long. */
+  --font-weight-extrabold: 700;
+  --font-weight-black: 700;
   --button: #5b6f7b;
   /* The dark wood some screens name for themselves. */
   --panel-solid: var(--slate);
@@ -74,7 +74,7 @@
   background: var(--slate-deep);
   font-family: var(--font-sans);
 }
-/* Long reading keeps a plain letter: the pixels are for the game. */
+/* Long reading keeps the device's own letter. */
 :root[data-look="arcade"] :is(.prose, .katex-display) {
   font-family: ui-sans-serif, system-ui, sans-serif;
 }

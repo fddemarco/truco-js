@@ -1,6 +1,6 @@
 /**
  * The card games' look: the classic one (wood and felt) or arcade (moving paint, slate panels,
- * chunky buttons and pixel lettering, `arcade.css`). It is the player's choice, kept in the
+ * chunky buttons and sturdy lettering, `arcade.css`). It is the player's choice, kept in the
  * profile, and it dresses only the card games: their homes, setup, lessons, rules, rooms and
  * tables. The hub, the settings and the other games keep their own.
  *

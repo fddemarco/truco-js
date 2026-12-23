@@ -656,7 +656,7 @@ export const es = {
   "look.classic": "Clásico",
   "look.classicHint": "Madera y paño verde.",
   "look.arcade": "Arcade",
-  "look.arcadeHint": "Pintura en movimiento, letras de píxel y cartas con vida.",
+  "look.arcadeHint": "Pintura en movimiento, letras gorditas y cartas con vida.",
   "look.note":
     "Cambia todos los juegos de cartas en este dispositivo: sus menús, sus lecciones y sus mesas. Cada juego tiene sus colores.",
   "settings.cards": "Cartas en la mesa",
