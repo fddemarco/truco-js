@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { AT_ONCE, cacheKey, fill, type Files } from "./precache";
+import { AT_ONCE, cacheKey, fill, isHashedEngine, type Files } from "./precache";
 
 function files(start: Record<string, string> = {}) {
   const held = new Map(Object.entries(start));
@@ -19,7 +19,7 @@ describe("filling a deploy's cache", () => {
     const urls = ["/_app/a.js", "/_app/b.js", "/cards/1.webp"];
     await fill({ cache, old: [old.cache], urls, optional: [], immutable, fetch });
 
-    expect(fetch.mock.calls.flat().sort()).toEqual(["/_app/b.js", "/cards/1.webp"]);
+    expect(fetch.mock.calls.map(([url]) => url).sort()).toEqual(["/_app/b.js", "/cards/1.webp"]);
     expect(Object.fromEntries(held)).toEqual({
       "/_app/a.js": "a",
       "/_app/b.js": "new /_app/b.js",
@@ -53,6 +53,21 @@ describe("filling a deploy's cache", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
+  it("tries a file once more, past the browser's cache, when its download breaks", async () => {
+    const broken = () =>
+      new Response(new ReadableStream({ start: (c) => c.error(new Error("cache write")) }));
+    const fetch = vi.fn(async (_url: string, again: boolean) =>
+      again ? new Response("whole") : broken(),
+    );
+    const { held, cache } = files();
+    await fill({ cache, old: [], urls: ["/big"], optional: [], immutable, fetch });
+    expect(held.get("/big")).toBe("whole");
+    expect(fetch.mock.calls).toEqual([
+      ["/big", false],
+      ["/big", true],
+    ]);
+  });
+
   it("fails if a file is missing", async () => {
     const fetch = async () => new Response("", { status: 404 });
     const { cache } = files();
@@ -65,4 +80,9 @@ describe("filling a deploy's cache", () => {
 it("keys a file by its path, without the art's version", () => {
   expect(cacheKey("https://x.app/cards/4-copa.webp?v=abc")).toBe("/cards/4-copa.webp");
   expect(cacheKey("/")).toBe("/");
+});
+
+it("knows the engine's files by the folder that names their contents", () => {
+  expect(isHashedEngine("/pyodide/bc80da909cc9/snapshot.bin")).toBe(true);
+  expect(isHashedEngine("/pyodide/engine.json")).toBe(false);
 });
