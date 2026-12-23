@@ -32,6 +32,7 @@ La app es el juez: tira los dados, muestra a dónde puede ir cada ficha y no dej
 1. Una ficha sola en una casilla está descubierta. Si una ficha del rival cae ahí, la come y la ficha comida va a la barra (Galore).
 2. El que tiene fichas en la barra tiene que entrarlas antes de mover cualquier otra (Galore).
 3. Una ficha entra por la casa del rival, en la casilla que dice el dado: con un 4, en la 21 propia, que es la 4 del rival. No entra si esa casilla está cerrada (Galore).
+4. Si las seis casillas de la casa del rival están cerradas, ningún dado sirve para entrar, y el que tiene una ficha en la barra pierde el turno sin tirar (práctica común).
 
 ## B5. Sacar fichas
 

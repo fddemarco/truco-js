@@ -24,6 +24,8 @@ from app.backgammon.board import (
     after,
     hits,
     legal,
+    plays,
+    shut_out,
     to_play,
     without,
 )
@@ -149,10 +151,18 @@ class Partida:
 
     @property
     def stuck(self) -> bool:
-        """Whoever has just rolled can't move (B3.7)."""
-        if self.phase != Phase.MOVER or self.to_act is None:
+        """Whoever's turn it is can only pass: what they rolled moves nothing (B3.7), or
+        nothing they could roll would (B4.4)."""
+        if self.to_act is None or self.phase == Phase.RESPONDER:
             return False
-        return not legal(self.position(self.to_act), to_play(self.dice))
+        at = self.position(self.to_act)
+        if self.phase == Phase.TIRAR:
+            return shut_out(at)
+        return not legal(at, to_play(self.dice))
+
+    def ways(self, seat: int) -> dict[Position, tuple[Move, ...]]:
+        """Every board the roll can leave, each with one way of getting there."""
+        return plays(self.position(seat), to_play(self.dice))
 
     def may_double(self, seat: int) -> bool:
         return (
@@ -193,10 +203,10 @@ class Partida:
             self._next(seat)
 
     def pass_turn(self, seat: int) -> None:
-        self._turn_of(seat, Phase.MOVER)
+        self._turn_of(seat, self.phase)
         if not self.stuck:
             raise BackgammonError("there is a move to make")  # (B3.5)
-        self.events.append(Event("pasar", seat, self.dice))
+        self.events.append(Event("pasar", seat))
         self._next(seat)
 
     # --- the cube ---------------------------------------------------------------------------
@@ -258,7 +268,9 @@ class Partido:
 
     @property
     def winner(self) -> int | None:
-        return next((s for s, points in enumerate(self.score) if points >= self.config.target), None)
+        return next(
+            (s for s, points in enumerate(self.score) if points >= self.config.target), None
+        )
 
     @property
     def finished(self) -> bool:
@@ -282,9 +294,7 @@ class Partido:
         """The cube is `seat`'s to turn, and it would win them something (B8.7)."""
         partida = self.partida
         return (
-            partida is not None
-            and partida.may_double(seat)
-            and partida.cube < self.missing(seat)
+            partida is not None and partida.may_double(seat) and partida.cube < self.missing(seat)
         )
 
     def double(self, seat: int) -> None:

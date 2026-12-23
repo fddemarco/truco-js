@@ -8,7 +8,7 @@ nothing more than a partida to a player who needs one point (B7.2). Rules cited 
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from functools import lru_cache
+from functools import cache, lru_cache
 from math import exp
 from operator import add, mul
 from typing import NamedTuple
@@ -78,7 +78,7 @@ class Stakes:
         )
 
 
-@lru_cache(maxsize=None)
+@cache
 def partido(mine: int, theirs: int) -> float:
     """The chance of winning a partido when I need `mine` points and the rival `theirs`,
     between two who play as well."""
@@ -122,7 +122,7 @@ def _inputs(point: int, count: int) -> dict[int, float]:
     return seen
 
 
-@lru_cache(maxsize=None)
+@cache
 def _pull(rival: bool, point: int, count: int) -> tuple[float, ...]:
     """What those checkers add to each hidden unit."""
     total = (0.0,) * HIDDEN
@@ -147,10 +147,7 @@ def think(at: Position) -> Chances:
     pulls = map(add, map(add, _half(False, at.mine), _half(True, at.theirs)), _BIAS)
     hidden = list(map(_squash, pulls))
     return Chances(
-        *(
-            _squash(sum(map(mul, row, hidden)) + last)
-            for row, last in zip(_OUT, _LAST, strict=True)
-        )
+        *(_squash(sum(map(mul, row, hidden)) + last) for row, last in zip(_OUT, _LAST, strict=True))
     )
 
 

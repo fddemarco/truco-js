@@ -95,6 +95,11 @@ def hits(at: Position, move: Move) -> bool:
     return move.end > OFF and at.theirs[BAR - move.end] == 1
 
 
+def shut_out(at: Position) -> bool:
+    """A checker on the bar, and every point of the rival's home held by them: no die enters."""
+    return bool(at.mine[BAR]) and all(at.theirs[point] >= 2 for point in range(1, HOME + 1))
+
+
 def to_play(dice: Sequence[int]) -> tuple[int, ...]:
     """The moves a roll gives: one per die, four with a double (B3.4)."""
     a, b = dice
@@ -147,8 +152,7 @@ def plays(at: Position, dice: Sequence[int]) -> dict[Position, tuple[Move, ...]]
     """Every board a roll can leave, each with one way of getting there."""
     done: dict[Position, tuple[Move, ...]] = {}
     longest = 0
-    orders = [dice] if len(set(dice)) == 1 else [tuple(dice), tuple(reversed(dice))]
-    for order in sorted(orders, reverse=True):  # the higher die first
+    for order in sorted({tuple(dice), tuple(reversed(dice))}, reverse=True):  # the higher first
         reached: dict[Position, tuple[Move, ...]] = {at: ()}
         for die in order:
             further = {

@@ -52,7 +52,7 @@ def choose_moves(
     """The bot's whole turn, once it has rolled something it can play."""
     partida = partido.partida
     assert partida is not None
-    found = plays(partida.position(seat), to_play(partida.dice))
+    found = partida.ways(seat)
     if len(found) == 1:
         return next(iter(found.values()))
     if level == BackgammonLevel.DIFICIL:
