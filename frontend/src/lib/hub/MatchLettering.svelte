@@ -63,29 +63,41 @@
 </svg>
 
 <style>
+  /* By day the matches are dark, to stand out from the pale wood; by night they are pale
+     against the dark, with the fire on them. */
   svg {
+    --stick: #4a200c;
+    --grain: #8a4a20;
+    --head: #c01f10;
+    --rim: #4a0d06;
     display: block;
     width: 100%;
     height: auto;
     overflow: visible;
   }
+  :global(:root[data-theme="night"]) svg {
+    --stick: #ffe9b8;
+    --grain: #c99a55;
+    --head: #e8402a;
+    --rim: #7c170c;
+  }
   .shadow {
-    stroke: rgb(4 14 18 / 0.55);
+    stroke: rgb(40 18 4 / 0.38);
     stroke-width: 0.15;
     stroke-linecap: round;
   }
   .stick {
-    stroke: #ffe9b8;
-    stroke-width: 0.14;
+    stroke: var(--stick);
+    stroke-width: 0.17;
   }
   .grain {
-    stroke: #c99a55;
+    stroke: var(--grain);
     stroke-width: 0.035;
     transform: translate(0.03px, 0.03px);
   }
   .head {
-    fill: #e8402a;
-    stroke: #7c170c;
+    fill: var(--head);
+    stroke: var(--rim);
     stroke-width: 0.025;
   }
   .fire {
