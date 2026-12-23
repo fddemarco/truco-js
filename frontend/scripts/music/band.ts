@@ -67,6 +67,7 @@ export const INSTRUMENTS = voices({
   ocarina: { program: 79, kind: "sung" },
   warmPad: { program: 89, kind: "reeds" },
   steelDrums: { program: 114, kind: "struck" },
+  sitar: { program: 104, kind: "struck" },
   banjo: { program: 105, kind: "struck", strum: 0.01 },
   koto: { program: 107, kind: "struck", strum: 0.03 },
   kalimba: { program: 108, kind: "struck" },
