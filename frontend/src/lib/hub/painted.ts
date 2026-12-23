@@ -11,8 +11,6 @@ export interface Painted {
   shape: "book" | "label";
   width: number;
   height: number;
-  /** The part of the source to keep, when the painting leaves too much air around it. */
-  crop?: { left: number; top: number; width: number; height: number };
 }
 
 export const PAINTED: Partial<Record<GameId, Painted>> = {
@@ -20,11 +18,6 @@ export const PAINTED: Partial<Record<GameId, Painted>> = {
   escoba: { shape: "label", width: 800, height: 533 },
   chinchon: { shape: "label", width: 800, height: 533 },
   casita: { shape: "label", width: 800, height: 533 },
-  poker: {
-    shape: "label",
-    width: 800,
-    height: 533,
-    crop: { left: 172, top: 180, width: 900, height: 600 },
-  },
+  poker: { shape: "label", width: 800, height: 533 },
   mahjong: { shape: "label", width: 800, height: 533 },
 };

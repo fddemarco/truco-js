@@ -133,7 +133,7 @@ const expected = [
     optional: true,
   })),
   // Twice the widest each is shown: the first box of the hub, and the ones in its grid.
-  ...Object.entries(PAINTED).flatMap(([g, { shape, crop }]) =>
+  ...Object.entries(PAINTED).flatMap(([g, { shape }]) =>
     [
       ["", 800],
       ["-small", 480],
@@ -143,7 +143,6 @@ const expected = [
       size: { width },
       cutout: shape === "book",
       trim: shape === "book",
-      crop: crop && { [`hub/${g}`]: crop },
     })),
   ),
 ];
@@ -304,7 +303,7 @@ for (const { name, path, from, size, trim, crop, opaque, cutout } of found) {
   if (trim) img = sharp(await img.trim({ threshold: 10 }).toBuffer());
   img = img.resize({ ...size, background: { r: 0, g: 0, b: 0, alpha: 0 } });
   // A cropped raster card gets the rounded corners an SVG card draws itself.
-  if (box && size === CARD) {
+  if (box) {
     img = sharp(await img.toBuffer()).composite([{ input: roundMask(size), blend: "dest-in" }]);
   }
   const out = join(STATIC, `${name}.webp`);
