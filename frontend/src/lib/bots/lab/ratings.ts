@@ -58,11 +58,13 @@ export function roster(): BotSpec[] {
     "rl-maniac2-mem",
     "rl-derecho-2-clutch",
     "rl-faltero-clutch",
+    "deep-64-gru",
+    "deep-32-long",
   ].map((n) => {
     if (["maniac", "pasivo", "scorekeeper", "mirror"].includes(n)) return { family: n, name: n };
     return { ...resolve(n), name: n };
   });
-  const levels = [0.1, 0.25, 0.5].map((e) => noisy("rl-faltero-clutch", e));
+  const levels = [0.1, 0.25, 0.5].map((e) => noisy("deep-32-long", e));
   return [...named, ...levels];
 }
 

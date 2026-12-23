@@ -14,25 +14,25 @@ export type Label = { es: string; en: string };
 /** Which rated bots the table offers, with a label and the marker it wears (its picture). */
 export const PICKS: { key: string; marker: Marker; label: Label; level?: Label }[] = [
   {
-    key: "rl-faltero-clutch",
+    key: "deep-32-long",
     marker: "corona",
     label: { es: "Campeón", en: "Champion" },
     level: { es: "experto", en: "expert" },
   },
   {
-    key: "rl-faltero-clutch~10",
+    key: "deep-32-long~10",
     marker: "corona",
     label: { es: "Campeón", en: "Champion" },
     level: { es: "difícil", en: "hard" },
   },
   {
-    key: "rl-faltero-clutch~25",
+    key: "deep-32-long~25",
     marker: "corona",
     label: { es: "Campeón", en: "Champion" },
     level: { es: "medio", en: "medium" },
   },
   {
-    key: "rl-faltero-clutch~50",
+    key: "deep-32-long~50",
     marker: "corona",
     label: { es: "Campeón", en: "Champion" },
     level: { es: "fácil", en: "easy" },
@@ -64,10 +64,17 @@ type Entry = { elo: number; tier: Tier; spec: BotSpec };
 
 const ENTRIES = data as Record<string, Entry>;
 
+/** A noise level names the bot it is a level of (`of`), whose weights are in the file once. */
+function whole(spec: BotSpec): BotSpec {
+  const { of, ...params } = spec.params ?? {};
+  if (of === undefined) return spec;
+  return { ...spec, params: { ...params, base: JSON.stringify(ENTRIES[String(of)].spec) } };
+}
+
 /** The offered bots that have a rating, strongest first. */
 export const ROSTER: RatedBot[] = PICKS.flatMap((p) => {
   const e = ENTRIES[p.key];
-  return e ? [{ ...p, ...e }] : [];
+  return e ? [{ ...p, ...e, spec: whole(e.spec) }] : [];
 }).sort((a, b) => b.elo - a.elo);
 
 /** The champion: the strongest rated bot, whose moves assisted mode suggests. */
@@ -76,14 +83,18 @@ export const CHAMPION: RatedBot = ROSTER[0];
 /** Former champions' keys, each to the bot that took its place at the table, so a game a
  * browser hosted against one keeps playing after a promotion. */
 const RETIRED: Record<string, string> = {
-  "rl-derecho-2-clutch": "rl-faltero-clutch",
-  "rl-derecho-2-clutch~10": "rl-faltero-clutch~10",
-  "rl-derecho-2-clutch~25": "rl-faltero-clutch~25",
-  "rl-derecho-2-clutch~50": "rl-faltero-clutch~50",
-  "rl-maniac2-mem": "rl-faltero-clutch",
-  "rl-maniac2-mem~10": "rl-faltero-clutch~10",
-  "rl-maniac2-mem~25": "rl-faltero-clutch~25",
-  "rl-maniac2-mem~50": "rl-faltero-clutch~50",
+  "rl-faltero-clutch": "deep-32-long",
+  "rl-faltero-clutch~10": "deep-32-long~10",
+  "rl-faltero-clutch~25": "deep-32-long~25",
+  "rl-faltero-clutch~50": "deep-32-long~50",
+  "rl-derecho-2-clutch": "deep-32-long",
+  "rl-derecho-2-clutch~10": "deep-32-long~10",
+  "rl-derecho-2-clutch~25": "deep-32-long~25",
+  "rl-derecho-2-clutch~50": "deep-32-long~50",
+  "rl-maniac2-mem": "deep-32-long",
+  "rl-maniac2-mem~10": "deep-32-long~10",
+  "rl-maniac2-mem~25": "deep-32-long~25",
+  "rl-maniac2-mem~50": "deep-32-long~50",
 };
 
 /** The rated bot a seat's `client_bot` names, a retired champion's key included. */

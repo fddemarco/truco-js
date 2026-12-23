@@ -22,11 +22,11 @@ Each says what it changes, why we expect it to help, and how we'd see it.
 - [ ] P3 Let two tables versions live side by side (a path per bot instead of one global TABLES2) so table builds can be compared head to head.
 - [x] P1 (notes 0015-0020) Self-play RL (Franco): an actor-critic net over the cantos, league of snapshots + pool, gated eval per iteration. 8M manos (6 minutes) take it from 41% to ~83% over the pool; it beats odds2-pool-1 head to head (66%) but trails it over the pool by ~3.5%.
 - [x] P1 (notes 0021, 0022: whole partidos promoted, +0.6% over odds2-pool-1; the memory added nothing against the pool) RL with partido memory: train on whole partidos and give the net running counts of what this rival did in earlier manos (truco sung, folds, bluffs shown at showdown), so it learns the rival instead of a fixed mix; the tables stay pure statistics (Franco).
-- [ ] P2 RL over the card play too (macro 0 today is the smart rule): add the three cards as actions.
+- [x] P2 (notes 0098, 0099: about 4% over the pool) RL over the card play too (macro 0 today is the smart rule): add the three cards as actions.
 - [ ] P2 RL eval gate on a rotating seed, and a fresh-seed check before keeping a snapshot: the best-of-N gate result overstates the policy by 2-3% (note 0018).
 - [ ] P2 Rival memory against bots that change style mid-partido (a pool bot that switches presets every few manos): the case where note 0021's memory should pay.
 - [ ] P2 Gate RL iterations on `--metric start` too: the bot plays every score, and the start metric separates bots with tighter intervals.
-- [ ] P2 Card play by the net (today the smart rule plays the card): caller is now the weakest matchup (-5.0%, note 0022).
+- [x] P2 (note 0098: caller +12%) Card play by the net (today the smart rule plays the card): caller is now the weakest matchup (-5.0%, note 0022).
 - [x] P1 (notes 0023-0025: rl-maniac2-mem promoted, 90.7% against maniac) Train against maniac: every lab bot leaks to it (odds2-pool-1 wins only 54% where Elo predicts 89%, ratings.md). Add maniac to the RL training pool and the default eval pool.
 - [ ] P2 Difficulty levels for players from the Elo ladder: the champion at noise 0.5 / 0.25 / 0.1 / 0 sits at about 1165 / 1313 / 1450 / 1584.
 - [x] P2 (note 0026: prioritized opponents, smart-tuned-1 +7.1%) Win back smart-tuned-1 (-4.7% for rl-maniac2-mem, note 0025) without losing maniac: weight the training pool by each bot's current loss rate (prioritized opponents).
@@ -63,9 +63,13 @@ Each says what it changes, why we expect it to help, and how we'd see it.
 - [ ] P2 Turn the training wins into a check: replay every `training_game` partido with the champion in the bot's seat and count the decisions it would now take differently (a regression set from real people).
 - [-] P1 (note 0085: +0.0% +/- 0.4) Reward every mano with its change in the chance of the partido (`--credit`). Notes 0076-0081 trained on wrong chances.
 - [x] P1 (notes 0086-0095) Reward each decision by what it is worth: replay it with every legal move on the same cards (`--replay`), priced against the actual rival (`--versus`).
-- [ ] P1 Give the net the rival's last few manos, whose order the totals lose (`--recent`): fold first and raise later is a trap, the reverse isn't. Note 0083 trained on wrong chances.
+- [-] P1 (notes 0101, 0102, 0109: a learned memory of every mano didn't help against new rivals) Give the net the rival's last few manos, whose order the totals lose (`--recent`): fold first and raise later is a trap, the reverse isn't. Note 0083 trained on wrong chances.
 - [ ] P2 Random scores before every mano (`--situations`) and starts at a random point of the mano (`--scramble`): notes 0078 and 0082 trained on wrong chances.
 - [x] P1 Rule bots with people's habits (`caracter.ts`: remador, codicioso, zorro): more risk when losing near the end, raises with strong hands, traps and bluffs.
 - [x] P1 (`pnpm lab improve`) A self-improving loop: find the costliest decisions of the champion, train on them, evaluate on fresh deals, measure exploitability, promote only on both.
 - [ ] P1 Win back what note 0095 lost against the rule bots (envidioso -7.4%, caller -7.2%, sheriff -4.7%, remador -3.0%) without reopening the falta hole: the pool's prioritized draw (`--pfsp 3`) gives most partidos to the hunters.
-- [ ] P1 A bigger net (`--hidden 64`) for the loop: with 32 hidden units, note 0096 closed the hunters' holes by getting worse against most other rivals, and opened a new one.
+- [-] P1 (notes 0103-0105: what the net sees and chooses mattered, not its size) A bigger net (`--hidden 64`) for the loop: with 32 hidden units, note 0096 closed the hunters' holes by getting worse against most other rivals, and opened a new one.
+- [ ] P1 Train on rivals that differ every partido (the pool's bots with their thresholds jittered, past snapshots), so a net with memory learns to read a style instead of recognizing the pool: deep-64-gru led on the pool and trailed on new rivals (note 0110).
+- [ ] P1 Mix the two ways to learn: a policy with a value head on every move (`--learn value` did best on the held-out bots for its training time, note 0105).
+- [ ] P2 `deep` for teams: the same net over a TeamObservation, the partners' señas as inputs.
+- [ ] P2 `deep` runs longer than an hour, with the learning rate held up: the checks of note 0108 flattened as its rate fell.

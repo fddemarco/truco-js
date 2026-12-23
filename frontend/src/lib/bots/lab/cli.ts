@@ -9,6 +9,15 @@
  *   rl [--iterations 10] [--updates 50] [--batch 4000] [--hidden 32] [--lr 0.003]
  *      [--reward points|partido] [--ema 0.99] [--partidos 1 --random-start 0.5 --credit 0.5 --versus 1 --situations 18 --scramble 0.5 --replay 4 --replay-share 0.5] [--eval-every 5] [--memory 1 --recent 1] [--pfsp 2] [--magnet 0.5] [--nash 1 --nash-from ratings] [--gate odds2-pool-1] [--init <rl bot>] [--slug rl] [--hypothesis "..."]
  *                                                  self-play RL; each iteration is gated by an eval
+ *   deep [--minutes 30] [--hidden 128] [--history stats|set|gru] [--cards 1] [--learn policy|value]
+ *        [--teacher <rl bot> --teach 40000 | --init <deep bot>] [--lr 0.0005] [--batch 400] [--epochs 3]
+ *        [--entropy 0.01] [--proximal 1] [--magnet 0] [--pfsp 1] [--self 0.1] [--checks 3] [--pool a,b,...]
+ *        [--gate champion] [--slug deep] [--hypothesis "..."]
+ *                                                  the deep family: imitate a teacher, then train
+ *                                                  against the pool for a fixed time (deep.ts)
+ *   compare <a,b,...> [--vs champion] [--units 1000] [--seed 5000] [--slug name --hypothesis "..."]
+ *                                                  bots side by side on fresh deals, over the
+ *                                                  pool and over bots held out of training
  *   es --init <rl bot> [--generations 20] [--pairs 16] [--sigma 0.02] [--lr 0.01] [--units 60]
  *      [--gate champion] [--slug es] [--hypothesis "..."]
  *                                                  evolution strategies on an rl net's weights
@@ -55,6 +64,9 @@ import { roster, roundRobin, write as writeRatings } from "./ratings.ts";
 import { formatLeaks } from "./leaks.ts";
 import { Crew, CrewTrainer } from "./crew.ts";
 import { cycle } from "./improve.ts";
+import { DEFAULTS as DEEP, DeepTrainer } from "./deep.ts";
+import { DeepNet, shapeOf } from "../bots/deep.ts";
+import { compare, HELD_OUT } from "./compare.ts";
 import { generation } from "./es.ts";
 import { nashWeights } from "./nash.ts";
 import { Mccfr, writeCfr } from "./cfr.ts";
@@ -336,6 +348,172 @@ async function rlCommand(f: Record<string, string>): Promise<void> {
   }
 }
 
+/** Trains a `deep` bot (`lab/deep.ts`) for a fixed time: shapes are compared on what the same
+ * minutes give them. The bot saved is the last one, not the best of the checks. */
+async function deepCommand(f: Record<string, string>): Promise<void> {
+  const slug = f.slug ?? "deep";
+  const gate = resolve(f.gate ?? "champion");
+  const pool = (f.pool ? f.pool.split(",").map(resolve) : defaultPool()).filter(
+    (b) => !SLOW.includes(nameOf(b)),
+  );
+  const evalPool = pool.filter((b) => nameOf(b) !== nameOf(gate));
+  const init = f.init ? resolve(f.init) : null;
+  const shape = shapeOf(init?.params ?? f);
+  const num = (key: string, or: number) => (f[key] === undefined ? or : Number(f[key]));
+  const trainer = await new DeepTrainer(
+    {
+      shape,
+      cards: num("cards", Number(init?.params?.cards ?? 1)) === 1,
+      learn: f.learn === "value" ? "value" : "policy",
+      pool,
+      batch: num("batch", DEEP.batch),
+      epochs: num("epochs", DEEP.epochs),
+      minibatches: num("minibatches", DEEP.minibatches),
+      entropy: num("entropy", DEEP.entropy),
+      proximal: num("proximal", DEEP.proximal),
+      magnet: num("magnet", DEEP.magnet),
+      replayShare: num("replay-share", DEEP.replayShare),
+      selfShare: num("self", DEEP.selfShare),
+      pfsp: num("pfsp", DEEP.pfsp),
+      randomStart: num("random-start", DEEP.randomStart),
+      explore: num("explore", DEEP.explore),
+      seed: num("seed", DEEP.seed),
+    },
+    init ? DeepNet.parse(shape, String(init.params?.weights)) : undefined,
+  ).ready();
+  const note = f.hypothesis
+    ? notebook.open(slug, f.hypothesis, `pnpm lab ${process.argv.slice(2).map(quote).join(" ")}`)
+    : null;
+  const save = () =>
+    writeFileSync(
+      `${SAVED}${slug}.json`,
+      JSON.stringify({ family: "deep", params: trainer.spec(slug).params }) + "\n",
+    );
+  const lines = [
+    `Gate: ${nameOf(gate)}; checks: 1,000 duplicate partido pairs per opponent, seed 7, over the training pool.`,
+    "",
+    "| Minutes | Partidos trained | Won in training | Entropy | Won over the pool | vs gate (paired) |",
+    "| --- | --- | --- | --- | --- | --- |",
+  ];
+  const workers = new Pool(truco, f.workers ? Number(f.workers) : undefined);
+  const crew = new Crew();
+  try {
+    const check = async (label: string, won: number, entropy: number) => {
+      const report = await evaluate(
+        {
+          cand: trainer.spec(slug),
+          base: gate,
+          pool: evalPool,
+          metric: "partido",
+          seed: 7,
+          target: 30,
+          ladder: [1000],
+          minEffect: 0,
+        },
+        workers,
+      );
+      const diff = report.overall.diff!;
+      const rate = ((report.overall.cand.mean + 1) * 50).toFixed(1);
+      const gain = `${diff.mean >= 0 ? "+" : ""}${(diff.mean * 50).toFixed(1)}% +/- ${(diff.ci * 50).toFixed(1)}`;
+      const row = `| ${label} | ${trainer.partidos.toLocaleString("en")} | ${(won * 100).toFixed(1)}% | ${entropy.toFixed(2)} | ${rate}% | ${gain} |`;
+      lines.push(row);
+      console.log(row);
+    };
+    if (!init) {
+      const teacher = resolve(f.teacher ?? "champion");
+      const partidos = num("teach", 40_000);
+      const per = 800;
+      let loss = 0;
+      for (let k = 0; k < partidos; k += per) {
+        const lr = 0.002 * (1 - (0.9 * k) / partidos);
+        loss = (await trainer.imitate(teacher, per, 0.1, lr)).loss;
+      }
+      lines.unshift(
+        `Started by imitating ${nameOf(teacher)} over ${partidos.toLocaleString("en")} partidos (cross-entropy ${loss.toFixed(3)}).`,
+        "",
+      );
+      console.log(lines[0]);
+      await check("0", 0, 0);
+      save();
+    }
+    const minutes = num("minutes", 30);
+    const checks = num("checks", 3);
+    const lr = num("lr", 0.0005);
+    let spent = 0;
+    // The chances against each rival are measured again as the bot learns to beat it.
+    const price = async (k: number) => {
+      const [W, ...versus] = await crew.chances(
+        trainer.spec(slug),
+        [undefined, ...pool],
+        k ? 20_000 : 30_000,
+        num("seed", 1) + 100 + k,
+      );
+      await trainer.rivals(W, versus);
+    };
+    for (let k = 0; k < checks && minutes > 0; k++) {
+      await price(k);
+      const until = (minutes * (k + 1)) / checks;
+      let updates = 0;
+      let won = 0;
+      let entropy = 0;
+      let kl = 0;
+      while (spent < until) {
+        const t0 = performance.now();
+        const s = await trainer.update(lr * (1 - 0.9 * Math.min(1, spent / minutes)));
+        spent += (performance.now() - t0) / 60_000;
+        updates++;
+        won += s.won;
+        entropy += s.entropy;
+        kl += s.kl;
+        if (updates % 100 === 0)
+          console.log(
+            `${spent.toFixed(1)} min, ${trainer.partidos} partidos: won ${((won / updates) * 100).toFixed(1)}%, kl ${(kl / updates).toFixed(4)}, scale ${s.scale.toFixed(4)}`,
+          );
+      }
+      save();
+      await check(until.toFixed(0), won / updates, entropy / updates);
+    }
+    const text = lines.join("\n");
+    console.log(`\n${text}`);
+    if (note) notebook.addResults(note, text);
+  } finally {
+    await Promise.all([workers.close(), crew.close(), trainer.close()]);
+  }
+}
+
+/** Bots side by side on the same fresh deals (`lab/compare.ts`). */
+async function compareCommand(pos: string[], f: Record<string, string>): Promise<void> {
+  const cands = pos[0].split(",").map(resolve);
+  const base = resolve(f.vs ?? "champion");
+  const pool = defaultPool().filter(
+    (b) => !SLOW.includes(nameOf(b)) && ![nameOf(base), "champion"].includes(nameOf(b)),
+  );
+  const note = f.hypothesis
+    ? notebook.open(
+        f.slug ?? "compare",
+        f.hypothesis,
+        `pnpm lab ${process.argv.slice(2).map(quote).join(" ")}`,
+      )
+    : null;
+  const workers = new Pool(truco, f.workers ? Number(f.workers) : undefined);
+  try {
+    const text = await compare(
+      cands,
+      base,
+      pool,
+      HELD_OUT.map(resolve),
+      Number(f.units ?? 1000),
+      Number(f.seed ?? 5000),
+      workers,
+      console.log,
+    );
+    console.log(`\n${text}`);
+    if (note) notebook.addResults(note, text);
+  } finally {
+    await workers.close();
+  }
+}
+
 /** Where a bot loses the partido by its choices (`lab/leaks.ts`). */
 async function leaksCommand(pos: string[], f: Record<string, string>): Promise<void> {
   const bot = resolve(pos[0] ?? "champion");
@@ -367,7 +545,8 @@ async function improveCommand(f: Record<string, string>): Promise<void> {
     for (let i = 0; i < cycles; i++) {
       const champion = resolve("champion");
       const real = champions.read().pica_pica;
-      if (champion.family !== "rl") throw new Error("the loop trains rl bots only");
+      if (champion.family !== "rl")
+        throw new Error("the loop trains rl bots only; go on with `pnpm lab deep --init champion`");
       const note = notebook.open(
         `${f.slug ?? "improve"}-${i + 1}`,
         `Trained on the decisions that cost ${nameOf(real)} most, each rewarded by what it is worth, a candidate beats it over the pool on fresh deals.`,
@@ -599,6 +778,10 @@ async function main(): Promise<void> {
       return tuneCommand(pos, flags);
     case "rl":
       return rlCommand(flags);
+    case "deep":
+      return deepCommand(flags);
+    case "compare":
+      return compareCommand(pos, flags);
     case "es":
       return esCommand(flags);
     case "cfr":
@@ -729,6 +912,9 @@ async function main(): Promise<void> {
           continue;
         }
         const { name: _, ...spec } = b.spec;
+        // A noise level of an offered bot names it: its weights are written once.
+        const of = key.split("~")[0];
+        if (of !== key && out[of]) spec.params = { of, epsilon: spec.params.epsilon };
         out[key] = { elo: Math.round(b.rating), tier: b.tier, spec };
       }
       writeFileSync(

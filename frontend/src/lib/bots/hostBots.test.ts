@@ -37,7 +37,7 @@ const state = (seat: number, to_act: number | null, over: Partial<BotState> = {}
     ...over,
   }) as BotState;
 
-const bot = (seat: number) => ({ token: `t${seat}`, name: "rl-faltero-clutch" });
+const bot = (seat: number) => ({ token: `t${seat}`, name: "deep-32-long" });
 const sent = (i: number) => POST.mock.calls[i][1];
 
 afterEach(() => {
@@ -66,7 +66,7 @@ describe("the bots the host's browser plays", () => {
     // The same seat, at a 2 v 2 table with pica-pica. Seat 1 leads, against 2 across the table.
     const redonda = { mano: 1, hand: [0, 1, 2], legal: [0, 1, 2, 40, 41, 42, 43, 48, 49] };
     const duelo = { ...redonda, legal: [0, 1, 2, 40, 41, 42, 43, 48], duel: [2, 1], falta: 6 };
-    for (const name of ["rl-faltero-clutch", teamChampion(4), "team:random@alone"]) {
+    for (const name of ["deep-32-long", teamChampion(4), "team:random@alone"]) {
       const bots = new HostBots("g1", { 1: { token: "t1", name } });
       for (const over of [redonda, duelo]) {
         GET.mockResolvedValueOnce({ data: state(1, 1, { ...over, said: [-1, -1, -1, -1] }) });

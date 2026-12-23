@@ -46,10 +46,12 @@ saved bots in `bots/`, tuning spaces in `spaces/`. The champion and the hall of 
 - **Tuning:** write `notebook/spaces/<name>.json` (see `frontend/packages/lab/src/tune.ts`), then
   `pnpm lab tune <name> --hypothesis "..."`. Only the replay on the fresh seed counts.
 
-- **RL runs itself:** `pnpm lab improve --cycles 3` does the whole loop for the RL champion (leaks,
-  training on them, fresh deals, promotion), a note per cycle, 3 to 4 minutes on
-  4 cores. `pnpm lab leaks <bot>`
-  lists where a bot loses by choosing badly.
+- **RL:** the champion is a `deep` net (ADR 0020). `pnpm lab deep --init champion --minutes 40
+  --slug name --hypothesis "..."` goes on from it; without `--init` a new shape starts by imitating
+  a teacher. Use the same minutes to compare designs. Then `pnpm lab compare name,other`: over the
+  pool and over bots held out of training. Never train against a bot in `HELD_OUT` (`compare.ts`).
+  `pnpm lab improve` is the older loop, for `rl` champions only. `pnpm lab leaks <bot>` lists where
+  a bot loses by choosing badly.
 
 ## 3. Ideate
 
@@ -63,7 +65,8 @@ line in `ideas.md`: priority, what changes, why it should help, how we'd see it.
   bot fits the time budget (p95 under 20 ms per decision). Equal and simpler or faster also keeps.
 - **drop**: not better. **iterate**: promising but unresolved; the follow-up is a new note.
 - A keep that beats the champion on a fresh seed is promoted: `pnpm lab promote <bot>` (the old
-  champion joins the hall of fame). Don't train exploiters to check it (ADR 0009).
+  champion joins the hall of fame). Between two that beat it, the one that does better on the
+  held-out bots (ADR 0020). Don't train exploiters to check it (ADR 0009).
 - Then one line in `insights.md` citing the note, and tick or drop the idea in `ideas.md`.
 
 ## 5. Commit after every step

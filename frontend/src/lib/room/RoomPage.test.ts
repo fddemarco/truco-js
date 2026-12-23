@@ -171,7 +171,7 @@ describe("the host's room", () => {
   it("puts one bot in one place", async () => {
     await open(room());
     await click("button", /Libre/);
-    const other = ROSTER.find((b) => b.key !== CHAMPION.key)!;
+    const other = ROSTER.find((b) => b.label.es !== CHAMPION.label.es)!;
     await click("button", new RegExp(other.label.es));
     expect(calls(PUT, "/bots")[0].body.bots).toMatchObject([{ client_bot: other.key, place: 1 }]);
   });
