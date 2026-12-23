@@ -1,5 +1,5 @@
 /**
- * The learning tree: levels in three tiers (basic, intermediate, advanced), each building on
+ * The learning tree: levels in four tiers (basic, intermediate, advanced, champion), each building on
  * the levels in `requires`, listed so every level comes after its prerequisites. Each is a
  * scoped part of the game, made of steps. Text is inline markdown with LaTeX math in `$…$`
  * (displayed: `$$…$$`), rendered by `./markdown`.
@@ -11,6 +11,7 @@ import type { Format, RuleMode } from "$lib/api/client";
 import type { Sena } from "$lib/avatar/avatar";
 import type { Locale } from "$lib/i18n.svelte";
 import { ADVANCED } from "./advanced";
+import { CHAMPION_LEVELS } from "./champion";
 import type { EnvidoCall } from "./truco";
 
 export type Text = Record<Locale, string>;
@@ -19,12 +20,25 @@ const l = (es: string, en: string): Text => ({ es, en });
 /** Who played a card or took a ronda, seen from the learner. */
 export type Who = "you" | "partner" | "rival";
 
+/** What a step can show, drawn by `TutorialStat`: a table, or a formula's chart (and its table). */
 export type StatKey =
-  "tantoChart" | "tantoTable" | "cardOdds" | "breakEven" | "bluff" | "winRates" | "equilibrium";
+  | "tantoChart"
+  | "tantoTable"
+  | "cardOdds"
+  | "breakEven"
+  | "bluff"
+  | "singMap"
+  | "winRates"
+  | "envidoOdds"
+  | "score"
+  | "equilibrium"
+  | "habits"
+  | "rivals";
 
-/** The learning tree's tiers: the basics, then strategy and the full table, then theory. */
-export type Tier = "basic" | "intermediate" | "advanced";
-export const TIERS: Tier[] = ["basic", "intermediate", "advanced"];
+/** The learning tree's tiers: the basics, then strategy and the full table, then theory, then
+ * what the strongest bot does with it. */
+export type Tier = "basic" | "intermediate" | "advanced" | "champion";
+export const TIERS: Tier[] = ["basic", "intermediate", "advanced", "champion"];
 
 export type Step =
   /** Reading: a title, a short text (inline markdown), and optionally cards, a seña or a stat. */
@@ -66,8 +80,9 @@ export interface Level {
   title: Text;
   summary: Text;
   steps: Step[];
-  /** A game against bots to try it out, at the end of the level. */
-  practice: { format: Format; mode: RuleMode };
+  /** A game against bots to try it out, at the end of the level. With `rival` (a key of
+   * `bots/roster.ts`) it is an assisted one against that bot: the champion suggests each move. */
+  practice: { format: Format; mode: RuleMode; rival?: string };
 }
 
 export const LEVELS: Level[] = [
@@ -932,6 +947,28 @@ export const LEVELS: Level[] = [
       },
       {
         kind: "info",
+        title: l("Las dos cuentas en un mapa", "Both sums on one map"),
+        body: l(
+          "Casi nunca es farol puro ni mano segura: cantás con **algo** de chance contra un rival que **a veces** no quiere. Sumando las dos cuentas, cantar vale $fN + (1 - f)(2p - 1)Q$ y callar $(2p - 1)B$. El borde de abajo del mapa ($p = 0$) es el farol; el izquierdo ($f = 0$) es cantar contra uno que siempre quiere, que recién conviene desde 50 %. En el medio se ayudan: cuanto más seguido no quiere, menos mano hace falta. Tomá $p$ como tu chance **cuando quiere**, que suele ser menor que contra una mano cualquiera.",
+          "It is seldom a pure bluff or a sure hand: you sing with **some** chance against a rival who **sometimes** refuses. Adding both sums, singing is worth $fN + (1 - f)(2p - 1)Q$ and staying quiet $(2p - 1)B$. The map's bottom edge ($p = 0$) is the bluff; the left one ($f = 0$) is singing to someone who always accepts, which only pays from 50%. In between they help each other: the more often they refuse, the less hand you need. Take $p$ as your chance **when they accept**, usually lower than against any hand.",
+        ),
+        stat: "singMap",
+      },
+      {
+        kind: "choice",
+        prompt: l(
+          "El rival no quiere el truco 1 de cada 4 veces. ¿Desde qué chance de ganar conviene cantarlo?",
+          "The rival refuses the truco 1 time in 4. From what chance of winning does singing it pay?",
+        ),
+        options: [l("10 %", "10%"), l("25 %", "25%"), l("50 %", "50%")],
+        answer: 1,
+        explain: l(
+          "Con $f = \\frac{1}{4}$ y $p = \\frac{1}{4}$, cantar vale $\\frac{1}{4} - \\frac{3}{4} \\cdot \\frac{1}{2} \\cdot 2 = -\\frac{1}{2}$, lo mismo que callar. Si nunca se achicara haría falta 50 %; si se achicara más de 1 de cada 3, nada.",
+          "With $f = \\frac{1}{4}$ and $p = \\frac{1}{4}$, singing is worth $\\frac{1}{4} - \\frac{3}{4} \\cdot \\frac{1}{2} \\cdot 2 = -\\frac{1}{2}$, the same as staying quiet. If they never backed down you would need 50%; if they did more than 1 time in 3, nothing.",
+        ),
+      },
+      {
+        kind: "info",
         title: l("Doblar la apuesta", "Raising the stakes"),
         body: l(
           "Con una mano segura, **subí**: envido-envido, real envido, retruco, vale cuatro. Subir como respuesta ya quiere lo anterior. La **falta envido** es el arma del que va perdiendo: con los dos en malas, define el partido de un saque.",
@@ -1080,6 +1117,7 @@ export const LEVELS: Level[] = [
     ],
   },
   ...ADVANCED,
+  ...CHAMPION_LEVELS,
 ];
 
 export function levelById(id: string): Level | undefined {

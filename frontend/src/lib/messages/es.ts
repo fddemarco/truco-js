@@ -355,7 +355,7 @@ export const es = {
   "menu.soon": "Próximamente",
   "learn.title": "Aprender a jugar",
   "learn.intro":
-    "Un árbol de niveles en tres ramas: lo básico, lo intermedio y lo avanzado. Cada nivel tiene ejercicios y termina con una partida de práctica contra bots; ninguno está bloqueado.",
+    "Un árbol de niveles en cuatro ramas: lo básico, lo intermedio, lo avanzado y las jugadas del campeón. Cada nivel tiene ejercicios y termina con una partida de práctica contra bots; ninguno está bloqueado.",
   "learn.level": "Nivel {n}",
   "learn.tier.basic": "Básico",
   "learn.tier.intermediate": "Intermedio",
@@ -365,6 +365,9 @@ export const es = {
     "La mesa completa y la estrategia: tres contra tres, el reglamento, probabilidades básicas y el modo interactivo.",
   "learn.tier.advanced.intro":
     "La teoría detrás del juego: probabilidad condicional, valor esperado, chance de partido y equilibrio.",
+  "learn.tier.champion": "Campeón",
+  "learn.tier.champion.intro":
+    "Las decisiones con las que el campeón, el bot más fuerte, le gana a los demás: qué carta jugar, cuándo cantar y cómo leer al rival.",
   "learn.requires": "Después de: {levels}",
   "learn.table.1v1": "1 contra 1",
   "learn.table.3v3": "3 contra 3",
@@ -410,6 +413,7 @@ export const es = {
   "learn.practiceBotHint": "Una partida mano a mano en este dispositivo, con pistas.",
   "learn.practiceSolo": "Jugar una partida",
   "learn.practiceHint": "Una partida de {table} en modo {mode}, contra bots.",
+  "learn.practiceRivalHint": "Un mano a mano contra {rival}. El campeón te sugiere cada jugada.",
   "learn.mode.strict": "estricto",
   "learn.mode.interactive": "interactivo",
   "learn.nextLevel": "Siguiente nivel",
@@ -466,6 +470,139 @@ export const es = {
   "learn.stat.loading": "Cargando las tablas…",
   "learn.stat.noData":
     "Este servidor todavía no calculó las tablas de partidas simuladas (make win-rates).",
+  "learn.chart.chance": "Tu chance de ganar",
+  "learn.chart.points": "Puntos",
+  "learn.chart.refuses": "Cada cuánto no quiere el rival",
+  "learn.chart.sing": "Cantar",
+  "learn.chart.quiet": "Callar",
+  "learn.chart.doBluff": "Faroleá",
+  "learn.chart.dontBluff": "No farolees",
+  "learn.chart.doSing": "Cantá",
+  "learn.chart.doQuiet": "Callate",
+  "learn.chart.sing.values": "Cantar vale {sing} y callar {quiet} puntos.",
+  "learn.chart.accept.label":
+    "Quiero contra no quiero en {canto}, según tu chance de ganar: se cruzan en {bar}.",
+  "learn.chart.accept.values": "Querer vale {yes} y no querer {no} puntos.",
+  "learn.chart.bluff.label":
+    "Farolear con {canto} contra callar, según cada cuánto no quiere el rival: se cruzan en {bar}.",
+  "learn.chart.map.label":
+    "Cantar o callar en {canto}, según cada cuánto no quiere el rival y tu chance de ganar. Con {bar} de rechazos conviene cantar con cualquier mano.",
+  "learn.chart.yourTanto": "Tu tanto",
+  "learn.chart.winsEnvido": "Chance de ganar el envido",
+  "learn.chart.envido.label":
+    "Chance de ganar el envido según tu tanto, contra una mano al azar y contra un rival que canta desde {from} y farolea el {bluffs} de sus manos peores.",
+  "learn.chart.envido.any": "Contra una mano al azar",
+  "learn.chart.envido.sang": "Contra un rival que cantó",
+  "learn.chart.envido.bar": "hace falta {bar}",
+  "learn.chart.envido.bluffs": "Faroles del rival debajo de {from}",
+  "learn.chart.envido.values":
+    "Contra este canto ganás {p} (una mano al azar: {any}). Hace falta {bar}.",
+  "learn.chart.yourPoints": "Tus puntos",
+  "learn.chart.theirPoints": "Puntos del rival",
+  "learn.chart.needed": "Chance que hace falta para querer",
+  "learn.chart.score.label":
+    "Desde qué chance querer un {canto} con {mine} puntos, según los puntos del rival.",
+  "learn.chart.score.partido": "Contando el partido",
+  "learn.chart.score.points": "contando puntos: {bar}",
+  "learn.chart.score.from": "Quiero desde {bar}",
+  "learn.chart.score.values":
+    "Tu chance de partido: {win} si ganás, {lose} si perdés, {refuse} si no querés.",
+  "learn.chart.balance.label":
+    "Tus faroles contra los quiero del rival: el equilibrio está en {share} de faroles y {least} de quiero.",
+  "learn.chart.balance.bluffs": "Faroles entre tus cantos",
+  "learn.chart.balance.accepts": "Cada cuánto quiere el rival",
+  "learn.chart.balance.bluffMore": "Te conviene farolear más",
+  "learn.chart.balance.bluffLess": "Te conviene farolear menos",
+  "learn.chart.balance.youMore": "Faroleá más",
+  "learn.chart.balance.youLess": "Faroleá menos",
+  "learn.chart.balance.youSame": "Da igual farolear",
+  "learn.chart.balance.rivalMore": "Al rival le conviene querer más seguido.",
+  "learn.chart.balance.rivalLess": "Al rival le conviene querer menos.",
+  "learn.chart.balance.rivalSame": "Al rival le da lo mismo querer o no.",
+  "learn.chart.critical": "Puntos críticos",
+  "learn.chart.accept.p1": "{bar}: da lo mismo.",
+  "learn.chart.accept.p1.text":
+    "Querer y no querer valen {no}. Con más chance, quiero; con menos, no quiero.",
+  "learn.chart.accept.p2": "50 %: salís hecho.",
+  "learn.chart.accept.p2.text":
+    "Entre {bar} y 50 % querer pierde puntos en promedio, pero menos que no querer: igual se quiere.",
+  "learn.chart.bluff.p1": "{bar}: da lo mismo.",
+  "learn.chart.bluff.p1.text":
+    "Farolear y callar valen {quiet}. Si no quiere más seguido que esto, faroleá.",
+  "learn.chart.bluff.p2": "{free}: el farol deja de costar.",
+  "learn.chart.bluff.p2.text":
+    "Antes de este punto pierde puntos en promedio, pero menos que callar. Después, gana puntos con una mano perdida.",
+  "learn.chart.bluff.p3": "El que siempre quiere.",
+  "learn.chart.bluff.p3.text":
+    "Farolearle cuesta {sing} en vez de {quiet}: a este rival no se le miente.",
+  "learn.chart.map.p1": "Contra uno que siempre quiere, 50 %.",
+  "learn.chart.map.p1.text":
+    "Sin rechazos, cantar solo agranda la apuesta: conviene si sos favorito.",
+  "learn.chart.map.p2": "Las dos cosas se suman.",
+  "learn.chart.map.p2.text":
+    "Si no quiere {f} de las veces, ya alcanza con {p} de chance. Ni farol ni mano segura.",
+  "learn.chart.map.p3": "{bar}: sobran las cartas.",
+  "learn.chart.map.p3.text":
+    "Es la fórmula del farol. De acá a la derecha, cantar conviene con cualquier mano.",
+  "learn.chart.envido.p1": "{tanto}: el primer tanto que alcanza.",
+  "learn.chart.envido.p1.text": "Contra este canto, desde acá ganás más del {bar} que hace falta.",
+  "learn.chart.envido.p2": "La distancia es lo que dice el canto.",
+  "learn.chart.envido.p2.text":
+    "Con el mismo {tanto} ganabas {any} contra una mano al azar; después de que canta, {sang}.",
+  "learn.chart.envido.p3": "Hasta {below}, solo le ganás a los faroles.",
+  "learn.chart.envido.p3.text":
+    "Tu chance ({p}) sale entera de sus mentiras: subí o bajá sus faroles y mirá cómo se mueve.",
+  "learn.chart.score.p1": "El rival en {theirs}: querés siempre.",
+  "learn.chart.score.p1.text": "No querer ya le da el partido, así que no hay nada que cuidar.",
+  "learn.chart.score.p2": "Desde {theirs} hace falta menos que en puntos.",
+  "learn.chart.score.p2.text":
+    "A la derecha vas perdiendo el partido y conviene arriesgar; a la izquierda tenés una ventaja que cuidar.",
+  "learn.chart.score.p3": "Empatados en {mine}.",
+  "learn.chart.score.p3.text":
+    "Hace falta {bar}. Compará con la línea de puntos: cuanto más cerca de 30, más se separan.",
+  "learn.chart.balance.p1": "El equilibrio.",
+  "learn.chart.balance.p1.text":
+    "Con {share} de faroles y {least} de quiero, ninguno gana cambiando.",
+  "learn.chart.balance.p2": "No faroleás y no te quieren.",
+  "learn.chart.balance.p2.text": "Te creen todo: te conviene empezar a farolear. Vas hacia el 3.",
+  "learn.chart.balance.p3": "Faroleás de más y no te quieren.",
+  "learn.chart.balance.p3.text": "Al rival le conviene empezar a querer. Van hacia el 4.",
+  "learn.chart.balance.p4": "Faroleás de más y te quieren.",
+  "learn.chart.balance.p4.text":
+    "Te conviene dejar de farolear; entonces al rival deja de convenirle querer, y vuelven al 2.",
+  "learn.chart.habits.p1": "{habit}: la que más pesa.",
+  "learn.chart.habits.p1.text":
+    "Sacarla cuesta {lost} partidos de cada 100. Si vas a copiar una sola, que sea esta.",
+  "learn.chart.habits.p2": "Las que cambian de signo.",
+  "learn.chart.habits.p2.text":
+    "Ganan contra los bots de la mesa y pierden contra los más fuertes: {habits}.",
+  "learn.chart.rivals.p1": "La línea del {bar}.",
+  "learn.chart.rivals.p1.text":
+    "A la izquierda no se farolea: {names}. A la derecha, el farol rinde más que callar.",
+  "learn.chart.rivals.p2": "Se achican siempre.",
+  "learn.chart.rivals.p2.text": "Contra {names}, una última ronda perdida es 1 punto a favor.",
+  "learn.chart.rivals.p3": "Cantan con cualquier cosa.",
+  "learn.chart.rivals.p3.text":
+    "A {names} el campeón les paga mucho más seguido que a los demás, con las mismas cartas.",
+  "learn.chart.tanto.20": "20: el escalón.",
+  "learn.chart.tanto.20.text":
+    "Es tener dos del mismo palo: {p} de las manos. Debajo de 20 casi nunca se gana un envido querido.",
+  "learn.chart.tanto.27": "27: ya es bueno.",
+  "learn.chart.tanto.27.text": "Solo {p} de las manos llega: contra una al azar sos favorito.",
+  "learn.chart.tanto.30": "30: tanto para subir.",
+  "learn.chart.tanto.30.text":
+    "Solo {p} de las manos te iguala o te gana. Pero si el rival te sube, ya no es una mano al azar.",
+  "learn.chart.habits.rivals": "Rivales",
+  "learn.chart.habits.table": "Bots de la mesa",
+  "learn.chart.habits.strong": "Bots más fuertes",
+  "learn.chart.habits.lost": "Partidos que pierde de cada 100 sin esa costumbre (± margen)",
+  "learn.chart.habits.none": "Sin diferencia clara",
+  "learn.chart.rivals.refuses": "No quiere el farol",
+  "learn.chart.rivals.pays": "El campeón le paga",
+  "learn.chart.rivals.rival": "Rival",
+  "learn.chart.rivals.few": "casi nunca se da",
+  "learn.chart.rivals.bar":
+    "Línea de puntos: farolear conviene si no quiere más de {bar}. Querer un truco conviene desde {quiero} de chance.",
   "menu.back": "Volver",
   "settings.group.you": "Vos",
   "settings.group.game": "Juego",

@@ -80,7 +80,7 @@ export function assistedSeats(
  * Creates an assisted game (strict pica-pica against `rival`, a rated bot this browser plays)
  * and opens it; returns an error message if it couldn't.
  */
-export async function startAssisted(rival: string): Promise<string | null> {
+export async function startAssisted(rival: string, level?: string): Promise<string | null> {
   const seats = assistedSeats(rival, profile.name, profile.character);
   const created = await api.POST("/api/games", {
     body: {
@@ -101,7 +101,7 @@ export async function startAssisted(rival: string): Promise<string | null> {
   saveAssisted(id, "coach");
   const joined = await joinSeat(id, 0, profile.name).catch(() => null);
   if (!joined || "error" in joined) return joined ? joined.error : "offline";
-  log.info("tutorial.assisted", { rival, game_id: id });
+  log.info("tutorial.assisted", { rival, level, game_id: id });
   await goto(`/play/${id}`);
   return null;
 }

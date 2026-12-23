@@ -6,7 +6,7 @@
   import { LEVELS, TIERS, levelById, type Level } from "$lib/tutorial/levels";
   import { nextLevel, progress, ready, resetProgress, stars } from "$lib/tutorial/progress.svelte";
 
-  // The learning tree: three tiers, each level after the ones it builds on. Every level is
+  // The learning tree: four tiers, each level after the ones it builds on. Every level is
   // open; the next one unfinished is highlighted, and one whose prerequisites aren't done yet
   // says what comes first.
   const upNext = $derived(nextLevel());
@@ -60,7 +60,9 @@
             ? 'bg-emerald-500'
             : tier === 'intermediate'
               ? 'bg-amber-500'
-              : 'bg-rose-600'}"
+              : tier === 'advanced'
+                ? 'bg-rose-600'
+                : 'bg-violet-600'}"
           aria-hidden="true"
         ></span>
         <h2 class="text-sm font-black tracking-wider text-slate-700 uppercase">
