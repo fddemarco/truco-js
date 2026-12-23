@@ -4,6 +4,7 @@
   import { page } from "$app/state";
   import { playlistFor, setPlaylist, startMusic, syncMusicVolume } from "$lib/audio.svelte";
   import ScreenButton from "$lib/components/ScreenButton.svelte";
+  import Tooltip from "$lib/components/Tooltip.svelte";
   import WelcomeDialog from "$lib/components/WelcomeDialog.svelte";
   import { installReport } from "$lib/table/debugReport";
   import { installGlobalHandlers, log } from "$lib/log";
@@ -136,3 +137,4 @@
   </main>
   {#if !profile.name}<WelcomeDialog />{/if}
 </div>
+<Tooltip />
