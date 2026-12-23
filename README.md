@@ -6,32 +6,19 @@ A webapp of table games: truco with an RL-powered bot, and a hub of other card, 
 
 ## Games
 
-Each with the rules its engine implements (in Spanish), in alphabetical order:
+Truco, one against one, two against two or three against three, and many others: with the Spanish deck and the English one, dominó, dice, words, a naval battle, and solitaires for one. The hub at `/` shows them all.
 
-- [Batalla naval](docs/reglamento-batalla-naval.md): on a 3D table
-- [Canasta](docs/reglamento-canasta.md): with the English deck
-- [Casita robada](docs/reglamento-casita-robada.md)
-- [Chancho va](docs/reglamento-chancho-va.md)
-- [Chinchón](docs/reglamento-chinchon.md)
-- [Conga](docs/reglamento-conga.md)
-- [Dominó](docs/reglamento-domino.md)
-- [¿Dónde está la bolita?](docs/reglamento-bolita.md): one player: follow the cup, in 3D
-- [Escoba de 15](docs/reglamento-escoba-15.md)
-- [Generala](docs/reglamento-generala.md): with 3D dice
-- [Letrero](docs/reglamento-palabras.md): a crossword board game in Spanish and English
-- [Mahjong solitaire](docs/reglamento-mahjong-solitario.md): one player
-- [Póker](docs/reglamento-poker.md): Texas Hold'em with play chips
-- [Solitario](docs/reglamento-solitario.md): one player: a solitaire with the Spanish deck
-- [Truco](docs/reglamento-truco-sepica.md): one against one, two against two or three against three
+The rules each engine implements are in `docs/reglamento-<game>.md`, in Spanish. To add a game: [docs/adding-a-game.md](docs/adding-a-game.md).
 
 ## Documentation
 
 - **Run it on my machine:** [Quick start](#quick-start) below
 - **Call or test the API (cantos, señas, games, bots):** [docs/api.md](docs/api.md) (a game's own routes: [docs/api/](docs/api/)), or the live Swagger UI at `/api/docs`
 - **Try voice cantos or camera señas:** Ajustes > Voz y cámara (opt-in, local only); the lab pages in [docs/experiments.md](docs/experiments.md) (`/lab/voz`, `/lab/senas`)
+- **Add a game:** [docs/adding-a-game.md](docs/adding-a-game.md)
 - **Deploy it (Vercel + Neon, migrations):** [docs/deployment.md](docs/deployment.md)
 - **Understand how the code fits together:** [Architecture](#architecture) below, then [CLAUDE.md](CLAUDE.md), [backend/CLAUDE.md](backend/CLAUDE.md), [frontend/CLAUDE.md](frontend/CLAUDE.md), and a file per game and per part in [.claude/rules/](.claude/rules/)
-- **Know the rules the engine implements:** a game's reglamento (linked in [Games](#games)), and [docs/state-machine.md](docs/state-machine.md) (truco: who may act in each phase of a mano)
+- **Know the rules the engine implements:** a game's `docs/reglamento-<game>.md`, and [docs/state-machine.md](docs/state-machine.md) (truco: who may act in each phase of a mano)
 - **Improve the bots:** [docs/experiments.md](docs/experiments.md#offline-tools) and the `bot-lab` skill
 - **Make or change art (avatars, señas, cards):** [docs/art-prompts.md](docs/art-prompts.md)
 - **Change the table's look or controls (design guardrails):** [docs/table-design.md](docs/table-design.md)

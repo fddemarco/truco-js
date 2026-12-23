@@ -3,7 +3,7 @@ import { GAMES, GROUPS, gamesIn, isPlayPath, tileCards } from "./games";
 import { isMessageKey } from "./i18n.svelte";
 import { es } from "./messages/es";
 import { SETUPS } from "./setup/games";
-import { TABLES } from "./table/pages";
+import { TABLES } from "./tables";
 
 describe("isPlayPath", () => {
   it("knows a table and a one-player game from the pages around them", () => {
