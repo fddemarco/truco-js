@@ -149,9 +149,7 @@
   }
   .slot.playable {
     cursor: grab;
-    box-shadow:
-      0 0 0 3px #34d399,
-      0 8px 18px rgb(0 0 0 / 0.35);
+    box-shadow: 0 8px 18px rgb(0 0 0 / 0.35);
   }
   /* Pointed at or focused: the card rises, straight, to be read and played. */
   .slot.playable:hover,

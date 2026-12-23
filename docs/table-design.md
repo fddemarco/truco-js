@@ -270,7 +270,11 @@ the bottom right on a computer and along the bottom on a phone:
 
 - **One hand component** (`MyHand`) on both layouts. A click or a tap plays a card, and so
   does dragging it up onto the felt.
-- **Playable cards light up.** "Your turn" needs no words, so the prompt hides on your move.
+- **Cards carry no coloured outline.** Your hand is bright when you can play and dimmed when you
+  can't, so "your turn" needs no words and the prompt hides on your move. The gold outline while
+  dragging only says that letting go plays the card.
+- **The table doesn't say who is ahead.** No mark on the best card while a ronda is open: players
+  read the cards. The card that won flashes once when the ronda closes.
 - **The prompt is short and direct:** what happened and what you decide, in a few words
   ("Fanfarrón: Envido. ¿Querés?"), never instructions on which button to press: the buttons
   are right there.
