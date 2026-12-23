@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { expected, isRight, optionsFor } from "./lesson";
-import { LEVELS, type Step } from "./levels";
+import { LEVELS, TIERS, type Step } from "./levels";
 
 describe("lesson steps", () => {
   const questions = LEVELS.flatMap((level) =>
@@ -43,7 +43,7 @@ describe("lesson steps", () => {
   });
 
   it("is a tree: tiers in order, every level after the levels it requires", () => {
-    const order = ["basic", "intermediate", "advanced"];
+    const order: string[] = TIERS;
     LEVELS.forEach((level, i) => {
       for (const id of level.requires) {
         const before = LEVELS.findIndex((l) => l.id === id);

@@ -1,0 +1,267 @@
+{
+  "bot": "deep-32-long",
+  "units": 2000,
+  "partidos": 6000,
+  "wins": {
+    "table": 93.3,
+    "strong": 87
+  },
+  "worth": {
+    "bluff": {
+      "table": [4.4, 0.3],
+      "strong": [8.2, 0.4]
+    },
+    "lastBluff": {
+      "table": [1.9, 0.2],
+      "strong": [3.3, 0.3]
+    },
+    "pay": {
+      "table": [3.5, 0.3],
+      "strong": [3.6, 0.2]
+    },
+    "fold": {
+      "table": [3, 0.3],
+      "strong": [-1.2, 0.2]
+    },
+    "leadHigh": {
+      "table": [2.5, 0.3],
+      "strong": [3.2, 0.3]
+    },
+    "leadLow": {
+      "table": [3.2, 0.3],
+      "strong": [5.3, 0.3]
+    },
+    "secondHigh": {
+      "table": [1.4, 0.2],
+      "strong": [0.6, 0.2]
+    },
+    "secondLow": {
+      "table": [1.5, 0.2],
+      "strong": [2.6, 0.2]
+    },
+    "tie": {
+      "table": [0.7, 0.2],
+      "strong": [0.7, 0.1]
+    },
+    "envidoFirst": {
+      "table": [2, 0.2],
+      "strong": [-0.9, 0.2]
+    },
+    "real": {
+      "table": [0.5, 0.2],
+      "strong": [-1.2, 0.2]
+    },
+    "wait": {
+      "table": [0.3, 0.2],
+      "strong": [1.1, 0.2]
+    },
+    "mazo": {
+      "table": [0.5, 0.2],
+      "strong": [0.9, 0.2]
+    },
+    "hide": {
+      "table": [0.3, 0.1],
+      "strong": [0.4, 0.1]
+    },
+    "memory": {
+      "table": [2.1, 0.3],
+      "strong": [2, 0.3]
+    }
+  },
+  "rates": {
+    "hidesBrava": {
+      "seen": 11118,
+      "share": 0.942
+    },
+    "leadsOnlyCard": {
+      "seen": 6062,
+      "share": 0.914
+    },
+    "leadsMiddle": {
+      "seen": 2471,
+      "share": 0.932
+    },
+    "cheapestWinner": {
+      "seen": 26575,
+      "share": 0.981
+    },
+    "tiesWithBrava": {
+      "seen": 1733,
+      "share": 0.924
+    },
+    "baits": {
+      "seen": 3179,
+      "share": 0.926
+    },
+    "singsTwoGood": {
+      "seen": 3466,
+      "share": 0.868
+    },
+    "foldsWeak": {
+      "seen": 3030,
+      "share": 0.951
+    },
+    "realAsPie": {
+      "seen": 3596,
+      "share": 0.87
+    },
+    "waitsAsMano": {
+      "seen": 2857,
+      "share": 0.554
+    },
+    "envidoFirstLow": {
+      "seen": 4624,
+      "share": 0.479
+    },
+    "envidoFirstHigh": {
+      "seen": 4723,
+      "share": 0.966
+    },
+    "lastBluff": {
+      "seen": 3624,
+      "share": 0.953
+    }
+  },
+  "rivals": {
+    "odds2-pool-1": {
+      "bluff": {
+        "seen": 86,
+        "share": 1
+      },
+      "refuses": {
+        "seen": 86,
+        "share": 0.174
+      },
+      "pays": {
+        "seen": 1080,
+        "share": 0.383
+      }
+    },
+    "scorekeeper": {
+      "bluff": {
+        "seen": 567,
+        "share": 0.928
+      },
+      "refuses": {
+        "seen": 526,
+        "share": 0.544
+      },
+      "pays": {
+        "seen": 1035,
+        "share": 0.402
+      }
+    },
+    "remador": {
+      "bluff": {
+        "seen": 653,
+        "share": 0.904
+      },
+      "refuses": {
+        "seen": 590,
+        "share": 0.622
+      },
+      "pays": {
+        "seen": 887,
+        "share": 0.416
+      }
+    },
+    "codicioso": {
+      "bluff": {
+        "seen": 521,
+        "share": 0.988
+      },
+      "refuses": {
+        "seen": 515,
+        "share": 0.643
+      },
+      "pays": {
+        "seen": 1041,
+        "share": 0.425
+      }
+    },
+    "zorro": {
+      "bluff": {
+        "seen": 409,
+        "share": 0.978
+      },
+      "refuses": {
+        "seen": 400,
+        "share": 0.63
+      },
+      "pays": {
+        "seen": 695,
+        "share": 0.409
+      }
+    },
+    "mirror": {
+      "bluff": {
+        "seen": 342,
+        "share": 0.924
+      },
+      "refuses": {
+        "seen": 316,
+        "share": 0.614
+      },
+      "pays": {
+        "seen": 1293,
+        "share": 0.404
+      }
+    },
+    "sheriff": {
+      "bluff": {
+        "seen": 766,
+        "share": 0.977
+      },
+      "refuses": {
+        "seen": 748,
+        "share": 1
+      },
+      "pays": {
+        "seen": 808,
+        "share": 0.512
+      }
+    },
+    "mentiroso": {
+      "bluff": {
+        "seen": 75,
+        "share": 0.88
+      },
+      "refuses": {
+        "seen": 66,
+        "share": 1
+      },
+      "pays": {
+        "seen": 1855,
+        "share": 0.747
+      }
+    },
+    "maniac": {
+      "bluff": {
+        "seen": 0,
+        "share": 0
+      },
+      "refuses": {
+        "seen": 0,
+        "share": 0
+      },
+      "pays": {
+        "seen": 1418,
+        "share": 0.815
+      }
+    },
+    "envidioso": {
+      "bluff": {
+        "seen": 205,
+        "share": 1
+      },
+      "refuses": {
+        "seen": 205,
+        "share": 1
+      },
+      "pays": {
+        "seen": 493,
+        "share": 0.521
+      }
+    }
+  }
+}

@@ -96,9 +96,10 @@ export const ADVANCED: Level[] = [
         kind: "info",
         title: l("Bayes: un canto es información", "Bayes: a canto is information"),
         body: l(
-          tex`Contra un canto, el rival ya no es una mano al azar. Si canta con probabilidad $P(c \mid t)$ según su tanto, $$P(t \mid c) = \frac{P(c \mid t)\,P(t)}{\sum_s P(c \mid s)\,P(s)}.$$ Un modelo simple: canta siempre con $t \ge \tau$ y farolea con probabilidad $\beta$ por debajo. Con $\tau = 27$, siendo pie con 29 (7 y 2 de oros, 1 de copas): si nunca farolea ($\beta = 0$) ganás 45,3 %; si farolea con $\beta = 0{,}2$, ganás 66,4 %. **Tu chance depende más del rival que de tus cartas**, y estimar $\tau$ y $\beta$ es leer al rival.`,
-          tex`Against a canto, the rival is no longer a random hand. If they sing with probability $P(c \mid t)$ given their tanto, $$P(t \mid c) = \frac{P(c \mid t)\,P(t)}{\sum_s P(c \mid s)\,P(s)}.$$ A simple model: they always sing with $t \ge \tau$ and bluff with probability $\beta$ below it. With $\tau = 27$, as pie with 29 (7 and 2 de oros, 1 de copas): if they never bluff ($\beta = 0$) you win 45.3%; if they bluff with $\beta = 0.2$, you win 66.4%. **Your chance depends more on the rival than on your cards**, and estimating $\tau$ and $\beta$ is reading the rival.`,
+          tex`Contra un canto, el rival ya no es una mano al azar. Si canta con probabilidad $P(c \mid t)$ según su tanto, $$P(t \mid c) = \frac{P(c \mid t)\,P(t)}{\sum_s P(c \mid s)\,P(s)}.$$ Un modelo simple: canta siempre con $t \ge \tau$ y farolea con probabilidad $\beta$ por debajo. Con $\tau = 27$, siendo pie con 29 (7 y 2 de oros, 1 de copas): si nunca farolea ($\beta = 0$) ganás 45,3 %; si farolea con $\beta = 0{,}2$, ganás 66,4 %. **Tu chance depende más del rival que de tus cartas**, y estimar $\tau$ y $\beta$ es leer al rival. En el gráfico, la distancia entre las dos curvas es lo que cuesta ese canto, y la línea de puntos es lo que hace falta para querer.`,
+          tex`Against a canto, the rival is no longer a random hand. If they sing with probability $P(c \mid t)$ given their tanto, $$P(t \mid c) = \frac{P(c \mid t)\,P(t)}{\sum_s P(c \mid s)\,P(s)}.$$ A simple model: they always sing with $t \ge \tau$ and bluff with probability $\beta$ below it. With $\tau = 27$, as pie with 29 (7 and 2 de oros, 1 de copas): if they never bluff ($\beta = 0$) you win 45.3%; if they bluff with $\beta = 0.2$, you win 66.4%. **Your chance depends more on the rival than on your cards**, and estimating $\tau$ and $\beta$ is reading the rival. On the chart, the gap between the curves is what that canto costs you, and the dashed line is what you need to accept.`,
         ),
+        stat: "envidoOdds",
       },
       {
         kind: "choice",
@@ -183,9 +184,10 @@ export const ADVANCED: Level[] = [
         kind: "info",
         title: l("Los puntos no son partidos", "Points aren't partidos"),
         body: l(
-          tex`El objetivo es ganar el partido. Sea $W(a, b)$ tu chance de ganarlo con $a$ puntos contra $b$, con $W = 1$ al llegar a 30. Llamando $W_+$, $W_-$ y $W_{nq}$ a tu chance después de ganar el querido, perderlo o no querer: $$p^* = \frac{W_{nq} - W_-}{W_+ - W_-}.$$ Si $W$ es lineal en la diferencia de puntos, $W_\pm = W_0 \pm cQ$ y $W_{nq} = W_0 - cN$, y vuelve $p^* = \frac{Q - N}{2Q}$. Cerca de 30 o con la falta envido, $W$ está lejos de ser lineal.`,
-          tex`The goal is winning the partido. Let $W(a, b)$ be your chance of winning it with $a$ points against $b$, with $W = 1$ on reaching 30. Calling $W_+$, $W_-$ and $W_{nq}$ your chance after winning the querido, losing it, or refusing: $$p^* = \frac{W_{nq} - W_-}{W_+ - W_-}.$$ If $W$ is linear in the point difference, $W_\pm = W_0 \pm cQ$ and $W_{nq} = W_0 - cN$, and $p^* = \frac{Q - N}{2Q}$ comes back. Near 30 or with the falta envido, $W$ is far from linear.`,
+          tex`El objetivo es ganar el partido. Sea $W(a, b)$ tu chance de ganarlo con $a$ puntos contra $b$, con $W = 1$ al llegar a 30. Llamando $W_+$, $W_-$ y $W_{nq}$ a tu chance después de ganar el querido, perderlo o no querer: $$p^* = \frac{W_{nq} - W_-}{W_+ - W_-}.$$ Si $W$ es lineal en la diferencia de puntos, $W_\pm = W_0 \pm cQ$ y $W_{nq} = W_0 - cN$, y vuelve $p^* = \frac{Q - N}{2Q}$. Cerca de 30 o con la falta envido, $W$ está lejos de ser lineal: movete en el gráfico hacia los 30 y mirá cómo se separa de la regla en puntos.`,
+          tex`The goal is winning the partido. Let $W(a, b)$ be your chance of winning it with $a$ points against $b$, with $W = 1$ on reaching 30. Calling $W_+$, $W_-$ and $W_{nq}$ your chance after winning the querido, losing it, or refusing: $$p^* = \frac{W_{nq} - W_-}{W_+ - W_-}.$$ If $W$ is linear in the point difference, $W_\pm = W_0 \pm cQ$ and $W_{nq} = W_0 - cN$, and $p^* = \frac{Q - N}{2Q}$ comes back. Near 30 or with the falta envido, $W$ is far from linear: move towards 30 on the chart and watch it leave the points rule.`,
         ),
+        stat: "score",
       },
       {
         kind: "choice",
@@ -211,14 +213,14 @@ export const ADVANCED: Level[] = [
       {
         kind: "choice",
         prompt: l(
-          "Vas 5 a 14, los dos en malas. Cantaste envido y el rival contestó falta envido; no quererla le da 2 puntos (5 a 16), y estimás $W(5, 16) = 0{,}25$. ¿Desde qué chance de ganar el envido conviene querer?",
-          "You trail 5 to 14, both in malas. You sang envido and the rival answered falta envido; refusing gives them 2 points (5 to 16), and you estimate $W(5, 16) = 0.25$. From what chance of winning the envido should you accept?",
+          "Vas 5 a 14, los dos en malas. Cantaste envido y el rival contestó falta envido; no quererla le da 2 puntos (5 a 16), y estimás $W(5, 16) = 0{,}08$. ¿Desde qué chance de ganar el envido conviene querer?",
+          "You trail 5 to 14, both in malas. You sang envido and the rival answered falta envido; refusing gives them 2 points (5 to 16), and you estimate $W(5, 16) = 0.08$. From what chance of winning the envido should you accept?",
         ),
-        options: [pct("25"), pct("46"), pct("50")],
+        options: [pct("8"), pct("46"), pct("50")],
         answer: 0,
         explain: l(
-          tex`$p^* = W_{nq} = W(5, 16) = 0{,}25$. Con 35 % de chance en el envido, querer te deja 35 % de ganar el partido contra 25 % de no querer. Contar en puntos (ganar 25, perder 16, no querido 2) lleva a otra respuesta y es un error: lo que importa es el partido.`,
-          tex`$p^* = W_{nq} = W(5, 16) = 0.25$. With a 35% chance in the envido, accepting leaves you a 35% chance of winning the partido against 25% for refusing. Counting points (win 25, lose 16, refuse 2) leads elsewhere and is a mistake: what matters is the partido.`,
+          tex`$p^* = W_{nq} = W(5, 16) = 0{,}08$. Con 35 % de chance en el envido, querer te deja 35 % de ganar el partido contra 8 % de no querer. Contar en puntos (ganar 25, perder 16, no querido 2) lleva a otra respuesta y es un error: lo que importa es el partido.`,
+          tex`$p^* = W_{nq} = W(5, 16) = 0.08$. With a 35% chance in the envido, accepting leaves you a 35% chance of winning the partido against 8% for refusing. Counting points (win 25, lose 16, refuse 2) leads elsewhere and is a mistake: what matters is the partido.`,
         ),
       },
       {

@@ -103,6 +103,13 @@ describe("Lesson", () => {
     expect(screen.getAllByRole("img", { name: "Parda" })).toHaveLength(2); // guide + ronda 3
   });
 
+  it("offers a practice game against the level's rival, with the champion's hints", async () => {
+    const practice = { ...level.practice, rival: "zorro" };
+    render(Lesson, { level: { ...level, practice, steps: level.steps.slice(0, 1) } });
+    await fireEvent.click(screen.getByRole("button", { name: /Continuar/ }));
+    expect(screen.getByTestId("lesson-done").textContent).toContain("Un mano a mano contra Zorro");
+  });
+
   it("answers once per step", async () => {
     render(Lesson, { level: { ...level, steps: level.steps.slice(1) } });
     await fireEvent.click(screen.getByRole("button", { name: "12 de oros" }));

@@ -11,6 +11,7 @@ import {
   equilibriumBluffShare,
   equityBreakEven,
   minimumAcceptance,
+  partidoChance,
   posteriorAfterCanto,
   pTantoAtLeast,
   pWinEnvido,
@@ -102,8 +103,8 @@ describe("advanced lessons: the numbers they teach", () => {
     // Falta envido in malas: refusing gives 2 (envido, then falta).
     expect(envidoPoints(["envido", "falta_envido"], false)).toBe(2);
     expect(envidoPoints(["envido", "falta_envido"], true, [5, 14])).toBe(25);
-    expect(equityBreakEven(1, 0, 0.25)).toBe(0.25);
-    expect(answerOf("valor", /falta envido/)).toBe("25%");
+    const refused = partidoChance(5, 16);
+    expect(answerOf("valor", /falta envido/)).toBe(percent(equityBreakEven(1, 0, refused)));
     // Linear equity gives the points rule back.
     const [w0, c, Q, N] = [0.5, 0.01, 2, 1];
     expect(equityBreakEven(w0 + c * Q, w0 - c * Q, w0 - c * N)).toBeCloseTo(breakEven(Q, N), 12);

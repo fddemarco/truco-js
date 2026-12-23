@@ -3,6 +3,7 @@
   import Avatar from "$lib/components/Avatar.svelte";
   import PlayingCard from "$lib/components/PlayingCard.svelte";
   import { SENA_NAMES } from "$lib/avatar/avatar";
+  import { ratedBot } from "$lib/bots/roster";
   import { cardName } from "$lib/cards";
   import { i18n, t, type MessageKey } from "$lib/i18n.svelte";
   import {
@@ -16,7 +17,7 @@
   } from "$lib/tutorial/lesson";
   import type { Level, Text, Who } from "$lib/tutorial/levels";
   import { lessonMarkdown } from "$lib/tutorial/markdown";
-  import { startPractice } from "$lib/tutorial/practice";
+  import { startAssisted, startPractice } from "$lib/tutorial/practice";
   import { completeLevel, nextLevel, stars } from "$lib/tutorial/progress.svelte";
   import { card, cards } from "$lib/tutorial/truco";
   import Cheatsheet from "./Cheatsheet.svelte";
@@ -108,7 +109,10 @@
 
   async function practice() {
     starting = true;
-    practiceError = await startPractice(level.practice.format, level.practice.mode, level.id);
+    const { format, mode, rival } = level.practice;
+    practiceError = rival
+      ? await startAssisted(rival, level.id)
+      : await startPractice(format, mode, level.id);
     starting = false;
   }
 
@@ -120,6 +124,7 @@
     }
   }
 
+  const rival = $derived(level.practice.rival ? ratedBot(level.practice.rival) : undefined);
   const tableName = $derived(
     level.practice.format === "pica_pica" ? t("learn.table.1v1") : t("learn.table.3v3"),
   );
@@ -237,10 +242,14 @@
         <button type="button" class="btn" onclick={restart}>{t("learn.replay")}</button>
       </div>
       <p class="text-xs text-amber-100/60">
-        {t("learn.practiceHint", {
-          table: tableName,
-          mode: t(`learn.mode.${level.practice.mode}` as MessageKey),
-        })}
+        {#if rival}
+          {t("learn.practiceRivalHint", { rival: rival.label[i18n.locale] })}
+        {:else}
+          {t("learn.practiceHint", {
+            table: tableName,
+            mode: t(`learn.mode.${level.practice.mode}` as MessageKey),
+          })}
+        {/if}
       </p>
       {#if practiceError}<p class="text-sm text-red-600">{practiceError}</p>{/if}
     </div>

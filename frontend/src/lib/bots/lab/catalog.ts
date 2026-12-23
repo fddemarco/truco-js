@@ -39,7 +39,7 @@ export const BASELINES: BotSpec[] = [
   ...CARACTERES,
   // Falta envido at every chance: what a bot trained against the champion found (note 0090).
   { family: "faltero", name: "faltero" },
-  // A bandit that moves to whichever of three rule bots is working (note 0114).
+  // A bandit that moves to whichever of three rule bots is working (note 0115).
   saved("veleta-2"),
 ];
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  acceptValue,
   allHands,
   bluffBreakEven,
   breakEven,
@@ -12,8 +13,12 @@ import {
   pAnyDealt,
   pHandHas,
   pHandHasAtLeast,
+  partidoChance,
   pTantoAtLeast,
   rondaWinner,
+  scoreBreakEven,
+  singBreakEven,
+  singValue,
   tanto,
   tantoDistribution,
   trucoPoints,
@@ -125,5 +130,41 @@ describe("statistics", () => {
     expect(breakEven(4, 3)).toBe(0.125);
     expect(bluffBreakEven(2, 1, 1)).toBeCloseTo(1 / 3);
     expect(bluffBreakEven(3, 2, 2)).toBeCloseTo(1 / 5);
+  });
+});
+
+describe("the charts' curves", () => {
+  it("joins both break-evens in the sing-or-stay-quiet frontier", () => {
+    for (const [q, n, b] of [
+      [2, 1, 1],
+      [3, 2, 2],
+      [4, 3, 3],
+    ]) {
+      // Someone who always accepts: sing as the favourite. Past the bluff's bar: with anything.
+      expect(singBreakEven(0, q, n, b)).toBeCloseTo(0.5, 12);
+      const bluff = bluffBreakEven(q, n, b);
+      expect(singBreakEven(bluff - 1e-9, q, n, b)).toBeCloseTo(0, 6);
+      expect(singBreakEven(bluff, q, n, b)).toBe(0);
+      // On the frontier, singing is worth the same as staying quiet.
+      const p = singBreakEven(bluff / 2, q, n, b);
+      expect(singValue(bluff / 2, p, q, n)).toBeCloseTo(acceptValue(p, b), 12);
+    }
+    expect(singBreakEven(0.25, 2, 1, 1)).toBeCloseTo(0.25, 12);
+  });
+
+  it("knows the chance of the partido from any score", () => {
+    expect(partidoChance(12, 12)).toBeCloseTo(0.5, 12);
+    expect(partidoChance(30, 12)).toBe(1);
+    expect(partidoChance(12, 31)).toBe(0);
+    expect(partidoChance(20, 9) + partidoChance(9, 20)).toBeCloseTo(1, 12);
+    for (let mine = 0; mine < 30; mine++)
+      expect(partidoChance(mine + 1, 15)).toBeGreaterThan(partidoChance(mine, 15));
+  });
+
+  it("asks for nothing when refusing already loses, and for the points' bar at the start", () => {
+    expect(scoreBreakEven(20, 29, 2, 1)).toBe(0);
+    expect(scoreBreakEven(20, 28, 3, 2)).toBe(0);
+    expect(scoreBreakEven(0, 0, 2, 1)).toBeCloseTo(breakEven(2, 1), 2);
+    expect(scoreBreakEven(5, 27, 2, 1)).toBeLessThan(scoreBreakEven(28, 10, 2, 1));
   });
 });

@@ -1,0 +1,119 @@
+import { fireEvent, render, screen, within } from "@testing-library/svelte";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { i18n } from "$lib/i18n.svelte";
+import type { StatKey } from "$lib/tutorial/levels";
+import TutorialStat from "../TutorialStat.svelte";
+
+const show = (stat: StatKey) => render(TutorialStat, { stat });
+const slide = (name: string | RegExp, value: number) =>
+  fireEvent.input(screen.getByRole("slider", { name }), { target: { value: String(value) } });
+const verdict = () => screen.getByTestId("verdict").textContent!.replace(/\s+/g, " ");
+const points = () =>
+  within(screen.getByTestId("critical-points"))
+    .getAllByRole("listitem")
+    .map((li) => li.textContent!.replace(/\s+/g, " ").trim());
+
+const before = i18n.locale;
+beforeEach(() => (i18n.locale = "en"));
+afterEach(() => (i18n.locale = before));
+
+describe("the formulas' charts", () => {
+  it("accepts from the break-even on, whatever the canto", async () => {
+    show("breakEven");
+    await slide(/chance of winning/, 26);
+    expect(verdict()).toMatch(/^Quiero Accepting is worth −1 points and refusing −1/);
+    await slide(/chance of winning/, 24);
+    expect(verdict()).toMatch(/^No quiero/);
+    // A vale cuatro asks for half of that.
+    await fireEvent.click(screen.getByRole("button", { name: "Vale cuatro" }));
+    expect(verdict()).toMatch(/^Quiero/);
+    expect(points()[0]).toContain("12.5%");
+  });
+
+  it("bluffs past the bar", async () => {
+    show("bluff");
+    await slide(/refuses/, 34);
+    expect(verdict()).toMatch(/^Bluff /);
+    await slide(/refuses/, 33);
+    expect(verdict()).toMatch(/^Don't bluff/);
+  });
+
+  it("joins the hand and the refusals", async () => {
+    show("singMap");
+    await slide(/refuses/, 0);
+    await slide(/chance of winning/, 40);
+    expect(verdict()).toMatch(/^Stay quiet/);
+    await slide(/refuses/, 25);
+    expect(verdict()).toMatch(/^Sing/);
+    await slide(/chance of winning/, 0);
+    expect(verdict()).toMatch(/^Stay quiet/);
+    await slide(/refuses/, 40);
+    expect(verdict()).toMatch(/^Sing/);
+  });
+
+  it("asks for more tanto against someone who never bluffs", async () => {
+    show("envidoOdds");
+    await fireEvent.click(screen.getByRole("button", { name: "Pie" }));
+    await slide(/bluffs below/, 0);
+    await slide(/tanto/, 27);
+    expect(verdict()).toMatch(/^No quiero/);
+    await slide(/bluffs below/, 60);
+    expect(verdict()).toMatch(/^Quiero/);
+  });
+
+  it("asks for nothing when refusing loses the partido", async () => {
+    show("score");
+    await slide(/rival's points/, 29);
+    expect(verdict()).toMatch(/^Quiero from 0%/);
+    await slide(/rival's points/, 5);
+    expect(verdict()).toMatch(/^Quiero from 30%/);
+  });
+
+  it("says who gains by changing, and nobody at the equilibrium", async () => {
+    show("equilibrium");
+    expect(verdict()).toMatch(/^Bluff more The rival should accept less/);
+    await fireEvent.click(within(screen.getByTestId("critical-points")).getAllByRole("button")[0]);
+    expect(verdict()).toMatch(/^Bluffing changes nothing Accepting or not is the same/);
+  });
+
+  it("stands on a critical point when it is tapped", async () => {
+    show("bluff");
+    await fireEvent.click(within(screen.getByTestId("critical-points")).getAllByRole("button")[2]);
+    expect((screen.getByRole("slider") as HTMLInputElement).value).toBe("0");
+    expect(verdict()).toMatch(/^Don't bluff/);
+  });
+
+  it.each<[StatKey, number]>([
+    ["tantoChart", 3],
+    ["breakEven", 2],
+    ["bluff", 3],
+    ["singMap", 3],
+    ["envidoOdds", 3],
+    ["score", 2],
+    ["equilibrium", 4],
+    ["habits", 2],
+    ["rivals", 3],
+  ])("numbers and explains %s's critical points", (stat, count) => {
+    show(stat);
+    expect(points()).toHaveLength(count);
+    for (const text of points()) expect(text).not.toMatch(/\{|NaN|undefined/);
+  });
+});
+
+describe("the champion's charts", () => {
+  it("orders the habits by what they are worth against each group", async () => {
+    show("habits");
+    const first = () => screen.getByTestId("chart-habits").querySelector("[data-habit]")!;
+    expect(first().getAttribute("data-habit")).toBe("bluff");
+    await fireEvent.click(screen.getByRole("button", { name: "Stronger bots" }));
+    const real = document.querySelector('[data-habit="real"]')!;
+    expect(real.textContent).toContain("−1.2");
+  });
+
+  it("says when a rival gave too little to go by", () => {
+    show("rivals");
+    const row = document.querySelector('[data-rival="maniac"]')!;
+    expect(row.textContent).toContain("hardly ever comes up");
+    expect(document.querySelector('[data-rival="sheriff"]')!.textContent).toContain("100%");
+  });
+});
