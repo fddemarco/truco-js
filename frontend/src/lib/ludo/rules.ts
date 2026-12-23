@@ -45,7 +45,7 @@ function blocked(sides: readonly Side[], seat: number, step: number): boolean {
 }
 
 /** The step the die takes a token to, or null if it can't move. */
-export function target(
+export function landing(
   sides: readonly Side[],
   seat: number,
   token: number,

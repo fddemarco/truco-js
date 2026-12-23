@@ -110,7 +110,9 @@
         const { arm } = sides[e.seat];
         const [from, to] = [spotOf(arm, e.start), spotOf(arm, CASA, e.token)].map(near);
         knock({ pitch: 260, volume: 0.6, length: 0.12 });
-        const back = calm() || play(EATEN_S / eaten.length, (time) => {
+        const back =
+          calm() ||
+          play(EATEN_S / eaten.length, (time) => {
             const k = ease((time * eaten.length) / EATEN_S);
             walking = { seat: e.seat, token: e.token, at: between(from, to, k) };
           });

@@ -4,7 +4,7 @@
   import DieFace from "$lib/stage/dice/DieFace.svelte";
   import Board from "./Board.svelte";
   import { placed, spotOf, type Offer, type Spot } from "./board";
-  import { target, type Side } from "./rules";
+  import { landing, type Side } from "./rules";
 
   // What the lessons and the examples draw: the board, or a part of it, with the die beside it
   // and where the first side's tokens would go with it.
@@ -28,7 +28,7 @@
   const offers = $derived.by((): Offer[] => {
     const standing = placed(sides, 0);
     return show.flatMap((token) => {
-      const end = target(sides, 0, token, die ?? 0, barreras);
+      const end = landing(sides, 0, token, die ?? 0, barreras);
       if (end === null) return [];
       const to = spotOf(sides[0].arm, end, token);
       return [{ seat: 0, token, from: standing[token].at, to, eats: false }];

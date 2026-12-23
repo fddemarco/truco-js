@@ -144,9 +144,7 @@ class LudoBoard extends Table3D implements LudoShow {
     const { look, scene } = this.stage;
     const frame = { w: 16.2, d: 16.2, r: 0.5, h: TOP + 0.12 - FLOOR, y: FLOOR, bevel: 0.1 };
     const { felt, trim } = look;
-    scene.add(
-      slab({ ...frame, hole: { w: 15, d: 15, r: 0.05 }, material: trim }),
-    );
+    scene.add(slab({ ...frame, hole: { w: 15, d: 15, r: 0.05 }, material: trim }));
     const face = new THREE.Mesh(
       new THREE.PlaneGeometry(2 * HALF, 2 * HALF),
       standard({ map: printed(options.home), roughness: 0.6, envMapIntensity: 0.4 }),
