@@ -4,7 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="only light dark" />
-    <!-- Day or night before the first paint: the rules of src/lib/theme.svelte.ts. -->
+    <!-- Day or night, and what is behind the page, before the first paint: the rules of
+         src/lib/theme.svelte.ts and src/lib/hub/floor.ts. -->
     <script>
       try {
         var choice = localStorage.getItem("theme");
@@ -14,6 +15,9 @@
         (choice !== "day" && matchMedia("(prefers-color-scheme: dark)").matches)
       )
         document.documentElement.dataset.theme = "night";
+      document.documentElement.dataset.floor = ["/", "/truco"].includes(location.pathname)
+        ? "wood"
+        : "paper";
     </script>
     <link rel="icon" type="image/svg+xml" href="%sveltekit.assets%/favicon.svg" />
     <!-- Installable (Add to Home screen): it then opens full screen from its own icon. -->

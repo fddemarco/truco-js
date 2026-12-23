@@ -22,9 +22,11 @@ function imports(path: string): string[] {
     .map((m) => (m[1].startsWith(".") ? `$lib/${relative(LIB, join(path, "..", m[1]))}` : m[1]));
 }
 
-const HEAVY = /^(three(\/|$)|\$lib\/stage\/(stage|room|surfaces|table)$)|\/(scene|models)$/;
+const HEAVY =
+  /^(three(\/|$)|\$lib\/stage\/(stage|room|surfaces|table|dice\/(die|cup))$)|\/(scene|models)$/;
 const inScene = (path: string) =>
-  /\/(scene|models)\.ts$/.test(path) || /\/stage\/(stage|room|surfaces|table)\.ts$/.test(path);
+  /\/(scene|models)\.ts$/.test(path) ||
+  /\/stage\/(stage|room|surfaces|table|dice\/(die|cup))\.ts$/.test(path);
 
 describe("the 3D stage", () => {
   it("is loaded only by the scenes", () => {
