@@ -61,6 +61,12 @@ export const ICONS = {
     '<path d="M12 3l4.5 7h-9z"/><rect x="3.5" y="14" width="7" height="7" rx="1"/><circle cx="17" cy="17.5" r="3.5"/>',
   restart: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>',
   plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
+  balls:
+    '<circle cx="7.5" cy="8" r="4.5"/><circle cx="17" cy="9.5" r="3.5"/><circle cx="12.5" cy="17.5" r="4"/>',
+  palette:
+    '<path d="M12 3a9 9 0 0 0 0 18c1.5 0 2-1 1.6-2.2-.5-1.6.4-2.8 2-2.8H18a3 3 0 0 0 3-3c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="11" cy="7.5" r="1"/><circle cx="16" cy="9" r="1"/>',
+  beer: '<path d="M6 9v10.5A1.5 1.5 0 0 0 7.5 21h7a1.5 1.5 0 0 0 1.5-1.5V9"/><path d="M16 11h2.5a2 2 0 0 1 2 2v2.5a2 2 0 0 1-2 2H16"/><path d="M5.5 9a3 3 0 0 1 .5-5.5 4 4 0 0 1 6.5-.5A3.2 3.2 0 0 1 16.5 9z"/><path d="M9.5 12.5v5"/><path d="M12.5 12.5v5"/>',
+  boot: '<path d="M4 4v13.5h16.5c0-3-2-4.5-5-5.2C12.5 11.5 11 9.5 11 4z"/><path d="M4 17.5V20h16.5v-2.5"/><path d="m12 10.5 2.5-1.5"/><path d="M4 7.5h7"/>',
   recycle:
     '<path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15"/><path d="M4 20v-5h5"/>',
   finish: '<path d="m6 11 6-6 6 6"/><path d="m6 18 6-6 6 6"/>',

@@ -277,7 +277,7 @@ class DiceTable extends Table3D implements DiceShow {
     this.room.layout(
       tall
         ? { siphon: [-3, -6.4], glass: [-1.1, -5.9] }
-        : { siphon: [-8.4, -4.6], glass: [-6.5, -5.2], peanuts: [-7.6, 1], mate: [7.6, -6] },
+        : { siphon: [-8.3, -2.2], glass: [-6.4, -0.6], peanuts: [-7.8, 2.8], mate: [7.6, -6] },
       tall,
     );
   }

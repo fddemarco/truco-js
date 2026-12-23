@@ -1,14 +1,16 @@
 <script lang="ts">
+  import Icon from "$lib/components/Icon.svelte";
   import { t } from "$lib/i18n.svelte";
   import Segmented from "$lib/setup/Segmented.svelte";
   import Sheet from "$lib/setup/Sheet.svelte";
   import Toggle from "$lib/setup/Toggle.svelte";
   import { allowed, canDouble, CUPS, LENGTHS, SPEEDS, type Options, type Records } from "./game";
   import { recordKey } from "./game";
+  import { SURPRISE_ICONS, SURPRISES } from "./party";
   import SpeedCurve from "./SpeedCurve.svelte";
 
   // Setting up a cup game, as a floating menu over the home or the table: how many cups, how
-  // fast, how long each shuffle is and whether two pairs swap at once, with its record.
+  // fast, how long each shuffle is, whether two pairs swap at once and Modo Fiesta, with its record.
   let {
     options,
     records,
@@ -79,6 +81,38 @@
         on={allowed(chosen).double}
         onChange={(on) => (chosen.double = on)}
       />
+    </section>
+    <section
+      class="space-y-3 rounded-2xl border p-3 {chosen.party
+        ? 'border-amber-400 bg-amber-400/20'
+        : 'border-amber-100/15 bg-black/35'}"
+    >
+      <div class="flex items-center justify-between gap-4">
+        <div>
+          <h3 class="flex items-center gap-2 font-bold text-amber-100">
+            <Icon name="devil" class="h-5 w-5 text-[#ff7a59]" />{t("play.party")}
+          </h3>
+          <p class="text-sm text-amber-100/80">{t("bolita.partyHint")}</p>
+        </div>
+        <Toggle label={t("play.party")} on={chosen.party} onChange={(on) => (chosen.party = on)} />
+      </div>
+      {#if chosen.party}
+        <ul class="grid gap-x-4 gap-y-2 sm:grid-cols-2">
+          {#each SURPRISES as id (id)}
+            <li class="flex items-center gap-2 text-sm">
+              <Icon name={SURPRISE_ICONS[id]} class="h-5 w-5 shrink-0 text-amber-300" />
+              <span>
+                <span class="block leading-tight font-bold text-amber-50"
+                  >{t(`bolita.party.${id}`)}</span
+                >
+                <span class="block leading-tight text-amber-100/75"
+                  >{t(`bolita.party.${id}Hint`)}</span
+                >
+              </span>
+            </li>
+          {/each}
+        </ul>
+      {/if}
     </section>
   </div>
   {#snippet footer()}

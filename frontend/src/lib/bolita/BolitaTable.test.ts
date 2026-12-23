@@ -8,6 +8,7 @@ import BolitaTable from "./BolitaTable.svelte";
 import FlatCups from "./FlatCups.svelte";
 import {
   answerOf,
+  answersOf,
   newGame,
   rateAfter,
   recordKey,
@@ -16,6 +17,7 @@ import {
   type Options,
   type Round,
 } from "./game";
+import { SURPRISES } from "./party";
 import { BolitaSession } from "./session.svelte";
 import type { CupShow } from "./show";
 import { gameSave, optionsSave, recordsSave } from "./store";
@@ -27,7 +29,7 @@ vi.mock("$app/navigation", async () => ({
 }));
 vi.mock("$app/state", () => import("$lib/setup/testNav.svelte"));
 
-const OPTIONS: Options = { cups: 4, speed: "normal", length: "corta", double: false };
+const OPTIONS: Options = { cups: 4, speed: "normal", length: "corta", double: false, party: false };
 
 /** A table that draws nothing and only writes down what it was asked to show. */
 function silent() {
@@ -39,7 +41,10 @@ function silent() {
       return Promise.resolve();
     };
   const show = Object.fromEntries(
-    ["set", "present", "run", "reveal", "turnTo", "dispose"].map((name) => [name, note(name)]),
+    ["set", "present", "run", "mark", "reveal", "tidy", "turnTo", "dispose"].map((name) => [
+      name,
+      note(name),
+    ]),
   ) as unknown as CupShow;
   return { show, calls, of: (name: string) => calls.filter((c) => c[0] === name) };
 }
@@ -69,7 +74,7 @@ describe("a round", () => {
     await session.choose(0); // nothing to answer yet
     await session.shuffle();
     expect(calls.map((c) => c[0])).toEqual(["set", "turnTo", "present", "run"]);
-    expect(of("present")[0][1]).toBe(round.start);
+    expect(of("present")[0][1]).toEqual([round.start]);
     expect(of("run")[0][1]).toEqual(round);
     expect(session.phase).toBe("pick");
     await session.shuffle(); // not again before an answer
@@ -81,12 +86,12 @@ describe("a round", () => {
     await session.shuffle();
     const place = rightPlace(session);
     await session.choose(place);
-    expect(of("reveal")[0]).toEqual(["reveal", place, place]);
+    expect(of("reveal")[0]).toEqual(["reveal", [place], [place]]);
     expect([session.game.found, session.game.missed]).toEqual([1, 0]);
     expect(session.says[0]).toBe("bolita.found");
     expect(session.rate).toBe(rateAfter("normal", 1));
     await session.shuffle();
-    expect(of("present")[1][1]).toBe(place);
+    expect(of("present")[1][1]).toEqual([place]);
   });
 
   it("says nothing of the answer before the cup is up", async () => {
@@ -174,10 +179,16 @@ describe("the table", () => {
     await fireEvent.click(screen.getByRole("radio", { name: "Relámpago" }));
     await fireEvent.click(screen.getByRole("switch", { name: "Dos cambios a la vez" }));
     await fireEvent.click(screen.getByRole("button", { name: "Jugar" }));
-    const chosen: Options = { cups: 7, speed: "relampago", length: "corta", double: true };
+    const chosen: Options = {
+      cups: 7,
+      speed: "relampago",
+      length: "corta",
+      double: true,
+      party: false,
+    };
     expect(session.game.options).toEqual(chosen);
     expect(optionsSave.load()).toEqual(chosen);
-    expect(table.of("set").at(-1)).toEqual(["set", 7, null]);
+    expect(table.of("set").at(-1)).toEqual(["set", 7, null, 7]);
   });
 });
 
@@ -187,14 +198,14 @@ describe("the flat table", () => {
     const onTap = vi.fn();
     render(FlatCups, { onready: (s: CupShow) => (show = s), onTap });
     const round = roundOf({
-      ...newGame({ cups: 5, speed: "relampago", length: "corta", double: true }, 8),
+      ...newGame({ cups: 5, speed: "relampago", length: "corta", double: true, party: false }, 8),
       found: 30,
     });
     round.steps.length = 3;
-    show.set(5, round.start);
+    show.set(5, round.start, 5);
     await tick();
     const holder = () => document.querySelector<HTMLElement>(".cup:has(.ball)")!;
-    await show.present(round.start);
+    await show.present([round.start]);
     await show.run(round);
     await show.turnTo(true);
     await tick();
@@ -204,6 +215,141 @@ describe("the flat table", () => {
     await fireEvent.click(holder());
     expect(onTap).toHaveBeenCalledWith(place);
   }, 15_000);
+});
+
+describe("Modo Fiesta (B7)", () => {
+  const PARTY: Options = { ...OPTIONS, party: true };
+
+  it("asks for every ball, and lets a cup be taken back until the last (B7.3)", async () => {
+    const { session, of } = started({ options: PARTY, round: 1, deck: ["bolitas"] });
+    render(BolitaTable, { session });
+    session.attach(silent().show);
+    const table = silent();
+    session.attach(table.show);
+    expect(of("set")[0]).toEqual(["set", 4, null, 5]); // room for one more cup
+    await session.shuffle();
+    await tick();
+    const balls = answersOf(roundOf(session.game));
+    expect(table.of("present")[0][1]).toHaveLength(2);
+    expect(screen.getByRole("status", { name: "Sorpresas de esta ronda" }).textContent).toContain(
+      "Más bolitas",
+    );
+    const wrong = [0, 1, 2, 3].find((p) => !balls.includes(p))!;
+    await session.choose(wrong);
+    await session.choose(wrong); // taken back
+    await session.choose(balls[1]);
+    await tick();
+    expect(session.phase).toBe("pick");
+    expect(
+      screen.getByRole("button", { name: `Vaso ${balls[1] + 1}`, pressed: true }),
+    ).toBeTruthy();
+    await session.choose(balls[0]);
+    expect(table.of("mark").map((c) => c[1])).toEqual([
+      [wrong],
+      [],
+      [balls[1]],
+      [balls[1], balls[0]],
+    ]);
+    expect(session.game).toMatchObject({ found: 2, missed: 0, round: 2 });
+    expect(session.says[0]).toBe("bolita.found");
+  });
+
+  it("says what was missing when only some are found", async () => {
+    const { session } = started({ options: PARTY, round: 1, deck: ["bolitas"] });
+    await session.shuffle();
+    const balls = answersOf(roundOf(session.game));
+    await session.choose(balls[0]);
+    await session.choose([0, 1, 2, 3].find((p) => !balls.includes(p))!);
+    expect(session.says).toEqual(["bolita.foundSome", { n: 1, of: 2 }]);
+    expect(session.game).toMatchObject({ found: 1, missed: 1 });
+  });
+
+  it("names each surprise as it comes, offers the cups left, and puts them back after", async () => {
+    const { session, show, of } = started({ options: PARTY, round: 1, deck: ["patada"] });
+    const run = show.run.bind(show);
+    show.run = async (round, onMoment) => {
+      await run(round);
+      for (const { moment } of round.steps) if (moment) onMoment?.(moment);
+    };
+    await session.shuffle();
+    expect(session.happened).toEqual(["patada"]);
+    expect(session.choices).toBe(3);
+    await session.choose(3); // that cup is gone
+    expect(session.phase).toBe("pick");
+    await session.choose(rightPlace(session));
+    await session.replay();
+    await session.shuffle();
+    const [first, second] = of("tidy").map((c) => c[1] as Round["steps"]);
+    expect(first).toEqual([]);
+    expect(second.map((s) => s.moment?.kind)).toEqual(["join"]);
+  });
+
+  it("is chosen in the menu, which says what can happen", async () => {
+    render(BolitaHome);
+    await fireEvent.click(screen.getByRole("button", { name: /Vasos y velocidad/ }));
+    await tick();
+    expect(screen.queryByText("¡Patada!")).toBeNull();
+    await fireEvent.click(screen.getByRole("switch", { name: "Modo Fiesta" }));
+    expect(screen.getByText("¡Patada!")).toBeTruthy();
+    await fireEvent.click(screen.getByRole("button", { name: "Jugar" }));
+    expect(gameSave.load()).toMatchObject({ options: { party: true }, round: 0 });
+    expect(gameSave.load()?.deck).toHaveLength(6);
+  });
+
+  it("shows every surprise on the flat table, the balls always in their cups", async () => {
+    let show!: CupShow;
+    render(FlatCups, { onready: (s: CupShow) => (show = s), onTap: vi.fn() });
+    const game = {
+      ...newGame({ ...PARTY, speed: "relampago" }, 5),
+      round: 1,
+      deck: [...SURPRISES],
+    } satisfies Game;
+    const round = roundOf(game);
+    const step = { swaps: [], rate: 5 };
+    round.start = 1;
+    round.extras = [2];
+    round.steps = [
+      { ...step, moment: { kind: "join", place: 0 } }, // the balls are in 2 and 3
+      { ...step, moment: { kind: "paint", colours: [0, 1, 2, 3, 4] } },
+      { ...step, moment: { kind: "beer" } },
+      { ...step, moment: { kind: "dark", on: true } },
+      { swaps: [{ a: 0, b: 2, front: true }], rate: 5 }, // 0 and 3
+      { ...step, moment: { kind: "leave", place: 1, kicked: true } }, // 0 and 2
+    ];
+    const cups = () => [...document.querySelectorAll<HTMLElement>(".cup")];
+    const inOrder = () => cups().toSorted((a, b) => Number(a.dataset.x) - Number(b.dataset.x));
+    show.set(4, 1, 5);
+    await show.present([1, 2]);
+    const seen: string[] = [];
+    await show.run(round, (moment) => seen.push(moment.kind));
+    await tick();
+    expect(seen).toEqual(["join", "paint", "beer", "dark", "leave"]);
+    expect(cups()).toHaveLength(4);
+    expect(document.querySelector(".beer")).toBeTruthy();
+    expect(document.querySelector(".dark")).toBeTruthy();
+    show.mark([0, 2]);
+    await tick();
+    expect(inOrder().map((c) => c.querySelector(".marked") !== null)).toEqual([
+      true,
+      false,
+      true,
+      false,
+    ]);
+    await show.reveal([0, 2], answersOf(round));
+    await tick();
+    expect(inOrder().map((c) => c.querySelector(".ball") !== null)).toEqual([
+      true,
+      false,
+      true,
+      false,
+    ]);
+    await show.tidy([]);
+    await tick();
+    expect(document.querySelectorAll(".beer, .dark, .loose")).toHaveLength(0);
+    await show.turnTo(true);
+    await tick();
+    expect(document.querySelectorAll(".ball")).toHaveLength(1);
+  }, 20_000);
 });
 
 describe("the home", () => {
