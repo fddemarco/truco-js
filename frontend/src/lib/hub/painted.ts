@@ -17,4 +17,5 @@ export const PAINTED: Partial<Record<GameId, Painted>> = {
   truco: { shape: "book", width: 800, height: 902 },
   escoba: { shape: "label", width: 800, height: 533 },
   chinchon: { shape: "label", width: 800, height: 533 },
+  casita: { shape: "label", width: 800, height: 533 },
 };
