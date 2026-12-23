@@ -33,3 +33,4 @@ One short file per decision that is architectural: wide impact, global effect, o
 | [0018](0018-conga-is-chinchons-engine-with-other-rules.md) | Conga is chinchón's engine and table with other rules, not a copy | Accepted | 2026-12-22 |
 | [0019](0019-poker-is-a-tournament-with-play-chips.md) | Poker is a tournament whose chips live only inside the game | Accepted | 2026-12-22 |
 | [0020](0020-the-champion-chooses-its-cards.md) | The champion is a net that sees its cards and chooses which one to play | Accepted | 2026-12-23 |
+| [0021](0021-the-app-is-ignitro-and-truco-its-first-game.md) | The app is called Ignitro; its insides keep the name truco | Accepted | 2026-12-23 |

@@ -211,6 +211,7 @@ Night follows the device until the player chooses with the button in the homes' 
 ## The hub
 
 - **Every game is matches,** since truco is scored with them: truco's is a painted matchbook, the others matchboxes with a painted label (`static/hub/`, prompts in `docs/art-prompts.md` Part 5), or until it is painted a drawn one, in eight inks and with one joke that moves when it is pointed at. Don't put a game there with a stock card fan or an icon.
+- **The title is the app's name,** Ignitro, in matches (`APP_NAME`, `lib/app.ts`), and the logo is the same matches made small. What the table shouts (¡Falta uno!) goes under it. Truco names only the game.
 - **The matches in sight are the players it takes at most,** in the box's tray or standing behind the matchbook's cover, and the caption says it in words.
 - **What is written on the table stands out from it.** By day the wood is pale, so the title's matches and the text are dark; by night the wood is near-black and both are pale: at least 4.5 to 1, over the sun's stripes and the grain too. Pale matches on the pale wood were lost, and a painted teal table (tried in #119) lost the bar. A name on a label has an ink line around it.
 - **By night the title is the lamp:** its matches light up, and the boxes further away get darker, never so dark that a name can't be read. The one pointed at is held to the light.

@@ -1,6 +1,6 @@
-# Truco
+# Ignitro
 
-Truco tournament webapp with an RL-powered bot
+A webapp of table games: truco first, with an RL-powered bot, and 14 more. **Ignitro** is the app's name for players (`APP_NAME`, `frontend/src/lib/app.ts`); truco is the game, and the old identifiers that keep the name (storage keys, `app/truco/`, the repository: ADR 0021).
 
 Stack:
 

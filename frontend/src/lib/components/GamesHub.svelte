@@ -1,5 +1,6 @@
 <script lang="ts">
   import "@fontsource/ranchers/latin-400.css";
+  import { APP_NAME } from "$lib/app";
   import { GAMES, gamesIn, GROUPS, type GameEntry } from "$lib/games";
   import Matchbook from "$lib/hub/Matchbook.svelte";
   import Matchbox from "$lib/hub/Matchbox.svelte";
@@ -15,8 +16,8 @@
   import ScreenButton from "./ScreenButton.svelte";
 
   // The app's home (/): a bar's table with a matchbox per game, since truco is scored with
-  // matches, and the title laid out with them: "¡Falta uno!", what a table shouts when it is a
-  // player short. By day the sun comes through the window; by night the matches of the title are
+  // matches, and the app's name laid out with them; under it, "¡Falta uno!", what a table shouts
+  // when it is a player short. By day the sun comes through the window; by night the matches of the title are
   // lit and give the table its light. Truco's box is the big one. A game still being built shows
   // shut, as coming soon. Each game's own home (/truco...) has its play, learn and rules.
 
@@ -67,10 +68,11 @@
   <section class="grid items-center gap-x-10 gap-y-6 sm:grid-cols-2 sm:pb-2">
     <div class="relative z-10">
       <h1>
-        <span class="sr-only">{t("hub.title")}</span>
-        <MatchLettering text={t("hub.titleLines")} />
+        <span class="sr-only">{APP_NAME}</span>
+        <MatchLettering text={APP_NAME} />
       </h1>
-      <p class="ink mt-3 max-w-md text-base sm:text-lg">{t("hub.intro", { n: GAMES.length })}</p>
+      <p class="ink call mt-4 text-3xl sm:text-4xl">{t("hub.call")}</p>
+      <p class="ink mt-2 max-w-md text-base sm:text-lg">{t("hub.intro", { n: GAMES.length })}</p>
     </div>
     <div class="first">{@render box(first, true)}</div>
   </section>
@@ -111,7 +113,8 @@
   .ink {
     color: var(--ink);
   }
-  h2 {
+  h2,
+  .call {
     font-family: "Ranchers", "Arial Black", sans-serif;
     line-height: 1;
   }

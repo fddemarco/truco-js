@@ -1,6 +1,6 @@
-# Truco
+# Ignitro
 
-A card games webapp: truco with an RL-powered bot, escoba de 15, chinchón, conga, chancho va, casita robada, canasta, dominó, Letrero (a crossword board game in Spanish and English), generala (with 3D dice), batalla naval (on a 3D table), poker (Texas Hold'em with play chips), a solitaire with the Spanish deck, mahjong solitaire and ¿Dónde está la bolita? (follow the cup, in 3D) (the home page is a hub with a tile per game). You can play one against one, two against two or three against three, against people (on one device or online) and bots. It follows the official [Se Pica TSA reglamento](docs/reglamento-truco-sepica.md).
+A webapp of table games: truco with an RL-powered bot, escoba de 15, chinchón, conga, chancho va, casita robada, canasta, dominó, Letrero (a crossword board game in Spanish and English), generala (with 3D dice), batalla naval (on a 3D table), poker (Texas Hold'em with play chips), a solitaire with the Spanish deck, mahjong solitaire and ¿Dónde está la bolita? (follow the cup, in 3D) (the home page is a hub with a tile per game). You can play one against one, two against two or three against three, against people (on one device or online) and bots. It follows the official [Se Pica TSA reglamento](docs/reglamento-truco-sepica.md).
 
 **Stack:** FastAPI + SQLModel (SQLite locally, Neon Postgres on Vercel) · a pure-Python truco engine · SvelteKit SPA + TypeScript + Tailwind · client-side bots on a TypeScript port of the engine.
 

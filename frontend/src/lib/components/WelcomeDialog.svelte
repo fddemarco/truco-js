@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import { LOGO } from "$lib/cards";
+  import { APP_LOGO, APP_NAME } from "$lib/app";
   import { t } from "$lib/i18n.svelte";
   import { profile, updateProfile } from "$lib/profile.svelte";
   import { theme } from "$lib/theme.svelte";
@@ -30,9 +30,9 @@
   >
     <div class="flex flex-col items-center text-center">
       <img
-        src={LOGO}
-        alt="Truco"
-        width="232"
+        src={APP_LOGO}
+        alt={APP_NAME}
+        width="254"
         height="72"
         class="h-14 w-auto rounded-lg {theme.night ? 'bg-[#fbf3e0] px-3 py-1' : ''}"
       />

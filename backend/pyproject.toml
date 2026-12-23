@@ -1,7 +1,7 @@
 [project]
 name = "truco-api"
 version = "0.1.0"
-description = "Truco tournament webapp with an RL-powered bot"
+description = "Ignitro: truco, with an RL-powered bot, and other table games"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",

@@ -1,25 +1,19 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { APP_NAME } from "$lib/app";
 import { GAMES } from "$lib/games";
-import { en } from "$lib/messages/en";
-import { es } from "$lib/messages/es";
 import { LABELS } from "./labels";
 import { canSpell, spell } from "./matches";
 import { PAINTED } from "./painted";
 
 describe("the hub's title in matches", () => {
-  it.each([
-    ["es", es],
-    ["en", en],
-  ])("spells the title of %s, the same words the page says", (_, messages) => {
-    const lines = messages["hub.titleLines"];
-    expect(lines.replace("\n", " ")).toBe(messages["hub.title"]);
-    expect(canSpell(lines)).toBe(true);
+  it("spells the app's name", () => {
+    expect(canSpell(APP_NAME)).toBe(true);
   });
 
   it("keeps every match inside the drawing, and lays the same ones every time", () => {
-    const word = spell(es["hub.titleLines"]);
-    expect(word).toEqual(spell(es["hub.titleLines"]));
+    const word = spell(APP_NAME);
+    expect(word).toEqual(spell(APP_NAME));
     for (const { x1, y1, x2, y2 } of word.matches) {
       for (const x of [x1, x2]) expect(x > 0 && x < word.width).toBe(true);
       for (const y of [y1, y2]) expect(y > 0 && y < word.height).toBe(true);

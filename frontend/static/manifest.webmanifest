@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Truco",
-  "short_name": "Truco",
+  "name": "Ignitro",
+  "short_name": "Ignitro",
   "description": "Una mesa de bar en el bolsillo: truco, escoba, dados y más, con amigos o contra bots.",
   "lang": "es",
   "start_url": "/",
