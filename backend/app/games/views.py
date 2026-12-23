@@ -14,6 +14,7 @@ from app.games.schemas import (
     EnvidoView,
     FlorView,
     GameView,
+    InPlayView,
     PartyView,
     PeekView,
     PendingView,
@@ -138,9 +139,22 @@ def table_party(game: "GameSession") -> ManoParty | None:
     return None
 
 
-def _active(m: Modifier, manos_left: int | None = None) -> ActiveModifierView:
-    return ActiveModifierView(
-        id=m.id, team=m.team, seat=m.seat, target=m.target, manos_left=manos_left
+def _active(m: Modifier) -> ActiveModifierView:
+    return ActiveModifierView(id=m.id, team=m.team, seat=m.seat, target=m.target)
+
+
+def _in_play(run: PartyRun) -> InPlayView | None:
+    now = run.in_play
+    if now is None:
+        return None
+    mod = REGISTRY[now.id]
+    return InPlayView(
+        id=now.id,
+        kind=mod.kind.value,
+        team=now.team,
+        manos=mod.manos,
+        manos_left=run.manos_left,
+        passive=mod.passive,
     )
 
 
@@ -153,12 +167,20 @@ def party_view(run: PartyRun, mano: ManoParty | None, me: int | None) -> PartyVi
     view = PartyView(
         intensity=run.setup.intensity,
         slots=len(run.deck),
-        revealed=[RevealView(id=r.id, team=r.team, at=r.at) for r in run.revealed],
+        revealed=[
+            RevealView(
+                id=r.id,
+                team=r.team,
+                at=r.at,
+                score=list(r.score) if r.score else None,
+                odds=r.odds,
+            )
+            for r in run.revealed
+        ],
         next_at=run.next_at,
+        in_play=_in_play(run),
         charges=[[m.id for m in run.charges[t]] for t in (0, 1)],
-        stage=_active(run.stage, run.stage_left) if run.stage else None,
-        permanents=[_active(m) for m in run.permanents],
-        tricked=any(m.id == "carta_trucha" for m in run.permanents),
+        tricked=run.in_play is not None and run.in_play.id == "carta_trucha",
     )
     if mano is not None:
         view.effects = [_active(m) for m in mano.effects]

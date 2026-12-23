@@ -16,10 +16,12 @@ describe("the Modo Fiesta reveal", () => {
       revealed: [...old, { id: "borron", side: 1 }],
       sideName,
       catalogue: CHINCHON_PARTY,
+      note: "Dura 3 manos",
     });
     const shown = screen.getByTestId("party-reveal");
     expect(shown.textContent).toContain("Borrón");
     expect(shown.textContent).toContain("Beto");
     expect(shown.textContent).toContain("un jugador");
+    expect(shown.textContent).toContain("Dura 3 manos");
   });
 });

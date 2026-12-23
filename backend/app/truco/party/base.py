@@ -7,9 +7,9 @@ grants, the engine's hooks and the API's catalogue pick it up from `REGISTRY`.
 
 Which hooks run when:
 - `on_reveal(match)`: an instant, once, when it is revealed (before the deal).
-- `on_deal(mano)`: every deal while active (stages and permanents), or the deal right after its
+- `on_deal(mano)`: every deal while in play (stages), or the deal right after its
   reveal (instants). It may change the dealt cards through `ManoParty`.
-- Rules (stages, permanents, a charge's effect for the mano, passive charges): `rank`, `tanto`,
+- Rules (stages, a charge's effect for the mano, passive charges): `rank`, `tanto`,
   `envido_points`, `truco_points`, `hand_winner`, `allows`, `sena_chance`.
 - Charges: `uses(contest, seat)` lists the legal `usar_poder` actions, `use(...)` applies one.
 - `on_contest(contest, mano)`: once, when the mano's first contest starts (flor, Pasala).
@@ -60,7 +60,8 @@ class Modifier:
     power: ClassVar[int]  # 1-5 (party-mode §2.1)
     grant: ClassVar[Grant]
     partners_only: ClassVar[bool] = False  # needs teammates (2 v 2 or 3 v 3)
-    manos: ClassVar[int | None] = None  # a stage that lasts this many manos (else until replaced)
+    manos: ClassVar[int] = 3  # in play this many manos (a charge, at most: it ends when used)
+    drawn: ClassVar[bool] = True  # False: kept only for the games saved with it
     passive: ClassVar[bool] = False  # a charge the engine applies by itself (no action)
     order: ClassVar[int] = 0  # rule hooks run in this order: additions (0) before products (10)
     secret: ClassVar[bool] = False  # the table learns the team that used it, not the player

@@ -188,6 +188,7 @@ class AnchoAsegurado(Modifier):
     id = "ancho_asegurado"
     scope = Scope.JUGADOR
     kind = Kind.INSTANTANEO
+    manos = 1
     grant = Grant.SORTEO
     power = 3
 

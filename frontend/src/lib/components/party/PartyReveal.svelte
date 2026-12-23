@@ -21,10 +21,13 @@
     revealed,
     sideName,
     catalogue = MODIFIERS,
+    note,
   }: {
     revealed: Revealed[];
     sideName: (side: number) => string;
     catalogue?: Catalogue;
+    /** A line under what it does: how long the one just revealed lasts. */
+    note?: string;
   } = $props();
 
   // A modifier turned up: show it big over the table for a moment. Only reveals that happen
@@ -76,6 +79,7 @@
         <span class="text-sm font-bold" style="color: var(--c)">{sideName(shown.team)}</span>
       {/if}
       <span class="text-sm text-amber-100/80">{modText(shown.id, catalogue)}</span>
+      {#if note}<span class="text-sm font-bold text-amber-200">{note}</span>{/if}
     </button>
   {/key}
 {/if}

@@ -1094,11 +1094,10 @@ describe("GameTable in Modo Fiesta", () => {
   const party = (extra: Partial<NonNullable<GameView["party"]>> = {}): GameView["party"] => ({
     intensity: "normal",
     slots: 5,
-    revealed: [{ id: "robo", team: 0, at: 10 }],
+    revealed: [{ id: "robo", team: 0, at: 10, score: [3, 7], odds: 0.58 }],
     next_at: 20,
-    charges: [["robo", "escudo"], ["espia"]],
-    stage: null,
-    permanents: [],
+    in_play: { id: "robo", kind: "carga", team: 0, manos: 3, manos_left: 2, passive: false },
+    charges: [["robo"], []],
     effects: [],
     uses: [],
     face_up: {},
@@ -1113,24 +1112,32 @@ describe("GameTable in Modo Fiesta", () => {
   const robo = (target: number, c: ReturnType<typeof card>) =>
     action("usar_poder", { power: "robo", target, card: c });
 
-  it("shows the deck: revealed markers and the slots still face down", () => {
+  it("shows the one in play: what it does, who has it and the manos left", () => {
     setup(makeView({ party: party() }));
     const hud = screen.getByTestId("party-hud");
-    expect(within(hud).getAllByTestId("party-revealed")).toHaveLength(1);
-    expect(within(hud).getAllByRole("img", { name: "Robo" })[0].dataset.scope).toBe("jugador");
-    expect(within(hud).getAllByRole("img", { name: "Escudo" })[0].dataset.scope).toBe("equipo");
-    expect(within(hud).getByText("Próximo a los 20")).toBeTruthy();
+    expect(within(hud).getByTestId("party-now").textContent).toBe("Robo");
+    expect(within(hud).getByRole("img", { name: "Robo" }).dataset.scope).toBe("jugador");
+    expect(within(hud).getByTestId("party-owner").textContent).toContain("Los Pumas (tu equipo)");
+    expect(within(hud).getByText("quedan 2 manos")).toBeTruthy();
+    expect(within(hud).getByText(/Cambia una carta propia/)).toBeTruthy();
+    expect(within(hud).getByTestId("party-next").textContent).toBe(
+      "Próximo a los 20 puntos (van 10)",
+    );
   });
 
-  it("shows two modifiers revealed by the same mano (one total crossed two marks)", () => {
-    // A mano worth 12 took the combined score from 28 to 40: Robo and Rebobinar both at 40.
-    const revealed = [
-      { id: "robo", team: 1, at: 40 },
-      { id: "rebobinar", team: 1, at: 40 },
-    ];
-    setup(makeView({ party: party({ revealed, next_at: 50 }) }));
+  it("keeps the why behind the question mark", async () => {
+    setup(makeView({ party: party() }));
+    expect(screen.queryByTestId("party-why-text")).toBeNull();
+    await fireEvent.click(screen.getByRole("button", { name: "¿Por qué?" }));
+    expect(screen.getByTestId("party-why-text").textContent).toContain("que tenía 58 %");
+  });
+
+  it("shows the ones already over apart, and nothing in play between them", () => {
+    setup(makeView({ party: party({ in_play: null, charges: [[], []] }) }));
     const hud = screen.getByTestId("party-hud");
-    expect(within(hud).getAllByTestId("party-revealed")).toHaveLength(2);
+    expect(within(hud).getByText("Nada en juego")).toBeTruthy();
+    expect(within(hud).getAllByTestId("party-past")).toHaveLength(1);
+    expect(within(hud).queryByTestId("party-why")).toBeNull();
   });
 
   it("stacks cards that look alike (two cartas ocultas face down)", () => {
@@ -1148,8 +1155,6 @@ describe("GameTable in Modo Fiesta", () => {
     ];
     const { onAct } = setup(makeView({ party: party(), my_cards: mine, actions }));
     expect(screen.queryByText("Usar poder")).toBeNull();
-    // Escudo is passive: never pressed, only offered.
-    expect((screen.getByTestId("power-escudo") as HTMLButtonElement).disabled).toBe(true);
     await fireEvent.click(screen.getByTestId("power-robo"));
     const picker = screen.getByTestId("power-picker");
     expect(within(picker).getByText("¿A quién?")).toBeTruthy();
@@ -1162,16 +1167,16 @@ describe("GameTable in Modo Fiesta", () => {
     expect(screen.queryByTestId("power-picker")).toBeNull();
   });
 
-  it("asks this seat to answer a power aimed at its team", async () => {
+  it("asks this seat to answer when a power waits for it", async () => {
     const actions = [
-      action("usar_poder", { power: "escudo" }),
+      action("usar_poder", { power: "rebobinar" }),
       action("usar_poder", { power: "pasar" }),
     ];
     const { onAct } = setup(
-      makeView({ party: party({ reaction: { seat: 0, power: "escudo" } }), actions }),
+      makeView({ party: party({ reaction: { seat: 0, power: "rebobinar" } }), actions }),
     );
     const dialog = screen.getByTestId("party-reaction");
-    await fireEvent.click(within(dialog).getByRole("button", { name: "Escudo" }));
+    await fireEvent.click(within(dialog).getByRole("button", { name: "Rebobinar" }));
     expect(onAct).toHaveBeenCalledWith(actions[0]);
   });
 
