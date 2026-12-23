@@ -1370,9 +1370,10 @@
         </div>
 
         <!-- the match, and Modo Fiesta's deck and powers under it; they scroll if the window is
-           too short for both, never sideways (a +N gain or a hover card may poke out) -->
+           too short for both (from the top: a plain centre would cut it off), never sideways (a
+           +N gain or a hover card may poke out) -->
         <div
-          class="scores flex min-h-0 flex-1 flex-col justify-center gap-3 overflow-x-hidden overflow-y-auto"
+          class="scores flex min-h-0 flex-1 flex-col justify-center-safe gap-3 overflow-x-hidden overflow-y-auto"
         >
           <Scoreboard {view} {myTeam} {nameOf} />
           {#if view.party}

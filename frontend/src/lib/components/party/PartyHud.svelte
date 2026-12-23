@@ -96,17 +96,22 @@
 <div
   class="party pointer-events-auto flex {compact
     ? 'flex-row flex-wrap items-center gap-1.5 px-2 py-1'
-    : 'w-56 flex-col gap-2 p-2.5'} rounded-2xl border border-amber-200/20 bg-[#1c1209]/80 text-amber-50 shadow-xl backdrop-blur"
+    : 'w-full flex-col gap-2 p-2.5'} rounded-2xl border border-amber-200/20 bg-[#1c1209]/80 text-amber-50 shadow-xl backdrop-blur"
   data-testid="party-hud"
 >
-  <!-- the deck: revealed markers, then the slots still face down -->
-  <div class="flex items-center gap-1" aria-label={t("party.title")}>
-    {#if !compact}
-      <span
-        class="mr-auto text-[0.65rem] font-black tracking-wider whitespace-nowrap text-amber-200/80 uppercase"
+  {#if !compact}
+    <div class="flex flex-wrap items-baseline justify-between gap-x-2 text-[0.65rem]">
+      <span class="font-black tracking-wider whitespace-nowrap text-amber-200/80 uppercase"
         >{t("party.title")}</span
       >
-    {/if}
+      <span class="text-amber-100/60">
+        {party.next_at !== null ? t("party.next", { n: party.next_at }) : t("party.allRevealed")}
+      </span>
+    </div>
+  {/if}
+  <!-- the deck, on a row of its own (five markers and the title don't fit in one): revealed
+       markers, then the slots still face down -->
+  <div class="flex flex-wrap items-center gap-1" aria-label={t("party.title")}>
     <!-- by position: two modifiers revealed by the same mano share `at` -->
     {#each party.revealed as r, i (i)}
       <span title={tip(r.id)} data-testid="party-revealed">
@@ -123,11 +128,6 @@
       </span>
     {/each}
   </div>
-  {#if !compact}
-    <p class="-mt-1 text-right text-[0.65rem] text-amber-100/60">
-      {party.next_at !== null ? t("party.next", { n: party.next_at }) : t("party.allRevealed")}
-    </p>
-  {/if}
 
   <!-- what changes the table now: the stage, permanents, this mano's effects -->
   {#if active.length}
@@ -141,11 +141,17 @@
           <PartyMarker id={m.id} size={20} />
           {#if !compact}<span class="font-semibold">{modName(m.id)}</span>{/if}
           {#if m.manos_left !== null}
-            <span class="text-amber-100/60"
-              >{m.manos_left <= 1
-                ? t("party.lastMano")
-                : t("party.manosLeft", { n: m.manos_left })}</span
-            >
+            <!-- the phone's strip has room for the number alone, as at the other games' tables -->
+            {@const left =
+              m.manos_left <= 1 ? t("party.lastMano") : t("party.manosLeft", { n: m.manos_left })}
+            {#if compact}
+              <span class="font-bold text-amber-200 tabular-nums" aria-hidden="true"
+                >{m.manos_left}</span
+              >
+              <span class="sr-only">{left}</span>
+            {:else}
+              <span class="text-amber-100/60">{left}</span>
+            {/if}
           {/if}
         </span>
       {/each}
