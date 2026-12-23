@@ -7,7 +7,7 @@ pages or any in-game dialog. A new table game (escoba, chinchón...) follows the
 through the shared table kit (`frontend/src/lib/table/`).
 
 When a change breaks a rule here on purpose, change the rule in this file in the same pull
-request and add a line to the UI decision log ([ui-decisions/](ui-decisions/README.md)).
+request and add a file to the UI decision log ([ui-decisions/](ui-decisions/README.md)).
 
 ## Principles
 

@@ -173,14 +173,11 @@ def game_view(
     if_none_match: Annotated[str | None, Header(alias="If-None-Match")] = None,
 ) -> AnyView | RoomView:
     """The table as the seat of `X-Seat-Token` sees it (none: a spectator), for any game:
-    `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's
-    and conga's `ChinchonView`, chancho va's `ChanchoView`, casita robada's `CasitaView`,
-    canasta's `CanastaView`, dominó's `DominoView`, the word game's `PalabrasView`,
-    generala's `GeneralaView`, batalla naval's `NavalView`, poker's `PokerView`). With a token,
+    `game` says which (truco's is a `GameView`, any other's its own). With a token,
     `my_cards` are the seat's cards and `actions` its legal moves right now, ready to send to
     `POST /{game_id}/act`. Before an online game starts, its room (`RoomView`, `room: true`).
-    Clients poll this about every 2 s; the table deals the next
-    mano on the first request after `deal_at`.
+    Clients poll this about every 2 s; the table deals the next mano on the first request after
+    `deal_at`.
 
     `look`: the seat the viewer's camera is on; only its señas are visible (14.4).
     `since`: the last step the client has; the view carries the steps after it.

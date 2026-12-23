@@ -1,8 +1,7 @@
-# NNNN. Title, as the decision
+# Title, as the decision
 
-- **Status:** Proposed | Accepted | Superseded by NNNN
+- **Status:** Proposed | Accepted | Superseded by [title](file.md)
 - **Date:** YYYY-MM-DD
-- **Pull request:** #
 
 ## Context
 
