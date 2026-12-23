@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./night.css";
 @plugin "@tailwindcss/typography";
+@import "./lib/hub/bar-table.css";
 @import "./lib/look/arcade.css";
 
 /*
@@ -22,7 +23,10 @@ html {
 :root {
   color-scheme: only light;
 }
-/* The page: a cream paper with a faint fileteado pattern (static/ui/pattern.webp, optional). */
+/*
+ * The page: a cream paper with a faint fileteado pattern (static/ui/pattern.webp, optional). The
+ * hub and truco's home are on wood instead (lib/hub/bar-table.css).
+ */
 body {
   height: 100%;
   overflow: hidden;

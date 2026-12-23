@@ -2,7 +2,6 @@
   import "@fontsource/ranchers/latin-400.css";
   import { cardSrc } from "$lib/cards";
   import { GAMES } from "$lib/games";
-  import BarTable from "$lib/hub/BarTable.svelte";
   import Matchbook from "$lib/hub/Matchbook.svelte";
   import PlaySign from "$lib/hub/PlaySign.svelte";
   import { playersText, t } from "$lib/i18n.svelte";
@@ -32,8 +31,6 @@
     },
   ] as const;
 </script>
-
-<BarTable />
 
 <div class="home relative mx-auto max-w-5xl">
   <HomeHeader back />

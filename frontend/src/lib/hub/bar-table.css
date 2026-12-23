@@ -1,0 +1,44 @@
+/*
+ * The bar's table behind the hub and truco's home: the menus' wood, pale in the sun, so what is
+ * written on it is dark; by night the same wood with the lights off, and pale writing.
+ *
+ * It is the page's own background, under `data-floor="wood"` on <html>, and not a component's:
+ * app.html sets it before the first paint, so a page that is still loading already shows its
+ * table (lib/hub/floor.ts).
+ */
+:root[data-floor="wood"] body {
+  background:
+    linear-gradient(rgb(243 200 138 / 0.66), rgb(232 184 118 / 0.66)),
+    url("/ui/wood-grain.webp") 0 0 / 56rem,
+    #c08a50;
+}
+/* The window's light across it, with the shadow of its bars. */
+:root[data-floor="wood"] body::before {
+  content: "";
+  position: fixed;
+  inset: -60% -10%;
+  z-index: -1;
+  pointer-events: none;
+  transform: rotate(-24deg);
+  background: linear-gradient(
+    90deg,
+    transparent 12%,
+    rgb(255 244 214 / 0.5) 12.4% 26%,
+    transparent 26.4% 28%,
+    rgb(255 244 214 / 0.5) 28.4% 42%,
+    transparent 42.4% 62%,
+    rgb(255 244 214 / 0.36) 62.4% 76%,
+    transparent 76.4% 78%,
+    rgb(255 244 214 / 0.36) 78.4% 92%,
+    transparent 92.4%
+  );
+}
+:root[data-theme="night"][data-floor="wood"] body {
+  background:
+    linear-gradient(rgb(30 13 8 / 0.72), rgb(22 9 8 / 0.8)),
+    url("/ui/wood-grain.webp") 0 0 / 56rem,
+    #1a0d08;
+}
+:root[data-theme="night"][data-floor="wood"] body::before {
+  content: none;
+}
