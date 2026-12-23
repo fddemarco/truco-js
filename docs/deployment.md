@@ -118,7 +118,7 @@ git push origin v1.4.0
 
 Or on GitHub, from a phone too: **Releases → Draft a new release**, type a new tag, keep `main` as the target and publish.
 
-The **Release** workflow then moves `production`, and the deployment appears in Vercel. The tag must start with `v`, sit on a commit of `main`, and be newer than what is live: the workflow refuses anything else. It doesn't wait for the checks, so tag a commit whose checks passed.
+The **Release** workflow then moves `production`, and the deployment appears in Vercel. The tag must start with `v`, sit on a commit of `main`, and be newer than what is live: the workflow refuses anything else. The branch's ruleset also refuses a commit whose checks (`ci.yml`) haven't passed. If you tagged too early, wait for them and re-run the failed job.
 
 To go back, use **Instant Rollback** in Vercel (on Hobby, to the previous deployment only), not an old tag: an old build can't migrate a newer database. After a rollback, Vercel stops putting new releases live until you [undo it](https://vercel.com/docs/instant-rollback#undo-a-rollback): once the fixed version is built, promote it from the production tile's **Manage** button.
 
@@ -129,6 +129,22 @@ To go back, use **Instant Rollback** in Vercel (on Hobby, to the previous deploy
 3. **Settings → Deployment Protection:** keep Vercel Authentication on **Standard Protection**: previews need a Vercel login, and the production domain stays open to everyone (section 3).
 4. Optional: in **Settings → Deployment Checks**, require the GitHub checks (`ci.yml`), so production waits for them. Without it, a version tagged right after a merge deploys while the checks are still running.
 5. Release a version and check `https://<domain>/api/health`.
+
+### Protect the production branch (once)
+
+A ruleset makes a release the only way to move `production`, for the repository's admin too. The reasons are in [this decision record](adr/2026-12-23-production-takes-only-released-commits.md).
+
+In GitHub, **Settings → Rules → Rulesets → New branch ruleset**:
+
+1. Name it `production`, set **Enforcement status** to Active, and leave the **bypass list** empty.
+2. **Target branches → Include by pattern:** `production`.
+3. Keep **Restrict deletions** and **Block force pushes** on.
+4. Turn on **Require status checks to pass**, leave "Require branches to be up to date before merging" off, and add these three, each with **GitHub Actions** as its source:
+   - `Release tag`
+   - `Backend (ruff, pyright, pytest + coverage)`
+   - `Frontend (svelte-check, prettier, vitest + coverage, build)`
+
+Leave **Restrict updates** and **Require a pull request before merging** off: they would stop the workflow too. The checks are matched by name, so renaming a job in `ci.yml` or `release.yml` means changing it here.
 
 ### Database migrations
 
@@ -198,6 +214,7 @@ To check them, play an online game and open Firewall → Traffic filtered by the
 - **A production build fails in `vercel-build.sh`:** a migration failed, and the build log has its error. Nothing went live. Fix the migration, merge it and tag a new version. "DATABASE_URL is not set" means the variable is missing for Production.
 - **A tag didn't deploy:** open its run of the **Release** workflow in GitHub's Actions tab.
   - "is not on main", or a rejected push that isn't a fast-forward: tag a commit of `main` newer than what is live.
+  - "Required status check ... is expected" or "is failing": the commit's checks haven't passed. Wait for them, or re-run them if they were cancelled, then re-run the failed job.
   - "refusing to allow a GitHub App to create or update workflow": GitHub can stop a workflow's token from moving a branch over commits that change `.github/workflows/`. Move it yourself: `git push origin 'v1.4.0^{commit}:refs/heads/production'`.
   - The run passed, but Vercel made a preview: the production branch in Vercel isn't `production` (section 6).
 - **`db.schema_behind` in the logs:** the deployment's code expects a newer schema than the database has. That's expected on a preview of a branch with a new migration. On production, run `DATABASE_URL=<URL> make migrate`.

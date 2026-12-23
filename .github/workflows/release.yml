@@ -14,8 +14,29 @@ concurrency:
 permissions: {}
 
 jobs:
+  # The ruleset of `production` only lets in a commit where this check and ci.yml's passed, so
+  # the branch can't move without a release. It knows them by name: rename them there too.
+  tag:
+    name: Release tag
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check that the tag is on main
+        run: |
+          commit="$(git rev-parse "refs/tags/$GITHUB_REF_NAME^{commit}")"
+          git merge-base --is-ancestor "$commit" origin/main || {
+            echo "::error::$GITHUB_REF_NAME is not on main: merge it first, then tag main."
+            exit 1
+          }
+
   production:
     name: Move production to the tag
+    needs: tag
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -26,10 +47,6 @@ jobs:
       - name: Move the production branch
         run: |
           commit="$(git rev-parse "refs/tags/$GITHUB_REF_NAME^{commit}")"
-          if ! git merge-base --is-ancestor "$commit" origin/main; then
-            echo "::error::$GITHUB_REF_NAME is not on main: merge it first, then tag main."
-            exit 1
-          fi
           # Never forced: a tag older than what is live is refused. To go back, use Vercel's
           # Instant Rollback (an old build can't migrate a newer database).
           git push origin "$commit:refs/heads/production"
