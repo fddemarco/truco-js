@@ -6,8 +6,12 @@
   import BigChoice from "./BigChoice.svelte";
 
   // The two ways to play any game, on its home: a room for an online game (one tap: it is set
-  // as the last table, and changed inside), or on this device.
-  let { game }: { game: Pick<SetupGame, "id" | "load"> } = $props();
+  // as the last table, and changed inside), or on this device. `choice` draws each of them:
+  // truco's home, on the bar's table, has its own (PlaySign).
+  let {
+    game,
+    choice: Choice = BigChoice,
+  }: { game: Pick<SetupGame, "id" | "load">; choice?: typeof BigChoice } = $props();
 
   let busy = $state(false);
   let error = $state<string | null>(null);
@@ -23,7 +27,7 @@
 </script>
 
 <div class="space-y-3">
-  <BigChoice
+  <Choice
     main
     icon="users"
     title={t("home.create")}
@@ -32,10 +36,5 @@
     onclick={create}
   />
   {#if error}<p class="rounded-lg bg-white/90 px-3 py-1 text-red-700" role="alert">{error}</p>{/if}
-  <BigChoice
-    icon="bot"
-    title={t("setup.local")}
-    hint={t("home.localHint")}
-    href="/{game.id}/local"
-  />
+  <Choice icon="bot" title={t("setup.local")} hint={t("home.localHint")} href="/{game.id}/local" />
 </div>

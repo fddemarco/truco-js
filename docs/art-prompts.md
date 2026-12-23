@@ -215,9 +215,8 @@ people in focus. Nothing busy in the centre: the table and the cards go on top.
 - **`felt.png`** (1024×1024): > A **seamless, tileable** texture of dark green billiard felt (#1f6b38), seen straight from above, evenly lit, with fine fibres and very subtle noise. No seams, no lighting gradient, no shadows, no objects.
 - **`wood.png`** (1024×1024): > A **seamless, tileable** texture of dark lacquered mahogany for the rim of a card table, seen straight from above, horizontal grain, a soft varnish sheen, evenly lit. No seams, no knots near the edges, no objects.
 
-Also in `assets/ui/` (optional): `banner.jpg`, the home page hero (16:9, fileteado corners, an
-open paper area on the left where the menu sits), and `pattern.jpg`, the page background (a
-faint cream fileteado pattern).
+Also in `assets/ui/` (optional): `pattern.jpg`, the page background (a faint cream fileteado
+pattern).
 
 ### 3.3 Review checklist
 
