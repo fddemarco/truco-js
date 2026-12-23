@@ -92,7 +92,7 @@ class GameOptions(BaseModel):
     """How a truco table plays, whoever sits at it."""
 
     # Only truco is created here; another game has its own create route (escoba: /api/escoba).
-    game: Literal[GameKind.TRUCO] = GameKind.TRUCO
+    game: Literal["truco"] = "truco"
     mode: RuleMode = RuleMode.STRICT
     # reglamento: 3 v 3, redondas and pica-pica; redonda: 3 v 3, no pica-pica;
     # parejas_pica_pica: 2 v 2, redondas and pica-pica; parejas: 2 v 2, no pica-pica;

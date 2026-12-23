@@ -15,7 +15,6 @@ from app.games.chinchon.schemas import ChinchonCardIn, ChinchonView
 from app.games.chinchon.session import ChinchonSession, to_card
 from app.games.conga.schemas import CongaCreate
 from app.games.platform import Seat
-from app.games.table_schemas import GameKind
 from app.party.core import PartySetup
 
 
@@ -40,7 +39,7 @@ def seats(body: CongaCreate) -> list[Seat]:
 class CongaSession(ChinchonSession):
     """A conga partida at the table."""
 
-    game = GameKind.CONGA
+    game = "conga"
 
     def _new_partida(self, party: PartySetup | None) -> Partida:
         return Partida(self.config, self.rng)

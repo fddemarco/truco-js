@@ -10,7 +10,6 @@ from app.games.table_schemas import (
     READ,
     CardModel,
     EventView,
-    GameKind,
     GameSpeed,
     TableSeatView,
     TableView,
@@ -32,13 +31,19 @@ class PokerOptions(BaseModel):
     """How a poker table plays, whoever sits at it. The chips are only this game's: nobody
     buys them or keeps them (docs/adr/0019)."""
 
-    game: Literal[GameKind.POKER] = GameKind.POKER
+    game: Literal["poker"] = "poker"
     stack: Literal[1000, 2000, 4000] = 1000  # the chips everyone starts with
     pace: Literal[4, 8, 12] = 8  # the blinds go up every this many hands
     # The wait after a hand before the next deal: normal, fast (half) or instant.
     speed: GameSpeed = "normal"
     # Assisted: each human seat's view carries a `hint`, the move a dificil bot would make.
     assisted: bool = False
+
+
+class PokerRoomOptions(PokerOptions):
+    """What a room is set to: its seats come from who is in it."""
+
+    players: int = Field(4, ge=2, le=6)
 
 
 class PokerCreate(PokerOptions):
@@ -129,7 +134,7 @@ class PokerView(TableView[PokerSeatView]):
     (`seat` takes `amount`), `afuera` (`seat` is out, `number` its place) and `resultado`
     (`seat` won the partida)."""
 
-    game: GameKind = GameKind.POKER
+    game: str = "poker"
     events: list[PokerEventView] = []  # type: ignore[reportIncompatibleVariableOverride]
     stack: int  # the chips everyone started with
     pace: int  # hands per level of blinds

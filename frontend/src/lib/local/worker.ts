@@ -12,40 +12,13 @@
 import type { Level } from "$lib/log";
 import type { WorkerReply, WorkerRequest } from "./protocol";
 
-// The game code as text, bundled: the engine, the bots' strategy and the game session. Some
-// files here (the registry) import the database, but local.py never imports them.
+// The game code as text, bundled: every engine, its bots and its session, so a new game's are
+// here too. Some files (the registry) import the database, but local.py never imports them.
 const SOURCES = import.meta.glob(
   [
     "../../../../backend/app/__init__.py",
-    "../../../../backend/app/cards/*.py",
-    "../../../../backend/app/party/*.py",
-    "../../../../backend/app/truco/*.py",
-    "../../../../backend/app/truco/party/*.py",
-    "../../../../backend/app/truco/party/modifiers/*.py",
-    "../../../../backend/app/bots/*.py",
-    "../../../../backend/app/games/*.py",
-    "../../../../backend/app/escoba/*.py",
-    "../../../../backend/app/games/escoba/*.py",
-    "../../../../backend/app/chinchon/*.py",
-    "../../../../backend/app/games/chinchon/*.py",
-    "../../../../backend/app/conga/*.py",
-    "../../../../backend/app/games/conga/*.py",
-    "../../../../backend/app/chancho/*.py",
-    "../../../../backend/app/games/chancho/*.py",
-    "../../../../backend/app/casita/*.py",
-    "../../../../backend/app/games/casita/*.py",
-    "../../../../backend/app/domino/*.py",
-    "../../../../backend/app/games/domino/*.py",
-    "../../../../backend/app/canasta/*.py",
-    "../../../../backend/app/games/canasta/*.py",
-    "../../../../backend/app/palabras/*.py",
-    "../../../../backend/app/games/palabras/*.py",
-    "../../../../backend/app/generala/*.py",
-    "../../../../backend/app/games/generala/*.py",
-    "../../../../backend/app/naval/*.py",
-    "../../../../backend/app/games/naval/*.py",
-    "../../../../backend/app/poker/*.py",
-    "../../../../backend/app/games/poker/*.py",
+    "../../../../backend/app/*/**/*.py",
+    "!../../../../backend/app/routers/**",
   ],
   { query: "?raw", import: "default", eager: true },
 ) as Record<string, string>;

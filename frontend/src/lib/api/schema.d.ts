@@ -21,44 +21,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/analytics/win-rates": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Hand strength (win rates)
-     * @description Hand strength for envido (by tanto) and truco (by truco ranks and card order), in
-     *     pica-pica and redonda: the win rate at each seat from the mano and their mean.
-     */
-    get: operations["win_rates_api_analytics_win_rates_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/bots/presets": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Local bot presets */
-    get: operations["list_presets_api_bots_presets_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/api/canasta": {
     parameters: {
       query?: never;
@@ -199,52 +161,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/domino": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Create a dominó game
-     * @description A new dominó partida: its `format` (`mano_a_mano`, `parejas` 2 v 2 with partners
-     *     across, `tres` or `cuatro` alone), the `target` (50 or 100) and one entry per seat (bots
-     *     with a `level`: `facil`, `normal`, `dificil`). Human seats are taken with
-     *     `POST /api/games/{game_id}/join`; the partida starts once all of them are.
-     */
-    post: operations["new_game_api_domino_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/domino/{game_id}/play": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Play a tile or draw one
-     * @description Put a `tile` at one `side` of the line, or, when none of yours fits, draw one from the
-     *     pozo (`robar`). The view's `moves` are the legal ones. Whoever can do neither passes by
-     *     itself. Answers with the table after the move and the bots after it. Another game's table
-     *     is 404 here.
-     */
-    post: operations["play_api_domino__game_id__play_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/api/chinchon": {
     parameters: {
       query?: never;
@@ -334,6 +250,52 @@ export interface paths {
      *     it. Another game's table is 404 here.
      */
     post: operations["play_api_conga__game_id__play_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/domino": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Create a dominó game
+     * @description A new dominó partida: its `format` (`mano_a_mano`, `parejas` 2 v 2 with partners
+     *     across, `tres` or `cuatro` alone), the `target` (50 or 100) and one entry per seat (bots
+     *     with a `level`: `facil`, `normal`, `dificil`). Human seats are taken with
+     *     `POST /api/games/{game_id}/join`; the partida starts once all of them are.
+     */
+    post: operations["new_game_api_domino_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/domino/{game_id}/play": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Play a tile or draw one
+     * @description Put a `tile` at one `side` of the line, or, when none of yours fits, draw one from the
+     *     pozo (`robar`). The view's `moves` are the legal ones. Whoever can do neither passes by
+     *     itself. Answers with the table after the move and the bots after it. Another game's table
+     *     is 404 here.
+     */
+    post: operations["play_api_domino__game_id__play_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -761,68 +723,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/poker": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Create a Texas hold'em game
-     * @description A new partida of no-limit Texas hold'em, a tournament with play chips: 2 to 6 seats
-     *     (bots with a `level`: `facil`, `normal`, `dificil`), the `stack` everyone starts with and
-     *     the hands between levels of blinds (`pace`). Human seats are taken with
-     *     `POST /api/games/{game_id}/join`; the partida starts once all of them are.
-     */
-    post: operations["new_game_api_poker_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/poker/{game_id}/play": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Fold, check, call, bet or raise
-     * @description `irse` folds, `pasar` checks, `igualar` calls and `apostar` bets or raises to `to` chips
-     *     in front of the seat, between the view's `options.min_to` and `options.max_to` (all-in) in
-     *     chips of 5. Another game's table is 404 here.
-     */
-    post: operations["play_api_poker__game_id__play_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/logs": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Send browser log entries */
-    post: operations["receive_logs_api_logs_post"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/api/naval": {
     parameters: {
       query?: never;
@@ -909,6 +809,51 @@ export interface paths {
      *     here.
      */
     post: operations["play_api_palabras__game_id__play_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/poker": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Create a Texas hold'em game
+     * @description A new partida of no-limit Texas hold'em, a tournament with play chips: 2 to 6 seats
+     *     (bots with a `level`: `facil`, `normal`, `dificil`), the `stack` everyone starts with and
+     *     the hands between levels of blinds (`pace`). Human seats are taken with
+     *     `POST /api/games/{game_id}/join`; the partida starts once all of them are.
+     */
+    post: operations["new_game_api_poker_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/poker/{game_id}/play": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Fold, check, call, bet or raise
+     * @description `irse` folds, `pasar` checks, `igualar` calls and `apostar` bets or raises to `to` chips
+     *     in front of the seat, between the view's `options.min_to` and `options.max_to` (all-in) in
+     *     chips of 5. Another game's table is 404 here.
+     */
+    post: operations["play_api_poker__game_id__play_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1109,6 +1054,61 @@ export interface paths {
      * @description Anyone who was in the room takes everybody back to it, for 5 more minutes.
      */
     post: operations["play_again_api_rooms__game_id__again_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/bots/presets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Local bot presets */
+    get: operations["list_presets_api_bots_presets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/analytics/win-rates": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Hand strength (win rates)
+     * @description Hand strength for envido (by tanto) and truco (by truco ranks and card order), in
+     *     pica-pica and redonda: the win rate at each seat from the mano and their mean.
+     */
+    get: operations["win_rates_api_analytics_win_rates_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/logs": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Send browser log entries */
+    post: operations["receive_logs_api_logs_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1657,8 +1657,11 @@ export interface components {
     CanastaView: {
       /** Id */
       id: string;
-      /** @default canasta */
-      game: components["schemas"]["GameKind"];
+      /**
+       * Game
+       * @default canasta
+       */
+      game: string;
       /** Version */
       version: number;
       /** Server Ms */
@@ -1884,7 +1887,10 @@ export interface components {
       /** Winner */
       winner: number | null;
     };
-    /** CasitaRoomOptions */
+    /**
+     * CasitaRoomOptions
+     * @description What a room is set to: its seats come from who is in it.
+     */
     CasitaRoomOptions: {
       /**
        * @description discriminator enum property added by openapi-typescript
@@ -1981,8 +1987,11 @@ export interface components {
     CasitaView: {
       /** Id */
       id: string;
-      /** @default casita */
-      game: components["schemas"]["GameKind"];
+      /**
+       * Game
+       * @default casita
+       */
+      game: string;
       /** Version */
       version: number;
       /** Server Ms */
@@ -2175,7 +2184,10 @@ export interface components {
       /** Since */
       since?: number | null;
     };
-    /** ChanchoRoomOptions */
+    /**
+     * ChanchoRoomOptions
+     * @description What a room is set to: its seats come from who is in it.
+     */
     ChanchoRoomOptions: {
       /**
        * @description discriminator enum property added by openapi-typescript
@@ -2286,8 +2298,11 @@ export interface components {
     ChanchoView: {
       /** Id */
       id: string;
-      /** @default chancho */
-      game: components["schemas"]["GameKind"];
+      /**
+       * Game
+       * @default chancho
+       */
+      game: string;
       /** Version */
       version: number;
       /** Server Ms */
@@ -2485,7 +2500,10 @@ export interface components {
       /** Since */
       since?: number | null;
     };
-    /** ChinchonRoomOptions */
+    /**
+     * ChinchonRoomOptions
+     * @description What a room is set to: its seats come from who is in it.
+     */
     ChinchonRoomOptions: {
       /**
        * @description discriminator enum property added by openapi-typescript
@@ -2608,8 +2626,11 @@ export interface components {
     ChinchonView: {
       /** Id */
       id: string;
-      /** @default chinchon */
-      game: components["schemas"]["GameKind"];
+      /**
+       * Game
+       * @default chinchon
+       */
+      game: string;
       /** Version */
       version: number;
       /** Server Ms */
@@ -2785,7 +2806,10 @@ export interface components {
       /** Seats */
       seats: components["schemas"]["CongaSeatSetup"][];
     };
-    /** CongaRoomOptions */
+    /**
+     * CongaRoomOptions
+     * @description What a room is set to: its seats come from who is in it.
+     */
     CongaRoomOptions: {
       /**
        * @description discriminator enum property added by openapi-typescript
@@ -3068,8 +3092,11 @@ export interface components {
     DominoView: {
       /** Id */
       id: string;
-      /** @default domino */
-      game: components["schemas"]["GameKind"];
+      /**
+       * Game
+       * @default domino
+       */
+      game: string;
       /** Version */
       version: number;
       /** Server Ms */
@@ -3382,8 +3409,11 @@ export interface components {
     EscobaView: {
       /** Id */
       id: string;
-      /** @default escoba */
-      game: components["schemas"]["GameKind"];
+      /**
+       * Game
+       * @default escoba
+       */
+      game: string;
       /** Version */
       version: number;
       /** Server Ms */
@@ -3587,24 +3617,6 @@ export interface components {
       };
     };
     /**
-     * GameKind
-     * @description The game a table plays.
-     * @enum {string}
-     */
-    GameKind:
-      | "truco"
-      | "escoba"
-      | "chinchon"
-      | "conga"
-      | "chancho"
-      | "casita"
-      | "domino"
-      | "palabras"
-      | "generala"
-      | "canasta"
-      | "naval"
-      | "poker";
-    /**
      * GameOptions
      * @description How a truco table plays, whoever sits at it.
      */
@@ -3636,8 +3648,11 @@ export interface components {
     GameView: {
       /** Id */
       id: string;
-      /** @default truco */
-      game: components["schemas"]["GameKind"];
+      /**
+       * Game
+       * @default truco
+       */
+      game: string;
       /** Version */
       version: number;
       /** Server Ms */
@@ -3901,7 +3916,10 @@ export interface components {
       /** Since */
       since?: number | null;
     };
-    /** GeneralaRoomOptions */
+    /**
+     * GeneralaRoomOptions
+     * @description What a room is set to: its seats come from who is in it.
+     */
     GeneralaRoomOptions: {
       /**
        * @description discriminator enum property added by openapi-typescript
@@ -3997,8 +4015,11 @@ export interface components {
     GeneralaView: {
       /** Id */
       id: string;
-      /** @default generala */
-      game: components["schemas"]["GameKind"];
+      /**
+       * Game
+       * @default generala
+       */
+      game: string;
       /** Version */
       version: number;
       /** Server Ms */
@@ -4527,8 +4548,11 @@ export interface components {
     NavalView: {
       /** Id */
       id: string;
-      /** @default naval */
-      game: components["schemas"]["GameKind"];
+      /**
+       * Game
+       * @default naval
+       */
+      game: string;
       /** Version */
       version: number;
       /** Server Ms */
@@ -4687,7 +4711,10 @@ export interface components {
       /** Since */
       since?: number | null;
     };
-    /** PalabrasRoomOptions */
+    /**
+     * PalabrasRoomOptions
+     * @description What a room is set to: its seats come from who is in it.
+     */
     PalabrasRoomOptions: {
       /**
        * @description discriminator enum property added by openapi-typescript
@@ -4788,8 +4815,11 @@ export interface components {
     PalabrasView: {
       /** Id */
       id: string;
-      /** @default palabras */
-      game: components["schemas"]["GameKind"];
+      /**
+       * Game
+       * @default palabras
+       */
+      game: string;
       /** Version */
       version: number;
       /** Server Ms */
@@ -5173,7 +5203,10 @@ export interface components {
       /** Since */
       since?: number | null;
     };
-    /** PokerRoomOptions */
+    /**
+     * PokerRoomOptions
+     * @description What a room is set to: its seats come from who is in it.
+     */
     PokerRoomOptions: {
       /**
        * @description discriminator enum property added by openapi-typescript
@@ -5309,8 +5342,11 @@ export interface components {
     PokerView: {
       /** Id */
       id: string;
-      /** @default poker */
-      game: components["schemas"]["GameKind"];
+      /**
+       * Game
+       * @default poker
+       */
+      game: string;
       /** Version */
       version: number;
       /** Server Ms */
@@ -5536,18 +5572,18 @@ export interface components {
       character?: components["schemas"]["Character"] | null;
       /** Options */
       options:
-        | components["schemas"]["GameOptions"]
-        | components["schemas"]["EscobaOptions"]
+        | components["schemas"]["CanastaOptions"]
+        | components["schemas"]["CasitaRoomOptions"]
+        | components["schemas"]["ChanchoRoomOptions"]
         | components["schemas"]["ChinchonRoomOptions"]
         | components["schemas"]["CongaRoomOptions"]
-        | components["schemas"]["ChanchoRoomOptions"]
-        | components["schemas"]["CasitaRoomOptions"]
         | components["schemas"]["DominoOptions"]
-        | components["schemas"]["PalabrasRoomOptions"]
+        | components["schemas"]["EscobaOptions"]
         | components["schemas"]["GeneralaRoomOptions"]
-        | components["schemas"]["CanastaOptions"]
         | components["schemas"]["NavalOptions"]
-        | components["schemas"]["PokerRoomOptions"];
+        | components["schemas"]["PalabrasRoomOptions"]
+        | components["schemas"]["PokerRoomOptions"]
+        | components["schemas"]["GameOptions"];
     };
     /** RoomJoined */
     RoomJoined: {
@@ -5631,8 +5667,11 @@ export interface components {
     RoomView: {
       /** Id */
       id: string;
-      /** @default truco */
-      game: components["schemas"]["GameKind"];
+      /**
+       * Game
+       * @default truco
+       */
+      game: string;
       /** Version */
       version: number;
       /** Server Ms */
@@ -5679,18 +5718,18 @@ export interface components {
       teams: boolean;
       /** Options */
       options:
-        | components["schemas"]["GameOptions"]
-        | components["schemas"]["EscobaOptions"]
+        | components["schemas"]["CanastaOptions"]
+        | components["schemas"]["CasitaRoomOptions"]
+        | components["schemas"]["ChanchoRoomOptions"]
         | components["schemas"]["ChinchonRoomOptions"]
         | components["schemas"]["CongaRoomOptions"]
-        | components["schemas"]["ChanchoRoomOptions"]
-        | components["schemas"]["CasitaRoomOptions"]
         | components["schemas"]["DominoOptions"]
-        | components["schemas"]["PalabrasRoomOptions"]
+        | components["schemas"]["EscobaOptions"]
         | components["schemas"]["GeneralaRoomOptions"]
-        | components["schemas"]["CanastaOptions"]
         | components["schemas"]["NavalOptions"]
-        | components["schemas"]["PokerRoomOptions"];
+        | components["schemas"]["PalabrasRoomOptions"]
+        | components["schemas"]["PokerRoomOptions"]
+        | components["schemas"]["GameOptions"];
     };
     /**
      * RoundResultView
@@ -6188,67 +6227,6 @@ export interface operations {
       };
     };
   };
-  win_rates_api_analytics_win_rates_get: {
-    parameters: {
-      query?: {
-        format?: components["schemas"]["Format"] | null;
-        canto?: components["schemas"]["Canto"] | null;
-        policy?: components["schemas"]["CardOrder"] | null;
-        /** @description three cards: only that hand's tanto and truco ranks */
-        hand?: string[];
-        tanto?: number | null;
-        min_strength?: number | null;
-        max_strength?: number | null;
-        descending?: boolean;
-        limit?: number;
-        offset?: number;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["WinRatePage"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  list_presets_api_bots_presets_get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["BotPreset"][];
-        };
-      };
-    };
-  };
   new_game_api_canasta_post: {
     parameters: {
       query?: never;
@@ -6522,97 +6500,6 @@ export interface operations {
       };
     };
   };
-  new_game_api_domino_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["DominoCreate"];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["GameCreated"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-      /** @description Too many requests, or this address has 3 games open */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Too many games running */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  play_api_domino__game_id__play_post: {
-    parameters: {
-      query?: never;
-      header: {
-        "X-Seat-Token": string;
-      };
-      path: {
-        game_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["DominoPlay"];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["DominoView"];
-        };
-      };
-      /** @description Not your turn, or not a legal move */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
   new_game_api_chinchon_post: {
     parameters: {
       query?: never;
@@ -6775,6 +6662,97 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ChinchonView"];
+        };
+      };
+      /** @description Not your turn, or not a legal move */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  new_game_api_domino_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DominoCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GameCreated"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Too many requests, or this address has 3 games open */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Too many games running */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  play_api_domino__game_id__play_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Seat-Token": string;
+      };
+      path: {
+        game_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DominoPlay"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DominoView"];
         };
       };
       /** @description Not your turn, or not a legal move */
@@ -7033,17 +7011,17 @@ export interface operations {
         };
         content: {
           "application/json":
-            | components["schemas"]["GameView"]
-            | components["schemas"]["EscobaView"]
-            | components["schemas"]["ChinchonView"]
-            | components["schemas"]["ChanchoView"]
-            | components["schemas"]["CasitaView"]
             | components["schemas"]["CanastaView"]
+            | components["schemas"]["CasitaView"]
+            | components["schemas"]["ChanchoView"]
+            | components["schemas"]["ChinchonView"]
             | components["schemas"]["DominoView"]
-            | components["schemas"]["PalabrasView"]
+            | components["schemas"]["EscobaView"]
             | components["schemas"]["GeneralaView"]
             | components["schemas"]["NavalView"]
+            | components["schemas"]["PalabrasView"]
             | components["schemas"]["PokerView"]
+            | components["schemas"]["GameView"]
             | components["schemas"]["RoomView"];
         };
       };
@@ -7310,17 +7288,17 @@ export interface operations {
         };
         content: {
           "application/json":
-            | components["schemas"]["GameView"]
-            | components["schemas"]["EscobaView"]
-            | components["schemas"]["ChinchonView"]
-            | components["schemas"]["ChanchoView"]
-            | components["schemas"]["CasitaView"]
             | components["schemas"]["CanastaView"]
+            | components["schemas"]["CasitaView"]
+            | components["schemas"]["ChanchoView"]
+            | components["schemas"]["ChinchonView"]
             | components["schemas"]["DominoView"]
-            | components["schemas"]["PalabrasView"]
+            | components["schemas"]["EscobaView"]
             | components["schemas"]["GeneralaView"]
             | components["schemas"]["NavalView"]
-            | components["schemas"]["PokerView"];
+            | components["schemas"]["PalabrasView"]
+            | components["schemas"]["PokerView"]
+            | components["schemas"]["GameView"];
         };
       };
       /** @description Validation Error */
@@ -7354,17 +7332,17 @@ export interface operations {
         };
         content: {
           "application/json":
-            | components["schemas"]["GameView"]
-            | components["schemas"]["EscobaView"]
-            | components["schemas"]["ChinchonView"]
-            | components["schemas"]["ChanchoView"]
-            | components["schemas"]["CasitaView"]
             | components["schemas"]["CanastaView"]
+            | components["schemas"]["CasitaView"]
+            | components["schemas"]["ChanchoView"]
+            | components["schemas"]["ChinchonView"]
             | components["schemas"]["DominoView"]
-            | components["schemas"]["PalabrasView"]
+            | components["schemas"]["EscobaView"]
             | components["schemas"]["GeneralaView"]
             | components["schemas"]["NavalView"]
-            | components["schemas"]["PokerView"];
+            | components["schemas"]["PalabrasView"]
+            | components["schemas"]["PokerView"]
+            | components["schemas"]["GameView"];
         };
       };
       /** @description Not started, over already, or this player is out of it */
@@ -7436,17 +7414,17 @@ export interface operations {
         };
         content: {
           "application/json":
-            | components["schemas"]["GameView"]
-            | components["schemas"]["EscobaView"]
-            | components["schemas"]["ChinchonView"]
-            | components["schemas"]["ChanchoView"]
-            | components["schemas"]["CasitaView"]
             | components["schemas"]["CanastaView"]
+            | components["schemas"]["CasitaView"]
+            | components["schemas"]["ChanchoView"]
+            | components["schemas"]["ChinchonView"]
             | components["schemas"]["DominoView"]
-            | components["schemas"]["PalabrasView"]
+            | components["schemas"]["EscobaView"]
             | components["schemas"]["GeneralaView"]
             | components["schemas"]["NavalView"]
-            | components["schemas"]["PokerView"];
+            | components["schemas"]["PalabrasView"]
+            | components["schemas"]["PokerView"]
+            | components["schemas"]["GameView"];
         };
       };
       /** @description Not started, or over already */
@@ -7542,128 +7520,6 @@ export interface operations {
       };
       /** @description Not a legal move now */
       400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  new_game_api_poker_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["PokerCreate"];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["GameCreated"];
-        };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-      /** @description Too many requests, or this address has 3 games open */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Too many games running */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-    };
-  };
-  play_api_poker__game_id__play_post: {
-    parameters: {
-      query?: never;
-      header: {
-        "X-Seat-Token": string;
-      };
-      path: {
-        game_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["PokerPlay"];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["PokerView"];
-        };
-      };
-      /** @description Not a legal move now */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  receive_logs_api_logs_post: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["ClientLogBatch"];
-      };
-    };
-    responses: {
-      /** @description Successful Response */
-      204: {
         headers: {
           [name: string]: unknown;
         };
@@ -7862,6 +7718,97 @@ export interface operations {
       };
     };
   };
+  new_game_api_poker_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PokerCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GameCreated"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Too many requests, or this address has 3 games open */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Too many games running */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  play_api_poker__game_id__play_post: {
+    parameters: {
+      query?: never;
+      header: {
+        "X-Seat-Token": string;
+      };
+      path: {
+        game_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PokerPlay"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PokerView"];
+        };
+      };
+      /** @description Not a legal move now */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   new_room_api_rooms_post: {
     parameters: {
       query?: never;
@@ -7965,18 +7912,18 @@ export interface operations {
     requestBody: {
       content: {
         "application/json":
-          | components["schemas"]["GameOptions"]
-          | components["schemas"]["EscobaOptions"]
+          | components["schemas"]["CanastaOptions"]
+          | components["schemas"]["CasitaRoomOptions"]
+          | components["schemas"]["ChanchoRoomOptions"]
           | components["schemas"]["ChinchonRoomOptions"]
           | components["schemas"]["CongaRoomOptions"]
-          | components["schemas"]["ChanchoRoomOptions"]
-          | components["schemas"]["CasitaRoomOptions"]
           | components["schemas"]["DominoOptions"]
-          | components["schemas"]["PalabrasRoomOptions"]
+          | components["schemas"]["EscobaOptions"]
           | components["schemas"]["GeneralaRoomOptions"]
-          | components["schemas"]["CanastaOptions"]
           | components["schemas"]["NavalOptions"]
-          | components["schemas"]["PokerRoomOptions"];
+          | components["schemas"]["PalabrasRoomOptions"]
+          | components["schemas"]["PokerRoomOptions"]
+          | components["schemas"]["GameOptions"];
       };
     };
     responses: {
@@ -8242,6 +8189,98 @@ export interface operations {
       };
       /** @description The game isn't over */
       400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_presets_api_bots_presets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BotPreset"][];
+        };
+      };
+    };
+  };
+  win_rates_api_analytics_win_rates_get: {
+    parameters: {
+      query?: {
+        format?: components["schemas"]["Format"] | null;
+        canto?: components["schemas"]["Canto"] | null;
+        policy?: components["schemas"]["CardOrder"] | null;
+        /** @description three cards: only that hand's tanto and truco ranks */
+        hand?: string[];
+        tanto?: number | null;
+        min_strength?: number | null;
+        max_strength?: number | null;
+        descending?: boolean;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WinRatePage"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  receive_logs_api_logs_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ClientLogBatch"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
         headers: {
           [name: string]: unknown;
         };

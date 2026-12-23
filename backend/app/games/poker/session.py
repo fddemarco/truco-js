@@ -27,7 +27,7 @@ from app.games.poker.schemas import (
     PokerView,
     PotView,
 )
-from app.games.table_schemas import CardModel, EventView, GameKind, GameSpeed
+from app.games.table_schemas import CardModel, EventView, GameSpeed
 from app.poker.bots import PokerLevel, chance, choose
 from app.poker.game import (
     IGUALAR,
@@ -85,7 +85,7 @@ def seats(body: PokerCreate) -> list[Seat]:
 class PokerSession(TableGame[PokerView]):
     """A partida of Texas hold'em at the table."""
 
-    game = GameKind.POKER
+    game = "poker"
 
     def __init__(
         self,

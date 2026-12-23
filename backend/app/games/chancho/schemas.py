@@ -11,7 +11,6 @@ from app.games.table_schemas import (
     READ,
     CardModel,
     EventView,
-    GameKind,
     GameSpeed,
     TableSeatView,
     TableView,
@@ -29,13 +28,19 @@ class ChanchoSeatSetup(BaseModel):
 class ChanchoOptions(BaseModel):
     """How a chancho va table plays, whoever sits at it."""
 
-    game: Literal[GameKind.CHANCHO] = GameKind.CHANCHO
+    game: Literal["chancho"] = "chancho"
     # Eliminación: who completes CHANCHO is out and the rest play on until one is left.
     eliminacion: bool = False
     # The wait after a round before the next deal: normal, fast (half) or instant.
     speed: GameSpeed = "normal"
     # Assisted: each human seat's view carries a `hint`, what a dificil bot would do.
     assisted: bool = False
+
+
+class ChanchoRoomOptions(ChanchoOptions):
+    """What a room is set to: its seats come from who is in it."""
+
+    players: int = Field(4, ge=3, le=6)
 
 
 class ChanchoCreate(ChanchoOptions):
@@ -123,7 +128,7 @@ class ChanchoView(TableView[ChanchoSeatView]):
     got one, `number` its letters now), `eliminado` and `resultado` (`seat`: the chancho, or
     with eliminación the winner; `points`: every seat's letters)."""
 
-    game: GameKind = GameKind.CHANCHO
+    game: str = "chancho"
     word: str  # CHANCHO
     eliminacion: bool
     numbers: list[int]  # the numbers in play (one per seat still in)

@@ -103,3 +103,5 @@ export const ESCOBA_GUIDE: Guide = {
   ],
 };
 if (setenta(best) !== best.reduce((n, c) => n + WORTH[c.number], 0)) throw new Error("setenta");
+
+export default ESCOBA_GUIDE;

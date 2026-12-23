@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { GameEntry } from "$lib/games";
+  import type { Game } from "$lib/games";
   import { LABELS } from "./labels";
   import { PAINTED } from "./painted";
 
@@ -7,7 +7,7 @@
   // side, and the tray a little open with as many matches as people can play. Pointing at it (or
   // reaching it with the keyboard) opens the tray and moves one thing in the drawing. The link
   // around it, with the game's name, is the hub's.
-  let { game }: { game: GameEntry } = $props();
+  let { game }: { game: Game } = $props();
 
   const painted = $derived(PAINTED[game.id]);
   const matches = $derived(Array.from({ length: game.players[1] }, (_, i) => i));
@@ -124,80 +124,20 @@
     display: none;
   }
 
-  /* What moves in each drawing. */
+  /* What moves in each drawing, and how: its `gag` (press.ts). */
   .label :global(.gag) {
     transform-box: fill-box;
     transform-origin: 50% 50%;
     transition: transform 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  :global(a:is(:hover, :focus-visible)) .label :global(.gag) {
+    transform: var(--move);
   }
   :global(a:is(:hover, :focus-visible)) .tray {
     transform: translateX(32%);
   }
   :global(:root[data-theme="night"] a:is(:hover, :focus-visible)) .flame {
     opacity: 1;
-  }
-  /* The eyebrows go up: the seña of the ancho de espadas. */
-  :global(a:is(:hover, :focus-visible)) .truco :global(.gag) {
-    transform: translateY(-9px);
-  }
-  :global(a:is(:hover, :focus-visible)) .escoba :global(.gag) {
-    transform: translateX(-10px) rotate(9deg);
-  }
-  :global(a:is(:hover, :focus-visible)) .chinchon :global(.blade-a) {
-    transform: rotate(-9deg);
-  }
-  :global(a:is(:hover, :focus-visible)) .chinchon :global(.blade-b) {
-    transform: rotate(9deg);
-  }
-  :global(a:is(:hover, :focus-visible)) .conga :global(.drum-a) {
-    transform: translateY(-9px) rotate(5deg);
-  }
-  :global(a:is(:hover, :focus-visible)) .conga :global(.drum-b) {
-    transform: rotate(-4deg);
-  }
-  :global(a:is(:hover, :focus-visible)) .chancho :global(.gag) {
-    transform: translateY(5px) scale(1.05, 0.86);
-  }
-  :global(a:is(:hover, :focus-visible)) .casita :global(.gag) {
-    transform: translate(9px, -7px) rotate(5deg);
-  }
-  .canasta :global(.gag) {
-    transform-origin: 50% 100%;
-  }
-  :global(a:is(:hover, :focus-visible)) .canasta :global(.gag) {
-    transform: translateY(-9px);
-  }
-  /* The glasses slip and the face gives itself away. */
-  :global(a:is(:hover, :focus-visible)) .poker :global(.gag) {
-    transform: translateY(17px) rotate(-5deg);
-  }
-  .domino :global(.gag) {
-    transform-box: view-box;
-    transform-origin: 0 0;
-  }
-  :global(a:is(:hover, :focus-visible)) .domino :global(.gag) {
-    transform: rotate(9deg);
-  }
-  .palabras :global(.gag) {
-    transform-origin: 50% 10%;
-  }
-  :global(a:is(:hover, :focus-visible)) .palabras :global(.gag) {
-    transform: rotate(22deg);
-  }
-  :global(a:is(:hover, :focus-visible)) .generala :global(.gag) {
-    transform: translateY(-14px) rotate(-8deg);
-  }
-  :global(a:is(:hover, :focus-visible)) .naval :global(.gag) {
-    transform: translate(-6px, 4px) rotate(-4deg);
-  }
-  :global(a:is(:hover, :focus-visible)) .solitario :global(.gag) {
-    transform: translate(-14px, -8px);
-  }
-  :global(a:is(:hover, :focus-visible)) .mahjong :global(.gag) {
-    transform: translateX(9px);
-  }
-  :global(a:is(:hover, :focus-visible)) .bolita :global(.gag) {
-    transform: translateY(-15px) rotate(8deg);
   }
   @media (prefers-reduced-motion: reduce) {
     .tray,

@@ -1,10 +1,9 @@
 <script lang="ts">
-  import type { CardGame } from "./look.svelte";
   import { paint, PAINTS } from "./paint";
 
   // The arcade look's background, behind the page (routes/+layout.svelte). Where WebGL is
   // missing, and in the tests, the same colours lie still in a gradient.
-  let { game }: { game: CardGame } = $props();
+  let { game }: { game: string } = $props();
 
   const colours = $derived(PAINTS[game]);
   const still = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? true;

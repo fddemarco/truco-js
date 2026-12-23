@@ -5,6 +5,7 @@ import pytest
 
 from app.games import platform, registry
 from app.games.platform import FORFEIT_MS, ONLINE_MS
+from tests.samples import SAMPLES
 from tests.test_local import Browser
 
 HUMAN = {"kind": "human"}
@@ -113,25 +114,11 @@ def test_nobody_can_forfeit_before_the_start_or_for_a_bot(client):
     assert send(client, bots["id"], "forfeit", bots["bot_tokens"]["1"]).status_code == 403
 
 
-@pytest.mark.parametrize(
-    ("path", "body", "winners"),
-    [
-        ("/api/escoba", {"format": "mano_a_mano"}, [1]),
-        ("/api/chinchon", {}, [1]),
-        ("/api/conga", {}, [1]),
-        ("/api/casita", {}, [1]),
-        ("/api/domino", {}, [1]),
-        ("/api/palabras", {}, [1]),
-        ("/api/generala", {}, [1]),
-        ("/api/canasta", {"format": "mano_a_mano"}, [1]),
-        ("/api/naval", {}, [1]),
-        ("/api/poker", {}, [1]),
-        # Three play each for themselves: two are left, so nobody wins.
-        ("/api/chancho", {"humans": 3}, []),
-    ],
-)
-def test_the_other_games_end_the_same_way(client, clock, path, body, winners):
-    game, _, tokens = table(client, path, **body)
+@pytest.mark.parametrize("name", SAMPLES)
+def test_the_other_games_end_the_same_way(client, clock, name):
+    sample = SAMPLES[name]
+    path, winners = f"/api/{name}", [1] if sample.people == 2 else []
+    game, _, tokens = table(client, path, humans=sample.people, **sample.table)
     clock[0] += 10_000
     view(client, game, tokens[0])
     shown = send(client, game, "forfeit", tokens[0]).json()
@@ -139,23 +126,8 @@ def test_the_other_games_end_the_same_way(client, clock, path, body, winners):
     assert shown["finished"] and shown["to_act"] is None and shown["deal_at"] is None
     clock[0] += 60_000
     assert view(client, game, tokens[1])["version"] == shown["version"]
-    play = client.post(f"{path}/{game}/play", json=MOVES[path], headers={"X-Seat-Token": tokens[1]})
+    play = client.post(f"{path}/{game}/play", json=sample.move, headers={"X-Seat-Token": tokens[1]})
     assert play.json()["detail"] == "the game is over"
-
-
-MOVES = {
-    "/api/escoba": {"card": {"number": 1, "suit": "oro"}, "take": []},
-    "/api/chinchon": {"kind": "robar", "source": "mazo"},
-    "/api/conga": {"kind": "robar", "source": "mazo"},
-    "/api/chancho": {"kind": "chancho"},
-    "/api/casita": {"kind": "tirar", "card": {"number": 1, "suit": "oro"}},
-    "/api/domino": {"kind": "robar"},
-    "/api/palabras": {"kind": "pasar"},
-    "/api/generala": {"kind": "tirar"},
-    "/api/canasta": {"kind": "robar"},
-    "/api/naval": {"kind": "tirar", "cells": [0]},
-    "/api/poker": {"kind": "igualar"},
-}
 
 
 # --- a player leaves --------------------------------------------------------------------

@@ -1,12 +1,12 @@
 <script lang="ts">
-  import type { GameEntry } from "$lib/games";
+  import type { Game } from "$lib/games";
   import { PAINTED } from "./painted";
 
   // A game as a painted matchbook (static/hub/, lib/hub/painted.ts), with as many matches as
   // people can play standing behind the cover. Pointing at it (or reaching it with the keyboard)
   // pulls them out. A game not painted yet has the drawn box instead (Matchbox). The link around
   // it, with the game's name, is the hub's.
-  let { game, big = false }: { game: GameEntry; big?: boolean } = $props();
+  let { game, big = false }: { game: Game; big?: boolean } = $props();
 
   const size = $derived(PAINTED[game.id]!);
   const matches = $derived(Array.from({ length: game.players[1] }, (_, i) => i));

@@ -47,3 +47,5 @@ export const PALABRAS = cardGame<Schemas["PalabrasRoomOptions"]>({
     })),
   sharesDevice: true,
 });
+
+export default PALABRAS;

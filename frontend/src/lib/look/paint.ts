@@ -3,20 +3,12 @@
  * page stretches with hard pixels. Few pixels and few frames on purpose: it runs behind a whole
  * game, so it must cost next to nothing. It says nothing about the game.
  */
-import type { CardGame } from "./look.svelte";
+import { GAMES } from "$lib/games";
 
 /** Each game's paint: light, middle and dark. White text reads on all of them (paint.test.ts). */
-export const PAINTS: Record<CardGame, readonly [string, string, string]> = {
-  truco: ["#2b7564", "#1f5560", "#14313b"],
-  escoba: ["#a8452f", "#7d3142", "#331a29"],
-  chinchon: ["#8f5a1e", "#7a3f26", "#33201f"],
-  conga: ["#7d4796", "#523579", "#241b3b"],
-  chancho: ["#a8436f", "#77325f", "#301733"],
-  casita: ["#336fa5", "#2b4c89", "#182441"],
-  canasta: ["#3a5ba6", "#4b368a", "#1b1a3d"],
-  poker: ["#a03636", "#63263f", "#281321"],
-  solitario: ["#3f7a3d", "#276152", "#142f2b"],
-};
+export const PAINTS = Object.fromEntries(
+  GAMES.flatMap((g) => (g.paint ? [[g.id, g.paint] as const] : [])),
+);
 
 /** The size of one painted pixel on the page, in CSS pixels, and the frames a second. */
 export const PIXEL = 5;

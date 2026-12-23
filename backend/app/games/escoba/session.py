@@ -28,7 +28,7 @@ from app.games.escoba.schemas import (
 )
 from app.games.party_view import party_view
 from app.games.platform import GameError, Seat, Step, TableGame
-from app.games.table_schemas import CardModel, EventView, GameKind, GameSpeed
+from app.games.table_schemas import CardModel, EventView, GameSpeed
 from app.party.core import PartySetup
 
 log = structlog.get_logger("game")
@@ -38,10 +38,14 @@ DEAL_WAIT_MS: dict[GameSpeed, int] = {"normal": 6000, "fast": 3000, "instant": 0
 MAX_EVENTS = 40  # the table's event log
 
 
+def config(body: EscobaCreate) -> Config:
+    return Config(body.format, body.target)
+
+
 def seats(body: EscobaCreate) -> list[Seat]:
     """The table's seats from a create request: characters without repeats, names
     defaulted, one per player of the format."""
-    players = Config(body.format, body.target).players
+    players = config(body).players
     if len(body.seats) != players:
         raise GameError(f"{body.format} needs {players} seats")
     characters = assign_characters([s.character for s in body.seats])
@@ -99,7 +103,7 @@ def count_view(team: int, pile: list[Card], escobas: int, hand: Hand) -> TeamCou
 class EscobaSession(TableGame[EscobaView]):
     """An escoba partida at the table."""
 
-    game = GameKind.ESCOBA
+    game = "escoba"
 
     def __init__(
         self,

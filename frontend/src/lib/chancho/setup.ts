@@ -32,3 +32,5 @@ export const CHANCHO = cardGame<Schemas["ChanchoRoomOptions"]>({
   bots: levelGroups,
   sharesDevice: false,
 });
+
+export default CHANCHO;

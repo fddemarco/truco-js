@@ -10,6 +10,7 @@ const { createRoom, goto } = vi.hoisted(() => ({
 vi.mock("$lib/room/room.svelte", () => ({ createRoom }));
 vi.mock("$app/navigation", () => ({ goto }));
 
+import { GAMES } from "$lib/games";
 import GameHome from "./GameHome.svelte";
 import HomeMenu from "./HomeMenu.svelte";
 
@@ -63,19 +64,9 @@ describe("HomeMenu", () => {
   });
 });
 
-describe.each([
-  "escoba",
-  "chinchon",
-  "conga",
-  "chancho",
-  "casita",
-  "canasta",
-  "domino",
-  "palabras",
-  "generala",
-  "naval",
-  "poker",
-] as const)("the home of %s", (game) => {
+// Truco's home is HomeMenu, above.
+const others = GAMES.filter((g) => g.group !== "solitarios" && g.id !== "truco");
+describe.each(others.map((g) => g.id))("the home of %s", (game) => {
   it("has the same two ways to play", async () => {
     goto.mockClear();
     createRoom.mockClear();

@@ -41,3 +41,5 @@ export const GENERALA = cardGame<Schemas["GeneralaRoomOptions"]>({
     })),
   sharesDevice: true,
 });
+
+export default GENERALA;
