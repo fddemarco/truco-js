@@ -56,10 +56,9 @@ DATABASE_URL='<the pooled URL>' make win-rates   # about 10 minutes; replaces th
    | `LOG_FILE`     | `false` (the function's filesystem is read-only).                                                                                                 |
    | `LOG_FORMAT`   | `json`.                                                                                                                                           |
 
-3. **Deploy:** Vercel's GitHub integration deploys (section 6):
-   - Every push to a branch, and so every pull request, gets a **preview** deployment with its own URL, linked from the PR.
-   - A push to `main` deploys **production**, after running the migrations.
-   - With the Vercel CLI: `vercel deploy` makes a preview, and `vercel deploy --prod` deploys production. `vercel dev` runs both services together locally.
+3. **Deploy:** push a version tag (section 6). Nothing else deploys: neither pull requests nor merges to `main`.
+   - For a **preview** of a branch, run `vercel deploy` from a checkout of it, with the Vercel CLI. It uploads the source, which the Hobby plan [limits to 100 MB](https://vercel.com/docs/limits#static-file-uploads) (it was 86 MB in December 2026).
+   - `vercel dev` runs both services together locally.
 4. **Check it:**
    - `https://<deployment>/api/health` returns `{"status": "ok"}`.
    - `https://<deployment>/api/docs` shows the API's Swagger UI (see [api.md](api.md)).
@@ -98,23 +97,38 @@ The free plan keeps them only for a short time, so look soon after a problem. Lo
 
 ## 6. Deploys and migrations (Vercel + GitHub)
 
-Vercel deploys from GitHub on its own. GitHub Actions only runs the checks and holds no credentials.
+Only a version tag deploys. The reasons are in [this decision record](adr/2026-12-23-deploy-on-version-tags.md).
 
 ```
-push to a branch / PR ─▶ Vercel preview     (no migrations)
-push to main          ─▶ Vercel production: build ─▶ alembic upgrade ─▶ live
+tag v* on main        ─▶ GitHub Actions release.yml: moves the branch `production` to the tag's commit
+push to production    ─▶ Vercel production: build ─▶ alembic upgrade ─▶ live
+any other push        ─▶ no deploy
 every PR and main     ─▶ GitHub Actions ci.yml: ruff, pyright, pytest + coverage on every core (migrations too), svelte-check, prettier, vitest + coverage, build
 lockfile PRs, main,   ─▶ GitHub Actions audit.yml: pip-audit (locked runtime packages), pnpm audit --prod (high and critical)
   every Monday
 ```
 
+### Release a version
+
+```sh
+git fetch origin
+git tag v1.4.0 origin/main
+git push origin v1.4.0
+```
+
+Or on GitHub, from a phone too: **Releases → Draft a new release**, type a new tag, keep `main` as the target and publish.
+
+The **Release** workflow then moves `production`, and the deployment appears in Vercel. The tag must start with `v`, sit on a commit of `main`, and be newer than what is live: the workflow refuses anything else. It doesn't wait for the checks, so tag a commit whose checks passed.
+
+To go back, use **Instant Rollback** in Vercel (on Hobby, to the previous deployment only), not an old tag: an old build can't migrate a newer database. After a rollback, Vercel stops putting new releases live until you [undo it](https://vercel.com/docs/instant-rollback#undo-a-rollback): once the fixed version is built, promote it from the production tile's **Manage** button.
+
 ### Connect the repository (once)
 
 1. In the Vercel project: **Settings → Git → Connect Git Repository**, pick GitHub and `fddemarco/truco-js`. Install the Vercel GitHub app on the repository when asked.
-2. **Settings → Git:** keep the production branch as `main`.
+2. Create the branch `production` from `main` on GitHub, then set it as the production branch: **Settings → Environments → Production → Branch Tracking**. While that says `main`, a release only makes a preview.
 3. **Settings → Deployment Protection:** keep Vercel Authentication on **Standard Protection**: previews need a Vercel login, and the production domain stays open to everyone (section 3).
-4. Optional: in **Settings → Deployment Checks**, require the GitHub checks (`ci.yml`), so production waits for them. Without it, Vercel deploys `main` while the checks are still running.
-5. Push to `main` (or redeploy the latest deployment) and check `https://<domain>/api/health`.
+4. Optional: in **Settings → Deployment Checks**, require the GitHub checks (`ci.yml`), so production waits for them. Without it, a version tagged right after a merge deploys while the checks are still running.
+5. Release a version and check `https://<domain>/api/health`.
 
 ### Database migrations
 
@@ -135,7 +149,7 @@ make migrate                       # applies it to the local SQLite (make dev do
 make test                          # fails if the models and the migrations disagree
 ```
 
-The old deployment keeps serving until the new one is live, so for a moment the old code runs on the new schema. Keep each migration compatible with the code before it: add a column as nullable or with a default, and drop or rename in a later deploy, once nothing reads the old one.
+The old deployment keeps serving until the new one is live, so for a moment the old code runs on the new schema. Keep each migration compatible with the release before it: add a column as nullable or with a default, and drop or rename in a later release, once nothing reads the old one. A release takes every migration merged since the last one, so two pull requests in the same release are not enough.
 
 ## 7. Capacity and going public
 
@@ -181,7 +195,11 @@ To check them, play an online game and open Firewall → Traffic filtered by the
 - **The API fails at startup with "STATE_KEY must be set":** `STATE_KEY` is missing for that environment. Preview and Production each need their own copy.
 - **Requests answer 429, or `curl` gets a challenge page:** that's the Vercel Firewall (section 7), not the app. A browser over 600 API requests a minute is limited until the minute ends. Scripts are challenged by Bot Protection: run them against a preview with it off, or locally.
 - **Connection errors under load:** check that `DATABASE_URL` is the pooled (`-pooler`) one.
-- **A production build fails in `vercel-build.sh`:** a migration failed, and the build log has its error. Nothing went live. Fix the migration and push again. "DATABASE_URL is not set" means the variable is missing for Production.
+- **A production build fails in `vercel-build.sh`:** a migration failed, and the build log has its error. Nothing went live. Fix the migration, merge it and tag a new version. "DATABASE_URL is not set" means the variable is missing for Production.
+- **A tag didn't deploy:** open its run of the **Release** workflow in GitHub's Actions tab.
+  - "is not on main", or a rejected push that isn't a fast-forward: tag a commit of `main` newer than what is live.
+  - "refusing to allow a GitHub App to create or update workflow": GitHub can stop a workflow's token from moving a branch over commits that change `.github/workflows/`. Move it yourself: `git push origin 'v1.4.0^{commit}:refs/heads/production'`.
+  - The run passed, but Vercel made a preview: the production branch in Vercel isn't `production` (section 6).
 - **`db.schema_behind` in the logs:** the deployment's code expects a newer schema than the database has. That's expected on a preview of a branch with a new migration. On production, run `DATABASE_URL=<URL> make migrate`.
 - **A preview shows the Vercel login:** that's expected (section 3). Log in with an account that has access to the project. If the production domain shows it, Deployment Protection is on All Deployments: set it back to Standard Protection.
 - **A deploy fails on Python dependencies:** `backend/uv.lock` is out of date with `pyproject.toml`. Run `cd backend && uv lock` and commit it.

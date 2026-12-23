@@ -2,9 +2,9 @@
 # The backend's build on Vercel (vercel.json, services.backend.buildCommand). A production
 # build first brings the database to the latest migration (python -m app.db migrate, on the
 # DATABASE_URL Vercel holds), so the new code goes live on its schema; a failed migration
-# fails the build, and the deployment never goes live. Previews share the production
-# database, so they never migrate: a branch with a new migration can't be tried on a preview
-# until it is on main. See docs/deployment.md, "Database migrations".
+# fails the build, and the deployment never goes live. Previews (made by hand)
+# share the production database, so they never migrate: a branch with a new migration can't be
+# tried on a preview until a release has it. See docs/deployment.md, "Database migrations".
 set -eu
 
 if [ "${VERCEL_ENV:-}" != "production" ]; then
