@@ -73,6 +73,7 @@ UI ──/api (vite proxy | Vercel rewrite)──▶ FastAPI ──▶ SQLite da
 - Process an avatar gallery: `uv run tools/art/avatars.py sheet <character> <gallery>`
 - Edit a seña (mirror, lift, patch, SVG overlay, realign): `uv run tools/art/avatars.py <command> ...` (`--help` for each)
 - Build the word game's dictionaries (`--check`, `--dump es`): `uv run tools/words/build.py`
+- Record the games' songs from their scores (`--check` only reads them; needs ffmpeg): `cd frontend && pnpm music <game>/<song>`
 - Draw the mahjong tiles: `cd frontend && pnpm gen-mahjong` (the characters' outlines: `tools/art/mahjong_glyphs.py`)
 - Record generala's dice throws again (after changing the die, the felt or the cup): `cd frontend && pnpm bake-throws`
 - Work out generala's averages again (after changing what a box is worth; `--check` compares only): `cd backend && uv run python ../tools/generala/averages.py`
