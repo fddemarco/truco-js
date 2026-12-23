@@ -15,6 +15,7 @@ help: ## Show available targets
 install: ## Install backend (uv) and frontend (pnpm) dependencies
 	cd backend && uv sync
 	cd frontend && pnpm install
+	@$(MAKE) --no-print-directory gen-api
 
 dev: ## Run API and UI together (Ctrl+C stops both)
 	@$(MAKE) -j2 --no-print-directory dev-api dev-web
@@ -38,7 +39,7 @@ coverage: ## Tests with coverage, failing below the floors (as CI runs them)
 	cd backend && uv run pytest --cov $(PARALLEL)
 	cd frontend && pnpm test:coverage
 
-lint: ## Lint + typecheck everything
+lint: gen-api ## Lint + typecheck everything (the frontend's types come from the API)
 	cd backend && uv run ruff check . ../tools ../experiments && uv run ruff format --check . ../tools ../experiments
 	cd backend && uv run pyright
 	cd frontend && pnpm lint
