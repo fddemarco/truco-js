@@ -7,7 +7,8 @@ import type { RlBot } from "../bots/rl.ts";
 import { SmartBot } from "../bots/smart.ts";
 import { Partido } from "../sim/partido.ts";
 import { Rng } from "../sim/rng.ts";
-import { resolve } from "./catalog.ts";
+import { defaultPool, nameOf, resolve } from "./catalog.ts";
+import { HELD_OUT } from "./compare.ts";
 import {
   DeepHand,
   DEFAULTS,
@@ -116,7 +117,7 @@ describe("the deep net's gradient", () => {
 
 describe("the teacher's policy", () => {
   it("is the rl bot's, the card being the one its rule plays", () => {
-    const spec = resolve("champion");
+    const spec = resolve("rl-improve-0097");
     const teacher = build({ ...spec, name: undefined }) as RlBot;
     const same = build(spec);
     const bot = new DeepBot(new DeepNet({ hidden: 4, history: "stats" }));
@@ -204,4 +205,12 @@ describe("the search on top of a deep net", () => {
       p.close();
     }
   });
+});
+
+it("no held-out bot is one a deep run trains against", () => {
+  const trained = new Set(defaultPool().map(nameOf));
+  for (const name of HELD_OUT) {
+    expect(trained.has(name)).toBe(false);
+    expect(nameOf(resolve(name))).toBe(name);
+  }
 });

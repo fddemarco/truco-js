@@ -518,7 +518,7 @@ export class Recall {
   private readonly last = new Duel();
   private key = -1;
   private seat = -1;
-  private state = new Float32Array(CONTEXT);
+  private state: Float32Array = new Float32Array(CONTEXT);
   seen = 0;
   context: Float32Array | null;
   /** Every mano's token so far, kept for training (`keep`). */

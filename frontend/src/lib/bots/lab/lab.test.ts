@@ -418,7 +418,7 @@ describe("the improvement loop", () => {
     } as unknown as Pool;
     const crew = new Crew(2);
     try {
-      const r = await cycle(resolve("champion"), o, "candidate", pool, crew);
+      const r = await cycle(resolve("rl-faltero-clutch"), o, "candidate", pool, crew);
       expect(r.candidate.params?.clutch).toBe(1);
       expect(r.report.rows.map((x) => x.opp)).toEqual(["maniac"]);
     } finally {
@@ -444,7 +444,7 @@ describe("the improvement loop", () => {
     } as unknown as Pool;
     const crew = new Crew(1);
     try {
-      const r = await cycle(resolve("champion"), o, "candidate", pool, crew);
+      const r = await cycle(resolve("rl-faltero-clutch"), o, "candidate", pool, crew);
       expect(r.promote).toBe(promote);
       expect(r.why.startsWith("better")).toBe(promote);
     } finally {
@@ -454,7 +454,7 @@ describe("the improvement loop", () => {
 });
 
 describe("training on several threads", () => {
-  const champion = resolve("champion");
+  const champion = resolve("rl-faltero-clutch");
   const W = partidoChances(resolve("odds2-pool-1"), 5_000, 1);
   const o = {
     hidden: 32,

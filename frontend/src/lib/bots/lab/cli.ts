@@ -545,7 +545,8 @@ async function improveCommand(f: Record<string, string>): Promise<void> {
     for (let i = 0; i < cycles; i++) {
       const champion = resolve("champion");
       const real = champions.read().pica_pica;
-      if (champion.family !== "rl") throw new Error("the loop trains rl bots only");
+      if (champion.family !== "rl")
+        throw new Error("the loop trains rl bots only; go on with `pnpm lab deep --init champion`");
       const note = notebook.open(
         `${f.slug ?? "improve"}-${i + 1}`,
         `Trained on the decisions that cost ${nameOf(real)} most, each rewarded by what it is worth, a candidate beats it over the pool on fresh deals.`,

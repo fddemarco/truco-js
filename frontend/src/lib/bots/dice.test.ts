@@ -12,7 +12,7 @@ const seeded = (seed: number) => {
 describe("the setup page's dice", () => {
   it("draws from the whole rated roster, the RL champion included, but no random player", () => {
     const pool = dicePool("rated");
-    expect(pool).toContain("rated:rl-faltero-clutch");
+    expect(pool).toContain("rated:deep-32-long");
     expect(pool).not.toContain("rated:random");
     expect(pool).toHaveLength(ROSTER.length - 1);
   });
