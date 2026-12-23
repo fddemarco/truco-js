@@ -11,6 +11,7 @@
   import Chips from "./Chips.svelte";
   import EndPanel from "./EndPanel.svelte";
   import PokerCard from "./PokerCard.svelte";
+  import { POKER_GUIDE } from "./guide";
   import rulesEn from "./rules/en.md?raw";
   import rulesEs from "./rules/es.md?raw";
   import { MY_BET, places } from "./seating";
@@ -135,7 +136,7 @@
   class="table-panel fixed inset-0 z-30 flex flex-col overflow-hidden p-2 pt-[max(0.5rem,env(safe-area-inset-top))] text-amber-50 select-none md:pt-[max(1.25rem,env(safe-area-inset-top))]"
 >
   <header class="flex items-center gap-2 text-xs sm:text-sm">
-    <TableMenu home="/poker" {rules} />
+    <TableMenu home="/poker" guide={POKER_GUIDE} {rules} />
     <p class="blinds min-w-0 flex-1 text-center" data-testid="blinds">
       <span class="font-bold"
         >{t("poker.blinds", { small: chips(view.small), big: chips(view.big) })}</span

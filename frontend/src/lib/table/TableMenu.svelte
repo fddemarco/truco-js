@@ -1,32 +1,38 @@
 <script lang="ts">
-  import { marked } from "marked";
   import Icon from "$lib/components/Icon.svelte";
   import LanguageSettings from "$lib/components/LanguageSettings.svelte";
   import SoundSettings from "$lib/components/SoundSettings.svelte";
+  import type { Guide } from "$lib/guide/guide";
+  import GuideView from "$lib/guide/GuideView.svelte";
   import type { IconName } from "$lib/icons";
   import { t } from "$lib/i18n.svelte";
   import { downloadReport } from "./debugReport";
   import { tableExit } from "./exit";
 
   /**
-   * The table's menu for any game (truco has its own, richer one): the game's rules and the
-   * settings over the table, a bug report, giving the game up (or ending it) and leaving. Nothing here stops the game: the
-   * panels open over it, without blur (docs/table-design.md), and leaving keeps the seat's
-   * token, so the link brings this device back.
+   * The table's menu for any game (truco has its own, richer one): how to play (the
+   * controls, examples and the reglamento) and the settings over the table, a bug report, giving
+   * the game up (or ending it) and leaving. Nothing here stops the game: the panels open over
+   * it, without blur (docs/table-design.md), and leaving keeps the seat's token, so the link
+   * brings this device back.
    *
-   * `home` is the game's home, where Salir goes; `rules` its reglamento in the reader's
-   * language (our own markdown, bundled at build time: safe to render as HTML).
+   * `home` is the game's home, where Salir goes; `guide` its controls and examples, and `rules`
+   * its reglamento in the reader's language (our own markdown).
    */
-  let { home, rules, class: cls = "" }: { home: string; rules: string; class?: string } = $props();
+  let {
+    home,
+    guide,
+    rules,
+    class: cls = "",
+  }: { home: string; guide: Guide; rules: string; class?: string } = $props();
 
   const exit = tableExit();
   let open = $state(false);
   let panel = $state<"rules" | "settings" | null>(null);
-  const html = $derived(panel === "rules" ? marked.parse(rules, { async: false }) : "");
 
   type Item = "rules" | "settings" | "report" | "forfeit" | "end";
   const all: { id: Item; label: () => string; icon: IconName }[] = [
-    { id: "rules", label: () => t("home.rules"), icon: "book" },
+    { id: "rules", label: () => t("settings.howto"), icon: "help" },
     { id: "settings", label: () => t("nav.settings"), icon: "gear" },
     { id: "report", label: () => t("game.debugReport"), icon: "download" },
     { id: "forfeit", label: () => t("game.forfeit"), icon: "flag" },
@@ -41,6 +47,12 @@
     if (id === "report") downloadReport();
     else if (id === "forfeit" || id === "end") exit?.ask(id);
     else panel = id;
+  }
+
+  /** Draws a panel in the page's body: inside the table's bar, its other controls would cover it. */
+  function overTheTable(node: HTMLElement) {
+    document.body.append(node);
+    return () => node.remove();
   }
 
   function onkeydown(e: KeyboardEvent) {
@@ -103,10 +115,11 @@
 {#if panel}
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
   <div
-    class="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-2 sm:p-4"
+    {@attach overTheTable}
+    class="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-2 text-amber-50 sm:p-4"
     role="dialog"
     aria-modal="true"
-    aria-label={panel === "rules" ? t("home.rules") : t("nav.settings")}
+    aria-label={panel === "rules" ? t("settings.howto") : t("nav.settings")}
     tabindex="-1"
     onclick={(e) => e.target === e.currentTarget && (panel = null)}
   >
@@ -115,7 +128,7 @@
     >
       <div class="flex items-center gap-2 border-b border-amber-100/15 py-2 pl-4">
         <h2 class="min-w-0 flex-1 text-lg font-black text-amber-200">
-          {panel === "rules" ? t("home.rules") : t("nav.settings")}
+          {panel === "rules" ? t("settings.howto") : t("nav.settings")}
         </h2>
         <button
           type="button"
@@ -126,9 +139,7 @@
       </div>
       <div class="min-h-0 overflow-y-auto p-4">
         {#if panel === "rules"}
-          <div class="prose prose-invert prose-sm max-w-none" data-testid="table-rules">
-            {@html html}
-          </div>
+          <GuideView {guide} {rules} prose="prose-invert prose-sm" />
         {:else}
           <div class="space-y-6">
             <section class="space-y-2">

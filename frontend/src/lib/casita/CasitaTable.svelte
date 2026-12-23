@@ -18,6 +18,7 @@
     type Flight,
     type Places,
   } from "./flights";
+  import { CASITA_GUIDE } from "./guide";
   import rulesEn from "./rules/en.md?raw";
   import rulesEs from "./rules/es.md?raw";
   import { cardText, moveText, stepText } from "./text";
@@ -189,7 +190,7 @@
 >
   <!-- the hands won, in a partida of more than one; on a phone it leaves the kit's ping its row -->
   <header class="flex items-start gap-2 text-sm max-md:min-h-[4.25rem]">
-    <TableMenu home="/casita" {rules} />
+    <TableMenu home="/casita" guide={CASITA_GUIDE} {rules} />
     <div
       class="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-2"
       data-testid="score"

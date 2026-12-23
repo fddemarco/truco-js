@@ -5,6 +5,7 @@
   import ScreenButton from "$lib/components/ScreenButton.svelte";
   import { i18n, t } from "$lib/i18n.svelte";
   import TableMenu from "$lib/table/TableMenu.svelte";
+  import { CHANCHO_GUIDE } from "./guide";
   import rulesEn from "./rules/en.md?raw";
   import rulesEs from "./rules/es.md?raw";
   import RoundPanel from "./RoundPanel.svelte";
@@ -102,7 +103,7 @@
 >
   <!-- the letters: everyone's way to CHANCHO -->
   <header class="flex items-start gap-2 text-xs">
-    <TableMenu home="/chancho" {rules} />
+    <TableMenu home="/chancho" guide={CHANCHO_GUIDE} {rules} />
     <div
       class="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-1.5"
       data-testid="score"

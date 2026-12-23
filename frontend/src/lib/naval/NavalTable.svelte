@@ -12,6 +12,7 @@
   import EndPanel from "./EndPanel.svelte";
   import FlatSeas from "./FlatSeas.svelte";
   import FleetRow from "./FleetRow.svelte";
+  import { NAVAL_GUIDE } from "./guide";
   import rulesEn from "./rules/en.md?raw";
   import rulesEs from "./rules/es.md?raw";
   import { pace } from "./session.svelte";
@@ -303,7 +304,7 @@
   </div>
 
   <header class="bar" bind:this={bar}>
-    <TableMenu home="/naval" {rules} />
+    <TableMenu home="/naval" guide={NAVAL_GUIDE} {rules} />
     <ScreenButton class="rounded-full bg-black/40 p-1.5 text-amber-50 hover:bg-black/60" />
     <div class="scores" data-testid="scores">
       {#each [near, other(near as Side)] as i (i)}

@@ -7,6 +7,7 @@
   import DominoTile from "./DominoTile.svelte";
   import HandPanel from "./HandPanel.svelte";
   import Line from "./Line.svelte";
+  import { DOMINO_GUIDE } from "./guide";
   import rulesEn from "./rules/en.md?raw";
   import rulesEs from "./rules/es.md?raw";
   import { eventText, numbersText, teamName, tileText } from "./text";
@@ -160,7 +161,7 @@
 >
   <!-- the score: each team (or player) against the target -->
   <header class="flex items-start gap-2 text-sm">
-    <TableMenu home="/domino" {rules} />
+    <TableMenu home="/domino" guide={DOMINO_GUIDE} {rules} />
     <div
       class="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-2"
       data-testid="score"

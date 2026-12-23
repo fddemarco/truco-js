@@ -7,6 +7,7 @@
   import PartyReveal from "$lib/components/party/PartyReveal.svelte";
   import TablePartyStrip from "$lib/components/party/TablePartyStrip.svelte";
   import TableMenu from "$lib/table/TableMenu.svelte";
+  import { ESCOBA_GUIDE } from "./guide";
   import rulesEn from "./rules/en.md?raw";
   import rulesEs from "./rules/es.md?raw";
   import CountPanel from "./CountPanel.svelte";
@@ -124,7 +125,7 @@
 >
   <!-- the score: each team (or player) against the target -->
   <header class="flex items-start gap-2 text-sm">
-    <TableMenu home="/escoba" {rules} />
+    <TableMenu home="/escoba" guide={ESCOBA_GUIDE} {rules} />
     <div
       class="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-2"
       data-testid="score"

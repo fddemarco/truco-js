@@ -12,8 +12,15 @@
     "controls.touch.look",
     "controls.keyHints",
   ];
+
+  /** Each line is "what: how"; its first words go in bold, so the eye finds the one it needs. */
+  const lines = $derived(LINES.map((key) => ({ key, text: t(key).split(/(?<=^[^:]+:)/) })));
 </script>
 
 <ul class="list-disc space-y-1 pl-5 text-sm text-slate-700" data-testid="touch-gestures">
-  {#each LINES as key (key)}<li>{t(key)}</li>{/each}
+  {#each lines as { key, text } (key)}
+    <li class={key === "controls.keyHints" ? "pointer-coarse:hidden" : ""}>
+      <strong>{text[0]}</strong>{text[1]}
+    </li>
+  {/each}
 </ul>

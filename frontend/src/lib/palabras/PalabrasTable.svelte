@@ -7,6 +7,7 @@
   import { i18n, t, type MessageKey } from "$lib/i18n.svelte";
   import { profile } from "$lib/profile.svelte";
   import TableMenu from "$lib/table/TableMenu.svelte";
+  import { PALABRAS_GUIDE } from "./guide";
   import rulesEn from "./rules/en.md?raw";
   import rulesEs from "./rules/es.md?raw";
   import Board from "./Board.svelte";
@@ -289,7 +290,7 @@
   style="--pace: {paceOf(profile.timing)}"
 >
   <header class="corner">
-    <TableMenu home="/palabras" {rules} />
+    <TableMenu home="/palabras" guide={PALABRAS_GUIDE} {rules} />
     <ScreenButton class="rounded-full bg-black/30 p-1.5 text-amber-50 hover:bg-black/45" />
   </header>
 
