@@ -6,13 +6,10 @@
 export const ENGINE_URL = "/pyodide/engine.json";
 
 export interface EngineParts {
-  /** The folder of Pyodide and the wheels, inside /pyodide/. */
+  /** The folder of Pyodide, inside /pyodide/. */
   base: string;
-  wheels: string[];
-  /** The memory of a Python that has already started; null if the build couldn't make it. */
+  /** The memory of a Python that has already imported the games; null if the build couldn't make it. */
   snapshot: string | null;
-  /** Packs of bytecode (`unpack`), to write beside the sources they were made from. */
-  bytecode: string[];
 }
 
 /**

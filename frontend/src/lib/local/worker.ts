@@ -11,8 +11,10 @@
  * reveal and result, as on the server) are posted to the page, which adds them to its log.
  */
 import type { Level } from "$lib/log";
-import { ENGINE_URL, gunzip, load, unpack, type EngineParts } from "./engine";
+import { ENGINE_URL, gunzip, load, type EngineParts } from "./engine";
 import type { WorkerReply, WorkerRequest } from "./protocol";
+import BOOT from "./python/boot.py?raw";
+import PYDANTIC from "./python/pydantic.py?raw";
 
 // The game code as text, bundled: every engine, its bots and its session, so a new game's are
 // here too. Some files (the registry) import the database, but local.py never imports them.
@@ -49,57 +51,8 @@ async function wordFiles(): Promise<[string, Uint8Array][]> {
   );
 }
 
-const BOOT = `
-import random, sys, types
-sys.path.insert(0, "/game")
-# Every start from the snapshot has the same random numbers ahead: draw a new seed.
-random.seed()
-
-import json, traceback
-
-class _Log:
-    """structlog's logger, enough for the game code: each line goes to the page."""
-
-    def __init__(self, context=None):
-        self.context = context or {}
-
-    def bind(self, **kw):
-        return _Log({**self.context, **kw})
-
-    def _emit(self, level, event, kw):
-        try:
-            _emit_log(level, str(event), json.dumps({**self.context, **kw}, default=str))
-        except Exception:
-            pass  # logging never breaks a game
-
-    def debug(self, event, **kw):
-        self._emit("debug", event, kw)
-
-    def info(self, event, **kw):
-        self._emit("info", event, kw)
-
-    def warning(self, event, **kw):
-        self._emit("warn", event, kw)
-
-    warn = warning
-
-    def error(self, event, **kw):
-        self._emit("error", event, kw)
-
-    def exception(self, event, **kw):
-        self._emit("error", event, {**kw, "exc": traceback.format_exc()})
-
-_structlog = types.ModuleType("structlog")
-_structlog.get_logger = lambda *args, **kwargs: _Log()
-sys.modules["structlog"] = _structlog
-
-from app.games.local import LocalTables
-tables = LocalTables()
-`;
-
 interface Py {
   runPython(code: string): unknown;
-  loadPackage(names: string[]): Promise<unknown>;
   FS: { mkdirTree(path: string): void; writeFile(path: string, data: string | Uint8Array): void };
   globals: { get(name: string): PyTables; set(name: string, value: unknown): void };
 }
@@ -126,30 +79,44 @@ function slower(err: unknown): null {
 const saver = async <T>(part: Promise<T> | null | ""): Promise<T | null> =>
   part ? part.catch(slower) : null;
 
+interface Memory {
+  HEAP8: Int8Array;
+  _malloc(bytes: number): number;
+}
+
+/** Pyodide starts with less memory than the snapshot holds, and doesn't grow it: ask for more
+ * until it fits (what is asked for is written over by the snapshot). */
+function fit<T extends Memory>(module: T, snapshot: Uint8Array): T {
+  for (let n = 0; module.HEAP8.length < snapshot.length && n < 64; n++) module._malloc(4 << 20);
+  return module;
+}
+
 async function boot(): Promise<PyTables> {
   const root = new URL("/pyodide/", self.location.origin).href;
   const words = wordFiles();
   const parts: EngineParts = await (await fetch(ENGINE_URL)).json();
   const base = root + parts.base;
-  // Everything is asked for at once: Pyodide asks for its own files one after the other.
-  const snapshot = saver(parts.snapshot && load(root + parts.snapshot, gunzip));
-  const bytecode = parts.bytecode.map((file) => saver(load(root + file, gunzip).then(unpack)));
-  // Read to the end: a body nobody reads holds its connection, and whoever asks for that file.
-  for (const wheel of parts.wheels)
-    void load(base + wheel, (res) => res.arrayBuffer()).catch(slower);
+  const memory = await saver(parts.snapshot && load(root + parts.snapshot, gunzip));
   const { loadPyodide } = await import(/* @vite-ignore */ base + "pyodide.mjs");
-  const start = (from: Uint8Array | null): Promise<Py> =>
-    loadPyodide({ indexURL: base, ...(from ? { _loadSnapshot: from } : {}) });
-  const py = await start(await snapshot).catch((err) => {
-    slower(err);
-    return start(null);
-  });
-  await py.loadPackage(parts.wheels.map((w) => base + w));
-  const sources = Object.entries(SOURCES).map(([file, text]) => [gamePath(file), text] as const);
-  const compiled = (await Promise.all(bytecode)).flatMap((files) => files ?? []);
-  for (const [path, text] of [...sources, ...compiled, ...(await words)]) {
+  let py: Py | null = null;
+  if (memory) {
+    const { default: create } = await import(/* @vite-ignore */ base + "pyodide.asm.mjs");
+    const createPyodideModule = async (settings: object) => fit(await create(settings), memory);
+    py = await loadPyodide({ indexURL: base, _loadSnapshot: memory, createPyodideModule }).catch(
+      slower,
+    );
+  }
+  const started = !!py;
+  py ??= (await loadPyodide({ indexURL: base })) as Py;
+  const sources: [string, string][] = started
+    ? []
+    : [
+        ["/game/pydantic.py", PYDANTIC],
+        ...Object.entries(SOURCES).map(([f, text]): [string, string] => [gamePath(f), text]),
+      ];
+  for (const [path, data] of [...sources, ...(await words)]) {
     py.FS.mkdirTree(path.slice(0, path.lastIndexOf("/")));
-    py.FS.writeFile(path, text);
+    py.FS.writeFile(path, data);
   }
   py.globals.set("_emit_log", (level: Level, event: string, fields: string) => {
     self.postMessage({
@@ -160,7 +127,9 @@ async function boot(): Promise<PyTables> {
       fields: JSON.parse(fields) as Record<string, unknown>,
     } satisfies WorkerReply);
   });
-  py.runPython(BOOT);
+  if (!started) py.runPython(BOOT);
+  // Every start from the snapshot has the same random numbers ahead: draw a new seed.
+  py.runPython("import random; random.seed()");
   return py.globals.get("tables");
 }
 

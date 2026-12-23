@@ -75,7 +75,7 @@ function wheel(name) {
 const sha256 = (buf) => createHash("sha256").update(buf).digest("hex");
 
 /** Bump when what this script makes changes, so the folders get new names. */
-const RECIPE = "1";
+const RECIPE = "2";
 /** What the game code imports from the standard library, already imported in the snapshot. */
 const STDLIB = [
   "__future__ abc annotationlib ast base64 bisect collections contextvars copy dataclasses",
@@ -88,6 +88,7 @@ const STDLIB = [
   .split(" ");
 const dist = join(root, "node_modules", "pyodide") + "/";
 const app = join(root, "..", "backend", "app");
+const python = join(root, "src", "lib", "local", "python");
 
 /** Files in one: a JSON index ([path, length] each), its length before it, then their bytes. */
 function pack(files) {
@@ -123,16 +124,24 @@ import glob, py_compile
   return pack(made.map((f) => [f, Buffer.from(py.FS.readFile(f))]));
 }
 
-/** The memory of a Python that has started and imported STDLIB. */
-async function snapshot() {
+/** The memory of a Python that has started and imported every game (python/boot.py). */
+async function snapshot(code) {
   const py = await loadPyodide({ indexURL: dist, _makeSnapshot: true });
+  for (const [path, data] of code) {
+    py.FS.mkdirTree(dirname(path));
+    py.FS.writeFile(path, data);
+  }
   py.runPython(`
-import gc, importlib
+import importlib
 for name in ${JSON.stringify(STDLIB)}:
-    importlib.import_module(name)
-del name, importlib
-gc.collect()
-del gc`);
+    importlib.import_module(name)`);
+  py.runPython(readFileSync(join(python, "boot.py"), "utf8"));
+  py.runPython(`
+import gc, pydantic
+from app.games.catalogue import GAMES
+list(GAMES.values())
+pydantic.build()
+gc.collect()`);
   return gzipSync(py.makeMemorySnapshot(), { level: 9 });
 }
 
@@ -158,62 +167,24 @@ async function optional(name, make) {
 }
 
 async function main() {
-  const wheels = PACKAGES.map(wheel);
   const version = JSON.parse(readFileSync(dist + "package.json", "utf8")).version;
-  const engine = sha256([RECIPE, version, STDLIB, ...wheels.map((w) => w.sha256)].join()).slice(
-    0,
-    12,
-  );
-  let snap = existsSync(join(out, engine, "snapshot.bin"));
-  let site = existsSync(join(out, engine, "site.bin"));
+  const engine = sha256([RECIPE, version].join()).slice(0, 12);
   await folder(engine, async (dir) => {
     for (const f of CORE) copyFileSync(dist + f, join(dir, f));
-    for (const w of wheels) {
-      const res = await fetch(w.url);
-      if (!res.ok) throw new Error(`${w.url}: HTTP ${res.status}`);
-      const buf = Buffer.from(await res.arrayBuffer());
-      if (sha256(buf) !== w.sha256) throw new Error(`${w.file}: sha256 doesn't match uv.lock`);
-      writeFileSync(join(dir, w.file), buf);
-    }
-    snap = await optional("snapshot", async () =>
-      writeFileSync(join(dir, "snapshot.bin"), await snapshot()),
-    );
-    site = await optional("bytecode of the wheels", async () => {
-      const py = await loadPyodide({ indexURL: dist });
-      await py.loadPackage(
-        wheels.map((w) => join(dir, w.file)),
-        quiet,
-      );
-      const at = py.runPython("import pydantic, os; os.path.dirname(pydantic.__path__[0])");
-      writeFileSync(join(dir, "site.bin"), bytecode(py, at));
-    });
   });
-
-  const code = sources();
-  const hash = createHash("sha256").update(engine);
+  const code = [...sources(), ["/game/pydantic.py", readFileSync(join(python, "pydantic.py"))]];
+  const hash = createHash("sha256").update(engine).update(STDLIB.join());
   for (const [path, data] of code) hash.update(path).update(data);
+  hash.update(readFileSync(join(python, "boot.py")));
   const game = hash.digest("hex").slice(0, 12);
-  const compiled = await optional("bytecode of the game code", () =>
-    folder(game, async (dir) => {
-      const py = await loadPyodide({ indexURL: dist });
-      for (const [path, data] of code) {
-        py.FS.mkdirTree(dirname(path));
-        py.FS.writeFile(path, data);
-      }
-      writeFileSync(join(dir, "app.bin"), bytecode(py, "/game"));
-    }),
+  const snap = await optional("snapshot", () =>
+    folder(game, async (dir) => writeFileSync(join(dir, "snapshot.bin"), await snapshot(code))),
   );
-
   for (const f of readdirSync(out))
     if (f !== engine && f !== game) rmSync(join(out, f), { recursive: true });
-  const parts = {
-    base: `${engine}/`,
-    wheels: wheels.map((w) => w.file),
-    snapshot: snap ? `${engine}/snapshot.bin` : null,
-    bytecode: [...(site ? [`${engine}/site.bin`] : []), ...(compiled ? [`${game}/app.bin`] : [])],
-  };
+  const parts = { base: `${engine}/`, snapshot: snap ? `${game}/snapshot.bin` : null };
   writeFileSync(join(out, "engine.json"), JSON.stringify(parts));
-  console.log(`pyodide: ready in static/pyodide (${wheels.length} wheels)`);
+  console.log("pyodide: ready in static/pyodide");
 }
 
 main().catch((e) => {
