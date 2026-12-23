@@ -1,0 +1,52 @@
+# Adding a game
+
+A game is a set of files of its own. Nothing lists the games: the API, the browser's offline tables, the hub, the setup screens, the texts and the tests all look for these files, so two games added at once never touch the same line (`docs/adr/2026-12-23-games-register-themselves.md`).
+
+`<id>` is the game's id: lowercase letters, the same everywhere (the folders, the API path, the `game` of a view). Copy the files of the game closest to yours: `naval` (two players, no cards), `domino` (sizes by format, partners), `poker` (2 to 6 players, the English deck).
+
+## A table game
+
+### Backend
+
+- `backend/app/<id>/`: the rules, in pure Python. It imports the shared decks (`app.cards`), Modo Fiesta's core (`app.party`) and itself.
+- `backend/app/games/<id>/schemas.py`: the models: seat setup, `<Id>Options` (with `game: Literal["<id>"] = "<id>"`), `<Id>RoomOptions` where the options need the number of `players`, `<Id>Create`, `<Id>Play`, `<Id>View`.
+- `backend/app/games/<id>/session.py`: the `TableGame`, with `game = "<id>"`, and `config(body)` and `seats(body)`.
+- **`backend/app/games/<id>/entry.py`**: `ENTRY = GameEntry(...)` (`app/games/entry.py`), which registers it: its models, its session, how many places its options make, and the line the API docs say of it.
+- `backend/app/routers/<id>.py`: `router`, with its create and play routes.
+- `backend/tests/<id>/`: the engine's, the bots' and the session's tests, and **`sample.py`**: `SAMPLE = Sample(...)` (`tests/samples.py`), what the tests of every game need to play yours (rooms, how it ends).
+- `backend/tests/test_<id>_api.py`: its routes.
+
+There is no list to add it to: not `GameKind`, `main.py`, `openapi.py`, `create.py`, `local.py`, the rooms, nor the offline worker.
+
+### Frontend
+
+In `frontend/src/lib/<id>/`, beside the game's own table, session, course and rules:
+
+- **`entry.ts`**: `export default` a `GameEntry` (`lib/games.ts`): name, group, players, the art on its tile and, for a card game, the colours of its arcade paint.
+- **`messages.ts`**: every text that is only this game's, `hub.<id>` included, in Spanish and English (`gameMessages`, and the `GameMessages` interface that makes them known to `t`).
+- **`label.ts`**: `export default` the drawing printed on its matchbox, made with `lib/hub/press.ts`. Once it has a painted picture, **`painted.json`** says its shape and size.
+- **`setup.ts`**: `export default` its `SetupGame`.
+- **`table.ts`**: `export { default }` from the component that is its table at `/play/<id>`. It takes `gameId`, `game` and `onRoom`.
+- **`guide.ts`**: `export default` its how to play.
+- **`sample.ts`**: what a new table is by default, for the tests of every game.
+
+And its pages: `frontend/src/routes/<id>/` (`+page.svelte`, `local`, `learn`, `learn/[level]`, `rules`).
+
+`TableGameId` comes from the API's types, so run `make gen-api` once the backend's entry is there. The generated types aren't in git.
+
+### Docs
+
+- `docs/reglamento-<name>.md`: the rules it implements, in Spanish.
+- `docs/api/<id>.md`: its routes.
+- `.claude/rules/<id>.md`: what whoever changes it has to know.
+- A dated file in `docs/ui-decisions/` for its design decisions, and in `docs/adr/` only for an architectural one.
+
+## A one-player game
+
+It lives in the browser only (ADR 0013): the frontend's `entry.ts` (with `group: "solitarios"`), `messages.ts`, `label.ts` and `guide.ts`, its pages at `/<id>` and `/<id>/play`, its reglamento and its `.claude/rules/<id>.md`.
+
+## Check it
+
+`make gen-api lint test`. A missing file fails a test that names it (`tests/test_catalogue.py`, `lib/games.test.ts`).
+
+If you find yourself adding your game's name to a file that isn't one of these, look for how the other games avoid it first. What only one game needs can be a field of its entry.

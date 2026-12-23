@@ -12,7 +12,6 @@ from app.games.table_schemas import (
     READ,
     CardModel,
     EventView,
-    GameKind,
     GameSpeed,
     PartySetupModel,
     TablePartyView,
@@ -34,7 +33,7 @@ class EscobaSeatSetup(BaseModel):
 class EscobaOptions(BaseModel):
     """How an escoba table plays, whoever sits at it."""
 
-    game: Literal[GameKind.ESCOBA] = GameKind.ESCOBA
+    game: Literal["escoba"] = "escoba"
     # parejas: 2 v 2, partners across; mano_a_mano: 1 v 1; tres, cuatro: everyone alone
     format: EscobaFormat = EscobaFormat.PAREJAS
     target: Literal[15, 21, 30] = 30  # the points that win the partida
@@ -115,7 +114,7 @@ class EscobaView(TableView[EscobaSeatView]):
     got `cards`), `fin_mano` (`points` per team) and `resultado` (`points`: the final score,
     `team` the winner)."""
 
-    game: GameKind = GameKind.ESCOBA
+    game: str = "escoba"
     format: EscobaFormat
     target: int
     teams: int

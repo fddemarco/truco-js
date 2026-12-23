@@ -9,7 +9,6 @@ from app.games.characters import Character, Marker
 from app.games.table_schemas import (
     READ,
     EventView,
-    GameKind,
     GameSpeed,
     TableSeatView,
     TableView,
@@ -34,11 +33,17 @@ class PalabrasSeatSetup(BaseModel):
 class PalabrasOptions(BaseModel):
     """How a table of the word game plays, whoever sits at it."""
 
-    game: Literal[GameKind.PALABRAS] = GameKind.PALABRAS
+    game: Literal["palabras"] = "palabras"
     lengua: Lengua = Lengua.ES  # the tiles and the dictionary, whatever the app's language
     speed: GameSpeed = "normal"  # every table has it; nothing waits between hands here
     # Assisted: each human seat's view carries a `hint`, the play a dificil bot would make.
     assisted: bool = False
+
+
+class PalabrasRoomOptions(PalabrasOptions):
+    """What a room is set to: its seats come from who is in it."""
+
+    players: int = Field(2, ge=2, le=4)
 
 
 class PalabrasCreate(PalabrasOptions):
@@ -122,7 +127,7 @@ class PalabrasView(TableView[PalabrasSeatView]):
     `points`: what each seat's tiles left change) and `resultado` (`points`: the final
     score)."""
 
-    game: GameKind = GameKind.PALABRAS
+    game: str = "palabras"
     lengua: Lengua
     # The board, a string per row: a letter, in lower case where a comodín stands for it, or "."
     rows: list[str]

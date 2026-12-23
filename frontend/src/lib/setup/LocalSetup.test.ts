@@ -20,6 +20,7 @@ import { DEFAULT_PROFILE, updateProfile } from "$lib/profile.svelte";
 import { loadAssisted } from "$lib/table/storage";
 import LocalSetup from "./LocalSetup.svelte";
 import { setupOf } from "./games";
+import { SAMPLES } from "./samples";
 import { resetNav } from "./testNav.svelte";
 
 type Table = {
@@ -183,32 +184,14 @@ describe("partida local of the other card games", () => {
     updateProfile({ ...DEFAULT_PROFILE, name: "Franco", character: "sombra" });
   });
 
-  it.each([
-    ["escoba", "/api/escoba", { format: "mano_a_mano", target: 30, party: null }, 2, "pimc"],
-    [
-      "chinchon",
-      "/api/chinchon",
-      { deck: 50, limit: 100, menos_diez: true, reenganche: false, party: null },
-      2,
-      "heur-tuned-1",
-    ],
-    ["conga", "/api/conga", { deck: 40, limit: 100, reenganche: true }, 2, null],
-    ["chancho", "/api/chancho", { eliminacion: false }, 4, null],
-    ["casita", "/api/casita", { target: 1 }, 2, null],
-    ["canasta", "/api/canasta", { format: "parejas", target: 5000 }, 4, null],
-    ["domino", "/api/domino", { format: "mano_a_mano", target: 100 }, 2, null],
-    ["palabras", "/api/palabras", { lengua: "es" }, 2, null],
-    ["generala", "/api/generala", { doble: true }, 2, null],
-    ["naval", "/api/naval", { tiros: "repite", fleet: "clasica", touching: false }, 2, null],
-    ["poker", "/api/poker", { stack: 1000, pace: 8 }, 4, null],
-  ] as const)(
+  it.each(Object.entries(SAMPLES))(
     "%s is ready to start against its champion",
-    async (game, path, body, places, bot) => {
+    async (game, { options, places, bot }) => {
       open(game);
       expect(screen.getByTestId("bots").textContent).toContain("Campeón");
       const table = await started();
-      expect(table.path).toBe(path);
-      expect(table.body).toMatchObject({ ...body, assisted: false });
+      expect(table.path).toBe(`/api/${game}`);
+      expect(table.body).toMatchObject({ ...options, assisted: false });
       expect(table.people).toEqual(["Franco", ...Array(places - 1).fill(null)]);
       const rest = table.body.seats.slice(1);
       if (bot) expect(table.bots).toEqual({ 1: bot });

@@ -21,7 +21,7 @@ from app.games.generala.schemas import (
     GeneralaView,
 )
 from app.games.platform import GameError, Seat, TableGame
-from app.games.table_schemas import EventView, GameKind, GameSpeed
+from app.games.table_schemas import EventView, GameSpeed
 from app.generala.bots import GeneralaLevel, choose
 from app.generala.game import Config, Event, GeneralaError, Partida
 from app.generala.sheet import ROLLS
@@ -52,7 +52,7 @@ def seats(body: GeneralaCreate) -> list[Seat]:
 class GeneralaSession(TableGame[GeneralaView]):
     """A partida of generala at the table."""
 
-    game = GameKind.GENERALA
+    game = "generala"
 
     def __init__(
         self,

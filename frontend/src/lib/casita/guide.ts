@@ -115,3 +115,5 @@ export const CASITA_GUIDE: Guide = {
     },
   ],
 };
+
+export default CASITA_GUIDE;

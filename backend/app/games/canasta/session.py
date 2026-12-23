@@ -40,7 +40,7 @@ from app.games.canasta.schemas import (
 )
 from app.games.characters import CHARACTER_NAMES, assign_characters
 from app.games.platform import GameError, Seat, Step, TableGame
-from app.games.table_schemas import CardModel, EventView, GameKind, GameSpeed
+from app.games.table_schemas import CardModel, EventView, GameSpeed
 
 log = structlog.get_logger("game")
 
@@ -62,10 +62,14 @@ SHOW_END_MS = 1800  # the cut, before the count covers the table
 MAX_EVENTS = 60  # the table's event log
 
 
+def config(body: CanastaCreate) -> Config:
+    return Config(body.format, body.target)
+
+
 def seats(body: CanastaCreate) -> list[Seat]:
     """The table's seats from a create request: characters without repeats, names
     defaulted, one per player of the format."""
-    players = Config(body.format, body.target).players
+    players = config(body).players
     if len(body.seats) != players:
         raise GameError(f"{body.format} needs {players} seats")
     characters = assign_characters([s.character for s in body.seats])
@@ -114,7 +118,7 @@ def to_move(body: CanastaPlay) -> Move:
 class CanastaSession(TableGame[CanastaView]):
     """A canasta partida at the table."""
 
-    game = GameKind.CANASTA
+    game = "canasta"
 
     def __init__(
         self,

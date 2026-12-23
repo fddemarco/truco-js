@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from app.games.table_schemas import GameKind
+from app.games.catalogue import GAMES
 
 ROOT = Path(__file__).resolve().parents[2]
 RULES = sorted((ROOT / ".claude" / "rules").glob("*.md"))
@@ -34,7 +34,7 @@ def test_a_decision_is_a_dated_file_that_no_index_lists(log: str, name: str) -> 
     assert not re.search(r"^\|", readme, re.MULTILINE), "a table here conflicts on every merge"
 
 
-@pytest.mark.parametrize("game", [g.value for g in GameKind if g is not GameKind.TRUCO])
+@pytest.mark.parametrize("game", [g for g in GAMES if g != "truco"])
 def test_a_game_has_its_own_instructions_and_api_guide(game: str) -> None:
     assert (ROOT / ".claude" / "rules" / f"{game}.md").exists()
     assert (ROOT / "docs" / "api" / f"{game}.md").exists()

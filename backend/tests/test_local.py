@@ -194,19 +194,26 @@ import app.games.local
 
 
 def test_the_browser_gets_every_module_the_offline_table_imports():
-    """The worker bundles backend sources by folder (frontend/src/lib/local/worker.ts): every
-    app module app/games/local.py imports must be in one of those folders."""
-    worker = (Path(__file__).parents[2] / "frontend/src/lib/local/worker.ts").read_text()
-    bundled = set(re.findall(r'"\.\./\.\./\.\./\.\./backend/(app[\w/]*)/\*\.py"', worker))
+    """The worker bundles the backend sources its globs match (frontend/src/lib/local/worker.ts):
+    every app module app/games/local.py imports must be one of them. A `!` leaves files out."""
+    root = Path(__file__).parents[1]
+    worker = (root.parent / "frontend/src/lib/local/worker.ts").read_text()
+    globs = re.findall(r'"(!?)\.\./\.\./\.\./\.\./backend/(app[^"]*\.py|app/\w+/\*\*)"', worker)
+    found = {"": set[Path](), "!": set[Path]()}
+    for sign, pattern in globs:
+        found[sign] |= set(
+            root.glob(pattern.removesuffix("**") + "**/*.py" * pattern.endswith("**"))
+        )
+    bundled = found[""] - found["!"]
     script = """
 import sys, app.games.local
 print("\\n".join(sorted(m.__file__ for n, m in sys.modules.items() if n.startswith("app."))))
 """
     done = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True)  # noqa: S603
     assert done.returncode == 0, done.stderr
-    root = Path(__file__).parents[1]
-    folders = {str(Path(f).resolve().parent.relative_to(root)) for f in done.stdout.split()}
-    assert folders <= bundled, folders - bundled
+    imported = {Path(f).resolve() for f in done.stdout.split()}
+    assert imported <= bundled, imported - bundled
+    assert not any("routers" in p.parts for p in bundled)
 
 
 def test_a_finished_offline_partido_gives_its_record(browser):
