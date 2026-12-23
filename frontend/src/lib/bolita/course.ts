@@ -9,6 +9,7 @@ import { answerOf, rateAfter, type Round, type Swap } from "./game";
 /** A shuffle from pairs of places, counted from 0. */
 const shuffle = (start: number, ...pairs: [number, number][]): Round => ({
   start,
+  extras: [],
   steps: pairs.map(([a, b]) => ({ swaps: [{ a, b, front: true }], rate: 1 })),
 });
 const swapsOf = (round: Round): Swap[] => round.steps.flatMap((s) => s.swaps);

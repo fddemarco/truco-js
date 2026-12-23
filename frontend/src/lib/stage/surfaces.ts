@@ -178,6 +178,20 @@ export function disposeAll(root: THREE.Object3D, look: Look): void {
   }
 }
 
+/** Frees one thing that came and went, but not the materials it only borrowed (`keep`). */
+export function disposeOf(thing: THREE.Object3D, keep: readonly THREE.Material[] = []): void {
+  thing.traverse((o) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    o.geometry.dispose();
+    if (o instanceof THREE.InstancedMesh) o.dispose();
+    for (const m of [o.material].flat() as THREE.Material[]) {
+      if (keep.includes(m)) continue;
+      if (m instanceof THREE.MeshStandardMaterial) m.map?.dispose();
+      m.dispose();
+    }
+  });
+}
+
 export function shadowed<M extends THREE.Mesh>(mesh: M): M {
   mesh.castShadow = mesh.receiveShadow = true;
   return mesh;

@@ -36,3 +36,17 @@ A game for one person: keep your eye on the cup that hides the ball. It is the s
 
 1. The game and the record for each set of options are kept on this device.
 2. If you leave in the middle of a round, the same shuffle is played from the start when you come back.
+
+## B7. Modo Fiesta
+
+1. It is an option of the game: things happen in the middle of the shuffle. The surprises come from a shuffled deck with one of each, made again when it runs out. The first round is a plain one; after it there is one surprise a round, two from the sixth and three from the eleventh. One that doesn't fit the table waits in the deck.
+2. **The surprises are decided before the first move too,** and they happen between two swaps, with the cups standing at their places. They never touch a cup with a ball, so watching always wins. Each one says its name when it shows up.
+3. The surprises:
+   - **More balls:** two balls go in, or three with six cups or more. You choose as many cups as there are balls; until you choose the last one, tapping a cup again takes it back. Every ball found counts one, and missing any is a single miss.
+   - **Colours change:** the cups are painted at the start and twice more during the shuffle, and each one always gets another colour.
+   - **Beer:** a mug of beer falls on the felt and the cups slide: the rest of the shuffle is 25% faster.
+   - **Kick:** a boot takes an empty cup away and the others close the row. With three cups it comes after the last swap.
+   - **One more cup:** an empty cup drops into the row. With seven there is no room.
+   - **Blackout:** the light is out until the shuffle ends. The cups can still be seen, just.
+4. Before the next round the table is put in order in plain sight: the other balls, the colours and the beer go, and the row has the cups you chose again. The orange ball stays in its cup. The glass replay shows the balls and the cups that come and go, and nothing else.
+5. It has its own record for each set of options.

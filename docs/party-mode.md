@@ -528,3 +528,14 @@ the score shows the deck on truco's markers, a tap lists what each one does, and
 the modifier big for a moment (`PartyReveal`, shared with truco). Tests:
 `backend/tests/{escoba,chinchon}/test_party.py` (every modifier's rule, whole partidas at every
 intensity), `tests/test_party_core.py` and the API tests.
+
+## 12. ¿Dónde está la bolita?
+
+The cup game has a Modo Fiesta of its own, in the browser only (it has no server, ADR 0013) and
+without the shared core: there are no sides to balance and no score to reveal by. Its surprises
+happen inside a shuffle, and its rules are B7 of `docs/reglamento-bolita.md`: six surprises from a
+deck (more balls, colours that change, a spilled beer, a cup kicked away, one more cup, a
+blackout), none in the first round and up to three at once later. They are part of the round, fixed
+before the first move, and never touch a cup with a ball, so the game can still always be won by
+watching. Code in `frontend/src/lib/bolita/party.ts`; tests in `bolita.test.ts` and
+`BolitaTable.test.ts`.

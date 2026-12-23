@@ -13,6 +13,7 @@
   import FlatCups from "./FlatCups.svelte";
   import { MISSES, type Options } from "./game";
   import NewGame from "./NewGame.svelte";
+  import { SURPRISE_ICONS } from "./party";
   import rulesEn from "./rules/en.md?raw";
   import rulesEs from "./rules/es.md?raw";
   import { BolitaSession } from "./session.svelte";
@@ -25,11 +26,12 @@
 
   let flat = $state(!hasWebGL());
   let bar = $state<HTMLElement>();
+  let barHeight = $state(0);
   let dock = $state<HTMLElement>();
 
   const rules = $derived(i18n.locale === "en" ? rulesEn : rulesEs);
   const sheet = $derived(page.state.sheet);
-  const { cups } = $derived(session.game.options);
+  const latest = $derived(session.happened.at(-1));
   const busy = $derived(session.phase === "busy");
   const picking = $derived(session.phase === "pick");
   const going = $derived(session.game.found + session.game.missed > 0 && session.phase !== "over");
@@ -105,7 +107,7 @@
   </div>
   <div class="vignette"></div>
 
-  <header class="bar" bind:this={bar}>
+  <header class="bar" bind:this={bar} bind:offsetHeight={barHeight}>
     <TableMenu home="/bolita" {rules} />
     <div class="stats" data-testid="bolita-stats">
       <span class={stat}>{t("bolita.count", { n: session.game.found })}</span>
@@ -120,6 +122,13 @@
             class:lost={i < session.game.missed}
           ></span>{/each}
       </span>
+      {#if session.game.options.party}
+        <span class={stat} title={t("play.party")}
+          ><Icon name="devil" class="h-4 w-4 text-[#ff7a59]" /><span class="sr-only"
+            >{t("play.party")}</span
+          ></span
+        >
+      {/if}
       <span class="{stat} speed" title={t("bolita.rate", { n: session.rate.toFixed(1) })}>
         <span class="curve"
           ><SpeedCurve speed={session.game.options.speed} found={session.game.found} /></span
@@ -130,11 +139,37 @@
     <ScreenButton class="rounded-full bg-black/30 p-1.5 text-amber-50 hover:bg-black/45" />
   </header>
 
+  <!-- Modo Fiesta: what this round has thrown in so far, the last one in words. -->
+  {#if latest}
+    <div
+      class="surprise"
+      style="--bar: {barHeight}px"
+      role="status"
+      aria-label={t("bolita.happened")}
+      data-testid="surprises"
+    >
+      {#each session.happened as id (id)}
+        <span class="badge" class:latest={id === latest} title={t(`bolita.party.${id}`)}>
+          <Icon name={SURPRISE_ICONS[id]} class="h-5 w-5" />
+        </span>
+      {/each}
+      {#key latest}
+        <span class="said">
+          <b>{t(`bolita.party.${latest}`)}</b>
+          <small>{t(`bolita.party.${latest}Hint`)}</small>
+        </span>
+      {/key}
+    </div>
+  {/if}
+
   <!-- The cups by number, for a keyboard or a screen reader: the drawn ones are not elements. -->
   <div class="picks" role="group" aria-label={t("bolita.where")} inert={!picking}>
-    {#each { length: cups } as _, i (i)}
-      <button type="button" class="btn" onclick={() => void session.choose(i)}
-        >{t("bolita.cup", { n: i + 1 })}</button
+    {#each { length: session.choices } as _, i (i)}
+      <button
+        type="button"
+        class="btn"
+        aria-pressed={session.picks.includes(i)}
+        onclick={() => void session.choose(i)}>{t("bolita.cup", { n: i + 1 })}</button
       >
     {/each}
   </div>
@@ -330,6 +365,57 @@
     filter: grayscale(1);
     opacity: 0.5;
   }
+  .surprise {
+    position: absolute;
+    top: calc(max(0.5rem, env(safe-area-inset-top)) + var(--bar) + 0.5rem);
+    left: 50%;
+    z-index: 9;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    width: max-content;
+    max-width: 94%;
+    padding: 0.35rem 0.9rem 0.35rem 0.4rem;
+    border: 1px solid rgb(253 230 138 / 0.35);
+    border-radius: 999px;
+    background: rgb(28 14 6 / 0.88);
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+  .badge {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    flex: none;
+    place-items: center;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.1);
+  }
+  .badge.latest {
+    background: #ff7a59;
+    color: #2b0d04;
+  }
+  .said {
+    display: grid;
+    margin-left: 0.2rem;
+    line-height: 1.15;
+    animation: said 0.25s ease-out;
+  }
+  .said small {
+    color: rgb(254 243 199 / 0.85);
+    font-size: 0.8rem;
+  }
+  @keyframes said {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .said {
+      animation: none;
+    }
+  }
   /* Out of sight until the keyboard gets there. */
   .picks {
     position: absolute;
@@ -389,6 +475,10 @@
     }
     .bar {
       right: 9rem;
+    }
+    .surprise {
+      left: calc(50% - 4.5rem);
+      max-width: calc(100% - 10rem);
     }
     .line {
       border-radius: 0.9rem;

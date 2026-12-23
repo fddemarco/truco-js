@@ -46,6 +46,7 @@ interface Pose {
 
 const LAMP = 1500;
 const FILL = 0.95;
+const REFLECTIONS = 0.7;
 
 export class Stage {
   readonly canvas: HTMLCanvasElement;
@@ -54,6 +55,8 @@ export class Stage {
   /** While cups are shuffled the camera must not move at all. */
   steady = false;
   lampPower = 1;
+  /** Everything that lights the table but the lamp, from 0 to 1. */
+  ambient = 1;
   /** The table's things that depend on the window's shape. */
   onLayout: ((tall: boolean) => void) | null = null;
   /** The light moved: `x` is what it shines on, `tilt` how far the camera looks down. */
@@ -137,7 +140,7 @@ export class Stage {
     glow("#ff9a4a", 1.6, 8, 1.2, vec(0, 1.5, 8));
     const reflections = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = reflections.fromScene(room, 0.03).texture;
-    this.scene.environmentIntensity = 0.7;
+    this.scene.environmentIntensity = REFLECTIONS;
     reflections.dispose();
 
     // Key: the lamp, warm, from behind and above, so the tops of things are what shines.
@@ -162,7 +165,8 @@ export class Stage {
     this.key.intensity = LAMP * this.lampPower;
     this.fill.position.set(x + 3, 12, 16);
     this.fill.target.position.set(x, 0, 0);
-    this.fill.intensity = FILL * (0.4 + 0.6 * this.lampPower);
+    this.fill.intensity = FILL * (0.4 + 0.6 * this.lampPower) * this.ambient;
+    this.scene.environmentIntensity = REFLECTIONS * this.ambient;
     this.rim.position.set(x + 14, 6, -12);
     this.rim.target.position.set(x, 0, 0);
     this.onAim?.(x, this.pose.tilt);
@@ -265,6 +269,15 @@ export class Stage {
     this.head.toYaw = this.steady ? 0 : clamp(yaw, -0.5, 0.5);
     this.head.toTilt = this.steady ? 0 : clamp(tilt, -0.3, 0.3);
     this.draw();
+  }
+
+  /** The middle of the picture, `distance` in front of the player's eyes and `drop` below. */
+  before(distance: number, drop = 0): THREE.Vector3 {
+    const { camera } = this;
+    const [right, up, back] = [vec(0, 0, 0), vec(0, 0, 0), vec(0, 0, 0)];
+    camera.updateMatrixWorld();
+    camera.matrixWorld.extractBasis(right, up, back);
+    return camera.position.clone().addScaledVector(back, -distance).addScaledVector(up, -drop);
   }
 
   /** Eases the head toward where the player looks. True while it still moves. */

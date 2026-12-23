@@ -338,8 +338,8 @@ class SeaScene extends Table3D implements SeaShow {
       tall
         ? { siphon: [-APART - 2.2, -9.2], glass: [-APART + 0.2, -8.8], peanuts: [APART, -9] }
         : {
-            siphon: [-APART - HALF - 2.6, -4.4],
-            glass: [-APART - HALF - 1.6, -0.6],
+            siphon: [-APART - HALF - 1.5, -2.6],
+            glass: [-APART - HALF - 1.2, 0.6],
             peanuts: [APART + HALF + 2.4, -1],
             mate: [APART + HALF + 2.2, -5.6],
           },

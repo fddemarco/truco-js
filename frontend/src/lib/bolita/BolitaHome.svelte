@@ -35,7 +35,9 @@
         hint={t("bolita.way", {
           cups: options.cups,
           speed: t(`bolita.speed.${options.speed}`).toLowerCase(),
-        }) + (going ? `. ${t("bolita.count", { n: going.found })}` : "")}
+        }) +
+          (options.party ? `. ${t("play.party")}` : "") +
+          (going ? `. ${t("bolita.count", { n: going.found })}` : "")}
         href="/bolita/play"
       />
       <BigChoice
