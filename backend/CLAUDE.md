@@ -200,7 +200,7 @@ tests/           pytest; the `client` fixture gives a TestClient on a tmp DATA_D
 - New router: create `app/routers/<name>.py` with `router = APIRouter(prefix="/<name>", tags=["<name>"])`, then add it to the tuple in `app/main.py`.
 - Schema changes (a new table or column, anything): change the model in `models.py`, then `make migration m="..."` (Alembic autogenerate into `migrations/versions/`) and review it: renames come out as drop + add, and data changes are written by hand.
   `tests/test_migrations.py` fails while models and migrations disagree.
-  Keep each migration compatible with the code before it (the old deployment serves until the new one is live): add nullable or defaulted columns, drop later.
+  Keep each migration compatible with the code before it (the old deployment serves until the new one is live): add nullable or defaulted columns, and drop in a later release (a version tag, not just a later pull request).
   Never edit a migration that reached `main`. The local SQLite migrates itself on first use;
   production is migrated by its Vercel build (`vercel-build.sh`), never by the app (`db.schema_behind` is logged when the code is ahead).
   Keep queries portable: SQLite locally, Postgres on Vercel (`TEST_DATABASE_URL=... uv run pytest` runs the suite, migrations included, on Postgres).

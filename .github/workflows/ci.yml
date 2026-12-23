@@ -1,6 +1,5 @@
-# Checks on every pull request and push to main. Vercel deploys on its own (its GitHub
-# integration: previews for branches, production for main); this workflow holds no
-# credentials and never deploys. See docs/deployment.md.
+# Checks on every pull request and push to main. This workflow holds no credentials and never
+# deploys: a version tag does (release.yml). See docs/deployment.md.
 name: Checks
 
 on:

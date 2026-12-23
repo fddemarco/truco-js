@@ -1,0 +1,35 @@
+# A version tag (v1.4.0) puts its commit in production: this moves the `production` branch to
+# it, and Vercel, which deploys that branch and no other (vercel.json, git.deploymentEnabled),
+# builds it. No Vercel credentials here: the job's own token moves the branch.
+# See docs/deployment.md, "Deploys and migrations".
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+concurrency:
+  group: release
+
+permissions: {}
+
+jobs:
+  production:
+    name: Move production to the tag
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Move the production branch
+        run: |
+          commit="$(git rev-parse "refs/tags/$GITHUB_REF_NAME^{commit}")"
+          if ! git merge-base --is-ancestor "$commit" origin/main; then
+            echo "::error::$GITHUB_REF_NAME is not on main: merge it first, then tag main."
+            exit 1
+          fi
+          # Never forced: a tag older than what is live is refused. To go back, use Vercel's
+          # Instant Rollback (an old build can't migrate a newer database).
+          git push origin "$commit:refs/heads/production"
