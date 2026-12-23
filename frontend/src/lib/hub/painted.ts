@@ -26,4 +26,5 @@ export const PAINTED: Partial<Record<GameId, Painted>> = {
     height: 533,
     crop: { left: 172, top: 180, width: 900, height: 600 },
   },
+  mahjong: { shape: "label", width: 800, height: 533 },
 };
