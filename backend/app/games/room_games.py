@@ -22,6 +22,7 @@ from app.games.generala.schemas import GeneralaCreate, GeneralaSeatSetup
 from app.games.naval.schemas import NavalCreate, NavalOptions, NavalSeatSetup
 from app.games.palabras.schemas import PalabrasCreate, PalabrasSeatSetup
 from app.games.platform import GameError, TableGame
+from app.games.poker.schemas import PokerCreate, PokerSeatSetup
 from app.games.room_schemas import (
     CasitaRoomOptions,
     ChanchoRoomOptions,
@@ -29,6 +30,7 @@ from app.games.room_schemas import (
     CongaRoomOptions,
     GeneralaRoomOptions,
     PalabrasRoomOptions,
+    PokerRoomOptions,
     RoomBot,
     RoomOptions,
 )
@@ -167,6 +169,15 @@ def _naval_body(options: NavalOptions, sitters: Sequence[Sitter]) -> NavalCreate
     return NavalCreate(**options.model_dump(), seats=seats)
 
 
+def _poker_body(options: PokerRoomOptions, sitters: Sequence[Sitter]) -> PokerCreate:
+    seats = []
+    for s in sitters:
+        if s.bot is not None and s.bot.kind == "client_bot":
+            raise GameError("poker has no client-side bots")
+        seats.append(PokerSeatSetup(**_card_seat(s, False)))
+    return PokerCreate(**options.model_dump(exclude={"players"}), seats=seats)
+
+
 TRUCO = RoomGame(
     places=lambda o: PLAYERS.get(o.format, 6),
     teams=lambda o: True,
@@ -194,6 +205,7 @@ CANASTA = RoomGame(
     body=_canasta_body,
 )
 NAVAL = RoomGame(places=lambda o: NAVAL_PLAYERS, teams=lambda o: False, body=_naval_body)
+POKER = RoomGame(places=lambda o: o.players, teams=lambda o: False, body=_poker_body)
 
 
 def rules(options: RoomOptions) -> RoomGame:
@@ -218,6 +230,8 @@ def rules(options: RoomOptions) -> RoomGame:
             return CANASTA
         case NavalOptions():
             return NAVAL
+        case PokerRoomOptions():
+            return POKER
         case _:
             return TRUCO
 

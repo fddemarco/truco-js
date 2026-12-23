@@ -143,6 +143,15 @@ Rules:
   it pans only within the felt's edge. Everything on the table lies flat in the camera's one
   plane (no `preserve-3d`), so every card can be hovered.
 
+- **Poker seats people around an oval.** Its table is the one with no fixed two or four sides:
+  the others go clockwise from the viewer's left (`lib/poker/seating.ts`, one set of places
+  for a tall room and one for a wide one), what each has bet lies between them and the board,
+  and what they last did stays over their face until the street ends. The viewer's cards and
+  the betting panel sit below the oval, on the wood, on every device.
+- **A narrow English card is redrawn, not only labelled.** Under 80px wide, the numbers 2 to 10
+  trade their pips for one big number and suit; aces and courts keep their art with a big
+  corner; under 48px only the number and suit are left (`PokerCard`).
+
 ## 3D tables
 
 The cup game, generala and batalla naval are drawn in 3D (`frontend/src/lib/stage/`, [ADR 0016](adr/0016-3d-tables-with-threejs.md)). Card, tile and word games stay flat: their faces have to be read. Batalla naval's board has only pegs and ships on it, told apart by shape. The stage fills the board layer, and the controls float over it as at any table. Its own rules:

@@ -16,6 +16,7 @@ from app.games.generala.schemas import GeneralaView
 from app.games.naval.schemas import NavalView
 from app.games.palabras.schemas import PalabrasView
 from app.games.platform import Conflict, Forbidden, GameError, NotFound, TableGame, as_kind
+from app.games.poker.schemas import PokerView
 from app.games.room_schemas import RoomView
 from app.games.schemas import (
     ActRequest,
@@ -53,6 +54,7 @@ AnyView = (
     | PalabrasView
     | GeneralaView
     | NavalView
+    | PokerView
 )
 
 
@@ -174,8 +176,8 @@ def game_view(
     `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's
     and conga's `ChinchonView`, chancho va's `ChanchoView`, casita robada's `CasitaView`,
     canasta's `CanastaView`, dominó's `DominoView`, the word game's `PalabrasView`,
-    generala's `GeneralaView`, batalla naval's `NavalView`). With a token, `my_cards` are the
-    seat's cards and `actions` its legal moves right now, ready to send to
+    generala's `GeneralaView`, batalla naval's `NavalView`, poker's `PokerView`). With a token,
+    `my_cards` are the seat's cards and `actions` its legal moves right now, ready to send to
     `POST /{game_id}/act`. Before an online game starts, its room (`RoomView`, `room: true`).
     Clients poll this about every 2 s; the table deals the next
     mano on the first request after `deal_at`.

@@ -200,6 +200,7 @@ describe("partida local of the other card games", () => {
     ["palabras", "/api/palabras", { lengua: "es" }, 2, null],
     ["generala", "/api/generala", { doble: true }, 2, null],
     ["naval", "/api/naval", { tiros: "repite", fleet: "clasica", touching: false }, 2, null],
+    ["poker", "/api/poker", { stack: 1000, pace: 8 }, 4, null],
   ] as const)(
     "%s is ready to start against its champion",
     async (game, path, body, places, bot) => {

@@ -26,6 +26,7 @@ describe("GamesHub", () => {
     expect(mahjong.textContent).toContain("1 jugador");
     expect(screen.getByRole("link", { name: /Generala/ }).getAttribute("href")).toBe("/generala");
     expect(screen.getByRole("link", { name: /Batalla naval/ }).getAttribute("href")).toBe("/naval");
+    expect(screen.getByRole("link", { name: /Póker/ }).getAttribute("href")).toBe("/poker");
     expect(screen.getByRole("link", { name: /la bolita/ }).getAttribute("href")).toBe("/bolita");
     expect(screen.queryAllByText("Próximamente")).toHaveLength(0);
   });

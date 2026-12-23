@@ -47,6 +47,10 @@ from app.games.palabras.session import PalabrasSession
 from app.games.palabras.session import config as palabras_config
 from app.games.palabras.session import seats as palabras_seats
 from app.games.platform import TableGame
+from app.games.poker.schemas import PokerCreate
+from app.games.poker.session import PokerSession
+from app.games.poker.session import config as poker_config
+from app.games.poker.session import seats as poker_seats
 from app.games.schemas import GameCreate, GameCreated
 from app.games.session import GameSession
 
@@ -62,6 +66,7 @@ type Create = (
     | GeneralaCreate
     | CanastaCreate
     | NavalCreate
+    | PokerCreate
 )
 
 
@@ -146,6 +151,14 @@ def table(game_id: str, body: Create) -> TableGame[Any]:
                 game_id,
                 naval_config(body),
                 naval_seats(body),
+                speed=body.speed,
+                assisted=body.assisted,
+            )
+        case PokerCreate():
+            return PokerSession(
+                game_id,
+                poker_config(body),
+                poker_seats(body),
                 speed=body.speed,
                 assisted=body.assisted,
             )
