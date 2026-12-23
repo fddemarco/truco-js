@@ -5,6 +5,7 @@
   import HowToPlay from "$lib/components/HowToPlay.svelte";
   import KeyBindings from "$lib/components/KeyBindings.svelte";
   import LanguageSettings from "$lib/components/LanguageSettings.svelte";
+  import ThemeSettings from "$lib/components/ThemeSettings.svelte";
   import PageHeader from "$lib/components/PageHeader.svelte";
   import SoundSettings from "$lib/components/SoundSettings.svelte";
   import VoiceCameraSettings from "$lib/components/VoiceCameraSettings.svelte";
@@ -74,6 +75,8 @@
       <SoundSettings />
     {:else if section === "language"}
       <LanguageSettings />
+    {:else if section === "theme"}
+      <ThemeSettings />
     {:else if section === "howto"}
       <HowToPlay />
     {:else}

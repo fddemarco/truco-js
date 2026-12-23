@@ -3,7 +3,18 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="only light" />
+    <meta name="color-scheme" content="only light dark" />
+    <!-- Day or night before the first paint: the rules of src/lib/theme.svelte.ts. -->
+    <script>
+      try {
+        var choice = localStorage.getItem("theme");
+      } catch (e) {}
+      if (
+        choice === "night" ||
+        (choice !== "day" && matchMedia("(prefers-color-scheme: dark)").matches)
+      )
+        document.documentElement.dataset.theme = "night";
+    </script>
     <link rel="icon" type="image/svg+xml" href="%sveltekit.assets%/favicon.svg" />
     <!-- Installable (Add to Home screen): it then opens full screen from its own icon. -->
     <link rel="manifest" href="%sveltekit.assets%/manifest.webmanifest" />

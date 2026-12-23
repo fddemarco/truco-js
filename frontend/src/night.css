@@ -1,0 +1,33 @@
+/*
+ * Night: `data-theme="night"` on <html>, set by lib/theme.svelte.ts (and app.html before the
+ * first paint). The page behind everything is here; the inner pages take `.theme-table`'s
+ * palette from routes/+layout.svelte, and each home says its own night beside its day.
+ */
+:root[data-theme="night"] {
+  color-scheme: dark;
+}
+:root[data-theme="night"] body {
+  background:
+    linear-gradient(rgb(28 14 8 / 0.9), rgb(18 9 6 / 0.94)) fixed,
+    url("/ui/pattern.webp") center / cover fixed,
+    #1a0d08;
+  color: #fef3c7;
+}
+
+/* The reglamentos and the lessons' text (the typography plugin has its own colours). */
+:root[data-theme="night"] main.theme-table .prose {
+  --tw-prose-body: #f6e6c0;
+  --tw-prose-headings: #fffbeb;
+  --tw-prose-lead: #f6e6c0;
+  --tw-prose-links: #fcd34d;
+  --tw-prose-bold: #fffbeb;
+  --tw-prose-counters: rgb(254 243 199 / 0.7);
+  --tw-prose-bullets: rgb(254 243 199 / 0.5);
+  --tw-prose-hr: rgb(253 230 138 / 0.2);
+  --tw-prose-quotes: #f6e6c0;
+  --tw-prose-quote-borders: rgb(253 230 138 / 0.3);
+  --tw-prose-captions: rgb(254 243 199 / 0.7);
+  --tw-prose-code: #fffbeb;
+  --tw-prose-th-borders: rgb(253 230 138 / 0.35);
+  --tw-prose-td-borders: rgb(253 230 138 / 0.18);
+}

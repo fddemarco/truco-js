@@ -3,6 +3,7 @@
   import { LOGO } from "$lib/cards";
   import { t } from "$lib/i18n.svelte";
   import { profile, updateProfile } from "$lib/profile.svelte";
+  import { theme } from "$lib/theme.svelte";
   import CharacterPicker from "./CharacterPicker.svelte";
 
   // First visit: the player picks a name and a character before anything else.
@@ -21,9 +22,20 @@
   aria-modal="true"
   aria-labelledby="welcome-title"
 >
-  <form class="w-full max-w-2xl space-y-5 rounded-2xl bg-white p-6 shadow-2xl" onsubmit={submit}>
+  <form
+    class="w-full max-w-2xl space-y-5 rounded-2xl p-6 shadow-2xl {theme.night
+      ? 'theme-table table-panel'
+      : 'bg-white'}"
+    onsubmit={submit}
+  >
     <div class="flex flex-col items-center text-center">
-      <img src={LOGO} alt="Truco" width="232" height="72" class="h-14 w-auto" />
+      <img
+        src={LOGO}
+        alt="Truco"
+        width="232"
+        height="72"
+        class="h-14 w-auto rounded-lg {theme.night ? 'bg-[#fbf3e0] px-3 py-1' : ''}"
+      />
       <h1 id="welcome-title" class="mt-3 text-2xl font-black">{t("welcome.title")}</h1>
       <p class="text-sm text-slate-600">{t("welcome.intro")}</p>
     </div>

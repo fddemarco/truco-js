@@ -31,12 +31,22 @@ describe("GamesHub", () => {
     expect(screen.queryAllByText("Próximamente")).toHaveLength(0);
   });
 
+  it("asks its question in words too, and puts a match per player in each box", () => {
+    const { container } = render(GamesHub);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("¿A qué jugamos?");
+    const matches = (id: string) => container.querySelectorAll(`.matchbox.${id} .head`).length;
+    expect(matches("truco")).toBe(6);
+    expect(matches("naval")).toBe(2);
+    expect(matches("bolita")).toBe(1);
+  });
+
   it("keeps the profile and the shared settings one tap away", () => {
     render(GamesHub);
     expect(screen.getByRole("link", { name: "Tu perfil" }).getAttribute("href")).toBe(
       "/settings/profile",
     );
     expect(screen.getByRole("link", { name: /Ajustes/ }).getAttribute("href")).toBe("/settings");
+    expect(screen.getByRole("button", { name: /Modo (noche|día)/ })).toBeTruthy();
   });
 });
 

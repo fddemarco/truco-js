@@ -37,7 +37,7 @@
         <h3 id="{id}-title" class="font-semibold">{t(`speed.${name}` as MessageKey)}</h3>
         <output
           for={id}
-          class="rounded-md bg-indigo-50 px-2 py-0.5 text-sm font-semibold text-indigo-900 tabular-nums"
+          class="rounded-md bg-indigo-50 px-2 py-0.5 text-sm font-semibold text-indigo-700 tabular-nums"
           >{label(key, value)}</output
         >
       </div>

@@ -3,6 +3,7 @@
   import { t } from "$lib/i18n.svelte";
   import { HOME_ENTRIES } from "$lib/menu";
   import { TRUCO } from "$lib/setup/truco.svelte";
+  import { theme } from "$lib/theme.svelte";
   import HomeCorner from "./HomeCorner.svelte";
   import Icon from "./Icon.svelte";
   import MenuList from "./MenuList.svelte";
@@ -47,7 +48,10 @@
 
     <div class="mt-6"><PlayButtons game={TRUCO} /></div>
 
-    <nav class="mt-4" aria-label={t("nav.menu")}>
+    <nav
+      class="mt-4 {theme.night ? 'theme-table table-panel rounded-xl' : ''}"
+      aria-label={t("nav.menu")}
+    >
       <MenuList>
         {#each HOME_ENTRIES as entry (entry.id)}
           <MenuRow
@@ -69,5 +73,12 @@
     background:
       url("/ui/banner.webp") center / cover,
       #efe4cc;
+  }
+  /* The same painted board with the lights off. */
+  :global(:root[data-theme="night"]) .hero {
+    background:
+      url("/ui/banner.webp") center / cover,
+      #6e4326;
+    background-blend-mode: multiply;
   }
 </style>

@@ -39,7 +39,7 @@
       </span>
     </a>
   {:else}
-    <p class="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900">{t("learn.allDone")}</p>
+    <p class="note">{t("learn.allDone")}</p>
   {/if}
 
   <MenuList>

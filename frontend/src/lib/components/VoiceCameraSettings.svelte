@@ -20,10 +20,7 @@
 </script>
 
 <div class="max-w-xl space-y-5 text-sm">
-  <p
-    class="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-emerald-900"
-    data-testid="inputs-privacy"
-  >
+  <p class="note" data-testid="inputs-privacy">
     {t("inputs.privacy")}
   </p>
 

@@ -1,122 +1,97 @@
 <script lang="ts">
-  import { LOGO } from "$lib/cards";
-  import { gamesIn, GROUPS, tileCards, type GameEntry } from "$lib/games";
+  import "@fontsource/ranchers/latin-400.css";
+  import { GAMES, gamesIn, GROUPS, type GameEntry } from "$lib/games";
+  import Matchbox from "$lib/hub/Matchbox.svelte";
+  import MatchLettering from "$lib/hub/MatchLettering.svelte";
   import { playersText, t } from "$lib/i18n.svelte";
+  import { profile } from "$lib/profile.svelte";
+  import NoticeDialog from "$lib/table/NoticeDialog.svelte";
+  import { takeNotice } from "$lib/table/notice";
   import HomeCorner from "./HomeCorner.svelte";
   import Icon from "./Icon.svelte";
   import InstallCard from "./InstallCard.svelte";
   import ScreenButton from "./ScreenButton.svelte";
-  import { profile } from "$lib/profile.svelte";
-  import NoticeDialog from "$lib/table/NoticeDialog.svelte";
-  import { takeNotice } from "$lib/table/notice";
 
-  // The app's home (/): a tile per game, grouped by kind, with the player's profile and the
-  // shared settings in the corner. A game still being built shows as coming soon. Each game's
-  // own home (/truco...) has its play, learn and rules.
+  // The app's home (/): a bar's table with a matchbox per game, since truco is scored with
+  // matches, and the question asked with them. By day the sun comes through the window; by
+  // night the matches of the title are lit and give the table its light. Truco's box is the big
+  // one. A game still being built shows shut, as coming soon. Each game's own home (/truco...)
+  // has its play, learn and rules.
 
-  const groups = GROUPS.filter((g) => gamesIn(g.id).length > 0);
+  const [first, ...others] = GAMES;
+  const groups = GROUPS.map((g) => ({
+    ...g,
+    games: gamesIn(g.id).filter((game) => others.includes(game)),
+  })).filter((g) => g.games.length > 0);
 
   // Why a table sent the player here, if it did. On a first visit the welcome dialog goes first.
   let notice = $state(takeNotice());
-
-  /** A fanned hand: each card turned a little more, centred on the middle one. */
-  function fan(i: number, n: number): string {
-    const mid = (n - 1) / 2;
-    return `transform: translateX(${(i - mid) * 34}%) rotate(${(i - mid) * 9}deg)`;
-  }
 </script>
 
-{#snippet tile(game: GameEntry)}
-  {@const cards = tileCards(game)}
-  <div class="flex h-full flex-col">
-    <div
-      class="felt relative flex h-28 items-end justify-center overflow-hidden rounded-t-2xl sm:h-36"
-    >
-      {#each cards as src, i (src)}
-        <img
-          {src}
-          alt=""
-          class="card absolute -bottom-4 h-20 w-auto rounded-md shadow-lg sm:-bottom-5 sm:h-28"
-          style={fan(i, cards.length)}
-          loading="lazy"
-        />
-      {/each}
-      {#if !game.href}
-        <span
-          class="absolute top-2 right-2 rounded-full bg-black/45 px-2 py-0.5 text-[11px] font-semibold text-amber-50 backdrop-blur"
-          >{t("menu.soon")}</span
-        >
-      {/if}
-    </div>
-    <div class="flex flex-1 flex-col gap-1 p-3 sm:p-4">
-      <div class="flex items-center justify-between gap-2">
-        <h3 class="text-lg leading-tight font-black text-amber-950 sm:text-xl">{game.name}</h3>
-        {#if game.href}
-          <Icon
-            name="chevronRight"
-            class="h-5 w-5 shrink-0 text-amber-900/80 transition group-hover:translate-x-0.5 group-hover:text-amber-900"
-          />
-        {/if}
-      </div>
-      <p class="text-xs text-amber-950 sm:text-sm">{t(game.hint)}</p>
-      <p class="mt-auto pt-2 text-[11px] font-semibold tracking-wide text-amber-900 uppercase">
-        {playersText(game.players)}
-      </p>
-    </div>
+{#snippet entry(game: GameEntry, big: boolean)}
+  <Matchbox {game} />
+  <div class="caption">
+    <!-- The name is lettered on the box: here it is for whoever can't see it. -->
+    <h3 class="sr-only">{game.name}</h3>
+    <p class={big ? "text-base sm:text-lg" : "text-[13px] leading-snug sm:text-sm"}>
+      {t(game.hint)}
+    </p>
+    <p class="mt-0.5 font-bold {big ? 'text-base' : 'text-[13px] sm:text-sm'}">
+      {playersText(game.players)}{#if !game.href}. {t("menu.soon")}{/if}
+    </p>
   </div>
 {/snippet}
 
-<div class="mx-auto max-w-5xl space-y-6">
-  <section
-    class="hero relative overflow-hidden rounded-2xl px-4 pt-16 pb-6 shadow-xl sm:px-10 sm:py-12"
-  >
+{#snippet box(game: GameEntry, big = false)}
+  {#if game.href}
+    <a href={game.href} class="box">{@render entry(game, big)}</a>
+  {:else}
+    <div class="box" aria-disabled="true">{@render entry(game, big)}</div>
+  {/if}
+{/snippet}
+
+<div class="table-top" aria-hidden="true"><div class="sun"></div></div>
+
+<div class="hub relative mx-auto max-w-6xl">
+  <div class="dark" aria-hidden="true"></div>
+
+  <div class="relative z-20 h-18">
     <ScreenButton
-      class="absolute top-4 left-4 z-10 rounded-full bg-slate-950/45 p-2.5 text-white backdrop-blur hover:bg-slate-950/65"
+      class="absolute top-4 left-0 z-10 rounded-full bg-slate-950/45 p-2.5 text-white backdrop-blur hover:bg-slate-950/65"
     />
-    <HomeCorner />
-    <div
-      class="paper mx-auto flex max-w-lg flex-col items-center rounded-2xl px-6 py-5 text-center shadow-lg"
-    >
-      <img src={LOGO} alt="Truco" width="232" height="72" class="h-12 w-auto sm:h-14" />
-      <h1 class="mt-3 text-2xl font-black text-amber-950 sm:text-4xl">{t("hub.title")}</h1>
-      <p class="mt-2 max-w-md font-medium text-amber-950">{t("hub.intro")}</p>
+    <div class="absolute inset-y-0 -right-4 left-0"><HomeCorner /></div>
+  </div>
+
+  <section class="grid items-center gap-x-10 gap-y-6 sm:grid-cols-2 sm:pb-2">
+    <div class="relative z-10">
+      <h1>
+        <span class="sr-only">{t("hub.title")}</span>
+        <MatchLettering text={t("hub.titleLines")} />
+      </h1>
+      <p class="ink mt-3 max-w-md text-base sm:text-lg">{t("hub.intro", { n: GAMES.length })}</p>
     </div>
+    <div class="first">{@render box(first, true)}</div>
   </section>
 
-  <InstallCard />
+  <div class="relative z-10 mt-6 empty:hidden"><InstallCard /></div>
 
   {#each groups as group (group.id)}
-    <section aria-labelledby="hub-{group.id}">
-      <h2 id="hub-{group.id}" class="mb-3 px-1 text-lg font-black text-slate-950">
-        {t(group.title)}
-      </h2>
-      <ul class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        {#each gamesIn(group.id) as game (game.id)}
-          <li>
-            {#if game.href}
-              <a
-                href={game.href}
-                class="group paper block h-full overflow-hidden rounded-2xl shadow-lg ring-1 ring-amber-900/10 transition hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
-                >{@render tile(game)}</a
-              >
-            {:else}
-              <div
-                class="paper soon h-full overflow-hidden rounded-2xl shadow ring-1 ring-amber-900/10"
-                aria-disabled="true"
-              >
-                {@render tile(game)}
-              </div>
-            {/if}
-          </li>
+    <section class="mt-9" aria-labelledby="hub-{group.id}">
+      <h2 id="hub-{group.id}" class="ink relative z-10 mb-3 text-3xl">{t(group.title)}</h2>
+      <ul
+        class="grid grid-cols-2 gap-x-4 gap-y-6 sm:gap-x-7 sm:gap-y-8 md:grid-cols-3 lg:grid-cols-4"
+      >
+        {#each group.games as game (game.id)}
+          <li>{@render box(game)}</li>
         {/each}
       </ul>
     </section>
   {/each}
 
-  <nav class="flex justify-center pb-4" aria-label={t("nav.menu")}>
+  <nav class="relative z-10 mt-10 flex justify-center pb-4" aria-label={t("nav.menu")}>
     <a
       href="/settings"
-      class="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 font-semibold text-slate-700 shadow ring-1 ring-slate-200 hover:bg-slate-50"
+      class="inline-flex min-h-11 items-center gap-2 rounded-full bg-slate-950/45 px-5 font-semibold text-white backdrop-blur hover:bg-slate-950/65"
       ><Icon name="gear" class="h-5 w-5" />{t("home.settings")}</a
     >
   </nav>
@@ -127,22 +102,117 @@
 {/if}
 
 <style>
-  .hero {
+  .hub {
+    --ink: #2b1507;
+    color: var(--ink);
+  }
+  .ink {
+    color: var(--ink);
+  }
+  h2 {
+    font-family: "Ranchers", "Arial Black", sans-serif;
+    line-height: 1;
+  }
+
+  /* The table: the menus' wood, pale in the sun. */
+  .table-top {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
     background:
-      url("/ui/banner.webp") center / cover,
-      #efe4cc;
+      linear-gradient(rgb(243 200 138 / 0.66), rgb(232 184 118 / 0.66)),
+      url("/ui/wood-grain.webp") 0 0 / 56rem,
+      #c08a50;
   }
-  .paper {
-    background: #f7efdc;
+  /* The window's light across it, with the shadow of its bars. */
+  .sun {
+    position: absolute;
+    inset: -30% -10%;
+    transform: rotate(-24deg);
+    background: linear-gradient(
+      90deg,
+      transparent 12%,
+      rgb(255 244 214 / 0.5) 12.4% 26%,
+      transparent 26.4% 28%,
+      rgb(255 244 214 / 0.5) 28.4% 42%,
+      transparent 42.4% 62%,
+      rgb(255 244 214 / 0.36) 62.4% 76%,
+      transparent 76.4% 78%,
+      rgb(255 244 214 / 0.36) 78.4% 92%,
+      transparent 92.4%
+    );
   }
-  .felt {
+
+  .box {
+    position: relative;
+    display: block;
+    border-radius: 4px;
+    outline-offset: 6px;
+  }
+  .box:focus-visible {
+    outline: 3px solid var(--ink);
+  }
+  .caption {
+    position: relative;
+    z-index: 2;
+    padding: 0.7rem 8% 0 0.1rem;
+  }
+  /* Put down by hand, not by a grid. */
+  .first :global(.matchbox) {
+    transform: rotate(1.6deg);
+  }
+  li:nth-child(4n + 1) :global(.matchbox) {
+    transform: rotate(-1.3deg);
+  }
+  li:nth-child(4n + 2) :global(.matchbox) {
+    transform: rotate(0.8deg);
+  }
+  li:nth-child(4n + 3) :global(.matchbox) {
+    transform: rotate(-0.5deg);
+  }
+  li:nth-child(4n) :global(.matchbox) {
+    transform: rotate(1.5deg);
+  }
+
+  /* Night: the bar with its lights off, and the title's matches for a lamp. */
+  :global(:root[data-theme="night"]) .hub {
+    --ink: #f8e6bd;
+  }
+  :global(:root[data-theme="night"]) .table-top {
     background:
-      radial-gradient(ellipse at 50% 120%, rgb(255 255 255 / 0.12), transparent 60%), #1f5a3a;
+      linear-gradient(rgb(30 13 8 / 0.72), rgb(22 9 8 / 0.8)),
+      url("/ui/wood-grain.webp") 0 0 / 56rem,
+      #1a0d08;
   }
-  .card {
-    transform-origin: 50% 120%;
+  :global(:root[data-theme="night"]) .sun {
+    display: none;
   }
-  .soon .felt img {
-    filter: saturate(0.35) brightness(0.85);
+  .dark {
+    position: absolute;
+    inset: 0 calc(50% - 50vw);
+    z-index: 1;
+    pointer-events: none;
+    mask-image: linear-gradient(transparent, #000 8rem);
+    opacity: 0;
+    transition: opacity 700ms ease-out 250ms;
+    background: radial-gradient(
+      56rem 44rem at 68% 14rem,
+      rgb(255 150 50 / 0.16),
+      rgb(20 8 12 / 0.12) 45%,
+      rgb(14 6 12 / 0.38)
+    );
+  }
+  :global(:root[data-theme="night"]) .dark {
+    opacity: 1;
+  }
+  /* The box in the hand is held to the light. */
+  .box:is(:hover, :focus-visible) {
+    z-index: 3;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dark {
+      transition: none;
+    }
   }
 </style>
