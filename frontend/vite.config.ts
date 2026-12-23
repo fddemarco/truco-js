@@ -28,7 +28,7 @@ export default defineConfig(({ mode }) => ({
   worker: { format: "es" },
   server: {
     // The offline table's worker bundles the backend's game code (src/lib/local/worker.ts).
-    fs: { allow: [searchForWorkspaceRoot(process.cwd()), "../backend/app"] },
+    fs: { allow: [searchForWorkspaceRoot(process.cwd()), "../backend/app", "../backend/browser"] },
     // `make dev` runs the API on API_PORT; `vercel dev` starts it on a random port and
     // hands it over through the frontend's service binding (vercel.json).
     proxy: {
