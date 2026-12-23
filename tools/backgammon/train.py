@@ -5,12 +5,12 @@
 """Teach backgammon to the `dificil` bot, and write what it learned to
 `backend/app/backgammon/network.py`.
 
-    uv run tools/backgammon/train.py [--games 1200000] [--hidden 80] [--seed 1]
+    uv run tools/backgammon/train.py [--games 600000] [--hidden 80] [--seed 1]
 
 As TD-Gammon did (Tesauro, 1995): a small neural network plays both sides, always the move whose
 board it likes the most, and after each turn what it thought of the board before is moved toward
 what it thinks of the one after, or toward the result on the last. It starts knowing nothing but
-the rules. It takes about half an hour on four cores.
+the rules. It takes about twenty minutes on four cores.
 
 The network sees a board as the player about to roll does (`encode`, the same as
 `app/backgammon/evaluate.py`: change them together) and answers five chances: winning, winning a
@@ -377,7 +377,7 @@ def check(rolls):
 
 def main():
     args = argparse.ArgumentParser()
-    args.add_argument("--games", type=int, default=1_200_000)
+    args.add_argument("--games", type=int, default=600_000)
     args.add_argument("--hidden", type=int, default=80)
     args.add_argument("--seed", type=int, default=1)
     args.add_argument("--check", type=int, metavar="ROLLS", help="compare the moves and stop")
