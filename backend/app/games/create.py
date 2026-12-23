@@ -11,12 +11,11 @@ from app.games.catalogue import GAMES
 from app.games.platform import TableGame
 from app.games.schemas import GameCreated
 
-_BY_CREATE = {entry.create: entry for entry in GAMES.values()}
-
 
 def table(game_id: str, body: BaseModel) -> TableGame[Any]:
     """`body` is a game's create model (`GameEntry.create`)."""
-    return _BY_CREATE[type(body)].table(game_id, body)
+    [entry] = [entry for entry in GAMES.values() if entry.create is type(body)]
+    return entry.table(game_id, body)
 
 
 def created(game: TableGame[Any]) -> GameCreated:

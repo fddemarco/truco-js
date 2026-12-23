@@ -21,7 +21,7 @@ app/
     setup.py       GameCreate → seats (presets, characters, names), scoring, scoring_info: shared by the router and local.py
     inspect.py     `python -m app.games.inspect report.json`: loads a bug report's saved offline game, of any table game, and prints its state (the game's `describe()`: the platform's seats, clock and events, which truco's GameSession extends with the match, hands, Modo Fiesta and legal moves), a seat's view or the log (`load(report)` for tests); an online report prints the last view drawn, its shared fields and the game's own
     entry.py       GameEntry: what the app needs of a game (its models, session, places, what the API docs say), and how a room's options and people become its create request. Sitter
-    catalogue.py   GAMES: every game's ENTRY, found in <game>/entry.py on disk (in the browser too)
+    catalogue.py   GAMES: every game's ENTRY, found in <game>/entry.py on disk (in the browser too), imported when first asked for
     create.py      the table a create request of any game asks for: shared by the routers, rooms and local.py
     registry.py    running games of any kind, stored only in the database: create(make) stores a new one, run() loads, deals if due, acts, saves (optimistic, retried); sweep of idle games; MAX_LIVE_GAMES cap; MAX_GAMES_PER_CREATOR open games per address
     table_schemas.py  the models every table game shares (GameSpeed, JoinRequest/Joined, TokenRequest, CardModel, EventView, TableSeatView, TableView[S], PartySetupModel, TablePartyView: the card games' Modo Fiesta); imports no game
@@ -89,6 +89,7 @@ tests/           pytest; the `client` fixture gives a TestClient on a tmp DATA_D
   storage (`registry.py`) runs any `TableGame`. `tests/test_layers.py` checks these imports, so a game or the platform can move to its own package.
   It checks every game's package by itself; only one that sits on another game's rules needs saying there.
 - **Games:** each one's id is its package's name, and its `ENTRY` (`app/games/<id>/entry.py`, a `GameEntry`) registers it: `catalogue.GAMES` finds them all.
+  It imports a game when its entry is first asked for: the server asks for them all as it starts, the browser only for the one it plays, so code that `app/games/local.py` imports must not go over `GAMES.values()` when it loads.
   Every view and `GameRecord.game` carry it. `POST /api/games` creates truco only (`GameCreate.game` is `truco`);
   a game creates its tables at its own route (`POST /api/<game>`) and moves there too, while join, `GET /api/games/{id}` (answers any game's view: a union of the views) and seat reset are shared.
   The routers, the API docs' tags, the union of the views, the rooms' options, the offline tables and the shared tests (`tests/samples.py`) come from the entries, so a new game edits none of them: `../docs/adding-a-game.md`.
