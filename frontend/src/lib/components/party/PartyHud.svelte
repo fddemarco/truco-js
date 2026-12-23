@@ -215,6 +215,34 @@
   <p class="text-[calc(var(--u)*0.7)] text-amber-100/70" data-testid="party-next">{nextText}</p>
 {/snippet}
 
+{#snippet shownCards()}
+  <!-- what only this seat was shown (Espía), and the cards everyone sees (Boca arriba) -->
+  {#if party.peeks.length || Object.keys(party.face_up).length}
+    <div class="flex flex-wrap gap-2 text-[0.65rem] text-amber-100/70">
+      {#each party.peeks as p, i (i)}
+        <span class="flex flex-col items-center gap-0.5" title={t("party.seen")}>
+          <CardSmoke effect="espia">
+            <PlayingCard
+              number={p.card.number}
+              suit={p.card.suit as Suit}
+              class={compact ? "w-6" : "w-8"}
+            />
+          </CardSmoke>
+          {nameOf(p.seat)}
+        </span>
+      {/each}
+      {#each Object.entries(party.face_up) as [seat, c] (seat)}
+        <span class="flex flex-col items-center gap-0.5" title={t("party.faceUp")}>
+          <CardSmoke effect="boca_arriba">
+            <PlayingCard number={c.number} suit={c.suit as Suit} class={compact ? "w-6" : "w-8"} />
+          </CardSmoke>
+          {nameOf(Number(seat))}
+        </span>
+      {/each}
+    </div>
+  {/if}
+{/snippet}
+
 <div
   class="party pointer-events-auto relative flex flex-col text-amber-50 {compact
     ? 'w-full max-w-md gap-1 rounded-xl px-2 py-1'
@@ -281,13 +309,13 @@
       <div class="flex items-start gap-2">
         <PartyMarker id={now.id} size={40} />
         <div class="flex min-w-0 flex-1 flex-col gap-0.5 text-xs">
-          <span class="text-base leading-tight font-black" data-testid="party-now"
-            >{modName(now.id)}</span
-          >
-          <span class="flex min-w-0 items-center gap-1.5">
-            {@render ownerLine()}
+          <span class="flex items-center justify-between gap-1.5">
+            <span class="min-w-0 text-base leading-tight font-black" data-testid="party-now"
+              >{modName(now.id)}</span
+            >
             {@render whyButton()}
           </span>
+          {@render ownerLine()}
           {@render manos()}
         </div>
       </div>
@@ -300,34 +328,11 @@
     {:else}
       <p class="text-sm font-bold text-amber-100/85">{t("party.none")}</p>
     {/if}
+    {@render shownCards()}
     <div class="flex flex-col gap-1 border-t border-amber-200/15 pt-2">{@render deck()}</div>
   {/if}
 
-  <!-- what only this seat was shown (Espía), and the cards everyone sees (Boca arriba) -->
-  {#if party.peeks.length || Object.keys(party.face_up).length}
-    <div class="flex flex-wrap gap-2 text-[0.65rem] text-amber-100/70">
-      {#each party.peeks as p, i (i)}
-        <span class="flex flex-col items-center gap-0.5" title={t("party.seen")}>
-          <CardSmoke effect="espia">
-            <PlayingCard
-              number={p.card.number}
-              suit={p.card.suit as Suit}
-              class={compact ? "w-6" : "w-8"}
-            />
-          </CardSmoke>
-          {nameOf(p.seat)}
-        </span>
-      {/each}
-      {#each Object.entries(party.face_up) as [seat, c] (seat)}
-        <span class="flex flex-col items-center gap-0.5" title={t("party.faceUp")}>
-          <CardSmoke effect="boca_arriba">
-            <PlayingCard number={c.number} suit={c.suit as Suit} class={compact ? "w-6" : "w-8"} />
-          </CardSmoke>
-          {nameOf(Number(seat))}
-        </span>
-      {/each}
-    </div>
-  {/if}
+  {#if compact}{@render shownCards()}{/if}
 
   {#if party.flor}
     <p class="text-xs font-bold text-emerald-200" data-testid="party-flor">

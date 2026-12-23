@@ -738,7 +738,7 @@ export const en: Record<MessageKey, string> = {
   "party.lastsUse": "One use, within {n} manos",
   "party.owner.table": "The whole table",
   "party.owner.both": "One for each team",
-  "party.yours": "your team",
+  "party.yours": "yours",
   "party.status.wait": "Use it on your turn",
   "party.status.notNow": "Can't be used right now",
   "party.status.held": "Not used yet",

@@ -1117,7 +1117,7 @@ describe("GameTable in Modo Fiesta", () => {
     const hud = screen.getByTestId("party-hud");
     expect(within(hud).getByTestId("party-now").textContent).toBe("Robo");
     expect(within(hud).getByRole("img", { name: "Robo" }).dataset.scope).toBe("jugador");
-    expect(within(hud).getByTestId("party-owner").textContent).toContain("Los Pumas (tu equipo)");
+    expect(within(hud).getByTestId("party-owner").textContent).toContain("Los Pumas (tuyo)");
     expect(within(hud).getByText("quedan 2 manos")).toBeTruthy();
     expect(within(hud).getByText(/Cambia una carta propia/)).toBeTruthy();
     expect(within(hud).getByTestId("party-next").textContent).toBe(

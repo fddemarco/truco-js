@@ -738,7 +738,7 @@ export const es = {
   "party.lastsUse": "Un solo uso, en {n} manos",
   "party.owner.table": "Toda la mesa",
   "party.owner.both": "Uno por equipo",
-  "party.yours": "tu equipo",
+  "party.yours": "tuyo",
   "party.status.wait": "Se usa en tu turno",
   "party.status.notNow": "Ahora no se puede usar",
   "party.status.held": "Todavía sin usar",
