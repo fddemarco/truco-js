@@ -10,6 +10,7 @@
   import HandPanel from "./HandPanel.svelte";
   import { layHand, TALL } from "./layout";
   import { Plan } from "./plan.svelte";
+  import { CANASTA_GUIDE } from "./guide";
   import rulesEn from "./rules/en.md?raw";
   import rulesEs from "./rules/es.md?raw";
   import Side from "./Side.svelte";
@@ -331,7 +332,7 @@
 >
   <!-- the score: each team (or player) against the target -->
   <header class="flex items-start gap-2 text-xs sm:text-sm">
-    <TableMenu home="/canasta" {rules} />
+    <TableMenu home="/canasta" guide={CANASTA_GUIDE} {rules} />
     <div
       class="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-1.5"
       data-testid="score"

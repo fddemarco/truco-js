@@ -12,6 +12,7 @@
   import EndPanel from "./EndPanel.svelte";
   import FlatDice from "./FlatDice.svelte";
   import Planilla from "./Planilla.svelte";
+  import { GENERALA_GUIDE } from "./guide";
   import rulesEn from "./rules/en.md?raw";
   import rulesEs from "./rules/es.md?raw";
   import { paceAt } from "./session.svelte";
@@ -242,7 +243,7 @@
   </div>
 
   <header class="bar" bind:this={bar}>
-    <TableMenu home="/generala" {rules} />
+    <TableMenu home="/generala" guide={GENERALA_GUIDE} {rules} />
     <ScreenButton class="rounded-full bg-black/40 p-1.5 text-amber-50 hover:bg-black/60" />
     <button
       type="button"

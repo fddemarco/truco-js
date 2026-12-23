@@ -12,6 +12,7 @@
   import { clock, unaided } from "./game";
   import LayoutPicker from "./LayoutPicker.svelte";
   import { layoutOf, type LayoutId } from "./layouts";
+  import { MAHJONG_GUIDE } from "./guide";
   import rulesEn from "./rules/en.md?raw";
   import rulesEs from "./rules/es.md?raw";
   import { MahjongSession } from "./session.svelte";
@@ -92,7 +93,7 @@
 
 <div class="table fixed inset-0 z-30 text-amber-50 select-none">
   <header class="bar">
-    <TableMenu home="/mahjong" {rules} />
+    <TableMenu home="/mahjong" guide={MAHJONG_GUIDE} {rules} />
     <div class="stats" data-testid="mahjong-stats">
       <span class={stat}>{clock(session.ms)}</span>
       <span class={stat}>{t("mahjong.tiles", { n: session.board.left })}</span>

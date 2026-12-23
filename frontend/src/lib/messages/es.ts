@@ -267,16 +267,15 @@ export const es = {
   "settings.keys": "Controles",
   "game.rondaN": "Ronda {n}",
   "controls.touchTitle": "Cartas, cantos y señas",
-  "controls.touch.cards":
-    "Cartas: tocá una (o apretá su tecla) para jugarla, o arrastrala hasta la mesa y soltala ahí. Cada carta conserva su tecla toda la mano.",
+  "controls.touch.cards": "Cartas: tocá una para jugarla, o arrastrala hasta la mesa.",
   "controls.keyHints":
-    "En la computadora, Tab muestra u oculta las teclas sobre las cartas y los cantos, y la barra de señas (sus teclas andan igual).",
+    "Teclas: en la computadora, Tab muestra u oculta las teclas y la barra de señas (las teclas andan igual).",
   "controls.touch.cantos":
-    "Cantos: siempre en el mismo lugar, abajo a la derecha (abajo de todo en el teléfono). Arriba la fila del envido: Envido, Real envido, Falta envido. Abajo No quiero (o el mazo, con su ícono), Quiero (o tu tanto) y el Truco, que sube solo a retruco y vale cuatro; en modo interactivo, la fila de abajo ofrece los niveles siguientes para saltear la cadena. Lo que no se puede cantar ahora queda en su lugar, en gris.",
+    "Cantos: los botones están siempre en el mismo lugar, abajo a la derecha (abajo de todo en el teléfono). Arriba, el envido; abajo, No quiero, Quiero y Truco. El ícono es irse al mazo. En gris, lo que ahora no se puede cantar.",
   "controls.touch.senas":
-    "Señas: en la computadora, la barra de caras a la izquierda (o las teclas 1 a 8); en el teléfono, mantené apretada tu cara y deslizá hasta una en la rueda. Empieza a los 0,2 s, dura mientras la sostengas y se hace al soltar.",
+    "Señas: en el teléfono, mantené apretada tu cara, deslizá hasta una seña y soltá. En la computadora, mantené apretada una cara de la barra de la izquierda. Dura mientras la sostengas.",
   "controls.touch.look":
-    "Tocá a un rival, o deslizá de costado sobre la mesa, para mirarlo a la cara.",
+    "Mirar: tocá a un rival, o deslizá hacia los costados sobre la mesa, para mirarlo a la cara.",
   "touch.senas": "Señas",
   "touch.senasHint": "Mantené apretado y deslizá hasta una seña; sostenela y soltá para hacerla.",
   "touch.holdForSenas": "Mantené para señas",
@@ -320,30 +319,14 @@ export const es = {
   "keys.cmd.reclamar": "Reclamar",
   "keys.cmd.look_left": "Mirar a la izquierda",
   "keys.cmd.look_right": "Mirar a la derecha",
-  "howto.goal.title": "Objetivo",
-  "howto.goal":
-    "Dos equipos de tres, sentados alternados. Gana el primer equipo en llegar a 30 puntos: 15 malas y 15 buenas.",
-  "howto.mano.title": "La mano",
-  "howto.mano":
-    "Cada jugador recibe 3 cartas y se juegan hasta 3 rondas: gana la mano el equipo que gana dos. Empieza la mano (a la derecha del que reparte) y el pie juega último. En cada ronda gana la carta más alta; si empatan, es parda.",
-  "howto.ranks.title": "Las cartas, de mayor a menor",
-  "howto.ranks":
-    "Ancho de espadas, ancho de bastos, 7 de espadas, 7 de oros, los 3, los 2, anchos falsos (1 de copas y de oros), los 12, los 11, los 10, 7 de copas y de bastos, los 6, los 5 y los 4.",
-  "howto.envido.title": "Envido",
-  "howto.envido":
-    "Durante la primera ronda se puede cantar envido, real envido o falta envido. Gana el tanto más alto: dos cartas del mismo palo suman 20 más sus valores (las figuras valen 0); si no, vale la carta más alta.",
-  "howto.truco.title": "Truco",
-  "howto.truco":
-    "Se puede cantar truco (vale 2), y quien lo quiso puede subir a retruco (3) y vale cuatro (4). Se responde quiero, no quiero, o subiendo. Si no lo quieren, el que cantó se lleva lo que valía antes.",
-  "howto.picaPica.title": "Pica-pica",
-  "howto.picaPica":
-    "Cuando un equipo llega a 5, se alternan manos redondas y manos de pica-pica: tres duelos de uno contra uno con las mismas cartas. Desde los 25, vuelven a ser todas redondas.",
-  "howto.keys": "Teclas",
+  "guide.controls": "Controles",
+  "guide.examples": "Ejemplos",
+  "guide.rules": "Reglamento completo",
+  "guide.toRules": "Ir al reglamento completo",
+  "howto.moreKeys": "Más teclas",
   "howto.senas.title": "Señas",
   "howto.senas":
     "Las únicas señas permitidas (Anexo C). Pueden ser verdaderas o falsas; solo las ve quien te mira de frente.",
-  "howto.senas.meaning": "Significa",
-  "howto.senas.gesture": "Gesto",
   "howto.senas.key": "Tecla",
   "howto.more": "El reglamento completo está en",
   "sena.gesture.cejas": "Levantar ambas cejas",
@@ -356,7 +339,7 @@ export const es = {
   "sena.gesture.nariz": "Fruncir la nariz",
   "home.learn": "Aprender a jugar",
   "home.learnHint": "Niveles cortos en tres ramas: de las reglas a la teoría de juegos.",
-  "home.rulesHint": "El reglamento oficial Se Pica TSA, por temas.",
+  "home.rulesHint": "Cómo jugar, con ejemplos, y el reglamento oficial Se Pica TSA.",
   "home.settingsHint": "Perfil, controles, sonido e idioma.",
   "home.profile": "Tu perfil",
   "menu.soon": "Próximamente",
@@ -652,7 +635,7 @@ export const es = {
   "settings.controlsSummary": "Teclado: {keys}",
   "settings.soundSummary": "Música {music}% · Efectos {sfx}%",
   "settings.muted": "Todo silenciado",
-  "settings.howtoHint": "Cartas, envido, truco, señas y teclas.",
+  "settings.howtoHint": "Los controles, ejemplos con cartas y las señas.",
   "settings.speed": "Velocidad",
   "speed.animations": "Animaciones",
   "speed.animations.hint":
@@ -857,7 +840,7 @@ export const es = {
   "escoba.count.next": "Sigue la próxima mano…",
   "escoba.won": "¡Partida para {name}!",
   "gameHome.learnHint": "Lecciones cortas y una partida de práctica con pistas.",
-  "gameHome.rulesHint": "Las reglas con las que juega la app.",
+  "gameHome.rulesHint": "Los controles, ejemplos con dibujos y todas las reglas.",
   "canasta.title": "Canasta",
   "canasta.rules": "Reglamento",
   "canasta.format.parejas": "Parejas",
