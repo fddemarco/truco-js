@@ -11,7 +11,7 @@
  * reveal and result, as on the server) are posted to the page, which adds them to its log.
  */
 import type { Level } from "$lib/log";
-import { ENGINE_URL, gunzip, unpack, type EngineParts } from "./engine";
+import { ENGINE_URL, gunzip, load, unpack, type EngineParts } from "./engine";
 import type { WorkerReply, WorkerRequest } from "./protocol";
 
 // The game code as text, bundled: every engine, its bots and its session, so a new game's are
@@ -40,9 +40,11 @@ const gamePath = (file: string) =>
 async function wordFiles(): Promise<[string, Uint8Array][]> {
   return Promise.all(
     Object.entries(WORDS).map(async ([file, url]): Promise<[string, Uint8Array]> => {
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(`${url}: ${res.status}`);
-      return [gamePath(file), new Uint8Array(await res.arrayBuffer())];
+      const data = await load(url, (res) => {
+        if (!res.ok) throw new Error(`${url}: ${res.status}`);
+        return res.arrayBuffer();
+      });
+      return [gamePath(file), new Uint8Array(data)];
     }),
   );
 }
@@ -130,13 +132,11 @@ async function boot(): Promise<PyTables> {
   const parts: EngineParts = await (await fetch(ENGINE_URL)).json();
   const base = root + parts.base;
   // Everything is asked for at once: Pyodide asks for its own files one after the other.
-  const snapshot = saver(parts.snapshot && fetch(root + parts.snapshot).then(gunzip));
-  const bytecode = parts.bytecode.map((file) =>
-    saver(fetch(root + file).then(async (res) => unpack(await gunzip(res)))),
-  );
+  const snapshot = saver(parts.snapshot && load(root + parts.snapshot, gunzip));
+  const bytecode = parts.bytecode.map((file) => saver(load(root + file, gunzip).then(unpack)));
   // Read to the end: a body nobody reads holds its connection, and whoever asks for that file.
   for (const wheel of parts.wheels)
-    void fetch(base + wheel).then((res) => res.arrayBuffer(), slower);
+    void load(base + wheel, (res) => res.arrayBuffer()).catch(slower);
   const { loadPyodide } = await import(/* @vite-ignore */ base + "pyodide.mjs");
   const start = (from: Uint8Array | null): Promise<Py> =>
     loadPyodide({ indexURL: base, ...(from ? { _loadSnapshot: from } : {}) });

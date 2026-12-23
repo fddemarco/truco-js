@@ -1,6 +1,6 @@
 import { gzipSync } from "node:zlib";
-import { expect, it } from "vitest";
-import { gunzip, unpack } from "./engine";
+import { afterEach, expect, it, vi } from "vitest";
+import { gunzip, load, unpack } from "./engine";
 
 it("reads a pack of files as scripts/pyodide.mjs writes it", () => {
   const index = new TextEncoder().encode(
@@ -19,6 +19,19 @@ it("reads a pack of files as scripts/pyodide.mjs writes it", () => {
     ["/game/empty.pyc", []],
     ["/game/b.pyc", [4, 5]],
   ]);
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
+it("asks again past the cache for a file that failed on the way", async () => {
+  const cut = new Response(new ReadableStream({ start: (c) => c.error(new TypeError("cut")) }));
+  const fetched = vi.fn().mockResolvedValueOnce(cut).mockResolvedValueOnce(new Response("hola"));
+  vi.stubGlobal("fetch", fetched);
+  expect(await load("/a.bin", (res) => res.text())).toBe("hola");
+  expect(fetched.mock.calls).toEqual([["/a.bin"], ["/a.bin", { cache: "no-store" }]]);
+
+  fetched.mockRejectedValue(new TypeError("Failed to fetch"));
+  await expect(load("/a.bin", (res) => res.text())).rejects.toThrow("Failed to fetch");
 });
 
 it("opens a gzipped file, and refuses a missing one", async () => {

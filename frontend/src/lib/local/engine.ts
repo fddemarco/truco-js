@@ -15,6 +15,19 @@ export interface EngineParts {
   bytecode: string[];
 }
 
+/**
+ * A file, read to the end by `read`. On a first visit the service worker is storing the same big
+ * files at the same time, and the browser may fail one of the two requests over its cache: asked
+ * for again past the cache, it comes.
+ */
+export async function load<T>(url: string, read: (res: Response) => Promise<T>): Promise<T> {
+  try {
+    return await read(await fetch(url));
+  } catch {
+    return read(await fetch(url, { cache: "no-store" }));
+  }
+}
+
 /** A gzipped file's contents (the build compresses them: hosts only do it for known types). */
 export async function gunzip(res: Response): Promise<Uint8Array<ArrayBuffer>> {
   if (!res.ok || !res.body) throw new Error(`${res.url}: ${res.status}`);
