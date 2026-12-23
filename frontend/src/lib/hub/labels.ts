@@ -424,7 +424,6 @@ function naval(name: string): string {
 
 /** Solitario: an ombú by itself on the plain, and the moon for company. */
 function solitario(name: string): string {
-  const [first, ...rest] = name.split(" ");
   return [
     plate("#17305f"),
     dot(34, 30, 2.2, PAPER),
@@ -444,8 +443,7 @@ function solitario(name: string): string {
       GREEN,
     ),
     stroke("M52 78C58 72 66 72 72 78M98 66C104 60 114 60 120 66M112 86C116 82 124 82 128 86", 3),
-    word(first, 216, 126, 42, { fill: PAPER, under: INK }),
-    word(rest.join(" "), 150, 188, 42, { fill: YELLOW, under: INK }),
+    word(name, 206, 130, 50, { fill: PAPER, under: INK }),
   ].join("");
 }
 

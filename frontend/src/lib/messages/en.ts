@@ -1004,7 +1004,7 @@ export const en: Record<MessageKey, string> = {
   "domino.hand.pips": "{n} points in hand",
   "domino.hand.none": "No tiles",
   "domino.hand.next": "The next mano is coming…",
-  "solitario.title": "Solitario español",
+  "solitario.title": "Solitario",
   "solitario.rules": "Rules",
   "solitario.play": "Play",
   "solitario.continue": "Continue the game",

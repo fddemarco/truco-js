@@ -23,4 +23,5 @@ export const PAINTED: Partial<Record<GameId, Painted>> = {
   bolita: { shape: "label", width: 800, height: 533 },
   palabras: { shape: "label", width: 800, height: 533 },
   naval: { shape: "label", width: 800, height: 533 },
+  solitario: { shape: "label", width: 800, height: 533 },
 };

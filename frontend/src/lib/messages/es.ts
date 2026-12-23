@@ -1002,7 +1002,7 @@ export const es = {
   "domino.hand.pips": "{n} puntos en la mano",
   "domino.hand.none": "Sin fichas",
   "domino.hand.next": "Sigue la próxima mano…",
-  "solitario.title": "Solitario español",
+  "solitario.title": "Solitario",
   "solitario.rules": "Reglas",
   "solitario.play": "Jugar",
   "solitario.continue": "Seguir la partida",

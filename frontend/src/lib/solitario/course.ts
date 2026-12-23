@@ -45,7 +45,7 @@ const most = Math.max(...hidden);
 export const SOLITARIO_COURSE: Course = {
   game: "solitario",
   base: "/solitario",
-  name: "Solitario español",
+  name: "Solitario",
   intro: l(
     "Tres niveles cortos: las columnas, las pilas con el mazo, y cómo elegir la jugada.",
     "Three short levels: the columns, the pilas and the mazo, and how to choose a move.",

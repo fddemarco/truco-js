@@ -1,5 +1,5 @@
 /**
- * Solitario español: the Klondike solitaire played with the Spanish deck. A pure engine with no
+ * Solitario: the Klondike solitaire played with the Spanish deck. A pure engine with no
  * UI: a deal from a seed, the legal moves and what each one leaves (docs/reglamento-solitario.md,
  * whose rules the code cites as `(S3.1)`). States are never changed: a move returns a new one.
  *

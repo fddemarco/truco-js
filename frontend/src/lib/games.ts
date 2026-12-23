@@ -181,7 +181,7 @@ export const GAMES: readonly GameEntry[] = [
   },
   {
     id: "solitario",
-    name: "Solitario español",
+    name: "Solitario",
     group: "solitarios",
     hint: "hub.solitario",
     href: "/solitario",
