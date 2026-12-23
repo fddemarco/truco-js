@@ -13,7 +13,6 @@ import {
   drawTeamNames,
   fanLayout,
   fanWidth,
-  leadingCards,
   tally,
   seatsAcross,
   status,
@@ -85,29 +84,6 @@ function table(over: Partial<GameView> = {}): GameView {
     ...over,
   } as unknown as GameView;
 }
-
-describe("leadingCards", () => {
-  const team = (s: number) => s % 2;
-  const play = (seat: number, number: number, suit: string) => ({ seat, card: { number, suit } });
-
-  it("marks the best card of the ronda so far", () => {
-    expect(leadingCards([], team)).toEqual({ seats: [], tie: false });
-    const ronda = [play(0, 3, "copa"), play(1, 7, "oro"), play(2, 12, "basto")];
-    expect(leadingCards(ronda, team)).toEqual({ seats: [1], tie: false });
-  });
-
-  it("marks both when the best cards of the two teams tie (parda so far)", () => {
-    expect(leadingCards([play(0, 3, "copa"), play(1, 3, "oro")], team)).toEqual({
-      seats: [0, 1],
-      tie: true,
-    });
-    // Teammates tying is no parda: the first one counts.
-    expect(leadingCards([play(0, 2, "copa"), play(2, 2, "oro")], team)).toEqual({
-      seats: [0],
-      tie: false,
-    });
-  });
-});
 
 describe("fanLayout", () => {
   it("overlaps the cards at rest and shows 70 % of each when open", () => {

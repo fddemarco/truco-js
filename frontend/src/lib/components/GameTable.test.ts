@@ -717,7 +717,7 @@ describe("GameTable, envido in the log", () => {
 });
 
 describe("GameTable, more", () => {
-  it("highlights the card winning the ronda so far, silver for a parda", () => {
+  it("marks no played card while the ronda is open: reading who is ahead is the player's job", () => {
     const played = (seat: number, number: number, suit: string) => ({
       seat,
       card: { number, suit },
@@ -731,10 +731,13 @@ describe("GameTable, more", () => {
         }),
       });
     setup(withCards([played(0, 4, "copa"), played(1, 7, "oro"), played(2, 3, "basto")]));
-    expect(
-      screen.getByTestId("stack-1").querySelector("[data-lead]")?.getAttribute("data-lead"),
-    ).toBe("lead");
-    expect(screen.getByTestId("stack-2").querySelector("[data-lead]")).toBeNull();
+    const marks = (seat: number) => {
+      const card = screen.getByTestId(`stack-${seat}`).querySelector(".played");
+      return [card?.className, card?.textContent];
+    };
+    expect(marks(0)[0]).toContain("played");
+    expect(marks(1)).toEqual(marks(0)); // the 7 de oros is ahead, and looks like the others
+    expect(marks(2)).toEqual(marks(0));
   });
 
   it("marks mano and a pie per team, the viewer's lighter", () => {
@@ -901,7 +904,7 @@ describe("GameTable, keys and help", () => {
     expect(screen.queryByRole("dialog", { name: "Ajustes" })).toBeNull();
   });
 
-  it("says nothing when it is the viewer's turn to play: the cards light up instead", () => {
+  it("says nothing when it is the viewer's turn to play: the hand is bright instead of dimmed", () => {
     setup(makeView({ phase: "playing" }));
     expect(shown(screen.getByTestId("prompt"))).toBe(false);
     expect(screen.getByRole("button", { name: "1 de espadas" }).className).toContain("playable");

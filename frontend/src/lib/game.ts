@@ -1,5 +1,5 @@
 import type { ActionKind, GameAction, GameView } from "$lib/api/client";
-import { cardName, trucoRank, type Suit } from "$lib/cards";
+import { cardName, type Suit } from "$lib/cards";
 import type { MessageKey } from "$lib/i18n.svelte";
 
 /** Cantos and answers are game terms: Spanish in every locale. */
@@ -69,22 +69,6 @@ export function tableColumns(
  * The next deal, once a mano is over. The server deals by itself at `deal_at` (its clock; the
  * offset turns it into this device's). Nobody cuts: the table only counts down.
  */
-
-/**
- * The card(s) winning the ronda so far (Anexo A). Several when the best rank ties: `tie` if
- * that tie is between teams (a parda so far), else only the first of them counts.
- */
-export function leadingCards(
-  ronda: { seat: number; card: { number: number; suit: string } }[],
-  teamOf: (seat: number) => number,
-): { seats: number[]; tie: boolean } {
-  if (!ronda.length) return { seats: [], tie: false };
-  const ranks = ronda.map((p) => trucoRank(p.card.number, p.card.suit));
-  const best = Math.max(...ranks);
-  const top = ronda.filter((_, i) => ranks[i] === best).map((p) => p.seat);
-  const tie = new Set(top.map(teamOf)).size > 1;
-  return { seats: tie ? top : top.slice(0, 1), tie };
-}
 
 /** Where each card of a hand of `n` sits, in card widths and degrees. Closed, cards overlap
  * 70 %; open (on hover), 70 % of each card shows, spread along an arc. */
