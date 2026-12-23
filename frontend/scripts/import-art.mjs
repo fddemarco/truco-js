@@ -18,8 +18,8 @@
 //
 // assets/ui/{bg-room,felt,wood}.png  ->  static/ui/<name>.webp   (optional: the table has
 //   gradient fallbacks)
-// assets/ui/banner.jpg, pattern.jpg   ->  static/ui/<name>.webp   (optional: the home page
-//   hero and the tiled page background)
+// assets/ui/pattern.jpg               ->  static/ui/pattern.webp  (optional: the tiled page
+//   background)
 // assets/hub/<game>.(png|jpg)         ->  static/hub/<game>.webp, <game>-small.webp  (optional:
 //   the hub draws a game's box itself until its matchbook is painted). The plain background
 //   around a whole matchbook is cut out.
@@ -111,13 +111,6 @@ const expected = [
     name: "ui/bg-room",
     size: { width: 1920, height: 1080, fit: "cover" },
     optional: true,
-  },
-  {
-    src: "ui/banner",
-    name: "ui/banner",
-    size: { width: 1600, height: 893, fit: "cover" },
-    optional: true,
-    opaque: true,
   },
   {
     src: "ui/pattern",

@@ -6,7 +6,7 @@
 // static/ui/fosforo.svg              matchstick for the tally scoreboard
 // static/ui/bot.svg                  robot badge for bot seats
 // static/ui/stats/<key>.svg          medallions for the end-of-partido facts (app/games/stats.py)
-// static/favicon.svg, static/ignitro.svg (the app's logo), static/logo.svg (truco's)
+// static/favicon.svg, static/ignitro.svg (the app's logo)
 // static/ui/arcade-back-*.svg        the decks' backs in the arcade look (src/lib/look)
 // static/ui/wood-grain.webp          the walnut grain of .table-panel and the table's floor
 // static/ui/smoke.webp               the smoke around a card a power touched (Modo Fiesta)
@@ -180,20 +180,6 @@ function appLogo() {
     `<path d="${sticks}" fill="none" stroke="#4a200c" stroke-width="0.21"/>
 <g fill="#c01f10" stroke="#4a0d06" stroke-width="0.025">${heads}</g>`,
     { width: Math.round((72 * w) / h), height: 72, viewBox: `0 ${top} ${n(w)} ${n(h)}` },
-  );
-}
-
-// Truco's logo: three cards fanned from one pivot under the hand, then the name. The text has a fixed
-// length (textLength), so it fits whatever serif the browser falls back to.
-function logo() {
-  const mini = (rot, suit) =>
-    `<g transform="rotate(${rot} 50 96)"><rect x="34" y="10" width="32" height="48" rx="4" fill="${PAPER}" stroke="${INK}" stroke-width="2"/>${symbol(suit, 50, 34, 0.3)}</g>`;
-  return svg(
-    "Truco",
-    `${mini(-20, "espada")}${mini(0, "basto")}${mini(20, "oro")}
-<text x="100" y="49" textLength="124" lengthAdjust="spacingAndGlyphs" font-family="${FONT}" font-size="38" font-weight="bold" fill="#3b2412">Truco</text>
-<path d="M102 58 H222" stroke="#c9961a" stroke-width="2" stroke-linecap="round"/>`,
-    { width: 232, height: 72, viewBox: "0 0 232 72" },
   );
 }
 
@@ -463,7 +449,6 @@ write("ui/arcade-back-red.svg", arcadeBack({ field: "#b8322f", line: "#8c1f26", 
 write("ui/arcade-back-blue.svg", arcadeBack({ field: "#2456a6", line: "#173a78", sun: "#9fd0ff" }));
 write("favicon.svg", favicon());
 write(APP_LOGO.slice(1), appLogo());
-write("logo.svg", logo());
 
 async function png(path, content, size) {
   const full = join(STATIC, path);

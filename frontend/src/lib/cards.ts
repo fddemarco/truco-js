@@ -16,8 +16,6 @@ export const COMODINES = [
   artUrl("/cards/comodin-1.webp"),
   artUrl("/cards/comodin-2.webp"),
 ] as const;
-/** Truco's own logo; the app's is `APP_LOGO` (app.ts). */
-export const LOGO = "/logo.svg";
 
 const PLURAL: Record<Suit, string> = {
   espada: "espadas",

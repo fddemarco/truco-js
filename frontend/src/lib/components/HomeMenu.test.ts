@@ -52,6 +52,11 @@ describe("HomeMenu", () => {
     expect(screen.queryByText("Próximamente")).toBeNull();
   });
 
+  it("is titled Truco", () => {
+    render(HomeMenu);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Truco");
+  });
+
   it("goes back to the games hub", () => {
     render(HomeMenu);
     expect(screen.getByRole("link", { name: /Juegos/ }).getAttribute("href")).toBe("/");

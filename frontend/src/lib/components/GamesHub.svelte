@@ -2,6 +2,7 @@
   import "@fontsource/ranchers/latin-400.css";
   import { APP_NAME } from "$lib/app";
   import { GAMES, gamesIn, GROUPS, type GameEntry } from "$lib/games";
+  import BarTable from "$lib/hub/BarTable.svelte";
   import Matchbook from "$lib/hub/Matchbook.svelte";
   import Matchbox from "$lib/hub/Matchbox.svelte";
   import MatchLettering from "$lib/hub/MatchLettering.svelte";
@@ -10,10 +11,9 @@
   import { profile } from "$lib/profile.svelte";
   import NoticeDialog from "$lib/table/NoticeDialog.svelte";
   import { takeNotice } from "$lib/table/notice";
-  import HomeCorner from "./HomeCorner.svelte";
+  import HomeHeader from "./HomeHeader.svelte";
   import Icon from "./Icon.svelte";
   import InstallCard from "./InstallCard.svelte";
-  import ScreenButton from "./ScreenButton.svelte";
 
   // The app's home (/): a bar's table with a matchbox per game, since truco is scored with
   // matches, and the app's name laid out with them. By day the sun comes through the window; by
@@ -43,21 +43,12 @@
   </div>
 {/snippet}
 
-<div class="table-top" aria-hidden="true"><div class="sun"></div></div>
+<BarTable />
 
 <div class="hub relative mx-auto max-w-6xl">
   <div class="dark" aria-hidden="true"></div>
 
-  <!-- The header: its buttons stay in place over the table, which scrolls under them. Between them
-       it is nothing, neither painted nor in the way of a tap. -->
-  <header
-    class="pointer-events-none sticky top-[env(safe-area-inset-top)] z-20 -mt-3 h-18 *:pointer-events-auto"
-  >
-    <ScreenButton
-      class="absolute top-4 left-0 z-10 rounded-full bg-slate-950/45 p-2.5 text-white backdrop-blur hover:bg-slate-950/65"
-    />
-    <div class="absolute top-0 -right-4 left-0 h-0"><HomeCorner /></div>
-  </header>
+  <HomeHeader />
 
   <section
     class="relative z-10 grid items-end gap-x-10 gap-y-4 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]"
@@ -116,36 +107,6 @@
     line-height: 1;
   }
 
-  /* The table: the menus' wood, pale in the sun, with dark matches and dark text on it. */
-  .table-top {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    overflow: hidden;
-    background:
-      linear-gradient(rgb(243 200 138 / 0.66), rgb(232 184 118 / 0.66)),
-      url("/ui/wood-grain.webp") 0 0 / 56rem,
-      #c08a50;
-  }
-  /* The window's light across it, with the shadow of its bars. */
-  .sun {
-    position: absolute;
-    inset: -30% -10%;
-    transform: rotate(-24deg);
-    background: linear-gradient(
-      90deg,
-      transparent 12%,
-      rgb(255 244 214 / 0.5) 12.4% 26%,
-      transparent 26.4% 28%,
-      rgb(255 244 214 / 0.5) 28.4% 42%,
-      transparent 42.4% 62%,
-      rgb(255 244 214 / 0.36) 62.4% 76%,
-      transparent 76.4% 78%,
-      rgb(255 244 214 / 0.36) 78.4% 92%,
-      transparent 92.4%
-    );
-  }
-
   /* Every picture of a row stands on the same line, with the captions under it: truco's
      matchbook is taller than a box. */
   li {
@@ -160,6 +121,7 @@
   .picture:has(:global(.book)) {
     width: 80%;
   }
+
   /* Over the night's dark: every box is as bright as the first, wherever it is on the table. */
   .box {
     position: relative;
@@ -193,15 +155,6 @@
   /* Night: the bar with its lights off, and the title's matches for a lamp. */
   :global(:root[data-theme="night"]) .hub {
     --ink: #f8e6bd;
-  }
-  :global(:root[data-theme="night"]) .table-top {
-    background:
-      linear-gradient(rgb(30 13 8 / 0.72), rgb(22 9 8 / 0.8)),
-      url("/ui/wood-grain.webp") 0 0 / 56rem,
-      #1a0d08;
-  }
-  :global(:root[data-theme="night"]) .sun {
-    display: none;
   }
   .dark {
     position: absolute;
