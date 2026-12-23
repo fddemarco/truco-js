@@ -26,7 +26,7 @@
     "games-lab": "node src/lib/lab/cli.ts"
   },
   "dependencies": {
-    "@fontsource/jersey-10": "^5.3.1",
+    "@fontsource-variable/rubik": "^5.3.1",
     "@fontsource/ranchers": "^5.3.1",
     "@juegos/lab": "workspace:*",
     "@mediapipe/tasks-vision": "^1.4.0",
