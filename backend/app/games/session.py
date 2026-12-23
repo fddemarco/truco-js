@@ -387,7 +387,7 @@ class GameSession(TableGame[GameView]):
             charges = [[c.id for c in run.charges[t]] for t in (0, 1)]
             out.append(
                 f"Modo Fiesta: deck {run.deck}, revealed {revealed}, next_at {run.next_at}, "
-                f"charges {charges}"
+                f"in play {run.in_play}, charges {charges}"
             )
             if run.mano is not None and run.mano.reactions:
                 r = run.mano.reactions[0]

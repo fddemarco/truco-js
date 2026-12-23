@@ -2,7 +2,8 @@
   import type { GameAction, GameView } from "$lib/api/client";
   import { cardName, suitSrc, type Suit } from "$lib/cards";
   import { t } from "$lib/i18n.svelte";
-  import { colourOf, modName, modText, powerOf, scopeOf } from "$lib/party/catalog";
+  import { colourOf, modName, modText, powerOf } from "$lib/party/catalog";
+  import { manosText, ownerText, statusLines, whyText } from "$lib/party/inPlay";
   import {
     cardKey,
     nextStep,
@@ -27,10 +28,18 @@
   let { view, busy, onAct, nameOf, compact = false }: Props = $props();
 
   const party = $derived(view.party!);
+  const now = $derived(party.in_play);
   const myTeam = $derived(view.me !== null ? view.seats[view.me].team : null);
   const hiddenSlots = $derived(Math.max(0, party.slots - party.revealed.length));
-  // Each hidden slot turns up at the next multiple of the step: show when.
-  const step = $derived(party.next_at !== null ? party.next_at / (party.revealed.length + 1) : 0);
+  /** The ones already over: every one revealed but the one in play. */
+  const past = $derived(now ? party.revealed.slice(0, -1) : party.revealed);
+  const nextText = $derived.by(() => {
+    if (party.next_at === null) return t("party.allRevealed");
+    const total = view.score[0] + view.score[1];
+    return total >= party.next_at && now
+      ? t("party.nextWaits")
+      : t("party.next", { n: party.next_at, now: total });
+  });
 
   const reacting = $derived(party.reaction !== null && party.reaction.seat === view.me);
   const powers = $derived(busy || reacting ? new Map() : powersOf(view.actions));
@@ -38,14 +47,25 @@
     reacting ? view.actions.filter((a) => a.kind === "usar_poder") : [],
   );
 
-  const mine = $derived(myTeam !== null ? party.charges[myTeam] : []);
-  const theirs = $derived(myTeam !== null ? party.charges[1 - myTeam] : []);
-  const active = $derived([
-    ...(party.stage ? [party.stage] : []),
-    ...party.permanents,
-    ...party.effects,
-  ]);
-  const falsas = $derived(party.falsas.reduce((a, b) => a + b, 0));
+  // The power in play, when this seat can use it now, and a challenge to a carta falsa.
+  const usable = $derived(now !== null && powers.has(now.id));
+  const lines = $derived(statusLines(view, nameOf, usable));
+  const owner = $derived(ownerText(party, view.team_names));
+  const ownDot = $derived(
+    now?.team == null ? "bg-amber-300" : now.team ? "bg-rose-400" : "bg-indigo-400",
+  );
+
+  // Why it is in play and who drew it, behind the question mark. On a phone what it does hangs
+  // from the strip too, with a tap on it.
+  let whyOpen = $state(false);
+  let detailsOpen = $state(false);
+  const why = $derived(whyText(view));
+  $effect(() => {
+    // Another one came into play: close what was open about the last.
+    void party.revealed.length;
+    void (now === null);
+    whyOpen = detailsOpen = false;
+  });
 
   // The power being set up: its moves and what was picked so far.
   let picking = $state<{ power: string; chosen: Choice } | null>(null);
@@ -83,137 +103,119 @@
     suit: "party.choose.suit",
   };
 
-  function tip(id: string): string {
-    const scope = id === "desafiar" ? "jugador" : scopeOf(id);
-    return `${modName(id)} · ${t("party.power", { n: id === "desafiar" ? 3 : powerOf(id) })} · ${t(`party.scope.${scope}`)}\n${modText(id)}`;
-  }
-
   // The reaction's answers: a card from the hand (Pase entre socios, Pasala) or yes / pass.
   const reactionCards = $derived(reactionMoves.filter((a) => a.card));
   const reactionButtons = $derived(reactionMoves.filter((a) => !a.card));
 </script>
 
-<div
-  class="party pointer-events-auto flex {compact
-    ? 'flex-row flex-wrap items-center gap-1.5 px-2 py-1'
-    : 'w-full flex-col gap-2 p-2.5'} rounded-2xl border border-amber-200/20 bg-[#1c1209]/80 text-amber-50 shadow-xl backdrop-blur"
-  data-testid="party-hud"
->
-  {#if !compact}
-    <div class="flex flex-wrap items-baseline justify-between gap-x-2 text-[0.65rem]">
-      <span class="font-black tracking-wider whitespace-nowrap text-amber-200/80 uppercase"
-        >{t("party.title")}</span
-      >
-      <span class="text-amber-100/60">
-        {party.next_at !== null ? t("party.next", { n: party.next_at }) : t("party.allRevealed")}
+{#snippet ownerLine()}
+  <span class="flex min-w-0 items-center gap-1.5" data-testid="party-owner">
+    <span class="size-2 shrink-0 rounded-full {ownDot}"></span>
+    <span class="min-w-0 truncate font-bold">{owner}</span>
+    {#if !compact && now && now.team !== null && now.team === myTeam}
+      <span class="shrink-0 text-amber-100/70">({t("party.yours")})</span>
+    {/if}
+  </span>
+{/snippet}
+
+<!-- how many manos it lasts, and how many are left -->
+{#snippet manos()}
+  {#if now}
+    <span class="flex shrink-0 items-center gap-1.5" data-testid="party-manos">
+      <span class="flex gap-0.5" aria-hidden="true">
+        {#each Array(now.manos) as _, i (i)}
+          <span class="pip {i < now.manos_left ? 'on' : ''}"></span>
+        {/each}
       </span>
-    </div>
+      <!-- on the phone's one line the dots say it: the words are in what hangs from it -->
+      <span class={compact ? "sr-only" : "whitespace-nowrap text-amber-100/80"}
+        >{manosText(party)}</span
+      >
+    </span>
   {/if}
-  <!-- the deck, on a row of its own (five markers and the title don't fit in one): revealed
-       markers, then the slots still face down -->
-  <div class="flex flex-wrap items-center gap-1" aria-label={t("party.title")}>
-    <!-- by position: two modifiers revealed by the same mano share `at` -->
-    {#each party.revealed as r, i (i)}
-      <span title={tip(r.id)} data-testid="party-revealed">
-        <PartyMarker id={r.id} size={compact ? 22 : 26} />
+{/snippet}
+
+{#snippet whyButton()}
+  <button
+    type="button"
+    class="why shrink-0 rounded-full border border-amber-200/50 font-bold text-amber-100/90 hover:bg-white/15 aria-expanded:bg-amber-200 aria-expanded:text-amber-950"
+    aria-label={t("party.why")}
+    aria-expanded={whyOpen}
+    title={compact || whyOpen ? undefined : why}
+    data-testid="party-why"
+    onclick={() => {
+      whyOpen = !whyOpen;
+      detailsOpen = false;
+    }}>?</button
+  >
+{/snippet}
+
+{#snippet whyLine()}
+  <p
+    class="rounded-lg bg-black/35 px-2 py-1.5 text-xs text-amber-100/90"
+    data-testid="party-why-text"
+  >
+    {why}
+  </p>
+{/snippet}
+
+{#snippet status()}
+  {#each lines as line (line.team)}
+    <p class="flex items-start gap-1.5 text-xs text-amber-100/80" data-testid="party-status">
+      {#if now?.team === null}
+        <span
+          class="mt-1 size-2 shrink-0 rounded-full {line.team ? 'bg-rose-400' : 'bg-indigo-400'}"
+        ></span>
+        <span>{view.team_names[line.team]}: {line.text}</span>
+      {:else}
+        <span>{line.text}</span>
+      {/if}
+    </p>
+  {/each}
+{/snippet}
+
+{#snippet useButtons()}
+  {#if now && usable}
+    <button
+      type="button"
+      class="power rounded-lg bg-amber-400 px-3 py-1.5 text-sm font-black text-amber-950 transition"
+      style="--c: {colourOf(powerOf(now.id))}"
+      aria-label="{t('party.use')}: {modName(now.id)}"
+      data-testid="power-{now.id}"
+      onclick={() => start(now.id)}>{t("party.use")}</button
+    >
+  {/if}
+  {#if powers.has("desafiar")}
+    <button
+      type="button"
+      class="power rounded-lg bg-rose-500 px-3 py-1.5 text-sm font-black text-white transition"
+      style="--c: #f43f5e"
+      title={modText("desafiar")}
+      data-testid="power-desafiar"
+      onclick={() => start("desafiar")}>{modName("desafiar")}</button
+    >
+  {/if}
+{/snippet}
+
+<!-- the deck: the ones already over, dim, then the slots still face down -->
+{#snippet deck()}
+  <div class="flex flex-wrap items-center gap-1" data-testid="party-deck">
+    {#if past.length}
+      <span class="mr-0.5 text-[calc(var(--u)*0.65)] text-amber-100/60">{t("party.past")}</span>
+    {/if}
+    {#each past as r, i (i)}
+      <span title="{modName(r.id)}\n{modText(r.id)}" data-testid="party-past">
+        <PartyMarker id={r.id} size={20} dim />
       </span>
     {/each}
     {#each Array(hiddenSlots) as _, i (i)}
-      <span
-        title={party.next_at !== null
-          ? t("party.hidden", { n: Math.round(party.next_at + step * i) })
-          : undefined}
-      >
-        <PartyMarker id={null} size={compact ? 18 : 22} dim />
-      </span>
+      <PartyMarker id={null} size={18} dim />
     {/each}
   </div>
+  <p class="text-[calc(var(--u)*0.7)] text-amber-100/70" data-testid="party-next">{nextText}</p>
+{/snippet}
 
-  <!-- what changes the table now: the stage, permanents, this mano's effects -->
-  {#if active.length}
-    <div class="flex flex-wrap items-center gap-1.5">
-      {#each active as m, i (i)}
-        <span
-          class="flex items-center gap-1 rounded-full bg-black/30 py-0.5 pr-2 pl-0.5 text-[0.7rem]"
-          title={tip(m.id)}
-          style="color: {colourOf(powerOf(m.id))}"
-        >
-          <PartyMarker id={m.id} size={20} />
-          {#if !compact}<span class="font-semibold">{modName(m.id)}</span>{/if}
-          {#if m.manos_left !== null}
-            <!-- the phone's strip has room for the number alone, as at the other games' tables -->
-            {@const left =
-              m.manos_left <= 1 ? t("party.lastMano") : t("party.manosLeft", { n: m.manos_left })}
-            {#if compact}
-              <span class="font-bold text-amber-200 tabular-nums" aria-hidden="true"
-                >{m.manos_left}</span
-              >
-              <span class="sr-only">{left}</span>
-            {:else}
-              <span class="text-amber-100/60">{left}</span>
-            {/if}
-          {/if}
-        </span>
-      {/each}
-    </div>
-  {/if}
-
-  <!-- the team's powers: a marker each, lit when it can be used now -->
-  {#if mine.length || powers.has("desafiar")}
-    <div class="flex flex-wrap items-center gap-1.5" data-testid="party-charges">
-      {#if !compact}<span class="w-full text-[0.65rem] text-amber-100/60">{t("party.charges")}</span
-        >{/if}
-      {#each mine as id, i (i)}
-        {@const usable = powers.has(id)}
-        <button
-          type="button"
-          class="power rounded-full transition {usable ? 'usable' : ''}"
-          style="--c: {colourOf(powerOf(id))}"
-          disabled={!usable}
-          title={tip(id)}
-          aria-label="{t('party.use')}: {modName(id)}"
-          data-testid="power-{id}"
-          onclick={() => start(id)}
-        >
-          <PartyMarker {id} size={compact ? 28 : 34} dim={!usable} />
-        </button>
-      {/each}
-      {#if powers.has("desafiar")}
-        <button
-          type="button"
-          class="power usable flex items-center gap-1 rounded-full bg-rose-500/20 py-0.5 pr-2 pl-0.5 text-xs font-bold text-rose-200"
-          style="--c: #f43f5e"
-          title={tip("desafiar")}
-          data-testid="power-desafiar"
-          onclick={() => start("desafiar")}
-        >
-          <PartyMarker id="desafiar" size={compact ? 24 : 28} />
-          {modName("desafiar")}
-        </button>
-      {/if}
-    </div>
-  {/if}
-
-  {#if theirs.length && !compact}
-    <div class="flex flex-wrap items-center gap-1">
-      <span class="w-full text-[0.65rem] text-amber-100/60">{t("party.rivalCharges")}</span>
-      {#each theirs as id, i (i)}
-        <span title={tip(id)}><PartyMarker {id} size={20} /></span>
-      {/each}
-    </div>
-  {/if}
-
-  {#if falsas}
-    <p
-      class="flex items-center gap-1 text-[0.7rem] text-amber-100/80"
-      title={t("party.falsas", { n: falsas })}
-      data-testid="party-falsas"
-    >
-      <PartyMarker id="carta_falsa" size={18} />
-      {compact ? `×${falsas}` : t("party.falsas", { n: falsas })}
-    </p>
-  {/if}
-
+{#snippet shownCards()}
   <!-- what only this seat was shown (Espía), and the cards everyone sees (Boca arriba) -->
   {#if party.peeks.length || Object.keys(party.face_up).length}
     <div class="flex flex-wrap gap-2 text-[0.65rem] text-amber-100/70">
@@ -239,6 +241,98 @@
       {/each}
     </div>
   {/if}
+{/snippet}
+
+<div
+  class="party pointer-events-auto relative flex flex-col text-amber-50 {compact
+    ? 'w-full max-w-md gap-1 rounded-xl px-2 py-1'
+    : 'roomy w-full gap-2 rounded-2xl p-2.5'} border border-amber-200/20 bg-[#1c1209]/80 shadow-xl backdrop-blur"
+  data-testid="party-hud"
+>
+  {#if compact}
+    <!-- one line that is always there: what is in play, whose it is and for how long -->
+    <div class="flex min-h-9 items-center gap-2">
+      <button
+        type="button"
+        class="flex min-w-0 flex-1 items-center gap-2 text-left"
+        aria-expanded={detailsOpen}
+        data-testid="party-details"
+        onclick={() => {
+          detailsOpen = !detailsOpen;
+          whyOpen = false;
+        }}
+      >
+        {#if now}
+          <PartyMarker id={now.id} size={30} />
+          <span class="flex min-w-0 flex-col leading-tight">
+            <span class="truncate text-sm font-black" data-testid="party-now"
+              >{modName(now.id)}</span
+            >
+            <span class="flex min-w-0 items-center gap-2 text-[0.7rem]">
+              {@render ownerLine()}
+              {@render manos()}
+            </span>
+          </span>
+        {:else}
+          <PartyMarker id={null} size={26} dim />
+          <span class="flex min-w-0 flex-col leading-tight">
+            <span class="text-xs font-bold">{t("party.none")}</span>
+            <span class="truncate text-[0.7rem] text-amber-100/70">{nextText}</span>
+          </span>
+        {/if}
+      </button>
+      {#if now}{@render whyButton()}{/if}
+      {@render useButtons()}
+    </div>
+    {#if detailsOpen || (whyOpen && now)}
+      <div
+        class="absolute inset-x-0 top-full z-40 mt-1 flex flex-col gap-1.5 rounded-xl border border-amber-200/25 bg-[#1c1209]/95 p-3 shadow-xl"
+        data-testid="party-more"
+      >
+        {#if whyOpen}
+          <p class="text-xs text-amber-100/90" data-testid="party-why-text">{why}</p>
+        {:else}
+          {#if now}
+            <p class="text-sm">{modText(now.id)}</p>
+            <p class="text-xs font-bold text-amber-200">{manosText(party)}</p>
+            {@render status()}
+          {/if}
+          {@render deck()}
+        {/if}
+      </div>
+    {/if}
+  {:else}
+    <span class="text-[calc(var(--u)*0.65)] font-black tracking-wider text-amber-200/80 uppercase"
+      >{t("party.title")}</span
+    >
+    {#if now}
+      <div class="flex items-start gap-2">
+        <PartyMarker id={now.id} size={40} />
+        <div class="flex min-w-0 flex-1 flex-col gap-0.5 text-xs">
+          <span class="flex items-center justify-between gap-1.5">
+            <span class="min-w-0 text-base leading-tight font-black" data-testid="party-now"
+              >{modName(now.id)}</span
+            >
+            {@render whyButton()}
+          </span>
+          {@render ownerLine()}
+          {@render manos()}
+        </div>
+      </div>
+      {#if whyOpen}{@render whyLine()}{/if}
+      <p class="text-xs leading-snug text-amber-50/95">{modText(now.id)}</p>
+      {@render status()}
+      {#if usable || powers.has("desafiar")}
+        <div class="flex flex-wrap gap-2">{@render useButtons()}</div>
+      {/if}
+    {:else}
+      <p class="text-sm font-bold text-amber-100/85">{t("party.none")}</p>
+    {/if}
+    {@render shownCards()}
+    <div class="flex flex-col gap-1 border-t border-amber-200/15 pt-2">{@render deck()}</div>
+  {/if}
+
+  {#if compact}{@render shownCards()}{/if}
 
   {#if party.flor}
     <p class="text-xs font-bold text-emerald-200" data-testid="party-flor">
@@ -391,12 +485,45 @@
 {/if}
 
 <style>
-  .power.usable {
+  .party {
+    --u: 1rem;
+  }
+  /* On a computer it grows with the scoreboard over it (Scoreboard's .plaque says how). */
+  .party.roomy {
+    --u: var(--score-unit, 1rem);
+    --spacing: calc(var(--u) * 0.25);
+    --text-xs: calc(var(--u) * 0.75);
+    --text-sm: calc(var(--u) * 0.875);
+    --text-base: var(--u);
+  }
+  .pip {
+    width: calc(var(--u) * 0.5);
+    height: calc(var(--u) * 0.5);
+    border-radius: 9999px;
+    border: 1px solid rgb(253 230 138 / 0.6);
+  }
+  .pip.on {
+    background: #fcd34d;
+  }
+  .why {
+    width: calc(var(--u) * 1.15);
+    height: calc(var(--u) * 1.15);
+    font-size: calc(var(--u) * 0.7);
+    line-height: 1;
+    position: relative;
+  }
+  /* A finger's target around the small icon. */
+  .why::after {
+    content: "";
+    position: absolute;
+    inset: -0.65rem;
+  }
+  .power {
     box-shadow: 0 0 10px 1px var(--c);
     animation: pulse 2.4s ease-in-out infinite;
   }
-  .power.usable:hover,
-  .power.usable:focus-visible {
+  .power:hover,
+  .power:focus-visible {
     transform: translateY(-2px) scale(1.06);
   }
   .dialog {
@@ -418,7 +545,7 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .power.usable {
+    .power {
       animation: none;
     }
   }

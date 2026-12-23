@@ -136,9 +136,9 @@ curl -s -X POST $API/games -H 'content-type: application/json' -d '{
 }'
 ```
 
-`intensity` is `suave`, `normal` (default) or `caos`; `modifiers` limits the draw to some ids; `seed` draws the same run again. `GET /api/games/party/modifiers` lists the catalogue (id, scope, kind, grant, power, rarity).
+`intensity` is `suave`, `normal` (default) or `caos`; `modifiers` limits the draw to some ids; `seed` draws the same run again. `GET /api/games/party/modifiers` lists the catalogue (id, scope, kind, grant, power, rarity, how many `manos` it lasts).
 
-The view's `party` has the number of `slots`, the `revealed` modifiers (with the `team` that received each, or null for the table), `next_at` (the combined score of the next reveal), each team's unused `charges`, the active `stage`, `permanents`, the `effects` powers left on this mano, `face_up` cards (Boca arriba) and, for the viewer only, `peeks` (Espía). A charge is used like any move, from `actions`, on your own turn while nothing waits for an answer, once a ronda:
+The view's `party` has the number of `slots`, the `revealed` modifiers (with the `team` that received each, or null for the table, and why: the `score` at the sorteo and the `odds` that team had, null without a sorteo), `next_at` (the combined score of the next reveal; already reached, it waits for the one in play to end), `in_play` (one at a time, null for none: `id`, `kind`, the `team` that has it or null for the table or one each, `manos` it lasts, `manos_left` counting the one on the table, `passive`), each team's unused `charges`, the `effects` powers left on this mano, `face_up` cards (Boca arriba) and, for the viewer only, `peeks` (Espía). A charge is used like any move, from `actions`, on your own turn while nothing waits for an answer, once a ronda:
 
 ```jsonc
 {"kind": "usar_poder", "power": "robo", "card": {"number": 4, "suit": "copa"}, "target": 1}
@@ -149,7 +149,7 @@ The view's `party` has the number of `slots`, the `revealed` modifiers (with the
 {"kind": "usar_poder", "power": "desafiar", "target": 1}
 ```
 
-Some powers wait for another player's answer: the view's `party.reaction` (`seat`, `power`) names who answers, that seat is `to_act`, and its only `actions` are the reaction's: `{"kind": "usar_poder", "power": "escudo"}`, `"rebobinar"`, a card to give (`pase_entre_socios`, `pasala`), or `"pasar"`. The view also has `flor` (the flor scored at the deal), `challenges` (each `desafiar`: who, at whom, caught or not, the points) and `falsas` (how many cartas falsas each team holds, never which).
+Some powers wait for another player's answer: the view's `party.reaction` (`seat`, `power`) names who answers, that seat is `to_act`, and its only `actions` are the reaction's: `{"kind": "usar_poder", "power": "rebobinar"}`, a card to give (`pase_entre_socios`, `pasala`), or `"pasar"`. The view also has `flor` (the flor scored at the deal), `challenges` (each `desafiar`: who, at whom, caught or not, the points) and `falsas` (how many cartas falsas each team holds, never which).
 
 Cards carry what a power did to them, for the viewer: `effect` (`robo`, `cambio`, `comodin`, `barajar`, `espia`, `ancho`, `oculta`, `falsa`, `desenmascarada`, `pase`, `pasala`, `boca_arriba`) and, on your own carta falsa, `shown_as` (the face the table sees). A carta oculta on the table is `{"number": 0, "suit": "", "effect": "oculta"}` for everyone but its owner until its ronda closes.
 

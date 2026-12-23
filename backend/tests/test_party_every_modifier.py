@@ -43,7 +43,8 @@ def configs(mod_id: str) -> list[tuple[str, str]]:
     ]
 
 
-CASES = [(m, fmt, mode) for m in sorted(REGISTRY) for fmt, mode in configs(m)]
+DRAWN = sorted(cls.id for cls in run.catalogue())
+CASES = [(m, fmt, mode) for m in DRAWN for fmt, mode in configs(m)]
 
 
 def key(c: dict) -> tuple[int, str]:
@@ -62,8 +63,14 @@ def check(view: dict, mods: list[str], last: dict | None) -> None:
     assert party["slots"] == len(mods)
     ids = [r["id"] for r in party["revealed"]]
     assert len(ids) == len(set(ids)) and set(ids) <= set(mods), ids
-    for team in party["charges"]:
-        assert set(team) <= set(mods)
+    # One in play at a time, the last one revealed, with the powers it gave and nothing else.
+    now = party["in_play"]
+    held = {m for team in party["charges"] for m in team}
+    if now is None:
+        assert not held
+    else:
+        assert now["id"] == ids[-1] and 1 <= now["manos_left"] <= now["manos"]
+        assert held <= {now["id"]}
     # Cards: no real card twice in the viewer's hand, nor in one seat's stack, nor on the table
     # unless a fake face is in play (a carta falsa fuerte may wear a card dealt to someone else).
     mine = [key(c) for c in view["my_cards"]]
@@ -90,8 +97,7 @@ def check(view: dict, mods: list[str], last: dict | None) -> None:
 PARTY_FIELDS = (
     "revealed",
     "charges",
-    "stage",
-    "permanents",
+    "in_play",
     "effects",
     "uses",
     "face_up",
@@ -170,10 +176,6 @@ def _deal_at_once(monkeypatch):
     monkeypatch.setattr(local, "now_ms", lambda: 10**15)
 
 
-# Charges that only act against another power: drawn with one, so there is something to stop.
-PARTNER = {"escudo": "robo"}
-
-
 @pytest.mark.parametrize(("mod_id", "fmt", "mode"), CASES)
 def test_a_partido_with_the_modifier_holds_up(mod_id, fmt, mode):
     out = play([mod_id], fmt, mode, seed=sum(map(ord, mod_id + fmt + mode)))
@@ -182,17 +184,16 @@ def test_a_partido_with_the_modifier_holds_up(mod_id, fmt, mode):
         assert [r["id"] for r in view["party"]["revealed"]] == [mod_id]
 
 
-@pytest.mark.parametrize("mod_id", sorted(m for m in REGISTRY if REGISTRY[m].kind == Kind.CARGA))
+@pytest.mark.parametrize("mod_id", [m for m in DRAWN if REGISTRY[m].kind == Kind.CARGA])
 def test_every_charge_gets_spent(mod_id):
     """A charge nobody can ever spend is broken: within a few partidos someone spends it
     (a passive one, like Seguro de truco, when the engine applies it)."""
-    mods = [mod_id] + ([PARTNER[mod_id]] if mod_id in PARTNER else [])
     for fmt, mode in configs(mod_id):
-        for seed in range(3):
-            if play(mods, fmt, mode, seed)["spent"]:
+        for seed in range(6):
+            if play([mod_id], fmt, mode, seed)["spent"]:
                 return
     raise AssertionError(f"nobody ever spent {mod_id}")
 
 
 def test_every_modifier_can_be_drawn_somewhere():
-    assert all(configs(m) for m in REGISTRY)
+    assert all(configs(m) for m in DRAWN)

@@ -118,8 +118,8 @@ Rules:
   `overflow-y-auto`), like the rail's scoreboard.
 - **A panel takes its place's width, and what hangs from a button stays in the window.**
   A part of the rail is `w-full`, never a width of its own (the rail's changes with the
-  window), and it is checked with everything it can hold: Modo Fiesta's with five revealed
-  modifiers, powers for both sides and cards shown. A panel that hangs from a control that can
+  window), and it is checked with everything it can hold: Modo Fiesta's with a power for
+  each team, its why open and cards shown. A panel that hangs from a control that can
   sit near an edge moves in when it would leave the window (`TablePartyStrip`). A part that
   scrolls centres its content with `justify-center-safe`: a plain centre cuts off its top.
 - **The scoreboard takes the floor beside the felt.** It is as wide as the floor there lets it
