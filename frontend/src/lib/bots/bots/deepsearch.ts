@@ -26,7 +26,8 @@ export function evenChance(mine: number, theirs: number, target: number): number
 }
 
 /** Two cards of the same rank are one move to the net. */
-const sameMove = (a: number, b: number) => a === b || (isPlay(a) && isPlay(b) && RANK[a] === RANK[b]);
+const sameMove = (a: number, b: number) =>
+  a === b || (isPlay(a) && isPlay(b) && RANK[a] === RANK[b]);
 
 export class DeepSearchBot implements Bot {
   readonly name = "deepsearch";

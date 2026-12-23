@@ -463,7 +463,12 @@ export class DeepHand {
         const o = observe(e, e.toAct, this.branchObs);
         e.apply(e.toAct === me ? this.me.act(o) : rival.act(o, this.branchRng));
       }
-      out[a] = chance(W, d.scores[me] + e.points[me], d.scores[1 - me] + e.points[1 - me], d.mano !== me);
+      out[a] = chance(
+        W,
+        d.scores[me] + e.points[me],
+        d.scores[1 - me] + e.points[1 - me],
+        d.mano !== me,
+      );
       mean += out[a];
       n++;
     }

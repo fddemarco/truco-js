@@ -1,13 +1,23 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { DeepBot, DeepNet, MOVES, type HistoryKind, type Sparse } from "../bots/deep.ts";
+import "../bots/deepsearch.ts";
 import { build, Observation, observe } from "../bots/index.ts";
 import type { RlBot } from "../bots/rl.ts";
 import { SmartBot } from "../bots/smart.ts";
 import { Partido } from "../sim/partido.ts";
 import { Rng } from "../sim/rng.ts";
 import { resolve } from "./catalog.ts";
-import { DEFAULTS, episodeGradient, teacherPolicy, type Episode, type LossOptions } from "./deep.ts";
+import {
+  DeepHand,
+  DEFAULTS,
+  episodeGradient,
+  teacherPolicy,
+  type Collected,
+  type Episode,
+  type LossOptions,
+  type LossStats,
+} from "./deep.ts";
 
 /** Real positions of one partido, with made-up worths. */
 function episode(net: DeepNet, rng: Rng): Episode {
@@ -43,9 +53,7 @@ function loss(net: DeepNet, e: Episode, o: LossOptions, scale: number): number {
   let state = contexts[0];
   for (const t of e.tokens) {
     state = net.step(state, t).after as Float32Array<ArrayBuffer>;
-    contexts.push(
-      DeepNet.readable(net.shape, state, contexts.length) as Float32Array<ArrayBuffer>,
-    );
+    contexts.push(DeepNet.readable(net.shape, state, contexts.length) as Float32Array<ArrayBuffer>);
   }
   const p = new Float32Array(MOVES);
   let sum = 0;
@@ -56,7 +64,8 @@ function loss(net: DeepNet, e: Episode, o: LossOptions, scale: number): number {
       if (o.learn === "value") sum += 0.5 * (net.logits[a] - s.gain![a] / scale) ** 2;
       else {
         const lp = Math.log(p[a]);
-        sum += p[a] * (-s.gain![a] / scale + o.entropy * lp + o.proximal * (lp - Math.log(s.was![a])));
+        sum +=
+          p[a] * (-s.gain![a] / scale + o.entropy * lp + o.proximal * (lp - Math.log(s.was![a])));
       }
     }
   }
@@ -135,5 +144,64 @@ describe("the teacher's policy", () => {
       p.close();
     }
     expect(seen).toBeGreaterThan(10);
+  });
+});
+
+describe("a training thread", () => {
+  it.each(["policy", "value"] as const)("plays, prices every move and learns (%s)", (learn) => {
+    const shape = { hidden: 8, history: "gru" as const };
+    const net = new DeepNet(shape).init(new Rng(1));
+    const share = () => new SharedArrayBuffer(net.w.length * 4);
+    const [w, avg, g] = [share(), share(), share()];
+    new Float32Array(w).set(net.w);
+    new Float32Array(avg).set(net.w);
+    const pool = [{ family: "scorekeeper", name: "scorekeeper" }];
+    const hand = new DeepHand();
+    hand.handle({ do: "start", o: { ...DEFAULTS, shape, pool, learn }, w, avg, g, hand: 0 });
+    // A chance of the partido that grows with the lead is all this needs.
+    const W = new Float64Array(31 * 31 * 2);
+    for (let a = 0; a < 31; a++)
+      for (let b = 0; b < 31; b++)
+        W.fill(0.5 + (a - b) / 60, (a * 31 + b) * 2, (a * 31 + b) * 2 + 2);
+    hand.handle({ do: "rivals", W, poolW: [W] });
+    const got = hand.handle({ do: "collect", partidos: 6, wins: [0.5] }) as Collected;
+    expect(got.steps).toBeGreaterThan(20);
+    expect(got.squares).toBeGreaterThan(0);
+    const all = [0, 1].map(
+      (part) => hand.handle({ do: "gradient", part, parts: 2, scale: 0.1, epoch: 0 }) as LossStats,
+    );
+    expect(all[0].steps + all[1].steps).toBe(got.steps);
+    expect(new Float32Array(g).some((v) => v !== 0)).toBe(true);
+    expect(new Float32Array(g).every(Number.isFinite)).toBe(true);
+  });
+});
+
+describe("the search on top of a deep net", () => {
+  it("plays legal moves, and with eta 0 is the net alone", () => {
+    const shape = { hidden: 8, history: "stats" as const };
+    const weights = new DeepNet(shape).init(new Rng(2)).toString();
+    const params = { ...shape, weights };
+    const alone = build({ family: "deep", params });
+    const still = build({ family: "deepsearch", params: { ...params, eta: 0 } });
+    const search = build({ family: "deepsearch", params: { ...params, samples: 4 } });
+    const obs = new Observation();
+    const rng = new Rng(4);
+    const p = new Partido(30, 0);
+    while (!p.finished) {
+      const d = p.deal(rng);
+      while (!d.finished) {
+        observe(d, d.toAct, obs);
+        if (d.toAct === 0) {
+          const a = alone.act(obs, rng);
+          expect(still.act(obs, rng)).toBe(a);
+          d.apply(a);
+          continue;
+        }
+        const a = search.act(obs, rng);
+        expect(obs.isLegal(a)).toBe(true);
+        d.apply(a);
+      }
+      p.close();
+    }
   });
 });

@@ -16,11 +16,11 @@ pnpm lab rl --init rl-improve-0097 --iterations 12 --updates 150 --batch 400 --p
 
 Gate: champion; eval: 2,000 duplicate partido pairs per opponent, seed 7, over random, prolijo, envidioso, cauteloso, mentiroso, ahorrativo, caller, sheriff, maniac, scorekeeper, mirror, trampero, shover, camaleon, derecho, calentador, remador, codicioso, zorro, faltero, rl-faltero-clutch, rl-derecho-2-clutch, rl-maniac2-mem, rl-partido-nomem, odds2-pool-1.
 
-| Iteration | Manos trained | Mean return | Entropy | Won over the pool | vs gate (paired) | Snapshot |
-| --- | --- | --- | --- | --- | --- | --- |
-| 4 | 3,347,057 | 0.414 | 0.20 | 83.7% | +3.4% +/- 0.3 | yes (league 1) |
-| 8 | 6,769,330 | 0.429 | 0.20 | 84.6% | +4.3% +/- 0.3 | yes (league 2) |
-| 12 | 10,230,655 | 0.451 | 0.19 | 85.1% | +4.8% +/- 0.3 | yes (league 3) |
+| Iteration | Manos trained | Mean return | Entropy | Won over the pool | vs gate (paired) | Snapshot       |
+| --------- | ------------- | ----------- | ------- | ----------------- | ---------------- | -------------- |
+| 4         | 3,347,057     | 0.414       | 0.20    | 83.7%             | +3.4% +/- 0.3    | yes (league 1) |
+| 8         | 6,769,330     | 0.429       | 0.20    | 84.6%             | +4.3% +/- 0.3    | yes (league 2) |
+| 12        | 10,230,655    | 0.451       | 0.19    | 85.1%             | +4.8% +/- 0.3    | yes (league 3) |
 
 ## Verdict
 
