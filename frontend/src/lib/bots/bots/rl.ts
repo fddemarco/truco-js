@@ -317,8 +317,9 @@ export class RlBot implements Bot {
   readonly greedy: boolean;
   private readonly cards = new SmartBot({ lead1: "low", lead2: "low" });
   private readonly x = new Float32Array(FEATURES + MEMORY + RECENT);
-  private readonly mask = new Uint8Array(MACROS);
-  private readonly p = new Float32Array(MACROS);
+  /** The last decision: its legal macros and the policy over them. */
+  readonly mask = new Uint8Array(MACROS);
+  readonly p = new Float32Array(MACROS);
   /** The rival memory, when the net takes it (its inputs say so). */
   readonly memory: Memory | null;
   /** `clutch`: never answer no quiero, nor go to the mazo, when that alone hands the rival

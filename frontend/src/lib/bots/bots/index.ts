@@ -10,6 +10,7 @@ import "./locks.ts";
 import "./sparring.ts";
 import "./trap.ts";
 import "./caracter.ts";
+import "./deep.ts";
 
 export { build, families, type Bot, type BotSpec, type Params } from "./bot.ts";
 export { Observation, observe } from "./obs.ts";
