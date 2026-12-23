@@ -23,18 +23,16 @@ const HOMECOMING: Position = {
   theirs: side({ 5: 3, 4: 4, 3: 4, 2: 2 }),
 };
 const WINS = [
-  { loser: side({ 5: 3, 2: 4 }), es: "Si el rival ya sacó alguna", en: "The rival took some off" },
+  { loser: side({ 5: 3, 2: 4 }), name: "Simple" },
   {
     loser: side({ 8: 3, 5: 5, 3: 7 }),
-    es: "Gammon: no sacó ninguna",
-    en: "Gammon: they took none off",
+    name: "Gammon",
   },
   {
     loser: side({ 22: 1, 5: 7, 3: 7 }),
-    es: "Backgammon: y tiene una en tu casa o en la barra",
-    en: "Backgammon: and one is in your home or on the bar",
+    name: "Backgammon",
   },
-].map(({ loser, es, en }) => ({ label: l(es, en), value: worthOf(loser) }));
+].map(({ loser, name }) => ({ label: l(name, name), value: worthOf(loser) }));
 
 export const BACKGAMMON_GUIDE: Guide = {
   controls: [
@@ -147,8 +145,8 @@ export const BACKGAMMON_GUIDE: Guide = {
     {
       title: l("Cuánto vale ganar", "What a win is worth"),
       body: l(
-        "Una partida vale un punto, y más si el rival quedó muy atrás. El partido lo gana el primero que llega a los puntos elegidos.",
-        "A game is worth one point, and more if the rival was left far behind. The first to the points you chose wins the match.",
+        "Lo común es ganar un punto. Si el rival no llegó a sacar **ninguna** ficha es un **gammon** y vale el doble. Si además le quedó una en tu casa o en la barra es un **backgammon** y vale el triple. El partido lo gana el primero que llega a los puntos elegidos.",
+        "A win is usually worth one point. If the rival didn't take **any** checker off, it is a **gammon** and counts double. If they also have one left in your home or on the bar, it is a **backgammon** and counts triple. The first to the points you chose wins the match.",
       ),
       lines: WINS,
     },

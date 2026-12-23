@@ -271,7 +271,9 @@
   });
   // The board waits for the dice: what they allow is shown once they lie still.
   $effect(() => {
-    if (show && !shaking && !rolling && (!thrown || thrown === landed)) show.set(drawn);
+    if (!show || shaking || rolling || (thrown && thrown !== landed)) return;
+    const [stage, now] = [show, drawn];
+    untrack(() => stage.set(now));
   });
 
   const asks: BoardAsks = {

@@ -223,7 +223,7 @@ class BoardScene extends Table3D implements BoardShow {
   private readonly checkers: [Checker[], Checker[]];
   /** Which checkers are on each point of each side, from the bottom up. */
   private readonly stacks: Checker[][][] = [[], []];
-  private readonly light = standard({ color: "#f3e3bf", roughness: 0.34 });
+  private readonly light = standard({ color: "#e2cd9c", roughness: 0.4 });
   private readonly dark = standard({ color: "#3a1c12", roughness: 0.3 });
   private readonly starts: THREE.Group[];
   private readonly ends: THREE.Group[];

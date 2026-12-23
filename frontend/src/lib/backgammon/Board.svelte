@@ -246,12 +246,11 @@
     stroke-width: 0.14;
   }
   .end {
-    fill: rgb(252 211 77 / 0.22);
+    fill: rgb(252 211 77 / 0.38);
   }
   .landing {
-    fill: rgb(252 211 77 / 0.45);
-    stroke: #fcd34d;
-    stroke-width: 0.06;
-    stroke-dasharray: 0.18 0.12;
+    fill: rgb(255 178 28 / 0.8);
+    stroke: #fff3c4;
+    stroke-width: 0.08;
   }
 </style>
