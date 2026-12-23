@@ -781,11 +781,8 @@ export const es = {
   "party.event.missed": "{who} desafía a {target}: no era falsa (+{n} para el rival)",
   "party.event.trucha": "La carta de {who} era trucha: {card}",
   "party.event.oculta": "Se da vuelta la carta oculta de {who}: {card}",
-  "hub.title": "¡Falta uno!",
-  /** The same words, cut in two lines for the matches (lib/hub/matches.ts has their letters). */
-  "hub.titleLines": "¡Falta\nuno!",
   "hub.intro":
-    "Sos vos. Hay {n} juegos sobre la mesa, para jugar con amigos, contra bots o sin testigos. Cada caja trae tantos fósforos como jugadores entran.",
+    "Hay {n} juegos sobre la mesa, para jugar con amigos, contra bots o sin testigos. Cada caja trae tantos fósforos como jugadores entran.",
   "hub.group.cartas": "Cartas sobre la mesa",
   "hub.group.mesa": "Dados, fichas y barcos",
   "hub.group.solitarios": "Mientras llega el resto",

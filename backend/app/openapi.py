@@ -7,7 +7,7 @@ REDOC_URL = "/api/redoc"
 OPENAPI_URL = "/api/openapi.json"
 
 DESCRIPTION = """
-The API behind the Truco webapp. The game follows the
+The API behind Ignitro, a bar table of games. Truco, the first of them, follows the
 [Se Pica TSA reglamento](https://github.com/fddemarco/truco-js/blob/main/docs/reglamento-truco-sepica.md);
 rule numbers like (11.4) point into it. The full guide, with curl walkthroughs, is
 [docs/api.md](https://github.com/fddemarco/truco-js/blob/main/docs/api.md).

@@ -16,7 +16,6 @@ export const COMODINES = [
   artUrl("/cards/comodin-1.webp"),
   artUrl("/cards/comodin-2.webp"),
 ] as const;
-export const LOGO = "/logo.svg";
 
 const PLURAL: Record<Suit, string> = {
   espada: "espadas",

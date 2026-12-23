@@ -1,5 +1,6 @@
 <script lang="ts">
   import "@fontsource/ranchers/latin-400.css";
+  import { APP_NAME } from "$lib/app";
   import { GAMES, gamesIn, GROUPS, type GameEntry } from "$lib/games";
   import BarTable from "$lib/hub/BarTable.svelte";
   import Matchbook from "$lib/hub/Matchbook.svelte";
@@ -15,41 +16,31 @@
   import InstallCard from "./InstallCard.svelte";
 
   // The app's home (/): a bar's table with a matchbox per game, since truco is scored with
-  // matches, and the title laid out with them: "¡Falta uno!", what a table shouts when it is a
-  // player short. By day the sun comes through the window; by night the matches of the title are
-  // lit and give the table its light. Truco's box is the big one. A game still being built shows
-  // shut, as coming soon. Each game's own home (/truco...) has its play, learn and rules.
+  // matches, and the app's name laid out with them. By day the sun comes through the window; by
+  // night the matches of the title are lit and give the table its light. Truco is one of the games, the
+  // first: its box is a matchbook, taller than the others. A game still being built shows shut,
+  // as coming soon. Each game's own home (/truco...) has its play, learn and rules.
 
-  const [first, ...others] = GAMES;
-  const groups = GROUPS.map((g) => ({
-    ...g,
-    games: gamesIn(g.id).filter((game) => others.includes(game)),
-  })).filter((g) => g.games.length > 0);
+  const groups = GROUPS.map((g) => ({ ...g, games: gamesIn(g.id) })).filter(
+    (g) => g.games.length > 0,
+  );
 
   // Why a table sent the player here, if it did. On a first visit the welcome dialog goes first.
   let notice = $state(takeNotice());
 </script>
 
-{#snippet entry(game: GameEntry, big: boolean)}
-  {#if PAINTED[game.id]?.shape === "book"}<Matchbook {game} {big} />{:else}<Matchbox {game} />{/if}
+{#snippet entry(game: GameEntry)}
+  <div class="picture">
+    {#if PAINTED[game.id]?.shape === "book"}<Matchbook {game} />{:else}<Matchbox {game} />{/if}
+  </div>
   <div class="caption">
     <!-- The name is lettered on the box: here it is for whoever can't see it. -->
     <h3 class="sr-only">{game.name}</h3>
-    <p class={big ? "text-base sm:text-lg" : "text-[13px] leading-snug sm:text-sm"}>
-      {t(game.hint)}
-    </p>
-    <p class="mt-0.5 font-bold {big ? 'text-base' : 'text-[13px] sm:text-sm'}">
+    <p class="text-[13px] leading-snug sm:text-sm">{t(game.hint)}</p>
+    <p class="mt-0.5 text-[13px] font-bold sm:text-sm">
       {playersText(game.players)}{#if !game.href}. {t("menu.soon")}{/if}
     </p>
   </div>
-{/snippet}
-
-{#snippet box(game: GameEntry, big = false)}
-  {#if game.href}
-    <a href={game.href} class="box">{@render entry(game, big)}</a>
-  {:else}
-    <div class="box" aria-disabled="true">{@render entry(game, big)}</div>
-  {/if}
 {/snippet}
 
 <BarTable />
@@ -59,15 +50,14 @@
 
   <HomeHeader />
 
-  <section class="grid items-center gap-x-10 gap-y-6 sm:grid-cols-2 sm:pb-2">
-    <div class="relative z-10">
-      <h1>
-        <span class="sr-only">{t("hub.title")}</span>
-        <MatchLettering text={t("hub.titleLines")} />
-      </h1>
-      <p class="ink mt-3 max-w-md text-base sm:text-lg">{t("hub.intro", { n: GAMES.length })}</p>
-    </div>
-    <div class="first">{@render box(first, true)}</div>
+  <section
+    class="relative z-10 grid items-end gap-x-10 gap-y-4 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]"
+  >
+    <h1>
+      <span class="sr-only">{APP_NAME}</span>
+      <MatchLettering text={APP_NAME} />
+    </h1>
+    <p class="ink max-w-md text-base sm:text-lg">{t("hub.intro", { n: GAMES.length })}</p>
   </section>
 
   <div class="relative z-10 mt-6 empty:hidden"><InstallCard /></div>
@@ -79,7 +69,13 @@
         class="grid grid-cols-2 gap-x-4 gap-y-6 sm:gap-x-7 sm:gap-y-8 md:grid-cols-3 lg:grid-cols-4"
       >
         {#each group.games as game (game.id)}
-          <li>{@render box(game)}</li>
+          <li>
+            {#if game.href}
+              <a href={game.href} class="box">{@render entry(game)}</a>
+            {:else}
+              <div class="box" aria-disabled="true">{@render entry(game)}</div>
+            {/if}
+          </li>
         {/each}
       </ul>
     </section>
@@ -111,11 +107,28 @@
     line-height: 1;
   }
 
+  /* Every picture of a row stands on the same line, with the captions under it: truco's
+     matchbook is taller than a box. */
+  li {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+  .picture {
+    align-self: end;
+  }
+  .picture:has(:global(.book)) {
+    width: 80%;
+  }
+
   /* Over the night's dark: every box is as bright as the first, wherever it is on the table. */
   .box {
     position: relative;
     z-index: 1;
-    display: block;
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
     border-radius: 4px;
     outline-offset: 6px;
   }
@@ -125,21 +138,7 @@
   .caption {
     padding: 0.7rem 8% 0 0.1rem;
   }
-  /* A matchbook is taller than a box: the first one leaves room for the games below. */
-  .first:has(:global(.book)) {
-    width: 100%;
-    max-width: 20rem;
-    justify-self: center;
-  }
-  @media (min-width: 640px) {
-    .first:has(:global(.book)) {
-      max-width: 22rem;
-    }
-  }
   /* Put down by hand, not by a grid. */
-  .first :global(.matchbox) {
-    transform: rotate(1.6deg);
-  }
   li:nth-child(4n + 1) :global(.matchbox) {
     transform: rotate(-1.3deg);
   }
@@ -166,7 +165,7 @@
     opacity: 0;
     transition: opacity 700ms ease-out 250ms;
     background: radial-gradient(
-      56rem 44rem at 68% 14rem,
+      56rem 44rem at 32% 9rem,
       rgb(255 150 50 / 0.16),
       rgb(20 8 12 / 0.12) 45%,
       rgb(14 6 12 / 0.38)

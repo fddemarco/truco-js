@@ -44,8 +44,8 @@ def create_app() -> FastAPI:
     configure_logging(settings)
     state_key()  # a deploy without STATE_KEY fails here, not on its first game
     app = FastAPI(
-        title="Truco",
-        summary="Truco tournament webapp with an RL-powered bot",
+        title="Ignitro",
+        summary="Truco and other table games, with friends or against bots",
         description=DESCRIPTION,
         openapi_tags=TAGS,
         # Under /api: only /api/* reaches the backend (Vercel's rewrite, Vite's dev proxy).

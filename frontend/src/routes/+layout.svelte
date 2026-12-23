@@ -9,7 +9,7 @@
   import WelcomeDialog from "$lib/components/WelcomeDialog.svelte";
   import { installReport } from "$lib/table/debugReport";
   import { installGlobalHandlers, log } from "$lib/log";
-  import { LOGO } from "$lib/cards";
+  import { APP_LOGO, APP_NAME } from "$lib/app";
   import { i18n, t } from "$lib/i18n.svelte";
   import { GAMES, isPlayPath } from "$lib/games";
   import { profile } from "$lib/profile.svelte";
@@ -90,7 +90,7 @@
   });
 </script>
 
-<svelte:head><title>Truco</title></svelte:head>
+<svelte:head><title>{APP_NAME}</title></svelte:head>
 
 {#snippet icon(href: string, label: string, path: string)}
   <a
@@ -125,9 +125,9 @@
   >
     <a href="/" class="shrink-0" aria-label={t("nav.home")}>
       <img
-        src={LOGO}
-        alt="Truco"
-        width="232"
+        src={APP_LOGO}
+        alt={APP_NAME}
+        width="254"
         height="72"
         class="h-9 w-auto rounded-lg bg-[#fffdf8]/90 px-2 py-0.5 shadow"
       />

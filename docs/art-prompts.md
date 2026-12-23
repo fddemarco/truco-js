@@ -249,7 +249,7 @@ The table plays `music-*`, the menus `menu-1..3`, the settings page `settings`
 
 ## Part 5: The hub's matchboxes
 
-One picture per game for the hub (`/`). Truco, the big one, is a whole matchbook; the others are flat labels printed on the drawn box. Until a game's is painted, its box shows the label drawn as SVG in `frontend/src/lib/hub/labels.ts`. A game's name is the same in every language, so it is painted into the picture; a renamed game needs its label painted again.
+One picture per game for the hub (`/`). Truco, the first one, is a whole matchbook; the others are flat labels printed on the drawn box. Until a game's is painted, its box shows the label drawn as SVG in `frontend/src/lib/hub/labels.ts`. A game's name is the same in every language, so it is painted into the picture; a renamed game needs its label painted again.
 
 1. Attach `assets/hub/chinchon.jpg` as the style reference and send the style guide with the game's lines.
 2. Save the picture as `assets/hub/<id>.jpg` (or `.png`).

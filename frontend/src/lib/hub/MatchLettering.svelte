@@ -1,7 +1,7 @@
 <script lang="ts">
   import { spell } from "./matches";
 
-  // The hub's title, laid out with matches on the table. By night they are lit: striking the
+  // Words laid out with matches on the table: the app's name, the hub's title. By night they are lit: striking the
   // light (the night toggle) runs a flame from the first match to the last, and putting it out
   // is quick. Only the drawing: the heading's words are in the page (GamesHub).
   let { text }: { text: string } = $props();

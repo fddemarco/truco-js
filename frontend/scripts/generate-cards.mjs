@@ -6,7 +6,7 @@
 // static/ui/fosforo.svg              matchstick for the tally scoreboard
 // static/ui/bot.svg                  robot badge for bot seats
 // static/ui/stats/<key>.svg          medallions for the end-of-partido facts (app/games/stats.py)
-// static/favicon.svg, static/logo.svg
+// static/favicon.svg, static/ignitro.svg (the app's logo)
 // static/ui/arcade-back-*.svg        the decks' backs in the arcade look (src/lib/look)
 // static/ui/wood-grain.webp          the walnut grain of .table-panel and the table's floor
 // static/ui/smoke.webp               the smoke around a card a power touched (Modo Fiesta)
@@ -17,6 +17,8 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { APP_LOGO, APP_NAME } from "../src/lib/app.ts";
+import { spell } from "../src/lib/hub/matches.ts";
 
 const STATIC = join(dirname(fileURLToPath(import.meta.url)), "..", "static");
 
@@ -133,7 +135,7 @@ function bot() {
 
 function favicon() {
   return svg(
-    "Truco",
+    APP_NAME,
     `<rect x="12" y="2" width="40" height="60" rx="5" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/>
 ${symbol("espada", 32, 32, 0.5)}`,
     { width: 64, height: 64, viewBox: "0 0 64 64" },
@@ -151,7 +153,7 @@ function appIcon({ full }) {
   const back = (rot, suit) =>
     `<g transform="rotate(${rot} 50 78)"><rect x="33" y="22" width="34" height="51" rx="4" fill="${PAPER}" stroke="${INK}" stroke-width="2"/>${symbol(suit, 50, 47.5, 0.4)}</g>`;
   return svg(
-    "Truco",
+    APP_NAME,
     `<defs><radialGradient id="felt" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#2a7a44"/><stop offset="1" stop-color="#12482a"/></radialGradient></defs>
 ${tile}
 <g transform="translate(-1 4)">${back(-14, "basto")}${back(10, "espada")}</g>`,
@@ -159,17 +161,25 @@ ${tile}
   );
 }
 
-// Three cards fanned from one pivot under the hand, then the name. The text has a fixed
-// length (textLength), so it fits whatever serif the browser falls back to.
-function logo() {
-  const mini = (rot, suit) =>
-    `<g transform="rotate(${rot} 50 96)"><rect x="34" y="10" width="32" height="48" rx="4" fill="${PAPER}" stroke="${INK}" stroke-width="2"/>${symbol(suit, 50, 34, 0.3)}</g>`;
+// The app's name laid out with matches, the same ones as the hub's title by day, drawn a little
+// thicker because the logo is small.
+function appLogo() {
+  const { matches, width, height } = spell(APP_NAME);
+  const top = 0.55; // the room a title leaves for accents, which the name doesn't have
+  const n = (x) => x.toFixed(2);
+  const sticks = matches.map((m) => `M${n(m.x1)} ${n(m.y1)}L${n(m.x2)} ${n(m.y2)}`).join("");
+  const heads = matches
+    .map((m) => {
+      const turn = (Math.atan2(m.y2 - m.y1, m.x2 - m.x1) * 180) / Math.PI;
+      return `<ellipse rx="0.19" ry="0.135" transform="translate(${n(m.x2)} ${n(m.y2)}) rotate(${n(turn)})"/>`;
+    })
+    .join("");
+  const [w, h] = [width, height - top];
   return svg(
-    "Truco",
-    `${mini(-20, "espada")}${mini(0, "basto")}${mini(20, "oro")}
-<text x="100" y="49" textLength="124" lengthAdjust="spacingAndGlyphs" font-family="${FONT}" font-size="38" font-weight="bold" fill="#3b2412">Truco</text>
-<path d="M102 58 H222" stroke="#c9961a" stroke-width="2" stroke-linecap="round"/>`,
-    { width: 232, height: 72, viewBox: "0 0 232 72" },
+    APP_NAME,
+    `<path d="${sticks}" fill="none" stroke="#4a200c" stroke-width="0.21"/>
+<g fill="#c01f10" stroke="#4a0d06" stroke-width="0.025">${heads}</g>`,
+    { width: Math.round((72 * w) / h), height: 72, viewBox: `0 ${top} ${n(w)} ${n(h)}` },
   );
 }
 
@@ -438,7 +448,7 @@ for (const key of Object.keys(STAT_GLYPHS)) write(`ui/stats/${key}.svg`, medalli
 write("ui/arcade-back-red.svg", arcadeBack({ field: "#b8322f", line: "#8c1f26", sun: "#ffc845" }));
 write("ui/arcade-back-blue.svg", arcadeBack({ field: "#2456a6", line: "#173a78", sun: "#9fd0ff" }));
 write("favicon.svg", favicon());
-write("logo.svg", logo());
+write(APP_LOGO.slice(1), appLogo());
 
 async function png(path, content, size) {
   const full = join(STATIC, path);

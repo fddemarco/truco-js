@@ -212,12 +212,13 @@ Night follows the device until the player chooses with the button in the homes' 
 ## The hub
 
 - **Every game is matches,** since truco is scored with them: truco's is a painted matchbook, the others matchboxes with a painted label (`static/hub/`, prompts in `docs/art-prompts.md` Part 5), or until it is painted a drawn one, in eight inks and with one joke that moves when it is pointed at. Don't put a game there with a stock card fan or an icon.
+- **The title is the app's name,** Ignitro, in matches (`APP_NAME`, `lib/app.ts`), and the logo is the same matches made small. Truco names only the game: it goes first among the card games, in its matchbook, not beside the title.
 - **The matches in sight are the players it takes at most,** in the box's tray or standing behind the matchbook's cover, and the caption says it in words.
 - **What is written on the table stands out from it.** By day the wood is pale, so the title's matches and the text are dark; by night the wood is near-black and both are pale: at least 4.5 to 1, over the sun's stripes and the grain too. Pale matches on the pale wood were lost, and a painted teal table (tried in #119) lost the bar. A name on a label has an ink line around it.
 - **By night the title is the lamp:** its matches light up and the wood gets darker away from them. The boxes don't: every game is as bright as truco, or the far ones look switched off.
 - **A home scrolls the whole window.** On the hub the header is only its buttons (language, night, profile), which stay in place while the table scrolls under them. Never an empty strip of table: it cut the boxes in mid-air.
 - **The bar talks.** Titles and the lines under them are said by someone at the table, about that game: its bluff, its bad luck, its arguments. A line that would fit any other games site ("choose a game", "fun for everyone") is rewritten. Buttons, settings and rules stay plain, so what a thing does is never a riddle.
-- **Truco's home is the same table,** with its matchbook just picked up as the only title: matches spell words on the hub alone. Its matches are the only ones there: the two ways to play are plain signs in its yellow and ink, and learning and the reglamento are the four (the worst card) and the ancho de espadas (the one that ends arguments). No panels or lists of icons.
+- **Truco's home is the same table,** with its matchbook just picked up as the only title: matches spell the app's name, on the hub and small in the logo, and nothing else. Its matches are the only ones there: the two ways to play are plain signs in its yellow and ink, and learning and the reglamento are the four (the worst card) and the ancho de espadas (the one that ends arguments). No panels or lists of icons.
 - **Nothing moves by itself** but the flames, a few drawings a second and still with reduced motion.
 
 ## Colour
