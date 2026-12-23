@@ -1,8 +1,10 @@
 <script lang="ts">
   import "@fontsource/ranchers/latin-400.css";
   import { GAMES, gamesIn, GROUPS, type GameEntry } from "$lib/games";
+  import Matchbook from "$lib/hub/Matchbook.svelte";
   import Matchbox from "$lib/hub/Matchbox.svelte";
   import MatchLettering from "$lib/hub/MatchLettering.svelte";
+  import { PAINTED } from "$lib/hub/painted";
   import { playersText, t } from "$lib/i18n.svelte";
   import { profile } from "$lib/profile.svelte";
   import NoticeDialog from "$lib/table/NoticeDialog.svelte";
@@ -29,7 +31,7 @@
 </script>
 
 {#snippet entry(game: GameEntry, big: boolean)}
-  <Matchbox {game} />
+  {#if PAINTED[game.id]}<Matchbook {game} {big} />{:else}<Matchbox {game} />{/if}
   <div class="caption">
     <!-- The name is lettered on the box: here it is for whoever can't see it. -->
     <h3 class="sr-only">{game.name}</h3>
@@ -157,6 +159,17 @@
     position: relative;
     z-index: 2;
     padding: 0.7rem 8% 0 0.1rem;
+  }
+  /* A matchbook is taller than a box: the first one leaves room for the games below. */
+  .first:has(:global(.book)) {
+    width: 100%;
+    max-width: 20rem;
+    justify-self: center;
+  }
+  @media (min-width: 640px) {
+    .first:has(:global(.book)) {
+      max-width: 22rem;
+    }
   }
   /* Put down by hand, not by a grid. */
   .first :global(.matchbox) {

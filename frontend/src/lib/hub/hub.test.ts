@@ -1,9 +1,11 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { GAMES } from "$lib/games";
 import { en } from "$lib/messages/en";
 import { es } from "$lib/messages/es";
 import { LABELS } from "./labels";
 import { canSpell, spell } from "./matches";
+import { PAINTED } from "./painted";
 
 describe("the hub's title in matches", () => {
   it.each([
@@ -46,4 +48,12 @@ describe("the matchboxes' labels", () => {
       }
     },
   );
+});
+
+describe("the painted matchbooks", () => {
+  it.each(Object.keys(PAINTED))("%s has its two sizes in static/hub", (id) => {
+    for (const file of [id, `${id}-small`]) {
+      expect(existsSync(`static/hub/${file}.webp`)).toBe(true);
+    }
+  });
 });
