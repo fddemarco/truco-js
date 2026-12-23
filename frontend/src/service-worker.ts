@@ -19,8 +19,6 @@
  *   answers a network error instead of leaving a rejected promise in the worker.
  * - The API: never cached, except the few reads the setup page needs (bot presets, saved
  *   bots, canto points), which fall back to their last answer offline.
- * - The English deck (`/cards/english/`) isn't cached at install while no game uses it (3 MB):
- *   its cards are cached as they are first shown.
  * - Never cached: the voice lab's speech model (tens of MB, fetched on demand).
  * - In development (`pnpm dev`) it caches nothing.
  */
@@ -35,9 +33,7 @@ const PAGE_TIMEOUT_MS = 4000;
 const PRECACHE = [
   SHELL,
   ...build,
-  ...files.filter(
-    (f) => !["/models/", "/audio/", "/cards/english/"].some((dir) => f.startsWith(dir)),
-  ),
+  ...files.filter((f) => !["/models/", "/audio/"].some((dir) => f.startsWith(dir))),
 ];
 const API_READS = ["/api/bots/presets", "/api/games/scoring"];
 

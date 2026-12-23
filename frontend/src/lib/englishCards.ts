@@ -1,11 +1,9 @@
 /**
- * The English deck (52 cards, two jokers and a back), for poker and other games to come. Its
+ * The English deck (52 cards, two jokers and a back), which canasta plays with. Its
  * art is drawn by `tools/art/english_deck.py` and imported with `pnpm import-art`. The Spanish
  * deck is in `cards.ts`.
  *
  * Card names are game terms, so they stay in Spanish in every locale, as the Spanish deck's do.
- * The service worker doesn't cache this art up front while no game uses it
- * (`src/service-worker.ts`): the first game that does, and plays offline, takes that out.
  */
 
 // Relative, not $lib: plain Node (`pnpm import-art`) imports this module.

@@ -5,6 +5,7 @@
  * stay in Spanish in every language.
  */
 import { cardSrc, type Suit } from "$lib/cards";
+import { englishCardSrc, jokerSrc } from "$lib/englishCards";
 import type { MessageKey } from "$lib/i18n.svelte";
 import { NAME as PALABRAS } from "$lib/palabras/types";
 
@@ -16,6 +17,7 @@ export type TableGameId =
   | "conga"
   | "chancho"
   | "casita"
+  | "canasta"
   | "domino"
   | "palabras"
   | "generala"
@@ -121,6 +123,15 @@ export const GAMES: readonly GameEntry[] = [
       [12, "copa"],
       [6, "espada"],
     ],
+  },
+  {
+    id: "canasta",
+    name: "Canasta",
+    group: "cartas",
+    hint: "hub.canasta",
+    href: "/canasta",
+    players: [2, 4],
+    art: [englishCardSrc(13, "heart"), englishCardSrc(13, "spade"), jokerSrc("red")],
   },
   {
     id: "domino",

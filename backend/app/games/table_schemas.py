@@ -26,6 +26,7 @@ class GameKind(StrEnum):
     DOMINO = "domino"
     PALABRAS = "palabras"  # the word game
     GENERALA = "generala"
+    CANASTA = "canasta"
     NAVAL = "naval"  # batalla naval
 
 

@@ -11,6 +11,7 @@
   import { enterGame } from "$lib/room/room.svelte";
   import RoomPage from "$lib/room/RoomPage.svelte";
   import TrucoPage from "$lib/components/TrucoPage.svelte";
+  import CanastaPage from "$lib/canasta/CanastaPage.svelte";
   import CasitaPage from "$lib/casita/CasitaPage.svelte";
   import ChanchoPage from "$lib/chancho/ChanchoPage.svelte";
   import ChinchonPage from "$lib/chinchon/ChinchonPage.svelte";
@@ -73,6 +74,8 @@
   <ChanchoPage {gameId} onRoom={show} />
 {:else if kind === "casita"}
   <CasitaPage {gameId} onRoom={show} />
+{:else if kind === "canasta"}
+  <CanastaPage {gameId} onRoom={show} />
 {:else if kind === "domino"}
   <DominoPage {gameId} onRoom={show} />
 {:else if kind === "palabras"}
