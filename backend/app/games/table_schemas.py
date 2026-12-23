@@ -28,6 +28,7 @@ class GameKind(StrEnum):
     GENERALA = "generala"
     CANASTA = "canasta"
     NAVAL = "naval"  # batalla naval
+    POKER = "poker"  # Texas hold'em
 
 
 GameSpeed = Literal["normal", "fast", "instant"]

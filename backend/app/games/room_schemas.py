@@ -15,6 +15,7 @@ from app.games.escoba.schemas import EscobaOptions
 from app.games.generala.schemas import GeneralaOptions
 from app.games.naval.schemas import NavalOptions
 from app.games.palabras.schemas import PalabrasOptions
+from app.games.poker.schemas import PokerOptions
 from app.games.schemas import GameOptions, SeatSetup
 from app.games.table_schemas import READ, TableSeatView, TableView
 
@@ -45,6 +46,10 @@ class GeneralaRoomOptions(GeneralaOptions):
     players: int = Field(2, ge=2, le=6)
 
 
+class PokerRoomOptions(PokerOptions):
+    players: int = Field(4, ge=2, le=6)
+
+
 # What a room is set to: each game's own options, told apart by `game`.
 RoomOptions = Annotated[
     GameOptions
@@ -57,7 +62,8 @@ RoomOptions = Annotated[
     | PalabrasRoomOptions
     | GeneralaRoomOptions
     | CanastaOptions
-    | NavalOptions,
+    | NavalOptions
+    | PokerRoomOptions,
     Field(discriminator="game"),
 ]
 

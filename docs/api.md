@@ -211,7 +211,7 @@ curl -s -X POST $API/games -H 'content-type: application/json' -d '{
 | `GET /api/games/party/modifiers` | | | the Modo Fiesta catalogue |
 | `POST /api/games` | | `GameCreate` (truco): `game` (`truco`, the default; other games have their own create route), `mode`, `format`, `seats`, optional `scoring`, `team_names`, `speed` (`normal`, `fast`, `instant`) and `party` | 201 `{id, host_token, bot_tokens}` |
 | `POST /api/games/{id}/join` | | `{"seat": 0, "name": "...", "character": "roca"}` (name and character optional) | `{seat, token}` |
-| `GET /api/games/{id}?look=&since=` | `X-Seat-Token` (optional: without it you are a spectator, who sees the game as played with no card information: no hand, no tanto, no señas) | | the view of any game: `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's and conga's `ChinchonView`, chancho va's `ChanchoView`, casita robada's `CasitaView`, canasta's `CanastaView`, dominó's `DominoView`, Letrero's `PalabrasView`, generala's `GeneralaView`, batalla naval's `NavalView`) |
+| `GET /api/games/{id}?look=&since=` | `X-Seat-Token` (optional: without it you are a spectator, who sees the game as played with no card information: no hand, no tanto, no señas) | | the view of any game: `game` says which (truco's `GameView`, escoba's `EscobaView`, chinchón's and conga's `ChinchonView`, chancho va's `ChanchoView`, casita robada's `CasitaView`, canasta's `CanastaView`, dominó's `DominoView`, Letrero's `PalabrasView`, generala's `GeneralaView`, batalla naval's `NavalView`, poker's `PokerView`) |
 | `POST /api/games/{id}/act` | `X-Seat-Token` | `{"action": {...}, "look": 2, "since": 14}` | the view |
 | `POST /api/games/{id}/sena` | `X-Seat-Token` | `{"sena", "spot", "duration_ms", "target"}` | the view |
 | `POST /api/games/{id}/seats/{seat}/reset` | `X-Host-Token` | | the view. The seat's token stops working and the seat can be joined again |
@@ -255,8 +255,9 @@ Where an online game of any kind is set up with other people ([ADR 0011](adr/001
 | `palabras` | `players` (2 to 4), `lengua` (`es`, `en`), `assisted`, `speed`                                     |
 | `generala` | `players` (2 to 6), `doble`, `assisted`, `speed` |
 | `naval` | `tiros` (`uno`, `repite`, `salva`), `fleet` (`clasica`, `cuaderno`), `touching`, `assisted`, `speed` |
+| `poker` | `players` (2 to 6), `stack`, `pace`, `assisted`, `speed` |
 
-A bot is `{"place": 1, "kind": "bot"}` with a `bot_preset` (truco) or a `level` (`facil`, `normal`, `dificil`: the others), or `{"place": 1, "kind": "client_bot", "client_bot": "<name>"}`, which the host's browser plays (not in conga, chancho, casita, canasta, dominó, palabras, generala or naval). `seats[].bot` says which: `preset:<key>`, `level:<level>` or the `client_bot`.
+A bot is `{"place": 1, "kind": "bot"}` with a `bot_preset` (truco) or a `level` (`facil`, `normal`, `dificil`: the others), or `{"place": 1, "kind": "client_bot", "client_bot": "<name>"}`, which the host's browser plays (not in conga, chancho, casita, canasta, dominó, palabras, generala, naval or poker). `seats[].bot` says which: `preset:<key>`, `level:<level>` or the `client_bot`.
 
 A room closes 5 minutes after it was created (404 `lobby_expired`). `POST /api/games/{id}/leave` frees your place 8 seconds later unless you come back.
 
@@ -471,6 +472,24 @@ curl -s -X POST $API/naval/$GAME/play -H "X-Seat-Token: $TOKEN" -H 'content-type
   | jq '{to_act, volley, hint}'
 curl -s -X POST $API/naval/$GAME/play -H "X-Seat-Token: $TOKEN" \
   -H 'content-type: application/json' -d '{"kind": "tirar", "cells": [44]}' | jq '.seats[1] | {hits, water, sunk}'
+### Póker
+
+No-limit Texas Hold'em, a tournament with play chips that exist only inside the game ([ADR 0019](adr/0019-poker-is-a-tournament-with-play-chips.md)). The server deals, and the bots after you play before your move is answered. Its two routes:
+
+| Method and path | Headers | Body | Answers |
+|---|---|---|---|
+| `POST /api/poker` | | `PokerCreate`: `seats` (2 to 6: `{"kind": "human", "name"}` or `{"kind": "bot", "level": "facil" \| "normal" \| "dificil"}`), `stack` (the chips everyone starts with: 1000, the default, 2000 or 4000), `pace` (hands per level of blinds: 4, 8, the default, or 12), `speed`, `assisted` (default false: hints) | 201 `{id, host_token, bot_tokens}` |
+| `POST /api/poker/{id}/play` | `X-Seat-Token` | `{"kind": "irse"}` (fold), `{"kind": "pasar"}` (check), `{"kind": "igualar"}` (call) or `{"kind": "apostar", "to": 120}` (bet or raise: `to` is what you have in front afterwards), each with `since` | the view (`PokerView`), or 400 when the move isn't legal |
+
+On your turn `options` says what is legal: `call`, the chips to stay in (0: you can check, and there is nothing to fold to), and `min_to` and `max_to`, the smallest raise and all-in (null when you can't raise). The view has the blinds (`small`, `big`, `next_blinds`, `level_hands` left), the `button`, the `street` (`preflop`, `flop`, `turn`, `river`), the `board`, the `pot` with the bets in front, and `pots` by who can win them; your cards in `my_cards` and what they make in `my_hand`; and each seat's `chips`, `bet`, `folded`, `all_in`, `did`, its `cards` once shown to everyone, `won` when the hand is over and its `place` when it is out. English cards are `{"number": 1 to 13, "suit": "spade" \| "heart" \| "diamond" \| "club"}`, the ace 1. Events: `reparto`, `ciega`, `irse`, `pasar`, `igualar`, `apostar`, `subir`, `devolver` (what nobody matched goes back), `calle` (the next cards), `mostrar`, `pozo`, `afuera` and `resultado`. Assisted, the view's `hint` on your turn is what a `dificil` bot would do, with the `chance` of winning it sees, in %. The rules are [docs/reglamento-poker.md](reglamento-poker.md).
+
+```sh
+GAME=$(curl -s -X POST $API/poker -H 'content-type: application/json' \
+  -d '{"assisted": true, "seats": [{"kind": "human"}, {"kind": "bot", "level": "normal"}]}' | jq -r .id)
+TOKEN=$(curl -s -X POST $API/games/$GAME/join -H 'content-type: application/json' -d '{"seat": 0}' | jq -r .token)
+curl -s $API/games/$GAME -H "X-Seat-Token: $TOKEN" | jq '{my_cards, pot, options, hint}'
+curl -s -X POST $API/poker/$GAME/play -H "X-Seat-Token: $TOKEN" \
+  -H 'content-type: application/json' -d '{"kind": "igualar"}' | jq '{board, pot, options}'
 ```
 
 ### Bots

@@ -1,5 +1,5 @@
 /**
- * The English deck (52 cards, two jokers and a back), which canasta plays with. Its
+ * The English deck (52 cards, two jokers and a back), for canasta and poker. Its
  * art is drawn by `tools/art/english_deck.py` and imported with `pnpm import-art`. The Spanish
  * deck is in `cards.ts`.
  *
