@@ -61,8 +61,7 @@ def _weighed(partida: Partida, token: int, end: int) -> float:
     barreras = partida.config.barreras
     others = [s for s in range(len(tokens)) if s != seat]
     mine = _standing(tokens[seat]) - RISK * sum(
-        _worth(step) * _danger(tokens, arms, seat, step, others, barreras)
-        for step in tokens[seat]
+        _worth(step) * _danger(tokens, arms, seat, step, others, barreras) for step in tokens[seat]
     )
     # Against several, what one of them loses is only partly this seat's gain.
     theirs = sum(
