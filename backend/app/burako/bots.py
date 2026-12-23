@@ -182,13 +182,13 @@ def _finish(plan: Plan) -> None:
 
 
 def _spend(plan: Plan) -> None:
-    """Every comodín that can go down: with two tiles that wait for a third, else on the juego
-    that loses the least."""
+    """Every comodín that can go down: with two tiles that wait for a third, as a pierna of
+    twos, or on the juego that loses the least."""
     while wilds := _wilds(plan):
         wild = wilds[0]
-        pair = _pair(plan.rest, wild)
-        if pair is not None:
-            plan.start(pair)
+        new = _pair(plan.rest, wild) or arrange(wilds[:SMALLEST])
+        if new is not None:
+            plan.start(new)
         else:
             open_ = [i for i, j in enumerate(plan.juegos) if j.pure and extended(j.tiles, (wild,))]
             if not open_:
@@ -239,7 +239,10 @@ def _lays(hand: Hand, seat: int, careless: bool) -> tuple[Lay, ...]:
         all_in = _start(hand, seat)
         _spend(all_in)
         out = len(all_in.rest) <= 1 and (not bought or all_in.canastas > 0)
-        if out or last or (not bought and len(all_in.rest) <= FEW - 2):
+        # Few tiles left: to the muerto sooner, or a canasta needs whatever there is.
+        held = hand.hands[seat] if bought else all_in.rest
+        few = len(held) <= FEW - 2 and not (bought and plan.canastas)
+        if out or last or few:
             plan = all_in
     return _allowed(hand, seat, plan)
 
@@ -275,6 +278,8 @@ def _shorter(hand: Hand, seat: int, lay: Lay) -> Iterable[Lay]:
 def _wants(hand: Hand, seat: int, careless: bool) -> bool:
     """Whether the pozo is worth taking: what goes down thanks to it against the tiles that
     stay in the hand."""
+    if len(hand.pozo) == 1 and not _helps(hand, seat, careless):
+        return False
     without, with_it = _start(hand, seat), _start(hand, seat, hand.pozo)
     down = len(hand.pozo) - (len(with_it.rest) - len(without.rest))
     if careless:
@@ -291,6 +296,14 @@ def _wants(hand: Hand, seat: int, careless: bool) -> bool:
     if len(hand.mazo) <= LAST_TURNS * hand.config.players:
         cost *= 2
     return gain - cost * junk > 4
+
+
+def _helps(hand: Hand, seat: int, careless: bool) -> bool:
+    """Whether something goes down after taking the pozo. Two bots that took a single tile
+    only to keep it could trade it for ever, without touching the mazo."""
+    after = hand.copy()
+    after.play(seat, Move("levantar"))
+    return bool(_lays(after, seat, careless))
 
 
 # --- throwing -------------------------------------------------------------------------------
@@ -347,7 +360,8 @@ def _options(hand: Hand, seat: int, first: Move, rng: random.Random) -> list[Mov
     """The choices worth weighing against `first`, what the rules of thumb say."""
     match first.kind:
         case "robar" | "levantar":
-            return [Move("robar"), Move("levantar")] if hand.pozo else []
+            worth_it = len(hand.pozo) > 1 or (hand.pozo and _helps(hand, seat, False))
+            return [Move("robar"), Move("levantar")] if worth_it else []
         case "tirar":
             return [Move("tirar", tile=t) for t in _throws(hand, seat, False, rng)[:THROWS]]
         case "bajar":
@@ -434,5 +448,3 @@ def _stands(hand: Hand, team: int) -> float:
     elif any(j.canasta for j in juegos):
         points += room * max(0, 60 - 8 * min(len(x) for x in hands))
     return points
-
-
