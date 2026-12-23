@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 from app.chinchon.bots import ChinchonLevel
 from app.games.characters import Character, Marker
-from app.games.table_schemas import GameKind, GameSpeed
+from app.games.table_schemas import GameSpeed
 
 
 class CongaSeatSetup(BaseModel):
@@ -22,7 +22,7 @@ class CongaSeatSetup(BaseModel):
 class CongaOptions(BaseModel):
     """How a conga table plays, whoever sits at it."""
 
-    game: Literal[GameKind.CONGA] = GameKind.CONGA
+    game: Literal["conga"] = "conga"
     # 40 or 48 cards with the as de oros as comodín; 50: 48 and two comodines
     deck: Literal[40, 48, 50] = 40
     limit: Literal[70, 100, 150] = 100  # a player passing it is out
@@ -31,6 +31,12 @@ class CongaOptions(BaseModel):
     speed: GameSpeed = "normal"
     # Assisted: each human seat's view carries a `hint`, the move a dificil bot would make.
     assisted: bool = False
+
+
+class CongaRoomOptions(CongaOptions):
+    """What a room is set to: its seats come from who is in it."""
+
+    players: int = Field(2, ge=2, le=4)
 
 
 class CongaCreate(CongaOptions):

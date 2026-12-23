@@ -128,3 +128,5 @@ export const CANASTA_GUIDE: Guide = {
     },
   ],
 };
+
+export default CANASTA_GUIDE;

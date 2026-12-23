@@ -7,25 +7,14 @@
  * The page carries it as `data-look` on <html> (routes/+layout.svelte); no rule of a game
  * depends on it.
  */
-import { GAMES, type GameId } from "$lib/games";
+import { GAMES } from "$lib/games";
 import { profile, type Look } from "$lib/profile.svelte";
 
-/** The games played with cards, the Spanish deck or the English one. */
-export const CARD_GAMES = [
-  "truco",
-  "escoba",
-  "chinchon",
-  "conga",
-  "chancho",
-  "casita",
-  "canasta",
-  "poker",
-  "solitario",
-] as const satisfies readonly GameId[];
-export type CardGame = (typeof CARD_GAMES)[number];
+/** The games it dresses, played with cards: those with a paint of their own (their entry's). */
+export const CARD_GAMES = GAMES.filter((g) => g.paint).map((g) => g.id);
 
-export const isCardGame = (id: string | null | undefined): id is CardGame =>
-  (CARD_GAMES as readonly unknown[]).includes(id);
+export const isCardGame = (id: string | null | undefined): id is string =>
+  CARD_GAMES.some((game) => game === id);
 
 /**
  * The game at `/play/<id>`, whose address doesn't say which: the page names it once it knows.
@@ -46,7 +35,7 @@ export function gameAt(path: string): string | null {
 }
 
 /** The card game a page belongs to while the arcade look is on; null where it doesn't reach. */
-export function arcadeGame(path: string, look: Look = profile.look): CardGame | null {
+export function arcadeGame(path: string, look: Look = profile.look): string | null {
   const game = gameAt(path);
   return look === "arcade" && isCardGame(game) ? game : null;
 }

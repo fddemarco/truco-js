@@ -32,7 +32,7 @@ from app.games.chancho.schemas import (
 )
 from app.games.characters import CHARACTER_NAMES, assign_characters
 from app.games.platform import GameError, Seat, Step, TableGame
-from app.games.table_schemas import CardModel, EventView, GameKind, GameSpeed
+from app.games.table_schemas import CardModel, EventView, GameSpeed
 
 log = structlog.get_logger("game")
 
@@ -75,7 +75,7 @@ def to_card(card: ChanchoCardIn) -> Card:
 class ChanchoSession(TableGame[ChanchoView]):
     """A chancho va partida at the table."""
 
-    game = GameKind.CHANCHO
+    game = "chancho"
 
     def __init__(
         self,

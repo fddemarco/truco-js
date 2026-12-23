@@ -12,7 +12,6 @@ from app.games.table_schemas import (
     READ,
     CardModel,
     EventView,
-    GameKind,
     GameSpeed,
     PartySetupModel,
     TablePartyView,
@@ -36,7 +35,7 @@ class ChinchonSeatSetup(BaseModel):
 class ChinchonOptions(BaseModel):
     """How a chinchón table plays, whoever sits at it."""
 
-    game: Literal[GameKind.CHINCHON] = GameKind.CHINCHON
+    game: Literal["chinchon"] = "chinchon"
     # 50: the 48-card deck and two comodines; 48 without them; 40 without 8s and 9s
     deck: Literal[40, 48, 50] = 50
     limit: Literal[100, 101] = 100  # a player passing it is out
@@ -48,6 +47,12 @@ class ChinchonOptions(BaseModel):
     assisted: bool = False
     # Modo Fiesta (docs/party-mode.md §11): server bots only.
     party: PartySetupModel | None = None
+
+
+class ChinchonRoomOptions(ChinchonOptions):
+    """What a room is set to: its seats come from who is in it."""
+
+    players: int = Field(2, ge=2, le=4)
 
 
 class ChinchonCreate(ChinchonOptions):
@@ -143,7 +148,7 @@ class ChinchonView(TableView[ChinchonSeatView]):
     the limit), `reenganche` (`seat` is back, `number` its score) and `resultado` (`seat`
     the winner, `points` the final score)."""
 
-    game: GameKind = GameKind.CHINCHON
+    game: str = "chinchon"
     deck: int
     limit: int
     menos_diez: bool

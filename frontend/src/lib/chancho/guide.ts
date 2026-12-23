@@ -90,3 +90,5 @@ export const CHANCHO_GUIDE: Guide = {
     },
   ],
 };
+
+export default CHANCHO_GUIDE;

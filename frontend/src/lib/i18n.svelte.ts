@@ -1,9 +1,10 @@
 /**
  * UI language. Game terms (mano, envido, truco, pica-pica...) stay in Spanish in every locale.
- * Messages live in ./messages/ (es.ts is the source of the keys, en.ts follows it).
+ * The shared messages live in ./messages/ (es.ts is the source of the keys, en.ts follows it), and
+ * a game's own in its folder (./<id>/messages.ts).
  */
 import { en } from "./messages/en";
-import { es, type MessageKey } from "./messages/es";
+import { es, type SharedKey } from "./messages/es";
 
 export type Locale = "es" | "en";
 export const LOCALES: Locale[] = ["es", "en"];
@@ -12,9 +13,16 @@ export const LOCALE_NAMES: Record<Locale, string> = { es: "Español", en: "Engli
 
 const STORAGE_KEY = "locale";
 
-export type { MessageKey };
+export type MessageKey = SharedKey | keyof GameMessages;
+type Messages = Record<Locale, Record<MessageKey, string>>;
 
-const messages: Record<Locale, Record<MessageKey, string>> = { es, en };
+const games = Object.values(
+  import.meta.glob<Messages>("./*/messages.ts", { eager: true, import: "default" }),
+);
+const messages = {
+  es: Object.assign({}, es, ...games.map((g) => g.es)),
+  en: Object.assign({}, en, ...games.map((g) => g.en)),
+} as Messages;
 
 function isLocale(value: unknown): value is Locale {
   return LOCALES.includes(value as Locale);

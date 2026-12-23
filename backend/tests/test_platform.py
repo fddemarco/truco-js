@@ -9,14 +9,14 @@ from app.games import platform, registry
 from app.games import session as truco_session
 from app.games.characters import Character
 from app.games.platform import Conflict, Forbidden, GameError, Seat, TableGame, as_kind
-from app.games.schemas import EventView, GameKind, GameView, SeatView
+from app.games.schemas import EventView, GameView, SeatView
 
 
 class Count(TableGame):
     """Seats take turns adding one; the hand ends at 3 and the game after two hands."""
 
     WAIT = 1000
-    game = GameKind.TRUCO  # a toy has no kind of its own; the platform only passes it on
+    game = "truco"  # a toy has no kind of its own; the platform only passes it on
 
     def __init__(self, seats: list[Seat], game_id: str = "count") -> None:
         super().__init__(game_id, seats)

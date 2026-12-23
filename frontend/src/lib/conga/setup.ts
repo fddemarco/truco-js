@@ -46,3 +46,5 @@ export const CONGA = cardGame<Schemas["CongaRoomOptions"]>({
   bots: levelGroups,
   sharesDevice: true,
 });
+
+export default CONGA;

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { GAMES } from "$lib/games";
 import { updateProfile } from "$lib/profile.svelte";
 import { leaveNotice } from "$lib/table/notice";
 import GamesHub from "./GamesHub.svelte";
@@ -8,26 +9,12 @@ import GamesHub from "./GamesHub.svelte";
 describe("GamesHub", () => {
   it("opens every game that is ready, none shown as coming soon", () => {
     render(GamesHub);
-    expect(screen.getByRole("link", { name: /Truco/ }).getAttribute("href")).toBe("/truco");
-    expect(screen.getByRole("link", { name: /Escoba de 15/ }).getAttribute("href")).toBe("/escoba");
-    expect(screen.getByRole("link", { name: /Chinchón/ }).getAttribute("href")).toBe("/chinchon");
-    expect(screen.getByRole("link", { name: /^Conga/ }).getAttribute("href")).toBe("/conga");
-    expect(screen.getByRole("link", { name: /Chancho va/ }).getAttribute("href")).toBe("/chancho");
-    expect(screen.getByRole("link", { name: /Casita robada/ }).getAttribute("href")).toBe(
-      "/casita",
-    );
-    expect(screen.getByRole("link", { name: /Dominó/ }).getAttribute("href")).toBe("/domino");
-    expect(screen.getByRole("link", { name: /Letrero/ }).getAttribute("href")).toBe("/palabras");
-    expect(screen.getByRole("link", { name: /^Solitario/ }).getAttribute("href")).toBe(
-      "/solitario",
-    );
+    for (const game of GAMES) {
+      const name = screen.getByRole("heading", { level: 3, name: game.name });
+      expect(name.closest("a")?.getAttribute("href")).toBe(`/${game.id}`);
+    }
     const mahjong = screen.getByRole("link", { name: /Mahjong solitario/ });
-    expect(mahjong.getAttribute("href")).toBe("/mahjong");
     expect(mahjong.textContent).toContain("1 jugador");
-    expect(screen.getByRole("link", { name: /Generala/ }).getAttribute("href")).toBe("/generala");
-    expect(screen.getByRole("link", { name: /Batalla naval/ }).getAttribute("href")).toBe("/naval");
-    expect(screen.getByRole("link", { name: /Póker/ }).getAttribute("href")).toBe("/poker");
-    expect(screen.getByRole("link", { name: /la bolita/ }).getAttribute("href")).toBe("/bolita");
     expect(screen.queryAllByText("Próximamente")).toHaveLength(0);
   });
 

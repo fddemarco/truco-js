@@ -1,71 +1,34 @@
 """API models of the rooms where an online game is set up (app/games/room.py)."""
 
-from typing import Annotated, Literal
+from typing import TYPE_CHECKING, Annotated, Any, Literal, Union
 
 from pydantic import BaseModel, Field
 
-from app.games.canasta.schemas import CanastaOptions
-from app.games.casita.schemas import CasitaOptions
-from app.games.chancho.schemas import ChanchoOptions
+from app.games.casita.schemas import CasitaRoomOptions as CasitaRoomOptions
+from app.games.catalogue import GAMES
+from app.games.chancho.schemas import ChanchoRoomOptions as ChanchoRoomOptions
 from app.games.characters import Character
-from app.games.chinchon.schemas import ChinchonOptions
-from app.games.conga.schemas import CongaOptions
-from app.games.domino.schemas import DominoOptions
-from app.games.escoba.schemas import EscobaOptions
-from app.games.generala.schemas import GeneralaOptions
-from app.games.naval.schemas import NavalOptions
-from app.games.palabras.schemas import PalabrasOptions
-from app.games.poker.schemas import PokerOptions
-from app.games.schemas import GameOptions, SeatSetup
+from app.games.chinchon.schemas import ChinchonRoomOptions as ChinchonRoomOptions
+from app.games.conga.schemas import CongaRoomOptions as CongaRoomOptions
+from app.games.generala.schemas import GeneralaRoomOptions as GeneralaRoomOptions
+from app.games.palabras.schemas import PalabrasRoomOptions as PalabrasRoomOptions
+from app.games.poker.schemas import PokerRoomOptions as PokerRoomOptions
+from app.games.schemas import SeatSetup
 from app.games.table_schemas import READ, TableSeatView, TableView
+
+# The `*RoomOptions` above were defined here: rooms stored before they moved to their game's
+# schemas name them so. A new game's are not added.
 
 MAX_PLACES = 6
 
-
-class ChinchonRoomOptions(ChinchonOptions):
-    players: int = Field(2, ge=2, le=4)
-
-
-class CongaRoomOptions(CongaOptions):
-    players: int = Field(2, ge=2, le=4)
-
-
-class ChanchoRoomOptions(ChanchoOptions):
-    players: int = Field(4, ge=3, le=6)
-
-
-class CasitaRoomOptions(CasitaOptions):
-    players: int = Field(2, ge=2, le=4)
-
-
-class PalabrasRoomOptions(PalabrasOptions):
-    players: int = Field(2, ge=2, le=4)
-
-
-class GeneralaRoomOptions(GeneralaOptions):
-    players: int = Field(2, ge=2, le=6)
-
-
-class PokerRoomOptions(PokerOptions):
-    players: int = Field(4, ge=2, le=6)
-
-
-# What a room is set to: each game's own options, told apart by `game`.
-RoomOptions = Annotated[
-    GameOptions
-    | EscobaOptions
-    | ChinchonRoomOptions
-    | CongaRoomOptions
-    | ChanchoRoomOptions
-    | CasitaRoomOptions
-    | DominoOptions
-    | PalabrasRoomOptions
-    | GeneralaRoomOptions
-    | CanastaOptions
-    | NavalOptions
-    | PokerRoomOptions,
-    Field(discriminator="game"),
-]
+if TYPE_CHECKING:
+    type RoomOptions = Any
+else:
+    # What a room is set to: each game's own options (`GameEntry.options`), told apart by `game`.
+    RoomOptions = Annotated[
+        Union[tuple(entry.options for entry in GAMES.values())],  # noqa: UP007
+        Field(discriminator="game"),
+    ]
 
 
 class RoomPlayer(BaseModel):

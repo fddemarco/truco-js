@@ -112,3 +112,5 @@ export const SOLITARIO_GUIDE: Guide = {
     },
   ],
 };
+
+export default SOLITARIO_GUIDE;

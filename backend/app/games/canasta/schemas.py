@@ -13,7 +13,6 @@ from app.games.table_schemas import (
     READ,
     CardModel,
     EventView,
-    GameKind,
     GameSpeed,
     TableSeatView,
     TableView,
@@ -33,7 +32,7 @@ class CanastaSeatSetup(BaseModel):
 class CanastaOptions(BaseModel):
     """How a canasta table plays, whoever sits at it."""
 
-    game: Literal[GameKind.CANASTA] = GameKind.CANASTA
+    game: Literal["canasta"] = "canasta"
     # parejas: 2 v 2, partners across; mano_a_mano: 1 v 1; tres: three, everyone alone
     format: CanastaFormat = CanastaFormat.PAREJAS
     target: Literal[1500, 3000, 5000] = 5000  # the points that win the partida
@@ -184,7 +183,7 @@ class CanastaView(TableView[CanastaSeatView]):
     `fin_mano` (`points` per team) and `resultado` (`points`: the final score, `team` the
     winner)."""
 
-    game: GameKind = GameKind.CANASTA
+    game: str = "canasta"
     events: list[CanastaEventView] = []  # type: ignore[reportIncompatibleVariableOverride]
     format: CanastaFormat
     target: int

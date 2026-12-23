@@ -29,7 +29,7 @@ describe("where the arcade look reaches", () => {
 
   it("knows every game of cards the hub has", () => {
     const cards = GAMES.filter((g) => g.group === "cartas").map((g) => g.id);
-    expect([...CARD_GAMES].filter((id) => id !== "solitario")).toEqual(cards);
+    expect(CARD_GAMES.filter((id) => id !== "solitario")).toEqual(cards);
   });
 
   it("is kept in the profile, classic unless it says otherwise", () => {
