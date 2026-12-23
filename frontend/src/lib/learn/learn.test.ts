@@ -178,7 +178,7 @@ describe("LessonPlayer", () => {
     const input = screen.getByRole("spinbutton");
     await fireEvent.input(input, { target: { value: "7" } });
     await fireEvent.click(screen.getByRole("button", { name: "Comprobar" }));
-    expect(screen.getByRole("status").textContent).toContain("¡Bien!");
+    expect(screen.getByRole("status").textContent).toContain("¡Esa es!");
     await fireEvent.keyDown(window, { key: "Enter" });
 
     expect(screen.getByTestId("lesson-done").textContent).toContain("1 de 2");
@@ -241,7 +241,7 @@ describe("CourseMap", () => {
     await vi.waitFor(() => expect(screen.getByTestId("up-next").textContent).toContain("Segundo"));
     expect(screen.getByLabelText("3/3")).toBeTruthy();
     completeLevel("prueba", "dos", 0, 0);
-    await vi.waitFor(() => expect(screen.getByText(/Completaste el camino/)).toBeTruthy());
+    await vi.waitFor(() => expect(screen.getByText(/No queda nada por enseñarte/)).toBeTruthy());
     await fireEvent.click(screen.getByText("Reiniciar progreso"));
     expect(screen.getByTestId("up-next").getAttribute("href")).toBe("/prueba/learn/uno");
   });

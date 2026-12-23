@@ -13,10 +13,10 @@
   import ScreenButton from "./ScreenButton.svelte";
 
   // The app's home (/): a bar's table with a matchbox per game, since truco is scored with
-  // matches, and the question asked with them. By day the sun comes through the window; by
-  // night the matches of the title are lit and give the table its light. Truco's box is the big
-  // one. A game still being built shows shut, as coming soon. Each game's own home (/truco...)
-  // has its play, learn and rules.
+  // matches, and the title laid out with them: "¡Falta uno!", what a table shouts when it is a
+  // player short. By day the sun comes through the window; by night the matches of the title are
+  // lit and give the table its light. Truco's box is the big one. A game still being built shows
+  // shut, as coming soon. Each game's own home (/truco...) has its play, learn and rules.
 
   const [first, ...others] = GAMES;
   const groups = GROUPS.map((g) => ({

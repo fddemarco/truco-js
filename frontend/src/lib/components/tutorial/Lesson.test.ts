@@ -44,7 +44,7 @@ describe("Lesson", () => {
 
     await fireEvent.input(screen.getByRole("spinbutton"), { target: { value: "33" } });
     await fireEvent.click(screen.getByRole("button", { name: "Comprobar" }));
-    expect(screen.getByRole("status").textContent).toContain("¡Bien!");
+    expect(screen.getByRole("status").textContent).toContain("¡Esa es!");
     await fireEvent.click(screen.getByRole("button", { name: /Continuar/ }));
 
     expect(screen.getByTestId("lesson-done").textContent).toContain("1 de 2 respuestas correctas");
@@ -61,7 +61,7 @@ describe("Lesson", () => {
     await fireEvent.click(screen.getByRole("button", { name: /Continuar/ }));
 
     await fireEvent.click(screen.getByRole("button", { name: /Atrás/ }));
-    expect(screen.getByRole("status").textContent).toContain("¡Bien!");
+    expect(screen.getByRole("status").textContent).toContain("¡Esa es!");
     expect((screen.getByRole("button", { name: "7 de copas" }) as HTMLButtonElement).disabled).toBe(
       true,
     );
@@ -86,7 +86,7 @@ describe("Lesson", () => {
     expect(screen.getByTestId("cheatsheet").textContent).toContain("Querer");
     expect(screen.queryByTestId("lesson-step")).toBeNull();
     await fireEvent.click(screen.getByRole("button", { name: /Volver a la lección/ }));
-    expect(screen.getByRole("status").textContent).toContain("¡Bien!");
+    expect(screen.getByRole("status").textContent).toContain("¡Esa es!");
   });
 
   it("draws each ronda's result as a win, lose or draw marker, with the colour guide", () => {

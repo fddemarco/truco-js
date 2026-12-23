@@ -31,9 +31,9 @@ describe("GamesHub", () => {
     expect(screen.queryAllByText("Próximamente")).toHaveLength(0);
   });
 
-  it("asks its question in words too, and puts a match per player in each box", () => {
+  it("says its title in words too, and puts a match per player in each box", () => {
     const { container } = render(GamesHub);
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("¿A qué jugamos?");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("¡Falta uno!");
     const matches = (id: string) => container.querySelectorAll(`.matchbox.${id} .head`).length;
     expect(matches("truco")).toBe(6);
     expect(matches("naval")).toBe(2);

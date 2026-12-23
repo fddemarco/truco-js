@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Truco",
   "short_name": "Truco",
-  "description": "Juegos de cartas con la baraja española, contra bots o con amigos.",
+  "description": "Una mesa de bar en el bolsillo: truco, escoba, dados y más, con amigos o contra bots.",
   "lang": "es",
   "start_url": "/",
   "scope": "/",
