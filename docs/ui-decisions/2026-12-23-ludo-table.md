@@ -1,6 +1,6 @@
 # Ludo is a wooden board on the bar, and one tap moves a token
 
-Pull request: #PRNUM
+Pull request: #129
 
 Ludo's board lies on the same 3D bar as generala, with a small felt tray for its one die: beside the board in a wide window, under it on a phone. The camera never moves, so nothing shifts under a token on its way. The board is turned so the player of this device has their colour nearest, and it stays turned that way when a phone is passed around: everyone sees everything, so there is no curtain, and a board that spins at every turn is hard to follow.
 
