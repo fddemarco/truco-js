@@ -180,7 +180,8 @@ The cup game, generala and batalla naval are drawn in 3D (`frontend/src/lib/stag
 - **One lamp.** Warm, from behind and above; a dim fill from the player's side; a cool rim. The felt and what is on it are the brightest things in the picture.
 - **Everything stands on something.** A thing on the table has its shadow and a dark patch under it (`contact`), which fades as it goes up.
 - **Nothing jumps.** A thing moves only from where it is, from one round to the next too. If the game has to go back, it rewinds.
-- **Scenery is allowed here, off the felt.** It stands beside the game or behind it, it never moves by itself, and a tap may make it do something small. It can't touch the game, cover it or say anything about it. Two or three things at most in a tall window.
+- **Scenery is allowed here, off the felt.** It stands beside the game or behind it, it never moves by itself, and a tap may make it do something small. It can't touch the game, cover it or say anything about it. Two or three things at most in a tall window. What a tap makes them do happens in sight: a nut or the glass comes to the middle of the picture, where the player's mouth is, and the siphon stands where its jet can be seen.
+- **Modo Fiesta is the one thing that falls on the felt.** In the cup game a surprise is part of the round, given by the rules, not scenery: it happens while the cups stand still, covers none of them once it is over, and says its name at the top.
 - **Nothing is drawn while nothing moves,** and a slow device gets fewer pixels before it gets fewer frames.
 - **Reduced motion** cuts camera moves and flourishes. A movement that is the game (a shuffle) stays.
 - **The picture never tells the result late or early.** Dice land on the server's numbers ([ADR 0017](adr/0017-dice-results-from-the-server.md)), and until they lie still no word, number or sheet on the page gives them away.
