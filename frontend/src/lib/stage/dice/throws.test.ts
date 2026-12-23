@@ -1,6 +1,6 @@
 import { Quaternion, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
-import { FLIGHT_S, TOSS_S, tossLeft, tossPace } from "./show";
+import { FLIGHT_S, TOSS_S, tossLeft, tossPace } from "./toss";
 import { FACE, flight, swapFaces, topOf, variety, type Turn } from "./throws";
 
 const NUMBERS = [1, 2, 3, 4, 5, 6];

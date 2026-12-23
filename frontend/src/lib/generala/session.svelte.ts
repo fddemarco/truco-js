@@ -9,7 +9,7 @@ import { play as sound } from "$lib/audio.svelte";
 import { profile } from "$lib/profile.svelte";
 import type { Beat } from "$lib/table/beats";
 import { seatHeader, TableSession, type ApiResult } from "$lib/table/session.svelte";
-import { tossLeft, tossPace } from "./show";
+import { tossLeft, tossPace } from "$lib/stage/dice/toss";
 import type { Box, GeneralaEvent, GeneralaPlay, GeneralaStepView, GeneralaView } from "./types";
 
 export interface GeneralaBeat extends Beat<GeneralaView> {

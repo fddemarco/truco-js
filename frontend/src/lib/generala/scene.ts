@@ -5,14 +5,16 @@
  * number is what lands on top (docs/adr/0017).
  */
 import * as THREE from "three";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { CUP_HEIGHT, cupMesh } from "$lib/stage/dice/cup";
+import { clatter, dieGeometry, dieMaterial } from "$lib/stage/dice/die";
+import { flight, swapFaces, topOf, type Flight } from "$lib/stage/dice/throws";
+import { LIFT_S, SHAKE_S, TIP_S } from "$lib/stage/dice/toss";
 import { calm, clamp, ease, mixed } from "$lib/stage/ease";
 import { chime, knock } from "$lib/stage/knock";
 import { FLOOR } from "$lib/stage/room";
 import type { Shot } from "$lib/stage/stage";
 import {
   contact,
-  painted,
   shadowed,
   slab,
   standard,
@@ -22,80 +24,15 @@ import {
   type Look,
 } from "$lib/stage/surfaces";
 import { Table3D, type TableOptions } from "$lib/stage/table";
-import { LIFT_S, SHAKE_S, TIP_S, type DiceShow, type Throw } from "./show";
-import { flight, swapFaces, topOf, type Flight } from "./throws";
+import type { DiceShow, Throw } from "./show";
 
 const DICE = 5;
-const CUP_HEIGHT = 2.7;
 /** The rack in front of the player, where the dice set aside stand. */
 const RACK = { z: 4.75, y: 0.62, gap: 1.5 };
 const UP = vec(0, 1, 0);
 const UPSIDE_DOWN = new THREE.Quaternion().setFromAxisAngle(vec(1, 0, 0), Math.PI);
 /** The middle of the felt a die can lie on, and how far apart two must be. */
 const FELT = { x: 3.4, z: 2.4, apart: 1.4 };
-
-const PIPS: Readonly<Record<number, readonly number[]>> = {
-  1: [4],
-  2: [0, 8],
-  3: [0, 4, 8],
-  4: [0, 2, 6, 8],
-  5: [0, 2, 4, 6, 8],
-  6: [0, 2, 3, 5, 6, 8],
-};
-/** The number on each side of the die, in BoxGeometry's order: +x, -x, +y, -y, +z, -z. */
-const SIDES = [1, 6, 2, 5, 3, 4];
-
-/** One texture for the six faces, three across and two down. */
-function dieMaterial(): THREE.MeshStandardMaterial {
-  const pips = (size: number, draw: (x: number, y: number, r: number) => void) => {
-    const cell = size / 3;
-    SIDES.forEach((number, i) => {
-      for (const spot of PIPS[number]) {
-        const x = ((i % 3) + 0.25 + (spot % 3) * 0.25) * cell;
-        const y = (Math.floor(i / 3) + 0.25 + Math.floor(spot / 3) * 0.25) * 1.5 * cell;
-        draw(x, y, cell * (number === 1 ? 0.125 : 0.095));
-      }
-    });
-  };
-  // A cell is 1 by 1.5 on the square canvas, so a round pip is painted as an ellipse.
-  const dot = (c: CanvasRenderingContext2D, x: number, y: number, r: number) => {
-    c.beginPath();
-    c.ellipse(x, y, r, r * 1.5, 0, 0, 7);
-    c.fill();
-  };
-  const map = painted(1024, 1024, (c, n) => {
-    c.fillStyle = "#efe3c8";
-    c.fillRect(0, 0, n, n);
-    c.fillStyle = "#1c1410";
-    pips(n, (x, y, r) => dot(c, x, y, r));
-  });
-  const bumpMap = painted(
-    1024,
-    1024,
-    (c, n) => {
-      c.fillStyle = "#fff";
-      c.fillRect(0, 0, n, n);
-      for (let ring = 1; ring > 0; ring -= 0.1) {
-        const grey = Math.round(255 * ring ** 2);
-        c.fillStyle = `rgb(${grey} ${grey} ${grey})`;
-        pips(n, (x, y, r) => dot(c, x, y, r * (0.35 + 0.75 * ring)));
-      }
-    },
-    { colour: false },
-  );
-  return standard({ map, bumpMap, bumpScale: 4, roughness: 0.32 });
-}
-
-function dieGeometry(): THREE.BufferGeometry {
-  const geometry = new RoundedBoxGeometry(1, 1, 1, 4, 0.15);
-  const { uv } = geometry.attributes;
-  const perSide = uv.count / 6;
-  for (let i = 0; i < uv.count; i++) {
-    const side = Math.floor(i / perSide);
-    uv.setXY(i, ((side % 3) + uv.getX(i)) / 3, (1 - Math.floor(side / 3) + uv.getY(i)) / 2);
-  }
-  return geometry;
-}
 
 /** `turn` with its yaw taken out, so a die set aside stands straight with the same number up. */
 function straight(turn: THREE.Quaternion): THREE.Quaternion {
@@ -139,49 +76,6 @@ interface Toss {
   flight: Flight | null;
   heard: boolean;
   done: () => void;
-}
-
-function cupMesh(look: Look): THREE.Group {
-  const group = new THREE.Group();
-  const [mouth, base, h] = [1.3, 1.08, CUP_HEIGHT];
-  group.add(
-    shadowed(
-      new THREE.Mesh(
-        turned([
-          [mouth, 0],
-          [mouth + 0.07, 0.03],
-          [mouth + 0.07, 0.2],
-          [mouth, 0.24],
-          [base + 0.06, h - 0.36],
-          [base + 0.1, h - 0.32],
-          [base + 0.1, h - 0.12],
-          [base, h],
-          [0, h],
-        ]),
-        look.leather,
-      ),
-    ),
-    new THREE.Mesh(
-      turned([
-        [mouth, 0],
-        [mouth - 0.1, 0.04],
-        [base - 0.06, h - 0.12],
-        [0, h - 0.12],
-      ]),
-      look.lining,
-    ),
-  );
-  const thread = standard({ color: "#c9a26a", roughness: 0.9 });
-  for (const [r, y] of [
-    [mouth + 0.02, 0.3],
-    [base + 0.075, h - 0.42],
-  ]) {
-    const stitch = new THREE.Mesh(new THREE.TorusGeometry(r, 0.022, 6, 48), thread);
-    stitch.rotation.x = Math.PI / 2;
-    stitch.position.y = y;
-    group.add(stitch);
-  }
-  return group;
 }
 
 export interface DiceOptions extends TableOptions {
@@ -460,27 +354,9 @@ class DiceTable extends Table3D implements DiceShow {
       knock({ pitch: 1100 + Math.random() * 900, volume: 0.12 + Math.random() * 0.14 });
     if (flown >= 0 && !toss.heard) {
       toss.heard = true;
-      this.clatter(toss.flight!, toss.rolling.length);
+      clatter(toss.flight!, toss.rolling.length, this.options.pace());
     }
     this.ground();
-  }
-
-  /** A knock whenever a die changes speed suddenly: a bounce or a crash. */
-  private clatter(thrown: Flight, count: number): void {
-    const step = 1 / 30;
-    const pace = this.options.pace();
-    for (let i = 0; i < count; i++) {
-      for (let time = step; time < thrown.seconds - step; time += step) {
-        const [a, b, c] = [-1, 0, 1].map((k) => vec(...thrown.at(i, time + k * step).position));
-        const jolt = c.sub(b).sub(b.clone().sub(a)).length() / step;
-        if (jolt > 3)
-          knock({
-            delay: time * pace,
-            volume: Math.min(0.5, jolt * 0.035),
-            pitch: 900 + jolt * 120 + Math.random() * 500,
-          });
-      }
-    }
   }
 
   // --- the dice at rest -----------------------------------------------------------------
