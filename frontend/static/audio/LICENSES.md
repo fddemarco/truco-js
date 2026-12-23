@@ -1,0 +1,13 @@
+# Where the music comes from
+
+- **`<game>/*.ogg`**: original instrumental pieces, written for this app. Their scores are in `frontend/scripts/music/scores/` and `pnpm music` plays them. Nothing in them is taken from a recording or from another piece.
+- **`menu-*`, `music-*`, `settings`, `card`, `shuffle`, `turn`**: the app's first sounds, added with its art (`assets/audio/`, `docs/art-prompts.md` Part 4).
+
+The scores are played with the instruments of **MuseScore General (Lite) 0.2**, a bank of recorded instruments under the MIT licence, some of its samples in the public domain or CC0. The bank itself isn't part of the app, only music played with it. Its credits:
+
+- MuseScore General: © 2018-2021 S. Christian Collins; Debian packaging © 2018-2021 mirabilos.
+- MuseScore Drumline samples (CC0): S. Christian Collins and Amir Oosman. Splendid Grand piano, from AKAI S5000 (public domain). Open crash samples from the Versilian Community Sample Library (CC0), Sam Gossner.
+- FluidR3 Mono GM: © 2014-2017 Michael Cowgill; temple blocks © 2002 Ethan Winer; drumline cymbals © 2016 Michael Schorsch.
+- Fluid (R3) GM: © 2000-2002, 2008 Frank Wen.
+
+MIT licence: <https://opensource.org/license/mit>. The bank's full notice is the `ICMT` text inside it and `package/MuseScore_General_Lite.copyright` in the npm package `@librescore/sf3` 0.8.0, where `pnpm music` gets it.
