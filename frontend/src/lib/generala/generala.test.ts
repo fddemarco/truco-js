@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import GeneralaTable from "./GeneralaTable.svelte";
 import { points } from "./rules";
 import { GeneralaSession, stepBeat } from "./session.svelte";
-import { TOSS_S } from "./show";
+import { TOSS_S } from "$lib/stage/dice/toss";
 import { boxLabel, eventText } from "./text";
 import type { Box, GeneralaEvent, GeneralaStepView, GeneralaView } from "./types";
 

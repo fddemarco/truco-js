@@ -1,7 +1,7 @@
 <script lang="ts">
   import { i18n } from "$lib/i18n.svelte";
   import type { Text } from "$lib/learn/course";
-  import DieFace from "./DieFace.svelte";
+  import DieFace from "$lib/stage/dice/DieFace.svelte";
 
   // What the lessons draw: rows of dice, the ones set aside with a ring.
   let {

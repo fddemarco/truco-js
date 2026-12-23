@@ -1,5 +1,5 @@
 /**
- * Records the dice throws of the 3D generala (src/lib/generala/throws.json): Rapier, a physics
+ * Records the dice throws of the 3D tables (src/lib/stage/dice/throws.json): Rapier, a physics
  * engine, runs here, once, and the table only plays the recordings back, so no engine is
  * shipped to the browser (docs/adr/0017).
  *
@@ -14,7 +14,7 @@ import { writeFileSync } from "node:fs";
 const PER_COUNT = 10; // throws kept for each number of dice; mirroring doubles them
 const HZ = 30;
 const STEPS_PER_SAMPLE = 4;
-const MAX_S = 1.75; // a longer throw makes the table wait: `FLIGHT_S` in throws.ts
+const MAX_S = 1.75; // a longer throw makes the table wait: `FLIGHT_S` in toss.ts
 const TRAY = { x: 4.2, z: 3.2 }; // half sizes of the felt between the walls
 const EDGE = 0.09; // the die's rounded edge
 const MOUTH = { x: 2, y: 3.1, z: 1.4 }; // the cup's mouth
@@ -140,5 +140,5 @@ for (let count = 1; count <= 5; count++) {
     `${count} dice: kept ${kept.length} of ${tries}, ${Math.min(...seconds).toFixed(1)} to ${Math.max(...seconds).toFixed(1)} s`,
   );
 }
-const out = new URL("../src/lib/generala/throws.json", import.meta.url);
+const out = new URL("../src/lib/stage/dice/throws.json", import.meta.url);
 writeFileSync(out, `${JSON.stringify({ hz: HZ, throws })}\n`);

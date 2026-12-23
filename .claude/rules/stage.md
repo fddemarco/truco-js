@@ -19,3 +19,5 @@ paths:
   `animate(seconds, step, maxDt)`; draws only while something moves;
   `steady` holds the camera), room.ts (the bar, the lamp, the things a tap plays with), surfaces.ts (painted textures, materials, `slab`, `turned`, `contact`, `disposeAll`), table.ts (Table3D: stage + room + a game's taps, and `grab` for what is dragged), StageCanvas.svelte (the canvas: loading, taps, dragging, turning the head), knock.ts (sounds made in code: `knock`, `chime`, `crunch`, `gulp`;
   at the profile's effects volume), ease.ts, webgl.ts (`hasWebGL`)
+- `frontend/src/lib/stage/dice/`: the dice any 3D table throws (ADR 0017): die.ts (`dieGeometry`, `dieMaterial`, `clatter`: a throw's knocks), cup.ts (the leather cup), throws.ts + throws.json (the recorded throws of 1 to 5 dice, `flight(count, seed)`, `swapFaces`: the turn that puts the server's number on top;
+  made by scripts/bake-throws.mjs), toss.ts (how long a throw takes, `tossPace`; no three.js), DieFace.svelte (a flat die)

@@ -38,7 +38,6 @@ paths:
 ## Frontend
 
 - `frontend/src/lib/generala/`: generala, with 3D dice: session.svelte.ts (GeneralaSession extends TableSession: `roll(keep)`, `write(box)`;
-  a throw's beat lasts as long as it takes to roll, `stepBeat`), show.ts (DiceShow: what the table asks of whatever draws the dice, and the times: shake, throw, pace), scene.ts (three.js;
-  only through `await import`), throws.ts + throws.json (the recorded throws, `flight(count, seed)`, `swapFaces`: the turn that puts the server's number on top;
-  made by scripts/bake-throws.mjs, ADR 0017), FlatDice.svelte + DieFace.svelte (without WebGL, and in the tests), GeneralaTable.svelte (tap a die to keep it, choose a box and then write it;
+  a throw's beat lasts as long as it takes to roll, `stepBeat`), show.ts (DiceShow: what the table asks of whatever draws the dice, see stage/dice/toss.ts for the times), scene.ts (three.js;
+  only through `await import`), the die, the cup and the recorded throws are the stage's (`$lib/stage/dice/`, stage.md), FlatDice.svelte (without WebGL, and in the tests), GeneralaTable.svelte (tap a die to keep it, choose a box and then write it;
   keys 1-5 for the dice, space rolls, Enter writes), Planilla.svelte (everyone's sheet), Boxes.svelte (a phone's own boxes), EndPanel.svelte, rules.ts (`points` for the lessons, checked against the engine by made.json), text.ts, setup.ts, course.ts + Figure.svelte, rules/
