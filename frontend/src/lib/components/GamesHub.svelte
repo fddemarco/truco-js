@@ -2,7 +2,6 @@
   import "@fontsource/ranchers/latin-400.css";
   import { APP_NAME } from "$lib/app";
   import { GAMES, gamesIn, GROUPS, type GameEntry } from "$lib/games";
-  import BarTable from "$lib/hub/BarTable.svelte";
   import Matchbook from "$lib/hub/Matchbook.svelte";
   import Matchbox from "$lib/hub/Matchbox.svelte";
   import MatchLettering from "$lib/hub/MatchLettering.svelte";
@@ -42,8 +41,6 @@
     </p>
   </div>
 {/snippet}
-
-<BarTable />
 
 <div class="hub relative mx-auto max-w-6xl">
   <div class="dark" aria-hidden="true"></div>

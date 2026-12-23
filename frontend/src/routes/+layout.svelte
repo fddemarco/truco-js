@@ -16,6 +16,7 @@
   import { watchScreen } from "$lib/screen.svelte";
   import { theme, watchTheme } from "$lib/theme.svelte";
   import { off } from "$lib/view";
+  import { floorAt } from "$lib/hub/floor";
   import { arcadeGame, gameAt, nameTable } from "$lib/look/look.svelte";
   import Paint from "$lib/look/Paint.svelte";
   import "../app.css";
@@ -46,6 +47,7 @@
   const dark = $derived((theme.night || arcade) && !home && !atTable ? "theme-table" : "");
   $effect.pre(() => {
     document.documentElement.dataset.look = arcade ? "arcade" : "classic";
+    document.documentElement.dataset.floor = arcade ? "paper" : floorAt(page.url.pathname);
   });
   // A table's address doesn't say its game: until its page does, it is the one it came from.
   $effect.pre(() => {
