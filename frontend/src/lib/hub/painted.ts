@@ -21,4 +21,5 @@ export const PAINTED: Partial<Record<GameId, Painted>> = {
   poker: { shape: "label", width: 800, height: 533 },
   mahjong: { shape: "label", width: 800, height: 533 },
   bolita: { shape: "label", width: 800, height: 533 },
+  palabras: { shape: "label", width: 800, height: 533 },
 };
