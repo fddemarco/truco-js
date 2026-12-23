@@ -20,6 +20,7 @@ import { Rng, mix } from "../sim/rng.ts";
 import { build, type Bot } from "../bots/index.ts";
 import "../bots/cfr.ts";
 import "../bots/deepsearch.ts";
+import "../bots/habits.ts";
 import { Observation, observe } from "../bots/obs.ts";
 import { nameOf } from "./catalog.ts";
 

@@ -23,6 +23,9 @@
  *                                                  evolution strategies on an rl net's weights
  *   leaks [<bot>] [--manos 200000] [--seed 1] [--show 15]
  *                                                  the bot's costliest decisions
+ *   habits [--units 1000] [--partidos 500] [--seed 9000] [--slug name --hypothesis "..."]
+ *                                                  what each habit of the champion is worth,
+ *                                                  for the tutorial (tutorial/habits.json)
  *   improve [--cycles 1] [--updates 300] [--seed 1000]
  *                                                  the self-improving loop: find the champion's
  *                                                  leaks, train on them, evaluate, promote
@@ -67,6 +70,7 @@ import { cycle } from "./improve.ts";
 import { DEFAULTS as DEEP, DeepTrainer } from "./deep.ts";
 import { DeepNet, shapeOf } from "../bots/deep.ts";
 import { compare, HELD_OUT } from "./compare.ts";
+import * as habits from "./habits.ts";
 import { generation } from "./es.ts";
 import { nashWeights } from "./nash.ts";
 import { Mccfr, writeCfr } from "./cfr.ts";
@@ -533,6 +537,39 @@ async function leaksCommand(pos: string[], f: Record<string, string>): Promise<v
   }
 }
 
+/** What each habit of the champion is worth (`lab/habits.ts`), for the tutorial's lessons. */
+async function habitsCommand(f: Record<string, string>): Promise<void> {
+  const bot = champions.read().pica_pica;
+  const note = f.hypothesis
+    ? notebook.open(
+        f.slug ?? "habits",
+        f.hypothesis,
+        `pnpm lab ${process.argv.slice(2).map(quote).join(" ")}`,
+      )
+    : null;
+  const workers = new Pool(truco, f.workers ? Number(f.workers) : undefined);
+  try {
+    const h = await habits.measure(
+      bot,
+      habits.TABLE_RIVALS.map(resolve),
+      [resolve("champion"), ...HELD_OUT.map(resolve)],
+      {
+        units: Number(f.units ?? 1000),
+        partidos: Number(f.partidos ?? 500),
+        seed: Number(f.seed ?? 9000),
+      },
+      workers,
+      console.log,
+    );
+    habits.write(h);
+    const text = habits.format(h);
+    console.log(`\n${text}`);
+    if (note) notebook.addResults(note, text);
+  } finally {
+    await workers.close();
+  }
+}
+
 /** The self-improving loop (`lab/improve.ts`): each cycle is a note, and its promotions are
  * written to champions.json. The table offers a new champion once it is rated (`elo`, then
  * PICKS in roster.ts and `roster`). */
@@ -950,6 +987,8 @@ async function main(): Promise<void> {
     }
     case "leaks":
       return leaksCommand(pos, flags);
+    case "habits":
+      return habitsCommand(flags);
     case "improve":
       return improveCommand(flags);
     case "status":
