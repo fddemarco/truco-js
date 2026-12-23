@@ -7,12 +7,14 @@
  * ($lib/local) need the page, the art and the engine (Pyodide), never the server.
  *
  * - Installing caches the build, the cards, avatars, UI art and Pyodide (one cache per
- *   deploy; older ones are dropped when the new worker takes over).
+ *   deploy; older ones are dropped when the new worker takes over), a few files at a time and
+ *   copying what hasn't changed from the last deploy's: someone may be playing meanwhile
+ *   (src/lib/precache.ts). What only the opt-in camera needs is cached once used.
  * - Pages: the network first (a new deploy shows at once), the cached app shell when there
  *   is none or it hangs.
  * - Our own files: the cache first; sound and anything else is cached the first time it is
- *   fetched. Art URLs carry `?v=<hash>` (src/lib/art.ts): matched without it, since each
- *   deploy has its own cache.
+ *   fetched. Art URLs carry `?v=<hash>` (src/lib/art.ts): kept and matched by their path,
+ *   without it, since each deploy has its own cache.
  * - Sound: `<audio>` asks for byte ranges. The whole file is fetched once (without the range)
  *   and cached, and each range is answered from it with a 206, as media elements expect.
  * - A request the network can't answer (offline, or aborted: an `<audio>` that stopped)
@@ -23,6 +25,7 @@
  * - In development (`pnpm dev`) it caches nothing.
  */
 import { build, files, version } from "$service-worker";
+import { cacheKey, fill } from "$lib/precache";
 
 const sw = self as unknown as ServiceWorkerGlobalScope;
 const CACHE = `truco-${version}`;
@@ -30,20 +33,33 @@ const API_CACHE = "truco-api";
 const SHELL = "/";
 const PAGE_TIMEOUT_MS = 4000;
 
+/** The camera's face reader (two builds of 15 MB): off unless the player turns it on. */
+const onDemand = (file: string) => file.includes("/vision_wasm_");
 const PRECACHE = [
   SHELL,
-  ...build,
+  ...build.filter((f) => !onDemand(f)),
   ...files.filter((f) => !["/models/", "/audio/"].some((dir) => f.startsWith(dir))),
 ];
 const API_READS = ["/api/bots/presets", "/api/games/scoring"];
 
-sw.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches
-      .open(CACHE)
-      .then((cache) => cache.addAll(PRECACHE))
-      .then(() => sw.skipWaiting()),
+async function install(): Promise<void> {
+  const before = (await caches.keys()).filter(
+    (k) => k.startsWith("truco-") && k !== CACHE && k !== API_CACHE,
   );
+  const built = new Set(build);
+  await fill({
+    cache: await caches.open(CACHE),
+    old: await Promise.all(before.map((k) => caches.open(k))),
+    urls: PRECACHE,
+    optional: build.filter(onDemand),
+    immutable: (url) => built.has(url),
+    fetch: (url) => fetch(url),
+  });
+  await sw.skipWaiting();
+}
+
+sw.addEventListener("install", (event) => {
+  event.waitUntil(install());
 });
 
 sw.addEventListener("activate", (event) => {
@@ -100,11 +116,12 @@ async function apiRead(request: Request): Promise<Response> {
 
 async function asset(request: Request): Promise<Response> {
   const cache = await caches.open(CACHE);
-  const cached = await cache.match(request, { ignoreSearch: true });
+  const key = cacheKey(request.url);
+  const cached = await cache.match(key);
   if (cached) return cached;
   const res = await fetch(request);
   // Whole files only (a media Range request answers 206, which the cache refuses).
-  if (res.status === 200 && res.type === "basic") await cache.put(request, res.clone());
+  if (res.status === 200 && res.type === "basic") await cache.put(key, res.clone());
   return res;
 }
 

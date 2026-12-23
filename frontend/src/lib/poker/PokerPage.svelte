@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { goto } from "$app/navigation";
   import { preloadAvatars } from "$lib/avatar/preload";
+  import { preloadDeck } from "$lib/cardPreload";
   import TableShell from "$lib/table/TableShell.svelte";
   import type { TableView } from "$lib/table/types";
   import PokerTable from "./PokerTable.svelte";
@@ -16,6 +17,7 @@
   const game = new PokerSession(gameId, () => goto("/", { replaceState: true }));
   // svelte-ignore state_referenced_locally
   game.onTurned = onRoom ?? null;
+  onMount(() => preloadDeck("english"));
   onMount(() => game.start());
 
   $effect(() => {
