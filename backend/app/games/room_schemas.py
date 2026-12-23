@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
+from app.games.canasta.schemas import CanastaOptions
 from app.games.casita.schemas import CasitaOptions
 from app.games.chancho.schemas import ChanchoOptions
 from app.games.characters import Character
@@ -55,6 +56,7 @@ RoomOptions = Annotated[
     | DominoOptions
     | PalabrasRoomOptions
     | GeneralaRoomOptions
+    | CanastaOptions
     | NavalOptions,
     Field(discriminator="game"),
 ]

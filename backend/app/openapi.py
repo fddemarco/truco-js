@@ -89,6 +89,12 @@ TAGS = [
         "Joining a seat and reading the table go through `games`, like every table game.",
     },
     {
+        "name": "canasta",
+        "description": "Canasta: create a partida and move (draw or take the pozo, put cards "
+        "down, throw one, cut). Joining a seat and reading the table go through `games`, like "
+        "every table game.",
+    },
+    {
         "name": "naval",
         "description": "Batalla naval: create a partida and move (place the ships or shoot). "
         "Joining a seat and reading the table go through `games`, like every table game.",
