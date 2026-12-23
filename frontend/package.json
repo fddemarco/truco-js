@@ -18,7 +18,7 @@
     "bake-throws": "node scripts/bake-throws.mjs",
     "gen-mahjong": "node scripts/mahjong-tiles.mjs",
     "import-art": "node scripts/import-art.mjs",
-    "gen-api": "openapi-typescript openapi.json --default-non-nullable false -o src/lib/api/schema.d.ts && prettier --write src/lib/api/schema.d.ts",
+    "gen-api": "openapi-typescript openapi.json --default-non-nullable false -o src/lib/api/schema.d.ts",
     "lab:bench": "node src/lib/bots/lab/bench.ts",
     "lab": "node src/lib/bots/lab/cli.ts",
     "vosk-model": "node scripts/vosk-model.mjs",
