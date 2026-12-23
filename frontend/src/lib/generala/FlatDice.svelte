@@ -3,8 +3,9 @@
   import { t } from "$lib/i18n.svelte";
   import { calm } from "$lib/stage/ease";
   import { knock } from "$lib/stage/knock";
-  import DieFace from "./DieFace.svelte";
-  import { tossLeft, type DiceShow, type Throw } from "./show";
+  import DieFace from "$lib/stage/dice/DieFace.svelte";
+  import { tossLeft } from "$lib/stage/dice/toss";
+  import type { DiceShow, Throw } from "./show";
   import { DICE } from "./types";
 
   // The dice where there is no WebGL: the same promises as the 3D table (`show.ts`), drawn
