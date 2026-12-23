@@ -20,6 +20,7 @@ describe("the games catalogue", () => {
       "conga",
       "chancho",
       "casita",
+      "canasta",
       "poker",
     ]);
     expect(cards.map((g) => g.href)).toEqual([
@@ -29,6 +30,7 @@ describe("the games catalogue", () => {
       "/conga",
       "/chancho",
       "/casita",
+      "/canasta",
       "/poker",
     ]);
   });

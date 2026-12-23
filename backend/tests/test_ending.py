@@ -123,6 +123,7 @@ def test_nobody_can_forfeit_before_the_start_or_for_a_bot(client):
         ("/api/domino", {}, [1]),
         ("/api/palabras", {}, [1]),
         ("/api/generala", {}, [1]),
+        ("/api/canasta", {"format": "mano_a_mano"}, [1]),
         ("/api/naval", {}, [1]),
         ("/api/poker", {}, [1]),
         # Three play each for themselves: two are left, so nobody wins.
@@ -151,6 +152,7 @@ MOVES = {
     "/api/domino": {"kind": "robar"},
     "/api/palabras": {"kind": "pasar"},
     "/api/generala": {"kind": "tirar"},
+    "/api/canasta": {"kind": "robar"},
     "/api/naval": {"kind": "tirar", "cells": [0]},
     "/api/poker": {"kind": "igualar"},
 }
