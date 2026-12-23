@@ -32,7 +32,6 @@
     canPlay,
     cardKeys,
     envidoSaid,
-    leadingCards,
     prompt,
     status,
     type Prompt,
@@ -282,16 +281,6 @@
     }
     return { tone: "wait", key: "game.prompt.idle" };
   });
-
-  // The card winning the ronda being played (the ronda closes once everyone has played).
-  const current = $derived(view.rounds.length > view.results.length ? view.rounds.at(-1) : null);
-  const leading = $derived(
-    current ? leadingCards(current, (s) => view.seats[s].team) : { seats: [], tie: false },
-  );
-  function leads(seat: number): "lead" | "tie" | null {
-    if (!current?.some((p) => p.seat === seat) || !leading.seats.includes(seat)) return null;
-    return leading.tie ? "tie" : "lead";
-  }
 
   function nameOf(seat: number | null | undefined) {
     if (seat == null) return "";
@@ -599,7 +588,6 @@
   {@const keys = cardKeys(cards)}
   {@const fly = flying(seat)}
   {@const won = wonRonda(seat)}
-  {@const lead = leads(seat)}
   {@const centre =
     ((col + 0.5) * stacksWidth) / cols + (from === "far" ? -played.shift : played.shift)}
   {@const nudge = spreadNudge(centre, played.card, cards.length, stacksWidth)}
@@ -614,9 +602,8 @@
       <div
         class="played absolute rounded-[4%/2.7%] {fly !== null && last
           ? `fly fly-${from}`
-          : ''} {won && last ? 'winner' : ''} {lead && last ? lead : ''}"
+          : ''} {won && last ? 'winner' : ''}"
         style="--i: {i}; z-index: {i}"
-        data-lead={lead && last ? lead : undefined}
       >
         <CardSmoke effect={c.effect}>
           {#if c.number === 0}
@@ -626,12 +613,6 @@
             <PlayingCard number={c.number} suit={c.suit as Suit} class="w-full shadow-md" />
           {/if}
         </CardSmoke>
-        {#if lead === "lead" && last}
-          <span
-            class="star absolute -top-2 -right-2 flex size-5 items-center justify-center rounded-full bg-amber-400 text-[0.7rem] text-amber-950 shadow"
-            aria-hidden="true">★</span
-          >
-        {/if}
       </div>
     {/each}
   </div>
@@ -827,8 +808,8 @@
   </div>
 {/snippet}
 
-<!-- What is going on, in words: hidden on your move (the playable cards light up instead), its
-     room kept so the table doesn't move. -->
+<!-- What is going on, in words: hidden on your move (the hand is bright instead of dimmed),
+     its room kept so the table doesn't move. -->
 {#snippet promptLine(cls: string)}
   <div
     class="rounded-xl border-l-4 px-3 shadow-lg {TONES[hint.tone]} {cls}"
@@ -1383,7 +1364,7 @@
           {/if}
         </div>
 
-        <!-- whose move it is ("your turn" needs no words: the playable cards light up green) -->
+        <!-- whose move it is ("your turn" needs no words: the hand is bright instead of dimmed) -->
         {@render promptLine("py-2 text-sm font-semibold backdrop-blur")}
       </aside>
 
@@ -1740,23 +1721,7 @@
     transform: none;
   }
 
-  /* The card winning the ronda so far: gold. A tie between teams: both silver. */
-  .lead {
-    box-shadow:
-      0 0 0 3px #fbbf24,
-      0 0 22px 6px rgb(251 191 36 / 0.65);
-    transform: translateY(-5px) scale(1.06);
-    transition:
-      transform 0.25s ease-out,
-      box-shadow 0.25s ease-out;
-  }
-  .tie {
-    box-shadow:
-      0 0 0 3px #e2e8f0,
-      0 0 16px 4px rgb(226 232 240 / 0.6);
-  }
-  /* A number said in the envido: it pops up, and the best so far turns gold like the card
-     winning a ronda (.lead). */
+  /* A number said in the envido: it pops up, and the best so far turns gold. */
   .tanto {
     animation: tanto-in calc(0.3s * var(--pace, 1)) ease-out both;
     transition:
