@@ -11,7 +11,6 @@ from app.games.characters import Character, Marker
 from app.games.table_schemas import (
     READ,
     EventView,
-    GameKind,
     GameSpeed,
     TableSeatView,
     TableView,
@@ -35,7 +34,7 @@ class NavalSeatSetup(BaseModel):
 class NavalOptions(BaseModel):
     """How a batalla naval table plays, whoever sits at it."""
 
-    game: Literal[GameKind.NAVAL] = GameKind.NAVAL
+    game: Literal["naval"] = "naval"
     tiros: Tiros = Tiros.REPITE  # a turn's shots: one, again after a hit, or a volley
     fleet: Fleet = Fleet.CLASICA
     touching: bool = False  # the ships of a fleet may touch each other
@@ -111,7 +110,7 @@ class NavalView(TableView[NavalSeatView]):
     Events: `reparto` (it starts), `colocar` (`seat` is ready), `empieza` (`seat` shoots first),
     `tirar` (`seat`, `shots`) and `resultado` (`seat` won)."""
 
-    game: GameKind = GameKind.NAVAL
+    game: str = "naval"
     events: list[NavalEventView] = []  # type: ignore[reportIncompatibleVariableOverride]
     tiros: Tiros
     fleet: Fleet

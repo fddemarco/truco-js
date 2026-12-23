@@ -23,7 +23,7 @@ from app.games.palabras.schemas import (
     WordView,
 )
 from app.games.platform import GameError, Seat, TableGame
-from app.games.table_schemas import EventView, GameKind, GameSpeed
+from app.games.table_schemas import EventView, GameSpeed
 from app.palabras.board import PalabrasError, Placed
 from app.palabras.bots import PalabrasLevel, choose
 from app.palabras.game import QUIET_ROUNDS, Config, Event, Partida
@@ -58,7 +58,7 @@ def tiles_view(placed: tuple[Placed, ...]) -> list[PlacedTile]:
 class PalabrasSession(TableGame[PalabrasView]):
     """A partida of the word game at the table."""
 
-    game = GameKind.PALABRAS
+    game = "palabras"
 
     def __init__(
         self,

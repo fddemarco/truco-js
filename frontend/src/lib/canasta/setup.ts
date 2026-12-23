@@ -33,3 +33,5 @@ export const CANASTA = cardGame<Schemas["CanastaOptions"]>({
   bots: levelGroups,
   sharesDevice: true,
 });
+
+export default CANASTA;

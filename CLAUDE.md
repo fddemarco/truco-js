@@ -1,6 +1,6 @@
 # Ignitro
 
-A webapp of table games: truco first, with an RL-powered bot, and 14 more. **Ignitro** is the app's name for players (`APP_NAME`, `frontend/src/lib/app.ts`); truco is the game, and the old identifiers that keep the name (storage keys, `app/truco/`, the repository: ADR 0021).
+A webapp of table games: truco first, with an RL-powered bot, and more beside it. **Ignitro** is the app's name for players (`APP_NAME`, `frontend/src/lib/app.ts`); truco is the game, and the old identifiers that keep the name (storage keys, `app/truco/`, the repository: ADR 0021).
 
 Stack:
 
@@ -28,18 +28,19 @@ UI ──/api (vite proxy | Vercel rewrite)──▶ FastAPI ──▶ SQLite da
   See `backend/CLAUDE.md`.
 - **Five formats**, also chosen at the start and played in either mode: reglamento (3 v 3, redondas and pica-pica), redonda (3 v 3, no pica-pica), parejas pica-pica (2 v 2, four seats, redondas and pica-pica;
   not in the reglamento), parejas (2 v 2, every mano redonda) and pica-pica (1 v 1, two seats, no señas).
-- **A games hub.** `/` is the hub (a matchbox per game on a bar's table: the games in `frontend/src/lib/games.ts`, their printed labels and the title laid out with matches in `frontend/src/lib/hub/`;
-  a new game needs its label in `labels.ts`, and a painted picture replaces it once it is in `painted.ts`, `docs/art-prompts.md` Part 5);
+- **A games hub.** `/` is the hub (a matchbox per game on a bar's table: the games are `GAMES` in `frontend/src/lib/games.ts`, and the title laid out with matches is in `frontend/src/lib/hub/`);
   truco lives under `/truco` (every game's home offers Crear sala, a room for an online game at the game's own link, `frontend/src/lib/room/`, and Partida local, `/<game>/local`;
   both are one screen shared by every game, with the size, the champion and everything else in floating menus, `frontend/src/lib/setup/`, and each game lists its options, sizes and bots as a `SetupGame`;
   old `/play`, `/truco/play`, `/learn`, `/rules` links redirect);
   the table stays at `/play/<id>` for every game.
-  A table game is an engine package beside `app/truco/` plus a `TableGame` subclass (`app/games/platform.py`), named by `GameKind`;
+  A table game is an engine package beside `app/truco/` plus a `TableGame` subclass (`app/games/platform.py`);
   in the UI, a `TableSession` subclass and its table drawn inside the shared table kit (`frontend/src/lib/table/`: polling, seats, lobby, beats, stored tokens), which imports no game.
 - **What each game and each part is made of** is in `.claude/rules/<name>.md`: one file per game (named by its id) and per part (the bots, the table kit, truco's table, Modo Fiesta, setup and rooms, art, offline games...). Claude Code loads one by itself when a file it is about is read; `ls .claude/rules` has them all. What is only about one game goes in its file, never here.
-- **One-player games** (ADR 0013) are TypeScript in the browser only: no `GameKind`, route or Python engine.
-  Add the id to `SOLO_GAMES` (`lib/games.ts`), give `GameHome` its own `play` snippet, play at `/<game>/play` and save with `soloSave` (`lib/solo/save.ts`).
-- **Every new game gets the same section:** a home (`GameHome`: Crear sala, Partida local, Aprender, Reglamento, Ajustes), the shared setup screens (a `RoomGame` in `backend/app/games/room_games.py`, a `SetupGame` in `lib/<game>/setup.ts` listed in `lib/setup/games.ts`, a `<game>/local` route), lessons from the tutorial kit (`frontend/src/lib/learn/`: a `Course` of levels with info, choice and number steps whose answers the game's own rule helpers work out, progress per game in this browser, a practice game against a bot with hints at the end), how to play (`lib/<game>/guide.ts`, drawn by `frontend/src/lib/guide/` in the table menu and at `/<game>/rules`: the controls on top, then examples with pictures for someone new, then the reglamento;
+- **A game registers itself** (`docs/adr/2026-12-23-games-register-themselves.md`): each is a set of files of its own with agreed names (`app/games/<id>/entry.py`, `lib/<id>/entry.ts`, `messages.ts`, `label.ts`, `setup.ts`, `table.ts`, `guide.ts`...), which the app and the shared tests look for.
+  **To add one, follow `docs/adding-a-game.md`.** Never write a list of the games, nor a `match` or an `if` per game, in shared code: what one game needs is a field of its entry or a file in its folder.
+- **One-player games** (ADR 0013) are TypeScript in the browser only: no route or Python engine.
+  Their entry is in the group `solitarios`; give `GameHome` its own `play` snippet, play at `/<game>/play` and save with `soloSave` (`lib/solo/save.ts`).
+- **Every new game gets the same section:** a home (`GameHome`: Crear sala, Partida local, Aprender, Reglamento, Ajustes), the shared setup screens (a `SetupGame` in `lib/<game>/setup.ts`, a `<game>/local` route), lessons from the tutorial kit (`frontend/src/lib/learn/`: a `Course` of levels with info, choice and number steps whose answers the game's own rule helpers work out, progress per game in this browser, a practice game against a bot with hints at the end), how to play (`lib/<game>/guide.ts`, drawn by `frontend/src/lib/guide/` in the table menu and at `/<game>/rules`: the controls on top, then examples with pictures for someone new, then the reglamento;
   the examples' answers come from the game's own rule helpers), the table menu (`lib/table/TableMenu.svelte`: how to play, settings, bug report, forfeit or end the game, leave) and assisted mode (`assisted` on create;
   the view's `hint` is the move a dificil bot would make). Truco's richer learning tree (`lib/tutorial/`) stays its own.
 - **Docs for people:** `README.md` (entry point and docs index), `docs/api.md` (the endpoints every game shares, with curl examples; a game's own are in `docs/api/<game>.md`;
@@ -96,24 +97,24 @@ Run Python through uv (`cd backend && uv run ...`) and JS through pnpm (`cd fron
 
 Step-by-step guide for people: `docs/deployment.md` (keep it in sync with this section). One Vercel project from the repo root with two services (`vercel.json`, Vercel services): `frontend` (root `frontend/`, Vite preset, the static SPA in `build/` with an `index.html` fallback) serves `/*`, and `backend` (root `backend/`, FastAPI preset, `app.main:app`) serves `/api/*` and sees the full path, so routes keep their `/api` prefix. Neither calls the other server-side (the browser calls `/api` on the same domain). The frontend's one binding (`BACKEND_URL`) is only for `vercel dev`, where `/api` requests reach the Vite dev server and its proxy needs the backend's random port. Python dependencies come from `backend/pyproject.toml` + `uv.lock`, the version from `backend/.python-version`. The database is the Neon project linked in `.neon`, declared in `neon.ts` (Postgres only, free tier; `neon deploy` applies it). Env vars in Vercel (Preview and Production): `DATABASE_URL` (the Neon branch's pooled Postgres URL), `STATE_KEY` (required: signs the stored game state, `openssl rand -base64 32`), `LOG_FILE=false`, `LOG_FORMAT=json`. The app is open to anyone (no password, `docs/adr/0005-open-the-app-without-a-password.md`); the Vercel Firewall and the app's own limits protect it. The analytics tables come from `DATABASE_URL=<pooled URL> make win-rates`, run by hand. Never point `TEST_DATABASE_URL` at the `production` branch: the suite drops its tables (use `neon checkout dev --create`). The schema is versioned with Alembic (`backend/migrations/`): `make migration m="..."` after changing a model, review it, and `make test` fails if models and migrations disagree. The local SQLite migrates on first use; production builds run `python -m app.db migrate` (`backend/vercel-build.sh`), previews never do (they share the production database).
 
-**Deploys:** Vercel's GitHub integration deploys: every branch gets a preview, `main` goes to production (after the migrations). GitHub Actions (`.github/workflows/ci.yml`) only runs the checks (ruff with bandit's `S` rules, pyright on `backend/app`, pytest and vitest with coverage floors, svelte-check, prettier, build, `make gen-api` drift) on PRs and `main`, with no credentials. `audit.yml` checks the shipped dependencies for advisories (lockfile PRs, `main`, weekly); dependency updates are made by hand (no Dependabot). App secrets (`DATABASE_URL`, `STATE_KEY`) live only in Vercel. There is no IaC: Vercel and Neon are configured in their dashboards (`neon.ts` for Neon).
+**Deploys:** Vercel's GitHub integration deploys: every branch gets a preview, `main` goes to production (after the migrations). GitHub Actions (`.github/workflows/ci.yml`) only runs the checks (ruff with bandit's `S` rules, pyright on `backend/app`, pytest and vitest with coverage floors, svelte-check, prettier, build, with the API types generated first) on PRs and `main`, with no credentials. `audit.yml` checks the shipped dependencies for advisories (lockfile PRs, `main`, weekly); dependency updates are made by hand (no Dependabot). App secrets (`DATABASE_URL`, `STATE_KEY`) live only in Vercel. There is no IaC: Vercel and Neon are configured in their dashboards (`neon.ts` for Neon).
 
 ## Working in parallel
 
 Several branches are usually open at once, and each merges `main` again whenever another one lands. So nothing they all write to may be one shared line or list (`docs/adr/2026-12-23-one-file-per-entry.md`):
 
 - An entry in a log is a file of its own: a UI decision, an ADR. Name it by date and subject, never by the next number, and don't add it to an index.
-- Don't retype the list of games in prose, docstrings or docs: point at `frontend/src/lib/games.ts` (or `GameKind`). Say what is only about one game in that game's files: `.claude/rules/<game>.md`, `docs/api/<game>.md`.
+- Don't retype the list of games in prose, docstrings or docs: a new game adds files, and edits none that another one does (`docs/adding-a-game.md`). Say what is only about one game in that game's files: `.claude/rules/<game>.md`, `docs/api/<game>.md`.
 - In these instruction files, one sentence per line, and lists instead of padded tables (one long cell realigns every row).
 - In a list that has to be shared, put a new entry in its place in the order, not at the end.
-- When `main` conflicts in a generated file, don't merge it by hand: take either side, finish the merge and generate it again (`schema.d.ts`: `make gen-api`; `pnpm-lock.yaml`: `pnpm install`; `uv.lock`: `uv lock`).
+- When `main` conflicts in a generated file, don't merge it by hand: take either side, finish the merge and generate it again (`pnpm-lock.yaml`: `pnpm install`; `uv.lock`: `uv lock`).
 
 ## Rules
 
 1. **Engine changes need tests** in `backend/tests/truco/`, citing the rule they cover.
    Features not implemented yet are marked `TODO` in the module docstrings.
    New rules must state which mode(s) they apply to and be tested in each.
-2. **After changing any API route or model, run `make gen-api`.** The frontend uses the generated types in `frontend/src/lib/api/schema.d.ts`.
+2. **After changing any API route or model, run `make gen-api`.** The frontend uses the generated types in `frontend/src/lib/api/schema.d.ts`, which isn't in git (`make install` and `make lint` generate it too).
    Never edit that file by hand.
 3. Response models are `*Read` classes in `app/models.py`. Table models are not returned directly when a Read model exists.
 4. Add tests with every backend change. For API tests, use the `client` fixture, which runs against a temporary DATA_DIR.

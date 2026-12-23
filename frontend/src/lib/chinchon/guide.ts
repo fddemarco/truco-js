@@ -107,3 +107,5 @@ export const CHINCHON_GUIDE: Guide = {
     },
   ],
 };
+
+export default CHINCHON_GUIDE;

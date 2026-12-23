@@ -128,3 +128,5 @@ export const PALABRAS_GUIDE: Guide = {
     },
   ],
 };
+
+export default PALABRAS_GUIDE;

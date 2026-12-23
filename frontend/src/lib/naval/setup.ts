@@ -44,3 +44,5 @@ export const NAVAL = cardGame<Schemas["NavalOptions"]>({
   bots: levelGroups,
   sharesDevice: true,
 });
+
+export default NAVAL;

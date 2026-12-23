@@ -120,3 +120,5 @@ export const DOMINO_GUIDE: Guide = {
     },
   ],
 };
+
+export default DOMINO_GUIDE;

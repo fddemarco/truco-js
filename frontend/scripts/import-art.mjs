@@ -35,14 +35,13 @@
 // src/lib/importArt.test.ts, so the script can't break unnoticed).
 
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, extname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { CHARACTERS, VARIANTS } from "../src/lib/avatar/avatar.ts";
 import { NUMBERS, SUITS } from "../src/lib/cards.ts";
 import { ENGLISH_NUMBERS, ENGLISH_SUITS, JOKERS } from "../src/lib/englishCards.ts";
-import { PAINTED } from "../src/lib/hub/painted.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = join(ROOT, "..", "assets");
@@ -55,6 +54,15 @@ const onlyAt = process.argv.indexOf("--only");
 const only = onlyAt > 0 ? process.argv[onlyAt + 1] : null;
 const partial = process.argv.includes("--partial");
 const dryRun = process.argv.includes("--dry-run");
+
+// Each game's painted picture: its lib/<id>/painted.json (src/lib/hub/painted.ts).
+const LIB = join(ROOT, "src", "lib");
+const PAINTED = Object.fromEntries(
+  readdirSync(LIB)
+    .map((id) => [id, join(LIB, id, "painted.json")])
+    .filter(([, file]) => existsSync(file))
+    .map(([id, file]) => [id, JSON.parse(readFileSync(file, "utf8"))]),
+);
 
 const SQUARE = { width: 512, height: 512, fit: "contain" };
 const CARD = { width: 400, height: 600, fit: "fill" };

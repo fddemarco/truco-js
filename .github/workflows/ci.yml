@@ -59,38 +59,15 @@ jobs:
           cache: pnpm
           cache-dependency-path: frontend/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      # Coverage fails under test.coverage.thresholds (vite.config.ts).
-      - run: pnpm test:coverage
-      - run: pnpm build
-
-  api-types:
-    name: API types up to date (make gen-api)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      # The API's types aren't in git: they are generated from the backend's OpenAPI schema.
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version-file: backend/.python-version
           enable-cache: true
           cache-dependency-glob: backend/uv.lock
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          package_json_file: frontend/package.json
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-          cache: pnpm
-          cache-dependency-path: frontend/pnpm-lock.yaml
-      - run: cd backend && uv sync --locked
-      - run: cd frontend && pnpm install --frozen-lockfile
-      - run: make gen-api
-      - name: Fail if schema.d.ts changed
-        run: |
-          if ! git diff --exit-code -- frontend/src/lib/api/schema.d.ts; then
-            echo "::error file=frontend/src/lib/api/schema.d.ts::Out of date with the API. Run 'make gen-api' and commit the result."
-            exit 1
-          fi
-
+      - run: cd ../backend && uv sync --locked --no-dev
+      - run: make -C .. gen-api
+      - run: pnpm lint
+      # Coverage fails under test.coverage.thresholds (vite.config.ts).
+      - run: pnpm test:coverage
+      - run: pnpm build

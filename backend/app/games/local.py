@@ -16,33 +16,14 @@ import pickle
 import re
 import secrets
 from collections.abc import Callable
-from typing import Any, cast
+from typing import Any
 
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
 from app.bots.settings import PRESETS, BotPreset
 from app.games import setup
-from app.games.canasta.schemas import CanastaCreate, CanastaPlay
-from app.games.canasta.session import CanastaSession
-from app.games.casita.schemas import CasitaCreate, CasitaPlay
-from app.games.casita.session import CasitaSession
-from app.games.chancho.schemas import ChanchoCreate, ChanchoPlay
-from app.games.chancho.session import ChanchoSession
-from app.games.chinchon.schemas import ChinchonCreate, ChinchonPlay
-from app.games.chinchon.session import ChinchonSession
-from app.games.conga.schemas import CongaCreate
-from app.games.conga.session import CongaSession
-from app.games.create import Create, created, table
-from app.games.domino.schemas import DominoCreate, DominoPlay
-from app.games.domino.session import DominoSession
-from app.games.escoba.schemas import EscobaCreate, EscobaPlay
-from app.games.escoba.session import EscobaSession
-from app.games.generala.schemas import GeneralaCreate, GeneralaPlay
-from app.games.generala.session import GeneralaSession
-from app.games.naval.schemas import NavalCreate, NavalPlay
-from app.games.naval.session import NavalSession
-from app.games.palabras.schemas import PalabrasCreate, PalabrasPlay
-from app.games.palabras.session import PalabrasSession
+from app.games.catalogue import GAMES
+from app.games.create import created, table
 from app.games.platform import (
     Conflict,
     Forbidden,
@@ -53,12 +34,9 @@ from app.games.platform import (
     as_kind,
     now_ms,
 )
-from app.games.poker.schemas import PokerCreate, PokerPlay
-from app.games.poker.session import PokerSession
 from app.games.schemas import (
     ActRequest,
     BotMove,
-    GameCreate,
     Joined,
     JoinRequest,
     SenaRequest,
@@ -71,33 +49,9 @@ PREFIX = "local."
 
 
 _PRESETS = TypeAdapter(list[BotPreset])
-_CREATES: dict[str, type[BaseModel]] = {
-    "/api/games": GameCreate,
-    "/api/escoba": EscobaCreate,
-    "/api/chinchon": ChinchonCreate,
-    "/api/conga": CongaCreate,
-    "/api/chancho": ChanchoCreate,
-    "/api/casita": CasitaCreate,
-    "/api/domino": DominoCreate,
-    "/api/palabras": PalabrasCreate,
-    "/api/generala": GeneralaCreate,
-    "/api/canasta": CanastaCreate,
-    "/api/naval": NavalCreate,
-    "/api/poker": PokerCreate,
-}
-# The games whose move is one model and their session's `play(token, move)`.
-_PLAYS: dict[str, tuple[type[BaseModel], type[Any]]] = {
-    "chinchon": (ChinchonPlay, ChinchonSession),
-    "conga": (ChinchonPlay, CongaSession),
-    "chancho": (ChanchoPlay, ChanchoSession),
-    "casita": (CasitaPlay, CasitaSession),
-    "domino": (DominoPlay, DominoSession),
-    "palabras": (PalabrasPlay, PalabrasSession),
-    "generala": (GeneralaPlay, GeneralaSession),
-    "canasta": (CanastaPlay, CanastaSession),
-    "naval": (NavalPlay, NavalSession),
-    "poker": (PokerPlay, PokerSession),
-}
+# By the path they are created with, and by the one they move with.
+_CREATES = {f"/api/{entry.path}": entry.create for entry in GAMES.values()}
+_PLAYS = {entry.path: entry for entry in GAMES.values() if entry.play}
 type Answer = tuple[int, Any]
 
 
@@ -152,31 +106,17 @@ class LocalTables:
         if method == "GET" and path == "/api/games/party/modifiers":
             return 200, [m.model_dump(mode="json") for m in setup.party_catalogue()], None
         if method == "POST" and path in _CREATES:
-            return self._create(cast(Create, _CREATES[path].model_validate(body)))
+            return self._create(_CREATES[path].model_validate(body))
         token = headers.get("x-seat-token")
         p = re.fullmatch(r"/api/(\w+)/([^/]+)/play", path)
         if method == "POST" and p and p.group(1) in _PLAYS:
-            model, session = _PLAYS[p.group(1)]
-            played = model.model_validate(body)
+            entry = _PLAYS[p.group(1)]
+            assert entry.play is not None
+            played = entry.play.model_validate(body)
             if not token:
                 raise ValueError("X-Seat-Token header required")
-            status, out, changed = self._run(
-                p.group(2), lambda g: as_kind(g, session).play(token, played)
-            )
+            status, out, changed = self._run(p.group(2), lambda g: entry.move(g, token, played))
             return status, out, p.group(2) if changed else None
-        e = re.fullmatch(r"/api/escoba/([^/]+)/play", path)
-        if method == "POST" and e:
-            move = EscobaPlay.model_validate(body)
-            if not token:
-                raise ValueError("X-Seat-Token header required")
-            seat_token = token
-            status, out, changed = self._run(
-                e.group(1),
-                lambda g: as_kind(g, EscobaSession).play(
-                    seat_token, move.card, move.take, move.since
-                ),
-            )
-            return status, out, e.group(1) if changed else None
         m = re.fullmatch(r"/api/games/([^/]+)(/.*)?", path)
         if not m:
             return 404, {"detail": "Not Found"}, None
@@ -241,7 +181,7 @@ class LocalTables:
         status, out, changed = self._run(game_id, fn)
         return status, out, game_id if changed else None
 
-    def _create(self, body: Create) -> tuple[int, Any, str | None]:
+    def _create(self, body: BaseModel) -> tuple[int, Any, str | None]:
         try:
             game = table(PREFIX + secrets.token_urlsafe(6), body)
         except (GameError, ValueError) as e:

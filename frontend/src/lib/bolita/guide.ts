@@ -82,3 +82,5 @@ export const BOLITA_GUIDE: Guide = {
     },
   ],
 };
+
+export default BOLITA_GUIDE;

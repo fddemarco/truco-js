@@ -22,7 +22,7 @@ from app.games.naval.schemas import (
     ShotView,
 )
 from app.games.platform import GameError, Seat, TableGame
-from app.games.table_schemas import EventView, GameKind, GameSpeed
+from app.games.table_schemas import EventView, GameSpeed
 from app.naval.board import Ship, draw_fleet
 from app.naval.bots import NavalLevel, choose
 from app.naval.game import PLAYERS, Config, Event, NavalError, Partida
@@ -53,7 +53,7 @@ def seats(body: NavalCreate) -> list[Seat]:
 class NavalSession(TableGame[NavalView]):
     """A partida of batalla naval at the table."""
 
-    game = GameKind.NAVAL
+    game = "naval"
 
     def __init__(
         self,

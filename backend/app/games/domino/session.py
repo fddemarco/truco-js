@@ -37,7 +37,7 @@ from app.games.domino.schemas import (
     TileModel,
 )
 from app.games.platform import GameError, Seat, Step, TableGame
-from app.games.table_schemas import EventView, GameKind, GameSpeed
+from app.games.table_schemas import EventView, GameSpeed
 
 log = structlog.get_logger("game")
 
@@ -50,10 +50,14 @@ SHOW_END_MS = 1500  # the last tile, before the points cover the line
 MAX_EVENTS = 40  # the table's event log
 
 
+def config(body: DominoCreate) -> Config:
+    return Config(body.format, body.target)
+
+
 def seats(body: DominoCreate) -> list[Seat]:
     """The table's seats from a create request: characters without repeats, names
     defaulted, one per player of the format."""
-    players = Config(body.format, body.target).players
+    players = config(body).players
     if len(body.seats) != players:
         raise GameError(f"{body.format} needs {players} seats")
     characters = assign_characters([s.character for s in body.seats])
@@ -80,7 +84,7 @@ def move_view(move: Move) -> DominoMoveView:
 class DominoSession(TableGame[DominoView]):
     """A dominó partida at the table."""
 
-    game = GameKind.DOMINO
+    game = "domino"
 
     def __init__(
         self,

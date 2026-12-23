@@ -143,3 +143,5 @@ export const POKER_GUIDE: Guide = {
     },
   ],
 };
+
+export default POKER_GUIDE;

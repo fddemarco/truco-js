@@ -249,11 +249,11 @@ The table plays `music-*`, the menus `menu-1..3`, the settings page `settings`
 
 ## Part 5: The hub's matchboxes
 
-One picture per game for the hub (`/`). Truco, the first one, is a whole matchbook; the others are flat labels printed on the drawn box. Until a game's is painted, its box shows the label drawn as SVG in `frontend/src/lib/hub/labels.ts`. A game's name is the same in every language, so it is painted into the picture; a renamed game needs its label painted again.
+One picture per game for the hub (`/`). Truco, the first one, is a whole matchbook; the others are flat labels printed on the drawn box. Until a game's is painted, its box shows the label drawn as SVG in `frontend/src/lib/<id>/label.ts`. A game's name is the same in every language, so it is painted into the picture; a renamed game needs its label painted again.
 
 1. Attach `assets/hub/chinchon.jpg` as the style reference and send the style guide with the game's lines.
 2. Save the picture as `assets/hub/<id>.jpg` (or `.png`).
-3. Add the game to `PAINTED` in `frontend/src/lib/hub/painted.ts` as a `label` and run `cd frontend && pnpm import-art --only hub`, which writes `static/hub/<id>.webp` and `<id>-small.webp`. A 3:2 picture is 800 × 533. A `book`, like truco's, is cut out of its plain background instead.
+3. Write `frontend/src/lib/<id>/painted.json` (`{"shape":"label","width":800,"height":533}`) and run `cd frontend && pnpm import-art --only hub`, which writes `static/hub/<id>.webp` and `<id>-small.webp`. A 3:2 picture is 800 × 533. A `book`, like truco's, is cut out of its plain background instead.
 
 ### 5.1 Style guide (paste at the top of every label prompt)
 
