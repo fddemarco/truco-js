@@ -24,3 +24,9 @@ Gate: champion; checks: 1,000 duplicate partido pairs per opponent, seed 7, over
 | 5 | 64,000 | 76.6% | 0.27 | 89.7% | +7.9% +/- 0.5 |
 | 10 | 133,200 | 81.3% | 0.26 | 91.9% | +10.2% +/- 0.5 |
 | 15 | 194,000 | 82.3% | 0.25 | 92.3% | +10.5% +/- 0.5 |
+
+## Verdict
+
+Verdict: keep
+
+Confirmed: +10.5% +/- 0.5 at the check, +9.7% +/- 0.7 on fresh deals (note 0105) and +24.3% +/- 1.1 on bots held out of training. One run.

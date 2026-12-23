@@ -24,3 +24,9 @@ Gate: champion; checks: 1,000 duplicate partido pairs per opponent, seed 7, over
 | 5 | 50,400 | 76.8% | 0.26 | 90.0% | +8.2% +/- 0.5 |
 | 10 | 95,600 | 81.4% | 0.26 | 92.4% | +10.6% +/- 0.5 |
 | 15 | 142,400 | 82.3% | 0.26 | 92.9% | +11.1% +/- 0.5 |
+
+## Verdict
+
+Verdict: drop
+
+Not shown: +11.1% at the check against +10.7% for the set and +10.5% without a learned memory, but level on fresh deals (+10.2%, +10.3%, +9.7%, each +/- 0.7; note 0105), from 27% fewer partidos than deep-cards.

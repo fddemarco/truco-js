@@ -15,6 +15,9 @@
  *        [--gate champion] [--slug deep] [--hypothesis "..."]
  *                                                  the deep family: imitate a teacher, then train
  *                                                  against the pool for a fixed time (deep.ts)
+ *   compare <a,b,...> [--vs champion] [--units 1000] [--seed 5000] [--slug name --hypothesis "..."]
+ *                                                  bots side by side on fresh deals, over the
+ *                                                  pool and over bots held out of training
  *   es --init <rl bot> [--generations 20] [--pairs 16] [--sigma 0.02] [--lr 0.01] [--units 60]
  *      [--gate champion] [--slug es] [--hypothesis "..."]
  *                                                  evolution strategies on an rl net's weights
@@ -63,6 +66,7 @@ import { Crew, CrewTrainer } from "./crew.ts";
 import { cycle } from "./improve.ts";
 import { DEFAULTS as DEEP, DeepTrainer } from "./deep.ts";
 import { DeepNet, shapeOf } from "../bots/deep.ts";
+import { compare, HELD_OUT } from "./compare.ts";
 import { generation } from "./es.ts";
 import { nashWeights } from "./nash.ts";
 import { Mccfr, writeCfr } from "./cfr.ts";
@@ -477,6 +481,39 @@ async function deepCommand(f: Record<string, string>): Promise<void> {
   }
 }
 
+/** Bots side by side on the same fresh deals (`lab/compare.ts`). */
+async function compareCommand(pos: string[], f: Record<string, string>): Promise<void> {
+  const cands = pos[0].split(",").map(resolve);
+  const base = resolve(f.vs ?? "champion");
+  const pool = defaultPool().filter(
+    (b) => !SLOW.includes(nameOf(b)) && ![nameOf(base), "champion"].includes(nameOf(b)),
+  );
+  const note = f.hypothesis
+    ? notebook.open(
+        f.slug ?? "compare",
+        f.hypothesis,
+        `pnpm lab ${process.argv.slice(2).map(quote).join(" ")}`,
+      )
+    : null;
+  const workers = new Pool(truco, f.workers ? Number(f.workers) : undefined);
+  try {
+    const text = await compare(
+      cands,
+      base,
+      pool,
+      HELD_OUT.map(resolve),
+      Number(f.units ?? 1000),
+      Number(f.seed ?? 5000),
+      workers,
+      console.log,
+    );
+    console.log(`\n${text}`);
+    if (note) notebook.addResults(note, text);
+  } finally {
+    await workers.close();
+  }
+}
+
 /** Where a bot loses the partido by its choices (`lab/leaks.ts`). */
 async function leaksCommand(pos: string[], f: Record<string, string>): Promise<void> {
   const bot = resolve(pos[0] ?? "champion");
@@ -742,6 +779,8 @@ async function main(): Promise<void> {
       return rlCommand(flags);
     case "deep":
       return deepCommand(flags);
+    case "compare":
+      return compareCommand(pos, flags);
     case "es":
       return esCommand(flags);
     case "cfr":

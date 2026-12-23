@@ -24,3 +24,9 @@ Gate: champion; checks: 1,000 duplicate partido pairs per opponent, seed 7, over
 | 5 | 124,000 | 67.8% | 0.00 | 88.7% | +7.0% +/- 0.6 |
 | 10 | 274,800 | 72.2% | 0.00 | 90.3% | +8.5% +/- 0.6 |
 | 15 | 400,400 | 73.1% | 0.00 | 91.3% | +9.5% +/- 0.5 |
+
+## Verdict
+
+Verdict: iterate
+
+Within 1% of deep-cards, as predicted: +9.5% at the check. On fresh deals it is 1.3% behind over the pool and 5.5% ahead on the bots held out of training, the best there (note 0105). One run each.

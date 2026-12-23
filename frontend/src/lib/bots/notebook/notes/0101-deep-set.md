@@ -24,3 +24,9 @@ Gate: champion; checks: 1,000 duplicate partido pairs per opponent, seed 7, over
 | 5 | 54,400 | 77.2% | 0.26 | 90.4% | +8.6% +/- 0.5 |
 | 10 | 110,800 | 81.1% | 0.25 | 92.0% | +10.2% +/- 0.5 |
 | 15 | 166,000 | 82.5% | 0.25 | 92.5% | +10.7% +/- 0.5 |
+
+## Verdict
+
+Verdict: drop
+
+Refuted: +10.7% against +10.5% for deep-cards at the check, within the error, with 14% fewer partidos in the same minutes.
