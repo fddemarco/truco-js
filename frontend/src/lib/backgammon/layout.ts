@@ -41,9 +41,7 @@ export const nearly = (side: Side, point: number): number => (side ? BAR - point
 /** The middle of a point's column, by the near player's number. */
 export function columnOf(point: number): number {
   const col = point <= 12 ? 12 - point : point - 13;
-  return col < 6
-    ? -HALF_W + (col + 0.5) * PITCH
-    : BAR_W / 2 + (col - 6 + 0.5) * PITCH;
+  return col < 6 ? -HALF_W + (col + 0.5) * PITCH : BAR_W / 2 + (col - 6 + 0.5) * PITCH;
 }
 
 /** Where checker `i` (from 0) of a point of `side` lies. */
@@ -65,10 +63,7 @@ export function pointAt(side: Side, x: number, z: number): number | null {
   if (x > HALF_W + FRAME / 2) return x < RIGHT ? OFF : null;
   if (Math.abs(x) < BAR_W / 2) return BAR;
   if (Math.abs(x) > HALF_W + FRAME) return null;
-  const col =
-    x < 0
-      ? Math.floor((x + HALF_W) / PITCH)
-      : 6 + Math.floor((x - BAR_W / 2) / PITCH);
+  const col = x < 0 ? Math.floor((x + HALF_W) / PITCH) : 6 + Math.floor((x - BAR_W / 2) / PITCH);
   const near = Math.min(11, Math.max(0, col));
   return nearly(side, z >= 0 ? 12 - near : 13 + near);
 }

@@ -54,11 +54,7 @@
   function triangle(point: number): string {
     const x = columnOf(point);
     const near = point <= 12 ? 1 : -1;
-    return [
-      at(x - PITCH / 2, near * HALF_D),
-      at(x + PITCH / 2, near * HALF_D),
-      at(x, near * 1.05),
-    ]
+    return [at(x - PITCH / 2, near * HALF_D), at(x + PITCH / 2, near * HALF_D), at(x, near * 1.05)]
       .map((p) => p.join(" "))
       .join("L");
   }
@@ -101,7 +97,11 @@
   function top(point: number, next = false): [number, number] {
     const { side } = choice!;
     const n = table.sides[side][point] + (next ? 1 : 0);
-    const { x, z } = spotOf(side, point, point === OFF ? 7 : Math.min(n, point === BAR ? 4 : 5) - 1);
+    const { x, z } = spotOf(
+      side,
+      point,
+      point === OFF ? 7 : Math.min(n, point === BAR ? 4 : 5) - 1,
+    );
     return at(x, z);
   }
   const lengthOf = (point: number) => {

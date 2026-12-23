@@ -73,6 +73,7 @@
   const turn = $derived(busy && beatSeat !== null ? beatSeat : (view.to_act ?? null));
   const running = $derived(!view.finished && !view.ended);
   let sending = $state(false); // a move is on its way: nothing else until it is answered
+  let shaking = $state(false); // our throw is on its way: the cup shakes until it is answered
   let rolling = $state(false); // dice in the air: their numbers aren't told yet
   const myTurn = $derived(
     running && !busy && !sending && !rolling && me !== null && view.to_act === me,
@@ -145,6 +146,7 @@
       }
       now = [sides[0], sides[1]];
       replay = { of: e, board: now };
+      knock({ delay: 0.8 * pace() * MOVE_S, pitch: step.hit ? 700 : 900, volume: 0.35 });
       if (steps.length) timer = setTimeout(next, 1000 * pace() * MOVE_S);
     };
     let timer = setTimeout(next, 0);
@@ -157,9 +159,7 @@
   const left = $derived(
     made.reduce<number[]>((dice, m) => without(dice, m.die), toPlay(view.dice ?? [])),
   );
-  const starts = $derived(
-    choosing ? [...new Set(legal(position, left).map((m) => m.start))] : [],
-  );
+  const starts = $derived(choosing ? [...new Set(legal(position, left).map((m) => m.start))] : []);
   /** The one that can move is already picked. */
   const picked = $derived(mine.picked ?? (starts.length === 1 ? starts[0] : null));
   const ends = $derived(picked === null ? null : reach(position, left, picked));
@@ -192,8 +192,9 @@
 
   function roll() {
     if (phase !== "tirar") return;
+    shaking = true;
     show?.shake();
-    void send(onRoll());
+    void send(onRoll()).finally(() => (shaking = false));
   }
   function cube(kind: "doblar" | "aceptar" | "rechazar") {
     if (phase === (kind === "doblar" ? "tirar" : "responder")) void send(onCube(kind));
@@ -252,24 +253,28 @@
         : null,
     };
   });
-  $effect(() => {
-    if (show && !rolling) show.set(drawn);
-  });
 
   const thrown = $derived(
     busy && !thinking
       ? events.find((e) => (e.kind === "tirar" || e.kind === "reparto") && e.dice?.length)
       : undefined,
   );
+  let landed = $state.raw<BackgammonEvent | null>(null);
   $effect(() => {
     if (!show || !thrown) return;
     const [stage, e] = [show, thrown];
     untrack(async () => {
-      rolling = true;
+      if (landed === e) return;
+      [rolling, shaking] = [true, false];
       await stage.roll({ dice: e.dice ?? [], seed: e.seed ?? 0 });
+      landed = e;
       if (thrown && thrown !== e) return; // another throw is already in the air
       rolling = false;
     });
+  });
+  // The board waits for the dice: what they allow is shown once they lie still.
+  $effect(() => {
+    if (show && !shaking && !rolling && (!thrown || thrown === landed)) show.set(drawn);
   });
 
   const asks: BoardAsks = {
@@ -324,7 +329,8 @@
       const off = legal(position, left).some((m) => endOf(m) === OFF);
       return t(off ? "backgammon.bearOff" : "backgammon.choose", { dice: diceText(left) });
     }
-    if (turn !== null && running && turn !== me) return t("backgammon.turnOf", { name: nameOf(turn) });
+    if (turn !== null && running && turn !== me)
+      return t("backgammon.turnOf", { name: nameOf(turn) });
     return "";
   });
   const endName = (end: number) =>
@@ -369,9 +375,7 @@
             class="btn"
             aria-pressed={picked === start}
             onclick={() => pick(start)}
-            >{start === BAR
-              ? t("backgammon.pickBar")
-              : t("backgammon.pick", { n: start })}</button
+            >{start === BAR ? t("backgammon.pickBar") : t("backgammon.pick", { n: start })}</button
           >
         {/each}
         {#each ends ?? [] as [end, path] (end)}
@@ -502,11 +506,7 @@
   }
   .vignette {
     pointer-events: none;
-    background: radial-gradient(
-      ellipse 80% 80% at 50% 48%,
-      transparent 62%,
-      rgb(5 2 1 / 0.6) 100%
-    );
+    background: radial-gradient(ellipse 80% 80% at 50% 48%, transparent 62%, rgb(5 2 1 / 0.6) 100%);
   }
   /* Out of sight until the keyboard gets there. */
   .picks {

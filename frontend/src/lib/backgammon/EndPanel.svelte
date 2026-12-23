@@ -35,7 +35,8 @@
               >{s.seat === last.winner ? `+${last.points}` : ""}</td
             >
             <td class="w-24 pt-2 text-right text-lg font-black tabular-nums"
-              >{view.score[s.seat]}<span class="text-xs text-amber-100/50"> / {view.target}</span
+              >{view.score[s.seat]}<span class="text-xs text-amber-100/50">
+                / {view.target}</span
               ></td
             >
           </tr>
