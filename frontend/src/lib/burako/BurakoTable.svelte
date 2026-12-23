@@ -136,12 +136,13 @@
   let innerHeight = $state(0);
   let innerWidth = $state(0);
   const phone = $derived(innerWidth < 640);
+  const short = $derived(innerHeight < 700); // a small phone: the felt needs the room more
   const spread = $derived(
     rack(
       plan.hand.length,
       rackWidth,
-      phone ? 42 : Math.max(40, Math.min(66, innerHeight * 0.075)),
-      phone ? 31 : 40,
+      phone ? (short ? 36 : 42) : Math.max(40, Math.min(66, innerHeight * 0.075)),
+      phone ? (short ? 27 : 31) : 40,
       phone ? 2 : 1,
     ),
   );
@@ -259,22 +260,22 @@
   <!-- the score: each team (or player) against the target -->
   <header class="flex items-start gap-2 text-xs sm:text-sm">
     <TableMenu home="/burako" guide={BURAKO_GUIDE} {rules} />
-    <div
-      class="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-1.5"
-      data-testid="score"
-    >
+    <div class="flex min-w-0 flex-1 items-center justify-center gap-1.5" data-testid="score">
       {#each teams as team (team)}
         <div
-          class="rounded-full px-2.5 py-1 {team === teamOfMe
+          class="flex min-w-0 rounded-full px-2.5 py-1 {team === teamOfMe
             ? 'bg-amber-400/25 ring-1 ring-amber-300/60'
             : 'bg-black/30'}"
         >
-          <span class="font-semibold">{pairs ? sideName(team) : teamName(view, team)}</span>
+          <span class="truncate font-semibold">{pairs ? sideName(team) : teamName(view, team)}</span
+          >
           <span class="ml-1 font-black tabular-nums">{view.score[team]}</span>
         </div>
       {/each}
-      <span class="text-xs text-amber-100/60"
-        >/ {view.target} · {t("burako.handNumber", { n: view.hand_number })}</span
+      <span class="text-xs whitespace-nowrap text-amber-100/60"
+        >/ {view.target}<span class="max-sm:sr-only"
+          >{" "}· {t("burako.handNumber", { n: view.hand_number })}</span
+        ></span
       >
     </div>
     <ScreenButton class="rounded-full bg-black/30 p-1.5 text-amber-50 hover:bg-black/45" />
@@ -492,12 +493,12 @@
     display: flex;
     align-items: stretch;
     gap: 0.75rem;
-    height: clamp(4.5rem, 19cqh, 7rem);
+    height: clamp(3.75rem, 19cqh, 7rem);
     padding-bottom: 0.5rem;
   }
   .mazo {
     align-self: center;
-    width: clamp(2.6rem, 10cqh, 4rem);
+    width: clamp(2.3rem, 10cqh, 4rem);
     flex-shrink: 0;
   }
   .count {
@@ -527,7 +528,7 @@
     white-space: nowrap;
   }
   /* A wide felt: the rivals on the left, the piles in the middle, ours on the right. */
-  @container (min-aspect-ratio: 3 / 2) {
+  @container (min-width: 34rem) and (min-aspect-ratio: 3 / 2) {
     .board {
       grid-template-rows: minmax(0, 1fr);
       grid-template-columns: minmax(0, 1fr) minmax(12rem, 20cqw) minmax(0, 1fr);

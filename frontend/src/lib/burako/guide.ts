@@ -107,8 +107,8 @@ export const BURAKO_GUIDE: Guide = {
     {
       title: l("El muerto", "The muerto"),
       body: l(
-        "Cada lado tiene guardadas otras 11 fichas: su **muerto**. Lo recibe el primero que se queda sin fichas. Si las bajaste todas, seguís jugando en el mismo turno; si tiraste la última, desde el próximo.",
-        "Each side has 11 more tiles put away: its **muerto**. The first one to run out of tiles gets it. If you laid them all down you go on in the same turn; if you threw the last one, from your next turn.",
+        "Cada lado tiene guardadas otras 11 fichas: su **muerto**. Lo recibe el primero de ese lado que se queda sin fichas. Si las bajaste todas, seguís jugando en el mismo turno; si tiraste la última, desde el próximo.",
+        "Each side has 11 more tiles put away: its **muerto**. The first player of that side to run out of tiles gets it. If you laid them all down you go on in the same turn; if you threw the last one, from your next turn.",
       ),
       figure: draw({ tiles: Array.from({ length: 11 }, () => null) }),
       result: l(`Si nadie lo tomó: −${NO_MUERTO}`, `If nobody took it: −${NO_MUERTO}`),

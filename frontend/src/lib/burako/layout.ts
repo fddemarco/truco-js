@@ -41,20 +41,22 @@ export function fit(
   most: number,
   apart = APART,
 ): number {
+  // The sizes measured are rounded, so up to half a pixel may not be there.
+  const room = width - 1;
   for (let tile = most; tile > 11; tile--) {
     let x = 0;
     let rows = 1;
     let fits = true;
     for (const length of lengths) {
       const w = length * tile;
-      if (w > width) fits = false;
-      if (x > 0 && x + w > width) {
+      if (w > room) fits = false;
+      if (x > 0 && x + w > room) {
         rows++;
         x = 0;
       }
       x += w + apart * tile;
     }
-    if (fits && rows * TALL * tile + (rows - 1) * apart * tile <= height) return tile;
+    if (fits && rows * TALL * tile + (rows - 1) * apart * tile < height) return tile;
   }
   return 11;
 }
