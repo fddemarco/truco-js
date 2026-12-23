@@ -1,7 +1,6 @@
 /**
- * The menus: what the home screen offers and how settings are split into pages. Settings are a
- * hub of rows (each with a one-line summary of its current value) that open one page each, so
- * the detail is there only for whoever goes looking for it.
+ * How the settings are split into pages: a hub of rows (each with a one-line summary of its
+ * current value) that open one page each, so the detail is there only for whoever goes looking.
  */
 import { timingLabel } from "$lib/animation";
 import { CHARACTER_NAMES } from "$lib/avatar/avatar";
@@ -10,35 +9,6 @@ import type { IconName } from "$lib/icons";
 import { cardSizeOf } from "$lib/playedCards";
 import type { Profile } from "$lib/profile.svelte";
 import { theme } from "$lib/theme.svelte";
-
-export interface MenuEntry {
-  id: string;
-  href: string;
-  icon: IconName;
-  title: MessageKey;
-  hint: MessageKey;
-  /** Not available yet: shown, marked "coming soon", not a link. */
-  soon?: boolean;
-}
-
-/** Home, after the main "Jugar" button: learning, the reglamento, settings. */
-export const HOME_ENTRIES: MenuEntry[] = [
-  {
-    id: "learn",
-    href: "/truco/learn",
-    icon: "learn",
-    title: "home.learn",
-    hint: "home.learnHint",
-  },
-  { id: "rules", href: "/truco/rules", icon: "book", title: "home.rules", hint: "home.rulesHint" },
-  {
-    id: "settings",
-    href: "/settings",
-    icon: "gear",
-    title: "home.settings",
-    hint: "home.settingsHint",
-  },
-];
 
 export const SETTINGS_SECTIONS = [
   "profile",

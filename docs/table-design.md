@@ -216,6 +216,7 @@ Night follows the device until the player chooses with the button in the homes' 
 - **By night the title is the lamp:** its matches light up and the wood gets darker away from them. The boxes don't: every game is as bright as truco, or the far ones look switched off.
 - **A home scrolls the whole window.** On the hub the header is only its buttons (language, night, profile), which stay in place while the table scrolls under them. Never an empty strip of table: it cut the boxes in mid-air.
 - **The bar talks.** Titles and the lines under them are said by someone at the table, about that game: its bluff, its bad luck, its arguments. A line that would fit any other games site ("choose a game", "fun for everyone") is rewritten. Buttons, settings and rules stay plain, so what a thing does is never a riddle.
+- **Truco's home is the same table,** with its matchbook just picked up: the book says truco and the matches answer ¡Quiero!. What can be done there is a thing on the table too: the two ways to play are matchboxes in the matchbook's yellow and ink, and learning and the reglamento are the four (the worst card) and the ancho de espadas (the one that ends arguments). No panels or lists of icons.
 - **Nothing moves by itself** but the flames, a few drawings a second and still with reduced motion.
 
 ## Colour

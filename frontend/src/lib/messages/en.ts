@@ -18,7 +18,9 @@ export const en: Record<MessageKey, string> = {
   "bots.name": "Bot name",
   "bots.save": "Save bot",
   "bots.delete": "Delete",
-  "home.tagline": "With señas, envido and the Se Pica TSA reglamento. You bring the lies.",
+  "home.quiero": "¡Quiero!",
+  "home.tagline":
+    "They called truco and you said quiero, so you're in. There are señas, envido and the Se Pica TSA reglamento. You bring the lies.",
   "home.rules": "Reglamento",
   "play.bot": "Bot",
   "play.name": "Name",
