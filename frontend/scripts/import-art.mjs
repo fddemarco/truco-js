@@ -20,6 +20,9 @@
 //   gradient fallbacks)
 // assets/ui/banner.jpg, pattern.jpg   ->  static/ui/<name>.webp   (optional: the home page
 //   hero and the tiled page background)
+// assets/hub/<game>.(png|jpg)         ->  static/hub/<game>.webp, <game>-small.webp  (optional:
+//   the hub draws a game's box itself until its matchbook is painted). The plain background
+//   around a whole matchbook is cut out.
 // assets/audio/<name>.(ogg|mp3|wav)  ->  static/audio/<name>.ogg  (optional; needs ffmpeg).
 //   Names in AUDIO below. Every sound is cleaned up on the way (see AUDIO): music is trimmed
 //   of silence, faded and normalised to -16 LUFS (two passes); effects are cut to the sound itself,
@@ -39,12 +42,17 @@ import sharp from "sharp";
 import { CHARACTERS, VARIANTS } from "../src/lib/avatar/avatar.ts";
 import { NUMBERS, SUITS } from "../src/lib/cards.ts";
 import { ENGLISH_NUMBERS, ENGLISH_SUITS, JOKERS } from "../src/lib/englishCards.ts";
+import { PAINTED } from "../src/lib/hub/painted.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = join(ROOT, "..", "assets");
 const STATIC = join(ROOT, "static");
 const EXTS = [".svg", ".png", ".webp", ".jpg", ".jpeg"];
 const PLURAL = { espada: "espadas", basto: "bastos", oro: "oros", copa: "copas" };
+// --only hub: just the images whose output is under static/hub (the rest, sounds included, is
+// left alone: importing writes every file again, with other bytes).
+const onlyAt = process.argv.indexOf("--only");
+const only = onlyAt > 0 ? process.argv[onlyAt + 1] : null;
 const partial = process.argv.includes("--partial");
 const dryRun = process.argv.includes("--dry-run");
 
@@ -124,6 +132,19 @@ const expected = [
     size: { width: 1024, height: 1024, fit: "cover" },
     optional: true,
   })),
+  // Twice the widest each is shown: the first box of the hub, and the ones in its grid.
+  ...Object.entries(PAINTED).flatMap(([g, { shape }]) =>
+    [
+      ["", 800],
+      ["-small", 480],
+    ].map(([suffix, width]) => ({
+      src: `hub/${g}`,
+      name: `hub/${g}${suffix}`,
+      size: { width },
+      cutout: shape === "book",
+      trim: shape === "book",
+    })),
+  ),
 ];
 
 /**
@@ -164,14 +185,15 @@ function listFiles(dir) {
   );
 }
 
-const found = expected.map((e) => {
+const wanted = only ? expected.filter((e) => e.name.startsWith(`${only}/`)) : expected;
+const found = wanted.map((e) => {
   const source = findSource(e.src);
   return { ...e, path: source?.path ?? null, from: source?.src };
 });
 const missing = found.filter((e) => !e.path && !e.optional).map((e) => [e.src].flat().at(-1));
 const known = new Set(expected.flatMap((e) => [e.src].flat()));
 // Only the folders the import reads: work files live in assets/work/.
-const extra = [join(SRC, "avatars"), join(SRC, "cards"), join(SRC, "ui")]
+const extra = [join(SRC, "avatars"), join(SRC, "cards"), join(SRC, "ui"), join(SRC, "hub")]
   .flatMap(listFiles)
   .map((f) => relative(SRC, f).replaceAll("\\", "/"))
   .filter((f) => !known.has(f.slice(0, -extname(f).length)));
@@ -182,11 +204,11 @@ if (extra.length) {
 }
 if (dryRun) {
   const ready = found.filter((e) => e.path).length;
-  console.log(`dry run: ${ready} of ${expected.length} image(s) have a source; nothing written`);
+  console.log(`dry run: ${ready} of ${wanted.length} image(s) have a source; nothing written`);
   process.exit(0);
 }
 if (missing.length) {
-  console.warn(`Missing ${missing.length} of ${expected.length} image(s):`);
+  console.warn(`Missing ${missing.length} of ${wanted.length} image(s):`);
   for (const m of missing) console.warn(`  assets/${m}.(svg|png)`);
   if (!partial) {
     console.error("Nothing written. Add the missing images or run with --partial.");
@@ -201,10 +223,79 @@ const roundMask = ({ width, height }) =>
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="${width}" height="${height}" rx="${width * 0.04}" ry="${width * 0.04}"/></svg>`,
   );
 
-for (const { name, path, from, size, trim, crop, opaque } of found) {
+/**
+ * An image without its background: every pixel close to the corner's colour that can be reached
+ * from the border. The same colour inside the object stays. For convex things (a matchbook).
+ */
+async function cutOut(img) {
+  const { data, info } = await img.raw().toBuffer({ resolveWithObject: true });
+  const { width, height } = info;
+  const [r, g, b] = data;
+  const isBackground = (i) =>
+    Math.max(
+      Math.abs(data[i * 4] - r),
+      Math.abs(data[i * 4 + 1] - g),
+      Math.abs(data[i * 4 + 2] - b),
+    ) < 40;
+  const queue = [];
+  const reach = (i) => {
+    if (data[i * 4 + 3] === 0 || !isBackground(i)) return;
+    data[i * 4 + 3] = 0;
+    queue.push(i);
+  };
+  for (let x = 0; x < width; x++) [x, (height - 1) * width + x].forEach(reach);
+  for (let y = 0; y < height; y++) [y * width, y * width + width - 1].forEach(reach);
+  while (queue.length) {
+    const i = queue.pop();
+    const x = i % width;
+    if (x > 0) reach(i - 1);
+    if (x < width - 1) reach(i + 1);
+    if (i >= width) reach(i - width);
+    if (i < width * (height - 1)) reach(i + width);
+  }
+  // A matchbook's outline is convex, and dark ink can run into a black background at its edge:
+  // what the fill ate inside the outline of the rest goes back.
+  const rows = [];
+  for (let y = 0; y < height; y++) {
+    const xs = [];
+    for (let x = 0; x < width; x++) if (data[(y * width + x) * 4 + 3]) xs.push(x);
+    if (xs.length) rows.push({ y, ends: [xs[0], xs.at(-1)] });
+  }
+  /** One side of the outline (0 left, 1 right): where a row starts or ends. */
+  const side = (k) => {
+    const hull = [];
+    for (const { y, ends } of rows) {
+      const x = ends[k];
+      while (hull.length > 1) {
+        const [a, b] = hull.slice(-2);
+        const turn = (b.x - a.x) * (y - a.y) - (x - a.x) * (b.y - a.y);
+        if (k ? turn > 0 : turn < 0) break;
+        hull.pop();
+      }
+      hull.push({ x, y });
+    }
+    return (y) => {
+      const b = hull.find((h) => h.y >= y);
+      const a = hull[Math.max(0, hull.indexOf(b) - 1)];
+      return a === b ? b.x : a.x + ((b.x - a.x) * (y - a.y)) / (b.y - a.y);
+    };
+  };
+  const [start, end] = [side(0), side(1)];
+  for (const { y } of rows) {
+    for (let x = Math.ceil(start(y)); x <= end(y); x++) data[(y * width + x) * 4 + 3] = 255;
+  }
+  return sharp(
+    await sharp(data, { raw: { width, height, channels: 4 } })
+      .png()
+      .toBuffer(),
+  );
+}
+
+for (const { name, path, from, size, trim, crop, opaque, cutout } of found) {
   if (!path) continue;
   // SVGs render at twice their size so the downscale stays crisp.
   let img = sharp(path, extname(path) === ".svg" ? { density: 144 } : {}).ensureAlpha();
+  if (cutout) img = await cutOut(img);
   const box = crop?.[from];
   if (box) img = sharp(await img.extract(box).toBuffer());
   // Only the portrait is trimmed: the variants share one head frame, and trimming each one
@@ -222,7 +313,9 @@ for (const { name, path, from, size, trim, crop, opaque } of found) {
   ).toFile(out);
   written++;
 }
-console.log(`wrote ${written} of ${expected.length} image(s) to static/`);
+console.log(`wrote ${written} of ${wanted.length} image(s) to static/`);
+
+if (only) process.exit(0);
 
 // Audio is optional: a missing sound stays silent.
 const ffmpeg = (args) => spawnSync("ffmpeg", ["-hide_banner", "-y", ...args], { encoding: "utf8" });

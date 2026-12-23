@@ -83,7 +83,7 @@ describe("Lobby", () => {
 
   it("says when there's no seat left", () => {
     render(Lobby, props(lobby([{ joined: true }], true)));
-    expect(screen.getByText(/No quedan asientos libres/)).toBeTruthy();
+    expect(screen.getByText(/No quedan asientos/)).toBeTruthy();
   });
 
   it("adds the game's word on each seat", () => {
@@ -101,7 +101,7 @@ describe("Lobby", () => {
       render(Lobby, props(lobby([{ joined: true }, {}])));
       await fireEvent.click(screen.getByRole("button", { name: "Compartir" }));
       expect(share).toHaveBeenCalledWith({
-        text: "¡Sumate a mi partida de truco!",
+        text: "Falta uno para truco. ¿Venís?",
         url: "http://x/play/g1",
       });
     });
@@ -126,7 +126,7 @@ describe("Lobby", () => {
       vi.stubGlobal("navigator", { ...navigator, share: undefined });
       render(Lobby, props(lobby([{ joined: true }, {}])));
       expect(screen.queryByRole("button", { name: "Compartir" })).toBeNull();
-      const text = encodeURIComponent("¡Sumate a mi partida de truco! http://x/play/g1");
+      const text = encodeURIComponent("Falta uno para truco. ¿Venís? http://x/play/g1");
       expect(screen.getByRole("link", { name: "WhatsApp" }).getAttribute("href")).toBe(
         `https://wa.me/?text=${text}`,
       );
@@ -140,7 +140,7 @@ describe("Lobby", () => {
       vi.stubGlobal("navigator", { ...navigator, share });
       render(Lobby, props(lobby([{ joined: true }, {}]), { gameName: "escoba de 15" }));
       await fireEvent.click(screen.getByRole("button", { name: "Compartir" }));
-      expect(share.mock.calls[0][0].text).toBe("¡Sumate a mi partida de escoba de 15!");
+      expect(share.mock.calls[0][0].text).toBe("Falta uno para escoba de 15. ¿Venís?");
     });
 
     it("hides the invite once the game has started", () => {

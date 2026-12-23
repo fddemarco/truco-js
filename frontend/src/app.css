@@ -1,5 +1,7 @@
 @import "tailwindcss";
+@import "./night.css";
 @plugin "@tailwindcss/typography";
+@import "./lib/look/arcade.css";
 
 /*
  * The page never grows past the window: the shell (routes/+layout.svelte) is one window-high
@@ -14,7 +16,8 @@ html {
 /*
  * Light only: phones that darken pages on their own (Chrome's auto dark theme, Samsung
  * Internet, MIUI) recolour the text but not the background images, which left dark text turned
- * light on the light banner and pattern. `only light` (with the meta in app.html) opts out.
+ * light on the light banner and pattern. `only light` opts out. Night is the app's own
+ * (night.css, lib/theme.svelte.ts).
  */
 :root {
   color-scheme: only light;
@@ -53,6 +56,10 @@ body {
   }
   .card {
     @apply rounded-lg border border-slate-200 bg-white p-4 shadow-sm;
+  }
+  /* A quiet good word: everything done, nothing leaves the device. */
+  .note {
+    @apply rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-900;
   }
   .table {
     @apply w-full text-left text-sm;
@@ -106,6 +113,11 @@ body {
 }
 .theme-table .input {
   background: rgb(20 11 5 / 0.55);
+}
+.theme-table .note {
+  border-color: rgb(110 231 183 / 0.35);
+  background: rgb(16 185 129 / 0.12);
+  color: #d1fae5;
 }
 .theme-table .input::placeholder {
   color: rgb(254 243 199 / 0.4);

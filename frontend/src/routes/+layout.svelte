@@ -4,6 +4,7 @@
   import { page } from "$app/state";
   import { playlistFor, setPlaylist, startMusic, syncMusicVolume } from "$lib/audio.svelte";
   import ScreenButton from "$lib/components/ScreenButton.svelte";
+  import ThemeToggle from "$lib/components/ThemeToggle.svelte";
   import Tooltip from "$lib/components/Tooltip.svelte";
   import WelcomeDialog from "$lib/components/WelcomeDialog.svelte";
   import { installReport } from "$lib/table/debugReport";
@@ -13,7 +14,10 @@
   import { GAMES, isPlayPath } from "$lib/games";
   import { profile } from "$lib/profile.svelte";
   import { watchScreen } from "$lib/screen.svelte";
+  import { theme, watchTheme } from "$lib/theme.svelte";
   import { off } from "$lib/view";
+  import { arcadeGame, gameAt, nameTable } from "$lib/look/look.svelte";
+  import Paint from "$lib/look/Paint.svelte";
   import "../app.css";
 
   let { children } = $props();
@@ -35,12 +39,26 @@
     document.documentElement.lang = i18n.locale;
   });
 
+  // The card games' look ($lib/look): the page carries it, and arcade.css does the rest.
+  const arcade = $derived(arcadeGame(page.url.pathname));
+  // By night, and in the arcade look at any hour, the inner pages (settings, lessons, rules)
+  // take the table's dark palette. The homes have their own night, and a table is always dark.
+  const dark = $derived((theme.night || arcade) && !home && !atTable ? "theme-table" : "");
+  $effect.pre(() => {
+    document.documentElement.dataset.look = arcade ? "arcade" : "classic";
+  });
+  // A table's address doesn't say its game: until its page does, it is the one it came from.
+  $effect.pre(() => {
+    if (!atTable) nameTable(gameAt(page.url.pathname));
+  });
+
   onMount(() => {
     installGlobalHandlers();
     installReport();
     // Full screen and installing on phones (lib/screen.svelte.ts). Chrome offers its install
     // prompt once, early: listen from the start.
     const unwatchScreen = watchScreen();
+    const unwatchTheme = watchTheme();
     log.info("ui.started", { path: page.url.pathname, locale: i18n.locale });
     // Try the music right away; browsers that block sound before a gesture get another try on
     // each one until it plays (pointerdown alone doesn't count everywhere, e.g. on touch).
@@ -52,6 +70,7 @@
     return () => {
       stop();
       unwatchScreen();
+      unwatchTheme();
     };
   });
 
@@ -95,11 +114,12 @@
   </a>
 {/snippet}
 
+{#if arcade}<Paint game={arcade} />{/if}
 <!-- One window-high grid: the corner bar, then the page, which scrolls inside its row. The bar
      is always there; on the homes (their own menu) and at the table (its own menu) it is off. -->
 <div class="grid h-dvh grid-rows-[auto_minmax(0,1fr)]">
   <header
-    class="flex items-center justify-between gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2"
+    class="flex items-center justify-between gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2 {dark}"
     {...off(home || atTable)}
   >
     <a href="/" class="shrink-0" aria-label={t("nav.home")}>
@@ -108,7 +128,7 @@
         alt="Truco"
         width="232"
         height="72"
-        class="h-9 w-auto rounded-lg bg-white/90 px-2 py-0.5 shadow"
+        class="h-9 w-auto rounded-lg bg-[#fffdf8]/90 px-2 py-0.5 shadow"
       />
     </a>
     <nav class="flex gap-2" aria-label={t("nav.menu")}>
@@ -120,6 +140,9 @@
         t("nav.rules"),
         '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
       )}
+      <ThemeToggle
+        class="rounded-full bg-white/90 p-2 text-slate-700 shadow ring-1 ring-slate-200 backdrop-blur hover:bg-white hover:text-slate-950"
+      />
       {@render icon(
         "/settings",
         t("nav.settings"),
@@ -129,7 +152,7 @@
   </header>
   <main
     bind:this={scroller}
-    class="relative min-w-0 overflow-x-clip overflow-y-auto overscroll-contain [scrollbar-gutter:stable]"
+    class="relative min-w-0 overflow-x-clip overflow-y-auto overscroll-contain [scrollbar-gutter:stable] {dark}"
   >
     <div class="mx-auto w-full max-w-6xl px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
       {@render children()}

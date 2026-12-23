@@ -190,6 +190,33 @@ The cup game, generala and batalla naval are drawn in 3D (`frontend/src/lib/stag
 - **A thing on a grid stays low.** Seen from a little to the side, a tall one seems to lie on the next cell. Keep the camera steep (about 75°) and squash what stands on a cell.
 - **There is always a flat table** with the same rules, for a browser without WebGL, and everything can be played from the keyboard.
 
+## Looks
+
+The card games have two looks, chosen in Ajustes > Estilo or at a card table: classic (wood and felt, the default, everything else in this guide) and arcade (moving paint, slate panels, chunky buttons, pixel lettering). Arcade changes how things look, never where they are or what they do.
+
+- **All of it is in one stylesheet** (`frontend/src/lib/look/arcade.css`), under `:root[data-look="arcade"]`. A component never asks which look is on. Where it names a colour of its own, it names it as a variable with the classic one as the default (`var(--panel-dark, #1c1209)`).
+- **It dresses the card games only:** their homes, setup, lessons, rules, rooms and tables. Each has its own three-colour paint, dark enough for white text on all of it (`paint.test.ts`).
+- **The paint moves, on purpose.** It breaks the rule that the floor is static and quiet, because a living table is what this look is for. In exchange it is slow, in large pixels and few flat tones, darker where the cards go, drawn small at 12 frames a second, stopped while the page is hidden, and still with reduced motion.
+- **A card's picture moves, its button doesn't.** Cards in the hand float, wobble under the pointer and land with a bounce, inside a button that stays where it is.
+- **The colours keep their meaning:** teams, envido, truco, quiero and no quiero are the same families as below, as flat inks. Long reading (the reglamentos) keeps a plain letter.
+
+## Day and night
+
+Night follows the device until the player chooses with the button in the homes' corner or the pages' bar; the choice is kept in the browser, and Ajustes > Día y noche gives it back to the device.
+
+- **Night is the bar with its lights off,** not a grey page: the dark walnut and amber of `.theme-table`, over the same painted pattern almost out of sight.
+- **Tables don't change.** They are dark at any hour, and so is the arcade look, which hides the button.
+- **A new page** outside the tables uses the shared classes and the slate and indigo scales, which night already remaps. A colour written by hand needs its night beside it.
+
+## The hub
+
+- **Every game is matches,** since truco is scored with them: truco's is a painted matchbook, the others matchboxes with a painted label (`static/hub/`, prompts in `docs/art-prompts.md` Part 5), or until it is painted a drawn one, in eight inks and with one joke that moves when it is pointed at. Don't put a game there with a stock card fan or an icon.
+- **The matches in sight are the players it takes at most,** in the box's tray or standing behind the matchbook's cover, and the caption says it in words.
+- **What is written on the table stands out from it.** By day the wood is pale, so the title's matches and the text are dark; by night the wood is near-black and both are pale: at least 4.5 to 1, over the sun's stripes and the grain too. Pale matches on the pale wood were lost, and a painted teal table (tried in #119) lost the bar. A name on a label has an ink line around it.
+- **By night the title is the lamp:** its matches light up, and the boxes further away get darker, never so dark that a name can't be read. The one pointed at is held to the light.
+- **The bar talks.** Titles and the lines under them are said by someone at the table, about that game: its bluff, its bad luck, its arguments. A line that would fit any other games site ("choose a game", "fun for everyone") is rewritten. Buttons, settings and rules stay plain, so what a thing does is never a riddle.
+- **Nothing moves by itself** but the flames, a few drawings a second and still with reduced motion.
+
 ## Colour
 
 | Use            | Colours                                                                                                              | Never                                     |

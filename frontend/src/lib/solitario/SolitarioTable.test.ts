@@ -141,7 +141,7 @@ describe("the solitario's table", () => {
       game.askHint();
       if (game.hint?.kind === "move") game.play(game.hint.move);
     }
-    expect(await screen.findByRole("dialog", { name: "¡Lo resolviste!" })).toBeTruthy();
+    expect(await screen.findByRole("dialog", { name: "¡Te salió!" })).toBeTruthy();
     expect(screen.getByText("Ganaste 1 de 1")).toBeTruthy();
     await fireEvent.click(screen.getByRole("button", { name: "Otra partida" }));
     expect(screen.queryByTestId("won")).toBeNull();

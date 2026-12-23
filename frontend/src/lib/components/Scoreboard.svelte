@@ -128,8 +128,10 @@
           {/each}
         </span>
         <span class="relative">
-          <span class="font-mono text-2xl font-black tabular-nums" data-testid="score-{team}"
-            >{Math.round(shown[team].current)}</span
+          <span
+            class="points font-mono text-2xl font-black tabular-nums"
+            data-team={team}
+            data-testid="score-{team}">{Math.round(shown[team].current)}</span
           >
           {#key gained[team].id}
             {#if gained[team].points}

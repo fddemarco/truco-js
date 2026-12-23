@@ -63,7 +63,7 @@
   {#key shown.key}
     <button
       type="button"
-      class="reveal fixed inset-x-0 top-[22%] z-[55] mx-auto flex w-fit max-w-[min(24rem,calc(100vw-1.5rem))] flex-col items-center gap-2 rounded-3xl border-2 bg-[#1c1209]/90 px-6 py-5 text-center text-amber-50 backdrop-blur"
+      class="reveal fixed inset-x-0 top-[22%] z-[55] mx-auto flex w-fit max-w-[min(24rem,calc(100vw-1.5rem))] flex-col items-center gap-2 rounded-3xl border-2 bg-[var(--panel-dark,#1c1209)]/90 px-6 py-5 text-center text-amber-50 backdrop-blur"
       style="--c: {colourOf(powerOf(shown.id, catalogue))}; border-color: {colourOf(
         powerOf(shown.id, catalogue),
       )}"

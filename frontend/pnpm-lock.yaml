@@ -170,6 +170,12 @@ importers:
 
   .:
     dependencies:
+      '@fontsource/jersey-10':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/ranchers':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@juegos/lab':
         specifier: workspace:*
         version: link:packages/lab
@@ -498,6 +504,12 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@fontsource/jersey-10@5.3.1':
+    resolution: {integrity: sha512-tJhUYIMt3QXXpifrnu30Vd3INe4Pp6ReY8oNITJeNDXlyyN+BXGclkRDnvBHpfaMonF1LDol3uWXaNuYxii2Uw==}
+
+  '@fontsource/ranchers@5.3.1':
+    resolution: {integrity: sha512-YgjRb8ZUFHmEGhNGOkAC0YklNviDAuMehQkrIcHWE9pvtb0yLZ3r6sUpdie8CMeL7CTy8SApJ1AQh4G8KYR2hw==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -2145,6 +2157,10 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
+
+  '@fontsource/jersey-10@5.3.1': {}
+
+  '@fontsource/ranchers@5.3.1': {}
 
   '@img/colour@1.1.0': {}
 

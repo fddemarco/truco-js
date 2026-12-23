@@ -9,6 +9,7 @@
   import { loadRoom } from "$lib/table/storage";
   import type { TableView } from "$lib/table/types";
   import { enterGame } from "$lib/room/room.svelte";
+  import { nameTable } from "$lib/look/look.svelte";
   import RoomPage from "$lib/room/RoomPage.svelte";
   import TrucoPage from "$lib/components/TrucoPage.svelte";
   import CanastaPage from "$lib/canasta/CanastaPage.svelte";
@@ -29,6 +30,7 @@
 
   /** What a view shows: a game by its name, or the room it is set up in (ADR 0011). */
   async function show(next: TableView) {
+    nameTable(next.game ?? "truco");
     if ("room" in next) kind = "room";
     else {
       const token = loadRoom(gameId);

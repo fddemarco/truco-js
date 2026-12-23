@@ -160,12 +160,12 @@ describe("the table", () => {
     await session.shuffle();
     await session.choose((rightPlace(session) + 1) % 4);
     await tick();
-    const result = screen.getByRole("dialog", { name: "Tres errores" });
+    const result = screen.getByRole("dialog", { name: "Se te escapó tres veces" });
     expect(result.textContent).toContain("5 bolitas encontradas");
     expect(gameSave.load()).toBeNull();
     await fireEvent.click(screen.getByRole("button", { name: "Otra partida" }));
     expect(session.game).toMatchObject({ found: 0, missed: 0, at: null, options: OPTIONS });
-    expect(screen.queryByRole("dialog", { name: "Tres errores" })).toBeNull();
+    expect(screen.queryByRole("dialog", { name: "Se te escapó tres veces" })).toBeNull();
   });
 
   it("changes the cups and the speed from its menu", async () => {

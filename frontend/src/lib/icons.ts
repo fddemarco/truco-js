@@ -17,6 +17,8 @@ export const ICONS = {
     '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>',
   speed:
     '<path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/><circle cx="12" cy="14" r="1"/>',
+  brush:
+    '<path d="M9.5 14.5 19 5a2.1 2.1 0 0 0-3-3l-9.5 9.5"/><path d="M7 13a4 4 0 0 0-4 4c0 2-1 3-1 3 3 1 8 .5 8-4a3 3 0 0 0-3-3z"/>',
   cards:
     '<rect x="3" y="6" width="10" height="15" rx="1.5"/><path d="M9 3.5 10.6 3a1.5 1.5 0 0 1 1.9 1L21 18a1.5 1.5 0 0 1-1 1.9l-3.5 1"/>',
   language:
@@ -39,6 +41,8 @@ export const ICONS = {
     '<path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/>',
   install:
     '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7"/><path d="m9 11 3 3 3-3"/><path d="M11 18.5h2"/>',
+  moon: '<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
   download: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/>',
   flag: '<path d="M5 22V4"/><path d="M5 4h13l-3 4.5L18 13H5"/>',

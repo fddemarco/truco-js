@@ -86,7 +86,7 @@
 
 {#if n > 0}
   <div
-    class="hand relative select-none"
+    class="hand lively relative select-none"
     style="--w: {w}; width: calc({fanWidth(n, true)} * var(--w)); height: calc(1.85 * var(--w))"
     bind:clientHeight={handHeight}
     role="group"

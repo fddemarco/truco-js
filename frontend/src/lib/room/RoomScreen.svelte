@@ -329,7 +329,7 @@
   </div>
 
   <footer
-    class="sticky bottom-0 z-10 rounded-b-2xl border-t border-amber-100/15 bg-[#2a1a0e] px-3 py-4 sm:flex sm:justify-end sm:px-6"
+    class="sticky bottom-0 z-10 rounded-b-2xl border-t border-amber-100/15 bg-[var(--panel-dark,#2a1a0e)] px-3 py-4 sm:flex sm:justify-end sm:px-6"
   >
     {#if room.isHost}
       <button
