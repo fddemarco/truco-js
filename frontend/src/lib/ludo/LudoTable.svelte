@@ -159,7 +159,11 @@
     const { openBoard } = await import("./scene");
     return openBoard(canvas, { insets, mutter, ...asks });
   }
-  const edges = () => ({ top: bar, bottom: dock });
+  // On a phone lying down the controls are beside the board.
+  const edges = () => {
+    const beside = window.matchMedia?.("(orientation: landscape) and (max-height: 500px)").matches;
+    return { top: bar, right: beside ? dock : undefined, bottom: beside ? undefined : dock };
+  };
 
   // What a tapped thing of the bar says, over the game's own line for a moment.
   let muttered = $state<MessageKey | null>(null);
@@ -182,7 +186,7 @@
     if (hinted && canMove) return t("ludo.hintSays");
     if (canMove) return t("ludo.choose", { n: view.die ?? 0 });
     if (canRoll) return t(rolledLast ? "ludo.again" : "ludo.yourTurn");
-    if (turn !== null && running) return t("ludo.turnOf", { name: nameOf(turn) });
+    if (turn !== null && turn !== me && running) return t("ludo.turnOf", { name: nameOf(turn) });
     return "";
   });
   /** The last move was ours too: a 6, or a prize. */

@@ -34,8 +34,8 @@ export const LUDO_GUIDE: Guide = {
   controls: [
     l("Tocá **Tirar**, o el dado, para tirarlo.", "Tap **Roll**, or the die itself, to roll it."),
     l(
-      "Tocá la **ficha** que querés mover, o el aro que marca dónde caería. Las que pueden mover tienen un aro claro.",
-      "Tap the **token** you want to move, or the ring where it would land. The ones that can move have a light ring.",
+      "Tocá la **ficha** que querés mover, o el aro que marca dónde caería. Las que pueden mover tienen un aro amarillo.",
+      "Tap the **token** you want to move, or the ring where it would land. The ones that can move have a yellow ring.",
     ),
     l(
       "Si hay una sola jugada posible, la mesa la hace por vos. Si no hay ninguna, pasa el turno.",

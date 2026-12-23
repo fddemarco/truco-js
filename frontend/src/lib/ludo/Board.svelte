@@ -64,15 +64,17 @@
     {/if}
   {/each}
   {#each offers as o (o.token)}
-    {@const colour = o.eats ? "#e11d48" : "#d97706"}
+    {@const [x, y] = o.to}
+    {@const [r, wide] = [o.eats ? 0.44 : 0.31, hinted === o.token ? 0.2 : 0.13]}
+    <circle cx={x} cy={y} {r} fill="none" stroke={INK} stroke-width={wide + 0.1} />
     <circle
       class="to"
-      cx={o.to[0]}
-      cy={o.to[1]}
-      r="0.36"
+      cx={x}
+      cy={y}
+      {r}
       fill="none"
-      stroke={colour}
-      stroke-width={hinted === o.token ? 0.2 : 0.12}
+      stroke={o.eats ? "#f43f5e" : "#fde047"}
+      stroke-width={wide}
     />
   {/each}
   {#each tokens as p (`${p.seat}.${p.token}`)}
@@ -85,12 +87,17 @@
     >
       {#if offer}
         <circle
-          r="0.5"
+          r={hinted === p.token ? 0.56 : 0.5}
           fill={hinted === p.token ? "#fef3c7" : "none"}
-          stroke="#fff7e0"
-          stroke-width="0.13"
+          stroke={INK}
+          stroke-width="0.24"
         />
-        <circle r="0.57" fill="none" stroke={INK} stroke-width="0.05" />
+        <circle
+          r={hinted === p.token ? 0.56 : 0.5}
+          fill="none"
+          stroke={hinted === p.token ? "#fff" : "#fde047"}
+          stroke-width="0.14"
+        />
       {/if}
       <ellipse cx="0.04" cy="0.1" rx="0.37" ry="0.33" fill="rgb(0 0 0 / 0.35)" />
       <circle r="0.35" fill={COLOURS[sides[p.seat].arm]} stroke={INK} stroke-width="0.06" />

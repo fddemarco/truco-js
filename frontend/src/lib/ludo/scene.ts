@@ -155,7 +155,13 @@ class LudoBoard extends Table3D implements LudoShow {
     scene.add(slab({ ...frame, hole: { w: 15, d: 15, r: 0.05 }, material: trim }));
     const face = new THREE.Mesh(
       new THREE.PlaneGeometry(2 * HALF, 2 * HALF),
-      standard({ map: printed(options.home), roughness: 0.6, envMapIntensity: 0.4 }),
+      // The lamp is strong: the ink is darkened so the colours stay as they are printed.
+      standard({
+        map: printed(options.home),
+        color: "#a4b4d6",
+        roughness: 0.7,
+        envMapIntensity: 0.3,
+      }),
     );
     face.rotation.x = -Math.PI / 2;
     face.position.y = TOP;
@@ -176,7 +182,7 @@ class LudoBoard extends Table3D implements LudoShow {
     this.tray.position.y = FLOOR * (1 - TRAY);
     scene.add(this.tray);
 
-    this.unders = Array.from({ length: 4 }, () => ring(0.38, 0.5));
+    this.unders = Array.from({ length: 4 }, () => ring(0.4, 0.54));
     this.marks = Array.from({ length: 4 }, () => ring(0.24, 0.38));
     scene.add(...this.unders, ...this.marks);
 
@@ -233,7 +239,7 @@ class LudoBoard extends Table3D implements LudoShow {
       under.scale.setScalar(strong ? 1.35 : 1);
       under.material.color.set(strong ? HINT : CAN);
       mark.position.set(o.to[0], TOP + 0.015, o.to[1]);
-      mark.scale.setScalar(strong ? 1.2 : 1);
+      mark.scale.setScalar(o.eats ? 1.5 : strong ? 1.2 : 1);
       mark.material.color.set(o.eats ? EATS : strong ? HINT : CAN);
     });
     this.stage.draw();
