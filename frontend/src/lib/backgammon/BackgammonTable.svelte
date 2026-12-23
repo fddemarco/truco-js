@@ -218,11 +218,8 @@
   const dice = $derived.by((): BoardDie[] => {
     const [a, b] = view.dice ?? [];
     if (a === undefined) return [];
-    if (a === b)
-      return [
-        { n: a, spent: left.length <= 2 },
-        { n: b, spent: !left.length },
-      ];
+    // A double is played four times, so it shows four.
+    if (a === b) return [3, 2, 1, 0].map((more) => ({ n: a, spent: left.length <= more }));
     return [a, b].map((n) => ({ n, spent: !left.includes(n) }));
   });
   const drawn = $derived.by((): BoardTable => {
@@ -392,16 +389,18 @@
       {#each [near, 1 - near] as i (i)}
         {@const s = view.seats[i]}
         <div class="score" class:on={running && turn === i}>
-          <Avatar character={s.character} label={s.name} class="w-8 shrink-0" />
+          <div class="relative shrink-0">
+            <Avatar character={s.character} label={s.name} class="w-8" />
+            <span
+              class="chip"
+              class:dark={i === 1}
+              role="img"
+              aria-label={t(i ? "backgammon.dark" : "backgammon.light")}
+            ></span>
+          </div>
           <div class="min-w-0 flex-1">
-            <p class="flex items-center gap-1.5 text-sm leading-tight font-bold">
-              <span
-                class="chip"
-                class:dark={i === 1}
-                role="img"
-                aria-label={t(i ? "backgammon.dark" : "backgammon.light")}
-              ></span>
-              <span class="truncate" class:text-amber-300={i === me}>{s.name}</span>
+            <p class="truncate text-sm leading-tight font-bold" class:text-amber-300={i === me}>
+              {s.name}
             </p>
             <p class="truncate text-xs opacity-75" title={t("backgammon.toGoHint")}>
               {t("backgammon.toGo", { n: s.pips ?? 0 })}{#if view.crawford}
@@ -562,9 +561,11 @@
     box-shadow: 0 0 0 2px #fcd34d;
   }
   .chip {
-    flex: none;
-    width: 0.8rem;
-    height: 0.8rem;
+    position: absolute;
+    right: -0.25rem;
+    bottom: -0.15rem;
+    width: 0.95rem;
+    height: 0.95rem;
     border: 2px solid #8d7a55;
     border-radius: 50%;
     background: #f2e6cb;

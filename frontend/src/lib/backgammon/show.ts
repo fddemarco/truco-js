@@ -29,7 +29,7 @@ export interface BoardTable {
   /** The near player's checkers are the dark ones. */
   nearDark: boolean;
   choice: Choice | null;
-  /** None: the last ones stay as they were. */
+  /** None: the last ones stay, as already played. */
   dice: readonly BoardDie[];
   /** The doubling cube, if they play with it. */
   cube: { value: number; owner: Side | null } | null;

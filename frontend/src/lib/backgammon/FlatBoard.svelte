@@ -48,7 +48,8 @@
       table = next;
       if (landing !== undefined) return;
       if (rolling) stop();
-      if (next.dice.length) dice = next.dice;
+      // Between turns the last roll stays, as played.
+      dice = next.dice.length ? next.dice : dice.map(({ n }) => ({ n, spent: true }));
     },
     shake,
     roll(thrown: Throw) {

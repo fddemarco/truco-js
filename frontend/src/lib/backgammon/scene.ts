@@ -98,7 +98,7 @@ function pointsPaint(): THREE.MeshStandardMaterial {
       c.lineTo(x, edge * 0.18);
       c.lineTo(x + PITCH / 2 - 0.03, edge);
       c.closePath();
-      c.fillStyle = point % 2 ? "#a3341f" : "#dcae6a";
+      c.fillStyle = point % 2 ? "#8f2a1b" : "#d3a562";
       c.fill();
       c.strokeStyle = "rgb(255 226 170 / 0.5)";
       c.lineWidth = 0.035;
@@ -144,7 +144,7 @@ function cubePaint(): THREE.MeshStandardMaterial {
   const map = painted(768, 512, (c, w, h) => {
     c.fillStyle = "#f3e7c9";
     c.fillRect(0, 0, w, h);
-    c.fillStyle = "#7a1f16";
+    c.fillStyle = "#1c1410";
     c.textAlign = "center";
     c.textBaseline = "middle";
     c.font = "800 130px ui-sans-serif, system-ui, sans-serif";
@@ -225,9 +225,11 @@ class BoardScene extends Table3D implements BoardShow {
   private readonly stacks: Checker[][][] = [[], []];
   private readonly light = standard({ color: "#f3e3bf", roughness: 0.34 });
   private readonly dark = standard({ color: "#3a1c12", roughness: 0.3 });
-  private readonly starts: THREE.Mesh[];
+  private readonly starts: THREE.Group[];
   private readonly ends: THREE.Group[];
   private readonly way: THREE.Mesh;
+  /** How many there are on a point with some on top of others. */
+  private readonly counts: { badge: THREE.Group; number: THREE.Mesh }[];
   private readonly cube: Checker;
   /** The tray, the cup and the dice, in the recorded throws' own units. */
   private readonly tray = new THREE.Group();
@@ -259,16 +261,30 @@ class BoardScene extends Table3D implements BoardShow {
     };
     const ring = new THREE.TorusGeometry(RADIUS + 0.03, 0.05, 8, 40).rotateX(Math.PI / 2);
     const gold = flat("#ffd257", 1);
-    this.starts = Array.from({ length: CHECKERS }, () => hidden(new THREE.Mesh(ring, gold)));
+    // Gold on ivory needs an edge.
+    const rim = new THREE.TorusGeometry(RADIUS + 0.1, 0.04, 8, 40).rotateX(Math.PI / 2);
+    const ink = flat("#2a1206", 0.75);
+    const ringed = (...more: THREE.Mesh[]) => {
+      const group = new THREE.Group();
+      group.add(...more, new THREE.Mesh(rim, ink), new THREE.Mesh(ring, gold));
+      return hidden(group);
+    };
+    this.starts = Array.from({ length: CHECKERS }, () => ringed());
     const patch = new THREE.CircleGeometry(RADIUS, 36).rotateX(-Math.PI / 2);
-    const glow = flat("#ffd257", 0.6);
-    this.ends = Array.from({ length: DICE + 2 }, () => {
-      const end = new THREE.Group();
-      end.add(new THREE.Mesh(patch, glow), new THREE.Mesh(ring, gold));
-      return hidden(end);
-    });
+    const glow = flat("#ffb21c", 0.7);
+    this.ends = Array.from({ length: DICE + 2 }, () => ringed(new THREE.Mesh(patch, glow)));
     const sheet = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
     this.way = hidden(new THREE.Mesh(sheet, flat("#ffd257", 0.4)));
+
+    const coin = new THREE.CircleGeometry(0.31, 32).rotateX(-Math.PI / 2);
+    const night = flat("#160a05", 0.9);
+    this.counts = Array.from({ length: 6 }, () => {
+      const badge = new THREE.Group();
+      const number = new THREE.Mesh(this.numbers[0].geometry, this.numbers[0].material);
+      number.position.y = 0.006;
+      badge.add(new THREE.Mesh(coin, night), number);
+      return { badge: hidden(badge), number };
+    });
 
     const box = dieGeometry();
     this.cube = mover(hidden(shadowed(new THREE.Mesh(box, cubePaint()))));
@@ -327,8 +343,13 @@ class BoardScene extends Table3D implements BoardShow {
     });
     const between = slab({ ...frame, w: OFF_W + 0.2, d: 0.4, r: 0.02 });
     troughs.position.x = between.position.x = OFF_X;
+    // Matt: the lamp shines right on it.
+    const matt = trim.clone();
+    matt.roughness = 0.75;
+    matt.color.set("#b9a08e");
     const bar = slab({
       ...frame,
+      material: matt,
       w: BAR_W,
       d: inside + 0.1,
       r: 0.02,
@@ -503,9 +524,11 @@ class BoardScene extends Table3D implements BoardShow {
 
   private lay(table: BoardTable, atOnce: boolean): void {
     for (const side of [0, 1] as const) this.deal(side, table.sides[side], atOnce);
+    this.count(table);
     this.mark(table);
     this.turnCube(table, atOnce);
     if (table.dice.length) this.settle(table.dice, atOnce);
+    else for (const { cube } of this.dice) cube.material = this.spent;
   }
 
   private place({ x, z, layer, edge }: Spot, lift = 0): Place {
@@ -559,6 +582,23 @@ class BoardScene extends Table3D implements BoardShow {
       thing.position.lerpVectors(from, to.position, k);
       if (!near) thing.position.y += Math.sin(k * Math.PI) * Math.min(2, 0.5 + far * 0.14);
       thing.quaternion.slerpQuaternions(was, to.turn, k);
+    });
+  }
+
+  private count({ sides, choice }: BoardTable): void {
+    const piles = ([0, 1] as const).flatMap((side) =>
+      sides[side].flatMap((n, point) => {
+        const { layer } = spotOf(side, point, n - 1);
+        return point !== OFF && layer > 0 ? [{ side, point, n }] : [];
+      }),
+    );
+    this.counts.forEach(({ badge, number }, k) => {
+      badge.visible = k < piles.length;
+      if (!badge.visible) return;
+      const { side, point, n } = piles[k];
+      const up = choice?.side === side && choice.picked === point ? PICKED : 0;
+      badge.position.copy(this.place(spotOf(side, point, n - 1), up + THICK / 2 + 0.01).position);
+      number.geometry = this.numbers[n - 1].geometry;
     });
   }
 

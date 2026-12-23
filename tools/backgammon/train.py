@@ -103,7 +103,7 @@ def can_move(board, start, die):
             return False
     if end == 0:
         return True
-    for p in range(6, start, -1):
+    for p in range(6, start, -1):  # noqa: SIM110 (numba compiles no generators)
         if board[p]:
             return False
     return True
@@ -332,8 +332,8 @@ def fresh(hidden, seed):
     )
 
 
-HEADER = '''"""What the `dificil` bot learned of backgammon by playing against itself: the weights of its
-network (`evaluate.py`), in thousandths. Written by `tools/backgammon/train.py`.
+HEADER = '''"""What the `dificil` bot learned of backgammon by playing against itself: the weights
+of its network (`evaluate.py`), in thousandths. Written by `tools/backgammon/train.py`.
 """
 
 import base64

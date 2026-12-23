@@ -1,7 +1,8 @@
 """Backgammon's server bots, at three levels. There is nothing hidden, so they differ in how
 well they see what a board is worth:
 
-- `facil`: hits when it can and runs, with no care for the checkers it leaves alone.
+- `facil`: someone's first games. Half of its turns it just hits and runs, with no care for the
+  checkers it leaves alone; the other half it plays as `normal` does.
 - `normal`: as people play at home: makes points, covers its checkers and counts the race.
 - `dificil`: the network that learned by playing against itself (`evaluate.py`), looking at
   every roll the rival may answer with. It also knows what a gammon and the cube are worth at
@@ -40,6 +41,7 @@ class BackgammonLevel(StrEnum):
     DIFICIL = "dificil"
 
 
+FACIL_CARE = 0.5  # how many of its turns facil thinks about
 # The dificil bot looks a roll ahead only at the few boards it already likes the most.
 CANDIDATES = 4
 CLOSE = 0.04  # how much less (of the partido's chances) one may seem worth and still be looked at
@@ -57,7 +59,8 @@ def choose_moves(
         return next(iter(found.values()))
     if level == BackgammonLevel.DIFICIL:
         return found[_best(list(found), stakes(partido, seat))]
-    worth: Callable[[Position], float] = partial(by_eye, careful=level == BackgammonLevel.NORMAL)
+    careful = level == BackgammonLevel.NORMAL or rng.random() < FACIL_CARE
+    worth: Callable[[Position], float] = partial(by_eye, careful=careful)
     top = max(map(worth, found))
     return found[rng.choice([board for board in found if worth(board) == top])]
 
