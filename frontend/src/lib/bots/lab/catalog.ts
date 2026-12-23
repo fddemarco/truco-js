@@ -5,6 +5,13 @@ import { fileURLToPath } from "node:url";
 import { CARACTERES, PRESETS, STYLES, type BotSpec } from "../bots/index.ts";
 import * as champions from "./champions.ts";
 
+/** Saved bots: `notebook/bots/<name>.json`, named by their file. */
+export const SAVED = fileURLToPath(new URL("../notebook/bots/", import.meta.url));
+
+function saved(name: string): BotSpec {
+  return { name, ...JSON.parse(readFileSync(`${SAVED}${name}.json`, "utf8")) };
+}
+
 /**
  * The fixed part of every pool: random moves, the server's presets, and bots that punish
  * what the presets let through (note 0001: the presets fold too often, so a bluffer looks
@@ -32,9 +39,9 @@ export const BASELINES: BotSpec[] = [
   ...CARACTERES,
   // Falta envido at every chance: what a bot trained against the champion found (note 0090).
   { family: "faltero", name: "faltero" },
+  // A bandit that moves to whichever of three rule bots is working (note 0114).
+  saved("veleta-2"),
 ];
-/** Saved bots: `notebook/bots/<name>.json`, named by their file. */
-export const SAVED = fileURLToPath(new URL("../notebook/bots/", import.meta.url));
 
 /** The default pool: the baselines, the champion and the hall of fame, each once. */
 export function defaultPool(): BotSpec[] {
@@ -53,9 +60,7 @@ export function resolve(arg: string): BotSpec {
   const known = BASELINES.find((b) => b.name === arg);
   if (known) return known;
   if (arg === "champion") return { ...champions.read().pica_pica, name: "champion" };
-  if (existsSync(`${SAVED}${arg}.json`)) {
-    return { name: arg, ...JSON.parse(readFileSync(`${SAVED}${arg}.json`, "utf8")) };
-  }
+  if (existsSync(`${SAVED}${arg}.json`)) return saved(arg);
   if (arg.startsWith("{")) return JSON.parse(arg);
   if (arg.endsWith(".json")) return JSON.parse(readFileSync(arg, "utf8"));
   const [family, rest] = arg.split(":", 2);

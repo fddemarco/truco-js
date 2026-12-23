@@ -46,8 +46,14 @@ saved bots in `bots/`, tuning spaces in `spaces/`. The champion and the hall of 
 - **Tuning:** write `notebook/spaces/<name>.json` (see `frontend/packages/lab/src/tune.ts`), then
   `pnpm lab tune <name> --hypothesis "..."`. Only the replay on the fresh seed counts.
 
+- **A bot for the table that isn't the champion** needs a style of its own: `pnpm lab style <bot>`
+  (its nearest bot of the table must be farther than the bar), and `pnpm lab hedge <bot>,<others>`
+  for how it does against its worst rivals. Then add it to `BASELINES` (`lab/catalog.ts`),
+  `roster()` (`lab/ratings.ts`) and `PICKS` (`roster.ts`), and run `pnpm lab elo` and
+  `pnpm lab roster`.
+
 - **RL:** the champion is a `deep` net (ADR 0020). `pnpm lab deep --init champion --minutes 40
-  --slug name --hypothesis "..."` goes on from it; without `--init` a new shape starts by imitating
+--slug name --hypothesis "..."` goes on from it; without `--init` a new shape starts by imitating
   a teacher. Use the same minutes to compare designs. Then `pnpm lab compare name,other`: over the
   pool and over bots held out of training. Never train against a bot in `HELD_OUT` (`compare.ts`).
   `pnpm lab improve` is the older loop, for `rl` champions only. `pnpm lab leaks <bot>` lists where

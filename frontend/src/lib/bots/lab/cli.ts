@@ -18,6 +18,12 @@
  *   compare <a,b,...> [--vs champion] [--units 1000] [--seed 5000] [--slug name --hypothesis "..."]
  *                                                  bots side by side on fresh deals, over the
  *                                                  pool and over bots held out of training
+ *   hedge <a,b,...> [--units 500] [--seed 7000] [--slug name --hypothesis "..."]
+ *                                                  how little each bot suffers against its worst
+ *                                                  rivals; list a bandit with its arms (hedge.ts)
+ *   style <a,b,...> [--partidos 200] [--seed 7000] [--slug name --hypothesis "..."]
+ *                                                  how differently each bot plays from the table's
+ *                                                  bots, and whether that is a style of its own
  *   es --init <rl bot> [--generations 20] [--pairs 16] [--sigma 0.02] [--lr 0.01] [--units 60]
  *      [--gate champion] [--slug es] [--hypothesis "..."]
  *                                                  evolution strategies on an rl net's weights
@@ -67,6 +73,8 @@ import { cycle } from "./improve.ts";
 import { DEFAULTS as DEEP, DeepTrainer } from "./deep.ts";
 import { DeepNet, shapeOf } from "../bots/deep.ts";
 import { compare, HELD_OUT } from "./compare.ts";
+import { format as formatHedge, hedge } from "./hedge.ts";
+import { ownStyle, formatStyles } from "./style.ts";
 import { generation } from "./es.ts";
 import { nashWeights } from "./nash.ts";
 import { Mccfr, writeCfr } from "./cfr.ts";
@@ -481,6 +489,61 @@ async function deepCommand(f: Record<string, string>): Promise<void> {
   }
 }
 
+/** A note with its hypothesis, when the command has one. */
+function openNote(f: Record<string, string>, slug: string): notebook.Note | null {
+  if (!f.hypothesis) return null;
+  const command = `pnpm lab ${process.argv.slice(2).map(quote).join(" ")}`;
+  return notebook.open(f.slug ?? slug, f.hypothesis, command);
+}
+
+async function hedgeCommand(pos: string[], f: Record<string, string>): Promise<void> {
+  const bots = pos[0].split(",").map(resolve);
+  const units = Number(f.units ?? 500);
+  const seed = Number(f.seed ?? 7000);
+  const named = new Set(bots.map(nameOf));
+  const others = (from: BotSpec[]) =>
+    from.filter((b) => !named.has(nameOf(b)) && !SLOW.includes(nameOf(b)));
+  const note = openNote(f, "hedge");
+  const workers = new Pool(truco, f.workers ? Number(f.workers) : undefined);
+  try {
+    const lines: string[] = [];
+    for (const [title, rivals] of [
+      ["Pool", others(defaultPool())],
+      ["Held out", others(HELD_OUT.map(resolve))],
+    ] as const) {
+      const { rows } = await hedge(bots, rivals, units, seed, workers);
+      lines.push(
+        `${title}: ${rivals.length} rivals, ${units.toLocaleString("en")} duplicate partido pairs each, seed ${seed}.`,
+        "",
+        formatHedge(rows),
+        "",
+      );
+    }
+    const text = lines.join("\n").trim();
+    console.log(text);
+    if (note) notebook.addResults(note, text);
+  } finally {
+    await workers.close();
+  }
+}
+
+function styleCommand(pos: string[], f: Record<string, string>): void {
+  const note = openNote(f, "style");
+  // Levels of the champion play its style with noise: they aren't styles of their own.
+  const offered = PICKS.map((p) => p.key).filter((k) => !k.includes("~") && k !== "random");
+  const cands = pos[0].split(",");
+  const text = formatStyles(
+    ownStyle(
+      cands.map(resolve),
+      offered.filter((k) => !cands.includes(k)).map(resolve),
+      Number(f.partidos ?? 200),
+      Number(f.seed ?? 7000),
+    ),
+  );
+  console.log(text);
+  if (note) notebook.addResults(note, text);
+}
+
 /** Bots side by side on the same fresh deals (`lab/compare.ts`). */
 async function compareCommand(pos: string[], f: Record<string, string>): Promise<void> {
   const cands = pos[0].split(",").map(resolve);
@@ -782,6 +845,10 @@ async function main(): Promise<void> {
       return deepCommand(flags);
     case "compare":
       return compareCommand(pos, flags);
+    case "hedge":
+      return hedgeCommand(pos, flags);
+    case "style":
+      return styleCommand(pos, flags);
     case "es":
       return esCommand(flags);
     case "cfr":
@@ -981,7 +1048,7 @@ async function main(): Promise<void> {
       return;
     default:
       console.log(
-        "usage: pnpm lab eval|tune|rl|es|cfr|elo|roster|verdict|promote|status|tables|play|bots ... (see src/lib/bots/lab/cli.ts)",
+        "usage: pnpm lab eval|tune|hedge|style|rl|es|cfr|elo|roster|verdict|promote|status|tables|play|bots ... (see src/lib/bots/lab/cli.ts)",
       );
   }
 }
