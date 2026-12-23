@@ -6,7 +6,7 @@
   import { t } from "$lib/i18n.svelte";
   import { log } from "$lib/log";
   import { goneNotice, leaveNotice } from "$lib/table/notice";
-  import { TABLES } from "$lib/table/pages";
+  import { TABLES } from "$lib/tables";
   import { loadRoom } from "$lib/table/storage";
   import type { TableView } from "$lib/table/types";
   import { enterGame } from "$lib/room/room.svelte";

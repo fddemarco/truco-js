@@ -1,7 +1,7 @@
 /**
  * What the screens that set a table up (Partida local, a room) need to know of each game: its
  * options, how many can play and its bots. The screens and their floating menus are one for
- * every game; a game describes itself here (`SetupGame`) and is listed in `games.ts`.
+ * every game; a game describes itself here (`SetupGame`) in its `lib/<id>/setup.ts`.
  */
 import type { Component } from "svelte";
 import type { RoomBot, RoomOptions } from "$lib/api/client";
