@@ -25,6 +25,22 @@
   } = $props();
 
   let open = $state(false);
+
+  // The panel hangs centred under the strip, moved in when it would leave the window (the
+  // strip can wrap to either end of the score's row).
+  const EDGE = 8;
+  let strip = $state<HTMLElement>();
+  let panelWidth = $state(0);
+  let windowWidth = $state(0);
+  const nudge = $derived.by(() => {
+    // Read before the early return: the strip moves as the deck is revealed.
+    void party;
+    if (!open || !strip || !panelWidth) return 0;
+    const box = strip.getBoundingClientRect();
+    const left = box.left + box.width / 2 - panelWidth / 2;
+    return Math.max(EDGE, Math.min(left, windowWidth - EDGE - panelWidth)) - left;
+  });
+
   const hidden = $derived(Math.max(0, party.slots - party.revealed.length));
   const active = $derived<Active[]>([...(party.stage ? [party.stage] : []), ...party.permanents]);
   const isActive = (r: Active) => active.some((a) => a.id === r.id && a.side === r.side);
@@ -32,7 +48,9 @@
     modName(r.id, catalogue) + (r.side !== null ? ` · ${sideName(r.side)}` : "");
 </script>
 
-<div class="relative" data-testid="party-strip">
+<svelte:window bind:innerWidth={windowWidth} />
+
+<div class="relative" bind:this={strip} data-testid="party-strip">
   <button
     type="button"
     class="flex items-center gap-1 rounded-full bg-black/30 px-2 py-1 hover:bg-black/45"
@@ -56,6 +74,8 @@
   {#if open}
     <div
       class="absolute top-full left-1/2 z-40 mt-1 w-72 -translate-x-1/2 space-y-2 rounded-2xl border border-amber-100/20 bg-[#1c1209]/95 p-3 text-left text-amber-50 shadow-xl backdrop-blur"
+      style="margin-left: {nudge}px"
+      bind:offsetWidth={panelWidth}
       data-testid="party-panel"
     >
       <p class="text-[0.7rem] font-black tracking-widest text-amber-200/80 uppercase">
