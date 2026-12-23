@@ -98,6 +98,15 @@ Rules:
   thing on screen is the table, never the scenery. Don't add props, logos, light sources or
   texture to the floor that compete with the cards. Any new scenery (walls, a lamp, a room)
   goes on `.scene.desk` under the void, in the board layer, and must pass the same test.
+- **The one exception is a surprise every 10 to 15 points** (both sides' together, truco on a
+  computer, `lib/eggs/`): a cat, a carpincho, a dog after a ball or a tero crosses the floor and
+  goes under the table, a mate is served, five fósforos make a tally and burn, or cards fall. It
+  comes when a mano ends, lasts a few seconds on `--pace`, and the floor is empty again. It lies
+  between the floor and the felt (`FloorShow`, in the board layer), so it never covers the game,
+  passes behind the scoreboard and stays above the dock, and it never catches the pointer. It is
+  the same one for everyone at the table, says nothing about the game, and makes no sound. There
+  is none with reduced motion, on a window under 1200×600 or on a phone, which have no floor to
+  spare.
 - **Controls on the floor read on dark wood.** A control that sits off the felt uses
   `.table-panel` / `.table-glass` or its own dark backing; don't rely on the felt's green
   behind it.
@@ -107,6 +116,10 @@ Rules:
 - **Nothing grows past the window.** No page scrolls as a whole, and nothing scrolls
   sideways. A part that can outgrow its place scrolls up and down inside itself (`min-h-0`,
   `overflow-y-auto`), like the rail's scoreboard.
+- **The scoreboard takes the floor beside the felt.** It is as wide as the floor there lets it
+  (`--floor-left`, worked out from the play area), up to about a third of the window's height,
+  and everything in it grows with it (`--score-unit`). It never makes the felt smaller: the
+  rail keeps its width, and the scoreboard goes past it over the floor.
 - **Clip, don't hide.** The scene uses `overflow: clip`, not `hidden`: a hidden overflow can
   still be scrolled by focus or `scrollIntoView`, which slid the whole table sideways.
 - **Size from the room there is.** Use `clamp()` over `dvh` and `dvw`, grid

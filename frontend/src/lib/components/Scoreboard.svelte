@@ -149,7 +149,7 @@
             ></span>{/if}
           <svg
             viewBox="0 0 18 18"
-            class="h-[18px] w-[18px] shrink-0 rounded-sm ring-1 ring-amber-100/10"
+            class="size-4.5 shrink-0 rounded-sm ring-1 ring-amber-100/10"
             data-testid="tally-{team}"
             data-count={count}
           >
@@ -189,7 +189,7 @@
 
   <!-- the mano: which one, and how the envido and truco stand, in the middle of the plaque -->
   <div
-    class="flex items-center justify-center gap-3 border-t border-amber-100/15 px-2 pt-2 text-[0.65rem]"
+    class="flex items-center justify-center gap-3 border-t border-amber-100/15 px-2 pt-2 text-[length:calc(var(--u)*0.65)]"
   >
     <!-- which mano, and whether it is a redonda or a duelo de pica-pica (an icon, named on hover) -->
     <span class="flex items-center gap-1.5 font-semibold text-amber-100/70" {...off(!view.started)}>
@@ -226,6 +226,14 @@
 <style>
   /* Dark wood and brass, see-through so the room shows behind it. */
   .plaque {
+    /* Everything in it is a multiple of --u: 1rem, or more where the floor beside the table has
+       room (--score-unit, from GameTable). Tailwind's own sizes follow through its variables. */
+    --u: var(--score-unit, 1rem);
+    --spacing: calc(var(--u) * 0.25);
+    --text-xs: calc(var(--u) * 0.75);
+    --text-sm: calc(var(--u) * 0.875);
+    --text-lg: calc(var(--u) * 1.125);
+    --text-2xl: calc(var(--u) * 1.5);
     background: linear-gradient(160deg, rgb(74 44 23 / 0.62), rgb(30 17 8 / 0.55));
     border: 1px solid rgb(234 179 8 / 0.3);
     box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
