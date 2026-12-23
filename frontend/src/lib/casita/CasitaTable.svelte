@@ -311,7 +311,11 @@
         <span class="mt-2 text-xs font-semibold text-amber-100/80">{t("casita.yours")}</span>
       </div>
       <div class="flex flex-col items-center gap-1">
-        <div class="hand flex gap-1.5 sm:gap-2" data-testid="my-hand" data-place={handPlace(me)}>
+        <div
+          class="hand lively flex gap-1.5 sm:gap-2"
+          data-testid="my-hand"
+          data-place={handPlace(me)}
+        >
           {#each view.my_cards as c, i (cardKey(c))}
             {@const playable = myTurn && movesOf(view.moves, c).length > 0}
             {@const chosen = selected !== null && sameCard(selected, c)}

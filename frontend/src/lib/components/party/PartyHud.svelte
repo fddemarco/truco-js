@@ -96,7 +96,7 @@
 <div
   class="party pointer-events-auto flex {compact
     ? 'flex-row flex-wrap items-center gap-1.5 px-2 py-1'
-    : 'w-full flex-col gap-2 p-2.5'} rounded-2xl border border-amber-200/20 bg-[#1c1209]/80 text-amber-50 shadow-xl backdrop-blur"
+    : 'w-full flex-col gap-2 p-2.5'} rounded-2xl border border-amber-200/20 bg-[var(--panel-dark,#1c1209)]/80 text-amber-50 shadow-xl backdrop-blur"
   data-testid="party-hud"
 >
   {#if !compact}
@@ -270,7 +270,7 @@
     onclick={(e) => e.target === e.currentTarget && (picking = null)}
   >
     <div
-      class="dialog w-full max-w-md rounded-2xl border-2 bg-[#1c1209]/95 p-4 text-amber-50 shadow-2xl"
+      class="dialog w-full max-w-md rounded-2xl border-2 bg-[var(--panel-dark,#1c1209)]/95 p-4 text-amber-50 shadow-2xl"
       style="--c: {colour}; border-color: {colour}"
       role="dialog"
       aria-modal="true"
@@ -340,7 +340,7 @@
   {@const power = party.reaction.power}
   <div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
     <div
-      class="dialog w-full max-w-md rounded-2xl border-2 bg-[#1c1209]/95 p-4 text-amber-50 shadow-2xl"
+      class="dialog w-full max-w-md rounded-2xl border-2 bg-[var(--panel-dark,#1c1209)]/95 p-4 text-amber-50 shadow-2xl"
       style="--c: {colourOf(powerOf(power))}; border-color: {colourOf(powerOf(power))}"
       role="dialog"
       aria-modal="true"

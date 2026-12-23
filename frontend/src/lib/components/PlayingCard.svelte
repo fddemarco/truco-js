@@ -12,7 +12,8 @@
 
   const image = $derived.by(() => {
     if ("comodin" in props) return { src: COMODINES[props.comodin - 1], alt: "Comodín" };
-    if (props.faceDown || !("suit" in props)) return { src: CARD_BACK, alt: "Dorso" };
+    if (props.faceDown || !("suit" in props))
+      return { src: CARD_BACK, alt: "Dorso", back: "card-back" };
     return { src: cardSrc(props.number, props.suit), alt: cardName(props.number, props.suit) };
   });
 </script>
@@ -27,7 +28,7 @@
 <CardImage
   src={image.src}
   alt={image.alt}
-  class={props.class}
+  class="{image.back ?? ''} {props.class ?? ''}"
   style={props.style}
   fallback={"comodin" in props ? star : undefined}
 />

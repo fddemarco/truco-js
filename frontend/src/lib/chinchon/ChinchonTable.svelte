@@ -332,7 +332,7 @@
           >
         </div>
       </div>
-      <div class="flex items-end justify-center gap-2" data-testid="my-hand">
+      <div class="lively flex items-end justify-center gap-2" data-testid="my-hand">
         {#each groups as g, gi (gi)}
           <div
             class="flex gap-0.5 rounded-lg pb-1 {g.juego ? 'border-b-2 border-amber-300/70' : ''}"

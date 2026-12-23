@@ -14,6 +14,8 @@
   import { profile } from "$lib/profile.svelte";
   import { watchScreen } from "$lib/screen.svelte";
   import { off } from "$lib/view";
+  import { arcadeGame, gameAt, nameTable } from "$lib/look/look.svelte";
+  import Paint from "$lib/look/Paint.svelte";
   import "../app.css";
 
   let { children } = $props();
@@ -33,6 +35,16 @@
 
   $effect(() => {
     document.documentElement.lang = i18n.locale;
+  });
+
+  // The card games' look ($lib/look): the page carries it, and arcade.css does the rest.
+  const arcade = $derived(arcadeGame(page.url.pathname));
+  $effect.pre(() => {
+    document.documentElement.dataset.look = arcade ? "arcade" : "classic";
+  });
+  // A table's address doesn't say its game: until its page does, it is the one it came from.
+  $effect.pre(() => {
+    if (!atTable) nameTable(gameAt(page.url.pathname));
   });
 
   onMount(() => {
@@ -95,6 +107,7 @@
   </a>
 {/snippet}
 
+{#if arcade}<Paint game={arcade} />{/if}
 <!-- One window-high grid: the corner bar, then the page, which scrolls inside its row. The bar
      is always there; on the homes (their own menu) and at the table (its own menu) it is off. -->
 <div class="grid h-dvh grid-rows-[auto_minmax(0,1fr)]">
@@ -131,7 +144,14 @@
     bind:this={scroller}
     class="relative min-w-0 overflow-x-clip overflow-y-auto overscroll-contain [scrollbar-gutter:stable]"
   >
-    <div class="mx-auto w-full max-w-6xl px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+    <!-- The arcade look's pages are dark: what they say straight on the paint is light. -->
+    <div
+      class="mx-auto w-full max-w-6xl px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] {arcade &&
+      !atTable &&
+      !home
+        ? 'theme-table'
+        : ''}"
+    >
       {@render children()}
     </div>
   </main>

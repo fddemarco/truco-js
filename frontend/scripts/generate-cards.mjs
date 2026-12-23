@@ -7,6 +7,7 @@
 // static/ui/bot.svg                  robot badge for bot seats
 // static/ui/stats/<key>.svg          medallions for the end-of-partido facts (app/games/stats.py)
 // static/favicon.svg, static/logo.svg
+// static/ui/arcade-back-*.svg        the decks' backs in the arcade look (src/lib/look)
 // static/ui/wood-grain.webp          the walnut grain of .table-panel and the table's floor
 // static/ui/smoke.webp               the smoke around a card a power touched (Modo Fiesta)
 // static/icons/icon-*.png, static/apple-touch-icon.png   the installed app's icons
@@ -386,6 +387,41 @@ ${MARKER_GLYPHS[key]}`,
   );
 }
 
+// --- the arcade look's card backs ---------------------------------------------------
+
+/**
+ * A card's back in square pixels (src/lib/look): a pale edge, a lattice of diamonds and a sun in
+ * the middle, the same upside down. 24 × 36 pixels, each a unit of the SVG.
+ */
+function arcadeBack({ field, line, sun }) {
+  const [w, h] = [24, 36];
+  const colour = (x, y) => {
+    const edge = Math.min(x, y, w - 1 - x, h - 1 - y);
+    if (edge === 0) return "#f4ecd8";
+    if (edge === 1) return field;
+    if (edge === 2) return line;
+    // from the middle of the card, in pixels: 0.5, 1.5...
+    const [dx, dy] = [Math.abs(x - (w - 1) / 2), Math.abs(y - (h - 1) / 2)];
+    const r = Math.hypot(dx, dy);
+    if (r < 3.2) return sun;
+    if (r < 4.3) return field;
+    const ray = dx < 1 || dy < 1 || Math.abs(dx - dy) < 0.5;
+    if (r < 7.2) return ray ? sun : field;
+    if (r < 8.4) return field;
+    return (dx + dy) % 6 < 1 || Math.abs(dx - dy) % 6 < 1 ? line : field;
+  };
+  let rects = "";
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w;) {
+      const fill = colour(x, y);
+      let end = x + 1;
+      while (end < w && colour(end, y) === fill) end++;
+      if (fill !== field) rects += `<path fill="${fill}" d="M${x} ${y}h${end - x}v1H${x}z"/>`;
+      x = end;
+    }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="360" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges"><path fill="${field}" d="M0 0h${w}v${h}H0z"/>${rects}</svg>\n`;
+}
+
 // --- write -------------------------------------------------------------------------
 
 function write(path, content) {
@@ -399,6 +435,8 @@ write("ui/fosforo.svg", fosforo());
 write("ui/bot.svg", bot());
 for (const { key, color } of MARKERS) write(`ui/markers/${key}.svg`, marker(key, color));
 for (const key of Object.keys(STAT_GLYPHS)) write(`ui/stats/${key}.svg`, medallion(key));
+write("ui/arcade-back-red.svg", arcadeBack({ field: "#b8322f", line: "#8c1f26", sun: "#ffc845" }));
+write("ui/arcade-back-blue.svg", arcadeBack({ field: "#2456a6", line: "#173a78", sun: "#9fd0ff" }));
 write("favicon.svg", favicon());
 write("logo.svg", logo());
 

@@ -199,7 +199,7 @@
       {/if}
       <p class="min-h-5 text-center text-sm text-amber-100/80">{prompt ?? ""}</p>
       <div class="flex items-end justify-center gap-3">
-        <div class="flex justify-center gap-2" data-testid="my-hand">
+        <div class="lively flex justify-center gap-2" data-testid="my-hand">
           {#each view.my_cards as c, i (`${c.number}-${c.suit}`)}
             <button
               type="button"

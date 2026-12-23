@@ -266,7 +266,7 @@
           </button>
         {/each}
       </div>
-      <div class="flex justify-center gap-2" data-testid="my-hand">
+      <div class="lively flex justify-center gap-2" data-testid="my-hand">
         {#each view.my_cards as c (`${c.number}-${c.suit}`)}
           <button
             class="relative rounded-lg transition {selected && sameCard(selected, c)
