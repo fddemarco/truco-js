@@ -241,8 +241,6 @@ class Match:
             self.score[t] = self.config.scoring.capped(self.score[t], points[t])
         self.history.append(HandRecord(self.hand_kind, self.dealer, points))
         self.hand = None
-        if self.party is not None:
-            self.party.after_mano()
         self.dealer = right_of(self.dealer, self.players)  # 5.7
         if max(self.score) >= PICA_PICA_FROM:
             self.pica_pica_started = True

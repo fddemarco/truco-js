@@ -5,8 +5,7 @@ Every modifier is played through a seeded partido (the harness of
 first points, a random human against server bots), cycling through the formats and modes it
 can be drawn for, and the views that show it at work are kept: its reveal, a power used, a
 reaction waiting, a card it marked. `frontend/src/lib/components/party/PartyTables.test.ts`
-draws each one with the real table, so a view the UI can't draw (like two modifiers revealed
-at the same score, which froze a game) fails CI.
+draws each one with the real table, so a view the UI can't draw fails CI.
 
 Run it again after changing the views or a modifier:
 
@@ -27,7 +26,7 @@ if str(BACKEND) not in sys.path:
     sys.path.insert(0, str(BACKEND))
 
 from app.games import local  # noqa: E402
-from app.truco.party.base import REGISTRY  # noqa: E402
+from app.truco.party.run import catalogue  # noqa: E402
 from tests.test_party_every_modifier import configs, play  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[1] / "frontend/src/lib/components/party/views.json"
@@ -41,25 +40,21 @@ def slim(view: dict) -> dict:
 
 def record(samples: int) -> list[dict]:
     out = []
-    for i, mod_id in enumerate(sorted(REGISTRY)):
+    for i, mod_id in enumerate(sorted(cls.id for cls in catalogue())):
         options = configs(mod_id)
         fmt, mode = options[i % len(options)]
         seed = sum(map(ord, mod_id))
-        views = play([mod_id], fmt, mode, seed, samples=samples)["samples"]
-        if not views:
-            raise SystemExit(f"{mod_id}: no view showed it at work (seed {seed})")
+        for tried in range(seed, seed + 20):  # a partido can end before the reveal
+            if views := play([mod_id], fmt, mode, tried, samples=samples)["samples"]:
+                break
+        else:
+            raise SystemExit(f"{mod_id}: no view showed it at work (seeds from {seed})")
         out += [{"modifier": mod_id, "format": fmt, "mode": mode, "view": slim(v)} for v in views]
         print(f"{mod_id:22} {fmt:10} {mode:11} {len(views)} views", file=sys.stderr)
-    # The game that froze: one mano's points crossed two marks, so Robo and Rebobinar were
-    # revealed at the same combined score.
+    # Two in the same partido: the second, once the first is over.
     for seed in range(50):
         views = play(["robo", "rebobinar"], "redonda", "strict", seed, samples=200)["samples"]
-        twice = [
-            v
-            for v in views
-            if len(v["party"]["revealed"]) == 2
-            and len({r["at"] for r in v["party"]["revealed"]}) == 1
-        ]
+        twice = [v for v in views if len(v["party"]["revealed"]) == 2]
         if twice:
             out.append(
                 {
@@ -69,10 +64,10 @@ def record(samples: int) -> list[dict]:
                     "view": slim(twice[0]),
                 }
             )
-            print(f"robo+rebobinar revealed together (seed {seed})", file=sys.stderr)
+            print(f"robo+rebobinar one after the other (seed {seed})", file=sys.stderr)
             break
     else:
-        raise SystemExit("no seed revealed two modifiers at once")
+        raise SystemExit("no seed revealed two modifiers")
     return out
 
 

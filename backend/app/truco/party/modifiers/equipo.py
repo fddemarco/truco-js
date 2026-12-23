@@ -171,9 +171,11 @@ class PaseEntreSocios(_TeamCharge):
 
 @register
 class Escudo(_TeamCharge):
-    """Stop one rival power aimed at the team; offered when one is used."""
+    """Stop one rival power aimed at the team; offered when one is used. No longer drawn: with
+    one modifier in play at a time, no rival power is ever there to stop."""
 
     id = "escudo"
+    drawn = False
     power = 2
     passive = True
     shields = True

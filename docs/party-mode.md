@@ -1,7 +1,7 @@
 # Modo Fiesta (Party Mode): design plan
 
-Status: **built**: the engine with all 31 modifiers, the API, server bots and the UI, in both rule
-modes (what is built is in §10). The project owner's decisions on the first round of questions are in §9.
+Status: **built**: the engine with 30 modifiers in the draw (Escudo is out, §9), the API, server
+bots and the UI, in both rule modes (what is built is in §10). The project owner's decisions on the first round of questions are in §9.
 
 Modo Fiesta is a one-off game option (never in tournaments) that adds twists to a normal partido.
 Every run is different: at the start the game draws a hidden deck of up to five **modificadores**
@@ -21,8 +21,10 @@ humans.
 - The reveal happens **at the next deal**, never inside a mano. Scores only change when a mano
   closes (`Match._close_hand`), and the deal is already the cut that closes reclamos (11.7, 15.9),
   so a reveal can never be undone by a reclamo that rescores the last mano.
-- If one mano crosses two thresholds (a querido falta envido can), both reveal at that deal, in
-  order.
+- **One at a time**: a reveal that comes due while another modifier is in play waits for it to
+  end (§1.3), and so does the second of a mano that crosses two thresholds (a querido falta
+  envido can). Between server bots, partidos a 30 still see four or five reveals (120 played:
+  one saw three).
 - If the mano that crosses a threshold also ends the partido, nothing is revealed.
 - A partido a 30 ends with `c` between 30 and 59, so a run sees **2 to 5** modifiers: 2 only in a
   30-0 or 30-1 shutout, 5 in a close game. Close games get more chaos, which is the point.
@@ -50,12 +52,17 @@ non-party game with the same seed and the golden games don't move.
 
 ### 1.3 Kinds of modifier
 
-| Kind                      | Lasts                                                                                                  | Example                            |
-| ------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------- |
-| **Instantáneo** (instant) | Happens once, at the reveal (or at the deal right after it)                                            | Al revés, Pasala                   |
-| **Carga** (charge)        | A one-use power. Held until used or until the partido ends                                             | Robo, Espía                        |
-| **Etapa** (stage)         | A rule change until the next reveal replaces it; the last one lasts until the end. One stage at a time | Envido picante, Jerarquía al revés |
-| **Permanente**            | Until the end of the partido; stacks with stages                                                       | Carta trucha                       |
+Every modifier is in play for a number of manos (`Modifier.manos`), counting the one dealt at its
+reveal, and then it is over. **Only one is in play at a time**, so they never stack.
+
+| Kind                      | Lasts                                                                                                      | Example                            |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| **Instantáneo** (instant) | Happens once, at the reveal (or at the deal right after it): one mano                                      | Al revés, Pasala                   |
+| **Carga** (charge)        | A one-use power: three manos to use it, or it is lost. Used, it ends with that mano (Ambos: once both are) | Robo, Espía                        |
+| **Etapa** (stage)         | A rule change for three manos (Doble o nada: one)                                                          | Envido picante, Jerarquía al revés |
+
+A mano of the reglamento's pica-pica counts as one, whatever its duelos. (The shared core has a
+fourth kind, permanente, until the end of the partida, which only escoba and chinchón use: §11.)
 
 ### 1.4 Who gets it (grants)
 
@@ -105,7 +112,7 @@ accept if the sum is in range and the constraints hold;
 retry (up to a few hundred tries, then a deterministic fallback). Constraints:
 
 - No duplicates. At most one score-altering instant (Al revés, Robin Hood, Doble o nada).
-- At most two stages (with only five reveals, more would mean a stage replaced right away).
+- At most two stages, so a run mixes rules with powers.
 - Formats: modifiers about partners or señas only in parejas, redonda and reglamento.
 
 ### 2.3 Fairness between teams
@@ -148,7 +155,7 @@ team), A = ambos (both teams), M = Mesa.
 | --- | ------------------------------------ | ----- | --- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 10  | **Rebobinar** (Rewind)               | Carga | 3   | S     | Right after your team loses a ronda (not the one that decides the mano), take it back: those cards return to their hands and the ronda is played again. Cantos and envido stand. |
 | 11  | **Pase entre socios** (Partner swap) | Carga | 2   | S     | Two teammates swap one card each, each choosing what they give. Partner formats only.                                                                                            |
-| 12  | **Escudo** (Shield)                  | Carga | 2   | S     | Cancel one rival power aimed at your team (offered when it is used).                                                                                                             |
+| 12  | **Escudo** (Shield)                  | Carga | 2   | S     | Out of the draw (§9). Cancel one rival power aimed at your team (offered when it is used).                                                                                       |
 | 13  | **Seguro de truco** (Insurance)      | Carga | 2   | S     | Once, your team's no quiero to a truco, retruco or vale cuatro costs nothing.                                                                                                    |
 | 14  | **Tanto mágico** (Magic tanto)       | Carga | 2   | S     | +3 to your team's tantos for this mano's envido. Announced to the table when used; use before the envido is resolved.                                                            |
 | 15  | **Truco cargado** (Loaded truco)     | Carga | 2   | S     | The next truco chain your team starts this mano is worth +1 at every level, querido or not.                                                                                      |
@@ -158,7 +165,7 @@ team), A = ambos (both teams), M = Mesa.
 
 | #   | Modificador                          | Kind          | P   | Grant | Effect                                                                                                                                                                 |
 | --- | ------------------------------------ | ------------- | --- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 17  | **Carta trucha** (Fake card, debuff) | Permanente    | 2   | M     | From the next deal on, each dealt card has a 10% chance of being _trucha_: its holder sees a fake face. Its real face is revealed when it is played.                   |
+| 17  | **Carta trucha** (Fake card, debuff) | Etapa         | 2   | M     | While in play, each dealt card has a 10% chance of being _trucha_: its holder sees a fake face. Its real face is revealed when it is played.                           |
 | 18  | **Al revés** (Reverse)               | Instantáneo   | 4   | M     | The scores swap, but no score moves more than 5 points: a gap of up to 5 swaps exactly, a wider one closes by 10 (each team moves 5).                                  |
 | 19  | **Robin Hood**                       | Instantáneo   | 2   | M     | The leading team gives 3 points to the trailing one (never past the leader's score, never to the target).                                                              |
 | 20  | **Doble o nada** (Double or nothing) | Etapa, 1 mano | 3   | M     | The next mano's points count double, except falta envido.                                                                                                              |
@@ -377,14 +384,16 @@ challenges), Flor with mega flor, and Cuatro cartas; interactive mode comes afte
 
 ## 8. Edge cases
 
-- **Two thresholds in one mano**: both reveal at the next deal, in order.
+- **Two thresholds in one mano**: the first reveals at the next deal, the second when it ends.
 - **Threshold crossed by the final mano**: no reveal.
 - **A reclamo moves the last mano's points**: reveals happen at the deal, after reclamos close, so
   nothing to undo.
 - **Charge with nothing to act on** (rival with no unplayed cards, no undealt card of that number):
   not offered.
-- **Unused charges** stay until the partido ends; with at most five reveals there is no cap.
-- **A stage revealed while a stage is active** replaces it from the next deal.
+- **Unused charges** are lost when their manos are over.
+- **A threshold crossed while a modifier is in play**: the next one waits for it to end.
+- **Games saved before modifiers lasted a number of manos**: what they held stacked ends at their
+  next deal (`PartyRun.in_play` is None), and the run goes on by the new rule.
 - **Al revés with a team at target − 1**: fine, nobody reaches the target through it (the trailing
   team ends at most at the leader's old score).
 - **Carta falsa challenged after a Robo moved it**: the challenge names a card in the current
@@ -416,6 +425,16 @@ Decided by the project owner (2026-12-15):
 8. **Flor**: yes, simplified, with the mega flor jackpot when a whole team has flor in the same mano
    (§4.4).
 
+Decided by the project owner (2026-12-23), after playing it:
+
+9. **A limited number of manos, no stacking** (§1.3): powers piled up until the partido ended, a
+   rule stayed until another replaced it and Carta trucha stayed for good. Now each lasts three
+   manos (one for the instants and Doble o nada) and the next one waits for its turn.
+   Consequence: **Escudo is out of the draw** (`Modifier.drawn`), since there is never a rival
+   power beside it to stop. Its code stays for the games saved with one.
+10. **The table says what is in play, who has it and for how long**, and why behind a small
+    question mark (§10, UI).
+
 Still open, with the answer this plan assumes:
 
 - **Carta falsa reaches both teams** (one each), reading "it should affect both" as both teams. If
@@ -427,8 +446,9 @@ Still open, with the answer this plan assumes:
 ## 10. What is built
 
 - **Engine** (`backend/app/truco/party/`): the run (draft by intensity, reveals every `target / 3`
-  combined points at the deal, the biased sorteo with the edge ledger, charges, one stage,
-  permanents) and all 31 modifiers of §3: Robo, Cambio, Comodín blanco, Comodín negro, Barajar de
+  combined points at the deal, one modifier in play at a time for its manos, the biased sorteo
+  with the edge ledger, charges, the stage) and all 31 modifiers of §3: Robo, Cambio, Comodín
+  blanco, Comodín negro, Barajar de
   nuevo, Espía, Mudo, Ancho asegurado, Carta oculta, Carta falsa and Carta falsa fuerte; Seguro de
   truco, Tanto mágico, Truco cargado, Señas claras, Rebobinar, Pase entre socios and Escudo; Carta
   trucha, Al revés, Robin Hood, Doble o nada, Envido picante, Truco caro, Jerarquía al revés,
@@ -440,7 +460,7 @@ Still open, with the answer this plan assumes:
   entre socios asks the partner for a card, Pasala asks every seat for one at the deal.
 - **Carta falsa**: the owner picks the card and any face not in their hand or on the table. Both
   teams get one (Ambos). The table knows how many fakes each team holds (`PartyView.falsas`), not
-  which card. While one is in the deck, every player has a `desafiar` right, once a mano per
+  which card. While it is in play, every player has a `desafiar` right, once a mano per
   team, at a rival who has played or once the envido is querido. Caught: the cards are exposed,
   the envido and the rondas judged again on the real cards, and the challenger's team scores the
   sanction (1 débil, 2 fuerte). Missed: the challenged team scores it.
@@ -458,9 +478,13 @@ Still open, with the answer this plan assumes:
   same code in Pyodide.
 - **UI** (`frontend/src/lib/party/`, `components/party/`): a Modo Fiesta button on the setup screens (the room and Partida local)
   (Apagado by default; the mode, Estricto or Interactivo, is under Personalizar). At the table, a panel under the score
-  (a strip on a phone) shows the deck (revealed markers, then the slots still face down and when
-  the next turns up), what is in play, the team's powers (lit when usable now), the rivals'
-  powers, the fakes on the table, Espía's and Boca arriba's cards and the flor. A marker reads
+  (a one-line strip on a phone, whose text opens with a tap) shows the modifier in play: its name,
+  what it does, who has it (a team, one each, or the whole table), a dot for each mano with the
+  ones left lit, and for a power its button when it can be used now, else what is going on with it
+  (on your turn, not used yet, used by whom and at whom: `lib/party/inPlay.ts`). A small question
+  mark says why: when it came up and, by sorteo, the score then and the chance that team had
+  (`RevealView.score`, `odds`). Under it, the ones already over, the slots still face down and
+  when the next turns up. Espía's and Boca arriba's cards and the flor are there too. A marker reads
   three ways: its **shape** is the audience (circle: a player, shield: a team, hexagon: the
   table), its **icon** the meaning, its **colour** the power (1 slate, 2 emerald, 3 sky, 4 violet,
   5 gold). Using a power asks only what it still needs (target, card, number, suit). A reaction

@@ -9,7 +9,8 @@
  *
  * The server is the source of truth for the catalogue (`GET /api/games/party/modifiers`); this
  * file only adds words and looks, and falls back to the id for a modifier it doesn't know.
- * Game terms stay in Spanish in every locale (CLAUDE.md).
+ * A power's text speaks of whoever uses it, never of "you": the table shows it for the rivals'
+ * powers too. Game terms stay in Spanish in every locale (CLAUDE.md).
  */
 import { i18n } from "$lib/i18n.svelte";
 
@@ -35,26 +36,38 @@ export const MODIFIERS: Catalogue = {
   robo: {
     scope: "jugador",
     power: 4,
-    es: ["Robo", "Cambiá una de tus cartas por una al azar de un rival que elijas."],
-    en: ["Robo", "Swap one of your cards for a random card of a rival you choose."],
+    es: ["Robo", "Cambia una carta propia por una al azar del rival que elija quien lo usa."],
+    en: ["Robo", "Swaps a card of whoever uses it for a random one of the rival they choose."],
   },
   cambio: {
     scope: "jugador",
     power: 2,
-    es: ["Cambio", "Descartá una carta y robá otra del mazo."],
-    en: ["Cambio", "Discard one card and draw another from the deck."],
+    es: ["Cambio", "Quien lo usa descarta una carta y saca otra del mazo."],
+    en: ["Cambio", "Whoever uses it discards a card and draws another from the deck."],
   },
   comodin_blanco: {
     scope: "jugador",
     power: 2,
-    es: ["Comodín blanco", "Una de tus cartas pasa al palo que elijas; el número sale al azar."],
-    en: ["Comodín blanco", "One of your cards becomes the suit you choose; the number is drawn."],
+    es: [
+      "Comodín blanco",
+      "Una carta propia pasa al palo que elija quien lo usa; el número sale al azar.",
+    ],
+    en: [
+      "Comodín blanco",
+      "A card of whoever uses it becomes the suit they choose; the number is drawn.",
+    ],
   },
   comodin_negro: {
     scope: "jugador",
     power: 3,
-    es: ["Comodín negro", "Una de tus cartas pasa al número que elijas; el palo sale al azar."],
-    en: ["Comodín negro", "One of your cards becomes the number you choose; the suit is drawn."],
+    es: [
+      "Comodín negro",
+      "Una carta propia pasa al número que elija quien lo usa; el palo sale al azar.",
+    ],
+    en: [
+      "Comodín negro",
+      "A card of whoever uses it becomes the number they choose; the suit is drawn.",
+    ],
   },
   barajar_de_nuevo: {
     scope: "jugador",
@@ -65,8 +78,8 @@ export const MODIFIERS: Catalogue = {
   espia: {
     scope: "jugador",
     power: 2,
-    es: ["Espía", "Mirá una carta al azar de un rival (solo vos)."],
-    en: ["Espía", "See one random card of a rival (only you)."],
+    es: ["Espía", "Quien lo usa ve una carta al azar de un rival (nadie más la ve)."],
+    en: ["Espía", "Whoever uses it sees one random card of a rival (nobody else does)."],
   },
   mudo: {
     scope: "jugador",
@@ -83,22 +96,22 @@ export const MODIFIERS: Catalogue = {
   carta_oculta: {
     scope: "jugador",
     power: 1,
-    es: ["Carta oculta", "Marcá una carta: se juega boca abajo y se da vuelta al cerrar la ronda."],
-    en: [
+    es: [
       "Carta oculta",
-      "Mark a card: it is played face down and turned up when its ronda closes.",
+      "Una carta marcada se juega boca abajo y se da vuelta al cerrar la ronda.",
     ],
+    en: ["Carta oculta", "A marked card is played face down and turned up when its ronda closes."],
   },
   carta_falsa: {
     scope: "jugador",
     power: 2,
     es: [
       "Carta falsa",
-      "Una carta se hace pasar por otra para el envido. Si te desafían y es falsa, pagás 1.",
+      "Una carta se hace pasar por otra para el envido. Si la desafían y es falsa, los rivales suman 1.",
     ],
     en: [
       "Carta falsa",
-      "One card poses as another for the envido. If challenged and caught, you pay 1.",
+      "One card poses as another for the envido. If challenged and caught, the rivals score 1.",
     ],
   },
   carta_falsa_fuerte: {
@@ -106,11 +119,11 @@ export const MODIFIERS: Catalogue = {
     power: 3,
     es: [
       "Carta falsa fuerte",
-      "Una carta se hace pasar por otra para el envido y el truco, y la mesa ve la falsa. Si te desafían y es falsa, pagás 2.",
+      "Una carta se hace pasar por otra para el envido y el truco, y la mesa ve la falsa. Si la desafían y es falsa, los rivales suman 2.",
     ],
     en: [
       "Carta falsa fuerte",
-      "One card poses as another for the envido and the truco, and the table sees the fake. If challenged and caught, you pay 2.",
+      "One card poses as another for the envido and the truco, and the table sees the fake. If challenged and caught, the rivals score 2.",
     ],
   },
   // equipo
@@ -150,8 +163,8 @@ export const MODIFIERS: Catalogue = {
   pase_entre_socios: {
     scope: "equipo",
     power: 2,
-    es: ["Pase entre socios", "Vos y un compañero se pasan una carta cada uno."],
-    en: ["Pase entre socios", "You and a partner swap one card each."],
+    es: ["Pase entre socios", "Dos compañeros se pasan una carta cada uno."],
+    en: ["Pase entre socios", "Two partners swap one card each."],
   },
   escudo: {
     scope: "equipo",
@@ -248,8 +261,8 @@ export const MODIFIERS: Catalogue = {
 
 /** Words for the challenge every player gets while a carta falsa is in the deck. */
 export const DESAFIAR: Pick<Entry, "es" | "en"> = {
-  es: ["¡Es falsa!", "Desafiá una carta de un rival. Si no es falsa, tu equipo paga."],
-  en: ["¡Es falsa!", "Challenge a rival's card. If it isn't fake, your team pays."],
+  es: ["¡Es falsa!", "Desafiá una carta de un rival. Si no es falsa, suman los rivales."],
+  en: ["¡Es falsa!", "Challenge a rival's card. If it isn't fake, the rivals score."],
 };
 
 export function modName(id: string, cat: Catalogue = MODIFIERS): string {

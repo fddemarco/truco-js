@@ -17,7 +17,7 @@ from app.truco.config import Format, GameConfig, RuleMode
 from app.truco.hand import Action, ActionKind, Contest, IllegalAction, Phase
 from app.truco.match import Match
 from app.truco.party.base import REGISTRY, Grant, Kind, Modifier
-from app.truco.party.run import PartyRun, Reveal, draft, reveal_step
+from app.truco.party.run import InPlay, PartyRun, catalogue, draft, reveal_step
 from app.truco.party.setup import Intensity, PartySetup
 from app.truco.scoring import Scoring
 
@@ -65,7 +65,6 @@ def powers(contest: Contest, seat: int, power: str | None = None) -> list[Action
 
 def stage(run: PartyRun, mod_id: str) -> None:
     run.stage = REGISTRY[mod_id]()
-    run.stage_left = REGISTRY[mod_id].manos
 
 
 def play_lowest_out(contest: Contest) -> None:
@@ -167,11 +166,103 @@ def test_a_reveal_comes_at_the_deal_after_each_ten_combined_points():
     assert m.party.next_at == 20
 
 
-def test_one_mano_can_cross_two_thresholds():
+# --- one in play at a time, for a number of manos (§1.3) -----------------------------------
+
+
+def run_match(*mods: str, score=(6, 4)) -> Match:
+    """A partido whose deck is `mods`, in that order, with `score` before the first deal."""
     m = Match(first_dealer=0, rng=random.Random(1), config=ONE_V_ONE)
-    m.score = [21, 2]
+    assert m.party is not None
+    m.party.deck = list(mods)
+    m.score = list(score)
+    return m
+
+
+def deal_again(m: Match) -> PartyRun:
+    m.hand = None
     m.deal()
-    assert len(m.party.revealed) == 2
+    assert m.party is not None
+    return m.party
+
+
+def test_every_modifier_lasts_a_few_manos():
+    for cls in REGISTRY.values():
+        assert 1 <= cls.manos <= 3
+        assert cls.kind != Kind.PERMANENTE
+
+
+def test_a_stage_ends_after_its_manos():
+    m = run_match("truco_caro")
+    for left in (3, 2, 1):
+        run = deal_again(m)
+        assert run.in_play == InPlay("truco_caro", None, left)
+        assert [r.id for r in run.rules()] == ["truco_caro"]
+    run = deal_again(m)
+    assert run.in_play is None and run.rules() == []
+
+
+def test_a_carta_trucha_ends_like_any_other_rule():
+    m = run_match("carta_trucha")
+    for _ in range(4):
+        run = deal_again(m)
+    assert run.in_play is None and run.mano.fakes == {}
+
+
+def test_a_power_not_used_in_time_is_lost():
+    m = run_match("espia")
+    for _ in range(3):
+        run = deal_again(m)
+        assert sum(map(len, run.charges.values())) == 1
+    run = deal_again(m)
+    assert run.in_play is None and run.charges == {0: [], 1: []}
+
+
+def test_a_used_power_is_over_at_the_next_deal():
+    m = run_match("tanto_magico")
+    run = deal_again(m)
+    run.charges = {0: [], 1: []}  # used: it stays in play for the rest of its mano
+    assert run.in_play is not None and run.manos_left == 1
+    assert deal_again(m).in_play is None
+
+
+def test_a_power_for_both_teams_lasts_while_one_still_holds_it():
+    m = run_match("carta_falsa")
+    run = deal_again(m)
+    run.charges[0].clear()
+    run = deal_again(m)
+    assert run.in_play == InPlay("carta_falsa", None, 2)
+    assert [x.id for x in run.charges[1]] == ["carta_falsa"]
+
+
+def test_two_modifiers_never_stack():
+    """23 combined points cross two marks: the second waits for the first to end."""
+    m = run_match("truco_caro", "envido_picante", score=(21, 2))
+    for _ in range(3):
+        run = deal_again(m)
+        assert [r.id for r in run.revealed] == ["truco_caro"]
+        assert run.next_at == 20  # reached, and waiting
+    run = deal_again(m)
+    assert [r.id for r in run.revealed] == ["truco_caro", "envido_picante"]
+    assert [r.id for r in run.rules()] == ["envido_picante"]
+    assert run.in_play == InPlay("envido_picante", None, 3)
+
+
+def test_a_game_saved_with_modifiers_stacked_drops_them_at_the_next_deal():
+    """Runs pickled before modifiers lasted a number of manos have no `in_play`."""
+    m = run_match(score=(0, 0))
+    run = deal_again(m)
+    del run.in_play
+    run.charges[0] = [REGISTRY["robo"](team=0), REGISTRY["escudo"](team=0)]
+    stage(run, "truco_caro")
+    run = deal_again(m)
+    assert run.in_play is None and run.rules() == [] and run.charges == {0: [], 1: []}
+
+
+def test_escudo_is_no_longer_drawn():
+    """With one in play at a time, there is never a rival power for it to stop."""
+    assert "escudo" not in {cls.id for cls in catalogue()}
+    only = PartySetup(modifiers=("escudo", "robo"), seed=1)
+    assert PartyRun(only, ONE_V_ONE).deck == ["robo"]
 
 
 def test_the_reveal_step_follows_the_target():
@@ -187,11 +278,26 @@ def test_the_sorteo_favours_the_trailing_team():
     assert trailing_odds(40) == pytest.approx(0.9)
     run = run_with()
     robo = REGISTRY["robo"]
-    got = [run._grant(robo, [20, 0]) for _ in range(2000)]
+    got = [run._grant(robo, [20, 0])[0] for _ in range(2000)]
     assert 0.85 < got.count(1) / len(got) < 0.95
     run.ledger = [0, 10]  # team 1 already received far more power: back to a coin flip
-    got = [run._grant(robo, [20, 0]) for _ in range(2000)]
+    got = [run._grant(robo, [20, 0])[0] for _ in range(2000)]
     assert 0.45 < got.count(1) / len(got) < 0.55
+
+
+def test_a_reveal_keeps_why_its_team_got_it():
+    """The score at the sorteo and the chance that team had (§1.4)."""
+    chances = set()
+    for seed in range(20):
+        m = run_match("espia", score=(12, 2))
+        m.party.rng.seed(seed)
+        (reveal,) = deal_again(m).revealed
+        assert reveal.score == (12, 2)
+        assert reveal.odds == pytest.approx(0.7 if reveal.team == 1 else 0.3)
+        chances.add(reveal.team)
+    assert chances == {0, 1}
+    (table,) = deal_again(run_match("al_reves", score=(12, 2))).revealed
+    assert table.team is None and table.score is None and table.odds is None
 
 
 def test_ambos_gives_each_team_a_charge_and_mesa_none():
@@ -411,7 +517,7 @@ def test_carta_trucha_shows_its_holder_a_fake_face_until_it_is_played():
 
 def test_carta_trucha_marks_about_one_card_in_ten():
     run = run_with()
-    run.permanents.append(REGISTRY["carta_trucha"]())
+    stage(run, "carta_trucha")
     fakes = 0
     for _ in range(300):
         contest = duel(run)
@@ -454,9 +560,7 @@ def test_doble_o_nada_doubles_one_mano_but_not_a_falta_envido():
     contest.apply(Action(K.QUIERO))
     play_lowest_out(contest)
     assert sum(contest.points) == 2 + 4  # truco querido: 2, doubled
-    run.after_mano()
-    assert run.stage is None  # it lasts one mano
-    stage(run, "doble_o_nada")
+    assert REGISTRY["doble_o_nada"].manos == 1
     contest = duel(run, scores=(3, 3))
     contest.apply(Action(K.FALTA_ENVIDO))
     contest.apply(Action(K.QUIERO))
@@ -571,15 +675,17 @@ def test_server_bots_play_party_partidos_with_every_modifier(fmt, mode):
         config = GameConfig(format=fmt, mode=mode, party=party)
         rng = random.Random(seed)
         m = Match(rng=random.Random(seed), config=config)
-        for t in (0, 1):  # every charge from the start, so the bots get to use them
-            m.party.charges[t] += [
-                cls(team=t) for cls in REGISTRY.values() if cls.kind == Kind.CARGA
-            ]
         for _ in range(3000):
             if m.finished:
                 break
             if m.hand is None:
                 m.deal()
+                for t in (0, 1):  # every charge at every deal, so the bots get to use them
+                    m.party.charges[t] = [
+                        cls(team=t) for cls in REGISTRY.values() if cls.kind == Kind.CARGA
+                    ]
+                if m.finished:
+                    break
             seat = m.hand.to_act
             m.play(choose_action(m.hand, settings, rng, seat), seat)
         assert m.finished
@@ -711,7 +817,7 @@ def test_a_carta_falsa_fuerte_plays_as_its_face_and_shows_it():
 
 def _caught_setup(mod_id: str) -> tuple[PartyRun, Contest]:
     run = run_with((mod_id, 0))
-    run.revealed.append(Reveal(mod_id, None, 10))
+    run.in_play = InPlay(mod_id, None, 3)
     contest = duel(run)
     contest.apply(Action(K.PODER, power=mod_id, card=c(4, "copa"), number=1, suit=Suit.BASTO))
     contest.apply(Action.play(c(4, "copa")))
@@ -731,7 +837,7 @@ def test_es_falsa_caught_judges_again_and_sanctions_the_faker():
 
 def test_es_falsa_missed_costs_the_challenger():
     run = run_with()
-    run.revealed.append(Reveal("carta_falsa", None, 10))
+    run.in_play = InPlay("carta_falsa", None, 3)
     contest = duel(run)
     contest.apply(Action.play(c(4, "copa")))
     contest.apply(Action(K.PODER, power="desafiar", target=0), 1)

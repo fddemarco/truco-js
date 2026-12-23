@@ -49,11 +49,11 @@ def _shift(match: Match, cap: int) -> None:
 
 @register
 class CartaTrucha(_Table):
-    """From the next deal on, each dealt card may be trucha (10%): its holder sees a fake face
-    until it is played."""
+    """While in play, each dealt card may be trucha (10%): its holder sees a fake face until it
+    is played."""
 
     id = "carta_trucha"
-    kind = Kind.PERMANENTE
+    kind = Kind.ETAPA
     power = 2
     order = 20  # after the hooks that change cards
 
@@ -74,6 +74,7 @@ class AlReves(_Table):
 
     id = "al_reves"
     kind = Kind.INSTANTANEO
+    manos = 1
     power = 4
 
     def on_reveal(self, match: Match) -> None:
@@ -90,6 +91,7 @@ class RobinHood(_Table):
 
     id = "robin_hood"
     kind = Kind.INSTANTANEO
+    manos = 1
     power = 2
 
     def on_reveal(self, match: Match) -> None:
@@ -260,6 +262,7 @@ class Pasala(_Table):
 
     id = "pasala"
     kind = Kind.INSTANTANEO
+    manos = 1
     power = 2
 
     @classmethod

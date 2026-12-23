@@ -177,13 +177,10 @@ class ManoParty:
         return moves
 
     def _rights(self) -> list[type[Modifier]]:
-        """Revealed modifiers that give every player a move (a challenge), one per kind."""
-        seen: dict[str, type[Modifier]] = {}
-        for r in self.run.revealed:
-            cls = REGISTRY[r.id]
-            if cls.right is not None:
-                seen.setdefault(cls.right, cls)
-        return list(seen.values())
+        """The modifier in play, when it gives every player a move (a challenge)."""
+        now = self.run.in_play
+        cls = REGISTRY[now.id] if now is not None else None
+        return [cls] if cls is not None and cls.right is not None else []
 
     def handle(self, contest: Contest, seat: int, action: Action) -> None:
         """A `usar_poder` move: the answer to a reaction, a right, or a charge."""
