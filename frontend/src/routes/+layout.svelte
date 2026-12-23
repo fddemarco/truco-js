@@ -116,10 +116,11 @@
 
 {#if arcade}<Paint game={arcade} />{/if}
 <!-- One window-high grid: the corner bar, then the page, which scrolls inside its row. The bar
-     is always there; on the homes (their own menu) and at the table (its own menu) it is off. -->
+     is always there; on the homes (their own menu) and at the table (its own menu) it is off. A
+     home takes the bar's row too: left empty, it would cut what scrolls under it in mid-air. -->
 <div class="grid h-dvh grid-rows-[auto_minmax(0,1fr)]">
   <header
-    class="flex items-center justify-between gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2 {dark}"
+    class="col-start-1 row-start-1 flex items-center justify-between gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2 {dark}"
     {...off(home || atTable)}
   >
     <a href="/" class="shrink-0" aria-label={t("nav.home")}>
@@ -152,7 +153,9 @@
   </header>
   <main
     bind:this={scroller}
-    class="relative min-w-0 overflow-x-clip overflow-y-auto overscroll-contain [scrollbar-gutter:stable] {dark}"
+    class="relative col-start-1 min-w-0 overflow-x-clip overflow-y-auto overscroll-contain [scrollbar-gutter:stable] {home
+      ? 'row-span-2 row-start-1 pt-[max(0.75rem,env(safe-area-inset-top))]'
+      : 'row-start-2'} {dark}"
   >
     <div class="mx-auto w-full max-w-6xl px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
       {@render children()}
