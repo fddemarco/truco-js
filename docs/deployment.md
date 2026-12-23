@@ -103,7 +103,7 @@ Vercel deploys from GitHub on its own. GitHub Actions only runs the checks and h
 ```
 push to a branch / PR ─▶ Vercel preview     (no migrations)
 push to main          ─▶ Vercel production: build ─▶ alembic upgrade ─▶ live
-every PR and main     ─▶ GitHub Actions ci.yml: ruff, pyright, pytest + coverage on every core (migrations too), svelte-check, prettier, vitest + coverage, build, `make gen-api` drift
+every PR and main     ─▶ GitHub Actions ci.yml: ruff, pyright, pytest + coverage on every core (migrations too), svelte-check, prettier, vitest + coverage, build
 lockfile PRs, main,   ─▶ GitHub Actions audit.yml: pip-audit (locked runtime packages), pnpm audit --prod (high and critical)
   every Monday
 ```

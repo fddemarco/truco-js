@@ -1,7 +1,7 @@
 /** The table of each game at `/play/<id>`: its `lib/<id>/table.ts`. */
 import type { Component } from "svelte";
 import { byGame } from "$lib/byGame";
-import type { TableView } from "./types";
+import type { TableView } from "$lib/table/types";
 
 type TablePage = Component<{
   gameId: string;
@@ -12,7 +12,7 @@ type TablePage = Component<{
 }>;
 
 export const TABLES = byGame(
-  import.meta.glob<TablePage>(["../*/table.ts", "!../stage/table.ts"], {
+  import.meta.glob<TablePage>(["./*/table.ts", "!./stage/table.ts"], {
     eager: true,
     import: "default",
   }),
