@@ -81,7 +81,7 @@ def test_the_host_changes_how_many_play(client):
 def test_a_room_keeps_its_game(client):
     table = Any(client, **PAREJAS)
     table.ask("PUT", "options", {"game": "chinchon"}, status=400)
-    table.ask("PUT", "options", {"game": "damas"}, status=422)
+    table.ask("PUT", "options", {"game": "nope"}, status=422)
     assert client.post("/api/rooms", json={"options": {"format": "tres"}}).status_code == 422
     unknown = {**PAREJAS, "party": {"modifiers": ["nope"]}}
     table.ask("PUT", "options", unknown, status=400)
