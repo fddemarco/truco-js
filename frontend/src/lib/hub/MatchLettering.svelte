@@ -70,12 +70,12 @@
     overflow: visible;
   }
   .shadow {
-    stroke: rgb(40 18 4 / 0.38);
+    stroke: rgb(4 14 18 / 0.55);
     stroke-width: 0.15;
     stroke-linecap: round;
   }
   .stick {
-    stroke: #f3d9a0;
+    stroke: #ffe9b8;
     stroke-width: 0.14;
   }
   .grain {
@@ -84,7 +84,7 @@
     transform: translate(0.03px, 0.03px);
   }
   .head {
-    fill: #c4301c;
+    fill: #e8402a;
     stroke: #7c170c;
     stroke-width: 0.025;
   }

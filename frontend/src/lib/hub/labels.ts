@@ -73,13 +73,16 @@ interface Lettering {
   under?: string;
   anchor?: "start" | "middle" | "end";
   turn?: number;
+  /** The ink around the letters. */
+  line?: string;
 }
 
-/** The game's name, or a line of it, in the sign painters' face. */
+/** The game's name, or a line of it, in the sign painters' face, inked around so that it stands
+ * out from any plate. */
 function word(text: string, x: number, y: number, size: number, o: Lettering): string {
-  const { fill, under, anchor = "middle", turn } = o;
+  const { fill, under, anchor = "middle", turn, line: around = INK } = o;
   const line = (dx: number, color: string) =>
-    `<text x="${x + dx}" y="${y + dx}" font-size="${size}" text-anchor="${anchor}" fill="${color}">${text}</text>`;
+    `<text x="${x + dx}" y="${y + dx}" font-size="${size}" text-anchor="${anchor}" fill="${color}" stroke="${around}" stroke-width="${(size * 0.13).toFixed(1)}" stroke-linejoin="round" paint-order="stroke">${text}</text>`;
   const both = (under ? line(size * 0.055, under) : "") + line(0, fill);
   return turn ? `<g transform="rotate(${turn} ${x} ${y})">${both}</g>` : both;
 }
@@ -248,8 +251,8 @@ function casita(name: string): string {
       dot(119, 98, 3.5),
       path("M80 116H124C122 132 82 132 80 116Z", INK),
     ),
-    word(first, 227, 84, 45, { fill: RED, under: INK }),
-    word(rest.join(" "), 227, 134, 45, { fill: RED, under: INK }),
+    word(first, 227, 84, 45, { fill: PAPER, under: INK }),
+    word(rest.join(" "), 227, 134, 45, { fill: PAPER, under: INK }),
   ].join("");
 }
 
@@ -414,8 +417,8 @@ function naval(name: string): string {
     ),
     path(waves(152, -10) + "V210H-10Z", SKY),
     path(waves(176, -26) + "H340V210H-26Z", BLUE),
-    word(first, 14, 46, 42, { fill: BLUE, under: PAPER, anchor: "start" }),
-    word(rest.join(" "), 14, 84, 42, { fill: BLUE, under: PAPER, anchor: "start" }),
+    word(first, 14, 46, 42, { fill: PAPER, line: BLUE, anchor: "start" }),
+    word(rest.join(" "), 14, 84, 42, { fill: PAPER, line: BLUE, anchor: "start" }),
   ].join("");
 }
 
@@ -499,8 +502,8 @@ function bolita(name: string): string {
     cup(58, 4),
     cup(242, -4),
     gag(cup(150, 0), stroke("M140 146H160", 3.5, PAPER)),
-    word(words.slice(0, 2).join(" "), 150, 48, 46, { fill: RED, under: INK }),
-    word(words.slice(2).join(" "), 150, 91, 46, { fill: RED, under: INK }),
+    word(words.slice(0, 2).join(" "), 150, 48, 46, { fill: PAPER, under: INK }),
+    word(words.slice(2).join(" "), 150, 91, 46, { fill: PAPER, under: INK }),
   ].join("");
 }
 

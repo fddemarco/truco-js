@@ -212,6 +212,7 @@ Night follows the device until the player chooses with the button in the homes' 
 
 - **Every game is a matchbox,** since truco is scored with matches. Its label is drawn for that game, in the same eight inks, with one joke that moves when it is pointed at. Don't put a game there with a stock card fan or an icon.
 - **The matches in the tray are the players it takes at most,** and the caption says it in words.
+- **What is written on the table stands out from it.** The table is dark at any hour, painted a deep teal by day (the one colour neither the matches nor their heads have) and near-black wood by night, with cream text: at least 4.5 to 1, over the sun's stripes too. Pale wood swallowed the pale matches. A name on a label has an ink line around it.
 - **By night the title is the lamp:** its matches light up, and the boxes further away get darker, never so dark that a name can't be read. The one pointed at is held to the light.
 - **The bar talks.** Titles and the lines under them are said by someone at the table, about that game: its bluff, its bad luck, its arguments. A line that would fit any other games site ("choose a game", "fun for everyone") is rewritten. Buttons, settings and rules stay plain, so what a thing does is never a riddle.
 - **Nothing moves by itself** but the flames, a few drawings a second and still with reduced motion.

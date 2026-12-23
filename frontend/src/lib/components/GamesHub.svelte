@@ -103,7 +103,7 @@
 
 <style>
   .hub {
-    --ink: #2b1507;
+    --ink: #fff3d6;
     color: var(--ink);
   }
   .ink {
@@ -114,16 +114,17 @@
     line-height: 1;
   }
 
-  /* The table: the menus' wood, pale in the sun. */
+  /* The table: painted wood, deep enough for the pale matches and the cream text to stand out
+     (docs/table-design.md, The hub), in the only colour the matches don't have. */
   .table-top {
     position: fixed;
     inset: 0;
     z-index: -1;
     overflow: hidden;
     background:
-      linear-gradient(rgb(243 200 138 / 0.66), rgb(232 184 118 / 0.66)),
+      linear-gradient(rgb(18 84 92 / 0.84), rgb(12 66 76 / 0.88)),
       url("/ui/wood-grain.webp") 0 0 / 56rem,
-      #c08a50;
+      #12545c;
   }
   /* The window's light across it, with the shadow of its bars. */
   .sun {
@@ -133,13 +134,13 @@
     background: linear-gradient(
       90deg,
       transparent 12%,
-      rgb(255 244 214 / 0.5) 12.4% 26%,
+      rgb(255 236 180 / 0.13) 12.4% 26%,
       transparent 26.4% 28%,
-      rgb(255 244 214 / 0.5) 28.4% 42%,
+      rgb(255 236 180 / 0.13) 28.4% 42%,
       transparent 42.4% 62%,
-      rgb(255 244 214 / 0.36) 62.4% 76%,
+      rgb(255 236 180 / 0.09) 62.4% 76%,
       transparent 76.4% 78%,
-      rgb(255 244 214 / 0.36) 78.4% 92%,
+      rgb(255 236 180 / 0.09) 78.4% 92%,
       transparent 92.4%
     );
   }
