@@ -1,0 +1,105 @@
+[
+  {
+    "about": "a piece moves forward",
+    "side": "white",
+    "pieces": {
+      "w": "c3 a3",
+      "b": "b6 f6"
+    },
+    "moves": ["a3 b4", "c3 b4", "c3 d4"]
+  },
+  {
+    "about": "black goes down",
+    "side": "black",
+    "pieces": {
+      "w": "c3 a3",
+      "b": "b6 f6"
+    },
+    "moves": ["b6 a5", "b6 c5", "f6 e5", "f6 g5"]
+  },
+  {
+    "about": "a piece takes forward only",
+    "side": "white",
+    "pieces": {
+      "w": "c3",
+      "b": "d2 b2"
+    },
+    "moves": ["c3 b4", "c3 d4"]
+  },
+  {
+    "about": "a chain",
+    "side": "white",
+    "pieces": {
+      "w": "c3",
+      "b": "d4 f6"
+    },
+    "moves": ["c3 e5 g7"]
+  },
+  {
+    "about": "the one that takes the most",
+    "side": "white",
+    "pieces": {
+      "w": "a3 g3",
+      "b": "b4 f4 d6 e7"
+    },
+    "moves": ["g3 e5 c7"]
+  },
+  {
+    "about": "the one that takes a dama",
+    "side": "white",
+    "pieces": {
+      "w": "a3 g3",
+      "b": "b4",
+      "B": "f4"
+    },
+    "moves": ["g3 e5"]
+  },
+  {
+    "about": "with the dama",
+    "side": "white",
+    "pieces": {
+      "w": "a3",
+      "W": "h2",
+      "b": "b4 g3"
+    },
+    "moves": ["h2 b8", "h2 c7", "h2 d6", "h2 e5", "h2 f4"]
+  },
+  {
+    "about": "a dama flies",
+    "side": "white",
+    "pieces": {
+      "W": "a1",
+      "b": "d4 e5"
+    },
+    "moves": ["a1 b2", "a1 c3"]
+  },
+  {
+    "about": "a dama turns to go on",
+    "side": "white",
+    "pieces": {
+      "W": "a1",
+      "b": "d4 d6"
+    },
+    "moves": ["a1 e5 b8", "a1 e5 c7"]
+  },
+  {
+    "about": "a ring of pieces is jumped once",
+    "side": "white",
+    "pieces": {
+      "W": "a1",
+      "b": "c3 c5 f6 f4 c7"
+    },
+    "moves": ["a1 d4 b6 d8 g5 c1", "a1 d4 b6 d8 g5 d2", "a1 d4 b6 d8 g5 e3"]
+  },
+  {
+    "about": "black damas too",
+    "side": "black",
+    "pieces": {
+      "w": "c3 e5",
+      "W": "g3",
+      "B": "h8",
+      "b": "a7"
+    },
+    "moves": ["h8 d4 a1", "h8 d4 b2"]
+  }
+]
