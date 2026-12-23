@@ -393,7 +393,10 @@ describe("burako's words and beats", () => {
     expect(hint("robar")).toBe("Pista: robá del mazo");
     expect(hint("levantar")).toBe("Pista: llevate el pozo");
     expect(hint("cambiar")).toBe("Pista: pedí otra ficha");
-    const lays = [{ tiles: tiles("5n 6n 7n"), meld: null }];
+    const lays = [
+      { tiles: tiles("5n 6n 7n"), meld: null },
+      { tiles: tiles("9a"), meld: 0 },
+    ];
     expect(hint("bajar", { lays })).toBe("Pista: bajá 5 6 7 negro");
   });
 

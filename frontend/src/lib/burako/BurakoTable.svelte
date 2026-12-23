@@ -178,7 +178,8 @@
   const hinted = $derived(
     hint
       ? keysOf([
-          ...(hint.lays.flatMap((x) => x.tiles) as Tile[]),
+          // one juego at a time: that is how they go down, and the next hint has the next one
+          ...((hint.lays[0]?.tiles ?? []) as Tile[]),
           ...(hint.tile ? [hint.tile as Tile] : []),
         ])
       : new Set<string>(),

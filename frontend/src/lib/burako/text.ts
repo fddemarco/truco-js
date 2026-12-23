@@ -55,7 +55,7 @@ export function eventText(e: BurakoEvent, view: Pick<BurakoView, "seats">): stri
   }
 }
 
-/** The hint in words. */
+/** The hint in words: of several juegos, the first (the next hint has the next one). */
 export function hintText(m: BurakoMove): string {
   switch (m.kind) {
     case "robar":
@@ -65,7 +65,7 @@ export function hintText(m: BurakoMove): string {
     case "cambiar":
       return t("burako.hint.cambiar");
     case "bajar":
-      return t("burako.hint.bajar", { tiles: m.lays.map((x) => shortText(x.tiles)).join(" + ") });
+      return t("burako.hint.bajar", { tiles: shortText(m.lays[0]?.tiles ?? []) });
     default:
       return t("burako.hint.tirar", { tile: m.tile ? tileText(m.tile) : "" });
   }
