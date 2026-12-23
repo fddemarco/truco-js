@@ -5,7 +5,7 @@
 
 ## Context
 
-Five games are about to be written at once, each on its branch. A new table game had to add itself to about twenty shared places: `GameKind`, the unions of create requests, room options and views, a `match` per game for creating a table and for its room, the offline tables' routes, the offline worker's list of sources, `main.py`, the API docs' tags, the hub's catalogue, the setup screens, the page at `/play/<id>`, the matchbox labels, the arcade colours, both files of texts, and six shared tests with a row per game.
+Several games are about to be written at once, each on its branch. A new table game had to add itself to about twenty shared places: `GameKind`, the unions of create requests, room options and views, a `match` per game for creating a table and for its room, the offline tables' routes, the offline worker's list of sources, `main.py`, the API docs' tags, the hub's catalogue, the setup screens, the page at `/play/<id>`, the matchbox labels, the arcade colours, both files of texts, and six shared tests with a row per game.
 
 Of the 53 merges with conflicts in the history up to #122, 32 would remain with one file per log entry (`2026-12-23-one-file-per-entry.md`), and 14 of those are between games built at the same time. The generated `schema.d.ts` conflicted in 12.
 
@@ -22,7 +22,7 @@ The steps to add a game are in `docs/adding-a-game.md`.
 
 ## Options considered
 
-- **Keep the lists, sorted, with a game per line:** two games next to each other in the order still conflict, and three of the five now being written start with the same letters as others.
+- **Keep the lists, sorted, with a game per line:** two games next to each other in the order still conflict.
 - **A script that writes the lists from the folders:** plain imports, easy to follow, but the generated files are again what every branch changes.
 - **Decorators that register a class when it is imported,** as Modo Fiesta's modifiers do: something still has to import each module, which is the list again.
 - **Keep `schema.d.ts` in git and regenerate it on a conflict:** GitHub still marks the pull request as conflicted, and each merge of another game needs a commit by hand.
