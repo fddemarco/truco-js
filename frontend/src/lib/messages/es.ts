@@ -651,6 +651,13 @@ export const es = {
   "speed.summary": "Animaciones {animations} · Cantos {cantos} · Señas {senas}",
   "speed.note":
     "Todo se ve a tu ritmo en este dispositivo. La espera entre manos la fija quien crea la partida, según sus animaciones.",
+  "settings.look": "Estilo",
+  "look.classic": "Clásico",
+  "look.classicHint": "Madera y paño verde.",
+  "look.arcade": "Arcade",
+  "look.arcadeHint": "Pintura en movimiento, letras de píxel y cartas con vida.",
+  "look.note":
+    "Cambia todos los juegos de cartas en este dispositivo: sus menús, sus lecciones y sus mesas. Cada juego tiene sus colores.",
   "settings.cards": "Cartas en la mesa",
   "cards.small": "Pequeño",
   "cards.normal": "Normal",

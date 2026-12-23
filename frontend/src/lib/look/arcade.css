@@ -1,0 +1,259 @@
+/*
+ * The card games' arcade look (docs/table-design.md, Looks). Everything it changes is here, under
+ * `:root[data-look="arcade"]`, which the layout sets on card game pages only: no component knows
+ * about it, so the classic look can't be changed by accident. The paint behind the page is
+ * Paint.svelte. arcade.test.ts checks that every class named here still exists.
+ *
+ * The `:root` in front is what makes a rule here win over a component's own (scoped) one.
+ */
+
+/*
+ * Jersey 10 (Sarah Cadigan-Fried, SIL Open Font License): a narrow pixel letter where every
+ * number and capital stays apart. It is drawn small for its size, so it is enlarged here and the
+ * app's own sizes hold. The browser only fetches it where the look is on.
+ */
+@font-face {
+  font-family: "Jersey 10";
+  src: url("@fontsource/jersey-10/files/jersey-10-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+  size-adjust: 135%;
+}
+
+:root[data-look="arcade"] {
+  --slate: #2c3a43;
+  --slate-deep: #1f2a31;
+  --slate-lit: #3d4f5a;
+  --edge: #8fa3ad;
+  --font-sans: "Jersey 10", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-sans);
+  --default-font-family: var(--font-sans);
+  /* It has one weight: the browser's made-up bold would smear the pixels. */
+  font-synthesis: none;
+  --button: #5b6f7b;
+  /* The dark wood some screens name for themselves. */
+  --panel-solid: var(--slate);
+  --panel-dark: var(--slate-deep);
+  --choice: var(--button);
+  --choice-lit: #6b808c;
+
+  /* Flat, saturated inks instead of gradients: both ends of each button's gradient are one. */
+  --color-sky-500: #1674bd;
+  --color-sky-600: #1674bd;
+  --color-sky-800: #0d4876;
+  --color-violet-500: #7d4fc4;
+  --color-violet-600: #7d4fc4;
+  --color-violet-800: #4c2c80;
+  --color-teal-500: #14807a;
+  --color-teal-600: #14807a;
+  --color-teal-800: #0a4c48;
+  --color-slate-500: #5b6f7b;
+  --color-slate-600: #5b6f7b;
+  --color-slate-800: #34434c;
+  --color-stone-500: #6d675f;
+  --color-stone-600: #6d675f;
+  --color-stone-800: #413d38;
+  --color-amber-50: #ffffff;
+  --color-amber-100: #eef3f5;
+  --color-amber-200: #ffd982;
+  --color-amber-300: #ffc845;
+  --color-amber-400: #ffae1a;
+  --color-amber-500: #ffae1a;
+  --color-amber-700: #a86400;
+  --color-amber-800: #a86400;
+  --color-amber-950: #2f1a00;
+  --color-emerald-50: #ffffff;
+  --color-emerald-100: #eef3f5;
+
+  /* Corners a little tighter, like cut card. */
+  --radius-lg: 0.4rem;
+  --radius-xl: 0.55rem;
+  --radius-2xl: 0.7rem;
+  --radius-3xl: 0.9rem;
+}
+:root[data-look="arcade"] body {
+  background: var(--slate-deep);
+  font-family: var(--font-sans);
+}
+/* Long reading keeps a plain letter: the pixels are for the game. */
+:root[data-look="arcade"] :is(.prose, .katex-display) {
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+
+/* The same at any hour: day and night have nothing to change here. */
+:root[data-look="arcade"] .theme-toggle {
+  display: none;
+}
+
+/* What sits on the page without a panel (headers, a lesson's list) is read on the paint. */
+:root[data-look="arcade"] .theme-table {
+  --color-white: var(--slate);
+  --color-slate-50: #34444e;
+  --color-slate-100: #3d4f5a;
+  --color-slate-200: #4d616d;
+  --color-slate-300: #6b808c;
+  --color-slate-400: #a9bac3;
+  --color-slate-500: #c3d0d7;
+  --color-slate-600: #d6e0e5;
+  --color-slate-700: #e6edf0;
+  --color-slate-800: #ffffff;
+  --color-slate-900: #ffffff;
+  --color-slate-950: #ffffff;
+  --color-indigo-50: rgb(255 174 26 / 0.16);
+  --color-indigo-100: rgb(255 174 26 / 0.24);
+  --color-indigo-500: #ffae1a;
+  --color-indigo-600: #ffae1a;
+  --color-indigo-700: #ffd982;
+  color: #ffffff;
+}
+:root[data-look="arcade"] .theme-table .prose {
+  --tw-prose-body: #e6edf0;
+  --tw-prose-headings: #ffffff;
+  --tw-prose-bold: #ffffff;
+  --tw-prose-links: #ffd982;
+  --tw-prose-bullets: #a9bac3;
+  --tw-prose-counters: #c3d0d7;
+  --tw-prose-quotes: #e6edf0;
+  --tw-prose-code: #ffd982;
+  --tw-prose-hr: #6b808c;
+  --tw-prose-th-borders: #6b808c;
+  --tw-prose-td-borders: #4d616d;
+}
+
+/* Panels: slate with a pale edge and a hard shadow, no wood and no blur. */
+:root[data-look="arcade"] :is(.table-panel, .table-glass, .plaque, [data-outcome] .panel) {
+  background: var(--slate);
+  border: 3px solid var(--edge);
+  box-shadow: 0 6px 0 rgb(0 0 0 / 0.45);
+  backdrop-filter: none;
+}
+:root[data-look="arcade"] .table-panel::before,
+:root[data-look="arcade"] .table-panel::after {
+  content: none;
+}
+/* A whole table: the paint is the table. */
+:root[data-look="arcade"] :is(.table-panel.fixed.inset-0, .scene, .scene.desk) {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.55);
+}
+/* Where the cards go: the paint, a shade darker inside a pale line. */
+:root[data-look="arcade"] .felt-inset,
+:root[data-look="arcade"] .felt-inset.oval.tall,
+:root[data-look="arcade"] .scene .felt:not(.felt-inset) {
+  background: rgb(10 18 24 / 0.3);
+  border: 0;
+  outline: 0;
+  box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.14);
+}
+:root[data-look="arcade"] .scene.phone .dock {
+  background: linear-gradient(0deg, rgb(10 18 24 / 0.75), transparent);
+}
+
+/* Buttons stand on a hard shadow and go down when pressed. */
+:root[data-look="arcade"] :is(a, button):is(.btn, .bg-amber-400) {
+  border: 0;
+  box-shadow: 0 4px 0 rgb(0 0 0 / 0.45);
+  transition: none;
+}
+:root[data-look="arcade"] :is(.table-panel, .theme-table) .btn:not(.btn-primary) {
+  background: var(--button);
+  color: #ffffff;
+}
+:root[data-look="arcade"] .btn-primary {
+  background: #ffae1a;
+  color: #2f1a00;
+}
+:root[data-look="arcade"] :is(a, button):is(.btn, .bg-amber-400):not(:disabled):active {
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.45);
+  translate: 0 3px;
+}
+:root[data-look="arcade"] .move {
+  --tw-ring-shadow: 0 0 #0000;
+}
+:root[data-look="arcade"] :is(.shadow, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl) {
+  --tw-shadow: 0 0.2rem 0 rgb(0 0 0 / 0.4);
+}
+
+/* Truco's score, each team's in a block of its colour. */
+:root[data-look="arcade"] .plaque .points {
+  display: inline-block;
+  min-width: 1.35em;
+  margin-inline: -0.15em;
+  border-radius: 0.25em;
+  padding: 0 0.2em;
+  text-align: center;
+  background: #4c58c8;
+  box-shadow: 0 0.12em 0 rgb(0 0 0 / 0.45);
+}
+:root[data-look="arcade"] .plaque .points[data-team="1"] {
+  background: #c9324f;
+}
+
+:root[data-look="arcade"] .plaque p {
+  font-size: calc(var(--u) * 0.78);
+}
+
+/* The decks' backs, in pixels: red for the Spanish one, blue for the English one. */
+:root[data-look="arcade"] .card-back {
+  content: url("/ui/arcade-back-red.svg");
+}
+:root[data-look="arcade"] .card-back.english {
+  content: url("/ui/arcade-back-blue.svg");
+}
+
+/*
+ * Cards are alive: yours float a little, the one you point at wobbles, and a card that reaches
+ * the table lands with a bounce. The card's picture moves inside its button, which stays where
+ * it is, so what you tap never moves.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-look="arcade"] .lively button > :first-child {
+    animation: arcade-float 3.8s ease-in-out infinite;
+  }
+  :root[data-look="arcade"] .lively button:nth-child(2n) > :first-child {
+    animation-delay: -1.3s;
+  }
+  :root[data-look="arcade"] .lively button:nth-child(3n) > :first-child {
+    animation-delay: -2.5s;
+  }
+  :root[data-look="arcade"]
+    .lively
+    button:not(:disabled):is(:hover, :focus-visible)
+    > :first-child {
+    animation: arcade-wobble calc(0.35s * var(--pace, 1)) ease-out;
+    scale: 1.05;
+  }
+  :where(:root[data-look="arcade"] :is(.felt-inset, .stack)) .card-face {
+    animation: arcade-land calc(0.32s * var(--pace, 1)) ease-out;
+  }
+}
+@keyframes arcade-float {
+  0%,
+  100% {
+    translate: 0 1px;
+    rotate: -0.6deg;
+  }
+  50% {
+    translate: 0 -3px;
+    rotate: 0.7deg;
+  }
+}
+@keyframes arcade-wobble {
+  25% {
+    rotate: -3deg;
+  }
+  60% {
+    rotate: 2deg;
+  }
+}
+@keyframes arcade-land {
+  0% {
+    scale: 1.22;
+    rotate: -4deg;
+  }
+  55% {
+    scale: 0.96;
+    rotate: 1.5deg;
+  }
+}

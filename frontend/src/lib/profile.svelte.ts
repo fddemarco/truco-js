@@ -62,7 +62,12 @@ export interface Profile {
    * ("Grande", the default), down to 0.5 in steps of 0.05 ($lib/playedCards).
    */
   cardScale: number;
+  /** How the card games look: wood and felt, or arcade ($lib/look). */
+  look: Look;
 }
+
+export const LOOKS = ["classic", "arcade"] as const;
+export type Look = (typeof LOOKS)[number];
 
 /** The señas the camera reads badly with their official face: each may take an alternative. */
 export const HARD_SENAS = ["sena_05", "sena_12"] as const;
@@ -87,6 +92,7 @@ export const DEFAULT_PROFILE: Profile = {
   cameraGestures: {},
   whispers: false,
   cardScale: CARD_SIZES.big,
+  look: "classic",
 };
 
 const clamp = (n: unknown, fallback: number) =>
@@ -121,6 +127,9 @@ export function parseProfile(raw: string | null): Profile {
     cameraGestures: parseGestures(data.cameraGestures),
     whispers: data.whispers === true,
     cardScale: parseCardScale(data.cardScale),
+    look: (LOOKS as readonly unknown[]).includes(data.look)
+      ? (data.look as Look)
+      : DEFAULT_PROFILE.look,
   };
 }
 

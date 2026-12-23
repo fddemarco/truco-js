@@ -5,6 +5,7 @@
 
   // Day or night in one tap, in the homes' corner and the bar of every other page. It shows
   // what it switches to. Going back to the device's own is in the settings (ThemeSettings).
+  // The arcade look is the same day and night, and hides it (lib/look/arcade.css).
   let {
     class:
       cls = "flex h-10 w-10 items-center justify-center rounded-full bg-slate-950/45 text-white backdrop-blur hover:bg-slate-950/65",
@@ -15,7 +16,7 @@
 
 <button
   type="button"
-  class="shrink-0 {cls}"
+  class="theme-toggle shrink-0 {cls}"
   aria-label={label}
   title={label}
   data-testid="theme-toggle"

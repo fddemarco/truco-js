@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./night.css";
 @plugin "@tailwindcss/typography";
+@import "./lib/look/arcade.css";
 
 /*
  * The page never grows past the window: the shell (routes/+layout.svelte) is one window-high

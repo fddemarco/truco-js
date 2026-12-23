@@ -45,6 +45,7 @@ export const SETTINGS_SECTIONS = [
   "controls",
   "inputs",
   "speed",
+  "look",
   "cards",
   "sound",
   "language",
@@ -58,6 +59,7 @@ export const SETTINGS_ICONS: Record<SettingsSection, IconName> = {
   controls: "controls",
   inputs: "mic",
   speed: "speed",
+  look: "brush",
   cards: "cards",
   sound: "sound",
   language: "language",
@@ -70,7 +72,7 @@ export const SETTINGS_GROUPS: { title: MessageKey; sections: SettingsSection[] }
   { title: "settings.group.you", sections: ["profile"] },
   {
     title: "settings.group.game",
-    sections: ["controls", "inputs", "speed", "cards", "sound", "language", "theme"],
+    sections: ["look", "theme", "controls", "inputs", "speed", "cards", "sound", "language"],
   },
   { title: "settings.group.help", sections: ["howto"] },
 ];
@@ -112,6 +114,8 @@ export function settingsSummary(
         cantos: timingLabel("cantoMs", profile.timing.cantoMs, locale),
         senas: timingLabel("senaMs", profile.timing.senaMs, locale),
       });
+    case "look":
+      return t(`look.${profile.look}`);
     case "cards": {
       const size = cardSizeOf(profile.cardScale);
       const percent = `${Math.round(profile.cardScale * 100)}%`;

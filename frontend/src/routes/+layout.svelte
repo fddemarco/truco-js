@@ -16,6 +16,8 @@
   import { watchScreen } from "$lib/screen.svelte";
   import { theme, watchTheme } from "$lib/theme.svelte";
   import { off } from "$lib/view";
+  import { arcadeGame, gameAt, nameTable } from "$lib/look/look.svelte";
+  import Paint from "$lib/look/Paint.svelte";
   import "../app.css";
 
   let { children } = $props();
@@ -33,12 +35,21 @@
   // At the table its own menu has settings and leaving: no corner links that drop the game.
   const atTable = $derived(isPlayPath(page.url.pathname));
 
-  // By night the inner pages (settings, lessons, rules) take the table's dark palette. The
-  // homes have their own night, and a table is dark at any hour.
-  const dark = $derived(theme.night && !home && !atTable ? "theme-table" : "");
-
   $effect(() => {
     document.documentElement.lang = i18n.locale;
+  });
+
+  // The card games' look ($lib/look): the page carries it, and arcade.css does the rest.
+  const arcade = $derived(arcadeGame(page.url.pathname));
+  // By night, and in the arcade look at any hour, the inner pages (settings, lessons, rules)
+  // take the table's dark palette. The homes have their own night, and a table is always dark.
+  const dark = $derived((theme.night || arcade) && !home && !atTable ? "theme-table" : "");
+  $effect.pre(() => {
+    document.documentElement.dataset.look = arcade ? "arcade" : "classic";
+  });
+  // A table's address doesn't say its game: until its page does, it is the one it came from.
+  $effect.pre(() => {
+    if (!atTable) nameTable(gameAt(page.url.pathname));
   });
 
   onMount(() => {
@@ -103,6 +114,7 @@
   </a>
 {/snippet}
 
+{#if arcade}<Paint game={arcade} />{/if}
 <!-- One window-high grid: the corner bar, then the page, which scrolls inside its row. The bar
      is always there; on the homes (their own menu) and at the table (its own menu) it is off. -->
 <div class="grid h-dvh grid-rows-[auto_minmax(0,1fr)]">

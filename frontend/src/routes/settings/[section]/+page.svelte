@@ -5,6 +5,7 @@
   import HowToPlay from "$lib/components/HowToPlay.svelte";
   import KeyBindings from "$lib/components/KeyBindings.svelte";
   import LanguageSettings from "$lib/components/LanguageSettings.svelte";
+  import LookSettings from "$lib/components/LookSettings.svelte";
   import ThemeSettings from "$lib/components/ThemeSettings.svelte";
   import PageHeader from "$lib/components/PageHeader.svelte";
   import SoundSettings from "$lib/components/SoundSettings.svelte";
@@ -69,6 +70,8 @@
       <VoiceCameraSettings />
     {:else if section === "speed"}
       <SpeedSettings />
+    {:else if section === "look"}
+      <LookSettings />
     {:else if section === "cards"}
       <CardSizeSettings />
     {:else if section === "sound"}

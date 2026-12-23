@@ -45,6 +45,6 @@
     draggable="false"
     onerror={onError}
     {style}
-    class="aspect-[2/3] h-auto {size} select-none {className}"
+    class="card-face aspect-[2/3] h-auto {size} select-none {className}"
   />
 {/if}
