@@ -20,6 +20,16 @@
     type EnvidoCall,
   } from "$lib/tutorial/truco";
 
+  import AcceptChart from "./charts/AcceptChart.svelte";
+  import BluffChart from "./charts/BluffChart.svelte";
+  import CriticalPoints from "./charts/CriticalPoints.svelte";
+  import EnvidoChart from "./charts/EnvidoChart.svelte";
+  import EquilibriumMap from "./charts/EquilibriumMap.svelte";
+  import HabitsChart from "./charts/HabitsChart.svelte";
+  import RivalsChart from "./charts/RivalsChart.svelte";
+  import ScoreChart from "./charts/ScoreChart.svelte";
+  import SingMap from "./charts/SingMap.svelte";
+
   let { stat }: { stat: StatKey } = $props();
 
   // Rare events (under 1 %) get two more digits, so they don't round to 0 %.
@@ -32,6 +42,8 @@
   );
   // Cumulative: the chance of at least each tanto, which reads more easily than the shares.
   const atLeast = $derived(dist ? [...dist.keys()].map((k) => [k, pTantoAtLeast(dist, k)]) : []);
+  /** The tantos the chart numbers and explains. */
+  const TANTO_POINTS = [20, 27, 30] as const;
   const mean = $derived(dist ? [...dist].reduce((sum, [k, v]) => sum + k * v, 0) : 0);
 
   const chainName = (chain: EnvidoCall[]) =>
@@ -137,6 +149,13 @@
               class="group relative flex h-full flex-1 flex-col justify-end"
               title="≥ {tanto}: {pct(p)}"
             >
+              {#if TANTO_POINTS.includes(tanto as 20)}
+                <span
+                  class="absolute left-1/2 z-10 flex h-4.5 w-4.5 -translate-x-1/2 translate-y-1/2 items-center justify-center rounded-full bg-amber-100 text-[0.65rem] font-black text-amber-950 ring-2 ring-stone-900"
+                  style="bottom: {p * 100}%"
+                  aria-hidden="true">{TANTO_POINTS.indexOf(tanto as 20) + 1}</span
+                >
+              {/if}
               <div
                 class="rounded-t-[4px] bg-amber-300 group-hover:bg-amber-200"
                 style="height: {p * 100}%"
@@ -150,6 +169,14 @@
           <span class="flex-1 text-center">{tanto % 5 === 0 || tanto === 33 ? tanto : ""}</span>
         {/each}
       </div>
+    </div>
+    <div class="mt-2">
+      <CriticalPoints
+        points={TANTO_POINTS.map((tanto) => ({
+          title: t(`learn.chart.tanto.${tanto}`),
+          text: t(`learn.chart.tanto.${tanto}.text`, { p: pct(pTantoAtLeast(dist, tanto)) }),
+        }))}
+      />
     </div>
     <p class="mt-2 text-amber-100/80">
       {t("learn.stat.mean", { mean: mean.toFixed(1), pair: pct(pTantoAtLeast(dist, 20)) })}
@@ -185,8 +212,19 @@
         {/each}
       </tbody>
     </table>
+  {:else if stat === "singMap"}
+    <SingMap />
+  {:else if stat === "envidoOdds"}
+    <EnvidoChart />
+  {:else if stat === "score"}
+    <ScoreChart />
+  {:else if stat === "habits"}
+    <HabitsChart />
+  {:else if stat === "rivals"}
+    <RivalsChart />
   {:else if stat === "breakEven"}
-    <table class="table">
+    <AcceptChart />
+    <table class="table mt-4">
       <thead>
         <tr>
           <th>{t("learn.stat.canto")}</th>
@@ -214,7 +252,8 @@
       </tbody>
     </table>
   {:else if stat === "bluff"}
-    <table class="table">
+    <BluffChart />
+    <table class="table mt-4">
       <thead>
         <tr>
           <th>{t("learn.stat.bluffWith")}</th>
@@ -234,7 +273,8 @@
     </table>
   {:else if stat === "equilibrium"}
     <!-- The polarized model's equilibrium at each truco level (the same stakes as the bluffs). -->
-    <table class="table">
+    <EquilibriumMap />
+    <table class="table mt-4 max-sm:text-xs">
       <thead>
         <tr>
           <th>{t("learn.stat.canto")}</th>

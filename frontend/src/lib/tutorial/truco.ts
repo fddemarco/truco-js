@@ -261,3 +261,89 @@ export function minimumAcceptance(querido: number, noQuerido: number, base: numb
 export function equityBreakEven(win: number, lose: number, refuse: number): number {
   return (refuse - lose) / (win - lose);
 }
+
+/** What an answer or a canto is worth in points, for the charts: the two sides of each break-even
+ * above. Accepting at stake `querido` with chance `p` of winning… */
+export const acceptValue = (p: number, querido: number): number => (2 * p - 1) * querido;
+
+/**
+ * …and singing when the rival refuses with chance `fold` and, if they accept, `p` wins:
+ * f·N + (1 − f)(2p − 1)·Q. At p = 0 it is the bluff's value; at f = 0, accepting's.
+ */
+export function singValue(fold: number, p: number, querido: number, noQuerido: number): number {
+  return fold * noQuerido + (1 - fold) * acceptValue(p, querido);
+}
+
+/**
+ * The chance of winning from which singing beats staying quiet (worth (2p − 1)·B) against a
+ * rival who refuses with chance `fold`: 1/2 against one who always accepts, 0 from the bluff's
+ * break-even on. It joins both formulas in one line, taking the chance to be the same either way.
+ */
+export function singBreakEven(
+  fold: number,
+  querido: number,
+  noQuerido: number,
+  base: number,
+): number {
+  if (fold >= bluffBreakEven(querido, noQuerido, base)) return 0;
+  return (1 - (fold * noQuerido) / ((1 - fold) * querido - base)) / 2;
+}
+
+/**
+ * How a mano's points split between two equal players: [mine, theirs, share], and the same the
+ * other way round. Measured from the champion against itself, 75,000 manos in which nobody was
+ * near the end; results under 0.3% left out. A mano can pay both: one takes the envido and the
+ * other the truco.
+ */
+const MANO_POINTS: [number, number, number][] = [
+  [1, 0, 0.156],
+  [2, 0, 0.104],
+  [3, 0, 0.066],
+  [1, 1, 0.13],
+  [2, 1, 0.06],
+  [4, 0, 0.019],
+  [2, 2, 0.014],
+  [3, 1, 0.01],
+  [3, 2, 0.007],
+  [5, 0, 0.004],
+];
+
+let chances: number[][] | null = null;
+
+/**
+ * W(mine, theirs): the chance of winning the partido to 30 between equals, from the scores,
+ * whoever is mano. Within 4 points of a hundred of the champion's measured chances everywhere
+ * (0.7 on average).
+ */
+export function partidoChance(mine: number, theirs: number): number {
+  if (!chances) {
+    const total = MANO_POINTS.reduce((sum, [a, b, q]) => sum + (a === b ? q : 2 * q), 0);
+    const W = Array.from({ length: TARGET + 1 }, () => new Array<number>(TARGET + 1).fill(0));
+    const at = (a: number, b: number) => W[Math.min(TARGET, a)][Math.min(TARGET, b)];
+    for (let a = TARGET; a >= 0; a--)
+      for (let b = TARGET; b >= 0; b--) {
+        if (a === TARGET || b === TARGET) W[a][b] = a === b ? 0.5 : a === TARGET ? 1 : 0;
+        else
+          for (const [x, y, q] of MANO_POINTS) {
+            W[a][b] += (q / total) * at(a + x, b + y);
+            if (x !== y) W[a][b] += (q / total) * at(a + y, b + x);
+          }
+      }
+    chances = W;
+  }
+  return chances[Math.min(TARGET, mine)][Math.min(TARGET, theirs)];
+}
+
+/** The chance of winning the canto from which accepting pays at this score, in partidos. */
+export function scoreBreakEven(
+  mine: number,
+  theirs: number,
+  querido: number,
+  noQuerido: number,
+): number {
+  return equityBreakEven(
+    partidoChance(mine + querido, theirs),
+    partidoChance(mine, theirs + querido),
+    partidoChance(mine, theirs + noQuerido),
+  );
+}

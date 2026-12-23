@@ -352,7 +352,7 @@ export const en: Record<MessageKey, string> = {
   "menu.soon": "Coming soon",
   "learn.title": "Learn to play",
   "learn.intro":
-    "A tree of levels in three branches: basic, intermediate and advanced. Each level has exercises and ends with a practice game against bots; none is locked.",
+    "A tree of levels in four branches: basic, intermediate, advanced and the champion's moves. Each level has exercises and ends with a practice game against bots; none is locked.",
   "learn.level": "Level {n}",
   "learn.tier.basic": "Basic",
   "learn.tier.intermediate": "Intermediate",
@@ -362,6 +362,9 @@ export const en: Record<MessageKey, string> = {
     "The full table and strategy: three against three, the reglamento, basic probability and interactive mode.",
   "learn.tier.advanced.intro":
     "The theory behind the game: conditional probability, expected value, partido equity and equilibrium.",
+  "learn.tier.champion": "Champion",
+  "learn.tier.champion.intro":
+    "The decisions the champion, the strongest bot, beats the others with: which card to play, when to sing and how to read the rival.",
   "learn.requires": "After: {levels}",
   "learn.table.1v1": "1 against 1",
   "learn.table.3v3": "3 against 3",
@@ -407,6 +410,8 @@ export const en: Record<MessageKey, string> = {
   "learn.practiceBotHint": "A one-on-one game on this device, with hints.",
   "learn.practiceSolo": "Play a game",
   "learn.practiceHint": "A {table} game in {mode} mode, against bots.",
+  "learn.practiceRivalHint":
+    "One against one against the {rival} bot. The champion suggests each move.",
   "learn.mode.strict": "strict",
   "learn.mode.interactive": "interactive",
   "learn.nextLevel": "Next level",
@@ -462,6 +467,143 @@ export const en: Record<MessageKey, string> = {
   "learn.stat.loading": "Loading the tables…",
   "learn.stat.noData":
     "This server hasn't computed the simulated-game tables yet (make win-rates).",
+  "learn.chart.chance": "Your chance of winning",
+  "learn.chart.points": "Points",
+  "learn.chart.refuses": "How often the rival refuses",
+  "learn.chart.sing": "Sing",
+  "learn.chart.quiet": "Stay quiet",
+  "learn.chart.doBluff": "Bluff",
+  "learn.chart.dontBluff": "Don't bluff",
+  "learn.chart.doSing": "Sing",
+  "learn.chart.doQuiet": "Stay quiet",
+  "learn.chart.sing.values": "Singing is worth {sing} points and staying quiet {quiet}.",
+  "learn.chart.accept.label":
+    "Quiero against no quiero in {canto}, by your chance of winning: they cross at {bar}.",
+  "learn.chart.accept.values": "Accepting is worth {yes} points and refusing {no}.",
+  "learn.chart.bluff.label":
+    "Bluffing with {canto} against staying quiet, by how often the rival refuses: they cross at {bar}.",
+  "learn.chart.map.label":
+    "Sing or stay quiet in {canto}, by how often the rival refuses and your chance of winning. From {bar} of refusals singing pays with any hand.",
+  "learn.chart.yourTanto": "Your tanto",
+  "learn.chart.winsEnvido": "Chance of winning the envido",
+  "learn.chart.envido.label":
+    "Chance of winning the envido by tanto, against a random hand and against a rival who sings from {from} and bluffs {bluffs} of the worse hands.",
+  "learn.chart.envido.any": "Against a random hand",
+  "learn.chart.envido.sang": "Against a rival who sang",
+  "learn.chart.envido.bar": "you need {bar}",
+  "learn.chart.envido.bluffs": "The rival's bluffs below {from}",
+  "learn.chart.envido.values":
+    "Against this canto you win {p} (a random hand: {any}). You need {bar}.",
+  "learn.chart.yourPoints": "Your points",
+  "learn.chart.theirPoints": "The rival's points",
+  "learn.chart.needed": "Chance you need to accept",
+  "learn.chart.score.label":
+    "From what chance to accept a {canto} with {mine} points, by the rival's points.",
+  "learn.chart.score.partido": "Counting the partido",
+  "learn.chart.score.points": "counting points: {bar}",
+  "learn.chart.score.from": "Quiero from {bar}",
+  "learn.chart.score.values":
+    "Your chance of the partido: {win} if you win, {lose} if you lose, {refuse} if you refuse.",
+  "learn.chart.balance.label":
+    "Your bluffs against the rival's quieros: the equilibrium is at {share} of bluffs and {least} of quieros.",
+  "learn.chart.balance.bluffs": "Bluffs among your cantos",
+  "learn.chart.balance.accepts": "How often the rival accepts",
+  "learn.chart.balance.bluffMore": "Bluffing more pays",
+  "learn.chart.balance.bluffLess": "Bluffing less pays",
+  "learn.chart.balance.youMore": "Bluff more",
+  "learn.chart.balance.youLess": "Bluff less",
+  "learn.chart.balance.youSame": "Bluffing changes nothing",
+  "learn.chart.balance.rivalMore": "The rival should accept more often.",
+  "learn.chart.balance.rivalLess": "The rival should accept less often.",
+  "learn.chart.balance.rivalSame": "Accepting or not is the same to the rival.",
+  "learn.chart.critical": "Critical points",
+  "learn.chart.accept.p1": "{bar}: it makes no difference.",
+  "learn.chart.accept.p1.text":
+    "Accepting and refusing are both worth {no}. With a better chance, quiero; with a worse one, no quiero.",
+  "learn.chart.accept.p2": "50%: you break even.",
+  "learn.chart.accept.p2.text":
+    "Between {bar} and 50% accepting loses points on average, but fewer than refusing: accept anyway.",
+  "learn.chart.bluff.p1": "{bar}: it makes no difference.",
+  "learn.chart.bluff.p1.text":
+    "Bluffing and staying quiet are both worth {quiet}. If they refuse more often than this, bluff.",
+  "learn.chart.bluff.p2": "{free}: the bluff stops costing.",
+  "learn.chart.bluff.p2.text":
+    "Before this point it loses points on average, but fewer than staying quiet. After it, a lost hand earns points.",
+  "learn.chart.bluff.p3": "The one who always accepts.",
+  "learn.chart.bluff.p3.text":
+    "Bluffing them costs {sing} instead of {quiet}: don't lie to this rival.",
+  "learn.chart.map.p1": "Against one who always accepts, 50%.",
+  "learn.chart.map.p1.text":
+    "With no refusals, singing only raises the stakes: it pays if you are the favourite.",
+  "learn.chart.map.p2": "Both things add up.",
+  "learn.chart.map.p2.text":
+    "If they refuse {f} of the time, a {p} chance is already enough. Neither a bluff nor a sure hand.",
+  "learn.chart.map.p3": "{bar}: the cards don't matter.",
+  "learn.chart.map.p3.text":
+    "This is the bluff's formula. From here to the right, singing pays with any hand.",
+  "learn.chart.envido.p1": "{tanto}: the first tanto that is enough.",
+  "learn.chart.envido.p1.text":
+    "Against this canto, from here on you win more than the {bar} you need.",
+  "learn.chart.envido.p2": "The gap is what the canto tells you.",
+  "learn.chart.envido.p2.text":
+    "With the same {tanto} you won {any} against a random hand; once they sing, {sang}.",
+  "learn.chart.envido.p3": "Up to {below}, you only beat bluffs.",
+  "learn.chart.envido.p3.text":
+    "Your whole chance ({p}) comes from their lies: move their bluffs up or down and watch it change.",
+  "learn.chart.score.p1": "The rival at {theirs}: always accept.",
+  "learn.chart.score.p1.text":
+    "Refusing already gives them the partido, so there is nothing to protect.",
+  "learn.chart.score.p2": "From {theirs} on you need less than in points.",
+  "learn.chart.score.p2.text":
+    "To the right you are losing the partido and risk pays; to the left you have a lead to protect.",
+  "learn.chart.score.p3": "Level at {mine}.",
+  "learn.chart.score.p3.text":
+    "You need {bar}. Compare it with the dashed line: the closer to 30, the further apart they are.",
+  "learn.chart.balance.p1": "The equilibrium.",
+  "learn.chart.balance.p1.text":
+    "With {share} of bluffs and {least} of quieros, neither side gains by changing.",
+  "learn.chart.balance.p2": "You don't bluff and they don't accept.",
+  "learn.chart.balance.p2.text":
+    "They believe everything: you should start bluffing. You move towards 3.",
+  "learn.chart.balance.p3": "You bluff too much and they don't accept.",
+  "learn.chart.balance.p3.text": "The rival should start accepting. You move towards 4.",
+  "learn.chart.balance.p4": "You bluff too much and they accept.",
+  "learn.chart.balance.p4.text":
+    "You should stop bluffing; then accepting stops paying for the rival, and you are back at 2.",
+  "learn.chart.habits.p1": "{habit}: the one that weighs most.",
+  "learn.chart.habits.p1.text":
+    "Taking it away costs {lost} partidos out of 100. If you copy only one, copy this.",
+  "learn.chart.habits.p2": "The ones that change sign.",
+  "learn.chart.habits.p2.text":
+    "They win against the table's bots and lose against the stronger ones: {habits}.",
+  "learn.chart.rivals.p1": "The {bar} line.",
+  "learn.chart.rivals.p1.text":
+    "To its left you don't bluff: {names}. To its right, the bluff beats staying quiet.",
+  "learn.chart.rivals.p2": "They always back down.",
+  "learn.chart.rivals.p2.text": "Against {names}, a lost last ronda is 1 point for you.",
+  "learn.chart.rivals.p3": "They sing with anything.",
+  "learn.chart.rivals.p3.text":
+    "The champion calls {names} far more often than the rest, with the same cards.",
+  "learn.chart.tanto.20": "20: the step.",
+  "learn.chart.tanto.20.text":
+    "It means two of a suit: {p} of hands. Below 20 you hardly ever win an accepted envido.",
+  "learn.chart.tanto.27": "27: already good.",
+  "learn.chart.tanto.27.text":
+    "Only {p} of hands get here: against a random one you are the favourite.",
+  "learn.chart.tanto.30": "30: a tanto to raise with.",
+  "learn.chart.tanto.30.text":
+    "Only {p} of hands tie or beat you. But if the rival raises you, theirs is no longer a random hand.",
+  "learn.chart.habits.rivals": "Rivals",
+  "learn.chart.habits.table": "The table's bots",
+  "learn.chart.habits.strong": "Stronger bots",
+  "learn.chart.habits.lost": "Partidos lost out of 100 without that habit (± margin)",
+  "learn.chart.habits.none": "No clear difference",
+  "learn.chart.rivals.refuses": "Refuses the bluff",
+  "learn.chart.rivals.pays": "The champion pays",
+  "learn.chart.rivals.rival": "Rival",
+  "learn.chart.rivals.few": "hardly ever comes up",
+  "learn.chart.rivals.bar":
+    "Dashed line: bluffing pays when they refuse more than {bar}. Accepting a truco pays from a {quiero} chance.",
   "menu.back": "Back",
   "settings.group.you": "You",
   "settings.group.game": "Game",
