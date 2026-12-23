@@ -872,6 +872,9 @@ async function main(): Promise<void> {
           continue;
         }
         const { name: _, ...spec } = b.spec;
+        // A noise level of an offered bot names it: its weights are written once.
+        const of = key.split("~")[0];
+        if (of !== key && out[of]) spec.params = { of, epsilon: spec.params.epsilon };
         out[key] = { elo: Math.round(b.rating), tier: b.tier, spec };
       }
       writeFileSync(

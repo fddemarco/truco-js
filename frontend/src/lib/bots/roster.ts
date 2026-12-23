@@ -64,10 +64,17 @@ type Entry = { elo: number; tier: Tier; spec: BotSpec };
 
 const ENTRIES = data as Record<string, Entry>;
 
+/** A noise level names the bot it is a level of (`of`), whose weights are in the file once. */
+function whole(spec: BotSpec): BotSpec {
+  const { of, ...params } = spec.params ?? {};
+  if (of === undefined) return spec;
+  return { ...spec, params: { ...params, base: JSON.stringify(ENTRIES[String(of)].spec) } };
+}
+
 /** The offered bots that have a rating, strongest first. */
 export const ROSTER: RatedBot[] = PICKS.flatMap((p) => {
   const e = ENTRIES[p.key];
-  return e ? [{ ...p, ...e }] : [];
+  return e ? [{ ...p, ...e, spec: whole(e.spec) }] : [];
 }).sort((a, b) => b.elo - a.elo);
 
 /** The champion: the strongest rated bot, whose moves assisted mode suggests. */
