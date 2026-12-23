@@ -1,6 +1,7 @@
 """Starts the offline engine: run in the browser's worker (worker.ts), or once by the build, which
 keeps the memory it leaves as a snapshot (scripts/pyodide.mjs)."""
 
+import contextlib
 import json
 import sys
 import traceback
@@ -19,10 +20,9 @@ class _Log:
         return _Log({**self.context, **kw})
 
     def _emit(self, level, event, kw):
-        try:
-            _emit_log(level, str(event), json.dumps({**self.context, **kw}, default=str))
-        except Exception:
-            pass  # logging never breaks a game
+        with contextlib.suppress(Exception):  # logging never breaks a game
+            line = json.dumps({**self.context, **kw}, default=str)
+            _emit_log(level, str(event), line)  # noqa: F821 (the worker's, set once it starts)
 
     def debug(self, event, **kw):
         self._emit("debug", event, kw)
@@ -40,6 +40,7 @@ class _Log:
 
     def exception(self, event, **kw):
         self._emit("error", event, {**kw, "exc": traceback.format_exc()})
+
 
 _structlog = types.ModuleType("structlog")
 _structlog.get_logger = lambda *args, **kwargs: _Log()

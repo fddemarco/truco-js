@@ -2,7 +2,7 @@
 
 pydantic's core is a compiled library, which Pyodide's snapshots can't hold: with this in its
 place the snapshot has the games already imported. The server always runs the real one, and
-`backend/tests/test_pydantic_lite.py` checks that both answer the same.
+`backend/tests/test_browser_pydantic.py` checks that both answer the same.
 
 Covers: models (inheritance, generics, forward references), `Field` limits and defaults,
 `StringConstraints`, `Annotated`, literals, enums, unions, the containers the schemas use,
@@ -322,9 +322,7 @@ def _tagged(models: list[Any], tag: str) -> Check:
         if given not in by:
             msg = f"Input tag '{given}' found using '{tag}' does not match any of the "
             ctx = {"discriminator": f"'{tag}'", "tag": given, "expected_tags": said}
-            return _fail(
-                errs, "union_tag_invalid", loc, f"{msg}expected tags: {said}", v, **ctx
-            )
+            return _fail(errs, "union_tag_invalid", loc, f"{msg}expected tags: {said}", v, **ctx)
         return by[given](v, (*loc, given), errs)
 
     return check
@@ -385,9 +383,7 @@ def _limited(check: Check, limits: dict[str, Any], kind: str) -> Check:
                     limit = "min_length" if most == "least" else "max_length"
                     ctx = {"field_type": name, limit: x, "actual_length": size}
                     del errs[before:]
-                    return _fail(
-                        errs, n, loc, f"{msg} after validation, not {size}", v, **ctx
-                    )
+                    return _fail(errs, n, loc, f"{msg} after validation, not {size}", v, **ctx)
         return out
 
     return checked
@@ -650,9 +646,6 @@ class BaseModel(metaclass=_Meta):
         return f"{type(self).__name__}({said})"
 
     # Pickled as pydantic does, so a game saved with either is read by the other.
-    def __reduce__(self) -> Any:
-        return _new, (type(self),), self.__getstate__()
-
     def __getstate__(self) -> dict[str, Any]:
         return {
             "__dict__": self.__dict__,
@@ -664,10 +657,6 @@ class BaseModel(metaclass=_Meta):
     def __setstate__(self, state: dict[str, Any]) -> None:
         object.__setattr__(self, "__dict__", state["__dict__"])
         object.__setattr__(self, "_given", state["__pydantic_fields_set__"])
-
-
-def _new(cls: Any) -> Any:
-    return object.__new__(cls)
 
 
 def _dump(cls: Any, model: Any, json: bool) -> dict[str, Any]:

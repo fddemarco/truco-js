@@ -4,17 +4,18 @@
  * imports) run by Pyodide in this module worker. It answers the API requests of games whose
  * id starts with `local.` (see ./server.ts), with the same JSON the server sends.
  *
- * Pyodide and the pydantic wheels are served from /pyodide/ (`pnpm pyodide` puts them in
- * static/, with the versions the backend locks); the Python sources are bundled into this
- * worker at build time. It starts from the memory of a Python that has already started, and with
- * the bytecode of the sources, both made by the same script: without them it only takes longer. structlog is stubbed: the game code's log lines (every deal, move,
- * reveal and result, as on the server) are posted to the page, which adds them to its log.
+ * Pyodide is served from /pyodide/ (`pnpm pyodide` puts it in static/), with the memory of a Python
+ * that has already run backend/browser/boot.py and imported every game: starting is loading it.
+ * Without it, or in development (where the game code may have changed since), the worker runs the
+ * sources bundled here, which only takes longer. pydantic is backend/browser/pydantic.py, and
+ * structlog is stubbed: the game code's log lines (every deal, move, reveal and result, as on the
+ * server) are posted to the page, which adds them to its log.
  */
 import type { Level } from "$lib/log";
 import { ENGINE_URL, gunzip, load, type EngineParts } from "./engine";
 import type { WorkerReply, WorkerRequest } from "./protocol";
-import BOOT from "./python/boot.py?raw";
-import PYDANTIC from "./python/pydantic.py?raw";
+import BOOT from "../../../../backend/browser/boot.py?raw";
+import PYDANTIC from "../../../../backend/browser/pydantic.py?raw";
 
 // The game code as text, bundled: every engine, its bots and its session, so a new game's are
 // here too. Some files (the registry) import the database, but local.py never imports them.
@@ -76,7 +77,7 @@ function slower(err: unknown): null {
   self.postMessage({ id: 0, kind: "log", level: "warn", event: "engine.slow_start", fields });
   return null;
 }
-const saver = async <T>(part: Promise<T> | null | ""): Promise<T | null> =>
+const saver = async <T>(part: Promise<T> | null | false | ""): Promise<T | null> =>
   part ? part.catch(slower) : null;
 
 interface Memory {
@@ -96,7 +97,9 @@ async function boot(): Promise<PyTables> {
   const words = wordFiles();
   const parts: EngineParts = await (await fetch(ENGINE_URL)).json();
   const base = root + parts.base;
-  const memory = await saver(parts.snapshot && load(root + parts.snapshot, gunzip));
+  const memory = await saver(
+    !import.meta.env.DEV && parts.snapshot && load(root + parts.snapshot, gunzip),
+  );
   const { loadPyodide } = await import(/* @vite-ignore */ base + "pyodide.mjs");
   let py: Py | null = null;
   if (memory) {

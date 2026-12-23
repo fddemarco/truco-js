@@ -28,6 +28,8 @@ class Sample:
     people: int = 2
     # Any valid body for `/play`: the test of a finished game sends it.
     move: dict[str, Any]
+    # What each player does before their first turn, if the game has something (a fleet to place).
+    before: dict[str, Any] | None = None
 
 
 # Truco has its own tests: its rooms, its moves and its endings are the richest.

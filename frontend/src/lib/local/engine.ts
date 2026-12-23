@@ -31,11 +31,3 @@ export async function gunzip(res: Response): Promise<Uint8Array<ArrayBuffer>> {
   const plain = res.body.pipeThrough(new DecompressionStream("gzip"));
   return new Uint8Array(await new Response(plain).arrayBuffer());
 }
-
-/** The files in a pack: their index's length, the index ([path, length] each), their bytes. */
-export function unpack(data: Uint8Array): [string, Uint8Array][] {
-  const size = new DataView(data.buffer, data.byteOffset).getUint32(0, true);
-  let at = 4 + size;
-  const index = JSON.parse(new TextDecoder().decode(data.subarray(4, at))) as [string, number][];
-  return index.map(([path, length]) => [path, data.subarray(at, (at += length))]);
-}

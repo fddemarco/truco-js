@@ -1,6 +1,6 @@
 # The offline engine starts from a snapshot
 
-- **Status:** Accepted
+- **Status:** Superseded by [The games are in the engine's snapshot](2026-12-23-the-games-are-in-the-snapshot.md)
 - **Date:** 2026-12-23
 
 ## Context
