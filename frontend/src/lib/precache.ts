@@ -17,7 +17,8 @@ interface Fill {
   optional: string[];
   /** A file whose name changes with its contents: an old copy of it is as good as new. */
   immutable: (url: string) => boolean;
-  fetch: (url: string) => Promise<Response>;
+  /** `again`: the second try, past the browser's own cache. */
+  fetch: (url: string, again: boolean) => Promise<Response>;
 }
 
 /** Files asked for at a time: the game's own requests need the rest of the connection. */
@@ -38,23 +39,34 @@ async function copyOf(url: string, old: Files[]): Promise<Response | undefined> 
   }
 }
 
+/** Pyodide's folders are named by a hash of what is in them (scripts/pyodide.mjs). */
+export const isHashedEngine = (url: string) => /^\/pyodide\/[^/]+\//.test(url);
+
 /** Rejects if a file can't be fetched: the version isn't complete, so it must not take over. */
 export async function fill({ cache, old, urls, optional, immutable, fetch }: Fill) {
   for (const url of optional) {
     const kept = await copyOf(url, old);
     if (kept) await cache.put(url, kept);
   }
+  const save = async (url: string, again: boolean) => {
+    const kept = immutable(url) ? await copyOf(url, old) : undefined;
+    const res = kept ?? (await fetch(url, again));
+    if (!res.ok) throw new Error(`${url}: ${res.status}`);
+    await cache.put(url, res);
+  };
   const left = [...urls];
-  const next = async () => {
-    for (let url = left.shift(); url !== undefined; url = left.shift()) {
-      const kept = immutable(url) ? await copyOf(url, old) : undefined;
-      const res = kept ?? (await fetch(url));
-      if (!res.ok) {
+  const work = async () => {
+    for (let next = left.shift(); next !== undefined; next = left.shift()) {
+      const url = next;
+      try {
+        // One file missing would leave the whole version uninstalled, and a failure may be the
+        // browser's own cache's: it can't share a big file the page is loading too.
+        await save(url, false).catch(() => save(url, true));
+      } catch (e) {
         left.length = 0;
-        throw new Error(`${url}: ${res.status}`);
+        throw e;
       }
-      await cache.put(url, res);
     }
   };
-  await Promise.all(Array.from({ length: AT_ONCE }, next));
+  await Promise.all(Array.from({ length: AT_ONCE }, work));
 }

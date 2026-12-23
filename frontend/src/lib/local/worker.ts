@@ -6,10 +6,12 @@
  *
  * Pyodide and the pydantic wheels are served from /pyodide/ (`pnpm pyodide` puts them in
  * static/, with the versions the backend locks); the Python sources are bundled into this
- * worker at build time. structlog is stubbed: the game code's log lines (every deal, move,
+ * worker at build time. It starts from the memory of a Python that has already started, and with
+ * the bytecode of the sources, both made by the same script: without them it only takes longer. structlog is stubbed: the game code's log lines (every deal, move,
  * reveal and result, as on the server) are posted to the page, which adds them to its log.
  */
 import type { Level } from "$lib/log";
+import { ENGINE_URL, gunzip, unpack, type EngineParts } from "./engine";
 import type { WorkerReply, WorkerRequest } from "./protocol";
 
 // The game code as text, bundled: every engine, its bots and its session, so a new game's are
@@ -46,8 +48,10 @@ async function wordFiles(): Promise<[string, Uint8Array][]> {
 }
 
 const BOOT = `
-import sys, types
+import random, sys, types
 sys.path.insert(0, "/game")
+# Every start from the snapshot has the same random numbers ahead: draw a new seed.
+random.seed()
 
 import json, traceback
 
@@ -110,15 +114,40 @@ interface PyTables {
   forget(gameId: string): void;
 }
 
+/** The engine starts without the parts that only save time; the log says which was missing. */
+function slower(err: unknown): null {
+  const message = err instanceof Error ? err.message : String(err);
+  const fields = { message };
+  self.postMessage({ id: 0, kind: "log", level: "warn", event: "engine.slow_start", fields });
+  return null;
+}
+const saver = async <T>(part: Promise<T> | null | ""): Promise<T | null> =>
+  part ? part.catch(slower) : null;
+
 async function boot(): Promise<PyTables> {
-  const base = new URL("/pyodide/", self.location.origin).href;
+  const root = new URL("/pyodide/", self.location.origin).href;
   const words = wordFiles();
-  const wheels: string[] = await (await fetch(base + "wheels.json")).json();
+  const parts: EngineParts = await (await fetch(ENGINE_URL)).json();
+  const base = root + parts.base;
+  // Everything is asked for at once: Pyodide asks for its own files one after the other.
+  const snapshot = saver(parts.snapshot && fetch(root + parts.snapshot).then(gunzip));
+  const bytecode = parts.bytecode.map((file) =>
+    saver(fetch(root + file).then(async (res) => unpack(await gunzip(res)))),
+  );
+  // Read to the end: a body nobody reads holds its connection, and whoever asks for that file.
+  for (const wheel of parts.wheels)
+    void fetch(base + wheel).then((res) => res.arrayBuffer(), slower);
   const { loadPyodide } = await import(/* @vite-ignore */ base + "pyodide.mjs");
-  const py: Py = await loadPyodide({ indexURL: base });
-  await py.loadPackage(wheels.map((w) => base + w));
+  const start = (from: Uint8Array | null): Promise<Py> =>
+    loadPyodide({ indexURL: base, ...(from ? { _loadSnapshot: from } : {}) });
+  const py = await start(await snapshot).catch((err) => {
+    slower(err);
+    return start(null);
+  });
+  await py.loadPackage(parts.wheels.map((w) => base + w));
   const sources = Object.entries(SOURCES).map(([file, text]) => [gamePath(file), text] as const);
-  for (const [path, text] of [...sources, ...(await words)]) {
+  const compiled = (await Promise.all(bytecode)).flatMap((files) => files ?? []);
+  for (const [path, text] of [...sources, ...compiled, ...(await words)]) {
     py.FS.mkdirTree(path.slice(0, path.lastIndexOf("/")));
     py.FS.writeFile(path, text);
   }

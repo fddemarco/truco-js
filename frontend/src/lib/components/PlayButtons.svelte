@@ -1,6 +1,8 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import { goto } from "$app/navigation";
   import { t } from "$lib/i18n.svelte";
+  import { warmLocalTable } from "$lib/local/server";
   import { createRoom } from "$lib/room/room.svelte";
   import type { SetupGame } from "$lib/setup/game";
   import BigChoice from "./BigChoice.svelte";
@@ -12,6 +14,9 @@
     game,
     choice: Choice = BigChoice,
   }: { game: Pick<SetupGame, "id" | "load">; choice?: typeof BigChoice } = $props();
+
+  // The offline table's engine takes seconds to start: by the time a table is set up, it is on.
+  onMount(warmLocalTable);
 
   let busy = $state(false);
   let error = $state<string | null>(null);

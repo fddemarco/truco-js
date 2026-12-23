@@ -10,6 +10,7 @@
  * LOCAL_KEEP most recent are kept.
  */
 import { log, type Fields, type Level } from "$lib/log";
+import { ENGINE_URL } from "./engine";
 import type { WorkerReply, WorkerRequest } from "./protocol";
 
 export const LOCAL_PREFIX = "local.";
@@ -171,7 +172,7 @@ export function localGamesAvailable(): Promise<boolean> {
   available ??= (async () => {
     if (typeof Worker === "undefined") return false;
     try {
-      const res = await fetch("/pyodide/wheels.json");
+      const res = await fetch(ENGINE_URL);
       if (!res.ok) return false;
       return await localTable.ready();
     } catch {
@@ -179,4 +180,16 @@ export function localGamesAvailable(): Promise<boolean> {
     }
   })();
   return available;
+}
+
+/** Start the engine once the page on screen has settled. Returns what calls it off. */
+export function warmLocalTable(): () => void {
+  const start = () => void localGamesAvailable();
+  // Safari has no requestIdleCallback.
+  if (typeof requestIdleCallback === "undefined") {
+    const timer = setTimeout(start, 500);
+    return () => clearTimeout(timer);
+  }
+  const idle = requestIdleCallback(start, { timeout: 1500 });
+  return () => cancelIdleCallback(idle);
 }

@@ -25,7 +25,7 @@
  * - In development (`pnpm dev`) it caches nothing.
  */
 import { build, files, version } from "$service-worker";
-import { cacheKey, fill } from "$lib/precache";
+import { cacheKey, fill, isHashedEngine } from "$lib/precache";
 
 const sw = self as unknown as ServiceWorkerGlobalScope;
 const CACHE = `truco-${version}`;
@@ -37,8 +37,10 @@ const PAGE_TIMEOUT_MS = 4000;
 const onDemand = (file: string) => file.includes("/vision_wasm_");
 const PRECACHE = [
   SHELL,
+  // First, the engine of offline games: the heaviest thing a player waits for.
+  ...files.filter((f) => f.startsWith("/pyodide/")),
   ...build.filter((f) => !onDemand(f)),
-  ...files.filter((f) => !["/models/", "/audio/"].some((dir) => f.startsWith(dir))),
+  ...files.filter((f) => !["/models/", "/audio/", "/pyodide/"].some((dir) => f.startsWith(dir))),
 ];
 const API_READS = ["/api/bots/presets", "/api/games/scoring"];
 
@@ -52,8 +54,8 @@ async function install(): Promise<void> {
     old: await Promise.all(before.map((k) => caches.open(k))),
     urls: PRECACHE,
     optional: build.filter(onDemand),
-    immutable: (url) => built.has(url),
-    fetch: (url) => fetch(url),
+    immutable: (url) => built.has(url) || isHashedEngine(url),
+    fetch: (url, again) => fetch(url, again ? { cache: "no-store" } : undefined),
   });
   await sw.skipWaiting();
 }
