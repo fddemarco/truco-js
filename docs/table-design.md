@@ -262,6 +262,11 @@ the bottom right on a computer and along the bottom on a phone:
   play, settings and leaving; Jugadas (a book, the mano's ledger) top right, with the move
   log. Icons only, named on hover and for screen readers. They open on hover on a computer
   and on a tap on a phone.
+- **Tooltips show at once and look the same everywhere.** Write a plain `title`: the app's one
+  tooltip (`Tooltip.svelte`, in the layout) says it as soon as the pointer arrives, in the
+  browser's place, which waits about half a second. An SVG's own `<title>` is the browser's
+  too: put a `title` on an element around it. A tooltip drawn by hand (the end's medallions)
+  has no fade and no delay. Nothing depends on one: fingers get none.
 - **In-game settings** never include bots, the profile or scoring: those are set before a
   game.
 - **Menus use progressive disclosure:** the main choice and sensible defaults first, detail

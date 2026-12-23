@@ -59,7 +59,7 @@
   <span
     {id}
     role="tooltip"
-    class="tip pointer-events-none absolute inset-x-0 z-10 rounded-lg bg-slate-950/95 px-3 py-2 text-xs leading-snug font-medium text-amber-50 opacity-0 shadow-xl ring-1 ring-amber-200/30 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+    class="tip pointer-events-none absolute inset-x-0 z-10 rounded-lg bg-slate-950/95 px-3 py-2 text-xs leading-snug font-medium text-amber-50 opacity-0 shadow-xl ring-1 ring-amber-200/30 group-hover:opacity-100 group-focus-visible:opacity-100"
     >{text}</span
   >
 </li>
