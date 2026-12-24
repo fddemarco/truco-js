@@ -100,16 +100,13 @@ Rules:
   goes on `.scene.desk` under the void, in the board layer, and must pass the same test.
 - **The one exception is a surprise every 10 to 15 points** (both sides' together, truco on a
   computer, `lib/eggs/`): a cat, a carpincho, a dog after a ball or a tero crosses the floor and
-  goes under the table, a mate is served, five fósforos make a tally and burn, cards fall, or
-  Ignitro is spelled in matches that light up and burn to embers. It
+  goes under the table, a mate is served, five fósforos make a tally and burn, or cards fall. It
   comes when a mano ends, lasts a few seconds on `--pace`, and the floor is empty again. It lies
   between the floor and the felt (`FloorShow`, in the board layer), so it never covers the game,
   passes behind the scoreboard and stays above the dock, and it never catches the pointer. It is
   the same one for everyone at the table, says nothing about the game, and makes no sound. There
   is none with reduced motion, on a window under 1200×600 or on a phone, which have no floor to
   spare.
-  The name has to be read, so it never goes behind the scoreboard: in two lines at the right one
-  against one, in one line over the scoreboard with teams.
 - **Controls on the floor read on dark wood.** A control that sits off the felt uses
   `.table-panel` / `.table-glass` or its own dark backing; don't rely on the felt's green
   behind it.
@@ -320,6 +317,9 @@ the bottom right on a computer and along the bottom on a phone:
   animations must follow `--pace`.
 - Bots think 0.45–1.35 s before a move, and the table shows thinking dots meanwhile. Envido
   numbers come up 0.3 s apart (`ENVIDO_STAGGER_MS`), the best so far in gold.
+- After a great play a word bursts over the middle of the table (`lib/cheers/`): the only thing
+  allowed to cover it, because it is rare, over in about two seconds and takes no clicks. Each
+  game scores its moves and keeps it rare: about one play in ten at most.
 - Respect `prefers-reduced-motion`: animations shorten or stop, and nothing is lost.
 
 ## Screens and chrome

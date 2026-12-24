@@ -3,6 +3,7 @@
   import { goto } from "$app/navigation";
   import { play } from "$lib/audio.svelte";
   import { preloadAvatars } from "$lib/avatar/preload";
+  import cheers from "./cheers";
   import TableShell from "$lib/table/TableShell.svelte";
   import type { TableView } from "$lib/table/types";
   import BurakoTable from "./BurakoTable.svelte";
@@ -28,7 +29,7 @@
   });
 </script>
 
-<TableShell {game} gameName={BURAKO.name}>
+<TableShell {game} {cheers} gameName={BURAKO.name}>
   {#snippet table(view)}
     <BurakoTable
       {view}

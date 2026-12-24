@@ -1,7 +1,5 @@
 import { render } from "@testing-library/svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { APP_NAME } from "$lib/app";
-import { spell } from "$lib/hub/matches";
 import { eggMarks, EGGS, type Egg } from "./eggs";
 import FloorShow from "./FloorShow.svelte";
 
@@ -52,25 +50,6 @@ describe("FloorShow", () => {
       expect(container.querySelector("svg, img")).toBeTruthy();
       unmount();
     }
-  });
-
-  it("spells the whole name in matches, in one line or in two", async () => {
-    const boxes = [];
-    for (const stacked of [false, true]) {
-      const { container, rerender } = render(FloorShow, {
-        props: { ...props, gameId: gameWith("ignitro"), stacked },
-      });
-      await rerender({ points: 16, manos: 4 });
-      expect(container.querySelectorAll(".match")).toHaveLength(spell(APP_NAME).matches.length);
-      const [, , width, height] = container
-        .querySelector("svg")!
-        .getAttribute("viewBox")!
-        .split(" ")
-        .map(Number);
-      boxes.push(width / height);
-    }
-    expect(boxes[0]).toBeGreaterThan(2.5);
-    expect(boxes[1]).toBeLessThan(1);
   });
 
   it("doesn't bring back an old one when the table opens mid-partido", () => {

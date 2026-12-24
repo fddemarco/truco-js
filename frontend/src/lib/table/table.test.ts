@@ -145,7 +145,8 @@ describe("debug reports", () => {
 describe("the table kit", () => {
   // Every table game uses this folder, so it knows nothing of any game: only the API client,
   // the app's shell (strings, log, profile, avatars, icons, the shared settings), the page every
-  // game's guide is drawn on ($lib/guide, which imports no game either) and itself.
+  // game's guide is drawn on and the words after a great play ($lib/guide and $lib/cheers, which
+  // import no game either) and itself.
   const ALLOWED = [
     /^\.\//,
     /^svelte$/,
@@ -154,6 +155,7 @@ describe("the table kit", () => {
     /^\$app\//,
     /^\$lib\/(api\/client|i18n\.svelte|log|profile\.svelte|avatar\/avatar|local\/server|view|icons|look\/look\.svelte)$/,
     /^\$lib\/guide\/(guide|GuideView\.svelte)$/,
+    /^\$lib\/cheers\/(grade|CheerLayer\.svelte)$/,
     /^\$lib\/components\/(MarkerBadge|Icon|SoundSettings|LanguageSettings|LookSettings)\.svelte$/,
   ];
   const files = import.meta.glob("./*.{ts,svelte}", {

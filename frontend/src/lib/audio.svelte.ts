@@ -49,11 +49,14 @@ export function sfxFor(kind: string): Sfx | null {
 
 const volume = (level: number) => (profile.muted ? 0 : level);
 
-export function play(name: Sfx): void {
+export const play = (name: Sfx): void => playFile(src(name));
+
+/** Any sound file, at the effects' volume. */
+export function playFile(file: string): void {
   const v = volume(profile.sfxVolume);
   if (!v || typeof Audio === "undefined") return;
   try {
-    const audio = new Audio(src(name));
+    const audio = new Audio(file);
     audio.volume = v;
     audio.play().catch(() => {}); // missing file or not allowed yet: stay silent
   } catch {
