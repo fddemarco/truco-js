@@ -105,7 +105,7 @@
     padding-inline: 0.4rem;
     text-align: left;
     font-weight: 600;
-    color: rgb(254 243 199 / 0.85);
+    color: color-mix(in srgb, var(--table-ink) 85%, transparent);
   }
   .many th[scope="row"],
   .many thead td {
@@ -120,10 +120,10 @@
   tbody th {
     height: var(--row, 2.1rem);
     padding: 0;
-    border-top: 1px solid rgb(254 243 199 / 0.12);
+    border-top: 1px solid color-mix(in srgb, var(--table-ink) 12%, transparent);
   }
   .rule > * {
-    border-top: 2px solid rgb(254 243 199 / 0.35) !important;
+    border-top: 2px solid color-mix(in srgb, var(--table-ink) 35%, transparent) !important;
   }
   .me {
     background: rgb(251 191 36 / 0.08);
@@ -135,7 +135,7 @@
     color: rgb(253 164 175 / 0.8);
   }
   .maybe {
-    color: rgb(254 243 199 / 0.45);
+    color: color-mix(in srgb, var(--table-ink) 45%, transparent);
   }
   .fresh {
     animation: fresh 1.4s ease-out;
@@ -158,8 +158,8 @@
   }
   .worth.nothing {
     font-weight: 500;
-    color: rgb(254 243 199 / 0.45);
-    box-shadow: inset 0 0 0 1px rgb(254 243 199 / 0.15);
+    color: color-mix(in srgb, var(--table-ink) 45%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--table-ink) 15%, transparent);
   }
   .worth:hover {
     background: rgb(255 255 255 / 0.12);
@@ -173,7 +173,7 @@
   }
   tfoot > tr > * {
     height: 2.4rem;
-    border-top: 2px solid rgb(254 243 199 / 0.35);
+    border-top: 2px solid color-mix(in srgb, var(--table-ink) 35%, transparent);
     font-size: 1.1rem;
     font-weight: 900;
   }

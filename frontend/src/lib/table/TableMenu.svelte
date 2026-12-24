@@ -7,7 +7,6 @@
   import GuideView from "$lib/guide/GuideView.svelte";
   import type { IconName } from "$lib/icons";
   import { t } from "$lib/i18n.svelte";
-  import { gameAt, isCardGame } from "$lib/look/look.svelte";
   import { downloadReport } from "./debugReport";
   import { tableExit } from "./exit";
 
@@ -144,12 +143,10 @@
           <GuideView {guide} {rules} prose="prose-invert prose-sm" />
         {:else}
           <div class="space-y-6">
-            {#if isCardGame(gameAt(home))}
-              <section class="space-y-2">
-                <h3 class="font-bold text-amber-100">{t("settings.look")}</h3>
-                <LookSettings />
-              </section>
-            {/if}
+            <section class="space-y-2">
+              <h3 class="font-bold text-amber-100">{t("settings.look")}</h3>
+              <LookSettings />
+            </section>
             <section class="space-y-2">
               <h3 class="font-bold text-amber-100">{t("settings.sound")}</h3>
               <SoundSettings />

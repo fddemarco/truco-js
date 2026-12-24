@@ -371,10 +371,7 @@
     display: grid;
     place-items: center;
     padding: 4rem 0 14rem;
-    background:
-      linear-gradient(rgb(18 9 3 / 0.5), rgb(18 9 3 / 0.5)),
-      url("/ui/wood-grain.webp") center / 34rem,
-      #2a1d14;
+    background: var(--table-floor);
   }
   .vignette {
     pointer-events: none;
@@ -403,7 +400,7 @@
     gap: 0.25rem;
     padding: 0.2rem 0.4rem;
     border-radius: 0.9rem;
-    background: rgb(16 8 4 / 0.8);
+    background: var(--table-plate);
   }
   .score {
     display: flex;
@@ -447,7 +444,7 @@
     min-height: 1.4rem;
     padding: 0.3rem 1rem;
     border-radius: 999px;
-    background: rgb(16 8 4 / 0.8);
+    background: var(--table-plate);
     text-align: center;
     font-size: 0.95rem;
     font-weight: 600;
@@ -471,9 +468,9 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    border: 1px solid rgb(253 230 138 / 0.22);
+    border: 1px solid color-mix(in srgb, var(--table-line) 22%, transparent);
     border-radius: 0.9rem;
-    background: rgb(42 24 11 / 0.92);
+    background: var(--table-tool);
     font-size: 1rem;
     font-weight: 800;
     line-height: 1.15;
@@ -488,7 +485,7 @@
     width: 3.1rem;
   }
   .tool:hover:not(:disabled) {
-    background: rgb(84 50 24 / 0.95);
+    background: var(--table-tool-lit);
   }
   .tool.main:not(:disabled) {
     border-color: #b57a12;

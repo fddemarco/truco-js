@@ -73,8 +73,8 @@
     justify-items: center;
     min-height: 2.9rem;
     border-radius: 0.55rem;
-    background: rgb(42 24 11 / 0.9);
-    box-shadow: inset 0 0 0 1px rgb(254 243 199 / 0.18);
+    background: var(--table-tool);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--table-ink) 18%, transparent);
     line-height: 1.15;
   }
   .name {
@@ -82,7 +82,7 @@
     overflow: hidden;
     font-size: 0.68rem;
     font-weight: 600;
-    color: rgb(254 243 199 / 0.75);
+    color: color-mix(in srgb, var(--table-ink) 75%, transparent);
   }
   .row:first-child .name {
     font-size: 0.85rem;
@@ -92,7 +92,7 @@
     font-size: 1rem;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
-    color: rgb(254 243 199 / 0.5);
+    color: color-mix(in srgb, var(--table-ink) 50%, transparent);
   }
   .good b {
     color: #bbf7d0;

@@ -239,11 +239,7 @@
     padding: max(0.5rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right))
       max(0.5rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left));
     gap: 0.4rem;
-    background:
-      radial-gradient(ellipse 75% 70% at 50% 42%, transparent 30%, rgb(6 3 1 / 0.92) 100%),
-      linear-gradient(rgb(18 9 3 / 0.5), rgb(18 9 3 / 0.5)),
-      url("/ui/wood-grain.webp") center / 34rem,
-      #2a1d14;
+    background: var(--table-void), var(--table-floor);
   }
   .bar {
     display: flex;
@@ -281,9 +277,7 @@
     position: absolute;
     inset: -8rem -0.5rem -12rem;
     z-index: -1;
-    background:
-      radial-gradient(ellipse at 50% 40%, rgb(255 255 255 / 0.08), transparent 70%),
-      radial-gradient(ellipse at 50% 40%, #236b39, #12482a 80%);
+    background: var(--table-felt);
   }
   .dock {
     display: grid;
@@ -314,14 +308,14 @@
     justify-content: center;
     gap: 0.1rem;
     border-radius: 0.9rem;
-    border: 1px solid rgb(253 230 138 / 0.22);
-    background: rgb(42 24 11 / 0.92);
+    border: 1px solid color-mix(in srgb, var(--table-line) 22%, transparent);
+    background: var(--table-tool);
     font-size: 0.72rem;
     font-weight: 700;
     transition: background 0.15s;
   }
   .tool:hover:not(:disabled) {
-    background: rgb(84 50 24 / 0.95);
+    background: var(--table-tool-lit);
   }
   .tool:focus-visible {
     outline: 2px solid #fde68a;
@@ -360,13 +354,11 @@
       --pad-y: 3rem;
       padding: 1.5rem 2rem;
       border-radius: 2.5rem;
-      background:
-        radial-gradient(ellipse at 50% 40%, rgb(255 255 255 / 0.08), transparent 70%),
-        radial-gradient(ellipse at 50% 40%, #236b39, #12482a 80%);
+      background: var(--table-felt);
       box-shadow:
-        inset 0 0 24px rgb(0 0 0 / 0.5),
-        0 0 0 0.6rem #3f2613,
-        0 0 0 0.7rem rgb(214 170 90 / 0.4),
+        var(--table-felt-shade),
+        0 0 0 0.6rem var(--table-rim),
+        0 0 0 0.7rem var(--table-rim-lit),
         0 24px 60px rgb(0 0 0 / 0.6);
     }
     .felt::before {

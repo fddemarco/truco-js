@@ -320,7 +320,7 @@
   .chip {
     padding: 0.2rem 0.9rem;
     border-radius: 999px;
-    background: rgb(16 8 4 / 0.8);
+    background: var(--table-plate);
     font-size: 0.85rem;
     font-weight: 700;
   }
@@ -351,16 +351,16 @@
     align-items: center;
     justify-content: center;
     gap: 0.4rem;
-    border: 1px solid rgb(253 230 138 / 0.22);
+    border: 1px solid color-mix(in srgb, var(--table-line) 22%, transparent);
     border-radius: 0.9rem;
-    background: rgb(42 24 11 / 0.92);
+    background: var(--table-tool);
     font-weight: 800;
   }
   .tool.small {
     flex: 0 0 3rem;
   }
   .tool:hover:not(:disabled) {
-    background: rgb(84 50 24 / 0.95);
+    background: var(--table-tool-lit);
   }
   .tool:focus-visible {
     outline: 2px solid #fde68a;

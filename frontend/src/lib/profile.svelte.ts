@@ -64,7 +64,7 @@ export interface Profile {
    * ("Grande", the default), down to 0.5 in steps of 0.05 ($lib/playedCards).
    */
   cardScale: number;
-  /** How the card games look: wood and felt, or arcade ($lib/look). */
+  /** How the games look: wood and felt, a theme, or the card games' arcade ($lib/look). */
   look: Look;
   /** Which songs play, and how ($lib/songs, $lib/audio). */
   playlist: PlaylistPrefs;
@@ -80,7 +80,7 @@ export interface PlaylistPrefs {
   repeat: boolean;
 }
 
-export const LOOKS = ["classic", "arcade"] as const;
+export const LOOKS = ["classic", "bodegon", "cancha", "pizarra", "neon", "arcade"] as const;
 export type Look = (typeof LOOKS)[number];
 
 /** The señas the camera reads badly with their official face: each may take an alternative. */

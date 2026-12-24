@@ -63,7 +63,7 @@
     min-width: 0;
     padding: 0.3rem 0.7rem;
     border-radius: 0.9rem;
-    background: rgb(16 8 4 / 0.8);
+    background: var(--table-plate);
   }
   .who.on {
     box-shadow: 0 0 0 2px #fcd34d;

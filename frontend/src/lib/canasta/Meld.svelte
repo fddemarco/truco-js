@@ -85,7 +85,7 @@
     min-width: 1.05rem;
     border-radius: 9999px;
     padding-inline: 0.2rem;
-    background: rgb(20 12 6 / 0.85);
+    background: var(--table-plate);
     color: #fff7e0;
     font-size: 0.65rem;
     font-weight: 800;
