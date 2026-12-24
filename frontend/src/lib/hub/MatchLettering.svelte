@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { spell } from "./matches";
+  import { FLAME, spell } from "./matches";
 
   // Words laid out with matches on the table: the app's name, the hub's title. By night they are lit: striking the
   // light (the night toggle) runs a flame from the first match to the last, and putting it out
@@ -47,14 +47,8 @@
         <circle r="0.7" fill="url(#hub-glow)" />
         <g transform="scale(0.74)"
           ><g class="flame f{i % 3}">
-            <path
-              class="outer"
-              d="M0 .13C-.2 .1-.2-.12-.09-.26C-.05-.36 0-.42 .01-.56C.12-.42 .22-.2 .17-.02C.14 .09 .08 .13 0 .13Z"
-            />
-            <path
-              class="inner"
-              d="M0 .1C-.1 .08-.1-.05-.03-.14C0-.2 .02-.24 .03-.3C.1-.2 .13-.07 .09 .02C.07 .08 .04 .1 0 .1Z"
-            />
+            <path class="outer" d={FLAME.outer} />
+            <path class="inner" d={FLAME.inner} />
           </g></g
         >
       </g>

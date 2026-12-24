@@ -9,8 +9,8 @@ import { Rng } from "@juegos/lab/rng";
 /** Those who cross the floor, under the table and out at the other side. */
 export const WALKERS = ["gato", "carpincho", "perro", "tero"] as const;
 export type Walker = (typeof WALKERS)[number];
-/** And what happens in one place: a mate, the fósforos of a tally, cards falling. */
-export const EGGS = [...WALKERS, "mate", "fosforos", "cartas"] as const;
+/** And what happens in one place: a mate, the fósforos of a tally, cards falling, the app's name. */
+export const EGGS = [...WALKERS, "mate", "fosforos", "cartas", "ignitro"] as const;
 export type Egg = (typeof EGGS)[number];
 
 export const GAP_MIN = 10;

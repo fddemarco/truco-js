@@ -1183,6 +1183,7 @@
         manos={nextDeal && !busy ? view.hand_number : view.hand_number - 1}
         over={!!view.result}
         {pace}
+        stacked={cols === 1}
       />
       <!-- The play area: the players and their cards, filling the room the controls leave (in
            sane proportions), everything in it sized from it. The camera pans it to the player

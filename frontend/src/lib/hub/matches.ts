@@ -11,6 +11,14 @@ export interface Match {
   y2: number;
 }
 
+/** A match's flame, in matches: its foot is on the head, a little under (0, 0). */
+export const FLAME = {
+  outer:
+    "M0 .13C-.2 .1-.2-.12-.09-.26C-.05-.36 0-.42 .01-.56C.12-.42 .22-.2 .17-.02C.14 .09 .08 .13 0 .13Z",
+  inner:
+    "M0 .1C-.1 .08-.1-.05-.03-.14C0-.2 .02-.24 .03-.3C.1-.2 .13-.07 .09 .02C.07 .08 .04 .1 0 .1Z",
+};
+
 type Stick = readonly [number, number, number, number];
 interface Glyph {
   width: number;

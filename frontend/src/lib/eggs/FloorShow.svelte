@@ -5,6 +5,7 @@
   import { eggBetween, eggMarks, GAITS, walkAcross, WALKERS, type Egg, type Walker } from "./eggs";
   import FallingCards from "./FallingCards.svelte";
   import Fosforos from "./Fosforos.svelte";
+  import Ignitro, { IGNITRO_MS } from "./Ignitro.svelte";
   import Mate from "./Mate.svelte";
 
   /**
@@ -24,14 +25,16 @@
     over?: boolean;
     /** The factor on every animation's time (the profile's). */
     pace: number;
+    /** One against one: the floor at the right has room for the name in two lines. */
+    stacked?: boolean;
   }
-  let { gameId, target, points, manos, over = false, pace }: Props = $props();
+  let { gameId, target, points, manos, over = false, pace, stacked = false }: Props = $props();
 
   const roomy = new MediaQuery("(min-width: 1200px) and (min-height: 600px)", false);
   const calm = new MediaQuery("(prefers-reduced-motion: reduce)", false);
 
   /** What isn't a walk lasts this long at the normal pace. */
-  const SHOW_MS = { mate: 14_000, fosforos: 9_500, cartas: 12_000 };
+  const SHOW_MS = { mate: 14_000, fosforos: 9_500, cartas: 12_000, ignitro: IGNITRO_MS };
 
   let layer = $state<HTMLElement>();
   let shown = $state<{ egg: Egg; key: number } | null>(null);
@@ -116,7 +119,9 @@
       {:else}
         <div class="spot" data-egg={egg} style="--show: {SHOW_MS[egg] * pace}ms">
           <div class="visit">
-            {#if egg === "mate"}<Mate />{:else}<Fosforos />{/if}
+            {#if egg === "mate"}<Mate />{:else if egg === "ignitro"}<Ignitro
+                {stacked}
+              />{:else}<Fosforos />{/if}
           </div>
         </div>
       {/if}
@@ -157,6 +162,10 @@
     width: min(24dvh, var(--floor-right) * 0.74);
     animation: visit var(--show) ease-in-out both;
   }
+  /* The name has the most in it to see. */
+  .spot[data-egg="ignitro"] > .visit {
+    width: min(32dvh, var(--floor-right) * 0.8);
+  }
   /* A full table leaves none there: the lane at the left. */
   :global(.scene[data-cols="3"]) .spot {
     --from: -130%;
@@ -168,6 +177,18 @@
   }
   :global(.scene[data-cols="3"]) .spot > .visit {
     width: min(17dvh, var(--egg));
+  }
+  /* Two against two leave only a strip there. With teams the name goes in one line over the
+     scoreboard, beside the menu's button: behind the scoreboard it couldn't be read. */
+  :global(.scene:not([data-cols="1"])) .spot[data-egg="ignitro"] {
+    top: calc((100% - var(--hud-bottom, 0px)) * 0.05);
+    right: auto;
+    bottom: auto;
+    left: 4rem;
+    width: calc(var(--floor-left) - 5.25rem);
+  }
+  :global(.scene:not([data-cols="1"])) .spot[data-egg="ignitro"] > .visit {
+    width: 100%;
   }
   @keyframes visit {
     0% {
@@ -184,7 +205,7 @@
     }
   }
   /* The fósforos fall where they are: only the end carries them off. */
-  .spot[data-egg="fosforos"] > .visit {
+  .spot:is([data-egg="fosforos"], [data-egg="ignitro"]) > .visit {
     animation-name: burnt-out;
   }
   @keyframes burnt-out {
