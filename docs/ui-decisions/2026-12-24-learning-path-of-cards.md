@@ -1,6 +1,6 @@
 # The learning path is cards on the felt, and a lesson says one thing at a time
 
-Pull request: #PRNUM
+Pull request: #140
 
 Truco's learning path is now one card of the deck per level, laid on the felt in order, with only the level's name under it; the next level sits on top with its line and one button. It replaces a list where every row repeated the table size, a summary, the levels that came before and an arrow, under an introduction and a banner. chess.com, Khan Academy and Duolingo all draw a level as an icon with its state and leave the description for when it is chosen, with one button for what comes next.
 
