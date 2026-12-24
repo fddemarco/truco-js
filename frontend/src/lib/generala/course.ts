@@ -204,8 +204,8 @@ export const GENERALA_COURSE: Course = {
           kind: "info",
           title: l("Generala servida", "Generala servida"),
           body: l(
-            "La generala, cinco iguales, vale 50. Si sale en el primer tiro no se anota: gana la partida en el acto (G5.2). Pasa una vez cada 1.296 turnos.",
-            "A generala, five alike, is worth 50. If it comes on the first roll it isn't written: it wins the partida at once (G5.2). It happens once every 1,296 turns.",
+            "La generala, cinco iguales, vale 50. Si sale en el primer tiro no se anota: gana la partida en el acto (G5.2).",
+            "A generala, five alike, is worth 50. If it comes on the first roll it isn't written: it wins the partida at once (G5.2).",
           ),
           figure: draw({ dice: [5, 5, 5, 5, 5] }),
         },

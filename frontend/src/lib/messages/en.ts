@@ -782,7 +782,7 @@ export const en: Record<SharedKey, string> = {
   "party.event.trucha": "{who}'s card was trucha: {card}",
   "party.event.oculta": "{who}'s carta oculta is turned up: {card}",
   "hub.intro":
-    "There are {n} games on the table, to play with friends, against bots or with no witnesses. Each box holds as many matches as it takes players.",
+    "Play with friends, against bots or with no witnesses. Each box holds as many matches as it takes players.",
   "hub.group.cartas": "Cards on the table",
   "hub.group.mesa": "Dice, tiles and battleships",
   "hub.group.solitarios": "While you wait for the others",

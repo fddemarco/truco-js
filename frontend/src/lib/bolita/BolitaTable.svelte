@@ -130,11 +130,10 @@
           ></span
         >
       {/if}
-      <span class="{stat} speed" title={t("bolita.rate", { n: session.rate.toFixed(1) })}>
+      <span class="{stat} speed" role="img" title={t("bolita.rate")} aria-label={t("bolita.rate")}>
         <span class="curve"
           ><SpeedCurve speed={session.game.options.speed} found={session.game.found} /></span
         >
-        {t("bolita.rateShort", { n: session.rate.toFixed(1) })}
       </span>
     </div>
     <ScreenButton class="rounded-full bg-black/30 p-1.5 text-amber-50 hover:bg-black/45" />
