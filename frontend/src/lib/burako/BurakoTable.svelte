@@ -3,6 +3,7 @@
   import Avatar from "$lib/components/Avatar.svelte";
   import ScreenButton from "$lib/components/ScreenButton.svelte";
   import { i18n, t } from "$lib/i18n.svelte";
+  import MascotFloor from "$lib/mascots/MascotFloor.svelte";
   import TableMenu from "$lib/table/TableMenu.svelte";
   import { off } from "$lib/view";
   import BurakoTile from "./BurakoTile.svelte";
@@ -258,6 +259,7 @@
 <div
   class="theme-table table-panel fixed inset-0 z-30 flex flex-col gap-1.5 overflow-hidden p-2 pt-[max(0.5rem,env(safe-area-inset-top))] text-amber-50 select-none sm:gap-2 md:pt-[max(1.5rem,env(safe-area-inset-top))]"
 >
+  <MascotFloor game="burako" gameId={view.id} over={view.finished} />
   <!-- the score: each team (or player) against the target -->
   <header class="flex items-start gap-2 text-xs sm:text-sm">
     <TableMenu home="/burako" guide={BURAKO_GUIDE} {rules} />
@@ -319,7 +321,7 @@
   </section>
 
   <!-- the felt: the rivals' juegos, the mazo and the pozo, ours -->
-  <section class="felt felt-inset relative min-h-0 flex-1 rounded-3xl">
+  <section data-solid class="felt felt-inset relative min-h-0 flex-1 rounded-3xl">
     <div class="board">
       <div class="flex min-h-0 min-w-0" data-testid="rivals">
         {#if view.sides[1 - near]}
@@ -439,7 +441,7 @@
           >{t(plan.by === "color" ? "burako.byNumber" : "burako.byColor")}</button
         >
       </div>
-      <div class="rack mx-auto mt-3 max-w-5xl">
+      <div data-solid class="rack mx-auto mt-3 max-w-5xl">
         <div
           role="group"
           aria-label={t("burako.myHand")}

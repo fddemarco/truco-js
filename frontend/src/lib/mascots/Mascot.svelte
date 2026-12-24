@@ -10,11 +10,11 @@
   interface Props {
     who: Mascot;
     step: Step;
-    /** The picture of the matchbox she brings. */
-    box?: string;
+    /** The game whose matchbox she brings. */
+    game?: string;
     onTap: () => void;
   }
-  let { who, step, box, onTap }: Props = $props();
+  let { who, step, game, onTap }: Props = $props();
 
   let svg = $state<SVGSVGElement>();
   let gaze = $state({ x: 0, y: 0 });
@@ -43,7 +43,7 @@
     style="--gx: {gaze.x.toFixed(1)}px; --gy: {gaze.y.toFixed(1)}px"
   >
     <!-- eslint-disable-next-line svelte/no-at-html-tags -- our own drawing (drawing.ts) -->
-    {@html who === "cat" ? cat(box) : dog}
+    {@html who === "cat" ? cat(game) : dog}
   </svg>
   <!-- the press is kept from taking the focus: the table's keys go on working -->
   <button

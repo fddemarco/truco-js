@@ -107,17 +107,21 @@ Rules:
   the same one for everyone at the table, says nothing about the game, and makes no sound. There
   is none with reduced motion, on a window under 1200×600 or on a phone, which have no floor to
   spare.
-- **The other exception is the mascots' visits** (truco on a computer, `lib/mascots/`): Nocturna,
+- **The other exception is the mascots' visits** (every game, on a computer, `lib/mascots/`): Nocturna,
   the black cat, by night, and Pochoclo, the small white dog, by day.
   - One comes 12 to 30 seconds after the table opens, so every game has a visit, and again every
     4 to 7 minutes. Never both at once: when the time of day changes, one leaves and then the
     other comes. A surprise and a visit wait for each other.
-  - They stay under the scoreboard and reach at most a little past it, never the felt or the
-    prompt (`laneOf`). With less room they get smaller.
+  - They have the biggest free place at the window's left edge, and the lowest (`laneOf`): never
+    the board, a hand, a control or a word. In truco they reach at most a little past the
+    scoreboard. With less room they get smaller, and if a control appears where they are, they
+    move.
+  - What is drawn without being an image, a control or a text (a felt, a rack) says it is there
+    with `data-solid`. A 3D table gives them only the floor beside its dock.
   - They can be tapped, and nothing else on the floor can. A tap never takes the focus from the
     table's keys, and a tap or a visit never says anything about the game.
-  - What they bring (the game's matchbox, a toy, a fishbone, popcorn) stays on the floor until
-    the game ends.
+  - What they bring (the matchbox of the game being played, a toy, a fishbone, popcorn) stays on
+    the floor until the game ends.
   - With reduced motion they are there without walking. Under 1200×600 and on a phone there are
     none.
 - **Controls on the floor read on dark wood.** A control that sits off the felt uses

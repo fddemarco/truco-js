@@ -61,7 +61,8 @@ export class SolitarioSession {
   /** The states so far, the deal first; the last one is on screen. */
   private states = $state.raw<State[]>([]);
   private moves = $state.raw<Move[]>([]);
-  private seed = 0;
+  /** The deal on the table. */
+  seed = $state(0);
   private counted = false;
   /** Time played, in ms. */
   ms = $state(0);

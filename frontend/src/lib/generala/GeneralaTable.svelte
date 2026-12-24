@@ -4,6 +4,7 @@
   import Icon from "$lib/components/Icon.svelte";
   import ScreenButton from "$lib/components/ScreenButton.svelte";
   import { i18n, t, type MessageKey } from "$lib/i18n.svelte";
+  import MascotFloor from "$lib/mascots/MascotFloor.svelte";
   import type { Insets } from "$lib/stage/stage";
   import StageCanvas from "$lib/stage/StageCanvas.svelte";
   import { hasWebGL } from "$lib/stage/webgl";
@@ -213,6 +214,7 @@
 <svelte:window onkeydown={onKey} />
 
 <div class="table-panel stage fixed inset-0 z-30 text-amber-50 select-none">
+  <MascotFloor game="generala" gameId={view.id} over={view.finished} ceiling={dock} />
   <div class="board" class:flat>
     {#if flat}
       <FlatDice onready={(made) => (show = made)} {pick} pace={() => paceAt(view)} />

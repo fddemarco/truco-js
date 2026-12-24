@@ -2,6 +2,7 @@
   import { untrack } from "svelte";
   import ScreenButton from "$lib/components/ScreenButton.svelte";
   import { i18n, t } from "$lib/i18n.svelte";
+  import MascotFloor from "$lib/mascots/MascotFloor.svelte";
   import TableMenu from "$lib/table/TableMenu.svelte";
   import { off } from "$lib/view";
   import Board from "./Board.svelte";
@@ -263,6 +264,7 @@
 {/snippet}
 
 <div class="table-panel stage fixed inset-0 z-30 text-amber-50 select-none">
+  <MascotFloor game="damas" gameId={view.id} over={view.finished} />
   <header>
     <TableMenu home="/damas" guide={DAMAS_GUIDE} {rules} />
     <p class="chip" data-testid="quiet" {...off(!running || view.quiet_left > 10)}>
@@ -272,7 +274,7 @@
   </header>
   <div class="far">{@render plate(far, shared)}</div>
   <div class="room">
-    <div class="board" data-testid="board">
+    <div data-solid class="board" data-testid="board">
       <Board
         name={t("damas.board")}
         {pieces}

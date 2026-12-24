@@ -4,6 +4,7 @@
   import PlayingCard from "$lib/components/PlayingCard.svelte";
   import ScreenButton from "$lib/components/ScreenButton.svelte";
   import { i18n, t } from "$lib/i18n.svelte";
+  import MascotFloor from "$lib/mascots/MascotFloor.svelte";
   import TableMenu from "$lib/table/TableMenu.svelte";
   import { CHANCHO_GUIDE } from "./guide";
   import rulesEn from "./rules/en.md?raw";
@@ -101,6 +102,7 @@
 <div
   class="table-panel fixed inset-0 z-30 flex flex-col gap-2 overflow-hidden p-2 pt-[max(0.5rem,env(safe-area-inset-top))] text-amber-50 select-none"
 >
+  <MascotFloor game="chancho" gameId={view.id} over={view.finished} />
   <!-- the letters: everyone's way to CHANCHO -->
   <header class="flex items-start gap-2 text-xs">
     <TableMenu home="/chancho" guide={CHANCHO_GUIDE} {rules} />
@@ -168,6 +170,7 @@
 
   <!-- the felt: the hands going down, or the numbers in play -->
   <section
+    data-solid
     class="felt-inset relative flex min-h-0 flex-1 flex-col items-center justify-center gap-2 rounded-[2rem] p-3 {race
       ? 'race'
       : ''}"

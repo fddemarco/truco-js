@@ -5,6 +5,7 @@
   import PlayingCard from "$lib/components/PlayingCard.svelte";
   import ScreenButton from "$lib/components/ScreenButton.svelte";
   import { i18n, t } from "$lib/i18n.svelte";
+  import MascotFloor from "$lib/mascots/MascotFloor.svelte";
   import TableMenu from "$lib/table/TableMenu.svelte";
   import { off } from "$lib/view";
   import House from "./House.svelte";
@@ -188,6 +189,7 @@
   bind:this={root}
   class="table-panel fixed inset-0 z-30 flex flex-col gap-2 overflow-hidden p-2 pt-[max(0.5rem,env(safe-area-inset-top))] text-amber-50 select-none md:pt-4"
 >
+  <MascotFloor game="casita" gameId={view.id} over={view.finished} />
   <!-- the hands won, in a partida of more than one; on a phone it leaves the kit's ping its row -->
   <header class="flex items-start gap-2 text-sm max-md:min-h-[4.25rem]">
     <TableMenu home="/casita" guide={CASITA_GUIDE} {rules} />
@@ -246,6 +248,7 @@
 
   <!-- the table's cards -->
   <section
+    data-solid
     class="felt-inset mx-auto min-h-0 w-full max-w-4xl flex-1 rounded-[2rem] p-3"
     data-testid="mesa"
   >

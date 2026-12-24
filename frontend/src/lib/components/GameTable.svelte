@@ -215,8 +215,6 @@
   let eggOut = $state(false);
   let mascotOut = $state(false);
   let scoresEl = $state<HTMLElement>();
-  let feltEl = $state<HTMLElement>();
-  let promptEl = $state<HTMLElement>();
   let stacksHeight = $state(0);
   let mazoHeight = $state(0);
   const rem =
@@ -1207,7 +1205,7 @@
           <!-- the table: the felt under the players and their cards, as wide as they need
                (narrower with fewer players); the floor around it fills a wide window -->
           <div
-            bind:this={feltEl}
+            data-solid
             class="felt absolute -inset-y-3 inset-x-[calc(var(--side)-2rem)] rounded-[3rem]"
           ></div>
           <!-- the players across, at the far edge -->
@@ -1292,15 +1290,12 @@
 
       <!-- Nocturna by night, Pochoclo by day: on the floor under the scoreboard -->
       <MascotFloor
+        game="truco"
         gameId={view.id}
-        box="/hub/truco-small.webp"
         over={!!view.result}
-        {pace}
         wait={eggOut}
         bind:here={mascotOut}
-        score={scoresEl}
-        felt={feltEl}
-        under={promptEl}
+        beside={scoresEl}
       />
 
       <!-- between manos: the countdown to the deal -->
@@ -1390,9 +1385,7 @@
         </div>
 
         <!-- whose move it is ("your turn" needs no words: the hand is bright instead of dimmed) -->
-        <div bind:this={promptEl}>
-          {@render promptLine("py-2 text-sm font-semibold backdrop-blur")}
-        </div>
+        {@render promptLine("py-2 text-sm font-semibold backdrop-blur")}
       </aside>
 
       <!-- the viewer's hand, between their voice and señas on the left and the moves on the right -->

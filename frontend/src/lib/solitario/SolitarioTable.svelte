@@ -10,6 +10,7 @@
   import ScreenButton from "$lib/components/ScreenButton.svelte";
   import { i18n, t } from "$lib/i18n.svelte";
   import type { IconName } from "$lib/icons";
+  import MascotFloor from "$lib/mascots/MascotFloor.svelte";
   import { profile } from "$lib/profile.svelte";
   import { closeSheets, openSheet } from "$lib/setup/sheets";
   import TableMenu from "$lib/table/TableMenu.svelte";
@@ -251,6 +252,7 @@
   class="scene fixed inset-0 z-30 flex flex-col overflow-clip pt-[env(safe-area-inset-top)] text-amber-50 select-none"
   style="--pace: {pace}"
 >
+  <MascotFloor game="solitario" gameId={String(game.seed)} over={game.won} />
   <header class="grid grid-cols-[2.5rem_1fr_2.5rem] items-center px-2 py-1.5 text-sm">
     <TableMenu home="/solitario" guide={SOLITARIO_GUIDE} {rules} />
     <p class="text-center font-semibold tabular-nums" data-testid="status">
@@ -269,6 +271,7 @@
     bind:clientHeight={height}
   >
     <div
+      data-solid
       class="felt felt-inset absolute inset-y-0 left-1/2 -translate-x-1/2"
       class:rim={width >= 640}
       style="width: {layout.felt.width}px"

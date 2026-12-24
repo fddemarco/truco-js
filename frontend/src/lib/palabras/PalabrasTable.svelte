@@ -5,6 +5,7 @@
   import Icon from "$lib/components/Icon.svelte";
   import ScreenButton from "$lib/components/ScreenButton.svelte";
   import { i18n, t, type MessageKey } from "$lib/i18n.svelte";
+  import MascotFloor from "$lib/mascots/MascotFloor.svelte";
   import { profile } from "$lib/profile.svelte";
   import TableMenu from "$lib/table/TableMenu.svelte";
   import { PALABRAS_GUIDE } from "./guide";
@@ -289,6 +290,7 @@
   class="table-panel scene fixed inset-0 z-30 text-amber-50 select-none"
   style="--pace: {paceOf(profile.timing)}"
 >
+  <MascotFloor game="palabras" gameId={view.id} over={view.finished} />
   <header class="corner">
     <TableMenu home="/palabras" guide={PALABRAS_GUIDE} {rules} />
     <ScreenButton class="rounded-full bg-black/30 p-1.5 text-amber-50 hover:bg-black/45" />
@@ -314,7 +316,7 @@
   </ul>
 
   <section class="board-room">
-    <div class="board-fit">
+    <div data-solid class="board-fit">
       <Board
         rows={view.rows}
         {lengua}
