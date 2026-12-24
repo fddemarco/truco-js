@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Swap } from "./game";
 
-  // A row of cups in a lesson: where the ball starts (its cup lifted) and the swaps, one line
+  // A row of cups in how to play: where the ball starts (its cup lifted) and the swaps, one line
   // under the other, each an arrow between the two places that trade.
   let {
     cups,

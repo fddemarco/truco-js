@@ -10,7 +10,6 @@ import {
   answerOf,
   answersOf,
   newGame,
-  rateAfter,
   recordKey,
   roundOf,
   type Game,
@@ -89,7 +88,6 @@ describe("a round", () => {
     expect(of("reveal")[0]).toEqual(["reveal", [place], [place]]);
     expect([session.game.found, session.game.missed]).toEqual([1, 0]);
     expect(session.says[0]).toBe("bolita.found");
-    expect(session.rate).toBe(rateAfter("normal", 1));
     await session.shuffle();
     expect(of("present")[1][1]).toEqual([place]);
   });

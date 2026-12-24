@@ -7,7 +7,6 @@
   import { allowed, canDouble, CUPS, LENGTHS, SPEEDS, type Options, type Records } from "./game";
   import { recordKey } from "./game";
   import { SURPRISE_ICONS, SURPRISES } from "./party";
-  import SpeedCurve from "./SpeedCurve.svelte";
 
   // Setting up a cup game, as a floating menu over the home or the table: how many cups, how
   // fast, how long each shuffle is, whether two pairs swap at once and Modo Fiesta, with its record.
@@ -54,7 +53,6 @@
           onChange={(speed) => (chosen.speed = speed)}
         />
       </div>
-      <SpeedCurve speed={chosen.speed} />
       <p class="text-sm text-amber-100/80">{t("bolita.speedHint")}</p>
     </section>
     <section class="space-y-2">

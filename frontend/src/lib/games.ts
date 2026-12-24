@@ -26,6 +26,8 @@ export interface GameEntry {
   /** Still being built: the hub shows it shut, as coming soon. */
   soon?: boolean;
   players: readonly [min: number, max: number];
+  /** False for a game so simple that how to play says it all: its home has no Aprender. */
+  lessons?: false;
   /** The cards fanned on its tile, a hand that says what the game is about. */
   cards?: readonly (readonly [number, Suit])[];
   /** Images fanned there instead, for a game that isn't played with the Spanish deck. */

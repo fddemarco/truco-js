@@ -1,7 +1,7 @@
 <script lang="ts">
   import "@fontsource/ranchers/latin-400.css";
   import { APP_NAME } from "$lib/app";
-  import { GAMES, gamesIn, GROUPS, type Game } from "$lib/games";
+  import { gamesIn, GROUPS, type Game } from "$lib/games";
   import Matchbook from "$lib/hub/Matchbook.svelte";
   import Matchbox from "$lib/hub/Matchbox.svelte";
   import MatchLettering from "$lib/hub/MatchLettering.svelte";
@@ -54,7 +54,7 @@
       <span class="sr-only">{APP_NAME}</span>
       <MatchLettering text={APP_NAME} />
     </h1>
-    <p class="ink max-w-md text-base sm:text-lg">{t("hub.intro", { n: GAMES.length })}</p>
+    <p class="ink max-w-md text-base sm:text-lg">{t("hub.intro")}</p>
   </section>
 
   <div class="relative z-10 mt-6 empty:hidden"><InstallCard /></div>

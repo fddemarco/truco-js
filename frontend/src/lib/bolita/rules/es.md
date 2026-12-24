@@ -17,7 +17,7 @@ Un juego para una persona: seguir con la vista el vaso que esconde la bolita. Es
 ## B3. La velocidad
 
 1. Se elige al empezar: Tranquila, Normal, Rápida o Relámpago. Cada una tiene una velocidad de arranque y un tope.
-2. Durante la partida la velocidad sube con cada bolita que encontrás, en forma de S: al principio crece poco, después cada vez más, y se aplana al llegar al tope.
+2. Durante la partida la velocidad sube con cada bolita que encontrás, hasta el tope.
 3. Cada mezcla hace lo mismo en chico: arranca más lenta y llega a la velocidad de la ronda.
 4. Un cambio entre vasos alejados tarda más que uno entre vecinos.
 
@@ -44,7 +44,7 @@ Un juego para una persona: seguir con la vista el vaso que esconde la bolita. Es
 3. Las sorpresas:
    - **Más bolitas:** entran dos bolitas, o tres con seis vasos o más. Se eligen tantos vasos como bolitas; hasta elegir el último, tocar otra vez un vaso lo saca. Cada bolita encontrada suma uno, y si falta alguna es un solo error.
    - **Cambio de colores:** los vasos se pintan al empezar y dos veces más durante la mezcla, y cada uno queda siempre con otro color.
-   - **Cerveza:** se cae un chopp sobre el paño y los vasos patinan: el resto de la mezcla va un 25 % más rápido.
+   - **Cerveza:** se cae un chopp sobre el paño y los vasos patinan: el resto de la mezcla va más rápido.
    - **Patada:** un botín se lleva un vaso vacío y los demás se juntan. Con tres vasos llega después del último cambio.
    - **Otro vaso:** cae un vaso vacío en la fila. Con siete no hay lugar.
    - **Apagón:** se corta la luz hasta que termina la mezcla. Los vasos se siguen viendo, apenas.
