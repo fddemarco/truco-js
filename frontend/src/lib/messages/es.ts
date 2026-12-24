@@ -267,6 +267,9 @@ export const es = {
   "playlist.include": "{song}, en la playlist",
   "playlist.includeGame": "Todas las de {game}",
   "playlist.playSong": "Reproducir {song}",
+  "settings.cheers": "Palabras tras una gran jugada",
+  "settings.cheersHint":
+    "Cuando hacés una jugada excelente, una palabra como Fire o Inferno cae sobre la mesa y una voz la dice.",
   "bots.new": "Nuevo bot",
   "bots.cancel": "Cancelar",
   "bots.confirmDelete": "¿Borrar {name}?",
