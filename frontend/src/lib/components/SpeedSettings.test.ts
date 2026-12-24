@@ -7,8 +7,8 @@ import SpeedSettings from "./SpeedSettings.svelte";
 describe("SpeedSettings", () => {
   beforeEach(() => updateProfile({ timing: { ...DEFAULT_TIMING } }));
 
-  it("has a named section with its own slider for animations, cantos and señas", () => {
-    render(SpeedSettings);
+  it("has a named section with its own slider for each speed it is given", () => {
+    render(SpeedSettings, { of: ["animations", "cantoMs", "senaMs"] });
     for (const name of ["Animaciones", "Cantos", "Señas"]) {
       expect(screen.getByRole("region", { name })).toBeTruthy();
       expect(screen.getByRole("slider", { name })).toBeTruthy();
@@ -18,10 +18,9 @@ describe("SpeedSettings", () => {
     );
   });
 
-  it("moves each slider alone, and resets them all", async () => {
-    render(SpeedSettings);
-    const reset = screen.getByRole("button", { name: "Restablecer todo" }) as HTMLButtonElement;
-    expect(reset.disabled).toBe(true);
+  it("moves each slider alone, and shows only its own", async () => {
+    render(SpeedSettings, { of: ["cantoMs", "senaMs"] });
+    expect(screen.queryByRole("slider", { name: "Animaciones" })).toBeNull();
     await fireEvent.input(screen.getByRole("slider", { name: "Cantos" }), {
       target: { value: "1200" },
     });
@@ -31,8 +30,5 @@ describe("SpeedSettings", () => {
       target: { value: "300" },
     });
     expect(profile.timing).toEqual({ ...DEFAULT_TIMING, cantoMs: 1200, senaMs: 300 });
-    expect(reset.disabled).toBe(false);
-    await fireEvent.click(reset);
-    expect(profile.timing).toEqual(DEFAULT_TIMING);
   });
 });

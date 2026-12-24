@@ -12,7 +12,7 @@ paths:
 
 - **Day and night, and the card games' look** are two settings.
   Night (`frontend/src/lib/theme.svelte.ts`, `src/night.css`, `data-theme="night"` on `<html>`) follows the device until the player chooses, with a button in the homes' corner and the pages' bar.
-  The arcade look (`frontend/src/lib/look/`, `data-look="arcade"`, classic by default, Ajustes > Estilo or a card table's settings) dresses only the card games, all in `arcade.css`: no component knows about it, and it is the same by day and by night.
+  The arcade look (`frontend/src/lib/look/`, `data-look="arcade"`, classic by default, Ajustes > Aspecto, also over a card table) dresses only the card games, all in `arcade.css`: no component knows about it, and it is the same by day and by night.
   Rules in `docs/table-design.md`, Day and night and Looks.
 
 ## Frontend

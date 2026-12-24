@@ -53,7 +53,10 @@
   import HandKindIcon from "./HandKindIcon.svelte";
   import MyHand from "./MyHand.svelte";
   import GameOver from "./GameOver.svelte";
-  import GameSettings, { type GameSettingsTab } from "./GameSettings.svelte";
+  import HowToPlay from "./HowToPlay.svelte";
+  import PanelDialog from "./PanelDialog.svelte";
+  import SettingsDialog from "$lib/settings/SettingsDialog.svelte";
+  import type { SettingsTab } from "$lib/settings/settings";
   import Mazo from "./Mazo.svelte";
   import MoveLog from "./MoveLog.svelte";
   import PlayingCard from "./PlayingCard.svelte";
@@ -423,7 +426,8 @@
       ? (Object.fromEntries(SENAS.map((s) => [s, keyLabel(keys[s])])) as Record<Sena, string>)
       : {},
   );
-  let settingsTab = $state<GameSettingsTab | null>(null);
+  /** What is open over the table: how to play, or the settings at one of their tabs. */
+  let panel = $state<"howto" | SettingsTab | null>(null);
 
   const exit = tableExit();
   /** The game menu, in both layouts (the phone's has a few more rows; icons show on desktop). */
@@ -432,13 +436,13 @@
       {
         label: t("settings.howto"),
         icon: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
-        run: () => (settingsTab = "howto"),
+        run: () => (panel = "howto"),
       },
-      { label: t("settings.controls"), phoneOnly: true, run: () => (settingsTab = "keys") },
+      { label: t("settings.controls"), phoneOnly: true, run: () => (panel = "controls") },
       {
         label: t("nav.settings"),
         icon: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
-        run: () => (settingsTab = "sound"),
+        run: () => (panel = "sound"),
       },
       {
         label: t("game.debugReport"),
@@ -476,7 +480,7 @@
     );
   }
   function keydown(e: KeyboardEvent) {
-    if (typing(e.target) || e.ctrlKey || e.metaKey || e.altKey || settingsTab) return;
+    if (typing(e.target) || e.ctrlKey || e.metaKey || e.altKey || panel) return;
     // The phone's panels close with Escape too (a keyboard or a remote), before anything else.
     if (e.code === "Escape" && mobile && sheet) {
       sheet = null;
@@ -1448,8 +1452,12 @@
   {@render deskTable()}
 {/if}
 
-{#if settingsTab}
-  <GameSettings tab={settingsTab} onClose={() => (settingsTab = null)} />
+{#if panel === "howto"}
+  <PanelDialog title={t("settings.howto")} onClose={() => (panel = null)}>
+    <div class="min-h-0 overflow-y-auto p-4"><HowToPlay /></div>
+  </PanelDialog>
+{:else if panel}
+  <SettingsDialog game="truco" tab={panel} onClose={() => (panel = null)} />
 {/if}
 
 <style>
