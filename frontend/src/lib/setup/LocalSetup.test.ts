@@ -35,6 +35,7 @@ type Table = {
   };
   people: (string | null)[];
   bots: Record<number, string>;
+  team?: number[];
 };
 
 const open = (game = "truco") => render(LocalSetup, { game: setupOf(game) });
@@ -175,6 +176,26 @@ describe("partida local", () => {
     expect(table.people).toEqual(["Franco", null, null, "Ana"]);
     expect(table.bots[1]).toBe(other.dataset.value);
     expect(table.bots[2]).toBe(teamChampion(4));
+  });
+
+  it("plays a whole team, on tables with partners only", async () => {
+    const { unmount } = open();
+    await click("button", /Personalizar/);
+    expect(screen.queryByRole("switch", { name: "Jugar por todo el equipo" })).toBeNull(); // 1 v 1
+    await click("button", "Cerrar");
+    await click("radio", "3 v 3");
+    await click("button", /Personalizar/);
+    await click("switch", "Jugar por todo el equipo");
+    await click("button", "Cerrar");
+    expect(screen.getAllByRole("button", { name: /Jugás vos$/ })).toHaveLength(2);
+    const table = await started();
+    expect(table.team).toEqual([0, 2, 4]);
+    expect(table.people.map((p) => p !== null)).toEqual([true, false, true, false, true, false]);
+    expect(Object.keys(table.bots)).toEqual(["1", "3", "5"]);
+    unmount();
+    open(); // one against one there is no team to play
+    await click("radio", "1 v 1");
+    expect((await started()).team).toBeUndefined();
   });
 
   it("offers the champion's whispers only where it can give them", async () => {

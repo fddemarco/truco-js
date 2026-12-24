@@ -163,6 +163,29 @@ describe("GameTable", () => {
     expect(markers[0].getAttribute("alt")).toBe("Ancla");
   });
 
+  it.each(["desktop", "mobile"] as const)(
+    "goes round a whole team with the arrow beside the hand (%s)",
+    async (layout) => {
+      const onMate = vi.fn();
+      const mates = [0, 2, 4];
+      const { rerender } = setup(makeView(), { layout, mates, onMate });
+      const arrow = () => screen.getByTestId("next-mate");
+      expect(screen.getByTestId("my-hand").contains(arrow())).toBe(true);
+      expect(arrow().className).not.toContain("amber"); // my move: dim
+      await fireEvent.click(arrow());
+      expect(onMate).toHaveBeenLastCalledWith(2);
+      await rerender({ view: makeView({ me: 4 }), viewer: 4 }); // seat 0 has the move
+      expect(arrow().className).toContain("amber");
+      await fireEvent.click(arrow());
+      expect(onMate).toHaveBeenLastCalledWith(0);
+    },
+  );
+
+  it("has no arrow when partners play for themselves", () => {
+    setup(makeView());
+    expect(screen.queryByTestId("next-mate")).toBeNull();
+  });
+
   it("plays a card that is legal and disables the others", async () => {
     const { onAct } = setup(makeView());
     const ancho = screen.getByRole("button", { name: "1 de espadas" }) as HTMLButtonElement;

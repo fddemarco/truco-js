@@ -104,6 +104,8 @@ export interface SetupGame<O extends RoomOptions = RoomOptions> {
   bots(options: O): BotMenu;
   /** Several people can play on one device. */
   sharesDevice: boolean;
+  /** On this device: this player plays for their partners too. */
+  wholeTeam?(options: O): boolean;
   /** The request that creates the table on this device. */
   table(options: O, seats: NewSeat[]): { path: string; body: { seats: BotOrPerson[] } };
   /** Bring what the bot menu lists that isn't in the app; also after building a bot. */

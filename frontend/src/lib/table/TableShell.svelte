@@ -145,7 +145,7 @@
     <ExitDialog {kind} onConfirm={() => exit(kind)} onClose={() => (asking = null)} />
   {/if}
 
-  {#if game.local}
+  {#if game.local && !game.mates.length}
     <div class="mb-3 flex items-center gap-2 text-sm">
       <span class="font-semibold">{t("game.mySeats")}:</span>
       {#each game.mySeats as s (s)}

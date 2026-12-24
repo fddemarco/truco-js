@@ -12,6 +12,8 @@ interface StoredGame {
   host?: string;
   // Client-side bots this browser plays (it created the game): seat -> token + roster key.
   bots?: Record<number, { token: string; name: string }>;
+  // The seats one person plays at once, seeing the cards of all of them (a whole team).
+  team?: number[];
   // Assisted mode: the champion suggests this browser's moves, as the tutorial's coach (a
   // pop-up with the move) or in casual play's whispers (an aside). Older games stored `true`.
   assisted?: Assist | true;
@@ -73,6 +75,7 @@ export function takeSeat(gameId: string, seat: number | null, token: string): vo
     g.seats = seat === null ? {} : { [seat]: token };
     delete g.host;
     delete g.bots;
+    delete g.team;
     delete g.assisted;
     delete g.kept;
   });
@@ -96,6 +99,15 @@ export function saveHostedBots(
   bots: Record<number, { token: string; name: string }>,
 ): void {
   writeGame(gameId, (g) => (g.bots = bots));
+}
+
+/** The seats one person of this device plays at once (none: a seat each). */
+export function loadTeam(gameId: string): number[] {
+  return [...(readGame(GAME_PREFIX + gameId)?.team ?? [])];
+}
+
+export function saveTeam(gameId: string, seats: number[]): void {
+  writeGame(gameId, (g) => (g.team = seats));
 }
 
 /** How the champion helps at a table: the tutorial's coach or casual play's whispers. */

@@ -35,6 +35,8 @@ export interface TableView {
   me?: number | null;
   /** The newest step: what the client asks to replay from. */
   step: number;
+  /** The moves since the ones the client had, each with the table right after it. */
+  steps?: { index: number; view: object }[];
   /** Set once the game is over (it deals no more). */
   result?: unknown;
   /** The same, in the games that say it this way (not truco). */

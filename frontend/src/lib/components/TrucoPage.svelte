@@ -55,7 +55,9 @@
   {#snippet table(view)}
     <GameTable
       view={game.display ?? view}
-      viewer={game.seat ?? 0}
+      viewer={view.me ?? game.seat ?? 0}
+      mates={game.mates}
+      onMate={(s) => game.choose(s)}
       offset={game.offset}
       beat={game.beat}
       thinking={game.thinking}

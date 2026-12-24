@@ -61,7 +61,16 @@
   const tableBot = $derived(valid(chosen[menu.key]) ?? menu.champion);
   const botOf = (seat: Seat) => valid(seat.bot) ?? tableBot;
 
-  const seated = $derived(seats.slice(0, places));
+  // Playing a whole team: this player has their partners' places too, whoever was there.
+  const wholeTeam = $derived(!!game.wholeTeam?.(options));
+  const mine = (i: number) => wholeTeam && i > 0 && i % 2 === 0;
+  const seated = $derived(
+    seats
+      .slice(0, places)
+      .map((s, i): Seat =>
+        mine(i) ? { ...s, kind: "human", name: CHARACTER_NAMES[s.character] } : s,
+      ),
+  );
   const bots = $derived(seated.filter((s) => s.kind === "bot"));
   /** The bot every bot seat plays, "" while they differ. */
   const shared = $derived(
@@ -81,7 +90,7 @@
 
   // The place being changed, in the `seat` menu.
   let editing = $state(0);
-  const edited = $derived(seats[editing]);
+  const edited = $derived(seated[editing] ?? seats[editing]);
   function edit(i: number) {
     editing = i;
     openSheet("seat");
@@ -94,6 +103,7 @@
       ? CHARACTER_NAMES[s.character]
       : s.name.trim() || (i ? t("setup.person", { n: i + 1 }) : t("setup.you"));
   function hintOf(s: Seat, i: number): string {
+    if (mine(i)) return t("setup.yours");
     if (s.kind === "human") return i ? t("setup.sharesDevice") : t("setup.you");
     const card = menu.card(botOf(s));
     return [card?.name, places === 2 && card?.elo].filter(Boolean).join(" · ");
@@ -117,6 +127,7 @@
       bots: Object.fromEntries(
         body.seats.flatMap((s, i) => (s.client_bot ? [[i, s.client_bot]] : [])),
       ),
+      ...(wholeTeam && { team: seated.flatMap((_, i) => (i % 2 ? [] : [i])) }),
     });
     if ("error" in table) {
       error = table.error;
@@ -237,7 +248,7 @@
 {#if page.state.sheet === "seat"}
   <Sheet title={nameOf(edited, editing)} onClose={closeSheets}>
     <div class="space-y-4">
-      {#if editing > 0 && game.sharesDevice}
+      {#if editing > 0 && game.sharesDevice && !mine(editing)}
         <Segmented
           name="kind"
           label={t("setup.whoPlays")}
@@ -249,7 +260,9 @@
           onChange={(kind) => update({ kind })}
         />
       {/if}
-      {#if edited.kind === "human"}
+      {#if mine(editing)}
+        <p class="text-sm text-amber-100/75">{t("setup.yoursHint")}</p>
+      {:else if edited.kind === "human"}
         <label class="block">
           <span class="mb-1 block font-bold text-amber-50">{t("play.name")}</span>
           <input
