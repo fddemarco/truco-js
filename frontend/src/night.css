@@ -16,20 +16,21 @@
     url("/ui/pattern.webp") top / 88rem;
 }
 
-/* The reglamentos and the lessons' text (the typography plugin has its own colours). */
-:root[data-theme="night"] .theme-table .prose {
-  --tw-prose-body: #f6e6c0;
-  --tw-prose-headings: #fffbeb;
-  --tw-prose-lead: #f6e6c0;
-  --tw-prose-links: #fcd34d;
-  --tw-prose-bold: #fffbeb;
-  --tw-prose-counters: rgb(254 243 199 / 0.7);
-  --tw-prose-bullets: rgb(254 243 199 / 0.5);
-  --tw-prose-hr: rgb(253 230 138 / 0.2);
-  --tw-prose-quotes: #f6e6c0;
-  --tw-prose-quote-borders: rgb(253 230 138 / 0.3);
-  --tw-prose-captions: rgb(254 243 199 / 0.7);
-  --tw-prose-code: #fffbeb;
-  --tw-prose-th-borders: rgb(253 230 138 / 0.35);
-  --tw-prose-td-borders: rgb(253 230 138 / 0.18);
+/* The reglamentos and the lessons' text, by night and in any theme (the typography plugin has its own
+   colours). */
+:root:is([data-theme="night"], [data-dressed]) .theme-table .prose {
+  --tw-prose-body: color-mix(in srgb, var(--table-ink) 95%, transparent);
+  --tw-prose-headings: var(--table-bright);
+  --tw-prose-lead: color-mix(in srgb, var(--table-ink) 95%, transparent);
+  --tw-prose-links: var(--table-accent-lit);
+  --tw-prose-bold: var(--table-bright);
+  --tw-prose-counters: color-mix(in srgb, var(--table-ink) 70%, transparent);
+  --tw-prose-bullets: color-mix(in srgb, var(--table-ink) 50%, transparent);
+  --tw-prose-hr: color-mix(in srgb, var(--table-line) 20%, transparent);
+  --tw-prose-quotes: color-mix(in srgb, var(--table-ink) 95%, transparent);
+  --tw-prose-quote-borders: color-mix(in srgb, var(--table-line) 30%, transparent);
+  --tw-prose-captions: color-mix(in srgb, var(--table-ink) 70%, transparent);
+  --tw-prose-code: var(--table-bright);
+  --tw-prose-th-borders: color-mix(in srgb, var(--table-line) 35%, transparent);
+  --tw-prose-td-borders: color-mix(in srgb, var(--table-line) 18%, transparent);
 }

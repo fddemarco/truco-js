@@ -1,0 +1,238 @@
+/*
+ * The themes: each is only a set of values for the variables of table.css, and dresses every game
+ * the same way (docs/table-design.md, Looks). No rule here names a game or a component, and a
+ * theme has no rule of its own: themes.test.ts checks both, that none leaves a variable out, and
+ * that its writing reads. A new one: its block here, its name in LOOKS (profile.svelte.ts) and
+ * its texts (`look.<name>`).
+ *
+ * A theme is chosen by `data-look`, on <html> for a page and on a preview in the settings.
+ *
+ * Patterns are gradients at a fixed size, from a fixed corner, like every texture.
+ */
+
+/* Bodegón: a checked tablecloth, wine and brass. */
+[data-look="bodegon"] {
+  --table-ink: #fbeed8;
+  --table-bright: #fffaf0;
+  --table-line: #f3d9a4;
+  --table-accent-lit: #fcd770;
+  --table-accent: #f7bd3b;
+  --table-accent-deep: #e79a1c;
+  --table-on-accent: #3f1606;
+
+  --table-panel: #3f1814;
+  --table-panel-layers:
+    linear-gradient(rgb(66 22 18 / 0.7), rgb(38 12 10 / 0.84) 48rem),
+    url("/ui/wood-grain.webp") 0 0 / 56rem;
+  --table-panel-edge: rgb(24 5 7 / 0.9);
+  --table-inlay: rgb(222 176 92 / 0.5);
+  --table-well: #22080a;
+  --table-glass: #5a1f20;
+  --panel-solid: #3c1315;
+  --panel-dark: #2b0c0e;
+  --choice: #74292a;
+  --choice-lit: #8a3433;
+
+  --table-void: radial-gradient(
+    ellipse 75% 70% at 50% 42%,
+    transparent 30%,
+    rgb(10 2 3 / 0.9) 100%
+  );
+  --table-floor:
+    linear-gradient(rgb(38 14 8 / 0.62), rgb(38 14 8 / 0.62)),
+    url("/ui/wood-grain.webp") 0 0 / 34rem, #26120a;
+
+  --table-felt:
+    radial-gradient(ellipse at 50% 40%, transparent 30%, rgb(30 2 6 / 0.45)),
+    repeating-linear-gradient(90deg, rgb(255 238 216 / 0.09) 0 2rem, transparent 2rem 4rem),
+    repeating-linear-gradient(rgb(255 238 216 / 0.09) 0 2rem, transparent 2rem 4rem), #7b1f28;
+  --table-felt-lit: var(--table-felt);
+  --table-felt-shade: inset 0 0 0 0.15rem rgb(243 217 164 / 0.55), inset 0 0 24px rgb(20 0 4 / 0.5);
+  --table-rim: #4b2413;
+  --table-rim-lit: #a97b35;
+  --table-rim-edge: #220b06;
+
+  --table-plate: rgb(28 6 8 / 0.82);
+  --table-tool: rgb(62 18 20 / 0.94);
+  --table-tool-lit: rgb(104 36 36 / 0.95);
+}
+
+/* Cancha: mown grass with its chalk lines, and stands in white and light blue at night. */
+[data-look="cancha"] {
+  --table-ink: #e6f2fc;
+  --table-bright: #ffffff;
+  --table-line: #b9dffb;
+  --table-accent-lit: #ffdc73;
+  --table-accent: #ffc83d;
+  --table-accent-deep: #f0a818;
+  --table-on-accent: #352000;
+
+  --table-panel: #123350;
+  --table-panel-layers:
+    linear-gradient(rgb(9 28 46 / 0.15), rgb(6 18 31 / 0.7) 48rem),
+    repeating-linear-gradient(90deg, rgb(137 196 240 / 0.12) 0 4rem, transparent 4rem 8rem);
+  --table-panel-edge: rgb(4 14 25 / 0.9);
+  --table-inlay: rgb(169 212 245 / 0.5);
+  --table-well: #071827;
+  --table-glass: #174062;
+  --panel-solid: #0f2b44;
+  --panel-dark: #0a1f33;
+  --choice: #22587f;
+  --choice-lit: #2b6a97;
+
+  --table-void: radial-gradient(
+    ellipse 75% 70% at 50% 42%,
+    transparent 30%,
+    rgb(2 8 15 / 0.9) 100%
+  );
+  --table-floor:
+    repeating-linear-gradient(90deg, rgb(137 196 240 / 0.1) 0 4rem, transparent 4rem 8rem), #0e2840;
+
+  --table-felt:
+    radial-gradient(
+      circle at 50% 50%,
+      transparent 5.9rem,
+      rgb(255 255 255 / 0.2) 6rem 6.15rem,
+      transparent 6.25rem
+    ),
+    linear-gradient(
+      90deg,
+      transparent calc(50% - 0.08rem),
+      rgb(255 255 255 / 0.15) calc(50% - 0.07rem) calc(50% + 0.07rem),
+      transparent calc(50% + 0.08rem)
+    ),
+    radial-gradient(ellipse at 50% 40%, transparent 40%, rgb(2 26 8 / 0.4)),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.06) 0 5rem, transparent 5rem 10rem),
+    #20692b;
+  --table-felt-lit: var(--table-felt);
+  --table-felt-shade: inset 0 0 0 0.15rem rgb(255 255 255 / 0.55), inset 0 0 24px rgb(0 20 5 / 0.4);
+  --table-rim: #1b5726;
+  --table-rim-lit: #dcecf8;
+  --table-rim-edge: #08182a;
+
+  --table-plate: rgb(5 20 35 / 0.82);
+  --table-tool: rgb(14 42 67 / 0.94);
+  --table-tool-lit: rgb(30 78 116 / 0.95);
+}
+
+/* Pizarra: a school blackboard in its wooden frame, written in white and yellow chalk. */
+[data-look="pizarra"] {
+  --table-ink: #eef2e8;
+  --table-bright: #ffffff;
+  --table-line: #dbe5d2;
+  --table-accent-lit: #fbeea0;
+  --table-accent: #f5df6c;
+  --table-accent-deep: #e2c440;
+  --table-on-accent: #2b2504;
+
+  --table-panel: #2a3834;
+  --table-panel-layers:
+    radial-gradient(ellipse 22rem 9rem at 9rem 7rem, rgb(255 255 255 / 0.06), transparent),
+    radial-gradient(ellipse 26rem 8rem at 38rem 26rem, rgb(255 255 255 / 0.05), transparent),
+    linear-gradient(#2f3f3a, #222e2a 48rem);
+  --table-panel-edge: #7a5733;
+  --table-inlay: rgb(238 242 232 / 0.28);
+  --table-well: #151d1a;
+  --table-glass: #34453f;
+  --panel-solid: #26332f;
+  --panel-dark: #1b2522;
+  --choice: #40554d;
+  --choice-lit: #4d655c;
+
+  --table-void: radial-gradient(
+    ellipse 75% 70% at 50% 42%,
+    transparent 30%,
+    rgb(8 11 10 / 0.88) 100%
+  );
+  --table-floor:
+    linear-gradient(rgb(28 30 26 / 0.72), rgb(28 30 26 / 0.72)),
+    url("/ui/wood-grain.webp") 0 0 / 34rem, #23261f;
+
+  --table-felt:
+    radial-gradient(ellipse 24rem 7rem at 12rem 6rem, rgb(255 255 255 / 0.07), transparent),
+    radial-gradient(ellipse 30rem 9rem at 44rem 22rem, rgb(255 255 255 / 0.06), transparent),
+    radial-gradient(ellipse 18rem 5rem at 30rem 12rem, rgb(255 255 255 / 0.05), transparent),
+    linear-gradient(#304740, #263a34);
+  --table-felt-lit: var(--table-felt);
+  --table-felt-shade:
+    inset 0 0 0 0.4rem rgb(0 0 0 / 0.12), inset 0 0 0 0.5rem rgb(255 255 255 / 0.3),
+    inset 0 0 24px rgb(0 0 0 / 0.4);
+  --table-rim: #8a6238;
+  --table-rim-lit: #b98a55;
+  --table-rim-edge: #3f2b17;
+
+  --table-plate: rgb(15 21 19 / 0.82);
+  --table-tool: rgb(38 51 47 / 0.95);
+  --table-tool-lit: rgb(66 87 79 / 0.96);
+}
+
+/* Neón: a dark arcade hall, violet, with lit lines. */
+[data-look="neon"] {
+  --table-ink: #eee4ff;
+  --table-bright: #ffffff;
+  --table-line: #cdb0ff;
+  --table-accent-lit: #fbf77e;
+  --table-accent: #f4ec38;
+  --table-accent-deep: #d9cf14;
+  --table-on-accent: #211c00;
+
+  --table-panel: #1b0f3b;
+  --table-panel-layers: linear-gradient(#25144e, #150a30 48rem);
+  --table-panel-edge: #ff4fd8;
+  --table-inlay: rgb(64 224 255 / 0.4);
+  --table-well: #0c061f;
+  --table-glass: #2d1760;
+  --panel-solid: #1d1040;
+  --panel-dark: #130a2c;
+  --choice: #41238a;
+  --choice-lit: #5230a6;
+
+  --table-void: radial-gradient(
+    ellipse 75% 70% at 50% 42%,
+    transparent 30%,
+    rgb(4 1 12 / 0.9) 100%
+  );
+  --table-floor:
+    repeating-linear-gradient(90deg, rgb(255 79 216 / 0.16) 0 1px, transparent 1px 4rem),
+    repeating-linear-gradient(rgb(255 79 216 / 0.16) 0 1px, transparent 1px 4rem), #10082a;
+
+  --table-felt:
+    radial-gradient(ellipse at 50% 40%, rgb(126 70 255 / 0.28), transparent 70%),
+    repeating-linear-gradient(90deg, rgb(64 224 255 / 0.12) 0 1px, transparent 1px 3rem),
+    repeating-linear-gradient(rgb(64 224 255 / 0.12) 0 1px, transparent 1px 3rem), #170c38;
+  --table-felt-lit: var(--table-felt);
+  --table-felt-shade:
+    inset 0 0 0 0.12rem rgb(64 224 255 / 0.85), inset 0 0 1.6rem rgb(64 224 255 / 0.28);
+  --table-rim: #2a1560;
+  --table-rim-lit: #ff4fd8;
+  --table-rim-edge: #ff4fd8;
+
+  --table-plate: rgb(12 5 32 / 0.84);
+  --table-tool: rgb(35 18 77 / 0.94);
+  --table-tool-lit: rgb(68 38 140 / 0.95);
+}
+
+/*
+ * What every theme does with its variables beyond what the classic look does: `data-dressed` on
+ * <html>, on the games' pages while a theme is on (routes/+layout.svelte).
+ */
+:root[data-dressed] {
+  --color-amber-50: var(--table-bright);
+  --color-amber-100: var(--table-ink);
+  --color-amber-200: var(--table-line);
+  --color-amber-300: var(--table-accent-lit);
+  --color-amber-400: var(--table-accent);
+  --color-amber-500: var(--table-accent-deep);
+  --color-amber-950: var(--table-on-accent);
+}
+/* The page behind the homes, the lessons and the rules: the theme's floor. */
+:root[data-dressed] body {
+  background: var(--panel-dark);
+}
+:root[data-dressed] body::before {
+  background: var(--table-floor);
+}
+/* The same at any hour: day and night have nothing to change here. */
+:root[data-dressed] .theme-toggle {
+  display: none;
+}

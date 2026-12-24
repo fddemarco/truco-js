@@ -73,7 +73,7 @@
 
   {#if open}
     <div
-      class="absolute top-full left-1/2 z-40 mt-1 w-72 -translate-x-1/2 space-y-2 rounded-2xl border border-amber-100/20 bg-[var(--panel-dark,#1c1209)]/95 p-3 text-left text-amber-50 shadow-xl backdrop-blur"
+      class="absolute top-full left-1/2 z-40 mt-1 w-72 -translate-x-1/2 space-y-2 rounded-2xl border border-amber-100/20 bg-[var(--panel-dark)]/95 p-3 text-left text-amber-50 shadow-xl backdrop-blur"
       style="margin-left: {nudge}px"
       bind:offsetWidth={panelWidth}
       data-testid="party-panel"

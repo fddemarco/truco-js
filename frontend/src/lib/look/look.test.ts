@@ -1,7 +1,27 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { GAMES } from "$lib/games";
 import { parseProfile } from "$lib/profile.svelte";
-import { arcadeGame, CARD_GAMES, gameAt, nameTable } from "./look.svelte";
+import { arcadeGame, CARD_GAMES, gameAt, lookAt, nameTable } from "./look.svelte";
+
+describe("where a theme reaches", () => {
+  afterEach(() => nameTable(null));
+
+  it("dresses the pages of every game, its table too", () => {
+    for (const { id } of GAMES) expect(lookAt(`/${id}/local`, "neon"), id).toBe("neon");
+    nameTable("damas");
+    expect(lookAt("/play/abc", "neon")).toBe("neon");
+  });
+
+  it("leaves the hub and the settings alone", () => {
+    for (const path of ["/", "/settings", "/settings/look", "/lab"])
+      expect(lookAt(path, "neon"), path).toBe("classic");
+  });
+
+  it("is classic where the arcade look doesn't reach", () => {
+    expect(lookAt("/truco", "arcade")).toBe("arcade");
+    expect(lookAt("/domino", "arcade")).toBe("classic");
+  });
+});
 
 describe("where the arcade look reaches", () => {
   afterEach(() => nameTable(null));
@@ -34,7 +54,8 @@ describe("where the arcade look reaches", () => {
 
   it("is kept in the profile, classic unless it says otherwise", () => {
     expect(parseProfile(JSON.stringify({ look: "arcade" })).look).toBe("arcade");
-    expect(parseProfile(JSON.stringify({ look: "neon" })).look).toBe("classic");
+    expect(parseProfile(JSON.stringify({ look: "disco" })).look).toBe("classic");
+    expect(parseProfile(JSON.stringify({ look: "neon" })).look).toBe("neon");
     expect(parseProfile(null).look).toBe("classic");
   });
 });

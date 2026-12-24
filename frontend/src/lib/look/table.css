@@ -1,0 +1,61 @@
+/*
+ * What a table is made of, as variables: the shared classes (app.css), the table kit and every
+ * game's table take their floor, felt, panels, plates and ink from here, so a theme is only
+ * another set of values (themes.css). These are the classic ones: walnut, green felt and brass.
+ *
+ * A game's own things (cards, tiles, dice, a board, a rack) are not here: no theme changes them.
+ */
+:root,
+[data-look="classic"] {
+  /* Writing on the table, from the softest to the brightest, and thin lines. */
+  --table-ink: #fef3c7;
+  --table-bright: #fffbeb;
+  --table-line: #fde68a;
+  /* What can be done and what is on: a main button, the chosen one, the player in turn. */
+  --table-accent-lit: #fcd34d;
+  --table-accent: #fbbf24;
+  --table-accent-deep: #f59e0b;
+  --table-on-accent: #451a03;
+
+  /* Panels: menus, dialogs, setup, and the whole table of the games without a floor. */
+  --table-panel: #5e3a1c;
+  --table-panel-layers:
+    linear-gradient(rgb(255 230 180 / 0.07), rgb(20 10 4 / 0.38) 24rem, rgb(12 6 2 / 0.55) 48rem) 0
+      0 / 56rem 600rem,
+    url("/ui/wood-grain.webp") 0 0 / 56rem;
+  --table-panel-edge: rgb(28 14 5 / 0.9);
+  --table-inlay: rgb(214 170 90 / 0.35);
+  --table-well: #1e1108;
+  --table-glass: #4a2c17;
+  --panel-solid: #3a2413;
+  --panel-dark: #2a1a0e;
+  --choice: #5e3a1c;
+  --choice-lit: #6f4623;
+
+  /* The floor around a table, and the dark it fades into. */
+  --table-void: radial-gradient(
+    ellipse 75% 70% at 50% 42%,
+    transparent 30%,
+    rgb(6 3 1 / 0.92) 100%
+  );
+  --table-floor:
+    linear-gradient(rgb(18 9 3 / 0.5), rgb(18 9 3 / 0.5)),
+    url("/ui/wood-grain.webp") center / 34rem, #2a1d14;
+
+  /* The felt, truco's (under a stronger lamp), its shade and its rim. */
+  --table-felt:
+    radial-gradient(ellipse at 50% 40%, rgb(255 255 255 / 0.08), transparent 70%),
+    radial-gradient(ellipse at 50% 40%, #236b39, #12482a 80%);
+  --table-felt-lit:
+    radial-gradient(ellipse at 50% 45%, rgb(255 255 255 / 0.12), transparent 65%),
+    radial-gradient(ellipse at 50% 40%, #2f8a4a, #155d2c 75%);
+  --table-felt-shade: inset 0 0 24px rgb(0 0 0 / 0.5);
+  --table-rim: #5b3418;
+  --table-rim-lit: #7a4a22;
+  --table-rim-edge: #2a160a;
+
+  /* Plates over the table (a name, a score, a line of text) and its buttons. */
+  --table-plate: rgb(16 8 4 / 0.8);
+  --table-tool: rgb(42 24 11 / 0.92);
+  --table-tool-lit: rgb(84 50 24 / 0.95);
+}

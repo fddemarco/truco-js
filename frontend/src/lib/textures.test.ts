@@ -24,10 +24,17 @@ test("every background image exists", () => {
 });
 
 test("the wood keeps its size when a panel grows", () => {
-  const css = readFileSync("src/app.css", "utf8");
-  const wood = /url\("\/ui\/wood-grain\.webp"\)([^,;]*)/.exec(css);
-  expect(wood?.[1]).toMatch(/\d+rem/);
-  expect(wood?.[1]).not.toMatch(/cover|contain|%/);
+  // Each look's panels (lib/look): classic's, then the themes'.
+  const panels = ["table", "themes"].flatMap((name) =>
+    [
+      ...readFileSync(`src/lib/look/${name}.css`, "utf8").matchAll(
+        /--table-panel-layers:([^;]*);/g,
+      ),
+    ].map((m) => m[1]),
+  );
+  expect(panels.length).toBeGreaterThan(1);
+  expect(panels[0]).toMatch(/wood-grain\.webp"\)[^,]*\d+rem/);
+  for (const layers of panels) expect(layers).not.toMatch(/cover|contain|%/);
 });
 
 test("what is behind the page stays put when the window gets taller", () => {
@@ -38,5 +45,8 @@ test("what is behind the page stays put when the window gets taller", () => {
     ),
   );
   expect(layers.length).toBeGreaterThanOrEqual(8);
+  // A theme's page is on its floor.
+  const themes = readFileSync("src/lib/look/themes.css", "utf8");
+  layers.push(...[...themes.matchAll(/--table-floor:([^;]*);/g)].map((m) => m[1]));
   for (const layer of layers) expect(layer).not.toMatch(/cover|contain|center|fixed|%|d?vh/);
 });

@@ -584,11 +584,11 @@
     min-height: 0;
     overflow-y: auto;
     font-size: 0.8rem;
-    color: rgb(254 243 199 / 0.65);
+    color: color-mix(in srgb, var(--table-ink) 65%, transparent);
   }
   .plays li {
     padding: 0.2rem 0;
-    border-bottom: 1px solid rgb(254 243 199 / 0.08);
+    border-bottom: 1px solid color-mix(in srgb, var(--table-ink) 8%, transparent);
   }
   .plays li:first-child {
     color: #fffbeb;
@@ -658,7 +658,7 @@
   }
   .act.quiet {
     background: rgb(0 0 0 / 0.35);
-    box-shadow: inset 0 0 0 1px rgb(254 243 199 / 0.2);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--table-ink) 20%, transparent);
   }
   .act.main {
     flex-grow: 1.7;

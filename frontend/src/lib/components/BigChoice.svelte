@@ -19,7 +19,7 @@
     `flex w-full items-center gap-4 rounded-2xl px-6 py-4 shadow-lg transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 disabled:opacity-60 ${
       main
         ? "bg-amber-400 text-amber-950 hover:bg-amber-300"
-        : "bg-[var(--choice,#5e3a1c)] text-amber-50 hover:bg-[var(--choice-lit,#6f4623)]"
+        : "bg-[var(--choice)] text-amber-50 hover:bg-[var(--choice-lit)]"
     }`,
   );
 </script>

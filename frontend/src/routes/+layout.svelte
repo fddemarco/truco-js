@@ -17,7 +17,7 @@
   import { theme, watchTheme } from "$lib/theme.svelte";
   import { off } from "$lib/view";
   import { floorAt } from "$lib/hub/floor";
-  import { arcadeGame, gameAt, nameTable } from "$lib/look/look.svelte";
+  import { arcadeGame, gameAt, lookAt, nameTable } from "$lib/look/look.svelte";
   import Paint from "$lib/look/Paint.svelte";
   import "../app.css";
 
@@ -40,14 +40,19 @@
     document.documentElement.lang = i18n.locale;
   });
 
-  // The card games' look ($lib/look): the page carries it, and arcade.css does the rest.
+  // The games' look ($lib/look): the page carries it, and the stylesheets there do the rest.
+  const look = $derived(lookAt(page.url.pathname));
   const arcade = $derived(arcadeGame(page.url.pathname));
-  // By night, and in the arcade look at any hour, the inner pages (settings, lessons, rules)
+  // By night, and in any look but the classic one at any hour, the inner pages (settings, lessons, rules)
   // take the table's dark palette. The homes have their own night, and a table is always dark.
-  const dark = $derived((theme.night || arcade) && !home && !atTable ? "theme-table" : "");
+  const dark = $derived(
+    (theme.night || look !== "classic") && !home && !atTable ? "theme-table" : "",
+  );
   $effect.pre(() => {
-    document.documentElement.dataset.look = arcade ? "arcade" : "classic";
-    document.documentElement.dataset.floor = arcade ? "paper" : floorAt(page.url.pathname);
+    const root = document.documentElement;
+    root.dataset.look = look;
+    root.toggleAttribute("data-dressed", look !== "classic" && look !== "arcade");
+    root.dataset.floor = look === "classic" ? floorAt(page.url.pathname) : "paper";
   });
   // A table's address doesn't say its game: until its page does, it is the one it came from.
   $effect.pre(() => {

@@ -26,7 +26,7 @@ In `frontend/src/lib/<id>/`, beside the game's own table, session, course and ru
 - **`messages.ts`**: every text that is only this game's, `hub.<id>` included, in Spanish and English (`gameMessages`, and the `GameMessages` interface that makes them known to `t`).
 - **`label.ts`**: `export default` the drawing printed on its matchbox, made with `lib/hub/press.ts`. Once it has a painted picture, **`painted.json`** says its shape and size.
 - **`setup.ts`**: `export default` its `SetupGame`.
-- **`table.ts`**: `export { default }` from the component that is its table at `/play/<id>`. It takes `gameId`, `game` and `onRoom`. In its scene it has a `<MascotFloor>` for the mascots' visits, with `data-solid` on its felt or board (a 3D table gives it `ceiling={dock}` instead): `.claude/rules/mascots.md`.
+- **`table.ts`**: `export { default }` from the component that is its table at `/play/<id>`. It takes `gameId`, `game` and `onRoom`. Its floor, felt, panels and plates are the shared classes and the variables of `lib/look/table.css`, so every theme dresses it too (`docs/table-design.md`, Looks). In its scene it has a `<MascotFloor>` for the mascots' visits, with `data-solid` on its felt or board (a 3D table gives it `ceiling={dock}` instead): `.claude/rules/mascots.md`.
 - **`guide.ts`**: `export default` its how to play.
 - **`sample.ts`**: what a new table is by default, for the tests of every game.
 - **`music.ts`**: `export default` the paths of its songs, three at least, in `static/audio/<id>/`. Their scores go in `frontend/scripts/music/scores/<id>.ts` and `pnpm music <id>` records them (`.claude/rules/music.md`). It can come later: without it, the music that was playing goes on.
