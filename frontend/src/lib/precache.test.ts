@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { AT_ONCE, cacheKey, fill, isHashedEngine, type Files } from "./precache";
+import { AT_ONCE, cacheKey, fill, isHashedEngine, onDemand, type Files } from "./precache";
 
 function files(start: Record<string, string> = {}) {
   const held = new Map(Object.entries(start));
@@ -85,4 +85,14 @@ it("keys a file by its path, without the art's version", () => {
 it("knows the engine's files by the folder that names their contents", () => {
   expect(isHashedEngine("/pyodide/bc80da909cc9/snapshot.bin")).toBe(true);
   expect(isHashedEngine("/pyodide/engine.json")).toBe(false);
+});
+
+describe("what is left out of the copy", () => {
+  it("leaves out what only the camera and the voice need", () => {
+    const assets = "/_app/immutable/assets";
+    expect(onDemand(`${assets}/vision_wasm_internal.D72jwFTx.js`)).toBe(true);
+    expect(onDemand(`${assets}/vosk.Ab12_-cd.js`)).toBe(true);
+    expect(onDemand("/_app/immutable/chunks/CJ4Zf1aC.js")).toBe(false);
+    expect(onDemand("/pyodide/f3001cff4a4e/pyodide.asm.wasm")).toBe(false);
+  });
 });

@@ -42,6 +42,12 @@ async function copyOf(url: string, old: Files[]): Promise<Response | undefined> 
 /** Pyodide's folders are named by a hash of what is in them (scripts/pyodide.mjs). */
 export const isHashedEngine = (url: string) => /^\/pyodide\/[^/]+\//.test(url);
 
+/**
+ * Heavy files that only what a player turns on needs: the camera's face reader (two builds of
+ * 15 MB) and the voice cantos' recognizer (5.8 MB).
+ */
+export const onDemand = (url: string) => /\/(vision_wasm_|vosk\.)[^/]*$/.test(url);
+
 /** Rejects if a file can't be fetched: the version isn't complete, so it must not take over. */
 export async function fill({ cache, old, urls, optional, immutable, fetch }: Fill) {
   for (const url of optional) {

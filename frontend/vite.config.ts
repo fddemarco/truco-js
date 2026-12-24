@@ -26,6 +26,9 @@ export default defineConfig(({ mode }) => ({
   plugins: [tailwindcss(), sveltekit(), svelteTesting()],
   // The camera's face worker is a module worker (MediaPipe's ES module loader).
   worker: { format: "es" },
+  // Vite warns past 500 kB. The two chunks above that load on demand, never with a page: the
+  // truco bots' tables (about 800 kB) and three.js at the 3D tables (about 600 kB).
+  build: { chunkSizeWarningLimit: 900 },
   server: {
     // The offline table's worker bundles the backend's game code (src/lib/local/worker.ts).
     fs: { allow: [searchForWorkspaceRoot(process.cwd()), "../backend/app", "../backend/browser"] },

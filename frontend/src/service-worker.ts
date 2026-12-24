@@ -9,7 +9,7 @@
  * - Installing caches the build, the cards, avatars, UI art and Pyodide (one cache per
  *   deploy; older ones are dropped when the new worker takes over), a few files at a time and
  *   copying what hasn't changed from the last deploy's: someone may be playing meanwhile
- *   (src/lib/precache.ts). What only the opt-in camera needs is cached once used.
+ *   (src/lib/precache.ts). What only the opt-in camera and voice need is cached once used.
  * - Pages: the network first (a new deploy shows at once), the cached app shell when there
  *   is none or it hangs.
  * - Our own files: the cache first; sound and anything else is cached the first time it is
@@ -25,7 +25,7 @@
  * - In development (`pnpm dev`) it caches nothing.
  */
 import { build, files, version } from "$service-worker";
-import { cacheKey, fill, isHashedEngine } from "$lib/precache";
+import { cacheKey, fill, isHashedEngine, onDemand } from "$lib/precache";
 
 const sw = self as unknown as ServiceWorkerGlobalScope;
 const CACHE = `truco-${version}`;
@@ -33,8 +33,6 @@ const API_CACHE = "truco-api";
 const SHELL = "/";
 const PAGE_TIMEOUT_MS = 4000;
 
-/** The camera's face reader (two builds of 15 MB): off unless the player turns it on. */
-const onDemand = (file: string) => file.includes("/vision_wasm_");
 const PRECACHE = [
   SHELL,
   // First, the engine of offline games: the heaviest thing a player waits for.
