@@ -21,6 +21,7 @@ paths:
   `tools/scores/measure.py` writes it from `tools/scores/<game>.py`, which works out the same points as the game's `cheers.ts`: change both together and measure again (`cd backend && uv run python ../tools/scores/measure.py <game>`).
 - Only plays of this device's seats and their partners count, never a rival's or, for who only watches, anyone's.
   After a word, only a higher level gets another for 45 s (`REST_MS`).
+- The player switches them off in the settings (`profile.cheers`, on by default; `lib/components/CheersSettings.svelte`): no word, no voice, and nothing is fetched.
 - `CheerLayer.svelte` watches the beats; `cheer.svelte.ts` holds the word on screen and its rest; `CheerBurst.svelte` draws it (`burst.ts`: its drawing and what flies out).
   It takes no clicks, is hidden from screen readers, follows the animations' speed down to a time that can be read, and only fades with reduced motion.
 - **Each word is an SVG in parts,** `static/cheers/<word>.svg`, traced from a painted sticker in the style of the hub's matchbox labels (`docs/art-prompts.md` Part 6).

@@ -244,6 +244,9 @@ export const en: Record<SharedKey, string> = {
   "settings.music": "Music",
   "settings.sfx": "Sound effects",
   "settings.mute": "Mute everything",
+  "settings.cheers": "Words after a great play",
+  "settings.cheersHint":
+    "When you make an excellent play, a word like Fire or Inferno lands on the table and a voice says it.",
   "bots.new": "New bot",
   "bots.cancel": "Cancel",
   "bots.confirmDelete": "Delete {name}?",
