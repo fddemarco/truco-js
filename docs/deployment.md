@@ -213,10 +213,12 @@ To check them, play an online game and open Firewall → Traffic filtered by the
 - **Connection errors under load:** check that `DATABASE_URL` is the pooled (`-pooler`) one.
 - **A production build fails in `vercel-build.sh`:** a migration failed, and the build log has its error. Nothing went live. Fix the migration, merge it and tag a new version. "DATABASE_URL is not set" means the variable is missing for Production.
 - **A tag didn't deploy:** open its run of the **Release** workflow in GitHub's Actions tab.
+  - There is no run: the tag starts with a capital `V` (phones write it), and only a lowercase `v` counts. Tag again with a new version.
   - "is not on main", or a rejected push that isn't a fast-forward: tag a commit of `main` newer than what is live.
   - "Required status check ... is expected" or "is failing": the commit's checks haven't passed. Wait for them, or re-run them if they were cancelled, then re-run the failed job.
   - "refusing to allow a GitHub App to create or update workflow": GitHub can stop a workflow's token from moving a branch over commits that change `.github/workflows/`. Move it yourself: `git push origin 'v1.4.0^{commit}:refs/heads/production'`.
   - The run passed, but Vercel made a preview: the production branch in Vercel isn't `production` (section 6).
 - **`db.schema_behind` in the logs:** the deployment's code expects a newer schema than the database has. That's expected on a preview of a branch with a new migration. On production, run `DATABASE_URL=<URL> make migrate`.
+- **An installed app keeps its old icon:** Chrome on Android offers a new one under its three-dot menu (**Review app update**) after the app is opened with the new version live. It notices only when the icon's address changes, which `pnpm gen-cards` takes care of. If it isn't there, or on an iPhone, remove the app and add it to the home screen again.
 - **A preview shows the Vercel login:** that's expected (section 3). Log in with an account that has access to the project. If the production domain shows it, Deployment Protection is on All Deployments: set it back to Standard Protection.
 - **A deploy fails on Python dependencies:** `backend/uv.lock` is out of date with `pyproject.toml`. Run `cd backend && uv lock` and commit it.

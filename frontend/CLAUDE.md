@@ -60,7 +60,7 @@ static/
   cards/                 <n>-<suit>.webp (1–12 × 4 suits), comodin-1/2.webp, dorso.webp
   avatars/<character>/<variant>.webp   base + one per seña (9, see avatar.ts VARIANTS) + portrait.webp for avatar selection
   suits/<suit>.svg, ui/fosforo.svg, ui/bot.svg, ui/wood-grain.webp (the walnut grain of .table-panel and the table's floor, a seamless tile painted by `pnpm gen-cards`), ui/smoke.webp (the mask of CardSmoke's smoke); textures are static images at a fixed size, see ../docs/table-design.md), favicon.svg, ignitro.svg (the app's logo)
-  manifest.webmanifest   the app is installable (Add to Home screen): opens `display: fullscreen` from its icon (standalone on iPhones), icons/icon-*.png (plain and maskable) and apple-touch-icon.png, linked with the iOS tags in app.html
+  manifest.webmanifest   the app is installable (Add to Home screen): opens `display: fullscreen` from its icon (standalone on iPhones), icons/icon-*.png (plain and maskable; the hash in their names is what tells an installed app that its icon changed, and `pnpm gen-cards` writes it here) and apple-touch-icon.png, linked with the iOS tags in app.html
   ui/pattern.webp, audio/*.ogg   page background and sound (`pnpm import-art`; prompts in docs/art-prompts.md parts 3–4)
 ```
 

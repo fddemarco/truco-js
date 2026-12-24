@@ -10,10 +10,11 @@
 // static/ui/arcade-back-*.svg        the decks' backs in the arcade look (src/lib/look)
 // static/ui/wood-grain.webp          the walnut grain of .table-panel and the table's floor
 // static/ui/smoke.webp               the smoke around a card a power touched (Modo Fiesta)
-// static/icons/icon-*.png, static/apple-touch-icon.png   the installed app's icons
-//                                    (static/manifest.webmanifest lists them)
+// static/icons/icon-*.png, static/apple-touch-icon.png   the installed app's icons, and their
+//                                    paths in static/manifest.webmanifest
 
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
@@ -462,19 +463,36 @@ write("ui/arcade-back-blue.svg", arcadeBack({ field: "#2456a6", line: "#173a78",
 write("favicon.svg", appIcon());
 write(APP_LOGO.slice(1), appLogo());
 
-async function png(path, content, size) {
-  const full = join(STATIC, path);
-  mkdirSync(dirname(full), { recursive: true });
-  await sharp(Buffer.from(content), { density: (72 * size) / 100 })
+const png = (content, size) =>
+  sharp(Buffer.from(content), { density: (72 * size) / 100 })
     .resize(size, size)
     .png({ compressionLevel: 9 })
-    .toFile(full);
-}
-await png("icons/icon-192.png", appIcon(), 192);
-await png("icons/icon-512.png", appIcon(), 512);
-await png("icons/icon-maskable-192.png", appIcon({ square: true, safe: true }), 192);
-await png("icons/icon-maskable-512.png", appIcon({ square: true, safe: true }), 512);
-await png("apple-touch-icon.png", appIcon({ square: true }), 180);
+    .toBuffer();
+write("apple-touch-icon.png", await png(appIcon({ square: true }), 180));
+
+// Chrome only gives an installed app a new icon when its address changes, so the name of each
+// one has the hash of what is in it, and the manifest follows.
+const MANIFEST = "manifest.webmanifest";
+let manifest = readFileSync(join(STATIC, MANIFEST), "utf8");
+const icons = [];
+for (const [kind, drawing] of [
+  ["icon", appIcon()],
+  ["icon-maskable", appIcon({ square: true, safe: true })],
+])
+  for (const size of [192, 512]) {
+    const image = await png(drawing, size);
+    const hash = createHash("sha256").update(image).digest("hex").slice(0, 8);
+    const name = `${kind}-${size}.${hash}.png`;
+    write(`icons/${name}`, image);
+    manifest = manifest.replace(
+      new RegExp(`/icons/${kind}-${size}(\\.\\w+)?\\.png`),
+      `/icons/${name}`,
+    );
+    icons.push(name);
+  }
+for (const old of readdirSync(join(STATIC, "icons")))
+  if (!icons.includes(old)) rmSync(join(STATIC, "icons", old));
+write(MANIFEST, manifest);
 
 await sharp(wood(), { raw: { width: WOOD, height: WOOD, channels: 3 } })
   .webp({ quality: 75 })

@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { APP_LOGO, APP_NAME } from "./app";
 
@@ -19,5 +20,17 @@ describe("the app's name", () => {
   it("keeps the installed app's id, or phones would take it for another app", () => {
     const manifest = JSON.parse(readFileSync("static/manifest.webmanifest", "utf8"));
     expect(manifest.id).toBe("/");
+  });
+
+  it("gives a new icon a new address, or Chrome would keep the old one on installed apps", () => {
+    const manifest = JSON.parse(readFileSync("static/manifest.webmanifest", "utf8"));
+    const listed = manifest.icons.map((icon: { src: string }) => icon.src);
+    expect(listed.map((src: string) => src.replace("/icons/", "")).sort()).toEqual(
+      readdirSync("static/icons").sort(),
+    );
+    for (const src of listed) {
+      const image = readFileSync(`static${src}`);
+      expect(src).toContain(`.${createHash("sha256").update(image).digest("hex").slice(0, 8)}.png`);
+    }
   });
 });
