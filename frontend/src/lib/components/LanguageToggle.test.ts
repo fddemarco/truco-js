@@ -14,8 +14,8 @@ describe("LanguageToggle", () => {
 
   it("lights the current language and switches to the other, remembering it", async () => {
     render(LanguageToggle);
-    const es = screen.getByRole("button", { name: "Español" });
-    const en = screen.getByRole("button", { name: "English" });
+    const es = screen.getByRole("button", { name: "ES, Español" });
+    const en = screen.getByRole("button", { name: "EN, English" });
     expect(es.getAttribute("aria-pressed")).toBe("true");
     expect(en.getAttribute("aria-pressed")).toBe("false");
     await fireEvent.click(en);

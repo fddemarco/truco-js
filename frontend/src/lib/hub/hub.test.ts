@@ -1,8 +1,10 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { render } from "@testing-library/svelte";
 import { describe, expect, it } from "vitest";
 import { APP_NAME } from "$lib/app";
-import { GAMES } from "$lib/games";
+import { GAMES, gamesIn, GROUPS } from "$lib/games";
 import { LABELS } from "./labels";
+import Matchbook from "./Matchbook.svelte";
 import { canSpell, spell } from "./matches";
 import { PAINTED } from "./painted";
 
@@ -44,8 +46,17 @@ describe("the matchboxes' labels", () => {
 });
 
 describe("the painted matchbooks", () => {
-  it.each(Object.keys(PAINTED))("%s has its two sizes in static/hub", (id) => {
-    for (const file of [id, `${id}-small`]) {
+  it("app.html asks early for the same picture the hub draws first", () => {
+    const [first] = gamesIn(GROUPS[0].id);
+    const { container } = render(Matchbook, { game: first });
+    const img = container.querySelector("img")!;
+    const html = readFileSync("src/app.html", "utf8");
+    expect(html).toContain(`"${img.getAttribute("srcset")}"`);
+    expect(html).toContain(`"${img.getAttribute("sizes")}"`);
+  });
+
+  it.each(Object.keys(PAINTED))("%s has its three sizes in static/hub", (id) => {
+    for (const file of [id, `${id}-small`, `${id}-tiny`]) {
       expect(existsSync(`static/hub/${file}.webp`)).toBe(true);
     }
   });

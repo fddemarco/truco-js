@@ -47,8 +47,8 @@
       <img
         class="label"
         src="/hub/{game.id}.webp"
-        srcset="/hub/{game.id}-small.webp 480w, /hub/{game.id}.webp {painted.width}w"
-        sizes="(min-width: 640px) 17rem, 45vw"
+        srcset="/hub/{game.id}-tiny.webp 320w, /hub/{game.id}-small.webp 480w, /hub/{game.id}.webp {painted.width}w"
+        sizes="(min-width: 640px) 17rem, 42vw"
         width={painted.width}
         height={painted.height}
         alt=""
