@@ -8,6 +8,7 @@ export default {
   order: 6,
   hint: "hub.casita",
   players: [2, 4],
+  inApp: "soon",
   cards: [
     [12, "oro"],
     [12, "copa"],

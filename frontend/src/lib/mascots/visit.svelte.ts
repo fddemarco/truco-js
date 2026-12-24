@@ -1,10 +1,12 @@
-import { hurried, tapped, type Mascot, type Step } from "./visits";
+import { hurried, type Pet, type Step } from "./visits";
 
 interface Stage {
   /** A step starts: shows it, and says how long it lasts, in ms. */
   begin(step: Step): number;
   /** The last one is over. */
   end(): void;
+  /** What a tap changes (visits.ts); null: nothing. */
+  tapped(who: Pet, now: Step, rest: Step[], taps: number): Step[] | null;
 }
 
 /** One mascot's visit: plays its steps one after the other, and changes them when it is tapped. */
@@ -15,7 +17,7 @@ export class Visit {
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(
-    readonly who: Mascot,
+    readonly who: Pet,
     first: Step,
     private readonly stage: Stage,
   ) {
@@ -32,7 +34,7 @@ export class Visit {
   }
 
   tap(): void {
-    const next = tapped(this.who, this.now, this.rest, this.taps);
+    const next = this.stage.tapped(this.who, this.now, this.rest, this.taps);
     if (!next) return;
     if (this.now.mood !== "eat") this.taps++;
     this.play(next);

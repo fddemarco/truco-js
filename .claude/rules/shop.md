@@ -1,0 +1,30 @@
+---
+paths:
+  - "frontend/src/lib/shop/**"
+  - "frontend/src/lib/flags.ts"
+  - "frontend/src/lib/*/payout.ts"
+  - "frontend/src/routes/dev/**"
+  - "frontend/android/**"
+  - "frontend/scripts/build-app.mjs"
+---
+
+# The app for phones, its flags and its shop
+
+How to build, try and publish it is in `docs/android.md`.
+Why it is like this is in the four ADRs of 2026-12-24 (`grep -l "shop\|flags" docs/adr/*`).
+
+- `lib/flags.ts`: a flag for each feature, with what the site's visitors and the app's players have.
+  A developer build (the site, `pnpm dev`) can change them at `/dev`; the user build can't.
+  Ask for a flag (`flags.shop`), not for `IN_APP`, which is only for what being inside a native app changes (the back button, the music in the background, Google Play).
+- `shop/items/*.ts`: what is sold, a file per thing; nothing lists them.
+  An `id` or a `product` never changes and is never used again: they are in players' purses.
+  A price of 0 is what everyone has, and each place (`placeOf`) with something to buy needs exactly one, to go back to.
+- `shop/purse.svelte.ts`: the fósforos, what was bought and what is in use. `usedBack`, `usedPet` and `usedCoat` say what to draw, and are null with the shop's flag off.
+- `shop/payout.ts` and each `<game>/payout.ts`: what a finished game pays. `TableShell` calls `payFor` for every game; `Earned.svelte` says it at the end.
+- `shop/till.svelte.ts`: buying with money, through a `Cashier`: `google.ts` in the user build of the app, `pretend.ts` everywhere else.
+  A question that fails never takes anything from the player.
+- A card back is an SVG drawn by `scripts/generate-cards.mjs` (`SHOP_BACKS`), 400 × 600 with the deck's margin, and the same both ways up.
+- A coat is a set of colours and a hat (`lib/mascots/coats.ts`), over the pet's own drawing.
+- A new pet: its name in `Pet` and its steps in `AT_HOME` (`lib/mascots/visits.ts`), and its drawing, as `carpincho.ts`.
+- A premium character is not there yet: it needs its art, and the backend's list of characters.
+- `android/`: Capacitor's project. `res/mipmap-*` are drawn by `pnpm gen-cards`. Never put a signing key in the repository.

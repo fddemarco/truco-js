@@ -1,9 +1,11 @@
 <script lang="ts" generics="V extends TableView, B extends Beat<V>">
-  import type { Snippet } from "svelte";
+  import { untrack, type Snippet } from "svelte";
   import { page } from "$app/state";
   import CheerLayer from "$lib/cheers/CheerLayer.svelte";
   import type { GameCheers } from "$lib/cheers/grade";
   import { t } from "$lib/i18n.svelte";
+  import { flags } from "$lib/flags";
+  import { payFor } from "$lib/shop/payout";
   import { profile } from "$lib/profile.svelte";
   import { off } from "$lib/view";
   import type { Beat } from "./beats";
@@ -42,6 +44,12 @@
   // A bug report (the table's menu, `window.__trucoReport()`) has the last view drawn.
   $effect(() => setReportView(game.view, game.seat));
   $effect(() => () => setReportView(null));
+
+  // A game that is over on screen pays its fósforos, once.
+  $effect(() => {
+    const { view, mySeats, mates } = game;
+    if (flags.shop && view) untrack(() => payFor(view, mySeats, mates));
+  });
 
   // The players the game waits for, and for the host any other one away, to free their seat.
   // From the newest view: a step's own, shown while moves play, has no countdown.

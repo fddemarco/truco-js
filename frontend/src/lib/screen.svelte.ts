@@ -11,6 +11,7 @@
  * `InstallCard` offers that install: Chrome's own prompt where the browser has one
  * (`beforeinstallprompt`), the steps on an iPhone or iPad, which has none.
  */
+import { IN_APP } from "$lib/flags";
 
 /** A touch screen: the only devices where the app offers full screen or installing. */
 export const TOUCH_QUERY = "(pointer: coarse)";
@@ -69,6 +70,7 @@ export function watchScreen(): () => void {
   appScreen.supported = !!document.fullscreenEnabled;
   appScreen.fullscreen = !!document.fullscreenElement;
   appScreen.installed =
+    IN_APP ||
     window.matchMedia(INSTALLED_QUERY).matches ||
     (navigator as Navigator & { standalone?: boolean }).standalone === true;
   appScreen.ios = isIos(navigator);

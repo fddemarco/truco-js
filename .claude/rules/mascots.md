@@ -18,7 +18,8 @@ Their rules on the floor are in `docs/table-design.md` (Scenery), and why they a
   A 3D table's board is one canvas, so it gives its dock as the `ceiling`: all the floor over it is taken.
 - `boxes.ts` (`boxArt`): any game's matchbox, from the label the hub prints on it, so a new game has its own with nothing to draw.
 - `wait` and `here` on it, and `wait` and `playing` on the surprises' `FloorShow`, keep the two from being out together.
-- `NocturnaAtHome.svelte`: her on the hub, with no matchbox.
-- `drawing.ts` and `mascots.css`: the rigs, as strings. Every pose is in the drawing, and `data-pose` and `data-mood` on the svg say what shows. The css is global: everything under `.mascot`, every animation named `mascot-*`. Her gradients have fixed ids, so one Nocturna a page.
+- `NocturnaAtHome.svelte`: her on the hub, with no matchbox. With the flag `petsAtHome` (the app for phones) it is `PetAtHome.svelte` instead: the pet chosen in the shop, or the two of them by their hours, on a phone too.
+- `MascotDrawing.svelte`: any of them, drawn in a coat (`coats.ts`); `Mascot.svelte` adds the tap and the eyes that follow. `carpincho.ts` is the shop's first pet.
+- `drawing.ts` and `mascots.css`: the rigs, as strings. Every pose is in the drawing, and `data-pose` and `data-mood` on the svg say what shows. The css is global: everything under `.mascot`, every animation named `mascot-*`. Her gradients' ids are made each drawing's own by `MascotDrawing`.
 - A new trick: a mood in `visits.ts`, its look in `mascots.css`, and a step that uses it.
 - Beside a new game's table: a `<MascotFloor>` in its scene and `data-solid` on its felt, board or rack (or `ceiling`). `MascotFloor.test.ts` fails without them. A layer over the floor must let the pointer through between its parts, or they can't be tapped.

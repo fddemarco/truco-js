@@ -1,0 +1,26 @@
+# The player's fósforos and things stay on the phone
+
+- **Status:** Accepted
+- **Date:** 2026-12-24
+
+## Context
+
+The app's shop needs to keep how many fósforos a player has, what they bought with them and what they use.
+The app has no server and no accounts.
+
+## Decision
+
+The purse is in the app's own storage (`localStorage`, `frontend/src/lib/shop/purse.svelte.ts`).
+What was bought with money isn't trusted to it: Google Play is asked each time the app opens, and its answer replaces what was kept. If it doesn't answer, nothing changes.
+
+## Options considered
+
+- **Accounts and a server.** The purse would follow the player from phone to phone and couldn't be edited, but it needs a login, a database per player and hosting, for an app that otherwise needs none.
+- **Google Play Games' saved games.** It would follow the player without a server of ours, but it is another sign-in and only for Android. It can be added later over the same purse.
+- **Signing the purse.** The key would be in the app, so it would stop nobody who tries.
+
+## Consequences
+
+- Deleting the app or its data loses the fósforos and what they bought. Android's own backup usually brings them back on a new phone, but nothing promises it. What was bought with money always comes back.
+- Someone who knows how can give themselves fósforos. They only buy looks for their own phone, so nobody else is hurt.
+- Before online play shows what a player bought to others, this has to be decided again.

@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { CARD_BACK, cardName, cardSrc, COMODINES, type Suit } from "$lib/cards";
+  import { backClass, cardBack } from "$lib/cardBack";
+  import { cardName, cardSrc, COMODINES, type Suit } from "$lib/cards";
   import CardImage from "./CardImage.svelte";
 
   type Common = { class?: string; style?: string };
@@ -13,7 +14,7 @@
   const image = $derived.by(() => {
     if ("comodin" in props) return { src: COMODINES[props.comodin - 1], alt: "Comodín" };
     if (props.faceDown || !("suit" in props))
-      return { src: CARD_BACK, alt: "Dorso", back: "card-back" };
+      return { src: cardBack(), alt: "Dorso", back: backClass() };
     return { src: cardSrc(props.number, props.suit), alt: cardName(props.number, props.suit) };
   });
 </script>

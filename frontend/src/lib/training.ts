@@ -9,6 +9,7 @@
  * debug level and dropped. A game is sent at most once from this browser.
  */
 import { api } from "$lib/api/client";
+import { flags } from "$lib/flags";
 import { log } from "$lib/log";
 import { loadAssisted, loadHostedBots, loadKept, saveKept } from "$lib/table/storage";
 import { seatHeader } from "$lib/table/session.svelte";
@@ -28,6 +29,7 @@ export async function isChampionWin(
   seat: number | null,
   winner: number | null | undefined,
 ): Promise<boolean> {
+  if (!flags.online) return false; // nowhere to send it
   if (seat === null || winner === null || winner === undefined || winner !== seat) return false;
   if (loadAssisted(gameId) !== null || loadKept(gameId)) return false;
   const rivals = Object.entries(loadHostedBots(gameId)).filter(([s]) => Number(s) !== seat);

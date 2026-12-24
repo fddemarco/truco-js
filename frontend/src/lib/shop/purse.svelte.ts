@@ -1,0 +1,152 @@
+/**
+ * The player's fósforos and what they have from the shop, on this device
+ * (docs/adr/2026-12-24-the-purse-stays-on-the-phone.md). Storage can be missing or blocked: the
+ * purse then lives for the session.
+ */
+import { itemOf, ITEMS, placeOf, type BackItem, type CoatItem, type Item } from "./items";
+import type { Pet } from "$lib/mascots/visits";
+import { flags } from "$lib/flags";
+
+/** What a first visit finds in the purse: enough for a first card back. */
+export const WELCOME = 150;
+/** The games paid that are remembered, so that opening a finished one again pays nothing. */
+const REMEMBERED = 100;
+
+export interface Purse {
+  fosforos: number;
+  /** Bought with fósforos: items' ids. */
+  bought: string[];
+  /** Bought with money: Google Play's products, as it last said. */
+  paid: string[];
+  /** What is in use in each place (`placeOf`): items' ids. */
+  using: Record<string, string>;
+  /** What each finished game paid, the newest last. */
+  games: [id: string, fosforos: number][];
+  /** The last day each game was won (`2026-12-24`). */
+  won: Record<string, string>;
+}
+
+const KEY = "purse";
+const fresh = (): Purse => ({
+  fosforos: WELCOME,
+  bought: [],
+  paid: [],
+  using: {},
+  games: [],
+  won: {},
+});
+
+const texts = (value: unknown): string[] =>
+  Array.isArray(value) ? value.filter((v) => typeof v === "string") : [];
+const textsBy = (value: unknown): Record<string, string> =>
+  value && typeof value === "object" && !Array.isArray(value)
+    ? Object.fromEntries(Object.entries(value).filter(([, v]) => typeof v === "string"))
+    : {};
+const amount = (value: unknown): value is number =>
+  Number.isSafeInteger(value) && Number(value) >= 0;
+
+/**
+ * A stored purse. What can't be read is left out, and the rest is kept: an item this version
+ * doesn't know may be a newer one's.
+ */
+export function parsePurse(raw: string | null): Purse {
+  let data: Partial<Record<keyof Purse, unknown>> | null = null;
+  try {
+    data = JSON.parse(raw ?? "null");
+  } catch {
+    // not ours
+  }
+  if (!data || typeof data !== "object") return fresh();
+  return {
+    fosforos: amount(data.fosforos) ? data.fosforos : WELCOME,
+    bought: texts(data.bought),
+    paid: texts(data.paid),
+    using: textsBy(data.using),
+    games: Array.isArray(data.games)
+      ? data.games.filter((g) => Array.isArray(g) && typeof g[0] === "string" && amount(g[1]))
+      : [],
+    won: textsBy(data.won),
+  };
+}
+
+function stored(): string | null {
+  try {
+    return localStorage.getItem(KEY);
+  } catch {
+    return null;
+  }
+}
+
+export const purse = $state<Purse>(parsePurse(stored()));
+
+function save(changes: Partial<Purse>): void {
+  Object.assign(purse, changes);
+  try {
+    localStorage.setItem(KEY, JSON.stringify(purse));
+  } catch {
+    // not kept; fine for this session
+  }
+}
+
+export const has = (item: Item): boolean =>
+  item.price === 0 ||
+  purse.bought.includes(item.id) ||
+  (!!item.product && purse.paid.includes(item.product));
+
+/** What is in use in a place: the player's choice while they have it, else what everyone has. */
+function usedIn(place: string): Item | undefined {
+  const chosen = itemOf(purse.using[place] ?? "");
+  if (chosen && placeOf(chosen) === place && has(chosen)) return chosen;
+  return ITEMS.find((item) => item.price === 0 && placeOf(item) === place);
+}
+export const isUsed = (item: Item): boolean => usedIn(placeOf(item)) === item;
+
+export function use(item: Item): void {
+  if (has(item)) save({ using: { ...purse.using, [placeOf(item)]: item.id } });
+}
+
+/** Buy it with fósforos, and use it. False when there aren't enough. */
+export function buy(item: Item): boolean {
+  if (has(item)) return true;
+  if (purse.fosforos < item.price) return false;
+  save({ fosforos: purse.fosforos - item.price, bought: [...purse.bought, item.id] });
+  use(item);
+  return true;
+}
+
+/** What a finished game pays; once. */
+export function earn(game: string, id: string, fosforos: number, wonOn?: string): void {
+  if (earnedIn(id) !== null) return;
+  save({
+    fosforos: purse.fosforos + fosforos,
+    games: [...purse.games, [id, fosforos] as [string, number]].slice(-REMEMBERED),
+    won: wonOn ? { ...purse.won, [game]: wonOn } : purse.won,
+  });
+}
+/** What this game paid; null if it hasn't. */
+export const earnedIn = (id: string): number | null =>
+  purse.games.find(([game]) => game === id)?.[1] ?? null;
+
+/** What Google Play says was bought with money: all of it, so a refund takes its item back. */
+export const setPaid = (products: string[]): void => save({ paid: products });
+export const addPaid = (product: string): void => save({ paid: [...purse.paid, product] });
+
+/** For /dev. */
+export const addFosforos = (n: number): void => save({ fosforos: purse.fosforos + n });
+export const emptyPurse = (): void => save(fresh());
+
+/* ---------- What is in use, for whoever draws it ---------- */
+
+export const usedBack = (): BackItem | null => {
+  const item = flags.shop ? usedIn("back") : undefined;
+  return item?.kind === "back" && item.price > 0 ? item : null;
+};
+/** The pet that lives on the home screen; null: Nocturna and Pochoclo. */
+export const usedPet = (): Pet | null => {
+  const item = flags.shop ? usedIn("pet") : undefined;
+  return item?.kind === "pet" ? item.pet : null;
+};
+export const usedCoat = (of: Pet): CoatItem["coat"] => {
+  const item = flags.shop ? usedIn(`coat:${of}`) : undefined;
+  return item?.kind === "coat" ? item.coat : null;
+};

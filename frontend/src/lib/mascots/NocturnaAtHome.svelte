@@ -5,7 +5,7 @@
   import { theme } from "$lib/theme.svelte";
   import Mascot from "./Mascot.svelte";
   import { Visit } from "./visit.svelte";
-  import { catAtHome, walks } from "./visits";
+  import { catAtHome, tapped, walks } from "./visits";
 
   // Nocturna on the hub, by night and on a wide screen: she watches, sleeps, and takes a tap as
   // she does beside a table. She has nothing with her here.
@@ -13,6 +13,7 @@
   const visit = new Visit("cat", catAtHome[0], {
     begin: (step) => (walks(step) ? 0 : step.ms),
     end: () => visit.play(catAtHome),
+    tapped,
   });
   const here = $derived(theme.night && wide.current);
   $effect(() => {

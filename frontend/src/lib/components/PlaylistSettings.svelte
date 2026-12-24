@@ -42,7 +42,7 @@
       games:
         id === playlistOf(null)
           ? t("playlist.menus")
-          : GAMES.filter((g) => playlistOf(g.id) === id)
+          : GAMES.filter((g) => g.href && playlistOf(g.id) === id)
               .map((g) => g.name)
               .join(", "),
     })),

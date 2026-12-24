@@ -6,9 +6,12 @@
   import Matchbox from "$lib/hub/Matchbox.svelte";
   import MatchLettering from "$lib/hub/MatchLettering.svelte";
   import { PAINTED } from "$lib/hub/painted";
+  import { flags, flagsChanged, IN_APP, DEVELOPER } from "$lib/flags";
   import { playersText, t } from "$lib/i18n.svelte";
   import NocturnaAtHome from "$lib/mascots/NocturnaAtHome.svelte";
+  import PetAtHome from "$lib/mascots/PetAtHome.svelte";
   import { profile } from "$lib/profile.svelte";
+  import ShopSign from "$lib/shop/ShopSign.svelte";
   import NoticeDialog from "$lib/table/NoticeDialog.svelte";
   import { takeNotice } from "$lib/table/notice";
   import HomeHeader from "./HomeHeader.svelte";
@@ -38,7 +41,7 @@
     <h3 class="sr-only">{game.name}</h3>
     <p class="text-[13px] leading-snug sm:text-sm">{t(game.hint)}</p>
     <p class="mt-0.5 text-[13px] font-bold sm:text-sm">
-      {playersText(game.players)}{#if !game.href}. {t("menu.soon")}{/if}
+      {game.href ? playersText(game.players) : t("menu.soon")}
     </p>
   </div>
 {/snippet}
@@ -56,8 +59,14 @@
       <MatchLettering text={APP_NAME} />
     </h1>
     <div class="flex max-w-md flex-col self-stretch">
-      <div class="nocturna"><NocturnaAtHome /></div>
-      <p class="ink text-base sm:text-lg">{t("hub.intro")}</p>
+      {#if !flags.petsAtHome}<div class="nocturna"><NocturnaAtHome /></div>{/if}
+      <p class="ink text-base sm:text-lg">{t(flags.online ? "hub.intro" : "hub.introLocal")}</p>
+      {#if flags.petsAtHome || flags.shop}
+        <div class="home-row">
+          {#if flags.petsAtHome}<div class="pet"><PetAtHome /></div>{/if}
+          {#if flags.shop}<ShopSign />{/if}
+        </div>
+      {/if}
     </div>
   </section>
 
@@ -82,12 +91,19 @@
     </section>
   {/each}
 
-  <nav class="relative z-10 mt-10 flex justify-center pb-4" aria-label={t("nav.menu")}>
+  <nav class="relative z-10 mt-10 flex justify-center gap-2 pb-4" aria-label={t("nav.menu")}>
     <a
       href="/settings"
       class="inline-flex min-h-11 items-center gap-2 rounded-full bg-slate-950/45 px-5 font-semibold text-white backdrop-blur hover:bg-slate-950/65"
       ><Icon name="gear" class="h-5 w-5" />{t("home.settings")}</a
     >
+    {#if DEVELOPER && (IN_APP || flagsChanged)}
+      <a
+        href="/dev"
+        class="inline-flex min-h-11 items-center rounded-full bg-slate-950/45 px-5 font-semibold text-white backdrop-blur hover:bg-slate-950/65"
+        >Dev</a
+      >
+    {/if}
   </nav>
 </div>
 
@@ -108,6 +124,17 @@
     flex: 1;
     display: grid;
     place-items: center;
+  }
+  /* Who lives here, and the shop beside them. */
+  .home-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+  .pet {
+    width: min(13rem, 56%);
   }
   h2 {
     font-family: "Ranchers", "Arial Black", sans-serif;
@@ -141,6 +168,14 @@
   }
   .box:focus-visible {
     outline: 3px solid var(--ink);
+  }
+  /* Coming soon: shut, and out of the lamp's light. Its words stay readable. */
+  .box[aria-disabled="true"] .picture {
+    opacity: 0.5;
+    filter: saturate(0.45);
+  }
+  .box[aria-disabled="true"] .caption {
+    opacity: 0.8;
   }
   .caption {
     padding: 0.7rem 8% 0 0.1rem;

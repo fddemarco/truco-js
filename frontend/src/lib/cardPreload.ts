@@ -1,4 +1,5 @@
-import { CARD_BACK, cardSrc, NUMBERS, SUITS } from "./cards";
+import { cardBack } from "./cardBack";
+import { cardSrc, NUMBERS, SUITS } from "./cards";
 import {
   ENGLISH_BACK,
   ENGLISH_NUMBERS,
@@ -16,7 +17,7 @@ import {
 export type Deck = "spanish" | "english";
 
 const DECKS: Record<Deck, () => string[]> = {
-  spanish: () => [CARD_BACK, ...SUITS.flatMap((s) => NUMBERS.map((n) => cardSrc(n, s)))],
+  spanish: () => [cardBack(), ...SUITS.flatMap((s) => NUMBERS.map((n) => cardSrc(n, s)))],
   english: () => [
     ENGLISH_BACK,
     ...ENGLISH_SUITS.flatMap((s) => ENGLISH_NUMBERS.map((n) => englishCardSrc(n, s))),

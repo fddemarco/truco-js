@@ -1,0 +1,111 @@
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { ITEMS, itemOf, KINDS, placeOf } from "./items";
+import {
+  addFosforos,
+  buy,
+  earn,
+  earnedIn,
+  emptyPurse,
+  has,
+  isUsed,
+  parsePurse,
+  purse,
+  setPaid,
+  use,
+  WELCOME,
+} from "./purse.svelte";
+
+const back = itemOf("back-ojos")!;
+const usual = itemOf("back-classic")!;
+const pet = itemOf("pet-carpincho")!;
+
+beforeEach(emptyPurse);
+afterEach(emptyPurse);
+
+describe("the shelves", () => {
+  it("have one thing for everyone in each place, to go back to", () => {
+    const places = new Set(ITEMS.map(placeOf));
+    for (const place of places) {
+      // A pet of the shop's with no coats has nothing to go back to.
+      const free = ITEMS.filter((item) => placeOf(item) === place && item.price === 0);
+      expect(free, place).toHaveLength(1);
+    }
+  });
+
+  it("have nothing twice, and each thing on a shelf there is", () => {
+    expect(new Set(ITEMS.map((item) => item.id)).size).toBe(ITEMS.length);
+    for (const item of ITEMS) expect(KINDS).toContain(item.kind);
+  });
+});
+
+describe("buying with fósforos", () => {
+  it("takes the price once and puts the thing in use", () => {
+    expect(isUsed(usual)).toBe(true);
+    expect(buy(back)).toBe(true);
+    expect(purse.fosforos).toBe(WELCOME - back.price);
+    expect([isUsed(back), isUsed(usual)]).toEqual([true, false]);
+    expect(buy(back)).toBe(true);
+    expect(purse.fosforos).toBe(WELCOME - back.price);
+  });
+
+  it("changes nothing without enough", () => {
+    expect(buy(pet)).toBe(false);
+    expect([has(pet), purse.fosforos]).toEqual([false, WELCOME]);
+  });
+
+  it("lets the player go back to the usual one, and keeps what was bought", () => {
+    buy(back);
+    use(usual);
+    expect([isUsed(usual), has(back)]).toEqual([true, true]);
+  });
+
+  it("doesn't let a thing be used before it is bought", () => {
+    use(back);
+    expect(isUsed(usual)).toBe(true);
+  });
+});
+
+describe("what was paid with money", () => {
+  it("is theirs while Google Play says so, and leaves its place when the money is given back", () => {
+    setPaid([pet.product!]);
+    use(pet);
+    expect([has(pet), isUsed(pet)]).toEqual([true, true]);
+    setPaid([]);
+    expect([has(pet), isUsed(pet), isUsed(itemOf("pet-home")!)]).toEqual([false, false, true]);
+  });
+
+  it("doesn't take back what was bought with fósforos", () => {
+    addFosforos(pet.price);
+    buy(pet);
+    setPaid([]);
+    expect(has(pet)).toBe(true);
+  });
+});
+
+describe("a finished game", () => {
+  it("pays once", () => {
+    earn("truco", "a", 30);
+    earn("truco", "a", 30);
+    expect([purse.fosforos, earnedIn("a"), earnedIn("b")]).toEqual([WELCOME + 30, 30, null]);
+  });
+});
+
+describe("the stored purse", () => {
+  it("comes back as it was", () => {
+    buy(back);
+    earn("truco", "a", 12, "2026-12-24");
+    expect(parsePurse(localStorage.getItem("purse"))).toEqual({ ...purse });
+  });
+
+  it("starts with the welcome when there is none or it can't be read", () => {
+    for (const raw of [null, "", "{", "7", '"x"']) expect(parsePurse(raw).fosforos).toBe(WELCOME);
+  });
+
+  it("keeps what can be read, a newer version's things among it", () => {
+    const kept = parsePurse(
+      JSON.stringify({ fosforos: 40, bought: ["back-of-tomorrow", 3], games: [["a", 1], "b"] }),
+    );
+    expect(kept).toMatchObject({ fosforos: 40, bought: ["back-of-tomorrow"], games: [["a", 1]] });
+    expect(parsePurse('{"fosforos":-5}').fosforos).toBe(WELCOME);
+  });
+});

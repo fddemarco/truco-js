@@ -2,11 +2,19 @@
   import { onMount } from "svelte";
   import { afterNavigate } from "$app/navigation";
   import { page } from "$app/state";
-  import { playlistFor, setPlaylist, startMusic, syncMusicVolume } from "$lib/audio.svelte";
+  import {
+    playlistFor,
+    quietWhenHidden,
+    setPlaylist,
+    startMusic,
+    syncMusicVolume,
+  } from "$lib/audio.svelte";
   import ScreenButton from "$lib/components/ScreenButton.svelte";
   import ThemeToggle from "$lib/components/ThemeToggle.svelte";
   import Tooltip from "$lib/components/Tooltip.svelte";
   import WelcomeDialog from "$lib/components/WelcomeDialog.svelte";
+  import { flags, IN_APP } from "$lib/flags";
+  import { openTill } from "$lib/shop/till.svelte";
   import { installReport } from "$lib/table/debugReport";
   import { installGlobalHandlers, log } from "$lib/log";
   import { APP_LOGO, APP_NAME } from "$lib/app";
@@ -77,7 +85,19 @@
     const start = () => startMusic().then((playing) => playing && stop());
     gestures.forEach((g) => window.addEventListener(g, start));
     start();
+    // What was bought with money is asked again each time the app opens.
+    if (flags.shop && flags.payments) void openTill();
+    let leave = () => {};
+    if (IN_APP) {
+      const louder = quietWhenHidden();
+      const watching = import("$lib/native").then((native) => native.watchBackButton());
+      leave = () => {
+        louder();
+        void watching.then((unwatch) => unwatch());
+      };
+    }
     return () => {
+      leave();
       stop();
       unwatchScreen();
       unwatchTheme();

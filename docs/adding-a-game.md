@@ -32,6 +32,8 @@ In `frontend/src/lib/<id>/`, beside the game's own table, session, course and ru
 - **`music.ts`**: `export default` a `GameMusic`: its songs, three at least, each with a name, its style of music and its `file` in `static/audio/<id>/`, and the playlist (a style) that plays in the game. Their scores go in `frontend/scripts/music/scores/<id>.ts` and `pnpm music <id>` records them (`.claude/rules/music.md`). It can come later: without it, the music that was playing goes on.
 - **`cheers.ts`**, only if its rules say what each play is worth: `export default` its `GameCheers`, which scores a move from 0 to 3 for the words over the table, and hand it to `TableShell` in its page. `.claude/rules/cheers.md` says how rare each level has to be and how to measure it.
 
+- **`payout.ts`**, only for the app for phones: `inApp: "soon"` in the entry shows the game there as coming soon, and `inApp: "ready"` opens it, which needs this file: who won and how long the game was, for the fósforos it pays (`.claude/rules/shop.md`).
+
 And its pages: `frontend/src/routes/<id>/` (`+page.svelte`, `local`, `learn`, `learn/[level]`, `rules`). A game so simple that its how to play says it all has no lessons: `lessons: false` in its entry, and no course or `learn` pages.
 
 `TableGameId` comes from the API's types, so run `make gen-api` once the backend's entry is there. The generated types aren't in git.

@@ -6,6 +6,7 @@
 import type { RoomOptions } from "$lib/api/client";
 import { byGame } from "$lib/byGame";
 import { cardSrc, type Suit } from "$lib/cards";
+import { flags } from "$lib/flags";
 import type { MessageKey } from "$lib/i18n.svelte";
 
 /** Games played at a table with other people or bots, set up with the shared screens: the API's. */
@@ -25,6 +26,11 @@ export interface GameEntry {
   hint: MessageKey;
   /** Still being built: the hub shows it shut, as coming soon. */
   soon?: boolean;
+  /**
+   * The app for phones ($lib/flags) has it, or shows it as coming soon; without this it isn't
+   * there. One it has needs a `payout.ts` ($lib/shop/payout).
+   */
+  inApp?: "ready" | "soon";
   players: readonly [min: number, max: number];
   /** False for a game so simple that how to play says it all: its home has no Aprender. */
   lessons?: false;
@@ -43,9 +49,17 @@ export interface GameEntry {
 export type Game = GameEntry & { href: string | null };
 
 const last = Number.MAX_SAFE_INTEGER;
-export const GAMES: readonly Game[] = Object.values(
+/** The games to show: every one, or those the app has and the ones it announces. */
+export const offered = (games: readonly GameEntry[], every: boolean): GameEntry[] =>
+  every
+    ? [...games]
+    : games.filter((g) => g.inApp).map((g) => ({ ...g, soon: g.soon || g.inApp === "soon" }));
+
+const ENTRIES = Object.values(
   byGame(import.meta.glob<GameEntry>("./*/entry.ts", { eager: true, import: "default" })),
-)
+);
+
+export const GAMES: readonly Game[] = offered(ENTRIES, flags.everyGame)
   .sort((a, b) => (a.order ?? last) - (b.order ?? last) || a.name.localeCompare(b.name, "es"))
   .map((g) => ({ ...g, href: g.soon ? null : `/${g.id}` }));
 

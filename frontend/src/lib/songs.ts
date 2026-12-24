@@ -57,7 +57,9 @@ const LOUNGE: readonly Song[] = [
 ].map((s) => ({ ...s, category: "lounge", game: null }));
 
 const written: readonly Song[] = [
-  ...GAMES.flatMap(({ id }) => (music[id]?.songs ?? []).map((s) => ({ ...s, game: id }))),
+  ...GAMES.filter((g) => g.href).flatMap(({ id }) =>
+    (music[id]?.songs ?? []).map((s) => ({ ...s, game: id })),
+  ),
   ...LOUNGE,
 ];
 const inStyle = (category: Category) => written.filter((s) => s.category === category);

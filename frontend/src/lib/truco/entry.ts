@@ -8,6 +8,7 @@ export default {
   order: 1,
   hint: "hub.truco",
   players: [2, 6],
+  inApp: "ready",
   cards: [
     [1, "espada"],
     [1, "basto"],

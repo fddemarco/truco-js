@@ -5,6 +5,7 @@
  * Mascot.svelte with `{@html}`: nothing in them comes from outside.
  */
 import { boxArt } from "./boxes";
+import { CAT_FUR, DOG_FUR, HAT } from "./coats";
 import type { Thing } from "./visits";
 
 const INK = "#1d120b";
@@ -45,10 +46,15 @@ const line = (d: string, w: number, colour: string) =>
 
 /* ---------- The cat ---------- */
 
-const COAT = "#1d1a28"; // blue-black
-const SHEEN = "#37334a";
-const MOON = "#a9b4ea"; // the moon behind her: light on her back, never all round
-const NIGHT = "#06050a"; // her outline
+const {
+  coat: COAT,
+  sheen: SHEEN,
+  rim: MOON,
+  outline: NIGHT,
+  far: FAR,
+  muzzle: MUZZLE,
+  eyes,
+} = CAT_FUR;
 /** Several shapes as one silhouette (d, line width or 0 when filled): moonlight, outline, then coat. */
 const one = (...shapes: [d: string, width?: number][]) => {
   const all = (colour: string, more: number, move = false) =>
@@ -94,16 +100,16 @@ const catHead = `
   ${one(["M0-27C15-29 27-21 30.5-7C32.5 4 27 12 20 18C17 27 9 31.5 0 31.500S-17 27-20 18C-27 12-32.5 4-30.5-7C-27-21-15-29 0-27Z"])}
   <path d="M0-20V-10M-6-19l1.5 7M6-19l-1.5 7M-24 9q3 4 7 5M24 9q-3 4-7 5" stroke="${SHEEN}" stroke-width="2.4"/>
   <path d="M-3.5-5L-5 11M3.5-5L5 11" stroke="${SHEEN}" stroke-width="2"/>
-  <ellipse cx="-7" cy="20" rx="8.5" ry="6" fill="#272336"/><ellipse cx="7" cy="20" rx="8.5" ry="6" fill="#272336"/>
+  <ellipse cx="-7" cy="20" rx="8.5" ry="6" fill="${MUZZLE}"/><ellipse cx="7" cy="20" rx="8.5" ry="6" fill="${MUZZLE}"/>
   <g class="open">${catEye(-1)}${catEye(1)}</g>${catShut(-1, "l")}${catShut(1, "r")}
   <path d="M-5.5 11.500Q0 9.5 5.5 11.500Q4 16.5 0 17.500Q-4 16.5-5.5 11.500Z" fill="#5a4a5c"/><path d="M-3 12.200Q0 11 3 12.2" stroke="#8b7a90" stroke-width="1.3"/>
   <path class="mouth" d="M0 17.500V21M0 21Q-5 25.5-12 22M0 21Q5 25.5 12 22" stroke="${NIGHT}" stroke-width="2.2"/>
   <g class="fangs"><path d="M-12 20Q0 15.5 12 20Q12 35 0 36T-12 20Z" fill="#5e0f1c" stroke="${NIGHT}" stroke-width="2"/><path d="M-9 19.500l2.5 9 3-10M9 19.500l-2.5 9-3-10" fill="#fff"/><path d="M-4.5 33.500l1.5-4 1.5 4.500M4.5 33.500l-1.5-4-1.5 4.5" fill="#fff"/></g>
-  <path d="M-13 18Q-32 11-50 13M-13 20.500Q-32 18-50 23M-12 23Q-28 25-42 34M13 18Q32 11 50 13M13 20.500Q32 18 50 23M12 23Q28 25 42 34" stroke="#dfe2f5" stroke-width="1.1" opacity=".85"/>`;
+  <path d="M-13 18Q-32 11-50 13M-13 20.500Q-32 18-50 23M-12 23Q-28 25-42 34M13 18Q32 11 50 13M13 20.500Q32 18 50 23M12 23Q28 25 42 34" stroke="#dfe2f5" stroke-width="1.1" opacity=".85"/>${HAT}`;
 
 /** A slim leg, from the hip or the shoulder, that swings as she walks. */
 const paw = (x: number, y: number, d: string, thigh: string, beat: 0 | 1, far = false) =>
-  `<g class="leg beat-${beat}" style="transform-origin:${x}px ${y}px"><g transform="translate(${x} ${y})">${far ? one([d, 9]).replaceAll(COAT, "#100e17").replaceAll(MOON, NIGHT) : one([d, 9], [thigh, 17])}</g></g>`;
+  `<g class="leg beat-${beat}" style="transform-origin:${x}px ${y}px"><g transform="translate(${x} ${y})">${far ? one([d, 9]).replaceAll(COAT, FAR).replaceAll(MOON, NIGHT) : one([d, 9], [thigh, 17])}</g></g>`;
 const HIND = "M0 0C2 14-9 18-8 28C-6 36-1 38-2 53H5";
 const HAUNCH = "M0 0L-3 14";
 const FORE = "M0 0C3 18 2 32 0 53H7";
@@ -117,7 +123,7 @@ export const cat = (game?: string): string => `
   <defs><radialGradient id="cat-pool"><stop offset="0" stop-color="#aab6ee" stop-opacity=".3"/><stop offset=".55" stop-color="#8f9ddc" stop-opacity=".12"/><stop offset="1" stop-color="#8f9ddc" stop-opacity="0"/></radialGradient>
   <radialGradient id="cat-dark"><stop offset="0" stop-color="#030205"/><stop offset=".6" stop-color="#030205" stop-opacity=".9"/><stop offset="1" stop-color="#030205" stop-opacity="0"/></radialGradient>
   <radialGradient id="cat-eye-glow"><stop offset="0" stop-color="#b4f25a" stop-opacity=".45"/><stop offset="1" stop-color="#b4f25a" stop-opacity="0"/></radialGradient>
-  <linearGradient id="cat-iris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb32f"/><stop offset=".6" stop-color="#b4ec55"/><stop offset="1" stop-color="#e2ff9a"/></linearGradient></defs>
+  <linearGradient id="cat-iris" x1="0" y1="0" x2="0" y2="1">${eyes.map((c, i) => `<stop offset="${[0, 0.6, 1][i]}" stop-color="${c}"/>`).join("")}</linearGradient></defs>
   <ellipse class="pool" cx="140" cy="130" rx="170" ry="100" fill="url(#cat-pool)"/>
   <g class="pose lie"><g transform="translate(-24 0)">
     <ellipse cx="124" cy="181" rx="106" ry="7" fill="rgb(0 0 0/.45)"/>
@@ -163,9 +169,7 @@ export const cat = (game?: string): string => `
 
 /* ---------- The dog: a ball of white fur ---------- */
 
-const WHITE = "#fffdf4";
-const FUR = "#ad8f6b"; // his outline, soft
-const SHADE = "#e9dcc3";
+const { coat: WHITE, outline: FUR, sheen: SHADE } = DOG_FUR;
 const soft = `stroke="${FUR}" stroke-width="2.4"`;
 const tick = (list: [x: number, y: number, k?: number][]) =>
   `<path d="${list.map(([x, y, k = 1]) => `M${x} ${y}q${2 * k} 6 ${7 * k} 8`).join("")}" stroke="${SHADE}" stroke-width="2.6"/>`;
@@ -185,7 +189,7 @@ const dogFace = `
     <g class="brows"><path d="M-30-14l11-5M30-14l-11-5" stroke="${INK}" stroke-width="3"/></g>
     <path d="M-6 2q6-3.5 12 0q0 6-6 7q-6-1-6-7z" fill="${INK}"/><ellipse cx="-2" cy="3" rx="2" ry="1.1" fill="#fff" opacity=".7"/>
     <path class="mouth" d="M0 8.500v2.500M0 11q-3 5-9 1M0 11q3 5 9 1" stroke="${INK}" stroke-width="2.6"/>
-    <path class="frown" d="M-6 17q6-6 12 0" stroke="${INK}" stroke-width="2.6"/>
+    <path class="frown" d="M-6 17q6-6 12 0" stroke="${INK}" stroke-width="2.6"/>${HAT}
   </g>`;
 const plume = (x: number, y: number, turn: number) =>
   `<path d="${fluff(x, y, 19, 25, 14, 4.5, 2)}" fill="${WHITE}" ${soft} transform="rotate(${turn} ${x} ${y})"/>`;

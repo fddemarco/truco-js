@@ -146,16 +146,17 @@ describe("the table kit", () => {
   // Every table game uses this folder, so it knows nothing of any game: only the API client,
   // the app's shell (strings, log, profile, avatars, icons, the shared settings), the page every
   // game's guide is drawn on and the words after a great play ($lib/guide and $lib/cheers, which
-  // import no game either) and itself.
+  // import no game either), the flags, what a finished game pays ($lib/shop) and itself.
   const ALLOWED = [
     /^\.\//,
     /^svelte$/,
     /^vitest$/,
     /^@testing-library\//,
     /^\$app\//,
-    /^\$lib\/(api\/client|i18n\.svelte|log|profile\.svelte|avatar\/avatar|local\/server|view|icons|look\/look\.svelte)$/,
+    /^\$lib\/(api\/client|i18n\.svelte|log|profile\.svelte|avatar\/avatar|flags|local\/server|view|icons|look\/look\.svelte)$/,
     /^\$lib\/guide\/(guide|GuideView\.svelte)$/,
     /^\$lib\/cheers\/(grade|CheerLayer\.svelte)$/,
+    /^\$lib\/shop\/(payout|Earned\.svelte)$/,
     /^\$lib\/components\/(MarkerBadge|Icon|PanelDialog)\.svelte$/,
     /^\$lib\/settings\/SettingsDialog\.svelte$/,
   ];
