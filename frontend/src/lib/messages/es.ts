@@ -409,7 +409,6 @@ export const es = {
   "assist.do": "Hacerlo",
   "play.whispers": "Susurros del campeón",
   "learn.cheats.title": "Machete",
-  "learn.cheats.backToLesson": "Volver a la lección",
   "learn.stat.tanto": "Tanto",
   "learn.stat.share": "Chance de tener al menos cada tanto",
   "learn.stat.specific": "Una carta en particular",

@@ -8,7 +8,7 @@
   import TutorialStat from "./TutorialStat.svelte";
 
   /**
-   * The tutorial's machete, to look a formula up mid-lesson or from the path: one entry at a
+   * The tutorial's machete, to look a formula up from the path: one entry at a
    * time, its formula over the chart it draws. The first entry is every quick count together.
    */
   const l = (es: string, en: string): Text => ({ es, en });

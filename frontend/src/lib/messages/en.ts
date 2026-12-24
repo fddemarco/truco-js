@@ -406,7 +406,6 @@ export const en: Record<SharedKey, string> = {
   "assist.do": "Do it",
   "play.whispers": "Champion's whispers",
   "learn.cheats.title": "Cheatsheet",
-  "learn.cheats.backToLesson": "Back to the lesson",
   "learn.stat.tanto": "Tanto",
   "learn.stat.share": "Chance of at least each tanto",
   "learn.stat.specific": "One given card",

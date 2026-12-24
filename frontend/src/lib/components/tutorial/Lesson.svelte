@@ -22,7 +22,6 @@
   import { startAssisted, startPractice } from "$lib/tutorial/practice";
   import { completeLevel, nextLevel, stars } from "$lib/tutorial/progress.svelte";
   import { card, cards } from "$lib/tutorial/truco";
-  import Cheatsheet from "./Cheatsheet.svelte";
   import ResultMarker from "./ResultMarker.svelte";
   import TutorialStat from "./TutorialStat.svelte";
 
@@ -40,8 +39,6 @@
   let finished = $state(false);
   let starting = $state(false);
   let practiceError = $state<string | null>(null);
-  // The cheatsheet opens in place of the step, so the lesson keeps its step and answers.
-  let cheats = $state(false);
 
   const step = $derived(level.steps[index]);
   const answer = $derived(answers[index] ?? null);
@@ -119,7 +116,7 @@
   }
 
   function onkeydown(e: KeyboardEvent) {
-    if (e.key !== "Enter" || finished || cheats || e.target instanceof HTMLInputElement) return;
+    if (e.key !== "Enter" || finished || e.target instanceof HTMLInputElement) return;
     if (step.kind === "info" || answer !== null) {
       e.preventDefault();
       advance();
@@ -185,18 +182,9 @@
     title={tr(level.title)}
     at={finished ? level.steps.length : index + 1}
     total={level.steps.length}
-    {cheats}
-    oncheats={() => (cheats = !cheats)}
   />
 
-  {#if cheats}
-    <Cheatsheet />
-    <button
-      type="button"
-      class="btn btn-primary min-h-12 w-full justify-center text-base font-bold"
-      onclick={() => (cheats = false)}>{t("learn.cheats.backToLesson")}</button
-    >
-  {:else if finished}
+  {#if finished}
     {@const result = { correct, total: questions }}
     <div class="space-y-4 py-4 text-center" data-testid="lesson-done">
       <p class="text-4xl text-amber-300" aria-hidden="true">
