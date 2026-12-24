@@ -2,9 +2,17 @@
   import { onDestroy, untrack } from "svelte";
   import { MediaQuery } from "svelte/reactivity";
   import Critter from "./Critter.svelte";
-  import { eggBetween, eggMarks, GAITS, walkAcross, WALKERS, type Egg, type Walker } from "./eggs";
+  import {
+    BIG_SCREEN,
+    eggBetween,
+    eggMarks,
+    GAITS,
+    walkAcross,
+    WALKERS,
+    type Egg,
+    type Walker,
+  } from "./eggs";
   import FallingCards from "./FallingCards.svelte";
-  import Fosforos from "./Fosforos.svelte";
   import Mate from "./Mate.svelte";
 
   /**
@@ -24,17 +32,32 @@
     over?: boolean;
     /** The factor on every animation's time (the profile's). */
     pace: number;
+    /** A mascot has the floor (lib/mascots): the surprise waits until it goes. */
+    wait?: boolean;
+    /** One is out. */
+    playing?: boolean;
   }
-  let { gameId, target, points, manos, over = false, pace }: Props = $props();
+  let {
+    gameId,
+    target,
+    points,
+    manos,
+    over = false,
+    pace,
+    wait = false,
+    playing = $bindable(false),
+  }: Props = $props();
 
-  const roomy = new MediaQuery("(min-width: 1200px) and (min-height: 600px)", false);
+  const roomy = new MediaQuery(BIG_SCREEN, false);
   const calm = new MediaQuery("(prefers-reduced-motion: reduce)", false);
 
   /** What isn't a walk lasts this long at the normal pace. */
-  const SHOW_MS = { mate: 14_000, fosforos: 9_500, cartas: 12_000 };
+  const SHOW_MS = { mate: 14_000, cartas: 12_000 };
 
   let layer = $state<HTMLElement>();
   let shown = $state<{ egg: Egg; key: number } | null>(null);
+  /** The one to play as soon as the floor is free. */
+  let due = $state<Egg | null>(null);
   let still = $state(false);
   let timers: ReturnType<typeof setTimeout>[] = [];
   const isWalker = (egg: Egg): egg is Walker => (WALKERS as readonly Egg[]).includes(egg);
@@ -62,14 +85,23 @@
       before,
       now,
     );
-    if (!egg || !roomy.current || calm.current) return;
+    if (egg && roomy.current && !calm.current) due = egg;
+  });
+  $effect(() => {
+    if (!due || wait) return;
+    const egg = due;
+    due = null;
     untrack(clear);
     shown = { egg, key: (untrack(() => shown?.key) ?? 0) + 1 };
     if (!isWalker(egg)) later(SHOW_MS[egg] * untrack(() => pace), () => (shown = null));
   });
   $effect(() => {
+    playing = !!shown;
+  });
+  $effect(() => {
     if (over) {
       clear();
+      due = null;
       shown = null;
     }
   });
@@ -116,7 +148,7 @@
       {:else}
         <div class="spot" data-egg={egg} style="--show: {SHOW_MS[egg] * pace}ms">
           <div class="visit">
-            {#if egg === "mate"}<Mate />{:else}<Fosforos />{/if}
+            <Mate />
           </div>
         </div>
       {/if}
@@ -180,19 +212,6 @@
     }
     100% {
       transform: translateX(var(--from));
-      opacity: 0;
-    }
-  }
-  /* The fósforos fall where they are: only the end carries them off. */
-  .spot[data-egg="fosforos"] > .visit {
-    animation-name: burnt-out;
-  }
-  @keyframes burnt-out {
-    0%,
-    90% {
-      opacity: 1;
-    }
-    100% {
       opacity: 0;
     }
   }

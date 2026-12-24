@@ -98,15 +98,28 @@ Rules:
   thing on screen is the table, never the scenery. Don't add props, logos, light sources or
   texture to the floor that compete with the cards. Any new scenery (walls, a lamp, a room)
   goes on `.scene.desk` under the void, in the board layer, and must pass the same test.
-- **The one exception is a surprise every 10 to 15 points** (both sides' together, truco on a
-  computer, `lib/eggs/`): a cat, a carpincho, a dog after a ball or a tero crosses the floor and
-  goes under the table, a mate is served, five fósforos make a tally and burn, or cards fall. It
+- **One exception is a surprise every 10 to 15 points** (both sides' together, truco on a
+  computer, `lib/eggs/`): a carpincho or a tero crosses the floor and goes under the table, a mate
+  is served, or cards fall. It
   comes when a mano ends, lasts a few seconds on `--pace`, and the floor is empty again. It lies
   between the floor and the felt (`FloorShow`, in the board layer), so it never covers the game,
   passes behind the scoreboard and stays above the dock, and it never catches the pointer. It is
   the same one for everyone at the table, says nothing about the game, and makes no sound. There
   is none with reduced motion, on a window under 1200×600 or on a phone, which have no floor to
   spare.
+- **The other exception is the mascots' visits** (truco on a computer, `lib/mascots/`): Nocturna,
+  the black cat, by night, and Pochoclo, the small white dog, by day.
+  - One comes 12 to 30 seconds after the table opens, so every game has a visit, and again every
+    4 to 7 minutes. Never both at once: when the time of day changes, one leaves and then the
+    other comes. A surprise and a visit wait for each other.
+  - They stay under the scoreboard and reach at most a little past it, never the felt or the
+    prompt (`laneOf`). With less room they get smaller.
+  - They can be tapped, and nothing else on the floor can. A tap never takes the focus from the
+    table's keys, and a tap or a visit never says anything about the game.
+  - What they bring (the game's matchbox, a toy, a fishbone, popcorn) stays on the floor until
+    the game ends.
+  - With reduced motion they are there without walking. Under 1200×600 and on a phone there are
+    none.
 - **Controls on the floor read on dark wood.** A control that sits off the felt uses
   `.table-panel` / `.table-glass` or its own dark backing; don't rely on the felt's green
   behind it.
@@ -217,6 +230,8 @@ Night follows the device until the player chooses with the button in the homes' 
 - **What is written on the table stands out from it.** By day the wood is pale, so the title's matches and the text are dark; by night the wood is near-black and both are pale: at least 4.5 to 1, over the sun's stripes and the grain too. Pale matches on the pale wood were lost, and a painted teal table (tried in #119) lost the bar. A name on a label has an ink line around it.
 - **The table is there before the app.** The wood is the page's own background (`lib/hub/bar-table.css`, `data-floor` on `<html>`), set by `app.html` before the first paint, so a page that is still loading never shows the other pages' paper. The installed app's splash (`background_color` in the manifest) is the colour of the same wood.
 - **By night the title is the lamp:** its matches light up and the wood gets darker away from them. The boxes don't: every game is as bright as truco, or the far ones look switched off.
+- **Nocturna is there by night,** on a wide window (1200px), in the middle of the room between the corner's buttons and the words under it. She has nothing with her: her matchbox is for the tables. By day there is nobody.
+- **The app's icon is its name in lit matches, with Nocturna's green eyes in the dark behind** (`appIcon` in `scripts/generate-cards.mjs`): the browser's tab, the phone's home screen and the installed app.
 - **A home scrolls the whole window.** On the hub the header is only its buttons (language, night, profile), which stay in place while the table scrolls under them. Never an empty strip of table: it cut the boxes in mid-air.
 - **The bar talks.** Titles and the lines under them are said by someone at the table, about that game: its bluff, its bad luck, its arguments. A line that would fit any other games site ("choose a game", "fun for everyone") is rewritten. Buttons, settings and rules stay plain, so what a thing does is never a riddle.
 - **Truco's home is the same table,** with its matchbook just picked up as the only title: matches spell the app's name, on the hub and small in the logo, and nothing else. Its matches are the only ones there: the two ways to play are plain signs in its yellow and ink, and learning and the reglamento are the four (the worst card) and the ancho de espadas (the one that ends arguments). No panels or lists of icons.

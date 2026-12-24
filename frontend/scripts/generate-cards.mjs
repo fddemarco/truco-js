@@ -133,32 +133,44 @@ function bot() {
   );
 }
 
-function favicon() {
+// The app's icon, in the browser's tab and on the phone's home screen: the app's name in lit
+// matches, and Nocturna's green eyes in the dark behind it (src/lib/mascots). The night fills a
+// rounded tile, or the whole square (`square`) where the phone cuts the corners itself. `safe`:
+// a maskable icon, which may be cut to its middle 80% circle, so the name stays inside it.
+function appIcon({ square = false, safe = false } = {}) {
+  const eye = (side) =>
+    `<g transform="translate(${50 + side * 24.5} ${safe ? 38 : 35}) scale(${safe ? 1.25 : 1.45})"><ellipse rx="24" ry="19" fill="url(#glow)"/>
+<path transform="scale(${side} 1)" d="M16 -8 C8 -14 -2 -12 -8 -6 C-13 -1 -13 5 -10 8 C-4 12 5 12 10 7 C14 3 16 -3 16 -8 Z" fill="url(#iris)" stroke="#050308" stroke-width="1.5"/>
+<ellipse cx="${side}" cy="-1" rx="2.4" ry="9" fill="#050308"/><circle cx="${side + 3.4}" cy="-5.5" r="1.8" fill="#fff"/></g>`;
   return svg(
     APP_NAME,
-    `<rect x="12" y="2" width="40" height="60" rx="5" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/>
-${symbol("espada", 32, 32, 0.5)}`,
-    { width: 64, height: 64, viewBox: "0 0 64 64" },
+    `<defs><radialGradient id="night" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#2a2540"/><stop offset="0.6" stop-color="#15121f"/><stop offset="1" stop-color="#08060d"/></radialGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#b4f25a" stop-opacity="0.55"/><stop offset="1" stop-color="#b4f25a" stop-opacity="0"/></radialGradient>
+<radialGradient id="iris" cx="0.5" cy="0.62" r="0.7"><stop offset="0" stop-color="#e6ff9c"/><stop offset="0.45" stop-color="#a9e64a"/><stop offset="1" stop-color="#4f9422"/></radialGradient>
+<g id="flame"><path d="M0 -0.5 C0.06 -0.3 0.24 -0.18 0.24 0.04 C0.24 0.2 0.13 0.29 0 0.29 S-0.24 0.2 -0.24 0.04 C-0.24 -0.18 -0.06 -0.3 0 -0.5 Z" fill="#ff8a1c" stroke="#7a2608" stroke-width="0.05"/><path d="M0 -0.22 C0.03 -0.1 0.12 -0.03 0.12 0.08 C0.12 0.17 0.07 0.21 0 0.21 S-0.12 0.17 -0.12 0.08 C-0.12 -0.03 -0.03 -0.1 0 -0.22 Z" fill="#fff0b0"/></g>
+<clipPath id="tile"><rect width="100" height="100" rx="${square ? 0 : 22}"/></clipPath></defs>
+<g clip-path="url(#tile)"><rect width="100" height="100" fill="url(#night)"/>
+${eye(-1)}${eye(1)}
+${safe ? litName(17, 57, 66) : litName(7, 58, 86)}</g>`,
+    { width: 100, height: 100, viewBox: "0 0 100 100" },
   );
 }
 
-// The installed app's icon: two cards fanned on the table's felt, the ancho de espadas in front.
-// The felt fills the square (`full`: a maskable icon, and iOS rounds the corners itself) or a
-// rounded tile (the plain icon). The cards stay inside the middle 80% circle that a maskable
-// icon keeps whatever shape the phone cuts.
-function appIcon({ full }) {
-  const tile = full
-    ? `<rect width="100" height="100" fill="url(#felt)"/>`
-    : `<rect width="100" height="100" rx="22" fill="url(#felt)"/>`;
-  const back = (rot, suit) =>
-    `<g transform="rotate(${rot} 50 78)"><rect x="33" y="22" width="34" height="51" rx="4" fill="${PAPER}" stroke="${INK}" stroke-width="2"/>${symbol(suit, 50, 47.5, 0.4)}</g>`;
-  return svg(
-    APP_NAME,
-    `<defs><radialGradient id="felt" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#2a7a44"/><stop offset="1" stop-color="#12482a"/></radialGradient></defs>
-${tile}
-<g transform="translate(-1 4)">${back(-14, "basto")}${back(10, "espada")}</g>`,
-    { width: 100, height: 100, viewBox: "0 0 100 100" },
-  );
+/** The app's name in lit matches, `wide` across from (x, y): its letters taller than the hub's,
+ * to be read small. */
+function litName(x, y, wide) {
+  const TALLER = 1.3;
+  const { matches, width } = spell(APP_NAME);
+  const [left, top] = [0.2, 0.8]; // the room spell leaves around the letters
+  const n = (v) => v.toFixed(2);
+  const down = (v) => n((v - top) * TALLER);
+  const sticks = matches
+    .map((m) => `M${n(m.x1 - left)} ${down(m.y1)}L${n(m.x2 - left)} ${down(m.y2)}`)
+    .join("");
+  const flames = matches
+    .map((m) => `<use href="#flame" x="${n(m.x2 - left)}" y="${down(m.y2)}"/>`)
+    .join("");
+  return `<g transform="translate(${x} ${y}) scale(${(wide / (width - 2 * left)).toFixed(3)})" fill="none"><path d="${sticks}" stroke="#0d0508" stroke-width="0.5" stroke-linecap="round"/><path d="${sticks}" stroke="#ffd58c" stroke-width="0.3"/><path d="${sticks}" stroke="#fff1c9" stroke-width="0.1"/>${flames}</g>`;
 }
 
 // The app's name laid out with matches, the same ones as the hub's title by day, drawn a little
@@ -447,7 +459,7 @@ for (const { key, color } of MARKERS) write(`ui/markers/${key}.svg`, marker(key,
 for (const key of Object.keys(STAT_GLYPHS)) write(`ui/stats/${key}.svg`, medallion(key));
 write("ui/arcade-back-red.svg", arcadeBack({ field: "#b8322f", line: "#8c1f26", sun: "#ffc845" }));
 write("ui/arcade-back-blue.svg", arcadeBack({ field: "#2456a6", line: "#173a78", sun: "#9fd0ff" }));
-write("favicon.svg", favicon());
+write("favicon.svg", appIcon());
 write(APP_LOGO.slice(1), appLogo());
 
 async function png(path, content, size) {
@@ -458,11 +470,11 @@ async function png(path, content, size) {
     .png({ compressionLevel: 9 })
     .toFile(full);
 }
-await png("icons/icon-192.png", appIcon({ full: false }), 192);
-await png("icons/icon-512.png", appIcon({ full: false }), 512);
-await png("icons/icon-maskable-192.png", appIcon({ full: true }), 192);
-await png("icons/icon-maskable-512.png", appIcon({ full: true }), 512);
-await png("apple-touch-icon.png", appIcon({ full: true }), 180);
+await png("icons/icon-192.png", appIcon(), 192);
+await png("icons/icon-512.png", appIcon(), 512);
+await png("icons/icon-maskable-192.png", appIcon({ square: true, safe: true }), 192);
+await png("icons/icon-maskable-512.png", appIcon({ square: true, safe: true }), 512);
+await png("apple-touch-icon.png", appIcon({ square: true }), 180);
 
 await sharp(wood(), { raw: { width: WOOD, height: WOOD, channels: 3 } })
   .webp({ quality: 75 })

@@ -141,9 +141,17 @@ describe("GameTable", () => {
     expect(floor.compareDocumentPosition(felt) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  it("keeps the mascots' floor under the controls, and lets a tap through to it", () => {
+    setup(makeView(), { layout: "desktop" });
+    const floor = screen.getByTestId("mascots");
+    expect(screen.getByTestId("board").contains(floor)).toBe(true);
+    expect(document.querySelector(".rail")!.classList.contains("hit")).toBe(false);
+  });
+
   it("has none on a phone, where the felt fills the screen", () => {
     setup(makeView(), { layout: "mobile" });
     expect(screen.queryByTestId("floor-show")).toBeNull();
+    expect(screen.queryByTestId("mascots")).toBeNull();
   });
 
   it("shows a bot's marker on top of its picture, and none on the others", () => {
