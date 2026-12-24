@@ -24,5 +24,8 @@ export function lessonMarkdown(text: string): string {
     return `@@MATH${formulas.length - 1}@@`;
   });
   const html = marked.parseInline(marked_.replaceAll("\\$", "$")) as string;
-  return html.replace(/@@MATH(\d+)@@/g, (_, i) => formulas[Number(i)]);
+  // "75 %" never splits at the end of a line.
+  return html
+    .replace(/(\d) %/g, "$1\u00a0%")
+    .replace(/@@MATH(\d+)@@/g, (_, i) => formulas[Number(i)]);
 }

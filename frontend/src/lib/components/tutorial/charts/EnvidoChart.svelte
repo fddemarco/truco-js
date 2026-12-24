@@ -35,37 +35,8 @@
   const p = $derived(wins(tanto, sang));
   const any = $derived(wins(tanto, prior));
 
-  // The first tanto worth accepting with, the same one against a random hand, and the last one
-  // that beats only bluffs.
+  // The first tanto worth accepting with: the one place where the answer changes.
   const enough = $derived(curve(sang).find(([, chance]) => chance > bar)?.[0] ?? TO);
-  const points = $derived.by(() => {
-    const list = [
-      {
-        x: enough,
-        y: wins(enough, sang),
-        title: t("learn.chart.envido.p1", { tanto: enough }),
-        text: t("learn.chart.envido.p1.text", { bar: percent(bar) }),
-      },
-      {
-        x: enough,
-        y: wins(enough, prior),
-        title: t("learn.chart.envido.p2"),
-        text: t("learn.chart.envido.p2.text", {
-          tanto: enough,
-          any: percent(wins(enough, prior)),
-          sang: percent(wins(enough, sang)),
-        }),
-      },
-    ];
-    if (enough >= SINGS_FROM)
-      list.push({
-        x: SINGS_FROM - 1,
-        y: wins(SINGS_FROM - 1, sang),
-        title: t("learn.chart.envido.p3", { below: SINGS_FROM - 1 }),
-        text: t("learn.chart.envido.p3.text", { p: percent(wins(SINGS_FROM - 1, sang)) }),
-      });
-    return list;
-  });
 </script>
 
 <div class="chart space-y-2" data-testid="chart-envido">
@@ -91,7 +62,14 @@
       { x: tanto, y: any, color: INK.quiet },
       { x: tanto, y: p, color: INK.canto },
     ]}
-    {points}
+    points={[
+      {
+        x: enough,
+        y: wins(enough, sang),
+        title: t("learn.chart.envido.p1", { tanto: enough }),
+        text: t("learn.chart.envido.p1.text", { bar: percent(bar) }),
+      },
+    ]}
     onpick={(x) => (tanto = Math.round(x))}
     height={240}
   >

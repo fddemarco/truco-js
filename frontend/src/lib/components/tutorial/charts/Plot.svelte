@@ -68,7 +68,7 @@
 
   let measured = $state(0);
   const width = $derived(measured || 480);
-  const box = $derived({ left: 42, right: width - 18, top: 18, bottom: height - 36 });
+  const box = $derived({ left: 42, right: width - 18, top: 26, bottom: height - 36 });
   const px = $derived(
     (v: number) => box.left + ((v - x[0]) / (x[1] - x[0])) * (box.right - box.left),
   );
@@ -175,7 +175,7 @@
 
 {#if lines.length > 1}
   <ul class="mt-1 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-amber-50/90">
-    {#each lines as line (line.name)}
+    {#each lines.filter((line) => line.name) as line (line.name)}
       <li class="flex items-center gap-1.5">
         <span class="h-[3px] w-4 rounded-full" style="background: {line.color}" aria-hidden="true"
         ></span>{line.name}

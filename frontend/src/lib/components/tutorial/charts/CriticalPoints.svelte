@@ -16,27 +16,24 @@
 </script>
 
 {#snippet words(point: Pick<Critical, "title" | "text">, i: number)}
-  <Num n={i + 1} class="mt-0.5" />
+  <Num n={i + 1} />
   <span><b class="text-amber-200">{point.title}</b> {point.text}</span>
 {/snippet}
 
 {#if points.length}
-  <section class="rounded-xl bg-black/25 p-2 text-sm" data-testid="critical-points">
-    <h3 class="px-1.5 pb-1 text-xs font-bold text-amber-100/80">{t("learn.chart.critical")}</h3>
-    <ol>
-      {#each points as point, i (i)}
-        <li>
-          {#if onpick}
-            <button
-              type="button"
-              class="flex w-full gap-2 rounded-lg px-1.5 py-1.5 text-left transition hover:bg-black/30 focus-visible:outline-2 focus-visible:outline-amber-300"
-              onclick={() => onpick(i)}>{@render words(point, i)}</button
-            >
-          {:else}
-            <p class="flex gap-2 px-1.5 py-1.5">{@render words(point, i)}</p>
-          {/if}
-        </li>
-      {/each}
-    </ol>
-  </section>
+  <ol class="text-sm" aria-label={t("learn.chart.critical")} data-testid="critical-points">
+    {#each points as point, i (i)}
+      <li>
+        {#if onpick}
+          <button
+            type="button"
+            class="flex w-full gap-2 rounded-lg px-1.5 py-1.5 text-left transition hover:bg-black/30 focus-visible:outline-2 focus-visible:outline-amber-300"
+            onclick={() => onpick(i)}>{@render words(point, i)}</button
+          >
+        {:else}
+          <p class="flex gap-2 px-1.5 py-1.5">{@render words(point, i)}</p>
+        {/if}
+      </li>
+    {/each}
+  </ol>
 {/if}

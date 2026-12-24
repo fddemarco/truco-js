@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/svelte";
+import { fireEvent, render, screen, within } from "@testing-library/svelte";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Level } from "$lib/tutorial/levels";
 import Lesson from "./Lesson.svelte";
@@ -9,8 +9,7 @@ const text = (es: string) => ({ es, en: es });
 const level: Level = {
   id: "cartas",
   tier: "basic",
-  requires: [],
-  table: "1v1",
+  card: "1e",
   title: text("Prueba"),
   summary: text(""),
   practice: { format: "pica_pica", mode: "strict" },
@@ -76,17 +75,12 @@ describe("Lesson", () => {
     expect(screen.getByTestId("lesson-done").textContent).toContain("1 de 2 respuestas correctas");
   });
 
-  it("opens the cheatsheet without losing the lesson's place", async () => {
+  it("has only the way out and how far along it is on top", () => {
     render(Lesson, { level });
-    await fireEvent.click(screen.getByRole("button", { name: /Continuar/ }));
-    await fireEvent.click(screen.getByRole("button", { name: "12 de oros" }));
-    await fireEvent.click(screen.getByRole("button", { name: "Machete" }));
-    // The formulas are typeset with KaTeX.
-    expect(screen.getByTestId("cheatsheet").querySelector(".katex")).toBeTruthy();
-    expect(screen.getByTestId("cheatsheet").textContent).toContain("Querer");
-    expect(screen.queryByTestId("lesson-step")).toBeNull();
-    await fireEvent.click(screen.getByRole("button", { name: /Volver a la lección/ }));
-    expect(screen.getByRole("status").textContent).toContain("¡Esa es!");
+    const top = screen.getByRole("banner");
+    expect(within(top).getAllByRole("link")).toHaveLength(1);
+    expect(within(top).queryByRole("button")).toBeNull();
+    expect(within(top).getByRole("progressbar")).toBeTruthy();
   });
 
   it("draws each ronda's result as a win, lose or draw marker, with the colour guide", () => {

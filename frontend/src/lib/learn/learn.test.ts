@@ -208,9 +208,12 @@ describe("LessonPlayer", () => {
     completeLevel("prueba", "uno", 2, 2);
     render(LessonPage, { course, id: "dos" });
     await fireEvent.click(screen.getByRole("button", { name: /Continuar/ }));
-    expect(screen.getByRole("link", { name: "Volver al camino" }).getAttribute("href")).toBe(
+    // The cross on top, and the button once there is no next level.
+    const back = screen.getAllByRole("link", { name: "Volver al camino" });
+    expect(back.map((link) => link.getAttribute("href"))).toEqual([
       "/prueba/learn",
-    );
+      "/prueba/learn",
+    ]);
   });
 
   it("says so when the level doesn't exist", () => {

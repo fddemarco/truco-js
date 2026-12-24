@@ -17,6 +17,8 @@
     type Option,
     type Text,
   } from "./course";
+  import LessonBar from "./LessonBar.svelte";
+  import LessonNav from "./LessonNav.svelte";
   import { completeLevel, nextLevel, stars } from "./progress.svelte";
 
   /**
@@ -140,31 +142,15 @@
 {/snippet}
 
 <section
-  class="theme-table table-panel mx-auto max-w-3xl space-y-4 rounded-2xl p-4 sm:p-6"
+  class="theme-table table-panel mx-auto max-w-2xl space-y-4 rounded-2xl p-4 sm:p-6"
   data-testid="lesson"
 >
-  <header class="space-y-2">
-    <div class="flex items-center justify-between gap-3 text-xs font-semibold text-amber-100/70">
-      <a href={home} class="rounded px-1 hover:text-amber-50">← {t("learn.backToPath")}</a>
-      <span>{course.name}</span>
-    </div>
-    <h1 class="text-2xl font-black text-amber-200">{tr(level.title)}</h1>
-    {#if !finished}
-      <div
-        class="h-1.5 overflow-hidden rounded-full bg-black/30"
-        role="progressbar"
-        aria-valuemin={0}
-        aria-valuemax={level.steps.length}
-        aria-valuenow={index + 1}
-        aria-label={t("learn.step", { n: index + 1, total: level.steps.length })}
-      >
-        <div
-          class="h-full rounded-full bg-amber-400 transition-all"
-          style="width: {((index + 1) / level.steps.length) * 100}%"
-        ></div>
-      </div>
-    {/if}
-  </header>
+  <LessonBar
+    back={home}
+    title={tr(level.title)}
+    at={finished ? level.steps.length : index + 1}
+    total={level.steps.length}
+  />
 
   {#if finished}
     {@const result = { correct, total: questions }}
@@ -192,10 +178,10 @@
     {#key index}
       <div class="space-y-4" data-testid="lesson-step" data-kind={step.kind}>
         {#if step.kind === "info"}
-          <h2 class="text-lg font-bold">{tr(step.title)}</h2>
+          <h2 class="text-xl font-black text-amber-200">{tr(step.title)}</h2>
           <p class="lesson-text leading-relaxed text-amber-50/90">{@html md(step.body)}</p>
         {:else}
-          <h2 class="text-lg font-bold">{@html md(step.prompt)}</h2>
+          <h2 class="text-xl font-black text-amber-200">{@html md(step.prompt)}</h2>
         {/if}
         {#if step.rows?.length}{@render rows(step.rows)}{/if}
         {#if step.figure}
@@ -283,22 +269,9 @@
       </div>
     {/key}
 
-    <div class="flex items-center justify-between gap-3 pt-2">
-      <span class="text-xs text-amber-100/60">
-        {t("learn.step", { n: index + 1, total: level.steps.length })}
-      </span>
-      <div class="flex gap-2">
-        {#if index > 0}
-          <button type="button" class="btn min-h-11 px-4" onclick={() => goTo(index - 1)}>
-            ← {t("learn.previous")}
-          </button>
-        {/if}
-        {#if step.kind === "info" || answer !== null}
-          <button type="button" class="btn btn-primary min-h-11 px-6" onclick={advance}>
-            {t("learn.continue")} →
-          </button>
-        {/if}
-      </div>
-    </div>
+    <LessonNav
+      onback={index > 0 ? () => goTo(index - 1) : undefined}
+      onnext={step.kind === "info" || answer !== null ? advance : undefined}
+    />
   {/if}
 </section>

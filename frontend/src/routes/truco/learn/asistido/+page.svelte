@@ -1,6 +1,6 @@
 <script lang="ts">
   import MarkerBadge from "$lib/components/MarkerBadge.svelte";
-  import PageHeader from "$lib/components/PageHeader.svelte";
+  import LearnHeader from "$lib/learn/LearnHeader.svelte";
   import { CHAMPION } from "$lib/bots/roster";
   import { i18n, t } from "$lib/i18n.svelte";
   import { ASSISTED_RIVALS, DEFAULT_ASSISTED_RIVAL, startAssisted } from "$lib/tutorial/practice";
@@ -19,12 +19,13 @@
 </script>
 
 <section class="mx-auto max-w-2xl space-y-5">
-  <PageHeader
+  <LearnHeader
     title={t("learn.assisted.title")}
-    intro={t("learn.assisted.intro")}
     back="/truco/learn"
     backLabel={t("learn.backToPath")}
   />
+
+  <p class="text-slate-700">{t("learn.assisted.intro")}</p>
 
   <div class="theme-table table-panel space-y-4 rounded-2xl p-4 sm:p-6">
     <div class="flex items-center gap-3">
@@ -37,9 +38,7 @@
         <MarkerBadge marker={CHAMPION.marker} />
       </span>
       <p class="text-sm text-amber-50">
-        <strong>{CHAMPION.label[i18n.locale]}</strong> · {t("play.elo", {
-          elo: CHAMPION.elo,
-        })}
+        <strong>{CHAMPION.label[i18n.locale]}</strong>
       </p>
     </div>
 
@@ -62,10 +61,6 @@
               onclick={() => (rival = b.key)}
             >
               <span class="font-bold text-amber-50">{b.level?.[i18n.locale]}</span>
-              <span
-                class="rounded-full bg-black/30 px-2 py-0.5 text-xs font-semibold text-amber-200 tabular-nums"
-                >{t("play.elo", { elo: b.elo })}</span
-              >
             </button>
           </li>
         {/each}

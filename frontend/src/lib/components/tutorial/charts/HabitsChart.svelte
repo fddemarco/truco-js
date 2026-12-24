@@ -1,17 +1,19 @@
 <script lang="ts">
   import { i18n, t } from "$lib/i18n.svelte";
   import { HABITS, SHOWN_HABITS } from "$lib/tutorial/habits";
-  import { signed } from "./format";
   import CriticalPoints from "./CriticalPoints.svelte";
   import Num from "./Num.svelte";
   import Pick from "./Pick.svelte";
   import { INK } from "./Plot.svelte";
 
   /**
-   * What each of the champion's habits is worth: the partidos it loses with that habit switched
-   * off, longest bar first, with the margin of the measurement drawn over it.
+   * What each of the champion's habits is worth: the partidos it loses without it, longest bar
+   * first. One that loses partidos goes the other way, in the other colour.
    */
-  let group = $state(0);
+  let { strong = false }: { strong?: boolean } = $props();
+  // Where it starts; the reader switches from there.
+  // svelte-ignore state_referenced_locally
+  let group = $state(strong ? 1 : 0);
   const key = $derived(group === 0 ? ("table" as const) : ("strong" as const));
   const rows = $derived(
     SHOWN_HABITS.map((h) => ({ ...h, lost: HABITS.worth[h.id][key] })).sort(
@@ -29,9 +31,12 @@
     ),
   );
   // One scale for both groups, so switching between them compares.
-  const ends = SHOWN_HABITS.flatMap((h) =>
-    [HABITS.worth[h.id].table, HABITS.worth[h.id].strong].flatMap(([m, ci]) => [m - ci, m + ci]),
-  );
+  const ends = SHOWN_HABITS.flatMap((h) => [
+    HABITS.worth[h.id].table[0],
+    HABITS.worth[h.id].strong[0],
+  ]);
+  const points = (v: number) =>
+    v.toLocaleString(i18n.locale, { maximumFractionDigits: 1 }).replace("-", "−");
   const low = Math.min(0, ...ends);
   const span = Math.max(...ends) - low;
   const at = (v: number) => ((v - low) / span) * 100;
@@ -43,46 +48,37 @@
     options={[t("learn.chart.habits.table"), t("learn.chart.habits.strong")]}
     bind:value={group}
   />
-  <p class="text-xs text-amber-100/80">{t("learn.chart.habits.lost")}</p>
-  <ul class="felt-inset space-y-2.5 rounded-xl p-3" aria-label={t("learn.chart.habits.lost")}>
-    {#each rows as { id, name, instead, lost: [mean, margin] } (id)}
-      <li data-habit={id}>
-        <p class="flex items-baseline justify-between gap-3">
-          <span class="flex gap-1.5 font-semibold">
+  <figure class="felt-inset rounded-xl p-3">
+    <figcaption class="mb-2 text-xs text-amber-50/90">{t("learn.chart.habits.lost")}</figcaption>
+    <ul class="space-y-1.5">
+      {#each rows as { id, name, lost: [mean] } (id)}
+        <li
+          class="grid grid-cols-[minmax(0,5fr)_minmax(0,4fr)_2.5rem] items-center gap-2"
+          data-habit={id}
+        >
+          <span class="flex items-center gap-1.5 text-sm leading-tight">
+            {name[i18n.locale]}
             {#if id === rows[0].id}<Num n={1} />{/if}
             {#if turning.some((h) => h.id === id)}<Num n={2} />{/if}
-            {name[i18n.locale]}
           </span>
-          <span class="whitespace-nowrap tabular-nums">
-            {#if Math.abs(mean) <= margin}
-              <span class="text-xs text-amber-100/70">{t("learn.chart.habits.none")}</span>
-            {:else}
-              <b class="text-amber-200">{signed(mean)}</b>
-              <span class="text-xs text-amber-100/70">± {margin.toLocaleString(i18n.locale)}</span>
-            {/if}
+          <span class="relative h-3.5" aria-hidden="true">
+            <span
+              class="absolute h-full {mean < 0 ? 'rounded-l-[4px]' : 'rounded-r-[4px]'}"
+              style="left: {at(Math.min(0, mean))}%; width: {at(Math.abs(mean)) -
+                at(0)}%; background: {mean < 0 ? INK.noQuiero : INK.canto}"
+            ></span>
+            <span class="absolute -inset-y-1 w-px bg-amber-100/50" style="left: {at(0)}%"></span>
           </span>
-        </p>
-        <p class="text-xs text-amber-100/70">{instead[i18n.locale]}</p>
-        <div class="relative mt-1 h-3" aria-hidden="true">
-          <span
-            class="absolute h-full {mean < 0 ? 'rounded-l-[4px]' : 'rounded-r-[4px]'}"
-            style="left: {at(Math.min(0, mean))}%; width: {at(Math.abs(mean)) -
-              at(0)}%; background: {mean < 0 ? INK.noQuiero : INK.canto}"
-          ></span>
-          <span
-            class="absolute top-1/2 h-px bg-amber-50"
-            style="left: {at(mean - margin)}%; width: {at(mean + margin) - at(mean - margin)}%"
-          ></span>
-          <span class="absolute -inset-y-0.5 w-px bg-amber-100/50" style="left: {at(0)}%"></span>
-        </div>
-      </li>
-    {/each}
-  </ul>
+          <span class="text-right text-sm font-bold tabular-nums">{points(mean)}</span>
+        </li>
+      {/each}
+    </ul>
+  </figure>
   <CriticalPoints
     points={[
       {
         title: t("learn.chart.habits.p1", { habit: rows[0].name[i18n.locale] }),
-        text: t("learn.chart.habits.p1.text", { lost: signed(rows[0].lost[0]).slice(1) }),
+        text: t("learn.chart.habits.p1.text"),
       },
       {
         title: t("learn.chart.habits.p2"),

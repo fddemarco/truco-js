@@ -16,11 +16,12 @@
     type Result,
   } from "$lib/tutorial/lesson";
   import type { Level, Text, Who } from "$lib/tutorial/levels";
+  import LessonBar from "$lib/learn/LessonBar.svelte";
+  import LessonNav from "$lib/learn/LessonNav.svelte";
   import { lessonMarkdown } from "$lib/tutorial/markdown";
   import { startAssisted, startPractice } from "$lib/tutorial/practice";
   import { completeLevel, nextLevel, stars } from "$lib/tutorial/progress.svelte";
   import { card, cards } from "$lib/tutorial/truco";
-  import Cheatsheet from "./Cheatsheet.svelte";
   import ResultMarker from "./ResultMarker.svelte";
   import TutorialStat from "./TutorialStat.svelte";
 
@@ -38,8 +39,6 @@
   let finished = $state(false);
   let starting = $state(false);
   let practiceError = $state<string | null>(null);
-  // The cheatsheet opens in place of the step, so the lesson keeps its step and answers.
-  let cheats = $state(false);
 
   const step = $derived(level.steps[index]);
   const answer = $derived(answers[index] ?? null);
@@ -50,7 +49,7 @@
   const right = $derived(expected(step));
   const questions = $derived(level.steps.filter(isQuestion).length);
   const ok = $derived(answer !== null && isRight(step, answer));
-  // The tree's suggestion once this level is done: the first unfinished level, in tree order.
+  // The path's suggestion once this level is done: its first unfinished level.
   const next = $derived(finished ? nextLevel() : undefined);
 
   const tr = (text: Text) => text[i18n.locale];
@@ -117,7 +116,7 @@
   }
 
   function onkeydown(e: KeyboardEvent) {
-    if (e.key !== "Enter" || finished || cheats || e.target instanceof HTMLInputElement) return;
+    if (e.key !== "Enter" || finished || e.target instanceof HTMLInputElement) return;
     if (step.kind === "info" || answer !== null) {
       e.preventDefault();
       advance();
@@ -177,52 +176,15 @@
   </div>
 {/snippet}
 
-<section class="theme-table table-panel mx-auto max-w-3xl space-y-4 rounded-2xl p-4 sm:p-6">
-  <header class="space-y-2">
-    <div class="flex items-center justify-between gap-3 text-xs font-semibold text-amber-100/70">
-      <a href="/truco/learn" class="rounded px-1 hover:text-amber-50">← {t("learn.backToPath")}</a>
-      <span class="flex items-center gap-3">
-        <button
-          type="button"
-          class="rounded px-1 underline hover:text-amber-50"
-          aria-pressed={cheats}
-          onclick={() => (cheats = !cheats)}
-        >
-          {t("learn.cheats.title")}
-        </button>
-        <span
-          >{t(`learn.tier.${level.tier}` as MessageKey)} · {t(
-            `learn.table.${level.table}` as MessageKey,
-          )}</span
-        >
-      </span>
-    </div>
-    <h1 class="text-2xl font-black text-amber-200">{tr(level.title)}</h1>
-    {#if !finished}
-      <div
-        class="h-1.5 overflow-hidden rounded-full bg-black/30"
-        role="progressbar"
-        aria-valuemin={0}
-        aria-valuemax={level.steps.length}
-        aria-valuenow={index + 1}
-        aria-label={t("learn.step", { n: index + 1, total: level.steps.length })}
-      >
-        <div
-          class="h-full rounded-full bg-amber-400 transition-all"
-          style="width: {((index + 1) / level.steps.length) * 100}%"
-        ></div>
-      </div>
-    {/if}
-  </header>
+<section class="theme-table table-panel mx-auto max-w-2xl space-y-4 rounded-2xl p-4 sm:p-6">
+  <LessonBar
+    back="/truco/learn"
+    title={tr(level.title)}
+    at={finished ? level.steps.length : index + 1}
+    total={level.steps.length}
+  />
 
-  {#if cheats}
-    <Cheatsheet />
-    <div class="flex justify-end pt-2">
-      <button type="button" class="btn btn-primary min-h-11 px-6" onclick={() => (cheats = false)}>
-        ← {t("learn.cheats.backToLesson")}
-      </button>
-    </div>
-  {:else if finished}
+  {#if finished}
     {@const result = { correct, total: questions }}
     <div class="space-y-4 py-4 text-center" data-testid="lesson-done">
       <p class="text-4xl text-amber-300" aria-hidden="true">
@@ -247,7 +209,6 @@
         {:else}
           {t("learn.practiceHint", {
             table: tableName,
-            mode: t(`learn.mode.${level.practice.mode}` as MessageKey),
           })}
         {/if}
       </p>
@@ -258,18 +219,18 @@
       <div class="space-y-4" data-testid="lesson-step" data-kind={step.kind}>
         {#if showGuide}{@render guide()}{/if}
         {#if step.kind === "info"}
-          <h2 class="text-lg font-bold">{tr(step.title)}</h2>
+          <h2 class="text-xl font-black text-amber-200">{tr(step.title)}</h2>
           <p class="lesson-text leading-relaxed text-amber-50/90">{@html md(step.body)}</p>
           {#if step.cards}<div class="felt-inset rounded-xl p-3">
               {@render hand(step.cards, true)}
             </div>{/if}
         {:else if step.kind === "ronda"}
-          <h2 class="text-lg font-bold">
+          <h2 class="text-xl font-black text-amber-200">
             {#if step.prompt}{@html md(step.prompt)}{:else}{t("learn.whoWins")}{/if}
           </h2>
           <div class="felt-inset rounded-xl p-3">{@render plays(step.plays)}</div>
         {:else if step.kind === "mano"}
-          <h2 class="text-lg font-bold">{t("learn.whoTakesMano")}</h2>
+          <h2 class="text-xl font-black text-amber-200">{t("learn.whoTakesMano")}</h2>
           <div class="felt-inset space-y-2 rounded-xl p-3">
             <ol class="grid grid-cols-3 gap-2 text-center">
               {#each step.rondas as r, i (i)}
@@ -291,10 +252,10 @@
             </p>
           </div>
         {:else if step.kind === "tanto"}
-          <h2 class="text-lg font-bold">{t("learn.tantoPrompt")}</h2>
+          <h2 class="text-xl font-black text-amber-200">{t("learn.tantoPrompt")}</h2>
           <div class="felt-inset rounded-xl p-3">{@render hand(step.hand)}</div>
         {:else if step.kind === "envido"}
-          <h2 class="text-lg font-bold">{t("learn.envidoPrompt")}</h2>
+          <h2 class="text-xl font-black text-amber-200">{t("learn.envidoPrompt")}</h2>
           <div class="felt-inset rounded-xl p-4 text-center">
             <p class="text-xl font-black text-amber-200">
               {step.chain.map((c) => c.replace("_", " ")).join(" – ")}:
@@ -307,7 +268,7 @@
             {/if}
           </div>
         {:else if step.kind === "choice"}
-          <h2 class="text-lg font-bold">{@html md(step.prompt)}</h2>
+          <h2 class="text-xl font-black text-amber-200">{@html md(step.prompt)}</h2>
           {#if step.table || (step.hand && !step.cardOptions)}
             <div class="felt-inset space-y-3 rounded-xl p-3">
               {#if step.table}
@@ -421,22 +382,9 @@
       </div>
     {/key}
 
-    <div class="flex items-center justify-between gap-3 pt-2">
-      <span class="text-xs text-amber-100/60">
-        {t("learn.step", { n: index + 1, total: level.steps.length })}
-      </span>
-      <div class="flex gap-2">
-        {#if index > 0}
-          <button type="button" class="btn min-h-11 px-4" onclick={() => goTo(index - 1)}>
-            ← {t("learn.previous")}
-          </button>
-        {/if}
-        {#if step.kind === "info" || answer !== null}
-          <button type="button" class="btn btn-primary min-h-11 px-6" onclick={advance}>
-            {t("learn.continue")} →
-          </button>
-        {/if}
-      </div>
-    </div>
+    <LessonNav
+      onback={index > 0 ? () => goTo(index - 1) : undefined}
+      onnext={step.kind === "info" || answer !== null ? advance : undefined}
+    />
   {/if}
 </section>

@@ -7,7 +7,10 @@
   import Slider from "./Slider.svelte";
   import Verdict from "./Verdict.svelte";
 
-  /** Quiero against no quiero by the chance of winning: the break-even is where they cross. */
+  /**
+   * Quiero against no quiero by the chance of winning. It marks one place, where they cross,
+   * because that is the only one where the answer changes.
+   */
   const STAKES = [...TRUCOS, ...ENVIDOS.slice(0, 2)];
   let canto = $state(0);
   let chance = $state(35);
@@ -19,6 +22,8 @@
   const no = $derived(-s.noQuerido);
   const LOW = -4.4;
   const HIGH = 4.4;
+  /** The height of the sides' names, over the lines. */
+  const NAMES = 3.2;
 </script>
 
 <div class="chart space-y-2" data-testid="chart-accept">
@@ -30,7 +35,7 @@
     xTicks={PERCENT_TICKS.map((at) => ({ at, text: percent(at) }))}
     yTicks={[-4, -2, 0, 2, 4].map((at) => ({ at, text: signed(at) }))}
     xName={t("learn.chart.chance")}
-    yName={t("learn.chart.points")}
+    yName={t("learn.chart.average")}
     lines={[
       {
         name: "Quiero",
@@ -59,6 +64,8 @@
           [bar, HIGH],
           [bar, LOW],
         ],
+        // Written only where it fits; the line's name says it anyway.
+        label: bar >= 0.24 ? [bar / 2, NAMES] : undefined,
       },
       {
         name: "Quiero",
@@ -69,6 +76,7 @@
           [1, HIGH],
           [1, LOW],
         ],
+        label: [(bar + 1) / 2, NAMES],
       },
     ]}
     rules={[{ axis: "x", at: bar, label: percent(bar, 1) }]}
@@ -83,12 +91,6 @@
         y: no,
         title: t("learn.chart.accept.p1", { bar: percent(bar, 1) }),
         text: t("learn.chart.accept.p1.text", { no: signed(no) }),
-      },
-      {
-        x: 0.5,
-        y: 0,
-        title: t("learn.chart.accept.p2"),
-        text: t("learn.chart.accept.p2.text", { bar: percent(bar, 1) }),
       },
     ]}
     onpick={(x) => (chance = Math.round(x * 100))}

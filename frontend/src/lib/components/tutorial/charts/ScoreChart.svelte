@@ -23,8 +23,8 @@
     ]),
   );
 
-  // Where refusing already gives the partido away, where the score starts asking for less than
-  // the points do, and level scores, when each is far enough from the others to be read apart.
+  // Where refusing already gives the partido away, and where the score starts asking for less
+  // than the points do, when it is far enough from the other to be read apart.
   const points = $derived.by(() => {
     const gone = TARGET - s.noQuerido;
     const list = [
@@ -41,14 +41,7 @@
         x: under,
         y: curve[under][1],
         title: t("learn.chart.score.p2", { theirs: under }),
-        text: t("learn.chart.score.p2.text", { mine }),
-      });
-    if (gone - mine > 2 && Math.abs(under - mine) > 2)
-      list.push({
-        x: mine,
-        y: curve[mine][1],
-        title: t("learn.chart.score.p3", { mine }),
-        text: t("learn.chart.score.p3.text", { bar: percent(curve[mine][1]) }),
+        text: t("learn.chart.score.p2.text"),
       });
     return list;
   });

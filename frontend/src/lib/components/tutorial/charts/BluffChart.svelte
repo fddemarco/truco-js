@@ -7,15 +7,16 @@
   import Slider from "./Slider.svelte";
   import Verdict from "./Verdict.svelte";
 
-  /** Singing with a hand that can't win against staying quiet, by how often the rival refuses. */
+  /**
+   * Singing with a hand that can't win against staying quiet, by how often the rival refuses.
+   * It marks one place: where the bluff starts to pay.
+   */
   let canto = $state(0);
   let refuses = $state(45);
 
   const s = $derived(TRUCOS[canto]);
   const f = $derived(refuses / 100);
   const bar = $derived(bluffBreakEven(s.querido, s.noQuerido, s.base));
-  // Where the bluff itself stops losing points: f·N = (1 − f)·Q.
-  const free = $derived(s.querido / (s.querido + s.noQuerido));
   const sing = $derived(singValue(f, 0, s.querido, s.noQuerido));
   const LOW = -4.4;
   const HIGH = 3.4;
@@ -30,7 +31,7 @@
     xTicks={PERCENT_TICKS.map((at) => ({ at, text: percent(at) }))}
     yTicks={[-4, -2, 0, 2].map((at) => ({ at, text: signed(at) }))}
     xName={t("learn.chart.refuses")}
-    yName={t("learn.chart.points")}
+    yName={t("learn.chart.average")}
     lines={[
       {
         name: t("learn.chart.sing"),
@@ -59,6 +60,7 @@
           [1, HIGH],
           [1, LOW],
         ],
+        label: [(bar + 1) / 2, 2.4],
       },
     ]}
     rules={[{ axis: "x", at: bar, label: percent(bar, 1) }]}
@@ -73,21 +75,6 @@
         y: -s.base,
         title: t("learn.chart.bluff.p1", { bar: percent(bar, 1) }),
         text: t("learn.chart.bluff.p1.text", { quiet: signed(-s.base) }),
-      },
-      {
-        x: free,
-        y: 0,
-        title: t("learn.chart.bluff.p2", { free: percent(free, 1) }),
-        text: t("learn.chart.bluff.p2.text"),
-      },
-      {
-        x: 0,
-        y: -s.querido,
-        title: t("learn.chart.bluff.p3"),
-        text: t("learn.chart.bluff.p3.text", {
-          sing: signed(-s.querido),
-          quiet: signed(-s.base),
-        }),
       },
     ]}
     onpick={(x) => (refuses = Math.round(x * 100))}
