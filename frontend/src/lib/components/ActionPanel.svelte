@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { ActionKind, GameAction } from "$lib/api/client";
   import { panelSlots } from "$lib/controls";
-  import { ACTION_LABELS, actionLabel, FLOR_ANSWERS } from "$lib/game";
+  import { ACTION_LABELS, actionLabel } from "$lib/game";
   import { t } from "$lib/i18n.svelte";
   import { keyHint } from "$lib/keys";
   import { bindings } from "$lib/profile.svelte";
@@ -89,7 +89,7 @@
   function label(a: GameAction | null, fallback: string): string {
     if (!a) return fallback;
     if (a.kind === "declarar") return t("game.declareN", { n: a.number ?? 0 });
-    return (florPending && FLOR_ANSWERS[a.kind]) || actionLabel(a);
+    return actionLabel(a);
   }
   function keyOf(a: GameAction | null): string | null {
     return showKeys && a ? keyHint(a.kind, keys) : null;

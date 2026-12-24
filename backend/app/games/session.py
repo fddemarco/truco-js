@@ -78,11 +78,6 @@ INTERACTIVE_DEAL_WAIT_MS: dict[GameSpeed, int] = {"normal": 6000, "fast": 3000, 
 
 # The server's bot that plays for a client-side bot when its sim can't (ADR 0010).
 FALLBACK = PRESETS[0].settings
-# How the answers to a flor are said, and so the kinds of their events.
-FLOR_ANSWERS = {
-    ActionKind.QUIERO: "con_flor_quiero",
-    ActionKind.NO_QUIERO: "con_flor_me_achico",
-}
 # Moves only the interactive rules have, which the server's bot answers for a client-side one.
 SERVER_KINDS = {ActionKind.DECLARAR, ActionKind.ACEPTAR_PERDON, ActionKind.OBJETAR}
 
@@ -578,8 +573,6 @@ class GameSession(TableGame[GameView]):
             ]
         card = card_model(action.card) if action.card else None
         event = EventView(seat=seat, kind=str(action.kind), card=card, number=action.number)
-        if flor_turn is not None:
-            event.kind = FLOR_ANSWERS.get(action.kind, event.kind)
         if action.kind == ActionKind.SENA:
             event.card = event.number = None  # a seña is private
             event.kind = "sena"

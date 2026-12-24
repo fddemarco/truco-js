@@ -33,14 +33,6 @@ export const ACTION_LABELS: Record<ActionKind, string> = {
   contraflor_al_resto: "Contraflor al resto",
 };
 
-/** How the answers to a flor are said: the buttons, and the kinds of their events. */
-export const FLOR_ANSWERS: Record<string, string> = {
-  quiero: "Con flor quiero",
-  no_quiero: "Con flor me achico",
-  con_flor_quiero: "Con flor quiero",
-  con_flor_me_achico: "Con flor me achico",
-};
-
 // --- seating ---------------------------------------------------------------------------------
 // A rectangular table, three per side (1.2). Going around it, side 0 has seats 0-1-2 from left
 // to right and side 1 continues with 3-4-5, so play (seat + 1, to the right, 5.5) moves around

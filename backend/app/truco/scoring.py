@@ -31,7 +31,7 @@ from app.truco.envido import (
     EnvidoCall,
     reglamento_envido_points,
 )
-from app.truco.flor import ACHICO_POINTS, CONTRAFLOR_POINTS, FLOR_POINTS, FlorCall
+from app.truco.flor import CONTRAFLOR_POINTS, FLOR_POINTS, FLOR_REFUSED_POINTS, FlorCall
 from app.truco.truco import LADDER, TrucoCall
 
 DEFAULT_TARGET = 30
@@ -208,7 +208,7 @@ class Scoring:
     ) -> int:
         """Points of a flor a rival answered (`app/truco/flor.py`); `flores`: in the mano."""
         if not accepted:
-            return CONTRAFLOR_POINTS if len(calls) > 2 else ACHICO_POINTS
+            return CONTRAFLOR_POINTS if len(calls) > 2 else FLOR_REFUSED_POINTS
         if calls[-1] == FlorCall.AL_RESTO:
             falta = self.falta_points(pica_pica=pica_pica, scores=scores, winner=winner)
             return falta + FLOR_POINTS * flores

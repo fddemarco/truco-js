@@ -552,8 +552,6 @@
     quiero: "bg-violet-500 text-white",
     aceptar_perdon: "bg-violet-500 text-white",
     no_quiero: "bg-teal-500 text-white",
-    con_flor_quiero: "bg-violet-500 text-white",
-    con_flor_me_achico: "bg-teal-500 text-white",
   };
 
   const TONES = {

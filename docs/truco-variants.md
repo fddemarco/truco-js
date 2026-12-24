@@ -10,11 +10,13 @@ This page is the spec of those variants: `backend/app/truco/scoring.py` and `flo
 | Version | What it changes |
 |---|---|
 | Reglamento | nothing |
-| Con flor | flor, and the falta envido is always what the leader lacks |
-| Envido sin sumar | the cantos of the envido don't add up, and the falta envido is always what the leader lacks |
+| Cordobés | flor, and the falta envido is always what the leader lacks |
+| Tucumano | the cantos of the envido don't add up, and the falta envido is always what the leader lacks |
 | Bonaerense | to 40, flor, and 2 points when the rival goes to the mazo without playing or singing |
 | Mendocino | the falta envido decides the partido |
 
+Bonaerense and Mendocino are named after where their rules come from.
+Cordobés and Tucumano are only names, chosen to go with them: no source says those rules belong to those provinces.
 Only Bonaerense sets the partido's length.
 The versions are sets of the variants below and live in the frontend only (`frontend/src/lib/setup/variants.ts`): the API gets the variants.
 
@@ -30,7 +32,7 @@ The versions are sets of the variants below and live in the frontend only (`fron
 
 | Answer | Points |
 |---|---|
-| Con flor me achico | 4 for the other team |
+| No quiero | 4 for the other team |
 | Contraflor, querida | 6 for the best flor |
 | Contraflor, refused | 4 |
 | Contraflor al resto, querida | what a falta envido is worth at this table, plus 3 per flor in the mano |

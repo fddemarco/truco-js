@@ -128,7 +128,7 @@ def test_each_flor_of_a_team_is_three_points(mode):
 @pytest.mark.parametrize(
     ("moves", "points"),
     [
-        ([K.NO_QUIERO], [4, 0]),  # con flor me achico
+        ([K.NO_QUIERO], [4, 0]),
         ([K.CONTRAFLOR, K.QUIERO], [0, 6]),
         ([K.CONTRAFLOR, K.NO_QUIERO], [0, 4]),
         ([K.CONTRAFLOR_AL_RESTO, K.NO_QUIERO], [0, 4]),
@@ -298,4 +298,4 @@ def test_bots_weigh_their_flor():
     assert plays(h) == K.NO_QUIERO
     poor = duel(RuleMode.STRICT, FLOR_38, [c(10, "copa"), c(11, "copa"), c(1, "copa")])
     act(poor, K.FLOR)
-    assert plays(poor) == K.NO_QUIERO  # con flor me achico
+    assert plays(poor) == K.NO_QUIERO

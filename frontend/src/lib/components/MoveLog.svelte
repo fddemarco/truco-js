@@ -24,9 +24,8 @@
   /** How a plain move reads: answers, cantos and the mazo each have their tone. */
   function tone(kind: string): string {
     if (LOUD.has(kind)) return "canto";
-    if (kind.endsWith("quiero") && kind !== "no_quiero") return "yes";
-    if (kind === "son_buenas" || kind === "aceptar_perdon") return "yes";
-    if (kind === "no_quiero" || kind === "con_flor_me_achico" || LEAVE.has(kind)) return "no";
+    if (kind === "quiero" || kind === "son_buenas" || kind === "aceptar_perdon") return "yes";
+    if (kind === "no_quiero" || LEAVE.has(kind)) return "no";
     if (kind === "interferencia" || kind === "reclamar" || kind === "objetar") return "claim";
     return "";
   }

@@ -8,7 +8,7 @@ way to play it (`docs/truco-variants.md`):
   an envido or a truco is sung (the flor goes first). It voids the envido of the mano, even one
   already sung.
 - No rival has one: 3 points for each flor of the team.
-- A rival has one too: they answer it. "Con flor me achico" (no quiero) gives 4; contraflor plays
+- A rival has one too: they answer it. No quiero gives 4; contraflor plays
   6 points for the best flor, 4 if refused; contraflor al resto plays what a falta envido is worth
   at this table plus 3 for each flor in the mano, 4 if refused, or 6 after a contraflor (raising
   accepts it, as in the envido, B.3). That settles every flor of the mano.
@@ -24,7 +24,7 @@ from enum import StrEnum
 from app.truco.cards import Card
 
 FLOR_POINTS = 3
-ACHICO_POINTS = 4  # con flor me achico, and a contraflor or al resto refused
+FLOR_REFUSED_POINTS = 4  # no quiero to a flor, a contraflor or an al resto
 CONTRAFLOR_POINTS = 6
 
 

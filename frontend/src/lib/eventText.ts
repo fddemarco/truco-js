@@ -6,7 +6,7 @@
 import type { GameEvent, GameView } from "$lib/api/client";
 import { LOUD, type Beat } from "$lib/animation";
 import { cardName, type Suit } from "$lib/cards";
-import { ACTION_LABELS, FLOR_ANSWERS, HAND_KINDS } from "$lib/game";
+import { ACTION_LABELS, HAND_KINDS } from "$lib/game";
 import { t } from "$lib/i18n.svelte";
 import { modName } from "$lib/party/catalog";
 import { describeParty } from "$lib/party/events";
@@ -82,7 +82,7 @@ export function describeEvent(
 
 /** A move's own words. */
 const sayingOf = (kind: string): string =>
-  ACTION_LABELS[kind as keyof typeof ACTION_LABELS] ?? FLOR_ANSWERS[kind] ?? kind;
+  ACTION_LABELS[kind as keyof typeof ACTION_LABELS] ?? kind;
 
 /** What a player says out loud in this beat. */
 export function said(b: Beat): string {

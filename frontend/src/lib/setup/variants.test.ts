@@ -20,20 +20,20 @@ describe("truco's versions", () => {
 
   it("the reglamento sends nothing", () => {
     expect(scoringSetup(withVersion(DEFAULT_SCORING, "reglamento"))).toBeNull();
-    expect(scoringSetup(withVersion(DEFAULT_SCORING, "flor"))).toMatchObject({ flor: true });
+    expect(scoringSetup(withVersion(DEFAULT_SCORING, "cordobes"))).toMatchObject({ flor: true });
   });
 
   it("keep the partido's length, but for the Bonaerense's 40", () => {
     const short = { ...DEFAULT_SCORING, target: 15 };
-    expect(withVersion(short, "flor").target).toBe(15);
+    expect(withVersion(short, "cordobes").target).toBe(15);
     const forty = withVersion(short, "bonaerense");
     expect(forty.target).toBe(40);
     expect(versionOf({ ...forty, target: 30 })).toBeNull();
-    expect(withVersion(forty, "flor").target).toBe(30);
+    expect(withVersion(forty, "cordobes").target).toBe(30);
   });
 
   it("a canto's points changed by hand make it a mix", () => {
-    const set = withVersion(DEFAULT_SCORING, "sinSumar");
+    const set = withVersion(DEFAULT_SCORING, "tucumano");
     const chains = setChain(set.chains, ["truco"], { quiero: 3 });
     expect(versionOf({ ...set, chains })).toBeNull();
     expect(ownChains({ ...set, chains })).toHaveLength(1);

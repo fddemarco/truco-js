@@ -111,7 +111,7 @@ Every move is `POST /api/games/{id}/act` with `X-Seat-Token` and a body `{"actio
 | Envido / real envido / falta envido | `{"kind": "envido"}`, `{"kind": "real_envido"}`, `{"kind": "falta_envido"}` | both |
 | Truco / retruco / vale cuatro | `{"kind": "truco"}`, `{"kind": "retruco"}`, `{"kind": "vale_cuatro"}` | both |
 | Flor / contraflor / contraflor al resto | `{"kind": "flor"}`, `{"kind": "contraflor"}`, `{"kind": "contraflor_al_resto"}` | both, at a table with flor |
-| Quiero / no quiero (to a flor, con flor quiero / con flor me achico) | `{"kind": "quiero"}`, `{"kind": "no_quiero"}` | both |
+| Quiero / no quiero | `{"kind": "quiero"}`, `{"kind": "no_quiero"}` | both |
 | Me voy al mazo | `{"kind": "me_voy_al_mazo"}` | both |
 | Nos vamos al mazo (the whole team) | `{"kind": "nos_vamos_al_mazo"}` | both, with partners |
 | Seña | `{"kind": "sena", "sena": "sena_01"}` | strict, with partners (see [Señas](#señas)) |
@@ -126,7 +126,7 @@ Suits are `espada`, `basto`, `oro` and `copa`. Numbers run 1–7 and 10–12.
 
 Raising (retruco or vale cuatro) as an answer also accepts the level below it. In strict mode only `to_act` may move, and a move that isn't in your `actions` answers 400. The canto points each chain is worth are in `GET /api/games/scoring`, and a game can change them with `scoring` when it is created.
 
-At a table with flor (`scoring.flor`), whoever holds one must sing it before anything else: that seat is `to_act` and its `actions` are only the flor's, in both modes. The view's `flor` has the flores sung and what they paid, and `rules` the variants the table plays by. Events: `flor`, `contraflor` and `contraflor_al_resto` (`seat`, `stakes`), `con_flor_quiero`, `con_flor_me_achico` and `flor_resuelta` (`points`; `seat` and `number`, the best flor, once compared). The rules are in [truco-variants.md](truco-variants.md).
+At a table with flor (`scoring.flor`), whoever holds one must sing it before anything else: that seat is `to_act` and its `actions` are only the flor's, in both modes. The view's `flor` has the flores sung and what they paid, and `rules` the variants the table plays by. Events: `flor`, `contraflor` and `contraflor_al_resto` (`seat`, `stakes`), then `quiero` or `no_quiero`, and `flor_resuelta` (`points`; `seat` and `number`, the best flor, once compared). The rules are in [truco-variants.md](truco-variants.md).
 
 ## Modo Fiesta (Party Mode)
 

@@ -12,7 +12,7 @@ from app.truco.hand import Action, ActionKind, Contest
 
 K = ActionKind
 
-# The chance of holding the best flor from which each move pays. Achicarse gives 4 and losing a
+# The chance of holding the best flor from which each move pays. No quiero gives 4 and losing a
 # contraflor 6, so it takes a poor flor not to play it; al resto may be the whole partido.
 CONTRAFLOR = 0.4
 ACCEPT_CONTRAFLOR = 0.3

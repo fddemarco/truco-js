@@ -962,7 +962,7 @@ class Contest:
         assert self.flor is not None
         if self.flor.chanter is None:
             return [Action(ActionKind.FLOR)]  # singing it is not a choice
-        no_quiero = Action(ActionKind.NO_QUIERO)  # "con flor me achico"
+        no_quiero = Action(ActionKind.NO_QUIERO)
         al_resto = Action(ActionKind.CONTRAFLOR_AL_RESTO)
         match self.flor.calls[-1]:
             case FlorCall.FLOR:

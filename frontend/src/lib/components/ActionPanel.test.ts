@@ -24,11 +24,11 @@ describe("the panel at a table with flor", () => {
     expect(actionForKey("KeyT", [a("flor")], [], PRESET_BINDINGS.qwerty)).toEqual(a("flor"));
   });
 
-  it("answers a contraflor in the flor's own words", () => {
+  it("answers a contraflor with the same Quiero and No quiero", () => {
     const actions = [a("quiero"), a("no_quiero"), a("contraflor_al_resto")];
     render(ActionPanel, { actions, onAct: vi.fn(), florPending: true });
-    expect(screen.getByTestId("slot-call").textContent).toContain("Con flor quiero");
-    expect(screen.getByTestId("slot-fold").textContent).toContain("Con flor me achico");
+    expect(screen.getByTestId("slot-call").textContent).toMatch(/^Quiero/);
+    expect(screen.getByTestId("slot-fold").textContent).toMatch(/^No quiero/);
     expect(screen.getByRole("button", { name: "Contraflor al resto" })).toBeTruthy();
   });
 

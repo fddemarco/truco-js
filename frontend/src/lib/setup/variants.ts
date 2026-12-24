@@ -6,7 +6,7 @@
 import type { ChainSetup } from "$lib/api/client";
 import { chainKey, DEFAULT_SCORING, DEFAULT_TARGET, type ScoringPrefs } from "$lib/scoring";
 
-export const VERSIONS = ["reglamento", "flor", "sinSumar", "bonaerense", "mendocino"] as const;
+export const VERSIONS = ["reglamento", "cordobes", "tucumano", "bonaerense", "mendocino"] as const;
 export type VersionId = (typeof VERSIONS)[number];
 
 /** The envido's chains where its cantos don't add up: the highest one is what it is worth. */
@@ -20,8 +20,8 @@ type Version = Partial<Omit<ScoringPrefs, "chains">> & { flat?: boolean };
 /** What each version changes from the reglamento. Without a `target`, the table keeps its own. */
 const CHANGES: Record<VersionId, Version> = {
   reglamento: {},
-  flor: { flor: true, falta: "puntero" },
-  sinSumar: { falta: "puntero", flat: true },
+  cordobes: { flor: true, falta: "puntero" },
+  tucumano: { falta: "puntero", flat: true },
   bonaerense: { target: 40, flor: true, early_mazo: 2 },
   mendocino: { falta: "partido" },
 };

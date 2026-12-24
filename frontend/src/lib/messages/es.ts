@@ -778,11 +778,11 @@ export const es = {
   "setup.pointsUsual": "Los de siempre",
   "version.reglamento": "Reglamento",
   "version.reglamento.hint": "El de Se Pica: sin flor, y en malas la falta envido vale el partido.",
-  "version.flor": "Con flor",
-  "version.flor.hint":
+  "version.cordobes": "Cordobés",
+  "version.cordobes.hint":
     "Con flor y contraflor. La falta envido vale siempre lo que le falta al puntero.",
-  "version.sinSumar": "Envido sin sumar",
-  "version.sinSumar.hint":
+  "version.tucumano": "Tucumano",
+  "version.tucumano.hint":
     "Envido 2, real envido 3, envido envido 4. La falta envido vale siempre lo que le falta al puntero.",
   "version.bonaerense": "Bonaerense",
   "version.bonaerense.hint":
@@ -793,7 +793,7 @@ export const es = {
   "version.own.hint": "Una mezcla tuya. Cambiala abajo, en Variantes y en Puntos de cada canto.",
   "variant.flor.name": "Flor",
   "variant.flor":
-    "Tres cartas del mismo palo valen 3 puntos y anulan el envido. Si el rival también tiene: achicarse da 4, la contraflor vale 6 y la contraflor al resto, la falta envido más 3 por cada flor.",
+    "Tres cartas del mismo palo valen 3 puntos y anulan el envido. Si el rival también tiene: el no quiero da 4, la contraflor vale 6 y la contraflor al resto, la falta envido más 3 por cada flor.",
   "variant.falta.reglamento.name": "En malas, el partido",
   "variant.falta.reglamento":
     "Si nadie llegó a las buenas, quien la gana se lleva el partido. Después, vale lo que le falta al puntero.",

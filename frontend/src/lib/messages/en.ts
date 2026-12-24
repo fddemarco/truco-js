@@ -777,11 +777,11 @@ export const en: Record<SharedKey, string> = {
   "version.reglamento": "Reglamento",
   "version.reglamento.hint":
     "Se Pica's: no flor, and in malas the falta envido is worth the partido.",
-  "version.flor": "Con flor",
-  "version.flor.hint":
+  "version.cordobes": "Cordobés",
+  "version.cordobes.hint":
     "With flor and contraflor. The falta envido is always worth what the leader needs to win.",
-  "version.sinSumar": "Envido doesn't add up",
-  "version.sinSumar.hint":
+  "version.tucumano": "Tucumano",
+  "version.tucumano.hint":
     "Envido 2, real envido 3, envido envido 4. The falta envido is always worth what the leader needs to win.",
   "version.bonaerense": "Bonaerense",
   "version.bonaerense.hint":
@@ -793,7 +793,7 @@ export const en: Record<SharedKey, string> = {
     "A mix of your own. Change it below, in Variants and in Points of each canto.",
   "variant.flor.name": "Flor",
   "variant.flor":
-    "Three cards of one suit are worth 3 points and cancel the envido. If the rival has one too: backing down gives 4, contraflor is worth 6, and contraflor al resto the falta envido plus 3 for each flor.",
+    "Three cards of one suit are worth 3 points and cancel the envido. If the rival has one too: a no quiero gives 4, contraflor is worth 6, and contraflor al resto the falta envido plus 3 for each flor.",
   "variant.falta.reglamento.name": "In malas, the partido",
   "variant.falta.reglamento":
     "While nobody has reached buenas, whoever wins it takes the partido. After that, it is worth what the leader needs to win.",
