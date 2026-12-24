@@ -15,7 +15,8 @@ import { profile, type Look } from "$lib/profile.svelte";
 /** The games the arcade look dresses, played with cards: those with a paint of their own (their entry's). */
 export const CARD_GAMES = GAMES.filter((g) => g.paint).map((g) => g.id);
 
-const isCardGame = (id: string | null): id is string => CARD_GAMES.some((game) => game === id);
+export const isCardGame = (id: string | null): id is string =>
+  CARD_GAMES.some((game) => game === id);
 
 /**
  * The game at `/play/<id>`, whose address doesn't say which: the page names it once it knows.

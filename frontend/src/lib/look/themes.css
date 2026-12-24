@@ -3,7 +3,7 @@
  * the same way (docs/table-design.md, Looks). No rule here names a game or a component, and a
  * theme has no rule of its own: themes.test.ts checks both, that none leaves a variable out, and
  * that its writing reads. A new one: its block here, its name in LOOKS (profile.svelte.ts) and
- * its texts (`look.<name>`).
+ * its text (`look.<name>`).
  *
  * A theme is chosen by `data-look`, on <html> for a page and on a preview in the settings.
  *

@@ -1,51 +1,52 @@
 <script lang="ts">
+  import { page } from "$app/state";
   import { cardSrc } from "$lib/cards";
   import { t } from "$lib/i18n.svelte";
+  import { gameAt, isCardGame, lookAt } from "$lib/look/look.svelte";
   import { LOOKS, profile, updateProfile, type Look } from "$lib/profile.svelte";
 
   // How the games look ($lib/look), each choice shown as a small table: `data-look` gives a
   // preview the look's own floor, felt and accent. It applies at once: over a table, the table
   // behind the menu changes.
+  // At the table of a game without cards, arcade does nothing: it isn't offered, and the one
+  // chosen is the look on screen.
+  const game = $derived(gameAt(page.url.pathname));
+  const looks = $derived(LOOKS.filter((l) => l !== "arcade" || !game || isCardGame(game)));
+  const shown = $derived(game ? lookAt(page.url.pathname) : profile.look);
   const HAND = [cardSrc(1, "espada"), cardSrc(7, "oro"), cardSrc(12, "copa")];
   const choose = (look: Look) => updateProfile({ look });
 </script>
 
-<div class="space-y-3">
-  <div
-    class="grid grid-cols-2 gap-3 sm:grid-cols-3"
-    role="radiogroup"
-    aria-label={t("settings.look")}
-  >
-    {#each LOOKS as look (look)}
-      {@const on = profile.look === look}
-      <button
-        type="button"
-        role="radio"
-        aria-checked={on}
-        data-testid="look-{look}"
-        class="flex flex-col overflow-hidden rounded-xl border-2 text-left transition {on
-          ? 'border-indigo-500 bg-indigo-50'
-          : 'border-slate-200 hover:border-slate-300'}"
-        onclick={() => choose(look)}
-      >
-        <span class="preview" data-look={look} aria-hidden="true">
-          {#each HAND as src, i (src)}
-            <img
-              {src}
-              alt=""
-              style="rotate: {(i - 1) * 9}deg; translate: 0 {Math.abs(i - 1) * 6}px"
-            />
-          {/each}
-          <span class="chip"></span>
-        </span>
-        <span class="block p-3">
-          <span class="block font-semibold">{t(`look.${look}`)}</span>
-          <span class="block text-xs text-slate-600">{t(`look.${look}Hint`)}</span>
-        </span>
-      </button>
-    {/each}
-  </div>
-  <p class="text-xs text-slate-500">{t("look.note")}</p>
+<div
+  class="grid grid-cols-2 gap-3 sm:grid-cols-3"
+  role="radiogroup"
+  aria-label={t("settings.look")}
+>
+  {#each looks as look (look)}
+    {@const on = shown === look}
+    <button
+      type="button"
+      role="radio"
+      aria-checked={on}
+      data-testid="look-{look}"
+      class="flex flex-col overflow-hidden rounded-xl border-2 text-left transition {on
+        ? 'border-indigo-500 bg-indigo-50'
+        : 'border-slate-200 hover:border-slate-300'}"
+      onclick={() => choose(look)}
+    >
+      <span class="preview" data-look={look} aria-hidden="true">
+        {#each HAND as src, i (src)}
+          <img
+            {src}
+            alt=""
+            style="rotate: {(i - 1) * 9}deg; translate: 0 {Math.abs(i - 1) * 6}px"
+          />
+        {/each}
+        <span class="chip"></span>
+      </span>
+      <span class="p-2.5 text-center font-semibold">{t(`look.${look}`)}</span>
+    </button>
+  {/each}
 </div>
 
 <style>
