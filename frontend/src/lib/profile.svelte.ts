@@ -24,6 +24,8 @@ export interface Profile {
   musicVolume: number;
   sfxVolume: number;
   muted: boolean;
+  /** Ignitro's words burst over the table after a great play ($lib/cheers). On by default. */
+  cheers: boolean;
   /** Key bindings: a preset, or "custom" with `customKeys`. */
   keys: KeyChoice;
   customKeys: Partial<Bindings>;
@@ -81,6 +83,7 @@ export const DEFAULT_PROFILE: Profile = {
   musicVolume: 0.4,
   sfxVolume: 0.8,
   muted: false,
+  cheers: true,
   keys: DEFAULT_PRESET,
   customKeys: {},
   keyHints: true,
@@ -113,6 +116,7 @@ export function parseProfile(raw: string | null): Profile {
     musicVolume: clamp(data.musicVolume, DEFAULT_PROFILE.musicVolume),
     sfxVolume: clamp(data.sfxVolume, DEFAULT_PROFILE.sfxVolume),
     muted: typeof data.muted === "boolean" ? data.muted : DEFAULT_PROFILE.muted,
+    cheers: data.cheers !== false,
     keys:
       data.keys === "custom" || (KEY_PRESETS as readonly unknown[]).includes(data.keys)
         ? (data.keys as KeyChoice)
