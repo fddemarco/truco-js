@@ -1,0 +1,102 @@
+#!/usr/bin/env node
+/**
+ * Tries the app on a phone or an emulator: opens it, starts a truco against a bot and waits for its
+ * cards, which takes the offline engine and every file being where the app looks for them.
+ * `node scripts/app-smoke.mjs <http://localhost:9222> [folder for the screenshots]`: the address is
+ * the WebView's debugger, which a debug build opens and `adb forward` brings here
+ * (.github/workflows/android.yml).
+ */
+import { execFileSync } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { setTimeout as wait } from "node:timers/promises";
+
+const [debuggerUrl = "http://localhost:9222", shots] = process.argv.slice(2);
+const PATIENCE = 120_000; // an emulator without a graphics card is slow
+
+/** Asks until there is an answer. */
+async function until(what, ask) {
+  const end = Date.now() + PATIENCE;
+  for (;;) {
+    const answer = await Promise.resolve(ask()).catch(() => null);
+    if (answer) return answer;
+    if (Date.now() > end) throw new Error(`waited too long for ${what}`);
+    await wait(500);
+  }
+}
+
+const target = await until("the app's page", async () => {
+  const pages = await (await fetch(`${debuggerUrl}/json`)).json();
+  return pages.find((p) => p.type === "page" && p.url.startsWith("http"));
+});
+const socket = new WebSocket(target.webSocketDebuggerUrl);
+await new Promise((open, fail) => {
+  socket.onopen = open;
+  socket.onerror = () => fail(new Error("the debugger didn't answer"));
+});
+const waiting = new Map();
+const problems = [];
+socket.onmessage = ({ data }) => {
+  const { id, method, params, result } = JSON.parse(data);
+  if (id) waiting.get(id)?.(result);
+  if (method === "Runtime.exceptionThrown")
+    problems.push(params.exceptionDetails.exception?.description ?? params.exceptionDetails.text);
+};
+let sent = 0;
+const send = (method, params = {}) =>
+  new Promise((done) => {
+    waiting.set(++sent, done);
+    socket.send(JSON.stringify({ id: sent, method, params }));
+  });
+const run = async (expression) =>
+  (await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true })).result
+    ?.value;
+
+const shoot = (name) => {
+  if (!shots) return;
+  mkdirSync(shots, { recursive: true });
+  const image = execFileSync("adb", ["exec-out", "screencap", "-p"], { maxBuffer: 1 << 26 });
+  writeFileSync(join(shots, `${name}.png`), image);
+};
+/** Presses what matches the selector and has this text, once it is there. */
+const press = (selector, text) =>
+  until(`"${text}"`, () =>
+    run(`(() => {
+      const it = [...document.querySelectorAll(${JSON.stringify(selector)})]
+        .find((e) => e.textContent.includes(${JSON.stringify(text)}) && !e.disabled);
+      it?.click();
+      return !!it;
+    })()`),
+  );
+
+await send("Runtime.enable");
+console.log("webview:", await run("navigator.userAgent"));
+// Someone who has been here before, in Spanish: no welcome dialog.
+await until("the app", () => run("!!document.querySelector('h1')"));
+await run(`localStorage.setItem("profile", JSON.stringify({ name: "Prueba" }));
+  localStorage.setItem("locale", "es"); location.href = "/"`);
+await until("the home screen", () => run("!!document.querySelector('[data-pet]')"));
+await wait(2000);
+shoot("1-home");
+
+await press("a", "Tienda");
+await until("the shop", () => run("!!document.querySelector('[data-testid=balance]')"));
+await wait(1500);
+shoot("2-shop");
+
+const purchases = await run(
+  "globalThis.Capacitor?.isNativePlatform?.() ? Capacitor.isPluginAvailable('NativePurchases') : 'web'",
+);
+if (!purchases) throw new Error("the plugin for Google Play's payments isn't in the app");
+
+await run("location.href = '/truco/local'");
+await press("button", "Empezar");
+await until("the table", () => run("location.pathname.startsWith('/play/local.')"));
+await until("the cards", () =>
+  run("document.querySelectorAll('img[src*=\"/cards/\"]').length >= 3"),
+);
+await wait(4000);
+shoot("3-table");
+socket.close();
+if (problems.length) throw new Error(`errors in the page:\n${problems.join("\n")}`);
+console.log("the app opens, sells and deals");

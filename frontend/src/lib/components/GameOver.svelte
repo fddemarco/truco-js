@@ -1,10 +1,12 @@
 <script lang="ts">
   import type { GameView } from "$lib/api/client";
   import { avatarSrc, characterFor } from "$lib/avatar/avatar";
-  import { CARD_BACK, cardName, suitSrc, type Suit } from "$lib/cards";
+  import { cardBack } from "$lib/cardBack";
+  import { cardName, suitSrc, type Suit } from "$lib/cards";
   import { isMessageKey, t } from "$lib/i18n.svelte";
   import { newGame, tableExit } from "$lib/table/exit";
   import { off } from "$lib/view";
+  import Earned from "$lib/shop/Earned.svelte";
   import PlayerSummary from "./PlayerSummary.svelte";
   import StatTile from "./StatTile.svelte";
 
@@ -137,7 +139,7 @@
       {#each pieces as p, i (i)}
         <img
           class="piece absolute -top-16 {outcome === 'win' ? 'h-8 w-8' : 'w-10 rounded shadow-lg'}"
-          src={outcome === "win" ? suitSrc(p.suit) : CARD_BACK}
+          src={outcome === "win" ? suitSrc(p.suit) : cardBack()}
           alt=""
           style="left: {p.left}%; --delay: {p.delay}ms; --spin: {p.spin}deg"
         />
@@ -167,7 +169,8 @@
       {/if}
     </div>
 
-    <nav class="flex flex-wrap justify-center gap-2">
+    <nav class="flex flex-wrap items-center justify-center gap-2">
+      <Earned id={view.id} />
       {#if exit?.again}
         <button
           type="button"

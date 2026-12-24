@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#15121f</color>
+    <!-- The bar's table by night: capacitor.config.ts has the same colour. -->
+    <color name="opening">#1a0d08</color>
+</resources>

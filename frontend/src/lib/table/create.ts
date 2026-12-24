@@ -5,6 +5,7 @@
  * plays (`seatBots.ts`), and each person on this device joins their seat.
  */
 import { api, errorMessage, offline } from "$lib/api/client";
+import { flags } from "$lib/flags";
 import { t } from "$lib/i18n.svelte";
 import { localGamesAvailable } from "$lib/local/server";
 import { joinSeat } from "./session.svelte";
@@ -39,6 +40,7 @@ export async function createTable(table: NewTable): Promise<{ id: string } | { e
     created = await post(offline);
     if (created?.error) created = null;
   }
+  if (!created && !flags.online) return { error: t("app.noEngine") };
   created ??= await post({});
   if (!created || created.error || !created.data)
     return { error: created ? errorMessage(created.error) : t("play.noServer") };

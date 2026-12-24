@@ -8,6 +8,7 @@ export default {
   order: 2,
   hint: "hub.escoba",
   players: [2, 4],
+  inApp: "soon",
   cards: [
     [7, "oro"],
     [5, "copa"],

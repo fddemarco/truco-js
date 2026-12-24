@@ -4,6 +4,8 @@
  * the steps, and MascotFloor.svelte walks them over the floor beside a table.
  */
 export type Mascot = "cat" | "dog";
+/** Who can live on the home screen: the two of them, and the ones the shop sells. */
+export type Pet = Mascot | "carpincho";
 export const mascotOf = (night: boolean): Mascot => (night ? "cat" : "dog");
 
 export type Pose = "lie" | "sit" | "walk" | "bow";
@@ -98,8 +100,15 @@ export const dogVisit = (toy: "play" | "rope"): Step[] => [
 /** At home she has nowhere to go: this, over and over. */
 export const catAtHome: Step[] = [stay("sit", "gaze", 12_000), stay("lie", "sleep", 20_000)];
 
+/** The same for everyone who can live there. */
+export const AT_HOME: Record<Pet, Step[]> = {
+  cat: catAtHome,
+  dog: [stay("sit", "wait", 16_000), stay("bow", "play", 6000), stay("sit", "wait", 9000)],
+  carpincho: [stay("sit", "gaze", 14_000), stay("lie", "sleep", 20_000)],
+};
+
 /** Another time of day, another mascot: this one goes, from whatever it was doing. */
-export const hurried = (who: Mascot, now: Step): Step[] => [
+export const hurried = (who: Pet, now: Step): Step[] => [
   walk(who === "cat" ? "walk" : "wait", OUT, 0.95, { box: now.box }),
 ];
 
@@ -107,7 +116,7 @@ export const hurried = (who: Mascot, now: Step): Step[] => [
  * What it does from now on when tapped for the `taps`-th time (from 0) in the middle of `now`,
  * with `rest` still to come; null when a tap changes nothing.
  */
-export function tapped(who: Mascot, now: Step, rest: Step[], taps: number): Step[] | null {
+export function tapped(who: Pet, now: Step, rest: Step[], taps: number): Step[] | null {
   if (who === "dog") {
     if (now.mood === "happy") return null;
     return [stay("sit", "happy", 3000), walk("happy", OUT, 0.95, { leaves: "corn" })];
@@ -127,6 +136,12 @@ export function tapped(who: Mascot, now: Step, rest: Step[], taps: number): Step
     default:
       return [stay("sit", "fangs", 2400), calm, ...rest];
   }
+}
+
+/** The same at home, where nobody leaves. */
+export function tappedAtHome(who: Pet, now: Step, rest: Step[], taps: number): Step[] | null {
+  if (who === "cat") return tapped(who, now, rest, taps); // she never leaves for it
+  return now.mood === "happy" ? null : [stay("sit", "happy", 3000), ...AT_HOME[who]];
 }
 
 /* ---------- When, and where ---------- */

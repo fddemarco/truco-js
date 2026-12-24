@@ -230,6 +230,21 @@ export function syncMusicVolume(): void {
   else if (music.paused && !held && untrack(() => nowPlaying.song)) music.play().catch(() => {});
 }
 
+/**
+ * Silence while the app is behind another one, or the phone is locked; then it goes on. A browser's
+ * tab keeps playing, as people expect of one. Returns what undoes it.
+ */
+export function quietWhenHidden(): () => void {
+  let sounding = false;
+  const change = () => {
+    if (!document.hidden) return void (sounding && music?.play().catch(() => {}));
+    sounding = !!music && !music.paused;
+    music?.pause();
+  };
+  document.addEventListener("visibilitychange", change);
+  return () => document.removeEventListener("visibilitychange", change);
+}
+
 // ---- The playlist's own controls (PlaylistSettings) ----
 
 /** Say that a playlist is on screen; what it returns says that it is gone. */

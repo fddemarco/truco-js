@@ -16,6 +16,7 @@
  * `window.__trucoReport()` (or the table menu's "Informe de depuración") saves everything a
  * bug report needs: see $lib/table/debugReport.
  */
+import { flags } from "$lib/flags";
 
 export type Level = "debug" | "info" | "warn" | "error";
 export type Fields = Record<string, string | number | boolean | null | undefined>;
@@ -80,7 +81,7 @@ export class Logger {
   private timer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
-    private sink: Sink | null = httpSink,
+    private sink: Sink | null = flags.online ? httpSink : null,
     private level: Level = configuredLevel(),
     private ship: Level = "info",
     private console = import.meta.env.DEV,

@@ -8,10 +8,12 @@
 // static/ui/stats/<key>.svg          medallions for the end-of-partido facts (app/games/stats.py)
 // static/favicon.svg, static/ignitro.svg (the app's logo)
 // static/ui/arcade-back-*.svg        the decks' backs in the arcade look (src/lib/look)
+// static/shop/back-*.svg             the card backs the shop sells (src/lib/shop/items)
 // static/ui/wood-grain.webp          the walnut grain of .table-panel and the table's floor
 // static/ui/smoke.webp               the smoke around a card a power touched (Modo Fiesta)
 // static/icons/icon-*.png, static/apple-touch-icon.png   the installed app's icons, and their
 //                                    paths in static/manifest.webmanifest
+// android/app/src/main/res/mipmap-*  the icon of the app for phones
 
 import { createHash } from "node:crypto";
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -134,11 +136,116 @@ function bot() {
   );
 }
 
+// The shop's card backs, 400 x 600 as the deck's own and with its margin: cream, and a gold line.
+function shopBack(title, ground, drawing, defs = "") {
+  return svg(
+    title,
+    `<defs>${defs}<clipPath id="in"><rect x="34" y="34" width="332" height="532" rx="14"/></clipPath></defs>
+<rect width="400" height="600" rx="22" fill="#f8f1de"/><rect x="16" y="16" width="368" height="568" rx="18" fill="none" stroke="#b98a35" stroke-width="3"/>
+<g clip-path="url(#in)"><rect width="400" height="600" fill="${ground}"/>${drawing}</g>
+<rect x="34" y="34" width="332" height="532" rx="14" fill="none" stroke="#b98a35" stroke-width="4"/>`,
+    { width: 400, height: 600, viewBox: "0 0 400 600" },
+  );
+}
+/** The same drawing in both halves, so that the back has no right way up. */
+const bothWays = (half) => `<g>${half}</g><g transform="rotate(180 200 300)">${half}</g>`;
+const stick = (x1, y1, x2, y2) =>
+  `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#4a2c10" stroke-width="20" stroke-linecap="round"/><path d="M${x1} ${y1}L${x2} ${y2}" stroke="#f3d491" stroke-width="13" stroke-linecap="round"/><ellipse cx="${x2}" cy="${y2}" rx="15" ry="19" transform="rotate(${(Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI + 90} ${x2} ${y2})" fill="#b3261e" stroke="#4a100c" stroke-width="4"/><circle cx="${x2 - 4}" cy="${y2 - 5}" r="4" fill="#f0867c"/>`;
+const SHOP_BACKS = {
+  // A bodegón's tablecloth, and two matches crossed on it.
+  bodegon: () => {
+    const bands = (upright) =>
+      Array.from({ length: 11 }, (_, i) => {
+        const at = 8 + i * 56;
+        return upright
+          ? `<rect x="${at}" width="28" height="600"/>`
+          : `<rect y="${at}" width="400" height="28"/>`;
+      }).join("");
+    return shopBack(
+      "Mantel de bodegón",
+      "#fbf6ea",
+      `<g fill="#c0302a" fill-opacity="0.62">${bands(true)}${bands(false)}</g>
+<circle cx="200" cy="300" r="118" fill="#fbf6ea" stroke="#8c1f1a" stroke-width="6"/><circle cx="200" cy="300" r="104" fill="none" stroke="#c0302a" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
+${stick(148, 352, 252, 248)}${stick(252, 352, 148, 248)}`,
+    );
+  },
+  // The dark, and who is in it.
+  ojos: () => {
+    const pair = (x, y, k, turn = 0) =>
+      `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${k})">${[-1, 1]
+        .map(
+          (s) =>
+            `<g transform="translate(${s * 34} 0)"><ellipse rx="44" ry="34" fill="url(#glow)"/><path transform="scale(${s} 1)" d="M26-13C13-23-3-20-13-10C-21-2-21 8-16 13C-7 20 8 20 16 11C23 5 26-5 26-13Z" fill="url(#iris)" stroke="#050308" stroke-width="2.500"/><ellipse cx="${s}" rx="4" ry="14" fill="#050308"/><circle cx="${s + 5}" cy="-8" r="3" fill="#fff"/></g>`,
+        )
+        .join("")}</g>`;
+    const star = (x, y, r) =>
+      `<path d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z" fill="#f4e3a8"/>`;
+    return shopBack(
+      "Ojos de Nocturna",
+      "url(#night)",
+      bothWays(
+        `<path d="M262 92A46 46 0 1 0 306 158A38 38 0 1 1 262 92Z" fill="#f4e3a8"/>${pair(178, 222, 1.7, -4)}${pair(92, 128, 0.6, 8)}${pair(322, 270, 0.55, 6)}
+${star(78, 72, 9)}${star(150, 62, 6)}${star(210, 118, 8)}${star(338, 78, 7)}${star(60, 232, 7)}${star(340, 216, 8)}${star(120, 172, 5)}`,
+      ),
+      `<radialGradient id="night" cx="0.5" cy="0.5" r="0.75"><stop offset="0" stop-color="#332c57"/><stop offset="1" stop-color="#0d0a18"/></radialGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#b4f25a" stop-opacity="0.55"/><stop offset="1" stop-color="#b4f25a" stop-opacity="0"/></radialGradient>
+<linearGradient id="iris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fb32f"/><stop offset="0.6" stop-color="#b4ec55"/><stop offset="1" stop-color="#e2ff9a"/></linearGradient>`,
+    );
+  },
+  // An old kitchen's tiles.
+  azulejos: () => {
+    const T = 83;
+    const petals = [0, 90, 180, 270]
+      .map(
+        (a) =>
+          `<path transform="rotate(${a})" d="M0-5C-15-16-11-31 0-38C11-31 15-16 0-5Z" fill="#1f5fa8"/><path transform="rotate(${a})" d="M0-12C-6-19-5-26 0-31C5-26 6-19 0-12Z" fill="#9cc8ee"/>`,
+      )
+      .join("");
+    const corners = [0, 90, 180, 270]
+      .map(
+        (a) =>
+          `<path transform="rotate(${a})" d="M-41.500-41.500H-14A27.500 27.500 0 0 1-41.500-14Z" fill="#17427c"/><path transform="rotate(${a})" d="M-41.500-41.500H-24A17.500 17.500 0 0 1-41.500-24Z" fill="#e7b23c"/>`,
+      )
+      .join("");
+    const tiles = [];
+    for (let row = 0; row < 7; row++)
+      for (let col = 0; col < 4; col++)
+        tiles.push(`<use href="#tile" x="${34 + T * (col + 0.5)}" y="${300 + T * (row - 3)}"/>`);
+    return shopBack(
+      "Azulejos",
+      "#f4f7fb",
+      tiles.join(""),
+      `<g id="tile"><rect x="-41.500" y="-41.500" width="83" height="83" fill="#f4f7fb" stroke="#b9cbe0" stroke-width="2"/>${corners}${petals}<circle r="7" fill="#e7b23c" stroke="#17427c" stroke-width="2.500"/></g>`,
+    );
+  },
+  // The flag's sun, between its two blues.
+  sol: () => {
+    const rays = Array.from({ length: 32 }, (_, i) => {
+      const a = `rotate(${(i * 360) / 32})`;
+      return i % 2
+        ? `<path transform="${a}" d="M-6-52C-13-74 9-86-1-112C16-90-3-74 7-52Z"/>`
+        : `<path transform="${a}" d="M-6-52L0-118L6-52Z"/>`;
+    }).join("");
+    const waves = Array.from({ length: 5 }, (_, i) => {
+      const y = 62 + i * 27;
+      return `<path d="M20 ${y}q22.500-15 45 0t45 0t45 0t45 0t45 0t45 0t45 0t45 0" fill="none" stroke="#fff" stroke-opacity="0.55" stroke-width="4"/>`;
+    }).join("");
+    return shopBack(
+      "Sol de mayo",
+      "#fdfcf7",
+      `${bothWays(`<rect width="400" height="184" fill="#6cb0e2"/><rect y="184" width="400" height="6" fill="#b98a35"/>${waves}`)}
+<g transform="translate(200 300)"><g fill="#f0b429" stroke="#8a5a10" stroke-width="2.500" stroke-linejoin="round">${rays}<circle r="54"/></g><g fill="none" stroke="#8a5a10" stroke-width="3.500" stroke-linecap="round"><path d="M-24-12q9-8 18 0M6-12q9-8 18 0M-15 20q15 11 30 0M0-8v16q-6 3-8 0"/></g><circle cx="-15" cy="-5" r="3.500" fill="#8a5a10"/><circle cx="15" cy="-5" r="3.500" fill="#8a5a10"/></g>`,
+    );
+  },
+};
+
 // The app's icon, in the browser's tab and on the phone's home screen: the app's name in lit
 // matches, and Nocturna's green eyes in the dark behind it (src/lib/mascots). The night fills a
 // rounded tile, or the whole square (`square`) where the phone cuts the corners itself. `safe`:
 // a maskable icon, which may be cut to its middle 80% circle, so the name stays inside it.
-function appIcon({ square = false, safe = false } = {}) {
+// `margin`: more night around it, for Android's own icon, which shows only the middle two thirds.
+function appIcon({ square = false, safe = false, margin = 0 } = {}) {
+  const all = 100 + 2 * margin;
   const eye = (side) =>
     `<g transform="translate(${50 + side * 24.5} ${safe ? 38 : 35}) scale(${safe ? 1.25 : 1.45})"><ellipse rx="24" ry="19" fill="url(#glow)"/>
 <path transform="scale(${side} 1)" d="M16 -8 C8 -14 -2 -12 -8 -6 C-13 -1 -13 5 -10 8 C-4 12 5 12 10 7 C14 3 16 -3 16 -8 Z" fill="url(#iris)" stroke="#050308" stroke-width="1.5"/>
@@ -149,11 +256,11 @@ function appIcon({ square = false, safe = false } = {}) {
 <radialGradient id="glow"><stop offset="0" stop-color="#b4f25a" stop-opacity="0.55"/><stop offset="1" stop-color="#b4f25a" stop-opacity="0"/></radialGradient>
 <radialGradient id="iris" cx="0.5" cy="0.62" r="0.7"><stop offset="0" stop-color="#e6ff9c"/><stop offset="0.45" stop-color="#a9e64a"/><stop offset="1" stop-color="#4f9422"/></radialGradient>
 <g id="flame"><path d="M0 -0.5 C0.06 -0.3 0.24 -0.18 0.24 0.04 C0.24 0.2 0.13 0.29 0 0.29 S-0.24 0.2 -0.24 0.04 C-0.24 -0.18 -0.06 -0.3 0 -0.5 Z" fill="#ff8a1c" stroke="#7a2608" stroke-width="0.05"/><path d="M0 -0.22 C0.03 -0.1 0.12 -0.03 0.12 0.08 C0.12 0.17 0.07 0.21 0 0.21 S-0.12 0.17 -0.12 0.08 C-0.12 -0.03 -0.03 -0.1 0 -0.22 Z" fill="#fff0b0"/></g>
-<clipPath id="tile"><rect width="100" height="100" rx="${square ? 0 : 22}"/></clipPath></defs>
-<g clip-path="url(#tile)"><rect width="100" height="100" fill="url(#night)"/>
+<clipPath id="tile"><rect x="${-margin}" y="${-margin}" width="${all}" height="${all}" rx="${square ? 0 : 22}"/></clipPath></defs>
+<g clip-path="url(#tile)"><rect x="${-margin}" y="${-margin}" width="${all}" height="${all}" fill="url(#night)"/>
 ${eye(-1)}${eye(1)}
 ${safe ? litName(17, 57, 66) : litName(7, 58, 86)}</g>`,
-    { width: 100, height: 100, viewBox: "0 0 100 100" },
+    { width: 100, height: 100, viewBox: `${-margin} ${-margin} ${all} ${all}` },
   );
 }
 
@@ -460,6 +567,7 @@ for (const { key, color } of MARKERS) write(`ui/markers/${key}.svg`, marker(key,
 for (const key of Object.keys(STAT_GLYPHS)) write(`ui/stats/${key}.svg`, medallion(key));
 write("ui/arcade-back-red.svg", arcadeBack({ field: "#b8322f", line: "#8c1f26", sun: "#ffc845" }));
 write("ui/arcade-back-blue.svg", arcadeBack({ field: "#2456a6", line: "#173a78", sun: "#9fd0ff" }));
+for (const [name, back] of Object.entries(SHOP_BACKS)) write(`shop/back-${name}.svg`, back());
 write("favicon.svg", appIcon());
 write(APP_LOGO.slice(1), appLogo());
 
@@ -493,6 +601,23 @@ for (const [kind, drawing] of [
 for (const old of readdirSync(join(STATIC, "icons")))
   if (!icons.includes(old)) rmSync(join(STATIC, "icons", old));
 write(MANIFEST, manifest);
+
+// The app for phones (docs/android.md): its icon at each screen density, whole for Android 8 on,
+// which cuts it to the phone's shape, and already cut for the versions before.
+const RES = join(STATIC, "../android/app/src/main/res");
+for (const [density, scale] of Object.entries({
+  mdpi: 1,
+  hdpi: 1.5,
+  xhdpi: 2,
+  xxhdpi: 3,
+  xxxhdpi: 4,
+})) {
+  const folder = join(RES, `mipmap-${density}`);
+  mkdirSync(folder, { recursive: true });
+  const whole = appIcon({ square: true, safe: true, margin: 25 });
+  writeFileSync(join(folder, "ic_launcher_foreground.png"), await png(whole, 108 * scale));
+  writeFileSync(join(folder, "ic_launcher.png"), await png(appIcon(), 48 * scale));
+}
 
 await sharp(wood(), { raw: { width: WOOD, height: WOOD, channels: 3 } })
   .webp({ quality: 75 })

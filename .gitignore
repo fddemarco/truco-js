@@ -9,6 +9,7 @@ __pycache__/
 node_modules/
 frontend/dist/
 frontend/build/
+frontend/build-app/
 .svelte-kit/
 coverage/
 

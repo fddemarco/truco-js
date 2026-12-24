@@ -15,6 +15,7 @@
     between,
     catVisit,
     dogVisit,
+    tapped,
     FIRST_MS,
     HELD,
     isFree,
@@ -111,7 +112,7 @@
     last = who;
     place = { x: OUT, ms: 0, back: false };
     const steps = who === "cat" ? catVisit(floor.has("box")) : dogVisit(toy());
-    visit = new Visit(who, steps[0], { begin, end });
+    visit = new Visit(who, steps[0], { begin, end, tapped });
     here = true;
     first = steps;
   }

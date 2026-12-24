@@ -8,6 +8,7 @@ export default {
   order: 5,
   hint: "hub.chancho",
   players: [3, 6],
+  inApp: "soon",
   cards: [
     [4, "espada"],
     [4, "basto"],

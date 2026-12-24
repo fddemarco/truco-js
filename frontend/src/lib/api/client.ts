@@ -1,4 +1,5 @@
 import createClient from "openapi-fetch";
+import { flags } from "$lib/flags";
 import { isLocalRequest, localTable } from "$lib/local/server";
 import { log, requestId } from "$lib/log";
 import type { components, paths } from "./schema";
@@ -15,6 +16,11 @@ const OFFLINE_READS = new Set(["/api/bots/presets", "/api/games/scoring"]);
 async function route(request: Request): Promise<Response> {
   if (isLocalRequest(request)) return localTable.fetch(request);
   const fallback = request.method === "GET" && OFFLINE_READS.has(new URL(request.url).pathname);
+  // With no server (the phone's app): what the offline table doesn't answer, nobody does.
+  if (!flags.online) {
+    if (fallback) return localTable.fetch(request);
+    throw new TypeError("There is no server here");
+  }
   // The body can be read once: keep a copy for the offline table.
   const copy = fallback ? request.clone() : null;
   try {
