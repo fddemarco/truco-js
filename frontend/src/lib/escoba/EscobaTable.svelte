@@ -332,7 +332,7 @@
       box-shadow: inset 0 0 60px 12px rgb(252 211 77 / 0.7);
     }
     100% {
-      box-shadow: inset 0 0 24px rgb(0 0 0 / 0.5);
+      box-shadow: var(--table-felt-shade);
     }
   }
 </style>

@@ -1619,26 +1619,20 @@
   .scene {
     background:
       radial-gradient(ellipse at 50% 35%, rgb(255 214 150 / 0.18), transparent 60%),
-      linear-gradient(180deg, #2a1d14, #120c08);
+      linear-gradient(180deg, var(--panel-dark), #120c08);
   }
   /* A computer's window is wider than the table: around it a wooden floor (the walnut grain
      of the panels, darker) that fades into the dark at the window's edges, so the table
      stands in a room instead of floating on empty space. */
   .scene.desk {
-    background:
-      radial-gradient(ellipse 75% 70% at 50% 42%, transparent 30%, rgb(6 3 1 / 0.92) 100%),
-      linear-gradient(rgb(18 9 3 / 0.5), rgb(18 9 3 / 0.5)),
-      url("/ui/wood-grain.webp") center / 34rem,
-      #2a1d14;
+    background: var(--table-void), var(--table-floor);
   }
   .felt {
-    background:
-      radial-gradient(ellipse at 50% 45%, rgb(255 255 255 / 0.12), transparent 65%),
-      radial-gradient(ellipse at 50% 40%, #2f8a4a, #155d2c 75%);
-    border: 14px solid #5b3418;
+    background: var(--table-felt-lit);
+    border: 14px solid var(--table-rim);
     box-shadow:
-      inset 0 0 40px rgb(0 0 0 / 0.55),
-      0 0 0 3px #2a160a,
+      var(--table-felt-shade),
+      0 0 0 3px var(--table-rim-edge),
       0 18px 40px rgb(0 0 0 / 0.5);
   }
   /* The phone's players and cards stay on the felt: inside its 3% inset, its 14px rim and 5px

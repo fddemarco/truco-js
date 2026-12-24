@@ -314,10 +314,10 @@
     position: absolute;
     inset: 9% 5% 5%;
     border-radius: 9999px;
-    outline: 0.6rem solid #3a2110;
+    outline: 0.6rem solid var(--table-rim);
     box-shadow:
-      inset 0 0 24px rgb(0 0 0 / 0.5),
-      0 0 0 0.7rem #7a4a22,
+      var(--table-felt-shade),
+      0 0 0 0.7rem var(--table-rim-lit),
       0 1rem 2.5rem 0.5rem rgb(0 0 0 / 0.5);
   }
   .oval.tall {
@@ -325,8 +325,8 @@
     border-radius: 45% / 32%;
     outline-width: 0.4rem;
     box-shadow:
-      inset 0 0 24px rgb(0 0 0 / 0.5),
-      0 0 0 0.45rem #7a4a22;
+      var(--table-felt-shade),
+      0 0 0 0.45rem var(--table-rim-lit);
   }
   .place {
     position: absolute;
@@ -361,7 +361,7 @@
   }
   .slot.mine {
     width: 4.25rem;
-    border-color: rgb(254 243 199 / 0.15);
+    border-color: color-mix(in srgb, var(--table-ink) 15%, transparent);
   }
   @media (min-width: 768px) and (min-height: 501px) {
     .slot {

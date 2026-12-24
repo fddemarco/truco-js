@@ -102,18 +102,18 @@
 
 <style>
   .tabs {
-    display: grid;
+    display: flex;
     flex-shrink: 0;
-    grid-auto-columns: minmax(0, 1fr);
-    grid-auto-flow: column;
     gap: 0.25rem;
     padding: 0.5rem;
     border-bottom: 1px solid var(--color-slate-200);
     background: rgb(0 0 0 / 0.12);
   }
+  /* Across a phone each takes the room its name needs, and what is left over is shared. */
   .tabs button {
     display: flex;
     min-width: 0;
+    flex: 1 1 auto;
     flex-direction: column;
     align-items: center;
     gap: 0.2rem;
@@ -130,7 +130,7 @@
   .tabs button[aria-selected="true"] {
     background: var(--color-indigo-600);
     box-shadow: 0 3px 0 rgb(0 0 0 / 0.35);
-    color: #451a03;
+    color: var(--table-on-accent);
   }
   .tabs button:focus-visible {
     outline: 2px solid var(--color-indigo-500);
@@ -139,8 +139,7 @@
   @media (min-width: 40rem) {
     .tabs {
       width: 12rem;
-      grid-auto-flow: row;
-      grid-auto-rows: min-content;
+      flex-direction: column;
       gap: 0.375rem;
       overflow-y: auto;
       padding: 0.75rem;
@@ -148,6 +147,7 @@
       border-bottom: 0;
     }
     .tabs button {
+      flex: none;
       flex-direction: row;
       gap: 0.75rem;
       padding: 0.6rem 0.75rem;

@@ -213,7 +213,7 @@
   </div>
 
   <footer
-    class="sticky bottom-0 z-10 rounded-b-2xl border-t border-amber-100/15 bg-[var(--panel-dark,#2a1a0e)] px-4 py-4 sm:flex sm:items-center sm:justify-end sm:gap-4 sm:px-6"
+    class="sticky bottom-0 z-10 rounded-b-2xl border-t border-amber-100/15 bg-[var(--panel-dark)] px-4 py-4 sm:flex sm:items-center sm:justify-end sm:gap-4 sm:px-6"
   >
     {#if error}<p class="mb-2 text-sm text-red-300 sm:mb-0" role="alert">{error}</p>{/if}
     <button

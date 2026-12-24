@@ -51,7 +51,7 @@
     height: 1.25rem;
     translate: 0 -50%;
     border-radius: 50%;
-    background: #fffbeb;
+    background: var(--table-bright);
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
     transition: translate 0.15s;
   }

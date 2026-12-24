@@ -209,10 +209,25 @@ The cup game, generala and batalla naval are drawn in 3D (`frontend/src/lib/stag
 
 ## Looks
 
-The card games have two looks, chosen in Ajustes > Aspecto, also over a card table: classic (wood and felt, the default, everything else in this guide) and arcade (moving paint, slate panels, chunky buttons, sturdy lettering). Arcade changes how things look, never where they are or what they do.
+The look is chosen in Ajustes > Aspecto or at any table: classic (wood and felt, the default, everything else in this guide), a theme (every game) or arcade (the card games only). A look changes how things look, never where they are or what they do.
 
-- **All of it is in one stylesheet** (`frontend/src/lib/look/arcade.css`), under `:root[data-look="arcade"]`. A component never asks which look is on. Where it names a colour of its own, it names it as a variable with the classic one as the default (`var(--panel-dark, #1c1209)`).
-- **It dresses the card games only:** their homes, setup, lessons, rules, rooms and tables. Each has its own three-colour paint, dark enough for white text on all of it (`paint.test.ts`).
+### Themes
+
+Bodegón (a checked tablecloth, wine and brass), Cancha (mown grass with its lines, night-blue stands), Pizarra (a blackboard in its wooden frame, white and yellow chalk) and Neón (dark violet with lit lines).
+
+- **A theme is only values.** Everything a table is made of (floor, felt, rim, panels, plates, buttons, ink) is a variable with its classic value in `frontend/src/lib/look/table.css`, and a theme gives each of them another one (`themes.css`). It has no rule of its own, and names no game or component (`themes.test.ts`). If a theme needs something the variables can't say, add the variable for all of them.
+- **Never write a table's colour by hand.** Wood, felt, brass or cream in a game's own style is a `var(--table-...)`; a new table that uses the shared classes (`.table-panel`, `.felt-inset`, `.theme-table`) and variables has every theme from its first day.
+- **What the game is played with doesn't change:** cards, tiles, dice, boards and racks are the same in every theme, and so are the 3D scenes. The panels and buttons over a 3D scene do change.
+- **The colours keep their meaning.** Teams, envido, quiero and no quiero are the same in all of them. Truco's amber is the theme's accent, so an accent is always a yellow or a gold: never blue, violet, green or red.
+- **Patterns stay behind the cards:** big, faint, still, and at a fixed size. Writing has 4.5 to 1 over the felt, the panels and the main button.
+- **The same at any hour.** Day and night changes only the classic look, the hub and the settings.
+
+### Arcade
+
+Moving paint, slate panels, chunky buttons, sturdy lettering.
+
+- **All of it is in one stylesheet** (`frontend/src/lib/look/arcade.css`), under `:root[data-look="arcade"]`. A component never asks which look is on.
+- **It dresses the card games only:** their homes, setup, lessons, rules, rooms and tables. The other games stay classic under it. Each has its own three-colour paint, dark enough for white text on all of it (`paint.test.ts`).
 - **The paint moves, on purpose.** It breaks the rule that the floor is static and quiet, because a living table is what this look is for. In exchange it is slow, in large pixels and few flat tones, darker where the cards go, drawn small at 12 frames a second, stopped while the page is hidden, and still with reduced motion.
 - **A card's picture moves, its button doesn't.** Cards in the hand float, wobble under the pointer and land with a bounce, inside a button that stays where it is.
 - **The colours keep their meaning:** teams, envido, truco, quiero and no quiero are the same families as below, as flat inks. Long reading (the reglamentos) keeps a plain letter.
@@ -223,7 +238,7 @@ The card games have two looks, chosen in Ajustes > Aspecto, also over a card tab
 Night follows the device until the player chooses with the button in the homes' corner or the pages' bar; the choice is kept in the browser, and Ajustes > Aspecto gives it back to the device.
 
 - **Night is the bar with its lights off,** not a grey page: the dark walnut and amber of `.theme-table`, over the same painted pattern almost out of sight.
-- **Tables don't change.** They are dark at any hour, and so is the arcade look, which hides the button.
+- **Tables don't change.** They are dark at any hour, and so are the themes and the arcade look, which hide the button.
 - **A new page** outside the tables uses the shared classes and the slate and indigo scales, which night already remaps. A colour written by hand needs its night beside it.
 
 ## The hub

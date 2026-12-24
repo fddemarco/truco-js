@@ -408,11 +408,7 @@
 <style>
   /* The floor around the felt (docs/table-design.md, Scenery). */
   .scene {
-    background:
-      radial-gradient(ellipse 75% 70% at 50% 42%, transparent 30%, rgb(6 3 1 / 0.92)),
-      linear-gradient(rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.5)),
-      url("/ui/wood-grain.webp") 0 0 / 34rem,
-      #2a1d14;
+    background: var(--table-void), var(--table-floor);
   }
   .felt {
     overflow: clip;
@@ -420,7 +416,7 @@
   }
   .rim {
     border-radius: 1.75rem;
-    outline: 1px solid rgb(214 170 90 / 0.35);
+    outline: 1px solid var(--table-inlay);
   }
   .slot,
   .playing,
@@ -525,7 +521,7 @@
       0 0 18px 2px rgb(110 231 183 / 0.5);
   }
   .lit.soft {
-    box-shadow: 0 0 0 2px rgb(253 230 138 / 0.9);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--table-line) 90%, transparent);
   }
   .refused {
     animation: refused 0.25s ease-in-out;

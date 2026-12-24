@@ -260,6 +260,6 @@
     background: #fff;
   }
   :global(.theme-table) .bar {
-    background: #3a2312;
+    background: var(--panel-solid);
   }
 </style>
