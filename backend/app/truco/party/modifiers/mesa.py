@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from app.truco.cards import Card
 from app.truco.envido import EnvidoCall
+from app.truco.flor import FLOR_POINTS, flor_value
 from app.truco.hand import ENVIDO_ACTIONS, ActionKind
 from app.truco.party.base import Grant, Kind, Modifier, Reaction, Scope, TrucoOutcome, register
 from app.truco.party.mano import Flor as FlorResult
@@ -194,31 +195,23 @@ class Silencio(_Table):
         return action.kind != ActionKind.SENA
 
 
-FLOR_POINTS = 3
 MEGA_FLOR_POINTS = 6
-
-
-def flor_value(cards: Sequence[Card]) -> int | None:
-    """Three or more cards of one suit: 20 + the three best envido values of it (else None)."""
-    best = None
-    for suit in {c.suit for c in cards}:
-        same = sorted((c.envido_value for c in cards if c.suit == suit), reverse=True)
-        if len(same) >= 3:
-            value = 20 + sum(same[:3])
-            best = value if best is None else max(best, value)
-    return best
 
 
 @register
 class Flor(_Table):
     """Flor is in play (not in the reglamento, 1.6): three of a suit scores 3 at the deal and
     cancels the envido; the best flor wins, the one closest to mano on a tie. Mega flor: every
-    player of a team has one, worth 6."""
+    player of a team has one, worth 6. Not drawn at a table that already plays with flor."""
 
     id = "flor"
     kind = Kind.ETAPA
     power = 2
     order = 25  # after the hooks that change the deal
+
+    @classmethod
+    def available(cls, config: GameConfig) -> bool:
+        return super().available(config) and not config.scoring.flor
 
     def on_contest(self, contest: Contest, mano: ManoParty) -> None:
         values = {s: v for s in mano.order if (v := flor_value(mano.hands[s])) is not None}

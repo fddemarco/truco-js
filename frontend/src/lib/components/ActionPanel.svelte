@@ -33,6 +33,8 @@
     compact?: boolean;
     /** The truco sung so far (0 none, 3 vale cuatro): the raise slot, greyed, names the next. */
     trucoLevel?: number;
+    /** A flor or a contraflor waits for an answer: Quiero and No quiero say so. */
+    florPending?: boolean;
   }
 
   let {
@@ -42,12 +44,15 @@
     showKeys = false,
     compact = false,
     trucoLevel = 0,
+    florPending = false,
   }: Props = $props();
+  const ENVIDO_ROW = ["envido", "real_envido", "falta_envido"] as const;
+  const FLOR_ROW = ["flor", "contraflor", "contraflor_al_resto"] as const;
   const LADDER = ["truco", "retruco", "vale_cuatro"] as const;
   const nextRaise = $derived(LADDER[Math.min(Math.max(trucoLevel, 0), 2)]);
 
   const keys = $derived(bindings());
-  const slots = $derived(panelSlots(actions, tanto));
+  const slots = $derived(panelSlots(actions, tanto, florPending));
   let showNumbers = $state(false);
   $effect(() => {
     if (!slots.numbers.length) showNumbers = false;
@@ -78,7 +83,7 @@
     if (a.kind === "quiero" || a.kind === "aceptar_perdon") return TONES.quiero;
     if (a.kind === "no_quiero") return TONES.no_quiero;
     if (RAISES.has(a.kind)) return TONES.raise;
-    if (a.kind === "declarar" || a.kind.includes("envido")) return TONES.envido;
+    if (a.kind === "declarar" || /envido|flor/.test(a.kind)) return TONES.envido;
     return TONES.neutral;
   }
   function label(a: GameAction | null, fallback: string): string {
@@ -164,7 +169,7 @@
   data-testid="actions"
 >
   {#each slots.envido as a, i (i)}
-    {@render slot(a, (["envido", "real_envido", "falta_envido"] as const)[i], `slot-envido-${i}`)}
+    {@render slot(a, (slots.flor ? FLOR_ROW : ENVIDO_ROW)[i], `slot-envido-${i}`)}
   {/each}
   {@render slot(slots.fold, "me_voy_al_mazo", "slot-fold")}
   {@render slot(slots.call, "quiero", "slot-call")}

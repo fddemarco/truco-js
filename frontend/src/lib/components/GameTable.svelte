@@ -532,6 +532,7 @@
   const tableMoves = $derived(view.actions.filter((a) => a.kind !== "usar_poder"));
   const panelMoves = $derived(busy ? [] : tableMoves);
   const table = $derived(status(view));
+  const florPending = $derived(view.pending.at(-1)?.family === "flor");
   let swipe: { id: number; x: number; y: number } | null = null;
   function tableUp(e: PointerEvent) {
     if (!swipe || swipe.id !== e.pointerId) return;
@@ -1107,6 +1108,7 @@
             {onAct}
             tanto={view.my_tanto}
             trucoLevel={view.truco_level}
+            {florPending}
             compact
           />
         </div>
@@ -1430,6 +1432,7 @@
             tanto={view.my_tanto}
             showKeys={keyHints}
             trucoLevel={view.truco_level}
+            {florPending}
           />
         </div>
       </div>
@@ -1454,7 +1457,7 @@
 
 {#if panel === "howto"}
   <PanelDialog title={t("settings.howto")} onClose={() => (panel = null)}>
-    <div class="min-h-0 overflow-y-auto p-4"><HowToPlay /></div>
+    <div class="min-h-0 overflow-y-auto p-4"><HowToPlay rules={view.rules} /></div>
   </PanelDialog>
 {:else if panel}
   <SettingsDialog game="truco" tab={panel} onClose={() => (panel = null)} />

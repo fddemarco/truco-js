@@ -110,6 +110,7 @@ Every move is `POST /api/games/{id}/act` with `X-Seat-Token` and a body `{"actio
 | Play a card | `{"kind": "jugar", "card": {"number": 1, "suit": "espada"}}` | both |
 | Envido / real envido / falta envido | `{"kind": "envido"}`, `{"kind": "real_envido"}`, `{"kind": "falta_envido"}` | both |
 | Truco / retruco / vale cuatro | `{"kind": "truco"}`, `{"kind": "retruco"}`, `{"kind": "vale_cuatro"}` | both |
+| Flor / contraflor / contraflor al resto | `{"kind": "flor"}`, `{"kind": "contraflor"}`, `{"kind": "contraflor_al_resto"}` | both, at a table with flor |
 | Quiero / no quiero | `{"kind": "quiero"}`, `{"kind": "no_quiero"}` | both |
 | Me voy al mazo | `{"kind": "me_voy_al_mazo"}` | both |
 | Nos vamos al mazo (the whole team) | `{"kind": "nos_vamos_al_mazo"}` | both, with partners |
@@ -124,6 +125,8 @@ Every move is `POST /api/games/{id}/act` with `X-Seat-Token` and a body `{"actio
 Suits are `espada`, `basto`, `oro` and `copa`. Numbers run 1–7 and 10–12.
 
 Raising (retruco or vale cuatro) as an answer also accepts the level below it. In strict mode only `to_act` may move, and a move that isn't in your `actions` answers 400. The canto points each chain is worth are in `GET /api/games/scoring`, and a game can change them with `scoring` when it is created.
+
+At a table with flor (`scoring.flor`), whoever holds one must sing it before anything else: that seat is `to_act` and its `actions` are only the flor's, in both modes. The view's `flor` has the flores sung and what they paid, and `rules` the variants the table plays by. Events: `flor`, `contraflor` and `contraflor_al_resto` (`seat`, `stakes`), then `quiero` or `no_quiero`, and `flor_resuelta` (`points`; `seat` and `number`, the best flor, once compared). The rules are in [truco-variants.md](truco-variants.md).
 
 ## Modo Fiesta (Party Mode)
 
@@ -153,7 +156,7 @@ Some powers wait for another player's answer: the view's `party.reaction` (`seat
 
 Cards carry what a power did to them, for the viewer: `effect` (`robo`, `cambio`, `comodin`, `barajar`, `espia`, `ancho`, `oculta`, `falsa`, `desenmascarada`, `pase`, `pasala`, `boca_arriba`) and, on your own carta falsa, `shown_as` (the face the table sees). A carta oculta on the table is `{"number": 0, "suit": "", "effect": "oculta"}` for everyone but its owner until its ronda closes.
 
-Events: `modificador` (a reveal: `power`, `team`, and `points`, the score after it), `usar_poder` (`seat`, `power`, `target`; the cards it moved stay private; a carta falsa has no `seat`, only its `team`), `flor` (`team`, `points`, `number` the best flor), `desafio` (`seat`, `target`, `upheld`, `number` the sanction), `carta_trucha` (a fake card was played: `card` is the real one) and `carta_oculta` (turned up: `card`). With Carta trucha on, `my_cards`, `my_tanto` and your `actions` show a trucha by its fake face; send it back as you see it.
+Events: `modificador` (a reveal: `power`, `team`, and `points`, the score after it), `usar_poder` (`seat`, `power`, `target`; the cards it moved stay private; a carta falsa has no `seat`, only its `team`), `flor_fiesta` (`team`, `points`, `number` the best flor), `desafio` (`seat`, `target`, `upheld`, `number` the sanction), `carta_trucha` (a fake card was played: `card` is the real one) and `carta_oculta` (turned up: `card`). With Carta trucha on, `my_cards`, `my_tanto` and your `actions` show a trucha by its fake face; send it back as you see it.
 
 ## Señas
 
@@ -218,7 +221,7 @@ curl -s -X POST $API/games -H 'content-type: application/json' -d '{
 | `POST /api/games/{id}/forfeit` | `X-Seat-Token` | | the view, with `ended`. This player's side loses |
 | `POST /api/games/{id}/leave` | `X-Seat-Token` | | 204. The player closed the table: the others wait 30 s for them |
 | `POST /api/games/{id}/end` | `X-Host-Token` | | the view, with `ended`. Nobody wins |
-| `GET /api/games/{id}/bot` | `X-Seat-Token` (a client bot's) | | `BotState`: the bot's cards and every move, in the sim's integer codes. In a pica-pica mano it is the duelo in progress (`duel`, its two seats; `falta`, the fixed 6). `mano` is null when there is nothing for the browser's bot to play |
+| `GET /api/games/{id}/bot` | `X-Seat-Token` (a client bot's) | | `BotState`: the bot's cards and every move, in the sim's integer codes. In a pica-pica mano it is the duelo in progress (`duel`, its two seats; `falta`, the fixed 6; elsewhere 0 is the reglamento's, -1 what its winner lacks, any other number what it is worth). `flor`: a flor was sung, so the mano has no envido left. `mano` is null when there is nothing for the browser's bot to play |
 | `GET /api/games/{id}/sim` | `X-Seat-Token` (any seat's) | | `BotState` for the caller's own seat, at any table: what assisted mode asks the champion bot about |
 | `POST /api/games/{id}/bot` | `X-Seat-Token` (a client bot's) | `{"action": 12}` (a sim code from `legal`, or null to have the server's bot play this move), optionally `then`: the tokens of your other client bots | `BotState`; when the turn passes to a bot in `then`, `next` has that bot's `BotState` |
 | `GET /api/games/{id}/record` | `X-Seat-Token` (any seat's) | | `TrainingRecord`: the finished partido in the sim's codes (each mano's dealer, both hands, every move), for strict pica-pica with the reglamento's canto points (403 otherwise, 400 while it runs). What the next route takes |
@@ -254,7 +257,7 @@ A seat in `POST /api/games`:
 {"kind": "client_bot", "client_bot": "<name from the frontend's roster>"}  // any format and mode
 ```
 
-Characters: `tiburon`, `maniaca`, `roca`, `novato`, `calculadora`, `fanfarron`, `cabulera`, `sombra`, `cazadora` and `voltio`. Without one, each seat draws a free one at random. `scoring` is `{"target": 15, "chains": [{"chain": ["envido", "envido"], "quiero": 5}]}`, and anything left out plays as the reglamento.
+Characters: `tiburon`, `maniaca`, `roca`, `novato`, `calculadora`, `fanfarron`, `cabulera`, `sombra`, `cazadora` and `voltio`. Without one, each seat draws a free one at random. `scoring` is `{"target": 15, "chains": [{"chain": ["envido", "envido"], "quiero": 5}]}`, and anything left out plays as the reglamento. It also takes the variants of [truco-variants.md](truco-variants.md): `flor` (`true`), `falta` (`reglamento`, `puntero`, `partido`) and `early_mazo` (1 or 2).
 
 ### The other games
 

@@ -136,6 +136,7 @@ export class DeepSearchBot implements Bot {
     const w = this.world;
     const d = this.replay.deal(w.dealt, w.mano, w.scores[0], w.scores[1], w.target);
     d.falta = w.falta;
+    d.noEnvido = w.noEnvido;
     let weight = 1;
     this.rival.reset();
     for (let i = 0; i < w.logLen; i++) {

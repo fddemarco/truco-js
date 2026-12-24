@@ -33,9 +33,10 @@ app/
   bots/
     settings.py    BotSettings (card order, envido/truco policies + thresholds, bluff) + 5 PRESETS
     strategy.py    choose_action(hand, settings, rng, seat): local, non-cooperative, strict + interactive
+    flor.py        choose_flor: how a flor is sung and answered, by the odds of it being the best
   truco/         game engine (no FastAPI/DB imports)
     config.py      RuleMode (strict | interactive), Format (reglamento | redonda | parejas | parejas_pica_pica | pica_pica) + GameConfig (mode, format → players/partners, señas odds: notice p, leak q, misread e; señas per turn (3) and off-turn señas (off): limits of ours, the reglamento sets none, scoring)
-    scoring.py     Scoring: target (malas, pica-pica limit and capping follow it) + points per canto chain (quiero / no quiero; a chain is one family's sequence, defined once; unset = reglamento, no quiero = the querido chain so far); REGLAMENTO
+    scoring.py     Scoring: target (malas, pica-pica limit and capping follow it) + points per canto chain (quiero / no quiero; a chain is one family's sequence, defined once; unset = reglamento, no quiero = the querido chain so far) + the table's variants (falta, flor, early_mazo: docs/truco-variants.md); REGLAMENTO
     cards.py       Card (a 40-card SpanishCard), Suit (from app/cards), 40-card deck, truco rank (Anexo A)
     envido.py      tanto, valid envido sequences, envido points (11, Anexo B)
     truco.py       truco ladder (12)
@@ -73,6 +74,7 @@ tests/           pytest; the `client` fixture gives a TestClient on a tmp DATA_D
   no partners, so no señas, strict or timed, and no `nos_vamos_al_mazo`).
   Table helpers that go around the table (`right_of`, `left_of`, `order_from`, `mano_of`, `choose_first_dealer`) and the layout ones (`side`, `across`, `seats_across`, `number_of`, `facing`, `duel_order`) take the number of `players`.
 - The deal is automated, so physical incidents (dealing errors, cutting, dropped/lost cards) are not modelled.
+- Flor (`Scoring.flor`, `truco/flor.py`, not in the reglamento): `Contest.flor_turn` is a gate over every phase in both modes; the bots answer it in `bots/flor.py`, and a client bot's flor moments are the server's.
 - `Contest.truco_calls` is the truco chain sung (a jump left unobjected is its own chain), for its points.
 - Points the reglamento leaves open, confirmed by the project owner (each has a test):
   - Raising (retruco/vale cuatro) as an answer counts as accepting the previous level.

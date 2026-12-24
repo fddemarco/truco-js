@@ -490,6 +490,13 @@ def test_game_with_custom_scoring_shows_its_target(client):
     assert v["target"] == 18 and v["malas_max"] == 9
 
 
+def test_game_with_variants_shows_its_rules(client):
+    variants = {"falta": "puntero", "flor": True, "early_mazo": 2}
+    res = client.post("/api/games", json={"seats": [HUMAN] + [BOT] * 5, "scoring": variants})
+    v = view(client, res.json()["id"])
+    assert {k: v["rules"][k] for k in variants} == variants
+
+
 def test_default_game_plays_to_30(client):
     v = view(client, create(client, [HUMAN] + [BOT] * 5))
     assert v["target"] == 30 and v["malas_max"] == 15
@@ -499,6 +506,8 @@ def test_scoring_errors_are_422(client):
     seats = [HUMAN] + [BOT] * 5
     for scoring in (
         {"target": 5},
+        {"falta": "siempre"},
+        {"early_mazo": 3},
         {"chains": [{"chain": ["envido", "truco"], "quiero": 2}]},
         {"chains": [{"chain": ["truco"], "quiero": 2}, {"chain": ["truco"], "no_quiero": 1}]},
     ):

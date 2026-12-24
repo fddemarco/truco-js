@@ -19,7 +19,13 @@ from app.games.table_schemas import TokenRequest as TokenRequest
 from app.truco.config import Format, RuleMode
 from app.truco.hand import ActionKind, Phase
 from app.truco.party.setup import Intensity
-from app.truco.scoring import DEFAULT_TARGET, MAX_CHAIN_POINTS, MAX_TARGET, MIN_TARGET
+from app.truco.scoring import (
+    DEFAULT_TARGET,
+    MAX_CHAIN_POINTS,
+    MAX_TARGET,
+    MIN_TARGET,
+    FaltaRule,
+)
 from app.truco.signals import BodySpot, Sena
 
 
@@ -46,10 +52,17 @@ class ChainSetup(BaseModel):
 
 
 class ScoringSetup(BaseModel):
-    """Partido length and canto points; anything left out plays as the reglamento."""
+    """Partido length, canto points and the table's variants; anything left out plays as the
+    reglamento."""
 
     target: int = Field(DEFAULT_TARGET, ge=MIN_TARGET, le=MAX_TARGET)
     chains: list[ChainSetup] = Field([], max_length=32)
+    # A falta envido querido: reglamento (the partido while both are in malas, else what the
+    # leader lacks), puntero (always what the leader lacks) or partido (what the winner lacks).
+    falta: FaltaRule = FaltaRule.REGLAMENTO
+    flor: bool = False  # play with flor, contraflor and contraflor al resto
+    # What a team gets when the other goes to the mazo before playing a card or singing.
+    early_mazo: Literal[1, 2] = 1
 
 
 class ChainInfo(BaseModel):
@@ -143,7 +156,10 @@ class BotState(BaseModel):
     seen: list[list[int]] = []  # [seat, seña 0-7, ronda] of each seña this seat noticed
     # The seats of the duelo in progress in a pica-pica mano, team 0's first (15.2); else empty.
     duel: list[int] = []
-    falta: int = 0  # a fixed falta envido (15.8: 6 in a duelo); 0: what the leader lacks (11.3)
+    # A fixed falta envido (15.8: 6 in a duelo; what the leader lacks where that is the table's
+    # rule); 0: the reglamento's (11.3); -1: what its winner lacks.
+    falta: int = 0
+    flor: bool = False  # a flor was sung: there is no envido left in this mano
     # After a move sent with `then`: the state of the seat to act now, when its token was there.
     next: "BotState | None" = None
 
@@ -232,7 +248,7 @@ class PlayView(BaseModel):
 class PendingView(BaseModel):
     model_config = READ
 
-    family: Literal["envido", "truco"]
+    family: Literal["envido", "truco", "flor"]
     chanter: int
     in_turn: bool
     irregular: bool
@@ -247,6 +263,40 @@ class EnvidoView(BaseModel):
     points: int
     winner_seat: int | None = None
     tantos: dict[int, int | None] = {}
+
+
+class FlorResultView(BaseModel):
+    """A flor paid: one no rival could answer, or two teams' flores against each other."""
+
+    model_config = READ
+
+    calls: list[str]
+    accepted: bool  # compared: a contraflor querida
+    team: int
+    points: int
+    winner_seat: int | None = None  # the best flor's, once compared
+    value: int | None = None
+
+
+class FlorTableView(BaseModel):
+    """The flor of the mano, at a table that plays with it (`ScoringSetup.flor`)."""
+
+    model_config = READ
+
+    sung: list[int] = []  # seats
+    calls: list[str] = []  # the chain waiting for an answer
+    results: list[FlorResultView] = []
+
+
+class RulesView(BaseModel):
+    """The variants this table plays by (`ScoringSetup`)."""
+
+    model_config = READ
+
+    falta: FaltaRule = FaltaRule.REGLAMENTO
+    flor: bool = False
+    early_mazo: int = 1
+    own_points: list[ChainSetup] = []  # the chains with points of their own
 
 
 class StatView(BaseModel):
@@ -431,6 +481,8 @@ class GameView(TableView[SeatView]):
     truco_level: int = 0
     truco_accepted: int = 0
     envido: EnvidoView | None = None
+    flor: FlorTableView | None = None  # None: played without flor (1.6)
+    rules: RulesView = RulesView()
     pies: list[int | None] = [None, None]  # each team's last to play in the mano or duelo
     stats: list[StatView] = []  # once the partido is over
     player_stats: list[PlayerSummaryView] = []  # the same, one per seat

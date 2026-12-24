@@ -12,6 +12,15 @@ import { botCard, botGroups, botSeat, championOf, shortlist, type BotSources } f
 import { partyOf, type BotMenu, type BotSeat, type Field, type SetupGame } from "./game";
 import { change, read, toOptions, withScoring } from "./options";
 import PointsPage from "./PointsPage.svelte";
+import {
+  ownChains,
+  VERSIONS,
+  versionOf,
+  variantsOf,
+  withVersion,
+  type VersionId,
+} from "./variants";
+import VariantsPage from "./VariantsPage.svelte";
 import { loadSetup, saveSetup, SIZES, versus, type Size, type TableSetup } from "./setup";
 
 // The bots built in this browser, and the server's own (known once they arrive).
@@ -77,11 +86,15 @@ export const TRUCO: SetupGame<GameOptions> = {
   facts(options) {
     const { setup, scoring } = read(options);
     const redondas = setup.size > 2 && setup.soloRedondas;
+    const version = versionOf(scoring);
     return [
+      ...(version === "reglamento"
+        ? []
+        : [version ? t(`version.${version}`) : t("setup.ownVariants")]),
       ...(redondas ? [t("setup.onlyRedondas")] : []),
       t(redondas ? "setup.alsoTo" : "setup.to", { target: scoring.target }),
       t(`play.modeTitle.${setup.mode}`).toLocaleLowerCase(i18n.locale),
-      ...(scoring.chains.length ? [t("setup.ownPoints")] : []),
+      ...(ownChains(scoring).length ? [t("setup.ownPoints")] : []),
     ];
   },
   fields(options, local) {
@@ -134,12 +147,34 @@ export const TRUCO: SetupGame<GameOptions> = {
           return options;
         },
       });
+    const version = versionOf(scoring);
+    fields.unshift({
+      id: "version",
+      kind: "presets",
+      label: t("setup.version"),
+      hint: version ? t(`version.${version}.hint`) : t("version.own.hint"),
+      options: VERSIONS.map((v) => ({ value: v, label: t(`version.${v}`) })),
+      value: version,
+      changed: version !== "reglamento",
+      set: (v) => withScoring(options, withVersion(scoring, v as VersionId)),
+    });
+    const variants = variantsOf(scoring);
+    fields.push({
+      id: "variants",
+      kind: "page",
+      label: t("setup.variants"),
+      hint: variants.length
+        ? variants.map((v) => t(`variant.${v}.name`)).join(", ")
+        : t("setup.variantsNone"),
+      changed: variants.length > 0,
+      page: VariantsPage,
+    });
     fields.push({
       id: "points",
       kind: "page",
       label: t("setup.points"),
-      hint: scoring.chains.length ? t("setup.pointsOwn") : "Reglamento",
-      changed: scoring.chains.length > 0,
+      hint: ownChains(scoring).length ? t("setup.pointsOwn") : t("setup.pointsUsual"),
+      changed: ownChains(scoring).length > 0,
       page: PointsPage,
     });
     return fields;

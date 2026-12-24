@@ -1,11 +1,11 @@
 /**
- * Game scoring setup: the partido length and points per canto chain (backend
- * app/truco/scoring.py). A chain is the sequence of cantos sung in one family, envido or truco:
+ * Game scoring setup: the partido length, points per canto chain and the variants the table
+ * plays by, flor among them ($lib/setup/variants; backend app/truco/scoring.py). A chain is the sequence of cantos sung in one family, envido or truco:
  * "envido, real envido" is not "real envido". The server lists the chains that can be sung
  * (GET /api/games/scoring) with the reglamento's points, which are the defaults: anything not
  * configured plays as the reglamento. Each chain is defined at most once.
  */
-import type { ChainInfo, ChainSetup, ScoringInfo } from "$lib/api/client";
+import type { ChainInfo, ChainSetup, FaltaRule, ScoringInfo } from "$lib/api/client";
 
 export type Family = ChainInfo["family"];
 export const FAMILIES: Family[] = ["envido", "truco"];
@@ -13,13 +13,26 @@ export const FAMILIES: Family[] = ["envido", "truco"];
 export interface ScoringPrefs {
   target: number;
   chains: ChainSetup[];
+  /** What a falta envido querido is worth. */
+  falta: FaltaRule;
+  /** The table plays with flor. */
+  flor: boolean;
+  /** The points for a team when the other goes to the mazo before playing or singing. */
+  early_mazo: 1 | 2;
 }
 
+export const FALTA_RULES: FaltaRule[] = ["reglamento", "puntero", "partido"];
 export const DEFAULT_TARGET = 30;
 export const MIN_TARGET = 10;
 export const MAX_TARGET = 60;
 export const MAX_POINTS = 60;
-export const DEFAULT_SCORING: ScoringPrefs = { target: DEFAULT_TARGET, chains: [] };
+export const DEFAULT_SCORING: ScoringPrefs = {
+  target: DEFAULT_TARGET,
+  chains: [],
+  falta: "reglamento",
+  flor: false,
+  early_mazo: 1,
+};
 
 /** Spanish in every locale. */
 export const CANTO_LABELS: Record<string, string> = {
@@ -94,7 +107,13 @@ export function parseScoring(raw: unknown): ScoringPrefs {
       no_quiero: isPoints(no_quiero) ? no_quiero : null,
     });
   }
-  return { target, chains };
+  return {
+    target,
+    chains,
+    falta: FALTA_RULES.find((r) => r === data.falta) ?? DEFAULT_SCORING.falta,
+    flor: data.flor === true,
+    early_mazo: data.early_mazo === 2 ? 2 : 1,
+  };
 }
 
 /** Set one chain's points, adding the chain once (never a second definition). */
@@ -115,6 +134,8 @@ export const removeChain = (chains: readonly ChainSetup[], chain: readonly strin
 /** What a new game sends: null when it is all the reglamento. */
 export function scoringSetup(prefs: ScoringPrefs) {
   const chains = prefs.chains.filter((c) => c.quiero !== null || c.no_quiero !== null);
-  if (prefs.target === DEFAULT_TARGET && !chains.length) return null;
-  return { target: prefs.target, chains };
+  const { target, falta, flor, early_mazo } = prefs;
+  const usual = falta === DEFAULT_SCORING.falta && !flor && early_mazo === 1;
+  if (target === DEFAULT_TARGET && !chains.length && usual) return null;
+  return { target, chains, falta, flor, early_mazo };
 }

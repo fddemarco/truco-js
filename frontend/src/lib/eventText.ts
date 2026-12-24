@@ -57,6 +57,14 @@ export function describeEvent(
       const tanto = e.number != null ? ` ${t("game.withTanto", { n: e.number })}` : "";
       return `${who} ${won}${tanto} (+${pts[team]})`;
     }
+    case "flor_resuelta": {
+      const [a, b] = e.points ?? [0, 0];
+      const pts = `(+${Math.max(a, b)})`;
+      if (e.seat == null)
+        return `${t("game.florTeam", { team: view.team_names[b > a ? 1 : 0] })} ${pts}`;
+      const won = t(e.seat === view.me ? "game.florWonMe" : "game.florWon");
+      return `${who} ${won} ${t("game.withTanto", { n: e.number ?? "" })} ${pts}`;
+    }
     case "interferencia":
       return by(t("game.interference"));
     case "jugar":
@@ -68,9 +76,13 @@ export function describeEvent(
         `${ACTION_LABELS.reclamar} (${t("upheld" in e && e.upheld ? "game.claimUpheld" : "game.claimRejected")})`,
       );
     default:
-      return by(ACTION_LABELS[e.kind as keyof typeof ACTION_LABELS] ?? e.kind);
+      return by(sayingOf(e.kind));
   }
 }
+
+/** A move's own words. */
+const sayingOf = (kind: string): string =>
+  ACTION_LABELS[kind as keyof typeof ACTION_LABELS] ?? kind;
 
 /** What a player says out loud in this beat. */
 export function said(b: Beat): string {
@@ -80,6 +92,6 @@ export function said(b: Beat): string {
     return power === "pasar" ? t("party.pass") : `¡${modName(power)}!`;
   }
   if (b.kind === "desafio") return `${modName("desafiar")}`;
-  const label = ACTION_LABELS[b.kind as keyof typeof ACTION_LABELS] ?? b.kind;
+  const label = sayingOf(b.kind);
   return LOUD.has(b.kind) ? `¡${label}!` : label;
 }

@@ -66,6 +66,9 @@ export function isSena(action: number): boolean {
 export class Mesa {
   players = 4;
   target = 30;
+  /** As in `Duel`: the table's falta envido, and whether a flor ended the envido. */
+  falta = 0;
+  noEnvido = false;
   readonly scores = new Int16Array(2);
   mano = 0;
   noticeP = 0.8;
@@ -178,6 +181,8 @@ export class Mesa {
   copyFrom(o: Mesa): this {
     this.players = o.players;
     this.target = o.target;
+    this.falta = o.falta;
+    this.noEnvido = o.noEnvido;
     this.scores.set(o.scores);
     this.mano = o.mano;
     this.noticeP = o.noticeP;
@@ -261,7 +266,7 @@ export class Mesa {
   }
 
   envidoOpen(): boolean {
-    return this.envidoLen === 0 && this.rondas === 0 && this.trucoAccepted === 0;
+    return !this.noEnvido && this.envidoLen === 0 && this.rondas === 0 && this.trucoAccepted === 0;
   }
 
   canCallEnvido(call: number): boolean {
@@ -512,6 +517,8 @@ export class Mesa {
 
   private envidoQuiero(len: number, team: number): number {
     if (this.envidoCalls[len - 1] === F) {
+      if (this.falta > 0) return this.falta;
+      if (this.falta < 0) return this.target - this.liveScore(team);
       const s0 = this.liveScore(0);
       const s1 = this.liveScore(1);
       const top = s0 > s1 ? s0 : s1;

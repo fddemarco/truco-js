@@ -109,6 +109,9 @@ export const LOUD = new Set([
   "envido",
   "real_envido",
   "falta_envido",
+  "flor",
+  "contraflor",
+  "contraflor_al_resto",
 ]);
 
 /**
@@ -144,6 +147,7 @@ const ANIMATED = new Set([
   "pedir_perdon",
   "aceptar_perdon",
   "envido_resuelto",
+  "flor_resuelta",
   "ronda",
   "fin_mano",
   "reparto",
@@ -154,7 +158,14 @@ const ANIMATED = new Set([
 export const LEAVE = new Set(["me_voy_al_mazo", "nos_vamos_al_mazo", "tapar"]);
 
 /** Announcements, shown in the middle of the table rather than by a player. */
-export const BANNERS = new Set(["ronda", "envido_resuelto", "fin_mano", "reparto", "resultado"]);
+export const BANNERS = new Set([
+  "ronda",
+  "envido_resuelto",
+  "flor_resuelta",
+  "fin_mano",
+  "reparto",
+  "resultado",
+]);
 
 /** Bot thinking time: spread over THINK_MS, but fixed per beat so it can be tested. */
 function thinkFor(id: number): number {

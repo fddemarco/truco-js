@@ -33,6 +33,7 @@ const state = (seat: number, to_act: number | null, over: Partial<BotState> = {}
     seen: [],
     duel: [],
     falta: 0,
+    flor: false,
     next: null,
     ...over,
   }) as BotState;

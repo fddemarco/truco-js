@@ -103,6 +103,28 @@ describe("partida local", () => {
     expect((await started()).body).toMatchObject(expected);
   });
 
+  it("plays a version of truco, and its variants one by one", async () => {
+    open();
+    await click("button", /Personalizar/);
+    await click("radio", "Bonaerense");
+    await click("button", "Cerrar");
+    expect(screen.getByRole("button", { name: /Personalizar/ }).textContent).toContain(
+      "Bonaerense",
+    );
+    const scoring = { target: 40, chains: [], falta: "reglamento", flor: true, early_mazo: 2 };
+    expect((await started()).body.scoring).toEqual(scoring);
+
+    await click("button", /Personalizar/);
+    await click("button", /^Variantes/);
+    await click("switch", "Flor");
+    await click("radio", /Siempre el partido/);
+    await click("button", "Volver");
+    const versions = screen.getByRole("radiogroup", { name: "Versión del truco" });
+    expect(within(versions).queryByRole("radio", { checked: true })).toBeNull(); // a mix
+    await click("button", "Cerrar");
+    expect((await started()).body.scoring).toEqual({ ...scoring, flor: false, falta: "partido" });
+  });
+
   it("goes back from the points page to Personalizar", async () => {
     open();
     await click("button", /Personalizar/);

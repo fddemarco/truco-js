@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/svelte";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GameAction, GameView } from "$lib/api/client";
@@ -72,6 +72,8 @@ function makeView(overrides: Partial<GameView> = {}): GameView {
     truco_level: 0,
     truco_accepted: 0,
     envido: null,
+    flor: null,
+    rules: { flor: false, falta: "reglamento", early_mazo: 1, own_points: [] },
     declarations: {},
     ended: null,
     deal_at: null,
@@ -814,6 +816,18 @@ describe("GameTable, keys and help", () => {
     expect(screen.getByRole("button", { name: "Quiero" }).getAttribute("aria-keyshortcuts")).toBe(
       "J",
     );
+  });
+
+  it("says the table's variants in how to play, and nothing at the reglamento's", async () => {
+    setup(makeView({ rules: { flor: true, falta: "puntero", early_mazo: 1, own_points: [] } }));
+    await fireEvent.click(screen.getByRole("button", { name: "Cómo jugar" }));
+    const variants = screen.getByTestId("table-variants");
+    expect(within(variants).getByText("Flor")).toBeTruthy();
+    expect(within(variants).getByText("Lo que le falta al puntero")).toBeTruthy();
+    cleanup();
+    setup(makeView());
+    await fireEvent.click(screen.getByRole("button", { name: "Cómo jugar" }));
+    expect(screen.queryByTestId("table-variants")).toBeNull();
   });
 
   it("opens how to play from the menu, on its own: the settings have no copy of it", async () => {

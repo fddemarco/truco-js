@@ -28,6 +28,9 @@ export const ACTION_LABELS: Record<ActionKind, string> = {
   tapar: "Tapar",
   mostrar: "Mostrar cartas",
   usar_poder: "Usar poder",
+  flor: "Flor",
+  contraflor: "Contraflor",
+  contraflor_al_resto: "Contraflor al resto",
 };
 
 // --- seating ---------------------------------------------------------------------------------
@@ -161,7 +164,9 @@ export function pendingCanto(view: GameView): { label: string; chanter: number }
   const label =
     p.family === "envido"
       ? (ACTION_LABELS[view.envido_calls.at(-1) as ActionKind] ?? "Envido")
-      : (TRUCO_LEVELS[view.truco_level] ?? "Truco");
+      : p.family === "flor"
+        ? (ACTION_LABELS[view.flor?.calls.at(-1) as ActionKind] ?? "Flor")
+        : (TRUCO_LEVELS[view.truco_level] ?? "Truco");
   return { label, chanter: p.chanter };
 }
 
@@ -253,9 +258,10 @@ export function prompt(view: GameView): Prompt {
   const kinds = new Set(view.actions.map((a) => a.kind));
   // Between manos the next deal comes by itself (see `nextDeal`), but reclamos stay open.
   if (view.can_deal && !kinds.has("reclamar")) return { tone: "wait", key: "game.prompt.dealWait" };
+  if (kinds.has("flor")) return { tone: "answer", key: "game.prompt.flor" };
   const canto = pendingCanto(view);
   // Interactive: a canto fuera de turno can be answered while play goes on (13.4).
-  if (kinds.has("quiero") && canto) {
+  if ((kinds.has("quiero") || kinds.has("no_quiero")) && canto) {
     return {
       tone: "answer",
       key: "game.prompt.answer",
@@ -315,8 +321,24 @@ export function status(view: GameView): TableStatus {
     return null;
   });
   let envido: TableStatus["envido"] = null;
+  // A flor takes the envido's place: it voids it.
+  const flor = view.flor?.sung.length ? view.flor : null;
+  if (flor) {
+    const last = flor.results.at(-1);
+    const calls = flor.calls.length ? flor.calls : (last?.calls ?? []);
+    envido = {
+      label: calls.map((c) => ACTION_LABELS[c as ActionKind] ?? c).join(" + "),
+      state: flor.calls.length
+        ? "sung"
+        : last && !last.accepted && calls.length > 1
+          ? "rejected"
+          : "accepted",
+      points: last?.points,
+      tanto: last?.value,
+    };
+  }
   const calls = view.envido?.calls ?? view.envido_calls;
-  if (calls.length) {
+  if (!flor && calls.length) {
     const label = calls.map((c) => ACTION_LABELS[c as ActionKind] ?? c).join(" + ");
     envido = view.envido
       ? {

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/svelte";
 import { describe, expect, it, vi } from "vitest";
 import type { ScoringInfo } from "$lib/api/client";
-import type { ScoringPrefs } from "$lib/scoring";
+import { DEFAULT_SCORING, type ScoringPrefs } from "$lib/scoring";
 import ScoringEditor from "./ScoringEditor.svelte";
 
 const c = (family: "envido" | "truco", chain: string[], quiero: number | null, no: number) => ({
@@ -22,9 +22,9 @@ const INFO: ScoringInfo = {
   ],
 };
 
-function setup(value: ScoringPrefs = { target: 30, chains: [] }) {
+function setup(value: Partial<ScoringPrefs> = {}) {
   const onChange = vi.fn();
-  render(ScoringEditor, { info: INFO, value, onChange });
+  render(ScoringEditor, { info: INFO, value: { ...DEFAULT_SCORING, ...value }, onChange });
   return onChange;
 }
 
@@ -32,9 +32,9 @@ describe("ScoringEditor", () => {
   it("changes the partido length", async () => {
     const onChange = setup();
     await fireEvent.click(screen.getByRole("button", { name: "18" }));
-    expect(onChange).toHaveBeenLastCalledWith({ target: 18, chains: [] });
+    expect(onChange).toHaveBeenLastCalledWith({ ...DEFAULT_SCORING, target: 18, chains: [] });
     await fireEvent.click(screen.getByRole("button", { name: "Más puntos" }));
-    expect(onChange).toHaveBeenLastCalledWith({ target: 31, chains: [] });
+    expect(onChange).toHaveBeenLastCalledWith({ ...DEFAULT_SCORING, target: 31, chains: [] });
   });
 
   it("builds a chain only within one family", async () => {
@@ -49,6 +49,7 @@ describe("ScoringEditor", () => {
     await fireEvent.click(within(builder).getByRole("button", { name: "→ Retruco" }));
     await fireEvent.click(within(builder).getByRole("button", { name: "Agregar" }));
     expect(onChange).toHaveBeenLastCalledWith({
+      ...DEFAULT_SCORING,
       target: 30,
       chains: [{ chain: ["truco", "retruco"], quiero: null, no_quiero: null }],
     });
@@ -77,6 +78,7 @@ describe("ScoringEditor", () => {
     expect(no.getAttribute("placeholder")).toBe("2");
     await fireEvent.input(quiero, { target: { value: "5" } });
     expect(onChange).toHaveBeenLastCalledWith({
+      ...DEFAULT_SCORING,
       target: 30,
       chains: [{ chain: ["truco", "retruco"], quiero: 5, no_quiero: null }],
     });

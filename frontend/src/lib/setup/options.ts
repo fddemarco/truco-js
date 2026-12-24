@@ -43,6 +43,9 @@ export function fromOptions(
       ? {
           target: options.scoring.target ?? DEFAULT_SCORING.target,
           chains: options.scoring.chains ?? [],
+          falta: options.scoring.falta ?? DEFAULT_SCORING.falta,
+          flor: options.scoring.flor ?? DEFAULT_SCORING.flor,
+          early_mazo: options.scoring.early_mazo ?? DEFAULT_SCORING.early_mazo,
         }
       : DEFAULT_SCORING,
   };

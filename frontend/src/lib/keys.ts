@@ -181,6 +181,13 @@ function commandFor(kind: ActionKind): PlayCommand | null {
     case "retruco":
     case "vale_cuatro":
       return "truco";
+    // The flor's cantos take the envido's places in the panel, and so its keys.
+    case "flor":
+      return "envido";
+    case "contraflor":
+      return "real_envido";
+    case "contraflor_al_resto":
+      return "falta_envido";
     case "pedir_perdon":
     case "aceptar_perdon":
       return "perdon";
