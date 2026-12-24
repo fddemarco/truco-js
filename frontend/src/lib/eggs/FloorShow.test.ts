@@ -52,6 +52,14 @@ describe("FloorShow", () => {
     }
   });
 
+  it("waits for a mascot to leave the floor, and says when one is out", async () => {
+    const { container, rerender } = render(FloorShow, { props: { ...props, wait: true } });
+    await rerender({ points: 16, manos: 4 });
+    expect(shown(container)).toBeNull();
+    await rerender({ wait: false });
+    expect(shown(container)).toBe("mate");
+  });
+
   it("doesn't bring back an old one when the table opens mid-partido", () => {
     const { container } = render(FloorShow, { props: { ...props, points: 40, manos: 12 } });
     expect(shown(container)).toBeNull();

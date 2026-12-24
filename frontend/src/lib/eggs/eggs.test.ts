@@ -17,22 +17,23 @@ describe("eggMarks", () => {
     }
   });
 
-  it("is the same for everyone in a game, different between games, and never repeats in one", () => {
+  it("is the same for everyone in a game, different between games, and brings them all before one comes back", () => {
     expect(eggMarks("abc", 30)).toEqual(eggMarks("abc", 30));
     const games = Array.from({ length: 200 }, (_, g) => eggMarks(`game-${g}`, 30));
-    for (const marks of games) expect(new Set(marks.map((m) => m.egg)).size).toBe(marks.length);
+    for (const marks of games)
+      expect(new Set(marks.map((m) => m.egg)).size).toBe(Math.min(marks.length, EGGS.length));
     expect(new Set(games.map((m) => m[0].egg))).toEqual(new Set(EGGS));
   });
 });
 
 describe("eggBetween", () => {
   const marks = [
-    { at: 12, egg: "gato" as const },
+    { at: 12, egg: "tero" as const },
     { at: 24, egg: "mate" as const },
   ];
   it("gives the one whose points were reached, the last of several, or none", () => {
     expect(eggBetween(marks, 0, 11)).toBeNull();
-    expect(eggBetween(marks, 11, 12)).toBe("gato");
+    expect(eggBetween(marks, 11, 12)).toBe("tero");
     expect(eggBetween(marks, 12, 23)).toBeNull();
     expect(eggBetween(marks, 5, 30)).toBe("mate");
   });
@@ -42,7 +43,7 @@ describe("walkAcross", () => {
   const small = { width: 1920, left: 660, right: 1500 }; // one against one
   const full = { width: 1920, left: 376, right: 1833 }; // three against three
   it("goes in at the left, stops before the table, and comes out at the right", () => {
-    const walk = walkAcross(small, 240, GAITS.gato);
+    const walk = walkAcross(small, 240, GAITS.tero);
     expect(walk.points[0].x).toBeLessThanOrEqual(-240);
     expect(walk.points.at(-1)!.x).toBeGreaterThanOrEqual(1920);
     expect(walk.points.at(-1)!.at).toBe(walk.ms);
@@ -52,7 +53,7 @@ describe("walkAcross", () => {
   });
 
   it("goes back the way it came when there is no floor at the right", () => {
-    const walk = walkAcross(full, 240, GAITS.gato);
+    const walk = walkAcross(full, 240, GAITS.tero);
     expect(Math.max(...walk.points.map((p) => p.x))).toBe(376); // all of it under the table
     expect(walk.points.at(-1)).toMatchObject({ x: -336, back: true });
   });
