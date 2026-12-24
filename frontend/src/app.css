@@ -24,16 +24,33 @@ html {
   color-scheme: only light;
 }
 /*
- * The page: a cream paper with a faint fileteado pattern (static/ui/pattern.webp, optional). The
- * hub and truco's home are on wood instead (lib/hub/bar-table.css).
+ * The page: a cream paper with a faint fileteado pattern (static/ui/pattern.webp, a seamless tile).
+ * The hub and truco's home are on wood instead (lib/hub/bar-table.css).
+ *
+ * What is behind the page never moves or repaints while the page is used. A phone hides its bars
+ * after a scroll, which makes the window taller, so:
+ * - It is a layer of its own (body::before, `will-change`), as tall as the window gets (`lvh`).
+ * - Everything on it is laid from the top, by `rem` (and `vw`): never `cover`, `%` or the height.
+ * Night and the wood only change its `background`; the body's own is the colour under it.
  */
 body {
   height: 100%;
   overflow: hidden;
   overscroll-behavior: none;
-  background:
-    url("/ui/pattern.webp") center / cover fixed,
-    #f6f0e2;
+  background: #f6f0e2;
+}
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  pointer-events: none;
+  background: url("/ui/pattern.webp") top / 88rem;
+  will-change: transform;
 }
 :where(h1, h2, h3, h4, p, li, dd, td) {
   overflow-wrap: break-word;

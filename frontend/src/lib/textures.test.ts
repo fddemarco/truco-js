@@ -29,3 +29,14 @@ test("the wood keeps its size when a panel grows", () => {
   expect(wood?.[1]).toMatch(/\d+rem/);
   expect(wood?.[1]).not.toMatch(/cover|contain|%/);
 });
+
+test("what is behind the page stays put when the window gets taller", () => {
+  // A phone hides its bars after a scroll. Laid from the top by rem and vw, nothing moves.
+  const layers = ["src/app.css", "src/night.css", "src/lib/hub/bar-table.css"].flatMap((path) =>
+    [...readFileSync(path, "utf8").matchAll(/^[^\n]*\bbody(::before)? \{([^}]*)\}/gm)].flatMap(
+      (rule) => /background:([^;]*);/.exec(rule[2])?.[1] ?? [],
+    ),
+  );
+  expect(layers.length).toBeGreaterThanOrEqual(8);
+  for (const layer of layers) expect(layer).not.toMatch(/cover|contain|center|fixed|%|d?vh/);
+});

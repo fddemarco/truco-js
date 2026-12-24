@@ -2,43 +2,37 @@
  * The bar's table behind the hub and truco's home: the menus' wood, pale in the sun, so what is
  * written on it is dark; by night the same wood with the lights off, and pale writing.
  *
- * It is the page's own background, under `data-floor="wood"` on <html>, and not a component's:
- * app.html sets it before the first paint, so a page that is still loading already shows its
- * table (lib/hub/floor.ts).
+ * It is the page's own background (body::before, app.css), under `data-floor="wood"` on <html>,
+ * and not a component's: app.html sets it before the first paint, so a page that is still loading
+ * already shows its table (lib/hub/floor.ts).
  */
 :root[data-floor="wood"] body {
-  background:
-    linear-gradient(rgb(243 200 138 / 0.66), rgb(232 184 118 / 0.66)),
-    url("/ui/wood-grain.webp") 0 0 / 56rem,
-    #c08a50;
+  background: #c08a50;
 }
-/* The window's light across it, with the shadow of its bars. */
+/* From the top: the window's light across it, with the shadow of its bars (measured from the top
+   right corner, so a taller window doesn't move it), the sun on the wood, and the wood. */
 :root[data-floor="wood"] body::before {
-  content: "";
-  position: fixed;
-  inset: -60% -10%;
-  z-index: -1;
-  pointer-events: none;
-  transform: rotate(-24deg);
-  background: linear-gradient(
-    90deg,
-    transparent 12%,
-    rgb(255 244 214 / 0.5) 12.4% 26%,
-    transparent 26.4% 28%,
-    rgb(255 244 214 / 0.5) 28.4% 42%,
-    transparent 42.4% 62%,
-    rgb(255 244 214 / 0.36) 62.4% 76%,
-    transparent 76.4% 78%,
-    rgb(255 244 214 / 0.36) 78.4% 92%,
-    transparent 92.4%
-  );
+  background:
+    linear-gradient(
+      246deg,
+      transparent calc(11rem - 5.2vw),
+      rgb(255 244 214 / 0.36) calc(11rem - 4.7vw) calc(11rem + 11.6vw),
+      transparent calc(11rem + 12.1vw) calc(11rem + 14vw),
+      rgb(255 244 214 / 0.36) calc(11rem + 14.5vw) calc(11rem + 30.8vw),
+      transparent calc(11rem + 31.3vw) calc(11rem + 54.8vw),
+      rgb(255 244 214 / 0.5) calc(11rem + 55.3vw) calc(11rem + 71.6vw),
+      transparent calc(11rem + 72.1vw) calc(11rem + 74vw),
+      rgb(255 244 214 / 0.5) calc(11rem + 74.5vw) calc(11rem + 90.8vw),
+      transparent calc(11rem + 91.3vw)
+    ),
+    linear-gradient(rgb(243 200 138 / 0.66), rgb(232 184 118 / 0.66) 56rem),
+    url("/ui/wood-grain.webp") 0 0 / 56rem;
 }
 :root[data-theme="night"][data-floor="wood"] body {
-  background:
-    linear-gradient(rgb(30 13 8 / 0.72), rgb(22 9 8 / 0.8)),
-    url("/ui/wood-grain.webp") 0 0 / 56rem,
-    #1a0d08;
+  background: #1a0d08;
 }
 :root[data-theme="night"][data-floor="wood"] body::before {
-  content: none;
+  background:
+    linear-gradient(rgb(30 13 8 / 0.72), rgb(22 9 8 / 0.8) 56rem),
+    url("/ui/wood-grain.webp") 0 0 / 56rem;
 }
