@@ -78,18 +78,18 @@ describe("the formulas' charts", () => {
 
   it("stands on a critical point when it is tapped", async () => {
     show("bluff");
-    await fireEvent.click(within(screen.getByTestId("critical-points")).getAllByRole("button")[2]);
-    expect((screen.getByRole("slider") as HTMLInputElement).value).toBe("4");
+    await fireEvent.click(within(screen.getByTestId("critical-points")).getByRole("button"));
+    expect((screen.getByRole("slider") as HTMLInputElement).value).toBe("33");
     expect(verdict()).toMatch(/^Don't bluff/);
   });
 
   it.each<[StatKey, number]>([
     ["tantoChart", 3],
     ["tantoRivals", 1],
-    ["breakEven", 2],
-    ["bluff", 3],
-    ["singMap", 3],
-    ["envidoOdds", 3],
+    ["breakEven", 1],
+    ["bluff", 1],
+    ["singMap", 2],
+    ["envidoOdds", 1],
     ["score", 2],
     ["equilibrium", 4],
     ["habits", 2],

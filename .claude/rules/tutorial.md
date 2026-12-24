@@ -17,7 +17,8 @@ paths:
   a pool of lines per situation (card by its place in the hand, envido by tanto, truco strong or bluff, raises, answers to envido or truco, mazo) with the hand's cards and tanto filled in;
   Whisperer never repeats a pool's recent lines)
 - `frontend/src/lib/components/tutorial/charts/`: the lessons' charts, shown by TutorialStat (a step's `stat`) and the Cheatsheet, each formula over its chart. There are no tables: numbers to compare are rows of bars (Bars.svelte). TantoChart draws the chance of at least each tanto, TantoRivals that of someone having yours or more; Plot.svelte (axes, regions, thresholds, the reader's marker, moved by a tap, a drag or the sliders) draws AcceptChart, BluffChart, SingMap (accepting and bluffing on one map), EnvidoChart (Bayes against the break-even), ScoreChart (partidos against points) and EquilibriumMap;
-  HabitsChart and RivalsChart draw habits.json. Every chart numbers its critical points and explains each under it (CriticalPoints.svelte): a new chart needs them too
+  HabitsChart and RivalsChart draw habits.json. Every chart numbers its critical points and explains each under it in a line (CriticalPoints.svelte): a new chart needs them too.
+  A critical point is where the reader's answer changes, so a chart that decides one thing has one; a place that is only interesting (where a line crosses zero) reads as a second decision and stays out
 
 ## Writing a lesson
 

@@ -25,9 +25,6 @@
       return [at, singBreakEven(at, s.querido, s.noQuerido, s.base)];
     }),
   );
-  // Between both formulas: with these stakes, a rival who refuses three quarters of the bluff's bar.
-  const middle = $derived(bluff * 0.75);
-  const needed = $derived(singBreakEven(middle, s.querido, s.noQuerido, s.base));
   const sing = $derived(singValue(f, p, s.querido, s.noQuerido));
   const quiet = $derived(acceptValue(p, s.base));
 </script>
@@ -62,16 +59,10 @@
       // A step in from the axis, so the number doesn't cover a tick's label.
       { x: 0.03, y: 0.5, title: t("learn.chart.map.p1"), text: t("learn.chart.map.p1.text") },
       {
-        x: middle,
-        y: needed,
-        title: t("learn.chart.map.p2"),
-        text: t("learn.chart.map.p2.text", { f: percent(middle), p: percent(needed) }),
-      },
-      {
         x: bluff,
         y: 0,
-        title: t("learn.chart.map.p3", { bar: percent(bluff, 1) }),
-        text: t("learn.chart.map.p3.text"),
+        title: t("learn.chart.map.p2", { bar: percent(bluff, 1) }),
+        text: t("learn.chart.map.p2.text"),
       },
     ]}
     onpick={(x, y) => {

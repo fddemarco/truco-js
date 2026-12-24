@@ -338,8 +338,8 @@ export const INTERMEDIATE: Level[] = [
         kind: "info",
         title: l("No querer también cuesta", "Refusing costs too"),
         body: l(
-          "Si no querés, perdés puntos seguro. Por eso conviene querer aunque el favorito sea el otro. El cruce de las líneas es la chance que hace falta.",
-          "If you refuse, you lose points for sure. That is why accepting can pay even when the other side is the favourite. The lines cross at the chance you need.",
+          "Te cantan truco en cuatro manos. Si no querés ninguno, perdés 4 puntos. Si los querés todos y ganás uno solo, perdés los mismos 4: sumás 2 y perdés 6. Con más de **una de cada cuatro**, quiero.",
+          "You are sung truco in four manos. Refuse them all and you lose 4 points. Accept them all and win just one, and you lose the same 4: you get 2 and lose 6. With more than **one in four**, quiero.",
         ),
         stat: "breakEven",
       },
@@ -428,8 +428,8 @@ export const INTERMEDIATE: Level[] = [
         kind: "info",
         title: l("¿Se achica el rival?", "Does the rival back down?"),
         body: l(
-          "Todo depende de eso. Con un truco, el farol conviene si no quiere más de **una de cada tres** veces.",
-          "It all depends on that. With a truco, the bluff pays if they refuse more than **one time in three**.",
+          "Tenés tres manos perdidas. Callado, perdés 3 puntos. Si faroleás las tres y el rival se achica en una, perdés los mismos 3: sumás 1 y perdés 4. Si se achica más de **una de cada tres** veces, faroleá.",
+          "You have three lost manos. Quiet, you lose 3 points. Bluff all three and have the rival back down in one, and you lose the same 3: you get 1 and lose 4. If they back down more than **one time in three**, bluff.",
         ),
         stat: "bluff",
       },
