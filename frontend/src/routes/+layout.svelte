@@ -19,6 +19,7 @@
   import { floorAt } from "$lib/hub/floor";
   import { arcadeGame, gameAt, lookAt, nameTable } from "$lib/look/look.svelte";
   import Paint from "$lib/look/Paint.svelte";
+  import { cameFrom } from "$lib/settings/origin.svelte";
   import "../app.css";
 
   let { children } = $props();
@@ -58,6 +59,8 @@
   $effect.pre(() => {
     if (!atTable) nameTable(gameAt(page.url.pathname));
   });
+  // The settings offer what the game they are opened from has.
+  $effect.pre(() => cameFrom(page.url.pathname, gameAt(page.url.pathname)));
 
   onMount(() => {
     installGlobalHandlers();

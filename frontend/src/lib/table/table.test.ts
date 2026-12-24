@@ -156,7 +156,8 @@ describe("the table kit", () => {
     /^\$lib\/(api\/client|i18n\.svelte|log|profile\.svelte|avatar\/avatar|local\/server|view|icons|look\/look\.svelte)$/,
     /^\$lib\/guide\/(guide|GuideView\.svelte)$/,
     /^\$lib\/cheers\/(grade|CheerLayer\.svelte)$/,
-    /^\$lib\/components\/(MarkerBadge|Icon|SoundSettings|LanguageSettings|LookSettings)\.svelte$/,
+    /^\$lib\/components\/(MarkerBadge|Icon|PanelDialog)\.svelte$/,
+    /^\$lib\/settings\/SettingsDialog\.svelte$/,
   ];
   const files = import.meta.glob("./*.{ts,svelte}", {
     query: "?raw",

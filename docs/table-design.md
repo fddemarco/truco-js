@@ -39,7 +39,7 @@ one above it.
 | Board (`.layer-board`)  | the floor, the felt, the seats, the played cards and the mazo, cards in flight, banners and the deal countdown                                                                                                   | `--z-board` (0)                   |
 | Controls (`.layer-hud`) | desktop: the rail (☰, scoreboard, Modo Fiesta, prompt), Jugadas top right and the dock (TableInputs, the señas bar, the hand, the action panel). Phone: the top bar, the mano strip, the dock, voice and camera | `--z-hud` (10)                    |
 | Panels                  | the menus and the move log (desktop, hanging from the rail), the phone's sheets and their backdrop (inside the controls layer, above its other parts)                                                            | higher, inside the controls layer |
-| Takeovers               | PartyReveal, GameOver, MatchEnded (a game that ended early), the phone's turn-upright notice; GameSettings and Modo Fiesta's dialogs (fixed, above the scene)                                                    | 50 and up                         |
+| Takeovers               | PartyReveal, GameOver, MatchEnded (a game that ended early), the phone's turn-upright notice; the settings, how to play (`PanelDialog`) and Modo Fiesta's dialogs (fixed, above the scene) | 50 and up                         |
 
 Rules:
 
@@ -155,10 +155,10 @@ Rules:
   computer gets the wide one. There is no second layout for a state.
 - **Parts stay in the page.** A state (open, answering, spectator) switches a part off with
   `off()` from `$lib/view` (invisible, inert, keeps its room) or with a class. Never add or
-  remove a part on demand. Only GameSettings and GameOver mount when they open.
+  remove a part on demand. Only the dialogs (`PanelDialog`) and GameOver mount when they open.
 - **Played cards follow the felt's room.** `playedCardSize` gives them most of what fits in
   every format (83% on a computer, up to 10.1rem wide; 71% on a phone, up to 4.05rem), times the player's card
-  size (Ajustes > Cartas: 100% is the biggest, down to 50%). The rest is margin, the same
+  size (Ajustes > Aspecto: 100% is the biggest, down to 50%). The rest is margin, the same
   over, between and under the two stacks. When two stacks don't fit one above the other with
   that air, they move apart sideways. No stack covers another or the mazo.
 - **The faces stay small.** They and the hand share the height with the played cards. Before
@@ -209,7 +209,7 @@ The cup game, generala and batalla naval are drawn in 3D (`frontend/src/lib/stag
 
 ## Looks
 
-The look is chosen in Ajustes > Estilo or at any table: classic (wood and felt, the default, everything else in this guide), a theme (every game) or arcade (the card games only). A look changes how things look, never where they are or what they do.
+The look is chosen in Ajustes > Aspecto or at any table: classic (wood and felt, the default, everything else in this guide), a theme (every game) or arcade (the card games only). A look changes how things look, never where they are or what they do.
 
 ### Themes
 
@@ -235,7 +235,7 @@ Moving paint, slate panels, chunky buttons, sturdy lettering.
 
 ## Day and night
 
-Night follows the device until the player chooses with the button in the homes' corner or the pages' bar; the choice is kept in the browser, and Ajustes > Día y noche gives it back to the device.
+Night follows the device until the player chooses with the button in the homes' corner or the pages' bar; the choice is kept in the browser, and Ajustes > Aspecto gives it back to the device.
 
 - **Night is the bar with its lights off,** not a grey page: the dark walnut and amber of `.theme-table`, over the same painted pattern almost out of sight.
 - **Tables don't change.** They are dark at any hour, and so are the themes and the arcade look, which hide the button.
@@ -346,7 +346,7 @@ the bottom right on a computer and along the bottom on a phone:
 
 ## Motion and timing
 
-- The player sets three speeds in Ajustes > Velocidad (`Timing`): the animations (a
+- The player sets three speeds in Ajustes > Juego (`Timing`): the animations (a
   multiplier, 2× by default; CSS animations read it as `--pace`), how long a canto stays
   said (`cantoMs`, 0.55 s), and the least time a seña seen stays up (`senaMs`, 0.1 s). New
   animations must follow `--pace`.
@@ -372,14 +372,25 @@ the bottom right on a computer and along the bottom on a phone:
   browser's place, which waits about half a second. An SVG's own `<title>` is the browser's
   too: put a `title` on an element around it. A tooltip drawn by hand (the end's medallions)
   has no fade and no delay. Nothing depends on one: fingers get none.
-- **In-game settings** never include bots, the profile or scoring: those are set before a
-  game.
+- **The settings are one menu, the same everywhere:** the page and every table's dialog show the
+  same tabs in the same order (`lib/settings/`), each game only what it has.
+  - The tabs are always in sight: a rail on the left on a computer, icons with their names across
+    the top on a phone. Nothing is more than a tab and a scroll away.
+  - The panel keeps its size from tab to tab, and only the open tab's content scrolls.
+  - A change applies at once, with nothing to save, and shows or sounds where it can. A setting
+    that was changed says so with its own Restablecer.
+  - On or off is a `Switch`, a choice is a set of cards or buttons, an amount is a slider.
+  - What only one game has is shown only from that game: over its table, and on the page when it
+    is opened from that game's pages. Nothing says which game a setting is for.
+  - A look is a picture and its name, with no description.
+  - Only what can be set is there. Help on how to play is in How to play.
+  - Over a table there are never bots, the profile or scoring: those are set before a game.
 - **How to play reads top down:** the controls first, then the examples, then the whole
   reglamento, the same in the table's menu and on the game's rules page. An example is one idea:
   a line or two, a picture with the game's own cards or pieces, and the result in words (never
   only a colour). What the picture claims is worked out by the game's rules, not typed. Keys
   are listed only where there is a keyboard.
-- **Menus use progressive disclosure:** the main choice and sensible defaults first, detail
+- **Other menus use progressive disclosure:** the main choice and sensible defaults first, detail
   one page down (a row with a summary of its value), and always one way back, top left.
 - **Setting up a table is one screen, the same for every game, ready to start:** the number
   of players and who

@@ -222,7 +222,7 @@ describe("over the table", () => {
 
   it("is switched off and on in the settings, the word on the table too", async () => {
     render(CheersSettings);
-    const box = screen.getByRole<HTMLInputElement>("checkbox", { name: /gran jugada/ });
+    const box = screen.getByRole<HTMLInputElement>("switch", { name: /gran jugada/ });
     expect(box.checked).toBe(true);
     const { rerender } = render(CheerLayer, props("1"));
     await vi.advanceTimersByTimeAsync(10);

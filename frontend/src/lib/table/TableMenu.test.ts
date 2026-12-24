@@ -34,8 +34,9 @@ describe("TableMenu", () => {
     await fireEvent.click(screen.getByRole("menuitem", { name: /Ajustes/ }));
     const dialog = screen.getByRole("dialog");
     expect(dialog.parentElement).toBe(document.body); // so no control of the table covers it
-    expect(dialog.textContent).toContain("Sonido");
-    expect(dialog.textContent).toContain("Idioma");
+    expect(screen.getByRole("slider", { name: "Música" })).toBeTruthy();
+    await fireEvent.click(screen.getByRole("tab", { name: "Juego" }));
+    expect(screen.getByRole("region", { name: "Idioma" })).toBeTruthy();
     await fireEvent.click(dialog); // a tap outside the panel
     expect(screen.queryByRole("dialog")).toBeNull();
 

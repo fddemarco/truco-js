@@ -8,7 +8,7 @@ afterEach(() => updateProfile({ ...DEFAULT_PROFILE }));
 describe("VoiceCameraSettings", () => {
   it("opts into voice and camera, both off by default, with the camera's options once on", async () => {
     render(VoiceCameraSettings);
-    const [voice, camera] = screen.getAllByRole("checkbox") as HTMLInputElement[];
+    const [voice, camera] = screen.getAllByRole("switch") as HTMLInputElement[];
     expect(voice.checked).toBe(false);
     expect(camera.checked).toBe(false);
     expect(screen.queryByText("Toda la partida")).toBeNull();

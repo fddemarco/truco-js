@@ -4,15 +4,19 @@
   import { t } from "$lib/i18n.svelte";
   import { gameAt, isCardGame, lookAt } from "$lib/look/look.svelte";
   import { LOOKS, profile, updateProfile, type Look } from "$lib/profile.svelte";
+  import { origin } from "$lib/settings/origin.svelte";
 
   // How the games look ($lib/look), each choice shown as a small table: `data-look` gives a
   // preview the look's own floor, felt and accent. It applies at once: over a table, the table
   // behind the menu changes.
-  // At the table of a game without cards, arcade does nothing: it isn't offered, and the one
-  // chosen is the look on screen.
-  const game = $derived(gameAt(page.url.pathname));
+  // In a game without cards (at its table, or in the settings opened from it), arcade does
+  // nothing: it isn't offered, and the one chosen is the look that game has.
+  const path = $derived(
+    page.url.pathname.startsWith("/settings") ? origin.path : page.url.pathname,
+  );
+  const game = $derived(gameAt(path));
   const looks = $derived(LOOKS.filter((l) => l !== "arcade" || !game || isCardGame(game)));
-  const shown = $derived(game ? lookAt(page.url.pathname) : profile.look);
+  const shown = $derived(game ? lookAt(path) : profile.look);
   const HAND = [cardSrc(1, "espada"), cardSrc(7, "oro"), cardSrc(12, "copa")];
   const choose = (look: Look) => updateProfile({ look });
 </script>
