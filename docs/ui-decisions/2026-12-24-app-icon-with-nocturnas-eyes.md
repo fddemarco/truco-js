@@ -1,0 +1,3 @@
+# The app's icon: Ignitro in matches and Nocturna's eyes
+
+The icon is the app's name in lit matches, with Nocturna's green eyes in the dark behind it: in the browser's tab, on the phone's home screen and in the installed app. It replaces the fan of Spanish cards and the ancho de espadas, which were truco's, and the app has more games than truco now. The name is on one line under the eyes: on two lines over them it was bigger, but neither could be read at 48 pixels. At 16 only the eyes are clear, and they are enough to find the tab. A phone may cut a maskable icon to a circle, so there the name is smaller.
