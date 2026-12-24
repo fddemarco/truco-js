@@ -1,6 +1,6 @@
 # Art prompts: avatars, señas and cards
 
-The table art is raster images made with an image model from the prompts below. Cabulera, Sombra, Cazadora and Voltio (avatars 7 to 10) have only their base painted: their señas are SVG layers drawn over it by `tools/art/senas.py` (§1.5), which works for any avatar. Source art lives in `assets/` at the repo root and is committed with the imported WebPs in `frontend/static/`; only work files (`assets/work/`) are gitignored. Each seña SVG from `tools/art/senas.py` embeds its painted base, so an avatar made that way is about 6 MB of SVG.
+The table art is raster images made with an image model from the prompts below. Cabulera, Sombra, Cazadora and Voltio (avatars 7 to 10) have only their base painted: their señas are SVG layers drawn over it by `tools/art/senas.py` (§1.5), which works for any avatar. Tiburón is drawn whole in SVG by `tools/art/tiburon.py` (§1.6). Source art lives in `assets/` at the repo root and is committed with the imported WebPs in `frontend/static/`; only work files (`assets/work/`) are gitignored. Each seña SVG from `tools/art/senas.py` embeds its painted base, so an avatar made that way is about 6 MB of SVG.
 
 ## Workflow
 
@@ -117,6 +117,16 @@ Instead of asking the model for nine images and aligning them, paint only the ba
 **Bases with other eyes and brows.** The face file's optional keys make the redrawn features match the painted ones: `eye_size` (the eye's half width and height), `lid` (a lid line over each eye, its thickness) and `flick` (a wing at its outer end), `lashes: false`, `brow_width`, `crease` (the nose wrinkles' colour for 12, a shade darker than the skin) and `ink_only` (erase only the painted strokes, so blush and shading next to a feature stay). `faces/sombra.json`, `cazadora.json` and `voltio.json` use them. Their bases were painted with the style guide plus: _"Face: head perfectly level and symmetric. Eyes are simple dark dots with a small white highlight, open and looking straight ahead. Thin relaxed eyebrows, with a clear band of plain forehead skin between the hair or hat and the brows. A tiny simple nose. A small closed mouth drawn as a thin, symmetric line. Leave plain skin around the eyes, nose and mouth: no freckles, scars, stubble, face paint, glowing marks, dimples, wrinkles or blush lines near the mouth, and nothing in the mouth."_ and the character sheet from §1.2. Ask for a face that nothing covers or shades: a hat tipped back, glow only on clothes.
 
 Review the result against the bar above (right side, readable at 80 px). If a feature lands wrong, fix the face file rather than the output.
+
+### 1.6 An avatar drawn whole in SVG (`tools/art/tiburon.py`)
+
+Tiburón has no painted image in use: his base, his eight señas and his portrait are one drawing made of named parts (the hair, the loose strand, each eye, iris, lid and brow, the mouth, the toothpick, the clothes), redrawn by hand over his painted ones. A seña replaces only the parts of the face it moves (`SENAS` in the script), so the head, the hair and the clothes are the same in all of them, and nothing is erased or smudged.
+
+1. **Change** the script, not the SVGs: the colours are at the top, the resting face is `REST`, and each seña is an entry of `SENAS`.
+2. **Draw:** `uv run tools/art/tiburon.py` writes `assets/avatars/tiburon/*.svg`. Then `cd frontend && pnpm import-art --only avatars/tiburon` and commit both folders.
+3. **Review** against the bar above. The toothpick goes away while the mouth makes the seña (03 to 07) and stays in the others.
+
+To redraw another avatar this way, draw its base over the painted one first (the same 512 × 512 frame), compare the two at full size and at 80 px, and only then its señas.
 
 ---
 
