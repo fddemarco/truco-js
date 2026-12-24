@@ -26,4 +26,11 @@ describe("describeEvent", () => {
     expect(text).toContain("Ellos");
     expect(text).toContain("+2");
   });
+
+  it("tells a flor nobody answered from one won in a contraflor", () => {
+    const alone = describeEvent(ev({ kind: "flor_resuelta", points: [3, 0] }), view, nameOf);
+    expect(alone).toBe("Flor para Nosotros (+3)");
+    const won = { seat: 1, kind: "flor_resuelta", number: 34, points: [0, 6] };
+    expect(describeEvent(ev(won), view, nameOf)).toMatch(/^Jugador 1 ganó la flor .*34.*\(\+6\)$/);
+  });
 });

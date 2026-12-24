@@ -277,6 +277,7 @@ the bottom right on a computer and along the bottom on a phone:
 | Row                        | Slots                                                                                                                                                  |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Envido (the bet sizes)     | Envido · Real envido · Falta envido (the all-in)                                                                                                       |
+| Envido, during a flor      | Flor · Contraflor · Contraflor al resto, with the envido's keys: a flor closes the envido, so the two are never both possible                            |
 | Main (fold / call / raise) | No quiero, Son buenas or the mazo · Quiero, Aceptar perdón or your tanto · Truco, then Quiero retruco / Quiero vale cuatro                             |
 | Extras                     | the rarer moves (interactive mode), truco levels past the next one (skipping the chain, 12.3), other numbers to declare. The row stays even when empty |
 

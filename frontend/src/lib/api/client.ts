@@ -101,5 +101,8 @@ export type CardModel = Schemas["CardModel-Output"];
 export type RuleMode = Schemas["RuleMode"];
 export type Format = Schemas["Format"];
 export type ScoringInfo = Schemas["ScoringInfo"];
+export type FaltaRule = Schemas["FaltaRule"];
+/** The variants a truco table plays by ($lib/setup/variants). */
+export type RulesView = Schemas["RulesView"];
 export type ChainInfo = Schemas["ChainInfo"];
 export type ChainSetup = Schemas["ChainSetup"];

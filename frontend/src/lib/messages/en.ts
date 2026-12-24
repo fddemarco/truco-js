@@ -143,6 +143,10 @@ export const en: Record<SharedKey, string> = {
   "game.tantoSaid": "{n} of tanto",
   "game.envidoTeam": "Envido to {team}",
   "game.you": "You",
+  "game.florTeam": "Flor to {team}",
+  "game.florWon": "won the flor",
+  "game.florWonMe": "won the flor",
+  "game.prompt.flor": "You have flor: sing it",
   "game.prompt.play": "Your turn",
   "game.prompt.answer": "{name}: {canto}. Quiero?",
   "game.prompt.declare": "Your tanto, or Son buenas",
@@ -322,6 +326,7 @@ export const en: Record<SharedKey, string> = {
   "guide.rules": "The full reglamento",
   "guide.toRules": "Go to the full reglamento",
   "howto.moreKeys": "More keys",
+  "howto.variants": "This table's variants",
   "howto.senas.title": "Señas",
   "howto.senas":
     "The only señas allowed (Anexo C). They may be true or false; only the player looking at you face to face sees them.",
@@ -761,6 +766,45 @@ export const en: Record<SharedKey, string> = {
   "setup.rules": "Rules",
   "setup.rules.strict": "Limited moves and automatic envido.",
   "setup.rules.interactive": "As at a real table: cantos out of turn, declarations and claims.",
+  "setup.version": "Version of truco",
+  "setup.variants": "Variants",
+  "setup.variantsNone": "None: as the reglamento",
+  "setup.ownVariants": "own variants",
+  "setup.pointsUsual": "The usual ones",
+  "version.reglamento": "Reglamento",
+  "version.reglamento.hint":
+    "Se Pica's: no flor, and in malas the falta envido is worth the partido.",
+  "version.flor": "Con flor",
+  "version.flor.hint":
+    "With flor and contraflor. The falta envido is always worth what the leader needs to win.",
+  "version.sinSumar": "Envido doesn't add up",
+  "version.sinSumar.hint":
+    "Envido 2, real envido 3, envido envido 4. The falta envido is always worth what the leader needs to win.",
+  "version.bonaerense": "Bonaerense",
+  "version.bonaerense.hint":
+    "As in the Torneos Bonaerenses: to 40, with flor, and 2 points if the rival goes to the mazo before playing.",
+  "version.mendocino": "Mendocino",
+  "version.mendocino.hint":
+    "The falta envido decides the partido: it is worth what its winner needs to win.",
+  "version.own.hint":
+    "A mix of your own. Change it below, in Variants and in Points of each canto.",
+  "variant.flor.name": "Flor",
+  "variant.flor":
+    "Three cards of one suit are worth 3 points and cancel the envido. If the rival has one too: backing down gives 4, contraflor is worth 6, and contraflor al resto the falta envido plus 3 for each flor.",
+  "variant.falta.reglamento.name": "In malas, the partido",
+  "variant.falta.reglamento":
+    "While nobody has reached buenas, whoever wins it takes the partido. After that, it is worth what the leader needs to win.",
+  "variant.falta.puntero.name": "What the leader needs",
+  "variant.falta.puntero":
+    "The falta envido is always worth the points the leading team still needs to win.",
+  "variant.falta.partido.name": "Always the partido",
+  "variant.falta.partido": "Whoever wins the falta envido wins the partido.",
+  "variant.flat.name": "The envido doesn't add up",
+  "variant.flat":
+    "The highest canto counts: envido 2, real envido 3, envido envido 4, even sung one over another.",
+  "variant.mazo.name": "Mazo before playing, 2 points",
+  "variant.mazo":
+    "Going to the mazo before playing a card, with nothing sung, gives the rival 2 points instead of 1.",
   "setup.whispersHint": "On your turn, it says what it would play.",
   "setup.points": "Points of each canto",
   "setup.pointsOwn": "Changed by you",

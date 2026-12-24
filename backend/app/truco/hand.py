@@ -35,6 +35,7 @@ from app.truco.envido import (
     said_in_order,
     tanto,
 )
+from app.truco.flor import FLOR_POINTS, FlorCall, FlorResult, FlorState, flor_value
 from app.truco.rounds import Play, hand_winner, round_winner
 from app.truco.signals import Sena, SenaEvent, SenaSeen
 from app.truco.table import duel_order, other, side, team_of
@@ -66,6 +67,9 @@ class ActionKind(StrEnum):
     TAPAR = "tapar"
     MOSTRAR = "mostrar"
     PODER = "usar_poder"  # Modo Fiesta: use a charge (docs/party-mode.md)
+    FLOR = "flor"  # tables that play with flor (app/truco/flor.py)
+    CONTRAFLOR = "contraflor"
+    CONTRAFLOR_AL_RESTO = "contraflor_al_resto"
 
 
 ENVIDO_ACTIONS = {
@@ -78,6 +82,11 @@ TRUCO_ACTIONS = {
     ActionKind.RETRUCO: TrucoCall.RETRUCO,
     ActionKind.VALE_CUATRO: TrucoCall.VALE_CUATRO,
 }
+FLOR_ACTIONS = {
+    ActionKind.FLOR: FlorCall.FLOR,
+    ActionKind.CONTRAFLOR: FlorCall.CONTRAFLOR,
+    ActionKind.CONTRAFLOR_AL_RESTO: FlorCall.AL_RESTO,
+}
 _ACTION_FOR = {call: kind for kind, call in (ENVIDO_ACTIONS | TRUCO_ACTIONS).items()}
 # Actions that effectively start a duelo de pica-pica (15.9).
 STARTING_KINDS = {
@@ -86,6 +95,7 @@ STARTING_KINDS = {
     ActionKind.MAZO,
     *ENVIDO_ACTIONS,
     *TRUCO_ACTIONS,
+    *FLOR_ACTIONS,
 }
 # Actions that don't close the window to pardon the last canto.
 _KEEP_PARDON = {ActionKind.PERDON, ActionKind.ACEPTAR_PERDON, ActionKind.SENA, ActionKind.MOSTRAR}
@@ -216,6 +226,7 @@ class Contest:
 
     _signals: dict[int, int] | None = None  # games pickled before the count read none
     party: "ManoParty | None" = None  # Modo Fiesta; games pickled before it have none
+    flor: FlorState | None = None  # None: the table plays without flor (1.6)
 
     def __init__(
         self,
@@ -266,6 +277,8 @@ class Contest:
         # Strict mode señas.
         self._seen: dict[int, list[SenaSeen]] = {}
         self._signals = {}  # strict: señas each seat made since the last move
+        if self.config.scoring.flor:
+            self.flor = FlorState()
         if party is not None:
             party.start_contest(self)  # Modo Fiesta: flor, Pasala
 
@@ -281,6 +294,9 @@ class Contest:
     def to_act(self) -> int | None:
         if self.party is not None and self.party.reactions and not self.finished:
             return self.party.reactions[0].seat  # Modo Fiesta: a player's choice stops the mano
+        flor = self.flor_turn
+        if flor is not None:
+            return flor
         match self.phase:
             case Phase.PLAYING:
                 return self.turn
@@ -293,6 +309,24 @@ class Contest:
                 return self.declaration.current
             case Phase.FINISHED:
                 return None
+
+    @property
+    def flor_turn(self) -> int | None:
+        """At a table with flor, the seat that must sing theirs or answer a rival's before
+        anything else goes on (`app/truco/flor.py`)."""
+        f = self.flor
+        if f is None or self.phase not in (Phase.PLAYING, Phase.ANSWERING):
+            return None
+        if f.chanter is not None:
+            return self._flor_rival(f.chanter)
+        if f.settled or self.results:
+            return None
+        canto = self._answerable()
+        if canto is None:
+            return self.turn if self._owes_flor(self.turn) else None
+        # An envido or a truco was sung: every flor goes first, the chanter's side's too.
+        order = [*self._after(canto.chanter), canto.chanter]
+        return next((s for s in order if self._owes_flor(s)), None)
 
     def live_scores(self) -> tuple[int, int]:
         return (self.scores[0] + self.points[0], self.scores[1] + self.points[1])
@@ -316,6 +350,9 @@ class Contest:
         if self.party is not None and self.party.reactions and not self.finished:
             reaction = self.party.reactions[0]
             return list(reaction.options) if seat == reaction.seat else []
+        flor = self.flor_turn
+        if flor is not None:
+            return self._flor_moves() if seat == flor else []  # both modes: nobody else acts
         if not self.config.interactive and seat != self.to_act:
             # Strict: only the player the game waits for acts; with `senas_off_turn`, the
             # other active players may make señas meanwhile (the reglamento sets no turn for
@@ -366,6 +403,10 @@ class Contest:
             self._sing_envido(ENVIDO_ACTIONS[kind], seat)
         elif kind in TRUCO_ACTIONS:
             self._sing_truco(LADDER.index(TRUCO_ACTIONS[kind]) + 1, seat)
+        elif kind in FLOR_ACTIONS:
+            self._sing_flor(FLOR_ACTIONS[kind], seat)
+        elif kind in (ActionKind.QUIERO, ActionKind.NO_QUIERO) and self._flor_pending():
+            self._settle_flor(accepted=kind == ActionKind.QUIERO)
         elif kind == ActionKind.QUIERO:
             pending = self._take_answerable()
             if pending.family == "envido":
@@ -789,7 +830,10 @@ class Contest:
         return pending
 
     def _envido_open(self) -> bool:
-        """Envido can be sung during the first ronda, before any truco is querido (11.2)."""
+        """Envido can be sung during the first ronda, before any truco is querido (11.2), and
+        not after a flor, which voids it."""
+        if self.flor is not None and self.flor.sung:
+            return False
         return not self.envido_calls and not self.results and self.truco_accepted == 0
 
     def _envido_actions(self) -> list[Action]:
@@ -886,6 +930,106 @@ class Contest:
         )
         self._award(team, points)
 
+    # --- flor -------------------------------------------------------------------------
+
+    def _owes_flor(self, seat: int) -> bool:
+        """`seat` holds a flor it hasn't sung, and hasn't played yet."""
+        assert self.flor is not None
+        return (
+            seat in self.active
+            and seat not in self.flor.sung
+            and all(s != seat for s, _ in self.rounds[0])
+            and flor_value(self.dealt[seat]) is not None
+        )
+
+    def _flores(self) -> dict[int, int]:
+        """The flores of the players still in the mano, from the mano on."""
+        values = {s: flor_value(self.dealt[s]) for s in self.seats if s in self.active}
+        return {s: v for s, v in values.items() if v is not None}
+
+    def _flor_rival(self, chanter: int) -> int | None:
+        """The first rival after `chanter` with a flor, who answers theirs."""
+        flores = self._flores()
+        return next(
+            (s for s in self._after(chanter) if s in flores and team_of(s) != team_of(chanter)),
+            None,
+        )
+
+    def _flor_pending(self) -> bool:
+        return self.flor is not None and self.flor.chanter is not None
+
+    def _flor_moves(self) -> list[Action]:
+        assert self.flor is not None
+        if self.flor.chanter is None:
+            return [Action(ActionKind.FLOR)]  # singing it is not a choice
+        no_quiero = Action(ActionKind.NO_QUIERO)  # "con flor me achico"
+        al_resto = Action(ActionKind.CONTRAFLOR_AL_RESTO)
+        match self.flor.calls[-1]:
+            case FlorCall.FLOR:
+                return [no_quiero, Action(ActionKind.CONTRAFLOR), al_resto]
+            case FlorCall.CONTRAFLOR:
+                return [Action(ActionKind.QUIERO), no_quiero, al_resto]
+            case FlorCall.AL_RESTO:
+                return [Action(ActionKind.QUIERO), no_quiero]
+
+    def _sing_flor(self, call: FlorCall, seat: int) -> None:
+        f = self.flor
+        assert f is not None
+        f.calls.append(call)
+        f.chanter = seat
+        if call != FlorCall.FLOR:
+            return
+        f.sung.append(seat)
+        # The envido of this mano is void, even one already sung.
+        self.pending = [p for p in self.pending if p.family != "envido"]
+        self.envido_calls = []
+        if self._flor_rival(seat) is None:
+            self._pay_flor(FlorResult(f.calls, False, team_of(seat), FLOR_POINTS))
+
+    def _settle_flor(self, *, accepted: bool) -> None:
+        """The answer to a rival's flor: the best one wins, or the chanters take the refusal."""
+        f = self.flor
+        assert f is not None and f.chanter is not None
+        f.settled = True
+        flores = self._flores()
+        winner = value = None
+        team = team_of(f.chanter)
+        if accepted:
+            winner = max(flores, key=lambda s: flores[s])  # a tie: the first from mano (11.6)
+            value, team = flores[winner], team_of(winner)
+        points = self._flor_value(accepted=accepted, team=team)
+        self._pay_flor(FlorResult(f.calls, accepted, team, points, winner, value))
+
+    def _pay_flor(self, result: FlorResult) -> None:
+        assert self.flor is not None
+        self.flor.results.append(result)
+        self.flor.calls = []
+        self.flor.chanter = None
+        self._award(result.team, result.points)
+
+    def _flor_value(self, *, accepted: bool, team: int) -> int:
+        assert self.flor is not None
+        return self.config.scoring.flor_points(
+            self.flor.calls,
+            accepted,
+            pica_pica=self.pica_pica,
+            scores=self.live_scores(),
+            winner=team,
+            flores=len(self._flores()),
+        )
+
+    def flor_stakes(self) -> tuple[tuple[int, int], int] | None:
+        """While a contraflor waits for an answer: what quiero is worth if each team wins it, and
+        what no quiero gives the chanter's team."""
+        f = self.flor
+        if f is None or f.chanter is None or f.calls[-1] == FlorCall.FLOR:
+            return None
+        quiero = (
+            self._flor_value(accepted=True, team=0),
+            self._flor_value(accepted=True, team=1),
+        )
+        return quiero, self._flor_value(accepted=False, team=team_of(f.chanter))
+
     def _leave(self, seat: int, *, into_mazo: bool) -> None:
         """Irse al mazo or tapar: one player leaving is not the team's answer in redonda (8.5)."""
         self.active.discard(seat)
@@ -925,15 +1069,26 @@ class Contest:
 
     def _fold(self, team: int) -> None:
         """A whole team left the mano: pending cantos count as rejected (8.5, 15.7)."""
+        early = self._left_early(team)
         truco_pending = self._has_pending("truco")
         while self.pending and not self.finished:
             pending = self.pending.pop()
             if pending.family == "envido" and team_of(pending.chanter) != team:
                 self._resolve_envido(accepted=False, chanter=pending.chanter)
         if not self.finished:
-            self._finish(other(team), rejected=truco_pending)
+            self._finish(other(team), rejected=truco_pending, early=early)
 
-    def _finish(self, team: int, *, rejected: bool = False) -> None:
+    def _left_early(self, team: int) -> bool:
+        """`team` leaves before playing a card, with nothing sung in the mano: a table may count
+        it double (`Scoring.early_mazo`)."""
+        return (
+            not self.truco_calls
+            and not self.envido_calls
+            and not (self.flor is not None and self.flor.sung)
+            and all(team_of(s) != team for ronda in self.rounds for s, _ in ronda)
+        )
+
+    def _finish(self, team: int, *, rejected: bool = False, early: bool = False) -> None:
         """`rejected`: the last truco canto was not querido (scored as its chain's no quiero)."""
         self.winner = team
         self._enter(Phase.FINISHED)
@@ -943,6 +1098,8 @@ class Contest:
             points = scoring.truco_no_quiero(self.truco_calls, accepted)
         else:
             points = scoring.truco_quiero(accepted)
+        if early:
+            points = max(points, scoring.early_mazo)
         if self.party is not None:
             from app.truco.party.base import TrucoOutcome
 

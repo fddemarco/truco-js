@@ -5,6 +5,7 @@
 
 <script lang="ts">
   import { untrack } from "svelte";
+  import type { RulesView } from "$lib/api/client";
   import { t, type MessageKey } from "$lib/i18n.svelte";
   import ControlScheme from "./ControlScheme.svelte";
   import HowToPlay from "./HowToPlay.svelte";
@@ -24,7 +25,13 @@
    * are set before a game starts, so they are not here. How to play has its own row in the
    * table's menu: opened as "howto", the panel shows only it, without the settings' tabs.
    */
-  let { onClose, tab: first = "keys" }: { onClose: () => void; tab?: GameSettingsTab } = $props();
+  interface Props {
+    onClose: () => void;
+    tab?: GameSettingsTab;
+    /** The variants this table plays by, for how to play. */
+    rules?: RulesView;
+  }
+  let { onClose, tab: first = "keys", rules }: Props = $props();
   let tab = $state(untrack(() => first));
   const howto = untrack(() => first === "howto");
 </script>
@@ -77,7 +84,7 @@
       >
     </div>
     <div class="min-h-0 overflow-y-auto p-4">
-      {#if tab === "howto"}<HowToPlay />
+      {#if tab === "howto"}<HowToPlay {rules} />
       {:else if tab === "keys"}
         <div class="space-y-5">
           <KeyBindings />

@@ -303,3 +303,34 @@ describe("cardKeys", () => {
     expect(cardKeys(cards)).toEqual(["1-espada", "0-", "0-#2", "1-espada#2"]);
   });
 });
+
+describe("a table with flor", () => {
+  const flor = (over: object) => ({ sung: [1], calls: [], results: [], ...over });
+  const paid = { accepted: false, team: 1, winner_seat: null, value: null };
+
+  it("asks for the flor before anything else, and for its answer", () => {
+    expect(prompt(table({ actions: [act("flor")] }))).toMatchObject({ key: "game.prompt.flor" });
+    const sung = table({
+      actions: [act("no_quiero"), act("contraflor")],
+      pending: [{ family: "flor", chanter: 1, in_turn: true, irregular: false }],
+      flor: flor({ calls: ["flor"] }),
+    });
+    expect(prompt(sung)).toEqual({
+      tone: "answer",
+      key: "game.prompt.answer",
+      vars: { name: "P1", canto: "Flor" },
+    });
+    expect(status(sung).envido).toMatchObject({ label: "Flor", state: "sung" });
+  });
+
+  it("shows how it ended in the envido's place", () => {
+    const alone = flor({ results: [{ ...paid, calls: ["flor"], points: 3 }] });
+    expect(status(table({ flor: alone })).envido).toMatchObject({ state: "accepted", points: 3 });
+    const refused = flor({ results: [{ ...paid, calls: ["flor", "contraflor"], points: 4 }] });
+    expect(status(table({ flor: refused })).envido).toMatchObject({
+      label: "Flor + Contraflor",
+      state: "rejected",
+      points: 4,
+    });
+  });
+});

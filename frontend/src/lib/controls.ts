@@ -67,6 +67,8 @@ export function droppedOnFelt(dy: number, cardHeight: number): boolean {
  * The action panel's slots, which never move (a slot with nothing legal stays, invisible):
  * - envido: Envido, Real envido, Falta envido, the bet sizes over the raise (falta is the
  *   all-in), legal to open or to raise an envido;
+ *   At a table with flor they are Flor, Contraflor and Contraflor al resto while one is sung
+ *   or waits for an answer (`flor`): the same places and the same keys;
  * - fold: No quiero, else Son buenas (while declaring), else the mazo (poker's fold);
  * - call: Quiero, else Aceptar perdón, else the viewer's real tanto (while declaring);
  * - raise: the next truco level (Truco, Quiero retruco, Quiero vale cuatro);
@@ -75,6 +77,8 @@ export function droppedOnFelt(dy: number, cardHeight: number): boolean {
  *   an answer, other numbers to declare), in a row of their own.
  */
 export interface PanelSlots {
+  /** The envido row holds the flor's cantos. */
+  flor: boolean;
   envido: [GameAction | null, GameAction | null, GameAction | null];
   fold: GameAction | null;
   call: GameAction | null;
@@ -97,7 +101,13 @@ const EXTRA_ORDER = [
   "tapar",
 ] as const;
 
-export function panelSlots(actions: readonly GameAction[], tanto: number | null): PanelSlots {
+const FLOR_ROW = ["flor", "contraflor", "contraflor_al_resto"] as const;
+
+export function panelSlots(
+  actions: readonly GameAction[],
+  tanto: number | null,
+  florPending = false,
+): PanelSlots {
   const of = (kind: string) => actions.find((a) => a.kind === kind) ?? null;
   const declarations = actions.filter((a) => a.kind === "declarar");
   const real = declarations.find((d) => d.number === tanto) ?? null;
@@ -106,8 +116,12 @@ export function panelSlots(actions: readonly GameAction[], tanto: number | null)
   const call = of("quiero") ?? of("aceptar_perdon") ?? real;
   const raise = of("truco") ?? of("retruco") ?? of("vale_cuatro");
   const shown = new Set([fold, call, raise]);
+  const flor = florPending || FLOR_ROW.some((kind) => of(kind));
   return {
-    envido: [of("envido"), of("real_envido"), of("falta_envido")],
+    flor,
+    envido: flor
+      ? [of("flor"), of("contraflor"), of("contraflor_al_resto")]
+      : [of("envido"), of("real_envido"), of("falta_envido")],
     fold,
     call,
     raise,

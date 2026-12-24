@@ -31,6 +31,7 @@ function stateOf(start: Duel, d: Duel, seat: number): BotState {
     seen: [],
     duel: [],
     falta: 0,
+    flor: false,
     next: null,
   };
 }
@@ -62,6 +63,7 @@ function teamStateOf(start: Mesa, m: Mesa, seat: number): BotState {
     seen,
     duel: [],
     falta: 0,
+    flor: false,
     next: null,
   };
 }
@@ -203,6 +205,30 @@ describe("host bots", () => {
     const r = rebuild(solo, new Rng(1))!;
     expect(r.envidoValue(true, 1)).toBe(6); // (15.8), not the 10 the leader lacks
     expect(s.legal).toContain(decide(build(CHAMPION.spec), solo, new Rng(1)));
+  });
+
+  it("know the table's falta envido, and that a flor ended the envido", () => {
+    const start = new Duel().deal([0, 1, 2, 10, 11, 12], 0, 20, 5);
+    const s = stateOf(start, start, 0);
+    const worth = (falta: number, team: number) => {
+      const d = rebuild({ ...s, falta }, new Rng(1))!;
+      d.apply(42);
+      return d.envidoValue(true, team);
+    };
+    expect([worth(0, 1), worth(10, 1), worth(-1, 0), worth(-1, 1)]).toEqual([10, 10, 10, 25]);
+
+    // The rival's flor: the server's points stand, and no envido is left to sing.
+    const flor = {
+      ...s,
+      flor: true,
+      points: [0, 3],
+      legal: s.legal.filter((a) => a < 40 || a > 42),
+    };
+    const d = rebuild(flor, new Rng(1))!;
+    expect(Array.from(d.points)).toEqual([0, 3]);
+    expect(d.envidoOpen()).toBe(false);
+    for (let seed = 0; seed < 10; seed++)
+      expect(flor.legal).toContain(decide(build(CHAMPION.spec), flor, new Rng(seed)));
   });
 
   it("offer no señas where the table has none to make", () => {

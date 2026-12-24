@@ -17,6 +17,7 @@ from app.truco.hand import ActionKind as K
 from app.truco.party import run
 from app.truco.party.base import REGISTRY
 from app.truco.party.setup import PartySetup
+from app.truco.scoring import REGLAMENTO, FaltaRule, Scoring
 from tests.test_games_api import BOT, HUMAN, create_format, h, join, next_mano, pick, view
 from tests.test_registry import load
 
@@ -41,7 +42,9 @@ def test_a_client_bot_needs_a_name(client):
 # --- every mode (docs/adr/0010-client-side-bots-play-every-mode.md) --------------------------
 
 
-def host(fmt: str, mode: str, party: dict | None, seed: int, moves=None) -> dict:
+def host(
+    fmt: str, mode: str, party: dict | None, seed: int, moves=None, scoring: Scoring = REGLAMENTO
+) -> dict:
     """A partido of one person against client-side bots, played as the host's browser does:
     each bot's state is read when its turn comes and a move sent. `moves(state, contest)`
     picks it (default: a legal code at random, or none in 1 of 5 turns, as when the sim can't
@@ -52,6 +55,7 @@ def host(fmt: str, mode: str, party: dict | None, seed: int, moves=None) -> dict
         mode=RuleMode(mode),
         format=Format(fmt),
         party=PartySetup(modifiers=tuple(party["modifiers"]), seed=seed) if party else None,
+        scoring=scoring,
     )
     seats = [Seat("human", "Ana", ROCA)] + [
         Seat("bot", f"Bot {i}", ROCA, client_bot="champion") for i in range(1, players)
@@ -113,6 +117,43 @@ def test_client_bots_play_a_partido_in_every_format_and_mode(fmt, mode):
         events = set().union(*(s["events"] for s in seen))
         # The server declares their envido (11.4): the sims know no such move.
         assert any(kind in ("declarar", "son_buenas") and seat for seat, kind in events)
+
+
+@pytest.mark.parametrize("mode", ["strict", "interactive"])
+@pytest.mark.parametrize("fmt", list(PLAYERS))
+def test_client_bots_play_with_flor(fmt, mode):
+    """The server sings and answers the flores (the sims have none), and the browser is told
+    the envido is over, in moves its sims can replay."""
+    flores = 0
+    rng = random.Random(1)
+
+    def moves(state, game):
+        nonlocal flores
+        if state.flor:
+            flores += 1
+            assert not {40, 41, 42} & set(state.legal)
+            assert not {40, 41, 42} & {code for _, code in state.moves}
+        return rng.choice([c for c in state.legal if c < 50])
+
+    events = set()
+    for seed in range(6):
+        events |= host(fmt, mode, None, seed, moves, Scoring(flor=True))["events"]
+    assert flores
+    assert any(seat and kind == "flor" for seat, kind in events)
+    assert "flor_resuelta" in {kind for _, kind in events}
+
+
+def test_the_browser_knows_the_tables_falta_envido():
+    def falta(rule: FaltaRule) -> int:
+        seats = [Seat("human", "Ana", ROCA), Seat("bot", "Bot", ROCA, client_bot="x")]
+        config = GameConfig(format=Format.PICA_PICA, scoring=Scoring(falta=rule))
+        game = GameSession("g", config, seats, random.Random(1))
+        game.join(0, "Ana")
+        game.match.score = [12, 5]
+        game._deal()
+        return game.bot_state(game.seats[1].token).falta
+
+    assert [falta(rule) for rule in FaltaRule] == [0, 18, -1]
 
 
 @pytest.mark.parametrize("mode", ["strict", "interactive"])

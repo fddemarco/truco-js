@@ -528,6 +528,7 @@
   const tableMoves = $derived(view.actions.filter((a) => a.kind !== "usar_poder"));
   const panelMoves = $derived(busy ? [] : tableMoves);
   const table = $derived(status(view));
+  const florPending = $derived(view.pending.at(-1)?.family === "flor");
   let swipe: { id: number; x: number; y: number } | null = null;
   function tableUp(e: PointerEvent) {
     if (!swipe || swipe.id !== e.pointerId) return;
@@ -551,6 +552,8 @@
     quiero: "bg-violet-500 text-white",
     aceptar_perdon: "bg-violet-500 text-white",
     no_quiero: "bg-teal-500 text-white",
+    con_flor_quiero: "bg-violet-500 text-white",
+    con_flor_me_achico: "bg-teal-500 text-white",
   };
 
   const TONES = {
@@ -1103,6 +1106,7 @@
             {onAct}
             tanto={view.my_tanto}
             trucoLevel={view.truco_level}
+            {florPending}
             compact
           />
         </div>
@@ -1426,6 +1430,7 @@
             tanto={view.my_tanto}
             showKeys={keyHints}
             trucoLevel={view.truco_level}
+            {florPending}
           />
         </div>
       </div>
@@ -1449,7 +1454,7 @@
 {/if}
 
 {#if settingsTab}
-  <GameSettings tab={settingsTab} onClose={() => (settingsTab = null)} />
+  <GameSettings tab={settingsTab} rules={view.rules} onClose={() => (settingsTab = null)} />
 {/if}
 
 <style>

@@ -17,7 +17,8 @@
  * are dealt at random among those that replay the moves; the server sends only this seat's own
  * señas among the moves and, apart, the señas it noticed (`seen`), which replace the sim's.
  *
- * The sims play by the strict reglamento. When no deal replays the mano (a canto out of turn,
+ * The sims play by the strict reglamento, with the table's falta envido. They have no flor: the
+ * server sings and answers it, and then says the envido is over (`flor`). When no deal replays the mano (a canto out of turn,
  * a power that moved cards) the bot has no answer: `HostBots` sends no action and the server's
  * bot plays that move. The server also plays by itself what the sims don't know at all
  * (declaring the envido, reactions, powers).
@@ -34,7 +35,17 @@ import { buildTeamBot, soloSpec, teamChampion } from "./teams.ts";
 
 type State = Pick<
   BotState,
-  "seat" | "target" | "mano" | "score" | "hand" | "moves" | "points" | "said" | "to_act" | "falta"
+  | "seat"
+  | "target"
+  | "mano"
+  | "score"
+  | "hand"
+  | "moves"
+  | "points"
+  | "said"
+  | "to_act"
+  | "falta"
+  | "flor"
 >;
 
 /**
@@ -85,6 +96,7 @@ export function rebuild(s: State, rng: Rng, strict = true): Duel | null {
   const unseen = Array.from({ length: 40 }, (_, i) => i).filter((c) => !known.has(c));
   const d = new Duel();
   d.falta = s.falta;
+  d.noEnvido = s.flor;
   const legal: number[] = [];
   for (let t = 0; t < TRIES; t++) {
     const hidden = [...shown];
@@ -95,6 +107,11 @@ export function rebuild(s: State, rng: Rng, strict = true): Duel | null {
     if (!strict) {
       d.points.set(s.points);
       d.said.set(s.said);
+      return d;
+    }
+    if (s.flor) {
+      // The flor's points are the server's: the sim plays none.
+      d.points.set(s.points);
       return d;
     }
     if (d.points[0] !== s.points[0] || d.points[1] !== s.points[1]) continue;
@@ -149,6 +166,8 @@ export function rebuildMesa(s: TeamState, rng: Rng): Mesa | null {
   const m = new Mesa();
   // Interactive señas are gestures at the table, not moves: the bot has none to make.
   if (!s.legal.some(isSena) && !s.moves.some(([, a]) => isSena(a))) m.senasPerTurn = 0;
+  m.falta = s.falta;
+  m.noEnvido = s.flor;
   const legal: number[] = [];
   let fallback: number[] | null = null;
   let matched = false;
@@ -162,7 +181,7 @@ export function rebuildMesa(s: TeamState, rng: Rng): Mesa | null {
     }
     if (!replaysMesa(m, s, cards, legal)) continue;
     fallback ??= cards;
-    let same = m.points[0] === s.points[0] && m.points[1] === s.points[1];
+    let same = s.flor || (m.points[0] === s.points[0] && m.points[1] === s.points[1]);
     for (let seat = 0; same && seat < n; seat++) same = m.said[seat] === (s.said[seat] ?? -1);
     if ((matched = same)) break;
   }

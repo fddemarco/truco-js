@@ -28,6 +28,8 @@ export type Field<O> = {
 } & (
   | { kind: "toggle"; on: boolean; set: (on: boolean) => O }
   | { kind: "choice"; options: Choice[]; value: Value; set: (value: Value) => O }
+  /** Ready-made sets of the options below it: more names than fit in a bar. `value` null: a mix. */
+  | { kind: "presets"; options: Choice[]; value: Value | null; set: (value: Value) => O }
   /** A page of its own, one level in. */
   | { kind: "page"; page: Component<{ options: O; onChange: (options: O) => void }> }
 );

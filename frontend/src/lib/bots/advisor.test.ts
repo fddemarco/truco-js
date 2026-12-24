@@ -30,6 +30,7 @@ function stateOf(start: Duel, d: Duel, seat: number, version: number): BotState 
     seen: [],
     duel: [],
     falta: 0,
+    flor: false,
     next: null,
   };
 }

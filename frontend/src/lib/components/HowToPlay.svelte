@@ -1,10 +1,12 @@
 <script lang="ts">
+  import type { RulesView } from "$lib/api/client";
   import { SENA_NAMES, SENAS, SPOTS } from "$lib/avatar/avatar";
   import Examples from "$lib/guide/Examples.svelte";
   import KeyList from "$lib/guide/KeyList.svelte";
   import { t, type MessageKey } from "$lib/i18n.svelte";
   import { keyLabel, PLAY_COMMANDS, type PlayCommand } from "$lib/keys";
   import { bindings, profile } from "$lib/profile.svelte";
+  import { variantsOf } from "$lib/setup/variants";
   import { TRUCO_EXAMPLES } from "$lib/tutorial/guide";
   import Avatar from "./Avatar.svelte";
   import ControlScheme from "./ControlScheme.svelte";
@@ -12,9 +14,21 @@
   /**
    * How to play truco: the controls at the top, then examples with cards for someone new to it,
    * and the señas with the face that makes each one (the other games': guide/GuideView).
+   * `rules`: the variants of the table it is opened at, said first.
    * `link`: a last line that leads to the reglamento, where it isn't on the same page.
    */
-  let { link = true }: { link?: boolean } = $props();
+  let { link = true, rules }: { link?: boolean; rules?: RulesView } = $props();
+  const variants = $derived(
+    rules
+      ? variantsOf({
+          target: 0,
+          chains: rules.own_points,
+          falta: rules.falta,
+          flor: rules.flor,
+          early_mazo: rules.early_mazo === 2 ? 2 : 1,
+        })
+      : [],
+  );
 
   const keys = $derived(bindings());
   // The keys a player needs most, in the order of play.
@@ -40,6 +54,20 @@
 </script>
 
 <div class="space-y-6 text-sm">
+  {#if variants.length}
+    <section class="space-y-2" data-testid="table-variants">
+      <h2 class={heading}>{t("howto.variants")}</h2>
+      <ul class="space-y-2">
+        {#each variants as v (v)}
+          <li>
+            <p class="font-bold text-slate-900">{t(`variant.${v}.name`)}</p>
+            <p class="text-slate-700">{t(`variant.${v}`)}</p>
+          </li>
+        {/each}
+      </ul>
+    </section>
+  {/if}
+
   <section class="space-y-2" data-testid="guide-controls">
     <h2 class={heading}>{t("guide.controls")}</h2>
     <ControlScheme />

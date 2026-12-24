@@ -51,10 +51,19 @@ from app.truco.cards import Card
 from app.truco.codes import SENA_BASE, SENAS, card_id, legal_by_code, sim_code
 from app.truco.config import Format, GameConfig, RuleMode
 from app.truco.envido import PICA_PICA_FALTA_ENVIDO
-from app.truco.hand import Action, ActionKind, Contest, IllegalAction, PicaPicaHand
+from app.truco.flor import FlorResult
+from app.truco.hand import (
+    FLOR_ACTIONS,
+    Action,
+    ActionKind,
+    Contest,
+    IllegalAction,
+    PicaPicaHand,
+)
 from app.truco.match import Match, MatchError, MatchResult
 from app.truco.party.base import REGISTRY
 from app.truco.rounds import round_winner
+from app.truco.scoring import FaltaRule
 from app.truco.signals import BodySpot, Sena, SenaEvent
 from app.truco.table import seats_across, team_of
 
@@ -69,6 +78,11 @@ INTERACTIVE_DEAL_WAIT_MS: dict[GameSpeed, int] = {"normal": 6000, "fast": 3000, 
 
 # The server's bot that plays for a client-side bot when its sim can't (ADR 0010).
 FALLBACK = PRESETS[0].settings
+# How the answers to a flor are said, and so the kinds of their events.
+FLOR_ANSWERS = {
+    ActionKind.QUIERO: "con_flor_quiero",
+    ActionKind.NO_QUIERO: "con_flor_me_achico",
+}
 # Moves only the interactive rules have, which the server's bot answers for a client-side one.
 SERVER_KINDS = {ActionKind.DECLARAR, ActionKind.ACEPTAR_PERDON, ActionKind.OBJETAR}
 
@@ -258,8 +272,20 @@ class GameSession(TableGame[GameView]):
                 c for a in legal if (c := sim_code(a)) is not None and (c < SENA_BASE or not duel)
             ),
             duel=sorted(contest.seats, key=team_of) if contest and duel else [],
-            falta=PICA_PICA_FALTA_ENVIDO if duel else 0,
+            falta=self._sim_falta(contest),
+            flor=contest is not None and contest.flor is not None and bool(contest.flor.sung),
         )
+
+    def _sim_falta(self, contest: Contest | None) -> int:
+        """`BotState.falta`: the table's falta envido for the bots' sims."""
+        if contest is not None and contest.pica_pica:
+            return PICA_PICA_FALTA_ENVIDO
+        scoring = self.config.scoring
+        if scoring.falta == FaltaRule.PARTIDO:
+            return -1
+        if scoring.falta == FaltaRule.PUNTERO:
+            return scoring.target - max(contest.scores if contest else self.match.score)
+        return 0
 
     def _sim_contest(self, seat: int) -> Contest | None:
         """The mano or duelo `seat` is playing, if the client-side bots' sims can hold it: three
@@ -273,6 +299,8 @@ class GameSession(TableGame[GameView]):
             return None
         if contest.party is not None and not contest.party.by_the_book():
             return None
+        if contest.flor_turn is not None:
+            return None  # singing a flor or answering one: the sims have none
         return contest
 
     def training_record(self, token: str) -> TrainingRecord:
@@ -281,7 +309,7 @@ class GameSession(TableGame[GameView]):
         with self.lock:
             seat = self._seen(token)
             record = getattr(self, "sim_record", None)
-            if record is None or self.config.scoring.chains:
+            if record is None or not self.config.scoring.by_the_book:
                 raise Forbidden("only strict pica-pica games with the default points keep one")
             result = self.match.result
             if result is None:
@@ -496,7 +524,7 @@ class GameSession(TableGame[GameView]):
             points = [0, 0]
             points[f.team] = f.points
             best = max(v for s, v in f.values.items() if team_of(s) == f.team)
-            self._event(EventView(kind="flor", team=f.team, points=points, number=best))
+            self._event(EventView(kind="flor_fiesta", team=f.team, points=points, number=best))
         if hand is None:
             self._after_change(True)  # a flor at the deal reached the target
         self._commit(None)
@@ -514,6 +542,8 @@ class GameSession(TableGame[GameView]):
         had_hand = self.match.hand is not None
         contests = _duels(self.table_hand())
         had_envido = {id(c) for c in contests if c.envido is not None}
+        had_flores = {id(c): len(c.flor.results) for c in contests if c.flor is not None}
+        flor_turn = next((c for c in contests if c.flor_turn == seat), None)
         had_results = {id(c): len(c.results) for c in contests}
         score_before = list(self.match.score)
         party = mano_party(self)
@@ -539,9 +569,17 @@ class GameSession(TableGame[GameView]):
             card=str(action.card) if action.card else None,
             number=action.number,
         )
-        self._record_move(seat, action)
+        if flor_turn is None:
+            self._record_move(seat, action)
+        elif action.kind == ActionKind.FLOR:
+            # The sims have no flor: to them, the envido it voids was never sung.
+            self.sim_moves = [
+                (s, c) for s, c in self.sim_moves if s not in flor_turn.seats or not 40 <= c <= 42
+            ]
         card = card_model(action.card) if action.card else None
         event = EventView(seat=seat, kind=str(action.kind), card=card, number=action.number)
+        if flor_turn is not None:
+            event.kind = FLOR_ANSWERS.get(action.kind, event.kind)
         if action.kind == ActionKind.SENA:
             event.card = event.number = None  # a seña is private
             event.kind = "sena"
@@ -559,6 +597,12 @@ class GameSession(TableGame[GameView]):
                 event.card = None
             else:
                 event.card = card_model(party.shown(None, seat, action.card))
+        if action.kind in FLOR_ACTIONS:
+            sung = next((c for c in contests if seat in c.seats and c.flor_stakes()), None)
+            if sung is not None:
+                stakes = sung.flor_stakes()
+                assert stakes is not None
+                event.stakes = [*stakes[0], stakes[1]]
         if str(action.kind) in ENVIDO_CANTOS:
             # What the canto is worth, so everyone knows before it is answered.
             sung = next((c for c in contests if seat in c.seats and c.envido_stakes()), None)
@@ -608,8 +652,32 @@ class GameSession(TableGame[GameView]):
         for c in contests:
             if c.envido is not None and id(c) not in had_envido:
                 self._envido_resolved(c)
+            if c.flor is not None:
+                for flor in c.flor.results[had_flores[id(c)] :]:
+                    self._flor_resolved(flor)
         self._after_change(had_hand)
         self._commit(seat)
+
+    def _flor_resolved(self, flor: FlorResult) -> None:
+        points = [0, 0]
+        points[flor.team] = flor.points
+        log.info(
+            "game.flor_resolved",
+            game_id=self.id,
+            calls=[str(c) for c in flor.calls],
+            accepted=flor.accepted,
+            team=flor.team,
+            points=flor.points,
+        )
+        self._event(
+            EventView(
+                seat=flor.winner_seat,
+                kind="flor_resuelta",
+                team=flor.team,
+                points=points,
+                number=flor.value,
+            )
+        )
 
     def _record_move(self, seat: int, action: Action) -> None:
         """Keeps the move in the sim's codes, for the client-side bots. Señas are kept with

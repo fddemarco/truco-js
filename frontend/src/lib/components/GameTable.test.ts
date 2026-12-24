@@ -72,6 +72,8 @@ function makeView(overrides: Partial<GameView> = {}): GameView {
     truco_level: 0,
     truco_accepted: 0,
     envido: null,
+    flor: null,
+    rules: { flor: false, falta: "reglamento", early_mazo: 1, own_points: [] },
     declarations: {},
     ended: null,
     deal_at: null,

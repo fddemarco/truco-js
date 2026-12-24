@@ -10,7 +10,7 @@ import { modName } from "./catalog";
 export const PARTY_EVENTS = new Set([
   "modificador",
   "usar_poder",
-  "flor",
+  "flor_fiesta",
   "desafio",
   "carta_trucha",
   "carta_oculta",
@@ -37,7 +37,7 @@ export function describeParty(
         ? t("party.event.useAt", { who: who(e.seat), name, target: who(e.target) })
         : t("party.event.use", { who: who(e.seat), name });
     }
-    case "flor":
+    case "flor_fiesta":
       return t("party.event.flor", {
         team: teams[e.team ?? 0],
         n: e.number ?? "",

@@ -1,0 +1,56 @@
+import { describe, expect, it } from "vitest";
+import { DEFAULT_SCORING, parseScoring, scoringSetup, setChain } from "$lib/scoring";
+import {
+  envidoFlat,
+  ownChains,
+  setEnvidoFlat,
+  variantsOf,
+  versionOf,
+  VERSIONS,
+  withVersion,
+} from "./variants";
+
+describe("truco's versions", () => {
+  it.each(VERSIONS)("%s is told by what it sets, also once stored", (id) => {
+    const set = withVersion(DEFAULT_SCORING, id);
+    expect(versionOf(set)).toBe(id);
+    expect(versionOf(parseScoring(JSON.parse(JSON.stringify(set))))).toBe(id);
+    expect(withVersion(set, "reglamento")).toEqual(DEFAULT_SCORING);
+  });
+
+  it("the reglamento sends nothing", () => {
+    expect(scoringSetup(withVersion(DEFAULT_SCORING, "reglamento"))).toBeNull();
+    expect(scoringSetup(withVersion(DEFAULT_SCORING, "flor"))).toMatchObject({ flor: true });
+  });
+
+  it("keep the partido's length, but for the Bonaerense's 40", () => {
+    const short = { ...DEFAULT_SCORING, target: 15 };
+    expect(withVersion(short, "flor").target).toBe(15);
+    const forty = withVersion(short, "bonaerense");
+    expect(forty.target).toBe(40);
+    expect(versionOf({ ...forty, target: 30 })).toBeNull();
+    expect(withVersion(forty, "flor").target).toBe(30);
+  });
+
+  it("a canto's points changed by hand make it a mix", () => {
+    const set = withVersion(DEFAULT_SCORING, "sinSumar");
+    const chains = setChain(set.chains, ["truco"], { quiero: 3 });
+    expect(versionOf({ ...set, chains })).toBeNull();
+    expect(ownChains({ ...set, chains })).toHaveLength(1);
+  });
+});
+
+describe("the envido that doesn't add up", () => {
+  it("goes on and off, and leaves the other chains alone", () => {
+    const own = { ...DEFAULT_SCORING, chains: setChain([], ["truco"], { quiero: 3 }) };
+    const flat = setEnvidoFlat(own, true);
+    expect(envidoFlat(flat)).toBe(true);
+    expect(variantsOf(flat)).toEqual(["flat"]);
+    expect(flat.chains).toContainEqual({
+      chain: ["envido", "real_envido"],
+      quiero: 3,
+      no_quiero: null,
+    });
+    expect(setEnvidoFlat(flat, false)).toEqual(own);
+  });
+});

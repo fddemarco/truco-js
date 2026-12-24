@@ -57,8 +57,12 @@ export class Duel {
   /** Points that win the partido (1.3; scoring's target). */
   target = 30;
   /** A fixed falta envido (15.8: 6 in a duelo inside a partido with partners); 0: the
-   * regular one, what the leader lacks (11.3). Set before the deal and kept by it. */
+   * regular one, what the leader lacks (11.3); -1: what its winner lacks, a table's variant.
+   * Set before the deal and kept by it. */
   falta = 0;
+  /** A flor was sung (a table's variant, which the sim doesn't play): the envido is over. Set
+   * before the deal and kept by it. */
+  noEnvido = false;
   /** The partido score when the mano was dealt. */
   readonly scores = new Int16Array(2);
   mano = 0;
@@ -143,6 +147,7 @@ export class Duel {
   copyFrom(o: Duel): this {
     this.target = o.target;
     this.falta = o.falta;
+    this.noEnvido = o.noEnvido;
     this.scores.set(o.scores);
     this.mano = o.mano;
     this.dealt.set(o.dealt);
@@ -202,7 +207,7 @@ export class Duel {
 
   /** Envido can be sung in the first ronda, before any truco is querido (11.2). */
   envidoOpen(): boolean {
-    return this.envidoLen === 0 && this.rondas === 0 && this.trucoAccepted === 0;
+    return !this.noEnvido && this.envidoLen === 0 && this.rondas === 0 && this.trucoAccepted === 0;
   }
 
   canCallEnvido(call: number): boolean {
@@ -344,7 +349,8 @@ export class Duel {
 
   private envidoQuiero(len: number, team: number): number {
     if (this.envidoCalls[len - 1] === F) {
-      if (this.falta) return this.falta;
+      if (this.falta > 0) return this.falta;
+      if (this.falta < 0) return this.target - this.liveScore(team);
       const s0 = this.liveScore(0);
       const s1 = this.liveScore(1);
       const top = s0 > s1 ? s0 : s1;

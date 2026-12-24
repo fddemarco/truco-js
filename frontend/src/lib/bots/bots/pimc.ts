@@ -134,6 +134,8 @@ export class PimcBot implements Bot {
   private likelihood(r: number, base: number, s: number): number {
     const w = this.world;
     const d = this.replay.deal(w.dealt, w.mano, w.scores[0], w.scores[1], w.target);
+    d.falta = w.falta;
+    d.noEnvido = w.noEnvido;
     this.replayRng.seed(mix(base, s, 7));
     let weight = 1;
     for (let i = 0; i < w.logLen; i++) {

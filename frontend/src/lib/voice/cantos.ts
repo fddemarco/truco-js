@@ -5,8 +5,7 @@
  * The recognizer only gets the phrases for the moves that are legal right now, so it can only
  * answer with one of them or "[unk]". Each move has a few spellings: the canonical one, the
  * short forms people say at a table ("retruco" for "quiero retruco", "mazo"), and split forms
- * for words a small model may not have in its vocabulary ("en vido" for "envido"). There is no
- * flor (1.6).
+ * for words a small model may not have in its vocabulary ("en vido" for "envido").
  *
  * Pure: no audio, no DOM.
  */
@@ -21,6 +20,9 @@ export type VoiceKind = Extract<
   | "envido"
   | "real_envido"
   | "falta_envido"
+  | "flor"
+  | "contraflor"
+  | "contraflor_al_resto"
   | "quiero"
   | "no_quiero"
   | "son_buenas"
@@ -37,6 +39,9 @@ export const PHRASES: Record<Exclude<VoiceKind, "declarar">, string[]> = {
   envido: ["envido", "en vido", "embido"],
   real_envido: ["real envido", "real en vido", "real embido"],
   falta_envido: ["falta envido", "falta en vido", "falta embido", "falta"],
+  flor: ["flor", "tengo flor"],
+  contraflor: ["contraflor", "contra flor"],
+  contraflor_al_resto: ["contraflor al resto", "contra flor al resto", "al resto"],
   quiero: ["quiero"],
   no_quiero: ["no quiero"],
   son_buenas: ["son buenas", "buenas"],

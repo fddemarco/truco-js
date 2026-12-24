@@ -77,6 +77,11 @@ ACT_EXAMPLES: Examples = {
     "envido": _act("Cantar envido", {"kind": "envido"}),
     "real_envido": _act("Cantar real envido", {"kind": "real_envido"}),
     "falta_envido": _act("Cantar falta envido", {"kind": "falta_envido"}),
+    "flor": _act(
+        "Cantar flor", {"kind": "flor"}, "At a table with flor (`scoring.flor`): it is compulsory."
+    ),
+    "contraflor": _act("Cantar contraflor", {"kind": "contraflor"}, "As an answer to a flor."),
+    "contraflor_al_resto": _act("Cantar contraflor al resto", {"kind": "contraflor_al_resto"}),
     "truco": _act("Cantar truco", {"kind": "truco"}),
     "retruco": _act(
         "Cantar retruco", {"kind": "retruco"}, "As an answer to truco, it accepts it too."

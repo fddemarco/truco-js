@@ -1,3 +1,4 @@
+import { DEFAULT_SCORING } from "./scoring";
 import { describe, expect, it } from "vitest";
 import type { ScoringInfo } from "$lib/api/client";
 import { defaults, nextCantos, parseScoring, removeChain, scoringSetup, setChain } from "./scoring";
@@ -57,14 +58,21 @@ describe("setChain", () => {
 
 describe("scoringSetup", () => {
   it("is null when everything is the reglamento", () => {
-    expect(scoringSetup({ target: 30, chains: [] })).toBeNull();
+    expect(scoringSetup(DEFAULT_SCORING)).toBeNull();
     expect(
-      scoringSetup({ target: 30, chains: [{ chain: ["truco"], quiero: null, no_quiero: null }] }),
+      scoringSetup({
+        ...DEFAULT_SCORING,
+        chains: [{ chain: ["truco"], quiero: null, no_quiero: null }],
+      }),
     ).toBeNull();
   });
 
   it("sends the target and the chains with points", () => {
-    const prefs = { target: 18, chains: [{ chain: ["truco"], quiero: 3, no_quiero: null }] };
+    const prefs = {
+      ...DEFAULT_SCORING,
+      target: 18,
+      chains: [{ chain: ["truco"], quiero: 3, no_quiero: null }],
+    };
     expect(scoringSetup(prefs)).toEqual(prefs);
   });
 });
@@ -82,12 +90,13 @@ describe("parseScoring", () => {
       ],
     });
     expect(parsed).toEqual({
+      ...DEFAULT_SCORING,
       target: 60,
       chains: [
         { chain: ["truco"], quiero: 3, no_quiero: null },
         { chain: ["envido"], quiero: null, no_quiero: 1 },
       ],
     });
-    expect(parseScoring(null)).toEqual({ target: 30, chains: [] });
+    expect(parseScoring(null)).toEqual(DEFAULT_SCORING);
   });
 });
