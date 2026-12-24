@@ -8,7 +8,7 @@ paths:
 
 # Music
 
-- **A game's songs** are listed in `frontend/src/lib/<game>/music.ts` (`export default`, 3 or 4 paths), found by `audio.svelte.ts` with a glob: there is no list to add it to.
+- **A game's songs** are listed in `frontend/src/lib/<game>/music.ts` (`export default`, 3 or more paths; truco has 14), found by `audio.svelte.ts` with a glob: there is no list to add it to.
   They play in the game's whole section and at its table; a game without the file keeps the music that was playing.
 - **The songs are scores** (ADR `2026-12-23-music-is-written-as-scores.md`): `frontend/scripts/music/scores/<game>.ts`, a band and sections, in the notation explained at the top of `score.ts`.
   `band.ts` has the instruments, `theory.ts` chords and voicings, `perform.ts` how a score is played (swing, strums, breathing, small delays), `render.ts` the recording and its levels.

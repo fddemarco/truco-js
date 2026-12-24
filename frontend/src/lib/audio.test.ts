@@ -94,11 +94,10 @@ describe("music", () => {
     nameTable(null);
   });
 
-  it.each(Object.keys(GAME_MUSIC))("%s has 3 or 4 songs, all there", (game) => {
+  it.each(Object.keys(GAME_MUSIC))("%s has at least 3 songs, all there", (game) => {
     expect(GAMES.map((g) => g.id)).toContain(game);
     const songs = GAME_MUSIC[game];
     expect(songs.length).toBeGreaterThanOrEqual(3);
-    expect(songs.length).toBeLessThanOrEqual(4);
     expect(new Set(songs).size).toBe(songs.length);
     for (const song of songs) expect(existsSync(`static${song}`), song).toBe(true);
   });
