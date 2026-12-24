@@ -183,9 +183,6 @@
       <p class="text-sm text-emerald-100/70">
         {t("chancho.numbers", { numbers: view.numbers.map(numberName).join(", ") })}
       </p>
-      {#if view.passing}
-        <p class="text-xs text-emerald-100/50">{t("chancho.passes", { n: view.passes })}</p>
-      {/if}
     {/if}
   </section>
 

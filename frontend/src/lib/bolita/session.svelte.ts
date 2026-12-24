@@ -9,7 +9,6 @@ import {
   cupsAfter,
   isOver,
   newGame,
-  rateAfter,
   recordKey,
   roundOf,
   settling,
@@ -47,8 +46,6 @@ export class BolitaSession {
   happened = $state.raw<readonly SurpriseId[]>([]);
 
   best = $derived(this.records[recordKey(this.game.options)] ?? 0);
-  /** Swaps a second in the next shuffle, at its fastest. */
-  rate = $derived(rateAfter(this.game.options.speed, this.game.found));
   canReplay = $derived(this.played !== null && (this.phase === "ready" || this.phase === "over"));
 
   /** The cups there are to choose from. */
