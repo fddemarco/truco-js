@@ -3,7 +3,7 @@
 # ///
 """Draw Tiburón, the shark: the base, the eight señas and the portrait, all vector.
 
-He is redrawn by hand over his painted images (docs/art-prompts.md §1.6), as named parts: the
+He is redrawn by hand over his painted images (docs/art-prompts.md §1.5), as named parts: the
 hair, the loose strand, each eye, brow and iris, the mouth, the toothpick, the clothes. A seña
 changes only the parts of the face it moves (`SENAS`), so the rest is the same in every image.
 
@@ -26,6 +26,20 @@ his right is the image's left, so 02 winks the image's left eye.
 import math
 from pathlib import Path
 
+from cast.kit import (
+    C,
+    Look,
+    bite_drawing,
+    brush,
+    curve,
+    grin_drawing,
+    group,
+    kiss_drawing,
+    n,
+    open_drawing,
+    shape,
+)
+
 OUT = Path(__file__).resolve().parents[2] / "assets" / "avatars" / "tiburon"
 
 INK = "#060708"
@@ -44,91 +58,13 @@ LIP, TONGUE, THROAT = "#e3a0a0", "#c96a6d", "#3a171b"
 WOOD, WOOD_DARK = "#efc592", "#8d6a43"
 CARD, CARD_EDGE, CARD_LINE = "#7a2025", "#d98d89", "#a8504f"
 
-C = 1  # marks a corner
-
-
-def n(v: float) -> str:
-    return f"{v:.1f}".rstrip("0").rstrip(".")
-
-
-def curve(points: list[tuple], closed: bool = True) -> str:
-    """A smooth path through the points (centripetal-ish Catmull-Rom), broken at the corners."""
-    pts = [(p[0], p[1]) for p in points]
-    corner = [len(p) > 2 for p in points]
-    size = len(pts)
-
-    def slope(i: int, side: int) -> tuple[float, float]:
-        """The direction at a point; at a corner or an end, it looks to its own side only."""
-        before, after = i - 1, i + 1
-        if closed:
-            before, after = before % size, after % size
-        lone = corner[i] or before < 0 or after >= size
-        if not lone:
-            a, b, c = pts[before], pts[i], pts[after]
-            d0 = math.dist(a, b) or 1
-            d1 = math.dist(b, c) or 1
-            # The nearer neighbour weighs more, so uneven points don't make bumps.
-            ux = ((b[0] - a[0]) / d0 * d1 + (c[0] - b[0]) / d1 * d0) / (d0 + d1)
-            uy = ((b[1] - a[1]) / d0 * d1 + (c[1] - b[1]) / d1 * d0) / (d0 + d1)
-            length = math.hypot(ux, uy) or 1
-            return ux / length, uy / length
-        other = after if side > 0 else before
-        near = pts[other]
-        dx, dy = (near[0] - pts[i][0]) * side, (near[1] - pts[i][1]) * side
-        length = math.hypot(dx, dy) or 1
-        if corner[other] or (not closed and other in (0, size - 1)):
-            return dx / length, dy / length
-        # Leaves a corner on the arc that arrives at the next point with its own direction.
-        nx, ny = slope(other, -side)
-        dx, dy = dx / length, dy / length
-        dot = nx * dx + ny * dy
-        rx, ry = 2 * dot * dx - nx, 2 * dot * dy - ny
-        return rx, ry
-
-    d = f"M{n(pts[0][0])} {n(pts[0][1])}"
-    for i in range(size if closed else size - 1):
-        j = (i + 1) % size
-        a, b = pts[i], pts[j]
-        reach = math.dist(a, b) / 3
-        s, e = slope(i, 1), slope(j, -1)
-        d += (
-            f"C{n(a[0] + s[0] * reach)} {n(a[1] + s[1] * reach)}"
-            f" {n(b[0] - e[0] * reach)} {n(b[1] - e[1] * reach)} {n(b[0])} {n(b[1])}"
-        )
-    return d + ("Z" if closed else "")
-
-
-def brush(points: list[tuple[float, float]], widths: list[float]) -> str:
-    """An ink line along the points, as wide at each one as `widths` says."""
-    if len(widths) != len(points):  # spread the widths evenly along the line
-        spread = []
-        for i in range(len(points)):
-            t = i / (len(points) - 1) * (len(widths) - 1)
-            k = min(int(t), len(widths) - 2)
-            spread.append(widths[k] + (widths[k + 1] - widths[k]) * (t - k))
-        widths = spread
-    left, right = [], []
-    for i, (x, y) in enumerate(points):
-        a, b = points[max(i - 1, 0)], points[min(i + 1, len(points) - 1)]
-        length = math.dist(a, b) or 1
-        nx, ny = -(b[1] - a[1]) / length, (b[0] - a[0]) / length
-        half = widths[i] / 2
-        left.append((x + nx * half, y + ny * half))
-        right.append((x - nx * half, y - ny * half))
-    ends = [(*left[0], C), *left[1:-1], (*left[-1], C), (*right[-1], C)]
-    return curve([*ends, *right[-2:0:-1], (*right[0], C)])
-
-
-def shape(points: list[tuple], fill: str, extra: str = "") -> str:
-    return f'<path fill="{fill}"{" " + extra if extra else ""} d="{curve(points)}"/>'
+LOOK = Look(
+    ink=INK, skin=SKIN, shade=SHADE, crease=CREASE, blush=BLUSH, lip=LIP, tongue=TONGUE, throat=THROAT
+)  # fmt: skip
 
 
 def ink(*lines: tuple[list, list]) -> str:
     return f'<path fill="{INK}" d="{"".join(brush(p, w) for p, w in lines)}"/>'
-
-
-def group(name: str, *parts: str) -> str:
-    return f'<g id="{name}">\n' + "\n".join(parts) + "\n</g>"
 
 
 # --- Hair -------------------------------------------------------------------------------------
@@ -520,63 +456,15 @@ def narrow_eye(
 
 def grin(shift: float = 0, flip: bool = False) -> str:
     """The smile that pulls one corner up: the left one, or the right one if flipped."""
-    place = f' transform="matrix(-1 0 0 1 {shift} 0)"' if flip else ""
-    return (
-        f'<g id="mouth"{place}>\n'
-        + "\n".join(
-            [
-                fill("M211 363.4C221 368.4 234 371 248.5 372C238 377 220 377.4 211 363.4Z", SHADE),
-                fill("M176.4 314.4C177.4 311 181.6 311.4 184.4 314C196 324.6 212 331 228 336.4C250 343.8 274"
-                     " 352.4 303.6 353C307.4 353.2 307.4 355.6 303.6 356C290 357.4 276 359.8 259 359.8"
-                     "C240 359.8 216 357 204.4 351C197 347 192 336.4 184.6 326C181.4 321.4 178.2 318 176.4 314.4Z"),
-                fill("M195.6 328.4C212 336.6 232 342.4 250 347.4C260 350.2 270 352.4 280 355C268 356.2 255 356.4"
-                     " 243 355.4C228 354.2 213 351.6 205.6 346.6C201 343 198 336 195.6 328.4Z", "#fff"),
-                ink(([(195.4, 328), (200, 335.4), (206.4, 339), (215.6, 341)], [2.4, 2.6, 1.6, 0.2]),
-                    ([(170, 317.6), (169.2, 311), (172.4, 306.8), (178.6, 305.8), (187.4, 309)],
-                     [0.4, 2.4, 2.9, 2.4, 0.3])),
-            ]
-        )
-        + "\n</g>"
-    )  # fmt: skip
+    drawn = grin_drawing(LOOK)
+    if not flip:
+        return drawn
+    return drawn.replace('id="mouth"', f'id="mouth" transform="matrix(-1 0 0 1 {shift} 0)"')
 
 
-BITE = group(
-    "mouth",
-    fill("M283 364.4C292 367.4 312 367.4 321 363.4C314 372.6 291 373 283 364.4Z", SHADE),
-    fill("M226.4 347C226.8 344.4 229.8 343.8 231.8 345.6C237 348.6 248 348.8 257 345.2C272 339 284 332.4 301"
-         " 332.4C316 332.4 326.6 341 331.2 348.2C332.2 350.6 329.6 351.6 327.8 350.2C324 352.6 321 355 317"
-         " 357C313 359 309 359.6 304 359.6C292 359.6 283.6 353.2 272 351.8C261 350.6 246 352.6 235 351.6"
-         "C229.4 351 226 349.8 226.4 347Z"),
-    # The four upper teeth, resting on the lip.
-    fill("M267.4 347.2C278 341.2 289 336.3 301 336.3C309.4 336.3 315.4 338.8 318.4 343C319.2 347.4 318 351"
-         " 315 352.8C312 353.8 308.8 353.4 307.2 351.6C305 354.6 297.4 354.8 294.9 351.8C292.4 353.8 285 353"
-         " 282.7 349.4C279 350.6 272 349.6 267.4 347.2Z", "#fff", "teeth"),
-    ink(([(282, 339.6), (282.5, 345), (282.7, 350.4)], [1.7, 1.3, 1.9]),
-        ([(294.4, 336), (295, 344), (294.9, 352.8)], [1.8, 1.3, 1.9]),
-        ([(306.8, 335.6), (307.4, 344), (307.2, 352.8)], [1.8, 1.3, 1.9])),
-)  # fmt: skip
-
-KISS = group(
-    "mouth",
-    creases(([(260.6, 377.4), (268.6, 380.8), (276.8, 377.8)], [0.4, 2.6, 0.4]), colour=SHADE),
-    fill("M259.6 334C264.6 339.6 274.6 342 274.8 350.4C275 356 268.2 356.4 268 361.4C268 366.4 274 367.4 280.4"
-         " 364.6C276 372.4 263.4 373.4 260.6 364.4C258.6 357 264 353 270 351C261 350 254.6 342.6 259.6 334Z", LIP),
-    ink(([(281, 337), (275.6, 331.2), (268, 328.4), (260.6, 331), (256.4, 338), (258.2, 345), (264, 349.6),
-          (272.4, 351)], [0.6, 3.6, 4.2, 4.8, 5, 5, 5, 0.8]),
-        ([(272.4, 351), (264, 354.2), (259.2, 360.6), (260, 367.6), (265.2, 372.4), (272, 373),
-          (278.4, 369.8), (283.2, 363.4)], [0.8, 5, 4.8, 4.8, 4.8, 4.6, 3.8, 0.5])),
-)  # fmt: skip
-
-OPEN = group(
-    "mouth",
-    fill("M266.4 367.6C273 368 280 367.4 286.4 366C282.4 374.6 270 375.4 266.4 367.6Z", SHADE),
-    f'<path fill="{THROAT}" stroke="{INK}" stroke-width="4.4" d="M248.2 347.8C249.4 338.4 263 330.9 276 330.9'
-    'C288.6 330.9 297.7 338 297.7 345C297.7 351.6 285 357.1 270 357.1C257 357.1 247.6 355 248.2 347.8Z"/>',
-    fill("M258.4 339.4C264.6 335 270.6 333.1 276.4 333.1C282 333.1 287 334.8 290 337.6C279 336.4 268 336.8"
-         " 258.4 339.4Z", "#fff", "teeth"),
-    fill("M252.4 351.6C262 345.8 272 341.8 281 341.8C288 341.8 294.4 343.4 295.4 345.6C293.6 350.8 283 354.9"
-         " 270.4 354.9C262 354.9 254.4 354.2 252.4 351.6Z", TONGUE, "tongue"),
-)  # fmt: skip
+BITE = bite_drawing(LOOK)
+KISS = kiss_drawing(LOOK)
+OPEN = open_drawing(LOOK)
 
 SENAS = {
     # Both eyebrows up, the eyes wide open.

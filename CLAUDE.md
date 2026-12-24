@@ -76,6 +76,7 @@ UI ──/api (vite proxy | Vercel rewrite)──▶ FastAPI ──▶ SQLite da
 - Format: `make fmt`
 - Build the app for phones: `cd frontend && pnpm build:app [--developer] && pnpm app:sync` (`pnpm dev:app` opens it in the browser; the APK comes from the Android workflow, `docs/android.md`)
 - Regenerate TS API types: `make gen-api`
+- Draw the avatars (bases, señas, portraits) from their scripts: `uv run tools/art/draw_cast.py [id...]` and `uv run tools/art/tiburon.py`, then `cd frontend && pnpm import-art --only avatars/<id>`
 - Process an avatar gallery: `uv run tools/art/avatars.py sheet <character> <gallery>`
 - Edit a seña (mirror, lift, patch, SVG overlay, realign): `uv run tools/art/avatars.py <command> ...` (`--help` for each)
 - Build the word game's dictionaries (`--check`, `--dump es`): `uv run tools/words/build.py`
