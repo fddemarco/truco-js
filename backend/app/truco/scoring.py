@@ -11,11 +11,19 @@ Defaults (anything not configured):
 - no quiero: what the chain without its last canto is worth querido (as configured), or 1 for a
   single canto. With nothing configured this is exactly the reglamento (B.3, 12.2).
 
+A table can also play by the variants people agree on (`docs/truco-variants.md`):
+- falta: what a falta envido querido is worth (`FaltaRule`).
+- flor: the table plays with flor (`app/truco/flor.py`).
+- early_mazo: the points for a team that goes to the mazo before playing a card or singing, with
+  nothing sung in the mano: 1 (the reglamento), or 2 (the Torneos Bonaerenses, 6.1).
+The envido that doesn't add up along the chain needs no rule: it is two chains' points.
+
 Applies in both rule modes. Tournaments always use the reglamento (`Scoring()`).
 """
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from enum import StrEnum
 
 from app.truco.envido import (
     PICA_PICA_FALTA_ENVIDO,
@@ -23,6 +31,7 @@ from app.truco.envido import (
     EnvidoCall,
     reglamento_envido_points,
 )
+from app.truco.flor import CONTRAFLOR_POINTS, FLOR_POINTS, FLOR_REFUSED_POINTS, FlorCall
 from app.truco.truco import LADDER, TrucoCall
 
 DEFAULT_TARGET = 30
@@ -37,6 +46,14 @@ Chain = tuple[str, ...]
 
 class ScoringError(ValueError):
     pass
+
+
+class FaltaRule(StrEnum):
+    """What a falta envido querido is worth (a duelo inside a pica-pica mano: always 6, 15.8)."""
+
+    REGLAMENTO = "reglamento"  # both in malas: the partido; else what the leader lacks (11.3)
+    PUNTERO = "puntero"  # always what the leader lacks
+    PARTIDO = "partido"  # always what the winner of the envido lacks: it decides the partido
 
 
 @dataclass(frozen=True)
@@ -81,10 +98,16 @@ def truco_chains() -> list[Chain]:
 class Scoring:
     target: int = DEFAULT_TARGET
     chains: Mapping[Chain, ChainPoints] = field(default_factory=dict)
+    # Games stored before the variants existed read these defaults from the class.
+    falta: FaltaRule = FaltaRule.REGLAMENTO
+    flor: bool = False
+    early_mazo: int = 1
 
     def __post_init__(self) -> None:
         if not MIN_TARGET <= self.target <= MAX_TARGET:
             raise ScoringError(f"the target must be between {MIN_TARGET} and {MAX_TARGET}")
+        if self.early_mazo not in (1, 2):
+            raise ScoringError("an early mazo is worth 1 or 2 points")
         for chain, points in self.chains.items():
             if chain_family(chain) is None:
                 raise ScoringError(f"not a canto chain: {' → '.join(chain) or '(empty)'}")
@@ -93,7 +116,15 @@ class Scoring:
                     raise ScoringError(f"points must be between 0 and {MAX_CHAIN_POINTS}")
 
     @classmethod
-    def build(cls, target: int, chains: Sequence[tuple[Sequence[str], ChainPoints]]) -> "Scoring":
+    def build(
+        cls,
+        target: int,
+        chains: Sequence[tuple[Sequence[str], ChainPoints]],
+        *,
+        falta: FaltaRule = FaltaRule.REGLAMENTO,
+        flor: bool = False,
+        early_mazo: int = 1,
+    ) -> "Scoring":
         """From a list of definitions; a chain defined twice is an error."""
         out: dict[Chain, ChainPoints] = {}
         for chain, points in chains:
@@ -101,7 +132,12 @@ class Scoring:
             if key in out:
                 raise ScoringError(f"chain defined twice: {' → '.join(key)}")
             out[key] = points
-        return cls(target, out)
+        return cls(target, out, falta, flor, early_mazo)
+
+    @property
+    def by_the_book(self) -> bool:
+        """The reglamento's cantos and points, whatever the target."""
+        return self == Scoring(self.target)
 
     # --- the scoreboard ------------------------------------------------------------------
 
@@ -146,12 +182,37 @@ class Scoring:
             return configured.quiero
         calls = [EnvidoCall(c) for c in chain]
         if calls[-1] == EnvidoCall.FALTA_ENVIDO:
-            if pica_pica:
-                return PICA_PICA_FALTA_ENVIDO
-            if max(scores) <= self.malas_max:
-                return self.target - scores[winner]  # both in malas: it decides the partido
-            return self.target - max(scores)
+            return self.falta_points(pica_pica=pica_pica, scores=scores, winner=winner)
         return reglamento_envido_points(calls)
+
+    def falta_points(self, *, pica_pica: bool, scores: tuple[int, int], winner: int) -> int:
+        """A falta envido querido by the table's rule (11.3, `FaltaRule`)."""
+        if pica_pica:
+            return PICA_PICA_FALTA_ENVIDO
+        malas = max(scores) <= self.malas_max
+        if self.falta == FaltaRule.PARTIDO or (self.falta == FaltaRule.REGLAMENTO and malas):
+            return self.target - scores[winner]  # it decides the partido
+        return self.target - max(scores)
+
+    # --- flor ----------------------------------------------------------------------------
+
+    def flor_points(
+        self,
+        calls: Sequence[FlorCall],
+        accepted: bool,
+        *,
+        pica_pica: bool,
+        scores: tuple[int, int],
+        winner: int,
+        flores: int,
+    ) -> int:
+        """Points of a flor a rival answered (`app/truco/flor.py`); `flores`: in the mano."""
+        if not accepted:
+            return CONTRAFLOR_POINTS if len(calls) > 2 else FLOR_REFUSED_POINTS
+        if calls[-1] == FlorCall.AL_RESTO:
+            falta = self.falta_points(pica_pica=pica_pica, scores=scores, winner=winner)
+            return falta + FLOR_POINTS * flores
+        return CONTRAFLOR_POINTS
 
     # --- truco ---------------------------------------------------------------------------
 

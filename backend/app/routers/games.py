@@ -199,7 +199,8 @@ def act(
     token: SeatToken,
 ) -> GameView:
     """Every move goes here: cantos (`envido`, `real_envido`, `falta_envido`, `truco`,
-    `retruco`, `vale_cuatro`), their answers (`quiero`, `no_quiero`), playing a card
+    `retruco`, `vale_cuatro`; at a table with flor, `flor`, `contraflor`,
+    `contraflor_al_resto`), their answers (`quiero`, `no_quiero`), playing a card
     (`jugar` + `card`), leaving (`me_voy_al_mazo`, `nos_vamos_al_mazo`), strict señas
     (`sena` + `sena`) and the interactive-mode moves (`declarar` + `number`, `son_buenas`,
     `reclamar`, `objetar`, `pedir_perdon`, `aceptar_perdon`, `tapar` + `card`, `mostrar` +

@@ -144,6 +144,10 @@ export const es = {
   "game.tantoSaid": "{n} de tanto",
   "game.envidoTeam": "Envido para {team}",
   "game.you": "Vos",
+  "game.florTeam": "Flor para {team}",
+  "game.florWon": "ganó la flor",
+  "game.florWonMe": "ganaste la flor",
+  "game.prompt.flor": "Tenés flor: cantala",
   "game.prompt.play": "Tu turno",
   "game.prompt.answer": "{name}: {canto}. ¿Querés?",
   "game.prompt.declare": "Tu tanto, o Son buenas",
@@ -366,6 +370,7 @@ export const es = {
   "guide.rules": "Reglamento completo",
   "guide.toRules": "Ir al reglamento completo",
   "howto.moreKeys": "Más teclas",
+  "howto.variants": "Variantes de esta mesa",
   "howto.senas.title": "Señas",
   "howto.senas":
     "Las únicas señas permitidas (Anexo C). Pueden ser verdaderas o falsas; solo las ve quien te mira de frente.",
@@ -792,6 +797,43 @@ export const es = {
   "setup.rules": "Reglas",
   "setup.rules.strict": "Jugadas limitadas y envido automático.",
   "setup.rules.interactive": "Como en la mesa: cantos fuera de turno, declaraciones y reclamos.",
+  "setup.version": "Versión del truco",
+  "setup.variants": "Variantes",
+  "setup.variantsNone": "Ninguna: como el reglamento",
+  "setup.ownVariants": "variantes propias",
+  "setup.pointsUsual": "Los de siempre",
+  "version.reglamento": "Reglamento",
+  "version.reglamento.hint": "El de Se Pica: sin flor, y en malas la falta envido vale el partido.",
+  "version.cordobes": "Cordobés",
+  "version.cordobes.hint":
+    "Con flor y contraflor. La falta envido vale siempre lo que le falta al puntero.",
+  "version.tucumano": "Tucumano",
+  "version.tucumano.hint":
+    "Envido 2, real envido 3, envido envido 4. La falta envido vale siempre lo que le falta al puntero.",
+  "version.bonaerense": "Bonaerense",
+  "version.bonaerense.hint":
+    "Como en los Torneos Bonaerenses: a 40, con flor, y 2 puntos si el rival se va al mazo sin jugar.",
+  "version.mendocino": "Mendocino",
+  "version.mendocino.hint":
+    "La falta envido decide el partido: vale lo que le falta a quien la gana.",
+  "version.own.hint": "Una mezcla tuya. Cambiala abajo, en Variantes y en Puntos de cada canto.",
+  "variant.flor.name": "Flor",
+  "variant.flor":
+    "Tres cartas del mismo palo valen 3 puntos y anulan el envido. Si el rival también tiene: el no quiero da 4, la contraflor vale 6 y la contraflor al resto, la falta envido más 3 por cada flor.",
+  "variant.falta.reglamento.name": "En malas, el partido",
+  "variant.falta.reglamento":
+    "Si nadie llegó a las buenas, quien la gana se lleva el partido. Después, vale lo que le falta al puntero.",
+  "variant.falta.puntero.name": "Lo que le falta al puntero",
+  "variant.falta.puntero":
+    "La falta envido vale siempre los puntos que le faltan para ganar al que va adelante.",
+  "variant.falta.partido.name": "Siempre el partido",
+  "variant.falta.partido": "Quien gana la falta envido gana el partido.",
+  "variant.flat.name": "El envido no suma",
+  "variant.flat":
+    "Vale el canto más alto: envido 2, real envido 3, envido envido 4, aunque se canten uno sobre otro.",
+  "variant.mazo.name": "Mazo sin jugar, 2 puntos",
+  "variant.mazo":
+    "Irse al mazo antes de tirar una carta, sin que se haya cantado nada, le da 2 puntos al rival en vez de 1.",
   "setup.whispersHint": "En tu turno, comenta lo que jugaría.",
   "setup.points": "Puntos de cada canto",
   "setup.pointsOwn": "Cambiados por vos",

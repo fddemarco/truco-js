@@ -234,7 +234,8 @@ The reglamento plays without flor, so this is the one modifier that adds a canto
 version for the party: with three cards of one suit you **must** say "flor" on your first turn (an
 automatic event in strict mode), which is worth 3 points and cancels the envido for the whole table
 this mano. Two flores on rival teams: the higher flor (the tanto of three cards + 20) scores 3, the
-mano wins ties. No contraflor in v1.
+mano wins ties. No contraflor in v1. A table that already plays with flor
+([truco-variants.md](truco-variants.md)) has its cantos, so this modifier isn't drawn there.
 
 **Mega flor**: when every player of a team holds a flor in the same mano, the team scores 6 instead
 of 3 and the table gets a jackpot animation. It can only happen with partners (in pica-pica a single
@@ -473,7 +474,7 @@ Still open, with the answer this plan assumes:
   registered with `@register`. The draft, reveals, grants, legal moves, the API's catalogue and
   views pick it up. Bots use a power only with a rule in `app/bots/party.py`.
 - **API**: `party` in `POST /api/games`, `GET /api/games/party/modifiers`, `GameView.party`, the
-  `usar_poder` action, the `modificador`, `usar_poder`, `flor`, `desafio`, `carta_trucha` and
+  `usar_poder` action, the `modificador`, `usar_poder`, `flor_fiesta`, `desafio`, `carta_trucha` and
   `carta_oculta` events, and `CardModel.effect` / `shown_as` (`docs/api.md`). Offline games run the
   same code in Pyodide.
 - **UI** (`frontend/src/lib/party/`, `components/party/`): a Modo Fiesta button on the setup screens (the room and Partida local)

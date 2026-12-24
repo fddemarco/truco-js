@@ -3,6 +3,7 @@
 import random
 from collections.abc import Callable
 
+from app.bots.flor import choose_flor
 from app.bots.party import choose_power, choose_reaction
 from app.bots.settings import BotSettings, CardOrder, Policy
 from app.truco.cards import Card
@@ -77,6 +78,8 @@ def choose_action(
     kinds = {a.kind for a in legal}
     if contest.party is not None and contest.party.reactions:
         return choose_reaction(contest, seat, rng, legal)  # Modo Fiesta: a choice stops the mano
+    if contest.flor_turn == seat:
+        return choose_flor(contest, seat, settings, rng, legal)
     if K.PODER in kinds:
         power = choose_power(contest, seat, settings, rng, legal)
         if power is not None:

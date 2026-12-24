@@ -81,6 +81,9 @@ def scoring(setup: ScoringSetup | None) -> Scoring:
         return Scoring.build(
             setup.target,
             [(c.chain, ChainPoints(c.quiero, c.no_quiero)) for c in setup.chains],
+            falta=setup.falta,
+            flor=setup.flor,
+            early_mazo=setup.early_mazo,
         )
     except ScoringError as e:
         raise SetupError(str(e)) from e

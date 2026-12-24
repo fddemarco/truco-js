@@ -74,8 +74,8 @@
           <span class="flex-1">{text(e)}</span>
           <span aria-hidden="true">{team === null ? "=" : "★"}</span>
         </li>
-      {:else if e.kind === "envido_resuelto"}
-        <!-- the envido: a gold card with the points won and everyone's envido -->
+      {:else if e.kind === "envido_resuelto" || e.kind === "flor_resuelta"}
+        <!-- the envido or the flor: a gold card with the points won and everyone's envido -->
         {@const won = (e.points?.[1] ?? 0) > (e.points?.[0] ?? 0) ? 1 : 0}
         <li
           class="entry gold flex flex-col gap-1 rounded-xl px-1.5 py-1 font-semibold text-amber-950"
@@ -84,8 +84,8 @@
           <span class="flex items-center gap-2">
             {@render who(e)}
             <span class="flex-1"
-              >Envido{#if e.number != null}<span class="ml-1.5 font-mono font-black"
-                  >{e.number}</span
+              >{e.kind === "flor_resuelta" ? "Flor" : "Envido"}{#if e.number != null}<span
+                  class="ml-1.5 font-mono font-black">{e.number}</span
                 >{:else}<span class="ml-1.5 text-xs">{view.team_names[won]}</span>{/if}</span
             >
             <span class="font-mono text-base font-black">+{e.points?.[won] ?? 0}</span>

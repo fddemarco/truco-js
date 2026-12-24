@@ -15,6 +15,10 @@ it instead of re-deriving it from `actions`.
 | `DECLARING` (interactive) | `declaration.current` | declarar N, son buenas (once someone declared) | `PLAYING` (envido scored, reclamos open) |
 | `FINISHED` | nobody, except reclamos | reclamar (interactive, until the next cut / duelo start) | — |
 
+At a table with flor (`Scoring.flor`, [truco-variants.md](truco-variants.md)), a flor owed or waiting for an
+answer is a gate over any of these phases, in both modes: `flor_turn` is the only seat that acts, with
+flor, contraflor, contraflor al resto, quiero or no quiero, and the phase goes on where it was afterwards.
+
 Cross-cutting: out-of-turn cantos lapse when a card is played (13.5); 30 points ends the
 contest at once (11.10); a team leaving entirely folds pending cantos (8.5).
 

@@ -87,6 +87,31 @@
             </span>
             <span class="text-2xl text-amber-100/75" aria-hidden="true">›</span>
           </button>
+        {:else if f.kind === "presets"}
+          <div class="py-4">
+            <p class="font-bold text-amber-50">{f.label}</p>
+            <div class="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label={f.label}>
+              {#each f.options as o (o.value)}
+                <label
+                  class="flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-sm font-bold transition has-focus-visible:outline-2 has-focus-visible:outline-amber-200 {o.value ===
+                  f.value
+                    ? 'border-amber-400 bg-amber-400 text-amber-950'
+                    : 'border-amber-100/15 bg-black/35 text-amber-100/80 hover:text-amber-50'}"
+                >
+                  <input
+                    class="sr-only"
+                    type="radio"
+                    name={f.id}
+                    value={o.value}
+                    checked={o.value === f.value}
+                    onchange={() => onChange(f.set(o.value))}
+                  />
+                  {o.label}
+                </label>
+              {/each}
+            </div>
+            {#if f.hint}<p class="mt-2 text-sm text-amber-100/75">{f.hint}</p>{/if}
+          </div>
         {:else}
           <div
             class="flex items-center justify-between gap-x-4 gap-y-2 py-4 {f.kind === 'choice'

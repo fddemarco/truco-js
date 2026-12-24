@@ -9,9 +9,12 @@ from app.games.schemas import (
     ActionModel,
     ActiveModifierView,
     CardModel,
+    ChainSetup,
     ChallengeView,
     DealtHandView,
     EnvidoView,
+    FlorResultView,
+    FlorTableView,
     FlorView,
     GameView,
     InPlayView,
@@ -24,6 +27,7 @@ from app.games.schemas import (
     ReactionView,
     ResultView,
     RevealView,
+    RulesView,
     SeatView,
     SenaSeenView,
     SenaView,
@@ -33,10 +37,12 @@ from app.games.schemas import (
 from app.games.stats import DealtHand, PlayerSummary, facts, summaries
 from app.truco.cards import Card, Suit
 from app.truco.config import RuleMode
+from app.truco.flor import FlorState
 from app.truco.hand import Action, Contest, PicaPicaHand
 from app.truco.party.base import REGISTRY, Modifier
 from app.truco.party.mano import ManoParty
 from app.truco.party.run import PartyRun
+from app.truco.scoring import Scoring
 from app.truco.table import across, number_of, seats_across, team_of
 
 if TYPE_CHECKING:
@@ -263,6 +269,7 @@ def build_view(game: "GameSession", me: int | None, look: int | None, now: int) 
         events=game.events[-MAX_EVENTS:],
         me=me,
     )
+    view.rules = rules_view(game.config.scoring)
     if contest is not None:
         fill_contest(view, contest, live_senas=hand is not None, now=now, me=me)
     if m.party is not None:
@@ -305,6 +312,36 @@ def build_view(game: "GameSession", me: int | None, look: int | None, now: int) 
     return view
 
 
+def rules_view(scoring: Scoring) -> RulesView:
+    return RulesView(
+        falta=scoring.falta,
+        flor=scoring.flor,
+        early_mazo=scoring.early_mazo,
+        own_points=[
+            ChainSetup(chain=list(chain), quiero=p.quiero, no_quiero=p.no_quiero)
+            for chain, p in scoring.chains.items()
+        ],
+    )
+
+
+def flor_view(flor: FlorState) -> FlorTableView:
+    return FlorTableView(
+        sung=list(flor.sung),
+        calls=[str(c) for c in flor.calls],
+        results=[
+            FlorResultView(
+                calls=[str(c) for c in r.calls],
+                accepted=r.accepted,
+                team=r.team,
+                points=r.points,
+                winner_seat=r.winner_seat,
+                value=r.value,
+            )
+            for r in flor.results
+        ],
+    )
+
+
 def steps_for(
     game: "GameSession", me: int | None, since: int | None
 ) -> tuple[list[StepView], GameView | None]:
@@ -334,6 +371,15 @@ def fill_contest(
         PendingView(family=p.family, chanter=p.chanter, in_turn=p.in_turn, irregular=p.irregular)
         for p in contest.pending
     ]
+    if contest.flor is not None:
+        view.flor = flor_view(contest.flor)
+        if contest.flor.chanter is not None:
+            # Last: the flor is answered before any other canto.
+            view.pending.append(
+                PendingView(
+                    family="flor", chanter=contest.flor.chanter, in_turn=True, irregular=False
+                )
+            )
     view.envido_calls = [str(c) for c in contest.envido_calls]
     view.truco_level = contest.truco_level
     view.truco_accepted = contest.truco_accepted
