@@ -1,6 +1,8 @@
 <script lang="ts" generics="V extends TableView, B extends Beat<V>">
   import type { Snippet } from "svelte";
   import { page } from "$app/state";
+  import CheerLayer from "$lib/cheers/CheerLayer.svelte";
+  import type { GameCheers } from "$lib/cheers/grade";
   import { t } from "$lib/i18n.svelte";
   import { profile } from "$lib/profile.svelte";
   import { off } from "$lib/view";
@@ -24,12 +26,15 @@
     gameName,
     table,
     seatNote,
+    cheers,
   }: {
     game: TableSession<V, B>;
     /** The game's name, as the invite to the table says it. */
     gameName: string;
     table: Snippet<[V]>;
     seatNote?: (seat: number) => string | null;
+    /** How great the game's moves are, if its rules can say: a rare one earns a word. */
+    cheers?: GameCheers<B>;
   } = $props();
 
   let joinName = $state(profile.name);
@@ -82,6 +87,10 @@
   >
     {game.error ?? t("game.offline")}
   </p>
+{/if}
+
+{#if cheers}
+  <CheerLayer {cheers} beat={game.beat} thinking={game.thinking} mySeats={game.mySeats} />
 {/if}
 
 <!-- The polls' round trip, at the very top: tells a slow network from a slow server. -->

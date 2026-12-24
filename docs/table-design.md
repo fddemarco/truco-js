@@ -332,6 +332,9 @@ the bottom right on a computer and along the bottom on a phone:
   animations must follow `--pace`.
 - Bots think 0.45–1.35 s before a move, and the table shows thinking dots meanwhile. Envido
   numbers come up 0.3 s apart (`ENVIDO_STAGGER_MS`), the best so far in gold.
+- After a great play a word bursts over the middle of the table (`lib/cheers/`): the only thing
+  allowed to cover it, because it is rare, over in about two seconds and takes no clicks. Each
+  game scores its moves and keeps it rare: about one play in ten at most.
 - Respect `prefers-reduced-motion`: animations shorten or stop, and nothing is lost.
 
 ## Screens and chrome

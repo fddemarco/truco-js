@@ -2,6 +2,7 @@
 
 - **`<game>/*.ogg`**: original instrumental pieces, written for this app. Their scores are in `frontend/scripts/music/scores/` and `pnpm music` plays them. Nothing in them is taken from a recording or from another piece.
 - **`menu-*`, `music-*`, `settings`, `card`, `shuffle`, `turn`**: the app's first sounds, added with its art (`assets/audio/`, `docs/art-prompts.md` Part 4).
+- **`cheers/*.ogg`**: the words said after a great play, recorded with `tools/cheers/voice.py`. The voice is `am_michael` of **Kokoro 82M** (v0.19), a text-to-speech model by hexgrad under the Apache 2.0 licence, run with sherpa-onnx (Apache 2.0). The fire under it is made by the script, from noise.
 
 The scores are played with the instruments of **MuseScore General (Lite) 0.2**, a bank of recorded instruments under the MIT licence, some of its samples in the public domain or CC0. The bank itself isn't part of the app, only music played with it. Its credits:
 

@@ -353,17 +353,23 @@ describe("Modo Fiesta (B7)", () => {
         size += moment?.kind === "join" ? 1 : moment?.kind === "leave" ? -1 : 0;
         for (const { a, b } of swaps) expect(a >= 0 && a < b && b < size).toBe(true);
       }
+      // The closest two cups get and the most one moves in a frame: checked once a round, since
+      // an `expect` for every pair of cups in every frame takes seconds.
+      let closest = Infinity;
+      let furthest = 0;
       carryAll(round, game.options.cups, (at) => {
         const sorted = at.map((c) => ({ ...c }));
         at.forEach((c, i) => {
           for (const d of at.slice(i + 1))
-            expect(Math.hypot(c.x - d.x, c.z - d.z)).toBeGreaterThan(CUP_WIDTH);
+            closest = Math.min(closest, Math.hypot(c.x - d.x, c.z - d.z));
           // Between surprises only: they put the row in order again.
           if (before?.length === at.length && before.some((s, j) => j === i && s.z !== 0))
-            expect(Math.hypot(c.x - before[i].x, c.z - before[i].z)).toBeLessThan(GAP / 2);
+            furthest = Math.max(furthest, Math.hypot(c.x - before[i].x, c.z - before[i].z));
         });
         before = sorted;
       });
+      expect(closest).toBeGreaterThan(CUP_WIDTH);
+      expect(furthest).toBeLessThan(GAP / 2);
     }
   });
 

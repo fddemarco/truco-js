@@ -3,6 +3,7 @@
   import { goto } from "$app/navigation";
   import { preloadAvatars } from "$lib/avatar/preload";
   import { preloadDeck } from "$lib/cardPreload";
+  import cheers from "./cheers";
   import TableShell from "$lib/table/TableShell.svelte";
   import type { TableView } from "$lib/table/types";
   import PokerTable from "./PokerTable.svelte";
@@ -25,7 +26,7 @@
   });
 </script>
 
-<TableShell {game} gameName={POKER.name}>
+<TableShell {game} {cheers} gameName={POKER.name}>
   {#snippet table(view)}
     <PokerTable
       {view}

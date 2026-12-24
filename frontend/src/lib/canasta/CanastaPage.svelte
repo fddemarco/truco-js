@@ -4,6 +4,7 @@
   import { play } from "$lib/audio.svelte";
   import { preloadAvatars } from "$lib/avatar/preload";
   import { preloadDeck } from "$lib/cardPreload";
+  import cheers from "./cheers";
   import TableShell from "$lib/table/TableShell.svelte";
   import type { TableView } from "$lib/table/types";
   import CanastaTable from "./CanastaTable.svelte";
@@ -30,7 +31,7 @@
   });
 </script>
 
-<TableShell {game} gameName={CANASTA.name}>
+<TableShell {game} {cheers} gameName={CANASTA.name}>
   {#snippet table(view)}
     <CanastaTable
       {view}

@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { goto } from "$app/navigation";
   import { preloadAvatars } from "$lib/avatar/preload";
+  import cheers from "./cheers";
   import TableShell from "$lib/table/TableShell.svelte";
   import type { TableView } from "$lib/table/types";
   import GeneralaTable from "./GeneralaTable.svelte";
@@ -22,7 +23,7 @@
   });
 </script>
 
-<TableShell {game} gameName="Generala">
+<TableShell {game} {cheers} gameName="Generala">
   {#snippet table(view)}
     <GeneralaTable
       {view}

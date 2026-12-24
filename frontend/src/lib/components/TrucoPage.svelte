@@ -9,6 +9,7 @@
   import ChampionHint from "$lib/components/tutorial/ChampionHint.svelte";
   import ChampionWhisper from "$lib/components/tutorial/ChampionWhisper.svelte";
   import { CHAMPION } from "$lib/bots/roster";
+  import cheers from "$lib/truco/cheers";
   import TableShell from "$lib/table/TableShell.svelte";
   import { loadAssisted } from "$lib/table/storage";
   import type { TableView } from "$lib/table/types";
@@ -50,7 +51,7 @@
     game.view ? game.view.team_names[game.view.seats[seat].team] : null;
 </script>
 
-<TableShell {game} gameName="truco" seatNote={teamOf}>
+<TableShell {game} {cheers} gameName="truco" seatNote={teamOf}>
   {#snippet table(view)}
     <GameTable
       view={game.display ?? view}
