@@ -4,6 +4,7 @@
   import { CAMERA_WHEN, type CameraWhen } from "$lib/inputs";
   import { HARD_SENAS, profile, updateProfile, type HardSena } from "$lib/profile.svelte";
   import { ALTERNATIVES, type Alternative } from "$lib/senas/gestures";
+  import Switch from "./Switch.svelte";
 
   /**
    * Voice cantos and camera señas: both opt-in and off by default. Opting into the camera only
@@ -19,42 +20,26 @@
   }
 </script>
 
-<div class="max-w-xl space-y-5 text-sm">
-  <p class="note" data-testid="inputs-privacy">
-    {t("inputs.privacy")}
-  </p>
-
+<div class="space-y-5 text-sm">
   <section class="space-y-2">
-    <label class="flex items-start gap-2">
-      <input
-        type="checkbox"
-        class="mt-0.5"
-        checked={profile.voice}
-        onchange={(e) => updateProfile({ voice: e.currentTarget.checked })}
-      />
-      <span>
-        <span class="block font-semibold">{t("inputs.voice")}</span>
-        <span class="block text-xs text-slate-600">{t("inputs.voiceHint")}</span>
-      </span>
-    </label>
+    <Switch
+      checked={profile.voice}
+      label={t("inputs.voice")}
+      hint={t("inputs.voiceHint")}
+      onchange={(voice) => updateProfile({ voice })}
+    />
   </section>
 
   <section class="space-y-3">
-    <label class="flex items-start gap-2">
-      <input
-        type="checkbox"
-        class="mt-0.5"
-        checked={profile.camera}
-        onchange={(e) => updateProfile({ camera: e.currentTarget.checked })}
-      />
-      <span>
-        <span class="block font-semibold">{t("inputs.camera")}</span>
-        <span class="block text-xs text-slate-600">{t("inputs.cameraHint")}</span>
-      </span>
-    </label>
+    <Switch
+      checked={profile.camera}
+      label={t("inputs.camera")}
+      hint={t("inputs.cameraHint")}
+      onchange={(camera) => updateProfile({ camera })}
+    />
 
     {#if profile.camera}
-      <fieldset class="space-y-1 pl-6">
+      <fieldset class="space-y-1 sm:pl-4">
         <legend class="font-semibold">{t("inputs.cameraWhen")}</legend>
         {#each CAMERA_WHEN as when (when)}
           <label class="flex items-center gap-2">
@@ -69,7 +54,7 @@
         {/each}
       </fieldset>
 
-      <div class="space-y-2 pl-6">
+      <div class="space-y-2 sm:pl-4">
         <p class="text-xs text-slate-600">{t("inputs.gestureHint")}</p>
         {#each HARD_SENAS as sena (sena)}
           <label class="block">
@@ -93,4 +78,8 @@
       </div>
     {/if}
   </section>
+
+  <p class="note text-xs" data-testid="inputs-privacy">
+    {t("inputs.privacy")}
+  </p>
 </div>

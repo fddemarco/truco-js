@@ -20,7 +20,7 @@
 </script>
 
 <div class="space-y-4">
-  <div class="grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label={t("settings.cards")}>
+  <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label={t("settings.cards")}>
     {#each presets as size (size)}
       {@const on = chosen === size}
       <button

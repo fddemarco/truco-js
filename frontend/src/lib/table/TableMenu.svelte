@@ -1,12 +1,12 @@
 <script lang="ts">
   import Icon from "$lib/components/Icon.svelte";
-  import LanguageSettings from "$lib/components/LanguageSettings.svelte";
-  import LookSettings from "$lib/components/LookSettings.svelte";
-  import SoundSettings from "$lib/components/SoundSettings.svelte";
+  import PanelDialog from "$lib/components/PanelDialog.svelte";
   import type { Guide } from "$lib/guide/guide";
   import GuideView from "$lib/guide/GuideView.svelte";
   import type { IconName } from "$lib/icons";
   import { t } from "$lib/i18n.svelte";
+  import { gameAt } from "$lib/look/look.svelte";
+  import SettingsDialog from "$lib/settings/SettingsDialog.svelte";
   import { downloadReport } from "./debugReport";
   import { tableExit } from "./exit";
 
@@ -50,16 +50,8 @@
     else panel = id;
   }
 
-  /** Draws a panel in the page's body: inside the table's bar, its other controls would cover it. */
-  function overTheTable(node: HTMLElement) {
-    document.body.append(node);
-    return () => node.remove();
-  }
-
   function onkeydown(e: KeyboardEvent) {
-    if (e.key !== "Escape") return;
-    if (panel) panel = null;
-    else open = false;
+    if (e.key === "Escape") open = false;
   }
 </script>
 
@@ -113,51 +105,12 @@
   {/if}
 </div>
 
-{#if panel}
-  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-  <div
-    {@attach overTheTable}
-    class="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-2 text-amber-50 sm:p-4"
-    role="dialog"
-    aria-modal="true"
-    aria-label={panel === "rules" ? t("settings.howto") : t("nav.settings")}
-    tabindex="-1"
-    onclick={(e) => e.target === e.currentTarget && (panel = null)}
-  >
-    <div
-      class="theme-table table-panel flex max-h-[90dvh] w-full max-w-3xl min-w-0 flex-col rounded-2xl"
-    >
-      <div class="flex items-center gap-2 border-b border-amber-100/15 py-2 pl-4">
-        <h2 class="min-w-0 flex-1 text-lg font-black text-amber-200">
-          {panel === "rules" ? t("settings.howto") : t("nav.settings")}
-        </h2>
-        <button
-          type="button"
-          class="mr-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-2xl leading-none text-amber-100/60 hover:text-amber-50"
-          aria-label={t("help.close")}
-          onclick={() => (panel = null)}>×</button
-        >
-      </div>
-      <div class="min-h-0 overflow-y-auto p-4">
-        {#if panel === "rules"}
-          <GuideView {guide} {rules} prose="prose-invert prose-sm" />
-        {:else}
-          <div class="space-y-6">
-            <section class="space-y-2">
-              <h3 class="font-bold text-amber-100">{t("settings.look")}</h3>
-              <LookSettings />
-            </section>
-            <section class="space-y-2">
-              <h3 class="font-bold text-amber-100">{t("settings.sound")}</h3>
-              <SoundSettings />
-            </section>
-            <section class="space-y-2">
-              <h3 class="font-bold text-amber-100">{t("settings.language")}</h3>
-              <LanguageSettings />
-            </section>
-          </div>
-        {/if}
-      </div>
+{#if panel === "rules"}
+  <PanelDialog title={t("settings.howto")} onClose={() => (panel = null)}>
+    <div class="min-h-0 overflow-y-auto p-4">
+      <GuideView {guide} {rules} prose="prose-invert prose-sm" />
     </div>
-  </div>
+  </PanelDialog>
+{:else if panel === "settings"}
+  <SettingsDialog game={gameAt(home)} onClose={() => (panel = null)} />
 {/if}

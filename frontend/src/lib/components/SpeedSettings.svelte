@@ -4,10 +4,11 @@
   import { profile, updateProfile } from "$lib/profile.svelte";
 
   /**
-   * How fast the table plays out, in three named sections with a slider each, independent of
-   * one another: the animations' speed, how long a canto stays on screen, and the least time a
-   * seña does (see $lib/animation). The same panel in Ajustes and over the table.
+   * How fast the table plays out, a named slider for each speed in `of`, independent of one
+   * another: the animations' speed, how long a canto stays on screen, and the least time a
+   * seña does (see $lib/animation). Cantos and señas are truco's: the settings have them apart.
    */
+  let { of }: { of: (keyof Timing)[] } = $props();
   const SECTIONS: { key: keyof Timing; name: string }[] = [
     { key: "animations", name: "animations" },
     { key: "cantoMs", name: "cantos" },
@@ -15,16 +16,13 @@
   ];
   const uid = $props.id();
   const label = (key: keyof Timing, value: number) => timingLabel(key, value, i18n.locale);
-  const isDefault = $derived(
-    SECTIONS.every(({ key }) => profile.timing[key] === DEFAULT_TIMING[key]),
-  );
   function set(key: keyof Timing, value: number) {
     updateProfile({ timing: { ...profile.timing, [key]: value } });
   }
 </script>
 
 <div class="flex flex-col gap-3">
-  {#each SECTIONS as { key, name } (key)}
+  {#each SECTIONS.filter((s) => of.includes(s.key)) as { key, name } (key)}
     {@const range = TIMING_RANGES[key]}
     {@const value = profile.timing[key]}
     {@const id = `${uid}-${name}`}
@@ -63,15 +61,5 @@
       </div>
     </section>
   {/each}
-  <div class="flex flex-wrap items-center justify-between gap-2">
-    <p class="min-w-0 flex-1 basis-60 text-xs text-slate-500">{t("speed.note")}</p>
-    <button
-      type="button"
-      class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold hover:border-slate-400 disabled:opacity-50"
-      disabled={isDefault}
-      onclick={() => updateProfile({ timing: { ...DEFAULT_TIMING } })}
-    >
-      {t("speed.reset")}
-    </button>
-  </div>
+  {#if of.includes("animations")}<p class="text-xs text-slate-500">{t("speed.note")}</p>{/if}
 </div>
