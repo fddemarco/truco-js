@@ -65,7 +65,6 @@ export interface Section {
 }
 
 export interface Song {
-  title: string;
   /** Quarter notes a minute, and in a bar (3 for 6/8). */
   tempo: number;
   bar: number;

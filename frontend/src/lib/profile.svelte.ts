@@ -64,11 +64,23 @@ export interface Profile {
    * ("Grande", the default), down to 0.5 in steps of 0.05 ($lib/playedCards).
    */
   cardScale: number;
-  /** How the card games look: wood and felt, or arcade ($lib/look). */
+  /** How the games look: wood and felt, a theme, or the card games' arcade ($lib/look). */
   look: Look;
+  /** Which songs play, and how ($lib/songs, $lib/audio). */
+  playlist: PlaylistPrefs;
 }
 
-export const LOOKS = ["classic", "arcade"] as const;
+export interface PlaylistPrefs {
+  /** The playlist chosen for the whole app ($lib/songs); null: each game plays its own. */
+  pick: string | null;
+  /** The files of the songs turned off: what isn't here is on, new songs too. */
+  off: string[];
+  shuffle: boolean;
+  /** The song that is playing starts again when it ends. */
+  repeat: boolean;
+}
+
+export const LOOKS = ["classic", "bodegon", "cancha", "pizarra", "neon", "arcade"] as const;
 export type Look = (typeof LOOKS)[number];
 
 /** The señas the camera reads badly with their official face: each may take an alternative. */
@@ -96,6 +108,7 @@ export const DEFAULT_PROFILE: Profile = {
   whispers: false,
   cardScale: CARD_SIZES.big,
   look: "classic",
+  playlist: { pick: null, off: [], shuffle: false, repeat: false },
 };
 
 const clamp = (n: unknown, fallback: number) =>
@@ -134,6 +147,18 @@ export function parseProfile(raw: string | null): Profile {
     look: (LOOKS as readonly unknown[]).includes(data.look)
       ? (data.look as Look)
       : DEFAULT_PROFILE.look,
+    playlist: parsePlaylist(data.playlist),
+  };
+}
+
+function parsePlaylist(raw: unknown): PlaylistPrefs {
+  const data = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const off = Array.isArray(data.off) ? data.off : [];
+  return {
+    pick: typeof data.pick === "string" && data.pick.length <= 40 ? data.pick : null,
+    off: [...new Set(off.filter((f): f is string => typeof f === "string" && f.length <= 80))],
+    shuffle: data.shuffle === true,
+    repeat: data.repeat === true,
   };
 }
 

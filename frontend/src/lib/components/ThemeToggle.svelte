@@ -5,7 +5,7 @@
 
   // Day or night in one tap, in the homes' corner and the bar of every other page. It shows
   // what it switches to. Going back to the device's own is in the settings (ThemeSettings).
-  // The arcade look is the same day and night, and hides it (lib/look/arcade.css).
+  // Every look but the classic one is the same day and night, and hides it (lib/look/).
   let {
     class:
       cls = "flex h-10 w-10 items-center justify-center rounded-full bg-slate-950/45 text-white backdrop-blur hover:bg-slate-950/65",

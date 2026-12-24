@@ -236,7 +236,11 @@
     --text-sm: calc(var(--u) * 0.875);
     --text-lg: calc(var(--u) * 1.125);
     --text-2xl: calc(var(--u) * 1.5);
-    background: linear-gradient(160deg, rgb(74 44 23 / 0.62), rgb(30 17 8 / 0.55));
+    background: linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--table-glass) 62%, transparent),
+      color-mix(in srgb, var(--table-well) 55%, transparent)
+    );
     border: 1px solid rgb(234 179 8 / 0.3);
     box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
     backdrop-filter: blur(3px);

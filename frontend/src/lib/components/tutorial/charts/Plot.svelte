@@ -192,11 +192,11 @@
 <style>
   text {
     font-size: 11px;
-    fill: rgb(254 243 199 / 0.75);
+    fill: color-mix(in srgb, var(--table-ink) 75%, transparent);
     pointer-events: none;
   }
   .axis {
-    fill: rgb(254 243 199 / 0.9);
+    fill: color-mix(in srgb, var(--table-ink) 90%, transparent);
   }
   .rule-name,
   .region-name {
@@ -215,15 +215,15 @@
     fill: #451a03;
   }
   .grid-line {
-    stroke: rgb(254 243 199 / 0.14);
+    stroke: color-mix(in srgb, var(--table-ink) 14%, transparent);
   }
   .rule {
-    stroke: rgb(254 243 199 / 0.85);
+    stroke: color-mix(in srgb, var(--table-ink) 85%, transparent);
     stroke-width: 1.5;
     stroke-dasharray: 6 4;
   }
   .here {
-    stroke: rgb(254 243 199 / 0.6);
+    stroke: color-mix(in srgb, var(--table-ink) 60%, transparent);
   }
   .dot {
     stroke: #1c1109;

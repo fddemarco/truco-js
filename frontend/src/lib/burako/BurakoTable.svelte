@@ -524,7 +524,7 @@
     transform: translateX(-50%);
     border-radius: 9999px;
     padding: 0 0.45rem;
-    background: rgb(20 12 6 / 0.85);
+    background: var(--table-plate);
     font-size: 0.7rem;
     font-weight: 700;
     line-height: 1.5;

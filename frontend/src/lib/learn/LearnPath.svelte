@@ -36,7 +36,7 @@
     <PlayingCard number={level.card.number} suit={level.card.suit} class={size} />
   {:else}
     <span
-      class="flex aspect-square items-center justify-center rounded-2xl border border-amber-100/25 bg-[#2a1a0e] text-2xl font-black text-amber-100 {size}"
+      class="flex aspect-square items-center justify-center rounded-2xl border border-amber-100/25 bg-[var(--panel-dark)] text-2xl font-black text-amber-100 {size}"
       aria-hidden="true">{number(level)}</span
     >
   {/if}
@@ -125,7 +125,7 @@
     top: 3rem;
     left: 0;
     right: 0;
-    border-top: 3px dotted rgb(253 230 138 / 0.45);
+    border-top: 3px dotted color-mix(in srgb, var(--table-line) 45%, transparent);
   }
   .path.tile {
     top: 2rem;

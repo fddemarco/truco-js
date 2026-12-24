@@ -12,7 +12,6 @@ const candombe = (rest: Drums["steps"] = {}) =>
   });
 
 const cubilete: Song = {
-  title: "Cubilete",
   tempo: 108,
   bar: 4,
   loose: true,
@@ -54,7 +53,6 @@ const cubilete: Song = {
 }
 
 const generalaServida: Song = {
-  title: "Generala servida",
   tempo: 120,
   bar: 4,
   band: {
@@ -129,7 +127,6 @@ const generalaServida: Song = {
 }
 
 const tercerTiro: Song = {
-  title: "Tercer tiro",
   tempo: 92,
   bar: 4,
   loose: true,

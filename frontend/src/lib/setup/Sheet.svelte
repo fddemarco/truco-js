@@ -45,7 +45,7 @@
   onclick={(e) => e.target === e.currentTarget && onClose()}
 >
   <div
-    class="flex max-h-[88dvh] w-full flex-col rounded-t-3xl border border-amber-300/40 bg-[var(--panel-solid,#3a2413)] shadow-2xl sm:rounded-3xl {wide
+    class="flex max-h-[88dvh] w-full flex-col rounded-t-3xl border border-amber-300/40 bg-[var(--panel-solid)] shadow-2xl sm:rounded-3xl {wide
       ? 'sm:max-w-3xl'
       : 'sm:max-w-md'} {onBack ? '' : 'rise'}"
   >

@@ -98,7 +98,7 @@
   }
   .lot {
     aspect-ratio: 2 / 3;
-    border: 2px dashed rgb(253 230 138 / 0.35);
+    border: 2px dashed color-mix(in srgb, var(--table-line) 35%, transparent);
   }
   .empty .roof {
     opacity: 0.35;

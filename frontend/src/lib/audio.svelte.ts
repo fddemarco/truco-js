@@ -3,36 +3,36 @@
  * a missing file just stays silent. Browsers only allow sound after the user interacts, so the
  * music tries to start on load and again on each click or key press until it plays.
  *
- * Every game has its own songs, in `lib/<game>/music.ts`, heard in its whole section (home,
- * setup, lessons, rules and table), so that nothing changes or downloads as a table opens. The
- * hub and the settings have theirs. One song is fetched at a time, when its turn comes, and
- * none while the music is off (docs/ui-decisions/2026-12-23-each-game-has-its-music.md).
+ * Songs play by playlist, one per style of music ($lib/songs). Each game has the one that suits
+ * it, heard in its whole section (home, setup, lessons, rules and table), so that nothing changes
+ * or downloads as a table opens; the hub and the settings have theirs. The player may choose one
+ * for the whole app instead, or every song, and turn songs off (PlaylistSettings). One song is
+ * fetched at a time, when its turn comes, and none while the music is off
+ * (docs/ui-decisions/2026-12-24-the-playlist-is-a-jukebox.md).
  */
+import { untrack } from "svelte";
 import { gameAt } from "$lib/look/look.svelte";
-import { profile } from "$lib/profile.svelte";
+import { DEFAULT_PROFILE, profile, updateProfile } from "$lib/profile.svelte";
+import {
+  ALL,
+  isOn,
+  isPlaylist,
+  playlistOf,
+  PLAYLISTS,
+  turnSongs,
+  type PlaylistId,
+  type Song,
+} from "$lib/songs";
 
 export type Sfx = "card" | "shuffle" | "turn";
 
-/** Each game's songs, by its id: the files that hold them register themselves. */
-export const GAME_MUSIC: Readonly<Record<string, readonly string[]>> = Object.fromEntries(
-  Object.entries(
-    import.meta.glob<readonly string[]>("./*/music.ts", { eager: true, import: "default" }),
-  ).map(([path, songs]) => [path.split("/")[1], songs]),
-);
-const PLAYLISTS: Readonly<Record<string, readonly string[]>> = {
-  ...GAME_MUSIC,
-  menu: ["/audio/menu-1.ogg", "/audio/menu-2.ogg", "/audio/menu-3.ogg"],
-  settings: ["/audio/settings.ogg"],
-};
-
 /**
- * The music for a page: its game's, the settings' or the menus'. Null at a table that hasn't
- * said its game yet: whatever is playing goes on.
+ * Whose music a page has: its game's id, or "menu". Null at a table that hasn't said its game
+ * yet: whatever is playing goes on.
  */
 export function playlistFor(path: string): string | null {
-  if (path.startsWith("/settings")) return "settings";
   const game = gameAt(path);
-  if (game && PLAYLISTS[game]) return game;
+  if (game && playlistOf(game)) return game;
   return path.startsWith("/play/") ? null : "menu";
 }
 const src = (name: Sfx) => `/audio/${name}.ogg`;
@@ -64,42 +64,143 @@ export function playFile(file: string): void {
   }
 }
 
+/** What sounds now, for the playlist's bar. `song` is null when nothing is left on. */
+class NowPlaying {
+  song = $state.raw<Song | null>(null);
+  playing = $state(false);
+}
+export const nowPlaying = new NowPlaying();
+
 let music: HTMLAudioElement | null = null;
-let playlist: string | null = null;
+/** The page's playlist, or the player's choice. */
+let playlist: PlaylistId | null = null;
+/** Whether it is the player's choice. */
+let chosen = false;
+/** The game of the page, whose own songs open its playlist. */
+let game: string | null = null;
 /** The song each playlist is at: coming back to one goes on with its next. */
-const turn = new Map<string, number>();
+const last = new Map<PlaylistId, Song>();
+/** Songs already heard in this round of a shuffle, and the ones to go back to. */
+const heard = new Set<Song>();
+let before: Song[] = [];
+/** A song chosen by hand, from outside the playlist. */
+let picked = false;
+/** Paused by hand: nothing starts it again but the player, or a page with other music. */
+let held = false;
+/** How many lists of songs are on screen: while one is, a picked song leads to more of its style. */
+let browsing = 0;
 /** Songs in a row that couldn't be played (offline, a missing file). */
 let failed = 0;
 
-const songs = () => (playlist ? PLAYLISTS[playlist] : []);
+const remember = () => {
+  if (nowPlaying.song) before = [...before.slice(-49), nowPlaying.song];
+};
+
 const audible = () => volume(profile.musicVolume) > 0;
+const songsOf = (name: PlaylistId | null) => (name ? PLAYLISTS[name].filter(isOn) : []);
+const any = (songs: readonly Song[]) => songs[Math.floor(Math.random() * songs.length)] ?? null;
 
-/** Move a playlist to its next song; the first time, to any of them. */
-function advance(name: string) {
-  const { length } = PLAYLISTS[name];
-  const at = turn.get(name);
-  turn.set(name, at === undefined ? Math.floor(Math.random() * length) : (at + 1) % length);
+/** The song after `from` (or before it) that is on; from nowhere, any that the game brought. */
+function follow(name: PlaylistId, from: Song | null | undefined, by: 1 | -1): Song | null {
+  const on = songsOf(name);
+  if (profile.playlist.shuffle) {
+    if (by < 0) return before.pop() ?? any(on);
+    let fresh = on.filter((s) => !heard.has(s));
+    if (!fresh.length) {
+      on.forEach((s) => heard.delete(s));
+      fresh = on.length > 1 ? on.filter((s) => s !== from) : on;
+    }
+    return any(fresh);
+  }
+  const all = PLAYLISTS[name];
+  const at = from ? all.indexOf(from) : -1;
+  if (at < 0) return any(on.filter((s) => s.game === game)) ?? any(on);
+  for (let i = 1; i <= all.length; i++) {
+    const song = all[(at + by * i + all.length) % all.length];
+    if (isOn(song)) return song;
+  }
+  return null;
 }
 
-function load() {
-  if (!music || !playlist) return;
-  music.src = songs()[turn.get(playlist) ?? 0];
-  if (audible()) music.play().catch(() => {});
+function load(song: Song | null) {
+  if (song) heard.add(song);
+  nowPlaying.song = song;
+  if (!music) return; // before the music starts there is nothing to load: startMusic does it
+  if (!song) return music.pause();
+  music.src = song.file;
+  if (audible() && !held) music.play().catch(() => {});
 }
 
-function nextSong() {
+/** Move the playlist to its next song. */
+function advance(by: 1 | -1 = 1) {
   if (!playlist) return;
-  advance(playlist);
-  load();
+  picked = false;
+  const song = follow(playlist, last.get(playlist), by);
+  if (song) last.set(playlist, song);
+  load(song);
 }
 
-/** Switch to a page's music; the same playlist keeps playing where it was. */
-export function setPlaylist(next: string | null): void {
-  if (!next || next === playlist) return;
-  playlist = next;
-  failed = 0;
-  advance(next);
-  load(); // before the music starts there is nothing to load: startMusic picks it up
+/** The playlist the next song comes from: a picked song's style, while the list is on screen. */
+const source = () => (picked && browsing && nowPlaying.song ? nowPlaying.song.category : playlist);
+
+function goOn(by: 1 | -1 = 1) {
+  const style = source();
+  if (style && style !== playlist && songsOf(style).length)
+    load(follow(style, nowPlaying.song, by));
+  else advance(by);
+}
+
+function start(): HTMLAudioElement {
+  if (music) return music;
+  const audio = new Audio();
+  audio.preload = "none"; // nothing is fetched until it plays
+  audio.volume = volume(profile.musicVolume);
+  audio.addEventListener("ended", () => {
+    if (profile.playlist.repeat) return void audio.play().catch(() => {});
+    remember();
+    goOn();
+  });
+  audio.addEventListener("playing", () => {
+    failed = 0;
+    nowPlaying.playing = true;
+  });
+  audio.addEventListener("pause", () => (nowPlaying.playing = false));
+  audio.addEventListener("error", () => {
+    nowPlaying.playing = false;
+    if (++failed < songsOf(source()).length) goOn();
+  });
+  if (nowPlaying.song) audio.src = nowPlaying.song.file;
+  return (music = audio);
+}
+
+/**
+ * Switch to a page's music (`playlistFor`); the same playlist keeps playing where it was, from
+ * game to game too. With one chosen by the player, pages change nothing. Call it inside an
+ * $effect: it follows that choice.
+ */
+export function setPlaylist(page: string | null): void {
+  const { pick } = profile.playlist;
+  untrack(() => {
+    if (page) game = page === "menu" ? null : page;
+    const next = isPlaylist(pick) ? pick : page && playlistOf(game);
+    const undone = chosen && !pick;
+    chosen = !!pick;
+    if (!next || next === playlist) return;
+    const { song } = nowPlaying;
+    playlist = next;
+    failed = 0;
+    if (undone && browsing && song) {
+      picked = true; // the choice was undone on the playlists' screen: let the song finish
+      return;
+    }
+    if (song && isOn(song) && PLAYLISTS[next].includes(song)) {
+      picked = false;
+      last.set(next, song); // it goes on from what sounds
+      return;
+    }
+    held = false;
+    advance();
+  });
 }
 
 /**
@@ -108,20 +209,9 @@ export function setPlaylist(next: string | null): void {
  * gesture until it resolves true.
  */
 export async function startMusic(): Promise<boolean> {
-  if (typeof Audio === "undefined" || !playlist || !audible()) return false;
-  if (!music) {
-    music = new Audio();
-    music.preload = "none"; // nothing is fetched until it plays
-    music.volume = volume(profile.musicVolume);
-    music.addEventListener("ended", nextSong);
-    music.addEventListener("playing", () => (failed = 0));
-    music.addEventListener("error", () => {
-      if (++failed < songs().length) nextSong();
-    });
-    music.src = songs()[turn.get(playlist) ?? 0];
-  }
+  if (typeof Audio === "undefined" || !nowPlaying.song || !audible() || held) return false;
   try {
-    await music.play();
+    await start().play();
     return true;
   } catch {
     return false; // not allowed yet, or no file: the next gesture tries again
@@ -137,5 +227,87 @@ export function syncMusicVolume(): void {
   if (!music) return;
   music.volume = v;
   if (!v) music.pause();
-  else if (music.paused) music.play().catch(() => {});
+  else if (music.paused && !held && untrack(() => nowPlaying.song)) music.play().catch(() => {});
+}
+
+// ---- The playlist's own controls (PlaylistSettings) ----
+
+/** Say that a playlist is on screen; what it returns says that it is gone. */
+export function browseSongs(): () => void {
+  browsing++;
+  return () => void browsing--;
+}
+
+/** Pressing play means wanting to hear it: the sound comes back if it was off. */
+function wake() {
+  held = false;
+  failed = 0;
+  if (!audible())
+    updateProfile({
+      muted: false,
+      musicVolume: profile.musicVolume || DEFAULT_PROFILE.musicVolume,
+    });
+  if (typeof Audio === "undefined") return;
+  start().volume = volume(profile.musicVolume);
+}
+
+/** Play this song now, on or off. */
+export function playSong(song: Song): void {
+  wake();
+  remember();
+  picked = !playlist || !PLAYLISTS[playlist].includes(song);
+  if (playlist && !picked) last.set(playlist, song);
+  load(song);
+}
+
+/** Play this playlist in the whole app. A song of it that already sounds goes on. */
+export function playPlaylist(id: PlaylistId): void {
+  const { song } = nowPlaying;
+  updateProfile({ playlist: { ...profile.playlist, pick: id } });
+  wake();
+  playlist = id;
+  chosen = true;
+  picked = false;
+  if (song && PLAYLISTS[id].includes(song)) {
+    last.set(id, song);
+    music?.play().catch(() => {});
+    return;
+  }
+  remember();
+  advance();
+}
+
+/** Any song of the app after another. Pressed again, it goes to another one. */
+export function playAtRandom(): void {
+  remember();
+  updateProfile({ playlist: { ...profile.playlist, pick: ALL, shuffle: true } });
+  wake();
+  playlist = ALL;
+  chosen = true;
+  advance();
+}
+
+export function togglePlaying(): void {
+  if (nowPlaying.playing) {
+    held = true;
+    music?.pause();
+    return;
+  }
+  wake();
+  if (!nowPlaying.song) advance();
+  else music?.play().catch(() => {});
+}
+
+/** The next song, or the one before. */
+export function skipSong(by: 1 | -1): void {
+  wake();
+  if (by > 0) remember();
+  goOn(by);
+}
+
+/** Turn songs on or off: one turned off stops sounding, and the first one on starts. */
+export function chooseSongs(songs: readonly Song[], on: boolean): void {
+  turnSongs(songs, on);
+  const { song } = nowPlaying;
+  if (song ? !on && songs.includes(song) : songsOf(playlist).length > 0) goOn();
 }

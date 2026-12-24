@@ -253,10 +253,7 @@
     inset: 0;
   }
   .board.flat {
-    background:
-      linear-gradient(rgb(18 9 3 / 0.5), rgb(18 9 3 / 0.5)),
-      url("/ui/wood-grain.webp") center / 34rem,
-      #2a1d14;
+    background: var(--table-floor);
   }
   .vignette {
     pointer-events: none;
@@ -320,7 +317,7 @@
     min-height: 1.4rem;
     padding: 0.3rem 1rem;
     border-radius: 999px;
-    background: rgb(16 8 4 / 0.8);
+    background: var(--table-plate);
     text-align: center;
     font-size: 0.95rem;
     font-weight: 600;
@@ -340,13 +337,13 @@
     justify-content: center;
     gap: 0.1rem;
     border-radius: 0.9rem;
-    border: 1px solid rgb(253 230 138 / 0.22);
-    background: rgb(42 24 11 / 0.92);
+    border: 1px solid color-mix(in srgb, var(--table-line) 22%, transparent);
+    background: var(--table-tool);
     font-size: 0.75rem;
     font-weight: 700;
   }
   .tool:hover:not(:disabled) {
-    background: rgb(84 50 24 / 0.95);
+    background: var(--table-tool-lit);
   }
   .tool.main {
     border-color: #b57a12;
@@ -376,7 +373,7 @@
     width: max-content;
     max-width: 94%;
     padding: 0.35rem 0.9rem 0.35rem 0.4rem;
-    border: 1px solid rgb(253 230 138 / 0.35);
+    border: 1px solid color-mix(in srgb, var(--table-line) 35%, transparent);
     border-radius: 999px;
     background: rgb(28 14 6 / 0.88);
     transform: translateX(-50%);
@@ -402,7 +399,7 @@
     animation: said 0.25s ease-out;
   }
   .said small {
-    color: rgb(254 243 199 / 0.85);
+    color: color-mix(in srgb, var(--table-ink) 85%, transparent);
     font-size: 0.8rem;
   }
   @keyframes said {

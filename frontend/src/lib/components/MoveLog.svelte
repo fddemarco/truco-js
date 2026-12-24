@@ -180,7 +180,11 @@
 
 <style>
   .log {
-    background: linear-gradient(160deg, rgb(74 44 23 / 0.8), rgb(30 17 8 / 0.78));
+    background: linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--table-glass) 80%, transparent),
+      color-mix(in srgb, var(--table-well) 78%, transparent)
+    );
     border: 1px solid rgb(234 179 8 / 0.3);
     box-shadow: 0 10px 30px rgb(0 0 0 / 0.4);
     backdrop-filter: blur(4px);

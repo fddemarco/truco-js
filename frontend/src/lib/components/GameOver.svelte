@@ -290,7 +290,11 @@
     background: rgb(10 6 3 / 0.8);
   }
   .panel {
-    background: linear-gradient(160deg, rgb(74 44 23 / 0.95), rgb(30 17 8 / 0.95));
+    background: linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--table-glass) 95%, transparent),
+      color-mix(in srgb, var(--table-well) 95%, transparent)
+    );
     border: 1px solid rgb(234 179 8 / 0.35);
     animation: rise 0.6s cubic-bezier(0.2, 1.3, 0.4, 1) 0.2s both;
   }
