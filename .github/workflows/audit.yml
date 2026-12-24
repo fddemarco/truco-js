@@ -31,9 +31,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # uv reads the Python version from backend/.python-version by itself.
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          python-version-file: backend/.python-version
       # What Vercel installs: the locked runtime dependencies, without the dev group.
       - run: uv export --locked --no-dev --no-emit-project --format requirements.txt -o requirements.txt
       - run: uvx pip-audit==2.10.1 --strict --disable-pip -r requirements.txt
