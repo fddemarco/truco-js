@@ -74,6 +74,10 @@
   background: var(--slate-deep);
   font-family: var(--font-sans);
 }
+/* The paint is behind the page instead (Paint.svelte). */
+:root[data-look="arcade"] body::before {
+  content: none;
+}
 /* Long reading keeps the device's own letter. */
 :root[data-look="arcade"] :is(.prose, .katex-display) {
   font-family: ui-sans-serif, system-ui, sans-serif;

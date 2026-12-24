@@ -7,11 +7,13 @@
   color-scheme: dark;
 }
 :root[data-theme="night"] body {
-  background:
-    linear-gradient(rgb(28 14 8 / 0.9), rgb(18 9 6 / 0.94)) fixed,
-    url("/ui/pattern.webp") center / cover fixed,
-    #1a0d08;
+  background: #1a0d08;
   color: #fef3c7;
+}
+:root[data-theme="night"] body::before {
+  background:
+    linear-gradient(rgb(28 14 8 / 0.9), rgb(18 9 6 / 0.94) 56rem),
+    url("/ui/pattern.webp") top / 88rem;
 }
 
 /* The reglamentos and the lessons' text (the typography plugin has its own colours). */

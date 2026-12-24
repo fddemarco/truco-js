@@ -1,0 +1,3 @@
+# What is behind the page stays put
+
+The wood of the hub and truco's home, the sun across it and the other pages' paper no longer move or repaint while a page is used. The sun and the paper were sized by the window's height, and a phone hides its bars after a scroll, which makes the window taller: the whole background was laid out again under the player's finger. Now it is one layer of its own, as tall as the window ever gets, laid from the top by `rem` and `vw`, so a taller window only shows more of it. The paper is a tile of a fixed size (88rem) instead of one picture stretched over the window, so on a wide screen its drawing is a little smaller and repeats.
