@@ -16,6 +16,11 @@ describe("profile", () => {
     expect(p).toMatchObject({ name: "Ana", character: "roca", muted: true });
   });
 
+  it("keeps the words after great plays on unless switched off", () => {
+    expect(parseProfile(JSON.stringify({ name: "Ana" })).cheers).toBe(true);
+    expect(parseProfile(JSON.stringify({ cheers: false })).cheers).toBe(false);
+  });
+
   it("keeps voice and camera off unless opted into, and only known camera options", () => {
     expect(parseProfile(JSON.stringify({ voice: "yes", camera: 1 }))).toMatchObject({
       voice: false,

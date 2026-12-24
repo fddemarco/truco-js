@@ -118,7 +118,7 @@ git push origin v1.4.0
 
 Or on GitHub, from a phone too: **Releases → Draft a new release**, type a new tag, keep `main` as the target and publish.
 
-The **Release** workflow then moves `production`, and the deployment appears in Vercel. The tag must start with `v`, sit on a commit of `main`, and be newer than what is live: the workflow refuses anything else. The branch's ruleset also refuses a commit whose checks (`ci.yml`) haven't passed. If you tagged too early, wait for them and re-run the failed job.
+The **Release** workflow then moves `production`, and the deployment appears in Vercel. The tag must start with `v` (or `V`), sit on a commit of `main`, and be newer than what is live: the workflow refuses anything else. The branch's ruleset also refuses a commit whose checks (`ci.yml`) haven't passed. If you tagged too early, wait for them and re-run the failed job.
 
 To go back, use **Instant Rollback** in Vercel (on Hobby, to the previous deployment only), not an old tag: an old build can't migrate a newer database. After a rollback, Vercel stops putting new releases live until you [undo it](https://vercel.com/docs/instant-rollback#undo-a-rollback): once the fixed version is built, promote it from the production tile's **Manage** button.
 
@@ -213,6 +213,7 @@ To check them, play an online game and open Firewall → Traffic filtered by the
 - **Connection errors under load:** check that `DATABASE_URL` is the pooled (`-pooler`) one.
 - **A production build fails in `vercel-build.sh`:** a migration failed, and the build log has its error. Nothing went live. Fix the migration, merge it and tag a new version. "DATABASE_URL is not set" means the variable is missing for Production.
 - **A tag didn't deploy:** open its run of the **Release** workflow in GitHub's Actions tab.
+  - There is no run: the tag doesn't start with `v` or `V`. Make a new one.
   - There is no run: the tag starts with a capital `V` (phones write it), and only a lowercase `v` counts. Tag again with a new version.
   - "is not on main", or a rejected push that isn't a fast-forward: tag a commit of `main` newer than what is live.
   - "Required status check ... is expected" or "is failing": the commit's checks haven't passed. Wait for them, or re-run them if they were cancelled, then re-run the failed job.

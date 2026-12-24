@@ -6,7 +6,7 @@ name: Release
 
 on:
   push:
-    tags: ["v*"]
+    tags: ["[vV]*"] # filters are case-sensitive, and phones capitalise the first letter
 
 concurrency:
   group: release
