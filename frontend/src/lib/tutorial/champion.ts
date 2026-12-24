@@ -22,7 +22,7 @@ export const CHAMPION_LEVELS: Level[] = [
   {
     id: "campeon-cartas",
     tier: "champion",
-    card: "12o",
+    card: "7e",
     title: l("Con qué abrir", "What to open with"),
     summary: l("Qué carta juega el bot más fuerte.", "Which card the strongest bot plays."),
     practice: against("zorro"),
@@ -161,7 +161,7 @@ export const CHAMPION_LEVELS: Level[] = [
   {
     id: "campeon-cantos",
     tier: "champion",
-    card: "12b",
+    card: "1b",
     title: l("Cuándo cantar", "When to sing"),
     summary: l("Cuándo canta, cuándo quiere y cuándo se va.", "When it sings, accepts and leaves."),
     practice: against("sheriff"),
@@ -312,7 +312,7 @@ export const CHAMPION_LEVELS: Level[] = [
   {
     id: "campeon-rival",
     tier: "champion",
-    card: "12c",
+    card: "1e",
     title: l("Leer al rival", "Reading the rival"),
     summary: l("A quién mentirle y a quién pagarle.", "Who to bluff and who to call."),
     practice: against("mentiroso"),

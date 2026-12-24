@@ -13,7 +13,7 @@ export const INTERMEDIATE: Level[] = [
   {
     id: "equipos",
     tier: "intermediate",
-    card: "12e",
+    card: "11o",
     title: l("Tres contra tres", "Three against three"),
     summary: l("La mesa de seis y las señas.", "The table of six, and the señas."),
     practice: { format: "redonda", mode: "strict" },
@@ -138,7 +138,7 @@ export const INTERMEDIATE: Level[] = [
   {
     id: "reglamento",
     tier: "intermediate",
-    card: "2b",
+    card: "12c",
     title: l("Pica-pica", "Pica-pica"),
     summary: l("Los duelos dentro del partido.", "The duelos inside the partido."),
     practice: { format: "reglamento", mode: "strict" },
@@ -234,7 +234,7 @@ export const INTERMEDIATE: Level[] = [
   {
     id: "estrategia",
     tier: "intermediate",
-    card: "3e",
+    card: "1c",
     title: l("Jugar las cartas", "Playing your cards"),
     summary: l("Qué tirar primero y qué guardar.", "What to play first and what to keep."),
     practice: duel,
@@ -320,7 +320,7 @@ export const INTERMEDIATE: Level[] = [
   {
     id: "apuestas",
     tier: "intermediate",
-    card: "7e",
+    card: "1o",
     title: l("¿Quiero?", "Quiero?"),
     summary: l("Cuándo conviene aceptar un canto.", "When accepting a canto pays."),
     practice: duel,
@@ -410,7 +410,7 @@ export const INTERMEDIATE: Level[] = [
   {
     id: "farol",
     tier: "intermediate",
-    card: "4c",
+    card: "2b",
     title: l("El farol", "Bluffing"),
     summary: l("Cantar con una mano que no gana.", "Singing with a hand that can't win."),
     practice: duel,
@@ -481,7 +481,7 @@ export const INTERMEDIATE: Level[] = [
   {
     id: "interactivo",
     tier: "intermediate",
-    card: "11c",
+    card: "2e",
     title: l("La mesa libre", "The free table"),
     summary: l(
       "Mentir, reclamar y objetar en modo interactivo.",

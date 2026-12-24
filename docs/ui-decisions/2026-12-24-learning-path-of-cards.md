@@ -2,7 +2,7 @@
 
 Pull request: #140
 
-Truco's learning path is now one card of the deck per level, laid on the felt in order, with only the level's name under it; the next level sits on top with its line and one button. It replaces a list where every row repeated the table size, a summary, the levels that came before and an arrow, under an introduction and a banner. chess.com, Khan Academy and Duolingo all draw a level as an icon with its state and leave the description for when it is chosen, with one button for what comes next.
+Truco's learning path is now one card of the deck per level, laid on the felt with only the level's name under it. The cards climb in truco value, from a 4 on the first level to the top three bravas on the champion's three, so the order of the levels is the order of the cards; the next level sits on top with its line and one button. It replaces a list where every row repeated the table size, a summary, the levels that came before and an arrow, under an introduction and a banner. chess.com, Khan Academy and Duolingo all draw a level as an icon with its state and leave the description for when it is chosen, with one button for what comes next.
 
 A lesson's top has a cross, the progress bar and the machete, nothing else: the level's name, its tier, the table size and "step 3 of 18" are gone, and the step's own title is the heading. No button or link in the learning pages carries an arrow; Atrás and Continuar say it. The other games' lessons share these parts, so they look the same.
 

@@ -80,7 +80,7 @@ export type Step =
 export interface Level {
   id: string;
   tier: Tier;
-  /** The card it wears on the path. */
+  /** The card it wears on the path: they climb in truco value, up to the top three bravas. */
   card: string;
   /** Two or three words: it goes under a card. */
   title: Text;

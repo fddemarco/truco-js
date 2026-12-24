@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { expected, isRight, optionsFor } from "./lesson";
 import { LEVELS, TIERS, type Step } from "./levels";
-import { cards } from "./truco";
+import { card, rank } from "./truco";
 
 describe("lesson steps", () => {
   const questions = LEVELS.flatMap((level) =>
@@ -43,13 +43,18 @@ describe("lesson steps", () => {
     expect(isRight(step, "32")).toBe(false);
   });
 
-  it("is a path: the tiers in order, each level with a card of its own", () => {
+  it("is a path: the tiers in order, on cards that climb in truco value", () => {
     const order = LEVELS.map((level) => TIERS.indexOf(level.tier));
     expect(order).toEqual([...order].sort());
     for (const tier of TIERS) expect(LEVELS.some((level) => level.tier === tier)).toBe(true);
     const codes = LEVELS.map((level) => level.card);
     expect(new Set(codes).size).toBe(codes.length);
-    for (const code of codes) expect(cards(code)).toHaveLength(1);
+    const ranks = codes.map((code) => rank(card(code)));
+    expect(ranks).toEqual([...ranks].sort((x, y) => x - y));
+    expect(ranks[0]).toBe(rank(card("4c")));
+    // The champion's levels are the top three bravas.
+    const champion = LEVELS.filter((level) => level.tier === "champion");
+    expect(champion.map((level) => level.card)).toEqual(["7e", "1b", "1e"]);
   });
 
   it("covers 1 v 1 and 3 v 3, with a practice game for each level", () => {

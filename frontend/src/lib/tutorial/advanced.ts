@@ -16,7 +16,7 @@ export const ADVANCED: Level[] = [
   {
     id: "probabilidad",
     tier: "advanced",
-    card: "5o",
+    card: "3o",
     title: l("Leer un canto", "Reading a canto"),
     summary: l("Qué tanto tiene el que te canta.", "What tanto the one singing has."),
     practice,
@@ -121,7 +121,7 @@ export const ADVANCED: Level[] = [
   {
     id: "valor",
     tier: "advanced",
-    card: "10o",
+    card: "3e",
     title: l("El tanteador", "The score"),
     summary: l("La misma mano cambia con los puntos.", "The same hand changes with the score."),
     practice,
@@ -217,7 +217,7 @@ export const ADVANCED: Level[] = [
   {
     id: "equilibrio",
     tier: "advanced",
-    card: "2c",
+    card: "7o",
     title: l("El equilibrio", "The equilibrium"),
     summary: l("Cuánto farolear para que no te lean.", "How much to bluff so nobody reads you."),
     practice,

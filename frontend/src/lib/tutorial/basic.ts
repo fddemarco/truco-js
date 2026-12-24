@@ -11,7 +11,7 @@ export const BASIC: Level[] = [
   {
     id: "cartas",
     tier: "basic",
-    card: "1e",
+    card: "4o",
     title: l("Las cartas", "The cards"),
     summary: l("Qué carta le gana a cuál.", "Which card beats which."),
     practice,
@@ -123,7 +123,7 @@ export const BASIC: Level[] = [
   {
     id: "rondas",
     tier: "basic",
-    card: "3c",
+    card: "5c",
     title: l("Las rondas", "The rondas"),
     summary: l("Cómo se gana una mano.", "How a mano is won."),
     practice,
@@ -240,7 +240,7 @@ export const BASIC: Level[] = [
   {
     id: "tanto",
     tier: "basic",
-    card: "7o",
+    card: "6b",
     title: l("El tanto", "The tanto"),
     summary: l("Contar tus cartas para el envido.", "Counting your cards for the envido."),
     practice,
@@ -309,7 +309,7 @@ export const BASIC: Level[] = [
   {
     id: "envido",
     tier: "basic",
-    card: "6o",
+    card: "7c",
     title: l("El envido", "The envido"),
     summary: l("Apostar a quién tiene más tanto.", "Betting on who has more tanto."),
     practice,
@@ -426,7 +426,7 @@ export const BASIC: Level[] = [
   {
     id: "truco",
     tier: "basic",
-    card: "1b",
+    card: "10e",
     title: l("El truco", "The truco"),
     summary: l("Subir lo que vale la mano.", "Raising what the mano is worth."),
     practice,
