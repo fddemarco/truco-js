@@ -234,8 +234,8 @@ in two passes; effects are cut to a window of the source (`trim`, in seconds; re
 waveform when you replace a source), high-passed, denoised, faded and brought to about −12 LUFS
 with a limiter at −1 dBFS. Intermediate WAVs go to `assets/work/audio/`.
 
-Truco plays `music-*` and songs of its own, the menus `menu-1..3`, the settings page `settings`
-(`playlistFor` in `audio.svelte.ts`). Every other game's music isn't imported: it is written as
+Truco brings `music-*` and songs of its own; `menu-1..3` and `settings` are the menus' playlist
+(`songs.ts`). Every other game's music isn't imported: it is written as
 scores and recorded with `pnpm music` (`.claude/rules/music.md`).
 
 | File | What | Length |

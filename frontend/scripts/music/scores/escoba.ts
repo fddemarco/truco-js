@@ -4,7 +4,6 @@ import { bass, comp, drums, duet, landing, type Song } from "../score.ts";
 const oompah = comp("B.xF.x", { range: ["g3", "e4"], size: 3 });
 
 const quinceJusto: Song = {
-  title: "Quince justo",
   tempo: 186,
   bar: 3,
   band: {
@@ -67,7 +66,6 @@ const quinceJusto: Song = {
 }
 
 const sieteDeOros: Song = {
-  title: "Siete de oros",
   tempo: 112,
   bar: 3,
   band: {
@@ -121,7 +119,6 @@ const sieteDeOros: Song = {
 }
 
 const mesaLimpia: Song = {
-  title: "Mesa limpia",
   tempo: 122,
   bar: 4,
   band: {

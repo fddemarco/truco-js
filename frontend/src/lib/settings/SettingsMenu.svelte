@@ -62,37 +62,40 @@
   {#key open.id}
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <div
-      class="min-h-0 min-w-0 flex-1 space-y-7 overflow-y-auto overscroll-contain bg-black/25 p-4 sm:p-5"
+      class="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain bg-black/25"
       role="tabpanel"
       id="{uid}-panel"
       aria-labelledby="{uid}-{open.id}"
       tabindex="0"
     >
-      {#each open.blocks as block (block.title)}
-        {@const Setting = block.component}
-        <section class="space-y-3" aria-labelledby="{uid}-{block.title}">
-          <div class="flex min-h-8 items-center gap-2">
-            <h3 id="{uid}-{block.title}" class="text-base font-black text-amber-200">
-              {t(block.title)}
-            </h3>
-            {#if block.defaults}
-              <button
-                type="button"
-                class="ml-auto flex min-h-8 min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-slate-600 hover:bg-slate-100"
-                aria-label={t("settings.reset")}
-                title={t("settings.reset")}
-                {...off(!block.defaults.changed())}
-                onclick={block.defaults.reset}
-              >
-                <Icon name="restart" class="h-4 w-4" /><span class="max-sm:hidden"
-                  >{t("settings.reset")}</span
+      <!-- The room around is in here, not on what scrolls: a sticky bar reaches the very top. -->
+      <div class="space-y-7 p-4 sm:p-5">
+        {#each open.blocks as block (block.title)}
+          {@const Setting = block.component}
+          <section class="space-y-3" aria-labelledby="{uid}-{block.title}">
+            <div class="flex min-h-8 items-center gap-2">
+              <h3 id="{uid}-{block.title}" class="text-base font-black text-amber-200">
+                {t(block.title)}
+              </h3>
+              {#if block.defaults}
+                <button
+                  type="button"
+                  class="ml-auto flex min-h-8 min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                  aria-label={t("settings.reset")}
+                  title={t("settings.reset")}
+                  {...off(!block.defaults.changed())}
+                  onclick={block.defaults.reset}
                 >
-              </button>
-            {/if}
-          </div>
-          <Setting {...block.props} />
-        </section>
-      {/each}
+                  <Icon name="restart" class="h-4 w-4" /><span class="max-sm:hidden"
+                    >{t("settings.reset")}</span
+                  >
+                </button>
+              {/if}
+            </div>
+            <Setting {...block.props} />
+          </section>
+        {/each}
+      </div>
     </div>
   {/key}
 </div>

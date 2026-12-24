@@ -2,7 +2,6 @@
 import { bass, comp, drums, duet, landing, type Song } from "../score.ts";
 
 const miCasita: Song = {
-  title: "Mi casita",
   tempo: 112,
   bar: 4,
   swing: 0.6,
@@ -54,7 +53,6 @@ const miCasita: Song = {
 }
 
 const vecinoLadron: Song = {
-  title: "Vecino ladrón",
   tempo: 116,
   bar: 4,
   swing: 0.64,
@@ -118,7 +116,6 @@ const vecinoLadron: Song = {
 }
 
 const cartaPorCarta: Song = {
-  title: "Carta por carta",
   tempo: 126,
   bar: 3,
   band: {

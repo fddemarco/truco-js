@@ -54,6 +54,20 @@ describe("profile", () => {
     expect(old.timing).toEqual(DEFAULT_PROFILE.timing);
   });
 
+  it("reads the playlist, and drops what isn't a song", () => {
+    const playlist = { pick: "jazz", off: ["/audio/a.ogg", 3, "/audio/a.ogg"], shuffle: "yes" };
+    expect(parseProfile(JSON.stringify({ playlist })).playlist).toEqual({
+      pick: "jazz",
+      off: ["/audio/a.ogg"],
+      shuffle: false,
+      repeat: false,
+    });
+    expect(parseProfile(JSON.stringify({ playlist: "all" })).playlist).toEqual(
+      DEFAULT_PROFILE.playlist,
+    );
+    expect(parseProfile(JSON.stringify({ playlist: { pick: 3 } })).playlist.pick).toBeNull();
+  });
+
   it("updates and persists", () => {
     updateProfile({ name: "Beto", character: "novato" });
     expect(profile).toMatchObject({ name: "Beto", character: "novato" });
