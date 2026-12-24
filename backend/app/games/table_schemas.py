@@ -73,8 +73,9 @@ class EventView(BaseModel):
     target: int | None = None
     team: int | None = None  # modificador: the team that received it (None: the table or both)
     # flor_resuelta (truco with flor): `team`, `points`, and once compared the best one's `seat` and
-    # `number`; also flor_fiesta (`team`, `points`, `number`: the best flor), desafio (`seat` challenged `target`,
-    # `upheld`, `points`: the sanction) and carta_oculta (a face-down card turned up: `card`)
+    # `number`; also flor_fiesta (`team`, `points`, `number`: the best flor),
+    # desafio (`seat` challenged `target`, `upheld`, `points`: the sanction) and carta_oculta
+    # (a face-down card turned up: `card`)
 
 
 class TableSeatView(BaseModel):
