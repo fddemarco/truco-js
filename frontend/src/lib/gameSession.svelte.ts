@@ -19,9 +19,9 @@ export { DEAL_LAG_MS, joinSeat, POLL_MS } from "$lib/table/session.svelte";
 
 export class TrucoSession extends TableSession<GameView, Beat> {
   swept = $state<number[]>([]); // on a deal, the seats whose cards go back to the mazo
-  // While beats play nothing can be done, and señas stay live.
+  // While beats play (or the table turns to a mate) nothing can be done, and señas stay live.
   display = $derived(
-    this.view && this.busy && this.latest
+    this.view && (this.busy || this.turning) && this.latest
       ? { ...this.view, senas: this.latest.senas, looks: this.latest.looks, actions: [] }
       : this.view,
   );

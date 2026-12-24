@@ -32,6 +32,7 @@
     canPlay,
     cardKeys,
     envidoSaid,
+    fanWidth,
     prompt,
     status,
     type Prompt,
@@ -50,6 +51,7 @@
   import { off } from "$lib/view";
   import ActionPanel from "./ActionPanel.svelte";
   import Hand from "./Hand.svelte";
+  import Icon from "./Icon.svelte";
   import HandKindIcon from "./HandKindIcon.svelte";
   import MyHand from "./MyHand.svelte";
   import GameOver from "./GameOver.svelte";
@@ -94,6 +96,10 @@
     onSena?: (sena: Sena, spot: BodySpot, durationMs: number) => void;
     /** The camera turned to another player across. */
     onLook?: (seat: number) => void;
+    /** The seats this same person plays (their whole team), the viewer's included. */
+    mates?: number[];
+    /** Play as another of them. */
+    onMate?: (seat: number) => void;
     /** Force a layout; by default a phone gets the vertical touch table. */
     layout?: TableLayout;
   }
@@ -110,6 +116,8 @@
     nextDeal = null,
     onSena,
     onLook,
+    mates = [],
+    onMate,
     layout,
   }: Props = $props();
 
@@ -402,12 +410,11 @@
   const keyHints = $derived(profile.keyHints);
   // The hand as dealt this mano: each card keeps its key after the others are played (S D F
   // on cards 1 2 3; playing the second leaves S and F where they were).
-  let dealtBefore = { hand: -1, cards: [] as CardModel[] };
+  let dealtBefore = { hand: -1, cards: {} as Record<number, CardModel[]> }; // by seat
   const dealt = $derived.by(() => {
-    const before = dealtBefore.hand === view.hand_number ? dealtBefore.cards : [];
-    const cards = keptSlots(before, view.my_cards);
-    dealtBefore = { hand: view.hand_number, cards };
-    return cards;
+    if (dealtBefore.hand !== view.hand_number) dealtBefore = { hand: view.hand_number, cards: {} };
+    const me = view.me ?? -1;
+    return (dealtBefore.cards[me] = keptSlots(dealtBefore.cards[me] ?? [], view.my_cards));
   });
   /** The key on each of the viewer's cards, in the hand's order. */
   const cardKeyLabels = $derived.by(() => {
@@ -469,6 +476,15 @@
         run: () => exit?.ask("end"),
       },
     ].filter((item) => (mobile || !item.phoneOnly) && !item.hidden),
+  );
+
+  // Playing a whole team: the arrow beside the hand goes round its players, in the table's order.
+  const nextMate = $derived(
+    view.me != null && mates.length > 1 ? mates[(mates.indexOf(view.me) + 1) % mates.length] : null,
+  );
+  /** The move is with another of them: the arrow stands out. */
+  const mateTurn = $derived(
+    !busy && view.to_act != null && view.to_act !== view.me && mates.includes(view.to_act),
   );
 
   function playCard(card: CardModel) {
@@ -944,8 +960,9 @@
                     </SenaWheel>
                     <span
                       class="pointer-events-none absolute top-full left-1/2 mt-0.5 -translate-x-1/2 rounded-full bg-slate-950/70 px-2 py-0.5 text-[0.6rem] font-semibold whitespace-nowrap text-white/80"
-                      {...off(!wheel || envidoShown.some((x) => x.seat === bottom))}
-                      >{t("touch.holdForSenas")}</span
+                      {...off(
+                        !wheel || nextMate !== null || envidoShown.some((x) => x.seat === bottom),
+                      )}>{t("touch.holdForSenas")}</span
                     >
                   {:else}
                     {@render seatBadge(bottom, "dim", "sm")}
@@ -1086,9 +1103,10 @@
         <!-- a spectator has no hand and no moves: they take no room at all -->
         <!-- (the hand's box ends a bit under its cards: the prompt moves up into that) -->
         <div
-          class="mb-[calc(var(--hand)*-0.15)]"
+          class="hand-room mb-[calc(var(--hand)*-0.15)]"
           data-testid="my-hand"
           class:hidden={view.me === null}
+          style="--fan: {nextMate === null ? 0 : fanWidth(Math.max(3, view.my_cards.length), true)}"
         >
           <MyHand
             cards={view.my_cards}
@@ -1097,6 +1115,7 @@
             onPlay={playCard}
             label={t("game.myHand")}
           />
+          {@render mateArrow()}
         </div>
         <div class="pointer-events-none relative z-30 flex min-h-5 max-w-full items-center">
           {@render promptLine("py-0.5 text-[0.7rem] leading-snug font-semibold")}
@@ -1394,26 +1413,35 @@
 
       <!-- the viewer's hand, between their voice and señas on the left and the moves on the right -->
       <div
-        class="dock grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-3 px-4 pt-1 pb-3"
+        class="dock grid items-end gap-3 px-4 pt-1 pb-3 {nextMate === null
+          ? 'grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]'
+          : 'grid-cols-[minmax(0,1fr)_auto_minmax(max-content,1fr)]'}"
         bind:clientHeight={hudBottom}
         {...off(view.me === null)}
       >
         <div class="hit flex min-w-0 flex-wrap items-end gap-2 justify-self-start">
           <TableInputs {view} {busy} timed={timedSenas} {onAct} {onSena} onMaking={cameraMaking} />
           <!-- the señas as an ability bar (when the game has señas), part of the key hints: Tab
-             shows or hides it with the keys (its keys work either way) -->
-          <div {...off(!senasHere || !keyHints)} data-testid="sena-bar-slot">
-            <SenaBar
-              character={view.seats[view.me ?? viewer].character}
-              can={canSena}
-              pressing={senaKey}
-              keyLabels={senaKeyLabels}
-              onMaking={senaMaking}
-              onMade={senaMade}
-            />
-          </div>
+             shows or hides it with the keys (its keys work either way). Whoever plays the whole
+             team sees every hand: no bar. -->
+          {#if nextMate === null}
+            <div {...off(!senasHere || !keyHints)} data-testid="sena-bar-slot">
+              <SenaBar
+                character={view.seats[view.me ?? viewer].character}
+                can={canSena}
+                pressing={senaKey}
+                keyLabels={senaKeyLabels}
+                onMaking={senaMaking}
+                onMade={senaMade}
+              />
+            </div>
+          {/if}
         </div>
-        <div class="hit flex justify-center" data-testid="my-hand">
+        <div
+          class="hand-room hit"
+          data-testid="my-hand"
+          style="--fan: {nextMate === null ? 0 : fanWidth(Math.max(3, view.my_cards.length), true)}"
+        >
           <MyHand
             cards={view.my_cards}
             width="var(--hand)"
@@ -1422,6 +1450,7 @@
             keyLabels={cardKeyLabels}
             label={t("game.myHand")}
           />
+          {@render mateArrow()}
         </div>
         <div class="hit flex min-w-0 justify-end justify-self-end">
           <ActionPanel
@@ -1444,6 +1473,23 @@
       <GameOver {view} {myTeam} nameOf={(seat) => nameOf(seat)} />
     {/if}
   </div>
+{/snippet}
+
+<!-- Playing a whole team: on to the next player's cards. Dim, until the move is with a mate. -->
+{#snippet mateArrow()}
+  {#if nextMate !== null}
+    {@const label = t("game.playAs", { name: view.seats[nextMate].name })}
+    <button
+      type="button"
+      class="mate-arrow {mateTurn ? 'text-amber-300' : 'text-white/40 hover:text-white/90'}"
+      aria-label={label}
+      title={label}
+      data-testid="next-mate"
+      onclick={() => onMate?.(nextMate)}
+    >
+      <Icon name="chevronRight" class="size-5" />
+    </button>
+  {/if}
 {/snippet}
 
 {#if mobile}
@@ -1585,6 +1631,30 @@
     --hand: clamp(2.95rem, min(23.8dvw, 9.9dvh), 5.2rem);
     --mazo: clamp(1.5rem, 4dvh, 1.75rem);
     --travel: 1.75rem;
+  }
+
+  /* The hand's place. With a mate's arrow beside it, as wide as a full hand (--fan, in cards)
+     and the arrow at each side: the arrow stays where it is as the cards are played. */
+  .hand-room {
+    --arrow: 2.25rem;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    min-width: calc(var(--fan) * var(--hand) + min(var(--fan), 1) * 2 * var(--arrow));
+  }
+  .scene.phone .hand-room {
+    --arrow: 2.75rem;
+  }
+  .mate-arrow {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    translate: 0 -50%;
+    display: grid;
+    place-items: center;
+    width: var(--arrow);
+    height: 2.75rem;
+    transition: color 0.2s ease-out;
   }
 
   /* Words over a seat (envido numbers, thinking dots, what is said): they float and take no

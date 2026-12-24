@@ -8,7 +8,7 @@ import { api, errorMessage, offline } from "$lib/api/client";
 import { t } from "$lib/i18n.svelte";
 import { localGamesAvailable } from "$lib/local/server";
 import { joinSeat } from "./session.svelte";
-import { pruneGames, saveHost, saveHostedBots } from "./storage";
+import { pruneGames, saveHost, saveHostedBots, saveTeam } from "./storage";
 
 export interface NewTable {
   /** The game's create route, e.g. `/api/escoba`. */
@@ -18,6 +18,8 @@ export interface NewTable {
   people: (string | null)[];
   /** Client-side bots this browser plays, by seat: their names (`client_bot` in the body). */
   bots?: Record<number, string>;
+  /** The seats one person plays at once: their whole team. */
+  team?: number[];
 }
 
 type Created = {
@@ -48,6 +50,7 @@ export async function createTable(table: NewTable): Promise<{ id: string } | { e
     tokens[seat] ? [[Number(seat), { token: tokens[seat], name }] as const] : [],
   );
   if (hosted.length) saveHostedBots(id, Object.fromEntries(hosted));
+  if (table.team?.length) saveTeam(id, table.team);
   for (const seat of humans) {
     const joined = await joinSeat(id, seat, table.people[seat] ?? "").catch(() => null);
     if (!joined || "error" in joined) return { error: joined ? joined.error : t("game.offline") };

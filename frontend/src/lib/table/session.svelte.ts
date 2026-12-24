@@ -20,7 +20,15 @@ import { BeatQueue, isNewer, type Beat } from "./beats";
 import { PingMeter, serverMs, type Ping } from "./ping";
 import { running } from "./exit";
 import { goneNotice, leaveNotice } from "./notice";
-import { forgetToken, loadHost, loadRoom, loadTokens, saveToken, touchGame } from "./storage";
+import {
+  forgetToken,
+  loadHost,
+  loadRoom,
+  loadTeam,
+  loadTokens,
+  saveToken,
+  touchGame,
+} from "./storage";
 import { nextDeal, type TableSeatView, type TableView } from "./types";
 
 /** The time between polls. Each is a function call on the server's quota (docs/adr/0008). */
@@ -84,12 +92,20 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
       .sort((a, b) => a - b),
   );
   local = $derived(this.mySeats.length > 1);
+  /** The seats one person plays at once: they pass between them with no curtain. */
+  private team = $state<number[]>([]);
+  /** Those seats, while this device acts as one of them. */
+  mates = $derived(this.seat !== null && this.team.includes(this.seat) ? this.team : []);
+  /** Between two of them: the table on screen is still the last one's. */
+  turning = $derived(this.mates.length > 0 && !!this.view && this.view.me !== this.seat);
   token = $derived(this.seat !== null ? this.tokens[this.seat] : undefined);
   busy = $derived(this.beat !== null);
   openSeats = $derived(this.view?.seats.filter((s) => s.kind === "human" && !s.joined) ?? []);
   plan = $derived(this.view && !this.busy ? nextDeal(this.view, this.offset) : null);
 
   protected lastStep = -1; // the newest step queued or shown
+  private readonly stepOf = new WeakMap<object, number>(); // the step each step's view is of
+  private settledVersion = -1;
   protected readonly queue: BeatQueue<B>;
   private gone = false;
   /** The last full poll's ETag and when it came: what a conditional poll sends. */
@@ -115,6 +131,7 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
     this.onGone = onGone;
     this.tokens = loadTokens(gameId);
     this.host = loadHost(gameId);
+    this.team = loadTeam(gameId);
     this.queue = new BeatQueue<B>(
       (b) => {
         log.debug("beat.start", {
@@ -218,7 +235,14 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
 
   /** The steps we have: none yet means arriving (the server picks what to replay). */
   protected since(): number | null {
+    // Turning to a mate: the table on screen again, in their eyes, and the moves after it.
+    if (this.latest && this.turning) return Math.max(-1, this.shownStep() - 1);
     return this.latest ? this.lastStep : null;
+  }
+
+  /** The step the table on screen is at: behind `lastStep` while beats play. */
+  private shownStep(): number {
+    return (this.view && this.stepOf.get(this.view)) ?? this.lastStep;
   }
 
   async refresh(): Promise<void> {
@@ -342,8 +366,19 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
 
   /** Local multiplayer: act as another seat on this device. */
   choose(seat: number): void {
+    if (this.mates.includes(seat)) {
+      this.turnTo(seat);
+      return;
+    }
     this.seat = seat;
     this.revealed = !this.local;
+    void this.refresh();
+  }
+
+  /** Act as a mate this same person plays: nothing to hide, so their table comes at once. */
+  private turnTo(seat: number): void {
+    if (seat === this.seat) return;
+    this.seat = seat;
     void this.refresh();
   }
 
@@ -374,13 +409,31 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
         });
       return;
     }
+    if (latest && this.mates.length && next.me !== this.seat) {
+      // Asked before turning to a mate: it is the last one's table.
+      void this.refresh();
+      return;
+    }
+    for (const s of next.steps ?? []) this.stepOf.set(s.view, s.index);
     if (latest && next.me !== latest.me) {
       // Another seat on this device: its own view, from now on.
+      const shown = this.shownStep();
+      const now = next.steps?.find((s) => s.index === shown);
+      const moves = this.mates.length && now ? this.beatsFor(next, latest, shown) : [];
       this.queue.stop();
       this.beat = null;
+      this.thinking = false;
       this.lastStep = next.step;
       this.latest = next;
-      this.settle(next);
+      if (now && moves.length) {
+        // A mate's: the moves still playing go on, in their eyes.
+        this.view = now.view as V;
+        this.queue.push(moves);
+      } else this.settle(next);
+      if (this.mates.length) {
+        this.waitForDeal(next.deal_at ?? null);
+        this.arrived(next);
+      }
       return;
     }
     const moves = this.beatsFor(next, latest, this.lastStep);
@@ -448,9 +501,16 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
       });
     }
     this.view = next;
+    const moved = next.version !== this.settledVersion;
+    this.settledVersion = next.version;
     // Local multiplayer: follow the turn to the next human on this device, behind a curtain.
     const turn = next.to_act;
     if (turn !== null && turn !== undefined && turn in this.tokens && turn !== this.seat) {
+      if (this.mates.includes(turn)) {
+        // One person plays both: no curtain, and once a move, so they can look at a mate's cards.
+        if (moved) this.turnTo(turn);
+        return;
+      }
       this.seat = turn;
       if (this.local) this.revealed = false;
     }

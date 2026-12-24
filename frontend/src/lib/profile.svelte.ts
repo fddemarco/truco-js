@@ -59,6 +59,8 @@ export interface Profile {
    * the player's turn (assisted mode's casual style). Off by default; new games take it.
    */
   whispers: boolean;
+  /** Opt-in: at a truco table on this device, playing for every partner too. */
+  wholeTeam: boolean;
   /**
    * How big the played cards are on the felt: 1 is the biggest the table draws
    * ("Grande", the default), down to 0.5 in steps of 0.05 ($lib/playedCards).
@@ -106,6 +108,7 @@ export const DEFAULT_PROFILE: Profile = {
   cameraWhen: "turn",
   cameraGestures: {},
   whispers: false,
+  wholeTeam: false,
   cardScale: CARD_SIZES.big,
   look: "classic",
   playlist: { pick: null, off: [], shuffle: false, repeat: false },
@@ -143,6 +146,7 @@ export function parseProfile(raw: string | null): Profile {
     cameraWhen: isCameraWhen(data.cameraWhen) ? data.cameraWhen : DEFAULT_PROFILE.cameraWhen,
     cameraGestures: parseGestures(data.cameraGestures),
     whispers: data.whispers === true,
+    wholeTeam: data.wholeTeam === true,
     cardScale: parseCardScale(data.cardScale),
     look: (LOOKS as readonly unknown[]).includes(data.look)
       ? (data.look as Look)

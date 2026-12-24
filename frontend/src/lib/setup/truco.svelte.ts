@@ -24,6 +24,9 @@ const canWhisper = (options: GameOptions) => {
   return size === 2 && mode === "strict" && partyOf(options) === "off";
 };
 
+/** With partners, on this device, this player can play for them too. */
+const playsTeam = (options: GameOptions) => read(options).setup.size > 2 && profile.wholeTeam;
+
 function bots(options: GameOptions): BotMenu {
   const { size } = read(options).setup;
   const src: BotSources = { size, locale: i18n.locale, saved, presets };
@@ -122,6 +125,19 @@ export const TRUCO: SetupGame<GameOptions> = {
         changed: setup.soloRedondas,
         set: (soloRedondas) => change(options, { soloRedondas }),
       });
+    if (local && setup.size > 2)
+      fields.unshift({
+        id: "team",
+        kind: "toggle",
+        label: t("setup.wholeTeam"),
+        hint: t("setup.wholeTeamHint"),
+        on: profile.wholeTeam,
+        changed: profile.wholeTeam,
+        set(wholeTeam) {
+          updateProfile({ wholeTeam }); // this player's, not the table's
+          return options;
+        },
+      });
     if (local && canWhisper(options))
       fields.push({
         id: "whispers",
@@ -148,6 +164,7 @@ export const TRUCO: SetupGame<GameOptions> = {
 
   bots,
   sharesDevice: true,
+  wholeTeam: playsTeam,
   table(options, seats) {
     const names = (options.team_names ?? []).map((n) => n.trim());
     const team_names = names.length && names.every(Boolean) ? names : null;

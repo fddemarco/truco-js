@@ -26,7 +26,8 @@ paths:
   GameOver over the table once the partido ends (win/lose animation, new game / home, fun facts as medallion tiles from static/ui/stats/: short title, avatar, value or cards;
   the sentence is a hover/focus tooltip; StatTile draws one; a tab per player after the general one, open to everyone: PlayerSummary, the same medallions with that player's numbers and the facts they lead), built from Scoreboard (floating left plaque: tally squares of five strokes, +N gains, ronda pips, the mano's kind as an icon (HandKindIcon: redonda arrows going round, pica-pica two arrows meeting), envido/truco markers, team hover card), SeatBadge (team ring, mano and a pie per team, the viewer's lighter, focus/dim), Hand (another player's cards, face down or shown;
   fanned only when open; played stacks spread on hover instead), MyHand (the viewer's own hand on both layouts: a click or tap plays a card, or drag it up onto the felt;
-  keys shown on a computer while key hints are on), MoveButton (a move's button: acts at once;
+  keys shown on a computer while key hints are on;
+  for whoever plays their whole team, `mates`, an arrow beside it goes round the partners, amber while the move is with one of them, and the señas' bar and hint are left out), MoveButton (a move's button: acts at once;
   with nothing to do it stays in place, greyed out and disabled), ActionPanel (the moves like a poker client's action panel, slots that never move: the envido row (Envido, Real, Falta: the bet sizes), then fold / call / raise (No quiero, Son buenas or the mazo;
   Quiero, Aceptar perdón or your tanto; the next truco level), then a row for the rarer moves and other numbers, kept when empty;
   a slot with nothing legal shows its usual move greyed out (the mazo, Quiero, the next truco level from `trucoLevel`);

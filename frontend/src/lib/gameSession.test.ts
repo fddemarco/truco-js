@@ -10,7 +10,7 @@ vi.mock("$lib/api/client", () => ({
 vi.mock("$lib/audio.svelte", () => ({ play: vi.fn(), sfxFor: () => null }));
 
 const { TrucoSession: TableSession, POLL_MS, DEAL_LAG_MS } = await import("./gameSession.svelte");
-const { loadTokens, saveHost, saveRoom, saveToken } = await import("./table/storage");
+const { loadTokens, saveHost, saveRoom, saveTeam, saveToken } = await import("./table/storage");
 const { FULL_POLL_MS, POLL_STUCK_MS } = await import("./table/session.svelte");
 const { takeNotice } = await import("./table/notice");
 
@@ -76,6 +76,84 @@ describe("TableSession.show", () => {
     game.show(view({ version: 5, me: 2, step: 9 }));
     expect(game.view?.me).toBe(2);
     expect(game.busy).toBe(false);
+  });
+});
+
+describe("playing a whole team", () => {
+  // Seats 0 and 2 are one person's; the server answers with the table of whoever asks.
+  let table: Partial<GameView>;
+  const answer = (over: Partial<GameView> = {}) => (table = { ...table, ...over });
+  const asked = () => GET.mock.calls.at(-1)![1].params;
+  const move = (index: number, me: number): StepView => ({
+    index,
+    seat: 1,
+    events: [{ kind: "truco", seat: 1 } as StepView["events"][number]],
+    view: view({ version: index, me, to_act: 1 }),
+  });
+
+  async function team(): Promise<InstanceType<typeof TableSession>> {
+    saveToken("g1", 0, "a");
+    saveToken("g1", 2, "c");
+    saveTeam("g1", [0, 2]);
+    GET.mockImplementation(async (_, { params }) => {
+      const me = params.header["X-Seat-Token"] === "a" ? 0 : 2;
+      const since = params.query.since ?? 99;
+      const steps = (table.steps ?? []).filter((s) => s.index > since);
+      return ok(view({ ...table, me, steps: steps.map((s) => move(s.index, me)) }));
+    });
+    table = { version: 1, to_act: 0 };
+    const game = new TableSession("g1", () => {});
+    game.seat = 0;
+    await game.refresh();
+    return game;
+  }
+
+  it("turns to a mate and stays there, with no curtain", async () => {
+    const game = await team();
+    game.choose(2);
+    expect(game.turning).toBe(true);
+    expect(game.display?.actions).toEqual([]); // the last one's moves are not the mate's
+    await vi.waitFor(() => expect(game.view?.me).toBe(2));
+    await game.refresh(); // nothing moved: still looking at the mate's cards
+    expect([game.seat, game.view?.me, game.revealed]).toEqual([2, 2, true]);
+  });
+
+  it("follows the turn to the mate who has it", async () => {
+    const game = await team();
+    answer({ version: 2, to_act: 2 });
+    await game.refresh();
+    await vi.waitFor(() => expect(game.view?.me).toBe(2));
+    expect([game.seat, game.revealed]).toEqual([2, true]);
+  });
+
+  it("drops the table asked for before turning", async () => {
+    const game = await team();
+    game.choose(2);
+    game.show(view({ version: 9, me: 0 }));
+    expect(game.latest?.version).toBe(1);
+    await vi.waitFor(() => expect(game.view?.me).toBe(2));
+  });
+
+  it("goes on with the moves still playing, in the mate's eyes", async () => {
+    const game = await team();
+    answer({ version: 3, step: 3, to_act: 1, steps: [1, 2, 3].map((i) => move(i, 0)) });
+    game.show(view({ ...table, me: 0 }));
+    expect(game.busy).toBe(true);
+    game["land"](game.beat!); // the first of the three is on the table
+    game.choose(2);
+    expect(asked().query.since).toBe(0); // that one again, and the ones after it
+    await vi.waitFor(() => expect(game.view?.me).toBe(2));
+    expect([game.view?.version, game.busy]).toEqual([2, true]); // the next one lands, the last waits
+    game["queue"].stop();
+  });
+
+  it("still draws the curtain for someone else on this device", async () => {
+    const game = await team();
+    saveToken("g1", 1, "b");
+    game.tokens = loadTokens("g1");
+    answer({ version: 2, to_act: 1 });
+    await game.refresh();
+    expect([game.seat, game.revealed]).toEqual([1, false]);
   });
 });
 
