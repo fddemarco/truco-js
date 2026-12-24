@@ -164,7 +164,7 @@ function master(audio: Buffer, song: Song, path: string) {
     [
       ...["-af", `${finish},loudnorm=${target}:${measured}:linear=true`, "-ar", "48000"],
       ...["-c:a", "libopus", "-b:a", "60k", "-bitexact"],
-      ...["-metadata", `title=${song.title}`, "-metadata", "artist=Ignitro", path],
+      ...["-metadata", "artist=Ignitro", path],
     ],
     audio,
   );
@@ -183,6 +183,6 @@ for (const game of games) {
     const played = perform(id, song);
     played.warnings.forEach((w) => console.warn(`  ! ${w}`));
     if (sounds) master(await synth(song, played, sounds), song, join(OUT, `${id}.ogg`));
-    console.log(`${id} · ${song.title} · ${Math.round(played.seconds)} s`);
+    console.log(`${id} · ${Math.round(played.seconds)} s`);
   }
 }
