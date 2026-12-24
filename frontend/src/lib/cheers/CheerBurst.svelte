@@ -1,5 +1,4 @@
 <script lang="ts">
-  import "@fontsource/ranchers/latin-400.css";
   import type { Cheer } from "./cheer.svelte";
   import { sparks, sticker } from "./burst";
   import { showMs } from "./words";
@@ -18,8 +17,6 @@
     const timer = setTimeout(onDone, ms);
     return () => clearTimeout(timer);
   });
-
-  const LAYERS = ["paper", "ink", "fill"] as const;
 </script>
 
 <div
@@ -57,17 +54,8 @@
     {/each}
     <div class="slam">
       <div class="print">
-        {#if picture.src}
-          <div class="ember" style="--sticker: url({picture.src})"></div>
-          <img class="burn" src={picture.src} alt="" />
-        {:else}
-          <!-- Until it is painted: the same inks on the app's lettering. -->
-          <div class="word burn" style="--letters: {cheer.word.length}">
-            {#each LAYERS as layer (layer)}
-              <span class={layer}>{cheer.word}</span>
-            {/each}
-          </div>
-        {/if}
+        <div class="ember" style="--sticker: url({picture.src})"></div>
+        <img class="burn" src={picture.src} alt="" />
       </div>
     </div>
   </div>
@@ -147,34 +135,6 @@
       var(--sticker) 0 0 / 100% 100% no-repeat;
     mask-composite: intersect;
     animation-delay: calc(var(--show) * 0.785);
-  }
-
-  .word {
-    display: grid;
-    height: 100%;
-    place-items: center;
-    font:
-      400 calc(var(--width) / (var(--letters) * 0.5 + 0.4)) / 1 "Ranchers",
-      "Arial Black",
-      sans-serif;
-    rotate: -7deg;
-    transform: skewX(-8deg);
-  }
-  .word span {
-    grid-area: 1 / 1;
-    stroke-linejoin: round;
-  }
-  .paper {
-    color: var(--cream);
-    -webkit-text-stroke: 0.36em var(--cream);
-  }
-  .ink {
-    color: var(--ink);
-    -webkit-text-stroke: 0.15em var(--ink);
-  }
-  .fill {
-    color: var(--red);
-    text-shadow: -0.02em -0.02em 0 var(--yellow);
   }
 
   .fly {

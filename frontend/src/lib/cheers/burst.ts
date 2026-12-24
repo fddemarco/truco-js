@@ -2,15 +2,11 @@
 import sizes from "./stickers.json";
 import type { Level, Word } from "./words";
 
-const SIZES: Readonly<Record<string, number[]>> = sizes;
-
-/** A word's painted sticker (`tools/cheers/stickers.py`) and its shape; no `src` until it has one. */
-export function sticker(word: Word): { src: string | null; ratio: number } {
-  const id = word.toLowerCase();
-  const size = SIZES[id];
-  return size
-    ? { src: `/cheers/${id}.webp`, ratio: Number((size[0] / size[1]).toFixed(3)) }
-    : { src: null, ratio: 2 };
+/** A word's painted sticker (`tools/cheers/stickers.py`) and its shape. */
+export function sticker(word: Word): { src: string; ratio: number } {
+  const id = word.toLowerCase() as Lowercase<Word>;
+  const [width, height] = sizes[id];
+  return { src: `/cheers/${id}.webp`, ratio: Number((width / height).toFixed(3)) };
 }
 
 export interface Spark {

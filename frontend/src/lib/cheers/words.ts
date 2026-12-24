@@ -8,8 +8,8 @@ export type Score = 0 | Level;
 
 export const WORDS = {
   1: ["Spicy", "Hot"],
-  2: ["Fire", "Fireball"],
-  3: ["Exhaust", "Inferno"],
+  2: ["Fire", "Fireball", "Exhaust"],
+  3: ["Inferno"],
 } as const satisfies Record<Level, readonly string[]>;
 export type Word = (typeof WORDS)[Level][number];
 

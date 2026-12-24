@@ -4,7 +4,7 @@
 # ///
 """Cut the painted words over the table ($lib/cheers) out of their green background.
 
-    uv run tools/cheers/stickers.py <folder with fire.png, hot.png...>
+    uv run tools/cheers/stickers.py <folder with fire.png, hot.jpg...>
 
 Each picture (docs/art-prompts.md, Part 6) becomes `frontend/static/cheers/<word>.webp`,
 trimmed to the sticker, and its size goes in `frontend/src/lib/cheers/stickers.json`.
@@ -45,7 +45,7 @@ def main() -> None:
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     sizes = json.loads(SIZES.read_text()) if SIZES.exists() else {}
-    for file in sorted(args.folder.glob("*.png")):
+    for file in sorted(f for f in args.folder.iterdir() if f.suffix in (".png", ".jpg", ".jpeg")):
         image = cut(Image.open(file))
         image = image.resize((WIDTH, round(WIDTH * image.height / image.width)), Image.LANCZOS)
         out = OUT / f"{file.stem}.webp"

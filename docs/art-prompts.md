@@ -287,14 +287,14 @@ One picture per game for the hub (`/`). Truco, the first one, is a whole matchbo
 
 ## Part 6: The words over the table
 
-The words that land on the table after a great play (`.claude/rules/cheers.md`) are stickers, printed by the same shop as the matchbox labels: fat brush lettering in flat inks with a thick black outline, on cream paper cut around the shape. In each one a match is part of a letter. "Fire" was the first and is the reference for the others.
+The words that land on the table after a great play (`.claude/rules/cheers.md`) are stickers, printed by the same shop as the matchbox labels: fat brush lettering in flat inks with a thick black outline, on cream paper cut around the shape. In nearly all of them a match is part of a letter. "Fire" was the first and is the reference for the others.
 
 1. Attach "Fire" as the style reference and send the word's prompt. The background is plain green, so nothing in the sticker may be green.
-2. Save each picture as `<word>.png` in a folder and run `uv run tools/cheers/stickers.py <folder>`: it cuts the background out, trims the sticker and writes `static/cheers/<word>.webp`.
+2. Save each picture as `<word>.png` or `.jpg` in a folder and run `uv run tools/cheers/stickers.py <folder>`: it cuts the background out, trims the sticker and writes `static/cheers/<word>.webp`.
 
 - **`fire`**: > The word has just been struck alight. The letter "i" is a wooden match: its stick is the stem and its burning red head is the dot, with a bold flame. That flame catches the tops of the other letters as simple flat ink flames, with a few sparks and one curl of smoke.
-- **`spicy`**: > The first "i" is a wooden match whose head is a small red chilli pepper, with a black stalk, burning with one small flame. The tail of the "y" curls up into a pointed chilli tip.
-- **`hot`**: > The stem of the "t" is a wooden match that has just been lit, with one small flame on its red head. Two wavy lines of heat rise from the "o".
-- **`fireball`**: > The "i" is a wooden match whose head has shot off as a round ball of fire: it flies over the letters "ball" to the upper right and leaves a trail of flat ink flames.
-- **`exhaust`**: > One extra flat ink: electric blue. The "x" is two crossed wooden matches with burning heads. The crossbar of the last "t" is a car's exhaust pipe that blasts a long nitro flame to the right, blue at its core and orange at its tips.
-- **`inferno`**: > The capital "I" is one huge wooden match with a roaring flame. Every other letter is on fire along its top, in a wall of tall flat ink flames that grows towards the end, and the "o" is a ring of fire.
+- **`spicy`**: > The "i" is a wooden match with one flame on its red head and two or three short spark lines at each side. No other fire.
+- **`hot`**: > One bold flame rises from the top of the "o", with a loose lick of fire at each side. No other fire.
+- **`fireball`**: > The "i" is a wooden match whose head is a round ball of fire, blown to the upper right, with a trail of flat ink flames.
+- **`exhaust`**: > The "x" is two crossed wooden matches with burning heads, and a few spark lines around them.
+- **`inferno`**: > The capital "I" is one huge wooden match with a roaring flame, spark lines and one curl of smoke. Every other letter is made of fire: flat ink flames in red, orange, yellow and cream.

@@ -36,7 +36,7 @@ VOICES = [
     "bm_lewis",
 ]
 # The words of `WORDS` (frontend/src/lib/cheers/words.ts), with their level.
-WORDS = {"Spicy": 1, "Hot": 1, "Fire": 2, "Fireball": 2, "Exhaust": 3, "Inferno": 3}
+WORDS = {"Spicy": 1, "Hot": 1, "Fire": 2, "Fireball": 2, "Exhaust": 2, "Inferno": 3}
 RATE = 24_000
 # How much lower than the voice, as a part of its speed.
 DEEP = 0.92

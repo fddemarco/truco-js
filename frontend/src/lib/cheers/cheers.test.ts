@@ -40,12 +40,17 @@ afterEach(() => {
 describe("the words", () => {
   it("gives any word of the level, at random", () => {
     for (const level of LEVELS) {
-      expect([pick(level, 0), pick(level, 0.99)]).toEqual([...WORDS[level]]);
+      expect(WORDS[level].map((_, i) => pick(level, i / WORDS[level].length))).toEqual([
+        ...WORDS[level],
+      ]);
     }
   });
 
-  it("has a recording of every word", () => {
+  it("has a sticker and a recording of every word", () => {
     for (const word of Object.values(WORDS).flat()) {
+      const { src, ratio } = sticker(word);
+      expect(existsSync(`static${src}`), word).toBe(true);
+      expect(ratio).toBeGreaterThan(1);
       expect(existsSync(`static/audio/cheers/${word.toLowerCase()}.ogg`), word).toBe(true);
     }
   });
@@ -72,12 +77,6 @@ describe("the words", () => {
     expect(shout(2, REST_MS - 1)).toBe(true);
     expect(shout(1, REST_MS + 1)).toBe(false);
     expect(shout(1, 2 * REST_MS)).toBe(true);
-  });
-
-  it("shows the painted sticker in its own shape", () => {
-    const { src, ratio } = sticker("Fire");
-    expect(existsSync(`static${src}`)).toBe(true);
-    expect(ratio).toBeGreaterThan(1);
   });
 
   it("throws more with each level", () => {

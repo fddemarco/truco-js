@@ -28,8 +28,7 @@
   $effect(() => {
     const later = setTimeout(() => {
       for (const word of Object.values(WORDS).flat()) {
-        const { src } = sticker(word);
-        if (src) new Image().src = src;
+        new Image().src = sticker(word).src;
       }
     }, FETCH_MS);
     return () => clearTimeout(later);
