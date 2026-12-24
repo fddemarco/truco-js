@@ -1,0 +1,57 @@
+# The Android app
+
+The app is the website's code, built for a phone (`docs/adr/2026-12-24-phones-get-the-web-app-inside-capacitor.md`). It plays truco without a connection and has the shop. What it has and what it doesn't is in the flags (`docs/adr/2026-12-24-one-code-base-two-builds.md`).
+
+## See it on the website
+
+The website is the developer build. Open `/dev` and press **Como la app**: this browser shows what the app's players will see, shop included, with purchases that charge nobody. **Como el sitio** goes back. Nobody else sees the change.
+
+`/dev` also adds fósforos, empties the purse, and says how the next pretend purchase goes (bought, pending, cancelled or failed).
+
+## Install it on a phone
+
+The **Android** workflow (Actions, on each pull request that touches the app, or Run workflow) leaves two files to download:
+
+- `ignitro-user`: what players will have.
+- `ignitro-developer`: everything, with `/dev` in the home's footer. It installs beside the other one.
+
+Unzip it, open the `.apk` on the phone and allow the installation. They are signed with a debug key, so they can't be uploaded to Google Play, and Google Play's purchases don't work in them.
+
+## Build it here
+
+It needs Android Studio (or the Android SDK 36 and Java 21).
+
+```bash
+cd frontend
+pnpm build:app              # or: pnpm build:app --developer
+pnpm app:sync
+cd android && ./gradlew assembleDebug
+```
+
+`pnpm dev:app` opens the user build in the browser, without Android. `bash scripts/app-smoke.sh <apk> <folder>` tries an APK on the phone or emulator that `adb` sees.
+
+## Publish it
+
+Done once, by the owner of the account:
+
+1. **Play Console account** (US$25, once), with the identity check, and a payments profile to be paid. A personal account made after November 2023 has to run a closed test with at least 12 people for 14 days in a row before it can publish to everyone.
+2. **Create the app** with the package `app.ignitro`. It can't be changed after the first upload.
+3. **The upload key.** Make it, and keep the file and its password somewhere safe outside the repository:
+
+   ```bash
+   keytool -genkeypair -v -keystore upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
+   base64 -w0 upload.jks
+   ```
+
+   In GitHub, Settings > Secrets and variables > Actions: `ANDROID_KEYSTORE_BASE64` (what the second command printed), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`upload`) and `ANDROID_KEY_PASSWORD`.
+4. **The products.** Monetize > Products > One-time products: one for each `product` in `frontend/src/lib/shop/items/`, with the same id, active. Today it is `pet_carpincho` (US$1.99 suggested). The price that players see is the one set there.
+5. **License testers.** Settings > License testing: the accounts listed there buy without being charged, in a version installed from Google Play's internal test.
+6. The store's page: privacy policy, content rating, audience (13 or older keeps it out of the Families rules) and data safety (the app sends nothing to us; Google handles the purchases).
+
+For each version: run the **Android release** workflow with its number (`1.0.0`), download the `.aab` and upload it in Play Console, first to the internal test. The workflow publishes nothing by itself.
+
+## Give the app something new
+
+- **A feature:** its `app` in `frontend/src/lib/flags.ts`.
+- **A game:** `inApp: "ready"` in its `entry.ts`, and its `payout.ts` (`docs/adding-a-game.md`).
+- **Something for the shop:** a file in `frontend/src/lib/shop/items/` (`.claude/rules/shop.md`), and its product in Play Console if it is sold for money.

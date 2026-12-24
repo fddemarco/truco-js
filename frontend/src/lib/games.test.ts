@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GAMES, GROUPS, gamesIn, isPlayPath, tileCards } from "./games";
+import { GAMES, GROUPS, gamesIn, isPlayPath, offered, tileCards } from "./games";
 import { isMessageKey } from "./i18n.svelte";
 import { es } from "./messages/es";
 import { SETUPS } from "./setup/games";
@@ -33,6 +33,15 @@ describe("the games catalogue", () => {
       expect(tileCards(game).length).toBeGreaterThan(0);
       expect(tileCards(game).every((src) => /\.(webp|svg)$/.test(src))).toBe(true);
     }
+  });
+});
+
+describe("the games of the app for phones", () => {
+  it("are truco, and the ones it announces, which don't open yet", () => {
+    const shown = offered(GAMES, false);
+    expect(shown.filter((g) => !g.soon).map((g) => g.id)).toEqual(["truco"]);
+    expect(shown.filter((g) => g.soon).length).toBeGreaterThan(0);
+    expect(shown.length).toBeLessThan(GAMES.length);
   });
 });
 

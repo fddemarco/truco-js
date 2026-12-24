@@ -45,7 +45,7 @@ UI ──/api (vite proxy | Vercel rewrite)──▶ FastAPI ──▶ SQLite da
   the view's `hint` is the move a dificil bot would make). Truco's richer learning tree (`lib/tutorial/`) stays its own.
   A game too simple for lessons says `lessons: false` in its entry and has none.
 - **Docs for people:** `README.md` (entry point and docs index), `docs/api.md` (the endpoints every game shares, with curl examples; a game's own are in `docs/api/<game>.md`;
-  Swagger UI at `/api/docs`), `docs/experiments.md` (the `/lab` pages and offline tools), `docs/deployment.md`, `docs/table-design.md` (the table's design guide: layers, colours, controls, the rules a UI change keeps and why;
+  Swagger UI at `/api/docs`), `docs/experiments.md` (the `/lab` pages and offline tools), `docs/deployment.md`, `docs/android.md` (the app for phones: try it, build it, publish it), `docs/table-design.md` (the table's design guide: layers, colours, controls, the rules a UI change keeps and why;
   read it before changing the table), `docs/ui-decisions/` (the UI decision log, a file per decision).
   Keep them in sync when you change what they describe.
 - **Architecture decision records** (`docs/adr/`, how to and template in its README): every architectural decision (wide impact, global effect, hard to change: state, the API's shape, what runs where, security and abuse limits, deleting data, hosting limits) gets a record, a dated file, in the pull request that makes it: context, the decision, the options weighed, the consequences.
@@ -61,6 +61,9 @@ UI ──/api (vite proxy | Vercel rewrite)──▶ FastAPI ──▶ SQLite da
 - **Installable and full screen on phones**: `frontend/static/manifest.webmanifest` + the service worker make the app installable (Add to Home screen), and it then opens full screen from its own icon on Android and iPhone.
   In a phone's browser, a full-screen button (Fullscreen API; not on iPhones, which refuse it) sits in the homes' corners and the table menus;
   computers get none (the browser's own F11). See `frontend/src/lib/screen.svelte.ts`.
+- **The Android app and the feature flags**: `frontend/android/` is the web app inside Capacitor, with truco only, nothing online, and a shop.
+  `lib/flags.ts` says what each build has: the developer build (the site, with its switches at `/dev`) and the user build (Google Play).
+  A new feature that not everyone should have gets a flag there. See `docs/android.md` and `.claude/rules/shop.md`.
 - Everything under `data/` is local state and gitignored. `make clean` resets it.
 
 ## Commands
@@ -71,6 +74,7 @@ UI ──/api (vite proxy | Vercel rewrite)──▶ FastAPI ──▶ SQLite da
 - Lint + typecheck: `make lint` (ruff, pyright, svelte-check, prettier)
 - Tests with coverage floors (as CI): `make coverage` (backend `fail_under` in `pyproject.toml`, frontend thresholds in `vite.config.ts`)
 - Format: `make fmt`
+- Build the app for phones: `cd frontend && pnpm build:app [--developer] && pnpm app:sync` (`pnpm dev:app` opens it in the browser; the APK comes from the Android workflow, `docs/android.md`)
 - Regenerate TS API types: `make gen-api`
 - Process an avatar gallery: `uv run tools/art/avatars.py sheet <character> <gallery>`
 - Edit a seña (mirror, lift, patch, SVG overlay, realign): `uv run tools/art/avatars.py <command> ...` (`--help` for each)

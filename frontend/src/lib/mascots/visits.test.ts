@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { CAT_FUR, dress, HAT } from "./coats";
+import { cat, dog } from "./drawing";
 import {
+  AT_HOME,
   catVisit,
   dogVisit,
   hurried,
@@ -8,6 +11,7 @@ import {
   mascotOf,
   OUT,
   tapped,
+  tappedAtHome,
   walks,
   type Mood,
   type Step,
@@ -126,5 +130,35 @@ describe("laneOf", () => {
     const lane = laneOf(small, [box(0, 0, 1366, 768)]);
     expect(lane.width).toBe(96);
     expect(lane.feet).toBeLessThan(768);
+  });
+});
+
+describe("at home", () => {
+  it("nobody walks away, tapped or not", () => {
+    for (const who of ["cat", "dog", "carpincho"] as const) {
+      expect(AT_HOME[who].some(walks)).toBe(false);
+      for (const taps of [0, 1, 2]) {
+        const next = tappedAtHome(who, AT_HOME[who][0], AT_HOME[who].slice(1), taps)!;
+        expect(next[0]).not.toEqual(AT_HOME[who][0]);
+        expect(next.some(walks)).toBe(false);
+      }
+    }
+  });
+});
+
+describe("a coat", () => {
+  it("changes only the colours it says, and leaves the drawing alone without one", () => {
+    const own = dress("cat", cat(), null);
+    expect(own).toBe(cat().replaceAll(HAT, ""));
+    const red = dress("cat", cat(), { colours: { coat: "#c9652a" } });
+    expect(red).not.toContain(CAT_FUR.coat);
+    expect(red.replaceAll("#c9652a", CAT_FUR.coat)).toBe(own);
+  });
+
+  it("puts a hat on every head", () => {
+    const heads = dog.split(HAT).length - 1;
+    const hatted = dress("dog", dog, { hat: "<path id='hat'/>" });
+    expect(heads).toBeGreaterThan(0);
+    expect(hatted.split("id='hat'").length - 1).toBe(heads);
   });
 });
