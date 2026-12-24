@@ -24,6 +24,7 @@
   import { INK } from "./charts/Plot.svelte";
   import RivalsChart from "./charts/RivalsChart.svelte";
   import ScoreChart from "./charts/ScoreChart.svelte";
+  import SingChart from "./charts/SingChart.svelte";
   import SingMap from "./charts/SingMap.svelte";
   import TantoChart from "./charts/TantoChart.svelte";
   import TantoRivals from "./charts/TantoRivals.svelte";
@@ -108,6 +109,8 @@
     <AcceptChart />
   {:else if stat === "bluff"}
     <BluffChart />
+  {:else if stat === "singValue"}
+    <SingChart />
   {:else if stat === "singMap"}
     <SingMap />
   {:else if stat === "envidoOdds"}

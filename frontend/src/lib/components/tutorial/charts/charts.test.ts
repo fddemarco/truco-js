@@ -38,6 +38,16 @@ describe("the formulas' charts", () => {
     expect(verdict()).toMatch(/^Don't bluff/);
   });
 
+  it("sings only as the favourite when the rival always accepts", async () => {
+    show("singValue");
+    await slide(/chance of winning/, 51);
+    expect(verdict()).toMatch(/^Sing /);
+    await slide(/chance of winning/, 40);
+    expect(verdict()).toMatch(/^Stay quiet Singing is worth −0.4 points and staying quiet −0.2/);
+    await fireEvent.click(screen.getByRole("button", { name: "Vale cuatro" }));
+    expect(points()[0]).toContain("50%");
+  });
+
   it("joins the hand and the refusals", async () => {
     show("singMap");
     await slide(/refuses/, 0);
@@ -88,6 +98,7 @@ describe("the formulas' charts", () => {
     ["tantoRivals", 1],
     ["breakEven", 1],
     ["bluff", 1],
+    ["singValue", 1],
     ["singMap", 2],
     ["envidoOdds", 1],
     ["score", 2],

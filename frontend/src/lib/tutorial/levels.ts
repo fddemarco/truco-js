@@ -34,6 +34,7 @@ export type StatKey =
   | "breakEven"
   | "needed"
   | "bluff"
+  | "singValue"
   | "singMap"
   | "envidoOdds"
   | "score"

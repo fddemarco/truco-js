@@ -436,6 +436,11 @@ export const en: Record<SharedKey, string> = {
   "learn.chart.accept.values": "Accepting is worth {yes} points and refusing {no}.",
   "learn.chart.bluff.label":
     "Bluffing with {canto} against staying quiet, by how often the rival refuses: they cross at {bar}.",
+  "learn.chart.value.label":
+    "Singing {canto} against staying quiet, by your chance of winning, if the rival always accepts: they cross at {bar}.",
+  "learn.chart.value.p1": "{bar}: here the answer changes.",
+  "learn.chart.value.p1.text":
+    "Singing and staying quiet come to the same: 0. If you are the favourite, sing.",
   "learn.chart.map.label":
     "Sing or stay quiet in {canto}, by how often the rival refuses and your chance of winning. From {bar} of refusals singing pays with any hand.",
   "learn.chart.yourTanto": "Your tanto",

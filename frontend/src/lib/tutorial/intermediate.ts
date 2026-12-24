@@ -321,8 +321,11 @@ export const INTERMEDIATE: Level[] = [
     id: "apuestas",
     tier: "intermediate",
     card: "1o",
-    title: l("¿Quiero?", "Quiero?"),
-    summary: l("Cuándo conviene aceptar un canto.", "When accepting a canto pays."),
+    title: l("¿Canto o quiero?", "Sing or accept?"),
+    summary: l(
+      "Qué chance necesita el que canta y el que contesta.",
+      "What chance the one singing needs, and the one answering.",
+    ),
     practice: duel,
     steps: [
       {
@@ -403,6 +406,41 @@ export const INTERMEDIATE: Level[] = [
         explain: l(
           "Con 33 siendo mano no perdés nunca. Si quiere, ganás el partido; si no quiere, sumás 2.",
           "With 33 as mano you can't lose. If they accept you win the partido; if they refuse, you get 2.",
+        ),
+      },
+      {
+        kind: "info",
+        title: l("Ahora cantás vos", "Now you sing"),
+        body: l(
+          "El rival te quiere siempre: tu truco duplica lo que se juega. En cuatro manos, si ganás tres sumás 4 en vez de 2. Si ganás una, perdés 4 en vez de 2. Cantá si ganás más de la **mitad**.",
+          "The rival always accepts, so your truco doubles what is played for. In four manos, win three and you get 4 instead of 2. Win one and you lose 4 instead of 2. Sing if you win more than **half**.",
+        ),
+        stat: "singValue",
+      },
+      {
+        kind: "choice",
+        prompt: l(
+          "Tenés 40 % de chance y el rival quiere siempre. ¿Cantás truco?",
+          "You have a 40% chance and the rival always accepts. Do you sing truco?",
+        ),
+        options: [l("Sí", "Yes"), l("No", "No")],
+        answer: 1,
+        explain: l(
+          "Callado perdés 0,2 por mano; cantando, 0,4. No sos favorito.",
+          "Quiet, you lose 0.2 per mano; singing, 0.4. You aren't the favourite.",
+        ),
+      },
+      {
+        kind: "choice",
+        prompt: l(
+          "Con el mismo 40 %, ahora el truco te lo cantan a vos. ¿Querés?",
+          "With the same 40%, now you are the one being sung truco. Do you accept?",
+        ),
+        options: [l("Sí", "Yes"), l("No", "No")],
+        answer: 0,
+        explain: l(
+          "Queriendo perdés 0,4 por mano; si no querés, 1. El que canta necesita 50 %; el que contesta, 25 %.",
+          "Accepting loses 0.4 per mano; refusing, 1. The one singing needs 50%; the one answering, 25%.",
         ),
       },
     ],

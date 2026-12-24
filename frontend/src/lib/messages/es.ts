@@ -439,6 +439,10 @@ export const es = {
   "learn.chart.accept.values": "Querer vale {yes} y no querer {no} puntos.",
   "learn.chart.bluff.label":
     "Farolear con {canto} contra callar, según cada cuánto no quiere el rival: se cruzan en {bar}.",
+  "learn.chart.value.label":
+    "Cantar {canto} contra callar, según tu chance de ganar, si el rival siempre quiere: se cruzan en {bar}.",
+  "learn.chart.value.p1": "{bar}: acá cambia la respuesta.",
+  "learn.chart.value.p1.text": "Cantar y callar dan lo mismo: 0. Si sos favorito, cantá.",
   "learn.chart.map.label":
     "Cantar o callar en {canto}, según cada cuánto no quiere el rival y tu chance de ganar. Con {bar} de rechazos conviene cantar con cualquier mano.",
   "learn.chart.yourTanto": "Tu tanto",
