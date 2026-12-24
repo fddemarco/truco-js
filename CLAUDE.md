@@ -78,6 +78,7 @@ UI ──/api (vite proxy | Vercel rewrite)──▶ FastAPI ──▶ SQLite da
 - Record the games' songs from their scores (`--check` only reads them; needs ffmpeg): `cd frontend && pnpm music <game>/<song>`
 - Draw the mahjong tiles: `cd frontend && pnpm gen-mahjong` (the characters' outlines: `tools/art/mahjong_glyphs.py`)
 - Measure how rare each game's plays are, for the words over the table (`.claude/rules/cheers.md`): `cd backend && uv run python ../tools/scores/measure.py [game...]`
+- Cut out the stickers of those words (`docs/art-prompts.md` Part 6): `uv run tools/cheers/stickers.py <folder>`
 - Record the voice of those words: `uv run tools/cheers/voice.py <model folder>`
 - Record generala's dice throws again (after changing the die, the felt or the cup): `cd frontend && pnpm bake-throws`
 - Work out generala's averages again (after changing what a box is worth; `--check` compares only): `cd backend && uv run python ../tools/generala/averages.py`

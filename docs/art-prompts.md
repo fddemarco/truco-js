@@ -284,3 +284,17 @@ One picture per game for the hub (`/`). Truco, the first one, is a whole matchbo
 - [ ] Any card in sight belongs to the game's deck: Spanish suits, except in canasta and póker.
 - [ ] Nothing important touches the edges, and no matchbox or shadow is painted around the label.
 - [ ] Beside the others it looks like the same printer made it, and its background isn't its neighbour's.
+
+## Part 6: The words over the table
+
+The words that land on the table after a great play (`.claude/rules/cheers.md`) are stickers, printed by the same shop as the matchbox labels: fat brush lettering in flat inks with a thick black outline, on cream paper cut around the shape. In each one a match is part of a letter. "Fire" was the first and is the reference for the others.
+
+1. Attach "Fire" as the style reference and send the word's prompt. The background is plain green, so nothing in the sticker may be green.
+2. Save each picture as `<word>.png` in a folder and run `uv run tools/cheers/stickers.py <folder>`: it cuts the background out, trims the sticker and writes `static/cheers/<word>.webp`.
+
+- **`fire`**: > The word has just been struck alight. The letter "i" is a wooden match: its stick is the stem and its burning red head is the dot, with a bold flame. That flame catches the tops of the other letters as simple flat ink flames, with a few sparks and one curl of smoke.
+- **`spicy`**: > The first "i" is a wooden match whose head is a small red chilli pepper, with a black stalk, burning with one small flame. The tail of the "y" curls up into a pointed chilli tip.
+- **`hot`**: > The stem of the "t" is a wooden match that has just been lit, with one small flame on its red head. Two wavy lines of heat rise from the "o".
+- **`fireball`**: > The "i" is a wooden match whose head has shot off as a round ball of fire: it flies over the letters "ball" to the upper right and leaves a trail of flat ink flames.
+- **`exhaust`**: > One extra flat ink: electric blue. The "x" is two crossed wooden matches with burning heads. The crossbar of the last "t" is a car's exhaust pipe that blasts a long nitro flame to the right, blue at its core and orange at its tips.
+- **`inferno`**: > The capital "I" is one huge wooden match with a roaring flame. Every other letter is on fire along its top, in a wall of tall flat ink flames that grows towards the end, and the "o" is a ring of fire.

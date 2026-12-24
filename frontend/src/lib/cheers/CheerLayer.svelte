@@ -3,8 +3,10 @@
   import { profile } from "$lib/profile.svelte";
   import type { Beat } from "$lib/table/beats";
   import { cheers as words } from "./cheer.svelte";
+  import { sticker } from "./burst";
   import CheerBurst from "./CheerBurst.svelte";
   import { cheerFor, type GameCheers } from "./grade";
+  import { WORDS } from "./words";
 
   // The words over a table: it watches the moves as they play, asks the game how great each one
   // is and shows what it earns.
@@ -20,6 +22,18 @@
     thinking: boolean;
     mySeats: readonly number[];
   } = $props();
+
+  // The stickers are fetched once the table has had time for its own pictures.
+  const FETCH_MS = 5000;
+  $effect(() => {
+    const later = setTimeout(() => {
+      for (const word of Object.values(WORDS).flat()) {
+        const { src } = sticker(word);
+        if (src) new Image().src = src;
+      }
+    }, FETCH_MS);
+    return () => clearTimeout(later);
+  });
 
   let seen: number | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;

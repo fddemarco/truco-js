@@ -1,16 +1,17 @@
 <script lang="ts">
   import "@fontsource/ranchers/latin-400.css";
   import type { Cheer } from "./cheer.svelte";
-  import { letters, sparks } from "./burst";
+  import { sparks, sticker } from "./burst";
   import { showMs } from "./words";
 
-  // A word that bursts over the table after a great play: fat glossy letters that pop one after
-  // the other, fire behind them and lit matches flying out. Only a picture: it takes no clicks
-  // and screen readers skip it. The greater the play, the bigger it all is.
+  // A word that lands on the table after a great play: a sticker painted like the hub's
+  // matchbox labels, slammed down so that matches and sparks jump, and burnt away from below
+  // when it goes. Flat inks, as printed: no glow, no rays, no gradients. Only a picture: it takes
+  // no clicks and screen readers skip it. The greater the play, the bigger it all is.
   let { cheer, pace, onDone }: { cheer: Cheer; pace: number; onDone: () => void } = $props();
 
   const ms = $derived(showMs(cheer.level, pace));
-  const row = $derived(letters(cheer.word));
+  const picture = $derived(sticker(cheer.word));
   const flying = $derived(sparks(cheer.level, cheer.key));
 
   $effect(() => {
@@ -18,79 +19,71 @@
     return () => clearTimeout(timer);
   });
 
-  const FLAME =
-    "M50 150C12 150 0 118 12 88C18 72 30 66 28 42C44 52 48 66 46 78C58 58 60 30 50 0C82 24 100 66 92 104C88 134 76 150 50 150Z";
-  /** The flames behind the word, side by side: their height and their own flicker. */
-  const FLAMES = [0.7, 1, 0.82, 1.18, 0.9, 1.25, 0.86, 1.1, 0.75];
-  const LAYERS = ["edge", "rim", "fill"] as const;
+  const LAYERS = ["paper", "ink", "fill"] as const;
 </script>
 
 <div
-  class="cheer level-{cheer.level} {cheer.word.toLowerCase()}"
-  style="--show: {ms}ms; --letters: {cheer.word.length}"
+  class="cheer level-{cheer.level}"
+  style="--show: {ms}ms; --ratio: {picture.ratio}"
   data-testid="cheer"
   data-word={cheer.word}
   aria-hidden="true"
 >
   <div class="stage">
-    <div class="glow"></div>
-    {#if cheer.word === "Fireball"}
-      <div class="ball"></div>
-    {/if}
-    {#if cheer.word === "Exhaust"}
-      <div class="jet"></div>
-      {#each [0, 1, 2, 3, 4] as i (i)}
-        <div class="smoke" style="--i: {i}"></div>
-      {/each}
-    {/if}
-    {#if cheer.level > 1}
-      <div class="flames">
-        {#each FLAMES as tall, i (i)}
-          <svg viewBox="0 0 100 150" style="--tall: {tall}; --i: {i}">
-            <path class="outer" d={FLAME} />
-            <path class="inner" d={FLAME} transform="translate(25 66) scale(.5 .54)" />
-          </svg>
-        {/each}
-      </div>
-    {/if}
     {#each flying as s, i (i)}
       <div
         class="fly"
-        style="--x: {s.x}; --y: {s.y}; --turn: {s.turn}deg; --size: {s.size}; --wait: {s.wait}ms"
+        style="--x: {s.x}; --y: {s.y}; --from: {s.angle}deg; --turn: {s.match
+          ? s.turn
+          : 0}deg; --size: {s.size}; --wait: {s.wait}ms"
       >
         {#if s.match}
-          <svg viewBox="-9 -22 18 62">
-            <rect x="-2" y="0" width="4" height="38" rx="1" fill="#f0c98d" />
-            <path d="M0 -20C-9 -8 -7 4 0 6C7 4 9 -8 0 -20Z" fill="var(--flame)" />
-            <ellipse rx="3.6" ry="5" cy="1" fill="#b3261a" />
+          <svg viewBox="-12 -26 24 70">
+            <g class="under">
+              <rect x="-2.5" y="0" width="5" height="38" />
+              <path d="M0 -20C-9 -8 -7 4 0 6C7 4 9 -8 0 -20Z" />
+            </g>
+            <rect class="wood" x="-2.5" y="0" width="5" height="38" />
+            <path class="flame" d="M0 -20C-9 -8 -7 4 0 6C7 4 9 -8 0 -20Z" />
+            <ellipse class="head" rx="3.4" ry="4.6" cy="1" />
           </svg>
         {:else}
-          <i></i>
+          <svg viewBox="-12 -35 24 70">
+            <path class="under" d="M0 -16V14" />
+            <path class="spark" d="M0 -16V14" />
+          </svg>
         {/if}
       </div>
     {/each}
-    <div class="word">
-      {#each LAYERS as layer (layer)}
-        <div class="row {layer}">
-          {#each row as l, i (i)}
-            <span class="arc" style="--at: {l.at}; --i: {i}"><b>{l.char}</b></span>
-          {/each}
-        </div>
-      {/each}
+    <div class="slam">
+      <div class="print">
+        {#if picture.src}
+          <div class="ember" style="--sticker: url({picture.src})"></div>
+          <img class="burn" src={picture.src} alt="" />
+        {:else}
+          <!-- Until it is painted: the same inks on the app's lettering. -->
+          <div class="word burn" style="--letters: {cheer.word.length}">
+            {#each LAYERS as layer (layer)}
+              <span class={layer}>{cheer.word}</span>
+            {/each}
+          </div>
+        {/if}
+      </div>
     </div>
   </div>
 </div>
 
 <style>
   .cheer {
-    --light: #fff3b0;
-    --mid: #ff9a1f;
-    --deep: #e2370b;
-    --edge: #4a0d02;
-    --flame: #ff8a1c;
-    --core: #ffe27a;
-    --most: 8rem;
+    --red: #e04a24;
+    --orange: #f0852a;
+    --yellow: #f2b233;
+    --cream: #f3e4c6;
+    --ink: #1f1d1a;
+    --most: 23rem;
     --wide: 62vw;
+    /* As wide as the level says, and never wider than the screen or taller than half of it. */
+    --width: min(var(--most), var(--wide), 46vh * var(--ratio));
     position: fixed;
     inset: 0;
     z-index: 58;
@@ -99,58 +92,16 @@
     overflow: hidden;
     pointer-events: none;
     padding-bottom: 12vh;
-    /* As big as the level says, and never wider than the screen or taller than a third of it. */
-    font:
-      400 min(var(--most), calc(var(--wide) / (var(--letters) * 0.5 + 0.3)), 30vh) / 1 "Ranchers",
-      "Arial Black",
-      sans-serif;
+    font-size: calc(var(--width) / 5);
     user-select: none;
   }
   .level-2 {
-    --most: 10rem;
+    --most: 30rem;
     --wide: 78vw;
   }
   .level-3 {
-    --most: 12rem;
-    --wide: 88vw;
-  }
-  .spicy {
-    --light: #ffd0a8;
-    --mid: #f5402c;
-    --deep: #a80a1c;
-    --edge: #3d0208;
-    --flame: #ff5a36;
-  }
-  .hot {
-    --light: #fff0a0;
-    --mid: #ffa51f;
-    --deep: #ef5a00;
-  }
-  .fire {
-    --light: #fffbd0;
-    --mid: #ffc21a;
-    --deep: #f03a0a;
-  }
-  .fireball {
-    --light: #fff6c4;
-    --mid: #ff7a1a;
-    --deep: #c81408;
-  }
-  .exhaust {
-    --light: #eafcff;
-    --mid: #35b6ff;
-    --deep: #1c3fd6;
-    --edge: #07103f;
-    --flame: #2f8dff;
-    --core: #d5f6ff;
-  }
-  .inferno {
-    --light: #ffe98a;
-    --mid: #ff4d12;
-    --deep: #8f0410;
-    --edge: #2b0004;
-    --flame: #ff3b0a;
-    --core: #ffc93a;
+    --most: 38rem;
+    --wide: 92vw;
   }
 
   /* A point in the middle: everything is centred on it, whatever its size. */
@@ -158,234 +109,158 @@
     display: grid;
     grid-template: 0 / 0;
     place-items: center;
-    animation: leave var(--show) ease-in both;
   }
   .stage > * {
     grid-area: 1 / 1;
   }
-  .word {
+  .slam {
+    filter: drop-shadow(0 0.08em 0 rgb(0 0 0 / 0.35));
+    animation: slam 0.42s cubic-bezier(0.5, 0, 0.7, 1) both;
+  }
+  /* The flicker of a drawing made again and again, a few times a second. */
+  .print {
     position: relative;
+    width: var(--width);
+    aspect-ratio: var(--ratio);
+    animation: print 0.42s steps(1) 0.42s infinite;
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* It burns from below: what is left ends in flames, moved up over the sticker, and the fire is
+     the same shape in flat orange, a little behind. */
+  .burn,
+  .ember {
+    --edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 240' preserveAspectRatio='none'%3E%3Cpath d='M0 0H100V115Q99.3 112.0 97.1 102.2Q94.8 111.0 93 116.0Q92.3 112.0 89.9 102.5Q87.8 111.0 86 116.0Q85.2 112.0 83.1 104.1Q80.0 111.0 78 116.0Q77.3 112.0 73.9 106.7Q72.8 111.0 71 116.0Q70.2 112.0 66.7 102.9Q65.0 111.0 63 116.0Q62.4 112.0 60.1 103.3Q58.5 111.0 57 116.0Q56.1 112.0 53.5 102.2Q50.2 111.0 48 116.0Q47.4 112.0 45.6 107.5Q43.5 111.0 42 116.0Q41.1 112.0 37.0 106.7Q35.2 111.0 33 116.0Q32.4 112.0 29.7 102.8Q28.5 111.0 27 116.0Q26.3 112.0 24.0 105.6Q21.8 111.0 20 116.0Q19.2 112.0 15.7 107.1Q14.0 111.0 12 116.0Q11.5 112.0 9.1 102.1Q8.2 111.0 7 116.0Q6.3 112.0 3.5 105.9Q1.8 111.0 0 116.0Z'/%3E%3C/svg%3E");
+    mask: var(--edge) 0 0 / 100% 240% no-repeat;
+    animation: burn calc(var(--show) * 0.2) ease-in calc(var(--show) * 0.77) both;
+  }
+  .ember {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(var(--orange), var(--orange));
+    mask:
+      var(--edge) 0 0 / 100% 240% no-repeat,
+      var(--sticker) 0 0 / 100% 100% no-repeat;
+    mask-composite: intersect;
+    animation-delay: calc(var(--show) * 0.785);
+  }
+
+  .word {
     display: grid;
-    filter: drop-shadow(0 0.06em 0.05em rgb(0 0 0 / 0.45));
+    height: 100%;
+    place-items: center;
+    font:
+      400 calc(var(--width) / (var(--letters) * 0.5 + 0.4)) / 1 "Ranchers",
+      "Arial Black",
+      sans-serif;
+    rotate: -7deg;
+    transform: skewX(-8deg);
   }
-  .row {
+  .word span {
     grid-area: 1 / 1;
-    display: flex;
-    white-space: pre;
-  }
-  .arc {
-    display: block;
-    transform: translateY(calc(var(--at) * var(--at) * 0.22em)) rotate(calc(var(--at) * 9deg));
-  }
-  b {
-    display: block;
-    padding: 0.12em 0.02em 0.16em;
-    font-weight: 400;
-    transform-origin: 50% 85%;
-    animation: pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) calc(var(--i) * 45ms) both;
-  }
-  .edge b {
-    color: var(--edge);
-    -webkit-text-stroke: 0.3em var(--edge);
-    paint-order: stroke fill;
-  }
-  .rim b {
-    color: #fff6dc;
-    -webkit-text-stroke: 0.16em #fff6dc;
-  }
-  .edge b,
-  .rim b {
     stroke-linejoin: round;
   }
-  /* The gloss: a light top with a hard edge, as on a sweet. */
-  .fill b {
-    color: transparent;
-    background: linear-gradient(
-      to bottom,
-      var(--light) 14%,
-      color-mix(in oklab, var(--light), var(--mid) 45%) 46%,
-      var(--mid) 47%,
-      var(--deep) 88%
-    );
-    background-clip: text;
+  .paper {
+    color: var(--cream);
+    -webkit-text-stroke: 0.36em var(--cream);
   }
-
-  .glow {
-    width: calc(var(--letters) * 0.5em + 3em);
-    height: 3.4em;
-    border-radius: 50%;
-    background: radial-gradient(
-      closest-side,
-      color-mix(in srgb, var(--mid), transparent 25%),
-      transparent
-    );
-    animation: grow 0.45s ease-out both;
+  .ink {
+    color: var(--ink);
+    -webkit-text-stroke: 0.15em var(--ink);
   }
-
-  .flames {
-    display: flex;
-    align-items: flex-end;
-    width: calc(var(--letters) * 0.5em + 0.5em);
-    height: 1.5em;
-    margin-bottom: 0.75em;
-  }
-  .level-3 .flames {
-    height: 2em;
-    margin-bottom: 1.1em;
-  }
-  .flames svg {
-    flex: 1;
-    min-width: 0;
-    height: calc(var(--tall) * 78%);
-    margin: 0 -3.5%;
-    overflow: visible;
-    transform-origin: 50% 100%;
-    animation:
-      rise 0.4s ease-out calc(var(--i) * 35ms) both,
-      flicker 0.34s ease-in-out calc(var(--i) * -90ms) infinite alternate;
-  }
-  .outer {
-    fill: var(--flame);
-  }
-  .inner {
-    fill: var(--core);
+  .fill {
+    color: var(--red);
+    text-shadow: -0.02em -0.02em 0 var(--yellow);
   }
 
   .fly {
-    width: calc(var(--size) * 0.5em);
-    height: calc(var(--size) * 0.5em);
-    display: grid;
-    place-items: center;
-    animation: fly 1.1s cubic-bezier(0.15, 0.7, 0.4, 1) var(--wait) both;
+    width: 0.4em;
+    height: 1.15em;
+    scale: var(--size);
+    animation: fly 0.95s cubic-bezier(0.12, 0.7, 0.4, 1) calc(0.2s + var(--wait)) both;
   }
   .fly svg {
-    width: 0.24em;
-    height: 0.82em;
-    scale: var(--size);
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
   }
-  i {
-    width: 34%;
-    height: 34%;
-    border-radius: 50%;
-    background: var(--core);
-    box-shadow: 0 0 0.12em 0.05em var(--flame);
+  .fly :is(rect, path, ellipse) {
+    stroke: var(--ink);
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+    stroke-linecap: round;
   }
-
-  .ball {
-    width: 2.4em;
-    height: 2.4em;
-    border-radius: 50%;
-    background: radial-gradient(
-      circle at 55% 50%,
-      #fffbe0 12%,
-      #ffd23a 32%,
-      #ff6a12 58%,
-      #ff3a0a00 72%
-    );
-    animation: hit 0.7s ease-in both;
+  .fly .under,
+  .fly .under * {
+    fill: none;
+    stroke: var(--cream);
+    stroke-width: 9;
   }
-  .jet {
-    width: calc(var(--letters) * 0.5em + 4em);
-    height: 1.1em;
-    border-radius: 50%;
-    background: radial-gradient(closest-side, #eafcff 30%, #35b6ff 55%, #1c3fd6 78%, transparent);
-    filter: blur(0.06em);
-    opacity: 0.85;
-    animation: jet 0.5s ease-out both;
+  .wood {
+    fill: #e9bb6c;
   }
-  .smoke {
-    width: 1.3em;
-    height: 1.3em;
-    border-radius: 50%;
-    background: radial-gradient(closest-side, rgb(60 66 84 / 0.75), rgb(60 66 84 / 0));
-    animation: smoke 1.6s ease-out calc(var(--i) * 110ms) both;
+  .flame {
+    fill: var(--orange);
+  }
+  .head {
+    fill: #b3261a;
+  }
+  .fly .spark {
+    fill: none;
+    stroke: var(--red);
+    stroke-width: 4.5;
   }
 
-  @keyframes pop {
+  @keyframes slam {
     from {
-      transform: scale(0) rotate(-14deg);
+      transform: scale(2.6) rotate(-14deg);
+      opacity: 0;
     }
-    55% {
-      transform: scale(1.22, 1.3);
-    }
-    78% {
-      transform: scale(1.05, 0.9);
-    }
-  }
-  @keyframes leave {
-    82% {
-      transform: none;
+    45% {
       opacity: 1;
     }
-    100% {
-      transform: scale(1.25);
-      opacity: 0;
+    55% {
+      transform: scale(0.93) rotate(2deg);
+    }
+    78% {
+      transform: scale(1.04) rotate(-1deg);
     }
   }
-  @keyframes grow {
-    from {
-      scale: 0;
-      opacity: 0;
+  @keyframes print {
+    0% {
+      transform: none;
+    }
+    33% {
+      transform: rotate(0.7deg) scale(1.006);
+    }
+    66% {
+      transform: rotate(-0.6deg) translateY(0.4%);
     }
   }
-  @keyframes rise {
-    from {
-      scale: 0.6 0;
-    }
-  }
-  @keyframes flicker {
-    from {
-      transform: scaleY(0.9) skewX(-4deg);
-    }
+  @keyframes burn {
     to {
-      transform: scaleY(1.1) skewX(5deg);
+      mask-position:
+        0 100%,
+        0 0;
     }
   }
   @keyframes fly {
     from {
-      transform: translate(0, 0) scale(0.2);
+      transform: rotate(var(--from)) scale(0.3);
       opacity: 0;
     }
-    15% {
-      opacity: 1;
-    }
-    70% {
+    12%,
+    72% {
       opacity: 1;
     }
     to {
-      transform: translate(calc(var(--x) * 1em), calc(var(--y) * 1em + 0.6em)) rotate(var(--turn));
-      opacity: 0;
-    }
-  }
-  @keyframes hit {
-    from {
-      transform: translate(-70vw, -45vh) scale(0.35);
-      opacity: 1;
-    }
-    55% {
-      transform: none;
-      opacity: 1;
-    }
-    to {
-      transform: scale(2.4);
-      opacity: 0;
-    }
-  }
-  @keyframes jet {
-    from {
-      transform: translateX(-90vw);
-    }
-  }
-  @keyframes smoke {
-    from {
-      transform: translate(calc((var(--i) - 2) * 0.9em), 0.4em) scale(0.3);
-      opacity: 0;
-    }
-    30% {
-      opacity: 1;
-    }
-    to {
-      transform: translate(calc((var(--i) - 2) * 1.5em), -1.9em) scale(1.9);
+      transform: translate(calc(var(--x) * 1em), calc(var(--y) * 1em + 0.5em))
+        rotate(calc(var(--from) + var(--turn))) scale(0.75);
       opacity: 0;
     }
   }
@@ -405,14 +280,11 @@
     .stage {
       animation: fade var(--show) linear both;
     }
-    .stage :global(*),
     .stage * {
       animation: none;
     }
     .fly,
-    .ball,
-    .jet,
-    .smoke {
+    .ember {
       display: none;
     }
   }

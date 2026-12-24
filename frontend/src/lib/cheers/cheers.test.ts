@@ -9,7 +9,7 @@ import palabras from "$lib/palabras/cheers";
 import poker from "$lib/poker/cheers";
 import type { Beat } from "$lib/table/beats";
 import truco from "$lib/truco/cheers";
-import { letters, sparks } from "./burst";
+import { sparks, sticker } from "./burst";
 import { cheers } from "./cheer.svelte";
 import CheerLayer from "./CheerLayer.svelte";
 import { cheerFor, type GameCheers } from "./grade";
@@ -74,8 +74,13 @@ describe("the words", () => {
     expect(shout(1, 2 * REST_MS)).toBe(true);
   });
 
-  it("sets the letters on an arc and throws more with each level", () => {
-    expect(letters("Hot").map((l) => l.at)).toEqual([-1, 0, 1]);
+  it("shows the painted sticker in its own shape", () => {
+    const { src, ratio } = sticker("Fire");
+    expect(existsSync(`static${src}`)).toBe(true);
+    expect(ratio).toBeGreaterThan(1);
+  });
+
+  it("throws more with each level", () => {
     expect(sparks(1, 1).length).toBeLessThan(sparks(3, 1).length);
     expect(sparks(2, 1)).not.toEqual(sparks(2, 2));
   });

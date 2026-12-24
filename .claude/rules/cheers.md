@@ -4,6 +4,7 @@ paths:
   - "frontend/src/lib/*/cheers.ts"
   - "frontend/src/lib/*/scores.json"
   - "frontend/static/audio/cheers/**"
+  - "frontend/static/cheers/**"
   - "tools/cheers/**"
   - "tools/scores/**"
 ---
@@ -20,7 +21,10 @@ paths:
   `tools/scores/measure.py` writes it from `tools/scores/<game>.py`, which works out the same points as the game's `cheers.ts`: change both together and measure again (`cd backend && uv run python ../tools/scores/measure.py <game>`).
 - Only plays of this device's seats and their partners count, never a rival's or, for who only watches, anyone's.
   After a word, only a higher level gets another for 45 s (`REST_MS`).
-- `CheerLayer.svelte` watches the beats; `cheer.svelte.ts` holds the word on screen and its rest; `CheerBurst.svelte` draws it (`burst.ts`: where the letters and the sparks go).
+- `CheerLayer.svelte` watches the beats; `cheer.svelte.ts` holds the word on screen and its rest; `CheerBurst.svelte` draws it (`burst.ts`: its picture and what flies out).
   It takes no clicks, is hidden from screen readers, follows the animations' speed down to a time that can be read, and only fades with reduced motion.
+- **Each word is a painted sticker,** `static/cheers/<word>.webp`, in the style of the hub's matchbox labels (`docs/art-prompts.md` Part 6).
+  `tools/cheers/stickers.py` cuts it out and writes its size in `stickers.json`; a word that isn't there yet is lettered in the same inks.
+  It is slammed on the table, matches and sparks jump, and it burns away from below. Flat inks only: no glow, gradients or rays of light.
 - **The voice** is `static/audio/cheers/<word>.ogg`, at the effects' volume, fetched when it is first said.
   `tools/cheers/voice.py` records it (the model and its licence are in its docstring and in `static/audio/LICENSES.md`): run it again after changing a word.

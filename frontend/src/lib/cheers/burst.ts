@@ -1,26 +1,33 @@
-/** Where everything of a word over the table goes (CheerBurst.svelte). */
-import type { Level } from "./words";
+/** The picture of a word over the table and what flies out of it (CheerBurst.svelte). */
+import sizes from "./stickers.json";
+import type { Level, Word } from "./words";
 
-/** A word's letters, each with its place on the arc: from -1 on the left to 1 on the right. */
-export function letters(word: string): { char: string; at: number }[] {
-  const middle = (word.length - 1) / 2;
-  return [...word].map((char, i) => ({ char, at: middle ? (i - middle) / middle : 0 }));
+const SIZES: Readonly<Record<string, number[]>> = sizes;
+
+/** A word's painted sticker (`tools/cheers/stickers.py`) and its shape; no `src` until it has one. */
+export function sticker(word: Word): { src: string | null; ratio: number } {
+  const id = word.toLowerCase();
+  const size = SIZES[id];
+  return size
+    ? { src: `/cheers/${id}.webp`, ratio: Number((size[0] / size[1]).toFixed(3)) }
+    : { src: null, ratio: 2 };
 }
 
 export interface Spark {
-  /** How far it flies, in letters' heights. */
+  /** How far it flies, in fifths of the sticker's width. */
   x: number;
   y: number;
-  /** How much it turns on its way, in degrees. */
+  /** The way it points as it leaves, outwards, and how much it turns on its way, in degrees. */
+  angle: number;
   turn: number;
   size: number;
   wait: number;
-  /** A lit match; the others are embers. */
+  /** A lit match; the others are sparks. */
   match: boolean;
 }
 
 /** How many things fly out with each level. */
-const FLYING = { 1: 10, 2: 18, 3: 28 };
+const FLYING = { 1: 8, 2: 14, 3: 22 };
 
 /** What flies out of a word: all around it, no two the same, and another way each time. */
 export function sparks(level: Level, seed: number): Spark[] {
@@ -31,13 +38,16 @@ export function sparks(level: Level, seed: number): Spark[] {
   };
   return Array.from({ length: count }, (_, i) => {
     const angle = ((i + random(i, 1) * 0.8) / count) * 2 * Math.PI;
-    const far = 1.4 + random(i, 2) * (0.8 + 0.4 * level);
+    const far = 2.1 + random(i, 2) * 1.2;
+    const x = Math.cos(angle) * far * 1.5;
+    const y = Math.sin(angle) * far;
     return {
-      x: Number((Math.cos(angle) * far * 1.5).toFixed(2)),
-      y: Number((Math.sin(angle) * far).toFixed(2)),
-      turn: Math.round((random(i, 3) - 0.5) * 900),
-      size: Number((0.6 + random(i, 4) * 0.7).toFixed(2)),
-      wait: Math.round(60 + random(i, 5) * 260),
+      x: Number(x.toFixed(2)),
+      y: Number(y.toFixed(2)),
+      angle: Math.round((Math.atan2(y, x) * 180) / Math.PI + 90),
+      turn: Math.round((random(i, 3) - 0.5) * 700),
+      size: Number((0.6 + random(i, 4) * 0.5).toFixed(2)),
+      wait: Math.round(random(i, 5) * 160),
       match: i % 2 === 0,
     };
   });
