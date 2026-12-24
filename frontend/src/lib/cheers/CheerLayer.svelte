@@ -9,7 +9,7 @@
   import { WORDS } from "./words";
 
   // The words over a table: it watches the moves as they play, asks the game how great each one
-  // is and shows what it earns.
+  // is and shows what it earns. The player can switch them off (CheersSettings.svelte).
   let {
     cheers,
     beat,
@@ -26,6 +26,7 @@
   // The drawings are fetched once the table has had time for its own pictures.
   const FETCH_MS = 5000;
   $effect(() => {
+    if (!profile.cheers) return words.clear(); // one on the table goes at once
     const later = setTimeout(() => {
       for (const word of Object.values(WORDS).flat()) {
         void drawing(word);
@@ -40,7 +41,7 @@
     if (!beat || thinking || beat.id === seen) return;
     seen = beat.id;
     const earned = cheerFor(cheers, beat, mySeats);
-    if (earned) timer = setTimeout(() => words.shout(earned.level), earned.after);
+    if (earned) timer = setTimeout(() => profile.cheers && words.shout(earned.level), earned.after);
   });
   $effect(() => () => {
     clearTimeout(timer);

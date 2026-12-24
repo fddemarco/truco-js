@@ -354,7 +354,8 @@ the bottom right on a computer and along the bottom on a phone:
   numbers come up 0.3 s apart (`ENVIDO_STAGGER_MS`), the best so far in gold.
 - After a great play a word bursts over the middle of the table (`lib/cheers/`): the only thing
   allowed to cover it, because it is rare, over in about two seconds and takes no clicks. Each
-  game scores its moves and keeps it rare: about one play in ten at most.
+  game scores its moves and keeps it rare: about one play in ten at most. The player can
+  switch the words off in the settings.
 - Respect `prefers-reduced-motion`: animations shorten or stop, and nothing is lost.
 
 ## Screens and chrome

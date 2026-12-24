@@ -245,6 +245,9 @@ export const es = {
   "settings.music": "Música",
   "settings.sfx": "Efectos",
   "settings.mute": "Silenciar todo",
+  "settings.cheers": "Palabras tras una gran jugada",
+  "settings.cheersHint":
+    "Cuando hacés una jugada excelente, una palabra como Fire o Inferno cae sobre la mesa y una voz la dice.",
   "bots.new": "Nuevo bot",
   "bots.cancel": "Cancelar",
   "bots.confirmDelete": "¿Borrar {name}?",
