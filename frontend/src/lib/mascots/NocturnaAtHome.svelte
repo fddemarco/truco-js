@@ -30,6 +30,9 @@
 {/if}
 
 <style>
+  .nocturna {
+    width: 11.5rem;
+  }
   /* Lying down, the drawing has her to the left: her middle stays where she sits. */
   .nocturna :global([data-pose="lie"]) {
     transform: translateX(9%);

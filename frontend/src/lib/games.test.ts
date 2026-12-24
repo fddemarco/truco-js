@@ -51,7 +51,8 @@ describe.each(GAMES.map((g) => [g.id, g] as const))("the files of %s", (id, game
     if (!solo) own.push("setup", "table");
     if (!solo && id !== "truco") own.push("sample");
     expect(own.filter((file) => !has(`./${id}/${file}.ts`))).toEqual([]);
-    const pages = ["", "learn/", "rules/", solo ? "play/" : "local/"];
+    const pages = ["", "rules/", solo ? "play/" : "local/"];
+    if (game.lessons !== false) pages.push("learn/");
     expect(pages.filter((page) => !has(`../routes/${id}/${page}+page.svelte`))).toEqual([]);
   });
 

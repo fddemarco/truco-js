@@ -1,7 +1,7 @@
 <script lang="ts">
   import "@fontsource/ranchers/latin-400.css";
   import { APP_NAME } from "$lib/app";
-  import { GAMES, gamesIn, GROUPS, type Game } from "$lib/games";
+  import { gamesIn, GROUPS, type Game } from "$lib/games";
   import Matchbook from "$lib/hub/Matchbook.svelte";
   import Matchbox from "$lib/hub/Matchbox.svelte";
   import MatchLettering from "$lib/hub/MatchLettering.svelte";
@@ -55,9 +55,9 @@
       <span class="sr-only">{APP_NAME}</span>
       <MatchLettering text={APP_NAME} />
     </h1>
-    <div class="relative max-w-md">
+    <div class="flex max-w-md flex-col self-stretch">
       <div class="nocturna"><NocturnaAtHome /></div>
-      <p class="ink text-base sm:text-lg">{t("hub.intro", { n: GAMES.length })}</p>
+      <p class="ink text-base sm:text-lg">{t("hub.intro")}</p>
     </div>
   </section>
 
@@ -103,14 +103,11 @@
   .ink {
     color: var(--ink);
   }
-  /* By night, in the middle of the room between the corner's buttons and the words: her feet are
-     at nine tenths of the drawing. */
+  /* By night, in the middle of the room between the corner's buttons and the words. */
   .nocturna {
-    position: absolute;
-    bottom: calc(100% - 0.1rem);
-    left: 50%;
-    width: 12rem;
-    transform: translateX(-50%);
+    flex: 1;
+    display: grid;
+    place-items: center;
   }
   h2 {
     font-family: "Ranchers", "Arial Black", sans-serif;

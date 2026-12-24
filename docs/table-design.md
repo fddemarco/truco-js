@@ -366,6 +366,9 @@ the bottom right on a computer and along the bottom on a phone:
   has no setup screen of its own. One gold button per screen: the next thing to do. In a room that is
   Invitar while places are free and Empezar once they are full.
 - **Every user-facing string goes through `t()`,** in Spanish and English.
+- **No numbers for show.** A number is there because a player can use it: to play, to choose,
+  to follow the score. How many games, songs or layouts the app has, or how many hands were
+  simulated, is never said, and neither is the sentence around it.
 - **The end's summaries are tabs that share one box.** The general one first, then one per
   player: the viewer, their team, the rivals, each with their face ringed in their team's
   colour. Everyone can open them all. The tabs share the width (they never scroll sideways,

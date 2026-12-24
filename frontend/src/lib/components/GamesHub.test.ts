@@ -19,6 +19,11 @@ describe("GamesHub", () => {
     expect(screen.queryAllByText("Próximamente")).toHaveLength(0);
   });
 
+  it("welcomes without counting its games", () => {
+    render(GamesHub);
+    expect(screen.getByText(/bots o sin testigos/).textContent).not.toMatch(/\d/);
+  });
+
   it("puts truco among the card games, the first of them", () => {
     render(GamesHub);
     const cards = screen.getByRole("region", { name: "Cartas sobre la mesa" });

@@ -79,3 +79,14 @@ describe.each(others.map((g) => g.id))("the home of %s", (game) => {
     expect(createRoom).toHaveBeenCalledWith(expect.objectContaining({ id: game }));
   });
 });
+
+const LEARN_PAGES = Object.keys(import.meta.glob("/src/routes/*/learn/+page.svelte"));
+describe.each(GAMES.filter((g) => g.id !== "truco"))("learning $id", ({ id, lessons }) => {
+  it("is offered at its home only when it has lessons, and then there is a page", () => {
+    const has = lessons !== false;
+    render(GameHome, { game: id });
+    const link = screen.queryByRole("link", { name: /^Aprender a jugar/ });
+    expect(link?.getAttribute("href")).toBe(has ? `/${id}/learn` : undefined);
+    expect(LEARN_PAGES.includes(`/src/routes/${id}/learn/+page.svelte`)).toBe(has);
+  });
+});
