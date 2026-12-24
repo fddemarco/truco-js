@@ -1,9 +1,14 @@
 /** The cup game for someone new: the controls and examples followed by game.ts. */
 import { l, SPACE, type Figure as Drawn, type Guide } from "$lib/guide/guide";
-import { shuffle } from "./course";
 import CupsFigure from "./CupsFigure.svelte";
 import { answerOf, MISSES, type Round } from "./game";
 
+/** A shuffle from pairs of places, counted from 0. */
+const shuffle = (start: number, ...pairs: [number, number][]): Round => ({
+  start,
+  extras: [],
+  steps: pairs.map(([a, b]) => ({ swaps: [{ a, b, front: true }], rate: 1 })),
+});
 const draw = (cups: number, round: Round): Drawn => ({
   component: CupsFigure,
   props: { cups, ball: round.start, swaps: round.steps.flatMap((s) => s.swaps) },

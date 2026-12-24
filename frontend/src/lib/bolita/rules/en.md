@@ -17,7 +17,7 @@ A game for one person: keep your eye on the cup that hides the ball. It is the s
 ## B3. The speed
 
 1. You choose it at the start: Calm, Normal, Fast or Lightning. Each has a starting speed and a top speed.
-2. During the game the speed goes up with every ball you find, in an S shape: it grows little at first, then more and more, and levels off at the top.
+2. During the game the speed goes up with every ball you find, up to the top speed.
 3. Each shuffle does the same on a small scale: it starts slower and builds up to the round's speed.
 4. A swap between cups far apart takes longer than one between neighbours.
 
@@ -44,7 +44,7 @@ A game for one person: keep your eye on the cup that hides the ball. It is the s
 3. The surprises:
    - **More balls:** two balls go in, or three with six cups or more. You choose as many cups as there are balls; until you choose the last one, tapping a cup again takes it back. Every ball found counts one, and missing any is a single miss.
    - **Colours change:** the cups are painted at the start and twice more during the shuffle, and each one always gets another colour.
-   - **Beer:** a mug of beer falls on the felt and the cups slide: the rest of the shuffle is 25% faster.
+   - **Beer:** a mug of beer falls on the felt and the cups slide: the rest of the shuffle is faster.
    - **Kick:** a boot takes an empty cup away and the others close the row. With three cups it comes after the last swap.
    - **One more cup:** an empty cup drops into the row. With seven there is no room.
    - **Blackout:** the light is out until the shuffle ends. The cups can still be seen, just.

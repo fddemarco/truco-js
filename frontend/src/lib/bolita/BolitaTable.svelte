@@ -18,7 +18,6 @@
   import rulesEn from "./rules/en.md?raw";
   import rulesEs from "./rules/es.md?raw";
   import { BolitaSession } from "./session.svelte";
-  import SpeedCurve from "./SpeedCurve.svelte";
 
   // The cup game's table: the 3D stage fills the window (the flat table where there is no
   // WebGL), the counts on top and three buttons at the bottom that never move (at the side on
@@ -130,11 +129,6 @@
           ></span
         >
       {/if}
-      <span class="{stat} speed" role="img" title={t("bolita.rate")} aria-label={t("bolita.rate")}>
-        <span class="curve"
-          ><SpeedCurve speed={session.game.options.speed} found={session.game.found} /></span
-        >
-      </span>
     </div>
     <ScreenButton class="rounded-full bg-black/30 p-1.5 text-amber-50 hover:bg-black/45" />
   </header>
@@ -299,9 +293,6 @@
     background: none;
     box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.35);
   }
-  .curve {
-    width: 2.8rem;
-  }
   .dock {
     position: absolute;
     right: 0;
@@ -449,9 +440,6 @@
   @media (min-width: 640px) and (min-height: 501px) {
     .stats {
       font-size: 1rem;
-    }
-    .curve {
-      width: 4rem;
     }
     .line {
       font-size: 1.1rem;

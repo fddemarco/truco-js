@@ -8,5 +8,6 @@ export default {
   order: 15,
   hint: "hub.bolita",
   players: [1, 1],
+  lessons: false,
   art: ["/bolita/vasos.svg"],
 } satisfies GameEntry;

@@ -31,7 +31,7 @@ In `frontend/src/lib/<id>/`, beside the game's own table, session, course and ru
 - **`sample.ts`**: what a new table is by default, for the tests of every game.
 - **`music.ts`**: `export default` the paths of its three or four songs, in `static/audio/<id>/`. Their scores go in `frontend/scripts/music/scores/<id>.ts` and `pnpm music <id>` records them (`.claude/rules/music.md`). It can come later: without it, the music that was playing goes on.
 
-And its pages: `frontend/src/routes/<id>/` (`+page.svelte`, `local`, `learn`, `learn/[level]`, `rules`).
+And its pages: `frontend/src/routes/<id>/` (`+page.svelte`, `local`, `learn`, `learn/[level]`, `rules`). A game so simple that its how to play says it all has no lessons: `lessons: false` in its entry, and no course or `learn` pages.
 
 `TableGameId` comes from the API's types, so run `make gen-api` once the backend's entry is there. The generated types aren't in git.
 
