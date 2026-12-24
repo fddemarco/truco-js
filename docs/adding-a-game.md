@@ -29,7 +29,7 @@ In `frontend/src/lib/<id>/`, beside the game's own table, session, course and ru
 - **`table.ts`**: `export { default }` from the component that is its table at `/play/<id>`. It takes `gameId`, `game` and `onRoom`. In its scene it has a `<MascotFloor>` for the mascots' visits, with `data-solid` on its felt or board (a 3D table gives it `ceiling={dock}` instead): `.claude/rules/mascots.md`.
 - **`guide.ts`**: `export default` its how to play.
 - **`sample.ts`**: what a new table is by default, for the tests of every game.
-- **`music.ts`**: `export default` its songs, three at least, each a `title` and its `file` in `static/audio/<id>/`. Their scores go in `frontend/scripts/music/scores/<id>.ts` and `pnpm music <id>` records them (`.claude/rules/music.md`). It can come later: without it, the music that was playing goes on.
+- **`music.ts`**: `export default` a `GameMusic`: its songs, three at least, each with a name, its style of music and its `file` in `static/audio/<id>/`, and the playlist (a style) that plays in the game. Their scores go in `frontend/scripts/music/scores/<id>.ts` and `pnpm music <id>` records them (`.claude/rules/music.md`). It can come later: without it, the music that was playing goes on.
 - **`cheers.ts`**, only if its rules say what each play is worth: `export default` its `GameCheers`, which scores a move from 0 to 3 for the words over the table, and hand it to `TableShell` in its page. `.claude/rules/cheers.md` says how rare each level has to be and how to measure it.
 
 And its pages: `frontend/src/routes/<id>/` (`+page.svelte`, `local`, `learn`, `learn/[level]`, `rules`). A game so simple that its how to play says it all has no lessons: `lessons: false` in its entry, and no course or `learn` pages.

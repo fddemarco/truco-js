@@ -2,7 +2,6 @@
 import { bass, comp, landing, type Song } from "../score.ts";
 
 const nadieTeApura: Song = {
-  title: "Nadie te apura",
   tempo: 88,
   bar: 3,
   loose: true,
@@ -39,7 +38,6 @@ const nadieTeApura: Song = {
 }
 
 const sieteColumnas: Song = {
-  title: "Siete columnas",
   tempo: 84,
   bar: 4,
   band: {
@@ -76,7 +74,6 @@ const sieteColumnas: Song = {
 }
 
 const tardeDeLluvia: Song = {
-  title: "Tarde de lluvia",
   tempo: 76,
   bar: 4,
   loose: true,

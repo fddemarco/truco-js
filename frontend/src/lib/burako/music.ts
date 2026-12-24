@@ -1,8 +1,15 @@
 /** The songs of its section and table, in turn; written in scripts/music/scores/burako.ts. */
-import type { Song } from "$lib/songs";
+import type { GameMusic } from "$lib/songs";
 
-export default [
-  { title: "Canasta pura", file: "/audio/burako/canasta-pura.ogg" },
-  { title: "Me voy al muerto", file: "/audio/burako/me-voy-al-muerto.ogg" },
-  { title: "Domingo en familia", file: "/audio/burako/domingo-en-familia.ogg" },
-] satisfies Song[];
+export default {
+  playlist: "folklore",
+  songs: [
+    { title: "Chamamé del estero", category: "folklore", file: "/audio/burako/canasta-pura.ogg" },
+    { title: "Choro travieso", category: "world", file: "/audio/burako/me-voy-al-muerto.ogg" },
+    {
+      title: "Domingo de neón",
+      category: "soundtrack",
+      file: "/audio/burako/domingo-en-familia.ogg",
+    },
+  ],
+} satisfies GameMusic;

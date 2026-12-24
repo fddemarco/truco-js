@@ -2,7 +2,6 @@
 import { bass, comp, drums, landing, type Song } from "../score.ts";
 
 const caraDePoker: Song = {
-  title: "Cara de póker",
   tempo: 84,
   bar: 4,
   swing: 0.64,
@@ -45,7 +44,6 @@ const caraDePoker: Song = {
 }
 
 const allIn: Song = {
-  title: "All in",
   tempo: 96,
   bar: 2,
   loose: true,
@@ -94,7 +92,6 @@ const allIn: Song = {
 }
 
 const elRiver: Song = {
-  title: "El river",
   tempo: 108,
   bar: 4,
   swing: 0.66,

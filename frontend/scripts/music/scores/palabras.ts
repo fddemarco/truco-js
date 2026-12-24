@@ -2,7 +2,6 @@
 import { bass, comp, drums, landing, type Song } from "../score.ts";
 
 const sieteLetras: Song = {
-  title: "Siete letras",
   tempo: 128,
   bar: 4,
   loose: true,
@@ -51,7 +50,6 @@ const sieteLetras: Song = {
 }
 
 const palabraTriple: Song = {
-  title: "Palabra triple",
   tempo: 146,
   bar: 3,
   swing: 0.62,
@@ -116,7 +114,6 @@ const palabraTriple: Song = {
 }
 
 const esoExiste: Song = {
-  title: "¿Eso existe?",
   tempo: 82,
   bar: 4,
   swing: 0.58,

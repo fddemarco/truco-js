@@ -71,8 +71,8 @@ export interface Profile {
 }
 
 export interface PlaylistPrefs {
-  /** The songs that are on play one after another in the whole app, whatever the game. */
-  everywhere: boolean;
+  /** The playlist chosen for the whole app ($lib/songs); null: each game plays its own. */
+  pick: string | null;
   /** The files of the songs turned off: what isn't here is on, new songs too. */
   off: string[];
   shuffle: boolean;
@@ -108,7 +108,7 @@ export const DEFAULT_PROFILE: Profile = {
   whispers: false,
   cardScale: CARD_SIZES.big,
   look: "classic",
-  playlist: { everywhere: false, off: [], shuffle: false, repeat: false },
+  playlist: { pick: null, off: [], shuffle: false, repeat: false },
 };
 
 const clamp = (n: unknown, fallback: number) =>
@@ -155,7 +155,7 @@ function parsePlaylist(raw: unknown): PlaylistPrefs {
   const data = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   const off = Array.isArray(data.off) ? data.off : [];
   return {
-    everywhere: data.everywhere === true,
+    pick: typeof data.pick === "string" && data.pick.length <= 40 ? data.pick : null,
     off: [...new Set(off.filter((f): f is string => typeof f === "string" && f.length <= 80))],
     shuffle: data.shuffle === true,
     repeat: data.repeat === true,

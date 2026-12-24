@@ -1,47 +1,78 @@
 /**
- * Every song of the app, by the game it belongs to, and which of them the player wants to hear.
- * A game's songs register themselves (`lib/<game>/music.ts`, docs/adding-a-game.md); the menus'
- * are here. What the player turned off is in the profile, so a new song is on for everyone.
- * `audio.svelte.ts` plays them and PlaylistSettings lists them.
+ * Every song of the app, by the game it was written for and by its style of music. Each style is
+ * a playlist, and each game says which one plays in it. A game's songs register themselves
+ * (`lib/<game>/music.ts`, docs/adding-a-game.md); the menus' are here. What the player turned off
+ * is in the profile, so a new song is on for everyone. `audio.svelte.ts` plays them and
+ * PlaylistSettings lists them.
  */
 import { byGame } from "$lib/byGame";
 import { GAMES } from "$lib/games";
 import { profile, updateProfile } from "$lib/profile.svelte";
 
-export interface Song {
-  /** What it is called, the same in every language. */
+/** The styles, in the order the player sees them; their names are `playlist.<style>`. */
+export const CATEGORIES = [
+  "tango",
+  "folklore",
+  "carnival",
+  "tropical",
+  "jazz",
+  "mediterranean",
+  "world",
+  "soundtrack",
+  "calm",
+  "lounge",
+] as const;
+export type Category = (typeof CATEGORIES)[number];
+/** The playlist with every song. */
+export const ALL = "all";
+export type PlaylistId = Category | typeof ALL;
+
+interface NamedSong {
+  /** What it is called, the same in every language: a song's name, not a move of the game. */
   title: string;
+  category: Category;
   file: string;
 }
+export interface Song extends NamedSong {
+  /** The game it was written for; null for the menus'. */
+  game: string | null;
+}
+/** What a game's `music.ts` exports. */
+export interface GameMusic {
+  /** What plays in it unless the player chooses another playlist. */
+  playlist: Category;
+  songs: readonly NamedSong[];
+}
 
-/** Each game's songs, by its id. */
-export const GAME_MUSIC: Readonly<Record<string, readonly Song[]>> = byGame(
-  import.meta.glob<readonly Song[]>("./*/music.ts", { eager: true, import: "default" }),
+const music = byGame(
+  import.meta.glob<GameMusic>("./*/music.ts", { eager: true, import: "default" }),
 );
 
-export const MENU_MUSIC: readonly Song[] = [
-  { title: "Entrada", file: "/audio/menu-1.ogg" },
-  { title: "Mesa libre", file: "/audio/menu-2.ogg" },
-  { title: "Otra ronda", file: "/audio/menu-3.ogg" },
-];
-export const SETTINGS_MUSIC: readonly Song[] = [
-  { title: "Detrás del mostrador", file: "/audio/settings.ogg" },
-];
+/** What plays in the menus and the settings. */
+const LOUNGE: readonly Song[] = [
+  { title: "Puertas abiertas", file: "/audio/menu-1.ogg" },
+  { title: "Luces bajas", file: "/audio/menu-2.ogg" },
+  { title: "La última ronda", file: "/audio/menu-3.ogg" },
+  { title: "Trastienda", file: "/audio/settings.ogg" },
+].map((s) => ({ ...s, category: "lounge", game: null }));
 
-/** The songs as the player sees them, in the hub's order; `game` is null for the menus'. */
-export const SONG_GROUPS: readonly { game: string | null; name: string; songs: readonly Song[] }[] =
-  [
-    ...GAMES.filter((g) => GAME_MUSIC[g.id]).map((g) => ({
-      game: g.id,
-      name: g.name,
-      songs: GAME_MUSIC[g.id],
-    })),
-    { game: null, name: "", songs: [...MENU_MUSIC, ...SETTINGS_MUSIC] },
-  ];
-export const ALL_SONGS: readonly Song[] = SONG_GROUPS.flatMap((g) => g.songs);
+const written: readonly Song[] = [
+  ...GAMES.flatMap(({ id }) => (music[id]?.songs ?? []).map((s) => ({ ...s, game: id }))),
+  ...LOUNGE,
+];
+const inStyle = (category: Category) => written.filter((s) => s.category === category);
 
-export const songAt = (file: string | null): Song | null =>
-  ALL_SONGS.find((s) => s.file === file) ?? null;
+export const ALL_SONGS: readonly Song[] = CATEGORIES.flatMap(inStyle);
+export const PLAYLISTS = Object.fromEntries([
+  [ALL, ALL_SONGS],
+  ...CATEGORIES.map((c) => [c, inStyle(c)]),
+]) as Readonly<Record<PlaylistId, readonly Song[]>>;
+
+/** The playlist of a game, or the menus'; undefined for a game without music. */
+export const playlistOf = (game: string | null): Category | undefined =>
+  game === null ? "lounge" : music[game]?.playlist;
+
+export const isPlaylist = (id: string | null): id is PlaylistId => !!id && id in PLAYLISTS;
 
 export const isOn = (song: Song): boolean => !profile.playlist.off.includes(song.file);
 

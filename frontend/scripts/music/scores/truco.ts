@@ -2,7 +2,6 @@
 import { bass, comp, drums, duet, landing, type Song } from "../score.ts";
 
 const valeCuatro: Song = {
-  title: "Vale cuatro",
   tempo: 112,
   bar: 4,
   band: {
@@ -69,7 +68,6 @@ const valeCuatro: Song = {
 }
 
 const quieroRetruco: Song = {
-  title: "Quiero retruco",
   tempo: 168,
   bar: 3,
   band: {
@@ -126,7 +124,6 @@ const quieroRetruco: Song = {
 }
 
 const faltaEnvido: Song = {
-  title: "Falta envido",
   tempo: 126,
   bar: 4,
   band: {
@@ -174,7 +171,6 @@ const faltaEnvido: Song = {
 }
 
 const realEnvido: Song = {
-  title: "Real envido",
   tempo: 184,
   bar: 3,
   band: {
@@ -224,7 +220,6 @@ const realEnvido: Song = {
 }
 
 const anchoDeEspada: Song = {
-  title: "El ancho de espada",
   tempo: 176,
   bar: 3,
   band: {
@@ -274,7 +269,6 @@ const anchoDeEspada: Song = {
 }
 
 const anchoDeBasto: Song = {
-  title: "El ancho de basto",
   tempo: 84,
   bar: 4,
   band: {
@@ -319,7 +313,6 @@ const anchoDeBasto: Song = {
 }
 
 const sieteBravo: Song = {
-  title: "Siete bravo",
   tempo: 180,
   bar: 3,
   band: {
@@ -370,7 +363,6 @@ const sieteBravo: Song = {
 }
 
 const contraflor: Song = {
-  title: "Contraflor al resto",
   tempo: 152,
   bar: 3,
   band: {
@@ -417,7 +409,6 @@ const contraflor: Song = {
 }
 
 const sonBuenas: Song = {
-  title: "Son buenas",
   tempo: 100,
   bar: 4,
   band: {
@@ -468,7 +459,6 @@ const sonBuenas: Song = {
 }
 
 const alMazo: Song = {
-  title: "Al mazo",
   tempo: 120,
   bar: 4,
   band: {
@@ -521,7 +511,6 @@ const alMazo: Song = {
 }
 
 const picaPica: Song = {
-  title: "Pica-pica",
   tempo: 104,
   bar: 4,
   band: {
@@ -572,7 +561,6 @@ const picaPica: Song = {
 }
 
 const malasYBuenas: Song = {
-  title: "De malas a buenas",
   tempo: 116,
   bar: 4,
   band: {

@@ -1,8 +1,23 @@
 /** The songs of its section and table, in turn; written in scripts/music/scores/escoba.ts. */
-import type { Song } from "$lib/songs";
+import type { GameMusic } from "$lib/songs";
 
-export default [
-  { title: "Quince justo", file: "/audio/escoba/quince-justo.ogg" },
-  { title: "Siete de oros", file: "/audio/escoba/siete-de-oros.ogg" },
-  { title: "Mesa limpia", file: "/audio/escoba/mesa-limpia.ogg" },
-] satisfies Song[];
+export default {
+  playlist: "mediterranean",
+  songs: [
+    {
+      title: "Tarantella turbulenta",
+      category: "mediterranean",
+      file: "/audio/escoba/quince-justo.ogg",
+    },
+    {
+      title: "Luna de Nápoles",
+      category: "mediterranean",
+      file: "/audio/escoba/siete-de-oros.ogg",
+    },
+    {
+      title: "Polka patas arriba",
+      category: "mediterranean",
+      file: "/audio/escoba/mesa-limpia.ogg",
+    },
+  ],
+} satisfies GameMusic;
