@@ -3,7 +3,6 @@ import {
   card,
   dot,
   frame,
-  gag,
   INK,
   oval,
   PAPER,
@@ -36,11 +35,8 @@ export default function truco(name: string): string {
     oval(108, 94, 8, 9, "#fff", 2.5),
     dot(79, 95, 4),
     dot(111, 95, 4),
-    gag(
-      "translateY(-9px)",
-      stroke("M62 80C66 70 80 69 86 75", 7),
-      stroke("M99 75C105 69 119 70 122 80", 7),
-    ),
+    stroke("M62 80C66 70 80 69 86 75", 7),
+    stroke("M99 75C105 69 119 70 122 80", 7),
     path("M92 92C88 106 80 112 88 117C94 120 102 118 102 113", PAPER),
     path(
       "M92 120C84 116 66 118 56 130C68 134 84 134 92 127C100 134 116 134 128 130C118 118 100 116 92 120Z",

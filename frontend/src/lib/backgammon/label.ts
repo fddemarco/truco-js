@@ -1,7 +1,6 @@
 import {
   circle,
   flat,
-  gag,
   GREEN,
   INK,
   PAPER,
@@ -33,15 +32,12 @@ export default function backgammon(name: string): string {
     checker(201, 182, INK),
     checker(235, 182, PAPER),
     checker(235, 148, PAPER),
-    gag(
-      "translate(-34px, 12px) rotate(-14deg)",
-      rect(120, 134, 44, 44, 8, YELLOW),
-      dot(131, 145, 4.5),
-      dot(153, 145, 4.5),
-      dot(142, 156, 4.5),
-      dot(131, 167, 4.5),
-      dot(153, 167, 4.5),
-    ),
+    rect(120, 134, 44, 44, 8, YELLOW),
+    dot(131, 145, 4.5),
+    dot(153, 145, 4.5),
+    dot(142, 156, 4.5),
+    dot(131, 167, 4.5),
+    dot(153, 167, 4.5),
     word(name, 150, 112, 41, { fill: YELLOW, under: INK, turn: -4 }),
   ].join("");
 }

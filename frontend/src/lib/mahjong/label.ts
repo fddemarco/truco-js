@@ -3,7 +3,6 @@ import {
   BLUE,
   dot,
   flat,
-  gag,
   GREEN,
   INK,
   PAPER,
@@ -28,15 +27,12 @@ export default function mahjong(name: string): string {
     plate(YELLOW),
     flat("M0 128H300V200H0Z", GREEN),
     stroke("M0 128H300", 3),
-    gag(
-      "translateX(9px)",
-      path(
-        "M196 112C214 116 214 84 232 78C252 72 268 86 262 102C256 118 236 114 226 130L196 132Z",
-        GREEN,
-      ),
-      dot(246, 91, 4),
-      stroke("M262 101C256 105 250 104 247 102", 3),
+    path(
+      "M196 112C214 116 214 84 232 78C252 72 268 86 262 102C256 118 236 114 226 130L196 132Z",
+      GREEN,
     ),
+    dot(246, 91, 4),
+    stroke("M262 101C256 105 250 104 247 102", 3),
     path("M64 118C50 116 40 126 34 134C48 136 60 134 70 128Z", GREEN),
     path("M74 120H104V146C98 152 80 152 74 146Z", GREEN),
     path("M168 120H198V146C192 152 174 152 168 146Z", GREEN),

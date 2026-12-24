@@ -1,14 +1,11 @@
-import { dot, gag, INK, oval, PAPER, path, PINK, plate, RED, stroke, word } from "$lib/hub/press";
+import { dot, INK, oval, PAPER, path, PINK, plate, RED, stroke, word } from "$lib/hub/press";
 
 /** Chancho va: the face of whoever ends with the last letter. */
 export default function chancho(name: string): string {
   return [
     plate(PINK),
-    gag(
-      "translateY(5px) scale(1.05, 0.86)",
-      path("M74 62C52 22 34 16 18 22C16 56 30 86 58 92Z", RED),
-      path("M226 62C248 22 266 16 282 22C284 56 270 86 242 92Z", RED),
-    ),
+    path("M74 62C52 22 34 16 18 22C16 56 30 86 58 92Z", RED),
+    path("M226 62C248 22 266 16 282 22C284 56 270 86 242 92Z", RED),
     path("M50 214C30 110 72 36 150 36C228 36 270 110 250 214Z", "#f7b9b2"),
     oval(108, 82, 11, 14, "#fff"),
     oval(192, 82, 11, 14, "#fff"),

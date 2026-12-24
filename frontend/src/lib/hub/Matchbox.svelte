@@ -4,9 +4,8 @@
   import { PAINTED } from "./painted";
 
   // A game as a matchbox seen from above: its printed label on the sleeve, the striker along the
-  // side, and the tray a little open with as many matches as people can play. Pointing at it (or
-  // reaching it with the keyboard) opens the tray and moves one thing in the drawing. The link
-  // around it, with the game's name, is the hub's.
+  // side, and the tray a little open with as many matches as people can play. It doesn't move: no
+  // game's box does. The link around it, with the game's name, is the hub's.
   let { game }: { game: Game } = $props();
 
   const painted = $derived(PAINTED[game.id]);
@@ -40,11 +39,6 @@
           stroke-width="1"
         />
         <ellipse class="head" cx="63" cy={y} rx="8" ry="5.5" />
-        <path
-          class="flame"
-          d="M63 {y + 5}C53 {y + 3} 55 {y - 7} 60 {y - 12}C62 {y - 16} 63 {y - 19} 64 {y -
-            24}C71 {y - 16} 75 {y - 7} 71 {y}C69 {y + 4} 67 {y + 5} 63 {y + 5}Z"
-        />
       </g>
     {/each}
   </svg>
@@ -103,7 +97,6 @@
     right: 0;
     width: 24%;
     height: 90%;
-    transition: transform 260ms cubic-bezier(0.3, 1.4, 0.5, 1);
     filter: drop-shadow(0 0.8cqw 0.8cqw rgb(30 12 2 / 0.4));
   }
   .head {
@@ -111,38 +104,10 @@
     stroke: #7c170c;
     stroke-width: 1;
   }
-  .flame {
-    fill: #ffb02e;
-    stroke: #fff0b0;
-    stroke-width: 1.5;
-    opacity: 0;
-  }
   .closed {
     filter: saturate(0.4) brightness(0.85);
   }
   .closed .tray {
     display: none;
-  }
-
-  /* What moves in each drawing, and how: its `gag` (press.ts). */
-  .label :global(.gag) {
-    transform-box: fill-box;
-    transform-origin: 50% 50%;
-    transition: transform 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
-  }
-  :global(a:is(:hover, :focus-visible)) .label :global(.gag) {
-    transform: var(--move);
-  }
-  :global(a:is(:hover, :focus-visible)) .tray {
-    transform: translateX(32%);
-  }
-  :global(:root[data-theme="night"] a:is(:hover, :focus-visible)) .flame {
-    opacity: 1;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .tray,
-    .label :global(.gag) {
-      transition: none;
-    }
   }
 </style>

@@ -2,7 +2,6 @@ import {
   BLUE,
   circle,
   flat,
-  gag,
   INK,
   oval,
   PAPER,
@@ -40,7 +39,7 @@ export default function damas(name: string): string {
     circle(140, 157, 2, INK, 1),
     circle(162, 157, 2, INK, 1),
     stroke("M52 124C70 70 118 58 142 62", 3, PAPER),
-    gag("translate(56px, 44px) rotate(10deg)", disc(186, 80, RED)),
+    disc(186, 80, RED),
     word(name, 150, 46, 50, { fill: YELLOW, under: RED }),
   ].join("");
 }

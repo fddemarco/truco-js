@@ -3,7 +3,6 @@ import {
   BLUE,
   circle,
   frame,
-  gag,
   INK,
   oval,
   PAPER,
@@ -35,12 +34,7 @@ export default function chinchon(name: string): string {
       path("M-14 -36H16C16 -18 10 -10 1 -10C-8 -10 -14 -18 -14 -36Z", BLUE),
       path("M-10 40L-3 18H5L12 40Z", BLUE),
     ),
-    at(
-      "translate(110 82) rotate(4)",
-      gag("rotate(-9deg)", `${blade(1)}`),
-      gag("rotate(9deg)", `${blade(-1)}`),
-      circle(4, 0, 5, YELLOW, 2.5),
-    ),
+    at("translate(110 82) rotate(4)", blade(1), blade(-1), circle(4, 0, 5, YELLOW, 2.5)),
     word(name, 150, 180, 62, { fill: YELLOW, under: INK }),
   ].join("");
 }

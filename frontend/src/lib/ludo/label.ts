@@ -2,7 +2,6 @@ import {
   BLUE,
   circle,
   dot,
-  gag,
   GREEN,
   INK,
   PAPER,
@@ -35,17 +34,14 @@ export default function ludo(name: string): string {
     rect(14, 164, 44, 30, 3, PAPER),
     rect(62, 164, 44, 30, 3, YELLOW),
     rect(110, 164, 44, 30, 3, PAPER),
-    gag(
-      "translate(-26px, -34px) rotate(-50deg)",
-      token(
-        46,
-        160,
-        GREEN,
-        dot(39, 98, 3.4),
-        dot(53, 98, 3.4),
-        circle(46, 109, 5, INK),
-        stroke("M33 89L42 92M59 89L50 92", 3),
-      ),
+    token(
+      46,
+      160,
+      GREEN,
+      dot(39, 98, 3.4),
+      dot(53, 98, 3.4),
+      circle(46, 109, 5, INK),
+      stroke("M33 89L42 92M59 89L50 92", 3),
     ),
     token(
       100,
