@@ -1,6 +1,7 @@
 import { fireEvent, render } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { GAMES } from "$lib/games";
 import { setTheme } from "$lib/theme.svelte";
 import MascotFloor from "./MascotFloor.svelte";
 import { AGAIN_MS, FIRST_MS } from "./visits";
@@ -12,15 +13,7 @@ function screenIs({ roomy = true, calm = false } = {}) {
     removeEventListener: () => {},
   }));
 }
-const el = () => document.createElement("div");
-const props = () => ({
-  gameId: "g1",
-  box: "/hub/truco-small.webp",
-  pace: 1,
-  score: el(),
-  felt: el(),
-  under: el(),
-});
+const props = () => ({ game: "truco", gameId: "g1" });
 const who = (c: HTMLElement) =>
   [...c.querySelectorAll<HTMLElement>("[data-mascot]")].map((e) => e.dataset.mascot);
 const mood = (c: HTMLElement) => c.querySelector<HTMLElement>("[data-mascot]")?.dataset.mood;
@@ -38,12 +31,15 @@ async function until(so: () => boolean, max = 120_000) {
 
 beforeEach(() => {
   vi.useFakeTimers();
+  // The latest first visit: with an early one, it could be over by the time a test looks.
+  vi.spyOn(Math, "random").mockReturnValue(0.99);
   screenIs();
   setTheme("night");
 });
 afterEach(() => {
   setTheme("auto");
   vi.useRealTimers();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -97,6 +93,17 @@ describe("MascotFloor", () => {
     expect(who(container)).toEqual(["cat"]);
   });
 
+  it("has her bring the box of the game being played", async () => {
+    const boxes = new Set<string>();
+    for (const { id } of GAMES) {
+      const { container, unmount } = render(MascotFloor, { props: { game: id, gameId: "g1" } });
+      await until(() => !!container.querySelector("[data-box]"));
+      boxes.add(container.querySelector(".carried")!.innerHTML);
+      unmount();
+    }
+    expect(boxes.size).toBe(GAMES.length);
+  });
+
   it("clears the floor when the game ends, and comes again in the next one", async () => {
     const { container, rerender } = render(MascotFloor, { props: props() });
     await pass(FIRST_MS[1]);
@@ -122,5 +129,29 @@ describe("MascotFloor", () => {
     const { container } = render(MascotFloor, { props: props() });
     await pass(FIRST_MS[1] + AGAIN_MS[1]);
     expect(who(container)).toEqual([]);
+  });
+});
+
+describe("the games' tables", () => {
+  const tables = import.meta.glob<string>(
+    ["../*/*Table.svelte", "../components/GameTable.svelte"],
+    {
+      eager: true,
+      query: "?raw",
+      import: "default",
+    },
+  );
+  // Conga is played at chinchón's table.
+  const at = (id: string) =>
+    Object.entries(tables)
+      .filter(([path]) =>
+        path.startsWith({ truco: "../components/", conga: "../chinchon/" }[id] ?? `../${id}/`),
+      )
+      .map(([, source]) => source);
+  it.each(GAMES.map((g) => g.id))("%s has room for them", (id) => {
+    const source = at(id).join("\n");
+    expect(source).toContain("<MascotFloor");
+    // Something says where its board is.
+    expect(source).toMatch(/data-solid|ceiling=/);
   });
 });

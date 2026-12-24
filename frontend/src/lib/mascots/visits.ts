@@ -151,8 +151,20 @@ const REACH = 1.31;
 /** How far over their feet their heads get, and how far under them their things lie. */
 const TALL = 0.62;
 const DEEP = 0.24;
-/** Smaller than this nobody would see who it is: under it, they pass behind the controls. */
-const MIN_WIDTH = 140;
+/** Smaller than this nobody would see who it is: with less room, something is in front of them. */
+const MIN_WIDTH = 96;
+/** As far into the window as they go: a little past where truco's scoreboard ends. */
+const FAR = 0.22;
+/** The air between them and anything else, in px. */
+const AIR = 6;
+
+/** A part of the screen, in px from its top left corner. */
+export interface Box {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
 
 export interface Lane {
   /** How wide a mascot is. */
@@ -161,12 +173,33 @@ export interface Lane {
   feet: number;
 }
 
+/** Whether nothing `taken` is where they walk and leave their things. */
+export function isFree(lane: Lane, taken: readonly Box[]): boolean {
+  const right = lane.width * REACH + AIR;
+  const top = lane.feet - lane.width * TALL - AIR;
+  const bottom = lane.feet + lane.width * DEEP;
+  return !taken.some((b) => b.left < right && b.right > 0 && b.top < bottom && b.bottom > top);
+}
+
 /**
- * The floor they have, in px: under the scoreboard (which ends at `right` and `top`), over what
- * is at `bottom`, reaching at most a little past the scoreboard and never the felt.
+ * The floor they have at the left edge of a window, around what is `taken`: where they are the
+ * biggest, and then the lowest. `reach`: they go no further to the right.
  */
-export function laneOf(at: { right: number; top: number; bottom: number; felt: number }): Lane {
-  const reach = Math.min(at.right * 1.1, at.felt - 8);
-  const width = Math.max(MIN_WIDTH, Math.min(reach / REACH, (at.bottom - at.top) / (TALL + DEEP)));
-  return { width, feet: at.bottom - DEEP * width };
+export function laneOf(
+  screen: { width: number; height: number },
+  taken: readonly Box[],
+  reach = Infinity,
+): Lane {
+  const most = Math.min(screen.width * FAR, reach) / REACH;
+  // They stand on the window's edge, or on whatever is under them.
+  const grounds = [screen.height, ...taken.map((b) => b.top)]
+    .filter((y) => y > screen.height / 2 && y <= screen.height)
+    .map((y) => y - AIR)
+    .sort((a, b) => b - a);
+  for (let width = most; width >= MIN_WIDTH; width -= 4)
+    for (const ground of grounds) {
+      const lane = { width, feet: ground - DEEP * width };
+      if (isFree(lane, taken)) return lane;
+    }
+  return { width: MIN_WIDTH, feet: screen.height - AIR - DEEP * MIN_WIDTH };
 }

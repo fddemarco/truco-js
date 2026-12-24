@@ -5,6 +5,7 @@
   import ScreenButton from "$lib/components/ScreenButton.svelte";
   import { i18n, t } from "$lib/i18n.svelte";
   import type { IconName } from "$lib/icons";
+  import MascotFloor from "$lib/mascots/MascotFloor.svelte";
   import { closeSheets, openSheet } from "$lib/setup/sheets";
   import type { Insets } from "$lib/stage/stage";
   import StageCanvas from "$lib/stage/StageCanvas.svelte";
@@ -107,6 +108,14 @@
   </div>
   <div class="vignette"></div>
 
+  <!-- nobody comes while there are cups to follow -->
+  <MascotFloor
+    game="bolita"
+    gameId={String(session.game.seed)}
+    over={session.phase === "over"}
+    wait={busy}
+    ceiling={dock}
+  />
   <header class="bar" bind:this={bar} bind:offsetHeight={barHeight}>
     <TableMenu home="/bolita" guide={BOLITA_GUIDE} {rules} />
     <div class="stats" data-testid="bolita-stats">

@@ -3,6 +3,7 @@ import {
   catVisit,
   dogVisit,
   hurried,
+  isFree,
   laneOf,
   mascotOf,
   OUT,
@@ -91,22 +92,39 @@ describe("leaving for the other one", () => {
 });
 
 describe("laneOf", () => {
-  it("fits between the scoreboard and the words under it, a little past it at most", () => {
-    for (const [right, top, bottom, felt] of [
-      [272, 498, 716, 505], // 1366 x 768, one against one
-      [272, 490, 716, 321], // three against three
-      [316, 510, 848, 427], // 1600 x 900
-    ]) {
-      const { width, feet } = laneOf({ right, top, bottom, felt });
-      expect(width * 1.31).toBeLessThanOrEqual(right * 1.1 + 0.001);
-      expect(width * 1.31).toBeLessThan(felt);
-      expect(feet).toBeLessThan(bottom);
-      expect(feet - width * 0.62).toBeGreaterThanOrEqual(top - 0.001);
-      expect(width).toBeGreaterThan(180);
+  const box = (left: number, top: number, right: number, bottom: number) => ({
+    left,
+    top,
+    right,
+    bottom,
+  });
+  const small = { width: 1366, height: 768 };
+
+  it("fits between truco's scoreboard and the words under it, a little past it at most", () => {
+    const score = box(12, 269, 273, 499);
+    const prompt = box(12, 720, 244, 756);
+    const lane = laneOf(small, [score, prompt, box(321, 12, 1333, 563)], 273 * 1.1);
+    expect(lane.width * 1.31).toBeLessThanOrEqual(273 * 1.1 + 0.001);
+    expect(lane.width).toBeGreaterThan(180);
+    expect(lane.feet).toBeLessThan(prompt.top);
+    expect(lane.feet - lane.width * 0.62).toBeGreaterThan(score.bottom);
+  });
+
+  it("stands on the window's edge when the corner is free, and never over what is taken", () => {
+    const hand = box(400, 590, 960, 750);
+    const lane = laneOf(small, [box(9, 179, 1357, 495), hand]);
+    expect(lane.feet).toBeGreaterThan(700);
+    for (const board of [221, 171, 140]) {
+      const taken = [box(board, 0, 1366, 768)];
+      const beside = laneOf(small, taken);
+      expect(isFree(beside, taken)).toBe(true);
+      expect(beside.width).toBeLessThan(board / 1.31);
     }
   });
 
   it("never gets too small to be seen, whatever room there is", () => {
-    expect(laneOf({ right: 260, top: 700, bottom: 716, felt: 321 }).width).toBe(140);
+    const lane = laneOf(small, [box(0, 0, 1366, 768)]);
+    expect(lane.width).toBe(96);
+    expect(lane.feet).toBeLessThan(768);
   });
 });

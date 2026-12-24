@@ -4,6 +4,7 @@
  * drawing; `data-pose` and `data-mood` on the svg say what shows (mascots.css). Strings, drawn by
  * Mascot.svelte with `{@html}`: nothing in them comes from outside.
  */
+import { boxArt } from "./boxes";
 import type { Thing } from "./visits";
 
 const INK = "#1d120b";
@@ -109,11 +110,10 @@ const FORE = "M0 0C3 18 2 32 0 53H7";
 const SHOULDER = "M0-4L2 10";
 
 /** The game's matchbox, held by its edge. */
-const carried = (box: string) =>
-  `<g class="carried"><image href="${box}" x="-39" y="0" width="78" height="66" preserveAspectRatio="xMidYMin meet"/></g>`;
+const carried = (game: string) => `<g class="carried">${boxArt(game, -39, 0, "top")}</g>`;
 
-/** Nocturna. `box`: the picture of the matchbox she brings, for a table. */
-export const cat = (box?: string): string => `
+/** Nocturna. `game`: whose matchbox she brings, at a table. */
+export const cat = (game?: string): string => `
   <defs><radialGradient id="cat-pool"><stop offset="0" stop-color="#aab6ee" stop-opacity=".3"/><stop offset=".55" stop-color="#8f9ddc" stop-opacity=".12"/><stop offset="1" stop-color="#8f9ddc" stop-opacity="0"/></radialGradient>
   <radialGradient id="cat-dark"><stop offset="0" stop-color="#030205"/><stop offset=".6" stop-color="#030205" stop-opacity=".9"/><stop offset="1" stop-color="#030205" stop-opacity="0"/></radialGradient>
   <radialGradient id="cat-eye-glow"><stop offset="0" stop-color="#b4f25a" stop-opacity=".45"/><stop offset="1" stop-color="#b4f25a" stop-opacity="0"/></radialGradient>
@@ -156,7 +156,7 @@ export const cat = (box?: string): string => `
       ${sheen("M80 102C96 98 118 106 136 106")}
       ${paw(80, 118, HIND, HAUNCH, 0)}${paw(190, 118, FORE, SHOULDER, 1)}
       <path d="M72 108Q86 96 94 118L88 126H74ZM182 104Q196 96 200 112L198 124H184Z" fill="${COAT}"/>
-      <g class="lead"><g transform="translate(226 66)"><g class="nod">${catHead}</g></g><g transform="translate(230 90)">${box ? carried(box) : ""}</g></g>
+      <g class="lead"><g transform="translate(226 66)"><g class="nod">${catHead}</g></g><g transform="translate(230 90)">${game ? carried(game) : ""}</g></g>
     </g>
   </g>
 `;
@@ -284,9 +284,9 @@ export const dog: string = `
 const corn = (x: number, y: number, t: number) =>
   `<g transform="translate(${x} ${y}) rotate(${t})"><path d="${wool(0, 0, 6, 5, 5, 0.2)}" fill="#fff6dc" class="fine"/><path d="M-2 1q2 2 4 0" stroke="#e9b44c" stroke-width="3"/></g>`;
 /** Each drawn round 0 0. */
-export const left = (what: Thing, box: string): string =>
+export const left = (what: Thing, game: string): string =>
   what === "box"
-    ? `<ellipse cx="0" cy="1" rx="40" ry="5" fill="rgb(0 0 0/.45)"/><image href="${box}" x="-39" y="-66" width="78" height="66" preserveAspectRatio="xMidYMax meet"/>`
+    ? `<ellipse cx="0" cy="1" rx="40" ry="5" fill="rgb(0 0 0/.45)"/>${boxArt(game, -39, -66, "bottom")}`
     : THINGS[what];
 
 const THINGS: Record<Exclude<Thing, "box">, string> = {

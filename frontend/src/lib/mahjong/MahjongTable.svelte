@@ -5,6 +5,7 @@
   import ScreenButton from "$lib/components/ScreenButton.svelte";
   import { i18n, t } from "$lib/i18n.svelte";
   import type { IconName } from "$lib/icons";
+  import MascotFloor from "$lib/mascots/MascotFloor.svelte";
   import { closeSheets, openSheet } from "$lib/setup/sheets";
   import Sheet from "$lib/setup/Sheet.svelte";
   import TableMenu from "$lib/table/TableMenu.svelte";
@@ -92,6 +93,7 @@
 {/snippet}
 
 <div class="table fixed inset-0 z-30 text-amber-50 select-none">
+  <MascotFloor game="mahjong" gameId={String(session.game.seed)} over={session.won} />
   <header class="bar">
     <TableMenu home="/mahjong" guide={MAHJONG_GUIDE} {rules} />
     <div class="stats" data-testid="mahjong-stats">
@@ -105,7 +107,7 @@
   </header>
 
   <div class="room">
-    <div class="felt">
+    <div data-solid class="felt">
       <Board
         places={layout.places}
         faces={session.board.faces}

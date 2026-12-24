@@ -6,6 +6,7 @@
   import { i18n, t } from "$lib/i18n.svelte";
   import PartyReveal from "$lib/components/party/PartyReveal.svelte";
   import TablePartyStrip from "$lib/components/party/TablePartyStrip.svelte";
+  import MascotFloor from "$lib/mascots/MascotFloor.svelte";
   import TableMenu from "$lib/table/TableMenu.svelte";
   import CardFace from "./Card.svelte";
   import HandPanel from "./HandPanel.svelte";
@@ -161,6 +162,7 @@
 <div
   class="theme-table table-panel fixed inset-0 z-30 flex flex-col gap-2 overflow-hidden p-2 pt-[max(0.5rem,env(safe-area-inset-top))] text-amber-50 select-none"
 >
+  <MascotFloor game={view.game} gameId={view.id} over={view.finished} />
   <!-- the score: every player against the limit -->
   <header class="flex items-start gap-2 text-xs">
     <TableMenu home={variant.home} guide={variant.guide} {rules} />
@@ -231,6 +233,7 @@
 
   <!-- the mazo and the pozo -->
   <section
+    data-solid
     class="felt-inset relative flex min-h-0 flex-1 items-center justify-center gap-6 rounded-[2rem] p-3 {chinchon
       ? 'chinchon-flash'
       : ''}"

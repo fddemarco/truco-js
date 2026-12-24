@@ -4,6 +4,7 @@
   import ScreenButton from "$lib/components/ScreenButton.svelte";
   import { MOBILE_QUERY } from "$lib/controls";
   import { i18n, t } from "$lib/i18n.svelte";
+  import MascotFloor from "$lib/mascots/MascotFloor.svelte";
   import { profile } from "$lib/profile.svelte";
   import TableMenu from "$lib/table/TableMenu.svelte";
   import { off } from "$lib/view";
@@ -135,6 +136,7 @@
 <div
   class="table-panel fixed inset-0 z-30 flex flex-col overflow-hidden p-2 pt-[max(0.5rem,env(safe-area-inset-top))] text-amber-50 select-none md:pt-[max(1.25rem,env(safe-area-inset-top))]"
 >
+  <MascotFloor game="poker" gameId={view.id} over={view.finished} />
   <header class="flex items-center gap-2 text-xs sm:text-sm">
     <TableMenu home="/poker" guide={POKER_GUIDE} {rules} />
     <p class="blinds min-w-0 flex-1 text-center" data-testid="blinds">
@@ -164,7 +166,7 @@
       bind:clientHeight={room.height}
       data-testid="mesa"
     >
-      <div class="felt-inset oval" class:tall></div>
+      <div data-solid class="felt-inset oval" class:tall></div>
 
       {#each others as s, i (s.seat)}
         <div class="place seat z-10" style="left: {spots[i].x}%; top: {spots[i].y}%">
