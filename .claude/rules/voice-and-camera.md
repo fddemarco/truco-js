@@ -11,6 +11,7 @@ paths:
 ## Frontend
 
 - `frontend/src/lib/voice/`: voice cantos experiment: cantos.ts (pure: spellings per move, NUMBER_WORDS for the tanto, grammarFor (legal phrases + "[unk]"), matchCanto (closest legal move by phonetic similarity, null below MIN_SCORE or on a tie), CONFIRM_KINDS), vosk.ts (PushToTalk: model load, mic at 16 kHz where the browser allows (the model's rate) in ~64 ms chunks, one recognizer per press)
+  The library is loaded from its own file (`?url`), so the service worker leaves it out of the offline copy until it is used, like the camera's (`onDemand` in `lib/precache.ts`)
 - `frontend/src/lib/senas/`: camera señas experiment: face.ts (Blendshapes, mirror, SenaTracker: held HOLD_MS to count, reports the duration), features.ts (FaceFrame: blendshapes, 478 landmarks, mouth crop 32x16 RGB and nose crop 24x24 grey;
   `g.*` landmark measures in a face frame (eye line, inter-ocular unit), `p.*` crop measures: teeth, lower-lip red, nose creases), gestures.ts (GESTURES: the official señas + ALTERNATIVES (ceno, cachetes, labios_apretados, ojos_cerrados), Binding seña -> gesture), detectors.ts (blendshapes v0, geometry v1 (spreads from a rolling neutral face);
   Pipeline: features, rolling baseline, smoothing, strongest, tracker), synthetic.ts (synthetic frames for tests), frames.ts (FramePacer: at most DEFAULT_FPS = 15 frames a second;

@@ -6,6 +6,9 @@
  * Experiment (`/lab/voz`): nothing here reaches a server.
  */
 import type { KaldiRecognizer, Model } from "vosk-browser";
+// The library (5.8 MB, its WASM inside) is a file of its own and not a chunk, so that its name
+// says what it is and the service worker can leave it out of the offline copy ($lib/precache).
+import voskUrl from "vosk-browser/dist/vosk.js?url";
 
 /** Where the Spanish model is served (`pnpm vosk-model` puts it in static/models/). */
 export const DEFAULT_MODEL_URL = "/models/vosk-model-small-es-0.42.tar.gz";
@@ -29,6 +32,12 @@ export interface Utterance {
   latencyMs: number;
 }
 
+/** Vosk's script sets a global when it runs. */
+async function library(): Promise<typeof import("vosk-browser")> {
+  await import(/* @vite-ignore */ voskUrl);
+  return (globalThis as unknown as { Vosk: typeof import("vosk-browser") }).Vosk;
+}
+
 export class PushToTalk {
   private model: Model | null = null;
   private stream: MediaStream | null = null;
@@ -49,7 +58,7 @@ export class PushToTalk {
     if (!head.ok || /text\/html/.test(head.headers.get("content-type") ?? "")) {
       throw new Error(`No model at ${url} (run \`pnpm vosk-model\`)`);
     }
-    const { Model } = await import("vosk-browser");
+    const { Model } = await library();
     const model = new Model(full);
     await new Promise<void>((resolve, reject) => {
       model.on("load", (m) => {

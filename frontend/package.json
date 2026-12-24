@@ -6,7 +6,7 @@
   "packageManager": "pnpm@12.15.0",
   "scripts": {
     "dev": "node scripts/pyodide.mjs && vite dev",
-    "build": "node scripts/pyodide.mjs && vite build",
+    "build": "svelte-kit sync && node scripts/pyodide.mjs && vite build",
     "preview": "vite preview",
     "prepare": "svelte-kit sync || echo ''",
     "test": "vitest run",
