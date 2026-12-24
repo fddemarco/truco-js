@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from "$lib/i18n.svelte";
   import { profile, updateProfile } from "$lib/profile.svelte";
+  import CheersSettings from "./CheersSettings.svelte";
 
   const VOLUMES = [
     ["musicVolume", "settings.music"],
@@ -31,4 +32,6 @@
     />
     {t("settings.mute")}
   </label>
+  <!-- Said and shown: here, in the one panel that every table's menu has. -->
+  <CheersSettings />
 </div>

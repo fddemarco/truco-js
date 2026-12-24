@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/svelte";
+import { fireEvent, render, screen } from "@testing-library/svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import burako from "$lib/burako/cheers";
@@ -6,8 +6,10 @@ import { byGame } from "$lib/byGame";
 import canasta from "$lib/canasta/cheers";
 import generala from "$lib/generala/cheers";
 import palabras from "$lib/palabras/cheers";
+import { profile, updateProfile } from "$lib/profile.svelte";
 import poker from "$lib/poker/cheers";
 import type { Beat } from "$lib/table/beats";
+import CheersSettings from "$lib/components/CheersSettings.svelte";
 import truco from "$lib/truco/cheers";
 import { drawing, read, sparks } from "./burst";
 import { cheers } from "./cheer.svelte";
@@ -39,6 +41,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
+  updateProfile({ cheers: true });
 });
 
 describe("the words", () => {
@@ -215,6 +218,28 @@ describe("over the table", () => {
     await vi.advanceTimersByTimeAsync(5000);
     expect(screen.queryByTestId("cheer")).toBeNull();
     expect(played).toHaveLength(1);
+  });
+
+  it("is switched off and on in the settings, the word on the table too", async () => {
+    render(CheersSettings);
+    const box = screen.getByRole<HTMLInputElement>("checkbox", { name: /gran jugada/ });
+    expect(box.checked).toBe(true);
+    const { rerender } = render(CheerLayer, props("1"));
+    await vi.advanceTimersByTimeAsync(10);
+    expect(screen.getByTestId("cheer")).toBeTruthy();
+    await fireEvent.click(box);
+    expect(profile.cheers).toBe(false);
+    expect(screen.queryByTestId("cheer")).toBeNull();
+    await rerender(props("3"));
+    await vi.advanceTimersByTimeAsync(100);
+    expect(screen.queryByTestId("cheer")).toBeNull();
+    expect(played).toHaveLength(1);
+    await fireEvent.click(box); // the play it missed stays missed
+    await vi.advanceTimersByTimeAsync(100);
+    expect(screen.queryByTestId("cheer")).toBeNull();
+    await rerender(props("3"));
+    await vi.advanceTimersByTimeAsync(100);
+    expect(screen.getByTestId("cheer")).toBeTruthy();
   });
 
   it("goes with the table", async () => {
