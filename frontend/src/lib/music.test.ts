@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { perform } from "../../scripts/music/perform";
 import type { Song } from "../../scripts/music/score";
 import { along, chord, pitch, voicing } from "../../scripts/music/theory";
-import { GAME_MUSIC } from "./audio.svelte";
+import { GAME_MUSIC } from "./songs";
 
 const scores = import.meta.glob<Record<string, Song>>("../../scripts/music/scores/*.ts", {
   eager: true,
@@ -25,7 +25,10 @@ describe("the games' scores", () => {
       expect(count("on"), player).toBeGreaterThan(0);
       expect(count("off"), player).toBe(count("on")); // no note is left sounding
     }
-    expect(GAME_MUSIC[game]).toContain(`/audio/${game}/${name}.ogg`);
+    expect(GAME_MUSIC[game]).toContainEqual({
+      title: song.title,
+      file: `/audio/${game}/${name}.ogg`,
+    });
   });
 
   it("plays a score the same way every time", () => {

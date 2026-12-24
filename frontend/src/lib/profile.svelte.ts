@@ -64,6 +64,18 @@ export interface Profile {
   cardScale: number;
   /** How the card games look: wood and felt, or arcade ($lib/look). */
   look: Look;
+  /** Which songs play, and how ($lib/songs, $lib/audio). */
+  playlist: PlaylistPrefs;
+}
+
+export interface PlaylistPrefs {
+  /** The songs that are on play one after another in the whole app, whatever the game. */
+  everywhere: boolean;
+  /** The files of the songs turned off: what isn't here is on, new songs too. */
+  off: string[];
+  shuffle: boolean;
+  /** The song that is playing starts again when it ends. */
+  repeat: boolean;
 }
 
 export const LOOKS = ["classic", "arcade"] as const;
@@ -93,6 +105,7 @@ export const DEFAULT_PROFILE: Profile = {
   whispers: false,
   cardScale: CARD_SIZES.big,
   look: "classic",
+  playlist: { everywhere: false, off: [], shuffle: false, repeat: false },
 };
 
 const clamp = (n: unknown, fallback: number) =>
@@ -130,6 +143,18 @@ export function parseProfile(raw: string | null): Profile {
     look: (LOOKS as readonly unknown[]).includes(data.look)
       ? (data.look as Look)
       : DEFAULT_PROFILE.look,
+    playlist: parsePlaylist(data.playlist),
+  };
+}
+
+function parsePlaylist(raw: unknown): PlaylistPrefs {
+  const data = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const off = Array.isArray(data.off) ? data.off : [];
+  return {
+    everywhere: data.everywhere === true,
+    off: [...new Set(off.filter((f): f is string => typeof f === "string" && f.length <= 80))],
+    shuffle: data.shuffle === true,
+    repeat: data.repeat === true,
   };
 }
 
