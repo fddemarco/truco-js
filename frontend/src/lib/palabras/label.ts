@@ -1,17 +1,4 @@
-import {
-  at,
-  BLUE,
-  dot,
-  gag,
-  GREEN,
-  INK,
-  PAPER,
-  plate,
-  rect,
-  RED,
-  stroke,
-  YELLOW,
-} from "$lib/hub/press";
+import { at, BLUE, dot, GREEN, INK, PAPER, plate, rect, RED, stroke, YELLOW } from "$lib/hub/press";
 
 /** The word game: an enamelled sign with a letter coming off its nail. */
 export default function palabras(name: string): string {
@@ -30,10 +17,7 @@ export default function palabras(name: string): string {
     ...letters.map((c, i) => {
       const x = 24 + w * (i + 0.5);
       return i === last
-        ? at(
-            `translate(${x} 76) rotate(17)`,
-            gag({ to: "rotate(22deg)", origin: "50% 10%" }, tile(c)),
-          )
+        ? at(`translate(${x} 76) rotate(17)`, tile(c))
         : at(`translate(${x} 74)`, tile(c));
     }),
     stroke("M30 176H120M136 176H206M222 176H270", 8, YELLOW),

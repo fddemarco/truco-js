@@ -4,7 +4,6 @@ import {
   circle,
   dot,
   flat,
-  gag,
   INK,
   oval,
   PAPER,
@@ -36,7 +35,8 @@ export default function bolita(name: string): string {
     circle(150, 164, 11, PAPER),
     cup(58, 4),
     cup(242, -4),
-    gag("translateY(-15px) rotate(8deg)", cup(150, 0), stroke("M140 146H160", 3.5, PAPER)),
+    cup(150, 0),
+    stroke("M140 146H160", 3.5, PAPER),
     word(words.slice(0, 2).join(" "), 150, 48, 46, { fill: PAPER, under: INK }),
     word(words.slice(2).join(" "), 150, 91, 46, { fill: PAPER, under: INK }),
   ].join("");

@@ -3,7 +3,6 @@ import {
   circle,
   dot,
   flat,
-  gag,
   GREEN,
   INK,
   oval,
@@ -34,11 +33,8 @@ export default function conga(name: string): string {
     plate(GREEN),
     flat("M0 0H300V20H0ZM0 180H300V200H0Z", YELLOW),
     stroke("M0 20H300M0 180H300", 3),
-    gag("translateY(-9px) rotate(5deg)", `${drum(98, 0.92, RED)}`),
-    gag(
-      "rotate(-4deg)",
-      `${drum(52, 1.02, YELLOW)}${at("translate(53 118)", circle(0, 0, 13, PAPER, 2.5), sun, dot(0, 0, 6, RED))}`,
-    ),
+    drum(98, 0.92, RED),
+    `${drum(52, 1.02, YELLOW)}${at("translate(53 118)", circle(0, 0, 13, PAPER, 2.5), sun, dot(0, 0, 6, RED))}`,
     word(name, 210, 120, 62, { fill: PAPER, under: INK, turn: -5 }),
   ].join("");
 }

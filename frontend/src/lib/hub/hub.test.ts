@@ -35,7 +35,6 @@ describe("the matchboxes' labels", () => {
         "image/svg+xml",
       );
       expect(svg.querySelector("parsererror")).toBeNull();
-      expect(svg.querySelector(".gag")).not.toBeNull();
       const lettered = [...svg.querySelectorAll("text")].map((t) => t.textContent).join("");
       for (const word of g.name.split(" ")) {
         expect(lettered.toLowerCase()).toContain(word.toLowerCase());

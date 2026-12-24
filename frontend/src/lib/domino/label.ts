@@ -1,4 +1,4 @@
-import { at, dot, flat, gag, INK, PAPER, plate, rect, RED, stroke, word } from "$lib/hub/press";
+import { at, dot, flat, INK, PAPER, plate, rect, RED, stroke, word } from "$lib/hub/press";
 
 /** Dominó: one falls, they all fall. */
 export default function domino(name: string): string {
@@ -13,13 +13,10 @@ export default function domino(name: string): string {
   const tile = (x: number, turn: number, a: number, b: number) =>
     at(
       `translate(${x} 124) rotate(${turn})`,
-      gag(
-        { to: "rotate(9deg)", origin: "0 0", box: "view-box" },
-        rect(-38, -76, 38, 76, 5, INK),
-        stroke("M-31 -38H-7", 2.5, PAPER),
-        ...PIPS[a].map(([px, py]) => dot(-19 + px, -57 + py, 3.8, PAPER)),
-        ...PIPS[b].map(([px, py]) => dot(-19 + px, -19 + py, 3.8, PAPER)),
-      ),
+      rect(-38, -76, 38, 76, 5, INK),
+      stroke("M-31 -38H-7", 2.5, PAPER),
+      ...PIPS[a].map(([px, py]) => dot(-19 + px, -57 + py, 3.8, PAPER)),
+      ...PIPS[b].map(([px, py]) => dot(-19 + px, -19 + py, 3.8, PAPER)),
     );
   return [
     plate(PAPER),

@@ -2,7 +2,6 @@ import {
   circle,
   dot,
   flat,
-  gag,
   GREEN,
   INK,
   PAPER,
@@ -23,11 +22,8 @@ export default function solitario(name: string): string {
     dot(168, 60, 1.8, PAPER),
     dot(186, 26, 2.2, PAPER),
     dot(20, 84, 1.8, PAPER),
-    gag(
-      "translate(-14px, -8px)",
-      circle(236, 48, 28, YELLOW),
-      flat("M246 24A28 28 0 0 1 246 74A34 34 0 0 0 246 24Z", RED),
-    ),
+    circle(236, 48, 28, YELLOW),
+    flat("M246 24A28 28 0 0 1 246 74A34 34 0 0 0 246 24Z", RED),
     flat("M0 148C70 138 230 138 300 148V200H0Z", GREEN),
     stroke("M0 148C70 138 230 138 300 148", 3),
     path(

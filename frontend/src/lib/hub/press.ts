@@ -1,8 +1,7 @@
 /**
  * What the labels of the hub's matchboxes are drawn with: a drawing per game (`lib/<id>/label.ts`),
  * on a 300×200 plate, with the few inks and the slightly shifted colours of cheap old printing.
- * They are SVG strings, drawn inline by Matchbox.svelte so that the name takes the page's font and
- * one part of each drawing (`gag`) can move when the box is pointed at.
+ * They are SVG strings, drawn inline by Matchbox.svelte so that the name takes the page's font.
  */
 export const RED = "#cf3a22";
 export const YELLOW = "#f3b229";
@@ -49,18 +48,6 @@ export const stroke = (d: string, width = 3, color = INK) =>
   `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
 export const at = (transform: string, ...inner: string[]) =>
   `<g transform="${transform}">${inner.join("")}</g>`;
-/** How a part moves when the box is pointed at: a CSS transform, and where from (its middle). */
-export interface Move {
-  to: string;
-  origin?: string;
-  box?: "view-box";
-}
-/** The part that moves when the box is pointed at (Matchbox.svelte). */
-export function gag(move: string | Move, ...inner: string[]): string {
-  const { to, origin, box } = typeof move === "string" ? { to: move } : (move as Move);
-  const from = (origin ? `;transform-origin:${origin}` : "") + (box ? `;transform-box:${box}` : "");
-  return `<g class="gag" style="--move:${to}${from}">${inner.join("")}</g>`;
-}
 export const plate = (color: string) => `<rect width="300" height="200" fill="${color}"/>`;
 export const frame = (color: string, inset = 8, width = 3) =>
   `<rect x="${inset}" y="${inset}" width="${300 - inset * 2}" height="${200 - inset * 2}" rx="3" fill="none" stroke="${color}" stroke-width="${width}"/>`;
