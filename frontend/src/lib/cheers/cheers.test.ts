@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import burako from "$lib/burako/cheers";
 import { byGame } from "$lib/byGame";
 import canasta from "$lib/canasta/cheers";
@@ -9,7 +9,7 @@ import palabras from "$lib/palabras/cheers";
 import poker from "$lib/poker/cheers";
 import type { Beat } from "$lib/table/beats";
 import truco from "$lib/truco/cheers";
-import { sparks, sticker } from "./burst";
+import { drawing, read, sparks } from "./burst";
 import { cheers } from "./cheer.svelte";
 import CheerLayer from "./CheerLayer.svelte";
 import { cheerFor, type GameCheers } from "./grade";
@@ -22,6 +22,7 @@ vi.mock("$lib/audio.svelte", () => ({ playFile: (file: string) => played.push(fi
 const LEVELS = [1, 2, 3] as const;
 const teams = [0, 1, 0, 1].map((team, seat) => ({ seat, team }));
 const single = [0, 1].map((seat) => ({ seat }));
+const svgOf = (word: string) => readFileSync(`static/cheers/${word.toLowerCase()}.svg`, "utf8");
 let ids = 0;
 /** A move as a game's table plays it, with only what the words read. */
 const beat = (over: object, view: object = { seats: single }) =>
@@ -31,6 +32,9 @@ beforeEach(() => {
   vi.useFakeTimers();
   played.length = 0;
   cheers.clear();
+  vi.spyOn(globalThis, "fetch").mockImplementation(
+    async (url) => new Response(readFileSync(`static${url}`, "utf8")),
+  );
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -46,13 +50,27 @@ describe("the words", () => {
     }
   });
 
-  it("has a sticker and a recording of every word", () => {
+  it("has a drawing, in parts that move, and a recording of every word", () => {
     for (const word of Object.values(WORDS).flat()) {
-      const { src, ratio } = sticker(word);
-      expect(existsSync(`static${src}`), word).toBe(true);
-      expect(ratio).toBeGreaterThan(1);
+      const { svg, ratio, paper } = read(word, svgOf(word));
+      expect(ratio, word).toBeGreaterThan(1);
+      const art = new DOMParser().parseFromString(svg, "image/svg+xml");
+      expect(art.querySelector(`.paper > #${paper}`), word).not.toBeNull();
+      expect(art.querySelectorAll(".letter").length, word).toBeGreaterThan(2);
+      expect(art.querySelector(".flame animate"), word).not.toBeNull();
+      expect(art.querySelector("script, image, style, foreignObject"), word).toBeNull();
       expect(existsSync(`static/audio/cheers/${word.toLowerCase()}.ogg`), word).toBe(true);
     }
+  });
+
+  it("fetches a drawing once, and again if it couldn't", async () => {
+    const answer = vi.spyOn(globalThis, "fetch").mockRejectedValueOnce(new Error("offline"));
+    expect(await drawing("Hot")).toBeNull();
+    answer.mockImplementation(async () => new Response(svgOf("Hot")));
+    const hot = await drawing("Hot");
+    expect(hot?.paper).toBe("paper-hot");
+    expect(await drawing("Hot")).toBe(hot);
+    expect(answer).toHaveBeenCalledTimes(2);
   });
 
   it("stays long enough to be read however fast the table goes", () => {

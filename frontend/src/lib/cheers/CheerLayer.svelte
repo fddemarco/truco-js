@@ -3,7 +3,7 @@
   import { profile } from "$lib/profile.svelte";
   import type { Beat } from "$lib/table/beats";
   import { cheers as words } from "./cheer.svelte";
-  import { sticker } from "./burst";
+  import { drawing } from "./burst";
   import CheerBurst from "./CheerBurst.svelte";
   import { cheerFor, type GameCheers } from "./grade";
   import { WORDS } from "./words";
@@ -23,12 +23,12 @@
     mySeats: readonly number[];
   } = $props();
 
-  // The stickers are fetched once the table has had time for its own pictures.
+  // The drawings are fetched once the table has had time for its own pictures.
   const FETCH_MS = 5000;
   $effect(() => {
     const later = setTimeout(() => {
       for (const word of Object.values(WORDS).flat()) {
-        new Image().src = sticker(word).src;
+        void drawing(word);
       }
     }, FETCH_MS);
     return () => clearTimeout(later);

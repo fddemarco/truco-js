@@ -290,7 +290,8 @@ One picture per game for the hub (`/`). Truco, the first one, is a whole matchbo
 The words that land on the table after a great play (`.claude/rules/cheers.md`) are stickers, printed by the same shop as the matchbox labels: fat brush lettering in flat inks with a thick black outline, on cream paper cut around the shape. In nearly all of them a match is part of a letter. "Fire" was the first and is the reference for the others.
 
 1. Attach "Fire" as the style reference and send the word's prompt. The background is plain green, so nothing in the sticker may be green.
-2. Save each picture as `<word>.png` or `.jpg` in a folder and run `uv run tools/cheers/stickers.py <folder>`: it cuts the background out, trims the sticker and writes `static/cheers/<word>.webp`.
+2. Save each picture as `<word>.png` or `.jpg` in a folder and say where the word's parts are in `tools/cheers/words/<word>.json` (what goes in it is in the tool's docstring).
+3. Run `uv run tools/cheers/drawings.py <folder>`: it traces each picture into `static/cheers/<word>.svg`, with every letter, match and flame apart so they can move. Look at the drawing beside the picture.
 
 - **`fire`**: > The word has just been struck alight. The letter "i" is a wooden match: its stick is the stem and its burning red head is the dot, with a bold flame. That flame catches the tops of the other letters as simple flat ink flames, with a few sparks and one curl of smoke.
 - **`spicy`**: > The "i" is a wooden match with one flame on its red head and two or three short spark lines at each side. No other fire.

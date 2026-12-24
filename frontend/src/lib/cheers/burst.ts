@@ -1,12 +1,39 @@
 /** The picture of a word over the table and what flies out of it (CheerBurst.svelte). */
-import sizes from "./stickers.json";
 import type { Level, Word } from "./words";
 
-/** A word's painted sticker (`tools/cheers/stickers.py`) and its shape. */
-export function sticker(word: Word): { src: string; ratio: number } {
-  const id = word.toLowerCase() as Lowercase<Word>;
-  const [width, height] = sizes[id];
-  return { src: `/cheers/${id}.webp`, ratio: Number((width / height).toFixed(3)) };
+/** A word's drawing, whose parts move on their own (`tools/cheers/drawings.py`). */
+export interface Drawing {
+  /** The `<svg>` itself: an `<img>` would keep its parts to itself. */
+  svg: string;
+  box: string;
+  /** Its width for each unit of height. */
+  ratio: number;
+  /** The id of the paper's shape in it. */
+  paper: string;
+}
+
+export function read(word: Word, svg: string): Drawing {
+  const box = /viewBox="([^"]+)"/.exec(svg)?.[1] ?? "0 0 1 1";
+  const [, , width, height] = box.split(" ").map(Number);
+  return { svg, box, ratio: width / height, paper: `paper-${word.toLowerCase()}` };
+}
+
+const fetched = new Map<Word, Promise<Drawing | null>>();
+
+/** Fetched once. Null if there is no connection, and asked for again the next time. */
+export function drawing(word: Word): Promise<Drawing | null> {
+  let one = fetched.get(word);
+  if (!one) {
+    one = fetch(`/cheers/${word.toLowerCase()}.svg`)
+      .then(async (res) => (res.ok ? read(word, await res.text()) : null))
+      .catch(() => null)
+      .then((found) => {
+        if (!found) fetched.delete(word);
+        return found;
+      });
+    fetched.set(word, one);
+  }
+  return one;
 }
 
 export interface Spark {
