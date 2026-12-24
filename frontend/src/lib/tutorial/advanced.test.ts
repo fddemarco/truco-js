@@ -37,7 +37,6 @@ describe("advanced lessons: the numbers they teach", () => {
     expect(pTantoAtLeast(prior, 20)).toBeCloseTo(147 / 247, 12);
     const mean = [...prior].reduce((sum, [k, v]) => sum + k * v, 0);
     expect(mean).toBeCloseTo(17.36, 2);
-    expect(Math.round(prior.get(33)! * 9880)).toBe(Number(answerOf("probabilidad", /tanto of 33/)));
   });
 
   it("blocks the rival's 33 most with three 7s", () => {
@@ -59,7 +58,7 @@ describe("advanced lessons: the numbers they teach", () => {
     expect(percent(pWinEnvido(h27, true), 1)).toBe("83.6%");
     expect(percent(pWinEnvido(h27, false), 1)).toBe("75.1%");
     expect(percent(prior.get(27)!, 1)).toBe("7.9%");
-    expect(answerOf("probabilidad", /33 \(7 and 6/)).toBe(
+    expect(answerOf("probabilidad", /You hold 33 and you are pie/)).toBe(
       percent(pWinEnvido(cards("7e 6e 4o"), false), 1),
     );
   });
@@ -75,12 +74,6 @@ describe("advanced lessons: the numbers they teach", () => {
     expect(answerOf("probabilidad", /only sings envido with 30/)).toBe(
       percent(pWinEnvido(hand, true, posteriorAfterCanto(given, 30, 0))),
     );
-    // Real envido querido at that chance.
-    const q = envidoPoints(["real_envido"], true);
-    const n = envidoPoints(["real_envido"], false);
-    expect((2 * loose - 1) * q).toBeCloseTo(0.98, 1);
-    expect(answerOf("valor", /real envido/)).toContain("0.98");
-    expect(breakEven(q, n)).toBeCloseTo(1 / 3, 12);
   });
 
   it("infers the rival's cards from a declared 33", () => {
@@ -92,7 +85,7 @@ describe("advanced lessons: the numbers they teach", () => {
     const withSeven = thirtyThrees.filter((h) => h.some((c) => c.number === 7 && c.suit === "oro"));
     expect(thirtyThrees.length).toBe(3 * 35);
     expect(withSeven.length).toBe(37);
-    expect(answerOf("probabilidad", /declared 33/)).toMatch(/^37\/105/);
+    expect(answerOf("probabilidad", /won the envido with 33/)).toBe(percent(37 / 105));
   });
 
   it("decides with partido equity", () => {

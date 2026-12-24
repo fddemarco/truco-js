@@ -79,12 +79,13 @@ describe("the formulas' charts", () => {
   it("stands on a critical point when it is tapped", async () => {
     show("bluff");
     await fireEvent.click(within(screen.getByTestId("critical-points")).getAllByRole("button")[2]);
-    expect((screen.getByRole("slider") as HTMLInputElement).value).toBe("0");
+    expect((screen.getByRole("slider") as HTMLInputElement).value).toBe("4");
     expect(verdict()).toMatch(/^Don't bluff/);
   });
 
   it.each<[StatKey, number]>([
     ["tantoChart", 3],
+    ["tantoRivals", 1],
     ["breakEven", 2],
     ["bluff", 3],
     ["singMap", 3],
@@ -92,6 +93,7 @@ describe("the formulas' charts", () => {
     ["score", 2],
     ["equilibrium", 4],
     ["habits", 2],
+    ["habitsStrong", 2],
     ["rivals", 3],
   ])("numbers and explains %s's critical points", (stat, count) => {
     show(stat);
@@ -100,11 +102,51 @@ describe("the formulas' charts", () => {
   });
 });
 
+describe("the bars", () => {
+  const rows = () =>
+    screen.getAllByRole("listitem").map((li) => li.textContent!.replace(/\s+/g, " ").trim());
+
+  it("draws what each canto pays, querido and no querido", () => {
+    show("trucoPoints");
+    expect(rows()).toEqual(
+      expect.arrayContaining([expect.stringMatching(/^Truco Querido: ?2 No querido: ?1$/)]),
+    );
+    expect(document.querySelector("table")).toBeNull();
+  });
+
+  it("adds an envido up canto by canto", () => {
+    show("envidoPoints");
+    expect(rows().at(-1)).toMatch(/^Envido \+ envido \+ real envido Querido: ?7 No querido: ?4$/);
+  });
+
+  it("asks for less chance the more it costs to refuse", () => {
+    show("needed");
+    expect(rows().find((r) => r.startsWith("Truco"))).toContain("25%");
+    expect(rows().find((r) => r.startsWith("Vale cuatro"))).toContain("13%");
+  });
+
+  it("counts what is dealt", () => {
+    show("cardOdds");
+    expect(rows()[0]).toContain("60%");
+    expect(rows().at(-1)).toContain("2.2%");
+  });
+
+  it("tells one rival from three", async () => {
+    show("tantoRivals");
+    expect(verdict()).toContain("25% with one rival, 58% with three");
+    await slide(/tanto/, 30);
+    expect(verdict()).toContain("9% with one rival, 24% with three");
+  });
+});
+
 describe("the champion's charts", () => {
   it("orders the habits by what they are worth against each group", async () => {
     show("habits");
     const first = () => screen.getByTestId("chart-habits").querySelector("[data-habit]")!;
     expect(first().getAttribute("data-habit")).toBe("bluff");
+    expect(points()[0]).toContain("loses 4.4 more partidos");
+    const lost = () => document.querySelector('[data-habit="real"]')!.textContent;
+    expect(lost()).toContain("0.5");
     await fireEvent.click(screen.getByRole("button", { name: "Stronger bots" }));
     const real = document.querySelector('[data-habit="real"]')!;
     expect(real.textContent).toContain("−1.2");

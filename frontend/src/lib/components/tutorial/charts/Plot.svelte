@@ -68,7 +68,7 @@
 
   let measured = $state(0);
   const width = $derived(measured || 480);
-  const box = $derived({ left: 42, right: width - 18, top: 18, bottom: height - 36 });
+  const box = $derived({ left: 42, right: width - 18, top: 26, bottom: height - 36 });
   const px = $derived(
     (v: number) => box.left + ((v - x[0]) / (x[1] - x[0])) * (box.right - box.left),
   );

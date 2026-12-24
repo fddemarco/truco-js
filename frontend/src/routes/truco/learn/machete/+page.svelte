@@ -1,13 +1,12 @@
 <script lang="ts">
-  import PageHeader from "$lib/components/PageHeader.svelte";
+  import LearnHeader from "$lib/learn/LearnHeader.svelte";
   import Cheatsheet from "$lib/components/tutorial/Cheatsheet.svelte";
   import { t } from "$lib/i18n.svelte";
 </script>
 
 <section class="mx-auto max-w-3xl space-y-5">
-  <PageHeader
+  <LearnHeader
     title={t("learn.cheats.title")}
-    intro={t("learn.cheats.intro")}
     back="/truco/learn"
     backLabel={t("learn.backToPath")}
   />

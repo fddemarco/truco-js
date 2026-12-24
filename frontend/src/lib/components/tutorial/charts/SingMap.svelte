@@ -59,7 +59,8 @@
     lines={[{ name: "", color: INK.canto, points: edge }]}
     marker={{ x: f, y: p }}
     points={[
-      { x: 0, y: 0.5, title: t("learn.chart.map.p1"), text: t("learn.chart.map.p1.text") },
+      // A step in from the axis, so the number doesn't cover a tick's label.
+      { x: 0.03, y: 0.5, title: t("learn.chart.map.p1"), text: t("learn.chart.map.p1.text") },
       {
         x: middle,
         y: needed,

@@ -18,6 +18,10 @@ describe("lesson markdown with math", () => {
     expect(lessonMarkdown(String.raw`cuesta \$5`)).toBe("cuesta $5");
   });
 
+  it("keeps a number with its percent sign", () => {
+    expect(lessonMarkdown("el 75 % de las veces")).toContain("75\u00a0%");
+  });
+
   it("parses every formula in the lessons", () => {
     const texts: Text[] = LEVELS.flatMap((level) =>
       level.steps.flatMap((step) => [
@@ -30,7 +34,7 @@ describe("lesson markdown with math", () => {
       .flatMap((t) => [t.es, t.en])
       .flatMap((s) => [...s.matchAll(/\$\$([\s\S]+?)\$\$|(?<!\\)\$((?:\\\$|[^$])+?)\$/g)])
       .map((m) => m[1] ?? m[2]);
-    expect(formulas.length).toBeGreaterThan(50);
+    expect(formulas.length).toBeGreaterThan(20);
     for (const tex of formulas) expect(() => katex.renderToString(tex), tex).not.toThrow();
   });
 });

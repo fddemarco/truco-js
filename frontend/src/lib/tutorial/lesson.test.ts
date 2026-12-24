@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { expected, isRight, optionsFor } from "./lesson";
 import { LEVELS, TIERS, type Step } from "./levels";
+import { cards } from "./truco";
 
 describe("lesson steps", () => {
   const questions = LEVELS.flatMap((level) =>
@@ -42,18 +43,13 @@ describe("lesson steps", () => {
     expect(isRight(step, "32")).toBe(false);
   });
 
-  it("is a tree: tiers in order, every level after the levels it requires", () => {
-    const order: string[] = TIERS;
-    LEVELS.forEach((level, i) => {
-      for (const id of level.requires) {
-        const before = LEVELS.findIndex((l) => l.id === id);
-        expect(before, `${level.id} requires ${id}`).toBeGreaterThanOrEqual(0);
-        expect(before).toBeLessThan(i);
-        expect(order.indexOf(LEVELS[before].tier)).toBeLessThanOrEqual(order.indexOf(level.tier));
-      }
-    });
-    for (const tier of order) expect(LEVELS.some((l) => l.tier === tier)).toBe(true);
-    expect(LEVELS.filter((l) => !l.requires.length).map((l) => l.id)).toEqual(["cartas"]);
+  it("is a path: the tiers in order, each level with a card of its own", () => {
+    const order = LEVELS.map((level) => TIERS.indexOf(level.tier));
+    expect(order).toEqual([...order].sort());
+    for (const tier of TIERS) expect(LEVELS.some((level) => level.tier === tier)).toBe(true);
+    const codes = LEVELS.map((level) => level.card);
+    expect(new Set(codes).size).toBe(codes.length);
+    for (const code of codes) expect(cards(code)).toHaveLength(1);
   });
 
   it("covers 1 v 1 and 3 v 3, with a practice game for each level", () => {

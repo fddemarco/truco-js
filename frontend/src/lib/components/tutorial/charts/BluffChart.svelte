@@ -81,8 +81,9 @@
         text: t("learn.chart.bluff.p2.text"),
       },
       {
-        x: 0,
-        y: -s.querido,
+        // A step in from the axis, so the number doesn't cover a tick's label.
+        x: 0.04,
+        y: singValue(0.04, 0, s.querido, s.noQuerido),
         title: t("learn.chart.bluff.p3"),
         text: t("learn.chart.bluff.p3.text", {
           sing: signed(-s.querido),

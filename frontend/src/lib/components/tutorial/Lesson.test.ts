@@ -9,8 +9,7 @@ const text = (es: string) => ({ es, en: es });
 const level: Level = {
   id: "cartas",
   tier: "basic",
-  requires: [],
-  table: "1v1",
+  card: "1e",
   title: text("Prueba"),
   summary: text(""),
   practice: { format: "pica_pica", mode: "strict" },
