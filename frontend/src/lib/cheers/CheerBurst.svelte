@@ -34,7 +34,6 @@
 >
   <div class="stage">
     <div class="glow"></div>
-    <div class="rays"></div>
     {#if cheer.word === "Fireball"}
       <div class="ball"></div>
     {/if}
@@ -222,22 +221,6 @@
     );
     animation: grow 0.45s ease-out both;
   }
-  .rays {
-    width: 6em;
-    height: 6em;
-    border-radius: 50%;
-    background: repeating-conic-gradient(
-      color-mix(in srgb, var(--core), transparent 45%) 0 7deg,
-      transparent 9deg 22deg
-    );
-    mask: radial-gradient(closest-side, #000 25%, transparent 96%);
-    animation:
-      grow 0.5s ease-out both,
-      spin 14s linear infinite;
-  }
-  .level-1 .rays {
-    display: none;
-  }
 
   .flames {
     display: flex;
@@ -343,11 +326,6 @@
     from {
       scale: 0;
       opacity: 0;
-    }
-  }
-  @keyframes spin {
-    to {
-      rotate: 1turn;
     }
   }
   @keyframes rise {
