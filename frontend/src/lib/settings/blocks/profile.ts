@@ -6,5 +6,5 @@ export default {
   order: 10,
   title: "settings.you",
   component: ProfileSettings,
-  atTable: () => false, // it is set before a game
+  shown: ({ table }) => !table, // it is set before a game
 } satisfies SettingsBlock;

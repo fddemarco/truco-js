@@ -4,6 +4,7 @@ import { DEFAULT_TIMING } from "$lib/animation";
 import { DEFAULT_PROFILE, profile, updateProfile } from "$lib/profile.svelte";
 import SettingsDialog from "./SettingsDialog.svelte";
 import SettingsMenu from "./SettingsMenu.svelte";
+import { cameFrom, origin } from "./origin.svelte";
 import { settingsAt, settingsTab } from "./settings";
 
 afterEach(() => updateProfile({ ...DEFAULT_PROFILE }));
@@ -20,21 +21,39 @@ describe("the settings", () => {
     expect(settingsTab(undefined)).toBe("sound");
   });
 
-  it("offers at a table only what that game has, and everything on the page", () => {
-    const truco = titles({ game: "truco" });
-    expect(truco).toContain("settings.controls.keyboard");
-    expect(truco).not.toContain("settings.you"); // set before a game
-    const other = titles({ game: "naval" });
-    expect(other).toContain("settings.volume");
-    expect(other).toContain("settings.speed");
-    expect(other).not.toContain("settings.said");
-    for (const title of [...truco, ...other, "settings.you"])
-      expect(titles("page")).toContain(title);
+  it("offers a game's own settings only from that game, on the page and over its table", () => {
+    for (const table of [true, false]) {
+      expect(titles({ game: "truco", table })).toContain("settings.controls.keyboard");
+      for (const game of ["naval", "escoba", null]) {
+        const others = titles({ game, table });
+        expect(others).toContain("settings.speed");
+        for (const own of ["settings.controls.keyboard", "settings.inputs", "settings.said"])
+          expect(others).not.toContain(own);
+      }
+    }
+  });
+
+  it("leaves what is set before a game out of the table", () => {
+    expect(titles({ game: "truco", table: false })).toContain("settings.you");
+    expect(titles({ game: "truco", table: true })).not.toContain("settings.you");
   });
 
   it("has no tab with nothing in it", () => {
-    expect(settingsAt({ game: "naval" }).map((tab) => tab.id)).not.toContain("controls");
-    for (const tab of settingsAt("page")) expect(tab.blocks.length).toBeGreaterThan(0);
+    expect(settingsAt({ game: "naval", table: true }).map((tab) => tab.id)).not.toContain(
+      "controls",
+    );
+    for (const tab of settingsAt({ game: null, table: false }))
+      expect(tab.blocks.length).toBeGreaterThan(0);
+  });
+});
+
+describe("where the settings were opened from", () => {
+  it("is the last page that isn't theirs, with its game", () => {
+    cameFrom("/truco/learn", "truco");
+    cameFrom("/settings/look", null);
+    expect(origin).toEqual({ path: "/truco/learn", game: "truco" });
+    cameFrom("/", null);
+    expect(origin).toEqual({ path: "/", game: null });
   });
 });
 
@@ -54,7 +73,7 @@ describe("the settings menu", () => {
 
   it("puts one setting back as it came, and leaves the others", async () => {
     updateProfile({ timing: { animations: 1, cantoMs: 1200, senaMs: 300 } });
-    render(SettingsMenu, { place: "page", tab: "game", onTab: vi.fn() });
+    render(SettingsMenu, { place: { game: "truco", table: false }, tab: "game", onTab: vi.fn() });
     const speed = screen.getByRole("region", { name: "Velocidad" });
     await fireEvent.click(within(speed).getByRole("button", { name: "Restablecer" }));
     expect(profile.timing).toEqual({ ...DEFAULT_TIMING, cantoMs: 1200, senaMs: 300 });
@@ -63,7 +82,7 @@ describe("the settings menu", () => {
 
   it("turns the music off and back to where it was", async () => {
     updateProfile({ musicVolume: 0.7 });
-    render(SettingsMenu, { place: "page", tab: "sound", onTab: vi.fn() });
+    render(SettingsMenu, { place: { game: "truco", table: false }, tab: "sound", onTab: vi.fn() });
     const music = screen.getByRole("button", { name: "Música" });
     await fireEvent.click(music);
     expect(profile.musicVolume).toBe(0);

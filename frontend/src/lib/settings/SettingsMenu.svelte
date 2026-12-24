@@ -1,6 +1,5 @@
 <script lang="ts">
   import Icon from "$lib/components/Icon.svelte";
-  import { GAMES } from "$lib/games";
   import { t } from "$lib/i18n.svelte";
   import { off } from "$lib/view";
   import { settingsAt, type SettingsPlace, type SettingsTab } from "./settings";
@@ -21,7 +20,6 @@
   const tabs = $derived(settingsAt(place));
   // A tab this place doesn't have (a link, or another game's) opens the first.
   const open = $derived(tabs.find((x) => x.id === tab) ?? tabs[0]);
-  const gameName = (id: string) => GAMES.find((g) => g.id === id)?.name ?? id;
 
   /** The arrows, Home and End move between tabs, as in any list of them. */
   function keydown(e: KeyboardEvent & { currentTarget: HTMLElement }) {
@@ -77,12 +75,6 @@
             <h3 id="{uid}-{block.title}" class="text-base font-black text-amber-200">
               {t(block.title)}
             </h3>
-            {#if block.only && place === "page"}
-              <span
-                class="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600"
-                >{t("settings.only", { game: gameName(block.only) })}</span
-              >
-            {/if}
             {#if block.defaults}
               <button
                 type="button"

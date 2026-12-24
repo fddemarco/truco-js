@@ -30,10 +30,10 @@ export interface SettingsBlock {
   /** Draws the setting, without its title. It applies each change at once. */
   component: Component<any>;
   props?: Record<string, unknown>;
-  /** The one game it is about, if any: only its table has it, and the page says so. */
+  /** The one game it is about, if any: the others, and the hub, don't show it. */
   only?: string;
-  /** Whether a game's table offers it; without this, all do. The settings page has them all. */
-  atTable?: (game: string | null) => boolean;
+  /** Whether a place offers it; without this, all do. */
+  shown?: (place: SettingsPlace) => boolean;
   /** Back to how it came. Without this, the setting has no such button. */
   defaults?: { changed: () => boolean; reset: () => void };
 }
@@ -52,11 +52,17 @@ const BLOCKS = Object.values(
   import.meta.glob<SettingsBlock>("./blocks/*.ts", { eager: true, import: "default" }),
 ).sort((a, b) => a.order - b.order);
 
-/** Where the menu is open: the settings page, or a game's table (null: it hasn't said which). */
-export type SettingsPlace = "page" | { game: string | null };
+/**
+ * Where the menu is open: over a table, or on its page. `game` is the table's, or the one whose
+ * pages the player opened the settings from; null from the hub.
+ */
+export interface SettingsPlace {
+  game: string | null;
+  table: boolean;
+}
 
 const isAt = (b: SettingsBlock, place: SettingsPlace) =>
-  place === "page" || (b.only ? b.only === place.game : (b.atTable?.(place.game) ?? true));
+  (!b.only || b.only === place.game) && (b.shown?.(place) ?? true);
 
 /** The tabs a place has, each with its settings. */
 export function settingsAt(place: SettingsPlace) {

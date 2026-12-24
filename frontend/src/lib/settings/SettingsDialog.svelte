@@ -16,5 +16,5 @@
 </script>
 
 <PanelDialog title={t("nav.settings")} tall {onClose}>
-  <SettingsMenu place={{ game }} {tab} onTab={(id) => (tab = id)} />
+  <SettingsMenu place={{ game, table: true }} {tab} onTab={(id) => (tab = id)} />
 </PanelDialog>

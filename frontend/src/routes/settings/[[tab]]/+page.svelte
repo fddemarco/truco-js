@@ -1,21 +1,16 @@
 <script lang="ts">
-  import { afterNavigate, goto } from "$app/navigation";
+  import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import Icon from "$lib/components/Icon.svelte";
   import { t } from "$lib/i18n.svelte";
+  import { origin } from "$lib/settings/origin.svelte";
   import { settingsTab } from "$lib/settings/settings";
   import SettingsMenu from "$lib/settings/SettingsMenu.svelte";
 
   // The settings on a page of their own: the tab is in the address, so a link opens one (the
-  // old pages' links open the tab that has theirs now). Changing tabs adds no history: back
-  // goes to where the player came from.
+  // old pages' links open the tab that has theirs now). Changing tabs adds no history. Opened
+  // from a game's pages, it has that game's settings too, and back goes there.
   const tab = $derived(settingsTab(page.params.tab));
-
-  let back = $state("/");
-  afterNavigate(({ from }) => {
-    const path = from?.url?.pathname; // no url when the page is opened straight
-    if (path && !path.startsWith("/settings")) back = path;
-  });
 </script>
 
 <!-- The panel fills what the window leaves under the bar: only a tab's content scrolls. -->
@@ -25,7 +20,7 @@
   >
     <div class="flex items-center gap-1 border-b border-amber-100/15 py-2 pl-2">
       <a
-        href={back}
+        href={origin.path}
         class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-amber-100/80 hover:bg-white/10 hover:text-amber-50"
         aria-label={t("menu.back")}
         title={t("menu.back")}><Icon name="chevronLeft" class="h-6 w-6" /></a
@@ -33,7 +28,7 @@
       <h1 class="text-xl font-black text-amber-200">{t("settings.title")}</h1>
     </div>
     <SettingsMenu
-      place="page"
+      place={{ game: origin.game, table: false }}
       {tab}
       onTab={(id) =>
         goto(`/settings/${id}`, { replaceState: true, noScroll: true, keepFocus: true })}

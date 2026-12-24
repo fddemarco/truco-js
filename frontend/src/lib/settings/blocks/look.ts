@@ -7,5 +7,5 @@ export default {
   order: 10,
   title: "settings.look",
   component: LookSettings,
-  atTable: isCardGame,
+  shown: ({ game }) => !game || isCardGame(game),
 } satisfies SettingsBlock;

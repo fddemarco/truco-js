@@ -358,14 +358,17 @@ the bottom right on a computer and along the bottom on a phone:
   too: put a `title` on an element around it. A tooltip drawn by hand (the end's medallions)
   has no fade and no delay. Nothing depends on one: fingers get none.
 - **The settings are one menu, the same everywhere:** the page and every table's dialog show the
-  same tabs in the same order (`lib/settings/`), each table only those its game has.
+  same tabs in the same order (`lib/settings/`), each game only what it has.
   - The tabs are always in sight: a rail on the left on a computer, icons with their names across
     the top on a phone. Nothing is more than a tab and a scroll away.
   - The panel keeps its size from tab to tab, and only the open tab's content scrolls.
   - A change applies at once, with nothing to save, and shows or sounds where it can. A setting
     that was changed says so with its own Restablecer.
   - On or off is a `Switch`, a choice is a set of cards or buttons, an amount is a slider.
-  - What only one game has says which game on the page.
+  - What only one game has is shown only from that game: over its table, and on the page when it
+    is opened from that game's pages. Nothing says which game a setting is for.
+  - A look is a picture and its name, with no description.
+  - Only what can be set is there. Help on how to play is in How to play.
   - Over a table there are never bots, the profile or scoring: those are set before a game.
 - **How to play reads top down:** the controls first, then the examples, then the whole
   reglamento, the same in the table's menu and on the game's rules page. An example is one idea:

@@ -14,7 +14,7 @@ The rules each engine implements are in `docs/reglamento-<game>.md`, in Spanish.
 
 - **Run it on my machine:** [Quick start](#quick-start) below
 - **Call or test the API (cantos, señas, games, bots):** [docs/api.md](docs/api.md) (a game's own routes: [docs/api/](docs/api/)), or the live Swagger UI at `/api/docs`
-- **Try voice cantos or camera señas:** Ajustes > Controles (opt-in, local only); the lab pages in [docs/experiments.md](docs/experiments.md) (`/lab/voz`, `/lab/senas`)
+- **Try voice cantos or camera señas:** truco's Ajustes > Controles (opt-in, local only); the lab pages in [docs/experiments.md](docs/experiments.md) (`/lab/voz`, `/lab/senas`)
 - **Add a game:** [docs/adding-a-game.md](docs/adding-a-game.md)
 - **Deploy it (Vercel + Neon, migrations):** [docs/deployment.md](docs/deployment.md)
 - **Understand how the code fits together:** [Architecture](#architecture) below, then [CLAUDE.md](CLAUDE.md), [backend/CLAUDE.md](backend/CLAUDE.md), [frontend/CLAUDE.md](frontend/CLAUDE.md), and a file per game and per part in [.claude/rules/](.claude/rules/)

@@ -238,7 +238,6 @@ export const es = {
   "settings.tab.look": "Aspecto",
   "settings.tab.game": "Juego",
   "settings.reset": "Restablecer",
-  "settings.only": "Solo {game}",
   "settings.profile": "Perfil",
   "settings.sound": "Sonido",
   "settings.language": "Idioma",
@@ -246,7 +245,6 @@ export const es = {
   "theme.auto": "Como el dispositivo",
   "theme.day": "Día",
   "theme.night": "Noche",
-  "theme.hint": "Como el dispositivo sigue su modo oscuro, y cambia cuando cambia.",
   "theme.toNight": "Modo noche",
   "theme.toDay": "Modo día",
   "settings.music": "Música",
@@ -587,7 +585,7 @@ export const es = {
   "settings.speed": "Velocidad",
   "speed.animations": "Animaciones",
   "speed.animations.hint":
-    "Mezclar, repartir, jugar cartas y llevarlas al mazo, los anuncios y lo que piensan los bots. 1× es el ritmo normal, 2× la antigua Rápida.",
+    "Lo que se mueve en la mesa, los anuncios y lo que piensan los bots. 1× es el ritmo normal.",
   "speed.cantos": "Cantos",
   "speed.cantos.hint":
     "Cuánto queda a la vista cada canto: truco, envido, quiero, el tanto dicho...",
@@ -599,11 +597,7 @@ export const es = {
     "Todo se ve a tu ritmo en este dispositivo. La espera entre manos la fija quien crea la partida, según sus animaciones.",
   "settings.look": "Estilo",
   "look.classic": "Clásico",
-  "look.classicHint": "Madera y paño verde.",
   "look.arcade": "Arcade",
-  "look.arcadeHint": "Pintura en movimiento, letras gorditas y cartas con vida.",
-  "look.note":
-    "Cambia todos los juegos de cartas en este dispositivo: sus menús, sus lecciones y sus mesas. Cada juego tiene sus colores.",
   "settings.cards": "Cartas en la mesa",
   "cards.small": "Pequeño",
   "cards.normal": "Normal",

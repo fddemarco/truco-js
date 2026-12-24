@@ -6,5 +6,5 @@ export default {
   order: 20,
   title: "settings.theme",
   component: ThemeSettings,
-  atTable: () => false, // a table is always dark
+  shown: ({ table }) => !table, // a table is always dark
 } satisfies SettingsBlock;

@@ -9,38 +9,32 @@
   const choose = (look: Look) => updateProfile({ look });
 </script>
 
-<div class="space-y-3">
-  <div class="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label={t("settings.look")}>
-    {#each LOOKS as look (look)}
-      {@const on = profile.look === look}
-      <button
-        type="button"
-        role="radio"
-        aria-checked={on}
-        data-testid="look-{look}"
-        class="flex flex-col overflow-hidden rounded-xl border-2 text-left transition {on
-          ? 'border-indigo-500 bg-indigo-50'
-          : 'border-slate-200 hover:border-slate-300'}"
-        onclick={() => choose(look)}
-      >
-        <span class="preview {look}" aria-hidden="true">
-          {#each HAND as src, i (src)}
-            <img
-              {src}
-              alt=""
-              style="rotate: {(i - 1) * 9}deg; translate: 0 {Math.abs(i - 1) * 6}px"
-            />
-          {/each}
-          <span class="chip"></span>
-        </span>
-        <span class="block p-3">
-          <span class="block font-semibold">{t(`look.${look}`)}</span>
-          <span class="block text-xs text-slate-600">{t(`look.${look}Hint`)}</span>
-        </span>
-      </button>
-    {/each}
-  </div>
-  <p class="text-xs text-slate-500">{t("look.note")}</p>
+<div class="grid grid-cols-2 gap-3" role="radiogroup" aria-label={t("settings.look")}>
+  {#each LOOKS as look (look)}
+    {@const on = profile.look === look}
+    <button
+      type="button"
+      role="radio"
+      aria-checked={on}
+      data-testid="look-{look}"
+      class="flex flex-col overflow-hidden rounded-xl border-2 text-left transition {on
+        ? 'border-indigo-500 bg-indigo-50'
+        : 'border-slate-200 hover:border-slate-300'}"
+      onclick={() => choose(look)}
+    >
+      <span class="preview {look}" aria-hidden="true">
+        {#each HAND as src, i (src)}
+          <img
+            {src}
+            alt=""
+            style="rotate: {(i - 1) * 9}deg; translate: 0 {Math.abs(i - 1) * 6}px"
+          />
+        {/each}
+        <span class="chip"></span>
+      </span>
+      <span class="block p-3 font-semibold">{t(`look.${look}`)}</span>
+    </button>
+  {/each}
 </div>
 
 <style>
@@ -82,5 +76,11 @@
   .arcade .chip {
     background: #ffae1a;
     box-shadow: 0 3px 0 rgb(0 0 0 / 0.45);
+  }
+  /* Two to a row on a phone: the cards take the whole picture. */
+  @media (max-width: 40rem) {
+    .preview .chip {
+      display: none;
+    }
   }
 </style>

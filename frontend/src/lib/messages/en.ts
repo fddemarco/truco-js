@@ -237,7 +237,6 @@ export const en: Record<SharedKey, string> = {
   "settings.tab.look": "Look",
   "settings.tab.game": "Game",
   "settings.reset": "Reset",
-  "settings.only": "{game} only",
   "settings.profile": "Profile",
   "settings.sound": "Sound",
   "settings.language": "Language",
@@ -245,7 +244,6 @@ export const en: Record<SharedKey, string> = {
   "theme.auto": "Like the device",
   "theme.day": "Day",
   "theme.night": "Night",
-  "theme.hint": "Like the device follows its own dark mode, and changes when it does.",
   "theme.toNight": "Night mode",
   "theme.toDay": "Day mode",
   "settings.music": "Music",
@@ -587,7 +585,7 @@ export const en: Record<SharedKey, string> = {
   "settings.speed": "Speed",
   "speed.animations": "Animations",
   "speed.animations.hint":
-    "Shuffling, dealing, cards played and taken to the mazo, announcements and the bots' thinking. 1× is the normal pace, 2× the old Fast.",
+    "What moves on the table, the announcements and the bots' thinking. 1× is the normal pace.",
   "speed.cantos": "Cantos",
   "speed.cantos.hint":
     "How long each canto stays on screen: truco, envido, quiero, a tanto said...",
@@ -599,11 +597,7 @@ export const en: Record<SharedKey, string> = {
     "Everything plays at your pace on this device. The wait between manos is set by whoever creates the game, from their animations.",
   "settings.look": "Style",
   "look.classic": "Classic",
-  "look.classicHint": "Wood and green felt.",
   "look.arcade": "Arcade",
-  "look.arcadeHint": "Moving paint, bold lettering and lively cards.",
-  "look.note":
-    "Changes every card game on this device: its menus, its lessons and its tables. Each game has its own colours.",
   "settings.cards": "Cards on the table",
   "cards.small": "Small",
   "cards.normal": "Normal",
