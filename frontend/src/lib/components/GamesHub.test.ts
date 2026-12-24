@@ -1,9 +1,10 @@
 import { fireEvent, render, screen, within } from "@testing-library/svelte";
 import { tick } from "svelte";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GAMES } from "$lib/games";
 import { updateProfile } from "$lib/profile.svelte";
 import { leaveNotice } from "$lib/table/notice";
+import { setTheme } from "$lib/theme.svelte";
 import GamesHub from "./GamesHub.svelte";
 
 describe("GamesHub", () => {
@@ -33,6 +34,32 @@ describe("GamesHub", () => {
     expect(matches("truco")).toBe(6);
     expect(matches("naval")).toBe(2);
     expect(matches("bolita")).toBe(1);
+  });
+
+  it("has Nocturna by night on a wide screen, with nothing in her mouth, and never by day", () => {
+    const screenIs = (wide: boolean) =>
+      vi.stubGlobal("matchMedia", () => ({
+        matches: wide,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }));
+    try {
+      for (const [night, wide] of [
+        [true, true],
+        [true, false],
+        [false, true],
+      ]) {
+        screenIs(wide);
+        setTheme(night ? "night" : "day");
+        const { container, unmount } = render(GamesHub);
+        expect(!!screen.queryByTestId("nocturna")).toBe(night && wide);
+        expect(container.querySelector(".mascot image")).toBeNull();
+        unmount();
+      }
+    } finally {
+      vi.unstubAllGlobals();
+      setTheme("auto");
+    }
   });
 
   it("keeps the profile and the shared settings one tap away", () => {

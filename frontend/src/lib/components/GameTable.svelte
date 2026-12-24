@@ -69,6 +69,7 @@
   import SenaWheel from "./SenaWheel.svelte";
   import TableInputs from "./TableInputs.svelte";
   import FloorShow from "$lib/eggs/FloorShow.svelte";
+  import MascotFloor from "$lib/mascots/MascotFloor.svelte";
 
   interface Props {
     view: GameView;
@@ -210,6 +211,12 @@
   let hudTop = $state(0);
   let hudLeft = $state(0);
   let hudBottom = $state(0);
+  // The floor beside the table on a computer: its surprises and the mascots take turns on it.
+  let eggOut = $state(false);
+  let mascotOut = $state(false);
+  let scoresEl = $state<HTMLElement>();
+  let feltEl = $state<HTMLElement>();
+  let promptEl = $state<HTMLElement>();
   let stacksHeight = $state(0);
   let mazoHeight = $state(0);
   const rem =
@@ -1183,6 +1190,8 @@
         manos={nextDeal && !busy ? view.hand_number : view.hand_number - 1}
         over={!!view.result}
         {pace}
+        wait={mascotOut}
+        bind:playing={eggOut}
       />
       <!-- The play area: the players and their cards, filling the room the controls leave (in
            sane proportions), everything in it sized from it. The camera pans it to the player
@@ -1198,6 +1207,7 @@
           <!-- the table: the felt under the players and their cards, as wide as they need
                (narrower with fewer players); the floor around it fills a wide window -->
           <div
+            bind:this={feltEl}
             class="felt absolute -inset-y-3 inset-x-[calc(var(--side)-2rem)] rounded-[3rem]"
           ></div>
           <!-- the players across, at the far edge -->
@@ -1280,6 +1290,19 @@
         </div>
       </div>
 
+      <!-- Nocturna by night, Pochoclo by day: on the floor under the scoreboard -->
+      <MascotFloor
+        gameId={view.id}
+        box="/hub/truco-small.webp"
+        over={!!view.result}
+        {pace}
+        wait={eggOut}
+        bind:here={mascotOut}
+        score={scoresEl}
+        felt={feltEl}
+        under={promptEl}
+      />
+
       <!-- between manos: the countdown to the deal -->
       {@render notices()}
     </section>
@@ -1312,10 +1335,11 @@
           <MoveLog {view} text={(e) => describe(e, false)} />
         </div>
       </div>
-      <aside class="rail hit flex min-h-0 flex-col gap-3 p-3" bind:clientWidth={hudLeft}>
+      <!-- between its parts it lets the pointer through, to whoever is on the floor -->
+      <aside class="rail flex min-h-0 flex-col gap-3 p-3" bind:clientWidth={hudLeft}>
         <!-- the menu, top left as on the phone (opens on hover) -->
         <div class="flex items-start justify-start">
-          <div class="group relative">
+          <div class="hit group relative">
             <span
               class="block rounded-full bg-white/85 p-2 text-slate-700 shadow group-hover:bg-white"
               role="img"
@@ -1356,6 +1380,7 @@
            too short for both (from the top: a plain centre would cut it off), never sideways (a
            +N gain or a hover card may poke out) -->
         <div
+          bind:this={scoresEl}
           class="scores flex min-h-0 flex-1 flex-col justify-center-safe gap-3 overflow-x-hidden overflow-y-auto"
         >
           <Scoreboard {view} {myTeam} {nameOf} />
@@ -1365,7 +1390,9 @@
         </div>
 
         <!-- whose move it is ("your turn" needs no words: the hand is bright instead of dimmed) -->
-        {@render promptLine("py-2 text-sm font-semibold backdrop-blur")}
+        <div bind:this={promptEl}>
+          {@render promptLine("py-2 text-sm font-semibold backdrop-blur")}
+        </div>
       </aside>
 
       <!-- the viewer's hand, between their voice and señas on the left and the moves on the right -->
@@ -1534,6 +1561,9 @@
      the table, and in a tall window clear of the dock too, level with the felt's middle. */
   .hud-desk .scores {
     width: var(--score-w);
+  }
+  .hud-desk .scores > :global(*) {
+    pointer-events: auto;
   }
   @media (min-height: 50rem) {
     .hud-desk .scores {

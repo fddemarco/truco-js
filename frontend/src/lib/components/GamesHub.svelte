@@ -7,6 +7,7 @@
   import MatchLettering from "$lib/hub/MatchLettering.svelte";
   import { PAINTED } from "$lib/hub/painted";
   import { playersText, t } from "$lib/i18n.svelte";
+  import NocturnaAtHome from "$lib/mascots/NocturnaAtHome.svelte";
   import { profile } from "$lib/profile.svelte";
   import NoticeDialog from "$lib/table/NoticeDialog.svelte";
   import { takeNotice } from "$lib/table/notice";
@@ -54,7 +55,10 @@
       <span class="sr-only">{APP_NAME}</span>
       <MatchLettering text={APP_NAME} />
     </h1>
-    <p class="ink max-w-md text-base sm:text-lg">{t("hub.intro", { n: GAMES.length })}</p>
+    <div class="relative max-w-md">
+      <div class="nocturna"><NocturnaAtHome /></div>
+      <p class="ink text-base sm:text-lg">{t("hub.intro", { n: GAMES.length })}</p>
+    </div>
   </section>
 
   <div class="relative z-10 mt-6 empty:hidden"><InstallCard /></div>
@@ -98,6 +102,15 @@
   }
   .ink {
     color: var(--ink);
+  }
+  /* By night, in the middle of the room between the corner's buttons and the words: her feet are
+     at nine tenths of the drawing. */
+  .nocturna {
+    position: absolute;
+    bottom: calc(100% - 0.1rem);
+    left: 50%;
+    width: 12rem;
+    transform: translateX(-50%);
   }
   h2 {
     font-family: "Ranchers", "Arial Black", sans-serif;

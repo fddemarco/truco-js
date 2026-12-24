@@ -22,47 +22,7 @@
 <svg viewBox="0 0 260 170" class="critter {kind}" class:still aria-hidden="true">
   <ellipse cx="128" cy="158" rx="88" ry="7" fill="rgb(0 0 0 / 0.35)" />
   <g class="body">
-    {#if kind === "gato"}
-      {@render leg(92, 112, 13, "#c96f1d", "#e8d3b4", 1)}
-      {@render leg(158, 112, 13, "#c96f1d", "#e8d3b4", 0)}
-      <g class="tail" style="transform-origin: 72px 88px">
-        <path d="M74 90C40 92 30 66 40 44c5-11 1-20-6-24" class="line" stroke-width="17" />
-        <path d="M74 90C40 92 30 66 40 44c5-11 1-20-6-24" stroke="#ee8b2c" stroke-width="12" />
-        <path d="M39 48c5-11 2-22-5-28" stroke="#fff3df" stroke-width="12" />
-      </g>
-      <path
-        d="M66 92c0-20 16-28 38-28 22 0 38 5 58 2 18-2 26 14 22 32-4 17-20 24-42 24H98c-20 0-32-10-32-30z"
-        fill="#ee8b2c"
-        class="edge"
-      />
-      <path d="M92 121c16 5 44 5 62 0-10-9-50-9-62 0z" fill="#fff3df" />
-      <path d="M96 66l4 16M114 66l3 18M132 68l2 15" stroke="#b85c12" stroke-width="6" />
-      {@render leg(80, 108, 14, "#ee8b2c", "#fff3df", 0)}
-      {@render leg(172, 108, 14, "#ee8b2c", "#fff3df", 1)}
-      <g class="head" style="transform-origin: 178px 82px">
-        <path d="M168 40l-3-26 24 13zM208 28l22-13-1 27z" fill="#ee8b2c" class="edge" />
-        <path d="M172 34l-1-11 11 6zM214 29l10-6v12z" fill="#f6b3a0" />
-        <ellipse cx="198" cy="55" rx="36" ry="31" fill="#ee8b2c" class="edge" />
-        <path d="M190 26l2 13M200 25v14M210 27l-2 12" stroke="#b85c12" stroke-width="5" />
-        <path
-          d="M178 71c0-11 11-13 22-8 11-5 22-2 22 8 0 9-11 14-22 14s-22-5-22-14z"
-          fill="#fff3df"
-        />
-        <g class="eyes" style="transform-origin: 200px 53px">
-          <ellipse cx="185" cy="53" rx="8" ry="9" fill="#d9f27a" class="fine" />
-          <ellipse cx="214" cy="53" rx="8" ry="9" fill="#d9f27a" class="fine" />
-          <ellipse cx="187" cy="53" rx="3" ry="7.5" fill="#1d120b" />
-          <ellipse cx="216" cy="53" rx="3" ry="7.5" fill="#1d120b" />
-        </g>
-        <path d="M196 64h9l-4.5 5z" fill="#e46a6a" class="fine" />
-        <path d="M200 69c-2 6-9 6-11 2M200 69c2 6 9 6 11 2" class="fine" />
-        <path
-          d="M176 68l-20-4M176 73l-20 4M225 68l20-4M225 73l20 4"
-          stroke="#fff3df"
-          stroke-width="2"
-        />
-      </g>
-    {:else if kind === "carpincho"}
+    {#if kind === "carpincho"}
       {@render leg(84, 116, 17, "#8a5a30", "#5a3820", 1)}
       {@render leg(158, 116, 17, "#8a5a30", "#5a3820", 0)}
       <path
@@ -105,44 +65,6 @@
           <path d="M177-9c4-8 13-9 18-5-4 7-12 9-18 5z" fill="#4e9a3a" class="fine" />
         </g>
       </g>
-    {:else if kind === "perro"}
-      {@render leg(92, 110, 13, "#d8c9b4", "#d8c9b4", 1)}
-      {@render leg(150, 110, 13, "#d8c9b4", "#d8c9b4", 0)}
-      <g class="tail wag" style="transform-origin: 66px 78px">
-        <path d="M68 80C52 74 42 60 42 40" class="line" stroke-width="16" />
-        <path d="M68 80C52 74 42 60 42 40" stroke="#fbf4e8" stroke-width="11" />
-        <path d="M44 52c-2-5-2-8-2-12" stroke="#a4622c" stroke-width="11" />
-      </g>
-      <path
-        d="M60 90c0-18 14-26 36-26h52c20 0 32 10 32 28s-14 30-38 30c-20 0-34-6-50-4-20 3-32-8-32-28z"
-        fill="#fbf4e8"
-        class="edge"
-      />
-      <path d="M84 66c14-3 36-3 46 0 6 18-6 30-22 30-18 0-28-14-24-30z" fill="#a4622c" />
-      {@render leg(78, 106, 14, "#fbf4e8", "#fbf4e8", 0)}
-      {@render leg(164, 106, 14, "#fbf4e8", "#fbf4e8", 1)}
-      <path d="M158 72c10 14 22 18 34 16" stroke="#c8302c" stroke-width="9" />
-      <g class="head" style="transform-origin: 176px 76px">
-        <path
-          d="M156 48c2-20 20-30 38-28 16 2 24 12 27 22 14 2 24 8 24 18 0 13-16 19-36 19-28 2-55-6-53-31z"
-          fill="#fbf4e8"
-          class="edge"
-        />
-        <path d="M176 24c14-7 32-2 38 12-4 14-14 20-24 18-12-3-18-16-14-30z" fill="#a4622c" />
-        <path d="M210 78c0 12 4 20 11 20s9-9 7-21z" fill="#ec6f7c" class="fine" />
-        <path d="M242 66c-9 9-22 12-36 9" class="line" stroke-width="4" />
-        <ellipse cx="240" cy="51" rx="8" ry="6.5" fill="#1d120b" />
-        <g class="eyes" style="transform-origin: 202px 44px">
-          <circle cx="202" cy="44" r="6" fill="#1d120b" />
-          <circle cx="204" cy="42" r="2" fill="#fff" />
-        </g>
-        <path
-          class="ear edge"
-          style="transform-origin: 170px 26px"
-          d="M178 24c-14-8-32 0-36 18-3 15 2 28 10 30 11 2 16-10 18-22 2-10 8-14 8-26z"
-          fill="#a4622c"
-        />
-      </g>
     {:else}
       {@render leg(118, 104, 4, "#c8443c", "#c8443c", 1)}
       <g class="head" style="transform-origin: 156px 62px">
@@ -181,13 +103,7 @@
       {@render leg(104, 106, 4, "#e2574c", "#e2574c", 0)}
     {/if}
   </g>
-  {#if kind === "perro"}
-    <g class="ball" style="transform-origin: 296px 138px">
-      <circle cx="296" cy="138" r="19" fill="#fbf8f1" class="edge" />
-      <path d="M296 130l8 6-3 9h-10l-3-9z" fill="#1d120b" />
-      <path d="M296 130v-10M304 136l9-4M301 145l6 8M291 145l-6 8M288 136l-9-4" class="fine" />
-    </g>
-  {:else if kind === "tero"}
+  {#if kind === "tero"}
     <g class="call">
       <path
         d="M196-34h92a14 14 0 0 1 14 14v14a14 14 0 0 1-14 14h-74l-16 14 2-15a14 14 0 0 1-14-13v-14a14 14 0 0 1 14-14z"
@@ -211,9 +127,6 @@
   }
   .carpincho {
     --step: 0.9s;
-  }
-  .perro {
-    --step: 0.32s;
   }
   .tero {
     --step: 0.26s;
@@ -253,28 +166,6 @@
       transform: translateY(-3px);
     }
   }
-  .tail {
-    animation: tail calc(1.4s * var(--pace, 1)) ease-in-out infinite alternate;
-  }
-  .tail.wag {
-    animation-duration: calc(0.28s * var(--pace, 1));
-  }
-  @keyframes tail {
-    from {
-      transform: rotate(-9deg);
-    }
-    to {
-      transform: rotate(12deg);
-    }
-  }
-  .ear {
-    animation: flap calc(var(--step) * var(--pace, 1)) ease-in-out infinite alternate;
-  }
-  @keyframes flap {
-    to {
-      transform: rotate(16deg);
-    }
-  }
   .orange {
     animation: balance calc(1.1s * var(--pace, 1)) ease-in-out infinite alternate;
   }
@@ -287,14 +178,6 @@
     }
   }
 
-  .ball {
-    animation: roll calc(0.7s * var(--pace, 1)) linear infinite;
-  }
-  @keyframes roll {
-    to {
-      transform: rotate(360deg);
-    }
-  }
   .call {
     opacity: 0;
     transform-origin: 200px 20px;
@@ -338,9 +221,6 @@
     50% {
       transform: scaleY(0.1);
     }
-  }
-  .gato.still .head {
-    transform: rotate(-8deg);
   }
   .tero.still .head {
     animation: shout calc(0.5s * var(--pace, 1)) ease-in-out infinite alternate;

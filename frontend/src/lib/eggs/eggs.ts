@@ -7,11 +7,14 @@
 import { Rng } from "@juegos/lab/rng";
 
 /** Those who cross the floor, under the table and out at the other side. */
-export const WALKERS = ["gato", "carpincho", "perro", "tero"] as const;
+export const WALKERS = ["carpincho", "tero"] as const;
 export type Walker = (typeof WALKERS)[number];
-/** And what happens in one place: a mate, the fósforos of a tally, cards falling. */
-export const EGGS = [...WALKERS, "mate", "fosforos", "cartas"] as const;
+/** And what happens in one place: a mate, cards falling. */
+export const EGGS = [...WALKERS, "mate", "cartas"] as const;
 export type Egg = (typeof EGGS)[number];
+
+/** The windows whose floor has room for any of this: a computer's. The mascots' too (lib/mascots). */
+export const BIG_SCREEN = "(min-width: 1200px) and (min-height: 600px)";
 
 export const GAP_MIN = 10;
 export const GAP_MAX = 15;
@@ -49,9 +52,7 @@ export function eggBetween(marks: Mark[], before: number, after: number): Egg | 
 
 /** How each one walks: in its own widths per second at the normal pace, and its stop, in ms. */
 export const GAITS: Record<Walker, { speed: number; stop: number }> = {
-  gato: { speed: 0.75, stop: 2600 },
   carpincho: { speed: 0.5, stop: 1800 },
-  perro: { speed: 1.25, stop: 0 },
   tero: { speed: 1.1, stop: 2600 },
 };
 
