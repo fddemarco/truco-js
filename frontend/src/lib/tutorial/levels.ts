@@ -28,6 +28,7 @@ export type Who = "you" | "partner" | "rival";
 export type StatKey =
   | "tantoChart"
   | "tantoRivals"
+  | "manoPie"
   | "cardOdds"
   | "envidoPoints"
   | "trucoPoints"

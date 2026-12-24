@@ -52,12 +52,7 @@ describe("advanced lessons: the numbers they teach", () => {
     );
   });
 
-  it("gives the mano the ties", () => {
-    const h27 = cards("5o 2o 4b");
-    expect(tanto(h27)).toBe(27);
-    expect(percent(pWinEnvido(h27, true), 1)).toBe("83.6%");
-    expect(percent(pWinEnvido(h27, false), 1)).toBe("75.1%");
-    expect(percent(prior.get(27)!, 1)).toBe("7.9%");
+  it("knows a 33 as pie only loses to another 33", () => {
     expect(answerOf("probabilidad", /You hold 33 and you are pie/)).toBe(
       percent(pWinEnvido(cards("7e 6e 4o"), false), 1),
     );

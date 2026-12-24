@@ -80,6 +80,8 @@ describe("Lesson", () => {
     await fireEvent.click(screen.getByRole("button", { name: /Continuar/ }));
     await fireEvent.click(screen.getByRole("button", { name: "12 de oros" }));
     await fireEvent.click(screen.getByRole("button", { name: "Machete" }));
+    expect(screen.getByTestId("thumbs").textContent).toContain("cada punto suma 6");
+    await fireEvent.click(screen.getByRole("button", { name: "Querer" }));
     // The formulas are typeset with KaTeX.
     expect(screen.getByTestId("cheatsheet").querySelector(".katex")).toBeTruthy();
     expect(screen.getByTestId("cheatsheet").textContent).toContain("Querer");

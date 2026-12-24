@@ -477,6 +477,13 @@ export const es = {
   "learn.chart.balance.rivalMore": "Al rival le conviene querer más seguido.",
   "learn.chart.balance.rivalLess": "Al rival le conviene querer menos.",
   "learn.chart.balance.rivalSame": "Al rival le da lo mismo querer o no.",
+  "learn.thumb": "Cuenta rápida",
+  "learn.thumbs": "Cuentas rápidas",
+  "learn.chart.mano.label":
+    "Chance de ganar el envido contra una mano cualquiera, según tu tanto, siendo mano y siendo pie.",
+  "learn.chart.mano.p1": "{tanto} de mano: ya sos favorito.",
+  "learn.chart.mano.p1.text": "De pie, hace falta {tanto}.",
+  "learn.chart.mano.values": "Con {tanto} ganás {mano} de mano y {pie} de pie.",
   "learn.chart.anyone.label":
     "Chance de que alguien tenga tu tanto o más, contra un rival y contra tres.",
   "learn.chart.anyone.y": "Alguien te iguala o te gana",
@@ -511,7 +518,7 @@ export const es = {
   "learn.chart.balance.p4": "Mentís mucho y te quieren.",
   "learn.chart.balance.p4.text": "Te conviene dejar de farolear.",
   "learn.chart.habits.p1": "{habit}: la que más pesa.",
-  "learn.chart.habits.p1.text": "Sin ella pierde {lost} partidos más de cada 100.",
+  "learn.chart.habits.p1.text": "Empezá por copiar esta.",
   "learn.chart.habits.p2": "Solo contra los flojos.",
   "learn.chart.habits.p2.text": "Contra bots más fuertes hacen perder: {habits}.",
   "learn.chart.rivals.p1": "Antes de la línea, no farolees.",

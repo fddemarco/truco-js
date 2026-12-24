@@ -48,16 +48,6 @@ export const ADVANCED: Level[] = [
         ),
       },
       {
-        // 11.6
-        kind: "info",
-        title: l("Ser mano vale puntos", "Being mano is worth points"),
-        body: l(
-          "Los empates son del mano. Con este 27, contra una mano cualquiera, ganás el **84 %** de las veces siendo mano y el **75 %** siendo pie.",
-          "Ties go to the mano. With this 27, against any hand, you win **84%** of the time as mano and **75%** as pie.",
-        ),
-        cards: "5o 2o 4b",
-      },
-      {
         kind: "choice",
         prompt: l(
           "Tenés 33 y sos pie. ¿Qué chance hay de que ganes el envido contra una mano cualquiera?",

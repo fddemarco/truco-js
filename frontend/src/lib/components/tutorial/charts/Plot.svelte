@@ -175,7 +175,7 @@
 
 {#if lines.length > 1}
   <ul class="mt-1 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-amber-50/90">
-    {#each lines as line (line.name)}
+    {#each lines.filter((line) => line.name) as line (line.name)}
       <li class="flex items-center gap-1.5">
         <span class="h-[3px] w-4 rounded-full" style="background: {line.color}" aria-hidden="true"
         ></span>{line.name}

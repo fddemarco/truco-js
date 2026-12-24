@@ -146,13 +146,20 @@ describe("champion lessons: what they claim, in the lab's numbers", () => {
       expect(rates[usual].share, usual).toBeGreaterThan(0.8);
   });
 
+  it("does what the text says half the time about half the time", () => {
+    for (const half of ["envidoFirstLow", "waitsAsMano"])
+      expect(Math.abs(rates[half].share - 0.5), half).toBeLessThan(0.1);
+  });
+
   it("reads the rivals as the lessons say", () => {
     const bar = bluffBreakEven(2, 1, 1);
     const seen = Object.entries(rivals).filter(([, r]) => r.refuses.seen >= 30);
     // Only the Calculator calls the last-ronda bluff often enough, and it is bluffed anyway.
     expect(seen.filter(([, r]) => r.refuses.share < bar).map(([k]) => k)).toEqual(["odds2-pool-1"]);
     expect(rivals["odds2-pool-1"].bluff.share).toBeGreaterThan(0.9);
-    expect(rivals.mentiroso.pays.share).toBeGreaterThan(rivals["odds2-pool-1"].pays.share + 0.2);
+    const twice = rivals.mentiroso.pays.share / rivals["odds2-pool-1"].pays.share;
+    expect(twice).toBeGreaterThan(1.8);
+    expect(twice).toBeLessThan(2);
   });
 
   it("does the sums of the bluff right", () => {

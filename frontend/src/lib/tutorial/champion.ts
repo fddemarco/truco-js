@@ -1,18 +1,13 @@
 /**
  * The champion's tier: what the strongest bot (`CHAMPION` in `bots/roster.ts`) does to beat the
  * others, one against one in strict mode. What it does and what each habit is worth come from
- * the lab (`./habits`). `champion.test.ts` plays the bot itself in the position of every
+ * the lab (`./habits`), which the text says in words: "casi siempre", never the share measured. `champion.test.ts` plays the bot itself in the position of every
  * question and checks that it makes the move the lesson gives as right.
  */
-import { HABITS } from "./habits";
 import type { Level, Text } from "./levels";
 
 const l = (es: string, en: string): Text => ({ es, en });
 
-/** A share as each language writes it, inside the text: 94 %, 94%. */
-const es = (share: number) => `${Math.round(share * 100)} %`;
-const en = (share: number) => `${Math.round(share * 100)}%`;
-const { rates, rivals, wins } = HABITS;
 /** TeX without doubled backslashes. Never write `${` inside: it would interpolate. */
 const tex = String.raw;
 /** An assisted practice game against one of the table's bots. */
@@ -31,8 +26,8 @@ export const CHAMPION_LEVELS: Level[] = [
         kind: "info",
         title: l("Muchas ventajas chicas", "Many small edges"),
         body: l(
-          `Mano a mano, el Campeón les gana el **${Math.round(wins.table)} %** de los partidos a los otros bots de la mesa. Cada barra es lo que pierde si le sacamos una costumbre.`,
-          `One against one, the Champion wins **${Math.round(wins.table)}%** of partidos against the table's other bots. Each bar is what it loses without one of its habits.`,
+          "El Campeón no tiene un truco secreto: suma ventajas chicas en cada mano. Cuanto más larga la barra, más partidos perdería sin esa costumbre.",
+          "The Champion has no secret weapon: it adds up small edges in every mano. The longer the bar, the more partidos it would lose without that habit.",
         ),
         stat: "habits",
       },
@@ -40,8 +35,8 @@ export const CHAMPION_LEVELS: Level[] = [
         kind: "info",
         title: l("Con una brava, abrí con otra", "With a brava, open with another"),
         body: l(
-          `Cuando es mano y tiene una brava, el ${es(rates.hidesBrava.share)} de las veces abre con otra carta. La brava queda guardada y el rival no sabe que está.`,
-          `When it is mano and has a brava, it opens with another card ${en(rates.hidesBrava.share)} of the time. The brava stays back and the rival doesn't know about it.`,
+          "Cuando es mano y tiene una brava, casi siempre abre con otra carta. La brava queda guardada y el rival no sabe que está.",
+          "When it is mano and has a brava, it nearly always opens with another card. The brava stays back and the rival doesn't know about it.",
         ),
       },
       {
@@ -62,8 +57,8 @@ export const CHAMPION_LEVELS: Level[] = [
         kind: "info",
         title: l("Con una sola buena, salí con ella", "With a single good card, lead it"),
         body: l(
-          `Con una carta buena y dos bajas abre con la buena (${es(rates.leadsOnlyCard.share)}). Pero con un 2 o un 3 y dos figuras abre con una **figura** (${es(rates.leadsMiddle.share)}), y se guarda la mejor.`,
-          `With one good card and two low ones it leads the good one (${en(rates.leadsOnlyCard.share)}). But with a 2 or a 3 and two figuras it leads a **figura** (${en(rates.leadsMiddle.share)}), and keeps the best.`,
+          "Con una carta buena y dos bajas abre con la buena. Pero con un 2 o un 3 y dos figuras abre con una **figura** y se guarda la mejor.",
+          "With one good card and two low ones it leads the good one. But with a 2 or a 3 and two figuras it leads a **figura** and keeps the best.",
         ),
       },
       {
@@ -84,8 +79,8 @@ export const CHAMPION_LEVELS: Level[] = [
         kind: "info",
         title: l("Segundo, ganá o empatá", "Playing second, win or tie"),
         body: l(
-          `Si puede ganar la primera, la gana con la más barata que alcance (${es(rates.cheapestWinner.share)}). La excepción: con una brava y otra carta que empata, elige la **parda** (${es(rates.tiesWithBrava.share)}).`,
-          `If it can win the first, it does so with the cheapest card that is enough (${en(rates.cheapestWinner.share)}). The exception: with a brava and another card that ties, it takes the **parda** (${en(rates.tiesWithBrava.share)}).`,
+          "Si puede ganar la primera, la gana con la más barata que alcance. La excepción: con una brava y otra carta que empata, elige la **parda**.",
+          "If it can win the first, it does so with the cheapest card that is enough. The exception: with a brava and another card that ties, it takes the **parda**.",
         ),
       },
       {
@@ -116,8 +111,8 @@ export const CHAMPION_LEVELS: Level[] = [
         kind: "info",
         title: l("Con la primera ganada", "With the first one won"),
         body: l(
-          `Le quedan una brava y otra carta. Si la otra es baja, la tira callado (${es(rates.baits.share)}) y deja el truco para después. Si también es buena, canta enseguida (${es(rates.singsTwoGood.share)}).`,
-          `It has a brava and another card left. If the other is low, it plays it quietly (${en(rates.baits.share)}) and leaves the truco for later. If it is good too, it sings at once (${en(rates.singsTwoGood.share)}).`,
+          "Le quedan una brava y otra carta. Si la otra es baja, la tira callado y deja el truco para después. Si también es buena, canta enseguida.",
+          "It has a brava and another card left. If the other is low, it plays it quietly and leaves the truco for later. If it is good too, it sings at once.",
         ),
       },
       {
@@ -170,8 +165,8 @@ export const CHAMPION_LEVELS: Level[] = [
         kind: "info",
         title: l("La última, perdida", "The last one, lost"),
         body: l(
-          `Tercera ronda: el rival ya tiró y te gana. Callado perdés 1 seguro. El Campeón canta truco igual, el **${es(rates.lastBluff.share)}** de las veces.`,
-          `Third ronda: the rival has played and beats you. Quiet, you lose 1 for sure. The Champion sings truco anyway, **${en(rates.lastBluff.share)}** of the time.`,
+          "Tercera ronda: el rival ya tiró y te gana. Callado perdés 1 seguro. El Campeón canta truco igual, **casi siempre**.",
+          "Third ronda: the rival has played and beats you. Quiet, you lose 1 for sure. The Champion **nearly always** sings truco anyway.",
         ),
         stat: "bluff",
       },
@@ -211,8 +206,8 @@ export const CHAMPION_LEVELS: Level[] = [
         kind: "info",
         title: l("Irse a tiempo", "Leaving in time"),
         body: l(
-          `Siendo mano, con menos de 20 de tanto y solo cartas bajas, se va al mazo **sin jugar** (${es(rates.foldsWeak.share)}). Pierde 1 punto y se ahorra los cantos del rival.`,
-          `As mano, with a tanto under 20 and only low cards, it goes to the mazo **without playing** (${en(rates.foldsWeak.share)}). It loses 1 point and avoids the rival's cantos.`,
+          "Siendo mano, con menos de 20 de tanto y solo cartas bajas, se va al mazo **sin jugar**. Pierde 1 punto y se ahorra los cantos del rival.",
+          "As mano, with a tanto under 20 and only low cards, it goes to the mazo **without playing**. It loses 1 point and avoids the rival's cantos.",
         ),
       },
       {
@@ -237,8 +232,8 @@ export const CHAMPION_LEVELS: Level[] = [
         kind: "info",
         title: l("Contestar el truco con envido", "Answering truco with envido"),
         body: l(
-          `Si le cantan truco y el envido sigue abierto, con 24 o más contesta **envido** casi siempre (${es(rates.envidoFirstHigh.share)}). Con menos de 20 también lo hace seguido (${es(rates.envidoFirstLow.share)}), de farol.`,
-          `If it is sung truco and the envido is still open, with 24 or more it nearly always answers **envido** (${en(rates.envidoFirstHigh.share)}). Under 20 it often does too (${en(rates.envidoFirstLow.share)}), as a bluff.`,
+          "Si le cantan truco y el envido sigue abierto, con 24 o más contesta **envido** casi siempre. Con menos de 20 lo hace la mitad de las veces, de farol.",
+          "If it is sung truco and the envido is still open, with 24 or more it nearly always answers **envido**. Under 20 it does so half the time, as a bluff.",
         ),
       },
       {
@@ -284,8 +279,8 @@ export const CHAMPION_LEVELS: Level[] = [
         kind: "info",
         title: l("El envido, según el lugar", "The envido, by seat"),
         body: l(
-          `De pie, con 27 o más y sin cantos, va directo al **real envido** (${es(rates.realAsPie.share)}). De mano, con 31 o más, muchas veces se calla y deja que cante el rival (${es(rates.waitsAsMano.share)}).`,
-          `As pie, with 27 or more and nothing sung, it goes straight to **real envido** (${en(rates.realAsPie.share)}). As mano, with 31 or more, it often keeps quiet and lets the rival sing (${en(rates.waitsAsMano.share)}).`,
+          "De pie, con 27 o más y sin cantos, va directo al **real envido**. De mano, con 31 o más, muchas veces se calla y deja que cante el rival.",
+          "As pie, with 27 or more and nothing sung, it goes straight to **real envido**. As mano, with 31 or more, it often keeps quiet and lets the rival sing.",
         ),
       },
       {
@@ -339,8 +334,8 @@ export const CHAMPION_LEVELS: Level[] = [
         ],
         answer: 0,
         explain: l(
-          `Con una sola carta buena le quiere el ${es(rivals.mentiroso.pays.share)} al Mentiroso y el ${es(rivals["odds2-pool-1"].pays.share)} al Calculador.`,
-          `With a single good card it accepts ${en(rivals.mentiroso.pays.share)} from the Bluffer and ${en(rivals["odds2-pool-1"].pays.share)} from the Calculator.`,
+          "El Mentiroso canta con cualquier cosa. Con una sola carta buena, le quiere casi el doble de veces que al Calculador.",
+          "The Bluffer sings with anything. With a single good card, it accepts nearly twice as often from them as from the Calculator.",
         ),
       },
       {

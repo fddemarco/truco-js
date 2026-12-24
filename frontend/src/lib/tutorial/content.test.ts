@@ -39,6 +39,12 @@ describe("what the lessons say", () => {
       );
   });
 
+  // What the lab measured is for the charts: a share of games in the text only boasts.
+  it("says how often the champion does something in words", () => {
+    for (const level of LEVELS.filter((level) => level.tier === "champion"))
+      expect(JSON.stringify(level.steps)).not.toMatch(/\d ?%/);
+  });
+
   it("keeps what is read short: a picture or a chart says the rest", () => {
     for (const level of LEVELS)
       for (const step of level.steps) {

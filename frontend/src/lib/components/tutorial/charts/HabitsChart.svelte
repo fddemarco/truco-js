@@ -51,10 +51,9 @@
   <figure class="felt-inset rounded-xl p-3">
     <figcaption class="mb-2 text-xs text-amber-50/90">{t("learn.chart.habits.lost")}</figcaption>
     <ul class="space-y-1.5">
-      {#each rows as { id, name, lost: [mean, margin] } (id)}
+      {#each rows as { id, name, lost: [mean] } (id)}
         <li
           class="grid grid-cols-[minmax(0,5fr)_minmax(0,4fr)_2.5rem] items-center gap-2"
-          title="{name[i18n.locale]}: {points(mean)} ± {margin.toLocaleString(i18n.locale)}"
           data-habit={id}
         >
           <span class="flex items-center gap-1.5 text-sm leading-tight">
@@ -79,7 +78,7 @@
     points={[
       {
         title: t("learn.chart.habits.p1", { habit: rows[0].name[i18n.locale] }),
-        text: t("learn.chart.habits.p1.text", { lost: points(rows[0].lost[0]) }),
+        text: t("learn.chart.habits.p1.text"),
       },
       {
         title: t("learn.chart.habits.p2"),

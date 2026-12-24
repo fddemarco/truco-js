@@ -3,12 +3,13 @@
   import { i18n, t } from "$lib/i18n.svelte";
   import type { StatKey, Text } from "$lib/tutorial/levels";
   import { lessonMarkdown } from "$lib/tutorial/markdown";
+  import { THUMBS } from "$lib/tutorial/thumbs";
   import Pick from "./charts/Pick.svelte";
   import TutorialStat from "./TutorialStat.svelte";
 
   /**
    * The tutorial's machete, to look a formula up mid-lesson or from the path: one entry at a
-   * time, its formula over the chart it draws.
+   * time, its formula over the chart it draws. The first entry is every quick count together.
    */
   const l = (es: string, en: string): Text => ({ es, en });
   const md = (text: Text) => lessonMarkdown(text[i18n.locale]);
@@ -72,6 +73,14 @@
       ),
     },
     {
+      stat: "manoPie",
+      name: l("Mano y pie", "Mano and pie"),
+      body: l(
+        tex`El mano gana los empates. Con tanto $t$, ganás con $P(T \le t)$ de mano y $P(T < t)$ de pie.`,
+        tex`The mano wins ties. With tanto $t$, you win with $P(T \le t)$ as mano and $P(T < t)$ as pie.`,
+      ),
+    },
+    {
       stat: "tantoRivals",
       name: l("Varios rivales", "Several rivals"),
       body: l(
@@ -90,18 +99,29 @@
   ];
 
   let at = $state(0);
-  const entry = $derived(ENTRIES[at]);
+  const entry = $derived(at === 0 ? undefined : ENTRIES[at - 1]);
 </script>
 
 <div class="space-y-4" data-testid="cheatsheet">
   <Pick
     label={t("learn.cheats.title")}
-    options={ENTRIES.map((e) => e.name[i18n.locale])}
+    options={[t("learn.thumbs"), ...ENTRIES.map((e) => e.name[i18n.locale])]}
     bind:value={at}
   />
-  <section class="space-y-3">
-    <h2 class="text-xl font-black text-amber-200">{entry.name[i18n.locale]}</h2>
-    <div class="lesson-text text-amber-50/90">{@html md(entry.body)}</div>
-    {#key entry.stat}<TutorialStat stat={entry.stat} />{/key}
-  </section>
+  {#if entry}
+    <section class="space-y-3">
+      <h2 class="text-xl font-black text-amber-200">{entry.name[i18n.locale]}</h2>
+      <div class="lesson-text text-amber-50/90">{@html md(entry.body)}</div>
+      {#key entry.stat}<TutorialStat stat={entry.stat} />{/key}
+    </section>
+  {:else}
+    <dl class="space-y-3" data-testid="thumbs">
+      {#each THUMBS as thumb (thumb.name.en)}
+        <div>
+          <dt class="font-bold text-amber-200">{thumb.name[i18n.locale]}</dt>
+          <dd class="text-amber-50/90">{@html md(thumb.text)}</dd>
+        </div>
+      {/each}
+    </dl>
+  {/if}
 </div>

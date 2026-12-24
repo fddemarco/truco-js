@@ -475,6 +475,13 @@ export const en: Record<SharedKey, string> = {
   "learn.chart.balance.rivalMore": "The rival should accept more often.",
   "learn.chart.balance.rivalLess": "The rival should accept less often.",
   "learn.chart.balance.rivalSame": "Accepting or not is the same to the rival.",
+  "learn.thumb": "Quick count",
+  "learn.thumbs": "Quick counts",
+  "learn.chart.mano.label":
+    "Chance of winning the envido against any hand, by your tanto, as mano and as pie.",
+  "learn.chart.mano.p1": "{tanto} as mano: you are the favourite.",
+  "learn.chart.mano.p1.text": "As pie, you need {tanto}.",
+  "learn.chart.mano.values": "With {tanto} you win {mano} as mano and {pie} as pie.",
   "learn.chart.anyone.label":
     "Chance that someone has your tanto or more, against one rival and against three.",
   "learn.chart.anyone.y": "Someone ties or beats you",
@@ -511,7 +518,7 @@ export const en: Record<SharedKey, string> = {
   "learn.chart.balance.p4": "You lie a lot and they accept.",
   "learn.chart.balance.p4.text": "You should stop bluffing.",
   "learn.chart.habits.p1": "{habit}: the one that weighs most.",
-  "learn.chart.habits.p1.text": "Without it, it loses {lost} more partidos out of 100.",
+  "learn.chart.habits.p1.text": "Copy this one first.",
   "learn.chart.habits.p2": "Only against the weak ones.",
   "learn.chart.habits.p2.text": "Against stronger bots these lose: {habits}.",
   "learn.chart.rivals.p1": "Before the line, don't bluff.",

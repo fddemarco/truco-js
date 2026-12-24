@@ -38,9 +38,7 @@
         <MarkerBadge marker={CHAMPION.marker} />
       </span>
       <p class="text-sm text-amber-50">
-        <strong>{CHAMPION.label[i18n.locale]}</strong> · {t("play.elo", {
-          elo: CHAMPION.elo,
-        })}
+        <strong>{CHAMPION.label[i18n.locale]}</strong>
       </p>
     </div>
 
@@ -63,10 +61,6 @@
               onclick={() => (rival = b.key)}
             >
               <span class="font-bold text-amber-50">{b.level?.[i18n.locale]}</span>
-              <span
-                class="rounded-full bg-black/30 px-2 py-0.5 text-xs font-semibold text-amber-200 tabular-nums"
-                >{t("play.elo", { elo: b.elo })}</span
-              >
             </button>
           </li>
         {/each}

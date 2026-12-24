@@ -1,6 +1,9 @@
 <script lang="ts">
-  import { t } from "$lib/i18n.svelte";
+  import { i18n, t } from "$lib/i18n.svelte";
+  import Icon from "$lib/components/Icon.svelte";
   import type { StatKey } from "$lib/tutorial/levels";
+  import { lessonMarkdown } from "$lib/tutorial/markdown";
+  import { thumbFor } from "$lib/tutorial/thumbs";
   import {
     breakEven,
     DECK,
@@ -22,6 +25,7 @@
   import { percent } from "./charts/format";
   import HabitsChart from "./charts/HabitsChart.svelte";
   import { INK } from "./charts/Plot.svelte";
+  import ManoPie from "./charts/ManoPie.svelte";
   import RivalsChart from "./charts/RivalsChart.svelte";
   import ScoreChart from "./charts/ScoreChart.svelte";
   import SingChart from "./charts/SingChart.svelte";
@@ -31,6 +35,7 @@
 
   /** A step's chart, by name. There are no tables: what compares numbers is a row of bars. */
   let { stat }: { stat: StatKey } = $props();
+  const thumb = $derived(thumbFor(stat));
 
   const sentence = (calls: readonly string[]) =>
     calls
@@ -77,11 +82,13 @@
   const isGood = (c: (typeof DECK)[number]) => rank(c) >= threeOrBetter;
 </script>
 
-<div class="text-sm" data-testid="stat-{stat}">
+<div class="space-y-3 text-sm" data-testid="stat-{stat}">
   {#if stat === "tantoChart"}
     <TantoChart />
   {:else if stat === "tantoRivals"}
     <TantoRivals />
+  {:else if stat === "manoPie"}
+    <ManoPie />
   {:else if stat === "cardOdds"}
     <Bars
       label={t("learn.stat.cards")}
@@ -123,5 +130,14 @@
     <HabitsChart strong={stat === "habitsStrong"} />
   {:else if stat === "rivals"}
     <RivalsChart />
+  {/if}
+  {#if thumb}
+    <!-- How to work it out in your head, under the exact chart. -->
+    <aside class="rounded-lg border border-amber-300/50 bg-black/30 px-3 py-2" data-testid="thumb">
+      <p class="flex items-center gap-1.5 font-bold text-amber-200">
+        <Icon name="bulb" class="h-4 w-4 shrink-0" />{t("learn.thumb")}
+      </p>
+      <p class="mt-0.5">{@html lessonMarkdown(thumb.text[i18n.locale])}</p>
+    </aside>
   {/if}
 </div>

@@ -96,6 +96,7 @@ describe("the formulas' charts", () => {
   it.each<[StatKey, number]>([
     ["tantoChart", 3],
     ["tantoRivals", 1],
+    ["manoPie", 1],
     ["breakEven", 1],
     ["bluff", 1],
     ["singValue", 1],
@@ -142,6 +143,15 @@ describe("the bars", () => {
     expect(rows().at(-1)).toContain("2.2%");
   });
 
+  it("gives the mano one more point", async () => {
+    show("manoPie");
+    await slide(/tanto/, 28);
+    expect(verdict()).toContain("With 28 you win 87% as mano and 83% as pie");
+    await slide(/tanto/, 27);
+    expect(verdict()).toContain("With 27 you win 83% as mano");
+    expect(screen.getByTestId("thumb").textContent).toContain("6%");
+  });
+
   it("tells one rival from three", async () => {
     show("tantoRivals");
     expect(verdict()).toContain("25% with one rival, 58% with three");
@@ -155,7 +165,8 @@ describe("the champion's charts", () => {
     show("habits");
     const first = () => screen.getByTestId("chart-habits").querySelector("[data-habit]")!;
     expect(first().getAttribute("data-habit")).toBe("bluff");
-    expect(points()[0]).toContain("loses 4.4 more partidos");
+    expect(first().textContent).toContain("4.4");
+    expect(points()[0]).toContain("Copy this one first");
     const lost = () => document.querySelector('[data-habit="real"]')!.textContent;
     expect(lost()).toContain("0.5");
     await fireEvent.click(screen.getByRole("button", { name: "Stronger bots" }));

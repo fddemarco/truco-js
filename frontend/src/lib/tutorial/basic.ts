@@ -424,6 +424,65 @@ export const BASIC: Level[] = [
     ],
   },
   {
+    // 11.6: the mano wins ties, so a tanto as mano wins what one more wins as pie.
+    id: "mano-pie",
+    tier: "basic",
+    card: "7b",
+    title: l("Mano o pie", "Mano or pie"),
+    summary: l("Cuánta chance te da tu tanto.", "How good a chance your tanto gives you."),
+    practice,
+    steps: [
+      {
+        kind: "info",
+        title: l("Un punto más", "One more point"),
+        body: l(
+          "El mano gana los empates. Por eso ser mano es como tener **un punto más**: 27 de mano gana lo mismo que 28 de pie.",
+          "The mano wins ties. That makes being mano like having **one more point**: 27 as mano wins as often as 28 as pie.",
+        ),
+        stat: "manoPie",
+      },
+      {
+        kind: "choice",
+        prompt: l(
+          "Sos mano y tenés 25. A ojo, ¿qué chance tenés de ganar el envido?",
+          "You are mano with 25. Roughly, what is your chance of winning the envido?",
+        ),
+        options: [l("56 %", "56%"), l("68 %", "68%"), l("80 %", "80%")],
+        answer: 1,
+        explain: l(
+          "22 es 50 %. Tres puntos más, a 6 % cada uno: 68 %.",
+          "22 is 50%. Three points more, at 6% each: 68%.",
+        ),
+      },
+      {
+        kind: "choice",
+        prompt: l(
+          "Ahora tenés 26, pero sos pie. ¿Qué chance tenés?",
+          "Now you have 26, but you are pie. What is your chance?",
+        ),
+        options: [l("62 %", "62%"), l("68 %", "68%"), l("74 %", "74%")],
+        answer: 1,
+        explain: l(
+          "De pie contás un punto menos: 26 vale como 25 de mano.",
+          "As pie you count one point less: 26 is worth 25 as mano.",
+        ),
+      },
+      {
+        kind: "choice",
+        prompt: l(
+          "Sos mano con 30. ¿Qué chance tenés?",
+          "You are mano with 30. What is your chance?",
+        ),
+        options: [l("83 %", "83%"), l("92 %", "92%"), l("100 %", "100%")],
+        answer: 1,
+        explain: l(
+          "27 es 83 %. Desde ahí cada punto suma 3 %: 92 %. La cuenta exacta da 94 %.",
+          "27 is 83%. From there each point adds 3%: 92%. The exact count gives 94%.",
+        ),
+      },
+    ],
+  },
+  {
     id: "truco",
     tier: "basic",
     card: "10e",
