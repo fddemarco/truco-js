@@ -13,7 +13,7 @@
   class="flex min-w-0 items-center gap-2 rounded-full bg-slate-950/45 py-1 pl-1 {compact
     ? 'pr-1 sm:pr-4'
     : 'pr-4'} text-sm font-semibold text-white backdrop-blur hover:bg-slate-950/65"
-  aria-label={t("home.profile")}
+  aria-label={profile.name ? `${profile.name}, ${t("home.profile")}` : t("home.profile")}
   title={t("home.profile")}
 >
   <img

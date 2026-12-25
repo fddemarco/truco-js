@@ -4,6 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="only light dark" />
+    <meta
+      name="description"
+      content="Una mesa de bar en el bolsillo: truco, escoba, dados y más, con amigos o contra bots."
+    />
     <!-- Day or night, and what is behind the page, before the first paint: the rules of
          src/lib/theme.svelte.ts and src/lib/hub/floor.ts. -->
     <script>
@@ -18,6 +22,22 @@
       document.documentElement.dataset.floor = ["/", "/truco"].includes(location.pathname)
         ? "wood"
         : "paper";
+    </script>
+    <!-- The hub's biggest picture, truco's matchbook, asked for before the app's code has run
+         (src/lib/hub/Matchbook.svelte draws it with the same sizes). -->
+    <script>
+      if (location.pathname === "/") {
+        var picture = document.createElement("link");
+        picture.rel = "preload";
+        picture.as = "image";
+        picture.setAttribute("fetchpriority", "high");
+        picture.setAttribute(
+          "imagesrcset",
+          "/hub/truco-tiny.webp 320w, /hub/truco-small.webp 480w, /hub/truco.webp 800w",
+        );
+        picture.setAttribute("imagesizes", "(min-width: 640px) 14rem, 36vw");
+        document.head.appendChild(picture);
+      }
     </script>
     <link rel="icon" type="image/svg+xml" href="%sveltekit.assets%/favicon.svg" />
     <!-- Installable (Add to Home screen): it then opens full screen from its own icon. -->

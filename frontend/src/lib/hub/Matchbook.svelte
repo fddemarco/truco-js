@@ -25,8 +25,9 @@
   </svg>
   <img
     src="{src}.webp"
-    srcset="{src}-small.webp 480w, {src}.webp {size.width}w"
-    sizes={big ? "(min-width: 640px) 22rem, 20rem" : "(min-width: 640px) 17rem, 45vw"}
+    srcset="{src}-tiny.webp 320w, {src}-small.webp 480w, {src}.webp {size.width}w"
+    sizes={big ? "(min-width: 640px) 22rem, 20rem" : "(min-width: 640px) 14rem, 36vw"}
+    fetchpriority="high"
     width={size.width}
     height={size.height}
     alt=""

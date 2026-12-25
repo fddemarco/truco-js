@@ -69,7 +69,7 @@ describe("GamesHub", () => {
 
   it("keeps the profile and the shared settings one tap away", () => {
     render(GamesHub);
-    expect(screen.getByRole("link", { name: "Tu perfil" }).getAttribute("href")).toBe(
+    expect(screen.getByRole("link", { name: /Tu perfil$/ }).getAttribute("href")).toBe(
       "/settings/profile",
     );
     expect(screen.getByRole("link", { name: /Ajustes/ }).getAttribute("href")).toBe("/settings");

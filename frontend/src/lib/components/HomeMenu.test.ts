@@ -40,7 +40,7 @@ describe("HomeMenu", () => {
       "/truco/rules",
     );
     expect(screen.getByRole("link", { name: /^Ajustes/ }).getAttribute("href")).toBe("/settings");
-    expect(screen.getByRole("link", { name: "Tu perfil" }).getAttribute("href")).toBe(
+    expect(screen.getByRole("link", { name: /Tu perfil$/ }).getAttribute("href")).toBe(
       "/settings/profile",
     );
   });

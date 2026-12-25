@@ -261,7 +261,7 @@ One picture per game for the hub (`/`). Truco, the first one, is a whole matchbo
 
 1. Attach `assets/hub/chinchon.jpg` as the style reference and send the style guide with the game's lines.
 2. Save the picture as `assets/hub/<id>.jpg` (or `.png`).
-3. Write `frontend/src/lib/<id>/painted.json` (`{"shape":"label","width":800,"height":533}`) and run `cd frontend && pnpm import-art --only hub`, which writes `static/hub/<id>.webp` and `<id>-small.webp`. A 3:2 picture is 800 × 533. A `book`, like truco's, is cut out of its plain background instead.
+3. Write `frontend/src/lib/<id>/painted.json` (`{"shape":"label","width":800,"height":533}`) and run `cd frontend && pnpm import-art --only hub`, which writes `static/hub/<id>.webp` (800 wide), `<id>-small.webp` (480) and `<id>-tiny.webp` (320). A 3:2 picture is 800 × 533. A `book`, like truco's, is cut out of its plain background instead.
 
 ### 5.1 Style guide (paste at the top of every label prompt)
 

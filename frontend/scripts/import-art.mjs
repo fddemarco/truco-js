@@ -133,15 +133,18 @@ const expected = [
     size: { width: 1024, height: 1024, fit: "cover" },
     optional: true,
   })),
-  // Twice the widest each is shown: the first box of the hub, and the ones in its grid.
+  // Twice the widest each is shown: the first box of the hub, and the ones in its grid. The
+  // smallest is for a phone's two columns.
   ...Object.entries(PAINTED).flatMap(([g, { shape }]) =>
     [
       ["", 800],
       ["-small", 480],
+      ["-tiny", 320],
     ].map(([suffix, width]) => ({
       src: `hub/${g}`,
       name: `hub/${g}${suffix}`,
       size: { width },
+      quality: 72,
       cutout: shape === "book",
       trim: shape === "book",
     })),
@@ -292,7 +295,7 @@ async function cutOut(img) {
   );
 }
 
-for (const { name, path, from, size, trim, crop, opaque, cutout } of found) {
+for (const { name, path, from, size, trim, crop, opaque, cutout, quality } of found) {
   if (!path) continue;
   // SVGs render at twice their size so the downscale stays crisp.
   let img = sharp(path, extname(path) === ".svg" ? { density: 144 } : {}).ensureAlpha();
@@ -310,7 +313,9 @@ for (const { name, path, from, size, trim, crop, opaque, cutout } of found) {
   const out = join(STATIC, `${name}.webp`);
   mkdirSync(dirname(out), { recursive: true });
   await (
-    opaque ? img.removeAlpha().webp({ quality: 80 }) : img.webp({ quality: 88, alphaQuality: 100 })
+    opaque
+      ? img.removeAlpha().webp({ quality: 80 })
+      : img.webp({ quality: quality ?? 88, alphaQuality: quality ? 90 : 100 })
   ).toFile(out);
   written++;
 }
