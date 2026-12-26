@@ -858,6 +858,9 @@ export const es = {
   "variant.mazo.name": "Mazo sin jugar, 2 puntos",
   "variant.mazo":
     "Irse al mazo antes de tirar una carta, sin que se haya cantado nada, le da 2 puntos al rival en vez de 1.",
+  "variant.diferencia.name": "Pica-pica por diferencia",
+  "variant.diferencia":
+    "En la mano de pica-pica se suman los duelos de cada equipo y el que hizo más se anota solo la diferencia: 7 a 4 son 3 puntos. Si empatan, nadie suma.",
   "setup.whispersHint": "En tu turno, comenta lo que jugaría.",
   "setup.points": "Puntos de cada canto",
   "setup.pointsOwn": "Cambiados por vos",

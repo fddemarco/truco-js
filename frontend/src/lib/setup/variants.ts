@@ -55,7 +55,8 @@ export function versionOf(s: ScoringPrefs): VersionId | null {
       flat === envidoFlat(s) &&
       v.falta === s.falta &&
       v.flor === s.flor &&
-      v.early_mazo === s.early_mazo
+      v.early_mazo === s.early_mazo &&
+      v.pica_pica === s.pica_pica
     );
   });
   return found ?? null;
@@ -70,12 +71,14 @@ export function withVersion(s: ScoringPrefs, id: VersionId): ScoringPrefs {
 }
 
 /** Each variant in play, as the i18n key that explains it (`variant.<key>`). */
-export type VariantKey = "flor" | "falta.puntero" | "falta.partido" | "flat" | "mazo";
+export type VariantKey =
+  "flor" | "falta.puntero" | "falta.partido" | "flat" | "mazo" | "diferencia";
 export function variantsOf(s: ScoringPrefs): VariantKey[] {
   return [
     ...(s.flor ? (["flor"] as const) : []),
     ...(s.falta === "reglamento" ? [] : ([`falta.${s.falta}`] as const)),
     ...(envidoFlat(s) ? (["flat"] as const) : []),
     ...(s.early_mazo === 2 ? (["mazo"] as const) : []),
+    ...(s.pica_pica === "diferencia" ? (["diferencia"] as const) : []),
   ];
 }

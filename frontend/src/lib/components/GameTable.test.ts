@@ -73,7 +73,7 @@ function makeView(overrides: Partial<GameView> = {}): GameView {
     truco_accepted: 0,
     envido: null,
     flor: null,
-    rules: { flor: false, falta: "reglamento", early_mazo: 1, own_points: [] },
+    rules: { flor: false, falta: "reglamento", early_mazo: 1, pica_pica: "suma", own_points: [] },
     declarations: {},
     ended: null,
     deal_at: null,
@@ -842,7 +842,17 @@ describe("GameTable, keys and help", () => {
   });
 
   it("says the table's variants in how to play, and nothing at the reglamento's", async () => {
-    setup(makeView({ rules: { flor: true, falta: "puntero", early_mazo: 1, own_points: [] } }));
+    setup(
+      makeView({
+        rules: {
+          flor: true,
+          falta: "puntero",
+          early_mazo: 1,
+          pica_pica: "diferencia",
+          own_points: [],
+        },
+      }),
+    );
     await fireEvent.click(screen.getByRole("button", { name: "Cómo jugar" }));
     const variants = screen.getByTestId("table-variants");
     expect(within(variants).getByText("Flor")).toBeTruthy();

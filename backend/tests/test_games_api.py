@@ -491,10 +491,21 @@ def test_game_with_custom_scoring_shows_its_target(client):
 
 
 def test_game_with_variants_shows_its_rules(client):
-    variants = {"falta": "puntero", "flor": True, "early_mazo": 2}
+    variants = {"falta": "puntero", "flor": True, "early_mazo": 2, "pica_pica": "diferencia"}
     res = client.post("/api/games", json={"seats": [HUMAN] + [BOT] * 5, "scoring": variants})
     v = view(client, res.json()["id"])
     assert {k: v["rules"][k] for k in variants} == variants
+
+
+def test_a_table_without_pica_pica_has_no_pica_pica_scoring(client):
+    for fmt, seats, played in (
+        ("parejas_pica_pica", 4, "diferencia"),
+        ("parejas", 4, "suma"),
+        ("pica_pica", 2, "suma"),
+    ):
+        body = {"format": fmt, "seats": [HUMAN] + [BOT] * (seats - 1)}
+        res = client.post("/api/games", json=body | {"scoring": {"pica_pica": "diferencia"}})
+        assert view(client, res.json()["id"])["rules"]["pica_pica"] == played
 
 
 def test_default_game_plays_to_30(client):
@@ -508,6 +519,7 @@ def test_scoring_errors_are_422(client):
         {"target": 5},
         {"falta": "siempre"},
         {"early_mazo": 3},
+        {"pica_pica": "resta"},
         {"chains": [{"chain": ["envido", "truco"], "quiero": 2}]},
         {"chains": [{"chain": ["truco"], "quiero": 2}, {"chain": ["truco"], "no_quiero": 1}]},
     ):

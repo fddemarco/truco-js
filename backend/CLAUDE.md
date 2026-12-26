@@ -36,7 +36,7 @@ app/
     flor.py        choose_flor: how a flor is sung and answered, by the odds of it being the best
   truco/         game engine (no FastAPI/DB imports)
     config.py      RuleMode (strict | interactive), Format (reglamento | redonda | parejas | parejas_pica_pica | pica_pica) + GameConfig (mode, format → players/partners, señas odds: notice p, leak q, misread e; señas per turn (3) and off-turn señas (off): limits of ours, the reglamento sets none, scoring)
-    scoring.py     Scoring: target (malas, pica-pica limit and capping follow it) + points per canto chain (quiero / no quiero; a chain is one family's sequence, defined once; unset = reglamento, no quiero = the querido chain so far) + the table's variants (falta, flor, early_mazo: docs/truco-variants.md); REGLAMENTO
+    scoring.py     Scoring: target (malas, pica-pica limit and capping follow it) + points per canto chain (quiero / no quiero; a chain is one family's sequence, defined once; unset = reglamento, no quiero = the querido chain so far) + the table's variants (falta, flor, early_mazo, pica_pica: docs/truco-variants.md); REGLAMENTO
     cards.py       Card (a 40-card SpanishCard), Suit (from app/cards), 40-card deck, truco rank (Anexo A)
     envido.py      tanto, valid envido sequences, envido points (11, Anexo B)
     truco.py       truco ladder (12)

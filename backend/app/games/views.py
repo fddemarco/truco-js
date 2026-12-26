@@ -317,6 +317,7 @@ def rules_view(scoring: Scoring) -> RulesView:
         falta=scoring.falta,
         flor=scoring.flor,
         early_mazo=scoring.early_mazo,
+        pica_pica=scoring.pica_pica,
         own_points=[
             ChainSetup(chain=list(chain), quiero=p.quiero, no_quiero=p.no_quiero)
             for chain, p in scoring.chains.items()

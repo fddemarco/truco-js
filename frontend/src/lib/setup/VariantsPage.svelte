@@ -2,7 +2,7 @@
   import type { GameOptions } from "$lib/api/client";
   import { t } from "$lib/i18n.svelte";
   import { FALTA_RULES } from "$lib/scoring";
-  import { read, withScoring } from "./options";
+  import { playsPicaPica, read, withScoring } from "./options";
   import Toggle from "./Toggle.svelte";
   import { envidoFlat, setEnvidoFlat } from "./variants";
 
@@ -13,7 +13,8 @@
   }
   let { options, onChange }: Props = $props();
 
-  const scoring = $derived(read(options).scoring);
+  const table = $derived(read(options));
+  const scoring = $derived(table.scoring);
   const set = (changes: Partial<typeof scoring>) =>
     onChange(withScoring(options, { ...scoring, ...changes }));
 </script>
@@ -64,4 +65,12 @@
   {@render toggle(t("variant.mazo.name"), t("variant.mazo"), scoring.early_mazo === 2, (on) =>
     set({ early_mazo: on ? 2 : 1 }),
   )}
+  {#if playsPicaPica(table.setup)}
+    {@render toggle(
+      t("variant.diferencia.name"),
+      t("variant.diferencia"),
+      scoring.pica_pica === "diferencia",
+      (on) => set({ pica_pica: on ? "diferencia" : "suma" }),
+    )}
+  {/if}
 </div>

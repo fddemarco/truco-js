@@ -74,6 +74,9 @@ log = structlog.get_logger("game")
 # (11.7), so even an instant game leaves them a moment there.
 DEAL_WAIT_MS: dict[GameSpeed, int] = {"normal": 3000, "fast": 1500, "instant": 0}
 INTERACTIVE_DEAL_WAIT_MS: dict[GameSpeed, int] = {"normal": 6000, "fast": 3000, "instant": 1500}
+# The most a duelo gives one team in the client-side bots' sims: a falta envido (15.8) and a
+# vale cuatro.
+SIM_DUELO_MAX = PICA_PICA_FALTA_ENVIDO + 4
 
 
 # The server's bot that plays for a client-side bot when its sim can't (ADR 0010).
@@ -246,7 +249,7 @@ class GameSession(TableGame[GameView]):
             to_act=to_act,
             finished=self.finished,
             mano=contest.mano if contest else None,
-            score=list(contest.scores if contest else self.match.score),
+            score=self._sim_score(contest),
             hand=[card_id(c) for c in contest.dealt[seat]] if contest else [],
             # Others' señas are private: only what this seat noticed, in `seen`. A duelo's sim
             # has none.
@@ -270,6 +273,18 @@ class GameSession(TableGame[GameView]):
             falta=self._sim_falta(contest),
             flor=contest is not None and contest.flor is not None and bool(contest.flor.sung),
         )
+
+    def _sim_score(self, contest: Contest | None) -> list[int]:
+        """`BotState.score`. Where a pica-pica mano scores the difference, no duelo ends the
+        partido, but a sim's would: both teams are told a score far enough from the target,
+        with the same lead."""
+        if contest is None:
+            return list(self.match.score)
+        scoring = self.config.scoring
+        if not contest.pica_pica or not scoring.by_difference:
+            return list(contest.scores)
+        excess = max(0, max(contest.scores) + SIM_DUELO_MAX - (scoring.target - 1))
+        return [max(0, s - excess) for s in contest.scores]
 
     def _sim_falta(self, contest: Contest | None) -> int:
         """`BotState.falta`: the table's falta envido for the bots' sims."""
