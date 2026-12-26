@@ -64,10 +64,6 @@ TAGS = [
         "name": "analytics",
         "description": "Read-only analytical tables computed offline by `experiments/`.",
     },
-    {
-        "name": "github",
-        "description": "Signing in with GitHub, to publish from `/dev`.",
-    },
     {"name": "logs", "description": "Intake for the browser's structured log entries."},
     {
         "name": "training",

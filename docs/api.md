@@ -290,15 +290,6 @@ curl -s -X POST $API/training/wins -H 'content-type: application/json' -d "$REC"
 curl -s "$API/analytics/win-rates?format=pica_pica&hand=1-espada&hand=7-oro&hand=4-copa"
 ```
 
-### GitHub
-
-For `/dev`, to open a pull request as whoever publishes. Both answer 404 where the GitHub App isn't set up (`docs/deployment.md`, section 3).
-
-| Method and path | What it does |
-|---|---|
-| `GET /api/github/app` | `{client_id, repo}`: the app to sign in with, and where the pull requests go |
-| `POST /api/github/token` | Swap GitHub's `code` (with its `code_verifier` and `redirect_uri`) for that person's token. The server keeps nothing. 400 when GitHub refuses it, 502 when it doesn't answer |
-
 ### Logs
 
 `POST /api/logs` is where the browser ships its log entries (`{"session_id", "entries": [{ts, level, event, fields}]}`). You don't need it to test.
@@ -314,7 +305,7 @@ The body is `{"detail": "..."}`, and the UI shows `detail`.
 | 404 | Unknown game (finished and idle games are swept) |
 | 409 | A seat that is taken or doesn't exist, a bot name in use, or a save that lost a race three times |
 | 422 | A body that doesn't validate, a missing token header, or seats that don't fit the format |
-| 429 | Rate limited (creating games, training records, logs, signing in with GitHub; see `Retry-After`), or this address already has 3 games open (unfinished and played in the last 10 minutes) |
+| 429 | Rate limited (creating games, training records, logs; see `Retry-After`), or this address already has 3 games open (unfinished and played in the last 10 minutes) |
 | 503 | Too many games running |
 
 ## Experiments that are not endpoints

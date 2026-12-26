@@ -1,6 +1,6 @@
 # /dev publishes with a pull request
 
-- **Status:** Accepted
+- **Status:** Accepted, but for who opens the pull request: superseded by [Publishing is a paste on GitHub](2026-12-26-publishing-is-a-paste-on-github.md)
 - **Date:** 2026-12-26
 
 ## Context
