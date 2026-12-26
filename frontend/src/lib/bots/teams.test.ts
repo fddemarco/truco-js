@@ -5,9 +5,13 @@ import {
   loadTeamBots,
   saveTeamBot,
   TEAM_BOTS_KEEP_MS,
+  TEAM_CHAMPION,
   TEAM_CORES,
   TEAM_LAYERS,
+  teamChampion,
   teamKey,
+  teamPicks,
+  teamRating,
   teamSpec,
   buildTeamBot,
 } from "./teams.ts";
@@ -20,6 +24,14 @@ describe("team bots at the table", () => {
   it("build every core with every seña layer offered", () => {
     for (const c of TEAM_CORES)
       for (const l of TEAM_LAYERS) expect(buildTeamBot(teamKey(c.key, l.key))).not.toBeNull();
+  });
+
+  it("have the trained net as the strongest at every table, each level weaker than the last", () => {
+    for (const format of ["parejas", "redonda"] as const) {
+      expect(teamPicks(format)[0].key).toBe(teamChampion());
+      const elos = TEAM_CHAMPION.levels.map((l) => teamRating(l.key, format)!.elo);
+      expect(elos).toEqual([...elos].sort((a, b) => b - a));
+    }
   });
 
   it("refuse the lab's unfair bots: oracle, planner, codes and cliques", () => {

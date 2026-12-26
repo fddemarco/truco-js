@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ROSTER } from "./roster";
-import { TEAM_CORES, TEAM_LAYERS, teamSpec } from "./teams";
+import { championSpec } from "./teamChampions";
+import { TEAM_CHAMPION, TEAM_CORES, TEAM_LAYERS, teamSpec } from "./teams";
 import { dicePool, drawBots, drawCharacters } from "./dice";
 import { Rng } from "./sim/rng";
 
@@ -17,11 +18,11 @@ describe("the setup page's dice", () => {
     expect(pool).toHaveLength(ROSTER.length - 1);
   });
 
-  it("draws from every fair team bot, each a playable combination", () => {
+  it("draws from the champion's levels and every fair team bot, each one playable", () => {
     const pool = dicePool("team");
     const cores = TEAM_CORES.filter((c) => c.key !== "random").length;
-    expect(pool).toHaveLength(cores * TEAM_LAYERS.length);
-    expect(pool.every((key) => teamSpec(key) !== null)).toBe(true);
+    expect(pool).toHaveLength(TEAM_CHAMPION.levels.length + cores * TEAM_LAYERS.length);
+    expect(pool.every((key) => championSpec(key, 4) ?? teamSpec(key))).toBe(true);
     expect(pool.some((key) => key.includes("random"))).toBe(false);
   });
 

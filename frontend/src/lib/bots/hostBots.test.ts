@@ -9,8 +9,11 @@ vi.mock("$lib/api/client", () => ({
 }));
 vi.mock("$lib/audio.svelte", () => ({ play: vi.fn(), sfxFor: () => null }));
 
-const { HostBots } = await import("./host");
-const { teamChampion } = await import("./teams");
+const { decideTeam, HostBots } = await import("./host");
+const { CHAMPION, ratedBot } = await import("./roster");
+const { Rng } = await import("./sim/rng");
+const { buildChampion, championSpec } = await import("./teamChampions");
+const { championLevel, TEAM_CHAMPION, teamChampion } = await import("./teams");
 const { TrucoSession } = await import("$lib/gameSession.svelte");
 const { saveHostedBots, saveToken } = await import("$lib/table/storage");
 
@@ -67,7 +70,7 @@ describe("the bots the host's browser plays", () => {
     // The same seat, at a 2 v 2 table with pica-pica. Seat 1 leads, against 2 across the table.
     const redonda = { mano: 1, hand: [0, 1, 2], legal: [0, 1, 2, 40, 41, 42, 43, 48, 49] };
     const duelo = { ...redonda, legal: [0, 1, 2, 40, 41, 42, 43, 48], duel: [2, 1], falta: 6 };
-    for (const name of ["deep-32-long", teamChampion(4), "team:random@alone"]) {
+    for (const name of ["deep-32-long", teamChampion(), "team:champion~50", "team:random@alone"]) {
       const bots = new HostBots("g1", { 1: { token: "t1", name } });
       for (const over of [redonda, duelo]) {
         GET.mockResolvedValueOnce({ data: state(1, 1, { ...over, said: [-1, -1, -1, -1] }) });
@@ -76,6 +79,24 @@ describe("the bots the host's browser plays", () => {
         expect(over.legal).toContain(POST.mock.lastCall![1].body.action);
       }
     }
+  });
+
+  it("play the net of the table's size, and in a duelo the 1 v 1 champion at the same level", () => {
+    const [four, six] = [4, 6].map((n) => championSpec("team:champion~10", n)!.params!);
+    expect(four.weights).not.toBe(six.weights);
+    expect(four.epsilon).toBe(0.1);
+    for (const { key } of TEAM_CHAMPION.levels) {
+      const solo = ratedBot(key.replace(teamChampion(), CHAMPION.key));
+      expect(solo?.level).toEqual(championLevel(key)!.label);
+    }
+  });
+
+  it("play a 3 v 3 redonda with the champion, señas and all", async () => {
+    const legal = [0, 1, 2, 40, 41, 42, 43, 48, 49];
+    const over = { players: 6, mano: 1, hand: [0, 1, 2], legal, said: Array(6).fill(-1) };
+    const s = state(1, 1, over);
+    const net = buildChampion(teamChampion(), 6)!;
+    expect(legal).toContain(decideTeam(net, s, new Rng(1)));
   });
 
   it("leave an unknown bot's seat to the server, so the table never stalls", async () => {

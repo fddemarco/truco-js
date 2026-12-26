@@ -1,12 +1,14 @@
 /**
  * The bots a table can seat, as the setup screens show and send them. A choice is a string:
- * "rated:<roster key>" (one against one), "team:<core>@<layer>" or "teamsaved:<builder id>"
- * (with partners), or "preset:<key>" (the server's own).
+ * "rated:<roster key>" (one against one), "team:champion" (or a level of it),
+ * "team:<core>@<layer>" or "teamsaved:<builder id>" (with partners), or "preset:<key>" (the server's own).
  */
 import type { BotPreset, Marker, SeatSetup } from "$lib/api/client";
 import { CHAMPION, ROSTER } from "$lib/bots/roster";
 import {
+  championLevel,
   coreMarker,
+  TEAM_CHAMPION,
   TEAM_CORES,
   TEAM_LAYERS,
   teamChampion,
@@ -30,10 +32,17 @@ export interface BotSources {
 
 /** The strongest bot of a table size: what every bot seat starts with. */
 export function championOf(size: Size): string {
-  return size === 2 ? `rated:${CHAMPION.key}` : teamChampion(size);
+  return size === 2 ? `rated:${CHAMPION.key}` : teamChampion();
 }
 
 function teamCard(key: string, src: BotSources): BotCard | null {
+  const elo = teamRating(key, teamFormat(src.size))?.elo;
+  const level = championLevel(key);
+  if (level) {
+    const { label, marker } = TEAM_CHAMPION;
+    const sub = level.label[src.locale];
+    return { value: key, name: label[src.locale], sub, elo, marker: marker as Marker };
+  }
   const m = /^team:(.+)@(.+)$/.exec(key);
   if (!m) return null;
   const core = TEAM_CORES.find((c) => c.key === m[1]);
@@ -43,7 +52,7 @@ function teamCard(key: string, src: BotSources): BotCard | null {
     value: key,
     name: core.label[src.locale],
     sub: layer.label[src.locale],
-    elo: teamRating(key, teamFormat(src.size))?.elo,
+    elo,
     marker: coreMarker(core.key) as Marker | null,
   };
 }
@@ -70,11 +79,13 @@ export function botCard(value: string, src: BotSources): BotCard | null {
   return { ...card, value, name: saved.name, sub, marker: saved.marker ?? card.marker };
 }
 
+const byElo = (a: BotCard, b: BotCard) => (b.elo ?? 0) - (a.elo ?? 0);
+
 const cards = (values: string[], src: BotSources): BotCard[] =>
   values.flatMap((v) => botCard(v, src) ?? []);
 
-/** The few bots the menu offers first, strongest first: one against one the champion's levels
- * and the strongest others; with partners the best bot of each style. */
+/** The few bots the menu offers first, strongest first: the champion's levels and the strongest
+ * others (with partners, the best bot of each of the strongest styles). */
 export function shortlist(src: BotSources, count = 6): BotCard[] {
   if (src.size === 2) {
     const levels = ROSTER.filter((b) => b.level);
@@ -88,9 +99,11 @@ export function shortlist(src: BotSources, count = 6): BotCard[] {
   const styles = new Map<string, string>(); // a style's best: picks come strongest first
   for (const { key } of teamPicks(teamFormat(src.size))) {
     const style = key.split("@")[0];
-    if (!styles.has(style)) styles.set(style, key);
+    if (!championLevel(key) && !styles.has(style)) styles.set(style, key);
   }
-  return cards([...styles.values()].slice(0, count), src);
+  const levels = TEAM_CHAMPION.levels.map((l) => l.key);
+  const others = [...styles.values()].slice(0, count - levels.length);
+  return cards([...levels, ...others], src).sort(byElo);
 }
 
 const TIERS = ["high", "medium", "low"] as const;
@@ -98,7 +111,6 @@ const TIERS = ["high", "medium", "low"] as const;
 /** Every bot of this table size, in groups by title; `chosen` is listed even if it isn't one
  * of the picks. */
 export function botGroups(src: BotSources, chosen: string): BotGroup[] {
-  const byElo = (a: BotCard, b: BotCard) => (b.elo ?? 0) - (a.elo ?? 0);
   const values = new Map<string, (typeof TIERS)[number]>();
   if (src.size === 2) for (const b of ROSTER) values.set(`rated:${b.key}`, b.tier);
   else {

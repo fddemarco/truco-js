@@ -77,5 +77,5 @@ Each says what it changes, why we expect it to help, and how we'd see it.
 - [ ] P2 Teach a bandit from more than the points: whether the rival paid or refused the falta says at once if faltero works, and a partido has only about 15 manos to learn from.
 - [ ] P2 Keep what a bandit learned about a person from one partido to the next (in their browser), so it starts from the arm that worked last time.
 - [ ] P3 Tune by the worst quarter (`tune --metric` only knows means): veleta-2's prior came from a one-off random search.
-- [ ] P1 Offer the team nets at the table as each format's champion (teamCatalog.ts, teamRoster.json, the dice), with noise levels as the 1 v 1 champion has.
+- [x] P1 (done: `team:champion`, teamChampions.json) Offer the team nets at the table as each format's champion (teamCatalog.ts, teamRoster.json, the dice), with noise levels as the 1 v 1 champion has.
 - [ ] P1 Team rivals that aren't threshold bots in the training pool (planner-solo with few samples, past snapshots of the net): the search bot is the net's hardest rival (notes 0119, 0120).

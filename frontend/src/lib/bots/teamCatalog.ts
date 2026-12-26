@@ -1,6 +1,7 @@
 /**
  * The team bots a table offers, by name only (node-safe: the bot lab imports it to rate them):
- * a core × a fair seña layer, `team:<core>@<layer>`. See teams.ts.
+ * a core × a fair seña layer, `team:<core>@<layer>`, and the champion, `team:champion`, at its
+ * noise levels. See teams.ts.
  */
 export type Label = { es: string; en: string };
 
@@ -13,8 +14,8 @@ export const TEAM_CORES: Option[] = [
     marker: "escudo",
     label: { es: "Sheriff", en: "Sheriff" },
     hint: {
-      es: "Paga para ver y castiga los faroles. El más fuerte.",
-      en: "Pays to see and punishes bluffs. The strongest.",
+      es: "Paga para ver y castiga los faroles. El estilo más fuerte.",
+      en: "Pays to see and punishes bluffs. The strongest style.",
     },
   },
   {
@@ -115,6 +116,27 @@ export const TEAM_LAYERS: Option[] = [
     },
   },
 ];
+
+/**
+ * The champion with partners, a trained net (`bots/teamdeep.ts`), at the 1 v 1 champion's noise
+ * levels: `epsilon` is its chance of playing a random move. The key names no net: the table's
+ * size says which one plays (`teamChampions.ts`), and a game goes on after a promotion.
+ */
+export const TEAM_CHAMPION = {
+  marker: "corona",
+  label: { es: "Campeón", en: "Champion" },
+  levels: [
+    { key: "team:champion", epsilon: 0, label: { es: "experto", en: "expert" } },
+    { key: "team:champion~10", epsilon: 0.1, label: { es: "difícil", en: "hard" } },
+    { key: "team:champion~25", epsilon: 0.25, label: { es: "medio", en: "medium" } },
+    { key: "team:champion~50", epsilon: 0.5, label: { es: "fácil", en: "easy" } },
+  ],
+};
+
+/** The champion's level a `client_bot` name asks for, if it is one. */
+export function championLevel(key: string) {
+  return TEAM_CHAMPION.levels.find((l) => l.key === key);
+}
 
 export const DEFAULT_CORE = "sheriff";
 export const DEFAULT_LAYER = "live";

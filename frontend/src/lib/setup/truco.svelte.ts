@@ -50,14 +50,11 @@ function bots(options: GameOptions): BotMenu {
       const first = choice === champion;
       return {
         title: first ? t(size === 2 ? "setup.champion" : "setup.championTeam") : name,
-        sub: [size > 2 && first ? name : sub, elo && t("play.elo", { elo })]
-          .filter(Boolean)
-          .join(" · "),
+        sub: [sub, elo && t("play.elo", { elo })].filter(Boolean).join(" · "),
       };
     },
-    short: shortlist(src).map((b) =>
-      size === 2 ? b : { ...b, sub: b.value === champion ? t("setup.champion") : undefined },
-    ),
+    // A style shows no seña layer here: only its best one is listed.
+    short: shortlist(src).map((b) => (b.value.includes("@") ? { ...b, sub: undefined } : b)),
     groups: (chosen) => botGroups(src, chosen),
     more: true,
     builds: size > 2,
