@@ -98,20 +98,11 @@ Rules:
   thing on screen is the table, never the scenery. Don't add props, logos, light sources or
   texture to the floor that compete with the cards. Any new scenery (walls, a lamp, a room)
   goes on `.scene.desk` under the void, in the board layer, and must pass the same test.
-- **One exception is a surprise every 10 to 15 points** (both sides' together, truco on a
-  computer, `lib/eggs/`): a carpincho or a tero crosses the floor and goes under the table, a mate
-  is served, or cards fall. It
-  comes when a mano ends, lasts a few seconds on `--pace`, and the floor is empty again. It lies
-  between the floor and the felt (`FloorShow`, in the board layer), so it never covers the game,
-  passes behind the scoreboard and stays above the dock, and it never catches the pointer. It is
-  the same one for everyone at the table, says nothing about the game, and makes no sound. There
-  is none with reduced motion, on a window under 1200×600 or on a phone, which have no floor to
-  spare.
-- **The other exception is the mascots' visits** (every game, on a computer, `lib/mascots/`): Nocturna,
+- **The one exception is the mascots' visits** (every game, on a computer, `lib/mascots/`): Nocturna,
   the black cat, by night, and Pochoclo, the small white dog, by day.
   - One comes 12 to 30 seconds after the table opens, so every game has a visit, and again every
     4 to 7 minutes. Never both at once: when the time of day changes, one leaves and then the
-    other comes. A surprise and a visit wait for each other.
+    other comes.
   - They have the biggest free place at the window's left edge, and the lowest (`laneOf`): never
     the board, a hand, a control or a word. In truco they reach at most a little past the
     scoreboard. With less room they get smaller, and if a control appears where they are, they

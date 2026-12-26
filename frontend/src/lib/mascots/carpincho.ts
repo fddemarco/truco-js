@@ -1,7 +1,6 @@
 /**
  * Tiburcio, the carpincho: a rig like the mascots' (drawing.ts), for the home screen. He stands
- * (`sit`), lies down, and tosses the orange he keeps on his head. His shapes are the carpincho's
- * that walks the floor (lib/eggs/Critter.svelte), whose styles are its own component's.
+ * (`sit`), lies down, and tosses the orange he keeps on his head.
  */
 const FUR = "#b67a43";
 const DARK = "#936034";

@@ -1,8 +1,8 @@
 /**
- * The mascots as SVG rigs, in the style of the floor's animals (lib/eggs/Critter.svelte): flat
- * colour, an ink outline, feet on y = 180 of a 300 x 200 box, facing right. Every pose is in the
- * drawing; `data-pose` and `data-mood` on the svg say what shows (mascots.css). Strings, drawn by
- * Mascot.svelte with `{@html}`: nothing in them comes from outside.
+ * The mascots as SVG rigs: flat colour, an ink outline, feet on y = 180 of a 300 x 200 box, facing
+ * right. Every pose is in the drawing; `data-pose` and `data-mood` on the svg say what
+ * shows (mascots.css). Strings, drawn by Mascot.svelte with `{@html}`: nothing in them comes from
+ * outside.
  */
 import { boxArt } from "./boxes";
 import { CAT_FUR, DOG_FUR, HAT } from "./coats";
