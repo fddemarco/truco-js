@@ -11,10 +11,6 @@ PAPER, LINE, LINE_STRONG = "#33224b", "#46305f", "#5c4080"
 VIOLET, PINK, LIME = "#a67bd0", "#f08fb4", "#b9e36a"
 
 
-# On her glasses.
-ON_HEAD = part("glint", outlined(poly(star(4, 62, 12)), "#fff", 5, INK), hidden=True)
-
-
 def scenery() -> dict[str, str]:
     thin = "".join(f"M{x} -2400V1200" for x in range(-1800, 1801, 60)) + "".join(
         f"M{-SPAN} {y}H{SPAN}" for y in range(-2400, 1201, 60)
@@ -38,4 +34,6 @@ def scenery() -> dict[str, str]:
             for i, ((x, y), (x2, y2)) in enumerate(zip(line, line[1:], strict=False))
         ),
     ]
-    return layers(back, [])
+    # On her glasses.
+    glint = part("glint", outlined(poly(star(4, 62, 12)), "#fff", 5, INK), hidden=True)
+    return layers(back, [glint])

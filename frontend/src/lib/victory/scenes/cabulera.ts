@@ -6,7 +6,7 @@ import { words } from "./cabulera.json";
 export default {
   character: "cabulera",
   words,
-  body: { eyes: "shut", mouth: "laugh", elbows: 22, lean: -10, tilt: 4 },
+  body: { lean: -9, tilt: 4, chest: 10 },
   around: (t, view) => {
     const scale = view.tall ? 0.74 : 0.92;
     return {

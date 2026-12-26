@@ -1,117 +1,37 @@
-"""Tiburón: his puppet, whose portrait is a drawing of parts already, and the
-sea before a red sun."""
+"""Tiburón, and the sea before a red sun."""
 
 # ruff: noqa: E501
 
-import re
 import xml.etree.ElementTree as ET
 
 import tiburon as T
-from cast.kit import C, brush, curve, ellipse, n, shape
+from cast.kit import brush, ellipse, n
 
-from victories import kit
-from victories.kit import CREAM, INK, SPAN, layers, part, sky
-from victories.puppet import bare
-
-
-def outlined(d: str, fill: str, width: float, colour: str = T.INK) -> str:
-    return kit.outlined(d, fill, width, colour)
-
-
-def stroke(d: str, width: float, colour: str = T.INK) -> str:
-    return kit.stroke(d, width, colour)
-
+from victories.figure import Figure
+from victories.kit import CREAM, INK, SPAN, layers, outlined, part, sky
 
 # --- Tiburón ------------------------------------------------------------------------------------
 
 
-def tiburon_body() -> dict[str, str]:
-    """The named parts of his portrait's body."""
-    root = ET.fromstring(f"<svg>{T.body(full=True)}</svg>")  # noqa: S314 (our own drawing)
-    return {
-        el.get("id", ""): ET.tostring(el, encoding="unicode").strip()
-        for el in root.iter()
-        if el.get("id")
-    }
-
-
-def sleeve() -> str:
-    """The rolled shirt sleeve, from the shoulder at 0,0 along x to the elbow at 140."""
-    outline = [(-34, -4), (-24, -28), (2, -39), (34, -39), (66, -42), (94, -47), (112, -42, C),
-               (114, 40, C), (96, 46), (66, 41), (32, 38), (-2, 36), (-26, 22)]  # fmt: skip
-    cuff = [(106, -46, C), (124, -47), (142, -38, C), (146, 0), (141, 37, C), (124, 46), (106, 44, C),
-            (111, 0)]  # fmt: skip
-    return "\n".join(
-        [
-            outlined(curve(outline), T.SHIRT, 4.7),
-            shape([(-24, 20, C), (2, 30), (34, 31), (66, 34), (94, 38), (108, 34, C), (110, 14, C),
-                   (90, 24), (60, 20), (30, 24), (0, 22)], T.SHADE),
-            stroke("M96 -40C86 -30 84 -18 88 -8M100 34C88 28 82 18 84 8M58 -34C52 -26 52 -18 56 -12", 3.2),
-            outlined(curve(cuff), T.TEAL, 4.7),
-            shape([(109, 40, C), (124, 41), (138, 33, C), (141, 12, C), (126, 22), (111, 20, C)], T.TEAL_DARK),
-            ellipse(142, 0, 7, 33, T.INK),
-        ]
+def tiburon() -> tuple[Figure, str]:
+    """His portrait is a drawing of parts already: the same without the arms, the hands and the
+    cards, which leaves his clothes whole, and with his grin."""
+    grin = T.SENAS["04"]["mouth"]
+    # The toothpick hangs from the corner of the mouth, which the grin pulls up.
+    pick = f'<g transform="translate(32 -8) rotate(-8 312 330)">{T.REST["toothpick"]}</g>'
+    brow = f'<g transform="translate(0 -17)">{T.REST["brow-right"]}</g>'
+    face = {**T.REST, "mouth": grin, "toothpick": pick, "brow-right": brow}
+    markup = T.svg(full=True).replace(T.face(), "\n".join(part for part in face.values() if part))
+    whole = ET.fromstring(markup)  # noqa: S314 (our own drawing)
+    for parent in list(whole.iter()):
+        for el in list(parent):
+            if el.get("id") in ("arms", "hands", "cards"):
+                parent.remove(el)
+    ET.register_namespace("", "http://www.w3.org/2000/svg")
+    f = Figure(
+        "tiburon", chin=(272, 409), face=(264, 266, 160), neck=60, edge=632, size=1.37
     )  # fmt: skip
-
-
-def named(markup: str) -> str:
-    """The avatar's drawing with ids of its own, away from any other's in the page."""
-    for name in ("hair-shape", "strand-shape", "face-shape"):
-        markup = markup.replace(f'id="{name}"', f'id="tib-{name}"').replace(
-            f"#{name})", f"#tib-{name})"
-        )
-    markup = re.sub(r' id="iris-(left|right)"', r' data-part="iris-\1"', markup)
-    return re.sub(r' id="(?!tib-)[^"]*"', "", markup)
-
-
-def puppet() -> str:
-    body = tiburon_body()
-    yoke = "M224 437.5L160 460.6Q140 468 134 486L142 540L272 560L403 540L411 486Q405 468 384.5 460.6L320.5 437.5Z"
-    front = "M228 470H318L309 516L272 620L236 516Z"
-    collar_shade = shape(
-        [(250, 468, C), (233, 482.5, C), (234.5, 486, C), (249, 477, C), (259, 489, C)], T.SHADE
-    ) + shape(
-        [(295, 468, C), (311.5, 482.5, C), (310.5, 487, C), (296, 477, C), (286, 489, C)], T.SHADE
-    )
-    eyes = [
-        part("eyes-open", part("eye-left", T.REST["eye-left"]), part("eye-right", T.REST["eye-right"])),
-        part("eyes-wink", T.SENAS["02"]["eye-left"], T.REST["eye-right"], hidden=True),
-    ]  # fmt: skip
-    mouths = [
-        part("mouth-rest", T.REST["mouth"]),
-        part("mouth-grin", T.SENAS["04"]["mouth"], hidden=True),
-    ]
-    face = part(
-        "face",
-        T.REST["blush-left"],
-        T.REST["blush-right"],
-        *eyes,
-        part("brow-left", T.REST["brow-left"]),
-        part("brow-right", T.REST["brow-right"]),
-        *mouths,
-        part("toothpick", T.REST["toothpick"]),
-    )
-    head = part(
-        "head",
-        T.head(),
-        '<clipPath id="face-shape"><ellipse cx="264.2" cy="265.7" rx="152.7" ry="139.3"/></clipPath>',
-        f'<g clip-path="url(#face-shape)">{shape(T.STRAND_SHADOW, T.SHADE)}{shape(T.STRAND_SHADOW_LOW, T.SHADE)}</g>',
-        face,
-        T.hair(),
-        part("strand", T.strand()),
-    )
-    parts = [
-        outlined(yoke, T.SHIRT, 4.7),
-        *bare(sleeve(), T.INK),
-        f'<path fill="{T.SHIRT}" d="{front}"/>{collar_shade}',
-        body["tie-tail"],
-        body["vest"],
-        body["neck"],
-        part("tie", body["tie"]),
-        body["collar"],
-        head,
-    ]
-    return named("\n".join(parts))
+    return f, "".join(ET.tostring(el, encoding="unicode") for el in whole)
 
 
 # --- The sea and a red sun -----------------------------------------------------------------------

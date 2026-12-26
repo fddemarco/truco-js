@@ -37,13 +37,16 @@ def mill() -> str:
 
 
 def scenery() -> dict[str, str]:
+    def lawn(x: float) -> float:  # only at his feet, not over his chest
+        return 60 + (x * 7) % 30 if abs(x) < 280 else (x * 7) % 60
+
     grass = "".join(
         brush(
-            [(x, 804 + (x * 7) % 60), (x + 6, 786 + (x * 7) % 60), (x + 16, 772 + (x * 7) % 60)],
+            [(x, 804 + lawn(x)), (x + 6, 786 + lawn(x)), (x + 16, 772 + lawn(x))],
             [6, 4, 0.8],
         )
         + brush(
-            [(x + 6, 804 + (x * 7) % 60), (x + 4, 784 + (x * 7) % 60), (x - 4, 774 + (x * 7) % 60)],
+            [(x + 6, 804 + lawn(x)), (x + 4, 784 + lawn(x)), (x - 4, 774 + lawn(x))],
             [5, 4, 0.8],
         )
         for x in range(-SPAN, SPAN, 74)

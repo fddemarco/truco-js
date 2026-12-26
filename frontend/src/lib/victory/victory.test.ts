@@ -1,8 +1,10 @@
+import { readFileSync } from "node:fs";
 import { cleanup, fireEvent, render, screen } from "@testing-library/svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CHARACTERS } from "$lib/avatar/avatar";
 import type { TableView } from "$lib/table/types";
-import { AVATAR, BEATS } from "./build";
+import { AVATAR, BEATS, taken } from "./build";
+import { bend, figureOf, pose } from "./figure";
 import { finaleOf } from "./mvp";
 import { back, soft, track } from "./rig";
 import { SCENES } from "./scenes";
@@ -30,22 +32,60 @@ describe.each(SCENES)("$character", (scene) => {
       }
     }
   }); // prettier-ignore
-  it("keeps one expression, comes into its pose in one smooth movement and holds it", () => {
+  const drawing = readFileSync(`static/victory/${scene.character}.svg`, "utf8");
+  const avatar = drawing.match(/<g data-layer="character"[^]*?(?=<g data-layer="front">)/)![0];
+  const layer = () => {
+    const svg = new DOMParser().parseFromString(`<svg>${avatar}</svg>`, "text/html");
+    return svg.querySelector("[data-layer]")!;
+  };
+
+  it("is one drawing made only of paths that can be bent, without a part to come apart", () => {
+    expect(avatar).not.toMatch(/data-part|<(circle|ellipse|rect|line|use|image)\b/);
+    expect(avatar.match(/transform=/g)).toHaveLength(1); // to its scale, all of it
+    const commands = [...avatar.matchAll(/ d="([^"]*)"/g)].flatMap(([, d]) => d.match(/[a-z]/gi)!);
+    expect([...new Set(commands)].sort()).toEqual(["C", "L", "M", "Z"].filter((c) => commands.includes(c))); // prettier-ignore
+  });
+  it("bends without folding or tearing", () => {
+    const { head, lines } = figureOf(layer(), scene.body)!;
+    const at = bend(scene.body, head);
+    for (const run of lines.map((l) => l.from)) {
+      for (let k = 0; k < run.length; k += 2) {
+        // What is next to each other stays next to each other, in the same order.
+        const [x, y] = [run[k] / 10, run[k + 1] / 10];
+        const [here, right, under] = [at(x, y), at(x + 1, y), at(x, y + 1)];
+        const [a, b] = [right.x - here.x, right.y - here.y];
+        const [c, d] = [under.x - here.x, under.y - here.y];
+        const area = a * d - b * c;
+        if (area < 0.5 || Math.hypot(a, b) > 1.5 || Math.hypot(c, d) > 1.5) {
+          expect.fail(`${x} ${y}: area ${area}, ${Math.hypot(a, b)}, ${Math.hypot(c, d)}`);
+        }
+      }
+    }
+  });
+  it("is bent into its pose, and back to the very same drawing", () => {
+    const el = layer();
+    const figure = figureOf(el, scene.body)!;
+    const all = () => [...el.querySelectorAll("path")].map((p) => p.getAttribute("d")!);
+    const straight = all().map((d) => d.match(/-?[\d.]+/g)!.map(Number));
+    pose(figure, 1);
+    expect(all().join("")).not.toContain("NaN");
+    expect(all().map((d) => d.match(/-?[\d.]+/g)!.map(Number))).not.toEqual(straight);
+    pose(figure, 0);
+    expect(all().map((d) => d.match(/-?[\d.]+/g)!.map(Number))).toEqual(straight);
+  });
+  it("comes into its pose in one smooth movement and holds it", () => {
     const view = viewOf(1280, 720);
-    const own = (t: number, parts: RegExp) =>
-      Object.entries(poseOf(scene, t, view)).filter(([part]) => parts.test(part));
-    expect(own(BUILT, /^(eyes|mouth|brow)/)).toEqual(own(0, /^(eyes|mouth|brow)/));
-    const body = /^(head|face)$/;
-    expect(own(BEATS[AVATAR], body)).toEqual(own(0, body));
-    expect(own(BUILT, body)).not.toEqual(own(0, body));
-    expect(own(MS / 1000, body)).toEqual(own(BUILT, body));
+    expect([taken(0), taken(BEATS[AVATAR]), taken(BUILT), taken(MS / 1000)]).toEqual([0, 0, 1, 1]);
     // It only goes up, and never far from one frame to the next.
     let before = poseOf(scene, BEATS[AVATAR], view).character.y!;
+    let was = 0;
     for (let t = BEATS[AVATAR]; t < BUILT; t += 1 / 60) {
       const y = poseOf(scene, t, view).character.y!;
       expect(y).toBeLessThanOrEqual(before);
       expect(before - y).toBeLessThan(22);
-      before = y;
+      expect(taken(t) - was).toBeGreaterThanOrEqual(0);
+      expect(taken(t) - was).toBeLessThan(0.03);
+      [before, was] = [y, taken(t)];
     }
   });
 });

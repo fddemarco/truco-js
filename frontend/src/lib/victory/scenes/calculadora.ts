@@ -7,15 +7,7 @@ import { words } from "./calculadora.json";
 export default {
   character: "calculadora",
   words,
-  body: {
-    mouth: "grin",
-    brow: 15,
-    elbows: 14,
-    lean: -6,
-    tilt: 2,
-    nod: -6,
-    look: { x: 6, y: -4 },
-  },
+  body: { lean: -6, tilt: 2, nod: -7, look: { x: 8, y: -5 }, chest: 6 },
   around: (t) => {
     const poses: Pose = { paper: { x: -t * 40, y: t * 22 + glide(t, 0, 1100) } };
     // The bars, one after another, and then the line that goes over them.

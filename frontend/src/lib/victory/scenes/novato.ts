@@ -7,16 +7,7 @@ import { words } from "./novato.json";
 export default {
   character: "novato",
   words,
-  body: {
-    eyes: "wide",
-    mouth: "gape",
-    brows: 15,
-    elbows: 3,
-    lean: -4,
-    nod: 15,
-    look: { x: 9, y: 0 },
-    lift: 16,
-  },
+  body: { lean: -4, nod: 14, look: { x: 12, y: 0 }, chest: 8 },
   around: (t, view) => {
     // The light looks for somebody: here, there, and it stops where he will be.
     const side = view.tall ? 190 : 420;

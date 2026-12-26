@@ -7,7 +7,7 @@ import { words } from "./voltio.json";
 export default {
   character: "voltio",
   words,
-  body: { eyes: "wink", mouth: "grin", brow: 12, elbows: 24, lean: 8, tilt: -4, nod: -9 },
+  body: { lean: 8, tilt: -4, nod: -10, chest: 8 },
   around: (t) => {
     const poses: Pose = {
       ground: { y: rise(t, 0, 480) },

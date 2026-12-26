@@ -7,7 +7,7 @@ import { words } from "./sombra.json";
 export default {
   character: "sombra",
   words,
-  body: { elbows: 10, lean: -3, nod: 12, look: { x: 0, y: 7 } },
+  body: { lean: -3, nod: 13, look: { x: 0, y: 9 }, chest: 5 },
   around: (t, view) => {
     // The room goes dark, and somebody turns on a lamp.
     const lit = t >= BEATS[AVATAR];

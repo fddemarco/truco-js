@@ -1,4 +1,5 @@
 /** A scene's drawing (tools/art/victory.py) and how its poses reach it. */
+import { figureOf, pose as bent, type Body, type Figure } from "./figure";
 import { transform, type Pose } from "./rig";
 
 const fetched = new Map<string, Promise<string | null>>();
@@ -55,4 +56,16 @@ export function paint(svg: SVGSVGElement, pose: Pose): void {
       }
     }
   }
+}
+
+const figures = new WeakMap<Element, Figure | null>();
+
+/** Bend the avatar into so much of its pose. */
+export function shape(svg: SVGSVGElement, body: Body, taken: number): void {
+  let figure = figures.get(svg);
+  if (figure === undefined) {
+    const layer = svg.querySelector('[data-part="character"]');
+    figures.set(svg, (figure = layer && figureOf(layer, body)));
+  }
+  if (figure) bent(figure, taken);
 }

@@ -6,15 +6,7 @@ import { words } from "./cazadora.json";
 export default {
   character: "cazadora",
   words,
-  body: {
-    eyes: "wink",
-    mouth: "grin",
-    brow: 11,
-    elbows: 20,
-    lean: 8,
-    tilt: -5,
-    look: { x: 5, y: 0 },
-  },
+  body: { lean: 7, tilt: -4, look: { x: 6, y: 0 }, chest: 8 },
   around: (t, view) => {
     const planet = view.tall ? { x: 40, y: 150, scale: 0.72 } : { x: -250, y: 330, scale: 1 };
     return {

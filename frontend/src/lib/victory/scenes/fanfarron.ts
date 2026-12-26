@@ -7,7 +7,7 @@ import { words } from "./fanfarron.json";
 export default {
   character: "fanfarron",
   words,
-  body: { mouth: "laugh", brows: 9, elbows: 30, lean: -8, tilt: 3, nod: -6, lift: 8 },
+  body: { lean: -8, tilt: 3, nod: -7, chest: 16 },
   around: (t, view) => {
     const poses: Pose = {
       floor: { y: rise(t, 0, 200) },

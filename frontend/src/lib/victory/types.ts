@@ -1,8 +1,8 @@
 /** What every victory scene is. */
 import type { Character } from "$lib/avatar/avatar";
 import beat from "./beat.json";
-import { puppet, stand, type Body } from "./puppet";
 import { AVATAR, come, from, taken } from "./build";
+import { stand, type Body } from "./figure";
 import type { Pose } from "./rig";
 
 /**
@@ -23,7 +23,7 @@ export interface Word {
   says: string;
 }
 
-/** One avatar's scene: one expression and one pose, with something that moves around. */
+/** One avatar's scene: one pose, with something that moves around. Its expression is drawn. */
 export interface Scene {
   character: Character;
   words: Word[];
@@ -40,21 +40,20 @@ export const BUILT = 3.6;
 /** From this far below nothing of the avatar is seen, not even a hat. */
 const FAR = 960;
 
-/** The scene at a second: what is around comes part by part, then the avatar, which takes its pose
- *  as it comes. */
+/** Where everything is at a second: what is around comes part by part, and then the avatar, which
+ *  is bent into its pose as it comes (`taken`, in build.ts). */
 export function poseOf(scene: Scene, t: number, view: View): Pose {
   const { tilt = 0, lift = 0 } = scene.body;
   const now = taken(t);
   const down = FAR * (1 - come(t)) - lift * now;
   return {
-    ...puppet(scene.body, now),
     ...scene.around(t, view),
     character: { ...stand({ down, size: 1 + 0.01 * t, turn: tilt * now }), ...from(t, AVATAR) },
   };
 }
 
 /** A window at least this wide, in units, always shows the whole avatar. */
-const ROOM = 710;
+const ROOM = 760;
 export function viewOf(width: number, height: number): View {
   const high = Math.max(900, (ROOM * height) / Math.max(1, width));
   return { wide: (high * width) / Math.max(1, height), top: 900 - high, tall: height > width };

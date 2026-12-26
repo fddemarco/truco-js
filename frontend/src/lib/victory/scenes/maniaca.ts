@@ -7,7 +7,7 @@ import { words } from "./maniaca.json";
 export default {
   character: "maniaca",
   words,
-  body: { mouth: "laugh", brows: 12, elbows: 26, lean: 9, tilt: -4 },
+  body: { lean: 9, tilt: -4, chest: 9 },
   around: (t, view) => {
     const poses: Pose = { dots: { x: -((t * 26) % 58), y: glide(t, 0, 1000) } };
     ["far", "mid", "near"].forEach((name, i) => {

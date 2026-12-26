@@ -4,7 +4,8 @@
   import Icon from "$lib/components/Icon.svelte";
   import { t } from "$lib/i18n.svelte";
   import { track } from "./rig";
-  import { paint, stage } from "./stage";
+  import { taken } from "./build";
+  import { paint, shape, stage } from "./stage";
   import { BUILT, LINE, MS, poseOf, viewOf, type Scene, type Word } from "./types";
 
   // The winning screen of a fighting game: the MVP's avatar takes the whole window for a few
@@ -46,6 +47,7 @@
   $effect(() => {
     if (!svg || !ready) return;
     paint(svg, poseOf(scene, shown, view));
+    shape(svg, scene.body, taken(shown));
   });
 
   // The clock starts when the drawings are here and the sound can play (or won't).
