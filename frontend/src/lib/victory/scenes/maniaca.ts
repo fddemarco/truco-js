@@ -1,5 +1,6 @@
 /** Maníaca: a comic's explosion, and her lit bomb: look what I've got. */
-import { back, track, type Pose } from "../rig";
+import { BEATS, FINISH, glide, pop } from "../build";
+import type { Pose } from "../rig";
 import type { Scene } from "../types";
 import { words } from "./maniaca.json";
 
@@ -14,12 +15,16 @@ export default {
     brows: 12,
   },
   around: (t, view) => {
-    const poses: Pose = { dots: { x: -((t * 26) % 58) } };
+    const poses: Pose = { dots: { x: -((t * 26) % 58), y: glide(t, 0, 1000) } };
     ["far", "mid", "near"].forEach((name, i) => {
-      const scale = track(t, [[0, 0.2], [0.24 + 0.05 * i, 1, back]]) * (view.tall ? 0.8 : 1); // prettier-ignore
-      poses[`burst-${name}`] = { y: 420, turn: (i % 2 ? -1 : 1) * t * (7 + 3 * i), scale };
+      const scale = pop(t, i + 1) * (view.tall ? 0.8 : 1);
+      poses[`burst-${name}`] = { y: 420, turn: (i % 2 ? -1 : 1) * t * (4 + 2 * i), scale };
     });
+    // She lights it when everything else is there.
+    const lit = t >= BEATS[FINISH];
     const spark = Math.floor(t * 18) % 2;
-    return { ...poses, "spark-0": { show: spark === 0 }, "spark-1": { show: spark === 1 } };
+    poses["spark-0"] = { show: lit && spark === 0 };
+    poses["spark-1"] = { show: lit && spark === 1 };
+    return poses;
   },
 } satisfies Scene;

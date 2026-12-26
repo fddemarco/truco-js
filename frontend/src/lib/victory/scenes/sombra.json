@@ -1,8 +1,8 @@
 {
   "words": [
     {
-      "id": "ahem",
-      "says": "Ahem."
+      "id": "cough",
+      "says": "..."
     },
     {
       "id": "boo",
@@ -11,6 +11,10 @@
     {
       "id": "hm",
       "says": "Hm."
+    },
+    {
+      "id": "shh",
+      "says": "Shh."
     }
   ]
 }

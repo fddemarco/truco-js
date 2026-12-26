@@ -2,7 +2,8 @@
 import type { Character } from "$lib/avatar/avatar";
 import beat from "./beat.json";
 import { puppet, stand, type Body } from "./puppet";
-import { back, track, type Pose } from "./rig";
+import { AVATAR, from, rise } from "./build";
+import type { Pose } from "./rig";
 
 /**
  * The window in the scene's units: x goes from -wide/2 to wide/2, and y from `top` (0 or less, on
@@ -33,14 +34,15 @@ export interface Scene {
 
 /** How long any scene is (ms), and when its word is said (s). */
 export const { ms: MS, line: LINE } = beat;
+/** A second at which everything is in its place. */
+export const BUILT = 3.4;
 
-/** The scene at a second: the avatar comes up as one piece, and then only the camera moves. */
+/** The scene at a second: what is around comes part by part, and then the avatar, as one piece. */
 export function poseOf(scene: Scene, t: number, view: View): Pose {
-  const down = track(t, [[0.06, 720], [0.34, 0, back]]); // prettier-ignore
   return {
     ...puppet(scene.body),
     ...scene.around(t, view),
-    character: stand({ down, size: 1 + 0.02 * t }),
+    character: { ...stand({ down: rise(t, AVATAR, 720), size: 1 + 0.01 * t }), ...from(t, AVATAR) },
   };
 }
 

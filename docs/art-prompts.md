@@ -306,3 +306,269 @@ The words that land on the table after a great play (`.claude/rules/cheers.md`) 
 - **`fireball`**: > The "i" is a wooden match whose head is a round ball of fire, blown to the upper right, with a trail of flat ink flames.
 - **`exhaust`**: > The "x" is two crossed wooden matches with burning heads, and a few spark lines around them.
 - **`inferno`**: > The capital "I" is one huge wooden match with a roaring flame, spark lines and one curl of smoke. Every other letter is made of fire: flat ink flames in red, orange, yellow and cream.
+
+## Part 7: The voices of the MVP's victory scenes
+
+Each avatar says one of its words at the end of its victory scene (`.claude/rules/victory.md`), always in English. The voices are made outside, with any voice model that takes a description of the voice, and imported.
+
+1. **Make the voice** from its description below. Keep the same voice for all the words of an avatar.
+2. **Record one take per avatar** with its words in this order and a pause of about a second between them. How each one is said is for the models that take directions; don't put it in the text that is read. A word that doesn't come out well can be a take of its own.
+3. **Export** as WAV, or the best MP3 there is: no music, no echo, no effects. A word has to last less than 1.6 s.
+4. **Name the files** `<id>.wav` (the whole take) or `<id>-<word>.wav` (one word, which wins over the take), and put them all in one folder.
+5. **Import them:** `uv run tools/victory/sounds.py voices <folder>`. It cuts the words, sets them as loud as each other, and changes nothing else. Then write the model and its licence in `frontend/static/audio/LICENSES.md`.
+
+### Tiburón (`tiburon`)
+
+Voice:
+
+```text
+A man in his late thirties with a deep, smooth, velvety voice. A card shark: calm, dangerous and amused, always half smiling. He speaks slowly and quietly, very close to the microphone, and savours every word as if it were a bite. Dry studio sound, no music, no echo.
+```
+
+Words:
+
+```text
+Delicious.
+
+Still hungry.
+
+Fresh meat.
+
+Tasty.
+```
+
+- `tiburon-delicious`: slow and satisfied, as after a good meal.
+- `tiburon-still-hungry`: low, a threat with a smile.
+- `tiburon-fresh-meat`: amused: he has just seen the next victim.
+- `tiburon-tasty`: short, almost to himself.
+
+### Maníaca (`maniaca`)
+
+Voice:
+
+```text
+A woman in her twenties with a bright, raspy, explosive voice. A cartoon bomb-lover: hyperactive, gleeful and out of control, always about to burst out laughing. Loud and fast, big jumps in pitch, a grin that you can hear. Dry studio sound, no music, no echo.
+```
+
+Words:
+
+```text
+Boom!
+
+Sorry!
+
+Wah-BAM!
+
+Again!
+```
+
+- `maniaca-boom`: a shout of joy, the "oo" long.
+- `maniaca-sorry`: singing it, not sorry at all.
+- `maniaca-wabam`: the second half is a blow.
+- `maniaca-again`: begging for it, like a child on a ride.
+
+### Roca (`roca`)
+
+Voice:
+
+```text
+A man in his seventies with a deep, gravelly, weathered voice. An old countryman who has seen it all: patient, dry and unimpressed. Very slow, flat and quiet, with a tired breath and no effort at all. Dry studio sound, no music, no echo.
+```
+
+Words:
+
+```text
+Patience.
+
+These kids...
+
+Finished?
+
+Experience.
+```
+
+- `roca-patience`: a piece of advice, each syllable in its time.
+- `roca-these-kids`: a sigh, shaking his head.
+- `roca-finished`: flat, he was already waiting.
+- `roca-experience`: the whole explanation.
+
+### Novato (`novato`)
+
+Voice:
+
+```text
+A shy young man of about twenty with a light, high, slightly cracking voice. A beginner who has won by accident: nervous, breathless and unable to believe it. His voice trembles and goes up at the end. Dry studio sound, no music, no echo.
+```
+
+Words:
+
+```text
+No way!
+
+Mom!
+
+Wow...
+
+Mommy?
+
+Me?
+```
+
+- `novato-no-way`: a gasp, the voice cracks.
+- `novato-mom`: calling her from another room, thrilled.
+- `novato-wow`: whispered, with all the air.
+- `novato-mommy`: small and scared.
+- `novato-me`: a squeak, looking behind him.
+
+### Calculadora (`calculadora`)
+
+Voice:
+
+```text
+A woman in her late twenties with a cool, precise, slightly nasal voice. A brilliant statistician: dry, superior and a little bored, because she already knew the result. Perfect diction, even rhythm, almost no emotion, a hint of a smirk. Dry studio sound, no music, no echo.
+```
+
+Words:
+
+```text
+As always.
+
+Obviously.
+
+So trivial.
+
+Calculated.
+```
+
+- `calculadora-as-always`: a fact.
+- `calculadora-obviously`: bored, slightly stretched.
+- `calculadora-so-trivial`: a small sigh first.
+- `calculadora-calculated`: crisp, each syllable apart.
+
+### Fanfarrón (`fanfarron`)
+
+Voice:
+
+```text
+A man in his forties with a big, warm, booming baritone. A vain old-school showman: theatrical and in love with himself, as if he spoke to the last row of a theatre. Rolling, generous, exaggerated, with long vowels and a flourish at the end. Dry studio sound, no music, no echo.
+```
+
+Words:
+
+```text
+Why always me?
+
+Too easy.
+
+Magnificent!
+
+You're welcome.
+```
+
+- `fanfarron-why-always-me`: false modesty, delighted.
+- `fanfarron-too-easy`: with a chuckle in it.
+- `fanfarron-magnificent`: huge, about himself.
+- `fanfarron-youre-welcome`: a bow to his public.
+
+### Cabulera (`cabulera`)
+
+Voice:
+
+```text
+A woman in her early twenties with a sweet, bubbly, musical voice. A superstitious girl who trusts her lucky charms: warm, playful and full of wonder, like someone who shares a secret. She smiles as she speaks. Dry studio sound, no music, no echo.
+```
+
+Words:
+
+```text
+Lucky!
+
+Destiny.
+
+Knock on wood!
+
+It was written.
+```
+
+- `cabulera-lucky`: a little jump of joy.
+- `cabulera-destiny`: mysterious, half whispered.
+- `cabulera-knock-on-wood`: quick and playful.
+- `cabulera-it-was-written`: a fortune teller, slow.
+
+### Sombra (`sombra`)
+
+Voice:
+
+```text
+A man in his forties with a very low, hoarse, whispery voice. A detective of an old black-and-white film: silent, cold and unreadable, hardly moving his lips. Almost a whisper, close to the microphone, no emotion. Dry studio sound, no music, no echo.
+```
+
+Words:
+
+```text
+*coughs*
+
+Boo.
+
+Hm.
+
+Shhh.
+```
+
+- `sombra-cough`: no word: one short, dry cough with the mouth closed.
+- `sombra-boo`: deadpan, not trying to scare anybody.
+- `sombra-hm`: a low grunt, mouth closed.
+- `sombra-shh`: one second, soft.
+
+### Cazadora (`cazadora`)
+
+Voice:
+
+```text
+A woman in her late thirties with a low, husky, confident voice. A bounty hunter of the space frontier: cool, tough and sly, with a slight western drawl. Relaxed and unhurried, a wink in every word. Dry studio sound, no music, no echo.
+```
+
+Words:
+
+```text
+Exterminated.
+
+Mission accomplished.
+
+Gotcha.
+
+Bounty collected.
+```
+
+- `cazadora-exterminated`: reporting it, blowing the smoke off the gun.
+- `cazadora-mission-accomplished`: cool, to the radio.
+- `cazadora-gotcha`: with a half smile.
+- `cazadora-bounty-collected`: satisfied, counting the money.
+
+### Voltio (`voltio`)
+
+Voice:
+
+```text
+A young man of about twenty with a quick, bright, cheeky voice. A cocky online gamer in the middle of a stream: electric, teasing and full of himself. Fast and punchy, clipped endings, a smirk that you can hear. Dry studio sound, no music, no echo.
+```
+
+Words:
+
+```text
+Gee gee.
+
+Easy.
+
+Noobs.
+
+Noobies.
+
+Lag?
+```
+
+- `voltio-gg`: quick, one after the other (GG).
+- `voltio-ez`: drawn out, smug: "eeeasy" (EZ).
+- `voltio-noobs`: a scoff.
+- `voltio-noobies`: mocking, as to a baby.
+- `voltio-lag`: fake concern, going up.

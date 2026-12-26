@@ -30,13 +30,16 @@ def scenery() -> dict[str, str]:
             "rain",
             stroke(
                 "".join(
-                    f"M{-320 + (i * 83) % 660} {-60 + (i * 137) % 620}l-10 46" for i in range(34)
+                    f"M{-320 + (i * 83) % 660} {-60 + (i * 137) % 530}l-10 46" for i in range(34)
                 ),
                 5,
                 "#b9c6d2",
             ),
         ),
-        *(outlined(f"M-350 {y}H350V{y + 27}H-350Z", BLIND, 5, INK) for y in range(-70, 590, 52)),
+        *(
+            part(f"slat-{i}", outlined(f"M-350 {y}H350V{y + 27}H-350Z", BLIND, 5, INK), hidden=True)
+            for i, y in enumerate(range(-70, 590, 52))
+        ),
         stroke("M-190 -70V590M190 -70V590", 7, INK),
     ]
     back = [
@@ -52,4 +55,4 @@ def scenery() -> dict[str, str]:
         f'<path fill="{INK}" fill-rule="evenodd" d="M{-far} {-far}H{far}V{far}H{-far}ZM560 0A560 560 0 1 0 -560 0A560 560 0 1 0 560 0Z"/>',
         f'<path fill="{INK}" opacity="0.45" fill-rule="evenodd" d="M560 0A560 560 0 1 0 -560 0A560 560 0 1 0 560 0ZM400 0A400 400 0 1 0 -400 0A400 400 0 1 0 400 0Z"/>',
     )
-    return layers(back, [light])
+    return layers(back, [light, part("dark", sky(INK), hidden=True)])

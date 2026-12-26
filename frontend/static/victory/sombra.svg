@@ -5,21 +5,47 @@
 <g data-part="window">
 <rect x="-330" y="-60" width="660" height="640" rx="0" fill="#6f7d8b" stroke="#0c0d10" stroke-width="12"/>
 <g data-part="rain">
-<path fill="none" stroke="#b9c6d2" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" d="M-320 -60l-10 46M-237 77l-10 46M-154 214l-10 46M-71 351l-10 46M12 488l-10 46M95 5l-10 46M178 142l-10 46M261 279l-10 46M-316 416l-10 46M-233 553l-10 46M-150 70l-10 46M-67 207l-10 46M16 344l-10 46M99 481l-10 46M182 -2l-10 46M265 135l-10 46M-312 272l-10 46M-229 409l-10 46M-146 546l-10 46M-63 63l-10 46M20 200l-10 46M103 337l-10 46M186 474l-10 46M269 -9l-10 46M-308 128l-10 46M-225 265l-10 46M-142 402l-10 46M-59 539l-10 46M24 56l-10 46M107 193l-10 46M190 330l-10 46M273 467l-10 46M-304 -16l-10 46M-221 121l-10 46"/>
+<path fill="none" stroke="#b9c6d2" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" d="M-320 -60l-10 46M-237 77l-10 46M-154 214l-10 46M-71 351l-10 46M12 -42l-10 46M95 95l-10 46M178 232l-10 46M261 369l-10 46M-316 -24l-10 46M-233 113l-10 46M-150 250l-10 46M-67 387l-10 46M16 -6l-10 46M99 131l-10 46M182 268l-10 46M265 405l-10 46M-312 12l-10 46M-229 149l-10 46M-146 286l-10 46M-63 423l-10 46M20 30l-10 46M103 167l-10 46M186 304l-10 46M269 441l-10 46M-308 48l-10 46M-225 185l-10 46M-142 322l-10 46M-59 459l-10 46M24 66l-10 46M107 203l-10 46M190 340l-10 46M273 -53l-10 46M-304 84l-10 46M-221 221l-10 46"/>
 </g>
+<g data-part="slat-0" visibility="hidden">
 <path fill="#23272d" stroke="#0c0d10" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" d="M-350 -70H350V-43H-350Z"/>
+</g>
+<g data-part="slat-1" visibility="hidden">
 <path fill="#23272d" stroke="#0c0d10" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" d="M-350 -18H350V9H-350Z"/>
+</g>
+<g data-part="slat-2" visibility="hidden">
 <path fill="#23272d" stroke="#0c0d10" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" d="M-350 34H350V61H-350Z"/>
+</g>
+<g data-part="slat-3" visibility="hidden">
 <path fill="#23272d" stroke="#0c0d10" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" d="M-350 86H350V113H-350Z"/>
+</g>
+<g data-part="slat-4" visibility="hidden">
 <path fill="#23272d" stroke="#0c0d10" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" d="M-350 138H350V165H-350Z"/>
+</g>
+<g data-part="slat-5" visibility="hidden">
 <path fill="#23272d" stroke="#0c0d10" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" d="M-350 190H350V217H-350Z"/>
+</g>
+<g data-part="slat-6" visibility="hidden">
 <path fill="#23272d" stroke="#0c0d10" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" d="M-350 242H350V269H-350Z"/>
+</g>
+<g data-part="slat-7" visibility="hidden">
 <path fill="#23272d" stroke="#0c0d10" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" d="M-350 294H350V321H-350Z"/>
+</g>
+<g data-part="slat-8" visibility="hidden">
 <path fill="#23272d" stroke="#0c0d10" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" d="M-350 346H350V373H-350Z"/>
+</g>
+<g data-part="slat-9" visibility="hidden">
 <path fill="#23272d" stroke="#0c0d10" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" d="M-350 398H350V425H-350Z"/>
+</g>
+<g data-part="slat-10" visibility="hidden">
 <path fill="#23272d" stroke="#0c0d10" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" d="M-350 450H350V477H-350Z"/>
+</g>
+<g data-part="slat-11" visibility="hidden">
 <path fill="#23272d" stroke="#0c0d10" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" d="M-350 502H350V529H-350Z"/>
+</g>
+<g data-part="slat-12" visibility="hidden">
 <path fill="#23272d" stroke="#0c0d10" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" d="M-350 554H350V581H-350Z"/>
+</g>
 <path fill="none" stroke="#0c0d10" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" d="M-190 -70V590M190 -70V590"/>
 </g>
 <path fill="#2a2320" stroke="#0c0d10" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" d="M-1800 690H1800V2000H-1800Z"/>
@@ -275,6 +301,9 @@
 <g data-part="light">
 <path fill="#0c0d10" fill-rule="evenodd" d="M-60000 -60000H60000V60000H-60000ZM560 0A560 560 0 1 0 -560 0A560 560 0 1 0 560 0Z"/>
 <path fill="#0c0d10" opacity="0.45" fill-rule="evenodd" d="M560 0A560 560 0 1 0 -560 0A560 560 0 1 0 560 0ZM400 0A400 400 0 1 0 -400 0A400 400 0 1 0 400 0Z"/>
+</g>
+<g data-part="dark" visibility="hidden">
+<rect x="-1800" y="-3000" width="3600" height="5000" fill="#0c0d10"/>
 </g>
 </g>
 </svg>

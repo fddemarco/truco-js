@@ -83,4 +83,4 @@ def scenery() -> dict[str, str]:
             stroke(f"M{-SPAN} 900H{SPAN}", 6, INK),
         ]
     )
-    return layers(back, [ship])
+    return layers(back, [part("ship", ship)])

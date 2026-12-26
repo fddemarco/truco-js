@@ -3,7 +3,7 @@
   import { t } from "$lib/i18n.svelte";
   import { CHARACTERS, CHARACTER_NAMES } from "$lib/avatar/avatar";
   import { sceneOf } from "$lib/victory/scenes";
-  import { MS, type Scene, type Word } from "$lib/victory/types";
+  import { BUILT, MS, type Scene, type Word } from "$lib/victory/types";
   import Victory from "$lib/victory/Victory.svelte";
 
   // The MVP's victory scenes, to see them without winning a game: whole, with each of the words,
@@ -24,7 +24,7 @@
           >{word.says}</button
         >
       {/each}
-      <button class="btn" onclick={() => (still = { scene, at: 1 })}
+      <button class="btn" onclick={() => (still = { scene, at: BUILT })}
         >{t("lab.victorias.still")}</button
       >
     </li>

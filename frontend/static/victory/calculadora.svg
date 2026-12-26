@@ -36,9 +36,365 @@
 </g><g data-part="bar-14">
 <rect x="1150" y="0" width="104" height="1200" rx="6" fill="#a67bd0" stroke="#0d0913" stroke-width="7"/>
 </g>
-<g data-part="curve">
-<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M-1800 760C-1770 760 -1740 760 -1710 759.9C-1680 759.9 -1650 759.9 -1620 759.9C-1590 759.9 -1560 759.9 -1530 759.9C-1500 759.8 -1470 759.8 -1440 759.8C-1410 759.7 -1380 759.7 -1350 759.6C-1320 759.6 -1290 759.5 -1260 759.4C-1230 759.3 -1200 759.2 -1170 759C-1140 758.9 -1110 758.7 -1080 758.4C-1050 758.2 -1020 757.9 -990 757.5C-960 757 -930 756.6 -900 755.9C-870 755.3 -840 754.5 -810 753.5C-780 752.4 -750 751.3 -720 749.6C-690 748 -660 746.1 -630 743.5C-599.9 740.9 -569.9 737.9 -540 733.9C-509.9 729.8 -479.8 725.2 -450 719.1C-419.7 712.9 -389.6 705.7 -360 696.8C-329.5 687.5 -299.3 676.8 -270 664.2C-239.1 650.9 -209.1 635.6 -180 618.9C-148.9 601.1 -119.2 580.9 -90 560.1C-59 538.1 -29.6 514 0 490.1C30.4 465.5 59.8 439.6 90 414.8C119.8 390.3 149.2 365.3 180 342.2C209.3 320.2 238.9 298.5 270 279.2C299.1 261.1 329 244.1 360 229.4C389.2 215.5 419.4 203.3 450 192.8C479.5 182.7 509.7 174.5 540 167.4C569.7 160.4 599.8 155.1 630 150.4C659.9 145.7 689.9 142.3 720 139.2C749.9 136.2 780 134.1 810 132.1C840 130.2 870 128.8 900 127.6C930 126.4 960 125.5 990 124.8C1020 124 1050 123.5 1080 123C1110 122.5 1140 122.2 1170 121.9C1200 121.5 1230 121.3 1260 121.2C1290 121 1320 120.8 1350 120.7C1380 120.6 1410 120.5 1440 120.4C1470 120.4 1500 120.3 1530 120.3C1560 120.2 1590 120.2 1620 120.2C1650 120.1 1680 120.1 1710 120.1C1740 120.1 1770 120.1 1800 120.1"/>
-<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M-1800 760C-1770 760 -1740 760 -1710 759.9C-1680 759.9 -1650 759.9 -1620 759.9C-1590 759.9 -1560 759.9 -1530 759.9C-1500 759.8 -1470 759.8 -1440 759.8C-1410 759.7 -1380 759.7 -1350 759.6C-1320 759.6 -1290 759.5 -1260 759.4C-1230 759.3 -1200 759.2 -1170 759C-1140 758.9 -1110 758.7 -1080 758.4C-1050 758.2 -1020 757.9 -990 757.5C-960 757 -930 756.6 -900 755.9C-870 755.3 -840 754.5 -810 753.5C-780 752.4 -750 751.3 -720 749.6C-690 748 -660 746.1 -630 743.5C-599.9 740.9 -569.9 737.9 -540 733.9C-509.9 729.8 -479.8 725.2 -450 719.1C-419.7 712.9 -389.6 705.7 -360 696.8C-329.5 687.5 -299.3 676.8 -270 664.2C-239.1 650.9 -209.1 635.6 -180 618.9C-148.9 601.1 -119.2 580.9 -90 560.1C-59 538.1 -29.6 514 0 490.1C30.4 465.5 59.8 439.6 90 414.8C119.8 390.3 149.2 365.3 180 342.2C209.3 320.2 238.9 298.5 270 279.2C299.1 261.1 329 244.1 360 229.4C389.2 215.5 419.4 203.3 450 192.8C479.5 182.7 509.7 174.5 540 167.4C569.7 160.4 599.8 155.1 630 150.4C659.9 145.7 689.9 142.3 720 139.2C749.9 136.2 780 134.1 810 132.1C840 130.2 870 128.8 900 127.6C930 126.4 960 125.5 990 124.8C1020 124 1050 123.5 1080 123C1110 122.5 1140 122.2 1170 121.9C1200 121.5 1230 121.3 1260 121.2C1290 121 1320 120.8 1350 120.7C1380 120.6 1410 120.5 1440 120.4C1470 120.4 1500 120.3 1530 120.3C1560 120.2 1590 120.2 1620 120.2C1650 120.1 1680 120.1 1710 120.1C1740 120.1 1770 120.1 1800 120.1"/>
+<g data-part="curve-0" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M-1200 759.2L-1160 759.0"/>
+</g>
+<g data-part="curve-1" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M-1160 759.0L-1120 758.7"/>
+</g>
+<g data-part="curve-2" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M-1120 758.7L-1080 758.4"/>
+</g>
+<g data-part="curve-3" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M-1080 758.4L-1040 758.0"/>
+</g>
+<g data-part="curve-4" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M-1040 758.0L-1000 757.6"/>
+</g>
+<g data-part="curve-5" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M-1000 757.6L-960 757.0"/>
+</g>
+<g data-part="curve-6" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M-960 757.0L-920 756.3"/>
+</g>
+<g data-part="curve-7" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M-920 756.3L-880 755.5"/>
+</g>
+<g data-part="curve-8" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M-880 755.5L-840 754.4"/>
+</g>
+<g data-part="curve-9" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M-840 754.4L-800 753.1"/>
+</g>
+<g data-part="curve-10" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M-800 753.1L-760 751.6"/>
+</g>
+<g data-part="curve-11" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M-760 751.6L-720 749.6"/>
+</g>
+<g data-part="curve-12" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M-720 749.6L-680 747.2"/>
+</g>
+<g data-part="curve-13" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M-680 747.2L-640 744.3"/>
+</g>
+<g data-part="curve-14" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M-640 744.3L-600 740.8"/>
+</g>
+<g data-part="curve-15" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M-600 740.8L-560 736.4"/>
+</g>
+<g data-part="curve-16" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M-560 736.4L-520 731.1"/>
+</g>
+<g data-part="curve-17" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M-520 731.1L-480 724.7"/>
+</g>
+<g data-part="curve-18" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M-480 724.7L-440 717.0"/>
+</g>
+<g data-part="curve-19" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M-440 717.0L-400 707.8"/>
+</g>
+<g data-part="curve-20" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M-400 707.8L-360 696.8"/>
+</g>
+<g data-part="curve-21" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M-360 696.8L-320 683.7"/>
+</g>
+<g data-part="curve-22" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M-320 683.7L-280 668.4"/>
+</g>
+<g data-part="curve-23" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M-280 668.4L-240 650.6"/>
+</g>
+<g data-part="curve-24" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M-240 650.6L-200 630.2"/>
+</g>
+<g data-part="curve-25" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M-200 630.2L-160 607.0"/>
+</g>
+<g data-part="curve-26" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M-160 607.0L-120 581.2"/>
+</g>
+<g data-part="curve-27" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M-120 581.2L-80 552.8"/>
+</g>
+<g data-part="curve-28" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M-80 552.8L-40 522.3"/>
+</g>
+<g data-part="curve-29" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M-40 522.3L0 490.1"/>
+</g>
+<g data-part="curve-30" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M0 490.1L40 456.8"/>
+</g>
+<g data-part="curve-31" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M40 456.8L80 423.2"/>
+</g>
+<g data-part="curve-32" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M80 423.2L120 389.9"/>
+</g>
+<g data-part="curve-33" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M120 389.9L160 357.7"/>
+</g>
+<g data-part="curve-34" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M160 357.7L200 327.2"/>
+</g>
+<g data-part="curve-35" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M200 327.2L240 298.8"/>
+</g>
+<g data-part="curve-36" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M240 298.8L280 273.0"/>
+</g>
+<g data-part="curve-37" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M280 273.0L320 249.8"/>
+</g>
+<g data-part="curve-38" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M320 249.8L360 229.4"/>
+</g>
+<g data-part="curve-39" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M360 229.4L400 211.6"/>
+</g>
+<g data-part="curve-40" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M400 211.6L440 196.3"/>
+</g>
+<g data-part="curve-41" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M440 196.3L480 183.2"/>
+</g>
+<g data-part="curve-42" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M480 183.2L520 172.2"/>
+</g>
+<g data-part="curve-43" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M520 172.2L560 163.0"/>
+</g>
+<g data-part="curve-44" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M560 163.0L600 155.3"/>
+</g>
+<g data-part="curve-45" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M600 155.3L640 148.9"/>
+</g>
+<g data-part="curve-46" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M640 148.9L680 143.6"/>
+</g>
+<g data-part="curve-47" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M680 143.6L720 139.2"/>
+</g>
+<g data-part="curve-48" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M720 139.2L760 135.7"/>
+</g>
+<g data-part="curve-49" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M760 135.7L800 132.8"/>
+</g>
+<g data-part="curve-50" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M800 132.8L840 130.4"/>
+</g>
+<g data-part="curve-51" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M840 130.4L880 128.4"/>
+</g>
+<g data-part="curve-52" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M880 128.4L920 126.9"/>
+</g>
+<g data-part="curve-53" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M920 126.9L960 125.6"/>
+</g>
+<g data-part="curve-54" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M960 125.6L1000 124.5"/>
+</g>
+<g data-part="curve-55" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M1000 124.5L1040 123.7"/>
+</g>
+<g data-part="curve-56" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M1040 123.7L1080 123.0"/>
+</g>
+<g data-part="curve-57" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M1080 123.0L1120 122.4"/>
+</g>
+<g data-part="curve-58" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M1120 122.4L1160 122.0"/>
+</g>
+<g data-part="curve-59" visibility="hidden">
+<path fill="none" stroke="#0d0913" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" d="M1160 122.0L1200 121.6"/>
+</g>
+<g data-part="curve-0" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M-1200 759.2L-1160 759.0"/>
+</g>
+<g data-part="curve-1" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M-1160 759.0L-1120 758.7"/>
+</g>
+<g data-part="curve-2" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M-1120 758.7L-1080 758.4"/>
+</g>
+<g data-part="curve-3" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M-1080 758.4L-1040 758.0"/>
+</g>
+<g data-part="curve-4" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M-1040 758.0L-1000 757.6"/>
+</g>
+<g data-part="curve-5" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M-1000 757.6L-960 757.0"/>
+</g>
+<g data-part="curve-6" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M-960 757.0L-920 756.3"/>
+</g>
+<g data-part="curve-7" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M-920 756.3L-880 755.5"/>
+</g>
+<g data-part="curve-8" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M-880 755.5L-840 754.4"/>
+</g>
+<g data-part="curve-9" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M-840 754.4L-800 753.1"/>
+</g>
+<g data-part="curve-10" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M-800 753.1L-760 751.6"/>
+</g>
+<g data-part="curve-11" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M-760 751.6L-720 749.6"/>
+</g>
+<g data-part="curve-12" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M-720 749.6L-680 747.2"/>
+</g>
+<g data-part="curve-13" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M-680 747.2L-640 744.3"/>
+</g>
+<g data-part="curve-14" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M-640 744.3L-600 740.8"/>
+</g>
+<g data-part="curve-15" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M-600 740.8L-560 736.4"/>
+</g>
+<g data-part="curve-16" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M-560 736.4L-520 731.1"/>
+</g>
+<g data-part="curve-17" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M-520 731.1L-480 724.7"/>
+</g>
+<g data-part="curve-18" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M-480 724.7L-440 717.0"/>
+</g>
+<g data-part="curve-19" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M-440 717.0L-400 707.8"/>
+</g>
+<g data-part="curve-20" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M-400 707.8L-360 696.8"/>
+</g>
+<g data-part="curve-21" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M-360 696.8L-320 683.7"/>
+</g>
+<g data-part="curve-22" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M-320 683.7L-280 668.4"/>
+</g>
+<g data-part="curve-23" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M-280 668.4L-240 650.6"/>
+</g>
+<g data-part="curve-24" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M-240 650.6L-200 630.2"/>
+</g>
+<g data-part="curve-25" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M-200 630.2L-160 607.0"/>
+</g>
+<g data-part="curve-26" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M-160 607.0L-120 581.2"/>
+</g>
+<g data-part="curve-27" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M-120 581.2L-80 552.8"/>
+</g>
+<g data-part="curve-28" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M-80 552.8L-40 522.3"/>
+</g>
+<g data-part="curve-29" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M-40 522.3L0 490.1"/>
+</g>
+<g data-part="curve-30" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M0 490.1L40 456.8"/>
+</g>
+<g data-part="curve-31" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M40 456.8L80 423.2"/>
+</g>
+<g data-part="curve-32" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M80 423.2L120 389.9"/>
+</g>
+<g data-part="curve-33" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M120 389.9L160 357.7"/>
+</g>
+<g data-part="curve-34" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M160 357.7L200 327.2"/>
+</g>
+<g data-part="curve-35" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M200 327.2L240 298.8"/>
+</g>
+<g data-part="curve-36" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M240 298.8L280 273.0"/>
+</g>
+<g data-part="curve-37" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M280 273.0L320 249.8"/>
+</g>
+<g data-part="curve-38" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M320 249.8L360 229.4"/>
+</g>
+<g data-part="curve-39" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M360 229.4L400 211.6"/>
+</g>
+<g data-part="curve-40" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M400 211.6L440 196.3"/>
+</g>
+<g data-part="curve-41" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M440 196.3L480 183.2"/>
+</g>
+<g data-part="curve-42" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M480 183.2L520 172.2"/>
+</g>
+<g data-part="curve-43" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M520 172.2L560 163.0"/>
+</g>
+<g data-part="curve-44" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M560 163.0L600 155.3"/>
+</g>
+<g data-part="curve-45" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M600 155.3L640 148.9"/>
+</g>
+<g data-part="curve-46" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M640 148.9L680 143.6"/>
+</g>
+<g data-part="curve-47" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M680 143.6L720 139.2"/>
+</g>
+<g data-part="curve-48" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M720 139.2L760 135.7"/>
+</g>
+<g data-part="curve-49" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M760 135.7L800 132.8"/>
+</g>
+<g data-part="curve-50" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M800 132.8L840 130.4"/>
+</g>
+<g data-part="curve-51" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M840 130.4L880 128.4"/>
+</g>
+<g data-part="curve-52" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M880 128.4L920 126.9"/>
+</g>
+<g data-part="curve-53" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M920 126.9L960 125.6"/>
+</g>
+<g data-part="curve-54" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M960 125.6L1000 124.5"/>
+</g>
+<g data-part="curve-55" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M1000 124.5L1040 123.7"/>
+</g>
+<g data-part="curve-56" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M1040 123.7L1080 123.0"/>
+</g>
+<g data-part="curve-57" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M1080 123.0L1120 122.4"/>
+</g>
+<g data-part="curve-58" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M1120 122.4L1160 122.0"/>
+</g>
+<g data-part="curve-59" visibility="hidden">
+<path fill="none" stroke="#b9e36a" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" d="M1160 122.0L1200 121.6"/>
 </g>
 </g>
 <g data-layer="character">
@@ -241,7 +597,9 @@
 </g>
 </g></g>
 <g data-part="on-head">
-
+<g data-part="glint" visibility="hidden">
+<path fill="#fff" stroke="#0d0913" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" d="M0 -62L8.5 -8.5L62 -0L8.5 8.5L0 62L-8.5 8.5L-62 0L-8.5 -8.5Z"/>
+</g>
 </g>
 </g>
 <g data-part="forearm-right">

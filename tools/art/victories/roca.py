@@ -98,10 +98,10 @@ def scenery() -> dict[str, str]:
         flat(f"M{-SPAN} 330C-1000 300 -300 366 100 330S1000 300 {SPAN} 340V900H{-SPAN}Z", LOW),
         part("sun", disc(0, 0, 250, SUN, 0)),
         part("clouds", clouds("#f7cf8c", (-1100, 210, 460, 22), (-560, 130, 380, 16), (-300, 250, 260, 12), (260, 160, 420, 20), (820, 260, 420, 18), (-200, -120, 420, 20), (90, -320, 380, 18), (-420, -520, 360, 16), (40, 20, 240, 12))),
-        outlined(f"M{-SPAN} 612C-1200 570 -900 620 -500 596S200 620 600 590S1300 610 {SPAN} 590V900H{-SPAN}Z", FAR, 7, INK),
+        part("far", outlined(f"M{-SPAN} 612C-1200 570 -900 620 -500 596S200 620 600 590S1300 610 {SPAN} 590V2000H{-SPAN}Z", FAR, 7, INK)),
         part("mill", mill()),
         part("tree", tree),
-        outlined(f"M{-SPAN} 690C-1000 660 -400 700 0 684S1000 664 {SPAN} 690V2000H{-SPAN}Z", FIELD, 8, INK),
+        part("field", outlined(f"M{-SPAN} 690C-1000 660 -400 700 0 684S1000 664 {SPAN} 690V2000H{-SPAN}Z", FIELD, 8, INK)),
         part("fence", posts, stroke(f"M{-SPAN} 654H{SPAN}M{-SPAN} 690H{SPAN}", 4, INK)),
     ]  # fmt: skip
     front = [

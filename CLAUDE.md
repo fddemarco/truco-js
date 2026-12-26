@@ -86,7 +86,7 @@ UI ──/api (vite proxy | Vercel rewrite)──▶ FastAPI ──▶ SQLite da
 - Measure how rare each game's plays are, for the words over the table (`.claude/rules/cheers.md`): `cd backend && uv run python ../tools/scores/measure.py [game...]`
 - Trace the painted stickers of those words into SVGs made of parts (`docs/art-prompts.md` Part 6): `uv run tools/cheers/drawings.py <folder>`
 - Record the voice of those words: `uv run tools/cheers/voice.py <model folder>`
-- Draw the MVP's victory scenes (`.claude/rules/victory.md`): `uv run tools/art/victory.py [character...]`, and record their sounds: `uv run tools/victory/sounds.py <model folder> [character...]`
+- Draw the MVP's victory scenes (`.claude/rules/victory.md`): `uv run tools/art/victory.py [character...]`, make their tunes: `uv run tools/victory/sounds.py tunes [character...]`, and import their voices (`docs/art-prompts.md` Part 7): `uv run tools/victory/sounds.py voices <folder>`
 - Record generala's dice throws again (after changing the die, the felt or the cup): `cd frontend && pnpm bake-throws`
 - Work out generala's averages again (after changing what a box is worth; `--check` compares only): `cd backend && uv run python ../tools/generala/averages.py`
 - Rank poker's starting hands again (after changing what a hand is worth): `cd backend && uv run python ../tools/poker/preflop.py`

@@ -6,6 +6,7 @@
 
 export type Ease = (t: number) => number;
 export const soft: Ease = (t) => t * t * (3 - 2 * t);
+export const out: Ease = (t) => 1 - (1 - t) ** 3;
 /** Goes a little past where it stops. */
 export const back: Ease = (t) => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2;
 

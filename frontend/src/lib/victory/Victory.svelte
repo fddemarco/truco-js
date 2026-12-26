@@ -5,10 +5,10 @@
   import { t } from "$lib/i18n.svelte";
   import { track } from "./rig";
   import { paint, stage } from "./stage";
-  import { LINE, MS, poseOf, viewOf, type Scene, type Word } from "./types";
+  import { BUILT, LINE, MS, poseOf, viewOf, type Scene, type Word } from "./types";
 
-  // The winning screen of a fighting game: the MVP's avatar takes the whole window for two
-  // seconds, holds a pose and says one of its words out loud: nothing is written. A tap or a key skips it at any time. The scenes say what is seen (scenes/);
+  // The winning screen of a fighting game: the MVP's avatar takes the whole window for a few
+  // seconds, is put together part by part, holds a pose and says one of its words out loud: nothing is written. A tap or a key skips it at any time. The scenes say what is seen (scenes/);
   // here are the clock, the cut in and out, and the sound.
   let {
     scene,
@@ -31,10 +31,10 @@
   const view = $derived(viewOf(width, height));
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   // Without motion it is one picture.
-  const shown = $derived(still && at === null ? 1 : now);
+  const shown = $derived(still && at === null ? BUILT : now);
   // A slanted edge that goes by uncovers the scene, and another takes it away.
   const cut = $derived.by(() => {
-    const [from, to] = [track(shown, [[MS / 1000 - 0.16, 0], [MS / 1000, 1]]), track(shown, [[0, 0], [0.16, 1]])]; // prettier-ignore
+    const [from, to] = [track(shown, [[MS / 1000 - 0.25, 0], [MS / 1000, 1]]), track(shown, [[0, 0], [0.25, 1]])]; // prettier-ignore
     const [a, b] = [from * 130, to * 130];
     return `polygon(${a}% 0, ${b}% 0, ${b - 30}% 100%, ${a - 30}% 100%)`;
   });

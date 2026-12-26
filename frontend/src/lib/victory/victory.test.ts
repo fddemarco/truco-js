@@ -5,7 +5,7 @@ import type { TableView } from "$lib/table/types";
 import { finaleOf } from "./mvp";
 import { back, reach, soft, track } from "./rig";
 import { SCENES } from "./scenes";
-import { MS, poseOf, viewOf } from "./types";
+import { BUILT, MS, poseOf, viewOf } from "./types";
 import Victory from "./Victory.svelte";
 
 describe("track", () => {
@@ -54,7 +54,7 @@ describe.each(SCENES)("$character", (scene) => {
       Object.entries(poseOf(scene, t, view)).filter(([part]) =>
         /^(hand|sleeve|forearm|eyes|mouth|brow|head|face)/.test(part),
       );
-    expect(own(1.5)).toEqual(own(0));
+    expect(own(BUILT)).toEqual(own(0));
   });
 });
 
