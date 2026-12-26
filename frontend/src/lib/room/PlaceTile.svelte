@@ -66,7 +66,7 @@
         ? 'text-amber-50'
         : 'text-amber-100/75'}">{who ? who.name || t("setup.guest") : t("room.free")}</span
     >
-    <span class="block truncate text-sm text-amber-100/75">{hint}</span>
+    <span class="line-clamp-2 text-sm leading-tight text-amber-100/75">{hint}</span>
   </span>
 {/snippet}
 

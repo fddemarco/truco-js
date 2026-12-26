@@ -64,7 +64,7 @@
           >
             {#if b.marker}<img src={markerUrl(b.marker)} alt="" class="h-9 w-9 shrink-0" />{/if}
             <span class="min-w-0">
-              <span class="block truncate leading-tight font-bold text-amber-50">{b.name}</span>
+              <span class="line-clamp-2 leading-tight font-bold text-amber-50">{b.name}</span>
               <span class="block truncate text-sm text-amber-100/75 tabular-nums"
                 >{[b.sub, b.elo].filter(Boolean).join(" · ")}</span
               >

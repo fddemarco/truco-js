@@ -8,34 +8,35 @@ import data from "./roster.json" with { type: "json" };
 import type { BotSpec } from "./bots/bot.ts";
 import type { Marker } from "$lib/api/client";
 import type { Tier } from "@juegos/lab/elo";
+import { TITLES, type Title } from "./titles.ts";
 
 export type Label = { es: string; en: string };
 
 /** Which rated bots the table offers, with a label and the marker it wears (its picture). */
-export const PICKS: { key: string; marker: Marker; label: Label; level?: Label }[] = [
+export const PICKS: { key: string; marker: Marker; label: Label; title?: Title }[] = [
   {
     key: "deep-32-long",
     marker: "corona",
-    label: { es: "Campeón", en: "Champion" },
-    level: { es: "experto", en: "expert" },
+    label: TITLES.mundial,
+    title: "mundial",
   },
   {
     key: "deep-32-long~10",
     marker: "corona",
-    label: { es: "Campeón", en: "Champion" },
-    level: { es: "difícil", en: "hard" },
+    label: TITLES.nacional,
+    title: "nacional",
   },
   {
     key: "deep-32-long~25",
     marker: "corona",
-    label: { es: "Campeón", en: "Champion" },
-    level: { es: "medio", en: "medium" },
+    label: TITLES.provincial,
+    title: "provincial",
   },
   {
     key: "deep-32-long~50",
     marker: "corona",
-    label: { es: "Campeón", en: "Champion" },
-    level: { es: "fácil", en: "easy" },
+    label: TITLES.barrial,
+    title: "barrial",
   },
   { key: "odds2-pool-1", marker: "diamante", label: { es: "Calculador", en: "Calculator" } },
   { key: "scorekeeper", marker: "campana", label: { es: "Contador", en: "Scorekeeper" } },
@@ -55,7 +56,8 @@ export type RatedBot = {
   key: string;
   marker: Marker;
   label: Label;
-  level?: Label;
+  /** A level of the champion: which champion it is. */
+  title?: Title;
   elo: number;
   tier: Tier;
   spec: BotSpec;

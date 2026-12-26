@@ -34,7 +34,7 @@ paths:
   lab only, no gain) + odds.ts (the win-chance tables: P(win the envido) by position, tanto and the rival's card shown;
   P(win the mano) by position, rondas, the card on the table and my ranks;
   tables.json, built by `pnpm lab tables`; tables-random.json: the same keys under random card play, pure statistics, the rl bot's inputs;
-  tables2.json: v2 keyed also by the rival's cantos). roster.ts + roster.json: the rated bots the table offers (PICKS: the champion at four noise levels and some styles, each with Elo and tier;
+  tables2.json: v2 keyed also by the rival's cantos). roster.ts + roster.json: the rated bots the table offers (PICKS: the champion at four noise levels, each with a title of its own from titles.ts, the ladder from vecinal to mundial, spare ones included; and some styles, each with Elo and tier;
   `pnpm lab roster` rewrites roster.json from notebook/ratings.json;
   a noise level names its bot in `of`, so the weights are there once).
   host.ts: the host's browser plays client-side bot seats at any table (ADR 0010;
@@ -43,11 +43,12 @@ paths:
   `rebuildMesa` the same with partners; each seat has a one against one bot (`solo`, for a duelo of a pica-pica mano too, seen through `duelState`) and a team bot;
   `decide` returns one of the state's legal codes, or null when nothing replays the mano, and the server's bot plays that move;
   with partners, `rebuildMesa` replays the moves on a Mesa (others' hidden cards dealt to fit, the server's points, tantos said and `seen` señas put in) and `decideTeam` asks a team bot.
-  teams.ts: the team bots offered at the table, fair ones only (TEAM_CORES: threshold styles and random;
+  teams.ts: the team bots offered at the table, fair ones only (the champion; TEAM_CORES: threshold styles and random;
   TEAM_LAYERS: live, lean, socio, liar, mute, alone; never the oracle, planner, codes or cliques), `team:<core>@<layer>` keys (the seat's `client_bot`, so a game survives its combination being deleted), and the bot builder's saved combinations (with an optional marker) in localStorage (`teamBots`), dropped 30 days after their last save.
   teamCatalog.ts: the node-safe part (TEAM_CORES with a default marker per style, TEAM_LAYERS, teamKey, labName);
   teamRoster.json: every combination's Elo in 2 v 2 and 3 v 3 (`pnpm lab team roster --units 400`, anchored on team-random = 1000;
-  teamRating, teamPicks: per style its strongest layer and playing alone).
+  rated on every core, the champion's levels too;
+  teamRating, teamPicks: the champion's levels, and per style its strongest layer and playing alone).
   The play page's first screen has a "Bots rivales y compañeros" row opening `?page=rivals`: BotGrid, a grid of cards ordered by Elo in groups by title (Maestros, Avanzados, Principiantes by tier;
   your team builds first, classic bots last) that sets every bot seat;
   rated bots (each with its marker, roster.ts PICKS) only for strict pica-pica, team bots only for strict parejas and redonda, and bot seats default to the strongest the format allows;
@@ -73,7 +74,9 @@ paths:
   the bound for `pnpm lab team gap --bound planner`); families team-random, team-local (core alone), socio (local core, socio layer) and composed.
   bots/teamdeep.ts: the `team-deep` family, the 1 v 1 champion's net for one seat of a mano redonda, a net per format (parejas and redonda): it reads the cards played and the cantos by seat, the tantos said and the señas noticed, makes its `layer`'s señas ("live": official and true) and decides the rest itself;
   it never goes to the mazo, since its partners may be people;
-  lab only until it is offered in teamCatalog.ts.
+  `epsilon` is its chance of a random move (never the mazo).
+  At the table it is the champion with partners, `team:champion` and its noise levels `~10`, `~25`, `~50` (TEAM_CHAMPION in teamCatalog.ts): teamChampions.json has a net per format (`pnpm lab team promote <bot> --players 4|6`, then rate it with `pnpm lab team roster`), read only by teamChampions.ts, which the setup page doesn't load;
+  in a duelo the seat plays as the 1 v 1 champion at the same level.
   bots/styles.ts: maniac, pasivo, scorekeeper (bars move with the score), mirror (adapts to the rival's habits), noisy (any bot plus random moves with chance epsilon: a difficulty knob).
   bots/caracter.ts: rule bots with people's habits (remador risks more when losing near the end and less when winning, codicioso raises strong hands, zorro traps and bluffs), offered at the table;
   bandit.ts: a bandit over rule bots (`arms`, a JSON list; one arm plays each mano and what the mano did to the chance of the partido decides who plays next;

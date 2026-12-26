@@ -5,12 +5,19 @@ import {
   loadTeamBots,
   saveTeamBot,
   TEAM_BOTS_KEEP_MS,
+  TEAM_CHAMPION,
   TEAM_CORES,
   TEAM_LAYERS,
+  teamChampion,
   teamKey,
+  teamPicks,
+  teamRating,
   teamSpec,
   buildTeamBot,
 } from "./teams.ts";
+
+import { ROSTER } from "./roster.ts";
+import { TITLES } from "./titles.ts";
 
 const DAY = 24 * 3600 * 1000;
 
@@ -20,6 +27,22 @@ describe("team bots at the table", () => {
   it("build every core with every seña layer offered", () => {
     for (const c of TEAM_CORES)
       for (const l of TEAM_LAYERS) expect(buildTeamBot(teamKey(c.key, l.key))).not.toBeNull();
+  });
+
+  it("have the trained net as the strongest at every table, each level weaker than the last", () => {
+    for (const format of ["parejas", "redonda"] as const) {
+      expect(teamPicks(format)[0].key).toBe(teamChampion());
+      const elos = TEAM_CHAMPION.levels.map((l) => teamRating(l.key, format)!.elo);
+      expect(elos).toEqual([...elos].sort((a, b) => b - a));
+    }
+  });
+
+  it("give the champion's levels one title each, the higher the stronger, at every table", () => {
+    const order = Object.keys(TITLES);
+    const ranks = TEAM_CHAMPION.levels.map((l) => order.indexOf(l.title));
+    expect(ranks).toEqual([...new Set(ranks)].sort((a, b) => b - a));
+    expect(ROSTER.flatMap((b) => b.title ?? [])).toEqual(TEAM_CHAMPION.levels.map((l) => l.title));
+    expect(TEAM_CHAMPION.levels[0].title).toBe("mundial");
   });
 
   it("refuse the lab's unfair bots: oracle, planner, codes and cliques", () => {

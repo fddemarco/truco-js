@@ -98,9 +98,8 @@ import {
   TABLE,
   TEAM_BOTS,
   teamElo,
-  teamRoster,
 } from "./team.ts";
-import { teamCompare, teamDeep } from "./teamRun.ts";
+import { teamCompare, teamDeep, teamPromote, teamRoster } from "./teamRun.ts";
 import { Net } from "../bots/rl.ts";
 import {
   buildTables,
@@ -958,7 +957,7 @@ async function main(): Promise<void> {
           ["parejas", 4],
           ["redonda", 6],
         ] as const) {
-          const r = teamRoster(n, units, seed);
+          const r = await teamRoster(n, units, seed);
           out[format] = r;
           const top = Object.entries(r).sort((a, b) => b[1].elo - a[1].elo);
           lines.push(
@@ -1006,7 +1005,11 @@ async function main(): Promise<void> {
       } else if (pos[0] === "deep") text = await teamDeep(flags, console.log);
       else if (pos[0] === "compare")
         text = await teamCompare(pos[1].split(";"), flags, console.log);
-      else throw new Error("team eval <cand> [--vs base] | elo | sweep | gap | deep | compare");
+      else if (pos[0] === "promote") text = teamPromote(pos[1], players);
+      else
+        throw new Error(
+          "team eval <cand> [--vs base] | elo | roster | sweep | gap | deep | compare | promote",
+        );
       text += `\n\n${((performance.now() - t0) / 1000).toFixed(0)} s.`;
       console.log(text);
       if (note) notebook.addResults(note, text);

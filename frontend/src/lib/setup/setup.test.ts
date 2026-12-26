@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { CHARACTERS } from "$lib/avatar/avatar";
 import { dicePool } from "$lib/bots/dice";
 import { CHAMPION, ROSTER } from "$lib/bots/roster";
-import { saveTeamBot, loadTeamBots, teamChampion } from "$lib/bots/teams";
+import { saveTeamBot, loadTeamBots, TEAM_CHAMPION, teamChampion } from "$lib/bots/teams";
 import { botCard, botGroups, botSeat, championOf, shortlist, type BotSources } from "./bots";
 import { firstSeats, rollBots, withCharacter } from "./seats";
 import { DEFAULT_SETUP, formatOf, loadSetup, parseSetup, saveSetup, SIZES } from "./setup";
@@ -46,7 +46,7 @@ describe("the table's settings", () => {
 describe("the bots a table offers", () => {
   it("has a champion for each size, first in its short list", () => {
     expect(championOf(2)).toBe(`rated:${CHAMPION.key}`);
-    for (const size of [4, 6] as const) expect(championOf(size)).toBe(teamChampion(size));
+    for (const size of [4, 6] as const) expect(championOf(size)).toBe(teamChampion());
     for (const size of SIZES) {
       const list = shortlist(src(size));
       expect(list).toHaveLength(6);
@@ -56,12 +56,18 @@ describe("the bots a table offers", () => {
     }
   });
 
-  it("offers every level of the champion one against one, and one bot of each style in teams", () => {
-    const levels = ROSTER.filter((b) => b.level).map((b) => `rated:${b.key}`);
+  it("offers every level of the champion, and with partners one bot of each other style", () => {
+    const levels = ROSTER.filter((b) => b.title).map((b) => `rated:${b.key}`);
     const values = shortlist(src(2)).map((b) => b.value);
     expect(values).toEqual(expect.arrayContaining(levels));
-    const names = shortlist(src(6)).map((b) => b.name);
-    expect(new Set(names).size).toBe(names.length);
+    for (const size of [4, 6] as const) {
+      const list = shortlist(src(size));
+      const [champions, styles] = [true, false].map((of) =>
+        list.filter((b) => b.value.startsWith(teamChampion()) === of),
+      );
+      expect(new Set(champions.map((b) => b.name)).size).toBe(TEAM_CHAMPION.levels.length);
+      expect(new Set(styles.map((b) => b.name)).size).toBe(styles.length);
+    }
   });
 
   it("only seats a bot where it can play", () => {

@@ -1,15 +1,20 @@
 /**
  * The team nets' commands: `pnpm lab team deep` trains one (`teamDeep.ts`), `pnpm lab team
  * compare a,b` puts team bots side by side on fresh deals, over the training pool, over teams
- * held out of it, and at a table without señas.
+ * held out of it, and at a table without señas; `pnpm lab team promote` seats one as the
+ * table's champion, and `pnpm lab team roster` rates every bot the table offers.
  */
 
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
+import { fit, tierOf } from "@juegos/lab/elo";
 import { evaluate } from "@juegos/lab/eval";
 import type { Spec } from "@juegos/lab/game";
 import { Pool } from "@juegos/lab/pool";
+import { roundRobin } from "@juegos/lab/ratings";
 import { DeepNet } from "../bots/deep.ts";
 import { teamShape } from "../bots/teamdeep.ts";
+import { labName, TEAM_CHAMPION, TEAM_CORES, TEAM_LAYERS, teamKey } from "../teamCatalog.ts";
+import { championSpec } from "../teamChampions.ts";
 import { SAVED } from "./catalog.ts";
 import { DEFAULTS } from "./deep.ts";
 import { lineup, lineupOf, mesa, metricOf } from "./mesaGame.ts";
@@ -221,6 +226,51 @@ export async function teamCompare(
           print(`  ${x.opp}: ${pct(x.cand.mean)} (${gain(x.diff!)})`);
     }
     return lines.join("\n");
+  } finally {
+    await workers.close();
+  }
+}
+
+/** Seats a saved net as its format's champion: `teamChampions.json`. Rate it after
+ * (`pnpm lab team roster`). */
+export function teamPromote(name: string, players: number): string {
+  const { family, params } = resolveTeam(name);
+  if (family !== "team-deep") throw new Error(`${name} is not a team-deep net`);
+  const path = new URL("../teamChampions.json", import.meta.url);
+  const all = JSON.parse(readFileSync(path, "utf8"));
+  all[metricOf(players)] = { bot: name, spec: { family, params } };
+  writeFileSync(path, `${JSON.stringify(all, null, 2)}\n`);
+  return `${metricOf(players)} champion: ${name}`;
+}
+
+type Rating = { elo: number; error: number; tier: string };
+
+/** Every team bot a table offers (`teamCatalog.ts`), rated by a round robin on every core: by
+ * its key, anchored on random cards alone (team-random) = 1000. */
+export async function teamRoster(
+  players: number,
+  units: number,
+  seed: number,
+): Promise<Record<string, Rating>> {
+  const bots = [
+    ...TEAM_CHAMPION.levels.map((l) => lineupOf(l.key, [championSpec(l.key, players)!])),
+    ...TEAM_CORES.flatMap((c) =>
+      TEAM_LAYERS.map((l) => lineupOf(teamKey(c.key, l.key), [resolveTeam(labName(c.key, l.key))])),
+    ),
+  ];
+  const workers = new Pool(mesa);
+  try {
+    const o = { metric: metricOf(players), units, seed, target: 30 };
+    const r = await roundRobin(bots, o, workers);
+    const names = r.bots.map((b) => b.name);
+    const rated = fit(names, r.wins, r.games, { name: teamKey("random", "alone"), rating: 1000 });
+    const of = new Map(rated.map((b) => [b.name, b]));
+    return Object.fromEntries(
+      bots.map(({ name }) => {
+        const { rating, error } = of.get(name!)!;
+        return [name, { elo: Math.round(rating), error: Math.round(error), tier: tierOf(rating) }];
+      }),
+    );
   } finally {
     await workers.close();
   }

@@ -54,10 +54,10 @@ export async function startPractice(
 }
 
 /**
- * Assisted mode's rivals: the champion at its noise levels (expert to easy). The player sits
+ * Assisted mode's rivals: the champion at its noise levels (`bots/titles.ts`). The player sits
  * in the other seat with the champion at full strength suggesting every move.
  */
-export const ASSISTED_RIVALS = ROSTER.filter((b) => b.level).sort((a, b) => a.elo - b.elo);
+export const ASSISTED_RIVALS = ROSTER.filter((b) => b.title).sort((a, b) => a.elo - b.elo);
 
 /** The rival assisted mode starts with: the easiest level of the champion. */
 export const DEFAULT_ASSISTED_RIVAL = ASSISTED_RIVALS[0]?.key ?? "random";

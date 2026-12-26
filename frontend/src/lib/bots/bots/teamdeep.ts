@@ -10,6 +10,7 @@
  *   and decides everything else itself: the layer never picks its card nor its strength.
  * - It never says "me voy" or "nos vamos al mazo": a no quiero loses no more, and the others
  *   in its team may be people.
+ * - `epsilon` is its chance of playing any legal move at random: a level of difficulty.
  */
 
 import * as A from "../sim/actions.ts";
@@ -358,8 +359,11 @@ export class TeamDeepBot implements TeamBot {
   readonly p = new Float32Array(MOVES);
   readonly signal?: TeamBot["signal"];
 
-  constructor(net: DeepNet, layer: SenaLayer) {
+  private readonly epsilon: number;
+
+  constructor(net: DeepNet, layer: SenaLayer, epsilon = 0) {
     this.net = net;
+    this.epsilon = epsilon;
     this.layer = layer;
     if (layer.offTurn) this.signal = (obs, rng) => layer.offTurn!(obs, rng);
   }
@@ -386,11 +390,19 @@ export class TeamDeepBot implements TeamBot {
     return best;
   }
 
+  /** The k-th legal move. */
+  private nth(k: number): number {
+    let a = 0;
+    while (!this.mask[a] || k-- > 0) a++;
+    return a;
+  }
+
   act(obs: TeamObservation, rng: Rng): number {
     const sena = this.layer.send(obs, rng);
     if (sena >= 0) return sena;
-    this.think(obs);
-    return teamActionOf(obs, this.best(), this.slots);
+    const n = this.think(obs);
+    const move = this.epsilon && rng.next() < this.epsilon ? this.nth(rng.int(n)) : this.best();
+    return teamActionOf(obs, move, this.slots);
   }
 }
 
@@ -401,5 +413,9 @@ export function teamShape(params: Params): Shape {
 registerTeam("team-deep", (params) => {
   const shape = teamShape(params);
   const net = params.weights ? DeepNet.parse(shape, String(params.weights)) : new DeepNet(shape);
-  return new TeamDeepBot(net, layerOf(String(params.layer ?? "live"), params));
+  return new TeamDeepBot(
+    net,
+    layerOf(String(params.layer ?? "live"), params),
+    Number(params.epsilon ?? 0),
+  );
 });

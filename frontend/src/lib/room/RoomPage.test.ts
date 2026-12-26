@@ -159,8 +159,8 @@ describe("the host's room", () => {
     const menu = screen.getByRole("dialog");
     await fireEvent.click(within(menu).getAllByRole("button", { name: /Campeón/ })[0]);
     expect(calls(PUT, "/bots")[0].body.bots).toMatchObject([
-      { client_bot: teamChampion(4), place: 1 },
-      { client_bot: teamChampion(4), place: 3 },
+      { client_bot: teamChampion(), place: 1 },
+      { client_bot: teamChampion(), place: 3 },
     ]);
     await click("button", "Completar con bots");
     await click("button", "Al azar");
