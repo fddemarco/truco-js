@@ -7,23 +7,16 @@
   let {
     seats,
     target,
-    me,
     name,
     targetName,
   }: {
     seats: { seat: number; team: number }[];
     target: number;
-    /** The viewer's seat, if they play. */
-    me: number | null;
     name: string;
     targetName: string;
   } = $props();
 
-  const label = $derived(
-    target === me
-      ? t("game.lookingAtMe", { name })
-      : t("game.lookingAt", { name, target: targetName }),
-  );
+  const label = $derived(t("game.lookingAt", { name, target: targetName }));
 </script>
 
 <div

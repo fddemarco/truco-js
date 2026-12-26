@@ -7,7 +7,7 @@
 
   interface Props {
     seat: SeatView;
-    /** What to call this player ("Vos" for the viewer). */
+    /** This player's name. */
     label: string;
     /** focus: face to face (or the viewer). dim: anyone else, smaller and see-through. */
     look: "focus" | "dim";

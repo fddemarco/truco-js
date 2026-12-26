@@ -181,6 +181,44 @@ describe("GameTable", () => {
     },
   );
 
+  it.each(["desktop", "mobile"] as const)(
+    "keeps the table still for a whole team, whoever of them has the move (%s)",
+    async (layout) => {
+      const mates = [0, 2, 4];
+      const onLook = vi.fn();
+      const { rerender } = setup(makeView(), { layout, mates, onLook });
+      const table = () => ({
+        seats: screen.getAllByTestId(/^seat-\d$/).map((el) => el.dataset.testid),
+        pan:
+          layout === "desktop" && screen.getByTestId("play-area").style.getPropertyValue("--pan"),
+        // The rivals' faces: none grows or stands out as the player turns.
+        rivals: [1, 3, 5].map((s) => {
+          const badge = screen.getByTestId(`badge-${s}`);
+          return [badge.dataset.look, badge.querySelector("img[data-variant]")?.className];
+        }),
+      });
+      const before = table();
+      if (layout === "desktop") expect(before.pan).toBe("0");
+      for (const me of [2, 4]) {
+        await rerender({ view: makeView({ me, to_act: me }), viewer: me });
+        expect(table()).toEqual(before);
+        expect(screen.getByTestId(`badge-${me}`).dataset.look).toBe("focus");
+        expect(onLook).toHaveBeenLastCalledWith(5 - me); // still face to face, for the señas
+      }
+      expect(screen.getByTestId("badge-0").dataset.look).toBe("dim");
+      // The mate across faces the near row: turning goes along it, with the table still.
+      await fireEvent.keyDown(window, { key: "ArrowLeft", code: "ArrowLeft" });
+      expect(onLook).toHaveBeenLastCalledWith(0);
+      expect(table()).toEqual(before);
+    },
+  );
+
+  it("calls every player by their name, the viewer too", () => {
+    setup(makeView());
+    expect(within(screen.getByTestId("badge-0")).getByText("P0")).toBeTruthy();
+    expect(shownText("Vos")).toEqual([]);
+  });
+
   it("has no arrow when partners play for themselves", () => {
     setup(makeView());
     expect(screen.queryByTestId("next-mate")).toBeNull();
@@ -437,7 +475,7 @@ describe("GameTable", () => {
     const gaze = () => screen.queryByTestId("gaze");
     expect(within(screen.getByTestId("seat-5")).getByTestId("gaze")).toBeTruthy();
     expect(gaze()?.dataset.target).toBe("0");
-    expect(gaze()?.getAttribute("aria-label")).toBe("P5 te mira a vos");
+    expect(gaze()?.getAttribute("aria-label")).toBe("P5 mira a P0");
     const dots = [...gaze()!.querySelectorAll("[data-seat]")] as HTMLElement[];
     expect(dots.map((d) => d.dataset.seat)).toEqual(["0", "1", "2"]);
     expect(dots.map((d) => d.className.includes("bg-rose"))).toEqual([false, true, false]);
@@ -690,8 +728,8 @@ describe("GameTable", () => {
     await fireEvent.mouseEnter(screen.getByTestId("moves"));
     const log = screen.getByTestId("events");
     const row = (kind: string) => log.querySelector(`[data-kind="${kind}"]`)!;
-    // the viewer gets their own conjugation, in their team's colour
-    expect(row("ronda").textContent).toContain("Ronda 2: ganaste vos");
+    // the winner's name, in their team's colour
+    expect(row("ronda").textContent).toContain("Ronda 2: gana P0");
     expect(row("ronda").className).toContain("indigo");
     expect(row("envido_resuelto").textContent).toContain("+3");
     expect(row("fin_mano").textContent).toMatch(/Fin de la mano.*\+1.*\+3/);

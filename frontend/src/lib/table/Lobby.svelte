@@ -149,7 +149,6 @@
         <div class="min-w-0 flex-1">
           <p class="truncate font-semibold">
             {s.name}
-            {#if mySeats.includes(s.seat)}<span class="text-amber-300">· {t("game.you")}</span>{/if}
           </p>
           <p class="text-xs text-slate-400">
             {#if seatNote?.(s.seat)}{seatNote(s.seat)} ·{/if}

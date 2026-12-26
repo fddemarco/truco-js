@@ -12,6 +12,7 @@
     type Choice,
     type Field,
   } from "$lib/party/powers";
+  import Avatar from "../Avatar.svelte";
   import PlayingCard from "../PlayingCard.svelte";
   import CardSmoke from "./CardSmoke.svelte";
   import PartyMarker from "./PartyMarker.svelte";
@@ -406,9 +407,13 @@
           {:else if pickStep.field === "target"}
             <button
               type="button"
-              class="choice rounded-xl bg-black/40 px-4 py-2 font-bold"
-              onclick={() => choose("target", option)}>{nameOf(Number(option))}</button
+              class="choice flex items-center gap-2 rounded-xl bg-black/40 px-4 py-2 font-bold"
+              onclick={() => choose("target", option)}
             >
+              <!-- the face too: whoever plays a whole team has one name for all of it -->
+              <Avatar character={view.seats[Number(option)].character} label="" class="w-8" />
+              {nameOf(Number(option))}
+            </button>
           {:else}
             <button
               type="button"

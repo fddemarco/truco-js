@@ -11,13 +11,13 @@ import { t } from "$lib/i18n.svelte";
 import { modName } from "$lib/party/catalog";
 import { describeParty } from "$lib/party/events";
 
-/** A seat's name as this viewer says it ("vos" for their own seat). */
+/** A seat's name. */
 export type NameOf = (seat: number | null | undefined) => string;
 
 /** An event in words. `withName: false` leaves out who did it, for the log's avatars. */
 export function describeEvent(
   e: GameEvent | Beat,
-  view: Pick<GameView, "me" | "team_names">,
+  view: Pick<GameView, "team_names">,
   nameOf: NameOf,
   withName = true,
 ): string {
@@ -43,27 +43,22 @@ export function describeEvent(
       return `${e.points?.join("–")}`;
     case "ronda":
       if (e.seat == null) return t("game.rondaParda", { n: e.number ?? "" });
-      // The viewer gets their own conjugation: "ganaste vos", not "gana Vos".
-      return e.seat === view.me
-        ? t("game.rondaWonMe", { n: e.number ?? "" })
-        : t("game.rondaWon", { n: e.number ?? "", name: who });
+      return t("game.rondaWon", { n: e.number ?? "", name: who });
     case "envido_resuelto": {
       // No quiero has no winner seat: the chanter's team takes the points.
       const pts = e.points ?? [0, 0];
       const team = pts[1] > pts[0] ? 1 : 0;
       if (e.seat == null)
         return `${t("game.envidoTeam", { team: view.team_names[team] })} (+${pts[team]})`;
-      const won = t(e.seat === view.me ? "game.envidoWonMe" : "game.envidoWon");
       const tanto = e.number != null ? ` ${t("game.withTanto", { n: e.number })}` : "";
-      return `${who} ${won}${tanto} (+${pts[team]})`;
+      return `${who} ${t("game.envidoWon")}${tanto} (+${pts[team]})`;
     }
     case "flor_resuelta": {
       const [a, b] = e.points ?? [0, 0];
       const pts = `(+${Math.max(a, b)})`;
       if (e.seat == null)
         return `${t("game.florTeam", { team: view.team_names[b > a ? 1 : 0] })} ${pts}`;
-      const won = t(e.seat === view.me ? "game.florWonMe" : "game.florWon");
-      return `${who} ${won} ${t("game.withTanto", { n: e.number ?? "" })} ${pts}`;
+      return `${who} ${t("game.florWon")} ${t("game.withTanto", { n: e.number ?? "" })} ${pts}`;
     }
     case "interferencia":
       return by(t("game.interference"));
