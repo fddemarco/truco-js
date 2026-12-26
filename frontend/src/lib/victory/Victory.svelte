@@ -4,7 +4,7 @@
   import { effectsVolume, hushMusic } from "$lib/audio.svelte";
   import { i18n, t } from "$lib/i18n.svelte";
   import { paint, stage } from "./stage";
-  import { viewOf, type Scene } from "./scene";
+  import { viewOf, type Scene } from "./types";
 
   // The winning screen of a fighting game: the MVP's avatar takes the whole window for a few
   // seconds, with its own voice and sounds. A tap or a key skips it at any time. The scene says

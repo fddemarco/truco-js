@@ -4,7 +4,7 @@
  * He winks, and a shark's jaws close on the whole screen. They open on the results.
  */
 import { back, bump, into, linear, out, shake, sharp, soft, track, type Pose } from "../rig";
-import { mouthAt, type Scene, type Speech, type View } from "../scene";
+import { mouthAt, type Scene, type Speech, type View } from "../types";
 import { HOLD, tiburon, type Hand } from "../tiburon";
 import times from "./tiburon-fauces.json";
 import speech from "./tiburon-fauces.speech.json";

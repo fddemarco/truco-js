@@ -3,7 +3,7 @@
   import { t } from "$lib/i18n.svelte";
   import { CHARACTER_NAMES } from "$lib/avatar/avatar";
   import { SCENES } from "$lib/victory/scenes";
-  import type { Scene } from "$lib/victory/scene";
+  import type { Scene } from "$lib/victory/types";
   import Victory from "$lib/victory/Victory.svelte";
 
   // The MVP's victory scenes, to see them without winning a game: whole, or stopped at a second.

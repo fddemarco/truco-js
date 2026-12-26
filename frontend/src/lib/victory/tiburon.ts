@@ -1,6 +1,6 @@
 /** Tiburón's puppet (static/victory/tiburon.svg), in the units of his portrait. */
 import { reach, type Point, type Pose } from "./rig";
-import type { Mouth } from "./scene";
+import type { Mouth } from "./types";
 
 const SHOULDER = { left: { x: 160, y: 499 }, right: { x: 385, y: 499 } };
 const BONE = 140;

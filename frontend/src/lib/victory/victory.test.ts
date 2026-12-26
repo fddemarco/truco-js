@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { back, reach, soft, track } from "./rig";
-import { mouthAt, viewOf } from "./scene";
+import { mouthAt, viewOf } from "./types";
 import { SCENES } from "./scenes";
 import Victory from "./Victory.svelte";
 

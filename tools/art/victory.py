@@ -33,7 +33,11 @@ INK, CREAM = "#14181a", "#f3e4c6"
 
 def part(name: str, *inside: str, hidden: bool = False, extra: str = "") -> str:
     off = ' visibility="hidden"' if hidden else ""
-    return f'<g data-part="{name}"{off}{" " + extra if extra else ""}>\n' + "\n".join(inside) + "\n</g>"
+    return (
+        f'<g data-part="{name}"{off}{" " + extra if extra else ""}>\n'
+        + "\n".join(inside)
+        + "\n</g>"
+    )
 
 
 def outlined(d: str, fill: str, width: float, colour: str = T.INK) -> str:
@@ -91,20 +95,24 @@ def hand(kind: str) -> str:
     if kind == "one":  # the index up, the others closed under the thumb
         finger = outlined("M-14 -40V-88A11.5 11.5 0 0 1 9 -88V-40", T.SKIN, line)
         inside = ellipse(0, -24, 29.2, 27.2, T.SKIN)
-        thumb = outlined("M-16 -14C-6 -24 10 -26 20 -20C26 -15 22 -5 14 -6C4 -8 -4 -6 -10 -2", T.SKIN, 4)
+        thumb = outlined(
+            "M-16 -14C-6 -24 10 -26 20 -20C26 -15 22 -5 14 -6C4 -8 -4 -6 -10 -2", T.SKIN, 4
+        )
         folds = stroke("M12 -50C20 -46 24 -40 24 -34M20 -43C25 -38 28 -32 27 -26", 3.4)
         return "\n".join([palm, finger, inside, folds, thumb])
     if kind == "pinch":  # finger and thumb together
-        tips = outlined("M-20 -36C-20 -56 -8 -70 4 -72C14 -72 14 -62 8 -58C2 -54 0 -46 2 -40", T.SKIN, line)
-        thumb = outlined("M18 -38C26 -50 22 -64 12 -70C4 -74 -2 -66 2 -60C6 -54 4 -46 0 -40", T.SKIN, line)
+        tips = outlined(
+            "M-20 -36C-20 -56 -8 -70 4 -72C14 -72 14 -62 8 -58C2 -54 0 -46 2 -40", T.SKIN, line
+        )
+        thumb = outlined(
+            "M18 -38C26 -50 22 -64 12 -70C4 -74 -2 -66 2 -60C6 -54 4 -46 0 -40", T.SKIN, line
+        )
         inside = ellipse(0, -24, 29.2, 27.2, T.SKIN)
         return "\n".join([palm, thumb, tips, inside, stroke("M-6 -34C-2 -42 4 -44 10 -40", 3.4)])
     # open: a mitten that lets go
     mitten = [(-20, -2), (-30, -22), (-30, -48), (-20, -72), (-4, -80), (12, -74), (21, -54), (24, -44, C),
               (34, -56), (46, -58), (48, -46), (38, -28), (24, -8), (4, 4)]  # fmt: skip
-    return "\n".join(
-        [outlined(curve(mitten), T.SKIN, line), stroke("M-12 -74V-52M4 -75V-53", 3.6)]
-    )
+    return "\n".join([outlined(curve(mitten), T.SKIN, line), stroke("M-12 -74V-52M4 -75V-53", 3.6)])
 
 
 def tiburon_card(name: str, x: float, y: float, turn: float) -> str:
@@ -125,7 +133,9 @@ def spoken(name: str, wide: float, high: float, *, teeth: bool) -> str:
     inside = [f'<g clip-path="url(#tib-{name})">']
     inside.append(ellipse(0, high * 0.95, wide * 0.66, high * 0.62, T.TONGUE))
     if teeth:
-        inside.append(f'<path fill="#fff" d="M{n(-wide)} {n(-high * 1.2)}H{n(wide)}V{n(-high * 0.38)}Q0 {n(-high * 0.12)} {n(-wide)} {n(-high * 0.38)}Z"/>')
+        inside.append(
+            f'<path fill="#fff" d="M{n(-wide)} {n(-high * 1.2)}H{n(wide)}V{n(-high * 0.38)}Q0 {n(-high * 0.12)} {n(-wide)} {n(-high * 0.38)}Z"/>'
+        )
     inside.append("</g>")
     return part(
         name,
@@ -146,25 +156,31 @@ def lidded(side: str) -> str:
         if side == "left"
         else [(290, 272), (314, 283), (344, 282), (372, 270), (392, 254)]
     )
-    lash = [line[1], (line[1][0] - 9, line[1][1] + 8)] if side == "left" else [line[3], (line[3][0] + 10, line[3][1] + 6)]
+    lash = (
+        [line[1], (line[1][0] - 9, line[1][1] + 8)]
+        if side == "left"
+        else [line[3], (line[3][0] + 10, line[3][1] + 6)]
+    )
     return T.ink((line, [2.4, 6, 7.4, 6.4, 2.4]), (lash, [4, 0.6]))
 
 
 def named(markup: str) -> str:
     """The avatar's drawing with ids of its own, away from any other's in the page."""
     for name in ("hair-shape", "strand-shape", "face-shape"):
-        markup = markup.replace(f'id="{name}"', f'id="tib-{name}"').replace(f"#{name})", f"#tib-{name})")
+        markup = markup.replace(f'id="{name}"', f'id="tib-{name}"').replace(
+            f"#{name})", f"#tib-{name})"
+        )
     markup = re.sub(r' id="iris-(left|right)"', r' data-part="iris-\1"', markup)
     return re.sub(r' id="(?!tib-)[^"]*"', "", markup)
 
 
 def tiburon() -> str:
     body = tiburon_body()
-    yoke = (
-        "M224 437.5L160 460.6Q140 468 134 486L142 540L272 560L403 540L411 486Q405 468 384.5 460.6L320.5 437.5Z"
-    )
+    yoke = "M224 437.5L160 460.6Q140 468 134 486L142 540L272 560L403 540L411 486Q405 468 384.5 460.6L320.5 437.5Z"
     front = "M228 470H318L309 516L272 620L236 516Z"
-    collar_shade = shape([(250, 468, C), (233, 482.5, C), (234.5, 486, C), (249, 477, C), (259, 489, C)], T.SHADE) + shape(
+    collar_shade = shape(
+        [(250, 468, C), (233, 482.5, C), (234.5, 486, C), (249, 477, C), (259, 489, C)], T.SHADE
+    ) + shape(
         [(295, 468, C), (311.5, 482.5, C), (310.5, 487, C), (296, 477, C), (286, 489, C)], T.SHADE
     )
     # Where his cards are, from the hand that holds them (the image's right one, at 311, 593).
@@ -251,10 +267,28 @@ def sea(name: str, y: float, high: float, colour: str, crest: str, deep: float =
     foam, marks = "", ""
     for i in range(2 * SPAN // WAVE):
         x = -SPAN + i * WAVE
-        top += f"C{x + 60} {n(y + high * 0.9)} {x + 118} {n(y + high * 0.5)} {x + WAVE} {n(y)}" if i % 1 == 0 else ""
-        foam += brush([(x + 8, y + high * 0.42 + 9), (x + 60, y + high * 0.78 + 9), (x + 120, y + high * 0.52 + 9), (x + 172, y + 14)], [0.6, 5, 9, 1])
-        marks += brush([(x + 40, y + high + 44), (x + 74, y + high + 50), (x + 112, y + high + 43)], [0.6, 5, 0.6])
-        marks += brush([(x + 128, y + high + 92), (x + 152, y + high + 96), (x + 178, y + high + 91)], [0.6, 4, 0.6])
+        top += (
+            f"C{x + 60} {n(y + high * 0.9)} {x + 118} {n(y + high * 0.5)} {x + WAVE} {n(y)}"
+            if i % 1 == 0
+            else ""
+        )
+        foam += brush(
+            [
+                (x + 8, y + high * 0.42 + 9),
+                (x + 60, y + high * 0.78 + 9),
+                (x + 120, y + high * 0.52 + 9),
+                (x + 172, y + 14),
+            ],
+            [0.6, 5, 9, 1],
+        )
+        marks += brush(
+            [(x + 40, y + high + 44), (x + 74, y + high + 50), (x + 112, y + high + 43)],
+            [0.6, 5, 0.6],
+        )
+        marks += brush(
+            [(x + 128, y + high + 92), (x + 152, y + high + 96), (x + 178, y + high + 91)],
+            [0.6, 4, 0.6],
+        )
     d = f"{top}V{n(y + deep)}H{-SPAN}Z"
     return part(
         name,
@@ -266,8 +300,12 @@ def sea(name: str, y: float, high: float, colour: str, crest: str, deep: float =
 
 def fin(name: str, size: float) -> str:
     """It swims to the right; its base is at y 0."""
-    d = curve([(-78, 30, C), (-52, -10), (-14, -66), (44, -112, C), (32, -62), (40, -18), (62, 30, C)])
-    shade = curve([(44, -112, C), (32, -62), (40, -18), (62, 30, C), (24, 30, C), (14, -20), (22, -66)])
+    d = curve(
+        [(-78, 30, C), (-52, -10), (-14, -66), (44, -112, C), (32, -62), (40, -18), (62, 30, C)]
+    )
+    shade = curve(
+        [(44, -112, C), (32, -62), (40, -18), (62, 30, C), (24, 30, C), (14, -20), (22, -66)]
+    )
     wake = (
         brush([(70, 10), (104, 2), (128, 12), (150, 6)], [1, 8, 6, 1])
         + brush([(-84, 10), (-128, 0), (-176, 12), (-232, 4)], [1, 9, 6, 1])
@@ -309,11 +347,35 @@ def jaw(name: str, sign: int) -> str:
         big = 1 + 0.16 * math.sin(i * 2.4)
         # a smaller row behind
         bx = cx + step / 2
-        back += curve([(bx - 44, y(bx, 150), C), (bx - 16, y(bx, 90)), (bx + 6, y(bx, 40), C), (bx + 24, y(bx, 92)), (bx + 44, y(bx, 150), C)])
+        back += curve(
+            [
+                (bx - 44, y(bx, 150), C),
+                (bx - 16, y(bx, 90)),
+                (bx + 6, y(bx, 40), C),
+                (bx + 24, y(bx, 92)),
+                (bx + 44, y(bx, 150), C),
+            ]
+        )
         tip = -46 * big
         lean = 8 if cx < 0 else -8
-        teeth += curve([(cx - 64, y(cx, 158), C), (cx - 34, y(cx, 70)), (cx + lean, y(cx, tip), C), (cx + 34, y(cx, 70)), (cx + 64, y(cx, 158), C)])
-        shade += curve([(cx + lean, y(cx, tip), C), (cx + 34, y(cx, 70)), (cx + 64, y(cx, 158), C), (cx + 34, y(cx, 158), C), (cx + 18, y(cx, 76))])
+        teeth += curve(
+            [
+                (cx - 64, y(cx, 158), C),
+                (cx - 34, y(cx, 70)),
+                (cx + lean, y(cx, tip), C),
+                (cx + 34, y(cx, 70)),
+                (cx + 64, y(cx, 158), C),
+            ]
+        )
+        shade += curve(
+            [
+                (cx + lean, y(cx, tip), C),
+                (cx + 34, y(cx, 70)),
+                (cx + 64, y(cx, 158), C),
+                (cx + 34, y(cx, 158), C),
+                (cx + 18, y(cx, 76)),
+            ]
+        )
     return part(
         name,
         f'<path fill="{GUM_DARK}" d="M{-SPAN} {far}{skin_edge.replace("L", "L", 1)}L{SPAN} {far}Z"/>',
@@ -333,17 +395,32 @@ def splash() -> str:
     drops = []
     for i in range(16):
         r = 9 + (i * 7) % 13
-        d = curve([(0, -r * 1.9, C), (r * 0.7, -r * 0.3), (r * 0.8, r * 0.6), (0, r * 1.1), (-r * 0.8, r * 0.6), (-r * 0.7, -r * 0.3)])
-        drops.append(part(f"drop-{i}", outlined(d, CREAM if i % 3 == 0 else SEA_FAR, 5, INK), hidden=True))
+        d = curve(
+            [
+                (0, -r * 1.9, C),
+                (r * 0.7, -r * 0.3),
+                (r * 0.8, r * 0.6),
+                (0, r * 1.1),
+                (-r * 0.8, r * 0.6),
+                (-r * 0.7, -r * 0.3),
+            ]
+        )
+        drops.append(
+            part(f"drop-{i}", outlined(d, CREAM if i % 3 == 0 else SEA_FAR, 5, INK), hidden=True)
+        )
     return "\n".join(drops)
 
 
 def glint() -> str:
     a, b = 46, 13
-    d = "M" + " ".join(
-        f"{'L' if i else ''}{n((a if i % 2 == 0 else b) * math.sin(i * math.pi / 4))} {n(-(a if i % 2 == 0 else b) * math.cos(i * math.pi / 4))}"
-        for i in range(8)
-    ) + "Z"
+    d = (
+        "M"
+        + " ".join(
+            f"{'L' if i else ''}{n((a if i % 2 == 0 else b) * math.sin(i * math.pi / 4))} {n(-(a if i % 2 == 0 else b) * math.cos(i * math.pi / 4))}"
+            for i in range(8)
+        )
+        + "Z"
+    )
     return part("glint", outlined(d, "#f2b233", 5, INK), hidden=True)
 
 
