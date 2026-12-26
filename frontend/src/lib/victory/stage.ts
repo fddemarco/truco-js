@@ -27,7 +27,7 @@ function layered(file: string): string | null {
   return layers.length === 3 ? layers.join("").replaceAll("data-layer", "data-part") : null;
 }
 
-type Part = SVGElement & { at?: string; off?: boolean };
+type Part = SVGElement & { at?: string; off?: boolean; fade?: number };
 const parts = new WeakMap<Element, Map<string, Part[]>>();
 
 /** Put every part where the pose says. Only what changed is written. */
@@ -49,6 +49,10 @@ export function paint(svg: SVGSVGElement, pose: Pose): void {
         // display, not visibility: a hidden part's own parts would show through.
         el.removeAttribute("visibility");
         el.style.display = place.show ? "" : "none";
+      }
+      if (place.fade !== undefined && el.fade !== place.fade) {
+        el.fade = place.fade;
+        el.style.opacity = place.fade < 1 ? String(place.fade) : "";
       }
       if (place.show !== false && el.at !== at) {
         el.at = at;

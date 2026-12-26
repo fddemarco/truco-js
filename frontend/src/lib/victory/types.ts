@@ -28,8 +28,8 @@ export interface Scene {
   character: Character;
   words: Word[];
   body: Body;
-  /** It comes from far away instead of from below, growing from this height: the horizon. */
-  horizon?: number;
+  /** It appears little by little in its place, instead of coming from below. */
+  fades?: boolean;
   /** What is around the avatar at a second. */
   around: (t: number, view: View) => Pose;
 }
@@ -41,8 +41,6 @@ export const BUILT = 3.6;
 
 /** From this far below nothing of the avatar is seen, not even a hat. */
 const FAR = 960;
-/** How big it is when it starts from the horizon: a speck. */
-const SPECK = 0.04;
 
 /** Where everything is at a second: what is around comes part by part, and then the avatar, which
  *  is bent into its pose as it comes (`taken`, in build.ts). */
@@ -50,15 +48,13 @@ export function poseOf(scene: Scene, t: number, view: View): Pose {
   const { tilt = 0, lift = 0 } = scene.body;
   const now = taken(t);
   const way = come(t);
-  // By multiplying, not adding: what comes closer at a steady pace looks like this.
-  const near = scene.horizon === undefined ? 1 : SPECK ** (1 - way);
-  const below = scene.horizon === undefined ? FAR * (1 - way) : (scene.horizon - 900) * (1 - near);
-  const down = below - lift * now;
+  const down = (scene.fades ? 0 : FAR * (1 - way)) - lift * now;
   return {
     ...scene.around(t, view),
     character: {
-      ...stand({ down, size: near * (1 + 0.01 * t), turn: tilt * now }),
+      ...stand({ down, size: 1 + 0.01 * t, turn: tilt * now }),
       ...from(t, AVATAR),
+      fade: scene.fades ? way : 1,
     },
   };
 }

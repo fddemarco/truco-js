@@ -76,18 +76,16 @@ describe.each(SCENES)("$character", (scene) => {
   it("comes into its pose in one smooth movement and holds it", () => {
     const view = viewOf(1280, 720);
     expect([taken(0), taken(BEATS[AVATAR]), taken(BUILT), taken(MS / 1000)]).toEqual([0, 0, 1, 1]);
-    // It only comes, from below or from the horizon, and never far from one frame to the next.
+    // It only comes, from below or out of nothing, and never far from one frame to the next.
     const at = (t: number) => poseOf(scene, t, view).character;
-    const size = (t: number) => at(t).scale as number;
-    expect(size(BUILT)).toBeCloseTo(1 + 0.01 * BUILT);
-    const way = scene.horizon === undefined ? 1 : -1;
+    expect([at(BEATS[AVATAR]).fade, at(BUILT).fade]).toEqual([scene.fades ? 0 : 1, 1]);
     const step = 1 / 60;
     for (let t = BEATS[AVATAR]; t < BUILT; t += step) {
-      const up = way * (at(t).y! - at(t + step).y!);
+      const up = at(t).y! - at(t + step).y!;
       expect(up).toBeGreaterThanOrEqual(0);
       expect(up).toBeLessThan(22);
-      expect(size(t + step) / size(t)).toBeGreaterThanOrEqual(1);
-      expect(size(t + step) / size(t)).toBeLessThan(1.09);
+      expect(at(t + step).fade! - at(t).fade!).toBeGreaterThanOrEqual(0);
+      expect(at(t + step).fade! - at(t).fade!).toBeLessThan(0.03);
       expect(taken(t + step) - taken(t)).toBeGreaterThanOrEqual(0);
       expect(taken(t + step) - taken(t)).toBeLessThan(0.03);
     }

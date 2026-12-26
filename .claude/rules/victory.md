@@ -16,7 +16,7 @@ paths:
   One scene per avatar (`lib/victory/scenes/<character>.ts`), always the same, and it says one of its words, picked at random.
 - **Nothing is written on the screen,** not even the word: no name, no "MVP", no caption, no letters in the drawings, and the skip button is an icon. The word is only heard, in English in every language, so it doesn't go in `messages.ts`.
 - **The place, the avatar, its pose, its word.** The avatar comes up with one expression that never changes, and takes a simple pose as it comes, in one slow movement without a bounce or a stop (`come` and `taken` in `build.ts`), and holds it: the head leans or nods, the face turns a little, the shoulders rise, the figure tilts (`Body` in `figure.ts`; a test checks that it is smooth and held).
-  A scene with a `horizon` has it come from there instead of from below, growing (Tiburón, out of the sea); its drawing then needs an end of its own that can be seen from far (`water` in `tiburon.py`).
+  A scene with `fades` has it appear in its place instead (Tiburón, in the sea).
 - **The avatar is one drawing, and it is bent, never taken apart.** It is its whole portrait without the cards and the hands, made only of paths, and `bend` in `figure.ts` moves every point of it with one smooth function: the head goes whole, the body stays, and the neck is what is between.
   Don't cut it into parts to move one of them: a head set on a body drawn apart looked like two pieces stitched together. A test checks that a pose neither folds nor tears it; if it does, soften the pose or lengthen `neck` in `figures.py`.
 - **No hands and nothing held:** the window's edge cuts the drawing above them. Hands, gloves and gestures were tried, and looked bad.

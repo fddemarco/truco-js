@@ -39,6 +39,8 @@ export interface Place {
   about?: readonly [number, number];
   scale?: number | readonly [number, number];
   show?: boolean;
+  /** How much of it is seen, from 0 to 1. */
+  fade?: number;
 }
 export type Pose = Record<string, Place>;
 

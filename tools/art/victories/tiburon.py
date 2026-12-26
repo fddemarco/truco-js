@@ -2,7 +2,6 @@
 
 # ruff: noqa: E501
 
-import re
 import xml.etree.ElementTree as ET
 
 import tiburon as T
@@ -30,28 +29,9 @@ def tiburon() -> tuple[Figure, str]:
                 parent.remove(el)
     ET.register_namespace("", "http://www.w3.org/2000/svg")
     f = Figure(
-        "tiburon", chin=(272, 409), face=(264, 266, 160), neck=60, edge=632, size=1.37, water=water
+        "tiburon", chin=(272, 409), face=(264, 266, 160), neck=60, edge=632, size=1.37
     )  # fmt: skip
     return f, "".join(ET.tostring(el, encoding="unicode") for el in whole)
-
-
-def water(drawing: str) -> str:
-    """Where the sea cuts him, for when he is still far. Once he is here the near waves hide it."""
-    # In tenths of the scene's unit, as the drawing.
-    line = [(-260, 846), (-170, 856), (-80, 848), (10, 858), (100, 848), (190, 856), (260, 846)]
-    top = "L".join(f"{x * 10} {y * 10}" for x, y in line)
-    strokes = [
-        (brush(line, [1, 8, 9, 9, 9, 8, 1]), INK),
-        (brush([(x * 0.86, y + 15) for x, y in line], [1, 5, 7, 6, 7, 5, 1]), CREAM),
-    ]
-    marks = "".join(
-        f'<path fill="{colour}" d="{re.sub(r"-?[0-9.]+", lambda v: str(round(float(v[0]) * 10)), d)}"/>'
-        for d, colour in strokes
-    )
-    return (
-        f'<clipPath id="tiburon-water"><path d="M-9000 -9000L{top}L9000 -9000Z"/></clipPath>'
-        f'<g clip-path="url(#tiburon-water)">{drawing}</g>{marks}'
-    )  # fmt: skip
 
 
 # --- The sea and a red sun -----------------------------------------------------------------------
