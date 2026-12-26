@@ -20,7 +20,7 @@ src/
     games.ts             the hub's catalogue (GAMES: each lib/<id>/entry.ts: id, name, group, order, hint, `soon` while being built, players, the cards on its tile, its arcade paint; GROUPS)
     byGame.ts            a game registers itself: how what every game has (`import.meta.glob("./*/entry.ts")`) is read by id (docs/adding-a-game.md)
     tables.ts            TABLES: the table of each game at /play/<id>, its lib/<id>/table.ts
-    flags.ts             what each build has (developer: the site, with /dev; user: the app in Google Play): `.claude/rules/shop.md`
+    flags.ts             (with published.json) what each build has (developer: the site, with /dev; user: the app in Google Play): `.claude/rules/shop.md`
     shop/                the app's shop: things, purse, what a game pays, Google Play: `.claude/rules/shop.md`
     native.ts            what the app for phones does that a page doesn't (Android's back button)
     legacy.ts            movedPath: where an old link (/play, /learn, /rules, /truco/play) lives now

@@ -2,7 +2,8 @@ import { fireEvent, render, screen } from "@testing-library/svelte";
 import { describe, expect, it, vi } from "vitest";
 import { isLocalRequest } from "$lib/local/server";
 import ChinchonTable from "./ChinchonTable.svelte";
-import { stepBeat, THINK_MS } from "./session.svelte";
+import { stepBeat } from "./session.svelte";
+import TIMES from "./times";
 import { eventText } from "./text";
 import {
   byNumber,
@@ -293,7 +294,7 @@ describe("chinchón's words and beats", () => {
     const theirs = stepBeat({ index: 2, seat: 1, events: [ev("robar")], view }, 0);
     const cut = stepBeat({ index: 3, seat: 1, events: [ev("cortar"), ev("chinchon")], view }, 0);
     expect(mine.think).toBe(0);
-    expect(theirs.think).toBe(THINK_MS);
+    expect(theirs.think).toBe(TIMES.think.ms);
     expect(cut.think).toBe(0);
     expect(cut.ms).toBeGreaterThan(theirs.ms);
   });

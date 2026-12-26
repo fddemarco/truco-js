@@ -4,7 +4,7 @@
   import CheerLayer from "$lib/cheers/CheerLayer.svelte";
   import type { GameCheers } from "$lib/cheers/grade";
   import { t } from "$lib/i18n.svelte";
-  import { flags } from "$lib/flags";
+  import { DEVELOPER, flags, readChosen } from "$lib/flags";
   import { payFor } from "$lib/shop/payout";
   import { profile } from "$lib/profile.svelte";
   import { off } from "$lib/view";
@@ -38,6 +38,9 @@
     /** How great the game's moves are, if its rules can say: a rare one earns a word. */
     cheers?: GameCheers<B>;
   } = $props();
+
+  // /dev's "Probar" puts a panel at the tables to set how long each event is shown.
+  let tuning = $state(DEVELOPER && readChosen().tuning === true);
 
   let joinName = $state(profile.name);
 
@@ -99,6 +102,12 @@
 
 {#if cheers}
   <CheerLayer {cheers} beat={game.beat} thinking={game.thinking} mySeats={game.mySeats} />
+{/if}
+
+{#if tuning && game.view}
+  {#await import("$lib/components/TimesPanel.svelte") then { default: TimesPanel }}
+    <TimesPanel {game} onClose={() => (tuning = false)} />
+  {/await}
 {/if}
 
 <!-- The polls' round trip, at the very top: tells a slow network from a slow server. -->

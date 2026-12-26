@@ -1,16 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GameEvent, GameView, StepView } from "$lib/api/client";
-import {
-  ACT_MS,
-  BANNER_MS,
-  DEFAULT_TIMING,
-  ENVIDO_STAGGER_MS,
-  HUMAN_MS,
-  speedOf,
-  stepBeats,
-  timingLabel,
-  type Beat,
-} from "./animation";
+import { DEFAULT_TIMING, speedOf, stepBeats, timingLabel, type Beat } from "./animation";
+import TIMES from "./truco/times";
 
 const ev = (kind: string, extra: Partial<GameEvent> = {}): GameEvent => ({
   seat: 1,
@@ -48,9 +39,9 @@ describe("stepBeats", () => {
       }) as unknown as GameView;
     const resolved = (mode: string) =>
       stepBeats([{ index, seat: null, events: [ev("envido_resuelto")], view: view(mode) }])[0];
-    expect(resolved("strict").ms).toBe(BANNER_MS + 3 * ENVIDO_STAGGER_MS);
+    expect(resolved("strict").ms).toBe(TIMES.ronda.ms + 3 * TIMES.numeros.ms);
     // interactive: each number was its own beat already
-    expect(resolved("interactive").ms).toBe(BANNER_MS);
+    expect(resolved("interactive").ms).toBe(TIMES.ronda.ms);
   });
 
   it("makes a beat per card or canto and skips bookkeeping", () => {
@@ -86,14 +77,14 @@ describe("stepBeats", () => {
     for (const b of many) {
       expect(b.ms).toBeGreaterThanOrEqual(1000);
       expect(b.ms).toBeLessThanOrEqual(2000);
-      expect(b.ms - b.think).toBe(ACT_MS);
+      expect(b.ms - b.think).toBe(650);
     }
     expect(new Set(many.map((b) => b.ms)).size).toBeGreaterThan(1); // not robotic
     const [human, ronda] = beats([ev("quiero", { seat: 0 }), ev("ronda", { seat: 3 })], bots);
-    expect(human).toMatchObject({ ms: ACT_MS, think: 0 }); // a canto: its own time
+    expect(human).toMatchObject({ ms: 650, think: 0 }); // a canto: its own time
     const [card] = beats([ev("jugar", { seat: 0 })], bots);
-    expect(card).toMatchObject({ ms: HUMAN_MS, think: 0 });
-    expect(ronda).toMatchObject({ ms: BANNER_MS, think: 0 });
+    expect(card).toMatchObject({ ms: TIMES.carta.ms, think: 0 });
+    expect(ronda).toMatchObject({ ms: TIMES.ronda.ms, think: 0 });
   });
 
   it("scales every beat by the animations' speed, but a canto lasts its own time", () => {
@@ -105,7 +96,7 @@ describe("stepBeats", () => {
       ev("reparto"),
     ];
     const bots = new Set([1]);
-    const normal = { animations: 1, cantoMs: 900, senaMs: 100 };
+    const normal = { animations: 1, cantoMs: 1100, senaMs: 100 };
     const [, , , ronda, deal] = stepBeats([step(events)], bots, normal);
     for (const animations of [2, 5]) {
       const pace = 1 / animations;
@@ -118,15 +109,15 @@ describe("stepBeats", () => {
       expect(card.ms).toBeGreaterThanOrEqual(Math.floor(1000 * pace));
       expect(card.ms).toBeLessThanOrEqual(Math.ceil(2000 * pace));
       // the bot thinks at the animations' pace, then its canto stays up the canto time
-      expect(truco.ms).toBe(truco.think + 900);
+      expect(truco.ms).toBe(truco.think + 1100);
       expect(truco.think).toBeLessThanOrEqual(Math.ceil(1350 * pace));
-      expect(quiero).toMatchObject({ ms: 900, think: 0 });
+      expect(quiero).toMatchObject({ ms: 1100, think: 0 });
     }
   });
 
   it("defaults to the old fast pace, with cantos 0.2 s longer than they were there", () => {
     const [quiero] = stepBeats([step([ev("quiero", { seat: 0 })])], new Set(), DEFAULT_TIMING);
-    expect(quiero.ms).toBe(HUMAN_MS * 0.5 + 200);
+    expect(quiero.ms).toBe(550);
     expect(speedOf(DEFAULT_TIMING)).toBe("fast");
     expect(speedOf({ ...DEFAULT_TIMING, animations: 1 })).toBe("normal");
     expect(speedOf({ ...DEFAULT_TIMING, animations: 5 })).toBe("instant");
@@ -134,6 +125,6 @@ describe("stepBeats", () => {
 
   it("labels each slider's value", () => {
     expect(timingLabel("animations", 2.5, "es")).toBe("2,5×");
-    expect(timingLabel("cantoMs", 550, "en")).toBe("0.55 s");
+    expect(timingLabel("cantoMs", 550, "en")).toBe("1×");
   });
 });

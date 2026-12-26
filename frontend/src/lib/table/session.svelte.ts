@@ -13,6 +13,7 @@
  * Tokens go in the X-Seat-Token header, never in URLs.
  */
 import { api, errorMessage } from "$lib/api/client";
+import { DEVELOPER } from "$lib/flags";
 import { t } from "$lib/i18n.svelte";
 import { log } from "$lib/log";
 import { isLocalGame } from "$lib/local/server";
@@ -66,6 +67,12 @@ export async function joinSeat(
   return { token: res.data.token };
 }
 
+/** Everything that happens in a beat: most games' have several events in one. */
+function kindsOf(b: Beat): string[] {
+  const { events = [] } = b as { events?: { kind: string }[] };
+  return [b.kind, ...events.map((e) => e.kind)];
+}
+
 export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
   readonly gameId: string;
   tokens = $state<Record<number, string>>({});
@@ -108,6 +115,12 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
   private settledVersion = -1;
   protected readonly queue: BeatQueue<B>;
   private gone = false;
+  /**
+   * A developer build remembers the last beat of each kind of event, and the table before it, to
+   * show it again with other times (TimesPanel). The beat is made anew each time.
+   */
+  seen = $state.raw<Record<string, { before: V | null; again: () => B | undefined }>>({});
+  private readonly remakes = new WeakMap<object, () => B | undefined>();
   /** The last full poll's ETag and when it came: what a conditional poll sends. */
   private etag: string | null = null;
   private fullAt = 0;
@@ -142,6 +155,11 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
           ms: b.ms,
           think: b.think,
         });
+        const again = this.remakes.get(b);
+        if (again) {
+          const seen = { before: this.view, again };
+          this.seen = { ...this.seen, ...Object.fromEntries(kindsOf(b).map((k) => [k, seen])) };
+        }
         this.beat = b;
         this.thinking = b.think > 0;
         // While a bot thinks the table stays as it was; then the move is made.
@@ -382,6 +400,16 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
     void this.refresh();
   }
 
+  /** Show the last event of this kind again, as it is shown now. False: it can't be, now. */
+  replay(kind: string): boolean {
+    const seen = this.seen[kind];
+    const again = seen && !this.busy && seen.before?.me === this.view?.me && seen.again();
+    if (!again) return false;
+    this.view = seen.before;
+    this.queue.push([again]);
+    return true;
+  }
+
   setLook(seat: number | null): void {
     this.look = seat;
     void this.refresh();
@@ -436,7 +464,13 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
       }
       return;
     }
-    const moves = this.beatsFor(next, latest, this.lastStep);
+    const from = this.lastStep;
+    const moves = this.beatsFor(next, latest, from);
+    if (DEVELOPER)
+      // With a table already there, so that making them again doesn't put `base` on screen.
+      moves.forEach((b, i) =>
+        this.remakes.set(b, () => this.beatsFor(next, latest ?? next, from).at(i)),
+      );
     if (latest && next.version !== latest.version) {
       log.debug("game.view", {
         game_id: this.gameId,

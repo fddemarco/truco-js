@@ -2,7 +2,8 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/sve
 import { describe, expect, it, vi } from "vitest";
 import BurakoTable from "./BurakoTable.svelte";
 import { arrange, tiles } from "./rules";
-import { SHOW_END_MS, stepBeat, THINK_MS } from "./session.svelte";
+import { stepBeat } from "./session.svelte";
+import TIMES from "./times";
 import { eventText, hintText, teamName } from "./text";
 import type { BurakoEvent, BurakoMove, BurakoSideView, BurakoView } from "./types";
 
@@ -407,11 +408,11 @@ describe("burako's words and beats", () => {
       events: kinds.map((k) => ev(k, { seat })),
       view,
     });
-    expect(stepBeat(step(1, "robar"), 0)).toMatchObject({ think: THINK_MS, ms: 650 });
-    expect(stepBeat(step(0, "robar"), 0)).toMatchObject({ think: 0, ms: 650 - THINK_MS });
+    expect(stepBeat(step(1, "robar"), 0)).toMatchObject({ think: TIMES.think.ms, ms: 650 });
+    expect(stepBeat(step(0, "robar"), 0)).toMatchObject({ think: 0, ms: 650 - TIMES.think.ms });
     expect(stepBeat(step(1, "bajar", "canasta"), 0)).toMatchObject({ kind: "canasta", ms: 1300 });
     expect(stepBeat(step(1, "bajar", "muerto"), 0)).toMatchObject({ kind: "muerto", ms: 1500 });
-    expect(stepBeat(step(1, "tirar", "cerrar", "fin_mano"), 0)).toMatchObject({ ms: SHOW_END_MS });
+    expect(stepBeat(step(1, "tirar", "cerrar", "fin_mano"), 0)).toMatchObject({ ms: TIMES.end.ms });
     expect(stepBeat(step(null, "reparto"), 0)).toMatchObject({ kind: "reparto", seat: null });
   });
 });

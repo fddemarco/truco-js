@@ -25,7 +25,7 @@ describe("SpeedSettings", () => {
       target: { value: "1200" },
     });
     expect(profile.timing).toEqual({ ...DEFAULT_TIMING, cantoMs: 1200 });
-    expect(screen.getByText("1,2 s")).toBeTruthy();
+    expect(screen.getByText("2,18×")).toBeTruthy();
     await fireEvent.input(screen.getByRole("slider", { name: "Señas" }), {
       target: { value: "300" },
     });

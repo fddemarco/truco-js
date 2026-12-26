@@ -35,6 +35,7 @@ class Limit:
 
 
 LIMITS = {
+    "github": Limit(20, 600),
     "games": Limit(30, 600),
     # A busy page ships a batch every 10 s; a whole table on one address stays under this.
     "logs": Limit(240, 60),

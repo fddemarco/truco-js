@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/svelte";
 import { describe, expect, it, vi } from "vitest";
 import DominoTable from "./DominoTable.svelte";
-import { stepBeat, THINK_MS } from "./session.svelte";
+import { stepBeat } from "./session.svelte";
+import TIMES from "./times";
 import { eventText, teamName } from "./text";
 import type { DominoEvent, DominoMove, DominoView } from "./types";
 
@@ -262,7 +263,7 @@ describe("dominó's words and beats", () => {
     const step = (seat: number, ...kinds: string[]) =>
       ({ index: 1, seat, view, events: kinds.map((k) => ev(k)) }) as Parameters<typeof stepBeat>[0];
     expect(stepBeat(step(0, "jugar"), 0).think).toBe(0);
-    expect(stepBeat(step(1, "jugar"), 0).think).toBe(THINK_MS);
+    expect(stepBeat(step(1, "jugar"), 0).think).toBe(TIMES.think.ms);
     expect(stepBeat(step(1, "pasar"), 0).think).toBe(0);
     const last = stepBeat(step(0, "jugar", "domino", "fin_mano"), 0);
     expect(last.ms).toBeGreaterThan(stepBeat(step(0, "jugar"), 0).ms);

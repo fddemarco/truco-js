@@ -1,6 +1,6 @@
 # Deployment
 
-The app runs on free tiers. The database is **Neon** Postgres. **Vercel** serves both the SPA (static files) and the API (FastAPI as a Python function). Anyone with the URL can play: there is no password (section 3).
+The app runs on free tiers. The database is **Neon** Postgres. **Vercel** serves both the SPA (static files) and the API (FastAPI as a Python function). It asks for a Vercel login (section 3).
 
 ```
 browser ──▶ Vercel ─┬─ /*      service "frontend": static SPA (frontend/build)
@@ -66,13 +66,32 @@ DATABASE_URL='<the pooled URL>' make win-rates   # about 10 minutes; replaces th
 
 Environment variable changes only apply to new deployments, so redeploy after changing one.
 
-## 3. Access: open to everyone
+## 3. Access and publishing
 
-There are no accounts and no password: anyone with the URL can play. What protects the free quotas is the Vercel Firewall and the app's own limits (section 7). The reasons are in [ADR 0005](adr/0005-open-the-app-without-a-password.md).
+### Who can open the site
 
-To shut strangers out in an emergency, turn on **Attack Mode** in Vercel (Firewall), which challenges every visitor, or block the address in the firewall.
+The site is where the app's makers try what is coming, so it is private ([decision record](adr/2026-12-26-the-website-is-private.md)). In Vercel, **Settings → Deployment Protection → Vercel Authentication**, choose **All Deployments**. Then check it in a private window: the production domain has to ask for a login.
 
-Previews aren't public. They share production's database, so Vercel Authentication is on with **Standard Protection** (Settings → Deployment Protection), which asks for a Vercel login everywhere except the [production domain](https://vercel.com/docs/deployment-protection). Don't change it to All Deployments: that would lock players out of production.
+- Who has no access to the Vercel project can't open the site, nor an online room's link. On the Hobby plan, look at how many people you can invite.
+- Standard Protection isn't enough: it leaves the production domain open.
+- Previews share production's database, so never turn the protection off for them.
+
+If the site opens to everyone again, what protects the free quotas is the Vercel Firewall and the app's own limits (section 7). In an emergency, turn on **Attack Mode** in Vercel (Firewall), or block the address there.
+
+### Let /dev publish (once)
+
+**Publicar**, in `/dev`, opens a pull request as whoever signs in with GitHub ([decision record](adr/2026-12-26-dev-publishes-with-a-pull-request.md)). It needs a GitHub App, made by the repository's owner:
+
+1. GitHub → **Settings → Developer settings → GitHub Apps → New GitHub App**:
+   - **Homepage URL:** the site's. **Callback URL:** `https://<domain>/dev`, exactly.
+   - **Webhook → Active:** off.
+   - **Repository permissions:** Contents and Pull requests, both **Read and write**. Nothing else.
+   - **Where can this GitHub App be installed:** only on this account.
+2. **Generate a new client secret**, and copy it with the **Client ID**. It needs no private key.
+3. **Install App**, on `truco-js` only.
+4. In Vercel, add `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` for Production, and release a version.
+
+To try it locally, make another app with `http://localhost:5173/dev` as its callback, and put both values in `.env`.
 
 ## 4. Testing against Postgres
 
@@ -126,7 +145,7 @@ To go back, use **Instant Rollback** in Vercel (on Hobby, to the previous deploy
 
 1. In the Vercel project: **Settings → Git → Connect Git Repository**, pick GitHub and `fddemarco/truco-js`. Install the Vercel GitHub app on the repository when asked.
 2. Create the branch `production` from `main` on GitHub, then set it as the production branch: **Settings → Environments → Production → Branch Tracking**. While that says `main`, a release only makes a preview.
-3. **Settings → Deployment Protection:** keep Vercel Authentication on **Standard Protection**: previews need a Vercel login, and the production domain stays open to everyone (section 3).
+3. **Settings → Deployment Protection:** Vercel Authentication on **All Deployments** (section 3).
 4. Optional: in **Settings → Deployment Checks**, require the GitHub checks (`ci.yml`), so production waits for them. Without it, a version tagged right after a merge deploys while the checks are still running.
 5. Release a version and check `https://<domain>/api/health`.
 

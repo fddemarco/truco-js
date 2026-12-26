@@ -22,6 +22,11 @@ class Settings(BaseSettings):
     # is never unpickled. Required with DATABASE_URL; locally, DATA_DIR/state.key is made on
     # first use. At least 32 characters (`openssl rand -base64 32`).
     state_key: str | None = None
+    # The GitHub App people sign in with to publish from /dev (docs/deployment.md, section 3).
+    # Unset: /dev still previews, and can't publish.
+    github_client_id: str | None = None
+    github_client_secret: str | None = None
+    github_repo: str = "fddemarco/truco-js"
     # Take the client's address from X-Forwarded-For (rate limits, app/ratelimit.py). Only
     # behind a proxy that sets it, as Vercel's edge does (on by default there); otherwise a
     # client could forge it.

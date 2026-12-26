@@ -8,7 +8,6 @@ export default {
   order: 4,
   hint: "hub.conga",
   players: [2, 4],
-  inApp: "soon",
   cards: [
     [11, "copa"],
     [12, "copa"],

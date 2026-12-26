@@ -7,30 +7,24 @@ import { api } from "$lib/api/client";
 import { play as sound } from "$lib/audio.svelte";
 import { seatHeader, TableSession, type ApiResult } from "$lib/table/session.svelte";
 import type { Beat } from "$lib/table/beats";
+import { timesOf } from "$lib/times.svelte";
+import TIMES from "./times";
 import type { DominoEvent, DominoStepView, DominoView, Side, Tile } from "./types";
 
 export interface DominoBeat extends Beat<DominoView> {
   events: DominoEvent[];
 }
 
-// The server waits these times before the next deal: keep SHOW_MS and SHOW_END_MS in the backend's
-// `app/games/domino/session.py` equal.
-export const THINK_MS = 600; // a bot or another player, before its tile shows
-const PLAY_MS = 600;
-const DRAW_MS = 450;
-const PASS_MS = 900; // long enough to read who passed
-const DEAL_MS = 700;
-const END_MS = 1500; // the last tile, before the hand's points cover the line
-
 let nextId = 1;
 
 /** One beat per step: how long it stays on screen depends on what happened. */
 export function stepBeat(step: DominoStepView, me: number | null): DominoBeat {
+  const at = timesOf("domino", TIMES);
   const kind = step.events[0]?.kind ?? "reparto";
   // Nobody thinks before a pass: there is nothing else to do.
-  const think = kind === "jugar" && step.seat !== me ? THINK_MS : 0;
-  let ms = { jugar: PLAY_MS, robar: DRAW_MS, pasar: PASS_MS }[kind] ?? DEAL_MS;
-  if (step.events.some((e) => e.kind === "fin_mano")) ms = END_MS;
+  const think = kind === "jugar" && step.seat !== me ? at.think : 0;
+  let ms = { jugar: at.play, robar: at.draw, pasar: at.pass }[kind] ?? at.deal;
+  if (step.events.some((e) => e.kind === "fin_mano")) ms = at.end;
   return {
     id: nextId++,
     seat: step.seat ?? null,

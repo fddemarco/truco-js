@@ -2,9 +2,15 @@
 
 The app is the website's code, built for a phone (`docs/adr/2026-12-24-phones-get-the-web-app-inside-capacitor.md`). It plays truco without a connection and has the shop. What it has and what it doesn't is in the flags (`docs/adr/2026-12-24-one-code-base-two-builds.md`).
 
-## See it on the website
+## Choose what it has
 
-The website is the developer build. Open `/dev` and press **Como la app**: this browser shows what the app's players will see, shop included, with purchases that charge nobody. **Como el sitio** goes back. Nobody else sees the change.
+The website is the developer build. Open `/dev`:
+
+1. **Ver este navegador como: La app** shows what the app's players will see, shop included, with purchases that charge nobody.
+2. Switch features on and off, for the site and for the app, and choose each game: not there, coming soon, or playable. What the app can't have yet says why. **En desuso** turns something off for everyone, until its code is deleted. Only this browser sees the changes.
+3. Set how long each event of a game is shown, under **Tiempos en pantalla**. **Probar** opens the game with a panel at the table: a change is seen from the next event on, and **Ver** shows the last one of that kind again. The times are the same for the site and the app.
+4. **Publicar** signs you in with GitHub and opens a pull request with them. Its checks run on that combination, and the Android workflow builds its APK.
+5. Merge it and release a version (`docs/deployment.md`, section 6): the site has it. For the app's players, make the Android release after that.
 
 `/dev` also adds fósforos, empties the purse, and says how the next pretend purchase goes (bought, pending, cancelled or failed).
 
@@ -46,12 +52,13 @@ Done once, by the owner of the account:
    In GitHub, Settings > Secrets and variables > Actions: `ANDROID_KEYSTORE_BASE64` (what the second command printed), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`upload`) and `ANDROID_KEY_PASSWORD`.
 4. **The products.** Monetize > Products > One-time products: one for each `product` in `frontend/src/lib/shop/items/`, with the same id, active. Today it is `pet_carpincho` (US$1.99 suggested). The price that players see is the one set there.
 5. **License testers.** Settings > License testing: the accounts listed there buy without being charged, in a version installed from Google Play's internal test.
-6. The store's page: privacy policy, content rating, audience (13 or older keeps it out of the Families rules) and data safety (the app sends nothing to us; Google handles the purchases).
+6. The store's page: privacy policy (at a public address: the site asks for a login), content rating, audience (13 or older keeps it out of the Families rules) and data safety (the app sends nothing to us; Google handles the purchases).
 
-For each version: run the **Android release** workflow with its number (`1.0.0`), download the `.aab` and upload it in Play Console, first to the internal test. The workflow publishes nothing by itself.
+For each version: release the site first, then run the **Android release** workflow with its number (`1.0.0`). It builds what the site runs (the `production` branch), whichever branch you run it from. Then download the `.aab` and upload it in Play Console, first to the internal test. The workflow publishes nothing by itself.
 
 ## Give the app something new
 
-- **A feature:** its `app` in `frontend/src/lib/flags.ts`.
-- **A game:** `inApp: "ready"` in its `entry.ts`, and its `payout.ts` (`docs/adding-a-game.md`).
+- **A feature or a game it can have already:** publish it from `/dev`.
+- **A new feature:** its flag in `frontend/src/lib/flags.ts`, and its values in `published.json`.
+- **A game it can't have yet:** its `payout.ts` (`docs/adding-a-game.md`), then `/dev`.
 - **Something for the shop:** a file in `frontend/src/lib/shop/items/` (`.claude/rules/shop.md`), and its product in Play Console if it is sold for money.

@@ -6,8 +6,9 @@
 import type { RoomOptions } from "$lib/api/client";
 import { byGame } from "$lib/byGame";
 import { cardSrc, type Suit } from "$lib/cards";
-import { flags } from "$lib/flags";
+import { flags, gamesInApp } from "$lib/flags";
 import type { MessageKey } from "$lib/i18n.svelte";
+import type { Published } from "$lib/published";
 
 /** Games played at a table with other people or bots, set up with the shared screens: the API's. */
 export type TableGameId = RoomOptions["game"];
@@ -26,11 +27,6 @@ export interface GameEntry {
   hint: MessageKey;
   /** Still being built: the hub shows it shut, as coming soon. */
   soon?: boolean;
-  /**
-   * The app for phones ($lib/flags) has it, or shows it as coming soon; without this it isn't
-   * there. One it has needs a `payout.ts` ($lib/shop/payout).
-   */
-  inApp?: "ready" | "soon";
   players: readonly [min: number, max: number];
   /** False for a game so simple that how to play says it all: its home has no Aprender. */
   lessons?: false;
@@ -49,13 +45,21 @@ export interface GameEntry {
 export type Game = GameEntry & { href: string | null };
 
 const last = Number.MAX_SAFE_INTEGER;
-/** The games to show: every one, or those the app has and the ones it announces. */
-export const offered = (games: readonly GameEntry[], every: boolean): GameEntry[] =>
-  every
-    ? [...games]
-    : games.filter((g) => g.inApp).map((g) => ({ ...g, soon: g.soon || g.inApp === "soon" }));
+/**
+ * The games to show, never a deprecated one: every one, or those the app has and the ones it announces (`published.json`,
+ * written in /dev). One the app has needs a `payout.ts` ($lib/shop/payout).
+ */
+export const offered = (
+  games: readonly GameEntry[],
+  every: boolean,
+  inApp: Published["games"] = gamesInApp,
+): GameEntry[] =>
+  games
+    .filter((g) => inApp[g.id] !== "deprecated" && (every || inApp[g.id]))
+    .map((g) => (every ? g : { ...g, soon: g.soon || inApp[g.id] === "soon" }));
 
-const ENTRIES = Object.values(
+/** Every game there is, whatever this build shows. */
+export const ENTRIES = Object.values(
   byGame(import.meta.glob<GameEntry>("./*/entry.ts", { eager: true, import: "default" })),
 );
 

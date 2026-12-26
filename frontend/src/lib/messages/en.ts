@@ -651,7 +651,7 @@ export const en: Record<SharedKey, string> = {
     "What moves on the table, the announcements and the bots' thinking. 1× is the normal pace.",
   "speed.cantos": "Cantos",
   "speed.cantos.hint":
-    "How long each canto stays on screen: truco, envido, quiero, a tanto said...",
+    "How long the cantos stay on screen: truco, envido, quiero, a tanto said... 1× is the usual.",
   "speed.senas": "Señas",
   "speed.senas.hint":
     "The least time a seña stays on screen. It lasts as long as it was held, but never less than this, however quick it was.",

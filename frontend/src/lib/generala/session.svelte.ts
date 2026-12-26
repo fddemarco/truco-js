@@ -10,17 +10,13 @@ import { profile } from "$lib/profile.svelte";
 import type { Beat } from "$lib/table/beats";
 import { seatHeader, TableSession, type ApiResult } from "$lib/table/session.svelte";
 import { tossLeft, tossPace } from "$lib/stage/dice/toss";
+import { timesOf } from "$lib/times.svelte";
+import TIMES from "./times";
 import type { Box, GeneralaEvent, GeneralaPlay, GeneralaStepView, GeneralaView } from "./types";
 
 export interface GeneralaBeat extends Beat<GeneralaView> {
   events: GeneralaEvent[];
 }
-
-const THINK_MS = 350; // another player, before a roll or a box
-const LOOK_MS = 550; // their dice, before the next move
-const WRITE_MS = 1100; // what they wrote
-const START_MS = 700;
-const SERVIDA_MS = 1800;
 
 /** The factor on a throw's times at this table. */
 export const paceAt = (view: Pick<GeneralaView, "seats">): number =>
@@ -34,14 +30,15 @@ export function stepBeat(
   me: number | null,
   shaken: number | null = null,
 ): GeneralaBeat {
+  const at = timesOf("generala", TIMES);
   const kind = step.events[0]?.kind ?? "reparto";
   const mine = step.seat === me;
-  const think = kind === "reparto" || mine ? 0 : THINK_MS;
-  let ms = START_MS;
+  const think = kind === "reparto" || mine ? 0 : at.think;
+  let ms = at.start;
   if (kind === "tirar") {
-    ms = 1000 * paceAt(step.view) * tossLeft(mine ? shaken : null) + (mine ? 0 : LOOK_MS);
-    if (step.events.some((e) => e.kind === "servida")) ms += SERVIDA_MS;
-  } else if (kind === "anotar") ms = mine ? 0 : WRITE_MS;
+    ms = 1000 * paceAt(step.view) * tossLeft(mine ? shaken : null) + (mine ? 0 : at.look);
+    if (step.events.some((e) => e.kind === "servida")) ms += at.servida;
+  } else if (kind === "anotar") ms = mine ? 0 : at.write;
   return {
     id: nextId++,
     seat: step.seat ?? null,

@@ -6,30 +6,28 @@ import { api, errorMessage } from "$lib/api/client";
 import { play as sound } from "$lib/audio.svelte";
 import type { Beat } from "$lib/table/beats";
 import { seatHeader, TableSession, type ApiResult } from "$lib/table/session.svelte";
+import { timesOf } from "$lib/times.svelte";
 import type { Placed } from "./board";
+import TIMES from "./times";
 import type { PalabrasEvent, PalabrasPlay, PalabrasStepView, PalabrasView } from "./types";
 
 export interface PalabrasBeat extends Beat<PalabrasView> {
   events: PalabrasEvent[];
 }
 
-const THINK_MS = 500; // a bot or another player, before its word
-const WORD_MS = 1300; // time to read it
-const QUIET_MS = 900; // a change of tiles or a pass
-const DEAL_MS = 500;
-
 let nextId = 1;
 
 /** One beat per step: how long it stays on screen depends on what happened. */
 export function stepBeat(step: PalabrasStepView, me: number | null): PalabrasBeat {
+  const at = timesOf("palabras", TIMES);
   const kind = step.events[0]?.kind ?? "reparto";
   const mine = step.seat === me;
-  const think = kind === "reparto" || mine ? 0 : THINK_MS;
-  let ms = QUIET_MS;
-  if (kind === "reparto") ms = DEAL_MS;
+  const think = kind === "reparto" || mine ? 0 : at.think;
+  let ms = at.quiet;
+  if (kind === "reparto") ms = at.deal;
   else if (mine)
     ms = 0; // our own turn shows at once: nothing to wait for
-  else if (kind === "jugar") ms = WORD_MS;
+  else if (kind === "jugar") ms = at.word;
   return {
     id: nextId++,
     seat: step.seat ?? null,

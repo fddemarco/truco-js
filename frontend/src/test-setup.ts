@@ -1,3 +1,4 @@
+import { vi } from "vitest";
 // jsdom has no matchMedia; svelte/motion reads prefers-reduced-motion through it.
 // Node-environment tests (`// @vitest-environment node`, the bots' lab) have no window.
 const browser = typeof window !== "undefined";
@@ -50,3 +51,6 @@ if (browser) {
   Object.defineProperty(navigator, "languages", { value: ["es-AR", "es"], configurable: true });
   Object.defineProperty(navigator, "language", { value: "es-AR", configurable: true });
 }
+
+// The switches as the tests know them, not as they were last published ($lib/published.fixture).
+vi.mock("$lib/published.json", () => import("$lib/published.fixture"));

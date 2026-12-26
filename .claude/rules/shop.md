@@ -2,6 +2,10 @@
 paths:
   - "frontend/src/lib/shop/**"
   - "frontend/src/lib/flags.ts"
+  - "frontend/src/lib/publish*"
+  - "frontend/src/lib/times.svelte.ts"
+  - "frontend/src/lib/*/times.ts"
+  - "backend/app/routers/github.py"
   - "frontend/src/lib/*/payout.ts"
   - "frontend/src/routes/dev/**"
   - "frontend/android/**"
@@ -11,11 +15,17 @@ paths:
 # The app for phones, its flags and its shop
 
 How to build, try and publish it is in `docs/android.md`.
-Why it is like this is in the four ADRs of 2026-12-24 (`grep -l "shop\|flags" docs/adr/*`).
+Why it is like this is in the four ADRs of 2026-12-24 and the one of `/dev` publishing (`grep -l "shop\|flags" docs/adr/*`).
 
-- `lib/flags.ts`: a flag for each feature, with what the site's visitors and the app's players have.
-  A developer build (the site, `pnpm dev`) can change them at `/dev`; the user build can't.
+- `lib/flags.ts`: what each flag is, and why the app can't have it, if it can't (`notInApp`).
+  `lib/published.json`: whether the site's visitors and the app's players have it, and the app's games.
+  A developer build (the site, `pnpm dev`) changes them at `/dev` as a draft in that browser (`lib/published.ts`), and publishes it with a pull request (`lib/publish.ts`); the user build can't.
+  A new flag needs its line in both files. The tests take the switches of `lib/published.fixture.ts`, so a new flag goes there too; what they check of the real file is that it is possible, on the pull request `/dev` opens.
   Ask for a flag (`flags.shop`), not for `IN_APP`, which is only for what being inside a native app changes (the back button, the music in the background, Google Play).
+- Deprecated, a feature or a game is off for everyone, on the site too, and what is left is to delete its code, its flag and its line in `published.json`.
+- `<game>/times.ts`: how long each event is shown. `published.json` keeps only the times that were changed, for the site and the app alike.
+  `timesOf` reads them as each beat is made. `/dev`'s "Probar" puts a panel at the table (`components/TimesPanel.svelte`) that changes them while playing, and shows an event again (`TableSession.replay`).
+  Some games' server waits about these times before it deals (`SHOW_MS` in their `session.py`), and doesn't know of the changed ones: after a big change, change it there too.
 - `shop/items/*.ts`: what is sold, a file per thing; nothing lists them.
   An `id` or a `product` never changes and is never used again: they are in players' purses.
   A price of 0 is what everyone has, and each place (`placeOf`) with something to buy needs exactly one, to go back to.

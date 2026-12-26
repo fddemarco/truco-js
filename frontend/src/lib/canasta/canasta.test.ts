@@ -2,7 +2,8 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/sve
 import { describe, expect, it, vi } from "vitest";
 import CanastaTable from "./CanastaTable.svelte";
 import { cards } from "./rules";
-import { SHOW_END_MS, stepBeat, THINK_MS } from "./session.svelte";
+import { stepBeat } from "./session.svelte";
+import TIMES from "./times";
 import { eventText, hintText, teamName } from "./text";
 import type { CanastaEvent, CanastaMove, CanastaSideView, CanastaView, Lay } from "./types";
 
@@ -495,12 +496,12 @@ describe("canasta's words and beats", () => {
     });
     expect(stepBeat(step(1, "robar"), 0)).toMatchObject({
       kind: "robar",
-      think: THINK_MS,
+      think: TIMES.think.ms,
       ms: 650,
     });
-    expect(stepBeat(step(0, "robar"), 0)).toMatchObject({ think: 0, ms: 650 - THINK_MS });
+    expect(stepBeat(step(0, "robar"), 0)).toMatchObject({ think: 0, ms: 650 - TIMES.think.ms });
     expect(stepBeat(step(1, "bajar", "canasta"), 0)).toMatchObject({ kind: "canasta", ms: 1300 });
-    expect(stepBeat(step(1, "tirar", "cortar", "fin_mano"), 0)).toMatchObject({ ms: SHOW_END_MS });
+    expect(stepBeat(step(1, "tirar", "cortar", "fin_mano"), 0)).toMatchObject({ ms: TIMES.end.ms });
     expect(stepBeat(step(null, "reparto"), 0)).toMatchObject({ kind: "reparto", seat: null });
   });
 });

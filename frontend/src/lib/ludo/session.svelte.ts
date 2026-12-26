@@ -8,17 +8,14 @@ import { api } from "$lib/api/client";
 import { profile } from "$lib/profile.svelte";
 import type { Beat } from "$lib/table/beats";
 import { seatHeader, TableSession, type ApiResult } from "$lib/table/session.svelte";
+import { timesOf } from "$lib/times.svelte";
 import { ludoPace, moveSeconds, rollLeft, type Hop } from "./show";
+import TIMES from "./times";
 import type { LudoEvent, LudoPlay, LudoStepView, LudoView } from "./types";
 
 export interface LudoBeat extends Beat<LudoView> {
   events: LudoEvent[];
 }
-
-const THINK_MS = 250; // another player, before a roll or a move
-const LOOK_MS = 250; // the number, before the token goes
-const NEWS_MS = 900; // a turn passed or lost: the time to read why
-const START_MS = 700;
 
 /** The factor on this table's times. */
 export const paceAt = (view: Pick<LudoView, "seats">): number =>
@@ -47,14 +44,15 @@ export function stepBeat(
   me: number | null,
   shaken: number | null = null,
 ): LudoBeat {
+  const at = timesOf("ludo", TIMES);
   const kind = step.events[0]?.kind ?? "reparto";
   const mine = step.seat === me;
   const hop = hopOf(step.events);
-  const think = mine || kind === "reparto" ? 0 : THINK_MS;
-  let ms = START_MS;
+  const think = mine || kind === "reparto" ? 0 : at.think;
+  let ms = at.start;
   if (kind === "tirar") {
-    ms = 1000 * paceAt(step.view) * rollLeft(mine ? shaken : null) + LOOK_MS;
-    if (step.events.length > 1) ms += NEWS_MS;
+    ms = 1000 * paceAt(step.view) * rollLeft(mine ? shaken : null) + at.look;
+    if (step.events.length > 1) ms += at.news;
   } else if (hop) ms = 1000 * paceAt(step.view) * moveSeconds(hop) + (hop.eaten.length ? 300 : 80);
   return {
     id: nextId++,

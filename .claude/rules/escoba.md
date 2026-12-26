@@ -32,7 +32,7 @@ paths:
 
 ## Frontend
 
-- `frontend/src/lib/escoba/`: escoba de 15: session.svelte.ts (EscobaSession extends TableSession: `play(card, take)`, a beat per step, others think THINK_MS), EscobaTable.svelte (other players on top, table cards on the felt, the hand at the bottom: pick a card, then what it lifts;
+- `frontend/src/lib/escoba/`: escoba de 15: session.svelte.ts (EscobaSession extends TableSession: `play(card, take)`, a beat per step, its times in times.ts), EscobaTable.svelte (other players on top, table cards on the felt, the hand at the bottom: pick a card, then what it lifts;
   an escoba flashes the felt), CountPanel.svelte (the hand's count between hands, the winner at the end), text.ts (team names, events in words), types.ts, rules/es.md + en.md (shown at /escoba/rules and in the table menu), rules.ts + course.ts (the lessons: Sumar 15, La cuenta, Jugar con cabeza;
   every answer worked out by rules.ts: value, captures, sweeps, setenta).
   The table marks the view's `hint` in assisted mode (💡 on the card and its option, a line in words).

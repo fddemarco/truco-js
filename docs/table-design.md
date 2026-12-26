@@ -356,10 +356,10 @@ the bottom right on a computer and along the bottom on a phone:
 
 - The player sets three speeds in Ajustes > Juego (`Timing`): the animations (a
   multiplier, 2× by default; CSS animations read it as `--pace`), how long a canto stays
-  said (`cantoMs`, 0.55 s), and the least time a seña seen stays up (`senaMs`, 0.1 s). New
+  said (`cantoMs`, 1×: each canto has its own time in `lib/truco/times.ts`, 0.55 s today), and the least time a seña seen stays up (`senaMs`, 0.1 s). New
   animations must follow `--pace`.
 - Bots think 0.45–1.35 s before a move, and the table shows thinking dots meanwhile. Envido
-  numbers come up 0.3 s apart (`ENVIDO_STAGGER_MS`), the best so far in gold.
+  numbers come up 0.3 s apart (`numeros` in `lib/truco/times.ts`), the best so far in gold.
 - After a great play a word bursts over the middle of the table (`lib/cheers/`): the only thing
   allowed to cover it, because it is rare, over in about two seconds and takes no clicks. Each
   game scores its moves and keeps it rare: about one play in ten at most. The player can

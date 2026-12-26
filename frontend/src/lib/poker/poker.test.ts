@@ -4,7 +4,8 @@ import { fit, fromSlider, ofPot, toSlider } from "./bets";
 import { cards } from "./hands";
 import PokerTable from "./PokerTable.svelte";
 import { places } from "./seating";
-import { QUICK, SHOW_MS, stepBeat } from "./session.svelte";
+import { QUICK, stepBeat } from "./session.svelte";
+import TIMES from "./times";
 import { eventText, handName, outcome } from "./text";
 import type { PokerEvent, PokerMove, PokerSeatView, PokerStepView, PokerView } from "./types";
 
@@ -351,9 +352,9 @@ describe("poker's words and beats", () => {
       ({ index: 1, seat: who, view: over, events: [ev(kind)] }) as unknown as PokerStepView;
     expect(stepBeat(step(0, "igualar"), 0).think).toBe(0);
     expect(stepBeat(step(1, "igualar"), 0).think).toBeGreaterThan(0);
-    expect(stepBeat(step(1, "igualar"), 0).ms).toBe(SHOW_MS.igualar);
+    expect(stepBeat(step(1, "igualar"), 0).ms).toBe(TIMES.igualar.ms);
     const gone = makeView({ seats: [seat(0, { folded: true }), seat(1), seat(2)] });
-    expect(stepBeat(step(1, "igualar", gone), 0).ms).toBe(SHOW_MS.igualar * QUICK);
+    expect(stepBeat(step(1, "igualar", gone), 0).ms).toBe(TIMES.igualar.ms * QUICK);
     expect(stepBeat(step(1, "reparto", gone), 0).ms).toBe(stepBeat(step(1, "reparto"), 0).ms);
   });
 });

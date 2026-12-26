@@ -7,6 +7,8 @@ import { api } from "$lib/api/client";
 import { play as sound } from "$lib/audio.svelte";
 import { seatHeader, TableSession, type ApiResult } from "$lib/table/session.svelte";
 import type { Beat } from "$lib/table/beats";
+import { timesOf } from "$lib/times.svelte";
+import TIMES from "./times";
 import type {
   BurakoEvent,
   BurakoPlay,
@@ -21,34 +23,21 @@ export interface BurakoBeat extends Beat<BurakoView> {
   events: BurakoEvent[];
 }
 
-export const THINK_MS = 400; // a bot or another player, before it takes tiles
-/**
- * How long each move of the others is on screen, thinking included: the first of these that a
- * step has. The server waits these times before the next deal: keep SHOW_MS and SHOW_END_MS in
- * the backend's `app/games/burako/session.py` equal.
- */
-export const SHOW_MS: readonly (readonly [kind: string, ms: number])[] = [
-  ["muerto", 1500],
-  ["levantar", 1300],
-  ["canasta", 1300],
-  ["bajar", 1000],
-  ["tirar", 600],
-  ["cambiar", 900],
-  ["robar", 650],
-];
-export const SHOW_END_MS = 1800; // the close, before the count covers the table
-const DEAL_MS = 700;
+/** What a step is, when it is more than one thing: the first of these it has. */
+const KINDS = ["muerto", "levantar", "canasta", "bajar", "tirar", "cambiar", "robar"] as const;
 
 let nextId = 1;
 
 /** One beat per step: how long it stays on screen depends on what happened. */
 export function stepBeat(step: BurakoStepView, me: number | null): BurakoBeat {
   const kinds = new Set(step.events.map((e) => e.kind));
-  const [kind, shown] = SHOW_MS.find(([k]) => kinds.has(k)) ?? ["reparto", DEAL_MS];
+  const at = timesOf("burako", TIMES);
+  const kind = KINDS.find((k) => kinds.has(k)) ?? "reparto";
+  const shown = kind === "reparto" ? at.deal : at[kind];
   const takes = kind === "robar" || kind === "levantar";
-  const think = takes && step.seat !== me ? THINK_MS : 0;
-  let ms = takes && !think ? shown - THINK_MS : shown;
-  if (kinds.has("fin_mano")) ms = SHOW_END_MS;
+  const think = takes && step.seat !== me ? at.think : 0;
+  let ms = takes && !think ? Math.max(0, shown - at.think) : Math.max(shown, think);
+  if (kinds.has("fin_mano")) ms = at.end;
   return {
     id: nextId++,
     seat: step.seat ?? null,
