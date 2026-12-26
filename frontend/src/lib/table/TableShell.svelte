@@ -5,6 +5,7 @@
   import type { GameCheers } from "$lib/cheers/grade";
   import { t } from "$lib/i18n.svelte";
   import { DEVELOPER, flags, readChosen } from "$lib/flags";
+  import { awardFor } from "$lib/achievements/award";
   import { payFor } from "$lib/shop/payout";
   import { profile } from "$lib/profile.svelte";
   import { off } from "$lib/view";
@@ -52,6 +53,12 @@
   $effect(() => {
     const { view, mySeats, mates } = game;
     if (flags.shop && view) untrack(() => payFor(view, mySeats, mates));
+  });
+
+  // And it counts for the player's achievements, once too.
+  $effect(() => {
+    const { view, mySeats, mates } = game;
+    if (flags.achievements && view) untrack(() => void awardFor(view, mySeats, mates));
   });
 
   // The players the game waits for, and for the host any other one away, to free their seat.

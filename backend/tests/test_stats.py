@@ -1,4 +1,4 @@
-from app.games.stats import PartidoLog, facts, summaries
+from app.games.stats import PartidoLog, facts, furthest_behind, summaries
 from app.truco.cards import Card, Suit
 
 
@@ -99,3 +99,38 @@ def test_the_facts_are_the_summaries_best():
     assert f["loudest"].value == players[1].truco_cantos + players[1].envido_cantos
     assert f["rondas"].value == players[2].rondas
     assert f["prudent"].value == players[0].no_quieros + players[0].mazos
+
+
+# --- what only the achievements count ------------------------------------------------------------
+
+
+def test_a_seat_that_never_had_its_turn_owes_no_sena():
+    log = PartidoLog()
+    log.deal(1, {0: STRONG, 1: WEAK})
+    log.turn(0)
+    log.turn(0)  # its turn again, in the next ronda
+    log.move(0, "sena")
+    log.move(0, "sena")
+    log.deal(2, {0: STRONG, 1: WEAK})
+    log.move(0, "sena")  # the mano ended before its turn
+    log.deal(3, {0: STRONG, 1: WEAK})
+    log.turn(0)
+    zero, one = summaries(log)
+    assert (zero.senas, zero.sena_turns, zero.sena_manos) == (3, 2, 1)
+    assert (one.senas, one.sena_turns, one.sena_manos) == (0, 0, 0)
+
+
+def test_the_three_best_cards_are_a_feat_and_so_is_what_the_session_logged():
+    log = PartidoLog()
+    log.deal(1, {0: STRONG, 1: WEAK})
+    log.move(1, "envido_perfecto")
+    log.move(1, "envido_perfecto")
+    log.move(1, "farol_ganado")
+    zero, one = summaries(log)
+    assert zero.feats == ("mano_sonada",)
+    assert (one.feats, one.good_bluffs) == (("envido_perfecto",), 1)
+
+
+def test_how_far_behind_each_team_was():
+    assert furthest_behind([]) == (0, 0)
+    assert furthest_behind([(0, 6), (0, 9), (20, 0), (10, 0)]) == (15, 15)

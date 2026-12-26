@@ -22,6 +22,7 @@ src/
     tables.ts            TABLES: the table of each game at /play/<id>, its lib/<id>/table.ts
     flags.ts             (with published.json) what each build has (developer: the site, with /dev; user: the app in Google Play): `.claude/rules/shop.md`
     shop/                the app's shop: things, purse, what a game pays, Google Play: `.claude/rules/shop.md`
+    achievements/        what a finished game adds to the player's achievements, their page and medals, Google Play Games: `.claude/rules/achievements.md`
     native.ts            what the app for phones does that a page doesn't (Android's back button)
     legacy.ts            movedPath: where an old link (/play, /learn, /rules, /truco/play) lives now
     api/client.ts        typed openapi-fetch client `api` + type aliases

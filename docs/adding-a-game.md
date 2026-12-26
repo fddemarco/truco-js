@@ -33,6 +33,7 @@ In `frontend/src/lib/<id>/`, beside the game's own table, session, course and ru
 - **`cheers.ts`**, only if its rules say what each play is worth: `export default` its `GameCheers`, which scores a move from 0 to 3 for the words over the table, and hand it to `TableShell` in its page. `.claude/rules/cheers.md` says how rare each level has to be and how to measure it.
 
 - **`times.ts`**: how long each thing that happens is shown, in ms, with its words for `/dev` (`GameTimes`, `lib/times.svelte.ts`). Its session reads them with `timesOf(id, TIMES)` as it makes each beat, never from a constant, so `/dev` can change them.
+- **`achievements.ts`**, if it has achievements, and its page (`.claude/rules/achievements.md`).
 - **`payout.ts`**, only for the app for phones: `/dev` can put any game there as coming soon, but one that can be played needs this file: who won and how long the game was, for the fósforos it pays (`.claude/rules/shop.md`).
 
 And its pages: `frontend/src/routes/<id>/` (`+page.svelte`, `local`, `learn`, `learn/[level]`, `rules`). A game so simple that its how to play says it all has no lessons: `lessons: false` in its entry, and no course or `learn` pages.

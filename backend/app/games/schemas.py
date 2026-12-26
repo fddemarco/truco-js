@@ -344,6 +344,12 @@ class PlayerSummaryView(BaseModel):
     quieros: int
     no_quieros: int
     mazos: int
+    good_bluffs: int = 0
+    senas: int = 0
+    sena_turns: int = 0
+    sena_manos: int = 0
+    behind: int = 0  # the most points their team was behind by, after any mano
+    feats: list[str] = []
 
 
 class SenaView(BaseModel):

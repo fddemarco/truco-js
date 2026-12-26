@@ -36,6 +36,8 @@
     setNextOutcome,
     settlePending,
   } from "$lib/shop/pretend";
+  import { levelsReached, ACHIEVEMENTS } from "$lib/achievements/award";
+  import { setCounts } from "$lib/achievements/book.svelte";
   import { addFosforos, emptyPurse, purse } from "$lib/shop/purse.svelte";
   import { restore } from "$lib/shop/till.svelte";
   import { forgetTimes } from "$lib/times.svelte";
@@ -171,6 +173,15 @@
     change();
     await restore();
   }
+
+  const winAll = () =>
+    setCounts(
+      Object.fromEntries(
+        Object.entries(ACHIEVEMENTS).flatMap(([game, { list }]) =>
+          list.map((each) => [`${game}.${each.id}`, each.levels.at(-1)!.goal]),
+        ),
+      ),
+    );
 </script>
 
 <div class="mx-auto max-w-2xl space-y-6">
@@ -385,6 +396,17 @@
         >
         <button type="button" class="btn" onclick={() => purchases(refundAll)}>Devolver todo</button
         >
+      </div>
+    </section>
+  {/if}
+
+  {#if flags.achievements}
+    <section class="card space-y-4">
+      <h2 class="text-lg font-black">Logros</h2>
+      <p>Este navegador tiene {levelsReached().length} niveles.</p>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="btn" onclick={winAll}>Ganar todos</button>
+        <button type="button" class="btn" onclick={() => setCounts({})}>Empezar de cero</button>
       </div>
     </section>
   {/if}
