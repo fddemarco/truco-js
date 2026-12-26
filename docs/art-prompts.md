@@ -363,10 +363,8 @@ A shy, breathless young man's voice, high and trembling.
 
 ```text
 <gasp> No way! <long pause>
-Mom! <long pause>
-<sigh> Wow... <long pause>
-<gasp> Mommy? <long pause>
-<gasp> Me?
+Mom, I won! <long pause>
+<sigh> Wow...
 ```
 
 ### Calculadora (`calculadora`, or the voice `Kore`)

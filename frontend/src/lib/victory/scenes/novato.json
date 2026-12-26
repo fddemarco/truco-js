@@ -6,19 +6,11 @@
     },
     {
       "id": "mom",
-      "says": "Mom!"
+      "says": "Mom, I won!"
     },
     {
       "id": "wow",
       "says": "Wow..."
-    },
-    {
-      "id": "mommy",
-      "says": "Mommy?"
-    },
-    {
-      "id": "me",
-      "says": "Me?"
     }
   ]
 }
