@@ -2,7 +2,6 @@
   import "@fontsource/ranchers/latin-400.css";
   import { untrack } from "svelte";
   import { MediaQuery, SvelteSet } from "svelte/reactivity";
-  import { BIG_SCREEN } from "$lib/eggs/eggs";
   import { paceOf } from "$lib/animation";
   import { profile } from "$lib/profile.svelte";
   import { theme } from "$lib/theme.svelte";
@@ -13,6 +12,7 @@
   import {
     AGAIN_MS,
     between,
+    BIG_SCREEN,
     catVisit,
     dogVisit,
     tapped,
@@ -43,24 +43,14 @@
     gameId: string;
     /** It is over: its summary takes the table. */
     over?: boolean;
-    /** Somebody else has the floor (its surprises): nobody comes until it is free. */
+    /** The player has something to follow (bolita's cups): nobody comes until it is over. */
     wait?: boolean;
-    /** One of them is here. */
-    here?: boolean;
     /** They go at most a little past this (truco's scoreboard). */
     beside?: HTMLElement;
     /** All the floor over this element is the board's (a 3D table's, over its dock). */
     ceiling?: HTMLElement;
   }
-  let {
-    game,
-    gameId,
-    over = false,
-    wait = false,
-    here = $bindable(false),
-    beside,
-    ceiling,
-  }: Props = $props();
+  let { game, gameId, over = false, wait = false, beside, ceiling }: Props = $props();
 
   const pace = $derived(paceOf(profile.timing));
   const roomy = new MediaQuery(BIG_SCREEN, false);
@@ -113,7 +103,6 @@
     place = { x: OUT, ms: 0, back: false };
     const steps = who === "cat" ? catVisit(floor.has("box")) : dogVisit(toy());
     visit = new Visit(who, steps[0], { begin, end, tapped });
-    here = true;
     first = steps;
   }
   const toy = () => (toys++ % 2 ? "rope" : "play");
@@ -150,7 +139,6 @@
 
   function end() {
     visit = null;
-    here = false;
     plan(who === last ? between(AGAIN_MS) : HANDOVER_MS);
   }
 
@@ -158,7 +146,6 @@
     clearTimeout(timer);
     visit?.stop();
     visit = null;
-    here = false;
     last = null;
     floor.clear();
   }

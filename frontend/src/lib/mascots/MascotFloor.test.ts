@@ -84,7 +84,7 @@ describe("MascotFloor", () => {
     expect(floor(container)).toEqual(["bone", "box"]); // what she left is still there
   });
 
-  it("waits while a surprise has the floor", async () => {
+  it("waits while the table asks it to", async () => {
     const { container, rerender } = render(MascotFloor, { props: { ...props(), wait: true } });
     await pass(FIRST_MS[1] * 2);
     expect(who(container)).toEqual([]);

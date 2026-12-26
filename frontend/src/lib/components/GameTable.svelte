@@ -73,7 +73,6 @@
   import SenaBar from "./SenaBar.svelte";
   import SenaWheel from "./SenaWheel.svelte";
   import TableInputs from "./TableInputs.svelte";
-  import FloorShow from "$lib/eggs/FloorShow.svelte";
   import MascotFloor from "$lib/mascots/MascotFloor.svelte";
 
   interface Props {
@@ -233,9 +232,6 @@
   let hudTop = $state(0);
   let hudLeft = $state(0);
   let hudBottom = $state(0);
-  // The floor beside the table on a computer: its surprises and the mascots take turns on it.
-  let eggOut = $state(false);
-  let mascotOut = $state(false);
   let scoresEl = $state<HTMLElement>();
   let stacksHeight = $state(0);
   let mazoHeight = $state(0);
@@ -1206,17 +1202,6 @@
       class="stage layer layer-board [perspective:1100px] [perspective-origin:50%_0%]"
       data-testid="board"
     >
-      <!-- the floor's surprises, under the table -->
-      <FloorShow
-        gameId={view.id}
-        target={view.target}
-        points={view.score[0] + view.score[1]}
-        manos={nextDeal && !busy ? view.hand_number : view.hand_number - 1}
-        over={!!view.result}
-        {pace}
-        wait={mascotOut}
-        bind:playing={eggOut}
-      />
       <!-- The play area: the players and their cards, filling the room the controls leave (in
            sane proportions), everything in it sized from it. The camera pans it to the player
            across in focus, and stays still for whoever plays a whole team. -->
@@ -1307,14 +1292,7 @@
       </div>
 
       <!-- Nocturna by night, Pochoclo by day: on the floor under the scoreboard -->
-      <MascotFloor
-        game="truco"
-        gameId={view.id}
-        over={!!view.result}
-        wait={eggOut}
-        bind:here={mascotOut}
-        beside={scoresEl}
-      />
+      <MascotFloor game="truco" gameId={view.id} over={!!view.result} beside={scoresEl} />
 
       <!-- between manos: the countdown to the deal -->
       {@render notices()}
@@ -1558,7 +1536,6 @@
       var(--hud-left, 0px) + 1.5rem + (var(--play-w) - var(--table-w)) / 2 + var(--side-share) *
         var(--table-w) - 2rem
     );
-    --floor-right: calc(var(--floor-left) - var(--hud-left, 0px) + 1rem);
     /* The scoreboard takes the floor it has, up to about a third of the window's height: less
        the rail's padding, the camera's pan (1.5rem) and a little air. */
     --score-w: max(var(--hud-left, 0px) - 1.5rem, min(var(--floor-left) - 3.25rem, 34dvh, 32rem));
