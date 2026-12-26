@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { GameAction, GameView } from "$lib/api/client";
 import { lastsText, manosText, ownerText, statusLines, whyText, type Party } from "./inPlay";
 
-const nameOf = (seat: number | null | undefined) => ["Vos", "Beto", "Caro", "Dani"][seat ?? 0];
+const nameOf = (seat: number | null | undefined) => ["Ana", "Beto", "Caro", "Dani"][seat ?? 0];
 
 type InPlay = NonNullable<Party["in_play"]>;
 

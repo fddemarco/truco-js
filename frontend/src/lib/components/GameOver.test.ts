@@ -62,7 +62,7 @@ function setup(myTeam: number | null, changes: Partial<GameView> = {}) {
   render(GameOver, {
     view: { ...view, ...changes },
     myTeam,
-    nameOf: (s: number) => (s === 0 ? "Vos" : `P${s}`),
+    nameOf: (s: number) => `P${s}`,
   });
 }
 
@@ -78,7 +78,7 @@ describe("GameOver", () => {
     expect(facts).toHaveLength(2);
     const liar = screen.getByTestId("fact-liar");
     expect(liar.textContent).toContain("Mentiroso");
-    expect(liar.textContent).toContain("Vos");
+    expect(liar.textContent).toContain("P0");
     expect(liar.textContent).toContain("3");
     const hand = screen.getByTestId("fact-strongest_hand");
     expect(hand.querySelectorAll("img[alt='1 de espadas']")).toHaveLength(1);
@@ -89,7 +89,7 @@ describe("GameOver", () => {
     const liar = screen.getByTestId("fact-liar");
     const tip = document.getElementById(liar.getAttribute("aria-describedby")!);
     expect(tip?.getAttribute("role")).toBe("tooltip");
-    expect(tip?.textContent).toBe("El más mentiroso: Vos (faroles: 3).");
+    expect(tip?.textContent).toBe("El más mentiroso: P0 (faroles: 3).");
     expect(screen.getByTestId("fact-strongest_hand").textContent).toContain(
       "P3 en la mano 4, con 1 de espadas, 1 de bastos, 7 de espadas",
     );
@@ -117,7 +117,7 @@ describe("GameOver", () => {
   it("opens on the general summary, with a tab for every player, own team first", () => {
     setup(0);
     const tabs = screen.getAllByRole("tab");
-    expect(tabs.map((el) => el.textContent?.trim())).toEqual(["General", "Vos", "P2", "P1", "P3"]);
+    expect(tabs.map((el) => el.textContent?.trim())).toEqual(["General", "P0", "P2", "P1", "P3"]);
     expect(tabs.map((el) => el.getAttribute("aria-selected"))).toEqual([
       "true",
       "false",
@@ -155,7 +155,7 @@ describe("GameOver", () => {
     setup(null, { me: null });
     expect(screen.getAllByRole("tab").map((el) => el.textContent?.trim())).toEqual([
       "General",
-      "Vos",
+      "P0",
       "P2",
       "P1",
       "P3",

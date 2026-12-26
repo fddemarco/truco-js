@@ -18,7 +18,6 @@
   const TEAM_TEXT = ["text-indigo-300", "text-rose-300"];
   // Newest first. Keys are the event's place in the whole log, so only new rows animate in.
   const events = $derived(view.events.map((e, n) => ({ e, n })).reverse());
-  const nameOf = (seat: number) => (seat === view.me ? t("game.you") : view.seats[seat].name);
   const teamOf = (e: GameEvent) => (e.seat != null ? view.seats[e.seat].team : null);
 
   /** How a plain move reads: answers, cantos and the mazo each have their tone. */
@@ -100,7 +99,15 @@
                       : 'font-medium'}"
                     data-seat={seat}
                   >
-                    <span class="truncate">{nameOf(seat)}</span>
+                    <!-- the face too: whoever plays a whole team has one name for all of it -->
+                    <span class="flex min-w-0 items-center gap-1">
+                      <Avatar
+                        character={view.seats[seat].character}
+                        label=""
+                        class="w-4 shrink-0"
+                      />
+                      <span class="truncate">{view.seats[seat].name}</span>
+                    </span>
                     <span class="font-mono">{n ?? ACTION_LABELS.son_buenas}</span>
                   </span>
                 {/if}

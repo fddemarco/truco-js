@@ -315,7 +315,10 @@ the bottom right on a computer and along the bottom on a phone:
   (Personalizar > Jugar por todo el equipo) goes round their hands with a small, dim arrow at
   the right of the cards. It keeps its place as the cards are played, and turns amber while
   the move is with another of their players. There is no curtain between them, and no señas
-  bar: they already see every hand.
+  bar: they already see every hand. The table itself stays still for the whole game: the same
+  places, no camera pan, no face growing across. Only the hand and the face that stands out change.
+- **Everyone goes by their name,** the viewer too, never "Vos". Whoever plays the whole team
+  gives all of it their name; where only names tell players apart, the face goes beside them.
 - **Cards carry no coloured outline.** Your hand is bright when you can play and dimmed when you
   can't, so "your turn" needs no words and the prompt hides on your move. The gold outline while
   dragging only says that letting go plays the card.

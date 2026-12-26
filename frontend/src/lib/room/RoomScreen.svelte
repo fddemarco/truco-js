@@ -125,7 +125,6 @@
     if (pickedMember && who?.id !== picked) return t("room.moveHere");
     if (!who) return t(room.isHost ? "room.addBot" : "room.waiting");
     if (who.kind === "bot") return menu.card(choiceOf(who))?.name ?? t("play.bot");
-    if (who.id === room.me?.id) return t("setup.you");
     if (!who.online) return t("game.away");
     return t(who.host ? "room.host" : "game.online");
   }

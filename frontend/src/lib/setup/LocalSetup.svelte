@@ -61,15 +61,14 @@
   const tableBot = $derived(valid(chosen[menu.key]) ?? menu.champion);
   const botOf = (seat: Seat) => valid(seat.bot) ?? tableBot;
 
-  // Playing a whole team: this player has their partners' places too, whoever was there.
+  // Playing a whole team: this player has their partners' places too, whoever was there, and
+  // all of them go by this player's name.
   const wholeTeam = $derived(!!game.wholeTeam?.(options));
   const mine = (i: number) => wholeTeam && i > 0 && i % 2 === 0;
   const seated = $derived(
     seats
       .slice(0, places)
-      .map((s, i): Seat =>
-        mine(i) ? { ...s, kind: "human", name: CHARACTER_NAMES[s.character] } : s,
-      ),
+      .map((s, i): Seat => (mine(i) ? { ...s, kind: "human", name: nameOf(seats[0], 0) } : s)),
   );
   const bots = $derived(seated.filter((s) => s.kind === "bot"));
   /** The bot every bot seat plays, "" while they differ. */
@@ -101,10 +100,9 @@
   const nameOf = (s: Seat, i: number) =>
     s.kind === "bot"
       ? CHARACTER_NAMES[s.character]
-      : s.name.trim() || (i ? t("setup.person", { n: i + 1 }) : t("setup.you"));
-  function hintOf(s: Seat, i: number): string {
-    if (mine(i)) return t("setup.yours");
-    if (s.kind === "human") return i ? t("setup.sharesDevice") : t("setup.you");
+      : s.name.trim() || (i ? t("setup.person", { n: i + 1 }) : CHARACTER_NAMES[s.character]);
+  function hintOf(s: Seat): string {
+    if (s.kind === "human") return t("setup.sharesDevice");
     const card = menu.card(botOf(s));
     return [card?.name, places === 2 && card?.elo].filter(Boolean).join(" · ");
   }
@@ -206,7 +204,7 @@
           <SeatTile
             team={teams ? (i % 2 ? 1 : 0) : null}
             name={nameOf(seat, i)}
-            hint={hintOf(seat, i)}
+            hint={hintOf(seat)}
             character={seat.character}
             marker={seat.kind === "bot" ? menu.card(botOf(seat))?.marker : null}
             onclick={() => edit(i)}

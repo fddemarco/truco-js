@@ -2,9 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { GameEvent } from "$lib/api/client";
 import { describeEvent } from "./eventText";
 
-const view = { me: 0, team_names: ["Nosotros", "Ellos"] };
-const nameOf = (seat: number | null | undefined) =>
-  seat == null ? "" : seat === 0 ? "Vos" : `Jugador ${seat}`;
+const view = { team_names: ["Nosotros", "Ellos"] };
+const nameOf = (seat: number | null | undefined) => (seat == null ? "" : `Jugador ${seat}`);
 const ev = (e: Partial<GameEvent>) => ({ seat: null, number: null, card: null, ...e }) as GameEvent;
 
 describe("describeEvent", () => {
@@ -14,11 +13,9 @@ describe("describeEvent", () => {
     expect(describeEvent(quiero, view, nameOf, false)).not.toContain("Jugador 1");
   });
 
-  it("gives the viewer their own conjugation for a ronda", () => {
-    const mine = describeEvent(ev({ seat: 0, kind: "ronda", number: 1 }), view, nameOf);
-    const theirs = describeEvent(ev({ seat: 1, kind: "ronda", number: 1 }), view, nameOf);
-    expect(theirs).toContain("Jugador 1");
-    expect(mine).not.toContain("Vos");
+  it("names whoever wins a ronda", () => {
+    const text = describeEvent(ev({ seat: 0, kind: "ronda", number: 1 }), view, nameOf);
+    expect(text).toBe("Ronda 1: gana Jugador 0");
   });
 
   it("credits a no quiero's envido points to the chanter's team", () => {

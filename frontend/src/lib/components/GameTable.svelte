@@ -14,7 +14,7 @@
     type Beat,
   } from "$lib/animation";
   import { play } from "$lib/audio.svelte";
-  import { SENAS, type BodySpot, type Sena } from "$lib/avatar/avatar";
+  import { CHARACTER_NAMES, SENAS, type BodySpot, type Sena } from "$lib/avatar/avatar";
   import type { Suit } from "$lib/cards";
   import {
     inSwipeZone,
@@ -163,8 +163,11 @@
   // player across in the top row, the one on the viewer's side in the bottom row. Only the
   // columns someone sits in are drawn: one against one a single column, two against two two,
   // so the table and the played cards grow into the room the missing players leave.
+  // Whoever plays a whole team sits in one place for the whole game: turning to a mate changes
+  // the hand, never the table (no other seating, no pan, no face growing or shrinking across).
   const players = $derived(view.seats.length);
-  const columns = $derived(tableColumns(viewer, players));
+  const fixed = $derived(mates.length > 1);
+  const columns = $derived(tableColumns(fixed ? mates[0] : viewer, players));
   const used = $derived(
     [0, 1, 2].filter((c) => columns.far[c] !== null || columns.near[c] !== null),
   );
@@ -183,7 +186,15 @@
       look(across(viewer, players));
     }
   });
-  const focusIndex = $derived(Math.max(0, far.indexOf(focus)));
+  // The row the acting seat faces: the far one, but for a mate who sits across.
+  const facing = $derived(near.includes(viewer) ? far : near);
+  const focusIndex = $derived(Math.max(0, facing.indexOf(focus)));
+  /** Whether a seat's face stands out: the acting seat's, and who they are turned to. */
+  const lookOf = (seat: number): "focus" | "dim" =>
+    (seat === viewer && view.me !== null) || (!fixed && seat === focus) ? "focus" : "dim";
+  /** What a click on a face does: turns to that player, if the acting seat faces them. */
+  const lookAt = (seat: number) =>
+    facing.includes(seat) && !mates.includes(seat) ? () => look(seat) : undefined;
 
   function look(seat: number) {
     focus = seat;
@@ -191,8 +202,8 @@
   }
   /** The next player across on that side, past empty columns (two against two). */
   function panTarget(step: number): number | null {
-    for (let i = focusIndex + step; i >= 0 && i < far.length; i += step)
-      if (far[i] != null) return far[i];
+    for (let i = focusIndex + step; i >= 0 && i < facing.length; i += step)
+      if (facing[i] != null) return facing[i];
     return null;
   }
   function pan(step: number) {
@@ -299,8 +310,7 @@
   });
 
   function nameOf(seat: number | null | undefined) {
-    if (seat == null) return "";
-    return seat === view.me ? t("game.you") : view.seats[seat].name;
+    return seat == null ? "" : view.seats[seat].name;
   }
 
   /** An event in words. `withName: false` leaves out who did it, for the log's avatars. */
@@ -648,13 +658,7 @@
 {#snippet gaze(seat: number)}
   {@const at = seat === focus ? gazeOf(seat) : null}
   {#if at !== null}
-    <GazeMarker
-      seats={nearSeats}
-      target={at}
-      me={view.me}
-      name={nameOf(seat)}
-      targetName={nameOf(at)}
-    />
+    <GazeMarker seats={nearSeats} target={at} name={nameOf(seat)} targetName={nameOf(at)} />
   {/if}
 {/snippet}
 
@@ -722,16 +726,11 @@
 {/snippet}
 
 <!-- A seat's badge: the same everywhere but for how it looks and whether it turns the camera. -->
-{#snippet seatBadge(
-  seat: number,
-  look: "focus" | "dim",
-  size: "sm" | "md" | "lg",
-  onclick?: () => void,
-)}
+{#snippet seatBadge(seat: number, size: "sm" | "md" | "lg")}
   <SeatBadge
     seat={view.seats[seat]}
     label={nameOf(seat)}
-    {look}
+    look={lookOf(seat)}
     {size}
     mine={view.seats[seat].team === myTeam}
     role={roleOf(seat)}
@@ -739,8 +738,21 @@
     turn={view.to_act === seat && !busy}
     acting={acting(seat)}
     sena={senaOf(seat)}
-    {onclick}
+    onclick={lookAt(seat)}
   />
+{/snippet}
+
+<!-- A face on the phone. Press and hold your own: the seña wheel (when the game has señas).
+     A mate this person plays keeps it, switched off, so turning to them changes nothing here. -->
+{#snippet phoneFace(seat: number)}
+  {@const own = seat === viewer && view.me !== null}
+  {#if own || mates.includes(seat)}
+    <SenaWheel onMaking={senaMaking} onSend={senaMade} disabled={!own || !senasHere}>
+      <div class="pointer-events-none">{@render seatBadge(seat, "sm")}</div>
+    </SenaWheel>
+  {:else}
+    {@render seatBadge(seat, "sm")}
+  {/if}
 {/snippet}
 
 <!-- The played cards, one pile per column: the far player's stack, then the near one's, and
@@ -913,7 +925,7 @@
               <div class="flex min-w-0 justify-center pt-1">
                 <div class="relative flex flex-col items-center" data-testid="seat-{top}">
                   {@render bubble(top, "over")}
-                  {@render seatBadge(top, top === focus ? "focus" : "dim", "sm", () => look(top))}
+                  {@render phoneFace(top)}
                   {@render gaze(top)}
                   <!-- No hand here: the cards played say how many are left. A card shown floats
                        under the face, off the played cards' room. -->
@@ -947,26 +959,16 @@
         <div class="relative z-10 grid shrink-0 items-end pt-2.5 pb-3" style={gridCols}>
           {#each near as bottom, col (col)}
             {#if bottom === null}<div></div>{:else}
-              {@const me = bottom === viewer && view.me !== null}
-              {@const wheel = me && senasHere}
               <div class="flex min-w-0 justify-center">
                 <div class="relative flex flex-col items-center" data-testid="seat-{bottom}">
                   {@render bubble(bottom, "above")}
-                  {#if me}
-                    <!-- Press and hold your own face: the seña wheel (when the game has señas). -->
-                    <SenaWheel onMaking={senaMaking} onSend={senaMade} disabled={!wheel}>
-                      <div class="pointer-events-none">
-                        {@render seatBadge(bottom, "focus", "sm")}
-                      </div>
-                    </SenaWheel>
+                  {@render phoneFace(bottom)}
+                  {#if bottom === viewer && view.me !== null}
                     <span
                       class="pointer-events-none absolute top-full left-1/2 mt-0.5 -translate-x-1/2 rounded-full bg-slate-950/70 px-2 py-0.5 text-[0.6rem] font-semibold whitespace-nowrap text-white/80"
-                      {...off(
-                        !wheel || nextMate !== null || envidoShown.some((x) => x.seat === bottom),
-                      )}>{t("touch.holdForSenas")}</span
+                      {...off(!senasHere || fixed || envidoShown.some((x) => x.seat === bottom))}
+                      >{t("touch.holdForSenas")}</span
                     >
-                  {:else}
-                    {@render seatBadge(bottom, "dim", "sm")}
                   {/if}
                   {@render seatMazo(bottom, col)}
                 </div>
@@ -1218,12 +1220,12 @@
       />
       <!-- The play area: the players and their cards, filling the room the controls leave (in
            sane proportions), everything in it sized from it. The camera pans it to the player
-           across in focus. -->
+           across in focus, and stays still for whoever plays a whole team. -->
       <div class="play">
         <div
           bind:this={camera}
           class="camera relative grid grid-rows-[auto_minmax(0,1fr)_auto]"
-          style="--pan: {(cols - 1) / 2 - focusIndex}"
+          style="--pan: {fixed ? 0 : (cols - 1) / 2 - focusIndex}"
           data-testid="play-area"
           data-focus={focus}
         >
@@ -1241,12 +1243,7 @@
                 <div class="flex min-w-0 justify-center">
                   <div class="relative flex flex-col items-center gap-0.5" data-testid="seat-{top}">
                     {@render bubble(top, "over")}
-                    {@render seatBadge(
-                      top,
-                      top === focus ? "focus" : "dim",
-                      top === focus ? "lg" : "md",
-                      () => look(top),
-                    )}
+                    {@render seatBadge(top, !fixed && top === focus ? "lg" : "md")}
                     {@render gaze(top)}
                     <div class="flex items-start gap-1">
                       <Hand
@@ -1291,18 +1288,15 @@
                     data-testid="seat-{bottom}"
                   >
                     {@render bubble(bottom, "above")}
-                    {#if bottom !== viewer}
+                    <!-- (whoever plays a whole team keeps every hand here: the row never moves) -->
+                    {#if fixed || bottom !== viewer}
                       <Hand
                         cards={bs.cards_left}
                         width="var(--back-near)"
                         label={t("game.handOf", { name: bs.name })}
                       />
                     {/if}
-                    {@render seatBadge(
-                      bottom,
-                      bottom === viewer && view.me !== null ? "focus" : "dim",
-                      "md",
-                    )}
+                    {@render seatBadge(bottom, "md")}
                   </div>
                 </div>
               {/if}
@@ -1481,7 +1475,7 @@
 <!-- Playing a whole team: on to the next player's cards. Dim, until the move is with a mate. -->
 {#snippet mateArrow()}
   {#if nextMate !== null}
-    {@const label = t("game.playAs", { name: view.seats[nextMate].name })}
+    {@const label = t("game.playAs", { name: CHARACTER_NAMES[view.seats[nextMate].character] })}
     <button
       type="button"
       class="mate-arrow {mateTurn ? 'text-amber-300' : 'text-white/40 hover:text-white/90'}"

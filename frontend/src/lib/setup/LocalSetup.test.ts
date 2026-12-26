@@ -14,6 +14,7 @@ vi.mock("$app/navigation", async () => ({
 }));
 vi.mock("$app/state", async () => ({ page: (await import("./testNav.svelte")).page }));
 
+import { CHARACTER_NAMES } from "$lib/avatar/avatar";
 import { CHAMPION, ROSTER } from "$lib/bots/roster";
 import { teamChampion } from "$lib/bots/teams";
 import { DEFAULT_PROFILE, updateProfile } from "$lib/profile.svelte";
@@ -161,8 +162,7 @@ describe("partida local", () => {
   it("changes one place: a person who shares the device, or another bot", async () => {
     open();
     await click("radio", "2 v 2");
-    const places = () =>
-      screen.getAllByRole("button", { name: /Sheriff$|En este dispositivo$|Vos$/ });
+    const places = () => screen.getAllByRole("button", { name: /Sheriff$|En este dispositivo$/ });
     await fireEvent.click(places().at(-1)!);
     await click("radio", "Persona");
     await fireEvent.input(screen.getByLabelText("Nombre"), { target: { value: "Ana" } });
@@ -187,15 +187,24 @@ describe("partida local", () => {
     await click("button", /Personalizar/);
     await click("switch", "Jugar por todo el equipo");
     await click("button", "Cerrar");
-    expect(screen.getAllByRole("button", { name: /Jugás vos$/ })).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: /Franco.*En este dispositivo$/s })).toHaveLength(
+      3,
+    );
     const table = await started();
     expect(table.team).toEqual([0, 2, 4]);
-    expect(table.people.map((p) => p !== null)).toEqual([true, false, true, false, true, false]);
+    // One player, one name for all of them.
+    expect(table.people).toEqual(["Franco", null, "Franco", null, "Franco", null]);
     expect(Object.keys(table.bots)).toEqual(["1", "3", "5"]);
     unmount();
     open(); // one against one there is no team to play
     await click("radio", "1 v 1");
     expect((await started()).team).toBeUndefined();
+  });
+
+  it("goes by the character's name for a player without one", async () => {
+    updateProfile({ ...DEFAULT_PROFILE, name: "", character: "sombra" });
+    open();
+    expect((await started()).people[0]).toBe(CHARACTER_NAMES.sombra);
   });
 
   it("offers the champion's whispers only where it can give them", async () => {
