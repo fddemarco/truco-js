@@ -12,5 +12,6 @@
   <MenuList>
     <MenuRow title={t("lab.voz.title")} hint={t("lab.voz.hint")} href="/lab/voz" />
     <MenuRow title={t("lab.senas.title")} hint={t("lab.senas.hint")} href="/lab/senas" />
+    <MenuRow title={t("lab.victorias")} hint={t("lab.victorias.hint")} href="/lab/victorias" />
   </MenuList>
 </div>

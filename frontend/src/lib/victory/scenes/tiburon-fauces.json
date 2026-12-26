@@ -1,0 +1,18 @@
+{
+  "ms": 6100,
+  "says": "Te leí desde la primera carta.",
+  "translated": "I read you from the very first card.",
+  "cues": {
+    "rise": 0,
+    "reveal": 0.36,
+    "surface": 0.5,
+    "title": 0.95,
+    "fin": 0.95,
+    "flicks": [1.32, 1.56, 1.8],
+    "tie": 2.12,
+    "line": 2.62,
+    "ting": 4.86,
+    "bite": 5.36,
+    "open": 5.52
+  }
+}

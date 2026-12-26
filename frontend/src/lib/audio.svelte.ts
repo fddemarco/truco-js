@@ -49,6 +49,9 @@ export function sfxFor(kind: string): Sfx | null {
 
 const volume = (level: number) => (profile.muted ? 0 : level);
 
+/** How loud an effect is now, from 0 (off) to 1. */
+export const effectsVolume = (): number => volume(profile.sfxVolume);
+
 export const play = (name: Sfx): void => playFile(src(name));
 
 /** Any sound file, at the effects' volume. */
@@ -243,6 +246,15 @@ export function quietWhenHidden(): () => void {
   };
   document.addEventListener("visibilitychange", change);
   return () => document.removeEventListener("visibilitychange", change);
+}
+
+/** Silence for something with a sound of its own (the MVP's scene). Returns what ends it. */
+export function hushMusic(): () => void {
+  if (!music || music.paused) return () => {};
+  music.pause();
+  return () => {
+    if (audible() && !held) music?.play().catch(() => {});
+  };
 }
 
 // ---- The playlist's own controls (PlaylistSettings) ----
