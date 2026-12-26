@@ -1,5 +1,5 @@
-/** Voltio: an old arcade's night, and both fingers at you. */
-import { FINISH, from, glide, rise } from "../build";
+/** Voltio: an old arcade's night, and his chin at you. */
+import { POSE, from, glide, rise } from "../build";
 import type { Pose } from "../rig";
 import type { Scene } from "../types";
 import { words } from "./voltio.json";
@@ -7,21 +7,14 @@ import { words } from "./voltio.json";
 export default {
   character: "voltio",
   words,
-  body: {
-    left: { x: 104, y: 486, hand: "one", turn: -28 },
-    right: { x: 440, y: 486, hand: "one", turn: 28 },
-    lean: 6,
-    eyes: "wink",
-    mouth: "grin",
-    brow: 12,
-  },
+  body: { eyes: "wink", mouth: "grin", brow: 12, elbows: 24, lean: 8, tilt: -4, nod: -9 },
   around: (t) => {
     const poses: Pose = {
       ground: { y: rise(t, 0, 480) },
       sun: { y: 330 + glide(t, 1, 950) },
-      "lights-0": from(t, FINISH),
-      "lights-1": from(t, FINISH, 0.1),
-      "lights-2": from(t, FINISH, 0.2),
+      "lights-0": from(t, POSE),
+      "lights-1": from(t, POSE, 0.1),
+      "lights-2": from(t, POSE, 0.2),
     };
     // The city, from the middle to the sides.
     for (let i = 0; i < 36; i++) {

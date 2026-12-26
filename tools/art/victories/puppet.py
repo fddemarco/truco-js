@@ -1,9 +1,10 @@
-"""An avatar as a puppet: the head and the collar of its portrait, on a body with loose arms.
+"""An avatar as a puppet: the head and the collar of its portrait, on a body with its arms down.
 
 The portraits are one picture of colour layers (`assets/bases/<id>.svg`), with the hands holding
-the cards in front. Here the head and the collar are cut out of it; the rest of the body, the arms
-and the hands are drawn. All of them come out in the same units, Tiburón's: the chin at 270, 408 and
-the shoulders at 160 and 385, 499, so one pose fits all (`$lib/victory/puppet.ts`).
+the cards in front. Here the head and the collar are cut out of it; the rest of the body and the arms are
+drawn. The arms hang, and the window's edge (at about y 686) cuts them before the wrists: there are
+no hands to draw. All of them come out in the same units, Tiburón's: the chin at 270, 408 and the
+shoulders at 160 and 385, 499, so one pose fits all (`$lib/victory/puppet.ts`).
 
 The cuts are in the units of the portrait seen at 660 by 660.
 """
@@ -17,11 +18,9 @@ from pathlib import Path
 
 from cast.kit import Avatar, C, curve, ellipse, n
 
-from victories.glove import KINDS, glove
 from victories.kit import flat, outlined, part, stroke
 
 BASES = Path(__file__).resolve().parents[3] / "assets" / "bases"
-SHOULDERS = {"left": (160, 499), "right": (385, 499)}
 LINE = 7
 
 
@@ -47,13 +46,9 @@ class Puppet:
     torso: str  # in the puppet's units, behind the arms
     collar: list[str] = field(default_factory=list)  # the cut of the collar
     front: str = ""  # over the collar, in the puppet's units
-    hat: list[str] = field(default_factory=list)  # a cut that comes off: behind the head
-    under: str = ""  # behind the cut of the head, in the portrait's units
-    lining: str = ""  # the hat from below, over where the face was, in the portrait's units
-    rim: str = ""  # over the cut of the head, in the portrait's units
     smile: float = 1  # how big its new mouths are
-    props: dict[str, str] = field(default_factory=dict)  # in a hand, by side
     neck: str = ""
+    on_head: str = ""  # a part that goes with the head
 
 
 def subpaths(d: str, keep: tuple[float, float, float, float]) -> str:
@@ -100,59 +95,74 @@ def limb(length: float, start: float, end: float) -> str:
                   (-start * 0.55, start * 0.8)])  # fmt: skip
 
 
-def upper(s: Sleeve, ink: str) -> str:
+def bare(sleeve: str, ink: str) -> list[str]:
+    """Both arms of somebody with short sleeves: a stick that comes out of each."""
+    stick = stroke("M0 0H150", 13, ink)
+    return [
+        part(f"{bone}-{side}", drawing)
+        for side in ("left", "right")
+        for bone, drawing in (("forearm", stick), ("sleeve", sleeve))
+    ]
+
+
+def arms(s: Sleeve, ink: str) -> list[str]:
+    """Both arms, from two bones drawn along x that `$lib/victory/puppet.ts` hangs from the
+    shoulders. The line of both bones goes first and their colours over it, so that the elbow is
+    only a bend of one long sleeve."""
+    w = s.wide
     if s.short:
-        w = s.wide
-        body = limb(92, w, w * 0.98)
-        return "\n".join(
-            [
-                stroke("M40 0H140", 13, ink),
-                outlined(body, s.colour, LINE, ink),
+        fold = f"M20 {n(-w * 0.5)}C34 {n(-w * 0.4)} 44 {n(-w * 0.4)} 56 {n(-w * 0.56)}"
+        shade = [
+            (0, w * 0.3, C),
+            (50, w * 0.42),
+            (88, w * 0.3, C),
+            (88, w * 0.9, C),
+            (30, w * 0.94),
+            (-8, w * 0.8, C),
+        ]
+        return bare(
+            stroke("M40 0H140", 13, ink)
+            + outlined(limb(92, w, w * 0.98), s.colour, LINE, ink)
+            + flat(curve(shade), s.dark)
+            + outlined(f"M78 {n(-w * 1.02)}H94V{n(w * 1.02)}H78Z", s.cuff, LINE - 1, ink)
+            + stroke(fold, 3.4, ink),
+            ink,
+        )
+    low = w * 0.92
+    upper, lower = limb(140, w, low), limb(150, low, w * 0.8)
+    joint = ellipse(140, 0, low, low, s.colour)
+    dark = [
+        (-8, w * 0.42, C),
+        (60, w * 0.52),
+        (140, w * 0.4, C),
+        (140, w * 0.8, C),
+        (60, w * 0.9),
+        (-10, w * 0.76, C),
+    ]
+    light = [(-6, -w * 0.7, C), (50, -w * 0.84), (120, -w * 0.78, C), (60, -w * 0.62)]
+    out = []
+    for side in ("left", "right"):
+        out += [
+            part(f"forearm-{side}", outlined(lower, ink, LINE, ink)),
+            part(f"sleeve-{side}", outlined(upper, s.colour, LINE, ink), joint),
+            part(
+                f"forearm-{side}",
+                flat(lower, s.colour),
                 flat(
                     curve(
                         [
-                            (0, w * 0.3, C),
-                            (50, w * 0.42),
-                            (88, w * 0.3, C),
-                            (88, w * 0.9, C),
-                            (30, w * 0.94),
-                            (-8, w * 0.8, C),
+                            (0, low * 0.42, C),
+                            (150, low * 0.36, C),
+                            (150, low * 0.8, C),
+                            (0, low * 0.86, C),
                         ]
                     ),
                     s.dark,
                 ),
-                outlined(f"M78 {n(-w * 1.02)}H94V{n(w * 1.02)}H78Z", s.cuff, LINE - 1, ink),
-                stroke(
-                    f"M20 {n(-w * 0.5)}C34 {n(-w * 0.4)} 44 {n(-w * 0.4)} 56 {n(-w * 0.56)}",
-                    3.4,
-                    ink,
-                ),
-            ]
-        )
-    w = s.wide
-    return "\n".join(
-        [
-            outlined(limb(146, w, w * 0.92), s.colour, LINE, ink),
-            flat(curve([(-8, w * 0.42, C), (60, w * 0.52), (142, w * 0.34, C), (142, w * 0.82, C), (60, w * 0.92), (-10, w * 0.76, C)]), s.dark),
-            flat(curve([(-6, -w * 0.7, C), (50, -w * 0.84), (120, -w * 0.78, C), (60, -w * 0.62)]), s.light),
-            ellipse(146, 0, w * 0.9, w * 0.92, s.colour, f'stroke="{ink}" stroke-width="{LINE}"'),
+            ),
+            part(f"sleeve-{side}", flat(curve(dark), s.dark), flat(curve(light), s.light)),
         ]
-    )  # fmt: skip
-
-
-def lower(s: Sleeve, ink: str) -> str:
-    if s.short:
-        return stroke("M0 0H140", 13, ink)
-    w = s.wide * 0.92
-    return "\n".join(
-        [
-            outlined(limb(112, w, w * 0.74), s.colour, LINE, ink),
-            ellipse(0, 0, w * 0.88, w * 0.9, s.colour),
-            flat(curve([(0, w * 0.5, C), (60, w * 0.46), (110, w * 0.3, C), (110, w * 0.66, C), (56, w * 0.82), (4, w * 0.84, C)]), s.dark),
-            stroke(f"M6 {n(-w * 0.62)}C16 {n(-w * 0.36)} 18 {n(-w * 0.1)} 12 {n(w * 0.14)}M28 {n(-w * 0.72)}C34 {n(-w * 0.5)} 34 {n(-w * 0.36)} 32 {n(-w * 0.2)}", 3.6, ink),
-            outlined(curve([(106, -w * 0.82, C), (124, -w * 0.84), (134, -w * 0.7, C), (137, 0), (134, w * 0.7, C), (124, w * 0.84), (106, w * 0.82, C), (110, 0)]), s.cuff, LINE - 1, ink),
-        ]
-    )  # fmt: skip
+    return out  # fmt: skip
 
 
 def laugh(look, size: float) -> str:  # noqa: ANN001
@@ -197,7 +207,7 @@ def draw(p: Puppet) -> str:
     assert face_area
     inner = base[base.index(">") + 1 : base.rindex("</svg>")].replace(face_area[0], "").strip()
 
-    def cut(name: str, shapes: list[str], lining: str = "") -> str:
+    def cut(name: str, shapes: list[str]) -> str:
         left, top, right, low = cut_box(shapes)
         keep = (left * zoom + x0, top * zoom + y0, right * zoom + x0, low * zoom + y0)
         some = re.sub(
@@ -208,7 +218,7 @@ def draw(p: Puppet) -> str:
         to = f"translate({n(x0)} {n(y0)}) scale({zoom:.4f})"
         return (
             f'<clipPath id="{name}"><g/>{"".join(s.replace("/>", f" transform={chr(34)}{to}{chr(34)}/>") for s in shapes)}</clipPath>'.replace("<g/>", "")
-            + f'<g clip-path="url(#{name})">{some}<g transform="{to}">{lining}</g></g>'
+            + f'<g clip-path="url(#{name})">{some}</g>'
         )  # fmt: skip
 
     k = p.size / zoom
@@ -271,47 +281,22 @@ def draw(p: Puppet) -> str:
     ]
     head = part(
         "head",
-        *([part("hat", placed(cut("hat-cut", p.hat, p.lining)))] if p.hat else []),
         placed(
-            p.under,
-            cut("head-cut", p.head, p.rim),
+            cut("head-cut", p.head),
             f'<clipPath id="face-area"><path d="{face_area[1]}"/></clipPath>',
             f'<g clip-path="url(#face-area)">{part("face", *face)}</g>',
             part("face", *(brows if free else []), rest["glasses"] if glasses else ""),
         ),
-        part("on-head", p.props.get("head", "")),
+        p.on_head,
     )
-    arms = {}
-    for s in ("left", "right"):
-        flip = ("", "") if s == "left" else ('<g transform="scale(1 -1)">', "</g>")
-        arms[s] = {
-            "sleeve": part(f"sleeve-{s}", flip[0] + upper(p.sleeve, look.ink) + flip[1]),
-            "fore": "\n".join(
-                [
-                    part(f"forearm-{s}", flip[0] + lower(p.sleeve, look.ink) + flip[1]),
-                    part(f"prop-{s}", p.props.get(s, "")),
-                    part(
-                        f"hand-{s}",
-                        *(
-                            part(f"{kind}-{s}", glove(kind, look.ink), hidden=kind != "ball")
-                            for kind in KINDS
-                        ),
-                    ),
-                    part(f"held-{s}", p.props.get(f"{s}-over", "")),
-                ]
-            ),
-        }  # fmt: skip
     whole = "\n".join(
         [
             p.neck or stroke("M270 380V480", 17, look.ink),
             part("torso", p.torso),
-            arms["left"]["sleeve"],
-            arms["right"]["sleeve"],
+            *arms(p.sleeve, look.ink),
             placed(cut("collar-cut", p.collar)) if p.collar else "",
             p.front,
             head,
-            arms["right"]["fore"],
-            arms["left"]["fore"],
         ]
     )
     return named(whole, f"{p.id}-")

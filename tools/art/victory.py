@@ -7,9 +7,9 @@
 
 Each file is a scene made of parts (`data-part`) that the browser poses, in three layers: what is
 behind (`data-layer="back"`), the avatar (`"character"`) and what is before it (`"front"`). The
-avatar is a puppet: the head and the clothes are those of its portrait and the arms are loose, so
-they can take any pose. The scene's units: x from its middle, y from 0 at the top to 900 at the
-bottom.
+avatar is a puppet: the head and the clothes are those of its portrait, and the arms hang loose. It
+has no hands: the window's edge cuts the arms before them. The scene's units: x from its middle, y
+from 0 at the top to 900 at the bottom.
 
 The drawings are in `victories/`: a file for each character with what is around it, the puppets in
 `cast.py`. Flat inks with a black line, like the hub's matchbox labels. Never edit the SVGs by hand.
@@ -32,7 +32,7 @@ def main() -> None:
         scene = importlib.import_module(f"victories.{name}")
         layers = scene.scenery()
         if name in ALL:
-            layers["character"] = draw(replace(ALL[name], props=getattr(scene, "PROPS", {})))
+            layers["character"] = draw(replace(ALL[name], on_head=getattr(scene, "ON_HEAD", "")))
         else:  # a puppet of its own
             layers["character"] = scene.puppet()
         drawing = "\n".join(

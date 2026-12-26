@@ -1,5 +1,5 @@
-/** Tiburón: up to his waist in the sea, before a red sun, with a finger up. */
-import { FINISH, from, glide, pop, rise } from "../build";
+/** Tiburón: up to his waist in the sea, before a red sun. He lifts his chin. */
+import { glide, rise } from "../build";
 import type { Scene } from "../types";
 import { words } from "./tiburon.json";
 
@@ -7,12 +7,15 @@ export default {
   character: "tiburon",
   words,
   body: {
-    left: { x: 42, y: 432, hand: "one", turn: -8 },
-    right: { x: 352, y: 628 },
-    lean: 4,
-    look: { x: -6, y: 0 },
     mouth: "grin",
     brow: 17,
+    elbows: 14,
+    lean: 6,
+    tilt: -2,
+    nod: -5,
+    look: { x: -7, y: 0 },
+    lift: 16,
+    long: 0.7,
   },
   around: (t, view) => ({
     "sea-far": { x: (t * 34) % 180, y: rise(t, 0, 500) },

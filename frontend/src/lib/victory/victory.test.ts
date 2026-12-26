@@ -2,8 +2,9 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CHARACTERS } from "$lib/avatar/avatar";
 import type { TableView } from "$lib/table/types";
+import { BEATS, POSE } from "./build";
 import { finaleOf } from "./mvp";
-import { back, reach, soft, track } from "./rig";
+import { back, soft, track } from "./rig";
 import { SCENES } from "./scenes";
 import { BUILT, MS, poseOf, viewOf } from "./types";
 import Victory from "./Victory.svelte";
@@ -13,25 +14,6 @@ describe("track", () => {
     const keys = [[1, 10], [2, 20, soft], [3, 0, back]] as const; // prettier-ignore
     const at = [0, 1, 1.5, 2, 3, 9].map((t) => Math.round(track(t, keys)));
     expect(at).toEqual([10, 10, 15, 20, 0, 0]);
-  });
-});
-
-describe("reach", () => {
-  const shoulder = { x: 0, y: 0 };
-  it("puts the hand where it is asked, with both bones whole", () => {
-    const arm = reach(shoulder, { x: -90, y: -70 }, 140, 140, -1);
-    expect(arm.hand.x).toBeCloseTo(-90);
-    expect(arm.hand.y).toBeCloseTo(-70);
-    expect(Math.hypot(arm.elbow.x, arm.elbow.y)).toBeCloseTo(140);
-    expect(Math.hypot(arm.hand.x - arm.elbow.x, arm.hand.y - arm.elbow.y)).toBeCloseTo(140);
-  });
-  it("lets the elbow fall under a raised hand", () => {
-    expect(reach(shoulder, { x: -90, y: -70 }, 140, 140, -1).elbow.y).toBeGreaterThan(0);
-    expect(reach(shoulder, { x: 90, y: -70 }, 140, 140, 1).elbow.y).toBeGreaterThan(0);
-  });
-  it("stretches no further than the arm", () => {
-    const { hand } = reach(shoulder, { x: 900, y: 0 }, 140, 140, 1);
-    expect(hand.x).toBeCloseTo(279);
   });
 });
 
@@ -48,13 +30,15 @@ describe.each(SCENES)("$character", (scene) => {
       }
     }
   }); // prettier-ignore
-  it("holds one pose and one expression from beginning to end", () => {
+  it("keeps one expression, takes its pose once and holds it", () => {
     const view = viewOf(1280, 720);
-    const own = (t: number) =>
-      Object.entries(poseOf(scene, t, view)).filter(([part]) =>
-        /^(hand|sleeve|forearm|eyes|mouth|brow|head|face)/.test(part),
-      );
-    expect(own(BUILT)).toEqual(own(0));
+    const own = (t: number, parts: RegExp) =>
+      Object.entries(poseOf(scene, t, view)).filter(([part]) => parts.test(part));
+    expect(own(BUILT, /^(eyes|mouth|brow)/)).toEqual(own(0, /^(eyes|mouth|brow)/));
+    const body = /^(head|face)$/;
+    expect(own(BEATS[POSE], body)).toEqual(own(0, body));
+    expect(own(BUILT, body)).not.toEqual(own(0, body));
+    expect(own(MS / 1000, body)).toEqual(own(BUILT, body));
   });
 });
 

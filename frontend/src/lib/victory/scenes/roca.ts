@@ -1,12 +1,12 @@
-/** Roca: sunset in the pampa, his mate, and no hurry at all. */
-import { FINISH, glide, pop, rise } from "../build";
+/** Roca: sunset in the pampa, and a slow nod. */
+import { glide, pop, rise } from "../build";
 import type { Scene } from "../types";
 import { words } from "./roca.json";
 
 export default {
   character: "roca",
   words,
-  body: { left: { x: 206, y: 634 }, right: { x: 356, y: 556 }, lean: 2, brow: 11 },
+  body: { brow: 11, elbows: 8, lean: 3, nod: 13, look: { x: 0, y: 5 }, long: 0.9 },
   around: (t, view) => ({
     far: { y: rise(t, 0, 500) },
     field: { y: rise(t, 0, 500, 0.1) },
@@ -25,6 +25,5 @@ export default {
     },
     fence: { y: rise(t, 3, 300, 0.15) },
     grass: { y: rise(t, 3, 200, 0.25) },
-    "prop-right": { x: 356, y: 556, scale: pop(t, FINISH) },
   }),
 } satisfies Scene;

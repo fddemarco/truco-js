@@ -2,7 +2,7 @@
 
 # ruff: noqa: E501
 
-from cast.kit import C, curve, ellipse
+from cast.kit import C, curve
 
 from victories.kit import box, disc, flat, outlined, stroke
 from victories.puppet import LINE, Puppet, Sleeve, area, ring
@@ -75,9 +75,7 @@ CALCULADORA = Puppet(
 F = "#2c0a23"
 FANFARRON = Puppet(
     "fanfarron", chin=(329, 375), size=1.18, mouth=(329, 314), smile=1.1,
-    head=[ring(329, 243, 132)],
-    hat=[area((70, -5), (590, -5), (590, 262), (70, 262))],
-    lining=ellipse(329, 243, 131, 131, "#4a150f"), rim=ellipse(329, 243, 128.5, 128.5, "none", 'stroke="#2c0a23" stroke-width="6"'),
+    head=[ring(329, 243, 132), area((70, -5), (590, -5), (590, 262), (70, 262))],
     collar=[area((232, 372), (395, 372), (395, 332), (462, 332), (462, 405), (430, 408), (425, 432), (350, 432), (285, 444), (258, 446), (232, 425))],
     sleeve=Sleeve("#f97d34", "#d15735", "#fba45c", "#f97d34", wide=43),
     torso=torso("#433a38", "#2f2827", F,
@@ -137,4 +135,3 @@ ALL = {
     p.id: p
     for p in (MANIACA, ROCA, NOVATO, CALCULADORA, FANFARRON, CABULERA, SOMBRA, CAZADORA, VOLTIO)
 }
-__all__ = ["ALL", "ellipse"]

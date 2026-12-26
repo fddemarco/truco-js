@@ -173,10 +173,3 @@ def blast(length: float, rng: np.random.Generator) -> np.ndarray:
     x += 0.9 * noise(length, 60, 900, rng) * np.exp(-t / (length * 0.2))
     x += 0.5 * noise(length, 900, 7000, rng) * np.exp(-t / (length * 0.07))
     return loud(np.tanh(2 * x) * ends(length, 0.001, 0.1))
-
-
-def laser(length: float, high: float = 3200, low: float = 260) -> np.ndarray:
-    t = seconds(length)
-    turns = 2 * np.pi * np.cumsum(low + (high - low) * np.exp(-t / (length / 5))) / RATE
-    x = np.sin(turns + 1.8 * np.sin(turns * 1.5))
-    return loud(x * np.exp(-t / (length / 2.4)) * ends(length, 0.001))

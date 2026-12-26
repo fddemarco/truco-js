@@ -1,8 +1,8 @@
-"""Cazadora: a ringed planet and her ray gun."""
+"""Cazadora: a ringed planet, from her ship."""
 
 # ruff: noqa: E501
 
-from cast.kit import C, curve, ellipse
+from cast.kit import curve
 
 from victories.kit import (
     CREAM,
@@ -23,19 +23,6 @@ INK = "#1a0e1c"
 SPACE, SPACE_LIGHT = "#2a1538", "#3b2050"
 PLANET, PLANET_DARK, RING = "#d9663b", "#a8402f", "#f2c46d"
 GREEN, STEEL, TEAL = "#9be36a", "#c9c4d6", "#58c7c0"
-
-# The barrel points along x, the grip at 0,0.
-GUN = part(
-    "gun",
-    outlined(curve([(-16, 22, C), (-4, -14, C), (24, -14, C), (12, 24, C)]), "#6e2d37", 6, INK),
-    outlined(curve([(-34, -40, C), (-10, -54), (46, -52), (66, -40, C), (66, -20, C), (40, -10), (-14, -10), (-34, -22, C)]), RING, 6, INK),
-    outlined("M66 -38H112V-22H66Z", STEEL, 6, INK),
-    *(ellipse(78 + 13 * i, -30, 4, 17, "#d9663b", f'stroke="{INK}" stroke-width="5"') for i in range(3)),
-    disc(120, -30, 11, GREEN, 6, INK),
-    outlined("M-14 -54L-30 -74L10 -56Z", "#d9663b", 5, INK),
-    stroke("M26 -10C28 6 14 8 10 0", 5, INK),
-)  # fmt: skip
-PROPS = {"right": GUN}
 
 
 def scenery() -> dict[str, str]:

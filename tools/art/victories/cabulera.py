@@ -1,10 +1,10 @@
-"""Cabulera: a wheel of fortune in the night, and a coin with a clover on both sides."""
+"""Cabulera: a wheel of fortune in the night."""
 
 # ruff: noqa: E501
 
 import math
 
-from cast.kit import C, curve, ellipse, n
+from cast.kit import C, curve, n
 
 from victories.kit import (
     CREAM,
@@ -126,12 +126,3 @@ def scenery() -> dict[str, str]:
         part("pointer", outlined("M-34 -40H34L0 44Z", RIBBON, 8, INK)),
     ]
     return layers(back, [])
-
-
-COIN = [
-    ellipse(0, 9, 60, 60, GOLD_DARK, f'stroke="{INK}" stroke-width="7"'),
-    disc(0, 0, 60, GOLD, 7, INK),
-    disc(0, 0, 47, "#f4cb62", 4, GOLD_DARK),
-    clover(30, 5),
-]
-PROPS = {"right": put(4, -102, *COIN, size=1.1)}

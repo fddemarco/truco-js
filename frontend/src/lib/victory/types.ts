@@ -2,7 +2,7 @@
 import type { Character } from "$lib/avatar/avatar";
 import beat from "./beat.json";
 import { puppet, stand, type Body } from "./puppet";
-import { AVATAR, from, rise } from "./build";
+import { AVATAR, beats, from, rise, taken } from "./build";
 import type { Pose } from "./rig";
 
 /**
@@ -23,7 +23,7 @@ export interface Word {
   says: string;
 }
 
-/** One avatar's scene: a pose and an expression, held, with something that moves around. */
+/** One avatar's scene: one expression and one pose, with something that moves around. */
 export interface Scene {
   character: Character;
   words: Word[];
@@ -35,14 +35,18 @@ export interface Scene {
 /** How long any scene is (ms), and when its word is said (s). */
 export const { ms: MS, line: LINE } = beat;
 /** A second at which everything is in its place. */
-export const BUILT = 3.4;
+export const BUILT = 3.6;
 
-/** The scene at a second: what is around comes part by part, and then the avatar, as one piece. */
+/** The scene at a second: what is around comes part by part, then the avatar, standing straight, and
+ *  then it takes its pose. */
 export function poseOf(scene: Scene, t: number, view: View): Pose {
+  const { tilt = 0, lift = 0, hop = 0, long } = scene.body;
+  const now = taken(t, long);
+  const down = rise(t, AVATAR, 720) - lift * now - hop * beats(t, long);
   return {
-    ...puppet(scene.body),
+    ...puppet(scene.body, now),
     ...scene.around(t, view),
-    character: { ...stand({ down: rise(t, AVATAR, 720), size: 1 + 0.01 * t }), ...from(t, AVATAR) },
+    character: { ...stand({ down, size: 1 + 0.01 * t, turn: tilt * now }), ...from(t, AVATAR) },
   };
 }
 

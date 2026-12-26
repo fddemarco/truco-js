@@ -19,6 +19,7 @@ import argparse
 import json
 import subprocess
 import sys
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
@@ -28,8 +29,8 @@ from tunes import RECORDERS
 ROOT = Path(__file__).resolve().parents[2] / "frontend"
 VICTORY = ROOT / "src" / "lib" / "victory"
 OUT = ROOT / "static" / "audio" / "victory"
-# A pause this long (s) is between two words, and not inside one.
-PAUSE = 0.45
+# A silence shorter than this (s) is never between two words.
+PAUSE = 0.3
 
 
 def save(track: np.ndarray, out: Path, quality: int) -> None:
@@ -63,16 +64,21 @@ def record(character: str, beat: dict) -> np.ndarray:
     return track * np.interp(t, [line - 0.05, line + 0.05, length - 0.4, length], [1, 0.4, 0.4, 0])
 
 
-def spoken(x: np.ndarray, pause: float) -> list[tuple[int, int]]:
-    """From where to where there is a voice, with nothing longer than the pause inside."""
+def spoken(x: np.ndarray, words: int) -> list[tuple[int, int]]:
+    """From where to where each of the words is: between the longest silences, since a laugh or a
+    sigh beside a word has a shorter one. Fewer, if it doesn't hear as many."""
     step = RATE // 100
     level = np.sqrt((x[: len(x) // step * step].reshape(-1, step) ** 2).mean(1))
     heard = np.flatnonzero(level > 0.03 * level.max())
-    cuts = np.flatnonzero(np.diff(heard) > pause * 100)
-    starts, ends = heard[[0, *(cuts + 1)]], heard[[*cuts, -1]]
-    pairs = zip(starts, ends, strict=True)
-    # A click or a breath is not a word.
-    return [(int(a) * step, int(b + 1) * step) for a, b in pairs if b - a >= 8]
+    cuts = np.flatnonzero(np.diff(heard) > PAUSE * 100)
+    pairs = zip(heard[[0, *(cuts + 1)]], heard[[*cuts, -1]], strict=True)
+    # A click is not a word.
+    parts = [(int(a), int(b) + 1) for a, b in pairs if b - a >= 8]
+    while len(parts) > words:
+        gaps = [after[0] - before[1] for before, after in pairwise(parts)]
+        i = int(np.argmin(gaps))
+        parts[i : i + 2] = [(parts[i][0], parts[i + 1][1])]
+    return [(a * step, b * step) for a, b in parts]
 
 
 def trimmed(x: np.ndarray, start: int, end: int) -> np.ndarray:
@@ -92,14 +98,14 @@ def voices(character: str, folder: Path) -> dict[str, np.ndarray]:
     found = {}
     if take := files.get(character):
         x = load(take)
-        parts = spoken(x, PAUSE)
+        parts = spoken(x, len(words))
         if len(parts) != len(words):
             sys.exit(f"{take.name}: heard {len(parts)} words, not the {len(words)} of its scene")
         found = {w["id"]: trimmed(x, *part) for w, part in zip(words, parts, strict=True)}
     for word in words:
         if own := files.get(f"{character}-{word['id']}"):
             x = load(own)
-            found[word["id"]] = trimmed(x, *spoken(x, 60)[0])
+            found[word["id"]] = trimmed(x, *spoken(x, 1)[0])
     return found
 
 

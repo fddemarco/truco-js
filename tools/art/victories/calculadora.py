@@ -11,8 +11,8 @@ PAPER, LINE, LINE_STRONG = "#33224b", "#46305f", "#5c4080"
 VIOLET, PINK, LIME = "#a67bd0", "#f08fb4", "#b9e36a"
 
 
-GLINT = part("glint", outlined(poly(star(4, 62, 12)), "#fff", 5, INK), hidden=True)
-PROPS = {"head": GLINT}
+# On her glasses.
+ON_HEAD = part("glint", outlined(poly(star(4, 62, 12)), "#fff", 5, INK), hidden=True)
 
 
 def scenery() -> dict[str, str]:

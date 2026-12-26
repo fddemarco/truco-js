@@ -10,8 +10,8 @@ import tiburon as T
 from cast.kit import C, brush, curve, ellipse, n, shape
 
 from victories import kit
-from victories.glove import KINDS, glove
 from victories.kit import CREAM, INK, SPAN, layers, part, sky
+from victories.puppet import bare
 
 
 def outlined(d: str, fill: str, width: float, colour: str = T.INK) -> str:
@@ -100,20 +100,9 @@ def puppet() -> str:
         T.hair(),
         part("strand", T.strand()),
     )
-    arms = {
-        side: (
-            part(f"forearm-{side}", stroke("M0 0H140", 11)),
-            part(
-                f"hand-{side}",
-                *(part(f"{kind}-{side}", glove(kind, T.INK), hidden=kind != "ball") for kind in KINDS),
-            ),
-        )
-        for side in ("left", "right")
-    }  # fmt: skip
     parts = [
         outlined(yoke, T.SHIRT, 4.7),
-        part("sleeve-left", sleeve()),
-        part("sleeve-right", f'<g transform="scale(1 -1)">{sleeve()}</g>'),
+        *bare(sleeve(), T.INK),
         f'<path fill="{T.SHIRT}" d="{front}"/>{collar_shade}',
         body["tie-tail"],
         body["vest"],
@@ -121,9 +110,6 @@ def puppet() -> str:
         part("tie", body["tie"]),
         body["collar"],
         head,
-        arms["right"][0],
-        arms["right"][1],
-        *arms["left"],
     ]
     return named("\n".join(parts))
 

@@ -1,8 +1,8 @@
-"""Roca: the pampa at sunset, a mill that turns and a mate."""
+"""Roca: the pampa at sunset, and a mill that turns."""
 
 # ruff: noqa: E501
 
-from cast.kit import C, brush, curve, ellipse
+from cast.kit import C, brush, curve
 
 from victories.kit import (
     SPAN,
@@ -20,21 +20,6 @@ from victories.kit import (
 INK = "#14100e"
 TOP, WARM, LOW, SUN = "#c8553a", "#e58a43", "#f2b862", "#fbe3a6"
 FAR, FIELD, FIELD_DARK = "#8b6a35", "#6b7a3a", "#4c5a2b"
-
-MATE = "\n".join(
-    [
-        # the bombilla, then the gourd around the hand that holds it
-        stroke("M-4 -46L-26 -96L-44 -103", 13, "#07080a"),
-        stroke("M-4 -46L-26 -96L-44 -103", 6, "#c9c7c9"),
-        outlined(curve([(-34, -58, C), (-46, -30), (-40, 2), (-18, 22), (18, 22), (40, 2), (46, -30), (34, -58, C)]), "#4d362d", 6, "#07080a"),
-        flat(curve([(12, 20, C), (36, 2), (42, -28), (32, -52, C), (24, -30), (20, -4)]), "#2e1e17"),
-        ellipse(0, -58, 36, 11, "#c9c7c9", 'stroke="#07080a" stroke-width="6"'),
-        ellipse(0, -59, 27, 6.4, "#6f7f3c"),
-    ]
-)  # fmt: skip
-
-
-PROPS = {"right": MATE}
 
 
 def mill() -> str:

@@ -1,26 +1,11 @@
-"""Sombra: a dark room, the rain behind the blinds, and one match."""
+"""Sombra: a dark room, the rain behind the blinds, and one light."""
 
 # ruff: noqa: E501
 
-from cast.kit import C, curve
-
-from victories.kit import SPAN, box, disc, flat, layers, outlined, part, sky, stroke
+from victories.kit import SPAN, box, flat, layers, outlined, part, sky, stroke
 
 INK = "#0c0d10"
 WALL, NIGHT, BLIND = "#3a4048", "#6f7d8b", "#23272d"
-
-MATCH = "\n".join(
-    [
-        stroke("M4 -52L-30 -118", 12, INK), stroke("M4 -52L-30 -118", 6, "#e2c79a"),
-        disc(-31, -120, 7, "#5a1a16", 4, INK),
-        *(
-            part(f"flame-{i}", outlined(curve([(-34, -112), (-54, -136), (-40 + 6 * i, -168), (-30 + 14 * i, -196, C), (-14 + 4 * i, -160), (-10, -134), (-24, -112)]), "#f08a2c", 6, INK),
-                 flat(curve([(-34, -118), (-42, -136), (-32 + 6 * i, -166, C), (-22, -138), (-26, -118)]), "#ffe28a"), hidden=True)
-            for i in range(2)
-        ),
-    ]
-)  # fmt: skip
-PROPS = {"left": MATCH}
 
 
 def scenery() -> dict[str, str]:

@@ -8,7 +8,8 @@
   import { BUILT, LINE, MS, poseOf, viewOf, type Scene, type Word } from "./types";
 
   // The winning screen of a fighting game: the MVP's avatar takes the whole window for a few
-  // seconds, is put together part by part, holds a pose and says one of its words out loud: nothing is written. A tap or a key skips it at any time. The scenes say what is seen (scenes/);
+  // seconds, is put together part by part, takes a pose and says one of its words out loud: nothing is written.
+  // A tap or a key skips it at any time. The scenes say what is seen (scenes/);
   // here are the clock, the cut in and out, and the sound.
   let {
     scene,
