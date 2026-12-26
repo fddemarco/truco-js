@@ -8,37 +8,33 @@ import { api } from "$lib/api/client";
 import { profile } from "$lib/profile.svelte";
 import type { Beat } from "$lib/table/beats";
 import { seatHeader, TableSession, type ApiResult } from "$lib/table/session.svelte";
+import { timesOf } from "$lib/times.svelte";
 import { movingAt, type Moving } from "./moves";
 import { blown, crowned, put, took } from "./sounds";
+import TIMES from "./times";
 import type { DamasEvent, DamasStepView, DamasView } from "./types";
 
 export interface DamasBeat extends Beat<DamasView> {
   events: DamasEvent[];
 }
 
-const THINK_MS = 900; // the rival, before a move
-const LEG_MS = 520; // a piece from cell to cell
-const LOOK_MS = 300; // the move made, before the next
-const BLOW_MS = 1300; // the piece taken off for not taking
-const START_MS = 1500; // who has the white pieces
-const END_MS = 900;
-
 const paced = (ms: number) => ms * paceOf(profile.timing);
 /** How long a piece takes from cell to cell. */
-export const legMs = () => paced(LEG_MS);
+export const legMs = () => paced(timesOf("damas", TIMES).leg);
 
 let nextId = 1;
 
 /** One beat per step. */
 export function stepBeat(step: DamasStepView, me: number | null, shared = false): DamasBeat {
+  const at = timesOf("damas", TIMES);
   const events = step.events;
   const kind = events[0]?.kind ?? "reparto";
   const path = events.find((e) => e.kind === "jugar")?.path;
   // Two people at one device move in front of each other: nobody has to be waited for.
-  const think = path && step.seat !== me && !shared ? paced(THINK_MS) : 0;
-  let ms = kind === "reparto" ? START_MS : kind === "soplar" ? BLOW_MS : LOOK_MS;
-  if (path) ms += LEG_MS * (path.length - 1);
-  if (events.some((e) => e.kind === "resultado")) ms += END_MS;
+  const think = path && step.seat !== me && !shared ? paced(at.think) : 0;
+  let ms = kind === "reparto" ? at.start : kind === "soplar" ? at.blow : at.look;
+  if (path) ms += at.leg * (path.length - 1);
+  if (events.some((e) => e.kind === "resultado")) ms += at.end;
   return {
     id: nextId++,
     seat: step.seat ?? null,

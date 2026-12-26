@@ -42,6 +42,14 @@ describe("the games of the app for phones", () => {
     expect(shown.filter((g) => !g.soon).map((g) => g.id)).toEqual(["truco"]);
     expect(shown.filter((g) => g.soon).map((g) => g.id)).toEqual(["escoba"]);
   });
+
+  it("are never a deprecated one, nor are the site's", () => {
+    const states = { truco: "ready", escoba: "deprecated" } as const;
+    expect(offered(ENTRIES, false, states).map((g) => g.id)).toEqual(["truco"]);
+    const every = offered(ENTRIES, true, states).map((g) => g.id);
+    expect(every).toHaveLength(ENTRIES.length - 1);
+    expect(every).not.toContain("escoba");
+  });
 });
 
 // A game registers itself with files of its own: what is missing is named here
@@ -56,7 +64,7 @@ describe.each(GAMES.map((g) => [g.id, g] as const))("the files of %s", (id, game
     const own = ["entry", "messages", "label"];
     // Truco's guide is its tutorial's, and its setup has tests of its own.
     if (id !== "truco") own.push("guide");
-    if (!solo) own.push("setup", "table");
+    if (!solo) own.push("setup", "table", "times");
     if (!solo && id !== "truco") own.push("sample");
     expect(own.filter((file) => !has(`./${id}/${file}.ts`))).toEqual([]);
     const pages = ["", "rules/", solo ? "play/" : "local/"];

@@ -81,16 +81,26 @@ export async function finishSignIn(query: URLSearchParams): Promise<string | nul
   return ((await response.json()) as Schemas["GitHubTokenRead"]).token;
 }
 
-const WHO = { site: "Site", app: "App" };
-const line = ({ name, audience, from, to }: Change) =>
-  `- ${audience ? WHO[audience] : "Game in the app"}: \`${name}\` ${from} → **${to}**`;
+const OF = {
+  site: "Site",
+  app: "App",
+  feature: "Feature",
+  game: "Game in the app",
+  time: "Time on screen",
+};
+const line = ({ name, of, time, from, to }: Change) =>
+  `- ${OF[of]}: \`${name}${time ? `.${time}` : ""}\` ${from} → **${to}**`;
+/** Everyone loses a deprecated game or feature, so it isn't "in the app". */
+function inOneLine({ name, of, time, to }: Change): string {
+  if (time) return `Publish ${name}'s ${time} time: ${to}`;
+  if (of === "feature" || to === "deprecated") return `Publish ${name}: ${to}`;
+  return `Publish ${name}: ${to} in the ${of === "site" ? "site" : "app"}`;
+}
 
 /** The pull request's words. English, like the rest of the repository's. */
 export function describeChanges(changes: Change[]): { title: string; body: string } {
   const title =
-    changes.length === 1
-      ? `Publish ${changes[0].name}: ${changes[0].to}${changes[0].audience ? ` in the ${changes[0].audience}` : " in the app"}`
-      : `Publish ${changes.length} changes to the features`;
+    changes.length === 1 ? inOneLine(changes[0]) : `Publish ${changes.length} changes from /dev`;
   const body = `Made in \`/dev\`.\n\n${changes.map(line).join("\n")}\n\nIt takes effect with the next release: the site with its version tag, and the app with the Android release made after it.\n`;
   return { title, body };
 }

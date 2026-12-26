@@ -8,27 +8,24 @@ import { play as sound } from "$lib/audio.svelte";
 import { seatHeader, TableSession, type ApiResult } from "$lib/table/session.svelte";
 import type { Beat } from "$lib/table/beats";
 import { SeatBots } from "$lib/table/seatBots";
+import { timesOf } from "$lib/times.svelte";
+import TIMES from "./times";
 import type { Card, EscobaEvent, EscobaStepView, EscobaView } from "./types";
 
 export interface EscobaBeat extends Beat<EscobaView> {
   events: EscobaEvent[];
 }
 
-export const THINK_MS = 550; // a bot or another player, before its card shows
-const PLAY_MS = 900;
-const ESCOBA_MS = 900; // more time on the table for an escoba
-const DEAL_MS = 700;
-const COUNT_MS = 600;
-
 let nextId = 1;
 
 /** One beat per step: how long it stays on screen depends on what happened. */
 export function stepBeat(step: EscobaStepView, me: number | null): EscobaBeat {
+  const at = timesOf("escoba", TIMES);
   const kinds = step.events.map((e) => e.kind);
-  const think = step.seat !== null && step.seat !== me ? THINK_MS : 0;
-  let ms = kinds.includes("jugar") ? PLAY_MS : DEAL_MS;
-  if (kinds.includes("escoba")) ms += ESCOBA_MS;
-  if (kinds.includes("fin_mano")) ms += COUNT_MS;
+  const think = step.seat !== null && step.seat !== me ? at.think : 0;
+  let ms = kinds.includes("jugar") ? at.play : at.deal;
+  if (kinds.includes("escoba")) ms += at.escoba;
+  if (kinds.includes("fin_mano")) ms += at.count;
   const kind = kinds.find((k) => k !== "reparto") ?? kinds[0] ?? "reparto";
   return {
     id: nextId++,

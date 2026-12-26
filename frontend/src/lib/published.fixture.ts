@@ -17,4 +17,5 @@ export default {
     petsAtHome: app,
   } satisfies Record<FlagName, Record<Audience, boolean>>,
   games: { escoba: "soon", truco: "ready" },
+  times: {},
 } satisfies Published;

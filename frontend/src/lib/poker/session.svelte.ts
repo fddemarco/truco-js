@@ -7,26 +7,15 @@ import { api } from "$lib/api/client";
 import { play as sound } from "$lib/audio.svelte";
 import type { Beat } from "$lib/table/beats";
 import { seatHeader, TableSession, type ApiResult } from "$lib/table/session.svelte";
+import { timesOf } from "$lib/times.svelte";
+import TIMES from "./times";
 import type { PokerEvent, PokerMove, PokerStepView, PokerView } from "./types";
 
 export interface PokerBeat extends Beat<PokerView> {
   events: PokerEvent[];
 }
 
-// The server waits these times before the next deal: keep SHOW_MS and QUICK in the backend's
-// `app/games/poker/session.py` equal.
-export const SHOW_MS: Record<string, number> = {
-  irse: 750,
-  pasar: 750,
-  igualar: 950,
-  apostar: 1100,
-  subir: 1100,
-  calle: 1100,
-  mostrar: 1800,
-  pozo: 1800,
-};
 export const QUICK = 0.5;
-const DEAL_MS = 900;
 /** The part of a move's time the others take to think. */
 const THINK = 0.55;
 const MOVES = ["irse", "pasar", "igualar", "apostar", "subir"];
@@ -39,7 +28,8 @@ const watched = (view: PokerView) =>
 
 export function stepBeat(step: PokerStepView, me: number | null): PokerBeat {
   const kind = step.events[0]?.kind ?? "reparto";
-  const ms = (SHOW_MS[kind] ?? DEAL_MS) * (kind in SHOW_MS && !watched(step.view) ? QUICK : 1);
+  const { deal, ...shown }: Record<string, number> = timesOf("poker", TIMES);
+  const ms = (shown[kind] ?? deal) * (kind in shown && !watched(step.view) ? QUICK : 1);
   return {
     id: nextId++,
     seat: step.seat ?? null,

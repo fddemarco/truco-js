@@ -9,8 +9,9 @@ const released = JSON.parse(readFileSync("src/lib/published.json", "utf8")) as P
 const all = (on: boolean): Published => ({
   features: Object.fromEntries(FLAG_NAMES.map((name) => [name, { site: on, app: on }])),
   games: { truco: "ready" },
+  times: {},
 });
-const everything: Draft = { ...all(true), games: { escoba: "ready" } };
+const everything: Draft = { ...all(true), games: { escoba: "ready" }, times: {} };
 const look = (as: Audience, draft: Draft = emptyDraft()) => ({ as, draft });
 const site = { developer: true, inApp: false };
 const inFlags = (test: (flag: Flag) => boolean) =>
@@ -26,7 +27,7 @@ describe("the flags of a build", () => {
   });
 
   it("are the site's in the site, with the draft over them", () => {
-    const draft: Draft = { features: { shop: { site: true, app: false } }, games: {} };
+    const draft: Draft = { features: { shop: { site: true, app: false } }, games: {}, times: {} };
     const { flags } = resolve(site, all(false), look("site", draft));
     expect(flags).toEqual({ ...inFlags(() => false), shop: true });
   });
@@ -35,6 +36,12 @@ describe("the flags of a build", () => {
     const { flags, games } = resolve(site, all(false), look("app", everything));
     expect(flags).toEqual(inFlags((flag) => !flag.notInApp));
     expect(games).toEqual({ escoba: "ready", truco: "ready" });
+  });
+
+  it("are off for everyone once deprecated", () => {
+    const draft = { ...emptyDraft(), features: { shop: { deprecated: true } } };
+    for (const as of ["site", "app"] as const)
+      expect(resolve(site, all(true), look(as, draft)).flags.shop).toBe(false);
   });
 
   it("keep off in the developers' app only what needs the server", () => {

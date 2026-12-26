@@ -8,27 +8,23 @@ import { play as sound } from "$lib/audio.svelte";
 import { seatHeader, TableSession, type ApiResult } from "$lib/table/session.svelte";
 import type { Beat } from "$lib/table/beats";
 import type { Suit } from "$lib/cards";
+import { timesOf } from "$lib/times.svelte";
+import TIMES from "./times";
 import type { CasitaEvent, CasitaMove, CasitaStepView, CasitaView } from "./types";
 
 export interface CasitaBeat extends Beat<CasitaView> {
   events: CasitaEvent[];
 }
 
-// The server waits for these before the next deal: no beat of someone else may last longer than
-// SHOW_MS in the backend's `app/games/casita/session.py`.
-export const THINK_MS = 600; // a bot or another player, before its card shows
-const PLAY_MS = 900;
-const STEAL_MS = 1400; // a casita changes hands: time to see whose
-const DEAL_MS = 700;
-
 let nextId = 1;
 
 /** One beat per step: how long it stays on screen depends on what happened. */
 export function stepBeat(step: CasitaStepView, me: number | null): CasitaBeat {
+  const at = timesOf("casita", TIMES);
   const kind = step.events[0]?.kind ?? "reparto";
-  const think = step.seat !== null && step.seat !== me ? THINK_MS : 0;
-  let ms = kind === "robar" ? STEAL_MS : kind === "reparto" ? DEAL_MS : PLAY_MS;
-  if (step.events.some((e) => e.kind === "fin_mano")) ms = STEAL_MS;
+  const think = step.seat !== null && step.seat !== me ? at.think : 0;
+  let ms = kind === "robar" ? at.steal : kind === "reparto" ? at.deal : at.play;
+  if (step.events.some((e) => e.kind === "fin_mano")) ms = at.steal;
   return {
     id: nextId++,
     seat: step.seat ?? null,

@@ -8,19 +8,14 @@ import { api } from "$lib/api/client";
 import { profile } from "$lib/profile.svelte";
 import type { Beat } from "$lib/table/beats";
 import { seatHeader, TableSession, type ApiResult } from "$lib/table/session.svelte";
+import { timesOf } from "$lib/times.svelte";
 import { firePace, volleyS } from "./show";
+import TIMES from "./times";
 import type { NavalEvent, NavalPlay, NavalStepView, NavalView, Ship } from "./types";
 
 export interface NavalBeat extends Beat<NavalView> {
   events: NavalEvent[];
 }
-
-const THINK_MS = 500; // the rival, before a shot; where one sea shows at a time, the way there
-const LOOK_MS = 500; // what their shot did, before the next move
-const OWN_LOOK_MS = 150;
-const PASS_MS = 1200; // on a shared device, before it changes hands
-const START_MS = 1100; // who shoots first
-const END_MS = 900;
 
 export const pace = () => firePace(paceOf(profile.timing));
 
@@ -28,15 +23,16 @@ let nextId = 1;
 
 /** One beat per step. `shared`: the rival plays on this device too. */
 export function stepBeat(step: NavalStepView, me: number | null, shared = false): NavalBeat {
+  const at = timesOf("naval", TIMES);
   const kinds = step.events.map((e) => e.kind);
   const volley = step.events.find((e) => e.kind === "tirar");
   const mine = step.seat === me;
-  const think = volley && !mine ? THINK_MS : 0;
-  let ms = kinds.includes("empieza") ? START_MS : 0;
+  const think = volley && !mine ? at.think : 0;
+  let ms = kinds.includes("empieza") ? at.start : 0;
   if (volley) {
-    ms = 1000 * pace() * volleyS(volley.shots ?? []) + (mine ? OWN_LOOK_MS : LOOK_MS);
-    if (shared && step.view.to_act !== step.seat) ms += PASS_MS;
-    if (kinds.includes("resultado")) ms += END_MS;
+    ms = 1000 * pace() * volleyS(volley.shots ?? []) + (mine ? at.ownLook : at.look);
+    if (shared && step.view.to_act !== step.seat) ms += at.pass;
+    if (kinds.includes("resultado")) ms += at.end;
   }
   return {
     id: nextId++,

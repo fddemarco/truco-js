@@ -33,7 +33,7 @@ paths:
 
 ## Frontend
 
-- `frontend/src/lib/domino/`: dominó: session.svelte.ts (DominoSession extends TableSession: `play(tile, side)`, `draw()`, a beat per step, others think THINK_MS;
+- `frontend/src/lib/domino/`: dominó: session.svelte.ts (DominoSession extends TableSession: `play(tile, side)`, `draw()`, a beat per step, its times in times.ts;
   its times are the backend's SHOW_MS), DominoTable.svelte (other players on top with their tiles face down, the line on the felt, the hand at the bottom with the pozo beside the prompt: a tile that goes at one end is played with one tap, one that goes at both shows its two places on the line), Line.svelte + layout.ts (where each tile lies: from the salida outwards, turning down at the right edge and up at the left, so a tile never moves once it is down;
   `reachFor` the felt's shape, `unitFor` its size), DominoTile.svelte + pips.ts (a tile in HTML, no images), HandPanel.svelte (between hands: what everyone was left with, the points;
   the winner at the end), DominoPage.svelte, text.ts, types.ts, rules/es.md + en.md, rules.ts + course.ts (the lessons: Unir fichas, Dominó o cierre, Jugar con cabeza;

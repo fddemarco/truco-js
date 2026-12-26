@@ -46,6 +46,7 @@ describe("the pull request", () => {
   const main: Published = {
     features: { shop: { site: false, app: true }, online: { site: false, app: false } },
     games: { truco: "ready" },
+    times: {},
   };
   function repository(answers: Record<string, () => Response> = {}) {
     const calls: { route: string; body: any; auth: string | null }[] = [];
@@ -62,7 +63,7 @@ describe("the pull request", () => {
     };
     return { calls, request };
   }
-  const draft = { features: { shop: { site: true } }, games: {} };
+  const draft = { features: { shop: { site: true } }, games: {}, times: {} };
   const now = new Date("2026-12-26T10:00:00.000Z");
 
   it("changes only what the draft does, over what main has", async () => {
@@ -87,7 +88,7 @@ describe("the pull request", () => {
 
   it("isn't made when main already has it", async () => {
     const { calls, request } = repository();
-    const merged = { features: { shop: { app: true } }, games: {} };
+    const merged = { features: { shop: { app: true } }, games: {}, times: {} };
     expect(await openPullRequest("o/r", "t", merged, request)).toBeNull();
     expect(calls).toHaveLength(2);
   });

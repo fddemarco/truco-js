@@ -46,7 +46,7 @@ export type Game = GameEntry & { href: string | null };
 
 const last = Number.MAX_SAFE_INTEGER;
 /**
- * The games to show: every one, or those the app has and the ones it announces (`published.json`,
+ * The games to show, never a deprecated one: every one, or those the app has and the ones it announces (`published.json`,
  * written in /dev). One the app has needs a `payout.ts` ($lib/shop/payout).
  */
 export const offered = (
@@ -54,11 +54,9 @@ export const offered = (
   every: boolean,
   inApp: Published["games"] = gamesInApp,
 ): GameEntry[] =>
-  every
-    ? [...games]
-    : games
-        .filter((g) => inApp[g.id])
-        .map((g) => ({ ...g, soon: g.soon || inApp[g.id] === "soon" }));
+  games
+    .filter((g) => inApp[g.id] !== "deprecated" && (every || inApp[g.id]))
+    .map((g) => (every ? g : { ...g, soon: g.soon || inApp[g.id] === "soon" }));
 
 /** Every game there is, whatever this build shows. */
 export const ENTRIES = Object.values(

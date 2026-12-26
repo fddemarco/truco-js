@@ -36,7 +36,7 @@ paths:
 
 ## Frontend
 
-- `frontend/src/lib/chinchon/`: chinchón: session.svelte.ts (ChinchonSession extends TableSession: `draw(source)`, `throwCard(card)`, `cut(card)`, a beat per step, others think THINK_MS before they draw), ChinchonTable.svelte (other players on top, the mazo and the pozo on the felt (tap one to draw), the hand at the bottom grouped in juegos or sorted by suit or number: pick a card, then Tirar (or tap it again) or Cortar, which says what the cut is worth;
+- `frontend/src/lib/chinchon/`: chinchón: session.svelte.ts (ChinchonSession extends TableSession: `draw(source)`, `throwCard(card)`, `cut(card)`, a beat per step, its times in times.ts before they draw), ChinchonTable.svelte (other players on top, the mazo and the pozo on the felt (tap one to draw), the hand at the bottom grouped in juegos or sorted by suit or number: pick a card, then Tirar (or tap it again) or Cortar, which says what the cut is worth;
   ✂ marks the cards that can cut), HandPanel.svelte (between hands: everyone's juegos, lay-offs and loose cards, the points;
   the winner at the end), Card.svelte (a card or a comodín), text.ts, types.ts, rules/es.md + en.md (shown at /chinchon/rules and in the table menu), rules.ts + course.ts (the lessons: Juegos, Cortar, Robar y tirar;
   answers worked out by rules.ts: isMeld, arrange, cutWith, a port of the engine's melds.py kept small for lessons).

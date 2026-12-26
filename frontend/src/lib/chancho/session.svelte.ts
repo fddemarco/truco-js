@@ -11,26 +11,24 @@ import { api } from "$lib/api/client";
 import { play as sound } from "$lib/audio.svelte";
 import type { Beat } from "$lib/table/beats";
 import { seatHeader, TableSession, type ApiResult } from "$lib/table/session.svelte";
+import { timesOf } from "$lib/times.svelte";
+import TIMES from "./times";
 import type { Card, ChanchoEvent, ChanchoStepView, ChanchoView } from "./types";
 
 export interface ChanchoBeat extends Beat<ChanchoView> {
   events: ChanchoEvent[];
 }
 
-const DEAL_MS = 600;
-const PASS_MS = 380;
-const HAND_MS = 120; // a hand going down: at once, it's a race
-const ROUND_MS = 700; // the round's end: who was last
-
 let nextId = 1;
 
 /** One beat per step: how long it stays on screen depends on what happened. */
 export function stepBeat(step: ChanchoStepView): ChanchoBeat {
+  const at = timesOf("chancho", TIMES);
   const kinds = step.events.map((e) => e.kind);
-  let ms = DEAL_MS;
-  if (kinds.includes("pase")) ms = PASS_MS;
-  if (kinds.includes("chancho") || kinds.includes("mano")) ms = HAND_MS;
-  if (kinds.includes("letra") || kinds.includes("falsa")) ms = ROUND_MS;
+  let ms = at.deal;
+  if (kinds.includes("pase")) ms = at.pass;
+  if (kinds.includes("chancho") || kinds.includes("mano")) ms = at.hand;
+  if (kinds.includes("letra") || kinds.includes("falsa")) ms = at.round;
   return {
     id: nextId++,
     seat: step.seat ?? null,

@@ -14,6 +14,7 @@ import released from "./published.json";
 import {
   draftOf,
   emptyDraft,
+  isEmpty,
   readDraft,
   withDraft,
   type Audience,
@@ -32,24 +33,29 @@ export interface Flag {
   server?: true;
   /** Why the app from Google Play can't have it yet: /dev says so instead of letting it be on. */
   notInApp?: string;
+  /** Where to try it, once it is on. */
+  at: string;
 }
 export const FLAGS = {
   everyGame: {
     what: "Todos los juegos (sin esto, los que la app tiene)",
     notInApp: "sus juegos se eligen uno por uno, abajo",
+    at: "/",
   },
   online: {
     what: "Salas y partidas online",
     server: true,
     notInApp: "la app no tiene servidor",
+    at: "/truco",
   },
   voiceAndCamera: {
     what: "Cantar con la voz y señas con la cámara",
     notInApp: "faltan los permisos de Android y los modelos",
+    at: "/settings",
   },
-  shop: { what: "Tienda y fósforos por jugar" },
-  payments: { what: "Pagos con plata en la tienda" },
-  petsAtHome: { what: "Mascotas en el inicio del teléfono" },
+  shop: { what: "Tienda y fósforos por jugar", at: "/shop" },
+  payments: { what: "Pagos con plata en la tienda", at: "/shop" },
+  petsAtHome: { what: "Mascotas en el inicio del teléfono", at: "/" },
 } as const satisfies Record<string, Flag>;
 export type FlagName = keyof typeof FLAGS;
 export type Flags = Record<FlagName, boolean>;
@@ -59,10 +65,14 @@ export const FLAG_NAMES = Object.keys(FLAGS) as FlagName[];
 /** What was released with this build. */
 export const PUBLISHED = released as Published & typeof released;
 
-/** What /dev keeps in this browser: the changes, and as whom it looks at the app. */
+/**
+ * What /dev keeps in this browser: the changes, as whom it looks at the app, and whether the tables
+ * have the panel to set their times ($lib/components/TimesPanel).
+ */
 export interface Chosen {
   draft: Draft;
   as: Audience;
+  tuning?: boolean;
 }
 
 /** The flags of a build: only a developer's listens to what was `chosen` in /dev. */
@@ -76,7 +86,9 @@ export function resolve(
   const flags = Object.fromEntries(
     FLAG_NAMES.map((name) => {
       const flag: Flag = FLAGS[name];
-      const impossible = (build.inApp && flag.server) || (as === "app" && flag.notInApp);
+      const { deprecated } = state.features[name];
+      const impossible =
+        deprecated || (build.inApp && flag.server) || (as === "app" && flag.notInApp);
       return [name, !impossible && state.features[name][as]];
     }),
   ) as Flags;
@@ -86,28 +98,28 @@ export function resolve(
 const KEY = "flags.draft";
 const HOME: Audience = IN_APP ? "app" : "site";
 
-function stored(): Chosen {
+/** As it is kept now: the times change while the app runs. */
+export function readChosen(): Chosen {
   try {
     const kept = Object(JSON.parse(localStorage.getItem(KEY) ?? "{}"));
     // Without what a release has already made true.
     const draft = draftOf(PUBLISHED, withDraft(PUBLISHED, readDraft(kept.draft)));
-    return { draft, as: kept.as === "app" || kept.as === "site" ? kept.as : HOME };
+    const as = kept.as === "app" || kept.as === "site" ? kept.as : HOME;
+    return { draft, as, tuning: kept.tuning === true };
   } catch {
     return { draft: emptyDraft(), as: HOME }; // no storage, or not ours
   }
 }
 
 /** Read once, as the app starts: after a change it has to start again, so nobody watches them. */
-export const chosen: Readonly<Chosen> = stored();
+export const chosen: Readonly<Chosen> = readChosen();
 const now = resolve({ developer: DEVELOPER, inApp: IN_APP }, PUBLISHED, chosen);
 export const flags: Readonly<Flags> = now.flags;
 /** The games the app has or announces, as this browser sees it. */
 export const gamesInApp: Readonly<Published["games"]> = now.games;
 
 /** Whether this browser isn't seeing what was released for it. */
-export const flagsChanged: boolean =
-  chosen.as !== HOME ||
-  Object.keys(chosen.draft.features).length + Object.keys(chosen.draft.games).length > 0;
+export const flagsChanged: boolean = chosen.as !== HOME || !isEmpty(chosen.draft);
 
 /** Keep this in this browser, for the next time the app starts. */
 export function choose(next: Chosen): void {

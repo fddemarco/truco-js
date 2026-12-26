@@ -3,18 +3,20 @@
   import { beforeNavigate, replaceState } from "$app/navigation";
   import PageHeader from "$lib/components/PageHeader.svelte";
   import Switch from "$lib/components/Switch.svelte";
+  import TimeSliders from "$lib/components/TimeSliders.svelte";
   import {
     choose,
-    chosen,
     FLAG_NAMES,
     FLAGS,
     flags,
     IN_APP,
     PUBLISHED,
+    readChosen,
     type Flag,
     type FlagName,
   } from "$lib/flags";
-  import { ENTRIES, type GameEntry } from "$lib/games";
+  import { ENTRIES, offered, type GameEntry } from "$lib/games";
+  import { GAME_TIMES } from "$lib/gameTimes";
   import { finishSignIn, githubApp, openPullRequest, signInUrl } from "$lib/publish";
   import {
     changesOf,
@@ -22,6 +24,7 @@
     emptyDraft,
     withDraft,
     type Audience,
+    type Change,
     type InApp,
     type Published,
   } from "$lib/published";
@@ -35,6 +38,7 @@
   } from "$lib/shop/pretend";
   import { addFosforos, emptyPurse, purse } from "$lib/shop/purse.svelte";
   import { restore } from "$lib/shop/till.svelte";
+  import { forgetTimes } from "$lib/times.svelte";
 
   // The developer build's switches ($lib/flags). Only for whoever makes the app, so its words
   // are here and not in the messages.
@@ -42,8 +46,19 @@
     { as: "site", name: "El sitio" },
     { as: "app", name: "La app" },
   ];
-  const GAME_STATES = { off: "No está", soon: "Próximamente", ready: "Se juega" };
-  const SAID: Record<string, string> = { ...GAME_STATES, on: "sí", off: "no" };
+  const GAME_STATES = {
+    off: "No está",
+    soon: "Próximamente",
+    ready: "Se juega",
+    deprecated: "En desuso",
+  };
+  const SAID: Record<string, string> = {
+    ...GAME_STATES,
+    on: "sí",
+    off: "no",
+    "in use": "en uso",
+    "its own": "el de siempre",
+  };
   const RESULTS = {
     bought: "Se compra",
     pending: "Queda pendiente (efectivo)",
@@ -51,6 +66,7 @@
     failed: "Falla",
   };
 
+  const chosen = readChosen();
   let as = $state(chosen.as);
   let next = $state(withDraft(PUBLISHED, chosen.draft));
   const draft = $derived(draftOf(PUBLISHED, next));
@@ -59,9 +75,25 @@
   // The flags are read as the app starts: keep each change, and start again on the way out.
   let stale = false;
   function keep() {
-    choose({ as, draft });
+    choose({ ...readChosen(), as, draft });
     stale = true;
   }
+  /** The times are kept as they are moved, and need no new start. */
+  function timed() {
+    next.times = withDraft(PUBLISHED, readChosen().draft).times;
+  }
+  /** Go and try something as it is now, from a new start. */
+  function tryAt(path: string, tuning = false) {
+    choose({ ...readChosen(), tuning });
+    location.assign(path);
+  }
+  const shows = (name: FlagName) =>
+    next.features[name][as] && !(as === "app" && (FLAGS[name] as Flag).notInApp);
+  const playable = $derived(
+    offered(ENTRIES, shows("everyGame"), next.games)
+      .filter((game) => !game.soon)
+      .map((game) => game.id),
+  );
   beforeNavigate(({ to, willUnload, cancel }) => {
     if (!stale || willUnload || !to) return;
     cancel();
@@ -76,6 +108,12 @@
     next.features[name][audience] = on;
     keep();
   }
+  /** Off for everyone, and back as it was released. */
+  function deprecate(name: FlagName, on: boolean) {
+    const { site, app } = PUBLISHED.features[name];
+    next.features[name] = on ? { site: false, app: false, deprecated: true } : { site, app };
+    keep();
+  }
   function put(id: string, state: InApp | "off") {
     if (state === "off") delete next.games[id];
     else next.games[id] = state;
@@ -83,6 +121,7 @@
   }
   function discard() {
     next = withDraft(PUBLISHED, emptyDraft()) as Published;
+    forgetTimes();
     keep();
   }
   /** Why the app can't have a game yet. */
@@ -90,6 +129,11 @@
     game.soon ? "todavía se está haciendo" : PAYOUTS[game.id] ? null : "le falta su payout.ts";
   const nameOf = (id: string) =>
     (FLAGS as Record<string, Flag>)[id]?.what ?? ENTRIES.find((g) => g.id === id)?.name ?? id;
+  /** What a change is of: the site, the app, or a time by its words. */
+  function sideOf({ name, of, time }: Change): string {
+    if (time) return GAME_TIMES[name]?.[time]?.what ?? time;
+    return { site: "sitio", app: "app", game: "app", feature: "para todos", time: "" }[of];
+  }
 
   let publishing = $state(false);
   let pull = $state<string | null>(null);
@@ -163,28 +207,47 @@
 
   {#each FLAG_NAMES as name (name)}
     {@const flag: Flag = FLAGS[name]}
+    {@const old = !!next.features[name].deprecated}
     <section class="card space-y-2" aria-label={flag.what}>
-      <h2 class="font-black">{flag.what}</h2>
-      <Switch
-        label="Sitio"
-        hint={IN_APP && flag.server ? "En el teléfono no hay servidor." : undefined}
-        checked={next.features[name].site}
-        onchange={(on) => turn(name, "site", on)}
-      />
-      {#if flag.notInApp}
-        <p class="text-sm"><b>App:</b> no puede, {flag.notInApp}.</p>
+      <div class="flex items-start justify-between gap-3">
+        <h2 class="font-black">{flag.what}</h2>
+        {#if shows(name)}
+          <button type="button" class="btn shrink-0 text-sm" onclick={() => tryAt(flag.at)}
+            >Probar</button
+          >
+        {/if}
+      </div>
+      {#if old}
+        <p class="text-sm">Apagada para todos: lo que falta es borrar su código.</p>
       {:else}
         <Switch
-          label="App"
-          checked={next.features[name].app}
-          onchange={(on) => turn(name, "app", on)}
+          label="Sitio"
+          hint={IN_APP && flag.server ? "En el teléfono no hay servidor." : undefined}
+          checked={next.features[name].site}
+          onchange={(on) => turn(name, "site", on)}
         />
+        {#if flag.notInApp}
+          <p class="text-sm"><b>App:</b> no puede, {flag.notInApp}.</p>
+        {:else}
+          <Switch
+            label="App"
+            checked={next.features[name].app}
+            onchange={(on) => turn(name, "app", on)}
+          />
+        {/if}
       {/if}
+      <Switch
+        label="En desuso"
+        hint="Nadie la tiene, ni en el sitio ni en la app."
+        checked={old}
+        onchange={(on) => deprecate(name, on)}
+      />
     </section>
   {/each}
 
   <section class="card space-y-2">
     <h2 class="text-lg font-black">Juegos de la app</h2>
+    <p class="text-sm">Uno en desuso tampoco está en el sitio.</p>
     {#each ENTRIES as game (game.id)}
       {@const lacks = missing(game)}
       <label class="flex min-h-11 items-center justify-between gap-4 text-sm">
@@ -206,14 +269,43 @@
     {/each}
   </section>
 
+  <section class="card space-y-2" aria-label="Tiempos en pantalla">
+    <h2 class="text-lg font-black">Tiempos en pantalla</h2>
+    <p class="text-sm">
+      Cuánto se ve cada cosa que pasa en un juego, para el sitio y la app. <b>Probar</b> abre el juego
+      con un panel para cambiarlos mientras jugás y volver a ver cada una. Lo que alargues mucho puede
+      acortar la pausa entre manos.
+    </p>
+    {#each ENTRIES.filter((game) => GAME_TIMES[game.id]) as game (game.id)}
+      <details class="rounded-lg border border-slate-200 p-3">
+        <summary class="min-h-8 cursor-pointer font-semibold"
+          >{game.name}{next.times[game.id] ? " (con cambios)" : ""}</summary
+        >
+        <div class="space-y-3 pt-2">
+          {#if playable.includes(game.id)}
+            <button
+              type="button"
+              class="btn text-sm"
+              aria-label="Probar {game.name}"
+              onclick={() => tryAt(`/${game.id}/local`, true)}>Probar</button
+            >
+          {:else}
+            <p class="text-sm">Así como ves este navegador, no se puede jugar.</p>
+          {/if}
+          <TimeSliders game={game.id} times={GAME_TIMES[game.id]} onchange={timed} />
+        </div>
+      </details>
+    {/each}
+  </section>
+
   <section class="card space-y-4" aria-label="Publicar">
     <h2 class="text-lg font-black">Publicar</h2>
     {#if changes.length}
       <ul class="list-disc space-y-1 pl-5 text-sm">
-        {#each changes as { name, audience, from, to } (`${audience} ${name}`)}
+        {#each changes as change (`${change.of} ${change.name} ${change.time}`)}
           <li>
-            {audience === "site" ? "Sitio" : "App"}: {nameOf(name)}, {SAID[from]} →
-            <b>{SAID[to]}</b>
+            {nameOf(change.name)}, {sideOf(change)}: {SAID[change.from] ?? change.from} →
+            <b>{SAID[change.to] ?? change.to}</b>
           </li>
         {/each}
       </ul>

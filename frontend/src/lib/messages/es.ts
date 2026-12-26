@@ -651,7 +651,7 @@ export const es = {
     "Lo que se mueve en la mesa, los anuncios y lo que piensan los bots. 1× es el ritmo normal.",
   "speed.cantos": "Cantos",
   "speed.cantos.hint":
-    "Cuánto queda a la vista cada canto: truco, envido, quiero, el tanto dicho...",
+    "Cuánto quedan a la vista los cantos: truco, envido, quiero, el tanto dicho... 1× es lo normal.",
   "speed.senas": "Señas",
   "speed.senas.hint":
     "Lo mínimo que queda a la vista una seña. Dura lo que se sostuvo, pero nunca menos que esto, por rápida que haya sido.",

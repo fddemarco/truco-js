@@ -3,13 +3,13 @@
   import { MediaQuery } from "svelte/reactivity";
   import type { CardModel, GameAction, GameEvent, GameView } from "$lib/api/client";
   import {
-    ACT_MS,
     BANNERS,
-    ENVIDO_STAGGER_MS,
     LEAVE,
     LOUD,
     paceOf,
     SAID,
+    shownMs,
+    staggerMs,
     SWEEP_MS,
     type Beat,
   } from "$lib/animation";
@@ -331,11 +331,10 @@
   // The player's timing: beats come timed from the queue; the CSS animations follow --pace,
   // and a canto's words stay up its own time (--say), a move's words the animations' pace.
   const pace = $derived(paceOf(profile.timing));
-  const sayMs = (kind: string) =>
-    SAID.has(kind) ? profile.timing.cantoMs : Math.round(ACT_MS * pace);
+  const sayMs = (kind: string) => Math.round(shownMs(kind, profile.timing, true));
 
   // --- the envido, said out loud ---------------------------------------------------------------
-  // Each number (or "son buenas") comes up over its player, ENVIDO_STAGGER_MS after the one
+  // Each number (or "son buenas") comes up over its player, `staggerMs` after the one
   // before, and stays until the envido is over. The best so far turns gold.
   const envido = $derived(envidoSaid(view, move?.kind ?? null));
   let revealed = $state<number[]>([]);
@@ -354,7 +353,7 @@
         lastReveal = Date.now();
         revealed = [...revealed, next.seat];
       },
-      Math.max(0, lastReveal + ENVIDO_STAGGER_MS * pace - Date.now()),
+      Math.max(0, lastReveal + staggerMs() * pace - Date.now()),
     );
     return () => clearTimeout(id);
   });

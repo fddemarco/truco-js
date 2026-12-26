@@ -8,31 +8,27 @@ import { play as sound } from "$lib/audio.svelte";
 import { seatHeader, TableSession, type ApiResult } from "$lib/table/session.svelte";
 import type { Beat } from "$lib/table/beats";
 import { SeatBots } from "$lib/table/seatBots";
+import { timesOf } from "$lib/times.svelte";
+import TIMES from "./times";
 import type { Card, ChinchonEvent, ChinchonStepView, ChinchonView } from "./types";
 
 export interface ChinchonBeat extends Beat<ChinchonView> {
   events: ChinchonEvent[];
 }
 
-export const THINK_MS = 500; // a bot or another player, before it draws
-const DRAW_MS = 450;
-const THROW_MS = 650;
-const CUT_MS = 1200; // a cut, and the hand laid down
-const CHINCHON_MS = 1200; // more time for a chinchón
-const DEAL_MS = 700;
-
 let nextId = 1;
 
 /** One beat per step: how long it stays on screen depends on what happened. */
 export function stepBeat(step: ChinchonStepView, me: number | null): ChinchonBeat {
+  const at = timesOf(step.view.game, TIMES);
   const kinds = step.events.map((e) => e.kind);
   const other = step.seat !== null && step.seat !== undefined && step.seat !== me;
-  const think = other && kinds.includes("robar") ? THINK_MS : 0;
-  let ms = DEAL_MS;
-  if (kinds.includes("robar")) ms = DRAW_MS;
-  else if (kinds.includes("tirar")) ms = THROW_MS;
-  if (kinds.includes("cortar") || kinds.includes("fin_mano")) ms = CUT_MS;
-  if (kinds.includes("chinchon")) ms += CHINCHON_MS;
+  const think = other && kinds.includes("robar") ? at.think : 0;
+  let ms = at.deal;
+  if (kinds.includes("robar")) ms = at.draw;
+  else if (kinds.includes("tirar")) ms = at.throw;
+  if (kinds.includes("cortar") || kinds.includes("fin_mano")) ms = at.cut;
+  if (kinds.includes("chinchon")) ms += at.chinchon;
   const kind = kinds.find((k) => k !== "reparto") ?? kinds[0] ?? "reparto";
   return {
     id: nextId++,

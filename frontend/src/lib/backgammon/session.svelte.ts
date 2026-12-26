@@ -9,22 +9,15 @@ import { profile } from "$lib/profile.svelte";
 import { tossLeft } from "$lib/stage/dice/toss";
 import type { Beat } from "$lib/table/beats";
 import { seatHeader, TableSession, type ApiResult } from "$lib/table/session.svelte";
+import { timesOf } from "$lib/times.svelte";
 import type { Move } from "./rules";
 import { MOVE_S, paceFrom } from "./show";
+import TIMES from "./times";
 import type { BackgammonEvent, BackgammonPlay, BackgammonStepView, BackgammonView } from "./types";
 
 export interface BackgammonBeat extends Beat<BackgammonView> {
   events: BackgammonEvent[];
 }
-
-// The server waits about these times before the next partida: SHOW_MS in the backend's
-// `app/games/backgammon/session.py`.
-const THINK_MS = 350; // another player, before a roll or a move
-const LOOK_MS = 600; // their dice, before they move
-const START_LOOK_MS = 1600; // who starts, and why
-const SETTLE_MS = 350; // after their last checker
-const END_MS = 1200; // the last checker off, before the result covers the board
-const SAY_MS = 1500; // a pass, the cube
 
 /** The factor on the table's times. */
 export const pace = (): number => paceFrom(paceOf(profile.timing));
@@ -37,18 +30,19 @@ export function stepBeat(
   me: number | null,
   shaken: number | null = null,
 ): BackgammonBeat {
+  const at = timesOf("backgammon", TIMES);
   const kind = step.events[0]?.kind ?? "reparto";
   const mine = step.seat === me;
-  const think = mine || kind === "reparto" ? 0 : THINK_MS;
+  const think = mine || kind === "reparto" ? 0 : at.think;
   const toss = 1000 * pace() * tossLeft(mine ? shaken : null);
   const over = step.events.some((e) => e.kind === "fin");
-  let ms = SAY_MS;
+  let ms = at.say;
   if (!step.events.length) ms = 0;
-  else if (kind === "reparto") ms = toss + START_LOOK_MS;
-  else if (kind === "tirar") ms = toss + (mine ? 0 : LOOK_MS);
+  else if (kind === "reparto") ms = toss + at.startLook;
+  else if (kind === "tirar") ms = toss + (mine ? 0 : at.look);
   else if (kind === "mover") {
     const moves = step.events[0].moves?.length ?? 0;
-    ms = (mine ? 0 : 1000 * pace() * MOVE_S * moves + SETTLE_MS) + (over ? END_MS : 0);
+    ms = (mine ? 0 : 1000 * pace() * MOVE_S * moves + at.settle) + (over ? at.end : 0);
   }
   return {
     id: nextId++,

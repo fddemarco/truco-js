@@ -2,7 +2,8 @@ import { fireEvent, render, screen, within } from "@testing-library/svelte";
 import { describe, expect, it, vi } from "vitest";
 import CasitaTable from "./CasitaTable.svelte";
 import { flightsOf, type Box } from "./flights";
-import { stepBeat, THINK_MS } from "./session.svelte";
+import { stepBeat } from "./session.svelte";
+import TIMES from "./times";
 import { eventText, stepText } from "./text";
 import { arrange, type Card, type CasitaEvent, type CasitaView } from "./types";
 
@@ -301,7 +302,7 @@ describe("casita robada's words and beats", () => {
     const beat = (kind: string, seat: number | null, more: string[] = []) =>
       stepBeat({ index: 1, seat, events: [kind, ...more].map((k) => ev(k)), view }, 0);
     expect(beat("tirar", 0).think).toBe(0);
-    expect(beat("tirar", 1).think).toBe(THINK_MS);
+    expect(beat("tirar", 1).think).toBe(TIMES.think.ms);
     expect(beat("robar", 0).ms).toBeGreaterThan(beat("levantar", 0).ms);
     expect(beat("reparto", null).think).toBe(0);
     // SHOW_MS in backend/app/games/casita/session.py
