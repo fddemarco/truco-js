@@ -3,6 +3,8 @@
  * a core × a fair seña layer, `team:<core>@<layer>`, and the champion, `team:champion`, at its
  * noise levels. See teams.ts.
  */
+import type { Title } from "./titles.ts";
+
 export type Label = { es: string; en: string };
 
 type Option = { key: string; label: Label; hint: Label; marker?: string };
@@ -122,14 +124,16 @@ export const TEAM_LAYERS: Option[] = [
  * levels: `epsilon` is its chance of playing a random move. The key names no net: the table's
  * size says which one plays (`teamChampions.ts`), and a game goes on after a promotion.
  */
-export const TEAM_CHAMPION = {
+export const TEAM_CHAMPION: {
+  marker: string;
+  levels: { key: string; epsilon: number; title: Title }[];
+} = {
   marker: "corona",
-  label: { es: "Campeón", en: "Champion" },
   levels: [
-    { key: "team:champion", epsilon: 0, label: { es: "experto", en: "expert" } },
-    { key: "team:champion~10", epsilon: 0.1, label: { es: "difícil", en: "hard" } },
-    { key: "team:champion~25", epsilon: 0.25, label: { es: "medio", en: "medium" } },
-    { key: "team:champion~50", epsilon: 0.5, label: { es: "fácil", en: "easy" } },
+    { key: "team:champion", epsilon: 0, title: "mundial" },
+    { key: "team:champion~10", epsilon: 0.1, title: "nacional" },
+    { key: "team:champion~25", epsilon: 0.25, title: "provincial" },
+    { key: "team:champion~50", epsilon: 0.5, title: "barrial" },
   ],
 };
 

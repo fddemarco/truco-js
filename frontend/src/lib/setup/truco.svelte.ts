@@ -47,9 +47,8 @@ function bots(options: GameOptions): BotMenu {
     card,
     describe(choice) {
       const { name = "", sub, elo } = card(choice) ?? {};
-      const first = choice === champion;
       return {
-        title: first ? t(size === 2 ? "setup.champion" : "setup.championTeam") : name,
+        title: name,
         sub: [sub, elo && t("play.elo", { elo })].filter(Boolean).join(" · "),
       };
     },

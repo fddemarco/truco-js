@@ -87,7 +87,7 @@ describe("the bots the host's browser plays", () => {
     expect(four.epsilon).toBe(0.1);
     for (const { key } of TEAM_CHAMPION.levels) {
       const solo = ratedBot(key.replace(teamChampion(), CHAMPION.key));
-      expect(solo?.level).toEqual(championLevel(key)!.label);
+      expect(solo?.title).toBe(championLevel(key)!.title);
     }
   });
 

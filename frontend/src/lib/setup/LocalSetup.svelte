@@ -171,7 +171,7 @@
             <img src="/ui/bot.svg" alt="" class="h-11 w-11 shrink-0" />
           {/if}
           <span class="min-w-0 flex-1">
-            <span class="block truncate text-lg leading-tight font-bold text-amber-50"
+            <span class="line-clamp-2 text-lg leading-tight font-bold text-amber-50"
               >{summary.title}</span
             >
             {#if summary.sub}

@@ -19,6 +19,7 @@ import {
   type SavedTeamBot,
 } from "$lib/bots/teams";
 import type { BotCard, BotGroup } from "$lib/components/BotGrid.svelte";
+import { TITLES } from "$lib/bots/titles";
 import { t, type Locale } from "$lib/i18n.svelte";
 import type { Size } from "./setup";
 
@@ -39,9 +40,8 @@ function teamCard(key: string, src: BotSources): BotCard | null {
   const elo = teamRating(key, teamFormat(src.size))?.elo;
   const level = championLevel(key);
   if (level) {
-    const { label, marker } = TEAM_CHAMPION;
-    const sub = level.label[src.locale];
-    return { value: key, name: label[src.locale], sub, elo, marker: marker as Marker };
+    const name = TITLES[level.title][src.locale];
+    return { value: key, name, elo, marker: TEAM_CHAMPION.marker as Marker };
   }
   const m = /^team:(.+)@(.+)$/.exec(key);
   if (!m) return null;
@@ -68,7 +68,7 @@ export function botCard(value: string, src: BotSources): BotCard | null {
     const bot = src.size === 2 && ROSTER.find((b) => b.key === id);
     if (!bot) return null;
     const { elo, marker } = bot;
-    return { value, name: bot.label[src.locale], sub: bot.level?.[src.locale], elo, marker };
+    return { value, name: bot.label[src.locale], elo, marker };
   }
   if (src.size === 2) return null;
   if (value.startsWith("team:")) return teamCard(value, src);
@@ -88,8 +88,8 @@ const cards = (values: string[], src: BotSources): BotCard[] =>
  * others (with partners, the best bot of each of the strongest styles). */
 export function shortlist(src: BotSources, count = 6): BotCard[] {
   if (src.size === 2) {
-    const levels = ROSTER.filter((b) => b.level);
-    const others = ROSTER.filter((b) => !b.level).slice(0, count - levels.length);
+    const levels = ROSTER.filter((b) => b.title);
+    const others = ROSTER.filter((b) => !b.title).slice(0, count - levels.length);
     const offered = ROSTER.filter((b) => levels.includes(b) || others.includes(b));
     return cards(
       offered.map((b) => `rated:${b.key}`),

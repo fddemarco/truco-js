@@ -57,7 +57,7 @@ describe("the bots a table offers", () => {
   });
 
   it("offers every level of the champion, and with partners one bot of each other style", () => {
-    const levels = ROSTER.filter((b) => b.level).map((b) => `rated:${b.key}`);
+    const levels = ROSTER.filter((b) => b.title).map((b) => `rated:${b.key}`);
     const values = shortlist(src(2)).map((b) => b.value);
     expect(values).toEqual(expect.arrayContaining(levels));
     for (const size of [4, 6] as const) {
@@ -65,7 +65,7 @@ describe("the bots a table offers", () => {
       const [champions, styles] = [true, false].map((of) =>
         list.filter((b) => b.value.startsWith(teamChampion()) === of),
       );
-      expect(new Set(champions.map((b) => b.sub)).size).toBe(TEAM_CHAMPION.levels.length);
+      expect(new Set(champions.map((b) => b.name)).size).toBe(TEAM_CHAMPION.levels.length);
       expect(new Set(styles.map((b) => b.name)).size).toBe(styles.length);
     }
   });

@@ -34,7 +34,7 @@ paths:
   lab only, no gain) + odds.ts (the win-chance tables: P(win the envido) by position, tanto and the rival's card shown;
   P(win the mano) by position, rondas, the card on the table and my ranks;
   tables.json, built by `pnpm lab tables`; tables-random.json: the same keys under random card play, pure statistics, the rl bot's inputs;
-  tables2.json: v2 keyed also by the rival's cantos). roster.ts + roster.json: the rated bots the table offers (PICKS: the champion at four noise levels and some styles, each with Elo and tier;
+  tables2.json: v2 keyed also by the rival's cantos). roster.ts + roster.json: the rated bots the table offers (PICKS: the champion at four noise levels, each with a title of its own from titles.ts, the ladder from vecinal to mundial, spare ones included; and some styles, each with Elo and tier;
   `pnpm lab roster` rewrites roster.json from notebook/ratings.json;
   a noise level names its bot in `of`, so the weights are there once).
   host.ts: the host's browser plays client-side bot seats at any table (ADR 0010;

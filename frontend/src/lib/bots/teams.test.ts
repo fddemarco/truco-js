@@ -16,6 +16,9 @@ import {
   buildTeamBot,
 } from "./teams.ts";
 
+import { ROSTER } from "./roster.ts";
+import { TITLES } from "./titles.ts";
+
 const DAY = 24 * 3600 * 1000;
 
 describe("team bots at the table", () => {
@@ -32,6 +35,14 @@ describe("team bots at the table", () => {
       const elos = TEAM_CHAMPION.levels.map((l) => teamRating(l.key, format)!.elo);
       expect(elos).toEqual([...elos].sort((a, b) => b - a));
     }
+  });
+
+  it("give the champion's levels one title each, the higher the stronger, at every table", () => {
+    const order = Object.keys(TITLES);
+    const ranks = TEAM_CHAMPION.levels.map((l) => order.indexOf(l.title));
+    expect(ranks).toEqual([...new Set(ranks)].sort((a, b) => b - a));
+    expect(ROSTER.flatMap((b) => b.title ?? [])).toEqual(TEAM_CHAMPION.levels.map((l) => l.title));
+    expect(TEAM_CHAMPION.levels[0].title).toBe("mundial");
   });
 
   it("refuse the lab's unfair bots: oracle, planner, codes and cliques", () => {

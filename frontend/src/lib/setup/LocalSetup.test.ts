@@ -80,7 +80,7 @@ describe("partida local", () => {
   ] as const)("plays %s with pica-pica and the champion team", async (label, size, format) => {
     open();
     await click("radio", label);
-    expect(screen.getByTestId("bots").textContent).toContain("Equipo campeón");
+    expect(screen.getByTestId("bots").textContent).toContain("Campeón mundial");
     const table = await started();
     expect(table.body.format).toBe(format);
     expect(Object.values(table.bots)).toEqual(Array(size - 1).fill(teamChampion()));
@@ -194,7 +194,8 @@ describe("partida local", () => {
   it("changes one place: a person who shares the device, or another bot", async () => {
     open();
     await click("radio", "2 v 2");
-    const places = () => screen.getAllByRole("button", { name: /Campeón$|En este dispositivo$/ });
+    const places = () =>
+      screen.getAllByRole("button", { name: /Campeón mundial$|En este dispositivo$/ });
     await fireEvent.click(places().at(-1)!);
     await click("radio", "Persona");
     await fireEvent.input(screen.getByLabelText("Nombre"), { target: { value: "Ana" } });
