@@ -146,6 +146,9 @@ export function tappedAtHome(who: Pet, now: Step, rest: Step[], taps: number): S
 
 /* ---------- When, and where ---------- */
 
+/** The windows whose floor has room for them: a computer's. */
+export const BIG_SCREEN = "(min-width: 1200px) and (min-height: 600px)";
+
 /** The first visit, soon enough for every game to have one: this long after the table opens. */
 export const FIRST_MS = [12_000, 30_000] as const;
 /** And from one visit to the next. */
