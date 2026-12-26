@@ -36,4 +36,4 @@ Why it is like this is in the four ADRs of 2026-12-24 and the two of `/dev` publ
 - A coat is a set of colours and a hat (`lib/mascots/coats.ts`), over the pet's own drawing.
 - A new pet: its name in `Pet` and its steps in `AT_HOME` (`lib/mascots/visits.ts`), and its drawing, as `carpincho.ts`.
 - A premium character is not there yet: it needs its art, and the backend's list of characters.
-- `android/`: Capacitor's project. `res/mipmap-*` are drawn by `pnpm gen-cards`. Never put a signing key in the repository.
+- `android/`: Capacitor's project, with a plugin of ours for Google Play Games (`achievements.md`). `res/mipmap-*` are drawn by `pnpm gen-cards`. Never put a signing key in the repository.

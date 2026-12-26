@@ -14,6 +14,7 @@ export default {
     voiceAndCamera: site,
     shop: app,
     payments: app,
+    achievements: { site: false, app: false },
     petsAtHome: app,
   } satisfies Record<FlagName, Record<Audience, boolean>>,
   games: { escoba: "soon", truco: "ready" },

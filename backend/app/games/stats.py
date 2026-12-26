@@ -17,21 +17,30 @@ fact by its key.
 
 `summaries()`, one per player, counts the same things for each of them (`PlayerSummary`), so a
 fact's number is always the one in its player's summary.
+
+It also has what only the achievements count (frontend/src/lib/truco/achievements.ts). The session
+logs them as moves of their own kinds: `turno` (a mano redonda reached the seat's turn to play),
+`farol_ganado` (a rival's no quiero to a retruco or vale cuatro sung on a bad hand), and the
+`FEATS`.
 """
 
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from statistics import mean
 
-from app.truco.cards import Card
+from app.truco.cards import Card, Suit
 from app.truco.envido import tanto
 
 TRUCO_CANTOS = {"truco", "retruco", "vale_cuatro"}
 ENVIDO_CANTOS = {"envido", "real_envido", "falta_envido"}
-MAZO = {"me_voy_al_mazo", "nos_vamos_al_mazo"}
+MAZO = {"me_voy_al_mazo", "nos_vamos_al_mazo", "tapar"}  # tapar leaves the mano too (8.1)
 FOLDS = {"no_quiero"} | MAZO
 WEAK_TANTO = 24  # an envido sung below this is a farol
+BAD_CARD = 10  # a three's rank: a hand with nothing better has only faroles to raise with
+# What hardly ever happens in a partido, logged by the session when it does.
+FEATS = ("maestro_del_engano", "envido_perfecto", "duelo_de_anchos")
+BEST_THREE = {Card(1, Suit.ESPADA), Card(1, Suit.BASTO), Card(7, Suit.ESPADA)}  # Anexo A
 
 
 @dataclass(frozen=True)
@@ -66,6 +75,11 @@ class PlayerSummary:
     quieros: int
     no_quieros: int
     mazos: int
+    good_bluffs: int  # raises to retruco or vale cuatro on a bad hand that got a no quiero
+    senas: int
+    sena_turns: int  # manos redondas that reached the player's turn to play
+    sena_manos: int  # those of them with a seña of theirs
+    feats: tuple[str, ...]  # `FEATS` and `mano_sonada`, once each
 
 
 @dataclass
@@ -81,6 +95,11 @@ class PartidoLog:
     def move(self, seat: int | None, kind: str, number: int | None = None) -> None:
         if seat is not None and self.dealt:
             self.moves.append((max(self.dealt), seat, kind, number))
+
+    def turn(self, seat: int) -> None:
+        """A mano redonda reached `seat`'s turn to play: kept once a mano."""
+        if self.dealt and (max(self.dealt), seat, "turno", None) not in self.moves:
+            self.move(seat, "turno")
 
 
 def strength(cards: list[Card]) -> int:
@@ -150,6 +169,27 @@ def facts(log: PartidoLog) -> list[Fact]:
     return [f for f in out if f is not None]
 
 
+def _manos(log: PartidoLog, kind: str, seat: int) -> set[int]:
+    return {mano for mano, s, k, _ in log.moves if s == seat and k == kind}
+
+
+def _feats(log: PartidoLog, seat: int, hands: Iterable[list[Card]]) -> tuple[str, ...]:
+    feats = [feat for feat in FEATS if _manos(log, feat, seat)]
+    if any(set(cards) == BEST_THREE for cards in hands):
+        feats.append("mano_sonada")
+    return tuple(feats)
+
+
+def furthest_behind(manos: Iterable[tuple[int, int]]) -> tuple[int, int]:
+    """The most points each team was behind by, after any mano (each mano's points per team)."""
+    lead = 0  # team 0's
+    behind = [0, 0]
+    for points in manos:
+        lead += points[0] - points[1]
+        behind = [max(behind[0], -lead), max(behind[1], lead)]
+    return behind[0], behind[1]
+
+
 def summaries(log: PartidoLog) -> list[PlayerSummary]:
     """Every player's own numbers, by seat."""
     if not log.dealt:
@@ -166,6 +206,9 @@ def summaries(log: PartidoLog) -> list[PlayerSummary]:
     quieros = _count(log, {"quiero"})
     no_quieros = _count(log, {"no_quiero"})
     mazos = _count(log, MAZO)
+    good_bluffs = _count(log, {"farol_ganado"})
+    senas = _count(log, {"sena"})
+    turns = {seat: _manos(log, "turno", seat) for seat in hands}
     return [
         PlayerSummary(
             seat=seat,
@@ -180,6 +223,11 @@ def summaries(log: PartidoLog) -> list[PlayerSummary]:
             quieros=quieros[seat],
             no_quieros=no_quieros[seat],
             mazos=mazos[seat],
+            good_bluffs=good_bluffs[seat],
+            senas=senas[seat],
+            sena_turns=len(turns[seat]),
+            sena_manos=len(turns[seat] & _manos(log, "sena", seat)),
+            feats=_feats(log, seat, mine.values()),
         )
         for seat, mine in sorted(hands.items())
     ]

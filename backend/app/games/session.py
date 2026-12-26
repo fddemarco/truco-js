@@ -38,7 +38,7 @@ from app.games.schemas import (
     TrainingMano,
     TrainingRecord,
 )
-from app.games.stats import ENVIDO_CANTOS, PartidoLog
+from app.games.stats import BAD_CARD, ENVIDO_CANTOS, PartidoLog
 from app.games.views import (
     MAX_EVENTS,
     build_view,
@@ -47,10 +47,10 @@ from app.games.views import (
     played_card,
     steps_for,
 )
-from app.truco.cards import Card
+from app.truco.cards import Card, Suit
 from app.truco.codes import SENA_BASE, SENAS, card_id, legal_by_code, sim_code
 from app.truco.config import Format, GameConfig, RuleMode
-from app.truco.envido import PICA_PICA_FALTA_ENVIDO
+from app.truco.envido import PICA_PICA_FALTA_ENVIDO, tanto
 from app.truco.flor import FlorResult
 from app.truco.hand import (
     FLOR_ACTIONS,
@@ -58,11 +58,12 @@ from app.truco.hand import (
     ActionKind,
     Contest,
     IllegalAction,
+    Phase,
     PicaPicaHand,
 )
 from app.truco.match import Match, MatchError, MatchResult
 from app.truco.party.base import REGISTRY
-from app.truco.rounds import round_winner
+from app.truco.rounds import Play, round_winner
 from app.truco.scoring import FaltaRule
 from app.truco.signals import BodySpot, Sena, SenaEvent
 from app.truco.table import seats_across, team_of
@@ -182,6 +183,7 @@ class GameSession(TableGame[GameView]):
                 log.warning("game.sena_rejected", game_id=self.id, seat=seat, reason=str(e))
                 raise GameError(str(e)) from e
             log.info("game.sena", game_id=self.id, seat=seat, duration_ms=duration_ms)
+            self.stats_log.move(seat, "sena")
             for team in (0, 1):
                 if self.match.warnings[team] > warnings[team]:
                     self._event(EventView(seat=seat, kind="interferencia"))
@@ -515,6 +517,7 @@ class GameSession(TableGame[GameView]):
             self.stats_log.deal(
                 len(self.match.history) + 1, {s: list(c) for s, c in hand.hands.items()}
             )
+        self._note_turn()
         record = getattr(self, "sim_record", None)
         if record is not None and isinstance(hand, Contest):
             record.append(
@@ -556,6 +559,8 @@ class GameSession(TableGame[GameView]):
         flor_turn = next((c for c in contests if c.flor_turn == seat), None)
         had_results = {id(c): len(c.results) for c in contests}
         score_before = list(self.match.score)
+        mine = next((c for c in contests if seat in c.seats and not c.finished), None)
+        canto = mine.pending_canto() if mine is not None and flor_turn is None else None
         party = mano_party(self)
         truchas = len(party.trucha_reveals) if party is not None else 0
         challenges = len(party.challenges) if party is not None else 0
@@ -630,6 +635,14 @@ class GameSession(TableGame[GameView]):
                 score_after=list(self.match.score),
             )
         self._event(event)
+        if (
+            action.kind == ActionKind.NO_QUIERO
+            and mine is not None
+            and canto is not None
+            and canto.family == "truco"
+            and mine.truco_level > 1
+        ):
+            self._raise_refused(mine, canto.chanter)
         if party is not None:
             for s, real, _face in party.trucha_reveals[truchas:]:
                 self._event(EventView(seat=s, kind="carta_trucha", card=card_model(real)))
@@ -657,6 +670,7 @@ class GameSession(TableGame[GameView]):
                 winner, top = round_winner(c.rounds[i], team_of, c.rank_of)
                 seat_won = top if winner is not None else None
                 self._event(EventView(seat=seat_won, kind="ronda", number=i + 1))
+                self._note_anchos(c.rounds[i])
         for c in contests:
             if c.envido is not None and id(c) not in had_envido:
                 self._envido_resolved(c)
@@ -664,7 +678,35 @@ class GameSession(TableGame[GameView]):
                 for flor in c.flor.results[had_flores[id(c)] :]:
                     self._flor_resolved(flor)
         self._after_change(had_hand)
+        self._note_turn()
         self._commit(seat)
+
+    def _note_turn(self) -> None:
+        """For the stats: whose turn to play it is, where a player has partners to make señas to
+        (not in a duelo)."""
+        hand = self.match.hand
+        if (
+            isinstance(hand, Contest)
+            and self.config.partners
+            and hand.phase is Phase.PLAYING
+            and hand.to_act == hand.turn
+        ):
+            self.stats_log.turn(hand.turn)
+
+    def _raise_refused(self, contest: Contest, chanter: int) -> None:
+        """For the stats: a retruco or a vale cuatro of `chanter` got a no quiero."""
+        if max(c.rank for c in contest.dealt[chanter]) <= BAD_CARD:
+            self.stats_log.move(chanter, "farol_ganado")
+        # In the last ronda, with a cuatro as the only card left: the worst one there is.
+        if len(contest.results) == 2 and [c.number for c in contest.hands[chanter]] == [4]:
+            self.stats_log.move(chanter, "maestro_del_engano")
+
+    def _note_anchos(self, ronda: Sequence[Play]) -> None:
+        """For the stats: an ancho de espadas that beat a rival's ancho de basto (Anexo A)."""
+        who = {card: s for s, card in ronda if card.number == 1}
+        espada, basto = who.get(Card(1, Suit.ESPADA)), who.get(Card(1, Suit.BASTO))
+        if espada is not None and basto is not None and team_of(espada) != team_of(basto):
+            self.stats_log.move(espada, "duelo_de_anchos")
 
     def _flor_resolved(self, flor: FlorResult) -> None:
         points = [0, 0]
@@ -717,6 +759,8 @@ class GameSession(TableGame[GameView]):
         for s, n in e.tantos.items():
             tantos[s] = n
         won = e.tantos.get(e.winner_seat) if e.winner_seat is not None else None
+        if won == 33 and e.winner_seat == contest.mano and tanto(contest.dealt[contest.mano]) == 33:
+            self.stats_log.move(e.winner_seat, "envido_perfecto")  # querido: only then it is said
         log.info(
             "game.envido_resolved",
             game_id=self.id,

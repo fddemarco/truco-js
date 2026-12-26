@@ -158,6 +158,7 @@ describe("the table kit", () => {
     /^\$lib\/cheers\/(grade|cheer\.svelte|CheerLayer\.svelte)$/,
     /^\$lib\/victory\/(mvp|stage|Finale\.svelte)$/,
     /^\$lib\/shop\/(payout|Earned\.svelte)$/,
+    /^\$lib\/achievements\/award$/,
     /^\$lib\/components\/(MarkerBadge|Icon|PanelDialog|TimesPanel)\.svelte$/,
     /^\$lib\/settings\/SettingsDialog\.svelte$/,
   ];
