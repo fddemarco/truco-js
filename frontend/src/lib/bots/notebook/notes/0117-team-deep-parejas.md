@@ -27,3 +27,9 @@ Gate: local-sheriff@liar; checks: 400 duplicate partido pairs per opponent, seed
 | 20      | 1,533,760        | 91.5%           | 0.21    | 94.9%             | +32.7% +/- 1.0   |
 
 1242 s.
+
+## Verdict
+
+Verdict: keep
+
+Confirmed: +32.7% +/- 1.0 at the last check; the last five minutes added 0.1%. Held-out teams in note 0119. Not offered at the table yet.
