@@ -68,4 +68,4 @@ def scenery() -> dict[str, str]:
     return layers(back, [])
 
 
-PROPS = {"right": f'<g transform="translate(0 -84)">{bomb()}</g>'}
+PROPS = {"right": f'<g transform="translate(0 -122)">{bomb()}</g>'}

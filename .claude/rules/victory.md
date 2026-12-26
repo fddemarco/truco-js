@@ -16,7 +16,7 @@ paths:
   One scene per avatar (`lib/victory/scenes/<character>.ts`), always the same, and it says one of its words, picked at random.
 - **Nothing is written on the screen,** not even the word: no name, no "MVP", no caption, no letters in the drawings, and the skip button is an icon. The word is only heard, in English in every language, so it doesn't go in `messages.ts`.
 - **One pose and one expression, held.** The avatar comes up whole and stays: no arm, eye or mouth moves (a test checks it). What moves is around it.
-- **Each scene is put together part by part,** on the beats of `beat.json`: four for what is around, one for the avatar and the last for a finishing touch (the hat, the coin, the match), and then the word. `build.ts` has the ways in which a part comes, and each beat has its sound.
+- **Each scene is put together part by part,** on the beats of `beat.json`: four for what is around, one for the avatar and the last for a finishing touch (the hat, the coin, the match), which not all have: what an avatar always wears comes with it (Tiburón's toothpick). And then the word. `build.ts` has the ways in which a part comes, and each beat has its sound.
 - **Who it is, each game says** in `lib/<game>/mvp.ts` (`GameMvp`, `lib/victory/mvp.ts`): the seats that deserve it, several when nothing tells them apart (one gets it), none on a tie.
   A game without the file has no scene, and neither has one given up or left.
   The pick and the word come from the game's id, so every device at the table sees the same.
@@ -25,7 +25,7 @@ paths:
 - **A scene is a function of time,** so any instant can be looked at alone: `body` is the pose and `around(t, view)` what moves behind. Its words are in `<character>.json` beside it.
   `beat.json` has how long a scene is, its beats and when its word is said, the same for all; `tools/victory` reads it for the tunes, so make them again after changing it.
   `types.ts` brings the avatar in, `Victory.svelte` cuts in and out, `puppet.ts` poses the body all the avatars share, `rig.ts` has the easings and the arms, `stage.ts` fetches the drawing and writes the poses.
-- **The drawings** are `static/victory/<character>.svg`, from `uv run tools/art/victory.py [character...]`: head and clothes cut from the portrait's base (`assets/bases/`), loose arms, and what is around in `tools/art/victories/<character>.py`. Never edit the SVGs by hand. Flat inks with a black line.
+- **The drawings** are `static/victory/<character>.svg`, from `uv run tools/art/victory.py [character...]`: head and clothes cut from the portrait's base (`assets/bases/`), loose arms, the same white cartoon gloves for all (`glove.py`), and what is around in `tools/art/victories/<character>.py`. Never edit the SVGs by hand. Flat inks with a black line.
 - **The sounds** are in `static/audio/victory/`, by `tools/victory/sounds.py`: `tunes [character...]` makes `<character>.ogg` (its music and noises, `tunes.py`), and `voices <folder>` imports `<character>-<word>.ogg` from takes recorded with a voice model outside (the prompts and the file names: `docs/art-prompts.md`, Part 7).
   A word without its file is not heard, and the scene plays the same.
   Leave the voices as the model says them: shifting the pitch, stretching them, a rough resampling or a limiter makes them sound broken.

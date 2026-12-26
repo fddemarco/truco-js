@@ -21,6 +21,6 @@ export default {
     sun: { y: (view.tall ? 330 : 372) + glide(t, 3, 1000) },
     clouds: { x: glide(t, 3, view.wide + 900) - t * 14 },
     // It hangs from the corner of the mouth, which the grin pulls up.
-    toothpick: { x: 32, y: -8, turn: -8, about: [312, 330], scale: pop(t, FINISH) },
+    toothpick: { x: 32, y: -8, turn: -8, about: [312, 330] },
   }),
 } satisfies Scene;

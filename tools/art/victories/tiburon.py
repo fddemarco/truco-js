@@ -10,6 +10,7 @@ import tiburon as T
 from cast.kit import C, brush, curve, ellipse, n, shape
 
 from victories import kit
+from victories.glove import KINDS, glove
 from victories.kit import CREAM, INK, SPAN, layers, part, sky
 
 
@@ -51,35 +52,6 @@ def sleeve() -> str:
             ellipse(142, 0, 7, 33, T.INK),
         ]
     )  # fmt: skip
-
-
-def hand(kind: str) -> str:
-    """The left hand of the image, the wrist at 0,0 and the fingers up (towards -y)."""
-    line = 5.6
-    palm = ellipse(0, -24, 32, 30, T.SKIN, f'stroke="{T.INK}" stroke-width="{line}"')
-    if kind == "ball":
-        return palm
-    if kind == "one":  # the index up, the others closed under the thumb
-        finger = outlined("M-14 -40V-88A11.5 11.5 0 0 1 9 -88V-40", T.SKIN, line)
-        inside = ellipse(0, -24, 29.2, 27.2, T.SKIN)
-        thumb = outlined(
-            "M-16 -14C-6 -24 10 -26 20 -20C26 -15 22 -5 14 -6C4 -8 -4 -6 -10 -2", T.SKIN, 4
-        )
-        folds = stroke("M12 -50C20 -46 24 -40 24 -34M20 -43C25 -38 28 -32 27 -26", 3.4)
-        return "\n".join([palm, finger, inside, folds, thumb])
-    if kind == "pinch":  # finger and thumb together
-        tips = outlined(
-            "M-20 -36C-20 -56 -8 -70 4 -72C14 -72 14 -62 8 -58C2 -54 0 -46 2 -40", T.SKIN, line
-        )
-        thumb = outlined(
-            "M18 -38C26 -50 22 -64 12 -70C4 -74 -2 -66 2 -60C6 -54 4 -46 0 -40", T.SKIN, line
-        )
-        inside = ellipse(0, -24, 29.2, 27.2, T.SKIN)
-        return "\n".join([palm, thumb, tips, inside, stroke("M-6 -34C-2 -42 4 -44 10 -40", 3.4)])
-    # open: a mitten that lets go
-    mitten = [(-20, -2), (-30, -22), (-30, -48), (-20, -72), (-4, -80), (12, -74), (21, -54), (24, -44, C),
-              (34, -56), (46, -58), (48, -46), (38, -28), (24, -8), (4, 4)]  # fmt: skip
-    return "\n".join([outlined(curve(mitten), T.SKIN, line), stroke("M-12 -74V-52M4 -75V-53", 3.6)])
 
 
 def named(markup: str) -> str:
@@ -133,7 +105,7 @@ def puppet() -> str:
             part(f"forearm-{side}", stroke("M0 0H140", 11)),
             part(
                 f"hand-{side}",
-                *(part(f"{kind}-{side}", hand(kind), hidden=kind != "ball") for kind in ("ball", "open", "pinch", "one")),
+                *(part(f"{kind}-{side}", glove(kind, T.INK), hidden=kind != "ball") for kind in KINDS),
             ),
         )
         for side in ("left", "right")

@@ -17,6 +17,7 @@ from pathlib import Path
 
 from cast.kit import Avatar, C, curve, ellipse, n
 
+from victories.glove import KINDS, glove
 from victories.kit import flat, outlined, part, stroke
 
 BASES = Path(__file__).resolve().parents[3] / "assets" / "bases"
@@ -90,43 +91,6 @@ def ring(x: float, y: float, r: float) -> str:
 
 def area(*points: tuple[float, float]) -> str:
     return '<path d="M' + "L".join(f"{x} {y}" for x, y in points) + 'Z"/>'
-
-
-def hand(kind: str, skin: str, shade: str, ink: str) -> str:
-    """The left hand of the image, the wrist at 0,0 and the fingers up (towards -y)."""
-    line = 5.6
-    palm = ellipse(0, -24, 32, 30, skin, f'stroke="{ink}" stroke-width="{line}"')
-    inside = ellipse(0, -24, 29.2, 27.2, skin)
-    low = flat(
-        curve([(-27, -18, C), (-20, -4), (0, 2.6), (20, -4), (27, -18, C), (14, -8), (-10, -8)]),
-        shade,
-    )
-    if kind == "ball":
-        return "\n".join(
-            [palm, low, stroke("M-4 -46C6 -46 14 -42 18 -36M-2 -34C8 -35 16 -31 19 -25", 3.4, ink)]
-        )
-    if kind == "one":  # the index up, the others closed under the thumb
-        finger = outlined("M-14 -40V-88A11.5 11.5 0 0 1 9 -88V-40", skin, line, ink)
-        thumb = outlined(
-            "M-16 -14C-6 -24 10 -26 20 -20C26 -15 22 -5 14 -6C4 -8 -4 -6 -10 -2", skin, 4, ink
-        )
-        folds = stroke("M12 -50C20 -46 24 -40 24 -34M20 -43C25 -38 28 -32 27 -26", 3.4, ink)
-        return "\n".join([palm, finger, inside, low, folds, thumb])
-    if kind == "pinch":  # finger and thumb together
-        tips = outlined(
-            "M-20 -36C-20 -56 -8 -70 4 -72C14 -72 14 -62 8 -58C2 -54 0 -46 2 -40", skin, line, ink
-        )
-        thumb = outlined(
-            "M18 -38C26 -50 22 -64 12 -70C4 -74 -2 -66 2 -60C6 -54 4 -46 0 -40", skin, line, ink
-        )
-        return "\n".join(
-            [palm, thumb, tips, inside, low, stroke("M-6 -34C-2 -42 4 -44 10 -40", 3.4, ink)]
-        )
-    mitten = [(-20, -2), (-30, -22), (-30, -48), (-20, -72), (-4, -80), (12, -74), (21, -54), (24, -44, C),
-              (34, -56), (46, -58), (48, -46), (38, -28), (24, -8), (4, 4)]  # fmt: skip
-    return "\n".join(
-        [outlined(curve(mitten), skin, line, ink), stroke("M-12 -74V-52M4 -75V-53", 3.6, ink)]
-    )
 
 
 def limb(length: float, start: float, end: float) -> str:
@@ -329,8 +293,8 @@ def draw(p: Puppet) -> str:
                     part(
                         f"hand-{s}",
                         *(
-                            part(f"{kind}-{s}", hand(kind, look.skin, look.shade, look.ink), hidden=kind != "ball")
-                            for kind in ("ball", "open", "pinch", "one")
+                            part(f"{kind}-{s}", glove(kind, look.ink), hidden=kind != "ball")
+                            for kind in KINDS
                         ),
                     ),
                     part(f"held-{s}", p.props.get(f"{s}-over", "")),
