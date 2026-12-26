@@ -78,20 +78,11 @@ The site is where the app's makers try what is coming, so it is private ([decisi
 
 If the site opens to everyone again, what protects the free quotas is the Vercel Firewall and the app's own limits (section 7). In an emergency, turn on **Attack Mode** in Vercel (Firewall), or block the address there.
 
-### Let /dev publish (once)
+### Publishing from /dev
 
-**Publicar**, in `/dev`, opens a pull request as whoever signs in with GitHub ([decision record](adr/2026-12-26-dev-publishes-with-a-pull-request.md)). It needs a GitHub App, made by the repository's owner:
+**Publicar**, in `/dev`, needs nothing set up here: it gives the new `published.json` to paste in GitHub's editor, where whoever publishes opens the pull request with their own account ([decision record](adr/2026-12-26-publishing-is-a-paste-on-github.md)).
 
-1. GitHub → **Settings → Developer settings → GitHub Apps → New GitHub App**:
-   - **Homepage URL:** the site's. **Callback URL:** `https://<domain>/dev`, exactly.
-   - **Webhook → Active:** off.
-   - **Repository permissions:** Contents and Pull requests, both **Read and write**. Nothing else.
-   - **Where can this GitHub App be installed:** only on this account.
-2. **Generate a new client secret**, and copy it with the **Client ID**. It needs no private key.
-3. **Install App**, on `truco-js` only.
-4. In Vercel, add `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` for Production, and release a version.
-
-To try it locally, make another app with `http://localhost:5173/dev` as its callback, and put both values in `.env`.
+The `main` branch should only take pull requests: GitHub → **Settings → Rules → Rulesets → main**, with **Require a pull request before merging** and **Require status checks to pass**. Without that, GitHub's editor also offers to commit straight to `main`.
 
 ## 4. Testing against Postgres
 

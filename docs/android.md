@@ -9,7 +9,7 @@ The website is the developer build. Open `/dev`:
 1. **Ver este navegador como: La app** shows what the app's players will see, shop included, with purchases that charge nobody.
 2. Switch features on and off, for the site and for the app, and choose each game: not there, coming soon, or playable. What the app can't have yet says why. **En desuso** turns something off for everyone, until its code is deleted. Only this browser sees the changes.
 3. Set how long each event of a game is shown, under **Tiempos en pantalla**. **Probar** opens the game with a panel at the table: a change is seen from the next event on, and **Ver** shows the last one of that kind again. The times are the same for the site and the app.
-4. **Publicar** signs you in with GitHub and opens a pull request with them. Its checks run on that combination, and the Android workflow builds its APK.
+4. **Publicar** gives you the new `published.json`: copy it, open it on GitHub from there, paste it over all of the file, and commit it to a new branch with a pull request. Its checks run on that combination, and the Android workflow builds its APK.
 5. Merge it and release a version (`docs/deployment.md`, section 6): the site has it. For the app's players, make the Android release after that.
 
 `/dev` also adds fósforos, empties the purse, and says how the next pretend purchase goes (bought, pending, cancelled or failed).

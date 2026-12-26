@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { onMount, tick } from "svelte";
-  import { beforeNavigate, replaceState } from "$app/navigation";
+  import { beforeNavigate } from "$app/navigation";
   import PageHeader from "$lib/components/PageHeader.svelte";
   import Switch from "$lib/components/Switch.svelte";
   import TimeSliders from "$lib/components/TimeSliders.svelte";
@@ -17,12 +16,13 @@
   } from "$lib/flags";
   import { ENTRIES, offered, type GameEntry } from "$lib/games";
   import { GAME_TIMES } from "$lib/gameTimes";
-  import { finishSignIn, githubApp, openPullRequest, signInUrl } from "$lib/publish";
+  import { describeChanges, EDIT_URL, publishedInMain } from "$lib/publish";
   import {
     changesOf,
     draftOf,
     emptyDraft,
     withDraft,
+    writePublished,
     type Audience,
     type Change,
     type InApp,
@@ -135,43 +135,36 @@
     return { site: "sitio", app: "app", game: "app", feature: "para todos", time: "" }[of];
   }
 
-  let publishing = $state(false);
-  let pull = $state<string | null>(null);
+  // Publishing: the file as it would be, over what `main` has, to paste on GitHub.
+  let reading = $state(false);
+  let main = $state.raw<Published | null>(null);
   let problem = $state<string | null>(null);
-  let nothingNew = $state(false);
-  /** Do a step of publishing, and say what went wrong. */
-  async function step(work: () => Promise<void>) {
-    publishing = true;
-    problem = null;
+  let copied = $state<string | null>(null);
+  const toPublish = $derived(main && changesOf(main, draft));
+  const file = $derived(main && writePublished(withDraft(main, draft)));
+  const words = $derived(toPublish?.length ? describeChanges(toPublish) : null);
+  async function publish() {
+    reading = true;
+    problem = copied = null;
     try {
-      await work();
+      main = await publishedInMain();
     } catch (err) {
-      problem = err instanceof Error ? err.message : String(err);
+      main = null;
+      const why = err instanceof Error ? err.message : String(err);
+      problem = `No se pudo leer lo que hay en main (${why}). Probá de nuevo.`;
     } finally {
-      publishing = false;
+      reading = false;
     }
   }
-  const notSetUp = "Falta configurar la GitHub App: docs/deployment.md, sección 3.";
-  const publish = () =>
-    step(async () => {
-      const app = await githubApp();
-      if (!app) throw new Error(notSetUp);
-      location.assign(await signInUrl(app.client_id));
-    });
-  onMount(() => {
-    const query = new URLSearchParams(location.search);
-    if (!query.has("state")) return;
-    void step(async () => {
-      // The code is good once: out of the address, so loading the page again doesn't send it.
-      await tick(); // the router isn't ready while the page mounts
-      replaceState(location.pathname, {});
-      const token = await finishSignIn(query);
-      const app = await githubApp();
-      if (!token || !app) throw new Error(notSetUp);
-      pull = await openPullRequest(app.repo, token, draft);
-      nothingNew = !pull;
-    });
-  });
+  async function copy(what: string, text: string) {
+    problem = copied = null;
+    try {
+      await navigator.clipboard.writeText(text);
+      copied = `Copiado: ${what}.`;
+    } catch {
+      problem = "El navegador no dejó copiar. Copialo a mano, de Ver el archivo.";
+    }
+  }
 
   let outcome = $state(nextOutcome());
   async function purchases(change: () => void) {
@@ -310,29 +303,62 @@
         {/each}
       </ul>
       <p class="text-sm">
-        Abre un pull request con tu cuenta de GitHub. Vale cuando se acepta y sale una versión.
+        Se publica con un pull request que abrís vos en GitHub. Vale cuando se acepta y sale una
+        versión.
       </p>
       <div class="flex flex-wrap gap-2">
         {#if IN_APP}
           <p class="text-sm">Desde el teléfono no se publica: hacelo en el sitio.</p>
         {:else}
-          <button type="button" class="btn-primary" disabled={publishing} onclick={publish}
-            >{publishing ? "Publicando…" : "Publicar"}</button
+          <button type="button" class="btn btn-primary" disabled={reading} onclick={publish}
+            >{reading ? "Preparando…" : "Publicar"}</button
           >
         {/if}
-        <button type="button" class="btn" disabled={publishing} onclick={discard}>Descartar</button>
+        <button type="button" class="btn" disabled={reading} onclick={discard}>Descartar</button>
       </div>
+      {#if file && words}
+        <ol class="list-decimal space-y-3 pl-5 text-sm" aria-label="Pasos para publicar">
+          <li>
+            <button type="button" class="btn text-sm" onclick={() => copy("el archivo", file)}
+              >Copiar el archivo</button
+            >
+          </li>
+          <li>
+            <a class="btn text-sm" href={EDIT_URL} target="_blank" rel="noreferrer"
+              >Abrirlo en GitHub</a
+            >
+            <span class="mt-1 block">Seleccioná todo lo que hay y pegá encima.</span>
+          </li>
+          <li>
+            <b>Commit changes</b>, con <b>Create a new branch</b> y no directo a main. De título:
+            <span class="font-semibold">{words.title}</span>
+          </li>
+          <li>
+            <button
+              type="button"
+              class="btn text-sm"
+              onclick={() => copy("la descripción", words.body)}>Copiar la descripción</button
+            >
+            <span class="mt-1 block"
+              >Pegala en el pull request. En <b>Files changed</b> tienen que estar solo estos cambios.</span
+            >
+          </li>
+        </ol>
+        <details class="text-sm">
+          <summary class="min-h-8 cursor-pointer">Ver el archivo</summary>
+          <textarea
+            class="input h-48 font-mono text-xs"
+            readonly
+            aria-label="El archivo"
+            value={file}
+          ></textarea>
+        </details>
+      {:else if main}
+        <p role="status">Eso ya está en main: falta que salga una versión.</p>
+      {/if}
+      {#if copied}<p role="status" class="text-sm">{copied}</p>{/if}
     {:else}
       <p class="text-sm">No hay cambios: esto es lo que salió con esta versión.</p>
-    {/if}
-    {#if pull}
-      <p role="status">
-        Listo: <a class="font-semibold underline" href={pull} target="_blank" rel="noreferrer"
-          >ver el pull request</a
-        >. Los cambios siguen acá hasta que salga la versión.
-      </p>
-    {:else if nothingNew}
-      <p role="status">Eso ya está en main: falta que salga una versión.</p>
     {/if}
     {#if problem}<p role="alert" class="font-semibold text-red-700">{problem}</p>{/if}
   </section>
