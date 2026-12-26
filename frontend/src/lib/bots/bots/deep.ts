@@ -45,9 +45,14 @@ export const INPUTS = MORE + EXTRA;
 
 /** A sparse vector: the inputs that aren't 0. */
 export class Sparse {
-  readonly at = new Int16Array(INPUTS);
-  readonly value = new Float32Array(INPUTS);
+  readonly at: Int16Array;
+  readonly value: Float32Array;
   n = 0;
+
+  constructor(size = INPUTS) {
+    this.at = new Int16Array(size);
+    this.value = new Float32Array(size);
+  }
 
   add(at: number, value: number): void {
     if (value === 0) return;
@@ -197,15 +202,16 @@ export function writeToken(
 }
 
 export type HistoryKind = "stats" | "set" | "gru";
-export type Shape = { hidden: number; history: HistoryKind };
+/** `inputs`: how many the first layer reads, if not this family's (`teamdeep.ts`). */
+export type Shape = { hidden: number; history: HistoryKind; inputs?: number };
 /** Size of the learned context. */
 export const CONTEXT = 32;
 
 /** Rows x columns of each block of weights, in order. */
-function blocks({ hidden: H, history }: Shape): [string, number, number][] {
+function blocks({ hidden: H, history, inputs = INPUTS }: Shape): [string, number, number][] {
   const C = CONTEXT;
   const out: [string, number, number][] = [
-    ["w1", INPUTS, H],
+    ["w1", inputs, H],
     ["b1", 1, H],
     ["w2", H, H],
     ["b2", 1, H],

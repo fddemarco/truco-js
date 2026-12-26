@@ -98,7 +98,7 @@ export type Step = {
 };
 export type Episode = { tokens: Float32Array[]; steps: Step[] };
 
-function copySparse(x: Sparse): Sparse {
+export function copySparse(x: Sparse): Sparse {
   return {
     at: x.at.slice(0, x.n),
     value: x.value.slice(0, x.n),
@@ -218,7 +218,7 @@ export type Collected = {
   results: [number, number][];
 };
 
-const chance = (W: Float64Array, me: number, them: number, mano: boolean) =>
+export const chance = (W: Float64Array, me: number, them: number, mano: boolean) =>
   W[(Math.min(30, me) * 31 + Math.min(30, them)) * 2 + (mano ? 0 : 1)];
 
 /** The teacher's policy over the net's moves: its macros, the card being the one its rule
@@ -492,7 +492,7 @@ export class DeepHand {
   }
 }
 
-const HANDS = 4;
+export const HANDS = 4;
 
 export class DeepTrainer {
   readonly o: DeepOptions;
@@ -510,7 +510,12 @@ export class DeepTrainer {
   /** Moving average the policy is played with. */
   ema = 0.99;
 
-  constructor(o: DeepOptions, init?: DeepNet) {
+  /** `script`: the module each thread runs (the team trainer has its own). */
+  constructor(
+    o: DeepOptions,
+    init?: DeepNet,
+    script = new URL("./deepWorker.ts", import.meta.url),
+  ) {
     this.o = o;
     const fresh = init ?? new DeepNet(o.shape).init(new Rng(o.seed));
     const size = fresh.w.length;
@@ -525,7 +530,7 @@ export class DeepTrainer {
     this.v = new Float32Array(size);
     this.wins = o.pool.map(() => 0.5);
     this.workers = Array.from({ length: HANDS }, (_, hand) => {
-      const worker = new Worker(new URL("./deepWorker.ts", import.meta.url));
+      const worker = new Worker(script);
       const g = share();
       this.grads.push(new Float32Array(g));
       worker.postMessage({ do: "start", o, w, avg, g, hand } satisfies DeepJob);
@@ -540,10 +545,15 @@ export class DeepTrainer {
   }
 
   private all<T>(job: DeepJob): Promise<T[]> {
+    return this.each(this.workers.map(() => job));
+  }
+
+  /** A job of its own for each thread. */
+  protected each<T>(jobs: object[]): Promise<T[]> {
     return Promise.all(
-      this.workers.map((w) => {
+      this.workers.map((w, i) => {
         const got = answer<T>(w);
-        w.postMessage(job);
+        w.postMessage(jobs[i]);
         return got;
       }),
     );

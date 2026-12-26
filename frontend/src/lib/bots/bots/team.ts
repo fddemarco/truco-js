@@ -183,7 +183,14 @@ export function buildTeam(spec: TeamSpec): TeamBot {
   const make = FAMILIES.get(spec.family);
   if (!make) throw new Error(`unknown team bot family: ${spec.family}`);
   const bot = make(spec.params ?? {});
-  return spec.name ? { ...bot, name: spec.name, act: bot.act.bind(bot) } : bot;
+  if (!spec.name) return bot;
+  // Bound one by one: a class's methods aren't its own properties.
+  return {
+    name: spec.name,
+    act: (obs, rng) => bot.act(obs, rng),
+    signal: bot.signal && ((obs, rng) => bot.signal!(obs, rng)),
+    reset: () => bot.reset?.(),
+  };
 }
 
 export function teamFamilies(): string[] {
@@ -766,12 +773,17 @@ export function layerNames(): string[] {
   return [...Object.keys(LAYERS), ...Object.keys(LAYER_KINDS)];
 }
 
+/** A seña layer by name; `params` override the preset's. */
+export function layerOf(layer: string, params: Params): SenaLayer {
+  if (LAYER_KINDS[layer]) return LAYER_KINDS[layer](params);
+  if (!(layer in LAYERS)) throw new Error(`unknown seña layer: ${layer}`);
+  return senaLayer({ ...(LAYERS[layer] as Params), ...params });
+}
+
 function composed(core: string, layer: string, params: Params): TeamBot {
   const make = CORES.get(core);
   if (!make) throw new Error(`unknown team core: ${core}`);
-  if (LAYER_KINDS[layer]) return compose(make(params), LAYER_KINDS[layer](params), core);
-  if (!(layer in LAYERS)) throw new Error(`unknown seña layer: ${layer}`);
-  return compose(make(params), senaLayer({ ...(LAYERS[layer] as Params), ...params }), core);
+  return compose(make(params), layerOf(layer, params), core);
 }
 
 registerTeam("composed", (params) =>

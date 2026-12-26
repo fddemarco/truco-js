@@ -25,11 +25,14 @@ import {
   type TeamSpec,
 } from "../bots/team.ts";
 import "../bots/planner.ts";
-import { BASELINES } from "./catalog.ts";
+import "../bots/teamdeep.ts";
+import { BASELINES, SAVED } from "./catalog.ts";
 import { labName, TEAM_CORES, TEAM_LAYERS, teamKey } from "../teamCatalog.ts";
 import { expected, fit, tierOf } from "@juegos/lab/elo";
 import { isSena, Mesa, MesaPartido, SENA } from "../sim/mesa.ts";
 import { mix, Rng } from "../sim/rng.ts";
+import { existsSync, readFileSync } from "node:fs";
+import type { Params } from "../bots/bot.ts";
 
 /** Team bots by name: the baselines and the socio's ablations. */
 export const TEAM_BOTS: Record<string, TeamSpec> = {
@@ -57,10 +60,64 @@ export const TEAM_BOTS: Record<string, TeamSpec> = {
   },
 };
 
-/** The cores by name: `team-random`, `local` (the default thresholds) and `local-<baseline>`. */
+/** Threshold cores that bet unlike the presets, to train and test nets against (`local-<name>`):
+ * the 1 v 1 lab found that a net loses to whoever it never met (notes 0064, 0090). */
+const SPARRING: Record<string, Params> = {
+  // Everything sung, everything paid.
+  maniac: {
+    card_order: "cheapest_winner",
+    envido_sing: "always",
+    envido_accept: "always",
+    envido_raise_threshold: 27,
+    truco_sing: "always",
+    truco_accept: "always",
+    truco_raise_threshold: 11,
+  },
+  // Falta envido at every chance.
+  faltero: {
+    card_order: "cheapest_winner",
+    envido_sing: "always",
+    envido_call: "falta_envido",
+    envido_accept_threshold: 27,
+    truco_accept_threshold: 8,
+    truco_raise_threshold: 13,
+  },
+  shover: {
+    card_order: "cheapest_winner",
+    envido_sing_threshold: 20,
+    envido_call: "real_envido",
+    envido_raise_threshold: 27,
+    truco_sing_threshold: 10,
+    truco_raise_threshold: 12,
+  },
+  // Never opens the truco: waits to raise.
+  callado: {
+    card_order: "cheapest_winner",
+    envido_accept_threshold: 24,
+    envido_raise_threshold: 28,
+    truco_sing: "never",
+    truco_accept_threshold: 6,
+    truco_raise_threshold: 11,
+  },
+  farolero: {
+    card_order: "cheapest_winner",
+    envido_sing_threshold: 23,
+    envido_accept_threshold: 25,
+    truco_accept_threshold: 6,
+    truco_raise_threshold: 13,
+    bluff: 0.35,
+  },
+  // Tuned one against one (note 0001).
+  tuned: JSON.parse(readFileSync(`${SAVED}threshold-tuned-1.json`, "utf8")).params,
+};
+
+/** The cores by name: `team-random`, `local` (the default thresholds), `local-<baseline>` and
+ * `local-<sparring>`. */
 function coreSpec(name: string): Record<string, number | string | null> {
   if (name === "team-random") return { core: "team-random" };
   if (name === "local") return { core: "team-local" };
+  const sparring = SPARRING[name.replace(/^local-/, "")];
+  if (sparring) return { core: "team-local", ...sparring };
   const b = BASELINES.find((x) => x.family === "threshold" && `local-${x.name}` === name);
   if (!b) throw new Error(`unknown team core: ${name}`);
   return { core: "team-local", ...(b.params ?? {}) };
@@ -73,6 +130,8 @@ export function resolveTeam(name: string): TeamSpec {
     return { family: "composed", name, params: { ...coreSpec(core), layer } };
   }
   if (name.startsWith("{")) return JSON.parse(name);
+  if (existsSync(`${SAVED}${name}.json`))
+    return { name, ...JSON.parse(readFileSync(`${SAVED}${name}.json`, "utf8")) };
   const [family, rest] = name.split(":", 2);
   const params: Record<string, number | string | null> = {};
   for (const kv of rest ? rest.split(",") : []) {
@@ -112,6 +171,7 @@ export function playPartido(
   unit: number,
   game: number,
   target = 30,
+  table = TABLE,
 ): { winner: number; score: [number, number] } {
   const p = new MesaPartido(players, target, unit % players);
   const obs = new TeamObservation();
@@ -127,11 +187,11 @@ export function playPartido(
   while (!p.finished) {
     const m = p.deal(new Rng(mix(seed, unit, p.manos, 0)));
     m.rng = senaRng;
-    m.noticeP = TABLE.noticeP;
-    m.leakQ = TABLE.leakQ;
-    m.errorE = TABLE.errorE;
-    m.senasPerTurn = TABLE.senasPerTurn;
-    m.offTurn = TABLE.offTurn;
+    m.noticeP = table.noticeP;
+    m.leakQ = table.leakQ;
+    m.errorE = table.errorE;
+    m.senasPerTurn = table.senasPerTurn;
+    m.offTurn = table.offTurn;
     if (m.offTurn) offTurnSenas(m, seats, obs, botRng);
     while (!m.finished) {
       const seat = m.toAct;
