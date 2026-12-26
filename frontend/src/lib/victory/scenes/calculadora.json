@@ -1,0 +1,21 @@
+{
+  "ms": 4900,
+  "words": [
+    { "id": "as-always", "says": "As always." },
+    { "id": "obviously", "says": "Obviously." },
+    { "id": "so-trivial", "says": "So trivial." },
+    { "id": "calculated", "says": "Calculated." }
+  ],
+  "cues": {
+    "shut": 0.32,
+    "on": 0.4,
+    "sums": 0.8,
+    "done": 2.05,
+    "push": 2.12,
+    "ting": 2.36,
+    "line": 2.62,
+    "total": 2.95,
+    "close": 4.2,
+    "open": 4.34
+  }
+}

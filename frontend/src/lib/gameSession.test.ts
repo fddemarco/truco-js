@@ -12,6 +12,7 @@ vi.mock("$lib/audio.svelte", () => ({ play: vi.fn(), sfxFor: () => null }));
 const { TrucoSession: TableSession, POLL_MS, DEAL_LAG_MS } = await import("./gameSession.svelte");
 const { loadTokens, saveHost, saveRoom, saveTeam, saveToken } = await import("./table/storage");
 const { FULL_POLL_MS, POLL_STUCK_MS } = await import("./table/session.svelte");
+const { updateProfile } = await import("./profile.svelte");
 const { takeNotice } = await import("./table/notice");
 
 function view(over: Partial<GameView> = {}): GameView {
@@ -76,6 +77,40 @@ describe("TableSession.show", () => {
     game.show(view({ version: 5, me: 2, step: 9 }));
     expect(game.view?.me).toBe(2);
     expect(game.busy).toBe(false);
+  });
+});
+
+describe("the MVP's scene", () => {
+  const seats = [{ seat: 0, team: 0, character: "roca" }] as unknown as GameView["seats"];
+  const playing = { game: "truco", started: true, seats } as Partial<GameView>;
+  const over = {
+    ...playing,
+    player_stats: [],
+    result: { winner: 0 },
+  } as unknown as Partial<GameView>;
+  afterEach(() => updateProfile({ victories: true }));
+
+  it("comes as the game ends, and the results wait for it", () => {
+    const game = new TableSession("g1", () => {});
+    game.show(view({ version: 1, ...playing }));
+    expect(game.finale).toBeNull();
+    game.show(view({ version: 2, ...over }));
+    expect(game.finale?.character).toBe("roca");
+    expect(game.busy).toBe(true);
+    game.endFinale();
+    game.show(view({ version: 3, ...over })); // someone went away: it doesn't come again
+    expect([game.finale, game.busy]).toEqual([null, false]);
+  });
+
+  it("doesn't come for a game that was over already, nor when switched off", () => {
+    const late = new TableSession("g1", () => {});
+    late.show(view({ version: 2, ...over }));
+    expect(late.finale).toBeNull();
+    updateProfile({ victories: false });
+    const off = new TableSession("g1", () => {});
+    off.show(view({ version: 1, ...playing }));
+    off.show(view({ version: 2, ...over }));
+    expect([off.finale, off.busy]).toEqual([null, false]);
   });
 });
 

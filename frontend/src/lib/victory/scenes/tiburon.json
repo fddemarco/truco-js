@@ -1,0 +1,22 @@
+{
+  "ms": 4800,
+  "words": [
+    { "id": "delicious", "says": "Delicious." },
+    { "id": "still-hungry", "says": "Still hungry." },
+    { "id": "fresh-meat", "says": "Fresh meat." },
+    { "id": "tasty", "says": "Tasty." }
+  ],
+  "cues": {
+    "rise": 0,
+    "reveal": 0.36,
+    "surface": 0.5,
+    "title": 0.95,
+    "fin": 0.95,
+    "flicks": [1.32, 1.56, 1.8],
+    "tie": 2.12,
+    "line": 2.62,
+    "ting": 3.62,
+    "bite": 4.06,
+    "open": 4.22
+  }
+}

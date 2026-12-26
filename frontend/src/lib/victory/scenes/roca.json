@@ -1,0 +1,21 @@
+{
+  "ms": 5400,
+  "words": [
+    { "id": "patience", "says": "Patience." },
+    { "id": "these-kids", "says": "These kids..." },
+    { "id": "finished", "says": "Finished?" },
+    { "id": "experience", "says": "Experience." }
+  ],
+  "cues": {
+    "shut": 0.42,
+    "on": 0.5,
+    "lift": 0.85,
+    "sip": 1.25,
+    "lower": 2.05,
+    "perch": 2.5,
+    "line": 2.85,
+    "chirp": 3.95,
+    "close": 4.75,
+    "open": 4.86
+  }
+}

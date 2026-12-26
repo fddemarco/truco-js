@@ -27,6 +27,10 @@ Make the señas with your face and watch whether they are recognised.
 - **Your avatar** (from your profile) makes the seña you hold.
 - **Needs** camera permission (on `localhost` or HTTPS).
 
+### Victory scenes: `/lab/victorias`
+
+Each avatar's scene as the MVP of a game (`lib/victory/`): a button per word plays it as it is seen at the end of a game, and "Cuadro por cuadro" stops it at any instant, to check where everything is. How they are made is in `.claude/rules/victory.md`.
+
 ## Offline tools
 
 | Tool                                                                                 | What it does                                                                                                                                                                                                                                                                                                                                                                          | How                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |

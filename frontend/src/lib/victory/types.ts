@@ -13,36 +13,22 @@ export interface View {
   tall: boolean;
 }
 
-export interface SceneTimes {
-  ms: number;
-  /** What the avatar says, in Spanish in every language, and what it means for the rest. */
+/** One of the things that an avatar says out loud, in English in every language and never written
+ *  on the screen: `id` names its sound. */
+export interface Word {
+  id: string;
   says: string;
-  translated: string;
 }
 
-/** A mouth from a moment on: the voice says which (tools/victory/sounds.py). */
-export type Mouth = "rest" | "a" | "e" | "o";
-export type Speech = readonly (readonly [at: number, mouth: Mouth])[];
-
-export interface Scene extends SceneTimes {
-  id: string;
+/** One avatar's scene: always the same moves, with one of its words. */
+export interface Scene {
   character: Character;
-  /** Seconds: when the name comes, when the words do, and when both go. */
-  title: number;
+  ms: number;
+  words: Word[];
+  /** Seconds: when the word is said, and when its pose ends. */
   line: number;
   gone: number;
-  /** The avatar's middle in this window (x), so the words know the room they have. */
-  at: (view: View) => number;
   pose: (t: number, view: View) => Pose;
-}
-
-export function mouthAt(speech: Speech, t: number): Mouth {
-  let now: Mouth = "rest";
-  for (const [at, mouth] of speech) {
-    if (at > t) break;
-    now = mouth;
-  }
-  return now;
 }
 
 /** A window at least this wide, in units, always shows the whole avatar. */

@@ -1,0 +1,22 @@
+{
+  "ms": 4700,
+  "words": [
+    { "id": "gg", "says": "GG." },
+    { "id": "ez", "says": "EZ." },
+    { "id": "noobs", "says": "Noobs." },
+    { "id": "noobies", "says": "Noobies." },
+    { "id": "lag", "says": "Lag?" }
+  ],
+  "cues": {
+    "shut": 0.24,
+    "on": 0.34,
+    "jumps": [0.75, 1.02, 1.29],
+    "charge": 1.55,
+    "burst": 2.2,
+    "line": 2.45,
+    "off": 3.75,
+    "close": 3.9,
+    "dot": 4.05,
+    "open": 4.2
+  }
+}

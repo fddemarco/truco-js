@@ -2,22 +2,23 @@
   import { untrack } from "svelte";
   import { cardSrc, type Suit } from "$lib/cards";
   import { effectsVolume, hushMusic } from "$lib/audio.svelte";
-  import { i18n, t } from "$lib/i18n.svelte";
+  import Icon from "$lib/components/Icon.svelte";
+  import { t } from "$lib/i18n.svelte";
   import { paint, stage } from "./stage";
-  import { viewOf, type Scene } from "./types";
+  import { viewOf, type Scene, type Word } from "./types";
 
   // The winning screen of a fighting game: the MVP's avatar takes the whole window for a few
-  // seconds, with its own voice and sounds. A tap or a key skips it at any time. The scene says
-  // where everything is at each instant (scenes/); here is only the clock, the words and the sound.
+  // seconds, with its own moves and its sounds, and says one of its words out loud: nothing is
+  // written. A tap or a key skips it at any time. The scene says where everything is at each
+  // instant (scenes/); here are only the clock and the sound.
   let {
     scene,
-    name,
+    word,
     onDone,
     at = null,
   }: {
     scene: Scene;
-    /** The player's name. */
-    name: string;
+    word: Word;
     onDone: () => void;
     /** Only this second, still and silent: for the preview. */
     at?: number | null;
@@ -32,9 +33,8 @@
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   // Without motion it is one picture: the pose he holds as he says his line.
   const shown = $derived(still && at === null ? scene.gone - 0.12 : now);
-  const middle = $derived(50 + (100 * scene.at(view)) / view.wide);
 
-  const drawn = $derived(stage(scene.character, scene.id));
+  const drawn = $derived(stage(scene.character));
   let ready = $state(false);
 
   $effect(() => {
@@ -47,16 +47,19 @@
     if (at !== null) return;
     let frame = 0;
     let over = false;
-    const { loud, sound } = untrack(() => {
+    // Its sounds, which are always the same, and the word that it says over them.
+    const { sound, voice } = untrack(() => {
       const loud = effectsVolume();
-      return { loud, sound: loud && typeof Audio !== "undefined" ? new Audio(`/audio/victory/${scene.id}.ogg`) : null };
+      if (!loud || typeof Audio === "undefined") return { sound: null, voice: null };
+      const of = (name: string) => Object.assign(new Audio(`/audio/victory/${name}.ogg`), { volume: loud, preload: "auto" });
+      return { sound: of(scene.character), voice: of(`${scene.character}-${word.id}`) };
     }); // prettier-ignore
+    let said = false;
     let back = () => {};
     void drawn.then(async (art) => {
       if (over) return;
       if (!art) return onDone(); // no connection: straight to the results
       if (sound) {
-        sound.volume = loud;
         back = hushMusic();
         await Promise.race([
           sound.play().catch(() => {}),
@@ -70,6 +73,10 @@
         const played = sound && !sound.paused && sound.currentTime > 0 ? sound.currentTime : null;
         clock = Math.max(clock, played ?? (performance.now() - start) / 1000);
         if (clock * 1000 >= scene.ms) return onDone();
+        if (!said && clock >= scene.line) {
+          said = true;
+          void voice?.play().catch(() => {});
+        }
         frame = requestAnimationFrame(step);
       };
       step();
@@ -78,6 +85,7 @@
       over = true;
       cancelAnimationFrame(frame);
       sound?.pause();
+      voice?.pause();
       back();
     };
   });
@@ -100,8 +108,6 @@
     e.stopPropagation();
     onDone();
   }
-  const words = $derived(shown >= scene.line && shown < scene.gone);
-  const titled = $derived(shown >= scene.title && shown < scene.gone);
 </script>
 
 <svelte:window
@@ -112,14 +118,11 @@
 
 <div
   class="victory"
-  class:tall={view.tall}
-  class:still
   role="dialog"
   aria-modal="true"
-  aria-label={t("victory.label", { name })}
+  aria-label={t("victory.label")}
   data-testid="victory"
-  data-scene={scene.id}
-  style="--middle: {middle}%"
+  data-scene={scene.character}
 >
   <svg
     bind:this={svg}
@@ -127,29 +130,15 @@
     viewBox="{-view.wide / 2} {view.top} {view.wide} {900 - view.top}"
     aria-hidden="true"
   ></svg>
-  {#if titled}
-    <div class="title">
-      <p class="mvp" aria-hidden="true"><span data-text="MVP">MVP</span></p>
-      <p class="name"><span>{name}</span></p>
-    </div>
-  {/if}
-  {#if words}
-    <blockquote>
-      <p lang="es">{scene.says}</p>
-      {#if i18n.locale !== "es"}<p class="translated">{scene.translated}</p>{/if}
-    </blockquote>
-  {/if}
   {#if at === null}
-    <button type="button" class="skip" onclick={onDone}><span>{t("victory.skip")}</span></button>
+    <button type="button" class="skip" aria-label={t("victory.skip")} onclick={onDone}>
+      <span><Icon name="next" /></span>
+    </button>
   {/if}
 </div>
 
 <style>
   .victory {
-    --ink: #14181a;
-    --cream: #f3e4c6;
-    --red: #e04a24;
-    --unit: min(1vw, 1.7vh);
     position: fixed;
     inset: 0;
     z-index: 70;
@@ -161,106 +150,6 @@
     inset: 0;
     width: 100%;
     height: 100%;
-  }
-
-  /* The name goes on the free side of a wide window, and over the avatar on a tall one. */
-  .title {
-    position: absolute;
-    top: 17%;
-    right: calc(100% - var(--middle) + 24 * var(--unit));
-    left: 5%;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    pointer-events: none;
-  }
-  .mvp {
-    rotate: -5deg;
-    font-size: calc(17 * var(--unit));
-    font-weight: 900;
-    font-style: italic;
-    line-height: 0.8;
-    letter-spacing: -0.03em;
-    animation: slam 0.34s cubic-bezier(0.5, 0, 0.7, 1) both;
-  }
-  /* Its red lands a little off its line, like the sun's. */
-  .mvp span {
-    position: relative;
-    display: inline-block;
-    padding-right: 0.08em;
-    color: var(--cream);
-    -webkit-text-stroke: 0.13em var(--ink);
-    paint-order: stroke fill;
-  }
-  .mvp span::before {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    translate: 0.05em 0.06em;
-    color: var(--red);
-    -webkit-text-stroke: 0.13em var(--red);
-    content: attr(data-text);
-  }
-  .name {
-    max-width: 100%;
-    margin-top: calc(1.4 * var(--unit));
-    padding: calc(0.5 * var(--unit)) calc(2.2 * var(--unit));
-    border: calc(0.45 * var(--unit)) solid var(--ink);
-    background: var(--red);
-    color: var(--cream);
-    rotate: -5deg;
-    transform: skewX(-12deg);
-    font-size: calc(3.6 * var(--unit));
-    font-weight: 900;
-    line-height: 1.15;
-    animation: swipe 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.16s both;
-  }
-  .name span {
-    display: block;
-    overflow: hidden;
-    transform: skewX(12deg);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  blockquote {
-    position: absolute;
-    bottom: 7%;
-    left: 5%;
-    max-width: calc(var(--middle) - 5% - 25 * var(--unit));
-    margin: 0;
-    padding: calc(1.5 * var(--unit)) calc(2.4 * var(--unit));
-    border: calc(0.45 * var(--unit)) solid var(--ink);
-    border-radius: calc(1.2 * var(--unit));
-    background: var(--cream);
-    color: var(--ink);
-    font-size: calc(3.1 * var(--unit));
-    font-weight: 800;
-    line-height: 1.2;
-    text-wrap: balance;
-    pointer-events: none;
-    animation: pop 0.24s cubic-bezier(0.3, 1.5, 0.5, 1) both;
-  }
-  .translated {
-    margin-top: 0.3em;
-    font-size: 0.68em;
-    font-weight: 600;
-  }
-
-  .tall {
-    --unit: min(1.9vw, 1.1vh);
-  }
-  .tall .title {
-    top: 9%;
-    right: 4%;
-    left: 4%;
-    align-items: center;
-  }
-  .tall blockquote {
-    right: 5%;
-    bottom: 4%;
-    max-width: none;
-    text-align: center;
   }
 
   /* All of it is the button. */
@@ -276,38 +165,10 @@
   .skip span {
     border-radius: 999px;
     background: rgb(0 0 0 / 0.55);
-    padding: 0.35rem 0.9rem;
+    padding: 0.55rem;
     color: #fff;
-    font-size: 0.875rem;
-    font-weight: 600;
   }
   .skip:focus-visible span {
     outline: 3px solid #fcd34d;
-  }
-
-  @keyframes slam {
-    from {
-      transform: scale(3) rotate(-10deg);
-      opacity: 0;
-    }
-    60% {
-      transform: scale(0.92) rotate(1deg);
-      opacity: 1;
-    }
-  }
-  @keyframes swipe {
-    from {
-      transform: translateX(-120%) skewX(-12deg);
-      opacity: 0;
-    }
-  }
-  @keyframes pop {
-    from {
-      transform: scale(0.7) translateY(20%);
-      opacity: 0;
-    }
-  }
-  .still :global(*) {
-    animation: none !important;
   }
 </style>

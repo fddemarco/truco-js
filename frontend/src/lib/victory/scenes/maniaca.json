@@ -1,0 +1,20 @@
+{
+  "ms": 4800,
+  "words": [
+    { "id": "boom", "says": "Boom!" },
+    { "id": "sorry", "says": "Sorry!" },
+    { "id": "wabam", "says": "WaBAM!" },
+    { "id": "again", "says": "Again!" }
+  ],
+  "cues": {
+    "shut": 0.3,
+    "on": 0.36,
+    "jump": 0.42,
+    "tosses": [0.95, 1.38, 1.81],
+    "hold": 2.24,
+    "line": 2.5,
+    "throw": 3.6,
+    "close": 4.06,
+    "open": 4.3
+  }
+}
