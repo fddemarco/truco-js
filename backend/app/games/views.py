@@ -34,7 +34,7 @@ from app.games.schemas import (
     StatView,
     StepView,
 )
-from app.games.stats import DealtHand, PlayerSummary, facts, summaries
+from app.games.stats import DealtHand, PlayerSummary, facts, furthest_behind, summaries
 from app.truco.cards import Card, Suit
 from app.truco.config import RuleMode
 from app.truco.flor import FlorState
@@ -223,7 +223,7 @@ def dealt_hand(hand: DealtHand) -> DealtHandView:
     )
 
 
-def player_summary(p: PlayerSummary) -> PlayerSummaryView:
+def player_summary(p: PlayerSummary, behind: tuple[int, int]) -> PlayerSummaryView:
     return PlayerSummaryView(
         seat=p.seat,
         strength=p.strength,
@@ -237,6 +237,12 @@ def player_summary(p: PlayerSummary) -> PlayerSummaryView:
         quieros=p.quieros,
         no_quieros=p.no_quieros,
         mazos=p.mazos,
+        good_bluffs=p.good_bluffs,
+        senas=p.senas,
+        sena_turns=p.sena_turns,
+        sena_manos=p.sena_manos,
+        behind=behind[team_of(p.seat)],
+        feats=list(p.feats),
     )
 
 
@@ -287,7 +293,8 @@ def build_view(game: "GameSession", me: int | None, look: int | None, now: int) 
             )
             for f in facts(game.stats_log)
         ]
-        view.player_stats = [player_summary(p) for p in summaries(game.stats_log)]
+        behind = furthest_behind(mano.points for mano in m.history)
+        view.player_stats = [player_summary(p, behind) for p in summaries(game.stats_log)]
     if me is None:
         # A spectator watches the game as played, with no card information: señas tell
         # partners about their cards (14.4), so a spectator sees none.

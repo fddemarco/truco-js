@@ -90,6 +90,7 @@ UI ──/api (vite proxy | Vercel rewrite)──▶ FastAPI ──▶ SQLite da
 - Work out generala's averages again (after changing what a box is worth; `--check` compares only): `cd backend && uv run python ../tools/generala/averages.py`
 - Rank poker's starting hands again (after changing what a hand is worth): `cd backend && uv run python ../tools/poker/preflop.py`
 - Redraw the English deck: `uv run tools/art/english_deck.py`, then import it (`docs/art-prompts.md` §2.7)
+- Make the file of achievements for Play Console, or bring their ids back (`docs/android.md`): `cd frontend && pnpm play-achievements zip` / `ids <file.xml>`
 - Import approved art: `cd frontend && pnpm import-art [--partial] [--only hub]`
 - Migrate the database / new migration: `make migrate` (`DATABASE_URL=... make migrate`) / `make migration m="add bot elo"`
 - Run the backend tests against Postgres: `cd backend && TEST_DATABASE_URL=postgresql://... uv run pytest` (drops its tables)

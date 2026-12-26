@@ -4,6 +4,15 @@ apply plugin: 'com.android.application'
 // in the repository. Without a key, only the debug build can be installed.
 def uploadKey = System.getenv('ANDROID_KEYSTORE_FILE')
 
+// Google Play Games (docs/android.md): its number for the game, once it has the achievements and
+// they are published for the app. Empty, the app never starts it, so nobody is asked to sign in.
+// The developers' build has none: to Google it is another app.
+def web = new groovy.json.JsonSlurper()
+def playGames = web.parse(file('../../src/lib/achievements/play.json'))
+def published = web.parse(file('../../src/lib/published.json'))
+def playGamesId = published.features.achievements.app && !System.getenv('ANDROID_DEVELOPER')
+    ? playGames.projectId : ''
+
 android {
     namespace = "app.ignitro"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -13,6 +22,7 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode((System.getenv("ANDROID_VERSION_CODE") ?: "1").toInteger())
         versionName(System.getenv("ANDROID_VERSION_NAME") ?: "0.1.0")
+        resValue 'string', 'game_services_project_id', playGamesId
         // The developers' build (src/lib/flags.ts) is another app: both fit on one phone.
         if (System.getenv('ANDROID_DEVELOPER')) {
             applicationIdSuffix '.dev'
@@ -56,6 +66,7 @@ dependencies {
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation "com.google.android.gms:play-services-games-v2:$playServicesGamesVersion"
     implementation project(':capacitor-android')
     implementation project(':capacitor-cordova-android-plugins')
 }

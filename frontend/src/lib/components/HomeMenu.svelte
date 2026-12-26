@@ -1,6 +1,7 @@
 <script lang="ts">
   import "@fontsource/ranchers/latin-400.css";
   import { cardSrc } from "$lib/cards";
+  import { flags } from "$lib/flags";
   import { GAMES } from "$lib/games";
   import Matchbook from "$lib/hub/Matchbook.svelte";
   import PlaySign from "$lib/hub/PlaySign.svelte";
@@ -14,6 +15,7 @@
   // and says the game's name. Beside it, the two ways to play
   // (PlayButtons), and two cards for what is one level down: the four, the worst of the deck,
   // to start learning, and the ancho de espadas, which ends any argument, for the reglamento.
+  // The achievements' is a king.
 
   const game = GAMES.find((g) => g.id === "truco")!;
   const CARDS = [
@@ -29,7 +31,14 @@
       title: "home.rules",
       hint: "home.rulesHint",
     },
+    {
+      href: "/truco/achievements",
+      src: cardSrc(12, "oro"),
+      title: "achievements.title",
+      hint: "achievements.homeHint",
+    },
   ] as const;
+  const cards = CARDS.filter((c) => flags.achievements || c.title !== "achievements.title");
 </script>
 
 <div class="home relative mx-auto max-w-5xl">
@@ -43,8 +52,8 @@
       <p class="mt-1 font-bold">{playersText(game.players)}</p>
     </div>
     <div class="play"><PlayButtons game={TRUCO} choice={PlaySign} /></div>
-    <nav class="more" aria-label={t("nav.menu")}>
-      {#each CARDS as card (card.href)}
+    <nav class="more" style:--cards={cards.length} aria-label={t("nav.menu")}>
+      {#each cards as card (card.href)}
         <a href={card.href} class="card-link">
           <img src={card.src} alt="" />
           <span class="min-w-0">
@@ -129,7 +138,7 @@
       align-self: start;
     }
     .more {
-      grid-template-columns: 1fr 1fr auto;
+      grid-template-columns: repeat(var(--cards), 1fr) auto;
       gap: clamp(1.25rem, 3.5vw, 2.5rem);
       align-items: center;
       margin-top: 1rem;
