@@ -368,7 +368,7 @@ the bottom right on a computer and along the bottom on a phone:
   game scores its moves and keeps it rare: about one play in ten at most. The player can
   switch the words off in the settings.
 - When a game ends its MVP's scene takes the whole window before the results
-  (`lib/victory/`): about five seconds that a tap or a key skips, once, and with a switch in
+  (`lib/victory/`): about two seconds that a tap or a key skips, once, and with a switch in
   the settings. During the game nothing else may cover the table like that.
 - Respect `prefers-reduced-motion`: animations shorten or stop, and nothing is lost.
 

@@ -5,7 +5,7 @@ import type { TableView } from "$lib/table/types";
 import { finaleOf } from "./mvp";
 import { back, reach, soft, track } from "./rig";
 import { SCENES } from "./scenes";
-import { viewOf } from "./types";
+import { MS, poseOf, viewOf } from "./types";
 import Victory from "./Victory.svelte";
 
 describe("track", () => {
@@ -42,15 +42,19 @@ it("every avatar has its scene", () => {
 describe.each(SCENES)("$character", (scene) => {
   it.each([[1920, 1080], [412, 915], [1024, 768], [2560, 1080]])("has every part in a real place at %i×%i", (w, h) => {
     const view = viewOf(w, h);
-    for (let t = 0; t <= scene.ms / 1000; t += 0.05) {
-      for (const { x = 0, y = 0, turn = 0, scale = 1 } of Object.values(scene.pose(t, view))) {
+    for (let t = 0; t <= MS / 1000; t += 0.05) {
+      for (const { x = 0, y = 0, turn = 0, scale = 1 } of Object.values(poseOf(scene, t, view))) {
         expect([x, y, turn, scale].flat().every(Number.isFinite)).toBe(true);
       }
     }
   }); // prettier-ignore
-  it("holds its pose long enough to say its word", () => {
-    expect(scene.gone - scene.line).toBeGreaterThan(1);
-    expect(scene.gone).toBeLessThan(scene.ms / 1000);
+  it("holds one pose and one expression from beginning to end", () => {
+    const view = viewOf(1280, 720);
+    const own = (t: number) =>
+      Object.entries(poseOf(scene, t, view)).filter(([part]) =>
+        /^(hand|sleeve|forearm|eyes|mouth|brow|head|face)/.test(part),
+      );
+    expect(own(1.5)).toEqual(own(0));
   });
 });
 

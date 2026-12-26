@@ -1,16 +1,15 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import { cardSrc, type Suit } from "$lib/cards";
   import { effectsVolume, hushMusic } from "$lib/audio.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import { t } from "$lib/i18n.svelte";
+  import { track } from "./rig";
   import { paint, stage } from "./stage";
-  import { viewOf, type Scene, type Word } from "./types";
+  import { LINE, MS, poseOf, viewOf, type Scene, type Word } from "./types";
 
-  // The winning screen of a fighting game: the MVP's avatar takes the whole window for a few
-  // seconds, with its own moves and its sounds, and says one of its words out loud: nothing is
-  // written. A tap or a key skips it at any time. The scene says where everything is at each
-  // instant (scenes/); here are only the clock and the sound.
+  // The winning screen of a fighting game: the MVP's avatar takes the whole window for two
+  // seconds, holds a pose and says one of its words out loud: nothing is written. A tap or a key skips it at any time. The scenes say what is seen (scenes/);
+  // here are the clock, the cut in and out, and the sound.
   let {
     scene,
     word,
@@ -31,15 +30,21 @@
   const now = $derived(at ?? clock);
   const view = $derived(viewOf(width, height));
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // Without motion it is one picture: the pose he holds as he says his line.
-  const shown = $derived(still && at === null ? scene.gone - 0.12 : now);
+  // Without motion it is one picture.
+  const shown = $derived(still && at === null ? 1 : now);
+  // A slanted edge that goes by uncovers the scene, and another takes it away.
+  const cut = $derived.by(() => {
+    const [from, to] = [track(shown, [[MS / 1000 - 0.16, 0], [MS / 1000, 1]]), track(shown, [[0, 0], [0.16, 1]])]; // prettier-ignore
+    const [a, b] = [from * 130, to * 130];
+    return `polygon(${a}% 0, ${b}% 0, ${b - 30}% 100%, ${a - 30}% 100%)`;
+  });
 
   const drawn = $derived(stage(scene.character));
   let ready = $state(false);
 
   $effect(() => {
     if (!svg || !ready) return;
-    paint(svg, scene.pose(shown, view));
+    paint(svg, poseOf(scene, shown, view));
   });
 
   // The clock starts when the drawings are here and the sound can play (or won't).
@@ -72,8 +77,8 @@
         // The sound leads while it plays: they stay together however slow the drawing is.
         const played = sound && !sound.paused && sound.currentTime > 0 ? sound.currentTime : null;
         clock = Math.max(clock, played ?? (performance.now() - start) / 1000);
-        if (clock * 1000 >= scene.ms) return onDone();
-        if (!said && clock >= scene.line) {
+        if (clock * 1000 >= MS) return onDone();
+        if (!said && clock >= LINE) {
           said = true;
           void voice?.play().catch(() => {});
         }
@@ -94,10 +99,6 @@
     void drawn.then((art) => {
       if (!art) return;
       node.innerHTML = art;
-      for (const card of node.querySelectorAll<SVGImageElement>("[data-card]")) {
-        const [number, suit] = card.dataset.card!.split("-");
-        card.setAttribute("href", cardSrc(Number(number), suit as Suit));
-      }
       ready = true;
     });
   }
@@ -126,6 +127,7 @@
 >
   <svg
     bind:this={svg}
+    style:clip-path={cut}
     use:fill
     viewBox="{-view.wide / 2} {view.top} {view.wide} {900 - view.top}"
     aria-hidden="true"

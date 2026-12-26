@@ -1,5 +1,5 @@
 """What the victory scenes are drawn with: parts that move, flat inks with a black line, and what
-several scenes share (the waves, the cover with a hole, the stars)."""
+several scenes share."""
 
 # ruff: noqa: E501
 
@@ -8,8 +8,6 @@ import math
 from cast.kit import C, brush, curve, ellipse, n
 
 INK, CREAM = "#14181a", "#f3e4c6"
-# The hole of a cover, round: 100 units from its middle.
-ROUND = "M100 0A100 100 0 1 0 -100 0A100 100 0 1 0 100 0Z"
 SPAN = 1800  # half as wide as any window, and some more
 
 
@@ -72,24 +70,8 @@ def star(points: int, big: float, small: float, turn: float = 0) -> list[tuple[f
     return out
 
 
-def cover(colour: str, hole: str, ink: str = INK) -> str:
-    """A colour over everything with a hole (about 100 units to each side) that grows and shrinks:
-    it closes on the table, and opens on the scene and on the results. At nothing, it is shut."""
-    far = 90_000
-    return part(
-        "cover",
-        f'<path fill="{colour}" stroke="{ink}" stroke-width="7" vector-effect="non-scaling-stroke" fill-rule="evenodd" d="M{-far} {-far}H{far}V{far}H{-far}Z{hole}"/>',
-        hidden=True,
-    )
-
-
-def shut(colour: str) -> str:
-    """What the cover is when its hole is shut."""
-    return part("shut", sky(colour), hidden=True)
-
-
-def layers(back: list[str], front: list[str], over: list[str]) -> dict[str, str]:
-    return {"back": "\n".join(back), "front": "\n".join(front), "over": "\n".join(over)}
+def layers(back: list[str], front: list[str]) -> dict[str, str]:
+    return {"back": "\n".join(back), "front": "\n".join(front)}
 
 
 def clouds(colour: str, *strokes: tuple[float, float, float, float]) -> str:

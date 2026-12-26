@@ -1,9 +1,8 @@
-"""Tiburón: his puppet, whose portrait is a drawing of parts already, and "Fauces": a shark's jaws,
-the sea and a red sun."""
+"""Tiburón: his puppet, whose portrait is a drawing of parts already, and the
+sea before a red sun."""
 
 # ruff: noqa: E501
 
-import math
 import re
 import xml.etree.ElementTree as ET
 
@@ -11,7 +10,7 @@ import tiburon as T
 from cast.kit import C, brush, curve, ellipse, n, shape
 
 from victories import kit
-from victories.kit import CREAM, INK, SPAN, layers, part, shut, sky
+from victories.kit import CREAM, INK, SPAN, layers, part, sky
 
 
 def outlined(d: str, fill: str, width: float, colour: str = T.INK) -> str:
@@ -83,31 +82,6 @@ def hand(kind: str) -> str:
     return "\n".join([outlined(curve(mitten), T.SKIN, line), stroke("M-12 -74V-52M4 -75V-53", 3.6)])
 
 
-def tiburon_card(name: str, x: float, y: float, turn: float) -> str:
-    return part(
-        name,
-        f'<g transform="translate({n(x)} {n(y)}) rotate({turn})">'
-        f'<rect width="62" height="86" rx="3.5" fill="{T.CARD_EDGE}" stroke="{T.INK}" stroke-width="4.2"/>'
-        f'<rect x="5" y="5.5" width="52" height="75" rx="1.5" fill="{T.CARD}"/>'
-        f'<rect x="11" y="12" width="40" height="62" fill="none" stroke="{T.CARD_LINE}"/></g>',
-    )
-
-
-def lidded(side: str) -> str:
-    """The eye shut, for a blink."""
-    line = (
-        [(132, 270), (150, 283), (178, 291), (208, 291), (238, 280)]
-        if side == "left"
-        else [(290, 272), (314, 283), (344, 282), (372, 270), (392, 254)]
-    )
-    lash = (
-        [line[1], (line[1][0] - 9, line[1][1] + 8)]
-        if side == "left"
-        else [line[3], (line[3][0] + 10, line[3][1] + 6)]
-    )
-    return T.ink((line, [2.4, 6, 7.4, 6.4, 2.4]), (lash, [4, 0.6]))
-
-
 def named(markup: str) -> str:
     """The avatar's drawing with ids of its own, away from any other's in the page."""
     for name in ("hair-shape", "strand-shape", "face-shape"):
@@ -127,16 +101,8 @@ def puppet() -> str:
     ) + shape(
         [(295, 468, C), (311.5, 482.5, C), (310.5, 487, C), (296, 477, C), (286, 489, C)], T.SHADE
     )
-    # Where his cards are, from the hand that holds them (the image's right one, at 311, 593).
-    fan = part(
-        "fan",
-        tiburon_card("card-1", 177 - 311, 516.5 - 593, -12),
-        tiburon_card("card-2", 225.3 - 311, 504 - 593, -2),
-        tiburon_card("card-3", 278.5 - 311, 501 - 593, 13),
-    )
     eyes = [
         part("eyes-open", part("eye-left", T.REST["eye-left"]), part("eye-right", T.REST["eye-right"])),
-        part("eyes-blink", lidded("left"), lidded("right"), hidden=True),
         part("eyes-wink", T.SENAS["02"]["eye-left"], T.REST["eye-right"], hidden=True),
     ]  # fmt: skip
     mouths = [
@@ -184,19 +150,17 @@ def puppet() -> str:
         body["collar"],
         head,
         arms["right"][0],
-        fan,
         arms["right"][1],
         *arms["left"],
     ]
     return named("\n".join(parts))
 
 
-# --- Fauces: a shark's jaws, the sea and a red sun ------------------------------------------------
+# --- The sea and a red sun -----------------------------------------------------------------------
 
 NIGHT, NIGHT_LIGHT = "#123a42", "#1c515a"
 SUN = "#e04a24"
 SEA_FAR, SEA, SEA_NEAR = "#2f8790", "#1f6f78", "#164f57"
-SHARK, SHARK_DARK, GUM, GUM_DARK = "#4d6470", "#33454f", "#b3261a", "#7c1712"
 
 WAVE = 180  # the length of a wave: moving the sea by it changes nothing
 
@@ -234,147 +198,6 @@ def sea(name: str, y: float, high: float, colour: str, crest: str, deep: float =
     )  # fmt: skip
 
 
-def fin(name: str, size: float) -> str:
-    """It swims to the right; its base is at y 0."""
-    d = curve(
-        [(-78, 30, C), (-52, -10), (-14, -66), (44, -112, C), (32, -62), (40, -18), (62, 30, C)]
-    )
-    shade = curve(
-        [(44, -112, C), (32, -62), (40, -18), (62, 30, C), (24, 30, C), (14, -20), (22, -66)]
-    )
-    wake = (
-        brush([(70, 10), (104, 2), (128, 12), (150, 6)], [1, 8, 6, 1])
-        + brush([(-84, 10), (-128, 0), (-176, 12), (-232, 4)], [1, 9, 6, 1])
-        + brush([(-100, 26), (-150, 20), (-196, 28)], [1, 6, 1])
-    )
-    return part(
-        name,
-        f'<g transform="scale({size})">',
-        outlined(d, SHARK, 8, INK),
-        f'<path fill="{SHARK_DARK}" d="{shade}"/>',
-        stroke("M2 -46C-14 -32 -24 -18 -32 -2M12 -34C2 -24 -6 -12 -12 0", 5, INK),
-        stroke(d, 8, INK),
-        f'<path fill="{CREAM}" stroke="{INK}" stroke-width="3" d="{wake}"/>',
-        "</g>",
-        hidden=True,
-    )
-
-
-def jaw(name: str, sign: int) -> str:
-    """Half of a shark's mouth as wide as the window. y 0 is where the two rows of teeth meet, and
-    `sign` 1 is the upper one, whose teeth point down."""
-
-    def bow(x: float) -> float:  # the mouth is round: its corners close first
-        return 90 * (x / 900) ** 2
-
-    def y(x: float, off: float) -> float:
-        return sign * (bow(x) * 0.6 - off)
-
-    xs = list(range(-SPAN, SPAN + 1, 120))
-    skin_edge = " ".join(f"L{x} {n(y(x, 236))}" for x in xs)
-    gum = [(x, y(x, 118 + (14 if i % 2 else 0))) for i, x in enumerate(xs)]
-    gum_line = " ".join(f"L{x} {n(v)}" for x, v in gum)
-    far = -sign * 2600
-    back, teeth, shade = "", "", ""
-    step = 132
-    shift = 0 if sign > 0 else step / 2
-    for i in range(-14, 15):
-        cx = i * step + shift
-        big = 1 + 0.16 * math.sin(i * 2.4)
-        # a smaller row behind
-        bx = cx + step / 2
-        back += curve(
-            [
-                (bx - 44, y(bx, 150), C),
-                (bx - 16, y(bx, 90)),
-                (bx + 6, y(bx, 40), C),
-                (bx + 24, y(bx, 92)),
-                (bx + 44, y(bx, 150), C),
-            ]
-        )
-        tip = -46 * big
-        lean = 8 if cx < 0 else -8
-        teeth += curve(
-            [
-                (cx - 64, y(cx, 158), C),
-                (cx - 34, y(cx, 70)),
-                (cx + lean, y(cx, tip), C),
-                (cx + 34, y(cx, 70)),
-                (cx + 64, y(cx, 158), C),
-            ]
-        )
-        shade += curve(
-            [
-                (cx + lean, y(cx, tip), C),
-                (cx + 34, y(cx, 70)),
-                (cx + 64, y(cx, 158), C),
-                (cx + 34, y(cx, 158), C),
-                (cx + 18, y(cx, 76)),
-            ]
-        )
-    return part(
-        name,
-        f'<path fill="{GUM_DARK}" d="M{-SPAN} {far}{skin_edge.replace("L", "L", 1)}L{SPAN} {far}Z"/>',
-        outlined(back, "#d8c6a4", 7, INK),
-        f'<path fill="{GUM}" stroke="{INK}" stroke-width="8" stroke-linejoin="round" d="M{-SPAN} {far} {gum_line} L{SPAN} {far}Z"/>',
-        outlined(teeth, CREAM, 8, INK),
-        f'<path fill="#d8c6a4" d="{shade}"/>',
-        stroke(teeth, 8, INK),
-        f'<path fill="{SHARK}" stroke="{INK}" stroke-width="10" stroke-linejoin="round" d="M{-SPAN} {far} {skin_edge} L{SPAN} {far}Z"/>',
-        f'<path fill="{SHARK_DARK}" d="M{-SPAN} {far} {" ".join(f"L{x} {n(y(x, 330))}" for x in xs)} L{SPAN} {far}Z"/>',
-        hidden=True,
-    )  # fmt: skip
-
-
-def splash() -> str:
-    """The drops he throws up as he comes out."""
-    drops = []
-    for i in range(16):
-        r = 9 + (i * 7) % 13
-        d = curve(
-            [
-                (0, -r * 1.9, C),
-                (r * 0.7, -r * 0.3),
-                (r * 0.8, r * 0.6),
-                (0, r * 1.1),
-                (-r * 0.8, r * 0.6),
-                (-r * 0.7, -r * 0.3),
-            ]
-        )
-        drops.append(
-            part(f"drop-{i}", outlined(d, CREAM if i % 3 == 0 else SEA_FAR, 5, INK), hidden=True)
-        )
-    return "\n".join(drops)
-
-
-def glint() -> str:
-    a, b = 46, 13
-    d = (
-        "M"
-        + " ".join(
-            f"{'L' if i else ''}{n((a if i % 2 == 0 else b) * math.sin(i * math.pi / 4))} {n(-(a if i % 2 == 0 else b) * math.cos(i * math.pi / 4))}"
-            for i in range(8)
-        )
-        + "Z"
-    )
-    return part("glint", outlined(d, "#f2b233", 5, INK), hidden=True)
-
-
-def flying(i: int, card: str) -> str:
-    """A card thrown at whoever looks: its back, then its face."""
-    w, h = 124, 190
-    box = f'x="{-w / 2}" y="{-h / 2}" width="{w}" height="{h}" rx="9"'
-    return part(
-        f"fly-{i}",
-        part(f"fly-{i}-back", f'<rect {box} fill="{T.CARD_EDGE}" stroke="{INK}" stroke-width="6"/>'
-             f'<rect x="{-w / 2 + 10}" y="{-h / 2 + 10}" width="{w - 20}" height="{h - 20}" rx="4" fill="{T.CARD}"/>'
-             f'<rect x="{-w / 2 + 20}" y="{-h / 2 + 20}" width="{w - 40}" height="{h - 40}" fill="none" stroke="{T.CARD_LINE}" stroke-width="3"/>'),
-        part(f"fly-{i}-face", f'<image x="{-w / 2}" y="{-h / 2}" width="{w}" height="{h}" preserveAspectRatio="none" data-card="{card}"/>'
-             f'<rect {box} fill="none" stroke="{INK}" stroke-width="5"/>', hidden=True),
-        hidden=True,
-    )  # fmt: skip
-
-
 def scenery() -> dict[str, str]:
     clouds = "".join(
         brush([(x, y), (x + w * 0.3, y - 5), (x + w * 0.7, y + 4), (x + w, y)], [2, t, t * 0.8, 2])
@@ -387,20 +210,6 @@ def scenery() -> dict[str, str]:
         # The red lands a little off its line, as in cheap old printing.
         part("sun", ellipse(0, 0, 372, 372, SUN), f'<circle cx="7" cy="5" r="372" fill="none" stroke="{CREAM}" stroke-width="7"/>'),
         sea("sea-far", 610, 26, SEA_FAR, CREAM),
-        fin("fin-far", 0.95),
         sea("sea-mid", 676, 32, SEA, CREAM),
     ]  # fmt: skip
-    front = [
-        fin("fin-near", 1.5),
-        splash(),
-        sea("sea-near", 806, 38, SEA_NEAR, CREAM),
-        glint(),
-        *(flying(i, card) for i, card in enumerate(["1-espada", "1-basto", "7-espada"])),
-    ]
-    over = [
-        sea("curtain", 0, 60, SEA, CREAM, 4200),
-        shut("#0d0a0a"),
-        jaw("jaw-low", -1),
-        jaw("jaw-top", 1),
-    ]  # fmt: skip
-    return layers(back, front, over)
+    return layers(back, [sea("sea-near", 806, 38, SEA_NEAR, CREAM)])

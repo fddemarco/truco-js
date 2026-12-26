@@ -1,20 +1,20 @@
 {
-  "ms": 4900,
   "words": [
-    { "id": "lucky", "says": "Lucky!" },
-    { "id": "destiny", "says": "Destiny." },
-    { "id": "knock-on-wood", "says": "Knock on wood!" },
-    { "id": "it-was-written", "says": "It was written." }
-  ],
-  "cues": {
-    "shut": 0.32,
-    "on": 0.4,
-    "flip": 1.0,
-    "catch": 2.0,
-    "peek": 2.25,
-    "line": 2.55,
-    "cat": 2.7,
-    "close": 4.2,
-    "open": 4.34
-  }
+    {
+      "id": "lucky",
+      "says": "Lucky!"
+    },
+    {
+      "id": "destiny",
+      "says": "Destiny."
+    },
+    {
+      "id": "knock-on-wood",
+      "says": "Knock on wood!"
+    },
+    {
+      "id": "it-was-written",
+      "says": "It was written."
+    }
+  ]
 }

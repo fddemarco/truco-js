@@ -1,20 +1,20 @@
 {
-  "ms": 4900,
   "words": [
-    { "id": "exterminated", "says": "Exterminated." },
-    { "id": "mission-accomplished", "says": "Mission accomplished." },
-    { "id": "gotcha", "says": "Gotcha." },
-    { "id": "bounty-collected", "says": "Bounty collected." }
-  ],
-  "cues": {
-    "shut": 0.32,
-    "on": 0.4,
-    "shots": [1.02, 1.36, 1.7],
-    "spin": 1.92,
-    "blow": 2.4,
-    "line": 2.75,
-    "last": 4.0,
-    "close": 4.18,
-    "open": 4.3
-  }
+    {
+      "id": "exterminated",
+      "says": "Exterminated."
+    },
+    {
+      "id": "mission-accomplished",
+      "says": "Mission accomplished."
+    },
+    {
+      "id": "gotcha",
+      "says": "Gotcha."
+    },
+    {
+      "id": "bounty-collected",
+      "says": "Bounty collected."
+    }
+  ]
 }

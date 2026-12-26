@@ -3,7 +3,7 @@
   import { t } from "$lib/i18n.svelte";
   import { CHARACTERS, CHARACTER_NAMES } from "$lib/avatar/avatar";
   import { sceneOf } from "$lib/victory/scenes";
-  import type { Scene, Word } from "$lib/victory/types";
+  import { MS, type Scene, type Word } from "$lib/victory/types";
   import Victory from "$lib/victory/Victory.svelte";
 
   // The MVP's victory scenes, to see them without winning a game: whole, with each of the words,
@@ -24,7 +24,7 @@
           >{word.says}</button
         >
       {/each}
-      <button class="btn" onclick={() => (still = { scene, at: scene.gone - 0.2 })}
+      <button class="btn" onclick={() => (still = { scene, at: 1 })}
         >{t("lab.victorias.still")}</button
       >
     </li>
@@ -42,7 +42,7 @@
       class="flex-1"
       type="range"
       min="0"
-      max={still.scene.ms / 1000}
+      max={MS / 1000}
       step="0.01"
       aria-label={t("lab.victorias.still")}
       bind:value={still.at}

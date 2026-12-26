@@ -6,12 +6,12 @@
 
     uv run tools/victory/sounds.py <model folder> [character...] [--only tune|voice]
 
-Needs ffmpeg, and the voices of Kokoro 82M (v1.0, many languages, Apache-2.0) unpacked in a folder:
-https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_0.tar.bz2
+Needs ffmpeg, and the voices of Supertonic 3 (OpenRAIL-M) unpacked in a folder:
+https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2
 
-Each avatar has `<character>.ogg`, its own short tune and the noises of what is seen (`tunes.py`),
-at the times of its scene's `cues` (frontend/src/lib/victory/scenes/<character>.json), and one
-`<character>-<word>.ogg` for each of its words (`voices.py`), which the scene plays at `line`.
+Each avatar has `<character>.ogg`, a couple of seconds of its own music and noise (`tunes.py`), and
+one `<character>-<word>.ogg` for each of its words (frontend/src/lib/victory/scenes/<character>.json
+and `voices.py`), which the scene plays at its `line` (beat.json, for all of them).
 Everything but the voices is made here, from sums and noise (`instruments.py`).
 """
 
@@ -21,12 +21,12 @@ import subprocess
 from pathlib import Path
 
 import numpy as np
-from instruments import RATE, Mix, loud, room
+from instruments import RATE, Mix
 from tunes import RECORDERS
 from voices import say, talker
 
 ROOT = Path(__file__).resolve().parents[2] / "frontend"
-SCENES = ROOT / "src" / "lib" / "victory" / "scenes"
+VICTORY = ROOT / "src" / "lib" / "victory"
 OUT = ROOT / "static" / "audio" / "victory"
 
 
@@ -41,17 +41,14 @@ def save(track: np.ndarray, out: Path, quality: int) -> None:
     )  # fmt: skip
 
 
-def record(character: str, about: dict) -> np.ndarray:
-    length = about["ms"] / 1000
-    tune, foley = Mix(length), Mix(length)
-    RECORDERS[character](tune, foley, about["cues"], np.random.default_rng(7))
-    # The tune steps back for the word, and doesn't quite come back.
-    line = about["cues"]["line"]
-    t = np.arange(tune.track.shape[1]) / RATE
-    aside = np.interp(t, [line - 0.12, line, line + 1.0, line + 1.3], [1, 0.42, 0.42, 0.8])
-    track = np.tanh(1.1 * (tune.track * aside + foley.track))
-    track *= np.minimum(1, (track.shape[1] - np.arange(track.shape[1])) / (0.12 * RATE))
-    return track * 0.72 / max(0.72, float(np.abs(track).max()))
+def record(character: str, beat: dict) -> np.ndarray:
+    length, line = beat["ms"] / 1000, beat["line"]
+    mix = Mix(length)
+    RECORDERS[character](mix, np.random.default_rng(7))
+    # It hits, steps back for the word, and goes with the picture.
+    t = np.arange(mix.track.shape[1]) / RATE
+    track = 0.62 * mix.track / np.abs(mix.track).max()
+    return track * np.interp(t, [line - 0.06, line + 0.04, length - 0.3, length], [1, 0.3, 0.3, 0])
 
 
 def main() -> None:
@@ -63,22 +60,14 @@ def main() -> None:
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     tts = None if args.only == "tune" else talker(args.model)
+    beat = json.loads((VICTORY / "beat.json").read_text())
     for character in args.characters:
-        about = json.loads((SCENES / f"{character}.json").read_text())
         if args.only != "voice":
-            save(record(character, about), args.out / f"{character}.ogg", 3)
+            save(record(character, beat), args.out / f"{character}.ogg", 4)
         if tts is None:
             continue
-        for word in about["words"]:
-            voice = say(tts, character, word)
-            # All as loud as each other, whatever the model made of them.
-            voice = np.tanh(voice * 0.32 / np.sqrt((voice**2).mean()))
-            voice = np.concatenate([voice, np.zeros(int(0.35 * RATE))])
-            echo = room(voice, 0.45, np.random.default_rng(7))[: len(voice)]
-            size = len(voice)
-            fade = np.minimum(1, (size - np.arange(size)) / (0.1 * RATE))
-            save(0.95 * loud(voice + 0.12 * echo) * fade,
-                 args.out / f"{character}-{word['id']}.ogg", 3)  # fmt: skip
+        for word in json.loads((VICTORY / "scenes" / f"{character}.json").read_text())["words"]:
+            save(say(tts, character, word), args.out / f"{character}-{word['id']}.ogg", 5)
         print(
             character, sum(f.stat().st_size for f in args.out.glob(f"{character}*")) // 1024, "kB"
         )

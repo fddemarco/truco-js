@@ -46,7 +46,6 @@ ROCA = Puppet(
         stroke("M271 500V560", 3, R), disc(271, 520, 4, "#e0dad6", 2.6, R), disc(271, 556, 4, "#e0dad6", 2.6, R),
         outlined("M206 440L258 640V820H272V640L222 440Z", "#80604f", LINE - 2, R), outlined("M336 440L284 640V820H272V640L320 440Z", "#80604f", LINE - 2, R),
         disc(271, 664, 6, "#2e1e17", 3, R), stroke("M172 640H226M318 640H372", 5, R)),
-    moving=("moustache",),
 )  # fmt: skip
 
 N = "#280e25"

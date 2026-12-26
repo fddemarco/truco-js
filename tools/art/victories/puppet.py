@@ -52,7 +52,6 @@ class Puppet:
     rim: str = ""  # over the cut of the head, in the portrait's units
     smile: float = 1  # how big its new mouths are
     props: dict[str, str] = field(default_factory=dict)  # in a hand, by side
-    moving: tuple[str, ...] = ()  # parts of the face that a scene moves on their own
     neck: str = ""
 
 
@@ -287,12 +286,7 @@ def draw(p: Puppet) -> str:
         return f'<g transform="translate({n(mx)} {n(my)})">{drawing}</g>'
 
     known = {"eye-left", "eye-right", "brow-left", "brow-right", "mouth", "wrinkles"}
-    before = [
-        v
-        for name, v in rest.items()
-        if name not in known and name != "blush" and name not in p.moving and v
-    ]
-    after = [part(name, rest[name]) for name in p.moving]
+    before = [v for name, v in rest.items() if name not in known and name != "blush" and v]
     size = p.smile / k
     brows = [part("brow-left", rest["brow-left"]), part("brow-right", rest["brow-right"])]
     free = "brow-left" in avatar.over  # over the hat, or under the hair
@@ -303,24 +297,13 @@ def draw(p: Puppet) -> str:
         faced("eyes-open", rest["eye-left"], rest["eye-right"]),
         faced("eyes-wide", *both("01"), hidden=True),
         faced("eyes-shut", senas["02"]["eye-left"], other(senas["02"]["eye-left"]), hidden=True),
-        # The same line the other way round is an eye that only closes.
-        faced(
-            "eyes-blink",
-            lowered(senas["02"]["eye-left"]),
-            other(lowered(senas["02"]["eye-left"])),
-            hidden=True,
-        ),
         faced("eyes-wink", *both("02"), hidden=True),
-        faced("eyes-narrow", *both("12"), hidden=True),
         rest.get("nose", ""),
         *([] if free else brows),
         faced("mouth-rest", rest["mouth"]),
         faced("mouth-grin", senas["04"]["mouth"], hidden=True),
-        faced("mouth-open", senas["07"]["mouth"], hidden=True),
-        faced("mouth-bite", senas["05"]["mouth"], hidden=True),
         faced("mouth-laugh", new_mouth(laugh(look, size)), hidden=True),
         faced("mouth-gape", new_mouth(gape(look, size)), hidden=True),
-        *after,
     ]
     head = part(
         "head",

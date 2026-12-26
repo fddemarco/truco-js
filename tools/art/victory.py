@@ -5,11 +5,11 @@
 
     uv run tools/art/victory.py [character...]
 
-Each file is a scene made of parts (`data-part`) that the browser moves, in four layers: what is
-behind (`data-layer="back"`), the avatar (`"character"`), what is before it (`"front"`) and what
-covers the whole window (`"over"`). The avatar is a puppet: the head and the clothes are those of
-its portrait and the arms are loose, so they can take any pose. The scene's units: x from its
-middle, y from 0 at the top to 900 at the bottom.
+Each file is a scene made of parts (`data-part`) that the browser poses, in three layers: what is
+behind (`data-layer="back"`), the avatar (`"character"`) and what is before it (`"front"`). The
+avatar is a puppet: the head and the clothes are those of its portrait and the arms are loose, so
+they can take any pose. The scene's units: x from its middle, y from 0 at the top to 900 at the
+bottom.
 
 The drawings are in `victories/`: a file for each character with what is around it, the puppets in
 `cast.py`. Flat inks with a black line, like the hub's matchbox labels. Never edit the SVGs by hand.
@@ -37,7 +37,7 @@ def main() -> None:
             layers["character"] = scene.puppet()
         drawing = "\n".join(
             f'<g data-layer="{layer}">\n{layers[layer]}\n</g>'
-            for layer in ("back", "character", "front", "over")
+            for layer in ("back", "character", "front")
         )
         file = OUT / f"{name}.svg"
         file.write_text(f'<svg xmlns="http://www.w3.org/2000/svg">\n{drawing}\n</svg>\n')

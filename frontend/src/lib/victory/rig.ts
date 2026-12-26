@@ -1,15 +1,11 @@
 /**
- * What a victory scene moves with: values that change along the time (`track`) and arms that
+ * What a victory scene is made with: values that change along the time (`track`) and arms that
  * reach for a point (`reach`). Pure, so that a scene is only a function of its second: the
  * player, the preview and the tests ask for any instant.
  */
 
 export type Ease = (t: number) => number;
-export const linear: Ease = (t) => t;
 export const soft: Ease = (t) => t * t * (3 - 2 * t);
-export const into: Ease = (t) => t * t * t;
-export const out: Ease = (t) => 1 - (1 - t) ** 3;
-export const sharp: Ease = (t) => 1 - (1 - t) ** 5;
 /** Goes a little past where it stops. */
 export const back: Ease = (t) => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2;
 
@@ -27,17 +23,6 @@ export function track(t: number, keys: readonly Key[]): number {
   }
   return keys[keys.length - 1][1];
 }
-
-/** 0 outside, 1 in the middle: a bump that starts at `at` and takes `long` seconds. */
-export const bump = (t: number, at: number, long: number): number =>
-  t <= at || t >= at + long ? 0 : Math.sin((Math.PI * (t - at)) / long);
-
-/** A shake that dies away. */
-export const shake = (t: number, at: number, size: number, long = 0.35): [number, number] => {
-  if (t < at || t > at + long) return [0, 0];
-  const left = size * (1 - (t - at) / long) ** 2;
-  return [left * Math.sin((t - at) * 95), left * Math.cos((t - at) * 121)];
-};
 
 export interface Point {
   x: number;

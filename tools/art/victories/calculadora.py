@@ -1,4 +1,4 @@
-"""Calculadora: squared paper, a curve that only goes up, and sums that go into her glasses."""
+"""Calculadora: squared paper, and a curve that only goes up."""
 
 # ruff: noqa: E501
 
@@ -7,17 +7,10 @@ import math
 from cast.kit import curve
 
 from victories.kit import (
-    CREAM,
     SPAN,
     box,
-    cover,
-    disc,
-    flat,
     layers,
-    outlined,
     part,
-    poly,
-    shut,
     sky,
     stroke,
 )
@@ -25,28 +18,6 @@ from victories.kit import (
 INK = "#0d0913"
 PAPER, LINE, LINE_STRONG = "#33224b", "#46305f", "#5c4080"
 VIOLET, PINK, LIME = "#a67bd0", "#f08fb4", "#b9e36a"
-FONT = 'font-family="ui-rounded, system-ui, sans-serif" font-weight="800" text-anchor="middle"'
-# Numbers and signs only: nothing in a scene is written in letters.
-SUMS = ("48−12", "3/7", "÷", "√2", "8²", "4!", "0.98", "+", "%", "=", "7×7", "∞")
-
-LENS = "\n".join(
-    part(
-        f"lens-{side}",
-        disc(x, 269, 57, "#e7dcf7", 6, "#07080a"),
-        flat(poly([(x - 30, 232), (x - 8, 218), (x - 38, 304), (x - 46, 280)]), "#fff"),
-        flat(poly([(x + 8, 218), (x + 18, 220), (x - 22, 316), (x - 28, 312)]), "#fff"),
-        hidden=True,
-    )
-    for side, x in (("left", 182), ("right", 353))
-)
-PROPS = {"head": LENS}
-
-
-def text(what: str, size: float, colour: str, line: float) -> str:
-    return (
-        f'<text {FONT} font-size="{size}" y="{size * 0.35:.0f}" fill="{colour}" stroke="{INK}"'
-        f' stroke-width="{line}" stroke-linejoin="round" paint-order="stroke">{what}</text>'
-    )
 
 
 def scenery() -> dict[str, str]:
@@ -70,11 +41,5 @@ def scenery() -> dict[str, str]:
             stroke(curve(line, closed=False), 22, INK),
             stroke(curve(line, closed=False), 11, LIME),
         ),
-        part("runner", disc(0, 0, 24, LIME, 8, INK)),
     ]
-    front = [
-        *(part(f"sum-{i}", text(s, 70, (CREAM, LIME, PINK)[i % 3], 14), hidden=True) for i, s in enumerate(SUMS)),
-        part("flash", outlined(poly([(0, -62), (10, -12), (62, 0), (10, 12), (0, 62), (-10, 12), (-62, 0), (-10, -12)]), "#fff", 5, INK), hidden=True),
-        part("total", outlined("M-96 -78H96V78H-96Z", LIME, 9, INK), stroke("M-52 2L-14 38L56 -36", 26, INK), hidden=True),
-    ]  # fmt: skip
-    return layers(back, front, [shut("#1b1029"), cover("#1b1029", "M-90 -90H90V90H-90Z")])
+    return layers(back, [])

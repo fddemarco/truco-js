@@ -1,14 +1,13 @@
-"""Maníaca: a comic's explosion, and a round bomb she can't stop playing with."""
+"""Maníaca: a comic's explosion, and a round bomb."""
 
 # ruff: noqa: E501
 
 import math
 
-from cast.kit import brush, curve, n
+from cast.kit import brush, curve
 
 from victories.kit import (
     CREAM,
-    cover,
     disc,
     flat,
     layers,
@@ -16,7 +15,6 @@ from victories.kit import (
     part,
     poly,
     put,
-    shut,
     sky,
     star,
     stroke,
@@ -33,11 +31,6 @@ def burst(points: int, big: float, small: float, wild: float) -> str:
         r = big * (1 + wild * math.sin(i * 5.3 + 1) * (i % 2 == 0))
         out.append((x * r, y * r))
     return poly(out)
-
-
-def bolt(size: float) -> str:
-    d = poly([(-14, -70), (26, -70), (8, -20), (34, -20), (-22, 72), (-4, 8), (-32, 8)])
-    return f'<g transform="scale({size})">{outlined(d, YELLOW, 8, INK)}</g>'
 
 
 def bomb() -> str:
@@ -71,12 +64,8 @@ def scenery() -> dict[str, str]:
         part("burst-far", outlined(burst(18, 760, 500, 0.24), RED, 10, INK)),
         part("burst-mid", outlined(burst(16, 600, 390, 0.2), ORANGE, 10, INK)),
         part("burst-near", outlined(burst(14, 450, 300, 0.16), YELLOW, 9, INK)),
-        *(part(f"bolt-{i}", bolt(1.5 - 0.2 * i), hidden=True) for i in range(4)),
     ]
-    front = [bomb()]
-    boom = [
-        part("boom", outlined(burst(16, 1000, 660, 0.2), RED, 14, INK), outlined(burst(14, 780, 500, 0.18), ORANGE, 14, INK),
-             outlined(burst(12, 560, 340, 0.16), YELLOW, 14, INK), outlined(burst(10, 330, 190, 0.16), CREAM, 12, INK), hidden=True),
-    ]  # fmt: skip
-    hole = "M" + "L".join(f"{n(x)} {n(y)}" for x, y in star(12, 125, 82)) + "Z"
-    return layers(back, front, [*boom, shut(YELLOW), cover(YELLOW, hole, INK)])
+    return layers(back, [])
+
+
+PROPS = {"right": f'<g transform="translate(0 -84)">{bomb()}</g>'}

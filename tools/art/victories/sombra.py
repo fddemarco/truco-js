@@ -2,9 +2,9 @@
 
 # ruff: noqa: E501
 
-from cast.kit import C, curve, ellipse
+from cast.kit import C, curve
 
-from victories.kit import SPAN, box, disc, flat, layers, outlined, part, shut, sky, stroke
+from victories.kit import SPAN, box, disc, flat, layers, outlined, part, sky, stroke
 
 INK = "#0c0d10"
 WALL, NIGHT, BLIND = "#3a4048", "#6f7d8b", "#23272d"
@@ -51,28 +51,5 @@ def scenery() -> dict[str, str]:
         "light",
         f'<path fill="{INK}" fill-rule="evenodd" d="M{-far} {-far}H{far}V{far}H{-far}ZM560 0A560 560 0 1 0 -560 0A560 560 0 1 0 560 0Z"/>',
         f'<path fill="{INK}" opacity="0.45" fill-rule="evenodd" d="M560 0A560 560 0 1 0 -560 0A560 560 0 1 0 560 0ZM400 0A400 400 0 1 0 -400 0A400 400 0 1 0 400 0Z"/>',
-        hidden=True,
     )
-    eyes = part(
-        "stare",
-        *(part("stare-open", *(ellipse(x, 0, 15, 20, "#f8e0cc") + disc(x + 2, 1, 8, INK) for x in (-62, 62)))
-          for _ in range(1)),
-        part("stare-shut", stroke("M-78 0H-46M46 0H78", 7, "#f8e0cc"), hidden=True),
-        hidden=True,
-    )  # fmt: skip
-    puffs = [
-        part(
-            f"puff-{i}",
-            disc(0, 0, 30, "#8b939c", 6, INK),
-            disc(22, -14, 20, "#a9b1b9", 0),
-            hidden=True,
-        )
-        for i in range(5)
-    ]
-    front = [light, shut(INK), eyes, *puffs]
-    slats = part(
-        "slats",
-        *(part(f"slat-{i}", outlined(f"M{-SPAN} 0H{SPAN}V1H{-SPAN}Z", INK, 0)) for i in range(14)),
-        hidden=True,
-    )
-    return layers(back, front, [slats])
+    return layers(back, [light])

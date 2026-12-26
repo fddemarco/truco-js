@@ -1,4 +1,4 @@
-"""Cazadora: a ringed planet, three saucers that thought they were far enough, and her ray gun."""
+"""Cazadora: a ringed planet and her ray gun."""
 
 # ruff: noqa: E501
 
@@ -6,10 +6,7 @@ from cast.kit import C, curve, ellipse
 
 from victories.kit import (
     CREAM,
-    ROUND,
     SPAN,
-    box,
-    cover,
     disc,
     flat,
     layers,
@@ -17,7 +14,6 @@ from victories.kit import (
     part,
     poly,
     put,
-    shut,
     sky,
     star,
     stroke,
@@ -40,19 +36,6 @@ GUN = part(
     stroke("M26 -10C28 6 14 8 10 0", 5, INK),
 )  # fmt: skip
 PROPS = {"right": GUN}
-
-
-def saucer(i: int) -> str:
-    colour = (TEAL, "#e86a92", GREEN)[i]
-    return part(
-        f"ufo-{i}",
-        outlined(curve([(-34, -14, C), (-30, -46), (0, -60), (30, -46), (34, -14, C)]), "#bfe8f0", 6, INK),
-        outlined(curve([(-14, -14, C), (-14, -36), (0, -42), (14, -36), (14, -14, C)]), "#7bbf5a", 5, INK),
-        disc(-5, -30, 3.4, INK), disc(6, -30, 3.4, INK),
-        ellipse(0, 0, 82, 23, colour, f'stroke="{INK}" stroke-width="7"'),
-        *(disc(x, 3 - abs(x) * 0.04, 6, "#fff3c4", 4, INK) for x in (-50, -18, 18, 50)),
-        hidden=True,
-    )  # fmt: skip
 
 
 def scenery() -> dict[str, str]:
@@ -87,8 +70,6 @@ def scenery() -> dict[str, str]:
         part("stars-far", far),
         part("stars-near", near),
         part("planet", *planet),
-        *(saucer(i) for i in range(3)),
-        *(part(f"pop-{i}", outlined(poly(star(11, 118, 62)), "#f4722b", 7, INK), outlined(poly(star(9, 74, 38)), "#ffe28a", 5, INK), hidden=True) for i in range(3)),
     ]  # fmt: skip
     ship = "".join(
         [
@@ -102,12 +83,4 @@ def scenery() -> dict[str, str]:
             stroke(f"M{-SPAN} 900H{SPAN}", 6, INK),
         ]
     )
-    front = [
-        # a ray, as long as its scale says
-        part("ray", box(0, -15, 100, 30, INK, 0, 0), box(0, -9, 100, 18, GREEN, 0, 0), box(0, -3.5, 100, 7, "#fff", 0, 0), hidden=True),
-        part("muzzle", outlined(poly(star(8, 46, 18)), GREEN, 6, INK), hidden=True),
-        *(part(f"smoke-{i}", disc(0, 0, 15, "#d9d3e6", 5, INK), hidden=True) for i in range(3)),
-        ship,
-        part("blast", outlined(poly(star(14, 420, 260)), GREEN, 14, INK), outlined(poly(star(12, 270, 160)), "#fff", 10, INK), hidden=True),
-    ]  # fmt: skip
-    return layers(back, front, [shut("#87353f"), cover("#87353f", ROUND, INK)])
+    return layers(back, [ship])

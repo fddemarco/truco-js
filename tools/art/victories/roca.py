@@ -1,21 +1,18 @@
-"""Roca: the pampa at sunset, a mill that turns, a mate, and a bird that takes him for a rock."""
+"""Roca: the pampa at sunset, a mill that turns and a mate."""
 
 # ruff: noqa: E501
 
 from cast.kit import C, brush, curve, ellipse
 
 from victories.kit import (
-    ROUND,
     SPAN,
     clouds,
-    cover,
     disc,
     flat,
     layers,
     outlined,
     part,
     put,
-    shut,
     sky,
     stroke,
 )
@@ -37,25 +34,7 @@ MATE = "\n".join(
 )  # fmt: skip
 
 
-def bird() -> str:
-    """A hornero: it looks to the left, its feet at 0,0."""
-    wing = curve([(-6, -40, C), (18, -50), (52, -34), (74, -8, C), (40, -10), (8, -16)])
-    body = curve([(-52, -58, C), (-40, -78), (-16, -78), (0, -58), (30, -46), (56, -24), (84, -8, C), (50, -8), (18, -6), (-14, -10), (-34, -34), (-38, -50)])  # fmt: skip
-    return part(
-        "bird",
-        stroke("M-6 -10V4M12 -10V4", 6, INK),
-        outlined(body, "#a9642f", 6, INK),
-        flat(curve([(-34, -46, C), (-20, -46), (-4, -24), (14, -10, C), (-10, -12), (-30, -30)]), "#e3bd87"),
-        outlined("M-46 -66L-72 -54L-44 -52Z", "#3a2a20", 5, INK),
-        disc(-26, -64, 4.6, INK), disc(-27.5, -65.5, 1.6, "#fff"),
-        part("wing-shut", outlined(wing, "#7c4520", 5, INK)),
-        part("wing-up", outlined(curve([(-4, -40, C), (4, -84), (34, -124, C), (44, -90), (34, -40, C)]), "#7c4520", 5, INK), hidden=True),
-        part("wing-down", outlined(curve([(-4, -40, C), (10, -10), (34, 24, C), (46, -4), (34, -40, C)]), "#7c4520", 5, INK), hidden=True),
-        hidden=True,
-    )  # fmt: skip
-
-
-PROPS = {"right": MATE, "head": bird()}
+PROPS = {"right": MATE}
 
 
 def mill() -> str:
@@ -125,17 +104,7 @@ def scenery() -> dict[str, str]:
         outlined(f"M{-SPAN} 690C-1000 660 -400 700 0 684S1000 664 {SPAN} 690V2000H{-SPAN}Z", FIELD, 8, INK),
         part("fence", posts, stroke(f"M{-SPAN} 654H{SPAN}M{-SPAN} 690H{SPAN}", 4, INK)),
     ]  # fmt: skip
-    steam = "".join(
-        part(
-            f"steam-{i}",
-            stroke("M0 0C-14 -14 12 -26 0 -42C-10 -56 8 -66 2 -78", 11, INK),
-            stroke("M0 0C-14 -14 12 -26 0 -42C-10 -56 8 -66 2 -78", 5, "#fdf3dc"),
-            hidden=True,
-        )
-        for i in range(3)
-    )
     front = [
-        steam,
         part("grass", outlined(f"M{-SPAN} 850C-1000 826 -300 860 100 838S1100 826 {SPAN} 850V2000H{-SPAN}Z", FIELD_DARK, 8, INK), flat(grass, INK)),
     ]  # fmt: skip
-    return layers(back, front, [shut("#1d2430"), cover("#1d2430", ROUND)])
+    return layers(back, front)

@@ -3,7 +3,7 @@ import { transform, type Pose } from "./rig";
 
 const fetched = new Map<string, Promise<string | null>>();
 
-/** The whole picture, from back to front: what is behind, the avatar, what is before, and over.
+/** The whole picture, from back to front: what is behind, the avatar and what is before.
  *  Null without a connection, and asked for again the next time. */
 export function stage(character: string): Promise<string | null> {
   let one = fetched.get(character);
@@ -20,12 +20,10 @@ export function stage(character: string): Promise<string | null> {
   return one;
 }
 
-/** All but what covers the window is the world: a blow shakes it whole. */
+/** Its layers, as parts. */
 function layered(file: string): string | null {
   const [, ...layers] = file.replace(/<\/svg>\s*$/, "").split(/(?=<g data-layer=)/);
-  if (layers.length !== 4) return null;
-  const [back, character, front, over] = layers.map((l) => l.replace("data-layer", "data-part"));
-  return `<g data-part="world">${back}${character}${front}</g>${over}`;
+  return layers.length === 3 ? layers.join("").replaceAll("data-layer", "data-part") : null;
 }
 
 type Part = SVGElement & { at?: string; off?: boolean };

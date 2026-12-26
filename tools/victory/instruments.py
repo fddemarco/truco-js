@@ -13,10 +13,6 @@ def note(name: str) -> float:
     return 440 * STEP ** (half + 12 * (int(name[-1]) - 4))
 
 
-def score(names: str) -> list[str]:
-    return names.split()
-
-
 def seconds(n: float) -> np.ndarray:
     return np.arange(int(n * RATE)) / RATE
 
@@ -72,13 +68,6 @@ def upright(freq: float, length: float, rng: np.random.Generator) -> np.ndarray:
     return loud((0.8 * body + 0.7 * pluck(freq, length, rng)) * env + 0.16 * finger)
 
 
-def snap(rng: np.random.Generator) -> np.ndarray:
-    """Fingers that snap."""
-    t = seconds(0.16)
-    x = noise(0.16, 1500, 3600, rng) * np.exp(-t / 0.014)
-    return loud(x + 0.5 * np.sin(2 * np.pi * 1900 * t) * np.exp(-t / 0.01))
-
-
 def vibes(freq: float, length: float) -> np.ndarray:
     """A vibraphone's bar."""
     t = seconds(length)
@@ -129,26 +118,9 @@ def kick(length: float = 0.3) -> np.ndarray:
     return loud(np.sin(turns) * np.exp(-t / 0.09) * ends(length, 0.001))
 
 
-def snare(rng: np.random.Generator, length: float = 0.2) -> np.ndarray:
-    t = seconds(length)
-    rattle = noise(length, 900, 9000, rng) * np.exp(-t / 0.045)
-    return loud(rattle + 0.6 * np.sin(2 * np.pi * 190 * t) * np.exp(-t / 0.04))
-
-
-def hat(rng: np.random.Generator, long: float = 0.02) -> np.ndarray:
-    length = long * 6
-    return noise(length, 6500, 15000, rng) * np.exp(-seconds(length) / long)
-
-
 def cymbal(rng: np.random.Generator, length: float = 1.4) -> np.ndarray:
     t = seconds(length)
     return loud(noise(length, 3500, 14000, rng) * np.exp(-t / (length / 4)) * ends(length))
-
-
-def tom(freq: float, length: float = 0.4) -> np.ndarray:
-    t = seconds(length)
-    turns = 2 * np.pi * np.cumsum(freq * (1 + 0.6 * np.exp(-t / 0.03))) / RATE
-    return loud(np.sin(turns) * np.exp(-t / 0.11) * ends(length, 0.001))
 
 
 def brass(freq: float, length: float, shake: float = 5.5) -> np.ndarray:
@@ -193,12 +165,6 @@ def pulse(length: float, *freqs: float, width: float = 0.5) -> np.ndarray:
     return loud(band(x - x.mean(), 60, 9000) * ends(length, 0.002, 0.01))
 
 
-def crunch(length: float, rate: float, rng: np.random.Generator) -> np.ndarray:
-    """An old console's noise: a new number `rate` times a second."""
-    held = np.repeat(rng.uniform(-1, 1, int(length * rate) + 2), int(RATE / rate) + 1)
-    return held[: int(length * RATE)] * ends(length, 0.001, 0.02)
-
-
 def blast(length: float, rng: np.random.Generator) -> np.ndarray:
     """An explosion: the blow, its roar and what falls after."""
     t = seconds(length)
@@ -214,40 +180,3 @@ def laser(length: float, high: float = 3200, low: float = 260) -> np.ndarray:
     turns = 2 * np.pi * np.cumsum(low + (high - low) * np.exp(-t / (length / 5))) / RATE
     x = np.sin(turns + 1.8 * np.sin(turns * 1.5))
     return loud(x * np.exp(-t / (length / 2.4)) * ends(length, 0.001))
-
-
-def whistle(length: float, *freqs: float) -> np.ndarray:
-    """A slide whistle, over these pitches."""
-    t = seconds(length)
-    return np.sin(sweep(length, *freqs) + 0.35 * np.sin(2 * np.pi * 7 * t)) * ends(length, 0.02)
-
-
-def claps(length: float, rng: np.random.Generator, hands: int) -> np.ndarray:
-    """A room that claps, each pair of hands at its own pace."""
-    out = np.zeros(int((length + 0.1) * RATE))
-    for _ in range(hands):
-        at, pace = rng.uniform(0, 0.3), rng.uniform(0.17, 0.27)
-        one = seconds(0.05)
-        tone = rng.uniform(900, 2100)
-        clap = noise(0.05, tone * 0.7, tone * 1.8, rng) * np.exp(-one / 0.008)
-        gain = rng.uniform(0.3, 1)
-        while at < length:
-            start = int(at * RATE)
-            out[start : start + len(clap)] += gain * clap[: len(out) - start]
-            at += pace * rng.uniform(0.9, 1.1)
-    return loud(out[: int(length * RATE)])
-
-
-def voiced(length: float, pitches: tuple, formants: list[tuple[tuple, float]]) -> np.ndarray:
-    """A throat: a buzz at these pitches through formants (their path and how loud) that move."""
-    buzz = np.zeros(int(length * RATE))
-    turns = sweep(length, *pitches)
-    freq = np.gradient(turns) * RATE / (2 * np.pi)
-    t = np.linspace(0, 1, len(buzz))
-    for k in range(1, 40):
-        level = np.zeros(len(buzz))
-        for path, gain in formants:
-            middle = np.interp(t, np.linspace(0, 1, len(path)), path)
-            level += gain / (1 + ((k * freq - middle) / (0.11 * middle + 40)) ** 2)
-        buzz += np.sin(k * turns) * level * (k * freq < 9000)
-    return loud(buzz)
