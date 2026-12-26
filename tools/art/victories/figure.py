@@ -37,6 +37,7 @@ class Figure:
     edge: float  # where the window cuts it
     size: float  # from the portrait to the scene
     patch: Callable[[], str] = str  # what the cards and the hands hid
+    water: Callable[[str], str] | None = None  # cuts the finished drawing where it is in the sea
     eyes: str = "open"  # open, wide, shut (of joy) or wink
     mouth: str = "rest"  # rest, grin, laugh or gape
     smile: float = 1  # how big a laugh is
@@ -243,5 +244,5 @@ def figure(f: Figure, whole: str) -> str:
     head = f"{fx:.0f} {fy:.0f} {f.face[2] * f.size:.0f} {chin:.0f} {chin + f.neck * f.size:.0f}"
     return (
         f'<g data-layer="character" data-head="{head}">'
-        f'<g transform="scale({1 / TENTHS})">\n{drawing}\n</g></g>'
+        f'<g transform="scale({1 / TENTHS})">\n{f.water(drawing) if f.water else drawing}\n</g></g>'
     )
