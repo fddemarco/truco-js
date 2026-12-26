@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GAMES, GROUPS, gamesIn, isPlayPath, offered, tileCards } from "./games";
+import { ENTRIES, GAMES, GROUPS, gamesIn, isPlayPath, offered, tileCards } from "./games";
 import { isMessageKey } from "./i18n.svelte";
 import { es } from "./messages/es";
 import { SETUPS } from "./setup/games";
@@ -37,11 +37,10 @@ describe("the games catalogue", () => {
 });
 
 describe("the games of the app for phones", () => {
-  it("are truco, and the ones it announces, which don't open yet", () => {
-    const shown = offered(GAMES, false);
+  it("are the ones it has, and the ones it announces, which don't open yet", () => {
+    const shown = offered(ENTRIES, false, { truco: "ready", escoba: "soon" });
     expect(shown.filter((g) => !g.soon).map((g) => g.id)).toEqual(["truco"]);
-    expect(shown.filter((g) => g.soon).length).toBeGreaterThan(0);
-    expect(shown.length).toBeLessThan(GAMES.length);
+    expect(shown.filter((g) => g.soon).map((g) => g.id)).toEqual(["escoba"]);
   });
 });
 

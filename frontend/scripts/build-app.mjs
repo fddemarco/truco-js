@@ -3,7 +3,7 @@
  * Builds the app for phones into build-app/ (`--developer`: the developers' build of it): the web
  * app with VITE_EDITION=app (src/lib/flags.ts), then without the files only the website uses.
  * `pnpm app:sync` puts it in the Android project. What goes is worked out, never listed: the
- * folders in static/ named after a game the app can't open (its entry isn't `inApp: "ready"`), and
+ * folders in static/ named after a game the app can't open (it isn't "ready" in published.json), and
  * what the website needs to be installed or work offline.
  */
 import { spawnSync } from "node:child_process";
@@ -35,10 +35,10 @@ if (!existsSync(join(out, "pyodide", "engine.json"))) {
 }
 
 const lib = join(root, "src", "lib");
+const published = JSON.parse(readFileSync(join(lib, "published.json"), "utf8"));
 const shut = readdirSync(lib).filter((id) => {
   if (developer) return false;
-  const entry = join(lib, id, "entry.ts");
-  return existsSync(entry) && !/^\s*inApp: "ready",/m.test(readFileSync(entry, "utf8"));
+  return existsSync(join(lib, id, "entry.ts")) && published.games[id] !== "ready";
 });
 for (const id of shut)
   for (const dir of [id, join("audio", id)])

@@ -1,29 +1,56 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { FLAG_NAMES, preset, resolve } from "./flags";
+import { FLAG_NAMES, FLAGS, resolve, type Flag } from "./flags";
+import { emptyDraft, type Audience, type Draft, type Published } from "./published";
 
-const everything = Object.fromEntries(FLAG_NAMES.map((name) => [name, true]));
+/** The real one: the tests' own is `published.fixture.ts`. */
+const released = JSON.parse(readFileSync("src/lib/published.json", "utf8")) as Published;
+
+const all = (on: boolean): Published => ({
+  features: Object.fromEntries(FLAG_NAMES.map((name) => [name, { site: on, app: on }])),
+  games: { truco: "ready" },
+});
+const everything: Draft = { ...all(true), games: { escoba: "ready" } };
+const look = (as: Audience, draft: Draft = emptyDraft()) => ({ as, draft });
+const site = { developer: true, inApp: false };
+const inFlags = (test: (flag: Flag) => boolean) =>
+  Object.fromEntries(FLAG_NAMES.map((name) => [name, test(FLAGS[name])]));
 
 describe("the flags of a build", () => {
   it("never change in the user build, whatever is stored on the phone", () => {
-    const flags = resolve({ developer: false, inApp: true }, everything);
-    expect(flags).toEqual(preset("app"));
-    expect(flags.online).toBe(false);
+    const user = { developer: false, inApp: true };
+    expect(resolve(user, all(false), look("site", everything))).toEqual({
+      flags: inFlags(() => false),
+      games: { truco: "ready" },
+    });
   });
 
-  it("start in the site as its visitors have them, and change with what was chosen", () => {
-    const site = { developer: true, inApp: false };
-    expect(resolve(site, {})).toEqual(preset("site"));
-    expect(resolve(site, { shop: true })).toEqual({ ...preset("site"), shop: true });
-    expect(resolve(site, everything)).toEqual(everything);
+  it("are the site's in the site, with the draft over them", () => {
+    const draft: Draft = { features: { shop: { site: true, app: false } }, games: {} };
+    const { flags } = resolve(site, all(false), look("site", draft));
+    expect(flags).toEqual({ ...inFlags(() => false), shop: true });
   });
 
-  it("ignore what isn't a flag or isn't yes or no", () => {
-    const flags = resolve({ developer: true, inApp: false }, { shop: "yes", old: true });
-    expect(flags).toEqual(preset("site"));
+  it("are the app's in a site that is looked at as the app, without what the app can't have", () => {
+    const { flags, games } = resolve(site, all(false), look("app", everything));
+    expect(flags).toEqual(inFlags((flag) => !flag.notInApp));
+    expect(games).toEqual({ escoba: "ready", truco: "ready" });
   });
 
-  it("keep off in the developers' app what needs the server", () => {
-    const flags = resolve({ developer: true, inApp: true }, everything);
-    expect(flags).toEqual({ ...everything, online: false });
+  it("keep off in the developers' app only what needs the server", () => {
+    const { flags } = resolve({ developer: true, inApp: true }, all(true), look("site"));
+    expect(flags).toEqual(inFlags((flag) => !flag.server));
+  });
+});
+
+// These run on the pull request that /dev opens: what it asks for has to be possible.
+describe("what is published", () => {
+  it("says every flag there is, and no other", () => {
+    expect(Object.keys(released.features).sort()).toEqual([...FLAG_NAMES].sort());
+  });
+
+  it("gives the app nothing it can't have", () => {
+    for (const name of FLAG_NAMES)
+      if ((FLAGS[name] as Flag).notInApp) expect(released.features[name].app, name).toBe(false);
   });
 });

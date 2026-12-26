@@ -1,5 +1,5 @@
 # The signed bundle for Google Play, by hand (docs/android.md): it ends as a file to upload in Play
-# Console, and publishes nothing. The upload key is in the repository's secrets and nowhere else.
+# Console, and publishes nothing. It builds the released version, the `production` branch. The upload key is in the repository's secrets and nowhere else.
 name: Android release
 
 on:
@@ -22,6 +22,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # What the site runs now, whichever branch this is run from: what was tried there is
+          # what players get.
+          ref: production
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:

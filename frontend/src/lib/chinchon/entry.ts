@@ -8,7 +8,6 @@ export default {
   order: 3,
   hint: "hub.chinchon",
   players: [2, 4],
-  inApp: "soon",
   cards: [
     [5, "copa"],
     [6, "copa"],

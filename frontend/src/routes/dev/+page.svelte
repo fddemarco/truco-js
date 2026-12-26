@@ -1,7 +1,31 @@
 <script lang="ts">
+  import { onMount, tick } from "svelte";
+  import { beforeNavigate, replaceState } from "$app/navigation";
   import PageHeader from "$lib/components/PageHeader.svelte";
   import Switch from "$lib/components/Switch.svelte";
-  import { chooseFlags, FLAG_NAMES, FLAGS, flags, IN_APP, preset, type Flag } from "$lib/flags";
+  import {
+    choose,
+    chosen,
+    FLAG_NAMES,
+    FLAGS,
+    flags,
+    IN_APP,
+    PUBLISHED,
+    type Flag,
+    type FlagName,
+  } from "$lib/flags";
+  import { ENTRIES, type GameEntry } from "$lib/games";
+  import { finishSignIn, githubApp, openPullRequest, signInUrl } from "$lib/publish";
+  import {
+    changesOf,
+    draftOf,
+    emptyDraft,
+    withDraft,
+    type Audience,
+    type InApp,
+    type Published,
+  } from "$lib/published";
+  import { PAYOUTS } from "$lib/shop/payout";
   import {
     nextOutcome,
     OUTCOMES,
@@ -14,21 +38,98 @@
 
   // The developer build's switches ($lib/flags). Only for whoever makes the app, so its words
   // are here and not in the messages.
-  const PRESETS = [
-    { name: "Como la app", flags: preset("app") },
-    { name: "Como el sitio", flags: preset("site") },
-    {
-      name: "Todo prendido",
-      flags: Object.fromEntries(FLAG_NAMES.map((f) => [f, true])) as typeof flags,
-    },
+  const VIEWS: { as: Audience; name: string }[] = [
+    { as: "site", name: "El sitio" },
+    { as: "app", name: "La app" },
   ];
+  const GAME_STATES = { off: "No está", soon: "Próximamente", ready: "Se juega" };
+  const SAID: Record<string, string> = { ...GAME_STATES, on: "sí", off: "no" };
   const RESULTS = {
     bought: "Se compra",
     pending: "Queda pendiente (efectivo)",
     cancelled: "Se cancela",
     failed: "Falla",
   };
-  let next = $state(nextOutcome());
+
+  let as = $state(chosen.as);
+  let next = $state(withDraft(PUBLISHED, chosen.draft));
+  const draft = $derived(draftOf(PUBLISHED, next));
+  const changes = $derived(changesOf(PUBLISHED, draft));
+
+  // The flags are read as the app starts: keep each change, and start again on the way out.
+  let stale = false;
+  function keep() {
+    choose({ as, draft });
+    stale = true;
+  }
+  beforeNavigate(({ to, willUnload, cancel }) => {
+    if (!stale || willUnload || !to) return;
+    cancel();
+    location.assign(to.url);
+  });
+
+  function look(audience: Audience) {
+    as = audience;
+    keep();
+  }
+  function turn(name: FlagName, audience: Audience, on: boolean) {
+    next.features[name][audience] = on;
+    keep();
+  }
+  function put(id: string, state: InApp | "off") {
+    if (state === "off") delete next.games[id];
+    else next.games[id] = state;
+    keep();
+  }
+  function discard() {
+    next = withDraft(PUBLISHED, emptyDraft()) as Published;
+    keep();
+  }
+  /** Why the app can't have a game yet. */
+  const missing = (game: GameEntry) =>
+    game.soon ? "todavía se está haciendo" : PAYOUTS[game.id] ? null : "le falta su payout.ts";
+  const nameOf = (id: string) =>
+    (FLAGS as Record<string, Flag>)[id]?.what ?? ENTRIES.find((g) => g.id === id)?.name ?? id;
+
+  let publishing = $state(false);
+  let pull = $state<string | null>(null);
+  let problem = $state<string | null>(null);
+  let nothingNew = $state(false);
+  /** Do a step of publishing, and say what went wrong. */
+  async function step(work: () => Promise<void>) {
+    publishing = true;
+    problem = null;
+    try {
+      await work();
+    } catch (err) {
+      problem = err instanceof Error ? err.message : String(err);
+    } finally {
+      publishing = false;
+    }
+  }
+  const notSetUp = "Falta configurar la GitHub App: docs/deployment.md, sección 3.";
+  const publish = () =>
+    step(async () => {
+      const app = await githubApp();
+      if (!app) throw new Error(notSetUp);
+      location.assign(await signInUrl(app.client_id));
+    });
+  onMount(() => {
+    const query = new URLSearchParams(location.search);
+    if (!query.has("state")) return;
+    void step(async () => {
+      // The code is good once: out of the address, so loading the page again doesn't send it.
+      await tick(); // the router isn't ready while the page mounts
+      replaceState(location.pathname, {});
+      const token = await finishSignIn(query);
+      const app = await githubApp();
+      if (!token || !app) throw new Error(notSetUp);
+      pull = await openPullRequest(app.repo, token, draft);
+      nothingNew = !pull;
+    });
+  });
+
+  let outcome = $state(nextOutcome());
   async function purchases(change: () => void) {
     change();
     await restore();
@@ -38,28 +139,110 @@
 <div class="mx-auto max-w-2xl space-y-6">
   <PageHeader
     title="Funciones"
-    intro="Qué se ve en este navegador. No le cambia nada a nadie más, y la app de Google Play no tiene esta página."
+    intro="Lo que cambies acá se ve solo en este navegador, hasta que lo publiques."
     back="/"
     backLabel="Inicio"
   />
 
-  <section class="card space-y-4">
-    <div class="flex flex-wrap gap-2">
-      {#each PRESETS as { name, flags: these } (name)}
-        <button type="button" class="btn" onclick={() => chooseFlags(these)}>{name}</button>
+  <section class="card space-y-3">
+    <h2 class="text-lg font-black">Ver este navegador como</h2>
+    <div class="flex flex-wrap gap-4">
+      {#each VIEWS as view (view.as)}
+        <label class="flex min-h-11 cursor-pointer items-center gap-2 font-semibold">
+          <input
+            type="radio"
+            name="view"
+            class="h-5 w-5"
+            checked={as === view.as}
+            onchange={() => look(view.as)}
+          />{view.name}
+        </label>
       {/each}
     </div>
-    {#each FLAG_NAMES as name (name)}
-      {@const flag: Flag = FLAGS[name]}
+  </section>
+
+  {#each FLAG_NAMES as name (name)}
+    {@const flag: Flag = FLAGS[name]}
+    <section class="card space-y-2" aria-label={flag.what}>
+      <h2 class="font-black">{flag.what}</h2>
       <Switch
-        label={flag.what}
-        hint="App: {flag.app ? 'sí' : 'no'}. Sitio: {flag.site ? 'sí' : 'no'}.{IN_APP && flag.server
-          ? ' En el teléfono no hay servidor.'
-          : ''}"
-        checked={flags[name]}
-        onchange={(on) => chooseFlags({ ...flags, [name]: on })}
+        label="Sitio"
+        hint={IN_APP && flag.server ? "En el teléfono no hay servidor." : undefined}
+        checked={next.features[name].site}
+        onchange={(on) => turn(name, "site", on)}
       />
+      {#if flag.notInApp}
+        <p class="text-sm"><b>App:</b> no puede, {flag.notInApp}.</p>
+      {:else}
+        <Switch
+          label="App"
+          checked={next.features[name].app}
+          onchange={(on) => turn(name, "app", on)}
+        />
+      {/if}
+    </section>
+  {/each}
+
+  <section class="card space-y-2">
+    <h2 class="text-lg font-black">Juegos de la app</h2>
+    {#each ENTRIES as game (game.id)}
+      {@const lacks = missing(game)}
+      <label class="flex min-h-11 items-center justify-between gap-4 text-sm">
+        <span class="min-w-0">
+          <span class="block font-semibold">{game.name}</span>
+          {#if lacks}<span class="block text-xs text-slate-600">No se puede jugar: {lacks}.</span
+            >{/if}
+        </span>
+        <select
+          class="input w-40 shrink-0"
+          value={next.games[game.id] ?? "off"}
+          onchange={(e) => put(game.id, e.currentTarget.value as InApp | "off")}
+        >
+          {#each Object.entries(GAME_STATES) as [state, said] (state)}
+            <option value={state} disabled={state === "ready" && !!lacks}>{said}</option>
+          {/each}
+        </select>
+      </label>
     {/each}
+  </section>
+
+  <section class="card space-y-4" aria-label="Publicar">
+    <h2 class="text-lg font-black">Publicar</h2>
+    {#if changes.length}
+      <ul class="list-disc space-y-1 pl-5 text-sm">
+        {#each changes as { name, audience, from, to } (`${audience} ${name}`)}
+          <li>
+            {audience === "site" ? "Sitio" : "App"}: {nameOf(name)}, {SAID[from]} →
+            <b>{SAID[to]}</b>
+          </li>
+        {/each}
+      </ul>
+      <p class="text-sm">
+        Abre un pull request con tu cuenta de GitHub. Vale cuando se acepta y sale una versión.
+      </p>
+      <div class="flex flex-wrap gap-2">
+        {#if IN_APP}
+          <p class="text-sm">Desde el teléfono no se publica: hacelo en el sitio.</p>
+        {:else}
+          <button type="button" class="btn-primary" disabled={publishing} onclick={publish}
+            >{publishing ? "Publicando…" : "Publicar"}</button
+          >
+        {/if}
+        <button type="button" class="btn" disabled={publishing} onclick={discard}>Descartar</button>
+      </div>
+    {:else}
+      <p class="text-sm">No hay cambios: esto es lo que salió con esta versión.</p>
+    {/if}
+    {#if pull}
+      <p role="status">
+        Listo: <a class="font-semibold underline" href={pull} target="_blank" rel="noreferrer"
+          >ver el pull request</a
+        >. Los cambios siguen acá hasta que salga la versión.
+      </p>
+    {:else if nothingNew}
+      <p role="status">Eso ya está en main: falta que salga una versión.</p>
+    {/if}
+    {#if problem}<p role="alert" class="font-semibold text-red-700">{problem}</p>{/if}
   </section>
 
   {#if flags.shop}
@@ -74,9 +257,8 @@
         <span class="block text-sm font-semibold"
           >La próxima compra con plata (de prueba, no cobra)</span
         >
-        <select class="input" bind:value={next} onchange={() => setNextOutcome(next)}>
-          {#each OUTCOMES as outcome (outcome)}<option value={outcome}>{RESULTS[outcome]}</option
-            >{/each}
+        <select class="input" bind:value={outcome} onchange={() => setNextOutcome(outcome)}>
+          {#each OUTCOMES as each (each)}<option value={each}>{RESULTS[each]}</option>{/each}
         </select>
       </label>
       <div class="flex flex-wrap gap-2">

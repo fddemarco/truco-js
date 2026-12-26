@@ -1,6 +1,6 @@
 # One code base with two builds, and a flag for every feature
 
-- **Status:** Accepted
+- **Status:** Accepted. Where the flags' values are, and how they change, is superseded by [/dev publishes with a pull request](2026-12-26-dev-publishes-with-a-pull-request.md)
 - **Date:** 2026-12-24
 
 ## Context

@@ -1,6 +1,6 @@
 # 0005. Open the app to everyone, without a password
 
-- **Status:** Accepted
+- **Status:** Superseded by [The website is private](2026-12-26-the-website-is-private.md)
 - **Date:** 2026-12-21
 - **Pull request:** #85
 

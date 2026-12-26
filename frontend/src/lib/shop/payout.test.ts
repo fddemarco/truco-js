@@ -1,5 +1,6 @@
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { GAMES, offered } from "$lib/games";
+import type { Published } from "$lib/published";
 import type { TableView } from "$lib/table/types";
 import { dayOf, FIRST_WIN, PAYOUTS, payFor, PLAYED, WIN } from "./payout";
 import { earnedIn, emptyPurse } from "./purse.svelte";
@@ -61,9 +62,9 @@ describe("what a game pays", () => {
     expect([dayOf(TODAY), dayOf(TOMORROW)]).toEqual(["2026-12-24", "2026-12-25"]);
   });
 
-  it("is known for every game that can be played in the app", () => {
-    const inApp = offered(GAMES, false).filter((game) => !game.soon);
-    expect(inApp.map((game) => game.id)).toContain("truco");
-    for (const game of inApp) expect(PAYOUTS[game.id], game.id).toBeDefined();
+  it("is known for every game that was released in the app", () => {
+    const { games } = JSON.parse(readFileSync("src/lib/published.json", "utf8")) as Published;
+    for (const [id, state] of Object.entries(games))
+      if (state === "ready") expect(PAYOUTS[id], id).toBeDefined();
   });
 });
