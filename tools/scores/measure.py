@@ -5,9 +5,10 @@ rare a play is.
     cd backend && uv run python ../tools/scores/measure.py [game...] [--seconds 60]
 
 A game takes part with a file here, `<game>.py`, whose `plays(rng)` has the server's bots play
-one game and gives the score of every play. The UI works out the same score in the
-game's `lib/<game>/cheers.ts`: change them together, and run this again after changing what a
-play is worth.
+one game and gives the score of every play. When the same score is rarer in one kind of play
+than in another (truco's manos, by their players), it gives `(kind, score)` instead, and the
+file has a table per kind. The UI works out the same score in the game's `lib/<game>/cheers.ts`:
+change them together, and run this again after changing what a play is worth.
 """
 
 import argparse
@@ -16,7 +17,7 @@ import json
 import random
 import sys
 import time
-from collections import Counter
+from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -42,26 +43,41 @@ def percentiles(scores: Counter[int]) -> list[tuple[int, float]]:
     return rows
 
 
-def measure(game: str, seconds: float) -> str:
-    plays = importlib.import_module(f"{game}").plays
-    rng = random.Random(7)  # noqa: S311 (a game, not a secret)
-    scores: Counter[int] = Counter()
-    until = time.monotonic() + seconds
-    while time.monotonic() < until:
-        scores.update(plays(rng))
+def table_of(scores: Counter[int]) -> tuple[str, str]:
+    """A table of scores as JSON, and what to print about it."""
     rows = percentiles(scores)
     top = next((score for score, at in rows if at >= TO), rows[-1][0])
     table = [row for row in rows if row[1] >= FROM and row[0] <= top]
     lines = ",\n".join(f"    {json.dumps(row)}" for row in table)
-    out = ROOT / "frontend" / "src" / "lib" / game / "scores.json"
-    out.write_text(f'{{\n  "plays": {scores.total()},\n  "percentiles": [\n{lines}\n  ]\n}}\n')
     marks = {
         p: (score, round(100 * sum(n for s, n in scores.items() if s >= score) / scores.total(), 1))
         for p in (90, 95, 99)
         for score in [next((s for s, at in table if at >= p), None)]
         if score is not None
     }
-    return f"{game}: {scores.total()} plays; from the percentile, (score, % of plays): {marks}"
+    return (
+        f'{{\n  "plays": {scores.total()},\n  "percentiles": [\n{lines}\n  ]\n}}',
+        f"{scores.total()} plays; from the percentile, (score, % of plays): {marks}",
+    )
+
+
+def measure(game: str, seconds: float) -> str:
+    plays = importlib.import_module(f"{game}").plays
+    rng = random.Random(7)  # noqa: S311 (a game, not a secret)
+    kinds: defaultdict[str, Counter[int]] = defaultdict(Counter)
+    until = time.monotonic() + seconds
+    while time.monotonic() < until:
+        for play in plays(rng):
+            kind, score = play if isinstance(play, tuple) else ("", play)
+            kinds[kind][score] += 1
+    tables = {kind: table_of(scores) for kind, scores in sorted(kinds.items())}
+    if "" in tables:  # one table for every play
+        text = tables[""][0]
+    else:
+        each = (f'"{kind}": {table}'.replace("\n", "\n  ") for kind, (table, _) in tables.items())
+        text = "{\n  " + ",\n  ".join(each) + "\n}"
+    (ROOT / "frontend" / "src" / "lib" / game / "scores.json").write_text(f"{text}\n")
+    return "\n".join(f"{game} {kind}".rstrip() + f": {said}" for kind, (_, said) in tables.items())
 
 
 def main() -> None:
