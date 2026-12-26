@@ -309,266 +309,275 @@ The words that land on the table after a great play (`.claude/rules/cheers.md`) 
 
 ## Part 7: The voices of the MVP's victory scenes
 
-Each avatar says one of its words at the end of its victory scene (`.claude/rules/victory.md`), always in English. The voices are made outside, with any voice model that takes a description of the voice, and imported.
+Each avatar says one of its words at the end of its victory scene (`.claude/rules/victory.md`), always in English. The voices are made outside, in Google AI Studio's speech generation (<https://aistudio.google.com/generate-speech>) with Gemini 3.8 Flash TTS, and imported. Another model will do too: these are a description of the voice, how to say it, and what to say.
 
-1. **Make the voice** from its description below. Keep the same voice for all the words of an avatar.
-2. **Record one take per avatar** with its words in this order and a pause of about a second between them. How each one is said is for the models that take directions; don't put it in the text that is read. A word that doesn't come out well can be a take of its own.
-3. **Export** as WAV, or the best MP3 there is: no music, no echo, no effects. A word has to last less than 1.6 s.
-4. **Name the files** `<id>.wav` (the whole take) or `<id>-<word>.wav` (one word, which wins over the take), and put them all in one folder.
-5. **Import them:** `uv run tools/victory/sounds.py voices <folder>`. It cuts the words, sets them as loud as each other, and changes nothing else. Then write the model and its licence in `frontend/static/audio/LICENSES.md`.
+1. **Make the voice** with the voice design, from "Voice" below, and keep the same one for all the words of an avatar. If there is no voice design, choose the ready-made voice named beside it.
+2. **Fill in the two boxes:** "Style" is how it is said, "Text" is read out word for word. A direction in "Text" would be spoken.
+3. **Generate** two or three takes, one speaker, and keep the best. A word that doesn't come out well can be a take of its own, with only that word in "Text".
+4. **Download** as WAV. A word has to last less than 1.6 s.
+5. **Name the files** `<id>.wav` (the whole take) or `<id>-<word>.wav` (one word, which wins over the take; the ids of the words are in `frontend/src/lib/victory/scenes/<id>.json`), and put them all in one folder.
+6. **Import them:** `uv run tools/victory/sounds.py voices <folder>`. It cuts the words, sets them as loud as each other, and changes nothing else. Then write the model and its licence in `frontend/static/audio/LICENSES.md`.
+
+Only the pauses are tags. `<laugh>`, `<sigh>` and the like would be cut as if they were a word more, and there is no tag for a cough: if Sombra's "Ahem." sounds like a word, record a real cough as `sombra-cough.wav`.
 
 ### Tiburón (`tiburon`)
 
-Voice:
+Voice (or the ready-made `Algieba`):
 
 ```text
-A man in his late thirties with a deep, smooth, velvety voice. A card shark: calm, dangerous and amused, always half smiling. He speaks slowly and quietly, very close to the microphone, and savours every word as if it were a bite. Dry studio sound, no music, no echo.
+A man in his late thirties with a deep, smooth, velvety baritone and a neutral American accent. Unhurried and quiet, very close to the microphone. A dangerous, charming card shark who is always half smiling.
 ```
 
-Words:
+Style:
 
 ```text
-Delicious.
-
-Still hungry.
-
-Fresh meat.
-
-Tasty.
+CHARACTER: a card shark who has just won, calm and amused, savouring every word as if it were a bite. Slow and low.
+LINES:
+- "Delicious.": slow and satisfied, as after a good meal.
+- "Still hungry.": low, a threat with a smile.
+- "Fresh meat.": amused, he has just seen the next victim.
+- "Tasty.": short, almost to himself.
+Each line stands alone and lasts under a second and a half. Close, dry studio sound: no music, no echo, no other noises.
 ```
 
-- `tiburon-delicious`: slow and satisfied, as after a good meal.
-- `tiburon-still-hungry`: low, a threat with a smile.
-- `tiburon-fresh-meat`: amused: he has just seen the next victim.
-- `tiburon-tasty`: short, almost to himself.
+Text:
+
+```text
+Delicious. <long pause> Still hungry. <long pause> Fresh meat. <long pause> Tasty.
+```
 
 ### Maníaca (`maniaca`)
 
-Voice:
+Voice (or the ready-made `Zephyr`):
 
 ```text
-A woman in her twenties with a bright, raspy, explosive voice. A cartoon bomb-lover: hyperactive, gleeful and out of control, always about to burst out laughing. Loud and fast, big jumps in pitch, a grin that you can hear. Dry studio sound, no music, no echo.
+A woman in her twenties with a bright, raspy, explosive voice and a neutral American accent. Loud and fast, with big jumps in pitch. A hyperactive cartoon bomb-lover, always about to burst out laughing.
 ```
 
-Words:
+Style:
 
 ```text
-Boom!
-
-Sorry!
-
-Wah-BAM!
-
-Again!
+CHARACTER: a cartoon bomb-lover whose bomb has just gone off, gleeful and out of control, with a grin that you can hear. Loud and fast.
+LINES:
+- "Boom!": a shout of joy, with a long "oo".
+- "Sorry!": sung, not sorry at all.
+- "Wah-BAM!": the second half is a blow.
+- "Again!": begging for it, like a child on a ride.
+Each line stands alone and lasts under a second and a half. Close, dry studio sound: no music, no echo, no other noises.
 ```
 
-- `maniaca-boom`: a shout of joy, the "oo" long.
-- `maniaca-sorry`: singing it, not sorry at all.
-- `maniaca-wabam`: the second half is a blow.
-- `maniaca-again`: begging for it, like a child on a ride.
+Text:
+
+```text
+Boom! <long pause> Sorry! <long pause> Wah-BAM! <long pause> Again!
+```
 
 ### Roca (`roca`)
 
-Voice:
+Voice (or the ready-made `Algenib`):
 
 ```text
-A man in his seventies with a deep, gravelly, weathered voice. An old countryman who has seen it all: patient, dry and unimpressed. Very slow, flat and quiet, with a tired breath and no effort at all. Dry studio sound, no music, no echo.
+A man in his seventies with a deep, gravelly, weathered voice and a plain rural accent. Very slow, flat and quiet, with a tired breath. A patient old countryman who has seen it all.
 ```
 
-Words:
+Style:
 
 ```text
-Patience.
-
-These kids...
-
-Finished?
-
-Experience.
+CHARACTER: an old countryman who has won without any effort, dry and unimpressed. Very slow, flat and quiet.
+LINES:
+- "Patience.": a piece of advice, each syllable in its time.
+- "These kids...": a tired breath, shaking his head.
+- "Finished?": flat, he was already waiting.
+- "Experience.": that explains everything.
+Each line stands alone and lasts under a second and a half. Close, dry studio sound: no music, no echo, no other noises.
 ```
 
-- `roca-patience`: a piece of advice, each syllable in its time.
-- `roca-these-kids`: a sigh, shaking his head.
-- `roca-finished`: flat, he was already waiting.
-- `roca-experience`: the whole explanation.
+Text:
+
+```text
+Patience. <long pause> These kids... <long pause> Finished? <long pause> Experience.
+```
 
 ### Novato (`novato`)
 
-Voice:
+Voice (or the ready-made `Enceladus`):
 
 ```text
-A shy young man of about twenty with a light, high, slightly cracking voice. A beginner who has won by accident: nervous, breathless and unable to believe it. His voice trembles and goes up at the end. Dry studio sound, no music, no echo.
+A shy young man of about twenty with a light, high, slightly cracking voice and a neutral American accent. Breathless and nervous, going up at the end. A beginner who can't believe his luck.
 ```
 
-Words:
+Style:
 
 ```text
-No way!
-
-Mom!
-
-Wow...
-
-Mommy?
-
-Me?
+CHARACTER: a beginner who has won by accident and can't believe it, breathless, his voice trembling and cracking.
+LINES:
+- "No way!": a gasp, the voice cracks.
+- "Mom!": calling her from another room, thrilled.
+- "Wow...": whispered, with all the air.
+- "Mommy?": small and scared.
+- "Me?": a squeak, looking behind him.
+Each line stands alone and lasts under a second and a half. Close, dry studio sound: no music, no echo, no other noises.
 ```
 
-- `novato-no-way`: a gasp, the voice cracks.
-- `novato-mom`: calling her from another room, thrilled.
-- `novato-wow`: whispered, with all the air.
-- `novato-mommy`: small and scared.
-- `novato-me`: a squeak, looking behind him.
+Text:
+
+```text
+No way! <long pause> Mom! <long pause> Wow... <long pause> Mommy? <long pause> Me?
+```
 
 ### Calculadora (`calculadora`)
 
-Voice:
+Voice (or the ready-made `Kore`):
 
 ```text
-A woman in her late twenties with a cool, precise, slightly nasal voice. A brilliant statistician: dry, superior and a little bored, because she already knew the result. Perfect diction, even rhythm, almost no emotion, a hint of a smirk. Dry studio sound, no music, no echo.
+A woman in her late twenties with a cool, precise, slightly nasal voice, perfect diction and a neutral American accent. Even rhythm, almost no emotion. A brilliant, superior statistician.
 ```
 
-Words:
+Style:
 
 ```text
-As always.
-
-Obviously.
-
-So trivial.
-
-Calculated.
+CHARACTER: a statistician who knew the result before the game began, dry, superior and a little bored, with a hint of a smirk. Even and precise.
+LINES:
+- "As always.": a plain fact.
+- "Obviously.": bored, slightly stretched.
+- "So trivial.": weary, on a breath out.
+- "Calculated.": crisp, each syllable apart.
+Each line stands alone and lasts under a second and a half. Close, dry studio sound: no music, no echo, no other noises.
 ```
 
-- `calculadora-as-always`: a fact.
-- `calculadora-obviously`: bored, slightly stretched.
-- `calculadora-so-trivial`: a small sigh first.
-- `calculadora-calculated`: crisp, each syllable apart.
+Text:
+
+```text
+As always. <long pause> Obviously. <long pause> So trivial. <long pause> Calculated.
+```
 
 ### Fanfarrón (`fanfarron`)
 
-Voice:
+Voice (or the ready-made `Fenrir`):
 
 ```text
-A man in his forties with a big, warm, booming baritone. A vain old-school showman: theatrical and in love with himself, as if he spoke to the last row of a theatre. Rolling, generous, exaggerated, with long vowels and a flourish at the end. Dry studio sound, no music, no echo.
+A man in his forties with a big, warm, booming baritone and a theatrical transatlantic accent. Long, rolling vowels and a flourish at the end. A vain old-school showman in love with himself.
 ```
 
-Words:
+Style:
 
 ```text
-Why always me?
-
-Too easy.
-
-Magnificent!
-
-You're welcome.
+CHARACTER: a vain showman taking his applause, speaking to the last row of the theatre. Generous, exaggerated and delighted with himself.
+LINES:
+- "Why always me?": false modesty, delighted.
+- "Too easy.": with a chuckle inside the words.
+- "Magnificent!": huge, and about himself.
+- "You're welcome.": a bow to his public.
+Each line stands alone and lasts under a second and a half. Close, dry studio sound: no music, no echo, no other noises.
 ```
 
-- `fanfarron-why-always-me`: false modesty, delighted.
-- `fanfarron-too-easy`: with a chuckle in it.
-- `fanfarron-magnificent`: huge, about himself.
-- `fanfarron-youre-welcome`: a bow to his public.
+Text:
+
+```text
+Why always me? <long pause> Too easy. <long pause> Magnificent! <long pause> You're welcome.
+```
 
 ### Cabulera (`cabulera`)
 
-Voice:
+Voice (or the ready-made `Leda`):
 
 ```text
-A woman in her early twenties with a sweet, bubbly, musical voice. A superstitious girl who trusts her lucky charms: warm, playful and full of wonder, like someone who shares a secret. She smiles as she speaks. Dry studio sound, no music, no echo.
+A woman in her early twenties with a sweet, bubbly, musical voice and a neutral American accent. Warm and playful, she smiles as she speaks. A superstitious girl who trusts her lucky charms.
 ```
 
-Words:
+Style:
 
 ```text
-Lucky!
-
-Destiny.
-
-Knock on wood!
-
-It was written.
+CHARACTER: a superstitious girl whose lucky charm has just worked, playful and full of wonder, like someone who shares a secret.
+LINES:
+- "Lucky!": a little jump of joy.
+- "Destiny.": mysterious, half whispered.
+- "Knock on wood!": quick and playful.
+- "It was written.": a fortune teller, slow.
+Each line stands alone and lasts under a second and a half. Close, dry studio sound: no music, no echo, no other noises.
 ```
 
-- `cabulera-lucky`: a little jump of joy.
-- `cabulera-destiny`: mysterious, half whispered.
-- `cabulera-knock-on-wood`: quick and playful.
-- `cabulera-it-was-written`: a fortune teller, slow.
+Text:
+
+```text
+Lucky! <long pause> Destiny. <long pause> Knock on wood! <long pause> It was written.
+```
 
 ### Sombra (`sombra`)
 
-Voice:
+Voice (or the ready-made `Charon`):
 
 ```text
-A man in his forties with a very low, hoarse, whispery voice. A detective of an old black-and-white film: silent, cold and unreadable, hardly moving his lips. Almost a whisper, close to the microphone, no emotion. Dry studio sound, no music, no echo.
+A man in his forties with a very low, hoarse, whispery voice and a neutral American accent. Almost a whisper, close to the microphone, hardly moving his lips. A cold, silent detective from an old black-and-white film.
 ```
 
-Words:
+Style:
 
 ```text
-*coughs*
-
-Boo.
-
-Hm.
-
-Shhh.
+CHARACTER: a silent detective in the dark, cold and unreadable, almost a whisper, with no emotion at all.
+LINES:
+- "Ahem.": not a word: one short, dry cough with the mouth closed.
+- "Boo.": deadpan, not trying to scare anybody.
+- "Hm.": a low grunt with the mouth closed.
+- "Shhh.": soft, one second long.
+Each line stands alone and lasts under a second and a half. Close, dry studio sound: no music, no echo, no other noises.
 ```
 
-- `sombra-cough`: no word: one short, dry cough with the mouth closed.
-- `sombra-boo`: deadpan, not trying to scare anybody.
-- `sombra-hm`: a low grunt, mouth closed.
-- `sombra-shh`: one second, soft.
+Text:
+
+```text
+Ahem. <long pause> Boo. <long pause> Hm. <long pause> Shhh.
+```
 
 ### Cazadora (`cazadora`)
 
-Voice:
+Voice (or the ready-made `Gacrux`):
 
 ```text
-A woman in her late thirties with a low, husky, confident voice. A bounty hunter of the space frontier: cool, tough and sly, with a slight western drawl. Relaxed and unhurried, a wink in every word. Dry studio sound, no music, no echo.
+A woman in her late thirties with a low, husky, confident voice and a slight western drawl. Relaxed and unhurried. A cool, sly bounty hunter of the space frontier.
 ```
 
-Words:
+Style:
 
 ```text
-Exterminated.
-
-Mission accomplished.
-
-Gotcha.
-
-Bounty collected.
+CHARACTER: a bounty hunter who has just finished the job, cool, tough and sly, with a wink in every word. Relaxed and low.
+LINES:
+- "Exterminated.": reporting it, blowing the smoke off the gun.
+- "Mission accomplished.": cool, to the radio.
+- "Gotcha.": with a half smile.
+- "Bounty collected.": satisfied, counting the money.
+Each line stands alone and lasts under a second and a half. Close, dry studio sound: no music, no echo, no other noises.
 ```
 
-- `cazadora-exterminated`: reporting it, blowing the smoke off the gun.
-- `cazadora-mission-accomplished`: cool, to the radio.
-- `cazadora-gotcha`: with a half smile.
-- `cazadora-bounty-collected`: satisfied, counting the money.
+Text:
+
+```text
+Exterminated. <long pause> Mission accomplished. <long pause> Gotcha. <long pause> Bounty collected.
+```
 
 ### Voltio (`voltio`)
 
-Voice:
+Voice (or the ready-made `Puck`):
 
 ```text
-A young man of about twenty with a quick, bright, cheeky voice. A cocky online gamer in the middle of a stream: electric, teasing and full of himself. Fast and punchy, clipped endings, a smirk that you can hear. Dry studio sound, no music, no echo.
+A young man of about twenty with a quick, bright, cheeky voice and a neutral American accent. Fast and punchy, with clipped endings. A cocky online gamer in the middle of a stream.
 ```
 
-Words:
+Style:
 
 ```text
-Gee gee.
-
-Easy.
-
-Noobs.
-
-Noobies.
-
-Lag?
+CHARACTER: a cocky gamer who has just won live on stream, electric, teasing and full of himself, with a smirk that you can hear. Fast.
+LINES:
+- "Gee gee.": the letters GG, quick, one after the other.
+- "Easy.": drawn out and smug: "eeeasy".
+- "Noobs.": a scoff.
+- "Noobies.": mocking, as to a baby.
+- "Lag?": fake concern, going up.
+Each line stands alone and lasts under a second and a half. Close, dry studio sound: no music, no echo, no other noises.
 ```
 
-- `voltio-gg`: quick, one after the other (GG).
-- `voltio-ez`: drawn out, smug: "eeeasy" (EZ).
-- `voltio-noobs`: a scoff.
-- `voltio-noobies`: mocking, as to a baby.
-- `voltio-lag`: fake concern, going up.
+Text:
+
+```text
+Gee gee. <long pause> Easy. <long pause> Noobs. <long pause> Noobies. <long pause> Lag?
+```
