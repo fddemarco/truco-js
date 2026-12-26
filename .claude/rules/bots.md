@@ -71,6 +71,9 @@ paths:
   live-nolean). bots/planner.ts: the joint planner (family planner: one planner over all the team's cards, PIMC over the rivals' hidden cards with double-dummy rollouts;
   `share: 0` is planner-solo, each seat searching alone; TEAM_BOTS planner and planner-solo;
   the bound for `pnpm lab team gap --bound planner`); families team-random, team-local (core alone), socio (local core, socio layer) and composed.
+  bots/teamdeep.ts: the `team-deep` family, the 1 v 1 champion's net for one seat of a mano redonda, a net per format (parejas and redonda): it reads the cards played and the cantos by seat, the tantos said and the señas noticed, makes its `layer`'s señas ("live": official and true) and decides the rest itself;
+  it never goes to the mazo, since its partners may be people;
+  lab only until it is offered in teamCatalog.ts.
   bots/styles.ts: maniac, pasivo, scorekeeper (bars move with the score), mirror (adapts to the rival's habits), noisy (any bot plus random moves with chance epsilon: a difficulty knob).
   bots/caracter.ts: rule bots with people's habits (remador risks more when losing near the end and less when winning, codicioso raises strong hands, zorro traps and bluffs), offered at the table;
   bandit.ts: a bandit over rule bots (`arms`, a JSON list; one arm plays each mano and what the mano did to the chance of the partido decides who plays next;
@@ -93,7 +96,10 @@ paths:
   a hunter (`--self 0 --league 0 --pool <bot>`) measures a bot's exploitability;
   `pnpm lab rl` gates every iteration with an eval and keeps the best), es.ts (`pnpm lab es`: evolution strategies on an rl net's weights, fitness = partidos won on common deals), cfr.ts (`pnpm lab cfr`: external-sampling MCCFR with regret matching+ on the 1v1 mano, payoff the change in the chance of winning the partido by score), notebook.ts (notes: hypothesis before the run, results, verdict), catalog.ts (bots by name), ratings.ts (round robin of the roster through the package's `roundRobin`, `notebook/ratings.json` + `ratings.md`), nash.ts (the Nash mixture of a saved round robin), team.ts (`pnpm lab team eval <cand> --vs <base> --players 4|6 [--leak q] [--error e]`, `pnpm lab team elo --players 4|6 [--bots a,b]` `pnpm lab team sweep --grid log|linear --compare cand/base/opp;...` and `pnpm lab team gap --layers a,b [--off-turn 1] [--senas-per-turn n]`: each seña layer's share of the clique oracle's gain over playing alone;
   duplicate partidos with the teams swapped, paired over a team pool of homogeneous and mixed-strength lineups, Elo anchored on team-random into notebook/ratings-parejas.md / ratings-redonda.md (only without --bots), a sweep of seña transmission error by leak;
-  a team is a lineup `a+b(+c)`, one bot per seat; a bot is a TEAM_BOTS name or `<core>@<layer>`, e.g. `local-sheriff@lean`), human.ts (`pnpm lab human new|show|move|review|stats`: a person against a bot, one move per command, seeing only their own cards;
+  a team is a lineup `a+b(+c)`, one bot per seat; a bot is a TEAM_BOTS name or `<core>@<layer>`, e.g. `local-sheriff@lean`), mesaGame.ts (team bots as a `LabGame`, so `evaluate` runs them on every core;
+  the metric is the table: parejas, redonda, and each `-sin-senas`), teamDeep.ts and teamRun.ts (`pnpm lab team deep --players 4|6`: trains a team net as deep.ts does, its rollouts on a Mesa with partners, some of them pool bots (`--mixed`), some tables without señas (`--mute`);
+  start it from a full imitation (`--teach`): from a weak one it learns to gamble the partido;
+  `pnpm lab team compare "a;b"`: over the training pool, teams held out of it, and tables without señas), human.ts (`pnpm lab human new|show|move|review|stats`: a person against a bot, one move per command, seeing only their own cards;
   a game is a seed plus the player's moves in notebook/human/<slug>.json, replayed every command;
   a finished partido keeps every mano in the golden games' shape;
   review: both hands, the champion's pick at each of the player's decisions, each mano replayed with the champion in the player's seat), cli.ts (`pnpm lab eval|tune|rl|deep|compare|es|cfr|elo|roster|team|verdict|promote|status|tables|play|human|bots`), bench.ts (`pnpm lab:bench`).

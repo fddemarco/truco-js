@@ -109,16 +109,13 @@ export function partidoChances(
   const rng = new Rng(seed);
   const seats = [build(spec), build(rival ?? spec)];
   const obs = new Observation();
-  const cells = Math.ceil(30 / BUCKET);
-  type Counts = Map<number, number>;
   const add = (to: Counts, key: number) => to.set(key, (to.get(key) ?? 0) + 1);
   // By who is mano (0: spec) and the pair of buckets, how often each pair of points came; and
   // over every score, for a pair never seen.
   const counts: Counts[][] = [0, 1].map(() =>
-    Array.from({ length: cells * cells }, () => new Map()),
+    Array.from({ length: CELLS * CELLS }, () => new Map()),
   );
   const all: Counts[] = [new Map(), new Map()];
-  const cell = (a: number, b: number) => Math.floor(a / BUCKET) * cells + Math.floor(b / BUCKET);
   for (let played = 0, g = 0; played < manos; g++) {
     const p = new Partido(30, g & 1);
     p.score[0] = rng.int(30);
@@ -131,13 +128,27 @@ export function partidoChances(
       for (const me of rival ? [0] : [0, 1]) {
         const key = Math.min(d.points[me], 30) * 31 + Math.min(d.points[1 - me], 30);
         const m = d.mano === me ? 0 : 1;
-        add(counts[m][cell(p.score[me], p.score[1 - me])], key);
+        add(counts[m][scoreCell(p.score[me], p.score[1 - me])], key);
         add(all[m], key);
       }
       p.close();
       played++;
     }
   }
+  return chancesFrom(counts, all);
+}
+
+/** The points a mano gave and how often: `points * 31 + the rival's` -> times. */
+export type Counts = Map<number, number>;
+
+/** The index of a pair of scores among `chancesFrom`'s buckets. */
+export const scoreCell = (a: number, b: number): number =>
+  Math.floor(a / BUCKET) * CELLS + Math.floor(b / BUCKET);
+export const CELLS = Math.ceil(30 / BUCKET);
+
+/** The table of `partidoChances` from the points seen: by who is mano and the scores' cell,
+ * and over every score. */
+export function chancesFrom(counts: Counts[][], all: Counts[]): Float64Array {
   const dists = counts.map((byCell, m) =>
     byCell.map((own) => {
       const from = own.size ? own : all[m];
@@ -158,7 +169,7 @@ export function partidoChances(
         else if (b >= 30) W[i] = 0;
         else {
           let w = 0;
-          for (const [x, y, q] of dists[m][cell(a, b)])
+          for (const [x, y, q] of dists[m][scoreCell(a, b)])
             // Then the mano passes.
             w += q * W[(Math.min(30, a + x) * 31 + Math.min(30, b + y)) * 2 + (1 - m)];
           W[i] = w;

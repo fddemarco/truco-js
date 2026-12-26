@@ -36,7 +36,7 @@ Each says what it changes, why we expect it to help, and how we'd see it.
 - [x] P2 (notes 0036-0040: magnet keeps exploitability at the champion's level; Nash/PSRO beats the champion head to head; tabular MCCFR unconverged) From the poker research (research/poker-ai.md): a KL penalty toward the averaged weights (magnetic mirror descent / Nash policy gradient); opponents drawn by Nash weights from the round robin; tabular MCCFR for the 1v1 mano with a partido-chance table by score.
 - [ ] P2 Deep CFR or a ReBeL-style value net for the canto decisions only, with hand strength from the random-play tables as the input (note 0040: tables were far from converged at 600k iterations).
 - [ ] P1 Team señas that carry what the holder can't act on alone: "pass the truco to me" (a partner with a brava stays quiet so the rival doesn't fold early), the envido for the team's best tanto (who should sing it), and answers to a rival's canto from the team's combined hand.
-- [ ] P1 RL for teams: one shared policy for every seat of a team over the TeamObservation (the señas noticed as inputs), trained against the team pool, as in 1 v 1.
+- [x] P1 (notes 0117-0122: +32% over the table's best team bot) RL for teams: one shared policy for every seat of a team over the TeamObservation (the señas noticed as inputs), trained against the team pool, as in 1 v 1.
 - [ ] P2 Spy bots: read leaked rival señas into both answering and card play (which rival holds the brava, whether to save my card), and an adaptive signaller that stops when the rivals show they read señas.
 - [ ] P2 The reglamento format (redondas plus pica-pica manos with three duels): a sim for the three-duel pica-pica hand, then one bot that plays both.
 - [ ] P2 Rated team bots at the table (parejas and redonda, the host's browser plays them), like the 1 v 1 roster.
@@ -71,9 +71,11 @@ Each says what it changes, why we expect it to help, and how we'd see it.
 - [-] P1 (notes 0103-0105: what the net sees and chooses mattered, not its size) A bigger net (`--hidden 64`) for the loop: with 32 hidden units, note 0096 closed the hunters' holes by getting worse against most other rivals, and opened a new one.
 - [ ] P1 Train on rivals that differ every partido (the pool's bots with their thresholds jittered, past snapshots), so a net with memory learns to read a style instead of recognizing the pool: deep-64-gru led on the pool and trailed on new rivals (note 0110).
 - [ ] P1 Mix the two ways to learn: a policy with a value head on every move (`--learn value` did best on the held-out bots for its training time, note 0105).
-- [ ] P2 `deep` for teams: the same net over a TeamObservation, the partners' señas as inputs.
+- [x] P2 (notes 0117-0122) `deep` for teams: the same net over a TeamObservation, the partners' señas as inputs.
 - [ ] P2 `deep` runs longer than an hour, with the learning rate held up: the checks of note 0108 flattened as its rate fell.
 - [x] P1 (Franco; notes 0112-0116: veleta-2, at the table as Veleta) Small bandits over rule bots that hedge: the worst rivals matter, not the mean.
 - [ ] P2 Teach a bandit from more than the points: whether the rival paid or refused the falta says at once if faltero works, and a partido has only about 15 manos to learn from.
 - [ ] P2 Keep what a bandit learned about a person from one partido to the next (in their browser), so it starts from the arm that worked last time.
 - [ ] P3 Tune by the worst quarter (`tune --metric` only knows means): veleta-2's prior came from a one-off random search.
+- [ ] P1 Offer the team nets at the table as each format's champion (teamCatalog.ts, teamRoster.json, the dice), with noise levels as the 1 v 1 champion has.
+- [ ] P1 Team rivals that aren't threshold bots in the training pool (planner-solo with few samples, past snapshots of the net): the search bot is the net's hardest rival (notes 0119, 0120).
