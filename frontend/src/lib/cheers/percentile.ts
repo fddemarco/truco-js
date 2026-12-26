@@ -1,7 +1,7 @@
 /**
  * One way for a game to score its moves ($lib/cheers/grade.ts): by how rare their points are
- * among the bots' plays. The game brings its table of them (`lib/<game>/scores.json`), measured
- * by `tools/scores/measure.py`.
+ * among the bots' plays. The game brings its table of them (`lib/<game>/scores.json`), or one per
+ * kind of play when the same points are rarer in some, measured by `tools/scores/measure.py`.
  */
 import type { Level, Score } from "./words";
 

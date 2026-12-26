@@ -19,6 +19,8 @@ paths:
 - **They have to stay rare:** about 10% of the plays reach level 1, 5% level 2 and 1% level 3.
   The games so far do it with `byPercentile` (`lib/cheers/percentile.ts`): the points of a play against the game's own table of the bots' plays, `lib/<game>/scores.json`.
   `tools/scores/measure.py` writes it from `tools/scores/<game>.py`, which works out the same points as the game's `cheers.ts`: change both together and measure again (`cd backend && uv run python ../tools/scores/measure.py <game>`).
+  When the same points are rarer in some kinds of play than in others, `plays` gives `(kind, points)` and the file has a table per kind.
+- **Truco's play is a mano,** by the points the team wins it by (its own less the rivals'), against the table of its kind and players (`redonda-4`, `pica_pica-6`...): a pica-pica adds up a duelo per pair, so more players win it by more.
 - Only plays of this device's seats and their partners count, never a rival's or, for who only watches, anyone's.
   After a word, only a higher level gets another for 45 s (`REST_MS`).
 - The player switches them off in the settings (`profile.cheers`, on by default; `lib/components/CheersSettings.svelte`): no word, no voice, and nothing is fetched.

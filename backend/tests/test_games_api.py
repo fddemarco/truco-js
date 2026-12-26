@@ -118,6 +118,9 @@ def test_one_human_against_bots_plays_a_full_partido(client):
     assert max(end["score"]) == 30
     assert end["result"]["winner"] in (0, 1)
     assert any(e["kind"] == "fin_mano" for e in end["events"])
+    # The table where a mano ends still says its kind (the UI's words go by it).
+    last = [s for s in end["steps"] if any(e["kind"] == "fin_mano" for e in s["events"])]
+    assert last and all(s["view"]["hand_kind"] in ("redonda", "pica_pica") for s in last)
 
 
 def test_interactive_partido_with_bots(client):

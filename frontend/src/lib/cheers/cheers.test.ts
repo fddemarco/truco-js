@@ -107,8 +107,18 @@ describe("the words", () => {
 });
 
 describe("percentiles", () => {
-  const TABLES = byGame(
-    import.meta.glob<ScoreTable>("../*/scores.json", { eager: true, import: "default" }),
+  // One table per game, or one per kind of play.
+  const TABLES = Object.entries(
+    byGame(
+      import.meta.glob<ScoreTable | Record<string, ScoreTable>>("../*/scores.json", {
+        eager: true,
+        import: "default",
+      }),
+    ),
+  ).flatMap(([id, t]): [string, string, ScoreTable][] =>
+    "percentiles" in t
+      ? [[id, "", t as ScoreTable]]
+      : Object.entries(t).map(([kind, table]) => [id, kind, table]),
   );
   const GAMES = byGame(
     import.meta.glob<GameCheers>("../*/cheers.ts", { eager: true, import: "default" }),
@@ -120,7 +130,7 @@ describe("percentiles", () => {
     expect(levels).toEqual([0, 0, 1, 1, 2, 3, 3]);
   });
 
-  it.each(Object.entries(TABLES))("%s's table goes up and reaches the three levels", (id, t) => {
+  it.each(TABLES)("%s's table %s goes up and reaches the three levels", (id, _, t) => {
     expect(GAMES[id]).toBeDefined();
     expect(t.plays).toBeGreaterThan(1000);
     const up = (column: number) => t.percentiles.map((row) => row[column]);
@@ -137,15 +147,36 @@ describe("each game scores its moves", () => {
   const level = (game: GameCheers<any>, b: never, mySeats = [0]): Score =>
     cheerFor(game, b, mySeats)?.level ?? 0;
 
-  it("truco: the points a mano pays the team, a partner's too, never a rival's", () => {
-    const mano = (points: number[]) =>
-      beat({ event: { kind: "fin_mano", points } }, { seats: teams });
-    expect([1, 2, 4, 5, 6].map((n) => level(truco, mano([n, 0])))).toEqual([0, 0, 1, 2, 3]);
+  /** The end of a mano of truco: a table of `players`, all in pairs of rivals. */
+  const mano = (points: number[], hand_kind = "redonda", players = 4) =>
+    beat(
+      { event: { kind: "fin_mano", points } },
+      {
+        hand_kind,
+        seats: Array.from({ length: players }, (_, seat) => ({ seat, team: seat % 2 })),
+      },
+    );
+
+  it("truco: what the team wins a mano by, a partner's too, never a rival's", () => {
+    expect([1, 3, 4, 5, 6].map((n) => level(truco, mano([n, 0])))).toEqual([0, 0, 1, 2, 3]);
     expect(level(truco, mano([6, 0]), [2])).toBe(3);
     expect(level(truco, mano([6, 0]), [1])).toBe(0);
+    expect(level(truco, mano([0, 6]), [1])).toBe(3);
     expect(level(truco, mano([6, 0]), [])).toBe(0);
+    // Only the difference counts: the rivals' points take from it.
+    expect(level(truco, mano([6, 2]))).toBe(1);
+    expect(level(truco, mano([6, 5]))).toBe(0);
+    expect(level(truco, mano([4, 6]))).toBe(0);
     const envido = beat({ event: { kind: "envido_resuelto", points: [6, 0] } }, { seats: teams });
     expect(level(truco, envido)).toBe(0); // it counts when the mano ends
+  });
+
+  it("truco: a pica-pica takes more the more duelos it adds up", () => {
+    const first = (players: number) =>
+      Array.from({ length: 12 }, (_, n) => n).find((n) =>
+        level(truco, mano([n, 0], "pica_pica", players)),
+      );
+    expect([2, 4, 6].map(first)).toEqual([3, 5, 6]);
   });
 
   it("generala: the points written, once the dice have landed", () => {
