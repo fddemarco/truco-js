@@ -257,7 +257,7 @@ A seat in `POST /api/games`:
 {"kind": "client_bot", "client_bot": "<name from the frontend's roster>"}  // any format and mode
 ```
 
-Characters: `tiburon`, `maniaca`, `roca`, `novato`, `calculadora`, `fanfarron`, `cabulera`, `sombra`, `cazadora` and `voltio`. Without one, each seat draws a free one at random. `scoring` is `{"target": 15, "chains": [{"chain": ["envido", "envido"], "quiero": 5}]}`, and anything left out plays as the reglamento. It also takes the variants of [truco-variants.md](truco-variants.md): `flor` (`true`), `falta` (`reglamento`, `puntero`, `partido`) and `early_mazo` (1 or 2).
+Characters: `tiburon`, `maniaca`, `roca`, `novato`, `calculadora`, `fanfarron`, `cabulera`, `sombra`, `cazadora` and `voltio`. Without one, each seat draws a free one at random. `scoring` is `{"target": 15, "chains": [{"chain": ["envido", "envido"], "quiero": 5}]}`, and anything left out plays as the reglamento. It also takes the variants of [truco-variants.md](truco-variants.md): `flor` (`true`), `falta` (`reglamento`, `puntero`, `partido`), `early_mazo` (1 or 2) and `pica_pica` (`suma`, `diferencia`).
 
 ### The other games
 

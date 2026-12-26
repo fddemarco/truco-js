@@ -112,7 +112,14 @@ describe("partida local", () => {
     expect(screen.getByRole("button", { name: /Personalizar/ }).textContent).toContain(
       "Bonaerense",
     );
-    const scoring = { target: 40, chains: [], falta: "reglamento", flor: true, early_mazo: 2 };
+    const scoring = {
+      target: 40,
+      chains: [],
+      falta: "reglamento",
+      flor: true,
+      early_mazo: 2,
+      pica_pica: "suma",
+    };
     expect((await started()).body.scoring).toEqual(scoring);
 
     await click("button", /Personalizar/);
@@ -124,6 +131,31 @@ describe("partida local", () => {
     expect(within(versions).queryByRole("radio", { checked: true })).toBeNull(); // a mix
     await click("button", "Cerrar");
     expect((await started()).body.scoring).toEqual({ ...scoring, flor: false, falta: "partido" });
+  });
+
+  it("scores the pica-pica by difference, where there is pica-pica", async () => {
+    open();
+    const toggle = { name: "Pica-pica por diferencia" };
+    const custom = () => screen.getByRole("button", { name: /Personalizar/ }).textContent;
+    await click("button", /Personalizar/);
+    await click("button", /^Variantes/);
+    expect(screen.queryByRole("switch", toggle)).toBeNull(); // 1 v 1: a single duelo
+    await click("button", "Cerrar");
+
+    await click("radio", "3 v 3");
+    await click("button", /Personalizar/);
+    await click("button", /^Variantes/);
+    await click("switch", toggle.name);
+    await click("button", "Cerrar");
+    expect((await started()).body.scoring).toMatchObject({ pica_pica: "diferencia" });
+    expect(custom()).not.toContain("Reglamento");
+    const mixed = custom();
+
+    // Kept for the next table with pica-pica, and not counted where there is none.
+    await click("radio", "2 v 2");
+    expect(custom()).toBe(mixed);
+    await click("radio", "1 v 1");
+    expect(custom()).not.toBe(mixed);
   });
 
   it("goes back from the points page to Personalizar", async () => {

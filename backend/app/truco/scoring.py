@@ -16,6 +16,7 @@ A table can also play by the variants people agree on (`docs/truco-variants.md`)
 - flor: the table plays with flor (`app/truco/flor.py`).
 - early_mazo: the points for a team that goes to the mazo before playing a card or singing, with
   nothing sung in the mano: 1 (the reglamento), or 2 (the Torneos Bonaerenses, 6.1).
+- pica_pica: how the duelos of a pica-pica mano are scored (`PicaPicaRule`).
 The envido that doesn't add up along the chain needs no rule: it is two chains' points.
 
 Applies in both rule modes. Tournaments always use the reglamento (`Scoring()`).
@@ -54,6 +55,13 @@ class FaltaRule(StrEnum):
     REGLAMENTO = "reglamento"  # both in malas: the partido; else what the leader lacks (11.3)
     PUNTERO = "puntero"  # always what the leader lacks
     PARTIDO = "partido"  # always what the winner of the envido lacks: it decides the partido
+
+
+class PicaPicaRule(StrEnum):
+    """What a pica-pica mano gives. One against one there is only one duelo: nothing changes."""
+
+    SUMA = "suma"  # every point of every duelo, for whoever won it (15.1, 16.2)
+    DIFERENCIA = "diferencia"  # the team ahead over all its duelos scores the difference
 
 
 @dataclass(frozen=True)
@@ -102,6 +110,7 @@ class Scoring:
     falta: FaltaRule = FaltaRule.REGLAMENTO
     flor: bool = False
     early_mazo: int = 1
+    pica_pica: PicaPicaRule = PicaPicaRule.SUMA
 
     def __post_init__(self) -> None:
         if not MIN_TARGET <= self.target <= MAX_TARGET:
@@ -124,6 +133,7 @@ class Scoring:
         falta: FaltaRule = FaltaRule.REGLAMENTO,
         flor: bool = False,
         early_mazo: int = 1,
+        pica_pica: PicaPicaRule = PicaPicaRule.SUMA,
     ) -> "Scoring":
         """From a list of definitions; a chain defined twice is an error."""
         out: dict[Chain, ChainPoints] = {}
@@ -132,7 +142,7 @@ class Scoring:
             if key in out:
                 raise ScoringError(f"chain defined twice: {' → '.join(key)}")
             out[key] = points
-        return cls(target, out, falta, flor, early_mazo)
+        return cls(target, out, falta, flor, early_mazo, pica_pica)
 
     @property
     def by_the_book(self) -> bool:
@@ -153,6 +163,21 @@ class Scoring:
     def capped(self, current: int, gained: int) -> int:
         """Anything above the target is discarded (1.5)."""
         return min(self.target, current + gained)
+
+    # --- pica-pica -----------------------------------------------------------------------
+
+    @property
+    def by_difference(self) -> bool:
+        """A pica-pica mano is scored as a whole once its last duelo ends, so no duelo can end
+        the partido before: a later one may take the points back."""
+        return self.pica_pica == PicaPicaRule.DIFERENCIA
+
+    def pica_pica_points(self, won: tuple[int, int]) -> tuple[int, int]:
+        """What a pica-pica mano gives each team, from the points they won in its duelos."""
+        if not self.by_difference:
+            return won
+        least = min(won)
+        return (won[0] - least, won[1] - least)
 
     # --- envido --------------------------------------------------------------------------
 

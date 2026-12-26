@@ -858,6 +858,9 @@ export const en: Record<SharedKey, string> = {
   "variant.mazo.name": "Mazo before playing, 2 points",
   "variant.mazo":
     "Going to the mazo before playing a card, with nothing sung, gives the rival 2 points instead of 1.",
+  "variant.diferencia.name": "Pica-pica by difference",
+  "variant.diferencia":
+    "In a pica-pica mano each team's duelos are added up, and the team with more scores only the difference: 7 to 4 is 3 points. A tie scores nothing.",
   "setup.whispersHint": "On your turn, it says what it would play.",
   "setup.points": "Points of each canto",
   "setup.pointsOwn": "Changed by you",

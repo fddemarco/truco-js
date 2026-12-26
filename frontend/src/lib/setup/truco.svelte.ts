@@ -10,7 +10,7 @@ import { profile, updateProfile } from "$lib/profile.svelte";
 import { saveAssisted } from "$lib/table/storage";
 import { botCard, botGroups, botSeat, championOf, shortlist, type BotSources } from "./bots";
 import { partyOf, type BotMenu, type BotSeat, type Field, type SetupGame } from "./game";
-import { change, read, toOptions, withScoring } from "./options";
+import { change, read, scoringInPlay, toOptions, withScoring } from "./options";
 import PointsPage from "./PointsPage.svelte";
 import {
   ownChains,
@@ -87,7 +87,8 @@ export const TRUCO: SetupGame<GameOptions> = {
 
   title: (options) => versus(read(options).setup.size),
   facts(options) {
-    const { setup, scoring } = read(options);
+    const { setup } = read(options);
+    const scoring = scoringInPlay(options);
     const redondas = setup.size > 2 && setup.soloRedondas;
     const version = versionOf(scoring);
     return [
@@ -163,7 +164,8 @@ export const TRUCO: SetupGame<GameOptions> = {
           return options;
         },
       });
-    const version = versionOf(scoring);
+    const played = scoringInPlay(options);
+    const version = versionOf(played);
     fields.unshift({
       id: "version",
       kind: "presets",
@@ -174,7 +176,7 @@ export const TRUCO: SetupGame<GameOptions> = {
       changed: version !== "reglamento",
       set: (v) => withScoring(options, withVersion(scoring, v as VersionId)),
     });
-    const variants = variantsOf(scoring);
+    const variants = variantsOf(played);
     fields.push({
       id: "variants",
       kind: "page",

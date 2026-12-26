@@ -17,7 +17,7 @@ from app.truco.hand import ActionKind as K
 from app.truco.party import run
 from app.truco.party.base import REGISTRY
 from app.truco.party.setup import PartySetup
-from app.truco.scoring import REGLAMENTO, FaltaRule, Scoring
+from app.truco.scoring import REGLAMENTO, FaltaRule, PicaPicaRule, Scoring
 from tests.test_games_api import BOT, HUMAN, create_format, h, join, next_mano, pick, view
 from tests.test_registry import load
 
@@ -208,12 +208,12 @@ def test_a_duelo_state_has_only_its_own_moves_and_a_fixed_falta():
     assert now.points == [0, 0]
 
 
-def duelo() -> GameSession:
+def duelo(scoring: Scoring = REGLAMENTO) -> GameSession:
     """A 2 v 2 partido at 6-3, in a pica-pica mano just dealt."""
     seats = [Seat("human", "Ana", ROCA)] + [
         Seat("bot", f"Bot {i}", ROCA, client_bot="x") for i in (1, 2, 3)
     ]
-    config = GameConfig(format=Format.PAREJAS_PICA_PICA)
+    config = GameConfig(format=Format.PAREJAS_PICA_PICA, scoring=scoring)
     game = GameSession("g", config, seats, random.Random(2))
     game.join(0, "Ana")
     game._deal()
@@ -222,6 +222,28 @@ def duelo() -> GameSession:
     game.match.pica_pica_started = True
     game._deal()
     return game
+
+
+def test_by_difference_no_duelo_reaches_the_target_in_the_sims():
+    """The sims end the partido at the target; where only the difference of the whole mano
+    scores, the browser is told a lower score with the same lead."""
+    game = duelo(Scoring(pica_pica=PicaPicaRule.DIFERENCIA))
+    hand = game.match.hand
+    seat = next(s for s in hand.current.seats if game.seats[s].client_bot)
+    token = game.seats[seat].token
+    assert game.bot_state(token).score == [6, 3]
+    hand.current.scores = (31, 24)
+    state = game.bot_state(token)
+    assert state.score == [19, 12] and state.score[0] + 10 < state.target
+
+
+@pytest.mark.parametrize("mode", ["strict", "interactive"])
+@pytest.mark.parametrize("fmt", ["reglamento", "parejas_pica_pica"])
+def test_client_bots_play_the_pica_pica_by_difference(fmt, mode):
+    scoring = Scoring(pica_pica=PicaPicaRule.DIFERENCIA)
+    games = [host(fmt, mode, None, seed, scoring=scoring)["game"] for seed in range(4)]
+    manos = [r for g in games for r in g.match.history if r.kind == "pica_pica"]
+    assert manos and all(min(r.points) == 0 for r in manos)
 
 
 def test_a_withdrawn_canto_leaves_the_bots_moves():

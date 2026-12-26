@@ -5,7 +5,7 @@
  * (GET /api/games/scoring) with the reglamento's points, which are the defaults: anything not
  * configured plays as the reglamento. Each chain is defined at most once.
  */
-import type { ChainInfo, ChainSetup, FaltaRule, ScoringInfo } from "$lib/api/client";
+import type { ChainInfo, ChainSetup, FaltaRule, PicaPicaRule, ScoringInfo } from "$lib/api/client";
 
 export type Family = ChainInfo["family"];
 export const FAMILIES: Family[] = ["envido", "truco"];
@@ -19,6 +19,8 @@ export interface ScoringPrefs {
   flor: boolean;
   /** The points for a team when the other goes to the mazo before playing or singing. */
   early_mazo: 1 | 2;
+  /** A pica-pica mano gives every point of its duelos, or only the difference between the teams. */
+  pica_pica: PicaPicaRule;
 }
 
 export const FALTA_RULES: FaltaRule[] = ["reglamento", "puntero", "partido"];
@@ -32,6 +34,7 @@ export const DEFAULT_SCORING: ScoringPrefs = {
   falta: "reglamento",
   flor: false,
   early_mazo: 1,
+  pica_pica: "suma",
 };
 
 /** Spanish in every locale. */
@@ -113,6 +116,7 @@ export function parseScoring(raw: unknown): ScoringPrefs {
     falta: FALTA_RULES.find((r) => r === data.falta) ?? DEFAULT_SCORING.falta,
     flor: data.flor === true,
     early_mazo: data.early_mazo === 2 ? 2 : 1,
+    pica_pica: data.pica_pica === "diferencia" ? "diferencia" : "suma",
   };
 }
 
@@ -134,8 +138,9 @@ export const removeChain = (chains: readonly ChainSetup[], chain: readonly strin
 /** What a new game sends: null when it is all the reglamento. */
 export function scoringSetup(prefs: ScoringPrefs) {
   const chains = prefs.chains.filter((c) => c.quiero !== null || c.no_quiero !== null);
-  const { target, falta, flor, early_mazo } = prefs;
-  const usual = falta === DEFAULT_SCORING.falta && !flor && early_mazo === 1;
+  const { target, falta, flor, early_mazo, pica_pica } = prefs;
+  const usual =
+    falta === DEFAULT_SCORING.falta && !flor && early_mazo === 1 && pica_pica === "suma";
   if (target === DEFAULT_TARGET && !chains.length && usual) return null;
-  return { target, chains, falta, flor, early_mazo };
+  return { target, chains, falta, flor, early_mazo, pica_pica };
 }

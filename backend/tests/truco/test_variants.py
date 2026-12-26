@@ -1,5 +1,6 @@
 """The variants a table can play by (docs/truco-variants.md): flor (not in the reglamento, 1.6),
-the falta envido, and what an early mazo is worth. Each is checked in both rule modes."""
+the falta envido, what an early mazo is worth, and the pica-pica by
+difference. Each is checked in both rule modes."""
 
 import random
 
@@ -15,8 +16,8 @@ from app.truco.hand import Action, ActionKind, Contest, IllegalAction, PicaPicaH
 from app.truco.match import Match
 from app.truco.party.run import pool
 from app.truco.party.setup import PartySetup
-from app.truco.scoring import FaltaRule, Scoring, ScoringError
-from tests.truco.test_hand import c
+from app.truco.scoring import ChainPoints, FaltaRule, PicaPicaRule, Scoring, ScoringError
+from tests.truco.test_hand import HANDS, c
 
 K = ActionKind
 MODES = [RuleMode.STRICT, RuleMode.INTERACTIVE]
@@ -299,3 +300,94 @@ def test_bots_weigh_their_flor():
     poor = duel(RuleMode.STRICT, FLOR_38, [c(10, "copa"), c(11, "copa"), c(1, "copa")])
     act(poor, K.FLOR)
     assert plays(poor) == K.NO_QUIERO
+
+
+# --- pica-pica by difference ---------------------------------------------------------------
+
+DIFFERENCE = Scoring(pica_pica=PicaPicaRule.DIFERENCIA)
+
+
+def pica_pica(mode, scoring=DIFFERENCE, score=(6, 3)) -> Match:
+    """A 3 v 3 partido in a pica-pica mano: duelos 0-3, 1-4 and 2-5 (15.4)."""
+    config = GameConfig(mode=mode, scoring=scoring)
+    m = Match(first_dealer=4, rng=random.Random(1), config=config)
+    m.deal()
+    m.play(Action(K.NOS_VAMOS), m.hand.to_act)
+    m.score = list(score)
+    m.pica_pica_started = True
+    m.deal(HANDS)
+    assert isinstance(m.hand, PicaPicaHand) and m.hand.pairs == [(0, 3), (1, 4), (2, 5)]
+    return m
+
+
+def leave(m: Match, seat: int, *, truco: int = 0) -> None:
+    """`seat` leaves their duelo: 1 point for the rival, or what the `truco` calls querido are."""
+    rival = next(s for s in m.hand.current.seats if s != seat)
+    calls = [K.TRUCO, K.RETRUCO, K.VALE_CUATRO][:truco]
+    singer = m.hand.to_act
+    for call in calls:
+        m.play(Action(call), singer)
+        singer = rival if singer == seat else seat
+    if calls:
+        m.play(Action(K.QUIERO), singer)
+    if m.hand.to_act != seat:
+        m.play(Action.play(m.hand.current.hands[rival][0]), rival)
+    m.play(Action(K.MAZO), seat)
+
+
+@pytest.mark.parametrize("mode", MODES)
+@pytest.mark.parametrize(
+    ("scoring", "points"), [(Scoring(), (4, 2)), (DIFFERENCE, (2, 0))], ids=["suma", "diferencia"]
+)
+def test_a_pica_pica_mano_gives_the_sum_or_the_difference(mode, scoring, points):
+    m = pica_pica(mode, scoring)
+    leave(m, 3, truco=3)  # team 0 wins a vale cuatro
+    leave(m, 4)
+    leave(m, 2)
+    # Over the whole mano, not duelo by duelo.
+    assert m.hand is None and m.history[-1].points == points
+    assert m.score == [6 + points[0], 3 + points[1]]
+
+
+@pytest.mark.parametrize("mode", MODES)
+def test_a_tied_pica_pica_mano_gives_nothing(mode):
+    m = pica_pica(mode)
+    leave(m, 3, truco=1)
+    leave(m, 4)
+    leave(m, 2)
+    assert m.history[-1].points == (0, 0) and m.score == [6, 3]
+
+
+@pytest.mark.parametrize("mode", MODES)
+@pytest.mark.parametrize(("last", "score"), [(5, [30, 3]), (2, [24, 11])])
+def test_by_difference_every_duelo_is_played_before_the_partido_ends(mode, last, score):
+    # 15.1 stops the mano when a team reaches the target; here a later duelo can take it back.
+    eight = {("truco",): ChainPoints(quiero=8)}
+    m = pica_pica(mode, Scoring(30, eight, pica_pica=PicaPicaRule.DIFERENCIA), score=(24, 3))
+    leave(m, 3, truco=1)
+    assert m.hand.live_scores() == (32, 3) and len(m.hand.duels) == 2
+    leave(m, 4, truco=1)
+    assert m.hand.live_scores() == (24, 3) and len(m.hand.duels) == 3
+    leave(m, last, truco=1)
+    assert m.score == score and m.finished == (score[0] == 30)
+
+
+def test_by_difference_an_upheld_reclamo_moves_the_whole_mano():
+    # 15.9: the last duelo's points go to the rival, and the mano is scored again.
+    m = pica_pica(RuleMode.INTERACTIVE)
+    leave(m, 3, truco=1)
+    leave(m, 4)
+    m.play(Action(K.ENVIDO), 2)
+    m.play(Action(K.QUIERO), 5)
+    m.play(Action.declare(33), 2)  # a lie
+    m.play(Action(K.SON_BUENAS), 5)
+    m.play(Action(K.MAZO), 2)
+    assert m.history[-1].points == (2, 0) and m.score == [8, 3]
+    m.play(Action(K.RECLAMAR), 5)
+    assert m.history[-1].points == (0, 2) and m.score == [6, 5]
+
+
+def test_a_mano_redonda_and_one_against_one_score_the_same():
+    h = duel(RuleMode.STRICT, NONE_A, NONE_B, DIFFERENCE, scores=(0, 29))
+    act(h, K.MAZO)
+    assert h.points == [0, 1] and h.match_point

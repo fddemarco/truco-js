@@ -25,6 +25,7 @@ from app.truco.scoring import (
     MAX_TARGET,
     MIN_TARGET,
     FaltaRule,
+    PicaPicaRule,
 )
 from app.truco.signals import BodySpot, Sena
 
@@ -63,6 +64,9 @@ class ScoringSetup(BaseModel):
     flor: bool = False  # play with flor, contraflor and contraflor al resto
     # What a team gets when the other goes to the mazo before playing a card or singing.
     early_mazo: Literal[1, 2] = 1
+    # A pica-pica mano gives every point of its duelos (suma), or the team ahead over all of them
+    # the difference (diferencia). Formats without pica-pica manos ignore it.
+    pica_pica: PicaPicaRule = PicaPicaRule.SUMA
 
 
 class ChainInfo(BaseModel):
@@ -146,7 +150,9 @@ class BotState(BaseModel):
     # None when there is nothing the sim can hold: between manos, another seat's duelo, or a
     # mano whose cards or rules Modo Fiesta changed (the server plays those moments itself).
     mano: int | None
-    score: list[int]  # when the mano (or the duelo) started
+    # When the mano (or the duelo) started. Where a pica-pica mano scores the difference, lowered
+    # if needed so that no duelo reaches the target, with the same lead.
+    score: list[int]
     hand: list[int]  # the three cards dealt to this seat
     moves: list[list[int]]  # [seat, code] in order; a duelo's own only
     points: list[int]  # each team's points so far this mano (or duelo)
@@ -296,6 +302,7 @@ class RulesView(BaseModel):
     falta: FaltaRule = FaltaRule.REGLAMENTO
     flor: bool = False
     early_mazo: int = 1
+    pica_pica: PicaPicaRule = PicaPicaRule.SUMA
     own_points: list[ChainSetup] = []  # the chains with points of their own
 
 

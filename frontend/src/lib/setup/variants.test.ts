@@ -40,6 +40,22 @@ describe("truco's versions", () => {
   });
 });
 
+describe("the pica-pica by difference", () => {
+  const set = { ...DEFAULT_SCORING, pica_pica: "diferencia" as const };
+
+  it("is a variant of no version, sent and kept", () => {
+    expect(variantsOf(set)).toEqual(["diferencia"]);
+    expect(versionOf(set)).toBeNull();
+    expect(scoringSetup(set)).toMatchObject({ pica_pica: "diferencia" });
+    expect(parseScoring(JSON.parse(JSON.stringify(set)))).toEqual(set);
+    expect(withVersion(set, "reglamento")).toEqual(DEFAULT_SCORING);
+  });
+
+  it("is off for anything else stored", () => {
+    expect(parseScoring({ pica_pica: "otra" }).pica_pica).toBe("suma");
+  });
+});
+
 describe("the envido that doesn't add up", () => {
   it("goes on and off, and leaves the other chains alone", () => {
     const own = { ...DEFAULT_SCORING, chains: setChain([], ["truco"], { quiero: 3 }) };

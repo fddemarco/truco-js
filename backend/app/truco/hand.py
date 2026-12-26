@@ -1117,6 +1117,8 @@ class Contest:
         if self.forfeited_to is not None:
             team = self.forfeited_to
         self.points[team] += points
+        if self.pica_pica and self.config.scoring.by_difference:
+            return  # only the whole pica-pica mano scores
         if self.live_scores()[team] >= self.config.scoring.target:
             # The partido ends right away; pending cantos have no effect (11.10).
             self.match_point = True
@@ -1158,7 +1160,9 @@ class PicaPicaHand:
 
     @property
     def points(self) -> list[int]:
-        return [sum(d.points[t] for d in self.duels) for t in (0, 1)]
+        """What the mano gives each team so far, as the table scores it (`PicaPicaRule`)."""
+        won = (sum(d.points[0] for d in self.duels), sum(d.points[1] for d in self.duels))
+        return list(self.config.scoring.pica_pica_points(won))
 
     @property
     def phase(self) -> Phase:
@@ -1171,6 +1175,12 @@ class PicaPicaHand:
     def live_scores(self) -> tuple[int, int]:
         points = self.points
         return (self.scores[0] + points[0], self.scores[1] + points[1])
+
+    def _target_reached(self) -> bool:
+        """A team reached the target in the middle of the mano (15.1), which can't happen when
+        only the difference counts."""
+        scoring = self.config.scoring
+        return not scoring.by_difference and max(self.live_scores()) >= scoring.target
 
     def legal_actions(self, seat: int | None = None) -> list[Action]:
         seat = self.to_act if seat is None else seat
@@ -1231,7 +1241,7 @@ class PicaPicaHand:
             self._after_duel()
 
     def _after_duel(self) -> None:
-        if self.current.match_point or max(self.live_scores()) >= self.config.scoring.target:
+        if self.current.match_point or self._target_reached():
             # A team reached 30: the remaining duelos are not played (15.1).
             self.finished = self.match_point = True
         elif len(self.duels) == len(self.pairs):
@@ -1240,7 +1250,7 @@ class PicaPicaHand:
             self._start_next()
 
     def _after_claim(self) -> None:
-        if max(self.live_scores()) >= self.config.scoring.target:
+        if self._target_reached():
             self.finished = self.match_point = True
         elif not self.current.started:
             # The next duelo hasn't started: deal it again with the corrected score.

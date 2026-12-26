@@ -62,12 +62,25 @@ It is not a field of its own: it is the points of those two chains (`chains`).
 
 A team that goes to the mazo before playing a card or singing, with nothing sung in the mano, gives 2 points instead of 1.
 
+### Pica-pica by difference (`pica_pica`)
+
+| Value | A pica-pica mano gives |
+|---|---|
+| `suma` | every point of its duelos, to whoever won them (the reglamento) |
+| `diferencia` | only the difference: each team's duelos are added up, and the team with more scores what it has over the other |
+
+- It is counted over the whole mano, not duelo by duelo: duelos of 4 to 0, 0 to 2 and 1 to 0 are 5 to 2, so 3 points.
+- A tie scores nothing.
+- The mano is scored when its last duelo ends, so every duelo is played: nobody wins the partido halfway through, because a later duelo can take the points back.
+- The manos redondas don't change, and the formats without pica-pica manos ignore it: one against one, each mano is a single duelo.
+
 ## Where they come from
 
 - Flor, its points, the partido to 40 and the early mazo: the [Torneos Bonaerenses' reglamento](https://juegos.gba.gob.ar/wp-content/uploads/2026/reglamentos/especificos/deportes_adultos_mayores/truco.pdf) (6.1, 6.13 to 6.16).
 - The falta envido as what the leader lacks, and the contraflor al resto as that plus 3 per flor: [Pagat, Argentinean truco](https://pagat.com/put/truco_ar.html).
 - The falta envido "a lo grande" of Mendoza: [Sitio Andino](https://www.sitioandino.com.ar/lifestyle/guia-definitiva-del-truco-argentino-reglamento-senas-universales-y-las-particularidades-mendoza-n5724727).
 - The envido that doesn't add up: asked for by the project's owner. No written reglamento was found for it; reading a chain as its highest canto is ours.
+- The pica-pica by difference: asked for by the project's owner too, with no written reglamento found for it. Playing every duelo before scoring is ours.
 
 In the Torneos Bonaerenses, the contraflor al resto wins the chico. Here it is worth the same formula at every table.
 

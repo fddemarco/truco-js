@@ -4,6 +4,8 @@ scoring, and the canto chains a game can score. No web or database imports, so t
 build games the same way.
 """
 
+from dataclasses import replace
+
 from app.bots.settings import PRESETS, BotSettings
 from app.games.characters import CHARACTER_NAMES, assign_characters
 from app.games.platform import GameError, Seat
@@ -24,6 +26,7 @@ from app.truco.party.setup import PartySetup
 from app.truco.scoring import (
     REGLAMENTO,
     ChainPoints,
+    PicaPicaRule,
     Scoring,
     ScoringError,
     envido_chains,
@@ -84,6 +87,7 @@ def scoring(setup: ScoringSetup | None) -> Scoring:
             falta=setup.falta,
             flor=setup.flor,
             early_mazo=setup.early_mazo,
+            pica_pica=setup.pica_pica,
         )
     except ScoringError as e:
         raise SetupError(str(e)) from e
@@ -122,9 +126,13 @@ def party_catalogue() -> list[ModifierInfo]:
 
 def config(body: GameOptions) -> GameConfig:
     try:
-        return GameConfig(
+        config = GameConfig(
             mode=body.mode, format=body.format, scoring=scoring(body.scoring), party=party(body)
         )
+        if not config.mixed:
+            # No pica-pica manos: the table doesn't play by that variant, so it doesn't list it.
+            config = replace(config, scoring=replace(config.scoring, pica_pica=PicaPicaRule.SUMA))
+        return config
     except SetupError:
         raise
     except GameError as e:

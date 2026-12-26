@@ -46,12 +46,24 @@ export function fromOptions(
           falta: options.scoring.falta ?? DEFAULT_SCORING.falta,
           flor: options.scoring.flor ?? DEFAULT_SCORING.flor,
           early_mazo: options.scoring.early_mazo ?? DEFAULT_SCORING.early_mazo,
+          pica_pica: options.scoring.pica_pica ?? DEFAULT_SCORING.pica_pica,
         }
       : DEFAULT_SCORING,
   };
 }
 
 export const read = (options: GameOptions) => fromOptions(options, loadSetup().soloRedondas);
+
+/** The table alternates redondas with pica-pica, so how a pica-pica mano is scored matters.
+ * One against one there is a single duelo and nothing to compare. */
+export const playsPicaPica = ({ size, soloRedondas }: RoomSetup): boolean =>
+  size > 2 && !soloRedondas;
+
+/** The scoring this table plays by: a variant kept from another size may not apply to it. */
+export function scoringInPlay(options: GameOptions): ScoringPrefs {
+  const { setup, scoring } = read(options);
+  return playsPicaPica(setup) ? scoring : { ...scoring, pica_pica: DEFAULT_SCORING.pica_pica };
+}
 
 /** The options with something changed. */
 export function change(

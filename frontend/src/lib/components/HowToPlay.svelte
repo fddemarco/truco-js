@@ -26,6 +26,7 @@
           falta: rules.falta,
           flor: rules.flor,
           early_mazo: rules.early_mazo === 2 ? 2 : 1,
+          pica_pica: rules.pica_pica,
         })
       : [],
   );
