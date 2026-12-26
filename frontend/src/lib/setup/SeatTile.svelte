@@ -37,6 +37,6 @@
   </span>
   <span class="min-w-0">
     <span class="block truncate leading-tight font-bold text-amber-50 sm:text-lg">{name}</span>
-    <span class="block truncate text-sm text-amber-100/75">{hint}</span>
+    <span class="line-clamp-2 text-sm leading-tight text-amber-100/75">{hint}</span>
   </span>
 </button>

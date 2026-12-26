@@ -1,13 +1,13 @@
 /**
- * Team bots at a real table (2 v 2 and 3 v 3): a core strategy × a seña layer
- * (`bots/team.ts`), and the bot builder's saved combinations, kept in this browser.
+ * Team bots at a real table (2 v 2 and 3 v 3): the champion, a trained net
+ * (`teamChampions.ts`), and a core strategy × a seña layer (`bots/team.ts`), with the bot builder's saved combinations, kept in this browser.
  *
  * Only fair bots are offered: a seat sees its own cards and the señas it noticed, and makes
  * señas at their official meanings (14.4, Anexo C). The lab's oracle and planner see partners'
  * cards, and the coded and clique layers use agreed codes the reglamento forbids (14.3, C.1):
  * they stay in the lab.
  *
- * A seat's bot travels as `team:<core>@<layer>` (the server's `client_bot`), so a game keeps
+ * A seat's bot travels as `team:champion` or `team:<core>@<layer>` (the server's `client_bot`), so a game keeps
  * playing even if its saved combination is deleted or expires.
  */
 // Light imports only: the play page loads this module (the bots with tables load on demand).
@@ -19,7 +19,7 @@ import { isMarker } from "$lib/markers";
 import type { Tier } from "@juegos/lab/elo";
 import teamRoster from "./teamRoster.json" with { type: "json" };
 
-import { DEFAULT_CORE, DEFAULT_LAYER, TEAM_CORES, TEAM_LAYERS, teamKey } from "./teamCatalog.ts";
+import { TEAM_CHAMPION, TEAM_CORES, TEAM_LAYERS, teamKey } from "./teamCatalog.ts";
 
 export * from "./teamCatalog.ts";
 
@@ -53,9 +53,9 @@ export function soloSpec(key: string): BotSpec | null {
     : { family: "threshold", name: core, params: STYLE_PARAMS.get(core) ?? {} };
 }
 
-/** The champion with partners: the strongest team bot at a table of `players`. */
-export function teamChampion(players: number): string {
-  return teamPicks(teamFormat(players))[0]?.key ?? teamKey(DEFAULT_CORE, DEFAULT_LAYER);
+/** The champion with partners, at any table: its size says which net plays. */
+export function teamChampion(): string {
+  return TEAM_CHAMPION.levels[0].key;
 }
 
 /** The ratings that apply to a table of `players`: 2 v 2 or 3 v 3, with pica-pica or not. */
@@ -153,7 +153,7 @@ export function teamRating(key: string, format: "parejas" | "redonda"): Rated | 
   return RATINGS[format]?.[key] ?? null;
 }
 
-/** The team bots a table offers in its grid: per style, its strongest seña layer and playing
+/** The team bots a table offers in its grid: the champion's levels and, per style, its strongest seña layer and playing
  * alone; strongest first. */
 export function teamPicks(format: "parejas" | "redonda"): { key: string; rated: Rated }[] {
   const picks = TEAM_CORES.flatMap((c) => {
@@ -164,5 +164,9 @@ export function teamPicks(format: "parejas" | "redonda"): { key: string; rated: 
     const alone = layers.find((x) => x.key.endsWith("@alone"));
     return [...new Set([layers[0], alone])].filter((x) => x !== undefined);
   });
+  for (const { key } of TEAM_CHAMPION.levels) {
+    const rated = teamRating(key, format);
+    if (rated) picks.push({ key, rated });
+  }
   return picks.sort((a, b) => b.rated.elo - a.rated.elo);
 }

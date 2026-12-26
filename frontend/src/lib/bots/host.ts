@@ -31,6 +31,7 @@ import { Duel } from "./sim/duel.ts";
 import { isSena, Mesa } from "./sim/mesa.ts";
 import { Rng } from "./sim/rng.ts";
 import { CHAMPION, ratedBot } from "./roster.ts";
+import { buildChampion } from "./teamChampions.ts";
 import { buildTeamBot, soloSpec, teamChampion } from "./teams.ts";
 
 type State = Pick<
@@ -218,14 +219,17 @@ export type HostedBot = { token: string; name: string };
 type Hosted = { token: string; solo: Bot; team: TeamBot | null };
 
 /** The one against one and team players of a `client_bot` name. The champion is each mode's
- * own: whoever sits as one champion plays as the other where the table asks for it. */
+ * own: whoever sits as one champion plays as the other, at the same level, where the table asks
+ * for it. */
 function hosted(h: HostedBot, players: number): Hosted | null {
-  const own = h.name.startsWith("team:") ? buildTeamBot(h.name) : null;
-  const rated = ratedBot(h.name);
+  const champion = buildChampion(h.name, players);
+  const own = champion ?? buildTeamBot(h.name);
+  const rated = champion
+    ? (ratedBot(h.name.replace(teamChampion(), CHAMPION.key)) ?? CHAMPION)
+    : ratedBot(h.name);
   if (!own && !rated) return null;
-  const champion = [4, 6].some((n) => teamChampion(n) === h.name);
-  const solo = build(rated?.spec ?? (champion ? CHAMPION.spec : soloSpec(h.name)!));
-  const team = own ?? (players > 2 ? buildTeamBot(teamChampion(players)) : null);
+  const solo = build(rated?.spec ?? soloSpec(h.name)!);
+  const team = own ?? (players > 2 ? buildChampion(teamChampion(), players) : null);
   solo.reset?.();
   team?.reset?.();
   return { token: h.token, solo, team };

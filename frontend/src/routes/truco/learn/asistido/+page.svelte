@@ -60,7 +60,7 @@
               data-value={b.key}
               onclick={() => (rival = b.key)}
             >
-              <span class="font-bold text-amber-50">{b.level?.[i18n.locale]}</span>
+              <span class="font-bold text-amber-50">{b.label[i18n.locale]}</span>
             </button>
           </li>
         {/each}
