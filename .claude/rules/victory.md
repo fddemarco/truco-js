@@ -12,12 +12,12 @@ paths:
 
 # The MVP's victory scenes
 
-- When a game ends, the avatar of its best player takes the whole window for under five seconds, like the winning screen of a fighting game, and then come the results.
+- When a game ends, the avatar of its best player takes the whole window for five seconds, like the winning screen of a fighting game, and then come the results.
   One scene per avatar (`lib/victory/scenes/<character>.ts`), always the same, and it says one of its words, picked at random.
 - **Nothing is written on the screen,** not even the word: no name, no "MVP", no caption, no letters in the drawings, and the skip button is an icon. The word is only heard, in English in every language, so it doesn't go in `messages.ts`.
-- **The place, the avatar, its pose, its word.** The avatar comes up standing straight, with one expression that never changes, and then takes a simple pose and holds it: the head leans or nods, the figure tilts, the elbows go out a little (`Body` in `puppet.ts`; a test checks that it is taken once and held).
+- **The place, the avatar, its pose, its word.** The avatar comes up with one expression that never changes, and takes a simple pose as it comes, in one slow movement without a bounce or a stop (`come` and `taken` in `build.ts`), and holds it: the head leans or nods, the figure tilts, the elbows go out a little (`Body` in `puppet.ts`; a test checks that it is smooth and held).
   **No hands and nothing held:** the arms hang, and the window's edge cuts them before the wrists. Hands, gloves and gestures were tried, and looked bad.
-- **Each scene is put together part by part,** on the beats of `beat.json`: four for what is around, one for the avatar and the last for its pose. And then the word. `build.ts` has the ways in which a part comes, and each beat has its sound.
+- **Each scene is put together part by part,** on the beats of `beat.json`: four for what is around, one for the avatar and the last for a touch around it (the city's lights, the confetti). And then the word. `build.ts` has the ways in which a part comes, and each beat has its sound.
 - **Who it is, each game says** in `lib/<game>/mvp.ts` (`GameMvp`, `lib/victory/mvp.ts`): the seats that deserve it, several when nothing tells them apart (one gets it), none on a tie.
   A game without the file has no scene, and neither has one given up or left.
   The pick and the word come from the game's id, so every device at the table sees the same.

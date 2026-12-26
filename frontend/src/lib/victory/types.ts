@@ -2,7 +2,7 @@
 import type { Character } from "$lib/avatar/avatar";
 import beat from "./beat.json";
 import { puppet, stand, type Body } from "./puppet";
-import { AVATAR, beats, from, rise, taken } from "./build";
+import { AVATAR, come, from, taken } from "./build";
 import type { Pose } from "./rig";
 
 /**
@@ -37,12 +37,15 @@ export const { ms: MS, line: LINE } = beat;
 /** A second at which everything is in its place. */
 export const BUILT = 3.6;
 
-/** The scene at a second: what is around comes part by part, then the avatar, standing straight, and
- *  then it takes its pose. */
+/** From this far below nothing of the avatar is seen, not even a hat. */
+const FAR = 960;
+
+/** The scene at a second: what is around comes part by part, then the avatar, which takes its pose
+ *  as it comes. */
 export function poseOf(scene: Scene, t: number, view: View): Pose {
-  const { tilt = 0, lift = 0, hop = 0, long } = scene.body;
-  const now = taken(t, long);
-  const down = rise(t, AVATAR, 720) - lift * now - hop * beats(t, long);
+  const { tilt = 0, lift = 0 } = scene.body;
+  const now = taken(t);
+  const down = FAR * (1 - come(t)) - lift * now;
   return {
     ...puppet(scene.body, now),
     ...scene.around(t, view),

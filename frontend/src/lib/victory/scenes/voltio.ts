@@ -1,5 +1,5 @@
 /** Voltio: an old arcade's night, and his chin at you. */
-import { POSE, from, glide, rise } from "../build";
+import { TOUCH, from, glide, rise } from "../build";
 import type { Pose } from "../rig";
 import type { Scene } from "../types";
 import { words } from "./voltio.json";
@@ -12,9 +12,9 @@ export default {
     const poses: Pose = {
       ground: { y: rise(t, 0, 480) },
       sun: { y: 330 + glide(t, 1, 950) },
-      "lights-0": from(t, POSE),
-      "lights-1": from(t, POSE, 0.1),
-      "lights-2": from(t, POSE, 0.2),
+      "lights-0": from(t, TOUCH),
+      "lights-1": from(t, TOUCH, 0.1),
+      "lights-2": from(t, TOUCH, 0.2),
     };
     // The city, from the middle to the sides.
     for (let i = 0; i < 36; i++) {

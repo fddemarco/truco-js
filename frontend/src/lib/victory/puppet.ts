@@ -23,7 +23,7 @@ export interface Body {
   mouth?: Mouth;
   brows?: number;
   brow?: number;
-  /** The pose, which it takes once it has come. Degrees: the head, and the whole figure. */
+  /** The pose, which it takes as it comes. Degrees: the head, and the whole figure. */
   lean?: number;
   tilt?: number;
   /** How far the head goes down between the shoulders, or up. */
@@ -34,10 +34,6 @@ export interface Body {
   look?: Point;
   /** How much taller it stands. */
   lift?: number;
-  /** A little jump into the pose. */
-  hop?: number;
-  /** Seconds that it takes. */
-  long?: number;
 }
 
 /** The parts of the body when so much of the pose is taken: 0 is standing straight, 1 all of it. */

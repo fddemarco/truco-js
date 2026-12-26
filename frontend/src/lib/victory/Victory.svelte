@@ -33,12 +33,12 @@
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   // Without motion it is one picture.
   const shown = $derived(still && at === null ? BUILT : now);
-  // A slanted edge that goes by uncovers the scene, and another takes it away.
+  // A slanted edge that goes by uncovers the scene, and at the end it fades away.
   const cut = $derived.by(() => {
-    const [from, to] = [track(shown, [[MS / 1000 - 0.25, 0], [MS / 1000, 1]]), track(shown, [[0, 0], [0.25, 1]])]; // prettier-ignore
-    const [a, b] = [from * 130, to * 130];
-    return `polygon(${a}% 0, ${b}% 0, ${b - 30}% 100%, ${a - 30}% 100%)`;
+    const b = track(shown, [[0, 0], [0.25, 1]]) * 130; // prettier-ignore
+    return `polygon(0% 0, ${b}% 0, ${b - 30}% 100%, 0% 100%)`;
   });
+  const fade = $derived(track(shown, [[MS / 1000 - 0.45, 1], [MS / 1000, 0]])); // prettier-ignore
 
   const drawn = $derived(stage(scene.character));
   let ready = $state(false);
@@ -129,6 +129,7 @@
   <svg
     bind:this={svg}
     style:clip-path={cut}
+    style:opacity={fade}
     use:fill
     viewBox="{-view.wide / 2} {view.top} {view.wide} {900 - view.top}"
     aria-hidden="true"

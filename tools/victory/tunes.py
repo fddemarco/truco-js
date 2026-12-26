@@ -1,6 +1,6 @@
 """Each avatar's few seconds of music and noise: a sound for each part of the scene as it comes, on
-the scene's beats (frontend/src/lib/victory/beat.json), a chord with the avatar, and a noise for
-its pose."""
+the scene's beats (frontend/src/lib/victory/beat.json), a chord with the avatar, and a last
+touch."""
 
 import json
 from pathlib import Path
@@ -27,8 +27,8 @@ from instruments import (
 )
 
 SCENES = Path(__file__).resolve().parents[2] / "frontend" / "src" / "lib" / "victory"
-# Four parts of what is around, the avatar, and its pose.
-*STEPS, AVATAR, POSE = json.loads((SCENES / "beat.json").read_text())["beats"]
+# Four parts of what is around, the avatar, and the last touch.
+*STEPS, AVATAR, TOUCH = json.loads((SCENES / "beat.json").read_text())["beats"]
 
 
 def tiburon(mix: Mix, rng: np.random.Generator) -> None:
@@ -44,13 +44,12 @@ def tiburon(mix: Mix, rng: np.random.Generator) -> None:
 
 
 def maniaca(mix: Mix, rng: np.random.Generator) -> None:
-    """Four explosions, each one bigger."""
+    """Three explosions, each one bigger."""
     mix.add(whoosh(0.4, 200, 3000, rng), STEPS[0], 0.3)
     for i, at in enumerate(STEPS[1:]):
         mix.add(blast(0.5 + 0.2 * i, rng), at, 0.4 + 0.2 * i, (-0.5, 0.5, 0)[i])
     mix.add(brass(note("C4"), 0.5), AVATAR, 0.4, -0.2)
     mix.add(brass(note("F#4"), 0.5), AVATAR, 0.4, 0.2)
-    mix.add(blast(1.2, rng), POSE, 0.8)
 
 
 def roca(mix: Mix, rng: np.random.Generator) -> None:
@@ -70,7 +69,7 @@ def novato(mix: Mix, rng: np.random.Generator) -> None:
     for name in ("C5", "E5", "G5", "C6"):
         mix.add(marimba(note(name), 1.4), AVATAR, 0.5)
     t = seconds(0.3)
-    mix.add(noise(0.3, 700, 6000, rng) * np.exp(-t / 0.04), POSE, 0.7)
+    mix.add(noise(0.3, 700, 6000, rng) * np.exp(-t / 0.04), TOUCH, 0.7)
 
 
 def calculadora(mix: Mix, rng: np.random.Generator) -> None:
@@ -83,7 +82,7 @@ def calculadora(mix: Mix, rng: np.random.Generator) -> None:
         mix.add(marimba(note(name)), STEPS[3] + 0.09 * i, 0.4)
     for name in ("C4", "G4", "E5", "B5"):
         mix.add(marimba(note(name), 1.2), AVATAR, 0.5)
-    mix.add(bell(1.6), POSE, 0.4)
+    mix.add(bell(1.6), TOUCH, 0.4)
 
 
 def fanfarron(mix: Mix, rng: np.random.Generator) -> None:
@@ -93,7 +92,7 @@ def fanfarron(mix: Mix, rng: np.random.Generator) -> None:
         mix.add(brass(note(name), 0.1), at + 0.2, 0.35)
     for i, name in enumerate(("F3", "C4", "F4", "A4", "C5")):
         mix.add(brass(note(name), 1.9), AVATAR, 0.42, -0.3 + 0.15 * i)
-    mix.add(cymbal(rng, 1.6), POSE + 0.1, 0.4)
+    mix.add(cymbal(rng, 1.6), TOUCH + 0.1, 0.4)
 
 
 def cabulera(mix: Mix, rng: np.random.Generator) -> None:
@@ -101,12 +100,12 @@ def cabulera(mix: Mix, rng: np.random.Generator) -> None:
     for at, name in zip(STEPS, ("D5", "A5", "F#5", "B5"), strict=True):
         mix.add(musicbox(note(name), 1.4), at, 0.5)
     at, gap = STEPS[2] + 0.1, 0.05
-    while at < POSE - 0.05:
+    while at < TOUCH - 0.05:
         mix.add(noise(0.012, 1500, 6000, rng), at, 0.35, 0.2)
         at, gap = at + gap, gap * 1.14
     for i, name in enumerate(("D5", "F#5", "A5", "D6")):
         mix.add(musicbox(note(name), 1.8), AVATAR + 0.05 * i, 0.5, -0.3 + 0.2 * i)
-    mix.add(bell(1.2), POSE, 0.35, 0.3)
+    mix.add(bell(1.2), TOUCH, 0.35, 0.3)
 
 
 def sombra(mix: Mix, rng: np.random.Generator) -> None:
@@ -119,7 +118,7 @@ def sombra(mix: Mix, rng: np.random.Generator) -> None:
     mix.add(upright(note("D2"), 1.2, rng), AVATAR, 0.7)
     mix.add(noise(0.02, 900, 7000, rng), AVATAR + 0.1, 0.5)
     for i, name in enumerate(("D3", "A3", "C4", "E4")):
-        mix.add(vibes(note(name), 1.9), POSE + 0.02 * i, 0.4, -0.3 + 0.2 * i)
+        mix.add(vibes(note(name), 1.9), TOUCH + 0.02 * i, 0.4, -0.3 + 0.2 * i)
 
 
 def cazadora(mix: Mix, rng: np.random.Generator) -> None:
@@ -128,7 +127,7 @@ def cazadora(mix: Mix, rng: np.random.Generator) -> None:
         mix.add(twang(note(name), 0.9, rng), at, 0.7, -0.2)
     mix.add(twang(note("E2"), 2.2, rng), AVATAR, 1, -0.2)
     mix.add(twang(note("B2"), 2.0, rng), AVATAR + 0.05, 0.6, 0.2)
-    mix.add(twang(note("E3"), 1.8, rng), POSE, 0.6, 0.3)
+    mix.add(twang(note("E3"), 1.8, rng), TOUCH, 0.6, 0.3)
 
 
 def voltio(mix: Mix, rng: np.random.Generator) -> None:
@@ -142,7 +141,7 @@ def voltio(mix: Mix, rng: np.random.Generator) -> None:
     for name in ("E4", "B4", "E5"):
         mix.add(pulse(0.4, note(name)), AVATAR, 0.2)
     for i, name in enumerate(("E5", "G5", "E6", "C6", "D6", "G6")):
-        mix.add(pulse(0.06, note(name)), POSE - 0.1 + 0.05 * i, 0.28)
+        mix.add(pulse(0.06, note(name)), TOUCH - 0.1 + 0.05 * i, 0.28)
 
 
 RECORDERS = {

@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CHARACTERS } from "$lib/avatar/avatar";
 import type { TableView } from "$lib/table/types";
-import { BEATS, POSE } from "./build";
+import { AVATAR, BEATS } from "./build";
 import { finaleOf } from "./mvp";
 import { back, soft, track } from "./rig";
 import { SCENES } from "./scenes";
@@ -30,15 +30,23 @@ describe.each(SCENES)("$character", (scene) => {
       }
     }
   }); // prettier-ignore
-  it("keeps one expression, takes its pose once and holds it", () => {
+  it("keeps one expression, comes into its pose in one smooth movement and holds it", () => {
     const view = viewOf(1280, 720);
     const own = (t: number, parts: RegExp) =>
       Object.entries(poseOf(scene, t, view)).filter(([part]) => parts.test(part));
     expect(own(BUILT, /^(eyes|mouth|brow)/)).toEqual(own(0, /^(eyes|mouth|brow)/));
     const body = /^(head|face)$/;
-    expect(own(BEATS[POSE], body)).toEqual(own(0, body));
+    expect(own(BEATS[AVATAR], body)).toEqual(own(0, body));
     expect(own(BUILT, body)).not.toEqual(own(0, body));
     expect(own(MS / 1000, body)).toEqual(own(BUILT, body));
+    // It only goes up, and never far from one frame to the next.
+    let before = poseOf(scene, BEATS[AVATAR], view).character.y!;
+    for (let t = BEATS[AVATAR]; t < BUILT; t += 1 / 60) {
+      const y = poseOf(scene, t, view).character.y!;
+      expect(y).toBeLessThanOrEqual(before);
+      expect(before - y).toBeLessThan(22);
+      before = y;
+    }
   });
 });
 

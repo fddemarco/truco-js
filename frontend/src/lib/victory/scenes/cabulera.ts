@@ -1,4 +1,4 @@
-/** Cabulera: a wheel of fortune, and it is hers: a little jump. */
+/** Cabulera: a wheel of fortune, and it is hers. */
 import { glide, pop, rise } from "../build";
 import type { Scene } from "../types";
 import { words } from "./cabulera.json";
@@ -6,7 +6,7 @@ import { words } from "./cabulera.json";
 export default {
   character: "cabulera",
   words,
-  body: { eyes: "shut", mouth: "laugh", elbows: 22, lean: -10, tilt: 4, hop: 44 },
+  body: { eyes: "shut", mouth: "laugh", elbows: 22, lean: -10, tilt: 4 },
   around: (t, view) => {
     const scale = view.tall ? 0.74 : 0.92;
     return {

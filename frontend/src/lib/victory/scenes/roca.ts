@@ -6,7 +6,7 @@ import { words } from "./roca.json";
 export default {
   character: "roca",
   words,
-  body: { brow: 11, elbows: 8, lean: 3, nod: 13, look: { x: 0, y: 5 }, long: 0.9 },
+  body: { brow: 11, elbows: 8, lean: 3, nod: 13, look: { x: 0, y: 5 } },
   around: (t, view) => ({
     far: { y: rise(t, 0, 500) },
     field: { y: rise(t, 0, 500, 0.1) },

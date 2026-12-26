@@ -15,7 +15,6 @@ export default {
     nod: -5,
     look: { x: -7, y: 0 },
     lift: 16,
-    long: 0.7,
   },
   around: (t, view) => ({
     "sea-far": { x: (t * 34) % 180, y: rise(t, 0, 500) },
