@@ -18,10 +18,11 @@ const pack = (id: string, name: string): Pack => ({
   name,
   animated: false,
   version: "1",
+  shown: ["a.webp"],
   stickers: [{ file: "a.webp", emojis: ["😉"], text: "winks" }],
 });
 const packs = [pack("senas", "Señas"), pack("fuego", "Fuego")];
-const whatsApps = () => screen.getAllByRole("button", { name: "Agregar a WhatsApp" });
+const whatsApps = () => screen.getAllByRole("button", { name: /^Agregar a WhatsApp/ });
 
 beforeEach(() => {
   emptyPurse();
@@ -34,8 +35,11 @@ afterEach(emptyPurse);
 describe("the stickers", () => {
   it("give the fósforos with the first pack, and never again", async () => {
     render(Stickers, { packs });
+    const offers = () => screen.queryAllByRole("button", { name: /ganás 500 fósforos/ });
+    expect(offers()).toHaveLength(2);
     await fireEvent.click(whatsApps()[0]);
-    await screen.findByText(`¡Listo! Te llevaste ${GIFT} fósforos.`);
+    await screen.findByText(new RegExp(`¡Ganaste ${GIFT} fósforos!`));
+    expect(offers()).toHaveLength(0);
     expect(purse.fosforos).toBe(WELCOME + GIFT);
     expect(screen.getByRole("button", { name: "Ya está en WhatsApp" })).toHaveProperty(
       "disabled",
@@ -44,7 +48,7 @@ describe("the stickers", () => {
 
     await fireEvent.click(whatsApps()[0]);
     await vi.waitFor(() => expect(album.added).toEqual(["senas", "fuego"]));
-    await fireEvent.click(screen.getByRole("link", { name: "Agregar a Telegram" }));
+    await fireEvent.click(screen.getByRole("link", { name: /^Agregar a Telegram/ }));
     expect(purse.fosforos).toBe(WELCOME + GIFT);
     expect(parsePurse(localStorage.getItem("purse")).gifts).toEqual(["stickers"]);
   });
@@ -78,7 +82,7 @@ describe("the stickers", () => {
 
   it("give them for Telegram too, only for the packs that are there", async () => {
     render(Stickers, { packs });
-    const link = screen.getByRole("link", { name: "Agregar a Telegram" });
+    const link = screen.getByRole("link", { name: /^Agregar a Telegram/ });
     expect(link.getAttribute("href")).toBe("https://t.me/addstickers/senas_by_ignitro");
     link.addEventListener("click", (e) => e.preventDefault());
     await fireEvent.click(link);

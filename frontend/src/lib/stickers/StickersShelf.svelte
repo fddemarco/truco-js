@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from "$lib/i18n.svelte";
-  import { GIFT, giftWaits } from "./album.svelte";
+  import { giftWaits } from "./album.svelte";
+  import Gift from "./Gift.svelte";
 
   // The way from the shop to the stickers: one of each kind, and what they cost, which is nothing.
   const shown = ["fuego/fire", "senas/tiburon-02", "senas/maniaca-06"];
@@ -19,8 +20,8 @@
   </span>
   <span class="min-w-0 pl-4">
     <span class="block text-lg leading-tight font-black text-amber-50">{t("stickers.shelf")}</span>
-    <span class="block text-sm text-amber-200"
-      >{giftWaits() ? t("stickers.freeAndGift", { n: GIFT }) : t("stickers.free")}</span
+    <span class="mt-1 flex flex-wrap items-center gap-2 text-sm text-amber-200"
+      >{t("stickers.free")}{#if giftWaits()}<Gift />{/if}</span
     >
   </span>
 </a>

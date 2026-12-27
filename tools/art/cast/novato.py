@@ -83,4 +83,5 @@ def dressed(outfit: str, cap: str = "") -> str:
 # In the story he changes with each tier.
 HOODIE = {"skin": LOOK.skin, "skin-shade": LOOK.shade}
 CAP = ("#a0dbf0", "#75afcd", "#c3f2fa")
+AVATAR = PLAIN
 AVATARS = [PLAIN, *outfits.wear(PLAIN, dressed, HOODIE, LOOK, CAP, "#fff4e2")]

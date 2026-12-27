@@ -78,7 +78,7 @@ For each version: release the site first, then run the **Android release** workf
 
 ## The stickers
 
-The app has two packs of stickers, free for everyone, at `/stickers`, behind the `stickers` flag: the señas, and Ignitro's words, which move.
+The app has two packs of stickers, free for everyone, at `/stickers`, behind the `stickers` flag: the avatars making señas, and Ignitro's words, which move.
 The first pack a player adds gives them 500 fósforos (`GIFT` in `lib/stickers/album.svelte.ts`), once ever.
 Why they are like this: `docs/adr/2026-12-27-stickers-are-files-of-the-app.md`.
 

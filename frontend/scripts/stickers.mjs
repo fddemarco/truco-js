@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Makes the chat stickers (`pnpm gen-stickers`), from art that is already in the app: run it again
- * after changing an avatar, a card or one of Ignitro's words.
+ * after changing an avatar or one of Ignitro's words.
  *
  *   static/stickers/<pack>/*.webp   what WhatsApp takes from the app, and the page shows
  *   static/stickers/packs.json      what each pack has, for the page, Android's StickersProvider
@@ -10,7 +10,8 @@
  *
  * The limits are WhatsApp's (https://github.com/WhatsApp/stickers/tree/main/Android) and Telegram's
  * (https://core.telegram.org/stickers); `packs.test.ts` checks the files against them.
- * It needs ffmpeg with VP9, for Telegram's.
+ * It needs uv, which draws the avatars without their cards (tools/stickers/avatars.py), and ffmpeg
+ * with VP9, for Telegram's.
  */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -29,93 +30,63 @@ const SIDE = 512;
 const EDGE = 8;
 const TRAY = 96;
 
-/* ---------- Señas: each of the avatars everybody has makes three, with the card it tells ---------- */
+/* ---------- Señas: each of the avatars everybody has makes three ---------- */
 
 /** What each seña does and says, in English: it is what screen readers get in WhatsApp. */
 const SENAS = {
-  sena_01: {
-    cards: ["1-espada"],
-    emojis: ["😮", "🗡️"],
-    text: "raises both eyebrows: I have the ace of swords.",
+  "01": {
+    emojis: ["😳", "🤨"],
+    text: "raises both eyebrows: the truco sign for the ace of swords.",
   },
-  sena_02: { cards: ["1-basto"], emojis: ["😉"], text: "winks: I have the ace of clubs." },
-  sena_03: {
-    cards: ["7-espada"],
-    emojis: ["😏", "🗡️"],
-    text: "smirks to one side: I have the seven of swords.",
+  "02": { emojis: ["😉"], text: "winks: the truco sign for the ace of clubs." },
+  "03": { emojis: ["😏"], text: "smirks to one side: the truco sign for the seven of swords." },
+  "04": {
+    emojis: ["😏", "😁"],
+    text: "smirks to one side: the truco sign for the seven of coins.",
   },
-  sena_04: {
-    cards: ["7-oro"],
-    emojis: ["😏", "💰"],
-    text: "smirks to one side: I have the seven of coins.",
-  },
-  sena_05: {
-    cards: ["3-espada", "3-copa", "3-basto", "3-oro"],
-    emojis: ["😬"],
-    text: "bites a lip: I have a three.",
-  },
-  sena_06: {
-    cards: ["2-oro", "2-basto", "2-copa", "2-espada"],
-    emojis: ["😘"],
-    text: "blows a kiss: I have a two.",
-  },
-  sena_07: {
-    cards: ["1-copa", "1-oro"],
-    emojis: ["😮", "🍷"],
-    text: "opens the mouth: I have a false ace.",
-  },
-  sena_12: {
-    cards: ["6-copa+7-copa", "6-basto+7-basto", "6-oro+7-oro"],
-    emojis: ["😤"],
-    text: "wrinkles the nose: I have a good envido.",
-  },
+  "05": { emojis: ["😬"], text: "bites a lip: the truco sign for a three." },
+  "06": { emojis: ["😘"], text: "blows a kiss: the truco sign for a two." },
+  "07": { emojis: ["😮"], text: "opens the mouth: the truco sign for a false ace." },
+  12: { emojis: ["😤", "🙄"], text: "wrinkles the nose: the truco sign for a good envido." },
 };
 const EACH = 3;
 
 function senas() {
-  const names = Object.keys(SENAS);
-  const told = {};
-  return CHARACTERS.flatMap((who, i) =>
-    Array.from({ length: EACH }, (_, j) => {
-      const sena = names[(i * EACH + j) % names.length];
-      const { cards, emojis, text } = SENAS[sena];
-      const turn = (told[sena] = (told[sena] ?? -1) + 1);
-      return {
-        file: `${who}-${sena.slice(-2)}`,
-        emojis,
-        text: `${CHARACTER_NAMES[who]} ${text}`,
-        draw: () => senaSticker(who, sena, cards[turn % cards.length].split("+")),
-      };
-    }),
+  const names = ["01", "02", "03", "04", "05", "06", "07", "12"];
+  const all = CHARACTERS.flatMap((who, i) =>
+    Array.from({ length: EACH }, (_, j) => ({ who, sena: names[(i * EACH + j) % names.length] })),
   );
+  const drawings = join(root, "..", "assets", "work", "stickers");
+  const which = all.map(({ who, sena }) => `${who}-${sena}`);
+  run("uv", ["run", join(root, "..", "tools", "stickers", "avatars.py"), drawings, ...which]);
+  return all.map(({ who, sena }) => ({
+    file: `${who}-${sena}`,
+    emojis: SENAS[sena].emojis,
+    text: `${CHARACTER_NAMES[who]} ${SENAS[sena].text}`,
+    draw: () => senaSticker(join(drawings, `${who}-${sena}.svg`)),
+  }));
 }
 
-async function senaSticker(who, sena, cards) {
-  const face = await sharp(join(root, "static", "avatars", who, `${sena}.webp`))
-    .resize(452, 452)
-    .png()
-    .toBuffer();
-  const parts = [{ input: face, left: 8, top: SIDE - EDGE - 452 }];
-  for (const [i, card] of cards.entries()) {
-    const turn = cards.length > 1 ? [-4, 16][i] : 10;
-    const input = await sharp(join(root, "static", "cards", `${card}.webp`))
-      .resize(116)
-      .rotate(turn, { background: "#0000" })
-      .png()
-      .toBuffer();
-    const { width, height } = await sharp(input).metadata();
-    const left = SIDE - EDGE - 4 - width - (cards.length - 1 - i) * 62;
-    parts.push({ input, left, top: SIDE - EDGE - 4 - height });
-  }
-  return edged(parts);
+/** As big as it fits, standing on the sticker's edge. */
+async function senaSticker(drawing) {
+  const room = SIDE - 2 * EDGE;
+  const face = await sharp(drawing).trim().resize(room, room, { fit: "inside" }).toBuffer();
+  const { width, height } = await sharp(face).metadata();
+  return edged(face, Math.round((SIDE - width) / 2), SIDE - EDGE - height);
 }
 
-/** The parts one over the other, with the white line around it all. */
-async function edged(parts) {
+/** Run a program, and stop if it fails. */
+function run(program, args, input) {
+  const { status, stderr, error } = spawnSync(program, args, { input });
+  if (status !== 0) throw new Error(`${program}: ${error ?? stderr}`);
+}
+
+/** The picture in its place, with the white line around it. */
+async function edged(input, left, top) {
   const picture = await sharp({
     create: { width: SIDE, height: SIDE, channels: 4, background: "#0000" },
   })
-    .composite(parts)
+    .composite([{ input, left, top }])
     .png()
     .toBuffer();
   const alpha = await sharp(picture).extractChannel(3).raw().toBuffer();
@@ -203,27 +174,39 @@ function burning(word) {
 
 /** Telegram's: VP9 with transparency, 3 seconds and 256 KB at most, without sound. */
 function webm(frames, file) {
-  const { status, stderr } = spawnSync(
+  run(
     "ffmpeg",
     // prettier-ignore
     ["-y", "-v", "error", "-f", "image2pipe", "-framerate", `1000/${FRAME_MS}`, "-c:v", "png", "-i", "-",
       "-c:v", "libvpx-vp9", "-pix_fmt", "yuva420p", "-b:v", "0", "-crf", "24", "-an",
       "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:v", "+bitexact", file],
-    { input: Buffer.concat(frames) },
+    Buffer.concat(frames),
   );
-  if (status !== 0) throw new Error(`ffmpeg: ${stderr}`);
 }
 
 /* ---------- The packs ---------- */
 
 // An `id` never changes: WhatsApp knows by it who has the pack.
 const PACKS = [
-  { id: "senas", name: "Ignitro: señas", tray: "tiburon-02", stickers: senas() },
-  { id: "fuego", name: "Ignitro: fuego", tray: "fire", animated: true, stickers: words() },
+  {
+    id: "senas",
+    name: "Ignitro: señas",
+    tray: "tiburon-02",
+    shown: ["tiburon-02", "maniaca-06", "roca-12", "cabulera-04"],
+    stickers: senas(),
+  },
+  {
+    id: "fuego",
+    name: "Ignitro: fuego",
+    tray: "fire",
+    shown: ["fire", "hot", "inferno"],
+    animated: true,
+    stickers: words(),
+  },
 ];
 
 const packs = [];
-for (const { id, name, tray, animated = false, stickers } of PACKS) {
+for (const { id, name, tray, shown, animated = false, stickers } of PACKS) {
   const out = join(OUT, id);
   for (const dir of animated ? [out, join(FOR_TELEGRAM, id)] : [out]) {
     rmSync(dir, { recursive: true, force: true });
@@ -258,6 +241,8 @@ for (const { id, name, tray, animated = false, stickers } of PACKS) {
     animated,
     // WhatsApp asks for the stickers again when it changes.
     version: hash.digest("hex").slice(0, 12),
+    // The few that the app's page shows.
+    shown: shown.map((file) => `${file}.webp`),
     stickers: stickers.map(({ file, emojis, text }) => ({ file: `${file}.webp`, emojis, text })),
   });
 }

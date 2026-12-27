@@ -11,6 +11,8 @@ export interface Pack {
   name: string;
   animated: boolean;
   version: string;
+  /** The few that the page shows. */
+  shown: string[];
   stickers: { file: string; emojis: string[]; text: string }[];
 }
 

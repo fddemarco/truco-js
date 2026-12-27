@@ -3,146 +3,159 @@
     "id": "senas",
     "name": "Ignitro: señas",
     "animated": false,
-    "version": "1c8345fd9df1",
+    "version": "8b24792209ad",
+    "shown": ["tiburon-02.webp", "maniaca-06.webp", "roca-12.webp", "cabulera-04.webp"],
     "stickers": [
       {
         "file": "tiburon-01.webp",
-        "emojis": ["😮", "🗡️"],
-        "text": "Tiburón raises both eyebrows: I have the ace of swords."
+        "emojis": ["😳", "🤨"],
+        "text": "Tiburón raises both eyebrows: the truco sign for the ace of swords."
       },
       {
         "file": "tiburon-02.webp",
         "emojis": ["😉"],
-        "text": "Tiburón winks: I have the ace of clubs."
+        "text": "Tiburón winks: the truco sign for the ace of clubs."
       },
       {
         "file": "tiburon-03.webp",
-        "emojis": ["😏", "🗡️"],
-        "text": "Tiburón smirks to one side: I have the seven of swords."
+        "emojis": ["😏"],
+        "text": "Tiburón smirks to one side: the truco sign for the seven of swords."
       },
       {
         "file": "maniaca-04.webp",
-        "emojis": ["😏", "💰"],
-        "text": "Maníaca smirks to one side: I have the seven of coins."
+        "emojis": ["😏", "😁"],
+        "text": "Maníaca smirks to one side: the truco sign for the seven of coins."
       },
       {
         "file": "maniaca-05.webp",
         "emojis": ["😬"],
-        "text": "Maníaca bites a lip: I have a three."
+        "text": "Maníaca bites a lip: the truco sign for a three."
       },
       {
         "file": "maniaca-06.webp",
         "emojis": ["😘"],
-        "text": "Maníaca blows a kiss: I have a two."
+        "text": "Maníaca blows a kiss: the truco sign for a two."
       },
       {
         "file": "roca-07.webp",
-        "emojis": ["😮", "🍷"],
-        "text": "Roca opens the mouth: I have a false ace."
+        "emojis": ["😮"],
+        "text": "Roca opens the mouth: the truco sign for a false ace."
       },
       {
         "file": "roca-12.webp",
-        "emojis": ["😤"],
-        "text": "Roca wrinkles the nose: I have a good envido."
+        "emojis": ["😤", "🙄"],
+        "text": "Roca wrinkles the nose: the truco sign for a good envido."
       },
       {
         "file": "roca-01.webp",
-        "emojis": ["😮", "🗡️"],
-        "text": "Roca raises both eyebrows: I have the ace of swords."
+        "emojis": ["😳", "🤨"],
+        "text": "Roca raises both eyebrows: the truco sign for the ace of swords."
       },
       {
         "file": "novato-02.webp",
         "emojis": ["😉"],
-        "text": "Novato winks: I have the ace of clubs."
+        "text": "Novato winks: the truco sign for the ace of clubs."
       },
       {
         "file": "novato-03.webp",
-        "emojis": ["😏", "🗡️"],
-        "text": "Novato smirks to one side: I have the seven of swords."
+        "emojis": ["😏"],
+        "text": "Novato smirks to one side: the truco sign for the seven of swords."
       },
       {
         "file": "novato-04.webp",
-        "emojis": ["😏", "💰"],
-        "text": "Novato smirks to one side: I have the seven of coins."
+        "emojis": ["😏", "😁"],
+        "text": "Novato smirks to one side: the truco sign for the seven of coins."
       },
       {
         "file": "calculadora-05.webp",
         "emojis": ["😬"],
-        "text": "Calculadora bites a lip: I have a three."
+        "text": "Calculadora bites a lip: the truco sign for a three."
       },
       {
         "file": "calculadora-06.webp",
         "emojis": ["😘"],
-        "text": "Calculadora blows a kiss: I have a two."
+        "text": "Calculadora blows a kiss: the truco sign for a two."
       },
       {
         "file": "calculadora-07.webp",
-        "emojis": ["😮", "🍷"],
-        "text": "Calculadora opens the mouth: I have a false ace."
+        "emojis": ["😮"],
+        "text": "Calculadora opens the mouth: the truco sign for a false ace."
       },
       {
         "file": "fanfarron-12.webp",
-        "emojis": ["😤"],
-        "text": "Fanfarrón wrinkles the nose: I have a good envido."
+        "emojis": ["😤", "🙄"],
+        "text": "Fanfarrón wrinkles the nose: the truco sign for a good envido."
       },
       {
         "file": "fanfarron-01.webp",
-        "emojis": ["😮", "🗡️"],
-        "text": "Fanfarrón raises both eyebrows: I have the ace of swords."
+        "emojis": ["😳", "🤨"],
+        "text": "Fanfarrón raises both eyebrows: the truco sign for the ace of swords."
       },
       {
         "file": "fanfarron-02.webp",
         "emojis": ["😉"],
-        "text": "Fanfarrón winks: I have the ace of clubs."
+        "text": "Fanfarrón winks: the truco sign for the ace of clubs."
       },
       {
         "file": "cabulera-03.webp",
-        "emojis": ["😏", "🗡️"],
-        "text": "Cabulera smirks to one side: I have the seven of swords."
+        "emojis": ["😏"],
+        "text": "Cabulera smirks to one side: the truco sign for the seven of swords."
       },
       {
         "file": "cabulera-04.webp",
-        "emojis": ["😏", "💰"],
-        "text": "Cabulera smirks to one side: I have the seven of coins."
+        "emojis": ["😏", "😁"],
+        "text": "Cabulera smirks to one side: the truco sign for the seven of coins."
       },
       {
         "file": "cabulera-05.webp",
         "emojis": ["😬"],
-        "text": "Cabulera bites a lip: I have a three."
+        "text": "Cabulera bites a lip: the truco sign for a three."
       },
-      { "file": "sombra-06.webp", "emojis": ["😘"], "text": "Sombra blows a kiss: I have a two." },
+      {
+        "file": "sombra-06.webp",
+        "emojis": ["😘"],
+        "text": "Sombra blows a kiss: the truco sign for a two."
+      },
       {
         "file": "sombra-07.webp",
-        "emojis": ["😮", "🍷"],
-        "text": "Sombra opens the mouth: I have a false ace."
+        "emojis": ["😮"],
+        "text": "Sombra opens the mouth: the truco sign for a false ace."
       },
       {
         "file": "sombra-12.webp",
-        "emojis": ["😤"],
-        "text": "Sombra wrinkles the nose: I have a good envido."
+        "emojis": ["😤", "🙄"],
+        "text": "Sombra wrinkles the nose: the truco sign for a good envido."
       },
       {
         "file": "cazadora-01.webp",
-        "emojis": ["😮", "🗡️"],
-        "text": "Cazadora raises both eyebrows: I have the ace of swords."
+        "emojis": ["😳", "🤨"],
+        "text": "Cazadora raises both eyebrows: the truco sign for the ace of swords."
       },
       {
         "file": "cazadora-02.webp",
         "emojis": ["😉"],
-        "text": "Cazadora winks: I have the ace of clubs."
+        "text": "Cazadora winks: the truco sign for the ace of clubs."
       },
       {
         "file": "cazadora-03.webp",
-        "emojis": ["😏", "🗡️"],
-        "text": "Cazadora smirks to one side: I have the seven of swords."
+        "emojis": ["😏"],
+        "text": "Cazadora smirks to one side: the truco sign for the seven of swords."
       },
       {
         "file": "voltio-04.webp",
-        "emojis": ["😏", "💰"],
-        "text": "Voltio smirks to one side: I have the seven of coins."
+        "emojis": ["😏", "😁"],
+        "text": "Voltio smirks to one side: the truco sign for the seven of coins."
       },
-      { "file": "voltio-05.webp", "emojis": ["😬"], "text": "Voltio bites a lip: I have a three." },
-      { "file": "voltio-06.webp", "emojis": ["😘"], "text": "Voltio blows a kiss: I have a two." }
+      {
+        "file": "voltio-05.webp",
+        "emojis": ["😬"],
+        "text": "Voltio bites a lip: the truco sign for a three."
+      },
+      {
+        "file": "voltio-06.webp",
+        "emojis": ["😘"],
+        "text": "Voltio blows a kiss: the truco sign for a two."
+      }
     ]
   },
   {
@@ -150,6 +163,7 @@
     "name": "Ignitro: fuego",
     "animated": true,
     "version": "bba52ebedbc0",
+    "shown": ["fire.webp", "hot.webp", "inferno.webp"],
     "stickers": [
       {
         "file": "spicy.webp",

@@ -13,6 +13,7 @@ describe.each(packs)("the pack $id", (pack) => {
   it("has the files it says, and no others", () => {
     const files = readdirSync(join(DIR, pack.id)).sort();
     expect(files).toEqual([...pack.stickers.map((s) => s.file), "tray.png"].sort());
+    expect(files).toEqual(expect.arrayContaining(pack.shown));
     expect(pack.stickers.length).toBeGreaterThanOrEqual(3);
     expect(pack.stickers.length).toBeLessThanOrEqual(30);
   });
