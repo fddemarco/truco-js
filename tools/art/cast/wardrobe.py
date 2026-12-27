@@ -128,6 +128,14 @@ def clothes(
     )
 
 
+def dyed(base: str, colours: dict[str, str]) -> str:
+    """The whole traced body with some of its parts, by id, in other colours."""
+    markup = (BASES / f"{base}.svg").read_text()
+    for part, colour in colours.items():
+        markup = re.sub(rf'(id="{part}" fill=")#[0-9a-fA-F]+', rf"\g<1>{colour}", markup)
+    return markup
+
+
 def body(box: str, face_area: str, *layers: str) -> str:
     """A whole body, as the files in `assets/bases/` are."""
     return (
@@ -222,49 +230,59 @@ def puffy_jersey(
     ])  # fmt: skip
 
 
+# Novato's woollen hat, down to the ink of its brim.
+WOOLLEN_HAT = "M-100 -30H614V246H388L381 218L372 202L347 185L307 170L256 165L205 170L165 185L140 202L131 218L124 246H-100Z"  # fmt: skip
+
+
+def woollen_hat(colours: tuple[str, str, str]) -> str:
+    """Novato's hat, for another head of the same size."""
+    dye = dict(zip(("hat", "hat-dark", "hat-light"), colours, strict=True))
+    return clothes("novato", WOOLLEN_HAT, dye, name="hat", only=("silhouette", *dye))
+
+
 def puffy_cap(colours: tuple[str, str, str], ink: str, *on_top: str) -> str:
-    """A cap with its peak to the front, a little to one side, clear of the raised brows.
-    `on_top` goes on it: the badge, the sunglasses."""
+    """A cap seen from the front, with a white panel, down to the raised brows. `on_top` goes on it:
+    the badge, the sunglasses."""
     base, dark, light = colours
     dome = [
-        (104, 196, C),
-        (104, 136),
-        (146, 84),
-        (212, 56),
-        (276, 52),
-        (340, 72),
-        (388, 116),
-        (404, 180, C),
-        (340, 168),
-        (256, 166),
-        (170, 178),
+        (108, 188, C),
+        (106, 136),
+        (138, 78),
+        (194, 42),
+        (256, 32),
+        (318, 42),
+        (374, 78),
+        (406, 136),
+        (404, 188, C),
+        (330, 152),
+        (256, 144),
+        (182, 152),
+    ]
+    panel = [
+        (182, 150, C),
+        (186, 98),
+        (210, 56),
+        (256, 41),
+        (302, 56),
+        (326, 98),
+        (330, 150, C),
+        (256, 140),
     ]
     peak = [
-        (94, 204, C),
-        (120, 168),
-        (190, 148),
-        (268, 142),
-        (346, 146),
-        (418, 166),
-        (462, 196, C),
-        (438, 214),
-        (384, 206),
-        (310, 192),
-        (236, 190),
-        (160, 200),
-        (112, 216),
-    ]
+        (101, 190, C), (136, 146), (194, 125), (256, 119), (318, 125), (376, 146), (411, 190, C),
+        (399, 206), (366, 187), (312, 168), (256, 162), (200, 168), (146, 187), (113, 206),
+    ]  # fmt: skip
     return "\n".join([
-        '<g id="cap" transform="translate(1 -38) rotate(-2.5 255 180)">',
+        '<g id="cap" transform="translate(0 -14)">',
         piece(
             "dome", dome, base, ink, 7.5,
-            flat([(350, 60), (372, 130), (360, 200), (430, 200), (430, 60)], dark), flat([(124, 150), (144, 108), (186, 80), (168, 112), (150, 144)], light),
-            line([(248, 54), (212, 100), (206, 150)], ink, [3, 4, 3]), line([(262, 54), (326, 96), (334, 150)], ink, [3, 4, 3]),
+            flat([(350, 40), (372, 100), (368, 200), (430, 200), (430, 40)], dark), flat([(122, 146), (134, 104), (164, 72), (170, 84), (152, 120), (140, 152)], light),
         ),
-        piece("button", oval(252, 52, 13, 7), dark, ink, 6),
+        piece("panel", panel, "#fffaf0", ink, 6, flat([(300, 40), (314, 96), (308, 160), (350, 160), (350, 40)], "#d8d0dc")),
+        piece("button", oval(256, 32, 14, 7), dark, ink, 6),
         piece(
             "peak", peak, base, ink, 7.5,
-            flat([(90, 220), (160, 186), (240, 176), (312, 178), (384, 192), (460, 206), (460, 230), (90, 230)], dark), flat([(136, 172), (196, 158), (250, 153), (200, 167), (146, 182)], light),
+            flat([(90, 206), (140, 174), (198, 155), (256, 149), (314, 155), (372, 174), (422, 206), (422, 230), (90, 230)], dark), flat([(136, 160), (190, 138), (244, 131), (196, 147), (148, 168)], light),
         ),
         *on_top,
         "</g>",
@@ -274,8 +292,8 @@ def puffy_cap(colours: tuple[str, str, str], ink: str, *on_top: str) -> str:
 def match_badge(ink: str) -> str:
     """A lit match on the front of the cap."""
     return (
-        f'<g id="badge" transform="translate(269 108) rotate(24)"><path stroke="{ink}" stroke-width="14" stroke-linecap="round" d="M0 0V24"/><path stroke="#fff4e2" stroke-width="7" stroke-linecap="round" d="M0 0V24"/>'
-        f'<path fill="#f0573f" stroke="{ink}" stroke-width="4.500" stroke-linejoin="round" d="M0 -32C14 -18 15 -8 12 0C9 8 -9 8 -12 0C-15 -8 -8 -14 0 -32Z"/><path fill="#ffd968" d="M1 -15C7 -7 6 1 0 2C-6 1 -6 -6 1 -15Z"/></g>'
+        f'<g id="badge" transform="translate(252 90) rotate(20)"><path stroke="{ink}" stroke-width="13" stroke-linecap="round" d="M0 0V18"/><path stroke="#e9b98a" stroke-width="6" stroke-linecap="round" d="M0 0V18"/>'
+        f'<path fill="#f0573f" stroke="{ink}" stroke-width="4.5" stroke-linejoin="round" d="M0 -32C14 -18 15 -8 12 0C9 8 -9 8 -12 0C-15 -8 -8 -14 0 -32Z"/><path fill="#ffd968" d="M1 -15C7 -7 6 1 0 2C-6 1 -6 -6 1 -15Z"/></g>'
     )
 
 
@@ -304,8 +322,8 @@ def raised_glasses(frame: str, lens: tuple[str, str], ink: str) -> str:
         )
     ]
     bridge = [(250, 102), (269, 96), (288, 102)]
-    arms = [[(168, 106), (138, 118), (116, 142)], [(370, 106), (390, 120), (401, 146)]]
-    return "\n".join(['<g id="glasses">', *[line(a, ink, [12, 11, 9]) for a in arms], *lenses, line(bridge, ink, [13, 13, 13]), line(bridge, frame, [5, 5, 5]), "</g>"])  # fmt: skip
+    arms = [[(170, 104), (154, 108), (144, 118)], [(368, 104), (384, 108), (394, 118)]]
+    return "\n".join(['<g id="glasses" transform="translate(-13 -30)">', *[line(a, ink, [12, 11, 9]) for a in arms], *lenses, line(bridge, ink, [13, 13, 13]), line(bridge, frame, [5, 5, 5]), "</g>"])  # fmt: skip
 
 
 def puffy_scarf(colours: tuple[str, str], shades: tuple[str, str], ink: str) -> str:
