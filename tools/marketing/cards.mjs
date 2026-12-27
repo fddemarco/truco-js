@@ -7,6 +7,7 @@
  */
 import { readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
+import { rays } from "./comic.mjs";
 import { avatar, browsing, COLORS, each, FRONTEND, logo, OUT, pageOf, place, served, SITE, WORK } from "./kit.mjs"; // prettier-ignore
 
 const { yellow, red, cream, ink } = COLORS;
@@ -85,7 +86,7 @@ const pupil = (id, file, first, then) => ({
     .t { left: 56px; font-size: 106px; line-height: .95; letter-spacing: 0; white-space: nowrap; transform-origin: 0 50%; }
     .up { left: 0; right: 0; top: 0; height: 675px; overflow: hidden; }
     .low { left: 0; right: 0; top: 675px; height: 675px; overflow: hidden; background: ${red}; border-top: 12px solid ${ink}; }
-    .rays { inset: -400px; background: repeating-conic-gradient(from 4deg at 1190px 740px, #EE5A2C 0 9deg, transparent 9deg 18deg); transform-origin: 1190px 740px; }
+    .rays { inset: -400px; background: ${rays(1190, 740)}; transform-origin: 1190px 740px; }
     img { position: absolute; width: 660px; left: 460px; top: 26px; }
     .ask { left: 60px; top: 438px; font-size: 54px; line-height: normal; color: ${cream}; transform-origin: 0 50%; }`,
   html: `<div class="abs up"><img src="${avatar(id, "base")}"><div class="abs d t" style="top:215px">${first}</div></div>

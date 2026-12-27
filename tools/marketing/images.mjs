@@ -6,6 +6,7 @@
  */
 import { copyFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { bubble, rays } from "./comic.mjs";
 import { avatar, COLORS, dots, draw, FRONTEND, logo, OUT, place, raw, STATIC, url } from "./kit.mjs"; // prettier-ignore
 
 const { yellow, red, cream, sky, magenta, ink } = COLORS;
@@ -77,24 +78,13 @@ const SENAS = [
   ["12", "Buen envido", `Arrugá la nariz<em class="hand">(aunque no tengas una)</em>`],
 ];
 
-/** A comic's explosion around (x, y): spikes of several lengths on an ellipse. */
-const burst = (x, y, wide, high, fill, line = 12) => {
-  const spikes = [1, 0.86, 0.97, 0.82, 0.93];
-  const points = Array.from({ length: 44 }, (_, i) => {
-    const out = i % 2 ? 0.7 : spikes[(i / 2) % spikes.length];
-    const turn = (i / 44) * 2 * Math.PI;
-    return `${x + Math.cos(turn) * wide * out},${y + Math.sin(turn) * high * out}`;
-  });
-  return `<svg class="abs" style="left:0;top:0" width="1080" height="1350"><polygon points="${points.join(" ")}" fill="${fill}" stroke="${ink}" stroke-width="${line}" stroke-linejoin="round"/></svg>`;
-};
-
 const POSTS = [
   {
     name: "social/post-1-cara-de-poker.png",
     css: `body { background: #93A6AD; color: ${ink}; }
       .half { left: 0; right: 0; height: 675px; overflow: hidden; }
       .low { top: 675px; background: ${red}; border-top: 12px solid ${ink}; }
-      .rays { inset: -400px; background: repeating-conic-gradient(from 4deg at 1157px 740px, #EE5A2C 0 9deg, transparent 9deg 18deg); }
+      .rays { inset: -400px; background: ${rays(1157, 740)}; }
       .t { left: 60px; font-size: 126px; line-height: .95; }
       img { width: 660px; left: 427px; }`,
     html: `<div class="abs half" style="top:0"><img class="abs" style="top:36px;filter:grayscale(1)" src="${avatar("roca", "base")}"></div>
@@ -105,14 +95,11 @@ const POSTS = [
   },
   {
     name: "social/post-2-con-un-cuatro.png",
-    css: `body { background: ${yellow}; color: ${ink}; }
-      .say { left: 0; right: 0; top: 872px; text-align: center; font-size: 280px; line-height: 1; letter-spacing: .01em; color: ${cream}; transform: rotate(-5deg); }
-      .edge { color: ${ink}; -webkit-text-stroke: 38px ${ink}; }`,
+    css: `body { background: ${yellow}; color: ${ink}; }`,
     // Eyebrows up is also the seña of the ancho de espadas.
-    html: `${dots(ink)}<div class="abs d" style="left:0;right:0;top:56px;text-align:center;font-size:98px">Con un cuatro en la mano...</div>
-      <img class="abs" style="width:860px;left:130px;top:150px" src="${avatar("tiburon", "sena_01")}">
-      ${burst(540, 1035, 600, 285, red)}${burst(540, 1035, 500, 215, "#EE5A2C", 0)}
-      <div class="abs d say edge">¡Truco!</div><div class="abs d say">¡Truco!</div>${logo("left:44px;bottom:36px;width:210px")}`,
+    html: `${dots(ink)}<div class="abs d" style="left:64px;top:70px;font-size:160px;line-height:.98">Con un cuatro<br>en la mano...</div>
+      <img class="abs" style="width:760px;left:392px;top:590px" src="${avatar("tiburon", "sena_01")}">
+      ${bubble("¡Truco!", { x: 34, y: 915, size: 142 })}${logo(foot)}`,
   },
   {
     name: "social/post-3-diez-caras.png",
