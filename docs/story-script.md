@@ -1,0 +1,681 @@
+# Truco story mode: the script
+
+It tells the whole end of the story.
+What the mode does today is in [story-mode.md](story-mode.md): none of these drawings is in the app yet.
+
+Seventh draft: 192 drawings, 180 for the main story and 12 in three optional interludes. 72 of them are transitions that join one scene to the next.
+
+## The story
+
+You are new in town. In your old one you had already beaten everybody, and you want a new challenge. On the first night you sit with the old man nobody plays with, and he destroys you: 29 to 0 in three manos. He is already getting up, bored, when you bluff him with a four. He laughs for the first time in years, and he teaches you.
+
+You are looking for a new table, and Roca has stopped looking. You don’t just learn to beat him: you give him a game worth playing again.
+
+## What happened at 29-3
+
+- **The score:** the final of the Mundial, to 30. Roca had 29 and Tiburón 3. He needed one point.
+- **His cards:** ancho de espadas, ancho de bastos and siete de espadas. He hadn’t won yet, but he couldn’t lose.
+- **Why he left:** his rivals were so afraid of him that it was no longer a game. He put his cards face down and walked out.
+- **Why Tiburón is champion:** whoever leaves the table loses the partido. The cup was engraved with the score as it stood: 29-3.
+- **What it cost Roca:** he was right about the fear, and wrong to punish everyone for it. Promesera, from his own team, reached out to him, and he walked past her.
+- **What it cost Tiburón:** he is the champion of a final that he was losing. He kept the three cards, and the match for Roca’s last point, which nobody ever laid. He never looked at the cards, because nobody may turn over a rival’s cards.
+
+It explains what Roca does before we know: why he won’t step into the hall, why the bag stays shut, and why he leaves the table in chapter 3. On the first night he was about to do it again, one point short of winning, and your bluff made him sit down.
+
+## What each chapter is for
+
+| Chapter | Its job | What you learn | Where it comes back |
+| --- | --- | --- | --- |
+| 1. Un cuatro | You and Roca meet | Nothing yet: nerve, and a lip you bite when you lie | The whole of chapter 6 |
+| 2. Rumbo al Provincial | A lesson that goes wrong | To see a rival hesitate, and that an itch is only an itch | Chapter 3, with Roca, and 4, with Fanfarrón |
+| 3. Rumbo al Nacional | You play your teacher as an equal, and it costs him | To decide alone, and not to look at cards that aren’t yours | Chapter 4, with Calculadora, and 5, with the old cards |
+| 4. Rumbo al Mundial | The pressure, without him | To keep your face still | Chapter 6 |
+| 5. 29 a 3 | The truth about Roca | Who your teacher is |  |
+| 6. Otro cuatro | The two of you, as equals | To use all of it, and your nerve |  |
+
+## When each chapter is seen
+
+Ignitro is the organisation that runs the four leagues. Each league is a table where everyone plays everyone. The first one goes up, and may then play a series against that league’s champion.
+
+| Seen | Chapter |
+| --- | --- |
+| Before the first league, the Barrial (the one of the neighbourhood) | 1 |
+| Before the Provincial, the Nacional and the Mundial | 2, 3 and 4 |
+| After beating a champion’s series: Cantera, Escribana, Barracuda | Their interlude |
+| After winning the Mundial and then Tiburón’s series | 5 |
+| After beating Roca | 6 |
+
+The partido against Roca isn’t part of the Mundial, which you have already won. The app calls it “El último partido”, one partido to 30, with nobody else in it.
+
+## How it is told
+
+- One balloon to a drawing, and most drawings have none.
+- In Spanish, balloons and captions have six words at most. A translation may have eight, in two lines.
+- Balloons are small, and never cover a face.
+- Each tap adds a drawing. The first number of a drawing is its scene.
+- Inside a chapter, nothing jumps. Whenever the place or the hour changes, transitions show the way there: the road, the entrance, a look through the window, the door.
+- Each transition starts from something in the drawing before it, such as a light, an object or a direction, and ends on what the next one shows.
+- A transition has no words. It has a letter (1.3a comes after 1.3), or a 0 when it opens the chapter. It appears by itself, without a tap, so the story doesn’t get slower to read.
+- You never speak. You only sing your cantos.
+
+## How to read the places
+
+Each chapter opens with its places, described like the sets of a play. The table after them says what happens in each one.
+
+- **Left and right** are the reader’s, looking at the page.
+- **Where things are never changes** inside a place, whichever side we look from. An object that moves is named in the table.
+- **How we see it** says where the reader stands in each drawing.
+- **There is no writing** anywhere, only numbers. Signs carry a picture. The one exception is the name IGNITRO, which is the same in every language.
+
+### The score, in matches
+
+Every score on a table is kept with fire matches, as in any club. Four matches make a square and the fifth crosses it from corner to corner, so each closed square is five points.
+
+- **The matches:** new ones, never lit, of pale wood with a red head. Only one is ever lit in the whole story: the last match, in 5.6 of chapter 6. The burning one on your cap is only a badge. They come out of a matchbox that stays by the deck.
+- **Where they lie:** flat on the table, in a row in front of whoever won them. Each player has their own row.
+- **How each score looks:** 1 is one match. 3 is a square with one side missing. 11 is two closed squares and one match. 22 is four closed squares and two matches. 29 is five closed squares and one with no diagonal: it is one match short of 30.
+- **What never changes:** the count is right in every drawing where the whole row is seen. Where the script gives no score, something covers the end of the row.
+
+### Ignitro, who runs the tournaments
+
+- **The name:** IGNITRO, in capitals built out of matches, each letter a little crooked, as in the app. On dark cloth the wood is pale and the heads are red.
+- **The logo:** the app’s icon. Two green cat’s eyes on black, over the name in burning matches.
+- **The champion’s jacket:** black, with the name across the back from shoulder to shoulder, embroidered match by match. Ignitro gives one to whoever wins the Mundial. Tiburón has never worn his.
+- **The pin:** the logo in enamel, a black square as big as a thumbnail, on the left lapel. At that size we only read the two green eyes, and a line of small flames under them.
+- **At the tournaments:** the name is on the cloth over the door of the hall (chapter 2), over the stage of the theatre (chapter 3), and in bronze over the doors of the Mundial (chapter 4). The logo is on the front of the scoreboard in the old final (chapter 5).
+- **Where it never is:** on the old cards, the last match or the empty chair, or on the street of the club. In the club it only comes in on the jacket and its pin.
+
+### Who is in it, and what they wear
+
+- **You:** Novato in a pale blue hat and a green hoodie, Novata in a pink hat and a lilac hoodie, with two blond bunches. Jeans and canvas shoes with a worn toe. Each league you win changes one thing, as on your avatar in the story.
+- **What you wear in each chapter:**
+  - **Chapter 1:** a wool beanie with a pom-pom, a red and cream striped scarf with a fringe, and the hoodie.
+  - **Chapter 2 and Cantera’s interlude:** a cap with a burning match on its badge replaces the beanie. The scarf and the hoodie stay.
+  - **Chapter 3 and Escribana’s interlude:** the cap and the hoodie, and no scarf any more.
+  - **Chapter 4 and Barracuda’s interlude:** the same, with sunglasses up on the cap.
+  - **Chapters 5 and 6:** the cap, the sunglasses, and a black sweater with a high neck instead of the hoodie.
+- **The pupil:** the other one, always dressed as on the first night, with the beanie and the same scarf, with sleeves that are too long and a pocket where everything fits.
+- **Roca:** in his seventies and thin, with a straight back. A black beret, thick white eyebrows and moustache, a brown cardigan with one button that doesn’t match, a grey shirt closed to the neck, and dark trousers with a crease. He moves slowly and never wastes a gesture.
+- **Roca the champion:** no beret, white hair combed back, a wine tie, and the black suit of an Ignitro champion: the name on the back of its jacket and the logo on its pin.
+- **The regulars of the club:** always the same six. A bald man with a yellow moustache; a woman with a bun and round glasses; a thin man in a red cap; a big man in braces; an old lady with a shawl and a fan; and the barman, with a cloth on his shoulder.
+
+## Chapter 1: Un cuatro
+
+37 drawings, 14 of them transitions. “You” is Novato or Novata, and “the pupil” is the other one. **×2** marks a drawing made for each of them. The rest of the tags are under Production.
+
+### The street (1.1, 1.1a, 1.3, 1.3a, 7.3, 7.3a)
+
+- **Hour and light:** a winter night, near ten. Heavy, slanting rain. Everything is dark blue, except the orange circle of one street lamp and, across the street, the yellow door of the club.
+- **On the left:** your building, three floors high. Peeling plaster, a narrow door with two worn steps, iron balconies with dead plants, a drainpipe that overflows. Your window is on the second floor.
+- **On the right:** the club, one floor, painted green up to the height of a hand and cream above. Beside it, a closed kiosk with its metal shutter down and a bicycle chained to a post.
+- **In the middle:** cobbles with old tram rails that hold the water. By the lamp, a bus stop post, an overflowing bin and a bare plane tree with its roots lifting the pavement.
+- **Far away:** low roofs, water tanks, a tangle of cables and one antenna. No other window is lit.
+- **What you carry:** a brown leather suitcase with two straps and one broken buckle, and a cardboard box tied with string, its corner already wet.
+- **How we see it:** 1.1 from the pavement opposite, at your height, with the bus filling the right side. 1.1a from behind you, looking up. 1.3 and 1.3a from your window, with its frame around the street. 7.3 from in front, walking towards us. 7.3a from above the lamp.
+
+### Your building and your room (1.1b to 1.2a)
+
+- **The stairs:** narrow and square, around a dark well. Chipped marble steps, an iron rail with a wooden handle, a bare bulb on each landing, letter boxes at the bottom with one door hanging. We look straight down from the top floor.
+- **The room:** four steps long. Floorboards, one of them loose, and wallpaper with pale squares where somebody else’s pictures were.
+- **On the left:** an iron bed with a bare striped mattress and a folded blanket.
+- **At the back:** the only window, tall, with two panes, misted. Below it, a radiator with a towel somebody forgot.
+- **On the right:** a small table with one leg propped on a folded paper, a chair, a gas ring and a dented kettle. A wardrobe with its door open and three empty hangers.
+- **In the box:** the worn deck on top, tied with a rubber band. Under it, a mate, a jumper and an alarm clock.
+- **Light:** in 1.1c only the corridor’s, in a long yellow strip across the floor. From 1.2, the bulb on the ceiling, weak and warm.
+- **How we see it:** 1.1c from the window, facing the door. 1.2 from the door: you sit on the suitcase in the middle, with the open box in front of you and the cards in the air. 1.2a from beside the bed, with your back to us and the light of the club on your face in the glass.
+
+### The entrance of the club (1.3b, 1.3c)
+
+- **The door:** double, of old wood painted green, with a brass handle polished by hands and a glass pane in each half. Above it, a tin sign with an ancho de espadas painted on it, lit by a small curved lamp.
+- **On its left:** a wide window, steamed from inside, with half a curtain on a brass bar. Shadows with cards in their hands move behind it.
+- **On its right:** two stacked crates of soda siphons, an umbrella stand full of umbrellas, and a cat keeping dry under the ledge.
+- **On the ground:** a doormat worn through in the middle, and the yellow light stretched over the wet pavement.
+- **How we see it:** 1.3b over your shoulder, from the kerb. 1.3c from inside the window, very near: your nose and one hand on the glass, a clean circle in the steam, and the lamps of the club reflected across your face.
+
+### Inside the club (1.3d to 7.2a)
+
+- **The room:** long and low, deeper than it is wide. A floor of black and cream tiles, wood panels to the height of a chair, and above them cream walls gone yellow with smoke.
+- **On the left:** the bar, of dark wood with a zinc top. On it are a coffee machine, a jar of matches for the score, a siphon, a plate of olives and a radio. Behind it, shelves of bottles in front of a spotted mirror, and a hatch to the kitchen. Under the hatch, on the back counter, an iron gas ring with one brass knob, a red rubber hose and a blackened kettle, always full, in plain sight from every table.
+- **On the right:** a wall of framed photos of teams, faded pennants, a shelf with four small cups and a rack for coats. Among the photos hangs the old one, in its dark frame, larger than the rest.
+- **In the middle:** six square tables with green felt, close together. On each one, cards, squares of matches, glasses, a mate or an ashtray used for olive stones. The chairs are of wood and straw, and no two are the same.
+- **At the back:** Roca’s table, alone, with a clear ring of floor around it. Behind it, a round clock and the door to the yard. A lamp with a red tin shade hangs low over it.
+- **From the ceiling:** a fan that doesn’t turn, and a red tin lamp over each table.
+- **People:** the bald man, the woman with the bun, the man in the cap and the big man play at the nearest two tables. The old lady fans herself by the wall. The pupil sits at the last table before the ring, on the left, with cards in one hand and a sandwich in the other. The barman dries a glass.
+- **Light:** warm and orange under the lamps, brown between them. Roca’s table has the clearest light and the most shadow around it.
+- **How we see it:** 1.3d from the bar, with you in the doorway and the blue rain behind. 2.1 from the door, at your height: two backs of heads frame the room, and the eye runs down the tiles to the empty chair. 2.1a from behind you, between shoulders. 2.2 from Roca’s side, so that the whole room looks at your back. 5.5a from above, the ring of chairs closing in. 6.3a always from the door. 7.2a from Roca’s empty table towards the street.
+- **Later (7.1, 7.2):** the chairs are upside down on the tables and a broom leans on the bar. Only the lamp over Roca’s table is on, and it shines on the glass of the old photo, just where the face is.
+
+### Roca’s table (2.3 to 6.3)
+
+- **On his side:** his mate, dark and round with a silver bombilla, always by his right hand. A green thermos, dented. His matches, square after square, in a row that grows until it reaches your side.
+- **On your side:** nothing but your cards, and later one match.
+- **In the middle:** green felt, worn pale in two spots by two pairs of elbows. The deck, with a dark red back, and the cards already played.
+- **The chairs:** his has arms and a flat cushion. Yours is the only one in the club with no scratches, because nobody uses it.
+- **How we see it:** 2.3, 5.1, 5.2, 5.4 and 6.1 from your chair, with him in front of us and the clock above his beret. 3.1 and 3.2 from the side, both of you in profile, with the matches between you. 4.1 from your eyes. 4.2 very near, only your mouth and chin. 4.3 from the table, looking up at you, with the whole club behind and a mate in the air. 5.3 from straight above. 5.5 from your chair again, but wide, with every regular in it. 6.3 along his pointing arm.
+
+### What happens in each drawing
+
+| Drawing | What we see | Words | Tags |
+| --- | --- | --- | --- |
+| 1.1 | Night and rain. A bus leaves you on a corner with a suitcase and a box. | Caption: Recién llegás al barrio. | NEW ×2, KEY |
+| 1.1a | The bus drives away, and its red lights stretch over the puddles. You look up at an old building, with a key in your hand. |  | NEW ×2, TRANSITION |
+| 1.1b | The stairs, seen from above. You climb with the suitcase and the box, and leave wet footprints behind. |  | NEW ×2, TRANSITION |
+| 1.1c | From inside a dark room, the door opens. You are a shape against the light of the corridor, still holding the box. |  | NEW ×2, TRANSITION |
+| 1.2 | The lamp is on: a bare room. The first thing out of the box is a worn deck, and you shuffle it in the air, showing off for nobody. |  | NEW ×2, KEY |
+| 1.2a | A warm light from outside falls on the cards. You turn your head, go to the window and wipe the mist off the glass with your sleeve. |  | NEW ×2, TRANSITION |
+| 1.3 | From your window, the only light in the street: the club. |  | NEW |
+| 1.3a | The same view from the window, but now you are down there, running across the street towards that light. |  | NEW ×2, TRANSITION |
+| 1.3b | The entrance of the club, seen from the pavement over your shoulder: an old wooden door, a lamp in the rain, and shadows playing cards behind the steamed glass. |  | NEW ×2, TRANSITION |
+| 1.3c | Your face against the window, with the lamps and the tables reflected over it. You smile. |  | NEW ×2, TRANSITION |
+| 1.3d | From inside, the door opens and the rain comes in with you. The nearest players look up, and go back to their cards. |  | NEW ×2, TRANSITION |
+| 2.1 | Inside, every table is full and loud. At the back, Roca alone, with his mate and an empty chair. |  | NEW, KEY |
+| 2.1a | You walk between the tables, past shoulders, cards and squares of matches. Every chair is taken, except the one at the back. |  | NEW ×2, TRANSITION |
+| 2.2 | You go for that chair with your chest out. The pupil pulls your sleeve. | Con él nadie juega. | NEW ×2 |
+| 2.3 | You sit down. Roca deals while he fills his mate, and doesn’t look at you. |  | NEW ×2, KEY |
+| 2.3a | Close to the table: his hand slides three cards over, and yours picks them up. |  | NEW ×2, TRANSITION |
+| 3.1 | The first mano. You accept everything, delighted. He wins the envido and the vale cuatro: 11 points, two closed squares and one match. | ¡QUIERO! | NEW ×2, KEY, GAMEPLAY |
+| 3.2 | Two quick slices, two more manos: 22, and then 29. His last square only lacks the diagonal. You have no matches, and your smile is gone. |  | NEW ×2, GAMEPLAY |
+| 3.3 | Roca throws his first card of the next mano without looking at it. He sighs and starts to get up. | Como todos. | NEW, KEY |
+| 4.1 | Your cards: a five and two fours. |  | NEW, GAMEPLAY |
+| 4.2 | You bite your lip. |  | NEW ×2, KEY, MOTIF |
+| 4.3 | The whole width: you, on your feet. The whole club turns round, and a mate falls. | ¡TRUCO! | NEW ×2, KEY, GAMEPLAY |
+| 5.1 | Roca, halfway up, sits down again. He looks at you for the first time. |  | REUSE 2.3 (face) |
+| 5.2 | He puts his cards down, and slides one match over to you: 29-1. | No quiero. | REUSE 2.3 (+ cards and a match), GAMEPLAY |
+| 5.3 | You turn your card over: a four. |  | NEW, KEY, GAMEPLAY, MOTIF |
+| 5.4 | Roca’s moustache trembles. |  | REUSE 2.3 (face) |
+| 5.5 | Half a page: Roca laughs, and the club stares at him with its mouth open. | ¡Ja, ja, ja! | NEW, KEY |
+| 5.5a | The regulars leave their own cards and drag their chairs over, in a ring around your table. |  | NEW, TRANSITION |
+| 6.1 | He is already dealing again, and this time he looks at you. | Otra. Ahora te miro. | REUSE 2.3 (+ cards) |
+| 6.2 | You bite your lip. | ¡TRUCO! | REUSE 4.2 (face) ×2, GAMEPLAY |
+| 6.3 | The ancho de espadas on the table: he wins the partido. His finger points at your mouth. | Quiero. Te mordés el labio. | NEW, KEY, GAMEPLAY |
+| 6.3a | Three slices of the same view, with the clock above it: the ring of chairs gets emptier, the lamps go out one by one, and you two are still playing. |  | NEW ×2, TRANSITION |
+| 7.1 | Late, chairs on the tables. Roca gets his coat, under an old photo with a shine over the face. Below, 29-3. |  | NEW, MOTIF |
+| 7.2 | You look at the photo. Behind you, the pupil picks up your four from the table and keeps it. |  | REUSE 7.1 (+ you two) ×2, MOTIF |
+| 7.2a | Roca turns off the last lamp and holds the door. Three shapes against the light of the street, and the rain beyond. |  | NEW ×2, TRANSITION |
+| 7.3 | You leave with Roca under one umbrella. The pupil runs behind, getting wet. | ¿Y a mí no me enseña? | NEW ×2, KEY |
+| 7.3a | The corner of the first drawing, from above. The umbrella goes away down the street, with the small shape behind it. The chapter closes. |  | NEW ×2, TRANSITION |
+
+Roca folds to your bluff because one point costs him nothing, and because he hasn’t looked at you all night.
+
+## Interlude: Cantera
+
+Roca’s generous side, which he would deny.
+
+### The kerb outside the club
+
+- **Hour and light:** a clear evening, just after sunset. Violet sky, the street lamp coming on, and the yellow door of the club open behind.
+- **What is there:** the same entrance as in chapter 1, dry now. The siphon crates, the cat asleep on top of them, and chairs taken out to the pavement.
+- **People:** Cantera sits on the kerb with her elbows on her knees and her cap pulled down, the matches of the lost score in a heap beside her. Roca lowers himself next to her, one hand on his back. You sit on her other side.
+- **The alfajor:** round, with dark chocolate, in a gold paper that Roca flattens and folds into a square.
+- **How we see it:** 0.1 from across the street. The other three from the cobbles, at the height of your knees, with the three of you in a row.
+
+| Drawing | What we see | Words | Tags |
+| --- | --- | --- | --- |
+| 0.1 | The pavement outside the club, after the last partido. You and Roca come out, and Cantera is sitting on the kerb. |  | NEW ×2, TRANSITION, OPTIONAL |
+| 1.1 | Cantera sulks with her arms crossed. |  | NEW, OPTIONAL |
+| 1.2 | Roca breaks his only alfajor in two: half for her, half for you. | Gracias, abuelo. | NEW ×2, OPTIONAL |
+| 1.3 | You two eat. He folds the empty wrapper. | Estoy a dieta. | REUSE 1.2 (+ wrapper) ×2, OPTIONAL |
+
+## Chapter 2: Rumbo al Provincial
+
+22 drawings, 10 of them transitions.
+
+### The bus station and the road (0.1 to 1.2a)
+
+- **Hour and light:** dawn at the station, cold and pink, with a white tube light still on. Midday on the road, flat and bright. A low orange sun at the crossing.
+- **The station:** a concrete roof on thin columns, four platforms and a bus with its engine running and its luggage door open. On the left, a coffee stand with steam and a tray of croissants. On the right, a bench with two people asleep on their bags. Pigeons on the ground.
+- **What you carry:** you, the same leather suitcase, its buckle now tied with string. Roca, the long grey suit bag over his arm, held flat so that it doesn’t crease, and his thermos.
+- **Inside the bus:** two rows of brown seats with white cloths on the headrests, a net rack full of parcels, a curtain on a string. You and Roca face each other by the window, with the suitcase as a table between your knees. The suit bag sits across the aisle with its belt on.
+- **On the misted window:** the score drawn with a finger, in the same squares with a diagonal: a long row on his side and nothing on yours. Behind them, cows, a windmill and a wire fence.
+- **The crossing:** two dirt roads, a post with no sign left on it, a water trough and a line of poplars. Nothing else as far as the sky.
+- **How we see it:** 0.1 from the platform, with the pupil’s waving arm in front. 0.2 from above, the bus tiny on a straight road. 1.1 from the aisle. 1.2 very near the glass: your reflection, and the fields through it. 1.2a from the ground, with the dust and the back of the bus.
+
+### The table under the ombú (1.2b to 2.5a)
+
+- **Hour and light:** from the last sun to full night. A string of bulbs in the branches, the red of the embers, and a deep blue sky with many stars.
+- **The ombú:** enormous, in the middle and at the back, with roots like benches. A lantern, a horse collar and a hammock hang from it.
+- **The table:** three planks on trestles, very long, coming towards us, with a paper cloth held down by stones. On it, bread, a wooden board with meat, a jug of wine, a bowl of salad, enamel plates, and two rows of matches in the middle, with the deck and the matchbox next to them.
+- **On the left:** the grill on bricks, with ribs on a cross over the fire, a shovel and a dog that doesn’t take its eyes off it.
+- **On the right:** two horses tied to a rail, a cart without a wheel, and a white farmhouse with one window lit.
+- **People:** ten neighbours of all ages on two benches. Payador, in his flat black hat, with the guitar against his chair. Baqueano, with a short silver beard, a leather hat and a red poncho. You sit across from the two of them, and Roca stands behind your right shoulder with his mate.
+- **How we see it:** 1.2b from behind you, walking. 1.3 from the near end of the table, all its length ahead. 2.1 from the side: Payador’s still hand in front, and Roca at your ear. 2.2 to 2.5 across the table, one face at a time, always with some of the matches in sight. 2.5a from the grill, over the embers.
+
+### The hall of the town (2.5b to 3.4)
+
+- **Hour and light:** a clear morning, then a white midday.
+- **Outside:** one main street with low houses and a square with palm trees. The hall is the largest building, white, with an arch over the door and strings of small flags to the houses opposite. Over the arch hangs a white cloth with the name IGNITRO. Trucks and bicycles are parked anyhow.
+- **Inside:** a wide room with a wooden floor, a stage with its red curtain closed, a basketball hoop folded against the wall and rows of empty tables. A desk by the door, with piles of forms, an ink pad, a stamp and a glass with pens.
+- **People inside:** Escribana behind the desk, with a bun, sharp glasses and her seal on a chain. Promesera stands beside her, in a shawl, with her braided crown and its ribbons. A queue with hats, boots and babies.
+- **The yard:** through a side door. A smaller grill, the same kind of long table, a tree, crates of soda and a bell on a post.
+- **How we see it:** 2.5b from the road, over the roofs. 2.5c over the shoulders of you two. 3.1 from Roca’s place in the queue, facing Escribana. 3.2 from behind the desk, with the two of them near and Roca in the light of the door. 3.2a from the grill. 3.3 along the table, as in 1.3 but by day. 3.3a from under the bell. 3.4 from the stage: the four rivals in a row at a table, standing, and the room full behind them.
+
+### What happens in each drawing
+
+| Drawing | What we see | Words | Tags |
+| --- | --- | --- | --- |
+| 0.1 | Dawn at the bus station. Roca carries a long suit bag and you carry your suitcase. The pupil waves from the platform. |  | NEW ×2, TRANSITION |
+| 0.2 | The bus leaves the last houses behind, and the road opens into the fields. |  | NEW, TRANSITION |
+| 1.1 | A bus among cows. You play on a suitcase. The score on the misty window says that Roca wins them all. His long suit bag has a seat of its own. | Caption: Rumbo al Provincial. | NEW ×2, MOTIF |
+| 1.2 | In the window’s reflection, you hold your lip still with a finger. |  | NEW ×2, KEY, MOTIF |
+| 1.2a | Late afternoon. The bus drives off and leaves the two of you at a crossing of dirt roads, in its dust. |  | NEW ×2, TRANSITION |
+| 1.2b | You walk along a wire fence with long shadows, towards a big ombú with smoke and small lights under it. |  | NEW ×2, TRANSITION |
+| 1.3 | Dusk. One long table under an ombú, an asado, a guitar, and matches in squares for the score. |  | NEW |
+| 1.3a | They squeeze up on the bench to make room for you. Someone passes a plate, and Payador deals. Roca stays standing behind you. |  | NEW ×2, TRANSITION |
+| 2.1 | Payador stops with his hand in the air. Roca, in your ear. | Dudó. | NEW ×2, KEY, MOTIF |
+| 2.2 | You have seen it too. Payador shows a five, and you lay the diagonal that closes your square. | ¡QUIERO! | NEW ×2, GAMEPLAY |
+| 2.3 | Now Baqueano scratches his beard. You smile: got him. |  | NEW ×2 |
+| 2.4 | He puts down the ancho de bastos. The matches fly, and so does your smile. |  | NEW ×2, KEY, GAMEPLAY |
+| 2.5 | He is still scratching. | Me pica. | REUSE 2.3 (face) ×2 |
+| 2.5a | The same table, later. The fire is down to embers, and you sleep against your suitcase. Roca puts his cardigan over you. |  | NEW ×2, TRANSITION |
+| 2.5b | Morning. From the road, a small town with flags across the main street, and everybody walking to the same building. |  | NEW, TRANSITION |
+| 2.5c | The entrance of that building, from behind the two of you in the queue. Through the open doors, a desk and somebody stamping papers. |  | NEW ×2, TRANSITION |
+| 3.1 | Escribana signs people up. She sees Roca, and her stamp stops in the air. |  | NEW |
+| 3.2 | He touches his beret. Promesera, a ribbon in her hair, holds Escribana’s arm: they don’t come over. |  | NEW, MOTIF |
+| 3.2a | Out in the yard, a grill smokes under a tree. Roca walks to it faster than he has walked all day, and you look back at the door. |  | NEW ×2, TRANSITION |
+| 3.3 | You look at them, and then at him. He is very busy with his choripán. |  | REUSE 1.3 (+ you and Roca) ×2 |
+| 3.3a | A hand rings a bell. In the yard everybody stands up, and the doors of the hall open. |  | NEW, TRANSITION |
+| 3.4 | The whole width: the four rivals. | Caption: Ahora, a 30. | NEW |
+
+## Interlude: Escribana
+
+The trouble with only speaking in cantos.
+
+### The small dining room
+
+- **Hour and light:** night, with one lamp with a cloth shade low over the table.
+- **The table:** round, with a checked oilcloth, a jug of water, three glasses, napkins in a glass and a basket of bread.
+- **Around it:** a sideboard with plates standing up, a calendar with only a picture of a horse, a hatch to the kitchen with steam coming out, and a cage with a covered canary.
+- **People:** Escribana on the left with an order pad and her pen behind her ear. You in the middle. Roca on the right, reading the back of a packet of yerba.
+- **How we see it:** 0.1 from the street, through the window and its lace curtain. The rest from the empty side of the table. In 1.2 and 1.3 the pad is large and in front, with its number.
+- **The empanadas:** five on an oval metal dish, golden, with twisted edges and steam.
+
+| Drawing | What we see | Words | Tags |
+| --- | --- | --- | --- |
+| 0.1 | Evening. Through the lit window of a small dining room, the three of you sit down at one table. |  | NEW ×2, TRANSITION, OPTIONAL |
+| 1.1 | Escribana lost, so she pays. She writes the order down. | ¿Cuántas empanadas? | NEW, OPTIONAL |
+| 1.2 | You, very sure. She writes a 2. | ¡ENVIDO! | NEW ×2, OPTIONAL |
+| 1.3 | Roca, without looking up. She writes + 3, and five empanadas arrive. | Real envido. | REUSE 1.2 (+ empanadas) ×2, OPTIONAL |
+
+## Chapter 3: Rumbo al Nacional
+
+30 drawings, 13 of them transitions. You stop asking Roca with your eyes, and then you play him as an equal. He taught you to see a hesitation, and the first one you see alone is his.
+
+### The train (0.1 to 1.1b)
+
+- **Hour and light:** a cold night with a big moon, then first light, pink on the snow of the peaks.
+- **The station:** one platform of planks, a hut with a green lamp, a clock on a bracket, milk churns and a sleeping dog. The train is old, blue and cream, with a red light at the back.
+- **The compartment:** two wooden benches face to face, a folding table under the window, a net rack with your suitcase, a brass lamp and a tartan blanket. The suit bag hangs from the hook on the door and swings.
+- **The map:** unfolded over the table and hanging over its edge, soft at the folds. Only small pictures on it: mountains, a sugar mill, hills, waves and a snowflake. Matches laid end to end join them and make the route.
+- **How we see it:** 0.1 from the platform, running beside you. 1.1 from very far away, the lit windows like a string of beads under the mountains. 1.1a from above the map. 1.1b from the bench, with the window filling the drawing.
+
+### Four places on the way (1.2 to 1.5a)
+
+- **Mendoza (1.2):** late morning, hard sun. Rows of vines run to the mountains, with snow on top. The table is an upturned grape crate and the chairs are three more. Scissors, straw hats, purple hands, wasps on the grapes, a water channel. Three pickers play with you, and Roca eats grapes at the end of the row.
+- **The truck (1.2a):** open at the back, with a chain instead of a door. The crates, a spare wheel, a tarpaulin. The road behind goes from yellow to a very bright green.
+- **Tucumán (1.3, 1.3a):** the middle of the afternoon, white light and short, dark shade. An inner yard with a well, pots with geraniums, a vine for a roof, a hammock and an iron gate at the back. Six people asleep in deckchairs, on a bench and against the well, one with a hat over the face and one with a cat on the belly. Your rival is awake, and whispers too. The cards are on a folded blanket, so that they make no noise.
+- **Córdoba (1.4):** evening, with a red sky over the hills. A table outside a shop, with a jug, peanut shells, salami on paper and a wall of empty crates. Four friends bent double with laughter, one of them slapping the table, one acting out the joke with a chair on his head. Your rival is the only one who isn’t laughing, behind his cards.
+- **Mar del Plata (1.5):** a grey morning with a lot of wind. The promenade, with its stone wall and two stone sea lions, striped tents flapping, gulls, green waves with white tops. A folding table with a stone on every card. Your rival holds his hat on. Roca comes from the right with a paper bag of churros and his cardigan blown to one side.
+- **How we see it:** each place from a little above the table, always with you on the left and your rival on the right, so that the only thing that changes is where your eyes go. 1.2a from the road, following the truck. 1.3a from the gate. 1.4a from the seat beside yours. 1.5a from very high.
+
+### The bar in the snow (1.5b to 4.3a)
+
+- **Hour and light:** late night with heavy snow. Inside, the red of the stove, one lamp over your table and the cold blue of the television. In the morning, a white, soft light from everywhere.
+- **Outside:** a small house of corrugated iron, painted red, with a chimney, a lamp over the door, firewood stacked by the wall, a sledge and snow up to the window.
+- **Inside, on the left:** a bar of planks, with three stools, a shelf with six bottles, a stuffed trout and the television on a bracket above. The barman, with a long beard and a thick jumper, watches it with his chin on his hand.
+- **On the right:** an iron stove with a kettle on it, wet boots and gloves drying on a cord.
+- **At the back:** the door to the rooms, with a very bright corridor behind it.
+- **In the middle:** four small tables. Yours is the nearest to us, with the deck, the matches, his mate, a sugar bowl and a white cup with a blue line. The suit bag is on a chair of its own.
+- **People:** nobody else. Two fishermen left at the beginning, and their glasses are still there.
+- **On the television:** Tiburón in his dark suit, with the gold cup in his arms, and flashes going off around him.
+- **How we see it:** 1.5b from the snow, behind you. 1.5c and 3.3a from outside, through the same pane with frost in its corners. 2.1 from the stove, with the two of you in front and the television above, between you. 2.2 very near his hand. 2.3 from his eyes. 2.4 very near his face, half red and half blue. 3.1 from above the table. 3.1a over your shoulder. 3.2 from your chair: his back, black against the corridor. 3.3 from the table’s height, the cup coming down on the cards. 3.4 the same, in white light. 4.1 to 4.3 from the side, with the window and the snow between you. 4.3a from the door of the bar.
+
+### The theatre (4.3b, 4.4)
+
+- **Hour and light:** a clear city night. Yellow light from the doors falls down the steps, and there are long reflections of cars.
+- **Outside:** a grey stone front with six columns, tall doors open, a red carpet worn in the middle and a line of globe lamps. On the steps, ponchos, wool hats with snow, straw hats from the harvest and a man with a box of alfajores.
+- **Inside:** a stage with a dark red curtain and one table with green felt under a spotlight. Over the curtain, the name IGNITRO in matches as long as a person. Rows of velvet seats and gold boxes, all full.
+- **People:** the five rivals in a line across the stage, each in the clothes of their avatar. Barracuda is the last on the right, with her long mane and a step ahead of the others.
+- **How we see it:** 4.3b from across the street. 4.4 from the first row, looking up.
+
+### What happens in each drawing
+
+| Drawing | What we see | Words | Tags |
+| --- | --- | --- | --- |
+| 0.1 | Night at a small station. The train is already moving, and you pull Roca and his suit bag on board. |  | NEW ×2, TRANSITION |
+| 1.1 | A night train under the mountains. | Caption: Rumbo al Nacional. | NEW |
+| 1.1a | Inside the train, on a map without words, Roca lays the last match of the route, from one picture to the next: mountains, a sugar mill, hills, the sea and the snow. |  | NEW, TRANSITION |
+| 1.1b | Through the window of the train, first light over rows of vines and white peaks. |  | NEW, TRANSITION |
+| 1.2 | Mendoza: on grape crates, at harvest. You look at Roca before you play. |  | NEW ×2 |
+| 1.2a | The two of you on the back of a truck, among the same crates of grapes. Behind, the vines turn into sugar cane. |  | NEW ×2, TRANSITION |
+| 1.3 | Tucumán: a patio at siesta time, everyone asleep around you. You peek at Roca. | (tiny) truco | NEW ×2 |
+| 1.3a | You tiptoe out between the sleepers with your shoes in your hand. Roca holds the gate, and outside a bus is waiting. |  | NEW ×2, TRANSITION |
+| 1.4 | Córdoba: a table that tells jokes to distract you. You look at your rival, not at Roca. |  | NEW ×2 |
+| 1.4a | On the bus again. The hills in the window get lower and lower, until there is only sea, and your nose is against the glass. |  | NEW ×2, TRANSITION |
+| 1.5 | Mar del Plata: wind, with stones on the cards. You have already won when Roca arrives with the churros. |  | NEW ×2, KEY |
+| 1.5a | The road south in three slices, with the same small bus in each: along the beach, across the empty steppe, into the first snow. |  | NEW, TRANSITION |
+| 1.5b | The entrance of a bar, the only light in all that white. The two of you stamp the snow off your boots. |  | NEW ×2, TRANSITION |
+| 1.5c | Through its frosted window: a stove, a few tables, and a television over the bar. |  | NEW, TRANSITION |
+| 2.1 | A bar in the snow. You and Roca play. On the television, Tiburón holds the cup without a smile. | Ese sí que es campeón. | NEW ×2 |
+| 2.2 | Roca’s hand stops in the air. |  | NEW, KEY, MOTIF |
+| 2.3 | You see it. You don’t look for his permission. | ¡TRUCO! | NEW ×2, KEY, GAMEPLAY |
+| 2.4 | The light of the television on his face. He opens his mouth to answer you, and can’t. |  | REUSE 2.2 (face), KEY |
+| 3.1 | He leaves his three cards face down, next to his mate. | Me voy a dormir. | NEW, KEY, MOTIF |
+| 3.1a | Over your shoulder, he walks away between the empty tables. In front of you are his cards and his mate, still steaming. |  | NEW ×2, TRANSITION |
+| 3.2 | His back in a bright doorway. He has stopped, with a hand on the frame. |  | NEW, KEY |
+| 3.3 | You could look at his cards. You put a cup on top of them. |  | NEW ×2, KEY, MOTIF |
+| 3.3a | The frosted window again, from outside. It snows. One lamp is still on, over a small shape with its head on the table. |  | REUSE 1.5c (light, + you) ×2, TRANSITION |
+| 3.4 | Morning. You slept at the table, and the cup is where it was. |  | REUSE 3.3 (light) ×2 |
+| 4.1 | Roca comes back with two coffees. He serves you first. |  | NEW ×2, KEY |
+| 4.2 | He looks at the cards, and at you. | ¿No las miraste? | REUSE 4.1 (face) ×2 |
+| 4.3 | He picks them up. | Quiero. | NEW, KEY, GAMEPLAY |
+| 4.3a | The two of you walk away from the bar. Your footprints go side by side in the new snow. |  | NEW ×2, TRANSITION |
+| 4.3b | The entrance of a big theatre in a city, at night. People come up the steps from every side, some in ponchos, some with snow on their hats. |  | NEW, TRANSITION |
+| 4.4 | The whole width: the five rivals. | Caption: Cada lugar, su truco. | NEW |
+
+## Interlude: Barracuda
+
+How alike the two of you have become.
+
+### The port of Ushuaia
+
+- **Hour and light:** late afternoon, silver and very cold. The sun is almost on the water.
+- **What is there:** a stone quay with coils of rope, two red fishing boats, a crane and gulls in a row on the rail. Behind the town, black mountains with snow. Coloured tin roofs go up the hill.
+- **The bench:** green, of iron and wood, facing the water. The thermos stands in the middle.
+- **People:** you on the left and Roca on the right, both with folded arms, crossed legs, your heads tilted the same way and the same frown. Barracuda, in a long teal coat, comes along the quay with her hands in her pockets.
+- **How we see it:** 0.1 from a boat out on the water. 1.1 and 1.3 straight from the front, as symmetrical as a playing card. 1.2 from the bench, looking up at her.
+
+| Drawing | What we see | Words | Tags |
+| --- | --- | --- | --- |
+| 0.1 | The port of Ushuaia, from far away: snow, boats, and two small shapes on a bench. |  | NEW ×2, TRANSITION, OPTIONAL |
+| 1.1 | Ushuaia. You and Roca on a bench, with the same pose and the same frown. |  | NEW ×2, OPTIONAL |
+| 1.2 | Barracuda looks at one, and then at the other. | ¿Son familia? | NEW, OPTIONAL |
+| 1.3 | The two of you shrug at the same time. |  | REUSE 1.1 (+ arms) ×2, OPTIONAL |
+
+## Chapter 4: Rumbo al Mundial
+
+25 drawings, 11 of them transitions.
+
+### Your room and the street, by day (0.1 to 1.1a)
+
+- **Hour and light:** a clear spring morning. Sun in long squares on the floorboards.
+- **The room:** the same as in chapter 1, with everything in the same place. Now the bed has a colourful blanket. On the radiator is a plant. On the table are a mate and a stone from Mar del Plata. A horseshoe hangs over the door, a straw hat on the wardrobe, and postcards cover the pale squares on the wall.
+- **On the bed:** the leather suitcase, with a new buckle and stickers of a vine, a wave and a snowflake.
+- **The street:** the same as in chapter 1, dry. The plane tree has leaves, the kiosk is open with its fruit outside, and children play with a ball on the rails. In front of the club, a black and yellow taxi with its boot open.
+- **People:** the six regulars on the pavement, the barman with his cloth, and Cantera sitting on the siphon crates. The pupil is nearest to you, with a hand in the pocket.
+- **How we see it:** 0.1 from the door. 0.2 from the window, framed like 1.3 of chapter 1. 1.1 from the taxi, with the pupil and you in front and everyone behind. 1.1a from the back seat, with your head and the four against the glass.
+
+### The airport and the plane (1.1b to 1.3a)
+
+- **Hour and light:** white noon at the airport. On the plane, blue half-dark, and then a round beam of sun.
+- **The airport:** a very high hall with a shiny floor. A counter with a belt and scales, a queue between ropes, trolleys, and a wall of glass with a white plane behind it. On the counter, a clerk holds out both arms for the suit bag, and Roca hugs it.
+- **The plane:** three seats in a row. You by the window, Roca in the middle, and the suit bag in the third seat, upright, with its belt on. Trays closed, a blanket, two plastic cups. In the rows behind, open mouths, eye masks and a baby who is wide awake.
+- **How we see it:** 1.1b from behind the counter. 1.2 and 1.3 from the row in front, looking back at the three seats. 1.3a through the window, with your sleeping forehead on one side.
+
+### The building and its corridor (1.3b to 2.4a)
+
+- **Hour and light:** a cold, clear morning, with shadows as sharp as knives.
+- **Outside:** a palace of pale stone. Twenty steps, eight columns, bronze doors three times your height with the name IGNITRO over them, and a row of flags of many countries moving in the wind. A fountain on the left, black cars on the right.
+- **The corridor:** very long, with a polished marble floor that reflects everything and a dark red carpet down the middle. Tall windows on the left. On the right, marble heads on pedestals, all of them serious.
+- **At the end:** a red rope between two brass posts, and two doors open to the light of the hall. On the right of the rope, a wooden bench with a green cushion, against the wall. On the left, the doorman’s stool with his folded newspaper.
+- **People:** the doorman, very old, in a long blue coat with gold buttons and white gloves. Two players go by with their eyes on the floor.
+- **How we see it:** 1.3b from the foot of the steps. 1.3c from behind the two of you. 2.2 from the side, with the rope across the drawing. 2.3 from inside the hall: Roca’s shoes on one side of the rope, yours on the other. 2.4 very near, his hands on your hood. 2.4a over your shoulder, with the bench in the light of a window.
+
+### The hall of the Mundial (2.1, 2.4b to 4.1)
+
+- **Hour and light:** no window. Cold white light from above, the same everywhere, until the lamps go out.
+- **The room:** as big as a railway station, with an iron and glass roof painted over in grey. The floor is black and shines.
+- **In the middle:** forty tables in straight rows, all the same, each with dark blue felt, two chairs, a new deck and a closed matchbox. No mates, no food, no coats.
+- **On both sides:** steps with empty seats up to the roof.
+- **At the back:** a round clock as tall as two people, and under it the cup in a glass case with its own light. The cup is gold, with two handles and a wide foot, and a plate that says 29-3. Behind it, a door with a dark curtain.
+- **People:** forty or fifty players, straight and silent, with their hands on their knees. Judges in grey, with a white glove on the right hand.
+- **The practice tables:** Fanfarrón leans back in his chair, with his coat open and a star in each eye. Calculadora sits very straight, with thin round glasses that reflect three cards.
+- **How we see it:** 2.1 from the doors, at your height, with the rows going away to the clock. 2.4b from above, the only small shape that moves. 3.1 from behind the cup, with your face through the glass. 3.3 and 3.4 from the front of the case: your face, the cup and Tiburón’s reflection on top of each other. 3.4a from under the clock. 3.5 and 3.6 from your chair. 3.6a from the highest step. 4.1 with eight tall slices, one for each, lit from above against black.
+
+### What happens in each drawing
+
+| Drawing | What we see | Words | Tags |
+| --- | --- | --- | --- |
+| 0.1 | Your room, no longer bare: a mate, a plant, a horseshoe, a stone from the sea. You close the suitcase on the bed. |  | NEW ×2, TRANSITION |
+| 0.2 | From your window, the club by day. A taxi waits at the entrance with its boot open, and people are coming out to the pavement. |  | NEW, TRANSITION |
+| 1.1 | The club says goodbye. From a pocket, the pupil takes the four of the first night, one corner bent, and gives it to you. | Para la suerte. | NEW ×2, MOTIF |
+| 1.1a | Through the back window of the taxi, the club and everyone waving get smaller. You are holding the four. |  | NEW ×2, TRANSITION |
+| 1.1b | The airport, with a plane behind a wall of glass. Your suitcase goes away on the belt, and Roca won’t let go of his suit bag. |  | NEW ×2, TRANSITION |
+| 1.2 | The plane, everyone asleep. Roca has a hand on the zip of the suit bag. | Caption: Rumbo al Mundial. | NEW ×2, MOTIF |
+| 1.3 | He sees that you are awake. You both pretend to sleep. |  | REUSE 1.2 (face) ×2 |
+| 1.3a | Morning light in the plane’s round window. Below, a city with no end. |  | NEW, TRANSITION |
+| 1.3b | The entrance of the building, from the foot of its steps: columns, flags of many countries, and the two of you very small. |  | NEW ×2, TRANSITION |
+| 1.3c | A long corridor, from behind you. At the end are a rope and two open doors, with a bright room beyond. |  | NEW ×2, TRANSITION |
+| 2.1 | The whole width: a huge hall, rows of tables, one clock. Nobody talks. |  | NEW, KEY |
+| 2.2 | The old doorman sees Roca and lifts the rope, without asking for his pass. |  | NEW |
+| 2.3 | Roca doesn’t step over it. | Yo espero acá. | NEW ×2, KEY |
+| 2.4 | You pull his sleeve. He straightens the hood on your shoulders. | Ya sabés. | REUSE 2.3 (+ hands) ×2 |
+| 2.4a | You step over the rope and look back. Roca sits down on a bench by the door, with the suit bag on his knees. |  | NEW ×2, TRANSITION |
+| 2.4b | You walk alone between the rows of tables. Something golden shines at the end. |  | NEW ×2, TRANSITION |
+| 3.1 | Alone, in front of the cup. Its plate says 29-3. |  | NEW ×2, MOTIF |
+| 3.2 | You remember the photo in the club, and the shine over the face. |  | REUSE chapter 1, 7.1 (light), MOTIF |
+| 3.3 | In the glass of the case, Tiburón is behind you. | ¿Te gusta? | NEW ×2, KEY |
+| 3.4 | He looks at the cup without love. | A mí tampoco. | REUSE 3.3 (face) ×2 |
+| 3.4a | The one clock strikes the hour. Tiburón walks away, and all over the hall people sit down to practise. |  | NEW, TRANSITION |
+| 3.5 | A practice table. Fanfarrón scratches his nose at you. You don’t smile, and you don’t bite your lip. |  | NEW ×2, KEY, MOTIF |
+| 3.6 | Another. Calculadora’s cards are reflected in her glasses. You look away. |  | NEW ×2, KEY |
+| 3.6a | The lamps go out row by row, until only one table is lit. The players look up. |  | NEW, TRANSITION |
+| 4.1 | A whole page: the eight, a slice each, and Tiburón the last. |  | NEW, KEY |
+
+## Chapter 5: 29 a 3
+
+27 drawings, 11 of them transitions.
+
+### The hall, after the last partido (0.1 to 1.3a, 3.1 to 3.4)
+
+- **Hour and light:** night. Everything is dark, except one white cone over the table in the middle.
+- **What has changed:** the other tables are gone, and the steps are full to the roof. The cup is out of its case, on a small stand beside the table.
+- **On the table:** blue felt, your six closed squares of matches, his row with its last square open, the cards of the last mano, and a glass of water he hasn’t touched.
+- **After it:** confetti of every colour on the floor, on the felt and in Tiburón’s hair. Forgotten scarves on the empty seats, and a man with a broom far away.
+- **Tiburón:** a dark teal suit, his strand of hair over his forehead and heavy eyelids. In the inside pocket, on the side of the heart, the three old cards and the last match.
+- **The door:** the corridor is dark now. The rope is on the floor. On the bench with the green cushion there is only the beret, in the light of the moon.
+- **How we see it:** 0.1 from the last row, over many heads. 1.1 from the table, with your hand huge in front. 1.2 and 1.3 from your chair. 1.2a from the steps. 3.1 and 3.2 very near his hands. 3.3 with the cup and the doorway inside the pupils of your eyes. 3.3a running beside you. 3.4 from the corridor, facing you, with the bench in front.
+
+### The final, years ago (2.1 to 2.5)
+
+- **Hour and light:** sepia, like an old photograph, with white edges. The only light comes from the lamp over the table and from the door at the back.
+- **The room:** an older hall, of wood, with a gallery all around it. Paper streamers, spittoons, smoke under the ceiling and hats everywhere. People stand on the chairs.
+- **The scoreboard:** a big dark board on an easel, with wooden matches as long as an arm hung on nails. On the left, five closed squares and one with no diagonal. On the right, three sides of a square. On its frame, the Ignitro logo.
+- **The table:** green felt, a deck and an open matchbox. One ordinary match is already out of the box, alone on the felt, waiting for the last point: it is the last match. The score isn’t here but on the board, for everyone to see. The cup stands behind it, with its plate still blank.
+- **People:** Roca, of whom we see only the hands, the black sleeves, the wine tie and the pin. Tiburón, young, with his collar undone and sweat on his forehead. In the front row, Promesera, with dark hair and one ribbon, next to an empty chair with her shawl on it. Escribana at her side. A judge with a large moustache.
+- **How we see it:** 2.1 from the table, with the hands below and the board above. 2.2 from Roca’s eyes. 2.3 from above the table, with the cards at its very edge. 2.4 from Tiburón’s chair, the same doorway as in chapter 3, but this back wears the champion’s jacket, with the name across it. 2.5 from the public, looking up. 2.5a from straight above the three cards and the match, the old wood on the left half and the blue felt on the right.
+
+### The way home (3.4a to 4.1)
+
+- **The plane:** the same three seats. You by the window, the beret on the middle seat, and the third one empty. A tray with food you haven’t touched.
+- **The bus:** the same as on the first night, seen from inside. Wet black windows, orange lamps going by, and rows of empty seats. The driver’s eyes in the mirror.
+- **The street:** exactly as in chapter 1, with the rain in the same direction, but it is later and the club’s lamp is out.
+- **How we see it:** 3.4a from the row in front. 3.4b from the driver’s seat. 4.1 from your window again, as in 1.3 of chapter 1, with you standing in the middle of the cobbles.
+
+### The club, dark (4.1a to 5.1)
+
+- **Hour and light:** past midnight. One lamp, the one over Roca’s table, and the grey of the rain in the window.
+- **What is there:** the club of chapter 1, tidy. Chairs upside down on five tables, the floor still wet from the mop, the bar clean, the clock ticking. A line of wet footprints goes from the door to the back.
+- **On the coat rack:** the suit bag, long and grey, with its zip open to the bottom and an empty hanger inside. It drips on the tiles.
+- **On the wall:** the old photo, straight in front of us, without the shine. Roca from the waist up, white hair combed back, black suit, wine tie, pin, the cup in his hands, and no smile. Under it, 29-3.
+- **At the back:** Roca’s table with the green felt, his mate, the thermos, the deck and a matchbox. Two chairs, and the one without scratches is pulled out a little.
+- **How we see it:** 4.1a and 4.1b as in chapter 1. 4.1c from the floor, along the footprints. 4.2 from the bar. 4.3 from very near the photo. 4.3a the same photo, with the reflection in its glass. 5.1 from the empty chair, a little above it: Roca in the centre, in the suit, his hands crossed on the deck, looking straight at us.
+
+### What happens in each drawing
+
+| Drawing | What we see | Words | Tags |
+| --- | --- | --- | --- |
+| 0.1 | The hall, full and silent, from the last row. Everybody is looking at the one lit table. |  | NEW, TRANSITION |
+| 1.1 | Your last card hits the table. Confetti. |  | NEW ×2, KEY, GAMEPLAY |
+| 1.2 | Tiburón smiles for the first time. | Por fin. | NEW |
+| 1.2a | The last people leave the hall. You and Tiburón stay with the cup between you, and confetti on the floor. |  | NEW ×2, TRANSITION |
+| 1.3 | He turns the cup, so that you see the plate: 29-3. | El tres soy yo. | NEW, KEY, MOTIF |
+| 1.3a | Closer and closer to the plate, in three slices. The gold turns to sepia, and the lines of the engraved 29 and 3 become matches: five closed squares and an open one, and three alone. |  | NEW, TRANSITION |
+| 2.1 | In sepia: the scoreboard, 29 and 3 in matches. The 29 lacks only its last diagonal. On its side, only two hands and a pin with two green eyes, the one colour in the sepia. Between the players, one match waits on the felt. | Caption: La final. | NEW, KEY, GAMEPLAY |
+| 2.2 | Tiburón, younger, sweating. Behind him nobody breathes. |  | NEW |
+| 2.3 | The two hands leave three cards face down, away from the play, next to the match that waits. | Así no tiene gracia. | NEW, KEY, MOTIF |
+| 2.4 | A back in a bright doorway, with IGNITRO across the jacket. In the front row, Promesera reaches out to him, next to the chair she was keeping. Escribana looks away. |  | REUSE chapter 3, 3.2 (+ the jacket and the two of them), KEY |
+| 2.5 | A judge lifts Tiburón’s arm. With his other hand, Tiburón covers the three cards and the match, before someone turns the cards over. | El que se va, pierde. | NEW, KEY, MOTIF |
+| 2.5a | The same three cards and the same match, half in sepia and half in the colours of today, under the same hand, now older. |  | NEW, TRANSITION |
+| 3.1 | Today. Tiburón takes out the three cards, tied with a string that has never been undone. The match, still not lit, is tied on top of them. | Le faltaba un tanto. | NEW, KEY, MOTIF |
+| 3.2 | He puts them in your hand, still face down. | Nunca las miré. | REUSE 3.1 (+ your hand) |
+| 3.3 | You remember: a cup over three cards, a back in a bright doorway. |  | REUSE chapter 3, 3.3 (light) ×2 |
+| 3.3a | You run between the empty rows with the three cards and their match in your hand. Confetti flies up behind you. |  | NEW ×2, TRANSITION |
+| 3.4 | You run out to the door. Roca has gone, and the suit bag with him. On the bench there is only his beret. |  | NEW ×2, KEY, MOTIF |
+| 3.4a | The plane home, at night. The seat next to yours is empty, and the beret is on it. |  | NEW ×2, TRANSITION |
+| 3.4b | The bus of the first night, in the rain. You are the only passenger, with the beret on your knees. |  | NEW ×2, TRANSITION |
+| 4.1 | The street of the first night, with the same rain. You, with the beret in your hand. | Caption: De vuelta al barrio. | REUSE chapter 1, 1.3 (+ you) ×2 |
+| 4.1a | The entrance of the club, just as on the first night, but dark. The door isn’t quite closed, and a line of light comes out. |  | REUSE chapter 1, 1.3b (light) ×2, TRANSITION |
+| 4.1b | Your face against the window again. This time you don’t smile: chairs on the tables, and one lamp at the back. |  | REUSE chapter 1, 1.3c (face, light) ×2, TRANSITION |
+| 4.1c | Your hand pushes the door. On the floor, somebody’s wet footprints go in ahead of you. |  | NEW ×2, TRANSITION |
+| 4.2 | The club, one lamp. The suit bag, open and empty, still dripping. |  | NEW, MOTIF |
+| 4.3 | The whole width: the photo, without the shine. Roca, the same moustache, in the champion’s suit. |  | NEW, KEY, MOTIF |
+| 4.3a | In the glass of the photo, over the cup, two hands are shuffling under the lamp. You turn round. |  | NEW ×2, TRANSITION |
+| 5.1 | A whole page: Roca in that suit, white hair combed back, at the table of the first night. The empty chair is yours. | Sentate. | NEW, KEY |
+
+## Chapter 6: Otro cuatro
+
+39 drawings, 10 of them transitions.
+
+He believes the last bluff for a good reason. One mano before, with exactly the same face, you did have the ancho.
+
+### The club at dawn (0.1 to 6.1a)
+
+- **Hour and light:** from deep night to sunrise. The lamp over the table gets weaker as the window turns grey, then pink, then gold. At the laugh, the first ray of sun crosses the whole room.
+- **The street outside:** as in chapter 1, first in the rain, and then shining and still, with the sky open over the roofs.
+- **Roca’s table:** two rows of matches in squares, each ending under something: his under the thermos, yours under your elbow. The deck, two mates, the cold thermos, an empty plate with crumbs, the beret on one corner, and beside it, face up, the lucky four of cups with its bent corner. The three old cards stay in your pocket until 5.1.
+- **The rest of the room:** chairs still upside down on the other tables. The suit bag on the rack, dry now. The old photo on the right-hand wall, and next to it a nail with nothing on it.
+- **Roca:** in the suit, a little less perfect as the night goes on. First the tie is loose, then a lock of white hair falls on his forehead.
+- **You:** the black sweater, with the sleeves rolled up and shadows under your eyes.
+- **Behind the bar:** the pupil, Cantera, Escribana and Promesera, squeezed together with only their eyes and hats above the zinc. Broken pieces of a cup on the floor.
+- **How we see it:** 0.1 and 0.2 from the pavement opposite. 1.1 from the side, both of you in profile, with the window between you. 1.2 and 2.4 straight from the front, at exactly the same distance: you from the waist up, your cards against your chest, nothing behind. 1.3, 3.1 and 3.2 from your chair. 1.4, 1.4a, 2.1 and 3.4 from above the felt. 2.2 and 2.3 very near your face. 4.1 very near the moustache. 4.2 from the side again, with the sun coming in. 4.2a from behind the bar, between two hats. 4.3 from the table. 4.3a from above.
+- **The old cards (5.1 to 5.4):** from Roca’s side of the table, so that we see them as he does. The string is thin and grey, with a knot that has gone hard, and it holds the last match against the top card. Behind him, out of focus, Promesera has a hand over her mouth.
+- **Lighting the gas (5.5 to 5.9):** at the ring behind the bar, under the hatch, where it has been since chapter 1. The order never changes: he strikes the match, opens the gas, the ring catches, the kettle goes on top, the hot water goes into the mate. The match is orange and the gas is blue, so nobody takes one flame for the other. The sun is already in the room, but it doesn’t reach that corner, so the flames light his face and hands.
+- **How we see the gas:** 5.5 from your chair. 5.5a from the table, with his back in the middle. 5.6 very near, the match in front and his eyes behind it. 5.7 from just above the ring, the same view in the three slices, only his hands. 5.8 from the side, level with the flame, so that we see the ring, the fire and the kettle one above the other. 5.9 from your side of the bar, the mate coming towards us.
+- **The jacket and the camera (5.9a to 6.1a):** 5.9a from the photo’s place on the wall, looking at him, with the pin near us. 6.1 from behind you: the whole name across your back, the jacket down to your knees, and your face turned to read it over your shoulder. Roca faces us in his shirt and braces, settling the collar. 6.1a from behind the camera, a wooden one on three legs with a black cloth, and the barman’s legs coming out of it.
+
+### The club, another night (6.2 to 6.5)
+
+- **Hour and light:** a winter night with the same rain as the first one. Every lamp is on, and the room is warm and full.
+- **The wall:** the old photo, and on the nail next to it the new one, in a light wooden frame a little crooked. Everybody is laughing and half of them are blurred. You are in the middle with the jacket on. The lucky four hangs from the corner by a thread.
+- **The door:** Tiburón, without his suit jacket, in a wet raincoat, with his hair stuck to his forehead and the rain behind him. His hands are empty.
+- **Roca’s table:** He is back in his cardigan and his beret. The table is joined to two others, with mates, a cake, squares of matches, glasses and two decks.
+- **The empty chair (6.4):** the one without scratches, pushed out from under the table by Roca’s shoe. Around it, only black and cream tiles and its shadow.
+- **Where everyone is in 6.5:** Roca in the middle, dealing. Promesera on his right, dragging her chair next to his. Then Escribana with her pad, Cantera backwards on her chair, the pupil with a sandwich, and Tiburón with a mate he doesn’t know how to hold. You are in front of Roca, and the six regulars stand behind with chairs over their heads.
+- **How we see it:** 6.2 from very near the wall. 6.2a the same, with the door in the glass. 6.3 from the table, with Roca’s shoulder in front. 6.4 from the floor. 6.4a from the floor, a little nearer. 6.5 from the street: the lit window fills the page, with rain on the glass, the painted ancho over the door and the cat on the ledge.
+
+### What happens in each drawing
+
+| Drawing | What we see | Words | Tags |
+| --- | --- | --- | --- |
+| 0.1 | The club from the street, deep in the night. It rains, and one window is lit. |  | NEW, TRANSITION |
+| 0.2 | The same view. The rain has stopped, the sky turns pink, and the window is still lit. |  | REUSE 0.1 (light), TRANSITION |
+| 1.1 | It is getting light. The two of you are still at it, among squares of matches, with the beret and the lucky four beside you. |  | NEW ×2, KEY |
+| 1.2 | You, sitting, without moving a muscle. | Truco. | NEW ×2, KEY, GAMEPLAY |
+| 1.3 | Roca studies your lip. Nothing. | Quiero. | REUSE chapter 5, 5.1 (face), GAMEPLAY |
+| 1.4 | You had it: the ancho de espadas. He nods, just a little. |  | NEW, KEY, GAMEPLAY |
+| 1.4a | Roca’s hands gather the cards, the ancho the last of them. He shuffles, and three cards slide across the table again. |  | NEW, TRANSITION |
+| 2.1 | The next mano. Your cards: a five and two fours. |  | REUSE chapter 1, 4.1 (+ another four), GAMEPLAY, MOTIF |
+| 2.2 | Your teeth go to your lip. |  | REUSE chapter 1, 4.2 (clothes) ×2, KEY, MOTIF |
+| 2.3 | They stop. You put on Roca’s own face, eyebrow and all. |  | NEW ×2, KEY |
+| 2.4 | Exactly the drawing of 1.2, at the same size. | Truco. | REUSE 1.2 (same), KEY, GAMEPLAY |
+| 3.1 | In three slices: Roca looks at your lip, at your hands, and remembers the ancho of 1.4. |  | NEW, KEY |
+| 3.2 | His hand stops in the air. You see it. |  | REUSE chapter 3, 2.2 (clothes), KEY, MOTIF |
+| 3.3 | He puts his cards down. | No quiero. | REUSE chapter 1, 5.2 (clothes), GAMEPLAY |
+| 3.4 | The whole width: you turn your card over. A four. |  | NEW, KEY, GAMEPLAY, MOTIF |
+| 4.1 | His moustache trembles. |  | REUSE chapter 1, 5.4 (clothes) |
+| 4.2 | Half a page: Roca laughs, and this time you laugh with him. | ¡Ja, ja, ja! | NEW ×2, KEY |
+| 4.2a | Something breaks behind the bar. Still laughing, the two of you turn your heads. |  | NEW ×2, TRANSITION |
+| 4.3 | Behind the bar, everyone who was spying: the pupil, Cantera, Escribana and Promesera. | ¿Otra vez? | NEW ×2 |
+| 4.3a | They come out one by one and stand around the table. You stop laughing, and put your hand in your pocket. |  | NEW ×2, TRANSITION |
+| 5.1 | You put the three old cards in front of him, still tied and face down, with the match on top. He stops laughing. |  | NEW ×2, MOTIF |
+| 5.2 | He undoes the string, and the match rolls to one side. He turns over his own cards: ancho de espadas, ancho de bastos, siete de espadas. |  | NEW, KEY, GAMEPLAY, MOTIF |
+| 5.3 | He looks at them for a while. | Ganaba… y me lo perdí. | NEW, KEY |
+| 5.4 | He leaves the three cards there, and puts your four in his pocket. The match is still on the felt. |  | NEW, KEY, MOTIF |
+| 5.5 | He picks up the match and holds it between two fingers. With the other hand he turns the thermos upside down over his mate: one drop. |  | NEW, KEY, MOTIF |
+| 5.5a | He walks round behind the bar with the match and the matchbox, and everyone makes way. We see his back, with IGNITRO across it. In front of him are the gas ring and its kettle. |  | NEW ×2, TRANSITION |
+| 5.6 | Very near: he strikes the match on the side of the matchbox. It bursts into flame and lights his face from below. |  | NEW, KEY, MOTIF |
+| 5.7 | In three slices. His left hand turns the brass knob of the gas. His right hand brings the burning match to the ring. The gas catches, and a circle of blue flames runs all the way round. |  | NEW, KEY |
+| 5.8 | He sets the kettle on the blue flames. The match, blown out and black, smokes between his fingers. Steam is starting to come out of the spout. |  | NEW, KEY |
+| 5.9 | He pours the hot water from the kettle into the mate and hands it to you across the bar. Behind him, the ring is still burning. |  | NEW ×2, KEY |
+| 5.9a | While you drink, he goes to the old photo and looks at himself in it. He starts to take off the jacket. |  | NEW, TRANSITION |
+| 6.1 | He hangs his champion’s jacket on your shoulders. The sleeves cover your hands, and IGNITRO covers your whole back. | Te queda grande. | NEW ×2, MOTIF |
+| 6.1a | Everyone squeezes in around you and that jacket, in front of an old camera. The flash fills half the drawing with white. |  | NEW ×2, TRANSITION |
+| 6.2 | On the wall, a new photo next to the old one, with everybody laughing. From its frame hangs the lucky four. |  | NEW ×2, MOTIF |
+| 6.2a | Another night, with rain on the window. In the glass of the new photo, the door of the club opens. |  | NEW, TRANSITION |
+| 6.3 | At the door, wet from the rain, Tiburón. He and Roca look at each other. |  | NEW |
+| 6.4 | Roca’s foot pushes out a chair. Only the foot and the empty chair, with a lot of floor around them. The next tap waits one second. |  | NEW, KEY |
+| 6.4a | Tiburón’s wet hand takes the back of that chair. |  | NEW, TRANSITION |
+| 6.5 | A whole page, from the street, through the lit window: everyone brings a chair to one table. The nearest is Promesera’s, next to Roca. He deals, and he is looking at you. |  | NEW ×2, KEY |
+
+## Cards and rules, checked
+
+Everything below was checked against the game’s reglamento. The number of each rule is in brackets.
+
+- **Roca’s hand couldn’t lose.** It was played against every hand a rival can have, with the cards in every order: 279,720 cases, and it always wins. The two anchos are the two highest cards, so they win two rondas. There is no flor (1.6). With 3 points, Tiburón couldn’t reach 30 with the envido either.
+- **Whoever leaves, loses.** The reglamento calls it a win by abandonment (0.3).
+- **The cards face down.** Laid in the play area, they would give the mano up (8.1). So Roca leaves them outside it, in the final and in chapter 3, and in chapter 3 he can still answer the truco the next morning.
+- **Turning cards over.** Nobody may turn a rival’s (9.8), which is why Tiburón and you never look. Roca turns his own.
+- **Showing the four.** A player may show their cards to the whole table (9.7).
+- **When you sing truco.** Roca has already played his first card, and it is your turn. You sing before playing (13.2), so all your cards are still in your hand. It is the same in both bluffs.
+- **A five and two fours** is among the worst hands there are: the fours are the lowest cards, and the fives come next (Annex A).
+- **No quiero** to a truco is worth one point (12.2): 29-1.
+- **29-0 in three manos.** Twice, envido, envido and real envido (7) and vale cuatro (4): 22. Then envido and real envido (5) and truco (2): 29.
+
+## Props to keep the same
+
+Each one gets a reference sheet before the drawings start.
+
+| Prop | What never changes | Its journey |
+| --- | --- | --- |
+| The old photo | Dark frame, Roca from the waist up in the suit, cup in hand; under it, 29-3 | Behind a shine in chapters 1 and 4, clear in 5, next to the new one in 6 |
+| The suit | Black, wine tie, IGNITRO in matches across the back of the jacket, and the logo on the pin | On the old photo, on the two hands of the final, on Roca from chapter 5, on you at the end |
+| The suit bag | Long, grey, with a zip | On the bus, on the plane, gone from the bench, empty at the club |
+| The lucky four | Four of cups, one corner bent | Your hand, the pupil’s pocket, yours, the new photo’s frame |
+| The last four | Four of coins, new. The four of cups isn’t in the deck any more, and lies on the table in plain sight | Your hand, Roca’s pocket |
+| The three old cards | Older back than the club’s deck, tied with a string that also holds the last match | Roca, Tiburón, you, Roca |
+| The last match | An ordinary one, like all the rest: pale wood and a red head. Not lit until 5.6 of chapter 6, black after it | On the felt of the final, with the three cards in Tiburón’s pocket, in your hand, and in Roca’s, who lights the gas with it |
+| The beret |  | On Roca, on the bench, in your hand, on the table, on Roca again |
+| The matches | Pale wood and a red head, in squares of five. The matchbox is the same one everywhere | On every table; on the map of chapter 3; as long as an arm on the board of the final |
+
+## Production
+
+| Part | Drawings | NEW | REUSE | Finished files |
+| --- | --- | --- | --- | --- |
+| Chapter 1 | 37 | 31 | 6 | 61 |
+| Chapter 2 | 22 | 20 | 2 | 37 |
+| Chapter 3 | 30 | 26 | 4 | 48 |
+| Chapter 4 | 25 | 21 | 4 | 42 |
+| Chapter 5 | 27 | 21 | 6 | 39 |
+| Chapter 6 | 39 | 31 | 8 | 53 |
+| Three interludes | 12 | 9 | 3 | 21 |
+| Total | 192 | 159 | 33 | 301 |
+
+- **Finished files** counts Novato’s and Novata’s versions apart. Both come from the same composition with the other avatar in it.
+- **Clothes** don’t multiply anything: each chapter is seen at one point of the story, so you wear one outfit in it.
+- **Languages** don’t either: the words are put over the drawings by the app, and what is drawn is only numbers.
+- **REUSE** says what changes. 19 change only a face, the clothes or the light, 13 need another layer (marked +), and 1 is the same file.
+- **KEY** is essential to the story, and **MOTIF** has to look the same each time.
+- **GAMEPLAY** shows cards, a canto or a score. It is drawn, not taken from the player’s own partido, so chapter 6 never shows a score.
+- **TRANSITION** joins two scenes: a journey, an entrance, or time going by. **OPTIONAL** is only seen by who beats that champion, and nothing in the main story needs it.
+
+The app’s “Cómo jugar” is where a player from abroad learns the cantos. The empanadas also explain themselves: Escribana writes 2, and then + 3.
+
+## Notes for translating
+
+Cantos, card names and nicknames stay in Spanish in every language.
+
+| Line | What it has to keep |
+| --- | --- |
+| Rumbo al Provincial | The name of a league, not of a place: “to the Provincial” |
+| Sentate. | An order from someone who says little. Short, and not polite |
+| Dudó. | One word, whispered: “He hesitated”. In chapter 1, “Como todos.” is just as short: “Like all the others” |
+| Me pica. | Only an itch. It is the joke of the lesson, so nothing clever |
+| ¡ENVIDO! / Real envido. | They are worth two and three, so five empanadas arrive. The drawing shows the five |
+| Estoy a dieta. | A lie to hide that he was kind |
+| Ese sí que es campeón. | “Now that’s a champion”: the barman praises Tiburón in front of Roca |
+| El tres soy yo. | He means the 3 on the plate: “I’m the three” |
+| Así no tiene gracia. | Bored, not cruel: “There’s no fun in this” |
+| Le faltaba un tanto. | One point short of winning. It must be exact |
+| Ganaba… y me lo perdí. | He was winning, and he missed out on it. Not “I lost” |
+| Te queda grande. | The jacket is too big, and so is the title. He is teasing, so keep words that fit both |
+| Barracuda | A nickname, like her brother’s: Tiburón is a shark. Both stay in Spanish |
