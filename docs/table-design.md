@@ -37,8 +37,8 @@ one above it.
 | Layer                   | What is in it                                                                                                                                                                                                    | z-index                           |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
 | Board (`.layer-board`)  | the floor, the felt, the seats, the played cards and the mazo, cards in flight, banners and the deal countdown                                                                                                   | `--z-board` (0)                   |
-| Controls (`.layer-hud`) | desktop: the rail (☰, scoreboard, Modo Fiesta, prompt), Jugadas top right and the dock (TableInputs, the señas bar, the hand, the action panel). Phone: the top bar, the mano strip, the dock, voice and camera | `--z-hud` (10)                    |
-| Panels                  | the menus and the move log (desktop, hanging from the rail), the phone's sheets and their backdrop (inside the controls layer, above its other parts)                                                            | higher, inside the controls layer |
+| Controls (`.layer-hud`) | desktop: the rail (☰, scoreboard, Modo Fiesta, prompt) and the dock (TableInputs, the señas bar, the hand, the action panel). Phone: the top bar, the mano strip, the dock, voice and camera | `--z-hud` (10)                    |
+| Panels                  | the menus, the phone's sheet and their backdrop (inside the controls layer, above its other parts)                                                            | higher, inside the controls layer |
 | Takeovers               | PartyReveal, GameOver, MatchEnded (a game that ended early), the phone's turn-upright notice; the settings, how to play (`PanelDialog`) and Modo Fiesta's dialogs (fixed, above the scene) | 50 and up                         |
 
 Rules:
@@ -329,15 +329,17 @@ the bottom right on a computer and along the bottom on a phone:
   below), your own face making each seña. In strict mode only the turn's legal señas are
   enabled; the others are dimmed in place.
 - **On a phone: a tray of faces** (`SenaTray`), the same eight in the same order with what each
-  means, opened from the Señas button at the hand's left or from your own face. It covers the
-  hand and the moves, never the players. A tap makes a seña of 0.8 s (`SENA_TAP_MS`), holding
-  makes it longer, and it closes once one is made.
+  means, opened from your face at the top right or at the table. It covers the hand and the
+  buttons, never the players. A tap makes a seña of 0.8 s (`SENA_TAP_MS`), holding makes it
+  longer, and it closes once one is made.
 - **The bar is part of the key hints.** Tab hides it with the keys. Keys 1–8 still make
   señas while it is hidden.
 - **Señas are seen face to face:** only the player across in focus (14.4). The table shows
   who is looking at whom (the gaze marker).
-- **A bot's seña waits for you to look** (`lib/senas/waiting.ts`): an amber eye over its face,
-  then 0.3 s of seña once you turn to it. The table never waits for it.
+- **The table starts out looking at your partner across,** so their señas are seen with nothing
+  to tap.
+- **A bot's seña waits for you to look** (`lib/senas/waiting.ts`), then lasts 0.3 s. The table
+  never waits for it, and nothing announces it.
 
 ### Keys
 
@@ -372,10 +374,11 @@ the bottom right on a computer and along the bottom on a phone:
 - **No full screen of the app's own on a computer.** The browser's F11 is the only one. On
   a phone, the installed app opens full screen from its icon, and a full-screen button sits
   in the homes' corners and the table menu (not on iPhones, which refuse it).
-- **The same two corners on every device:** the menu (☰, a hamburger) top left, with how to
-  play, settings and leaving; Jugadas (a book, the mano's ledger) top right, with the move
-  log. Icons only, named on hover and for screen readers. They open on hover on a computer
-  and on a tap on a phone.
+- **The menu is top left on every device** (☰, a hamburger), with how to play, settings and
+  leaving. It opens on hover on a computer and on a tap on a phone. Icons only, named on hover
+  and for screen readers.
+- **Top right, on a phone: the señas** (your own face winking), in a game that has them. There
+  is no record of the moves: the table shows what matters while it matters.
 - **Tooltips show at once and look the same everywhere.** Write a plain `title`: the app's one
   tooltip (`Tooltip.svelte`, in the layout) says it as soon as the pointer arrives, in the
   browser's place, which waits about half a second. An SVG's own `<title>` is the browser's

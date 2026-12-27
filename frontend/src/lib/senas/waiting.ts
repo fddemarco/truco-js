@@ -53,10 +53,6 @@ export function senaStale(view: Table, s: SenaSeenView): boolean {
 export interface Waiting {
   /** The seña each seat is making now. */
   showing: Map<number, Sena>;
-  /** The seats with a seña for the viewer, who isn't looking at them. */
-  waiting: Set<number>;
-  /** The señas the viewer has seen this mano, in the order they were made. */
-  seen: SenaSeenView[];
   /** When a seña being made ends, the first to; null when there is none. */
   until: number | null;
 }
@@ -77,17 +73,14 @@ export class WaitingSenas {
       this.hand = view.hand_number;
       this.at.clear();
     }
-    const out: Waiting = { showing: new Map(), waiting: new Set(), seen: [], until: null };
+    const out: Waiting = { showing: new Map(), until: null };
     const free = new Map<number, number>(); // when each face can make its next seña
     view.senas_seen.forEach((s, i) => {
       const key = `${view.me}:${view.duel?.join("-") ?? ""}:${i}`;
       let at = this.at.get(key);
       if (at === undefined) {
         if (senaStale(view, s)) return;
-        if (!looking(s.seat)) {
-          out.waiting.add(s.seat);
-          return;
-        }
+        if (!looking(s.seat)) return; // it waits
         if (now < (free.get(s.seat) ?? 0)) {
           // Its turn comes right after the one before it.
           free.set(s.seat, Infinity);
@@ -96,7 +89,6 @@ export class WaitingSenas {
         at = now;
         this.at.set(key, at);
       }
-      out.seen.push(s);
       if (now < at + showMs) {
         out.showing.set(s.seat, s.sena as Sena);
         out.until = Math.min(out.until ?? Infinity, at + showMs);

@@ -68,7 +68,6 @@
   import SettingsDialog from "$lib/settings/SettingsDialog.svelte";
   import type { SettingsTab } from "$lib/settings/settings";
   import Mazo from "./Mazo.svelte";
-  import MoveLog from "./MoveLog.svelte";
   import PlayingCard from "./PlayingCard.svelte";
   import CardSmoke from "./party/CardSmoke.svelte";
   import PartyHud from "./party/PartyHud.svelte";
@@ -136,8 +135,8 @@
   const sidewaysQuery = new MediaQuery(SIDEWAYS_QUERY, false);
   const mobile = $derived(layout ? layout === "mobile" : phone.current);
   const sideways = $derived(mobile && !layout && sidewaysQuery.current);
-  // The phone's panels, one at a time: the moves, the menu, the señas.
-  let sheet = $state<"moves" | "menu" | "senas" | null>(null);
+  // The phone's panels, one at a time: the menu, the señas.
+  let sheet = $state<"menu" | "senas" | null>(null);
 
   let now = $state(Date.now());
   onMount(() => {
@@ -147,12 +146,6 @@
 
   // The end of the partido: once the last move has played out.
   const gameOver = $derived(!!view.result && !busy);
-
-  // The moves: a book (the mano's ledger), top right on both layouts, the menu top left.
-  const MOVES_ICON =
-    '<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>';
-  // The moves: shown while the pointer is over their button or the panel, never by a click.
-  let logOpen = $state(false);
 
   // A chime when the move passes to the viewer (once the table has caught up).
   const myMove = $derived(
@@ -187,10 +180,12 @@
   let focus = $state(0);
   let focusedFor = -1;
   $effect(() => {
-    // A new viewer (hot-seat) looks straight across first.
+    // A new viewer (hot-seat) looks at their partner across first, whose señas are for them, so
+    // nobody has to turn to see them; with none across, straight ahead.
     if (viewer !== focusedFor) {
       focusedFor = viewer;
-      look(across(viewer, players));
+      const partner = facing.find((s) => s !== null && isPartner(s));
+      look(partner ?? across(viewer, players));
     }
   });
   // The row the acting seat faces: the far one, but for a mate who sits across.
@@ -202,6 +197,10 @@
   /** What a click on a face does: turns to that player, if the acting seat faces them. */
   const lookAt = (seat: number) =>
     facing.includes(seat) && !mates.includes(seat) ? () => look(seat) : undefined;
+
+  /** A partner of the viewer who plays for themselves. */
+  const isPartner = (seat: number) =>
+    view.me !== null && view.seats[seat].team === myTeam && !mates.includes(seat);
 
   function look(seat: number) {
     focus = seat;
@@ -338,8 +337,8 @@
   }
 
   /** An event in words. `withName: false` leaves out who did it, for the log's avatars. */
-  function describe(e: GameEvent | Beat, withName = true): string {
-    return describeEvent(e, view, nameOf, withName);
+  function describe(e: GameEvent | Beat): string {
+    return describeEvent(e, view, nameOf);
   }
 
   // The current beat, split into what each part of the table draws. While its player thinks,
@@ -763,7 +762,6 @@
     turn={view.to_act === seat && !busy}
     acting={acting(seat)}
     sena={senaOf(seat)}
-    waiting={waiting.waiting.has(seat)}
     onclick={lookAt(seat)}
   />
 {/snippet}
@@ -1050,14 +1048,34 @@
               {#if team === 0}<span class="self-center text-white/40">·</span>{/if}
             {/each}
           </div>
-          <button
-            class="shrink-0 rounded-full bg-white/85 p-2 text-slate-700 shadow"
-            aria-label={t("game.moves")}
-            aria-expanded={sheet === "moves"}
-            onclick={() => (sheet = sheet === "moves" ? null : "moves")}
-          >
-            {@render glyph(sheet === "moves" ? '<path d="M6 6l12 12M18 6L6 18"/>' : MOVES_ICON)}
-          </button>
+          <!-- the señas: your own face winking (a game without them gives their room to the score) -->
+          {#if senasTray}
+            <button
+              class="size-10 shrink-0 overflow-hidden rounded-full bg-white/85 text-slate-700 shadow"
+              aria-label={t("touch.senas")}
+              aria-haspopup="dialog"
+              aria-expanded={sheet === "senas"}
+              data-testid="sena-button"
+              onclick={() => (sheet = sheet === "senas" ? null : "senas")}
+            >
+              {#if sheet === "senas"}
+                <span class="flex size-full items-center justify-center"
+                  >{@render glyph('<path d="M6 6l12 12M18 6L6 18"/>')}</span
+                >
+              {:else}
+                <img
+                  src={avatarSrc(
+                    view.seats[view.me ?? viewer].character,
+                    "sena_02",
+                    SPOTS.sena_02[0],
+                  )}
+                  alt=""
+                  class="size-full object-cover"
+                  draggable="false"
+                />
+              {/if}
+            </button>
+          {/if}
           <div
             class="sheet sheet-down absolute inset-x-2 top-full z-50 mt-2 flex max-h-[calc(100dvh-6rem)] flex-col divide-y divide-white/15 overflow-y-auto rounded-2xl bg-slate-900/90 text-white shadow-xl ring-1 ring-white/20 backdrop-blur-md"
             role="menu"
@@ -1126,7 +1144,7 @@
 
       <!-- the viewer's dock: the hand, what is going on, then the moves in their fixed slots -->
       <div
-        class="dock hit relative mt-auto flex flex-col items-center gap-0.5 px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+        class="dock hit mt-auto flex flex-col items-center gap-0.5 px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
         bind:clientHeight={hudBottom}
       >
         <!-- a spectator has no hand and no moves: they take no room at all -->
@@ -1146,24 +1164,6 @@
           />
           {@render mateArrow()}
         </div>
-        <!-- the señas, at the hand's left (whoever plays the whole team has none to make) -->
-        <button
-          type="button"
-          class="absolute top-6 left-3 z-30 flex w-14 flex-col items-center gap-0.5 rounded-2xl bg-white/15 p-1 text-white shadow ring-1 ring-white/30 active:bg-white/30"
-          aria-haspopup="dialog"
-          aria-expanded={sheet === "senas"}
-          data-testid="sena-button"
-          onclick={() => (sheet = sheet === "senas" ? null : "senas")}
-          {...off(!senasTray)}
-        >
-          <img
-            src={avatarSrc(view.seats[view.me ?? viewer].character, "sena_02", SPOTS.sena_02[0])}
-            alt=""
-            class="size-10 rounded-full bg-slate-700 object-cover"
-            draggable="false"
-          />
-          <span class="text-[0.65rem] font-bold">{t("touch.senas")}</span>
-        </button>
         <div class="pointer-events-none relative z-30 flex min-h-5 max-w-full items-center">
           {@render promptLine("py-0.5 text-[0.7rem] leading-snug font-semibold")}
         </div>
@@ -1199,15 +1199,6 @@
         onclick={() => (sheet = null)}
         {...off(!sheet)}
       ></button>
-      <div
-        class="sheet sheet-up hit absolute inset-x-0 bottom-0 z-50 flex h-[70%] flex-col p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
-        role="dialog"
-        aria-label={t("game.moves")}
-        data-open={sheet === "moves"}
-        {...off(sheet !== "moves")}
-      >
-        <MoveLog {view} senas={waiting.seen} text={(e) => describe(e, false)} />
-      </div>
       <!-- the señas: over the hand and the moves, so the viewer's own face stays in view -->
       <div
         class="sheet sheet-up hit absolute inset-x-0 bottom-0 z-50 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
@@ -1369,32 +1360,6 @@
 
     <!-- the controls, over the board: only their own parts catch the pointer -->
     <div class="layer layer-hud hud-desk">
-      <!-- the moves, top right as on the phone: a book, its log hanging from it (on hover) -->
-      <div
-        class="hit absolute top-3 right-3 z-20"
-        data-testid="moves"
-        role="group"
-        aria-label={t("game.moves")}
-        onmouseenter={() => (logOpen = true)}
-        onmouseleave={() => (logOpen = false)}
-      >
-        <span
-          class="block rounded-full p-2 text-slate-700 shadow {logOpen
-            ? 'bg-white'
-            : 'bg-white/85'}"
-          role="img"
-          aria-label={t("game.moves")}
-          title={t("game.moves")}
-        >
-          {@render glyph(MOVES_ICON)}
-        </span>
-        <div
-          class="absolute top-full right-0 z-50 h-[min(60dvh,36rem)] w-[min(18rem,40dvw)] pt-2"
-          {...off(!logOpen)}
-        >
-          <MoveLog {view} senas={waiting.seen} text={(e) => describe(e, false)} />
-        </div>
-      </div>
       <!-- between its parts it lets the pointer through, to whoever is on the floor -->
       <aside class="rail flex min-h-0 flex-col gap-3 p-3" bind:clientWidth={hudLeft}>
         <!-- the menu, top left as on the phone (opens on hover) -->

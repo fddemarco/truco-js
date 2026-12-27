@@ -177,10 +177,8 @@ export const en: Record<SharedKey, string> = {
   "playerText.prudent":
     "Said no quiero {no} times and went to the mazo {mazo}. Said quiero: {quiero}.",
   "game.noWinner": "The partido has no winner.",
-  "game.moves": "Moves",
   "game.declareN": "Declare {n}",
   "game.otherNumber": "Another number",
-  "game.senasSeen": "Señas you noticed",
   "game.handNumber": "Mano {n}",
   "game.endMano": "End of the mano",
   "game.envidoWon": "won the envido",
@@ -210,7 +208,6 @@ export const en: Record<SharedKey, string> = {
   "game.toMazo": "to the mazo",
   "game.mazo": "Mazo",
   "game.manoPoints": "End of the mano: {ta} +{a} · {tb} +{b}",
-  "game.manoEnd": "End of the mano",
   "game.cantos": "Sing",
   "game.other": "Other",
   "game.interference": "interference",
@@ -299,7 +296,6 @@ export const en: Record<SharedKey, string> = {
   "game.number": "Number {n}",
   "game.handOf": "{name}'s cards",
   "game.lookingAt": "{name} is looking at {target}",
-  "game.senaWaiting": "{name} has a seña for you: tap their face",
   "game.myHand": "Your cards",
   "game.menu": "Menu",
   "game.debugReport": "Debug report",
@@ -312,7 +308,7 @@ export const en: Record<SharedKey, string> = {
   "controls.touch.cantos":
     "Cantos: the buttons are always in the same place, bottom right (at the very bottom on a phone). On top, the envido; below, No quiero, Quiero and Truco. The icon is irse al mazo. Greyed out: what can't be sung now.",
   "controls.touch.senas":
-    "Señas: on a phone, tap the Señas button or your own face and pick one; hold it and it lasts longer. On a computer, press and hold a face in the bar on the left. An eye over a player says they have a seña for you: tap their face and they make it.",
+    "Señas: on a phone, tap your face, at the top right or at the table, and pick one; hold it and it lasts longer. On a computer, press and hold a face in the bar on the left. Bots make theirs while you are looking at them: the table starts out looking at your partner.",
   "controls.touch.look":
     "Look: tap a rival, or swipe sideways on the table, to look them in the face.",
   "touch.senas": "Señas",

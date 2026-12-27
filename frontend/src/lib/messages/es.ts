@@ -177,10 +177,8 @@ export const es = {
   "playerText.liar": "Cantos con cartas flojas o tantos falsos: {value}.",
   "playerText.prudent": "No quiero: {no}. Al mazo: {mazo}. Quiero: {quiero}.",
   "game.noWinner": "Partido sin ganador.",
-  "game.moves": "Jugadas",
   "game.declareN": "Declarar {n}",
   "game.otherNumber": "Otro número",
-  "game.senasSeen": "Señas que notaste",
   "game.handNumber": "Mano {n}",
   "game.endMano": "Fin de la mano",
   "game.envidoWon": "ganó el envido",
@@ -210,7 +208,6 @@ export const es = {
   "game.toMazo": "al mazo",
   "game.mazo": "Mazo",
   "game.manoPoints": "Fin de la mano: {ta} +{a} · {tb} +{b}",
-  "game.manoEnd": "Fin de la mano",
   "game.cantos": "Cantar",
   "game.other": "Otras",
   "game.interference": "interferencia",
@@ -299,7 +296,6 @@ export const es = {
   "game.number": "Número {n}",
   "game.handOf": "Cartas de {name}",
   "game.lookingAt": "{name} mira a {target}",
-  "game.senaWaiting": "{name} tiene una seña para vos: tocá su cara",
   "game.myHand": "Tus cartas",
   "game.menu": "Menú",
   "game.debugReport": "Informe de depuración",
@@ -312,7 +308,7 @@ export const es = {
   "controls.touch.cantos":
     "Cantos: los botones están siempre en el mismo lugar, abajo a la derecha (abajo de todo en el teléfono). Arriba, el envido; abajo, No quiero, Quiero y Truco. El ícono es irse al mazo. En gris, lo que ahora no se puede cantar.",
   "controls.touch.senas":
-    "Señas: en el teléfono, tocá el botón Señas o tu cara, y elegí una; si la mantenés apretada, dura más. En la computadora, mantené apretada una cara de la barra de la izquierda. Un ojo sobre un jugador avisa que tiene una seña para vos: tocá su cara y la hace.",
+    "Señas: en el teléfono, tocá tu cara, arriba a la derecha o en la mesa, y elegí una; si la mantenés apretada, dura más. En la computadora, mantené apretada una cara de la barra de la izquierda. Los bots hacen las suyas cuando los estás mirando: la mesa empieza mirando a tu compañero.",
   "controls.touch.look":
     "Mirar: tocá a un rival, o deslizá hacia los costados sobre la mesa, para mirarlo a la cara.",
   "touch.senas": "Señas",
