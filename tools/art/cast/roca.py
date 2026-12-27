@@ -12,7 +12,6 @@ from cast.kit import (
     half_eye,
     move,
     round_eye,
-    slashed_blush,
     wink,
 )
 
@@ -109,7 +108,7 @@ FACE = face(
     size=0.9,
     bridge=(264, 228),
     spread=0.9,
-    back={"blush": slashed_blush(LOOK, (128, 280), (390, 280))},
+    back={},
     front={"moustache": MOUSTACHE},
 )
 
