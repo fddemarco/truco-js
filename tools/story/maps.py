@@ -328,7 +328,6 @@ def neighbourhood() -> str:
         'fill="none" opacity=".5"/><path d="M8 0v-18" fill="none"/>'
         '<path d="M8 -18l18 5l-18 6z" fill="#f0c987"/></g>'
     )
-    out.append(compass(366, 372, 20))
     return "".join(out)
 
 
@@ -413,7 +412,9 @@ def main() -> None:
             "rivals": {name: percent(at(point)) for name, point in rivals.items()},
         }
         before = league
-    PLACES.write_text(json.dumps(out, indent=2) + "\n")
+    # Each point on a line of its own, as prettier leaves it.
+    text = re.sub(r"\[\s+([\d.]+),\s+([\d.]+)\s+\]", r"[\1, \2]", json.dumps(out, indent=2))
+    PLACES.write_text(text + "\n")
 
 
 if __name__ == "__main__":

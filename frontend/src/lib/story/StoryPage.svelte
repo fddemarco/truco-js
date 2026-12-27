@@ -98,4 +98,13 @@
     cursor: default;
     color: rgb(255 236 200 / 0.55);
   }
+  /* On a phone the icon goes over the name, so that the name fits whole. */
+  @media (max-width: 639px) {
+    .step {
+      flex-direction: column;
+      gap: 0;
+      padding-inline: 0.15rem;
+      font-size: 0.8rem;
+    }
+  }
 </style>

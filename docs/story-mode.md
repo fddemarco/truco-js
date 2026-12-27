@@ -27,6 +27,25 @@ Everything gets longer as the player goes up. A best of ten is the first to six:
 In the Nacional each rival plays another [version of truco](truco-variants.md), from the simplest to learn to the hardest: Mendocino, Tucumano, Cordobés, Bonaerense (to 40), and the reglamento against the champion.
 Tie-breaks and series always go by the reglamento.
 
+## The map, the trips and the rests
+
+Each league has its map: the barrio, the province of Buenos Aires, Argentina and the world. The rivals are in their towns, and the player travels from one to the next.
+
+| League | A trip to the next rival | The rest before the league |
+|---|---|---|
+| Barrial | 1 minute | 2 minutes |
+| Provincial | 3 minutes | 10 minutes |
+| Nacional | 10 minutes | 30 minutes |
+| Mundial | 20 minutes | 1 hour |
+
+- The clock starts when the partido before ends, and runs with the app closed.
+- Arriving now costs a fósforo for each minute left. Fósforos are earned by playing any game, and never sold.
+- There is no wait to start the story, between partidos against the same rival, for a tie-break, or in a champion's series.
+- Starting a league over, won or lost, has the league's rest.
+- There are waits only where there are fósforos: with the `shop` flag on. To try them on the site, switch both flags on at `/dev`, which can also give fósforos.
+
+The maps are drawn by `uv run tools/story/maps.py`, from Natural Earth's outlines (public domain); the barrio is made up.
+
 ## The rivals
 
 They are in `frontend/src/lib/story/tiers.ts`, each with the bot that plays for them. `mentiroso~15` is the bot `mentiroso` with 15% of its moves at random: how the levels in between are made.
@@ -52,4 +71,4 @@ The other matches of each round are played by the rivals' own bots in the browse
 - The story itself: Roca's lessons, what the rivals say, and who he was.
 - With partners: 2 v 2 and 3 v 3.
 
-Why the progress is on the device: [the record](adr/2026-12-27-story-progress-stays-on-the-device.md). Why it looks like this: [the UI decision](ui-decisions/2026-12-27-the-story-is-a-path-of-leagues.md).
+Why the progress is on the device: [the record](adr/2026-12-27-story-progress-stays-on-the-device.md). Why it looks like this: [the UI decision](ui-decisions/2026-12-27-the-story-is-a-map.md). Why fósforos and not money skip the waits: [the record](adr/2026-12-27-waits-are-skipped-with-fosforos-never-money.md).

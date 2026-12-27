@@ -70,6 +70,7 @@
                 class="pin {how ?? ''}"
                 class:next={going === i + 1}
                 class:shown={shown === i + 1}
+                class:edge={x > 88}
                 style:left="{x}%"
                 style:top="{y}%"
                 aria-pressed={shown === i + 1}
@@ -214,6 +215,10 @@
     font-size: 0.7rem;
     font-weight: 900;
     line-height: 1;
+  }
+  .edge .mark {
+    right: auto;
+    left: -18%;
   }
   .mark.lost {
     background: rgb(159 18 57);

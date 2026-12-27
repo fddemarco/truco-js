@@ -83,6 +83,7 @@ UI ──/api (vite proxy | Vercel rewrite)──▶ FastAPI ──▶ SQLite da
 - Edit a seña (mirror, lift, patch, SVG overlay, realign): `uv run tools/art/avatars.py <command> ...` (`--help` for each)
 - Build the word game's dictionaries (`--check`, `--dump es`): `uv run tools/words/build.py`
 - Record the games' songs from their scores (`--check` only reads them; needs ffmpeg): `cd frontend && pnpm music <game>/<song>`
+- Draw the story mode's maps and where each rival is on them: `uv run tools/story/maps.py`
 - Draw the mahjong tiles: `cd frontend && pnpm gen-mahjong` (the characters' outlines: `tools/art/mahjong_glyphs.py`)
 - Measure how rare each game's plays are, for the words over the table (`.claude/rules/cheers.md`): `cd backend && uv run python ../tools/scores/measure.py [game...]`
 - Trace the painted stickers of those words into SVGs made of parts (`docs/art-prompts.md` Part 6): `uv run tools/cheers/drawings.py <folder>`

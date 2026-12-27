@@ -102,14 +102,7 @@
   {#if error}<p class="font-semibold text-red-700" role="alert">{error}</p>{/if}
 {/snippet}
 
-<div class="min-w-0 space-y-5">
-  {#if gone}
-    <div class="box" role="status">
-      <p class="font-bold text-amber-200">{t("truco.story.goneTitle")}</p>
-      <p>{t("truco.story.gone")}</p>
-    </div>
-  {/if}
-
+{#snippet championSeries()}
   {#if series !== "locked"}
     <section class="box space-y-4 text-center" aria-labelledby="story-series">
       <h2 id="story-series" class="text-xl font-black text-amber-200">
@@ -142,6 +135,15 @@
       {/if}
     </section>
   {/if}
+{/snippet}
+
+<div class="min-w-0 space-y-5">
+  {#if gone}
+    <div class="box" role="status">
+      <p class="font-bold text-amber-200">{t("truco.story.goneTitle")}</p>
+      <p>{t("truco.story.gone")}</p>
+    </div>
+  {/if}
 
   {#if !league}
     <p class="font-semibold text-amber-300">
@@ -157,6 +159,7 @@
     <button type="button" class="btn btn-primary big" onclick={restart}
       >{t("truco.story.begin")}</button
     >
+    {@render championSeries()}
   {:else}
     <div class="space-y-5">
       <section class="space-y-4 text-center" aria-live="polite">
@@ -183,18 +186,20 @@
         {:else}
           {@const rival = tier.rivals[next.rival - 1]}
           {@const scoring = scoringFor(id, next.kind, rival)}
-          <h2 class="text-xl font-black text-amber-200">
-            {next.kind === "playoff"
-              ? t("truco.story.playoff")
-              : t("truco.story.next", { n: next.rival, total: tier.rivals.length })}
-          </h2>
+          <div>
+            <h2 class="text-xl font-black text-amber-200">
+              {next.kind === "playoff"
+                ? t("truco.story.playoff")
+                : t("truco.story.next", { n: next.rival, total: tier.rivals.length })}
+            </h2>
+            <p class="font-semibold text-amber-100">
+              {tier.bestOf > 1 && next.kind === "match"
+                ? t("truco.story.best", { best: tier.bestOf, target: scoring.target })
+                : t("truco.story.to", { target: scoring.target })}
+            </p>
+          </div>
           {#if next.kind === "playoff"}<p>{t("truco.story.playoffText")}</p>{/if}
           <Versus {me} {rival} won={tier.bestOf > 1 && next.kind === "match" ? next.won : null} />
-          <p class="font-semibold text-amber-100">
-            {tier.bestOf > 1 && next.kind === "match"
-              ? t("truco.story.best", { best: tier.bestOf, target: scoring.target })
-              : t("truco.story.to", { target: scoring.target })}
-          </p>
           {#if rival.version && next.kind === "match"}
             <div class="box text-left">
               <h3 class="font-bold text-amber-200">
@@ -214,6 +219,7 @@
           {#if !canStillWin(tier, league)}<p>{t("truco.story.out")}</p>{/if}
         {/if}
       </section>
+      {@render championSeries()}
       <div class="space-y-4">
         <Positions {tier} {rows} {me} />
         {#if next && next.kind !== "lost" && league.matches.length && !atLeague}

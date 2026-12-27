@@ -2,6 +2,7 @@
 paths:
   - "frontend/src/lib/story/**"
   - "frontend/src/routes/truco/story/**"
+  - "tools/story/**"
 ---
 
 # Truco's story mode
@@ -15,6 +16,10 @@ It is behind the `story` flag, and `/dev` starts it at any league.
 - `lib/story/league.ts`: the rules, pure: `rounds`, `due` (the matches between rivals to play by now), `standings`, `nextFor` (what the player has ahead), tie-breaks, `parseLeague`. Team 0 is the player.
 - `lib/story/field.ts`: plays what is due with the rivals' bots. It brings the bots' weights, so import it only when needed (`await import`).
 - `lib/story/story.svelte.ts`: what is kept (`localStorage` `story`) and every change to it. Whatever is read back is checked: a new field needs its place in `parseStory`.
+  It has the waits too (`waitLeft`, `skipWait`): the minutes are each tier's `trip` and `rest`, and there are none with the shop's flag off (`docs/adr/2026-12-27-waits-are-skipped-with-fosforos-never-money.md`).
+- `StoryPage` is the screen: `StoryMap`, which stays while the league changes so that it can zoom, and `LeaguePage`, which is another one for each league.
+- `lib/story/journey.ts`: the points of the maps, where the player is on the road, and the zoom.
+  `places.json` and `static/ui/story/*.svg` are written by `uv run tools/story/maps.py`: change the script, never them. A new rival needs a place there and in `tiers.ts`.
 - `lib/story/partido.ts`: deals a partido (`createTable`), and `tell` listens to truco's table (`TrucoPage`) for its end. Only the game in `story().table` counts, once.
 - A table that belongs to something else goes back there with `TableShell`'s `back`; the shared kit knows nothing about the story.
 - Its texts are in `lib/truco/messages.ts`. The player's character never speaks, and nothing says whether it is Novato or Novata.

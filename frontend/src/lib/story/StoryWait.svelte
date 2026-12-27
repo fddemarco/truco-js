@@ -15,18 +15,20 @@
 </script>
 
 <div class="wait" data-testid="story-wait">
-  <p class="text-amber-100">
+  <p class="flex flex-wrap items-baseline justify-center gap-x-2 text-amber-100">
     {place ? t("truco.story.travelling", { place }) : t("truco.story.resting")}
-  </p>
-  <p class="text-4xl font-black text-amber-200 tabular-nums" role="timer">
-    {timeText(Math.ceil(left / 1000) * 1000)}
+    <span class="text-3xl font-black text-amber-200 tabular-nums" role="timer"
+      >{timeText(Math.ceil(left / 1000) * 1000)}</span
+    >
   </p>
   <button
     type="button"
     class="btn btn-primary w-full justify-center gap-3 py-3 text-lg"
     disabled={!enough}
     onclick={() => skipWait(id)}
-    >{t(place ? "truco.story.arrive" : "truco.story.startNow")}<Fosforos n={price} /></button
+    >{t(place ? "truco.story.arrive" : "truco.story.startNow")}<span class="price"
+      ><Fosforos n={price} /></span
+    ></button
   >
   <p class="flex items-center justify-center gap-1.5 text-sm text-amber-100/85">
     {t(enough ? "truco.story.purse" : "truco.story.purseShort")}<Fosforos n={purse.fosforos} />
@@ -43,5 +45,12 @@
     border-radius: 1rem;
     padding: 1rem;
     background: rgb(0 0 0 / 0.25);
+  }
+  /* The match is drawn for dark wood: on the button it takes some of it along. */
+  .price {
+    border-radius: 0.6rem;
+    padding: 0.1rem 0.6rem;
+    background: rgb(28 14 5 / 0.85);
+    color: var(--color-amber-200);
   }
 </style>

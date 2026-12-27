@@ -23,7 +23,7 @@
         <img
           src={avatarSrc(who.character)}
           alt=""
-          class="mx-auto h-24 w-24 rounded-full bg-amber-950 object-cover ring-4 {i
+          class="mx-auto h-18 w-18 rounded-full bg-amber-950 object-cover ring-4 {i
             ? 'ring-rose-300/70'
             : 'ring-indigo-300/70'} sm:h-28 sm:w-28"
         />
