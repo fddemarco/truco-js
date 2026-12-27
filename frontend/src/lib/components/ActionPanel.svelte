@@ -5,6 +5,7 @@
   import { t } from "$lib/i18n.svelte";
   import { keyHint } from "$lib/keys";
   import { bindings } from "$lib/profile.svelte";
+  import Icon from "./Icon.svelte";
   import MoveButton from "./MoveButton.svelte";
 
   /**
@@ -13,7 +14,8 @@
    * holds), so the panel never moves and a move is always where it was last time. The envido row sits over the main row like a raise's bet sizes
    * (Falta envido is the all-in); the main row is fold / call / raise (No quiero or the mazo,
    * Quiero or your tanto, the next truco). The rarer moves get a row of their own below, kept
-   * even when empty. A move is made at once (a click, a tap or its key).
+   * even when empty; in the interactive mode (`expands`), which has many, an arrow there shows
+   * and hides them in a layer over the cards, in the same style, so nothing else moves. A move is made at once (a click, a tap or its key).
    *
    * Colours tell the families apart without favouring any of them: every slot has the same
    * weight (one saturation, one brightness, white text), so no move looks like the right one.
@@ -35,6 +37,8 @@
     trucoLevel?: number;
     /** A flor or a contraflor waits for an answer: Quiero and No quiero say so. */
     florPending?: boolean;
+    /** The rarer moves wait behind an arrow (the interactive mode). */
+    expands?: boolean;
   }
 
   let {
@@ -45,6 +49,7 @@
     compact = false,
     trucoLevel = 0,
     florPending = false,
+    expands = false,
   }: Props = $props();
   const ENVIDO_ROW = ["envido", "real_envido", "falta_envido"] as const;
   const FLOR_ROW = ["flor", "contraflor", "contraflor_al_resto"] as const;
@@ -56,6 +61,11 @@
   let showNumbers = $state(false);
   $effect(() => {
     if (!slots.numbers.length) showNumbers = false;
+  });
+  let expanded = $state(false);
+  // Nothing left to show (the table moved on): it opens closed next time.
+  $effect(() => {
+    if (!slots.extras.length) expanded = false;
   });
   // Without the real tanto among them (a spectator's view, a test), every number is in sight.
   const numbersOpen = $derived(showNumbers || (slots.numbers.length > 0 && !slots.call));
@@ -99,7 +109,11 @@
     return RAISES.has(a.kind) ? null : keyOf(a);
   }
   function act(a: GameAction | null) {
-    return a ? () => onAct(a) : null;
+    if (!a) return null;
+    return () => {
+      expanded = false;
+      onAct(a);
+    };
   }
 </script>
 
@@ -139,7 +153,7 @@
 {/snippet}
 
 <!-- A slot shows its move, or greyed out the move it usually holds (`idle`). -->
-{#snippet slot(a: GameAction | null, idle: ActionKind, testid: string)}
+{#snippet slot(a: GameAction | null, idle: ActionKind, testid: string, extra = false)}
   {@const shown = a ?? { kind: idle }}
   {@const name = a ? label(a, ACTION_LABELS[idle]) : ACTION_LABELS[idle]}
   {#if MAZO.has(shown.kind)}
@@ -154,7 +168,7 @@
   {:else}
     <MoveButton
       onAct={act(a)}
-      keyLabel={keyOf(a)}
+      keyLabel={extra ? extraKey(a!) : keyOf(a)}
       label={name}
       class="w-full px-1.5 text-balance {BASE} {size} {tone(shown, 'neutral')}"
       {testid}
@@ -162,12 +176,40 @@
   {/if}
 {/snippet}
 
+<svelte:window
+  onkeydown={(e) => {
+    if (e.key === "Escape") expanded = false;
+  }}
+/>
+
 <div
-  class="panel grid grid-cols-3 gap-2 {compact ? 'w-full max-w-sm' : 'w-80'}"
+  class="panel relative grid grid-cols-3 gap-2 {expanded ? 'z-40' : ''} {compact
+    ? 'w-full max-w-sm'
+    : 'w-80'}"
   role="group"
   aria-label={t("game.cantos")}
   data-testid="actions"
 >
+  {#if expands && expanded}
+    <!-- A layer over the cards: nothing under it moves, and a touch outside only closes it (it
+         doesn't play the card it lands on). -->
+    <button
+      type="button"
+      class="fixed inset-0 cursor-default"
+      tabindex="-1"
+      aria-label={t("help.close")}
+      data-testid="more-backdrop"
+      onclick={() => (expanded = false)}
+    ></button>
+    <div
+      class="absolute -inset-x-1.5 bottom-full mb-1.5 grid grid-cols-3 gap-2 rounded-2xl bg-slate-900/90 p-1.5 shadow-xl ring-1 ring-white/20"
+      data-testid="more-moves"
+    >
+      {#each slots.extras as a (a.kind)}
+        {@render slot(a, a.kind, `extra-${a.kind}`, true)}
+      {/each}
+    </div>
+  {/if}
   {#each slots.envido as a, i (i)}
     {@render slot(a, (slots.flor ? FLOR_ROW : ENVIDO_ROW)[i], `slot-envido-${i}`)}
   {/each}
@@ -177,12 +219,24 @@
 
   <!-- The rarer moves, and the other numbers to declare (a farol): the row stays when empty. -->
   <div
-    class="col-span-3 flex min-h-8 flex-wrap items-center justify-center gap-x-3 gap-y-2"
+    class="relative col-span-3 flex min-h-8 flex-wrap items-center justify-center gap-x-3 gap-y-2"
     role="group"
     aria-label={t("game.other")}
     data-testid="slot-extras"
   >
-    {#each slots.extras as a (a.kind)}
+    {#if expands}
+      <button
+        type="button"
+        class="flex h-8 w-14 items-center justify-center rounded-full bg-white/15 text-white ring-1 ring-white/20 hover:bg-white/25 disabled:opacity-40"
+        aria-label={t("game.more")}
+        aria-expanded={expanded}
+        disabled={!slots.extras.length}
+        data-testid="more"
+        onclick={() => (expanded = !expanded)}
+        ><Icon name="chevronRight" class="size-5 {expanded ? 'rotate-90' : '-rotate-90'}" /></button
+      >
+    {/if}
+    {#each expands ? slots.replies : [...slots.replies, ...slots.extras] as a (a.kind)}
       {@const name = actionLabel(a)}
       <MoveButton
         onAct={() => onAct(a)}

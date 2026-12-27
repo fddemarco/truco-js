@@ -77,9 +77,10 @@ export function droppedOnFelt(dy: number, cardHeight: number): boolean {
  * - fold: No quiero, else Son buenas (while declaring), else the mazo (poker's fold);
  * - call: Quiero, else Aceptar perdón, else the viewer's real tanto (while declaring);
  * - raise: the next truco level (Truco, Quiero retruco, Quiero vale cuatro);
+ * - replies: Reclamar and Objetar, there only while they can be made;
  * - extras: the rarer moves (the interactive mode's, a truco level past the next one, which
  *   skips the chain (irregular, 12.3: the rivals may object), the mazo when the fold slot holds
- *   an answer, other numbers to declare), in a row of their own.
+ *   an answer): behind an arrow in the interactive mode, in the row below in strict.
  */
 export interface PanelSlots {
   /** The envido row holds the flor's cantos. */
@@ -88,6 +89,7 @@ export interface PanelSlots {
   fold: GameAction | null;
   call: GameAction | null;
   raise: GameAction | null;
+  replies: GameAction[];
   extras: GameAction[];
   /** Numbers to declare besides the real tanto (a farol, open to reclamo, 11.8). */
   numbers: GameAction[];
@@ -100,11 +102,11 @@ const EXTRA_ORDER = [
   "nos_vamos_al_mazo",
   "son_buenas",
   "pedir_perdon",
-  "objetar",
-  "reclamar",
   "mostrar",
   "tapar",
 ] as const;
+/** What answers something that just happened: its time passes, so it's never tucked away. */
+const REPLIES = ["reclamar", "objetar"] as const;
 
 const FLOR_ROW = ["flor", "contraflor", "contraflor_al_resto"] as const;
 
@@ -130,6 +132,7 @@ export function panelSlots(
     fold,
     call,
     raise,
+    replies: REPLIES.map(of).filter((a): a is GameAction => a !== null),
     extras: EXTRA_ORDER.map(of).filter((a): a is GameAction => a !== null && !shown.has(a)),
     numbers: declarations.filter((d) => d !== real),
   };

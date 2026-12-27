@@ -24,6 +24,7 @@ How it looks, how it is played and why: `docs/table-design.md`. This is how it i
 - What is on the felt is sized from the play area in container units (`cqh`, `playedCardSize`), and the controls by `clamp()` over the window.
 - **Every part is always in the page,** and a state switches it off with `off()` (`$lib/view`). Only dialogs and GameOver mount when they open.
 - Each card keeps its key for the whole mano (`keptSlots`), and the action panel's slots never move (`panelSlots`).
+- In interactive mode (`expands` in `ActionPanel`) the rarer moves open in a layer over the cards, so nothing under it moves.
 - Keyed `{#each}` over cards use `cardKeys`: Modo Fiesta repeats faces.
 - Playing the whole team (`mates`) keeps the table `fixed`: always seated from the first of them, with no pan and no señas bar.
 

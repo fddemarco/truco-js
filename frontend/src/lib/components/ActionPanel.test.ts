@@ -38,3 +38,53 @@ describe("the panel at a table with flor", () => {
     expect(screen.queryByText("Contraflor")).toBeNull();
   });
 });
+
+describe("the arrow of the interactive mode", () => {
+  const usual = [a("truco"), a("me_voy_al_mazo"), a("nos_vamos_al_mazo"), a("mostrar"), a("tapar")];
+
+  it("shows and hides the rarer moves, like the other buttons", async () => {
+    render(ActionPanel, { actions: usual, onAct: vi.fn(), expands: true });
+    const more = screen.getByTestId("more");
+    expect(screen.queryByRole("button", { name: "Tapar" })).toBeNull();
+    await fireEvent.click(more);
+    expect(more.getAttribute("aria-expanded")).toBe("true");
+    const tapar = screen.getByRole("button", { name: "Tapar" });
+    const size = /h-1\d/.exec(screen.getByTestId("slot-raise").className)![0];
+    expect(tapar.className).toContain(size);
+    // A layer of its own over the cards: it takes no room in the panel.
+    expect(screen.getByTestId("more-moves").className).toContain("absolute");
+    expect(screen.getByTestId("more-moves").contains(tapar)).toBe(true);
+    await fireEvent.click(more);
+    expect(screen.queryByRole("button", { name: "Tapar" })).toBeNull();
+  });
+
+  it("closes after a move, a touch outside, Escape, and when nothing is left in it", async () => {
+    const onAct = vi.fn();
+    const { rerender } = render(ActionPanel, { actions: usual, onAct, expands: true });
+    const more = screen.getByTestId<HTMLButtonElement>("more");
+    await fireEvent.click(more);
+    await fireEvent.click(screen.getByRole("button", { name: "Tapar" }));
+    expect(onAct).toHaveBeenCalledExactlyOnceWith(a("tapar"));
+    expect(more.getAttribute("aria-expanded")).toBe("false");
+    await fireEvent.click(more);
+    await fireEvent.click(screen.getByTestId("more-backdrop"));
+    expect(more.getAttribute("aria-expanded")).toBe("false");
+    await fireEvent.click(more);
+    await fireEvent.keyDown(window, { key: "Escape" });
+    expect(more.getAttribute("aria-expanded")).toBe("false");
+    await fireEvent.click(more);
+    await rerender({ actions: [] });
+    expect(more.getAttribute("aria-expanded")).toBe("false");
+    expect(more.disabled).toBe(true);
+  });
+
+  it("keeps Reclamar and Objetar in sight, and strict mode without an arrow", async () => {
+    const actions = [...usual, a("objetar"), a("reclamar")];
+    const { rerender } = render(ActionPanel, { actions, onAct: vi.fn(), expands: true });
+    expect(screen.getByRole("button", { name: "Objetar" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Reclamar" })).toBeTruthy();
+    await rerender({ actions: [a("no_quiero"), a("me_voy_al_mazo")], expands: false });
+    expect(screen.queryByTestId("more")).toBeNull();
+    expect(screen.getByRole("button", { name: "Me voy al mazo" })).toBeTruthy();
+  });
+});
