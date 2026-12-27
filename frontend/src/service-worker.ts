@@ -38,7 +38,9 @@ const PRECACHE = [
   // First, the engine of offline games: the heaviest thing a player waits for.
   ...files.filter((f) => f.startsWith("/pyodide/")),
   ...build.filter((f) => !onDemand(f)),
-  ...files.filter((f) => !["/models/", "/audio/", "/pyodide/"].some((dir) => f.startsWith(dir))),
+  ...files.filter(
+    (f) => !["/models/", "/audio/", "/pyodide/", "/stickers/"].some((dir) => f.startsWith(dir)),
+  ),
 ];
 const API_READS = ["/api/bots/presets", "/api/games/scoring"];
 

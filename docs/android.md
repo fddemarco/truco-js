@@ -74,9 +74,25 @@ For a new achievement or a new level, add only that one in Play Console by hand,
 
 For each version: release the site first, then run the **Android release** workflow with its number (`1.0.0`). It builds what the site runs (the `production` branch), whichever branch you run it from. Then download the `.aab` and upload it in Play Console, first to the internal test. The workflow publishes nothing by itself.
 
+## The stickers
+
+The app has two packs of stickers, free for everyone, at `/stickers`, behind the `stickers` flag: the señas, and Ignitro's words, which move.
+The first pack a player adds gives them 500 fósforos (`GIFT` in `lib/stickers/album.svelte.ts`), once ever.
+Why they are like this: `docs/adr/2026-12-27-stickers-are-files-of-the-app.md`.
+
+- **WhatsApp** takes them from the app, so they work as soon as it is installed. They are tried on a real phone with WhatsApp: the emulator has none.
+  In Google Play's listing, put the word `WAStickerApps` in the description, which is how WhatsApp's "get more stickers" finds the app. Don't put "WhatsApp" in the app's name.
+- **Telegram** has them as two public packs, uploaded once, and again when they change. Until then the app shows no button for it.
+  1. In Telegram, ask `@BotFather` for `/newbot` and copy its token. The bot's name stays in the packs' links for good.
+  2. Send your new bot any message: the packs will belong to your account.
+  3. `TELEGRAM_BOT_TOKEN=... uv run tools/stickers/telegram.py`. The token is a password: never commit it.
+  4. It writes the packs' names in `frontend/src/lib/stickers/telegram.json`, which goes in a pull request.
+- **To change them:** `frontend/scripts/stickers.mjs`, then `pnpm gen-stickers`. WhatsApp updates a player's pack by itself after the app is updated.
+
 ## Give the app something new
 
 - **A feature or a game it can have already:** publish it from `/dev`.
 - **A new feature:** its flag in `frontend/src/lib/flags.ts`, and its values in `published.json`.
 - **A game it can't have yet:** its `payout.ts` (`docs/adding-a-game.md`), then `/dev`.
+- **Another sticker:** `frontend/scripts/stickers.mjs` (`.claude/rules/stickers.md`).
 - **Something for the shop:** a file in `frontend/src/lib/shop/items/` (`.claude/rules/shop.md`), and its product in Play Console if it is sold for money.

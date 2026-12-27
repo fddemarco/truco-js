@@ -24,6 +24,8 @@ export interface Purse {
   games: [id: string, fosforos: number][];
   /** The last day each game was won (`2026-12-24`). */
   won: Record<string, string>;
+  /** What is given only once in a lifetime, and was. */
+  gifts: string[];
 }
 
 const KEY = "purse";
@@ -34,6 +36,7 @@ const fresh = (): Purse => ({
   using: {},
   games: [],
   won: {},
+  gifts: [],
 });
 
 const texts = (value: unknown): string[] =>
@@ -66,6 +69,7 @@ export function parsePurse(raw: string | null): Purse {
       ? data.games.filter((g) => Array.isArray(g) && typeof g[0] === "string" && amount(g[1]))
       : [],
     won: textsBy(data.won),
+    gifts: texts(data.gifts),
   };
 }
 
@@ -133,6 +137,13 @@ export function earn(game: string, id: string, fosforos: number, wonOn?: string)
 /** What this game paid; null if it hasn't. */
 export const earnedIn = (id: string): number | null =>
   purse.games.find(([game]) => game === id)?.[1] ?? null;
+
+/** Fósforos given once ever, whatever they are for. False if they had been given. */
+export function gift(id: string, fosforos: number): boolean {
+  if (purse.gifts.includes(id)) return false;
+  save({ fosforos: purse.fosforos + fosforos, gifts: [...purse.gifts, id] });
+  return true;
+}
 
 /** What Google Play says was bought with money: all of it, so a refund takes its item back. */
 export const setPaid = (products: string[]): void => save({ paid: products });

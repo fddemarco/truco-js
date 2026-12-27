@@ -16,6 +16,7 @@ export default {
     payments: app,
     achievements: { site: false, app: false },
     story: { site: false, app: false },
+    stickers: app,
     petsAtHome: app,
     victories: { site: true, app: true },
   } satisfies Record<FlagName, Record<Audience, boolean>>,

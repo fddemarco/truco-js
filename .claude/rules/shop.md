@@ -29,6 +29,7 @@ Why it is like this is in the four ADRs of 2026-12-24 and the two of `/dev` publ
   An `id` or a `product` never changes and is never used again: they are in players' purses.
   A price of 0 is what everyone has, and each place (`placeOf`) with something to buy needs exactly one, to go back to.
 - `shop/purse.svelte.ts`: the fósforos, what was bought and what is in use. `usedBack`, `usedPet` and `usedCoat` say what to draw, and are null with the shop's flag off.
+  `gift(id, fosforos)` gives what is given only once ever, such as the stickers' (`stickers.md`).
 - `shop/payout.ts` and each `<game>/payout.ts`: what a finished game pays. `TableShell` calls `payFor` for every game; `Earned.svelte` says it at the end.
 - `shop/till.svelte.ts`: buying with money, through a `Cashier`: `google.ts` in the user build of the app, `pretend.ts` everywhere else.
   A question that fails never takes anything from the player.

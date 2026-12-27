@@ -97,6 +97,13 @@
       class="inline-flex min-h-11 items-center gap-2 rounded-full bg-slate-950/45 px-5 font-semibold text-white backdrop-blur hover:bg-slate-950/65"
       ><Icon name="gear" class="h-5 w-5" />{t("home.settings")}</a
     >
+    {#if flags.stickers}
+      <a
+        href="/stickers"
+        class="inline-flex min-h-11 items-center gap-2 rounded-full bg-slate-950/45 px-5 font-semibold text-white backdrop-blur hover:bg-slate-950/65"
+        >{t("stickers.title")}</a
+      >
+    {/if}
     {#if DEVELOPER && (IN_APP || flagsChanged)}
       <a
         href="/dev"
