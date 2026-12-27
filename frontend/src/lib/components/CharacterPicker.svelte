@@ -13,7 +13,7 @@
   import { flags } from "$lib/flags";
   import { t } from "$lib/i18n.svelte";
   import { clothesName } from "$lib/story/clothes";
-  import { prizeOf } from "$lib/story/prizes";
+  import { prizeOf, SECRET } from "$lib/story/prizes";
   import { isWon } from "$lib/story/story.svelte";
 
   import Icon from "./Icon.svelte";
@@ -38,8 +38,14 @@
     ...CHARACTERS,
     ...story.filter((c) => c === wearer || (flags.story && isWon(c))),
   ]);
-  const toWin = $derived(flags.story ? story.filter((c) => !mine.includes(c)) : []);
-  const clothes = $derived(wearer && flags.story ? clothesOf(wearer) : []);
+  // The end of the story isn't told here: its avatar is a shadow, and isn't among Roca's clothes.
+  const hidden = (c: Character) => c === SECRET && c !== value && !isWon(c);
+  const toWin = $derived(
+    flags.story ? [...story.filter((c) => !mine.includes(c)), ...[SECRET].filter(hidden)] : [],
+  );
+  const clothes = $derived(
+    wearer && flags.story ? clothesOf(wearer).filter((c) => !hidden(c)) : [],
+  );
   const isTaken = (c: Character) => taken.includes(c) && value !== c;
 
   /** The locked one tapped last. */
@@ -71,7 +77,9 @@
       height="96"
       loading="lazy"
       class="h-20 w-full rounded-lg bg-slate-100 object-contain {locked
-        ? 'opacity-50 grayscale'
+        ? hidden(c)
+          ? 'bg-transparent! opacity-45 brightness-0 invert'
+          : 'opacity-50 grayscale'
         : ''}"
     />
     <span class="-mx-1 max-w-[calc(100%+0.5rem)] truncate text-[0.6875rem] sm:text-xs">{label}</span
@@ -90,6 +98,7 @@
 {/snippet}
 
 {#snippet how()}
+  {#if asked === SECRET}{t("profile.secret")}{/if}
   {#if asked && prize}{t(prize.champion ? "profile.winSeries" : "profile.winLeague", {
       name: CHARACTER_NAMES[asked],
       league: t(`truco.story.${prize.tier}`),
@@ -151,7 +160,7 @@
         aria-label={t("profile.toWin")}
       >
         {#each toWin as c (c)}
-          {@render tile(c, c, false, CHARACTER_NAMES[c], true)}
+          {@render tile(c, c, false, hidden(c) ? "???" : CHARACTER_NAMES[c], !hidden(c))}
         {/each}
       </div>
     </div>

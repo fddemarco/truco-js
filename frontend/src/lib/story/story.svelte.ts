@@ -19,20 +19,23 @@ import {
   type Next,
 } from "./league";
 import { COMIC_IDS, type ComicId } from "./comics/comics";
-import { prizeOf } from "./prizes";
-import { meet, TIER_IDS, TIERS, toWin, type Tier, type TierId } from "./tiers";
+import { prizeOf, SECRET } from "./prizes";
+import { meet, ROCA, TIER_IDS, TIERS, toWin, type Rival, type Tier, type TierId } from "./tiers";
 
 /** Who the player is in the story. The other one, Roca's other pupil, is a rival. */
 export const HEROES = ["novato", "novata"] as const;
 export type Hero = (typeof HEROES)[number];
 
-export type Kind = "match" | "playoff" | "series";
+/** `final` is the one against Roca, which comes after the last series and has no rival number. */
+export const KINDS = ["match", "playoff", "series", "final"] as const;
+export type Kind = (typeof KINDS)[number];
 
 /** The partido on the table: its game's id, and what it is worth. */
 export interface StoryTable {
   id: string;
   tier: TierId;
   kind: Kind;
+  /** Which of the league's rivals, from 1; the champion's number in the final. */
   rival: number;
 }
 
@@ -48,6 +51,8 @@ export interface Story {
   table: StoryTable | null;
   /** What each league waits for before its next partido: a trip, or its start. */
   waits: Partial<Record<TierId, Wait>>;
+  /** Whether Roca was beaten. */
+  final: boolean;
   /** The comics already read, or skipped. */
   read: ComicId[];
 }
@@ -67,6 +72,7 @@ const fresh = (): Story => ({
   series: {},
   table: null,
   waits: {},
+  final: false,
   read: [],
 });
 
@@ -79,8 +85,8 @@ function parseTable(raw: unknown): StoryTable | null {
   const { id, tier, kind, rival } = raw as Record<string, unknown>;
   if (typeof id !== "string" || !isTier(tier) || !isCount(rival, TIERS[tier].rivals.length))
     return null;
-  if (kind !== "match" && kind !== "playoff" && kind !== "series") return null;
-  return rival === PLAYER ? null : { id, tier, kind, rival: Number(rival) };
+  const known = KINDS.find((each) => each === kind);
+  return !known || rival === PLAYER ? null : { id, tier, kind: known, rival: Number(rival) };
 }
 
 /** A stored story: what can't be read is left out, and the rest is kept. */
@@ -100,6 +106,7 @@ export function parseStory(raw: string | null): Story {
     won: tiers(data.won),
     beaten: tiers(data.beaten),
     table: parseTable(data.table),
+    final: data.final === true,
     read: COMIC_IDS.filter((id) => Array.isArray(data.read) && data.read.includes(id)),
   };
   const leagues = Object(data.leagues) as Record<string, unknown>;
@@ -149,6 +156,10 @@ function change(changes: Partial<Story>): void {
 /** A league with the rivals this player meets. */
 export const tierOf = (tier: TierId): Tier => meet(TIERS[tier], kept.hero);
 
+/** Who is across the table in a partido. */
+export const rivalOf = (tier: TierId, kind: Kind, rival: number): Rival =>
+  kind === "final" ? ROCA : tierOf(tier).rivals[rival - 1];
+
 /** What the player wears: each league won changes one thing. */
 export function look(): StoryCharacter {
   const last = TIER_IDS.findLast((id) => kept.won.includes(id));
@@ -170,6 +181,7 @@ export const currentTier = (): TierId =>
 
 /** Whether this player can wear an avatar: it is everybody's, or they won it. */
 export function isWon(character: Character): boolean {
+  if (character === SECRET) return kept.final;
   const prize = prizeOf(character);
   return !prize || (prize.champion ? kept.beaten : kept.won).includes(prize.tier);
 }
@@ -179,13 +191,36 @@ export function chooseHero(hero: Hero): void {
   log.info("story.started", { hero });
 }
 
-/** The comic that tells what a league starts with. */
-export const comicOf = (tier: TierId): ComicId | null => (tier === "barrial" ? "opening" : null);
+const OPENS: Record<TierId, ComicId> = {
+  barrial: "opening",
+  provincial: "provincial",
+  nacional: "nacional",
+  mundial: "mundial",
+};
+const LAST = TIER_IDS[TIER_IDS.length - 1];
 
-/** The comic to show now: a league's, until it is read or the league is on its way. */
+/** Whether Roca waits at the club: the world champion lost their series. */
+export const finalIsOpen = (): boolean => kept.beaten.includes(LAST);
+
+/** The comics of a league that have come up already, in order. */
+export function comicsOf(tier: TierId): ComicId[] {
+  if (tier !== LAST) return [OPENS[tier]];
+  return [
+    OPENS[tier],
+    ...(finalIsOpen() ? (["campeon"] as const) : []),
+    ...(kept.final ? (["final"] as const) : []),
+  ];
+}
+
+/** The comic to show now. A league's own is only for whoever hasn't started it. */
 export function comicDue(tier: TierId): ComicId | null {
-  const comic = comicOf(tier);
-  return kept.hero && comic && !kept.leagues[tier] && !kept.read.includes(comic) ? comic : null;
+  if (!kept.hero || !isOpen(tier)) return null;
+  const started = !!kept.leagues[tier];
+  return (
+    comicsOf(tier).find(
+      (comic) => !kept.read.includes(comic) && !(started && comic === OPENS[tier]),
+    ) ?? null
+  );
 }
 
 export const readComic = (comic: ComicId): void =>
@@ -246,7 +281,7 @@ function moveOn(tier: TierId): void {
  * rests as if it had ended. */
 export function startLeague(tier: TierId, seed = Math.floor(Math.random() * 2 ** 32)): void {
   const { table } = kept;
-  if (!isOpen(tier) || (table?.tier === tier && table.kind !== "series")) return;
+  if (!isOpen(tier) || (table?.tier === tier && ["match", "playoff"].includes(table.kind))) return;
   const left = ["match", "playoff"].includes(nextIn(tier)?.kind ?? "");
   change({ leagues: { ...kept.leagues, [tier]: newLeague(seed) } });
   if (left) wait({ [tier]: TIERS[tier].rest });
@@ -289,9 +324,13 @@ export async function finish(id: string, points: readonly [number, number]): Pro
   log.info("story.partido", {
     tier,
     kind,
-    rival: TIERS[tier].rivals[rival - 1].id,
+    rival: rivalOf(tier, kind, rival).id,
     points: points.join("-"),
   });
+  if (kind === "final") {
+    change({ table: null, final: kept.final || won });
+    return;
+  }
   if (kind === "series") {
     const [mine, theirs] = kept.series[tier] ?? [0, 0];
     const now: [number, number] = won ? [mine + 1, theirs] : [mine, theirs + 1];

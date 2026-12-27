@@ -1,4 +1,150 @@
 {
+  "campeon": [
+    [
+      {
+        "id": "played",
+        "box": [20, 20, 860, 600],
+        "hero": true
+      },
+      {
+        "id": "best",
+        "box": [20, 632, 440, 470],
+        "hero": false
+      },
+      {
+        "id": "board",
+        "box": [440, 632, 440, 470],
+        "hero": false
+      },
+      {
+        "id": "away",
+        "box": [20, 1114, 860, 466],
+        "hero": false
+      }
+    ],
+    [
+      {
+        "id": "club",
+        "box": [20, 20, 860, 620],
+        "hero": true
+      },
+      {
+        "id": "beret",
+        "box": [20, 652, 440, 470],
+        "hero": false
+      },
+      {
+        "id": "looks",
+        "box": [440, 652, 440, 470],
+        "hero": true
+      },
+      {
+        "id": "steps",
+        "box": [20, 1134, 860, 446],
+        "hero": true
+      }
+    ],
+    [
+      {
+        "id": "champion",
+        "box": [20, 20, 860, 1560],
+        "hero": false
+      }
+    ]
+  ],
+  "final": [
+    [
+      {
+        "id": "truco",
+        "box": [20, 20, 860, 560],
+        "hero": true
+      },
+      {
+        "id": "doubts",
+        "box": [20, 592, 440, 470],
+        "hero": false
+      },
+      {
+        "id": "four",
+        "box": [440, 592, 440, 470],
+        "hero": false
+      },
+      {
+        "id": "laughs",
+        "box": [20, 1074, 860, 506],
+        "hero": false
+      }
+    ],
+    [
+      {
+        "id": "yours",
+        "box": [20, 20, 860, 1560],
+        "hero": true
+      }
+    ]
+  ],
+  "mundial": [
+    [
+      {
+        "id": "plane",
+        "box": [20, 20, 860, 600],
+        "hero": true
+      },
+      {
+        "id": "stays",
+        "box": [20, 632, 440, 470],
+        "hero": false
+      },
+      {
+        "id": "plate",
+        "box": [440, 632, 440, 470],
+        "hero": false
+      },
+      {
+        "id": "tiburon",
+        "box": [20, 1114, 860, 466],
+        "hero": true
+      }
+    ],
+    [
+      {
+        "id": "rivals",
+        "box": [20, 20, 860, 1560],
+        "hero": false
+      }
+    ]
+  ],
+  "nacional": [
+    [
+      {
+        "id": "train",
+        "box": [20, 20, 860, 600],
+        "hero": true
+      },
+      {
+        "id": "sister",
+        "box": [20, 632, 440, 470],
+        "hero": false
+      },
+      {
+        "id": "never",
+        "box": [440, 632, 440, 470],
+        "hero": false
+      },
+      {
+        "id": "silence",
+        "box": [20, 1114, 860, 466],
+        "hero": true
+      }
+    ],
+    [
+      {
+        "id": "rivals",
+        "box": [20, 20, 860, 1560],
+        "hero": false
+      }
+    ]
+  ],
   "opening": [
     [
       {
@@ -49,6 +195,37 @@
         "id": "teacher",
         "box": [20, 20, 860, 1560],
         "hero": true
+      }
+    ]
+  ],
+  "provincial": [
+    [
+      {
+        "id": "road",
+        "box": [20, 20, 860, 600],
+        "hero": true
+      },
+      {
+        "id": "notary",
+        "box": [20, 632, 440, 470],
+        "hero": false
+      },
+      {
+        "id": "pilgrim",
+        "box": [440, 632, 440, 470],
+        "hero": false
+      },
+      {
+        "id": "another",
+        "box": [20, 1114, 860, 466],
+        "hero": true
+      }
+    ],
+    [
+      {
+        "id": "rivals",
+        "box": [20, 20, 860, 1560],
+        "hero": false
       }
     ]
   ]

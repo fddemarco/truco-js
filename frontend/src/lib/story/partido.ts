@@ -7,8 +7,8 @@ import { profile } from "$lib/profile.svelte";
 import { DEFAULT_SCORING, scoringSetup, type ScoringPrefs } from "$lib/scoring";
 import { withVersion } from "$lib/setup/variants";
 import { createTable } from "$lib/table/create";
-import { finish, look, sit, story, tierOf, type Kind } from "./story.svelte";
-import { TIERS, type Rival, type TierId } from "./tiers";
+import { finish, look, rivalOf, sit, story, type Kind } from "./story.svelte";
+import { FINAL_TARGET, TIERS, type Rival, type TierId } from "./tiers";
 
 /** Where a table goes when it is over: its league, or null if it isn't the story's. */
 export function leagueOf(gameId: string): string | null {
@@ -17,14 +17,15 @@ export function leagueOf(gameId: string): string | null {
 }
 
 /** The points and the version of truco of a partido. A rival's own version is for the league's
- * matches: what settles a tie and the champion's series go by the reglamento. */
+ * matches: what settles a tie, the champion's series and the final go by the reglamento. */
 export function scoringFor(tier: TierId, kind: Kind, rival: Rival): ScoringPrefs {
   const { target, series } = TIERS[tier];
-  const usual = { ...DEFAULT_SCORING, target: kind === "series" ? series.target : target };
+  const points = { match: target, playoff: target, series: series.target, final: FINAL_TARGET };
+  const usual = { ...DEFAULT_SCORING, target: points[kind] };
   return kind === "match" && rival.version ? withVersion(usual, rival.version) : usual;
 }
 
-/** Deals a partido against the tier's rival number `rival`: its table's path, or what failed. */
+/** Deals a partido against a rival of the tier (`rivalOf`): its table's path, or what failed. */
 export async function deal(
   tier: TierId,
   kind: Kind,
@@ -32,7 +33,7 @@ export async function deal(
 ): Promise<{ path: string } | { error: string }> {
   const playing = story().table;
   if (playing) return { path: `/play/${playing.id}` };
-  const who = tierOf(tier).rivals[rival - 1];
+  const who = rivalOf(tier, kind, rival);
   const seats: SeatSetup[] = [
     { kind: "human", name: profile.name, character: look(), bot_preset: null },
     {
@@ -87,7 +88,7 @@ export async function lookBack(): Promise<"open" | "ended" | "gone" | null> {
   else if (res?.response.status === 404) {
     log.warn("story.partido_gone", { game_id: table.id });
     const { tier, kind, rival } = table;
-    await finish(table.id, [0, scoringFor(tier, kind, TIERS[tier].rivals[rival - 1]).target]);
+    await finish(table.id, [0, scoringFor(tier, kind, rivalOf(tier, kind, rival)).target]);
     return "gone";
   }
   return story().table ? "open" : "ended";

@@ -231,6 +231,8 @@ export const es = {
   "profile.locked": "por ganar",
   "profile.winLeague": "{league}: {name} se gana saliendo primero.",
   "profile.winSeries": "{league}: {name} se gana ganándole la serie.",
+  "profile.championClothes": "Campeón",
+  "profile.secret": "Nadie sabe quién es. Quizás la historia lo cuente.",
   "profile.toWin": "Por ganar en la Historia",
   "profile.toWinHint": "Tocá uno para ver cómo se gana.",
   "profile.anyCharacter": "Cualquiera (el que quede libre en la mesa)",

@@ -2,7 +2,7 @@
  * What the story gives: a league won, its rivals and what the two pupils wear from then on, and
  * the series against its champion, the champion. In the Mundial, where the cast is everybody's
  * already, it is their clothes. They can be worn in every game.
- * TODO: Roca as he was, for beating him.
+ * Beating Roca at the end gives him as he was, and nothing says so before (`SECRET`).
  */
 import type { Character } from "$lib/avatar/avatar";
 import { championOf, TIER_IDS, TIERS, type TierId } from "./tiers";
@@ -19,6 +19,9 @@ export function leaguePrizes(id: TierId): Character[] {
   ];
 }
 
+/** What only the end of the story gives. */
+export const SECRET: Character = "roca_campeon";
+
 export interface Prize {
   tier: TierId;
   /** Whether it takes the champion's series, and not only the league. */
@@ -32,5 +35,5 @@ const PRIZES = new Map<Character, Prize>(
   ]),
 );
 
-/** How an avatar is won; null for the ones everybody has. */
+/** How an avatar is won; null for the ones everybody has, and for the secret one. */
 export const prizeOf = (character: Character): Prize | null => PRIZES.get(character) ?? null;

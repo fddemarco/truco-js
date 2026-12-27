@@ -5,9 +5,12 @@ import { createTable } from "$lib/table/create";
 import { profile } from "$lib/profile.svelte";
 import { flags, type Flags } from "$lib/flags";
 import { addFosforos, emptyPurse, purse } from "$lib/shop/purse.svelte";
+import { scoringFor } from "./partido";
 import StoryPage from "./StoryPage.svelte";
 import StoryStart from "./StoryStart.svelte";
+import { COMIC_IDS } from "./comics/comics";
 import { finish, setStory, sit, startLeague, story } from "./story.svelte";
+import { ROCA, TIER_IDS } from "./tiers";
 
 vi.mock("$app/navigation", () => ({ goto: vi.fn() }));
 vi.mock("$lib/table/create", () => ({ createTable: vi.fn() }));
@@ -20,7 +23,7 @@ beforeEach(() => {
   localStorage.clear();
   vi.clearAllMocks();
   profile.name = "Ana";
-  setStory({ hero: "novato", read: ["opening"] });
+  setStory({ hero: "novato", read: [...COMIC_IDS] });
 });
 
 const button = (name: string) => screen.getByRole("button", { name });
@@ -43,7 +46,7 @@ describe("the story's start", () => {
 
 describe("the map", () => {
   it("opens the leagues one at a time", () => {
-    setStory({ hero: "novato", won: ["barrial"] });
+    setStory({ hero: "novato", won: ["barrial"], read: [...COMIC_IDS] });
     render(StoryPage, { id: "provincial" });
     expect(screen.getByTestId("tier-barrial").getAttribute("href")).toBe("/truco/story/barrial");
     expect(screen.getByTestId("tier-provincial").getAttribute("aria-current")).toBe("page");
@@ -119,7 +122,7 @@ describe("a league's page", () => {
   });
 
   it("explains the rival's version, and only what it changes", () => {
-    setStory({ hero: "novato", won: ["barrial", "provincial"] });
+    setStory({ hero: "novato", won: ["barrial", "provincial"], read: [...COMIC_IDS] });
     startLeague("nacional", 1);
     render(StoryPage, { id: "nacional" });
     expect(screen.getByRole("heading", { name: "Truco Mendocino" })).toBeTruthy();
@@ -161,7 +164,7 @@ describe("a league's page", () => {
   });
 
   it("sends the player to the partido left in another league first", () => {
-    setStory({ hero: "novato", won: ["barrial"] });
+    setStory({ hero: "novato", won: ["barrial"], read: [...COMIC_IDS] });
     startLeague("barrial", 1);
     startLeague("provincial", 1);
     sit({ id: "local.b", tier: "barrial", kind: "match", rival: 1 });
@@ -169,5 +172,34 @@ describe("a league's page", () => {
     expect(screen.getByRole("link", { name: "Seguir el partido" }).getAttribute("href")).toBe(
       "/play/local.b",
     );
+  });
+
+  it("ends with a partido against Roca, once the world champion is beaten", async () => {
+    vi.mocked(createTable).mockResolvedValue({ id: "local.last" });
+    const won = [...TIER_IDS];
+    setStory({ hero: "novato", won, read: [...COMIC_IDS], series: { mundial: [5, 3] } });
+    const { unmount } = render(StoryPage, { id: "mundial" });
+    expect(screen.queryByRole("heading", { name: "El último partido" })).toBeNull();
+    unmount();
+
+    setStory({ hero: "novato", won, beaten: ["mundial"], read: [...COMIC_IDS] });
+    render(StoryPage, { id: "mundial" });
+    const last = within(screen.getByRole("region", { name: "El último partido" }));
+    await fireEvent.click(last.getByRole("button", { name: "Jugar" }));
+    await waitFor(() => expect(goto).toHaveBeenCalledWith("/play/local.last"));
+    const { body, bots } = vi.mocked(createTable).mock.calls[0][0];
+    expect(bots).toEqual({ 1: "deep-32-long" });
+    expect(body).toMatchObject({
+      seats: [{}, { name: "Roca", character: "roca_campeon" }],
+    });
+    expect(scoringFor("mundial", "final", ROCA).target).toBe(30);
+    // Lost, it can be played again; won, it stays won.
+    await finish("local.last", [29, 30]);
+    expect(story()).toMatchObject({ final: false, table: null });
+    sit({ id: "b", tier: "mundial", kind: "final", rival: 8 });
+    await finish("b", [30, 29]);
+    sit({ id: "c", tier: "mundial", kind: "final", rival: 8 });
+    await finish("c", [3, 30]);
+    expect(story().final).toBe(true);
   });
 });

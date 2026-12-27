@@ -46,8 +46,14 @@ def letters(word: str, x: float, y: float, size: float, colour: str) -> str:
     )  # fmt: skip
 
 
-def street(hero: str) -> str:
-    """The club at a corner at night, and the hero in the street."""
+BERET = flat(
+    curve([(686, 336), (694, 312), (730, 300), (766, 318), (764, 336), (724, 330)]),
+    "#8a4f24",
+)
+
+
+def street(hero: str, hat: str = BERET) -> str:
+    """The club at a corner at night, and the hero in the street. `hat` is on whoever is inside."""
     stars = "".join(disc(x, y, r, "#fdf3cf") for x, y, r in [(30, 40, 3), (170, 60, 2.4), (250, 48, 3), (330, 110, 2), (90, 210, 2.4), (420, 40, 3), (505, 96, 2), (205, 190, 2)])  # fmt: skip
     houses = flat(poly([(-10, 330), (90, 330), (90, 270), (190, 270), (190, 340), (300, 340), (300, 300), (390, 300), (390, 560), (-10, 560)]), "#1c2a4d")  # fmt: skip
     lit = "".join(box(x, y, 26, 34, "#f0b651", 4, 0, INK) for x, y in [(30, 365), (120, 305), (150, 380), (330, 340)])  # fmt: skip
@@ -59,7 +65,7 @@ def street(hero: str) -> str:
             # The window, with who is inside only as shadows.
             box(640, 262, 176, 130, "#ffd873", 8, 0, INK),
             flat(curve([(700, 392, C), (706, 378), (694, 352), (708, 330), (740, 330), (752, 352), (740, 378), (746, 392, C)]), "#a8662e"),
-            flat(curve([(686, 336), (694, 312), (730, 300), (766, 318), (764, 336), (724, 330)]), "#8a4f24"),
+            hat,
             stroke("M728 262V392M640 326H816", 6, INK),
             # The door, open.
             box(486, 272, 112, 240, "#ffd873", 8, 0, INK),
@@ -298,10 +304,18 @@ PAGES = [
     ],
     [
         Panel(
-            "doubts", (20, 20, 440, 470), doubts, hero=False, cut=((0, 0), (28, 0), (0, 0), (0, 0))
+            "doubts",
+            (20, 20, 440, 470),
+            doubts,
+            hero=False,
+            cut=((0, 0), (28, 0), (0, 0), (0, 0)),
         ),
         Panel(
-            "four", (440, 20, 440, 470), the_four, hero=False, cut=((0, 0), (0, 0), (0, 0), (28, 0))
+            "four",
+            (440, 20, 440, 470),
+            the_four,
+            hero=False,
+            cut=((0, 0), (0, 0), (0, 0), (28, 0)),
         ),
         Panel("laughs", (20, 502, 860, 520), laughs, hero=False),
         Panel("photo", (20, 1034, 860, 546), the_photo),

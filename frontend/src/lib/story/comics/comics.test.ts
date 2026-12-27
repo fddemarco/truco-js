@@ -2,7 +2,16 @@ import { fireEvent, render, screen } from "@testing-library/svelte";
 import { existsSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import messages from "$lib/truco/messages";
-import { comicDue, HEROES, parseStory, readComic, setStory, startLeague } from "../story.svelte";
+import {
+  comicDue,
+  comicsOf,
+  HEROES,
+  parseStory,
+  readComic,
+  setStory,
+  startLeague,
+} from "../story.svelte";
+import { TIER_IDS } from "../tiers";
 import Comic from "./Comic.svelte";
 import { COMIC_IDS, PAGE, pagesOf, SILENT } from "./comics";
 
@@ -59,12 +68,33 @@ describe("the comics", () => {
 
   it("come up once, before their league", () => {
     expect(comicDue("barrial")).toBe("opening");
-    expect(comicDue("mundial")).toBeNull();
+    expect(comicDue("mundial")).toBeNull(); // it isn't open
     readComic("opening");
     expect(comicDue("barrial")).toBeNull();
     setStory({ hero: "novato" });
     startLeague("barrial", 1);
     expect(comicDue("barrial")).toBeNull();
+    setStory({ hero: "novato", won: ["barrial"] });
+    expect(comicDue("provincial")).toBe("provincial");
     expect(parseStory('{"read":["opening","x"]}').read).toEqual(["opening"]);
+  });
+
+  it("tell who Roca was after the world champion's series, and the end after beating him", () => {
+    const won = [...TIER_IDS];
+    setStory({ hero: "novato", won, read: ["mundial"] });
+    expect(comicDue("mundial")).toBeNull();
+    setStory({ hero: "novato", won, beaten: ["mundial"], read: ["mundial"] });
+    expect(comicDue("mundial")).toBe("campeon");
+    readComic("campeon");
+    expect(comicDue("mundial")).toBeNull();
+    setStory({
+      hero: "novato",
+      won,
+      beaten: ["mundial"],
+      final: true,
+      read: ["mundial", "campeon"],
+    });
+    expect(comicDue("mundial")).toBe("final");
+    expect(comicsOf("mundial")).toEqual(["mundial", "campeon", "final"]);
   });
 });

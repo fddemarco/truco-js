@@ -13,7 +13,6 @@
   class={words.as}
   style:left="{(words.x / PAGE.width) * 100}%"
   style:top="{(words.y / PAGE.height) * 100}%"
-  style:max-width="{(words.width / PAGE.width) * 100}cqw"
 >
   {#if words.as === "shout"}
     <svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true">
@@ -43,11 +42,12 @@
     font-weight: 800;
     line-height: 1.12;
     text-align: center;
-    white-space: pre-line;
     transform: translate(-50%, -50%);
   }
   span {
     position: relative;
+    display: block;
+    white-space: pre;
   }
   .speech {
     border: 0.75cqw solid #17100f;
@@ -63,7 +63,6 @@
     font-size: 4.3cqw;
   }
   .shout {
-    white-space: nowrap;
     padding: 8cqw 6.5cqw;
     font-size: 8.4cqw;
     font-style: italic;

@@ -226,6 +226,17 @@ export const TIERS: Record<TierId, Tier> = {
   },
 };
 
+/** Who waits at the club once the world champion's series is won: one partido, as many times as
+ * the player wants. He is the only one with the whole bot. */
+export const ROCA: Rival = {
+  id: "roca",
+  name: "Roca",
+  character: "roca_campeon",
+  place: { es: "El club", en: "The club" },
+  bot: "deep-32-long",
+};
+export const FINAL_TARGET = 30;
+
 export const championOf = (tier: Tier): Rival => tier.rivals[tier.rivals.length - 1];
 
 /** The partidos that win a match or a series: more than half. A tenth partido tied at five each

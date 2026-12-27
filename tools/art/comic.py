@@ -23,7 +23,7 @@ LAYOUT = ROOT / "frontend/src/lib/story/comics/layout.json"
 COMICS = sorted(
     p.stem
     for p in (ROOT / "tools/art/comics").glob("*.py")
-    if p.stem not in ("kit", "people", "__init__")
+    if p.stem not in ("kit", "people", "faces", "__init__")
 )
 
 

@@ -11,7 +11,20 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from PIL import Image
-from victories.kit import C, box, brush, curve, disc, ellipse, flat, n, outlined, poly, put, stroke
+from victories.kit import (
+    C,
+    box,
+    brush,
+    curve,
+    disc,
+    ellipse,
+    flat,
+    n,
+    outlined,
+    poly,
+    put,
+    stroke,
+)
 
 INK = "#17100f"
 PAGE = (900, 1600)
@@ -82,12 +95,12 @@ def dots(name: str, x: float, y: float, w: float, h: float, colour: str, step: f
 
 def rays(x: float, y: float, colours: tuple[str, str], count: int = 14, turn: float = 0) -> str:
     """The background of something loud: rays from a point."""
-    out = [rect(-200, -200, 1400, 1400, colours[0])]
+    out = [rect(-20, -20, 900, 1640, colours[0])]
     for i in range(count):
         a = 2 * math.pi * i / count + math.radians(turn)
         b = a + math.pi / count
         out.append(
-            flat(poly([(x, y), (x + 1600 * math.cos(a), y + 1600 * math.sin(a)), (x + 1600 * math.cos(b), y + 1600 * math.sin(b))]), colours[1])
+            flat(poly([(x, y), (x + 2400 * math.cos(a), y + 2400 * math.sin(a)), (x + 2400 * math.cos(b), y + 2400 * math.sin(b))]), colours[1])
         )  # fmt: skip
     return "".join(out)
 
