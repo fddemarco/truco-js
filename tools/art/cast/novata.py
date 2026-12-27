@@ -81,16 +81,15 @@ HOODIE = {
 }  # fmt: skip
 
 
-def dressed(outfit: str, cap: str = "") -> str:
-    """Her head over the clothes."""
+def dressed(outfit: str, cap: str = "", hair: str = "") -> str:
+    """Her head over the clothes. `hair` is a fringe with what it wears, instead of the usual one."""
     return w.body(
         w.PUFFY_BOX, w.oval(256, 254, 130, 130.5),
         w.piece("hair-back", BACK, HAIR_DARK, INK, 7.5),
         outfit,
         pigtails(),
         w.head(*HEAD, LOOK.skin, LOOK.shade, INK, 8),
-        hair_front(),
-        cap or w.woollen_hat(WOOL),
+        hair or hair_front() + "\n" + (cap or w.woollen_hat(WOOL)),
         ties(),
     )  # fmt: skip
 

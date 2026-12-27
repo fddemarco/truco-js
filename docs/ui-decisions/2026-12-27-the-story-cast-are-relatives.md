@@ -9,4 +9,6 @@ Story mode needs eleven rivals for its first three tiers, a second main characte
 - **Roca, champion** (`roca_campeon`), must not be recognised before the end. He keeps only the eyes: no beret, no moustache, no mate, thin brows instead of the bushy ones, long white hair with a parting, a black suit and a gold pin of two crossed matches.
 - **They rest with the cast's soft half-smile**, Barracuda and Escribana too: the longer one is only for Tiburón and Calculadora.
 
-The names are working names. The ids are the folders in `assets/avatars/`; an outfit is `<pupil>_<tier>`.
+- **The good looks that lost their place are kept as skins** (`tools/art/cast/skins.py`), finished like the rest, with their señas: nothing in the app or the story gives them yet. Three more cardigans for Cabulera, a provincial jacket, a celeste and white shirt and a champion's suit for both pupils, Novata's headband, Baqueano without his hat and Chispita with a cap. A look that was turned down for how it was drawn is not kept.
+
+The names are working names. The ids are the folders in `assets/avatars/`; an outfit is `<pupil>_<tier>` and a skin `<avatar>_<look>`.

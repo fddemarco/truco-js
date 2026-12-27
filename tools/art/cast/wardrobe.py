@@ -230,6 +230,114 @@ def puffy_jersey(
     ])  # fmt: skip
 
 
+def puffy_jacket(
+    torso: tuple[str, str, str],
+    arms: tuple[str, str, str],
+    shirt: tuple[str, str],
+    skin: tuple[str, str],
+    ink: str,
+    *patches: str,
+    up: float = 13,
+) -> str:
+    """Maniaca's jacket with the sleeves in another colour, over a T-shirt."""
+
+    def dyed(tones: tuple[str, str, str]) -> dict[str, str]:
+        return {
+            "jacket": tones[0],
+            "jacket-dark": tones[1],
+            "jacket-light": tones[2],
+            "skin": shirt[0],
+            "skin-shade": shirt[1],
+            "skin-light": shirt[0],
+        }
+
+    left = "M-100 400H138L150 470L166 510L152 566L176 616L190 640L170 700H-100Z"
+    right = "M614 400H374L362 470L346 510L360 566L336 616L322 640L342 700H614Z"
+    return "\n".join([
+        f'<g transform="translate(0 {-up})">',
+        clothes("maniaca", UNDER_MANIACA, dyed(torso), name="jacket"),
+        clothes("maniaca", left + right, dyed(arms), name="sleeves"),
+        "</g>",
+        neck_line(ink, end=446),
+        *patches,
+        puffy_hands(*skin),
+    ])  # fmt: skip
+
+
+def puffy_suit(
+    cloth: tuple[str, str, str],
+    lapel: str,
+    shirt: tuple[str, str],
+    tie: tuple[str, str],
+    skin: tuple[str, str],
+    ink: str,
+    *pins: str,
+) -> str:
+    """A buttoned suit with a bow tie: Maniaca's sleeves, and a front drawn over her jacket."""
+    base, dark, light = cloth
+    dyed = {"jacket": base, "jacket-dark": dark, "jacket-light": light}
+    front = [
+        (204, 404, C),
+        (150, 424),
+        (140, 436, C),
+        (164, 500),
+        (150, 560),
+        (184, 620),
+        (168, 668, C),
+        (256, 682),
+        (344, 668, C),
+        (328, 620),
+        (362, 560),
+        (348, 500),
+        (372, 436, C),
+        (362, 424),
+        (308, 404, C),
+    ]
+    side = [
+        (202, 402, C),
+        (170, 420, C),
+        (158, 462, C),
+        (184, 470, C),
+        (168, 486, C),
+        (250, 612, C),
+        (250, 560, C),
+        (222, 470, C),
+    ]
+    bow = [
+        (256, 428, C),
+        (222, 408),
+        (206, 412),
+        (202, 430),
+        (208, 448),
+        (224, 450),
+        (256, 436, C),
+        (288, 450),
+        (304, 448),
+        (310, 430),
+        (306, 412),
+        (290, 408),
+    ]
+    return "\n".join([
+        clothes("maniaca", "M-100 414H614V700H-100Z", dyed, without=("skin", "skin-shade", "skin-light", "gold"), name="suit"),
+        piece(
+            "front", front, base, ink, 7,
+            flat([(330, 420), (322, 540), (340, 700), (400, 700), (400, 420)], dark),
+            flat([(150, 650), (200, 612), (256, 616), (312, 612), (370, 650), (370, 700), (150, 700)], dark),
+        ),
+        piece("shirt", [(206, 400, C), (222, 470), (256, 600, C), (290, 470), (306, 400, C)], shirt[0], ink, 6, flat([(200, 400), (214, 452), (256, 462), (298, 452), (312, 400)], shirt[1])),
+        *[piece(f"lapel-{i}", points, lapel, ink, 6.5) for i, points in enumerate(both(side))],
+        neck_line(ink, end=432),
+        piece("collar", [(222, 392, C), (208, 404, C), (226, 436, C), (252, 420, C)], shirt[0], ink, 5.5),
+        piece("collar-right", mirror([(222, 392, C), (208, 404, C), (226, 436, C), (252, 420, C)], AXIS), shirt[0], ink, 5.5),
+        piece("bow", bow, tie[0], ink, 6, flat([(200, 440), (230, 436), (256, 430), (282, 436), (312, 440), (312, 460), (200, 460)], tie[1])),
+        piece("knot", oval(256, 431, 10, 11), tie[0], ink, 5),
+        line([(256, 612), (257, 640), (256, 682)], ink, [3, 5, 4]),
+        flat(oval(268, 640, 5, 5), ink),
+        *pins,
+        puffy_hands(*skin),
+    ])  # fmt: skip
+
+
 # Novato's woollen hat, down to the ink of its brim.
 WOOLLEN_HAT = "M-100 -30H614V246H388L381 218L372 202L347 185L307 170L256 165L205 170L165 185L140 202L131 218L124 246H-100Z"  # fmt: skip
 
@@ -362,6 +470,19 @@ def puffy_scarf(colours: tuple[str, str], shades: tuple[str, str], ink: str) -> 
 
 
 # --- Badges ------------------------------------------------------------------------------------
+
+
+def sun_badge(name: str, x: float, y: float, r: float, ink: str) -> str:
+    """A golden sun with rays."""
+    rays = "".join(
+        f"M{n(x + r * 0.55 * math.cos(a - 0.2))} {n(y + r * 0.55 * math.sin(a - 0.2))}L{n(x + r * math.cos(a))} {n(y + r * math.sin(a))}"
+        f"L{n(x + r * 0.55 * math.cos(a + 0.2))} {n(y + r * 0.55 * math.sin(a + 0.2))}Z"
+        for a in (math.tau * i / 10 for i in range(10))
+    )
+    return (
+        f'<g id="{name}"><path fill="#f3b93a" stroke="{ink}" stroke-width="{n(r * 0.16)}" stroke-linejoin="round" d="{rays}"/>'
+        f'<circle cx="{n(x)}" cy="{n(y)}" r="{n(r * 0.58)}" fill="#ffd968" stroke="{ink}" stroke-width="{n(r * 0.16)}"/></g>'
+    )
 
 
 def crossed_matches(name: str, x: float, y: float, size: float, ink: str) -> str:

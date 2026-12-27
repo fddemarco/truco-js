@@ -37,9 +37,6 @@ def night_sky() -> str:
     return "\n".join(['<g id="night-sky">', moon, *(star(*s) for s in stars), "</g>"])
 
 
-# What goes over the clothes, clear of the cards.
-OVER = {"cabulera": night_sky()}
-
 # These two have their cards in the colour of their clothes: they keep the red ones.
 CARDS = {
     "cazadora": (w.FULL_HANDS, w.HANDS),
@@ -48,6 +45,8 @@ CARDS = {
         ("silhouette", "skin", "skin-shade", "red", "red-dark", "red-light", "card-edge"),
     ),
 }  # fmt: skip
+
+NIGHT_SKY = night_sky()
 
 OUTFITS: list[tuple[Avatar, Dye]] = [
     (fanfarron.AVATAR, {"hat": IVORY, "hat-shine": "#ffffff", "hat-band": GOLD[1], "jacket": BLACK, "vest": GOLD[0], "vest-light": GOLD[2]}),
@@ -60,7 +59,8 @@ OUTFITS: list[tuple[Avatar, Dye]] = [
 ]  # fmt: skip
 
 
-def dyed(avatar: Avatar, dye: Dye) -> Avatar:
+def dyed(avatar: Avatar, skin: str, dye: Dye, over: str = "") -> Avatar:
+    """The avatar in other colours, as `<id>_<skin>`. `over` goes on the clothes, clear of the cards."""
     colours: dict[str, str] = {}
     for part, tones in dye.items():
         if isinstance(tones, str):
@@ -72,14 +72,17 @@ def dyed(avatar: Avatar, dye: Dye) -> Avatar:
         cut, parts = CARDS[avatar.id]
         cards = w.clothes(avatar.id, cut, name="cards", only=parts)
         body = body.replace("</svg>", f"{cards}\n</svg>")
-    if avatar.id in OVER:
-        body = body.replace("</svg>", f"{OVER[avatar.id]}\n</svg>")
+    if over:
+        body = body.replace("</svg>", f"{over}\n</svg>")
     return replace(
         avatar,
-        id=f"{avatar.id}_mundial",
-        name=f"{avatar.name} (mundial)",
+        id=f"{avatar.id}_{skin}",
+        name=f"{avatar.name} ({skin})",
         body=body,
     )
 
 
-AVATARS = [dyed(avatar, dye) for avatar, dye in OUTFITS]
+AVATARS = [
+    dyed(avatar, "mundial", dye, NIGHT_SKY if avatar.id == "cabulera" else "")
+    for avatar, dye in OUTFITS
+]
