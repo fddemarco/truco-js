@@ -22,8 +22,8 @@ from comics.kit import (
     stroke,
     table,
 )
-from comics.opening import champion, room, street
 from comics.people import other, person
+from comics.places import champion, room, street
 
 # An old photo's colours, for what happened long ago.
 OLD, OLD_DARK = "#cdb287", "#b89a6c"

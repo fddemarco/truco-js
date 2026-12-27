@@ -50,17 +50,17 @@
     white-space: pre;
   }
   .speech {
-    border: 0.75cqw solid #17100f;
-    border-radius: 6cqw;
-    padding: 2.2cqw 3.6cqw;
+    border: 0.6cqw solid #17100f;
+    border-radius: 4.4cqw;
+    padding: 1.3cqw 2.5cqw;
     background: #fffdf6;
-    font-size: 5cqw;
+    font-size: 3.9cqw;
   }
   .caption {
-    border: 0.75cqw solid #17100f;
-    padding: 1.4cqw 2.6cqw;
+    border: 0.6cqw solid #17100f;
+    padding: 0.8cqw 1.8cqw;
     background: #ffe08a;
-    font-size: 4.3cqw;
+    font-size: 3.6cqw;
   }
   .shout {
     padding: 8cqw 6.5cqw;
@@ -87,11 +87,11 @@
   /* Over the balloon's own line, so that the two are one shape. */
   .tail {
     position: absolute;
-    width: 5.6cqw;
-    height: 6.2cqw;
+    width: 3.8cqw;
+    height: 4.4cqw;
     fill: #fffdf6;
     stroke: #17100f;
-    stroke-width: 5.4;
+    stroke-width: 6.4;
     stroke-linejoin: round;
   }
   .bottom {

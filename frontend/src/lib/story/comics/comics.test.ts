@@ -49,11 +49,11 @@ describe("the comics", () => {
     const onDone = vi.fn();
     render(Comic, { comic: "opening", hero: "novato", onDone });
     const drawings = pagesOf("opening", "novato").flat().length;
-    expect(screen.getByText(/en el club del barrio/)).toBeTruthy();
-    expect(screen.queryByText("¡TRUCO!")).toBeNull();
+    expect(screen.getByText(/Recién llegás al barrio/)).toBeTruthy();
+    expect(screen.queryByText("¡Ja, ja, ja!")).toBeNull();
     for (let i = 1; i < drawings; i++)
       await fireEvent.click(screen.getByRole("button", { name: "Seguir" }));
-    expect(screen.getByText(/Yo te enseño/)).toBeTruthy();
+    expect(screen.getByText(/Ja, ja, ja/)).toBeTruthy();
     expect(onDone).not.toHaveBeenCalled();
     await fireEvent.click(screen.getByRole("button", { name: "A jugar" }));
     expect(onDone).toHaveBeenCalledOnce();

@@ -15,8 +15,8 @@ from comics.kit import (
     stroke,
     table,
 )
-from comics.opening import cup, flags, the_four
 from comics.people import person
+from comics.places import cup, flags, the_four
 
 
 def truco(hero: str) -> str:

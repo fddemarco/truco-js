@@ -148,53 +148,97 @@
   "opening": [
     [
       {
-        "id": "street",
-        "box": [20, 20, 860, 620],
+        "id": "arrives",
+        "box": [20, 20, 860, 768],
         "hero": true
       },
       {
-        "id": "roca",
-        "box": [20, 652, 440, 470],
+        "id": "moves_in",
+        "box": [20, 790, 572, 790],
+        "hero": true
+      },
+      {
+        "id": "window",
+        "box": [580, 780, 300, 800],
+        "hero": false
+      }
+    ],
+    [
+      {
+        "id": "inside",
+        "box": [20, 20, 860, 800],
         "hero": false
       },
       {
-        "id": "cards",
-        "box": [440, 634, 440, 488],
-        "hero": false
+        "id": "warned",
+        "box": [20, 812, 440, 768],
+        "hero": true
       },
       {
-        "id": "truco",
-        "box": [20, 1134, 860, 446],
+        "id": "deals",
+        "box": [440, 832, 440, 748],
         "hero": true
       }
     ],
     [
       {
-        "id": "doubts",
-        "box": [20, 20, 440, 470],
+        "id": "accepts",
+        "box": [20, 20, 860, 590],
+        "hero": true
+      },
+      {
+        "id": "loses",
+        "box": [20, 604, 860, 428],
+        "hero": true
+      },
+      {
+        "id": "gets_up",
+        "box": [20, 1044, 860, 536],
+        "hero": true
+      }
+    ],
+    [
+      {
+        "id": "cards",
+        "box": [20, 20, 510, 560],
+        "hero": false
+      },
+      {
+        "id": "lip",
+        "box": [512, 20, 368, 560],
+        "hero": true
+      },
+      {
+        "id": "truco",
+        "box": [20, 592, 860, 988],
+        "hero": true
+      }
+    ],
+    [
+      {
+        "id": "looks",
+        "box": [20, 20, 860, 250],
+        "hero": false
+      },
+      {
+        "id": "folds",
+        "box": [20, 282, 508, 470],
         "hero": false
       },
       {
         "id": "four",
-        "box": [440, 20, 440, 470],
+        "box": [540, 262, 340, 490],
+        "hero": false
+      },
+      {
+        "id": "trembles",
+        "box": [20, 764, 860, 178],
         "hero": false
       },
       {
         "id": "laughs",
-        "box": [20, 502, 860, 520],
+        "box": [20, 954, 860, 626],
         "hero": false
-      },
-      {
-        "id": "photo",
-        "box": [20, 1034, 860, 546],
-        "hero": true
-      }
-    ],
-    [
-      {
-        "id": "teacher",
-        "box": [20, 20, 860, 1560],
-        "hero": true
       }
     ]
   ],

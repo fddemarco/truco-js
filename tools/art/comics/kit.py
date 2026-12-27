@@ -210,3 +210,69 @@ __all__ = [
     "C", "DIGITS", "Draw", "INK", "PAGE", "Panel", "boom", "box", "brush", "card", "curve", "disc", "dots", "ellipse",
     "flat", "glow", "lamp", "n", "outlined", "photo", "poly", "put", "rays", "rect", "score", "speed", "stroke", "table",
 ]  # fmt: skip
+
+
+# --- Light, weather and lettering ---------------------------------------------------------------
+
+
+def grade(colour: str, strong: float = 1) -> str:
+    """The light of a scene, over everything in it: what is white takes this colour."""
+    return f'<rect x="-20" y="-20" width="940" height="1640" fill="{colour}" opacity="{strong}" style="mix-blend-mode:multiply"/>'
+
+
+def shine(name: str, x: float, y: float, r: float, colour: str, strong: float = 0.7) -> str:
+    """Light over what is already drawn."""
+    return f'<g style="mix-blend-mode:screen">{glow(name, x, y, r, colour, strong)}</g>'
+
+
+def dim(name: str, x: float, y: float, r: float, colour: str = "#1a0d16", strong: float = 0.75) -> str:  # fmt: skip
+    """Shadow all around a point: what matters is in the middle of the light."""
+    return (
+        f'<radialGradient id="{name}" gradientUnits="userSpaceOnUse" cx="{n(x)}" cy="{n(y)}" r="{n(r)}">'
+        f'<stop offset="0.45" stop-color="{colour}" stop-opacity="0"/><stop offset="1" stop-color="{colour}" stop-opacity="{strong}"/></radialGradient>'
+        f'<rect x="-20" y="-20" width="940" height="1640" fill="url(#{name})"/>'
+    )
+
+
+def rain(w: float, h: float, count: int = 70, seed: int = 2, colour: str = "#bcd3f2") -> str:
+    draw = random.Random(seed)  # noqa: S311
+    thin, thick = [], []
+    for i in range(count):
+        x, y, long = draw.uniform(-20, w + 60), draw.uniform(-40, h), draw.uniform(26, 74)
+        (thick if i % 4 == 0 else thin).append(f"M{n(x)} {n(y)}l{n(-long * 0.22)} {n(long)}")
+    return f'<g opacity="0.7">{stroke("".join(thin), 2.4, colour)}{stroke("".join(thick), 4.4, colour)}</g>'
+
+
+LETTERS = {
+    "T": (62, "M4 6H58M31 6V74"), "R": (58, "M8 74V6H30C56 6 56 40 30 40H8M30 40L54 74"),
+    "U": (60, "M6 6V48C6 82 54 82 54 48V6"), "C": (58, "M54 18C44 0 6 0 6 40C6 80 44 80 54 62"),
+    "O": (66, "M33 5C70 5 70 75 33 75C-4 75 -4 5 33 5Z"), "Q": (68, "M33 5C70 5 70 75 33 75C-4 75 -4 5 33 5ZM42 56L64 80"),
+    "I": (18, "M9 6V74"), "E": (50, "M46 6H8V74H46M8 40H40"), "¡": (18, "M9 6V8M9 32V74"), "!": (18, "M9 6V48M9 72V74"),
+}  # fmt: skip
+
+
+def shout(word: str, x: float, y: float, size: float, fill: str = "#fff4e2", deep: str = "#c8322b", turn: float = -6, arc: float = 0) -> str:  # fmt: skip
+    """A canto, lettered by hand, its middle at x, y. Cantos are the same in every language."""
+    gap = 30
+    wide = sum(LETTERS[c][0] + gap for c in word) - gap
+    at, spots = -wide / 2, []
+    for i, c in enumerate(word):
+        t = (at + LETTERS[c][0] / 2) / (wide / 2)
+        lift = arc * t * t + (5 if i % 2 else -5)
+        spots.append((c, at, lift, t * arc * 0.35 + (2 if i % 2 else -2)))
+        at += LETTERS[c][0] + gap
+
+    def layer(width: float, colour: str, dx: float = 0, dy: float = 0) -> str:
+        return "".join(
+            f'<g transform="translate({n(a + dx)} {n(b - 40 + dy)}) rotate({n(r)} 30 40)">{stroke(LETTERS[c][1], width, colour)}</g>'
+            for c, a, b, r in spots
+        )
+
+    return put(
+        x, y,
+        layer(47, INK, 7, 9), layer(47, INK), layer(33, deep, 6, 8), layer(33, deep), layer(21, fill),
+        turn=turn, size=size,
+    )  # fmt: skip
+
+
+__all__ += ["dim", "grade", "rain", "shine", "shout"]

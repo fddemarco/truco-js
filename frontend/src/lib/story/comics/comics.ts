@@ -23,13 +23,11 @@ export interface Words {
 
 const WORDS = {
   opening: {
-    street: [{ text: "street", as: "caption", x: 616, y: 584 }],
-    roca: [{ text: "sit", as: "speech", x: 226, y: 726, tail: { side: "bottom", at: 46 } }],
-    truco: [{ text: "truco", as: "shout", x: 272, y: 1356 }],
-    doubts: [{ text: "no", as: "speech", x: 250, y: 446, tail: { side: "top", at: 58 } }],
-    laughs: [{ text: "laugh", as: "speech", x: 690, y: 664, tail: { side: "left", at: 62 } }],
-    photo: [{ text: "years", as: "speech", x: 300, y: 1512, tail: { side: "top", at: 24 } }],
-    teacher: [{ text: "teach", as: "speech", x: 400, y: 756, tail: { side: "bottom", at: 32 } }],
+    arrives: [{ text: "arrives", as: "caption", x: 634, y: 92 }],
+    warned: [{ text: "warned", as: "speech", x: 116, y: 1050, tail: { side: "bottom", at: 34 } }],
+    gets_up: [{ text: "always", as: "speech", x: 728, y: 1088, tail: { side: "left", at: 66 } }],
+    folds: [{ text: "no", as: "speech", x: 420, y: 330, tail: { side: "bottom", at: 24 } }],
+    laughs: [{ text: "laugh", as: "speech", x: 744, y: 1012, tail: { side: "left", at: 66 } }],
   },
   provincial: {
     road: [{ text: "road", as: "caption", x: 250, y: 74 }],
@@ -102,7 +100,20 @@ export function pagesOf(comic: ComicId, hero: Hero): Panel[][] {
 
 /** The drawings that say something with no words, for who can't see them. */
 export const SILENT: Record<ComicId, string[]> = {
-  opening: ["cards", "four", "photo"],
+  opening: [
+    "moves_in",
+    "window",
+    "inside",
+    "deals",
+    "accepts",
+    "loses",
+    "cards",
+    "lip",
+    "truco",
+    "looks",
+    "four",
+    "trembles",
+  ],
   provincial: [],
   nacional: [],
   mundial: ["plate"],
