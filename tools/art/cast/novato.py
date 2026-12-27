@@ -1,6 +1,8 @@
 """Novato: round white eyes, with small brows a little up in the middle."""
 
 # ruff: noqa: E501
+from cast import outfits
+from cast import wardrobe as w
 from cast.kit import Avatar, Look, Pupil, brow, face, fill, hatched_blush, mirror, round_eye, wink
 
 LOOK = Look(
@@ -55,7 +57,7 @@ NO_CHIN = {
     for sena, parts in FACE["senas"].items()
     if sena in ("03", "04", "05", "06", "07")
 }
-AVATAR = Avatar(
+PLAIN = Avatar(
     "novato",
     "Novato",
     (-14, -26, 540),
@@ -63,3 +65,21 @@ AVATAR = Avatar(
     senas={**FACE["senas"], **NO_CHIN},
     over={"brow-left", "brow-right"},
 )
+
+
+def dressed(outfit: str) -> str:
+    """His head and his hat over other clothes."""
+    return w.body(
+        w.PUFFY_BOX,
+        w.oval(256, 254, 130, 130.5),
+        outfit,
+        w.clothes(
+            "novato", "M-100 -25H614V300H-100Z" + w.oval(256.5, 254, 135, 133.5), name="head"
+        ),
+        f'<path fill="none" stroke="{LOOK.ink}" stroke-width="10" d="M123.5 262A133 132 0 0 0 389.5 262"/>',
+    )
+
+
+# In the story he wins the clothes of each tier.
+HOODIE = {"skin": LOOK.skin, "skin-shade": LOOK.shade}
+AVATARS = [PLAIN, *outfits.wear(PLAIN, dressed, HOODIE, LOOK)]
