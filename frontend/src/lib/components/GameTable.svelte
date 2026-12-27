@@ -173,7 +173,7 @@
   let focus = $state(0);
   let focusedFor = -1;
   $effect(() => {
-    // A new viewer (hot-seat) looks at their partner across first, whose señas are for them, so
+    // A new viewer (a mate) looks at their partner across first, whose señas are for them, so
     // nobody has to turn to see them; with none across, straight ahead.
     if (viewer !== focusedFor) {
       focusedFor = viewer;

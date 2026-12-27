@@ -18,7 +18,7 @@
   import { Assistant, httpSeatState } from "$lib/tutorial/assisted.svelte";
 
   // The table: networking, beats and the deal live in the session; TableShell lays out what
-  // every table game shares (lobby, seat switcher, hot-seat curtain) and this page draws
+  // every table game shares (the lobby, giving up, who is away) and this page draws
   // truco's table inside it.
   let { gameId, onRoom }: { gameId: string; onRoom?: (next: TableView) => void } = $props();
 

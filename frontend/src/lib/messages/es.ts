@@ -65,8 +65,7 @@ export const es = {
   "shop.share.copied": "Enlace copiado.",
   "shop.share.failed": "No se pudo compartir. Probá de nuevo.",
   "achievements.title": "Logros",
-  "achievements.intro":
-    "Cuentan los partidos terminados, sin la ayuda del campeón y con un solo jugador en este dispositivo.",
+  "achievements.intro": "Cuentan los partidos terminados, sin la ayuda del campeón.",
   "achievements.homeHint": "Medallas de madera a diamante, y las hazañas.",
   "achievements.trayectoria": "Trayectoria",
   "achievements.trayectoriaHint": "Lo que se junta jugando.",
@@ -884,6 +883,7 @@ export const es = {
   "setup.person": "Jugador {n}",
   "setup.personHere": "Persona",
   "setup.sharesDevice": "En este dispositivo",
+  "setup.yourPlace": "Tu lugar",
   "setup.yoursHint": "Jugás por todo el equipo. Se cambia en Personalizar.",
   "setup.wholeTeam": "Jugar por todo el equipo",
   "setup.wholeTeamHint": "Ves las cartas de tus compañeros y jugás por ellos.",

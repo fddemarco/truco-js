@@ -25,7 +25,8 @@
 
   // Partida local, of any game: one screen, ready to start. This player against the champion
   // (or what they played last), with every bot's character drawn at random. A tap on a place
-  // changes it: its character, its bot, or a person who shares this device.
+  // changes it: its character, its bot or, in a game that
+  // `sharesDevice`, a person who plays on this one too.
   let { game }: { game: SetupGame<O> } = $props();
 
   // svelte-ignore state_referenced_locally
@@ -102,7 +103,7 @@
       ? CHARACTER_NAMES[s.character]
       : s.name.trim() || (i ? t("setup.person", { n: i + 1 }) : CHARACTER_NAMES[s.character]);
   function hintOf(s: Seat): string {
-    if (s.kind === "human") return t("setup.sharesDevice");
+    if (s.kind === "human") return t(game.sharesDevice ? "setup.sharesDevice" : "setup.yourPlace");
     const card = menu.card(botOf(s));
     return [card?.name, places === 2 && card?.elo].filter(Boolean).join(" · ");
   }

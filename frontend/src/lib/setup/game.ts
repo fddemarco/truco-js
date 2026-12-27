@@ -102,7 +102,7 @@ export interface SetupGame<O extends RoomOptions = RoomOptions> {
   party: { intro(options: O): string; note?(): string } | null;
 
   bots(options: O): BotMenu;
-  /** Several people can play on one device. */
+  /** Several people can play on one device, passing it between turns. */
   sharesDevice: boolean;
   /** On this device: this player plays for their partners too. */
   wholeTeam?(options: O): boolean;
