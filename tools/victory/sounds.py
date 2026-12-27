@@ -12,7 +12,8 @@
 (docs/art-prompts.md, Part 7). In the folder there is, for each avatar, one take with all its words
 in the order of `frontend/src/lib/victory/scenes/<character>.json` and a pause between them
 (`<character>.wav`), or a file for each word (`<character>-<word>.wav`), which wins. Any format that
-ffmpeg reads will do. They are cut, set as loud as each other, and nothing else.
+ffmpeg reads will do. They are cut and set as loud as each other, a pause inside one that is too
+long for its scene is shortened, and nothing else.
 """
 
 import argparse
@@ -91,6 +92,24 @@ def trimmed(x: np.ndarray, start: int, end: int) -> np.ndarray:
     return x * min(0.2 / loud, 0.92 / np.abs(x).max())
 
 
+def fitted(x: np.ndarray, room: float) -> np.ndarray:
+    """One that is too long for its scene, with the silences inside it (between a laugh and its
+    word) as short as it takes, but never under 0.15 s. The voice isn't touched."""
+    over = len(x) - int(room * RATE)
+    parts = spoken(x, sys.maxsize)
+    for before, after in reversed(list(pairwise(parts))):
+        cut = min(over, after[0] - before[1] - 3 * RATE // 20)
+        if cut <= 0:
+            continue
+        middle, edge = (before[1] + after[0]) // 2, RATE // 100
+        a, b = x[: middle - cut // 2 + edge], x[middle - cut // 2 + cut :]
+        blend = np.linspace(0, 1, edge)
+        joint = a[-edge:] * (1 - blend) + b[:edge] * blend
+        x = np.concatenate([a[:-edge], joint, b[edge:]])
+        over -= cut
+    return x
+
+
 def voices(character: str, folder: Path) -> dict[str, np.ndarray]:
     """The words found for an avatar, by their ids."""
     words = json.loads((VICTORY / "scenes" / f"{character}.json").read_text())["words"]
@@ -126,6 +145,7 @@ def main() -> None:
             print(character)
             continue
         for word, x in voices(character, args.folder).items():
+            x = fitted(x, room)  # noqa: PLW2901
             save(x, OUT / f"{character}-{word}.ogg", 6)
             long = len(x) / RATE
             print(f"{character}-{word}: {long:.2f} s", "(too long for its scene)" * (long > room))

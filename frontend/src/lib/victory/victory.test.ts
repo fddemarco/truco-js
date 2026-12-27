@@ -96,6 +96,19 @@ describe.each(SCENES)("$character", (scene) => {
   }); // prettier-ignore
 });
 
+it("Novato's stage is dark around the light, from the first instant", () => {
+  const novato = SCENES.find((s) => s.character === "novato")!;
+  const [, far] = /data-part="spot"[^]*?M-(\d+) /.exec(readFileSync("static/victory/novato.svg", "utf8")) ?? []; // prettier-ignore
+  for (const view of [viewOf(1920, 1080), viewOf(412, 915)])
+    for (let t = 0; t < 1; t += 1 / 60) {
+      const { x = 0, y = 0, scale } = poseOf(novato, t, view).spot;
+      const reach = +far * (scale as number);
+      expect(reach - Math.abs(x)).toBeGreaterThan(view.wide / 2);
+      expect(y - reach).toBeLessThan(view.top);
+      expect(y + reach).toBeGreaterThan(900);
+    }
+});
+
 describe("the word of a game", () => {
   const roca = SCENES.find((s) => s.character === "roca")!;
   const said = (voices?: string[]) => [...new Set([0, 1, 2, 3].map((luck) => wordFor(roca, luck, voices)?.id))]; // prettier-ignore

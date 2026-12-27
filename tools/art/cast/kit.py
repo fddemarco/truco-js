@@ -470,23 +470,20 @@ def wrinkles(look: Look, to: tuple[float, float], size: float, spread: float = 1
 
 
 def rest_mouth(
-    look: Look, x: float, y: float, half: float, weight: float, bend: float = 1.5
+    look: Look, x: float, y: float, half: float, weight: float, smug: bool = False
 ) -> str:
-    """A closed, neutral mouth: an almost straight line. `bend` is how far its middle dips."""
-    line_ = [
-        (x - half, y - bend / 2),
-        (x - half / 2, y + bend * 0.3),
-        (x, y + bend / 2),
-        (x + half / 2, y + bend * 0.3),
-        (x + half, y - bend / 2),
-    ]
-    ends = [
-        ellipse(px, y - bend / 2, weight * 0.42, weight * 0.42, look.ink)
-        for px in (x - half, x + half)
-    ]
-    return group(
-        "mouth", ink(look.ink, (line_, [weight * 0.8, weight, weight, weight, weight * 0.8])), *ends
-    )
+    """The closed mouth at rest: a line that goes up at the right end, a half-smile. (x, y) is the
+    middle of the mouth and `half` half the width of a flat one: the smile is wider. `smug` is
+    Tiburón's own line: longer, higher and steeper."""
+    k = half / 33
+    if smug:
+        points = [(-38.15, 10.8), (-24, 9.9), (-10, 6.6), (4.85, 1.8), (22, -4.8), (38.15, -12.3)]
+    else:
+        points = [(-35.1, 7.8), (-22.1, 8), (-9.2, 6.4), (4.5, 3.2), (20.2, -1.6), (35.1, -8)]
+        y += 5
+    line_ = [(x + a * k, y + b * k) for a, b in points]
+    ends = [ellipse(*end, weight * 0.5, weight * 0.5, look.ink) for end in (line_[0], line_[-1])]
+    return group("mouth", ink(look.ink, (line_, [weight] * 6)), *ends)
 
 
 def tight_mouth(look: Look, x: float, y: float, half: float, weight: float) -> str:
@@ -563,15 +560,16 @@ def face(
     bridge: tuple[float, float],
     back: dict[str, str],
     front: dict[str, str] | None = None,
-    bend: float = 1.5,
     spread: float = 1,
+    smug: bool = False,
 ) -> dict[str, dict[str, str]]:
     """The resting face and the parts that each seña changes: {"rest": ..., "senas": ...}.
 
     `eyes` has left, right, wide-left, wide-right, wink, narrow-left and narrow-right. `lift` is how
     high the brows go in 01 and `frown` how they move in 12 (towards the nose, down, turn).
     `mouth` is its middle, `size` how big Tiburón's mouths are on this face, and `bridge` where the
-    nose wrinkles. `back` goes behind the eyes and `front` over everything.
+    nose wrinkles. `back` goes behind the eyes and `front` over everything. `smug` is Tiburón's
+    half-smile.
     """
     left, right = brows
     dx, dy, turn = frown
@@ -582,7 +580,7 @@ def face(
         "brow-left": left,
         "brow-right": right,
         "wrinkles": "",
-        "mouth": rest_mouth(look, *mouth, half, weight, bend),
+        "mouth": rest_mouth(look, *mouth, half, weight, smug),
         **(front or {}),
     }
     senas = {

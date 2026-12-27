@@ -20,9 +20,15 @@
   },
   "times": {},
   "voices": {
+    "cabulera": ["lucky"],
+    "calculadora": ["as-always"],
+    "cazadora": ["exterminated"],
+    "fanfarron": ["why-always-me"],
     "maniaca": ["boom"],
     "novato": ["no-way"],
     "roca": ["patience"],
-    "tiburon": ["delicious"]
+    "sombra": ["boo"],
+    "tiburon": ["delicious"],
+    "voltio": ["gg"]
   }
 }

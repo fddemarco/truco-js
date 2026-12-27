@@ -2,19 +2,23 @@
   "words": [
     {
       "id": "lucky",
-      "says": "Lucky!"
+      "says": "Lucky!",
+      "recorded": true
     },
     {
       "id": "destiny",
-      "says": "Destiny."
+      "says": "Destiny.",
+      "recorded": true
     },
     {
       "id": "knock-on-wood",
-      "says": "Knock on wood!"
+      "says": "Knock on wood!",
+      "recorded": true
     },
     {
       "id": "it-was-written",
-      "says": "It was written."
+      "says": "It was written.",
+      "recorded": true
     }
   ]
 }

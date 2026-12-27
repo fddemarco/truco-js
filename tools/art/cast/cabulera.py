@@ -69,7 +69,6 @@ FACE = face(
             ink(LOOK.ink, ([(502.5, 498.5), (497, 502), (496.5, 510), (502, 515.5)], [4, 5, 5, 4])),
         ),
     },
-    bend=2,
 )  # fmt: skip
 
 AVATAR = Avatar("cabulera", "Cabulera", (172, 95, 680), **FACE)

@@ -58,12 +58,18 @@ describe("the popup", () => {
     ]);
   });
   it("doesn't choose what isn't recorded", async () => {
-    open("scenes");
-    await fireEvent.change(screen.getByLabelText("Avatar"), { target: { value: "9" } });
-    expect(screen.getByTestId("victory").dataset.scene).toBe("voltio");
-    const words = SCENES.find((s) => s.character === "voltio")!.words;
-    for (const { says } of words)
-      expect(screen.getByLabelText(says)).toHaveProperty("disabled", true);
+    const [word, other] = SCENES.find((s) => s.character === "voltio")!.words;
+    const { recorded } = word;
+    word.recorded = false; // as a new one is, until its take is here
+    try {
+      open("scenes");
+      await fireEvent.change(screen.getByLabelText("Avatar"), { target: { value: "9" } });
+      expect(screen.getByTestId("victory").dataset.scene).toBe("voltio");
+      expect(screen.getByLabelText(word.says)).toHaveProperty("disabled", true);
+      expect(screen.getByLabelText(other.says)).toHaveProperty("disabled", false);
+    } finally {
+      word.recorded = recorded;
+    }
   });
   it("plays the words of the table", async () => {
     open("words");

@@ -114,7 +114,7 @@ All ten avatars in use are vector drawings made by scripts, each over the painte
 - **The face** is `tools/art/cast/<id>.py`: its colours, the resting face, how it moves in each seña and the square of the table (`frame`). `tools/art/cast/kit.py` has what they share: the ink lines, the four kinds of eyes, the brows, Tiburón's mouths for the señas and the wrinkles of 12.
 - **Tiburón** is drawn whole by `tools/art/tiburon.py`, hair and clothes too, with the same kit.
 
-**The resting face is neutral** (only Tiburón keeps his faint half-smile): the mouth closed and straight, the brows relaxed, both eyes the same. What makes the character is the kind of eyes, the brows' shape, the hair and the clothes, never a gesture: a smile, a raised brow or a squint at rest looks like a seña. The portrait is the resting face too.
+**The resting face is calm, with a half-smile** (`rest_mouth` in the kit; Tiburón and Calculadora have a longer, steeper one, `smug`): the mouth closed and barely up at the image's right, the brows relaxed, both eyes the same. What makes the character is the kind of eyes, the brows' shape, the hair and the clothes, never a gesture: an open grin, a worried brow or a squint at rest looks like a seña. The portrait is the resting face too.
 
 To change one:
 
@@ -314,7 +314,7 @@ Each avatar says one of its words at the end of its victory scene (`.claude/rule
 1. **The first block is the voice:** the description for the voice design. Without it, choose the ready-made voice named beside the avatar.
 2. **The second block is the text,** one phrase per line. Everything in it is read out, but for the tags in angle brackets: `<laugh>`, `<chuckle>`, `<sigh>`, `<gasp>`, `<cough>`, `<short pause>` and `<long pause>`. Older models (3.1) write them in square brackets.
 3. **Download** as WAV and name it `<id>.wav`. A phrase that doesn't come out well can be generated alone, as `<id>-<word>.wav`, which wins (the ids of the words: `frontend/src/lib/victory/scenes/<id>.json`).
-4. **Import them** from one folder: `uv run tools/victory/sounds.py voices <folder>`. It cuts the take at its longest silences, sets the phrases as loud as each other, and changes nothing else. A phrase has to last less than 1.7 s, with its laugh. Then write the model and its licence in `frontend/static/audio/LICENSES.md`.
+4. **Import them** from one folder: `uv run tools/victory/sounds.py voices <folder>`. It cuts the take at its longest silences, sets the phrases as loud as each other, shortens the pause beside a laugh when the phrase is too long for its scene, and changes nothing else. A phrase has to last less than 1.7 s, with its laugh. Listen for a phrase said twice, or two avatars in one take: then cut it by hand, a file for each word. Then write the model and its licence in `frontend/static/audio/LICENSES.md`.
 
 ### Tiburón (`tiburon`, or the voice `Algieba`)
 

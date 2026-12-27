@@ -2,19 +2,23 @@
   "words": [
     {
       "id": "cough",
-      "says": "..."
+      "says": "...",
+      "recorded": true
     },
     {
       "id": "boo",
-      "says": "Boo."
+      "says": "Boo.",
+      "recorded": true
     },
     {
       "id": "hm",
-      "says": "Hm."
+      "says": "Hm.",
+      "recorded": true
     },
     {
       "id": "shh",
-      "says": "Shh."
+      "says": "Shh.",
+      "recorded": true
     }
   ]
 }
