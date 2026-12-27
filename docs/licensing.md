@@ -38,11 +38,14 @@ The server's Python packages aren't given to anyone, so they aren't in the app's
 - **Rules of a game:** anyone can use them, but not somebody's text. Read the sources, write the rules in our own words, and cite the sources in the reglamento ([why](adr/2026-12-27-trucos-rules-in-our-own-words.md)).
 - **An npm package:** nothing to write. If the build or `licenses.test.ts` refuses its licence, read it. Add it to `ALLOWED` in `licenses.mjs` only if it asks for no more than a notice, or, like the MPL, only covers its own files. Otherwise look for another package.
 - **Anything else:** a line in the file above that fits, in the same pull request.
+- **Something made with AI:** say with what. Its maker's terms have to let a paid app use it, and nobody may be told that a person made it.
+  The six first songs are Gemini's, says the owner. [Google's terms](https://policies.google.com/terms) (30 July 2026) claim no ownership and put no limit on selling an app with them. They don't promise that a song is unlike any other, nor that the law gives anyone a copyright over it, so others might copy it.
 - **Don't change a package under the MPL** (Pyodide, the purchases plugin) without publishing the changed files. The Spanish word list is under it too: `tools/words/` is its source, and has to stay public while the app has the word game.
 
 ## Open
 
 Checked on 2026-12-27. Delete each line once it is settled.
 
-- **Nine sounds and pieces of music, and the page's background, have no recorded origin:** `menu-1` to `menu-3`, `music-1`, `music-2`, `settings`, `card`, `shuffle` and `turn` in `frontend/static/audio/`, and `frontend/static/ui/pattern.webp`. Write where each came from in its notice, or replace it.
+- **The origin of three sounds and the page's background isn't certain:** `card`, `shuffle` and `turn` in `frontend/static/audio/`, and `frontend/static/ui/pattern.webp`. The owner says that Claude made them for the app (2026-12-27).
+  What the repository keeps doesn't show it: `import-art.mjs` cuts `card` out of "2 s of room noise around two snaps", which sounds like a recording, and the background comes from a painted `.jpg`. The originals were never committed.
 - **The model that reads faces has no clear licence.** Google's page for it doesn't say one. The browser gets it from Google, so we don't give out copies, but find out before the camera goes in the Android app. MediaPipe's notice also says that it sends usage metrics to Google and that players have to agree to that.
