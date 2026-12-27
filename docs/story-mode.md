@@ -34,9 +34,9 @@ Each league has its map: the barrio, the province of Buenos Aires, Argentina and
 | League | A trip to the next rival | The rest before the league |
 |---|---|---|
 | Barrial | 1 minute | 1 hour |
-| Provincial | 3 minutes | 4 hours |
-| Nacional | 10 minutes | 12 hours |
-| Mundial | 20 minutes | 24 hours |
+| Provincial | 5 minutes | 4 hours |
+| Nacional | 30 minutes | 12 hours |
+| Mundial | 1 hour | 24 hours |
 
 - The clock starts when the partido before ends, and runs with the app closed.
 - Arriving now costs a fósforo for each minute left. Fósforos are earned by playing any game, and never sold.

@@ -75,7 +75,7 @@ export const TIERS: Record<TierId, Tier> = {
     id: "provincial",
     target: 30,
     bestOf: 1,
-    trip: 3,
+    trip: 5,
     rest: 4 * 60,
     rivals: [
       {
@@ -113,7 +113,7 @@ export const TIERS: Record<TierId, Tier> = {
     id: "nacional",
     target: 30,
     bestOf: 3,
-    trip: 10,
+    trip: 30,
     rest: 12 * 60,
     rivals: [
       {
@@ -162,7 +162,7 @@ export const TIERS: Record<TierId, Tier> = {
     id: "mundial",
     target: 30,
     bestOf: 1,
-    trip: 20,
+    trip: 60,
     rest: 24 * 60,
     rivals: [
       {
