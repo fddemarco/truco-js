@@ -26,6 +26,8 @@ export interface Profile {
   muted: boolean;
   /** Ignitro's words burst over the table after a great play ($lib/cheers). On by default. */
   cheers: boolean;
+  /** The MVP's scene plays when a game ends ($lib/victory). On by default. */
+  victories: boolean;
   /** Key bindings: a preset, or "custom" with `customKeys`. */
   keys: KeyChoice;
   customKeys: Partial<Bindings>;
@@ -98,6 +100,7 @@ export const DEFAULT_PROFILE: Profile = {
   sfxVolume: 0.8,
   muted: false,
   cheers: true,
+  victories: true,
   keys: DEFAULT_PRESET,
   customKeys: {},
   keyHints: true,
@@ -133,6 +136,7 @@ export function parseProfile(raw: string | null): Profile {
     sfxVolume: clamp(data.sfxVolume, DEFAULT_PROFILE.sfxVolume),
     muted: typeof data.muted === "boolean" ? data.muted : DEFAULT_PROFILE.muted,
     cheers: data.cheers !== false,
+    victories: data.victories !== false,
     keys:
       data.keys === "custom" || (KEY_PRESETS as readonly unknown[]).includes(data.keys)
         ? (data.keys as KeyChoice)

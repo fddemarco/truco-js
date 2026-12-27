@@ -1,0 +1,20 @@
+{
+  "words": [
+    {
+      "id": "lucky",
+      "says": "Lucky!"
+    },
+    {
+      "id": "destiny",
+      "says": "Destiny."
+    },
+    {
+      "id": "knock-on-wood",
+      "says": "Knock on wood!"
+    },
+    {
+      "id": "it-was-written",
+      "says": "It was written."
+    }
+  ]
+}

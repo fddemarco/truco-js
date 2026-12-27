@@ -1,0 +1,20 @@
+{
+  "words": [
+    {
+      "id": "cough",
+      "says": "..."
+    },
+    {
+      "id": "boo",
+      "says": "Boo."
+    },
+    {
+      "id": "hm",
+      "says": "Hm."
+    },
+    {
+      "id": "shh",
+      "says": "Shh."
+    }
+  ]
+}

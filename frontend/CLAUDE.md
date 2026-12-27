@@ -32,6 +32,7 @@ src/
     game.ts              table helpers: action labels, prompt, 3-3 seating (across, seatsAcross, tableColumns: one against one sits face to face in the middle column), envido said aloud (envidoSaid: in the order said, replayed like the engine; bestSaid), seña keys, fanLayout, tally (fósforos), team names
     solo/                one-player games (ADR 0013): save.ts (soloSave: a game's state, records and options in localStorage `solo:<game>[:<name>]`, saved after every move, read back through the game's own `parse`, which returns null for anything it can't take)
     cheers/              the words that burst over the table after a great play: each game scores its moves in its own cheers.ts (`.claude/rules/cheers.md`)
+    victory/             the MVP's scene at the end of a game, one per avatar; each game says who it is in its own mvp.ts (`.claude/rules/victory.md`)
     settings/            the settings menu, one for the page and every table: `.claude/rules/settings.md`
     mascots/             Nocturna (the black cat, by night) and Pochoclo (the white dog, by day), beside every game's table on a computer and on the hub by night: see `.claude/rules/mascots.md`
     gameSession.svelte.ts  TrucoSession (extends the kit's TableSession): truco's act/sena, its beats from the steps (replay from `base`, at the profile's timing), señas live while beats play (`display`), the sweep on a deal, sounds, and the host's client-side bots (chained bots move without waiting for the refresh)
@@ -121,5 +122,5 @@ static/
 - `pnpm import-art [--partial] [--only hub]`: import card/avatar art from `../assets/` (prompts in `docs/art-prompts.md`)
 - `pnpm pyodide`: copy Pyodide from node_modules into `static/pyodide/` (gitignored) for offline games, and make the snapshot of the games already imported that they start from;
   `pnpm dev` and `pnpm build` run it, it keeps files already there and never fails a build (without it, games go through the server)
-- `pnpm vosk-model [--from x.zip]`: fetch the small Spanish Vosk model and repack it as `static/models/vosk-model-small-es-0.42.tar.gz` (gitignored) for `/lab/voz`;
+- `pnpm vosk-model [--from x.zip]`: fetch the small Spanish Vosk model and repack it as `static/models/vosk-model-small-es-0.42.tar.gz` (gitignored) for the voice cantos;
   Vercel's build runs it, and it never fails a build

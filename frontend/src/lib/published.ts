@@ -20,6 +20,8 @@ export interface Published {
   games: Record<string, InApp>;
   /** For each game, the times in ms that aren't the ones it comes with (its `times.ts`). */
   times: Record<string, Record<string, number>>;
+  /** For each avatar, the words that it can say as the MVP. One that isn't here says none. */
+  voices: Record<string, string[]>;
 }
 
 /** Only what is different from the published. A null time: back to the one the game comes with. */
@@ -27,12 +29,14 @@ export interface Draft {
   features: Record<string, Partial<Record<keyof Feature, boolean>>>;
   games: Record<string, InApp | "off">;
   times: Record<string, Record<string, number | null>>;
+  /** All of an avatar's, when any changed. */
+  voices: Record<string, string[]>;
 }
 
 const SWITCHES = ["site", "app", "deprecated"] as const;
 const STATES: readonly unknown[] = ["ready", "soon", "deprecated", "off"];
 
-export const emptyDraft = (): Draft => ({ features: {}, games: {}, times: {} });
+export const emptyDraft = (): Draft => ({ features: {}, games: {}, times: {}, voices: {} });
 export const isEmpty = (draft: Draft): boolean =>
   Object.values(draft).every((part) => !Object.keys(part).length);
 
@@ -41,6 +45,9 @@ const sorted = <T>(of: Record<string, T>): Record<string, T> =>
   Object.fromEntries(Object.entries(of).sort(([a], [b]) => (a < b ? -1 : 1)));
 const without = <T, U extends T>(of: Record<string, T>, keep: (value: T) => value is U) =>
   Object.fromEntries(Object.entries(of).filter((e): e is [string, U] => keep(e[1])));
+
+/** Words in one line, always in the same order. */
+const listed = (words: string[] = []): string => [...words].sort().join(", ") || "none";
 
 function feature(all: Partial<Record<keyof Feature, boolean>>): Feature {
   if (all.deprecated) return { site: false, app: false, deprecated: true };
@@ -65,7 +72,15 @@ export function withDraft(published: Published, draft: Draft): Published {
     const kept = without(all, (ms): ms is number => ms !== null);
     if (Object.keys(kept).length) times[game] = sorted(kept);
   }
-  return { features, games: sorted(games), times: sorted(times) };
+  const voices = Object.entries({ ...published.voices, ...draft.voices })
+    .filter(([, words]) => words.length)
+    .map(([avatar, words]) => [avatar, [...words].sort()]);
+  return {
+    features,
+    games: sorted(games),
+    times: sorted(times),
+    voices: sorted(Object.fromEntries(voices)),
+  };
 }
 
 /** What `next` changes in `published`: the draft that `withDraft` turns back into it. */
@@ -86,6 +101,10 @@ export function draftOf(published: Published, next: Published): Draft {
     for (const key of new Set([...Object.keys(was), ...Object.keys(wants)]))
       if (was[key] !== wants[key]) (draft.times[game] ??= {})[key] = wants[key] ?? null;
   }
+  for (const id of new Set([...Object.keys(published.voices), ...Object.keys(next.voices)])) {
+    const [was, wants] = [published.voices[id] ?? [], next.voices[id] ?? []];
+    if (listed(was) !== listed(wants)) draft.voices[id] = [...wants].sort();
+  }
   return draft;
 }
 
@@ -93,7 +112,7 @@ export function draftOf(published: Published, next: Published): Draft {
 export function readDraft(stored: unknown): Draft {
   const draft = emptyDraft();
   const entries = (of: unknown) => Object.entries(Object(of) as Record<string, unknown>);
-  const { features, games, times } = Object(stored) as Record<string, unknown>;
+  const { features, games, times, voices } = Object(stored) as Record<string, unknown>;
   for (const [name, who] of entries(features))
     for (const key of SWITCHES) {
       const on = (Object(who) as Record<string, unknown>)[key];
@@ -105,14 +124,17 @@ export function readDraft(stored: unknown): Draft {
     for (const [key, ms] of entries(of))
       if (ms === null || (typeof ms === "number" && Number.isFinite(ms)))
         (draft.times[game] ??= {})[key] = ms;
+  for (const [id, words] of entries(voices))
+    if (Array.isArray(words) && words.every((w) => typeof w === "string")) draft.voices[id] = words;
   return draft;
 }
 
 export interface Change {
-  /** A feature's flag, or a game's id. */
+  /** A feature's flag, a game's id, or an avatar's. */
   name: string;
-  /** What of it: who has the feature, the feature itself, the game in the app, or a time of it. */
-  of: Audience | "feature" | "game" | "time";
+  /** What of it: who has the feature, the feature itself, the game in the app, a time of it, or
+   *  the avatar's voices. */
+  of: Audience | "feature" | "game" | "time" | "voices";
   /** The time's name, when it is one. */
   time?: string;
   from: string;
@@ -142,11 +164,13 @@ export function changesOf(published: Published, draft: Draft): Change[] {
       const from = said(published.times[name]?.[time]);
       changes.push({ name, of: "time", time, from, to: said(ms) });
     }
+  for (const [name, words] of Object.entries(real.voices))
+    changes.push({ name, of: "voices", from: listed(published.voices[name]), to: listed(words) });
   return changes;
 }
 
-/** `published.json` as it is written: a line per feature, game and time, as prettier leaves it. */
-export function writePublished({ features, games, times }: Published): string {
+/** `published.json` as it is written: a line per feature, game, time and avatar, as prettier leaves it. */
+export function writePublished({ features, games, times, voices }: Published): string {
   const block = (of: Record<string, unknown>, pad: string, value: (v: any) => string) => {
     const each = Object.entries(of).map(([k, v]) => `${pad}  ${JSON.stringify(k)}: ${value(v)}`);
     return each.length ? `{\n${each.join(",\n")}\n${pad}}` : "{}";
@@ -157,6 +181,7 @@ export function writePublished({ features, games, times }: Published): string {
     `  "features": ${block(features, "  ", who)}`,
     `  "games": ${block(games, "  ", (state) => JSON.stringify(state))}`,
     `  "times": ${block(times, "  ", (of) => block(of, "    ", String))}`,
+    `  "voices": ${block(voices, "  ", (words: string[]) => `[${words.map((w) => JSON.stringify(w)).join(", ")}]`)}`,
   ];
   return `{\n${parts.join(",\n")}\n}\n`;
 }

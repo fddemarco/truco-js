@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Fetches the small Spanish Vosk model for the voice cantos lab (`/lab/voz`) and repacks it
+ * Fetches the small Spanish Vosk model for the voice cantos ($lib/voice) and repacks it
  * the way vosk-browser loads it: a .tar.gz of the model folder, in static/models/ (gitignored).
  *
  *   pnpm vosk-model                 download from alphacephei.com (~39 MB zip)
@@ -94,5 +94,5 @@ async function main() {
 }
 
 main().catch((e) => {
-  console.warn(`vosk-model: skipped (${e.message}); /lab/voz won't find the model`);
+  console.warn(`vosk-model: skipped (${e.message}); the voice cantos won't find the model`);
 });

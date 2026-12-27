@@ -13,10 +13,12 @@
  * Tokens go in the X-Seat-Token header, never in URLs.
  */
 import { api, errorMessage } from "$lib/api/client";
-import { DEVELOPER } from "$lib/flags";
+import { DEVELOPER, flags } from "$lib/flags";
 import { t } from "$lib/i18n.svelte";
 import { log } from "$lib/log";
 import { isLocalGame } from "$lib/local/server";
+import { profile } from "$lib/profile.svelte";
+import { finaleOf, type Finale } from "$lib/victory/mvp";
 import { BeatQueue, isNewer, type Beat } from "./beats";
 import { PingMeter, serverMs, type Ping } from "./ping";
 import { running } from "./exit";
@@ -106,7 +108,10 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
   /** Between two of them: the table on screen is still the last one's. */
   turning = $derived(this.mates.length > 0 && !!this.view && this.view.me !== this.seat);
   token = $derived(this.seat !== null ? this.tokens[this.seat] : undefined);
-  busy = $derived(this.beat !== null);
+  /** The game has just ended here: its MVP's scene plays, and the results wait for it. */
+  finale = $state.raw<Finale | null>(null);
+  private live = false; // seen being played: a game that was over already has no scene
+  busy = $derived(this.beat !== null || this.finale !== null);
   openSeats = $derived(this.view?.seats.filter((s) => s.kind === "human" && !s.joined) ?? []);
   plan = $derived(this.view && !this.busy ? nextDeal(this.view, this.offset) : null);
 
@@ -495,6 +500,11 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
     else this.onTurned?.(next);
   }
 
+  /** The scene is over, or was skipped. */
+  endFinale(): void {
+    this.finale = null;
+  }
+
   /** Once the game is over: back to its room, with everyone who was in it. */
   async again(): Promise<void> {
     const token = loadRoom(this.gameId);
@@ -535,6 +545,11 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
       });
     }
     this.view = next;
+    if (running(next)) this.live = true;
+    else if (this.live && next.started) {
+      this.live = false;
+      if (flags.victories && profile.victories) this.finale = finaleOf(next);
+    }
     const moved = next.version !== this.settledVersion;
     this.settledVersion = next.version;
     // Local multiplayer: follow the turn to the next human on this device, behind a curtain.

@@ -9,8 +9,9 @@ const main: Published = {
   features: { shop: { site: false, app: true }, online: { site: false, app: false } },
   games: { truco: "ready" },
   times: {},
+  voices: {},
 };
-const draft = { features: { shop: { site: true } }, games: {}, times: {} };
+const draft = { features: { shop: { site: true } }, games: {}, times: {}, voices: {} };
 
 describe("publishing", () => {
   it("changes only what the draft does, over what main has", async () => {
@@ -25,6 +26,16 @@ describe("publishing", () => {
       features: { ...main.features, shop: { site: true, app: true } },
     });
     expect(describeChanges(changesOf(now, draft)).title).toBe("Publish shop: on in the site");
+  });
+
+  it("starts from a main without voices, and says an avatar's", async () => {
+    const { voices: _, ...before } = main;
+    vi.stubGlobal("fetch", async () => new Response(JSON.stringify(before)));
+    const now = await publishedInMain();
+    const roca = { ...draft, features: {}, voices: { roca: ["patience", "finished"] } };
+    const { title, body } = describeChanges(changesOf(now, roca));
+    expect(title).toBe("Publish roca's voices: finished, patience");
+    expect(body).toContain("`roca` none → **finished, patience**");
   });
 
   it("stops when it can't read main, rather than undo what is there", async () => {

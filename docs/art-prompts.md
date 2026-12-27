@@ -306,3 +306,142 @@ The words that land on the table after a great play (`.claude/rules/cheers.md`) 
 - **`fireball`**: > The "i" is a wooden match whose head is a round ball of fire, blown to the upper right, with a trail of flat ink flames.
 - **`exhaust`**: > The "x" is two crossed wooden matches with burning heads, and a few spark lines around them.
 - **`inferno`**: > The capital "I" is one huge wooden match with a roaring flame, spark lines and one curl of smoke. Every other letter is made of fire: flat ink flames in red, orange, yellow and cream.
+
+## Part 7: The voices of the MVP's victory scenes
+
+Each avatar says one of its words at the end of its victory scene (`.claude/rules/victory.md`), always in English. The voices are made outside, in Google AI Studio's speech generation (<https://aistudio.google.com/generate-speech>) with Gemini 3.8 Flash TTS, and imported.
+
+1. **The first block is the voice:** the description for the voice design. Without it, choose the ready-made voice named beside the avatar.
+2. **The second block is the text,** one phrase per line. Everything in it is read out, but for the tags in angle brackets: `<laugh>`, `<chuckle>`, `<sigh>`, `<gasp>`, `<cough>`, `<short pause>` and `<long pause>`. Older models (3.1) write them in square brackets.
+3. **Download** as WAV and name it `<id>.wav`. A phrase that doesn't come out well can be generated alone, as `<id>-<word>.wav`, which wins (the ids of the words: `frontend/src/lib/victory/scenes/<id>.json`).
+4. **Import them** from one folder: `uv run tools/victory/sounds.py voices <folder>`. It cuts the take at its longest silences, sets the phrases as loud as each other, and changes nothing else. A phrase has to last less than 1.7 s, with its laugh. Then write the model and its licence in `frontend/static/audio/LICENSES.md`.
+
+### Tiburón (`tiburon`, or the voice `Algieba`)
+
+```text
+A deep, smooth, velvety man's voice, slow, calm and dangerous.
+```
+
+```text
+<chuckle> Delicious. <long pause>
+<sigh> Still hungry. <long pause>
+Fresh meat. <chuckle> <long pause>
+<sigh> Tasty.
+```
+
+### Maníaca (`maniaca`, or the voice `Zephyr`)
+
+```text
+A raspy, explosive young woman's voice, loud, fast and out of control.
+```
+
+```text
+Boom! <laugh> <long pause>
+Sorry! <chuckle> <long pause>
+Wah-BAM! <long pause>
+<gasp> Again!
+```
+
+### Roca (`roca`, or the voice `Algenib`)
+
+```text
+A gravelly old man's voice, very slow, tired and unimpressed.
+```
+
+```text
+<sigh> Patience. <long pause>
+<sigh> These kids... <long pause>
+Finished? <long pause>
+<chuckle> Experience.
+```
+
+### Novato (`novato`, or the voice `Enceladus`)
+
+```text
+A shy, breathless young man's voice, high and trembling.
+```
+
+```text
+<gasp> No way! <long pause>
+Mom, I won! <long pause>
+<sigh> Wow...
+```
+
+### Calculadora (`calculadora`, or the voice `Kore`)
+
+```text
+A cool, precise young woman's voice, dry, superior and bored.
+```
+
+```text
+As always. <long pause>
+<sigh> Obviously. <long pause>
+<sigh> So trivial. <long pause>
+<chuckle> Calculated.
+```
+
+### Fanfarrón (`fanfarron`, or the voice `Fenrir`)
+
+```text
+A big, booming showman's voice, theatrical and in love with himself.
+```
+
+```text
+<sigh> Why always me? <long pause>
+<chuckle> Too easy. <long pause>
+Magnificent! <laugh> <long pause>
+You're welcome. <chuckle>
+```
+
+### Cabulera (`cabulera`, or the voice `Leda`)
+
+```text
+A sweet, bubbly young woman's voice, playful and full of wonder.
+```
+
+```text
+<gasp> Lucky! <long pause>
+<sigh> Destiny. <long pause>
+Knock on wood! <laugh> <long pause>
+It was written. <chuckle>
+```
+
+### Sombra (`sombra`, or the voice `Charon`)
+
+```text
+A very low, hoarse man's voice, almost a whisper, cold and flat.
+```
+
+```text
+<cough> <long pause>
+Boo. <long pause>
+Hm. <long pause>
+Shhh.
+```
+
+### Cazadora (`cazadora`, or the voice `Gacrux`)
+
+```text
+A low, husky woman's voice with a western drawl, cool and sly.
+```
+
+```text
+Exterminated. <long pause>
+<sigh> Mission accomplished. <long pause>
+<chuckle> Gotcha. <long pause>
+Bounty collected. <chuckle>
+```
+
+### Voltio (`voltio`, or the voice `Puck`)
+
+```text
+A quick, bright, cheeky young man's voice, cocky and teasing.
+```
+
+```text
+Gee gee! <chuckle> <long pause>
+Easy. <long pause>
+Noobs! <laugh> <long pause>
+<sigh> Noobies. <long pause>
+<gasp> Lag?
+```

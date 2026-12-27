@@ -284,7 +284,7 @@
             >
               {#if !running}{t("inputs.cameraWaiting")}
               {:else if holding}<span class="rounded bg-black/60 px-1">{SENA_NAMES[holding]}</span>
-              {:else if !face}<span class="rounded bg-black/60 px-1">{t("lab.senas.noFace")}</span
+              {:else if !face}<span class="rounded bg-black/60 px-1">{t("inputs.noFace")}</span
                 >{/if}
             </span>
           </div>

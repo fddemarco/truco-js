@@ -1,0 +1,24 @@
+{
+  "words": [
+    {
+      "id": "patience",
+      "says": "Patience.",
+      "recorded": true
+    },
+    {
+      "id": "these-kids",
+      "says": "These kids...",
+      "recorded": true
+    },
+    {
+      "id": "finished",
+      "says": "Finished?",
+      "recorded": true
+    },
+    {
+      "id": "experience",
+      "says": "Experience.",
+      "recorded": true
+    }
+  ]
+}

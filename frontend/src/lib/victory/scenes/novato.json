@@ -1,0 +1,19 @@
+{
+  "words": [
+    {
+      "id": "no-way",
+      "says": "No way!",
+      "recorded": true
+    },
+    {
+      "id": "mom",
+      "says": "Mom, I won!",
+      "recorded": true
+    },
+    {
+      "id": "wow",
+      "says": "Wow...",
+      "recorded": true
+    }
+  ]
+}

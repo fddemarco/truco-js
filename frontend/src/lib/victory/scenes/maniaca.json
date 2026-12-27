@@ -1,0 +1,24 @@
+{
+  "words": [
+    {
+      "id": "boom",
+      "says": "Boom!",
+      "recorded": true
+    },
+    {
+      "id": "sorry",
+      "says": "Sorry!",
+      "recorded": true
+    },
+    {
+      "id": "wabam",
+      "says": "WaBAM!",
+      "recorded": true
+    },
+    {
+      "id": "again",
+      "says": "Again!",
+      "recorded": true
+    }
+  ]
+}

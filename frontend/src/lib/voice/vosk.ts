@@ -3,7 +3,7 @@
  * downloaded once and kept in IndexedDB by vosk-browser; the microphone opens on the first
  * press and stays open while the page is.
  *
- * Experiment (`/lab/voz`): nothing here reaches a server.
+ * Nothing here reaches a server.
  */
 import type { KaldiRecognizer, Model } from "vosk-browser";
 // The library (5.8 MB, its WASM inside) is a file of its own and not a chunk, so that its name

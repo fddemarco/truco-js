@@ -13,7 +13,7 @@ describe("where a theme reaches", () => {
   });
 
   it("leaves the hub and the settings alone", () => {
-    for (const path of ["/", "/settings", "/settings/look", "/lab"])
+    for (const path of ["/", "/settings", "/settings/look"])
       expect(lookAt(path, "neon"), path).toBe("classic");
   });
 
@@ -34,7 +34,7 @@ describe("where the arcade look reaches", () => {
   });
 
   it("leaves the hub, the settings and the other games alone", () => {
-    for (const path of ["/", "/settings", "/settings/look", "/naval", "/domino/local", "/lab"]) {
+    for (const path of ["/", "/settings", "/settings/look", "/naval", "/domino/local"]) {
       expect(arcadeGame(path, "arcade"), path).toBeNull();
     }
   });

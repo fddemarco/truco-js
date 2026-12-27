@@ -6,7 +6,8 @@
     "shop": { "site": false, "app": true },
     "payments": { "site": false, "app": true },
     "achievements": { "site": false, "app": false },
-    "petsAtHome": { "site": false, "app": true }
+    "petsAtHome": { "site": false, "app": true },
+    "victories": { "site": true, "app": true }
   },
   "games": {
     "casita": "soon",
@@ -16,5 +17,11 @@
     "escoba": "soon",
     "truco": "ready"
   },
-  "times": {}
+  "times": {},
+  "voices": {
+    "maniaca": ["boom"],
+    "novato": ["no-way"],
+    "roca": ["patience"],
+    "tiburon": ["delicious"]
+  }
 }

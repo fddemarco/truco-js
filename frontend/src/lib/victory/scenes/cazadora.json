@@ -1,0 +1,20 @@
+{
+  "words": [
+    {
+      "id": "exterminated",
+      "says": "Exterminated."
+    },
+    {
+      "id": "mission-accomplished",
+      "says": "Mission accomplished."
+    },
+    {
+      "id": "gotcha",
+      "says": "Gotcha."
+    },
+    {
+      "id": "bounty-collected",
+      "says": "Bounty collected."
+    }
+  ]
+}

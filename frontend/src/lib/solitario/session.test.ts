@@ -101,17 +101,32 @@ describe("a game of solitario", () => {
     }
   });
 
-  it("finishes by itself, one card at a time (S6.3)", () => {
+  /** A game of this deal, played by its hints until it can finish by itself. */
+  function almostWon(seed: number) {
     vi.useFakeTimers();
+    newGame(ONE, seed);
     const game = new SolitarioSession();
     for (let i = 0; i < 400 && !game.finish; i++) {
       game.askHint();
       if (game.hint?.kind === "move") game.play(game.hint.move);
     }
+    return game;
+  }
+
+  it("finishes by itself, one card at a time (S6.3)", () => {
+    const game = almostWon(winnableSeed(ONE, 5));
     game.playFinish(10);
     expect(game.finishingNow).toBe(true);
     expect(game.turn()).toBe(false); // the player's moves wait
     vi.runAllTimers();
+    expect(game.won).toBe(true);
+    expect(game.finishingNow).toBe(false);
+  });
+
+  it("finishes at once with only one card left, as a deal in a few hundred does (S6.3)", () => {
+    const game = almostWon(1630);
+    expect(game.finish).toHaveLength(1);
+    game.playFinish(10);
     expect(game.won).toBe(true);
     expect(game.finishingNow).toBe(false);
   });

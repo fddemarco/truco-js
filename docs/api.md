@@ -310,4 +310,4 @@ The body is `{"detail": "..."}`, and the UI shows `detail`.
 
 ## Experiments that are not endpoints
 
-The voice cantos and camera señas run entirely in the browser: in a game they send only the recognised move through `/act` or `/sena`, like a tap. They are pages: `/lab/voz` and `/lab/senas`. See [experiments.md](experiments.md).
+The voice cantos and camera señas run entirely in the browser: in a game they send only the recognised move through `/act` or `/sena`, like a tap. See [experiments.md](experiments.md).

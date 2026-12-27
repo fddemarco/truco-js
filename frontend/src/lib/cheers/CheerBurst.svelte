@@ -80,9 +80,10 @@
     --cream: #f3e4c6;
     --ink: #1f1d1a;
     --most: 23rem;
-    --wide: 62vw;
-    /* As wide as the level says, and never wider than the screen or taller than half of it. */
-    --width: min(var(--most), var(--wide), 46vh * var(--ratio));
+    --wide: calc(62 * var(--cheer-vw, 1vw));
+    /* `--cheer-vw` and `--cheer-vh`: the window's measures, or a smaller one's (lib/dev/Frame).
+       As wide as the level says, and never wider than the screen or taller than half of it. */
+    --width: min(var(--most), var(--wide), 46 * var(--cheer-vh, 1vh) * var(--ratio));
     position: fixed;
     inset: 0;
     z-index: 58;
@@ -90,17 +91,17 @@
     place-items: center;
     overflow: hidden;
     pointer-events: none;
-    padding-bottom: 12vh;
+    padding-bottom: calc(12 * var(--cheer-vh, 1vh));
     font-size: calc(var(--width) / 5);
     user-select: none;
   }
   .level-2 {
     --most: 30rem;
-    --wide: 78vw;
+    --wide: calc(78 * var(--cheer-vw, 1vw));
   }
   .level-3 {
     --most: 38rem;
-    --wide: 92vw;
+    --wide: calc(92 * var(--cheer-vw, 1vw));
   }
 
   /* A point in the middle: everything is centred on it, whatever its size. */

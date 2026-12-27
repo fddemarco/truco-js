@@ -3,7 +3,7 @@
 - **`<game>/*.ogg`**: original instrumental pieces, written for this app. Their scores are in `frontend/scripts/music/scores/` and `pnpm music` plays them. Nothing in them is taken from a recording or from another piece.
 - **`menu-*`, `music-*`, `settings`, `card`, `shuffle`, `turn`**: the app's first sounds, added with its art (`assets/audio/`, `docs/art-prompts.md` Part 4).
 - **`cheers/*.ogg`**: the words said after a great play, recorded with `tools/cheers/voice.py`. The voice is `am_michael` of **Kokoro 82M** (v0.19), a text-to-speech model by hexgrad under the Apache 2.0 licence, run with sherpa-onnx (Apache 2.0). The fire under it is made by the script, from noise.
-- **`victory/*.ogg`**: the MVP's victory scenes, recorded with `tools/victory/sounds.py`. The voices are those of **Kokoro 82M** (v1.0, `em_alex` for Tiburón), under the Apache 2.0 licence, run with sherpa-onnx (Apache 2.0). The tunes and the noises are made by the script.
+- **`victory/*.ogg`**: the MVP's victory scenes. The tunes and the noises (`<character>.ogg`) are made by `tools/victory/sounds.py`. The voices (`<character>-<word>.ogg`) are generated with Google's Gemini text-to-speech in Google AI Studio, from the prompts in `docs/art-prompts.md` Part 7, under the Gemini API's terms: Google claims no ownership over what is generated. Tiburón, Maníaca, Roca and Novato have theirs; the other avatars' are still to be recorded.
 
 The scores are played with the instruments of **MuseScore General (Lite) 0.2**, a bank of recorded instruments under the MIT licence, some of its samples in the public domain or CC0. The bank itself isn't part of the app, only music played with it. Its credits:
 

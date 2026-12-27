@@ -1,5 +1,7 @@
 <script lang="ts">
   import { beforeNavigate } from "$app/navigation";
+  import { CHARACTER_NAMES } from "$lib/avatar/avatar";
+  import MediaSheet, { TABS, type Tab } from "$lib/dev/MediaSheet.svelte";
   import PageHeader from "$lib/components/PageHeader.svelte";
   import Switch from "$lib/components/Switch.svelte";
   import TimeSliders from "$lib/components/TimeSliders.svelte";
@@ -60,6 +62,7 @@
     off: "no",
     "in use": "en uso",
     "its own": "el de siempre",
+    none: "ninguna",
   };
   const RESULTS = {
     bought: "Se compra",
@@ -121,6 +124,12 @@
     else next.games[id] = state;
     keep();
   }
+  let media = $state<Tab | null>(null);
+  /** What an avatar can say as the MVP. */
+  function say(character: string, words: string[]) {
+    next.voices[character] = words;
+    keep();
+  }
   function discard() {
     next = withDraft(PUBLISHED, emptyDraft()) as Published;
     forgetTimes();
@@ -130,11 +139,21 @@
   const missing = (game: GameEntry) =>
     game.soon ? "todavía se está haciendo" : PAYOUTS[game.id] ? null : "le falta su payout.ts";
   const nameOf = (id: string) =>
-    (FLAGS as Record<string, Flag>)[id]?.what ?? ENTRIES.find((g) => g.id === id)?.name ?? id;
+    (FLAGS as Record<string, Flag>)[id]?.what ??
+    ENTRIES.find((g) => g.id === id)?.name ??
+    (CHARACTER_NAMES as Record<string, string>)[id] ??
+    id;
   /** What a change is of: the site, the app, or a time by its words. */
   function sideOf({ name, of, time }: Change): string {
     if (time) return GAME_TIMES[name]?.[time]?.what ?? time;
-    return { site: "sitio", app: "app", game: "app", feature: "para todos", time: "" }[of];
+    return {
+      site: "sitio",
+      app: "app",
+      game: "app",
+      feature: "para todos",
+      time: "",
+      voices: "voces",
+    }[of];
   }
 
   // Publishing: the file as it would be, over what `main` has, to paste on GitHub.
@@ -205,6 +224,19 @@
             onchange={() => look(view.as)}
           />{view.name}
         </label>
+      {/each}
+    </div>
+  </section>
+
+  <section class="card space-y-2">
+    <h2 class="text-lg font-black">Ver y escuchar</h2>
+    <p class="text-sm">
+      Las animaciones, las imágenes y los sonidos, sin jugar. En las escenas del MVP se eligen las
+      voces que puede decir cada uno.
+    </p>
+    <div class="flex flex-wrap gap-2">
+      {#each Object.entries(TABS) as [tab, name] (tab)}
+        <button type="button" class="btn" onclick={() => (media = tab as Tab)}>{name}</button>
       {/each}
     </div>
   </section>
@@ -411,3 +443,7 @@
     </section>
   {/if}
 </div>
+
+{#if media}
+  <MediaSheet bind:tab={media} voices={next.voices} onvoices={say} onClose={() => (media = null)} />
+{/if}

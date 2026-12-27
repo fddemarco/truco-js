@@ -1,6 +1,7 @@
 <script lang="ts" generics="V extends TableView, B extends Beat<V>">
   import { untrack, type Snippet } from "svelte";
   import { page } from "$app/state";
+  import { cheers as words } from "$lib/cheers/cheer.svelte";
   import CheerLayer from "$lib/cheers/CheerLayer.svelte";
   import type { GameCheers } from "$lib/cheers/grade";
   import { t } from "$lib/i18n.svelte";
@@ -8,6 +9,7 @@
   import { awardFor } from "$lib/achievements/award";
   import { payFor } from "$lib/shop/payout";
   import { profile } from "$lib/profile.svelte";
+  import { stage } from "$lib/victory/stage";
   import { off } from "$lib/view";
   import type { Beat } from "./beats";
   import { setReportView } from "./debugReport";
@@ -61,6 +63,24 @@
     if (flags.achievements && view) untrack(() => void awardFor(view, mySeats, mates));
   });
 
+  // The MVP's scene comes at the end, so its drawings are fetched while the game is on, once the
+  // table has had time for its own pictures.
+  const SCENES_MS = 8000;
+  const cast = $derived(
+    flags.victories && profile.victories && game.view && running(game.view)
+      ? [...new Set(game.view.seats.map((s) => s.character))].join()
+      : "",
+  );
+  $effect(() => {
+    if (!cast) return;
+    const characters = cast.split(",");
+    const later = setTimeout(() => {
+      void import("$lib/victory/Finale.svelte").catch(() => {});
+      for (const character of characters) void stage(character);
+    }, SCENES_MS);
+    return () => clearTimeout(later);
+  });
+
   // The players the game waits for, and for the host any other one away, to free their seat.
   // From the newest view: a step's own, shown while moves play, has no countdown.
   const away = $derived(
@@ -109,6 +129,17 @@
 
 {#if cheers}
   <CheerLayer {cheers} beat={game.beat} thinking={game.thinking} mySeats={game.mySeats} />
+{/if}
+
+<!-- Not over a great last play's word: that one first. -->
+{#if game.finale && !words.shown}
+  {@const finale = game.finale}
+  {#await import("$lib/victory/Finale.svelte") then { default: Finale }}
+    <Finale {finale} onDone={() => game.endFinale()} />
+  {:catch}
+    <!-- No connection: straight to the results. -->
+    <span hidden {@attach () => game.endFinale()}></span>
+  {/await}
 {/if}
 
 {#if tuning && game.view}

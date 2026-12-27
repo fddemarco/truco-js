@@ -4,7 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { svelteTesting } from "@testing-library/svelte/vite";
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, sep } from "node:path";
 import { defineConfig, searchForWorkspaceRoot } from "vite";
 
 // The art's version, appended to its URLs (src/lib/art.ts): a hash of every file in
@@ -21,8 +21,18 @@ function artVersion(): string {
   return hash.digest("hex").slice(0, 10);
 }
 
+// The pictures and the sounds in static/, for /dev to show them (src/lib/dev/media.ts).
+const mediaFiles = (): string[] =>
+  readdirSync("static", { recursive: true, withFileTypes: true })
+    .filter((f) => f.isFile() && /\.(ogg|webp|png|svg)$/.test(f.name))
+    .map((f) => join(f.parentPath, f.name).split(sep).slice(1).join("/"))
+    .sort();
+
 export default defineConfig(({ mode }) => ({
-  define: { __ART_VERSION__: JSON.stringify(mode === "test" ? "" : artVersion()) },
+  define: {
+    __ART_VERSION__: JSON.stringify(mode === "test" ? "" : artVersion()),
+    __MEDIA__: JSON.stringify(mediaFiles()),
+  },
   plugins: [tailwindcss(), sveltekit(), svelteTesting()],
   // The camera's face worker is a module worker (MediaPipe's ES module loader).
   worker: { format: "es" },

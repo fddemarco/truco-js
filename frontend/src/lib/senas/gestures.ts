@@ -1,5 +1,5 @@
 /**
- * What the camera looks for (experiment, `/lab/senas`). A gesture is a face the camera reads;
+ * What the camera looks for. A gesture is a face the camera reads;
  * each seña is bound to one gesture. By default that is the official one (Anexo C.2), but the
  * camera may accept an easier face for a seña it reads badly (biting the lower lip, wrinkling
  * the nose): the gesture is only input, like the wheel, and the table still shows the official
