@@ -90,7 +90,8 @@ The other matches of each round are played by the rivals' own bots in the browse
 ## What is missing
 
 - The achievement for beating champions.
-- The story itself, told with comics: what happens before each league, and who Roca was. For now he says it in three sentences at the last partido.
+- The story itself, told with comics: what happens before each league, and who Roca was. It is written in [the script](story-script.md), and still has to be drawn. For now Roca says it in three sentences at the last partido.
+- The pin of the avatar `roca_campeon`: it has two crossed matches, and in the script it is Ignitro's logo.
 - With partners: 2 v 2 and 3 v 3.
 
 Why the progress is on the device: [the record](adr/2026-12-27-story-progress-stays-on-the-device.md). Why it looks like this: [the UI decision](ui-decisions/2026-12-27-the-story-is-a-map.md). Why the avatars are locked on the device and not by the API: [the record](adr/2026-12-27-avatars-are-won-on-the-device.md). Why fósforos and not money skip the waits: [the record](adr/2026-12-27-waits-are-skipped-with-fosforos-never-money.md).

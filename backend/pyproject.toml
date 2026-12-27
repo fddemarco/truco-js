@@ -3,6 +3,7 @@ name = "truco-api"
 version = "0.1.0"
 description = "Ignitro: truco, with an RL-powered bot, and other table games"
 requires-python = ">=3.12"
+license = "LicenseRef-Proprietary"
 dependencies = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.30",

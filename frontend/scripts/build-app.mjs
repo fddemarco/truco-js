@@ -25,6 +25,7 @@ function run(...command) {
 
 rmSync(out, { recursive: true, force: true });
 run("pnpm", "exec", "svelte-kit", "sync");
+run("node", "scripts/licenses.mjs");
 run("node", "scripts/pyodide.mjs");
 run("pnpm", "exec", "vite", "build");
 

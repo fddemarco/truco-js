@@ -39,7 +39,10 @@ const PRECACHE = [
   ...files.filter((f) => f.startsWith("/pyodide/")),
   ...build.filter((f) => !onDemand(f)),
   ...files.filter(
-    (f) => !["/models/", "/audio/", "/pyodide/", "/stickers/"].some((dir) => f.startsWith(dir)),
+    (f) =>
+      !["/models/", "/audio/", "/pyodide/", "/stickers/", "/licenses.json"].some((dir) =>
+        f.startsWith(dir),
+      ),
   ),
 ];
 const API_READS = ["/api/bots/presets", "/api/games/scoring"];

@@ -38,4 +38,6 @@ coverage/
 # Speech model for the voice cantos lab (`pnpm vosk-model`)
 frontend/static/models/
 frontend/static/pyodide/
+# The licences of what others made (`pnpm licenses-file`, run by every build)
+frontend/static/licenses.json
 .coverage

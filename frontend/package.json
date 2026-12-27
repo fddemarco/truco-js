@@ -1,14 +1,15 @@
 {
   "name": "truco-web",
   "private": true,
+  "license": "UNLICENSED",
   "version": "0.1.0",
   "type": "module",
   "packageManager": "pnpm@12.15.0",
   "scripts": {
-    "dev": "node scripts/pyodide.mjs && vite dev",
-    "build": "svelte-kit sync && node scripts/pyodide.mjs && vite build",
+    "dev": "node scripts/licenses.mjs && node scripts/pyodide.mjs && vite dev",
+    "build": "svelte-kit sync && node scripts/licenses.mjs && node scripts/pyodide.mjs && vite build",
     "build:app": "node scripts/build-app.mjs",
-    "dev:app": "node scripts/pyodide.mjs && VITE_EDITION=app VITE_BUILD=user vite dev",
+    "dev:app": "node scripts/licenses.mjs && node scripts/pyodide.mjs && VITE_EDITION=app VITE_BUILD=user vite dev",
     "app:sync": "cap sync android",
     "preview": "vite preview",
     "prepare": "svelte-kit sync || echo ''",
@@ -29,6 +30,7 @@
     "lab": "node src/lib/bots/lab/cli.ts",
     "vosk-model": "node scripts/vosk-model.mjs",
     "pyodide": "node scripts/pyodide.mjs",
+    "licenses-file": "node scripts/licenses.mjs",
     "games-lab": "node src/lib/lab/cli.ts"
   },
   "dependencies": {
