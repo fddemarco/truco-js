@@ -33,7 +33,7 @@ Write sentences, not keywords, in this order:
 
 - **Say what there is, not what there isn't:** “an empty chair”, not “nobody sits there”. Models tend to draw what is named.
 - **Leave out** what other chapters do with an object, why someone feels something, and the tags of the table.
-- **Leave room for the words:** ask for a plain, dark or empty zone where the balloon goes, and never for the balloon. The app can draw one that changes its size with the language.
+- **The words are under the picture,** in the dialog box, so the picture needs no room for them. Only a canto goes over it: ask for a plain zone there, and never for the balloon.
 - **Keep the important part in the middle:** on a phone the sides are cut, and the camera goes across.
 - **Hands need a colour:** “pale blue hands” for Novato, white for Roca. Otherwise they are a person's.
 - **Three moments in one picture** (6.3a) come out badly: ask for three pictures from the same angle, by editing the first.

@@ -5,7 +5,7 @@ What the mode does today is in [story-mode.md](story-mode.md).
 Chapter 1 is in the app, with Novato as the player: its shots are in `frontend/src/lib/story/comics/opening.ts`. The rest still has to be drawn.
 **This is not a prompt.** A row of these tables says what happens, and leaves out what the rest of the document says. How to ask an image model for a drawing is in [story-prompts.md](story-prompts.md).
 
-Eighth draft: 185 drawings, 173 for the main story and 12 in three optional interludes. 67 of them are transitions that join one scene to the next.
+Ninth draft: 187 drawings, 175 for the main story and 12 in three optional interludes. 67 of them are transitions that join one scene to the next.
 
 ## The story
 
@@ -51,16 +51,16 @@ The partido against Roca isn’t part of the Mundial, which you have already won
 
 ## How it is told
 
-- One balloon to a drawing, and most drawings have none.
-- In Spanish, balloons and captions have six words at most. A translation may have eight, in two lines.
-- Balloons are small, and never cover a face.
+- **What is told and what is said go in a box** under the drawing, as in the games of the nineties: who speaks, their face, and the line written letter by letter. One to three lines to a drawing, of some twelve words each. The narrator speaks to you.
+- **Over the drawing** there are only cantos, a laugh or a score, in six words at most. The other balloons of chapters 2 to 6 below were written before the box: they go in it, with the lines that tell the rest still to be written.
 - One drawing at a time fills the screen, always wide (16:9), and the camera may move over it. Each tap brings the next one. The first number of a drawing is its scene.
 - A drawing of “the whole width”, “half a page” or “a whole page” is one that needs weight: the player gives it a flash, a slower camera or more time.
 - “In slices” is one drawing cut in columns, and the player shows them one after the other.
 - Inside a chapter, nothing jumps. Whenever the place or the hour changes, transitions show the way there: the road, the entrance, a look through the window, the door.
 - Each transition starts from something in the drawing before it, such as a light, an object or a direction, and ends on what the next one shows.
-- A transition has no words. It has a letter (1.3a comes after 1.3), or a 0 when it opens the chapter. It appears by itself, without a tap, so the story doesn’t get slower to read.
-- You never speak. You only sing your cantos.
+- A transition has a letter (1.3a comes after 1.3), or a 0 when it opens the chapter. It may have a line of the narrator. Without one it goes on by itself, without a tap.
+- **Music:** a piece for each mood of a chapter, which changes with the scene and not with the drawing.
+- You never speak. You only sing your cantos, and the narrator says what you think.
 
 ## How to read the places
 
@@ -105,7 +105,7 @@ Every score on a table is kept with fire matches, as in any club. Four matches m
 
 ## Chapter 1: Un cuatro
 
-30 drawings, 9 of them transitions. “You” is Novato or Novata, and “the pupil” is the other one. **×2** marks a drawing made for each of them. The rest of the tags are under Production.
+32 drawings, 9 of them transitions. “You” is Novato or Novata, and “the pupil” is the other one. **×2** marks a drawing made for each of them. The rest of the tags are under Production.
 
 All of them are drawn for Novato as the player, with Novata as the pupil. Novata’s version is still missing.
 Seven of the first plan were left out, because the pictures tell the story without them: 1.1b, 1.2a, 1.3, 1.3d, 2.1a, 2.3a and 5.1. The other numbers stay, because later chapters use them.
@@ -162,38 +162,42 @@ The places below are how they were asked for. Where a picture is different, the 
 
 ### What happens in each drawing
 
-| Drawing | Shot | What we see | Words | Tags |
-| --- | --- | --- | --- | --- |
-| 1.1 | `arrives` | Night and rain. A bus leaves you on a corner with a suitcase and a box. | Caption: Recién llegás al barrio. | ×2, KEY |
-| 1.1a | `bus` | The bus drives away, and its red lights stretch over the puddles. You look up at an old building, with a key in your hand. |  | ×2, TRANSITION |
-| 1.1c | `room` | From inside a dark room, the door opens. You are a shape against the light of the corridor, still holding the box. |  | ×2, TRANSITION |
-| 1.2 | `shuffles` | The lamp is on: a bare room. You sit on the suitcase and shuffle a worn deck in the air, showing off for nobody. |  | ×2, KEY |
-| 1.3a | `light` | From your window, the only light in the street: the club. Then the camera opens, and you are already down there, running towards it. | Caption: Una sola luz en toda la cuadra. | ×2, TRANSITION |
-| 1.3b | `entrance` | The entrance of the club, over your shoulder: a green door, a lamp in the rain, and shadows playing cards behind the steamed glass. |  | ×2, TRANSITION |
-| 1.3c | `window` | Your face against the window, with the lamps and the tables reflected over it. You smile. |  | ×2, TRANSITION |
-| 2.1 | `club` | Inside, every table is full and loud. The camera goes down the room to Roca, alone, with his mate and an empty chair. |  | KEY |
-| 2.2 | `warned` | You go for that chair with your chest out. The pupil pulls your sleeve. | Con él nadie juega. | ×2 |
-| 2.3 | `deals` | You sit down. Roca deals while he fills his mate, and doesn’t look at you. |  | ×2, KEY |
-| 3.1 | `accepts` | The first mano. You accept everything, delighted. He wins the envido and the vale cuatro: 11 points, two closed squares and one match. | ¡QUIERO! | ×2, KEY, GAMEPLAY |
-| 3.2 | `loses` | In two slices, two more manos: 22, and then 29. His last square only lacks the diagonal. You have no matches, and your smile is gone. | Captions: 22 a 0 / 29 a 0 | ×2, GAMEPLAY |
-| 3.3 | `sighs` | Roca throws his first card of the next mano without looking at it: a twelve. He sighs and starts to get up. | Como todos. | KEY |
-| 4.1 | `cards` | Your cards: the five of oros, the four of espadas and the four of copas. |  | GAMEPLAY |
-| 4.2 | `lip` | You bite your lip. |  | ×2, KEY, MOTIF |
-| 4.3 | `truco` | You, on your feet, one hand flat on the table. The whole club turns round, and a mate flies. | ¡TRUCO! | ×2, KEY, GAMEPLAY |
-| 5.2 | `folds` | Roca is sitting again. He puts his cards down, looks at you for the first time and slides one match over to you: 29-1. | No quiero. | GAMEPLAY |
-| 5.3 | `four` | You turn your card over: the four of copas. |  | KEY, GAMEPLAY, MOTIF |
-| 5.4 | `trembles` | Roca’s moustache trembles. |  |  |
-| 5.5 | `laughs` | Roca laughs, and the club stares at him with its mouth open. | ¡Ja, ja, ja! | KEY |
-| 5.5a | `ring` | The regulars leave their own cards and drag their chairs over, in a ring around your table. |  | TRANSITION |
-| 6.1 | `again` | He is already dealing again, and this time he looks at you. | Otra. Ahora te miro. |  |
-| 6.2 | `bluff` | You bite your lip. | ¡TRUCO! | ×2, GAMEPLAY |
-| 6.3 | `points` | The ancho de espadas on the table: he wins the partido. His finger points at your mouth. | Quiero. Te mordés el labio. | KEY, GAMEPLAY |
-| 6.3a | `hours` | Three slices of the same view, with the clock above it: the ring of chairs gets emptier, the lamps go out one by one, and you two are still playing. |  | ×2, TRANSITION |
-| 7.1 | `coat` | Late, chairs on the tables. Roca gets his coat, beside an old photo with a shine over the face. Below, 29-3. |  | MOTIF |
-| 7.2 | `photo` | You look at the photo. Behind you, the pupil picks up your four from the table and keeps it. |  | ×2, MOTIF |
-| 7.2a | `leaves` | Roca holds the door. Three shapes against the light of the street, and the rain beyond. |  | ×2, TRANSITION |
-| 7.3 | `umbrella` | You leave with Roca under one umbrella. The pupil runs behind, getting wet. | ¿Y a mí no me enseña? | ×2, KEY |
-| 7.3a | `street` | The corner of the first drawing, from above. The umbrella goes away down the street, with the small shape behind it. The chapter closes. |  | ×2, TRANSITION |
+| Drawing | Shot | What we see | Over the picture | In the box | Tags |
+| --- | --- | --- | --- | --- | --- |
+| 1.1 | `arrives` | Night and rain. A bus leaves you on a corner with a suitcase and a box. |  | Recién llegás al barrio. Es de noche, llueve y no conocés a nadie.<br>En tu pueblo ya no quedaba quien te ganara al truco. | ×2, KEY |
+| 1.1a | `bus` | The bus drives away, and its red lights stretch over the puddles. You look up at an old building, with a key in your hand. |  | Una valija, una caja y la llave de una pieza alquilada. Eso es todo. | ×2, TRANSITION |
+| 1.1c | `room` | From inside a dark room, the door opens. You are a shape against the light of the corridor, still holding the box. |  | No es gran cosa. Pero es tuya. | ×2, TRANSITION |
+| 1.2 | `shuffles` | The lamp is on: a bare room. You sit on the suitcase and shuffle a worn deck in the air, showing off for nobody. |  | Lo primero que sacás de la caja es el mazo.<br>Las manos te piden una partida, y acá no hay con quién. | ×2, KEY |
+| 1.3a | `light` | From your window, the only light in the street: the club. Then the camera opens, and you are already down there, running towards it. |  | Una sola luz en toda la cuadra.<br>Antes de pensarlo dos veces, ya estás corriendo bajo la lluvia. | ×2, TRANSITION |
+| 1.3b | `entrance` | The entrance of the club, over your shoulder: a green door, a lamp in the rain, and shadows playing cards behind the steamed glass. |  | Un club de barrio. Adentro hay voces, risas y cartas que golpean la mesa. | ×2, TRANSITION |
+| 1.3c | `window` | Your face against the window, with the lamps and the tables reflected over it. You smile. |  | Truco. Justo lo que andabas buscando. | ×2, TRANSITION |
+| 2.1 | `club` | Inside, every table is full and loud. The camera goes down the room to Roca, alone, with his mate and an empty chair. |  | Todas las mesas están llenas.<br>Todas menos la del fondo. | KEY |
+| 2.2 | `warned` | You go for that chair with your chest out. The pupil pulls your sleeve. |  | **Novata:** ¡Pará! ¿Vas a esa mesa?<br>**Novata:** Ese es Roca. Con él nadie juega. | ×2 |
+| 2.2a | `alone` | Roca’s table, from the empty chair. The camera starts on his face and moves away, until we see the back of that chair. |  | Un mate, un mazo y una silla que nadie usa.<br>Hace años que Roca juega solo. | KEY, MOTIF |
+| 2.3 | `deals` | You sit down. Roca deals while he fills his mate, and doesn’t look at you. |  | Te sentás igual. Él ceba un mate y reparte, sin mirarte.<br>**Roca:** A treinta. | ×2, KEY |
+| 3.1 | `accepts` | The first mano. You accept everything, delighted. He wins the envido and the vale cuatro: 11 points, two closed squares and one match. | ¡QUIERO! | Primera mano. Te canta de todo, y a todo le decís que sí.<br>Gana el envido y el vale cuatro. Once tantos de un saque. | ×2, KEY, GAMEPLAY |
+| 3.2 | `loses` | In two slices, two more manos: 22, and then 29. His last square only lacks the diagonal. You have no matches, and your smile is gone. | 22 a 0 / 29 a 0 | Dos manos más, y la mesa se llena de fósforos. Todos de él.<br>A Roca le falta un tanto. A vos, treinta. | ×2, GAMEPLAY |
+| 3.3 | `sighs` | Roca throws his first card of the next mano without looking at it: a twelve. He sighs and starts to get up. |  | **Roca:** Como todos.<br>Tira su carta sin mirarla. Ya se está yendo. | KEY |
+| 4.1 | `cards` | Your cards: the five of oros, the four of espadas and the four of copas. |  | Mirás tus cartas: un cinco y dos cuatros.<br>Con esto no se le gana a nadie. | GAMEPLAY |
+| 4.2 | `lip` | You bite your lip. |  | Te mordés el labio.<br>Pero él no sabe lo que tenés. | ×2, KEY, MOTIF |
+| 4.3 | `truco` | You, on your feet, one hand flat on the table. The whole club turns round, and a mate flies. | ¡TRUCO! | Se callan todos. Hasta la radio, parece. | ×2, KEY, GAMEPLAY |
+| 5.2 | `folds` | Roca is sitting again. He puts his cards down and slides one match over to you: 29-1. |  | Roca vuelve a sentarse. Por primera vez en la noche, te mira.<br>**Roca:** No quiero.<br>Deja sus cartas y te pasa un fósforo: 29 a 1. | GAMEPLAY |
+| 5.3 | `four` | You turn your card over: the four of copas. |  | No hace falta mostrar nada. Igual das vuelta tu carta.<br>Un cuatro. | KEY, GAMEPLAY, MOTIF |
+| 5.4 | `trembles` | Roca’s moustache trembles. |  |  |  |
+| 5.5 | `laughs` | Roca laughs, and the club stares at him with its mouth open. | ¡Ja, ja, ja! | Hacía años que nadie lo oía reírse. | KEY |
+| 5.5a | `ring` | The regulars leave their own cards and drag their chairs over, in a ring around your table. |  | Los demás dejan sus cartas y acercan las sillas. Esto no se lo pierde nadie. | TRANSITION |
+| 6.1 | `again` | He is already dealing again, and this time he looks at you. |  | **Roca:** Otra.<br>**Roca:** Pero ahora te miro. |  |
+| 6.2 | `bluff` | You bite your lip. | ¡TRUCO! | La misma jugada. Y el mismo labio. | ×2, GAMEPLAY |
+| 6.3 | `points` | The ancho de espadas on the table: he wins the partido. His finger points at your mouth. |  | **Roca:** Quiero.<br>El ancho de espadas. Partido para Roca.<br>**Roca:** Cuando mentís, te mordés el labio. | KEY, GAMEPLAY |
+| 6.3a | `hours` | Three slices of the same view, with the clock above it: the ring of chairs gets emptier, the lamps go out one by one, and you two are still playing. |  | Jugás otra. Y otra. Y otra más.<br>El club se vacía, y ustedes dos siguen en la mesa. | ×2, TRANSITION |
+| 7.1 | `coat` | Late, chairs on the tables. Roca gets his coat, beside an old photo with a shine over the face. Below, 29-3. |  | Es tarde. Roca busca su saco, al lado de una foto vieja.<br>Un reflejo tapa la cara. Abajo dice 29-3. | MOTIF |
+| 7.2 | `photo` | You look at the photo. Behind you, the pupil picks up your four from the table and keeps it. |  | ¿Un partido que terminó 29 a 3? Nadie gana con 29.<br>A tu espalda, alguien se guarda tu cuatro de copas. | ×2, MOTIF |
+| 7.2a | `leaves` | Roca holds the door. Three shapes against the light of the street, and the rain beyond. |  | **Roca:** Mañana, a la misma hora. Y cuidá ese labio. | ×2, TRANSITION |
+| 7.3 | `umbrella` | You leave with Roca under one umbrella. The pupil runs behind, getting wet. |  | **Novata:** ¡Esperen!<br>**Novata:** ¿Y a mí no me enseña? | ×2, KEY |
+| 7.3a | `street` | The corner of the first drawing, from above. The umbrella goes away down the street, with the small shape behind it. The chapter closes. |  | Saliste a buscar una partida.<br>Y encontraste un maestro. | ×2, TRANSITION |
+| 7.4 | `waits` | The next night, the same picture as 2.2a, and now the camera comes nearer. It is what he says when he wins as the MVP, and here we learn why: he was waiting for somebody. |  | La noche siguiente, Roca ya está en su mesa. La silla de enfrente es tuya.<br>**Roca:** Paciencia. | KEY, MOTIF |
+
+The music: `lluvia`, with rain, from 1.1. `club` from 2.1. `roca` from 2.2a. `partido` from 3.1. `silencio` from 4.2, when you bite your lip, until he laughs. `risa` from 5.5. `maestro` from 7.1, with the rain again from 7.2a. `roca` once more at 7.4.
 
 Roca folds to your bluff because one point costs him nothing, and because he hasn’t looked at you all night.
 
@@ -641,14 +645,14 @@ Each one gets a reference sheet before the drawings start.
 
 | Part | Drawings | NEW | REUSE | Files still to make |
 | --- | --- | --- | --- | --- |
-| Chapter 1 | 30 | done for Novato | | 19, Novata’s |
+| Chapter 1 | 32 | done for Novato | | 19, Novata’s |
 | Chapter 2 | 22 | 20 | 2 | 37 |
 | Chapter 3 | 30 | 26 | 4 | 48 |
 | Chapter 4 | 25 | 21 | 4 | 42 |
 | Chapter 5 | 27 | 21 | 6 | 39 |
 | Chapter 6 | 39 | 31 | 8 | 53 |
 | Three interludes | 12 | 9 | 3 | 21 |
-| Total | 185 | 128 | 27 | 259 |
+| Total | 187 | 128 | 27 | 259 |
 
 - **Files** counts Novato’s and Novata’s versions apart. The second is made by editing the first: the same picture with the other avatar in it.
 - **Clothes** don’t multiply anything: each chapter is seen at one point of the story, so you wear one outfit in it.

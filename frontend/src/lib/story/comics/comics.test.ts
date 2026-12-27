@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import messages from "$lib/truco/messages";
 import { comicDue, comicOf, parseStory, readComic, setStory, startLeague } from "../story.svelte";
 import Comic from "./Comic.svelte";
-import { COMIC_IDS, pictureOf, shotsOf } from "./comics";
+import { COMIC_IDS, musicOf, pictureOf, shotsOf } from "./comics";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -22,40 +22,76 @@ describe("the comics", () => {
         expect(existsSync(`static${pictureOf(comic, shot)}`), shot.id).toBe(true);
         for (const locale of ["es", "en"] as const) {
           const texts: Record<string, string> = messages[locale];
-          for (const key of [`${shot.id}.alt`, ...(shot.words ?? []).map(({ text }) => text)])
-            expect(texts[`truco.comic.${comic}.${key}`], key).toBeTruthy();
+          const keys = [
+            `${shot.id}.alt`,
+            ...(shot.words ?? []).map(({ text }) => text),
+            ...(shot.says ?? []).map((_, n) => `${shot.id}.${n}`),
+          ];
+          for (const key of keys) expect(texts[`truco.comic.${comic}.${key}`], key).toBeTruthy();
         }
       }
     }
   });
 
-  it("wait for a tap where something is said, except a caption that only sets the scene", () => {
-    for (const { id, hold, words } of COMIC_IDS.flatMap(shotsOf))
-      if (hold) expect(words?.every(({ as }) => as === "caption") ?? true, id).toBe(true);
+  it("wait for a tap where something is said, and go on where nothing is", () => {
+    for (const { id, hold, says } of COMIC_IDS.flatMap(shotsOf)) expect(!!hold, id).toBe(!says);
+  });
+
+  it("have their music, which changes with the scene and goes on until the next", () => {
+    for (const shot of COMIC_IDS.flatMap(shotsOf))
+      if (shot.music) expect(existsSync(`static/audio/story/${shot.music}.ogg`)).toBe(true);
+    const shots = shotsOf("opening");
+    const at = (id: string) =>
+      musicOf(
+        shots,
+        shots.findIndex((shot) => shot.id === id),
+      );
+    expect(at("window")).toEqual({ music: "/audio/story/lluvia.ogg", rain: true });
+    expect(at("warned")).toEqual({ music: "/audio/story/club.ogg", rain: false });
+    expect(at("street")).toEqual({ music: "/audio/story/maestro.ogg", rain: true });
+  });
+
+  it("write each line letter by letter: a tap ends it, and the next one goes on", async () => {
+    render(Comic, { comic: "opening", onDone: vi.fn() });
+    const first = "Recién llegás al barrio. Es de noche, llueve y no conocés a nadie.";
+    const written = () => document.querySelector(".line")!.firstChild!.textContent;
+    await vi.advanceTimersByTimeAsync(900);
+    expect(written()!.length).toBeGreaterThan(2);
+    expect(written()!.length).toBeLessThan(first.length);
+    await next();
+    expect(written()).toBe(first);
+    await next();
+    expect(showing()).toBe("arrives");
+    expect(document.querySelector("[aria-live]")!.textContent).toMatch(/^En tu pueblo/);
+    await next();
+    await next();
+    expect(showing()).toBe("bus");
+    await fireEvent.click(screen.getByRole("button", { name: "Atrás" }));
+    expect(showing()).toBe("arrives");
+    expect(written()).toMatch(/^En tu pueblo/); // whole, without waiting
   });
 
   it("come one picture at a time, and end with the last", async () => {
     const onDone = vi.fn();
     render(Comic, { comic: "opening", onDone });
-    const { length } = shotsOf("opening");
-    expect(screen.getByText("Recién llegás al barrio.")).toBeTruthy();
-    for (let i = 1; i < length; i++) await next();
-    expect(showing()).toBe("street");
+    for (let i = 0; i < 200 && !screen.queryByRole("button", { name: "A jugar" }); i++)
+      await next();
+    expect(showing()).toBe("waits");
+    expect(document.querySelector("[aria-live]")!.textContent).toBe("Paciencia.");
+    const end = screen.getByRole("button", { name: "A jugar" });
+    await fireEvent.click(end); // his line, whole
     expect(onDone).not.toHaveBeenCalled();
-    await fireEvent.click(screen.getByRole("button", { name: "A jugar" }));
+    await fireEvent.click(end);
     expect(onDone).toHaveBeenCalledOnce();
   });
 
-  it("go on by themselves where two scenes are joined, but not after going back", async () => {
+  it("go on by themselves where nothing is said, and only there", async () => {
     render(Comic, { comic: "opening", onDone: vi.fn() });
-    await vi.advanceTimersByTimeAsync(20_000);
+    await vi.advanceTimersByTimeAsync(60_000);
     expect(showing()).toBe("arrives");
-    await next();
-    await vi.advanceTimersByTimeAsync(3_900);
-    expect(showing()).toBe("room");
-    await fireEvent.click(screen.getByRole("button", { name: "Atrás" }));
-    await vi.advanceTimersByTimeAsync(20_000);
-    expect(showing()).toBe("bus");
+    for (let i = 0; i < 200 && showing() !== "trembles"; i++) await next();
+    await vi.advanceTimersByTimeAsync(4_000);
+    expect(showing()).toBe("laughs");
   });
 
   it("can be skipped", async () => {

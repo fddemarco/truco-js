@@ -1,12 +1,14 @@
 /**
  * The story's comics: what a chapter is made of. Each one is a list of shots, one picture of
- * 1376 x 768 at a time, with how it comes in, how the camera moves over it and what is said.
+ * 1376 x 768 at a time, with how it comes in, how the camera moves over it, what is said in the
+ * box under it and what music there is.
  */
 import type { Hero } from "../story.svelte";
 import { artUrl } from "$lib/art";
+import type { Character } from "$lib/avatar/avatar";
 import { OPENING } from "./opening";
 
-/** The words over a picture. All of it is in percent of the picture: `x` and `y` are the middle,
+/** The words over a picture: a canto, a laugh, a score. All of it is in percent of the picture: `x` and `y` are the middle,
  * `size` the height of the letters, so that they stay inside the balloon that is drawn there. */
 export interface Words {
   /** Its message is `truco.comic.<comic>.<text>`. */
@@ -35,6 +37,8 @@ export type Enter = "fade" | "dark" | "wipe" | "push" | "iris" | "flash" | "halv
 
 export interface Shot {
   id: string;
+  /** The shot whose picture it is, if it isn't its own. */
+  picture?: string;
   enter: Enter;
   words?: Words[];
   /** From where to where the camera goes. */
@@ -44,7 +48,16 @@ export interface Shot {
   /** How many seconds that takes. */
   slow?: number;
   shake?: boolean;
-  /** Goes on by itself after this many milliseconds. Without it, it waits for a tap. */
+  /** Who says each line of the box, null for whoever tells the story: the line is the message
+   * `truco.comic.<comic>.<shot>.<n>`, from 0. */
+  says?: readonly (Character | null)[];
+  /** A recording of the last line. */
+  voice?: string;
+  /** The piece that starts here and goes round until another does (scripts/music/scores/story.ts),
+   * and whether it rains. Neither changes in a shot without `music`. */
+  music?: string;
+  rain?: boolean;
+  /** Only for a shot that says nothing: it goes on by itself after this many milliseconds. */
   hold?: number;
 }
 
@@ -53,8 +66,16 @@ export type ComicId = keyof typeof COMICS;
 export const COMIC_IDS = Object.keys(COMICS) as ComicId[];
 
 export const shotsOf = (comic: ComicId): Shot[] => COMICS[comic];
-export const pictureOf = (comic: ComicId, { id }: Shot): string =>
-  artUrl(`/comics/${comic}/${id}.webp`);
+/** The music of a shot: its own, or what was playing. */
+export function musicOf(shots: Shot[], at: number): { music: string | null; rain: boolean } {
+  const from = shots.slice(0, at + 1).findLast((shot) => shot.music);
+  return {
+    music: from ? `/audio/story/${from.music}.ogg` : null,
+    rain: !!from?.rain,
+  };
+}
+export const pictureOf = (comic: ComicId, { id, picture = id }: Shot): string =>
+  artUrl(`/comics/${comic}/${picture}.webp`);
 
 /** Who each comic is drawn for: the player is in its pictures. */
 export const DRAWN: Record<ComicId, readonly Hero[]> = { opening: ["novato"] };
