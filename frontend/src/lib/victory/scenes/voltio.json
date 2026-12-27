@@ -2,23 +2,28 @@
   "words": [
     {
       "id": "gg",
-      "says": "GG."
+      "says": "GG.",
+      "recorded": true
     },
     {
       "id": "ez",
-      "says": "EZ."
+      "says": "EZ.",
+      "recorded": true
     },
     {
       "id": "noobs",
-      "says": "Noobs."
+      "says": "Noobs.",
+      "recorded": true
     },
     {
       "id": "noobies",
-      "says": "Noobies."
+      "says": "Noobies.",
+      "recorded": true
     },
     {
       "id": "lag",
-      "says": "Lag?"
+      "says": "Lag?",
+      "recorded": true
     }
   ]
 }

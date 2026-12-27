@@ -2,19 +2,23 @@
   "words": [
     {
       "id": "exterminated",
-      "says": "Exterminated."
+      "says": "Exterminated.",
+      "recorded": true
     },
     {
       "id": "mission-accomplished",
-      "says": "Mission accomplished."
+      "says": "Mission accomplished.",
+      "recorded": true
     },
     {
       "id": "gotcha",
-      "says": "Gotcha."
+      "says": "Gotcha.",
+      "recorded": true
     },
     {
       "id": "bounty-collected",
-      "says": "Bounty collected."
+      "says": "Bounty collected.",
+      "recorded": true
     }
   ]
 }

@@ -2,19 +2,23 @@
   "words": [
     {
       "id": "as-always",
-      "says": "As always."
+      "says": "As always.",
+      "recorded": true
     },
     {
       "id": "obviously",
-      "says": "Obviously."
+      "says": "Obviously.",
+      "recorded": true
     },
     {
       "id": "so-trivial",
-      "says": "So trivial."
+      "says": "So trivial.",
+      "recorded": true
     },
     {
       "id": "calculated",
-      "says": "Calculated."
+      "says": "Calculated.",
+      "recorded": true
     }
   ]
 }
