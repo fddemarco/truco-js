@@ -601,16 +601,12 @@ export const en: Record<SharedKey, string> = {
     "At the table, hold the microphone button and say the canto (truco, quiero, envido, your tanto...). The microphone is open only while you hold it. Irse al mazo and no quiero ask for confirmation.",
   "inputs.camera": "Make señas with the camera",
   "inputs.cameraHint":
-    "Adds a camera button at the table. The camera starts off in every game: it turns on only when you press that button, and off when you press it again.",
-  "inputs.cameraWhen": "With the camera on, read señas",
-  "inputs.cameraWhen.turn": "Only on my turn (off between turns)",
-  "inputs.cameraWhen.game": "The whole game",
+    "Adds a camera button at the table. The camera starts off in every game: it turns on only when you press that button, and off when you press it again. In interactive mode it reads the whole game; in strict, only in your turn.",
   "inputs.gestureHint":
     "The camera reads some official señas badly: you can make an easier face instead. The table still shows the official seña.",
   "inputs.gestureFor": "Gesture for {sena}",
   "inputs.official": "Official",
   "inputs.gesture.ceno": "Frown",
-  "inputs.gesture.cachetes": "Puff your cheeks",
   "inputs.gesture.labios_apretados": "Press your lips together (a line)",
   "inputs.gesture.ojos_cerrados": "Close both eyes",
   "inputs.localOnly": "Processed on this device: no audio or image is sent",

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { beforeNavigate } from "$app/navigation";
   import { CHARACTER_NAMES } from "$lib/avatar/avatar";
+  import CameraTest from "$lib/dev/CameraTest.svelte";
   import MediaSheet, { TABS, type Tab } from "$lib/dev/MediaSheet.svelte";
   import PageHeader from "$lib/components/PageHeader.svelte";
   import Switch from "$lib/components/Switch.svelte";
@@ -127,6 +128,7 @@
     keep();
   }
   let media = $state<Tab | null>(null);
+  let testing = $state(false);
   /** What an avatar can say as the MVP. */
   function say(character: string, words: string[]) {
     next.voices[character] = words;
@@ -269,6 +271,13 @@
           >
         {/if}
       </div>
+      {#if name === "voiceAndCamera" && shows(name)}
+        <p class="text-sm">
+          <button type="button" class="btn mr-2 text-sm" onclick={() => (testing = true)}
+            >Medir la cámara</button
+          >Cuántas señas te lee bien, en un minuto.
+        </p>
+      {/if}
       {#if old}
         <p class="text-sm">Apagada para todos: lo que falta es borrar su código.</p>
       {:else}
@@ -484,3 +493,4 @@
 {#if media}
   <MediaSheet bind:tab={media} voices={next.voices} onvoices={say} onClose={() => (media = null)} />
 {/if}
+{#if testing}<CameraTest onClose={() => (testing = false)} />{/if}

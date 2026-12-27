@@ -20,9 +20,13 @@ describe("blendshapes detector (v0)", () => {
 
   it("reads only the gestures it is given", () => {
     expect(strongest(activations("blendshapes", { jawOpen: 0.4 }, null, ["sena_06"]))).toBeNull();
-    expect(strongest(activations("blendshapes", { cheekPuff: 0.6 }, null, ["cachetes"]))).toBe(
-      "cachetes",
-    );
+    expect(
+      strongest(
+        activations("blendshapes", { mouthPressLeft: 0.6, mouthPressRight: 0.6 }, null, [
+          "labios_apretados",
+        ]),
+      ),
+    ).toBe("labios_apretados");
   });
 });
 
@@ -62,10 +66,13 @@ describe("geometry detector (v1)", () => {
 
 describe("Pipeline", () => {
   it("reads an alternative gesture as the seña it is bound to", () => {
-    const s = syntheticSession({ gestures: ["cachetes"] });
-    const pipe = new Pipeline("blendshapes", { binding: { sena_05: "cachetes" }, view: s.view });
+    const s = syntheticSession({ gestures: ["labios_apretados"] });
+    const pipe = new Pipeline("blendshapes", {
+      binding: { sena_05: "labios_apretados" },
+      view: s.view,
+    });
     const made = s.frames.flatMap((f) => pipe.push(f).made ?? []);
-    expect(made.map((m) => [m.sena, m.gesture])).toEqual([["sena_05", "cachetes"]]);
+    expect(made.map((m) => [m.sena, m.gesture])).toEqual([["sena_05", "labios_apretados"]]);
     expect(made[0].durationMs).toBeGreaterThan(2000);
   });
 
@@ -77,5 +84,71 @@ describe("Pipeline", () => {
     const made = s.frames.flatMap((f) => pipe.push(f).made ?? []);
     // (Talking at the end opens the mouth: seña 07.)
     expect(made[0].sena).toBe("sena_12");
+  });
+});
+
+describe("resting detector (v2)", () => {
+  const all = Object.values(OFFICIAL);
+  const pipeline = (kind: "geometry" | "resting") =>
+    new Pipeline(kind, { binding: OFFICIAL, view: { w: 1, h: 1 } });
+  /** 15 frames a second of `face`, from `t` for `ms`. */
+  function feed(pipe: Pipeline, face: Record<string, number> | null, t: number, ms: number) {
+    const made = [];
+    for (let at = t; at < t + ms; at += 1000 / 15) made.push(pipe.pushFeatures(face, at).made);
+    return made.flatMap((m) => m?.sena ?? []);
+  }
+
+  it("measures every gesture from the player's own resting face", () => {
+    // A face that rests with a crooked mouth and its brows up.
+    const rest = { mouthLeft: 0.25, browInnerUp: 0.4, browOuterUpLeft: 0.4, browOuterUpRight: 0.4 };
+    const base = baselineOf([rest]);
+    const act = (f: Record<string, number>) => activations("resting", f, base, all);
+    expect(Math.max(...Object.values(act(rest)))).toBe(0);
+    expect(strongest(act({ ...rest, mouthLeft: 0.6 }))).toBe("sena_04");
+    // From fixed limits, the same mouth is a seña with nearly no movement.
+    const small = { ...rest, mouthLeft: 0.32 };
+    expect(strongest(activations("geometry", small, base, all))).toBe("sena_04");
+    expect(strongest(act(small))).toBeNull();
+  });
+
+  it("learns a resting face that looks like a seña", () => {
+    const rest = { jawOpen: 0.3 };
+    const pipe = pipeline("resting");
+    feed(pipe, rest, 0, 2500);
+    expect(feed(pipe, rest, 2500, 3000)).toEqual([]);
+    expect(pipe.pushFeatures(rest, 5600).holding).toBeNull();
+    // Before, it was held for ever.
+    const before = pipeline("geometry");
+    feed(before, rest, 0, 5500);
+    expect(before.pushFeatures(rest, 5600).holding).toBe("sena_07");
+  });
+
+  it("keeps a seña through a reading that misses it", () => {
+    const wink = { eyeBlinkRight: 0.9 };
+    const run = (kind: "geometry" | "resting") => {
+      const pipe = pipeline(kind);
+      return [
+        ...feed(pipe, {}, 0, 3000),
+        ...feed(pipe, wink, 3000, 600),
+        ...feed(pipe, null, 3600, 60),
+        ...feed(pipe, wink, 3667, 600),
+        ...feed(pipe, {}, 4300, 1000),
+      ];
+    };
+    expect(run("geometry")).toEqual(["sena_02", "sena_02"]);
+    expect(run("resting")).toEqual(["sena_02"]);
+  });
+
+  it("doesn't take a syllable for an open mouth", () => {
+    const run = (kind: "geometry" | "resting") => {
+      const pipe = pipeline(kind);
+      feed(pipe, {}, 0, 3000);
+      return [0, 1, 2, 3].flatMap((i) => [
+        ...feed(pipe, { jawOpen: 0.4 }, 3000 + i * 600, 270),
+        ...feed(pipe, {}, 3270 + i * 600, 330),
+      ]);
+    };
+    expect(run("geometry")).toHaveLength(4);
+    expect(run("resting")).toEqual([]);
   });
 });

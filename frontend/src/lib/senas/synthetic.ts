@@ -23,7 +23,6 @@ const FACES: Partial<Record<Target, Blendshapes>> = {
   // Like a real nose wrinkle: the sneer scores barely move.
   sena_12: { noseSneerLeft: 0.12, noseSneerRight: 0.12, browDownLeft: 0.2, browDownRight: 0.2 },
   ceno: { browDownLeft: 0.6, browDownRight: 0.6 },
-  cachetes: { cheekPuff: 0.6 },
   labios_apretados: { mouthPressLeft: 0.6, mouthPressRight: 0.6 },
   ojos_cerrados: { eyeBlinkLeft: 0.9, eyeBlinkRight: 0.9 },
   sonrisa: { mouthSmileLeft: 0.7, mouthSmileRight: 0.7, cheekSquintLeft: 0.4 },

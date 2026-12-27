@@ -1,7 +1,6 @@
 <script lang="ts">
   import { SENA_NAMES, SPOTS } from "$lib/avatar/avatar";
   import { t, type MessageKey } from "$lib/i18n.svelte";
-  import { CAMERA_WHEN, type CameraWhen } from "$lib/inputs";
   import { HARD_SENAS, profile, updateProfile, type HardSena } from "$lib/profile.svelte";
   import { ALTERNATIVES, type Alternative } from "$lib/senas/gestures";
   import Switch from "./Switch.svelte";
@@ -39,21 +38,6 @@
     />
 
     {#if profile.camera}
-      <fieldset class="space-y-1 sm:pl-4">
-        <legend class="font-semibold">{t("inputs.cameraWhen")}</legend>
-        {#each CAMERA_WHEN as when (when)}
-          <label class="flex items-center gap-2">
-            <input
-              type="radio"
-              name="camera-when"
-              checked={profile.cameraWhen === when}
-              onchange={() => updateProfile({ cameraWhen: when as CameraWhen })}
-            />
-            {t(`inputs.cameraWhen.${when}` as MessageKey)}
-          </label>
-        {/each}
-      </fieldset>
-
       <div class="space-y-2 sm:pl-4">
         <p class="text-xs text-slate-600">{t("inputs.gestureHint")}</p>
         {#each HARD_SENAS as sena (sena)}

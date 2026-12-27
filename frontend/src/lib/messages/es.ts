@@ -600,16 +600,12 @@ export const es = {
     "En la mesa, mantené apretado el botón del micrófono y decí el canto (truco, quiero, envido, tu tanto...). El micrófono se abre solo mientras lo apretás. Irse al mazo y no quiero piden confirmación.",
   "inputs.camera": "Hacer señas con la cámara",
   "inputs.cameraHint":
-    "Agrega un botón de cámara en la mesa. La cámara empieza apagada en cada partida: se prende solo si tocás ese botón, y se apaga cuando lo volvés a tocar.",
-  "inputs.cameraWhen": "Con la cámara prendida, lee las señas",
-  "inputs.cameraWhen.turn": "Solo en mi turno (se apaga entre turnos)",
-  "inputs.cameraWhen.game": "Toda la partida",
+    "Agrega un botón de cámara en la mesa. La cámara empieza apagada en cada partida: se prende solo si tocás ese botón, y se apaga cuando lo volvés a tocar. En modo interactivo lee toda la partida; en estricto, solo en tu turno.",
   "inputs.gestureHint":
     "La cámara lee mal algunas señas oficiales: podés hacer un gesto más fácil en su lugar. En la mesa se sigue viendo la seña oficial.",
   "inputs.gestureFor": "Gesto para {sena}",
   "inputs.official": "Oficial",
   "inputs.gesture.ceno": "Fruncir el ceño",
-  "inputs.gesture.cachetes": "Inflar los cachetes",
   "inputs.gesture.labios_apretados": "Apretar los labios (una línea)",
   "inputs.gesture.ojos_cerrados": "Cerrar los dos ojos",
   "inputs.localOnly": "Se procesa en este dispositivo: no se envía audio ni imagen",

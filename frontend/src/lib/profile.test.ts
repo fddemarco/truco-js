@@ -25,19 +25,17 @@ describe("profile", () => {
     expect(parseProfile(JSON.stringify({ voice: "yes", camera: 1 }))).toMatchObject({
       voice: false,
       camera: false,
-      cameraWhen: "turn",
       cameraGestures: {},
     });
     const p = parseProfile(
       JSON.stringify({
         voice: true,
         camera: true,
-        cameraWhen: "game",
-        cameraGestures: { sena_05: "cachetes", sena_12: "nope", sena_01: "ceno" },
+        cameraGestures: { sena_05: "labios_apretados", sena_12: "cachetes", sena_01: "ceno" },
       }),
     );
-    expect(p).toMatchObject({ voice: true, camera: true, cameraWhen: "game" });
-    expect(p.cameraGestures).toEqual({ sena_05: "cachetes" });
+    expect(p).toMatchObject({ voice: true, camera: true });
+    expect(p.cameraGestures).toEqual({ sena_05: "labios_apretados" });
   });
 
   it("keeps each timing slider on its range and steps, and drops anything else", () => {

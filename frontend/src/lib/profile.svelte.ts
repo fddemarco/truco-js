@@ -14,7 +14,6 @@ import {
 } from "$lib/keys";
 import { DEFAULT_TIMING, onRange, TIMING_RANGES, type Timing } from "$lib/animation";
 import { DEFAULT_SCORING, parseScoring, type ScoringPrefs } from "$lib/scoring";
-import { isCameraWhen, type CameraWhen } from "$lib/inputs";
 import { ALTERNATIVES, type Alternative } from "$lib/senas/gestures";
 import { CARD_SIZES, parseCardScale } from "$lib/playedCards";
 
@@ -52,8 +51,6 @@ export interface Profile {
    * itself starts off in every game until that button is pressed. Off by default.
    */
   camera: boolean;
-  /** Once switched on at a table, the camera reads during the player's turn or the whole game. */
-  cameraWhen: CameraWhen;
   /** An easier face for a seña the camera reads badly (input only; the table shows the official one). */
   cameraGestures: CameraGestures;
   /**
@@ -108,7 +105,6 @@ export const DEFAULT_PROFILE: Profile = {
   scoring: DEFAULT_SCORING,
   voice: false,
   camera: false,
-  cameraWhen: "turn",
   cameraGestures: {},
   whispers: false,
   wholeTeam: false,
@@ -147,7 +143,6 @@ export function parseProfile(raw: string | null): Profile {
     scoring: parseScoring(data.scoring),
     voice: data.voice === true,
     camera: data.camera === true,
-    cameraWhen: isCameraWhen(data.cameraWhen) ? data.cameraWhen : DEFAULT_PROFILE.cameraWhen,
     cameraGestures: parseGestures(data.cameraGestures),
     whispers: data.whispers === true,
     wholeTeam: data.wholeTeam === true,

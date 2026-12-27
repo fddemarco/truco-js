@@ -10,7 +10,7 @@
 import { SENAS, type Sena } from "$lib/avatar/avatar";
 
 /** Easier faces the camera may accept instead of an official seña. */
-export const ALTERNATIVES = ["ceno", "cachetes", "labios_apretados", "ojos_cerrados"] as const;
+export const ALTERNATIVES = ["ceno", "labios_apretados", "ojos_cerrados"] as const;
 export type Alternative = (typeof ALTERNATIVES)[number];
 
 /** A gesture: an official seña's face (its seña id) or an alternative. */
