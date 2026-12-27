@@ -26,4 +26,6 @@ It is behind the `story` flag, and `/dev` starts it at any league.
   `places.json` and `static/ui/story/*.svg` are written by `uv run tools/story/maps.py`: change the script, never them. A new rival needs a place there and in `tiers.ts`.
 - `lib/story/partido.ts`: deals a partido (`createTable`), and `tell` listens to truco's table (`TrucoPage`) for its end. Only the game in `story().table` counts, once.
 - A table that belongs to something else goes back there with `TableShell`'s `back`; the shared kit knows nothing about the story.
+- The last partido is a `Kind` of its own (`final`), against `ROCA` (`tiers.ts`), who isn't a rival of any league: ask `rivalOf` who is across the table.
+  Its prize is `SECRET` (`prizes.ts`): never name it anywhere the player sees before `story().final`.
 - Its texts are in `lib/truco/messages.ts`. The player's character never speaks, and nothing says whether it is Novato or Novata.

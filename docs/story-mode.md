@@ -13,6 +13,7 @@ It is behind the `story` flag: switch it on at `/dev`, where a section also star
 - With the same difference too, the first place is settled with one more partido. When more than two tie, the rivals play each other first, and the player whoever is left.
 - A partido given up keeps the player's points and gives the rival all of theirs.
 - Winning a league opens a series against its champion. A series lost can be asked for again.
+- Winning the world champion's series opens the last partido, against Roca: one to 30, as many times as the player wants.
 - The champion's hints (assisted mode) are never on.
 
 | League | Rivals | A match is | Against the champion |
@@ -45,6 +46,7 @@ It is chosen in Settings, under Profile, where the ones still to win say how.
 | Mundial | the cast's black, white and gold, and the pupils' | Tiburón's |
 
 - The clothes of each league come for Novato and for Novata, whoever the player is.
+- Beating Roca gives him as he was. Until then the picker shows a "?", and nothing says that it is his.
 - The ten avatars of always are everybody's from the first day, and none is sold.
 - The seats that nobody chose for get only those ten, and never someone who is already at the table in other clothes.
 
@@ -70,7 +72,7 @@ The maps are drawn by `uv run tools/story/maps.py`, from Natural Earth's outline
 ## The rivals
 
 They are in `frontend/src/lib/story/tiers.ts`, each with the bot that plays for them. `mentiroso~15` is the bot `mentiroso` with 15% of its moves at random: how the levels in between are made.
-Each champion is truco's champion at the noise of its title (50%, 25% and 10%), and Tiburón's is 5%.
+Each champion is truco's champion at the noise of its title (50%, 25% and 10%), and Tiburón's is 5%. Roca, at the end, has it whole: he wins 58% of partidos to 30 against Tiburón.
 
 The chances were measured with the app's own bots, 1,000 to 2,000 leagues each. A player as good as the bot Contador, and one as good as the national champion, end first this often:
 
@@ -88,7 +90,7 @@ The other matches of each round are played by the rivals' own bots in the browse
 ## What is missing
 
 - The achievement for beating champions.
-- The story itself: Roca's lessons, what the rivals say, and who he was.
+- The story itself, told with comics: what happens before each league, and who Roca was. For now he says it in three sentences at the last partido.
 - With partners: 2 v 2 and 3 v 3.
 
 Why the progress is on the device: [the record](adr/2026-12-27-story-progress-stays-on-the-device.md). Why it looks like this: [the UI decision](ui-decisions/2026-12-27-the-story-is-a-map.md). Why the avatars are locked on the device and not by the API: [the record](adr/2026-12-27-avatars-are-won-on-the-device.md). Why fósforos and not money skip the waits: [the record](adr/2026-12-27-waits-are-skipped-with-fosforos-never-money.md).

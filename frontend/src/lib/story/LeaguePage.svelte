@@ -9,7 +9,7 @@
   import { deal, lookBack, scoringFor } from "./partido";
   import Positions from "./Positions.svelte";
   import Prizes from "./Prizes.svelte";
-  import { leaguePrizes } from "./prizes";
+  import { leaguePrizes, SECRET } from "./prizes";
   import RocaSays from "./RocaSays.svelte";
   import {
     catchUp,
@@ -17,12 +17,13 @@
     seriesState,
     startLeague,
     startSeries,
+    finalIsOpen,
     story,
     tierOf,
     isTravelling,
     type Kind,
   } from "./story.svelte";
-  import { championOf, TIER_IDS, toWin, type TierId } from "./tiers";
+  import { championOf, FINAL_TARGET, ROCA, TIER_IDS, toWin, type TierId } from "./tiers";
   import StoryWait from "./StoryWait.svelte";
   import Versus from "./Versus.svelte";
 
@@ -52,7 +53,7 @@
   /** The partido left on a table: this league's goes on, and another's comes first. */
   const table = $derived(story().table);
 
-  const atLeague = $derived(table?.tier === id && table.kind !== "series");
+  const atLeague = $derived(table?.tier === id && ["match", "playoff"].includes(table.kind));
 
   let busy = $state(false);
   let error = $state<string | null>(null);
@@ -142,7 +143,24 @@
   {/if}
 {/snippet}
 
+<!-- After the world champion, the true one. -->
+{#snippet lastPartido()}
+  <section class="box space-y-4 text-center" aria-labelledby="story-final">
+    <h2 id="story-final" class="text-xl font-black text-amber-200">{t("truco.story.final")}</h2>
+    <div class="text-left"><RocaSays was text={t("truco.story.final.roca")} /></div>
+    <Versus {me} rival={ROCA} />
+    {#if story().final}
+      <p>{t("truco.story.finalWon")}</p>
+      <Prizes won={[SECRET]} />
+    {:else}
+      <p>{t("truco.story.to", { target: FINAL_TARGET })}</p>
+    {/if}
+    {@render playButton("final", tier.rivals.length)}
+  </section>
+{/snippet}
+
 <div class="min-w-0 space-y-5">
+  {#if after === undefined && finalIsOpen()}{@render lastPartido()}{/if}
   {#if gone}
     <div class="box" role="status">
       <p class="font-bold text-amber-200">{t("truco.story.goneTitle")}</p>

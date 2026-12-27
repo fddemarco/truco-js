@@ -43,6 +43,21 @@ describe("the avatar picker", () => {
     expect(screen.getByRole("status").textContent?.trim()).toBe("Tocá uno para ver cómo se gana.");
   });
 
+  it("keeps the end of the story to itself", async () => {
+    const { unmount } = render(CharacterPicker, { value: "roca", onChange: vi.fn() });
+    const last = toWin().getAllByRole("button").at(-1)!;
+    expect(last.textContent).toContain("???");
+    expect(screen.queryByRole("group", { name: "Ropa" })).toBeNull();
+    await fireEvent.click(last);
+    expect(screen.getByRole("status").textContent).toContain("Nadie sabe quién es");
+    unmount();
+    setStory({ final: true });
+    render(CharacterPicker, { value: "roca", onChange: vi.fn() });
+    expect(screen.queryByText("???")).toBeNull();
+    const clothes = within(screen.getByRole("group", { name: "Ropa" }));
+    expect(clothes.getByRole("button", { name: "Campeón" })).toBeTruthy();
+  });
+
   it("dresses the one chosen in what was won", async () => {
     const onChange = vi.fn();
     render(CharacterPicker, { value: "novato_barrial", onChange });

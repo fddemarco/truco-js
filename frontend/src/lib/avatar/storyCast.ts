@@ -1,6 +1,6 @@
 /**
  * The avatars won in truco's story mode ($lib/story/prizes), with their names: the rivals, the
- * other pupil, and the clothes of each league, as `<avatar>_<league>`. The backend has the same
+ * other pupil, the clothes of each league, as `<avatar>_<league>`, and Roca as he was. The backend has the same
  * ids, and a seat never gets one of them at random.
  */
 export const STORY_CAST = {
@@ -34,6 +34,7 @@ export const STORY_CAST = {
   sombra_mundial: "Sombra",
   cazadora_mundial: "Cazadora",
   voltio_mundial: "Voltio",
+  roca_campeon: "Roca",
 } as const;
 
 export type StoryCharacter = keyof typeof STORY_CAST;

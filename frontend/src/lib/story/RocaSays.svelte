@@ -2,12 +2,13 @@
   import { avatarSrc, CHARACTER_NAMES } from "$lib/avatar/avatar";
 
   // Roca, the player's teacher, explains what comes: his face and one or two sentences.
-  let { text }: { text: string } = $props();
+  // At the end he does it as who he was.
+  let { text, was = false }: { text: string; was?: boolean } = $props();
 </script>
 
 <figure class="flex items-start gap-3">
   <img
-    src={avatarSrc("roca")}
+    src={avatarSrc(was ? "roca_campeon" : "roca")}
     alt={CHARACTER_NAMES.roca}
     class="h-14 w-14 shrink-0 rounded-full bg-amber-950 object-cover ring-2 ring-amber-300/60"
   />
