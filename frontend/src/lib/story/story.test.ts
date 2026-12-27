@@ -151,6 +151,7 @@ describe("the story", () => {
       series: { provincial: [1, 1] },
       table: null,
       waits: { mundial: { from: 5, minutes: 20 } },
+      final: false,
     });
     for (const bad of [null, "", "{", "3", "[]"]) expect(parseStory(bad).won).toEqual([]);
   });

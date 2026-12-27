@@ -18,20 +18,23 @@ import {
   type League,
   type Next,
 } from "./league";
-import { prizeOf } from "./prizes";
-import { meet, TIER_IDS, TIERS, toWin, type Tier, type TierId } from "./tiers";
+import { prizeOf, SECRET } from "./prizes";
+import { meet, ROCA, TIER_IDS, TIERS, toWin, type Rival, type Tier, type TierId } from "./tiers";
 
 /** Who the player is in the story. The other one, Roca's other pupil, is a rival. */
 export const HEROES = ["novato", "novata"] as const;
 export type Hero = (typeof HEROES)[number];
 
-export type Kind = "match" | "playoff" | "series";
+/** `final` is the one against Roca, which comes after the last series and has no rival number. */
+export const KINDS = ["match", "playoff", "series", "final"] as const;
+export type Kind = (typeof KINDS)[number];
 
 /** The partido on the table: its game's id, and what it is worth. */
 export interface StoryTable {
   id: string;
   tier: TierId;
   kind: Kind;
+  /** Which of the league's rivals, from 1; the champion's number in the final. */
   rival: number;
 }
 
@@ -47,6 +50,8 @@ export interface Story {
   table: StoryTable | null;
   /** What each league waits for before its next partido: a trip, or its start. */
   waits: Partial<Record<TierId, Wait>>;
+  /** Whether Roca was beaten. */
+  final: boolean;
 }
 
 export interface Wait {
@@ -64,6 +69,7 @@ const fresh = (): Story => ({
   series: {},
   table: null,
   waits: {},
+  final: false,
 });
 
 const isTier = (value: unknown): value is TierId => TIER_IDS.some((id) => id === value);
@@ -75,8 +81,8 @@ function parseTable(raw: unknown): StoryTable | null {
   const { id, tier, kind, rival } = raw as Record<string, unknown>;
   if (typeof id !== "string" || !isTier(tier) || !isCount(rival, TIERS[tier].rivals.length))
     return null;
-  if (kind !== "match" && kind !== "playoff" && kind !== "series") return null;
-  return rival === PLAYER ? null : { id, tier, kind, rival: Number(rival) };
+  const known = KINDS.find((each) => each === kind);
+  return !known || rival === PLAYER ? null : { id, tier, kind: known, rival: Number(rival) };
 }
 
 /** A stored story: what can't be read is left out, and the rest is kept. */
@@ -96,6 +102,7 @@ export function parseStory(raw: string | null): Story {
     won: tiers(data.won),
     beaten: tiers(data.beaten),
     table: parseTable(data.table),
+    final: data.final === true,
   };
   const leagues = Object(data.leagues) as Record<string, unknown>;
   const series = Object(data.series) as Record<string, unknown>;
@@ -144,6 +151,10 @@ function change(changes: Partial<Story>): void {
 /** A league with the rivals this player meets. */
 export const tierOf = (tier: TierId): Tier => meet(TIERS[tier], kept.hero);
 
+/** Who is across the table in a partido. */
+export const rivalOf = (tier: TierId, kind: Kind, rival: number): Rival =>
+  kind === "final" ? ROCA : tierOf(tier).rivals[rival - 1];
+
 /** What the player wears: each league won changes one thing. */
 export function look(): StoryCharacter {
   const last = TIER_IDS.findLast((id) => kept.won.includes(id));
@@ -165,6 +176,7 @@ export const currentTier = (): TierId =>
 
 /** Whether this player can wear an avatar: it is everybody's, or they won it. */
 export function isWon(character: Character): boolean {
+  if (character === SECRET) return kept.final;
   const prize = prizeOf(character);
   return !prize || (prize.champion ? kept.beaten : kept.won).includes(prize.tier);
 }
@@ -173,6 +185,9 @@ export function chooseHero(hero: Hero): void {
   change({ hero });
   log.info("story.started", { hero });
 }
+
+/** Whether Roca waits at the club: the world champion lost their series. */
+export const finalIsOpen = (): boolean => kept.beaten.includes(TIER_IDS[TIER_IDS.length - 1]);
 
 /* ---------- Trips and rests ---------- */
 
@@ -229,7 +244,7 @@ function moveOn(tier: TierId): void {
  * rests as if it had ended. */
 export function startLeague(tier: TierId, seed = Math.floor(Math.random() * 2 ** 32)): void {
   const { table } = kept;
-  if (!isOpen(tier) || (table?.tier === tier && table.kind !== "series")) return;
+  if (!isOpen(tier) || (table?.tier === tier && ["match", "playoff"].includes(table.kind))) return;
   const left = ["match", "playoff"].includes(nextIn(tier)?.kind ?? "");
   change({ leagues: { ...kept.leagues, [tier]: newLeague(seed) } });
   if (left) wait({ [tier]: TIERS[tier].rest });
@@ -272,9 +287,13 @@ export async function finish(id: string, points: readonly [number, number]): Pro
   log.info("story.partido", {
     tier,
     kind,
-    rival: TIERS[tier].rivals[rival - 1].id,
+    rival: rivalOf(tier, kind, rival).id,
     points: points.join("-"),
   });
+  if (kind === "final") {
+    change({ table: null, final: kept.final || won });
+    return;
+  }
   if (kind === "series") {
     const [mine, theirs] = kept.series[tier] ?? [0, 0];
     const now: [number, number] = won ? [mine + 1, theirs] : [mine, theirs + 1];

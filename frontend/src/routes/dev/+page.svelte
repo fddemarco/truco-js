@@ -198,6 +198,12 @@
   }
 
   const LEAGUES = ["Barrial", "Provincial", "Nacional", "Mundial"];
+  /** The story with every champion beaten: only Roca is left. */
+  function startStoryAtTheEnd() {
+    const all = [...TIER_IDS];
+    setStory({ hero: story().hero ?? "novato", won: all, beaten: all });
+    storyAt = LEAGUES.at(-1)!;
+  }
   /** The story with the leagues before one won, to try it. */
   let storyAt = $state<string | null>(null);
   function startStoryAt(tier: number) {
@@ -477,6 +483,7 @@
           onclick={() => setStory({ hero: story().hero ?? "novato", won: [...TIER_IDS] })}
           >Todas ganadas</button
         >
+        <button type="button" class="btn" onclick={startStoryAtTheEnd}>El final</button>
       </div>
       {#if storyAt}<p role="status" class="text-sm">Lista para la liga {storyAt}.</p>{/if}
     </section>

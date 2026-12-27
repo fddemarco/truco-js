@@ -47,6 +47,7 @@ class Character(StrEnum):
     SOMBRA_MUNDIAL = "sombra_mundial"
     CAZADORA_MUNDIAL = "cazadora_mundial"
     VOLTIO_MUNDIAL = "voltio_mundial"
+    ROCA_CAMPEON = "roca_campeon"
 
 
 class Marker(StrEnum):
@@ -141,6 +142,7 @@ CHARACTER_NAMES = {
     Character.SOMBRA_MUNDIAL: "Sombra",
     Character.CAZADORA_MUNDIAL: "Cazadora",
     Character.VOLTIO_MUNDIAL: "Voltio",
+    Character.ROCA_CAMPEON: "Roca",
 }
 
 TEAM_NAMES = (
