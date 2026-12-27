@@ -35,7 +35,7 @@ describe("the partidos between rivals", () => {
         const next = nextFor(tier, league);
         if (next?.kind !== "match" && next?.kind !== "playoff") return { league, next };
         const match = { a: PLAYER, b: next.rival, playoff: next.kind === "playoff" };
-        league = await playField(tier, withPartido(league, match, PLAYER));
+        league = await playField(tier, withPartido(league, match, [30, 20]));
         expect(due(tier, league)).toEqual([]);
       }
     };

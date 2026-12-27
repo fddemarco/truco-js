@@ -9,7 +9,9 @@ It is behind the `story` flag: switch it on at `/dev`, where a section also star
 - The player meets the rivals in a fixed order, from the easiest to the champion, who is always the last.
 - **A lost partido is never played again.** The league can be, from its first round, as many times as the player wants. A league won stays won.
 - Giving a partido up loses it. Closing the app doesn't: it goes on from the league's page. If this device no longer has it, it is lost.
-- A tie for the first place is settled with one more partido. When more than two tie, the rivals play each other first, and the player whoever is left.
+- A tie of wins is settled by the difference of points: scored less received, over every partido of the league.
+- With the same difference too, the first place is settled with one more partido. When more than two tie, the rivals play each other first, and the player whoever is left.
+- A partido given up keeps the player's points and gives the rival all of theirs.
 - Winning a league opens a series against its champion. A series lost can be asked for again.
 - The champion's hints (assisted mode) are never on.
 
@@ -30,16 +32,16 @@ Tie-breaks and series always go by the reglamento.
 They are in `frontend/src/lib/story/tiers.ts`, each with the bot that plays for them. `mentiroso~15` is the bot `mentiroso` with 15% of its moves at random: how the levels in between are made.
 Each champion is truco's champion at the noise of its title (50%, 25% and 10%), and Tiburón's is 5%.
 
-The chances were measured with the app's own bots before building it. A player as good as the bot Contador, and one as good as the national champion, end first this often:
+The chances were measured with the app's own bots, 1,000 to 2,000 leagues each. A player as good as the bot Contador, and one as good as the national champion, end first this often:
 
 | League | Contador | National champion |
 |---|---|---|
-| Barrial | 72% | 75% |
-| Provincial | 64% | 63% |
-| Nacional | 14% | 48% |
-| Mundial | 3% | 25% |
+| Barrial | 61% | 62% |
+| Provincial | 58% | 56% |
+| Nacional | 17% | 44% |
+| Mundial | 4% | 24% |
 
-The Nacional was measured with the reglamento against everyone. After changing a rival's bot, a league's length or its rivals, measure again.
+The extra partido comes in fewer than 1 league in 100. The Nacional was measured with the reglamento against everyone. After changing a rival's bot, a league's length or its rivals, measure again.
 
 The other matches of each round are played by the rivals' own bots in the browser, as soon as the player's ends, so the table is true. They go by the reglamento to the league's points, because the bots' sim has no flor.
 

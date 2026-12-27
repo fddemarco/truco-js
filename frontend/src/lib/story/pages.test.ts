@@ -85,7 +85,7 @@ describe("a league's page", () => {
   it("asks before starting over, and then does", async () => {
     startLeague("barrial", 1);
     sit({ id: "a", tier: "barrial", kind: "match", rival: 1 });
-    await finish("a", false);
+    await finish("a", [9, 15]);
     render(LeaguePage, { id: "barrial" });
     await fireEvent.click(button("Empezar la liga de nuevo"));
     await fireEvent.click(button("Cancelar"));

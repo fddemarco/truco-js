@@ -29,7 +29,7 @@ const messages = gameMessages({
     "truco.story.wonLeague": "Ganada",
     "truco.story.beaten": "Ganada, y {name} también perdió su serie",
     "truco.story.barrial.roca":
-      "Jugás una vez contra cada uno, a 15. Al campeón lo tenés al final: cuando llegues, ya vas a saber cómo viene la tabla.",
+      "Jugás una vez contra cada uno, a 15. Al campeón lo tenés al final: cuando llegues, ya vas a saber cómo viene la tabla. Si hay empate pasa el de mejor diferencia de tantos, así que peleá hasta los partidos perdidos.",
     "truco.story.provincial.roca":
       "Ahora es a 30, con malas y buenas: da tiempo para remontar un partido, y también para perderlo.",
     "truco.story.nacional.roca":
@@ -40,7 +40,7 @@ const messages = gameMessages({
     "truco.story.next": "Fecha {n} de {total}",
     "truco.story.playoff": "Desempate por el primer puesto",
     "truco.story.playoffText":
-      "Terminaron con las mismas victorias. Un partido más, y el que gana pasa.",
+      "Terminaron con las mismas victorias y la misma diferencia de tantos. Un partido más, y el que gana pasa.",
     "truco.story.to": "A {target}",
     "truco.story.best": "Al mejor de {best}, a {target}",
     "truco.story.score": "{name} {mine}, {rival} {theirs}",
@@ -72,6 +72,8 @@ const messages = gameMessages({
     "truco.story.wonShort": "G",
     "truco.story.lostColumn": "Perdidos",
     "truco.story.lostShort": "P",
+    "truco.story.difference": "Diferencia de tantos",
+    "truco.story.differenceShort": "Dif",
     "truco.story.champion": "Campeón de la liga",
     "truco.story.you": "Vos",
     "truco.story.series": "Serie contra {name}",
@@ -109,7 +111,7 @@ const messages = gameMessages({
     "truco.story.wonLeague": "Won",
     "truco.story.beaten": "Won, and {name} lost the series too",
     "truco.story.barrial.roca":
-      "You play each of them once, to 15. The champion comes last: by then you'll know how the table looks.",
+      "You play each of them once, to 15. The champion comes last: by then you'll know how the table looks. A tie goes to the best difference of points, so fight even for the partidos you're losing.",
     "truco.story.provincial.roca":
       "Now it's to 30, with malas and buenas: there's time to turn a partido around, and to lose it too.",
     "truco.story.nacional.roca":
@@ -120,7 +122,7 @@ const messages = gameMessages({
     "truco.story.next": "Round {n} of {total}",
     "truco.story.playoff": "Tie-break for first place",
     "truco.story.playoffText":
-      "You ended with as many wins. One more partido, and whoever wins goes up.",
+      "You ended with as many wins and the same difference of points. One more partido, and whoever wins goes up.",
     "truco.story.to": "To {target}",
     "truco.story.best": "Best of {best}, to {target}",
     "truco.story.score": "{name} {mine}, {rival} {theirs}",
@@ -151,6 +153,8 @@ const messages = gameMessages({
     "truco.story.wonShort": "W",
     "truco.story.lostColumn": "Lost",
     "truco.story.lostShort": "L",
+    "truco.story.difference": "Difference of points",
+    "truco.story.differenceShort": "Diff",
     "truco.story.champion": "The league's champion",
     "truco.story.you": "You",
     "truco.story.series": "Series against {name}",

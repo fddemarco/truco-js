@@ -65,19 +65,18 @@ export async function deal(
 }
 
 /** Tell the story about a game on the table, whichever it is: it only listens to its own, once
- * it is over. Giving it up loses it. */
+ * it is over. Giving it up loses it with the points it had, and gives the rival all of theirs. */
 export async function tell(view: GameView): Promise<void> {
   if (story().table?.id !== view.id) return;
-  const winner = view.result?.winner;
-  if (view.ended) await finish(view.id, view.ended.winners.includes(0));
-  else if (winner !== null && winner !== undefined)
-    await finish(view.id, winner === view.seats[0].team);
+  const mine = view.seats[0].team;
+  if (view.ended) await finish(view.id, [view.score[mine], view.target]);
+  else if (view.result) await finish(view.id, [view.score[mine], view.score[1 - mine]]);
 }
 
 /**
  * How the partido left on the table is, when the player comes back to the story without it: it
  * can go on, it had ended, or it is no longer there. A partido left for so long that this device
- * dropped it counts as left, so it is lost.
+ * dropped it counts as left, so it is lost without a point.
  */
 export async function lookBack(): Promise<"open" | "ended" | "gone" | null> {
   const table = story().table;
@@ -88,7 +87,8 @@ export async function lookBack(): Promise<"open" | "ended" | "gone" | null> {
   if (res?.data) await tell(res.data as GameView);
   else if (res?.response.status === 404) {
     log.warn("story.partido_gone", { game_id: table.id });
-    await finish(table.id, false);
+    const { tier, kind, rival } = table;
+    await finish(table.id, [0, scoringFor(tier, kind, TIERS[tier].rivals[rival - 1]).target]);
     return "gone";
   }
   return story().table ? "open" : "ended";

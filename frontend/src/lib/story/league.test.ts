@@ -15,19 +15,23 @@ import { TIER_IDS, TIERS, toWin, type Tier } from "./tiers";
 
 const { barrial, provincial, nacional } = TIERS;
 
+/** The points of a partido to 15 that `winner` won by `by`. */
+const by = (a: number, winner: number, margin: number): [number, number] =>
+  winner === a ? [15, 15 - margin] : [15 - margin, 15];
+
 /** The others' partidos, each won by whoever `winner` says (the first of the two if it doesn't). */
 function others(tier: Tier, league: League, winner = (a: number, _b: number) => a): League {
   let now = league;
   for (let next = due(tier, now)[0]; next; next = due(tier, now)[0])
-    now = withPartido(now, next, winner(next.a, next.b));
+    now = withPartido(now, next, by(next.a, winner(next.a, next.b), 5));
   return now;
 }
-/** The player wins or loses the partido that comes. */
-function play(tier: Tier, league: League, won: boolean): League {
+/** The player wins or loses the partido that comes, by so many points. */
+function play(tier: Tier, league: League, won: boolean, margin = 5): League {
   const next = nextFor(tier, league);
   if (next?.kind !== "match" && next?.kind !== "playoff") throw new Error("nothing to play");
   const match = { a: PLAYER, b: next.rival, playoff: next.kind === "playoff" };
-  return withPartido(league, match, won ? PLAYER : next.rival);
+  return withPartido(league, match, by(PLAYER, won ? PLAYER : next.rival, margin));
 }
 
 describe("the rounds of a league", () => {
@@ -88,7 +92,21 @@ describe("a league", () => {
     expect(canStillWin(barrial, league)).toBe(false);
   });
 
-  it("settles a tie for the first place with one more partido", () => {
+  it("settles a tie of wins by the difference of points", () => {
+    // The player loses only to the champion, who loses only to rival 1, always by 5 points.
+    const winner = (a: number, b: number) => (a === 1 && b === 3 ? 1 : Math.max(a, b));
+    const end = (margin: number) => {
+      let league = newLeague(1);
+      for (const won of [true, true, false])
+        league = others(barrial, play(barrial, league, won, won ? margin : 5), winner);
+      return league;
+    };
+    expect(nextFor(barrial, end(6))).toEqual({ kind: "won" });
+    expect(standings(barrial, end(6)).map((row) => row.difference)).toEqual([7, 5, -6, -6]);
+    expect(nextFor(barrial, end(4))).toEqual({ kind: "lost", place: 2 });
+  });
+
+  it("settles a tie of wins and of points with one more partido", () => {
     // The player loses only to the champion, who loses only to rival 1.
     let league = newLeague(1);
     const winner = (a: number, b: number) => (a === 1 && b === 3 ? 1 : Math.max(a, b));
@@ -109,7 +127,8 @@ describe("a league", () => {
     for (const won of wins) {
       league = play(barrial, league, won);
       const next = due(barrial, league).filter((match) => !match.playoff);
-      for (const match of next) league = withPartido(league, match, winner(match.a, match.b));
+      for (const match of next)
+        league = withPartido(league, match, by(match.a, winner(match.a, match.b), 5));
     }
     const top = standings(barrial, league).filter((row) => row.won === 2);
     expect(top.map((row) => row.team).sort()).toEqual([PLAYER, 3]);
@@ -119,7 +138,7 @@ describe("a league", () => {
     for (let i = 0; i < 3; i++) {
       three = play(barrial, three, false);
       for (const match of due(barrial, three).filter((m) => !m.playoff))
-        three = withPartido(three, match, winner(match.a, match.b));
+        three = withPartido(three, match, by(match.a, winner(match.a, match.b), 5));
     }
     expect(due(barrial, three)).toEqual([{ a: 1, b: 2, playoff: true }]);
     three = others(barrial, three, (_, b) => b);
@@ -152,15 +171,17 @@ describe("a league read back", () => {
     {},
     { ...league, seed: "x" },
     { ...league, playoff: null },
-    { ...league, matches: [{ a: 0, b: 6, won: [1, 0] }] }, // no such rival
-    { ...league, matches: [{ a: 2, b: 1, won: [1, 0] }] },
-    { ...league, matches: [{ a: 0, b: 1, won: [2, 2] }] }, // two winners
-    { ...league, matches: [{ a: 0, b: 1, won: [3, 0] }] },
+    { ...league, matches: [{ a: 0, b: 6, won: [1, 0], points: [9, 9] }] }, // no such rival
+    { ...league, matches: [{ a: 2, b: 1, won: [1, 0], points: [9, 9] }] },
+    { ...league, matches: [{ a: 0, b: 1, won: [2, 2], points: [9, 9] }] }, // two winners
+    { ...league, matches: [{ a: 0, b: 1, won: [3, 0], points: [9, 9] }] },
+    { ...league, matches: [{ a: 0, b: 1, won: [1, 0] }] }, // without its points
+    { ...league, matches: [{ a: 0, b: 1, won: [1, 0], points: [9, -1] }] },
     {
       ...league,
       matches: [
-        { a: 0, b: 1, won: [1, 0] },
-        { a: 0, b: 1, won: [1, 0] },
+        { a: 0, b: 1, won: [1, 0], points: [9, 9] },
+        { a: 0, b: 1, won: [1, 0], points: [9, 9] },
       ],
     },
   ])("is dropped when it can't be one: %j", (raw) => {

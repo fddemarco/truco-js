@@ -20,8 +20,8 @@ function botOf(tier: Tier, team: number): Bot {
   return build(spec);
 }
 
-/** The seat that wins a partido between two bots. */
-export function playPartido(bots: readonly [Bot, Bot], target: number, rng: Rng): number {
+/** The points each of two bots ends a partido with. */
+export function playPartido(bots: readonly [Bot, Bot], target: number, rng: Rng): [number, number] {
   const partido = new Partido(target, rng.int(2));
   const seen = new Observation();
   for (const bot of bots) bot.reset?.();
@@ -35,7 +35,7 @@ export function playPartido(bots: readonly [Bot, Bot], target: number, rng: Rng)
     }
     partido.close();
   }
-  return partido.winner;
+  return [partido.score[0], partido.score[1]];
 }
 
 /** The league with every partido between rivals that was due. The same league always gives the
@@ -52,7 +52,7 @@ export async function playField(tier: Tier, league: League): Promise<League> {
     const before = (playoff ? now.playoff : now.matches).find((m) => m.a === a && m.b === b);
     const game = before ? before.won[0] + before.won[1] : 0;
     const rng = new Rng(mix(league.seed, a, b, game, Number(playoff)));
-    now = withPartido(now, next, playPartido([bot(a), bot(b)], tier.target, rng) === 0 ? a : b);
+    now = withPartido(now, next, playPartido([bot(a), bot(b)], tier.target, rng));
     await new Promise((resolve) => setTimeout(resolve)); // the page goes on drawing
   }
   return now;

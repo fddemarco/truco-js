@@ -175,12 +175,19 @@ export function startSeries(tier: TierId): void {
 /** A partido of the story was dealt: until it ends, it is the only one. */
 export const sit = (table: StoryTable): void => change({ table });
 
-/** The partido on the table ended. Any other game, or this one told again, changes nothing. */
-export async function finish(id: string, won: boolean): Promise<void> {
+/** The partido on the table ended, with the player's points and the rival's: whoever has more won.
+ * Any other game, or this one told again, changes nothing. */
+export async function finish(id: string, points: readonly [number, number]): Promise<void> {
   const { table } = kept;
   if (table?.id !== id) return;
   const { tier, kind, rival } = table;
-  log.info("story.partido", { tier, kind, rival: TIERS[tier].rivals[rival - 1].id, won });
+  const won = points[0] > points[1];
+  log.info("story.partido", {
+    tier,
+    kind,
+    rival: TIERS[tier].rivals[rival - 1].id,
+    points: points.join("-"),
+  });
   if (kind === "series") {
     const [mine, theirs] = kept.series[tier] ?? [0, 0];
     const now: [number, number] = won ? [mine + 1, theirs] : [mine, theirs + 1];
@@ -193,7 +200,7 @@ export async function finish(id: string, won: boolean): Promise<void> {
   change({
     table: null,
     leagues: league
-      ? { ...kept.leagues, [tier]: withPartido(league, match, won ? PLAYER : rival) }
+      ? { ...kept.leagues, [tier]: withPartido(league, match, points) }
       : kept.leagues,
   });
   await catchUp(tier);

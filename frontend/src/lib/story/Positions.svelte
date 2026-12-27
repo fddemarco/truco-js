@@ -9,6 +9,7 @@
   let { tier, rows, me }: { tier: Tier; rows: Row[]; me: { name: string; character: Character } } =
     $props();
 
+  const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "0");
   const teamOf = (team: number) => (team === PLAYER ? me : tier.rivals[team - 1]);
 </script>
 
@@ -29,6 +30,9 @@
         >
         <th scope="col" class="num"
           ><abbr title={t("truco.story.lostColumn")}>{t("truco.story.lostShort")}</abbr></th
+        >
+        <th scope="col" class="num wide"
+          ><abbr title={t("truco.story.difference")}>{t("truco.story.differenceShort")}</abbr></th
         >
       </tr>
     </thead>
@@ -58,6 +62,7 @@
           <td class="num">{row.played}</td>
           <td class="num font-black text-amber-200">{row.won}</td>
           <td class="num">{row.played - row.won}</td>
+          <td class="num wide">{signed(row.difference)}</td>
         </tr>
       {/each}
     </tbody>
@@ -69,6 +74,9 @@
     min-width: 2.25rem;
     text-align: center;
     font-variant-numeric: tabular-nums;
+  }
+  .wide {
+    min-width: 3rem;
   }
   abbr {
     text-decoration: none;

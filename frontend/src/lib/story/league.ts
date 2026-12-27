@@ -10,11 +10,13 @@ import { toWin, type Tier } from "./tiers.ts";
 
 export const PLAYER = 0;
 
-/** The partidos each of two teams has won against the other. */
+/** How two teams did against each other: the partidos each has won, and its points in all of
+ * them. */
 export interface Match {
   a: number;
   b: number;
   won: [number, number];
+  points: [number, number];
 }
 
 export interface League {
@@ -22,7 +24,8 @@ export interface League {
   seed: number;
   /** The matches played, one of them maybe halfway. */
   matches: Match[];
-  /** The partidos to settle who is first, when several end with as many matches won. */
+  /** The partidos to settle who is first, when several end with as many matches won and the same
+   * difference. */
   playoff: Match[];
 }
 
@@ -30,7 +33,7 @@ export interface Row {
   team: number;
   played: number;
   won: number;
-  /** Partidos won less partidos lost: a match can have several. */
+  /** Points scored less points against, in every partido. */
   difference: number;
 }
 
@@ -71,7 +74,7 @@ const between = (matches: readonly Match[], a: number, b: number) =>
 const winnerOf = (match: Match | undefined, need: number): number | null =>
   !match ? null : match.won[0] >= need ? match.a : match.won[1] >= need ? match.b : null;
 
-/** The table: matches won, then partidos won less lost, then whoever is better known. */
+/** The table: matches won, then the difference of points, then whoever is better known. */
 export function standings(tier: Tier, league: League): Row[] {
   const need = toWin(tier.bestOf);
   const rows: Row[] = Array.from({ length: teamsOf(tier) }, (_, team) => {
@@ -80,7 +83,7 @@ export function standings(tier: Tier, league: League): Row[] {
     let difference = 0;
     for (const m of league.matches) {
       if (m.a !== team && m.b !== team) continue;
-      const [mine, theirs] = m.a === team ? m.won : [m.won[1], m.won[0]];
+      const [mine, theirs] = m.a === team ? m.points : [m.points[1], m.points[0]];
       difference += mine - theirs;
       const winner = winnerOf(m, need);
       if (winner === null) continue;
@@ -93,8 +96,8 @@ export function standings(tier: Tier, league: League): Row[] {
   return rows.sort(
     (x, y) =>
       y.won - x.won ||
-      Number(y.team === settled) - Number(x.team === settled) ||
       y.difference - x.difference ||
+      Number(y.team === settled) - Number(x.team === settled) ||
       y.team - x.team,
   );
 }
@@ -102,11 +105,12 @@ export function standings(tier: Tier, league: League): Row[] {
 const over = (tier: Tier, rows: readonly Row[]) =>
   rows.every((row) => row.played === teamsOf(tier) - 1);
 
-/** Who shares the first place, the player last: they only play whoever is left of the rest. */
+/** Who shares the first place, with as many wins and the same difference, the player last: they
+ * only play whoever is left of the rest. */
 function tied(rows: readonly Row[]): number[] {
-  const most = Math.max(...rows.map((row) => row.won));
+  const [first] = [...rows].sort((x, y) => y.won - x.won || y.difference - x.difference);
   return rows
-    .filter((row) => row.won === most)
+    .filter((row) => row.won === first.won && row.difference === first.difference)
     .map((row) => row.team)
     .sort((x, y) => Number(x === PLAYER) - Number(y === PLAYER) || x - y);
 }
@@ -178,7 +182,8 @@ export function nextFor(tier: Tier, league: League): Next | null {
   return { kind: "lost", place: rows.findIndex((row) => row.team === PLAYER) + 1 };
 }
 
-/** Whether the player can still end first. */
+/** Whether the player can still win as many matches as whoever ends first: the difference of
+ * points is anyone's until the last one. */
 export function canStillWin(tier: Tier, league: League): boolean {
   const rows = standings(tier, league);
   const mine = rows.find((row) => row.team === PLAYER)!;
@@ -186,18 +191,27 @@ export function canStillWin(tier: Tier, league: League): boolean {
   return rows.every((row) => row.won <= best);
 }
 
-/** The league with one more partido played: `a` won it, or `b` did. */
+/** The league with one more partido played, and the points each made: whoever has more won. */
 export function withPartido(
   league: League,
   { a, b, playoff }: { a: number; b: number; playoff: boolean },
-  winner: number,
+  points: readonly [number, number],
 ): League {
   const part = playoff ? "playoff" : "matches";
-  const before = between(league[part], a, b)?.won ?? [0, 0];
-  const won: [number, number] =
-    winner === a ? [before[0] + 1, before[1]] : [before[0], before[1] + 1];
+  const before = between(league[part], a, b);
+  const first = points[0] > points[1];
+  const add = (x: number, y: number, to: [number, number] = [0, 0]): [number, number] => [
+    to[0] + x,
+    to[1] + y,
+  ];
+  const match: Match = {
+    a,
+    b,
+    won: add(Number(first), Number(!first), before?.won),
+    points: add(points[0], points[1], before?.points),
+  };
   const others = league[part].filter((m) => m.a !== a || m.b !== b);
-  return { ...league, [part]: [...others, { a, b, won }] };
+  return { ...league, [part]: [...others, match] };
 }
 
 /** A league kept in the browser, or null if it can't be one of this tier's. */
@@ -217,11 +231,21 @@ export function parseLeague(tier: Tier, raw: unknown): League | null {
         m.a < m.b &&
         m.won.every((x: unknown) => Number.isInteger(x) && Number(x) >= 0 && Number(x) <= need) &&
         m.won[0] + m.won[1] < 2 * need &&
+        Array.isArray(m.points) &&
+        m.points.length === 2 &&
+        m.points.every((x: unknown) => Number.isInteger(x) && Number(x) >= 0) &&
         !seen.has(key);
       seen.add(key);
       return fits;
     });
-    return good ? list.map(({ a, b, won }: Match) => ({ a, b, won: [won[0], won[1]] })) : null;
+    return good
+      ? list.map(({ a, b, won, points }: Match) => ({
+          a,
+          b,
+          won: [won[0], won[1]],
+          points: [points[0], points[1]],
+        }))
+      : null;
   };
   const played = read(matches, toWin(tier.bestOf));
   const settling = read(playoff, 1);

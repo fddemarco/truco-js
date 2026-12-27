@@ -30,12 +30,12 @@ async function play(tier: TierId, won: boolean) {
   if (next?.kind !== "match" && next?.kind !== "playoff") throw new Error("nothing to play");
   const id = `local.${++games}`;
   sit({ id, tier, kind: next.kind, rival: next.rival });
-  await finish(id, won);
+  await finish(id, won ? [15, 5] : [5, 15]);
 }
 async function series(tier: TierId, won: boolean) {
   const id = `local.${++games}`;
   sit({ id, tier, kind: "series", rival: TIERS[tier].rivals.length });
-  await finish(id, won);
+  await finish(id, won ? [15, 5] : [5, 15]);
 }
 
 beforeEach(() => {
@@ -86,11 +86,11 @@ describe("the story", () => {
   it("counts a partido once, and no other game", async () => {
     startLeague("barrial", 5);
     sit({ id: "local.mine", tier: "barrial", kind: "match", rival: 1 });
-    await finish("local.other", true);
+    await finish("local.other", [15, 5]);
     expect(story().table?.id).toBe("local.mine");
-    await finish("local.mine", true);
+    await finish("local.mine", [15, 5]);
     const { leagues } = story();
-    await finish("local.mine", true);
+    await finish("local.mine", [15, 5]);
     expect(story().leagues).toBe(leagues);
   });
 
@@ -144,7 +144,15 @@ describe("the story", () => {
 
 describe("a partido of the story", () => {
   const view = (id: string, more: object) =>
-    ({ id, seats: [{ team: 0 }, { team: 1 }], result: null, ended: null, ...more }) as GameView;
+    ({
+      id,
+      seats: [{ team: 0 }, { team: 1 }],
+      score: [0, 0],
+      target: 15,
+      result: null,
+      ended: null,
+      ...more,
+    }) as GameView;
 
   it("is dealt with the rival's bot, name and version", async () => {
     vi.mocked(createTable).mockResolvedValue({ id: "local.n" });
@@ -185,13 +193,14 @@ describe("a partido of the story", () => {
     sit({ id: "a", tier: "barrial", kind: "match", rival: 1 });
     await tell(view("a", {}));
     expect(story().table).not.toBeNull();
-    await tell(view("a", { result: { winner: 0 } }));
+    await tell(view("a", { score: [15, 9], result: { winner: 0 } }));
     sit({ id: "b", tier: "barrial", kind: "match", rival: 2 });
-    await tell(view("b", { ended: { reason: "forfeit", seat: 0, winners: [1] } }));
+    await tell(view("b", { score: [7, 3], ended: { reason: "forfeit", seat: 0, winners: [1] } }));
     const mine = story().leagues.barrial!.matches.filter((m) => m.a === 0);
-    expect(mine.map((m) => m.won)).toEqual([
-      [1, 0],
-      [0, 1],
+    // Given up at 7 to 3, the rival gets all of theirs.
+    expect(mine).toEqual([
+      { a: 0, b: 1, won: [1, 0], points: [15, 9] },
+      { a: 0, b: 2, won: [0, 1], points: [7, 15] },
     ]);
   });
 
@@ -204,11 +213,20 @@ describe("a partido of the story", () => {
     expect(await lookBack()).toBe("open");
     answer({ data: view("a", {}), response: { status: 200 } });
     expect(await lookBack()).toBe("open");
-    answer({ data: view("a", { result: { winner: 0 } }), response: { status: 200 } });
+    answer({
+      data: view("a", { score: [15, 9], result: { winner: 0 } }),
+      response: { status: 200 },
+    });
     expect(await lookBack()).toBe("ended");
     sit({ id: "b", tier: "barrial", kind: "match", rival: 2 });
     answer({ error: {}, response: { status: 404 } });
     expect(await lookBack()).toBe("gone");
     expect(nextIn("barrial")).toMatchObject({ rival: 3 });
+    expect(story().leagues.barrial!.matches).toContainEqual({
+      a: 0,
+      b: 2,
+      won: [0, 1],
+      points: [0, 15],
+    });
   });
 });
