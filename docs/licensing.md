@@ -46,6 +46,4 @@ The server's Python packages aren't given to anyone, so they aren't in the app's
 
 Checked on 2026-12-27. Delete each line once it is settled.
 
-- **The origin of three sounds and the page's background isn't certain:** `card`, `shuffle` and `turn` in `frontend/static/audio/`, and `frontend/static/ui/pattern.webp`. The owner says that Claude made them for the app (2026-12-27).
-  What the repository keeps doesn't show it: `import-art.mjs` cuts `card` out of "2 s of room noise around two snaps", which sounds like a recording, and the background comes from a painted `.jpg`. The originals were never committed.
 - **The model that reads faces has no clear licence.** Google's page for it doesn't say one. The browser gets it from Google, so we don't give out copies, but find out before the camera goes in the Android app. MediaPipe's notice also says that it sends usage metrics to Google and that players have to agree to that.

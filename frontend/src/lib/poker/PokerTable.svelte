@@ -1,6 +1,5 @@
 <script lang="ts">
   import { MediaQuery } from "svelte/reactivity";
-  import { play as sound } from "$lib/audio.svelte";
   import ScreenButton from "$lib/components/ScreenButton.svelte";
   import { MOBILE_QUERY } from "$lib/controls";
   import { i18n, t } from "$lib/i18n.svelte";
@@ -70,13 +69,6 @@
   );
   const raising = $derived(view.seats.some((s) => (s.bet ?? 0) > 0));
   const turn = $derived(thinking ? beatSeat : busy ? null : (view.to_act ?? null));
-
-  const myTurn = $derived(options !== null);
-  let hadTurn = false;
-  $effect(() => {
-    if (myTurn && !hadTurn) sound("turn");
-    hadTurn = myTurn;
-  });
 
   async function send(move: PokerMove) {
     sending = true;

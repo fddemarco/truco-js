@@ -3,7 +3,7 @@ paths:
   - "assets/**"
   - "tools/art/**"
   - "docs/art-prompts.md"
-  - "frontend/scripts/{import-art,generate-cards}.mjs"
+  - "frontend/scripts/{import-art,generate-cards,pattern}.mjs"
 ---
 
 # Art
@@ -24,4 +24,4 @@ How each kind is made, the prompts and the bar to pass: `docs/art-prompts.md`.
 - Import approved art: `cd frontend && pnpm import-art [--partial] [--only hub]`.
 - Cut out or edit a painted avatar: `uv run tools/art/avatars.py --help`.
 - Redraw the English deck: `uv run tools/art/english_deck.py`, then import it.
-- Small drawings, textures and icons: `cd frontend && pnpm gen-cards`. The mahjong tiles: `pnpm gen-mahjong`.
+- Small drawings, textures and icons: `cd frontend && pnpm gen-cards`. The mahjong tiles: `pnpm gen-mahjong`. The pages' paper: `pnpm gen-pattern`.

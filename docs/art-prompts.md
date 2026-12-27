@@ -224,8 +224,7 @@ people in focus. Nothing busy in the centre: the table and the cards go on top.
 - **`felt.png`** (1024×1024): > A **seamless, tileable** texture of dark green billiard felt (#1f6b38), seen straight from above, evenly lit, with fine fibres and very subtle noise. No seams, no lighting gradient, no shadows, no objects.
 - **`wood.png`** (1024×1024): > A **seamless, tileable** texture of dark lacquered mahogany for the rim of a card table, seen straight from above, horizontal grain, a soft varnish sheen, evenly lit. No seams, no knots near the edges, no objects.
 
-Also in `assets/ui/` (optional): `pattern.jpg`, the page background (a faint cream fileteado
-pattern).
+The page's background, a faint cream fileteado, isn't painted: `frontend/scripts/pattern.mjs` draws it (`pnpm gen-pattern`).
 
 ### 3.3 Review checklist
 
@@ -233,15 +232,13 @@ pattern).
 - [ ] The cards and the green chips stay readable on top of the felt.
 - [ ] `bg-room.png` has nothing sharp or bright in the middle third.
 
-## Part 4: Music and sound effects
+## Part 4: Music
 
 Optional: a missing file stays silent. Put them in `assets/audio/` as `.ogg` (or `.mp3`/`.wav`
 with ffmpeg installed) and run `pnpm import-art --partial`; they are written to
-`frontend/static/audio/<name>.ogg`. The import cleans every sound up (see `AUDIO` in
-`frontend/scripts/import-art.mjs`): music is trimmed of silence, faded and normalised to −16 LUFS
-in two passes; effects are cut to a window of the source (`trim`, in seconds; re-check it with a
-waveform when you replace a source), high-passed, denoised, faded and brought to about −12 LUFS
-with a limiter at −1 dBFS. Intermediate WAVs go to `assets/work/audio/`.
+`frontend/static/audio/<name>.ogg`. The import trims their silence, fades them and normalises them
+to −16 LUFS (`MUSIC` in `frontend/scripts/import-art.mjs`). Intermediate WAVs go to
+`assets/work/audio/`.
 
 Truco brings `music-*` and songs of its own; `menu-1..3` and `settings` are the menus' playlist
 (`songs.ts`). Every other game's music isn't imported: it is written as
@@ -253,9 +250,8 @@ scores and recorded with `pnpm music` (`.claude/rules/music.md`).
 | `music-2.ogg` (optional) | A second track in the same mood, a little more upbeat. | 2–3 min |
 | `menu-1.ogg` … `menu-3.ogg` | Music for the menus (home, new game, rules, bots). | 1–2 min |
 | `settings.ogg` | Music for the settings page. | 2–3 min |
-| `turn.ogg` | A soft chime: it's your move. | < 2 s |
-| `card.ogg` | A card slapped onto felt. | < 0.4 s |
-| `shuffle.ogg` | A riffle shuffle of a small deck. | ~1.5 s |
+
+The effects (`card`, `shuffle`) are made of noise and sines by `uv run tools/sounds/effects.py`.
 
 ## Part 5: The hub's matchboxes
 

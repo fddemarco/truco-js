@@ -6,6 +6,7 @@ paths:
   - "frontend/src/lib/songs.ts"
   - "frontend/src/lib/components/PlaylistSettings.svelte"
   - "frontend/static/audio/**"
+  - "tools/sounds/**"
 ---
 
 # Music
@@ -20,6 +21,7 @@ paths:
   `band.ts` has the instruments, `theory.ts` chords and voicings, `perform.ts` how a score is played (swing, strums, breathing, small delays), `render.ts` the recording and its levels.
 - **To add or change one:** edit the score, `cd frontend && pnpm music --check` (bars that don't add up are errors; a `!` is a long note that rubs against its chord, sometimes on purpose), then `pnpm music <game>/<song>` (needs ffmpeg, about 10 s a song).
   Record only what changed: every version stays in git.
+- **The effects** (`card`, `shuffle`) are sums of noise and sines: `uv run tools/sounds/effects.py [name...]`.
 - Instrumental only, original or with a licence that lets us redistribute it: say where it comes from in `static/audio/LICENSES.md`.
 - One `<audio>` element plays everything; a song is fetched when its turn comes and never precached by the service worker (`/audio/` is left out). Keep it so: the tables have no time to spare on a phone.
 - **The playlist tab** (Ajustes, `PlaylistSettings.svelte`) is a jukebox: each game's playlist, or one for the whole app, or everything at random, with play, skip, shuffle and repeat, and a tick per song.

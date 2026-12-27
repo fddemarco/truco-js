@@ -13,7 +13,6 @@
     SWEEP_MS,
     type Beat,
   } from "$lib/animation";
-  import { play } from "$lib/audio.svelte";
   import {
     avatarSrc,
     CHARACTER_NAMES,
@@ -147,16 +146,10 @@
   // The end of the partido: once the last move has played out.
   const gameOver = $derived(!!view.result && !busy);
 
-  // A chime when the move passes to the viewer (once the table has caught up).
+  // The move is the viewer's (once the table has caught up).
   const myMove = $derived(
     !busy && view.me !== null && view.to_act === view.me && view.actions.length > 0,
   );
-  let hadMove = false;
-
-  $effect(() => {
-    if (myMove && !hadMove) play("turn");
-    hadMove = myMove;
-  });
 
   // --- seating and camera -----------------------------------------------------------------
   // Columns are physical positions along the table, from the viewer's left to right: the
