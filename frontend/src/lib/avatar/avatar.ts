@@ -9,7 +9,7 @@
 
 // Relative, not $lib: plain Node (`pnpm import-art`) imports this module.
 import { artUrl } from "../art.ts";
-import { STORY_CAST, type StoryCharacter } from "./storyCast.ts";
+import { STORY_CAST, STORY_CHARACTERS, type StoryCharacter } from "./storyCast.ts";
 
 export type Sena =
   "sena_01" | "sena_02" | "sena_03" | "sena_04" | "sena_05" | "sena_06" | "sena_07" | "sena_12";
@@ -98,9 +98,12 @@ export const CHARACTER_COUNTRIES: Record<FreeCharacter, Country> = {
   voltio: "jp",
 };
 
-/** Whether it is one that anybody can choose. */
-export function isCharacter(value: unknown): value is FreeCharacter {
-  return typeof value === "string" && (CHARACTERS as readonly string[]).includes(value);
+/** The ones who were in the app before the story; its own rivals are all Argentine. */
+export const countryOf = (character: Character): Country =>
+  (CHARACTER_COUNTRIES as Partial<Record<Character, Country>>)[wearerOf(character)] ?? "ar";
+
+export function isCharacter(value: unknown): value is Character {
+  return typeof value === "string" && Object.hasOwn(CHARACTER_NAMES, value);
 }
 
 /** Every image name a character has: `base` and one per seña. 9 in total. */
@@ -120,10 +123,8 @@ export function variantFor(sena?: Sena, spot?: BodySpot): string {
   return sena;
 }
 
-/** The story is one against one, without señas, so those who are only in it have just the base. */
 export function avatarSrc(character: Character, sena?: Sena, spot?: BodySpot): string {
-  const variant = character in STORY_CAST ? "base" : variantFor(sena, spot);
-  return artUrl(`/avatars/${character}/${variant}.webp`);
+  return artUrl(`/avatars/${character}/${variantFor(sena, spot)}.webp`);
 }
 
 /** The full character (not cropped to the head frame), for choosing an avatar. */
@@ -133,5 +134,12 @@ export function avatarPortrait(character: Character): string {
 
 /** All of a character's images, for preloading so a short seña never flashes blank. */
 export function avatarVariants(character: Character): string[] {
-  return [...new Set([avatarSrc(character), ...SENAS.map((sena) => avatarSrc(character, sena))])];
+  return VARIANTS.map((v) => artUrl(`/avatars/${character}/${v}.webp`));
 }
+
+/** Whoever wears these clothes: `novato` for `novato_barrial`, and anyone else is themselves. */
+export const wearerOf = (character: Character): Character => character.split("_")[0] as Character;
+
+/** The clothes an avatar can win, without its own. */
+export const clothesOf = (wearer: Character): StoryCharacter[] =>
+  STORY_CHARACTERS.filter((c) => c !== wearer && wearerOf(c) === wearer);

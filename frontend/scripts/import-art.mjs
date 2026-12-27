@@ -70,11 +70,8 @@ const CARD = { width: 400, height: 600, fit: "fill" };
 
 /** Every expected image: source (relative to assets/, no extension), output name, sizing. */
 const expected = [
-  ...[
-    ...CHARACTERS.map((c) => [c, VARIANTS]),
-    ...STORY_CHARACTERS.map((c) => [c, ["base"]]), // no señas in the story
-  ].flatMap(([c, variants]) => [
-    ...variants.map((v) => ({
+  ...[...CHARACTERS, ...STORY_CHARACTERS].flatMap((c) => [
+    ...VARIANTS.map((v) => ({
       src: `avatars/${c}/${v}`,
       name: `avatars/${c}/${v}`,
       size: SQUARE,

@@ -14,7 +14,9 @@ It is behind the `story` flag, and `/dev` starts it at any league.
 - `lib/story/tiers.ts`: the leagues (`TIERS`): rivals in the order the player meets them, the champion last, each with its bot (a key of `botSpec`, `lib/bots/roster.ts`: `~15` is 15% of moves at random), its version of truco and the series.
   A tier's `id` is stored on players' devices: it never changes.
   A league as this player finds it is `tierOf(id)` (`story.svelte.ts`), where the first rival is the pupil they are not. What the player wears is `look()`.
-- The story's own avatars are `STORY_CAST` (`lib/avatar/storyCast.ts`), the same ids as the backend's `Character` (`app/games/characters.py`), where only the ones in `FREE` are given at random. Their art comes in with `pnpm import-art --only avatars/<id>`, the base and the portrait only.
+- The story's own avatars are `STORY_CAST` (`lib/avatar/storyCast.ts`), the same ids as the backend's `Character` (`app/games/characters.py`), where only the ones in `FREE` are given at random. Their art comes in with `pnpm import-art --only avatars/<id>`.
+  A look of someone else (`novata_barrial`) is its own id: `wearerOf` says whose it is and `clothesOf` which ones they have (`lib/avatar/avatar.ts`). Two looks of one avatar never sit at a table.
+- `lib/story/prizes.ts` says what each league and series gives, and `isWon` (`story.svelte.ts`) whether this player has it. `Prizes` shows them on the league's page, and `CharacterPicker` locks the rest. The lock is only there: the API takes any id (`docs/adr/2026-12-27-avatars-are-won-on-the-device.md`).
 - `lib/story/league.ts`: the rules, pure: `rounds`, `due` (the matches between rivals to play by now), `standings`, `nextFor` (what the player has ahead), tie-breaks, `parseLeague`. Team 0 is the player.
 - `lib/story/field.ts`: plays what is due with the rivals' bots. It brings the bots' weights, so import it only when needed (`await import`).
 - `lib/story/story.svelte.ts`: what is kept (`localStorage` `story`) and every change to it. Whatever is read back is checked: a new field needs its place in `parseStory`.

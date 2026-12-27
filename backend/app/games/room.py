@@ -25,7 +25,7 @@ from typing import Any
 import structlog
 
 from app.games import platform, room_games
-from app.games.characters import CHARACTER_NAMES, FREE, Character
+from app.games.characters import CHARACTER_NAMES, FREE, Character, free_for
 from app.games.platform import Conflict, Forbidden, GameError, NotFound, Seat, TableGame
 from app.games.room_schemas import (
     HostedBot,
@@ -264,7 +264,7 @@ class Room(TableGame[RoomView]):
 
     def _person(self, name: str, character: Character | None, taken: list[Character]) -> Member:
         if character is None or character in taken:
-            character = random.choice([c for c in FREE if c not in taken])
+            character = random.choice(free_for(taken))
         member = Member(
             "human",
             name.strip(),
@@ -341,7 +341,7 @@ class Room(TableGame[RoomView]):
             taken = [m.character for m in self.seats]
             character = wanted.character
             if character is None or character in taken:
-                character = random.choice([c for c in FREE if c not in taken])
+                character = random.choice(free_for(taken))
             bot = Member(
                 "bot",
                 wanted.name.strip() or CHARACTER_NAMES[character],
@@ -357,7 +357,7 @@ class Room(TableGame[RoomView]):
     def _rename_bot(self, bot: Member, taken: list[Character]) -> None:
         """A person came in with this bot's character: it takes another."""
         used = {*taken, *(m.character for m in self.seats)}
-        free = [c for c in FREE if c not in used]
+        free = free_for(used)
         if bot.name == CHARACTER_NAMES[bot.character]:
             bot.name = CHARACTER_NAMES[free[0]]
         bot.character = free[0]

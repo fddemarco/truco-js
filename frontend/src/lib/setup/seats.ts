@@ -1,5 +1,5 @@
 /** The places of a game on this device: this player, bots, and anyone sharing the screen. */
-import { CHARACTERS, type Character } from "$lib/avatar/avatar";
+import { CHARACTERS, wearerOf, type Character } from "$lib/avatar/avatar";
 import { drawBots, drawCharacters } from "$lib/bots/dice";
 
 export interface Seat {
@@ -16,7 +16,7 @@ const MOST = 6;
 /** Every place up to six, so changing the size keeps who was there. Bots get characters at random. */
 export function firstSeats(me: { name: string; character: Character }): Seat[] {
   const free = drawCharacters(
-    CHARACTERS.filter((c) => c !== me.character),
+    CHARACTERS.filter((c) => c !== wearerOf(me.character)),
     MOST - 1,
   );
   return [
@@ -38,7 +38,7 @@ export function rollBots(
     pool,
     teams,
   );
-  const people = seats.flatMap((s) => (s.kind === "human" ? [s.character] : []));
+  const people = seats.flatMap((s) => (s.kind === "human" ? [wearerOf(s.character)] : []));
   const faces = drawCharacters(
     CHARACTERS.filter((c) => !people.includes(c)),
     seats.length - people.length,

@@ -148,6 +148,18 @@ describe("a league's page", () => {
     expect(button("Jugar otra serie")).toBeTruthy();
   });
 
+  it("gives what was won, to put on there and then", async () => {
+    startLeague("barrial", 1);
+    for (const rival of [1, 2, 3]) {
+      sit({ id: `w${rival}`, tier: "barrial", kind: "match", rival });
+      await finish(`w${rival}`, [15, 3]);
+    }
+    render(StoryPage, { id: "barrial" });
+    expect(screen.queryByRole("button", { name: "Cantera" })).toBeNull();
+    await fireEvent.click(screen.getByRole("button", { name: "Chispita" }));
+    expect(profile.character).toBe("chispita");
+  });
+
   it("sends the player to the partido left in another league first", () => {
     setStory({ hero: "novato", won: ["barrial"] });
     startLeague("barrial", 1);

@@ -384,6 +384,12 @@ def test_characters_left_free_are_drawn_at_random():
     assert {c[1] for c in drawn} == set(FREE) - {Character.ROCA}
 
 
+def test_nobody_gets_the_avatar_of_someone_in_other_clothes():
+    wanted = [Character.NOVATO_BARRIAL, *[None] * 5]
+    for seed in range(20):
+        assert Character.NOVATO not in assign_characters(wanted, random.Random(seed))
+
+
 def test_bots_wear_their_marker_and_humans_none(client):
     """Bots wear the marker their seat asks for, and a human's is ignored."""
     seats = [

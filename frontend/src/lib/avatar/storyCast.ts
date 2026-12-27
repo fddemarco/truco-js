@@ -1,11 +1,10 @@
 /**
- * The avatars that are only in truco's story mode, with their names: the rivals, what the two
- * pupils wear after each league, and what the cast wears in the Mundial. Nobody can choose them
- * yet, and no seat gets one at random. The backend has the same ids.
- *
- * TODO: win them in the story. Then they need their señas too (`avatarSrc`).
+ * The avatars won in truco's story mode ($lib/story/prizes), with their names: the rivals, the
+ * other pupil, and the clothes of each league, as `<avatar>_<league>`. The backend has the same
+ * ids, and a seat never gets one of them at random.
  */
 export const STORY_CAST = {
+  novata: "Novata",
   chispita: "Chispita",
   cantera: "Cantera",
   payador: "Payador",

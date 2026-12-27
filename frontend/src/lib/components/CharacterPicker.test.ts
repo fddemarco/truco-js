@@ -1,0 +1,64 @@
+import { fireEvent, render, screen, within } from "@testing-library/svelte";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { CHARACTERS } from "$lib/avatar/avatar";
+import { flags, type Flags } from "$lib/flags";
+import { setStory } from "$lib/story/story.svelte";
+import CharacterPicker from "./CharacterPicker.svelte";
+
+const switches = flags as Flags;
+const story = switches.story;
+beforeEach(() => {
+  switches.story = true;
+  setStory({ hero: "novata", won: ["barrial"] });
+});
+afterEach(() => {
+  switches.story = story;
+  setStory({});
+});
+const toWin = () => within(screen.getByRole("group", { name: "Por ganar en la Historia" }));
+const avatars = () => within(screen.getByRole("group", { name: "Personaje" }));
+
+describe("the avatar picker", () => {
+  it("has only everybody's avatars without the story", () => {
+    switches.story = false;
+    render(CharacterPicker, { value: "novato", onChange: vi.fn() });
+    expect(avatars().getAllByRole("button")).toHaveLength(CHARACTERS.length);
+    expect(screen.queryByRole("group", { name: "Ropa" })).toBeNull();
+  });
+
+  it("gives the ones won, and says how to win the others", async () => {
+    const onChange = vi.fn();
+    render(CharacterPicker, { value: "roca", onChange });
+    await fireEvent.click(toWin().getByRole("button", { name: /Payador/ }));
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getByRole("status").textContent?.trim()).toBe(
+      "Liga provincial: Payador se gana saliendo primero.",
+    );
+    await fireEvent.click(toWin().getByRole("button", { name: /Cantera/ }));
+    expect(screen.getByRole("status").textContent?.trim()).toBe(
+      "Liga barrial: Cantera se gana ganándole la serie.",
+    );
+    await fireEvent.click(avatars().getByRole("button", { name: /Chispita/ }));
+    expect(onChange).toHaveBeenCalledWith("chispita");
+    expect(screen.getByRole("status").textContent?.trim()).toBe("Tocá uno para ver cómo se gana.");
+  });
+
+  it("dresses the one chosen in what was won", async () => {
+    const onChange = vi.fn();
+    render(CharacterPicker, { value: "novato_barrial", onChange });
+    expect(
+      avatars()
+        .getByRole("button", { name: /Novato/ })
+        .getAttribute("aria-pressed"),
+    ).toBe("true");
+    const clothes = within(screen.getByRole("group", { name: "Ropa" }));
+    expect(clothes.getAllByRole("button")).toHaveLength(6);
+    expect(clothes.getByRole("button", { name: "Barrio" }).getAttribute("aria-pressed")).toBe(
+      "true",
+    );
+    await fireEvent.click(clothes.getByRole("button", { name: /Mundo/ }));
+    expect(onChange).not.toHaveBeenCalled();
+    await fireEvent.click(clothes.getByRole("button", { name: "La suya" }));
+    expect(onChange).toHaveBeenCalledWith("novato");
+  });
+});
