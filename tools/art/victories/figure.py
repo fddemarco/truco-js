@@ -1,6 +1,6 @@
 """An avatar as one drawing: its whole portrait, without the cards and the hands.
 
-The portrait (`assets/bases/<id>.svg` with the face of `cast/<id>.py`) is one picture of colour
+The portrait (`assets/bases/<id>.svg`, or the body that `cast/<id>.py` draws, with its face) is one picture of colour
 layers. The cards are taken out of it, and the clothes that they and the hands hid are painted
 over them in the same inks (`Figure.patch`), and the window's edge cuts it above where the hands were. Nothing
 is cut apart: it comes out as plain paths in the scene's own units, and the browser moves it by
@@ -37,6 +37,7 @@ class Figure:
     edge: float  # where the window cuts it
     size: float  # from the portrait to the scene
     patch: Callable[[], str] = str  # what the cards and the hands hid
+    over: str = ""  # the id of what is worn over that, if anything is
     eyes: str = "open"  # open, wide, shut (of joy) or wink
     mouth: str = "rest"  # rest, grin, laugh or gape
     smile: float = 1  # how big a laugh is
@@ -207,18 +208,26 @@ GEOMETRY = {"d", "x", "y", "width", "height", "rx", "ry", "cx", "cy", "r"}
 PAINT = {"fill", "fill-rule", "stroke", "stroke-width", "stroke-linejoin", "stroke-linecap", "opacity", "visibility"}  # fmt: skip
 
 
-def portrait(f: Figure) -> str:
-    """The whole of it, from back to front, in the portrait's units."""
-    base = (BASES / f"{f.id}.svg").read_text()
+def without_cards(f: Figure) -> tuple[str, str, re.Match[str]]:
+    """The svg tag of its portrait, the body without the cards and with what they hid, and where
+    the face goes."""
+    avatar: Avatar = importlib.import_module(f"cast.{f.id}").AVATAR
+    base = avatar.body or (BASES / f"{f.id}.svg").read_text()
     area = re.search(r'<path id="face-area"[^>]* d="([^"]+)"/>', base)
     assert area
     body = base[base.index(">") + 1 : base.rindex("</svg>")].replace(area[0], "")
-    body = re.sub(r'<path id="card(-edge)?"[^>]*>', "", body)
+    body = re.sub(r'<path id="(clothes-)?card(-edge)?"[^>]*>', "", body)
+    at = body.index(f'<g id="{f.over}">') if f.over else len(body)
+    return base[: base.index(">") + 1], body[:at] + f.patch() + body[at:], area
+
+
+def portrait(f: Figure) -> str:
+    """The whole of it, from back to front, in the portrait's units."""
+    _, body, area = without_cards(f)
     under, over = expression(f)
     return "".join(
         [
             body,
-            f.patch(),
             f'<clipPath id="face"><path d="{area[1]}"/></clipPath>',
             f'<g clip-path="url(#face)">{under}</g>{over}',
         ]

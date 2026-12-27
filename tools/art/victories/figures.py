@@ -211,7 +211,7 @@ ROCA = Figure(
     "roca", chin=(264, 403), face=(258, 215, 182), neck=50, edge=610, size=1.33, patch=roca, brow=11,
 )  # fmt: skip
 NOVATO = Figure(
-    "novato", chin=(256, 388), face=(256, 260, 135), neck=80, edge=546, size=1.5, patch=novato,
+    "novato", chin=(256, 388), face=(256, 260, 135), neck=80, edge=546, size=1.5, patch=novato, over="scarf-worn",
     eyes="wide", mouth="gape", mouth_at=(254, 322), smile=0.9, brows=15,
 )  # fmt: skip
 CALCULADORA = Figure(

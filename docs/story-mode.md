@@ -30,7 +30,7 @@ Tie-breaks and series always go by the reglamento.
 
 ## Who is who
 
-The player is Novato or Novata, and the other one is their first rival. What they wear changes with each league won: the hat and the scarf at the start, then a cap, then no scarf, then sunglasses, and black after the Mundial.
+The player is Novato or Novata, and the other one is their first rival. What they wear changes with each league won: the hat and the scarf at the start, which are their look everywhere, then a cap, then no scarf, then sunglasses, and black after the Mundial.
 The rivals of the first three leagues are relatives of the cast. In the Mundial it is the cast itself, in black, white and gold.
 
 ## What is won
@@ -40,7 +40,7 @@ It is chosen in Settings, under Profile, where the ones still to win say how.
 
 | League | Finishing first | Beating the champion's series |
 |---|---|---|
-| Barrial | Novata, Chispita, the scarf and the barrio's clothes | Cantera |
+| Barrial | Novata, Chispita and the barrio's clothes | Cantera |
 | Provincial | its rivals and the province's clothes | its champion |
 | Nacional | its rivals and the country's clothes | its champion |
 | Mundial | the cast's black, white and gold, and the pupils' | Tiburón's |

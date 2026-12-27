@@ -26,7 +26,7 @@ sys.path.insert(0, str(ART))
 import tiburon  # noqa: E402
 from cast.kit import Avatar  # noqa: E402
 from draw_cast import draw  # noqa: E402
-from victories.figure import BASES, Figure  # noqa: E402
+from victories.figure import Figure, without_cards  # noqa: E402
 from victories.figures import ALL  # noqa: E402
 from victories.kit import flat  # noqa: E402
 from victories.tiburon import tiburon as shark  # noqa: E402
@@ -55,14 +55,10 @@ def without_the_hats_card(body: str) -> str:
 
 def with_empty_hands(figure: Figure) -> str:
     """Its body, as `victories.figure.portrait` leaves it, and no card anywhere."""
-    base = (BASES / f"{figure.id}.svg").read_text()
-    area = re.search(r'<path id="face-area"[^>]*>', base)
-    assert area
-    body = base[base.index(">") + 1 : base.rindex("</svg>")].replace(area[0], "")
-    body = re.sub(r'<path id="card(-edge)?"[^>]*>', "", body) + figure.patch()
+    tag, body, area = without_cards(figure)
     if figure.id == "sombra":
         body = without_the_hats_card(body)
-    return f"{base[: base.index('>') + 1]}{area[0]}{body}</svg>"
+    return f"{tag}{area[0]}{body}</svg>"
 
 
 def drawing(name: str, sena: str) -> tuple[str, Figure]:

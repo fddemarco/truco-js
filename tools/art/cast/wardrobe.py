@@ -453,6 +453,7 @@ def puffy_scarf(colours: tuple[str, str], shades: tuple[str, str], ink: str) -> 
     knot = [(118, 398), (112, 420), (124, 442), (156, 446), (178, 430), (176, 404), (150, 390)]
     fringe = [[(x, 578), (x - 1, 592), (x - 2, 602)] for x in (118, 131, 144, 157, 167)]
     return "\n".join([
+        '<g id="scarf-worn">',
         *[line(points, ink, [9, 9, 7]) for points in fringe],
         piece(
             "scarf-tail", tail, a, ink, 7,
@@ -466,6 +467,7 @@ def puffy_scarf(colours: tuple[str, str], shades: tuple[str, str], ink: str) -> 
             flat([(150, 366), (256, 408), (362, 366)], shades[1], 'fill-opacity="0.55"'),
         ),
         piece("scarf-knot", knot, a, ink, 7, flat([(130, 384, C), (156, 384, C), (150, 450, C), (124, 450, C)], b), flat([(110, 430), (150, 436), (184, 420), (184, 460), (110, 460)], shades[0], 'fill-opacity="0.45"')),
+        "</g>",
     ])  # fmt: skip
 
 

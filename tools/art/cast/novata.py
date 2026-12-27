@@ -101,6 +101,5 @@ PLAIN = replace(
     id="novata",
     name="Novata",
     **FACE,
-    body=dressed(w.clothes("novato", w.UNDER_NOVATO, HOODIE)),
 )
-AVATARS = [PLAIN, *outfits.wear(PLAIN, dressed, HOODIE, LOOK, WOOL, "#f2c14e")]
+AVATARS = outfits.wear(PLAIN, dressed, HOODIE, LOOK, WOOL, "#f2c14e")

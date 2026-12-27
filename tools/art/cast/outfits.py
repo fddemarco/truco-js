@@ -1,4 +1,4 @@
-"""What Novato and Novata wear in the story: each tier changes one thing of the one before."""
+"""What Novato and Novata wear: a hat and a scarf, and in the story each tier changes one thing."""
 
 # ruff: noqa: E501
 from collections.abc import Callable
@@ -16,7 +16,7 @@ def wear(
     plain: Avatar, dressed: Callable[..., str], hoodie: dict[str, str], look: Look,
     cap: tuple[str, str, str], frame: str,
 ) -> list[Avatar]:  # fmt: skip
-    """The avatar as the story starts (`inicio`) and after each tier is won. `dressed` takes the
+    """The avatar as it always is, and after each tier of the story is won. `dressed` takes the
     clothes and, once there is one, the cap instead of the avatar's own hat."""
     ink = look.ink
     plain_hoodie = w.clothes("novato", w.UNDER_NOVATO, hoodie)
@@ -25,13 +25,15 @@ def wear(
     badge = w.puffy_cap(cap, ink, w.match_badge(ink))
     glasses = w.puffy_cap(cap, ink, w.raised_glasses(frame, LENS, ink))
     outfits = {
-        "inicio": dressed(scarf),
         "barrial": dressed(scarf, badge),
         "provincial": dressed(plain_hoodie, badge),
         "nacional": dressed(plain_hoodie, glasses),
         "mundial": dressed(sweater, glasses),
     }
     return [
-        replace(plain, id=f"{plain.id}_{tier}", name=f"{plain.name} ({tier})", body=body)
-        for tier, body in outfits.items()
+        replace(plain, body=dressed(scarf)),
+        *(
+            replace(plain, id=f"{plain.id}_{tier}", name=f"{plain.name} ({tier})", body=body)
+            for tier, body in outfits.items()
+        ),
     ]

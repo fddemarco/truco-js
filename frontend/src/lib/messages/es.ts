@@ -252,7 +252,6 @@ export const es = {
   "profile.clothes": "Ropa de {name}",
   "profile.clothesGroup": "Ropa",
   "profile.ownClothes": "La suya",
-  "profile.firstClothes": "Bufanda",
   "profile.locked": "por ganar",
   "profile.winLeague": "{league}: {name} se gana saliendo primero.",
   "profile.winSeries": "{league}: {name} se gana ganándole la serie.",

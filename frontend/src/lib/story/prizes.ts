@@ -10,9 +10,8 @@ import { championOf, TIER_IDS, TIERS, type TierId } from "./tiers";
 /** The avatars a league gives, without its champion's. */
 export function leaguePrizes(id: TierId): Character[] {
   const rivals = TIERS[id].rivals.slice(0, -1).filter((rival) => rival.id !== "pupil");
-  const first: Character[] = ["novata", "novato_inicio", "novata_inicio"];
   return [
-    ...(id === TIER_IDS[0] ? first : []),
+    ...(id === TIER_IDS[0] ? (["novata"] as const) : []),
     ...rivals.map((rival) => rival.character),
     `novato_${id}`,
     `novata_${id}`,
