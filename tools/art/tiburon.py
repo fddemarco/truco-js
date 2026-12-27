@@ -7,7 +7,7 @@ He is redrawn by hand over his painted images (docs/art-prompts.md §1.5), as na
 hair, the loose strand, each eye, brow and iris, the mouth, the toothpick, the clothes. A seña
 changes only the parts of the face it moves (`SENAS`), so the rest is the same in every image.
 
-    uv run tools/art/tiburon.py                                 # writes assets/avatars/tiburon/*.svg
+    uv run tools/art/tiburon.py                                 # writes assets/avatars/tiburon*/*.svg
     cd frontend && pnpm import-art --only avatars/tiburon       # renders them to static/
 
 Everything is in the table's frame, 512 x 512: the head and the shoulders. The portrait uses the
@@ -39,8 +39,10 @@ from cast.kit import (
     open_drawing,
     shape,
 )
+from cast.mundial import BLACK, GOLD, IVORY
+from cast.wardrobe import recolour
 
-OUT = Path(__file__).resolve().parents[2] / "assets" / "avatars" / "tiburon"
+OUT = Path(__file__).resolve().parents[2] / "assets" / "avatars"
 
 INK = "#060708"
 SKIN = "#f9f9fa"
@@ -57,6 +59,11 @@ CREASE = "#8f8e9b"  # a wrinkle: the skin's shade, darker
 LIP, TONGUE, THROAT = "#e3a0a0", "#c96a6d", "#3a171b"
 WOOD, WOOD_DARK = "#efc592", "#8d6a43"
 CARD, CARD_EDGE, CARD_LINE = "#7a2025", "#d98d89", "#a8504f"
+
+# What he wears in the story's Mundial: the same clothes, in the colours of `cast/mundial.py`.
+MUNDIAL = {
+    SHIRT: BLACK[0], SHADE: BLACK[1], VEST: IVORY[0], VEST_DARK: IVORY[1], "#4a4b4e": IVORY[1], TEAL: GOLD[0], TEAL_DARK: GOLD[1],
+}  # fmt: skip
 
 LOOK = Look(
     ink=INK, skin=SKIN, shade=SHADE, crease=CREASE, blush=BLUSH, lip=LIP, tongue=TONGUE, throat=THROAT
@@ -732,9 +739,10 @@ def body(full: bool = False) -> str:
     )  # fmt: skip
 
 
-def svg(sena: str | None = None, full: bool = False) -> str:
+def svg(sena: str | None = None, full: bool = False, dye: dict[str, str] | None = None) -> str:
+    """One drawing. `dye` changes the colours of the clothes."""
     parts = [
-        body(full),
+        recolour(body(full), dye or {}),
         head(),
         '<clipPath id="face-shape"><ellipse cx="264.2" cy="265.7" rx="152.7" ry="139.3"/></clipPath>',
         '<g id="face">',
@@ -749,16 +757,18 @@ def svg(sena: str | None = None, full: bool = False) -> str:
     box = "-78 10 700 700" if full else "0 0 512 512"
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{box}" width="512" height="512">\n'
-        f"<title>Tiburón{f', seña {sena}' if sena else ''}</title>\n"
+        f"<title>Tiburón{' (mundial)' if dye else ''}{f', seña {sena}' if sena else ''}</title>\n"
         + "\n".join(parts)
         + "\n</svg>\n"
     )
 
 
 if __name__ == "__main__":
-    OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "base.svg").write_text(svg())
-    (OUT / "portrait.svg").write_text(svg(full=True))
-    for sena in SENAS:
-        (OUT / f"sena_{sena}.svg").write_text(svg(sena))
-    print(f"wrote {len(SENAS) + 2} drawings to {OUT}")
+    for name, dye in (("tiburon", {}), ("tiburon_mundial", MUNDIAL)):
+        out = OUT / name
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "base.svg").write_text(svg(dye=dye))
+        (out / "portrait.svg").write_text(svg(full=True, dye=dye))
+        for sena in SENAS:
+            (out / f"sena_{sena}.svg").write_text(svg(sena, dye=dye))
+        print(f"wrote {len(SENAS) + 2} drawings to {out}")

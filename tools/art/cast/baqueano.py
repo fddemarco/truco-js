@@ -90,31 +90,33 @@ SHIRT = {
 }  # fmt: skip
 
 
-def poncho() -> str:
+def poncho(
+    cloth: tuple[str, str, str] = RED, bands: tuple[str, str] = ("#2a2226", "#e9d9bd"), scarf: tuple[str, str, str] = SCARF
+) -> str:  # fmt: skip
     """A short poncho over a white shirt. The arms and the hands are Cazadora's."""
     stripes = [
         f'<path fill="none" stroke="{colour}" stroke-width="{wide}" d="M{512 + side * 112} 580Q{512 + side * 178} 730 {512 + side * 204} 880"/>'
         for side in (1, -1)
-        for wide, colour in ((44, "#2a2226"), (24, "#e9d9bd"), (8, "#2a2226"))
+        for wide, colour in ((44, bands[0]), (24, bands[1]), (8, bands[0]))
     ]
     return "\n".join([
         w.clothes("cazadora", "M0 700H1024V1024H0Z", SHIRT, without=("hair", "hair-dark", "hair-light", "gold"), name="shirt"),
         w.piece(
-            "poncho", PONCHO, RED[0], INK, 10,
+            "poncho", PONCHO, cloth[0], INK, 10,
             *stripes,
-            w.flat([(650, 600), (706, 700), (730, 900), (840, 900), (840, 600)], RED[1], 'fill-opacity="0.55"'),
-            w.flat([(436, 624), (428, 740), (420, 880), (604, 880), (596, 740), (588, 624), (512, 700)], RED[1], 'fill-opacity="0.45"'),
-            w.line([(318, 672), (276, 740), (256, 804)], RED[2], [1, 9, 1]),
+            w.flat([(650, 600), (706, 700), (730, 900), (840, 900), (840, 600)], cloth[1], 'fill-opacity="0.55"'),
+            w.flat([(436, 624), (428, 740), (420, 880), (604, 880), (596, 740), (588, 624), (512, 700)], cloth[1], 'fill-opacity="0.45"'),
+            w.line([(318, 672), (276, 740), (256, 804)], cloth[2], [1, 9, 1]),
             w.line([(372, 700), (352, 770), (350, 850)], INK, [0.6, 6, 0.6]), w.line([(652, 700), (672, 770), (674, 850)], INK, [0.6, 6, 0.6]),
         ),
         w.flat([(452, 556, C), (446, 610), (512, 660, C), (580, 610), (574, 556, C)], LOOK.shade),
         w.piece(
-            "scarf", [(424, 580, C), (468, 604), (512, 610), (558, 604), (602, 580, C), (618, 618), (580, 660), (512, 676), (446, 660), (408, 618)], SCARF[0], INK, 9,
-            w.flat([(400, 632), (450, 646), (512, 654), (576, 646), (626, 632), (626, 700), (400, 700)], SCARF[1]), w.flat([(436, 604), (470, 622), (500, 626), (470, 632), (440, 622)], SCARF[2]),
+            "scarf", [(424, 580, C), (468, 604), (512, 610), (558, 604), (602, 580, C), (618, 618), (580, 660), (512, 676), (446, 660), (408, 618)], scarf[0], INK, 9,
+            w.flat([(400, 632), (450, 646), (512, 654), (576, 646), (626, 632), (626, 700), (400, 700)], scarf[1]), w.flat([(436, 604), (470, 622), (500, 626), (470, 632), (440, 622)], scarf[2]),
             w.line([(560, 612), (570, 634), (566, 660)], INK, [0.6, 5, 0.6]),
         ),
-        w.piece("scarf-end", [(470, 660, C), (500, 664), (516, 676, C), (506, 720), (480, 756, C), (452, 720), (452, 684)], SCARF[0], INK, 8.5, w.flat([(490, 660), (486, 720), (470, 770), (530, 770), (530, 660)], SCARF[1])),
-        w.piece("scarf-knot", w.oval(488, 662, 22, 18), SCARF[0], INK, 8),
+        w.piece("scarf-end", [(470, 660, C), (500, 664), (516, 676, C), (506, 720), (480, 756, C), (452, 720), (452, 684)], scarf[0], INK, 8.5, w.flat([(490, 660), (486, 720), (470, 770), (530, 770), (530, 660)], scarf[1])),
+        w.piece("scarf-knot", w.oval(488, 662, 22, 18), scarf[0], INK, 8),
         w.clothes("cazadora", w.FULL_HANDS, name="hands", only=w.HANDS),
     ])  # fmt: skip
 
