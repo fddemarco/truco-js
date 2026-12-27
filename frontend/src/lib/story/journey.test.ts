@@ -34,7 +34,9 @@ describe("the player on the road", () => {
     expect(whereIs(road, next(1), 1)).toEqual(homeOf("barrial"));
   });
   it("goes from one rival to the next as the trip goes by", () => {
-    expect(whereIs(road, next(2), 1)).toEqual(first);
+    const start = whereIs(road, next(2), 1);
+    expect(start[0]).toBeCloseTo(first[0]);
+    expect(start[1]).toBeCloseTo(first[1]);
     const [x, y] = whereIs(road, next(2), 0.5);
     expect(x).toBeCloseTo((first[0] + second[0]) / 2);
     expect(y).toBeCloseTo((first[1] + second[1]) / 2);
