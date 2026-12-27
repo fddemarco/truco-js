@@ -35,10 +35,9 @@ describe("the player on the road", () => {
   });
   it("goes from one rival to the next as the trip goes by", () => {
     expect(whereIs(road, next(2), 1)).toEqual(first);
-    expect(whereIs(road, next(2), 0.5)).toEqual([
-      (first[0] + second[0]) / 2,
-      (first[1] + second[1]) / 2,
-    ]);
+    const [x, y] = whereIs(road, next(2), 0.5);
+    expect(x).toBeCloseTo((first[0] + second[0]) / 2);
+    expect(y).toBeCloseTo((first[1] + second[1]) / 2);
     expect(whereIs(road, next(2), 0)).toEqual(second);
   });
   it("stays with the last one, and goes nowhere to settle a tie", () => {

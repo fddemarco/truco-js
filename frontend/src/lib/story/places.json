@@ -1,11 +1,11 @@
 {
   "barrial": {
-    "home": [17.5, 79.5],
+    "home": [28.7, 78.2],
     "inner": null,
     "rivals": {
-      "pupil": [28.0, 29.0],
-      "chispita": [79.5, 23.0],
-      "cantera": [67.0, 67.0]
+      "pupil": [21.8, 28.7],
+      "chispita": [71.3, 21.8],
+      "cantera": [78.2, 71.3]
     }
   },
   "provincial": {

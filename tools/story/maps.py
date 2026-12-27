@@ -7,7 +7,8 @@ country and the world.
 
     uv run tools/story/maps.py
 
-They look like a school's wall map: flat tints, brown ink and a paper sea. The outlines are
+Flat shapes with no ink: every place with a rival is the same strong colour, and every other
+one the same sand, with thin borders. The outlines are
 Natural Earth's (public domain), read from two npm packages that hold them as longitude and
 latitude, fetched once into a temporary folder. The neighbourhood is made up.
 
@@ -34,21 +35,64 @@ COUNTRIES = f"{REGISTRY}/world-atlas/-/world-atlas-2.0.2.tgz"
 PROVINCES = f"{REGISTRY}/@johnmorrisdotca/chizu/-/chizu-2.4.1.tgz"
 
 SIZE = 400  # every map is a square of this side
-SEA, WAVE, INK, OTHER = "#a9c6bd", "#8fb3a9", "#5b3a1e", "#e6d8b4"
-TINTS = ["#f0c987", "#e8a798", "#b9cc8d", "#f3e2a0", "#d9b3c4", "#a9c9a4"]
+SEA, INK, OTHER, BORDER = "#a9c6bd", "#5b3a1e", "#ead9b0", "#fbf4e0"
+ACTIVE = "#d4623a"  # where a rival is
 
 Point = tuple[float, float]
 Ring = list[Point]
 
+# The blocks of the neighbourhood that aren't houses, by column and row.
+BLOCKS = {
+    "pupil": (0, 0),  # the plaza
+    "chispita": (2, 0),  # la canchita
+    "cantera": (2, 2),  # the club
+}
+BLOCK, STREET, TILT = 84, 16, -8
+
+
+def on_block(col: float, row: float) -> Point:
+    """The middle of a block, with the whole neighbourhood turned about the map's middle."""
+    x, y = ((n - 1) * (BLOCK + STREET) for n in (col, row))
+    a = math.radians(TILT)
+    return (
+        SIZE / 2 + x * math.cos(a) - y * math.sin(a),
+        SIZE / 2 + x * math.sin(a) + y * math.cos(a),
+    )
+
+
+# The places with a rival. The city and the Malvinas are part of the province they go with.
+WITH_RIVALS = {
+    "provincial": {"Buenos Aires Province", "Buenos Aires"},
+    "nacional": {
+        "Mendoza",
+        "Tucumán",
+        "Córdoba",
+        "Buenos Aires Province",
+        "Buenos Aires",
+        "Tierra del Fuego",
+        "Islas Malvinas",
+    },
+    "mundial": {
+        "Uruguay",
+        "Brazil",
+        "Venezuela",
+        "Italy",
+        "Spain",
+        "Finland",
+        "Japan",
+        "Australia",
+    },
+}
+
 # Longitude and latitude. The neighbourhood's are its own, from 0 to 400.
 HOMES: dict[str, Point] = {
-    "barrial": (70, 318),
+    "barrial": on_block(0, 2),
     "provincial": (-58.45, -34.72),
     "nacional": (-58.45, -34.72),
     "mundial": (-58.45, -34.72),
 }
 RIVALS: dict[str, dict[str, Point]] = {
-    "barrial": {"pupil": (112, 116), "chispita": (318, 92), "cantera": (268, 268)},
+    "barrial": {name: on_block(*at) for name, at in BLOCKS.items()},
     "provincial": {
         "payador": (-57.14, -37.0),  # General Madariaga
         "baqueano": (-62.0, -38.13),  # Sierra de la Ventana
@@ -205,36 +249,20 @@ def path(rings: list[Ring], frame: Frame, off: float) -> str:
 
 
 def shapes(
-    areas: dict[str, list[Ring]], frame: Frame, off: float, tint: dict[str, str], ink: float
+    areas: dict[str, list[Ring]], frame: Frame, off: float, active: set[str], border: float
 ) -> str:
     drawn = []
     for name, rings in areas.items():
         d = path(rings, frame, off)
         if d:
-            drawn.append(f'<path fill="{tint.get(name, OTHER)}" d="{d}"/>')
-    return f'<g stroke="{INK}" stroke-width="{ink}" stroke-linejoin="round">{"".join(drawn)}</g>'
-
-
-def tints(areas: dict[str, list[Ring]]) -> dict[str, str]:
-    """A tint for each area, not the one of any that touches it."""
-    points = {
-        n: {(round(x, 2), round(y, 2)) for r in rings for x, y in r} for n, rings in areas.items()
-    }
-    chosen: dict[str, str] = {}
-    for name in sorted(areas, key=lambda n: -len(points[n])):
-        near = {chosen[o] for o in chosen if points[o] & points[name]}
-        start = sum(map(ord, name)) % len(TINTS)
-        order = TINTS[start:] + TINTS[:start]
-        chosen[name] = next((c for c in order if c not in near), order[0])
-    return chosen
-
-
-def sea(waves: list[Point]) -> str:
-    marks = "".join(f"M{x} {y}q4 -4 8 0t8 0t8 0" for x, y in waves)
+            drawn.append(f'<path fill="{ACTIVE if name in active else OTHER}" d="{d}"/>')
     return (
-        f'<path fill="{SEA}" d="M0 0h{SIZE}v{SIZE}H0z"/>'
-        f'<path fill="none" stroke="{WAVE}" stroke-width="1.6" stroke-linecap="round" d="{marks}"/>'
+        f'<g stroke="{BORDER}" stroke-width="{border}" stroke-linejoin="round">{"".join(drawn)}</g>'
     )
+
+
+def sea() -> str:
+    return f'<path fill="{SEA}" d="M0 0h{SIZE}v{SIZE}H0z"/>'
 
 
 def compass(x: float, y: float, r: float) -> str:
@@ -247,88 +275,38 @@ def compass(x: float, y: float, r: float) -> str:
             (x + r * 0.16 * math.sin(a + s), y - r * 0.16 * math.cos(a + s)) for s in (-0.8, 0.8)
         ]
         points += "M" + "L".join(f"{px:.1f} {py:.1f}" for px, py in (side[0], tip, side[1])) + "Z"
-    return (
-        f'<g fill="{INK}" stroke="{INK}" opacity="0.75"><circle cx="{x}" cy="{y}" r="{r * 0.72}" '
-        f'fill="none"/><path stroke="none" d="{points}"/></g>'
-    )
+    return f'<path fill="{INK}" opacity="0.6" d="{points}"/>'
 
 
 def neighbourhood() -> str:
-    """The barrio, as a bus guide draws it: blocks, a park, the tracks and a pitch."""
-    block, street, paper = "#f0dfb4", "#fbf4e0", "#d8c596"
-    park, water = "#b9cc8d", SEA
-    out = [f'<path fill="{street}" d="M0 0h{SIZE}v{SIZE}H0z"/>']
-    side, gap = 52, 12
-    whole: dict[tuple[int, int], str] = {}
-    for col in range(-2, 9):
-        for row in range(-2, 9):
-            whole[col, row] = block if (col * 5 + row * 3) % 7 else paper
-    for at in ((1, 1), (2, 1), (1, 2), (2, 2)):  # the plaza takes four blocks
-        whole.pop(at, None)
+    """The barrio: blocks of houses, all the same, and the three where somebody plays."""
+    pitch, half = BLOCK + STREET, BLOCK / 2
     blocks = "".join(
-        f'<rect x="{c * (side + gap)}" y="{r * (side + gap)}" width="{side}" height="{side}" '
-        f'rx="3" fill="{fill}"/>'
-        for (c, r), fill in whole.items()
+        f'<rect x="{200 + (c - 1) * pitch - half}" y="{200 + (r - 1) * pitch - half}" '
+        f'width="{BLOCK}" height="{BLOCK}" rx="8" '
+        f'fill="{ACTIVE if (c, r) in BLOCKS.values() else OTHER}"/>'
+        for c in range(-1, 4)
+        for r in range(-1, 4)
     )
-    plaza_side = side * 2 + gap
-    x = y = side + gap
-    middle = x + plaza_side / 2
-    trees = "".join(
-        f'<circle cx="{x + tx}" cy="{y + ty}" r="6"/>'
-        for tx, ty in (
-            (14, 36),
-            (36, 14),
-            (80, 14),
-            (102, 36),
-            (14, 80),
-            (36, 102),
-            (80, 102),
-            (102, 80),
+
+    def inside(name: str, body: str) -> str:
+        x, y = (200 + (n - 1) * pitch for n in BLOCKS[name])
+        return f'<g transform="translate({x} {y})">{body}</g>'
+
+    marks = (
+        inside(
+            "pupil",
+            f'<path d="M-42 -42L42 42M42 -42L-42 42" stroke-width="7"/>'
+            f'<circle r="13" fill="{SEA}" stroke-width="7"/>',
         )
+        + inside("chispita", '<path d="M-32 -24h64v48h-64zM0 -24v48"/><circle r="9"/>')
+        + inside("cantera", '<path d="M-28 28v-32L0 -26L28 -4v32z"/><path d="M-8 28v-18h16v18"/>')
     )
-    plaza = (
-        f'<rect x="{x}" y="{y}" width="{plaza_side}" height="{plaza_side}" rx="6" fill="{park}"/>'
-        f'<path d="M{x} {y}l{plaza_side} {plaza_side}M{x + plaza_side} {y}l-{plaza_side} '
-        f'{plaza_side}" stroke="{street}" stroke-width="7"/>'
-        f'<circle cx="{middle}" cy="{middle}" r="17" fill="{street}"/>'
-        f'<circle cx="{middle}" cy="{middle}" r="8" fill="{water}" stroke="{INK}"/>'
-        f'<g fill="#7fa063" stroke="{INK}" stroke-width="0.8">{trees}</g>'
+    return (
+        f'<path fill="{BORDER}" d="M0 0h{SIZE}v{SIZE}H0z"/>'
+        f'<g transform="rotate({TILT} 200 200)">{blocks}'
+        f'<g fill="none" stroke="{BORDER}" stroke-width="3" stroke-linejoin="round">{marks}</g></g>'
     )
-    out.append(
-        f'<g transform="rotate(-9 200 200)">'
-        f'<g stroke="{INK}" stroke-width="0.9">{blocks}</g>{plaza}</g>'
-    )
-    # The avenue and the tracks cross the grid, and the stream closes a corner.
-    out.append(
-        f'<path d="M-10 236L410 176" stroke="{INK}" stroke-width="22"/>'
-        f'<path d="M-10 236L410 176" stroke="{street}" stroke-width="20"/>'
-        f'<path d="M-10 236L410 176" stroke="#d9a441" stroke-width="1.5" stroke-dasharray="10 8"/>'
-    )
-    out.append(
-        f'<path d="M-10 372Q120 340 200 356T410 330V410H-10z" fill="{park}" stroke="{INK}"/>'
-        f'<path d="M-10 392Q120 362 200 378T410 352" fill="none" stroke="{water}"'
-        f' stroke-width="13"/>'
-    )
-    out.append(
-        f'<path d="M226 -10Q250 90 384 410" fill="none" stroke="{street}" stroke-width="13"/>'
-        f'<path d="M226 -10Q250 90 384 410" fill="none" stroke="{INK}" stroke-width="7"/>'
-        f'<path d="M226 -10Q250 90 384 410" fill="none" stroke="{street}" stroke-width="4"/>'
-        f'<path d="M226 -10Q250 90 384 410" fill="none" stroke="{INK}" stroke-width="9" '
-        f'stroke-dasharray="1.6 6"/>'
-    )
-    out.append(  # la canchita
-        f'<g transform="translate(276 52) rotate(-9)" fill="{park}" stroke="{INK}">'
-        '<rect width="88" height="60" rx="2"/><g fill="none" stroke="#fbf4e0" stroke-width="1.8">'
-        '<rect x="4" y="4" width="80" height="52"/><path d="M44 4v52M4 18h12v24H4M84 18H72v24h12"/>'
-        '<circle cx="44" cy="30" r="9"/></g></g>'
-    )
-    out.append(  # the club, with its flag
-        f'<g transform="translate(236 242) rotate(-9)" stroke="{INK}" stroke-width="1.2">'
-        '<rect width="68" height="54" rx="3" fill="#e8a798"/><path d="M0 27h68M34 0v54" '
-        'fill="none" opacity=".5"/><path d="M8 0v-18" fill="none"/>'
-        '<path d="M8 -18l18 5l-18 6z" fill="#f0c987"/></g>'
-    )
-    return "".join(out)
 
 
 def save(name: str, body: str) -> None:
@@ -348,8 +326,6 @@ def main() -> None:
     # The Malvinas are Argentina's on an Argentine map.
     inside["Islas Malvinas"] = near.pop("Falkland Is.")
     near.pop("Argentina")
-    colours = tints(inside)
-    colours["Islas Malvinas"] = colours["Tierra del Fuego"]
 
     frames = {
         "provincial": Frame(-64.3, -55.9, -41.3, -33.0),
@@ -357,44 +333,26 @@ def main() -> None:
         "mundial": Frame(-129, 166, -57, 74),
     }
     save("barrial", neighbourhood())
-    quiet = {name: OTHER for name in inside} | {
-        "Buenos Aires Province": colours["Buenos Aires Province"],
-        "Buenos Aires": colours["Buenos Aires"],
-    }
     save(
         "provincial",
-        sea([(330, 250), (356, 280), (300, 330), (350, 350), (250, 370), (372, 200)])
-        + shapes(near, frames["provincial"], 0.5, {}, 1)
-        + shapes(inside, frames["provincial"], 0.5, quiet, 1.2)
+        sea()
+        + shapes(near, frames["provincial"], 0.5, set(), 1.2)
+        + shapes(inside, frames["provincial"], 0.5, WITH_RIVALS["provincial"], 1.2)
         + compass(362, 362, 24),
     )
     save(
         "nacional",
-        sea([(30, 90), (56, 150), (24, 220), (60, 290), (300, 250), (340, 290), (300, 350)])
-        + shapes(near, frames["nacional"], 0.4, {}, 0.7)
-        + shapes(inside, frames["nacional"], 0.3, colours, 0.9)
+        sea()
+        + shapes(near, frames["nacional"], 0.4, set(), 0.8)
+        + shapes(inside, frames["nacional"], 0.3, WITH_RIVALS["nacional"], 0.8)
         + compass(352, 356, 26),
     )
     world.pop("Antarctica", None)
     world["Argentina"] += world.pop("Falkland Is.")
     save(
         "mundial",
-        sea(
-            [
-                (20, 40),
-                (170, 30),
-                (330, 46),
-                (24, 220),
-                (120, 330),
-                (210, 300),
-                (250, 350),
-                (300, 372),
-                (60, 366),
-                (190, 150),
-                (262, 250),
-            ]
-        )
-        + shapes(world, frames["mundial"], 0.35, tints(world), 0.6)
+        sea()
+        + shapes(world, frames["mundial"], 0.35, WITH_RIVALS["mundial"], 0.5)
         + compass(44, 330, 26),
     )
 

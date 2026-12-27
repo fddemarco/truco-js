@@ -57,7 +57,6 @@
     {#key id}
       <div class="absolute inset-0" in:fade={{ delay: 900, duration: 400 }}>
         <svg viewBox="0 0 100 100" class="absolute inset-0 h-full w-full" aria-hidden="true">
-          <polyline class="road" points={road.map((point) => point.join()).join(" ")} />
           <circle class="home" cx={homeOf(id)[0]} cy={homeOf(id)[1]} r="1.1" />
         </svg>
         <ul>
@@ -131,13 +130,6 @@
   }
   .layer.current {
     opacity: 1;
-  }
-  .road {
-    fill: none;
-    stroke: rgb(120 30 20 / 0.75);
-    stroke-dasharray: 0.1 1.5;
-    stroke-linecap: round;
-    stroke-width: 0.9;
   }
   .home {
     fill: rgb(67 56 202);
