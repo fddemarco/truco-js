@@ -1,6 +1,7 @@
 {
   "name": "@juegos/lab",
   "private": true,
+  "license": "UNLICENSED",
   "version": "0.1.0",
   "type": "module",
   "exports": {
