@@ -12,6 +12,7 @@ by the proportions of the avatars they come from:
 # The drawing is SVG markup and tables of points: one element per line reads better than wrapped.
 # ruff: noqa: E501
 
+import itertools
 import math
 import re
 from dataclasses import fields
@@ -657,6 +658,18 @@ def tinted(avatar: Avatar, colours: dict[str, str]) -> dict[str, dict]:
     }
 
 
+def reface(avatar: Avatar, parts: dict[str, str]) -> dict[str, dict]:
+    """The avatar's face with other resting parts, also where a seña only moves them: the brows that
+    go up, down or together are the new ones, moved the same way."""
+    senas = {}
+    for sena, changed in avatar.senas.items():
+        senas[sena] = {
+            name: part.replace(avatar.rest[name], parts[name]) if name in parts else part
+            for name, part in changed.items()
+        }
+    return {"rest": {**avatar.rest, **parts}, "senas": senas}
+
+
 def ears(left: float, right: float, y: float, skin: str, shade: str, ink: str) -> str:
     parts = []
     for i, (x, side) in enumerate(((left, 1), (right, -1))):
@@ -697,3 +710,19 @@ FULL_HANDS = (
     oval(454, 890, 48, 40) + oval(566, 890, 48, 40)
     + "M414 789L463 773V763L546 759L550 771L603 790L584 880L520 896H490L440 880Z"
 )  # fmt: skip
+
+
+def cloud(
+    name: str, points: list[tuple[float, float]], colours: tuple[str, str, str], ink: str, width: float, closed: str = "", *inside: str
+) -> str:  # fmt: skip
+    """Fluffy hair in one piece, as Maniaca's: a lump between each point and the next, clockwise.
+    `closed` is the path from the last point back to the first one."""
+    base, dark, light = colours
+    d = f"M{n(points[0][0])} {n(points[0][1])}"
+    for a, b in itertools.pairwise(points):
+        r = math.dist(a, b) * 0.56
+        d += f"A{n(r)} {n(r)} 0 0 1 {n(b[0])} {n(b[1])}"
+    d += (closed or "") + "Z"
+    lit = f'<path fill="{base}" transform="translate(-5 -12)" d="{d}"/>'
+    rim = f'<path fill="none" stroke="{light}" stroke-width="{n(width * 1.1)}" transform="translate(7 9)" d="{d}"/>'
+    return piece(name, d, dark, ink, width, lit, rim, *inside)

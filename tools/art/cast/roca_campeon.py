@@ -1,5 +1,6 @@
-"""Roca as the true champion: only his eyes are the same. White hair combed back, a black suit and
-the gold pin of the crossed matches; no beret, no moustache, no mate and no bushy brows."""
+"""Roca as the true champion: only his eyes are the same. Dark hair slicked back with white
+temples, a black suit and the gold pin of the crossed matches; no beret, no moustache, no mate and
+no bushy brows."""
 
 # ruff: noqa: E501
 from cast import roca
@@ -9,40 +10,55 @@ from cast.kit import Avatar, C, brow, face, mirror, slashed_blush
 LOOK = roca.LOOK
 INK = LOOK.ink
 AXIS = 262.5
-BROW = [(116, 200), (146, 188), (182, 185), (224, 193)]
-HAIR = ("#eceaf0", "#b9b6c4", "#ffffff")
+BROW = [(114, 194), (142, 184), (180, 186), (226, 200)]
+DARK = ("#2b2a33", "#19181f", "#5d5b6b")
+WHITE = ("#e9e7ee", "#b7b4c3", "#ffffff")
 
-# Short and grey at the sides, long and white on top, all of it swept back.
-SIDES = [
-    (92, 296, C), (78, 262), (70, 214), (72, 160), (96, 108), (150, 70), (262, 50), (374, 70), (428, 108), (452, 160), (454, 214), (446, 262), (432, 296, C),
-    (428, 240), (416, 196), (388, 160), (340, 134), (262, 126), (184, 134), (136, 160), (108, 196), (96, 240),
+# Slicked straight back, close to the head, with the hair going back at the temples.
+SLICK = [
+    (90, 292, C), (74, 236), (72, 170), (94, 104), (142, 54), (204, 26), (262, 19), (320, 26), (382, 54), (430, 104), (452, 170), (450, 236), (434, 292, C),
+    (430, 236), (418, 192), (394, 152), (362, 118), (330, 108), (296, 124), (262, 146, C), (228, 124), (194, 108), (162, 118), (130, 152), (106, 192), (94, 236),
 ]  # fmt: skip
-TOP = [
-    (118, 166, C), (92, 134), (88, 96), (108, 56), (152, 22), (214, 0), (286, -8), (360, 6), (414, 36), (456, 58, C), (442, 74), (464, 104, C), (440, 116), (430, 146), (404, 170, C),
-    (386, 144), (350, 126), (310, 118), (272, 122), (246, 140, C), (222, 126), (186, 126), (150, 140),
-]  # fmt: skip
-STRANDS = [
-    [(246, 140), (240, 100), (258, 60), (300, 26)], [(216, 124), (204, 88), (218, 50), (252, 20)], [(180, 127), (162, 96), (172, 60), (202, 32)], [(148, 141), (126, 112), (128, 80), (150, 54)],
-    [(276, 121), (280, 90), (304, 62), (346, 42)], [(312, 118), (324, 94), (352, 74), (394, 62)], [(350, 126), (368, 106), (394, 94), (428, 90)], [(382, 142), (398, 128), (416, 120), (436, 118)],
+TEMPLE = [
+    (90, 292, C),
+    (74, 236),
+    (72, 176),
+    (84, 128, C),
+    (104, 150),
+    (122, 164, C),
+    (106, 192),
+    (94, 236),
+]
+COMB = [
+    [(262, 146), (262, 100), (262, 62)], [(232, 127), (220, 92), (222, 60), (234, 42)], [(200, 110), (180, 86), (178, 64), (190, 46)], [(166, 117), (142, 98), (136, 80), (146, 62)], [(134, 148), (110, 130), (102, 114), (108, 96)],
 ]  # fmt: skip
 
 
-def hair() -> str:
-    dark = [
-        [(246, 142, C), (232, 112), (232, 74, C), (214, 100), (218, 125, C)], [(182, 128, C), (160, 104), (160, 70, C), (138, 104), (150, 142, C)],
-        [(278, 123, C), (282, 92), (302, 66, C), (308, 92), (308, 119, C)], [(350, 128, C), (372, 104), (408, 92, C), (400, 120), (384, 145, C)],
-    ]  # fmt: skip
-    light = [
-        [(224, 92), (228, 58), (248, 32), (262, 28), (244, 58), (236, 94)], [(282, 84), (300, 58), (330, 40), (342, 40), (316, 62), (296, 90)],
-        [(116, 100), (118, 72), (136, 48), (146, 48), (134, 74), (134, 104)], [(338, 78), (360, 66), (386, 58), (368, 72), (350, 88)],
-    ]  # fmt: skip
+def slick(colours: tuple[str, str, str], temples: tuple[str, str]) -> str:
+    base, dark, light = colours
+    lines = [line for points in COMB for line in w.twice(points, AXIS)]
+    shine = [
+        (112, 116),
+        (150, 78),
+        (206, 54),
+        (262, 48),
+        (318, 54),
+        (374, 78),
+        (412, 116),
+        (372, 92),
+        (318, 70),
+        (262, 64),
+        (206, 70),
+        (152, 92),
+    ]
     return "\n".join([
-        w.piece("sides", SIDES, "#b3b0bd", INK, 8, w.flat([(108, 130), (92, 170), (88, 230), (96, 300), (130, 300), (130, 130)], "#8f8c9c"), w.flat([(416, 130), (432, 170), (436, 230), (428, 300), (394, 300), (394, 130)], "#8f8c9c")),
         w.piece(
-            "hair", TOP, HAIR[0], INK, 8,
-            *[w.flat(s, HAIR[1]) for s in dark], *[w.flat(s, HAIR[2]) for s in light],
-            *[w.line(s, INK, [5.4, 4, 3, 0.6]) for s in STRANDS],
+            "hair", SLICK, base, INK, 8.5,
+            w.flat([(84, 300), (86, 200), (128, 134), (162, 100), (196, 90), (230, 106), (262, 126), (294, 106), (328, 90), (362, 100), (396, 134), (438, 200), (440, 300)], dark),
+            w.flat(shine, light),
+            *[w.line(points, INK, [5.6, 4.4, 2.6, 0.6]) for points in lines],
         ),
+        *[w.piece(f"temple-{i}", points, temples[0], INK, 7, w.line(gleam, temples[1], [1, 8, 1])) for i, (points, gleam) in enumerate(zip(w.twice(TEMPLE, AXIS), w.twice([(82, 170), (82, 220), (90, 262)], AXIS), strict=True))],
     ])  # fmt: skip
 
 
@@ -76,6 +92,6 @@ AVATAR = Avatar(
         w.STICK_BOX, w.oval(261, 236, 170, 153),
         SUIT,
         w.head(261, 236, 173, 156, LOOK.skin, LOOK.shade, INK, 11),
-        hair(),
+        slick(DARK, WHITE[:2]),
     ),
 )  # fmt: skip

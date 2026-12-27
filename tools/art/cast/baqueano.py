@@ -1,139 +1,229 @@
-"""Baqueano: Cazadora's brother. The same silver hair under a red vincha, and a striped poncho."""
+"""Baqueano: Cazadora's older brother. Her silver hair, in a short beard too, with a leather hat and
+a red poncho."""
 
 # ruff: noqa: E501
 from dataclasses import replace
 
 from cast import cazadora
 from cast import wardrobe as w
-from cast.kit import C
+from cast.kit import C, brow, dot_eye, mirror
 
 LOOK = cazadora.LOOK
 INK = LOOK.ink
+AXIS = cazadora.AXIS
 HAIR = ("#dedcd8", "#b5afac", "#ffffff")
-RED = ("#c8413b", "#97292c", "#e8776a")
-WOOL = ("#b9824a", "#8f5f33", "#d7a871")
+RED = ("#a93433", "#7c2229", "#cf5a50")
+LEATHER = ("#8a5a38", "#643d27", "#b07d52")
 
-MANE = [
-    (330, 220, C),
-    (290, 300),
-    (278, 400),
-    (288, 490),
-    (272, 536, C),
-    (308, 534),
-    (318, 586, C),
-    (360, 570),
-    (420, 600),
-    (512, 604),
-    (606, 600),
-    (668, 570),
-    (710, 586, C),
-    (720, 534),
-    (756, 536, C),
-    (740, 490),
-    (750, 400),
-    (738, 300),
-    (698, 220, C),
-]
-CROWN = [
-    (322, 456, C), (300, 400), (290, 330), (300, 256), (330, 190), (384, 136), (452, 108), (512, 116, C), (576, 106), (642, 134), (698, 190), (728, 256), (738, 330), (728, 400), (706, 456, C),
-    (694, 380), (676, 316), (640, 262), (580, 226), (512, 206, C), (446, 226), (388, 262), (352, 316), (336, 380),
-]  # fmt: skip
-VINCHA = [
-    (292, 300, C),
-    (340, 250),
-    (420, 222),
-    (512, 212),
-    (606, 222),
-    (688, 250),
-    (736, 300, C),
-    (736, 344, C),
-    (684, 296),
-    (604, 268),
-    (512, 258),
-    (422, 268),
-    (344, 296),
-    (292, 344, C),
-]
-PONCHO = [
-    (436, 596, C),
-    (356, 632),
-    (286, 720),
-    (240, 840),
-    (218, 930, C),
-    (330, 968),
-    (512, 992),
-    (694, 968),
-    (806, 930, C),
-    (784, 840),
-    (738, 720),
-    (668, 632),
-    (588, 596, C),
-    (512, 664),
-]
+# Her eyes without the flick of the lashes, under heavier brows.
+LID = [(386, 385), (404, 377), (426, 373.5), (448, 377), (463, 385)]
+BROW = [(374, 350), (392, 341), (418, 336), (444, 338), (462, 343)]
 
 
-def poncho() -> str:
-    bands = []
-    for side in (1, -1):
-        for x0, x1, x2, wide, colour in (
-            (92, 150, 196, 34, "#f0e2c4"),
-            (112, 184, 242, 12, RED[0]),
-            (30, 60, 76, 12, "#f0e2c4"),
-        ):
-            bands.append(
-                f'<path fill="none" stroke="{colour}" stroke-width="{wide}" d="M{512 + side * x0} 590Q{512 + side * x1} 780 {512 + side * x2} 1060"/>'
-            )
-    fringe = "".join(
-        f"M{x} {930 + 62 * (1 - ((x - 512) / 294) ** 2) - 2:.0f}v30" for x in range(230, 800, 17)
-    )
-    return "\n".join([
-        f'<path stroke="{INK}" stroke-width="9" stroke-linecap="round" d="{fringe}"/>',
-        w.piece(
-            "poncho", PONCHO, WOOL[0], INK, 10, *bands,
-            w.flat([(640, 610), (690, 760), (706, 1060), (840, 1060), (840, 610)], "#5b3417", 'fill-opacity="0.3"'),
-            w.flat([(200, 900), (330, 936), (512, 958), (694, 936), (830, 900), (830, 1060), (200, 1060)], "#5b3417", 'fill-opacity="0.3"'),
-            w.line([(330, 700), (300, 800), (286, 900)], INK, [0.6, 6, 0.6]), w.line([(696, 700), (724, 800), (738, 900)], INK, [0.6, 6, 0.6]),
-            w.line([(388, 760), (376, 850), (384, 940)], INK, [0.6, 5, 0.6]), w.line([(640, 760), (650, 850), (642, 940)], INK, [0.6, 5, 0.6]),
-        ),
-        w.flat([(446, 560, C), (440, 600), (512, 676, C), (586, 600), (580, 560, C)], LOOK.shade),
-        w.piece("kerchief", [(424, 588, C), (470, 616), (512, 622), (556, 616), (602, 588, C), (608, 628), (560, 668), (512, 724, C), (464, 668), (418, 628)], RED[0], INK, 9, w.flat([(410, 640), (470, 650), (512, 660), (556, 650), (614, 640), (614, 740), (410, 740)], RED[1]), w.flat([(436, 612), (466, 630), (490, 634), (462, 640)], RED[2])),
-        w.piece("kerchief-knot", w.oval(512, 662, 20, 17), RED[0], INK, 8),
-    ])  # fmt: skip
+def eye(side: str, x: float) -> str:
+    lid = LID if side == "left" else mirror(LID, AXIS)
+    return dot_eye(LOOK, side, x, 401, 17.5, 23.5, (lid, [3, 7, 8, 7, 3]))
 
 
 BASE = cazadora.AVATAR
-TUFT = w.piece(
-    "tuft",
-    [(492, 532, C), (512, 526), (532, 532, C), (526, 552), (512, 574, C), (498, 552)],
-    HAIR[0],
-    INK,
-    6,
-)
+BROWS = {
+    "brow-left": brow(LOOK, "left", BROW, [4, 13, 16, 16, 14]),
+    "brow-right": brow(LOOK, "right", mirror(BROW, AXIS), [4, 13, 16, 16, 14]),
+}
+HEAVY = w.reface(BASE, {"eye-left": eye("left", 426), "eye-right": eye("right", 598), **BROWS})
+
+CROWN = [
+    (352, 236, C),
+    (356, 160),
+    (380, 92),
+    (424, 62),
+    (470, 72),
+    (512, 88),
+    (556, 72),
+    (604, 62),
+    (648, 92),
+    (672, 160),
+    (678, 236, C),
+    (600, 262),
+    (512, 268),
+    (428, 262),
+]
+RIBBON = [
+    (346, 246, C),
+    (351, 196, C),
+    (430, 216),
+    (512, 221),
+    (600, 216),
+    (677, 196, C),
+    (684, 246, C),
+    (604, 268),
+    (512, 274),
+    (426, 268),
+]
+BRIM = [
+    (186, 236, C),
+    (200, 200),
+    (250, 208),
+    (330, 236),
+    (420, 254),
+    (512, 259),
+    (610, 254),
+    (700, 236),
+    (780, 208),
+    (830, 200),
+    (844, 236, C),
+    (800, 284),
+    (712, 312),
+    (612, 306),
+    (512, 300),
+    (418, 306),
+    (318, 312),
+    (230, 284),
+]
+
+PONCHO = [
+    (436, 590, C),
+    (350, 622),
+    (276, 706),
+    (232, 830),
+    (214, 940, C),
+    (300, 972),
+    (404, 992),
+    (512, 998),
+    (620, 992),
+    (724, 972),
+    (810, 940, C),
+    (792, 830),
+    (748, 706),
+    (674, 622),
+    (588, 590, C),
+    (512, 640),
+]
+
+
+def poncho(
+    base: tuple[str, str, str], stripes: tuple[str, str], scarf: tuple[str, str, str]
+) -> str:
+    """A poncho that opens over the arms, with the hands out in front."""
+    bands = [
+        f'<path fill="none" stroke="{colour}" stroke-width="{wide}" d="M{512 + side * a} 580Q{512 + side * b} 780 {512 + side * c} 1060"/>'
+        for side in (1, -1)
+        for a, b, c, wide, colour in (
+            (118, 196, 232, 40, stripes[0]),
+            (118, 196, 232, 10, stripes[1]),
+        )
+    ]
+    drape = [
+        (436, 624),
+        (420, 740),
+        (404, 850),
+        (430, 930),
+        (512, 950),
+        (594, 930),
+        (620, 850),
+        (604, 740),
+        (588, 624),
+        (512, 700),
+    ]
+    return "\n".join([
+        w.piece(
+            "poncho", PONCHO, base[0], INK, 10,
+            *bands,
+            w.flat([(650, 600), (716, 740), (742, 1060), (840, 1060), (840, 600)], base[1], 'fill-opacity="0.55"'),
+            w.flat(drape, base[1], 'fill-opacity="0.45"'),
+            w.line([(300, 720), (276, 820), (268, 930)], base[2], [1, 9, 1]),
+            w.line([(352, 700), (334, 820), (338, 940)], INK, [0.6, 6, 0.6]), w.line([(674, 700), (690, 820), (686, 940)], INK, [0.6, 6, 0.6]),
+            w.line([(414, 790), (396, 860), (404, 960)], INK, [0.6, 6, 0.6]), w.line([(610, 790), (628, 860), (620, 960)], INK, [0.6, 6, 0.6]),
+        ),
+        w.flat([(452, 556, C), (446, 610), (512, 660, C), (580, 610), (574, 556, C)], LOOK.shade),
+        w.piece(
+            "scarf", [(424, 580, C), (468, 604), (512, 610), (558, 604), (602, 580, C), (618, 618), (580, 660), (512, 676), (446, 660), (408, 618)], scarf[0], INK, 9,
+            w.flat([(400, 632), (450, 646), (512, 654), (576, 646), (626, 632), (626, 700), (400, 700)], scarf[1]), w.flat([(436, 604), (470, 622), (500, 626), (470, 632), (440, 622)], scarf[2]),
+            w.line([(560, 612), (570, 634), (566, 660)], INK, [0.6, 5, 0.6]),
+        ),
+        w.piece("scarf-end", [(470, 660, C), (500, 664), (516, 676, C), (506, 720), (480, 756, C), (452, 720), (452, 684)], scarf[0], INK, 8.5, w.flat([(490, 660), (486, 720), (470, 770), (530, 770), (530, 660)], scarf[1])),
+        w.piece("scarf-knot", w.oval(488, 662, 22, 18), scarf[0], INK, 8),
+        *[w.flat(w.oval(x, 890, 55, 47), INK) for x in (454, 566)],
+        w.clothes("cazadora", w.FULL_HANDS, name="hands", only=w.HANDS),
+    ])  # fmt: skip
+
+
+BEARD = [
+    (339, 412, C), (331, 470), (348, 530), (392, 582), (450, 606), (484, 604, C), (514, 624, C), (544, 604, C), (580, 606), (638, 582), (682, 530), (699, 470), (691, 412, C),
+    (676, 462), (646, 498), (604, 522), (570, 538), (515, 542), (460, 538), (426, 522), (384, 498), (354, 462),
+]  # fmt: skip
+SIDE = [
+    (362, 262, C),
+    (322, 290),
+    (304, 334),
+    (310, 376),
+    (328, 420, C),
+    (346, 424, C),
+    (352, 384),
+    (366, 342),
+    (392, 296, C),
+]
+
+
+def beard() -> str:
+    hairs = [
+        [(414, 542), (432, 562), (438, 584)],
+        [(372, 512), (382, 536), (398, 552)],
+        [(350, 474), (354, 496), (364, 512)],
+    ]
+    return w.piece(
+        "beard", BEARD, HAIR[0], INK, 9,
+        w.flat([(320, 520), (392, 560), (450, 584), (515, 592), (580, 584), (638, 560), (710, 500), (710, 640), (320, 640)], HAIR[1]),
+        *[w.line(side, INK, [0.6, 5, 0.6]) for points in hairs for side in w.twice(points, 515)],
+    )  # fmt: skip
+
+
+def dressed(cloth: str, *over: str) -> str:
+    """The head over the clothes, with short hair at the sides, and then the beard and the rest."""
+    sides = [
+        w.piece(
+            f"side-{i}",
+            points,
+            HAIR[0],
+            INK,
+            8.5,
+            w.flat(under, HAIR[1]),
+            w.line(hair, INK, [0.6, 5, 0.6]),
+        )
+        for i, (points, under, hair) in enumerate(
+            zip(
+                w.twice(SIDE, 515),
+                w.twice(
+                    [(300, 390), (330, 370), (352, 320), (400, 290), (380, 440), (300, 440)], 515
+                ),
+                w.twice([(338, 306), (324, 340), (326, 376)], 515),
+                strict=True,
+            )
+        )
+    ]
+    return w.body(
+        w.FULL_BOX, w.oval(515, 400, 171, 170),
+        w.flat("M462 540H566V640H462Z", LOOK.shade, f'stroke="{INK}" stroke-width="10"'),
+        cloth, w.ears(322, 708, 412, LOOK.skin, LOOK.shade, INK),
+        w.head(515, 400, 176, 175, LOOK.skin, LOOK.shade, INK, 10), *sides, beard(), *over,
+    )  # fmt: skip
+
+
+HAT = [
+    w.piece(
+        "crown", CROWN, LEATHER[0], INK, 10,
+        w.flat([(600, 50), (636, 130), (640, 260), (720, 260), (720, 50)], LEATHER[1]), w.flat([(384, 160), (396, 112), (424, 86), (430, 104), (412, 170)], LEATHER[2]),
+        w.line([(470, 72), (478, 110), (470, 146)], INK, [6, 6, 0.6]), w.line([(556, 72), (548, 110), (556, 146)], INK, [6, 6, 0.6]),
+    ),
+    w.piece("ribbon", RIBBON, RED[0], INK, 8.5, w.flat([(620, 180), (636, 230), (630, 280), (720, 280), (720, 180)], RED[1])),
+    w.piece(
+        "brim", BRIM, LEATHER[0], INK, 10,
+        w.flat([(180, 246), (240, 262), (330, 288), (420, 284), (512, 280), (606, 284), (700, 288), (790, 262), (850, 246), (850, 340), (180, 340)], LEATHER[1]),
+        w.flat([(206, 214), (250, 222), (330, 250), (410, 266), (330, 262), (240, 240)], LEATHER[2]),
+    ),
+]  # fmt: skip
 
 AVATAR = replace(
-    BASE,
-    id="baqueano",
-    name="Baqueano",
-    rest={"tuft": TUFT, **BASE.rest},
-    senas={sena: {**parts, **({"tuft": ""} if sena in ("05", "06", "07") else {})} for sena, parts in BASE.senas.items()},
-    body=w.body(
-        w.FULL_BOX, w.oval(515, 400, 171, 170),
-        w.piece("mane", MANE, HAIR[1], INK, 10),
-        poncho(),
-        *[w.flat(w.oval(x, 890, 54, 46), INK) for x in (454, 566)],
-        w.clothes("cazadora", w.FULL_HANDS, name="hands", only=w.HANDS),
-        w.ears(312, 718, 410, LOOK.skin, LOOK.shade, INK),
-        w.head(515, 400, 176, 175, LOOK.skin, LOOK.shade, INK, 10),
-        w.piece(
-            "hair", CROWN, HAIR[0], INK, 10,
-            w.flat([(300, 470), (320, 350), (380, 270), (512, 220), (650, 270), (706, 350), (726, 470), (700, 480), (690, 300), (512, 160), (340, 300), (320, 480)], HAIR[1]),
-            w.flat([(352, 210), (384, 172), (430, 146), (410, 172), (372, 218)], HAIR[2]), w.flat([(610, 150), (650, 176), (676, 210), (640, 188)], HAIR[2]),
-            w.line([(512, 116), (508, 150), (512, 206)], INK, [6, 5, 5]), w.line([(500, 150), (440, 160), (380, 210)], INK, [0.6, 5, 0.6]), w.line([(526, 150), (590, 160), (650, 210)], INK, [0.6, 5, 0.6]),
-        ),
-        w.piece(
-            "vincha", VINCHA, RED[0], INK, 9.5,
-            w.flat([(280, 360), (344, 286), (422, 256), (512, 246), (604, 256), (684, 286), (740, 360), (740, 380), (280, 380)], RED[1]),
-            *[w.flat([(x, y - 12, C), (x + 11, y, C), (x, y + 12, C), (x - 11, y, C)], "#f0e2c4") for x, y in ((512, 235), (452, 240), (572, 240), (394, 256), (632, 256), (342, 280), (686, 280))],
-        ),
-    ),
+    BASE, id="baqueano", name="Baqueano", frame=(177, 26, 676), **HEAVY,
+    body=dressed(poncho(RED, ("#2a2226", "#e9d9bd"), ("#e2b04a", "#b8832e", "#f6d88c")), '<g id="hat" transform="translate(0 -17)">', *HAT, "</g>"),
 )  # fmt: skip
