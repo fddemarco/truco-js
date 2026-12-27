@@ -24,6 +24,7 @@ Each fact is written in one place:
 - **Make or change art (avatars, señas, cards):** [docs/art-prompts.md](docs/art-prompts.md)
 - **Build, try and publish the Android app; choose what it has (`/dev`):** [docs/android.md](docs/android.md)
 - **Deploy it (Vercel + Neon, migrations):** [docs/deployment.md](docs/deployment.md)
+- **Know whose it is, and add something others made:** [docs/licensing.md](docs/licensing.md)
 - **Know why something is the way it is:** [docs/adr/](docs/adr/README.md) for the architecture, [docs/ui-decisions/](docs/ui-decisions/README.md) for the UI
 
 ## Quick start
@@ -89,3 +90,7 @@ tools/words/  builds the word game's dictionaries from their free sources
 data/         local state: database, logs (gitignored)
 .claude/      Claude Code skills, the auto-format hook and the instructions per game and per part (rules/)
 ```
+
+## License
+
+All rights reserved: this isn't open source, and reading it here gives no permission to use it. See [LICENSE](LICENSE). What others made keeps its own licence ([docs/licensing.md](docs/licensing.md)).
