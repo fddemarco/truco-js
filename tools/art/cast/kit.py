@@ -148,6 +148,7 @@ class Avatar:
     rest: dict[str, str]  # the parts of the resting face, from back to front
     senas: dict[str, dict[str, str]]  # by seña, the parts it changes ("" takes one away)
     over: set[str] = field(default_factory=set)  # parts drawn over the hair or the hat too
+    body: str = ""  # the hair and the clothes, when they are drawn by the script and not in a file
 
 
 def creases(look: Look, *lines: tuple[list, list]) -> str:
