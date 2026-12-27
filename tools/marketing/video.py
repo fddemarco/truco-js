@@ -50,7 +50,7 @@ class Cut(NamedTuple):
     """Part of a take, from one of its seconds to another. With `hold`, that instant for as long."""
 
     take: str
-    caption: str | None
+    caption: str
     start: float
     end: float
     hold: float | None = None
@@ -67,13 +67,10 @@ def cuts(win: dict[str, float]) -> list[Cut]:
         Cut("senas", "senas", 0.45, 1.05),
         Cut("senas", "senas", 1.05, 1.06, hold=1.2),
         Cut("senas", "senas", 1.06, 2.2),
-        Cut("fiesta", "fiesta", 0.05, 0.9),
-        Cut("fiesta", "fiesta", 0.9, 0.91, hold=1.7),
         Cut("win", "win", 0.5, skipped),
         # Without the pause after the envido.
         Cut("win", "win", skipped + 1.75, win["retruco"]),
-        Cut("win", "retruco", win["retruco"], win["mvp"]),
-        Cut("win", None, win["mvp"], win["mvp"] + 4.45),
+        Cut("win", "retruco", win["retruco"], win["results"] + 2.4),
     ]
 
 
@@ -95,15 +92,14 @@ def rounded() -> Image.Image:
 
 class Film:
     def __init__(self) -> None:
-        self.takes = {name: Take(name) for name in ("senas", "fiesta", "win")}
+        self.takes = {name: Take(name) for name in ("senas", "win")}
         self.opening = [picture(f"opening-{k:02d}.png") for k in range(16)]
         self.closing = [picture(f"closing-{k}.png") for k in range(4)]
-        captions = ("senas", "fiesta", "win", "retruco")
+        captions = ("senas", "win", "retruco")
         self.captions = {name: picture(f"caption-{name}.png") for name in captions}
         self.mask = rounded()
         self.frames: list[Frame] = [("opening", i) for i in range(round(OPENING * FPS))]
         self.sounds: list[tuple[float, str, float]] = []
-        self.mvp = 0.0
         caption = None
         for cut in cuts(self.takes["win"].marks):
             began = len(self.frames) / FPS
@@ -117,10 +113,8 @@ class Film:
                 self.sounds += [
                     (began + t - cut.start, file, volume)
                     for t, file, volume in self.takes[cut.take].sounds
-                    if cut.start - 0.1 <= t < cut.end - (0.1 if cut.caption == "retruco" else 0)
+                    if cut.start - 0.1 <= t < cut.end
                 ]
-            if cut.caption is None:
-                self.mvp = began
             caption = cut.caption
         self.frames += [("closing", i) for i in range(round(CLOSING * FPS))]
         self.seconds = len(self.frames) / FPS
@@ -134,8 +128,6 @@ class Film:
             return self.opening[lit if lit < 12 else 12 + i // 3 % 4]
         cut, t, rise = frame
         screen = self.takes[cut.take].at(t)
-        if cut.caption is None:
-            return screen.resize((WIDTH, HEIGHT), Image.Resampling.BILINEAR)
         down = round(420 * (1 - rise / 8) ** 3)
         image = self.captions[cut.caption].copy()
         edge = (LEFT - 6, TOP - 6 + down, LEFT + PHONE + 5, HEIGHT + 80)
@@ -153,24 +145,17 @@ class Film:
         sheet.save(WORK / "sheet.jpg")
 
     def sound(self) -> tuple[list[str], str]:
-        """ffmpeg's inputs and filter: the music, which is quiet during the MVP's own, and each
-        sound of the app when it was played."""
-        fall, back, level = self.mvp - 0.25, self.mvp + 4.7, 0.9
-        volume = (
-            f"if(lt(t,{fall}),{level},if(lt(t,{self.mvp}),{level}*({self.mvp}-t)/.25,"
-            f"if(lt(t,{back}),0,{level}*min(1,(t-{back})/.5))))"
-        )
+        """ffmpeg's inputs and filter: the music, and each sound of the app when it was played."""
         inputs = ["-stream_loop", "-1", "-i", str(MUSIC)]
         filters = [
-            f"[1:a]atrim=0:{self.seconds},asetpts=PTS-STARTPTS,volume='{volume}':eval=frame,"
+            f"[1:a]atrim=0:{self.seconds},asetpts=PTS-STARTPTS,volume=0.9,"
             f"afade=t=out:st={self.seconds - 1.3}:d=1.3[music]"
         ]
         names = "[music]"
         for i, (t, file, loud) in enumerate(self.sounds):
             inputs += ["-i", str(STATIC / file.lstrip("/"))]
-            louder = loud if "victory" in file else loud * 0.9
             filters.append(
-                f"[{i + 2}:a]aresample=48000,volume={louder},"
+                f"[{i + 2}:a]aresample=48000,volume={loud * 0.9},"
                 f"adelay={max(0, round(t * 1000))}:all=1[s{i}]"
             )
             names += f"[s{i}]"

@@ -108,55 +108,10 @@ const APP = {
     await sleep(900);
     return page;
   },
-  async mvp(open) {
-    const page = await open({
-      score: [29, 14],
-      dealer: 1,
-      who: ["maniaca", "tiburon"],
-      teams,
-      deals: Array(4).fill({ 0: ["1e", "7e", "1b"], 1: ["4b", "5o", "6b"] }),
-    });
-    await start(page, "1 v 1");
-    while (!(await page.locator(".victory").count())) {
-      const { cards, moves } = await legal(page);
-      if (cards.length) await play(page, 0).catch(() => {});
-      else if (moves.includes("Quiero"))
-        await press(page, (await askedEnvido(page)) ? "No quiero" : "Quiero");
-      await sleep(200);
-    }
-    await sleep(3300);
-    return page;
-  },
   async aprender(open) {
     const page = await open();
     await page.goto(`${SITE}/truco/learn`);
     await sleep(3500);
-    return page;
-  },
-  async fiesta(open) {
-    const page = await open({
-      score: [5, 4],
-      party: ["espia", "robo", "pasala", "al_reves", "doble_o_nada"],
-      dealer: 3,
-      who: ["cazadora", "tiburon", "cabulera", "maniaca"],
-      teams,
-      deals: [{ 0: ["1e", "3b", "6o"] }],
-    });
-    await start(page, "2 v 2", async () => {
-      await page.getByText("Modo Fiesta").first().click();
-      await sleep(900);
-      await page.getByText(/^(Caos|Chaos)$/).first().click(); // prettier-ignore
-      await sleep(400);
-      await page.keyboard.press("Escape");
-      await sleep(400);
-    });
-    while (!(await page.locator(".reveal", { hasText: "Robo" }).count())) {
-      const { cards, moves } = await legal(page);
-      if (moves.includes("Quiero")) await press(page, "No quiero");
-      else if (cards.length) await play(page, 0).catch(() => {});
-      await sleep(150);
-    }
-    await sleep(600);
     return page;
   },
   async home(open) {
@@ -212,8 +167,7 @@ await browsing(async (browser) => {
   if (jobs.length)
     await served({ app: true }, () =>
       each(jobs, 4, async ([name, lang]) => {
-        const profile = name === "mvp" ? { character: "maniaca" } : {};
-        const page = await APP[name]((stage) => phone(browser, { lang, stage, profile }));
+        const page = await APP[name]((stage) => phone(browser, { lang, stage }));
         await page.screenshot({ path: raw(name, lang) });
         await page.context().close();
         console.log(name, lang);

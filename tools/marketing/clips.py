@@ -1,8 +1,8 @@
 # /// script
 # requires-python = ">=3.12"
 # ///
-"""The clips of the avatars' cards and of the two pupils, from the frames that `cards.mjs` leaves,
-with the app's own music and voices, all as loud as each other. It needs ffmpeg.
+"""The clips of the avatars' cards, from the frames that `cards.mjs --clips` leaves, with the app's
+own music and voices, all as loud as each other. It needs ffmpeg.
 
     uv run tools/marketing/clips.py [name...]
 """
@@ -31,9 +31,6 @@ class Sound(NamedTuple):
 
 def sounds_of(name: str) -> tuple[str, list[Sound]]:
     """The clip's folder and what is heard in it."""
-    if name.startswith("de-"):
-        tune = AUDIO / "victory/novato.ogg"
-        return "story-mode", [Sound(AUDIO / "card.ogg", 0.95, 1), Sound(tune, 1, 0.8)]
     word = json.loads((LIB / "published.json").read_text())["voices"][name][0]
     line = json.loads((LIB / "victory/beat.json").read_text())["line"]
     tune = Sound(AUDIO / f"victory/{name}.ogg", 0, 0.8)

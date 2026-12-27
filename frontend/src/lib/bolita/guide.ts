@@ -1,4 +1,5 @@
 /** The cup game for someone new: the controls and examples followed by game.ts. */
+import { flags } from "$lib/flags";
 import { l, SPACE, type Figure as Drawn, type Guide } from "$lib/guide/guide";
 import CupsFigure from "./CupsFigure.svelte";
 import { answerOf, MISSES, type Round } from "./game";
@@ -77,14 +78,18 @@ export const BOLITA_GUIDE: Guide = {
         { label: l("Errores para perder", "Misses that end the game"), value: MISSES },
       ],
     },
-    {
-      title: l("Modo Fiesta", "Modo Fiesta"),
-      body: l(
-        "Se prende en **Opciones**: cae cerveza, cambian los colores, vuela un vaso de una patada. Nunca es el de la bolita, así que seguí mirando el tuyo. Con varias bolitas, tocá un vaso por cada una.",
-        "Turn it on in **Options**: beer falls, colours change, a cup gets kicked away. It is never the one with the ball, so keep watching yours. With several balls, tap one cup for each.",
-      ),
-      lines: [{ label: l("Cada bolita que encontrás", "Each ball you find"), value: "+1" }],
-    },
+    ...(flags.party
+      ? [
+          {
+            title: l("Modo Fiesta", "Modo Fiesta"),
+            body: l(
+              "Se prende en **Opciones**: cae cerveza, cambian los colores, vuela un vaso de una patada. Nunca es el de la bolita, así que seguí mirando el tuyo. Con varias bolitas, tocá un vaso por cada una.",
+              "Turn it on in **Options**: beer falls, colours change, a cup gets kicked away. It is never the one with the ball, so keep watching yours. With several balls, tap one cup for each.",
+            ),
+            lines: [{ label: l("Cada bolita que encontrás", "Each ball you find"), value: "+1" }],
+          },
+        ]
+      : []),
   ],
 };
 

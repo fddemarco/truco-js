@@ -10,7 +10,8 @@
     "story": { "site": false, "app": false },
     "stickers": { "site": false, "app": true },
     "petsAtHome": { "site": false, "app": true },
-    "victories": { "site": true, "app": true }
+    "party": { "site": false, "app": false },
+    "victories": { "site": false, "app": false }
   },
   "games": {
     "casita": "soon",

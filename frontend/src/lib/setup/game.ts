@@ -99,7 +99,7 @@ export interface SetupGame<O extends RoomOptions = RoomOptions> {
   /** `local`: a game on this device. */
   fields(options: O, local: boolean): Field<O>[];
   /** Modo Fiesta, in the games that have it. */
-  party: { intro(options: O): string; note?(): string } | null;
+  readonly party: { intro(options: O): string; note?(): string } | null;
 
   bots(options: O): BotMenu;
   /** Several people can play on one device. */
