@@ -30,6 +30,7 @@ Why it is like this is in the four ADRs of 2026-12-24 and the two of `/dev` publ
   A price of 0 is what everyone has, and each place (`placeOf`) with something to buy needs exactly one, to go back to.
 - `shop/purse.svelte.ts`: the fósforos, what was bought and what is in use. `usedBack`, `usedPet` and `usedCoat` say what to draw, and are null with the shop's flag off.
 - `shop/payout.ts` and each `<game>/payout.ts`: what a finished game pays. `TableShell` calls `payFor` for every game; `Earned.svelte` says it at the end.
+- `shop/share.ts`: sharing the game, the other way to earn them (`docs/adr/2026-12-27-sharing-pays-not-installing.md`): what each time pays (`FIRST`, `WEEKLY`) and the link. It is behind the `sharing` flag, and shown by `ShareGame.svelte`.
 - `shop/till.svelte.ts`: buying with money, through a `Cashier`: `google.ts` in the user build of the app, `pretend.ts` everywhere else.
   A question that fails never takes anything from the player.
 - A card back is an SVG drawn by `scripts/generate-cards.mjs` (`SHOP_BACKS`), 400 × 600 with the deck's margin, and the same both ways up.

@@ -11,6 +11,7 @@
   import ItemSheet from "./ItemSheet.svelte";
   import { PLAYED, WIN } from "./payout";
   import { has, isUsed, purse } from "./purse.svelte";
+  import ShareGame from "./ShareGame.svelte";
   import { askPrices, restore, till } from "./till.svelte";
 
   // The shop: every thing on its shelf, what everyone has from the start among them, so that
@@ -41,6 +42,8 @@
         </p>
       {/snippet}
     </PageHeader>
+
+    {#if flags.sharing}<ShareGame />{/if}
 
     {#each shelves as { kind, items } (kind)}
       <section aria-labelledby="shop-{kind}">

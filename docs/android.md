@@ -72,6 +72,8 @@ The app counts them by itself; this makes them show in the player's Google Play 
 
 For a new achievement or a new level, add only that one in Play Console by hand, or import a file with just its rows, and bring the ids back again.
 
+The shop's button to share the game (**Fósforos por compartir el juego** in `/dev`) sends the app's page in Google Play, which doesn't exist until the first version is published to everyone: turn it on with that release. Play Console shows the visits it brings under the source `app`.
+
 For each version: release the site first, then run the **Android release** workflow with its number (`1.0.0`). It builds what the site runs (the `production` branch), whichever branch you run it from. Then download the `.aab` and upload it in Play Console, first to the internal test. The workflow publishes nothing by itself.
 
 ## Give the app something new
