@@ -71,6 +71,7 @@ FACE = face(
     mouth=(266, 339),
     half=30,
     weight=5.6,
+    smug=True,
     size=0.9,
     bridge=(262, 256),
     spread=0.7,

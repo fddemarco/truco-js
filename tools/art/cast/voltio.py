@@ -48,7 +48,6 @@ FACE = face(
     mouth=(512, 499),
     half=33,
     weight=7,
-    soft=True,
     size=1.15,
     bridge=(512, 398),
     spread=1.2,
