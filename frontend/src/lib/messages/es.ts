@@ -210,16 +210,7 @@ export const es = {
   "game.manoPoints": "Fin de la mano: {ta} +{a} · {tb} +{b}",
   "game.cantos": "Cantar",
   "game.other": "Otras",
-  "game.more": "Más",
-  "more.skip": "Saltea un nivel: los rivales pueden objetarlo",
-  "more.pedir_perdon": "Retira el último canto de tu equipo, si los rivales aceptan",
-  "more.mostrar": "Toda la mesa ve tus cartas",
-  "more.tapar": "Dejás la mano; tus cartas quedan para probar el envido",
-  "more.me_voy_al_mazo": "Dejás la mano; ya no podés probar el envido",
-  "more.nos_vamos_al_mazo": "Todo tu equipo deja la mano",
-  "more.reclamar": "¿Mintieron el tanto?",
-  "more.objetar": "No correspondía",
-  "more.aceptar_perdon": "Retiran su último canto",
+  "game.more": "Más jugadas",
   "game.interference": "interferencia",
   "game.claimUpheld": "reclamo aceptado",
   "game.claimRejected": "reclamo rechazado",
@@ -316,7 +307,7 @@ export const es = {
   "controls.keyHints":
     "Teclas: en la computadora, Tab muestra u oculta las teclas y la barra de señas (las teclas andan igual).",
   "controls.touch.cantos":
-    "Cantos: los botones están siempre en el mismo lugar, abajo a la derecha (abajo de todo en el teléfono). Arriba, el envido; abajo, No quiero, Quiero y Truco. El ícono es irse al mazo. En gris, lo que ahora no se puede cantar. Con las reglas interactivas, lo que se usa poco está en Más, y lo que podés cantar fuera de turno se ve sin relleno.",
+    "Cantos: los botones están siempre en el mismo lugar, abajo a la derecha (abajo de todo en el teléfono). Arriba, el envido; abajo, No quiero, Quiero y Truco. El ícono es irse al mazo. En gris, lo que ahora no se puede cantar. Con las reglas interactivas, la flecha muestra las demás jugadas.",
   "controls.touch.senas":
     "Señas: en el teléfono, tocá tu cara, arriba a la derecha o en la mesa, y elegí una; si la mantenés apretada, dura más. En la computadora, mantené apretada una cara de la barra de la izquierda. Los bots hacen las suyas cuando los estás mirando: la mesa empieza mirando a tu compañero.",
   "controls.touch.look":

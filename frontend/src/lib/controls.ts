@@ -8,7 +8,7 @@
  *
  * Pure maths lives here so it can be tested without a DOM.
  */
-import type { ActionKind, CardModel, GameAction } from "$lib/api/client";
+import type { CardModel, GameAction } from "$lib/api/client";
 import { SPOTS, type BodySpot, type Sena } from "$lib/avatar/avatar";
 
 /** How long a seña is held before it starts: a brush of a key or a finger makes none. */
@@ -75,14 +75,12 @@ export function droppedOnFelt(dy: number, cardHeight: number): boolean {
  *   At a table with flor they are Flor, Contraflor and Contraflor al resto while one is sung
  *   or waits for an answer (`flor`): the same places and the same keys;
  * - fold: No quiero, else Son buenas (while declaring), else the mazo (poker's fold);
- * - call: Quiero, else the viewer's real tanto (while declaring);
+ * - call: Quiero, else Aceptar perdón, else the viewer's real tanto (while declaring);
  * - raise: the next truco level (Truco, Quiero retruco, Quiero vale cuatro);
- * - replies: what answers something that just happened, there only while it can (Reclamar,
- *   Objetar, Aceptar perdón);
- * - extras: the rarer moves not in a slot (a truco level past the next one, which skips the
- *   chain (irregular, 12.3: the rivals may object), the mazo when the fold slot holds an
- *   answer...). In a row of their own in strict mode, which has two at most, and in the Más
- *   menu (`moreMenu`) in the interactive one.
+ * - replies: Reclamar and Objetar, there only while they can be made;
+ * - extras: the rarer moves (the interactive mode's, a truco level past the next one, which
+ *   skips the chain (irregular, 12.3: the rivals may object), the mazo when the fold slot holds
+ *   an answer): behind an arrow in the interactive mode, in the row below in strict.
  */
 export interface PanelSlots {
   /** The envido row holds the flor's cantos. */
@@ -97,7 +95,6 @@ export interface PanelSlots {
   numbers: GameAction[];
 }
 
-const REPLIES = ["reclamar", "objetar", "aceptar_perdon"] as const;
 const EXTRA_ORDER = [
   "retruco",
   "vale_cuatro",
@@ -108,14 +105,8 @@ const EXTRA_ORDER = [
   "mostrar",
   "tapar",
 ] as const;
-/** The Más menu's rows that are always there, from the top. */
-const MORE_ROWS = [
-  "pedir_perdon",
-  "mostrar",
-  "tapar",
-  "me_voy_al_mazo",
-  "nos_vamos_al_mazo",
-] as const;
+/** What answers something that just happened: its time passes, so it's never tucked away. */
+const REPLIES = ["reclamar", "objetar"] as const;
 
 const FLOR_ROW = ["flor", "contraflor", "contraflor_al_resto"] as const;
 
@@ -129,7 +120,7 @@ export function panelSlots(
   const real = declarations.find((d) => d.number === tanto) ?? null;
   const fold =
     of("no_quiero") ?? of("son_buenas") ?? of("me_voy_al_mazo") ?? of("nos_vamos_al_mazo");
-  const call = of("quiero") ?? real;
+  const call = of("quiero") ?? of("aceptar_perdon") ?? real;
   const raise = of("truco") ?? of("retruco") ?? of("vale_cuatro");
   const shown = new Set([fold, call, raise]);
   const flor = florPending || FLOR_ROW.some((kind) => of(kind));
@@ -145,29 +136,6 @@ export function panelSlots(
     extras: EXTRA_ORDER.map(of).filter((a): a is GameAction => a !== null && !shown.has(a)),
     numbers: declarations.filter((d) => d !== real),
   };
-}
-
-/** A row of the Más menu: its move, or null while it isn't legal. */
-export interface MoreRow {
-  kind: ActionKind;
-  action: GameAction | null;
-}
-
-/**
- * The interactive mode's Más menu. It opens upwards, so the rows that come and go (a truco level
- * that skips the chain) are on top and the others never move under a finger: one with nothing
- * legal stays, dimmed. Going to the mazo with the team is only there with partners.
- */
-export function moreMenu(actions: readonly GameAction[], partners: boolean): MoreRow[] {
-  const of = (kind: ActionKind) => actions.find((a) => a.kind === kind) ?? null;
-  const ladder = (["truco", "retruco", "vale_cuatro"] as const).filter(of);
-  return [
-    ...ladder.slice(1).map((kind) => ({ kind, action: of(kind) })),
-    ...MORE_ROWS.filter((kind) => partners || kind !== "nos_vamos_al_mazo").map((kind) => ({
-      kind,
-      action: of(kind),
-    })),
-  ];
 }
 
 const sameCard = (a: CardModel, b: CardModel) => a.number === b.number && a.suit === b.suit;

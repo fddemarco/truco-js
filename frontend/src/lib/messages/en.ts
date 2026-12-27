@@ -210,16 +210,7 @@ export const en: Record<SharedKey, string> = {
   "game.manoPoints": "End of the mano: {ta} +{a} · {tb} +{b}",
   "game.cantos": "Sing",
   "game.other": "Other",
-  "game.more": "More",
-  "more.skip": "Skips a level: the rivals may object",
-  "more.pedir_perdon": "Takes back your team's last canto, if the rivals accept",
-  "more.mostrar": "The whole table sees your cards",
-  "more.tapar": "You leave the mano; your cards stay to prove the envido",
-  "more.me_voy_al_mazo": "You leave the mano; you can't prove the envido any more",
-  "more.nos_vamos_al_mazo": "Your whole team leaves the mano",
-  "more.reclamar": "Did they lie?",
-  "more.objetar": "Wasn't allowed",
-  "more.aceptar_perdon": "They take back their last canto",
+  "game.more": "More moves",
   "game.interference": "interference",
   "game.claimUpheld": "reclamo upheld",
   "game.claimRejected": "reclamo rejected",
@@ -316,7 +307,7 @@ export const en: Record<SharedKey, string> = {
   "controls.keyHints":
     "Keys: on a computer, Tab shows or hides the keys and the bar of señas (the keys work either way).",
   "controls.touch.cantos":
-    "Cantos: the buttons are always in the same place, bottom right (at the very bottom on a phone). On top, the envido; below, No quiero, Quiero and Truco. The icon is irse al mazo. Greyed out: what can't be sung now. With the interactive rules, the rare moves are in More, and what you can sing out of turn is drawn without a fill.",
+    "Cantos: the buttons are always in the same place, bottom right (at the very bottom on a phone). On top, the envido; below, No quiero, Quiero and Truco. The icon is irse al mazo. Greyed out: what can't be sung now. With the interactive rules, the arrow shows the other moves.",
   "controls.touch.senas":
     "Señas: on a phone, tap your face, at the top right or at the table, and pick one; hold it and it lasts longer. On a computer, press and hold a face in the bar on the left. Bots make theirs while you are looking at them: the table starts out looking at your partner.",
   "controls.touch.look":
