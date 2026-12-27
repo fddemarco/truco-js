@@ -103,6 +103,7 @@ export type RoomBot = Schemas["RoomBot"];
 export type GameEvent = Schemas["EventView"];
 export type StepView = Schemas["StepView"];
 export type SenaView = Schemas["SenaView"];
+export type SenaSeenView = Schemas["SenaSeenView"];
 export type CardModel = Schemas["CardModel-Output"];
 export type RuleMode = Schemas["RuleMode"];
 export type Format = Schemas["Format"];

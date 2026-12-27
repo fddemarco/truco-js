@@ -13,7 +13,7 @@
  * Pure: no camera, no DOM.
  */
 import type { Sena } from "$lib/avatar/avatar";
-import { SENA_PRESS_MS } from "$lib/controls";
+import { SENA_PRESS_MS, senaDuration } from "$lib/controls";
 
 export type Blendshapes = Record<string, number>;
 
@@ -78,7 +78,7 @@ export class SenaTracker {
     if (this.holding && this.holding.sena !== sena) {
       made = {
         sena: this.holding.sena,
-        durationMs: Math.min(5000, Math.max(150, at - this.holding.since)),
+        durationMs: senaDuration(at - this.holding.since),
       };
       this.holding = null;
     }

@@ -7,10 +7,9 @@ const nameOf = (seat: number | null | undefined) => (seat == null ? "" : `Jugado
 const ev = (e: Partial<GameEvent>) => ({ seat: null, number: null, card: null, ...e }) as GameEvent;
 
 describe("describeEvent", () => {
-  it("names who moved, unless the log draws their avatar", () => {
+  it("names who moved", () => {
     const quiero = ev({ seat: 1, kind: "quiero" });
     expect(describeEvent(quiero, view, nameOf)).toMatch(/^Jugador 1: /);
-    expect(describeEvent(quiero, view, nameOf, false)).not.toContain("Jugador 1");
   });
 
   it("names whoever wins a ronda", () => {

@@ -13,11 +13,13 @@ import { SPOTS, type BodySpot, type Sena } from "$lib/avatar/avatar";
 
 /** How long a seña is held before it starts: a brush of a key or a finger makes none. */
 export const SENA_PRESS_MS = 200;
+/** How long a seña lasts when it is only tapped, on a phone. */
+export const SENA_TAP_MS = 800;
 /** Pixels a press may wander and still be a press (beyond it, a card is being dragged). */
 export const PRESS_SLOP_PX = 8;
 
 /**
- * A seña held on a key, a button or the wheel: it starts once held SENA_PRESS_MS (`onStart`
+ * A seña held on a key or a button: it starts once held SENA_PRESS_MS (`onStart`
  * shows it on the viewer's face) and lasts until it is let go; `release` says what was made,
  * if it started, and for how long it was shown.
  */
@@ -40,12 +42,15 @@ export class SenaPress {
   get started(): boolean {
     return this.since !== null;
   }
-  /** Let go: the seña made and its length, or null if it was let go before it started. */
-  release(): { sena: Sena; spot: BodySpot; durationMs: number } | null {
+  /** Let go: the seña made and its length. Let go before it started, it is a tap: a seña of
+   * `tapMs`, or none (null) where taps make none. */
+  release(tapMs: number | null = null): { sena: Sena; spot: BodySpot; durationMs: number } | null {
     const made =
       this.current && this.since !== null
         ? { ...this.current, durationMs: senaDuration(Date.now() - this.since) }
-        : null;
+        : this.current && tapMs !== null
+          ? { ...this.current, durationMs: tapMs }
+          : null;
     this.cancel();
     return made;
   }
@@ -166,52 +171,6 @@ export function swipeDirection(dx: number, dy: number, minPx = 60): Swipe {
   if (ay > ax * 1.4) return dy > 0 ? "down" : "up";
   if (ax > ay * 1.4) return dx > 0 ? "right" : "left";
   return null;
-}
-
-/**
- * The seña wheel, clockwise from the top. Señas sit roughly where they are made on the face
- * as the viewer sees it: brows up top, the nose in the middle-top, the mouth family below.
- * The signaller's right is the viewer's left (C.1), so the right eye and right corner of the
- * mouth sit on the left of the wheel.
- */
-export const SENA_WHEEL: Sena[] = [
-  "sena_01", // cejas: top
-  "sena_12", // nariz
-  "sena_04", // comisura izquierda: right
-  "sena_06", // labios
-  "sena_07", // boca: bottom
-  "sena_05", // labio inferior
-  "sena_03", // comisura derecha: left
-  "sena_02", // ojo derecho
-];
-
-/** The wheel's dead centre, in px: releasing there sends nothing. */
-export const WHEEL_DEADZONE = 28;
-
-/**
- * The slice of the wheel under a pointer offset (dx right, dy down from the centre), or null
- * inside the dead centre. Slice 0 is centred on the top and they go clockwise.
- */
-export function wheelSlice(dx: number, dy: number, slices: number, deadzone = WHEEL_DEADZONE) {
-  if (Math.hypot(dx, dy) < deadzone) return null;
-  // 0 rad = up, growing clockwise.
-  const angle = (Math.atan2(dx, -dy) + 2 * Math.PI) % (2 * Math.PI);
-  const width = (2 * Math.PI) / slices;
-  return Math.floor((angle + width / 2) / width) % slices;
-}
-
-/** The seña under a pointer offset on the wheel. */
-export function senaAt(dx: number, dy: number): { sena: Sena; spot: BodySpot } | null {
-  const i = wheelSlice(dx, dy, SENA_WHEEL.length);
-  if (i === null) return null;
-  const sena = SENA_WHEEL[i];
-  return { sena, spot: SPOTS[sena][0] };
-}
-
-/** Where slice `i` of `n` sits on a wheel of `radius`, as an offset from the centre. */
-export function slicePosition(i: number, n: number, radius: number): { x: number; y: number } {
-  const a = (i * 2 * Math.PI) / n;
-  return { x: Math.sin(a) * radius, y: -Math.cos(a) * radius };
 }
 
 /** How long a seña lasts: the time it was held, within what the server takes. */
