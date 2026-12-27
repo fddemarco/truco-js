@@ -26,6 +26,13 @@ describe("SenaTracker", () => {
     expect(t.holding).toBeNull();
   });
 
+  it("gives whole milliseconds, which is all the server takes, from the camera's clock", () => {
+    const t = new SenaTracker(250);
+    t.update("sena_01", 1000.1);
+    t.update("sena_01", 1300.3);
+    expect(t.update(null, 1733.5000000059605)).toEqual({ sena: "sena_01", durationMs: 733 });
+  });
+
   it("drops a seña too short to be one (a blink)", () => {
     const t = new SenaTracker(250);
     t.update("sena_02", 0);
