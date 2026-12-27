@@ -51,12 +51,6 @@ export function actionForHeard(heard: Heard, actions: readonly GameAction[]): Ga
   );
 }
 
-/** When the camera runs once it is switched on: during the player's turn, or the whole game. */
-export const CAMERA_WHEN = ["turn", "game"] as const;
-export type CameraWhen = (typeof CAMERA_WHEN)[number];
-export const isCameraWhen = (v: unknown): v is CameraWhen =>
-  (CAMERA_WHEN as readonly unknown[]).includes(v);
-
 /** Señas exist in this game: with partners (pica-pica, one against one, has none). */
 export function senasInGame(view: GameView): boolean {
   return view.me !== null && view.seats.length > 2;
@@ -65,12 +59,12 @@ export function senasInGame(view: GameView): boolean {
 /**
  * Whether the camera should be reading now. It never runs unless the player switched it on at
  * this table (`on`, which starts off in every game), in a game with señas, before the end.
- * "turn": only while it is the player's turn (the strict mode's señas are moves of the turn).
- * "game": the whole game, for the interactive mode's señas made at any time.
+ * It reads whenever a seña can be made: the whole game in interactive mode, whose señas are made
+ * at any time, and only in the player's turn in strict mode, whose señas are moves of the turn.
  */
-export function cameraWanted(view: GameView, on: boolean, when: CameraWhen): boolean {
+export function cameraWanted(view: GameView, on: boolean): boolean {
   if (!on || !senasInGame(view) || view.result) return false;
-  return when === "game" || view.to_act === view.me;
+  return view.mode === "interactive" || view.to_act === view.me;
 }
 
 /** A seña made at the camera, as the table plays it. */

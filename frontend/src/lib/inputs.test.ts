@@ -45,16 +45,16 @@ describe("voice at the table", () => {
 
 describe("camera at the table", () => {
   it("never reads unless switched on at this table, in a game with señas, before the end", () => {
-    expect(cameraWanted(view(), false, "game")).toBe(false);
-    expect(cameraWanted(view({ seats: [{}, {}] as GameView["seats"] }), true, "game")).toBe(false);
-    expect(cameraWanted(view({ me: null }), true, "game")).toBe(false);
-    expect(cameraWanted(view({ result: {} as GameView["result"] }), true, "game")).toBe(false);
+    expect(cameraWanted(view(), false)).toBe(false);
+    expect(cameraWanted(view({ seats: [{}, {}] as GameView["seats"] }), true)).toBe(false);
+    expect(cameraWanted(view({ me: null }), true)).toBe(false);
+    expect(cameraWanted(view({ result: {} as GameView["result"] }), true)).toBe(false);
   });
 
   it("reads on the player's turn only, or the whole game", () => {
-    expect(cameraWanted(view({ to_act: 0 }), true, "turn")).toBe(true);
-    expect(cameraWanted(view({ to_act: 1 }), true, "turn")).toBe(false);
-    expect(cameraWanted(view({ to_act: 1 }), true, "game")).toBe(true);
+    expect(cameraWanted(view({ to_act: 0 }), true)).toBe(true);
+    expect(cameraWanted(view({ to_act: 1 }), true)).toBe(false);
+    expect(cameraWanted(view({ to_act: 1, mode: "interactive" }), true)).toBe(true);
   });
 
   it("plays a seña as the turn's move in strict mode, as a timed seña in interactive", () => {

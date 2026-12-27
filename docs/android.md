@@ -12,6 +12,8 @@ The website is the developer build. Open `/dev`:
 4. **Publicar** gives you the new `published.json`: copy it, open it on GitHub from there, paste it over all of the file, and commit it to a new branch with a pull request. Its checks run on that combination, and the Android workflow builds its APK.
 5. Merge it and release a version (`docs/deployment.md`, section 6): the site has it. For the app's players, make the Android release after that.
 
+**Medir la cámara**, under the voice and camera's flag, tests how many señas the camera reads right ([experiments.md](experiments.md)).
+
 **Ver y escuchar**, in `/dev`, opens a popup with the app's animations (the MVP's scenes and the words over the table), pictures and sounds, to see and hear them without playing. Tick there the voices that each avatar can say as the MVP: it is a change like the others, published in the same way.
 
 `/dev` also adds fósforos, empties the purse, and says how the next pretend purchase goes (bought, pending, cancelled or failed).

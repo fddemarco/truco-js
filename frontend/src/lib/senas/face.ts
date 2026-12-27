@@ -59,26 +59,30 @@ export const HOLD_MS = SENA_PRESS_MS;
 
 /**
  * Turns per-frame readings into señas: one starts once the same seña is on the face for
- * `holdMs`, and is reported when the face lets go of it (or changes to another).
+ * `holdMs`, and is reported when the face lets go of it (or changes to another). With `gapMs`,
+ * a seña already held outlives readings that miss it for no longer than that, and ends when it
+ * was last seen.
  */
 export class SenaTracker {
   private candidate: { sena: Sena; since: number } | null = null;
   /** The seña being held right now (past `holdMs`), shown live on the avatar. */
   holding: { sena: Sena; since: number } | null = null;
+  private lastSeen = 0;
 
-  private holdMs: number;
-
-  constructor(holdMs = HOLD_MS) {
-    this.holdMs = holdMs;
-  }
+  constructor(
+    private holdMs: number | ((sena: Sena) => number) = HOLD_MS,
+    private gapMs = 0,
+  ) {}
 
   /** Feed one frame's reading; returns a seña when one just ended. */
   update(sena: Sena | null, at: number): SenaMade | null {
     let made: SenaMade | null = null;
-    if (this.holding && this.holding.sena !== sena) {
+    if (this.holding?.sena === sena) this.lastSeen = at;
+    else if (this.holding && at - this.lastSeen > this.gapMs) {
+      const end = this.gapMs ? this.lastSeen : at;
       made = {
         sena: this.holding.sena,
-        durationMs: senaDuration(at - this.holding.since),
+        durationMs: senaDuration(end - this.holding.since),
       };
       this.holding = null;
     }
@@ -86,10 +90,15 @@ export class SenaTracker {
       this.candidate = null;
       return made;
     }
-    if (this.holding) return made;
+    if (this.holding?.sena === sena) {
+      this.candidate = null;
+      return made;
+    }
     if (!this.candidate || this.candidate.sena !== sena) this.candidate = { sena, since: at };
-    if (at - this.candidate.since >= this.holdMs) {
+    const holdMs = typeof this.holdMs === "number" ? this.holdMs : this.holdMs(sena);
+    if (!this.holding && at - this.candidate.since >= holdMs) {
       this.holding = this.candidate;
+      this.lastSeen = at;
       this.candidate = null;
     }
     return made;
