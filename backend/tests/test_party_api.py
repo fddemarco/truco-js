@@ -1,5 +1,5 @@
 """Modo Fiesta through the API (docs/party-mode.md): setup, the catalogue, the party in the view,
-using a power and its events. Strict mode only (party-mode §7)."""
+using a power and its events."""
 
 from app.games import registry
 from app.truco.cards import Card

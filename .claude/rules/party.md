@@ -12,29 +12,17 @@ paths:
 
 # Modo Fiesta
 
-- **Modo Fiesta** (party mode, `docs/party-mode.md`): an option of one-off games in either mode (`party` in `POST /api/games`): a hidden deck of up to five modifiers, revealed every 10 combined points.
-  Each modifier is one pluggable class in `backend/app/truco/party/modifiers/`;
-  server bots use powers through `backend/app/bots/party.py`, and for client-side bots too.
-  Escoba and chinchón have it too (§11), on the shared core `backend/app/party/core.py` (draft, sorteo, reveal schedule) that truco's run drafts through;
-  at their tables `TablePartyStrip` and `PartyReveal` (`frontend/src/lib/components/party/`) with each game's catalogue (`lib/<game>/party.ts`).
-- **Modo Fiesta tests:** each modifier has its rule tests (`backend/tests/truco/test_party.py`), whole partidos in every format and mode it can be drawn for with view invariants checked after every move (`tests/test_party_every_modifier.py`), and the views those games produce drawn by the real table (`make party-views` writes `frontend/src/lib/components/party/views.json`, `PartyTables.test.ts` renders them).
-  A new modifier is covered by all three once registered; run `make party-views` after adding one.
+Its rules and its catalogue are in `docs/party-mode.md`; the code cites its sections (§).
 
-## Backend
+- `backend/app/party/core.py` is the core that every game with sides shares: the draft, the sorteo, the reveals. Truco's run is `app/truco/party/`, escoba's and chinchón's are their `party.py`, and bolita's lives in the browser only (`lib/bolita/party.ts`).
+- **A game without it is untouched:** the engine calls the party only where a modifier can change something, and skips every call when it is None. The party has its own `random.Random(seed)`, so the deals stay the same.
+- Strategy code reads cards through `Contest.seen_hand`, `seen_tanto`, `rank_of` and `real_card`, so a bot is fooled by a carta trucha like a person.
+- A reaction (Rebobinar, Pase entre socios, Pasala) makes the seat that answers the only one to act.
 
-- `backend/app/party/`: Modo Fiesta's shared core (no game, web or DB imports): core.py (Scope, Kind, Grant, Intensity, PartySetup, the draft by power budget, the biased sorteo with its edge ledger, Reveal and Schedule).
-  Truco's run drafts through it; escoba's and chinchón's runs are built on it
-- `backend/app/truco/party/`: Modo Fiesta (docs/party-mode.md): base.py (the `Modifier` plug-in class: metadata + hooks with neutral defaults;
-  `@register` into REGISTRY), run.py (PartyRun: the draft by intensity budget, reveals every `target/3` combined points at the deal, one modifier `in_play` at a time for its `manos`, the biased sorteo grant + edge ledger (each `Reveal` keeps the score and odds: why that team), charges, stage), mano.py (ManoParty: what a Contest asks during a mano: legal powers, `usar_poder`, ranks, tantos, points, the mano's winner, señas;
-  the undealt deck, cartas truchas' faces, face-up cards, peeks;
-  reactions: a power waiting for another seat's answer (Escudo, Rebobinar, Pase entre socios, Pasala), which then is the only seat to act;
-  card marks shown to their owner as `CardModel.effect`; cartas falsas and ocultas), setup.py (PartySetup, in GameConfig.party), modifiers/ (one class per modifier: jugador.py, equipo.py, mesa.py;
-  a new module is imported in modifiers/__init__.py)
+## A new modifier of truco
 
-## Frontend
-
-- `frontend/src/lib/party/`: Modo Fiesta in the UI: catalog.ts (names and texts es/en, scope, power;
-  `Catalogue`: escoba's and chinchón's live in lib/<game>/party.ts and are passed to the markers, POWER_COLOURS, a card effect's colour), icons.ts (an icon per modifier and the marker shapes: circle jugador, shield equipo, hexagon mesa), powers.ts (the power picker: narrows the legal `usar_poder` moves one question at a time), inPlay.ts (truco's modifier in play in words: who has it, the manos left, what can be done with its power, why that team got it), events.ts (the party's events in words);
-  components/party/: PartyMarker (shape = audience, icon = meaning, colour = power), PartyHud (the modifier in play with its owner, manos left, power button and its why behind a question mark, the deck, the picker and the reaction dialog;
-  under the score, a one-line strip on a phone), PartyReveal (a modifier turned up, big for a moment;
-  any game: the revealed list, a side's name, the game's catalogue), TablePartyStrip (escoba's and chinchón's: the deck beside the score, a tap lists what each does), CardSmoke (coloured smoke around a card a power touched), EffectCard (a hand card with its smoke and a carta falsa's face)
+1. A class in `app/truco/party/modifiers/`, with `@register` and the hooks it needs (`base.py`).
+2. If it is a power, its rule in `app/bots/party.py`: bots never use a power without one.
+3. Its texts and icon in `frontend/src/lib/party/` (`catalog.ts`, `icons.ts`).
+4. Its rule test in `tests/truco/test_party.py`. `test_party_every_modifier.py` plays it by itself.
+5. `make party-views`, so that `PartyTables.test.ts` draws it.

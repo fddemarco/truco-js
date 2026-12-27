@@ -1,6 +1,6 @@
 /**
  * How long a seña seen stays on screen: as long as it was held, but at least the player's
- * `Timing.senaMs` (Ajustes > Velocidad), even when it was shorter than that or came between two
+ * `Timing.senaMs` (Ajustes > Juego), even when it was shorter than that or came between two
  * polls (or two ticks of the table's clock), so no seña flashes by unseen. How long one must be
  * held to count is the input's business ($lib/controls).
  *

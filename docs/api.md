@@ -15,10 +15,10 @@ Game terms stay in Spanish in the API as they do in the UI: action kinds are the
 - [Concepts](#concepts)
 - [Walkthrough: a pica-pica game with curl](#walkthrough-a-pica-pica-game-with-curl)
 - [Cantos and other moves](#cantos-and-other-moves)
+- [Modo Fiesta](#modo-fiesta-party-mode)
 - [Señas](#señas)
 - [Endpoint reference](#endpoint-reference)
 - [Errors](#errors)
-- [Experiments that are not endpoints](#experiments-that-are-not-endpoints)
 
 ## Concepts
 
@@ -130,7 +130,7 @@ At a table with flor (`scoring.flor`), whoever holds one must sing it before any
 
 ## Modo Fiesta (Party Mode)
 
-A game created with `"party": {}` plays Modo Fiesta ([party-mode.md](party-mode.md)): a hidden deck of up to five modifiers, one revealed at the deal each time the two scores together pass another 10 points. Either rule mode; no client-side bots for now (422 otherwise).
+A game created with `"party": {}` plays Modo Fiesta ([party-mode.md](party-mode.md)): a hidden deck of up to five modifiers, one revealed at the deal each time the two scores together pass another 10 points. In either rule mode, and with any bots.
 
 ```bash
 curl -s -X POST $API/games -H 'content-type: application/json' -d '{
@@ -303,11 +303,8 @@ The body is `{"detail": "..."}`, and the UI shows `detail`.
 | 400 | A move that isn't legal now (`... is not legal for seat 0 now`), or a seña the mode or format doesn't allow |
 | 403 | An unknown seat, host or bot token |
 | 404 | Unknown game (finished and idle games are swept) |
-| 409 | A seat that is taken or doesn't exist, a bot name in use, or a save that lost a race three times |
+| 409 | A seat that is taken or doesn't exist or a save that lost a race three times |
 | 422 | A body that doesn't validate, a missing token header, or seats that don't fit the format |
 | 429 | Rate limited (creating games, training records, logs; see `Retry-After`), or this address already has 3 games open (unfinished and played in the last 10 minutes) |
 | 503 | Too many games running |
 
-## Experiments that are not endpoints
-
-The voice cantos and camera señas run entirely in the browser: in a game they send only the recognised move through `/act` or `/sena`, like a tap. See [experiments.md](experiments.md).

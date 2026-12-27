@@ -13,7 +13,7 @@ export interface GameTime {
   ms: number;
   /** The kinds of beat it is the time of, if they aren't just its own name. None: []. */
   kinds?: readonly string[];
-  /** The animations' speed (Ajustes > Velocidad) divides it; without this it is always the same. */
+  /** The animations' speed (Ajustes > Juego) divides it; without this it is always the same. */
   paced?: true;
 }
 export type GameTimes = Record<string, GameTime>;

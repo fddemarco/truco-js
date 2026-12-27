@@ -276,7 +276,7 @@
   // Señas are only seen face to face: the player across in focus (14.4). Spectators see none (the server sends them no card information).
   // The viewer's own face shows the seña while its key is held, not the server's copy, which
   // only arrives on release and would replay it.
-  // Each seña seen stays up at least the player's seña time (Ajustes > Velocidad).
+  // Each seña seen stays up at least the player's seña time (Ajustes > Juego).
   const display = new SenaDisplay();
   const senas = $derived(display.at(view.senas, now + offset, profile.timing.senaMs));
   function senaOf(seat: number) {
@@ -595,7 +595,7 @@
   function senaMaking(s: { sena: Sena; spot: BodySpot } | null) {
     making = s ? { code: "pointer", ...s } : null;
   }
-  // The seña the camera sees held (Ajustes > Voz y cámara), unless a key or a finger is making one.
+  // The seña the camera sees held (Ajustes > Controles), unless a key or a finger is making one.
   function cameraMaking(s: { sena: Sena; spot: BodySpot } | null) {
     if (s) making = { code: "camera", ...s };
     else if (making?.code === "camera") making = null;
