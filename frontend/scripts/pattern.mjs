@@ -43,22 +43,22 @@ const angleAt = (vine, t) => vine.start + vine.way * t * TURNS * 2 * Math.PI;
 
 /** Four places kept free for the suits, well spread. */
 const suits = [
-  { suit: "espada", x: 190, y: 170, r: 34, tilt: 38 },
-  { suit: "copa", x: 900, y: 110, r: 34, tilt: -8 },
-  { suit: "oro", x: 540, y: 500, r: 34, tilt: 0 },
-  { suit: "basto", x: 1210, y: 560, r: 34, tilt: -32 },
+  { suit: "espada", x: 190, y: 170, r: 24, tilt: 38 },
+  { suit: "copa", x: 900, y: 110, r: 24, tilt: -8 },
+  { suit: "oro", x: 540, y: 500, r: 24, tilt: 0 },
+  { suit: "basto", x: 1210, y: 560, r: 24, tilt: -32 },
 ];
 
-const vines = [{ x: 420, y: 230, r: 88, way: 1, start: 0.4, depth: 0 }];
+const vines = [{ x: 420, y: 230, r: 54, way: 1, start: 0.4, depth: 0 }];
 const free = (vine, parent) =>
-  suits.every((s) => apart(s, vine) > s.r + vine.r + 4) &&
+  suits.every((s) => apart(s, vine) > 1.35 * s.r + vine.r + 4) &&
   vines.every((v) => v === parent || apart(v, vine) > v.r + vine.r + 3);
 
 for (const [r, tries] of [
-  [84, 900],
-  [64, 1500],
-  [46, 2500],
-  [32, 4000],
+  [52, 1500],
+  [40, 3000],
+  [29, 6000],
+  [21, 9000],
 ]) {
   for (let i = 0; i < tries; i++) {
     const parent = vines[Math.floor(random() * vines.length)];
@@ -105,7 +105,7 @@ const path = (points) => `M${points.map(([x, y]) => `${n(x)} ${n(y)}`).join("L")
 
 const leaf = (points, length) =>
   `<path d="${ribbon(points, (t) => 0.2 * length * Math.sin(Math.PI * t ** 0.9))}"/>
-<path d="${path(points.slice(1, 15))}" fill="none" stroke-width="0.8"/>`;
+<path d="${path(points.slice(1, 15))}" fill="none" stroke-width="0.7"/>`;
 
 /** What is already drawn between the vines: the points of the leaves. */
 const taken = [];
@@ -117,7 +117,7 @@ function leafWithRoom(vine, from, angle, length, bend) {
     const clear = body.every(
       (p) =>
         vines.every((v) => v === vine || apart(v, p) > 1.1 * v.r + 0.08 * size) &&
-        suits.every((s) => apart(s, p) > s.r + 0.2 * size) &&
+        suits.every((s) => apart(s, p) > 1.35 * s.r + 0.2 * size) &&
         taken.every((q) => apart(q, p) > 0.22 * size + 2),
     );
     if (!clear) continue;
@@ -152,7 +152,7 @@ function draw(vine) {
   });
   const [ex, ey] = points.at(-1);
   return `${outside.join("")}${inside.join("")}
-<path d="${ribbon(points, (t) => girth(vine, t))}"/><path d="${path(shade)}" fill="none" stroke-width="0.8"/>
+<path d="${ribbon(points, (t) => girth(vine, t))}"/><path d="${path(shade)}" fill="none" stroke-width="0.7"/>
 <circle cx="${n(ex)}" cy="${n(ey)}" r="${n(0.11 * r + 0.8)}"/>`;
 }
 
@@ -180,7 +180,7 @@ const plant = [...vines]
   .join("\n");
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}">
 <defs>
-<g id="plant" fill="${PAINT}" stroke="${LINE}" stroke-width="1.3" stroke-linejoin="round">${plant}</g>
+<g id="plant" fill="${PAINT}" stroke="${LINE}" stroke-width="1.1" stroke-linejoin="round">${plant}</g>
 <g id="suits" fill="${SUIT}">${suits.map(symbol).join("")}</g>
 </defs>
 <rect width="100%" height="100%" fill="${PAPER}"/>
