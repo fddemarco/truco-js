@@ -1,6 +1,6 @@
 # Money buys only permanent things, and never fósforos
 
-- **Status:** Accepted
+- **Status:** Accepted. That fósforos are only earned by playing is superseded by [Sharing the app pays fósforos](2026-12-27-sharing-pays-not-installing.md)
 - **Date:** 2026-12-24
 
 ## Context
