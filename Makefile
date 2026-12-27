@@ -72,6 +72,7 @@ marketing: ## Make Google Play's images, the social posts and the videos into da
 	node tools/marketing/film.mjs
 	node tools/marketing/backdrops.mjs
 	uv run tools/marketing/video.py
+	uv run tools/marketing/pack.py
 
 build: ## Production build of the frontend
 	cd frontend && pnpm build

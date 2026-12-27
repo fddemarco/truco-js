@@ -6,6 +6,7 @@
  */
 import { copyFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { burst, rays, shout } from "./comic.mjs";
 import { avatar, COLORS, dots, draw, FRONTEND, logo, OUT, place, raw, STATIC, url } from "./kit.mjs"; // prettier-ignore
 
 const { yellow, red, cream, sky, magenta, ink } = COLORS;
@@ -83,21 +84,22 @@ const POSTS = [
     css: `body { background: #93A6AD; color: ${ink}; }
       .half { left: 0; right: 0; height: 675px; overflow: hidden; }
       .low { top: 675px; background: ${red}; border-top: 12px solid ${ink}; }
-      .rays { inset: -400px; background: repeating-conic-gradient(from 4deg at 1157px 740px, #EE5A2C 0 9deg, transparent 9deg 18deg); }
+      .rays { inset: -400px; background: ${rays(1157, 740)}; }
       .t { left: 60px; font-size: 126px; line-height: .95; }
       img { width: 660px; left: 427px; }`,
     html: `<div class="abs half" style="top:0"><img class="abs" style="top:36px;filter:grayscale(1)" src="${avatar("roca", "base")}"></div>
       <div class="abs t d" style="top:215px">Cara<br>de póker</div>
       <div class="abs half low"><div class="abs rays"></div><img class="abs" style="top:26px" src="${avatar("roca", "sena_06")}"></div>
       <div class="abs t d" style="top:850px;color:${cream}">Cara<br>de truco</div>
-      <div class="abs hand" style="left:64px;top:1106px;font-size:48px;color:${cream}">(tiene un dos)</div>
       ${logo("left:64px;bottom:54px;width:250px", true)}`,
   },
   {
-    name: "social/post-2-cara-de-ancho.png",
+    name: "social/post-2-con-un-cuatro.png",
     css: `body { background: ${yellow}; color: ${ink}; }`,
-    html: `${dots(ink)}<div class="abs d" style="left:64px;right:40px;top:70px;font-size:124px;line-height:.98">Con un cuatro<br>en la mano<br>y cara de tener<br>el ancho.</div>
-      <img class="abs" style="width:860px;left:270px;top:560px" src="${avatar("tiburon", "base")}">${card("4-copa", 300, 86, 640, -9)}${logo(foot)}`,
+    // Eyebrows up is also the seña of the ancho de espadas.
+    html: `${dots(ink)}<div class="abs d" style="left:64px;top:70px;font-size:160px;line-height:.98">Con un cuatro<br>en la mano...</div>
+      <img class="abs" style="width:710px;left:416px;top:642px" src="${avatar("tiburon", "sena_01")}">
+      ${burst({ x: 372, y: 672, wide: 366, high: 245 })}${shout("¡Truco!", { x: 366, y: 672, size: 200 })}${logo("left:60px;bottom:84px;width:450px")}`,
   },
   {
     name: "social/post-3-diez-caras.png",
