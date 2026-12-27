@@ -22,7 +22,6 @@
 </g>
 <g id="face">
 <g clip-path="url(#face-area)">
-<path id="blush" fill="none" stroke="#f58f8a" stroke-width="5.4" stroke-linecap="round" d="M117.4 288.4L125 271.6M131 288.4L138.6 271.6M379.4 288.4L387 271.6M393 288.4L400.6 271.6"/>
 <g id="eye-left">
 <path fill="#c4c3cb" d="M132 226C144.3 226 156.7 226 169 226C169 228.2 169 230.3 169 232.5C158 234 147 235.5 136 237C134.7 233.3 133.3 229.7 132 226Z"/>
 <clipPath id="iris-shape-left"><path d="M169 226C169.5 243 179.4 260 195 260C210.6 260 220.5 243 221 226Z"/></clipPath>

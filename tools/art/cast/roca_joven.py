@@ -4,7 +4,7 @@ gold pin of the crossed matches; no beret, no moustache, no mate and no bushy br
 # ruff: noqa: E501
 from cast import roca
 from cast import wardrobe as w
-from cast.kit import Avatar, C, brow, face, mirror, slashed_blush
+from cast.kit import Avatar, C, brow, face, mirror
 
 LOOK = roca.LOOK
 INK = LOOK.ink
@@ -93,7 +93,7 @@ FACE = face(
     size=1,
     bridge=(262.5, 236),
     spread=0.9,
-    back={"blush": slashed_blush(LOOK, (128, 280), (397, 280))},
+    back={},
 )  # fmt: skip
 
 SUIT = w.stick_suit(
