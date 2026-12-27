@@ -30,7 +30,7 @@ import { observeTeam, TeamObservation, type TeamBot } from "./bots/team.ts";
 import { Duel } from "./sim/duel.ts";
 import { isSena, Mesa } from "./sim/mesa.ts";
 import { Rng } from "./sim/rng.ts";
-import { CHAMPION, ratedBot } from "./roster.ts";
+import { botSpec, CHAMPION, ratedBot } from "./roster.ts";
 import { buildChampion } from "./teamChampions.ts";
 import { buildTeamBot, soloSpec, teamChampion } from "./teams.ts";
 
@@ -225,10 +225,10 @@ function hosted(h: HostedBot, players: number): Hosted | null {
   const champion = buildChampion(h.name, players);
   const own = champion ?? buildTeamBot(h.name);
   const rated = champion
-    ? (ratedBot(h.name.replace(teamChampion(), CHAMPION.key)) ?? CHAMPION)
-    : ratedBot(h.name);
+    ? (ratedBot(h.name.replace(teamChampion(), CHAMPION.key)) ?? CHAMPION).spec
+    : botSpec(h.name);
   if (!own && !rated) return null;
-  const solo = build(rated?.spec ?? soloSpec(h.name)!);
+  const solo = build(rated ?? soloSpec(h.name)!);
   const team = own ?? (players > 2 ? buildChampion(teamChampion(), players) : null);
   solo.reset?.();
   team?.reset?.();

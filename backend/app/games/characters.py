@@ -16,6 +16,36 @@ class Character(StrEnum):
     SOMBRA = "sombra"
     CAZADORA = "cazadora"
     VOLTIO = "voltio"
+    # Only in truco's story mode for now: its rivals, and what an avatar wears in it.
+    CHISPITA = "chispita"
+    CANTERA = "cantera"
+    PAYADOR = "payador"
+    BAQUEANO = "baqueano"
+    PROMESERA = "promesera"
+    ESCRIBANA = "escribana"
+    CHISPA = "chispa"
+    PENUMBRA = "penumbra"
+    TIMBERA = "timbera"
+    COMETA = "cometa"
+    BARRACUDA = "barracuda"
+    NOVATO_INICIO = "novato_inicio"
+    NOVATO_BARRIAL = "novato_barrial"
+    NOVATO_PROVINCIAL = "novato_provincial"
+    NOVATO_NACIONAL = "novato_nacional"
+    NOVATO_MUNDIAL = "novato_mundial"
+    NOVATA_INICIO = "novata_inicio"
+    NOVATA_BARRIAL = "novata_barrial"
+    NOVATA_PROVINCIAL = "novata_provincial"
+    NOVATA_NACIONAL = "novata_nacional"
+    NOVATA_MUNDIAL = "novata_mundial"
+    TIBURON_MUNDIAL = "tiburon_mundial"
+    MANIACA_MUNDIAL = "maniaca_mundial"
+    CALCULADORA_MUNDIAL = "calculadora_mundial"
+    FANFARRON_MUNDIAL = "fanfarron_mundial"
+    CABULERA_MUNDIAL = "cabulera_mundial"
+    SOMBRA_MUNDIAL = "sombra_mundial"
+    CAZADORA_MUNDIAL = "cazadora_mundial"
+    VOLTIO_MUNDIAL = "voltio_mundial"
 
 
 class Marker(StrEnum):
@@ -54,6 +84,20 @@ class Marker(StrEnum):
     FLOR = "flor"
 
 
+# The ones everybody has, which are also the ones a seat gets at random.
+FREE = (
+    Character.TIBURON,
+    Character.MANIACA,
+    Character.ROCA,
+    Character.NOVATO,
+    Character.CALCULADORA,
+    Character.FANFARRON,
+    Character.CABULERA,
+    Character.SOMBRA,
+    Character.CAZADORA,
+    Character.VOLTIO,
+)
+
 # Display names: proper names, the same in every language.
 CHARACTER_NAMES = {
     Character.TIBURON: "Tiburón",
@@ -66,6 +110,35 @@ CHARACTER_NAMES = {
     Character.SOMBRA: "Sombra",
     Character.CAZADORA: "Cazadora",
     Character.VOLTIO: "Voltio",
+    Character.CHISPITA: "Chispita",
+    Character.CANTERA: "Cantera",
+    Character.PAYADOR: "Payador",
+    Character.BAQUEANO: "Baqueano",
+    Character.PROMESERA: "Promesera",
+    Character.ESCRIBANA: "Escribana",
+    Character.CHISPA: "Chispa",
+    Character.PENUMBRA: "Penumbra",
+    Character.TIMBERA: "Timbera",
+    Character.COMETA: "Cometa",
+    Character.BARRACUDA: "Barracuda",
+    Character.NOVATO_INICIO: "Novato",
+    Character.NOVATO_BARRIAL: "Novato",
+    Character.NOVATO_PROVINCIAL: "Novato",
+    Character.NOVATO_NACIONAL: "Novato",
+    Character.NOVATO_MUNDIAL: "Novato",
+    Character.NOVATA_INICIO: "Novata",
+    Character.NOVATA_BARRIAL: "Novata",
+    Character.NOVATA_PROVINCIAL: "Novata",
+    Character.NOVATA_NACIONAL: "Novata",
+    Character.NOVATA_MUNDIAL: "Novata",
+    Character.TIBURON_MUNDIAL: "Tiburón",
+    Character.MANIACA_MUNDIAL: "Maníaca",
+    Character.CALCULADORA_MUNDIAL: "Calculadora",
+    Character.FANFARRON_MUNDIAL: "Fanfarrón",
+    Character.CABULERA_MUNDIAL: "Cabulera",
+    Character.SOMBRA_MUNDIAL: "Sombra",
+    Character.CAZADORA_MUNDIAL: "Cazadora",
+    Character.VOLTIO_MUNDIAL: "Voltio",
 }
 
 TEAM_NAMES = (
@@ -88,7 +161,7 @@ def assign_characters(
     """One character per seat, never repeated.
 
     Wanted characters are kept in seat order (a repeat loses it); the other seats draw one at
-    random from those still free, so bots look different from one game to the next.
+    random from the ones everybody has, so bots look different from one game to the next.
     """
     rng = rng or random.Random()
     result: list[Character | None] = [None] * len(wanted)
@@ -100,7 +173,7 @@ def assign_characters(
     for i in range(len(wanted)):
         if result[i] is not None:
             continue
-        free = rng.choice([c for c in Character if c not in taken])
+        free = rng.choice([c for c in FREE if c not in taken])
         result[i] = free
         taken.add(free)
     return [c for c in result if c is not None]

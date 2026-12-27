@@ -15,6 +15,8 @@
     <button class="btn btn-primary" onclick={exit.again.go}
       >{t(exit.again.open ? "room.back" : "room.again")}</button
     >
+  {:else if exit?.back}
+    <a class="btn btn-primary" href={exit.back.href}>{exit.back.label}</a>
   {:else}
     <a class="btn btn-primary" href={newGame(view)}>{t("end.newGame")}</a>
   {/if}

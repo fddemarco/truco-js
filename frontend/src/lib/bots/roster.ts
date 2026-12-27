@@ -105,3 +105,15 @@ export function ratedBot(key: string): RatedBot | undefined {
   const name = RETIRED[key] ?? key;
   return ROSTER.find((r) => r.key === name);
 }
+
+/** What plays a `client_bot` key: a rated bot, or one of them with some of its moves at random
+ * (`mentiroso~15`: 15%), for the rivals in between ($lib/story). */
+export function botSpec(key: string): BotSpec | undefined {
+  const rated = ratedBot(key);
+  if (rated) return rated.spec;
+  const [, of, percent] = /^(.+)~(\d{1,2})$/.exec(key) ?? [];
+  const base = of ? ratedBot(of) : undefined;
+  if (!base) return undefined;
+  const params = { base: JSON.stringify(base.spec), epsilon: Number(percent) / 100 };
+  return { family: "noisy", name: key, params };
+}

@@ -1,0 +1,46 @@
+{
+  "barrial": {
+    "home": [28.7, 78.2],
+    "inner": null,
+    "rivals": {
+      "pupil": [21.8, 28.7],
+      "chispita": [71.3, 21.8],
+      "cantera": [78.2, 71.3]
+    }
+  },
+  "provincial": {
+    "home": [65.8, 19.9],
+    "inner": [65.8, 19.9],
+    "rivals": {
+      "payador": [78.4, 46.8],
+      "baqueano": [31.8, 60.5],
+      "promesera": [59.6, 18.1],
+      "escribana": [70.6, 22.2]
+    }
+  },
+  "nacional": {
+    "home": [60.7, 32.2],
+    "inner": [57.0, 38.7],
+    "rivals": {
+      "chispa": [38.7, 27.5],
+      "penumbra": [46.3, 12.6],
+      "timbera": [48.5, 23.8],
+      "cometa": [62.6, 40.8],
+      "barracuda": [39.8, 93.2]
+    }
+  },
+  "mundial": {
+    "home": [23.9, 69.8],
+    "inner": [21.7, 71.2],
+    "rivals": {
+      "fanfarron": [24.7, 69.9],
+      "maniaca": [29.1, 65.2],
+      "cazadora": [21.1, 53.7],
+      "cabulera": [48.6, 42.0],
+      "sombra": [40.9, 40.9],
+      "calculadora": [52.2, 31.5],
+      "voltio": [91.1, 44.3],
+      "tiburon": [95.0, 69.5]
+    }
+  }
+}

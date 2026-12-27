@@ -1,7 +1,7 @@
 import random
 
 from app.games import registry
-from app.games.characters import CHARACTER_NAMES, Character, assign_characters
+from app.games.characters import CHARACTER_NAMES, FREE, Character, assign_characters
 from app.truco.cards import Card, Suit
 from app.truco.envido import tanto
 from app.truco.match import HandKind, HandRecord
@@ -380,8 +380,8 @@ def test_characters_left_free_are_drawn_at_random():
     assert len(drawn) > 1
     for characters in drawn:
         assert characters[0] == Character.ROCA and len(set(characters)) == 4
-    # Every character can be drawn for a free seat.
-    assert {c[1] for c in drawn} == set(Character) - {Character.ROCA}
+    # Every one that everybody has can be drawn for a free seat, and no other.
+    assert {c[1] for c in drawn} == set(FREE) - {Character.ROCA}
 
 
 def test_bots_wear_their_marker_and_humans_none(client):

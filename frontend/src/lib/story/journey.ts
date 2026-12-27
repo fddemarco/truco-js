@@ -1,0 +1,57 @@
+/**
+ * Where everything is on a league's map: the rivals' towns, the road between them and how far
+ * along it the player is. The maps and their points come from `tools/story/maps.py`.
+ */
+import places from "./places.json";
+import type { Next } from "./league";
+import { TIER_IDS, type Rival, type TierId } from "./tiers";
+
+/** A point of a map, in percent of its width and its height. */
+export type Point = [x: number, y: number];
+
+interface Places {
+  home: Point;
+  /** Where the map of the league before is in this one. */
+  inner: Point | null;
+  rivals: Record<string, Point>;
+}
+const PLACES = places as unknown as Record<TierId, Places>;
+
+export const mapSrc = (tier: TierId): string => `/ui/story/${tier}.svg`;
+export const homeOf = (tier: TierId): Point => PLACES[tier].home;
+export const placeOf = (tier: TierId, rival: Rival): Point => PLACES[tier].rivals[rival.id];
+
+/** The player's way: home, and then each rival's town in the order they are played. */
+export const roadOf = (tier: TierId, rivals: readonly Rival[]): Point[] => [
+  homeOf(tier),
+  ...rivals.map((rival) => placeOf(tier, rival)),
+];
+
+/**
+ * Where the player is: at home until the league starts, then with the rival they play now, and
+ * between two towns on a trip, of which `left` (1 to 0) is still to be done.
+ */
+export function whereIs(road: readonly Point[], next: Next | null, left: number): Point {
+  if (!next) return road[0];
+  if (next.kind === "won" || next.kind === "lost") return road[road.length - 1];
+  const to = road[next.rival];
+  // A tie is settled where the player already is, or as good as: nobody travels for it.
+  const from = next.kind === "playoff" ? to : road[next.rival - 1];
+  return [to[0] + (from[0] - to[0]) * left, to[1] + (from[1] - to[1]) * left];
+}
+
+/** How many times larger each map is drawn than the next one draws it. */
+const ZOOM = 7;
+
+/**
+ * How the map of `tier` is drawn while `current` is on screen. A smaller one shrinks into its
+ * place in the next, and a larger one grows out of it, so that changing league zooms out or in.
+ */
+export function zoomOf(tier: TierId, current: TierId): string {
+  const [mine, now] = [TIER_IDS.indexOf(tier), TIER_IDS.indexOf(current)];
+  if (mine === now) return "none";
+  const [x, y] = PLACES[TIER_IDS[mine < now ? mine + 1 : mine]].inner ?? [50, 50];
+  return mine < now
+    ? `translate(${x - 50}%, ${y - 50}%) scale(${1 / ZOOM})`
+    : `translate(${(50 - x) * ZOOM}%, ${(50 - y) * ZOOM}%) scale(${ZOOM})`;
+}

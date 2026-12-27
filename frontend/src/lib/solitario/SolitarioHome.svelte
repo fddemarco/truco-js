@@ -9,7 +9,7 @@
   import NewGame from "./NewGame.svelte";
   import { inPlay, loadGame, loadOptions, statsOf } from "./records";
   import { newGame } from "./session.svelte";
-  import { timeText } from "./text";
+  import { timeText } from "$lib/timeText";
 
   // The solitario's home: go on with the game left half way (or play one like the last), or set
   // up a new one, with this device's records of the way it was last played.

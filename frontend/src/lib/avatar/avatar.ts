@@ -9,6 +9,7 @@
 
 // Relative, not $lib: plain Node (`pnpm import-art`) imports this module.
 import { artUrl } from "../art.ts";
+import { STORY_CAST, type StoryCharacter } from "./storyCast.ts";
 
 export type Sena =
   "sena_01" | "sena_02" | "sena_03" | "sena_04" | "sena_05" | "sena_06" | "sena_07" | "sena_12";
@@ -49,7 +50,7 @@ export const SENA_NAMES: Record<Sena, string> = {
   sena_12: "Buen envido",
 };
 
-/** The ten characters; seat i defaults to the i-th (see `docs/art-prompts.md`). */
+/** The ten characters everybody has; seat i defaults to the i-th (see `docs/art-prompts.md`). */
 export const CHARACTERS = [
   "tiburon",
   "maniaca",
@@ -63,7 +64,8 @@ export const CHARACTERS = [
   "voltio",
 ] as const;
 
-export type Character = (typeof CHARACTERS)[number];
+export type FreeCharacter = (typeof CHARACTERS)[number];
+export type Character = FreeCharacter | StoryCharacter;
 
 /** Display names: proper names, the same in every language (match the backend's). */
 export const CHARACTER_NAMES: Record<Character, string> = {
@@ -77,9 +79,27 @@ export const CHARACTER_NAMES: Record<Character, string> = {
   sombra: "Sombra",
   cazadora: "Cazadora",
   voltio: "Voltio",
+  ...STORY_CAST,
 };
 
-export function isCharacter(value: unknown): value is Character {
+/** Where each one is from, by the country's ISO code ($lib/avatar/Flag). */
+export const COUNTRIES = ["ar", "br", "es", "fi", "it", "jp", "uy", "ve"] as const;
+export type Country = (typeof COUNTRIES)[number];
+export const CHARACTER_COUNTRIES: Record<FreeCharacter, Country> = {
+  tiburon: "ar",
+  maniaca: "br",
+  roca: "ar",
+  novato: "ar",
+  calculadora: "fi",
+  fanfarron: "uy",
+  cabulera: "it",
+  sombra: "es",
+  cazadora: "ve",
+  voltio: "jp",
+};
+
+/** Whether it is one that anybody can choose. */
+export function isCharacter(value: unknown): value is FreeCharacter {
   return typeof value === "string" && (CHARACTERS as readonly string[]).includes(value);
 }
 
@@ -100,8 +120,10 @@ export function variantFor(sena?: Sena, spot?: BodySpot): string {
   return sena;
 }
 
+/** The story is one against one, without señas, so those who are only in it have just the base. */
 export function avatarSrc(character: Character, sena?: Sena, spot?: BodySpot): string {
-  return artUrl(`/avatars/${character}/${variantFor(sena, spot)}.webp`);
+  const variant = character in STORY_CAST ? "base" : variantFor(sena, spot);
+  return artUrl(`/avatars/${character}/${variant}.webp`);
 }
 
 /** The full character (not cropped to the head frame), for choosing an avatar. */
@@ -111,5 +133,5 @@ export function avatarPortrait(character: Character): string {
 
 /** All of a character's images, for preloading so a short seña never flashes blank. */
 export function avatarVariants(character: Character): string[] {
-  return VARIANTS.map((v) => artUrl(`/avatars/${character}/${v}.webp`));
+  return [...new Set([avatarSrc(character), ...SENAS.map((sena) => avatarSrc(character, sena))])];
 }
