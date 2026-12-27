@@ -45,7 +45,7 @@ export const TIERS: Record<TierId, Tier> = {
     target: 15,
     bestOf: 1,
     trip: 1,
-    rest: 2,
+    rest: 60,
     rivals: [
       {
         id: "novata",
@@ -76,7 +76,7 @@ export const TIERS: Record<TierId, Tier> = {
     target: 30,
     bestOf: 1,
     trip: 3,
-    rest: 10,
+    rest: 4 * 60,
     rivals: [
       {
         id: "payador",
@@ -114,7 +114,7 @@ export const TIERS: Record<TierId, Tier> = {
     target: 30,
     bestOf: 3,
     trip: 10,
-    rest: 30,
+    rest: 12 * 60,
     rivals: [
       {
         id: "chispa",
@@ -163,7 +163,7 @@ export const TIERS: Record<TierId, Tier> = {
     target: 30,
     bestOf: 1,
     trip: 20,
-    rest: 60,
+    rest: 24 * 60,
     rivals: [
       {
         id: "fanfarron",

@@ -5,7 +5,7 @@
 
 ## Context
 
-The story mode gets trips between rivals and rests between leagues: minutes in which the next partido can't be played ([story-mode.md](../story-mode.md)).
+The story mode gets trips between rivals and rests between leagues: minutes or hours in which the next partido can't be played ([story-mode.md](../story-mode.md)).
 A player can skip one by paying.
 The shop already has two rules: money buys only permanent things, and fósforos are only earned by playing ([the record](2026-12-24-money-buys-only-permanent-things.md)).
 It is the first thing fósforos buy that isn't kept, and the first time the app makes anybody wait.

@@ -306,8 +306,8 @@ describe("the trips and the rests", () => {
     startLeague("barrial", 1);
     for (let round = 0; round < 3; round++) await play("barrial", true);
     vi.setSystemTime(1_000_000 + 90_000);
-    expect(skipPrice(waitLeft("provincial"))).toBe(9);
-    addFosforos(8 - purse.fosforos);
+    expect(skipPrice(waitLeft("provincial"))).toBe(239);
+    addFosforos(238 - purse.fosforos);
     expect(skipWait("provincial")).toBe(false);
     expect(waitLeft("provincial")).toBeGreaterThan(0);
     addFosforos(2);
