@@ -134,6 +134,12 @@ function playoffWinner(rows: readonly Row[], league: League): number | null {
   return typeof next === "number" ? next : null;
 }
 
+/** How the player's match against a rival ended; null if it hasn't. */
+export function against(tier: Tier, league: League, rival: number): "won" | "lost" | null {
+  const winner = winnerOf(between(league.matches, PLAYER, rival), toWin(tier.bestOf));
+  return winner === null ? null : winner === PLAYER ? "won" : "lost";
+}
+
 /** How many of the player's matches are over: they come in the order of the rivals. */
 function matchesOver(tier: Tier, league: League): number {
   const need = toWin(tier.bestOf);

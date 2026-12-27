@@ -3,7 +3,9 @@
  * (docs/adr/2026-12-27-story-progress-stays-on-the-device.md). Storage can be missing or blocked:
  * the story then lives for the session.
  */
+import { flags } from "$lib/flags";
 import { log } from "$lib/log";
+import { spend } from "$lib/shop/purse.svelte";
 import {
   due,
   newLeague,
@@ -40,6 +42,14 @@ export interface Story {
   /** Each series being played, or as it ended: the player's partidos first. */
   series: Partial<Record<TierId, [number, number]>>;
   table: StoryTable | null;
+  /** What each league waits for before its next partido: a trip, or its start. */
+  waits: Partial<Record<TierId, Wait>>;
+}
+
+export interface Wait {
+  /** When it began, by this device's clock (epoch ms). */
+  from: number;
+  minutes: number;
 }
 
 const KEY = "story";
@@ -50,6 +60,7 @@ const fresh = (): Story => ({
   leagues: {},
   series: {},
   table: null,
+  waits: {},
 });
 
 const isTier = (value: unknown): value is TierId => TIER_IDS.some((id) => id === value);
@@ -85,7 +96,11 @@ export function parseStory(raw: string | null): Story {
   };
   const leagues = Object(data.leagues) as Record<string, unknown>;
   const series = Object(data.series) as Record<string, unknown>;
+  const waits = Object(data.waits) as Record<string, Partial<Wait> | null>;
   for (const id of TIER_IDS) {
+    const { from, minutes } = waits[id] ?? {};
+    if (Number.isSafeInteger(from) && isCount(minutes, 24 * 60))
+      story.waits[id] = { from: from!, minutes: minutes! };
     const league = parseLeague(TIERS[id], leagues[id]);
     if (league) story.leagues[id] = league;
     const partidos = series[id];
@@ -141,11 +156,57 @@ export function chooseHero(hero: Hero): void {
   log.info("story.started", { hero });
 }
 
-/** Play a league from its first round, whatever the last time went like. */
+/* ---------- Trips and rests ---------- */
+
+const MINUTE = 60_000;
+
+/** The milliseconds a league still waits. Only where there are fósforos to skip it with, and never
+ * more than the whole wait, whatever was done to the clock. */
+export function waitLeft(tier: TierId, now = Date.now()): number {
+  const wait = kept.waits[tier];
+  if (!wait || !flags.shop) return 0;
+  const whole = wait.minutes * MINUTE;
+  return Math.min(whole, Math.max(0, wait.from + whole - now));
+}
+
+/** What skipping it costs: a fósforo for each minute left. */
+export const skipPrice = (left: number): number => Math.ceil(left / MINUTE);
+
+/** Arrive now, for its price. False when there aren't enough fósforos. */
+export function skipWait(tier: TierId): boolean {
+  const price = skipPrice(waitLeft(tier));
+  if (!spend(price)) return false;
+  change({ waits: { ...kept.waits, [tier]: undefined } });
+  log.info("story.wait_skipped", { tier, price });
+  return true;
+}
+
+function wait(tiers: Partial<Record<TierId, number>>): void {
+  const from = Date.now();
+  const added = Object.entries(tiers).map(([tier, minutes]) => [tier, { from, minutes }]);
+  change({ waits: { ...kept.waits, ...Object.fromEntries(added) } });
+}
+
+/** After a partido of a league: the trip to the next rival, or the rest until a league starts. */
+function moveOn(tier: TierId): void {
+  const next = nextIn(tier);
+  if (next?.kind === "match" && !next.won.some(Boolean)) wait({ [tier]: TIERS[tier].trip });
+  else if (next?.kind === "lost") wait({ [tier]: TIERS[tier].rest });
+  else if (next?.kind === "won") {
+    const after = TIER_IDS[TIER_IDS.indexOf(tier) + 1];
+    const opened = after && !kept.leagues[after] ? { [after]: TIERS[after].rest } : {};
+    wait({ [tier]: TIERS[tier].rest, ...opened });
+  }
+}
+
+/** Play a league from its first round, whatever the last time went like. Leaving one halfway
+ * rests as if it had ended. */
 export function startLeague(tier: TierId, seed = Math.floor(Math.random() * 2 ** 32)): void {
   const { table } = kept;
   if (!isOpen(tier) || (table?.tier === tier && table.kind !== "series")) return;
+  const left = ["match", "playoff"].includes(nextIn(tier)?.kind ?? "");
   change({ leagues: { ...kept.leagues, [tier]: newLeague(seed) } });
+  if (left) wait({ [tier]: TIERS[tier].rest });
   log.info("story.league_started", { tier });
 }
 
@@ -204,6 +265,7 @@ export async function finish(id: string, points: readonly [number, number]): Pro
       : kept.leagues,
   });
   await catchUp(tier);
+  moveOn(tier);
 }
 
 /** Plays what the others owe to a league, and keeps it as won once the player is first. It is

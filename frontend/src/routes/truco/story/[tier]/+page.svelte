@@ -1,8 +1,7 @@
 <script lang="ts">
-  import LeaguePage from "$lib/story/LeaguePage.svelte";
+  import StoryPage from "$lib/story/StoryPage.svelte";
 
   let { data } = $props();
 </script>
 
-<!-- A league's page is another one for each league: nothing of the last stays. -->
-{#key data.tier}<LeaguePage id={data.tier} />{/key}
+<StoryPage id={data.tier} />

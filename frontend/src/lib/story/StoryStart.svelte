@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack } from "svelte";
+  import { goto } from "$app/navigation";
   import { avatarPortrait } from "$lib/avatar/avatar";
   import PageHeader from "$lib/components/PageHeader.svelte";
   import { GAMES } from "$lib/games";
@@ -22,6 +23,7 @@
     if (!name.trim()) return;
     updateProfile({ name });
     chooseHero(hero);
+    void goto("/truco/story/barrial");
   }
 </script>
 

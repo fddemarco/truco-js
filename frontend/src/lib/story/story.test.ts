@@ -1,8 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GameView } from "$lib/api/client";
 import { api } from "$lib/api/client";
+import { flags, type Flags } from "$lib/flags";
 import { profile } from "$lib/profile.svelte";
 import { DEFAULT_SCORING } from "$lib/scoring";
+import { addFosforos, emptyPurse, purse } from "$lib/shop/purse.svelte";
 import { createTable } from "$lib/table/create";
 import { deal, leagueOf, lookBack, scoringFor, tell } from "./partido";
 import {
@@ -15,9 +17,12 @@ import {
   seriesState,
   setStory,
   sit,
+  skipPrice,
+  skipWait,
   startLeague,
   startSeries,
   story,
+  waitLeft,
 } from "./story.svelte";
 import { TIERS, type TierId } from "./tiers";
 
@@ -129,6 +134,11 @@ describe("the story", () => {
       leagues: { barrial: { seed: 1, matches: "x" }, provincial: null },
       series: { barrial: [1, 9], provincial: [1, 1], mundial: [6, 6] },
       table: { id: "local.x", tier: "barrial", kind: "match", rival: 0 },
+      waits: {
+        barrial: { from: "x", minutes: 1 },
+        nacional: null,
+        mundial: { from: 5, minutes: 20 },
+      },
     };
     expect(parseStory(JSON.stringify(raw))).toEqual({
       hero: null,
@@ -137,6 +147,7 @@ describe("the story", () => {
       leagues: {},
       series: { provincial: [1, 1] },
       table: null,
+      waits: { mundial: { from: 5, minutes: 20 } },
     });
     for (const bad of [null, "", "{", "3", "[]"]) expect(parseStory(bad).won).toEqual([]);
   });
@@ -228,5 +239,87 @@ describe("a partido of the story", () => {
       won: [0, 1],
       points: [0, 15],
     });
+  });
+});
+
+describe("the trips and the rests", () => {
+  const switches = flags as Flags;
+  const MINUTE = 60_000;
+  beforeEach(() => {
+    switches.shop = true;
+    vi.useFakeTimers({ toFake: ["Date"], now: 1_000_000 });
+    setStory({ hero: "novato" });
+    emptyPurse();
+  });
+  afterEach(() => {
+    switches.shop = false;
+    vi.useRealTimers();
+    emptyPurse();
+  });
+  it("don't make anybody wait to start the story", () => {
+    startLeague("barrial", 1);
+    expect(waitLeft("barrial")).toBe(0);
+  });
+
+  it("begin when a partido ends, and run by themselves", async () => {
+    startLeague("barrial", 1);
+    await play("barrial", true);
+    expect(waitLeft("barrial")).toBe(TIERS.barrial.trip * MINUTE);
+    vi.setSystemTime(1_000_000 + 40_000);
+    expect(waitLeft("barrial")).toBe(TIERS.barrial.trip * MINUTE - 40_000);
+    vi.setSystemTime(1_000_000 + 10 * MINUTE);
+    expect(waitLeft("barrial")).toBe(0);
+  });
+
+  it("are never longer for a clock that was moved back", async () => {
+    startLeague("barrial", 1);
+    await play("barrial", true);
+    vi.setSystemTime(0);
+    expect(waitLeft("barrial")).toBe(TIERS.barrial.trip * MINUTE);
+  });
+
+  it("are not between two partidos against the same rival", async () => {
+    setStory({ hero: "novato", won: ["barrial", "provincial"] });
+    startLeague("nacional", 1);
+    await play("nacional", true);
+    expect(waitLeft("nacional")).toBe(0);
+    await play("nacional", true);
+    expect(waitLeft("nacional")).toBe(TIERS.nacional.trip * MINUTE);
+  });
+
+  it("come before a league, whether it is the next one or the same again", async () => {
+    startLeague("barrial", 1);
+    for (let round = 0; round < 3; round++) await play("barrial", true);
+    expect(story().won).toEqual(["barrial"]);
+    expect(waitLeft("barrial")).toBe(TIERS.barrial.rest * MINUTE);
+    expect(waitLeft("provincial")).toBe(TIERS.provincial.rest * MINUTE);
+  });
+
+  it("come before starting over halfway too", async () => {
+    startLeague("barrial", 1);
+    await play("barrial", false);
+    startLeague("barrial", 2);
+    expect(waitLeft("barrial")).toBe(TIERS.barrial.rest * MINUTE);
+  });
+
+  it("cost a fósforo for each minute left", async () => {
+    startLeague("barrial", 1);
+    for (let round = 0; round < 3; round++) await play("barrial", true);
+    vi.setSystemTime(1_000_000 + 90_000);
+    expect(skipPrice(waitLeft("provincial"))).toBe(9);
+    addFosforos(8 - purse.fosforos);
+    expect(skipWait("provincial")).toBe(false);
+    expect(waitLeft("provincial")).toBeGreaterThan(0);
+    addFosforos(2);
+    expect(skipWait("provincial")).toBe(true);
+    expect(purse.fosforos).toBe(1);
+    expect(waitLeft("provincial")).toBe(0);
+  });
+
+  it("are only where there are fósforos", async () => {
+    startLeague("barrial", 1);
+    await play("barrial", true);
+    switches.shop = false;
+    expect(waitLeft("barrial")).toBe(0);
   });
 });

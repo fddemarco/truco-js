@@ -2,7 +2,8 @@
  * The story mode's leagues, one against one: who plays each, how good they are and how long its
  * partidos are. Why these numbers: docs/story-mode.md.
  */
-import type { Character } from "../avatar/avatar.ts";
+import type { Label } from "../bots/roster.ts";
+import { CHARACTER_COUNTRIES, type Character, type Country } from "../avatar/avatar.ts";
 import type { VersionId } from "../setup/variants.ts";
 
 export const TIER_IDS = ["barrial", "provincial", "nacional", "mundial"] as const;
@@ -13,6 +14,8 @@ export interface Rival {
   /** A proper name, the same in every language. */
   name: string;
   character: Character;
+  /** Where the partido is played. Its point on the map is in `places.json`. */
+  place: Label;
   /** Who plays for them: a key of `botSpec` ($lib/bots/roster). `~15` is 15% of moves at random. */
   bot: string;
   /** The version of truco played against them; none: the reglamento. */
@@ -27,6 +30,10 @@ export interface Tier {
   bestOf: 1 | 3;
   /** In the order the player meets them. The last one is the league's champion. */
   rivals: readonly Rival[];
+  /** The minutes the player waits, unless they pay ($lib/story/waits): `trip`, to each rival after
+   * the first, and `rest`, until the league starts once another has ended. */
+  trip: number;
+  rest: number;
   /** What opens once the league is won: more partidos than this against its champion. */
   series: { bestOf: number; target: number };
 }
@@ -37,10 +44,30 @@ export const TIERS: Record<TierId, Tier> = {
     id: "barrial",
     target: 15,
     bestOf: 1,
+    trip: 1,
+    rest: 2,
     rivals: [
-      { id: "novata", name: "Novata", character: "calculadora", bot: "envidioso" },
-      { id: "chispita", name: "Chispita", character: "maniaca", bot: "maniac" },
-      { id: "cantera", name: "Cantera", character: "cazadora", bot: "deep-32-long~50" },
+      {
+        id: "novata",
+        name: "Novata",
+        character: "calculadora",
+        place: { es: "La plaza", en: "The square" },
+        bot: "envidioso",
+      },
+      {
+        id: "chispita",
+        name: "Chispita",
+        character: "maniaca",
+        place: { es: "La canchita", en: "The football pitch" },
+        bot: "maniac",
+      },
+      {
+        id: "cantera",
+        name: "Cantera",
+        character: "cazadora",
+        place: { es: "El club", en: "The club" },
+        bot: "deep-32-long~50",
+      },
     ],
     series: { bestOf: 3, target: 15 },
   },
@@ -48,11 +75,37 @@ export const TIERS: Record<TierId, Tier> = {
     id: "provincial",
     target: 30,
     bestOf: 1,
+    trip: 3,
+    rest: 10,
     rivals: [
-      { id: "payador", name: "Payador", character: "fanfarron", bot: "envidioso" },
-      { id: "baqueano", name: "Baqueano", character: "sombra", bot: "mentiroso~15" },
-      { id: "promesera", name: "Promesera", character: "cabulera", bot: "sheriff~15" },
-      { id: "escribana", name: "Escribana", character: "calculadora", bot: "deep-32-long~25" },
+      {
+        id: "payador",
+        name: "Payador",
+        character: "fanfarron",
+        place: { es: "Madariaga", en: "Madariaga" },
+        bot: "envidioso",
+      },
+      {
+        id: "baqueano",
+        name: "Baqueano",
+        character: "sombra",
+        place: { es: "Sierra de la Ventana", en: "Sierra de la Ventana" },
+        bot: "mentiroso~15",
+      },
+      {
+        id: "promesera",
+        name: "Promesera",
+        character: "cabulera",
+        place: { es: "Luján", en: "Luján" },
+        bot: "sheriff~15",
+      },
+      {
+        id: "escribana",
+        name: "Escribana",
+        character: "calculadora",
+        place: { es: "La Plata", en: "La Plata" },
+        bot: "deep-32-long~25",
+      },
     ],
     series: { bestOf: 3, target: 30 },
   },
@@ -60,11 +113,14 @@ export const TIERS: Record<TierId, Tier> = {
     id: "nacional",
     target: 30,
     bestOf: 3,
+    trip: 10,
+    rest: 30,
     rivals: [
       {
         id: "chispa",
         name: "Chispa",
         character: "voltio",
+        place: { es: "Mendoza", en: "Mendoza" },
         bot: "sheriff",
         version: "mendocino",
       },
@@ -72,6 +128,7 @@ export const TIERS: Record<TierId, Tier> = {
         id: "penumbra",
         name: "Penumbra",
         character: "sombra",
+        place: { es: "Tucumán", en: "Tucumán" },
         bot: "mirror~10",
         version: "tucumano",
       },
@@ -79,6 +136,7 @@ export const TIERS: Record<TierId, Tier> = {
         id: "timbera",
         name: "Timbera",
         character: "maniaca",
+        place: { es: "Córdoba", en: "Córdoba" },
         bot: "remador~10",
         version: "cordobes",
       },
@@ -86,10 +144,17 @@ export const TIERS: Record<TierId, Tier> = {
         id: "cometa",
         name: "Cometa",
         character: "cazadora",
+        place: { es: "Mar del Plata", en: "Mar del Plata" },
         bot: "codicioso~10",
         version: "bonaerense",
       },
-      { id: "barracuda", name: "Barracuda", character: "tiburon", bot: "deep-32-long~10" },
+      {
+        id: "barracuda",
+        name: "Barracuda",
+        character: "tiburon",
+        place: { es: "Ushuaia", en: "Ushuaia" },
+        bot: "deep-32-long~10",
+      },
     ],
     series: { bestOf: 5, target: 30 },
   },
@@ -97,15 +162,65 @@ export const TIERS: Record<TierId, Tier> = {
     id: "mundial",
     target: 30,
     bestOf: 1,
+    trip: 20,
+    rest: 60,
     rivals: [
-      { id: "fanfarron", name: "Fanfarrón", character: "fanfarron", bot: "mentiroso" },
-      { id: "maniaca", name: "Maníaca", character: "maniaca", bot: "codicioso" },
-      { id: "cazadora", name: "Cazadora", character: "cazadora", bot: "remador" },
-      { id: "cabulera", name: "Cabulera", character: "cabulera", bot: "scorekeeper" },
-      { id: "sombra", name: "Sombra", character: "sombra", bot: "zorro" },
-      { id: "calculadora", name: "Calculadora", character: "calculadora", bot: "odds2-pool-1" },
-      { id: "voltio", name: "Voltio", character: "voltio", bot: "veleta-2" },
-      { id: "tiburon", name: "Tiburón", character: "tiburon", bot: "deep-32-long~5" },
+      {
+        id: "fanfarron",
+        name: "Fanfarrón",
+        character: "fanfarron",
+        place: { es: "Montevideo", en: "Montevideo" },
+        bot: "mentiroso",
+      },
+      {
+        id: "maniaca",
+        name: "Maníaca",
+        character: "maniaca",
+        place: { es: "Río de Janeiro", en: "Rio de Janeiro" },
+        bot: "codicioso",
+      },
+      {
+        id: "cazadora",
+        name: "Cazadora",
+        character: "cazadora",
+        place: { es: "Caracas", en: "Caracas" },
+        bot: "remador",
+      },
+      {
+        id: "cabulera",
+        name: "Cabulera",
+        character: "cabulera",
+        place: { es: "Nápoles", en: "Naples" },
+        bot: "scorekeeper",
+      },
+      {
+        id: "sombra",
+        name: "Sombra",
+        character: "sombra",
+        place: { es: "La Coruña", en: "A Coruña" },
+        bot: "zorro",
+      },
+      {
+        id: "calculadora",
+        name: "Calculadora",
+        character: "calculadora",
+        place: { es: "Helsinki", en: "Helsinki" },
+        bot: "odds2-pool-1",
+      },
+      {
+        id: "voltio",
+        name: "Voltio",
+        character: "voltio",
+        place: { es: "Tokio", en: "Tokyo" },
+        bot: "veleta-2",
+      },
+      {
+        id: "tiburon",
+        name: "Tiburón",
+        character: "tiburon",
+        place: { es: "Sídney", en: "Sydney" },
+        bot: "deep-32-long~5",
+      },
     ],
     series: { bestOf: 10, target: 30 },
   },
@@ -116,3 +231,7 @@ export const championOf = (tier: Tier): Rival => tier.rivals[tier.rivals.length 
 /** The partidos that win a match or a series: more than half. A tenth partido tied at five each
  * is settled with one more, so a best of ten is the first to six. */
 export const toWin = (bestOf: number): number => Math.floor(bestOf / 2) + 1;
+
+/** Where a rival is from: the ones who play only the story are all Argentine. */
+export const countryOf = (rival: Rival): Country =>
+  (CHARACTER_COUNTRIES as Record<string, Country>)[rival.id] ?? "ar";

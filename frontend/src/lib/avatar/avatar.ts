@@ -79,6 +79,22 @@ export const CHARACTER_NAMES: Record<Character, string> = {
   voltio: "Voltio",
 };
 
+/** Where each one is from, by the country's ISO code ($lib/avatar/Flag). */
+export const COUNTRIES = ["ar", "br", "es", "fi", "it", "jp", "uy", "ve"] as const;
+export type Country = (typeof COUNTRIES)[number];
+export const CHARACTER_COUNTRIES: Record<Character, Country> = {
+  tiburon: "ar",
+  maniaca: "br",
+  roca: "ar",
+  novato: "ar",
+  calculadora: "fi",
+  fanfarron: "uy",
+  cabulera: "it",
+  sombra: "es",
+  cazadora: "ve",
+  voltio: "jp",
+};
+
 export function isCharacter(value: unknown): value is Character {
   return typeof value === "string" && (CHARACTERS as readonly string[]).includes(value);
 }

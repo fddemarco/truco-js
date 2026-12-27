@@ -1,5 +1,12 @@
 <script lang="ts">
-  import { avatarPortrait, CHARACTER_NAMES, CHARACTERS, type Character } from "$lib/avatar/avatar";
+  import {
+    avatarPortrait,
+    CHARACTER_COUNTRIES,
+    CHARACTER_NAMES,
+    CHARACTERS,
+    type Character,
+  } from "$lib/avatar/avatar";
+  import Flag from "$lib/avatar/Flag.svelte";
   import { t } from "$lib/i18n.svelte";
 
   interface Props {
@@ -33,7 +40,9 @@
         height="96"
         class="h-20 w-full rounded-lg bg-slate-100 object-contain"
       />
-      {CHARACTER_NAMES[c]}
+      <span class="flex items-center gap-1"
+        >{CHARACTER_NAMES[c]}<Flag country={CHARACTER_COUNTRIES[c]} /></span
+      >
     </button>
   {/each}
   {#if allowAny}

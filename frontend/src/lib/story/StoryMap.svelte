@@ -1,0 +1,262 @@
+<script lang="ts">
+  import { onMount } from "svelte";
+  import { fade } from "svelte/transition";
+  import { avatarSrc, type Character } from "$lib/avatar/avatar";
+  import Flag from "$lib/avatar/Flag.svelte";
+  import Icon from "$lib/components/Icon.svelte";
+  import { i18n, t } from "$lib/i18n.svelte";
+  import { homeOf, mapSrc, placeOf, roadOf, whereIs, zoomOf } from "./journey";
+  import { against } from "./league";
+  import { nextIn, story } from "./story.svelte";
+  import { championOf, countryOf, TIER_IDS, TIERS, type TierId } from "./tiers";
+
+  // The league's map: each rival in their town, and the player on the road between them. It
+  // stays on the page while the league changes, so that going up a league zooms the map out.
+  let {
+    id,
+    me,
+    left,
+  }: {
+    id: TierId;
+    me: { name: string; character: Character };
+    /** How much of the trip is still to be done, from 1 to 0. */
+    left: number;
+  } = $props();
+
+  const tier = $derived(TIERS[id]);
+  const league = $derived(story().leagues[id]);
+  const next = $derived(nextIn(id));
+  const road = $derived(roadOf(id, tier.rivals));
+  const going = $derived(next && "rival" in next ? next.rival : null);
+
+  // The page opens with the player where they set out from, and they walk from there.
+  let out = $state(false);
+  onMount(() => {
+    const frame = requestAnimationFrame(() => (out = true));
+    return () => cancelAnimationFrame(frame);
+  });
+  const at = $derived(whereIs(road, next, out ? left : 1));
+
+  /** The rival whose name is shown: the one tapped, or the one who comes next. */
+  let tapped = $state<{ tier: TierId; rival: number } | null>(null);
+  const shown = $derived(tapped?.tier === id ? tapped.rival : (going ?? tier.rivals.length));
+  const who = $derived(tier.rivals[shown - 1]);
+</script>
+
+<section aria-label={t("truco.story.map", { league: t(`truco.story.${id}`) })}>
+  <div class="map" data-testid="story-map">
+    {#each TIER_IDS as each (each)}
+      <img
+        src={mapSrc(each)}
+        alt=""
+        class="layer"
+        class:current={each === id}
+        style:transform={zoomOf(each, id)}
+      />
+    {/each}
+    {#key id}
+      <div class="absolute inset-0" in:fade={{ delay: 900, duration: 400 }}>
+        <svg viewBox="0 0 100 100" class="absolute inset-0 h-full w-full" aria-hidden="true">
+          <polyline class="road" points={road.map((point) => point.join()).join(" ")} />
+          <circle class="home" cx={homeOf(id)[0]} cy={homeOf(id)[1]} r="1.1" />
+        </svg>
+        <ul>
+          {#each tier.rivals as rival, i (rival.id)}
+            {@const [x, y] = placeOf(id, rival)}
+            {@const how = league ? against(tier, league, i + 1) : null}
+            <li>
+              <button
+                type="button"
+                class="pin {how ?? ''}"
+                class:next={going === i + 1}
+                class:shown={shown === i + 1}
+                style:left="{x}%"
+                style:top="{y}%"
+                aria-pressed={shown === i + 1}
+                aria-label="{rival.name}, {rival.place[i18n.locale]}{how
+                  ? `: ${t(`truco.story.map.${how}`)}`
+                  : ''}"
+                onclick={() => (tapped = { tier: id, rival: i + 1 })}
+              >
+                <span class="face"><img src={avatarSrc(rival.character)} alt="" /></span>
+                {#if rival === championOf(tier)}
+                  <span class="mark cup"><Icon name="trophy" class="h-full w-full" /></span>
+                {:else if how}
+                  <span class="mark {how}">{how === "won" ? "✓" : "✕"}</span>
+                {/if}
+              </button>
+            </li>
+          {/each}
+        </ul>
+        <span
+          class="pin player"
+          class:beside={at[1] > 82}
+          style:left="{at[0]}%"
+          style:top="{at[1]}%"
+          title={me.name}
+          data-testid="story-player"
+        >
+          <span class="face"><img src={avatarSrc(me.character)} alt="" /></span>
+        </span>
+      </div>
+    {/key}
+  </div>
+  <p class="caption">
+    <span class="truncate font-bold text-amber-50">{who.name}</span>
+    <Flag country={countryOf(who)} />
+    <span class="ml-auto shrink-0 text-amber-100/85">{who.place[i18n.locale]}</span>
+  </p>
+</section>
+
+<style>
+  .map {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border: 3px solid rgb(74 45 20);
+    border-radius: 1rem 1rem 0 0;
+    background: #a9c7bf;
+    container-type: inline-size;
+  }
+  .layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition:
+      transform 1.4s cubic-bezier(0.6, 0, 0.2, 1),
+      opacity 0.7s ease 0.35s;
+  }
+  .layer.current {
+    opacity: 1;
+  }
+  .road {
+    fill: none;
+    stroke: rgb(120 30 20 / 0.75);
+    stroke-dasharray: 0.1 1.5;
+    stroke-linecap: round;
+    stroke-width: 0.9;
+  }
+  .home {
+    fill: rgb(67 56 202);
+    stroke: #fff;
+    stroke-width: 0.4;
+  }
+  /* The tip of a pin is its town: a rival's face is over it, and the player's under it. */
+  .pin {
+    --size: clamp(1.75rem, 9.5cqw, 3.25rem);
+    --edge: rgb(255 244 220);
+    position: absolute;
+    display: block;
+    width: var(--size);
+    height: var(--size);
+    transform: translate(-50%, -118%);
+    transform-origin: 50% 118%;
+  }
+  .pin::after {
+    position: absolute;
+    top: 92%;
+    left: 50%;
+    border: calc(var(--size) * 0.14) solid transparent;
+    border-top: calc(var(--size) * 0.24) solid var(--edge);
+    border-bottom-width: 0;
+    content: "";
+    transform: translateX(-50%);
+  }
+  .face {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border: 2px solid var(--edge);
+    border-radius: 50%;
+    background: rgb(69 26 3);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.45);
+  }
+  .face img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .pin.shown {
+    z-index: 1;
+    --edge: rgb(254 240 138);
+  }
+  .pin.next {
+    z-index: 2;
+    --size: clamp(2.25rem, 12cqw, 4.25rem);
+    --edge: var(--color-amber-400);
+  }
+  .pin.won .face img,
+  .pin.lost .face img {
+    filter: grayscale(0.7) brightness(0.8);
+  }
+  .pin:focus-visible {
+    z-index: 3;
+    outline: none;
+  }
+  .pin:focus-visible .face {
+    outline: 3px solid rgb(30 27 75);
+    outline-offset: 1px;
+  }
+  .mark {
+    position: absolute;
+    right: -18%;
+    bottom: -8%;
+    display: grid;
+    width: 1.1rem;
+    height: 1.1rem;
+    place-items: center;
+    border-radius: 50%;
+    background: rgb(21 128 61);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .mark.lost {
+    background: rgb(159 18 57);
+  }
+  .mark.cup {
+    padding: 0.15rem;
+    background: rgb(180 83 9);
+  }
+  .player {
+    --edge: rgb(129 140 248);
+    z-index: 2;
+    pointer-events: none;
+    transform: translate(-50%, 18%);
+    transition:
+      left 1.2s ease-in-out,
+      top 1.2s ease-in-out;
+  }
+  .player::after {
+    top: auto;
+    bottom: 92%;
+    border: calc(var(--size) * 0.14) solid transparent;
+    border-top-width: 0;
+    border-bottom: calc(var(--size) * 0.24) solid var(--edge);
+  }
+  /* So far south there is no room under the town. */
+  .player.beside {
+    transform: translate(-130%, -50%);
+  }
+  .player.beside::after {
+    display: none;
+  }
+  .caption {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 0 0 1rem 1rem;
+    padding: 0.5rem 0.9rem;
+    background: rgb(74 45 20);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .layer,
+    .player {
+      transition: none;
+    }
+  }
+</style>

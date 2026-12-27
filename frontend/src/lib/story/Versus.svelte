@@ -1,7 +1,8 @@
 <script lang="ts">
   import { avatarSrc, type Character } from "$lib/avatar/avatar";
+  import Flag from "$lib/avatar/Flag.svelte";
   import { t } from "$lib/i18n.svelte";
-  import type { Rival } from "./tiers";
+  import { countryOf, type Rival } from "./tiers";
 
   // The player and a rival face to face, and how many partidos each has when they play several.
   let {
@@ -26,7 +27,11 @@
             ? 'ring-rose-300/70'
             : 'ring-indigo-300/70'} sm:h-28 sm:w-28"
         />
-        <p class="mt-2 truncate text-lg font-bold text-amber-50">{who.name}</p>
+        <p class="mt-2 flex items-center justify-center gap-1.5 text-lg font-bold text-amber-50">
+          <span class="truncate">{who.name}</span><Flag
+            country={who === rival ? countryOf(rival) : "ar"}
+          />
+        </p>
       </div>
     {:else if won}
       <p class="text-3xl font-black text-amber-200 tabular-nums">
