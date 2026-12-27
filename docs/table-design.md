@@ -2,8 +2,8 @@
 
 The look and feel of the game table, written as guardrails: the rules a UI change must keep,
 why each rule exists, and the research and decisions behind them. Read it before you change
-the table (`frontend/src/lib/components/GameTable.svelte` and the parts it draws), the setup
-pages or any in-game dialog. A new table game (escoba, chinchón...) follows the same rules
+a table, the setup pages or any in-game dialog. It is written about truco's table
+(`frontend/src/lib/components/GameTable.svelte`), and every other game follows the same rules
 through the shared table kit (`frontend/src/lib/table/`).
 
 When a change breaks a rule here on purpose, change the rule in this file in the same pull
@@ -181,7 +181,7 @@ Rules:
 
 ## 3D tables
 
-The cup game, generala and batalla naval are drawn in 3D (`frontend/src/lib/stage/`, [ADR 0016](adr/0016-3d-tables-with-threejs.md)). Card, tile and word games stay flat: their faces have to be read. Batalla naval's board has only pegs and ships on it, told apart by shape. The stage fills the board layer, and the controls float over it as at any table. Its own rules:
+The games of dice, cups, tokens and ships are drawn in 3D (`frontend/src/lib/stage/`, [ADR 0016](adr/0016-3d-tables-with-threejs.md)). Card, tile and word games stay flat: their faces have to be read. What is on a 3D board is told apart by its shape or its colour. The stage fills the board layer, and the controls float over it as at any table. Its own rules:
 
 - **The camera moves between moments, never during one.** Low and wide to open, steep enough to play that nothing hides anything (about 55°), close for a result. A move takes 0.5 to 1.6 s. While something has to be followed, the camera and the player's look stay still.
 - **The shot fits the room the controls leave.** A scene says what must be in sight (`Shot`), and the stage finds the distance for each window. Never place the camera by hand.
@@ -360,7 +360,7 @@ the bottom right on a computer and along the bottom on a phone:
 
 - The player sets three speeds in Ajustes > Juego (`Timing`): the animations (a
   multiplier, 2× by default; CSS animations read it as `--pace`), how long a canto stays
-  said (`cantoMs`, 1×: each canto has its own time in `lib/truco/times.ts`, 0.55 s today), and the least time a seña seen stays up (`senaMs`, 0.1 s). New
+  said (`cantoMs`, 0.55 s by default: it scales each canto's own time in `lib/truco/times.ts`), and the least time a seña seen stays up (`senaMs`, 0.1 s). New
   animations must follow `--pace`.
 - Bots think 0.45–1.35 s before a move, and the table shows thinking dots meanwhile. Envido
   numbers come up 0.3 s apart (`numeros` in `lib/truco/times.ts`), the best so far in gold.
@@ -369,7 +369,7 @@ the bottom right on a computer and along the bottom on a phone:
   game scores its moves and keeps it rare: about one play in ten at most. The player can
   switch the words off in the settings.
 - When a game ends its MVP's scene takes the whole window before the results
-  (`lib/victory/`): about two seconds that a tap or a key skips, once, and with a switch in
+  (`lib/victory/`): five seconds that a tap or a key skips, once, and with a switch in
   the settings. During the game nothing else may cover the table like that.
 - Respect `prefers-reduced-motion`: animations shorten or stop, and nothing is lost.
 

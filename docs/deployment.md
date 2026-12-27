@@ -9,14 +9,16 @@ browser ──▶ Vercel ─┬─ /*      service "frontend": static SPA (front
 
 `vercel.json` holds the Vercel side, as one project with two [services](https://vercel.com/docs/services):
 
-- `frontend`: root `frontend/`, `pnpm vosk-model && pnpm build` to `build/` (the first fetches the speech model for the voice cantos, about 40 MB, and never fails the build; `pnpm build` also makes the snapshot offline games start from, see `frontend/CLAUDE.md`), and its own rewrite so client routes fall back to `index.html`;
+- `frontend`: root `frontend/`, `pnpm vosk-model && pnpm build` to `build/` (the first fetches the speech model for the voice cantos, about 40 MB, and never fails the build; `pnpm build` also makes the snapshot offline games start from, see `.claude/rules/offline.md`), and its own rewrite so client routes fall back to `index.html`;
 - `backend`: root `backend/`, the FastAPI preset with `app.main:app` as the entrypoint (30 s max per request);
 - the top-level rewrites: `/api/*` goes to `backend`, which sees the full path (`/api/...`, as FastAPI mounts it), and everything else goes to `frontend`. Both are public, and neither calls the other server-side. The frontend declares one service binding, `BACKEND_URL`, used only by `vercel dev`: there the Vite dev server receives `/api` requests and proxies them to the backend's port;
 - the headers: `/avatars/*` and `/cards/*` are cached for a year. Their URLs carry a hash of the art (`?v=`), so new art from `pnpm import-art` reaches players on the next deploy.
 
+Vercel and Neon are configured in their dashboards, and in `vercel.json` and `neon.ts`: there is no other infrastructure code. The app's secrets live only in Vercel. Dependencies are updated by hand.
+
 Python dependencies come from `backend/pyproject.toml` and `backend/uv.lock`, and the Python version from `backend/.python-version`.
 
-The API is stateless (see `backend/CLAUDE.md`). Nothing is kept in memory between requests, and clients poll, so each request can run on a fresh serverless instance.
+The API is stateless (see `.claude/rules/game-platform.md`). Nothing is kept in memory between requests, and clients poll, so each request can run on a fresh serverless instance.
 
 ## 1. Database (Neon)
 
@@ -192,7 +194,7 @@ The free plans, not the design, decide how much the app can host. Each table is 
 
 - Creating games and training records are rate limited per address (`backend/app/ratelimit.py`).
 - One address may have 3 games open at once (unfinished and played in the last 10 minutes). Players on one network (a club's Wi-Fi) share an address, so they share that limit.
-- An online game or truco room that hasn't started 5 minutes after it was created is deleted, and its screen counts down to that.
+- An online game or room that hasn't started 5 minutes after it was created is deleted, and its screen counts down to that.
 - At most 500 unfinished games exist at once. Idle games are deleted after 6 hours, finished ones after 1.
 - Bots aren't stored on the server. Saved bots were removed because anyone could create them and they never expired.
 - Every `/api/` request is rate limited per IP at Vercel's edge, before it reaches the function, and non-browser clients are challenged (see the firewall settings below).
@@ -212,7 +214,7 @@ To check them, play an online game and open Firewall → Traffic filtered by the
 
 **Options that were considered:**
 
-- **Conditional polls** (built): the standard HTTP way to make polling cheap. Both [GitHub's API](https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api) and [GitLab](https://docs.gitlab.com/development/polling/) recommend it. GitLab keeps its tags in Redis; here they are `view_rev` and `wake_at` on the game's row (`backend/CLAUDE.md`).
+- **Conditional polls** (built): the standard HTTP way to make polling cheap. Both [GitHub's API](https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api) and [GitLab](https://docs.gitlab.com/development/polling/) recommend it. GitLab keeps its tags in Redis; here they are `view_rev` and `wake_at` on the game's row (`.claude/rules/game-platform.md`).
 - **WebSockets or server-sent events** (not built): Vercel functions can hold WebSockets with Fluid compute, but each connection is pinned to one instance. Players on different instances would need a shared pub/sub service (Redis or a hosted realtime provider) to hear each other's moves. A stream also keeps a function running for the whole game. Real push means adding such a service, or an always-on server elsewhere.
 - **Peer to peer** (not built): the browser can already run the whole engine (offline games), so the host's browser could referee over WebRTC. The game would end when the host's phone locks or the host leaves. The host's browser would hold every player's cards, so the host could cheat, which rules it out for tournaments. Some networks also need a paid relay server to connect.
 
@@ -224,12 +226,11 @@ To check them, play an online game and open Firewall → Traffic filtered by the
 - **A production build fails in `vercel-build.sh`:** a migration failed, and the build log has its error. Nothing went live. Fix the migration, merge it and tag a new version. "DATABASE_URL is not set" means the variable is missing for Production.
 - **A tag didn't deploy:** open its run of the **Release** workflow in GitHub's Actions tab.
   - There is no run: the tag doesn't start with `v` or `V`. Make a new one.
-  - There is no run: the tag starts with a capital `V` (phones write it), and only a lowercase `v` counts. Tag again with a new version.
   - "is not on main", or a rejected push that isn't a fast-forward: tag a commit of `main` newer than what is live.
   - "Required status check ... is expected" or "is failing": the commit's checks haven't passed. Wait for them, or re-run them if they were cancelled, then re-run the failed job.
   - "refusing to allow a GitHub App to create or update workflow": GitHub can stop a workflow's token from moving a branch over commits that change `.github/workflows/`. Move it yourself: `git push origin 'v1.4.0^{commit}:refs/heads/production'`.
   - The run passed, but Vercel made a preview: the production branch in Vercel isn't `production` (section 6).
 - **`db.schema_behind` in the logs:** the deployment's code expects a newer schema than the database has. That's expected on a preview of a branch with a new migration. On production, run `DATABASE_URL=<URL> make migrate`.
 - **An installed app keeps its old icon:** Chrome on Android offers a new one under its three-dot menu (**Review app update**) after the app is opened with the new version live. It notices only when the icon's address changes, which `pnpm gen-cards` takes care of. If it isn't there, or on an iPhone, remove the app and add it to the home screen again.
-- **A preview shows the Vercel login:** that's expected (section 3). Log in with an account that has access to the project. If the production domain shows it, Deployment Protection is on All Deployments: set it back to Standard Protection.
+- **A preview shows the Vercel login:** that's expected (section 3). Log in with an account that has access to the project. So does the production domain: the site is private.
 - **A deploy fails on Python dependencies:** `backend/uv.lock` is out of date with `pyproject.toml`. Run `cd backend && uv lock` and commit it.

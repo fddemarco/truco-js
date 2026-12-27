@@ -36,7 +36,9 @@ In `frontend/src/lib/<id>/`, beside the game's own table, session, course and ru
 - **`achievements.ts`**, if it has achievements, and its page (`.claude/rules/achievements.md`).
 - **`payout.ts`**, only for the app for phones: `/dev` can put any game there as coming soon, but one that can be played needs this file: who won and how long the game was, for the fósforos it pays (`.claude/rules/shop.md`).
 
-And its pages: `frontend/src/routes/<id>/` (`+page.svelte`, `local`, `learn`, `learn/[level]`, `rules`). A game so simple that its how to play says it all has no lessons: `lessons: false` in its entry, and no course or `learn` pages.
+And its pages: `frontend/src/routes/<id>/` (`+page.svelte`, `local`, `learn`, `learn/[level]`, `rules`). The first is a `GameHome`: Crear sala, Partida local, Aprender, Reglamento and Ajustes, the same for every game. A game so simple that its how to play says it all has no lessons: `lessons: false` in its entry, and no course or `learn` pages.
+
+Every table game also has the training mode: `assisted` in the create body, and a `hint` in the view, which is the move its best bot would make.
 
 `TableGameId` comes from the API's types, so run `make gen-api` once the backend's entry is there. The generated types aren't in git.
 
@@ -49,7 +51,7 @@ And its pages: `frontend/src/routes/<id>/` (`+page.svelte`, `local`, `learn`, `l
 
 ## A one-player game
 
-It lives in the browser only (ADR 0013): the frontend's `entry.ts` (with `group: "solitarios"`), `messages.ts`, `label.ts`, `guide.ts` and `music.ts`, its pages at `/<id>` and `/<id>/play`, its reglamento and its `.claude/rules/<id>.md`.
+It lives in the browser only (ADR 0013): the frontend's `entry.ts` (with `group: "solitarios"`), `messages.ts`, `label.ts`, `guide.ts` and `music.ts`, its pages at `/<id>` and `/<id>/play`, its reglamento and its `.claude/rules/<id>.md`. It gives `GameHome` its own `play` snippet, and saves the game in the browser with `lib/solo/`.
 
 ## Check it
 

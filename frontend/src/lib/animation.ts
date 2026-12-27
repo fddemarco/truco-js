@@ -5,9 +5,9 @@
  * beat only has to show that table: nothing is rebuilt here. Pure helpers plus a small timed
  * queue; the play page owns the queue and `GameTable` draws the current beat.
  *
- * How long each event is shown is in `$lib/truco/times`, at the normal pace. The player's timing (`Timing`, Ajustes > Velocidad) has
+ * How long each event is shown is in `$lib/truco/times`, at the normal pace. The player's timing (`Timing`, Ajustes > Juego) has
  * three independent sliders: the animations' speed scales every time here but the cantos' (and
- * the table's CSS animations by the same factor, `--pace`); the cantos' one scales theirs; and a seña seen stays at least its own time (`$lib/senas/display`).
+ * the table's CSS animations by the same factor, `--pace`); the cantos' one scales theirs; and a seña seen stays at least its own time (`$lib/senas/timing`).
  */
 import type { CardModel, GameEvent, GameView, StepView } from "$lib/api/client";
 import type { Beat as TableBeat } from "$lib/table/beats";
@@ -30,7 +30,7 @@ export const staggerMs = (): number => timesOf("truco", TIMES).numeros;
 export const SPEEDS = ["normal", "fast", "instant"] as const;
 export type Speed = (typeof SPEEDS)[number];
 
-/** The player's timing at the table (Ajustes > Velocidad): three independent sliders. */
+/** The player's timing at the table (Ajustes > Juego): three independent sliders. */
 export interface Timing {
   /**
    * How many times faster than normal the table moves: shuffles, deals, cards played and taken
