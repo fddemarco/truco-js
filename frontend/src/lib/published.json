@@ -8,6 +8,7 @@
     "sharing": { "site": false, "app": false },
     "achievements": { "site": false, "app": false },
     "story": { "site": false, "app": false },
+    "stickers": { "site": false, "app": true },
     "petsAtHome": { "site": false, "app": true },
     "victories": { "site": true, "app": true }
   },

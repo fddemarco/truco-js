@@ -62,7 +62,7 @@ Each league has its map: the barrio, the province of Buenos Aires, Argentina and
 | Mundial | 1 hour | 24 hours |
 
 - The clock starts when the partido before ends, and runs with the app closed.
-- Skipping what is left costs a fósforo for each minute of a trip, and one for each five minutes of a rest. Fósforos are earned by playing any game or sharing the app, and never sold.
+- Skipping what is left costs a fósforo for each minute of a trip, and one for each five minutes of a rest. Fósforos are earned by playing any game, sharing the app or adding its stickers, and never sold.
 - There is no wait to start the story, between partidos against the same rival, for a tie-break, or in a champion's series.
 - Starting a league over, won or lost, has the league's rest.
 - There are waits only where there are fósforos: with the `shop` flag on. To try them on the site, switch both flags on at `/dev`, which can also give fósforos.

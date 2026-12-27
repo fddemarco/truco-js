@@ -13,6 +13,7 @@
   import { has, isUsed, purse } from "./purse.svelte";
   import ShareGame from "./ShareGame.svelte";
   import { askPrices, restore, till } from "./till.svelte";
+  import StickersShelf from "$lib/stickers/StickersShelf.svelte";
 
   // The shop: every thing on its shelf, what everyone has from the start among them, so that
   // going back to it is the same tap. What a tap opens says the prices and does the rest.
@@ -44,6 +45,7 @@
     </PageHeader>
 
     {#if flags.sharing}<ShareGame />{/if}
+    {#if flags.stickers}<StickersShelf />{/if}
 
     {#each shelves as { kind, items } (kind)}
       <section aria-labelledby="shop-{kind}">

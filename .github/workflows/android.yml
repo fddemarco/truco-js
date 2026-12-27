@@ -11,6 +11,7 @@ on:
       - "frontend/capacitor.config.ts"
       - "frontend/package.json"
       - "frontend/scripts/app-smoke.mjs"
+      - "frontend/scripts/app-smoke.sh"
       - "frontend/scripts/build-app.mjs"
       - "frontend/scripts/pyodide.mjs"
       - "frontend/src/lib/achievements/**"
@@ -18,6 +19,8 @@ on:
       - "frontend/src/lib/native.ts"
       - "frontend/src/lib/published.json"
       - "frontend/src/lib/shop/**"
+      - "frontend/src/lib/stickers/**"
+      - "frontend/static/stickers/**"
       - "frontend/svelte.config.js"
   workflow_dispatch:
 

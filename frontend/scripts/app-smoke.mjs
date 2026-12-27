@@ -89,6 +89,32 @@ const purchases = await run(
 );
 if (!purchases) throw new Error("the plugin for Google Play's payments isn't in the app");
 
+await run("location.href = '/stickers'");
+await press("button", "Agregar a WhatsApp");
+if (await run("Capacitor.isNativePlatform()")) {
+  // An emulator has no WhatsApp: the plugin says so, which takes it being there.
+  const alert = await until("WhatsApp's answer", () =>
+    run("document.querySelector('[role=alert]')?.textContent"),
+  );
+  if (!alert.includes("No encontramos WhatsApp")) throw new Error(`the stickers: ${alert}`);
+  // Through Android, as WhatsApp gets them, they are the files that the page shows.
+  for (const file of ["senas/tiburon-01.webp", "senas/tray.png", "fuego/fire.webp"]) {
+    const same = await run(`(async () => {
+      const bytes = async (url) => {
+        const res = await fetch(url);
+        return res.ok ? new Uint8Array(await res.arrayBuffer()) : [];
+      };
+      const given = await bytes(
+        Capacitor.convertFileSrc("content://app.ignitro.stickers/stickers_asset/${file}"),
+      );
+      const own = await bytes("/stickers/${file}");
+      return own.length > 0 && own.length === given.length && own.every((b, i) => b === given[i]);
+    })()`);
+    if (!same) throw new Error(`the stickers' provider doesn't give ${file}`);
+  }
+}
+shoot("3-stickers");
+
 await run("location.href = '/truco/local'");
 await press("button", "Empezar");
 await until("the table", () => run("location.pathname.startsWith('/play/local.')"));
@@ -96,7 +122,7 @@ await until("the cards", () =>
   run("document.querySelectorAll('img[src*=\"/cards/\"]').length >= 3"),
 );
 await wait(4000);
-shoot("3-table");
+shoot("4-table");
 socket.close();
 if (problems.length) throw new Error(`errors in the page:\n${problems.join("\n")}`);
-console.log("the app opens, sells and deals");
+console.log("the app opens, sells, offers its stickers and deals");

@@ -16,3 +16,14 @@ for _ in $(seq 60); do
 done
 adb forward tcp:9222 "localabstract:webview_devtools_remote_$pid"
 node "$(dirname "$0")/app-smoke.mjs" http://localhost:9222 "$shots"
+
+# The lists that WhatsApp reads to add the stickers (app-smoke.mjs reads the files). Only it may, or
+# root, which a phone's adb isn't.
+if adb root | grep -qE "restarting adbd as root|already running as root"; then
+  adb wait-for-device
+  provider=content://app.ignitro.stickers
+  adb shell content query --uri "$provider/metadata" | tee "$shots/stickers.txt"
+  grep -q "sticker_pack_identifier=senas" "$shots/stickers.txt"
+  adb shell content query --uri "$provider/stickers/fuego" | grep -q "sticker_file_name=fire.webp"
+  echo "the stickers are listed for WhatsApp"
+fi
