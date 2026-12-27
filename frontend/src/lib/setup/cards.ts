@@ -6,6 +6,7 @@
 import type { RoomOptions } from "$lib/api/client";
 import { speedOf } from "$lib/animation";
 import type { BotCard, BotGroup } from "$lib/components/BotGrid.svelte";
+import { flags } from "$lib/flags";
 import type { TableGameId } from "$lib/games";
 import { t, type MessageKey } from "$lib/i18n.svelte";
 import { profile } from "$lib/profile.svelte";
@@ -119,7 +120,7 @@ export function cardGame<O extends RoomOptions>(game: CardGame<O>): SetupGame<O>
       key,
       values.includes(raw[key] as Setting) ? raw[key] : start,
     ]);
-    const party = game.party && partyOf(raw as RoomOptions);
+    const party = flags.party && game.party && partyOf(raw as RoomOptions);
     return {
       game: game.id,
       speed: speedOf(profile.timing),
@@ -179,7 +180,9 @@ export function cardGame<O extends RoomOptions>(game: CardGame<O>): SetupGame<O>
               set: (v) => set(options, o.key, v),
             };
       }),
-    party: game.party,
+    get party() {
+      return flags.party ? game.party : null;
+    },
     bots: () =>
       botMenu(
         game.bots((name) =>

@@ -68,7 +68,6 @@ marketing: ## Make Google Play's images, the social posts and the videos into da
 	node tools/marketing/shots.mjs
 	node tools/marketing/images.mjs
 	node tools/marketing/cards.mjs
-	uv run tools/marketing/clips.py
 	node tools/marketing/film.mjs
 	node tools/marketing/backdrops.mjs
 	uv run tools/marketing/video.py

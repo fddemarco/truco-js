@@ -4,6 +4,7 @@ A one-off game option that adds twists to a normal partido, in either rule mode 
 
 Every run is different: at the start the game draws a hidden deck of up to five **modificadores** from a seed, and one turns up each time the table crosses another 10 points. Some are powers to use once, some change the rules for a while, some hit the whole table at once. The engine stays the referee.
 
+It is experimental, behind the `party` flag (`lib/flags.ts`), which is off.
 Truco's is §1 to §10. Escoba and chinchón have their own on the same core (§11), and so has ¿Dónde está la bolita? (§12).
 
 ## 1. How a run works

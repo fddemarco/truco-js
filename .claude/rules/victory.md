@@ -28,7 +28,7 @@ paths:
 - `TableSession.finale` holds it: set as the game ends on screen (never for a game that was over on arrival), and the session is `busy` until `endFinale()`, which is what makes the results wait. `TableShell` draws it, after a great play's word if one is on the table.
 - It must never get in the way: a tap or a key skips it, without a connection it gives way at once, with reduced motion it is one still picture, and the player switches it off in the settings (`profile.victories`).
 - **`/dev` > Ver y escuchar** (`lib/dev/`, a popup) shows what the app has outside a game: these scenes, the words over the table (`lib/cheers/`), and every picture and sound in `static/`, by folder, from a list that `vite.config.ts` makes: a new file needs nothing.
-- **`flags.victories`** switches it for the site and for the app (`/dev`): without it there are no scenes, and no setting for them.
+- **`flags.victories`** switches it for the site and for the app (`/dev`): without it there are no scenes, and no setting for them. It is off: the scenes are experimental.
 - **A scene is a function of time,** so any instant can be looked at alone: `body` is its pose (its expression is in the drawing), and `around(t, view)` what moves behind. Its words are in `<character>.json` beside it.
   `beat.json` has how long a scene is, its beats and when its word is said, the same for all; `tools/victory` reads it for the tunes, so make them again after changing it.
   `types.ts` brings the avatar in and has it pose, `Victory.svelte` cuts in and out, `figure.ts` bends the avatar, `rig.ts` has the easings, `stage.ts` fetches the drawing and writes the poses.

@@ -17,6 +17,7 @@ vi.mock("$app/state", async () => ({ page: (await import("./testNav.svelte")).pa
 import { CHARACTER_NAMES } from "$lib/avatar/avatar";
 import { CHAMPION, ROSTER } from "$lib/bots/roster";
 import { teamChampion } from "$lib/bots/teams";
+import { flags, type Flags } from "$lib/flags";
 import { DEFAULT_PROFILE, updateProfile } from "$lib/profile.svelte";
 import { loadAssisted } from "$lib/table/storage";
 import LocalSetup from "./LocalSetup.svelte";
@@ -174,6 +175,24 @@ describe("partida local", () => {
     expect(menu()).toBeNull();
     expect(screen.getByRole("button", { name: /Modo Fiesta/ }).textContent).toContain("Caos");
     expect((await started()).body.party).toEqual({ intensity: "caos" });
+  });
+
+  it.each(["truco", "escoba"])("has no Modo Fiesta in %s without its flag", async (game) => {
+    const switches = flags as Flags;
+    // Left on by the last table, from when there was one.
+    localStorage.setItem("tableSetup", JSON.stringify({ party: "caos" }));
+    localStorage.setItem(
+      "setup:escoba",
+      JSON.stringify({ options: { party: { intensity: "caos" } } }),
+    );
+    switches.party = false;
+    try {
+      open(game);
+      expect(screen.queryByRole("button", { name: /Modo Fiesta/ })).toBeNull();
+      expect((await started()).body.party ?? null).toBeNull();
+    } finally {
+      switches.party = true;
+    }
   });
 
   it("changes every bot at once, or draws them", async () => {

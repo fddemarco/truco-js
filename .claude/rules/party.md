@@ -13,6 +13,7 @@ paths:
 # Modo Fiesta
 
 Its rules and its catalogue are in `docs/party-mode.md`; the code cites its sections (§).
+It is behind the `party` flag: a game's setup only has it when the flag is on.
 
 - `backend/app/party/core.py` is the core that every game with sides shares: the draft, the sorteo, the reveals. Truco's run is `app/truco/party/`, escoba's and chinchón's are their `party.py`, and bolita's lives in the browser only (`lib/bolita/party.ts`).
 - **A game without it is untouched:** the engine calls the party only where a modifier can change something, and skips every call when it is None. The party has its own `random.Random(seed)`, so the deals stay the same.
