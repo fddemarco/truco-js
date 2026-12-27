@@ -251,7 +251,7 @@ scores and recorded with `pnpm music` (`.claude/rules/music.md`).
 | `menu-1.ogg` … `menu-3.ogg` | Music for the menus (home, new game, rules, bots). | 1–2 min |
 | `settings.ogg` | Music for the settings page. | 2–3 min |
 
-The effects (`card`, `shuffle`, `turn`) are made of noise and sines by `uv run tools/sounds/effects.py`.
+The effects (`card`, `shuffle`) are made of noise and sines by `uv run tools/sounds/effects.py`.
 
 ## Part 5: The hub's matchboxes
 

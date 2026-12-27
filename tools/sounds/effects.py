@@ -2,13 +2,13 @@
 # requires-python = ">=3.12"
 # dependencies = ["numpy"]
 # ///
-"""The table's sound effects: `card`, `shuffle` and `turn` in `frontend/static/audio/`.
+"""The table's sound effects: `card` and `shuffle` in `frontend/static/audio/`.
 
     uv run tools/sounds/effects.py [name...]
 
-Nothing in them is recorded: they are sums of noise and sines, the same every time. A card is a
+Nothing in them is recorded: they are made of noise and sines, the same every time. A card is a
 slap of filtered noise over the short thump of the felt; a shuffle, some forty of them, small and
-ever closer; the turn, two notes of a soft bell. Needs ffmpeg.
+ever closer. Needs ffmpeg.
 """
 
 import subprocess
@@ -82,27 +82,8 @@ def shuffle() -> np.ndarray:
     return track
 
 
-def bell(pitch: float, length: float) -> np.ndarray:
-    """A bar of metal hit with a soft mallet: its high partials die first."""
-    t = seconds(length)
-    partials = [(1, 1, 0.5), (2, 0.28, 0.35), (3.93, 0.16, 0.14), (9.2, 0.03, 0.04)]
-    x = sum(
-        level * np.sin(2 * np.pi * pitch * ratio * t) * np.exp(-t / fade)
-        for ratio, level, fade in partials
-    )
-    return x * np.minimum(t / 0.004, 1)
-
-
-def turn() -> np.ndarray:
-    """Two notes going up a fourth: it's your move."""
-    track = np.zeros(round(1.6 * RATE))
-    add(track, 0.8 * bell(880, 1.6), 0.01)
-    add(track, bell(1174.66, 1.5), 0.13)
-    return track
-
-
-# Each effect with the level (dBFS) of its loudest 50 ms: as loud as each other to the ear.
-EFFECTS = {"card": (card, -17), "shuffle": (shuffle, -14), "turn": (turn, -13)}
+# Each effect with the level (dBFS) of its loudest 50 ms: soft, since a card is heard all evening.
+EFFECTS = {"card": (card, -25), "shuffle": (shuffle, -17.5)}
 
 
 def finish(x: np.ndarray, level: float) -> np.ndarray:
