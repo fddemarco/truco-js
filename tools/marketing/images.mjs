@@ -6,7 +6,7 @@
  */
 import { copyFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { bubble, rays } from "./comic.mjs";
+import { burst, rays, shout } from "./comic.mjs";
 import { avatar, COLORS, dots, draw, FRONTEND, logo, OUT, place, raw, STATIC, url } from "./kit.mjs"; // prettier-ignore
 
 const { yellow, red, cream, sky, magenta, ink } = COLORS;
@@ -98,8 +98,8 @@ const POSTS = [
     css: `body { background: ${yellow}; color: ${ink}; }`,
     // Eyebrows up is also the seña of the ancho de espadas.
     html: `${dots(ink)}<div class="abs d" style="left:64px;top:70px;font-size:160px;line-height:.98">Con un cuatro<br>en la mano...</div>
-      <img class="abs" style="width:760px;left:392px;top:590px" src="${avatar("tiburon", "sena_01")}">
-      ${bubble("¡Truco!", { x: 34, y: 915, size: 142 })}${logo(foot)}`,
+      <img class="abs" style="width:710px;left:416px;top:642px" src="${avatar("tiburon", "sena_01")}">
+      ${burst({ x: 372, y: 672, wide: 366, high: 245 })}${shout("¡Truco!", { x: 366, y: 672, size: 200 })}${logo(foot)}`,
   },
   {
     name: "social/post-3-diez-caras.png",
