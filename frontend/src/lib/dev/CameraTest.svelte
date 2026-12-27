@@ -194,21 +194,23 @@
       </table>
       <table class="w-full" data-testid="trial-senas">
         <thead>
-          <tr class="text-left"
-            ><th>Seña</th><th>{now.name}</th><th>{before.name}</th><th>La confundió con</th></tr
-          >
+          <tr class="text-left"><th>Seña</th><th>{now.name}</th><th>{before.name}</th></tr>
         </thead>
         <tbody>
           {#each now.senas as s, i (s.sena)}
             <tr class="border-t border-white/15">
-              <th class="py-1 text-left font-semibold">{SENA_NAMES[s.sena]}</th>
-              <td>{s.caught} de {s.asked}</td>
-              <td>{before.senas[i].caught} de {s.asked}</td>
-              <td
-                >{Object.keys(s.taken)
-                  .map((k) => SENA_NAMES[k as keyof typeof SENA_NAMES])
-                  .join(", ")}</td
+              <th class="py-1 text-left font-semibold"
+                >{SENA_NAMES[s.sena]}
+                {#if Object.keys(s.taken).length}
+                  <span class="block text-xs font-normal"
+                    >La confundió con {Object.keys(s.taken)
+                      .map((k) => SENA_NAMES[k as keyof typeof SENA_NAMES])
+                      .join(", ")}</span
+                  >
+                {/if}</th
               >
+              <td class="whitespace-nowrap">{s.caught} de {s.asked}</td>
+              <td class="whitespace-nowrap">{before.senas[i].caught} de {s.asked}</td>
             </tr>
           {/each}
         </tbody>

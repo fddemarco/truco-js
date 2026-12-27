@@ -20,6 +20,8 @@ vi.mock("$lib/voice/vosk", () => ({
   PushToTalk: class {
     onPartial = () => {};
     load = vi.fn(async () => {});
+    press = vi.fn(async () => {});
+    release = vi.fn(async () => ({ text: "", latencyMs: 0 }));
     close = vi.fn();
   },
 }));
@@ -79,6 +81,39 @@ describe("TableInputs", () => {
 
     await rerender({ view: view({ to_act: 0 }) });
     await vi.waitFor(() => expect(camera.start).toHaveBeenCalledOnce());
+  });
+
+  it("reads no seña while the player talks to the microphone", async () => {
+    updateProfile({ camera: true, voice: true });
+    const onSena = vi.fn();
+    render(TableInputs, {
+      view: view({ mode: "interactive", to_act: 0, actions: [action("truco")] }),
+      busy: false,
+      timed: true,
+      onAct: vi.fn(),
+      onSena,
+      onMaking: vi.fn(),
+    });
+    await fireEvent.click(screen.getByTestId("camera-toggle"));
+    await vi.waitFor(() => expect(camera.start).toHaveBeenCalledOnce());
+    const read = camera.start.mock.calls[0][1];
+    let at = 0;
+    const show = (bs: Record<string, number>, ms: number) => {
+      for (const end = at + ms; at < end; at += 66)
+        read({ frame: { t: at, bs }, view: { w: 1, h: 1 }, inferMs: 1, at });
+    };
+    show({}, 3000);
+    const mic = screen.getByTestId("voice-button") as HTMLButtonElement;
+    await vi.waitFor(() => expect(mic.disabled).toBe(false));
+    await fireEvent.pointerDown(mic);
+    show({ jawOpen: 0.6 }, 1000);
+    await fireEvent.pointerUp(mic);
+    show({}, 1000);
+    expect(onSena).not.toHaveBeenCalled();
+    show({ jawOpen: 0.6 }, 1000);
+    show({}, 1000);
+    expect(onSena).toHaveBeenCalledOnce();
+    expect(onSena.mock.calls[0][0]).toBe("sena_07");
   });
 
   it("has no camera in pica-pica, which has no señas", () => {

@@ -9,7 +9,7 @@ They run in your browser and only the recognised move is sent, like a tap: no au
 Both need a permission that browsers give only on `localhost` or HTTPS.
 
 - **Voice:** a hold-to-talk button that listens only for the cantos legal right now. Irse al mazo and no quiero ask for a tap to confirm.
-- **Camera:** a button at the table that starts off in every game. Once on, it reads señas during your turn or the whole game, as the setting says.
+- **Camera:** a button at the table that starts off in every game. Once on, it reads whenever a seña can be made: the whole game in interactive mode, your turn in strict mode. It reads nothing while you hold the microphone button.
 
 ### Voice cantos
 
@@ -23,8 +23,10 @@ Both need a permission that browsers give only on `localhost` or HTTPS.
 
 - **Engine:** MediaPipe Face Landmarker (`@mediapipe/tasks-vision`). Its model (about 3.7 MB) comes from Google's storage. It reads 15 frames a second at most, in a worker where the browser can.
 - **What it reads:** the face's blendshapes and landmarks, and two small crops (mouth and nose) that never leave the page.
-- **Detectors** (`detectors.ts`): the table uses `geometry`, which measures the face against your own neutral one over the last few seconds, because no blendshape tells the wrinkled nose or the bitten lip. `blendshapes` is the first try.
+- **Detectors** (`detectors.ts`): the table uses `resting`, which measures every seña from your own resting face, kept from turn to turn, and lets a seña outlive a reading or two that miss it. `geometry`, the one before, did it only for the wrinkled nose and the bitten lip, which no blendshape tells. `blendshapes` is the first try.
 - **Easier gestures:** Un tres and Buen envido can each be asked with an easier face. The table still shows the official seña.
+- **Guided test:** **Medir la cámara** in `/dev`, under the flag. In a bit over a minute it asks for each seña three times and then for talking, and says how many the table's detector and the one before read right, mixed up and made up.
+  It keeps only numbers, and only until it is closed, unless you save them to a file. Opened there again, a file measures a later version on the same faces ([why](adr/2026-12-27-face-measurements-stay-on-the-device.md)).
 
 ## Offline tools
 
