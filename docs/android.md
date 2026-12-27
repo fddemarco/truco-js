@@ -12,6 +12,8 @@ The website is the developer build. Open `/dev`:
 4. **Publicar** gives you the new `published.json`: copy it, open it on GitHub from there, paste it over all of the file, and commit it to a new branch with a pull request. Its checks run on that combination, and the Android workflow builds its APK.
 5. Merge it and release a version (`docs/deployment.md`, section 6): the site has it. For the app's players, make the Android release after that.
 
+**Ver y escuchar**, in `/dev`, opens a popup with the app's animations (the MVP's scenes and the words over the table), pictures and sounds, to see and hear them without playing. Tick there the voices that each avatar can say as the MVP: it is a change like the others, published in the same way.
+
 `/dev` also adds fósforos, empties the purse, and says how the next pretend purchase goes (bought, pending, cancelled or failed).
 
 ## Install it on a phone
@@ -50,6 +52,7 @@ Done once, by the owner of the account:
    ```
 
    In GitHub, Settings > Secrets and variables > Actions: `ANDROID_KEYSTORE_BASE64` (what the second command printed), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`upload`) and `ANDROID_KEY_PASSWORD`.
+
 4. **The products.** Monetize > Products > One-time products: one for each `product` in `frontend/src/lib/shop/items/`, with the same id, active. Today it is `pet_carpincho` (US$1.99 suggested). The price that players see is the one set there.
 5. **License testers.** Settings > License testing: the accounts listed there buy without being charged, in a version installed from Google Play's internal test.
 6. The store's page: privacy policy (at a public address: the site asks for a login), content rating, audience (13 or older keeps it out of the Families rules) and data safety (the app sends nothing to us; Google handles the purchases, and the achievements of whoever signs in to Google Play Games).

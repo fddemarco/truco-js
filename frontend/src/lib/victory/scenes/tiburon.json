@@ -2,19 +2,23 @@
   "words": [
     {
       "id": "delicious",
-      "says": "Delicious."
+      "says": "Delicious.",
+      "recorded": true
     },
     {
       "id": "still-hungry",
-      "says": "Still hungry."
+      "says": "Still hungry.",
+      "recorded": true
     },
     {
       "id": "fresh-meat",
-      "says": "Fresh meat."
+      "says": "Fresh meat.",
+      "recorded": true
     },
     {
       "id": "tasty",
-      "says": "Tasty."
+      "says": "Tasty.",
+      "recorded": true
     }
   ]
 }

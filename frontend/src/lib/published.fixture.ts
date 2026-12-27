@@ -20,4 +20,5 @@ export default {
   } satisfies Record<FlagName, Record<Audience, boolean>>,
   games: { escoba: "soon", truco: "ready" },
   times: {},
+  voices: {},
 } satisfies Published;

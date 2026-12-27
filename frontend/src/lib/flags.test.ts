@@ -10,6 +10,7 @@ const all = (on: boolean): Published => ({
   features: Object.fromEntries(FLAG_NAMES.map((name) => [name, { site: on, app: on }])),
   games: { truco: "ready" },
   times: {},
+  voices: { roca: [on ? "finished" : "patience"] },
 });
 const everything: Draft = { ...all(true), games: { escoba: "ready" }, times: {} };
 const look = (as: Audience, draft: Draft = emptyDraft()) => ({ as, draft });
@@ -23,19 +24,26 @@ describe("the flags of a build", () => {
     expect(resolve(user, all(false), look("site", everything))).toEqual({
       flags: inFlags(() => false),
       games: { truco: "ready" },
+      voices: { roca: ["patience"] },
     });
   });
 
   it("are the site's in the site, with the draft over them", () => {
-    const draft: Draft = { features: { shop: { site: true, app: false } }, games: {}, times: {} };
+    const draft: Draft = {
+      features: { shop: { site: true, app: false } },
+      games: {},
+      times: {},
+      voices: {},
+    };
     const { flags } = resolve(site, all(false), look("site", draft));
     expect(flags).toEqual({ ...inFlags(() => false), shop: true });
   });
 
   it("are the app's in a site that is looked at as the app, without what the app can't have", () => {
-    const { flags, games } = resolve(site, all(false), look("app", everything));
+    const { flags, games, voices } = resolve(site, all(false), look("app", everything));
     expect(flags).toEqual(inFlags((flag) => !flag.notInApp));
     expect(games).toEqual({ escoba: "ready", truco: "ready" });
+    expect(voices).toEqual({ roca: ["finished"] });
   });
 
   it("are off for everyone once deprecated", () => {

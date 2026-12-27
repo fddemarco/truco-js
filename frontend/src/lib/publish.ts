@@ -20,7 +20,8 @@ export async function publishedInMain(): Promise<Published> {
     { cache: "no-store", headers: { accept: "application/vnd.github.raw+json" } },
   );
   if (!response.ok) throw new Error(`GitHub respondió ${response.status}`);
-  return response.json();
+  // Without voices, from before there were any.
+  return { voices: {}, ...(await response.json()) };
 }
 
 const OF = {
@@ -29,12 +30,14 @@ const OF = {
   feature: "Feature",
   game: "Game in the app",
   time: "Time on screen",
+  voices: "MVP's voices",
 };
 const line = ({ name, of, time, from, to }: Change) =>
   `- ${OF[of]}: \`${name}${time ? `.${time}` : ""}\` ${from} → **${to}**`;
 /** Everyone loses a deprecated game or feature, so it isn't "in the app". */
 function inOneLine({ name, of, time, to }: Change): string {
   if (time) return `Publish ${name}'s ${time} time: ${to}`;
+  if (of === "voices") return `Publish ${name}'s voices: ${to}`;
   if (of === "feature" || to === "deprecated") return `Publish ${name}: ${to}`;
   return `Publish ${name}: ${to} in the ${of === "site" ? "site" : "app"}`;
 }

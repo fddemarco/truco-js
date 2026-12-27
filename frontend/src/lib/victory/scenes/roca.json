@@ -2,19 +2,23 @@
   "words": [
     {
       "id": "patience",
-      "says": "Patience."
+      "says": "Patience.",
+      "recorded": true
     },
     {
       "id": "these-kids",
-      "says": "These kids..."
+      "says": "These kids...",
+      "recorded": true
     },
     {
       "id": "finished",
-      "says": "Finished?"
+      "says": "Finished?",
+      "recorded": true
     },
     {
       "id": "experience",
-      "says": "Experience."
+      "says": "Experience.",
+      "recorded": true
     }
   ]
 }

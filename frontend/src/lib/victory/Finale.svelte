@@ -1,6 +1,8 @@
 <script lang="ts">
+  import { victoryVoices } from "$lib/flags";
   import type { Finale } from "./mvp";
   import { sceneOf } from "./scenes";
+  import { wordFor } from "./types";
   import Victory from "./Victory.svelte";
 
   // The scene of the MVP at the end of a game (mvp.ts says who): fetched only when there is one.
@@ -14,5 +16,5 @@
 </script>
 
 {#if scene}
-  <Victory {scene} word={scene.words[finale.luck % scene.words.length]} {onDone} />
+  <Victory {scene} word={wordFor(scene, finale.luck, victoryVoices[scene.character])} {onDone} />
 {/if}

@@ -82,7 +82,7 @@ export function resolve(
   build: { developer: boolean; inApp: boolean },
   published: Published,
   chosen: Chosen,
-): { flags: Flags; games: Published["games"] } {
+): { flags: Flags } & Pick<Published, "games" | "voices"> {
   const as = build.developer ? chosen.as : "app";
   const state = build.developer ? withDraft(published, chosen.draft) : published;
   const flags = Object.fromEntries(
@@ -94,7 +94,7 @@ export function resolve(
       return [name, !impossible && state.features[name][as]];
     }),
   ) as Flags;
-  return { flags, games: state.games };
+  return { flags, games: state.games, voices: state.voices };
 }
 
 const KEY = "flags.draft";
@@ -119,6 +119,8 @@ const now = resolve({ developer: DEVELOPER, inApp: IN_APP }, PUBLISHED, chosen);
 export const flags: Readonly<Flags> = now.flags;
 /** The games the app has or announces, as this browser sees it. */
 export const gamesInApp: Readonly<Published["games"]> = now.games;
+/** The voices that the MVP's scenes can have, avatar by avatar. */
+export const victoryVoices: Readonly<Published["voices"]> = now.voices;
 
 /** Whether this browser isn't seeing what was released for it. */
 export const flagsChanged: boolean = chosen.as !== HOME || !isEmpty(chosen.draft);

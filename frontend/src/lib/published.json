@@ -17,5 +17,11 @@
     "escoba": "soon",
     "truco": "ready"
   },
-  "times": {}
+  "times": {},
+  "voices": {
+    "maniaca": ["boom"],
+    "novato": ["no-way"],
+    "roca": ["patience"],
+    "tiburon": ["delicious"]
+  }
 }

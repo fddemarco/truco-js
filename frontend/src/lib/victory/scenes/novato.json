@@ -2,15 +2,18 @@
   "words": [
     {
       "id": "no-way",
-      "says": "No way!"
+      "says": "No way!",
+      "recorded": true
     },
     {
       "id": "mom",
-      "says": "Mom, I won!"
+      "says": "Mom, I won!",
+      "recorded": true
     },
     {
       "id": "wow",
-      "says": "Wow..."
+      "says": "Wow...",
+      "recorded": true
     }
   ]
 }

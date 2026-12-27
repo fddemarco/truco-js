@@ -17,12 +17,16 @@
     word,
     onDone,
     at = null,
+    framed = false,
   }: {
     scene: Scene;
-    word: Word;
+    /** What it says: nothing, without one. */
+    word?: Word;
     onDone: () => void;
     /** Only this second, still and silent: for the preview. */
     at?: number | null;
+    /** In a box of its own instead of the whole window, with nothing to skip it: for /dev. */
+    framed?: boolean;
   } = $props();
 
   let width = $state(innerWidth);
@@ -30,7 +34,10 @@
   let svg = $state<SVGSVGElement>();
   let clock = $state(0);
   const now = $derived(at ?? clock);
-  const view = $derived(viewOf(width, height));
+  let box = $state({ width: 0, height: 0 });
+  const view = $derived(
+    framed && box.width ? viewOf(box.width, box.height) : viewOf(width, height),
+  );
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   // Without motion it is one picture.
   const shown = $derived(still && at === null ? BUILT : now);
@@ -60,7 +67,7 @@
       const loud = effectsVolume();
       if (!loud || typeof Audio === "undefined") return { sound: null, voice: null };
       const of = (name: string) => Object.assign(new Audio(`/audio/victory/${name}.ogg`), { volume: loud, preload: "auto" });
-      return { sound: of(scene.character), voice: of(`${scene.character}-${word.id}`) };
+      return { sound: of(scene.character), voice: word ? of(`${scene.character}-${word.id}`) : null };
     }); // prettier-ignore
     let said = false;
     let back = () => {};
@@ -117,11 +124,13 @@
 <svelte:window
   bind:innerWidth={width}
   bind:innerHeight={height}
-  onkeydowncapture={at === null ? onkeydown : undefined}
+  onkeydowncapture={at === null && !framed ? onkeydown : undefined}
 />
 
 <div
   class="victory"
+  bind:clientWidth={box.width}
+  bind:clientHeight={box.height}
   role="dialog"
   aria-modal="true"
   aria-label={t("victory.label")}
@@ -136,7 +145,7 @@
     viewBox="{-view.wide / 2} {view.top} {view.wide} {900 - view.top}"
     aria-hidden="true"
   ></svg>
-  {#if at === null}
+  {#if at === null && !framed}
     <button type="button" class="skip" aria-label={t("victory.skip")} onclick={onDone}>
       <span><Icon name="next" /></span>
     </button>

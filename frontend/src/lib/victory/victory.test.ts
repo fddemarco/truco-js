@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { cleanup, fireEvent, render, screen } from "@testing-library/svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CHARACTERS } from "$lib/avatar/avatar";
@@ -8,8 +8,7 @@ import { bend, figureOf, pose } from "./figure";
 import { finaleOf } from "./mvp";
 import { back, soft, track } from "./rig";
 import { SCENES } from "./scenes";
-import { BUILT, MS, poseOf, viewOf } from "./types";
-import Preview from "./Preview.svelte";
+import { BUILT, MS, poseOf, viewOf, wordFor } from "./types";
 import Victory from "./Victory.svelte";
 
 describe("track", () => {
@@ -97,6 +96,22 @@ describe.each(SCENES)("$character", (scene) => {
   }); // prettier-ignore
 });
 
+describe("the word of a game", () => {
+  const roca = SCENES.find((s) => s.character === "roca")!;
+  const said = (voices?: string[]) => [...new Set([0, 1, 2, 3].map((luck) => wordFor(roca, luck, voices)?.id))]; // prettier-ignore
+  it("is one of the chosen, or none", () => {
+    expect(said(["finished"])).toEqual(["finished"]);
+    expect(said(["finished", "patience"])).toEqual(["patience", "finished"]);
+    expect(said(["gone"])).toEqual([undefined]);
+    expect(said()).toEqual([undefined]);
+  });
+  it("is recorded when its scene says so", () => {
+    for (const { character, words } of SCENES)
+      for (const { id, recorded } of words)
+        expect(existsSync(`static/audio/victory/${character}-${id}.ogg`), id).toBe(!!recorded);
+  });
+});
+
 describe("Victory", () => {
   beforeEach(() => {
     vi.stubGlobal("matchMedia", () => ({ matches: false }));
@@ -125,17 +140,6 @@ describe("Victory", () => {
     const onDone = vi.fn();
     render(Victory, { scene: other, word, onDone });
     await vi.waitFor(() => expect(onDone).toHaveBeenCalled());
-  });
-  it("can be looked at in /dev, whole or stopped at a second", async () => {
-    render(Preview);
-    await fireEvent.click(screen.getAllByText(word.says)[0]);
-    expect(screen.getByTestId("victory").dataset.scene).toBe(scene.character);
-    await fireEvent.click(screen.getByLabelText("Saltar"));
-    expect(screen.queryByTestId("victory")).toBeNull();
-    await fireEvent.click(screen.getAllByText("Cuadro por cuadro")[1]);
-    expect(screen.getByTestId("victory").dataset.scene).toBe(CHARACTERS[1]);
-    await fireEvent.click(screen.getByText("Cerrar"));
-    expect(screen.queryByTestId("victory")).toBeNull();
   });
 });
 

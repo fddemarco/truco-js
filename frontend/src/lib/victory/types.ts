@@ -17,10 +17,12 @@ export interface View {
 }
 
 /** One of the things that an avatar says out loud, in English in every language and never written
- *  on the screen: `id` names its sound. */
+ *  on the screen: `id` names its sound, which it has once it is `recorded`. Which of them are heard
+ *  in a game is chosen in /dev (`voices` in published.json). */
 export interface Word {
   id: string;
   says: string;
+  recorded?: boolean;
 }
 
 /** One avatar's scene: one pose, with something that moves around. Its expression is drawn. */
@@ -32,6 +34,13 @@ export interface Scene {
   enters?: Entrance;
   /** What is around the avatar at a second. */
   around: (t: number, view: View) => Pose;
+}
+
+/** The word for a game, always the same for its `luck`: none, and the scene plays without a voice,
+ *  while none of the avatar's is chosen (`voices`, by their ids). */
+export function wordFor({ words }: Scene, luck: number, voices: string[] = []): Word | undefined {
+  const heard = words.filter((w) => voices.includes(w.id));
+  return heard[luck % heard.length];
 }
 
 /** How long any scene is (ms), and when its word is said (s). */

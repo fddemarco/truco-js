@@ -12,11 +12,13 @@ import {
   writePublished,
   type Published,
 } from "./published";
+import { SCENES } from "./victory/scenes";
 
 const published: Published = {
   features: { shop: { site: false, app: true }, online: { site: true, app: false } },
   games: { escoba: "soon", truco: "ready" },
   times: { truco: { envido: 700, truco: 900 } },
+  voices: { roca: ["patience"], tiburon: ["tasty"] },
 };
 
 describe("a draft over what is published", () => {
@@ -24,11 +26,13 @@ describe("a draft over what is published", () => {
     features: { shop: { site: true, app: true }, online: { site: true, app: false } },
     games: { chinchon: "soon", truco: "ready" },
     times: { damas: { leg: 400 }, truco: { truco: 1000 } },
+    voices: { roca: ["finished", "patience"] },
   };
   const draft = {
     features: { shop: { site: true } },
     games: { chinchon: "soon", escoba: "off" },
     times: { damas: { leg: 400 }, truco: { envido: null, truco: 1000 } },
+    voices: { roca: ["finished", "patience"], tiburon: [] },
   };
 
   it("holds only what is different, and gives it back", () => {
@@ -54,6 +58,8 @@ describe("a draft over what is published", () => {
       { name: "truco", of: "time", time: "envido", from: "700 ms", to: "its own" },
       { name: "truco", of: "time", time: "truco", from: "900 ms", to: "1000 ms" },
       { name: "damas", of: "time", time: "leg", from: "its own", to: "400 ms" },
+      { name: "roca", of: "voices", from: "patience", to: "finished, patience" },
+      { name: "tiburon", of: "voices", from: "tasty", to: "none" },
     ]);
   });
 
@@ -74,6 +80,7 @@ describe("a draft over what is published", () => {
         features: { shop: { site: "yes" } },
         games: { truco: 1 },
         times: { truco: { envido: "1" } },
+        voices: { roca: "patience", tiburon: [1] },
       }),
     ).toEqual(emptyDraft());
     expect(readDraft(null)).toEqual(emptyDraft());
@@ -90,6 +97,13 @@ describe("published.json", () => {
   it("names only games there are", () => {
     const ids = ENTRIES.map((game) => game.id);
     for (const id of Object.keys(JSON.parse(text).games)) expect(ids).toContain(id);
+  });
+
+  it("has an avatar say only what it has recorded", () => {
+    for (const [id, words] of Object.entries((JSON.parse(text) as Published).voices)) {
+      const recorded = SCENES.find((s) => s.character === id)?.words.filter((w) => w.recorded);
+      expect(recorded?.map((w) => w.id)).toEqual(expect.arrayContaining(words));
+    }
   });
 
   it("sets only times there are, to something one can see", () => {

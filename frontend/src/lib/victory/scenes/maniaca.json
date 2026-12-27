@@ -2,19 +2,23 @@
   "words": [
     {
       "id": "boom",
-      "says": "Boom!"
+      "says": "Boom!",
+      "recorded": true
     },
     {
       "id": "sorry",
-      "says": "Sorry!"
+      "says": "Sorry!",
+      "recorded": true
     },
     {
       "id": "wabam",
-      "says": "WaBAM!"
+      "says": "WaBAM!",
+      "recorded": true
     },
     {
       "id": "again",
-      "says": "Again!"
+      "says": "Again!",
+      "recorded": true
     }
   ]
 }
