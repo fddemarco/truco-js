@@ -293,9 +293,9 @@ the bottom right on a computer and along the bottom on a phone:
   usually holds (the mazo, Quiero, the next truco level), greyed out and disabled, with no
   key badge. Invisible slots looked like a bug.
 - **The rarer moves are behind an arrow** (interactive mode only): showing the cards, tapar, the
-  team's mazo, a pardon, truco levels past the next one (12.3). It opens them over the envido row,
-  with the style and size of the other buttons, and nothing else in the panel moves. They close
-  after a move. Reclamar and Objetar stay out of it: their time passes.
+  team's mazo, a pardon, truco levels past the next one (12.3). It opens them in a layer on top of
+  the cards, with the style and size of the other buttons, so nothing under it moves. A move, a
+  touch outside or Escape closes it. Reclamar and Objetar stay out of it: their time passes.
 - **Moves act at once:** a click, a tap or their key. There is no hold to confirm and no
   confirmation dialog. Only giving the game up (Rendirse) and, for the host, ending it ask
   first: they end it for everyone.

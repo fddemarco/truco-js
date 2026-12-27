@@ -51,22 +51,26 @@ describe("the arrow of the interactive mode", () => {
     const tapar = screen.getByRole("button", { name: "Tapar" });
     const size = /h-1\d/.exec(screen.getByTestId("slot-raise").className)![0];
     expect(tapar.className).toContain(size);
-    // Over the envido row, so what was there doesn't move.
-    const buttons = screen.getAllByRole("button");
-    expect(buttons.indexOf(tapar)).toBeLessThan(
-      buttons.indexOf(screen.getByTestId("slot-envido-0")),
-    );
+    // A layer of its own over the cards: it takes no room in the panel.
+    expect(screen.getByTestId("more-moves").className).toContain("absolute");
+    expect(screen.getByTestId("more-moves").contains(tapar)).toBe(true);
     await fireEvent.click(more);
     expect(screen.queryByRole("button", { name: "Tapar" })).toBeNull();
   });
 
-  it("closes after a move, and when nothing is left in it", async () => {
+  it("closes after a move, a touch outside, Escape, and when nothing is left in it", async () => {
     const onAct = vi.fn();
     const { rerender } = render(ActionPanel, { actions: usual, onAct, expands: true });
     const more = screen.getByTestId<HTMLButtonElement>("more");
     await fireEvent.click(more);
     await fireEvent.click(screen.getByRole("button", { name: "Tapar" }));
     expect(onAct).toHaveBeenCalledExactlyOnceWith(a("tapar"));
+    expect(more.getAttribute("aria-expanded")).toBe("false");
+    await fireEvent.click(more);
+    await fireEvent.click(screen.getByTestId("more-backdrop"));
+    expect(more.getAttribute("aria-expanded")).toBe("false");
+    await fireEvent.click(more);
+    await fireEvent.keyDown(window, { key: "Escape" });
     expect(more.getAttribute("aria-expanded")).toBe("false");
     await fireEvent.click(more);
     await rerender({ actions: [] });

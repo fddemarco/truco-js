@@ -15,7 +15,7 @@
    * (Falta envido is the all-in); the main row is fold / call / raise (No quiero or the mazo,
    * Quiero or your tanto, the next truco). The rarer moves get a row of their own below, kept
    * even when empty; in the interactive mode (`expands`), which has many, an arrow there shows
-   * and hides them over the envido row, in the same style, so no other button moves. A move is made at once (a click, a tap or its key).
+   * and hides them in a layer over the cards, in the same style, so nothing else moves. A move is made at once (a click, a tap or its key).
    *
    * Colours tell the families apart without favouring any of them: every slot has the same
    * weight (one saturation, one brightness, white text), so no move looks like the right one.
@@ -176,18 +176,39 @@
   {/if}
 {/snippet}
 
+<svelte:window
+  onkeydown={(e) => {
+    if (e.key === "Escape") expanded = false;
+  }}
+/>
+
 <div
-  class="panel grid grid-cols-3 gap-2 {compact ? 'w-full max-w-sm' : 'w-80'}"
+  class="panel relative grid grid-cols-3 gap-2 {expanded ? 'z-40' : ''} {compact
+    ? 'w-full max-w-sm'
+    : 'w-80'}"
   role="group"
   aria-label={t("game.cantos")}
   data-testid="actions"
 >
   {#if expands && expanded}
-    {#each slots.extras as a (a.kind)}
-      {@render slot(a, a.kind, `extra-${a.kind}`, true)}
-    {/each}
-    <!-- The envido row starts on a line of its own. -->
-    <div class="col-span-3 -mt-2"></div>
+    <!-- A layer over the cards: nothing under it moves, and a touch outside only closes it (it
+         doesn't play the card it lands on). -->
+    <button
+      type="button"
+      class="fixed inset-0 cursor-default"
+      tabindex="-1"
+      aria-label={t("help.close")}
+      data-testid="more-backdrop"
+      onclick={() => (expanded = false)}
+    ></button>
+    <div
+      class="absolute -inset-x-1.5 bottom-full mb-1.5 grid grid-cols-3 gap-2 rounded-2xl bg-slate-900/90 p-1.5 shadow-xl ring-1 ring-white/20"
+      data-testid="more-moves"
+    >
+      {#each slots.extras as a (a.kind)}
+        {@render slot(a, a.kind, `extra-${a.kind}`, true)}
+      {/each}
+    </div>
   {/if}
   {#each slots.envido as a, i (i)}
     {@render slot(a, (slots.flor ? FLOR_ROW : ENVIDO_ROW)[i], `slot-envido-${i}`)}
@@ -198,7 +219,7 @@
 
   <!-- The rarer moves, and the other numbers to declare (a farol): the row stays when empty. -->
   <div
-    class="col-span-3 flex min-h-8 flex-wrap items-center justify-center gap-x-3 gap-y-2"
+    class="relative col-span-3 flex min-h-8 flex-wrap items-center justify-center gap-x-3 gap-y-2"
     role="group"
     aria-label={t("game.other")}
     data-testid="slot-extras"

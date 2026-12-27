@@ -31,7 +31,7 @@ paths:
   their table is `fixed`: always seated from the first of them, no pan and no face growing across, while the seat they look at still follows the acting one for the señas), MoveButton (a move's button: acts at once;
   with nothing to do it stays in place, greyed out and disabled), ActionPanel (the moves like a poker client's action panel, slots that never move: the envido row (Envido, Real, Falta: the bet sizes), then fold / call / raise (No quiero, Son buenas or the mazo;
   Quiero, Aceptar perdón or your tanto; the next truco level), then a row for the rarer moves and other numbers, kept when empty;
-  in interactive mode (`expands`) an arrow in that row shows and hides the rarer moves over the envido row, in the same style, and Reclamar and Objetar sit beside it while they can be made;
+  in interactive mode (`expands`) an arrow in that row shows and hides the rarer moves in a layer over the cards, in the same style, and Reclamar and Objetar sit beside it while they can be made;
   a slot with nothing legal shows its usual move greyed out (the mazo, Quiero, the next truco level from `trucoLevel`);
   one colour per family everywhere, all of the same weight so no move looks favoured: Quiero violet, No quiero teal (no green go / red stop), the truco ladder amber, the envido sky, the mazo slate as an icon;
   never the teams' indigo and rose), SenaBar (the señas as an ability bar, 2 × 4 slots in key order (1–4, 5–8) with your face making each and its key: hold 0.2 s to start, let go to send;
