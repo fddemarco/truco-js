@@ -1,7 +1,7 @@
 <script lang="ts">
   import { t } from "$lib/i18n.svelte";
   import type { WayStats } from "./records";
-  import { timeText } from "./text";
+  import { timeText } from "$lib/timeText";
 
   // The end of a solitario: what it took, this device's records, and another one.
   let {

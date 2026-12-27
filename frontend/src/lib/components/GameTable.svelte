@@ -276,7 +276,7 @@
   // Señas are only seen face to face: the player across in focus (14.4). Spectators see none (the server sends them no card information).
   // The viewer's own face shows the seña while its key is held, not the server's copy, which
   // only arrives on release and would replay it.
-  // Each seña seen stays up at least the player's seña time (Ajustes > Velocidad).
+  // Each seña seen stays up at least the player's seña time (Ajustes > Juego).
   const display = new SenaDisplay();
   const senas = $derived(display.at(view.senas, now + offset, profile.timing.senaMs));
   function senaOf(seat: number) {
@@ -471,6 +471,7 @@
   let panel = $state<"howto" | SettingsTab | null>(null);
 
   const exit = tableExit();
+  const leaveTo = $derived(exit?.back?.href ?? "/truco");
   /** The game menu, in both layouts (the phone's has a few more rows; icons show on desktop). */
   const menuItems = $derived(
     [
@@ -595,7 +596,7 @@
   function senaMaking(s: { sena: Sena; spot: BodySpot } | null) {
     making = s ? { code: "pointer", ...s } : null;
   }
-  // The seña the camera sees held (Ajustes > Voz y cámara), unless a key or a finger is making one.
+  // The seña the camera sees held (Ajustes > Controles), unless a key or a finger is making one.
   function cameraMaking(s: { sena: Sena; spot: BodySpot } | null) {
     if (s) making = { code: "camera", ...s };
     else if (making?.code === "camera") making = null;
@@ -1094,7 +1095,7 @@
               >
             {/each}
             <a
-              href="/truco"
+              href={leaveTo}
               class="px-4 py-3 text-left text-base font-semibold text-rose-200 active:bg-white/15"
               role="menuitem">{t("game.leave")}</a
             >
@@ -1389,7 +1390,7 @@
                 {/each}
                 <!-- the game goes on without this device; the link brings it back -->
                 <a
-                  href="/truco"
+                  href={leaveTo}
                   class="flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm font-semibold text-rose-200 hover:bg-white/15"
                 >
                   {t("game.leave")}

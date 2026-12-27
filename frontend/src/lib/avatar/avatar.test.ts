@@ -7,8 +7,10 @@ import {
   avatarVariants,
   CHARACTERS,
   characterFor,
+  isCharacter,
   variantFor,
 } from "./avatar";
+import { STORY_CHARACTERS } from "./storyCast";
 
 describe("avatarSrc", () => {
   it("shows the base image without a seña", () => {
@@ -41,6 +43,14 @@ describe("avatarVariants", () => {
   });
 });
 
+describe("the story's own avatars", () => {
+  it("have no señas, and can't be chosen", () => {
+    expect(avatarSrc("chispita", "sena_12")).toBe(avatarSrc("chispita"));
+    expect(avatarVariants("chispita")).toEqual([avatarSrc("chispita")]);
+    expect(isCharacter("chispita")).toBe(false);
+  });
+});
+
 describe("characterFor", () => {
   it("gives each of six seats its own character and wraps around", () => {
     const six = [0, 1, 2, 3, 4, 5].map(characterFor);
@@ -53,7 +63,7 @@ describe("static art", () => {
   // Tests run from frontend/.
   const file = (url: string) => join(process.cwd(), "static", url);
 
-  it.each(CHARACTERS)("has every image of %s", (c) => {
+  it.each([...CHARACTERS, ...STORY_CHARACTERS])("has every image of %s", (c) => {
     for (const src of [...avatarVariants(c), avatarPortrait(c)]) {
       expect(existsSync(file(src)), src).toBe(true);
     }

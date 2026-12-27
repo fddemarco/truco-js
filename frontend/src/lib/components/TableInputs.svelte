@@ -14,7 +14,7 @@
   import type { PushToTalk } from "$lib/voice/vosk";
 
   /**
-   * The opt-in inputs at the table (Ajustes > Voz y cámara): a hold-to-talk button for cantos
+   * The opt-in inputs at the table (Ajustes > Controles): a hold-to-talk button for cantos
    * and a camera button for señas. Both run in this browser only: the microphone and the
    * camera are read here, and only the recognised move is sent, like a tap. The camera starts
    * off in every game; once switched on it reads whenever a seña can be made (`cameraWanted`)

@@ -29,7 +29,8 @@
   import rulesEn from "./rules/en.md?raw";
   import rulesEs from "./rules/es.md?raw";
   import { FINISH_MS, SolitarioSession } from "./session.svelte";
-  import { cardText, hintText, suitText, timeText } from "./text";
+  import { timeText } from "$lib/timeText";
+  import { cardText, hintText, suitText } from "./text";
   import WonPanel from "./WonPanel.svelte";
 
   // The solitario's table. Every card is one element, always on the felt, moved to its place

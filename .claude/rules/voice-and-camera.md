@@ -3,20 +3,17 @@ paths:
   - "frontend/src/lib/voice/**"
   - "frontend/src/lib/senas/**"
   - "frontend/src/lib/inputs.ts"
+  - "frontend/src/lib/components/{TableInputs,VoiceCameraSettings}.svelte"
 ---
 
 # Voice cantos and camera señas
 
-## Frontend
+What they do, their models and what they read: `docs/experiments.md`.
 
-- `frontend/src/lib/voice/`: voice cantos: cantos.ts (pure: spellings per move, NUMBER_WORDS for the tanto, grammarFor (legal phrases + "[unk]"), matchCanto (closest legal move by phonetic similarity, null below MIN_SCORE or on a tie), CONFIRM_KINDS), vosk.ts (PushToTalk: model load, mic at 16 kHz where the browser allows (the model's rate) in ~64 ms chunks, one recognizer per press)
-  The library is loaded from its own file (`?url`), so the service worker leaves it out of the offline copy until it is used, like the camera's (`onDemand` in `lib/precache.ts`)
-- `frontend/src/lib/senas/`: camera señas: face.ts (Blendshapes, mirror, SenaTracker: held HOLD_MS to count, reports the duration), features.ts (FaceFrame: blendshapes, 478 landmarks, mouth crop 32x16 RGB and nose crop 24x24 grey;
-  `g.*` landmark measures in a face frame (eye line, inter-ocular unit), `p.*` crop measures: teeth, lower-lip red, nose creases), gestures.ts (GESTURES: the official señas + ALTERNATIVES (ceno, cachetes, labios_apretados, ojos_cerrados), Binding seña -> gesture), detectors.ts (blendshapes v0, geometry v1 (spreads from a rolling neutral face);
-  Pipeline: features, rolling baseline, smoothing, strongest, tracker), synthetic.ts (synthetic frames for tests), frames.ts (FramePacer: at most DEFAULT_FPS = 15 frames a second;
-  Cropper: both crops in one canvas, one read back; readFrame: the model on one image), face.worker.ts (the model in a module worker: MediaPipe's ES module loader, `worker.format: "es"` in vite.config.ts), landmarker.ts (FaceCamera: MediaPipe WASM bundled, model from Google's storage, GPU then CPU, in the worker where the browser can and on the page otherwise, frames on requestVideoFrameCallback, `maxFps`, `runsIn`;
-  import it lazily)
-- `frontend/src/lib/inputs.ts`: voice and camera at the table, pure: voiceLegal (cantos legal now), actionForHeard, cameraWanted (switched on at this table, señas in the game, the player's turn or the whole game), senaMove (strict: the turn's seña move;
-  interactive: a timed seña). TableInputs.svelte runs them: hold-to-talk mic (Vosk model fetched once voice is on, mic only while held, mazo/no quiero confirmed), camera button that starts off in every game (preview while reading, off 2 s after the turn ends);
-  only the move is sent, never audio, images or transcripts
-- They are tried in a game (`flags.voiceAndCamera`, and then opt-in in the settings): their own pages, `/lab`, are gone.
+- Truco only, behind `flags.voiceAndCamera`, and then opt-in in Ajustes > Controles. They are tried in a game: there are no pages for them.
+- **Nothing leaves the browser but the recognised move,** sent like a tap: never audio, images or transcripts.
+- `inputs.ts` decides, without a DOM: which cantos are legal now, what was heard, when the camera is wanted. `TableInputs.svelte` runs it.
+- The camera starts off in every game, even once opted in.
+- The libraries are heavy: import them only when they are used. The service worker leaves them out of the offline copy until then (`onDemand` in `lib/precache.ts`).
+- The face model runs in a module worker (`face.worker.ts`) where the browser can, so the page only grabs frames, 15 a second at most.
+- `senas/waiting.ts` and `timing.ts` are about the señas seen at the table, not about the camera: `docs/table-design.md`, Señas.

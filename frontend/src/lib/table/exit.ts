@@ -15,6 +15,14 @@ export interface TableExit {
   /** Once the game is over, back to its room (null: it had none, or this device wasn't in it);
    * `open`: someone is there already. */
   again: { go(): void; open: boolean } | null;
+  /** The game is a part of something else (truco's story): where its table goes back to,
+   * instead of to another game like it. */
+  back: TableBack | null;
+}
+
+export interface TableBack {
+  href: string;
+  label: string;
 }
 
 const KEY = Symbol("table-exit");

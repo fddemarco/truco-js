@@ -43,6 +43,8 @@
   import { setCounts } from "$lib/achievements/book.svelte";
   import { addFosforos, emptyPurse, purse } from "$lib/shop/purse.svelte";
   import { restore } from "$lib/shop/till.svelte";
+  import { setStory, story } from "$lib/story/story.svelte";
+  import { TIER_IDS } from "$lib/story/tiers";
   import { forgetTimes } from "$lib/times.svelte";
 
   // The developer build's switches ($lib/flags). Only for whoever makes the app, so its words
@@ -193,6 +195,14 @@
   async function purchases(change: () => void) {
     change();
     await restore();
+  }
+
+  const LEAGUES = ["Barrial", "Provincial", "Nacional", "Mundial"];
+  /** The story with the leagues before one won, to try it. */
+  let storyAt = $state<string | null>(null);
+  function startStoryAt(tier: number) {
+    setStory({ hero: story().hero ?? "novato", won: TIER_IDS.slice(0, tier) });
+    storyAt = LEAGUES[tier];
   }
 
   const winAll = () =>
@@ -449,6 +459,26 @@
         <button type="button" class="btn" onclick={winAll}>Ganar todos</button>
         <button type="button" class="btn" onclick={() => setCounts({})}>Empezar de cero</button>
       </div>
+    </section>
+  {/if}
+
+  {#if flags.story}
+    <section class="card space-y-4">
+      <h2 class="text-lg font-black">Historia</h2>
+      <p>Borra la historia de este navegador y la deja al empezar una liga.</p>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="btn" onclick={() => setStory({})}>De cero</button>
+        {#each LEAGUES as league, i (league)}
+          <button type="button" class="btn" onclick={() => startStoryAt(i)}>{league}</button>
+        {/each}
+        <button
+          type="button"
+          class="btn"
+          onclick={() => setStory({ hero: story().hero ?? "novato", won: [...TIER_IDS] })}
+          >Todas ganadas</button
+        >
+      </div>
+      {#if storyAt}<p role="status" class="text-sm">Lista para la liga {storyAt}.</p>{/if}
     </section>
   {/if}
 </div>

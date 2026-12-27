@@ -114,6 +114,13 @@ export function buy(item: Item): boolean {
   return true;
 }
 
+/** Pay with fósforos for something that isn't kept. False when there aren't enough. */
+export function spend(fosforos: number): boolean {
+  if (purse.fosforos < fosforos) return false;
+  save({ fosforos: purse.fosforos - fosforos });
+  return true;
+}
+
 /** What a finished game pays; once. */
 export function earn(game: string, id: string, fosforos: number, wonOn?: string): void {
   if (earnedIn(id) !== null) return;

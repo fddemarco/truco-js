@@ -7,18 +7,19 @@ paths:
 
 # Truco's learning path
 
-## Frontend
+Four tiers (basic, intermediate, advanced, champion) of levels, each level a card on the felt, none locked. The pages are under `/truco/learn`.
 
-- `frontend/src/lib/tutorial/`: the learning path: levels.ts (the types and LEVELS in the path's order, each with a tier and the `card` that draws it on the path: steps of info, ronda, mano, tanto, envido and choice, lesson text as { es, en } like the reglamento pages, a practice format + mode each), basic.ts, intermediate.ts, advanced.ts (the advanced tier: probability and Bayes on the envido, expected value and partido equity, bluffing equilibrium;
-  every number it asks for is recomputed in advanced.test.ts), champion.ts (the champion's tier: which card it plays, when it sings, accepts or leaves, and how it reads the rival;
-  champion.test.ts plays the champion itself in the position of every question, so a promotion that changes a move fails there: run `pnpm lab habits`, then rewrite the lesson), habits.ts + habits.json (what the lab measured of the champion, written by `pnpm lab habits`: the lessons and their charts read their numbers from it), markdown.ts (lesson text: inline markdown with LaTeX math in `$…$` / `$$…$$`, typeset by KaTeX), truco.ts (the rules the lessons teach as pure functions citing the reglamento: rondaWinner, manoWinner (pardas), tanto, envidoPoints, trucoPoints, break-even and bluff odds, exact deck statistics, card removal (tantoDistributionGiven, pWinEnvido with the mano's ties), Bayes on a canto (posteriorAfterCanto), equilibrium bluff share and minimum acceptance, break-even in partido equity, the charts' curves: singValue and singBreakEven, which join accepting and bluffing, partidoChance and scoreBreakEven), thumbs.ts (the quick counts), lesson.ts (each step's options and expected answer, computed by truco.ts wherever a rule decides it), progress.svelte.ts (finished levels + best score in localStorage), practice.ts (a game against `prolijo` bots for a level;
-  startAssisted: assisted mode's game, and the practice of a level with a `rival`), assisted.svelte.ts (Assistant: on this seat's turn asks a SeatStateSource for the seat's state in sim codes and the advisor for a move, plus a whisper line for it;
-  httpSeatState is `GET /api/games/{id}/sim`, an engine in the browser would pass its own source), whispers.ts (casual play's assisted style: the champion's move told as an aside, "Pss... ancho de espadas y un tres, redoblaría la apuesta";
-  a pool of lines per situation (card by its place in the hand, envido by tanto, truco strong or bluff, raises, answers to envido or truco, mazo) with the hand's cards and tanto filled in;
-  Whisperer never repeats a pool's recent lines)
-- `frontend/src/lib/components/tutorial/charts/`: the lessons' charts, shown by TutorialStat (a step's `stat`) and the Cheatsheet, each formula over its chart. There are no tables: numbers to compare are rows of bars (Bars.svelte). TantoChart draws the chance of at least each tanto, TantoRivals that of someone having yours or more, ManoPie that of winning the envido as mano and as pie (the same curve one point apart); Plot.svelte (axes, regions, thresholds, the reader's marker, moved by a tap, a drag or the sliders) draws AcceptChart (the side that answers), SingChart (the side that sings), BluffChart, SingMap (accepting and bluffing on one map), EnvidoChart (Bayes against the break-even), ScoreChart (partidos against points) and EquilibriumMap;
-  HabitsChart and RivalsChart draw habits.json. Every chart numbers its critical points and explains each under it in a line (CriticalPoints.svelte): a new chart needs them too.
-  A critical point is where the reader's answer changes, so a chart that decides one thing has one; a place that is only interesting (where a line crosses zero) reads as a second decision and stays out
+- `levels.ts` has `LEVELS` in the path's order, and each tier its file. A step's text is `{ es, en }`, with LaTeX between `$`.
+- **The numbers are worked out, never typed.** `truco.ts` has the rules and the odds as pure functions, and `lesson.ts` gets each step's answer from them.
+- **The champion's tier follows the champion.** `champion.test.ts` plays it in the position of every question, so a promotion that changes a move fails there: run `pnpm lab habits` (it writes `habits.json`, which the lessons and their charts read), then rewrite the lesson.
+- **Assisted mode** (`assisted.svelte.ts`) asks the champion for a move on each of your turns, from `GET /api/games/{id}/sim`. At `/truco/learn/asistido` it shows it (`ChampionHint`); in casual play it whispers it (`ChampionWhisper`, `whispers.ts`), off by default.
+- The machete (`/truco/learn/machete`) is the quick counts (`thumbs.ts`) and each formula over its chart.
+
+## Charts (`components/tutorial/charts/`)
+
+- A step shows one by its name in `stat` (`TutorialStat`). `Plot.svelte` draws curves and `Bars.svelte` rows to compare. There are no tables.
+- Every chart numbers its critical points and explains each in a line under it (`CriticalPoints.svelte`): a new chart needs them too.
+- A critical point is where the reader's answer changes, so a chart that decides one thing has one. A place that is only interesting reads as a second decision: leave it out.
 
 ## Writing a lesson
 

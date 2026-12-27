@@ -1,7 +1,7 @@
 """Modo Fiesta (docs/party-mode.md): the run (draft, reveals, grants) and each modifier.
 
-Party games are strict mode only for now (party-mode §7), so every test here is strict. Rules
-cited are the reglamento's: 7 (rondas and pardas), 11 (envido, B.3 falta envido), 12 (truco),
+The tests are strict but for the last ones, which play the interactive mode. The rules cited
+are the reglamento's: 7 (rondas and pardas), 11 (envido, B.3 falta envido), 12 (truco),
 14.4 (señas), 1.4 (malas/buenas).
 """
 

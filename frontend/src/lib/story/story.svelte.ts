@@ -1,0 +1,307 @@
+/**
+ * How far the player is in the story mode, kept on this device
+ * (docs/adr/2026-12-27-story-progress-stays-on-the-device.md). Storage can be missing or blocked:
+ * the story then lives for the session.
+ */
+import type { StoryCharacter } from "$lib/avatar/storyCast";
+import { flags } from "$lib/flags";
+import { log } from "$lib/log";
+import { spend } from "$lib/shop/purse.svelte";
+import {
+  due,
+  newLeague,
+  nextFor,
+  parseLeague,
+  PLAYER,
+  withPartido,
+  type League,
+  type Next,
+} from "./league";
+import { meet, TIER_IDS, TIERS, toWin, type Tier, type TierId } from "./tiers";
+
+/** Who the player is in the story. The other one, Roca's other pupil, is a rival. */
+export const HEROES = ["novato", "novata"] as const;
+export type Hero = (typeof HEROES)[number];
+
+export type Kind = "match" | "playoff" | "series";
+
+/** The partido on the table: its game's id, and what it is worth. */
+export interface StoryTable {
+  id: string;
+  tier: TierId;
+  kind: Kind;
+  rival: number;
+}
+
+export interface Story {
+  hero: Hero | null;
+  /** The leagues won, which open the next one and the series against their champion. */
+  won: TierId[];
+  /** The champions beaten in their series. */
+  beaten: TierId[];
+  leagues: Partial<Record<TierId, League>>;
+  /** Each series being played, or as it ended: the player's partidos first. */
+  series: Partial<Record<TierId, [number, number]>>;
+  table: StoryTable | null;
+  /** What each league waits for before its next partido: a trip, or its start. */
+  waits: Partial<Record<TierId, Wait>>;
+}
+
+export interface Wait {
+  /** When it began, by this device's clock (epoch ms). */
+  from: number;
+  minutes: number;
+}
+
+const KEY = "story";
+const fresh = (): Story => ({
+  hero: null,
+  won: [],
+  beaten: [],
+  leagues: {},
+  series: {},
+  table: null,
+  waits: {},
+});
+
+const isTier = (value: unknown): value is TierId => TIER_IDS.some((id) => id === value);
+const isCount = (value: unknown, most: number) =>
+  Number.isInteger(value) && Number(value) >= 0 && Number(value) <= most;
+
+function parseTable(raw: unknown): StoryTable | null {
+  if (!raw || typeof raw !== "object") return null;
+  const { id, tier, kind, rival } = raw as Record<string, unknown>;
+  if (typeof id !== "string" || !isTier(tier) || !isCount(rival, TIERS[tier].rivals.length))
+    return null;
+  if (kind !== "match" && kind !== "playoff" && kind !== "series") return null;
+  return rival === PLAYER ? null : { id, tier, kind, rival: Number(rival) };
+}
+
+/** A stored story: what can't be read is left out, and the rest is kept. */
+export function parseStory(raw: string | null): Story {
+  let data: Record<string, unknown> | null = null;
+  try {
+    data = JSON.parse(raw ?? "null");
+  } catch {
+    // not ours
+  }
+  if (!data || typeof data !== "object") return fresh();
+  const tiers = (value: unknown) =>
+    Array.isArray(value) ? TIER_IDS.filter((id) => value.includes(id)) : [];
+  const story: Story = {
+    ...fresh(),
+    hero: HEROES.find((hero) => hero === data.hero) ?? null,
+    won: tiers(data.won),
+    beaten: tiers(data.beaten),
+    table: parseTable(data.table),
+  };
+  const leagues = Object(data.leagues) as Record<string, unknown>;
+  const series = Object(data.series) as Record<string, unknown>;
+  const waits = Object(data.waits) as Record<string, Partial<Wait> | null>;
+  for (const id of TIER_IDS) {
+    const { from, minutes } = waits[id] ?? {};
+    if (Number.isSafeInteger(from) && isCount(minutes, 24 * 60))
+      story.waits[id] = { from: from!, minutes: minutes! };
+    const league = parseLeague(TIERS[id], leagues[id]);
+    if (league) story.leagues[id] = league;
+    const partidos = series[id];
+    const need = toWin(TIERS[id].series.bestOf);
+    if (
+      Array.isArray(partidos) &&
+      partidos.length === 2 &&
+      partidos.every((n) => isCount(n, need)) &&
+      partidos[0] + partidos[1] < 2 * need
+    )
+      story.series[id] = [partidos[0], partidos[1]];
+  }
+  return story;
+}
+
+function stored(): string | null {
+  try {
+    return localStorage.getItem(KEY);
+  } catch {
+    return null;
+  }
+}
+
+let kept = $state.raw<Story>(parseStory(stored()));
+
+/** The story as it is now. */
+export const story = (): Story => kept;
+
+function change(changes: Partial<Story>): void {
+  kept = { ...kept, ...changes };
+  try {
+    localStorage.setItem(KEY, JSON.stringify(kept));
+  } catch {
+    // not kept; fine for this session
+  }
+}
+
+/** A league with the rivals this player meets. */
+export const tierOf = (tier: TierId): Tier => meet(TIERS[tier], kept.hero);
+
+/** What the player wears: each league won changes one thing. */
+export function look(): StoryCharacter {
+  const last = TIER_IDS.findLast((id) => kept.won.includes(id));
+  return `${kept.hero ?? "novato"}_${last ?? "inicio"}`;
+}
+
+const having = (tiers: readonly TierId[], tier: TierId) =>
+  TIER_IDS.filter((id) => id === tier || tiers.includes(id));
+
+/** The first league is open to anyone, and each of the others to whoever won the one before. */
+export function isOpen(tier: TierId): boolean {
+  const before = TIER_IDS[TIER_IDS.indexOf(tier) - 1];
+  return !before || kept.won.includes(before);
+}
+
+/** The league the story goes on in: the first one not won, or the last. */
+export const currentTier = (): TierId =>
+  TIER_IDS.find((id) => !kept.won.includes(id)) ?? TIER_IDS[TIER_IDS.length - 1];
+
+export function chooseHero(hero: Hero): void {
+  change({ hero });
+  log.info("story.started", { hero });
+}
+
+/* ---------- Trips and rests ---------- */
+
+const MINUTE = 60_000;
+
+/** The milliseconds a league still waits. Only where there are fósforos to skip it with, and never
+ * more than the whole wait, whatever was done to the clock. */
+export function waitLeft(tier: TierId, now = Date.now()): number {
+  const wait = kept.waits[tier];
+  if (!wait || !flags.shop) return 0;
+  const whole = wait.minutes * MINUTE;
+  return Math.min(whole, Math.max(0, wait.from + whole - now));
+}
+
+/** The minutes that a fósforo skips: the rests are hours, so theirs are cheaper. */
+const SKIPS = { trip: 1, rest: 5 };
+
+/** Whether a league waits for a trip, and not to start. */
+export const isTravelling = (tier: TierId): boolean =>
+  nextIn(tier)?.kind === "match" && !!kept.leagues[tier]?.matches.length;
+
+/** What skipping what is `left` of a wait costs, in fósforos. */
+export const skipPrice = (tier: TierId, left: number): number =>
+  Math.ceil(left / MINUTE / SKIPS[isTravelling(tier) ? "trip" : "rest"]);
+
+/** Arrive now, for its price. False when there aren't enough fósforos. */
+export function skipWait(tier: TierId): boolean {
+  const price = skipPrice(tier, waitLeft(tier));
+  if (!spend(price)) return false;
+  change({ waits: { ...kept.waits, [tier]: undefined } });
+  log.info("story.wait_skipped", { tier, price });
+  return true;
+}
+
+function wait(tiers: Partial<Record<TierId, number>>): void {
+  const from = Date.now();
+  const added = Object.entries(tiers).map(([tier, minutes]) => [tier, { from, minutes }]);
+  change({ waits: { ...kept.waits, ...Object.fromEntries(added) } });
+}
+
+/** After a partido of a league: the trip to the next rival, or the rest until a league starts. */
+function moveOn(tier: TierId): void {
+  const next = nextIn(tier);
+  if (next?.kind === "match" && !next.won.some(Boolean)) wait({ [tier]: TIERS[tier].trip });
+  else if (next?.kind === "lost") wait({ [tier]: TIERS[tier].rest });
+  else if (next?.kind === "won") {
+    const after = TIER_IDS[TIER_IDS.indexOf(tier) + 1];
+    const opened = after && !kept.leagues[after] ? { [after]: TIERS[after].rest } : {};
+    wait({ [tier]: TIERS[tier].rest, ...opened });
+  }
+}
+
+/** Play a league from its first round, whatever the last time went like. Leaving one halfway
+ * rests as if it had ended. */
+export function startLeague(tier: TierId, seed = Math.floor(Math.random() * 2 ** 32)): void {
+  const { table } = kept;
+  if (!isOpen(tier) || (table?.tier === tier && table.kind !== "series")) return;
+  const left = ["match", "playoff"].includes(nextIn(tier)?.kind ?? "");
+  change({ leagues: { ...kept.leagues, [tier]: newLeague(seed) } });
+  if (left) wait({ [tier]: TIERS[tier].rest });
+  log.info("story.league_started", { tier });
+}
+
+/** What comes now in a league; null when it hasn't started or its other partidos are missing. */
+export function nextIn(tier: TierId): Next | null {
+  const league = kept.leagues[tier];
+  return league ? nextFor(TIERS[tier], league) : null;
+}
+
+export type SeriesState = "locked" | "playing" | "won" | "lost";
+
+/** How the series against a league's champion goes. */
+export function seriesState(tier: TierId): SeriesState {
+  if (!kept.won.includes(tier)) return "locked";
+  const [mine, theirs] = kept.series[tier] ?? [0, 0];
+  const need = toWin(TIERS[tier].series.bestOf);
+  return mine >= need ? "won" : theirs >= need ? "lost" : "playing";
+}
+
+/** Play a series from its first partido. */
+export function startSeries(tier: TierId): void {
+  if (seriesState(tier) === "locked" || kept.table?.kind === "series") return;
+  change({ series: { ...kept.series, [tier]: [0, 0] } });
+  log.info("story.series_started", { tier });
+}
+
+/** A partido of the story was dealt: until it ends, it is the only one. */
+export const sit = (table: StoryTable): void => change({ table });
+
+/** The partido on the table ended, with the player's points and the rival's: whoever has more won.
+ * Any other game, or this one told again, changes nothing. */
+export async function finish(id: string, points: readonly [number, number]): Promise<void> {
+  const { table } = kept;
+  if (table?.id !== id) return;
+  const { tier, kind, rival } = table;
+  const won = points[0] > points[1];
+  log.info("story.partido", {
+    tier,
+    kind,
+    rival: TIERS[tier].rivals[rival - 1].id,
+    points: points.join("-"),
+  });
+  if (kind === "series") {
+    const [mine, theirs] = kept.series[tier] ?? [0, 0];
+    const now: [number, number] = won ? [mine + 1, theirs] : [mine, theirs + 1];
+    change({ table: null, series: { ...kept.series, [tier]: now } });
+    if (seriesState(tier) === "won") change({ beaten: having(kept.beaten, tier) });
+    return;
+  }
+  const league = kept.leagues[tier];
+  const match = { a: PLAYER, b: rival, playoff: kind === "playoff" };
+  change({
+    table: null,
+    leagues: league
+      ? { ...kept.leagues, [tier]: withPartido(league, match, points) }
+      : kept.leagues,
+  });
+  await catchUp(tier);
+  moveOn(tier);
+}
+
+/** Plays what the others owe to a league, and keeps it as won once the player is first. It is
+ * called again when the page opens, in case the app was closed halfway. */
+export async function catchUp(tier: TierId): Promise<void> {
+  const league = kept.leagues[tier];
+  if (!league) return;
+  if (due(TIERS[tier], league).length) {
+    const { playField } = await import("./field");
+    const played = await playField(TIERS[tier], league);
+    if (kept.leagues[tier] !== league) return; // started again meanwhile
+    change({ leagues: { ...kept.leagues, [tier]: played } });
+  }
+  if (nextIn(tier)?.kind === "won" && !kept.won.includes(tier)) {
+    change({ won: having(kept.won, tier) });
+    log.info("story.league_won", { tier });
+  }
+}
+
+/** For /dev and the tests. */
+export const setStory = (next: Partial<Story>): void => change({ ...fresh(), ...next });

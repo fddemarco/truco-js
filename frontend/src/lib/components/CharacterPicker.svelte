@@ -1,5 +1,12 @@
 <script lang="ts">
-  import { avatarPortrait, CHARACTER_NAMES, CHARACTERS, type Character } from "$lib/avatar/avatar";
+  import {
+    avatarPortrait,
+    CHARACTER_COUNTRIES,
+    CHARACTER_NAMES,
+    CHARACTERS,
+    type Character,
+  } from "$lib/avatar/avatar";
+  import Flag from "$lib/avatar/Flag.svelte";
   import { t } from "$lib/i18n.svelte";
 
   interface Props {
@@ -19,7 +26,7 @@
     {@const selected = value === c}
     <button
       type="button"
-      class="flex flex-col items-center gap-1 rounded-xl border-2 p-1.5 text-xs font-semibold transition {selected
+      class="relative flex flex-col items-center gap-1 rounded-xl border-2 p-1.5 text-xs font-semibold transition {selected
         ? 'border-amber-400 bg-amber-400/15 shadow-md'
         : 'border-transparent hover:border-slate-300'} disabled:opacity-30"
       aria-pressed={selected}
@@ -34,6 +41,9 @@
         class="h-20 w-full rounded-lg bg-slate-100 object-contain"
       />
       {CHARACTER_NAMES[c]}
+      <span class="absolute top-2 right-2.5 text-base leading-none"
+        ><Flag country={CHARACTER_COUNTRIES[c]} /></span
+      >
     </button>
   {/each}
   {#if allowAny}

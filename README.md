@@ -8,27 +8,27 @@ A webapp of table games: truco with an RL-powered bot, and a hub of other card, 
 
 Truco, one against one, two against two or three against three, and many others: with the Spanish deck and the English one, dominó, dice, words, a naval battle, and solitaires for one. The hub at `/` shows them all.
 
-The rules each engine implements are in `docs/reglamento-<game>.md`, in Spanish. To add a game: [docs/adding-a-game.md](docs/adding-a-game.md).
-
 ## Documentation
 
+Each fact is written in one place:
+
 - **Run it on my machine:** [Quick start](#quick-start) below
-- **Call or test the API (cantos, señas, games, bots):** [docs/api.md](docs/api.md) (a game's own routes: [docs/api/](docs/api/)), or the live Swagger UI at `/api/docs`
-- **Try voice cantos or camera señas:** truco's Ajustes > Controles (opt-in, local only); how they work: [docs/experiments.md](docs/experiments.md)
+- **Understand how the code fits together:** [CLAUDE.md](CLAUDE.md), then [backend/CLAUDE.md](backend/CLAUDE.md), [frontend/CLAUDE.md](frontend/CLAUDE.md), and a file per game and per part in [.claude/rules/](.claude/rules/). What a single file does is in the comment on top of it
+- **Know the rules the engines implement:** `docs/reglamento-<game>.md`, in Spanish. For truco, also [docs/truco-variants.md](docs/truco-variants.md) (its other versions: flor, falta envido...) and [docs/state-machine.md](docs/state-machine.md) (who may act in each phase of a mano)
+- **Call or test the API:** [docs/api.md](docs/api.md) (a game's own routes: [docs/api/](docs/api/)), or the live Swagger UI at `/api/docs`
 - **Add a game:** [docs/adding-a-game.md](docs/adding-a-game.md)
-- **Build, try and publish the Android app; choose what it has and publish it (`/dev`):** [docs/android.md](docs/android.md)
-- **Deploy it (Vercel + Neon, migrations):** [docs/deployment.md](docs/deployment.md)
-- **Understand how the code fits together:** [Architecture](#architecture) below, then [CLAUDE.md](CLAUDE.md), [backend/CLAUDE.md](backend/CLAUDE.md), [frontend/CLAUDE.md](frontend/CLAUDE.md), and a file per game and per part in [.claude/rules/](.claude/rules/)
-- **Know the rules the engine implements:** a game's `docs/reglamento-<game>.md`, [docs/truco-variants.md](docs/truco-variants.md) (truco's other versions: flor, falta envido...) and [docs/state-machine.md](docs/state-machine.md) (truco: who may act in each phase of a mano)
-- **Improve the bots:** [docs/experiments.md](docs/experiments.md#offline-tools) and the `bot-lab` skill
+- **Change the UI (design guardrails):** [docs/table-design.md](docs/table-design.md)
+- **Modo Fiesta (its modifiers and their balance):** [docs/party-mode.md](docs/party-mode.md)
+- **Truco's story mode (its leagues, its rivals and how hard each is):** [docs/story-mode.md](docs/story-mode.md)
+- **Voice cantos, camera señas, and the offline tools (win rates, bot labs):** [docs/experiments.md](docs/experiments.md)
 - **Make or change art (avatars, señas, cards):** [docs/art-prompts.md](docs/art-prompts.md)
-- **Change the table's look or controls (design guardrails):** [docs/table-design.md](docs/table-design.md)
-- **Read the Party Mode plan (modifiers, balancing):** [docs/party-mode.md](docs/party-mode.md)
-- **Know why the architecture is the way it is (ADRs):** [docs/adr/](docs/adr/README.md)
+- **Build, try and publish the Android app; choose what it has (`/dev`):** [docs/android.md](docs/android.md)
+- **Deploy it (Vercel + Neon, migrations):** [docs/deployment.md](docs/deployment.md)
+- **Know why something is the way it is:** [docs/adr/](docs/adr/README.md) for the architecture, [docs/ui-decisions/](docs/ui-decisions/README.md) for the UI
 
 ## Quick start
 
-Requirements: [uv](https://docs.astral.sh/uv/) (it installs Python 3.12 itself), Node 20+ with [pnpm](https://pnpm.io/) 10+, and make.
+Requirements: [uv](https://docs.astral.sh/uv/) (it installs Python 3.12 itself), Node 22.18+ with [pnpm](https://pnpm.io/) 10+, and make.
 
 ```bash
 make install
@@ -77,29 +77,12 @@ uv run python -m app.games.inspect report.json --logs    # the log, one line per
 
 `app.games.inspect.load(report)` gives the `GameSession`, to replay the bug in a test. Online games also log on the server (Vercel's logs), and the frontend ships its `info` and higher entries there with `POST /api/logs`.
 
-## Architecture
-
-```
-browser (SvelteKit SPA) ──/api──▶ FastAPI ──▶ SQLite (local) | Neon Postgres (Vercel)
-   │                                 ├─ app/truco/    pure-Python engine: the rules, both modes, every format
-   │                                 ├─ app/games/    game sessions: seats, tokens, per-seat views, the deal
-   │                                 ├─ app/bots/     the server's local bot strategies
-   │                                 └─ app/routers/  the HTTP API (docs/api.md)
-   └─ lib/bots/  client-side bots, played by the host's browser on a TypeScript port of the engine
-```
-
-- **Stateless API.** No game is kept in memory, and nothing runs between requests. Every request loads the game from the database and saves it back, and clients poll the table about every 2 seconds. That is what lets it run as Vercel serverless functions.
-- **Two rule modes:** `strict` (only the player in turn acts, the envido is settled truthfully, señas are moves; built for the bots and RL) and `interactive` (a real table with the engine as referee: cantos out of turn, declared and possibly false tantos, reclamos, timed señas).
-- **Five formats:** `reglamento` (3 v 3, redondas and pica-pica), `redonda` (3 v 3, no pica-pica), `parejas_pica_pica` and `parejas` (the same two for 2 v 2, not in the reglamento) and `pica_pica` (1 v 1).
-- **The rules are the spec.** The engine cites rule numbers from the reglamento, and engine changes come with tests that cite the rule they cover.
-- **Game terms stay in Spanish** (mano, envido, truco, quiero, señas...), in the English UI and in the API too.
-
 ## Project layout
 
 ```
 backend/      FastAPI app (app/), the truco engine (app/truco/), Alembic migrations, tests
 frontend/     SvelteKit SPA, client-side bots and their lab (src/lib/bots/), the table kit every game shares (src/lib/table/), the game-agnostic bot lab (packages/lab/)
-experiments/  offline computations that write to the database (win rates, golden games)
+experiments/  offline computations (win rates, golden games)
 docs/         the reglamento, the API guide, experiments, deployment, art workflow
 tools/art/    the avatar and seña image pipeline
 tools/words/  builds the word game's dictionaries from their free sources

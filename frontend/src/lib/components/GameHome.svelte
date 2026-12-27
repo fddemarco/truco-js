@@ -57,6 +57,14 @@
     {#if play}{@render play()}{:else}<PlayButtons game={setupOf(game)} />{/if}
     <nav aria-label={t("nav.menu")}>
       <MenuList>
+        {#if game === "truco" && flags.story}
+          <MenuRow
+            title={t("truco.story.title")}
+            hint={t("truco.story.hint")}
+            icon="flag"
+            href="{base}/story"
+          />
+        {/if}
         {#if entry.lessons !== false}
           <MenuRow
             title={t("home.learn")}
