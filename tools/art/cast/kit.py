@@ -469,11 +469,17 @@ def wrinkles(look: Look, to: tuple[float, float], size: float, spread: float = 1
     ), (265, 262), to, size)  # fmt: skip
 
 
-def rest_mouth(look: Look, x: float, y: float, half: float, weight: float) -> str:
+def rest_mouth(
+    look: Look, x: float, y: float, half: float, weight: float, soft: bool = False
+) -> str:
     """Tiburón's closed mouth at rest, the whole cast's: a line that goes up at the right end, a
-    half-smile. (x, y) is its middle and `half` half the width of a flat mouth: the smile is wider."""
+    half-smile. (x, y) is its middle and `half` half the width of a flat mouth: the smile is wider.
+    `soft` is for a face with a nose: lower, shorter and less steep, so its end stays away from it."""
     k = half / 33
     points = [(-38.15, 10.8), (-24, 9.9), (-10, 6.6), (4.85, 1.8), (22, -4.8), (38.15, -12.3)]
+    if soft:
+        points = [(-35.1, 7.8), (-22.1, 8), (-9.2, 6.4), (4.5, 3.2), (20.2, -1.6), (35.1, -8)]
+        y += 5
     line_ = [(x + a * k, y + b * k) for a, b in points]
     ends = [ellipse(*end, weight * 0.5, weight * 0.5, look.ink) for end in (line_[0], line_[-1])]
     return group("mouth", ink(look.ink, (line_, [weight] * 6)), *ends)
@@ -554,13 +560,15 @@ def face(
     back: dict[str, str],
     front: dict[str, str] | None = None,
     spread: float = 1,
+    soft: bool = False,
 ) -> dict[str, dict[str, str]]:
     """The resting face and the parts that each seña changes: {"rest": ..., "senas": ...}.
 
     `eyes` has left, right, wide-left, wide-right, wink, narrow-left and narrow-right. `lift` is how
     high the brows go in 01 and `frown` how they move in 12 (towards the nose, down, turn).
     `mouth` is its middle, `size` how big Tiburón's mouths are on this face, and `bridge` where the
-    nose wrinkles. `back` goes behind the eyes and `front` over everything.
+    nose wrinkles. `back` goes behind the eyes and `front` over everything. `soft` is the half-smile of
+    a face with a nose.
     """
     left, right = brows
     dx, dy, turn = frown
@@ -571,7 +579,7 @@ def face(
         "brow-left": left,
         "brow-right": right,
         "wrinkles": "",
-        "mouth": rest_mouth(look, *mouth, half, weight),
+        "mouth": rest_mouth(look, *mouth, half, weight, soft),
         **(front or {}),
     }
     senas = {

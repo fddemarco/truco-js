@@ -6,7 +6,10 @@ from cast.kit import (
     Look,
     brow,
     dot_eye,
+    ellipse,
     face,
+    group,
+    ink,
     mirror,
     narrow_dot,
     soft_blush,
@@ -52,14 +55,20 @@ FACE = face(
     brow_at=((418, 338), (606, 338)),
     lift=20,
     frown=(8, 18, 13),
-    mouth=(512, 485),
+    mouth=(512, 495),
     half=36,
     weight=6.5,
+    soft=True,
     size=1.15,
     bridge=(512, 390),
     spread=1.25,
     back={
         "blush": soft_blush(LOOK, (397, 442, 28, 14), (626, 442, 28, 14)),
+        "nose": group(
+            "nose",
+            ellipse(513, 451.5, 8, 4, LOOK.shade),
+            ink(LOOK.ink, ([(502, 446.6), (506.5, 449.4), (514, 450.4)], [3.4, 5, 1.8])),
+        ),
     },
 )
 
