@@ -8,6 +8,7 @@ paths:
 # Truco's story mode
 
 What it is and its rules: `docs/story-mode.md`.
+The script of its comics, drawing by drawing: `docs/story-script.md`.
 Why the progress is on the device: `docs/adr/2026-12-27-story-progress-stays-on-the-device.md`.
 It is behind the `story` flag, and `/dev` starts it at any league.
 
