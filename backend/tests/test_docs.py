@@ -1,5 +1,7 @@
 """What several branches write to at once stays one file per entry, so they don't conflict
-(docs/adr/2026-12-23-one-file-per-entry.md)."""
+(docs/adr/2026-12-23-one-file-per-entry.md), and the docs point at each other instead of
+repeating themselves, so their links have to work
+(docs/adr/2026-12-27-each-fact-has-one-home.md)."""
 
 import re
 from pathlib import Path
@@ -10,6 +12,13 @@ from app.games.catalogue import GAMES
 
 ROOT = Path(__file__).resolve().parents[2]
 RULES = sorted((ROOT / ".claude" / "rules").glob("*.md"))
+LAB_NOTES = ROOT / "frontend" / "src" / "lib" / "bots" / "notebook"
+DOCS = sorted(
+    p
+    for pattern in ("*.md", "backend/*.md", "frontend/*.md", "docs/**/*.md", ".claude/**/*.md")
+    for p in ROOT.glob(pattern)
+    if p.name != "template.md"
+) + sorted(LAB_NOTES.rglob("*.md"))
 DATED = r"20\d\d-[01]\d-[0-3]\d-[a-z0-9-]+\.md"
 # The ADRs from before the dates. No new numbers: two branches would take the same one.
 NUMBERED = r"00(0\d|1\d|2[01])-[a-z0-9-]+\.md"
@@ -50,3 +59,20 @@ def test_a_rule_loads_with_files_that_exist(rule: Path) -> None:
     for pattern in (p for path in paths for p in _expand(path)):
         found = next(ROOT.glob(pattern.replace("/**", "/**/*")), None)
         assert found, f"{pattern} matches nothing"
+
+
+def test_no_doc_is_empty() -> None:
+    assert [
+        str(p.relative_to(ROOT)) for p in DOCS if not p.read_text(encoding="utf-8").strip()
+    ] == []
+
+
+def test_links_between_docs_lead_to_files_that_exist() -> None:
+    dead = []
+    for doc in DOCS:
+        text = re.sub(r"```.*?```|`[^`\n]*`", "", doc.read_text(encoding="utf-8"), flags=re.DOTALL)
+        for link in re.findall(r"\]\(([^)\s]+)\)", text):
+            path = link.split("#")[0]
+            if path and "://" not in link and not (doc.parent / path).exists():
+                dead.append(f"{doc.relative_to(ROOT)}: {link}")
+    assert dead == []

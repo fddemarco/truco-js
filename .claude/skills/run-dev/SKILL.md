@@ -15,11 +15,11 @@ description: Start the app locally, verify it works end-to-end, and debug common
 curl -s localhost:8000/api/health
 curl -s localhost:5173/api/health   # through the Vite proxy
 ```
-Then open http://localhost:5173/rules and switch ES/EN in the header.
+Then open http://localhost:5173, start a partida local of any game, and check that the bots play.
 
 ## Troubleshooting
 | Symptom | Fix |
 |---|---|
 | `Address already in use` | `lsof -i :8000` / `:5173`, or use `make dev API_PORT=8001 WEB_PORT=5174`. |
 | Frontend type errors after a backend change | `make gen-api` |
-| SQLite errors after a model change (no such column) | `make clean` (deletes local data) |
+| SQLite errors after a model change (no such column) | `make migration m="..."` if the change has no migration yet, then `make migrate`. `make clean` starts over: it deletes all of `data/`. |

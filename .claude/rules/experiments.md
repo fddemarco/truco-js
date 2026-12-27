@@ -7,8 +7,9 @@ paths:
 
 # Offline experiments
 
-- **Experiments** (`experiments/`) compute analytical tables offline with the engine and write them to the app's database (SQLite, or `DATABASE_URL`);
-  the API only reads them. `experiments/win_rates.py`: hand strength for pica-pica (exact) and redonda (3 v 3, Monte Carlo), compressed to what decides each canto with local bots: envido by tanto, truco by the hand's truco ranks (502 patterns) and the card order every player uses;
-  each row has the win rate at every seat from the mano and their mean (`strength`).
-  About 4k rows in the `win_rate` table behind `GET /api/analytics/win-rates`.
-  Its tests live in `backend/tests/` (`pythonpath` includes the repo root).
+`experiments/` works things out with the engine, away from the app. What each script does and how to run it: `docs/experiments.md`.
+
+- `win_rates.py` writes the `win_rate` table, and the API only reads it. A run replaces an experiment's rows (format, canto and policy).
+- Pica-pica rows are exact. Redonda rows are a seeded Monte Carlo.
+- A row is what decides a canto: envido by tanto, truco by the hand's truco ranks and the card order every player uses (`policy`). `by_seat` counts from the mano, and `strength` is its mean.
+- The tests are in `backend/tests/` (`pythonpath` includes the root).

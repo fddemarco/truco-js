@@ -24,6 +24,8 @@ contest at once (11.10); a team leaving entirely folds pending cantos (8.5).
 
 ## Above it
 
+These states are ways to read the classes, not names in the code.
+
 - `PicaPicaHand`: `DUEL(i)` for i = 1..3, then `FINISHED`. Players of later duelos may
   concede (mazo, 15.5); reclamos on duelo i stay open until duelo i+1 starts (15.9).
 - `Match`: `DEALING` → `IN_HAND` → `CLAIMS_OPEN` (interactive, until the next deal) →
