@@ -31,7 +31,22 @@ Tie-breaks and series always go by the reglamento.
 
 The player is Novato or Novata, and the other one is their first rival. What they wear changes with each league won: the hat and the scarf at the start, then a cap, then no scarf, then sunglasses, and black after the Mundial.
 The rivals of the first three leagues are relatives of the cast. In the Mundial it is the cast itself, in black, white and gold.
-These avatars are only in the story for now: nobody can choose them, and no seat gets one at random. They have no señas in the app yet, because one against one there are none.
+
+## What is won
+
+What is won can be worn in every game, with its señas, and stays won.
+It is chosen in Settings, under Profile, where the ones still to win say how.
+
+| League | Finishing first | Beating the champion's series |
+|---|---|---|
+| Barrial | Novata, Chispita, the scarf and the barrio's clothes | Cantera |
+| Provincial | its rivals and the province's clothes | its champion |
+| Nacional | its rivals and the country's clothes | its champion |
+| Mundial | the cast's black, white and gold, and the pupils' | Tiburón's |
+
+- The clothes of each league come for Novato and for Novata, whoever the player is.
+- The ten avatars of always are everybody's from the first day, and none is sold.
+- The seats that nobody chose for get only those ten, and never someone who is already at the table in other clothes.
 
 ## The map, the trips and the rests
 
@@ -72,8 +87,8 @@ The other matches of each round are played by the rivals' own bots in the browse
 
 ## What is missing
 
-- What each league wins: its avatars, the champion's, and the achievement for beating champions.
+- The achievement for beating champions.
 - The story itself: Roca's lessons, what the rivals say, and who he was.
 - With partners: 2 v 2 and 3 v 3.
 
-Why the progress is on the device: [the record](adr/2026-12-27-story-progress-stays-on-the-device.md). Why it looks like this: [the UI decision](ui-decisions/2026-12-27-the-story-is-a-map.md). Why fósforos and not money skip the waits: [the record](adr/2026-12-27-waits-are-skipped-with-fosforos-never-money.md).
+Why the progress is on the device: [the record](adr/2026-12-27-story-progress-stays-on-the-device.md). Why it looks like this: [the UI decision](ui-decisions/2026-12-27-the-story-is-a-map.md). Why the avatars are locked on the device and not by the API: [the record](adr/2026-12-27-avatars-are-won-on-the-device.md). Why fósforos and not money skip the waits: [the record](adr/2026-12-27-waits-are-skipped-with-fosforos-never-money.md).

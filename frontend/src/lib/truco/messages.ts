@@ -63,6 +63,7 @@ const messages = gameMessages({
     "truco.story.wonTitle": "¡Saliste primero!",
     "truco.story.wonNext": "Se abrió: {league}.",
     "truco.story.wonAll": "Ganaste el Mundial.",
+    "truco.story.prizes": "Ganaste estos avatares. Tocá uno para usarlo en todos los juegos.",
     "truco.story.goNext": "Ir a: {league}",
     "truco.story.again": "Empezar la liga de nuevo",
     "truco.story.againText":
@@ -150,6 +151,7 @@ const messages = gameMessages({
     "truco.story.wonTitle": "You finished first!",
     "truco.story.wonNext": "Now open: {league}.",
     "truco.story.wonAll": "You won the World Cup.",
+    "truco.story.prizes": "You won these avatars. Tap one to use it in every game.",
     "truco.story.goNext": "Go to: {league}",
     "truco.story.again": "Start the league again",
     "truco.story.againText": "This league's results are erased. What you have already won stays.",

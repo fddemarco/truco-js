@@ -1,5 +1,5 @@
 /** Every avatar's victory scene: each is a file here, with its times and its words beside it. */
-import type { Character } from "$lib/avatar/avatar";
+import { wearerOf, type Character } from "$lib/avatar/avatar";
 import type { Scene } from "../types";
 
 const found = import.meta.glob<Scene>("./*.ts", { eager: true, import: "default" });
@@ -7,4 +7,4 @@ export const SCENES: Scene[] = Object.values(found).filter((s) => s?.character);
 
 /** An outfit (`novato_barrial`) has the scene of who wears it. */
 export const sceneOf = (character: Character): Scene | undefined =>
-  SCENES.find((s) => s.character === character.split("_")[0]);
+  SCENES.find((s) => s.character === wearerOf(character));

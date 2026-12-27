@@ -1,7 +1,7 @@
 """Seat characters (the avatars, see `docs/art-prompts.md`) and team names."""
 
 import random
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from enum import StrEnum
 
 
@@ -16,7 +16,8 @@ class Character(StrEnum):
     SOMBRA = "sombra"
     CAZADORA = "cazadora"
     VOLTIO = "voltio"
-    # Only in truco's story mode for now: its rivals, and what an avatar wears in it.
+    # Won in truco's story mode: its rivals, and what an avatar wears (`<avatar>_<league>`).
+    NOVATA = "novata"
     CHISPITA = "chispita"
     CANTERA = "cantera"
     PAYADOR = "payador"
@@ -110,6 +111,7 @@ CHARACTER_NAMES = {
     Character.SOMBRA: "Sombra",
     Character.CAZADORA: "Cazadora",
     Character.VOLTIO: "Voltio",
+    Character.NOVATA: "Novata",
     Character.CHISPITA: "Chispita",
     Character.CANTERA: "Cantera",
     Character.PAYADOR: "Payador",
@@ -155,6 +157,12 @@ TEAM_NAMES = (
 )
 
 
+def free_for(taken: Iterable[Character]) -> list[Character]:
+    """What a seat can get at random: nobody at the table, in whatever clothes they are."""
+    wearers = {c.split("_")[0] for c in taken}
+    return [c for c in FREE if c not in wearers]
+
+
 def assign_characters(
     wanted: Sequence[Character | None], rng: random.Random | None = None
 ) -> list[Character]:
@@ -173,7 +181,7 @@ def assign_characters(
     for i in range(len(wanted)):
         if result[i] is not None:
             continue
-        free = rng.choice([c for c in FREE if c not in taken])
+        free = rng.choice(free_for(taken))
         result[i] = free
         taken.add(free)
     return [c for c in result if c is not None]

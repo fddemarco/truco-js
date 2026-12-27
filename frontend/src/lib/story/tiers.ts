@@ -3,7 +3,7 @@
  * partidos are. Why these numbers: docs/story-mode.md.
  */
 import type { Label } from "../bots/roster.ts";
-import { CHARACTER_COUNTRIES, type Character, type Country } from "../avatar/avatar.ts";
+import type { Character } from "../avatar/avatar.ts";
 import type { VersionId } from "../setup/variants.ts";
 
 export const TIER_IDS = ["barrial", "provincial", "nacional", "mundial"] as const;
@@ -231,10 +231,6 @@ export const championOf = (tier: Tier): Rival => tier.rivals[tier.rivals.length 
 /** The partidos that win a match or a series: more than half. A tenth partido tied at five each
  * is settled with one more, so a best of ten is the first to six. */
 export const toWin = (bestOf: number): number => Math.floor(bestOf / 2) + 1;
-
-/** Where a rival is from: the ones who play only the story are all Argentine. */
-export const countryOf = (rival: Rival): Country =>
-  (CHARACTER_COUNTRIES as Record<string, Country>)[rival.id] ?? "ar";
 
 /** A league as this player finds it: the first rival is the pupil they didn't choose to be. */
 export function meet(tier: Tier, hero: "novato" | "novata" | null): Tier {

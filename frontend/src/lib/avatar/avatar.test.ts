@@ -7,8 +7,11 @@ import {
   avatarVariants,
   CHARACTERS,
   characterFor,
+  clothesOf,
+  countryOf,
   isCharacter,
   variantFor,
+  wearerOf,
 } from "./avatar";
 import { STORY_CHARACTERS } from "./storyCast";
 
@@ -43,11 +46,21 @@ describe("avatarVariants", () => {
   });
 });
 
-describe("the story's own avatars", () => {
-  it("have no señas, and can't be chosen", () => {
-    expect(avatarSrc("chispita", "sena_12")).toBe(avatarSrc("chispita"));
-    expect(avatarVariants("chispita")).toEqual([avatarSrc("chispita")]);
-    expect(isCharacter("chispita")).toBe(false);
+describe("clothes", () => {
+  it("go with who wears them", () => {
+    expect(wearerOf("novato_barrial")).toBe("novato");
+    expect(wearerOf("roca")).toBe("roca");
+    expect(clothesOf("tiburon")).toEqual(["tiburon_mundial"]);
+    expect(clothesOf("novata")).toHaveLength(5);
+    expect(clothesOf("chispita")).toEqual([]);
+  });
+  it("don't change where someone is from", () => {
+    expect(countryOf("voltio_mundial")).toBe("jp");
+    expect(countryOf("chispita")).toBe("ar");
+  });
+  it("are characters too, and nothing else is", () => {
+    expect(isCharacter("novato_barrial")).toBe(true);
+    expect(isCharacter("toString")).toBe(false);
   });
 });
 

@@ -8,6 +8,8 @@
   import { canStillWin, standings } from "./league";
   import { deal, lookBack, scoringFor } from "./partido";
   import Positions from "./Positions.svelte";
+  import Prizes from "./Prizes.svelte";
+  import { leaguePrizes } from "./prizes";
   import RocaSays from "./RocaSays.svelte";
   import {
     catchUp,
@@ -129,6 +131,7 @@
             theirs: partidos[1],
           })}
         </p>
+        {#if series === "won"}<Prizes won={[champion.character]} />{/if}
         <button
           type="button"
           class="btn {series === 'lost' ? 'btn-primary big' : ''}"
@@ -177,6 +180,7 @@
           {:else}
             <p>{t("truco.story.wonAll")}</p>
           {/if}
+          <Prizes won={leaguePrizes(id)} />
         {:else if next.kind === "lost"}
           <h2 class="text-2xl font-black text-amber-200">
             {t("truco.story.lostTitle", { place: next.place, teams: rows.length })}

@@ -1,14 +1,14 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { fade } from "svelte/transition";
-  import { avatarSrc, type Character } from "$lib/avatar/avatar";
+  import { avatarSrc, countryOf, type Character } from "$lib/avatar/avatar";
   import Flag from "$lib/avatar/Flag.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import { i18n, t } from "$lib/i18n.svelte";
   import { homeOf, mapSrc, placeOf, roadOf, whereIs, zoomOf } from "./journey";
   import { against } from "./league";
   import { nextIn, story, tierOf } from "./story.svelte";
-  import { championOf, countryOf, TIER_IDS, type TierId } from "./tiers";
+  import { championOf, TIER_IDS, type TierId } from "./tiers";
 
   // The league's map: each rival in their town, and the player on the road between them. It
   // stays on the page while the league changes, so that going up a league zooms the map out.
@@ -103,7 +103,7 @@
   </div>
   <p class="caption">
     <span class="truncate font-bold text-amber-50">{who.name}</span>
-    <Flag country={countryOf(who)} />
+    <Flag country={countryOf(who.character)} />
     <span class="ml-auto shrink-0 text-amber-100/85">{who.place[i18n.locale]}</span>
   </p>
 </section>

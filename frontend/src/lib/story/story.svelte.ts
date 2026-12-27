@@ -3,6 +3,7 @@
  * (docs/adr/2026-12-27-story-progress-stays-on-the-device.md). Storage can be missing or blocked:
  * the story then lives for the session.
  */
+import type { Character } from "$lib/avatar/avatar";
 import type { StoryCharacter } from "$lib/avatar/storyCast";
 import { flags } from "$lib/flags";
 import { log } from "$lib/log";
@@ -17,6 +18,7 @@ import {
   type League,
   type Next,
 } from "./league";
+import { prizeOf } from "./prizes";
 import { meet, TIER_IDS, TIERS, toWin, type Tier, type TierId } from "./tiers";
 
 /** Who the player is in the story. The other one, Roca's other pupil, is a rival. */
@@ -160,6 +162,12 @@ export function isOpen(tier: TierId): boolean {
 /** The league the story goes on in: the first one not won, or the last. */
 export const currentTier = (): TierId =>
   TIER_IDS.find((id) => !kept.won.includes(id)) ?? TIER_IDS[TIER_IDS.length - 1];
+
+/** Whether this player can wear an avatar: it is everybody's, or they won it. */
+export function isWon(character: Character): boolean {
+  const prize = prizeOf(character);
+  return !prize || (prize.champion ? kept.beaten : kept.won).includes(prize.tier);
+}
 
 export function chooseHero(hero: Hero): void {
   change({ hero });
