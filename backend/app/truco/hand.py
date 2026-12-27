@@ -675,7 +675,7 @@ class Contest:
 
     def _can_signal(self, seat: int) -> bool:
         """Strict: señas are free moves, `senas_per_turn` per seat between two moves of the
-        game (a limit of ours: the reglamento sets none, 14.4)."""
+        game (14.4)."""
         made = (self._signals or {}).get(seat, 0)
         return (
             not self.config.interactive

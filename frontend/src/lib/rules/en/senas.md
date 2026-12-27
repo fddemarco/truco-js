@@ -1,37 +1,27 @@
-# Communication and señas
+# The señas
 
-## 14. Communication, language, talk and señas
+With your face you tell your partner what you have. Or what you want everyone to think you have: **a seña can be a lie**.
 
-- **14.1 Language.** Spanish. Cantos, answers and declarations only count in Spanish with the recognized expressions. Isolated foreign words in common use are allowed, as long as they are not a canto or a code. Using another language to hide information = unauthorized code → disciplinary warning.
-- **14.2 Talk.** In a mano redonda teammates may talk freely. Lying, chicana and picardía are allowed, within the limits of respect and integrity.
-- **14.3 Forbidden codes.** Words, numbers, gestures, objects or patterns agreed in advance to pass on card information may not be used.
-- **14.4 Official señas.** Only those in **Anexo C**, and they may be used truthfully or falsely. Invented or altered señas are forbidden. Covering one's face so the señas cannot be seen is not allowed: first a verbal warning, then a disciplinary one.
+| What it says            | The gesture                   |
+| ----------------------- | ----------------------------- |
+| The 1 de espadas        | Raise your eyebrows           |
+| The 1 de bastos         | Wink your right eye           |
+| The 7 de espadas        | Pull your mouth to your right |
+| The 7 de oros           | Pull your mouth to your left  |
+| A 3                     | Bite your lower lip           |
+| A 2                     | Blow a kiss                   |
+| A 1 de copas or de oros | Open your mouth a little      |
+| A good envido           | Wrinkle your nose             |
 
-## Anexo C. Official Se Pica TSA señas
+The other cards have no seña, and there is none to say you have nothing.
 
-### C.1 Rule of use
+## Who sees them
 
-- Only the señas in this annex are valid. A seña may be **true or false**: making it does not mean having that card or combination.
-- Using other gestures, words, objects or agreed patterns, or modifying an official seña to create an additional code, is forbidden.
-- Covering one's face or preventing the rivals from seeing the señas is not allowed.
-- "Right" and "left" are from the perspective of the player making the seña.
-- If there are illustrations in the future, they are for teaching only: in case of any difference, the text prevails.
+The players across the table. The one beside you can't see your face, even if they're on your team. There are rivals across the table too, so pick your moment.
 
-### C.2 Official list
+- **In the strict mode,** you make señas on your turn, a few at a time. If a bot plays for your partner's seat, it may miss it. A rival may get lucky and catch it.
+- **In the interactive mode,** a seña lasts as long as you hold it, and whoever is looking at you sees it.
 
-| No. | Card / situation                          | Gesture                                  |
-| --- | ----------------------------------------- | ---------------------------------------- |
-| 01  | As de espadas (ancho de espadas)          | Raise both eyebrows                      |
-| 02  | As de bastos (ancho de bastos)            | Wink the right eye                       |
-| 03  | Siete de espadas (siete bravo)            | Move the corner of the lips to the right |
-| 04  | Siete de oros                             | Move the corner of the lips to the left  |
-| 05  | Any tres                                  | Gently bite the lower lip                |
-| 06  | Any dos                                   | Purse and push the lips forward (kiss)   |
-| 07  | Anchos falsos (as de copas or as de oros) | Open the mouth slightly                  |
-| 12  | Good envido                               | Wrinkle the nose                         |
+## What isn't done
 
-### C.3 Scope
-
-- Cards or situations not on the list (for example 7 de copas or de bastos, 4, 5, 6 and the figures: sota, caballo and rey) **have no authorized seña**. Nor is there a seña for having no good cards for the truco. Numbers 08, 09, 10 and 11 of the list are unused.
-- There is no seña for flor, since flor is not played.
-- In pica-pica, only the two players of the current duelo may make señas. A player not in the duelo may not use a seña to pass information to their teammate.
+Making up others, agreeing a code with your partner, or covering your face. In the pica-pica, only the two who are playing make señas.

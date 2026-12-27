@@ -29,12 +29,10 @@ class Character(StrEnum):
     TIMBERA = "timbera"
     COMETA = "cometa"
     BARRACUDA = "barracuda"
-    NOVATO_INICIO = "novato_inicio"
     NOVATO_BARRIAL = "novato_barrial"
     NOVATO_PROVINCIAL = "novato_provincial"
     NOVATO_NACIONAL = "novato_nacional"
     NOVATO_MUNDIAL = "novato_mundial"
-    NOVATA_INICIO = "novata_inicio"
     NOVATA_BARRIAL = "novata_barrial"
     NOVATA_PROVINCIAL = "novata_provincial"
     NOVATA_NACIONAL = "novata_nacional"
@@ -48,6 +46,16 @@ class Character(StrEnum):
     CAZADORA_MUNDIAL = "cazadora_mundial"
     VOLTIO_MUNDIAL = "voltio_mundial"
     ROCA_CAMPEON = "roca_campeon"
+
+    @classmethod
+    def _missing_(cls, value: object) -> "Character | None":
+        """An id that is no longer used, from a stored game or an old copy of the app."""
+        return cls(RETIRED[value]) if isinstance(value, str) and value in RETIRED else None
+
+
+# The ids that are gone, and who took their place. The frontend has the same (`avatar.ts`).
+# Why they are still read: docs/adr/2026-12-27-retired-avatar-ids-are-still-read.md.
+RETIRED = {"novato_inicio": "novato", "novata_inicio": "novata"}
 
 
 class Marker(StrEnum):
@@ -124,12 +132,10 @@ CHARACTER_NAMES = {
     Character.TIMBERA: "Timbera",
     Character.COMETA: "Cometa",
     Character.BARRACUDA: "Barracuda",
-    Character.NOVATO_INICIO: "Novato",
     Character.NOVATO_BARRIAL: "Novato",
     Character.NOVATO_PROVINCIAL: "Novato",
     Character.NOVATO_NACIONAL: "Novato",
     Character.NOVATO_MUNDIAL: "Novato",
-    Character.NOVATA_INICIO: "Novata",
     Character.NOVATA_BARRIAL: "Novata",
     Character.NOVATA_PROVINCIAL: "Novata",
     Character.NOVATA_NACIONAL: "Novata",

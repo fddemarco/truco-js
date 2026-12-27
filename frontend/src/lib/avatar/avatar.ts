@@ -106,6 +106,15 @@ export function isCharacter(value: unknown): value is Character {
   return typeof value === "string" && Object.hasOwn(CHARACTER_NAMES, value);
 }
 
+/** The ids that are gone, and who took their place. The backend has the same (`characters.py`). */
+const RETIRED: Record<string, Character> = { novato_inicio: "novato", novata_inicio: "novata" };
+
+/** A stored avatar, by the id it has now; null if it isn't one. */
+export function readCharacter(value: unknown): Character | null {
+  if (isCharacter(value)) return value;
+  return typeof value === "string" && Object.hasOwn(RETIRED, value) ? RETIRED[value] : null;
+}
+
 /** Every image name a character has: `base` and one per seña. 9 in total. */
 export const VARIANTS: string[] = ["base", ...SENAS];
 

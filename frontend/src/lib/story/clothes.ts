@@ -7,7 +7,5 @@ export function clothesName(character: Character): string | null {
   if (character === SECRET) return t("profile.championClothes");
   const prize = prizeOf(character);
   if (!prize || character === wearerOf(character)) return null;
-  return character.endsWith("_inicio")
-    ? t("profile.firstClothes")
-    : t(`truco.story.${prize.tier}.area`);
+  return t(`truco.story.${prize.tier}.area`);
 }

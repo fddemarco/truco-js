@@ -390,6 +390,14 @@ def test_nobody_gets_the_avatar_of_someone_in_other_clothes():
         assert Character.NOVATO not in assign_characters(wanted, random.Random(seed))
 
 
+def test_a_retired_avatar_is_read_as_the_one_in_its_place(client):
+    # An old copy of the app may still send it, and a stored game may have it.
+    old = {**HUMAN, "character": "novata_inicio"}
+    game = create(client, [old, *[BOT] * 5], mode="interactive")
+    assert client.get(f"/api/games/{game}").json()["seats"][0]["character"] == "novata"
+    assert Character("novato_inicio") is Character.NOVATO
+
+
 def test_bots_wear_their_marker_and_humans_none(client):
     """Bots wear the marker their seat asks for, and a human's is ignored."""
     seats = [

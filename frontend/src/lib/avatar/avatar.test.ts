@@ -10,6 +10,7 @@ import {
   clothesOf,
   countryOf,
   isCharacter,
+  readCharacter,
   variantFor,
   wearerOf,
 } from "./avatar";
@@ -51,7 +52,7 @@ describe("clothes", () => {
     expect(wearerOf("novato_barrial")).toBe("novato");
     expect(wearerOf("roca")).toBe("roca");
     expect(clothesOf("tiburon")).toEqual(["tiburon_mundial"]);
-    expect(clothesOf("novata")).toHaveLength(5);
+    expect(clothesOf("novata")).toHaveLength(4);
     expect(clothesOf("chispita")).toEqual([]);
   });
   it("don't change where someone is from", () => {
@@ -61,6 +62,12 @@ describe("clothes", () => {
   it("are characters too, and nothing else is", () => {
     expect(isCharacter("novato_barrial")).toBe(true);
     expect(isCharacter("toString")).toBe(false);
+  });
+  it("that are gone are read as the ones in their place", () => {
+    expect(isCharacter("novata_inicio")).toBe(false);
+    expect(readCharacter("novata_inicio")).toBe("novata");
+    expect(readCharacter("novato_barrial")).toBe("novato_barrial");
+    expect(readCharacter("toString")).toBeNull();
   });
 });
 

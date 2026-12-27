@@ -85,7 +85,7 @@ def chain_family(chain: Sequence[str]) -> str | None:
         levels = [LADDER.index(TrucoCall(c)) for c in calls]
     except ValueError:
         return None
-    # A truco chain only climbs (a jump is an irregular canto left unobjected, 12.1, 13.3).
+    # A truco chain only climbs (a jump is an irregular canto left unobjected, 12.1, 12.3).
     return "truco" if all(a < b for a, b in zip(levels, levels[1:], strict=False)) else None
 
 

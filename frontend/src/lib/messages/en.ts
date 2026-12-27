@@ -4,12 +4,8 @@ import type { SharedKey } from "./es";
 export const en: Record<SharedKey, string> = {
   "nav.rules": "Rules",
   "lang.label": "Language",
-  "rules.title": "Official rules of play",
-  "rules.intro":
-    "Rules of Se Pica Truco Series Argentina (TSA), 2026 Edition, organized by topic. Game terms are kept in Spanish.",
-  "rules.source":
-    "Source: sepica.com.ar/reglamento, last updated 4 November 2026. This translation is unofficial; the Spanish text prevails.",
-  "rules.chapters": "Ch.",
+  "rules.title": "The rules",
+  "rules.intro": "How truco is played in Ignitro, by topic. Game terms stay in Spanish.",
   "rules.contents": "Sections",
   "rules.prev": "Previous",
   "rules.next": "Next",
@@ -18,7 +14,7 @@ export const en: Record<SharedKey, string> = {
   "bots.name": "Bot name",
   "bots.save": "Save bot",
   "bots.delete": "Delete",
-  "home.tagline": "With señas, envido and the Se Pica TSA reglamento. You bring the lies.",
+  "home.tagline": "With señas, envido and pica-pica. You bring the lies.",
   "home.rules": "Reglamento",
   "play.bot": "Bot",
   "play.name": "Name",
@@ -252,7 +248,6 @@ export const en: Record<SharedKey, string> = {
   "profile.clothes": "{name}'s clothes",
   "profile.clothesGroup": "Clothes",
   "profile.ownClothes": "Their own",
-  "profile.firstClothes": "Scarf",
   "profile.locked": "to be won",
   "profile.winLeague": "{league}: finish first to win {name}.",
   "profile.winSeries": "{league}: beat {name} in the series to win them.",
@@ -404,7 +399,7 @@ export const en: Record<SharedKey, string> = {
   "howto.variants": "This table's variants",
   "howto.senas.title": "Señas",
   "howto.senas":
-    "The only señas allowed (Anexo C). They may be true or false; only the player looking at you face to face sees them.",
+    "The only señas allowed. They may be true or false; only the player looking at you face to face sees them.",
   "howto.senas.key": "Key",
   "howto.more": "The full rules are in",
   "sena.gesture.cejas": "Raise both eyebrows",
@@ -417,7 +412,7 @@ export const en: Record<SharedKey, string> = {
   "sena.gesture.nariz": "Wrinkle the nose",
   "home.learn": "Learn to play",
   "home.learnHint": "From what a four is worth to game theory, in short levels.",
-  "home.rulesHint": "Examples and the official Se Pica TSA reglamento, to settle arguments.",
+  "home.rulesHint": "Examples and the reglamento, to settle arguments.",
   "home.settingsHint": "Profile, controls, sound and language.",
   "home.profile": "Your profile",
   "menu.soon": "Coming soon",
@@ -835,8 +830,7 @@ export const en: Record<SharedKey, string> = {
   "setup.ownVariants": "own variants",
   "setup.pointsUsual": "The usual ones",
   "version.reglamento": "Reglamento",
-  "version.reglamento.hint":
-    "Se Pica's: no flor, and in malas the falta envido is worth the partido.",
+  "version.reglamento.hint": "No flor, and in malas the falta envido is worth the partido.",
   "version.cordobes": "Cordobés",
   "version.cordobes.hint":
     "With flor and contraflor. The falta envido is always worth what the leader needs to win.",

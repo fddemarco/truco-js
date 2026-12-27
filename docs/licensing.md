@@ -35,6 +35,7 @@ The server's Python packages aren't given to anyone, so they aren't in the app's
 **To add something:**
 
 - **It needs a licence that lets a closed, paid app ship it.** No GPL, AGPL or "non-commercial", and nothing without a clear origin.
+- **Rules of a game:** anyone can use them, but not somebody's text. Read the sources, write the rules in our own words, and cite the sources in the reglamento ([why](adr/2026-12-27-trucos-rules-in-our-own-words.md)).
 - **An npm package:** nothing to write. If the build or `licenses.test.ts` refuses its licence, read it. Add it to `ALLOWED` in `licenses.mjs` only if it asks for no more than a notice, or, like the MPL, only covers its own files. Otherwise look for another package.
 - **Anything else:** a line in the file above that fits, in the same pull request.
 - **Don't change a package under the MPL** (Pyodide, the purchases plugin) without publishing the changed files. The Spanish word list is under it too: `tools/words/` is its source, and has to stay public while the app has the word game.
@@ -43,6 +44,5 @@ The server's Python packages aren't given to anyone, so they aren't in the app's
 
 Checked on 2026-12-27. Delete each line once it is settled.
 
-- **Truco's reglamento is Se Pica's text.** `docs/reglamento-truco-sepica.md` and the pages in `frontend/src/lib/rules/` follow the document at sepica.com.ar/reglamento, whose site says "© 2026 Truco Series Argentina · Se Pica", and no permission is recorded. Rules can be used by anyone, but not somebody's text, and their name in the app can look like an endorsement. Either get their permission in writing, or rewrite the pages in our own words without their name.
 - **Nine sounds and pieces of music, and the page's background, have no recorded origin:** `menu-1` to `menu-3`, `music-1`, `music-2`, `settings`, `card`, `shuffle` and `turn` in `frontend/static/audio/`, and `frontend/static/ui/pattern.webp`. Write where each came from in its notice, or replace it.
 - **The model that reads faces has no clear licence.** Google's page for it doesn't say one. The browser gets it from Google, so we don't give out copies, but find out before the camera goes in the Android app. MediaPipe's notice also says that it sends usage metrics to Google and that players have to agree to that.

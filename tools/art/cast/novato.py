@@ -57,6 +57,7 @@ NO_CHIN = {
     for sena, parts in FACE["senas"].items()
     if sena in ("03", "04", "05", "06", "07")
 }
+# Without clothes: what he is dressed over.
 PLAIN = Avatar(
     "novato",
     "Novato",
@@ -80,8 +81,7 @@ def dressed(outfit: str, cap: str = "") -> str:
     return w.body(w.PUFFY_BOX, w.oval(256, 254, 130, 130.5), outfit, *head)
 
 
-# In the story he changes with each tier.
 HOODIE = {"skin": LOOK.skin, "skin-shade": LOOK.shade}
 CAP = ("#a0dbf0", "#75afcd", "#c3f2fa")
-AVATAR = PLAIN
-AVATARS = [PLAIN, *outfits.wear(PLAIN, dressed, HOODIE, LOOK, CAP, "#fff4e2")]
+AVATARS = outfits.wear(PLAIN, dressed, HOODIE, LOOK, CAP, "#fff4e2")
+AVATAR = AVATARS[0]
