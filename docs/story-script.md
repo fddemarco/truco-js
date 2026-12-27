@@ -71,7 +71,7 @@ Each chapter opens with its places, described like the sets of a play. The table
 
 Every score on a table is kept with fire matches, as in any club. Four matches make a square and the fifth crosses it from corner to corner, so each closed square is five points.
 
-- **The matches:** new ones, never lit, of pale wood with a red head. Only one is ever lit in the whole story: the last match, in 5.6 of chapter 6. They come out of a matchbox that stays by the deck.
+- **The matches:** new ones, never lit, of pale wood with a red head. Only one is ever lit in the whole story: the last match, in 5.6 of chapter 6. The burning one on your cap is only a badge. They come out of a matchbox that stays by the deck.
 - **Where they lie:** flat on the table, in a row in front of whoever won them. Each player has their own row.
 - **How each score looks:** 1 is one match. 3 is a square with one side missing. 11 is two closed squares and one match. 22 is four closed squares and two matches. 29 is five closed squares and one with no diagonal: it is one match short of 30.
 - **What never changes:** the count is right in every drawing where the whole row is seen. Where the script gives no score, something covers the end of the row.
@@ -87,8 +87,14 @@ Every score on a table is kept with fire matches, as in any club. Four matches m
 
 ### Who is in it, and what they wear
 
-- **You:** a wool beanie with a pom-pom and a hoodie, as on your avatar. Jeans and canvas shoes with a worn toe. Novato is in pale blue and green, Novata in pink and lilac with two blond bunches. Your clothes get better with each league you win.
-- **The pupil:** the other one, in their own clothes, with sleeves that are too long and a pocket where everything fits.
+- **You:** Novato in a pale blue hat and a green hoodie, Novata in a pink hat and a lilac hoodie, with two blond bunches. Jeans and canvas shoes with a worn toe. Each league you win changes one thing, as on your avatar in the story.
+- **What you wear in each chapter:**
+  - **Chapter 1:** a wool beanie with a pom-pom, a red and cream striped scarf with a fringe, and the hoodie.
+  - **Chapter 2 and Cantera’s interlude:** a cap with a burning match on its badge replaces the beanie. The scarf and the hoodie stay.
+  - **Chapter 3 and Escribana’s interlude:** the cap and the hoodie, and no scarf any more.
+  - **Chapter 4 and Barracuda’s interlude:** the same, with sunglasses up on the cap.
+  - **Chapters 5 and 6:** the cap, the sunglasses, and a black sweater with a high neck instead of the hoodie.
+- **The pupil:** the other one, always dressed as on the first night, with the beanie and the same scarf, with sleeves that are too long and a pocket where everything fits.
 - **Roca:** in his seventies and thin, with a straight back. A black beret, thick white eyebrows and moustache, a brown cardigan with one button that doesn’t match, a grey shirt closed to the neck, and dark trousers with a crease. He moves slowly and never wastes a gesture.
 - **Roca the champion:** no beret, white hair combed back, a wine tie, and the black suit of an Ignitro champion: the name on the back of its jacket and the logo on its pin.
 - **The regulars of the club:** always the same six. A bald man with a yellow moustache; a woman with a bun and round glasses; a thin man in a red cap; a big man in braces; an old lady with a shawl and a fan; and the barman, with a cloth on his shoulder.
@@ -412,7 +418,7 @@ How alike the two of you have become.
 - **The corridor:** very long, with a polished marble floor that reflects everything and a dark red carpet down the middle. Tall windows on the left. On the right, marble heads on pedestals, all of them serious.
 - **At the end:** a red rope between two brass posts, and two doors open to the light of the hall. On the right of the rope, a wooden bench with a green cushion, against the wall. On the left, the doorman’s stool with his folded newspaper.
 - **People:** the doorman, very old, in a long blue coat with gold buttons and white gloves. Two players go by with their eyes on the floor.
-- **How we see it:** 1.3b from the foot of the steps. 1.3c from behind the two of you. 2.2 from the side, with the rope across the drawing. 2.3 from inside the hall: Roca’s shoes on one side of the rope, yours on the other. 2.4 very near, his hands on your collar. 2.4a over your shoulder, with the bench in the light of a window.
+- **How we see it:** 1.3b from the foot of the steps. 1.3c from behind the two of you. 2.2 from the side, with the rope across the drawing. 2.3 from inside the hall: Roca’s shoes on one side of the rope, yours on the other. 2.4 very near, his hands on your hood. 2.4a over your shoulder, with the bench in the light of a window.
 
 ### The hall of the Mundial (2.1, 2.4b to 4.1)
 
@@ -442,7 +448,7 @@ How alike the two of you have become.
 | 2.1 | The whole width: a huge hall, rows of tables, one clock. Nobody talks. |  | NEW, KEY |
 | 2.2 | The old doorman sees Roca and lifts the rope, without asking for his pass. |  | NEW |
 | 2.3 | Roca doesn’t step over it. | Yo espero acá. | NEW ×2, KEY |
-| 2.4 | You pull his sleeve. He straightens your collar. | Ya sabés. | REUSE 2.3 (+ hands) ×2 |
+| 2.4 | You pull his sleeve. He straightens the hood on your shoulders. | Ya sabés. | REUSE 2.3 (+ hands) ×2 |
 | 2.4a | You step over the rope and look back. Roca sits down on a bench by the door, with the suit bag on his knees. |  | NEW ×2, TRANSITION |
 | 2.4b | You walk alone between the rows of tables. Something golden shines at the end. |  | NEW ×2, TRANSITION |
 | 3.1 | Alone, in front of the cup. Its plate says 29-3. |  | NEW ×2, MOTIF |
@@ -539,7 +545,7 @@ He believes the last bluff for a good reason. One mano before, with exactly the 
 - **Roca’s table:** two rows of matches in squares, each ending under something: his under the thermos, yours under your elbow. The deck, two mates, the cold thermos, an empty plate with crumbs, the beret on one corner, and beside it, face up, the lucky four of cups with its bent corner. The three old cards stay in your pocket until 5.1.
 - **The rest of the room:** chairs still upside down on the other tables. The suit bag on the rack, dry now. The old photo on the right-hand wall, and next to it a nail with nothing on it.
 - **Roca:** in the suit, a little less perfect as the night goes on. First the tie is loose, then a lock of white hair falls on his forehead.
-- **You:** your best clothes, with the sleeves rolled up and shadows under your eyes.
+- **You:** the black sweater, with the sleeves rolled up and shadows under your eyes.
 - **Behind the bar:** the pupil, Cantera, Escribana and Promesera, squeezed together with only their eyes and hats above the zinc. Broken pieces of a cup on the floor.
 - **How we see it:** 0.1 and 0.2 from the pavement opposite. 1.1 from the side, both of you in profile, with the window between you. 1.2 and 2.4 straight from the front, at exactly the same distance: you from the waist up, your cards against your chest, nothing behind. 1.3, 3.1 and 3.2 from your chair. 1.4, 1.4a, 2.1 and 3.4 from above the felt. 2.2 and 2.3 very near your face. 4.1 very near the moustache. 4.2 from the side again, with the sun coming in. 4.2a from behind the bar, between two hats. 4.3 from the table. 4.3a from above.
 - **The old cards (5.1 to 5.4):** from Roca’s side of the table, so that we see them as he does. The string is thin and grey, with a knot that has gone hard, and it holds the last match against the top card. Behind him, out of focus, Promesera has a hand over her mouth.
