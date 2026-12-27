@@ -7,3 +7,5 @@ Everything else in that decision stays: relaxed brows, both eyes the same and no
 The half-smile goes up on the side of the 04. It is not taken for one: the seña is a wide open grin with the teeth showing, which goes up to the cheek.
 
 The straight mouth stays only in 12, where the wrinkled nose presses it.
+
+Nobody has a nose. Cabulera, Cazadora, Sombra and Voltio had a small one, and it sat in the middle over a mouth that goes to one side, so the mouth looked out of place. Without it, and with the mouth a little higher, they rest like the other six. The wrinkles of 12 go on the bridge as before: Tiburón never had a nose and his read well.
