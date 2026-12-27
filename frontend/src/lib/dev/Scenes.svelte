@@ -6,14 +6,17 @@
   import { sceneOf } from "$lib/victory/scenes";
   import { BUILT, MS, type Word } from "$lib/victory/types";
   import Victory from "$lib/victory/Victory.svelte";
+  import Frame from "./Frame.svelte";
   import { solo } from "./solo";
 
   // The MVP's scenes: whole, with each of the words, or stopped at a second, with any entrance;
   // and each sound by itself. The ticks choose which words are heard in the games.
   let {
+    phone = $bindable(),
     voices,
     onchange,
   }: {
+    phone: boolean;
     voices: Record<string, string[]>;
     onchange: (character: string, words: string[]) => void;
   } = $props();
@@ -29,8 +32,6 @@
   const scene = $derived(enters ? { ...own[which], enters } : own[which]);
   const chosen = $derived(voices[scene.character] ?? []);
 
-  /** In the shape of a phone, instead of a computer's. */
-  let tall = $state(false);
   let at = $state(BUILT);
   let run = $state.raw<{ word?: Word } | null>(null);
   function play(word?: Word) {
@@ -70,12 +71,7 @@
   </select>
 </div>
 
-<!-- What is fixed to the window stays in this box. -->
-<div
-  class="relative mx-auto overflow-hidden rounded-xl bg-black [contain:layout_paint] {tall
-    ? 'aspect-[412/915] h-[60dvh]'
-    : 'aspect-video'}"
->
+<Frame bind:phone class="bg-black">
   {#key run ?? scene}
     <Victory
       {scene}
@@ -87,10 +83,7 @@
       }}
     />
   {/key}
-</div>
-<label class="flex min-h-11 items-center gap-2 text-sm">
-  <input type="checkbox" class="h-5 w-5" bind:checked={tall} /> Como en un teléfono
-</label>
+</Frame>
 <label class="flex items-center gap-3 text-sm">
   Cuadro por cuadro
   <input

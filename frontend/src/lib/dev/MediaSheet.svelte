@@ -28,6 +28,8 @@
     onvoices: (character: string, words: string[]) => void;
     onClose: () => void;
   } = $props();
+  /** Whose window the animations are seen in: the same in both tabs. */
+  let phone = $state(false);
 </script>
 
 <Sheet title="Ver y escuchar" icon="eye" wide {onClose}>
@@ -43,9 +45,9 @@
       {/each}
     </div>
     {#if tab === "scenes"}
-      <Scenes {voices} onchange={onvoices} />
+      <Scenes bind:phone {voices} onchange={onvoices} />
     {:else if tab === "words"}
-      <Words />
+      <Words bind:phone />
     {:else if tab === "images"}
       <Images />
     {:else}

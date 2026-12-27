@@ -70,6 +70,14 @@ describe("the popup", () => {
     await fireEvent.click(screen.getByText("Inferno"));
     expect(played).toEqual(["/audio/cheers/inferno.ogg"]);
   });
+  it("goes from a computer's window to a phone's, and stays there in the other tab", async () => {
+    open("scenes");
+    await fireEvent.click(screen.getByText("Ver en teléfono"));
+    expect(document.querySelector<HTMLElement>(".stage")?.style.width).toBe("412px");
+    await fireEvent.click(screen.getByText("Palabras de la mesa"));
+    await fireEvent.click(screen.getByText("Ver en compu"));
+    expect(document.querySelector<HTMLElement>(".stage")?.style.width).toBe("1280px");
+  });
   it("shows a picture large, and the next one", async () => {
     open("images");
     const [first, second] = foldersOf("images")["avatars/roca"];
