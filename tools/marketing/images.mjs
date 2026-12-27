@@ -58,7 +58,7 @@ const CAST = [
   ["tiburon", "Tiburón"],
   ["maniaca", "Maníaca"],
   ["roca", "Roca"],
-  ["novato_inicio", "Novato"],
+  ["novato", "Novato"],
   ["calculadora", "Calculadora"],
   ["fanfarron", "Fanfarrón"],
   ["cabulera", "Cabulera"],
@@ -120,7 +120,7 @@ const POSTS = [
       .g span { display: block; height: 110px; font-size: 30px; line-height: 1.2; }
       .g em { display: block; margin: 4px -20px 0; font-size: 26px; text-wrap: nowrap; }`,
     html: `${dots(ink, 0.1)}<div class="abs d" style="left:0;right:0;top:70px;text-align:center;font-size:120px">Las señas del truco</div>
-      <div class="abs g">${SENAS.map(([id, what, how]) => `<div><img src="${avatar("novato_inicio", `sena_${id}`)}"><b>${what}</b><span>${how}</span></div>`).join("")}</div>
+      <div class="abs g">${SENAS.map(([id, what, how]) => `<div><img src="${avatar("novato", `sena_${id}`)}"><b>${what}</b><span>${how}</span></div>`).join("")}</div>
       ${logo(foot)}<div class="abs" style="right:64px;bottom:62px;font-weight:600;font-size:30px">Guardala para el asado</div>`,
   },
   {

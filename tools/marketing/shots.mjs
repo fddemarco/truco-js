@@ -189,7 +189,7 @@ async function nacional(browser, lang) {
   const features = { story: { site: true }, shop: { site: true } };
   const page = await phone(browser, {
     lang,
-    profile: { character: "novato_inicio" },
+    profile: { character: "novato" },
     keep: {
       story: JSON.stringify(story),
       "flags.draft": JSON.stringify({ as: "site", draft: { features } }),

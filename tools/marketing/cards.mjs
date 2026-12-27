@@ -88,7 +88,7 @@ const pupil = (id, file, first, then) => ({
     .rays { inset: -400px; background: repeating-conic-gradient(from 4deg at 1190px 740px, #EE5A2C 0 9deg, transparent 9deg 18deg); transform-origin: 1190px 740px; }
     img { position: absolute; width: 660px; left: 460px; top: 26px; }
     .ask { left: 60px; top: 438px; font-size: 54px; line-height: normal; color: ${cream}; transform-origin: 0 50%; }`,
-  html: `<div class="abs up"><img src="${avatar(`${id}_inicio`, "base")}"><div class="abs d t" style="top:215px">${first}</div></div>
+  html: `<div class="abs up"><img src="${avatar(id, "base")}"><div class="abs d t" style="top:215px">${first}</div></div>
     <div class="abs low"><div class="abs rays"></div><img class="champion" src="${avatar(`${id}_mundial`, "base")}">
     <div class="abs d t then" style="top:170px;color:${cream}">${then}</div><div class="abs hand ask">¿Podés hacerlo?</div>
     <div class="abs logo">${logo("left:60px;top:560px;width:250px", true)}</div></div>`,
