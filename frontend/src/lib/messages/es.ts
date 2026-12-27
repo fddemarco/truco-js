@@ -271,6 +271,12 @@ export const es = {
   "settings.profile": "Perfil",
   "settings.sound": "Sonido",
   "settings.language": "Idioma",
+  "settings.about": "Acerca de la app",
+  "about.rights": "Todos los derechos reservados.",
+  "about.licenses": "Licencias",
+  "about.licensesIntro":
+    "Lo que hicieron otros y está en la app, con la licencia de cada uno. Los textos legales están en su idioma original.",
+  "about.licensesFailed": "No se pudieron cargar las licencias.",
   "settings.theme": "Día y noche",
   "theme.auto": "Como el dispositivo",
   "theme.day": "Día",

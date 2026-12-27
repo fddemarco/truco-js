@@ -1,0 +1,37 @@
+Copyright © 2026 Ignitro. All rights reserved.
+
+This repository holds Ignitro's source code, art, music, texts and documentation.
+They are not open source. Being able to read them here gives nobody permission to
+use, copy, change, publish, distribute or sell them, or anything made from them, in
+whole or in part, without the owner's permission in writing.
+
+While the repository is public on GitHub, GitHub's Terms of Service let its users
+view it and fork it there. Nothing else is allowed.
+
+The name Ignitro, its logo and its characters are not licensed either.
+
+What others made keeps its own licence, and this notice takes nothing away from it:
+frontend/licenses/, frontend/static/audio/LICENSES.md,
+backend/app/palabras/words/LICENSES.md and the licence inside each package that the
+app is built with. The app shows them all at /licenses.
+
+The software is provided "as is", without warranty of any kind.
+
+--------------------------------------------------------------------------------
+
+Copyright © 2026 Ignitro. Todos los derechos reservados.
+
+Este repositorio contiene el código fuente, el arte, la música, los textos y la
+documentación de Ignitro. No son de código abierto. Poder leerlos acá no autoriza a
+nadie a usarlos, copiarlos, modificarlos, publicarlos, distribuirlos ni venderlos,
+ni a hacerlo con obras derivadas, en todo o en parte, sin permiso escrito del titular.
+
+Mientras el repositorio sea público en GitHub, sus Términos de Servicio permiten a
+sus usuarios verlo y hacer un fork ahí. No se permite nada más.
+
+El nombre Ignitro, su logo y sus personajes tampoco se licencian.
+
+Lo que hicieron otros conserva su propia licencia, y este aviso no le quita nada: está
+en los archivos nombrados arriba y en la app, en /licenses.
+
+El software se ofrece "tal cual", sin garantías de ningún tipo.

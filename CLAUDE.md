@@ -20,6 +20,7 @@ Each fact has one home. Read the one you need, and change it in the same pull re
 | The API | `docs/api.md`, and a game's own routes in `docs/api/<game>.md` |
 | How the UI looks and behaves | `docs/table-design.md`: read it before changing the UI |
 | Deploying, the Android app, making art | `docs/deployment.md`, `docs/android.md`, `docs/art-prompts.md` |
+| Whose it is, and the licences of what others made | `LICENSE`, `docs/licensing.md`: read it before adding a package, a sound, a font or a picture |
 | Modo Fiesta; truco's story mode | `docs/party-mode.md`; `docs/story-mode.md` |
 | Voice, camera and the offline tools | `docs/experiments.md` |
 | Why something is the way it is | `docs/adr/` (architecture) and `docs/ui-decisions/` (UI) |
