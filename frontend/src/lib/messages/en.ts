@@ -210,6 +210,7 @@ export const en: Record<SharedKey, string> = {
   "game.manoPoints": "End of the mano: {ta} +{a} · {tb} +{b}",
   "game.cantos": "Sing",
   "game.other": "Other",
+  "game.more": "More moves",
   "game.interference": "interference",
   "game.claimUpheld": "reclamo upheld",
   "game.claimRejected": "reclamo rejected",
@@ -306,7 +307,7 @@ export const en: Record<SharedKey, string> = {
   "controls.keyHints":
     "Keys: on a computer, Tab shows or hides the keys and the bar of señas (the keys work either way).",
   "controls.touch.cantos":
-    "Cantos: the buttons are always in the same place, bottom right (at the very bottom on a phone). On top, the envido; below, No quiero, Quiero and Truco. The icon is irse al mazo. Greyed out: what can't be sung now.",
+    "Cantos: the buttons are always in the same place, bottom right (at the very bottom on a phone). On top, the envido; below, No quiero, Quiero and Truco. The icon is irse al mazo. Greyed out: what can't be sung now. With the interactive rules, the arrow shows the other moves.",
   "controls.touch.senas":
     "Señas: on a phone, tap your face, at the top right or at the table, and pick one; hold it and it lasts longer. On a computer, press and hold a face in the bar on the left. Bots make theirs while you are looking at them: the table starts out looking at your partner.",
   "controls.touch.look":

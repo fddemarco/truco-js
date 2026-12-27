@@ -287,11 +287,15 @@ the bottom right on a computer and along the bottom on a phone:
 | Envido (the bet sizes)     | Envido · Real envido · Falta envido (the all-in)                                                                                                       |
 | Envido, during a flor      | Flor · Contraflor · Contraflor al resto, with the envido's keys: a flor closes the envido, so the two are never both possible                            |
 | Main (fold / call / raise) | No quiero, Son buenas or the mazo · Quiero, Aceptar perdón or your tanto · Truco, then Quiero retruco / Quiero vale cuatro                             |
-| Extras                     | the rarer moves (interactive mode), truco levels past the next one (skipping the chain, 12.3), other numbers to declare. The row stays even when empty |
+| Extras                     | the mazo when No quiero has its slot, other numbers to declare; in interactive mode, the arrow, Reclamar and Objetar. The row stays even when empty |
 
 - **A slot never moves and never disappears.** With nothing legal, it shows the move it
   usually holds (the mazo, Quiero, the next truco level), greyed out and disabled, with no
   key badge. Invisible slots looked like a bug.
+- **The rarer moves are behind an arrow** (interactive mode only): showing the cards, tapar, the
+  team's mazo, a pardon, truco levels past the next one (12.3). It opens them in a layer on top of
+  the cards, with the style and size of the other buttons, so nothing under it moves. A move, a
+  touch outside or Escape closes it. Reclamar and Objetar stay out of it: their time passes.
 - **Moves act at once:** a click, a tap or their key. There is no hold to confirm and no
   confirmation dialog. Only giving the game up (Rendirse) and, for the host, ending it ask
   first: they end it for everyone.

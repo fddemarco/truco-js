@@ -1174,6 +1174,7 @@
             tanto={view.my_tanto}
             trucoLevel={view.truco_level}
             {florPending}
+            expands={view.mode === "interactive"}
             compact
           />
         </div>
@@ -1467,6 +1468,7 @@
             showKeys={keyHints}
             trucoLevel={view.truco_level}
             {florPending}
+            expands={view.mode === "interactive"}
           />
         </div>
       </div>

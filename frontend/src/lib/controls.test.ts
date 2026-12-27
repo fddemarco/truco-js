@@ -115,6 +115,12 @@ describe("the action panel", () => {
     expect(slots.raise?.kind).toBe("truco");
     expect(kinds(slots.extras)).toEqual(["retruco", "vale_cuatro"]);
   });
+
+  it("keeps Reclamar and Objetar out of the extras: their time passes", () => {
+    const slots = panelSlots([a("tapar"), a("objetar"), a("mostrar"), a("reclamar")], null);
+    expect(kinds(slots.replies)).toEqual(["reclamar", "objetar"]);
+    expect(kinds(slots.extras)).toEqual(["mostrar", "tapar"]);
+  });
 });
 
 describe("card keys", () => {
