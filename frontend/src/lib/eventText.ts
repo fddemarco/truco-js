@@ -1,5 +1,5 @@
 /**
- * The table's moves in words: the banners, the move log and what a player says out loud.
+ * The table's moves in words: the banners and what a player says out loud.
  * Pure functions of the event and the view, so both table layouts and the tests share them.
  * Game terms (envido, truco, quiero...) stay in Spanish in every locale.
  */
@@ -14,15 +14,14 @@ import { describeParty } from "$lib/party/events";
 /** A seat's name. */
 export type NameOf = (seat: number | null | undefined) => string;
 
-/** An event in words. `withName: false` leaves out who did it, for the log's avatars. */
+/** An event in words. */
 export function describeEvent(
   e: GameEvent | Beat,
   view: Pick<GameView, "team_names">,
   nameOf: NameOf,
-  withName = true,
 ): string {
   const who = nameOf(e.seat);
-  const by = (text: string) => (withName ? `${who}: ${text}` : text);
+  const by = (text: string) => `${who}: ${text}`;
   const party = describeParty("event" in e ? e.event : e, nameOf, view.team_names);
   if (party !== null) return party;
   switch (e.kind) {

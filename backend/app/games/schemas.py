@@ -511,6 +511,8 @@ class GameView(TableView[SeatView]):
     # carta trucha counts by its face, Tanto mágico adds 3).
     my_tanto: int | None = None
     actions: list[ActionModel] = []
+    # Señas made as moves (strict mode's, and a bot's in either) that this seat noticed; the table
+    # shows each once the viewer looks at who made it.
     senas_seen: list[SenaSeenView] = []
     party: PartyView | None = None  # Modo Fiesta
     # Moves as steps, to show one at a time: the steps after the request's `since`, or on

@@ -161,3 +161,14 @@ def test_off_turn_senas_when_configured():
 def test_no_off_turn_senas_by_default():
     h = redonda(1, 0)
     assert h.actions_for(4) == []
+
+
+def test_a_person_never_misses_a_partners_sena():
+    # 14.4: what a bot signs waits for the person to look at it, so chance only settles what
+    # bots notice, and what escapes to the rivals.
+    h = redonda(0, 0)
+    h.people = frozenset({3, 4})
+    h.apply(Action.signal(Sena.TRES))
+    assert [s.sena for s in h.senas_seen(4)] == [Sena.TRES]  # a partner across
+    assert h.senas_seen(2) == []  # a partner, but a bot
+    assert h.senas_seen(3) == []  # a rival: only by the leak

@@ -48,7 +48,7 @@ from app.games.views import (
     steps_for,
 )
 from app.truco.cards import Card, Suit
-from app.truco.codes import SENA_BASE, SENAS, card_id, legal_by_code, sim_code
+from app.truco.codes import SENA_BASE, SENAS, card_id, legal_by_code, sena_code, sim_code
 from app.truco.config import Format, GameConfig, RuleMode
 from app.truco.envido import PICA_PICA_FALTA_ENVIDO, tanto
 from app.truco.flor import FlorResult
@@ -222,10 +222,14 @@ class GameSession(TableGame[GameView]):
                     raise Forbidden("not a client-side bot's seat")
                 self._server_move(seat)
             else:
+                sena = self._bot_sena(seat, wanted)
                 action = legal_by_code(hand.legal_actions(seat), wanted)
-                if action is None:
+                if sena is not None:
+                    self._make_bot_sena(seat, sena)
+                elif action is not None:
+                    self._apply(seat, action)
+                else:
                     raise GameError(f"illegal move {wanted}")
-                self._apply(seat, action)
             self._run_bots()
             self._touch()
             state = self._bot_state(seat)
@@ -236,6 +240,23 @@ class GameSession(TableGame[GameView]):
                     state.next = self._bot_state(turn)
             return state
 
+    def _bot_sena(self, seat: int, wanted: int) -> Sena | None:
+        """The interactive seña a client-side bot asks for with a sim code, if it may make it."""
+        contest = self._sim_contest(seat)
+        if contest is None or self.seats[seat].client_bot is None:
+            return None
+        return next((s for s in contest.bot_senas(seat) if sena_code(s) == wanted), None)
+
+    def _make_bot_sena(self, seat: int, sena: Sena) -> None:
+        """Interactive: a bot's seña is no move of the game, like a person's, so it has no event
+        and no step. The sims keep it as their own (`_bot_state`)."""
+        contest = self._sim_contest(seat)
+        assert contest is not None
+        contest.bot_sena(seat, sena)
+        self.sim_moves.append((seat, sena_code(sena)))
+        self.stats_log.move(seat, "sena")
+        log.info("game.bot_sena", game_id=self.id, seat=seat)
+
     def _bot_state(self, seat: int, any_seat: bool = False) -> BotState:
         if not any_seat and self.seats[seat].client_bot is None:
             raise Forbidden("not a client-side bot's seat")
@@ -244,6 +265,7 @@ class GameSession(TableGame[GameView]):
         duel = contest is not None and contest.pica_pica
         to_act = hand.to_act if hand is not None and not self.finished else None
         legal = hand.legal_actions(seat) if hand is not None and to_act == seat else []
+        senas = contest.bot_senas(seat) if contest and to_act == seat and not any_seat else []
         return BotState(
             seat=seat,
             version=self.version,
@@ -269,7 +291,8 @@ class GameSession(TableGame[GameView]):
             if contest and not duel
             else [],
             legal=sorted(
-                c for a in legal if (c := sim_code(a)) is not None and (c < SENA_BASE or not duel)
+                [c for a in legal if (c := sim_code(a)) is not None and (c < SENA_BASE or not duel)]
+                + [sena_code(s) for s in senas]
             ),
             duel=sorted(contest.seats, key=team_of) if contest and duel else [],
             falta=self._sim_falta(contest),
@@ -513,6 +536,11 @@ class GameSession(TableGame[GameView]):
         self._contest = None
         self.deal_at = None
         hand = self.match.hand
+        people = frozenset(i for i, s in enumerate(self.seats) if s.kind == "human")
+        if isinstance(hand, Contest):
+            hand.people = people
+        elif isinstance(hand, PicaPicaHand):
+            hand.seat_people(people)
         if hand is not None:
             self.stats_log.deal(
                 len(self.match.history) + 1, {s: list(c) for s, c in hand.hands.items()}

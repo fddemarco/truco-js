@@ -42,6 +42,10 @@ def card_of(card: int) -> Card:
     return Card(NUMBERS[card % 10], SUITS[card // 10])
 
 
+def sena_code(sena: Sena) -> int:
+    return SENA_BASE + SENAS.index(sena)
+
+
 def code(action: Action) -> int:
     """The code of a move; ValueError for one the sim doesn't have (interactive moves)."""
     if action.kind == ActionKind.PLAY:
@@ -49,7 +53,7 @@ def code(action: Action) -> int:
         return card_id(action.card)
     if action.kind == ActionKind.SENA:
         assert action.sena is not None
-        return SENA_BASE + SENAS.index(action.sena)
+        return sena_code(action.sena)
     if action.kind not in CODES:
         raise ValueError(f"no code for {action.kind}")
     return CODES[action.kind]

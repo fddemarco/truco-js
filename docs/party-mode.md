@@ -365,7 +365,7 @@ config, intensity) -> list[str]`, `PartyRun` (deck, next reveal, revealed, charg
 - Table: five slots next to the Scoreboard; a reveal animation at the deal (card flip, name, one
   line); active stage and permanents as chips; charges as a "Poderes" menu in the ActionBar (desktop
   hover/open layouts) and the mobile sheet; targeting (pick your card, then a rival); swap, redraw and
-  trucha reveal animations; key bindings in `keys.ts`; the MoveLog lists powers.
+  trucha reveal animations; key bindings in `keys.ts`.
 - A how-to page for the mode (es/en) outside the reglamento pages, since none of this is reglamento.
 - End screen fun facts: the run's deck and the power that swung the most points.
 

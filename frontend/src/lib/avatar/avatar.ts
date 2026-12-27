@@ -41,7 +41,7 @@ export const SENAS = Object.keys(SPOTS) as Sena[];
 export const SENA_NAMES: Record<Sena, string> = {
   sena_01: "Ancho de espadas",
   sena_02: "Ancho de bastos",
-  sena_03: "Siete bravo (7 de espadas)",
+  sena_03: "Siete de espadas",
   sena_04: "Siete de oros",
   sena_05: "Un tres",
   sena_06: "Un dos",

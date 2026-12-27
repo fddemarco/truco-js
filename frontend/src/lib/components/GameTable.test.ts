@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GameAction, GameView } from "$lib/api/client";
 import type { Beat } from "$lib/animation";
 import { avatarSrc, CHARACTERS, characterFor } from "$lib/avatar/avatar";
-import { SENA_PRESS_MS } from "$lib/controls";
+import { SENA_PRESS_MS, SENA_TAP_MS } from "$lib/controls";
 import { updateProfile } from "$lib/profile.svelte";
 import { appScreen } from "$lib/screen.svelte";
 import GameTable from "./GameTable.svelte";
@@ -313,18 +313,9 @@ describe("GameTable", () => {
     expect(screen.queryByRole("button", { name: /Cortar/ })).toBeNull();
   });
 
-  it("shows the score, the result and, when asked for, the moves", async () => {
+  it("shows the score and the result", () => {
     setup(makeView({ result: { kind: "deportivo", winner: 1 }, score: [22, 30] }));
     expect(screen.getByTestId("score-1").textContent).toBe("30");
-    // The log shows only while hovered (no click); it shows who by their avatar.
-    expect(shown(screen.getByTestId("events"))).toBe(false);
-    await fireEvent.mouseEnter(screen.getByTestId("moves"));
-    const log = screen.getByTestId("events");
-    expect(shown(log)).toBe(true);
-    expect(log.textContent).toContain("Truco");
-    expect(within(log).getByRole("img", { name: "P1" })).toBeTruthy();
-    await fireEvent.mouseLeave(screen.getByTestId("moves"));
-    expect(shown(screen.getByTestId("events"))).toBe(false);
     expect(screen.getByRole("status").textContent).toContain("Ganaron Los Teros");
   });
 
@@ -442,7 +433,9 @@ describe("GameTable", () => {
     });
     const avatar = (seat: number) =>
       screen.getByTestId(`seat-${seat}`).querySelector("img[data-variant]")?.getAttribute("src");
-    expect(onLook).toHaveBeenLastCalledWith(5); // straight across first
+    expect(onLook).toHaveBeenLastCalledWith(4); // the partner across first
+    await fireEvent.keyDown(window, { key: "ArrowLeft", code: "ArrowLeft" });
+    expect(onLook).toHaveBeenLastCalledWith(5);
     expect(avatar(5)).toBe(avatarSrc(characterFor(5), "sena_02"));
     expect(avatar(3)).toBe(avatarSrc(characterFor(3))); // not looking at 3 yet
 
@@ -463,6 +456,9 @@ describe("GameTable", () => {
     const looks = [5, null, null, 2, null, 0];
     setup(makeView({ mode: "interactive", looks }));
     const gaze = () => screen.queryByTestId("gaze");
+    // The partner across, whom the table starts on, isn't known to look anywhere.
+    expect(gaze()).toBeNull();
+    await fireEvent.keyDown(window, { key: "ArrowLeft", code: "ArrowLeft" });
     expect(within(screen.getByTestId("seat-5")).getByTestId("gaze")).toBeTruthy();
     expect(gaze()?.dataset.target).toBe("0");
     expect(gaze()?.getAttribute("aria-label")).toBe("P5 mira a P0");
@@ -684,96 +680,6 @@ describe("GameTable", () => {
     });
     expect(screen.queryByText("Ronda 1: gana P5")).toBeNull();
     expect(screen.getByTestId("stack-5").querySelector(".winner")).not.toBeNull();
-  });
-
-  it("logs rondas, envidos and the end of a mano in their own style", async () => {
-    const ev = (kind: string, extra = {}) => ({
-      seat: null,
-      kind,
-      card: null,
-      cards: null,
-      number: null,
-      points: null,
-      upheld: null,
-      stakes: null,
-      tantos: null,
-      source: null,
-      hand_kind: null,
-      power: null,
-      target: null,
-      team: null,
-      words: null,
-      ...extra,
-    });
-    setup(
-      makeView({
-        events: [
-          ev("truco", { seat: 1 }),
-          ev("ronda", { seat: 0, number: 2 }),
-          ev("envido_resuelto", { seat: 3, points: [0, 3] }),
-          ev("fin_mano", { points: [1, 3] }),
-        ],
-      }),
-    );
-    await fireEvent.mouseEnter(screen.getByTestId("moves"));
-    const log = screen.getByTestId("events");
-    const row = (kind: string) => log.querySelector(`[data-kind="${kind}"]`)!;
-    // the winner's name, in their team's colour
-    expect(row("ronda").textContent).toContain("Ronda 2: gana P0");
-    expect(row("ronda").className).toContain("indigo");
-    expect(row("envido_resuelto").textContent).toContain("+3");
-    expect(row("fin_mano").textContent).toMatch(/Fin de la mano.*\+1.*\+3/);
-    expect(row("truco").textContent).toContain("¡Truco!");
-    // newest first
-    expect(log.firstElementChild?.getAttribute("data-kind")).toBe("fin_mano");
-  });
-});
-
-describe("GameTable, envido in the log", () => {
-  const ev = (kind: string, extra = {}) => ({
-    seat: null,
-    kind,
-    card: null,
-    cards: null,
-    number: null,
-    points: null,
-    upheld: null,
-    stakes: null,
-    tantos: null,
-    source: null,
-    hand_kind: null,
-    power: null,
-    target: null,
-    team: null,
-    words: null,
-    ...extra,
-  });
-
-  it("says what an envido is worth, and everyone's envido once it is played", async () => {
-    setup(
-      makeView({
-        me: null, // a spectator sees it too
-        events: [
-          ev("falta_envido", { seat: 1, stakes: [27, 20, 1] }),
-          ev("quiero", { seat: 2 }),
-          ev("envido_resuelto", {
-            seat: 3,
-            number: 31,
-            points: [0, 27],
-            tantos: [25, 7, null, 31, 28, 20],
-          }),
-        ],
-      }),
-    );
-    await fireEvent.mouseEnter(screen.getByTestId("moves"));
-    const log = screen.getByTestId("events");
-    const stakes = (within(log).getByTestId("stakes").textContent ?? "").replace(/\s+/g, " ");
-    expect(stakes).toMatch(/Quiero.*\+27.*\+20/); // a falta: one value per team
-    expect(stakes).toMatch(/No quiero \+1/);
-    const tantos = within(log).getByTestId("envido-tantos");
-    expect(tantos.querySelector('[data-seat="3"]')?.textContent).toMatch(/P3\s*31/);
-    expect(tantos.querySelector('[data-seat="2"]')?.textContent).toMatch(/Son buenas/);
-    expect(log.querySelector('[data-kind="envido_resuelto"]')?.textContent).toContain("+27");
   });
 });
 
@@ -1145,28 +1051,65 @@ describe("GameTable on a phone", () => {
     expect(table.dataset.focus).not.toBe(before);
   });
 
-  it("makes a seña from the wheel on the viewer's own face, as long as it is held", async () => {
+  it("makes a seña from the tray, short with a tap and longer held", async () => {
     vi.useFakeTimers();
     const { onSena } = setup(makeView({ mode: "interactive" }), mobile);
-    const trigger = screen.getByTestId("sena-trigger");
-    // The wheel opens on the face (kept inside the screen); up and right is the nose.
-    await fireEvent.pointerDown(trigger, { pointerId: 1, clientX: 140, clientY: 140 });
-    expect(screen.getByTestId("sena-wheel")).toBeTruthy();
-    await fireEvent.pointerMove(trigger, { pointerId: 1, clientX: 200, clientY: 80 });
-    vi.advanceTimersByTime(SENA_PRESS_MS + 800);
-    await fireEvent.pointerUp(trigger, { pointerId: 1, clientX: 200, clientY: 80 });
-    expect(onSena).toHaveBeenCalledWith("sena_12", "nariz", 800);
-    expect(screen.queryByTestId("sena-wheel")).toBeNull();
-    // Passing over a slice without resting there: nothing is sent.
-    await fireEvent.pointerDown(trigger, { pointerId: 1, clientX: 140, clientY: 140 });
-    await fireEvent.pointerMove(trigger, { pointerId: 1, clientX: 200, clientY: 80 });
-    vi.advanceTimersByTime(SENA_PRESS_MS - 50);
-    await fireEvent.pointerUp(trigger, { pointerId: 1, clientX: 200, clientY: 80 });
-    expect(onSena).toHaveBeenCalledTimes(1);
-    // Let go in the middle: nothing is sent.
-    await fireEvent.pointerDown(trigger, { pointerId: 1, clientX: 140, clientY: 140 });
-    await fireEvent.pointerUp(trigger, { pointerId: 1, clientX: 142, clientY: 141 });
-    expect(onSena).toHaveBeenCalledTimes(1);
+    const sheet = screen.getByTestId("sena-sheet");
+    expect(sheet.dataset.open).toBe("false");
+    await fireEvent.click(screen.getByTestId("sena-button"));
+    expect(sheet.dataset.open).toBe("true");
+    const nose = screen
+      .getByTestId("sena-tray")
+      .querySelector('[data-testid="sena-slot-sena_12"]')!;
+    await fireEvent.pointerDown(nose, { pointerId: 1 });
+    await fireEvent.pointerUp(nose, { pointerId: 1 });
+    expect(onSena).toHaveBeenLastCalledWith("sena_12", "nariz", SENA_TAP_MS);
+    expect(sheet.dataset.open).toBe("false"); // made: the table is back in view
+    // The viewer's own face opens it too.
+    await fireEvent.click(screen.getByTestId("sena-trigger"));
+    expect(sheet.dataset.open).toBe("true");
+    await fireEvent.pointerDown(nose, { pointerId: 1 });
+    vi.advanceTimersByTime(SENA_PRESS_MS + 1500);
+    await fireEvent.pointerUp(nose, { pointerId: 1 });
+    expect(onSena).toHaveBeenLastCalledWith("sena_12", "nariz", 1500);
+    // Sliding off before letting go makes none, and leaves the tray open.
+    await fireEvent.click(screen.getByTestId("sena-button"));
+    await fireEvent.pointerDown(nose, { pointerId: 1 });
+    await fireEvent.pointerUp(nose, { pointerId: 1, clientX: 300, clientY: 300 });
+    expect(onSena).toHaveBeenCalledTimes(2);
+    expect(sheet.dataset.open).toBe("true");
+  });
+
+  it("offers in the tray only the turn's señas in strict mode, and says when there are none", async () => {
+    const legal = action("sena", { sena: "sena_05" });
+    const { onAct } = setup(makeView({ actions: [legal] }), mobile);
+    const tray = within(screen.getByTestId("sena-tray"));
+    expect(tray.getByTestId<HTMLButtonElement>("sena-slot-sena_01").disabled).toBe(true);
+    const tres = tray.getByTestId<HTMLButtonElement>("sena-slot-sena_05");
+    await fireEvent.pointerDown(tres, { pointerId: 1 });
+    await fireEvent.pointerUp(tres, { pointerId: 1 });
+    expect(onAct).toHaveBeenCalledWith(legal);
+    cleanup();
+    setup(makeView({ actions: [], to_act: 1 }), mobile);
+    expect(screen.getByTestId("sena-note").textContent).toContain("en tu turno");
+  });
+});
+
+describe("a bot's seña", () => {
+  const face = (seat: number) =>
+    screen.getByTestId(`badge-${seat}`).querySelector("img")!.getAttribute("src");
+
+  it("is seen from a partner with nothing to tap: the table starts looking at them", () => {
+    setup(makeView({ senas_seen: [{ seat: 4, sena: "sena_05", ronda: 0 }] }));
+    expect(screen.getByTestId("play-area").dataset.focus).toBe("4");
+    expect(face(4)).toContain("sena_05");
+  });
+
+  it("of a rival waits, unannounced, until the viewer happens to look", async () => {
+    setup(makeView({ senas_seen: [{ seat: 3, sena: "sena_05", ronda: 0 }] }));
+    expect(face(3)).not.toContain("sena_05");
+    await fireEvent.click(screen.getByTestId("badge-3").querySelector("button")!);
+    expect(face(3)).toContain("sena_05");
   });
 });
 
