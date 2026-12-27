@@ -4,7 +4,7 @@
   import { SECTIONS } from "$lib/rules";
 </script>
 
-<!-- Someone new gets the controls and the examples first; the official text is below, by topic. -->
+<!-- Someone new gets the controls and the examples first; the reglamento is below, by topic. -->
 <section class="card mb-6 space-y-4">
   <h1 class="text-2xl font-black">{t("settings.howto")}</h1>
   <HowToPlay link={false} />
@@ -21,13 +21,8 @@
           class="block rounded-md border border-slate-200 p-3 hover:border-indigo-300 hover:bg-indigo-50"
         >
           <span class="font-medium">{section.title[i18n.locale]}</span>
-          <span class="block text-xs text-slate-600">
-            {t("rules.chapters")}
-            {section.chapters}
-          </span>
         </a>
       </li>
     {/each}
   </ol>
-  <p class="mt-4 text-xs text-slate-600">{t("rules.source")}</p>
 </section>

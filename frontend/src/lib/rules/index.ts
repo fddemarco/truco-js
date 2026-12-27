@@ -2,54 +2,21 @@ import { marked } from "marked";
 import type { Locale } from "$lib/i18n.svelte";
 
 /**
- * The reglamento (docs/reglamento-truco-sepica.md) split into topic pages.
- * Each page is `./<locale>/<slug>.md`; Spanish is the official text.
+ * Truco's rules for a player, by topic: docs/reglamento-truco.md, shorter and without its numbers.
+ * Each page is `./<locale>/<slug>.md`.
  */
 export interface RuleSection {
   slug: string;
   title: Record<Locale, string>;
-  chapters: string;
 }
 
 export const SECTIONS: RuleSection[] = [
-  {
-    slug: "format",
-    title: { es: "Formato y competencia", en: "Format and competition" },
-    chapters: "1",
-  },
-  { slug: "terminology", title: { es: "Terminología", en: "Terminology" }, chapters: "2" },
-  {
-    slug: "teams",
-    title: { es: "Equipos y presentación", en: "Teams and attendance" },
-    chapters: "3–4",
-  },
-  { slug: "dealing", title: { es: "Mazo y reparto", en: "Deck and dealing" }, chapters: "5–6" },
-  {
-    slug: "play",
-    title: { es: "Desarrollo de la mano", en: "Playing a mano" },
-    chapters: "7–9 · A",
-  },
-  {
-    slug: "cantos",
-    title: { es: "Cantos: envido y truco", en: "Cantos: envido and truco" },
-    chapters: "10–13 · B",
-  },
-  { slug: "pica-pica", title: { es: "Pica-pica", en: "Pica-pica" }, chapters: "15" },
-  {
-    slug: "senas",
-    title: { es: "Comunicación y señas", en: "Communication and señas" },
-    chapters: "14 · C",
-  },
-  {
-    slug: "officiating",
-    title: { es: "Marcador y arbitraje", en: "Scoring and officiating" },
-    chapters: "16–17 · 20",
-  },
-  {
-    slug: "conduct",
-    title: { es: "Integridad y sanciones", en: "Integrity and sanctions" },
-    chapters: "18–19",
-  },
+  { slug: "partido", title: { es: "El partido y el reparto", en: "The partido and the deal" } },
+  { slug: "mano", title: { es: "La mano y las cartas", en: "The mano and the cards" } },
+  { slug: "envido", title: { es: "El envido", en: "The envido" } },
+  { slug: "truco", title: { es: "El truco", en: "The truco" } },
+  { slug: "senas", title: { es: "Las señas", en: "The señas" } },
+  { slug: "pica-pica", title: { es: "El pica-pica", en: "The pica-pica" } },
 ];
 
 const files = import.meta.glob("./*/*.md", {

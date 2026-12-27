@@ -10,7 +10,7 @@ paths:
 
 # Truco's engine
 
-The spec is `docs/reglamento-truco-sepica.md`; the code cites its numbers.
+The spec is `docs/reglamento-truco.md`; the code cites its numbers, so a rule never changes number (docs/adr/2026-12-27-trucos-rules-in-our-own-words.md).
 Who may act in each phase: `docs/state-machine.md`. The variants (flor, falta envido...): `docs/truco-variants.md`. Modo Fiesta: `party.md`.
 
 ## The table
