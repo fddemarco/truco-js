@@ -99,7 +99,7 @@ const POSTS = [
       .say svg { position: absolute; left: calc(100% - 4px); top: 72px; width: 96px; overflow: visible; }`,
     // Eyebrows up is also the seña of the ancho de espadas.
     html: `${dots(ink)}<div class="abs d" style="left:64px;top:70px;font-size:146px;line-height:.98">Con un cuatro<br>en la mano...</div>
-      <img class="abs" style="width:860px;left:330px;top:500px" src="${avatar("tiburon", "sena_01")}">${card("4-copa", 304, 84, 418, -9)}
+      <img class="abs" style="width:960px;left:268px;top:404px" src="${avatar("tiburon", "sena_01")}">
       <div class="abs d say">¡Truco!<svg viewBox="0 0 96 70"><path d="M0 0 L74 52 L0 56" fill="${cream}" stroke="${ink}" stroke-width="10" stroke-linejoin="round"/></svg></div>${logo(foot)}`,
   },
   {
