@@ -110,7 +110,6 @@ FACE = face(
     bridge=(264, 228),
     spread=0.9,
     back={"blush": slashed_blush(LOOK, (128, 280), (390, 280))},
-    bend=0,
     front={"moustache": MOUSTACHE},
 )
 

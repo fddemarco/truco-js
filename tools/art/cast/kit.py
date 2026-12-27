@@ -469,24 +469,14 @@ def wrinkles(look: Look, to: tuple[float, float], size: float, spread: float = 1
     ), (265, 262), to, size)  # fmt: skip
 
 
-def rest_mouth(
-    look: Look, x: float, y: float, half: float, weight: float, bend: float = 1.5
-) -> str:
-    """A closed, neutral mouth: an almost straight line. `bend` is how far its middle dips."""
-    line_ = [
-        (x - half, y - bend / 2),
-        (x - half / 2, y + bend * 0.3),
-        (x, y + bend / 2),
-        (x + half / 2, y + bend * 0.3),
-        (x + half, y - bend / 2),
-    ]
-    ends = [
-        ellipse(px, y - bend / 2, weight * 0.42, weight * 0.42, look.ink)
-        for px in (x - half, x + half)
-    ]
-    return group(
-        "mouth", ink(look.ink, (line_, [weight * 0.8, weight, weight, weight, weight * 0.8])), *ends
-    )
+def rest_mouth(look: Look, x: float, y: float, half: float, weight: float) -> str:
+    """Tiburón's closed mouth at rest, the whole cast's: a line that goes up at the right end, a
+    half-smile. (x, y) is its middle and `half` half the width of a flat mouth: the smile is wider."""
+    k = half / 33
+    points = [(-38.15, 10.8), (-24, 9.9), (-10, 6.6), (4.85, 1.8), (22, -4.8), (38.15, -12.3)]
+    line_ = [(x + a * k, y + b * k) for a, b in points]
+    ends = [ellipse(*end, weight * 0.5, weight * 0.5, look.ink) for end in (line_[0], line_[-1])]
+    return group("mouth", ink(look.ink, (line_, [weight] * 6)), *ends)
 
 
 def tight_mouth(look: Look, x: float, y: float, half: float, weight: float) -> str:
@@ -563,7 +553,6 @@ def face(
     bridge: tuple[float, float],
     back: dict[str, str],
     front: dict[str, str] | None = None,
-    bend: float = 1.5,
     spread: float = 1,
 ) -> dict[str, dict[str, str]]:
     """The resting face and the parts that each seña changes: {"rest": ..., "senas": ...}.
@@ -582,7 +571,7 @@ def face(
         "brow-left": left,
         "brow-right": right,
         "wrinkles": "",
-        "mouth": rest_mouth(look, *mouth, half, weight, bend),
+        "mouth": rest_mouth(look, *mouth, half, weight),
         **(front or {}),
     }
     senas = {
