@@ -1,37 +1,27 @@
-# Comunicación y señas
+# Las señas
 
-## 14. Comunicación, idioma, conversación y señas
+Con la cara le contás a tu compañero qué tenés. O qué querés que crean que tenés: **una seña puede ser mentira**.
 
-- **14.1 Idioma.** Español. Los cantos, respuestas y declaraciones solo valen en español con las expresiones reconocidas. Se permiten palabras extranjeras aisladas de uso común, siempre que no sean un canto o un código. Usar otro idioma para ocultar información = código no autorizado → advertencia disciplinaria.
-- **14.2 Conversación.** En mano redonda los compañeros pueden hablar libremente. Se permiten la mentira, la chicana y la picardía, dentro de los límites de respeto e integridad.
-- **14.3 Códigos prohibidos.** No se pueden usar palabras, números, gestos, objetos o patrones acordados de antemano para pasar información de cartas.
-- **14.4 Señas oficiales.** Solo las del **Anexo C**, y se pueden usar de forma verdadera o falsa. Se prohíben señas inventadas o alteradas. No se puede tapar la cara para que no se vean las señas: primero advertencia verbal, después disciplinaria.
+| Lo que dice             | El gesto                          |
+| ----------------------- | --------------------------------- |
+| El 1 de espadas         | Subir las cejas                   |
+| El 1 de bastos          | Guiñar el ojo derecho             |
+| El 7 de espadas         | Llevar la boca hacia tu derecha   |
+| El 7 de oros            | Llevar la boca hacia tu izquierda |
+| Un 3                    | Morderse el labio de abajo        |
+| Un 2                    | Tirar un beso                     |
+| Un 1 de copas o de oros | Entreabrir la boca                |
+| Buen envido             | Arrugar la nariz                  |
 
-## Anexo C. Señas oficiales Se Pica TSA
+Las demás cartas no tienen seña, y tampoco la hay para avisar que no tenés nada.
 
-### C.1 Regla de uso
+## Quién las ve
 
-- Solo valen las señas de este anexo. Una seña puede ser **verdadera o falsa**: hacerla no obliga a tener esa carta o combinación.
-- Está prohibido usar otros gestos, palabras, objetos o patrones acordados, o modificar una seña oficial para crear un código adicional.
-- No se puede tapar la cara ni impedir que los rivales vean las señas.
-- "Derecha" e "izquierda" se interpretan desde la perspectiva del jugador que hace la seña.
-- Si en el futuro hay ilustraciones, son didácticas: ante cualquier diferencia, prevalece el texto.
+Los que están enfrente. El que tenés al lado no te ve la cara, aunque sea de tu equipo. Y enfrente también hay rivales, así que elegí el momento.
 
-### C.2 Lista oficial
+- **En el modo estricto,** hacés señas en tu turno, unas pocas por vez. Si a tu compañero lo maneja un bot, puede que no la vea. Un rival, con suerte, la pesca.
+- **En el interactivo,** la seña dura lo que la sostengas, y la ve el que te esté mirando.
 
-| N.º | Carta / situación                        | Gesto                                                  |
-| --- | ---------------------------------------- | ------------------------------------------------------ |
-| 01  | As de espadas (ancho de espadas)         | Levantar ambas cejas                                   |
-| 02  | As de bastos (ancho de bastos)           | Guiñar el ojo derecho                                  |
-| 03  | Siete de espadas (siete bravo)           | Desplazar la comisura de los labios hacia la derecha   |
-| 04  | Siete de oros                            | Desplazar la comisura de los labios hacia la izquierda |
-| 05  | Cualquier tres                           | Morder suavemente el labio inferior                    |
-| 06  | Cualquier dos                            | Fruncir y proyectar los labios hacia adelante (beso)   |
-| 07  | Anchos falsos (as de copas o as de oros) | Abrir ligeramente la boca                              |
-| 12  | Buen envido                              | Fruncir la nariz                                       |
+## Lo que no se hace
 
-### C.3 Alcance
-
-- Las cartas o situaciones que no están en la lista (por ejemplo 7 de copas o de bastos, 4, 5, 6 y las figuras: sota, caballo y rey) **no tienen seña autorizada**. Tampoco hay seña para indicar que no se tienen cartas buenas para el truco. Los números 08, 09, 10 y 11 de la lista quedan sin uso.
-- No hay seña de flor, porque se juega sin flor.
-- En pica-pica, solo los dos jugadores del duelo en curso pueden hacer señas. Un jugador que no participa del duelo no puede usar una seña para pasarle información a su compañero.
+Inventar otras, arreglar una clave con tu compañero o taparte la cara. En el pica-pica, solo hacen señas los dos que juegan.

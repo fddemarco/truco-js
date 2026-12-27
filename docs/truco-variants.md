@@ -1,6 +1,6 @@
 # The versions of truco
 
-The app plays the [Se Pica TSA reglamento](reglamento-truco-sepica.md) unless the table says otherwise.
+The app plays the [reglamento](reglamento-truco.md) unless the table says otherwise.
 People play truco in other ways too, so a one-off game can turn on the usual variants, one by one or as a named version, in **Personalizar**.
 Tournaments always use the reglamento.
 This page is the spec of those variants: `backend/app/truco/scoring.py` and `flor.py` implement it, in both rule modes and every format.

@@ -46,7 +46,7 @@ static/                imported and generated files: change their source, never 
 ## Texts
 
 - Every string goes through `t("key")`, in Spanish and in English: `messages/` for the shared ones, `lib/<game>/messages.ts` for a game's own.
-- Truco's reglamento pages (`lib/rules/es/`) are the official text of `docs/reglamento-truco-sepica.md`, and `en/` their translation. Keep them in step. A new page needs its entry in `SECTIONS`, with the file's `# heading` as its title.
+- Truco's rules pages (`lib/rules/es/` and `en/`) tell a player what `docs/reglamento-truco.md` says, shorter and without its numbers. Change the three together. A new page needs its entry in `SECTIONS`, with the file's `# heading` as its title.
 
 ## Layout and style
 

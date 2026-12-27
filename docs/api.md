@@ -10,7 +10,7 @@ Every route is under `/api`. The interactive docs are part of the API, so they w
 
 In Swagger UI, each game route has a dropdown of ready-made bodies: every canto, its answers, playing a card and the señas. Open a route, click **Try it out**, pick an example and click **Execute**.
 
-Game terms stay in Spanish in the API as they do in the UI: action kinds are the Spanish expressions (`quiero`, `no_quiero`, `me_voy_al_mazo`). Rule numbers such as (11.4) point into the [reglamento](reglamento-truco-sepica.md).
+Game terms stay in Spanish in the API as they do in the UI: action kinds are the Spanish expressions (`quiero`, `no_quiero`, `me_voy_al_mazo`). Rule numbers such as (11.4) point into the [reglamento](reglamento-truco.md).
 
 - [Concepts](#concepts)
 - [Walkthrough: a pica-pica game with curl](#walkthrough-a-pica-pica-game-with-curl)

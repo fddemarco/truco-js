@@ -19,8 +19,7 @@ def has_sena(contest: Contest) -> bool:
 
 
 def test_senas_are_free_actions_up_to_the_limit_per_turn():
-    # Strict only: the reglamento sets no limit (14.4, Anexo C); the engine caps señas per
-    # turn (senas_per_turn, 3 by default) so a turn always ends.
+    # Strict only (14.4): senas_per_turn, 3 by default, so that a turn always ends.
     h = redonda(1, 0)
     assert has_sena(h)
     for _ in range(3):

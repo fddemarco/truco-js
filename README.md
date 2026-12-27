@@ -1,6 +1,6 @@
 # Ignitro
 
-A webapp of table games: truco with an RL-powered bot, and a hub of other card, table and one-player [games](#games). You can play one against one, two against two or three against three, against people (on one device or online) and bots. It follows the official [Se Pica TSA reglamento](docs/reglamento-truco-sepica.md).
+A webapp of table games: truco with an RL-powered bot, and a hub of other card, table and one-player [games](#games). You can play one against one, two against two or three against three, against people (on one device or online) and bots. Truco plays by [its reglamento](docs/reglamento-truco.md).
 
 **Stack:** FastAPI + SQLModel (SQLite locally, Neon Postgres on Vercel) · a pure-Python truco engine · SvelteKit SPA + TypeScript + Tailwind · client-side bots on a TypeScript port of the engine.
 
