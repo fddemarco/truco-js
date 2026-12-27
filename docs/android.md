@@ -57,7 +57,7 @@ Done once, by the owner of the account:
 
 4. **The products.** Monetize > Products > One-time products: one for each `product` in `frontend/src/lib/shop/items/`, with the same id, active. Today it is `pet_carpincho` (US$1.99 suggested). The price that players see is the one set there.
 5. **License testers.** Settings > License testing: the accounts listed there buy without being charged, in a version installed from Google Play's internal test.
-6. The store's page: privacy policy (at a public address: the site asks for a login), content rating, audience (13 or older keeps it out of the Families rules) and data safety (the app sends nothing to us; Google handles the purchases, and the achievements of whoever signs in to Google Play Games).
+6. The store's page: its images (`make marketing`, then `data/marketing/google-play/`), privacy policy (at a public address: the site asks for a login), content rating, audience (13 or older keeps it out of the Families rules) and data safety (the app sends nothing to us; Google handles the purchases, and the achievements of whoever signs in to Google Play Games).
 
 ### The achievements in Google Play Games
 
