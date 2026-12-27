@@ -11,6 +11,7 @@
   import ItemSheet from "./ItemSheet.svelte";
   import { PLAYED, WIN } from "./payout";
   import { has, isUsed, purse } from "./purse.svelte";
+  import ShareGame from "./ShareGame.svelte";
   import { askPrices, restore, till } from "./till.svelte";
   import StickersShelf from "$lib/stickers/StickersShelf.svelte";
 
@@ -43,6 +44,7 @@
       {/snippet}
     </PageHeader>
 
+    {#if flags.sharing}<ShareGame />{/if}
     {#if flags.stickers}<StickersShelf />{/if}
 
     {#each shelves as { kind, items } (kind)}

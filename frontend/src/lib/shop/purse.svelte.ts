@@ -26,6 +26,9 @@ export interface Purse {
   won: Record<string, string>;
   /** What is given only once in a lifetime, and was. */
   gifts: string[];
+  /** What sharing the game already paid (share.ts): how many of the first times, and how many in
+   * the last week it did, which goes by its Monday. */
+  shared: { first: number; week: string; times: number };
 }
 
 const KEY = "purse";
@@ -37,6 +40,7 @@ const fresh = (): Purse => ({
   games: [],
   won: {},
   gifts: [],
+  shared: { first: 0, week: "", times: 0 },
 });
 
 const texts = (value: unknown): string[] =>
@@ -60,6 +64,7 @@ export function parsePurse(raw: string | null): Purse {
     // not ours
   }
   if (!data || typeof data !== "object") return fresh();
+  const { first, week, times } = Object(data.shared) as Record<string, unknown>;
   return {
     fosforos: amount(data.fosforos) ? data.fosforos : WELCOME,
     bought: texts(data.bought),
@@ -70,6 +75,10 @@ export function parsePurse(raw: string | null): Purse {
       : [],
     won: textsBy(data.won),
     gifts: texts(data.gifts),
+    shared: {
+      first: amount(first) ? first : 0,
+      ...(typeof week === "string" && amount(times) ? { week, times } : { week: "", times: 0 }),
+    },
   };
 }
 
@@ -144,6 +153,10 @@ export function gift(id: string, fosforos: number): boolean {
   save({ fosforos: purse.fosforos + fosforos, gifts: [...purse.gifts, id] });
   return true;
 }
+
+/** Pay for sharing the game, and keep what it has paid (share.ts). */
+export const earnShared = (fosforos: number, shared: Purse["shared"]): void =>
+  save({ fosforos: purse.fosforos + fosforos, shared });
 
 /** What Google Play says was bought with money: all of it, so a refund takes its item back. */
 export const setPaid = (products: string[]): void => save({ paid: products });

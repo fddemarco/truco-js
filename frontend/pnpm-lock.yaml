@@ -179,6 +179,9 @@ importers:
       '@capacitor/core':
         specifier: ^8.7.2
         version: 8.7.2
+      '@capacitor/share':
+        specifier: ^8.0.4
+        version: 8.0.4(@capacitor/core@8.7.2)
       '@capgo/native-purchases':
         specifier: ^8.11.2
         version: 8.11.2(@capacitor/core@8.7.2)
@@ -347,6 +350,11 @@ packages:
 
   '@capacitor/core@8.7.2':
     resolution: {integrity: sha512-0cVoop+A1cvGwkKUnZRAeqUHgNXXkwFfYTNQR+51Ar037+2M4GOq0dCeLOL7iqRHABogwsBaVDoMpJIn1knJHw==}
+
+  '@capacitor/share@8.0.4':
+    resolution: {integrity: sha512-ylDnqKDdCPI/1oOVPDw9kXC513L86GpW14JIx1MZHpM8uQdNWEVL+POSd9CyySgeUuDBPDHO/8tFJVC73rKHDQ==}
+    peerDependencies:
+      '@capacitor/core': '>=8.0.0'
 
   '@capgo/native-purchases@8.11.2':
     resolution: {integrity: sha512-rvJILtVgoFwD3YzJI6bnWX8TZwOuBFhYUviYFuo4Z4Ht2vKhqskROvA+tMqh1GCwwAdmwTuaU4nZ8JEVEPciQA==}
@@ -2377,6 +2385,10 @@ snapshots:
   '@capacitor/core@8.7.2':
     dependencies:
       tslib: 2.9.1
+
+  '@capacitor/share@8.0.4(@capacitor/core@8.7.2)':
+    dependencies:
+      '@capacitor/core': 8.7.2
 
   '@capgo/native-purchases@8.11.2(@capacitor/core@8.7.2)':
     dependencies:

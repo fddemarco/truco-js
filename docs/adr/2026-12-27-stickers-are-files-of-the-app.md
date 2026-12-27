@@ -20,6 +20,7 @@ In Telegram they are two public packs of the owner's account, uploaded with a bo
 
 The gift of 500 fósforos is given once in total, whichever the app. For WhatsApp, it is given when WhatsApp says it has the pack.
 Telegram can't be asked, so opening the link is enough.
+It is a third way to earn fósforos, after playing and [sharing the app](2026-12-27-sharing-pays-not-installing.md). They are still never sold.
 
 ## Options considered
 

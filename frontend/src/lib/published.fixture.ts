@@ -14,6 +14,7 @@ export default {
     voiceAndCamera: site,
     shop: app,
     payments: app,
+    sharing: { site: false, app: false },
     achievements: { site: false, app: false },
     story: { site: false, app: false },
     stickers: app,

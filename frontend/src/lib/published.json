@@ -5,6 +5,7 @@
     "voiceAndCamera": { "site": true, "app": false },
     "shop": { "site": false, "app": true },
     "payments": { "site": false, "app": true },
+    "sharing": { "site": false, "app": false },
     "achievements": { "site": false, "app": false },
     "story": { "site": false, "app": false },
     "stickers": { "site": false, "app": true },
