@@ -52,8 +52,6 @@ const GLYPHS: Record<string, Glyph> = {
 };
 
 const GAP = 0.6;
-/** Pairs whose shapes leave a hole between them, closer than the rest. */
-const KERN: Record<string, number> = { LT: -0.5, TA: -0.3, FA: -0.2 };
 const LINE = 2.75;
 /** Room over the first line for an accent, and around everything for the heads. */
 const TOP = 0.8;
@@ -81,10 +79,9 @@ export function spell(text: string): Spelled {
   lines.forEach((line, row) => {
     let x = PAD;
     const y = TOP + row * LINE;
-    [...line].forEach((c, i) => {
+    for (const c of line) {
       const glyph = GLYPHS[c];
-      if (!glyph) return;
-      x += KERN[line[i - 1] + c] ?? 0;
+      if (!glyph) continue;
       for (const [x1, y1, x2, y2] of glyph.sticks) {
         // Shorter than the grid at both ends, so two matches meet without touching.
         const cut = 0.07 / Math.hypot(x2 - x1, y2 - y1);
@@ -98,7 +95,7 @@ export function spell(text: string): Spelled {
       }
       if (glyph.dot) dots.push({ x: x + glyph.dot[0], y: y + glyph.dot[1] });
       x += glyph.width + GAP;
-    });
+    }
     width = Math.max(width, x - GAP + PAD);
   });
   return { matches, dots, width, height: TOP + (lines.length - 1) * LINE + 2 + PAD * 1.8 };
