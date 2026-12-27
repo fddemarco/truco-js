@@ -27,7 +27,9 @@
             ? 'ring-rose-300/70'
             : 'ring-indigo-300/70'} sm:h-28 sm:w-28"
         />
-        <p class="mt-2 flex flex-wrap items-center justify-center gap-x-1.5 text-lg font-bold text-amber-50">
+        <p
+          class="mt-2 flex flex-wrap items-center justify-center gap-x-1.5 text-lg font-bold text-amber-50"
+        >
           <span class="max-w-full truncate">{who.name}</span><Flag
             country={who === rival ? countryOf(rival.character) : "ar"}
           />

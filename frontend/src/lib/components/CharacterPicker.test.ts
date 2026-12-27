@@ -36,7 +36,7 @@ describe("the avatar picker", () => {
     );
     await fireEvent.click(toWin().getByRole("button", { name: /Cantera/ }));
     expect(screen.getByRole("status").textContent?.trim()).toBe(
-      "Cantera se gana ganándole la serie a Cantera. Liga barrial.",
+      "Liga barrial: Cantera se gana ganándole la serie.",
     );
     await fireEvent.click(avatars().getByRole("button", { name: /Chispita/ }));
     expect(onChange).toHaveBeenCalledWith("chispita");

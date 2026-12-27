@@ -15,7 +15,7 @@
   import { clothesName } from "$lib/story/clothes";
   import { prizeOf } from "$lib/story/prizes";
   import { isWon } from "$lib/story/story.svelte";
-  import { championOf, TIERS } from "$lib/story/tiers";
+
   import Icon from "./Icon.svelte";
 
   // The avatars to choose from, the clothes of the one chosen, and the avatars still to be won in
@@ -74,7 +74,8 @@
         ? 'opacity-50 grayscale'
         : ''}"
     />
-    <span class="-mx-1 max-w-[calc(100%+0.5rem)] truncate text-[0.6875rem] sm:text-xs">{label}</span>
+    <span class="-mx-1 max-w-[calc(100%+0.5rem)] truncate text-[0.6875rem] sm:text-xs">{label}</span
+    >
     {#if locked}
       <span class="absolute top-2 left-2.5 rounded-full bg-black/60 p-1 text-amber-200">
         <Icon name="lock" class="h-3.5 w-3.5" /><span class="sr-only">{t("profile.locked")}</span>
@@ -92,7 +93,6 @@
   {#if asked && prize}{t(prize.champion ? "profile.winSeries" : "profile.winLeague", {
       name: CHARACTER_NAMES[asked],
       league: t(`truco.story.${prize.tier}`),
-      champion: championOf(TIERS[prize.tier]).name,
     })}{/if}
 {/snippet}
 

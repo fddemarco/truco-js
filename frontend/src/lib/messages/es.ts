@@ -230,7 +230,7 @@ export const es = {
   "profile.firstClothes": "Bufanda",
   "profile.locked": "por ganar",
   "profile.winLeague": "{league}: {name} se gana saliendo primero.",
-  "profile.winSeries": "{league}: {name} se gana ganándole la serie a {champion}.",
+  "profile.winSeries": "{league}: {name} se gana ganándole la serie.",
   "profile.toWin": "Por ganar en la Historia",
   "profile.toWinHint": "Tocá uno para ver cómo se gana.",
   "profile.anyCharacter": "Cualquiera (el que quede libre en la mesa)",
