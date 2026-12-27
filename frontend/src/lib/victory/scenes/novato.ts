@@ -12,8 +12,13 @@ export default {
     // The light looks for somebody: here, there, and it stops where he will be.
     const side = view.tall ? 190 : 420;
     const x = track(t, [[BEATS[1], -side], [BEATS[2] - 0.05, side], [BEATS[2] + 0.1, side], [BEATS[3] + 0.15, 0, back]]); // prettier-ignore
-    const scale = Math.max(0.001, 1.2 * pop(t, 0));
-    const poses: Pose = { spot: { x, y: 520, scale }, pool: { x, y: 838, scale: pop(t, 0) } };
+    // Until it is on, its hole is above the window. The dark is around the hole and shrinks with it:
+    // any smaller, and it wouldn't cover the stage.
+    const spot =
+      t < BEATS[0]
+        ? { x, y: -3000, scale: 0.1 }
+        : { x, y: 520, scale: Math.max(0.04, 1.2 * pop(t, 0)) };
+    const poses: Pose = { spot, pool: { x, y: 838, scale: pop(t, 0) } };
     const party = Math.max(0, t - BEATS[TOUCH]);
     for (let i = 0; i < 24; i++) {
       // To his sides: never over his face.

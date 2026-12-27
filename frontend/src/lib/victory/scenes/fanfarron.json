@@ -2,19 +2,23 @@
   "words": [
     {
       "id": "why-always-me",
-      "says": "Why always me?"
+      "says": "Why always me?",
+      "recorded": true
     },
     {
       "id": "too-easy",
-      "says": "Too easy."
+      "says": "Too easy.",
+      "recorded": true
     },
     {
       "id": "magnificent",
-      "says": "Magnificent!"
+      "says": "Magnificent!",
+      "recorded": true
     },
     {
       "id": "youre-welcome",
-      "says": "You're welcome."
+      "says": "You're welcome.",
+      "recorded": true
     }
   ]
 }
