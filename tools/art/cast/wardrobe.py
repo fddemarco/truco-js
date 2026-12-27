@@ -167,199 +167,145 @@ def neck_line(ink: str, top: float = 380, end: float = 440) -> str:
     return flat(f"M250 {top}H262V{end - 8}L256 {end}L250 {end - 8}Z", ink)
 
 
-def puffy_tee(
-    colours: tuple[str, str, str], skin: tuple[str, str], ink: str, *print_: str, trim: str = ""
-) -> str:
-    """A T-shirt with bare arms. `print_` goes on the cloth and `trim` colours the neck and hems."""
-    base, dark, light = colours
-    trim = trim or dark
-    arm = [(96, 540), (74, 588), (84, 628), (124, 632), (186, 588)]
-    arms = []
-    for points in both(arm):
-        d = curve(points, closed=False)
-        cap = 'fill="none" stroke-linecap="round" stroke-linejoin="round"'
-        arms += [
-            f'<path {cap} stroke="{ink}" stroke-width="58" d="{d}"/>',
-            f'<path {cap} stroke="{skin[1]}" stroke-width="43" d="{d}"/>',
-            f'<path {cap} stroke="{skin[0]}" stroke-width="30" transform="translate(-3 -6)" d="{d}"/>',
+# Maniaca's sleeves and cuffs, without the front of her jacket.
+SLEEVES = (
+    "M-100 400H142L156 488L163 545H204V603L194 609L180 620L184 630L174 648L154 672V700H-100Z"
+    "M614 400H371L357 488L350 545H310V603L319 609L333 620L329 630L339 648L359 672V700H614Z"
+)
+
+
+def puffy_jersey(
+    cloth: tuple[str, str, str], sleeves: tuple[str, str, str], skin: tuple[str, str], ink: str, *print_: str, trim: str = ""
+) -> str:  # fmt: skip
+    """A jersey with long sleeves: with a round neck in the colour `trim`, or a rolled one without it."""
+    base, dark, light = cloth
+    dyed = dict(zip(("jacket", "jacket-dark", "jacket-light"), sleeves, strict=True))
+    front = [
+        (204, 404, C), (178, 428), (144, 446, C), (156, 500), (158, 560), (158, 664, C),
+        (256, 680), (354, 664, C), (354, 560), (356, 500), (368, 446, C), (334, 428), (308, 404, C),
+    ]  # fmt: skip
+    hem = [(156, 634, C), (256, 650), (356, 634, C), (358, 667, C), (256, 684), (154, 667, C)]
+    rib = [2.4, 3.4, 2.4]
+    if trim:
+        neck = [
+            piece("neckline", [(196, 406, C), (220, 432), (256, 441), (292, 432), (316, 406, C), (328, 414, C), (300, 448), (256, 458), (212, 448), (184, 414, C)], trim, ink, 6),
+            flat([(200, 404, C), (222, 428), (256, 437), (290, 428), (312, 404, C)], skin[1]),
+            neck_line(ink, end=444),
+        ]  # fmt: skip
+    else:
+        roll = [
+            (188, 384),
+            (180, 408),
+            (196, 430),
+            (256, 442),
+            (316, 430),
+            (332, 408),
+            (324, 384),
+            (256, 372),
         ]
-    torso = [
-        (196, 408, C),
-        (152, 424),
-        (124, 440, C),
-        (134, 540),
-        (138, 610),
-        (132, 668, C),
-        (256, 680),
-        (380, 668, C),
-        (374, 610),
-        (378, 540),
-        (388, 440, C),
-        (360, 424),
-        (316, 408, C),
-        (292, 432),
-        (256, 440),
-        (220, 432),
+        neck = [piece(
+            "roll", roll, base, ink, 7,
+            flat([(180, 418), (256, 428), (332, 418), (340, 450), (256, 456), (172, 450)], dark),
+            *[line([(256 + d * 0.92, 384), (256 + d, 412), (256 + d * 0.96, 440)], light, rib) for d in range(-64, 65, 16)],
+        )]  # fmt: skip
+    return "\n".join([
+        piece(
+            "front", front, base, ink, 7, *print_,
+            flat([(170, 640), (190, 600), (256, 588), (322, 600), (342, 640), (342, 700), (170, 700)], dark, 'fill-opacity="0.75"'),
+        ),
+        piece("hem", hem, trim or base, ink, 7, *([] if trim else [line([(x, 636), (x, 660), (x, 684)], light, rib) for x in range(172, 346, 17)])),
+        clothes("maniaca", SLEEVES, dyed, name="sleeves", only=("silhouette", "jacket", "jacket-dark", "jacket-light")),
+        *[line(points, ink, [6, 6, 6]) for points in both([(146, 448), (158, 492), (165, 546)])],
+        *[line(points, ink, [5, 8, 8, 6]) for points in both([(202, 606), (186, 622), (184, 646), (163, 669)])],
+        *neck,
+        puffy_hands(*skin),
+    ])  # fmt: skip
+
+
+def puffy_cap(colours: tuple[str, str, str], ink: str, *on_top: str) -> str:
+    """A cap with its peak to the front, a little to one side, clear of the raised brows.
+    `on_top` goes on it: the badge, the sunglasses."""
+    base, dark, light = colours
+    dome = [
+        (104, 196, C),
+        (104, 136),
+        (146, 84),
+        (212, 56),
+        (276, 52),
+        (340, 72),
+        (388, 116),
+        (404, 180, C),
+        (340, 168),
+        (256, 166),
+        (170, 178),
     ]
-    sleeve = [
-        (158, 422, C),
-        (116, 440),
-        (84, 478),
-        (58, 540, C),
-        (98, 568),
-        (142, 574, C),
-        (150, 520),
-        (160, 480),
+    peak = [
+        (94, 204, C),
+        (120, 168),
+        (190, 148),
+        (268, 142),
+        (346, 146),
+        (418, 166),
+        (462, 196, C),
+        (438, 214),
+        (384, 206),
+        (310, 192),
+        (236, 190),
+        (160, 200),
+        (112, 216),
     ]
-    hem = [(58, 540, C), (98, 568), (142, 574, C), (143, 558, C), (102, 552), (65, 524, C)]
-    sleeves = []
-    for side, points, edge, shade in zip(
-        ("left", "right"),
-        both(sleeve),
-        both(hem),
-        both([(150, 440), (136, 500), (128, 590), (170, 590), (170, 440)]),
-        strict=True,
-    ):
-        sleeves.append(
-            piece(
-                f"sleeve-{side}",
-                points,
-                base,
-                ink,
-                7.5,
-                *print_,
-                flat(shade, dark, 'fill-opacity="0.75"'),
-                flat(edge, trim),
-                line(
-                    [(70, 520), (88, 484), (112, 456)]
-                    if side == "left"
-                    else mirror([(76, 516), (92, 484), (112, 456)], AXIS),
-                    light,
-                    [2, 8, 2],
+    return "\n".join([
+        '<g id="cap" transform="translate(1 -38) rotate(-2.5 255 180)">',
+        piece(
+            "dome", dome, base, ink, 7.5,
+            flat([(350, 60), (372, 130), (360, 200), (430, 200), (430, 60)], dark), flat([(124, 150), (144, 108), (186, 80), (168, 112), (150, 144)], light),
+            line([(248, 54), (212, 100), (206, 150)], ink, [3, 4, 3]), line([(262, 54), (326, 96), (334, 150)], ink, [3, 4, 3]),
+        ),
+        piece("button", oval(252, 52, 13, 7), dark, ink, 6),
+        piece(
+            "peak", peak, base, ink, 7.5,
+            flat([(90, 220), (160, 186), (240, 176), (312, 178), (384, 192), (460, 206), (460, 230), (90, 230)], dark), flat([(136, 172), (196, 158), (250, 153), (200, 167), (146, 182)], light),
+        ),
+        *on_top,
+        "</g>",
+    ])  # fmt: skip
+
+
+def match_badge(ink: str) -> str:
+    """A lit match on the front of the cap."""
+    return (
+        f'<g id="badge" transform="translate(269 108) rotate(24)"><path stroke="{ink}" stroke-width="14" stroke-linecap="round" d="M0 0V24"/><path stroke="#fff4e2" stroke-width="7" stroke-linecap="round" d="M0 0V24"/>'
+        f'<path fill="#f0573f" stroke="{ink}" stroke-width="4.500" stroke-linejoin="round" d="M0 -32C14 -18 15 -8 12 0C9 8 -9 8 -12 0C-15 -8 -8 -14 0 -32Z"/><path fill="#ffd968" d="M1 -15C7 -7 6 1 0 2C-6 1 -6 -6 1 -15Z"/></g>'
+    )
+
+
+def raised_glasses(frame: str, lens: tuple[str, str], ink: str) -> str:
+    """Sunglasses pushed up on the cap, so they never hide the eyes."""
+    left = [(166, 104, C), (200, 90), (252, 88, C), (256, 116), (238, 142), (204, 146), (176, 132)]
+    lenses = [
+        piece(
+            f"lens-{i}",
+            points,
+            lens[0],
+            ink,
+            14,
+            flat(shine, lens[1]),
+            f'<path fill="none" stroke="{frame}" stroke-width="6" d="{curve(points)}"/>',
+        )
+        for i, (points, shine) in enumerate(
+            zip(
+                twice(left, 269),
+                (
+                    [(186, 100, C), (206, 95, C), (190, 134, C), (178, 124, C)],
+                    [(304, 95, C), (324, 95, C), (306, 140, C), (294, 130, C)],
                 ),
+                strict=True,
             )
         )
-    return "\n".join([
-        *arms,
-        piece(
-            "shirt", torso, base, ink, 7.5, *print_,
-            flat([(120, 652), (180, 624), (256, 620), (332, 624), (400, 652), (400, 700), (120, 700)], dark, 'fill-opacity="0.75"'),
-            flat([(352, 420), (344, 520), (352, 700), (420, 700), (420, 420)], dark, 'fill-opacity="0.75"'),
-        ),
-        *sleeves,
-        piece("neckline", [(196, 408, C), (220, 432), (256, 440), (292, 432), (316, 408, C), (326, 414, C), (300, 446), (256, 456), (212, 446), (186, 414, C)], trim, ink, 6),
-        flat([(200, 409, C), (222, 428), (256, 436), (290, 428), (312, 409, C)], skin[1]),
-        neck_line(ink, end=444),
-        puffy_hands(*skin),
-    ])  # fmt: skip
-
-
-def puffy_jacket(
-    torso: tuple[str, str, str],
-    arms: tuple[str, str, str],
-    shirt: tuple[str, str],
-    skin: tuple[str, str],
-    ink: str,
-    *patches: str,
-    up: float = 13,
-) -> str:
-    """Maniaca's jacket with the sleeves in another colour, over a T-shirt."""
-
-    def dyed(tones: tuple[str, str, str]) -> dict[str, str]:
-        return {
-            "jacket": tones[0],
-            "jacket-dark": tones[1],
-            "jacket-light": tones[2],
-            "skin": shirt[0],
-            "skin-shade": shirt[1],
-            "skin-light": shirt[0],
-        }
-
-    left = "M-100 400H138L150 470L166 510L152 566L176 616L190 640L170 700H-100Z"
-    right = "M614 400H374L362 470L346 510L360 566L336 616L322 640L342 700H614Z"
-    return "\n".join([
-        f'<g transform="translate(0 {-up})">',
-        clothes("maniaca", UNDER_MANIACA, dyed(torso), name="jacket"),
-        clothes("maniaca", left + right, dyed(arms), name="sleeves"),
-        "</g>",
-        neck_line(ink, end=446),
-        *patches,
-        puffy_hands(*skin),
-    ])  # fmt: skip
-
-
-def puffy_suit(
-    cloth: tuple[str, str, str],
-    lapel: str,
-    shirt: tuple[str, str],
-    tie: tuple[str, str],
-    skin: tuple[str, str],
-    ink: str,
-    *pins: str,
-) -> str:
-    """A buttoned suit with a bow tie: Maniaca's sleeves, and a front drawn over her jacket."""
-    base, dark, light = cloth
-    dyed = {"jacket": base, "jacket-dark": dark, "jacket-light": light}
-    front = [
-        (204, 404, C),
-        (150, 424),
-        (140, 436, C),
-        (164, 500),
-        (150, 560),
-        (184, 620),
-        (168, 668, C),
-        (256, 682),
-        (344, 668, C),
-        (328, 620),
-        (362, 560),
-        (348, 500),
-        (372, 436, C),
-        (362, 424),
-        (308, 404, C),
     ]
-    side = [
-        (202, 402, C),
-        (170, 420, C),
-        (158, 462, C),
-        (184, 470, C),
-        (168, 486, C),
-        (250, 612, C),
-        (250, 560, C),
-        (222, 470, C),
-    ]
-    bow = [
-        (256, 428, C),
-        (222, 408),
-        (206, 412),
-        (202, 430),
-        (208, 448),
-        (224, 450),
-        (256, 436, C),
-        (288, 450),
-        (304, 448),
-        (310, 430),
-        (306, 412),
-        (290, 408),
-    ]
-    return "\n".join([
-        clothes("maniaca", "M-100 414H614V700H-100Z", dyed, without=("skin", "skin-shade", "skin-light", "gold"), name="suit"),
-        piece(
-            "front", front, base, ink, 7,
-            flat([(330, 420), (322, 540), (340, 700), (400, 700), (400, 420)], dark),
-            flat([(150, 650), (200, 612), (256, 616), (312, 612), (370, 650), (370, 700), (150, 700)], dark),
-        ),
-        piece("shirt", [(206, 400, C), (222, 470), (256, 600, C), (290, 470), (306, 400, C)], shirt[0], ink, 6, flat([(200, 400), (214, 452), (256, 462), (298, 452), (312, 400)], shirt[1])),
-        *[piece(f"lapel-{i}", points, lapel, ink, 6.5) for i, points in enumerate(both(side))],
-        neck_line(ink, end=432),
-        piece("collar", [(222, 392, C), (208, 404, C), (226, 436, C), (252, 420, C)], shirt[0], ink, 5.5),
-        piece("collar-right", mirror([(222, 392, C), (208, 404, C), (226, 436, C), (252, 420, C)], AXIS), shirt[0], ink, 5.5),
-        piece("bow", bow, tie[0], ink, 6, flat([(200, 440), (230, 436), (256, 430), (282, 436), (312, 440), (312, 460), (200, 460)], tie[1])),
-        piece("knot", oval(256, 431, 10, 11), tie[0], ink, 5),
-        line([(256, 612), (257, 640), (256, 682)], ink, [3, 5, 4]),
-        flat(oval(268, 640, 5, 5), ink),
-        *pins,
-        puffy_hands(*skin),
-    ])  # fmt: skip
+    bridge = [(250, 102), (269, 96), (288, 102)]
+    arms = [[(168, 106), (138, 118), (116, 142)], [(370, 106), (390, 120), (401, 146)]]
+    return "\n".join(['<g id="glasses">', *[line(a, ink, [12, 11, 9]) for a in arms], *lenses, line(bridge, ink, [13, 13, 13]), line(bridge, frame, [5, 5, 5]), "</g>"])  # fmt: skip
 
 
 def puffy_scarf(colours: tuple[str, str], shades: tuple[str, str], ink: str) -> str:
@@ -398,19 +344,6 @@ def puffy_scarf(colours: tuple[str, str], shades: tuple[str, str], ink: str) -> 
 
 
 # --- Badges ------------------------------------------------------------------------------------
-
-
-def sun_badge(name: str, x: float, y: float, r: float, ink: str) -> str:
-    """A golden sun with rays."""
-    rays = "".join(
-        f"M{n(x + r * 0.55 * math.cos(a - 0.2))} {n(y + r * 0.55 * math.sin(a - 0.2))}L{n(x + r * math.cos(a))} {n(y + r * math.sin(a))}"
-        f"L{n(x + r * 0.55 * math.cos(a + 0.2))} {n(y + r * 0.55 * math.sin(a + 0.2))}Z"
-        for a in (math.tau * i / 10 for i in range(10))
-    )
-    return (
-        f'<g id="{name}"><path fill="#f3b93a" stroke="{ink}" stroke-width="{n(r * 0.16)}" stroke-linejoin="round" d="{rays}"/>'
-        f'<circle cx="{n(x)}" cy="{n(y)}" r="{n(r * 0.58)}" fill="#ffd968" stroke="{ink}" stroke-width="{n(r * 0.16)}"/></g>'
-    )
 
 
 def crossed_matches(name: str, x: float, y: float, size: float, ink: str) -> str:

@@ -50,7 +50,9 @@ PLASTER = (
     f'<rect x="337" y="333" width="14" height="18" fill="#fde0b4" stroke="{INK}" stroke-width="2.4"/></g>'
 )
 SKIN = (LOOK.skin, LOOK.shade)
-TEE = w.puffy_tee(SHIRT, SKIN, INK, w.flat("M0 498H514V530H0Z", "#fce24c"), trim="#c5306b")
+JERSEY = w.puffy_jersey(
+    SHIRT, YELLOW, SKIN, INK, w.flat("M0 474H514V500H0Z", YELLOW[0]), trim="#c5306b"
+)
 
 
 def ear(x: float, side: int) -> str:
@@ -74,7 +76,7 @@ def fluff() -> str:
 def dressed(*hair: str) -> str:
     return w.body(
         w.PUFFY_BOX, w.oval(255, 273, 124.5, 125.5),
-        TEE, hair[0], ear(124, 1), ear(386, -1),
+        JERSEY, hair[0], ear(124, 1), ear(386, -1),
         w.head(255, 273, 128, 129, LOOK.skin, LOOK.shade, INK, 8), *hair[1:],
     )  # fmt: skip
 

@@ -49,7 +49,21 @@ FRONT = [
 ]  # fmt: skip
 
 
-def hair_front() -> str:
+UNDER_CAP = [
+    *FRONT[:14],
+    (390, 246),
+    (376, 206),
+    (346, 170),
+    (256, 150),
+    (164, 170),
+    (138, 206),
+    (130, 240),
+    (120, 284),
+]
+
+
+def hair_front(cap: str = "") -> str:
+    """The fringe and the side locks, under the headband or a cap."""
     band = [
         (88, 184, C),
         (120, 122),
@@ -72,7 +86,7 @@ def hair_front() -> str:
     ]  # fmt: skip
     return "\n".join([
         w.piece(
-            "hair", FRONT, HAIR, INK, 7.5,
+            "hair", UNDER_CAP if cap else FRONT, HAIR, INK, 7.5,
             w.flat([(440, 120), (404, 150), (398, 220), (404, 350), (440, 350)], HAIR_DARK),
             w.flat([(90, 330), (130, 330), (140, 230), (190, 192), (240, 184), (284, 176), (300, 136), (270, 146), (222, 154), (170, 168), (128, 206), (104, 260)], HAIR_DARK),
             w.flat([(296, 140), (318, 166), (338, 182), (366, 200), (390, 240), (376, 190), (344, 158)], HAIR_DARK),
@@ -84,7 +98,7 @@ def hair_front() -> str:
             outline([(164, 182), (168, 164), (182, 146)], [4.4, 3, 0.4]),
             outline([(346, 174), (336, 156), (318, 140)], [4.4, 3, 0.4]),
         ),
-        w.piece(
+        cap or w.piece(
             "headband", band, WOOL[0], INK, 7,
             w.flat([(108, 210), (140, 160), (190, 126), (256, 114), (322, 126), (372, 160), (404, 210), (430, 170), (392, 112), (366, 120), (330, 104), (256, 96), (182, 108), (124, 160)], WOOL[1]),
             w.flat([(104, 160), (130, 122), (184, 88), (240, 76), (186, 98), (140, 132)], WOOL[2]),
@@ -118,7 +132,7 @@ HOODIE = {
 }  # fmt: skip
 
 
-def dressed(outfit: str) -> str:
+def dressed(outfit: str, cap: str = "") -> str:
     """Her head over the clothes."""
     return w.body(
         w.PUFFY_BOX, w.oval(256, 254, 130, 130.5),
@@ -126,7 +140,7 @@ def dressed(outfit: str) -> str:
         outfit,
         pigtails(),
         w.head(*HEAD, LOOK.skin, LOOK.shade, INK, 8),
-        hair_front(),
+        hair_front(cap),
         ties(),
     )  # fmt: skip
 
@@ -140,4 +154,4 @@ PLAIN = replace(
     **FACE,
     body=dressed(w.clothes("novato", w.UNDER_NOVATO, HOODIE)),
 )
-AVATARS = [PLAIN, *outfits.wear(PLAIN, dressed, HOODIE, LOOK)]
+AVATARS = [PLAIN, *outfits.wear(PLAIN, dressed, HOODIE, LOOK, WOOL, "#f2c14e")]

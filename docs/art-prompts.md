@@ -116,7 +116,7 @@ All ten avatars in use are vector drawings made by scripts, each over the painte
 
 **The resting face is calm, with a half-smile** (`rest_mouth` in the kit; Tiburón and Calculadora have a longer, steeper one, `smug`): the mouth closed and barely up at the image's right, the brows relaxed, both eyes the same. What makes the character is the kind of eyes, the brows' shape, the hair and the clothes, never a gesture: an open grin, a worried brow or a squint at rest looks like a seña. The portrait is the resting face too.
 
-**The story's cast** are relatives of the ten: each one takes the face file of the avatar it comes from and wears something else, drawn by its own `tools/art/cast/<id>.py` with no file in `assets/bases/` (`Avatar.body`). `tools/art/cast/wardrobe.py` has what they share: the traced clothes of an avatar in other colours (`clothes`), T-shirts, suits, jackets, a scarf, heads and hair, for the three builds of the cast. `outfits.py` has the clothes that Novato and Novata win in each tier (`novato_barrial`...). They are not in the app yet: `pnpm import-art` takes only the ids in `CHARACTERS`.
+**The story's cast** are relatives of the ten: each one takes the face file of the avatar it comes from and wears something else, drawn by its own `tools/art/cast/<id>.py` with no file in `assets/bases/` (`Avatar.body`). `tools/art/cast/wardrobe.py` has what they share: the traced clothes of an avatar in other colours (`clothes`), T-shirts, jerseys, suits, a scarf, a cap, heads and hair, for the three builds of the cast. `outfits.py` has what Novato and Novata wear when the story starts (`novato_inicio`) and after each tier (`novato_barrial`...). They are not in the app yet: `pnpm import-art` takes only the ids in `CHARACTERS`.
 
 To change one:
 

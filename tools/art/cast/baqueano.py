@@ -13,6 +13,7 @@ INK = LOOK.ink
 AXIS = cazadora.AXIS
 HAIR = ("#dedcd8", "#b5afac", "#ffffff")
 RED = ("#a93433", "#7c2229", "#cf5a50")
+SCARF = ("#e2b04a", "#b8832e", "#f6d88c")
 LEATHER = ("#8a5a38", "#643d27", "#b07d52")
 
 # Her eyes without the flick of the lashes, under heavier brows.
@@ -82,68 +83,38 @@ BRIM = [
 ]
 
 PONCHO = [
-    (436, 590, C),
-    (350, 622),
-    (276, 706),
-    (232, 830),
-    (214, 940, C),
-    (300, 972),
-    (404, 992),
-    (512, 998),
-    (620, 992),
-    (724, 972),
-    (810, 940, C),
-    (792, 830),
-    (748, 706),
-    (674, 622),
-    (588, 590, C),
-    (512, 640),
-]
+    (440, 588, C), (346, 616), (268, 696), (216, 814, C), (300, 842), (404, 858), (512, 862), (620, 858), (724, 842), (808, 814, C), (756, 696), (678, 616), (584, 588, C), (512, 640),
+]  # fmt: skip
+SHIRT = {
+    "jacket": "#e8dcc4", "jacket-dark": "#c2ae8e", "jacket-light": "#f8f1e0", "top": "#4a3527",
+}  # fmt: skip
 
 
-def poncho(
-    base: tuple[str, str, str], stripes: tuple[str, str], scarf: tuple[str, str, str]
-) -> str:
-    """A poncho that opens over the arms, with the hands out in front."""
-    bands = [
-        f'<path fill="none" stroke="{colour}" stroke-width="{wide}" d="M{512 + side * a} 580Q{512 + side * b} 780 {512 + side * c} 1060"/>'
+def poncho() -> str:
+    """A short poncho over a white shirt. The arms and the hands are Cazadora's."""
+    stripes = [
+        f'<path fill="none" stroke="{colour}" stroke-width="{wide}" d="M{512 + side * 112} 580Q{512 + side * 178} 730 {512 + side * 204} 880"/>'
         for side in (1, -1)
-        for a, b, c, wide, colour in (
-            (118, 196, 232, 40, stripes[0]),
-            (118, 196, 232, 10, stripes[1]),
-        )
-    ]
-    drape = [
-        (436, 624),
-        (420, 740),
-        (404, 850),
-        (430, 930),
-        (512, 950),
-        (594, 930),
-        (620, 850),
-        (604, 740),
-        (588, 624),
-        (512, 700),
+        for wide, colour in ((44, "#2a2226"), (24, "#e9d9bd"), (8, "#2a2226"))
     ]
     return "\n".join([
+        w.clothes("cazadora", "M0 700H1024V1024H0Z", SHIRT, without=("hair", "hair-dark", "hair-light", "gold"), name="shirt"),
         w.piece(
-            "poncho", PONCHO, base[0], INK, 10,
-            *bands,
-            w.flat([(650, 600), (716, 740), (742, 1060), (840, 1060), (840, 600)], base[1], 'fill-opacity="0.55"'),
-            w.flat(drape, base[1], 'fill-opacity="0.45"'),
-            w.line([(300, 720), (276, 820), (268, 930)], base[2], [1, 9, 1]),
-            w.line([(352, 700), (334, 820), (338, 940)], INK, [0.6, 6, 0.6]), w.line([(674, 700), (690, 820), (686, 940)], INK, [0.6, 6, 0.6]),
-            w.line([(414, 790), (396, 860), (404, 960)], INK, [0.6, 6, 0.6]), w.line([(610, 790), (628, 860), (620, 960)], INK, [0.6, 6, 0.6]),
+            "poncho", PONCHO, RED[0], INK, 10,
+            *stripes,
+            w.flat([(650, 600), (706, 700), (730, 900), (840, 900), (840, 600)], RED[1], 'fill-opacity="0.55"'),
+            w.flat([(436, 624), (428, 740), (420, 880), (604, 880), (596, 740), (588, 624), (512, 700)], RED[1], 'fill-opacity="0.45"'),
+            w.line([(318, 672), (276, 740), (256, 804)], RED[2], [1, 9, 1]),
+            w.line([(372, 700), (352, 770), (350, 850)], INK, [0.6, 6, 0.6]), w.line([(652, 700), (672, 770), (674, 850)], INK, [0.6, 6, 0.6]),
         ),
         w.flat([(452, 556, C), (446, 610), (512, 660, C), (580, 610), (574, 556, C)], LOOK.shade),
         w.piece(
-            "scarf", [(424, 580, C), (468, 604), (512, 610), (558, 604), (602, 580, C), (618, 618), (580, 660), (512, 676), (446, 660), (408, 618)], scarf[0], INK, 9,
-            w.flat([(400, 632), (450, 646), (512, 654), (576, 646), (626, 632), (626, 700), (400, 700)], scarf[1]), w.flat([(436, 604), (470, 622), (500, 626), (470, 632), (440, 622)], scarf[2]),
+            "scarf", [(424, 580, C), (468, 604), (512, 610), (558, 604), (602, 580, C), (618, 618), (580, 660), (512, 676), (446, 660), (408, 618)], SCARF[0], INK, 9,
+            w.flat([(400, 632), (450, 646), (512, 654), (576, 646), (626, 632), (626, 700), (400, 700)], SCARF[1]), w.flat([(436, 604), (470, 622), (500, 626), (470, 632), (440, 622)], SCARF[2]),
             w.line([(560, 612), (570, 634), (566, 660)], INK, [0.6, 5, 0.6]),
         ),
-        w.piece("scarf-end", [(470, 660, C), (500, 664), (516, 676, C), (506, 720), (480, 756, C), (452, 720), (452, 684)], scarf[0], INK, 8.5, w.flat([(490, 660), (486, 720), (470, 770), (530, 770), (530, 660)], scarf[1])),
-        w.piece("scarf-knot", w.oval(488, 662, 22, 18), scarf[0], INK, 8),
-        *[w.flat(w.oval(x, 890, 55, 47), INK) for x in (454, 566)],
+        w.piece("scarf-end", [(470, 660, C), (500, 664), (516, 676, C), (506, 720), (480, 756, C), (452, 720), (452, 684)], SCARF[0], INK, 8.5, w.flat([(490, 660), (486, 720), (470, 770), (530, 770), (530, 660)], SCARF[1])),
+        w.piece("scarf-knot", w.oval(488, 662, 22, 18), SCARF[0], INK, 8),
         w.clothes("cazadora", w.FULL_HANDS, name="hands", only=w.HANDS),
     ])  # fmt: skip
 
@@ -225,5 +196,5 @@ HAT = [
 
 AVATAR = replace(
     BASE, id="baqueano", name="Baqueano", frame=(177, 26, 676), **HEAVY,
-    body=dressed(poncho(RED, ("#2a2226", "#e9d9bd"), ("#e2b04a", "#b8832e", "#f6d88c")), '<g id="hat" transform="translate(0 -17)">', *HAT, "</g>"),
+    body=dressed(poncho(), '<g id="hat" transform="translate(0 -17)">', *HAT, "</g>"),
 )  # fmt: skip

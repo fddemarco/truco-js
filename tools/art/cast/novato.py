@@ -67,19 +67,20 @@ PLAIN = Avatar(
 )
 
 
-def dressed(outfit: str) -> str:
-    """His head and his hat over other clothes."""
-    return w.body(
-        w.PUFFY_BOX,
-        w.oval(256, 254, 130, 130.5),
-        outfit,
+def dressed(outfit: str, cap: str = "") -> str:
+    """His head over other clothes, in his woollen hat or in a cap."""
+    head = [
         w.clothes(
             "novato", "M-100 -25H614V300H-100Z" + w.oval(256.5, 254, 135, 133.5), name="head"
         ),
         f'<path fill="none" stroke="{LOOK.ink}" stroke-width="10" d="M123.5 262A133 132 0 0 0 389.5 262"/>',
-    )
+    ]
+    if cap:
+        head = [w.head(256, 254, 133.5, 134, LOOK.skin, LOOK.shade, LOOK.ink, 8), cap]
+    return w.body(w.PUFFY_BOX, w.oval(256, 254, 130, 130.5), outfit, *head)
 
 
-# In the story he wins the clothes of each tier.
+# In the story he changes with each tier.
 HOODIE = {"skin": LOOK.skin, "skin-shade": LOOK.shade}
-AVATARS = [PLAIN, *outfits.wear(PLAIN, dressed, HOODIE, LOOK)]
+CAP = ("#a0dbf0", "#75afcd", "#c3f2fa")
+AVATARS = [PLAIN, *outfits.wear(PLAIN, dressed, HOODIE, LOOK, CAP, "#fff4e2")]
