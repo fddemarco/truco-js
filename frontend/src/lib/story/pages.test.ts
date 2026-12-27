@@ -20,7 +20,7 @@ beforeEach(() => {
   localStorage.clear();
   vi.clearAllMocks();
   profile.name = "Ana";
-  setStory({ hero: "novato" });
+  setStory({ hero: "novato", read: ["opening"] });
 });
 
 const button = (name: string) => screen.getByRole("button", { name });

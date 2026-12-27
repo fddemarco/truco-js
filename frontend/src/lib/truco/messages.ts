@@ -7,9 +7,23 @@ const messages = gameMessages({
     "truco.story.title": "Historia",
     "truco.story.hint": "De la liga del barrio al Mundial, con Roca de maestro.",
     "truco.story.goOn": "Seguir la historia",
+    "truco.comic.title": "La historia, en cómic",
+    "truco.comic.next": "Seguir",
+    "truco.comic.end": "A jugar",
+    "truco.comic.skip": "Saltar",
+    "truco.comic.again": "Ver el cómic de nuevo",
+    "truco.comic.opening.street": "Viernes a la noche,\nen el club del barrio.",
+    "truco.comic.opening.sit": "Sentate.\n¿Jugamos?",
+    "truco.comic.opening.cards.alt": "Tus cartas: un cinco y dos cuatros.",
+    "truco.comic.opening.truco": "¡TRUCO!",
+    "truco.comic.opening.no": "Mmm…\nNo quiero.",
+    "truco.comic.opening.four.alt": "Mostrás la carta: era un cuatro.",
+    "truco.comic.opening.laugh": "¡Ja, ja, ja!\n¿Con un\ncuatro?",
+    "truco.comic.opening.years": "Hacía años que\nno me reía así.",
+    "truco.comic.opening.photo.alt":
+      "En la pared hay una foto vieja de un hombre de pelo blanco y largo, con traje negro. Abajo dice 29-3.",
+    "truco.comic.opening.teach": "Yo te enseño.\nEmpezamos por el barrio.",
     "truco.story.start.title": "¿Quién sos?",
-    "truco.story.start.roca":
-      "Soy Roca. Hace años que enseño truco en este club, y te vi jugar: tenés algo. Si querés llegar al Mundial, empezamos hoy por la liga del barrio.",
     "truco.story.start.name": "Tu nombre",
     "truco.story.start.go": "Empezar",
     "truco.story.barrial": "Liga barrial",
@@ -20,13 +34,11 @@ const messages = gameMessages({
     "truco.story.formatBest": "{rivals} rivales, al mejor de {best} a {target}",
     "truco.story.locked": "Se abre al ganar: {league}",
     "truco.story.barrial.roca":
-      "Cuatro ligas, y en todas solo el primero pasa a la siguiente. Jugás una vez contra cada uno, con el campeón al final. Un partido perdido no se vuelve a jugar; la liga sí, las veces que quieras. Si hay empate pasa el de mejor diferencia de tantos, así que peleá hasta los partidos perdidos.",
-    "truco.story.provincial.roca":
-      "Ahora es a 30, con malas y buenas: da tiempo para remontar un partido, y también para perderlo.",
+      "Jugás una vez contra cada uno y pasa solo el primero. Acá no hay revancha.",
+    "truco.story.provincial.roca": "Ahora es a 30: hay tiempo para remontar. Y para perderlo.",
     "truco.story.nacional.roca":
-      "En cada provincia se juega distinto, y contra cada rival se juega como en la suya. Es al mejor de tres: el primero puede ser para aprender.",
-    "truco.story.mundial.roca":
-      "Ocho partidos a 30 contra los mejores que hay. Ninguno te va a regalar nada, y al final está Tiburón.",
+      "Cada provincia tiene su truco. Es al mejor de tres: el primero es para aprender.",
+    "truco.story.mundial.roca": "Los ocho mejores. Y al final, Tiburón.",
     "truco.story.leagues": "Las ligas",
     "truco.story.barrial.area": "Barrio",
     "truco.story.provincial.area": "Provincia",
@@ -95,9 +107,23 @@ const messages = gameMessages({
     "truco.story.hint":
       "From the neighbourhood league to the World Cup, with Roca as your teacher.",
     "truco.story.goOn": "Go on with the story",
+    "truco.comic.title": "The story, as a comic",
+    "truco.comic.next": "Next",
+    "truco.comic.end": "Let's play",
+    "truco.comic.skip": "Skip",
+    "truco.comic.again": "See the comic again",
+    "truco.comic.opening.street": "Friday night,\nat the local club.",
+    "truco.comic.opening.sit": "Sit down.\nLet's play.",
+    "truco.comic.opening.cards.alt": "Your cards: a five and two fours.",
+    "truco.comic.opening.truco": "TRUCO!",
+    "truco.comic.opening.no": "Hmm…\nNo quiero.",
+    "truco.comic.opening.four.alt": "You show the card: it was a four.",
+    "truco.comic.opening.laugh": "Ha, ha, ha!\nWith a\nfour?",
+    "truco.comic.opening.years": "I hadn't laughed\nlike that in years.",
+    "truco.comic.opening.photo.alt":
+      "On the wall there is an old photo of a man with long white hair and a black suit. Under it, 29-3.",
+    "truco.comic.opening.teach": "I'll teach you. We start\nin the neighbourhood.",
     "truco.story.start.title": "Who are you?",
-    "truco.story.start.roca":
-      "I'm Roca. I've taught truco at this club for years, and I saw you play: you have something. If you want to reach the World Cup, we start today with the neighbourhood league.",
     "truco.story.start.name": "Your name",
     "truco.story.start.go": "Start",
     "truco.story.barrial": "Neighbourhood league",
@@ -108,13 +134,11 @@ const messages = gameMessages({
     "truco.story.formatBest": "{rivals} rivals, best of {best} to {target}",
     "truco.story.locked": "Opens when you win: {league}",
     "truco.story.barrial.roca":
-      "Four leagues, and in all of them only the first goes up. You play each rival once, with the champion last. A lost partido can't be played again; the league can, as many times as you want. A tie goes to the best difference of points, so fight even for the partidos you're losing.",
-    "truco.story.provincial.roca":
-      "Now it's to 30, with malas and buenas: there's time to turn a partido around, and to lose it too.",
+      "You play each one once, and only the first goes up. There are no rematches here.",
+    "truco.story.provincial.roca": "Now it's to 30: time to turn it around. And to lose it.",
     "truco.story.nacional.roca":
-      "Each province plays its own way, and against each rival you play as they do in theirs. It's best of three: the first one can be for learning.",
-    "truco.story.mundial.roca":
-      "Eight partidos to 30 against the best there are. None of them will give you anything, and at the end there's Tiburón.",
+      "Each province has its own truco. It's best of three: the first one is for learning.",
+    "truco.story.mundial.roca": "The eight best. And at the end, Tiburón.",
     "truco.story.leagues": "The leagues",
     "truco.story.barrial.area": "Barrio",
     "truco.story.provincial.area": "Province",

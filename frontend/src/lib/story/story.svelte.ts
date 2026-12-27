@@ -18,6 +18,7 @@ import {
   type League,
   type Next,
 } from "./league";
+import { COMIC_IDS, type ComicId } from "./comics/comics";
 import { prizeOf } from "./prizes";
 import { meet, TIER_IDS, TIERS, toWin, type Tier, type TierId } from "./tiers";
 
@@ -47,6 +48,8 @@ export interface Story {
   table: StoryTable | null;
   /** What each league waits for before its next partido: a trip, or its start. */
   waits: Partial<Record<TierId, Wait>>;
+  /** The comics already read, or skipped. */
+  read: ComicId[];
 }
 
 export interface Wait {
@@ -64,6 +67,7 @@ const fresh = (): Story => ({
   series: {},
   table: null,
   waits: {},
+  read: [],
 });
 
 const isTier = (value: unknown): value is TierId => TIER_IDS.some((id) => id === value);
@@ -96,6 +100,7 @@ export function parseStory(raw: string | null): Story {
     won: tiers(data.won),
     beaten: tiers(data.beaten),
     table: parseTable(data.table),
+    read: COMIC_IDS.filter((id) => Array.isArray(data.read) && data.read.includes(id)),
   };
   const leagues = Object(data.leagues) as Record<string, unknown>;
   const series = Object(data.series) as Record<string, unknown>;
@@ -173,6 +178,18 @@ export function chooseHero(hero: Hero): void {
   change({ hero });
   log.info("story.started", { hero });
 }
+
+/** The comic that tells what a league starts with. */
+export const comicOf = (tier: TierId): ComicId | null => (tier === "barrial" ? "opening" : null);
+
+/** The comic to show now: a league's, until it is read or the league is on its way. */
+export function comicDue(tier: TierId): ComicId | null {
+  const comic = comicOf(tier);
+  return kept.hero && comic && !kept.leagues[tier] && !kept.read.includes(comic) ? comic : null;
+}
+
+export const readComic = (comic: ComicId): void =>
+  change({ read: COMIC_IDS.filter((id) => id === comic || kept.read.includes(id)) });
 
 /* ---------- Trips and rests ---------- */
 

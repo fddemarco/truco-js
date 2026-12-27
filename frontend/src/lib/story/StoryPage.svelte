@@ -5,7 +5,8 @@
   import { t } from "$lib/i18n.svelte";
   import { profile } from "$lib/profile.svelte";
   import LeaguePage from "./LeaguePage.svelte";
-  import { isOpen, look, story, waitLeft } from "./story.svelte";
+  import Comic from "./comics/Comic.svelte";
+  import { comicDue, comicOf, isOpen, look, readComic, story, waitLeft } from "./story.svelte";
   import StoryMap from "./StoryMap.svelte";
   import { TIER_IDS, type TierId } from "./tiers";
 
@@ -13,6 +14,10 @@
   let { id }: { id: TierId } = $props();
 
   const me = $derived({ name: profile.name || t("truco.story.you"), character: look() });
+
+  // The league's comic, the first time, or again when it is asked for.
+  let again = $state(false);
+  const comic = $derived(again ? comicOf(id) : comicDue(id));
 
   // The clock of a trip. It only runs while there is something to wait for.
   let now = $state(Date.now());
@@ -65,12 +70,30 @@
       </ol>
     </nav>
     <div class="grid items-start gap-5 md:grid-cols-2">
-      <StoryMap {id} {me} left={whole ? left / whole : 0} />
+      <div class="space-y-2">
+        <StoryMap {id} {me} left={whole ? left / whole : 0} />
+        {#if comicOf(id)}
+          <button type="button" class="btn" onclick={() => (again = true)}
+            ><Icon name="book" class="h-4 w-4" />{t("truco.comic.again")}</button
+          >
+        {/if}
+      </div>
       <!-- A league is another one each time: nothing of the last stays. -->
       {#key id}<LeaguePage {id} {me} {left} />{/key}
     </div>
   </div>
 </div>
+
+{#if comic}
+  <Comic
+    {comic}
+    hero={story().hero ?? "novato"}
+    onDone={() => {
+      again = false;
+      readComic(comic);
+    }}
+  />
+{/if}
 
 <style>
   .step {

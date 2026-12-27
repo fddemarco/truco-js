@@ -48,6 +48,18 @@ It is chosen in Settings, under Profile, where the ones still to win say how.
 - The ten avatars of always are everybody's from the first day, and none is sold.
 - The seats that nobody chose for get only those ten, and never someone who is already at the table in other clothes.
 
+## How it is told
+
+The story is told with comics: full pages of drawings, one drawing for each tap, with a balloon of a few words at most. What matters for later (a photo on the wall, a score) is in the drawings and not in the words.
+A comic comes up the first time its league is opened, can be skipped, and can be seen again from the league's page.
+The player's character never speaks: it only sings its cantos.
+
+| Comic | When | What happens |
+|---|---|---|
+| `opening` | before the Barrial | The player walks into the club and bluffs Roca with a four, and he laughs for the first time in years. On the wall, a photo of someone with a 29-3 under it. |
+
+They are drawn by `uv run tools/art/comic.py` with the game's own avatars, so a new look of one is redrawn by the script. Why they are like this: [the UI decision](ui-decisions/2026-12-27-the-story-is-told-with-comics.md).
+
 ## The map, the trips and the rests
 
 Each league has its map: the barrio, the province of Buenos Aires, Argentina and the world. The rivals are in their towns, and the player travels from one to the next.
@@ -88,7 +100,7 @@ The other matches of each round are played by the rivals' own bots in the browse
 ## What is missing
 
 - The achievement for beating champions.
-- The story itself: Roca's lessons, what the rivals say, and who he was.
+- The rest of the comics, up to who Roca was, and the partido against him.
 - With partners: 2 v 2 and 3 v 3.
 
 Why the progress is on the device: [the record](adr/2026-12-27-story-progress-stays-on-the-device.md). Why it looks like this: [the UI decision](ui-decisions/2026-12-27-the-story-is-a-map.md). Why the avatars are locked on the device and not by the API: [the record](adr/2026-12-27-avatars-are-won-on-the-device.md). Why fósforos and not money skip the waits: [the record](adr/2026-12-27-waits-are-skipped-with-fosforos-never-money.md).

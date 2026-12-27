@@ -26,4 +26,8 @@ It is behind the `story` flag, and `/dev` starts it at any league.
   `places.json` and `static/ui/story/*.svg` are written by `uv run tools/story/maps.py`: change the script, never them. A new rival needs a place there and in `tiers.ts`.
 - `lib/story/partido.ts`: deals a partido (`createTable`), and `tell` listens to truco's table (`TrucoPage`) for its end. Only the game in `story().table` counts, once.
 - A table that belongs to something else goes back there with `TableShell`'s `back`; the shared kit knows nothing about the story.
+- The comics: `tools/art/comic.py` draws them (`tools/art/comics/<comic>.py`, a function for each drawing; `people.py` puts an avatar in one with the eyes and the mouth asked for) into `assets/work/comics/`, and writes `lib/story/comics/layout.json`. Then `cd frontend && pnpm import-art --only comics`.
+  What is said and where each balloon goes is in `lib/story/comics/comics.ts`, in units of the page (900 x 1600), and the words in the messages (`truco.comic.<comic>.<text>`), with the line breaks that shape the balloon.
+  A drawing without words that tells something needs its `.alt` (`SILENT`).
+  Keep it to a few words in each balloon, in both languages, and keep Roca's lines on the league's page to two sentences.
 - Its texts are in `lib/truco/messages.ts`. The player's character never speaks, and nothing says whether it is Novato or Novata.

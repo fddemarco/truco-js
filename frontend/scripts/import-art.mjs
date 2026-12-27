@@ -16,6 +16,9 @@
 //                                      ->  static/cards/english/<n>-<suit>.webp, ...
 //   The English deck, drawn by tools/art/english_deck.py.
 //
+// assets/work/comics/<comic>/<drawing>.svg  ->  static/comics/<comic>/<drawing>.webp
+//   The story's comics, which tools/art/comic.py draws (not committed: they are its output).
+//
 // assets/ui/{bg-room,felt,wood}.png  ->  static/ui/<name>.webp   (optional: the table has
 //   gradient fallbacks)
 // assets/ui/pattern.jpg               ->  static/ui/pattern.webp  (optional: the tiled page
@@ -41,6 +44,7 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { CHARACTERS, VARIANTS } from "../src/lib/avatar/avatar.ts";
 import { STORY_CHARACTERS } from "../src/lib/avatar/storyCast.ts";
+import comics from "../src/lib/story/comics/layout.json" with { type: "json" };
 import { NUMBERS, SUITS } from "../src/lib/cards.ts";
 import { ENGLISH_NUMBERS, ENGLISH_SUITS, JOKERS } from "../src/lib/englishCards.ts";
 
@@ -115,6 +119,18 @@ const expected = [
     name: `cards/english/${n}`,
     size: CARD,
   })),
+  // The story's comics, drawn by tools/art/comic.py: half as large again as their page.
+  ...Object.entries(comics).flatMap(([comic, pages]) =>
+    pages.flat().flatMap(({ id, box, hero }) =>
+      (hero ? [`${id}-novato`, `${id}-novata`] : [id]).map((name) => ({
+        src: `work/comics/${comic}/${name}`,
+        name: `comics/${comic}/${name}`,
+        size: { width: Math.round(box[2] * 1.5) },
+        quality: 80,
+        optional: true,
+      })),
+    ),
+  ),
   {
     src: "ui/bg-room",
     name: "ui/bg-room",

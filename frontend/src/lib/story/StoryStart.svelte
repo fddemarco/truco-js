@@ -6,7 +6,6 @@
   import { GAMES } from "$lib/games";
   import { t } from "$lib/i18n.svelte";
   import { profile, updateProfile } from "$lib/profile.svelte";
-  import RocaSays from "./RocaSays.svelte";
   import { chooseHero, type Hero } from "./story.svelte";
 
   // The story's first screen: which of the two the player is, and their name. One tap goes on.
@@ -33,8 +32,6 @@
       back="/truco"
       backLabel={GAMES.find((g) => g.id === "truco")?.name}
     />
-    <RocaSays text={t("truco.story.start.roca")} />
-
     <fieldset>
       <legend class="mb-2 text-lg font-black text-amber-200">{t("truco.story.start.title")}</legend>
       <div class="grid grid-cols-2 gap-3">

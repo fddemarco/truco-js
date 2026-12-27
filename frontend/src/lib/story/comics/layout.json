@@ -1,0 +1,55 @@
+{
+  "opening": [
+    [
+      {
+        "id": "street",
+        "box": [20, 20, 860, 620],
+        "hero": true
+      },
+      {
+        "id": "roca",
+        "box": [20, 652, 440, 470],
+        "hero": false
+      },
+      {
+        "id": "cards",
+        "box": [440, 634, 440, 488],
+        "hero": false
+      },
+      {
+        "id": "truco",
+        "box": [20, 1134, 860, 446],
+        "hero": true
+      }
+    ],
+    [
+      {
+        "id": "doubts",
+        "box": [20, 20, 440, 470],
+        "hero": false
+      },
+      {
+        "id": "four",
+        "box": [440, 20, 440, 470],
+        "hero": false
+      },
+      {
+        "id": "laughs",
+        "box": [20, 502, 860, 520],
+        "hero": false
+      },
+      {
+        "id": "photo",
+        "box": [20, 1034, 860, 546],
+        "hero": true
+      }
+    ],
+    [
+      {
+        "id": "teacher",
+        "box": [20, 20, 860, 1560],
+        "hero": true
+      }
+    ]
+  ]
+}
