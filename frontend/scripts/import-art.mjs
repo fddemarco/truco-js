@@ -18,15 +18,12 @@
 //
 // assets/ui/{bg-room,felt,wood}.png  ->  static/ui/<name>.webp   (optional: the table has
 //   gradient fallbacks)
-// assets/ui/pattern.jpg               ->  static/ui/pattern.webp  (optional: the tiled page
-//   background)
 // assets/hub/<game>.(png|jpg)         ->  static/hub/<game>.webp, <game>-small.webp  (optional:
 //   the hub draws a game's box itself until its matchbook is painted). The plain background
 //   around a whole matchbook is cut out.
 // assets/audio/<name>.(ogg|mp3|wav)  ->  static/audio/<name>.ogg  (optional; needs ffmpeg).
-//   Names in AUDIO below. Every sound is cleaned up on the way (see AUDIO): music is trimmed
-//   of silence, faded and normalised to -16 LUFS (two passes); effects are cut to the sound itself,
-//   denoised, faded and normalised to -12 LUFS, a limiter holding the peaks at -1 dBFS.
+//   The songs in MUSIC below, trimmed of silence, faded and normalised to -16 LUFS (two passes).
+//   The effects are made by tools/sounds/effects.py.
 //
 // Sources may be SVG or any raster sharp reads (png, jpg, webp); SVG is preferred when both
 // exist. assets/ (repo root) is gitignored.
@@ -121,13 +118,6 @@ const expected = [
     size: { width: 1920, height: 1080, fit: "cover" },
     optional: true,
   },
-  {
-    src: "ui/pattern",
-    name: "ui/pattern",
-    size: { width: 1408, height: 768, fit: "cover" },
-    optional: true,
-    opaque: true,
-  },
   ...["felt", "wood"].map((n) => ({
     src: `ui/${n}`,
     name: `ui/${n}`,
@@ -152,24 +142,8 @@ const expected = [
   ),
 ];
 
-/**
- * Every sound, and how to clean it up. `trim` cuts an effect to the sound itself, in seconds of
- * the source (the windows below fit the files in assets/audio/ today; re-check them with a
- * waveform when a source changes).
- */
-const AUDIO = [
-  // Music: the table cycles music-*, the menus menu-*, the settings page settings.
-  ...["music-1", "music-2", "menu-1", "menu-2", "menu-3", "settings"].map((name) => ({
-    name,
-    kind: "music",
-  })),
-  // A card snapped onto the table: the source is 2 s of room noise around two snaps.
-  { name: "card", kind: "sfx", trim: [1.3, 1.52] },
-  // The riffle itself, without the handling before and the silence after.
-  { name: "shuffle", kind: "sfx", trim: [1.0, 2.15] },
-  // A chime when it's the viewer's move; its long tail is faded out.
-  { name: "turn", kind: "sfx", trim: [0.14, 1.8] },
-];
+/** Every song: truco's table plays music-*, the menus menu-* and settings (songs.ts). */
+const MUSIC = ["music-1", "music-2", "menu-1", "menu-2", "menu-3", "settings"];
 const AUDIO_EXTS = [".ogg", ".mp3", ".wav"];
 
 /** The first source that exists: `name` may list alternatives, best first. */
@@ -296,7 +270,7 @@ async function cutOut(img) {
   );
 }
 
-for (const { name, path, from, size, trim, crop, opaque, cutout, quality } of found) {
+for (const { name, path, from, size, trim, crop, cutout, quality } of found) {
   if (!path) continue;
   // SVGs render at twice their size so the downscale stays crisp.
   let img = sharp(path, extname(path) === ".svg" ? { density: 144 } : {}).ensureAlpha();
@@ -313,11 +287,7 @@ for (const { name, path, from, size, trim, crop, opaque, cutout, quality } of fo
   }
   const out = join(STATIC, `${name}.webp`);
   mkdirSync(dirname(out), { recursive: true });
-  await (
-    opaque
-      ? img.removeAlpha().webp({ quality: 80 })
-      : img.webp({ quality: quality ?? 88, alphaQuality: quality ? 90 : 100 })
-  ).toFile(out);
+  await img.webp({ quality: quality ?? 88, alphaQuality: quality ? 90 : 100 }).toFile(out);
   written++;
 }
 console.log(`wrote ${written} of ${wanted.length} image(s) to static/`);
@@ -330,20 +300,8 @@ const QUIET = "silenceremove=start_periods=1:start_threshold=-50dB";
 /** Fade the end: reverse, fade in, reverse back (the length isn't known up front). */
 const fadeOut = (s) => `areverse,afade=t=in:d=${s},areverse`;
 
-function cleanup({ kind, trim }) {
-  if (kind === "music") {
-    // Trim silence at both ends, fade, and even out the loudness between tracks.
-    return [QUIET, "areverse", QUIET, "areverse", "afade=t=in:d=0.3", fadeOut(1.5)].join(",");
-  }
-  // Effects: cut to the sound, take out rumble and hiss, and soften the edges.
-  return [
-    ...(trim ? [`atrim=${trim[0]}:${trim[1]}`, "asetpts=PTS-STARTPTS"] : [QUIET]),
-    "highpass=f=90",
-    "afftdn=nf=-55",
-    "afade=t=in:d=0.004",
-    fadeOut(trim ? Math.min(0.6, (trim[1] - trim[0]) / 3) : 0.05),
-  ].join(",");
-}
+/** Trim silence at both ends, and fade. */
+const CLEANUP = [QUIET, "areverse", QUIET, "areverse", "afade=t=in:d=0.3", fadeOut(1.5)].join(",");
 
 /**
  * Music loudness, in two passes: measure, then normalise linearly to -16 LUFS. One pass
@@ -367,47 +325,19 @@ function musicLoudness(file) {
   );
 }
 
-/**
- * The gain (dB) that brings an effect to -12 LUFS. Its peaks may pass -1 dBFS by up to 4 dB:
- * a limiter then holds them there (a short, transient sound is otherwise too quiet).
- */
-function effectGain(file) {
-  const out = ffmpeg(["-i", file, "-af", "ebur128=peak=true", "-f", "null", "-"]).stderr;
-  const loud = Number(
-    out
-      .match(/I:\s+(-?[\d.]+) LUFS/g)
-      ?.at(-1)
-      ?.match(/-?[\d.]+/)?.[0],
-  );
-  const peak = Number(
-    out
-      .match(/Peak:\s+(-?[\d.]+) dBFS/g)
-      ?.at(-1)
-      ?.match(/-?[\d.]+/)?.[0],
-  );
-  const byPeak = -1 - (Number.isFinite(peak) ? peak : -1) + 4;
-  // Very short sounds have no integrated loudness (-70): go by the peak alone.
-  return Number.isFinite(loud) && loud > -70 ? Math.min(-12 - loud, byPeak) : byPeak;
-}
-
 let sounds = 0;
-for (const sound of AUDIO) {
-  const { name, kind } = sound;
+for (const name of MUSIC) {
   const path = AUDIO_EXTS.map((ext) => join(SRC, "audio", `${name}${ext}`)).find(existsSync);
   if (!path) continue;
   const out = join(STATIC, "audio", `${name}.ogg`);
   mkdirSync(dirname(out), { recursive: true });
   const work = join(SRC, "work", "audio", `${name}.wav`);
   mkdirSync(dirname(work), { recursive: true });
-  let res = ffmpeg(["-loglevel", "error", "-i", path, "-af", cleanup(sound), "-ar", "44100", work]);
+  let res = ffmpeg(["-loglevel", "error", "-i", path, "-af", CLEANUP, "-ar", "44100", work]);
   if (res.status === 0) {
-    const level =
-      kind === "music"
-        ? musicLoudness(work)
-        : `volume=${effectGain(work).toFixed(2)}dB,alimiter=limit=0.89:level=false`;
     res = ffmpeg([
-      ...["-loglevel", "error", "-i", work, "-af", level, "-ar", "44100"],
-      ...["-c:a", "libvorbis", "-q:a", kind === "music" ? "4" : "6", out],
+      ...["-loglevel", "error", "-i", work, "-af", musicLoudness(work), "-ar", "44100"],
+      ...["-c:a", "libvorbis", "-q:a", "4", out],
     ]);
   }
   if (res.status !== 0) {

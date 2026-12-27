@@ -21,6 +21,7 @@
     "gen-cards": "node scripts/generate-cards.mjs",
     "bake-throws": "node scripts/bake-throws.mjs",
     "music": "node scripts/music/render.ts",
+    "gen-pattern": "node scripts/pattern.mjs",
     "gen-mahjong": "node scripts/mahjong-tiles.mjs",
     "import-art": "node scripts/import-art.mjs",
     "gen-stickers": "node scripts/stickers.mjs",
