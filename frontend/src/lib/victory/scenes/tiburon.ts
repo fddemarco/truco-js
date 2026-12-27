@@ -7,7 +7,6 @@ export default {
   character: "tiburon",
   words,
   body: { lean: 6, tilt: -2, nod: -6, look: { x: -9, y: 0 }, chest: 10 },
-  fades: true,
   around: (t, view) => ({
     "sea-far": { x: (t * 34) % 180, y: rise(t, 0, 500) },
     "sea-mid": { x: -((t * 56) % 180), y: rise(t, 1, 420) },

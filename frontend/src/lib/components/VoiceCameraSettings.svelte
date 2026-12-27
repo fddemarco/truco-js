@@ -70,7 +70,7 @@
                 >{t("inputs.official")}: {t(`sena.gesture.${SPOTS[sena][0]}` as MessageKey)}</option
               >
               {#each ALTERNATIVES as g (g)}
-                <option value={g}>{t(`lab.senas.do.${g}` as MessageKey)}</option>
+                <option value={g}>{t(`inputs.gesture.${g}` as MessageKey)}</option>
               {/each}
             </select>
           </label>

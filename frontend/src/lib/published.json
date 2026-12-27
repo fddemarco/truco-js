@@ -6,7 +6,8 @@
     "shop": { "site": false, "app": true },
     "payments": { "site": false, "app": true },
     "achievements": { "site": false, "app": false },
-    "petsAtHome": { "site": false, "app": true }
+    "petsAtHome": { "site": false, "app": true },
+    "victories": { "site": true, "app": true }
   },
   "games": {
     "casita": "soon",

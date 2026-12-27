@@ -147,6 +147,7 @@
   .victory {
     position: fixed;
     inset: 0;
+    margin: 0; /* whatever spaces its neighbours */
     z-index: 70;
     overflow: clip;
     user-select: none;

@@ -16,8 +16,6 @@ export interface Body {
   look?: Point;
   /** How much the shoulders rise. */
   chest?: number;
-  /** How much taller it stands. */
-  lift?: number;
 }
 
 /** Where the head is: its middle, its size, the chin, and where the neck ends. */

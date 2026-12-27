@@ -3,12 +3,13 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CHARACTERS } from "$lib/avatar/avatar";
 import type { TableView } from "$lib/table/types";
-import { AVATAR, BEATS, taken } from "./build";
+import { AVATAR, BEATS, ENTRANCES, taken, type Entrance } from "./build";
 import { bend, figureOf, pose } from "./figure";
 import { finaleOf } from "./mvp";
 import { back, soft, track } from "./rig";
 import { SCENES } from "./scenes";
 import { BUILT, MS, poseOf, viewOf } from "./types";
+import Preview from "./Preview.svelte";
 import Victory from "./Victory.svelte";
 
 describe("track", () => {
@@ -73,12 +74,16 @@ describe.each(SCENES)("$character", (scene) => {
     pose(figure, 0);
     expect(all().map((d) => d.match(/-?[\d.]+/g)!.map(Number))).toEqual(straight);
   });
-  it("comes into its pose in one smooth movement and holds it", () => {
+  it("fades in, unless it says otherwise", () => {
+    const { fade, y } = poseOf(scene, BEATS[AVATAR], viewOf(1280, 720)).character;
+    expect([fade, y]).toEqual(scene.enters === "beneath" ? [1, 960] : [0, 0]);
+  });
+  it.each(Object.keys(ENTRANCES) as Entrance[])("comes into its pose in one smooth movement and holds it: %s", (enters) => {
     const view = viewOf(1280, 720);
     expect([taken(0), taken(BEATS[AVATAR]), taken(BUILT), taken(MS / 1000)]).toEqual([0, 0, 1, 1]);
-    // It only comes, from below or out of nothing, and never far from one frame to the next.
-    const at = (t: number) => poseOf(scene, t, view).character;
-    expect([at(BEATS[AVATAR]).fade, at(BUILT).fade]).toEqual([scene.fades ? 0 : 1, 1]);
+    // It only comes, and never far from one frame to the next.
+    const at = (t: number) => poseOf({ ...scene, enters }, t, view).character;
+    expect(at(BUILT)).toMatchObject({ y: 0, fade: 1 });
     const step = 1 / 60;
     for (let t = BEATS[AVATAR]; t < BUILT; t += step) {
       const up = at(t).y! - at(t + step).y!;
@@ -89,7 +94,7 @@ describe.each(SCENES)("$character", (scene) => {
       expect(taken(t + step) - taken(t)).toBeGreaterThanOrEqual(0);
       expect(taken(t + step) - taken(t)).toBeLessThan(0.03);
     }
-  });
+  }); // prettier-ignore
 });
 
 describe("Victory", () => {
@@ -120,6 +125,17 @@ describe("Victory", () => {
     const onDone = vi.fn();
     render(Victory, { scene: other, word, onDone });
     await vi.waitFor(() => expect(onDone).toHaveBeenCalled());
+  });
+  it("can be looked at in /dev, whole or stopped at a second", async () => {
+    render(Preview);
+    await fireEvent.click(screen.getAllByText(word.says)[0]);
+    expect(screen.getByTestId("victory").dataset.scene).toBe(scene.character);
+    await fireEvent.click(screen.getByLabelText("Saltar"));
+    expect(screen.queryByTestId("victory")).toBeNull();
+    await fireEvent.click(screen.getAllByText("Cuadro por cuadro")[1]);
+    expect(screen.getByTestId("victory").dataset.scene).toBe(CHARACTERS[1]);
+    await fireEvent.click(screen.getByText("Cerrar"));
+    expect(screen.queryByTestId("victory")).toBeNull();
   });
 });
 

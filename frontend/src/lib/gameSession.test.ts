@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GameView, StepView } from "$lib/api/client";
+import { flags, type Flags } from "$lib/flags";
 
 const GET = vi.fn();
 const POST = vi.fn();
@@ -88,7 +89,11 @@ describe("the MVP's scene", () => {
     player_stats: [],
     result: { winner: 0 },
   } as unknown as Partial<GameView>;
-  afterEach(() => updateProfile({ victories: true }));
+  const switches = flags as Flags;
+  afterEach(() => {
+    updateProfile({ victories: true });
+    switches.victories = true;
+  });
 
   it("comes as the game ends, and the results wait for it", () => {
     const game = new TableSession("g1", () => {});
@@ -102,16 +107,19 @@ describe("the MVP's scene", () => {
     expect([game.finale, game.busy]).toEqual([null, false]);
   });
 
-  it("doesn't come for a game that was over already, nor when switched off", () => {
+  it("doesn't come for a game that was over already, nor when switched off by the player or for everyone", () => {
     const late = new TableSession("g1", () => {});
     late.show(view({ version: 2, ...over }));
     expect(late.finale).toBeNull();
-    updateProfile({ victories: false });
-    const off = new TableSession("g1", () => {});
-    off.show(view({ version: 1, ...playing }));
-    off.show(view({ version: 2, ...over }));
-    expect([off.finale, off.busy]).toEqual([null, false]);
-  });
+    for (const without of ["player", "everyone"]) {
+      updateProfile({ victories: without !== "player" });
+      switches.victories = without !== "everyone";
+      const off = new TableSession("g1", () => {});
+      off.show(view({ version: 1, ...playing }));
+      off.show(view({ version: 2, ...over }));
+      expect([off.finale, off.busy], without).toEqual([null, false]);
+    }
+  }); // prettier-ignore
 });
 
 describe("playing a whole team", () => {

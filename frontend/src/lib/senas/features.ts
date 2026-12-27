@@ -1,5 +1,5 @@
 /**
- * What the detectors read from one camera frame (experiment, `/lab/senas`): the tracker's 52
+ * What the detectors read from one camera frame: the tracker's 52
  * blendshape scores, plus measurements of its 478 face landmarks (`g.*`) and of two small
  * crops of the image (`p.*`), for the señas no blendshape captures well:
  *

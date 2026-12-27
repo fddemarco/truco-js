@@ -1,7 +1,7 @@
 /** What every victory scene is. */
 import type { Character } from "$lib/avatar/avatar";
 import beat from "./beat.json";
-import { AVATAR, come, from, taken } from "./build";
+import { AVATAR, come, ENTRANCES, from, taken, type Entrance } from "./build";
 import { stand, type Body } from "./figure";
 import type { Pose } from "./rig";
 
@@ -28,8 +28,8 @@ export interface Scene {
   character: Character;
   words: Word[];
   body: Body;
-  /** It appears little by little in its place, instead of coming from below. */
-  fades?: boolean;
+  /** How it comes. It fades in, unless this says something else. */
+  enters?: Entrance;
   /** What is around the avatar at a second. */
   around: (t: number, view: View) => Pose;
 }
@@ -39,22 +39,17 @@ export const { ms: MS, line: LINE } = beat;
 /** A second at which everything is in its place. */
 export const BUILT = 3.6;
 
-/** From this far below nothing of the avatar is seen, not even a hat. */
-const FAR = 960;
-
 /** Where everything is at a second: what is around comes part by part, and then the avatar, which
  *  is bent into its pose as it comes (`taken`, in build.ts). */
 export function poseOf(scene: Scene, t: number, view: View): Pose {
-  const { tilt = 0, lift = 0 } = scene.body;
-  const now = taken(t);
-  const way = come(t);
-  const down = (scene.fades ? 0 : FAR * (1 - way)) - lift * now;
+  const { tilt = 0 } = scene.body;
+  const { below, seen } = ENTRANCES[scene.enters ?? "fade"](come(t));
   return {
     ...scene.around(t, view),
     character: {
-      ...stand({ down, size: 1 + 0.01 * t, turn: tilt * now }),
+      ...stand({ down: below, size: 1 + 0.01 * t, turn: tilt * taken(t) }),
       ...from(t, AVATAR),
-      fade: scene.fades ? way : 1,
+      fade: seen,
     },
   };
 }

@@ -13,7 +13,7 @@
  * Tokens go in the X-Seat-Token header, never in URLs.
  */
 import { api, errorMessage } from "$lib/api/client";
-import { DEVELOPER } from "$lib/flags";
+import { DEVELOPER, flags } from "$lib/flags";
 import { t } from "$lib/i18n.svelte";
 import { log } from "$lib/log";
 import { isLocalGame } from "$lib/local/server";
@@ -548,7 +548,7 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
     if (running(next)) this.live = true;
     else if (this.live && next.started) {
       this.live = false;
-      if (profile.victories) this.finale = finaleOf(next);
+      if (flags.victories && profile.victories) this.finale = finaleOf(next);
     }
     const moved = next.version !== this.settledVersion;
     this.settledVersion = next.version;

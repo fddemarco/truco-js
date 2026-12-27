@@ -45,7 +45,7 @@ UI ──/api (vite proxy | Vercel rewrite)──▶ FastAPI ──▶ SQLite da
   the view's `hint` is the move a dificil bot would make). Truco's richer learning tree (`lib/tutorial/`) stays its own.
   A game too simple for lessons says `lessons: false` in its entry and has none.
 - **Docs for people:** `README.md` (entry point and docs index), `docs/api.md` (the endpoints every game shares, with curl examples; a game's own are in `docs/api/<game>.md`;
-  Swagger UI at `/api/docs`), `docs/experiments.md` (the `/lab` pages and offline tools), `docs/deployment.md`, `docs/android.md` (the app for phones: try it, build it, publish it), `docs/table-design.md` (the table's design guide: layers, colours, controls, the rules a UI change keeps and why;
+  Swagger UI at `/api/docs`), `docs/experiments.md` (the voice cantos, the camera señas and the offline tools), `docs/deployment.md`, `docs/android.md` (the app for phones: try it, build it, publish it), `docs/table-design.md` (the table's design guide: layers, colours, controls, the rules a UI change keeps and why;
   read it before changing the table), `docs/ui-decisions/` (the UI decision log, a file per decision).
   Keep them in sync when you change what they describe.
 - **Architecture decision records** (`docs/adr/`, how to and template in its README): every architectural decision (wide impact, global effect, hard to change: state, the API's shape, what runs where, security and abuse limits, deleting data, hosting limits) gets a record, a dated file, in the pull request that makes it: context, the decision, the options weighed, the consequences.
@@ -64,7 +64,7 @@ UI ──/api (vite proxy | Vercel rewrite)──▶ FastAPI ──▶ SQLite da
 - **The Android app and the feature flags**: `frontend/android/` is the web app inside Capacitor, with truco only, nothing online, and a shop.
   `lib/flags.ts` says what each build has: the developer build (the site, with its switches at `/dev`) and the user build (Google Play).
   Whether each is on is in `lib/published.json`, which `/dev` changes with a pull request.
-  A new feature that not everyone should have gets a flag there. See `docs/android.md` and `.claude/rules/shop.md`.
+  A new feature that not everyone should have, or that is still being tried, gets a flag there, and what is needed to try it goes in a section of `/dev`: never a page of its own for experiments. See `docs/android.md` and `.claude/rules/shop.md`.
 - Everything under `data/` is local state and gitignored. `make clean` resets it.
 
 ## Commands
@@ -78,6 +78,7 @@ UI ──/api (vite proxy | Vercel rewrite)──▶ FastAPI ──▶ SQLite da
 - Build the app for phones: `cd frontend && pnpm build:app [--developer] && pnpm app:sync` (`pnpm dev:app` opens it in the browser; the APK comes from the Android workflow, `docs/android.md`)
 - Regenerate TS API types: `make gen-api`
 - Draw the avatars (bases, señas, portraits) from their scripts: `uv run tools/art/draw_cast.py [id...]` and `uv run tools/art/tiburon.py`, then `cd frontend && pnpm import-art --only avatars/<id>`
+- Render the 3D try of Tiburón, which the app doesn't use: `uv run tools/art/tiburon_3d.py still OUT.png` (`blend` to open it in Blender, `frames` for his scene)
 - Process an avatar gallery: `uv run tools/art/avatars.py sheet <character> <gallery>`
 - Edit a seña (mirror, lift, patch, SVG overlay, realign): `uv run tools/art/avatars.py <command> ...` (`--help` for each)
 - Build the word game's dictionaries (`--check`, `--dump es`): `uv run tools/words/build.py`

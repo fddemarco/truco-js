@@ -57,6 +57,7 @@ export const FLAGS = {
   payments: { what: "Pagos con plata en la tienda", at: "/shop" },
   achievements: { what: "Logros del truco", at: "/truco/achievements" },
   petsAtHome: { what: "Mascotas en el inicio del teléfono", at: "/" },
+  victories: { what: "La escena del MVP al terminar un juego", at: "/truco/local" },
 } as const satisfies Record<string, Flag>;
 export type FlagName = keyof typeof FLAGS;
 export type Flags = Record<FlagName, boolean>;

@@ -1,5 +1,5 @@
 /**
- * Seña detectors (experiment, `/lab/senas`): from a frame's features to how far each gesture
+ * Seña detectors: from a frame's features to how far each gesture
  * is past its threshold (an activation: 0 at the neutral face, 1 at the threshold).
  *
  * - `blendshapes` (v0, the first lab version): one signal per gesture from a few blendshapes,

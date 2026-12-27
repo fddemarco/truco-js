@@ -122,5 +122,5 @@ static/
 - `pnpm import-art [--partial] [--only hub]`: import card/avatar art from `../assets/` (prompts in `docs/art-prompts.md`)
 - `pnpm pyodide`: copy Pyodide from node_modules into `static/pyodide/` (gitignored) for offline games, and make the snapshot of the games already imported that they start from;
   `pnpm dev` and `pnpm build` run it, it keeps files already there and never fails a build (without it, games go through the server)
-- `pnpm vosk-model [--from x.zip]`: fetch the small Spanish Vosk model and repack it as `static/models/vosk-model-small-es-0.42.tar.gz` (gitignored) for `/lab/voz`;
+- `pnpm vosk-model [--from x.zip]`: fetch the small Spanish Vosk model and repack it as `static/models/vosk-model-small-es-0.42.tar.gz` (gitignored) for the voice cantos;
   Vercel's build runs it, and it never fails a build

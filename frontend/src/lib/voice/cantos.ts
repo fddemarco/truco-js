@@ -1,5 +1,5 @@
 /**
- * Voice cantos (experiment, `/lab/voz`): what a player may say for each move, the grammar a
+ * Voice cantos: what a player may say for each move, the grammar a
  * recognizer is limited to, and the match from what it heard back to a move.
  *
  * The recognizer only gets the phrases for the moves that are legal right now, so it can only

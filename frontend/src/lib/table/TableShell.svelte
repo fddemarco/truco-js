@@ -67,7 +67,7 @@
   // table has had time for its own pictures.
   const SCENES_MS = 8000;
   const cast = $derived(
-    profile.victories && game.view && running(game.view)
+    flags.victories && profile.victories && game.view && running(game.view)
       ? [...new Set(game.view.seats.map((s) => s.character))].join()
       : "",
   );

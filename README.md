@@ -14,7 +14,7 @@ The rules each engine implements are in `docs/reglamento-<game>.md`, in Spanish.
 
 - **Run it on my machine:** [Quick start](#quick-start) below
 - **Call or test the API (cantos, señas, games, bots):** [docs/api.md](docs/api.md) (a game's own routes: [docs/api/](docs/api/)), or the live Swagger UI at `/api/docs`
-- **Try voice cantos or camera señas:** truco's Ajustes > Controles (opt-in, local only); the lab pages in [docs/experiments.md](docs/experiments.md) (`/lab/voz`, `/lab/senas`)
+- **Try voice cantos or camera señas:** truco's Ajustes > Controles (opt-in, local only); how they work: [docs/experiments.md](docs/experiments.md)
 - **Add a game:** [docs/adding-a-game.md](docs/adding-a-game.md)
 - **Build, try and publish the Android app; choose what it has and publish it (`/dev`):** [docs/android.md](docs/android.md)
 - **Deploy it (Vercel + Neon, migrations):** [docs/deployment.md](docs/deployment.md)

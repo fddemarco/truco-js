@@ -1,5 +1,5 @@
 /**
- * Camera señas (experiment, `/lab/senas`): the official señas (Anexo C.2) read from a face
+ * Camera señas: the official señas (Anexo C.2) read from a face
  * tracker (MediaPipe Face Landmarker: 52 ARKit-style blendshape scores, 0–1, and 478
  * landmarks). The detectors live in `detectors.ts`, what they read in `features.ts`.
  *

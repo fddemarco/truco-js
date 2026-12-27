@@ -41,6 +41,7 @@
   import { addFosforos, emptyPurse, purse } from "$lib/shop/purse.svelte";
   import { restore } from "$lib/shop/till.svelte";
   import { forgetTimes } from "$lib/times.svelte";
+  import Preview from "$lib/victory/Preview.svelte";
 
   // The developer build's switches ($lib/flags). Only for whoever makes the app, so its words
   // are here and not in the messages.
@@ -408,6 +409,13 @@
         <button type="button" class="btn" onclick={winAll}>Ganar todos</button>
         <button type="button" class="btn" onclick={() => setCounts({})}>Empezar de cero</button>
       </div>
+    </section>
+  {/if}
+
+  {#if flags.victories}
+    <section class="card space-y-4">
+      <h2 class="text-lg font-black">Escenas del MVP</h2>
+      <Preview />
     </section>
   {/if}
 </div>
