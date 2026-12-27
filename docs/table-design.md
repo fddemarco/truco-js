@@ -286,12 +286,20 @@ the bottom right on a computer and along the bottom on a phone:
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Envido (the bet sizes)     | Envido · Real envido · Falta envido (the all-in)                                                                                                       |
 | Envido, during a flor      | Flor · Contraflor · Contraflor al resto, with the envido's keys: a flor closes the envido, so the two are never both possible                            |
-| Main (fold / call / raise) | No quiero, Son buenas or the mazo · Quiero, Aceptar perdón or your tanto · Truco, then Quiero retruco / Quiero vale cuatro                             |
-| Extras                     | the rarer moves (interactive mode), truco levels past the next one (skipping the chain, 12.3), other numbers to declare. The row stays even when empty |
+| Main (fold / call / raise) | No quiero, Son buenas or the mazo · Quiero or your tanto · Truco, then Quiero retruco / Quiero vale cuatro                             |
+| Extras                     | strict mode: the mazo when No quiero has its slot, other numbers to declare. Interactive mode: the Más menu, the replies and those numbers. The row stays even when empty |
 
 - **A slot never moves and never disappears.** With nothing legal, it shows the move it
   usually holds (the mazo, Quiero, the next truco level), greyed out and disabled, with no
   key badge. Invisible slots looked like a bug.
+- **The rare moves are in a menu, Más** (interactive mode only, `moreMenu`): Mostrar cartas,
+  Tapar, both mazos, Pedir perdón and a truco level past the next one (12.3), each with a line on
+  what it does. Its rows keep their place too, dimmed when they can't be made; the skipped levels
+  come and go on top, away from the rest. Their keys work without opening it.
+- **What answers something shows up only while it can:** Reclamar, Objetar and Aceptar perdón,
+  beside Más, with an amber ring and a few words on why they are there.
+- **Filled when it's on you, an outline while you wait.** In interactive mode a canto can be sung
+  out of turn, so its button still works then, but it doesn't ask for a move.
 - **Moves act at once:** a click, a tap or their key. There is no hold to confirm and no
   confirmation dialog. Only giving the game up (Rendirse) and, for the host, ending it ask
   first: they end it for everyone.

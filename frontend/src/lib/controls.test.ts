@@ -4,6 +4,7 @@ import {
   droppedOnFelt,
   inSwipeZone,
   keptSlots,
+  moreMenu,
   panelSlots,
   SENA_PRESS_MS,
   senaDuration,
@@ -114,6 +115,34 @@ describe("the action panel", () => {
     const slots = panelSlots([a("truco"), a("retruco"), a("vale_cuatro")], null);
     expect(slots.raise?.kind).toBe("truco");
     expect(kinds(slots.extras)).toEqual(["retruco", "vale_cuatro"]);
+  });
+});
+
+describe("the interactive mode's Más menu", () => {
+  const legal = (rows: ReturnType<typeof moreMenu>) =>
+    rows.filter((r) => r.action).map((r) => r.kind);
+
+  it("keeps every row in place, whatever is legal, with the skipped levels on top", () => {
+    const quiet = moreMenu([a("truco"), a("mostrar")], true);
+    const skipping = moreMenu([a("truco"), a("retruco"), a("vale_cuatro"), a("tapar")], true);
+    expect(legal(quiet)).toEqual(["mostrar"]);
+    expect(legal(skipping)).toEqual(["retruco", "vale_cuatro", "tapar"]);
+    expect(skipping.slice(2).map((r) => r.kind)).toEqual(quiet.map((r) => r.kind));
+    // One against one there is no team to leave with.
+    expect(moreMenu([], false).map((r) => r.kind)).not.toContain("nos_vamos_al_mazo");
+  });
+
+  it("leaves no move out: each is in a slot, a reply or the menu", () => {
+    const kinds = [
+      ...["envido", "real_envido", "falta_envido", "truco", "retruco", "vale_cuatro"],
+      ...["quiero", "no_quiero", "me_voy_al_mazo", "nos_vamos_al_mazo", "pedir_perdon"],
+      ...["aceptar_perdon", "objetar", "reclamar", "mostrar", "tapar"],
+    ] as GameAction["kind"][];
+    const actions = kinds.map((k) => a(k));
+    const s = panelSlots(actions, null);
+    const shown = [...s.envido, s.fold, s.call, s.raise, ...s.replies].map((x) => x?.kind);
+    expect(new Set([...shown, ...legal(moreMenu(actions, true))])).toEqual(new Set(kinds));
+    expect(s.replies.map((x) => x.kind)).toEqual(["reclamar", "objetar", "aceptar_perdon"]);
   });
 });
 

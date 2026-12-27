@@ -1,10 +1,11 @@
 <script lang="ts">
   import type { ActionKind, GameAction } from "$lib/api/client";
-  import { panelSlots } from "$lib/controls";
+  import { moreMenu, panelSlots } from "$lib/controls";
   import { ACTION_LABELS, actionLabel } from "$lib/game";
-  import { t } from "$lib/i18n.svelte";
+  import { t, type MessageKey } from "$lib/i18n.svelte";
   import { keyHint } from "$lib/keys";
   import { bindings } from "$lib/profile.svelte";
+  import { off } from "$lib/view";
   import MoveButton from "./MoveButton.svelte";
 
   /**
@@ -12,14 +13,17 @@
    * place, greyed out and disabled while it has nothing legal (showing the move it usually
    * holds), so the panel never moves and a move is always where it was last time. The envido row sits over the main row like a raise's bet sizes
    * (Falta envido is the all-in); the main row is fold / call / raise (No quiero or the mazo,
-   * Quiero or your tanto, the next truco). The rarer moves get a row of their own below, kept
-   * even when empty. A move is made at once (a click, a tap or its key).
+   * Quiero or your tanto, the next truco). The row below is kept even when empty. In strict mode
+   * it holds the rarer moves. In the interactive one (`more`) they are in a menu, Más, each with
+   * what it does, and beside it come the moves that answer something that just happened, each with
+   * why it is there. A move is made at once (a click, a tap or its key).
    *
    * Colours tell the families apart without favouring any of them: every slot has the same
    * weight (one saturation, one brightness, white text), so no move looks like the right one.
    * No green "go" or red "stop" (Quiero violet, No quiero teal), nothing dimmed (the mazo is
    * slate, not a darker "give up"), and none of the teams' colours (indigo, rose). The envido
-   * is sky, the truco ladder amber; the mazo is an icon.
+   * is sky, the truco ladder amber; the mazo is an icon. While the viewer waits (`waiting`) what
+   * they may still sing out of turn is drawn as outlines, so a filled button means it's on them.
    */
   interface Props {
     /** The legal moves now (none while the table is behind). */
@@ -35,6 +39,12 @@
     trucoLevel?: number;
     /** A flor or a contraflor waits for an answer: Quiero and No quiero say so. */
     florPending?: boolean;
+    /** The rarer moves go in a menu: the interactive mode, which has many. */
+    more?: boolean;
+    /** There are partners at the table. */
+    partners?: boolean;
+    /** Nothing is asked of the viewer now. */
+    waiting?: boolean;
   }
 
   let {
@@ -45,6 +55,9 @@
     compact = false,
     trucoLevel = 0,
     florPending = false,
+    more = false,
+    partners = false,
+    waiting = false,
   }: Props = $props();
   const ENVIDO_ROW = ["envido", "real_envido", "falta_envido"] as const;
   const FLOR_ROW = ["flor", "contraflor", "contraflor_al_resto"] as const;
@@ -57,12 +70,32 @@
   $effect(() => {
     if (!slots.numbers.length) showNumbers = false;
   });
+  const rows = $derived(more ? moreMenu(actions, partners) : []);
+  const anyMore = $derived(rows.some((r) => r.action));
+  let moreOpen = $state(false);
+  let panel = $state<HTMLElement>();
+  $effect(() => {
+    if (!anyMore) moreOpen = false;
+  });
+  const HINTS: Partial<Record<ActionKind, MessageKey>> = {
+    retruco: "more.skip",
+    vale_cuatro: "more.skip",
+    pedir_perdon: "more.pedir_perdon",
+    mostrar: "more.mostrar",
+    tapar: "more.tapar",
+    me_voy_al_mazo: "more.me_voy_al_mazo",
+    nos_vamos_al_mazo: "more.nos_vamos_al_mazo",
+    reclamar: "more.reclamar",
+    objetar: "more.objetar",
+    aceptar_perdon: "more.aceptar_perdon",
+  };
+  const why = (kind: ActionKind) => (HINTS[kind] ? t(HINTS[kind]) : "");
   // Without the real tanto among them (a spectator's view, a test), every number is in sight.
   const numbersOpen = $derived(showNumbers || (slots.numbers.length > 0 && !slots.call));
 
   const size = $derived(compact ? "h-10 text-sm" : "h-11 text-sm");
   const BASE =
-    "rounded-xl border-b-4 bg-linear-to-b font-extrabold leading-tight shadow-md shadow-black/30 ring-1 ring-white/25 ring-inset";
+    "rounded-xl border-b-4 bg-linear-to-b font-extrabold leading-tight shadow-md shadow-black/30 ring-inset";
   // One weight for all: 500 → 600 gradients, a 800 edge, white text (amber, too light for
   // white, takes its own darkest text at the same contrast).
   const TONES = {
@@ -73,19 +106,31 @@
     neutral: "from-stone-500 to-stone-600 text-white border-stone-800",
     mazo: "from-slate-500 to-slate-600 text-white border-slate-800",
   };
+  // The same families, waiting: an outline and its text, on the dark of the dock.
+  const OUTLINE = "bg-slate-950/55 border-transparent";
+  const WAITING: typeof TONES = {
+    envido: `${OUTLINE} ring-sky-400 text-sky-100`,
+    quiero: `${OUTLINE} ring-violet-400 text-violet-100`,
+    no_quiero: `${OUTLINE} ring-teal-400 text-teal-100`,
+    raise: `${OUTLINE} ring-amber-400 text-amber-100`,
+    neutral: `${OUTLINE} ring-stone-400 text-stone-100`,
+    mazo: `${OUTLINE} ring-slate-400 text-slate-100`,
+  };
   const MAZO = new Set(["me_voy_al_mazo", "nos_vamos_al_mazo"]);
   const RAISES = new Set(["truco", "retruco", "vale_cuatro"]);
 
   /** A move's colour: its family's, the same in every slot and row. */
-  function tone(a: Pick<GameAction, "kind"> | null, fallback: keyof typeof TONES): string {
-    if (!a) return TONES[fallback];
-    if (MAZO.has(a.kind)) return TONES.mazo;
-    if (a.kind === "quiero" || a.kind === "aceptar_perdon") return TONES.quiero;
-    if (a.kind === "no_quiero") return TONES.no_quiero;
-    if (RAISES.has(a.kind)) return TONES.raise;
-    if (a.kind === "declarar" || /envido|flor/.test(a.kind)) return TONES.envido;
-    return TONES.neutral;
+  function family(kind: ActionKind): keyof typeof TONES {
+    if (MAZO.has(kind)) return "mazo";
+    if (kind === "quiero" || kind === "aceptar_perdon") return "quiero";
+    if (kind === "no_quiero") return "no_quiero";
+    if (RAISES.has(kind)) return "raise";
+    if (kind === "declarar" || /envido|flor/.test(kind)) return "envido";
+    return "neutral";
   }
+  /** A slot's: an outline while the viewer waits. */
+  const slotTone = (kind: ActionKind) =>
+    waiting ? `ring-2 ${WAITING[family(kind)]}` : `ring-1 ring-white/25 ${TONES[family(kind)]}`;
   function label(a: GameAction | null, fallback: string): string {
     if (!a) return fallback;
     if (a.kind === "declarar") return t("game.declareN", { n: a.number ?? 0 });
@@ -148,7 +193,7 @@
       keyLabel={keyOf(a)}
       label={name}
       title={name}
-      class="w-full px-1.5 {BASE} {size} {tone(shown, 'mazo')}"
+      class="w-full px-1.5 {BASE} {size} {slotTone(shown.kind)}"
       {testid}>{@render mazo(shown.kind)}</MoveButton
     >
   {:else}
@@ -156,17 +201,28 @@
       onAct={act(a)}
       keyLabel={keyOf(a)}
       label={name}
-      class="w-full px-1.5 text-balance {BASE} {size} {tone(shown, 'neutral')}"
+      class="w-full px-1.5 text-balance {BASE} {size} {slotTone(shown.kind)}"
       {testid}
     />
   {/if}
 {/snippet}
 
+<svelte:window
+  onpointerdown={(e) => {
+    if (moreOpen && !(e.target instanceof Node && panel?.contains(e.target))) moreOpen = false;
+  }}
+  onkeydown={(e) => {
+    if (e.key === "Escape") moreOpen = false;
+  }}
+/>
+
 <div
-  class="panel grid grid-cols-3 gap-2 {compact ? 'w-full max-w-sm' : 'w-80'}"
+  bind:this={panel}
+  class="panel relative grid grid-cols-3 gap-2 {compact ? 'w-full max-w-sm' : 'w-80'}"
   role="group"
   aria-label={t("game.cantos")}
   data-testid="actions"
+  data-waiting={waiting || undefined}
 >
   {#each slots.envido as a, i (i)}
     {@render slot(a, (slots.flor ? FLOR_ROW : ENVIDO_ROW)[i], `slot-envido-${i}`)}
@@ -177,22 +233,50 @@
 
   <!-- The rarer moves, and the other numbers to declare (a farol): the row stays when empty. -->
   <div
-    class="col-span-3 flex min-h-8 flex-wrap items-center justify-center gap-x-3 gap-y-2"
+    class="col-span-3 flex {more
+      ? 'min-h-10 gap-x-2'
+      : 'min-h-8 gap-x-3'} flex-wrap items-center justify-center gap-y-2"
     role="group"
     aria-label={t("game.other")}
     data-testid="slot-extras"
   >
-    {#each slots.extras as a (a.kind)}
+    {#if more}
+      <!-- The row is in the same place with nothing in it, and the menu opens over the panel. -->
+      <button
+        type="button"
+        class="flex min-h-9 items-center gap-1 rounded-full bg-white/15 px-4 text-sm font-bold text-white ring-1 ring-white/30 hover:bg-white/25 disabled:opacity-40"
+        aria-haspopup="menu"
+        aria-expanded={moreOpen}
+        disabled={!anyMore}
+        data-testid="more"
+        onclick={() => (moreOpen = !moreOpen)}>{t("game.more")}</button
+      >
+    {/if}
+    {#each slots.replies as a (a.kind)}
+      <MoveButton
+        onAct={() => onAct(a)}
+        keyLabel={keyOf(a)}
+        label={actionLabel(a)}
+        class="min-h-9 rounded-2xl border-b-2 bg-linear-to-b px-3 leading-tight font-bold shadow shadow-black/30 ring-2 ring-amber-300 {TONES[
+          family(a.kind)
+        ]}"
+      >
+        <span class="flex flex-col text-left"
+          ><span class="text-xs">{actionLabel(a)}</span>
+          <span class="text-[0.65rem] font-medium opacity-90">{why(a.kind)}</span></span
+        >
+      </MoveButton>
+    {/each}
+    {#each more ? [] : slots.extras as a (a.kind)}
       {@const name = actionLabel(a)}
       <MoveButton
         onAct={() => onAct(a)}
         keyLabel={extraKey(a)}
         label={name}
         title={MAZO.has(a.kind) ? name : undefined}
-        class="rounded-full border-b-2 bg-linear-to-b px-3 py-1 text-xs font-bold shadow shadow-black/30 {tone(
-          a,
-          'neutral',
-        )}"
+        class="rounded-full border-b-2 bg-linear-to-b px-3 py-1 text-xs font-bold shadow shadow-black/30 {TONES[
+          family(a.kind)
+        ]}"
         >{#if MAZO.has(a.kind)}{@render mazo(a.kind, true)}{:else}{name}{/if}</MoveButton
       >
     {/each}
@@ -216,4 +300,38 @@
       </div>
     {/if}
   </div>
+
+  {#if more}
+    <div
+      class="absolute -inset-x-1 bottom-12 z-50 flex flex-col divide-y divide-white/10 overflow-hidden rounded-2xl bg-slate-900 text-white shadow-2xl ring-1 ring-white/25"
+      role="menu"
+      aria-label={t("game.more")}
+      data-testid="more-menu"
+      {...off(!moreOpen)}
+    >
+      {#each rows as r (r.kind)}
+        {@const key = showKeys && !RAISES.has(r.kind) ? keyHint(r.kind, keys) : null}
+        <button
+          type="button"
+          class="flex min-h-11 items-center gap-3 px-4 py-1.5 text-left enabled:hover:bg-white/10 enabled:active:bg-white/20 disabled:opacity-40"
+          role="menuitem"
+          disabled={!r.action}
+          data-kind={r.kind}
+          onclick={() => {
+            moreOpen = false;
+            if (r.action) onAct(r.action);
+          }}
+        >
+          <span class="flex min-w-0 flex-1 flex-col leading-tight"
+            ><span class="text-sm font-bold">{ACTION_LABELS[r.kind]}</span>
+            <span class="text-xs text-white/70">{why(r.kind)}</span></span
+          >
+          {#if key}<kbd
+              class="rounded bg-slate-950/85 px-1.5 font-mono text-[0.65rem] font-bold text-white/90 ring-1 ring-white/20"
+              >{key}</kbd
+            >{/if}
+        </button>
+      {/each}
+    </div>
+  {/if}
 </div>

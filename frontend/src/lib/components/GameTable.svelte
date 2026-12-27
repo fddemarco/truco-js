@@ -281,7 +281,7 @@
   const senas = $derived(display.at(view.senas, now + offset, profile.timing.senaMs));
   function senaOf(seat: number) {
     if (view.me !== null && seat === view.me) return making ?? undefined;
-    const made = waiting.showing.get(seat);
+    const made = botSenas.showing.get(seat);
     if (made) return { sena: made, spot: SPOTS[made][0] };
     if (view.me !== null && seat !== focus) return undefined;
     return senas.get(seat);
@@ -290,7 +290,7 @@
   // The señas made as moves (a bot's, and anyone's in strict mode) wait until the viewer looks
   // at who made them ($lib/senas/waiting). Whoever plays a whole team sees every face across.
   const waitingSenas = new WaitingSenas();
-  const waiting = $derived.by(() => {
+  const botSenas = $derived.by(() => {
     void now; // looked at again at each tick, by a clock of its own: 0.3 s is two ticks
     return waitingSenas.next(
       view,
@@ -300,8 +300,8 @@
     );
   });
   $effect(() => {
-    if (waiting.until === null) return;
-    const id = setTimeout(() => (now = Date.now()), waiting.until - Date.now());
+    if (botSenas.until === null) return;
+    const id = setTimeout(() => (now = Date.now()), botSenas.until - Date.now());
     return () => clearTimeout(id);
   });
 
@@ -581,6 +581,8 @@
   // the panel (ActionPanel). Modo Fiesta's powers have their own panel (PartyHud).
   const tableMoves = $derived(view.actions.filter((a) => a.kind !== "usar_poder"));
   const panelMoves = $derived(busy ? [] : tableMoves);
+  // Interactive: cantos can be sung out of turn, so the panel says when nothing is on the viewer.
+  const waiting = $derived(view.mode === "interactive" && prompt(view).tone === "wait");
   const table = $derived(status(view));
   const florPending = $derived(view.pending.at(-1)?.family === "flor");
   let swipe: { id: number; x: number; y: number } | null = null;
@@ -1174,6 +1176,9 @@
             tanto={view.my_tanto}
             trucoLevel={view.truco_level}
             {florPending}
+            more={view.mode === "interactive"}
+            partners={view.seats.length > 2}
+            {waiting}
             compact
           />
         </div>
@@ -1467,6 +1472,9 @@
             showKeys={keyHints}
             trucoLevel={view.truco_level}
             {florPending}
+            more={view.mode === "interactive"}
+            partners={view.seats.length > 2}
+            {waiting}
           />
         </div>
       </div>
