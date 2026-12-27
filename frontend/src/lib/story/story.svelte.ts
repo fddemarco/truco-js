@@ -4,7 +4,6 @@
  * the story then lives for the session.
  */
 import type { Character } from "$lib/avatar/avatar";
-import type { StoryCharacter } from "$lib/avatar/storyCast";
 import { flags } from "$lib/flags";
 import { log } from "$lib/log";
 import { spend } from "$lib/shop/purse.svelte";
@@ -156,9 +155,10 @@ export const rivalOf = (tier: TierId, kind: Kind, rival: number): Rival =>
   kind === "final" ? ROCA : tierOf(tier).rivals[rival - 1];
 
 /** What the player wears: each league won changes one thing. */
-export function look(): StoryCharacter {
+export function look(): Character {
+  const hero = kept.hero ?? "novato";
   const last = TIER_IDS.findLast((id) => kept.won.includes(id));
-  return `${kept.hero ?? "novato"}_${last ?? "inicio"}`;
+  return last ? `${hero}_${last}` : hero;
 }
 
 const having = (tiers: readonly TierId[], tier: TierId) =>

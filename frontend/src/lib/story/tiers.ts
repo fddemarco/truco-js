@@ -50,7 +50,7 @@ export const TIERS: Record<TierId, Tier> = {
         // Roca's other pupil: whichever of the two the player isn't (`meet`).
         id: "pupil",
         name: "Novata",
-        character: "novata_inicio",
+        character: "novata",
         place: { es: "La plaza", en: "The square" },
         bot: "envidioso",
       },
@@ -247,7 +247,7 @@ export const toWin = (bestOf: number): number => Math.floor(bestOf / 2) + 1;
 export function meet(tier: Tier, hero: "novato" | "novata" | null): Tier {
   if (hero !== "novata") return tier;
   const rivals = tier.rivals.map((rival): Rival =>
-    rival.id === "pupil" ? { ...rival, name: "Novato", character: "novato_inicio" } : rival,
+    rival.id === "pupil" ? { ...rival, name: "Novato", character: "novato" } : rival,
   );
   return { ...tier, rivals };
 }

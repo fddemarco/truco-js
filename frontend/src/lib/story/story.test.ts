@@ -339,7 +339,7 @@ describe("the trips and the rests", () => {
 describe("the two pupils", () => {
   it("dress for the last league they won", () => {
     setStory({ hero: "novata" });
-    expect(look()).toBe("novata_inicio");
+    expect(look()).toBe("novata");
     setStory({ hero: "novata", won: ["barrial", "provincial"] });
     expect(look()).toBe("novata_provincial");
   });
@@ -348,12 +348,12 @@ describe("the two pupils", () => {
     setStory({ hero: "novato" });
     expect(tierOf("barrial").rivals[0]).toMatchObject({
       name: "Novata",
-      character: "novata_inicio",
+      character: "novata",
     });
     setStory({ hero: "novata" });
     expect(tierOf("barrial").rivals[0]).toMatchObject({
       name: "Novato",
-      character: "novato_inicio",
+      character: "novato",
     });
     expect(tierOf("mundial")).toEqual(TIERS.mundial);
   });

@@ -11,8 +11,8 @@
 
   // The story's first screen: which of the two the player is, and their name. One tap goes on.
   const TWO: { id: Hero; name: string; portrait: string }[] = [
-    { id: "novato", name: "Novato", portrait: avatarPortrait("novato_inicio") },
-    { id: "novata", name: "Novata", portrait: avatarPortrait("novata_inicio") },
+    { id: "novato", name: "Novato", portrait: avatarPortrait("novato") },
+    { id: "novata", name: "Novata", portrait: avatarPortrait("novata") },
   ];
   let hero = $state<Hero>("novato");
   let name = $state(untrack(() => profile.name));

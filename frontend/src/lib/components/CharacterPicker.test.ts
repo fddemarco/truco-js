@@ -67,7 +67,7 @@ describe("the avatar picker", () => {
         .getAttribute("aria-pressed"),
     ).toBe("true");
     const clothes = within(screen.getByRole("group", { name: "Ropa" }));
-    expect(clothes.getAllByRole("button")).toHaveLength(6);
+    expect(clothes.getAllByRole("button")).toHaveLength(5);
     expect(clothes.getByRole("button", { name: "Barrio" }).getAttribute("aria-pressed")).toBe(
       "true",
     );

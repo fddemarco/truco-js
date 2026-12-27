@@ -3,7 +3,7 @@
  * new-game scoring, kept in localStorage.
  * Storage can be missing or blocked (private mode): the profile then lives for the session.
  */
-import { CHARACTERS, isCharacter, type Character } from "$lib/avatar/avatar";
+import { CHARACTERS, readCharacter, type Character } from "$lib/avatar/avatar";
 import {
   COMMANDS,
   DEFAULT_PRESET,
@@ -127,7 +127,7 @@ export function parseProfile(raw: string | null): Profile {
   }
   return {
     name: typeof data.name === "string" ? data.name.trim().slice(0, 40) : "",
-    character: isCharacter(data.character) ? data.character : DEFAULT_PROFILE.character,
+    character: readCharacter(data.character) ?? DEFAULT_PROFILE.character,
     musicVolume: clamp(data.musicVolume, DEFAULT_PROFILE.musicVolume),
     sfxVolume: clamp(data.sfxVolume, DEFAULT_PROFILE.sfxVolume),
     muted: typeof data.muted === "boolean" ? data.muted : DEFAULT_PROFILE.muted,

@@ -66,6 +66,10 @@ describe("profile", () => {
     expect(parseProfile(JSON.stringify({ playlist: { pick: 3 } })).playlist.pick).toBeNull();
   });
 
+  it("reads an avatar that is gone as the one in its place", () => {
+    expect(parseProfile(JSON.stringify({ character: "novata_inicio" })).character).toBe("novata");
+  });
+
   it("updates and persists", () => {
     updateProfile({ name: "Beto", character: "novato" });
     expect(profile).toMatchObject({ name: "Beto", character: "novato" });
