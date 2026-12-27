@@ -67,8 +67,7 @@ export const en: Record<SharedKey, string> = {
   "shop.share.copied": "Link copied.",
   "shop.share.failed": "It couldn't be shared. Try again.",
   "achievements.title": "Achievements",
-  "achievements.intro":
-    "Finished partidos count, without the champion's help and with a single player on this device.",
+  "achievements.intro": "Finished partidos count, without the champion's help.",
   "achievements.homeHint": "Medals from wood to diamond, and the hazañas.",
   "achievements.trayectoria": "Career",
   "achievements.trayectoriaHint": "What adds up as you play.",
@@ -882,6 +881,7 @@ export const en: Record<SharedKey, string> = {
   "setup.person": "Player {n}",
   "setup.personHere": "Person",
   "setup.sharesDevice": "On this device",
+  "setup.yourPlace": "Your place",
   "setup.yoursHint": "You play the whole team. Change it in Customize.",
   "setup.wholeTeam": "Play the whole team",
   "setup.wholeTeamHint": "You see your partners' cards and play for them.",

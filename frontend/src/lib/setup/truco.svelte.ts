@@ -196,7 +196,7 @@ export const TRUCO: SetupGame<GameOptions> = {
   party: { intro: () => t("play.party.intro") },
 
   bots,
-  sharesDevice: true,
+  sharesDevice: false, // the cards are hidden: passing the phone at each turn was too slow
   wholeTeam: playsTeam,
   table(options, seats) {
     const names = (options.team_names ?? []).map((n) => n.trim());
