@@ -1,0 +1,9 @@
+{
+  "name": "@juegos/marketing",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@fontsource/gochi-hand": "6.0.0",
+    "playwright": "1.63.0"
+  }
+}
