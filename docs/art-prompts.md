@@ -114,7 +114,7 @@ All ten avatars in use are vector drawings made by scripts, each over the painte
 - **The face** is `tools/art/cast/<id>.py`: its colours, the resting face, how it moves in each seña and the square of the table (`frame`). `tools/art/cast/kit.py` has what they share: the ink lines, the four kinds of eyes, the brows, Tiburón's mouths for the señas and the wrinkles of 12.
 - **Tiburón** is drawn whole by `tools/art/tiburon.py`, hair and clothes too, with the same kit.
 
-**The resting face is neutral** (only Tiburón keeps his faint half-smile): the mouth closed and straight, the brows relaxed, both eyes the same. What makes the character is the kind of eyes, the brows' shape, the hair and the clothes, never a gesture: a smile, a raised brow or a squint at rest looks like a seña. The portrait is the resting face too.
+**The resting face is calm, with a half-smile** (`rest_mouth` in the kit; Tiburón and Calculadora have a longer, steeper one, `smug`): the mouth closed and barely up at the image's right, the brows relaxed, both eyes the same. What makes the character is the kind of eyes, the brows' shape, the hair and the clothes, never a gesture: an open grin, a worried brow or a squint at rest looks like a seña. The portrait is the resting face too.
 
 To change one:
 

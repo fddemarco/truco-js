@@ -65,7 +65,6 @@ FACE = face(
             ink(LOOK.ink, ([(501, 509.5), (504.5, 513), (510.5, 516)], [4, 5.5, 2])),
         ),
     },
-    bend=0,
 )
 
 AVATAR = Avatar("sombra", "Sombra", (167, 85, 690), **FACE)
