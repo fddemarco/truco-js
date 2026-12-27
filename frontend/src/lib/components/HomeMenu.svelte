@@ -15,10 +15,16 @@
   // and says the game's name. Beside it, the two ways to play
   // (PlayButtons), and two cards for what is one level down: the four, the worst of the deck,
   // to start learning, and the ancho de espadas, which ends any argument, for the reglamento.
-  // The achievements' is a king.
+  // The achievements' is a king, and the story's the siete bravo.
 
   const game = GAMES.find((g) => g.id === "truco")!;
   const CARDS = [
+    {
+      href: "/truco/story",
+      src: cardSrc(7, "espada"),
+      title: "truco.story.title",
+      hint: "truco.story.hint",
+    },
     {
       href: "/truco/learn",
       src: cardSrc(4, "copa"),
@@ -38,7 +44,11 @@
       hint: "achievements.homeHint",
     },
   ] as const;
-  const cards = CARDS.filter((c) => flags.achievements || c.title !== "achievements.title");
+  const cards = CARDS.filter(
+    (c) =>
+      (flags.achievements || c.title !== "achievements.title") &&
+      (flags.story || c.title !== "truco.story.title"),
+  );
 </script>
 
 <div class="home relative mx-auto max-w-5xl">

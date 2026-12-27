@@ -422,7 +422,9 @@ def test_interactive_bots_sign_their_partner_without_a_step(client):
     assert client.post(f"/api/games/{game}/sena", headers=h(token), json=sena).status_code == 200
     seen = client.get(url, headers=h(bots[2])).json()["seen"]
     assert [x[:2] for x in seen] in ([], [[0, 4]])
-    assert client.get(url, headers=h(bots[1])).json()["seen"] == []  # beside the person
+    # The one beside the person never sees theirs. The partner's, across the table, it may notice.
+    seen = client.get(url, headers=h(bots[1])).json()["seen"]
+    assert [x for x in seen if x[0] == 0] == []
 
 
 def test_a_move_brings_the_state_of_the_hosts_bot_that_plays_next(client):

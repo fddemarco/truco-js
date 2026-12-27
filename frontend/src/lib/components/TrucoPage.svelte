@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { goto } from "$app/navigation";
   import GameTable from "$lib/components/GameTable.svelte";
   import { TrucoSession } from "$lib/gameSession.svelte";
@@ -10,6 +10,8 @@
   import ChampionWhisper from "$lib/components/tutorial/ChampionWhisper.svelte";
   import { CHAMPION } from "$lib/bots/roster";
   import cheers from "$lib/truco/cheers";
+  import { t } from "$lib/i18n.svelte";
+  import { leagueOf, tell } from "$lib/story/partido";
   import TableShell from "$lib/table/TableShell.svelte";
   import { loadAssisted } from "$lib/table/storage";
   import type { TableView } from "$lib/table/types";
@@ -35,6 +37,13 @@
     void assistant?.update(game.view, game.busy);
   });
 
+  // A partido of the story mode goes back to it, and tells it how it ended.
+  const league = leagueOf(game.gameId);
+  $effect(() => {
+    const { view } = game;
+    if (league && view) untrack(() => void tell(view));
+  });
+
   // Fetch every seated character's faces and señas while the lobby fills and the deck is
   // shuffled, so the first seña at the table is already decoded.
   $effect(() => {
@@ -51,7 +60,13 @@
     game.view ? game.view.team_names[game.view.seats[seat].team] : null;
 </script>
 
-<TableShell {game} {cheers} gameName="truco" seatNote={teamOf}>
+<TableShell
+  {game}
+  {cheers}
+  gameName="truco"
+  seatNote={teamOf}
+  back={league ? { href: league, label: t("truco.story.goOn") } : null}
+>
   {#snippet table(view)}
     <GameTable
       view={game.display ?? view}

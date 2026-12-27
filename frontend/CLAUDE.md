@@ -9,7 +9,7 @@ src/
   routes/
     +page.svelte       the hub
     <game>/            a game's home, local, learn and rules
-    truco/             truco's: learn is its own path (tutorial.md)
+    truco/             truco's: learn is its own path (tutorial.md), and story/ its story mode (story.md)
     play/[id]          the table of any game, or its room
     settings/[[tab]]   the settings
     dev/               the flags and what each build has (shop.md)
@@ -18,6 +18,7 @@ src/
     games.ts, tables.ts, byGame.ts    how games register themselves
     table/ setup/ room/ settings/     what every game shares: the table kit, setting up a table, rooms, settings
     learn/ guide/      lessons and how to play        tutorial/       truco's lessons
+    story/             truco's story mode
     components/        truco's table and shared components             stage/   3D tables
     bots/ lab/         truco's bots, the card games' lab               party/   Modo Fiesta
     hub/ look/         the hub, themes and looks      mascots/ cheers/ victory/   what comes to the table

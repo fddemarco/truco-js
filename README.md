@@ -19,6 +19,7 @@ Each fact is written in one place:
 - **Add a game:** [docs/adding-a-game.md](docs/adding-a-game.md)
 - **Change the UI (design guardrails):** [docs/table-design.md](docs/table-design.md)
 - **Modo Fiesta (its modifiers and their balance):** [docs/party-mode.md](docs/party-mode.md)
+- **Truco's story mode (its leagues, its rivals and how hard each is):** [docs/story-mode.md](docs/story-mode.md)
 - **Voice cantos, camera señas, and the offline tools (win rates, bot labs):** [docs/experiments.md](docs/experiments.md)
 - **Make or change art (avatars, señas, cards):** [docs/art-prompts.md](docs/art-prompts.md)
 - **Build, try and publish the Android app; choose what it has (`/dev`):** [docs/android.md](docs/android.md)
