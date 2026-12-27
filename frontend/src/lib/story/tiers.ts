@@ -38,7 +38,6 @@ export interface Tier {
   series: { bestOf: number; target: number };
 }
 
-// TODO: the rivals that aren't drawn yet borrow the face of one who is.
 export const TIERS: Record<TierId, Tier> = {
   barrial: {
     id: "barrial",
@@ -48,23 +47,24 @@ export const TIERS: Record<TierId, Tier> = {
     rest: 60,
     rivals: [
       {
-        id: "novata",
+        // Roca's other pupil: whichever of the two the player isn't (`meet`).
+        id: "pupil",
         name: "Novata",
-        character: "calculadora",
+        character: "novata_inicio",
         place: { es: "La plaza", en: "The square" },
         bot: "envidioso",
       },
       {
         id: "chispita",
         name: "Chispita",
-        character: "maniaca",
+        character: "chispita",
         place: { es: "La canchita", en: "The football pitch" },
         bot: "maniac",
       },
       {
         id: "cantera",
         name: "Cantera",
-        character: "cazadora",
+        character: "cantera",
         place: { es: "El club", en: "The club" },
         bot: "deep-32-long~50",
       },
@@ -81,28 +81,28 @@ export const TIERS: Record<TierId, Tier> = {
       {
         id: "payador",
         name: "Payador",
-        character: "fanfarron",
+        character: "payador",
         place: { es: "Madariaga", en: "Madariaga" },
         bot: "envidioso",
       },
       {
         id: "baqueano",
         name: "Baqueano",
-        character: "sombra",
+        character: "baqueano",
         place: { es: "Sierra de la Ventana", en: "Sierra de la Ventana" },
         bot: "mentiroso~15",
       },
       {
         id: "promesera",
         name: "Promesera",
-        character: "cabulera",
+        character: "promesera",
         place: { es: "Luján", en: "Luján" },
         bot: "sheriff~15",
       },
       {
         id: "escribana",
         name: "Escribana",
-        character: "calculadora",
+        character: "escribana",
         place: { es: "La Plata", en: "La Plata" },
         bot: "deep-32-long~25",
       },
@@ -119,7 +119,7 @@ export const TIERS: Record<TierId, Tier> = {
       {
         id: "chispa",
         name: "Chispa",
-        character: "voltio",
+        character: "chispa",
         place: { es: "Mendoza", en: "Mendoza" },
         bot: "sheriff",
         version: "mendocino",
@@ -127,7 +127,7 @@ export const TIERS: Record<TierId, Tier> = {
       {
         id: "penumbra",
         name: "Penumbra",
-        character: "sombra",
+        character: "penumbra",
         place: { es: "Tucumán", en: "Tucumán" },
         bot: "mirror~10",
         version: "tucumano",
@@ -135,7 +135,7 @@ export const TIERS: Record<TierId, Tier> = {
       {
         id: "timbera",
         name: "Timbera",
-        character: "maniaca",
+        character: "timbera",
         place: { es: "Córdoba", en: "Córdoba" },
         bot: "remador~10",
         version: "cordobes",
@@ -143,7 +143,7 @@ export const TIERS: Record<TierId, Tier> = {
       {
         id: "cometa",
         name: "Cometa",
-        character: "cazadora",
+        character: "cometa",
         place: { es: "Mar del Plata", en: "Mar del Plata" },
         bot: "codicioso~10",
         version: "bonaerense",
@@ -151,7 +151,7 @@ export const TIERS: Record<TierId, Tier> = {
       {
         id: "barracuda",
         name: "Barracuda",
-        character: "tiburon",
+        character: "barracuda",
         place: { es: "Ushuaia", en: "Ushuaia" },
         bot: "deep-32-long~10",
       },
@@ -168,56 +168,56 @@ export const TIERS: Record<TierId, Tier> = {
       {
         id: "fanfarron",
         name: "Fanfarrón",
-        character: "fanfarron",
+        character: "fanfarron_mundial",
         place: { es: "Montevideo", en: "Montevideo" },
         bot: "mentiroso",
       },
       {
         id: "maniaca",
         name: "Maníaca",
-        character: "maniaca",
+        character: "maniaca_mundial",
         place: { es: "Río de Janeiro", en: "Rio de Janeiro" },
         bot: "codicioso",
       },
       {
         id: "cazadora",
         name: "Cazadora",
-        character: "cazadora",
+        character: "cazadora_mundial",
         place: { es: "Caracas", en: "Caracas" },
         bot: "remador",
       },
       {
         id: "cabulera",
         name: "Cabulera",
-        character: "cabulera",
+        character: "cabulera_mundial",
         place: { es: "Nápoles", en: "Naples" },
         bot: "scorekeeper",
       },
       {
         id: "sombra",
         name: "Sombra",
-        character: "sombra",
+        character: "sombra_mundial",
         place: { es: "La Coruña", en: "A Coruña" },
         bot: "zorro",
       },
       {
         id: "calculadora",
         name: "Calculadora",
-        character: "calculadora",
+        character: "calculadora_mundial",
         place: { es: "Helsinki", en: "Helsinki" },
         bot: "odds2-pool-1",
       },
       {
         id: "voltio",
         name: "Voltio",
-        character: "voltio",
+        character: "voltio_mundial",
         place: { es: "Tokio", en: "Tokyo" },
         bot: "veleta-2",
       },
       {
         id: "tiburon",
         name: "Tiburón",
-        character: "tiburon",
+        character: "tiburon_mundial",
         place: { es: "Sídney", en: "Sydney" },
         bot: "deep-32-long~5",
       },
@@ -235,3 +235,12 @@ export const toWin = (bestOf: number): number => Math.floor(bestOf / 2) + 1;
 /** Where a rival is from: the ones who play only the story are all Argentine. */
 export const countryOf = (rival: Rival): Country =>
   (CHARACTER_COUNTRIES as Record<string, Country>)[rival.id] ?? "ar";
+
+/** A league as this player finds it: the first rival is the pupil they didn't choose to be. */
+export function meet(tier: Tier, hero: "novato" | "novata" | null): Tier {
+  if (hero !== "novata") return tier;
+  const rivals = tier.rivals.map((rival): Rival =>
+    rival.id === "pupil" ? { ...rival, name: "Novato", character: "novato_inicio" } : rival,
+  );
+  return { ...tier, rivals };
+}

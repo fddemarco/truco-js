@@ -48,7 +48,7 @@ HOMES: dict[str, Point] = {
     "mundial": (-58.45, -34.72),
 }
 RIVALS: dict[str, dict[str, Point]] = {
-    "barrial": {"novata": (112, 116), "chispita": (318, 92), "cantera": (268, 268)},
+    "barrial": {"pupil": (112, 116), "chispita": (318, 92), "cantera": (268, 268)},
     "provincial": {
         "payador": (-57.14, -37.0),  # General Madariaga
         "baqueano": (-62.0, -38.13),  # Sierra de la Ventana

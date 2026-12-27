@@ -5,14 +5,14 @@
   import { t } from "$lib/i18n.svelte";
   import { profile } from "$lib/profile.svelte";
   import LeaguePage from "./LeaguePage.svelte";
-  import { isOpen, story, waitLeft } from "./story.svelte";
+  import { isOpen, look, story, waitLeft } from "./story.svelte";
   import StoryMap from "./StoryMap.svelte";
   import { TIER_IDS, type TierId } from "./tiers";
 
   // The story's screen: the map of a league, and the league beside it (under it on a phone).
   let { id }: { id: TierId } = $props();
 
-  const me = $derived({ name: profile.name || t("truco.story.you"), character: "novato" as const });
+  const me = $derived({ name: profile.name || t("truco.story.you"), character: look() });
 
   // The clock of a trip. It only runs while there is something to wait for.
   let now = $state(Date.now());

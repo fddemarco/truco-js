@@ -3,6 +3,7 @@
  * (docs/adr/2026-12-27-story-progress-stays-on-the-device.md). Storage can be missing or blocked:
  * the story then lives for the session.
  */
+import type { StoryCharacter } from "$lib/avatar/storyCast";
 import { flags } from "$lib/flags";
 import { log } from "$lib/log";
 import { spend } from "$lib/shop/purse.svelte";
@@ -16,7 +17,7 @@ import {
   type League,
   type Next,
 } from "./league";
-import { TIER_IDS, TIERS, toWin, type TierId } from "./tiers";
+import { meet, TIER_IDS, TIERS, toWin, type Tier, type TierId } from "./tiers";
 
 /** Who the player is in the story. The other one, Roca's other pupil, is a rival. */
 export const HEROES = ["novato", "novata"] as const;
@@ -138,6 +139,15 @@ function change(changes: Partial<Story>): void {
   }
 }
 
+/** A league with the rivals this player meets. */
+export const tierOf = (tier: TierId): Tier => meet(TIERS[tier], kept.hero);
+
+/** What the player wears: each league won changes one thing. */
+export function look(): StoryCharacter {
+  const last = TIER_IDS.findLast((id) => kept.won.includes(id));
+  return `${kept.hero ?? "novato"}_${last ?? "inicio"}`;
+}
+
 const having = (tiers: readonly TierId[], tier: TierId) =>
   TIER_IDS.filter((id) => id === tier || tiers.includes(id));
 
@@ -169,12 +179,20 @@ export function waitLeft(tier: TierId, now = Date.now()): number {
   return Math.min(whole, Math.max(0, wait.from + whole - now));
 }
 
-/** What skipping it costs: a fósforo for each minute left. */
-export const skipPrice = (left: number): number => Math.ceil(left / MINUTE);
+/** The minutes that a fósforo skips: the rests are hours, so theirs are cheaper. */
+const SKIPS = { trip: 1, rest: 5 };
+
+/** Whether a league waits for a trip, and not to start. */
+export const isTravelling = (tier: TierId): boolean =>
+  nextIn(tier)?.kind === "match" && !!kept.leagues[tier]?.matches.length;
+
+/** What skipping what is `left` of a wait costs, in fósforos. */
+export const skipPrice = (tier: TierId, left: number): number =>
+  Math.ceil(left / MINUTE / SKIPS[isTravelling(tier) ? "trip" : "rest"]);
 
 /** Arrive now, for its price. False when there aren't enough fósforos. */
 export function skipWait(tier: TierId): boolean {
-  const price = skipPrice(waitLeft(tier));
+  const price = skipPrice(tier, waitLeft(tier));
   if (!spend(price)) return false;
   change({ waits: { ...kept.waits, [tier]: undefined } });
   log.info("story.wait_skipped", { tier, price });

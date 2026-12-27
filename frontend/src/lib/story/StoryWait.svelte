@@ -10,7 +10,7 @@
   // to be there now.
   let { id, left, place }: { id: TierId; left: number; place: string | null } = $props();
 
-  const price = $derived(skipPrice(left));
+  const price = $derived(skipPrice(id, left));
   const enough = $derived(purse.fosforos >= price);
 </script>
 

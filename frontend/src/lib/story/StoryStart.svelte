@@ -10,10 +10,9 @@
   import { chooseHero, type Hero } from "./story.svelte";
 
   // The story's first screen: which of the two the player is, and their name. One tap goes on.
-  // TODO: Novata can be chosen once she is drawn.
-  const TWO: { id: Hero; name: string; portrait: string | null }[] = [
-    { id: "novato", name: "Novato", portrait: avatarPortrait("novato") },
-    { id: "novata", name: "Novata", portrait: null },
+  const TWO: { id: Hero; name: string; portrait: string }[] = [
+    { id: "novato", name: "Novato", portrait: avatarPortrait("novato_inicio") },
+    { id: "novata", name: "Novata", portrait: avatarPortrait("novata_inicio") },
   ];
   let hero = $state<Hero>("novato");
   let name = $state(untrack(() => profile.name));
@@ -40,24 +39,10 @@
       <legend class="mb-2 text-lg font-black text-amber-200">{t("truco.story.start.title")}</legend>
       <div class="grid grid-cols-2 gap-3">
         {#each TWO as one (one.id)}
-          <label class="hero" class:chosen={hero === one.id} class:soon={!one.portrait}>
-            <input
-              type="radio"
-              name="hero"
-              class="sr-only"
-              value={one.id}
-              disabled={!one.portrait}
-              bind:group={hero}
-            />
-            {#if one.portrait}
-              <img src={one.portrait} alt="" class="h-40 w-full object-contain sm:h-52" />
-            {:else}
-              <span class="flex h-40 items-center justify-center text-7xl font-black sm:h-52"
-                >?</span
-              >
-            {/if}
+          <label class="hero" class:chosen={hero === one.id}>
+            <input type="radio" name="hero" class="sr-only" value={one.id} bind:group={hero} />
+            <img src={one.portrait} alt="" class="h-40 w-full object-contain sm:h-52" />
             <span class="text-lg font-bold text-amber-50">{one.name}</span>
-            {#if !one.portrait}<span class="text-sm">{t("truco.story.start.soon")}</span>{/if}
           </label>
         {/each}
       </div>
@@ -97,9 +82,5 @@
   .hero:has(:focus-visible) {
     outline: 3px solid var(--color-amber-200);
     outline-offset: 2px;
-  }
-  .hero.soon {
-    cursor: default;
-    color: rgb(255 236 200 / 0.6);
   }
 </style>

@@ -40,6 +40,7 @@ import { basename, dirname, extname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { CHARACTERS, VARIANTS } from "../src/lib/avatar/avatar.ts";
+import { STORY_CHARACTERS } from "../src/lib/avatar/storyCast.ts";
 import { NUMBERS, SUITS } from "../src/lib/cards.ts";
 import { ENGLISH_NUMBERS, ENGLISH_SUITS, JOKERS } from "../src/lib/englishCards.ts";
 
@@ -69,8 +70,11 @@ const CARD = { width: 400, height: 600, fit: "fill" };
 
 /** Every expected image: source (relative to assets/, no extension), output name, sizing. */
 const expected = [
-  ...CHARACTERS.flatMap((c) => [
-    ...VARIANTS.map((v) => ({
+  ...[
+    ...CHARACTERS.map((c) => [c, VARIANTS]),
+    ...STORY_CHARACTERS.map((c) => [c, ["base"]]), // no señas in the story
+  ].flatMap(([c, variants]) => [
+    ...variants.map((v) => ({
       src: `avatars/${c}/${v}`,
       name: `avatars/${c}/${v}`,
       size: SQUARE,

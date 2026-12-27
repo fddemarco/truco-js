@@ -7,8 +7,8 @@
   import { i18n, t } from "$lib/i18n.svelte";
   import { homeOf, mapSrc, placeOf, roadOf, whereIs, zoomOf } from "./journey";
   import { against } from "./league";
-  import { nextIn, story } from "./story.svelte";
-  import { championOf, countryOf, TIER_IDS, TIERS, type TierId } from "./tiers";
+  import { nextIn, story, tierOf } from "./story.svelte";
+  import { championOf, countryOf, TIER_IDS, type TierId } from "./tiers";
 
   // The league's map: each rival in their town, and the player on the road between them. It
   // stays on the page while the league changes, so that going up a league zooms the map out.
@@ -23,7 +23,7 @@
     left: number;
   } = $props();
 
-  const tier = $derived(TIERS[id]);
+  const tier = $derived(tierOf(id));
   const league = $derived(story().leagues[id]);
   const next = $derived(nextIn(id));
   const road = $derived(roadOf(id, tier.rivals));

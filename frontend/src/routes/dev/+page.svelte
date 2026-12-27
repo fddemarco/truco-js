@@ -42,7 +42,7 @@
   import { setCounts } from "$lib/achievements/book.svelte";
   import { addFosforos, emptyPurse, purse } from "$lib/shop/purse.svelte";
   import { restore } from "$lib/shop/till.svelte";
-  import { setStory } from "$lib/story/story.svelte";
+  import { setStory, story } from "$lib/story/story.svelte";
   import { TIER_IDS } from "$lib/story/tiers";
   import { forgetTimes } from "$lib/times.svelte";
 
@@ -199,7 +199,7 @@
   /** The story with the leagues before one won, to try it. */
   let storyAt = $state<string | null>(null);
   function startStoryAt(tier: number) {
-    setStory({ hero: "novato", won: TIER_IDS.slice(0, tier) });
+    setStory({ hero: story().hero ?? "novato", won: TIER_IDS.slice(0, tier) });
     storyAt = LEAGUES[tier];
   }
 
@@ -465,7 +465,8 @@
         <button
           type="button"
           class="btn"
-          onclick={() => setStory({ hero: "novato", won: [...TIER_IDS] })}>Todas ganadas</button
+          onclick={() => setStory({ hero: story().hero ?? "novato", won: [...TIER_IDS] })}
+          >Todas ganadas</button
         >
       </div>
       {#if storyAt}<p role="status" class="text-sm">Lista para la liga {storyAt}.</p>{/if}

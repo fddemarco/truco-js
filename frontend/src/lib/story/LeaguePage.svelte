@@ -16,9 +16,11 @@
     startLeague,
     startSeries,
     story,
+    tierOf,
+    isTravelling,
     type Kind,
   } from "./story.svelte";
-  import { championOf, TIER_IDS, TIERS, toWin, type TierId } from "./tiers";
+  import { championOf, TIER_IDS, toWin, type TierId } from "./tiers";
   import StoryWait from "./StoryWait.svelte";
   import Versus from "./Versus.svelte";
 
@@ -36,7 +38,7 @@
   } = $props();
 
   // svelte-ignore state_referenced_locally
-  const tier = TIERS[id];
+  const tier = tierOf(id);
   const champion = championOf(tier);
 
   const league = $derived(story().leagues[id]);
@@ -83,7 +85,7 @@
     <StoryWait
       {id}
       {left}
-      place={league?.matches.length ? tier.rivals[rival - 1].place[i18n.locale] : null}
+      place={isTravelling(id) ? tier.rivals[rival - 1].place[i18n.locale] : null}
     />
   {:else if table && !here}
     <p class="text-amber-100">

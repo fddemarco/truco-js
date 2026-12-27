@@ -12,6 +12,8 @@ import {
   currentTier,
   finish,
   isOpen,
+  isTravelling,
+  look,
   nextIn,
   parseStory,
   seriesState,
@@ -22,6 +24,7 @@ import {
   startLeague,
   startSeries,
   story,
+  tierOf,
   waitLeft,
 } from "./story.svelte";
 import { TIERS, type TierId } from "./tiers";
@@ -302,12 +305,12 @@ describe("the trips and the rests", () => {
     expect(waitLeft("barrial")).toBe(TIERS.barrial.rest * MINUTE);
   });
 
-  it("cost a fósforo for each minute left", async () => {
+  it("cost a fósforo for each five minutes left before a league", async () => {
     startLeague("barrial", 1);
     for (let round = 0; round < 3; round++) await play("barrial", true);
     vi.setSystemTime(1_000_000 + 90_000);
-    expect(skipPrice(waitLeft("provincial"))).toBe(239);
-    addFosforos(238 - purse.fosforos);
+    expect(skipPrice("provincial", waitLeft("provincial"))).toBe(48);
+    addFosforos(47 - purse.fosforos);
     expect(skipWait("provincial")).toBe(false);
     expect(waitLeft("provincial")).toBeGreaterThan(0);
     addFosforos(2);
@@ -316,10 +319,41 @@ describe("the trips and the rests", () => {
     expect(waitLeft("provincial")).toBe(0);
   });
 
+  it("cost a fósforo for each minute left of a trip", async () => {
+    setStory({ hero: "novato", won: ["barrial"] });
+    startLeague("provincial", 1);
+    await play("provincial", true);
+    expect(isTravelling("provincial")).toBe(true);
+    expect(skipPrice("provincial", waitLeft("provincial"))).toBe(TIERS.provincial.trip);
+  });
+
   it("are only where there are fósforos", async () => {
     startLeague("barrial", 1);
     await play("barrial", true);
     switches.shop = false;
     expect(waitLeft("barrial")).toBe(0);
+  });
+});
+
+describe("the two pupils", () => {
+  it("dress for the last league they won", () => {
+    setStory({ hero: "novata" });
+    expect(look()).toBe("novata_inicio");
+    setStory({ hero: "novata", won: ["barrial", "provincial"] });
+    expect(look()).toBe("novata_provincial");
+  });
+
+  it("meet each other first", () => {
+    setStory({ hero: "novato" });
+    expect(tierOf("barrial").rivals[0]).toMatchObject({
+      name: "Novata",
+      character: "novata_inicio",
+    });
+    setStory({ hero: "novata" });
+    expect(tierOf("barrial").rivals[0]).toMatchObject({
+      name: "Novato",
+      character: "novato_inicio",
+    });
+    expect(tierOf("mundial")).toEqual(TIERS.mundial);
   });
 });

@@ -27,6 +27,12 @@ Everything gets longer as the player goes up. A best of ten is the first to six:
 In the Nacional each rival plays another [version of truco](truco-variants.md), from the simplest to learn to the hardest: Mendocino, Tucumano, Cordobés, Bonaerense (to 40), and the reglamento against the champion.
 Tie-breaks and series always go by the reglamento.
 
+## Who is who
+
+The player is Novato or Novata, and the other one is their first rival. What they wear changes with each league won: the hat and the scarf at the start, then a cap, then no scarf, then sunglasses, and black after the Mundial.
+The rivals of the first three leagues are relatives of the cast. In the Mundial it is the cast itself, in black, white and gold.
+These avatars are only in the story for now: nobody can choose them, and no seat gets one at random. They have no señas in the app yet, because one against one there are none.
+
 ## The map, the trips and the rests
 
 Each league has its map: the barrio, the province of Buenos Aires, Argentina and the world. The rivals are in their towns, and the player travels from one to the next.
@@ -39,7 +45,7 @@ Each league has its map: the barrio, the province of Buenos Aires, Argentina and
 | Mundial | 1 hour | 24 hours |
 
 - The clock starts when the partido before ends, and runs with the app closed.
-- Arriving now costs a fósforo for each minute left. Fósforos are earned by playing any game, and never sold.
+- Skipping what is left costs a fósforo for each minute of a trip, and one for each five minutes of a rest. Fósforos are earned by playing any game, and never sold.
 - There is no wait to start the story, between partidos against the same rival, for a tie-break, or in a champion's series.
 - Starting a league over, won or lost, has the league's rest.
 - There are waits only where there are fósforos: with the `shop` flag on. To try them on the site, switch both flags on at `/dev`, which can also give fósforos.
@@ -66,7 +72,6 @@ The other matches of each round are played by the rivals' own bots in the browse
 
 ## What is missing
 
-- Novata, the rivals' own faces (until then they borrow one of the ten characters') and the player's clothes for each league.
 - What each league wins: its avatars, the champion's, and the achievement for beating champions.
 - The story itself: Roca's lessons, what the rivals say, and who he was.
 - With partners: 2 v 2 and 3 v 3.

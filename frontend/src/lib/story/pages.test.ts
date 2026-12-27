@@ -26,16 +26,16 @@ beforeEach(() => {
 const button = (name: string) => screen.getByRole("button", { name });
 
 describe("the story's start", () => {
-  it("takes the player as Novato, with a name", async () => {
+  it("takes the player as one of the two, with a name", async () => {
     setStory({});
     render(StoryStart);
-    expect(screen.getByRole<HTMLInputElement>("radio", { name: /Novata/ }).disabled).toBe(true);
     const name = screen.getByLabelText("Tu nombre");
     await fireEvent.input(name, { target: { value: " " } });
     expect(button("Empezar")).toHaveProperty("disabled", true);
     await fireEvent.input(name, { target: { value: "Beto" } });
+    await fireEvent.click(screen.getByRole("radio", { name: "Novata" }));
     await fireEvent.click(button("Empezar"));
-    expect(story().hero).toBe("novato");
+    expect(story().hero).toBe("novata");
     expect(profile.name).toBe("Beto");
     expect(goto).toHaveBeenCalledWith("/truco/story/barrial");
   });

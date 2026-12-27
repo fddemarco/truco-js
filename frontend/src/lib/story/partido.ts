@@ -7,7 +7,7 @@ import { profile } from "$lib/profile.svelte";
 import { DEFAULT_SCORING, scoringSetup, type ScoringPrefs } from "$lib/scoring";
 import { withVersion } from "$lib/setup/variants";
 import { createTable } from "$lib/table/create";
-import { finish, sit, story, type Kind } from "./story.svelte";
+import { finish, look, sit, story, tierOf, type Kind } from "./story.svelte";
 import { TIERS, type Rival, type TierId } from "./tiers";
 
 /** Where a table goes when it is over: its league, or null if it isn't the story's. */
@@ -32,10 +32,9 @@ export async function deal(
 ): Promise<{ path: string } | { error: string }> {
   const playing = story().table;
   if (playing) return { path: `/play/${playing.id}` };
-  const who = TIERS[tier].rivals[rival - 1];
-  // TODO: Novata's own face, once she is drawn.
+  const who = tierOf(tier).rivals[rival - 1];
   const seats: SeatSetup[] = [
-    { kind: "human", name: profile.name, character: "novato", bot_preset: null },
+    { kind: "human", name: profile.name, character: look(), bot_preset: null },
     {
       kind: "client_bot",
       name: who.name,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHARACTERS } from "$lib/avatar/avatar";
+import { STORY_CAST } from "$lib/avatar/storyCast";
 import { build } from "$lib/bots/bots/index";
 import { botSpec } from "$lib/bots/roster";
 import { playField } from "./field";
@@ -16,7 +16,7 @@ describe("the rivals", () => {
     }
     expect(new Set(rivals.map((r) => r.id)).size).toBe(rivals.length);
     expect(new Set(rivals.map((r) => r.character)).size).toBe(rivals.length);
-    expect(rivals.every((r) => CHARACTERS.includes(r.character))).toBe(true);
+    expect(rivals.every((r) => r.character in STORY_CAST)).toBe(true);
   });
 
   it("play at random as often as their key says", () => {

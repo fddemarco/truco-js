@@ -12,7 +12,7 @@ It is the first thing fósforos buy that isn't kept, and the first time the app 
 
 ## Decision
 
-- A wait is skipped with fósforos: one for each minute left, so the price falls as time goes by. Nothing else skips it, and money never does, not even through something else.
+- A wait is skipped with fósforos: so many for the time left, so the price falls as time goes by. A trip costs one for each minute, and a rest, which is hours, one for every five. Nothing else skips it, and money never does, not even through something else.
 - The clock starts by itself when a partido ends, and runs with the app closed.
 - A wait only stops the story. Every other game, and truco outside the story, can be played meanwhile, and that is what earns fósforos.
 - Without the shop there are no fósforos, so there are no waits either: they are on where the `shop` flag is.
@@ -29,4 +29,4 @@ It is the first thing fósforos buy that isn't kept, and the first time the app 
 
 - If fósforos are ever sold, the waits have to go, or stop costing fósforos, first.
 - Whoever moves the phone's clock forward skips every wait. As with the rest of the story, it is nobody else's business. A clock moved back never makes a wait longer than it was.
-- Fósforos now leave the purse without giving anything to keep, so what things cost in the shop competes with the trips. The lengths are in `frontend/src/lib/story/tiers.ts`, to change them if the shop stops selling.
+- Fósforos now leave the purse without giving anything to keep, so what things cost in the shop competes with the trips. The lengths are in `frontend/src/lib/story/tiers.ts` and the prices in `story.svelte.ts`, to change them if the shop stops selling.
