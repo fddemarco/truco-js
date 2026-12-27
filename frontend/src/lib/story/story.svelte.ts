@@ -1,0 +1,220 @@
+/**
+ * How far the player is in the story mode, kept on this device
+ * (docs/adr/2026-12-27-story-progress-stays-on-the-device.md). Storage can be missing or blocked:
+ * the story then lives for the session.
+ */
+import { log } from "$lib/log";
+import {
+  due,
+  newLeague,
+  nextFor,
+  parseLeague,
+  PLAYER,
+  withPartido,
+  type League,
+  type Next,
+} from "./league";
+import { TIER_IDS, TIERS, toWin, type TierId } from "./tiers";
+
+/** Who the player is in the story. The other one, Roca's other pupil, is a rival. */
+export const HEROES = ["novato", "novata"] as const;
+export type Hero = (typeof HEROES)[number];
+
+export type Kind = "match" | "playoff" | "series";
+
+/** The partido on the table: its game's id, and what it is worth. */
+export interface StoryTable {
+  id: string;
+  tier: TierId;
+  kind: Kind;
+  rival: number;
+}
+
+export interface Story {
+  hero: Hero | null;
+  /** The leagues won, which open the next one and the series against their champion. */
+  won: TierId[];
+  /** The champions beaten in their series. */
+  beaten: TierId[];
+  leagues: Partial<Record<TierId, League>>;
+  /** Each series being played, or as it ended: the player's partidos first. */
+  series: Partial<Record<TierId, [number, number]>>;
+  table: StoryTable | null;
+}
+
+const KEY = "story";
+const fresh = (): Story => ({
+  hero: null,
+  won: [],
+  beaten: [],
+  leagues: {},
+  series: {},
+  table: null,
+});
+
+const isTier = (value: unknown): value is TierId => TIER_IDS.some((id) => id === value);
+const isCount = (value: unknown, most: number) =>
+  Number.isInteger(value) && Number(value) >= 0 && Number(value) <= most;
+
+function parseTable(raw: unknown): StoryTable | null {
+  if (!raw || typeof raw !== "object") return null;
+  const { id, tier, kind, rival } = raw as Record<string, unknown>;
+  if (typeof id !== "string" || !isTier(tier) || !isCount(rival, TIERS[tier].rivals.length))
+    return null;
+  if (kind !== "match" && kind !== "playoff" && kind !== "series") return null;
+  return rival === PLAYER ? null : { id, tier, kind, rival: Number(rival) };
+}
+
+/** A stored story: what can't be read is left out, and the rest is kept. */
+export function parseStory(raw: string | null): Story {
+  let data: Record<string, unknown> | null = null;
+  try {
+    data = JSON.parse(raw ?? "null");
+  } catch {
+    // not ours
+  }
+  if (!data || typeof data !== "object") return fresh();
+  const tiers = (value: unknown) =>
+    Array.isArray(value) ? TIER_IDS.filter((id) => value.includes(id)) : [];
+  const story: Story = {
+    ...fresh(),
+    hero: HEROES.find((hero) => hero === data.hero) ?? null,
+    won: tiers(data.won),
+    beaten: tiers(data.beaten),
+    table: parseTable(data.table),
+  };
+  const leagues = Object(data.leagues) as Record<string, unknown>;
+  const series = Object(data.series) as Record<string, unknown>;
+  for (const id of TIER_IDS) {
+    const league = parseLeague(TIERS[id], leagues[id]);
+    if (league) story.leagues[id] = league;
+    const partidos = series[id];
+    const need = toWin(TIERS[id].series.bestOf);
+    if (
+      Array.isArray(partidos) &&
+      partidos.length === 2 &&
+      partidos.every((n) => isCount(n, need)) &&
+      partidos[0] + partidos[1] < 2 * need
+    )
+      story.series[id] = [partidos[0], partidos[1]];
+  }
+  return story;
+}
+
+function stored(): string | null {
+  try {
+    return localStorage.getItem(KEY);
+  } catch {
+    return null;
+  }
+}
+
+let kept = $state.raw<Story>(parseStory(stored()));
+
+/** The story as it is now. */
+export const story = (): Story => kept;
+
+function change(changes: Partial<Story>): void {
+  kept = { ...kept, ...changes };
+  try {
+    localStorage.setItem(KEY, JSON.stringify(kept));
+  } catch {
+    // not kept; fine for this session
+  }
+}
+
+const having = (tiers: readonly TierId[], tier: TierId) =>
+  TIER_IDS.filter((id) => id === tier || tiers.includes(id));
+
+/** The first league is open to anyone, and each of the others to whoever won the one before. */
+export function isOpen(tier: TierId): boolean {
+  const before = TIER_IDS[TIER_IDS.indexOf(tier) - 1];
+  return !before || kept.won.includes(before);
+}
+
+/** The league the story goes on in: the first one not won, or the last. */
+export const currentTier = (): TierId =>
+  TIER_IDS.find((id) => !kept.won.includes(id)) ?? TIER_IDS[TIER_IDS.length - 1];
+
+export function chooseHero(hero: Hero): void {
+  change({ hero });
+  log.info("story.started", { hero });
+}
+
+/** Play a league from its first round, whatever the last time went like. */
+export function startLeague(tier: TierId, seed = Math.floor(Math.random() * 2 ** 32)): void {
+  const { table } = kept;
+  if (!isOpen(tier) || (table?.tier === tier && table.kind !== "series")) return;
+  change({ leagues: { ...kept.leagues, [tier]: newLeague(seed) } });
+  log.info("story.league_started", { tier });
+}
+
+/** What comes now in a league; null when it hasn't started or its other partidos are missing. */
+export function nextIn(tier: TierId): Next | null {
+  const league = kept.leagues[tier];
+  return league ? nextFor(TIERS[tier], league) : null;
+}
+
+export type SeriesState = "locked" | "playing" | "won" | "lost";
+
+/** How the series against a league's champion goes. */
+export function seriesState(tier: TierId): SeriesState {
+  if (!kept.won.includes(tier)) return "locked";
+  const [mine, theirs] = kept.series[tier] ?? [0, 0];
+  const need = toWin(TIERS[tier].series.bestOf);
+  return mine >= need ? "won" : theirs >= need ? "lost" : "playing";
+}
+
+/** Play a series from its first partido. */
+export function startSeries(tier: TierId): void {
+  if (seriesState(tier) === "locked" || kept.table?.kind === "series") return;
+  change({ series: { ...kept.series, [tier]: [0, 0] } });
+  log.info("story.series_started", { tier });
+}
+
+/** A partido of the story was dealt: until it ends, it is the only one. */
+export const sit = (table: StoryTable): void => change({ table });
+
+/** The partido on the table ended. Any other game, or this one told again, changes nothing. */
+export async function finish(id: string, won: boolean): Promise<void> {
+  const { table } = kept;
+  if (table?.id !== id) return;
+  const { tier, kind, rival } = table;
+  log.info("story.partido", { tier, kind, rival: TIERS[tier].rivals[rival - 1].id, won });
+  if (kind === "series") {
+    const [mine, theirs] = kept.series[tier] ?? [0, 0];
+    const now: [number, number] = won ? [mine + 1, theirs] : [mine, theirs + 1];
+    change({ table: null, series: { ...kept.series, [tier]: now } });
+    if (seriesState(tier) === "won") change({ beaten: having(kept.beaten, tier) });
+    return;
+  }
+  const league = kept.leagues[tier];
+  const match = { a: PLAYER, b: rival, playoff: kind === "playoff" };
+  change({
+    table: null,
+    leagues: league
+      ? { ...kept.leagues, [tier]: withPartido(league, match, won ? PLAYER : rival) }
+      : kept.leagues,
+  });
+  await catchUp(tier);
+}
+
+/** Plays what the others owe to a league, and keeps it as won once the player is first. It is
+ * called again when the page opens, in case the app was closed halfway. */
+export async function catchUp(tier: TierId): Promise<void> {
+  const league = kept.leagues[tier];
+  if (!league) return;
+  if (due(TIERS[tier], league).length) {
+    const { playField } = await import("./field");
+    const played = await playField(TIERS[tier], league);
+    if (kept.leagues[tier] !== league) return; // started again meanwhile
+    change({ leagues: { ...kept.leagues, [tier]: played } });
+  }
+  if (nextIn(tier)?.kind === "won" && !kept.won.includes(tier)) {
+    change({ won: having(kept.won, tier) });
+    log.info("story.league_won", { tier });
+  }
+}
+
+/** For /dev and the tests. */
+export const setStory = (next: Partial<Story>): void => change({ ...fresh(), ...next });

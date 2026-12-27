@@ -19,6 +19,7 @@ The rules each engine implements are in `docs/reglamento-<game>.md`, in Spanish.
 - **Build, try and publish the Android app; choose what it has and publish it (`/dev`):** [docs/android.md](docs/android.md)
 - **Deploy it (Vercel + Neon, migrations):** [docs/deployment.md](docs/deployment.md)
 - **Understand how the code fits together:** [Architecture](#architecture) below, then [CLAUDE.md](CLAUDE.md), [backend/CLAUDE.md](backend/CLAUDE.md), [frontend/CLAUDE.md](frontend/CLAUDE.md), and a file per game and per part in [.claude/rules/](.claude/rules/)
+- **Know how truco's story mode works:** [docs/story-mode.md](docs/story-mode.md): its leagues, its rivals and how hard each is
 - **Know the rules the engine implements:** a game's `docs/reglamento-<game>.md`, [docs/truco-variants.md](docs/truco-variants.md) (truco's other versions: flor, falta envido...) and [docs/state-machine.md](docs/state-machine.md) (truco: who may act in each phase of a mano)
 - **Improve the bots:** [docs/experiments.md](docs/experiments.md#offline-tools) and the `bot-lab` skill
 - **Make or change art (avatars, señas, cards):** [docs/art-prompts.md](docs/art-prompts.md)

@@ -1,0 +1,95 @@
+/** A partido of the story at the table: dealing it, and telling the story how it ended. */
+import { speedOf } from "$lib/animation";
+import { api, type GameView, type SeatSetup } from "$lib/api/client";
+import { t } from "$lib/i18n.svelte";
+import { log } from "$lib/log";
+import { profile } from "$lib/profile.svelte";
+import { DEFAULT_SCORING, scoringSetup, type ScoringPrefs } from "$lib/scoring";
+import { withVersion } from "$lib/setup/variants";
+import { createTable } from "$lib/table/create";
+import { finish, sit, story, type Kind } from "./story.svelte";
+import { TIERS, type Rival, type TierId } from "./tiers";
+
+/** Where a table goes when it is over: its league, or null if it isn't the story's. */
+export function leagueOf(gameId: string): string | null {
+  const { table } = story();
+  return table?.id === gameId ? `/truco/story/${table.tier}` : null;
+}
+
+/** The points and the version of truco of a partido. A rival's own version is for the league's
+ * matches: what settles a tie and the champion's series go by the reglamento. */
+export function scoringFor(tier: TierId, kind: Kind, rival: Rival): ScoringPrefs {
+  const { target, series } = TIERS[tier];
+  const usual = { ...DEFAULT_SCORING, target: kind === "series" ? series.target : target };
+  return kind === "match" && rival.version ? withVersion(usual, rival.version) : usual;
+}
+
+/** Deals a partido against the tier's rival number `rival`: its table's path, or what failed. */
+export async function deal(
+  tier: TierId,
+  kind: Kind,
+  rival: number,
+): Promise<{ path: string } | { error: string }> {
+  const playing = story().table;
+  if (playing) return { path: `/play/${playing.id}` };
+  const who = TIERS[tier].rivals[rival - 1];
+  // TODO: Novata's own face, once she is drawn.
+  const seats: SeatSetup[] = [
+    { kind: "human", name: profile.name, character: "novato", bot_preset: null },
+    {
+      kind: "client_bot",
+      name: who.name,
+      character: who.character,
+      bot_preset: null,
+      client_bot: who.bot,
+    },
+  ];
+  const table = await createTable({
+    path: "/api/games",
+    body: {
+      mode: "strict",
+      format: "pica_pica",
+      seats,
+      // One against one the teams are the players; a team's name is shorter than a person's.
+      team_names: [profile.name.slice(0, 24).trim() || t("truco.story.you"), who.name],
+      scoring: scoringSetup(scoringFor(tier, kind, who)),
+      speed: speedOf(profile.timing),
+    },
+    people: [profile.name, null],
+    bots: { 1: who.bot },
+  });
+  if ("error" in table) return table;
+  sit({ id: table.id, tier, kind, rival });
+  log.info("story.dealt", { game_id: table.id, tier, kind, rival: who.id });
+  return { path: `/play/${table.id}` };
+}
+
+/** Tell the story about a game on the table, whichever it is: it only listens to its own, once
+ * it is over. Giving it up loses it. */
+export async function tell(view: GameView): Promise<void> {
+  if (story().table?.id !== view.id) return;
+  const winner = view.result?.winner;
+  if (view.ended) await finish(view.id, view.ended.winners.includes(0));
+  else if (winner !== null && winner !== undefined)
+    await finish(view.id, winner === view.seats[0].team);
+}
+
+/**
+ * How the partido left on the table is, when the player comes back to the story without it: it
+ * can go on, it had ended, or it is no longer there. A partido left for so long that this device
+ * dropped it counts as left, so it is lost.
+ */
+export async function lookBack(): Promise<"open" | "ended" | "gone" | null> {
+  const table = story().table;
+  if (!table) return null;
+  const res = await api
+    .GET("/api/games/{game_id}", { params: { path: { game_id: table.id } } })
+    .catch(() => null);
+  if (res?.data) await tell(res.data as GameView);
+  else if (res?.response.status === 404) {
+    log.warn("story.partido_gone", { game_id: table.id });
+    await finish(table.id, false);
+    return "gone";
+  }
+  return story().table ? "open" : "ended";
+}

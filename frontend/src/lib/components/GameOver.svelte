@@ -181,9 +181,9 @@
         >
       {:else}
         <a
-          href={newGame(view)}
+          href={exit?.back?.href ?? newGame(view)}
           class="rounded-xl bg-amber-400 px-5 py-1.5 sm:py-2 font-black text-amber-950 shadow hover:bg-amber-300"
-          >{t("end.newGame")}</a
+          >{exit?.back?.label ?? t("end.newGame")}</a
         >
       {/if}
       <a

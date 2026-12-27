@@ -1,0 +1,53 @@
+# Truco's story mode
+
+One against one, from the neighbourhood league to the World Cup, with Roca as the player's teacher.
+It is behind the `story` flag: switch it on at `/dev`, where a section also starts it at any league.
+
+## The rules
+
+- Four leagues, and each opens by winning the one before. In each, everyone plays everyone once and only the first goes up.
+- The player meets the rivals in a fixed order, from the easiest to the champion, who is always the last.
+- **A lost partido is never played again.** The league can be, from its first round, as many times as the player wants. A league won stays won.
+- Giving a partido up loses it. Closing the app doesn't: it goes on from the league's page. If this device no longer has it, it is lost.
+- A tie for the first place is settled with one more partido. When more than two tie, the rivals play each other first, and the player whoever is left.
+- Winning a league opens a series against its champion. A series lost can be asked for again.
+- The champion's hints (assisted mode) are never on.
+
+| League | Rivals | A match is | Against the champion |
+|---|---|---|---|
+| Barrial | 3 | one partido to 15 | best of 3, to 15 |
+| Provincial | 4 | one partido to 30 | best of 3, to 30 |
+| Nacional | 5 | best of 3, to 30 | best of 5, to 30 |
+| Mundial | 8 | one partido to 30 | best of 10, to 30 |
+
+Everything gets longer as the player goes up. A best of ten is the first to six: at five each, one more partido decides.
+
+In the Nacional each rival plays another [version of truco](truco-variants.md), from the simplest to learn to the hardest: Mendocino, Tucumano, Cordobés, Bonaerense (to 40), and the reglamento against the champion.
+Tie-breaks and series always go by the reglamento.
+
+## The rivals
+
+They are in `frontend/src/lib/story/tiers.ts`, each with the bot that plays for them. `mentiroso~15` is the bot `mentiroso` with 15% of its moves at random: how the levels in between are made.
+Each champion is truco's champion at the noise of its title (50%, 25% and 10%), and Tiburón's is 5%.
+
+The chances were measured with the app's own bots before building it. A player as good as the bot Contador, and one as good as the national champion, end first this often:
+
+| League | Contador | National champion |
+|---|---|---|
+| Barrial | 72% | 75% |
+| Provincial | 64% | 63% |
+| Nacional | 14% | 48% |
+| Mundial | 3% | 25% |
+
+The Nacional was measured with the reglamento against everyone. After changing a rival's bot, a league's length or its rivals, measure again.
+
+The other matches of each round are played by the rivals' own bots in the browser, as soon as the player's ends, so the table is true. They go by the reglamento to the league's points, because the bots' sim has no flor.
+
+## What is missing
+
+- Novata, the rivals' own faces (until then they borrow one of the ten characters') and the player's clothes for each league.
+- What each league wins: its avatars, the champion's, and the achievement for beating champions.
+- The story itself: Roca's lessons, what the rivals say, and who he was.
+- With partners: 2 v 2 and 3 v 3.
+
+Why the progress is on the device: [the record](adr/2026-12-27-story-progress-stays-on-the-device.md). Why it looks like this: [the UI decision](ui-decisions/2026-12-27-the-story-is-a-path-of-leagues.md).

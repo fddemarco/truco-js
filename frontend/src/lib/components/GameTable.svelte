@@ -442,6 +442,7 @@
   let panel = $state<"howto" | SettingsTab | null>(null);
 
   const exit = tableExit();
+  const leaveTo = $derived(exit?.back?.href ?? "/truco");
   /** The game menu, in both layouts (the phone's has a few more rows; icons show on desktop). */
   const menuItems = $derived(
     [
@@ -1045,7 +1046,7 @@
               >
             {/each}
             <a
-              href="/truco"
+              href={leaveTo}
               class="px-4 py-3 text-left text-base font-semibold text-rose-200 active:bg-white/15"
               role="menuitem">{t("game.leave")}</a
             >
@@ -1354,7 +1355,7 @@
                 {/each}
                 <!-- the game goes on without this device; the link brings it back -->
                 <a
-                  href="/truco"
+                  href={leaveTo}
                   class="flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm font-semibold text-rose-200 hover:bg-white/15"
                 >
                   {t("game.leave")}

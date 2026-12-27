@@ -14,7 +14,7 @@
   import type { Beat } from "./beats";
   import { setReportView } from "./debugReport";
   import AwayPlayers from "./AwayPlayers.svelte";
-  import { canExit, provideTableExit, running, type ExitKind } from "./exit";
+  import { canExit, provideTableExit, running, type ExitKind, type TableBack } from "./exit";
   import ExitDialog from "./ExitDialog.svelte";
   import Lobby from "./Lobby.svelte";
   import MatchEnded from "./MatchEnded.svelte";
@@ -32,6 +32,7 @@
     table,
     seatNote,
     cheers,
+    back = null,
   }: {
     game: TableSession<V, B>;
     /** The game's name, as the invite to the table says it. */
@@ -40,6 +41,8 @@
     seatNote?: (seat: number) => string | null;
     /** How great the game's moves are, if its rules can say: a rare one earns a word. */
     cheers?: GameCheers<B>;
+    /** What this game is a part of, if anything: leaving it goes back there. */
+    back?: TableBack | null;
   } = $props();
 
   // /dev's "Probar" puts a panel at the tables to set how long each event is shown.
@@ -105,6 +108,9 @@
     ask: (kind) => (asking = kind),
     get again() {
       return inRoom ? { go: () => void game.again(), open: game.roomOpen } : null;
+    },
+    get back() {
+      return back;
     },
   });
   function exit(kind: ExitKind) {

@@ -1,0 +1,46 @@
+import { describe, expect, it } from "vitest";
+import { CHARACTERS } from "$lib/avatar/avatar";
+import { build } from "$lib/bots/bots/index";
+import { botSpec } from "$lib/bots/roster";
+import { playField } from "./field";
+import { due, newLeague, nextFor, PLAYER, withPartido } from "./league";
+import { TIER_IDS, TIERS } from "./tiers";
+
+describe("the rivals", () => {
+  it.each(TIER_IDS)("each have a bot that plays, and a face of their own (%s)", (id) => {
+    const { rivals } = TIERS[id];
+    for (const { bot } of rivals) {
+      expect(botSpec(bot), bot).toBeDefined();
+      expect(bot.length).toBeLessThanOrEqual(40); // the API's `client_bot`
+      expect(() => build(botSpec(bot)!)).not.toThrow();
+    }
+    expect(new Set(rivals.map((r) => r.id)).size).toBe(rivals.length);
+    expect(new Set(rivals.map((r) => r.character)).size).toBe(rivals.length);
+    expect(rivals.every((r) => CHARACTERS.includes(r.character))).toBe(true);
+  });
+
+  it("play at random as often as their key says", () => {
+    expect(botSpec("mentiroso~15")).toMatchObject({ family: "noisy", params: { epsilon: 0.15 } });
+    expect(botSpec("nobody~15")).toBeUndefined();
+    expect(botSpec("nobody")).toBeUndefined();
+  });
+});
+
+describe("the partidos between rivals", () => {
+  it.each(TIER_IDS)("are played to the end of the league, always the same (%s)", async (id) => {
+    const tier = TIERS[id];
+    const run = async () => {
+      let league = newLeague(3);
+      for (;;) {
+        const next = nextFor(tier, league);
+        if (next?.kind !== "match" && next?.kind !== "playoff") return { league, next };
+        const match = { a: PLAYER, b: next.rival, playoff: next.kind === "playoff" };
+        league = await playField(tier, withPartido(league, match, PLAYER));
+        expect(due(tier, league)).toEqual([]);
+      }
+    };
+    const { league, next } = await run();
+    expect(next).toEqual({ kind: "won" });
+    expect((await run()).league).toEqual(league);
+  });
+});

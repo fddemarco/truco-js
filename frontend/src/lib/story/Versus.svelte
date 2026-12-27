@@ -1,0 +1,47 @@
+<script lang="ts">
+  import { avatarSrc, type Character } from "$lib/avatar/avatar";
+  import { t } from "$lib/i18n.svelte";
+  import type { Rival } from "./tiers";
+
+  // The player and a rival face to face, and how many partidos each has when they play several.
+  let {
+    me,
+    rival,
+    won = null,
+  }: {
+    me: { name: string; character: Character };
+    rival: Rival;
+    won?: [number, number] | null;
+  } = $props();
+</script>
+
+<div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-center">
+  {#each [me, null, rival] as who, i (i)}
+    {#if who}
+      <div class="min-w-0">
+        <img
+          src={avatarSrc(who.character)}
+          alt=""
+          class="mx-auto h-24 w-24 rounded-full bg-amber-950 object-cover ring-4 {i
+            ? 'ring-rose-300/70'
+            : 'ring-indigo-300/70'} sm:h-28 sm:w-28"
+        />
+        <p class="mt-2 truncate text-lg font-bold text-amber-50">{who.name}</p>
+      </div>
+    {:else if won}
+      <p class="text-3xl font-black text-amber-200 tabular-nums">
+        <span aria-hidden="true">{won[0]} – {won[1]}</span>
+        <span class="sr-only"
+          >{t("truco.story.score", {
+            name: me.name,
+            mine: won[0],
+            rival: rival.name,
+            theirs: won[1],
+          })}</span
+        >
+      </p>
+    {:else}
+      <p class="text-2xl font-black text-amber-200" aria-hidden="true">vs</p>
+    {/if}
+  {/each}
+</div>
