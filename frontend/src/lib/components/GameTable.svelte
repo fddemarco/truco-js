@@ -14,7 +14,14 @@
     type Beat,
   } from "$lib/animation";
   import { play } from "$lib/audio.svelte";
-  import { CHARACTER_NAMES, SENAS, type BodySpot, type Sena } from "$lib/avatar/avatar";
+  import {
+    avatarSrc,
+    CHARACTER_NAMES,
+    SENAS,
+    SPOTS,
+    type BodySpot,
+    type Sena,
+  } from "$lib/avatar/avatar";
   import type { Suit } from "$lib/cards";
   import {
     inSwipeZone,
@@ -48,6 +55,7 @@
   import { bindings, profile, updateProfile } from "$lib/profile.svelte";
   import { appScreen, toggleFullscreen } from "$lib/screen.svelte";
   import { SenaDisplay } from "$lib/senas/timing";
+  import { BOT_SENA_MS, WaitingSenas } from "$lib/senas/waiting";
   import { off } from "$lib/view";
   import ActionPanel from "./ActionPanel.svelte";
   import Hand from "./Hand.svelte";
@@ -71,7 +79,7 @@
   import SeatBadge from "./SeatBadge.svelte";
   import GazeMarker from "./GazeMarker.svelte";
   import SenaBar from "./SenaBar.svelte";
-  import SenaWheel from "./SenaWheel.svelte";
+  import SenaTray from "./SenaTray.svelte";
   import TableInputs from "./TableInputs.svelte";
   import MascotFloor from "$lib/mascots/MascotFloor.svelte";
 
@@ -128,8 +136,8 @@
   const sidewaysQuery = new MediaQuery(SIDEWAYS_QUERY, false);
   const mobile = $derived(layout ? layout === "mobile" : phone.current);
   const sideways = $derived(mobile && !layout && sidewaysQuery.current);
-  // The phone's panels, one at a time: the moves, the menu.
-  let sheet = $state<"moves" | "menu" | null>(null);
+  // The phone's panels, one at a time: the moves, the menu, the señas.
+  let sheet = $state<"moves" | "menu" | "senas" | null>(null);
 
   let now = $state(Date.now());
   onMount(() => {
@@ -274,9 +282,29 @@
   const senas = $derived(display.at(view.senas, now + offset, profile.timing.senaMs));
   function senaOf(seat: number) {
     if (view.me !== null && seat === view.me) return making ?? undefined;
+    const made = waiting.showing.get(seat);
+    if (made) return { sena: made, spot: SPOTS[made][0] };
     if (view.me !== null && seat !== focus) return undefined;
     return senas.get(seat);
   }
+
+  // The señas made as moves (a bot's, and anyone's in strict mode) wait until the viewer looks
+  // at who made them ($lib/senas/waiting). Whoever plays a whole team sees every face across.
+  const waitingSenas = new WaitingSenas();
+  const waiting = $derived.by(() => {
+    void now; // looked at again at each tick, by a clock of its own: 0.3 s is two ticks
+    return waitingSenas.next(
+      view,
+      (seat) => fixed || seat === focus,
+      Date.now(),
+      Math.max(BOT_SENA_MS, profile.timing.senaMs),
+    );
+  });
+  $effect(() => {
+    if (waiting.until === null) return;
+    const id = setTimeout(() => (now = Date.now()), waiting.until - Date.now());
+    return () => clearTimeout(id);
+  });
 
   // Interactive: where the player across in focus is looking, among the viewer's side, so
   // partners can tell who sees their señas (14.4).
@@ -383,9 +411,11 @@
   const timedSenas = $derived(view.mode === "interactive" && view.seats.length > 2);
   // Señas in this game at all (strict mode's are moves of the turn): the seña bar's place.
   const senasHere = $derived(senasInGame(view) && (timedSenas || view.mode === "strict"));
-  // The seña being made, shown on the viewer's own face while held: a key, the bar, the wheel
-  // or the camera (never the server's copy, which only arrives once it is sent).
+  // The seña being made, shown on the viewer's own face while held: a key, the bar, the
+  // phone's tray or the camera (never the server's copy, which only arrives once it is sent).
   let making = $state<{ code: string; sena: Sena; spot: BodySpot } | null>(null);
+  /** The phone's way to them: not for whoever plays the whole team, who sees every hand. */
+  const senasTray = $derived(view.me !== null && senasHere && !fixed);
   /** Whether the viewer can make this seña now: any time when timed, else a legal move. */
   function canSena(sena: Sena): boolean {
     if (view.me === null || !senasHere) return false;
@@ -562,11 +592,11 @@
     if (dir === "left") pan(1);
     else if (dir === "right") pan(-1);
   }
-  // The viewer's own seña, from the wheel or the bar: shown on their face once it starts.
+  // The viewer's own seña, from the tray or the bar: shown on their face once it starts.
   function senaMaking(s: { sena: Sena; spot: BodySpot } | null) {
     making = s ? { code: "pointer", ...s } : null;
   }
-  // The seña the camera sees held (Ajustes > Voz y cámara), unless a key or the wheel is in use.
+  // The seña the camera sees held (Ajustes > Voz y cámara), unless a key or a finger is making one.
   function cameraMaking(s: { sena: Sena; spot: BodySpot } | null) {
     if (s) making = { code: "camera", ...s };
     else if (making?.code === "camera") making = null;
@@ -733,18 +763,26 @@
     turn={view.to_act === seat && !busy}
     acting={acting(seat)}
     sena={senaOf(seat)}
+    waiting={waiting.waiting.has(seat)}
     onclick={lookAt(seat)}
   />
 {/snippet}
 
-<!-- A face on the phone. Press and hold your own: the seña wheel (when the game has señas).
-     A mate this person plays keeps it, switched off, so turning to them changes nothing here. -->
+<!-- A face on the phone. Touch your own: the señas (when the game has them). A mate this person
+     plays keeps it, switched off, so turning to them changes nothing here. -->
 {#snippet phoneFace(seat: number)}
   {@const own = seat === viewer && view.me !== null}
   {#if own || mates.includes(seat)}
-    <SenaWheel onMaking={senaMaking} onSend={senaMade} disabled={!own || !senasHere}>
+    <!-- A div, not a button: the badge is one already. The Señas button is the same, for keys. -->
+    <!-- svelte-ignore a11y_click_events_have_key_events -->
+    <div
+      class={own && senasTray ? "cursor-pointer" : ""}
+      role="presentation"
+      data-testid="sena-trigger"
+      onclick={() => own && senasTray && (sheet = "senas")}
+    >
       <div class="pointer-events-none">{@render seatBadge(seat, "sm")}</div>
-    </SenaWheel>
+    </div>
   {:else}
     {@render seatBadge(seat, "sm")}
   {/if}
@@ -958,13 +996,6 @@
                 <div class="relative flex flex-col items-center" data-testid="seat-{bottom}">
                   {@render bubble(bottom, "above")}
                   {@render phoneFace(bottom)}
-                  {#if bottom === viewer && view.me !== null}
-                    <span
-                      class="pointer-events-none absolute top-full left-1/2 mt-0.5 -translate-x-1/2 rounded-full bg-slate-950/70 px-2 py-0.5 text-[0.6rem] font-semibold whitespace-nowrap text-white/80"
-                      {...off(!senasHere || fixed || envidoShown.some((x) => x.seat === bottom))}
-                      >{t("touch.holdForSenas")}</span
-                    >
-                  {/if}
                   {@render seatMazo(bottom, col)}
                 </div>
               </div>
@@ -1095,7 +1126,7 @@
 
       <!-- the viewer's dock: the hand, what is going on, then the moves in their fixed slots -->
       <div
-        class="dock hit mt-auto flex flex-col items-center gap-0.5 px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+        class="dock hit relative mt-auto flex flex-col items-center gap-0.5 px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
         bind:clientHeight={hudBottom}
       >
         <!-- a spectator has no hand and no moves: they take no room at all -->
@@ -1115,6 +1146,24 @@
           />
           {@render mateArrow()}
         </div>
+        <!-- the señas, at the hand's left (whoever plays the whole team has none to make) -->
+        <button
+          type="button"
+          class="absolute top-6 left-3 z-30 flex w-14 flex-col items-center gap-0.5 rounded-2xl bg-white/15 p-1 text-white shadow ring-1 ring-white/30 active:bg-white/30"
+          aria-haspopup="dialog"
+          aria-expanded={sheet === "senas"}
+          data-testid="sena-button"
+          onclick={() => (sheet = sheet === "senas" ? null : "senas")}
+          {...off(!senasTray)}
+        >
+          <img
+            src={avatarSrc(view.seats[view.me ?? viewer].character, "sena_02", SPOTS.sena_02[0])}
+            alt=""
+            class="size-10 rounded-full bg-slate-700 object-cover"
+            draggable="false"
+          />
+          <span class="text-[0.65rem] font-bold">{t("touch.senas")}</span>
+        </button>
         <div class="pointer-events-none relative z-30 flex min-h-5 max-w-full items-center">
           {@render promptLine("py-0.5 text-[0.7rem] leading-snug font-semibold")}
         </div>
@@ -1145,7 +1194,7 @@
 
       <!-- the panels, one at a time, over the table -->
       <button
-        class="hit absolute inset-0 z-40 bg-black/40"
+        class="hit absolute inset-0 z-40 {sheet === 'senas' ? '' : 'bg-black/40'}"
         aria-label={t("help.close")}
         onclick={() => (sheet = null)}
         {...off(!sheet)}
@@ -1157,7 +1206,27 @@
         data-open={sheet === "moves"}
         {...off(sheet !== "moves")}
       >
-        <MoveLog {view} text={(e) => describe(e, false)} />
+        <MoveLog {view} senas={waiting.seen} text={(e) => describe(e, false)} />
+      </div>
+      <!-- the señas: over the hand and the moves, so the viewer's own face stays in view -->
+      <div
+        class="sheet sheet-up hit absolute inset-x-0 bottom-0 z-50 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+        role="dialog"
+        aria-label={t("touch.senas")}
+        data-testid="sena-sheet"
+        data-open={sheet === "senas"}
+        {...off(sheet !== "senas")}
+      >
+        <SenaTray
+          character={view.seats[view.me ?? viewer].character}
+          can={canSena}
+          note={t(
+            timedSenas ? "touch.senasTimed" : myMove ? "touch.senasStrict" : "touch.senasWait",
+          )}
+          onMaking={senaMaking}
+          onMade={senaMade}
+          onClose={() => (sheet = null)}
+        />
       </div>
     </div>
 
@@ -1323,7 +1392,7 @@
           class="absolute top-full right-0 z-50 h-[min(60dvh,36rem)] w-[min(18rem,40dvw)] pt-2"
           {...off(!logOpen)}
         >
-          <MoveLog {view} text={(e) => describe(e, false)} />
+          <MoveLog {view} senas={waiting.seen} text={(e) => describe(e, false)} />
         </div>
       </div>
       <!-- between its parts it lets the pointer through, to whoever is on the floor -->

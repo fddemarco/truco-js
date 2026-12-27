@@ -299,6 +299,7 @@ export const es = {
   "game.number": "Número {n}",
   "game.handOf": "Cartas de {name}",
   "game.lookingAt": "{name} mira a {target}",
+  "game.senaWaiting": "{name} tiene una seña para vos: tocá su cara",
   "game.myHand": "Tus cartas",
   "game.menu": "Menú",
   "game.debugReport": "Informe de depuración",
@@ -311,12 +312,13 @@ export const es = {
   "controls.touch.cantos":
     "Cantos: los botones están siempre en el mismo lugar, abajo a la derecha (abajo de todo en el teléfono). Arriba, el envido; abajo, No quiero, Quiero y Truco. El ícono es irse al mazo. En gris, lo que ahora no se puede cantar.",
   "controls.touch.senas":
-    "Señas: en el teléfono, mantené apretada tu cara, deslizá hasta una seña y soltá. En la computadora, mantené apretada una cara de la barra de la izquierda. Dura mientras la sostengas.",
+    "Señas: en el teléfono, tocá el botón Señas o tu cara, y elegí una; si la mantenés apretada, dura más. En la computadora, mantené apretada una cara de la barra de la izquierda. Un ojo sobre un jugador avisa que tiene una seña para vos: tocá su cara y la hace.",
   "controls.touch.look":
     "Mirar: tocá a un rival, o deslizá hacia los costados sobre la mesa, para mirarlo a la cara.",
   "touch.senas": "Señas",
-  "touch.senasHint": "Mantené apretado y deslizá hasta una seña; sostenela y soltá para hacerla.",
-  "touch.holdForSenas": "Mantené para señas",
+  "touch.senasTimed": "Tocá una para hacerla. Si la mantenés, dura más.",
+  "touch.senasStrict": "Tocá una para hacerla.",
+  "touch.senasWait": "Con este reglamento, las señas se hacen en tu turno.",
   "touch.rotate": "Girá el teléfono: la mesa se juega en vertical.",
   "help.title": "Cómo jugar y teclas",
   "help.howto": "Cómo jugar",

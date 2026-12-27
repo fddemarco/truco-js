@@ -225,6 +225,9 @@ class Contest:
     """One mano redonda or one duelo de pica-pica."""
 
     _signals: dict[int, int] | None = None  # games pickled before the count read none
+    # Seats played by people: a partner's seña never escapes them (their table shows it once they
+    # look at who made it), and in interactive mode they see each other's with their own eyes.
+    people: frozenset[int] = frozenset()
     party: "ManoParty | None" = None  # Modo Fiesta; games pickled before it have none
     flor: FlorState | None = None  # None: the table plays without flor (1.6)
 
@@ -274,9 +277,9 @@ class Contest:
         self.interference_by: int | None = None
         self.sena_events: list[SenaEvent] = []
         self._undo: _Undo | None = None
-        # Strict mode señas.
+        # Señas noticed by chance: every one in strict mode, and a bot's side of the interactive.
         self._seen: dict[int, list[SenaSeen]] = {}
-        self._signals = {}  # strict: señas each seat made since the last move
+        self._signals = {}  # señas made as moves by each seat since the last one of the game
         if self.config.scoring.flor:
             self.flor = FlorState()
         if party is not None:
@@ -336,7 +339,8 @@ class Contest:
         return self._answerable()
 
     def senas_seen(self, seat: int) -> list[SenaSeen]:
-        """Strict mode: the señas `seat` noticed."""
+        """The señas `seat` noticed by chance. In interactive mode, the ones a bot made or saw:
+        between people they are timed and seen live (`sena_events`)."""
         return list(self._seen.get(seat, []))
 
     def legal_actions(self, seat: int | None = None) -> list[Action]:
@@ -558,6 +562,30 @@ class Contest:
         ):
             raise IllegalAction("a seña can only be aimed at a teammate at the table")
         self.sena_events.append(event)
+        # People watch it happen; a bot has no eyes, so it notices by chance, as in strict mode.
+        self._notice(event.seat, event.sena, [s for s in self.seats if s not in self.people])
+
+    def bot_senas(self, seat: int) -> list[Sena]:
+        """Interactive mode: the señas a bot may make now, on its turn of a mano redonda and as
+        many as in strict mode (`senas_per_turn`)."""
+        if (
+            not self.config.interactive
+            or not self.config.partners
+            or self.pica_pica
+            or seat != self.to_act
+            or seat not in self.active
+            or self.phase not in (Phase.PLAYING, Phase.ANSWERING)
+            or (self._signals or {}).get(seat, 0) >= self.config.senas_per_turn
+        ):
+            return []
+        return list(Sena)
+
+    def bot_sena(self, seat: int, sena: Sena) -> None:
+        """Interactive mode: a bot's seña, noticed by chance as a strict one. It isn't timed: a
+        person who noticed it sees it when they look at the bot."""
+        if sena not in self.bot_senas(seat):
+            raise IllegalAction(f"seat {seat} can't make a seña now")
+        self._signal(seat, sena)
 
     def interference(self, team: int) -> None:
         """A player outside this duelo interfered (15.6)."""
@@ -673,19 +701,26 @@ class Contest:
     # --- strict mode ------------------------------------------------------------------
 
     def _signal(self, seat: int, sena: Sena) -> None:
-        """Each teammate across the table notices the seña with probability p, each rival across
-        it with probability q, and whoever notices it misreads it as one of the other señas with
-        probability e (a transmission error; no draw when e is 0). In a duelo the rival is the
-        only observer."""
+        """A seña made as a move: counted for the turn, and noticed by chance."""
         self._signals = {**(self._signals or {}), seat: (self._signals or {}).get(seat, 0) + 1}
+        self._notice(seat, sena, self.seats)
+
+    def _notice(self, seat: int, sena: Sena, observers: Iterable[int]) -> None:
+        """Each teammate across the table notices the seña with probability p (a person always
+        does), each rival across it with probability q, and whoever notices it misreads it as one
+        of the other señas with probability e (a transmission error; no draw when e is 0). In a
+        duelo the rival is the only observer."""
         ronda, n = len(self.results), self.config.players
-        for observer in self.seats:
+        for observer in observers:
             if observer == seat:
                 continue
             if not self.pica_pica and side(observer, n) == side(seat, n):
                 continue  # only faces across the table can be seen (14.4)
             same_team = team_of(observer) == team_of(seat)
-            chance = self.config.sena_notice_p if same_team else self.config.sena_leak_q
+            if same_team:
+                chance = 1.0 if observer in self.people else self.config.sena_notice_p
+            else:
+                chance = self.config.sena_leak_q
             if self.party is not None:
                 chance = self.party.sena_chance(seat, observer, chance)
             if self.rng.random() < chance:
@@ -1131,6 +1166,7 @@ class PicaPicaHand:
     Two against two plays two: 1 vs 1 and 2 vs 2.
     """
 
+    people: frozenset[int] = frozenset()  # as in `Contest`, for each duelo
     party: "ManoParty | None" = None  # Modo Fiesta: shared by the duelos
 
     def __init__(
@@ -1257,6 +1293,11 @@ class PicaPicaHand:
             self.duels.pop()
             self._start_next()
 
+    def seat_people(self, people: frozenset[int]) -> None:
+        """Which seats are played by people, for the duelo on the table and the ones to come."""
+        self.people = people
+        self.current.people = people
+
     def _start_next(self) -> None:
         pair = self.pairs[len(self.duels)]
         duel = Contest(
@@ -1268,6 +1309,7 @@ class PicaPicaHand:
             rng=self.rng,
             party=self.party,
         )
+        duel.people = self.people
         self.duels.append(duel)
         conceded = [s for s in pair if s in self.conceded]
         if len(conceded) == 2:

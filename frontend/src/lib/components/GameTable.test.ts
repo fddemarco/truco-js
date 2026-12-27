@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GameAction, GameView } from "$lib/api/client";
 import type { Beat } from "$lib/animation";
 import { avatarSrc, CHARACTERS, characterFor } from "$lib/avatar/avatar";
-import { SENA_PRESS_MS } from "$lib/controls";
+import { SENA_PRESS_MS, SENA_TAP_MS } from "$lib/controls";
 import { updateProfile } from "$lib/profile.svelte";
 import { appScreen } from "$lib/screen.svelte";
 import GameTable from "./GameTable.svelte";
@@ -1145,28 +1145,63 @@ describe("GameTable on a phone", () => {
     expect(table.dataset.focus).not.toBe(before);
   });
 
-  it("makes a seña from the wheel on the viewer's own face, as long as it is held", async () => {
+  it("makes a seña from the tray, short with a tap and longer held", async () => {
     vi.useFakeTimers();
     const { onSena } = setup(makeView({ mode: "interactive" }), mobile);
-    const trigger = screen.getByTestId("sena-trigger");
-    // The wheel opens on the face (kept inside the screen); up and right is the nose.
-    await fireEvent.pointerDown(trigger, { pointerId: 1, clientX: 140, clientY: 140 });
-    expect(screen.getByTestId("sena-wheel")).toBeTruthy();
-    await fireEvent.pointerMove(trigger, { pointerId: 1, clientX: 200, clientY: 80 });
-    vi.advanceTimersByTime(SENA_PRESS_MS + 800);
-    await fireEvent.pointerUp(trigger, { pointerId: 1, clientX: 200, clientY: 80 });
-    expect(onSena).toHaveBeenCalledWith("sena_12", "nariz", 800);
-    expect(screen.queryByTestId("sena-wheel")).toBeNull();
-    // Passing over a slice without resting there: nothing is sent.
-    await fireEvent.pointerDown(trigger, { pointerId: 1, clientX: 140, clientY: 140 });
-    await fireEvent.pointerMove(trigger, { pointerId: 1, clientX: 200, clientY: 80 });
-    vi.advanceTimersByTime(SENA_PRESS_MS - 50);
-    await fireEvent.pointerUp(trigger, { pointerId: 1, clientX: 200, clientY: 80 });
-    expect(onSena).toHaveBeenCalledTimes(1);
-    // Let go in the middle: nothing is sent.
-    await fireEvent.pointerDown(trigger, { pointerId: 1, clientX: 140, clientY: 140 });
-    await fireEvent.pointerUp(trigger, { pointerId: 1, clientX: 142, clientY: 141 });
-    expect(onSena).toHaveBeenCalledTimes(1);
+    const sheet = screen.getByTestId("sena-sheet");
+    expect(sheet.dataset.open).toBe("false");
+    await fireEvent.click(screen.getByTestId("sena-button"));
+    expect(sheet.dataset.open).toBe("true");
+    const nose = screen
+      .getByTestId("sena-tray")
+      .querySelector('[data-testid="sena-slot-sena_12"]')!;
+    await fireEvent.pointerDown(nose, { pointerId: 1 });
+    await fireEvent.pointerUp(nose, { pointerId: 1 });
+    expect(onSena).toHaveBeenLastCalledWith("sena_12", "nariz", SENA_TAP_MS);
+    expect(sheet.dataset.open).toBe("false"); // made: the table is back in view
+    // The viewer's own face opens it too.
+    await fireEvent.click(screen.getByTestId("sena-trigger"));
+    expect(sheet.dataset.open).toBe("true");
+    await fireEvent.pointerDown(nose, { pointerId: 1 });
+    vi.advanceTimersByTime(SENA_PRESS_MS + 1500);
+    await fireEvent.pointerUp(nose, { pointerId: 1 });
+    expect(onSena).toHaveBeenLastCalledWith("sena_12", "nariz", 1500);
+    // Sliding off before letting go makes none, and leaves the tray open.
+    await fireEvent.click(screen.getByTestId("sena-button"));
+    await fireEvent.pointerDown(nose, { pointerId: 1 });
+    await fireEvent.pointerUp(nose, { pointerId: 1, clientX: 300, clientY: 300 });
+    expect(onSena).toHaveBeenCalledTimes(2);
+    expect(sheet.dataset.open).toBe("true");
+  });
+
+  it("offers in the tray only the turn's señas in strict mode, and says when there are none", async () => {
+    const legal = action("sena", { sena: "sena_05" });
+    const { onAct } = setup(makeView({ actions: [legal] }), mobile);
+    const tray = within(screen.getByTestId("sena-tray"));
+    expect(tray.getByTestId<HTMLButtonElement>("sena-slot-sena_01").disabled).toBe(true);
+    const tres = tray.getByTestId<HTMLButtonElement>("sena-slot-sena_05");
+    await fireEvent.pointerDown(tres, { pointerId: 1 });
+    await fireEvent.pointerUp(tres, { pointerId: 1 });
+    expect(onAct).toHaveBeenCalledWith(legal);
+    cleanup();
+    setup(makeView({ actions: [], to_act: 1 }), mobile);
+    expect(screen.getByTestId("sena-note").textContent).toContain("en tu turno");
+  });
+});
+
+describe("a bot's seña", () => {
+  it("waits for the viewer to look at it, and only then is listed as seen", async () => {
+    const view = makeView({ senas_seen: [{ seat: 4, sena: "sena_05", ronda: 0 }] });
+    setup(view);
+    const face = () => screen.getByTestId("badge-4").querySelector("img")!.getAttribute("src");
+    const rest = face();
+    const eye = screen.getByTestId("sena-waiting-4");
+    expect(eye.dataset.off).toBeUndefined();
+    expect(screen.queryByText("Señas que notaste")).toBeNull();
+    await fireEvent.click(screen.getByTestId("badge-4").querySelector("button")!);
+    expect(face()).not.toBe(rest);
+    expect(eye.dataset.off).toBe("true");
+    expect(screen.getByText("Señas que notaste")).toBeTruthy();
   });
 });
 

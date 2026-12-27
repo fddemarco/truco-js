@@ -384,6 +384,47 @@ def test_a_parejas_partido_played_by_team_bots_and_senas_stay_private(client):
     assert v["result"] and signalled
 
 
+def test_interactive_bots_sign_their_partner_without_a_step(client):
+    # Seat 0 is human; 2 is their partner (2-2 layout: 2 and 3 across).
+    seats = [HUMAN, CLIENT_BOT, CLIENT_BOT, CLIENT_BOT]
+    body = create_format(client, "parejas", seats, mode="interactive").json()
+    game, token = body["id"], join(client, body["id"], 0)
+    bots = {int(k): t for k, t in body["bot_tokens"].items()}
+    url = f"/api/games/{game}/bot"
+    for _ in range(400):
+        v = view(client, game, token)
+        if v["can_deal"]:
+            next_mano(client, game, token, v["step"])
+            continue
+        seat = v["to_act"]
+        if seat == 0:
+            client.post(
+                f"/api/games/{game}/act", headers=h(token), json={"action": pick(v["actions"])}
+            )
+            continue
+        state = client.get(url, headers=h(bots[seat])).json()
+        if seat == 2 and 50 in state["legal"]:
+            break
+        legal = [c for c in state["legal"] if c < 50]
+        client.post(url, headers=h(bots[seat]), json={"action": legal[0]})
+    else:
+        pytest.fail("the partner never had a turn")
+    before = view(client, game, token)
+    state = client.post(url, headers=h(bots[2]), json={"action": 50}).json()
+    assert state["to_act"] == 2 and state["moves"][-1] == [2, 50]
+    after = view(client, game, token)
+    assert after["senas_seen"][-1]["seat"] == 2 and after["senas_seen"][-1]["sena"] == "sena_01"
+    assert after["senas"] == [] and after["step"] == before["step"]
+    assert view(client, game)["senas_seen"] == []  # a spectator sees none
+    assert client.get(url, headers=h(bots[3])).json()["seen"] == []  # beside it (14.4)
+    # And the other way round: the bots may notice the person's, only by chance.
+    sena = {"sena": "sena_05", "spot": "labio_inferior", "duration_ms": 500}
+    assert client.post(f"/api/games/{game}/sena", headers=h(token), json=sena).status_code == 200
+    seen = client.get(url, headers=h(bots[2])).json()["seen"]
+    assert [x[:2] for x in seen] in ([], [[0, 4]])
+    assert client.get(url, headers=h(bots[1])).json()["seen"] == []  # beside the person
+
+
 def test_a_move_brings_the_state_of_the_hosts_bot_that_plays_next(client):
     # Seat 0 is human; 1, 2 and 3 are client-side bots.
     res = create_format(client, "parejas", [HUMAN, CLIENT_BOT, CLIENT_BOT, CLIENT_BOT])

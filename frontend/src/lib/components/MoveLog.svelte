@@ -1,6 +1,6 @@
 <script lang="ts">
   import { SENA_NAMES } from "$lib/avatar/avatar";
-  import type { GameEvent, GameView } from "$lib/api/client";
+  import type { GameEvent, GameView, SenaSeenView } from "$lib/api/client";
   import { LEAVE, LOUD } from "$lib/animation";
   import { ACTION_LABELS } from "$lib/game";
   import { t } from "$lib/i18n.svelte";
@@ -10,9 +10,11 @@
     view: GameView;
     /** The event's text, without who did it (the avatar says that). */
     text: (e: GameEvent) => string;
+    /** The señas the viewer has seen this mano. */
+    senas?: SenaSeenView[];
   }
 
-  let { view, text }: Props = $props();
+  let { view, text, senas = [] }: Props = $props();
 
   const RING = ["ring-indigo-400", "ring-rose-400"];
   const TEAM_TEXT = ["text-indigo-300", "text-rose-300"];
@@ -175,10 +177,10 @@
       {/if}
     {/each}
   </ol>
-  {#if view.senas_seen.length}
+  {#if senas.length}
     <h2 class="font-semibold text-amber-200">{t("game.senasSeen")}</h2>
     <ul>
-      {#each view.senas_seen as s, i (i)}
+      {#each senas as s, i (i)}
         <li>{view.seats[s.seat].name}: {SENA_NAMES[s.sena]}</li>
       {/each}
     </ul>

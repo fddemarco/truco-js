@@ -1,19 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GameAction } from "$lib/api/client";
-import { SENAS } from "$lib/avatar/avatar";
 import {
   droppedOnFelt,
   inSwipeZone,
   keptSlots,
   panelSlots,
   SENA_PRESS_MS,
-  SENA_WHEEL,
-  senaAt,
   senaDuration,
   SenaPress,
-  slicePosition,
   swipeDirection,
-  wheelSlice,
 } from "./controls";
 
 describe("touch gestures", () => {
@@ -33,30 +28,7 @@ describe("touch gestures", () => {
   });
 });
 
-describe("the seña wheel", () => {
-  it("holds every seña once", () => {
-    expect([...SENA_WHEEL].sort()).toEqual([...SENAS].sort());
-  });
-
-  it("picks the slice under the pointer, clockwise from the top, none in the centre", () => {
-    expect(wheelSlice(0, -80, 8)).toBe(0);
-    expect(wheelSlice(80, 0, 8)).toBe(2);
-    expect(wheelSlice(0, 80, 8)).toBe(4);
-    expect(wheelSlice(-80, 0, 8)).toBe(6);
-    expect(wheelSlice(60, -60, 8)).toBe(1);
-    expect(wheelSlice(5, 5, 8)).toBeNull();
-    // Brows on top, the signaller's right eye on the viewer's left (C.1).
-    expect(senaAt(0, -90)).toEqual({ sena: "sena_01", spot: "cejas" });
-    expect(senaAt(-60, -60)?.spot).toBe("ojo_derecho");
-  });
-
-  it("lays slices out where the pointer finds them", () => {
-    for (let i = 0; i < 8; i++) {
-      const p = slicePosition(i, 8, 90);
-      expect(wheelSlice(p.x, p.y, 8)).toBe(i);
-    }
-  });
-
+describe("a seña held", () => {
   it("keeps a seña's length within what the server takes", () => {
     expect(senaDuration(20)).toBe(150);
     expect(senaDuration(900)).toBe(900);

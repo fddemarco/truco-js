@@ -1,4 +1,5 @@
 import random
+from dataclasses import replace
 
 import pytest
 
@@ -405,6 +406,58 @@ def test_seña_rules():
     strict.deal()
     with pytest.raises(MatchError):
         strict.sena(sena(0))
+
+
+def bots_table(p: float, q: float, people: set[int]) -> Contest:
+    """Interactive, 3 v 3: seat 0 acts, and 3, 4 and 5 are across from it."""
+    config = GameConfig(mode=RuleMode.INTERACTIVE, sena_notice_p=p, sena_leak_q=q)
+    h = Contest(order_from(0), HANDS, pica_pica=False, config=config, rng=random.Random(0))
+    h.people = frozenset(people)
+    return h
+
+
+def test_interactive_bots_notice_a_timed_sena_by_chance_and_people_with_their_eyes():
+    # 14.4, interactive: a person watches the seña happen; a bot can't, so it rolls for it.
+    h = bots_table(1, 0, people={0, 3})
+    h.record_sena(sena(0))
+    assert [s.sena for s in h.senas_seen(4)] == [Sena.TRES]  # the bot partner across
+    assert h.senas_seen(5) == h.senas_seen(1) == h.senas_seen(2) == []
+    h = bots_table(1, 1, people={0, 3})
+    h.record_sena(sena(0))
+    assert len(h.senas_seen(5)) == 1  # a rival bot caught it
+    assert h.senas_seen(3) == []  # a person has to be looking
+
+
+def test_an_interactive_bots_sena_is_free_limited_and_only_on_its_turn():
+    h = bots_table(0, 0, people={4})
+    assert not any(a.kind == K.SENA for a in h.legal_actions())  # no move of the game
+    assert h.bot_senas(4) == []  # not its turn
+    for _ in range(h.config.senas_per_turn):
+        h.bot_sena(0, Sena.TRES)
+        assert h.to_act == 0
+    assert h.bot_senas(0) == []
+    with pytest.raises(IllegalAction):
+        h.bot_sena(0, Sena.TRES)
+    assert len(h.senas_seen(4)) == 3  # a person never misses a partner's
+    assert h.sena_events == []  # not timed: it waits until they look
+    h.apply(Action.play(HANDS[0][0]), 0)
+    assert h.bot_senas(1)
+
+
+def test_no_bot_senas_in_a_duelo_nor_in_strict_mode():
+    m = pica_pica_match()
+    assert m.hand.current.bot_senas(m.hand.current.to_act) == []  # 15.6
+    strict = Contest(order_from(0), HANDS, pica_pica=False, rng=random.Random(0))
+    assert strict.bot_senas(0) == []  # there they are moves
+
+
+def test_people_in_a_duelo_see_senas_with_their_eyes():
+    m = pica_pica_match()
+    m.hand.config = replace(m.hand.config, sena_leak_q=1)
+    m.hand.current.config = m.hand.config
+    m.hand.seat_people(frozenset({5}))
+    m.sena(sena(2))
+    assert m.hand.current.senas_seen(5) == []
 
 
 @pytest.mark.parametrize("seed", range(20))

@@ -299,6 +299,7 @@ export const en: Record<SharedKey, string> = {
   "game.number": "Number {n}",
   "game.handOf": "{name}'s cards",
   "game.lookingAt": "{name} is looking at {target}",
+  "game.senaWaiting": "{name} has a seña for you: tap their face",
   "game.myHand": "Your cards",
   "game.menu": "Menu",
   "game.debugReport": "Debug report",
@@ -311,12 +312,13 @@ export const en: Record<SharedKey, string> = {
   "controls.touch.cantos":
     "Cantos: the buttons are always in the same place, bottom right (at the very bottom on a phone). On top, the envido; below, No quiero, Quiero and Truco. The icon is irse al mazo. Greyed out: what can't be sung now.",
   "controls.touch.senas":
-    "Señas: on a phone, press and hold your own face, slide onto a seña and let go. On a computer, press and hold a face in the bar on the left. It lasts as long as you hold it.",
+    "Señas: on a phone, tap the Señas button or your own face and pick one; hold it and it lasts longer. On a computer, press and hold a face in the bar on the left. An eye over a player says they have a seña for you: tap their face and they make it.",
   "controls.touch.look":
     "Look: tap a rival, or swipe sideways on the table, to look them in the face.",
   "touch.senas": "Señas",
-  "touch.senasHint": "Hold and slide onto a seña; hold it and let go to make it.",
-  "touch.holdForSenas": "Hold for señas",
+  "touch.senasTimed": "Tap one to make it. Hold it and it lasts longer.",
+  "touch.senasStrict": "Tap one to make it.",
+  "touch.senasWait": "With these rules, señas are made on your turn.",
   "touch.rotate": "Turn your phone upright: the table is played vertically.",
   "help.title": "How to play and keys",
   "help.howto": "How to play",

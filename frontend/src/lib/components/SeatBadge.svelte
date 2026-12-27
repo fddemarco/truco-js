@@ -2,6 +2,7 @@
   import type { SeatView } from "$lib/api/client";
   import type { BodySpot, Sena } from "$lib/avatar/avatar";
   import { t } from "$lib/i18n.svelte";
+  import { off } from "$lib/view";
   import Avatar from "./Avatar.svelte";
   import MarkerBadge from "./MarkerBadge.svelte";
 
@@ -20,6 +21,8 @@
     turn?: boolean;
     acting?: boolean;
     sena?: { sena: Sena; spot: BodySpot };
+    /** They have a seña for the viewer, who has to look at them to see it. */
+    waiting?: boolean;
     onclick?: () => void;
   }
 
@@ -34,6 +37,7 @@
     turn = false,
     acting = false,
     sena,
+    waiting = false,
     onclick,
   }: Props = $props();
 
@@ -125,6 +129,24 @@
     </div>
     {#if role}{@render icon(role)}{/if}
     <!-- A bot's marker on top of its face, top left (the mano / pie icon is elsewhere). -->
+    <!-- A seña waiting, top right: an eye, until the viewer looks. -->
+    <span
+      class="waiting pointer-events-none absolute -top-1 -right-1 z-10 flex size-[clamp(1.25rem,34%,1.9rem)] items-center justify-center rounded-full bg-amber-400 text-amber-950 shadow ring-2 ring-white/80"
+      role="img"
+      aria-label={t("game.senaWaiting", { name: label })}
+      data-testid="sena-waiting-{seat.seat}"
+      {...off(!waiting)}
+    >
+      <svg viewBox="0 0 24 24" class="size-[70%]" aria-hidden="true">
+        <path
+          d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+        />
+        <circle cx="12" cy="12" r="3.2" fill="currentColor" />
+      </svg>
+    </span>
     <MarkerBadge marker={seat.marker} class="-top-1 -left-1 size-[34%]" />
   </button>
   <div
@@ -141,6 +163,19 @@
   .seat[data-look="dim"] {
     transform: scale(0.88);
     opacity: 0.8;
+  }
+  .waiting {
+    animation: waiting 1.4s ease-in-out infinite;
+  }
+  @keyframes waiting {
+    50% {
+      transform: scale(1.18);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .waiting {
+      animation: none;
+    }
   }
   .turn {
     box-shadow:

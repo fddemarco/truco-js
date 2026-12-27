@@ -175,13 +175,13 @@ Señas (Anexo C) only exist with partners, in every format but `pica_pica`. In `
 
 How a seña is made depends on the mode:
 
-- **Strict mode: a move.** `POST /api/games/{id}/act` with `{"action": {"kind": "sena", "sena": "sena_01"}}`. It is free (it doesn't pass the turn), up to 3 per seat between two moves of the game, and only when it is your turn. The legal ones appear in `actions`. Each partner across the table notices it with some probability, and each rival across may catch it. What your seat noticed is in the view's `senas_seen` (`[{seat, sena, ronda}]`).
+- **Strict mode: a move.** `POST /api/games/{id}/act` with `{"action": {"kind": "sena", "sena": "sena_01"}}`. It is free (it doesn't pass the turn), up to 3 per seat between two moves of the game, and only when it is your turn. The legal ones appear in `actions`. A person across always notices a partner's, a bot does with some probability, and each rival across may catch it. What your seat noticed is in the view's `senas_seen` (`[{seat, sena, ronda}]`); the app shows each one when you turn to who made it.
 
   ```sh
   act '{"action": {"kind": "sena", "sena": "sena_01"}, "look": 2}'
   ```
 
-- **Interactive mode: timed.** `POST /api/games/{id}/sena` with the gesture, where on the face it is made, and how long it is held (100–5000 ms). `target` (optional) is the partner it is meant for. Every seat whose camera is on you sees it live in the view's `senas` while it lasts. The `look` you send is kept, and every view's `looks` lists, per seat, the player across each human is looking at (bots and humans who haven't sent one: `null`; empty outside interactive 2 v 2 and 3 v 3), so the table shows who can see whose señas. A seña made from outside the current duelo de pica-pica is interference (15.6) and earns a warning.
+- **Interactive mode: timed.** `POST /api/games/{id}/sena` with the gesture, where on the face it is made, and how long it is held (100–5000 ms). `target` (optional) is the partner it is meant for. Every seat whose camera is on you sees it live in the view's `senas` while it lasts. The `look` you send is kept, and every view's `looks` lists, per seat, the player across each human is looking at (bots and humans who haven't sent one: `null`; empty outside interactive 2 v 2 and 3 v 3), so the table shows who can see whose señas. Bots notice a timed seña by the strict mode's probabilities, and the ones they make reach you in `senas_seen`, as in strict mode. A seña made from outside the current duelo de pica-pica is interference (15.6) and earns a warning.
 
   ```sh
   curl -s -X POST $API/games/$GAME/sena -H "X-Seat-Token: $TOKEN" \

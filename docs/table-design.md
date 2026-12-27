@@ -328,12 +328,16 @@ the bottom right on a computer and along the bottom on a phone:
 - **On a computer: an ability bar** (`SenaBar`), 2 × 4 slots in key order (1–4 on top, 5–8
   below), your own face making each seña. In strict mode only the turn's legal señas are
   enabled; the others are dimmed in place.
-- **On a phone: a ping wheel** (`SenaWheel`) on your own face. Press and hold, slide onto a
-  seña, rest there 0.2 s and it starts. The centre cancels.
+- **On a phone: a tray of faces** (`SenaTray`), the same eight in the same order with what each
+  means, opened from the Señas button at the hand's left or from your own face. It covers the
+  hand and the moves, never the players. A tap makes a seña of 0.8 s (`SENA_TAP_MS`), holding
+  makes it longer, and it closes once one is made.
 - **The bar is part of the key hints.** Tab hides it with the keys. Keys 1–8 still make
   señas while it is hidden.
 - **Señas are seen face to face:** only the player across in focus (14.4). The table shows
   who is looking at whom (the gaze marker).
+- **A bot's seña waits for you to look** (`lib/senas/waiting.ts`): an amber eye over its face,
+  then 0.3 s of seña once you turn to it. The table never waits for it.
 
 ### Keys
 
@@ -448,7 +452,8 @@ From the controls redesign (PR #52):
 - **Señas ← ability bars and ping wheels.** Señas are quick team signals, which is what
   ping and communication wheels are for: hold, pick, release
   ([Apex's radial menu](https://uxdesign.cc/the-power-of-the-radial-menu-a-love-letter-to-apex-legends-from-a-ux-designer-and-perpetual-noob-1bec9b05e805),
-  [Overwatch's wheel](https://overwatch.fandom.com/wiki/Communication_wheel)). On a keyboard
+  [Overwatch's wheel](https://overwatch.fandom.com/wiki/Communication_wheel)). On a phone the
+  wheel gave way to a tray: under a finger it hid its own names, and nobody found it. On a keyboard
   they are a MOBA or MMO hotbar. League's quick cast with indicator (hold to aim, release to
   cast) is the hold-and-release model the bar and keys use
   ([casting modes](https://wiki.leagueoflegends.com/en-us/Quick_cast)).
