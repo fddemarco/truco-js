@@ -7,6 +7,7 @@ import type { Character } from "$lib/avatar/avatar";
 import { flags } from "$lib/flags";
 import { log } from "$lib/log";
 import { spend } from "$lib/shop/purse.svelte";
+import { COMIC_IDS, DRAWN, type ComicId } from "./comics/comics";
 import {
   due,
   newLeague,
@@ -51,6 +52,8 @@ export interface Story {
   waits: Partial<Record<TierId, Wait>>;
   /** Whether Roca was beaten. */
   final: boolean;
+  /** The comics already seen, or skipped. */
+  read: ComicId[];
 }
 
 export interface Wait {
@@ -69,6 +72,7 @@ const fresh = (): Story => ({
   table: null,
   waits: {},
   final: false,
+  read: [],
 });
 
 const isTier = (value: unknown): value is TierId => TIER_IDS.some((id) => id === value);
@@ -102,6 +106,7 @@ export function parseStory(raw: string | null): Story {
     beaten: tiers(data.beaten),
     table: parseTable(data.table),
     final: data.final === true,
+    read: COMIC_IDS.filter((id) => Array.isArray(data.read) && data.read.includes(id)),
   };
   const leagues = Object(data.leagues) as Record<string, unknown>;
   const series = Object(data.series) as Record<string, unknown>;
@@ -188,6 +193,26 @@ export function chooseHero(hero: Hero): void {
 
 /** Whether Roca waits at the club: the world champion lost their series. */
 export const finalIsOpen = (): boolean => kept.beaten.includes(TIER_IDS[TIER_IDS.length - 1]);
+
+/* ---------- Comics ---------- */
+
+const OPENS: Partial<Record<TierId, ComicId>> = { barrial: "opening" };
+
+/** A league's comic, if it has one with this player in it. */
+export function comicOf(tier: TierId): ComicId | null {
+  const comic = OPENS[tier];
+  return comic && DRAWN[comic].includes(kept.hero ?? "novato") ? comic : null;
+}
+
+/** The comic to show now: a league's, to whoever hasn't started it. */
+export function comicDue(tier: TierId): ComicId | null {
+  const comic = comicOf(tier);
+  if (!comic || !kept.hero || !isOpen(tier) || kept.leagues[tier]) return null;
+  return kept.read.includes(comic) || kept.won.includes(tier) ? null : comic;
+}
+
+export const readComic = (comic: ComicId): void =>
+  change({ read: COMIC_IDS.filter((id) => id === comic || kept.read.includes(id)) });
 
 /* ---------- Trips and rests ---------- */
 

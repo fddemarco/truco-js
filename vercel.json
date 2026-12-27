@@ -65,7 +65,7 @@
       ]
     },
     {
-      "source": "/(avatars|cards)/(.*)",
+      "source": "/(avatars|cards|comics)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

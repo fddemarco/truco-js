@@ -8,10 +8,10 @@ import { join, sep } from "node:path";
 import { defineConfig, searchForWorkspaceRoot } from "vite";
 
 // The art's version, appended to its URLs (src/lib/art.ts): a hash of every file in
-// static/avatars and static/cards, so new art gets new URLs past the year-long cache.
+// static/avatars, static/cards and static/comics, so new art gets new URLs past the year-long cache.
 function artVersion(): string {
   const hash = createHash("sha256");
-  for (const dir of ["static/avatars", "static/cards"]) {
+  for (const dir of ["static/avatars", "static/cards", "static/comics"]) {
     const files = readdirSync(dir, { recursive: true, withFileTypes: true })
       .filter((f) => f.isFile())
       .map((f) => join(f.parentPath, f.name))

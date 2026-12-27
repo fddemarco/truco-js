@@ -40,6 +40,7 @@ The server's Python packages aren't given to anyone, so they aren't in the app's
 - **Anything else:** a line in the file above that fits, in the same pull request.
 - **Something made with AI:** say with what. Its maker's terms have to let a paid app use it, and nobody may be told that a person made it.
   The six first songs are Gemini's, says the owner. [Google's terms](https://policies.google.com/terms) (30 July 2026) claim no ownership and put no limit on selling an app with them. They don't promise that a song is unlike any other, nor that the law gives anyone a copyright over it, so others might copy it.
+  The story's pictures (`static/comics/`) were made with Google Flow, under the same terms, and retouched here by script.
 - **Don't change a package under the MPL** (Pyodide, the purchases plugin) without publishing the changed files. The Spanish word list is under it too: `tools/words/` is its source, and has to stay public while the app has the word game.
 
 ## Open

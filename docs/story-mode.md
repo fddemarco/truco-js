@@ -28,6 +28,11 @@ Everything gets longer as the player goes up. A best of ten is the first to six:
 In the Nacional each rival plays another [version of truco](truco-variants.md), from the simplest to learn to the hardest: Mendocino, Tucumano, Cordobés, Bonaerense (to 40), and the reglamento against the champion.
 Tie-breaks and series always go by the reglamento.
 
+## The comics
+
+Chapter 1, before the first league, is the only one so far. It is shown once, to whoever chose Novato, and a button under the map shows it again.
+Why it moves one picture at a time: [the UI decision](ui-decisions/2026-12-27-the-comics-move-one-picture-at-a-time.md).
+
 ## Who is who
 
 The player is Novato or Novata, and the other one is their first rival. What they wear changes with each league won: the hat and the scarf at the start, which are their look everywhere, then a cap, then no scarf, then sunglasses, and black after the Mundial.
@@ -90,7 +95,8 @@ The other matches of each round are played by the rivals' own bots in the browse
 ## What is missing
 
 - The achievement for beating champions.
-- The story itself, told with comics: what happens before each league, and who Roca was. It is written in [the script](story-script.md), and still has to be drawn. For now Roca says it in three sentences at the last partido.
+- Most of the story, told with comics: what happens before each league, and who Roca was. It is written in [the script](story-script.md), and [how to ask for its pictures](story-prompts.md) too. For now Roca says it in three sentences at the last partido.
+- Chapter 1 for Novata: its pictures have Novato as the player.
 - The pin of the avatar `roca_campeon`: it has two crossed matches, and in the script it is Ignitro's logo.
 - With partners: 2 v 2 and 3 v 3.
 

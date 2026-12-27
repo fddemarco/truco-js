@@ -4,6 +4,73 @@ import { gameMessages, type Keys } from "$lib/messages/game";
 const messages = gameMessages({
   es: {
     "hub.truco": "Con un cuatro en la mano y cara de tener el ancho.",
+    "truco.comic.title": "Historieta",
+    "truco.comic.skip": "Saltar",
+    "truco.comic.next": "Seguir",
+    "truco.comic.back": "Atrás",
+    "truco.comic.end": "A jugar",
+    "truco.comic.again": "Ver la historieta",
+    "truco.comic.opening.arrives": "Recién llegás al barrio.",
+    "truco.comic.opening.light": "Una sola luz en toda la cuadra.",
+    "truco.comic.opening.warned": "Con él nadie juega.",
+    "truco.comic.opening.accepts": "¡QUIERO!",
+    "truco.comic.opening.loses": "22 a 0",
+    "truco.comic.opening.loses_more": "29 a 0",
+    "truco.comic.opening.always": "Como todos.",
+    "truco.comic.opening.truco": "¡TRUCO!",
+    "truco.comic.opening.no": "No quiero.",
+    "truco.comic.opening.laughs": "¡Ja, ja, ja!",
+    "truco.comic.opening.again": "Otra. Ahora te miro.",
+    "truco.comic.opening.points": "Quiero. Te mordés el labio.",
+    "truco.comic.opening.umbrella": "¿Y a mí no me enseña?",
+    "truco.comic.opening.arrives.alt":
+      "De noche y con lluvia, un colectivo te deja en una esquina con una valija y una caja.",
+    "truco.comic.opening.bus.alt":
+      "El colectivo se va. Mirás un edificio viejo, con una llave en la mano.",
+    "truco.comic.opening.room.alt": "Abrís la puerta de una pieza a oscuras.",
+    "truco.comic.opening.shuffles.alt":
+      "Sentado en la valija, bajo una lamparita, mezclás un mazo en el aire.",
+    "truco.comic.opening.light.alt":
+      "Desde la ventana, la única luz de la calle es la del club. Corrés hacia ella.",
+    "truco.comic.opening.entrance.alt":
+      "La puerta verde del club. Detrás del vidrio empañado, sombras que juegan a las cartas.",
+    "truco.comic.opening.window.alt": "Pegás la cara al vidrio y sonreís.",
+    "truco.comic.opening.club.alt":
+      "El club está lleno. Al fondo, Roca, solo, con su mate y una silla vacía.",
+    "truco.comic.opening.warned.alt": "Vas para esa mesa. Una chica te tira de la manga.",
+    "truco.comic.opening.deals.alt": "Roca reparte mientras se ceba un mate, sin mirarte.",
+    "truco.comic.opening.accepts.alt":
+      "Aceptás todo, encantado. Roca ya tiene 11 tantos en fósforos.",
+    "truco.comic.opening.loses.alt":
+      "Dos manos más. Los fósforos de Roca llenan la mesa y vos no tenés ninguno.",
+    "truco.comic.opening.sighs.alt": "Roca tira un doce sin mirarlo y empieza a levantarse.",
+    "truco.comic.opening.cards.alt":
+      "Tus cartas: el cinco de oros, el cuatro de espadas y el cuatro de copas.",
+    "truco.comic.opening.lip.alt": "Te mordés el labio.",
+    "truco.comic.opening.truco.alt":
+      "De pie, golpeás la mesa. Todo el club se da vuelta y un mate vuela por el aire.",
+    "truco.comic.opening.folds.alt": "Roca deja sus cartas boca abajo y te pasa un fósforo.",
+    "truco.comic.opening.four.alt": "Das vuelta tu carta: el cuatro de copas.",
+    "truco.comic.opening.trembles.alt": "A Roca le tiembla el bigote.",
+    "truco.comic.opening.laughs.alt":
+      "Roca se ríe a carcajadas y el club lo mira con la boca abierta.",
+    "truco.comic.opening.ring.alt":
+      "Todos traen sus sillas y hacen una ronda alrededor de la mesa.",
+    "truco.comic.opening.again.alt": "Roca reparte otra vez, y ahora te mira a los ojos.",
+    "truco.comic.opening.bluff.alt": "Te mordés el labio otra vez.",
+    "truco.comic.opening.points.alt":
+      "El ancho de espadas está en la mesa. Roca te señala la boca.",
+    "truco.comic.opening.hours.alt":
+      "Pasan las horas. El club se vacía, las lámparas se apagan y ustedes dos siguen jugando.",
+    "truco.comic.opening.coat.alt":
+      "Sillas sobre las mesas. Roca busca su saco al lado de una foto vieja con un reflejo en la cara. Abajo dice 29-3.",
+    "truco.comic.opening.photo.alt":
+      "Mirás la foto de cerca. Detrás, la chica se guarda tu cuatro de copas.",
+    "truco.comic.opening.leaves.alt": "Roca sostiene la puerta. Tres siluetas contra la lluvia.",
+    "truco.comic.opening.umbrella.alt":
+      "Te vas con Roca bajo un paraguas. La chica corre detrás, mojándose.",
+    "truco.comic.opening.street.alt":
+      "La esquina desde arriba. El paraguas se aleja y ella lo sigue.",
     "truco.story.title": "Historia",
     "truco.story.hint": "De la liga del barrio al Mundial, con Roca de maestro.",
     "truco.story.goOn": "Seguir la historia",
@@ -95,6 +162,74 @@ const messages = gameMessages({
   },
   en: {
     "hub.truco": "Holding a four and looking like it's the ace of swords.",
+    "truco.comic.title": "Comic",
+    "truco.comic.skip": "Skip",
+    "truco.comic.next": "Next",
+    "truco.comic.back": "Back",
+    "truco.comic.end": "Let's play",
+    "truco.comic.again": "See the comic",
+    "truco.comic.opening.arrives": "New in the neighbourhood.",
+    "truco.comic.opening.light": "One light in the whole street.",
+    "truco.comic.opening.warned": "Nobody plays with him.",
+    "truco.comic.opening.accepts": "¡QUIERO!",
+    "truco.comic.opening.loses": "22 to 0",
+    "truco.comic.opening.loses_more": "29 to 0",
+    "truco.comic.opening.always": "Like everyone.",
+    "truco.comic.opening.truco": "¡TRUCO!",
+    "truco.comic.opening.no": "No quiero.",
+    "truco.comic.opening.laughs": "Ha, ha, ha!",
+    "truco.comic.opening.again": "Again. I'm watching.",
+    "truco.comic.opening.points": "Quiero. You bite your lip.",
+    "truco.comic.opening.umbrella": "What about me?",
+    "truco.comic.opening.arrives.alt":
+      "A rainy night. A bus leaves you on a corner with a suitcase and a box.",
+    "truco.comic.opening.bus.alt":
+      "The bus drives away. You look up at an old building, with a key in your hand.",
+    "truco.comic.opening.room.alt": "You open the door of a dark room.",
+    "truco.comic.opening.shuffles.alt":
+      "Sitting on the suitcase under a bare bulb, you shuffle a deck in the air.",
+    "truco.comic.opening.light.alt":
+      "From the window, the club is the only light in the street. You run towards it.",
+    "truco.comic.opening.entrance.alt":
+      "The club's green door. Behind the misted glass, shadows play cards.",
+    "truco.comic.opening.window.alt": "You press your face to the glass and smile.",
+    "truco.comic.opening.club.alt":
+      "The club is full. At the back Roca sits alone, with his mate and an empty chair.",
+    "truco.comic.opening.warned.alt": "You head for that table. A girl pulls your sleeve.",
+    "truco.comic.opening.deals.alt": "Roca deals while he fills his mate, without looking at you.",
+    "truco.comic.opening.accepts.alt":
+      "You accept everything, delighted. Roca already has 11 points in matches.",
+    "truco.comic.opening.loses.alt":
+      "Two more manos. Roca's matches fill the table and you have none.",
+    "truco.comic.opening.sighs.alt":
+      "Roca throws a twelve without looking at it and starts to get up.",
+    "truco.comic.opening.cards.alt":
+      "Your cards: the five of oros, the four of espadas and the four of copas.",
+    "truco.comic.opening.lip.alt": "You bite your lip.",
+    "truco.comic.opening.truco.alt":
+      "On your feet, you slam the table. The whole club turns round and a mate flies through the air.",
+    "truco.comic.opening.folds.alt":
+      "Roca leaves his cards face down and slides a match over to you.",
+    "truco.comic.opening.four.alt": "You turn your card over: the four of copas.",
+    "truco.comic.opening.trembles.alt": "Roca's moustache trembles.",
+    "truco.comic.opening.laughs.alt":
+      "Roca roars with laughter, and the club stares at him open-mouthed.",
+    "truco.comic.opening.ring.alt": "Everyone brings a chair and makes a ring around the table.",
+    "truco.comic.opening.again.alt": "Roca deals again, and this time he looks you in the eye.",
+    "truco.comic.opening.bluff.alt": "You bite your lip again.",
+    "truco.comic.opening.points.alt":
+      "The ancho de espadas is on the table. Roca points at your mouth.",
+    "truco.comic.opening.hours.alt":
+      "Hours go by. The club empties, the lamps go out, and you two are still playing.",
+    "truco.comic.opening.coat.alt":
+      "Chairs on the tables. Roca gets his coat beside an old photo with a glare over its face. Under it, 29-3.",
+    "truco.comic.opening.photo.alt":
+      "You look closely at the photo. Behind you, the girl keeps your four of copas.",
+    "truco.comic.opening.leaves.alt": "Roca holds the door. Three shapes against the rain.",
+    "truco.comic.opening.umbrella.alt":
+      "You leave with Roca under one umbrella. The girl runs behind, getting wet.",
+    "truco.comic.opening.street.alt":
+      "The corner from above. The umbrella goes away, and she follows it.",
     "truco.story.title": "Story",
     "truco.story.hint":
       "From the neighbourhood league to the World Cup, with Roca as your teacher.",

@@ -3,12 +3,13 @@ paths:
   - "frontend/src/lib/story/**"
   - "frontend/src/routes/truco/story/**"
   - "tools/story/**"
+  - "frontend/static/comics/**"
 ---
 
 # Truco's story mode
 
 What it is and its rules: `docs/story-mode.md`.
-The script of its comics, drawing by drawing: `docs/story-script.md`.
+The script of its comics, drawing by drawing: `docs/story-script.md`. How to ask an image model for them: `docs/story-prompts.md`.
 Why the progress is on the device: `docs/adr/2026-12-27-story-progress-stays-on-the-device.md`.
 It is behind the `story` flag, and `/dev` starts it at any league.
 
@@ -29,4 +30,7 @@ It is behind the `story` flag, and `/dev` starts it at any league.
 - A table that belongs to something else goes back there with `TableShell`'s `back`; the shared kit knows nothing about the story.
 - The last partido is a `Kind` of its own (`final`), against `ROCA` (`tiers.ts`), who isn't a rival of any league: ask `rivalOf` who is across the table.
   Its prize is `SECRET` (`prizes.ts`): never name it anywhere the player sees before `story().final`.
+- `lib/story/comics/`: `Comic` plays a list of shots (`opening.ts`), one picture at a time. To add one: its shots in a file of its own, an entry in `COMICS` and in `DRAWN` (`comics.ts`), its pictures in `static/comics/<comic>/<shot>.webp`, its words and an `alt` for each shot in the messages, and when it is due in `comicOf` (`story.svelte.ts`).
+  A comic's id is stored on players' devices: it never changes.
+  The places of the words were set by eye over each picture's balloon: look at them again after changing a picture or a text, in both languages, on a wide screen and on a phone.
 - Its texts are in `lib/truco/messages.ts`. The player's character never speaks, and nothing says whether it is Novato or Novata.
