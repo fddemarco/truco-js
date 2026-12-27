@@ -8,6 +8,6 @@ A balloon has a dozen words at most, and several drawings have none. The clues a
 
 The drawings use the avatars themselves, with the faces of the señas and of the victory scenes, over flat inks with a black line, rays and printed dots. They are the same characters as at the table, in the look that the player has, Novato or Novata. The words are not part of the drawing, so they change with the language and a screen reader reads them.
 
-Each league opens with one, and its last page is everyone who waits there, each in a slice of the page. The end has two: who Roca was, and what he says when he loses. In the avatar picker he is a black shadow with "???" until then, so the picker doesn't tell the end.
+Each league opens with one, and its last page is everyone who waits there, each in a slice of the page. The end has two: who Roca was, and what he says when he loses. In the avatar picker he is a pale shadow with "???" until then, so the picker doesn't tell the end.
 
 Roca's lines on the leagues' pages are now one or two sentences.
