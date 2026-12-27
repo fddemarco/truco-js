@@ -77,6 +77,17 @@ const SENAS = [
   ["12", "Buen envido", `Arrugá la nariz<em class="hand">(aunque no tengas una)</em>`],
 ];
 
+/** A comic's explosion around (x, y): spikes of several lengths on an ellipse. */
+const burst = (x, y, wide, high, fill, line = 12) => {
+  const spikes = [1, 0.86, 0.97, 0.82, 0.93];
+  const points = Array.from({ length: 44 }, (_, i) => {
+    const out = i % 2 ? 0.7 : spikes[(i / 2) % spikes.length];
+    const turn = (i / 44) * 2 * Math.PI;
+    return `${x + Math.cos(turn) * wide * out},${y + Math.sin(turn) * high * out}`;
+  });
+  return `<svg class="abs" style="left:0;top:0" width="1080" height="1350"><polygon points="${points.join(" ")}" fill="${fill}" stroke="${ink}" stroke-width="${line}" stroke-linejoin="round"/></svg>`;
+};
+
 const POSTS = [
   {
     name: "social/post-1-cara-de-poker.png",
@@ -95,12 +106,13 @@ const POSTS = [
   {
     name: "social/post-2-con-un-cuatro.png",
     css: `body { background: ${yellow}; color: ${ink}; }
-      .say { left: 40px; top: 948px; padding: 22px 44px 30px; background: ${cream}; border: 10px solid ${ink}; border-radius: 48px; font-size: 138px; transform: rotate(-4deg); }
-      .say svg { position: absolute; left: calc(100% - 4px); top: 72px; width: 96px; overflow: visible; }`,
+      .say { left: 0; right: 0; top: 872px; text-align: center; font-size: 280px; line-height: 1; letter-spacing: .01em; color: ${cream}; transform: rotate(-5deg); }
+      .edge { color: ${ink}; -webkit-text-stroke: 38px ${ink}; }`,
     // Eyebrows up is also the seña of the ancho de espadas.
-    html: `${dots(ink)}<div class="abs d" style="left:64px;top:70px;font-size:146px;line-height:.98">Con un cuatro<br>en la mano...</div>
-      <img class="abs" style="width:960px;left:268px;top:404px" src="${avatar("tiburon", "sena_01")}">
-      <div class="abs d say">¡Truco!<svg viewBox="0 0 96 70"><path d="M0 0 L74 52 L0 56" fill="${cream}" stroke="${ink}" stroke-width="10" stroke-linejoin="round"/></svg></div>${logo(foot)}`,
+    html: `${dots(ink)}<div class="abs d" style="left:0;right:0;top:56px;text-align:center;font-size:98px">Con un cuatro en la mano...</div>
+      <img class="abs" style="width:860px;left:130px;top:150px" src="${avatar("tiburon", "sena_01")}">
+      ${burst(540, 1035, 600, 285, red)}${burst(540, 1035, 500, 215, "#EE5A2C", 0)}
+      <div class="abs d say edge">¡Truco!</div><div class="abs d say">¡Truco!</div>${logo("left:44px;bottom:36px;width:210px")}`,
   },
   {
     name: "social/post-3-diez-caras.png",
