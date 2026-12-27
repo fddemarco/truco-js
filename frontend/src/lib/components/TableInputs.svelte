@@ -17,8 +17,8 @@
    * The opt-in inputs at the table (Ajustes > Voz y cámara): a hold-to-talk button for cantos
    * and a camera button for señas. Both run in this browser only: the microphone and the
    * camera are read here, and only the recognised move is sent, like a tap. The camera starts
-   * off in every game; once switched on it reads during the player's turn (or the whole game,
-   * as the profile says) and is switched off otherwise.
+   * off in every game; once switched on it reads whenever a seña can be made (`cameraWanted`)
+   * and is switched off otherwise. It reads nothing while the player talks to the microphone.
    */
   interface Props {
     view: GameView;
@@ -140,7 +140,7 @@
   let cameraError = $state(false);
   let face = $state(true);
   let holding = $state<Sena | null>(null);
-  const wanted = $derived(showCamera && cameraWanted(view, cameraOn, profile.cameraWhen));
+  const wanted = $derived(showCamera && cameraWanted(view, cameraOn));
 
   async function startCamera() {
     if (running || starting || !video) return;
@@ -153,18 +153,23 @@
       ]);
       camera ??= new FaceCamera();
       await camera.load();
-      pipeline = new Pipeline("geometry", {
-        binding: { ...OFFICIAL, ...$state.snapshot(profile.cameraGestures) },
-        view: { w: 640, h: 480 },
-        smooth: 0.5,
-      });
+      // Kept from turn to turn, with the resting face it has learnt.
+      pipeline ??= new Pipeline("resting", { binding: {}, view: { w: 640, h: 480 }, smooth: 0.5 });
+      pipeline.opts.binding = { ...OFFICIAL, ...$state.snapshot(profile.cameraGestures) };
       // Switched off or no longer wanted while loading.
       if (!wanted) return;
       await camera.start(video, (r) => {
         if (!pipeline) return;
+        face = r.frame.bs !== null;
+        // Talking moves the mouth, and an open mouth is a seña.
+        if (talking) {
+          pipeline.reset();
+          if (holding) onMaking(null);
+          holding = null;
+          return;
+        }
         pipeline.opts.view = r.view;
         const step = pipeline.push(r.frame);
-        face = r.frame.bs !== null;
         if (step.holding !== holding) {
           holding = step.holding;
           onMaking(holding ? { sena: holding, spot: SPOTS[holding][0] } : null);

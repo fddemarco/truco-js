@@ -64,7 +64,7 @@ describe("TableInputs", () => {
   });
 
   it("starts with the camera off even when opted in, and waits for the player's turn", async () => {
-    updateProfile({ camera: true, cameraWhen: "turn" });
+    updateProfile({ camera: true });
     const { rerender } = setup(view({ to_act: 1 }));
     const toggle = screen.getByTestId("camera-toggle");
     expect(toggle.getAttribute("aria-pressed")).toBe("false");

@@ -11,12 +11,11 @@ describe("VoiceCameraSettings", () => {
     const [voice, camera] = screen.getAllByRole("switch") as HTMLInputElement[];
     expect(voice.checked).toBe(false);
     expect(camera.checked).toBe(false);
-    expect(screen.queryByText("Toda la partida")).toBeNull();
+    expect(screen.queryByRole("combobox")).toBeNull();
 
     await fireEvent.click(camera);
     expect(profile.camera).toBe(true);
-    await fireEvent.click(screen.getByLabelText("Toda la partida"));
-    expect(profile.cameraWhen).toBe("game");
+    expect(screen.getAllByRole("combobox")).toHaveLength(2);
     await fireEvent.click(voice);
     expect(profile.voice).toBe(true);
   });
@@ -25,8 +24,8 @@ describe("VoiceCameraSettings", () => {
     updateProfile({ camera: true });
     render(VoiceCameraSettings);
     const [first] = screen.getAllByRole("combobox") as HTMLSelectElement[];
-    await fireEvent.change(first, { target: { value: "cachetes" } });
-    expect(profile.cameraGestures).toEqual({ sena_05: "cachetes" });
+    await fireEvent.change(first, { target: { value: "labios_apretados" } });
+    expect(profile.cameraGestures).toEqual({ sena_05: "labios_apretados" });
     await fireEvent.change(first, { target: { value: "sena_05" } });
     expect(profile.cameraGestures).toEqual({});
   });

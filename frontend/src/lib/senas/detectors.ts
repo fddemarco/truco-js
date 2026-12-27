@@ -8,6 +8,10 @@
  *   biting the lower lip and frowning, a sum of landmark and crop measurements (`features.ts`),
  *   each in spreads of the player's neutral face, combined with the blendshapes that move with
  *   them, minus the faces that move them too (a smile, an open mouth).
+ * - `resting` (v2, the table's): v1, with every gesture measured from the player's own resting
+ *   face, not only the three above. A resting face is learnt from the first two seconds, whatever
+ *   it looks like, a seña held survives a reading or two that miss it (GAP_MS), and an open mouth
+ *   is held longer to count, because talking opens it too.
  *
  * `Pipeline` runs one over the camera's frames: features, a rolling neutral face (the last few
  * seconds where no gesture was close to its threshold), smoothing, the strongest gesture, and
@@ -16,11 +20,11 @@
  * Pure: no camera, no DOM.
  */
 import type { Sena } from "$lib/avatar/avatar";
-import { DEFAULT_THRESHOLDS, quantile, SenaTracker } from "./face";
+import { DEFAULT_THRESHOLDS, HOLD_MS, quantile, SenaTracker } from "./face";
 import { features, type FaceFrame, type Features, type View } from "./features";
 import { boundGestures, GESTURES, senaFor, type Binding, type Gesture } from "./gestures";
 
-export const DETECTORS = ["blendshapes", "geometry"] as const;
+export const DETECTORS = ["blendshapes", "geometry", "resting"] as const;
 export type DetectorKind = (typeof DETECTORS)[number];
 
 /** The player's neutral face: each feature's median and spread. */
@@ -80,8 +84,6 @@ const BLENDSHAPE_SIGNALS: Record<Gesture, Signal> = {
   sena_12: (f) => avg(f, "noseSneerLeft", "noseSneerRight"),
   // Frown: both brows down, not raised in the middle.
   ceno: (f) => avg(f, "browDownLeft", "browDownRight") - get(f, "browInnerUp") / 2,
-  // Puff the cheeks.
-  cachetes: (f) => get(f, "cheekPuff"),
   // Press the lips together (a thin line), not puckered.
   labios_apretados: (f) => avg(f, "mouthPressLeft", "mouthPressRight") - get(f, "mouthPucker") / 2,
   // Close both eyes (held: a blink is too short to count).
@@ -91,7 +93,6 @@ const BLENDSHAPE_SIGNALS: Record<Gesture, Signal> = {
 const BLENDSHAPE_THRESHOLDS: Record<Gesture, number> = {
   ...DEFAULT_THRESHOLDS,
   ceno: 0.35,
-  cachetes: 0.3,
   labios_apretados: 0.35,
   ojos_cerrados: 0.6,
 };
@@ -144,13 +145,33 @@ const GEOMETRY_SIGNALS: Partial<Record<Gesture, Signal>> = {
     z(f, b, "browInnerUp", 1),
 };
 
+/** v2: what the blendshapes say, less what they say of the player's resting face. */
+const fromRest =
+  (signal: Signal): Signal =>
+  (f, base) =>
+    signal(f, base) - (base ? signal(base.median, null) : 0);
+const RESTING_SIGNALS = {
+  ...(Object.fromEntries(GESTURES.map((g) => [g, fromRest(BLENDSHAPE_SIGNALS[g])])) as Record<
+    Gesture,
+    Signal
+  >),
+  ...GEOMETRY_SIGNALS,
+};
+
+/** v2: how long a seña held outlives readings that miss it. */
+export const GAP_MS = 200;
+/** v2: a syllable opens the mouth for about as long as HOLD_MS. */
+const OPEN_MOUTH_MS = 350;
+const holdOf = (sena: Sena) => (sena === "sena_07" ? OPEN_MOUTH_MS : HOLD_MS);
+
 /** A signal detector's signal for each gesture. */
 function signalsOf(kind: DetectorKind): Record<Gesture, Signal> {
+  if (kind === "resting") return RESTING_SIGNALS;
   return kind === "geometry" ? { ...BLENDSHAPE_SIGNALS, ...GEOMETRY_SIGNALS } : BLENDSHAPE_SIGNALS;
 }
 
 function threshold(kind: DetectorKind, g: Gesture): number {
-  return kind === "geometry" && GEOMETRY_SIGNALS[g] ? Z_THRESHOLD : BLENDSHAPE_THRESHOLDS[g];
+  return kind !== "blendshapes" && GEOMETRY_SIGNALS[g] ? Z_THRESHOLD : BLENDSHAPE_THRESHOLDS[g];
 }
 
 /** Each enabled gesture's activation for one frame. */
@@ -221,7 +242,10 @@ export class Pipeline {
   constructor(kind: DetectorKind, opts: PipelineOptions) {
     this.kind = kind;
     this.opts = opts;
-    this.tracker = new SenaTracker(opts.holdMs);
+    this.tracker =
+      kind === "resting"
+        ? new SenaTracker(opts.holdMs ?? holdOf, GAP_MS)
+        : new SenaTracker(opts.holdMs);
   }
 
   get enabled(): Gesture[] {
@@ -229,11 +253,15 @@ export class Pipeline {
   }
 
   push(frame: FaceFrame): Step {
-    const f = features(frame, this.opts.view, this.opts.mirror);
+    return this.pushFeatures(features(frame, this.opts.view, this.opts.mirror), frame.t);
+  }
+
+  /** A frame already measured (null without a face): a recorded one, or the camera's. */
+  pushFeatures(f: Features | null, t: number): Step {
     if (!f) {
-      this.smoothed = {};
-      const made = this.finish(this.tracker.update(null, frame.t), frame.t);
-      return { act: null, gesture: null, holding: null, made };
+      const made = this.finish(this.tracker.update(null, t), t);
+      if (!this.tracker.holding) this.smoothed = {};
+      return { act: null, gesture: null, holding: this.tracker.holding?.sena ?? null, made };
     }
     const raw = activations(this.kind, f, this.rollingBase, this.enabled);
     const a = this.opts.smooth ?? 0;
@@ -244,8 +272,8 @@ export class Pipeline {
     const gesture = strongest(act);
     const sena = gesture ? senaFor(this.opts.binding, gesture) : null;
     const before = this.tracker.holding;
-    const made = this.finish(this.tracker.update(sena, frame.t), frame.t);
-    if (!before && this.tracker.holding) this.holdingSince = frame.t;
+    const made = this.finish(this.tracker.update(sena, t), t);
+    if (!before && this.tracker.holding) this.holdingSince = t;
     return { act, gesture, holding: this.tracker.holding?.sena ?? null, made };
   }
 
@@ -259,7 +287,10 @@ export class Pipeline {
   }
 
   private roll(f: Features, act: Partial<Record<Gesture, number>>) {
-    if (Math.max(0, ...Object.values(act).map((v) => v ?? 0)) >= 0.5) return;
+    // The first ones count whatever they look like: a face that rests with its brows up would
+    // never be learnt otherwise.
+    const learning = this.kind === "resting" && !this.rollingBase;
+    if (!learning && Math.max(0, ...Object.values(act).map((v) => v ?? 0)) >= 0.5) return;
     this.rolling.push(f);
     if (this.rolling.length > ROLLING_FRAMES) this.rolling.shift();
     if (++this.sinceBase >= 15 && this.rolling.length >= ROLLING_MIN) {
