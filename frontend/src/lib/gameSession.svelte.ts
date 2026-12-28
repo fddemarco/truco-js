@@ -114,6 +114,11 @@ export class TrucoSession extends TableSession<GameView, Beat> {
     await keepChampionWin(this.gameId, seat, token);
   }
 
+  /** Pica-pica: only one of the team plays each duelo (15.2), so theirs is the hand in front. */
+  protected override handOf(view: GameView): number | null {
+    return this.mates.find((s) => view.duel?.includes(s)) ?? null;
+  }
+
   protected override land(b: Beat): void {
     // A new mano: the last one's cards leave the table as the new hands come in.
     if (b.kind === "reparto")
