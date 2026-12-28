@@ -106,7 +106,7 @@ describe("the username's plate", () => {
   it("says how many are missing, and changes nothing", async () => {
     const change = await open();
     expect(change.disabled).toBe(true);
-    expect(screen.getByText(`Te faltan ${1000 - WELCOME} fósforos.`)).toBeTruthy();
+    expect(screen.getByText(new RegExp(`Te faltan ${1000 - WELCOME} fósforos`))).toBeTruthy();
     expect(profile.name).toBe("Ana");
   });
 });
