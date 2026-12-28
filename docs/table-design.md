@@ -226,10 +226,10 @@ Moving paint, slate panels, chunky buttons, sturdy lettering.
 
 ## Day and night
 
-Night follows the device until the player chooses with the button in the homes' corner or the pages' bar; the choice is kept in the browser, and Ajustes > Aspecto gives it back to the device.
+Night follows the device until the player chooses in Ajustes > Aspecto; the choice is kept in the browser. No header has a button for it, nor for the language, which follows the device too until it is chosen in the settings.
 
 - **Night is the bar with its lights off,** not a grey page: the dark walnut and amber of `.theme-table`, over the same painted pattern almost out of sight.
-- **Tables don't change.** They are dark at any hour, and so are the themes and the arcade look, which hide the button.
+- **Tables don't change.** They are dark at any hour, and so are the themes and the arcade look.
 - **A new page** outside the tables uses the shared classes and the slate and indigo scales, which night already remaps. A colour written by hand needs its night beside it.
 
 ## The hub
@@ -245,7 +245,7 @@ Night follows the device until the player chooses with the button in the homes' 
 - **In the app for phones a pet lives there,** day and night, under the title: the one chosen in the shop, or Nocturna and Pochoclo by their hours. It never leaves, and a tap gets an answer, never a prize.
 - **A game that isn't there yet is shut, dimmed and says Próximamente,** with its line of text still readable.
 - **The app's icon is its name in lit matches, with Nocturna's green eyes in the dark behind** (`appIcon` in `scripts/generate-cards.mjs`): the browser's tab, the phone's home screen and the installed app.
-- **A home scrolls the whole window.** On the hub the header is only its buttons (language, night, the fósforos or the profile, settings), which stay in place while the table scrolls under them. Never an empty strip of table: it cut the boxes in mid-air.
+- **A home scrolls the whole window.** On the hub the header is only its buttons (the fósforos or the profile, and the settings), which stay in place while the table scrolls under them. Never an empty strip of table: it cut the boxes in mid-air.
 - **The bar talks.** Titles and the lines under them are said by someone at the table, about that game: its bluff, its bad luck, its arguments. A line that would fit any other games site ("choose a game", "fun for everyone") is rewritten. Buttons, settings and rules stay plain, so what a thing does is never a riddle.
 - **Truco's home is the same table,** with its matchbook just picked up as the only title: matches spell the app's name, on the hub and small in the logo, and nothing else. Its matches are the only ones there: the two ways to play are plain signs in its yellow and ink, and learning and the reglamento are the four (the worst card) and the ancho de espadas (the one that ends arguments). No panels or lists of icons.
 - **Nothing moves by itself** but the title's flames, a few drawings a second and still with reduced motion.

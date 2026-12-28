@@ -278,8 +278,6 @@ export const es = {
   "theme.auto": "Como el dispositivo",
   "theme.day": "Día",
   "theme.night": "Noche",
-  "theme.toNight": "Modo noche",
-  "theme.toDay": "Modo día",
   "settings.music": "Música",
   "settings.sfx": "Efectos",
   "settings.mute": "Silenciar todo",
