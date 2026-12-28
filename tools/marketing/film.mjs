@@ -87,9 +87,64 @@ async function ready(browser, stage, character = "cazadora") {
   return page;
 }
 
+/** The round of señas: who makes each one, by seat, and its name in short. Roca raises the
+ *  eyebrows, because nobody else's are as easy to see. */
+const ROUND = [
+  [0, "sena_03", "Siete de espadas"],
+  [1, "sena_02", "Ancho de bastos"],
+  [2, "sena_01", "Ancho de espadas"],
+  [3, "sena_04", "Siete de oros"],
+  [4, "sena_05", "Un tres"],
+  [5, "sena_06", "Un dos"],
+  [0, "sena_07", "Ancho falso"],
+  [1, "sena_12", "Buen envido"],
+];
+const SENA_MS = 740;
+
+/** In the page: a seat's face comes forward, makes a seña and goes back, in `ms`. The app shows
+ *  only the señas of who the player looks at, and small, so the video draws them over its table. */
+async function forward([seat, sena, name, ms]) {
+  const small = document.querySelector(`[data-testid="badge-${seat}"] .face`);
+  const from = small.getBoundingClientRect();
+  const size = 176;
+  const middle = from.left + from.width / 2;
+  const x = Math.min(innerWidth - size / 2 - 30, Math.max(size / 2 + 30, middle));
+  const y = from.top + from.height / 2;
+  const face = small.querySelector("img").src;
+  const [image, made] = [face, face.replace(/[^/]+\.webp/, `${sena}.webp`)].map((src) => {
+    const one = new Image();
+    one.src = src;
+    one.style.cssText = "width:100%;height:100%;object-fit:contain";
+    return one;
+  });
+  await Promise.all([image.decode(), made.decode()]);
+  const big = document.createElement("div");
+  big.style.cssText = `position:fixed;z-index:999;left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px`;
+  const ring = seat % 2 ? "#fb7185" : "#818cf8";
+  big.innerHTML = `
+    <div style="height:${size}px;border-radius:50%;overflow:hidden;border:7px solid ${ring};background:linear-gradient(#e2e8f0,#94a3b8);box-shadow:0 10px 34px rgb(0 0 0/.6)"></div>
+    <div style="position:absolute;left:50%;top:${size - 22}px;transform:translateX(-50%);white-space:nowrap;padding:3px 14px 5px;border-radius:12px;border:3px solid #14222b;background:#fff3d6;color:#14222b;font:400 27px/1.1 Ranchers">${name}</div>`;
+  big.firstElementChild.append(image);
+  document.body.append(big);
+  const away = `translate(${middle - x}px,0) scale(${from.width / size})`;
+  const pop = big.animate(
+    [
+      { transform: away, opacity: 0, easing: "cubic-bezier(.2,1.4,.5,1)" },
+      { transform: "none", opacity: 1, offset: 0.17 },
+      { transform: "none", opacity: 1, offset: 0.88 },
+      { transform: away, opacity: 0 },
+    ],
+    { duration: ms, fill: "forwards" },
+  );
+  // It arrives with the face at rest, so that the seña is seen being made.
+  setTimeout(() => image.replaceWith(made), ms * 0.2);
+  await pop.finished;
+  big.remove();
+}
+
 const TAKES = {
-  /** A seña to the player's mate. */
-  async senas(browser) {
+  /** Round the table, the six players make the eight señas. */
+  async round(browser) {
     const page = await ready(browser, {
       score: [18, 21],
       dealer: 0,
@@ -107,12 +162,13 @@ const TAKES = {
     });
     await start(page, "3 v 3");
     await until(page, ({ cards }) => cards.length === 3);
-    await film(page, "senas", 9, async () => {
-      await slowly(400);
-      await page.getByRole("button", { name: "Señas" }).first().click();
-      await slowly(1000);
-      await page.getByRole("button", { name: /Ancho de bastos/ }).click();
-      await slowly(1900);
+    await film(page, "round", 12, async (at, mark) => {
+      await slowly(300);
+      mark("first");
+      for (const [seat, sena, name] of ROUND)
+        await page.evaluate(forward, [seat, sena, name, SENA_MS]);
+      mark("last");
+      await slowly(300);
     });
   },
   /** The last mano of a game: the rival's envido, the player's truco, his retruco, and the results.

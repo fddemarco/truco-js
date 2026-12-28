@@ -47,26 +47,23 @@ class Take:
 
 
 class Cut(NamedTuple):
-    """Part of a take, from one of its seconds to another. With `hold`, that instant for as long."""
+    """Part of a take, from one of its seconds to another."""
 
     take: str
     caption: str
     start: float
     end: float
-    hold: float | None = None
 
     @property
     def seconds(self) -> float:
-        return self.hold or self.end - self.start
+        return self.end - self.start
 
 
-def cuts(win: dict[str, float]) -> list[Cut]:
+def cuts(turns: dict[str, float], win: dict[str, float]) -> list[Cut]:
     """The film's cuts. Those of the last game follow what happened in it."""
     skipped = win["envido"] + 0.1
     return [
-        Cut("senas", "senas", 0.45, 1.05),
-        Cut("senas", "senas", 1.05, 1.06, hold=1.2),
-        Cut("senas", "senas", 1.06, 2.2),
+        Cut("round", "round", turns["first"], turns["last"] + 0.15),
         Cut("win", "win", 0.5, skipped),
         # Without the pause after the envido.
         Cut("win", "win", skipped + 1.75, win["retruco"]),
@@ -74,7 +71,9 @@ def cuts(win: dict[str, float]) -> list[Cut]:
     ]
 
 
-OPENING, CLOSING = 1.5, 2.6
+OPENING, CLOSING = 1.5, 3.7
+# The closing's sentences: the second when each one comes in, and how far down it is.
+SENTENCES = [(0.35, 1000), (1.55, 1130)]
 type Frame = tuple[str, int] | tuple[Cut, float, int]
 
 
@@ -92,16 +91,20 @@ def rounded() -> Image.Image:
 
 class Film:
     def __init__(self) -> None:
-        self.takes = {name: Take(name) for name in ("senas", "win")}
+        self.takes = {name: Take(name) for name in ("round", "win")}
         self.opening = [picture(f"opening-{k:02d}.png") for k in range(16)]
         self.closing = [picture(f"closing-{k}.png") for k in range(4)]
-        captions = ("senas", "win", "retruco")
+        self.sentences = [
+            Image.open(WORK / "video" / f"sentence-{i}.png").convert("RGBA")
+            for i in range(len(SENTENCES))
+        ]
+        captions = ("round", "win", "retruco")
         self.captions = {name: picture(f"caption-{name}.png") for name in captions}
         self.mask = rounded()
         self.frames: list[Frame] = [("opening", i) for i in range(round(OPENING * FPS))]
         self.sounds: list[tuple[float, str, float]] = []
         caption = None
-        for cut in cuts(self.takes["win"].marks):
+        for cut in cuts(self.takes["round"].marks, self.takes["win"].marks):
             began = len(self.frames) / FPS
             count = round(cut.seconds * FPS)
             for i in range(count):
@@ -109,12 +112,11 @@ class Film:
                 # A new caption's phone comes up in its first frames.
                 rise = i if cut.caption != caption and i < 8 else 8
                 self.frames.append((cut, t, rise))
-            if not cut.hold:
-                self.sounds += [
-                    (began + t - cut.start, file, volume)
-                    for t, file, volume in self.takes[cut.take].sounds
-                    if cut.start - 0.1 <= t < cut.end
-                ]
+            self.sounds += [
+                (began + t - cut.start, file, volume)
+                for t, file, volume in self.takes[cut.take].sounds
+                if cut.start - 0.1 <= t < cut.end
+            ]
             caption = cut.caption
         self.frames += [("closing", i) for i in range(round(CLOSING * FPS))]
         self.seconds = len(self.frames) / FPS
@@ -123,7 +125,7 @@ class Film:
         if len(frame) == 2:
             part, i = frame
             if part == "closing":
-                return self.closing[i // 3 % 4]
+                return self.close(i)
             lit = i * 11 // FPS
             return self.opening[lit if lit < 12 else 12 + i // 3 % 4]
         cut, t, rise = frame
@@ -135,6 +137,16 @@ class Film:
         size = (PHONE, round(PHONE * screen.height / screen.width))
         screen = screen.resize(size, Image.Resampling.BILINEAR)
         image.paste(screen.crop((0, 0, PHONE, HEIGHT - TOP)), (LEFT, TOP + down), self.mask)
+        return image
+
+    def close(self, i: int) -> Image.Image:
+        """The closing's frame `i`: each sentence comes up into its place in a third of a second."""
+        image = self.closing[i // 3 % 4].copy()
+        for (start, top), sentence in zip(SENTENCES, self.sentences, strict=True):
+            come = min(1.0, (i / FPS - start) * 3)
+            if come > 0:
+                alpha = sentence.getchannel("A").point(lambda a, come=come: round(a * come))
+                image.paste(sentence, (0, top + round(60 * (1 - come) ** 3)), alpha)
         return image
 
     def sheet(self) -> None:

@@ -126,12 +126,13 @@ export async function pageOf(browser, { name, w = 1080, h = 1350, look = "", css
   return page;
 }
 
-/** Draws each piece, `{ name, html... }`, into its file, whose name is under `folder`. */
+/** Draws each piece, `{ name, html... }`, into its file, whose name is under `folder`. A `clear`
+ *  one has no background, to go over another. */
 export const draw = (pieces, folder = OUT) =>
   browsing((browser) =>
     each(pieces, 4, async (piece) => {
       const page = await pageOf(browser, piece);
-      await page.screenshot({ path: place(folder, piece.name) });
+      await page.screenshot({ path: place(folder, piece.name), omitBackground: !!piece.clear });
       await page.close();
       console.log(piece.name);
     }),
