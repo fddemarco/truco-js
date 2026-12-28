@@ -87,28 +87,6 @@ async function ready(browser, stage, character = "cazadora") {
   return page;
 }
 
-/** Three against three, on the player's turn. */
-async function six(browser) {
-  const page = await ready(browser, {
-    score: [18, 21],
-    dealer: 0,
-    who: ["cazadora", "fanfarron", "roca", "sombra", "voltio", "maniaca"],
-    deals: [
-      {
-        0: ["1b", "3o", "6e"],
-        1: ["3b", "12o", "4b"],
-        2: ["3e", "6c", "5c"],
-        3: ["2c", "11o", "10b"],
-        4: ["1o", "12c", "6b"],
-        5: ["7c", "2o", "10e"],
-      },
-    ],
-  });
-  await start(page, "3 v 3");
-  await until(page, ({ cards }) => cards.length === 3);
-  return page;
-}
-
 /** The round of señas: who makes each one, by seat, and its name in short. Roca raises the
  *  eyebrows, because nobody else's are as easy to see. */
 const ROUND = [
@@ -165,20 +143,25 @@ async function forward([seat, sena, name, ms]) {
 }
 
 const TAKES = {
-  /** A seña to the player's mate. */
-  async senas(browser) {
-    const page = await six(browser);
-    await film(page, "senas", 9, async () => {
-      await slowly(400);
-      await page.getByRole("button", { name: "Señas" }).first().click();
-      await slowly(1000);
-      await page.getByRole("button", { name: /Ancho de bastos/ }).click();
-      await slowly(1900);
-    });
-  },
   /** Round the table, the six players make the eight señas. */
   async round(browser) {
-    const page = await six(browser);
+    const page = await ready(browser, {
+      score: [18, 21],
+      dealer: 0,
+      who: ["cazadora", "fanfarron", "roca", "sombra", "voltio", "maniaca"],
+      deals: [
+        {
+          0: ["1b", "3o", "6e"],
+          1: ["3b", "12o", "4b"],
+          2: ["3e", "6c", "5c"],
+          3: ["2c", "11o", "10b"],
+          4: ["1o", "12c", "6b"],
+          5: ["7c", "2o", "10e"],
+        },
+      ],
+    });
+    await start(page, "3 v 3");
+    await until(page, ({ cards }) => cards.length === 3);
     await film(page, "round", 12, async (at, mark) => {
       await slowly(300);
       mark("first");

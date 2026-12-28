@@ -10,7 +10,6 @@ import { COLORS, dots, draw, letters, WORK } from "./kit.mjs";
 
 const { yellow, red, cream, sky, ink } = COLORS;
 const CAPTIONS = [
-  ["senas", cream, ink, "Pasale la seña<br>a tu compañero"],
   ["round", sky, ink, "Son ocho señas.<br>Ninguna en voz alta."],
   ["win", yellow, ink, "Juegos de mesa.<br>Las mentiras las ponés vos."],
   ["retruco", red, cream, "Te cantó retruco.<br>¿Tiene algo?"],

@@ -47,26 +47,22 @@ class Take:
 
 
 class Cut(NamedTuple):
-    """Part of a take, from one of its seconds to another. With `hold`, that instant for as long."""
+    """Part of a take, from one of its seconds to another."""
 
     take: str
     caption: str
     start: float
     end: float
-    hold: float | None = None
 
     @property
     def seconds(self) -> float:
-        return self.hold or self.end - self.start
+        return self.end - self.start
 
 
 def cuts(turns: dict[str, float], win: dict[str, float]) -> list[Cut]:
     """The film's cuts. Those of the last game follow what happened in it."""
     skipped = win["envido"] + 0.1
     return [
-        Cut("senas", "senas", 0.45, 1.05),
-        Cut("senas", "senas", 1.05, 1.06, hold=1.2),
-        Cut("senas", "senas", 1.06, 2.2),
         Cut("round", "round", turns["first"], turns["last"] + 0.15),
         Cut("win", "win", 0.5, skipped),
         # Without the pause after the envido.
@@ -95,14 +91,14 @@ def rounded() -> Image.Image:
 
 class Film:
     def __init__(self) -> None:
-        self.takes = {name: Take(name) for name in ("senas", "round", "win")}
+        self.takes = {name: Take(name) for name in ("round", "win")}
         self.opening = [picture(f"opening-{k:02d}.png") for k in range(16)]
         self.closing = [picture(f"closing-{k}.png") for k in range(4)]
         self.sentences = [
             Image.open(WORK / "video" / f"sentence-{i}.png").convert("RGBA")
             for i in range(len(SENTENCES))
         ]
-        captions = ("senas", "round", "win", "retruco")
+        captions = ("round", "win", "retruco")
         self.captions = {name: picture(f"caption-{name}.png") for name in captions}
         self.mask = rounded()
         self.frames: list[Frame] = [("opening", i) for i in range(round(OPENING * FPS))]
@@ -116,12 +112,11 @@ class Film:
                 # A new caption's phone comes up in its first frames.
                 rise = i if cut.caption != caption and i < 8 else 8
                 self.frames.append((cut, t, rise))
-            if not cut.hold:
-                self.sounds += [
-                    (began + t - cut.start, file, volume)
-                    for t, file, volume in self.takes[cut.take].sounds
-                    if cut.start - 0.1 <= t < cut.end
-                ]
+            self.sounds += [
+                (began + t - cut.start, file, volume)
+                for t, file, volume in self.takes[cut.take].sounds
+                if cut.start - 0.1 <= t < cut.end
+            ]
             caption = cut.caption
         self.frames += [("closing", i) for i in range(round(CLOSING * FPS))]
         self.seconds = len(self.frames) / FPS
