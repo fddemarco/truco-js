@@ -19,6 +19,7 @@ export default {
     story: { site: false, app: false },
     stickers: app,
     petsAtHome: app,
+    party: { site: true, app: true },
     victories: { site: true, app: true },
   } satisfies Record<FlagName, Record<Audience, boolean>>,
   games: { escoba: "soon", truco: "ready" },

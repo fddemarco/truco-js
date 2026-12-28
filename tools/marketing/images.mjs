@@ -18,9 +18,7 @@ const SCREENS = [
   ["canto", red, cream, "Te cantó truco.<br>¿Tiene algo?", "They called truco.<br>Do they have it?"],
   ["tres", sky, ink, "Mano a mano, en parejas<br>o de a seis", "One on one, in pairs<br>or three a side"],
   ["senas", cream, ink, "Pasale la seña<br>a tu compañero", "Tell your partner<br>without a word"],
-  ["mvp", yellow, ink, "Ganá,<br>y que se note", "Win,<br>and let it show"],
   ["aprender", magenta, cream, "¿Nunca jugaste?<br>Empezá por las cartas", "Never played?<br>Start with the cards"],
-  ["fiesta", sky, ink, "Modo Fiesta: cada tanto<br>cambian las reglas", "Modo Fiesta: the rules<br>change as you play"],
   ["home", red, cream, "Contra bots,<br>aunque no haya señal", "Against bots,<br>even with no signal"],
 ]; // prettier-ignore
 /** For the listing once players have the story mode. */
@@ -78,6 +76,22 @@ const SENAS = [
   ["12", "Buen envido", `Arrugá la nariz<em class="hand">(aunque no tengas una)</em>`],
 ];
 
+/** The two pupils: how they start, and as champions. */
+const pupil = (id, file, first, then) => ({
+  name: `story-mode/${file}.png`,
+  css: `body { background: #93A6AD; color: ${ink}; }
+    .t { left: 56px; font-size: 106px; line-height: .95; letter-spacing: 0; white-space: nowrap; }
+    .half { left: 0; right: 0; height: 675px; overflow: hidden; }
+    .low { top: 675px; background: ${red}; border-top: 12px solid ${ink}; }
+    .rays { inset: -400px; background: ${rays(1190, 740)}; transform: rotate(10deg); transform-origin: 1190px 740px; }
+    img { position: absolute; width: 660px; left: 460px; top: 26px; }`,
+  html: `<div class="abs half" style="top:0"><img src="${avatar(id, "base")}"><div class="abs d t" style="top:215px">${first}</div></div>
+    <div class="abs half low"><div class="abs rays"></div><img src="${avatar(`${id}_mundial`, "base")}">
+    <div class="abs d t" style="top:170px;color:${cream}">${then}</div>
+    <div class="abs hand" style="left:60px;top:438px;font-size:54px;line-height:normal;color:${cream}">¿Podés hacerlo?</div>
+    ${logo("left:60px;top:560px;width:250px", true)}</div>`,
+});
+
 const POSTS = [
   {
     name: "social/post-1-cara-de-poker.png",
@@ -125,6 +139,8 @@ const POSTS = [
       <div class="abs g">${SENAS.map(([id, what, how]) => `<div><img src="${avatar("novato", `sena_${id}`)}"><b>${what}</b><span>${how}</span></div>`).join("")}</div>
       ${logo(foot)}<div class="abs" style="right:64px;bottom:62px;font-weight:600;font-size:30px">Guardala para el asado</div>`,
   },
+  pupil("novato", "de-novato-a-campeon", "De<br>novato", "a campeón<br>mundial"),
+  pupil("novata", "de-novata-a-campeona", "De<br>novata", "a campeona<br>mundial"),
   {
     name: "story-mode/nacional.png",
     css: `body { background: ${yellow}; color: ${ink}; }

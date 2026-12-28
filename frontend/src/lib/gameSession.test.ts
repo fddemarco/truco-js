@@ -190,6 +190,7 @@ describe("playing a whole team", () => {
     game["queue"].stop();
   });
 
+  // Truco no longer seats two people on one device, but a partido saved before that has them.
   it("still draws the curtain for someone else on this device", async () => {
     const game = await team();
     saveToken("g1", 1, "b");

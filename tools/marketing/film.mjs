@@ -115,31 +115,7 @@ const TAKES = {
       await slowly(1900);
     });
   },
-  /** Modo Fiesta turns over a card. */
-  async fiesta(browser) {
-    const page = await ready(browser, {
-      score: [4, 4],
-      party: ["robo", "espia", "pasala", "al_reves", "doble_o_nada"],
-      dealer: 3,
-      who: ["cazadora", "tiburon", "cabulera", "maniaca"],
-      deals: [{ 0: ["4e", "4b", "5o"] }, { 0: ["1e", "3b", "6o"] }],
-    });
-    await start(page, "2 v 2", async () => {
-      await page.getByText("Modo Fiesta").first().click();
-      await sleep(500);
-      await page.getByText("Caos").first().click();
-      await page.keyboard.press("Escape");
-      await sleep(300);
-    });
-    await until(page, async () => {
-      if (await page.locator(".reveal").count()) return true;
-      for (const name of ["No quiero", "Nos vamos al mazo", "Me voy al mazo"])
-        await press(page, name);
-      return false;
-    });
-    await film(page, "fiesta", 6, () => slowly(3200));
-  },
-  /** The last mano of a game: the rival's envido, the player's truco, his retruco, and the MVP.
+  /** The last mano of a game: the rival's envido, the player's truco, his retruco, and the results.
    *  The rival is a bot, so a take where he does something else is filmed again. */
   async win(browser) {
     for (let tries = 1; tries <= 8; tries++) {
@@ -158,10 +134,10 @@ const TAKES = {
       await sleep(400);
       const seen = {};
       await film(page, "win", 24, async (at, mark, over) => {
-        while (!over() && !(at() > (seen.mvp ?? Infinity) + 5)) {
+        while (!over() && !(at() > (seen.results ?? Infinity) + 3)) {
           const { cards, moves } = await legal(page);
           const hand = await page.locator(".hand button").count();
-          if (await page.locator(".victory").count()) seen.mvp ??= mark("mvp");
+          if (await page.getByTestId("game-over").count()) seen.results ??= mark("results");
           else if (moves.includes("Quiero")) {
             const envido = await askedEnvido(page);
             const name = envido ? "envido" : "retruco";
@@ -190,8 +166,8 @@ const TAKES = {
         }
       });
       await page.context().close();
-      const { envido, truco, retruco, mvp } = seen;
-      if (envido < truco && truco < retruco && retruco < mvp) return;
+      const { envido, truco, retruco, results } = seen;
+      if (envido < truco && truco < retruco && retruco < results) return;
       console.log("  the rival played something else: again");
     }
     throw Error("the rival never played his part");

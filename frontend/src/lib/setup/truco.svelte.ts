@@ -4,6 +4,7 @@ import { api, type BotPreset, type GameOptions } from "$lib/api/client";
 import { speedOf } from "$lib/animation";
 import { dicePool } from "$lib/bots/dice";
 import { loadTeamBots } from "$lib/bots/teams";
+import { flags } from "$lib/flags";
 import { drawTeamNames } from "$lib/game";
 import { i18n, t } from "$lib/i18n.svelte";
 import { profile, updateProfile } from "$lib/profile.svelte";
@@ -67,7 +68,8 @@ export const TRUCO: SetupGame<GameOptions> = {
   id: "truco",
   name: "truco",
   load() {
-    const last = loadSetup();
+    const kept = loadSetup();
+    const last = flags.party ? kept : { ...kept, party: "off" as const };
     const rest = { team_names: drawTeamNames(), speed: speedOf(profile.timing) };
     return { options: toOptions(last, profile.scoring, rest), bots: last.bots };
   },
@@ -193,10 +195,12 @@ export const TRUCO: SetupGame<GameOptions> = {
     });
     return fields;
   },
-  party: { intro: () => t("play.party.intro") },
+  get party() {
+    return flags.party ? { intro: () => t("play.party.intro") } : null;
+  },
 
   bots,
-  sharesDevice: true,
+  sharesDevice: false, // the cards are hidden: passing the phone at each turn was too slow
   wholeTeam: playsTeam,
   table(options, seats) {
     const names = (options.team_names ?? []).map((n) => n.trim());

@@ -1,20 +1,19 @@
 /**
- * The pieces that have a still and a clip: a card for each avatar, with its victory scene, its
- * name, a line and its catchphrase, and "De novato a campeón mundial" for the two pupils.
- * It draws the stills, and the clips' frames for `clips.py`.
+ * A card for each avatar: its victory scene, its name, a line and its catchphrase. With `--clips`
+ * it draws the frames of their clips too, for `clips.py`. `make marketing` doesn't, because the
+ * victory scenes are experimental and off in the app.
  *
- *     node tools/marketing/cards.mjs [--stills] [character...]
+ *     node tools/marketing/cards.mjs [--clips] [character...]
  */
 import { readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import { rays } from "./comic.mjs";
 import { avatar, browsing, COLORS, each, FRONTEND, logo, OUT, pageOf, place, served, SITE, WORK } from "./kit.mjs"; // prettier-ignore
 
-const { yellow, red, cream, ink } = COLORS;
+const { yellow, cream, ink } = COLORS;
 const FPS = 30;
 const args = process.argv.slice(2);
 const only = args.filter((arg) => !arg.startsWith("--"));
-const clips = !args.includes("--stills");
+const clips = args.includes("--clips");
 const read = (file) => JSON.parse(readFileSync(join(FRONTEND, "src/lib", file), "utf8"));
 /** The catchphrase of each avatar is the first one chosen in `/dev`. */
 const { voices } = read("published.json");
@@ -77,35 +76,6 @@ const card = (id) => {
   };
 };
 
-const pupil = (id, file, first, then) => ({
-  name: file,
-  file: `story-mode/${file}.png`,
-  seconds: 6,
-  still: 5,
-  css: `body { background: #93A6AD; color: ${ink}; }
-    .t { left: 56px; font-size: 106px; line-height: .95; letter-spacing: 0; white-space: nowrap; transform-origin: 0 50%; }
-    .up { left: 0; right: 0; top: 0; height: 675px; overflow: hidden; }
-    .low { left: 0; right: 0; top: 675px; height: 675px; overflow: hidden; background: ${red}; border-top: 12px solid ${ink}; }
-    .rays { inset: -400px; background: ${rays(1190, 740)}; transform-origin: 1190px 740px; }
-    img { position: absolute; width: 660px; left: 460px; top: 26px; }
-    .ask { left: 60px; top: 438px; font-size: 54px; line-height: normal; color: ${cream}; transform-origin: 0 50%; }`,
-  html: `<div class="abs up"><img src="${avatar(id, "base")}"><div class="abs d t" style="top:215px">${first}</div></div>
-    <div class="abs low"><div class="abs rays"></div><img class="champion" src="${avatar(`${id}_mundial`, "base")}">
-    <div class="abs d t then" style="top:170px;color:${cream}">${then}</div><div class="abs hand ask">¿Podés hacerlo?</div>
-    <div class="abs logo">${logo("left:60px;top:560px;width:250px", true)}</div></div>`,
-  stage() {
-    const { style, part, pop } = window;
-    window.show = (t) => {
-      style(".low").transform = `translateY(${(1 - part(t, 1, 0.3)) ** 3 * 700}px)`;
-      style(".rays").transform = `rotate(${t * 2}deg)`;
-      style(".champion").transform = `translateY(${(1 - pop(t, 1.15, 0.4)) * 500}px)`;
-      style(".then").transform = `scale(${pop(t, 1.6, 0.3)})`;
-      style(".ask").transform = `scale(${pop(t, 2.6, 0.3)})`;
-      style(".logo").opacity = part(t, 3.1, 0.3);
-    };
-  },
-});
-
 /** In the page, for what comes in: how much of it is here, and the same with a bounce. */
 function helpers() {
   const part = (t, from, long) => Math.max(0, Math.min(1, (t - from) / long));
@@ -116,11 +86,7 @@ function helpers() {
   Object.assign(window, { part, pop, style: (of) => document.querySelector(of).style });
 }
 
-const PIECES = [
-  ...Object.keys(CAST).map(card),
-  pupil("novato", "de-novato-a-campeon", "De<br>novato", "a campeón<br>mundial"),
-  pupil("novata", "de-novata-a-campeona", "De<br>novata", "a campeona<br>mundial"),
-];
+const PIECES = Object.keys(CAST).map(card);
 
 await served({ app: false }, () =>
   browsing((browser) =>

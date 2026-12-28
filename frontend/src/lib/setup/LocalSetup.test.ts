@@ -17,6 +17,7 @@ vi.mock("$app/state", async () => ({ page: (await import("./testNav.svelte")).pa
 import { CHARACTER_NAMES } from "$lib/avatar/avatar";
 import { CHAMPION, ROSTER } from "$lib/bots/roster";
 import { teamChampion } from "$lib/bots/teams";
+import { flags, type Flags } from "$lib/flags";
 import { DEFAULT_PROFILE, updateProfile } from "$lib/profile.svelte";
 import { loadAssisted } from "$lib/table/storage";
 import LocalSetup from "./LocalSetup.svelte";
@@ -176,6 +177,24 @@ describe("partida local", () => {
     expect((await started()).body.party).toEqual({ intensity: "caos" });
   });
 
+  it.each(["truco", "escoba"])("has no Modo Fiesta in %s without its flag", async (game) => {
+    const switches = flags as Flags;
+    // Left on by the last table, from when there was one.
+    localStorage.setItem("tableSetup", JSON.stringify({ party: "caos" }));
+    localStorage.setItem(
+      "setup:escoba",
+      JSON.stringify({ options: { party: { intensity: "caos" } } }),
+    );
+    switches.party = false;
+    try {
+      open(game);
+      expect(screen.queryByRole("button", { name: /Modo Fiesta/ })).toBeNull();
+      expect((await started()).body.party ?? null).toBeNull();
+    } finally {
+      switches.party = true;
+    }
+  });
+
   it("changes every bot at once, or draws them", async () => {
     open();
     await fireEvent.click(screen.getByTestId("bots"));
@@ -191,22 +210,20 @@ describe("partida local", () => {
     expect(drawn.size).toBeGreaterThan(3);
   });
 
-  it("changes one place: a person who shares the device, or another bot", async () => {
+  it("changes one place: another bot, and nobody else on this device", async () => {
     open();
     await click("radio", "2 v 2");
-    const places = () =>
-      screen.getAllByRole("button", { name: /Campeón mundial$|En este dispositivo$/ });
+    const places = () => screen.getAllByRole("button", { name: /Campeón mundial$/ });
     await fireEvent.click(places().at(-1)!);
-    await click("radio", "Persona");
-    await fireEvent.input(screen.getByLabelText("Nombre"), { target: { value: "Ana" } });
+    expect(within(menu()!).queryByRole("radio", { name: "Persona" })).toBeNull();
     await click("button", "Cerrar");
-    await fireEvent.click(places()[1]);
+    await fireEvent.click(places()[0]);
     await fireEvent.click(within(menu()!).getByRole("button", { name: /Cambiar/ }));
     const grid = within(screen.getByRole("dialog"));
     const other = grid.getAllByRole("button", { name: /Pagador/ })[0];
     await fireEvent.click(other);
     const table = await started();
-    expect(table.people).toEqual(["Franco", null, null, "Ana"]);
+    expect(table.people).toEqual(["Franco", null, null, null]);
     expect(table.bots[1]).toBe(other.dataset.value);
     expect(table.bots[2]).toBe(teamChampion());
   });
@@ -220,9 +237,7 @@ describe("partida local", () => {
     await click("button", /Personalizar/);
     await click("switch", "Jugar por todo el equipo");
     await click("button", "Cerrar");
-    expect(screen.getAllByRole("button", { name: /Franco.*En este dispositivo$/s })).toHaveLength(
-      3,
-    );
+    expect(screen.getAllByRole("button", { name: /Franco.*Tu lugar$/s })).toHaveLength(3);
     const table = await started();
     expect(table.team).toEqual([0, 2, 4]);
     // One player, one name for all of them.
@@ -351,6 +366,17 @@ describe("partida local of the other card games", () => {
       drawn.add(bot.client_bot ?? bot.level!);
     }
     expect(drawn.size).toBeGreaterThan(2);
+  });
+
+  it("seats a person who shares the device", async () => {
+    open("escoba");
+    await click("radio", "2 v 2");
+    await fireEvent.click(screen.getAllByRole("button", { name: /Contador$/ }).at(-1)!);
+    await click("radio", "Persona");
+    await fireEvent.input(screen.getByLabelText("Nombre"), { target: { value: "Ana" } });
+    await click("button", "Cerrar");
+    expect(screen.getAllByRole("button", { name: /En este dispositivo$/ })).toHaveLength(2);
+    expect((await started()).people).toEqual(["Franco", null, null, "Ana"]);
   });
 
   it("has no one else on this device where the game is a race, nor Modo Fiesta", async () => {

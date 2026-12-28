@@ -1,4 +1,5 @@
-/** The places of a game on this device: this player, bots, and anyone sharing the screen. */
+/** The places of a game on this device: this player, bots, and anyone sharing the screen
+ * (in a game that `sharesDevice`). */
 import { CHARACTERS, wearerOf, type Character } from "$lib/avatar/avatar";
 import { drawBots, drawCharacters } from "$lib/bots/dice";
 

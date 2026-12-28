@@ -31,13 +31,6 @@ class Match:
 `,
     ],
     [
-      "            self.party = PartyRun(self.config.party, self.config)\n",
-      `            self.party = PartyRun(self.config.party, self.config)
-            if "party" in STAGE:
-                self.party.deck = STAGE["party"]
-`,
-    ],
-    [
       "                    cards[s].append(deck.pop())\n",
       `                    cards[s].append(deck.pop())
             if self.staged:
@@ -82,8 +75,8 @@ function staged(name, module, stage) {
 
 /**
  * A phone with nothing open yet.
- *  - `stage`: `score`, `dealer`, `who` plays, the `teams`' names, the `deals` ("7e" is the seven
- *    of espadas), by seat, and Modo Fiesta's `party` cards.
+ *  - `stage`: `score`, `dealer`, `who` plays, the `teams`' names, and the `deals` ("7e" is the
+ *    seven of espadas), by seat.
  *  - `keep`: what else is in its localStorage.
  */
 export async function phone(browser, { lang = "es", scale = 3, profile = {}, stage, keep = {} }) {
