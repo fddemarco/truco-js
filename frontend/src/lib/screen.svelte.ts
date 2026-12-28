@@ -2,7 +2,7 @@
  * Full screen on phones, and installing the app.
  *
  * Mobile browsers have no full-screen command of their own, so on a touch screen the app
- * offers one (`ScreenButton`, the table menus): the Fullscreen API, which Android allows and
+ * offers one at the tables, and only there (`ScreenButton`, the table menus): the Fullscreen API, which Android allows and
  * iPhones don't (there the button never shows). Desktop browsers have their own (F11), so
  * the app asks for nothing there.
  *
