@@ -1,6 +1,6 @@
 # Money buys only permanent things, and never fósforos
 
-- **Status:** Accepted. That fósforos are only earned by playing is superseded by [Sharing the app pays fósforos](2026-12-27-sharing-pays-not-installing.md) and [The chat stickers are files of the app](2026-12-27-stickers-are-files-of-the-app.md). That nothing free before the shop is sold is superseded, for one pet, by [Pochoclo is sold for fósforos](2026-12-28-pochoclo-is-sold-for-fosforos.md). Nothing is sold for money since 2026-12-28, when its one thing, a pet, [was taken out](../ui-decisions/2026-12-28-nocturna-pharaoh-and-no-tiburcio.md): the rule holds for the next one
+- **Status:** Accepted. That money buys only permanent things, and that fósforos are never sold, is superseded by [Fósforos are sold in packs](2026-12-28-fosforos-are-sold-in-packs.md), once it is built. That fósforos are only earned by playing is superseded by [Sharing the app pays fósforos](2026-12-27-sharing-pays-not-installing.md) and [The chat stickers are files of the app](2026-12-27-stickers-are-files-of-the-app.md). That nothing free before the shop is sold is superseded, for one pet, by [Pochoclo is sold for fósforos](2026-12-28-pochoclo-is-sold-for-fosforos.md). Nothing is sold for money since 2026-12-28, when its one thing, a pet, [was taken out](../ui-decisions/2026-12-28-nocturna-pharaoh-and-no-tiburcio.md): the rule holds for the next one
 - **Date:** 2026-12-24
 
 ## Context

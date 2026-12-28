@@ -1,6 +1,6 @@
 # The story's waits are skipped with fósforos, never with money
 
-- **Status:** Accepted
+- **Status:** Accepted. That money never skips a wait, not even through fósforos, and that the waits have to go if fósforos are sold, is superseded by [Fósforos are sold in packs](2026-12-28-fosforos-are-sold-in-packs.md)
 - **Date:** 2026-12-27
 
 ## Context
