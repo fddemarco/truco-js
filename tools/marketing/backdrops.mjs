@@ -1,6 +1,7 @@
 /**
  * What is around the filmed phone in the gameplay video, for `video.py`: the backdrop of each
- * caption, the title that lights match by match, and the closing card.
+ * caption, the title that lights match by match, and the
+ * closing card with its two sentences.
  *
  *     node tools/marketing/backdrops.mjs
  */
@@ -36,10 +37,17 @@ const opening = Array.from({ length: 16 }, (_, k) =>
   ),
 );
 const closing = Array.from({ length: 4 }, (_, k) =>
-  night(
-    `closing-${k}.png`,
-    `${glow(0)}${title(640, { flicker: k + 1 })}
-    <div class="abs d" style="left:0;right:0;top:1000px;text-align:center;font-size:92px;color:${cream}">Las mentiras<br>las ponés vos.</div>`,
-  ),
+  night(`closing-${k}.png`, glow(0) + title(640, { flicker: k + 1 })),
 );
-await draw([...captions, ...opening, ...closing], join(WORK, "video"));
+// Over the closing, one after the other.
+const SENTENCES = [
+  ["Traemos las cartas.", cream],
+  ["Las mentiras las ponés vos.", yellow],
+];
+const sentences = SENTENCES.map(([text, color], i) => ({
+  name: `sentence-${i}.png`,
+  h: 150,
+  clear: true,
+  html: `<div class="abs d" style="left:0;right:0;top:20px;text-align:center;font-size:96px;color:${color}">${text}</div>`,
+}));
+await draw([...captions, ...opening, ...closing, ...sentences], join(WORK, "video"));

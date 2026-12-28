@@ -75,7 +75,9 @@ def cuts(turns: dict[str, float], win: dict[str, float]) -> list[Cut]:
     ]
 
 
-OPENING, CLOSING = 1.5, 2.6
+OPENING, CLOSING = 1.5, 3.7
+# The closing's sentences: the second when each one comes in, and how far down it is.
+SENTENCES = [(0.35, 1000), (1.55, 1130)]
 type Frame = tuple[str, int] | tuple[Cut, float, int]
 
 
@@ -96,6 +98,10 @@ class Film:
         self.takes = {name: Take(name) for name in ("senas", "round", "win")}
         self.opening = [picture(f"opening-{k:02d}.png") for k in range(16)]
         self.closing = [picture(f"closing-{k}.png") for k in range(4)]
+        self.sentences = [
+            Image.open(WORK / "video" / f"sentence-{i}.png").convert("RGBA")
+            for i in range(len(SENTENCES))
+        ]
         captions = ("senas", "round", "win", "retruco")
         self.captions = {name: picture(f"caption-{name}.png") for name in captions}
         self.mask = rounded()
@@ -124,7 +130,7 @@ class Film:
         if len(frame) == 2:
             part, i = frame
             if part == "closing":
-                return self.closing[i // 3 % 4]
+                return self.close(i)
             lit = i * 11 // FPS
             return self.opening[lit if lit < 12 else 12 + i // 3 % 4]
         cut, t, rise = frame
@@ -136,6 +142,16 @@ class Film:
         size = (PHONE, round(PHONE * screen.height / screen.width))
         screen = screen.resize(size, Image.Resampling.BILINEAR)
         image.paste(screen.crop((0, 0, PHONE, HEIGHT - TOP)), (LEFT, TOP + down), self.mask)
+        return image
+
+    def close(self, i: int) -> Image.Image:
+        """The closing's frame `i`: each sentence comes up into its place in a third of a second."""
+        image = self.closing[i // 3 % 4].copy()
+        for (start, top), sentence in zip(SENTENCES, self.sentences, strict=True):
+            come = min(1.0, (i / FPS - start) * 3)
+            if come > 0:
+                alpha = sentence.getchannel("A").point(lambda a, come=come: round(a * come))
+                image.paste(sentence, (0, top + round(60 * (1 - come) ** 3)), alpha)
         return image
 
     def sheet(self) -> None:
