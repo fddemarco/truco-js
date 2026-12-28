@@ -122,7 +122,8 @@ Rules:
 ## Layout
 
 - **Nothing grows past the window.** No page scrolls as a whole, and nothing scrolls
-  sideways. A part that can outgrow its place scrolls up and down inside itself (`min-h-0`,
+  sideways but the end's tabs, a carousel ([Screens and chrome](#screens-and-chrome)). A
+  part that can outgrow its place scrolls up and down inside itself (`min-h-0`,
   `overflow-y-auto`), like the rail's scoreboard.
 - **A panel takes its place's width, and what hangs from a button stays in the window.**
   A part of the rail is `w-full`, never a width of its own (the rail's changes with the
@@ -445,9 +446,13 @@ the bottom right on a computer and along the bottom on a phone:
   simulated, is never said, and neither is the sentence around it.
 - **The end's summaries are tabs that share one box.** The general one first, then one per
   player: the viewer, their team, the rivals, each with their face ringed in their team's
-  colour. Everyone can open them all. The tabs share the width (they never scroll sideways,
-  with six players on a phone either), and the panel is as tall as its tallest summary, so
-  changing tabs moves nothing; each summary scrolls by itself under the result and the tabs.
+  colour. Everyone can open them all. The tabs are a carousel, three in sight: it slides with
+  its arrows or a finger, and keeps the open one in the middle. A 1 v 1's three fit, so it
+  has no arrows. It is the one thing that scrolls sideways. The panel is as tall as its
+  tallest summary, so changing tabs moves nothing; each summary scrolls by itself under the
+  result and the tabs.
+- **A summary's best mano and best tanto show their cards:** the three of the mano, and only
+  the ones that make the tanto, beside its number.
 
 ## Checklist for a UI change
 
@@ -458,7 +463,7 @@ the bottom right on a computer and along the bottom on a phone:
 - [ ] Are the colours from the table above, with team colours only on teams?
 - [ ] Does it work the same by mouse, finger and key?
 - [ ] Is anything only there to teach the keys hidden by Tab?
-- [ ] No page or panel scrolls sideways, and nothing goes past the window, at 360×640,
+- [ ] No page or panel scrolls sideways (the end's tabs do), and nothing goes past the window, at 360×640,
       390×844, 900×700, 1366×600 and 1920×1080?
 - [ ] Are new animations on `--pace`, with reduced motion respected?
 - [ ] Are strings in `t()`, in both languages, with game terms in Spanish?

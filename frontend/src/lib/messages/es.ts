@@ -177,6 +177,8 @@ export const es = {
   "stat.prudent": "El más prudente: {name} (no quiero o al mazo: {value}).",
   "end.tabs": "Resúmenes",
   "end.general": "General",
+  "end.previous": "Resumen anterior",
+  "end.next": "Resumen siguiente",
   "player.average": "mesa: {value}",
   "player.mano": "mano {mano}",
   "player.cantos": "{truco} truco · {envido} envido",

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/svelte";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GameView, PlayerSummary } from "$lib/api/client";
 import GameOver from "./GameOver.svelte";
 
@@ -53,6 +53,17 @@ const view = {
         { number: 7, suit: "espada" },
       ],
     },
+    {
+      key: "best_tanto",
+      seat: 1,
+      value: 33,
+      mano: 2,
+      cards: [
+        { number: 3, suit: "oro" },
+        { number: 7, suit: "copa" },
+        { number: 6, suit: "copa" },
+      ],
+    },
     { key: "liar", seat: 0, value: 3, mano: null, cards: [] },
     { key: "something_new", seat: 1, value: 1, mano: null, cards: [] },
   ],
@@ -66,6 +77,8 @@ function setup(myTeam: number | null, changes: Partial<GameView> = {}) {
   });
 }
 
+afterEach(() => vi.restoreAllMocks());
+
 describe("GameOver", () => {
   it("celebrates a win, with the final score and the facts as medallions", () => {
     setup(0);
@@ -75,13 +88,27 @@ describe("GameOver", () => {
     expect(screen.getByTestId("manos").textContent).toContain("12 manos");
     // a short title, who and the number or the cards; an unknown fact is left out
     const facts = within(screen.getByTestId("facts")).getAllByRole("listitem");
-    expect(facts).toHaveLength(2);
+    expect(facts).toHaveLength(3);
     const liar = screen.getByTestId("fact-liar");
     expect(liar.textContent).toContain("Mentiroso");
     expect(liar.textContent).toContain("P0");
     expect(liar.textContent).toContain("3");
     const hand = screen.getByTestId("fact-strongest_hand");
     expect(hand.querySelectorAll("img[alt='1 de espadas']")).toHaveLength(1);
+  });
+
+  it("shows the cards of the best mano and those that make the best tanto, in every summary", () => {
+    setup(0);
+    const cards = (id: string) =>
+      [...screen.getByTestId(id).querySelectorAll("img[alt*=' de ']")].map((el) =>
+        el.getAttribute("alt"),
+      );
+    expect(cards("fact-strongest_hand")).toEqual(["1 de espadas", "1 de bastos", "7 de espadas"]);
+    expect(screen.getByTestId("fact-strongest_hand").textContent).not.toContain("37");
+    expect(cards("fact-best_tanto")).toEqual(["7 de copas", "6 de copas"]);
+    expect(screen.getByTestId("fact-best_tanto").textContent).toContain("33");
+    expect(cards("player-3-strongest_hand")).toHaveLength(3);
+    expect(cards("player-3-best_tanto")).toEqual(["7 de copas", "6 de copas"]);
   });
 
   it("keeps each fact's sentence as its tooltip", () => {
@@ -111,7 +138,11 @@ describe("GameOver", () => {
     setup(0);
     expect(screen.getByRole("link", { name: "Nueva partida" }).getAttribute("href")).toBe("/truco");
     expect(screen.getByRole("link", { name: "Inicio" }).getAttribute("href")).toBe("/truco");
-    expect(screen.queryByRole("button")).toBeNull();
+    // the only buttons are the carousel's arrows
+    expect(screen.getAllByRole("button").map((el) => el.getAttribute("aria-label"))).toEqual([
+      "Resumen anterior",
+      "Resumen siguiente",
+    ]);
   });
 
   it("opens on the general summary, with a tab for every player, own team first", () => {
@@ -132,7 +163,7 @@ describe("GameOver", () => {
     expect(screen.getByRole("tabpanel", { name: "General" })).toBeTruthy();
   });
 
-  it("shows any player's own numbers, a rival's too, with the facts they lead", async () => {
+  it("shows any player's own numbers, a rival's too", async () => {
     setup(0);
     await fireEvent.click(screen.getByRole("tab", { name: "P3" }));
     const panel = screen.getByRole("tabpanel", { name: "P3" });
@@ -147,8 +178,6 @@ describe("GameOver", () => {
     expect(within(panel).getByTestId("player-3-prudent").textContent).toContain(
       "1 no quiero · 2 mazo",
     );
-    expect(within(panel).getAllByTestId("award")).toHaveLength(1);
-    expect(within(panel).getByTestId("award").textContent).toContain("Mejor mano");
   });
 
   it("gives a spectator every tab", () => {
@@ -171,6 +200,38 @@ describe("GameOver", () => {
     expect(document.activeElement).toBe(last);
     await fireEvent.keyDown(last, { key: "ArrowRight" });
     expect(general.getAttribute("aria-selected")).toBe("true");
+  });
+
+  it("turns to the next and the previous summary with its arrows, round the ends", async () => {
+    setup(0);
+    const selected = () => screen.getByRole("tab", { selected: true }).textContent?.trim();
+    const next = screen.getByRole("button", { name: "Resumen siguiente" });
+    const previous = screen.getByRole("button", { name: "Resumen anterior" });
+    await fireEvent.click(next);
+    expect(selected()).toBe("P0");
+    await fireEvent.click(previous);
+    await fireEvent.click(previous);
+    expect(selected()).toBe("P3");
+    await fireEvent.click(next);
+    expect(selected()).toBe("General");
+  });
+
+  it("keeps the open tab in the middle, and a swiped strip where it was left", async () => {
+    vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(300);
+    const props = { view, myTeam: 0, nameOf: (s: number) => `P${s}` };
+    const { rerender } = render(GameOver, props);
+    const strip = screen.getByRole("tablist");
+    await fireEvent.click(screen.getByRole("tab", { name: "P2" }));
+    expect(strip.scrollLeft).toBe(100);
+    strip.scrollLeft = 200;
+    await rerender({ ...props, view: { ...view, player_stats: [...view.player_stats] } });
+    expect(strip.scrollLeft).toBe(200);
+  });
+
+  it("has no arrows in a 1 v 1: its three tabs fit", () => {
+    setup(0, { player_stats: view.player_stats.slice(0, 2) });
+    expect(screen.getAllByRole("tab")).toHaveLength(3);
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
   it("has no tabs without the players' summaries", () => {

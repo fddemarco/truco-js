@@ -2,11 +2,12 @@
   import type { GameView } from "$lib/api/client";
   import { avatarSrc, characterFor } from "$lib/avatar/avatar";
   import { cardBack } from "$lib/cardBack";
-  import { cardName, suitSrc, type Suit } from "$lib/cards";
+  import { cardName, suitSrc, tantoCards, type Suit } from "$lib/cards";
   import { isMessageKey, t } from "$lib/i18n.svelte";
   import { newGame, tableExit } from "$lib/table/exit";
   import { off } from "$lib/view";
   import Gained from "$lib/achievements/Gained.svelte";
+  import Icon from "./Icon.svelte";
   import PlayerSummary from "./PlayerSummary.svelte";
   import StatTile from "./StatTile.svelte";
 
@@ -47,8 +48,9 @@
           key: f.key,
           title: t(title),
           seat,
-          value: f.value,
-          cards: f.key === "strongest_hand" ? f.cards : [],
+          // the best hand is its cards; its strength is a number nobody at the table knows
+          value: f.key === "strongest_hand" ? null : f.value,
+          cards: f.key === "best_tanto" ? tantoCards(f.cards) : f.cards,
           text: t(key, {
             name: seat !== null ? nameOf(seat) : "",
             value: f.value ?? "",
@@ -89,6 +91,23 @@
   let tab = $state<Tab>("general");
   let tabList = $state<HTMLElement>();
 
+  // The tabs are a carousel: three in sight, and the open one in the middle when it can be. The
+  // general one and a 1 v 1's two players fit, so they have no arrows and nothing to scroll.
+  const IN_SIGHT = 3;
+  const carousel = $derived(tabs.length > IN_SIGHT);
+  // On its own, so a new view with the same tabs doesn't pull back a strip that was swiped.
+  const open = $derived(tabs.indexOf(tab));
+
+  // scrollLeft, not scrollIntoView, which would scroll the table behind too.
+  $effect(() => {
+    if (tabList) tabList.scrollLeft = ((open - 1) * tabList.clientWidth) / IN_SIGHT;
+  });
+
+  /** To the tab before or after the open one, round the ends. */
+  function turn(by: 1 | -1) {
+    tab = tabs[(open + by + tabs.length) % tabs.length];
+  }
+
   function teamOf(seat: number): number {
     return view.seats[seat].team;
   }
@@ -101,17 +120,16 @@
 
   /** The arrows, Home and End move between the tabs, as in any tab list. */
   function onTabKey(e: KeyboardEvent) {
-    const at = tabs.indexOf(tab);
     const to = {
-      ArrowRight: (at + 1) % tabs.length,
-      ArrowLeft: (at - 1 + tabs.length) % tabs.length,
+      ArrowRight: (open + 1) % tabs.length,
+      ArrowLeft: (open - 1 + tabs.length) % tabs.length,
       Home: 0,
       End: tabs.length - 1,
     }[e.key];
     if (to === undefined) return;
     e.preventDefault();
     tab = tabs[to];
-    tabList?.querySelectorAll<HTMLElement>("[role=tab]")[to]?.focus();
+    tabList?.querySelectorAll<HTMLElement>("[role=tab]")[to]?.focus({ preventScroll: true });
   }
 
   // Win: the four suits rain down in gold. Lose: face-down cards drift down and fade.
@@ -123,6 +141,19 @@
     suit: SUITS[i % 4],
   }));
 </script>
+
+{#snippet arrow(side: "previous" | "next")}
+  {@const label = t(`end.${side}`)}
+  <button
+    type="button"
+    class="grid w-10 shrink-0 place-items-center rounded-lg text-amber-100/70 outline-none hover:bg-black/15 hover:text-amber-50 focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-inset"
+    aria-label={label}
+    title={label}
+    onclick={() => turn(side === "next" ? 1 : -1)}
+  >
+    <Icon name={side === "next" ? "chevronRight" : "chevronLeft"} class="h-6 w-6" />
+  </button>
+{/snippet}
 
 <div
   class="end absolute inset-0 z-50 flex items-center justify-center overflow-clip"
@@ -192,47 +223,50 @@
     </nav>
 
     {#if players.length}
-      <!-- A tab each, sharing the width: no scrolling sideways with six players on a phone. -->
-      <div
-        class="flex shrink-0 gap-0.5 border-b border-amber-100/15 sm:gap-1"
-        role="tablist"
-        tabindex="-1"
-        aria-label={t("end.tabs")}
-        bind:this={tabList}
-        onkeydown={onTabKey}
-      >
-        {#each tabs as id (id)}
-          <button
-            type="button"
-            role="tab"
-            id="end-tab-{id}"
-            aria-controls="end-panel-{id}"
-            aria-selected={tab === id}
-            aria-label={id === "general" ? t("end.general") : nameOf(id)}
-            title={id === "general" ? t("end.general") : nameOf(id)}
-            tabindex={tab === id ? 0 : -1}
-            class="tab flex min-w-0 flex-1 flex-col items-center gap-1 rounded-t-lg border-b-2 px-0.5 pt-1.5 pb-1 text-[0.65rem] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:text-xs {tab ===
-            id
-              ? 'border-amber-400 bg-black/25 text-amber-200'
-              : 'border-transparent text-amber-100/70 hover:bg-black/15 hover:text-amber-50'}"
-            onclick={() => (tab = id)}
-          >
-            {#if id === "general"}
-              <img src="/ui/stats/manos.svg" alt="" class="h-8 w-8" />
-            {:else}
-              <img
-                src={avatarSrc(character(id))}
-                alt=""
-                class="h-8 w-8 rounded-full bg-amber-950 object-cover ring-2 {teamOf(id)
-                  ? 'ring-rose-300'
-                  : 'ring-indigo-300'}"
-              />
-            {/if}
-            <span class="max-w-full truncate"
-              >{id === "general" ? t("end.general") : nameOf(id)}</span
+      <div class="flex shrink-0 items-stretch border-b border-amber-100/15">
+        {#if carousel}{@render arrow("previous")}{/if}
+        <div
+          class="strip flex min-w-0 flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden motion-safe:scroll-smooth"
+          role="tablist"
+          tabindex="-1"
+          aria-label={t("end.tabs")}
+          bind:this={tabList}
+          onkeydown={onTabKey}
+        >
+          {#each tabs as id (id)}
+            <button
+              type="button"
+              role="tab"
+              id="end-tab-{id}"
+              aria-controls="end-panel-{id}"
+              aria-selected={tab === id}
+              aria-label={id === "general" ? t("end.general") : nameOf(id)}
+              title={id === "general" ? t("end.general") : nameOf(id)}
+              tabindex={tab === id ? 0 : -1}
+              class="tab flex min-w-0 shrink-0 basis-1/3 snap-start flex-col items-center gap-1 rounded-t-lg border-b-2 px-1 pt-1.5 pb-1 text-xs font-semibold outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-300 {tab ===
+              id
+                ? 'border-amber-400 bg-black/25 text-amber-200'
+                : 'border-transparent text-amber-100/70 hover:bg-black/15 hover:text-amber-50'}"
+              onclick={() => (tab = id)}
             >
-          </button>
-        {/each}
+              {#if id === "general"}
+                <img src="/ui/stats/manos.svg" alt="" class="h-8 w-8" />
+              {:else}
+                <img
+                  src={avatarSrc(character(id))}
+                  alt=""
+                  class="h-8 w-8 rounded-full bg-amber-950 object-cover ring-2 {teamOf(id)
+                    ? 'ring-rose-300'
+                    : 'ring-indigo-300'}"
+                />
+              {/if}
+              <span class="max-w-full truncate"
+                >{id === "general" ? t("end.general") : nameOf(id)}</span
+              >
+            </button>
+          {/each}
+        </div>
+        {#if carousel}{@render arrow("next")}{/if}
       </div>
     {/if}
 
@@ -253,7 +287,7 @@
                 title={f.title}
                 text={f.text}
                 face={avatarSrc(character(f.seat!))}
-                value={f.cards.length ? null : f.value}
+                value={f.value}
                 cards={f.cards}
                 index={i}
               >
@@ -270,7 +304,6 @@
             {average}
             name={nameOf(p.seat)}
             teamName={view.team_names[teamOf(p.seat)]}
-            awards={awards.filter((f) => f.seat === p.seat).map((f) => f.key)}
           />
         </div>
       {/each}
@@ -324,6 +357,9 @@
     animation-timing-function: linear;
     animation-duration: 5s;
     opacity: 0.7;
+  }
+  .strip {
+    scrollbar-width: none;
   }
   .panels {
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);

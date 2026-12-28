@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { PlayerSummary } from "$lib/api/client";
-  import { cardName, type Suit } from "$lib/cards";
-  import { t, type MessageKey } from "$lib/i18n.svelte";
+  import { cardName, tantoCards, type Suit } from "$lib/cards";
+  import { t } from "$lib/i18n.svelte";
   import StatTile from "./StatTile.svelte";
 
   interface Props {
@@ -10,11 +10,9 @@
     average: number;
     name: string;
     teamName: string;
-    /** The general summary's facts this player leads, by key. */
-    awards: string[];
   }
 
-  let { summary: s, average, name, teamName, awards }: Props = $props();
+  let { summary: s, average, name, teamName }: Props = $props();
 
   type Tile = {
     /** Its medallion and texts: `player.<key>`, `playerText.<key>`. */
@@ -53,6 +51,7 @@
     {
       key: "best_tanto",
       value: s.best_tanto.value,
+      cards: tantoCards(s.best_tanto.cards),
       note: t("player.mano", { mano: s.best_tanto.mano }),
       vars: {
         value: s.best_tanto.value,
@@ -79,23 +78,12 @@
 </script>
 
 <div class="flex flex-col gap-3">
-  <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
-    <h3 class="min-w-0 truncate text-lg font-black">
-      {name}
-      <span class="text-sm font-semibold {s.seat % 2 ? 'text-rose-200' : 'text-indigo-200'}"
-        >{teamName}</span
-      >
-    </h3>
-    {#each awards as key (key)}
-      <span
-        class="inline-flex items-center gap-1 rounded-full bg-amber-400/15 py-0.5 pr-2.5 pl-0.5 text-xs font-bold text-amber-200 ring-1 ring-amber-300/40"
-        data-testid="award"
-      >
-        <img src="/ui/stats/{key}.svg" alt="" class="h-5 w-5" />
-        {t(`statTitle.${key}` as MessageKey)}
-      </span>
-    {/each}
-  </div>
+  <h3 class="truncate text-center text-lg font-black">
+    {name}
+    <span class="text-sm font-semibold {s.seat % 2 ? 'text-rose-200' : 'text-indigo-200'}"
+      >{teamName}</span
+    >
+  </h3>
   <ul class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
     {#each tiles as tile, i (tile.key)}
       <StatTile

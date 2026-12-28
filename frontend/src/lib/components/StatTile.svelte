@@ -46,16 +46,19 @@
   </div>
   <span class="text-[0.65rem] font-bold tracking-wider text-amber-200/80 uppercase">{title}</span>
   {@render children?.()}
-  {#if cards.length}
-    <span class="flex gap-0.5" aria-hidden="true">
-      {#each cards as c (`${c.number}-${c.suit}`)}
-        <PlayingCard number={c.number} suit={c.suit as Suit} class="w-6" />
-      {/each}
-    </span>
-  {/if}
-  {#if value != null}
-    <span class="font-mono text-2xl leading-none font-black text-amber-300">{value}</span>
-  {/if}
+  <!-- side by side, so a tile with both is as tall as one with only the cards -->
+  <span class="flex items-center gap-2">
+    {#if value != null}
+      <span class="font-mono text-2xl leading-none font-black text-amber-300">{value}</span>
+    {/if}
+    {#if cards.length}
+      <span class="flex gap-0.5" aria-hidden="true">
+        {#each cards as c (`${c.number}-${c.suit}`)}
+          <PlayingCard number={c.number} suit={c.suit as Suit} class="w-6" />
+        {/each}
+      </span>
+    {/if}
+  </span>
   <span
     {id}
     role="tooltip"

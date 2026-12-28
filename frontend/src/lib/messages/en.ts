@@ -175,6 +175,8 @@ export const en: Record<SharedKey, string> = {
   "stat.prudent": "Most cautious: {name} (no quiero or to the mazo: {value}).",
   "end.tabs": "Summaries",
   "end.general": "General",
+  "end.previous": "Previous summary",
+  "end.next": "Next summary",
   "player.average": "table: {value}",
   "player.mano": "mano {mano}",
   "player.cantos": "{truco} truco · {envido} envido",
