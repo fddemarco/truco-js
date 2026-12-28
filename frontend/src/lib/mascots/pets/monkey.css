@@ -1,0 +1,54 @@
+.mascot.monkey {
+  --step: 0.2s;
+}
+.mascot.monkey .tail {
+  transform-origin: 176px 160px;
+  animation: mascot-swish 1.7s ease-in-out infinite alternate;
+}
+.mascot.monkey .arm.l {
+  transform-origin: 124px 126px;
+}
+.mascot.monkey .arm.r {
+  transform-origin: 176px 126px;
+  --f: -1;
+}
+.mascot.monkey:is([data-mood="happy"], [data-pose="walk"]) .arm {
+  animation: mascot-reach 0.22s ease-in-out infinite alternate;
+}
+@keyframes mascot-reach {
+  from {
+    transform: rotate(calc(var(--f, 1) * 95deg));
+  }
+  to {
+    transform: rotate(calc(var(--f, 1) * 130deg));
+  }
+}
+/* a somersault to each side */
+.mascot.monkey[data-mood="trick"] .hop {
+  transform-origin: 150px 116px;
+  animation: mascot-somersault 2.6s ease-in-out both;
+}
+@keyframes mascot-somersault {
+  0%,
+  100% {
+    transform: none;
+  }
+  8% {
+    transform: translateY(8px) scale(1.05, 0.92);
+  }
+  28% {
+    transform: translate(26px, -34px) rotate(180deg);
+  }
+  46% {
+    transform: translate(44px, 0) rotate(360deg);
+  }
+  50% {
+    transform: translate(44px, 8px) rotate(360deg) scale(1.05, 0.92);
+  }
+  74% {
+    transform: translate(22px, -34px) rotate(180deg);
+  }
+  94% {
+    transform: none;
+  }
+}

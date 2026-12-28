@@ -4,7 +4,8 @@ import { pretend, refundAll, setNextOutcome, settlePending } from "./pretend";
 import { emptyPurse, has, isUsed } from "./purse.svelte";
 import { askPrices, pay, restore, till } from "./till.svelte";
 
-const pet = itemOf("pet-carpincho")!;
+// Nothing is sold for money today: as if this pet were.
+const pet = Object.assign(itemOf("pet-chick")!, { product: "pet_test" });
 
 beforeEach(() => {
   emptyPurse();

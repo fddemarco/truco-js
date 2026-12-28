@@ -1,6 +1,7 @@
 <script lang="ts">
   import { usedCoat } from "$lib/shop/purse.svelte";
   import MascotDrawing from "./MascotDrawing.svelte";
+  import { RIGS } from "./rigs";
   import type { Pet, Step } from "./visits";
 
   /**
@@ -9,14 +10,12 @@
    */
   interface Props {
     who: Pet;
-    step: Step;
+    step: Pick<Step, "pose" | "mood" | "box">;
     /** The game whose matchbox she brings. */
     game?: string;
     onTap: () => void;
   }
   let { who, step, game, onTap }: Props = $props();
-
-  const NAMES: Record<Pet, string> = { cat: "Nocturna", dog: "Pochoclo", carpincho: "Tiburcio" };
 
   let svg = $state<SVGSVGElement>();
   let gaze = $state({ x: 0, y: 0 });
@@ -40,7 +39,7 @@
   <button
     type="button"
     tabindex="-1"
-    aria-label={NAMES[who]}
+    aria-label={RIGS[who].name}
     onpointerdown={(e) => e.preventDefault()}
     onmousedown={(e) => e.preventDefault()}
     onclick={onTap}

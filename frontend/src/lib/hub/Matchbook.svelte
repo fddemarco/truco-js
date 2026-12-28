@@ -24,6 +24,7 @@
     {/each}
   </svg>
   <img
+    data-box={game.id}
     src="{src}.webp"
     srcset="{src}-tiny.webp 320w, {src}-small.webp 480w, {src}.webp {size.width}w"
     sizes={big ? "(min-width: 640px) 22rem, 20rem" : "(min-width: 640px) 14rem, 36vw"}

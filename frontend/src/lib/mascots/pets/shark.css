@@ -1,0 +1,61 @@
+.mascot.shark {
+  --step: 0.7s;
+}
+.mascot.shark .ripples {
+  transform-origin: 150px 178px;
+  animation: mascot-ripple 2.4s ease-out infinite;
+}
+@keyframes mascot-ripple {
+  from {
+    opacity: 1;
+    transform: scale(0.82);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.16);
+  }
+}
+.mascot.shark .fin.l {
+  transform-origin: 106px 134px;
+}
+.mascot.shark .fin.r {
+  transform-origin: 194px 134px;
+  --f: -1;
+}
+.mascot.shark[data-mood="happy"] .fin {
+  animation: mascot-flutter 0.2s ease-in-out infinite alternate;
+}
+/* three bites at the air */
+.mascot.shark .jaw {
+  transform-origin: 150px 104px;
+}
+.mascot.shark[data-mood="sleep"] .jaw {
+  transform: scaleY(0.3);
+}
+.mascot.shark[data-mood="trick"] .jaw {
+  animation: mascot-bite 0.52s cubic-bezier(0.4, 0, 0.6, 1) 5;
+}
+@keyframes mascot-bite {
+  0%,
+  100% {
+    transform: none;
+  }
+  45% {
+    transform: scaleY(1.32);
+  }
+  70% {
+    transform: scaleY(0.24);
+  }
+}
+.mascot.shark[data-mood="trick"] .dive {
+  transform-origin: 150px 180px;
+  animation: mascot-lunge 0.52s ease-in-out 5;
+}
+@keyframes mascot-lunge {
+  45% {
+    transform: scale(0.97, 1.05);
+  }
+  70% {
+    transform: scale(1.03, 0.97);
+  }
+}

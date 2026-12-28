@@ -42,7 +42,7 @@
       </g>
     {/each}
   </svg>
-  <div class="sleeve">
+  <div class="sleeve" data-box={game.id}>
     {#if painted}
       <img
         class="label"

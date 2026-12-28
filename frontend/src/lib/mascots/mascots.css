@@ -328,6 +328,27 @@
 .mascot.cat:is([data-mood="glare"], [data-mood="fangs"]) .ear.r {
   transform: rotate(20deg);
 }
+/* a paw on something that isn't hers */
+.mascot.cat .swat {
+  opacity: 0;
+  transform-origin: 174px 112px;
+}
+.mascot.cat[data-mood="swat"] .swat {
+  opacity: 1;
+  animation: mascot-swat 0.6s cubic-bezier(0.4, 0, 0.3, 1) both;
+}
+@keyframes mascot-swat {
+  0%,
+  100% {
+    transform: rotate(24deg);
+  }
+  35% {
+    transform: rotate(10deg);
+  }
+  60% {
+    transform: rotate(-16deg);
+  }
+}
 /* the game's box: in her mouth, and set down */
 .mascot.cat .carried {
   display: none;
@@ -600,82 +621,36 @@
   }
 }
 
-/* ---- The carpincho ---- */
-.mascot.carpincho :is(.shut, .zzz) {
+/* ---- The rest: what their drawings share (kit.ts); each one's own is in its file in pets/ ---- */
+.mascot .kit :is(.shut, .joy, .zzz) {
   opacity: 0;
 }
-.mascot.carpincho .eye {
-  animation-duration: 6s;
+.mascot[data-mood="sleep"] .kit :is(.shut, .zzz),
+.mascot[data-mood="happy"] .kit .joy {
+  opacity: 1;
 }
-.mascot.carpincho .nod {
-  transform-origin: 172px 84px;
-  animation: mascot-chew 3.6s ease-in-out infinite;
+.mascot:is([data-mood="sleep"], [data-mood="happy"]) .kit .open {
+  opacity: 0;
 }
-@keyframes mascot-chew {
-  0%,
-  45%,
-  100% {
-    transform: none;
-  }
-  55%,
-  75% {
-    transform: rotate(3deg);
-  }
-  65%,
-  85% {
-    transform: rotate(1deg);
-  }
-}
-.mascot.carpincho .orange {
-  transform-origin: 176px 26px;
-  animation: mascot-balance 2.2s ease-in-out infinite alternate;
-}
-@keyframes mascot-balance {
-  from {
-    transform: rotate(-6deg);
-  }
-  to {
-    transform: rotate(6deg);
-  }
-}
-.mascot.carpincho .breath {
+.mascot .kit :is(.breath, .hop, .waddle) {
   transform-origin: 150px 180px;
 }
-.mascot.carpincho[data-mood="sleep"] :is(.shut, .zzz) {
-  opacity: 1;
+.mascot[data-mood="sleep"] .kit .breath {
+  animation: mascot-breathe 4s ease-in-out infinite;
 }
-.mascot.carpincho[data-mood="sleep"] .open {
-  opacity: 0;
+.mascot[data-mood="happy"] .kit .hop {
+  animation: mascot-hop 0.5s cubic-bezier(0.3, 0, 0.6, 1) infinite;
 }
-.mascot.carpincho[data-mood="sleep"] .breath {
-  animation: mascot-breathe 4.6s ease-in-out infinite;
+.mascot .kit .waddle {
+  animation: mascot-waddle calc(var(--step) * 2) ease-in-out infinite;
 }
-.mascot.carpincho[data-mood="sleep"] .nod {
-  animation: mascot-rest 4.6s ease-in-out infinite;
-}
-.mascot.carpincho[data-mood="sleep"] .orange {
-  animation: none;
-}
-/* tapped: up goes the orange, and he has it again */
-.mascot.carpincho[data-mood="happy"] .open {
-  opacity: 0;
-}
-.mascot.carpincho[data-mood="happy"] .shut {
-  opacity: 1;
-}
-.mascot.carpincho[data-mood="happy"] .orange {
-  animation: mascot-juggle 1s cubic-bezier(0.3, 0, 0.7, 1) 3;
-}
-@keyframes mascot-juggle {
+@keyframes mascot-waddle {
   0%,
   100% {
-    transform: none;
+    transform: rotate(-4deg);
   }
-  45% {
-    transform: translateY(-46px) rotate(200deg);
-  }
-  90% {
-    transform: rotate(360deg);
+  50% {
+    transform: rotate(4deg);
   }
 }
 

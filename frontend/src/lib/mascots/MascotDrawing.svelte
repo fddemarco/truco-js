@@ -1,14 +1,13 @@
 <script lang="ts">
-  import { carpincho } from "./carpincho";
   import { dress, type Coat } from "./coats";
-  import { cat, dog } from "./drawing";
+  import { RIGS } from "./rigs";
   import "./mascots.css";
   import type { Pet, Step } from "./visits";
 
   /** A mascot or a pet of the shop's, as wide as whatever holds it, in the step's pose and mood. */
   interface Props {
     who: Pet;
-    step: Step;
+    step: Pick<Step, "pose" | "mood" | "box">;
     coat?: Coat | null;
     /** The game whose matchbox she brings. */
     game?: string;
@@ -21,9 +20,10 @@
   const uid = $props.id();
   // Her gradients have ids, and each drawing on a page needs its own: they may be of other colours.
   const drawing = $derived(
-    who === "cat"
-      ? dress(who, cat(game), coat).replace(/\bcat-(pool|dark|eye-glow|iris)\b/g, `$&-${uid}`)
-      : dress(who, who === "dog" ? dog : carpincho, coat),
+    dress(who, RIGS[who].draw(game), coat).replace(
+      /\bcat-(pool|dark|eye-glow|iris)\b/g,
+      `$&-${uid}`,
+    ),
   );
 </script>
 

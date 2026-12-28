@@ -1,0 +1,63 @@
+.mascot.armadillo {
+  --step: 0.3s;
+}
+.mascot.armadillo .sit .rolled {
+  opacity: 0;
+}
+.mascot.armadillo .turning {
+  transform-origin: 150px 130px;
+}
+.mascot.armadillo .walk .turning {
+  animation: mascot-turning 0.75s linear infinite;
+}
+@keyframes mascot-turning {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.mascot.armadillo .ear.l {
+  animation: mascot-twitch 5.2s linear infinite;
+}
+/* it rolls up, looks for its balance, and there it is again */
+.mascot.armadillo:is([data-mood="happy"], [data-mood="trick"]) .unrolled {
+  opacity: 0;
+}
+.mascot.armadillo:is([data-mood="happy"], [data-mood="trick"]) .sit .rolled {
+  opacity: 1;
+}
+.mascot.armadillo[data-mood="trick"] .sit .turning {
+  animation: mascot-tottering 2.6s ease-in-out both;
+}
+.mascot.armadillo[data-mood="trick"] .sit .rolled {
+  animation: mascot-totter 2.6s ease-in-out both;
+}
+@keyframes mascot-totter {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateX(44px);
+  }
+  60% {
+    transform: translateX(-40px);
+  }
+  85% {
+    transform: translateX(8px);
+  }
+}
+@keyframes mascot-tottering {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: rotate(50deg);
+  }
+  60% {
+    transform: rotate(-46deg);
+  }
+  85% {
+    transform: rotate(9deg);
+  }
+}

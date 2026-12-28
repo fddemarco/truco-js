@@ -1,0 +1,34 @@
+.mascot.crow {
+  --step: 0.26s;
+}
+.mascot.crow .held {
+  opacity: 0;
+}
+.mascot.crow .hat {
+  transform-origin: 104px 66px;
+}
+.mascot.crow .wing {
+  transform-origin: 110px 108px;
+}
+.mascot.crow[data-mood="happy"] .wing {
+  animation: mascot-flutter 0.16s ease-in-out infinite alternate;
+}
+/* there is a match in its beak that was somebody's, and it takes its hat off to them */
+.mascot.crow[data-mood="trick"] .held {
+  opacity: 1;
+}
+.mascot.crow[data-mood="trick"] .hat {
+  animation: mascot-salute 2.6s cubic-bezier(0.4, 0, 0.3, 1) both;
+}
+@keyframes mascot-salute {
+  0%,
+  15%,
+  85%,
+  100% {
+    transform: none;
+  }
+  35%,
+  65% {
+    transform: translate(-6px, -14px) rotate(-26deg);
+  }
+}

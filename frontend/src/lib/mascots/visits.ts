@@ -4,8 +4,9 @@
  * the steps, and MascotFloor.svelte walks them over the floor beside a table.
  */
 export type Mascot = "cat" | "dog";
-/** Who can live on the home screen: the two of them, and the ones the shop sells. */
-export type Pet = Mascot | "carpincho";
+/** Who can live on the home screen: the two of them and the ones the shop sells, by the id that each
+ * has in its file in `pets/` (rigs.ts). */
+export type Pet = string;
 export const mascotOf = (night: boolean): Mascot => (night ? "cat" : "dog");
 
 export type Pose = "lie" | "sit" | "walk" | "bow";
@@ -20,12 +21,15 @@ export type Mood =
   | "shadow"
   | "fangs"
   | "glare"
+  | "swat"
   // his
   | "play"
   | "rope"
   | "wait"
   | "happy"
-  | "sad";
+  | "sad"
+  // the thing that only this one does
+  | "trick";
 
 /** What they bring, and leave on the floor. */
 export type Thing = "box" | "ball" | "rope" | "corn" | "bone";
@@ -97,15 +101,8 @@ export const dogVisit = (toy: "play" | "rope"): Step[] => [
   walk("sad", OUT, 0.3),
 ];
 
-/** At home she has nowhere to go: this, over and over. */
+/** On the hub of a computer she has nowhere to go: this, over and over. */
 export const catAtHome: Step[] = [stay("sit", "gaze", 12_000), stay("lie", "sleep", 20_000)];
-
-/** The same for everyone who can live there. */
-export const AT_HOME: Record<Pet, Step[]> = {
-  cat: catAtHome,
-  dog: [stay("sit", "wait", 16_000), stay("bow", "play", 6000), stay("sit", "wait", 9000)],
-  carpincho: [stay("sit", "gaze", 14_000), stay("lie", "sleep", 20_000)],
-};
 
 /** Another time of day, another mascot: this one goes, from whatever it was doing. */
 export const hurried = (who: Pet, now: Step): Step[] => [
@@ -136,12 +133,6 @@ export function tapped(who: Pet, now: Step, rest: Step[], taps: number): Step[] 
     default:
       return [stay("sit", "fangs", 2400), calm, ...rest];
   }
-}
-
-/** The same at home, where nobody leaves. */
-export function tappedAtHome(who: Pet, now: Step, rest: Step[], taps: number): Step[] | null {
-  if (who === "cat") return tapped(who, now, rest, taps); // she never leaves for it
-  return now.mood === "happy" ? null : [stay("sit", "happy", 3000), ...AT_HOME[who]];
 }
 
 /* ---------- When, and where ---------- */
