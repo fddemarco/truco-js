@@ -86,6 +86,7 @@ describe("the MVP's scene", () => {
   const playing = { game: "truco", started: true, seats } as Partial<GameView>;
   const over = {
     ...playing,
+    stats: [],
     player_stats: [],
     result: { winner: 0 },
   } as unknown as Partial<GameView>;
