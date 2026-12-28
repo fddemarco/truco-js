@@ -7,7 +7,9 @@ import { DeepNet, MOVES, NO_QUIERO, SLOTS, Sparse } from "./deep.ts";
 import { buildTeam, layerOf, observeTeam, TeamObservation, type TeamBot } from "./team.ts";
 import {
   moveFor,
+  readMates,
   readTeam,
+  SHARED_INPUTS,
   TEAM_INPUTS,
   teamActionOf,
   TeamDeepBot,
@@ -89,6 +91,38 @@ describe.each([4, 6])("the team net, %i players", (players) => {
     });
     expect(other / turns).toBeGreaterThan(0.2);
     expect(other / turns).toBeLessThan(0.5);
+  });
+
+  it("with its team's cards in sight, reads its partners' and never the rivals'", () => {
+    const read = (m: Mesa, seat: number) => {
+      const x = new Sparse(SHARED_INPUTS);
+      readMates(observeTeam(m, seat, new TeamObservation()), x);
+      return Array.from({ length: x.n }, (_, i) => [x.at[i], x.value[i]]);
+    };
+    const shared = () =>
+      new TeamDeepBot(
+        new DeepNet(teamShape({ hidden: 8, share: 1 })).init(new Rng(7)),
+        layerOf("alone", {}),
+      );
+    const seats = Array.from({ length: players }, (_, s) => (s % 2 ? rule() : shared()));
+    const rng = new Rng(9);
+    let changed = 0;
+    play(players, seats, 3, (m) => {
+      const seat = m.toAct;
+      const other = redeal(m, seat, rng);
+      if (JSON.stringify(read(other, seat)) !== JSON.stringify(read(m, seat))) changed++;
+      // Its own team's cards back, only the rivals' stay dealt again.
+      for (let i = 0; i < players * 3; i++) {
+        if ((Math.floor(i / 3) ^ seat) & 1) continue;
+        other.hand[i] = m.hand[i];
+        other.dealt[i] = m.dealt[i];
+      }
+      expect(read(other, seat)).toEqual(read(m, seat));
+      if (seat % 2 === 0)
+        for (let i = 0; i < m.logLen; i++)
+          if ((m.log[i] >> 6) % 2 === 0) expect(isSena(m.log[i] & 63)).toBe(false);
+    });
+    expect(changed).toBeGreaterThan(100);
   });
 
   it("never uses the cards it can't see, its partners' included", () => {

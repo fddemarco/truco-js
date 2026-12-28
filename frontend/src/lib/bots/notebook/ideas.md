@@ -79,3 +79,5 @@ Each says what it changes, why we expect it to help, and how we'd see it.
 - [ ] P3 Tune by the worst quarter (`tune --metric` only knows means): veleta-2's prior came from a one-off random search.
 - [x] P1 (done: `team:champion`, teamChampions.json) Offer the team nets at the table as each format's champion (teamCatalog.ts, teamRoster.json, the dice), with noise levels as the 1 v 1 champion has.
 - [ ] P1 Team rivals that aren't threshold bots in the training pool (planner-solo with few samples, past snapshots of the net): the search bot is the net's hardest rival (notes 0119, 0120).
+- [ ] P2 Measure how much of what the shared kind gains is seeing the cards and how much is the training: the same net with its partners' cards hidden (notes 0129, 0131).
+- [ ] P1 Win chances per format as inputs of the team nets: the 1 v 1 net reads them from tables, and the team nets have to work them out. A tanto of 27 beats every rival's 75% of the time in 1 v 1, 56% in 2 v 2 and 42% in 3 v 3; a 3 as best card, 52%, 26% and 12% (300,000 deals each).

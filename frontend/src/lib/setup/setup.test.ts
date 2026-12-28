@@ -84,6 +84,10 @@ describe("the bots a table offers", () => {
 
   it("sends each kind of bot as the server knows it", () => {
     expect(botSeat("preset:prolijo", src(2))).toMatchObject({ kind: "bot", bot_preset: "prolijo" });
+    // Whoever plays their whole team meets the champion that sees its own team's cards too.
+    const whole = { ...src(4), wholeTeam: true };
+    expect(botSeat("team:champion~10", whole).client_bot).toBe("team:shared~10");
+    expect(botSeat("team:sheriff@live", whole).client_bot).toBe("team:sheriff@live");
     expect(botSeat(championOf(2), src(2))).toMatchObject({
       client_bot: CHAMPION.key,
       marker: CHAMPION.marker,

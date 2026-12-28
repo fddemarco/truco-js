@@ -288,6 +288,13 @@ class GameSession(TableGame[GameView]):
             seen=[[x.seat, SENAS.index(x.sena), x.ronda] for x in contest.senas_seen(seat)]
             if contest and not duel
             else [],
+            mates={
+                s: [card_id(c) for c in contest.dealt[s]]
+                for s in contest.seats
+                if s != seat and s % 2 == seat % 2 and self.seats[s].client_bot is not None
+            }
+            if contest and not duel
+            else {},
             legal=sorted(
                 [c for a in legal if (c := sim_code(a)) is not None and (c < SENA_BASE or not duel)]
                 + [sena_code(s) for s in senas]

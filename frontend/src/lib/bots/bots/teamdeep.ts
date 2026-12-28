@@ -10,6 +10,10 @@
  *   and decides everything else itself: the layer never picks its card nor its strength.
  * - It never says "me voy" or "nos vamos al mazo": a no quiero loses no more, and the others
  *   in its team may be people.
+ * - With `share` it plays for a whole team that sees all of its own cards: it also reads its
+ *   partners' cards and tantos (`readMates`), and makes no señas, having nobody to tell. Without
+ *   it, its partners' cards are only what their señas say. Two kinds of bot, trained apart
+ *   (docs/adr/2026-12-28-two-kinds-of-team-champion.md).
  * - `epsilon` is its chance of playing any legal move at random: a level of difficulty.
  */
 
@@ -24,6 +28,8 @@ import {
   layerOf,
   registerTeam,
   SENA_RANK,
+  sureEnvido,
+  surelyWon,
   type SenaLayer,
   type TeamBot,
   type TeamObservation,
@@ -46,6 +52,12 @@ const SAID = TANTO + TANTOS;
 const SPOKEN = SAID + 2 * TANTOS;
 const SHOWN = SPOKEN + 3 * SEATS * CANTOS;
 export const TEAM_INPUTS = SHOWN + SEATS * SENAS;
+/** What `share` adds: each partner's cards in hand, the best tanto among them, a summary. */
+const MATES = 2;
+const MATE_SUMMARY = 9;
+const MATE_TANTO = TEAM_INPUTS + MATES * SLOTS * RANKS;
+const MATE_SUM = MATE_TANTO + TANTOS;
+export const SHARED_INPUTS = MATE_SUM + MATE_SUMMARY;
 
 /** The move behind an action, or -1: señas and going to the mazo aren't this net's. */
 export function moveOf(action: number): number {
@@ -238,6 +250,63 @@ export function readTeam(
   if (k > SUMMARY) throw new Error(`team-deep: ${k} summary inputs, room for ${SUMMARY}`);
 }
 
+const mateRanks = new Int8Array(SLOTS);
+
+/** Adds what a team that sees all of its cards knows besides `readTeam`: each partner's cards
+ * still in hand, from my right around the table, and how they stand against the table's best. */
+export function readMates(obs: TeamObservation, x: Sparse): void {
+  const m = obs.m;
+  const n = m.players;
+  const from = m.rondaStart[m.rondas];
+  let table = 0;
+  for (let i = from; i < m.nPlayed; i++) table = Math.max(table, RANK[m.played[i]]);
+  let tanto = -1;
+  let best = 0;
+  let later = 0; // the best card of a partner who plays after me this ronda
+  let beat = 0;
+  let left = 0;
+  let winners = 0;
+  for (let k = 0; k < MATES; k++) {
+    const seat = (obs.seat + 2 * (k + 1)) % n;
+    if (seat === obs.seat || 2 * (k + 1) >= n || !m.isActive(seat)) continue;
+    let cards = 0;
+    for (let i = seat * 3; i < seat * 3 + 3; i++) {
+      const c = obs.mateHand[i];
+      if (c < 0) continue;
+      let j = cards++;
+      for (; j > 0 && mateRanks[j - 1] < RANK[c]; j--) mateRanks[j] = mateRanks[j - 1];
+      mateRanks[j] = RANK[c];
+    }
+    for (let j = 0; j < cards; j++) {
+      x.add(TEAM_INPUTS + (k * SLOTS + j) * RANKS + mateRanks[j] - 1, 1);
+      if (mateRanks[j] >= 11) winners++;
+    }
+    const top = cards ? mateRanks[0] : 0;
+    best = Math.max(best, top);
+    if ((m.rondaMask & (1 << seat)) === 0) {
+      left++;
+      later = Math.max(later, top);
+      if (top > table) beat = 1;
+    }
+    tanto = Math.max(tanto, obs.mateTanto[seat]);
+  }
+  if (tanto >= 0) x.add(MATE_TANTO + tanto, 1);
+  const n0 = obs.myCards(mateRanks);
+  let mine = 0;
+  for (let i = 0; i < n0; i++) mine = Math.max(mine, RANK[mateRanks[i]]);
+  const own = obs.myTanto();
+  let k = MATE_SUM;
+  x.add(k++, best / RANKS);
+  x.add(k++, Math.max(best, mine) / RANKS);
+  x.add(k++, later / RANKS);
+  x.add(k++, beat);
+  x.add(k++, left && later > mine ? 1 : 0);
+  x.add(k++, winners / 3);
+  x.add(k++, Math.max(tanto, 0) / 33);
+  x.add(k++, Math.max(tanto, own) / 33);
+  x.add(k++, own >= tanto ? 1 : 0);
+}
+
 /** How much of the recent habits each mano keeps, as `Memory`'s. */
 const KEEP = 0.6;
 
@@ -353,16 +422,19 @@ export class TeamDeepBot implements TeamBot {
   readonly net: DeepNet;
   readonly habits = new Habits();
   readonly layer: SenaLayer;
-  readonly x = new Sparse(TEAM_INPUTS);
+  readonly x: Sparse;
   readonly mask = new Uint8Array(MOVES);
   readonly slots = new Int8Array(SLOTS);
   readonly p = new Float32Array(MOVES);
   readonly signal?: TeamBot["signal"];
 
   private readonly epsilon: number;
+  private readonly share: boolean;
 
   constructor(net: DeepNet, layer: SenaLayer, epsilon = 0) {
     this.net = net;
+    this.share = net.shape.inputs === SHARED_INPUTS;
+    this.x = new Sparse(this.share ? SHARED_INPUTS : TEAM_INPUTS);
     this.epsilon = epsilon;
     this.layer = layer;
     if (layer.offTurn) this.signal = (obs, rng) => layer.offTurn!(obs, rng);
@@ -375,7 +447,13 @@ export class TeamDeepBot implements TeamBot {
   /** Reads the position and writes the policy to `p`; returns how many moves there are. */
   think(obs: TeamObservation): number {
     readTeam(obs, this.x, this.mask, this.slots);
+    if (this.share) readMates(obs, this.x);
     maskLosingFold(obs, this.mask);
+    // What its partners' cards make sure is sure too (`observeTeam` sees to its own).
+    if (this.share && this.mask[NO_QUIERO]) {
+      const envido = obs.m.envidoPending !== NOBODY;
+      if (envido ? sureEnvido(obs, true) : surelyWon(obs, true)) this.mask[NO_QUIERO] = 0;
+    }
     this.habits.see(obs);
     this.habits.write(this.x);
     this.net.forward(this.x, null, this.mask, this.p);
@@ -407,7 +485,8 @@ export class TeamDeepBot implements TeamBot {
 }
 
 export function teamShape(params: Params): Shape {
-  return { hidden: Number(params.hidden ?? 32), history: "stats", inputs: TEAM_INPUTS };
+  const inputs = Number(params.share ?? 0) === 1 ? SHARED_INPUTS : TEAM_INPUTS;
+  return { hidden: Number(params.hidden ?? 32), history: "stats", inputs };
 }
 
 registerTeam("team-deep", (params) => {
@@ -415,7 +494,7 @@ registerTeam("team-deep", (params) => {
   const net = params.weights ? DeepNet.parse(shape, String(params.weights)) : new DeepNet(shape);
   return new TeamDeepBot(
     net,
-    layerOf(String(params.layer ?? "live"), params),
+    layerOf(String(params.layer ?? (Number(params.share ?? 0) === 1 ? "alone" : "live")), params),
     Number(params.epsilon ?? 0),
   );
 });

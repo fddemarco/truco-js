@@ -7,7 +7,7 @@ import { Rng } from "../sim/rng.ts";
 import { DEFAULTS, type Collected, type LossStats } from "./deep.ts";
 import { lineup, lineupOf, mesa } from "./mesaGame.ts";
 import { TeamDeepTrainer, TeamHand, type TeamDeepOptions } from "./teamDeep.ts";
-import { TEAM_HELD_OUT, TEAM_POOL } from "./teamRun.ts";
+import { SHARED_HELD_OUT, SHARED_POOL, TEAM_HELD_OUT, TEAM_POOL } from "./teamRun.ts";
 
 const shape = teamShape({ hidden: 8 });
 const options = (players: number, more: Partial<TeamDeepOptions> = {}): TeamDeepOptions => ({
@@ -15,6 +15,7 @@ const options = (players: number, more: Partial<TeamDeepOptions> = {}): TeamDeep
   shape,
   pool: ["local-sheriff@live", "local-prolijo+local-mentiroso"].map(lineup),
   players,
+  share: false,
   layer: "live",
   mixed: 0.3,
   mute: 0.3,
@@ -52,6 +53,7 @@ describe("the lab's adapter for truco with partners", () => {
 
   it("holds teams out of training", () => {
     for (const name of TEAM_HELD_OUT) expect(TEAM_POOL).not.toContain(name);
+    for (const name of SHARED_HELD_OUT) expect(SHARED_POOL).not.toContain(name);
   });
 });
 

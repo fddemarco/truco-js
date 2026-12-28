@@ -12,6 +12,7 @@ import {
   TeamObservation,
   type TeamBot,
 } from "../bots/team.ts";
+import * as A from "../sim/actions.ts";
 import { cardId as c } from "../sim/cards.ts";
 import { sampleWorld } from "../bots/planner.ts";
 import { Mesa, MesaPartido, SENA } from "../sim/mesa.ts";
@@ -251,6 +252,34 @@ describe("team bots", () => {
     expect(b.tanto).toBe(30);
     // Once per ronda.
     expect(cliqueLayer({}).send(observeTeam(m, 0, new TeamObservation()), new Rng(1))).toBe(-1);
+  });
+
+  it("a -table core pays a truco with its team's card on the table, not only with its hand", () => {
+    // Seat 1's three wins the second ronda so far; seat 0, last to play it, can't beat it and
+    // sings truco. Seat 1 has only a four left.
+    const m = mano([
+      [c(5, "oro"), c(6, "oro"), c(4, "oro")],
+      [c(2, "copa"), c(3, "copa"), c(4, "copa")],
+      [c(5, "basto"), c(6, "basto"), c(12, "basto")],
+      [c(5, "copa"), c(6, "copa"), c(12, "copa")],
+    ]);
+    for (const [n, suit] of [
+      [5, "oro"],
+      [2, "copa"],
+      [5, "basto"],
+      [5, "copa"],
+      [3, "copa"],
+      [6, "basto"],
+      [6, "copa"],
+    ] as const)
+      m.apply(c(n, suit));
+    expect(m.toAct).toBe(0);
+    m.apply(A.TRUCO);
+    const answer = (name: string) =>
+      buildTeam(resolveTeam(name)).act(observeTeam(m, m.toAct, new TeamObservation()), new Rng(1));
+    expect(m.toAct).toBe(1);
+    expect(answer("local-prolijo@alone")).toBe(A.NO_QUIERO);
+    expect(answer("local-prolijo-table@alone")).toBe(A.QUIERO);
   });
 
   it("live señas: a partner who plays later shows its card off turn, at its official meaning", () => {

@@ -32,6 +32,7 @@ function stateOf(start: Duel, d: Duel, seat: number): BotState {
     duel: [],
     falta: 0,
     flor: false,
+    mates: {},
     next: null,
   };
 }
@@ -64,6 +65,7 @@ function teamStateOf(start: Mesa, m: Mesa, seat: number): BotState {
     duel: [],
     falta: 0,
     flor: false,
+    mates: {},
     next: null,
   };
 }

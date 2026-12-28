@@ -39,6 +39,8 @@ import { buildLineup, TABLE, type Lineup } from "./team.ts";
 
 export type TeamDeepOptions = DeepOptions & {
   players: number;
+  /** The net sees its whole team's cards (`teamdeep.ts`). */
+  share: boolean;
   /** The seña layer the net plays with. */
   layer: string;
   /** Share of partidos with pool bots in some of the team's seats. */
@@ -416,6 +418,7 @@ export class TeamDeepTrainer extends DeepTrainer {
       name,
       params: {
         hidden: this.o.shape.hidden,
+        ...(this.team.share && { share: 1 }),
         layer: this.team.layer,
         weights: (averaged ? this.avg : this.net).toString(),
       },

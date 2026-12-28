@@ -176,6 +176,9 @@ class BotState(BaseModel):
     legal: list[int]  # this seat's legal moves when it is its turn
     players: int = 2  # seats at the table: 2, or 4 / 6 with partners
     seen: list[list[int]] = []  # [seat, seña 0-7, ronda] of each seña this seat noticed
+    # The cards dealt to each partner that is a client-side bot too: the same browser plays it, and
+    # reads them with that seat's token anyway. A person's are never here.
+    mates: dict[int, list[int]] = {}
     # The seats of the duelo in progress in a pica-pica mano, team 0's first (15.2); else empty.
     duel: list[int] = []
     # A fixed falta envido (15.8: 6 in a duelo; what the leader lacks where that is the table's

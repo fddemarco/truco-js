@@ -1,14 +1,15 @@
 /**
  * The team bots the host's browser plays, the champions' nets included: `teamChampions.json`
- * has one per format, put there by `pnpm lab team promote`. Apart from `teams.ts`, so the setup
+ * has one per format and kind, put there by `pnpm lab team promote`. Apart from `teams.ts`, so the setup
  * page doesn't load the weights.
  */
 import { buildTeam, type TeamBot, type TeamSpec } from "./bots/team.ts";
 import "./bots/teamdeep.ts";
-import { championLevel } from "./teamCatalog.ts";
+import { championLevel, isShared } from "./teamCatalog.ts";
 import data from "./teamChampions.json" with { type: "json" };
 
-type Format = "parejas" | "redonda";
+/** By table size, and by kind: the ones that see their whole team's cards end in `-shared`. */
+type Format = "parejas" | "redonda" | "parejas-shared" | "redonda-shared";
 const NETS = data as Record<Format, { bot: string; spec: TeamSpec }>;
 
 /** The champion of a table of `players` at a level (`team:champion~10`), or null if `key`
@@ -16,7 +17,8 @@ const NETS = data as Record<Format, { bot: string; spec: TeamSpec }>;
 export function championSpec(key: string, players: number): TeamSpec | null {
   const level = championLevel(key);
   if (!level) return null;
-  const { spec } = NETS[players === 4 ? "parejas" : "redonda"];
+  const format = players === 4 ? "parejas" : "redonda";
+  const { spec } = NETS[isShared(key) ? (`${format}-shared` as const) : format];
   return { ...spec, name: key, params: { ...spec.params, epsilon: level.epsilon } };
 }
 

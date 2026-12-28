@@ -9,7 +9,7 @@ vi.mock("$lib/api/client", () => ({
 }));
 vi.mock("$lib/audio.svelte", () => ({ play: vi.fn(), sfxFor: () => null }));
 
-const { decideTeam, HostBots } = await import("./host");
+const { decideTeam, HostBots, rebuildMesa } = await import("./host");
 const { CHAMPION, ratedBot } = await import("./roster");
 const { Rng } = await import("./sim/rng");
 const { buildChampion, championSpec } = await import("./teamChampions");
@@ -34,6 +34,7 @@ const state = (seat: number, to_act: number | null, over: Partial<BotState> = {}
     legal: to_act === seat ? [seat] : [],
     players: 4,
     seen: [],
+    mates: {},
     duel: [],
     falta: 0,
     flor: false,
@@ -97,6 +98,27 @@ describe("the bots the host's browser plays", () => {
     const s = state(1, 1, over);
     const net = buildChampion(teamChampion(), 6)!;
     expect(legal).toContain(decideTeam(net, s, new Rng(1)));
+  });
+
+  it("play the champion that sees its team's cards while they come, else the one of the señas", async () => {
+    const legal = [0, 1, 2, 40, 41, 42, 43, 48, 49];
+    const over = { mano: 1, hand: [0, 1, 2], legal, said: [-1, -1, -1, -1] };
+    const s = (mates: BotState["mates"]) => state(1, 1, { ...over, mates });
+    // Seat 3 holds the ancho de espadas; on the sim's table it is dealt that very hand.
+    const mates = { 3: [10, 5, 36] };
+    const mesa = rebuildMesa(s(mates), new Rng(1))!;
+    expect(Array.from(mesa.hand.slice(9, 12))).toEqual(mates[3]);
+
+    const plays = async (mates: BotState["mates"]) => {
+      const bots = new HostBots("g1", { 1: { token: "t1", name: "team:shared" } });
+      GET.mockResolvedValueOnce({ data: s(mates) });
+      POST.mockResolvedValueOnce({ data: state(1, 2) });
+      await bots.play(1);
+      return POST.mock.lastCall![1].body.action;
+    };
+    const net = (key: string, st: BotState) => decideTeam(buildChampion(key, 4)!, st, new Rng(1));
+    expect(await plays(mates)).toBe(net("team:shared", s(mates)));
+    expect(await plays({})).toBe(net("team:champion", s({})));
   });
 
   it("leave an unknown bot's seat to the server, so the table never stalls", async () => {

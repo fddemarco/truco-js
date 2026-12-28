@@ -19,12 +19,14 @@ The loop for improving them is the `bot-lab` skill, and what was learned is in `
 ## The bots (`bots/`)
 
 - A bot is a `BotSpec` in JSON: a family, a name and its params. `pnpm lab bots` lists them.
-- **A bot sees only an `Observation`** (a `TeamObservation` with partners): never the real duel. Only the lab's oracle reads its partners' cards.
+- **A bot sees only an `Observation`** (a `TeamObservation` with partners): never the real duel. Only `team:shared` and the lab's oracle and planner read their partners' cards.
   The `lesson` family knows the player's, because they are fixed: it is Roca teaching in the story, and nobody can choose it (`docs/adr/2026-12-28-a-lessons-cards-come-with-the-table.md`).
 - What a bot is offered isn't every legal move: `observe` leaves out raising a lost mano and folding a sure one (`docs/adr/2026-12-28-bots-know-when-the-mano-is-decided.md`).
 - Never change what a family does under params that have results: add a param whose default is the old behaviour, or a new family.
 - The champion is of the `deep` family (ADR 0020): a net that sees the cards one by one and picks which to play.
-- With partners, a bot is a core strategy and a seña layer, `<core>@<layer>` (`team.ts`), so that any core uses the señas in the same way. The champion with partners is a net per format (`teamdeep.ts`), and never goes to the mazo, since its partners may be people.
+- With partners, a bot is a core strategy and a seña layer, `<core>@<layer>` (`team.ts`), so that any core uses the señas in the same way. The champion with partners is a net (`teamdeep.ts`), and never goes to the mazo, since its partners may be people.
+- **It is of two kinds per format:** `team:champion` uses señas, and `team:shared` sees its whole team's cards and sits when the player plays a whole team alone (`docs/adr/2026-12-28-two-kinds-of-team-champion.md`).
+- The rule cores on offer fold a truco their card on the table is winning. Train and measure against their `-table` versions, or a net learns to sing trucos it has already lost (note 0123).
 - `cfr.json` is imported only by `cfr.ts`, and `teamChampions.json` only by `teamChampions.ts`: they are big, and the setup page must not load them.
 
 ## At the table

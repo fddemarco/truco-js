@@ -26,8 +26,9 @@
 
 import * as A from "../sim/actions.ts";
 import { RANK } from "../sim/cards.ts";
-import { ANSWERING, Mesa, MESA_MAX_LEGAL, NOBODY, SENA, isSena } from "../sim/mesa.ts";
+import { ANSWERING, Mesa, MESA_MAX_LEGAL, NOBODY, NOS_VAMOS, SENA, isSena } from "../sim/mesa.ts";
 import type { Rng } from "../sim/rng.ts";
+import { highestTanto, lost, sure } from "./decided.ts";
 import { DEFAULTS, type Settings } from "./threshold.ts";
 import type { Params } from "./bot.ts";
 
@@ -67,8 +68,9 @@ export class TeamObservation {
   readonly seenSena = new Int8Array(1024);
   readonly seenRonda = new Int8Array(1024);
   nSeen = 0;
-  /** The clique oracle's view only (`oracleLayer`, the bound on what señas can share): my
-   * partners' unplayed cards (by seat, -1 elsewhere) and their tantos. No other bot reads
+  /** My partners' unplayed cards (by seat, -1 elsewhere) and their tantos: for the net that
+   * plays a whole team in sight of all its cards (`share`, `teamdeep.ts`), and the lab's clique
+   * oracle (`oracleLayer`, the bound on what señas can share) and planner. No other bot reads
    * these. */
   readonly mateHand = new Int8Array(18);
   readonly mateTanto = new Int8Array(6);
@@ -154,12 +156,120 @@ export function observeTeam(mesa: Mesa, seat: number, obs: TeamObservation): Tea
   // Nobody else's notice is known: the copy keeps none.
   m.nSeen = 0;
   m.rng = null;
-  if (seat === mesa.toAct) obs.nLegal = mesa.legal(obs.legal);
-  else {
+  if (seat === mesa.toAct) {
+    obs.nLegal = mesa.legal(obs.legal);
+    dropNonsense(obs);
+  } else {
     obs.nLegal = 0; // off turn: only señas, if the table allows them
     if (mesa.canSignalOffTurn(seat)) for (let s = 0; s < 8; s++) obs.legal[obs.nLegal++] = SENA + s;
   }
   return obs;
+}
+
+const known = new Uint8Array(RANK.length);
+
+/** The three highest ranks not played yet, strongest first, `mine` (cards I know the rivals
+ * don't hold) apart: a mano has no room for more. */
+function highest(m: Mesa, mine: readonly number[] = []): number[] {
+  known.fill(0);
+  for (let i = 0; i < m.nPlayed; i++) known[m.played[i]] = 1;
+  for (const c of mine) known[c] = 1;
+  const best = [0, 0, 0];
+  for (let c = 0; c < known.length; c++) {
+    if (known[c] || RANK[c] <= best[2]) continue;
+    best[2] = RANK[c];
+    for (let i = 2; i > 0 && best[i] > best[i - 1]; i--)
+      [best[i], best[i - 1]] = [best[i - 1], best[i]];
+  }
+  return best;
+}
+
+/** Each team's best rank on the table this ronda, and whether it has anyone left to play it. */
+function onTable(m: Mesa): { top: [number, number]; left: [boolean, boolean] } {
+  const top: [number, number] = [0, 0];
+  const left: [boolean, boolean] = [false, false];
+  for (let i = m.rondaStart[m.rondas]; i < m.nPlayed; i++) {
+    const team = m.playedBy[i] & 1;
+    top[team] = Math.max(top[team], RANK[m.played[i]]);
+  }
+  for (let s = 0; s < m.players; s++)
+    if (m.isActive(s) && (m.rondaMask & (1 << s)) === 0) left[s & 1] = true;
+  return { top, left };
+}
+
+/** Whether everybody at the table can see that my team has lost the mano (`decided.ts`). */
+function publiclyLost(obs: TeamObservation): boolean {
+  const m = obs.m;
+  const us = obs.team;
+  const { top, left } = onTable(m);
+  const ours = left[us] ? Math.max(top[us], highest(m)[0]) : top[us];
+  return lost(m.results, m.rondas, us, m.mano & 1, ours, top[1 - us]);
+}
+
+/** Whether the cards I know of win the mano against anything the rivals may hold: mine, and with
+ * `share` my partners' too. */
+export function surelyWon(obs: TeamObservation, share = false): boolean {
+  const m = obs.m;
+  const us = obs.team;
+  const now: number[] = [];
+  const later: number[] = [];
+  const mine: number[] = [];
+  for (let s = us; s < m.players; s += 2) {
+    if (s !== obs.seat && !share) continue;
+    const hand = s === obs.seat ? m.hand : obs.mateHand;
+    for (let i = s * 3; i < s * 3 + 3; i++) {
+      if (hand[i] < 0) continue;
+      mine.push(hand[i]);
+      if (m.isActive(s)) (m.rondaMask & (1 << s) ? later : now).push(RANK[hand[i]]);
+    }
+  }
+  const { top, left } = onTable(m);
+  const [ours, theirs] = [top[us], top[1 - us]];
+  const unseen = highest(m, mine);
+  return sure(m.results, m.rondas, us, m.mano & 1, now, later, ours, theirs, left[1 - us], unseen);
+}
+
+/** The same for the envido: the best tanto I know of on my side beats any the rivals may have. A
+ * tie goes to whoever is closer to the mano (11.6). */
+export function sureEnvido(obs: TeamObservation, share = false): boolean {
+  const m = obs.m;
+  const n = m.players;
+  const place = (seat: number) => (seat - m.mano + n) % n;
+  known.fill(0);
+  let best = -1;
+  let from = n;
+  for (let s = obs.team; s < n; s += 2) {
+    if (!m.isActive(s) || (s !== obs.seat && !share)) continue;
+    const tanto = s === obs.seat ? obs.myTanto() : obs.mateTanto[s];
+    if (tanto > best || (tanto === best && place(s) < from)) from = place(s);
+    best = Math.max(best, tanto);
+    const hand = s === obs.seat ? m.dealt : obs.mateHand;
+    for (let i = s * 3; i < s * 3 + 3; i++) if (hand[i] >= 0) known[hand[i]] = 1;
+  }
+  let first = n;
+  for (let s = 1 - obs.team; s < n; s += 2) if (m.isActive(s)) first = Math.min(first, place(s));
+  const theirs = highestTanto(known);
+  return best > theirs || (best === theirs && from < first);
+}
+
+/** Takes out of the legal moves what makes no sense once the mano is decided. */
+function dropNonsense(obs: TeamObservation): void {
+  const m = obs.m;
+  const asked = m.phase === ANSWERING && m.envidoPending === NOBODY;
+  const isLost = publiclyLost(obs);
+  const isWon = !isLost && surelyWon(obs);
+  const envido = m.envidoPending !== NOBODY && sureEnvido(obs);
+  if (!isLost && !isWon && !envido) return;
+  const foldLosesAll = m.liveScore(1 - obs.team) + m.trucoLevel >= m.target;
+  let n = 0;
+  for (let i = 0; i < obs.nLegal; i++) {
+    const a = obs.legal[i];
+    if (isLost && (A.isTruco(a) || (asked && !foldLosesAll && a === A.QUIERO))) continue;
+    if (isWon && (a === A.MAZO || a === NOS_VAMOS || (asked && a === A.NO_QUIERO))) continue;
+    if (envido && a === A.NO_QUIERO) continue;
+    obs.legal[n++] = a;
+  }
+  obs.nLegal = n;
 }
 
 export interface TeamBot {
@@ -352,11 +462,23 @@ function myBest(obs: TeamObservation): number {
   return best;
 }
 
+/** The truco rank to answer on, counting the card that is winning this ronda for my team as if
+ * it were still in hand. */
+function withTable(obs: TeamObservation, best: number): number {
+  const m = obs.m;
+  if (m.phase !== ANSWERING || m.envidoPending !== NOBODY) return best;
+  const table = tableBest(m, obs.team);
+  return table.mine ? Math.max(best, table.rank) : best;
+}
+
+/** With `table: 1` it answers a truco on `withTable`. Without it (the bots on offer) it looks
+ * only at its hand, so once its cards are played it folds a mano it is winning (note 0123). */
 registerCore("team-local", (params) => {
   const s = settingsOf(params);
+  const table = Number(params.table ?? 0) === 1;
   return {
     act: (obs, rng, b, card) =>
-      local(obs, s, rng, b.best, b.tanto, () => {
+      local(obs, s, rng, table ? withTable(obs, b.best) : b.best, b.tanto, () => {
         const c = card();
         return c >= 0 ? c : localCard(obs, s, rng);
       }),
@@ -530,7 +652,10 @@ export function compose(core: TeamCore, layer: SenaLayer, name = "team"): TeamBo
       const sena = layer.send(obs, rng);
       if (sena >= 0) return sena;
       const a = core.act(obs, rng, layer.beliefs(obs), () => layer.card(obs));
-      return obs.isLegal(a) ? a : anyLegal(obs, rng, isSena);
+      if (obs.isLegal(a)) return a;
+      // An answer that isn't offered, since the mano is decided: the other one.
+      if (a === A.NO_QUIERO && obs.isLegal(A.QUIERO)) return A.QUIERO;
+      return a === A.QUIERO && obs.isLegal(A.NO_QUIERO) ? A.NO_QUIERO : anyLegal(obs, rng, isSena);
     },
   };
 }
