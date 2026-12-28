@@ -1,13 +1,17 @@
 /**
- * Tiburcio, the carpincho: a rig like the mascots' (drawing.ts), for the home screen. A loaf with a
- * square muzzle, whom nothing bothers: a tap puts another orange on his head, until they all fall.
+ * Tiburcio, the carpincho: a loaf with a square muzzle, whom nothing bothers. A tap puts another
+ * orange on his head, until they all fall.
  */
+import "./carpincho.css";
+import { hide, manner, nap, stay, stroll } from "../acts";
+import { INK, paw } from "../kit";
+import type { Rig } from "../rigs";
+
 const FUR = "#b97f49";
 const LIGHT = "#d6a269";
 const DARK = "#8f5d33";
 const MUZZLE = "#7a4c2b";
 const FOOT = "#5a3820";
-const INK = "#1d120b";
 
 const shadow = (cx: number, rx: number) =>
   `<ellipse cx="${cx}" cy="181" rx="${rx}" ry="7" fill="rgb(0 0 0/.35)"/>`;
@@ -67,7 +71,7 @@ const coat = (at: string) =>
     [100, 144],
   ])}</g>`;
 
-export const carpincho: string = `
+const drawing = `
   <g class="pose sit">
     ${shadow(136, 88)}
     <g class="breath">
@@ -100,3 +104,25 @@ export const carpincho: string = `
     <g transform="translate(196 134)"><g class="nod">${head}</g></g>
     <g class="zzz">${[0, 1, 2].map((i) => `<path style="--i:${i}" d="M0 0h11l-11 13h11" stroke="${INK}" stroke-width="2.800"/>`).join("")}</g>
   </g>`;
+
+export default {
+  id: "carpincho",
+  name: "Tiburcio",
+  draw: () => drawing,
+  head: { x: 178, half: 50, eyes: 104 },
+  paw: paw(FOOT),
+  manner: manner({
+    speed: 0.5,
+    asleep: "lie",
+    beaten: ["sit", "pile"],
+    called: stay("sit", "gaze", 6000),
+    // An orange more each time, and then all down.
+    tapped: ({ mood }) => {
+      if (mood === "tumble") return null;
+      if (mood === "happy") return [stay("sit", "pile", 4000)];
+      if (mood === "pile") return [stay("sit", "tumble", 1100)];
+      return [stay("sit", "happy", 4000)];
+    },
+    acts: [hide, nap, stroll],
+  }),
+} satisfies Rig;

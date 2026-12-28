@@ -4,8 +4,9 @@
  * the steps, and MascotFloor.svelte walks them over the floor beside a table.
  */
 export type Mascot = "cat" | "dog";
-/** Who can live on the home screen: the two of them, and the ones the shop sells. */
-export type Pet = Mascot | "carpincho";
+/** Who can live on the home screen: the two of them and the ones the shop sells, by the id that each
+ * has in its file in `pets/` (rigs.ts). */
+export type Pet = string;
 export const mascotOf = (night: boolean): Mascot => (night ? "cat" : "dog");
 
 export type Pose = "lie" | "sit" | "walk" | "bow";
@@ -29,7 +30,9 @@ export type Mood =
   | "sad"
   // the carpincho's: two oranges more on his head, and all of them down
   | "pile"
-  | "tumble";
+  | "tumble"
+  // the thing that only this one does
+  | "trick";
 
 /** What they bring, and leave on the floor. */
 export type Thing = "box" | "ball" | "rope" | "corn" | "bone";

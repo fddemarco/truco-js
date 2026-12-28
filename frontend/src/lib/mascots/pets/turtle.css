@@ -1,0 +1,26 @@
+.mascot.turtle {
+  --step: 0.9s;
+}
+.mascot.turtle .leg {
+  --swing: 9deg;
+}
+.mascot.turtle .neck {
+  transform-origin: 190px 160px;
+  transition: transform 0.9s cubic-bezier(0.3, 0, 0.3, 1);
+}
+/* startled: into its shell, and out little by little */
+.mascot.turtle:is([data-mood="happy"], [data-mood="trick"]) .neck {
+  transform: translate(-60px, -8px) scale(0.6);
+  transition-duration: 0.16s;
+}
+.mascot.turtle[data-mood="trick"] .breath {
+  animation: mascot-shiver 0.12s linear 9 alternate;
+}
+@keyframes mascot-shiver {
+  from {
+    transform: translateX(-1.5px);
+  }
+  to {
+    transform: translateX(1.5px);
+  }
+}

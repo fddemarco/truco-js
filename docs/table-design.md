@@ -247,6 +247,7 @@ Night follows the device until the player chooses with the button in the homes' 
   - It is always somewhere in sight: when the page is scrolled away from it, it turns up in a box that is.
   - Found with a tap, it hides in another box, and the third time it gives up. A tap on the bare table calls it. None of it ever pays, says anything about a game, or takes a tap meant for one: walking, it can't be tapped.
   - With reduced motion it stays in its place, and still answers.
+  - **A pet is an animal,** with its own way of moving, a trick that only it does and at most one funny thing on. Nothing that players read pairs one with a character.
 - **A game that isn't there yet is shut, dimmed and says Próximamente,** with its line of text still readable.
 - **The app's icon is its name in lit matches, with Nocturna's green eyes in the dark behind** (`appIcon` in `scripts/generate-cards.mjs`): the browser's tab, the phone's home screen and the installed app.
 - **A home scrolls the whole window.** On the hub the header is only its buttons (language, night, the fósforos or the profile, settings), which stay in place while the table scrolls under them. Never an empty strip of table: it cut the boxes in mid-air.

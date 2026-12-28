@@ -1,0 +1,49 @@
+.mascot.chick {
+  --step: 0.16s;
+}
+.mascot.chick .wing {
+  transform-box: fill-box;
+  transform-origin: 80% 10%;
+}
+.mascot.chick .wing.r {
+  transform-origin: 20% 10%;
+}
+.mascot.chick:is([data-mood="happy"], [data-pose="walk"]) .wing {
+  animation: mascot-flutter 0.13s ease-in-out infinite alternate;
+}
+.mascot.chick .wing.r {
+  --f: -1;
+}
+@keyframes mascot-flutter {
+  to {
+    transform: rotate(calc(var(--f, 1) * 42deg));
+  }
+}
+/* down comes the shell over its eyes, and up again */
+.mascot.chick .shell {
+  transform-origin: 150px 60px;
+}
+.mascot.chick[data-mood="trick"] .shell {
+  animation: mascot-lid 2.6s cubic-bezier(0.4, 0, 0.3, 1) both;
+}
+@keyframes mascot-lid {
+  0%,
+  100% {
+    transform: none;
+  }
+  12%,
+  52% {
+    transform: translateY(30px) scale(1.06, 1);
+  }
+  24%,
+  40% {
+    transform: translateY(30px) scale(1.06, 1) rotate(-3deg);
+  }
+  32% {
+    transform: translateY(30px) scale(1.06, 1) rotate(3deg);
+  }
+  66%,
+  80% {
+    transform: translateY(12px);
+  }
+}

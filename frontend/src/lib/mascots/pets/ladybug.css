@@ -1,0 +1,55 @@
+.mascot.ladybug .wings {
+  opacity: 0;
+}
+.mascot.ladybug .shell {
+  transform-origin: 176px 130px;
+  transition: transform 0.2s;
+}
+/* it flies: the shell lifts, and its wings beat under it */
+.mascot.ladybug:is([data-pose="walk"], [data-mood="trick"]) .wings {
+  opacity: 1;
+}
+.mascot.ladybug:is([data-pose="walk"], [data-mood="trick"]) .shell {
+  transform: rotate(14deg) translateY(6px);
+}
+.mascot.ladybug .beat {
+  animation: mascot-beat 0.07s linear infinite alternate;
+  animation-direction: alternate;
+  transform-origin: 126px 98px;
+}
+@keyframes mascot-beat {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(13deg);
+  }
+}
+.mascot.ladybug .flight {
+  transform: translateY(-34px);
+  animation: mascot-hover 0.7s ease-in-out infinite alternate;
+}
+@keyframes mascot-hover {
+  from {
+    transform: translateY(-28px) rotate(-3deg);
+  }
+  to {
+    transform: translateY(-40px) rotate(3deg);
+  }
+}
+.mascot.ladybug[data-mood="trick"] .hop {
+  animation: mascot-loop 2.6s ease-in-out both;
+  transform-origin: 150px 96px;
+}
+@keyframes mascot-loop {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translateY(-40px);
+  }
+  80% {
+    transform: translateY(-40px) rotate(-360deg);
+  }
+}

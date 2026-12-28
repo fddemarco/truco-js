@@ -5,23 +5,8 @@
   import { dress } from "./coats";
   import { left as thing, MATCH } from "./drawing";
   import { solids } from "./floor";
-  import {
-    arrive,
-    called,
-    found,
-    hiddenIn,
-    hideOn,
-    isEdge,
-    MANNERS,
-    next,
-    petted,
-    topOf,
-    walkFrom,
-    type HomeStep,
-    type Place,
-    type Point,
-    type Room,
-  } from "./home";
+  import { isEdge, type HomeStep, type Place, type Point, type Room } from "./acts";
+  import { arrive, called, found, hiddenIn, hideOn, next, petted, topOf, walkFrom } from "./home";
   import Mascot from "./Mascot.svelte";
   import { RIGS } from "./rigs";
   import { Player } from "./visit.svelte";
@@ -35,6 +20,7 @@
    */
   let { who }: { who: Pet } = $props();
   const rig = $derived(RIGS[who]);
+  const me = $derived(rig.manner);
   const still = new MediaQuery("(prefers-reduced-motion: reduce)", false);
 
   /** A drawing's width, in its own units, and where its feet are in it. */
@@ -67,15 +53,16 @@
   let finds = 0;
 
   // svelte-ignore state_referenced_locally -- PetAtHome makes another one for another pet
-  const player = new Player<HomeStep>(arrive(who)[0], begin, end);
+  const player = new Player<HomeStep>(arrive(RIGS[who].manner)[0], begin, end);
   const step = $derived(player.now);
   const depth = $derived(step.depth ?? "out");
   /** What is under the edge doesn't show, and while it gets out neither. */
   const cut = $derived(depth !== "out" || !!step.shakes);
 
-  /** With its eyes over the edge its head shows, and nothing of its body beside it. */
+  /** With its eyes over the edge its head shows, and nothing of its body beside it: nor as it goes down. */
+  let onlyHead = $state(false);
   const sides = $derived(
-    depth === "eyes"
+    onlyHead
       ? [rig.head.x - rig.head.half, UNITS - rig.head.x - rig.head.half].map((u) => u / 3)
       : [-300, -300],
   );
@@ -154,7 +141,7 @@
     const cover = covers().find((c) => c.id === place.box);
     if (!cover) return { ...home(), angle: 0 };
     const { left, right, top, bottom } = cover.box;
-    const x = (place.along - 0.5) * (right - left) - (rig.head.x - FEET.x) * unit;
+    const x = (place.along - 0.5) * (right - left) - (place.up ? 0 : rig.head.x - FEET.x) * unit;
     const y = (top - bottom) / 2;
     const [cos, sin] = [Math.cos(cover.angle), Math.sin(cover.angle)];
     return {
@@ -179,6 +166,7 @@
   function begin(step: HomeStep): number {
     const from = here();
     const was = lift;
+    onlyHead = step.depth === "eyes" || (step.depth === "down" && was > 0);
     if (step.ball) {
       const to = find(step.ball);
       ball ??= {
@@ -192,7 +180,7 @@
       at = step.to;
       if (step.pose === "walk") {
         const way = Math.hypot(to.x - from.x, to.y - from.y) / (size || 1);
-        ms = Math.min(WALK_MS[1], Math.max(WALK_MS[0], (way / MANNERS[who].speed) * 1000));
+        ms = Math.min(WALK_MS[1], Math.max(WALK_MS[0], (way / me.speed) * 1000));
         back = to.x < from.x;
       }
       spot = { ...to, ms: step.pose === "walk" ? ms : 0 };
@@ -206,8 +194,8 @@
 
   function end() {
     finds = 0;
-    if (still.current) player.play(MANNERS[who].rests[turn++ % MANNERS[who].rests.length]);
-    else player.play(next(who, turn++, look(), at));
+    if (still.current) player.play(me.rests[turn++ % me.rests.length]);
+    else player.play(next(me, turn++, look(), at));
   }
 
   /** How far down it is, in px. */
@@ -248,8 +236,8 @@
   }
 
   function tap() {
-    if (depth === "eyes") return player.play(found(who, ++finds, look(), at));
-    const steps = petted(who, step, [...player.left], taps);
+    if (depth === "eyes") return player.play(found(me, ++finds, look(), at));
+    const steps = petted(me, step, [...player.left], taps);
     if (!steps) return;
     taps++;
     player.play(steps);
@@ -263,22 +251,21 @@
     const seen = view();
     const tapped = { x: e.clientX - from.left, y: e.clientY - from.top };
     const side = Math.sign(tapped.x - here().x || 1);
-    const to =
-      who === "dog" // the ball falls where the finger was
-        ? { x: tapped.x - side * BALL.x * unit, y: tapped.y - BALL.y * unit }
-        : { x: tapped.x, y: tapped.y + 0.1 * size };
+    const to = me.ball // the ball falls where the finger was
+      ? { x: tapped.x - side * BALL.x * unit, y: tapped.y - BALL.y * unit }
+      : { x: tapped.x, y: tapped.y + 0.1 * size };
     const half = size * 0.35;
     to.x = Math.min(seen.right - half, Math.max(seen.left + half, to.x));
     ball = null;
     thrown = true;
-    player.play(called(who, to, depth === "eyes"));
+    player.play(called(me, to, depth === "eyes"));
   }
 
   $effect(() => {
     const hub = table();
     untrack(() => {
       spot = { ...find("home"), ms: 0 };
-      player.play(arrive(who));
+      player.play(arrive(me));
     });
     hub?.addEventListener("click", call);
     return () => {
@@ -304,7 +291,7 @@
       const seen = view();
       const { y } = here();
       if (y > seen.top && y - size * 0.3 < seen.bottom) return;
-      const steps = hiddenIn(who, look(), at);
+      const steps = hiddenIn(me, look(), at);
       if (steps) player.play(steps);
     }, SCROLLED_MS);
   }

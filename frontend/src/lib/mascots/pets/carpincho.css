@@ -1,0 +1,119 @@
+.mascot.carpincho {
+  --step: 0.55s;
+}
+.mascot.carpincho .leg {
+  --swing: 12deg;
+}
+.mascot.carpincho :is(.shut, .zzz, .o1, .o2) {
+  opacity: 0;
+}
+.mascot.carpincho .zzz {
+  transform: translate(26px, -14px);
+}
+.mascot.carpincho .eye {
+  animation-duration: 6s;
+}
+.mascot.carpincho .ear.l {
+  animation: mascot-twitch 6.4s linear infinite;
+}
+.mascot.carpincho .nod {
+  animation: mascot-chew 3.6s ease-in-out infinite;
+}
+@keyframes mascot-chew {
+  0%,
+  45%,
+  100% {
+    transform: none;
+  }
+  55%,
+  75% {
+    transform: rotate(2.5deg);
+  }
+  65%,
+  85% {
+    transform: rotate(0.5deg);
+  }
+}
+.mascot.carpincho .pile {
+  animation: mascot-balance 2.2s ease-in-out infinite alternate;
+}
+@keyframes mascot-balance {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+.mascot.carpincho .breath {
+  transform-origin: 130px 180px;
+}
+.mascot.carpincho[data-mood="sleep"] :is(.shut, .zzz),
+.mascot.carpincho:is([data-mood="happy"], [data-mood="pile"]) .shut {
+  opacity: 1;
+}
+.mascot.carpincho:is([data-mood="sleep"], [data-mood="happy"], [data-mood="pile"]) .open {
+  opacity: 0;
+}
+.mascot.carpincho[data-mood="sleep"] .breath {
+  animation: mascot-breathe 4.6s ease-in-out infinite;
+}
+.mascot.carpincho[data-mood="sleep"] .nod {
+  animation: mascot-rest 4.6s ease-in-out infinite;
+}
+.mascot.carpincho[data-mood="sleep"] .pile {
+  animation: none;
+}
+/* tapped: another orange lands on the last one, and then another; the next time, down they go */
+.mascot.carpincho:is([data-mood="happy"], [data-mood="pile"], [data-mood="tumble"]) .o1,
+.mascot.carpincho:is([data-mood="pile"], [data-mood="tumble"]) .o2 {
+  opacity: 1;
+}
+.mascot.carpincho[data-mood="happy"] .o1,
+.mascot.carpincho[data-mood="pile"] .o2 {
+  animation: mascot-land 0.6s cubic-bezier(0.5, 0, 0.9, 0.6) both;
+}
+@keyframes mascot-land {
+  0% {
+    opacity: 0;
+    transform: translateY(-90px) rotate(-120deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  70% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  82% {
+    transform: translateY(-7px);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: none;
+  }
+}
+.mascot.carpincho[data-mood="tumble"] .pile {
+  animation: none;
+}
+.mascot.carpincho[data-mood="tumble"] :is(.o1, .o2) {
+  animation: mascot-tumble 1.1s cubic-bezier(0.4, 0, 0.9, 0.7) both;
+}
+.mascot.carpincho[data-mood="tumble"] .o2 {
+  --way: -1;
+}
+@keyframes mascot-tumble {
+  0% {
+    transform: none;
+  }
+  25% {
+    transform: translate(calc(var(--way, 1) * 26px), -10px) rotate(calc(var(--way, 1) * 60deg));
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--way, 1) * 96px), 170px) rotate(calc(var(--way, 1) * 420deg));
+  }
+}

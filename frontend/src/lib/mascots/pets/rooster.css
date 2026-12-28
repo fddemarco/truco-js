@@ -1,0 +1,55 @@
+.mascot.rooster {
+  --step: 0.32s;
+}
+.mascot.rooster .neck {
+  transform-origin: 188px 140px;
+}
+.mascot.rooster .strut {
+  animation: mascot-strut 0.64s ease-in-out infinite;
+}
+@keyframes mascot-strut {
+  50% {
+    transform: translateX(7px);
+  }
+}
+.mascot.rooster .tail {
+  transform-origin: 104px 126px;
+  animation: mascot-swish 2.8s ease-in-out infinite alternate;
+}
+.mascot.rooster .notes {
+  opacity: 0;
+}
+/* it crows, up on its toes */
+.mascot.rooster[data-mood="trick"] .sit .neck {
+  animation: mascot-crow 2.6s cubic-bezier(0.3, 0, 0.3, 1) both;
+}
+@keyframes mascot-crow {
+  0%,
+  100% {
+    transform: none;
+  }
+  14% {
+    transform: scale(1.06, 0.88);
+  }
+  30%,
+  78% {
+    transform: scale(0.94, 1.2) rotate(-14deg);
+  }
+  40%,
+  60% {
+    transform: scale(0.94, 1.22) rotate(-11deg);
+  }
+  50% {
+    transform: scale(0.94, 1.2) rotate(-17deg);
+  }
+}
+.mascot.rooster[data-mood="trick"] .beak-low {
+  transform: translateY(9px);
+}
+.mascot.rooster[data-mood="trick"] .notes {
+  opacity: 1;
+}
+.mascot.rooster .note {
+  opacity: 0;
+  animation: mascot-heart 0.9s ease-out calc(0.6s + var(--i) * 0.4s) 2;
+}

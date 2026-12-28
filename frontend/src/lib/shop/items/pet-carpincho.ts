@@ -8,4 +8,5 @@ export default {
   price: 1200,
   product: "pet_carpincho",
   pet: "carpincho",
+  by: "day",
 } satisfies PetItem;

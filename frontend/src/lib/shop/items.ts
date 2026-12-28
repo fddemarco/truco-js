@@ -27,6 +27,8 @@ export interface BackItem extends Thing {
 export interface PetItem extends Thing {
   kind: "pet";
   pet: Pet | null;
+  /** The time of day that is its own. */
+  by?: "day" | "night";
 }
 /** What one of them wears; null: its own fur. */
 export interface CoatItem extends Thing {

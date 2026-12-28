@@ -1,0 +1,79 @@
+.mascot.chameleon {
+  --step: 0.7s;
+}
+.mascot.chameleon .leg {
+  --swing: 12deg;
+}
+.mascot.chameleon .tail {
+  transform-origin: 74px 142px;
+  animation: mascot-swish 3.4s ease-in-out infinite alternate;
+}
+/* its eye goes about on its own */
+.mascot.chameleon .turret {
+  animation: mascot-turret 5.4s steps(1) infinite;
+}
+@keyframes mascot-turret {
+  0%,
+  40%,
+  100% {
+    transform: none;
+  }
+  48% {
+    transform: translate(-6px, 4px);
+  }
+  62% {
+    transform: translate(5px, -6px);
+  }
+  76% {
+    transform: translate(-5px, -5px);
+  }
+}
+.mascot.chameleon .tongue {
+  opacity: 0;
+  transform-origin: 246px 126px;
+}
+.mascot.chameleon[data-mood="happy"] .tongue {
+  opacity: 1;
+  animation: mascot-lick 0.65s cubic-bezier(0.3, 0, 0.4, 1) 2 both;
+}
+@keyframes mascot-lick {
+  0%,
+  100% {
+    transform: scaleX(0);
+  }
+  35%,
+  50% {
+    transform: none;
+  }
+}
+/* colours in bursts, one after the other */
+.mascot.chameleon .skin {
+  transition: filter 0.3s;
+}
+.mascot.chameleon[data-mood="trick"] .skin {
+  animation: mascot-colours 2.6s steps(1) both;
+}
+@keyframes mascot-colours {
+  0%,
+  100% {
+    filter: none;
+  }
+  8% {
+    filter: hue-rotate(80deg) saturate(1.5);
+  }
+  22% {
+    filter: hue-rotate(190deg) saturate(1.6);
+  }
+  30% {
+    filter: hue-rotate(250deg) saturate(1.7);
+  }
+  52% {
+    filter: hue-rotate(300deg) saturate(1.4);
+  }
+  60% {
+    filter: hue-rotate(130deg) saturate(1.8);
+  }
+  82% {
+    filter: hue-rotate(220deg) saturate(1.5);
+  }
+}
