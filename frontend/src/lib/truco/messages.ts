@@ -174,7 +174,6 @@ const messages = gameMessages({
     "truco.story.start.title": "¿Quién sos?",
     "truco.story.start.roca":
       "Soy Roca. Hace años que enseño truco en este club, y te vi jugar: tenés algo. Si querés llegar al Mundial, empezamos hoy por la liga del barrio.",
-    "truco.story.start.name": "Tu nombre",
     "truco.story.start.go": "Empezar",
     "truco.story.barrial": "Liga barrial",
     "truco.story.provincial": "Liga provincial",
@@ -433,7 +432,6 @@ const messages = gameMessages({
     "truco.story.start.title": "Who are you?",
     "truco.story.start.roca":
       "I'm Roca. I've taught truco at this club for years, and I saw you play: you have something. If you want to reach the World Cup, we start today with the neighbourhood league.",
-    "truco.story.start.name": "Your name",
     "truco.story.start.go": "Start",
     "truco.story.barrial": "Neighbourhood league",
     "truco.story.provincial": "Provincial league",

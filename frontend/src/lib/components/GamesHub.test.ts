@@ -65,9 +65,7 @@ describe("GamesHub", () => {
 
   it("keeps the profile and the shared settings one tap away", () => {
     render(GamesHub);
-    expect(screen.getByRole("link", { name: /Tu perfil$/ }).getAttribute("href")).toBe(
-      "/settings/profile",
-    );
+    expect(screen.getByRole("link", { name: /Tu perfil$/ }).getAttribute("href")).toBe("/profile");
     expect(screen.getByRole("link", { name: /Ajustes/ }).getAttribute("href")).toBe("/settings");
     expect(screen.getByRole("button", { name: /Modo (noche|día)/ })).toBeTruthy();
     expect(screen.queryByTestId("purse")).toBeNull();

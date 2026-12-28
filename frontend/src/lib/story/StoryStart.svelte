@@ -1,26 +1,21 @@
 <script lang="ts">
-  import { untrack } from "svelte";
   import { goto } from "$app/navigation";
   import { avatarPortrait } from "$lib/avatar/avatar";
   import PageHeader from "$lib/components/PageHeader.svelte";
   import { GAMES } from "$lib/games";
   import { t } from "$lib/i18n.svelte";
-  import { profile, updateProfile } from "$lib/profile.svelte";
   import RocaSays from "./RocaSays.svelte";
   import { chooseHero, type Hero } from "./story.svelte";
 
-  // The story's first screen: which of the two the player is, and their name. One tap goes on.
+  // The story's first screen: which of the two the player is. One tap goes on.
   const TWO: { id: Hero; name: string; portrait: string }[] = [
     { id: "novato", name: "Novato", portrait: avatarPortrait("novato") },
     { id: "novata", name: "Novata", portrait: avatarPortrait("novata") },
   ];
   let hero = $state<Hero>("novato");
-  let name = $state(untrack(() => profile.name));
 
   function submit(event: SubmitEvent) {
     event.preventDefault();
-    if (!name.trim()) return;
-    updateProfile({ name });
     chooseHero(hero);
     void goto("/truco/story/barrial");
   }
@@ -48,17 +43,7 @@
       </div>
     </fieldset>
 
-    <label class="block">
-      <span class="text-sm font-semibold">{t("truco.story.start.name")}</span>
-      <input
-        class="input mt-1 text-lg"
-        name="name"
-        maxlength="40"
-        autocomplete="nickname"
-        bind:value={name}
-      />
-    </label>
-    <button class="btn btn-primary w-full justify-center py-3 text-lg" disabled={!name.trim()}
+    <button class="btn btn-primary w-full justify-center py-3 text-lg"
       >{t("truco.story.start.go")}</button
     >
   </form>

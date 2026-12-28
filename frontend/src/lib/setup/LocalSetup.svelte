@@ -261,7 +261,7 @@
       {/if}
       {#if mine(editing)}
         <p class="text-sm text-amber-100/75">{t("setup.yoursHint")}</p>
-      {:else if edited.kind === "human"}
+      {:else if edited.kind === "human" && editing > 0}
         <label class="block">
           <span class="mb-1 block font-bold text-amber-50">{t("play.name")}</span>
           <input
@@ -273,7 +273,7 @@
             oninput={(e) => update({ name: e.currentTarget.value })}
           />
         </label>
-      {:else}
+      {:else if edited.kind === "bot"}
         {@const card = menu.card(botOf(edited))}
         <button
           type="button"
