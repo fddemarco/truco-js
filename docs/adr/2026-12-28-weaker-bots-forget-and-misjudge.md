@@ -47,5 +47,8 @@ Measured against the table's other bots, 800 partidos with each, before the rule
 - A level isn't the weaker one by its Elo alone. Without what was sung, the net loses to weaker bots but breaks even with the whole champion (49% for the whole one), so the highest level forgets the score instead (60%).
 - The easiest level still makes many mistakes, most of them about the envido.
 - Forgetting needs a net that reads its inputs apart, so the rule bots only misjudge.
-- The levels with partners still move at random (`epsilon` in `teamdeep.ts`), until the new team nets are in.
-- After changing the champion or a level, run `pnpm lab elo` and `pnpm lab roster`, and measure the story's leagues again.
+- **With partners** the levels are the same ones, over the net of each table and kind (`bots/teambeginner.ts`), with three differences:
+  - The señas a bot makes are of the cards it really has, and no level forgets the ones it noticed: its partners may be people.
+  - The kind that sees its partners' cards gets those wrong too, as it does its own.
+  - It never says no quiero to what its team's cards make sure, whatever it believes.
+- After changing the champion or a level, run `pnpm lab elo` and `pnpm lab roster` (`pnpm lab team roster` with partners), and measure the story's leagues again.

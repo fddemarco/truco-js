@@ -14,7 +14,7 @@
  *   partners' cards and tantos (`readMates`), and makes no señas, having nobody to tell. Without
  *   it, its partners' cards are only what their señas say. Two kinds of bot, trained apart
  *   (docs/adr/2026-12-28-two-kinds-of-team-champion.md).
- * - `epsilon` is its chance of playing any legal move at random: a level of difficulty.
+ * - Its weaker levels are in `teambeginner.ts`.
  */
 
 import * as A from "../sim/actions.ts";
@@ -406,6 +406,31 @@ export class Habits {
   }
 }
 
+/** What a weaker bot leaves out of what it reads (`teambeginner.ts`): how the partido stands, the
+ * cards of the rondas already closed, or what was sung and said in this mano. The señas it noticed
+ * stay: a person who is its partner would miss being understood. */
+export const TEAM_FORGETS = ["score", "played", "said"] as const;
+export type TeamForgets = (typeof TEAM_FORGETS)[number];
+
+/** Whether input `i` tells what is forgotten. The first ones are in the order `readTeam` puts
+ * them. */
+const TELLS: Record<TeamForgets, (i: number, m: Mesa) => boolean> = {
+  score: (i) => (i >= 3 && i <= 6) || i === 36 || i === 37 || (i >= LACKS && i < TANTO),
+  played: (i, m) => i >= PLAYED && i < PLAYED + m.rondas * SEATS * RANKS,
+  said: (i) => (i >= 33 && i <= 35) || (i >= SAID && i < SHOWN),
+};
+
+/** Takes out of `x` what is forgotten. */
+export function forgetTeam(x: Sparse, m: Mesa, what: readonly TeamForgets[]): void {
+  let n = 0;
+  for (let k = 0; k < x.n; k++) {
+    if (what.some((w) => TELLS[w](x.at[k], m))) continue;
+    x.at[n] = x.at[k];
+    x.value[n++] = x.value[k];
+  }
+  x.n = n;
+}
+
 const scratch = new Mesa();
 
 /** Masks out a no quiero that alone hands the rivals the partido (`clutch`, note 0069). */
@@ -428,14 +453,12 @@ export class TeamDeepBot implements TeamBot {
   readonly p = new Float32Array(MOVES);
   readonly signal?: TeamBot["signal"];
 
-  private readonly epsilon: number;
   private readonly share: boolean;
 
-  constructor(net: DeepNet, layer: SenaLayer, epsilon = 0) {
+  constructor(net: DeepNet, layer: SenaLayer) {
     this.net = net;
     this.share = net.shape.inputs === SHARED_INPUTS;
     this.x = new Sparse(this.share ? SHARED_INPUTS : TEAM_INPUTS);
-    this.epsilon = epsilon;
     this.layer = layer;
     if (layer.offTurn) this.signal = (obs, rng) => layer.offTurn!(obs, rng);
   }
@@ -468,19 +491,11 @@ export class TeamDeepBot implements TeamBot {
     return best;
   }
 
-  /** The k-th legal move. */
-  private nth(k: number): number {
-    let a = 0;
-    while (!this.mask[a] || k-- > 0) a++;
-    return a;
-  }
-
   act(obs: TeamObservation, rng: Rng): number {
     const sena = this.layer.send(obs, rng);
     if (sena >= 0) return sena;
-    const n = this.think(obs);
-    const move = this.epsilon && rng.next() < this.epsilon ? this.nth(rng.int(n)) : this.best();
-    return teamActionOf(obs, move, this.slots);
+    this.think(obs);
+    return teamActionOf(obs, this.best(), this.slots);
   }
 }
 
@@ -489,12 +504,12 @@ export function teamShape(params: Params): Shape {
   return { hidden: Number(params.hidden ?? 32), history: "stats", inputs };
 }
 
-registerTeam("team-deep", (params) => {
+/** The net and the seña layer of a spec's params. */
+export function teamParts(params: Params): [DeepNet, SenaLayer] {
   const shape = teamShape(params);
   const net = params.weights ? DeepNet.parse(shape, String(params.weights)) : new DeepNet(shape);
-  return new TeamDeepBot(
-    net,
-    layerOf(String(params.layer ?? (Number(params.share ?? 0) === 1 ? "alone" : "live")), params),
-    Number(params.epsilon ?? 0),
-  );
-});
+  const layer = String(params.layer ?? (Number(params.share ?? 0) === 1 ? "alone" : "live"));
+  return [net, layerOf(layer, params)];
+}
+
+registerTeam("team-deep", (params) => new TeamDeepBot(...teamParts(params)));

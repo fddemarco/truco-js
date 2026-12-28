@@ -7,10 +7,10 @@ import { RANK, cardId as c } from "../sim/cards.ts";
 import { Duel } from "../sim/duel.ts";
 import { Partido } from "../sim/partido.ts";
 import { Rng } from "../sim/rng.ts";
-import { REACH } from "./beginner.ts";
 import { register, type BotSpec, type Params } from "./bot.ts";
 import { forget, read, Sparse, INPUTS, MOVES, SLOTS, type Forgets } from "./deep.ts";
 import { build, Observation, observe } from "./index.ts";
+import { REACH } from "./mistakes.ts";
 
 const beginner = (base: BotSpec, params: Params): BotSpec => ({
   family: "beginner",

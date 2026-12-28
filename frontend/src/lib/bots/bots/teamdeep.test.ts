@@ -70,29 +70,6 @@ describe.each([4, 6])("the team net, %i players", (players) => {
     });
   });
 
-  it("at a level, plays another move about as often as its epsilon says, never the mazo", () => {
-    const layer = layerOf("live", {});
-    const sure = new TeamDeepBot(net(), layer);
-    const noisy = new TeamDeepBot(net(), layer, 0.5);
-    const rng = new Rng(5);
-    const obs = new TeamObservation();
-    let [turns, other] = [0, 0];
-    play(4, [rule(), rule(), rule(), rule()], 4, (m) => {
-      const mute = new Mesa().copyFrom(m);
-      mute.senasPerTurn = 0;
-      observeTeam(mute, m.toAct, obs);
-      const a = noisy.act(obs, rng);
-      expect(obs.isLegal(a)).toBe(true);
-      expect([A.MAZO, NOS_VAMOS]).not.toContain(a);
-      const b = sure.act(obs, rng);
-      if (sure.think(obs) < 2) return;
-      turns++;
-      if (a !== b) other++;
-    });
-    expect(other / turns).toBeGreaterThan(0.2);
-    expect(other / turns).toBeLessThan(0.5);
-  });
-
   it("with its team's cards in sight, reads its partners' and never the rivals'", () => {
     const read = (m: Mesa, seat: number) => {
       const x = new Sparse(SHARED_INPUTS);
