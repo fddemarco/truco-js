@@ -1,0 +1,47 @@
+import { render, screen } from "@testing-library/svelte";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const { page } = vi.hoisted(() => ({ page: { url: new URL("http://localhost/") } }));
+vi.mock("$app/state", () => ({ page }));
+
+import TabBar, { hasTabs } from "./TabBar.svelte";
+
+const goTo = (path: string) => (page.url = new URL(path, "http://localhost"));
+const here = () =>
+  screen
+    .getAllByRole("link")
+    .filter((tab) => tab.getAttribute("aria-current"))
+    .map((tab) => tab.textContent?.trim());
+
+describe("the bar at the bottom", () => {
+  beforeEach(() => goTo("/"));
+
+  it("leads to the shop, the games and the player", () => {
+    render(TabBar);
+    expect(screen.getAllByRole("link").map((tab) => tab.getAttribute("href"))).toEqual([
+      "/shop",
+      "/",
+      "/settings/profile",
+    ]);
+  });
+
+  it.each([
+    ["/", ["Juegos"]],
+    ["/truco", ["Juegos"]],
+    ["/shop", ["Tienda"]],
+    ["/stickers", ["Tienda"]],
+    ["/settings/profile", ["Vos"]],
+    ["/settings/sound", []],
+  ])("says where the player is at %s", (path, tabs) => {
+    goTo(path);
+    render(TabBar);
+    expect(here()).toEqual(tabs);
+  });
+
+  it("is away while the player is in the middle of something", () => {
+    for (const path of ["/", "/truco", "/escoba", "/shop", "/stickers", "/settings", "/settings/x"])
+      expect(hasTabs(path), path).toBe(true);
+    for (const path of ["/play/r1", "/truco/local", "/truco/learn", "/truco/story", "/dev"])
+      expect(hasTabs(path), path).toBe(false);
+  });
+});

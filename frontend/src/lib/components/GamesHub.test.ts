@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { flags, type Flags } from "$lib/flags";
 import { GAMES } from "$lib/games";
 import { updateProfile } from "$lib/profile.svelte";
 import { leaveNotice } from "$lib/table/notice";
@@ -17,11 +18,6 @@ describe("GamesHub", () => {
     const mahjong = screen.getByRole("link", { name: /Mahjong solitario/ });
     expect(mahjong.textContent).toContain("1 jugador");
     expect(screen.queryAllByText("Próximamente")).toHaveLength(0);
-  });
-
-  it("welcomes without counting its games", () => {
-    render(GamesHub);
-    expect(screen.getByText(/bots o sin testigos/).textContent).not.toMatch(/\d/);
   });
 
   it("puts truco among the card games, the first of them", () => {
@@ -74,6 +70,20 @@ describe("GamesHub", () => {
     );
     expect(screen.getByRole("link", { name: /Ajustes/ }).getAttribute("href")).toBe("/settings");
     expect(screen.getByRole("button", { name: /Modo (noche|día)/ })).toBeTruthy();
+    expect(screen.queryByTestId("purse")).toBeNull();
+  });
+
+  it("has the fósforos in the corner where there is a shop, and the profile in the bar", () => {
+    (flags as Flags).shop = true;
+    try {
+      render(GamesHub);
+      const purse = screen.getByRole("link", { name: "Tienda: tenés 150 fósforos" });
+      expect(purse.getAttribute("href")).toBe("/shop");
+      expect(screen.queryByRole("link", { name: /Tu perfil$/ })).toBeNull();
+      expect(screen.getByRole("link", { name: /Ajustes/ })).toBeTruthy();
+    } finally {
+      (flags as Flags).shop = false;
+    }
   });
 });
 

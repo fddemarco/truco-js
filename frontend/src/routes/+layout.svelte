@@ -9,11 +9,12 @@
     startMusic,
     syncMusicVolume,
   } from "$lib/audio.svelte";
-  import ScreenButton from "$lib/components/ScreenButton.svelte";
+  import TabBar, { hasTabs } from "$lib/components/TabBar.svelte";
   import ThemeToggle from "$lib/components/ThemeToggle.svelte";
   import Tooltip from "$lib/components/Tooltip.svelte";
   import WelcomeDialog from "$lib/components/WelcomeDialog.svelte";
   import { flags, IN_APP } from "$lib/flags";
+  import PurseChip from "$lib/shop/PurseChip.svelte";
   import { openTill } from "$lib/shop/till.svelte";
   import { inPlayGames, sync } from "$lib/achievements/play";
   import { installReport } from "$lib/table/debugReport";
@@ -43,6 +44,10 @@
       GAMES.find((g) => g.href && page.url.pathname.startsWith(`${g.href}/`))?.href ?? "/truco"
     }/rules`,
   );
+  // Outside a game's pages (the shop, the settings) the fósforos take the rules' place.
+  const purseHere = $derived(flags.shop && !gameAt(page.url.pathname));
+  // The bar at the bottom, in the app's main pages.
+  const tabs = $derived(flags.shop && hasTabs(page.url.pathname));
   // At the table its own menu has settings and leaving: no corner links that drop the game.
   const atTable = $derived(isPlayPath(page.url.pathname));
 
@@ -151,8 +156,13 @@
 {#if arcade}<Paint game={arcade} />{/if}
 <!-- One window-high grid: the corner bar, then the page, which scrolls inside its row. The bar
      is always there; on the homes (their own menu) and at the table (its own menu) it is off. A
-     home takes the bar's row too: left empty, it would cut what scrolls under it in mid-air. -->
-<div class="grid h-dvh grid-rows-[auto_minmax(0,1fr)]">
+     home takes the bar's row too: left empty, it would cut what scrolls under it in mid-air.
+     The tabs, where there are any, are the last row. -->
+<div
+  class="grid h-dvh grid-rows-[auto_minmax(0,1fr)_auto] {tabs
+    ? '[--tab-bar:4rem] [@media(max-height:480px)]:[--tab-bar:3rem]'
+    : ''}"
+>
   <header
     class="col-start-1 row-start-1 flex items-center justify-between gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2 {dark}"
     {...off(home || atTable)}
@@ -167,14 +177,17 @@
       />
     </a>
     <nav class="flex gap-2" aria-label={t("nav.menu")}>
-      <ScreenButton
-        class="rounded-full bg-white/90 p-2 text-slate-700 shadow ring-1 ring-slate-200 backdrop-blur hover:bg-white hover:text-slate-950"
-      />
-      {@render icon(
-        rulesHref,
-        t("nav.rules"),
-        '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
-      )}
+      {#if purseHere}
+        <PurseChip
+          class="bg-white/90 text-slate-700 shadow ring-1 ring-slate-200 backdrop-blur hover:bg-white hover:text-slate-950"
+        />
+      {:else}
+        {@render icon(
+          rulesHref,
+          t("nav.rules"),
+          '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+        )}
+      {/if}
       <ThemeToggle
         class="rounded-full bg-white/90 p-2 text-slate-700 shadow ring-1 ring-slate-200 backdrop-blur hover:bg-white hover:text-slate-950"
       />
@@ -195,6 +208,7 @@
       {@render children()}
     </div>
   </main>
+  {#if tabs}<div class="relative z-30 col-start-1 row-start-3"><TabBar /></div>{/if}
   {#if !profile.name}<WelcomeDialog />{/if}
 </div>
 <Tooltip />
