@@ -47,22 +47,22 @@ describe("the shelves", () => {
 });
 
 describe("buying with fósforos", () => {
-  it("takes the price once and puts the thing in use", () => {
+  it("takes the price once and puts the thing in use", async () => {
     expect(isUsed(usual)).toBe(true);
-    expect(buy(back)).toBe(true);
+    expect(await buy(back)).toBe(true);
     expect(purse.fosforos).toBe(WELCOME - back.price);
     expect([isUsed(back), isUsed(usual)]).toEqual([true, false]);
-    expect(buy(back)).toBe(true);
+    expect(await buy(back)).toBe(true);
     expect(purse.fosforos).toBe(WELCOME - back.price);
   });
 
-  it("changes nothing without enough", () => {
-    expect(buy(pet)).toBe(false);
+  it("changes nothing without enough", async () => {
+    expect(await buy(pet)).toBe(false);
     expect([has(pet), purse.fosforos]).toEqual([false, WELCOME]);
   });
 
-  it("lets the player go back to the usual one, and keeps what was bought", () => {
-    buy(back);
+  it("lets the player go back to the usual one, and keeps what was bought", async () => {
+    await buy(back);
     use(usual);
     expect([isUsed(usual), has(back)]).toEqual([true, true]);
   });
@@ -85,24 +85,24 @@ describe("a pet and its coats", () => {
       if (item.kind === "coat" && item.price) expect(item.price, item.id).toBe(500);
   });
 
-  it("sell no coat for a pet the player hasn't got", () => {
+  it("sell no coat for a pet the player hasn't got", async () => {
     addFosforos(dog.price + boina.price);
-    expect([lacksPet(boina), buy(boina)]).toEqual([true, false]);
+    expect([lacksPet(boina), await buy(boina)]).toEqual([true, false]);
     expect(purse.fosforos).toBe(WELCOME + dog.price + boina.price);
-    expect([buy(dog), buy(boina), purse.fosforos]).toEqual([true, true, WELCOME]);
+    expect([await buy(dog), await buy(boina), purse.fosforos]).toEqual([true, true, WELCOME]);
     expect(isUsed(boina)).toBe(true);
   });
 
-  it("live at home one by day and one by night, and a coat brings its own", () => {
+  it("live at home one by day and one by night, and a coat brings its own", async () => {
     const other = itemOfPet("turtle");
     addFosforos(dog.price + boina.price + other.price + galera.price);
-    buy(dog);
-    buy(boina);
-    buy(other);
+    await buy(dog);
+    await buy(boina);
+    await buy(other);
     expect([isUsed(other), isUsed(dog), isUsed(itemOfPet("cat"))]).toEqual([true, false, true]);
     use(boina);
     expect([isUsed(other), isUsed(dog)]).toEqual([false, true]);
-    buy(galera);
+    await buy(galera);
     expect([isUsed(dog), isUsed(itemOfPet("cat")), isUsed(galera)]).toEqual([true, true, true]);
   });
 
@@ -116,10 +116,10 @@ describe("an avatar's skin", () => {
   const noel = itemOfSkin("roca_noel");
   afterEach(() => updateProfile({ ...DEFAULT_PROFILE }));
 
-  it("costs 500 and is worn once bought, over whoever the player was", () => {
+  it("costs 500 and is worn once bought, over whoever the player was", async () => {
     updateProfile({ character: "cazadora" });
     addFosforos(1000);
-    expect([noel.price, has(noel), buy(noel)]).toEqual([500, false, true]);
+    expect([noel.price, has(noel), await buy(noel)]).toEqual([500, false, true]);
     expect([purse.fosforos, profile.character]).toEqual([WELCOME + 500, "roca_noel"]);
     updateProfile({ character: "roca" });
     expect([has(noel), isUsed(noel)]).toEqual([true, false]);
@@ -127,9 +127,9 @@ describe("an avatar's skin", () => {
     expect([isUsed(noel), purse.fosforos]).toEqual([true, WELCOME + 500]);
   });
 
-  it("isn't put on without enough", () => {
+  it("isn't put on without enough", async () => {
     updateProfile({ character: "roca" });
-    expect([buy(noel), profile.character]).toEqual([false, "roca"]);
+    expect([await buy(noel), profile.character]).toEqual([false, "roca"]);
   });
 });
 
@@ -142,9 +142,9 @@ describe("what was paid with money", () => {
     expect([has(pet), isUsed(pet), isUsed(itemOfPet("cat"))]).toEqual([false, false, true]);
   });
 
-  it("doesn't take back what was bought with fósforos", () => {
+  it("doesn't take back what was bought with fósforos", async () => {
     addFosforos(pet.price);
-    buy(pet);
+    await buy(pet);
     setPaid([]);
     expect(has(pet)).toBe(true);
   });
@@ -162,8 +162,8 @@ describe("a gift", () => {
 });
 
 describe("the stored purse", () => {
-  it("comes back as it was", () => {
-    buy(back);
+  it("comes back as it was", async () => {
+    await buy(back);
     gift("a", 12);
     expect(openPurse(localStorage.getItem("purse"))).toEqual({ ...purse });
   });

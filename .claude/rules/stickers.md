@@ -21,5 +21,5 @@ How to publish them is in `docs/android.md` (The stickers), and why they are lik
 - An animated sticker's first frame has the whole picture, because WhatsApp stops there.
 - Only the avatars everybody has (`CHARACTERS`), never the story's: some of them are a secret.
 - Each pack has its own button. WhatsApp's rules forbid adding them all at once, and Telegram's, importing ours from the app.
-- The gift is `gift("stickers", ...)` in the purse: once ever, for either app. What WhatsApp says it has is what counts, never the button.
+- The gift is `gift("stickers", ...)` in the purse (after changing it, `make shop-prices`): once ever, for either app. What WhatsApp says it has is what counts, never the button.
 - A browser has no WhatsApp: `/dev` seen as the app gets a pretend one. The site's visitors are sent to the app.

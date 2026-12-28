@@ -1,4 +1,5 @@
 <script lang="ts">
+  import AccountTrouble from "$lib/account/AccountTrouble.svelte";
   import { t } from "$lib/i18n.svelte";
   import Fosforos from "$lib/shop/Fosforos.svelte";
   import { purse } from "$lib/shop/purse.svelte";
@@ -30,6 +31,7 @@
       ><Fosforos n={price} /></span
     ></button
   >
+  <AccountTrouble />
   <p class="flex items-center justify-center gap-1.5 text-sm text-amber-100/85">
     {t(enough ? "truco.story.purse" : "truco.story.purseShort")}<Fosforos n={purse.fosforos} />
   </p>

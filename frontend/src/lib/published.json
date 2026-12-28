@@ -3,6 +3,7 @@
     "everyGame": { "site": true, "app": false },
     "online": { "site": true, "app": false },
     "voiceAndCamera": { "site": true, "app": false },
+    "accounts": { "site": false, "app": false },
     "shop": { "site": false, "app": true },
     "payments": { "site": false, "app": true },
     "sharing": { "site": false, "app": false },

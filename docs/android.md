@@ -57,7 +57,11 @@ Done once, by the owner of the account:
 
 4. **The products.** Monetize > Products > One-time products: one for each `product` in `frontend/src/lib/shop/items/`, with the same id, active. Today there is none, so there is nothing to do here and the shop shows no price in money. `pet_carpincho` was one before the app was published: don't use that id again. The price that players see is the one set there.
 5. **License testers.** Settings > License testing: the accounts listed there buy without being charged, in a version installed from Google Play's internal test.
-6. The store's page: its images (`make marketing`, then `data/marketing/google-play/`), privacy policy (at a public address: the site asks for a login), content rating, audience (13 or older keeps it out of the Families rules) and data safety (the app sends nothing to us; Google handles the purchases, and the achievements of whoever signs in to Google Play Games).
+6. The store's page: its images (`make marketing`, then `data/marketing/google-play/`), privacy policy (at a public address: the site asks for a login), content rating, audience (13 or older keeps it out of the Families rules) and data safety (the app sends nothing to us; Google handles the purchases, and the achievements of whoever signs in to Google Play Games). Once the accounts are on, it does: a user id, and what the player has in the app. They are encrypted on the way and can be deleted, in the app and at the server's `/api/account/deletion`, which is the address the form asks for.
+
+### The accounts
+
+They need the players' server and Google's ids first: `docs/deployment.md`, section 8. Signing in works only in an app that Google knows by its signing key: the version from Google Play's internal test, not the APKs of the Android workflow.
 
 ### The achievements in Google Play Games
 

@@ -28,7 +28,7 @@ describe("the shop", () => {
 
   it("puts on what the player has with a tap, and says it with no words", async () => {
     addFosforos(tiles.price);
-    buy(tiles);
+    await buy(tiles);
     render(Shop);
     expect([worn(/^Azulejos/), worn(/^El de siempre/)]).toEqual(["true", "false"]);
     await fireEvent.click(tile(/^El de siempre/));

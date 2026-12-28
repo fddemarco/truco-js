@@ -19,7 +19,7 @@ The story makes players wait, and fósforos skip the wait ([the record](2026-12-
 - **Rooms with friends are free,** and stay behind the `online` flag until everything is ready.
 - **A season pass comes in the future, bought once per season,** with nothing that renews by itself: ranked games without paying to enter, the season's pet and skins, and extra fósforos.
 - **Nothing sold helps to win,** and fósforos are never cashed out or passed between players.
-- **No pack is sold before a server keeps the balance** and checks each purchase with Google, for players who sign in. How it does it gets its own record, with its code.
+- **No pack is sold before a server keeps the balance** and checks each purchase with Google, for players who sign in. How it keeps it is in [its own record](2026-12-28-players-sign-in-with-google-and-the-server-keeps-their-fosforos.md). How purchases are checked will be in another, with its code.
 
 ## Options considered
 

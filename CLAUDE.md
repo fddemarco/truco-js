@@ -65,7 +65,7 @@ UI ──/api──▶ FastAPI ──▶ SQLite (local) | Postgres (Neon, on Ver
 - `make install`, `make dev` (API :8000, UI :5173; `HOST=0.0.0.0` to play across the network), `make help` for the rest.
 - `make test` (`test-api`, `test-web`), `make lint`, `make fmt`, `make coverage` (with CI's floors).
 - `make gen-api`: the frontend's API types. `make migration m="..."` and `make migrate`: the database.
-- `make golden`: record the games the TypeScript sims must replay, after changing the engine of truco, escoba or chinchón. `make party-views`: after changing a Modo Fiesta modifier or a view.
+- `make golden`: record the games the TypeScript sims must replay, after changing the engine of truco, escoba or chinchón. `make party-views`: after changing a Modo Fiesta modifier or a view. `make shop-prices`: after changing what something costs or pays in fósforos.
 - Logs: `data/logs/app.jsonl` (JSON lines, backend and browser). `data/` is local and gitignored; `make clean` deletes it.
 - A bug report (table menu > Informe de depuración): `cd backend && uv run python -m app.games.inspect report.json [--view SEAT | --logs]`.
 - What only one part needs (bot labs, art, music, words...) is in its rule file. The offline tools are listed in `docs/experiments.md`.

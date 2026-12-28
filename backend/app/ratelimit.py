@@ -40,6 +40,8 @@ LIMITS = {
     "logs": Limit(240, 60),
     # Training records: one per partido won.
     "training": Limit(30, 600),
+    # Signing in, and deleting an account from the web. Many phones share an operator's address.
+    "accounts": Limit(60, 600),
 }
 
 

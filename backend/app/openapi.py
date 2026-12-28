@@ -70,4 +70,9 @@ TAGS = [
         "description": "Partidos players won against the client-side bots, kept as training "
         "material for stronger bots. Every record is replayed by the engine before it is kept.",
     },
+    {
+        "name": "account",
+        "description": "The account of a player who signed in with Google, and the fósforos and "
+        "things it has. Its token travels in the `X-Account-Token` header, never in the URL.",
+    },
 ]

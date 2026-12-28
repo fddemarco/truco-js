@@ -47,7 +47,8 @@ def test_a_new_game_needs_only_its_files(tmp_path) -> None:
     """A copy of dominó under another name, with no other file touched, is in the API, the rooms
     and the offline tables."""
     app = tmp_path / "app"
-    for source in (BACKEND / "app").rglob("*.py"):
+    whole = BACKEND / "app"
+    for source in [*whole.rglob("*.py"), *whole.rglob("*.json")]:
         target = app / source.relative_to(BACKEND / "app")
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(source.read_bytes())

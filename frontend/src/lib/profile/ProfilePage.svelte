@@ -1,6 +1,7 @@
 <script lang="ts">
   import "@fontsource/ranchers/latin-400.css";
   import { page } from "$app/state";
+  import AccountTrouble from "$lib/account/AccountTrouble.svelte";
   import {
     avatarPortrait,
     CHARACTER_NAMES,
@@ -133,9 +134,10 @@
             type="button"
             class="btn btn-primary min-h-12 items-center justify-center gap-3 px-8 text-base"
             disabled={missing > 0}
-            onclick={() => buy(skin) && (looking = null)}
+            onclick={async () => (await buy(skin)) && (looking = null)}
             >{t("profile.buy")}<Fosforos n={skin.price} /></button
           >
+          <AccountTrouble />
           {#if missing > 0}
             <p>
               {t("shop.short", { n: missing })}

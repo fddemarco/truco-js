@@ -53,6 +53,11 @@ export const FLAGS = {
     notInApp: "faltan los permisos de Android y los modelos",
     at: "/settings",
   },
+  accounts: {
+    what: "Cuentas con Google (con la tienda, y con el id de Google en lib/account/server.json)",
+    notInApp: "falta su servidor público (docs/deployment.md)",
+    at: "/settings/game",
+  },
   shop: { what: "Tienda, y fósforos por los logros", at: "/shop" },
   payments: { what: "Pagos con plata en la tienda", at: "/shop" },
   sharing: { what: "Fósforos por compartir el juego, en la tienda", at: "/shop" },
