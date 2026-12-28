@@ -6,7 +6,7 @@
  */
 
 import * as A from "../sim/actions.ts";
-import { DECK_SIZE, RANK } from "../sim/cards.ts";
+import { RANK } from "../sim/cards.ts";
 import { ANSWERING, Duel } from "../sim/duel.ts";
 import { lost } from "./decided.ts";
 import { sureOfEnvido, sureOfMano } from "./sure.ts";
@@ -71,9 +71,15 @@ export function look(duel: Duel, seat: number, obs: Observation): Observation {
 function isLost(d: Duel, me: number): boolean {
   if (d.rondas === 0 || d.inRonda !== 1 || d.playedBy[d.rondas * 2] === me) return false;
   const played = d.played.subarray(0, d.rondas * 2 + 1);
+  const ranks = RANK;
+  const theirs = ranks[played[d.rondas * 2]];
   let best = 0;
-  for (let c = 0; c < DECK_SIZE; c++) if (!played.includes(c)) best = Math.max(best, RANK[c]);
-  return lost(d.results, d.rondas, me, d.mano, best, RANK[played[d.rondas * 2]]);
+  for (let c = 0; c < ranks.length; c++) {
+    if (ranks[c] <= best || played.includes(c)) continue;
+    best = ranks[c];
+    if (best > theirs) return false; // some card takes this ronda
+  }
+  return lost(d.results, d.rondas, me, d.mano, best, theirs);
 }
 
 /**

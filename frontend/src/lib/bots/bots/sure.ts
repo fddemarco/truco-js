@@ -12,27 +12,23 @@ const RANKS = 15;
 const BRAVA = 11;
 const ME = 0;
 const THEM = 1;
+/** `PARDA` and `NOBODY`, at hand: the search asks for them all the time, and a test run takes long
+ * to read what another file exports. */
+const TIE = PARDA;
+const OPEN = NOBODY;
 
 /** How many cards of each rank there are. */
 const DECK = new Int8Array(RANKS);
 for (let c = 0; c < DECK_SIZE; c++) DECK[RANK[c]]++;
 
-/** The cards the rival can still hold: all but mine and the ones it played. */
-function unseen(d: Duel, me: number, shown: number[]): number[] {
-  const mine = d.dealt.subarray(me * 3, me * 3 + 3);
-  const out: number[] = [];
-  for (let c = 0; c < DECK_SIZE; c++) if (!mine.includes(c) && !shown.includes(c)) out.push(c);
-  return out;
-}
-
-/** Who wins the mano with these rondas (ME, THEM or PARDA), or NOBODY while undecided (7.6). */
-function winnerOf(rondas: number[], mano: number): number {
-  const [a, b, c] = rondas;
-  if (rondas.length < 2) return NOBODY;
-  if (a === PARDA && b !== PARDA) return b;
-  if (a !== PARDA && (b === PARDA || b === a)) return a;
-  if (rondas.length < 3) return NOBODY;
-  return c !== PARDA ? c : a !== PARDA ? a : mano;
+/** Who wins the mano (ME, THEM or TIE) once `n` rondas are closed, `a`, `b` and `c` being who
+ * won each, or OPEN while undecided (7.6). */
+function winnerOf(n: number, a: number, b: number, c: number, mano: number): number {
+  if (n < 2) return OPEN;
+  if (a === TIE && b !== TIE) return b;
+  if (a !== TIE && (b === TIE || b === a)) return a;
+  if (n < 3) return OPEN;
+  return c !== TIE ? c : a !== TIE ? a : mano;
 }
 
 /** What the rival may still play, asked as the mano is played out in the search. */
@@ -57,37 +53,58 @@ class AnyHand implements Rival {
   back = (rank: number) => void this.left[rank]++;
 }
 
-/** It said its tanto (11.5): only the hands that add up to it. */
+/** The pairs of cards that make each tanto with a given one: `PAIRS[card][tanto]`, one card
+ * after the other. Filled as they are asked for, since looking for them each time is slow. */
+const PAIRS: number[][][] = [];
+
+function pairsFor(card: number, said: number): number[] {
+  if (!PAIRS[card]) {
+    const byTanto: number[][] = Array.from({ length: 34 }, () => []);
+    for (let a = 0; a < DECK_SIZE; a++)
+      for (let b = a + 1; b < DECK_SIZE; b++)
+        if (a !== card && b !== card) byTanto[tanto(card, a, b)].push(a, b);
+    PAIRS[card] = byTanto;
+  }
+  return PAIRS[card][said] ?? [];
+}
+
+/** It said its tanto (11.5): only the hands that add up to it. `shown`: the cards it has played,
+ * one or two. */
 class SaidHand implements Rival {
-  /** Its hidden ranks, one or two (0: none). */
-  private readonly hands = new Set<number>();
-  private readonly gone: number[] = [];
-  constructor(cards: number[], shown: number[], said: number) {
-    const [a, b] = shown;
-    for (let i = 0; i < cards.length; i++) {
-      if (b !== undefined) {
-        if (tanto(a, b, cards[i]) === said) this.hands.add(RANK[cards[i]] * RANKS);
-      } else
-        for (let j = i + 1; j < cards.length; j++)
-          if (tanto(a, cards[i], cards[j]) === said) {
-            this.hands.add(RANK[cards[i]] * RANKS + RANK[cards[j]]);
-            this.hands.add(RANK[cards[j]] * RANKS + RANK[cards[i]]);
-          }
+  /** The ranks it can play next, a bit each; and after each of them, the ones left. */
+  private first = 0;
+  private readonly second = new Int32Array(RANKS);
+  /** The first one it plays in the search, 0 if none yet, and how many it has played. */
+  private gone = 0;
+  private count = 0;
+  constructor(mine: ArrayLike<number>, shown: number[], said: number) {
+    const [card, played] = shown;
+    const [x, y, z] = [mine[0], mine[1], mine[2]];
+    const pairs = pairsFor(card, said);
+    const ranks = RANK;
+    for (let i = 0; i < pairs.length; i += 2) {
+      const a = pairs[i];
+      const b = pairs[i + 1];
+      if (a === x || a === y || a === z || b === x || b === y || b === z) continue;
+      if (played === undefined) {
+        const [one, other] = [ranks[a], ranks[b]];
+        this.first |= (1 << one) | (1 << other);
+        this.second[one] |= 1 << other;
+        this.second[other] |= 1 << one;
+      } else if (a === played) this.first |= 1 << ranks[b];
+      else if (b === played) this.first |= 1 << ranks[a];
     }
   }
   get known(): boolean {
-    return this.hands.size > 0;
+    return this.first > 0;
   }
-  has = (rank: number) => {
-    const [first] = this.gone;
-    for (const hand of this.hands) {
-      const one = Math.floor(hand / RANKS);
-      if (first === undefined ? one === rank : one === first && hand % RANKS === rank) return true;
-    }
-    return false;
+  has = (rank: number) => (((this.gone ? this.second[this.gone] : this.first) >> rank) & 1) > 0;
+  play = (rank: number) => {
+    if (this.count++ === 0) this.gone = rank;
   };
-  play = (rank: number) => void this.gone.push(rank);
-  back = () => void this.gone.pop();
+  back = () => {
+    if (--this.count === 0) this.gone = 0;
+  };
 }
 
 /** Whether `me` wins the mano whatever the rival holds and plays, choosing its cards without
@@ -109,31 +126,25 @@ export function sureOfMano(d: Duel, me: number): boolean {
   // hand, and only a brava does that; a ronda the rival has already played can go to any card.
   if (d.rondas === 0 && !said && bravas < (theirs ? 1 : 2)) return false;
 
-  const side = (seat: number) => (seat === me ? ME : seat === them ? THEM : PARDA);
+  const side = (seat: number) => (seat === me ? ME : seat === them ? THEM : TIE);
   let rival: Rival = new AnyHand(d, me);
   if (said) {
     const shown: number[] = [];
     for (let i = 0; i < d.rondas * 2 + d.inRonda; i++)
       if (d.playedBy[i] === them) shown.push(d.played[i]);
-    const hand = new SaidHand(unseen(d, me, shown), shown, d.said[them]);
+    const hand = new SaidHand(d.dealt.subarray(me * 3, me * 3 + 3), shown, d.said[them]);
     if (hand.known) rival = hand;
   }
   const mano = side(d.mano);
 
-  /** From a turn: `onTable` is the rank played this ronda, 0 if none is. */
-  const wins = (rondas: number[], turn: number, onTable: number): boolean => {
-    const goesOn = (rank: number): boolean => {
-      if (!onTable) return wins(rondas, 1 - turn, rank);
-      const won = rank === onTable ? PARDA : rank > onTable ? turn : 1 - turn;
-      const now = [...rondas, won];
-      const winner = winnerOf(now, mano);
-      return winner === NOBODY ? wins(now, won === PARDA ? mano : won, 0) : winner === ME;
-    };
+  /** From a turn, with `n` rondas closed that `a` and `b` won: `onTable` is the rank played this
+   * ronda, 0 if none is. */
+  const wins = (n: number, a: number, b: number, turn: number, onTable: number): boolean => {
     if (turn === THEM) {
       for (let rank = RANKS - 1; rank > 0; rank--) {
         if (!rival.has(rank)) continue;
         rival.play(rank);
-        const still = goesOn(rank);
+        const still = after(n, a, b, turn, onTable, rank);
         rival.back(rank);
         if (!still) return false;
       }
@@ -143,13 +154,30 @@ export function sureOfMano(d: Duel, me: number): boolean {
       const rank = mine[i];
       if (!rank) continue;
       mine[i] = 0;
-      const won = goesOn(rank);
+      const won = after(n, a, b, turn, onTable, rank);
       mine[i] = rank;
       if (won) return true;
     }
     return false;
   };
-  return wins(Array.from(d.results.subarray(0, d.rondas), side), side(d.turn), table);
+  /** The same, once whoever's turn it is plays `rank`. */
+  const after = (
+    n: number,
+    a: number,
+    b: number,
+    turn: number,
+    onTable: number,
+    rank: number,
+  ): boolean => {
+    if (!onTable) return wins(n, a, b, 1 - turn, rank);
+    const won = rank === onTable ? TIE : rank > onTable ? turn : 1 - turn;
+    const first = n === 0 ? won : a;
+    const second = n === 1 ? won : b;
+    const winner = winnerOf(n + 1, first, second, won, mano);
+    if (winner !== OPEN) return winner === ME;
+    return wins(n + 1, first, second, won === TIE ? mano : won, 0);
+  };
+  return wins(d.rondas, side(d.results[0]), side(d.results[1]), side(d.turn), table);
 }
 
 /** Whether `me` wins the envido whatever the rival holds: 33 and the tie, which is the mano's
