@@ -111,8 +111,10 @@ const SPARRING: Record<string, Params> = {
 };
 
 /** The cores by name: `team-random`, `local` (the default thresholds), `local-<baseline>` and
- * `local-<sparring>`. */
+ * `local-<sparring>`. With `-table` at the end, the same core counting its team's card on the
+ * table when it answers a truco (`table` of `team-local`). */
 function coreSpec(name: string): Record<string, number | string | null> {
+  if (name.endsWith("-table")) return { ...coreSpec(name.slice(0, -6)), table: 1 };
   if (name === "team-random") return { core: "team-random" };
   if (name === "local") return { core: "team-local" };
   const sparring = SPARRING[name.replace(/^local-/, "")];

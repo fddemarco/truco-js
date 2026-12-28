@@ -18,10 +18,12 @@
  *   compare <a,b,...> [--vs champion] [--units 1000] [--seed 5000] [--slug name --hypothesis "..."]
  *                                                  bots side by side on fresh deals, over the
  *                                                  pool and over bots held out of training
- *   team deep [--players 4|6] [--minutes 30] [--hidden 32] [--layer live] [--teach 16000 | --init <net>]
- *        [--mixed 0.25] [--mute 0.25] [--self 0.25] [--checks 3] [--slug name --hypothesis "..."]
- *                                                  the same for a team net (teamDeep.ts), one per format
- *   team compare "<a;b;...>" [--players 4|6] [--vs local-sheriff@liar] [--units 1000] [--rows 1]
+ *   team deep [--players 4|6] [--share 1] [--minutes 30] [--hidden 32] [--layer live] [--teach 16000 | --init <net>]
+ *        [--mixed 0.25] [--mute 0.25] [--self 0.25] [--checks 3] [--keep 1,2,5] [--slug name --hypothesis "..."]
+ *                                                  the same for a team net (teamDeep.ts), one per format;
+ *                                                  --keep saves it at those minutes too.
+ *                                                  --share 1: the kind that sees its team's cards
+ *   team compare "<a;b;...>" [--players 4|6] [--share 1] [--vs local-sheriff-table@liar] [--units 1000] [--rows 1]
  *                                                  team bots side by side: pool, held out, no señas
  *   hedge <a,b,...> [--units 500] [--seed 7000] [--slug name --hypothesis "..."]
  *                                                  how little each bot suffers against its worst

@@ -352,11 +352,23 @@ function myBest(obs: TeamObservation): number {
   return best;
 }
 
+/** The truco rank to answer on, counting the card that is winning this ronda for my team as if
+ * it were still in hand. */
+function withTable(obs: TeamObservation, best: number): number {
+  const m = obs.m;
+  if (m.phase !== ANSWERING || m.envidoPending !== NOBODY) return best;
+  const table = tableBest(m, obs.team);
+  return table.mine ? Math.max(best, table.rank) : best;
+}
+
+/** With `table: 1` it answers a truco on `withTable`. Without it (the bots on offer) it looks
+ * only at its hand, so once its cards are played it folds a mano it is winning (note 0123). */
 registerCore("team-local", (params) => {
   const s = settingsOf(params);
+  const table = Number(params.table ?? 0) === 1;
   return {
     act: (obs, rng, b, card) =>
-      local(obs, s, rng, b.best, b.tanto, () => {
+      local(obs, s, rng, table ? withTable(obs, b.best) : b.best, b.tanto, () => {
         const c = card();
         return c >= 0 ? c : localCard(obs, s, rng);
       }),
