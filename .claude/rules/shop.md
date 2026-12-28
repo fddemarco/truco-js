@@ -34,7 +34,8 @@ Why it is like this is in the four ADRs of 2026-12-24 and the two of `/dev` publ
 - `shop/share.ts`: sharing the game, the other way to earn them (`docs/adr/2026-12-27-sharing-pays-not-installing.md`): what each time pays (`FIRST`, `WEEKLY`) and the link. It is behind the `sharing` flag, and shown by `ShareGame.svelte`.
 - `shop/till.svelte.ts`: buying with money, through a `Cashier`: `google.ts` in the user build of the app, `pretend.ts` everywhere else.
   A question that fails never takes anything from the player.
-- A card back is an SVG drawn by `scripts/generate-cards.mjs` (`SHOP_BACKS`), 400 × 600 with the deck's margin, and the same both ways up.
+- A card back is an SVG drawn by `scripts/shop-backs.mjs` (`pnpm gen-cards` writes them), 400 × 600 with the deck's margin, and a new one is the same both ways up.
+  Every deck costs 200. Only the player who uses it sees it: the others see their own (`docs/ui-decisions/2026-12-28-card-backs-are-pictures-with-a-theme.md`).
 - A coat is a set of colours and a hat (`lib/mascots/coats.ts`), over the pet's own drawing.
 - A new pet: its name in `Pet` and its steps in `AT_HOME` (`lib/mascots/visits.ts`), and its drawing, as `carpincho.ts`.
 - A premium character is not there yet: it needs its art, and the backend's list of characters.

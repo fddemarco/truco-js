@@ -5,6 +5,6 @@ export default {
   kind: "back",
   order: 40,
   name: { es: "Sol de mayo", en: "Sol de mayo" },
-  price: 150,
+  price: 200,
   src: "/shop/back-sol.svg",
 } satisfies BackItem;
