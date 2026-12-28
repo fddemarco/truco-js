@@ -196,19 +196,17 @@ export const finalIsOpen = (): boolean => kept.beaten.includes(TIER_IDS[TIER_IDS
 
 /* ---------- Comics ---------- */
 
-const OPENS: Partial<Record<TierId, ComicId>> = { barrial: "opening" };
+/** What opens each league: its comics, one after the other. */
+const OPENS: Partial<Record<TierId, readonly ComicId[]>> = { barrial: ["opening", "teacher"] };
 
-/** A league's comic, if it has one with this player in it. */
-export function comicOf(tier: TierId): ComicId | null {
-  const comic = OPENS[tier];
-  return comic && DRAWN[comic].includes(kept.hero ?? "novato") ? comic : null;
-}
+/** A league's comics, if it has any with this player in them. */
+export const comicsOf = (tier: TierId): ComicId[] =>
+  (OPENS[tier] ?? []).filter((comic) => DRAWN[comic].includes(kept.hero ?? "novato"));
 
-/** The comic to show now: a league's, to whoever hasn't started it. */
+/** The comic to show now: a league's first one still to see, to whoever hasn't started it. */
 export function comicDue(tier: TierId): ComicId | null {
-  const comic = comicOf(tier);
-  if (!comic || !kept.hero || !isOpen(tier) || kept.leagues[tier]) return null;
-  return kept.read.includes(comic) || kept.won.includes(tier) ? null : comic;
+  if (!kept.hero || !isOpen(tier) || kept.leagues[tier] || kept.won.includes(tier)) return null;
+  return comicsOf(tier).find((comic) => !kept.read.includes(comic)) ?? null;
 }
 
 export const readComic = (comic: ComicId): void =>

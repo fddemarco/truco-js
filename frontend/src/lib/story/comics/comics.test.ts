@@ -2,9 +2,9 @@ import { fireEvent, render, screen } from "@testing-library/svelte";
 import { existsSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import messages from "$lib/truco/messages";
-import { comicDue, comicOf, parseStory, readComic, setStory, startLeague } from "../story.svelte";
+import { comicDue, comicsOf, parseStory, readComic, setStory, startLeague } from "../story.svelte";
 import Comic from "./Comic.svelte";
-import { COMIC_IDS, musicOf, pictureOf, shotsOf } from "./comics";
+import { COMIC_IDS, musicOf, pictureOf, shotsOf, type ComicId } from "./comics";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -40,15 +40,16 @@ describe("the comics", () => {
   it("have their music, which changes with the scene and goes on until the next", () => {
     for (const shot of COMIC_IDS.flatMap(shotsOf))
       if (shot.music) expect(existsSync(`static/audio/story/${shot.music}.ogg`)).toBe(true);
-    const shots = shotsOf("opening");
-    const at = (id: string) =>
-      musicOf(
+    const at = (id: string, comic: ComicId = "opening") => {
+      const shots = shotsOf(comic);
+      return musicOf(
         shots,
         shots.findIndex((shot) => shot.id === id),
       );
+    };
     expect(at("window")).toEqual({ music: "/audio/story/lluvia.ogg", rain: true });
     expect(at("warned")).toEqual({ music: "/audio/story/club.ogg", rain: false });
-    expect(at("street")).toEqual({ music: "/audio/story/maestro.ogg", rain: true });
+    expect(at("street", "teacher")).toEqual({ music: "/audio/story/maestro.ogg", rain: true });
   });
 
   it("write each line letter by letter: a tap ends it, and the next one goes on", async () => {
@@ -73,7 +74,7 @@ describe("the comics", () => {
 
   it("come one picture at a time, and end with the last", async () => {
     const onDone = vi.fn();
-    render(Comic, { comic: "opening", onDone });
+    render(Comic, { comic: "teacher", onDone });
     for (let i = 0; i < 200 && !screen.queryByRole("button", { name: "A jugar" }); i++)
       await next();
     expect(showing()).toBe("waits");
@@ -101,16 +102,22 @@ describe("the comics", () => {
     expect(onDone).toHaveBeenCalledOnce();
   });
 
-  it("come up once, before their league, and only to who is in the pictures", () => {
+  it("come up once, one after the other before their league, and only to who is in them", () => {
     expect(comicDue("barrial")).toBe("opening");
     readComic("opening");
+    expect(comicDue("barrial")).toBe("teacher");
+    readComic("teacher");
     expect(comicDue("barrial")).toBeNull();
-    expect(comicOf("barrial")).toBe("opening");
+    expect(comicsOf("barrial")).toEqual(["opening", "teacher"]);
     setStory({ hero: "novato" });
     startLeague("barrial", 1);
     expect(comicDue("barrial")).toBeNull();
     setStory({ hero: "novata" });
-    expect(comicOf("barrial")).toBeNull();
+    expect(comicsOf("barrial")).toEqual([]);
     expect(parseStory('{"read":["opening","x"]}').read).toEqual(["opening"]);
+  });
+
+  it("start with music, whichever is opened", () => {
+    for (const comic of COMIC_IDS) expect(shotsOf(comic)[0].music, comic).toBeTruthy();
   });
 });

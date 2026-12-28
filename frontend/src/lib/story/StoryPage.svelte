@@ -6,7 +6,7 @@
   import { profile } from "$lib/profile.svelte";
   import Comic from "./comics/Comic.svelte";
   import LeaguePage from "./LeaguePage.svelte";
-  import { comicDue, comicOf, isOpen, look, readComic, story, waitLeft } from "./story.svelte";
+  import { comicDue, comicsOf, isOpen, look, readComic, story, waitLeft } from "./story.svelte";
   import StoryMap from "./StoryMap.svelte";
   import { TIER_IDS, type TierId } from "./tiers";
 
@@ -15,9 +15,11 @@
 
   const me = $derived({ name: profile.name || t("truco.story.you"), character: look() });
 
-  // The league's comic: by itself the first time, and then when it is asked for.
-  let again = $state(false);
-  const comic = $derived(again ? comicOf(id) : comicDue(id));
+  // The league's comics, one after the other: by themselves the first time, and then when they
+  // are asked for (`again` is which one).
+  const comics = $derived(comicsOf(id));
+  let again = $state<number | null>(null);
+  const comic = $derived(again === null ? comicDue(id) : (comics[again] ?? null));
 
   // The clock of a trip. It only runs while there is something to wait for.
   let now = $state(Date.now());
@@ -72,8 +74,8 @@
     <div class="grid items-start gap-5 md:grid-cols-2">
       <div class="space-y-2">
         <StoryMap {id} {me} left={whole ? left / whole : 0} />
-        {#if comicOf(id)}
-          <button type="button" class="btn" onclick={() => (again = true)}
+        {#if comics.length}
+          <button type="button" class="btn" onclick={() => (again = 0)}
             ><Icon name="book" class="h-4 w-4" />{t("truco.comic.again")}</button
           >
         {/if}
@@ -85,13 +87,16 @@
 </div>
 
 {#if comic}
-  <Comic
-    {comic}
-    onDone={() => {
-      again = false;
-      readComic(comic);
-    }}
-  />
+  {#key comic}
+    <Comic
+      {comic}
+      more={comic !== comics.at(-1)}
+      onDone={() => {
+        readComic(comic);
+        if (again !== null) again = again + 1 < comics.length ? again + 1 : null;
+      }}
+    />
+  {/key}
 {/if}
 
 <style>

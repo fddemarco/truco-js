@@ -7,6 +7,7 @@ import type { Hero } from "../story.svelte";
 import { artUrl } from "$lib/art";
 import type { Character } from "$lib/avatar/avatar";
 import { OPENING } from "./opening";
+import { TEACHER } from "./teacher";
 
 /** The words over a picture: a canto, a laugh, a score. All of it is in percent of the picture: `x` and `y` are the middle,
  * `size` the height of the letters, so that they stay inside the balloon that is drawn there. */
@@ -37,7 +38,7 @@ export type Enter = "fade" | "dark" | "wipe" | "push" | "iris" | "flash" | "halv
 
 export interface Shot {
   id: string;
-  /** The shot whose picture it is, if it isn't its own. */
+  /** The picture, `<comic>/<shot>`, if it isn't its own. */
   picture?: string;
   enter: Enter;
   words?: Words[];
@@ -61,7 +62,8 @@ export interface Shot {
   hold?: number;
 }
 
-const COMICS = { opening: OPENING } satisfies Record<string, Shot[]>;
+/** In the order they are seen. */
+const COMICS = { opening: OPENING, teacher: TEACHER } satisfies Record<string, Shot[]>;
 export type ComicId = keyof typeof COMICS;
 export const COMIC_IDS = Object.keys(COMICS) as ComicId[];
 
@@ -74,8 +76,11 @@ export function musicOf(shots: Shot[], at: number): { music: string | null; rain
     rain: !!from?.rain,
   };
 }
-export const pictureOf = (comic: ComicId, { id, picture = id }: Shot): string =>
-  artUrl(`/comics/${comic}/${picture}.webp`);
+export const pictureOf = (comic: ComicId, { id, picture = `${comic}/${id}` }: Shot): string =>
+  artUrl(`/comics/${picture}.webp`);
 
 /** Who each comic is drawn for: the player is in its pictures. */
-export const DRAWN: Record<ComicId, readonly Hero[]> = { opening: ["novato"] };
+export const DRAWN: Record<ComicId, readonly Hero[]> = {
+  opening: ["novato"],
+  teacher: ["novato"],
+};

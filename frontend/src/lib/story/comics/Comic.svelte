@@ -12,7 +12,12 @@
   // consoles of the nineties: who speaks, and their line, letter by letter. A tap ends the line,
   // and the next one brings the next line or the next picture. On a narrow screen the picture is
   // cut at the sides and the camera goes across it.
-  let { comic, onDone }: { comic: ComicId; onDone: () => void } = $props();
+  // `more` is whether another comic comes after this one.
+  let {
+    comic,
+    more = false,
+    onDone,
+  }: { comic: ComicId; more?: boolean; onDone: () => void } = $props();
 
   const shots = $derived(shotsOf(comic));
   let at = $state(0);
@@ -223,7 +228,9 @@
     <!-- svelte-ignore a11y_autofocus -->
     <button type="button" class="btn btn-primary go" autofocus
       >{t(
-        at + 1 >= shots.length && line + 1 >= says.length ? "truco.comic.end" : "truco.comic.next",
+        !more && at + 1 >= shots.length && line + 1 >= says.length
+          ? "truco.comic.end"
+          : "truco.comic.next",
       )}</button
     >
   </div>

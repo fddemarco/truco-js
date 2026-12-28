@@ -2,7 +2,7 @@
 
 It tells the whole end of the story.
 What the mode does today is in [story-mode.md](story-mode.md).
-Chapter 1 is in the app, with Novato as the player: its shots are in `frontend/src/lib/story/comics/opening.ts`. The rest still has to be drawn.
+Chapter 1 is in the app, with Novato as the player: its shots are in `frontend/src/lib/story/comics/`, `opening.ts` and then `teacher.ts`. The rest still has to be drawn.
 **This is not a prompt.** A row of these tables says what happens, and leaves out what the rest of the document says. How to ask an image model for a drawing is in [story-prompts.md](story-prompts.md).
 
 Ninth draft: 187 drawings, 175 for the main story and 12 in three optional interludes. 67 of them are transitions that join one scene to the next.
@@ -109,6 +109,7 @@ Every score on a table is kept with fire matches, as in any club. Four matches m
 
 All of them are drawn for Novato as the player, with Novata as the pupil. Novata’s version is still missing.
 Seven of the first plan were left out, because the pictures tell the story without them: 1.1b, 1.2a, 1.3, 1.3d, 2.1a, 2.3a and 5.1. The other numbers stay, because later chapters use them.
+The chapter is told in two parts, `opening` until 6.1 and `teacher` from 6.2. Between them the player plays Roca: a partido to 15 that can’t be won, where he teaches the basics with fixed hands. It stops at match point, and 6.2 and 6.3 are its last mano. The partido isn’t built yet, so for now one part follows the other.
 The places below are how they were asked for. Where a picture is different, the picture wins: start from it when a later chapter comes back to that place.
 
 ### The street (1.1, 1.1a, 1.3a, 7.3, 7.3a)
@@ -197,7 +198,7 @@ The places below are how they were asked for. Where a picture is different, the 
 | 7.3a | `street` | The corner of the first drawing, from above. The umbrella goes away down the street, with the small shape behind it. The chapter closes. |  | Saliste a buscar una partida.<br>Y encontraste un maestro. | ×2, TRANSITION |
 | 7.4 | `waits` | The next night, the same picture as 2.2a, and now the camera comes nearer. It is what he says when he wins as the MVP, and here we learn why: he was waiting for somebody. |  | La noche siguiente, Roca ya está en su mesa. La silla de enfrente es tuya.<br>**Roca:** Paciencia. | KEY, MOTIF |
 
-The music: `lluvia`, with rain, from 1.1. `club` from 2.1. `roca` from 2.2a. `partido` from 3.1. `silencio` from 4.2, when you bite your lip, until he laughs. `risa` from 5.5. `maestro` from 7.1, with the rain again from 7.2a. `roca` once more at 7.4.
+The music: `lluvia`, with rain, from 1.1. `club` from 2.1. `roca` from 2.2a. `partido` from 3.1. `silencio` from 4.2, when you bite your lip, until he laughs. `risa` from 5.5, and again from 6.2, where the second part starts. `maestro` from 7.1, with the rain again from 7.2a. `roca` once more at 7.4.
 
 Roca folds to your bluff because one point costs him nothing, and because he hasn’t looked at you all night.
 

@@ -30,7 +30,7 @@ Tie-breaks and series always go by the reglamento.
 
 ## The comics
 
-Chapter 1, before the first league, is the only one so far. It is shown once, to whoever chose Novato, and a button under the map shows it again.
+Chapter 1, before the first league, is the only one so far. It is in two parts, each shown once, to whoever chose Novato, and a button under the map shows them again.
 Why it moves one picture at a time: [the UI decision](ui-decisions/2026-12-27-the-comics-move-one-picture-at-a-time.md).
 
 ## Who is who
@@ -96,6 +96,7 @@ The other matches of each round are played by the rivals' own bots in the browse
 
 - The achievement for beating champions.
 - Most of the story, told with comics: what happens before each league, and who Roca was. It is written in [the script](story-script.md), and [how to ask for its pictures](story-prompts.md) too. For now Roca says it in three sentences at the last partido.
+- The partido against Roca between the two parts of chapter 1: to 15, with fixed hands that teach the basics, until he is at match point. For now the second part follows the first.
 - Chapter 1 for Novata: its pictures have Novato as the player.
 - The pin of the avatar `roca_campeon`: it has two crossed matches, and in the script it is Ignitro's logo.
 - With partners: 2 v 2 and 3 v 3.

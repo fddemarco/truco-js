@@ -10,4 +10,6 @@ Each scene has its music, written for it, and the music changes with the mood an
 
 On a phone held upright the sides of the picture don't fit, so the camera goes across it, from what matters first to what matters last. With reduced motion nothing moves and nothing goes on by itself.
 
+A chapter can be more than one comic. The first one stops when Roca deals again and looks at the player, because there the player should be playing and not reading, and it goes on after that partido. Each part is seen, skipped and remembered on its own.
+
 The comic is seen once, and a button under the map shows it again. It is shown only to a player whose character is in the pictures: for now Novato. With Novata the story starts at the map, as before, because a comic about somebody else would be worse than none.

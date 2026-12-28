@@ -15,6 +15,7 @@ const messages = gameMessages({
     "truco.comic.opening.loses": "22 a 0",
     "truco.comic.opening.loses_more": "29 a 0",
     "truco.comic.opening.truco": "¡TRUCO!",
+    "truco.comic.teacher.truco": "¡TRUCO!",
     "truco.comic.opening.laughs": "¡Ja, ja, ja!",
     "truco.comic.opening.arrives.0":
       "Recién llegás al barrio. Es de noche, llueve y no conocés a nadie.",
@@ -59,25 +60,25 @@ const messages = gameMessages({
       "Los demás dejan sus cartas y acercan las sillas. Esto no se lo pierde nadie.",
     "truco.comic.opening.again.0": "Otra.",
     "truco.comic.opening.again.1": "Pero ahora te miro.",
-    "truco.comic.opening.bluff.0": "La misma jugada. Y el mismo labio.",
-    "truco.comic.opening.points.0": "Quiero.",
-    "truco.comic.opening.points.1": "El ancho de espadas. Partido para Roca.",
-    "truco.comic.opening.points.2": "Cuando mentís, te mordés el labio.",
-    "truco.comic.opening.hours.0": "Jugás otra. Y otra. Y otra más.",
-    "truco.comic.opening.hours.1": "El club se vacía, y ustedes dos siguen en la mesa.",
-    "truco.comic.opening.coat.0": "Es tarde. Roca busca su saco, al lado de una foto vieja.",
-    "truco.comic.opening.coat.1": "Un reflejo tapa la cara. Abajo dice 29-3.",
-    "truco.comic.opening.photo.0": "¿Un partido que terminó 29 a 3? Nadie gana con 29.",
-    "truco.comic.opening.photo.1": "A tu espalda, alguien se guarda tu cuatro de copas.",
-    "truco.comic.opening.leaves.0": "Mañana, a la misma hora. Y cuidá ese labio.",
-    "truco.comic.opening.umbrella.0": "¡Esperen!",
-    "truco.comic.opening.umbrella.1": "¿Y a mí no me enseña?",
-    "truco.comic.opening.street.0": "Saliste a buscar una partida.",
-    "truco.comic.opening.street.1": "Y encontraste un maestro.",
-    "truco.comic.opening.waits.0":
+    "truco.comic.teacher.bluff.0": "La misma jugada. Y el mismo labio.",
+    "truco.comic.teacher.points.0": "Quiero.",
+    "truco.comic.teacher.points.1": "El ancho de espadas. Partido para Roca.",
+    "truco.comic.teacher.points.2": "Cuando mentís, te mordés el labio.",
+    "truco.comic.teacher.hours.0": "Jugás otra. Y otra. Y otra más.",
+    "truco.comic.teacher.hours.1": "El club se vacía, y ustedes dos siguen en la mesa.",
+    "truco.comic.teacher.coat.0": "Es tarde. Roca busca su saco, al lado de una foto vieja.",
+    "truco.comic.teacher.coat.1": "Un reflejo tapa la cara. Abajo dice 29-3.",
+    "truco.comic.teacher.photo.0": "¿Un partido que terminó 29 a 3? Nadie gana con 29.",
+    "truco.comic.teacher.photo.1": "A tu espalda, alguien se guarda tu cuatro de copas.",
+    "truco.comic.teacher.leaves.0": "Mañana, a la misma hora. Y cuidá ese labio.",
+    "truco.comic.teacher.umbrella.0": "¡Esperen!",
+    "truco.comic.teacher.umbrella.1": "¿Y a mí no me enseña?",
+    "truco.comic.teacher.street.0": "Saliste a buscar una partida.",
+    "truco.comic.teacher.street.1": "Y encontraste un maestro.",
+    "truco.comic.teacher.waits.0":
       "La noche siguiente, Roca ya está en su mesa. La silla de enfrente es tuya.",
-    "truco.comic.opening.waits.1": "Paciencia.",
-    "truco.comic.opening.waits.alt": "Roca, otra vez solo en su mesa, esperando a alguien.",
+    "truco.comic.teacher.waits.1": "Paciencia.",
+    "truco.comic.teacher.waits.alt": "Roca, otra vez solo en su mesa, esperando a alguien.",
     "truco.comic.opening.alone.alt": "Roca, solo en su mesa. Frente a él, una silla vacía.",
     "truco.comic.opening.arrives.alt":
       "De noche y con lluvia, un colectivo te deja en una esquina con una valija y una caja.",
@@ -113,19 +114,19 @@ const messages = gameMessages({
     "truco.comic.opening.ring.alt":
       "Todos traen sus sillas y hacen una ronda alrededor de la mesa.",
     "truco.comic.opening.again.alt": "Roca reparte otra vez, y ahora te mira a los ojos.",
-    "truco.comic.opening.bluff.alt": "Te mordés el labio otra vez.",
-    "truco.comic.opening.points.alt":
+    "truco.comic.teacher.bluff.alt": "Te mordés el labio otra vez.",
+    "truco.comic.teacher.points.alt":
       "El ancho de espadas está en la mesa. Roca te señala la boca.",
-    "truco.comic.opening.hours.alt":
+    "truco.comic.teacher.hours.alt":
       "Pasan las horas. El club se vacía, las lámparas se apagan y ustedes dos siguen jugando.",
-    "truco.comic.opening.coat.alt":
+    "truco.comic.teacher.coat.alt":
       "Sillas sobre las mesas. Roca busca su saco al lado de una foto vieja con un reflejo en la cara. Abajo dice 29-3.",
-    "truco.comic.opening.photo.alt":
+    "truco.comic.teacher.photo.alt":
       "Mirás la foto de cerca. Detrás, la chica se guarda tu cuatro de copas.",
-    "truco.comic.opening.leaves.alt": "Roca sostiene la puerta. Tres siluetas contra la lluvia.",
-    "truco.comic.opening.umbrella.alt":
+    "truco.comic.teacher.leaves.alt": "Roca sostiene la puerta. Tres siluetas contra la lluvia.",
+    "truco.comic.teacher.umbrella.alt":
       "Te vas con Roca bajo un paraguas. La chica corre detrás, mojándose.",
-    "truco.comic.opening.street.alt":
+    "truco.comic.teacher.street.alt":
       "La esquina desde arriba. El paraguas se aleja y ella lo sigue.",
     "truco.story.title": "Historia",
     "truco.story.hint": "De la liga del barrio al Mundial, con Roca de maestro.",
@@ -229,6 +230,7 @@ const messages = gameMessages({
     "truco.comic.opening.loses": "22 to 0",
     "truco.comic.opening.loses_more": "29 to 0",
     "truco.comic.opening.truco": "¡TRUCO!",
+    "truco.comic.teacher.truco": "¡TRUCO!",
     "truco.comic.opening.laughs": "Ha, ha, ha!",
     "truco.comic.opening.arrives.0":
       "You are new in the neighbourhood. It's night, it's raining, and you know nobody.",
@@ -279,25 +281,25 @@ const messages = gameMessages({
       "The others leave their cards and bring their chairs. Nobody wants to miss this.",
     "truco.comic.opening.again.0": "Again.",
     "truco.comic.opening.again.1": "But this time I'm watching you.",
-    "truco.comic.opening.bluff.0": "The same trick. And the same lip.",
-    "truco.comic.opening.points.0": "Quiero.",
-    "truco.comic.opening.points.1": "The ancho de espadas. Roca wins.",
-    "truco.comic.opening.points.2": "When you lie, you bite your lip.",
-    "truco.comic.opening.hours.0": "You play another. And another. And one more.",
-    "truco.comic.opening.hours.1": "The club empties, and the two of you are still at the table.",
-    "truco.comic.opening.coat.0": "It's late. Roca gets his coat, beside an old photo.",
-    "truco.comic.opening.coat.1": "The light hides the face. Under it, it says 29-3.",
-    "truco.comic.opening.photo.0": "A partido that ended 29 to 3? Nobody wins with 29.",
-    "truco.comic.opening.photo.1": "Behind your back, somebody keeps your four of copas.",
-    "truco.comic.opening.leaves.0": "Tomorrow, at the same time. And mind that lip.",
-    "truco.comic.opening.umbrella.0": "Wait!",
-    "truco.comic.opening.umbrella.1": "Won't you teach me too?",
-    "truco.comic.opening.street.0": "You went out looking for a game.",
-    "truco.comic.opening.street.1": "And you found a teacher.",
-    "truco.comic.opening.waits.0":
+    "truco.comic.teacher.bluff.0": "The same trick. And the same lip.",
+    "truco.comic.teacher.points.0": "Quiero.",
+    "truco.comic.teacher.points.1": "The ancho de espadas. Roca wins.",
+    "truco.comic.teacher.points.2": "When you lie, you bite your lip.",
+    "truco.comic.teacher.hours.0": "You play another. And another. And one more.",
+    "truco.comic.teacher.hours.1": "The club empties, and the two of you are still at the table.",
+    "truco.comic.teacher.coat.0": "It's late. Roca gets his coat, beside an old photo.",
+    "truco.comic.teacher.coat.1": "The light hides the face. Under it, it says 29-3.",
+    "truco.comic.teacher.photo.0": "A partido that ended 29 to 3? Nobody wins with 29.",
+    "truco.comic.teacher.photo.1": "Behind your back, somebody keeps your four of copas.",
+    "truco.comic.teacher.leaves.0": "Tomorrow, at the same time. And mind that lip.",
+    "truco.comic.teacher.umbrella.0": "Wait!",
+    "truco.comic.teacher.umbrella.1": "Won't you teach me too?",
+    "truco.comic.teacher.street.0": "You went out looking for a game.",
+    "truco.comic.teacher.street.1": "And you found a teacher.",
+    "truco.comic.teacher.waits.0":
       "The next night, Roca is already at his table. The chair in front of him is yours.",
-    "truco.comic.opening.waits.1": "Patience.",
-    "truco.comic.opening.waits.alt": "Roca, alone at his table again, waiting for somebody.",
+    "truco.comic.teacher.waits.1": "Patience.",
+    "truco.comic.teacher.waits.alt": "Roca, alone at his table again, waiting for somebody.",
     "truco.comic.opening.alone.alt": "Roca, alone at his table. In front of him, an empty chair.",
     "truco.comic.opening.arrives.alt":
       "A rainy night. A bus leaves you on a corner with a suitcase and a box.",
@@ -334,19 +336,19 @@ const messages = gameMessages({
       "Roca roars with laughter, and the club stares at him open-mouthed.",
     "truco.comic.opening.ring.alt": "Everyone brings a chair and makes a ring around the table.",
     "truco.comic.opening.again.alt": "Roca deals again, and this time he looks you in the eye.",
-    "truco.comic.opening.bluff.alt": "You bite your lip again.",
-    "truco.comic.opening.points.alt":
+    "truco.comic.teacher.bluff.alt": "You bite your lip again.",
+    "truco.comic.teacher.points.alt":
       "The ancho de espadas is on the table. Roca points at your mouth.",
-    "truco.comic.opening.hours.alt":
+    "truco.comic.teacher.hours.alt":
       "Hours go by. The club empties, the lamps go out, and you two are still playing.",
-    "truco.comic.opening.coat.alt":
+    "truco.comic.teacher.coat.alt":
       "Chairs on the tables. Roca gets his coat beside an old photo with a glare over its face. Under it, 29-3.",
-    "truco.comic.opening.photo.alt":
+    "truco.comic.teacher.photo.alt":
       "You look closely at the photo. Behind you, the girl keeps your four of copas.",
-    "truco.comic.opening.leaves.alt": "Roca holds the door. Three shapes against the rain.",
-    "truco.comic.opening.umbrella.alt":
+    "truco.comic.teacher.leaves.alt": "Roca holds the door. Three shapes against the rain.",
+    "truco.comic.teacher.umbrella.alt":
       "You leave with Roca under one umbrella. The girl runs behind, getting wet.",
-    "truco.comic.opening.street.alt":
+    "truco.comic.teacher.street.alt":
       "The corner from above. The umbrella goes away, and she follows it.",
     "truco.story.title": "Story",
     "truco.story.hint":
