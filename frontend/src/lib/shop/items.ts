@@ -48,11 +48,7 @@ export const itemOf = (id: string): Item | undefined => byId.get(id);
 /** What it takes the place of when it is used: one back, a pet by day and one by night, and a coat
  * for each pet. */
 export const placeOf = (item: Item): string =>
-  item.kind === "coat"
-    ? `coat:${item.of}`
-    : item.kind === "pet"
-      ? `pet:${item.by}`
-      : item.kind;
+  item.kind === "coat" ? `coat:${item.of}` : item.kind === "pet" ? `pet:${item.by}` : item.kind;
 
 const kept = <K extends Kind>(kind: K) =>
   ITEMS.filter((item): item is Extract<Item, { kind: K }> => item.kind === kind);

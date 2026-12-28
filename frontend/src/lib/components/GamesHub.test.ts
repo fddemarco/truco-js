@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { flags, type Flags } from "$lib/flags";
 import { GAMES } from "$lib/games";
 import { updateProfile } from "$lib/profile.svelte";
+import { WELCOME } from "$lib/shop/purse.svelte";
 import { leaveNotice } from "$lib/table/notice";
 import { setTheme } from "$lib/theme.svelte";
 import GamesHub from "./GamesHub.svelte";
@@ -77,7 +78,7 @@ describe("GamesHub", () => {
     (flags as Flags).shop = true;
     try {
       render(GamesHub);
-      const purse = screen.getByRole("link", { name: "Tienda: tenés 150 fósforos" });
+      const purse = screen.getByRole("link", { name: `Tienda: tenés ${WELCOME} fósforos` });
       expect(purse.getAttribute("href")).toBe("/shop");
       expect(screen.queryByRole("link", { name: /Tu perfil$/ })).toBeNull();
       expect(screen.getByRole("link", { name: /Ajustes/ })).toBeTruthy();

@@ -10,5 +10,5 @@ It is what Supercell does in Clash Royale: [you tap the tower skin you want, and
 - **One pet by day and one by night,** each with its own shelf and tick. Which time a pet has is part of who it is (Nocturna comes out at night, Pochoclo wants to play by day), so there is nothing to set. Nocturna is the only free one, so she is there by day too until the player puts on a pet of the day, and that shelf says so.
 - **A skin for a pet they don't have is in sight too,** and its sheet leads to the pet. Hiding it would hide a reason to want the pet.
 - **One tile for the whole app** (`lib/shop/ShopTile.svelte`): whatever a player wears is chosen the same way.
-- **The balance isn't on the page:** it is in the header, which stays in sight while the shelves scroll.
+- **The balance and the way back aren't on the page:** they are in the header and in the bar at the bottom, which stay in sight while the shelves scroll.
 - **The stickers are reached only from here,** so their page goes back to the shop. The button on the home screen, beside the settings, looked like it did nothing.

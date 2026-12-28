@@ -43,12 +43,7 @@
 
 <div class="theme-table mx-auto max-w-3xl">
   <div class="table-panel space-y-7 rounded-2xl p-4 sm:p-6">
-    <PageHeader
-      title={t("shop.title")}
-      intro={t("shop.howTo", { win: WIN, played: PLAYED })}
-      back="/"
-      backLabel={t("nav.home")}
-    />
+    <PageHeader title={t("shop.title")} intro={t("shop.howTo", { win: WIN, played: PLAYED })} />
 
     {#if flags.sharing}<ShareGame />{/if}
     {#if flags.stickers}<StickersShelf />{/if}
