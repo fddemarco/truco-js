@@ -10,12 +10,13 @@
   import { profile, updateProfile } from "$lib/profile.svelte";
   import { openSheet } from "$lib/setup/sheets";
   import ItemPicture from "$lib/shop/ItemPicture.svelte";
-  import { ITEMS, nameOf } from "$lib/shop/items";
-  import { isUsed } from "$lib/shop/purse.svelte";
+  import { itemOfPet, ITEMS, nameOf } from "$lib/shop/items";
+  import { isUsed, usedPet } from "$lib/shop/purse.svelte";
   import { clothesName } from "$lib/story/clothes";
   import { prizeOf } from "$lib/story/prizes";
   import { isHidden, looksWith, mineWith, toWinWith } from "$lib/story/roster";
   import { isWon } from "$lib/story/story.svelte";
+  import { theme } from "$lib/theme.svelte";
   import UsernameSheet from "./UsernameSheet.svelte";
 
   // The player as the others see them, sitting at the table: the name on its plate, the avatar
@@ -35,14 +36,12 @@
   const looks = $derived(secret ? [] : looksWith(who, profile.character));
   const worn = $derived(wearerOf(profile.character));
 
-  /** What the shop's things in use are: the back of the cards and the pet. */
+  /** What the shop's things in use are: the back of the cards, and the pet at this time of day. */
+  const pet = $derived(usedPet(theme.night));
   const brought = $derived(
-    flags.shop
-      ? (["back", "pet"] as const).flatMap((kind) => {
-          const item = ITEMS.find((each) => each.kind === kind && isUsed(each));
-          return item ? [{ kind, item }] : [];
-        })
-      : [],
+    [ITEMS.find((item) => item.kind === "back" && isUsed(item)), pet && itemOfPet(pet)].flatMap(
+      (item) => (flags.shop && item && item.kind !== "coat" ? [{ kind: item.kind, item }] : []),
+    ),
   );
 
   function choose(c: Character) {
