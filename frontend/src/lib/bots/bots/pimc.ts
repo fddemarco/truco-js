@@ -13,7 +13,7 @@ import { DECK_SIZE } from "../sim/cards.ts";
 import { ANSWERING, Duel } from "../sim/duel.ts";
 import { Rng, mix } from "../sim/rng.ts";
 import { build, register, type Bot, type BotSpec, type Params } from "./bot.ts";
-import { Observation, observe } from "./obs.ts";
+import { Observation, look } from "./obs.ts";
 
 export const ROLLOUT: BotSpec = {
   family: "odds",
@@ -142,7 +142,7 @@ export class PimcBot implements Bot {
       const entry = w.log[i];
       const action = entry & 63;
       if (entry >> 6 === r && d.toAct === r) {
-        const expected = this.rollout.act(observe(d, r, this.obs), this.replayRng);
+        const expected = this.rollout.act(look(d, r, this.obs), this.replayRng);
         if (expected !== action) weight *= this.surprise;
       }
       d.apply(action);
@@ -164,7 +164,7 @@ export class PimcBot implements Bot {
   private playOut(sim: Duel, me: number): number {
     while (!sim.finished) {
       const seat = sim.toAct;
-      sim.apply(this.rollout.act(observe(sim, seat, this.obs), this.rng));
+      sim.apply(this.rollout.act(look(sim, seat, this.obs), this.rng));
     }
     const mine = Math.min(sim.points[me], sim.target - sim.scores[me]);
     const theirs = Math.min(sim.points[1 - me], sim.target - sim.scores[1 - me]);

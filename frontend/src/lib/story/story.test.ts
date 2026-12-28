@@ -181,12 +181,12 @@ describe("a partido of the story", () => {
     startLeague("nacional", 5);
     expect(await deal("nacional", "match", 4)).toEqual({ path: "/play/local.n" });
     const { body, bots } = vi.mocked(createTable).mock.calls[0][0];
-    expect(bots).toEqual({ 1: "codicioso~10" });
+    expect(bots).toEqual({ 1: "codicioso~50" });
     expect(body).toMatchObject({
       mode: "strict",
       format: "pica_pica",
       team_names: ["Ana", "Cometa"],
-      seats: [{ kind: "human" }, { name: "Cometa", client_bot: "codicioso~10" }],
+      seats: [{ kind: "human" }, { name: "Cometa", client_bot: "codicioso~50" }],
       scoring: { target: 40, flor: true, early_mazo: 2 },
     });
     expect(leagueOf("local.n")).toBe("/truco/story/nacional");

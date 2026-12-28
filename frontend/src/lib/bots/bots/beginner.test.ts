@@ -1,0 +1,146 @@
+// @vitest-environment node
+import { describe, expect, it } from "vitest";
+import { LEVELS } from "../levels.ts";
+import { CHAMPION } from "../roster.ts";
+import * as A from "../sim/actions.ts";
+import { RANK, cardId as c } from "../sim/cards.ts";
+import { Duel } from "../sim/duel.ts";
+import { Partido } from "../sim/partido.ts";
+import { Rng } from "../sim/rng.ts";
+import { REACH } from "./beginner.ts";
+import { register, type BotSpec, type Params } from "./bot.ts";
+import { forget, read, Sparse, INPUTS, MOVES, SLOTS, type Forgets } from "./deep.ts";
+import { build, Observation, observe } from "./index.ts";
+
+const beginner = (base: BotSpec, params: Params): BotSpec => ({
+  family: "beginner",
+  params: { base: JSON.stringify(base), ...params },
+});
+
+/** What the bot under a beginner sees: its cards, its tanto. It plays the first legal move. */
+const seen: { cards: number[]; tanto: number; mano: number }[] = [];
+register("spy", () => ({
+  name: "spy",
+  act(obs) {
+    const cards: number[] = [];
+    obs.myCards(cards);
+    seen.push({ cards, tanto: obs.myTanto(), mano: obs.d.scores[0] * 100 + obs.d.scores[1] });
+    return obs.legal[0];
+  },
+}));
+
+/** Plays partidos against the scorekeeper; `on` sees each of the bot's turns. */
+function play(spec: BotSpec, partidos: number, on: (d: Duel, action: number) => void = () => {}) {
+  const [me, rival] = [build(spec), build({ family: "scorekeeper" })];
+  const rng = new Rng(3);
+  const obs = new Observation();
+  for (let g = 0; g < partidos; g++) {
+    const p = new Partido(30, g & 1);
+    me.reset?.();
+    while (!p.finished) {
+      const d = p.deal(rng);
+      while (!d.finished) {
+        const seat = d.toAct;
+        const a = (seat === 0 ? me : rival).act(observe(d, seat, obs), rng);
+        expect(obs.isLegal(a)).toBe(true);
+        if (seat === 0) on(d, a);
+        d.apply(a);
+      }
+      p.close();
+    }
+  }
+}
+
+describe("a beginner", () => {
+  it.each(Object.keys(LEVELS))("plays whole partidos with legal moves (level %s)", (level) => {
+    let turns = 0;
+    play(beginner(CHAMPION.spec, LEVELS[level]), 5, () => turns++);
+    expect(turns).toBeGreaterThan(100);
+  });
+
+  it("takes its cards for others near them, the same ones all the mano", () => {
+    seen.length = 0;
+    let wrong = 0;
+    const believed = new Map<number, number>();
+    let mano = -1;
+    play(beginner({ family: "spy" }, { misjudge: 1 }), 5, (d) => {
+      const { cards, mano: now } = seen.at(-1)!;
+      if (now !== mano) believed.clear();
+      mano = now;
+      const real = [...d.hand.subarray(0, 3)].filter((x) => x >= 0);
+      expect(cards).toHaveLength(real.length);
+      for (const [i, card] of real.entries()) {
+        expect(Math.abs(RANK[cards[i]] - RANK[card])).toBeLessThanOrEqual(REACH);
+        if (cards[i] !== card) {
+          wrong++;
+          expect(believed.get(card) ?? cards[i]).toBe(cards[i]);
+          believed.set(card, cards[i]);
+        }
+      }
+      expect(new Set(cards).size).toBe(cards.length);
+    });
+    expect(wrong).toBeGreaterThan(100);
+  });
+
+  it("counts its envido a few steps off, and never as a tanto that doesn't exist", () => {
+    seen.length = 0;
+    const off = new Set<number>();
+    play(beginner({ family: "spy" }, { miscount: 3 }), 10, (d) => {
+      const { tanto } = seen.at(-1)!;
+      expect(tanto <= 7 || (tanto >= 20 && tanto <= 33)).toBe(true);
+      if (tanto >= 24 && tanto <= 29) off.add(tanto - d.tantoOf(0));
+    });
+    expect(Math.max(...off)).toBeLessThanOrEqual(3);
+    expect(off.size).toBeGreaterThan(3);
+  });
+
+  it("is its bot, move by move, with no mistakes to make", () => {
+    const [plain, same] = [build(CHAMPION.spec), build(beginner(CHAMPION.spec, { misjudge: 0 }))];
+    play(CHAMPION.spec, 2, (d) => {
+      const obs = observe(d, 0, new Observation());
+      expect(same.act(obs, new Rng(1))).toBe(plain.act(obs, new Rng(1)));
+    });
+  });
+
+  it("only forgets with a net, and only what a net reads", () => {
+    expect(() => build(beginner({ family: "mirror" }, { forget: "said" }))).toThrow("can't forget");
+    expect(() => build(beginner(CHAMPION.spec, { forget: "the rules" }))).toThrow("can't forget");
+  });
+});
+
+describe("what a net forgets", () => {
+  /** What the net reads of `d`, without `what`. */
+  function inputs(d: Duel, what: Forgets[]): number[] {
+    const x = new Sparse(INPUTS);
+    const obs = observe(d, 0, new Observation());
+    read(obs, x, new Uint8Array(MOVES), new Int8Array(SLOTS));
+    forget(x, d, what);
+    return Array.from({ length: x.n }, (_, k) => x.at[k] * 1000 + x.value[k]);
+  }
+  const mine = [c(3, "oro"), c(4, "copa"), c(5, "basto")];
+  const played = (score: number, ...moves: number[]) => {
+    const d = new Duel().deal([...mine, c(6, "oro"), c(12, "copa"), c(7, "basto")], 0, 10, score);
+    for (const move of moves) d.apply(move);
+    return d;
+  };
+
+  it("is the score", () => {
+    const [a, b] = [played(5), played(28)];
+    expect(inputs(a, [])).not.toEqual(inputs(b, []));
+    expect(inputs(a, ["score"])).toEqual(inputs(b, ["score"]));
+  });
+
+  it("is what was sung and said in the mano", () => {
+    const truco = played(10, A.TRUCO, A.QUIERO);
+    const envido = played(10, A.ENVIDO, A.QUIERO);
+    for (const d of [truco, envido])
+      expect(inputs(d, ["said"]).length).toBeLessThan(inputs(d, []).length);
+  });
+
+  it("is the cards of the rondas closed, not the ones on the table", () => {
+    const d = played(10, mine[0], c(6, "oro"));
+    expect(inputs(d, ["played"])).toHaveLength(inputs(d, []).length - 2);
+    const table = played(10, mine[0], c(6, "oro"), mine[1], c(12, "copa"));
+    expect(inputs(table, ["played"])).toHaveLength(inputs(table, []).length - 4);
+  });
+});
