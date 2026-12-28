@@ -112,10 +112,10 @@ The free plan keeps them only for a short time, so look soon after a problem. Lo
 Only a version tag deploys. The reasons are in [this decision record](adr/2026-12-23-deploy-on-version-tags.md).
 
 ```
-tag v* on main        ─▶ GitHub Actions release.yml: moves the branch `production` to the tag's commit
+tag v* on main        ─▶ GitHub Actions release.yml: the whole test suite, then moves the branch `production` to the tag's commit
 push to production    ─▶ Vercel production: build ─▶ alembic upgrade ─▶ live
 any other push        ─▶ no deploy
-every PR and main     ─▶ GitHub Actions ci.yml: ruff, pyright, pytest + coverage on every core (migrations too), svelte-check, prettier, vitest + coverage, build
+every PR and main     ─▶ GitHub Actions ci.yml: ruff, pyright, svelte-check, prettier, build, and the tests that the change can affect
 lockfile PRs, main,   ─▶ GitHub Actions audit.yml: pip-audit (locked runtime packages), pnpm audit --prod (high and critical)
   every Monday
 ```
@@ -130,7 +130,7 @@ git push origin v1.4.0
 
 Or on GitHub, from a phone too: **Releases → Draft a new release**, type a new tag, keep `main` as the target and publish.
 
-The **Release** workflow then moves `production`, and the deployment appears in Vercel. The tag must start with `v` (or `V`), sit on a commit of `main`, and be newer than what is live: the workflow refuses anything else. The branch's ruleset also refuses a commit whose checks (`ci.yml`) haven't passed. If you tagged too early, wait for them and re-run the failed job.
+The **Release** workflow then runs the whole test suite (`ci.yml`, about 5 minutes) and moves `production`, and the deployment appears in Vercel. The tag must start with `v` (or `V`), sit on a commit of `main`, and be newer than what is live: the workflow refuses anything else. If a test fails, nothing is released: fix it on `main` and tag a new version. If it failed by chance, re-run the failed jobs. Pull requests and `main` only run the tests that each change can affect ([decision record](adr/2026-12-28-ci-runs-the-tests-a-change-affects.md)), so to know before tagging, run the whole suite on `main` by hand: **Actions → Checks → Run workflow**.
 
 To go back, use **Instant Rollback** in Vercel (on Hobby, to the previous deployment only), not an old tag: an old build can't migrate a newer database. After a rollback, Vercel stops putting new releases live until you [undo it](https://vercel.com/docs/instant-rollback#undo-a-rollback): once the fixed version is built, promote it from the production tile's **Manage** button.
 
@@ -139,7 +139,7 @@ To go back, use **Instant Rollback** in Vercel (on Hobby, to the previous deploy
 1. In the Vercel project: **Settings → Git → Connect Git Repository**, pick GitHub and `fddemarco/truco-js`. Install the Vercel GitHub app on the repository when asked.
 2. Create the branch `production` from `main` on GitHub, then set it as the production branch: **Settings → Environments → Production → Branch Tracking**. While that says `main`, a release only makes a preview.
 3. **Settings → Deployment Protection:** Vercel Authentication on **All Deployments** (section 3).
-4. Optional: in **Settings → Deployment Checks**, require the GitHub checks (`ci.yml`), so production waits for them. Without it, a version tagged right after a merge deploys while the checks are still running.
+4. Leave **Settings → Deployment Checks** without the GitHub checks: `production` only moves once they have passed.
 5. Release a version and check `https://<domain>/api/health`.
 
 ### Protect the production branch (once)
@@ -151,12 +151,11 @@ In GitHub, **Settings → Rules → Rulesets → New branch ruleset**:
 1. Name it `production`, set **Enforcement status** to Active, and leave the **bypass list** empty.
 2. **Target branches → Include by pattern:** `production`.
 3. Keep **Restrict deletions** and **Block force pushes** on.
-4. Turn on **Require status checks to pass**, leave "Require branches to be up to date before merging" off, and add these three, each with **GitHub Actions** as its source:
-   - `Release tag`
-   - `Backend (ruff, pyright, pytest + coverage)`
-   - `Frontend (svelte-check, prettier, vitest + coverage, build)`
+4. Turn on **Require status checks to pass**, leave "Require branches to be up to date before merging" off, and add one, with **GitHub Actions** as its source: `Release tag`. It passes only when the tag is on `main` and the whole test suite passed for it.
 
-Leave **Restrict updates** and **Require a pull request before merging** off: they would stop the workflow too. The checks are matched by name, so renaming a job in `ci.yml` or `release.yml` means changing it here.
+Don't add the checks of `ci.yml`: on `main` they only ran the tests that each change affected.
+
+Leave **Restrict updates** and **Require a pull request before merging** off: they would stop the workflow too. The checks are matched by name, so renaming that job in `release.yml` means changing it here.
 
 ### Database migrations
 
@@ -250,7 +249,7 @@ The site asks for no login of its own, and always uses its own server. To try th
 - **A tag didn't deploy:** open its run of the **Release** workflow in GitHub's Actions tab.
   - There is no run: the tag doesn't start with `v` or `V`. Make a new one.
   - "is not on main", or a rejected push that isn't a fast-forward: tag a commit of `main` newer than what is live.
-  - "Required status check ... is expected" or "is failing": the commit's checks haven't passed. Wait for them, or re-run them if they were cancelled, then re-run the failed job.
+  - "Required status check ... is expected" or "is failing": the ruleset asks for a check besides `Release tag` (section 6), or that job was renamed.
   - "refusing to allow a GitHub App to create or update workflow": GitHub can stop a workflow's token from moving a branch over commits that change `.github/workflows/`. Move it yourself: `git push origin 'v1.4.0^{commit}:refs/heads/production'`.
   - The run passed, but Vercel made a preview: the production branch in Vercel isn't `production` (section 6).
 - **`db.schema_behind` in the logs:** the deployment's code expects a newer schema than the database has. That's expected on a preview of a branch with a new migration. On production, run `DATABASE_URL=<URL> make migrate`.
