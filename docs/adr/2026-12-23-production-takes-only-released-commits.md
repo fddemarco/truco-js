@@ -1,6 +1,6 @@
 # Production takes only released commits
 
-- **Status:** Accepted
+- **Status:** Accepted. Which checks it asks for is superseded by [CI runs the tests a change affects](2026-12-28-ci-runs-the-tests-a-change-affects.md): only `Release tag`, which now includes the whole suite
 - **Date:** 2026-12-23
 
 ## Context

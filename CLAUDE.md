@@ -64,6 +64,7 @@ UI ──/api──▶ FastAPI ──▶ SQLite (local) | Postgres (Neon, on Ver
 
 - `make install`, `make dev` (API :8000, UI :5173; `HOST=0.0.0.0` to play across the network), `make help` for the rest.
 - `make test` (`test-api`, `test-web`), `make lint`, `make fmt`, `make coverage` (with CI's floors).
+- CI runs only the tests that a change can affect, and a release runs them all. `tools/affected.py` picks them by their imports: its header says what a test must do when what it needs isn't an import.
 - `make gen-api`: the frontend's API types. `make migration m="..."` and `make migrate`: the database.
 - `make golden`: record the games the TypeScript sims must replay, after changing the engine of truco, escoba or chinchón. `make party-views`: after changing a Modo Fiesta modifier or a view. `make shop-prices`: after changing what something costs or pays in fósforos.
 - Logs: `data/logs/app.jsonl` (JSON lines, backend and browser). `data/` is local and gitignored; `make clean` deletes it.

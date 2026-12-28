@@ -1,6 +1,7 @@
 # A version tag (v1.4.0) puts its commit in production: this moves the `production` branch to
-# it, and Vercel, which deploys that branch and no other (vercel.json, git.deploymentEnabled),
-# builds it. No Vercel credentials here: the job's own token moves the branch.
+# it once the whole test suite passes on it, and Vercel, which deploys that branch and no other
+# (vercel.json, git.deploymentEnabled), builds it. No Vercel credentials here: the job's own token
+# moves the branch.
 # See docs/deployment.md, "Deploys and migrations".
 name: Release
 
@@ -14,10 +15,8 @@ concurrency:
 permissions: {}
 
 jobs:
-  # The ruleset of `production` only lets in a commit where this check and ci.yml's passed, so
-  # the branch can't move without a release. It knows them by name: rename them there too.
-  tag:
-    name: Release tag
+  on-main:
+    name: Tag is on main
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -33,6 +32,29 @@ jobs:
             echo "::error::$GITHUB_REF_NAME is not on main: merge it first, then tag main."
             exit 1
           }
+
+  # Pull requests and main only run the tests a change can affect: here they all run.
+  tests:
+    name: Full suite
+    needs: on-main
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/ci.yml
+
+  # The ruleset of `production` only lets in a commit where this check passed, so the branch can't
+  # move without a release, nor with a test failing. It knows it by name: rename it there too.
+  tag:
+    name: Release tag
+    needs: [on-main, tests]
+    if: always() # GitHub takes a skipped check for a passed one, so it has to run and fail
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check that everything passed
+        env:
+          PASSED: ${{ needs.on-main.result == 'success' && needs.tests.result == 'success' }}
+        run: |
+          [ "$PASSED" = true ] || { echo "::error::This tag isn't released: see the jobs that failed."; exit 1; }
 
   production:
     name: Move production to the tag
