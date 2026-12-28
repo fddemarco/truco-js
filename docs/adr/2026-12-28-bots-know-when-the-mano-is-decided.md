@@ -26,4 +26,4 @@ One rule for every bot that runs in the browser, in `bots/decided.ts`. It acts o
 
 - The lab's bots follow it too, so a run of an old note may differ a little today.
 - Whoever writes a bot must answer with a legal move from the observation: quiero or no quiero may not be there.
-- The server's own bots (the presets) don't have it.
+- The server's own bots have the same rule in Python (`app/bots/decided.py`), whatever their settings. Not in Modo Fiesta, where a power can still turn a mano over.
