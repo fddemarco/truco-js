@@ -16,7 +16,7 @@ The website is the developer build. Open `/dev`:
 
 **Ver y escuchar**, in `/dev`, opens a popup with the app's animations (the MVP's scenes and the words over the table), pictures and sounds, to see and hear them without playing. Tick there the voices that each avatar can say as the MVP: it is a change like the others, published in the same way.
 
-`/dev` also adds fósforos, empties the purse, and says how the next pretend purchase goes (bought, pending, cancelled or failed).
+The first button in `/dev` adds 9999 fósforos, as many times as it is pressed, even with the shop off. Under **Tienda** it also empties the purse, and says how the next pretend purchase goes (bought, pending, cancelled or failed).
 
 ## Install it on a phone
 

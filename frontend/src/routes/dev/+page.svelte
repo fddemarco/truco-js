@@ -41,6 +41,7 @@
   } from "$lib/shop/pretend";
   import { levelsReached, ACHIEVEMENTS } from "$lib/achievements/award";
   import { setCounts } from "$lib/achievements/book.svelte";
+  import Fosforos from "$lib/shop/Fosforos.svelte";
   import { addFosforos, emptyPurse, purse } from "$lib/shop/purse.svelte";
   import { restore } from "$lib/shop/till.svelte";
   import { setStory, story } from "$lib/story/story.svelte";
@@ -228,6 +229,16 @@
     back="/"
     backLabel="Inicio"
   />
+
+  <!-- First, and with the shop off too: what is added waits in the purse. -->
+  <section class="card flex flex-wrap items-center justify-between gap-3" aria-label="Fósforos">
+    <p class="text-lg font-black" role="status"><Fosforos n={purse.fosforos} /></p>
+    <button
+      type="button"
+      class="btn btn-primary min-h-12 px-5 text-base"
+      onclick={() => addFosforos(9999)}>Sumar 9999 fósforos</button
+    >
+  </section>
 
   <section class="card space-y-3">
     <h2 class="text-lg font-black">Ver este navegador como</h2>
@@ -434,11 +445,7 @@
   {#if flags.shop}
     <section class="card space-y-4">
       <h2 class="text-lg font-black">Tienda</h2>
-      <p>Tenés {purse.fosforos} fósforos.</p>
-      <div class="flex flex-wrap gap-2">
-        <button type="button" class="btn" onclick={() => addFosforos(1000)}>Sumar 1000</button>
-        <button type="button" class="btn" onclick={emptyPurse}>Empezar de cero</button>
-      </div>
+      <button type="button" class="btn" onclick={emptyPurse}>Empezar de cero</button>
       <label class="block space-y-1">
         <span class="block text-sm font-semibold"
           >La próxima compra con plata (de prueba, no cobra)</span
