@@ -10,12 +10,14 @@ import {
   has,
   lacksPet,
   isUsed,
+  openPurse,
   parsePurse,
   purse,
   setPaid,
   use,
   WELCOME,
 } from "./purse.svelte";
+import { sealed, unsealed } from "./seal";
 
 const back = itemOf("back-ojos")!;
 const usual = itemOf("back-classic")!;
@@ -160,7 +162,7 @@ describe("the stored purse", () => {
   it("comes back as it was", () => {
     buy(back);
     earn("truco", "a", 12, "2026-12-24");
-    expect(parsePurse(localStorage.getItem("purse"))).toEqual({ ...purse });
+    expect(openPurse(localStorage.getItem("purse"))).toEqual({ ...purse });
   });
 
   it("starts with the welcome when there is none or it can't be read", () => {
@@ -173,5 +175,33 @@ describe("the stored purse", () => {
     );
     expect(kept).toMatchObject({ fosforos: 40, bought: ["back-of-tomorrow"], games: [["a", 1]] });
     expect(parsePurse('{"fosforos":-5}').fosforos).toBe(WELCOME);
+  });
+});
+
+describe("the purse's seal", () => {
+  const kept = () => localStorage.getItem("purse")!;
+
+  it("breaks when the balance is edited by hand, and the purse starts again", () => {
+    addFosforos(30);
+    const edited = kept().replace(`"fosforos":${WELCOME + 30}`, '"fosforos":99999');
+    expect(edited).not.toBe(kept());
+    for (const developer of [true, false]) {
+      expect(openPurse(kept(), developer).fosforos).toBe(WELCOME + 30);
+      expect(openPurse(edited, developer).fosforos).toBe(WELCOME);
+    }
+  });
+
+  it("is only missed in the developer build, which has purses from before it", () => {
+    const old = '{"fosforos":40,"bought":["back-ojos"]}';
+    expect(openPurse(old, true)).toMatchObject({ fosforos: 40, bought: ["back-ojos"] });
+    expect(openPurse(old, false)).toMatchObject({ fosforos: WELCOME, bought: [] });
+  });
+
+  it("is the same in every version, or the players' purses would be lost", () => {
+    const text = '{"fosforos":40}';
+    expect(sealed(text)).toBe(
+      `90eb12505bf8388777f1b31a29c2281a1139fdf164b9b95250e712e46dfb64f0.${text}`,
+    );
+    expect(unsealed(sealed(text))).toBe(text);
   });
 });

@@ -11,7 +11,7 @@ vi.mock("$lib/flags", async (original) => ({
   },
 }));
 
-import { emptyPurse, parsePurse, purse, WELCOME } from "./purse.svelte";
+import { emptyPurse, openPurse, parsePurse, purse, WELCOME } from "./purse.svelte";
 import { FIRST, LINK, offerAt, payShare, shareGame, WEEKLY, weekOf } from "./share";
 import ShareGame from "./ShareGame.svelte";
 
@@ -57,7 +57,7 @@ describe("what sharing pays", () => {
 
   it("is kept with the purse", () => {
     payShare(sunday);
-    const kept = parsePurse(localStorage.getItem("purse"));
+    const kept = openPurse(localStorage.getItem("purse"));
     expect(kept).toEqual({ ...purse });
     expect(kept.shared.first).toBe(1);
     const broken = parsePurse('{"shared":{"first":"x","week":3,"times":-1}}');

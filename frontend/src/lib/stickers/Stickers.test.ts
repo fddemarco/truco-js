@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { emptyPurse, parsePurse, purse, WELCOME } from "$lib/shop/purse.svelte";
+import { emptyPurse, openPurse, purse, WELCOME } from "$lib/shop/purse.svelte";
 import { album, GIFT, lookAtWhatsApp } from "./album.svelte";
 import type { Pack } from "./packs";
 import Stickers from "./Stickers.svelte";
@@ -50,7 +50,7 @@ describe("the stickers", () => {
     await vi.waitFor(() => expect(album.added).toEqual(["senas", "fuego"]));
     await fireEvent.click(screen.getByRole("link", { name: /^Agregar a Telegram/ }));
     expect(purse.fosforos).toBe(WELCOME + GIFT);
-    expect(parsePurse(localStorage.getItem("purse")).gifts).toEqual(["stickers"]);
+    expect(openPurse(localStorage.getItem("purse")).gifts).toEqual(["stickers"]);
   });
 
   it("give nothing when the player says no in WhatsApp", async () => {
