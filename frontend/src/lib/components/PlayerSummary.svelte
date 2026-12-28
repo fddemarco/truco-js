@@ -50,7 +50,6 @@
     },
     {
       key: "best_tanto",
-      value: s.best_tanto.value,
       cards: tantoCards(s.best_tanto.cards),
       note: t("player.mano", { mano: s.best_tanto.mano }),
       vars: {

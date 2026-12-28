@@ -5,4 +5,4 @@ The end of a truco partido showed every tab at once, sharing the width: with six
 - **The arrows open the next summary,** not only slide the strip, and go round the ends. The open tab stays in the middle, so who comes before and after is in sight.
 - **A 1 v 1 has no arrows:** the general summary and its two players are three.
 - **A player's tab no longer has badges** of the general facts they lead: the general summary already says who leads each one.
-- **The best tanto shows its cards, as the best mano did.** Only the ones that make it (11.1), beside its number: the third card has nothing to do with it.
+- **The best tanto shows its cards, as the best mano did.** Only the ones that make it (11.1): the third card has nothing to do with it. They take the number's place, which is still in the tooltip, so the two tiles read the same.

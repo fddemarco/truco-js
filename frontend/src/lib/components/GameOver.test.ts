@@ -104,9 +104,12 @@ describe("GameOver", () => {
         el.getAttribute("alt"),
       );
     expect(cards("fact-strongest_hand")).toEqual(["1 de espadas", "1 de bastos", "7 de espadas"]);
-    expect(screen.getByTestId("fact-strongest_hand").textContent).not.toContain("37");
     expect(cards("fact-best_tanto")).toEqual(["7 de copas", "6 de copas"]);
-    expect(screen.getByTestId("fact-best_tanto").textContent).toContain("33");
+    // without a number: it is only in the tooltip's sentence
+    const number = (id: string) => screen.getByTestId(id).querySelector(".font-mono");
+    expect(number("fact-liar")?.textContent).toBe("3");
+    for (const id of ["fact-strongest_hand", "fact-best_tanto", "player-3-best_tanto"])
+      expect(number(id)).toBeNull();
     expect(cards("player-3-strongest_hand")).toHaveLength(3);
     expect(cards("player-3-best_tanto")).toEqual(["7 de copas", "6 de copas"]);
   });

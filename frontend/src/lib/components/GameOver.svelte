@@ -48,8 +48,8 @@
           key: f.key,
           title: t(title),
           seat,
-          // the best hand is its cards; its strength is a number nobody at the table knows
-          value: f.key === "strongest_hand" ? null : f.value,
+          // the best mano and the best tanto are their cards, without a number
+          value: f.cards.length ? null : f.value,
           cards: f.key === "best_tanto" ? tantoCards(f.cards) : f.cards,
           text: t(key, {
             name: seat !== null ? nameOf(seat) : "",

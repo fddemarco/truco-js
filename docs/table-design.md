@@ -452,7 +452,7 @@ the bottom right on a computer and along the bottom on a phone:
   tallest summary, so changing tabs moves nothing; each summary scrolls by itself under the
   result and the tabs.
 - **A summary's best mano and best tanto show their cards:** the three of the mano, and only
-  the ones that make the tanto, beside its number.
+  the ones that make the tanto. Neither has a number: it is in the tooltip.
 
 ## Checklist for a UI change
 
