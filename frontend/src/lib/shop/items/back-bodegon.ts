@@ -5,6 +5,6 @@ export default {
   kind: "back",
   order: 10,
   name: { es: "Mantel de bodegón", en: "Bodegón tablecloth" },
-  price: 150,
+  price: 200,
   src: "/shop/back-bodegon.svg",
 } satisfies BackItem;
