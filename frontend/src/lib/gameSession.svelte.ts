@@ -80,9 +80,9 @@ export class TrucoSession extends TableSession<GameView, Beat> {
     );
   }
 
-  override async refresh(): Promise<void> {
-    if (this.latest && this.holdsDeal?.(this.latest)) return;
-    await super.refresh();
+  override refresh(): Promise<void> {
+    if (this.latest && this.holdsDeal?.(this.latest)) return Promise.resolve();
+    return super.refresh();
   }
 
   protected override beatsFor(next: GameView, latest: GameView | null, lastStep: number): Beat[] {
