@@ -11,13 +11,13 @@
     title: string;
     /** The full sentence, in the tooltip. */
     text: string;
-    /** Whose face goes on the medallion; none in a player's own summary. */
-    face?: string;
+    /** Whose face goes on the medallion; none in a player's own summary, or a team's. */
+    face?: { src: string; name: string };
     value?: number | string | null;
     cards?: { number: number; suit: string }[];
     /** Its place in the list: the tiles come in one after another. */
     index: number;
-    /** A line under the title: who, or what the number is made of. */
+    /** A line under the title: what the number is made of. */
     children?: Snippet;
   }
 
@@ -38,8 +38,8 @@
     <img src="/ui/stats/{medal}.svg" alt="" class="medal h-11 w-11 sm:h-14 sm:w-14" />
     {#if face}
       <img
-        src={face}
-        alt=""
+        src={face.src}
+        alt={face.name}
         class="absolute -right-3 -bottom-1 h-7 w-7 rounded-full sm:h-8 sm:w-8 bg-amber-950 object-cover ring-2 ring-amber-300"
       />
     {/if}

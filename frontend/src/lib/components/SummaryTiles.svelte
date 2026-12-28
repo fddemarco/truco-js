@@ -1,23 +1,28 @@
 <script lang="ts">
-  import type { PlayerSummary } from "$lib/api/client";
   import { cardName, tantoCards, type Suit } from "$lib/cards";
   import { t } from "$lib/i18n.svelte";
+  import { luck, signed, type Summary } from "$lib/summary";
   import StatTile from "./StatTile.svelte";
 
+  /** One player's numbers, or a team's: the general summary's medallions, with the same names. */
   interface Props {
-    summary: PlayerSummary;
-    /** The table's average hand, to read this player's cards against. */
+    /** Names the tiles' tooltips and test ids: `<id>-<medal>`. */
+    id: string;
+    summary: Summary;
+    /** The table's average hand, to tell the lucky from the unlucky. */
     average: number;
+    /** The player's name, or the team's. */
     name: string;
-    teamName: string;
   }
 
-  let { summary: s, average, name, teamName }: Props = $props();
+  let { id, summary: s, average, name }: Props = $props();
 
   type Tile = {
-    /** Its medallion and texts: `player.<key>`, `playerText.<key>`. */
+    /** Its medallion and texts: `statTitle.<key>`, `playerText.<key>`. */
     key:
+      | "mvp"
       | "luckiest"
+      | "unluckiest"
       | "strongest_hand"
       | "best_tanto"
       | "rondas"
@@ -25,7 +30,7 @@
       | "loudest"
       | "liar"
       | "prudent";
-    value?: number;
+    value?: number | string;
     cards?: { number: number; suit: string }[];
     note?: string;
     vars?: Record<string, string | number>;
@@ -33,25 +38,21 @@
 
   const words = (cards: { number: number; suit: string }[]) =>
     cards.map((c) => cardName(c.number, c.suit as Suit)).join(", ");
+  const lucky = $derived(luck(s.strength, average));
 
-  // The general summary's medallions, in its order, each with this player's own number.
+  // In the general summary's order.
   const tiles = $derived<Tile[]>([
-    {
-      key: "luckiest",
-      value: s.strength,
-      note: t("player.average", { value: average }),
-      vars: { value: s.strength, average },
-    },
+    // a partido that was halfway when the points began to be counted has none
+    ...(s.points == null ? [] : [{ key: "mvp" as const, value: s.points }]),
+    { key: lucky < 0 ? "unluckiest" : "luckiest", value: signed(lucky) },
     {
       key: "strongest_hand",
       cards: s.best_hand.cards,
-      note: t("player.mano", { mano: s.best_hand.mano }),
       vars: { mano: s.best_hand.mano, cards: words(s.best_hand.cards) },
     },
     {
       key: "best_tanto",
       cards: tantoCards(s.best_tanto.cards),
-      note: t("player.mano", { mano: s.best_tanto.mano }),
       vars: {
         value: s.best_tanto.value,
         mano: s.best_tanto.mano,
@@ -76,26 +77,18 @@
   ]);
 </script>
 
-<div class="flex flex-col gap-3">
-  <h3 class="truncate text-center text-lg font-black">
-    {name}
-    <span class="text-sm font-semibold {s.seat % 2 ? 'text-rose-200' : 'text-indigo-200'}"
-      >{teamName}</span
+<ul class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+  {#each tiles as tile, i (tile.key)}
+    <StatTile
+      id="{id}-{tile.key}"
+      medal={tile.key}
+      title={t(`statTitle.${tile.key}`)}
+      text={t(`playerText.${tile.key}`, { name, value: tile.value ?? "", ...tile.vars })}
+      value={tile.value}
+      cards={tile.cards}
+      index={i}
     >
-  </h3>
-  <ul class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-    {#each tiles as tile, i (tile.key)}
-      <StatTile
-        id="player-{s.seat}-{tile.key}"
-        medal={tile.key}
-        title={t(`player.${tile.key}`)}
-        text={t(`playerText.${tile.key}`, { name, value: tile.value ?? "", ...tile.vars })}
-        value={tile.value}
-        cards={tile.cards}
-        index={i}
-      >
-        {#if tile.note}<span class="text-xs text-amber-100/75">{tile.note}</span>{/if}
-      </StatTile>
-    {/each}
-  </ul>
-</div>
+      {#if tile.note}<span class="text-xs text-amber-100/75">{tile.note}</span>{/if}
+    </StatTile>
+  {/each}
+</ul>

@@ -628,6 +628,9 @@ def test_a_finished_partido_has_its_fun_facts(client):
     # Every player's own summary, the same for everyone at the table and for a spectator.
     assert [p["seat"] for p in end["player_stats"]] == list(range(6))
     assert all(len(p["best_hand"]["cards"]) == 3 for p in end["player_stats"])
+    winner = end["result"]["winner"]
+    points = [p["points"] for p in end["player_stats"] if p["seat"] % 2 == winner]
+    assert keys["mvp"]["value"] == max(points) > 0
     assert client.get(f"/api/games/{game}").json()["player_stats"] == end["player_stats"]
 
 

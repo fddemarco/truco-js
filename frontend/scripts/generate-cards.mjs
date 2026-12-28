@@ -320,6 +320,10 @@ const STAT_GLYPHS = {
   manos: `${card(19, 18, 18, 26, 0, `<rect x="22" y="21" width="12" height="20" rx="1.5" fill="#7c2d12"/>`)}
 ${card(23, 20, 18, 26, 8, `<rect x="26" y="23" width="12" height="20" rx="1.5" fill="#7c2d12"/>`)}
 ${card(27, 22, 18, 26, 16, symbol("oro", 36, 35, 0.11))}`,
+  // a medal on its ribbon, with a star
+  mvp: `<path d="M22 12 h8 l5 14 h-8 z" fill="#b3261e" stroke="#5f1410" stroke-width="1"/><path d="M42 12 h-8 l-5 14 h8 z" fill="#1f4e8c" stroke="#10294a" stroke-width="1"/>
+<circle cx="32" cy="37" r="13" fill="${AMBER}" stroke="#92400e" stroke-width="1.8"/><circle cx="32" cy="37" r="10" fill="${EMBER}"/>
+<path d="M32 28.5 l2.6 5.4 5.9 .8 -4.3 4.1 1.1 5.9 -5.3 -2.9 -5.3 2.9 1.1 -5.9 -4.3 -4.1 5.9 -.8 z" fill="#fff7d6"/>`,
   // a horseshoe, ends up, and a sparkle
   luckiest: `<path d="M20 20 v10 a12 12 0 0 0 24 0 v-10" fill="none" stroke="${AMBER}" stroke-width="6" stroke-linecap="round"/>
 <g fill="#78350f"><circle cx="20" cy="25" r="1.3"/><circle cx="44" cy="25" r="1.3"/><circle cx="23" cy="37" r="1.3"/><circle cx="41" cy="37" r="1.3"/><circle cx="32" cy="42" r="1.3"/></g>

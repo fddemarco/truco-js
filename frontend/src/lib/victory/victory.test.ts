@@ -173,7 +173,10 @@ describe("the MVP", () => {
       { seat: 1, rondas: 9, envidos: 9 }, // the other team
       { seat: 2, rondas: 5, envidos: 0 },
     ];
-    expect(who(over("truco", { result: { winner: 0 }, player_stats }))).toBe(CHARACTERS[0]);
+    const game = { result: { winner: 0 }, player_stats };
+    const stats = [{ key: "mvp", seat: 2, value: 12 }];
+    expect(who(over("truco", { ...game, stats }))).toBe(CHARACTERS[2]); // as the results say
+    expect(who(over("truco", { ...game, stats: [] }))).toBe(CHARACTERS[0]); // an older partido
   });
   it("without partners is the winner", () => {
     expect(who(over("ludo", { winner: 3 }))).toBe(CHARACTERS[3]);

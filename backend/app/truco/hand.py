@@ -160,6 +160,7 @@ class EnvidoResult:
     # Strict: said in turn from the real tantos (11.5). Interactive: what was declared.
     tantos: dict[int, int | None] = field(default_factory=dict)
     winner_seat: int | None = None
+    chanter: int | None = None  # who sang the canto that got a no quiero
 
 
 @dataclass
@@ -230,6 +231,7 @@ class Contest:
     people: frozenset[int] = frozenset()
     party: "ManoParty | None" = None  # Modo Fiesta; games pickled before it have none
     flor: FlorState | None = None  # None: the table plays without flor (1.6)
+    truco_taken_by: int | None = None  # who sang the truco, retruco... that got a no quiero
 
     def __init__(
         self,
@@ -423,6 +425,7 @@ class Contest:
             if pending.family == "envido":
                 self._resolve_envido(accepted=False, chanter=pending.chanter)
             else:
+                self.truco_taken_by = pending.chanter
                 self._finish(team_of(pending.chanter), rejected=True)
         elif kind in (ActionKind.MAZO, ActionKind.TAPAR):
             self._leave(seat, into_mazo=kind == ActionKind.MAZO)
@@ -961,7 +964,13 @@ class Contest:
             tantos, winner_seat, team = {}, None, team_of(chanter)
         points = self._envido_value(accepted=accepted, team=team)
         self.envido = EnvidoResult(
-            list(self.envido_calls), accepted, team, points, tantos, winner_seat
+            list(self.envido_calls),
+            accepted,
+            team,
+            points,
+            tantos,
+            winner_seat,
+            None if accepted else chanter,
         )
         self._award(team, points)
 
@@ -1019,7 +1028,7 @@ class Contest:
         self.pending = [p for p in self.pending if p.family != "envido"]
         self.envido_calls = []
         if self._flor_rival(seat) is None:
-            self._pay_flor(FlorResult(f.calls, False, team_of(seat), FLOR_POINTS))
+            self._pay_flor(FlorResult(f.calls, False, team_of(seat), FLOR_POINTS, chanter=seat))
 
     def _settle_flor(self, *, accepted: bool) -> None:
         """The answer to a rival's flor: the best one wins, or the chanters take the refusal."""
@@ -1033,7 +1042,8 @@ class Contest:
             winner = max(flores, key=lambda s: flores[s])  # a tie: the first from mano (11.6)
             value, team = flores[winner], team_of(winner)
         points = self._flor_value(accepted=accepted, team=team)
-        self._pay_flor(FlorResult(f.calls, accepted, team, points, winner, value))
+        chanter = None if accepted else f.chanter
+        self._pay_flor(FlorResult(f.calls, accepted, team, points, winner, value, chanter))
 
     def _pay_flor(self, result: FlorResult) -> None:
         assert self.flor is not None
@@ -1106,6 +1116,10 @@ class Contest:
         """A whole team left the mano: pending cantos count as rejected (8.5, 15.7)."""
         early = self._left_early(team)
         truco_pending = self._has_pending("truco")
+        self.truco_taken_by = next(
+            (p.chanter for p in self.pending if p.family == "truco" and team_of(p.chanter) != team),
+            None,
+        )
         while self.pending and not self.finished:
             pending = self.pending.pop()
             if pending.family == "envido" and team_of(pending.chanter) != team:

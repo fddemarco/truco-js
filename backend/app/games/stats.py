@@ -6,6 +6,7 @@ fact by its key.
 
 `facts()`, the whole table's:
 
+- mvp: of the team that won, who brought in the most points (`scorers`); the victory scene's too
 - luckiest / unluckiest: best / worst average hand dealt (sum of truco ranks, Anexo A)
 - strongest_hand: the best single hand dealt
 - best_tanto: the highest tanto dealt (11.1)
@@ -31,6 +32,9 @@ from statistics import mean
 
 from app.truco.cards import Card, Suit
 from app.truco.envido import tanto
+from app.truco.hand import Contest
+from app.truco.rounds import round_winner
+from app.truco.table import team_of
 
 TRUCO_CANTOS = {"truco", "retruco", "vale_cuatro"}
 ENVIDO_CANTOS = {"envido", "real_envido", "falta_envido"}
@@ -80,6 +84,7 @@ class PlayerSummary:
     sena_turns: int  # manos redondas that reached the player's turn to play
     sena_manos: int  # those of them with a seña of theirs
     feats: tuple[str, ...]  # `FEATS` and `mano_sonada`, once each
+    points: int | None = None  # brought in (`scorers`); None: saved before they were counted
 
 
 @dataclass
@@ -88,6 +93,8 @@ class PartidoLog:
     dealt: dict[int, dict[int, list[Card]]] = field(default_factory=dict)
     # (mano number, seat, kind, number) for every move and announcement with a seat
     moves: list[tuple[int, int, str, int | None]] = field(default_factory=list)
+    # (mano number, duelo) -> seat -> the points they brought in; a partido saved before has none
+    scored: dict[tuple[int, int], Counter[int]] = field(default_factory=dict)
 
     def deal(self, mano: int, hands: dict[int, list[Card]]) -> None:
         self.dealt[mano] = {s: list(cards) for s, cards in hands.items()}
@@ -95,6 +102,17 @@ class PartidoLog:
     def move(self, seat: int | None, kind: str, number: int | None = None) -> None:
         if seat is not None and self.dealt:
             self.moves.append((max(self.dealt), seat, kind, number))
+
+    def score(self, contests: list[Contest]) -> None:
+        """Who brought in the points of this mano (its duelos). Said again after every move, since
+        a reclamo changes the points of what was already played."""
+        if self.dealt and "scored" in vars(self):
+            mano = max(self.dealt)
+            self.scored |= {(mano, i): scorers(c) for i, c in enumerate(contests)}
+
+    def points(self) -> Counter[int] | None:
+        scored = vars(self).get("scored")
+        return None if scored is None else sum(scored.values(), Counter[int]())
 
     def turn(self, seat: int) -> None:
         """A mano redonda reached `seat`'s turn to play: kept once a mano."""
@@ -104,6 +122,50 @@ class PartidoLog:
 
 def strength(cards: list[Card]) -> int:
     return sum(c.rank for c in cards)
+
+
+def scorers(contest: Contest) -> Counter[int]:
+    """The points each player brought their team in a mano or a duelo:
+
+    - the envido's and the flor's: whose tanto or flor won, or who sang it if it was refused
+    - the truco's: who sang it if it was refused, or whoever won the team's last ronda
+    - all of them, by a reclamo: who claimed
+
+    A team's points that nobody in particular won (the rivals went to the mazo before a ronda)
+    are nobody's, unless the player is alone.
+    """
+    out: Counter[int] = Counter()
+
+    def credit(team: int, seat: int | None, points: int) -> None:
+        mates = [s for s in contest.seats if team_of(s) == team]
+        if len(mates) == 1:
+            seat = mates[0]
+        if seat is not None and points > 0:
+            out[seat] += points
+
+    if contest.forfeited_to is not None:
+        team = contest.forfeited_to
+        claimed = [s for s, upheld in contest.claims if upheld and team_of(s) == team]
+        credit(team, claimed[-1] if claimed else None, contest.points[team])
+        return out
+    left = list(contest.points)
+    flores = contest.flor.results if contest.flor is not None else []
+    for r in [*([contest.envido] if contest.envido is not None else []), *flores]:
+        credit(r.team, r.winner_seat if r.winner_seat is not None else r.chanter, r.points)
+        left[r.team] -= r.points
+    if contest.winner is not None:
+        credit(contest.winner, _truco_scorer(contest, contest.winner), left[contest.winner])
+    return out
+
+
+def _truco_scorer(contest: Contest, team: int) -> int | None:
+    if contest.truco_taken_by is not None:
+        return contest.truco_taken_by
+    for ronda, won in reversed(list(zip(contest.rounds, contest.results, strict=False))):
+        if won == team:
+            top = round_winner(ronda, team_of, contest.rank_of)[1]
+            return top if team_of(top) == team else None
+    return None
 
 
 def _count(log: PartidoLog, kinds: set[str]) -> Counter[int]:
@@ -140,7 +202,7 @@ def _most(counts: Counter[int], key: str) -> Fact | None:
     return Fact(key, seat, value) if value > 0 else None
 
 
-def facts(log: PartidoLog) -> list[Fact]:
+def facts(log: PartidoLog, winner: int | None = None) -> list[Fact]:
     if not log.dealt:
         return []
     out: list[Fact | None] = [Fact("manos", value=len(log.dealt))]
@@ -150,6 +212,9 @@ def facts(log: PartidoLog) -> list[Fact]:
     for _, seat, cards in hands:
         by_seat.setdefault(seat, []).append(strength(cards))
     averages = {seat: mean(v) for seat, v in by_seat.items()}
+    points = log.points()
+    if points is not None and winner is not None:
+        out.append(_most(Counter({s: n for s, n in points.items() if team_of(s) == winner}), "mvp"))
     luckiest = min(averages, key=lambda s: (-averages[s], s))
     unluckiest = min(averages, key=lambda s: (averages[s], s))
     out.append(Fact("luckiest", luckiest, round(averages[luckiest], 1)))
@@ -209,6 +274,7 @@ def summaries(log: PartidoLog) -> list[PlayerSummary]:
     good_bluffs = _count(log, {"farol_ganado"})
     senas = _count(log, {"sena"})
     turns = {seat: _manos(log, "turno", seat) for seat in hands}
+    points = log.points()
     return [
         PlayerSummary(
             seat=seat,
@@ -228,6 +294,7 @@ def summaries(log: PartidoLog) -> list[PlayerSummary]:
             sena_turns=len(turns[seat]),
             sena_manos=len(turns[seat] & _manos(log, "sena", seat)),
             feats=_feats(log, seat, mine.values()),
+            points=None if points is None else points[seat],
         )
         for seat, mine in sorted(hands.items())
     ]
