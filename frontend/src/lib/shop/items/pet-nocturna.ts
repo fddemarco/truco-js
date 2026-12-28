@@ -1,10 +1,11 @@
 import type { PetItem } from "$lib/shop/items";
 
 export default {
-  id: "pet-home",
+  id: "pet-nocturna",
   kind: "pet",
   order: 0,
-  name: { es: "Nocturna y Pochoclo", en: "Nocturna and Pochoclo" },
+  name: { es: "Nocturna", en: "Nocturna" },
   price: 0,
-  pet: null,
+  pet: "cat",
+  by: "night",
 } satisfies PetItem;

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BACKSTORIES } from "$lib/avatar/backstories";
 import { flags, type Flags } from "$lib/flags";
 import { DEFAULT_PROFILE, profile, updateProfile } from "$lib/profile.svelte";
-import { addFosforos, emptyPurse, purse } from "$lib/shop/purse.svelte";
+import { addFosforos, emptyPurse, purse, WELCOME } from "$lib/shop/purse.svelte";
 import { setStory } from "$lib/story/story.svelte";
 import { resetNav } from "$lib/setup/testNav.svelte";
 import ProfilePage from "./ProfilePage.svelte";
@@ -106,7 +106,7 @@ describe("the username's plate", () => {
   it("says how many are missing, and changes nothing", async () => {
     const change = await open();
     expect(change.disabled).toBe(true);
-    expect(screen.getByText(/Te faltan 850 fósforos/)).toBeTruthy();
+    expect(screen.getByText(new RegExp(`Te faltan ${1000 - WELCOME} fósforos`))).toBeTruthy();
     expect(profile.name).toBe("Ana");
   });
 });
