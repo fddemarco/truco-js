@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { ITEMS, itemOf, itemOfPet, placeOf, SHELVES } from "./items";
+import { ITEMS, itemOf, itemOfPet, itemOfSkin, placeOf, SHELVES } from "./items";
+import { DEFAULT_PROFILE, profile, updateProfile } from "$lib/profile.svelte";
 import {
   addFosforos,
   buy,
@@ -26,7 +27,8 @@ afterEach(emptyPurse);
 
 describe("the shelves", () => {
   it("have one thing for everyone in each place, to go back to", () => {
-    const places = new Set(ITEMS.map(placeOf));
+    // A skin's is the avatar's own clothes, which are nothing of the shop's.
+    const places = new Set(ITEMS.filter((item) => item.kind !== "skin").map(placeOf));
     for (const place of places) {
       const free = ITEMS.filter((item) => placeOf(item) === place && item.price === 0);
       // By day there is Nocturna, who is the night's.
@@ -34,10 +36,11 @@ describe("the shelves", () => {
     }
   });
 
-  it("have nothing twice, and each thing on one shelf", () => {
+  it("have nothing twice, and each thing on one shelf but the skins, which are in the profile", () => {
     expect(new Set(ITEMS.map((item) => item.id)).size).toBe(ITEMS.length);
     const shelved = SHELVES.flatMap((shelf) => shelf.items);
-    expect(shelved.map((item) => item.id).sort()).toEqual(ITEMS.map((item) => item.id).sort());
+    const shown = ITEMS.filter((item) => item.kind !== "skin");
+    expect(shelved.map((item) => item.id).sort()).toEqual(shown.map((item) => item.id).sort());
   });
 });
 
@@ -104,6 +107,27 @@ describe("a pet and its coats", () => {
   it("leave Nocturna at home for a purse from when both came for free", () => {
     Object.assign(purse, parsePurse('{"fosforos":40,"using":{"pet":"pet-home"}}'));
     expect([isUsed(itemOfPet("cat")), has(dog)]).toEqual([true, false]);
+  });
+});
+
+describe("an avatar's skin", () => {
+  const noel = itemOfSkin("roca_noel");
+  afterEach(() => updateProfile({ ...DEFAULT_PROFILE }));
+
+  it("costs 500 and is worn once bought, over whoever the player was", () => {
+    updateProfile({ character: "cazadora" });
+    addFosforos(1000);
+    expect([noel.price, has(noel), buy(noel)]).toEqual([500, false, true]);
+    expect([purse.fosforos, profile.character]).toEqual([WELCOME + 500, "roca_noel"]);
+    updateProfile({ character: "roca" });
+    expect([has(noel), isUsed(noel)]).toEqual([true, false]);
+    use(noel);
+    expect([isUsed(noel), purse.fosforos]).toEqual([true, WELCOME + 500]);
+  });
+
+  it("isn't put on without enough", () => {
+    updateProfile({ character: "roca" });
+    expect([buy(noel), profile.character]).toEqual([false, "roca"]);
   });
 });
 

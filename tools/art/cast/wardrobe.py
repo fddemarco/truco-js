@@ -710,6 +710,61 @@ def stick_suit(
     ])  # fmt: skip
 
 
+def stick_top(
+    cloth: tuple[str, str, str], cuff: str, skin: str, ink: str, *print_: str, over: tuple[str, ...] = ()
+) -> str:  # fmt: skip
+    """A plain top with long sleeves, to dress. `print_` is cut by the cloth, and `over` goes on it,
+    under the cards and the hands."""
+    base, dark, light = cloth
+    torso = [
+        (212, 426, C), (168, 442), (142, 456, C), (154, 540), (174, 612), (162, 670, C), (263, 680),
+        (364, 670, C), (352, 612), (372, 540), (384, 456, C), (358, 442), (314, 426, C), (290, 446), (263, 452), (236, 446),
+    ]  # fmt: skip
+    arm = [
+        (164, 444, C), (130, 466), (104, 524), (76, 584), (66, 634), (92, 666), (146, 662), (198, 634, C),
+        (184, 588, C), (150, 598), (142, 584), (160, 548), (172, 500),
+    ]  # fmt: skip
+    wrist = [(174, 586, C), (190, 582, C), (202, 634, C), (182, 646, C)]
+    arms = [
+        piece(
+            f"arm-{i}", points, base, ink, 6.5, *print_,
+            flat(shade, dark, 'fill-opacity="0.8"'), line(gleam, light, [1, 7, 1]),
+        )
+        for i, (points, shade, gleam) in enumerate(zip(
+            twice(arm),
+            twice([(60, 640), (110, 640), (160, 626), (200, 600), (210, 690), (60, 690)]),
+            twice([(86, 596), (110, 538), (134, 482)]),
+            strict=True,
+        ))
+    ]  # fmt: skip
+    return "\n".join([
+        *arms,
+        piece(
+            "torso", torso, base, ink, 6.5, *print_,
+            flat([(334, 440), (340, 540), (332, 700), (400, 700), (400, 440)], dark, 'fill-opacity="0.8"'),
+            flat([(150, 652), (220, 638), (300, 638), (370, 652), (370, 700), (150, 700)], dark, 'fill-opacity="0.8"'),
+        ),
+        *[line(p, ink, [0.6, 4, 0.6]) for p in twice([(166, 500), (160, 540), (168, 582)])],
+        *over,
+        *[piece(f"wrist-{i}", p, cuff, ink, 5.5) for i, p in enumerate(twice(wrist))],
+        stick_hands(ink, skin, arms=False),
+    ])  # fmt: skip
+
+
+def checks(
+    box: tuple[float, float, float, float], step: float, width: float, colour: str, opacity: float
+) -> str:
+    """The lines of a checked cloth."""
+    x, y, right, bottom = box
+    d = "".join(
+        f"M{n(x + i * step)} {n(y)}V{n(bottom)}" for i in range(int((right - x) / step) + 1)
+    )
+    d += "".join(
+        f"M{n(x)} {n(y + i * step)}H{n(right)}" for i in range(int((bottom - y) / step) + 1)
+    )
+    return f'<path fill="none" stroke="{colour}" stroke-width="{width:g}" stroke-opacity="{opacity:g}" d="{d}"/>'
+
+
 # --- The full build ---------------------------------------------------------------------------
 
 FULL_BOX = "0 0 1024 1024"
@@ -765,6 +820,62 @@ def ears(left: float, right: float, y: float, skin: str, shade: str, ink: str) -
             )
         )
     return "\n".join(parts)
+
+
+def full_top(
+    cloth: tuple[str, str, str], cuff: tuple[str, str], skin: tuple[str, str], ink: str, *print_: str,
+    over: tuple[str, ...] = (), top: float = 0, wrist: float = 0, veil: bool = False,
+) -> str:  # fmt: skip
+    """A plain top with long sleeves, to dress, and the neck. `print_` is cut by the cloth and `over`
+    goes on it. `top` and `wrist` move the shoulders and the cuffs down, to meet the avatar's own.
+    With `veil` the shade is a thin layer of ink, for a print of very different colours."""
+    base, dark, light = cloth
+    shaded, thin = (ink, 'fill-opacity="0.2"') if veil else (dark, 'fill-opacity="0.8"')
+    torso = [
+        (440, 604 + top, C), (384, 634 + top), (330, 652 + top), (318, 690 + top, C), (346, 800), (350, 900), (338, 1034, C),
+        (512, 1046), (686, 1034, C), (674, 900), (678, 800), (706, 690 + top, C), (694, 652 + top), (640, 634 + top), (584, 604 + top, C),
+        (552, 612 + top), (512, 622 + top), (472, 612 + top),
+    ]  # fmt: skip
+    arm = [
+        (346, 646 + top, C), (302, 672 + top), (270, 750 + top * 0.7), (228, 868 + wrist), (212, 934 + wrist), (244, 978 + wrist), (330, 966 + wrist), (424, 930 + wrist, C),
+        (408, 864 + wrist, C), (358, 882 + wrist), (336, 880 + wrist), (346, 830 + wrist * 0.6), (356, 770 + top * 0.6), (362, 710 + top),
+    ]  # fmt: skip
+    band = [
+        (398, 858 + wrist, C),
+        (420, 852 + wrist, C),
+        (438, 926 + wrist, C),
+        (414, 936 + wrist, C),
+    ]
+    arms = [
+        piece(
+            f"arm-{i}", points, base, ink, 9.5, *print_,
+            flat(shade, shaded, thin), line(gleam, light, [1, 9, 1]),
+        )
+        for i, (points, shade, gleam) in enumerate(zip(
+            twice(arm, FULL_AXIS),
+            twice([(200, 940 + wrist), (260, 944 + wrist), (330, 920 + wrist), (430, 896 + wrist), (440, 1010 + wrist), (200, 1010 + wrist)], FULL_AXIS),
+            twice([(244, 868 + wrist), (278, 776 + top * 0.6), (312, 690 + top)], FULL_AXIS),
+            strict=True,
+        ))
+    ]  # fmt: skip
+    neck = [
+        (466, 566 + top, C),
+        (466, 610 + top),
+        (512, 634 + top),
+        (558, 610 + top),
+        (558, 566 + top, C),
+    ]
+    return "\n".join([
+        piece(
+            "torso", torso, base, ink, 9.5, *print_,
+            flat([(620, 640), (628, 800), (612, 1050), (740, 1050), (740, 600)], shaded, thin),
+        ),
+        piece("neck", neck, skin[0], ink, 9, flat([(450, 560 + top), (574, 560 + top), (574, 600 + top), (512, 614 + top), (450, 600 + top)], skin[1])),
+        *arms,
+        *[line(p, ink, [1, 6, 1]) for p in twice([(236, 900 + wrist), (280, 896 + wrist), (322, 912 + wrist)], FULL_AXIS)],
+        *over,
+        *[piece(f"cuff-{i}", p, cuff[0], ink, 8, flat([(380, 914 + wrist), (650, 914 + wrist), (650, 960 + wrist), (380, 960 + wrist)], cuff[1])) for i, p in enumerate(twice(band, FULL_AXIS))],
+    ])  # fmt: skip
 
 
 SHOULDER = ("silhouette", "fleece", "fleece-dark", "jacket", "jacket-dark", "jacket-light")

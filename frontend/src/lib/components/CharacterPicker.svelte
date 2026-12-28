@@ -1,13 +1,12 @@
 <script lang="ts">
-  import { CHARACTER_NAMES, wearerOf, type Character } from "$lib/avatar/avatar";
+  import { CHARACTER_NAMES, isSkin, wearerOf, type Character } from "$lib/avatar/avatar";
   import { t } from "$lib/i18n.svelte";
   import { clothesName } from "$lib/story/clothes";
   import { prizeOf, SECRET } from "$lib/story/prizes";
-  import { isHidden, looksWith, mineWith, toWinWith } from "$lib/story/roster";
-  import { isWon } from "$lib/story/story.svelte";
+  import { isHidden, isMine, looksWith, mineWith, toWinWith } from "$lib/story/roster";
   import FaceTile from "./FaceTile.svelte";
 
-  // The avatars to choose from, the clothes of the one chosen, and the avatars still to be won in
+  // The avatars to choose from, the clothes of the one chosen (of the shop's, only what was bought), and the avatars still to be won in
   // the story, which say how when they are tapped: for the first visit and for a table's seats.
   // The player's own, with the stories, is the profile ($lib/profile).
   interface Props {
@@ -24,7 +23,9 @@
   const wearer = $derived(value && wearerOf(value));
   const mine = $derived(mineWith(value));
   const toWin = $derived(toWinWith(value));
-  const looks = $derived(wearer ? looksWith(wearer, value) : []);
+  const looks = $derived(
+    wearer ? looksWith(wearer, value).filter((c) => !isSkin(c) || isMine(c) || c === value) : [],
+  );
   const isTaken = (c: Character) => taken.includes(c) && value !== c;
 
   /** The locked one tapped last. */
@@ -32,7 +33,7 @@
   const prize = $derived(asked && prizeOf(asked));
 
   function choose(c: Character) {
-    const open = isWon(c) || c === value;
+    const open = isMine(c) || c === value;
     asked = open ? null : c;
     if (open) onChange(c);
   }
@@ -91,7 +92,7 @@
             face={c}
             label={clothesName(c) ?? t("profile.ownClothes")}
             used={value === c}
-            locked={!isWon(c)}
+            locked={!isMine(c)}
             disabled={isTaken(c)}
             onclick={() => choose(c)}
           />

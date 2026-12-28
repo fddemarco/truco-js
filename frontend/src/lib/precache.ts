@@ -4,6 +4,8 @@
  * once, and takes from the last deploy's cache what can't have changed.
  */
 
+import { SKIN_CHARACTERS } from "./avatar/skins";
+
 /** What the caches API gives us that we use (tests stand in for it). */
 export type Files = Pick<Cache, "match" | "put">;
 
@@ -13,7 +15,8 @@ interface Fill {
   old: Files[];
   /** Every file to have before the new version can run offline. */
   urls: string[];
-  /** Files kept only by whoever has them already (used on demand, and heavy). */
+  /** Files kept only by whoever has them already (used on demand, and heavy): the new version's if
+   * it can be had. */
   optional: string[];
   /** A file whose name changes with its contents: an old copy of it is as good as new. */
   immutable: (url: string) => boolean;
@@ -42,17 +45,24 @@ async function copyOf(url: string, old: Files[]): Promise<Response | undefined> 
 /** Pyodide's folders are named by a hash of what is in them (scripts/pyodide.mjs). */
 export const isHashedEngine = (url: string) => /^\/pyodide\/[^/]+\//.test(url);
 
+const SKINS = new Set<string>(SKIN_CHARACTERS);
+
 /**
- * Heavy files that only what a player turns on needs: the camera's face reader (two builds of
- * 15 MB) and the voice cantos' recognizer (5.8 MB).
+ * Heavy files that not every player needs: the camera's face reader (two builds of 15 MB), the
+ * voice cantos' recognizer (5.8 MB) and the avatars' skins (9 MB), seen only when someone at the
+ * table wears one.
  */
-export const onDemand = (url: string) => /\/(vision_wasm_|vosk\.)[^/]*$/.test(url);
+export const onDemand = (url: string) =>
+  /\/(vision_wasm_|vosk\.)[^/]*$/.test(url) ||
+  SKINS.has(/^\/avatars\/([^/]+)\//.exec(url)?.[1] ?? "");
 
 /** Rejects if a file can't be fetched: the version isn't complete, so it must not take over. */
 export async function fill({ cache, old, urls, optional, immutable, fetch }: Fill) {
   for (const url of optional) {
     const kept = await copyOf(url, old);
-    if (kept) await cache.put(url, kept);
+    if (!kept) continue;
+    const fresh = immutable(url) ? undefined : await fetch(url, false).catch(() => undefined);
+    await cache.put(url, fresh?.ok ? fresh : kept);
   }
   const save = async (url: string, again: boolean) => {
     const kept = immutable(url) ? await copyOf(url, old) : undefined;

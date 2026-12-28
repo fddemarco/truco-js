@@ -46,6 +46,37 @@ class Character(StrEnum):
     CAZADORA_MUNDIAL = "cazadora_mundial"
     VOLTIO_MUNDIAL = "voltio_mundial"
     ROCA_CAMPEON = "roca_campeon"
+    # Bought in the shop, to dress an avatar (`<avatar>_<skin>`).
+    TIBURON_SMOKING = "tiburon_smoking"
+    TIBURON_VACACIONES = "tiburon_vacaciones"
+    TIBURON_BUZO = "tiburon_buzo"
+    MANIACA_PIJAMA = "maniaca_pijama"
+    MANIACA_ROCKERA = "maniaca_rockera"
+    MANIACA_HEROINA = "maniaca_heroina"
+    ROCA_PESCADOR = "roca_pescador"
+    ROCA_TANGUERO = "roca_tanguero"
+    ROCA_NOEL = "roca_noel"
+    NOVATO_KARATECA = "novato_karateca"
+    NOVATO_DINOSAURIO = "novato_dinosaurio"
+    NOVATO_COCINERO = "novato_cocinero"
+    CALCULADORA_LABORATORIO = "calculadora_laboratorio"
+    CALCULADORA_DETECTIVE = "calculadora_detective"
+    CALCULADORA_AJEDREZ = "calculadora_ajedrez"
+    FANFARRON_REY = "fanfarron_rey"
+    FANFARRON_PIRATA = "fanfarron_pirata"
+    FANFARRON_IDOLO = "fanfarron_idolo"
+    CABULERA_DUENDE = "cabulera_duende"
+    CABULERA_GATO = "cabulera_gato"
+    CABULERA_ADIVINA = "cabulera_adivina"
+    SOMBRA_NINJA = "sombra_ninja"
+    SOMBRA_VAMPIRO = "sombra_vampiro"
+    SOMBRA_MAGO = "sombra_mago"
+    CAZADORA_ASTRONAUTA = "cazadora_astronauta"
+    CAZADORA_ARQUERA = "cazadora_arquera"
+    CAZADORA_JAZZ = "cazadora_jazz"
+    VOLTIO_ELECTRICISTA = "voltio_electricista"
+    VOLTIO_PILOTO = "voltio_piloto"
+    VOLTIO_DJ = "voltio_dj"
 
     @classmethod
     def _missing_(cls, value: object) -> "Character | None":
@@ -149,6 +180,10 @@ CHARACTER_NAMES = {
     Character.CAZADORA_MUNDIAL: "Cazadora",
     Character.VOLTIO_MUNDIAL: "Voltio",
     Character.ROCA_CAMPEON: "Roca",
+}
+# Whoever wears a skin is still who they are.
+CHARACTER_NAMES |= {
+    c: CHARACTER_NAMES[Character(c.split("_")[0])] for c in Character if c not in CHARACTER_NAMES
 }
 
 TEAM_NAMES = (

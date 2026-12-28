@@ -1,6 +1,7 @@
 """Skins kept for later: finished drawings that nothing in the app or the story gives yet.
 
-They are looks that were drawn for the story and gave their place to another one. Each is a
+They are looks that were drawn for the story and gave their place to another one. The ones that the
+shop sells are in `skins_stick.py`, `skins_puffy.py` and `skins_full.py`. Each is a
 character in other clothes, with the same face and the same señas."""
 
 # ruff: noqa: E501

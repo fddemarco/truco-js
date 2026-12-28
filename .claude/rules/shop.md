@@ -42,5 +42,6 @@ Why it is like this is in the four ADRs of 2026-12-24 and the two of `/dev` publ
 - A coat is a set of colours and a hat (`lib/mascots/coats.ts`), over the pet's own drawing.
 - A new pet: its file in `lib/mascots/pets/` (`mascots.md`) and its item here, at 1000 fósforos.
   `by` is the time of day that is its own. A pet is an animal, with at most a funny hat, and nothing that a player reads says which character inspired it (`docs/ui-decisions/2026-12-28-pets-are-animals.md`).
-- A premium character is not there yet: it needs its art, and the backend's list of characters.
+- The avatars' skins are not in `items/`: they are made from `lib/avatar/skins.ts`, which has their names and price, and are sold in the profile, on no shelf (`profile.md`).
+  The one in use is `profile.character`, never a place of `purse.using`.
 - `android/`: Capacitor's project, with a plugin of ours for Google Play Games (`achievements.md`). `res/mipmap-*` are drawn by `pnpm gen-cards`. Never put a signing key in the repository.

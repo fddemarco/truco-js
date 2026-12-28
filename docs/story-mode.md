@@ -52,7 +52,7 @@ It is chosen in the profile (`/profile`), where the ones still to win say how.
 
 - The clothes of each league come for Novato and for Novata, whoever the player is.
 - Beating Roca gives him as he was. Until then the picker shows a "?", and nothing says that it is his.
-- The ten avatars of always are everybody's from the first day, and none is sold.
+- The ten avatars of always are everybody's from the first day, and none is sold. The shop sells clothes for them (`lib/avatar/skins.ts`), never the ones that are won here.
 - The seats that nobody chose for get only those ten, and never someone who is already at the table in other clothes.
 
 ## The map, the trips and the rests
