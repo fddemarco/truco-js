@@ -1,6 +1,6 @@
 /**
- * Training material: when a player beats the champion one against one (strict pica-pica,
- * without the champion's hints), the partido is sent to the server as a record for training
+ * Training material: when a player beats the champion one against one (strict
+ * pica-pica), the partido is sent to the server as a record for training
  * stronger bots. The record comes from `GET /api/games/{id}/record` (the server's game, or
  * this browser's for an offline one) and goes to `POST /api/training/wins`, which replays it
  * before keeping it.
@@ -11,7 +11,7 @@
 import { api } from "$lib/api/client";
 import { flags } from "$lib/flags";
 import { log } from "$lib/log";
-import { loadHostedBots, loadKept, loadWhispers, saveKept } from "$lib/table/storage";
+import { loadHostedBots, loadKept, saveKept } from "$lib/table/storage";
 import { seatHeader } from "$lib/table/session.svelte";
 
 /** The champion's roster key (roster.ts CHAMPION), loaded only when a game may need it: the
@@ -22,7 +22,7 @@ async function championKey(): Promise<string> {
 
 /**
  * Whether this finished game is a win to keep: this browser hosts the rival seat's bot, that
- * bot is the champion, `seat` won and no hints were on. Cheap checks first.
+ * bot is the champion and `seat` won. Cheap checks first.
  */
 export async function isChampionWin(
   gameId: string,
@@ -31,7 +31,7 @@ export async function isChampionWin(
 ): Promise<boolean> {
   if (!flags.online) return false; // nowhere to send it
   if (seat === null || winner === null || winner === undefined || winner !== seat) return false;
-  if (loadWhispers(gameId) || loadKept(gameId)) return false;
+  if (loadKept(gameId)) return false;
   const rivals = Object.entries(loadHostedBots(gameId)).filter(([s]) => Number(s) !== seat);
   if (rivals.length !== 1) return false; // one against one only
   return rivals[0][1].name === (await championKey());

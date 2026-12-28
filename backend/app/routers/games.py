@@ -242,14 +242,6 @@ def bot_state(game_id: str, token: SeatToken) -> BotState:
     return _truco(game_id, lambda game: game.bot_state(token))
 
 
-@router.get("/{game_id}/sim", summary="A seat's state in the sim's codes")
-def seat_state(game_id: str, token: SeatToken) -> BotState:
-    """What the caller's own seat knows of the mano, in the same shape and codes as
-    `GET /{game_id}/bot`, for any seat. The champion bot whispers what it
-    would play from it."""
-    return _truco(game_id, lambda game: game.seat_state(token))
-
-
 @router.get("/{game_id}/record", summary="A finished partido in the sim's codes")
 def training_record(game_id: str, token: SeatToken) -> TrainingRecord:
     """The whole partido, mano by mano (dealer, both hands, every move as [seat, code]), for a

@@ -199,7 +199,6 @@ Each seat's view has only what that seat may know: Espía's card only for the sp
 
 - **Server bots** use a power only with a rule in `backend/app/bots/party.py`: one simple heuristic each. They see what a person in their seat sees, fake faces included.
 - **Browser bots** play too, with the server's bot behind them (ADR 0010): it answers reactions, decides on powers and plays the manos that the strict sim would misjudge (`ManoParty.by_the_book`).
-- The champion's hints and whispers are off.
 
 ## 6. Not measured yet
 

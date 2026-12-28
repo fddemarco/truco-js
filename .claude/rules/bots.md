@@ -32,8 +32,7 @@ The loop for improving them is the `bot-lab` skill, and what was learned is in `
 - `roster.ts` has the bots on offer: `PICKS`, with their Elo and tier in `roster.json`. The champion is there at several noise levels, each with its title (`titles.ts`).
 - `teams.ts` offers team bots, the fair ones only: never the oracle, the planner, codes or cliques. A combination the player builds is kept in the browser for 30 days after its last save.
 - Any of them plays in any format and mode; the champion on offer is each mode's own.
-- `advisor.ts` is what the champion would do from any seat: its whispers.
-- A 1 v 1 win over the champion, without hints, is sent as training material (`lib/training.ts`). Any failure there is dropped in silence.
+- A 1 v 1 win over the champion is sent as training material (`lib/training.ts`). Any failure there is dropped in silence.
 
 ## The lab
 

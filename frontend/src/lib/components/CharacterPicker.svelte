@@ -16,15 +16,19 @@
     allowAny?: boolean;
     /** Characters already taken by other seats: shown, but not selectable. */
     taken?: Character[];
+    /** Leave out what is still to be won: on the first visit nobody knows of the story yet. */
+    openOnly?: boolean;
   }
 
-  let { value, onChange, allowAny = false, taken = [] }: Props = $props();
+  let { value, onChange, allowAny = false, taken = [], openOnly = false }: Props = $props();
 
   const wearer = $derived(value && wearerOf(value));
   const mine = $derived(mineWith(value));
-  const toWin = $derived(toWinWith(value));
+  const toWin = $derived(openOnly ? [] : toWinWith(value));
   const looks = $derived(
-    wearer ? looksWith(wearer, value).filter((c) => !isSkin(c) || isMine(c) || c === value) : [],
+    wearer
+      ? looksWith(wearer, value).filter((c) => isMine(c) || c === value || !(openOnly || isSkin(c)))
+      : [],
   );
   const isTaken = (c: Character) => taken.includes(c) && value !== c;
 

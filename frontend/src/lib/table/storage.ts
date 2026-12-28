@@ -14,8 +14,6 @@ interface StoredGame {
   bots?: Record<number, { token: string; name: string }>;
   // The seats one person plays at once, seeing the cards of all of them (a whole team).
   team?: number[];
-  // The champion whispers what it would play on this browser's turns. Older games stored how.
-  assisted?: true | string;
   // The partido was kept on the server as training material ($lib/training): sent once.
   kept?: boolean;
   // This browser's person in the game's room (ADR 0011): the same token as their seat's.
@@ -75,7 +73,6 @@ export function takeSeat(gameId: string, seat: number | null, token: string): vo
     delete g.host;
     delete g.bots;
     delete g.team;
-    delete g.assisted;
     delete g.kept;
   });
 }
@@ -107,15 +104,6 @@ export function loadTeam(gameId: string): number[] {
 
 export function saveTeam(gameId: string, seats: number[]): void {
   writeGame(gameId, (g) => (g.team = seats));
-}
-
-/** Whether the champion whispers its moves to this player in a game. */
-export function loadWhispers(gameId: string): boolean {
-  return !!readGame(GAME_PREFIX + gameId)?.assisted;
-}
-
-export function saveWhispers(gameId: string): void {
-  writeGame(gameId, (g) => (g.assisted = true));
 }
 
 /** Whether this game was already kept as training material ($lib/training). */

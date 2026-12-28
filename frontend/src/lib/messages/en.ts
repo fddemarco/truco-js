@@ -475,7 +475,6 @@ export const en: Record<SharedKey, string> = {
   "learn.nextLevel": "Next level",
   "learn.backToPath": "Back to the path",
   "learn.notFound": "Level not found.",
-  "play.whispers": "Champion's whispers",
   "learn.cheats.title": "Cheatsheet",
   "learn.stat.tanto": "Tanto",
   "learn.stat.share": "Chance of at least each tanto",
@@ -859,7 +858,6 @@ export const en: Record<SharedKey, string> = {
   "variant.diferencia.name": "Pica-pica by difference",
   "variant.diferencia":
     "In a pica-pica mano each team's duelos are added up, and the team with more scores only the difference: 7 to 4 is 3 points. A tie scores nothing.",
-  "setup.whispersHint": "On your turn, it says what it would play.",
   "setup.points": "Points of each canto",
   "setup.pointsOwn": "Changed by you",
   "setup.champion": "Champion",
@@ -868,6 +866,7 @@ export const en: Record<SharedKey, string> = {
   "setup.bots": "Bots",
   "setup.random": "Random",
   "setup.randomBots": "Random bots",
+  "setup.lockedBot": "Beat {name}",
   "setup.sameBot": "The same for every bot",
   "setup.allBots": "All bots",
   "setup.allBotsBuild": "All bots, and build one",

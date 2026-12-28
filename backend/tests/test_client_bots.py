@@ -18,7 +18,7 @@ from app.truco.party import run
 from app.truco.party.base import REGISTRY
 from app.truco.party.setup import PartySetup
 from app.truco.scoring import REGLAMENTO, FaltaRule, PicaPicaRule, Scoring
-from tests.test_games_api import BOT, HUMAN, create_format, h, join, next_mano, pick, view
+from tests.test_games_api import HUMAN, create_format, h, join, next_mano, pick, view
 from tests.test_registry import load
 
 PLAYERS = {str(f): SEATS.get(f, 6) for f in Format}
@@ -486,47 +486,3 @@ def test_a_move_never_brings_a_state_its_tokens_dont_open(client):
         assert state["next"] is None
         passed += state["to_act"] not in (None, seat)
     assert passed >= 5
-
-
-def test_a_player_reads_their_own_seat_in_sim_codes_for_assisted_hints(client):
-    game, token, bot = new_game(client)
-    url = f"/api/games/{game}/sim"
-    v = view(client, game, token)
-    for _ in range(200):
-        if v["can_deal"]:
-            v = next_mano(client, game, token)
-        if v["to_act"] == 0:
-            break
-        state = client.get(f"/api/games/{game}/bot", headers=h(bot)).json()
-        v = client.post(
-            f"/api/games/{game}/bot", headers=h(bot), json={"action": state["legal"][0]}
-        ).json()
-        v = view(client, game, token)
-    assert v["to_act"] == 0
-    state = client.get(url, headers=h(token)).json()
-    contest = load(game).match.hand
-    # The same state a bot's seat gets, for the player's own seat: their cards, their moves.
-    assert state["seat"] == 0 and state["to_act"] == 0
-    assert state["hand"] == [code_of(c) for c in contest.dealt[0]]
-    assert state["legal"] == sorted(code(a) for a in contest.legal_actions(0))
-    # The bot's seat reads its own too; nobody reads another seat.
-    assert client.get(url, headers=h(bot)).json()["seat"] == 1
-    assert client.get(url, headers={"X-Seat-Token": "nope"}).status_code in (401, 403, 404)
-
-
-def test_every_table_has_a_sim_state_for_hints(client):
-    for fmt, seats, mode in (
-        ("pica_pica", [HUMAN, BOT], "interactive"),
-        ("reglamento", [HUMAN, BOT, BOT, BOT, BOT, BOT], "strict"),
-    ):
-        res = create_format(client, fmt, seats, mode)
-        assert res.status_code == 201, res.text
-        game = res.json()["id"]
-        token = join(client, game, 0)
-        # The server's bots may end a mano before the player's turn (a truco nobody wants), and
-        # between manos there is no hand to read: deal until one waits for the player.
-        for _ in range(50):
-            if not next_mano(client, game, token)["can_deal"]:
-                break
-        res = client.get(f"/api/games/{game}/sim", headers=h(token))
-        assert res.status_code == 200 and len(res.json()["hand"]) == 3

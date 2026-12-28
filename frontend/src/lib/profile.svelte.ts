@@ -59,11 +59,6 @@ export interface Profile {
   camera: boolean;
   /** An easier face for a seña the camera reads badly (input only; the table shows the official one). */
   cameraGestures: CameraGestures;
-  /**
-   * Opt-in: in strict pica-pica the champion bot whispers, as an aside, what it would play on
-   * the player's turn. Off by default; new games take it.
-   */
-  whispers: boolean;
   /** Opt-in: at a truco table on this device, playing for every partner too. */
   wholeTeam: boolean;
   /**
@@ -113,7 +108,6 @@ export const DEFAULT_PROFILE: Profile = {
   voice: false,
   camera: false,
   cameraGestures: {},
-  whispers: false,
   wholeTeam: false,
   cardScale: CARD_SIZES.big,
   look: "classic",
@@ -153,7 +147,6 @@ export function parseProfile(raw: string | null): Profile {
     voice: data.voice === true,
     camera: data.camera === true,
     cameraGestures: parseGestures(data.cameraGestures),
-    whispers: data.whispers === true,
     wholeTeam: data.wholeTeam === true,
     cardScale: parseCardScale(data.cardScale),
     look: (LOOKS as readonly unknown[]).includes(data.look)

@@ -21,6 +21,8 @@ import {
 import type { BotCard, BotGroup } from "$lib/components/BotGrid.svelte";
 import { TITLES } from "$lib/bots/titles";
 import { t, type Locale } from "$lib/i18n.svelte";
+import { everyStyleOpen, keeperOf, turnOf, withLocks } from "$lib/story/opens";
+import type { BotMenu } from "./game";
 import type { Size } from "./setup";
 
 /** What the choices are read against: the bots built in this browser and the server's presets. */
@@ -31,7 +33,7 @@ export interface BotSources {
   presets: readonly BotPreset[];
 }
 
-/** The strongest bot of a table size: what every bot seat starts with. */
+/** The strongest bot of a table size: what every bot seat starts with, if it is open. */
 export function championOf(size: Size): string {
   return size === 2 ? `rated:${CHAMPION.key}` : teamChampion();
 }
@@ -104,6 +106,34 @@ export function shortlist(src: BotSources, count = 6): BotCard[] {
   const levels = TEAM_CHAMPION.levels.map((l) => l.key);
   const others = [...styles.values()].slice(0, count - levels.length);
   return cards([...levels, ...others], src).sort(byElo);
+}
+
+/** What the menu offers in Partida local while the story still has bots shut: the strongest open
+ * ones, and the next to open. */
+function storyMenu(src: BotSources, all: BotCard[]): { champion: string; short: BotCard[] } {
+  const bots = withLocks(all).sort(byElo);
+  const open = bots.filter((b) => !b.locked);
+  const next = bots.filter((b) => b.locked).sort((a, b) => turnOf(a.value) - turnOf(b.value));
+  return {
+    champion: open[0]?.value ?? championOf(src.size),
+    short: [...open.slice(0, 5), ...next.slice(0, 1)],
+  };
+}
+
+/** The bots' menu as the story has it so far: `menu` itself once every bot is open. */
+export function withStory(menu: BotMenu, src: BotSources): BotMenu {
+  const groups = (chosen: string) =>
+    menu.groups(chosen).map((g) => ({ ...g, bots: withLocks(g.bots) }));
+  const rated = menu.groups("").flatMap((g) => (g.tone === "plain" ? [] : g.bots));
+  if (!rated.some((b) => keeperOf(b.value))) return menu;
+  return {
+    ...menu,
+    ...storyMenu(src, rated),
+    groups,
+    card: (choice) => (keeperOf(choice) ? null : menu.card(choice)),
+    builds: menu.builds && everyStyleOpen(),
+    dice: menu.dice.filter((choice) => !keeperOf(choice)),
+  };
 }
 
 const TIERS = ["high", "medium", "low"] as const;

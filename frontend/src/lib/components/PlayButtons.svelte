@@ -15,7 +15,16 @@
   let {
     game,
     choice: Choice = BigChoice,
-  }: { game: Pick<SetupGame, "id" | "load">; choice?: typeof BigChoice } = $props();
+    first,
+    shut,
+  }: {
+    game: Pick<SetupGame, "id" | "load">;
+    choice?: typeof BigChoice;
+    /** What the game has to play before these, in their place as the main one. */
+    first?: { title: string; hint: string; href: string };
+    /** What opens Partida local, while it can't be played yet. */
+    shut?: string | null;
+  } = $props();
 
   // The offline table's engine takes seconds to start: by the time a table is set up, it is on.
   onMount(warmLocalTable);
@@ -34,9 +43,10 @@
 </script>
 
 <div class="space-y-3">
+  {#if first}<Choice main icon="flag" {...first} />{/if}
   {#if flags.online}
     <Choice
-      main
+      main={!first}
       icon="users"
       title={t("home.create")}
       hint={t("home.onlineHint")}
@@ -48,10 +58,11 @@
       </p>{/if}
   {/if}
   <Choice
-    main={!flags.online}
+    main={!flags.online && !first}
     icon="bot"
     title={t("setup.local")}
-    hint={t("home.localHint")}
-    href="/{game.id}/local"
+    hint={shut ?? t("home.localHint")}
+    disabled={!!shut}
+    href={shut ? undefined : `/${game.id}/local`}
   />
 </div>

@@ -284,18 +284,6 @@ describe("tableColumns", () => {
   });
 });
 
-describe("the champion's whispers", () => {
-  it("are remembered by game, and an older game with its help still has it", async () => {
-    const { loadWhispers, saveWhispers } = await import("./table/storage");
-    localStorage.clear();
-    expect(loadWhispers("g1")).toBe(false);
-    saveWhispers("g1");
-    expect(loadWhispers("g1")).toBe(true);
-    localStorage.setItem("game:g2", JSON.stringify({ seats: {}, at: 1, assisted: "coach" }));
-    expect(loadWhispers("g2")).toBe(true);
-  });
-});
-
 describe("cardKeys", () => {
   it("keys cards by face, numbering the repeats so no two keys match", () => {
     const down = { number: 0, suit: "" };

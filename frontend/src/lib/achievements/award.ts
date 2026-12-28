@@ -2,7 +2,7 @@
  * game towards them. */
 import { byGame } from "$lib/byGame";
 import { log } from "$lib/log";
-import { loadHostedBots, loadWhispers } from "$lib/table/storage";
+import { loadHostedBots } from "$lib/table/storage";
 import type { TableView } from "$lib/table/types";
 import { book, reachedIn, write, type Book } from "./book.svelte";
 import { levelKey, reached, type Achievement, type GameAchievements } from "./levels";
@@ -36,7 +36,7 @@ const counting = new Set<string>();
 
 /**
  * Count the game on the table if it has just finished, once. It has to be one person's own: a
- * device shared by several people always wins, and with the champion's help the merit is its.
+ * device shared by several people always wins.
  * `mySeats` and `mates` are as in `payFor` ($lib/shop/payout).
  */
 export async function awardFor(
@@ -48,7 +48,7 @@ export async function awardFor(
   const its = ACHIEVEMENTS[game];
   if (!its || !mySeats.length || view.ended || !(view.result || view.finished)) return;
   if (mySeats.length > 1 && mates.length < mySeats.length) return;
-  if (counting.has(id) || reachedIn(id) || loadWhispers(id)) return;
+  if (counting.has(id) || reachedIn(id)) return;
   counting.add(id);
   try {
     const bots = Object.fromEntries(

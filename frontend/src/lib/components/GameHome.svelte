@@ -5,6 +5,7 @@
   import { GAMES, tileCards } from "$lib/games";
   import { playersText, t } from "$lib/i18n.svelte";
   import { setupOf } from "$lib/setup/games";
+  import { storyFirst } from "$lib/story/first";
   import HomeCorner from "./HomeCorner.svelte";
   import Icon from "./Icon.svelte";
   import MenuList from "./MenuList.svelte";
@@ -48,17 +49,12 @@
         {playersText(entry.players)}
       </p>
     </div>
-    {#if play}{@render play()}{:else}<PlayButtons game={setupOf(game)} />{/if}
+    {#if play}{@render play()}{:else}<PlayButtons
+        game={setupOf(game)}
+        {...game === "truco" ? storyFirst() : {}}
+      />{/if}
     <nav aria-label={t("nav.menu")}>
       <MenuList>
-        {#if game === "truco" && flags.story}
-          <MenuRow
-            title={t("truco.story.title")}
-            hint={t("truco.story.hint")}
-            icon="flag"
-            href="{base}/story"
-          />
-        {/if}
         {#if entry.lessons !== false}
           <MenuRow
             title={t("home.learn")}

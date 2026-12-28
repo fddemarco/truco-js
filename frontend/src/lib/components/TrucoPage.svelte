@@ -6,8 +6,6 @@
   import { play } from "$lib/audio.svelte";
   import { preloadAvatars } from "$lib/avatar/preload";
   import { preloadDeck } from "$lib/cardPreload";
-  import ChampionWhisper from "$lib/components/tutorial/ChampionWhisper.svelte";
-  import { CHAMPION } from "$lib/bots/roster";
   import cheers from "$lib/truco/cheers";
   import { t } from "$lib/i18n.svelte";
   import { Lesson } from "$lib/story/lesson/lesson.svelte";
@@ -15,9 +13,7 @@
   import { leagueOf, tell } from "$lib/story/partido";
   import { leaveRoca, story, taught } from "$lib/story/story.svelte";
   import TableShell from "$lib/table/TableShell.svelte";
-  import { loadWhispers } from "$lib/table/storage";
   import type { TableView } from "$lib/table/types";
-  import { Companion, httpSeatState } from "$lib/tutorial/companion.svelte";
 
   // The table: networking, beats and the deal live in the session; TableShell lays out what
   // every table game shares (the lobby, giving up, who is away) and this page draws
@@ -30,14 +26,6 @@
   game.onTurned = onRoom ?? null;
   onMount(() => preloadDeck("spanish"));
   onMount(() => game.start());
-
-  // The champion whispers what it would play on this seat's turn, where the player asked for it.
-  const companion = loadWhispers(game.gameId)
-    ? new Companion(httpSeatState(game.gameId, () => game.token))
-    : null;
-  $effect(() => {
-    void companion?.update(game.view, game.busy);
-  });
 
   // A partido of the story mode goes back to it, and tells it how it ended.
   const league = leagueOf(game.gameId);
@@ -120,8 +108,5 @@
       onLook={(s) => game.setLook(s)}
     />
     {#if lesson}<RocaTalk {lesson} onSkip={endLesson} />{/if}
-    {#if companion}
-      <ChampionWhisper line={companion.line} name={CHAMPION.label} marker={CHAMPION.marker} />
-    {/if}
   {/snippet}
 </TableShell>

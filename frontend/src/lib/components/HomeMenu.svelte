@@ -7,6 +7,7 @@
   import PlaySign from "$lib/hub/PlaySign.svelte";
   import { playersText, t } from "$lib/i18n.svelte";
   import { TRUCO } from "$lib/setup/truco.svelte";
+  import { storyFirst } from "$lib/story/first";
   import HomeHeader from "./HomeHeader.svelte";
   import PlayButtons from "./PlayButtons.svelte";
 
@@ -14,16 +15,10 @@
   // and says the game's name. Beside it, the two ways to play
   // (PlayButtons), and two cards for what is one level down: the four, the worst of the deck,
   // to start learning, and the ancho de espadas, which ends any argument, for the reglamento.
-  // The achievements' is a king, and the story's the siete bravo.
+  // The achievements' is a king. The story, where there is one, is the first of the signs.
 
   const game = GAMES.find((g) => g.id === "truco")!;
   const CARDS = [
-    {
-      href: "/truco/story",
-      src: cardSrc(7, "espada"),
-      title: "truco.story.title",
-      hint: "truco.story.hint",
-    },
     {
       href: "/truco/learn",
       src: cardSrc(4, "copa"),
@@ -43,11 +38,7 @@
       hint: "achievements.homeHint",
     },
   ] as const;
-  const cards = CARDS.filter(
-    (c) =>
-      (flags.achievements || c.title !== "achievements.title") &&
-      (flags.story || c.title !== "truco.story.title"),
-  );
+  const cards = CARDS.filter((c) => flags.achievements || c.title !== "achievements.title");
 </script>
 
 <div class="home relative mx-auto max-w-5xl">
@@ -60,7 +51,7 @@
       <p>{t("home.tagline")}</p>
       <p class="mt-1 font-bold">{playersText(game.players)}</p>
     </div>
-    <div class="play"><PlayButtons game={TRUCO} choice={PlaySign} /></div>
+    <div class="play"><PlayButtons game={TRUCO} choice={PlaySign} {...storyFirst()} /></div>
     <nav class="more" style:--cards={cards.length} aria-label={t("nav.menu")}>
       {#each cards as card (card.href)}
         <a href={card.href} class="card-link">

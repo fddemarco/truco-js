@@ -478,7 +478,6 @@ export const es = {
   "learn.nextLevel": "Siguiente nivel",
   "learn.backToPath": "Volver al camino",
   "learn.notFound": "Nivel no encontrado.",
-  "play.whispers": "Susurros del campeón",
   "learn.cheats.title": "Machete",
   "learn.stat.tanto": "Tanto",
   "learn.stat.share": "Chance de tener al menos cada tanto",
@@ -860,7 +859,6 @@ export const es = {
   "variant.diferencia.name": "Pica-pica por diferencia",
   "variant.diferencia":
     "En la mano de pica-pica se suman los duelos de cada equipo y el que hizo más se anota solo la diferencia: 7 a 4 son 3 puntos. Si empatan, nadie suma.",
-  "setup.whispersHint": "En tu turno, comenta lo que jugaría.",
   "setup.points": "Puntos de cada canto",
   "setup.pointsOwn": "Cambiados por vos",
   "setup.champion": "Campeón",
@@ -869,6 +867,7 @@ export const es = {
   "setup.bots": "Bots",
   "setup.random": "Al azar",
   "setup.randomBots": "Bots al azar",
+  "setup.lockedBot": "Ganale a {name}",
   "setup.sameBot": "El mismo para todos los bots",
   "setup.allBots": "Todos los bots",
   "setup.allBotsBuild": "Todos los bots y armar uno",

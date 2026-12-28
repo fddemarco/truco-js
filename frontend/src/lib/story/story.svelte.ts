@@ -50,6 +50,8 @@ export interface Story {
   table: StoryTable | null;
   /** What each league waits for before its next partido: a trip, or its start. */
   waits: Partial<Record<TierId, Wait>>;
+  /** The rivals, by id, who lost a partido to the player: each opens its bot (`opens.ts`). */
+  bested: string[];
   /** Whether Roca was beaten. */
   final: boolean;
   /** The comics already seen, or skipped. */
@@ -75,11 +77,14 @@ const fresh = (): Story => ({
   series: {},
   table: null,
   waits: {},
+  bested: [],
   final: false,
   read: [],
   lesson: null,
   taught: false,
 });
+
+const RIVAL_IDS = TIER_IDS.flatMap((tier) => TIERS[tier].rivals.map(({ id }) => id));
 
 const isTier = (value: unknown): value is TierId => TIER_IDS.some((id) => id === value);
 const isCount = (value: unknown, most: number) =>
@@ -111,6 +116,7 @@ export function parseStory(raw: string | null): Story {
     won: tiers(data.won),
     beaten: tiers(data.beaten),
     table: parseTable(data.table),
+    bested: RIVAL_IDS.filter((id) => Array.isArray(data.bested) && data.bested.includes(id)),
     final: data.final === true,
     read: COMIC_IDS.filter((id) => Array.isArray(data.read) && data.read.includes(id)),
     lesson: typeof data.lesson === "string" ? data.lesson : null,
@@ -220,6 +226,9 @@ function unread(tier: TierId): ComicId | null {
   return comicsOf(tier).find((comic) => !kept.read.includes(comic)) ?? null;
 }
 
+/** Whether a league still has a comic, or the lesson between them, before it starts. */
+export const comicsLeft = (tier: TierId): boolean => unread(tier) !== null;
+
 /** Whether what comes now in a league is Roca's lesson. */
 export const lessonDue = (tier: TierId): boolean => !kept.taught && unread(tier) === AFTER_LESSON;
 
@@ -325,7 +334,14 @@ export function startSeries(tier: TierId): void {
 }
 
 /** A partido of the story was dealt: until it ends, it is the only one. */
-export const sit = (table: StoryTable): void => change({ table });
+export function sit(table: StoryTable): void {
+  justBested = null;
+  change({ table });
+}
+
+let justBested = $state<string | null>(null);
+/** The rival beaten for the first time in the last partido, until the next one is dealt. */
+export const newlyBested = (): string | null => justBested;
 
 /** The partido on the table ended, with the player's points and the rival's: whoever has more won.
  * Any other game, or this one told again, changes nothing. */
@@ -343,6 +359,11 @@ export async function finish(id: string, points: readonly [number, number]): Pro
   if (kind === "final") {
     change({ table: null, final: kept.final || won });
     return;
+  }
+  const { id: who } = TIERS[tier].rivals[rival - 1];
+  if (won && !kept.bested.includes(who)) {
+    justBested = who;
+    change({ bested: RIVAL_IDS.filter((id) => id === who || kept.bested.includes(id)) });
   }
   if (kind === "series") {
     const [mine, theirs] = kept.series[tier] ?? [0, 0];

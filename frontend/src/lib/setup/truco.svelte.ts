@@ -1,5 +1,5 @@
-/** How a truco table is set up: its formats, the points of each canto, the champion's
- * whispers, and the rated and team bots that play from this browser. */
+/** How a truco table is set up: its formats, the points of each canto, and the rated and
+ * team bots that play from this browser. */
 import { api, type BotPreset, type GameOptions } from "$lib/api/client";
 import { speedOf } from "$lib/animation";
 import { dicePool } from "$lib/bots/dice";
@@ -8,9 +8,16 @@ import { flags } from "$lib/flags";
 import { drawTeamNames } from "$lib/game";
 import { i18n, t } from "$lib/i18n.svelte";
 import { profile, updateProfile } from "$lib/profile.svelte";
-import { saveWhispers } from "$lib/table/storage";
-import { botCard, botGroups, botSeat, championOf, shortlist, type BotSources } from "./bots";
-import { partyOf, type BotMenu, type BotSeat, type Field, type SetupGame } from "./game";
+import {
+  botCard,
+  botGroups,
+  botSeat,
+  championOf,
+  shortlist,
+  withStory,
+  type BotSources,
+} from "./bots";
+import type { BotMenu, BotSeat, Field, SetupGame } from "./game";
 import { change, read, scoringInPlay, toOptions, withScoring } from "./options";
 import PointsPage from "./PointsPage.svelte";
 import {
@@ -28,21 +35,15 @@ import { loadSetup, saveSetup, SIZES, versus, type Size, type TableSetup } from 
 let saved = $state(loadTeamBots());
 let presets = $state<BotPreset[]>([]);
 
-/** The champion whispers at a strict table, one against one. */
-const canWhisper = (options: GameOptions) => {
-  const { size, mode } = read(options).setup;
-  return size === 2 && mode === "strict" && partyOf(options) === "off";
-};
-
 /** With partners, on this device, this player can play for them too. */
 const playsTeam = (options: GameOptions) => read(options).setup.size > 2 && profile.wholeTeam;
 
-function bots(options: GameOptions): BotMenu {
+function bots(options: GameOptions, local = false): BotMenu {
   const { size } = read(options).setup;
   const src: BotSources = { size, locale: i18n.locale, saved, presets };
   const champion = championOf(size);
   const card = (choice: string) => botCard(choice, src);
-  return {
+  const menu: BotMenu = {
     key: String(size),
     champion,
     card,
@@ -62,6 +63,7 @@ function bots(options: GameOptions): BotMenu {
     seat: (choice) => botSeat(choice, src) as BotSeat,
     choiceOf: (bot) => (size === 2 && !bot.startsWith("preset:") ? `rated:${bot}` : bot),
   };
+  return local ? withStory(menu, src) : menu;
 }
 
 export const TRUCO: SetupGame<GameOptions> = {
@@ -150,18 +152,6 @@ export const TRUCO: SetupGame<GameOptions> = {
           return options;
         },
       });
-    if (local && canWhisper(options))
-      fields.push({
-        id: "whispers",
-        kind: "toggle",
-        label: t("play.whispers"),
-        hint: t("setup.whispersHint"),
-        on: profile.whispers,
-        set(whispers) {
-          updateProfile({ whispers }); // this player's, not the table's
-          return options;
-        },
-      });
     const played = scoringInPlay(options);
     const version = versionOf(played);
     fields.unshift({
@@ -214,8 +204,5 @@ export const TRUCO: SetupGame<GameOptions> = {
         (r) => (presets = r.data ?? []),
         () => {},
       );
-  },
-  created(id, options) {
-    if (canWhisper(options) && profile.whispers) saveWhispers(id);
   },
 };

@@ -159,6 +159,21 @@ describe("a league's page", () => {
     expect(profile.character).toBe("chispita");
   });
 
+  it("says which bot the last rival beaten opens in Partida local", async () => {
+    startLeague("barrial", 1);
+    sit({ id: "a", tier: "barrial", kind: "match", rival: 2 });
+    await finish("a", [15, 9]);
+    const { unmount } = render(StoryPage, { id: "barrial" });
+    const news = screen.getByRole("link", { name: /Maníaco/ });
+    expect(news.getAttribute("href")).toBe("/truco/local");
+    unmount();
+    // Said once: the next partido has its own news, or none.
+    sit({ id: "b", tier: "barrial", kind: "match", rival: 2 });
+    await finish("b", [15, 9]);
+    render(StoryPage, { id: "barrial" });
+    expect(screen.queryByRole("link", { name: /Maníaco/ })).toBeNull();
+  });
+
   it("sends the player to the partido left in another league first", () => {
     setStory({ hero: "novato", won: ["barrial"] });
     startLeague("barrial", 1);

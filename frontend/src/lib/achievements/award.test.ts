@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { TableView } from "$lib/table/types";
-import { saveWhispers } from "$lib/table/storage";
 import { ACHIEVEMENTS, awardFor, countOf } from "./award";
 import { book, parseBook, reachedIn, setCounts } from "./book.svelte";
 import { reached } from "./levels";
@@ -43,13 +42,11 @@ describe("counting a finished game", () => {
     expect(book.counts["truco.ganador"]).toBe(1);
   });
 
-  it("leaves out unfinished, ended, watched, shared and helped games", async () => {
-    saveWhispers("helped");
+  it("leaves out unfinished, ended, watched and shared games", async () => {
     await awardFor(over("playing", { result: null }), [0], []);
     await awardFor(over("ended", { ended: { reason: "forfeit" } }), [0], []);
     await awardFor(over("watched"), [], []);
     await awardFor(over("shared"), [0, 1], []);
-    await awardFor(over("helped"), [0], []);
     expect(book.counts).toEqual({});
   });
 

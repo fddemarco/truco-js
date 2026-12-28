@@ -13,7 +13,6 @@ Four tiers (basic, intermediate, advanced, champion) of levels, each level a car
 - **The numbers are worked out, never typed.** `truco.ts` has the rules and the odds as pure functions, and `lesson.ts` gets each step's answer from them.
 - **The champion's tier follows the champion.** `champion.test.ts` plays it in the position of every question, so a promotion that changes a move fails there: run `pnpm lab habits` (it writes `habits.json`, which the lessons and their charts read), then rewrite the lesson.
 - A level ends in a practice game (`practice.ts`) on this device: against the bots, or the level's own `rival`.
-- **The champion's whispers** (`companion.svelte.ts`, `whispers.ts`, `ChampionWhisper`) are an option of a table one against one, off by default: on each of your turns the champion is asked for its move, from `GET /api/games/{id}/sim`, and says something about it.
 - The machete (`/truco/learn/machete`) is the quick counts (`thumbs.ts`) and each formula over its chart.
 
 ## Charts (`components/tutorial/charts/`)

@@ -41,8 +41,9 @@ export type BotSeat = Pick<RoomBot, "kind" | "bot_preset" | "client_bot" | "leve
 export interface BotMenu {
   /** What a remembered choice is remembered for: truco's differ by how many play. */
   key: string;
-  /** The strongest: what every bot seat starts with. */
+  /** The strongest that can be played: what every bot seat starts with. */
   champion: string;
+  /** None for a bot that can't sit here, or not yet. */
   card(choice: string): BotCard | null;
   /** What a choice for every bot is called, and a line under it. */
   describe(choice: string): { title: string; sub: string };
@@ -101,7 +102,8 @@ export interface SetupGame<O extends RoomOptions = RoomOptions> {
   /** Modo Fiesta, in the games that have it. */
   readonly party: { intro(options: O): string; note?(): string } | null;
 
-  bots(options: O): BotMenu;
+  /** `local`: a game on this device, where some may still be shut. */
+  bots(options: O, local?: boolean): BotMenu;
   /** Several people can play on one device, passing it between turns. */
   sharesDevice: boolean;
   /** On this device: this player plays for their partners too. */
@@ -110,8 +112,6 @@ export interface SetupGame<O extends RoomOptions = RoomOptions> {
   table(options: O, seats: NewSeat[]): { path: string; body: { seats: BotOrPerson[] } };
   /** Bring what the bot menu lists that isn't in the app; also after building a bot. */
   prepare?(): void;
-  /** The table on this device was created. */
-  created?(id: string, options: O): void;
 }
 
 type BotOrPerson = { kind: string; client_bot?: string | null };

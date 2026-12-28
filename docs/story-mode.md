@@ -1,7 +1,8 @@
 # Truco's story mode
 
 One against one, from the neighbourhood league to the World Cup, with Roca as the player's teacher.
-It is behind the `story` flag: switch it on at `/dev`, where a section also starts it at any league.
+It is behind the `story` flag: on in the Android app and off on the site. Switch it on at `/dev`, where a section also starts it at any league.
+It is the first thing a new player plays, and what opens the bots of Partida local ([the UI decision](ui-decisions/2026-12-28-the-story-comes-first.md)).
 
 ## The rules
 
@@ -14,7 +15,6 @@ It is behind the `story` flag: switch it on at `/dev`, where a section also star
 - A partido given up keeps the player's points and gives the rival all of theirs.
 - Winning a league opens a series against its champion. A series lost can be asked for again.
 - Winning the world champion's series opens the last partido, against Roca: one to 30, as many times as the player wants.
-- The champion's whispers are never on.
 
 | League | Rivals | A match is | Against the champion |
 |---|---|---|---|
@@ -54,6 +54,13 @@ It is chosen in the profile (`/profile`), where the ones still to win say how.
 - Beating Roca gives him as he was. Until then the picker shows a "?", and nothing says that it is his.
 - The ten avatars of always are everybody's from the first day, and none is sold. The shop sells clothes for them (`lib/avatar/skins.ts`), never the ones that are won here.
 - The seats that nobody chose for get only those ten, and never someone who is already at the table in other clothes.
+
+## What it opens in Partida local
+
+- Partida local opens after chapter 1, seen and played or skipped. For Novata, who has no comics yet, at once.
+- Two bots are open from the first day, and each of the others when the player beats a rival who plays like it, or wins their league. The league's page says so.
+- The champion's levels open with the champion of each league, and Roca's strength, the whole champion, with Tiburón.
+- Which rival opens which bot is in `frontend/src/lib/story/opens.ts`, worked out from the rivals.
 
 ## The map, the trips and the rests
 
