@@ -7,6 +7,8 @@
     sub?: string;
     elo?: number;
     marker?: Marker | null;
+    /** What opens it, while it can't be played yet. */
+    locked?: string;
   };
   export type BotGroup = {
     title: string;
@@ -17,6 +19,7 @@
 
 <script lang="ts">
   import { t } from "$lib/i18n.svelte";
+  import Icon from "./Icon.svelte";
   import MarkerBadge from "./MarkerBadge.svelte";
 
   // Bots to pick from, as a grid of cards ordered by Elo, in groups by title (strongest group
@@ -46,11 +49,12 @@
           <li>
             <button
               type="button"
-              class="flex h-full w-full flex-col items-center gap-1 rounded-xl border-2 p-3 text-center transition hover:border-amber-300/60 {chosen
+              class="flex h-full w-full flex-col items-center gap-1 rounded-xl border-2 p-3 text-center transition enabled:hover:border-amber-300/60 disabled:opacity-60 {chosen
                 ? 'border-amber-400 bg-amber-400/15'
                 : 'border-amber-100/15 bg-black/20'}"
               aria-pressed={chosen}
-              aria-label={b.elo ? `${b.name} · ${b.elo}` : b.name}
+              aria-label={[b.name, b.locked ?? b.elo].filter(Boolean).join(" · ")}
+              disabled={!!b.locked}
               data-value={b.value}
               onclick={() => onPick(b.value)}
             >
@@ -66,7 +70,11 @@
               </span>
               <span class="leading-tight font-bold text-amber-50">{b.name}</span>
               {#if b.sub}<span class="text-xs leading-tight text-amber-100/60">{b.sub}</span>{/if}
-              {#if b.elo}
+              {#if b.locked}
+                <span class="mt-auto flex items-center gap-1 text-xs leading-tight text-amber-200"
+                  ><Icon name="lock" class="h-3.5 w-3.5 shrink-0" />{b.locked}</span
+                >
+              {:else if b.elo}
                 <span
                   class="mt-auto rounded-full bg-black/30 px-2 py-0.5 text-xs font-semibold text-amber-200 tabular-nums"
                   >{t("play.elo", { elo: b.elo })}</span

@@ -206,13 +206,6 @@ class GameSession(TableGame[GameView]):
             seat = self._seen(token)
             return self._bot_state(seat)
 
-    def seat_state(self, token: str) -> BotState:
-        """What any seat knows of the mano, in the sim's codes: the same state a client-side
-        bot gets, for a player's own seat (assisted mode's hints)."""
-        with self.lock:
-            seat = self._seen(token)
-            return self._bot_state(seat, any_seat=True)
-
     def bot_act(self, token: str, wanted: int | None, then: Sequence[str] = ()) -> BotState:
         """A client-side bot moves (a sim code); the host's browser sends it. None: its sim
         can't replay the mano, so the server's bot makes this move for it. If the turn
@@ -262,15 +255,15 @@ class GameSession(TableGame[GameView]):
         self.stats_log.move(seat, "sena")
         log.info("game.bot_sena", game_id=self.id, seat=seat)
 
-    def _bot_state(self, seat: int, any_seat: bool = False) -> BotState:
-        if not any_seat and self.seats[seat].client_bot is None:
+    def _bot_state(self, seat: int) -> BotState:
+        if self.seats[seat].client_bot is None:
             raise Forbidden("not a client-side bot's seat")
         hand = self.match.hand
         contest = self._sim_contest(seat)
         duel = contest is not None and contest.pica_pica
         to_act = hand.to_act if hand is not None and not self.finished else None
         legal = hand.legal_actions(seat) if hand is not None and to_act == seat else []
-        senas = contest.bot_senas(seat) if contest and to_act == seat and not any_seat else []
+        senas = contest.bot_senas(seat) if contest and to_act == seat else []
         return BotState(
             seat=seat,
             version=self.version,

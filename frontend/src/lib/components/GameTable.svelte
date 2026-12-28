@@ -46,6 +46,7 @@
   } from "$lib/game";
   import { t } from "$lib/i18n.svelte";
   import { ICONS } from "$lib/icons";
+  import { DEVELOPER } from "$lib/flags";
   import { downloadReport } from "$lib/table/debugReport";
   import { tableExit } from "$lib/table/exit";
   import { senaMove, senasInGame } from "$lib/inputs";
@@ -482,6 +483,7 @@
       {
         label: t("game.debugReport"),
         icon: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/>',
+        hidden: !DEVELOPER,
         run: () => void downloadReport(),
       },
       // Phones have no full screen of their own (lib/screen.svelte.ts); computers use theirs.

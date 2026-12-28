@@ -11,7 +11,6 @@ vi.mock("$lib/flags", async (original) => {
 
 import { emptyPurse, purse, WELCOME } from "$lib/shop/purse.svelte";
 import type { TableView } from "$lib/table/types";
-import { saveAssisted } from "$lib/table/storage";
 import { ACHIEVEMENTS, awardFor, countOf, prizesOf } from "./award";
 import { book, openBook, parseBook, reachedIn, setCounts } from "./book.svelte";
 import { levelKey, reached } from "./levels";
@@ -56,13 +55,11 @@ describe("counting a finished game", () => {
     expect(book.counts["truco.ganador"]).toBe(1);
   });
 
-  it("leaves out unfinished, ended, watched, shared and assisted games", async () => {
-    saveAssisted("helped", "whisper");
+  it("leaves out unfinished, ended, watched and shared games", async () => {
     await awardFor(over("playing", { result: null }), [0], []);
     await awardFor(over("ended", { ended: { reason: "forfeit" } }), [0], []);
     await awardFor(over("watched"), [], []);
     await awardFor(over("shared"), [0, 1], []);
-    await awardFor(over("helped"), [0], []);
     expect(book.counts).toEqual({});
   });
 

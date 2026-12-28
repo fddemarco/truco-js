@@ -1,5 +1,6 @@
 import { render, screen, within } from "@testing-library/svelte";
 import { afterEach, expect, it } from "vitest";
+import { flags, type Flags } from "$lib/flags";
 import Achievements from "./Achievements.svelte";
 import { setCounts } from "./book.svelte";
 
@@ -15,4 +16,19 @@ it("says the level of each achievement and how far the next is", () => {
   tile("mano_a_mano").getByText("Sigue: Campeón nacional");
   tile("paliza").getByText("Lograda");
   expect(tile("mudo").queryByText("Lograda")).toBeNull();
+});
+
+it("shows the one of a feature only where the feature is on", () => {
+  const switches = flags as Flags;
+  const before = switches.party;
+  try {
+    for (const on of [false, true]) {
+      switches.party = on;
+      const { unmount } = render(Achievements, { game: "truco" });
+      expect(!!screen.queryByTestId("achievement-fiestero")).toBe(on);
+      unmount();
+    }
+  } finally {
+    switches.party = before;
+  }
 });

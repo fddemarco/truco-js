@@ -16,6 +16,7 @@ import { zipSync } from "fflate";
 import sharp from "sharp";
 import { levelKey, MATERIALS, type GameAchievements } from "../src/lib/achievements/levels.ts";
 import { medal } from "../src/lib/achievements/medal.ts";
+import released from "../src/lib/published.json" with { type: "json" };
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const lib = join(root, "src", "lib");
@@ -46,7 +47,8 @@ export async function playAchievements(): Promise<PlayAchievement[]> {
     const file = join(lib, game, "achievements.ts");
     if (!existsSync(file)) continue;
     const { list }: GameAchievements = (await import(pathToFileURL(file).href)).default;
-    for (const each of list)
+    // Google Play shows them all, so those that the app can't give yet stay out.
+    for (const each of list.filter(({ needs }) => !needs || released.features[needs].app))
       for (const level of each.levels) {
         const { material, goal, label } = level;
         const word = (lang: "es" | "en"): Word => ({

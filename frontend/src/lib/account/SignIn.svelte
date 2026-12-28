@@ -6,6 +6,7 @@
   import { theme } from "$lib/theme.svelte";
   import { account, signIn } from "./account.svelte";
   import { askInApp, drawButton } from "./google";
+  import PrivacyLink from "./PrivacyLink.svelte";
 
   // The whole screen while nobody is signed in: the first time the app opens, and after signing out.
   // The layout shows it in place of the page, never over a game being played.
@@ -66,6 +67,9 @@
     <p role="status" class="font-semibold empty:hidden">
       {#if failed}{t("account.failed")}{:else if account.ended}{t(`account.${account.ended}`)}{/if}
     </p>
-    <p class="text-sm text-slate-600">{t("account.privacy")}</p>
+    <p class="text-sm text-slate-600">
+      {t("account.privacy")}
+      <PrivacyLink class="font-semibold underline" />
+    </p>
   </div>
 </main>

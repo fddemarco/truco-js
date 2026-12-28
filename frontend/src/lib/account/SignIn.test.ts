@@ -19,6 +19,8 @@ describe("the page that asks to sign in", () => {
     expect(screen.getByRole("heading", { name: "Entrá para jugar" })).toBeTruthy();
     expect(screen.getByText(/podés jugar sin conexión/)).toBeTruthy();
     expect(screen.getByText(/Ni tu nombre ni tu correo/)).toBeTruthy();
+    const policy = screen.getByRole("link", { name: "Política de privacidad" });
+    expect(policy.getAttribute("href")).toBe("/api/privacy");
     vi.mocked(drawButton).mock.calls[0][1]("google's");
     expect(signIn).toHaveBeenCalledWith("google's");
   });

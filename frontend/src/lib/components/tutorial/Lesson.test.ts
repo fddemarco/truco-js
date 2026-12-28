@@ -97,7 +97,7 @@ describe("Lesson", () => {
     expect(screen.getAllByRole("img", { name: "Parda" })).toHaveLength(2); // guide + ronda 3
   });
 
-  it("offers a practice game against the level's rival, with the champion's hints", async () => {
+  it("offers a practice game against the level's rival", async () => {
     const practice = { ...level.practice, rival: "zorro" };
     render(Lesson, { level: { ...level, practice, steps: level.steps.slice(0, 1) } });
     await fireEvent.click(screen.getByRole("button", { name: /Continuar/ }));

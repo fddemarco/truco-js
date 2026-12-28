@@ -17,7 +17,9 @@
   const sections = $derived(
     GROUPS.map((group) => ({
       group,
-      tiles: ACHIEVEMENTS[game].list.filter((each) => each.group === group).map(tile),
+      tiles: ACHIEVEMENTS[game].list
+        .filter((each) => each.group === group && (!each.needs || flags[each.needs]))
+        .map(tile),
     })).filter((section) => section.tiles.length),
   );
 

@@ -93,12 +93,15 @@ const LIST: Achievement[] = [
     WINS,
     Object.values(OF_FORMAT),
   ),
-  trayectoria(
-    "fiestero",
-    ["Fiestero", "Party animal"],
-    ["Partidos ganados en Modo Fiesta", "Partidos won in Modo Fiesta"],
-    levels(ALL, [1, 5, 10, 25, 50, 100]),
-  ),
+  {
+    ...trayectoria(
+      "fiestero",
+      ["Fiestero", "Party animal"],
+      ["Partidos ganados en Modo Fiesta", "Partidos won in Modo Fiesta"],
+      levels(ALL, [1, 5, 10, 25, 50, 100]),
+    ),
+    needs: "party",
+  },
   trayectoria(
     "agresivo",
     ["Agresivo", "Aggressive"],

@@ -1,6 +1,9 @@
 <script lang="ts">
   import { untrack } from "svelte";
+  import { goto } from "$app/navigation";
+  import { page } from "$app/state";
   import { APP_LOGO, APP_NAME } from "$lib/app";
+  import { flags } from "$lib/flags";
   import { t } from "$lib/i18n.svelte";
   import { renamePrice, tidy } from "$lib/profile/username";
   import { profile, updateProfile, USERNAME_MAX } from "$lib/profile.svelte";
@@ -13,18 +16,21 @@
 
   function submit(event: SubmitEvent) {
     event.preventDefault();
-    if (tidy(name)) updateProfile({ name: tidy(name), character });
+    if (!tidy(name)) return;
+    updateProfile({ name: tidy(name), character });
+    // The first game is the story's, for whoever opened the app and not a link to somewhere in it.
+    if (flags.story && ["/", "/truco"].includes(page.url.pathname)) void goto("/truco/story");
   }
 </script>
 
 <div
-  class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
+  class="fixed inset-0 z-50 flex overflow-y-auto bg-slate-950/80 p-4 backdrop-blur-sm"
   role="dialog"
   aria-modal="true"
   aria-labelledby="welcome-title"
 >
   <form
-    class="w-full max-w-2xl space-y-5 rounded-2xl p-6 shadow-2xl {theme.night
+    class="m-auto w-full max-w-2xl space-y-5 rounded-2xl p-6 shadow-2xl {theme.night
       ? 'theme-table table-panel'
       : 'bg-white'}"
     onsubmit={submit}
@@ -59,7 +65,7 @@
     </label>
     <div>
       <p class="mb-1 text-sm font-semibold">{t("profile.character")}</p>
-      <CharacterPicker value={character} onChange={(c) => c && (character = c)} />
+      <CharacterPicker openOnly value={character} onChange={(c) => c && (character = c)} />
     </div>
     <button class="btn btn-primary w-full justify-center py-2 text-base" disabled={!tidy(name)}>
       {t("welcome.start")}

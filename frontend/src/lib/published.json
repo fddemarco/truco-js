@@ -8,7 +8,7 @@
     "payments": { "site": false, "app": true },
     "sharing": { "site": false, "app": false },
     "achievements": { "site": false, "app": true },
-    "story": { "site": false, "app": false },
+    "story": { "site": false, "app": true },
     "stickers": { "site": false, "app": true },
     "petsAtHome": { "site": false, "app": true },
     "party": { "site": false, "app": false },

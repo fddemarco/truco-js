@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Tries the app on a phone or an emulator: opens it, starts a truco against a bot and waits for its
- * cards, which takes the offline engine and every file being where the app looks for them.
+ * Tries the app on a phone or an emulator: opens it, starts the story and then a truco against a bot, and
+ * waits for its cards, which takes the offline engine and every file being where the app looks for them.
  * `node scripts/app-smoke.mjs <http://localhost:9222> [folder for the screenshots]`: the address is
  * the WebView's debugger, which a debug build opens and `adb forward` brings here
  * (.github/workflows/android.yml).
@@ -119,6 +119,19 @@ if (await run("Capacitor.isNativePlatform()")) {
 }
 shoot("3-stickers");
 
+// The first game is the story's: its comic, and Roca's table. Partida local opens after them.
+await run("location.href = '/truco/story'");
+await press("button", "Empezar");
+await press("button", "Saltar");
+await until("Roca's table", () => run("location.pathname.startsWith('/play/local.')"));
+await press("button", "Ya sé jugar");
+await press("button", "Saltar");
+await until("the end of the comic", () =>
+  run("JSON.parse(localStorage.getItem('story')).read.includes('teacher')"),
+);
+await wait(1500);
+shoot("4-story");
+
 await run("location.href = '/truco/local'");
 await press("button", "Empezar");
 await until("the table", () => run("location.pathname.startsWith('/play/local.')"));
@@ -126,7 +139,7 @@ await until("the cards", () =>
   run("document.querySelectorAll('img[src*=\"/cards/\"]').length >= 3"),
 );
 await wait(4000);
-shoot("4-table");
+shoot("5-table");
 socket.close();
 if (problems.length) throw new Error(`errors in the page:\n${problems.join("\n")}`);
 console.log("the app opens, sells, offers its stickers and deals");

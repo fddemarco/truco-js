@@ -90,7 +90,7 @@ export interface Level {
   summary: Text;
   steps: Step[];
   /** A game against bots to try it out, at the end of the level. With `rival` (a key of
-   * `bots/roster.ts`) it is an assisted one against that bot: the champion suggests each move. */
+   * `bots/roster.ts`) it is against that bot. */
   practice: { format: Format; mode: RuleMode; rival?: string };
 }
 

@@ -12,6 +12,7 @@ vi.mock("$app/navigation", () => ({ goto }));
 
 import { flags, type Flags } from "$lib/flags";
 import { GAMES } from "$lib/games";
+import { setStory } from "$lib/story/story.svelte";
 import GameHome from "./GameHome.svelte";
 import HomeMenu from "./HomeMenu.svelte";
 
@@ -52,17 +53,26 @@ describe("HomeMenu", () => {
     expect(screen.queryByText("Próximamente")).toBeNull();
   });
 
-  it("offers the story only where its flag is on", () => {
+  it("puts the story first where its flag is on, with Partida local shut until it begins", () => {
     const { unmount } = render(HomeMenu);
     expect(screen.queryByRole("link", { name: /^Historia/ })).toBeNull();
     unmount();
     (flags as Flags).story = true;
     try {
-      render(HomeMenu);
+      const { unmount } = render(HomeMenu);
       expect(screen.getByRole("link", { name: /^Historia/ }).getAttribute("href")).toBe(
         "/truco/story",
       );
+      const local = screen.getByRole<HTMLButtonElement>("button", { name: /^Partida local/ });
+      expect(local.disabled).toBe(true);
+      expect(local.textContent).toContain("Roca");
+      unmount();
+      setStory({ hero: "novato", won: ["barrial"] });
+      render(HomeMenu);
+      expect(screen.getByRole("link", { name: /^Seguir la historia/ })).toBeTruthy();
+      expect(screen.getByRole("link", { name: /^Partida local/ })).toBeTruthy();
     } finally {
+      setStory({});
       (flags as Flags).story = false;
     }
   });

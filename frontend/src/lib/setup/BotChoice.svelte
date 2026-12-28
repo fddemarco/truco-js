@@ -55,19 +55,26 @@
         <li>
           <button
             type="button"
-            class="flex h-full w-full items-center gap-2.5 rounded-xl border p-2.5 text-left transition hover:border-amber-300/60 {chosen
+            class="flex h-full w-full items-center gap-2.5 rounded-xl border p-2.5 text-left transition enabled:hover:border-amber-300/60 disabled:opacity-60 {chosen
               ? 'border-amber-400 bg-amber-400/20'
               : 'border-amber-100/15 bg-black/35'}"
             aria-pressed={chosen}
             data-value={b.value}
+            disabled={!!b.locked}
             onclick={() => pick(b.value)}
           >
             {#if b.marker}<img src={markerUrl(b.marker)} alt="" class="h-9 w-9 shrink-0" />{/if}
             <span class="min-w-0">
               <span class="line-clamp-2 leading-tight font-bold text-amber-50">{b.name}</span>
-              <span class="block truncate text-sm text-amber-100/75 tabular-nums"
-                >{[b.sub, b.elo].filter(Boolean).join(" · ")}</span
-              >
+              {#if b.locked}
+                <span class="flex items-center gap-1 text-sm leading-tight text-amber-200"
+                  ><Icon name="lock" class="h-3.5 w-3.5 shrink-0" />{b.locked}</span
+                >
+              {:else}
+                <span class="block truncate text-sm text-amber-100/75 tabular-nums"
+                  >{[b.sub, b.elo].filter(Boolean).join(" · ")}</span
+                >
+              {/if}
             </span>
           </button>
         </li>

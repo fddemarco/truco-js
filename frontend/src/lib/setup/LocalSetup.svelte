@@ -56,7 +56,7 @@
     if (game.renameTeams) options = game.renameTeams(options, names);
   };
 
-  const menu = $derived(game.bots(options));
+  const menu = $derived(game.bots(options, true));
   /** A choice that can still sit here, else the champion. */
   const valid = (bot: string | null | undefined) => (bot && menu.card(bot) ? bot : null);
   const tableBot = $derived(valid(chosen[menu.key]) ?? menu.champion);
@@ -133,7 +133,6 @@
       busy = false;
       return;
     }
-    game.created?.(table.id, options);
     await goto(`/play/${table.id}`);
   }
 </script>

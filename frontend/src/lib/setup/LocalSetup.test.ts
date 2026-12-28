@@ -19,7 +19,7 @@ import { CHAMPION, ROSTER } from "$lib/bots/roster";
 import { teamChampion } from "$lib/bots/teams";
 import { flags, type Flags } from "$lib/flags";
 import { DEFAULT_PROFILE, updateProfile } from "$lib/profile.svelte";
-import { loadAssisted } from "$lib/table/storage";
+import { setStory } from "$lib/story/story.svelte";
 import LocalSetup from "./LocalSetup.svelte";
 import { setupOf } from "./games";
 import { SAMPLES } from "./samples";
@@ -73,6 +73,34 @@ describe("partida local", () => {
     expect(table.people).toEqual(["Franco", null]);
     expect(table.bots).toEqual({ 1: CHAMPION.key });
     expect(goto).toHaveBeenCalledWith("/play/local.x");
+  });
+
+  it("seats only the bots that the story has opened, and says who opens the next one", async () => {
+    (flags as Flags).story = true;
+    setStory({ hero: "novato", won: [] });
+    try {
+      const { unmount } = open();
+      expect(screen.getByTestId("bots").textContent).toContain("Envidioso");
+      await click("button", /Cambiar/);
+      expect(within(menu()!).getAllByRole("listitem")).toHaveLength(3);
+      const shut = within(menu()!).getByRole<HTMLButtonElement>("button", { name: /Maníaco/ });
+      expect(shut.disabled).toBe(true);
+      expect(shut.textContent).toContain("Ganale a Chispita");
+      await click("button", "Cerrar");
+      expect((await started()).bots).toEqual({ 1: "envidioso" });
+      await click("radio", "2 v 2");
+      expect(Object.values((await started()).bots).join()).toMatch(/^(team:envidioso@\w+,?){3}$/);
+      unmount();
+      // Later, the strongest one open.
+      setStory({ hero: "novato", won: ["barrial"] });
+      open();
+      expect((await started()).body.seats).toHaveLength(4);
+      await click("radio", "1 v 1");
+      expect((await started()).bots).toEqual({ 1: "deep-32-long~50" });
+    } finally {
+      (flags as Flags).story = false;
+      setStory({});
+    }
   });
 
   it.each([
@@ -261,18 +289,6 @@ describe("partida local", () => {
     updateProfile({ ...DEFAULT_PROFILE, name: "", character: "sombra" });
     open();
     expect((await started()).people[0]).toBe(CHARACTER_NAMES.sombra);
-  });
-
-  it("offers the champion's whispers only where it can give them", async () => {
-    open();
-    await click("button", /Personalizar/);
-    await click("switch", "Susurros del campeón");
-    await click("button", "Cerrar");
-    await started();
-    expect(loadAssisted("local.x")).toBe("whisper");
-    await click("radio", "3 v 3");
-    await click("button", /Personalizar/);
-    expect(screen.queryByRole("switch", { name: "Susurros del campeón" })).toBeNull();
   });
 
   it("says why it couldn't start", async () => {

@@ -3,6 +3,7 @@
  * A game's own are in its `achievements.ts`. Plain Node reads this file and those
  * (scripts/play-achievements.ts), so they import nothing of the app but types.
  */
+import type { FlagName } from "$lib/flags";
 import type { TableView } from "$lib/table/types";
 
 export type Text = { es: string; en: string };
@@ -57,6 +58,8 @@ export interface Achievement {
   /** Its drawing, inside a 64 × 64 medal (medal.ts). */
   glyph: string;
   levels: readonly Level[];
+  /** The feature it is won with: where that is off, the achievement isn't shown. */
+  needs?: FlagName;
   /** It has no count of its own: it is the lowest of these achievements'. */
   lowestOf?: readonly string[];
 }

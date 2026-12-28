@@ -167,6 +167,8 @@ const messages = gameMessages({
     "truco.story.title": "Historia",
     "truco.story.hint": "De la liga del barrio al Mundial, con Roca de maestro.",
     "truco.story.goOn": "Seguir la historia",
+    "truco.story.opened": "Nuevo rival en Partida local: {bots}.",
+    "truco.story.opensLocal": "Se abre después de jugar con Roca.",
     "truco.story.final": "El último partido",
     "truco.story.final.roca":
       "La final del mundo la iba ganando yo, 29 a 3, y me fui porque me aburría. Con vos no me aburro. Sentate.",
@@ -425,6 +427,8 @@ const messages = gameMessages({
     "truco.story.hint":
       "From the neighbourhood league to the World Cup, with Roca as your teacher.",
     "truco.story.goOn": "Go on with the story",
+    "truco.story.opened": "New rival in Local game: {bots}.",
+    "truco.story.opensLocal": "It opens after you play with Roca.",
     "truco.story.final": "The last partido",
     "truco.story.final.roca":
       "I was winning the world final 29 to 3, and I left because I was bored. With you I'm not. Sit down.",

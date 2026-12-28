@@ -8,7 +8,7 @@ vi.mock("$lib/api/client", () => ({
 vi.mock("$lib/bots/roster", () => ({ CHAMPION: { key: "champ" } }));
 
 const { isChampionWin, keepChampionWin } = await import("./training");
-const { loadKept, saveAssisted, saveHostedBots, saveKept } = await import("./table/storage");
+const { loadKept, saveHostedBots, saveKept } = await import("./table/storage");
 
 const record = {
   game_id: "g1",
@@ -42,7 +42,7 @@ describe("isChampionWin", () => {
     expect(await isChampionWin("g1", 0, 0)).toBe(true);
   });
 
-  it("isn't a loss, another bot, a hinted game, a team game or one already kept", async () => {
+  it("isn't a loss, another bot, a team game or one already kept", async () => {
     saveHostedBots("g1", { 1: { token: "t", name: "champ" } });
     expect(await isChampionWin("g1", 0, 1)).toBe(false);
     expect(await isChampionWin("g1", null, 0)).toBe(false);
@@ -50,10 +50,6 @@ describe("isChampionWin", () => {
 
     saveHostedBots("g2", { 1: { token: "t", name: "sheriff" } });
     expect(await isChampionWin("g2", 0, 0)).toBe(false);
-
-    saveHostedBots("g3", { 1: { token: "t", name: "champ" } });
-    saveAssisted("g3", "coach");
-    expect(await isChampionWin("g3", 0, 0)).toBe(false);
 
     saveHostedBots("g4", { 1: { token: "t", name: "champ" }, 3: { token: "u", name: "champ" } });
     expect(await isChampionWin("g4", 0, 0)).toBe(false);

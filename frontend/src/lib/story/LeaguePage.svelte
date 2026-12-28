@@ -2,11 +2,14 @@
   import { onMount } from "svelte";
   import { goto } from "$app/navigation";
   import type { Character } from "$lib/avatar/avatar";
+  import Icon from "$lib/components/Icon.svelte";
   import { i18n, t } from "$lib/i18n.svelte";
   import { warmLocalTable } from "$lib/local/server";
   import { variantsOf } from "$lib/setup/variants";
   import { canStillWin, standings } from "./league";
   import { deal, lookBack, scoringFor } from "./partido";
+  import { ratedBot } from "$lib/bots/roster";
+  import { openedBy } from "./opens";
   import Positions from "./Positions.svelte";
   import Prizes from "./Prizes.svelte";
   import { leaguePrizes, SECRET } from "./prizes";
@@ -21,6 +24,7 @@
     story,
     tierOf,
     isTravelling,
+    newlyBested,
     type Kind,
   } from "./story.svelte";
   import { championOf, FINAL_TARGET, ROCA, TIER_IDS, toWin, type TierId } from "./tiers";
@@ -54,6 +58,11 @@
   const table = $derived(story().table);
 
   const atLeague = $derived(table?.tier === id && ["match", "playoff"].includes(table.kind));
+
+  /** The bots that the last partido opened. */
+  const opened = $derived(
+    openedBy(newlyBested() ?? "").flatMap((key) => ratedBot(key)?.label[i18n.locale] ?? []),
+  );
 
   let busy = $state(false);
   let error = $state<string | null>(null);
@@ -166,6 +175,13 @@
       <p class="font-bold text-amber-200">{t("truco.story.goneTitle")}</p>
       <p>{t("truco.story.gone")}</p>
     </div>
+  {/if}
+
+  {#if opened.length}
+    <a class="box flex items-center gap-3 font-bold text-amber-200" href="/truco/local">
+      <Icon name="bot" class="h-6 w-6 shrink-0" />
+      <span role="status">{t("truco.story.opened", { bots: opened.join(", ") })}</span>
+    </a>
   {/if}
 
   {#if !league}

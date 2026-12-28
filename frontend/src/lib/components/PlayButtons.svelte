@@ -6,6 +6,7 @@
   import { warmLocalTable } from "$lib/local/server";
   import { createRoom } from "$lib/room/room.svelte";
   import type { SetupGame } from "$lib/setup/game";
+  import { wayBack } from "$lib/table/left";
   import BigChoice from "./BigChoice.svelte";
 
   // The two ways to play any game, on its home: a room for an online game (one tap: it is set
@@ -15,10 +16,22 @@
   let {
     game,
     choice: Choice = BigChoice,
-  }: { game: Pick<SetupGame, "id" | "load">; choice?: typeof BigChoice } = $props();
+    first,
+    shut,
+  }: {
+    game: Pick<SetupGame, "id" | "load">;
+    choice?: typeof BigChoice;
+    /** What the game has to play before these, in their place as the main one. */
+    first?: { title: string; hint: string; href: string };
+    /** What opens Partida local, while it can't be played yet. */
+    shut?: string | null;
+  } = $props();
 
   // The offline table's engine takes seconds to start: by the time a table is set up, it is on.
   onMount(warmLocalTable);
+
+  /** The game left halfway on this device comes before starting another. */
+  const left = $derived(wayBack(game.id));
 
   let busy = $state(false);
   let error = $state<string | null>(null);
@@ -34,9 +47,17 @@
 </script>
 
 <div class="space-y-3">
+  {#if left}<Choice
+      main
+      icon="play"
+      title={t("home.goOn")}
+      hint={t("home.goOnHint")}
+      href={left}
+    />{/if}
+  {#if first}<Choice main={!left} icon="flag" {...first} />{/if}
   {#if flags.online}
     <Choice
-      main
+      main={!first && !left}
       icon="users"
       title={t("home.create")}
       hint={t("home.onlineHint")}
@@ -48,10 +69,11 @@
       </p>{/if}
   {/if}
   <Choice
-    main={!flags.online}
+    main={!flags.online && !first && !left}
     icon="bot"
     title={t("setup.local")}
-    hint={t("home.localHint")}
-    href="/{game.id}/local"
+    hint={shut ?? t("home.localHint")}
+    disabled={!!shut}
+    href={shut ? undefined : `/${game.id}/local`}
   />
 </div>
