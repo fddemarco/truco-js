@@ -900,6 +900,8 @@ export const es = {
   "setup.yourPlace": "Tu lugar",
   "setup.yoursHint": "Jugás por todo el equipo. Se cambia en Personalizar.",
   "setup.wholeTeam": "Jugar por todo el equipo",
+  "setup.senasBot": "Usa señas",
+  "setup.sharedBot": "Ve las cartas de su equipo",
   "setup.wholeTeamHint": "Ves las cartas de tus compañeros y jugás por ellos.",
   "setup.whoPlays": "Quién juega",
   "home.onlineHint": "Mandá el enlace y que vengan",

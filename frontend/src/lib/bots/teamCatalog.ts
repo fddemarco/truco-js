@@ -137,9 +137,29 @@ export const TEAM_CHAMPION: {
   ],
 };
 
-/** The champion's level a `client_bot` name asks for, if it is one. */
+/**
+ * The champion is of two kinds, trained apart
+ * (docs/adr/2026-12-28-two-kinds-of-team-champion.md): `team:champion` tells its partners what it
+ * holds by señas, and `team:shared` sees all of its team's cards, for whoever plays a whole team
+ * alone. Menus, the story and what is saved speak only of `team:champion`: the table says which
+ * kind sits (`$lib/setup/bots`).
+ */
+const SENAS_KIND = "team:champion";
+const SHARED_KIND = "team:shared";
+
+export const isShared = (key: string): boolean => key.split("~")[0] === SHARED_KIND;
+
+/** The champion's level `key` in the kind that sees its team's cards; any other bot as it is. */
+export const sharedKey = (key: string): string =>
+  championLevel(key) ? key.replace(SENAS_KIND, SHARED_KIND) : key;
+
+/** The other way round: the name the menus know it by. */
+export const senasKey = (key: string): string =>
+  isShared(key) ? key.replace(SHARED_KIND, SENAS_KIND) : key;
+
+/** The champion's level a `client_bot` name asks for, of either kind, if it is one. */
 export function championLevel(key: string) {
-  return TEAM_CHAMPION.levels.find((l) => l.key === key);
+  return TEAM_CHAMPION.levels.find((l) => l.key === senasKey(key));
 }
 
 export const DEFAULT_CORE = "sheriff";

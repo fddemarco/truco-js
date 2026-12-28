@@ -486,3 +486,32 @@ def test_a_move_never_brings_a_state_its_tokens_dont_open(client):
         assert state["next"] is None
         passed += state["to_act"] not in (None, seat)
     assert passed >= 5
+
+
+def test_a_bot_knows_its_bot_partners_cards_and_never_a_persons():
+    config = GameConfig(mode=RuleMode.STRICT, format=Format.REDONDA)
+    kinds = ["human", "bot", "human", "bot", "bot", "bot"]
+    seats = [
+        Seat(k, f"S{i}", ROCA, client_bot="team:shared" if k == "bot" else None)
+        for i, k in enumerate(kinds)
+    ]
+    game = GameSession("g", config, seats, random.Random(3), speed="instant")
+    for i, k in enumerate(kinds):
+        if k == "human":
+            game.join(i, f"S{i}")
+    game.deal_at = 0
+    game.tick(0)
+    dealt = game.contest().dealt
+    mates = {i: game._bot_state(i).mates for i, k in enumerate(kinds) if k == "bot"}
+    cards = {i: [code_of(c) for c in dealt[i]] for i in range(6)}
+    assert mates[1] == {3: cards[3], 5: cards[5]}
+    assert mates[3] == {1: cards[1], 5: cards[5]}
+    assert mates[4] == {}  # its partners are people
+
+
+def test_a_duelo_brings_no_partners_cards():
+    def moves(state, game):
+        assert not (state.duel and state.mates)
+        return state.legal[0]
+
+    host("parejas_pica_pica", "strict", None, 2, moves)

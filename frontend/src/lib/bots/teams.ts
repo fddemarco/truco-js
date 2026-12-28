@@ -3,7 +3,8 @@
  * (`teamChampions.ts`), and a core strategy × a seña layer (`bots/team.ts`), with the bot builder's saved combinations, kept in this browser.
  *
  * Only fair bots are offered: a seat sees its own cards and the señas it noticed, and makes
- * señas at their official meanings (14.4, Anexo C). The lab's oracle and planner see partners'
+ * señas at their official meanings (14.4, Anexo C). The champion against a player who sees a
+ * whole team's cards sees its own team's too (`team:shared`, `teamCatalog.ts`). The lab's oracle and planner see partners'
  * cards, and the coded and clique layers use agreed codes the reglamento forbids (14.3, C.1):
  * they stay in the lab.
  *

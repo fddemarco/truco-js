@@ -67,8 +67,9 @@ export class TeamObservation {
   readonly seenSena = new Int8Array(1024);
   readonly seenRonda = new Int8Array(1024);
   nSeen = 0;
-  /** The clique oracle's view only (`oracleLayer`, the bound on what señas can share): my
-   * partners' unplayed cards (by seat, -1 elsewhere) and their tantos. No other bot reads
+  /** My partners' unplayed cards (by seat, -1 elsewhere) and their tantos: for the net that
+   * plays a whole team in sight of all its cards (`share`, `teamdeep.ts`), and the lab's clique
+   * oracle (`oracleLayer`, the bound on what señas can share) and planner. No other bot reads
    * these. */
   readonly mateHand = new Int8Array(18);
   readonly mateTanto = new Int8Array(6);

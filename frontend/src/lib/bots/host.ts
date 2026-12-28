@@ -14,7 +14,8 @@
  * run of bot moves costs one request each.
  *
  * With partners, `rebuildMesa` does the same on a sim `Mesa`: every other seat's unplayed cards
- * are dealt at random among those that replay the moves; the server sends only this seat's own
+ * are dealt at random among those that replay the moves, but for the partners this browser plays
+ * too, whose cards it knows (`mates`; only the champion that shares its cards reads them); the server sends only this seat's own
  * señas among the moves and, apart, the señas it noticed (`seen`), which replace the sim's.
  *
  * The sims play by the strict reglamento, with the table's falta envido. They have no flor: the
@@ -32,7 +33,7 @@ import { isSena, Mesa } from "./sim/mesa.ts";
 import { Rng } from "./sim/rng.ts";
 import { botSpec, CHAMPION, ratedBot } from "./roster.ts";
 import { buildChampion } from "./teamChampions.ts";
-import { buildTeamBot, soloSpec, teamChampion } from "./teams.ts";
+import { buildTeamBot, isShared, senasKey, soloSpec, teamChampion } from "./teams.ts";
 
 type State = Pick<
   BotState,
@@ -134,7 +135,7 @@ export function decide(bot: Bot, s: BotState, rng: Rng): number | null {
   return null;
 }
 
-type TeamState = State & Pick<BotState, "players" | "seen" | "legal">;
+type TeamState = State & Pick<BotState, "players" | "seen" | "legal" | "mates">;
 
 const TEAM_TRIES = 400;
 
@@ -160,8 +161,10 @@ function replaysMesa(m: Mesa, s: TeamState, cards: number[], legal: number[]): b
 export function rebuildMesa(s: TeamState, rng: Rng): Mesa | null {
   if (s.mano === null || s.mano === undefined || s.to_act !== s.seat) return null;
   const n = s.players;
-  const shown: number[][] = Array.from({ length: n }, () => []);
-  for (const [seat, a] of s.moves) if (a < 40 && seat !== s.seat) shown[seat].push(a);
+  // What is known of each hand: the bots' own partners' (`mates`), and the cards the others played.
+  const shown: number[][] = Array.from({ length: n }, (_, seat) => [...(s.mates[seat] ?? [])]);
+  for (const [seat, a] of s.moves)
+    if (a < 40 && seat !== s.seat && !s.mates[seat]) shown[seat].push(a);
   const known = new Set([...s.hand, ...shown.flat()]);
   const unseen = Array.from({ length: 40 }, (_, i) => i).filter((c) => !known.has(c));
   const m = new Mesa();
@@ -215,24 +218,28 @@ export function decideTeam(bot: TeamBot, s: BotState, rng: Rng): number | null {
 
 export type HostedBot = { token: string; name: string };
 
-/** A seat's bot: who plays it one against one (a whole partido or a duelo), and with partners. */
-type Hosted = { token: string; solo: Bot; team: TeamBot | null };
+/** A seat's bot: who plays it one against one (a whole partido or a duelo), and with partners.
+ * `shared` plays instead of `team` while the state brings every partner's cards. */
+type Hosted = { token: string; solo: Bot; team: TeamBot | null; shared: TeamBot | null };
 
 /** The one against one and team players of a `client_bot` name. The champion is each mode's
  * own: whoever sits as one champion plays as the other, at the same level, where the table asks
  * for it. */
 function hosted(h: HostedBot, players: number): Hosted | null {
-  const champion = buildChampion(h.name, players);
+  const name = senasKey(h.name);
+  const champion = buildChampion(name, players);
   const own = champion ?? buildTeamBot(h.name);
   const rated = champion
-    ? (ratedBot(h.name.replace(teamChampion(), CHAMPION.key)) ?? CHAMPION).spec
+    ? (ratedBot(name.replace(teamChampion(), CHAMPION.key)) ?? CHAMPION).spec
     : botSpec(h.name);
   if (!own && !rated) return null;
   const solo = build(rated ?? soloSpec(h.name)!);
   const team = own ?? (players > 2 ? buildChampion(teamChampion(), players) : null);
   solo.reset?.();
+  const shared = isShared(h.name) ? buildChampion(h.name, players) : null;
   team?.reset?.();
-  return { token: h.token, solo, team };
+  shared?.reset?.();
+  return { token: h.token, solo, team, shared };
 }
 
 /** The client-side bots this browser plays in one game. */
@@ -272,7 +279,9 @@ export class HostBots {
     if (!bot) return null;
     if (state.players === 2 || state.duel.length)
       return decide(bot.solo, duelState(state), this.rng);
-    return bot.team ? decideTeam(bot.team, state, this.rng) : null;
+    const whole = Object.keys(state.mates).length === state.players / 2 - 1;
+    const team = (whole && bot.shared) || bot.team;
+    return team ? decideTeam(team, state, this.rng) : null;
   }
 
   /**

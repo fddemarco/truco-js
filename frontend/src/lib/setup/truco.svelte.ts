@@ -40,7 +40,8 @@ const playsTeam = (options: GameOptions) => read(options).setup.size > 2 && prof
 
 function bots(options: GameOptions, local = false): BotMenu {
   const { size } = read(options).setup;
-  const src: BotSources = { size, locale: i18n.locale, saved, presets };
+  const wholeTeam = local && playsTeam(options);
+  const src: BotSources = { size, locale: i18n.locale, saved, presets, wholeTeam };
   const champion = championOf(size);
   const card = (choice: string) => botCard(choice, src);
   const menu: BotMenu = {

@@ -7,6 +7,7 @@ import type { BotPreset, Marker, SeatSetup } from "$lib/api/client";
 import { CHAMPION, ROSTER } from "$lib/bots/roster";
 import {
   championLevel,
+  sharedKey,
   coreMarker,
   TEAM_CHAMPION,
   TEAM_CORES,
@@ -31,6 +32,8 @@ export interface BotSources {
   locale: Locale;
   saved: readonly SavedTeamBot[];
   presets: readonly BotPreset[];
+  /** This player plays their whole team: the champion in front sees its whole team's cards too. */
+  wholeTeam?: boolean;
 }
 
 /** The strongest bot of a table size: what every bot seat starts with, if it is open. */
@@ -39,11 +42,13 @@ export function championOf(size: Size): string {
 }
 
 function teamCard(key: string, src: BotSources): BotCard | null {
-  const elo = teamRating(key, teamFormat(src.size))?.elo;
   const level = championLevel(key);
+  const plays = src.wholeTeam ? sharedKey(key) : key;
+  const elo = teamRating(plays, teamFormat(src.size))?.elo;
   if (level) {
     const name = TITLES[level.title][src.locale];
-    return { value: key, name, elo, marker: TEAM_CHAMPION.marker as Marker };
+    const sub = src.wholeTeam ? t("setup.sharedBot") : t("setup.senasBot");
+    return { value: key, name, sub, elo, marker: TEAM_CHAMPION.marker as Marker };
   }
   const m = /^team:(.+)@(.+)$/.exec(key);
   if (!m) return null;
@@ -182,6 +187,8 @@ export function botSeat(
     ? teamKey(saved.core, saved.layer)
     : value.startsWith("rated:")
       ? id
-      : value;
+      : src.wholeTeam
+        ? sharedKey(value)
+        : value;
   return { kind: "client_bot", bot_preset: null, client_bot, marker: card.marker ?? null };
 }
