@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { BotState, GameView } from "$lib/api/client";
 import { cardId } from "$lib/bots/sim/cards";
-import { Assistant, wantsHint } from "./assisted.svelte";
+import { Companion, wantsWhisper } from "./companion.svelte";
 
 // Seat 0 is mano with the 1 de espada, 4 de copa and 5 de copa; nothing has happened yet.
 const hand = [cardId(1, "espada"), cardId(4, "copa"), cardId(5, "copa")];
@@ -54,31 +54,30 @@ const actions = [
 ];
 const view = { version: 3, me: 0, to_act: 0, actions } as unknown as GameView;
 
-describe("Assistant", () => {
-  it("wants a hint only on this seat's turn, with moves, once the beats are over", () => {
-    expect(wantsHint(view, false)).toBe(true);
-    expect(wantsHint(view, true)).toBe(false);
-    expect(wantsHint({ ...view, to_act: 1 }, false)).toBe(false);
-    expect(wantsHint({ ...view, actions: [] }, false)).toBe(false);
-    expect(wantsHint(null, false)).toBe(false);
+describe("Companion", () => {
+  it("whispers only on this seat's turn, with moves, once the beats are over", () => {
+    expect(wantsWhisper(view, false)).toBe(true);
+    expect(wantsWhisper(view, true)).toBe(false);
+    expect(wantsWhisper({ ...view, to_act: 1 }, false)).toBe(false);
+    expect(wantsWhisper({ ...view, actions: [] }, false)).toBe(false);
+    expect(wantsWhisper(null, false)).toBe(false);
   });
 
-  it("asks the source once per view and suggests one of the table's moves", async () => {
+  it("asks the source once per view and whispers about the move", async () => {
     const source = vi.fn(async () => state);
-    const a = new Assistant(source);
+    const a = new Companion(source);
     await a.update(view, false);
-    expect(a.hint).not.toBeNull();
-    expect(actions).toContain(a.hint!.action);
+    expect(a.line?.es).toBeTruthy();
     await a.update(view, false);
     expect(source).toHaveBeenCalledTimes(1);
-    // The rival's turn: the hint goes.
+    // The rival's turn: the line goes.
     await a.update({ ...view, version: 4, to_act: 1 }, false);
-    expect(a.hint).toBeNull();
+    expect(a.line).toBeNull();
   });
 
-  it("suggests nothing when the source has no state (offline, or no codes)", async () => {
-    const a = new Assistant(async () => null);
+  it("says nothing when the source has no state (offline, or no codes)", async () => {
+    const a = new Companion(async () => null);
     await a.update(view, false);
-    expect(a.hint).toBeNull();
+    expect(a.line).toBeNull();
   });
 });

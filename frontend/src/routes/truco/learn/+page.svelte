@@ -21,20 +21,14 @@
       })),
     })),
   );
-  const EXTRAS = [
-    { href: "/truco/learn/machete", icon: "notes", name: "learn.cheats.title" },
-    { href: "/truco/learn/asistido", icon: "bot", name: "learn.assisted.title" },
-  ] as const;
 </script>
 
 <section class="mx-auto max-w-3xl space-y-4">
   <LearnHeader title={t("learn.title")} back="/truco" backLabel="Truco" />
   <LearnPath {groups} base="/truco/learn" onreset={resetProgress} />
-  <nav class="grid grid-cols-2 gap-3" aria-label={t("learn.extras")}>
-    {#each EXTRAS as { href, icon, name } (href)}
-      <a {href} class="btn flex min-h-12 items-center justify-center gap-2 text-base font-semibold"
-        ><Icon name={icon} class="h-5 w-5 shrink-0" />{t(name)}</a
-      >
-    {/each}
-  </nav>
+  <a
+    href="/truco/learn/machete"
+    class="btn flex min-h-12 items-center justify-center gap-2 text-base font-semibold"
+    ><Icon name="notes" class="h-5 w-5 shrink-0" />{t("learn.cheats.title")}</a
+  >
 </section>

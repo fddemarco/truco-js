@@ -8,7 +8,7 @@ vi.mock("$lib/api/client", () => ({
 vi.mock("$lib/bots/roster", () => ({ CHAMPION: { key: "champ" } }));
 
 const { isChampionWin, keepChampionWin } = await import("./training");
-const { loadKept, saveAssisted, saveHostedBots, saveKept } = await import("./table/storage");
+const { loadKept, saveHostedBots, saveKept, saveWhispers } = await import("./table/storage");
 
 const record = {
   game_id: "g1",
@@ -52,7 +52,7 @@ describe("isChampionWin", () => {
     expect(await isChampionWin("g2", 0, 0)).toBe(false);
 
     saveHostedBots("g3", { 1: { token: "t", name: "champ" } });
-    saveAssisted("g3", "coach");
+    saveWhispers("g3");
     expect(await isChampionWin("g3", 0, 0)).toBe(false);
 
     saveHostedBots("g4", { 1: { token: "t", name: "champ" }, 3: { token: "u", name: "champ" } });

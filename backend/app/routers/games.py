@@ -245,7 +245,7 @@ def bot_state(game_id: str, token: SeatToken) -> BotState:
 @router.get("/{game_id}/sim", summary="A seat's state in the sim's codes")
 def seat_state(game_id: str, token: SeatToken) -> BotState:
     """What the caller's own seat knows of the mano, in the same shape and codes as
-    `GET /{game_id}/bot`, for any seat. Assisted mode asks the champion bot what it
+    `GET /{game_id}/bot`, for any seat. The champion bot whispers what it
     would play from it."""
     return _truco(game_id, lambda game: game.seat_state(token))
 

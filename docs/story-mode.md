@@ -14,7 +14,7 @@ It is behind the `story` flag: switch it on at `/dev`, where a section also star
 - A partido given up keeps the player's points and gives the rival all of theirs.
 - Winning a league opens a series against its champion. A series lost can be asked for again.
 - Winning the world champion's series opens the last partido, against Roca: one to 30, as many times as the player wants.
-- The champion's hints (assisted mode) are never on.
+- The champion's whispers are never on.
 
 | League | Rivals | A match is | Against the champion |
 |---|---|---|---|

@@ -208,7 +208,7 @@ class GameSession(TableGame[GameView]):
 
     def seat_state(self, token: str) -> BotState:
         """What any seat knows of the mano, in the sim's codes: the same state a client-side
-        bot gets, for a player's own seat (assisted mode's hints)."""
+        bot gets, for a player's own seat (the champion's whispers)."""
         with self.lock:
             seat = self._seen(token)
             return self._bot_state(seat, any_seat=True)

@@ -2,7 +2,7 @@
  * game towards them. */
 import { byGame } from "$lib/byGame";
 import { log } from "$lib/log";
-import { loadAssisted, loadHostedBots } from "$lib/table/storage";
+import { loadHostedBots, loadWhispers } from "$lib/table/storage";
 import type { TableView } from "$lib/table/types";
 import { book, reachedIn, write, type Book } from "./book.svelte";
 import { levelKey, reached, type Achievement, type GameAchievements } from "./levels";
@@ -48,7 +48,7 @@ export async function awardFor(
   const its = ACHIEVEMENTS[game];
   if (!its || !mySeats.length || view.ended || !(view.result || view.finished)) return;
   if (mySeats.length > 1 && mates.length < mySeats.length) return;
-  if (counting.has(id) || reachedIn(id) || loadAssisted(id) !== null) return;
+  if (counting.has(id) || reachedIn(id) || loadWhispers(id)) return;
   counting.add(id);
   try {
     const bots = Object.fromEntries(

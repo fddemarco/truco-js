@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { BotState, GameAction } from "$lib/api/client";
-import { Advisor, toGameAction } from "./advisor.ts";
+import type { BotState } from "$lib/api/client";
+import { Advisor } from "./advisor.ts";
 import { build, Observation, observe } from "./bots/index.ts";
 import { CHAMPION } from "./roster.ts";
-import * as A from "./sim/actions.ts";
-import { cardId } from "./sim/cards.ts";
 import { Duel } from "./sim/duel.ts";
 import { Partido } from "./sim/partido.ts";
 import { Rng } from "./sim/rng.ts";
@@ -35,7 +33,7 @@ function stateOf(start: Duel, d: Duel, seat: number, version: number): BotState 
   };
 }
 
-describe("assisted mode's advisor", () => {
+describe("the champion as an advisor", () => {
   it("suggests, in the player's seat, exactly the champion's legal move", () => {
     const rng = new Rng(11);
     const advisor = new Advisor(CHAMPION, 3);
@@ -80,52 +78,5 @@ describe("assisted mode's advisor", () => {
     const other = 1 - d.toAct;
     expect(advisor.suggest(stateOf(start, d, other, 1))).toBeNull();
     expect(advisor.suggest({ ...stateOf(start, d, d.toAct, 2), players: 4 })).toBeNull();
-  });
-
-  it("turns a code into the table's move, if it is legal now", () => {
-    const actions: GameAction[] = [
-      {
-        kind: "jugar",
-        card: { number: 7, suit: "oro" },
-        number: null,
-        sena: null,
-        power: null,
-        target: null,
-        suit: null,
-      },
-      {
-        kind: "jugar",
-        card: { number: 1, suit: "espada" },
-        number: null,
-        sena: null,
-        power: null,
-        target: null,
-        suit: null,
-      },
-      {
-        kind: "truco",
-        card: null,
-        number: null,
-        sena: null,
-        power: null,
-        target: null,
-        suit: null,
-      },
-      {
-        kind: "me_voy_al_mazo",
-        card: null,
-        number: null,
-        sena: null,
-        power: null,
-        target: null,
-        suit: null,
-      },
-    ];
-    expect(toGameAction(cardId(1, "espada"), actions)).toBe(actions[1]);
-    expect(toGameAction(cardId(7, "oro"), actions)).toBe(actions[0]);
-    expect(toGameAction(A.TRUCO, actions)).toBe(actions[2]);
-    expect(toGameAction(A.MAZO, actions)).toBe(actions[3]);
-    expect(toGameAction(cardId(7, "espada"), actions)).toBeNull();
-    expect(toGameAction(A.QUIERO, actions)).toBeNull();
   });
 });

@@ -222,7 +222,7 @@ curl -s -X POST $API/games -H 'content-type: application/json' -d '{
 | `POST /api/games/{id}/leave` | `X-Seat-Token` | | 204. The player closed the table: the others wait 30 s for them |
 | `POST /api/games/{id}/end` | `X-Host-Token` | | the view, with `ended`. Nobody wins |
 | `GET /api/games/{id}/bot` | `X-Seat-Token` (a client bot's) | | `BotState`: the bot's cards and every move, in the sim's integer codes. In a pica-pica mano it is the duelo in progress (`duel`, its two seats; `falta`, the fixed 6; elsewhere 0 is the reglamento's, -1 what its winner lacks, any other number what it is worth). `flor`: a flor was sung, so the mano has no envido left. `mano` is null when there is nothing for the browser's bot to play |
-| `GET /api/games/{id}/sim` | `X-Seat-Token` (any seat's) | | `BotState` for the caller's own seat, at any table: what assisted mode asks the champion bot about |
+| `GET /api/games/{id}/sim` | `X-Seat-Token` (any seat's) | | `BotState` for the caller's own seat, at any table: what the champion's whispers are worked out from |
 | `POST /api/games/{id}/bot` | `X-Seat-Token` (a client bot's) | `{"action": 12}` (a sim code from `legal`, or null to have the server's bot play this move), optionally `then`: the tokens of your other client bots | `BotState`; when the turn passes to a bot in `then`, `next` has that bot's `BotState` |
 | `GET /api/games/{id}/record` | `X-Seat-Token` (any seat's) | | `TrainingRecord`: the finished partido in the sim's codes (each mano's dealer, both hands, every move), for strict pica-pica with the reglamento's canto points (403 otherwise, 400 while it runs). What the next route takes |
 

@@ -1,20 +1,18 @@
 /**
- * Assisted mode's hints: what the champion (the strongest rated bot, `ROSTER[0]`) would play in
- * a player's own seat (`CHAMPION` in roster.ts).
+ * What the champion (`CHAMPION` in roster.ts, the strongest rated bot) would play in a player's own
+ * seat.
  *
  * The advice needs only the seat's state in the sim's codes (`BotState`: own cards, the score
  * at the deal, every move, the points, the tantos said, the legal codes), the same state a
  * client-side bot gets. Where it comes from is the caller's business: `GET /api/games/{id}/sim`
  * today, an engine running in the browser tomorrow (`SeatStateSource`). The advisor rebuilds the
- * mano as a sim duel (hidden cards dealt to fit, as for the host's bots), asks the champion,
- * and `toGameAction` turns the code back into the table's move.
+ * mano as a sim duel (hidden cards dealt to fit, as for the host's bots) and asks the champion,
+ * whose move is a sim code too.
  */
-import type { BotState, GameAction } from "$lib/api/client";
+import type { BotState } from "$lib/api/client";
 import { build, Observation, observe, type Bot } from "./bots/index.ts";
 import { duelState, rebuild } from "./host.ts";
 import { CHAMPION, type RatedBot } from "./roster.ts";
-import * as A from "./sim/actions.ts";
-import { NUMBERS, SUITS } from "./sim/cards.ts";
 import { Rng } from "./sim/rng.ts";
 
 /** A seat's state in the sim's codes, from wherever the game runs (null: not available). */
@@ -53,31 +51,4 @@ export class Advisor {
     this.asked.set(key, action);
     return action;
   }
-}
-
-const KINDS: Record<number, GameAction["kind"]> = {
-  [A.ENVIDO]: "envido",
-  [A.REAL_ENVIDO]: "real_envido",
-  [A.FALTA_ENVIDO]: "falta_envido",
-  [A.TRUCO]: "truco",
-  [A.RETRUCO]: "retruco",
-  [A.VALE_CUATRO]: "vale_cuatro",
-  [A.QUIERO]: "quiero",
-  [A.NO_QUIERO]: "no_quiero",
-  [A.MAZO]: "me_voy_al_mazo",
-};
-
-/** The table's move with that sim code among `actions`, or null if none is legal now. */
-export function toGameAction(code: number, actions: GameAction[]): GameAction | null {
-  if (A.isPlay(code)) {
-    const number = NUMBERS[code % 10];
-    const suit = SUITS[Math.floor(code / 10)];
-    return (
-      actions.find(
-        (a) => a.kind === "jugar" && a.card?.number === number && a.card.suit === suit,
-      ) ?? null
-    );
-  }
-  const kind = KINDS[code];
-  return kind ? (actions.find((a) => a.kind === kind) ?? null) : null;
 }

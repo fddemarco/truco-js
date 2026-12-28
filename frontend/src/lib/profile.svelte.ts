@@ -61,7 +61,7 @@ export interface Profile {
   cameraGestures: CameraGestures;
   /**
    * Opt-in: in strict pica-pica the champion bot whispers, as an aside, what it would play on
-   * the player's turn (assisted mode's casual style). Off by default; new games take it.
+   * the player's turn. Off by default; new games take it.
    */
   whispers: boolean;
   /** Opt-in: at a truco table on this device, playing for every partner too. */

@@ -11,7 +11,7 @@
 import { api } from "$lib/api/client";
 import { flags } from "$lib/flags";
 import { log } from "$lib/log";
-import { loadAssisted, loadHostedBots, loadKept, saveKept } from "$lib/table/storage";
+import { loadHostedBots, loadKept, loadWhispers, saveKept } from "$lib/table/storage";
 import { seatHeader } from "$lib/table/session.svelte";
 
 /** The champion's roster key (roster.ts CHAMPION), loaded only when a game may need it: the
@@ -31,7 +31,7 @@ export async function isChampionWin(
 ): Promise<boolean> {
   if (!flags.online) return false; // nowhere to send it
   if (seat === null || winner === null || winner === undefined || winner !== seat) return false;
-  if (loadAssisted(gameId) !== null || loadKept(gameId)) return false;
+  if (loadWhispers(gameId) || loadKept(gameId)) return false;
   const rivals = Object.entries(loadHostedBots(gameId)).filter(([s]) => Number(s) !== seat);
   if (rivals.length !== 1) return false; // one against one only
   return rivals[0][1].name === (await championKey());

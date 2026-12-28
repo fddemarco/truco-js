@@ -1,5 +1,5 @@
 /**
- * Assisted mode's voice: the champion's move told as an aside, not an order ("Pss... ancho de
+ * The champion's move told as an aside, not an order ("Pss... ancho de
  * espadas y un tres, redoblaría la apuesta"). Each kind of move has its own pool of lines, with
  * the hand's cards and tanto filled in; `Whisperer` picks among the lines of a pool it hasn't
  * used lately, so the companion never sounds like a script.

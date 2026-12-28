@@ -10,7 +10,7 @@ const l = (es: string, en: string): Text => ({ es, en });
 
 /** TeX without doubled backslashes. Never write `${` inside: it would interpolate. */
 const tex = String.raw;
-/** An assisted practice game against one of the table's bots. */
+/** A practice game against one of the table's bots. */
 const against = (rival: string) => ({ format: "pica_pica", mode: "strict", rival }) as const;
 
 export const CHAMPION_LEVELS: Level[] = [

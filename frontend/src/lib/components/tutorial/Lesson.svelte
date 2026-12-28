@@ -19,7 +19,7 @@
   import LessonBar from "$lib/learn/LessonBar.svelte";
   import LessonNav from "$lib/learn/LessonNav.svelte";
   import { lessonMarkdown } from "$lib/tutorial/markdown";
-  import { startAssisted, startPractice } from "$lib/tutorial/practice";
+  import { startPractice } from "$lib/tutorial/practice";
   import { completeLevel, nextLevel, stars } from "$lib/tutorial/progress.svelte";
   import { card, cards } from "$lib/tutorial/truco";
   import ResultMarker from "./ResultMarker.svelte";
@@ -108,10 +108,7 @@
 
   async function practice() {
     starting = true;
-    const { format, mode, rival } = level.practice;
-    practiceError = rival
-      ? await startAssisted(rival, level.id)
-      : await startPractice(format, mode, level.id);
+    practiceError = await startPractice(level);
     starting = false;
   }
 

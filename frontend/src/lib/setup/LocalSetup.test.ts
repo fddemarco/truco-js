@@ -19,7 +19,7 @@ import { CHAMPION, ROSTER } from "$lib/bots/roster";
 import { teamChampion } from "$lib/bots/teams";
 import { flags, type Flags } from "$lib/flags";
 import { DEFAULT_PROFILE, updateProfile } from "$lib/profile.svelte";
-import { loadAssisted } from "$lib/table/storage";
+import { loadWhispers } from "$lib/table/storage";
 import LocalSetup from "./LocalSetup.svelte";
 import { setupOf } from "./games";
 import { SAMPLES } from "./samples";
@@ -269,7 +269,7 @@ describe("partida local", () => {
     await click("switch", "Susurros del campeón");
     await click("button", "Cerrar");
     await started();
-    expect(loadAssisted("local.x")).toBe("whisper");
+    expect(loadWhispers("local.x")).toBe(true);
     await click("radio", "3 v 3");
     await click("button", /Personalizar/);
     expect(screen.queryByRole("switch", { name: "Susurros del campeón" })).toBeNull();

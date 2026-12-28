@@ -4,7 +4,7 @@ import { movedPath } from "./legacy";
 describe("movedPath", () => {
   it("sends truco's old pages under /truco, keeping the rest of the link", () => {
     expect(movedPath("/learn")).toBe("/truco/learn");
-    expect(movedPath("/learn/asistido")).toBe("/truco/learn/asistido");
+    expect(movedPath("/learn/machete")).toBe("/truco/learn/machete");
     expect(movedPath("/rules/")).toBe("/truco/rules");
     expect(movedPath("/rules/teams", "?x=1")).toBe("/truco/rules/teams?x=1");
   });

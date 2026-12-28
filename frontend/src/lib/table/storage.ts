@@ -14,9 +14,8 @@ interface StoredGame {
   bots?: Record<number, { token: string; name: string }>;
   // The seats one person plays at once, seeing the cards of all of them (a whole team).
   team?: number[];
-  // Assisted mode: the champion suggests this browser's moves, as the tutorial's coach (a
-  // pop-up with the move) or in casual play's whispers (an aside). Older games stored `true`.
-  assisted?: Assist | true;
+  // The champion whispers what it would play on this browser's turns. Older games stored how.
+  assisted?: true | string;
   // The partido was kept on the server as training material ($lib/training): sent once.
   kept?: boolean;
   // This browser's person in the game's room (ADR 0011): the same token as their seat's.
@@ -110,17 +109,13 @@ export function saveTeam(gameId: string, seats: number[]): void {
   writeGame(gameId, (g) => (g.team = seats));
 }
 
-/** How the champion helps at a table: the tutorial's coach or casual play's whispers. */
-export type Assist = "coach" | "whisper";
-
-/** How the champion suggests this browser's moves in a game (assisted mode), if it does. */
-export function loadAssisted(gameId: string): Assist | null {
-  const a = readGame(GAME_PREFIX + gameId)?.assisted;
-  return a === true ? "coach" : a === "coach" || a === "whisper" ? a : null;
+/** Whether the champion whispers its moves to this player in a game. */
+export function loadWhispers(gameId: string): boolean {
+  return !!readGame(GAME_PREFIX + gameId)?.assisted;
 }
 
-export function saveAssisted(gameId: string, assist: Assist): void {
-  writeGame(gameId, (g) => (g.assisted = assist));
+export function saveWhispers(gameId: string): void {
+  writeGame(gameId, (g) => (g.assisted = true));
 }
 
 /** Whether this game was already kept as training material ($lib/training). */

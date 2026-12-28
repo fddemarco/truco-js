@@ -284,15 +284,15 @@ describe("tableColumns", () => {
   });
 });
 
-describe("assisted games", () => {
-  it("remembers how the champion helps at a table, reading older games as the coach", async () => {
-    const { loadAssisted, saveAssisted } = await import("./table/storage");
+describe("the champion's whispers", () => {
+  it("are remembered by game, and an older game with its help still has it", async () => {
+    const { loadWhispers, saveWhispers } = await import("./table/storage");
     localStorage.clear();
-    expect(loadAssisted("g1")).toBeNull();
-    saveAssisted("g1", "whisper");
-    expect(loadAssisted("g1")).toBe("whisper");
-    localStorage.setItem("game:g2", JSON.stringify({ seats: {}, at: 1, assisted: true }));
-    expect(loadAssisted("g2")).toBe("coach");
+    expect(loadWhispers("g1")).toBe(false);
+    saveWhispers("g1");
+    expect(loadWhispers("g1")).toBe(true);
+    localStorage.setItem("game:g2", JSON.stringify({ seats: {}, at: 1, assisted: "coach" }));
+    expect(loadWhispers("g2")).toBe(true);
   });
 });
 

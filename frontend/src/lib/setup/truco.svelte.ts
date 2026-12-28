@@ -8,7 +8,7 @@ import { flags } from "$lib/flags";
 import { drawTeamNames } from "$lib/game";
 import { i18n, t } from "$lib/i18n.svelte";
 import { profile, updateProfile } from "$lib/profile.svelte";
-import { saveAssisted } from "$lib/table/storage";
+import { saveWhispers } from "$lib/table/storage";
 import { botCard, botGroups, botSeat, championOf, shortlist, type BotSources } from "./bots";
 import { partyOf, type BotMenu, type BotSeat, type Field, type SetupGame } from "./game";
 import { change, read, scoringInPlay, toOptions, withScoring } from "./options";
@@ -216,6 +216,6 @@ export const TRUCO: SetupGame<GameOptions> = {
       );
   },
   created(id, options) {
-    if (canWhisper(options) && profile.whispers) saveAssisted(id, "whisper");
+    if (canWhisper(options) && profile.whispers) saveWhispers(id);
   },
 };

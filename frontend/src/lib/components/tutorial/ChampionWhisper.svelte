@@ -10,7 +10,7 @@
   import type { Label } from "$lib/bots/roster";
   import type { Line } from "$lib/tutorial/whispers";
 
-  // Casual play's assisted mode: the champion, small in a corner, whispers an aside about the
+  // The champion, small in a corner, whispers an aside about the
   // move it would make ("Pss... ancho de espadas y un tres, redoblaría la apuesta") and is gone
   // after WHISPER_MS. It keeps company rather than instructs: no buttons.
   let { line, name, marker }: { line: Line | null; name: Label; marker: Marker } = $props();
