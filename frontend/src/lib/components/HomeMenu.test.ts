@@ -41,9 +41,7 @@ describe("HomeMenu", () => {
       "/truco/rules",
     );
     expect(screen.getByRole("link", { name: /^Ajustes/ }).getAttribute("href")).toBe("/settings");
-    expect(screen.getByRole("link", { name: /Tu perfil$/ }).getAttribute("href")).toBe(
-      "/settings/profile",
-    );
+    expect(screen.getByRole("link", { name: /Tu perfil$/ }).getAttribute("href")).toBe("/profile");
   });
 
   it("links to the learning path", () => {

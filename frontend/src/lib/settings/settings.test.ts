@@ -33,9 +33,9 @@ describe("the settings", () => {
     }
   });
 
-  it("leaves what is set before a game out of the table", () => {
-    expect(titles({ game: "truco", table: false })).toContain("settings.you");
-    expect(titles({ game: "truco", table: true })).not.toContain("settings.you");
+  it("leaves what goes to another page out of the table", () => {
+    expect(titles({ game: "truco", table: false })).toContain("settings.about");
+    expect(titles({ game: "truco", table: true })).not.toContain("settings.about");
   });
 
   it("has no tab with nothing in it", () => {
