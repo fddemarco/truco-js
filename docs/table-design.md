@@ -313,7 +313,9 @@ the bottom right on a computer and along the bottom on a phone:
   does dragging it up onto the felt.
 - **Playing the whole team, the hand is yours to choose.** Whoever plays for their partners too
   (Personalizar > Jugar por todo el equipo) goes round their hands with a small, dim arrow at
-  each side of the cards. The table never changes the hand by itself. A hand is bright only
+  each side of the cards. The table never changes the hand by itself, but for a pica-pica mano:
+  there the hand is always that of whoever is in the duelo, and the arrows are gone (their room
+  stays). A hand is bright only
   while it is the one due to play and dark (`brightness-50`) otherwise, and an arrow turns amber
   while it leads to the one due. The arrows keep their place as the cards are played. There is no curtain between them, and no señas
   bar: they already see every hand. The table itself stays still for the whole game: the same

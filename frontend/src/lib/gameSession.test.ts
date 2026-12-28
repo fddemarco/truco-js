@@ -180,6 +180,50 @@ describe("playing a whole team", () => {
     expect([game.seat, game.view?.me, game.revealed]).toEqual([2, 2, true]);
   });
 
+  it("shows whoever is in the duelo, and leaves the hand alone after the pica-pica", async () => {
+    const game = await team();
+    const duelo = async (version: number, duel: number[] | null, to_act: number) => {
+      answer({ version, duel, to_act });
+      await game.refresh();
+      await vi.waitFor(() => expect(game.turning).toBe(false));
+      return game.view?.me;
+    };
+    expect(await duelo(2, [1, 2], 1)).toBe(2); // the rival opens it
+    game.choose(0); // it can't be left
+    await vi.waitFor(() => expect([game.seat, game.view?.me]).toEqual([2, 2]));
+    expect(await duelo(3, [3, 0], 3)).toBe(0);
+    expect(await duelo(4, null, 2)).toBe(0); // a redonda: theirs to choose again
+  });
+
+  it("changes hands between duelos only once the last move has played out", async () => {
+    const game = await team();
+    const duel = (index: number) => (index < 2 ? [0, 1] : [2, 3]);
+    answer({
+      version: 3,
+      step: 3,
+      to_act: 2,
+      duel: [2, 3],
+      steps: [1, 2, 3].map((i) => move(i, 0)),
+    });
+    const steps = [1, 2, 3].map((i) => {
+      const step = move(i, 0);
+      const events = i === 2 ? [step.events[0], step.events[0]] : step.events;
+      return { ...step, events, view: { ...step.view, duel: duel(i) } };
+    });
+    vi.useFakeTimers();
+    game.show(view({ ...table, me: 0, steps }));
+    const beatAt = () => [game.view?.version, game.seat];
+    expect(beatAt()).toEqual([1, 0]);
+    await vi.advanceTimersByTimeAsync(game.beat!.ms);
+    expect(beatAt()).toEqual([2, 0]); // the duelo's last move, with two beats
+    await vi.advanceTimersByTimeAsync(game.beat!.ms);
+    expect(beatAt()).toEqual([2, 0]);
+    await vi.advanceTimersByTimeAsync(game.beat!.ms);
+    expect(game.seat).toBe(2); // the next step starts: the other hand
+    expect(game.view?.me).toBe(2);
+    game["queue"].stop();
+  });
+
   it("drops the table asked for before turning", async () => {
     const game = await team();
     game.choose(2);
