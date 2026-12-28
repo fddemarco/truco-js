@@ -46,7 +46,7 @@
   </div>
 {/snippet}
 
-<div class="hub relative mx-auto max-w-6xl">
+<div class="hub relative mx-auto max-w-6xl" data-pet-table>
   <div class="dark" aria-hidden="true"></div>
 
   <HomeHeader />
@@ -74,7 +74,8 @@
 
   {#each groups as group (group.id)}
     <section class="mt-9" aria-labelledby="hub-{group.id}">
-      <h2 id="hub-{group.id}" class="ink relative z-10 mb-3 text-3xl">{t(group.title)}</h2>
+      <!-- Under the pet, when it looks over a box's edge. -->
+      <h2 id="hub-{group.id}" class="ink relative z-1 mb-3 text-3xl">{t(group.title)}</h2>
       <ul
         class="grid grid-cols-2 gap-x-4 gap-y-6 sm:gap-x-7 sm:gap-y-8 md:grid-cols-3 lg:grid-cols-4"
       >

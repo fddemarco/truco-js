@@ -34,12 +34,12 @@ The table is a stack of layers. Each layer is positioned over the whole scene
 (`position: absolute; inset: 0`) and has its own z-index. A layer never makes room for the
 one above it.
 
-| Layer                   | What is in it                                                                                                                                                                                                    | z-index                           |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| Board (`.layer-board`)  | the floor, the felt, the seats, the played cards and the mazo, cards in flight, banners and the deal countdown                                                                                                   | `--z-board` (0)                   |
+| Layer                   | What is in it                                                                                                                                                                                 | z-index                           |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| Board (`.layer-board`)  | the floor, the felt, the seats, the played cards and the mazo, cards in flight, banners and the deal countdown                                                                                | `--z-board` (0)                   |
 | Controls (`.layer-hud`) | desktop: the rail (☰, scoreboard, Modo Fiesta, prompt) and the dock (TableInputs, the señas bar, the hand, the action panel). Phone: the top bar, the mano strip, the dock, voice and camera | `--z-hud` (10)                    |
-| Panels                  | the menus, the phone's sheet and their backdrop (inside the controls layer, above its other parts)                                                            | higher, inside the controls layer |
-| Takeovers               | PartyReveal, GameOver, MatchEnded (a game that ended early), the phone's turn-upright notice; the settings, how to play (`PanelDialog`) and Modo Fiesta's dialogs (fixed, above the scene) | 50 and up                         |
+| Panels                  | the menus, the phone's sheet and their backdrop (inside the controls layer, above its other parts)                                                                                            | higher, inside the controls layer |
+| Takeovers               | PartyReveal, GameOver, MatchEnded (a game that ended early), the phone's turn-upright notice; the settings, how to play (`PanelDialog`) and Modo Fiesta's dialogs (fixed, above the scene)    | 50 and up                         |
 
 Rules:
 
@@ -242,14 +242,18 @@ Night follows the device until the player chooses with the button in the homes' 
 - **What is behind the page stays put.** Wood, sun and paper are one layer (`body::before` in `app.css`), as tall as the window ever gets and laid from the top by `rem` and `vw`: a phone's bars hide after a scroll, and anything sized or centred by the window's height jumps when they do. `src/lib/textures.test.ts` checks it.
 - **By night the title is the lamp:** its matches light up and the wood gets darker away from them. The boxes don't: every game is as bright as truco, or the far ones look switched off.
 - **Nocturna is there by night,** on a wide window (1200px), in the middle of the room between the corner's buttons and the words under it. She has nothing with her: her matchbox is for the tables. By day there is nobody.
-- **In the app for phones a pet lives there,** day and night, under the title and beside the way into the shop: the one chosen in the shop, or Nocturna and Pochoclo by their hours. It never leaves, and a tap gets an answer, never a prize.
+- **In the app for phones a pet lives there,** day and night, under the title and beside the way into the shop: the one chosen in the shop, or Nocturna and Pochoclo by their hours. It has the run of the table (`lib/mascots/home.ts`): it hides in the games' boxes, gets up on them, plays, and goes back to its place.
+  - It walks over anything, but it stops only where it covers nothing. The one exception is its eyes over a box's edge, where they cover the least.
+  - It is always somewhere in sight: when the page is scrolled away from it, it turns up in a box that is.
+  - Found with a tap, it hides in another box, and the third time it gives up. A tap on the bare table calls it. None of it ever pays, says anything about a game, or takes a tap meant for one: walking, it can't be tapped.
+  - With reduced motion it stays in its place, and still answers.
 - **A game that isn't there yet is shut, dimmed and says Próximamente,** with its line of text still readable.
 - **The app's icon is its name in lit matches, with Nocturna's green eyes in the dark behind** (`appIcon` in `scripts/generate-cards.mjs`): the browser's tab, the phone's home screen and the installed app.
 - **A home scrolls the whole window.** On the hub the header is only its buttons (language, night, profile), which stay in place while the table scrolls under them. Never an empty strip of table: it cut the boxes in mid-air.
 - **The bar talks.** Titles and the lines under them are said by someone at the table, about that game: its bluff, its bad luck, its arguments. A line that would fit any other games site ("choose a game", "fun for everyone") is rewritten. Buttons, settings and rules stay plain, so what a thing does is never a riddle.
 - **Truco's home is the same table,** with its matchbook just picked up as the only title: matches spell the app's name, on the hub and small in the logo, and nothing else. Its matches are the only ones there: the two ways to play are plain signs in its yellow and ink, and learning and the reglamento are the four (the worst card) and the ancho de espadas (the one that ends arguments). No panels or lists of icons.
 - **Nothing moves by itself** but the title's flames, a few drawings a second and still with reduced motion.
-- **No game's box moves,** by itself or when it is pointed at: only the drawn ones could, so some games looked alive and the painted ones dead. A box is a still picture for every game or for none.
+- **No game's box moves,** by itself or when it is pointed at: only the drawn ones could, so some games looked alive and the painted ones dead. A box is a still picture for every game or for none. The one exception is a pet getting in or out, which shakes its box for half a second.
 
 ## Colour
 
@@ -282,11 +286,11 @@ animated felt held the page at about 15 fps.
 Laid out like a poker client's action panel (`ActionPanel`, slots from `panelSlots`), at
 the bottom right on a computer and along the bottom on a phone:
 
-| Row                        | Slots                                                                                                                                                  |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Envido (the bet sizes)     | Envido · Real envido · Falta envido (the all-in)                                                                                                       |
-| Envido, during a flor      | Flor · Contraflor · Contraflor al resto, with the envido's keys: a flor closes the envido, so the two are never both possible                            |
-| Main (fold / call / raise) | No quiero, Son buenas or the mazo · Quiero, Aceptar perdón or your tanto · Truco, then Quiero retruco / Quiero vale cuatro                             |
+| Row                        | Slots                                                                                                                                               |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Envido (the bet sizes)     | Envido · Real envido · Falta envido (the all-in)                                                                                                    |
+| Envido, during a flor      | Flor · Contraflor · Contraflor al resto, with the envido's keys: a flor closes the envido, so the two are never both possible                       |
+| Main (fold / call / raise) | No quiero, Son buenas or the mazo · Quiero, Aceptar perdón or your tanto · Truco, then Quiero retruco / Quiero vale cuatro                          |
 | Extras                     | the mazo when No quiero has its slot, other numbers to declare; in interactive mode, the arrow, Reclamar and Objetar. The row stays even when empty |
 
 - **A slot never moves and never disappears.** With nothing legal, it shows the move it

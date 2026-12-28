@@ -148,6 +148,7 @@ export const cat = (game?: string): string => `
     ${inner("M160 114C164 134 158 154 158 176M174 136C171 150 171 162 170 176")}
     ${inner("M110 166C104 138 122 122 140 130C152 137 155 154 149 172")}
     ${inner("M176 172v6M166 172v6", 1.8)}
+    <g class="swat">${one(["M174 112C186 126 196 140 206 162H214", 11])}</g>
     <g class="tip">${one(["M104 164C108 182 134 185 150 180C164 176 169 163 162 154", 10])}</g>
     <g transform="translate(168 48) rotate(-6) scale(.92)"><g class="nod">${catHead}</g></g>
   </g>
@@ -292,6 +293,9 @@ export const left = (what: Thing, game: string): string =>
   what === "box"
     ? `<ellipse cx="0" cy="1" rx="40" ry="5" fill="rgb(0 0 0/.45)"/>${boxArt(game, -39, -66, "bottom")}`
     : THINGS[what];
+
+/** A match lying down, its middle on 0 0. */
+export const MATCH = `<path d="M-34 0H26" stroke="${INK}" stroke-width="13"/><path d="M-34 0H26" stroke="#f6dfa8" stroke-width="7.500"/><ellipse cx="32" cy="0" rx="10" ry="7.500" fill="#d8392b" class="fine"/>`;
 
 const THINGS: Record<Exclude<Thing, "box">, string> = {
   ball,
