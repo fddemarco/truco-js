@@ -109,7 +109,7 @@ Every score on a table is kept with fire matches, as in any club. Four matches m
 
 All of them are drawn for Novato as the player, with Novata as the pupil. Novata’s version is still missing.
 Seven of the first plan were left out, because the pictures tell the story without them: 1.1b, 1.2a, 1.3, 1.3d, 2.1a, 2.3a and 5.1. The other numbers stay, because later chapters use them.
-The chapter is told in two parts, `opening` until 6.1 and `teacher` from 6.2. Between them the player plays Roca: a partido to 15 that can’t be won, where he teaches the basics with fixed hands. It stops at match point, and 6.2 and 6.3 are its last mano. The partido isn’t built yet, so for now one part follows the other.
+The chapter is told in two parts, `opening` until 6.1 and `teacher` from 6.2. Between them the player plays Roca: a partido to 15 that can’t be won, where he teaches the basics with fixed hands. It stops at match point, and 6.2 and 6.3 are its last mano. How it goes is in [story-mode.md](story-mode.md#the-lesson).
 The places below are how they were asked for. Where a picture is different, the picture wins: start from it when a later chapter comes back to that place.
 
 ### The street (1.1, 1.1a, 1.3a, 7.3, 7.3a)

@@ -6,7 +6,17 @@
   import { profile } from "$lib/profile.svelte";
   import Comic from "./comics/Comic.svelte";
   import LeaguePage from "./LeaguePage.svelte";
-  import { comicDue, comicsOf, isOpen, look, readComic, story, waitLeft } from "./story.svelte";
+  import LessonCard from "./lesson/LessonCard.svelte";
+  import {
+    comicDue,
+    comicsOf,
+    isOpen,
+    lessonDue,
+    look,
+    readComic,
+    story,
+    waitLeft,
+  } from "./story.svelte";
   import StoryMap from "./StoryMap.svelte";
   import { TIER_IDS, type TierId } from "./tiers";
 
@@ -20,6 +30,9 @@
   const comics = $derived(comicsOf(id));
   let again = $state<number | null>(null);
   const comic = $derived(again === null ? comicDue(id) : (comics[again] ?? null));
+
+  // Roca's lesson comes between two of them: from the comic, straight to his table.
+  let toTable = $state(false);
 
   // The clock of a trip. It only runs while there is something to wait for.
   let now = $state(Date.now());
@@ -81,7 +94,9 @@
         {/if}
       </div>
       <!-- A league is another one each time: nothing of the last stays. -->
-      {#key id}<LeaguePage {id} {me} {left} />{/key}
+      {#key id}
+        {#if lessonDue(id)}<LessonCard now={toTable} />{:else}<LeaguePage {id} {me} {left} />{/if}
+      {/key}
     </div>
   </div>
 </div>
@@ -90,9 +105,10 @@
   {#key comic}
     <Comic
       {comic}
-      more={comic !== comics.at(-1)}
+      more={again !== null && comic !== comics.at(-1)}
       onDone={() => {
         readComic(comic);
+        toTable = again === null && lessonDue(id);
         if (again !== null) again = again + 1 < comics.length ? again + 1 : null;
       }}
     />

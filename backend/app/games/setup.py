@@ -11,6 +11,7 @@ from app.games.characters import CHARACTER_NAMES, assign_characters
 from app.games.platform import GameError, Seat
 from app.games.schemas import (
     ChainInfo,
+    FixedDeals,
     GameCreate,
     GameOptions,
     ModifierInfo,
@@ -19,7 +20,7 @@ from app.games.schemas import (
     ScoringSetup,
     SeatSetup,
 )
-from app.truco.config import GameConfig
+from app.truco.config import Format, GameConfig, RuleMode
 from app.truco.envido import EnvidoCall
 from app.truco.party.run import catalogue
 from app.truco.party.setup import PartySetup
@@ -137,6 +138,24 @@ def config(body: GameOptions) -> GameConfig:
         raise
     except GameError as e:
         raise SetupError(str(e)) from e
+
+
+def deals(body: GameCreate) -> FixedDeals | None:
+    """A lesson's fixed cards, where they are allowed."""
+    fixed = body.deals
+    if fixed is None:
+        return None
+    if (
+        body.format != Format.PICA_PICA
+        or body.mode != RuleMode.STRICT
+        or body.party is not None
+        or sum(s.kind == "human" for s in body.seats) != 1
+    ):
+        raise SetupError("fixed deals are for one person against a bot, one against one, strict")
+    for mano in [*fixed.manos, *([fixed.match_point] if fixed.match_point else [])]:
+        if len({*mano[0], *mano[1]}) != 6:
+            raise SetupError("a fixed deal repeats a card")
+    return fixed
 
 
 def team_names(body: GameOptions) -> tuple[str, str] | None:

@@ -92,13 +92,25 @@ The extra partido comes in fewer than 1 league in 100. The Nacional was measured
 
 The other matches of each round are played by the rivals' own bots in the browser, as soon as the player's ends, so the table is true. They go by the reglamento to the league's points, because the bots' sim has no flor.
 
+## The lesson
+
+Between the two parts of chapter 1 the player plays Roca at truco's own table, one against one and to 15, by the reglamento and without flor.
+
+- **The cards are fixed**, eight manos with one lesson each: the cards that win, the first ronda, counting the envido, the tie that the mano wins, singing the truco, being sung one, leaving in time, and the envido before the truco. After them come manos where the player just plays.
+- **It can't be won.** Whatever the player does, Roca gets to match point, in 16 manos at most.
+- **It stops at match point**, with the cards of the comic's bluff on the table, and the second part plays that last mano.
+- What can be sung is lit as Roca explains it. Answering and playing a card always are.
+- Roca never says what he can't know. A hint about the player's cards comes from the narrator.
+- "Ya sé jugar" skips the rest and goes on to the second part. It isn't a partido of any league: nothing is won or lost.
+- Closing the app leaves it halfway, and the league's page goes back to it. If the table is gone or was given up, it starts again.
+
 ## What is missing
+
 
 - The achievement for beating champions.
 - Most of the story, told with comics: what happens before each league, and who Roca was. It is written in [the script](story-script.md), and [how to ask for its pictures](story-prompts.md) too. For now Roca says it in three sentences at the last partido.
-- The partido against Roca between the two parts of chapter 1: to 15, with fixed hands that teach the basics, until he is at match point. For now the second part follows the first.
 - Chapter 1 for Novata: its pictures have Novato as the player.
 - The pin of the avatar `roca_campeon`: it has two crossed matches, and in the script it is Ignitro's logo.
 - With partners: 2 v 2 and 3 v 3.
 
-Why the progress is on the device: [the record](adr/2026-12-27-story-progress-stays-on-the-device.md). Why it looks like this: [the UI decision](ui-decisions/2026-12-27-the-story-is-a-map.md). Why the avatars are locked on the device and not by the API: [the record](adr/2026-12-27-avatars-are-won-on-the-device.md). Why fósforos and not money skip the waits: [the record](adr/2026-12-27-waits-are-skipped-with-fosforos-never-money.md).
+Why the progress is on the device: [the record](adr/2026-12-27-story-progress-stays-on-the-device.md). Why it looks like this: [the UI decision](ui-decisions/2026-12-27-the-story-is-a-map.md). Why the avatars are locked on the device and not by the API: [the record](adr/2026-12-27-avatars-are-won-on-the-device.md). Why fósforos and not money skip the waits: [the record](adr/2026-12-27-waits-are-skipped-with-fosforos-never-money.md). How the lesson gets its cards: [the record](adr/2026-12-28-a-lessons-cards-come-with-the-table.md), and how it looks: [the UI decision](ui-decisions/2026-12-28-roca-teaches-at-the-real-table.md).

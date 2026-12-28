@@ -212,7 +212,7 @@ curl -s -X POST $API/games -H 'content-type: application/json' -d '{
 |---|---|---|---|
 | `GET /api/games/scoring` | | | the canto chains with the reglamento's points, and the default `target` (30) |
 | `GET /api/games/party/modifiers` | | | the Modo Fiesta catalogue |
-| `POST /api/games` | | `GameCreate` (truco): `game` (`truco`, the default; other games have their own create route), `mode`, `format`, `seats`, optional `scoring`, `team_names`, `speed` (`normal`, `fast`, `instant`) and `party` | 201 `{id, host_token, bot_tokens}` |
+| `POST /api/games` | | `GameCreate` (truco): `game` (`truco`, the default; other games have their own create route), `mode`, `format`, `seats`, optional `scoring`, `team_names`, `speed` (`normal`, `fast`, `instant`) `party`, and `deals` (a lesson's fixed cards, below) | 201 `{id, host_token, bot_tokens}` |
 | `POST /api/games/{id}/join` | | `{"seat": 0, "name": "...", "character": "roca"}` (name and character optional) | `{seat, token}` |
 | `GET /api/games/{id}?look=&since=` | `X-Seat-Token` (optional: without it you are a spectator, who sees the game as played with no card information: no hand, no tanto, no señas) | | the view of any game: `game` says which (truco's is a `GameView`, any other's its own) |
 | `POST /api/games/{id}/act` | `X-Seat-Token` | `{"action": {...}, "look": 2, "since": 14}` | the view |
@@ -256,6 +256,8 @@ A seat in `POST /api/games`:
 {"kind": "bot", "bot_preset": "envidioso", "marker": "estrella"}   // a preset (GET /api/bots/presets)
 {"kind": "client_bot", "client_bot": "<name from the frontend's roster>"}  // any format and mode
 ```
+
+`deals` gives a lesson its cards instead of a shuffled mazo: `{"dealer": 1, "manos": [[[0, 1, 2], [3, 4, 5]]], "match_point": null}`, with seat 0's three cards and then seat 1's, as the codes of `app/truco/codes.py`. After the last mano the mazo is shuffled, and `match_point` is dealt instead once somebody is one point away. Only for one person against a bot, one against one and strict: anything else answers 422, and a room can't ask for it.
 
 Characters: `tiburon`, `maniaca`, `roca`, `novato`, `calculadora`, `fanfarron`, `cabulera`, `sombra`, `cazadora` and `voltio`. Without one, each seat draws a free one at random. `scoring` is `{"target": 15, "chains": [{"chain": ["envido", "envido"], "quiero": 5}]}`, and anything left out plays as the reglamento. It also takes the variants of [truco-variants.md](truco-variants.md): `flor` (`true`), `falta` (`reglamento`, `puntero`, `partido`), `early_mazo` (1 or 2) and `pica_pica` (`suma`, `diferencia`).
 

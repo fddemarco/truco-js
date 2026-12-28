@@ -34,4 +34,8 @@ It is behind the `story` flag, and `/dev` starts it at any league.
   A comic's id is stored on players' devices: it never changes.
   Lines go in the box; `words`, over the picture, are only for a canto, a laugh or a score. Their places were set by eye: look at them again after changing one, in both languages, on a wide screen and on a phone. A line has room for three rows on a phone.
   Its music is `scripts/music/scores/story.ts` (`pnpm music story/<name>`), played by `scoreScene` (`audio.svelte.ts`) in the place of the playlist. The rain and the blip are `tools/sounds/effects.py`.
+- `lib/story/lesson/`: the partido where Roca teaches, between `opening` and `teacher`. The cards and how he plays them are in `lib/bots/rocaLesson.ts`, what is said and when in `lines.ts`, and `Lesson` holds the table while he speaks (`holds` and `holdsDeal` of `gameSession`).
+  `story().lesson` is its table and `taught` says that it is over; `lessonDue` and `comicDue` say what comes next.
+  After changing a card, a button or one of his rules, run `rocaLesson.test.ts`: it plays every choice, and he must always get to match point.
+  `SpeechBox` is the dialog box, the same here and in the comics.
 - Its texts are in `lib/truco/messages.ts`. The player's character never speaks, and nothing says whether it is Novato or Novata.

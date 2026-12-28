@@ -1,0 +1,52 @@
+<script lang="ts">
+  import { onMount } from "svelte";
+  import { goto } from "$app/navigation";
+  import { t } from "$lib/i18n.svelte";
+  import { warmLocalTable } from "$lib/local/server";
+  import RocaSays from "../RocaSays.svelte";
+  import { story, taught } from "../story.svelte";
+  import { dealLesson } from "./table";
+
+  // The partido against Roca, in the place of the league until it is played or skipped. It goes
+  // on where it was left.
+  let { now }: { /** Straight to the table: the comic has just got there. */ now: boolean } =
+    $props();
+
+  let busy = $state(false);
+  let error = $state<string | null>(null);
+
+  onMount(warmLocalTable);
+  $effect(() => {
+    if (now) void play();
+  });
+
+  async function play() {
+    if (busy) return;
+    busy = true;
+    error = null;
+    const dealt = await dealLesson();
+    if ("error" in dealt) {
+      error = dealt.error;
+      busy = false;
+    } else await goto(dealt.path);
+  }
+</script>
+
+<section
+  class="space-y-4 rounded-2xl border border-amber-100/15 bg-black/25 p-4 text-center"
+  aria-labelledby="story-lesson"
+>
+  <h2 id="story-lesson" class="text-xl font-black text-amber-200">
+    {t("truco.lesson.title")}
+  </h2>
+  <div class="text-left"><RocaSays text={t("truco.lesson.invite")} /></div>
+  <div class="flex flex-wrap justify-center gap-3">
+    <button type="button" class="btn btn-primary" disabled={busy} onclick={play}
+      >{t(story().lesson ? "truco.story.resume" : "truco.comic.end")}</button
+    >
+    <button type="button" class="btn" disabled={busy} onclick={taught}
+      >{t("truco.lesson.skip")}</button
+    >
+  </div>
+  {#if error}<p class="font-semibold text-red-300" role="alert">{error}</p>{/if}
+</section>

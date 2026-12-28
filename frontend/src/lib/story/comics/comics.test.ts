@@ -2,7 +2,15 @@ import { fireEvent, render, screen } from "@testing-library/svelte";
 import { existsSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import messages from "$lib/truco/messages";
-import { comicDue, comicsOf, parseStory, readComic, setStory, startLeague } from "../story.svelte";
+import {
+  comicDue,
+  comicsOf,
+  parseStory,
+  readComic,
+  setStory,
+  startLeague,
+  taught,
+} from "../story.svelte";
 import Comic from "./Comic.svelte";
 import { COMIC_IDS, musicOf, pictureOf, shotsOf, type ComicId } from "./comics";
 
@@ -105,6 +113,8 @@ describe("the comics", () => {
   it("come up once, one after the other before their league, and only to who is in them", () => {
     expect(comicDue("barrial")).toBe("opening");
     readComic("opening");
+    expect(comicDue("barrial")).toBeNull(); // Roca's lesson comes first
+    taught();
     expect(comicDue("barrial")).toBe("teacher");
     readComic("teacher");
     expect(comicDue("barrial")).toBeNull();

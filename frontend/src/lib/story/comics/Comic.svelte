@@ -1,11 +1,11 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { playFile, scoreScene } from "$lib/audio.svelte";
-  import { avatarSrc, CHARACTER_NAMES } from "$lib/avatar/avatar";
+  import { scoreScene } from "$lib/audio.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import { t } from "$lib/i18n.svelte";
   import type { MessageKey } from "$lib/i18n.svelte";
   import { profile, updateProfile } from "$lib/profile.svelte";
+  import SpeechBox from "../SpeechBox.svelte";
   import { musicOf, pictureOf, shotsOf, type ComicId, type Shot, type View } from "./comics";
 
   // A comic over the whole window, one picture at a time, with a dialog box under it as in the
@@ -44,36 +44,11 @@
 
   // ---- What is said
   const say = (key: string) => t(`truco.comic.${comic}.${key}` as MessageKey);
-  const LETTER_MS = 28;
-  /** The picture is seen for a moment before anybody speaks over it. */
-  const PAUSE_MS = 700;
   const who = $derived(says[line] ?? null);
   const text = $derived(says.length ? say(`${shot.id}.${line}`) : "");
-  let written = $state(0);
-  const writing = $derived(written < text.length);
-
-  $effect(() => {
-    const { length } = text;
-    if (calm || back) {
-      written = length;
-      return;
-    }
-    written = 0;
-    // A line with a voice is heard, not typed.
-    const voice = line + 1 === says.length && shot.voice;
-    const pitch = who === "roca" ? 0.7 : who ? 1.5 : 1;
-    let timer = setTimeout(write, line ? 0 : PAUSE_MS);
-    function write() {
-      if (written >= length) return; // a tap has written it all
-      if (!written && voice) playFile(voice);
-      written += 1;
-      const letter = text[written - 1];
-      if (!voice && written % 3 === 1 && letter !== " ") playFile("/audio/story/letter.ogg", pitch);
-      if (written >= length) return;
-      timer = setTimeout(write, /[.,:?!]/.test(letter) ? LETTER_MS * 6 : LETTER_MS);
-    }
-    return () => clearTimeout(timer);
-  });
+  let box = $state<ReturnType<typeof SpeechBox>>();
+  /** The picture is seen for a moment before anybody speaks over it. */
+  const PAUSE_MS = 700;
 
   // ---- What sounds
   let score: ReturnType<typeof scoreScene> | null = null;
@@ -88,10 +63,7 @@
   });
 
   function next() {
-    if (writing) {
-      written = text.length;
-      return sound();
-    }
+    if (box?.finish()) return sound();
     back = false;
     if (line + 1 < says.length) line += 1;
     else if (at + 1 >= shots.length) return onDone();
@@ -204,18 +176,14 @@
     </div>
   </div>
   <div class="foot">
-    <div class="box" class:silent={!text}>
-      {#if who}
-        <img class="face" src={avatarSrc(who)} alt="" draggable="false" />
-        <span class="name">{CHARACTER_NAMES[who]}</span>
-      {/if}
-      <!-- All of it is there from the start, so that no word jumps to the next line. -->
-      <p class="line" class:told={!who} aria-hidden="true">
-        {text.slice(0, written)}<span class="unwritten">{text.slice(written)}</span>
-      </p>
-      <p class="sr-only" aria-live="polite">{text}</p>
-      {#if text && !writing}<span class="more" aria-hidden="true"></span>{/if}
-    </div>
+    <SpeechBox
+      bind:this={box}
+      {who}
+      {text}
+      pause={line ? 0 : PAUSE_MS}
+      whole={calm || back}
+      voice={line + 1 === says.length ? shot.voice : undefined}
+    />
     <button
       type="button"
       class="skip"
@@ -280,7 +248,9 @@
   .skip:disabled {
     visibility: hidden;
   }
-  /* The box: its letters are large, its edge is double, and it is always as tall. */
+  .foot > :global(.box) {
+    grid-column: 1 / -1;
+  }
   .foot {
     display: grid;
     flex: none;
@@ -291,74 +261,6 @@
   }
   .foot .skip {
     justify-self: start;
-  }
-  .box {
-    position: relative;
-    display: flex;
-    min-height: 6.9rem;
-    grid-column: 1 / -1;
-    align-items: center;
-    gap: 0.9rem;
-    border: 3px solid #fff4e2;
-    border-radius: 0.6rem;
-    margin-top: 0.7rem;
-    padding: 0.8rem 1.6rem 0.8rem 0.8rem;
-    background: linear-gradient(#2b2f6b, #14163a);
-    box-shadow:
-      0 0 0 3px #14163a,
-      0 0 0 5px #b98a3e,
-      inset 0 0 0 2px #0b0c22;
-    color: #fff;
-  }
-  .silent {
-    visibility: hidden;
-  }
-  .face {
-    width: 4.5rem;
-    height: 4.5rem;
-    flex: none;
-    border: 2px solid #fff4e2;
-    border-radius: 0.35rem;
-    background: #6f86c9;
-    object-fit: cover;
-  }
-  .name {
-    position: absolute;
-    top: -0.95rem;
-    left: 0.9rem;
-    border: 2px solid #fff4e2;
-    border-radius: 0.35rem;
-    padding: 0.05rem 0.7rem;
-    background: #7a1f2b;
-    font-weight: 800;
-  }
-  .line {
-    flex: 1;
-    font-size: 1.1rem;
-    font-weight: 600;
-    line-height: 1.35;
-    text-shadow: 1px 2px 0 #07081a;
-  }
-  .told {
-    padding-left: 0.6rem;
-    color: #ffe9b8;
-  }
-  .unwritten {
-    visibility: hidden;
-  }
-  .more {
-    position: absolute;
-    right: 0.8rem;
-    bottom: 0.6rem;
-    border: 0.45rem solid transparent;
-    border-top-color: var(--color-amber-300);
-    border-bottom: 0;
-    animation: more 0.9s steps(2) infinite;
-  }
-  @keyframes more {
-    to {
-      translate: 0 0.35rem;
-    }
   }
   .go {
     min-width: 9rem;
@@ -372,30 +274,12 @@
       grid-template-columns: auto 1fr auto;
       align-self: center;
     }
-    .box {
-      min-height: 6.4rem;
+    .foot > :global(.box) {
       grid-column: 2;
       grid-row: 1;
     }
     .foot .skip {
       grid-column: 1;
-    }
-    .line {
-      font-size: 1.35rem;
-    }
-  }
-  /* A phone on its side has no room for all that. */
-  @media (max-height: 480px) {
-    .box {
-      min-height: 4.4rem;
-      padding-block: 0.4rem;
-    }
-    .face {
-      width: 3.4rem;
-      height: 3.4rem;
-    }
-    .line {
-      font-size: 1.05rem;
     }
   }
   /* The stage is as large as fits, from the picture's own shape to one a little wider than tall. */
@@ -620,7 +504,6 @@
     .shot.shot,
     .camera,
     .camera p,
-    .more,
     .shake {
       animation: none;
     }

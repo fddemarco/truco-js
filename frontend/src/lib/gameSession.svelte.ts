@@ -29,6 +29,11 @@ export class TrucoSession extends TableSession<GameView, Beat> {
   // The client-side bots this browser plays (it created the game with some): loaded on demand,
   // since the bots bring their tables.
   private hostBots: Promise<HostBots> | null = null;
+  /** Whether this browser's bots wait before moving (a lesson that is speaking): ask them again
+   * with `refresh`. */
+  holds: ((latest: GameView) => boolean) | null = null;
+  /** Whether the table waits before dealing the next mano: it deals when it is asked for. */
+  holdsDeal: ((latest: GameView) => boolean) | null = null;
   // The partido's end was checked for a win over the champion to keep ($lib/training).
   private trainingChecked = false;
 
@@ -73,6 +78,11 @@ export class TrucoSession extends TableSession<GameView, Beat> {
         },
       }) as Promise<ApiResult<unknown>>,
     );
+  }
+
+  override async refresh(): Promise<void> {
+    if (this.latest && this.holdsDeal?.(this.latest)) return;
+    await super.refresh();
   }
 
   protected override beatsFor(next: GameView, latest: GameView | null, lastStep: number): Beat[] {
@@ -122,6 +132,7 @@ export class TrucoSession extends TableSession<GameView, Beat> {
   private async driveBots(next: GameView): Promise<void> {
     let turn = next.to_act;
     if (!this.hostBots || turn === null || turn === undefined || turn in this.tokens) return;
+    if (this.holds?.(next)) return;
     const bots = await this.hostBots;
     let unseen = false; // moves made that no refresh has asked for
     let asking = false;
