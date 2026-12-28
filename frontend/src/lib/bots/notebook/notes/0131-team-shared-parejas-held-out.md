@@ -16,9 +16,9 @@ pnpm lab team compare team-shared-parejas --vs team-deep-parejas --players 4 --s
 
 2 v 2, 500 duplicate partido pairs per opponent, seed 5000. Pool: 13 teams; held out: local-tuned-table@oracle, local-farolero-table@oracle, local-callado-table@oracle+local-farolero-table@oracle, local-tuned-table@oracle+local-sheriff-table@oracle, local-tuned-table@live, planner:samples=16,share=1.
 
-| Bot | Pool | vs team-deep-parejas | Held out | vs team-deep-parejas | Worst held out | Without señas | vs team-deep-parejas | Against team-deep-parejas | p95 ms |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| team-shared-parejas | 87.8% | +13.8% +/- 1.2 | 81.9% | +13.4% +/- 1.6 | planner:samples=16,share=1 70.3% | 86.1% | +14.8% +/- 1.1 | 68.8% | 0.017 |
+| Bot                 | Pool  | vs team-deep-parejas | Held out | vs team-deep-parejas | Worst held out                   | Without señas | vs team-deep-parejas | Against team-deep-parejas | p95 ms |
+| ------------------- | ----- | -------------------- | -------- | -------------------- | -------------------------------- | ------------- | -------------------- | ------------------------- | ------ |
+| team-shared-parejas | 87.8% | +13.8% +/- 1.2       | 81.9%    | +13.4% +/- 1.6       | planner:samples=16,share=1 70.3% | 86.1%         | +14.8% +/- 1.1       | 68.8%                     | 0.017  |
 
 40 s.
 

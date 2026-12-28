@@ -16,9 +16,9 @@ pnpm lab team compare team-senas-redonda --vs team-deep-redonda --players 6 --un
 
 3 v 3, 500 duplicate partido pairs per opponent, seed 5000. Pool: 14 teams; held out: local-sheriff-table@socio, local-ahorrativo-table@live, local-caller-table@liar, local-mentiroso-table@liar, local-envidioso-table@live, local-farolero-table@live, local-tuned-table@socio, local-callado-table@liar+local-faltero-table@live, planner:samples=16,share=0.
 
-| Bot | Pool | vs team-deep-redonda | Held out | vs team-deep-redonda | Worst held out | Without señas | vs team-deep-redonda | Against team-deep-redonda | p95 ms |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| team-senas-redonda | 86.5% | +2.7% +/- 0.9 | 84.3% | +3.5% +/- 1.0 | planner:samples=16,share=0 64.6% | 85.4% | +2.5% +/- 0.9 | 58.2% | 0.008 |
+| Bot                | Pool  | vs team-deep-redonda | Held out | vs team-deep-redonda | Worst held out                   | Without señas | vs team-deep-redonda | Against team-deep-redonda | p95 ms |
+| ------------------ | ----- | -------------------- | -------- | -------------------- | -------------------------------- | ------------- | -------------------- | ------------------------- | ------ |
+| team-senas-redonda | 86.5% | +2.7% +/- 0.9        | 84.3%    | +3.5% +/- 1.0        | planner:samples=16,share=0 64.6% | 85.4%         | +2.5% +/- 0.9        | 58.2%                     | 0.008  |
 
 66 s.
 

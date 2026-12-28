@@ -16,9 +16,9 @@ pnpm lab team compare team-senas-parejas --vs team-deep-parejas --players 4 --un
 
 2 v 2, 500 duplicate partido pairs per opponent, seed 5000. Pool: 14 teams; held out: local-sheriff-table@socio, local-ahorrativo-table@live, local-caller-table@liar, local-mentiroso-table@liar, local-envidioso-table@live, local-farolero-table@live, local-tuned-table@socio, local-callado-table@liar+local-faltero-table@live, planner:samples=16,share=0.
 
-| Bot | Pool | vs team-deep-parejas | Held out | vs team-deep-parejas | Worst held out | Without señas | vs team-deep-parejas | Against team-deep-parejas | p95 ms |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| team-senas-parejas | 88.7% | +2.8% +/- 0.8 | 84.5% | +2.2% +/- 1.0 | planner:samples=16,share=0 70.9% | 87.1% | +2.8% +/- 0.8 | 59.1% | 0.008 |
+| Bot                | Pool  | vs team-deep-parejas | Held out | vs team-deep-parejas | Worst held out                   | Without señas | vs team-deep-parejas | Against team-deep-parejas | p95 ms |
+| ------------------ | ----- | -------------------- | -------- | -------------------- | -------------------------------- | ------------- | -------------------- | ------------------------- | ------ |
+| team-senas-parejas | 88.7% | +2.8% +/- 0.8        | 84.5%    | +2.2% +/- 1.0        | planner:samples=16,share=0 70.9% | 87.1%         | +2.8% +/- 0.8        | 59.1%                     | 0.008  |
 
 48 s.
 

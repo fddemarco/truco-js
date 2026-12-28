@@ -16,9 +16,9 @@ pnpm lab team compare team-shared-redonda --vs team-deep-redonda --players 6 --s
 
 3 v 3, 500 duplicate partido pairs per opponent, seed 5000. Pool: 13 teams; held out: local-tuned-table@oracle, local-farolero-table@oracle, local-callado-table@oracle+local-farolero-table@oracle, local-tuned-table@oracle+local-sheriff-table@oracle, local-tuned-table@live, planner:samples=16,share=1.
 
-| Bot | Pool | vs team-deep-redonda | Held out | vs team-deep-redonda | Worst held out | Without señas | vs team-deep-redonda | Against team-deep-redonda | p95 ms |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| team-shared-redonda | 88.3% | +23.3% +/- 1.4 | 83.4% | +20.0% +/- 1.6 | planner:samples=16,share=1 72.9% | 86.9% | +22.5% +/- 1.3 | 76.8% | 0.029 |
+| Bot                 | Pool  | vs team-deep-redonda | Held out | vs team-deep-redonda | Worst held out                   | Without señas | vs team-deep-redonda | Against team-deep-redonda | p95 ms |
+| ------------------- | ----- | -------------------- | -------- | -------------------- | -------------------------------- | ------------- | -------------------- | ------------------------- | ------ |
+| team-shared-redonda | 88.3% | +23.3% +/- 1.4       | 83.4%    | +20.0% +/- 1.6       | planner:samples=16,share=1 72.9% | 86.9%         | +22.5% +/- 1.3       | 76.8%                     | 0.029  |
 
 54 s.
 
