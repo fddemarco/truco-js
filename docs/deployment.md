@@ -218,6 +218,25 @@ To check them, play an online game and open Firewall → Traffic filtered by the
 - **WebSockets or server-sent events** (not built): Vercel functions can hold WebSockets with Fluid compute, but each connection is pinned to one instance. Players on different instances would need a shared pub/sub service (Redis or a hosted realtime provider) to hear each other's moves. A stream also keeps a function running for the whole game. Real push means adding such a service, or an always-on server elsewhere.
 - **Peer to peer** (not built): the browser can already run the whole engine (offline games), so the host's browser could referee over WebRTC. The game would end when the host's phone locks or the host leaves. The host's browser would hold every player's cards, so the host could cheat, which rules it out for tournaments. Some networks also need a paid relay server to connect.
 
+## 8. The players' server
+
+The app's players need a public server for their accounts ([why it is apart](adr/2026-12-28-the-players-server-is-the-api-alone.md)). It isn't set up yet, and these steps haven't been tried. Once only, by the owner:
+
+1. **Google's id.** In the [Google Cloud console](https://console.cloud.google.com/), in a project for the app, under **Google Auth Platform**:
+   - Fill in the branding: the name `Ignitro`, a support email and the privacy policy's address. Set the audience to External and publish it. Ask for no scopes: who the player is needs none. Google may check the name and the logo before it shows them.
+   - Create a client of the **Web application** kind, with `http://localhost`, `http://localhost:5173`, the site's address and the new server's as authorized JavaScript origins. Its id is the one that everything uses, the phone's app too. Its secret isn't used: don't copy it anywhere.
+   - Create two clients of the **Android** kind for `app.ignitro`: one with the SHA-1 of Google Play's **app signing key**, and one with the upload key's. Nothing has to be copied from them, but without them no phone can sign in.
+2. **The database.** A new Neon project, apart from today's, with its pooled connection string.
+3. **The Vercel project.** Add New → Project, the same repository, with `backend` as the **Root Directory**.
+   - Build Command: `sh vercel-build.sh`, which migrates the database.
+   - Production Branch: `production`. The root `vercel.json` isn't read here, so to have no previews set **Ignored Build Step** to `test "$VERCEL_GIT_COMMIT_REF" != production`.
+   - Environment variables, for Production only: `DATABASE_URL` (the new one), a `STATE_KEY` of its own, `GOOGLE_CLIENT_ID`, `LOG_FILE=false` and `LOG_FORMAT=json`.
+   - Deployment Protection: **off** for production. Firewall: the `API rate limit` rule of section 7, and Bot Protection in **Log**, because the app isn't a browser visiting a page and can't answer a challenge.
+4. **Check it.** `https://<server>/api/health` answers `ok` in a private window, and `https://<server>/api/account/deletion` shows Google's button.
+5. **Tell the app.** Put the server's address and Google's id in `frontend/src/lib/account/server.json`, and take `notInApp` out of `accounts` in `frontend/src/lib/flags.ts`, in a pull request. Then it can be turned on from `/dev`.
+
+To try it on the site or in `make dev`, `googleClientId` in that file and `GOOGLE_CLIENT_ID` in `.env` are enough: an empty `url` means the site's own server.
+
 ## Troubleshooting
 
 - **The API fails at startup with "STATE_KEY must be set":** `STATE_KEY` is missing for that environment. Preview and Production each need their own copy.

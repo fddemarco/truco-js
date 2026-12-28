@@ -18,11 +18,11 @@ export const renamePrice = (after = 0): number =>
 export const tidy = (name: string): string =>
   name.trim().replace(/\s+/g, " ").slice(0, USERNAME_MAX).trim();
 
-/** Pay for another name and take it. False if it is the same, or there aren't enough fósforos. */
-export function rename(to: string): boolean {
+/** Pay for another name and take it. False if it is the same, or it couldn't be paid. */
+export async function rename(to: string): Promise<boolean> {
   const name = tidy(to);
   const price = renamePrice();
-  if (!name || name === profile.name || !spend(price)) return false;
+  if (!name || name === profile.name || !(await spend("rename", price))) return false;
   updateProfile({ name, renames: profile.renames + (price ? 1 : 0) });
   log.info("profile.renamed", { price });
   return true;

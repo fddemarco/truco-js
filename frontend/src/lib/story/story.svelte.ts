@@ -272,10 +272,10 @@ export const isTravelling = (tier: TierId): boolean =>
 export const skipPrice = (tier: TierId, left: number): number =>
   Math.ceil(left / MINUTE / SKIPS[isTravelling(tier) ? "trip" : "rest"]);
 
-/** Arrive now, for its price. False when there aren't enough fósforos. */
-export function skipWait(tier: TierId): boolean {
+/** Arrive now, for its price. False when it couldn't be paid. */
+export async function skipWait(tier: TierId): Promise<boolean> {
   const price = skipPrice(tier, waitLeft(tier));
-  if (!spend(price)) return false;
+  if (!(await spend("wait", price))) return false;
   change({ waits: { ...kept.waits, [tier]: undefined } });
   log.info("story.wait_skipped", { tier, price });
   return true;

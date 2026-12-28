@@ -1,4 +1,5 @@
 import createClient from "openapi-fetch";
+import { SERVER } from "$lib/account/token";
 import { flags } from "$lib/flags";
 import { isLocalRequest, localTable } from "$lib/local/server";
 import { log, requestId } from "$lib/log";
@@ -15,7 +16,11 @@ const OFFLINE_READS = new Set(["/api/bots/presets", "/api/games/scoring"]);
 
 async function route(request: Request): Promise<Response> {
   if (isLocalRequest(request)) return localTable.fetch(request);
-  const fallback = request.method === "GET" && OFFLINE_READS.has(new URL(request.url).pathname);
+  const { pathname } = new URL(request.url);
+  // The accounts have their own server, which the phone's app can reach too.
+  if (pathname.startsWith("/api/account/") || pathname === "/api/account")
+    return globalThis.fetch(SERVER.url ? new Request(SERVER.url + pathname, request) : request);
+  const fallback = request.method === "GET" && OFFLINE_READS.has(pathname);
   // With no server (the phone's app): what the offline table doesn't answer, nobody does.
   if (!flags.online) {
     if (fallback) return localTable.fetch(request);

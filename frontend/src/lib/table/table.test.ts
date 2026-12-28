@@ -146,7 +146,7 @@ describe("the table kit", () => {
   // Every table game uses this folder, so it knows nothing of any game: only the API client,
   // the app's shell (strings, log, profile, avatars, icons, the shared settings), the page every
   // game's guide is drawn on and the words after a great play ($lib/guide and $lib/cheers, which
-  // import no game either), the flags, /dev's panel, what a finished game pays ($lib/shop), its MVP's scene ($lib/victory) and itself.
+  // import no game either), the flags, /dev's panel, its achievements, its MVP's scene ($lib/victory) and itself.
   const ALLOWED = [
     /^\.\//,
     /^svelte$/,
@@ -157,7 +157,6 @@ describe("the table kit", () => {
     /^\$lib\/guide\/(guide|GuideView\.svelte)$/,
     /^\$lib\/cheers\/(grade|cheer\.svelte|CheerLayer\.svelte)$/,
     /^\$lib\/victory\/(mvp|stage|Finale\.svelte)$/,
-    /^\$lib\/shop\/(payout|Earned\.svelte)$/,
     /^\$lib\/achievements\/award$/,
     /^\$lib\/components\/(MarkerBadge|Icon|PanelDialog|TimesPanel)\.svelte$/,
     /^\$lib\/settings\/SettingsDialog\.svelte$/,

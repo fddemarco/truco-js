@@ -8,7 +8,7 @@
 ## In the app for Android
 
 - **AndroidX** (The Android Open Source Project) and **Kotlin** (JetBrains and contributors), under the Apache License 2.0.
-- **Google Play services for games** and **Google Play Billing** (Google), under the Android Software Development Kit License: <https://developer.android.com/studio/terms>.
+- **Google Play services for games**, **Google Play Billing** and **Sign in with Google** (Google), under the Android Software Development Kit License: <https://developer.android.com/studio/terms>.
 
 ## Only for the voice and the camera
 

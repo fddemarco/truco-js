@@ -12,6 +12,7 @@ export default {
     everyGame: site,
     online: site,
     voiceAndCamera: site,
+    accounts: { site: false, app: false },
     shop: app,
     payments: app,
     sharing: { site: false, app: false },

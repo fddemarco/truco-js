@@ -47,7 +47,7 @@ export type Game = GameEntry & { href: string | null };
 const last = Number.MAX_SAFE_INTEGER;
 /**
  * The games to show, never a deprecated one: every one, or those the app has and the ones it announces (`published.json`,
- * written in /dev). One the app has needs a `payout.ts` ($lib/shop/payout).
+ * written in /dev).
  */
 export const offered = (
   games: readonly GameEntry[],

@@ -14,6 +14,7 @@ on:
       - "frontend/scripts/app-smoke.sh"
       - "frontend/scripts/build-app.mjs"
       - "frontend/scripts/pyodide.mjs"
+      - "frontend/src/lib/account/**"
       - "frontend/src/lib/achievements/**"
       - "frontend/src/lib/flags.ts"
       - "frontend/src/lib/native.ts"

@@ -17,7 +17,12 @@ class Settings(BaseSettings):
     # The database. Unset: SQLite in DATA_DIR/app.sqlite (local). On Vercel: Postgres (Neon's
     # pooled URL); `postgres://` URLs are taken as they come from the provider.
     database_url: str | None = None
-    cors_origins: list[str] = ["http://localhost:5173"]
+    # Who else may call the API from a page. https://localhost is the phone's app. Players' tokens
+    # travel in headers that only our own code sets, never in cookies.
+    cors_origins: list[str] = ["http://localhost:5173", "https://localhost"]
+    # Google's id for this app, of the "Web application" kind, for the phone's app too. Unset: no
+    # accounts (app/routers/account.py answers 503).
+    google_client_id: str | None = None
     # Signs the game state stored in the database (app/signing.py): a row the app didn't sign
     # is never unpickled. Required with DATABASE_URL; locally, DATA_DIR/state.key is made on
     # first use. At least 32 characters (`openssl rand -base64 32`).

@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 describe("changing the username", () => {
-  it("costs 1000 fósforos more each time", () => {
+  it("costs 1000 fósforos more each time", async () => {
     addFosforos(6000);
     for (const [name, price] of [
       ["Beto", 1000],
@@ -27,7 +27,7 @@ describe("changing the username", () => {
     ] as const) {
       const before = purse.fosforos;
       expect(renamePrice()).toBe(price);
-      expect(rename(name)).toBe(true);
+      expect(await rename(name)).toBe(true);
       expect([profile.name, before - purse.fosforos]).toEqual([name, price]);
     }
     expect(parseProfile(localStorage.getItem("profile"))).toMatchObject({
@@ -36,21 +36,21 @@ describe("changing the username", () => {
     });
   });
 
-  it("changes nothing without enough of them", () => {
-    expect(rename("Beto")).toBe(false);
+  it("changes nothing without enough of them", async () => {
+    expect(await rename("Beto")).toBe(false);
     expect([profile.name, profile.renames, purse.fosforos]).toEqual(["Ana", 0, WELCOME]);
   });
 
-  it("never charges for the same name, or for none", () => {
+  it("never charges for the same name, or for none", async () => {
     addFosforos(5000);
-    for (const name of ["Ana", "  Ana ", "", "   "]) expect(rename(name)).toBe(false);
+    for (const name of ["Ana", "  Ana ", "", "   "]) expect(await rename(name)).toBe(false);
     expect(purse.fosforos).toBe(WELCOME + 5000);
   });
 
-  it("is free where there are no fósforos, and doesn't raise the price", () => {
+  it("is free where there are no fósforos, and doesn't raise the price", async () => {
     switches.shop = false;
     expect(renamePrice()).toBe(0);
-    expect(rename("Beto")).toBe(true);
+    expect(await rename("Beto")).toBe(true);
     expect([profile.name, purse.fosforos]).toEqual(["Beto", WELCOME]);
     switches.shop = true;
     expect(renamePrice()).toBe(1000);

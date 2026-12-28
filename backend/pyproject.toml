@@ -12,6 +12,7 @@ dependencies = [
     "structlog>=26.1.0",
     "psycopg[binary]>=3.3.8",
     "alembic>=1.20.1",
+    "pyjwt[crypto]>=2.15",
 ]
 
 [dependency-groups]
