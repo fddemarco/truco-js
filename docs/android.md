@@ -57,7 +57,7 @@ Done once, by the owner of the account:
 
 4. **The products.** Monetize > Products > One-time products: one for each `product` in `frontend/src/lib/shop/items/`, with the same id, active. Today there is none, so there is nothing to do here and the shop shows no price in money. `pet_carpincho` was one before the app was published: don't use that id again. The price that players see is the one set there.
 5. **License testers.** Settings > License testing: the accounts listed there buy without being charged, in a version installed from Google Play's internal test.
-6. The store's page: its images (`make marketing`, then `data/marketing/google-play/`), privacy policy (the server's `/api/privacy`), content rating, audience (13 or older keeps it out of the Families rules) and data safety. The app sends us a user id (Google's) and what the player has and does with their fósforos. They are encrypted on the way and can be deleted, in the app and at the server's `/api/account/deletion`, which is the address the form asks for. Google handles the purchases, and the achievements of whoever signs in to Google Play Games.
+6. The store's page: its images (`make marketing`, then `data/marketing/google-play/`), privacy policy (the server's `/api/privacy`), content rating, audience (13-15, 16-17 and 18 and over: [why](adr/2026-12-28-the-app-is-for-13-and-older.md)) and data safety. The app sends us a user id (Google's) and what the player has and does with their fósforos. They are encrypted on the way and can be deleted, in the app and at the server's `/api/account/deletion`, which is the address the form asks for. Google handles the purchases, and the achievements of whoever signs in to Google Play Games.
 
 ### The accounts
 
