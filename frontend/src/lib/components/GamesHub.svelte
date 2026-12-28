@@ -11,11 +11,9 @@
   import NocturnaAtHome from "$lib/mascots/NocturnaAtHome.svelte";
   import PetAtHome from "$lib/mascots/PetAtHome.svelte";
   import { profile } from "$lib/profile.svelte";
-  import ShopSign from "$lib/shop/ShopSign.svelte";
   import NoticeDialog from "$lib/table/NoticeDialog.svelte";
   import { takeNotice } from "$lib/table/notice";
   import HomeHeader from "./HomeHeader.svelte";
-  import Icon from "./Icon.svelte";
   import InstallCard from "./InstallCard.svelte";
 
   // The app's home (/): a bar's table with a matchbox per game, since truco is scored with
@@ -60,13 +58,7 @@
     </h1>
     <div class="flex max-w-md flex-col self-stretch">
       {#if !flags.petsAtHome}<div class="nocturna"><NocturnaAtHome /></div>{/if}
-      <p class="ink text-base sm:text-lg">{t(flags.online ? "hub.intro" : "hub.introLocal")}</p>
-      {#if flags.petsAtHome || flags.shop}
-        <div class="home-row">
-          {#if flags.petsAtHome}<div class="pet"><PetAtHome /></div>{/if}
-          {#if flags.shop}<ShopSign />{/if}
-        </div>
-      {/if}
+      {#if flags.petsAtHome}<div class="pet"><PetAtHome /></div>{/if}
     </div>
   </section>
 
@@ -92,27 +84,15 @@
     </section>
   {/each}
 
-  <nav class="relative z-10 mt-10 flex justify-center gap-2 pb-4" aria-label={t("nav.menu")}>
-    <a
-      href="/settings"
-      class="inline-flex min-h-11 items-center gap-2 rounded-full bg-slate-950/45 px-5 font-semibold text-white backdrop-blur hover:bg-slate-950/65"
-      ><Icon name="gear" class="h-5 w-5" />{t("home.settings")}</a
-    >
-    {#if flags.stickers}
-      <a
-        href="/stickers"
-        class="inline-flex min-h-11 items-center gap-2 rounded-full bg-slate-950/45 px-5 font-semibold text-white backdrop-blur hover:bg-slate-950/65"
-        >{t("stickers.title")}</a
-      >
-    {/if}
-    {#if DEVELOPER && (IN_APP || flagsChanged)}
+  {#if DEVELOPER && (IN_APP || flagsChanged)}
+    <p class="relative z-10 mt-10 pb-4 text-center">
       <a
         href="/dev"
         class="inline-flex min-h-11 items-center rounded-full bg-slate-950/45 px-5 font-semibold text-white backdrop-blur hover:bg-slate-950/65"
         >Dev</a
       >
-    {/if}
-  </nav>
+    </p>
+  {/if}
 </div>
 
 {#if notice && profile.name}
@@ -127,22 +107,16 @@
   .ink {
     color: var(--ink);
   }
-  /* By night, in the middle of the room between the corner's buttons and the words. */
+  /* By night, in the middle of the room beside the title. */
   .nocturna {
     flex: 1;
     display: grid;
     place-items: center;
   }
-  /* Who lives here, and the shop beside them. */
-  .home-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    margin-top: 0.5rem;
-  }
+  /* Who lives here. */
   .pet {
     width: min(13rem, 56%);
+    margin: 0.5rem auto 0;
   }
   h2 {
     font-family: "Ranchers", "Arial Black", sans-serif;

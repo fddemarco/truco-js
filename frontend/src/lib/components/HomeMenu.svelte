@@ -8,7 +8,6 @@
   import { playersText, t } from "$lib/i18n.svelte";
   import { TRUCO } from "$lib/setup/truco.svelte";
   import HomeHeader from "./HomeHeader.svelte";
-  import Icon from "./Icon.svelte";
   import PlayButtons from "./PlayButtons.svelte";
 
   // Truco's home (/truco), on the hub's table: its matchbook is the one just picked up there,
@@ -72,11 +71,6 @@
           </span>
         </a>
       {/each}
-      <a
-        href="/settings"
-        class="settings inline-flex min-h-11 items-center gap-2 justify-self-center rounded-full bg-slate-950/45 px-5 font-semibold text-white backdrop-blur hover:bg-slate-950/65"
-        ><Icon name="gear" class="h-5 w-5" />{t("home.settings")}</a
-      >
     </nav>
   </div>
 </div>
@@ -126,7 +120,7 @@
     /* In the middle of a tall window, under the header. */
     .home {
       display: flex;
-      min-height: calc(100dvh - 3rem);
+      min-height: calc(100dvh - 3rem - var(--tab-bar, 0rem));
       flex-direction: column;
     }
     .layout {
@@ -148,7 +142,7 @@
       align-self: start;
     }
     .more {
-      grid-template-columns: repeat(var(--cards), 1fr) auto;
+      grid-template-columns: repeat(var(--cards), 1fr);
       gap: clamp(1.25rem, 3.5vw, 2.5rem);
       align-items: center;
       margin-top: 1rem;

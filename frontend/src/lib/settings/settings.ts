@@ -18,7 +18,6 @@ export const SETTINGS_TABS = [
   { id: "look", title: "settings.tab.look", icon: "palette" },
   { id: "game", title: "settings.tab.game", icon: "cards" },
   { id: "controls", title: "settings.controls", icon: "controls" },
-  { id: "profile", title: "settings.profile", icon: "user" },
 ] as const satisfies { id: string; title: MessageKey; icon: IconName }[];
 export type SettingsTab = (typeof SETTINGS_TABS)[number]["id"];
 

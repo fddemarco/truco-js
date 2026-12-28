@@ -10,6 +10,7 @@ const { createRoom, goto } = vi.hoisted(() => ({
 vi.mock("$lib/room/room.svelte", () => ({ createRoom }));
 vi.mock("$app/navigation", () => ({ goto }));
 
+import { flags, type Flags } from "$lib/flags";
 import { GAMES } from "$lib/games";
 import GameHome from "./GameHome.svelte";
 import HomeMenu from "./HomeMenu.svelte";
@@ -31,7 +32,7 @@ describe("HomeMenu", () => {
     );
   });
 
-  it("offers this device, then rules and settings one level down", () => {
+  it("offers this device and the rules, with the settings and the profile in its corner", () => {
     render(HomeMenu);
     expect(screen.getByRole("link", { name: /^Partida local/ }).getAttribute("href")).toBe(
       "/truco/local",
@@ -40,9 +41,7 @@ describe("HomeMenu", () => {
       "/truco/rules",
     );
     expect(screen.getByRole("link", { name: /^Ajustes/ }).getAttribute("href")).toBe("/settings");
-    expect(screen.getByRole("link", { name: /Tu perfil$/ }).getAttribute("href")).toBe(
-      "/settings/profile",
-    );
+    expect(screen.getByRole("link", { name: /Tu perfil$/ }).getAttribute("href")).toBe("/profile");
   });
 
   it("links to the learning path", () => {
@@ -51,6 +50,21 @@ describe("HomeMenu", () => {
       "/truco/learn",
     );
     expect(screen.queryByText("Próximamente")).toBeNull();
+  });
+
+  it("offers the story only where its flag is on", () => {
+    const { unmount } = render(HomeMenu);
+    expect(screen.queryByRole("link", { name: /^Historia/ })).toBeNull();
+    unmount();
+    (flags as Flags).story = true;
+    try {
+      render(HomeMenu);
+      expect(screen.getByRole("link", { name: /^Historia/ }).getAttribute("href")).toBe(
+        "/truco/story",
+      );
+    } finally {
+      (flags as Flags).story = false;
+    }
   });
 
   it("is titled Truco", () => {

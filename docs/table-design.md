@@ -241,15 +241,15 @@ Night follows the device until the player chooses with the button in the homes' 
 - **The table is there before the app.** The wood is the page's own background (`lib/hub/bar-table.css`, `data-floor` on `<html>`), set by `app.html` before the first paint, so a page that is still loading never shows the other pages' paper. The installed app's splash (`background_color` in the manifest) is the colour of the same wood.
 - **What is behind the page stays put.** Wood, sun and paper are one layer (`body::before` in `app.css`), as tall as the window ever gets and laid from the top by `rem` and `vw`: a phone's bars hide after a scroll, and anything sized or centred by the window's height jumps when they do. `src/lib/textures.test.ts` checks it.
 - **By night the title is the lamp:** its matches light up and the wood gets darker away from them. The boxes don't: every game is as bright as truco, or the far ones look switched off.
-- **Nocturna is there by night,** on a wide window (1200px), in the middle of the room between the corner's buttons and the words under it. She has nothing with her: her matchbox is for the tables. By day there is nobody.
-- **In the app for phones a pet lives there,** day and night, under the title and beside the way into the shop: the one chosen in the shop, or Nocturna and Pochoclo by their hours. It has the run of the table (`lib/mascots/home.ts`): it hides in the games' boxes, gets up on them, plays, and goes back to its place.
+- **Nocturna is there by night,** on a wide window (1200px), in the middle of the room beside the title. She has nothing with her: her matchbox is for the tables. By day there is nobody.
+- **In the app for phones a pet lives there,** day and night, under the title: the one chosen in the shop, or Nocturna and Pochoclo by their hours. It has the run of the table (`lib/mascots/home.ts`): it hides in the games' boxes, gets up on them, plays, and goes back to its place.
   - It walks over anything, but it stops only where it covers nothing. The one exception is its eyes over a box's edge, where they cover the least.
   - It is always somewhere in sight: when the page is scrolled away from it, it turns up in a box that is.
   - Found with a tap, it hides in another box, and the third time it gives up. A tap on the bare table calls it. None of it ever pays, says anything about a game, or takes a tap meant for one: walking, it can't be tapped.
   - With reduced motion it stays in its place, and still answers.
 - **A game that isn't there yet is shut, dimmed and says Próximamente,** with its line of text still readable.
 - **The app's icon is its name in lit matches, with Nocturna's green eyes in the dark behind** (`appIcon` in `scripts/generate-cards.mjs`): the browser's tab, the phone's home screen and the installed app.
-- **A home scrolls the whole window.** On the hub the header is only its buttons (language, night, profile), which stay in place while the table scrolls under them. Never an empty strip of table: it cut the boxes in mid-air.
+- **A home scrolls the whole window.** On the hub the header is only its buttons (language, night, the fósforos or the profile, settings), which stay in place while the table scrolls under them. Never an empty strip of table: it cut the boxes in mid-air.
 - **The bar talks.** Titles and the lines under them are said by someone at the table, about that game: its bluff, its bad luck, its arguments. A line that would fit any other games site ("choose a game", "fun for everyone") is rewritten. Buttons, settings and rules stay plain, so what a thing does is never a riddle.
 - **Truco's home is the same table,** with its matchbook just picked up as the only title: matches spell the app's name, on the hub and small in the logo, and nothing else. Its matches are the only ones there: the two ways to play are plain signs in its yellow and ink, and learning and the reglamento are the four (the worst card) and the ancho de espadas (the one that ends arguments). No panels or lists of icons.
 - **Nothing moves by itself** but the title's flames, a few drawings a second and still with reduced motion.
@@ -379,9 +379,15 @@ the bottom right on a computer and along the bottom on a phone:
 
 ## Screens and chrome
 
+- **Where there is a shop, a bar at the bottom has the app's three places** (`TabBar.svelte`): Tienda, Juegos and Vos, under the thumb and always in sight.
+  It is on the homes, the shop, the stickers and the settings, and never where the player is in the middle of something (setting up, a lesson, the story, a table).
+  It is solid and a row of its own, so what scrolls goes behind it.
+- **What there is to spend is in the header,** top right, and opens the shop. It has no "+": fósforos are earned, not bought.
+- **The settings are the last button of every header,** top right, never at the end of a page.
 - **No full screen of the app's own on a computer.** The browser's F11 is the only one. On
-  a phone, the installed app opens full screen from its icon, and a full-screen button sits
-  in the homes' corners and the table menu (not on iPhones, which refuse it).
+  a phone, the installed app opens full screen from its icon and has no button for it. In a
+  phone's browser there is one at the tables, where the room is needed (not on iPhones, which
+  refuse it), and nowhere else.
 - **The menu is top left on every device** (☰, a hamburger), with how to play, settings and
   leaving. It opens on hover on a computer and on a tap on a phone. Icons only, named on hover
   and for screen readers.
@@ -404,7 +410,13 @@ the bottom right on a computer and along the bottom on a phone:
     is opened from that game's pages. Nothing says which game a setting is for.
   - A look is a picture and its name, with no description.
   - Only what can be set is there. Help on how to play is in How to play.
-  - Over a table there are never bots, the profile or scoring: those are set before a game.
+  - Over a table there are never bots or scoring: those are set before a game. The profile isn't a
+    setting: it has its own page.
+- **The profile is the player at the table** (`/profile`): the avatar behind a plate with the
+  username, its card with a line, its backstory and its clothes, and every other avatar in sight.
+  - A tap puts on what the player has, and only looks at what is locked, which says how it is won.
+  - A face to choose is a `FaceTile` everywhere, with no flag on it.
+  - Nothing moves from one avatar to the next.
 - **How to play reads top down:** the controls first, then the examples, then the whole
   reglamento, the same in the table's menu and on the game's rules page. An example is one idea:
   a line or two, a picture with the game's own cards or pieces, and the result in words (never
