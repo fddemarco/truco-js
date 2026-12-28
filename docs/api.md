@@ -295,6 +295,7 @@ curl -s -X POST $API/training/wins -H 'content-type: application/json' -d "$REC"
 | `POST /api/account/spend` | `X-Account-Token` | Pay: `{kind, what, fosforos}`. `kind` is `item` (`what` is its id, and `fosforos` its price), or `wait` or `rename` (`what` is an id made up for this payment). The same `kind` and `what` are paid once. Answers the account, or 409 |
 | `POST /api/account/sign-out` | `X-Account-Token` | End this device's token (204) |
 | `DELETE /api/account` | `X-Account-Token` | Delete the account and all it had, for good (204) |
+| `GET /api/privacy` | | The privacy policy, a web page in Spanish and English |
 | `GET /api/account/deletion` | | The web page to delete it from, without the app |
 | `POST /api/account/deletion` | | What that page sends: `{id_token}`. 204, or 404 if that Google account has none here |
 

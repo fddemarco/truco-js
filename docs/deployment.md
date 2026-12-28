@@ -223,16 +223,16 @@ To check them, play an online game and open Firewall → Traffic filtered by the
 [Everyone who plays the app signs in](adr/2026-12-28-everyone-signs-in-before-the-first-game.md), so it needs a public server before its first release ([why it is apart](adr/2026-12-28-the-players-server-is-the-api-alone.md)). It isn't set up yet, and these steps haven't been tried. Once only, by the owner:
 
 1. **Google's id.** In the [Google Cloud console](https://console.cloud.google.com/), in a project for the app, under **Google Auth Platform**:
-   - Fill in the branding: the name `Ignitro`, a support email and the privacy policy's address. Set the audience to External and publish it. Ask for no scopes: who the player is needs none. Google may check the name and the logo before it shows them.
+   - Fill in the branding: the name `Ignitro`, a support email and the privacy policy's address (`https://<server>/api/privacy`). Set the audience to External and publish it. Ask for no scopes: who the player is needs none. Google may check the name and the logo before it shows them.
    - Create a client of the **Web application** kind, with `http://localhost`, `http://localhost:5173`, the site's address and the new server's as authorized JavaScript origins. Its id is the one that everything uses, the phone's app too. Its secret isn't used: don't copy it anywhere.
    - Create two clients of the **Android** kind for `app.ignitro`: one with the SHA-1 of Google Play's **app signing key**, and one with the upload key's. Nothing has to be copied from them, but without them no phone can sign in.
 2. **The database.** A new Neon project, apart from today's, with its pooled connection string.
 3. **The Vercel project.** Add New → Project, the same repository, with `backend` as the **Root Directory**.
    - Build Command: `sh vercel-build.sh`, which migrates the database.
    - Production Branch: `production`. The root `vercel.json` isn't read here, so to have no previews set **Ignored Build Step** to `test "$VERCEL_GIT_COMMIT_REF" != production`.
-   - Environment variables, for Production only: `DATABASE_URL` (the new one), a `STATE_KEY` of its own, `GOOGLE_CLIENT_ID`, `LOG_FILE=false` and `LOG_FORMAT=json`.
+   - Environment variables, for Production only: `DATABASE_URL` (the new one), a `STATE_KEY` of its own, `GOOGLE_CLIENT_ID`, `CONTACT_EMAIL` (public: the privacy policy tells players to write there), `LOG_FILE=false` and `LOG_FORMAT=json`.
    - Deployment Protection: **off** for production. Firewall: the `API rate limit` rule of section 7, and Bot Protection in **Log**, because the app isn't a browser visiting a page and can't answer a challenge.
-4. **Check it.** `https://<server>/api/health` answers `ok` in a private window, and `https://<server>/api/account/deletion` shows Google's button.
+4. **Check it.** `https://<server>/api/health` answers `ok` in a private window, and `https://<server>/api/account/deletion` shows Google's button. `https://<server>/api/privacy` is the privacy policy.
 5. **Tell the app.** Put the server's address and Google's id in `frontend/src/lib/account/server.json`, and take `notInApp` out of `accounts` in `frontend/src/lib/flags.ts`, in a pull request. Then turn it on for the app from `/dev`: from there on, nobody plays the app without signing in.
 
 The site asks for no login of its own, and always uses its own server. To try the accounts there, or in `make dev`:

@@ -300,6 +300,7 @@ export const es = {
   "account.over": "Se cerró la sesión de tu cuenta. Entrá de nuevo para seguir.",
   "settings.about": "Acerca de la app",
   "about.rights": "Todos los derechos reservados.",
+  "about.privacy": "Política de privacidad",
   "about.licenses": "Licencias",
   "about.licensesIntro":
     "Lo que hicieron otros y está en la app, con la licencia de cada uno. Los textos legales están en su idioma original.",

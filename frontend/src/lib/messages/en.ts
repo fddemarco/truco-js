@@ -299,6 +299,7 @@ export const en: Record<SharedKey, string> = {
   "account.over": "You were signed out of your account. Sign in again to go on.",
   "settings.about": "About the app",
   "about.rights": "All rights reserved.",
+  "about.privacy": "Privacy policy",
   "about.licenses": "Licenses",
   "about.licensesIntro": "What others made and is in the app, with each one's license.",
   "about.licensesFailed": "The licenses couldn't be loaded.",
