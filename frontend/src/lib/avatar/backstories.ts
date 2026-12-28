@@ -106,7 +106,7 @@ export const BACKSTORIES: Record<Wearer, Backstory> = {
     line: { es: "La campeona del club", en: "The champion of the club" },
     story: {
       es: "Creció entre las mesas del club y aprendió a sumar contando tantos. Conoce a todos por cómo agarran las cartas. No le gusta perder: se baja la gorra y no habla con nadie hasta la revancha.",
-      en: "She grew up among the club's tables and learned to add up there. She knows everyone by how they hold their cards. She hates losing: she pulls her cap down and won't talk until the rematch.",
+      en: "She grew up among the club's tables and learned to add up there. She knows everyone by how they hold their cards. She hates losing: she pulls her cap down and sulks until the rematch.",
     },
   },
   payador: {
