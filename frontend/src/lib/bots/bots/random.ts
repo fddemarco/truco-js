@@ -6,4 +6,4 @@ export const randomBot: Bot = {
   act: (obs, rng) => obs.legal[rng.int(obs.nLegal)],
 };
 
-register("random", () => randomBot);
+register("random", () => ({ ...randomBot }));

@@ -21,6 +21,7 @@ The loop for improving them is the `bot-lab` skill, and what was learned is in `
 - A bot is a `BotSpec` in JSON: a family, a name and its params. `pnpm lab bots` lists them.
 - **A bot sees only an `Observation`** (a `TeamObservation` with partners): never the real duel. Only the lab's oracle reads its partners' cards.
   The `lesson` family knows the player's, because they are fixed: it is Roca teaching in the story, and nobody can choose it (`docs/adr/2026-12-28-a-lessons-cards-come-with-the-table.md`).
+- What a bot is offered isn't every legal move: `observe` leaves out raising a lost mano and folding a sure one (`docs/adr/2026-12-28-bots-know-when-the-mano-is-decided.md`).
 - Never change what a family does under params that have results: add a param whose default is the old behaviour, or a new family.
 - The champion is of the `deep` family (ADR 0020): a net that sees the cards one by one and picks which to play.
 - With partners, a bot is a core strategy and a seña layer, `<core>@<layer>` (`team.ts`), so that any core uses the señas in the same way. The champion with partners is a net per format (`teamdeep.ts`), and never goes to the mazo, since its partners may be people.
@@ -29,7 +30,8 @@ The loop for improving them is the `bot-lab` skill, and what was learned is in `
 ## At the table
 
 - `host.ts` turns the server's `BotState` into a sim position, dealing the hidden cards at random among those that replay the moves. When nothing replays it answers null, and the server's bot plays that move (ADR 0010).
-- `roster.ts` has the bots on offer: `PICKS`, with their Elo and tier in `roster.json`. The champion is there at several noise levels, each with its title (`titles.ts`).
+- `roster.ts` has the bots on offer: `PICKS`, with their Elo and tier in `roster.json`. The champion is there at several levels, each with its title (`titles.ts`).
+  A level forgets and misjudges, and never moves at random (`levels.ts`, `docs/adr/2026-12-28-weaker-bots-forget-and-misjudge.md`).
 - `teams.ts` offers team bots, the fair ones only: never the oracle, the planner, codes or cliques. A combination the player builds is kept in the browser for 30 days after its last save.
 - Any of them plays in any format and mode; the champion on offer is each mode's own.
 - A 1 v 1 win over the champion is sent as training material (`lib/training.ts`). Any failure there is dropped in silence.

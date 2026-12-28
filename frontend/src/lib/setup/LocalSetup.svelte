@@ -7,6 +7,7 @@
   import BotGrid from "$lib/components/BotGrid.svelte";
   import CharacterPicker from "$lib/components/CharacterPicker.svelte";
   import Icon from "$lib/components/Icon.svelte";
+  import { shownElo } from "$lib/elo";
   import { drawTeamNames } from "$lib/game";
   import { nameOfGame } from "$lib/games";
   import { t } from "$lib/i18n.svelte";
@@ -105,7 +106,7 @@
   function hintOf(s: Seat): string {
     if (s.kind === "human") return t(game.sharesDevice ? "setup.sharesDevice" : "setup.yourPlace");
     const card = menu.card(botOf(s));
-    return [card?.name, places === 2 && card?.elo].filter(Boolean).join(" · ");
+    return [card?.name, places === 2 && shownElo(card?.elo)].filter(Boolean).join(" · ");
   }
 
   async function start() {
@@ -283,7 +284,7 @@
           <span class="min-w-0 flex-1">
             <span class="block font-bold text-amber-50">{card?.name}</span>
             <span class="block truncate text-sm text-amber-100/75"
-              >{[card?.sub, card?.elo].filter(Boolean).join(" · ")}</span
+              >{[card?.sub, shownElo(card?.elo)].filter(Boolean).join(" · ")}</span
             >
           </span>
           <span class="font-semibold text-amber-100/90">{t("setup.change")} ›</span>

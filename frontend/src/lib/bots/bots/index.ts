@@ -11,6 +11,7 @@ import "./sparring.ts";
 import "./trap.ts";
 import "./caracter.ts";
 import "./deep.ts";
+import "./beginner.ts";
 import "./bandit.ts";
 import "./lesson.ts";
 

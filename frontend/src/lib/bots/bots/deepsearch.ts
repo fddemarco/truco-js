@@ -14,7 +14,7 @@ import { Duel } from "../sim/duel.ts";
 import { Rng } from "../sim/rng.ts";
 import { register, type Bot, type Params } from "./bot.ts";
 import { actionOf, DeepBot, DeepNet, MOVES, shapeOf, SLOTS } from "./deep.ts";
-import { Observation, observe } from "./obs.ts";
+import { Observation, look } from "./obs.ts";
 
 /** A smooth stand-in for the chance of the partido between equals: each side's points left,
  * a point weighing more near the end. */
@@ -80,7 +80,7 @@ export class DeepSearchBot implements Bot {
         d.apply(actionOf(obs, a, slots));
         while (!d.finished) {
           const seat = d.toAct;
-          d.apply((seat === obs.seat ? this.me : this.rival).act(observe(d, seat, this.obs)));
+          d.apply((seat === obs.seat ? this.me : this.rival).act(look(d, seat, this.obs)));
         }
         worth[a] +=
           w *
@@ -142,7 +142,7 @@ export class DeepSearchBot implements Bot {
     for (let i = 0; i < w.logLen; i++) {
       const action = w.log[i] & 63;
       if (w.log[i] >> 6 === r && d.toAct === r) {
-        const o = observe(d, r, this.obs);
+        const o = look(d, r, this.obs);
         if (this.rival.think(o) > 1) {
           let q = 0;
           for (let a = 0; a < MOVES; a++)

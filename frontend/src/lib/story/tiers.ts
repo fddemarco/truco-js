@@ -16,7 +16,7 @@ export interface Rival {
   character: Character;
   /** Where the partido is played. Its point on the map is in `places.json`. */
   place: Label;
-  /** Who plays for them: a key of `botSpec` ($lib/bots/roster). `~15` is 15% of moves at random. */
+  /** Who plays for them: a key of `botSpec` ($lib/bots/roster). `~50` is a level ($lib/bots/levels). */
   bot: string;
   /** The version of truco played against them; none: the reglamento. */
   version?: VersionId;
@@ -90,14 +90,14 @@ export const TIERS: Record<TierId, Tier> = {
         name: "Baqueano",
         character: "baqueano",
         place: { es: "Sierra de la Ventana", en: "Sierra de la Ventana" },
-        bot: "mentiroso~15",
+        bot: "mentiroso~50",
       },
       {
         id: "promesera",
         name: "Promesera",
         character: "promesera",
         place: { es: "Luján", en: "Luján" },
-        bot: "sheriff~15",
+        bot: "sheriff~50",
       },
       {
         id: "escribana",
@@ -129,7 +129,7 @@ export const TIERS: Record<TierId, Tier> = {
         name: "Penumbra",
         character: "penumbra",
         place: { es: "Tucumán", en: "Tucumán" },
-        bot: "mirror~10",
+        bot: "mirror~50",
         version: "tucumano",
       },
       {
@@ -137,7 +137,7 @@ export const TIERS: Record<TierId, Tier> = {
         name: "Timbera",
         character: "timbera",
         place: { es: "Córdoba", en: "Córdoba" },
-        bot: "remador~10",
+        bot: "remador~50",
         version: "cordobes",
       },
       {
@@ -145,7 +145,7 @@ export const TIERS: Record<TierId, Tier> = {
         name: "Cometa",
         character: "cometa",
         place: { es: "Mar del Plata", en: "Mar del Plata" },
-        bot: "codicioso~10",
+        bot: "codicioso~50",
         version: "bonaerense",
       },
       {

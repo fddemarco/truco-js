@@ -1,9 +1,10 @@
 /**
  * The client-side bots offered one against one, with their Elo from the bot
  * lab's round robin (strict pica-pica). `roster.json` holds each one's spec, rating and tier; `pnpm lab roster`
- * rewrites it from notebook/ratings.json (after `pnpm lab elo`). The champion at four noise
- * levels gives difficulty levels on one style of play.
+ * rewrites it from notebook/ratings.json (after `pnpm lab elo`). The champion's levels
+ * (`levels.ts`) are the difficulties of one style of play.
  */
+import { LEVELS, misjudging } from "./levels.ts";
 import { LESSON_BOT } from "./rocaLesson.ts";
 import data from "./roster.json" with { type: "json" };
 import type { BotSpec } from "./bots/bot.ts";
@@ -68,7 +69,7 @@ type Entry = { elo: number; tier: Tier; spec: BotSpec };
 
 const ENTRIES = data as Record<string, Entry>;
 
-/** A noise level names the bot it is a level of (`of`), whose weights are in the file once. */
+/** A level names the bot it is a level of (`of`), whose weights are in the file once. */
 function whole(spec: BotSpec): BotSpec {
   const { of, ...params } = spec.params ?? {};
   if (of === undefined) return spec;
@@ -107,15 +108,16 @@ export function ratedBot(key: string): RatedBot | undefined {
   return ROSTER.find((r) => r.key === name);
 }
 
-/** What plays a `client_bot` key: a rated bot, or one of them with some of its moves at random
- * (`mentiroso~15`: 15%), for the rivals in between ($lib/story), or Roca when he teaches. */
+/** What plays a `client_bot` key: a rated bot, or a level of one that isn't rated
+ * (`mentiroso~50`), for the rivals in between ($lib/story), or Roca when he teaches. */
 export function botSpec(key: string): BotSpec | undefined {
   const rated = ratedBot(key);
   if (rated) return rated.spec;
   if (key === LESSON_BOT) return { family: "lesson", name: key };
-  const [, of, percent] = /^(.+)~(\d{1,2})$/.exec(key) ?? [];
+  const [, of, level] = /^(.+)~(\d{1,2})$/.exec(key) ?? [];
   const base = of ? ratedBot(of) : undefined;
   if (!base) return undefined;
-  const params = { base: JSON.stringify(base.spec), epsilon: Number(percent) / 100 };
-  return { family: "noisy", name: key, params };
+  const mistakes = (base.title && LEVELS[level]) || misjudging(Number(level));
+  const params = { base: JSON.stringify(base.spec), ...mistakes };
+  return { family: "beginner", name: key, params };
 }

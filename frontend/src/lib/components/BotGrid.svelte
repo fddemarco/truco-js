@@ -18,6 +18,7 @@
 </script>
 
 <script lang="ts">
+  import { shownElo } from "$lib/elo";
   import { t } from "$lib/i18n.svelte";
   import Icon from "./Icon.svelte";
   import MarkerBadge from "./MarkerBadge.svelte";
@@ -53,7 +54,7 @@
                 ? 'border-amber-400 bg-amber-400/15'
                 : 'border-amber-100/15 bg-black/20'}"
               aria-pressed={chosen}
-              aria-label={[b.name, b.locked ?? b.elo].filter(Boolean).join(" · ")}
+              aria-label={[b.name, b.locked ?? shownElo(b.elo)].filter(Boolean).join(" · ")}
               disabled={!!b.locked}
               data-value={b.value}
               onclick={() => onPick(b.value)}
@@ -77,7 +78,7 @@
               {:else if b.elo}
                 <span
                   class="mt-auto rounded-full bg-black/30 px-2 py-0.5 text-xs font-semibold text-amber-200 tabular-nums"
-                  >{t("play.elo", { elo: b.elo })}</span
+                  >{t("play.elo", { elo: shownElo(b.elo) })}</span
                 >
               {/if}
             </button>

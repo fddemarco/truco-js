@@ -83,17 +83,17 @@ The maps are drawn by `uv run tools/story/maps.py`, from Natural Earth's outline
 
 ## The rivals
 
-They are in `frontend/src/lib/story/tiers.ts`, each with the bot that plays for them. `mentiroso~15` is the bot `mentiroso` with 15% of its moves at random: how the levels in between are made.
-Each champion is truco's champion at the noise of its title (50%, 25% and 10%), and Tiburón's is 5%. Roca, at the end, has it whole: he wins 58% of partidos to 30 against Tiburón.
+They are in `frontend/src/lib/story/tiers.ts`, each with the bot that plays for them. `mentiroso~50` is the bot `mentiroso` when it takes about half of its cards for others: how the levels in between are made ([the record](adr/2026-12-28-weaker-bots-forget-and-misjudge.md)).
+Each champion is truco's champion at the level of its title (`lib/bots/levels.ts`), and Tiburón's is the one right under the whole bot, which only plays without looking at the score. Roca, at the end, has it whole: he wins 60% of partidos to 30 against Tiburón.
 
-The chances were measured with the app's own bots, 1,000 to 2,000 leagues each. A player as good as the bot Contador, and one as good as the national champion, end first this often:
+The chances were measured with the app's own bots, 1,000 leagues each. A player as good as the bot Contador, and one as good as the national champion, end first this often:
 
 | League | Contador | National champion |
 |---|---|---|
-| Barrial | 61% | 62% |
-| Provincial | 58% | 56% |
-| Nacional | 17% | 44% |
-| Mundial | 4% | 24% |
+| Barrial | 58% | 64% |
+| Provincial | 47% | 65% |
+| Nacional | 11% | 47% |
+| Mundial | 3% | 19% |
 
 The extra partido comes in fewer than 1 league in 100. The Nacional was measured with the reglamento against everyone. After changing a rival's bot, a league's length or its rivals, measure again.
 
