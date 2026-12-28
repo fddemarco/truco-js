@@ -1,34 +1,30 @@
 /**
- * The player's account: their fósforos and things kept on the server, for whoever signs in with
- * Google (docs/adr/2026-12-28-players-sign-in-with-google-and-the-server-keeps-their-fosforos.md).
+ * The player's account: their fósforos and things kept on the server, once they sign in with Google
+ * (docs/adr/2026-12-28-players-sign-in-with-google-and-the-server-keeps-their-fosforos.md).
  *
- * The purse ($lib/shop/purse) then shows a copy of what the server last said. Winning works without
- * a connection: the phone adds the gift, and says all its gifts each time it can, which the server
- * pays once each. Spending asks the server first, so it needs one.
+ * The purse ($lib/shop/purse) shows a copy of what the server last said. Playing and winning work
+ * without a connection: the phone adds the gift, and says all its gifts each time it can, which the
+ * server pays once each. Spending asks the server first, so it needs one, and so does signing in.
  */
 import { api, type Schemas } from "$lib/api/client";
 import { IN_APP } from "$lib/flags";
 import { log } from "$lib/log";
-import {
-  closeAccount,
-  copyAccount,
-  keepWith,
-  openAccount,
-  purse,
-  type Payment,
-} from "$lib/shop/purse.svelte";
+import { copyAccount, forgetAccount, keepWith, purse, type Payment } from "$lib/shop/purse.svelte";
 import { forgetInApp } from "./google";
 import { accountsHere, keepToken, readToken } from "./token";
 
 type Kept = Schemas["AccountRead"];
-export type Trouble = "offline" | "refused" | "over";
+export type Trouble = "offline" | "refused";
 
 class Account {
   token = $state<string | null>(readToken());
   busy = $state(false);
-  /** Why the last payment didn't go through: no connection, the server said no, or the account is
-   * no longer signed in here (AccountTrouble.svelte says it). */
+  /** Why the last payment didn't go through: no connection, or the server said no
+   * (AccountTrouble.svelte says it). */
   trouble = $state<Trouble | null>(null);
+  /** Why nobody is signed in any more, when it wasn't by signing out: the server no longer knows
+   * the token, or the player deleted the account (SignIn.svelte says it). */
+  ended = $state<"over" | "erased" | null>(null);
 }
 export const account = new Account();
 
@@ -57,7 +53,7 @@ function ask(question: Ask): Promise<Answer | null> {
       if (response.status === 401) {
         log.warn("account.over");
         leave();
-        account.trouble = "over";
+        account.ended = "over";
       }
       if (data) copyAccount(data);
       return { kept: data, status: response.status };
@@ -69,17 +65,21 @@ function ask(question: Ask): Promise<Answer | null> {
   return mine;
 }
 
-/** Tell the server every gift this phone knows of, and take what it says the account has. */
-export async function sync(): Promise<void> {
+/** Tell the server every gift this phone knows of, and take what it says the account has. False if
+ * it couldn't be told. */
+export async function sync(): Promise<boolean> {
+  let told = false;
   for (let more = !!account.token; more;) {
     const gifts = [...purse.gifts];
     const answer = await ask((token, signal) =>
       api.POST("/api/account/gifts", { params: header(token), body: { gifts }, signal }),
     );
     const known = answer?.kept && new Set([...gifts, ...answer.kept.gifts]);
+    told = !!known;
     // One won while the server was answering isn't in what it said: go again.
     more = !!known && purse.gifts.some((gift) => !known.has(gift));
   }
+  return told;
 }
 
 /** The ids of payments nobody answered: asking again with the same one can't charge twice. */
@@ -110,41 +110,37 @@ async function pay({ kind, what, fosforos }: Payment): Promise<boolean> {
 
 const keeper = { pay, won: () => void sync() };
 
-/** `kept`: the account had its own fósforos already, so the phone's wait for the sign-out. */
-export type SignedIn = "imported" | "kept" | "failed";
-
-export async function signIn(idToken: string): Promise<SignedIn> {
-  if (account.busy || account.token) return "failed";
+/** Sign in with Google's ID token. False when it couldn't be. */
+export async function signIn(idToken: string): Promise<boolean> {
+  if (account.busy || account.token) return false;
   account.busy = true;
   try {
-    const { fosforos, bought, gifts } = purse;
     const { data } = await api.POST("/api/account/sign-in", {
-      body: { id_token: idToken, phone: { fosforos, items: bought, gifts } },
+      body: { id_token: idToken },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    if (!data) return "failed";
+    if (!data) return false;
     keepToken(data.token);
     account.token = data.token;
-    account.trouble = null;
+    account.trouble = account.ended = null;
     keepWith(keeper);
-    openAccount(data.account, data.imported);
-    log.info("account.signed_in", { imported: data.imported });
-    void sync(); // what was won here and the account didn't know
-    return data.imported ? "imported" : "kept";
+    copyAccount(data.account);
+    log.info("account.signed_in");
+    void sync(); // what was won here before the session was over
+    return true;
   } catch (error) {
     log.warn("account.sign_in_failed", { error: String(error) });
-    return "failed";
+    return false;
   } finally {
     account.busy = false;
   }
 }
 
-/** This device goes back to its own purse. */
+/** Nobody is signed in here any more. The copy of the account stays, with what it wasn't told. */
 function leave(): void {
   keepToken(null);
   account.token = null;
   keepWith(null);
-  closeAccount();
   if (IN_APP) void forgetInApp().catch(() => {});
 }
 
@@ -152,8 +148,11 @@ function leave(): void {
 export async function signOut(): Promise<void> {
   const { token } = account;
   if (!token) return;
-  await sync(); // what was won without a connection, before the copy goes
+  // The next to sign in here may be somebody else, so nothing is left for them. Only what the
+  // server couldn't be told waits.
+  const told = await sync();
   leave();
+  if (told) forgetAccount();
   await api
     .POST("/api/account/sign-out", { params: header(token), signal: AbortSignal.timeout(5000) })
     .catch(() => {});
@@ -172,6 +171,8 @@ export async function erase(): Promise<boolean> {
     // 401: it was deleted already, from another phone or from the web.
     if (!response.ok && response.status !== 401) return false;
     leave();
+    forgetAccount();
+    account.ended = "erased";
     return true;
   } catch {
     return false;

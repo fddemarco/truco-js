@@ -1,6 +1,6 @@
 """A player's account: signing in with Google, the fósforos and things it has, and deleting it.
 
-Playing never needs one. The app keeps a copy of what `AccountRead` says and shows that; it only
+Everyone in the app has one. The app keeps a copy of what `AccountRead` says and shows that; it only
 asks to spend, or says what was won, and this server does the sums (app/accounts/ledger.py).
 
 An unknown token answers 401 here, not 403 as at the tables: the app signs the player out on it,
@@ -41,23 +41,9 @@ class FromGoogle(BaseModel):
     id_token: str = Field(max_length=4096)
 
 
-class PhonePurse(BaseModel):
-    """What the phone had before the account."""
-
-    fosforos: int = Field(ge=0, le=2**31 - 1)
-    items: list[Id] = Field(max_length=1000)
-    gifts: list[Id] = Field(max_length=1000)
-
-
-class SignIn(FromGoogle):
-    phone: PhonePurse
-
-
 class SignedInRead(BaseModel):
     token: str
     account: AccountRead
-    # Whether the account took what the phone had: only the first time anyone signs in to it.
-    imported: bool
 
 
 class Gifts(BaseModel):
@@ -107,6 +93,7 @@ def _open(session: Session, sub: str) -> str:
         except IntegrityError:
             session.rollback()  # made by another request at the same time
             continue
+        ledger.welcome(session, account.id)
         log.info("account.created")
         return account.id
     raise HTTPException(503, "try again")
@@ -136,14 +123,11 @@ def _answer(session: Session, account_id: str) -> AccountRead:
 
 
 @router.post("/sign-in", dependencies=[rate_limited("accounts")], summary="Sign in with Google")
-def sign_in(body: SignIn, session: Session = Depends(get_session)) -> SignedInRead:
+def sign_in(body: FromGoogle, session: Session = Depends(get_session)) -> SignedInRead:
     """`id_token` is the one Google gave the player's device for this app. The first time, it makes
-    the account and brings in what the phone had (`imported`), up to a limit; an account that
-    already exists stays as it is. Keep `token`: it is given only here. 401: the ID token isn't
-    good. 503: this server has no accounts, or Google can't be asked."""
+    the account, with its first fósforos. Keep `token`: it is given only here. 401: the ID token
+    isn't good. 503: this server has no accounts, or Google can't be asked."""
     account_id = _open(session, _google(body.id_token))
-    phone = body.phone
-    imported = ledger.bring(session, account_id, phone.fosforos, phone.items, phone.gifts)
     token = secrets.token_urlsafe(32)
     session.add(
         AccountSession(
@@ -151,8 +135,8 @@ def sign_in(body: SignIn, session: Session = Depends(get_session)) -> SignedInRe
         )
     )
     account = _answer(session, account_id)
-    log.info("account.signed_in", imported=imported)
-    return SignedInRead(token=token, account=account, imported=imported)
+    log.info("account.signed_in")
+    return SignedInRead(token=token, account=account)
 
 
 @router.post("/gifts", summary="Say what was won, and read the account")

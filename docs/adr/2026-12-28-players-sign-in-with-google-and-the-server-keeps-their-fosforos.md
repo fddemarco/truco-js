@@ -1,6 +1,6 @@
 # Players can sign in with Google, and the server then keeps their fósforos
 
-- **Status:** Accepted. Built behind the `accounts` flag, off for everyone
+- **Status:** Accepted. Built behind the `accounts` flag, off for everyone. That nobody needs an account to play, and that the first sign-in brings in what the phone had, are superseded by [Everyone signs in before the first game](2026-12-28-everyone-signs-in-before-the-first-game.md)
 - **Date:** 2026-12-28
 
 ## Context

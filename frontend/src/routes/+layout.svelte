@@ -16,7 +16,9 @@
   import PurseChip from "$lib/shop/PurseChip.svelte";
   import { openTill } from "$lib/shop/till.svelte";
   import { inPlayGames, sync } from "$lib/achievements/play";
-  import { openAccounts } from "$lib/account/account.svelte";
+  import { account, openAccounts } from "$lib/account/account.svelte";
+  import SignIn from "$lib/account/SignIn.svelte";
+  import { accountsHere } from "$lib/account/token";
   import { installReport } from "$lib/table/debugReport";
   import { installGlobalHandlers, log } from "$lib/log";
   import { APP_LOGO, APP_NAME } from "$lib/app";
@@ -50,6 +52,11 @@
   const tabs = $derived(flags.shop && hasTabs(page.url.pathname));
   // At the table its own menu has settings and leaving: no corner links that drop the game.
   const atTable = $derived(isPlayPath(page.url.pathname));
+  // Where there are accounts everyone signs in first. A session that ends during a game waits for
+  // its end, and /dev stays open: it is where a developer turns the accounts off again.
+  const signingIn = $derived(
+    accountsHere() && !account.token && !atTable && !page.url.pathname.startsWith("/dev"),
+  );
 
   $effect(() => {
     document.documentElement.lang = i18n.locale;
@@ -155,59 +162,63 @@
   </a>
 {/snippet}
 
-{#if arcade}<Paint game={arcade} />{/if}
-<!-- One window-high grid: the corner bar, then the page, which scrolls inside its row. The bar
+{#if signingIn}
+  <SignIn />
+{:else}
+  {#if arcade}<Paint game={arcade} />{/if}
+  <!-- One window-high grid: the corner bar, then the page, which scrolls inside its row. The bar
      is always there; on the homes (their own menu) and at the table (its own menu) it is off. A
      home takes the bar's row too: left empty, it would cut what scrolls under it in mid-air.
      The tabs, where there are any, are the last row. -->
-<div
-  class="grid h-dvh grid-rows-[auto_minmax(0,1fr)_auto] {tabs
-    ? '[--tab-bar:4rem] [@media(max-height:480px)]:[--tab-bar:3rem]'
-    : ''}"
->
-  <header
-    class="col-start-1 row-start-1 flex items-center justify-between gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2 {dark}"
-    {...off(home || atTable)}
+  <div
+    class="grid h-dvh grid-rows-[auto_minmax(0,1fr)_auto] {tabs
+      ? '[--tab-bar:4rem] [@media(max-height:480px)]:[--tab-bar:3rem]'
+      : ''}"
   >
-    <a href="/" class="shrink-0" aria-label={t("nav.home")}>
-      <img
-        src={APP_LOGO}
-        alt={APP_NAME}
-        width="254"
-        height="72"
-        class="h-9 w-auto rounded-lg bg-[#fffdf8]/90 px-2 py-0.5 shadow"
-      />
-    </a>
-    <nav class="flex gap-2" aria-label={t("nav.menu")}>
-      {#if purseHere}
-        <PurseChip
-          class="bg-white/90 text-slate-700 shadow ring-1 ring-slate-200 backdrop-blur hover:bg-white hover:text-slate-950"
+    <header
+      class="col-start-1 row-start-1 flex items-center justify-between gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2 {dark}"
+      {...off(home || atTable)}
+    >
+      <a href="/" class="shrink-0" aria-label={t("nav.home")}>
+        <img
+          src={APP_LOGO}
+          alt={APP_NAME}
+          width="254"
+          height="72"
+          class="h-9 w-auto rounded-lg bg-[#fffdf8]/90 px-2 py-0.5 shadow"
         />
-      {:else}
+      </a>
+      <nav class="flex gap-2" aria-label={t("nav.menu")}>
+        {#if purseHere}
+          <PurseChip
+            class="bg-white/90 text-slate-700 shadow ring-1 ring-slate-200 backdrop-blur hover:bg-white hover:text-slate-950"
+          />
+        {:else}
+          {@render icon(
+            rulesHref,
+            t("nav.rules"),
+            '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+          )}
+        {/if}
         {@render icon(
-          rulesHref,
-          t("nav.rules"),
-          '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+          "/settings",
+          t("nav.settings"),
+          '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
         )}
-      {/if}
-      {@render icon(
-        "/settings",
-        t("nav.settings"),
-        '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
-      )}
-    </nav>
-  </header>
-  <main
-    bind:this={scroller}
-    class="relative col-start-1 min-w-0 overflow-x-clip overflow-y-auto overscroll-contain [scrollbar-gutter:stable] {home
-      ? 'row-span-2 row-start-1 pt-[max(0.75rem,env(safe-area-inset-top))]'
-      : 'row-start-2'} {dark}"
-  >
-    <div class="mx-auto w-full max-w-6xl px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-      {@render children()}
-    </div>
-  </main>
-  {#if tabs}<div class="relative z-30 col-start-1 row-start-3"><TabBar /></div>{/if}
-  {#if !profile.name}<WelcomeDialog />{/if}
-</div>
+      </nav>
+    </header>
+    <main
+      bind:this={scroller}
+      class="relative col-start-1 min-w-0 overflow-x-clip overflow-y-auto overscroll-contain [scrollbar-gutter:stable] {home
+        ? 'row-span-2 row-start-1 pt-[max(0.75rem,env(safe-area-inset-top))]'
+        : 'row-start-2'} {dark}"
+    >
+      <div class="mx-auto w-full max-w-6xl px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+        {@render children()}
+      </div>
+    </main>
+    {#if tabs}<div class="relative z-30 col-start-1 row-start-3"><TabBar /></div>{/if}
+    {#if !profile.name}<WelcomeDialog />{/if}
+  </div>
+{/if}
 <Tooltip />

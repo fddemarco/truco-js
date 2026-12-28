@@ -220,7 +220,7 @@ To check them, play an online game and open Firewall → Traffic filtered by the
 
 ## 8. The players' server
 
-The app's players need a public server for their accounts ([why it is apart](adr/2026-12-28-the-players-server-is-the-api-alone.md)). It isn't set up yet, and these steps haven't been tried. Once only, by the owner:
+[Everyone who plays the app signs in](adr/2026-12-28-everyone-signs-in-before-the-first-game.md), so it needs a public server before its first release ([why it is apart](adr/2026-12-28-the-players-server-is-the-api-alone.md)). It isn't set up yet, and these steps haven't been tried. Once only, by the owner:
 
 1. **Google's id.** In the [Google Cloud console](https://console.cloud.google.com/), in a project for the app, under **Google Auth Platform**:
    - Fill in the branding: the name `Ignitro`, a support email and the privacy policy's address. Set the audience to External and publish it. Ask for no scopes: who the player is needs none. Google may check the name and the logo before it shows them.
@@ -233,9 +233,13 @@ The app's players need a public server for their accounts ([why it is apart](adr
    - Environment variables, for Production only: `DATABASE_URL` (the new one), a `STATE_KEY` of its own, `GOOGLE_CLIENT_ID`, `LOG_FILE=false` and `LOG_FORMAT=json`.
    - Deployment Protection: **off** for production. Firewall: the `API rate limit` rule of section 7, and Bot Protection in **Log**, because the app isn't a browser visiting a page and can't answer a challenge.
 4. **Check it.** `https://<server>/api/health` answers `ok` in a private window, and `https://<server>/api/account/deletion` shows Google's button.
-5. **Tell the app.** Put the server's address and Google's id in `frontend/src/lib/account/server.json`, and take `notInApp` out of `accounts` in `frontend/src/lib/flags.ts`, in a pull request. Then it can be turned on from `/dev`.
+5. **Tell the app.** Put the server's address and Google's id in `frontend/src/lib/account/server.json`, and take `notInApp` out of `accounts` in `frontend/src/lib/flags.ts`, in a pull request. Then turn it on for the app from `/dev`: from there on, nobody plays the app without signing in.
 
-To try it on the site or in `make dev`, `googleClientId` in that file and `GOOGLE_CLIENT_ID` in `.env` are enough: an empty `url` means the site's own server.
+The site asks for no login of its own, and always uses its own server. To try the accounts there, or in `make dev`:
+
+- `googleClientId` in that file, and `GOOGLE_CLIENT_ID` in the site's own Vercel project or in `.env`, with the same id.
+- In `/dev`, turn on the shop and the accounts for the site. Only that browser changes. `/dev` never asks to sign in, so they can always be turned off again.
+- Previews can't sign in: Google only answers to the addresses listed in step 1.
 
 ## Troubleshooting
 

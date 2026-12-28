@@ -54,7 +54,7 @@ export const FLAGS = {
     at: "/settings",
   },
   accounts: {
-    what: "Cuentas con Google (con la tienda, y con el id de Google en lib/account/server.json)",
+    what: "Cuentas con Google: todos entran antes de jugar (con la tienda, y con el id de Google en lib/account/server.json)",
     notInApp: "falta su servidor público (docs/deployment.md)",
     at: "/settings/game",
   },

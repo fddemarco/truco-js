@@ -38,7 +38,7 @@ Game terms stay in Spanish in the API as they do in the UI: action kinds are the
 - **Seats** are numbered from 0. Team 0 sits at the even seats and team 1 at the odd ones.
 - **Tokens** always travel in headers, never in URLs:
   - `X-Seat-Token` comes from joining a seat. It shows that seat's cards and legal moves, and every move needs it.
-  - `X-Account-Token` comes from signing in. It is the player's account, and no game needs it.
+  - `X-Account-Token` comes from signing in. It is the player's account. No game asks for it.
   - `X-Host-Token` comes from creating a game. It frees a seat whose player lost their token, and ends the game.
 - **The table is polled.** The API is stateless (serverless on Vercel), so nothing happens between requests and nothing is pushed. Clients read `GET /api/games/{id}` about every 2 seconds. Between manos, the view has `deal_at` (epoch ms), and the first request after that time deals. Nobody cuts: the wait is 3 s after a mano in strict mode and 6 s in interactive mode (so a reclamo still has time). A game created with `"speed": "fast"` halves it, and `"instant"` drops it in strict mode (1.5 s in interactive mode). Clients can send a request right at `deal_at` instead of waiting for their next poll.
 - **Polls are conditional.** The view comes with an `ETag`. Send it back as `If-None-Match` (with the same token, `look` and `since`) and, while nothing at the table changed and nothing is due, the answer is an empty `304 Not Modified` that doesn't load the game. A 304 doesn't mark your seat as seen, so make a plain poll every few seconds (the app does every 6 s): a seat shows as away 20 s after it was last seen.
@@ -286,11 +286,11 @@ curl -s -X POST $API/training/wins -H 'content-type: application/json' -d "$REC"
 
 ### Accounts
 
-A player who signs in with Google has their fósforos and things kept here ([why](adr/2026-12-28-players-sign-in-with-google-and-the-server-keeps-their-fosforos.md)). All of it answers 503 where `GOOGLE_CLIENT_ID` isn't set. The account is `{fosforos, items, gifts}`, the last two lists of ids.
+[Every player of the phone's app signs in](adr/2026-12-28-everyone-signs-in-before-the-first-game.md) with Google, and has their fósforos and things kept here ([why](adr/2026-12-28-players-sign-in-with-google-and-the-server-keeps-their-fosforos.md)). All of it answers 503 where `GOOGLE_CLIENT_ID` isn't set. The account is `{fosforos, items, gifts}`, the last two lists of ids.
 
 | Method and path | Headers | What it does |
 |---|---|---|
-| `POST /api/account/sign-in` | | Sign in: `{id_token, phone: {fosforos, items, gifts}}`, with Google's ID token and what the phone has. Answers `{token, account, imported}`. The first time ever for an account, it takes what the phone has (`imported`) |
+| `POST /api/account/sign-in` | | Sign in: `{id_token}`, Google's. Answers `{token, account}`. The first time, it makes the account, which starts with 200 fósforos |
 | `POST /api/account/gifts` | `X-Account-Token` | Say every gift the phone knows of: `{gifts: [ids]}`. Pays those that weren't, once each, and answers the account. With an empty list, it only reads it |
 | `POST /api/account/spend` | `X-Account-Token` | Pay: `{kind, what, fosforos}`. `kind` is `item` (`what` is its id, and `fosforos` its price), or `wait` or `rename` (`what` is an id made up for this payment). The same `kind` and `what` are paid once. Answers the account, or 409 |
 | `POST /api/account/sign-out` | `X-Account-Token` | End this device's token (204) |
