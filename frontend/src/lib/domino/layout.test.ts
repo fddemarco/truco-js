@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { layoutLine, reachFor, unitFor, type Placed } from "./layout";
 import type { Tile } from "./types";

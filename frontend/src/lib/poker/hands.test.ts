@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import shared from "./hands.json";
 import { cards, compare, kindOf, oddsNeeded, outs } from "./hands";

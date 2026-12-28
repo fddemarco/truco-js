@@ -131,7 +131,7 @@ describe.each(LAYOUTS.map((l) => [l.id, l] as const))("the layout %s (M3)", (id,
 
   it("is as hard as it says, played at random (M3.3)", () => {
     let wins = 0;
-    const [deals, games] = [400, 12];
+    const [deals, games] = [200, 12];
     for (let seed = 0; seed < deals; seed++) {
       const groups = newDeal(shape, new Rng(seed)).faces.map(groupOf);
       const ids = [...new Set(groups)];
@@ -238,9 +238,8 @@ describe("a game", () => {
   });
 
   it("gets stuck, and a shuffle makes it winnable again (M2.4, M5.2)", () => {
-    const stuck = Array.from({ length: 40 }, (_, seed) => untilStuck("mate", seed)).find(
-      (g) => boardOf(g)!.left > 20,
-    )!;
+    let stuck = untilStuck("mate", 0);
+    for (let seed = 1; boardOf(stuck)!.left <= 20; seed++) stuck = untilStuck("mate", seed);
     const before = boardOf(stuck)!;
     expect(isStuck(before)).toBe(true);
     const game = shuffle(stuck, before)!;

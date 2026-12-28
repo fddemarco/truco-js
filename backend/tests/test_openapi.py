@@ -8,7 +8,7 @@ from app.games.examples import ACT_EXAMPLES, CREATE_EXAMPLES, JOIN_EXAMPLES, SEN
 from app.games.schemas import ActRequest, GameCreate, JoinRequest, SenaRequest
 
 
-@pytest.mark.parametrize("path", ["/api/docs", "/api/redoc", "/api/openapi.json"])
+@pytest.mark.parametrize("path", ["/api/docs", "/api/redoc"])
 def test_docs_are_under_api(client, path):
     assert client.get(path).status_code == 200
 

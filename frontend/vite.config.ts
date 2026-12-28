@@ -33,7 +33,7 @@ export default defineConfig(({ mode }) => ({
     __ART_VERSION__: JSON.stringify(mode === "test" ? "" : artVersion()),
     __MEDIA__: JSON.stringify(mediaFiles()),
   },
-  plugins: [tailwindcss(), sveltekit(), svelteTesting()],
+  plugins: [tailwindcss(), sveltekit(), svelteTesting({ autoCleanup: false })],
   // The camera's face worker is a module worker (MediaPipe's ES module loader).
   worker: { format: "es" },
   // Vite warns past 500 kB. The two chunks above that load on demand, never with a page: the

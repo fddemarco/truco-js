@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { en } from "$lib/messages/en";
 import { es } from "$lib/messages/es";

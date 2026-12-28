@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { apply, cardOf, deal, isWon, type Options, type State } from "./game";
 import { solve } from "./solver";

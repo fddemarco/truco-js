@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GameEvent, GameView, StepView } from "$lib/api/client";
 import { DEFAULT_TIMING, speedOf, stepBeats, timingLabel, type Beat } from "./animation";

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { deal, type State } from "./game";
 import { layoutOf, overlap } from "./layout";

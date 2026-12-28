@@ -1,5 +1,5 @@
-"""Every Modo Fiesta modifier, played through whole partidos in every format and mode it can be
-drawn for (docs/party-mode.md): the modifier is the only card in the deck, the human seat
+"""Every Modo Fiesta modifier, played through whole partidos in every format it can be drawn for
+and in both modes (docs/party-mode.md): the modifier is the only card in the deck, the human seat
 plays at random (powers and reactions included) against server bots, and every view it gets
 must hold the table's invariants. The engine tests (`truco/test_party.py`) check each
 modifier's rule; this one checks that the game, the views and the API around it hold up,
@@ -44,7 +44,24 @@ def configs(mod_id: str) -> list[tuple[str, str]]:
 
 
 DRAWN = sorted(cls.id for cls in run.catalogue())
-CASES = [(m, fmt, mode) for m in DRAWN for fmt, mode in configs(m)]
+
+
+def cases() -> list[tuple[str, str, str]]:
+    """Every modifier in each of its formats, the modes taking turns from one format to the next:
+    each pair of modifier, format and mode is played, in half the partidos that all three
+    together would take."""
+    out = []
+    for i, mod_id in enumerate(DRAWN):
+        modes: dict[str, list[str]] = {}
+        for fmt, mode in configs(mod_id):
+            modes.setdefault(fmt, []).append(mode)
+        for j, (fmt, each) in enumerate(modes.items()):
+            chosen = each if len(modes) == 1 else [each[(i + j) % len(each)]]
+            out += [(mod_id, fmt, mode) for mode in chosen]
+    return out
+
+
+CASES = cases()
 
 
 def key(c: dict) -> tuple[int, str]:
@@ -195,5 +212,24 @@ def test_every_charge_gets_spent(mod_id):
     raise AssertionError(f"nobody ever spent {mod_id}")
 
 
-def test_every_modifier_can_be_drawn_somewhere():
-    assert all(configs(m) for m in DRAWN)
+def test_a_flor_is_told_at_the_table():
+    """The partidos above may deal none: here, the first seed that does."""
+    for seed in range(20):
+        views = play(["flor"], "redonda", "strict", seed, samples=500)["samples"]
+        if view := next((v for v in views if v["party"]["flor"]), None):
+            break
+    else:
+        raise AssertionError("no flor in 20 partidos")
+    flor = view["party"]["flor"]
+    mine = [n for seat, n in flor["values"].items() if int(seat) % 2 == flor["team"]]
+    [told] = [e for e in view["events"] if e["kind"] == "flor_fiesta"]
+    assert told["team"] == flor["team"] and told["number"] == max(mine)
+    assert told["points"][flor["team"]] == flor["points"] and told["points"][1 - flor["team"]] == 0
+
+
+def test_every_modifier_is_played_in_all_its_formats_and_modes():
+    for mod_id in DRAWN:
+        played = [(fmt, mode) for m, fmt, mode in CASES if m == mod_id]
+        assert played
+        for part in (0, 1):
+            assert {c[part] for c in played} == {c[part] for c in configs(mod_id)}

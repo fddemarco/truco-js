@@ -18,7 +18,16 @@ from app.truco.party import run
 from app.truco.party.base import REGISTRY
 from app.truco.party.setup import PartySetup
 from app.truco.scoring import REGLAMENTO, FaltaRule, PicaPicaRule, Scoring
-from tests.test_games_api import HUMAN, create_format, h, join, next_mano, pick, view
+from tests.test_games_api import (
+    HUMAN,
+    create_format,
+    h,
+    join,
+    near_the_end,
+    next_mano,
+    pick,
+    view,
+)
 from tests.test_registry import load
 
 PLAYERS = {str(f): SEATS.get(f, 6) for f in Format}
@@ -300,6 +309,7 @@ def test_a_human_token_has_no_bot_state_and_the_bot_waits_its_turn(client):
 
 def test_a_partido_played_through_the_bot_endpoint(client):
     game, token, bot = new_game(client)
+    near_the_end(game, 24, 24)
     v = view(client, game, token)
     manos = 0
     for _ in range(3000):
@@ -349,6 +359,7 @@ def test_a_parejas_partido_played_by_team_bots_and_senas_stay_private(client):
     res = create_format(client, "parejas", [HUMAN, CLIENT_BOT, CLIENT_BOT, CLIENT_BOT])
     assert res.status_code == 201, res.text
     body = res.json()
+    near_the_end(body["id"], 24, 24)  # nobody sings here: six manos or more to the end
     game, token = body["id"], join(client, body["id"], 0)
     bots = {int(k): t for k, t in body["bot_tokens"].items()}
     assert set(bots) == {1, 2, 3}

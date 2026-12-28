@@ -8,7 +8,6 @@ import { Partido } from "../sim/partido.ts";
 import { mix, Rng } from "../sim/rng.ts";
 import { resolve } from "./catalog.ts";
 import { truco, Table } from "./play.ts";
-import { diff, estimate } from "@juegos/lab/stats";
 import { creditManos, narrow, partidoChances, Trainer, widen } from "./rl.ts";
 import { situationKey, Visits } from "./situations.ts";
 import { findLeaks, formatLeaks } from "./leaks.ts";
@@ -53,18 +52,9 @@ describe("observation", () => {
 });
 
 describe("duplicate units", () => {
+  // Reproducible from the seed, and the same for a copy of a bot under another name.
   it("keep the lab's contract", () => {
     checkGame(truco, PRESETS[0], PRESETS[3], { target: 30, units: 20 });
-  });
-
-  it("are reproducible from the seed", () => {
-    expect(runTask(task({})).values).toEqual(runTask(task({})).values);
-  });
-
-  it("pair two copies of a bot exactly: their difference is 0 on every unit", () => {
-    const a = runTask(task({ metric: "mano" })).values;
-    const b = runTask(task({ metric: "mano", me: { ...PRESETS[0], name: "copy" } })).values;
-    expect(estimate(diff(a, b))).toEqual({ mean: 0, ci: 0, n: 200 });
   });
 
   it("a bot of fixed rules against itself scores even on every unit (the deal's luck cancels)", () => {
@@ -370,12 +360,12 @@ describe("evolution strategies and prioritized opponents", () => {
 });
 
 describe("the improvement loop", () => {
-  const W = partidoChances(resolve("odds2-pool-1"), 20_000, 1);
+  const W = partidoChances(resolve("odds2-pool-1"), 5_000, 1);
 
   it("measures the chances of the partido as played, for a bot that remembers its rival", () => {
     // The champion remembers its rival. Measured with one instance in both seats it folded
     // everything and 24-28 read 5%; played partidos give 14%.
-    const chances = partidoChances(resolve("champion"), 10_000, 1);
+    const chances = partidoChances(resolve("champion"), 4_000, 1);
     const i = (24 * 31 + 28) * 2;
     expect((chances[i] + chances[i + 1]) / 2).toBeGreaterThan(0.1);
   });

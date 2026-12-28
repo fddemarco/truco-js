@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { Rng } from "@juegos/lab/rng";
 import { Hand, newDeck, type Config } from "../sim/game";

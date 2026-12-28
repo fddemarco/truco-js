@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { ITEMS } from "$lib/shop/items";
 import type { HomeStep } from "./acts";

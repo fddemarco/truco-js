@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { cards, type TablePractice } from "$lib/learn/course";
 import { courseProblems } from "$lib/learn/check";

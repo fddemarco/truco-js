@@ -1,3 +1,4 @@
+// @vitest-environment node
 import katex from "katex";
 import { describe, expect, it } from "vitest";
 import { LEVELS, type Text } from "./levels";

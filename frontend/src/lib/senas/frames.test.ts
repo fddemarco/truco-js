@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { MOUTH_H, MOUTH_W, NOSE_H, NOSE_W } from "./features";
 import { CROPS_H, CROPS_W, FramePacer, splitCrops } from "./frames";

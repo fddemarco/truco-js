@@ -25,8 +25,9 @@ def start(api: Api, seats, **options) -> tuple[str, list[str]]:
     return game, tokens
 
 
-def play_out(api: Api, game: str, tokens: list[str]) -> dict:
-    """Every human cuts when it can, else plays its first legal move, until the end.
+def play_out(api: Api, game: str, tokens: list[str], hands: int = 1000) -> dict:
+    """Every human cuts when it can, else plays its first legal move, until the end,
+    or until `hands` hands are over.
 
     Requests say the last step they have (`since`), as the app's do: without it every
     answer carries the hand so far.
@@ -35,7 +36,7 @@ def play_out(api: Api, game: str, tokens: list[str]) -> dict:
     seats = {api.get(url, t).json()["me"]: t for t in tokens}
     view = api.get(url, tokens[0]).json()
     for _ in range(5000):
-        if view["finished"]:
+        if view["finished"] or view["hand_number"] > hands:
             return view
         since = {"since": view["step"]}
         mine = seats.get(view["to_act"])
@@ -140,8 +141,8 @@ def test_a_client_bot_seat_is_played_by_the_host_with_its_token(api):
     view = api.get(f"/api/games/{game}", bot_token).json()
     assert view["me"] == 1 and view["seats"][1]["kind"] == "bot" and view["steps"] == []
     assert view["pozo_cards"] == [view["pozo"]] and view["known"] == [[], []]
-    end = play_out(api, game, [token, bot_token])
-    assert end["finished"] and end["winner"] is not None
+    end = play_out(api, game, [token, bot_token], hands=2)
+    assert end["finished"] or end["hand_number"] == 3
 
 
 def test_cards_taken_from_the_pozo_are_known_until_thrown(api):

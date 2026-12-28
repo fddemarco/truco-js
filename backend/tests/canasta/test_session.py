@@ -60,7 +60,8 @@ def set_turn(game, mine, down="Kp Kc Kd Kt Kp Kc Kd"):
     return hand
 
 
-def test_a_partida_against_bots_with_the_hints(clock):
+def test_a_partida_against_bots_with_the_hints(clock, monkeypatch):
+    monkeypatch.setattr("app.canasta.bots.WORLDS", 2)  # a hint worked out sooner, good or not
     game, (token,) = table("parejas", assisted=True, seed=4)
     for _ in range(30):
         if game.finished:

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import type { SenaView } from "$lib/api/client";
 import { LATE_MS, SenaDisplay } from "./timing";

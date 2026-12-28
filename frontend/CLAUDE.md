@@ -61,6 +61,8 @@ static/                imported and generated files: change their source, never 
 
 ## Tests and logs
 
+- A test that renders nothing and reads no storage starts with `// @vitest-environment node`: a browser costs it half a second.
+- An animation is waited for on fake timers, never on the real clock.
 - Test behaviour (logic, rendering, error states). Don't write tests that only check that a file, an asset or a translation exists.
 - `log.info("area.what", { ...flat fields })` from `$lib/log`, never sentences. From info up they reach the backend's log. `localStorage["log:level"] = "debug"` shows more.
 

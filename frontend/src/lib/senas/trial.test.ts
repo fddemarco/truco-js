@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { SENAS } from "$lib/avatar/avatar";
 import type { Features } from "./features";

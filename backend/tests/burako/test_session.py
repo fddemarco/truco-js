@@ -59,7 +59,8 @@ def set_turn(game, mine, down=PURE, bought=True):
     return hand
 
 
-def test_a_partida_against_bots_with_the_hints(clock):
+def test_a_partida_against_bots_with_the_hints(clock, monkeypatch):
+    monkeypatch.setattr("app.burako.bots.WORLDS", 2)  # a hint worked out sooner, good or not
     game, (token,) = table(assisted=True, seed=4)
     for _ in range(40):
         if game.finished:

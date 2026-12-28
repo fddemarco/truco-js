@@ -60,5 +60,8 @@ tests/             pytest; the `client` fixture is a TestClient on a temporary D
 
 - `make test-api` runs them on every core. One file: `uv run pytest tests/truco/test_hand.py -k envido`.
 - A test that plays a whole game creates it with `speed: instant` and sends `since` with every request, as the app does: without them it waits for real deals and loads every step each time.
+- What needs the end of a truco partido over HTTP starts it close to it (`near_the_end`, in `tests/test_games_api.py`): `test_client_bots.py` plays whole ones, without HTTP.
+- A test that needs a bot to move, and not to move well, makes it think less: `monkeypatch` its `WORLDS`, `NODES` or `CANDIDATES`.
+- The tests that a level beats the one below have few games to spare: measure the margin before cutting them.
 - On Postgres: `TEST_DATABASE_URL=postgresql://... uv run pytest`. **It drops the tables**: never point it at production.
 - `uv add <pkg>`, `uv add --dev <pkg>`.

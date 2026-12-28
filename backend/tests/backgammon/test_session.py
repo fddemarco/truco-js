@@ -173,7 +173,8 @@ def test_the_cube_goes_around():
     assert view.score == [1, 0] and view.last.win == "rechazo"
 
 
-def test_the_hints_play_a_whole_partido():
+def test_the_hints_play_a_whole_partido(monkeypatch):
+    monkeypatch.setattr("app.backgammon.bots.CANDIDATES", 1)  # a hint found sooner, good or not
     game, (a, b) = table(HUMAN, HUMAN, assisted=True, cubo=True, target=1)
     view = game.view(a)
     assert game.view(b).hint is None and game.view().hint is None

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { after, BAR, legal, pips, reach, side, START, toPlay, worthOf } from "./rules";
 import shared from "./turns.json";

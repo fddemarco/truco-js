@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { GOOD_MS, PING_SAMPLES, PingMeter, SLOW_MS, pingLevel, serverMs } from "./ping";
 

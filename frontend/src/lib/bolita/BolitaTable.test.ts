@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { tick } from "svelte";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setLocale } from "$lib/i18n.svelte";
 import { resetNav } from "$lib/setup/testNav.svelte";
 import BolitaHome from "./BolitaHome.svelte";
@@ -54,6 +54,13 @@ function started(game: Partial<Game> = {}) {
   const table = silent();
   session.attach(table.show);
   return { session, ...table };
+}
+/** Waits for what the flat table shows, on a clock that doesn't make the test wait. */
+async function shown(moving: Promise<void>) {
+  let over = false;
+  void moving.finally(() => (over = true));
+  while (!over) await vi.advanceTimersByTimeAsync(16);
+  await moving;
 }
 const rightPlace = (s: BolitaSession) => answerOf(roundOf(s.game));
 
@@ -191,6 +198,9 @@ describe("the table", () => {
 });
 
 describe("the flat table", () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+
   it("carries the ball in its cup from start to end", async () => {
     let show!: CupShow;
     const onTap = vi.fn();
@@ -203,16 +213,71 @@ describe("the flat table", () => {
     show.set(5, round.start, 5);
     await tick();
     const holder = () => document.querySelector<HTMLElement>(".cup:has(.ball)")!;
-    await show.present([round.start]);
-    await show.run(round);
-    await show.turnTo(true);
+    await shown(show.present([round.start]));
+    await shown(show.run(round));
+    await shown(show.turnTo(true));
     await tick();
     const xs = [...document.querySelectorAll<HTMLElement>(".cup")].map((c) => Number(c.dataset.x));
     const place = xs.toSorted((a, b) => a - b).indexOf(Number(holder().dataset.x));
     expect(place).toBe(answerOf(round));
     await fireEvent.click(holder());
     expect(onTap).toHaveBeenCalledWith(place);
-  }, 15_000);
+  });
+
+  it("shows every surprise of Modo Fiesta (B7), the balls always in their cups", async () => {
+    let show!: CupShow;
+    render(FlatCups, { onready: (s: CupShow) => (show = s), onTap: vi.fn() });
+    const game = {
+      ...newGame({ ...OPTIONS, party: true, speed: "relampago" }, 5),
+      round: 1,
+      deck: [...SURPRISES],
+    } satisfies Game;
+    const round = roundOf(game);
+    const step = { swaps: [], rate: 5 };
+    round.start = 1;
+    round.extras = [2];
+    round.steps = [
+      { ...step, moment: { kind: "join", place: 0 } }, // the balls are in 2 and 3
+      { ...step, moment: { kind: "paint", colours: [0, 1, 2, 3, 4] } },
+      { ...step, moment: { kind: "beer" } },
+      { ...step, moment: { kind: "dark", on: true } },
+      { swaps: [{ a: 0, b: 2, front: true }], rate: 5 }, // 0 and 3
+      { ...step, moment: { kind: "leave", place: 1, kicked: true } }, // 0 and 2
+    ];
+    const cups = () => [...document.querySelectorAll<HTMLElement>(".cup")];
+    const inOrder = () => cups().toSorted((a, b) => Number(a.dataset.x) - Number(b.dataset.x));
+    show.set(4, 1, 5);
+    await shown(show.present([1, 2]));
+    const seen: string[] = [];
+    await shown(show.run(round, (moment) => seen.push(moment.kind)));
+    await tick();
+    expect(seen).toEqual(["join", "paint", "beer", "dark", "leave"]);
+    expect(cups()).toHaveLength(4);
+    expect(document.querySelector(".beer")).toBeTruthy();
+    expect(document.querySelector(".dark")).toBeTruthy();
+    show.mark([0, 2]);
+    await tick();
+    expect(inOrder().map((c) => c.querySelector(".marked") !== null)).toEqual([
+      true,
+      false,
+      true,
+      false,
+    ]);
+    await shown(show.reveal([0, 2], answersOf(round)));
+    await tick();
+    expect(inOrder().map((c) => c.querySelector(".ball") !== null)).toEqual([
+      true,
+      false,
+      true,
+      false,
+    ]);
+    await shown(show.tidy([]));
+    await tick();
+    expect(document.querySelectorAll(".beer, .dark, .loose")).toHaveLength(0);
+    await shown(show.turnTo(true));
+    await tick();
+    expect(document.querySelectorAll(".ball")).toHaveLength(1);
+  });
 });
 
 describe("Modo Fiesta (B7)", () => {
@@ -293,61 +358,6 @@ describe("Modo Fiesta (B7)", () => {
     expect(gameSave.load()).toMatchObject({ options: { party: true }, round: 0 });
     expect(gameSave.load()?.deck).toHaveLength(6);
   });
-
-  it("shows every surprise on the flat table, the balls always in their cups", async () => {
-    let show!: CupShow;
-    render(FlatCups, { onready: (s: CupShow) => (show = s), onTap: vi.fn() });
-    const game = {
-      ...newGame({ ...PARTY, speed: "relampago" }, 5),
-      round: 1,
-      deck: [...SURPRISES],
-    } satisfies Game;
-    const round = roundOf(game);
-    const step = { swaps: [], rate: 5 };
-    round.start = 1;
-    round.extras = [2];
-    round.steps = [
-      { ...step, moment: { kind: "join", place: 0 } }, // the balls are in 2 and 3
-      { ...step, moment: { kind: "paint", colours: [0, 1, 2, 3, 4] } },
-      { ...step, moment: { kind: "beer" } },
-      { ...step, moment: { kind: "dark", on: true } },
-      { swaps: [{ a: 0, b: 2, front: true }], rate: 5 }, // 0 and 3
-      { ...step, moment: { kind: "leave", place: 1, kicked: true } }, // 0 and 2
-    ];
-    const cups = () => [...document.querySelectorAll<HTMLElement>(".cup")];
-    const inOrder = () => cups().toSorted((a, b) => Number(a.dataset.x) - Number(b.dataset.x));
-    show.set(4, 1, 5);
-    await show.present([1, 2]);
-    const seen: string[] = [];
-    await show.run(round, (moment) => seen.push(moment.kind));
-    await tick();
-    expect(seen).toEqual(["join", "paint", "beer", "dark", "leave"]);
-    expect(cups()).toHaveLength(4);
-    expect(document.querySelector(".beer")).toBeTruthy();
-    expect(document.querySelector(".dark")).toBeTruthy();
-    show.mark([0, 2]);
-    await tick();
-    expect(inOrder().map((c) => c.querySelector(".marked") !== null)).toEqual([
-      true,
-      false,
-      true,
-      false,
-    ]);
-    await show.reveal([0, 2], answersOf(round));
-    await tick();
-    expect(inOrder().map((c) => c.querySelector(".ball") !== null)).toEqual([
-      true,
-      false,
-      true,
-      false,
-    ]);
-    await show.tidy([]);
-    await tick();
-    expect(document.querySelectorAll(".beer, .dark, .loose")).toHaveLength(0);
-    await show.turnTo(true);
-    await tick();
-    expect(document.querySelectorAll(".ball")).toHaveLength(1);
-  }, 20_000);
 });
 
 describe("the home", () => {

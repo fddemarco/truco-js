@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { NUMBER, SUIT, SUITS } from "$lib/bots/sim/cards";
 import { Rng } from "@juegos/lab/rng";

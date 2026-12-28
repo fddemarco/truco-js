@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { Quaternion, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { FLIGHT_S, TOSS_S, tossLeft, tossPace } from "./toss";

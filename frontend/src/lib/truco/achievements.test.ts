@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import type { GameView } from "$lib/api/client";
 import type { Deed } from "$lib/achievements/levels";

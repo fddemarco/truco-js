@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { grammarFor, matchCanto, normalize, similarity, type Legal } from "./cantos";
 

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { INTERMEDIATE } from "./intermediate";
 import { acceptValue, breakEven, singBreakEven, singValue, trucoPoints } from "./truco";

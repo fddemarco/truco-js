@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { alphabet, CENTRE as C, count, SIZE, SQUARES } from "./board";
 import { board, word } from "./course";

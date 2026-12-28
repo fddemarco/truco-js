@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 import { AT_ONCE, cacheKey, fill, isHashedEngine, onDemand, type Files } from "./precache";
 

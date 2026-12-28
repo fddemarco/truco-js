@@ -35,12 +35,12 @@ def test_a_game_has_its_own_files(game: str) -> None:
         assert (BACKEND / file).exists(), f"{file} is missing"
 
 
-@pytest.mark.parametrize("game", OTHERS)
-def test_the_api_has_its_routes_and_says_what_they_are(client, game: str) -> None:
-    api = client.get("/api/openapi.json").json()
-    assert {f"/api/{game}", f"/api/{game}/{{game_id}}/play"} <= api["paths"].keys()
-    [tag] = [t for t in api["tags"] if t["name"] == game]
-    assert tag["description"].startswith(GAMES[game].about)
+def test_the_api_has_the_routes_of_every_game_and_says_what_they_are(client) -> None:
+    api = client.get("/api/openapi.json").json()  # over a second: once for all the games
+    tags = {t["name"]: t["description"] for t in api["tags"]}
+    for game in OTHERS:
+        assert {f"/api/{game}", f"/api/{game}/{{game_id}}/play"} <= api["paths"].keys()
+        assert tags[game].startswith(GAMES[game].about)
 
 
 def test_a_new_game_needs_only_its_files(tmp_path) -> None:
