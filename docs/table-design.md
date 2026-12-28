@@ -319,6 +319,9 @@ the bottom right on a computer and along the bottom on a phone:
   places, no camera pan, no face growing across. Only the hand and the face that stands out change.
 - **Everyone goes by their name,** the viewer too, never "Vos". Whoever plays the whole team
   gives all of it their name; where only names tell players apart, the face goes beside them.
+- **In a pica-pica mano only the duelo is lit.** Whoever isn't in it is grey at 40%, as after going
+  to the mazo: face, name, card backs and played cards (`data-duel`). The duelo's two are at full
+  strength wherever the camera is, and nothing moves or changes size.
 - **Cards carry no coloured outline.** Your hand is bright when you can play and dimmed when you
   can't, so "your turn" needs no words and the prompt hides on your move. The gold outline while
   dragging only says that letting go plays the card.
