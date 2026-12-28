@@ -25,7 +25,7 @@
 </script>
 
 <button type="button" class="tile" class:used aria-pressed={mine ? used : undefined} {onclick}>
-  <span class="grid w-full flex-1 place-items-center">{@render children()}</span>
+  <span class="grid w-full place-items-center">{@render children()}</span>
   <span class="block leading-tight font-bold text-amber-50">{name}</span>
   {#if price !== undefined}
     <span class="price"><Fosforos n={price} /></span>
@@ -46,6 +46,7 @@
     height: 100%;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     gap: 0.45rem;
     border-radius: 1rem;
     border: 3px solid rgb(255 236 200 / 0.14);
@@ -67,12 +68,14 @@
     outline: 3px solid var(--color-amber-100);
     outline-offset: 3px;
   }
-  /* A tag that looks like what it is: the way to have it. */
+  /* Dark, as the stickers' gift: gold is only for what is in use. */
   .price {
+    display: flex;
     border-radius: 999px;
-    padding: 0.2rem 0.9rem;
-    background: var(--color-amber-300);
-    color: #2b1507;
+    padding: 0.3rem 0.9rem 0.3rem 0.7rem;
+    line-height: 1;
+    background: #14252c;
+    color: var(--color-amber-300);
   }
   .tick {
     position: absolute;
