@@ -21,7 +21,6 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.useRealTimers();
-  vi.unstubAllGlobals();
   setTheme("auto");
 });
 const mood = () => document.querySelector<SVGElement>(".body .mascot")!.dataset.mood;
