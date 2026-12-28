@@ -311,10 +311,11 @@ the bottom right on a computer and along the bottom on a phone:
 
 - **One hand component** (`MyHand`) on both layouts. A click or a tap plays a card, and so
   does dragging it up onto the felt.
-- **Playing the whole team, one arrow.** Whoever plays for their partners too
+- **Playing the whole team, the hand is yours to choose.** Whoever plays for their partners too
   (Personalizar > Jugar por todo el equipo) goes round their hands with a small, dim arrow at
-  the right of the cards. It keeps its place as the cards are played, and turns amber while
-  the move is with another of their players. There is no curtain between them, and no señas
+  each side of the cards. The table never changes the hand by itself. A hand is bright only
+  while it is the one due to play and dark (`brightness-50`) otherwise, and an arrow turns amber
+  while it leads to the one due. The arrows keep their place as the cards are played. There is no curtain between them, and no señas
   bar: they already see every hand. The table itself stays still for the whole game: the same
   places, no camera pan, no face growing across. Only the hand and the face that stands out change.
 - **Everyone goes by their name,** the viewer too, never "Vos". Whoever plays the whole team

@@ -17,13 +17,24 @@
     /** Card width: px, or a CSS length (the table sizes cards from its room). */
     width: Length;
     playable?: (card: CardModel) => boolean;
+    /** Whoever plays a whole team: whether this hand is the one due to play. The others are
+     * dark, and it is bright whatever it can do. Unset: each card is bright when it can be played. */
+    due?: boolean;
     onPlay?: (card: CardModel) => void;
     /** The key on each card, in order (a computer). */
     keyLabels?: string[];
     label?: string;
   }
 
-  let { cards, width, playable = () => false, onPlay, keyLabels = [], label }: Props = $props();
+  let {
+    cards,
+    width,
+    playable = () => false,
+    due,
+    onPlay,
+    keyLabels = [],
+    label,
+  }: Props = $props();
 
   const n = $derived(cards.length);
   const keys = $derived(cardKeys(cards));
@@ -40,6 +51,12 @@
   // The card being dragged, by position, and the press it started from.
   let drag = $state<{ i: number; dx: number; dy: number } | null>(null);
   let press: { id: number; i: number; x: number; y: number } | null = null;
+
+  /** How bright a card is. */
+  function light(can: boolean): string {
+    if (can || due) return "";
+    return due === false ? "brightness-50" : "brightness-75";
+  }
 
   function play(i: number) {
     const c = cards[i];
@@ -100,7 +117,7 @@
       {@const armed = dragging && droppedOnFelt(drag?.dy ?? 0, height)}
       <button
         type="button"
-        class="slot absolute top-0 rounded-[4%/2.7%] {can ? 'playable' : 'brightness-75'} {dragging
+        class="slot absolute top-0 rounded-[4%/2.7%] {can ? 'playable' : ''} {light(can)} {dragging
           ? 'dragging'
           : ''} {armed ? 'armed' : ''}"
         style="left: calc({pos.x} * var(--w)); --lift: calc({pos.lift +
@@ -145,6 +162,7 @@
     transition:
       left 0.25s ease-out,
       transform 0.15s ease-out,
+      filter 0.2s ease-out,
       box-shadow 0.15s ease-out;
   }
   .slot.playable {

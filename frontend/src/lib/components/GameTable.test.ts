@@ -154,22 +154,39 @@ describe("GameTable", () => {
   });
 
   it.each(["desktop", "mobile"] as const)(
-    "goes round a whole team with the arrow beside the hand (%s)",
+    "goes round a whole team both ways with the arrows beside the hand (%s)",
     async (layout) => {
       const onMate = vi.fn();
       const mates = [0, 2, 4];
       const { rerender } = setup(makeView(), { layout, mates, onMate });
-      const arrow = () => screen.getByTestId("next-mate");
-      expect(screen.getByTestId("my-hand").contains(arrow())).toBe(true);
-      expect(arrow().className).not.toContain("amber"); // my move: dim
-      await fireEvent.click(arrow());
-      expect(onMate).toHaveBeenLastCalledWith(2);
+      const arrow = (side: string) => screen.getByTestId(`${side}-mate`);
+      const amber = () =>
+        ["previous", "next"].filter((side) => arrow(side).className.includes("amber"));
+      const press = async (side: string) => {
+        await fireEvent.click(arrow(side));
+        return onMate.mock.lastCall![0];
+      };
+      expect(screen.getByTestId("my-hand").contains(arrow("next"))).toBe(true);
+      expect(amber()).toEqual([]); // the move is with this hand
+      expect([await press("next"), await press("previous")]).toEqual([2, 4]);
       await rerender({ view: makeView({ me: 4 }), viewer: 4 }); // seat 0 has the move
-      expect(arrow().className).toContain("amber");
-      await fireEvent.click(arrow());
-      expect(onMate).toHaveBeenLastCalledWith(0);
+      expect(amber()).toEqual(["next"]);
+      expect([await press("next"), await press("previous")]).toEqual([0, 2]);
+      await rerender({ view: makeView({ me: 2 }), viewer: 2 });
+      expect(amber()).toEqual(["previous"]);
     },
   );
+
+  it("darkens a whole team's hand unless it is the one due to play", async () => {
+    const { rerender } = setup(makeView(), { mates: [0, 2, 4] });
+    const lights = () =>
+      screen.getAllByTestId("hand-card").map((c) => c.className.match(/brightness-\d+/)?.[0]);
+    expect(lights()).toEqual([undefined, undefined]); // bright, the card it can't play too
+    await rerender({ view: makeView({ me: 2, actions: [] }), viewer: 2 });
+    expect(lights()).toEqual(["brightness-50", "brightness-50"]);
+    await rerender({ view: makeView(), viewer: 0, mates: [] }); // playing for oneself
+    expect(lights()).toEqual([undefined, "brightness-75"]);
+  });
 
   it.each(["desktop", "mobile"] as const)(
     "keeps the table still for a whole team, whoever of them has the move (%s)",
