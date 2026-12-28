@@ -168,13 +168,19 @@ export function observeTeam(mesa: Mesa, seat: number, obs: TeamObservation): Tea
 
 const known = new Uint8Array(RANK.length);
 
-/** The highest rank not played yet, `mine` (cards I know the rivals don't hold) apart. */
-function highest(m: Mesa, mine: readonly number[] = []): number {
+/** The three highest ranks not played yet, strongest first, `mine` (cards I know the rivals
+ * don't hold) apart: a mano has no room for more. */
+function highest(m: Mesa, mine: readonly number[] = []): number[] {
   known.fill(0);
   for (let i = 0; i < m.nPlayed; i++) known[m.played[i]] = 1;
   for (const c of mine) known[c] = 1;
-  let best = 0;
-  for (let c = 0; c < known.length; c++) if (!known[c] && RANK[c] > best) best = RANK[c];
+  const best = [0, 0, 0];
+  for (let c = 0; c < known.length; c++) {
+    if (known[c] || RANK[c] <= best[2]) continue;
+    best[2] = RANK[c];
+    for (let i = 2; i > 0 && best[i] > best[i - 1]; i--)
+      [best[i], best[i - 1]] = [best[i - 1], best[i]];
+  }
   return best;
 }
 
@@ -196,7 +202,7 @@ function publiclyLost(obs: TeamObservation): boolean {
   const m = obs.m;
   const us = obs.team;
   const { top, left } = onTable(m);
-  const ours = left[us] ? Math.max(top[us], highest(m)) : top[us];
+  const ours = left[us] ? Math.max(top[us], highest(m)[0]) : top[us];
   return lost(m.results, m.rondas, us, m.mano & 1, ours, top[1 - us]);
 }
 
@@ -218,9 +224,9 @@ export function surelyWon(obs: TeamObservation, share = false): boolean {
     }
   }
   const { top, left } = onTable(m);
+  const [ours, theirs] = [top[us], top[1 - us]];
   const unseen = highest(m, mine);
-  const theirs = left[1 - us] ? Math.max(top[1 - us], unseen) : top[1 - us];
-  return sure(m.results, m.rondas, us, m.mano & 1, now, later, top[us], theirs, unseen);
+  return sure(m.results, m.rondas, us, m.mano & 1, now, later, ours, theirs, left[1 - us], unseen);
 }
 
 /** The same for the envido: the best tanto I know of on my side beats any the rivals may have. A

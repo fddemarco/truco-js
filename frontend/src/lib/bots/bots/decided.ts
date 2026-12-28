@@ -62,9 +62,9 @@ export function lost(
 
 /**
  * Whether some way to play my cards wins against anything the rivals may hold. `now`: the ranks
- * I can still play this ronda; `later`: the ones that wait for the next. `ours`: my side's best on
- * the table. `theirs`: the best the rivals have there or could still play this ronda. `unseen`:
- * the best they could play in the next ones.
+ * I can still play this ronda; `later`: the ones that wait for the next. `ours` and `theirs`:
+ * each side's best on the table. `left`: whether a rival is still to play this ronda. `unseen`:
+ * the best ranks the rivals may hold, strongest first; each beats me in one ronda only.
  */
 export function sure(
   results: ArrayLike<number>,
@@ -75,15 +75,24 @@ export function sure(
   later: readonly number[],
   ours: number,
   theirs: number,
-  unseen: number,
+  left: boolean,
+  unseen: readonly number[],
 ): boolean {
-  for (let i = now.length ? 0 : -1; i < now.length; i++) {
-    const after = closed(results, rondas, us, Math.max(ours, i < 0 ? 0 : now[i]), theirs);
+  /** Whether my card `i` of `now` (-1: none) wins, their best this ronda being `unseen[j]`, or
+   * nothing better than what they have on the table (-1). */
+  const holds = (i: number, j: number): boolean => {
+    const mine = Math.max(ours, i < 0 ? 0 : now[i]);
+    const after = closed(results, rondas, us, mine, Math.max(theirs, j < 0 ? 0 : unseen[j]));
     const won = winner(after, rondas + 1, mano);
-    if (won === us) return true;
-    if (won !== OPEN || rondas === 2) continue;
+    if (won !== OPEN) return won === us;
     const rest = [...now.filter((_, k) => k !== i), ...later];
-    if (rest.length && sure(after, rondas + 1, us, mano, rest, [], 0, unseen, unseen)) return true;
+    const others = unseen.filter((_, k) => k !== j);
+    return !!rest.length && sure(after, rondas + 1, us, mano, rest, [], 0, 0, true, others);
+  };
+  for (let i = now.length ? 0 : -1; i < now.length; i++) {
+    let all = true;
+    for (let j = left ? 0 : -1; all && j < (left ? unseen.length : 0); j++) all = holds(i, j);
+    if (all && (!left || holds(i, -1))) return true;
   }
   return false;
 }

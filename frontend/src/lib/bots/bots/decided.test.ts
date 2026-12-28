@@ -26,18 +26,55 @@ describe("a mano already lost", () => {
     expect(lost(results, results.length, US, mano, ours, theirs)).toBe(is);
   });
 
+  // My cards for this ronda and for the next, each side's best on the table, whether a rival is
+  // still to play, and what they may hold.
   it.each([
-    ["the highest card in the last ronda", [THEM, US], [14], [], 0, 13, true],
-    ["a card that may tie, having lost the first", [THEM, US], [13], [], 0, 13, false],
-    ["the same, having won the first", [US, THEM], [13], [], 0, 13, true],
-    ["its card already on the table, nobody left to beat it", [THEM, US], [], [], 5, 4, true],
-    ["the two highest from the start", [], [14, 13, 1], [], 0, 12, true],
-    ["the two highest, having lost the first", [THEM], [14, 13], [], 0, 12, true],
-    ["only one of them", [THEM], [14, 1], [], 0, 12, false],
-    ["the highest waits for the last ronda", [US], [], [14], 4, 10, true],
-  ])("is sure of the mano: %s", (_, results, now, later, ours, theirs, is) => {
-    const unseen = Math.min(theirs, 13) || 13;
-    expect(sure(results, results.length, US, THEM, now, later, ours, theirs, unseen)).toBe(is);
+    ["the highest card in the last ronda", [THEM, US], [14], [], 0, 0, true, [13, 12, 11], true],
+    [
+      "one that may tie, having lost the first",
+      [THEM, US],
+      [10],
+      [],
+      0,
+      0,
+      true,
+      [10, 9, 8],
+      false,
+    ],
+    ["the same, having won the first", [US, THEM], [10], [], 0, 0, true, [10, 9, 8], true],
+    ["on the table, nobody left to beat it", [THEM, US], [], [], 5, 4, false, [14, 13, 12], true],
+    ["on the table, a rival left", [THEM, US], [], [], 5, 4, true, [14, 13, 12], false],
+    ["the two highest from the start", [], [14, 13, 1], [], 0, 0, true, [12, 11, 10], true],
+    [
+      "the two highest, having lost the first",
+      [THEM],
+      [14, 13],
+      [],
+      0,
+      0,
+      true,
+      [12, 11, 10],
+      true,
+    ],
+    ["only one of them", [THEM], [14, 1], [], 0, 0, true, [13, 12, 11], false],
+    ["the highest waits for the last ronda", [US], [], [14], 4, 10, true, [13, 12, 11], true],
+    // The ancho de espadas beats one of my two cards, not both.
+    [
+      "the second and the third, with one to win",
+      [US],
+      [13, 12],
+      [],
+      0,
+      0,
+      true,
+      [14, 11, 10],
+      true,
+    ],
+    ["the same, having to win both", [THEM], [13, 12], [], 0, 0, true, [14, 11, 10], false],
+  ])("is sure of the mano: %s", (_, results, now, later, ours, theirs, left, unseen, is) => {
+    expect(sure(results, results.length, US, THEM, now, later, ours, theirs, left, unseen)).toBe(
+      is,
+    );
   });
 
   it("knows the best tanto left, and that a tie goes to whoever is closer to the mano", () => {
