@@ -270,7 +270,8 @@ describe("partida local", () => {
     expect(table.team).toEqual([0, 2, 4]);
     // One player, one name for all of them.
     expect(table.people).toEqual(["Franco", null, "Franco", null, "Franco", null]);
-    expect(Object.keys(table.bots)).toEqual(["1", "3", "5"]);
+    // Their rivals see all of their own team's cards too.
+    expect(table.bots).toEqual({ 1: "team:shared", 3: "team:shared", 5: "team:shared" });
     unmount();
     open(); // one against one there is no team to play
     await click("radio", "1 v 1");

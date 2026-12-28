@@ -27,3 +27,9 @@ Gate: local-sheriff-table@live; checks: 400 duplicate partido pairs per opponent
 | 20 | 639,040 | 78.9% | 0.24 | 86.2% | +26.5% +/- 1.3 |
 
 1287 s.
+
+## Verdict
+
+Verdict: keep
+
+Sings 0.1 to 0.2 trucos already lost per 100 manos, so that half held. Against the champion on fresh deals: note 0128.
