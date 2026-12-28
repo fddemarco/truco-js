@@ -4,6 +4,7 @@
  * rewrites it from notebook/ratings.json (after `pnpm lab elo`). The champion at four noise
  * levels gives difficulty levels on one style of play.
  */
+import { LESSON_BOT } from "./rocaLesson.ts";
 import data from "./roster.json" with { type: "json" };
 import type { BotSpec } from "./bots/bot.ts";
 import type { Marker } from "$lib/api/client";
@@ -107,10 +108,11 @@ export function ratedBot(key: string): RatedBot | undefined {
 }
 
 /** What plays a `client_bot` key: a rated bot, or one of them with some of its moves at random
- * (`mentiroso~15`: 15%), for the rivals in between ($lib/story). */
+ * (`mentiroso~15`: 15%), for the rivals in between ($lib/story), or Roca when he teaches. */
 export function botSpec(key: string): BotSpec | undefined {
   const rated = ratedBot(key);
   if (rated) return rated.spec;
+  if (key === LESSON_BOT) return { family: "lesson", name: key };
   const [, of, percent] = /^(.+)~(\d{1,2})$/.exec(key) ?? [];
   const base = of ? ratedBot(of) : undefined;
   if (!base) return undefined;

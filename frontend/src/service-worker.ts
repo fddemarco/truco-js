@@ -40,8 +40,8 @@ const PRECACHE = [
   ...build.filter((f) => !onDemand(f)),
   ...files.filter(
     (f) =>
-      !["/models/", "/audio/", "/pyodide/", "/stickers/", "/licenses.json"].some((dir) =>
-        f.startsWith(dir),
+      !["/models/", "/audio/", "/comics/", "/pyodide/", "/stickers/", "/licenses.json"].some(
+        (dir) => f.startsWith(dir),
       ),
   ),
 ];

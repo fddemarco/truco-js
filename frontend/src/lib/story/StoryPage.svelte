@@ -4,8 +4,19 @@
   import { GAMES } from "$lib/games";
   import { t } from "$lib/i18n.svelte";
   import { profile } from "$lib/profile.svelte";
+  import Comic from "./comics/Comic.svelte";
   import LeaguePage from "./LeaguePage.svelte";
-  import { isOpen, look, story, waitLeft } from "./story.svelte";
+  import LessonCard from "./lesson/LessonCard.svelte";
+  import {
+    comicDue,
+    comicsOf,
+    isOpen,
+    lessonDue,
+    look,
+    readComic,
+    story,
+    waitLeft,
+  } from "./story.svelte";
   import StoryMap from "./StoryMap.svelte";
   import { TIER_IDS, type TierId } from "./tiers";
 
@@ -13,6 +24,15 @@
   let { id }: { id: TierId } = $props();
 
   const me = $derived({ name: profile.name || t("truco.story.you"), character: look() });
+
+  // The league's comics, one after the other: by themselves the first time, and then when they
+  // are asked for (`again` is which one).
+  const comics = $derived(comicsOf(id));
+  let again = $state<number | null>(null);
+  const comic = $derived(again === null ? comicDue(id) : (comics[again] ?? null));
+
+  // Roca's lesson comes between two of them: from the comic, straight to his table.
+  let toTable = $state(false);
 
   // The clock of a trip. It only runs while there is something to wait for.
   let now = $state(Date.now());
@@ -65,12 +85,35 @@
       </ol>
     </nav>
     <div class="grid items-start gap-5 md:grid-cols-2">
-      <StoryMap {id} {me} left={whole ? left / whole : 0} />
+      <div class="space-y-2">
+        <StoryMap {id} {me} left={whole ? left / whole : 0} />
+        {#if comics.length}
+          <button type="button" class="btn" onclick={() => (again = 0)}
+            ><Icon name="book" class="h-4 w-4" />{t("truco.comic.again")}</button
+          >
+        {/if}
+      </div>
       <!-- A league is another one each time: nothing of the last stays. -->
-      {#key id}<LeaguePage {id} {me} {left} />{/key}
+      {#key id}
+        {#if lessonDue(id)}<LessonCard now={toTable} />{:else}<LeaguePage {id} {me} {left} />{/if}
+      {/key}
     </div>
   </div>
 </div>
+
+{#if comic}
+  {#key comic}
+    <Comic
+      {comic}
+      more={again !== null && comic !== comics.at(-1)}
+      onDone={() => {
+        readComic(comic);
+        toTable = again === null && lessonDue(id);
+        if (again !== null) again = again + 1 < comics.length ? again + 1 : null;
+      }}
+    />
+  {/key}
+{/if}
 
 <style>
   .step {

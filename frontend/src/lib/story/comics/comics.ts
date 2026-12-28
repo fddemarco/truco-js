@@ -1,0 +1,86 @@
+/**
+ * The story's comics: what a chapter is made of. Each one is a list of shots, one picture of
+ * 1376 x 768 at a time, with how it comes in, how the camera moves over it, what is said in the
+ * box under it and what music there is.
+ */
+import type { Hero } from "../story.svelte";
+import { artUrl } from "$lib/art";
+import type { Character } from "$lib/avatar/avatar";
+import { OPENING } from "./opening";
+import { TEACHER } from "./teacher";
+
+/** The words over a picture: a canto, a laugh, a score. All of it is in percent of the picture: `x` and `y` are the middle,
+ * `size` the height of the letters, so that they stay inside the balloon that is drawn there. */
+export interface Words {
+  /** Its message is `truco.comic.<comic>.<text>`. */
+  text: string;
+  as: "caption" | "speech" | "shout";
+  x: number;
+  y: number;
+  width: number;
+  size: number;
+  /** Another `x` for where the picture's sides are cut. */
+  tall?: number;
+  /** In degrees. */
+  tilt?: number;
+  /** Seconds after the picture. */
+  late?: number;
+}
+
+/** Where the camera is: `x` and `y` go from one edge of the picture (0) to the other (1). */
+export interface View {
+  x?: number;
+  y?: number;
+  z: number;
+}
+
+export type Enter = "fade" | "dark" | "wipe" | "push" | "iris" | "flash" | "halves" | "thirds";
+
+export interface Shot {
+  id: string;
+  /** The picture, `<comic>/<shot>`, if it isn't its own. */
+  picture?: string;
+  enter: Enter;
+  words?: Words[];
+  /** From where to where the camera goes. */
+  wide?: [View, View];
+  /** The same, from side to side, on a screen too narrow for the whole picture. */
+  tall: [number, number];
+  /** How many seconds that takes. */
+  slow?: number;
+  shake?: boolean;
+  /** Who says each line of the box, null for whoever tells the story: the line is the message
+   * `truco.comic.<comic>.<shot>.<n>`, from 0. */
+  says?: readonly (Character | null)[];
+  /** A recording of the last line. */
+  voice?: string;
+  /** The piece that starts here and goes round until another does (scripts/music/scores/story.ts),
+   * and whether it rains. Neither changes in a shot without `music`. */
+  music?: string;
+  rain?: boolean;
+  /** Only for a shot that says nothing: it goes on by itself after this many milliseconds. */
+  hold?: number;
+}
+
+/** In the order they are seen. */
+const COMICS = { opening: OPENING, teacher: TEACHER } satisfies Record<string, Shot[]>;
+export type ComicId = keyof typeof COMICS;
+export const COMIC_IDS = Object.keys(COMICS) as ComicId[];
+
+export const shotsOf = (comic: ComicId): Shot[] => COMICS[comic];
+/** The music of a shot: its own, or what was playing. */
+export function musicOf(shots: Shot[], at: number): { music: string | null; rain: boolean } {
+  const from = shots.slice(0, at + 1).findLast((shot) => shot.music);
+  return {
+    music: from ? `/audio/story/${from.music}.ogg` : null,
+    rain: !!from?.rain,
+  };
+}
+export const pictureOf = (comic: ComicId, { id, picture = `${comic}/${id}` }: Shot): string =>
+  artUrl(`/comics/${picture}.webp`);
+
+/** Who each comic is drawn for: the player is in its pictures. */
+export const DRAWN: Record<ComicId, readonly Hero[]> = {
+  opening: ["novato"],
+  teacher: ["novato"],
+};

@@ -2,13 +2,14 @@
 # requires-python = ">=3.12"
 # dependencies = ["numpy"]
 # ///
-"""The table's sound effects: `card` and `shuffle` in `frontend/static/audio/`.
+"""The table's sound effects, `card` and `shuffle`, and the story's, in `frontend/static/audio/`.
 
     uv run tools/sounds/effects.py [name...]
 
 Nothing in them is recorded: they are made of noise and sines, the same every time. A card is a
 slap of filtered noise over the short thump of the felt; a shuffle, some forty of them, small and
-ever closer. Needs ffmpeg.
+ever closer. The story has the rain on the street, which goes round, and the blip of a letter in a
+dialog box. Needs ffmpeg.
 """
 
 import subprocess
@@ -82,14 +83,48 @@ def shuffle() -> np.ndarray:
     return track
 
 
+def rain() -> np.ndarray:
+    """Fourteen seconds of rain on the cobbles: a hiss that breathes, and drops near and far. Its
+    end is folded over its beginning, so it goes round without a seam."""
+    rng = np.random.default_rng(29)
+    length, fold = 14.0, 2.0
+    track = noise(rng, length + fold, 500, 9000) + 0.7 * noise(rng, length + fold, 120, 700)
+    t = seconds(length + fold)
+    track *= 1 + 0.12 * np.sin(2 * np.pi * t / 7) + 0.08 * np.sin(2 * np.pi * t / 3.5 + 1)
+    for _ in range(900):
+        size = rng.uniform(0.004, 0.02)
+        drop = np.exp(-seconds(size * 6) / size)
+        drop *= np.sin(2 * np.pi * rng.uniform(900, 4200) * seconds(size * 6))
+        add(track, rng.uniform(0.4, 2.2) * drop, rng.uniform(0, length + fold - 0.2))
+    over = round(fold * RATE)
+    up = np.sin(np.linspace(0, np.pi / 2, over))
+    track[:over] = track[:over] * up + track[-over:] * up[::-1]
+    return track[:-over]
+
+
+def letter() -> np.ndarray:
+    """The blip of an old console as it writes: a short, round square wave."""
+    t = seconds(0.045)
+    wave = sum(np.sin(2 * np.pi * 440 * k * t) / k for k in (1, 3, 5))
+    return wave * np.minimum(t / 0.002, 1) * np.exp(-t / 0.016)
+
+
 # Each effect with the level (dBFS) of its loudest 50 ms: soft, since a card is heard all evening.
-EFFECTS = {"card": (card, -25), "shuffle": (shuffle, -17.5)}
+EFFECTS = {
+    "card": (card, -25),
+    "shuffle": (shuffle, -17.5),
+    "story/rain": (rain, -27),
+    "story/letter": (letter, -27),
+}
+# Those that go round: nothing fades at their end.
+ROUND = {"story/rain"}
 
 
-def finish(x: np.ndarray, level: float) -> np.ndarray:
+def finish(x: np.ndarray, level: float, *, fade: bool = True) -> np.ndarray:
     """No click at the end, at its level, and with its peaks held under -1 dBFS."""
-    tail = min(len(x) // 3, round(0.3 * RATE))
-    x[-tail:] *= np.cos(np.linspace(0, np.pi / 2, tail)) ** 2
+    if fade:
+        tail = min(len(x) // 3, round(0.3 * RATE))
+        x[-tail:] *= np.cos(np.linspace(0, np.pi / 2, tail)) ** 2
     window = np.ones(round(0.05 * RATE)) / round(0.05 * RATE)
     x = x * 10 ** (level / 20) / np.sqrt(np.convolve(x**2, window, "same").max())
     top = 10 ** (-1 / 20)
@@ -102,7 +137,7 @@ def save(name: str) -> None:
         ["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(RATE), "-ac", "1",  # noqa: S607
          "-i", "-", "-map_metadata", "-1", "-c:a", "libvorbis", "-q:a", "6",
          str(OUT / f"{name}.ogg")],
-        input=finish(make(), level).astype("<f4").tobytes(),
+        input=finish(make(), level, fade=name not in ROUND).astype("<f4").tobytes(),
         check=True,
     )  # fmt: skip
 

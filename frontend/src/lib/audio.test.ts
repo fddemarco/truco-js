@@ -102,6 +102,31 @@ describe("music", () => {
     nameTable(null);
   });
 
+  it("gives way to a scene's own music, which goes round, and comes back after it", async () => {
+    vi.useFakeTimers();
+    const audio = await freshAudio();
+    audio.setPlaylist("menu");
+    await audio.startMusic();
+    const [playlist] = FakeAudio.made;
+    const scene = audio.scoreScene();
+    scene.play("/audio/story/club.ogg", null);
+    expect(playlist.paused).toBe(true);
+    expect(await audio.startMusic()).toBe(false); // a gesture doesn't bring it back
+    const [, club] = FakeAudio.made;
+    expect(club).toMatchObject({ paused: false, loop: true, volume: 0 });
+    vi.advanceTimersByTime(2_000);
+    expect(club.volume).toBeCloseTo(audio.profile.musicVolume);
+    scene.play("/audio/story/club.ogg", "/audio/story/rain.ogg");
+    expect(FakeAudio.made).toHaveLength(3); // the same music goes on
+    scene.play("/audio/story/roca.ogg", null);
+    vi.advanceTimersByTime(2_000);
+    expect(FakeAudio.made.map((a) => a.paused)).toEqual([true, true, true, false]);
+    scene.stop();
+    vi.advanceTimersByTime(2_000);
+    expect(FakeAudio.made.map((a) => a.paused)).toEqual([false, true, true, true]);
+    vi.useRealTimers();
+  });
+
   const withMusic = GAMES.filter((g) => playlistOf(g.id));
 
   it.each(withMusic.map((g) => g.id))("%s brings 3 songs, and its playlist has one", (game) => {

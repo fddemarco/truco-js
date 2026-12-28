@@ -124,8 +124,24 @@ class GameOptions(BaseModel):
     party: PartySetupModel | None = None  # Modo Fiesta; none: a normal partido
 
 
+CardId = Annotated[int, Field(ge=0, le=39)]  # as in app/truco/codes.py
+Hand = Annotated[list[CardId], Field(min_length=3, max_length=3)]
+
+
+class FixedDeals(BaseModel):
+    """The cards of a lesson, instead of a shuffled mazo: only one against one, strict, and with a
+    single person at the table, so that nobody plays against a deal they don't know is fixed."""
+
+    dealer: Literal[0, 1]  # who deals the first mano
+    # Each mano in order: seat 0's cards and seat 1's. After the last one the mazo is shuffled.
+    manos: list[tuple[Hand, Hand]] = Field(min_length=1, max_length=40)
+    # The mano dealt instead once somebody is one point away from winning.
+    match_point: tuple[Hand, Hand] | None = None
+
+
 class GameCreate(GameOptions):
     seats: list[SeatSetup] = Field(min_length=2, max_length=6)  # as the format needs
+    deals: FixedDeals | None = None
 
 
 class GameCreated(BaseModel):

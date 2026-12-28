@@ -2,7 +2,7 @@
 
 - **`<game>/*.ogg`**: original instrumental pieces, written for this app. Their scores are in `frontend/scripts/music/scores/` and `pnpm music` plays them. Nothing in them is taken from a recording or from another piece.
 - **`menu-*`, `music-*`, `settings`**: songs generated with Google's Gemini for this app, under Google's terms of service: Google claims no ownership over what is generated.
-- **`card`, `shuffle`**: made for this app by `tools/sounds/effects.py`, from noise and sums of sines. Nothing in them is recorded.
+- **`card`, `shuffle`, `story/rain`, `story/letter`**: made for this app by `tools/sounds/effects.py`, from noise and sums of sines. Nothing in them is recorded.
 - **`cheers/*.ogg`**: the words said after a great play, recorded with `tools/cheers/voice.py`. The voice is `am_michael` of **Kokoro 82M** (v0.19), a text-to-speech model by hexgrad under the Apache 2.0 licence, run with sherpa-onnx (Apache 2.0). The fire under it is made by the script, from noise.
 - **`victory/*.ogg`**: the MVP's victory scenes. The tunes and the noises (`<character>.ogg`) are made by `tools/victory/sounds.py`. The voices (`<character>-<word>.ogg`) are generated with Google's Gemini text-to-speech in Google AI Studio, from the prompts in `docs/art-prompts.md` Part 7, under the Gemini API's terms: Google claims no ownership over what is generated. Every avatar has its own.
 

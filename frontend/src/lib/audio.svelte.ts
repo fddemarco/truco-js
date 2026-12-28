@@ -54,13 +54,14 @@ export const effectsVolume = (): number => volume(profile.sfxVolume);
 
 export const play = (name: Sfx): void => playFile(src(name));
 
-/** Any sound file, at the effects' volume. */
-export function playFile(file: string): void {
+/** Any sound file, at the effects' volume; `rate` makes it faster and higher. */
+export function playFile(file: string, rate = 1): void {
   const v = volume(profile.sfxVolume);
   if (!v || typeof Audio === "undefined") return;
   try {
     const audio = new Audio(file);
     audio.volume = v;
+    if (rate !== 1) Object.assign(audio, { preservesPitch: false, playbackRate: rate });
     audio.play().catch(() => {}); // missing file or not allowed yet: stay silent
   } catch {
     // no audio support
@@ -99,6 +100,9 @@ const remember = () => {
   if (nowPlaying.song) before = [...before.slice(-49), nowPlaying.song];
 };
 
+/** How many scenes with music of their own are on screen (`scoreScene`): the songs wait. */
+let scenes = 0;
+
 const audible = () => volume(profile.musicVolume) > 0;
 const songsOf = (name: PlaylistId | null) => (name ? PLAYLISTS[name].filter(isOn) : []);
 const any = (songs: readonly Song[]) => songs[Math.floor(Math.random() * songs.length)] ?? null;
@@ -131,7 +135,7 @@ function load(song: Song | null) {
   if (!music) return; // before the music starts there is nothing to load: startMusic does it
   if (!song) return music.pause();
   music.src = song.file;
-  if (audible() && !held) music.play().catch(() => {});
+  if (audible() && !held && !scenes) music.play().catch(() => {});
 }
 
 /** Move the playlist to its next song. */
@@ -212,7 +216,8 @@ export function setPlaylist(page: string | null): void {
  * gesture until it resolves true.
  */
 export async function startMusic(): Promise<boolean> {
-  if (typeof Audio === "undefined" || !nowPlaying.song || !audible() || held) return false;
+  if (typeof Audio === "undefined" || !nowPlaying.song || !audible() || held || scenes)
+    return false;
   try {
     await start().play();
     return true;
@@ -230,7 +235,8 @@ export function syncMusicVolume(): void {
   if (!music) return;
   music.volume = v;
   if (!v) music.pause();
-  else if (music.paused && !held && untrack(() => nowPlaying.song)) music.play().catch(() => {});
+  else if (music.paused && !held && !scenes && untrack(() => nowPlaying.song))
+    music.play().catch(() => {});
 }
 
 /**
@@ -254,6 +260,103 @@ export function hushMusic(): () => void {
   music.pause();
   return () => {
     if (audible() && !held) music?.play().catch(() => {});
+  };
+}
+
+/** One sound that goes round, and gives way to the next by fading. */
+class Loop {
+  file: string | null = null;
+  #now: HTMLAudioElement | null = null;
+  #fades = new Set<ReturnType<typeof setInterval>>();
+  /** Its place in the mix, 0 to 1. */
+  constructor(readonly level: number) {}
+
+  play(file: string | null) {
+    if (file !== this.file) {
+      this.file = file;
+      this.#leave();
+      this.#now = file ? Object.assign(new Audio(file), { loop: true, volume: 0 }) : null;
+      if (this.#now) this.#fade(this.#now, () => volume(profile.musicVolume) * this.level);
+    }
+    if (audible() && !document.hidden) Promise.resolve(this.#now?.play()).catch(() => {});
+    else this.#now?.pause();
+  }
+  /** After the settings change, the tab hides or a gesture allows the sound. */
+  sync() {
+    if (this.#now && !this.#fades.size) this.#now.volume = volume(profile.musicVolume) * this.level;
+    this.play(this.file);
+  }
+  stop() {
+    this.file = null;
+    this.#leave();
+  }
+  #leave() {
+    const old = this.#now;
+    this.#now = null;
+    this.#fades.forEach(clearInterval);
+    this.#fades.clear();
+    if (old)
+      this.#fade(
+        old,
+        () => 0,
+        () => old.pause(),
+      );
+  }
+  #fade(audio: HTMLAudioElement, to: () => number, done = () => {}) {
+    const from = audio.volume;
+    let step = 0;
+    const timer = setInterval(() => {
+      step += 1;
+      audio.volume = Math.min(1, Math.max(0, from + ((to() - from) * step) / FADE_STEPS));
+      if (step < FADE_STEPS) return;
+      clearInterval(timer);
+      this.#fades.delete(timer);
+      done();
+    }, FADE_MS / FADE_STEPS);
+    if (to()) this.#fades.add(timer);
+  }
+}
+const FADE_MS = 1200;
+const FADE_STEPS = 24;
+
+export interface SceneScore {
+  /** What sounds from now on: its music, and what is heard around it. The same goes on. */
+  play(music: string | null, around: string | null): void;
+  stop(): void;
+}
+/**
+ * The music of something that is told (the story's comics), at the music's volume, in the place
+ * of the playlist, which goes on when it stops. Call `play` again on each gesture: a browser may
+ * refuse the first one.
+ */
+export function scoreScene(): SceneScore {
+  if (typeof Audio === "undefined") return { play() {}, stop() {} };
+  const music = new Loop(1);
+  const around = new Loop(0.8);
+  const back = hushMusic();
+  scenes++;
+  const sync = () => [music, around].forEach((loop) => loop.sync());
+  const settings = $effect.root(() => {
+    $effect(() => {
+      void [profile.muted, profile.musicVolume];
+      untrack(sync);
+    });
+  });
+  document.addEventListener("visibilitychange", sync);
+  return {
+    play(song, noise) {
+      music.play(song);
+      around.play(noise);
+    },
+    stop() {
+      settings();
+      document.removeEventListener("visibilitychange", sync);
+      music.stop();
+      around.stop();
+      scenes--;
+      back();
+      void startMusic();
+    },
   };
 }
 

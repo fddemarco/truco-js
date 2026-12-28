@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { perform } from "../../scripts/music/perform";
 import type { Song } from "../../scripts/music/score";
@@ -18,13 +19,16 @@ describe("the games' scores", () => {
   it.each(songs)("$game/$name is playable and in its game's playlist", ({ game, name, song }) => {
     // A bar that doesn't add up, or a part longer than its chords, throws.
     const { players, seconds } = perform(`${game}/${name}`, song);
-    expect(seconds).toBeGreaterThan(60);
+    // The story's go round under its comics, and aren't in any playlist.
+    const told = game === "story";
+    expect(seconds).toBeGreaterThan(told ? 30 : 60);
     expect(seconds).toBeLessThan(150);
     for (const [player, events] of Object.entries(players)) {
       const count = (type: string) => events.filter((e) => e.type === type).length;
       expect(count("on"), player).toBeGreaterThan(0);
       expect(count("off"), player).toBe(count("on")); // no note is left sounding
     }
+    if (told) return expect(existsSync(`static/audio/story/${name}.ogg`)).toBe(true);
     expect(ALL_SONGS).toContainEqual(
       expect.objectContaining({ game, file: `/audio/${game}/${name}.ogg` }),
     );

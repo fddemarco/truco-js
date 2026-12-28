@@ -24,6 +24,7 @@ class TrucoEntry(GameEntry):
             setup.seats(body),
             team_names=setup.team_names(body),
             speed=body.speed,
+            deals=setup.deals(body),
         )
 
     def body(self, options: GameOptions, sitters: Sequence[Sitter]) -> GameCreate:

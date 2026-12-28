@@ -11,7 +11,10 @@
   import { CHAMPION } from "$lib/bots/roster";
   import cheers from "$lib/truco/cheers";
   import { t } from "$lib/i18n.svelte";
+  import { Lesson } from "$lib/story/lesson/lesson.svelte";
+  import RocaTalk from "$lib/story/lesson/RocaTalk.svelte";
   import { leagueOf, tell } from "$lib/story/partido";
+  import { leaveRoca, story, taught } from "$lib/story/story.svelte";
   import TableShell from "$lib/table/TableShell.svelte";
   import { loadAssisted } from "$lib/table/storage";
   import type { TableView } from "$lib/table/types";
@@ -44,6 +47,40 @@
     if (league && view) untrack(() => void tell(view));
   });
 
+  // Roca's lesson: he speaks between the moves, and at match point the story goes on.
+  const CLUB = "/truco/story/barrial";
+  const lesson = story().lesson === game.gameId ? new Lesson() : null;
+  if (lesson) {
+    game.holds = (latest) => lesson.holds(latest);
+    // What he says about a mano is said over its cards.
+    game.holdsDeal = ({ started, phase }) =>
+      started && !phase && (game.busy || lesson.lines.length > 0);
+  }
+  $effect(() => {
+    const { beat, thinking } = game;
+    if (lesson && beat && !thinking) untrack(() => lesson.saw(beat));
+  });
+  $effect(() => {
+    const { view, busy } = game;
+    if (!lesson || !view || busy) return;
+    if (view.ended) leaveRoca();
+    else untrack(() => lesson.settled(view));
+  });
+  $effect(() => {
+    if (lesson && !lesson.lines.length) untrack(() => void game.refresh());
+  });
+  $effect(() => {
+    if (lesson?.over) untrack(endLesson);
+  });
+  function endLesson() {
+    taught();
+    void goto(CLUB, { replaceState: true });
+  }
+  const shown = $derived.by(() => {
+    const view = game.display ?? game.view;
+    return lesson && view ? { ...view, actions: lesson.allowed(view) } : view;
+  });
+
   // Fetch every seated character's faces and señas while the lobby fills and the deck is
   // shuffled, so the first seña at the table is already decoded.
   $effect(() => {
@@ -65,11 +102,11 @@
   {cheers}
   gameName="truco"
   seatNote={teamOf}
-  back={league ? { href: league, label: t("truco.story.goOn") } : null}
+  back={league || lesson ? { href: league ?? CLUB, label: t("truco.story.goOn") } : null}
 >
   {#snippet table(view)}
     <GameTable
-      view={game.display ?? view}
+      view={shown ?? view}
       viewer={view.me ?? game.seat ?? 0}
       mates={game.mates}
       onMate={(s) => game.choose(s)}
@@ -79,10 +116,11 @@
       swept={game.swept}
       busy={game.busy}
       onAct={(a) => game.act(a)}
-      nextDeal={game.plan}
+      nextDeal={lesson ? null : game.plan}
       onSena={view.mode === "interactive" ? (s, spot, ms) => game.sena(s, spot, ms) : undefined}
       onLook={(s) => game.setLook(s)}
     />
+    {#if lesson}<RocaTalk {lesson} onSkip={endLesson} />{/if}
     {#if assist === "whisper"}
       <ChampionWhisper
         line={assistant?.hint?.line ?? null}

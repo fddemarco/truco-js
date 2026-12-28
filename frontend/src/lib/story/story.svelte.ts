@@ -7,6 +7,7 @@ import type { Character } from "$lib/avatar/avatar";
 import { flags } from "$lib/flags";
 import { log } from "$lib/log";
 import { spend } from "$lib/shop/purse.svelte";
+import { COMIC_IDS, DRAWN, type ComicId } from "./comics/comics";
 import {
   due,
   newLeague,
@@ -51,6 +52,12 @@ export interface Story {
   waits: Partial<Record<TierId, Wait>>;
   /** Whether Roca was beaten. */
   final: boolean;
+  /** The comics already seen, or skipped. */
+  read: ComicId[];
+  /** The partido where Roca teaches (`lesson/`): its game's id while it is on the table, and
+   * whether it was played to its end, or skipped. */
+  lesson: string | null;
+  taught: boolean;
 }
 
 export interface Wait {
@@ -69,6 +76,9 @@ const fresh = (): Story => ({
   table: null,
   waits: {},
   final: false,
+  read: [],
+  lesson: null,
+  taught: false,
 });
 
 const isTier = (value: unknown): value is TierId => TIER_IDS.some((id) => id === value);
@@ -102,6 +112,9 @@ export function parseStory(raw: string | null): Story {
     beaten: tiers(data.beaten),
     table: parseTable(data.table),
     final: data.final === true,
+    read: COMIC_IDS.filter((id) => Array.isArray(data.read) && data.read.includes(id)),
+    lesson: typeof data.lesson === "string" ? data.lesson : null,
+    taught: data.taught === true,
   };
   const leagues = Object(data.leagues) as Record<string, unknown>;
   const series = Object(data.series) as Record<string, unknown>;
@@ -188,6 +201,43 @@ export function chooseHero(hero: Hero): void {
 
 /** Whether Roca waits at the club: the world champion lost their series. */
 export const finalIsOpen = (): boolean => kept.beaten.includes(TIER_IDS[TIER_IDS.length - 1]);
+
+/* ---------- Comics ---------- */
+
+/** What opens each league: its comics, one after the other. */
+const OPENS: Partial<Record<TierId, readonly ComicId[]>> = { barrial: ["opening", "teacher"] };
+
+/** A league's comics, if it has any with this player in them. */
+export const comicsOf = (tier: TierId): ComicId[] =>
+  (OPENS[tier] ?? []).filter((comic) => DRAWN[comic].includes(kept.hero ?? "novato"));
+
+/** The comic that goes on after the partido where Roca teaches: it waits for it. */
+const AFTER_LESSON: ComicId = "teacher";
+
+/** A league's first comic still to see, for whoever hasn't started it. */
+function unread(tier: TierId): ComicId | null {
+  if (!kept.hero || !isOpen(tier) || kept.leagues[tier] || kept.won.includes(tier)) return null;
+  return comicsOf(tier).find((comic) => !kept.read.includes(comic)) ?? null;
+}
+
+/** Whether what comes now in a league is Roca's lesson. */
+export const lessonDue = (tier: TierId): boolean => !kept.taught && unread(tier) === AFTER_LESSON;
+
+/** The comic to show now, if that is what comes. */
+export const comicDue = (tier: TierId): ComicId | null => (lessonDue(tier) ? null : unread(tier));
+
+export const readComic = (comic: ComicId): void =>
+  change({ read: COMIC_IDS.filter((id) => id === comic || kept.read.includes(id)) });
+
+/** Roca has dealt his lesson. */
+export const sitWithRoca = (id: string): void => change({ lesson: id });
+/** The lesson got to match point, or was skipped: the comic goes on. */
+export function taught(): void {
+  log.info("story.taught", { game_id: kept.lesson });
+  change({ lesson: null, taught: true });
+}
+/** The player gave the lesson up: it can be played again. */
+export const leaveRoca = (): void => change({ lesson: null });
 
 /* ---------- Trips and rests ---------- */
 

@@ -1,0 +1,59 @@
+# From the script to a picture
+
+How to ask an image model (Google Flow, Gemini) for the drawings of [the story's script](story-script.md).
+It comes from the first round of chapter 1: 32 pictures, made by pasting the script's rows one by one.
+
+## What went wrong, and why
+
+A row of the script leans on the rest of the document, and the model only sees the row.
+
+| In the pictures | Why | Instead |
+| --- | --- | --- |
+| A stranger in the player's chair, an armchair, a hooded player | “You”, “the pupil” and “your chair” are defined somewhere else | The character's name, a full description and a reference picture, every time |
+| The club was another room in each picture, and its regulars other people | The place is described once per chapter | One master picture of each place, attached to all the others |
+| English captions, and signs with words | The words were in the row, so the model drew them | Leave the words out of the prompt. The app writes them |
+| Wrong cards, invented ones, poker cards | “A five and two fours” says nothing about the deck | Blank or face-down cards, and the game's own put on afterwards |
+| Wrong scores, with beans or chips | Models don't count | Clear felt where the row goes, and the matches put on afterwards |
+| Wood tables | The felt was only in the text about the club | “Square table with green felt”, every time |
+| A shadow man, a boxing ring | Comparisons and notes for the reader were drawn as things | Only what is seen |
+| Hats, scarves and shoes that came and went | Clothes are listed once | The clothes, inside the character's fixed text |
+
+## The recipe
+
+One prompt is one picture, and must make sense to somebody who has read nothing else.
+Write sentences, not keywords, in this order:
+
+1. **The action:** one thing happening, in one or two sentences, with who is on the left and on the right.
+2. **The characters:** the fixed text of each one who is seen, always the same words, and nobody else by name.
+3. **The place:** the fixed text of the place, with where things are.
+4. **The light:** the hour, and where it comes from.
+5. **The camera:** from where, how near, and what is in front.
+6. **The style:** the fixed text, 16:9, one single picture.
+7. **Clean surfaces:** “every sign, paper and wall is blank”.
+
+- **Say what there is, not what there isn't:** “an empty chair”, not “nobody sits there”. Models tend to draw what is named.
+- **Leave out** what other chapters do with an object, why someone feels something, and the tags of the table.
+- **The words are under the picture,** in the dialog box, so the picture needs no room for them. Only a canto goes over it: ask for a plain zone there, and never for the balloon.
+- **Keep the important part in the middle:** on a phone the sides are cut, and the camera goes across.
+- **Hands need a colour:** “pale blue hands” for Novato, white for Roca. Otherwise they are a person's.
+- **Three moments in one picture** (6.3a) come out badly: ask for three pictures from the same angle, by editing the first.
+
+## The order of work
+
+1. **Reference pictures:** each character on a plain background, in the clothes of that chapter (`assets/avatars/<id>/portrait.svg`, exported as PNG); the regulars; each prop. Give each file a clear name. In Flow, `@` and the name puts it in the prompt.
+2. **One master picture of each place**, wide, with the style right. Don't go on until it is good.
+3. **The other drawings of that place**, with the master attached.
+4. **REUSE drawings by editing** the first one: select the part, say only what changes, and “keep everything else exactly the same”.
+5. **After many edits** the faces drift: start again from the reference pictures.
+6. **Novata's version last:** edit the finished picture and change only the character.
+
+What Flow can do is in [its help page](https://support.google.com/flow/answer/16729550), and it changes often. Google's own [advice on prompts](https://developers.googleblog.com/en/how-to-prompt-gemini-2-5-flash-image-generation-for-the-best-results/) says the same about sentences, about naming what there is and about drifting faces.
+
+## Before a picture goes in the app
+
+- 1376 × 768, as WebP, in `frontend/static/comics/<comic>/<shot>.webp`.
+- The cards are the game's own (`assets/cards/`), and right for the drawing.
+- The score is right: squares of four matches with a fifth across.
+- No written words, except the numbers and the name IGNITRO that the script asks for.
+- Everybody has their clothes for that chapter, two arms and the right colour of hands.
+- The clock, the rain and the light agree with the pictures before and after.

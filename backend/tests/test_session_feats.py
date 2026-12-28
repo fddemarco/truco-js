@@ -36,7 +36,9 @@ def table(request, monkeypatch):
             game.join(seat)
         order = [(game.match.dealer + 1 + i) % n for i in range(n)]
         monkeypatch.setattr(
-            Match, "deal", lambda self: REAL_DEAL(self, dict(zip(order, hands, strict=True)))
+            Match,
+            "deal",
+            lambda self, _cards: REAL_DEAL(self, dict(zip(order, hands, strict=True))),
         )
         assert game.deal_at is not None and game.tick(game.deal_at)
         return game, order

@@ -33,6 +33,7 @@ from app.games.schemas import (
     BotState,
     CardModel,
     EventView,
+    FixedDeals,
     GameSpeed,
     GameView,
     TrainingMano,
@@ -48,7 +49,7 @@ from app.games.views import (
     steps_for,
 )
 from app.truco.cards import Card, Suit
-from app.truco.codes import SENA_BASE, SENAS, card_id, legal_by_code, sena_code, sim_code
+from app.truco.codes import SENA_BASE, SENAS, card_id, card_of, legal_by_code, sena_code, sim_code
 from app.truco.config import Format, GameConfig, RuleMode
 from app.truco.envido import PICA_PICA_FALTA_ENVIDO, tanto
 from app.truco.flor import FlorResult
@@ -111,6 +112,8 @@ class GameSession(TableGame[GameView]):
     # The turn for which a client-side bot was last asked for a Modo Fiesta power (mano,
     # duelo, ronda, seat): one chance a turn. Games saved before it have none.
     _power_asked: tuple[int, int, int, int] | None = None
+    # A lesson's cards (`FixedDeals`). Games saved before it have none.
+    deals: FixedDeals | None = None
 
     def __init__(
         self,
@@ -120,6 +123,7 @@ class GameSession(TableGame[GameView]):
         rng: random.Random | None = None,
         team_names: tuple[str, str] | None = None,
         speed: GameSpeed = "normal",
+        deals: FixedDeals | None = None,
     ) -> None:
         if len(seats) != config.players:
             raise GameError(f"this partido needs {config.players} seats")
@@ -127,7 +131,8 @@ class GameSession(TableGame[GameView]):
         self.config = config
         self.rng = rng or random.Random()
         self.team_names = team_names or draw_team_names(self.rng)
-        self.match = Match(rng=self.rng, config=config)
+        self.deals = deals
+        self.match = Match(deals.dealer if deals else None, rng=self.rng, config=config)
         self.stats_log = PartidoLog()
         self._contest: Contest | None = None  # last contest shown, kept between manos
         self._announced: MatchResult | None = None  # the result last put in the log
@@ -518,12 +523,22 @@ class GameSession(TableGame[GameView]):
     def _event(self, event: EventView) -> None:  # type: ignore[override]
         super()._event(event, keep=MAX_EVENTS * 2)
 
+    def _fixed_cards(self) -> dict[int, list[Card]] | None:
+        """The next mano of a lesson's cards; None: from the mazo."""
+        if self.deals is None:
+            return None
+        manos, played = self.deals.manos, len(self.match.history)
+        mano = manos[played] if played < len(manos) else None
+        if self.deals.match_point and max(self.match.score) >= self.config.scoring.target - 1:
+            mano = self.deals.match_point
+        return {s: [card_of(c) for c in mano[s]] for s in (0, 1)} if mano else None
+
     def _deal(self) -> None:
         self.sim_moves = []
         run = self.match.party
         revealed = len(run.revealed) if run is not None else 0
         dealer = self.match.dealer
-        self.match.deal()
+        self.match.deal(self._fixed_cards())
         if run is not None:
             for r in run.revealed[revealed:]:
                 # Instants may have moved the score: the event carries it after the reveal.

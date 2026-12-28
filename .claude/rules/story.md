@@ -3,12 +3,13 @@ paths:
   - "frontend/src/lib/story/**"
   - "frontend/src/routes/truco/story/**"
   - "tools/story/**"
+  - "frontend/static/comics/**"
 ---
 
 # Truco's story mode
 
 What it is and its rules: `docs/story-mode.md`.
-The script of its comics, drawing by drawing: `docs/story-script.md`.
+The script of its comics, drawing by drawing: `docs/story-script.md`. How to ask an image model for them: `docs/story-prompts.md`.
 Why the progress is on the device: `docs/adr/2026-12-27-story-progress-stays-on-the-device.md`.
 It is behind the `story` flag, and `/dev` starts it at any league.
 
@@ -29,4 +30,12 @@ It is behind the `story` flag, and `/dev` starts it at any league.
 - A table that belongs to something else goes back there with `TableShell`'s `back`; the shared kit knows nothing about the story.
 - The last partido is a `Kind` of its own (`final`), against `ROCA` (`tiers.ts`), who isn't a rival of any league: ask `rivalOf` who is across the table.
   Its prize is `SECRET` (`prizes.ts`): never name it anywhere the player sees before `story().final`.
+- `lib/story/comics/`: `Comic` plays a list of shots (`opening.ts`, `teacher.ts`), one picture at a time. To add one: its shots in a file of its own, an entry in `COMICS` and in `DRAWN` (`comics.ts`), its pictures in `static/comics/<comic>/<shot>.webp`, its lines (`says`) and an `alt` for each shot in the messages, its `music`, and which league it opens in `OPENS` (`story.svelte.ts`), where a league's comics are seen one after the other.
+  A comic's id is stored on players' devices: it never changes.
+  Lines go in the box; `words`, over the picture, are only for a canto, a laugh or a score. Their places were set by eye: look at them again after changing one, in both languages, on a wide screen and on a phone. A line has room for three rows on a phone.
+  Its music is `scripts/music/scores/story.ts` (`pnpm music story/<name>`), played by `scoreScene` (`audio.svelte.ts`) in the place of the playlist. The rain and the blip are `tools/sounds/effects.py`.
+- `lib/story/lesson/`: the partido where Roca teaches, between `opening` and `teacher`. The cards and how he plays them are in `lib/bots/rocaLesson.ts`, what is said and when in `lines.ts`, and `Lesson` holds the table while he speaks (`holds` and `holdsDeal` of `gameSession`).
+  `story().lesson` is its table and `taught` says that it is over; `lessonDue` and `comicDue` say what comes next.
+  After changing a card, a button or one of his rules, run `rocaLesson.test.ts`: it plays every choice, and he must always get to match point.
+  `SpeechBox` is the dialog box, the same here and in the comics.
 - Its texts are in `lib/truco/messages.ts`. The player's character never speaks, and nothing says whether it is Novato or Novata.
