@@ -12,6 +12,7 @@ src/
     truco/             truco's: learn is its own path (tutorial.md), and story/ its story mode (story.md)
     play/[id]          the table of any game, or its room
     settings/[[tab]]   the settings
+    profile/           the player: username, avatar and clothes (profile.md)
     dev/               the flags and what each build has (shop.md)
   lib/
     <game>/            everything of one game
@@ -28,7 +29,7 @@ src/
     api/client.ts      the typed API client; schema.d.ts is generated
     messages/          the shared texts, es.ts (the keys) and en.ts
     rules/             truco's reglamento, page by page
-    profile.svelte.ts  this device's player and settings
+    profile.svelte.ts  this device's player and settings        profile/        the player's page, and the username
 packages/lab/          the bot lab for any game; imports nothing from src/
 scripts/               art, music, Pyodide, the app's build
 android/               Capacitor's project

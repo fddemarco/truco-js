@@ -406,7 +406,13 @@ the bottom right on a computer and along the bottom on a phone:
     is opened from that game's pages. Nothing says which game a setting is for.
   - A look is a picture and its name, with no description.
   - Only what can be set is there. Help on how to play is in How to play.
-  - Over a table there are never bots, the profile or scoring: those are set before a game.
+  - Over a table there are never bots or scoring: those are set before a game. The profile isn't a
+    setting: it has its own page.
+- **The profile is the player at the table** (`/profile`): the avatar behind a plate with the
+  username, its card with a line, its backstory and its clothes, and every other avatar in sight.
+  - A tap puts on what the player has, and only looks at what is locked, which says how it is won.
+  - A face to choose is a `FaceTile` everywhere, with no flag on it.
+  - Nothing moves from one avatar to the next.
 - **How to play reads top down:** the controls first, then the examples, then the whole
   reglamento, the same in the table's menu and on the game's rules page. An example is one idea:
   a line or two, a picture with the game's own cards or pieces, and the result in words (never

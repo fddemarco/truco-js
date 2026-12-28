@@ -8,7 +8,7 @@ import type { Pet } from "$lib/mascots/visits";
 import { flags } from "$lib/flags";
 
 /** What a first visit finds in the purse: enough for a first card back. */
-export const WELCOME = 150;
+export const WELCOME = 200;
 /** The games paid that are remembered, so that opening a finished one again pays nothing. */
 const REMEMBERED = 100;
 

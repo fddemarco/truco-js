@@ -249,6 +249,14 @@ describe("partida local", () => {
     expect((await started()).team).toBeUndefined();
   });
 
+  it("changes this player's character, and not their username", async () => {
+    open();
+    await click("button", /Franco/);
+    expect(within(menu()!).queryByRole("textbox")).toBeNull();
+    await click("button", "Voltio");
+    expect((await started()).body.seats[0]).toMatchObject({ name: "Franco", character: "voltio" });
+  });
+
   it("goes by the character's name for a player without one", async () => {
     updateProfile({ ...DEFAULT_PROFILE, name: "", character: "sombra" });
     open();

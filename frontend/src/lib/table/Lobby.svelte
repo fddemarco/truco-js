@@ -18,7 +18,6 @@
     isHost,
     url,
     gameName,
-    name = $bindable(""),
     onJoin,
     onReset,
     seatNote,
@@ -29,7 +28,6 @@
     isHost: boolean;
     url: string;
     gameName: string;
-    name?: string;
     onJoin: (seat: number) => void;
     onReset: (seat: number) => void;
     seatNote?: (seat: number) => string | null;
@@ -133,10 +131,6 @@
         </button>
       </div>
     </div>
-  {/if}
-
-  {#if canJoin}
-    <input class="input max-w-xs" placeholder={t("play.name")} bind:value={name} />
   {/if}
 
   <ul class="grid gap-2 sm:grid-cols-2">
