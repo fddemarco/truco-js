@@ -28,6 +28,8 @@ import {
   layerOf,
   registerTeam,
   SENA_RANK,
+  sureEnvido,
+  surelyWon,
   type SenaLayer,
   type TeamBot,
   type TeamObservation,
@@ -447,6 +449,11 @@ export class TeamDeepBot implements TeamBot {
     readTeam(obs, this.x, this.mask, this.slots);
     if (this.share) readMates(obs, this.x);
     maskLosingFold(obs, this.mask);
+    // What its partners' cards make sure is sure too (`observeTeam` sees to its own).
+    if (this.share && this.mask[NO_QUIERO]) {
+      const envido = obs.m.envidoPending !== NOBODY;
+      if (envido ? sureEnvido(obs, true) : surelyWon(obs, true)) this.mask[NO_QUIERO] = 0;
+    }
     this.habits.see(obs);
     this.habits.write(this.x);
     this.net.forward(this.x, null, this.mask, this.p);
