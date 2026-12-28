@@ -10,10 +10,9 @@
   import MenuList from "./MenuList.svelte";
   import MenuRow from "./MenuRow.svelte";
   import PlayButtons from "./PlayButtons.svelte";
-  import ScreenButton from "./ScreenButton.svelte";
 
   // A game's home (/escoba, /chinchon), the shape of truco's: its cards on the felt, the two
-  // ways to play, then learning, the rules and the shared settings, one level down each.
+  // ways to play, then learning and the rules, one level down each.
   // A one-player game has no room or bots: it brings its own ways to play.
   let { game, play }: { game: string; play?: Snippet } = $props();
 
@@ -26,16 +25,11 @@
 
 <section class="relative mx-auto max-w-xl overflow-hidden rounded-2xl shadow-xl">
   <div class="felt-inset relative flex h-44 items-end justify-center overflow-hidden sm:h-52">
-    <div class="absolute top-4 left-4 z-10 flex gap-2">
-      <a
-        href="/"
-        class="flex min-h-10 items-center gap-1 rounded-full bg-slate-950/45 py-1 pr-4 pl-2 text-sm font-semibold text-white backdrop-blur hover:bg-slate-950/65"
-        ><Icon name="chevronLeft" class="h-4 w-4" />{t("hub.back")}</a
-      >
-      <ScreenButton
-        class="rounded-full bg-slate-950/45 p-2.5 text-white backdrop-blur hover:bg-slate-950/65"
-      />
-    </div>
+    <a
+      href="/"
+      class="absolute top-4 left-4 z-10 flex min-h-10 items-center gap-1 rounded-full bg-slate-950/45 py-1 pr-4 pl-2 text-sm font-semibold text-white backdrop-blur hover:bg-slate-950/65"
+      ><Icon name="chevronLeft" class="h-4 w-4" />{t("hub.back")}</a
+    >
     <HomeCorner compact />
     {#each cards as src, i (src)}
       <img
@@ -87,12 +81,6 @@
             href="{base}/achievements"
           />
         {/if}
-        <MenuRow
-          title={t("home.settings")}
-          hint={t("home.settingsHint")}
-          icon="gear"
-          href="/settings"
-        />
       </MenuList>
     </nav>
   </div>
