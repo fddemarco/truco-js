@@ -48,8 +48,6 @@
   // /dev's "Probar" puts a panel at the tables to set how long each event is shown.
   let tuning = $state(DEVELOPER && readChosen().tuning === true);
 
-  let joinName = $state(profile.name);
-
   // A bug report (the table's menu, `window.__trucoReport()`) has the last view drawn.
   $effect(() => setReportView(game.view, game.seat));
   $effect(() => () => setReportView(null));
@@ -184,8 +182,7 @@
       isHost={game.host !== null}
       url={page.url.href}
       {gameName}
-      bind:name={joinName}
-      onJoin={(s) => game.join(s, joinName, profile.character)}
+      onJoin={(s) => game.join(s, profile.name, profile.character)}
       onReset={(s) => game.resetSeat(s)}
       {seatNote}
     />

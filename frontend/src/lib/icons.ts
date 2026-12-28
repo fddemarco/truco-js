@@ -61,6 +61,9 @@ export const ICONS = {
   download: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/>',
   flag: '<path d="M5 22V4"/><path d="M5 4h13l-3 4.5L18 13H5"/>',
   stop: '<circle cx="12" cy="12" r="10"/><path d="M9 9h6v6H9z"/>',
+  check: '<path d="M4.5 12.5 10 18 20 6.5" stroke-width="3.5"/>',
+  pencil:
+    '<path d="M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19z"/><path d="M14 6.5 17.5 10"/>',
   close: '<path d="M6 6l12 12"/><path d="M18 6 6 18"/>',
   sliders:
     '<path d="M3 8h9"/><path d="M18 8h3"/><circle cx="15" cy="8" r="3"/><path d="M3 16h3"/><path d="M12 16h9"/><circle cx="9" cy="16" r="3"/>',

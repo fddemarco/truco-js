@@ -2,17 +2,18 @@
   import { untrack } from "svelte";
   import { APP_LOGO, APP_NAME } from "$lib/app";
   import { t } from "$lib/i18n.svelte";
-  import { profile, updateProfile } from "$lib/profile.svelte";
+  import { renamePrice, tidy } from "$lib/profile/username";
+  import { profile, updateProfile, USERNAME_MAX } from "$lib/profile.svelte";
   import { theme } from "$lib/theme.svelte";
   import CharacterPicker from "./CharacterPicker.svelte";
 
-  // First visit: the player picks a name and a character before anything else.
+  // First visit: the player picks a username, the only time it is free, and a character before anything else.
   let name = $state(untrack(() => profile.name));
   let character = $state(untrack(() => profile.character));
 
   function submit(event: SubmitEvent) {
     event.preventDefault();
-    if (name.trim()) updateProfile({ name, character });
+    if (tidy(name)) updateProfile({ name: tidy(name), character });
   }
 </script>
 
@@ -45,17 +46,22 @@
       <input
         class="input mt-1 text-lg"
         name="name"
-        maxlength="40"
+        maxlength={USERNAME_MAX}
         autocomplete="nickname"
         autofocus
         bind:value={name}
       />
+      {#if renamePrice()}
+        <span class="mt-1 block text-sm text-slate-600"
+          >{t("profile.nameHint", { n: renamePrice() })}</span
+        >
+      {/if}
     </label>
     <div>
       <p class="mb-1 text-sm font-semibold">{t("profile.character")}</p>
       <CharacterPicker value={character} onChange={(c) => c && (character = c)} />
     </div>
-    <button class="btn btn-primary w-full justify-center py-2 text-base" disabled={!name.trim()}>
+    <button class="btn btn-primary w-full justify-center py-2 text-base" disabled={!tidy(name)}>
       {t("welcome.start")}
     </button>
   </form>

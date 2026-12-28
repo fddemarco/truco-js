@@ -41,7 +41,7 @@ The rivals of the first three leagues are relatives of the cast. In the Mundial 
 ## What is won
 
 What is won can be worn in every game, with its señas, and stays won.
-It is chosen in Settings, under Profile, where the ones still to win say how.
+It is chosen in the profile (`/profile`), where the ones still to win say how.
 
 | League | Finishing first | Beating the champion's series |
 |---|---|---|

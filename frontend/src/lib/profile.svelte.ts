@@ -17,8 +17,14 @@ import { DEFAULT_SCORING, parseScoring, type ScoringPrefs } from "$lib/scoring";
 import { ALTERNATIVES, type Alternative } from "$lib/senas/gestures";
 import { CARD_SIZES, parseCardScale } from "$lib/playedCards";
 
+/** The most letters a new username has: it fits under a face at every table. */
+export const USERNAME_MAX = 15;
+
 export interface Profile {
+  /** The username. One from before `USERNAME_MAX` may be longer. */
   name: string;
+  /** How many times it was changed for fósforos, which sets the next price ($lib/profile/username). */
+  renames: number;
   character: Character;
   musicVolume: number;
   sfxVolume: number;
@@ -92,6 +98,7 @@ export type CameraGestures = Partial<Record<HardSena, Alternative>>;
 const KEY = "profile";
 export const DEFAULT_PROFILE: Profile = {
   name: "",
+  renames: 0,
   character: CHARACTERS[0],
   musicVolume: 0.4,
   sfxVolume: 0.8,
@@ -127,6 +134,8 @@ export function parseProfile(raw: string | null): Profile {
   }
   return {
     name: typeof data.name === "string" ? data.name.trim().slice(0, 40) : "",
+    renames:
+      Number.isSafeInteger(data.renames) && Number(data.renames) > 0 ? Number(data.renames) : 0,
     character: readCharacter(data.character) ?? DEFAULT_PROFILE.character,
     musicVolume: clamp(data.musicVolume, DEFAULT_PROFILE.musicVolume),
     sfxVolume: clamp(data.sfxVolume, DEFAULT_PROFILE.sfxVolume),
