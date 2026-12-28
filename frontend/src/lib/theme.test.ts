@@ -3,7 +3,6 @@ import { fireEvent, render, screen } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ThemeSettings from "$lib/components/ThemeSettings.svelte";
-import ThemeToggle from "$lib/components/ThemeToggle.svelte";
 import { setTheme, theme, THEME_KEY, watchTheme } from "./theme.svelte";
 
 /** The device's dark mode, which a test turns on and off. */
@@ -51,14 +50,14 @@ describe("day and night", () => {
     expect(painted()).toBe("night");
   });
 
-  it("switches with one tap from what is on screen, and remembers it", async () => {
+  it("is chosen in the settings, and remembered", async () => {
     device(true);
     stop = watchTheme();
-    render(ThemeToggle);
-    await fireEvent.click(screen.getByRole("button", { name: "Modo día" }));
+    render(ThemeSettings);
+    await fireEvent.click(screen.getByRole("button", { name: "Día" }));
     expect(painted()).toBeUndefined();
     expect(localStorage.getItem(THEME_KEY)).toBe("day");
-    await fireEvent.click(screen.getByRole("button", { name: "Modo noche" }));
+    await fireEvent.click(screen.getByRole("button", { name: "Noche" }));
     expect(painted()).toBe("night");
     expect(localStorage.getItem(THEME_KEY)).toBe("night");
   });

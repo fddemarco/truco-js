@@ -10,7 +10,6 @@
     syncMusicVolume,
   } from "$lib/audio.svelte";
   import TabBar, { hasTabs } from "$lib/components/TabBar.svelte";
-  import ThemeToggle from "$lib/components/ThemeToggle.svelte";
   import Tooltip from "$lib/components/Tooltip.svelte";
   import WelcomeDialog from "$lib/components/WelcomeDialog.svelte";
   import { flags, IN_APP } from "$lib/flags";
@@ -188,9 +187,6 @@
           '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
         )}
       {/if}
-      <ThemeToggle
-        class="rounded-full bg-white/90 p-2 text-slate-700 shadow ring-1 ring-slate-200 backdrop-blur hover:bg-white hover:text-slate-950"
-      />
       {@render icon(
         "/settings",
         t("nav.settings"),

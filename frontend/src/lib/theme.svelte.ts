@@ -53,9 +53,6 @@ export function setTheme(choice: ThemeChoice): void {
   paint();
 }
 
-/** The quick button: the other one of the two, from what is on screen now. */
-export const toggleTheme = (): void => setTheme(theme.night ? "day" : "night");
-
 /** Follows the device while the choice is "auto", and other tabs. Returns how to stop. */
 export function watchTheme(): () => void {
   const media = query();

@@ -232,7 +232,3 @@
 :root[data-dressed] body::before {
   background: var(--table-floor);
 }
-/* The same at any hour: day and night have nothing to change here. */
-:root[data-dressed] .theme-toggle {
-  display: none;
-}
