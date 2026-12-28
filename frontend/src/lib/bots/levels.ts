@@ -1,6 +1,7 @@
 /**
- * The levels under a bot: what each one forgets and gets wrong (`bots/beginner.ts`), never moves
- * at random (docs/adr/2026-12-28-weaker-bots-forget-and-misjudge.md).
+ * The levels under a bot: what each one forgets and gets wrong (`bots/beginner.ts`, and
+ * `bots/teambeginner.ts` with partners), never moves at random
+ * (docs/adr/2026-12-28-weaker-bots-forget-and-misjudge.md).
  */
 import type { Params } from "./bots/bot.ts";
 

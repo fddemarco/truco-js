@@ -25,6 +25,7 @@ import {
   type TeamSpec,
 } from "../bots/team.ts";
 import "../bots/planner.ts";
+import "../bots/teambeginner.ts";
 import "../bots/teamdeep.ts";
 import { BASELINES, SAVED } from "./catalog.ts";
 import { expected, fit, tierOf } from "@juegos/lab/elo";

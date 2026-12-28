@@ -1,7 +1,7 @@
 /**
  * The team bots a table offers, by name only (node-safe: the bot lab imports it to rate them):
  * a core × a fair seña layer, `team:<core>@<layer>`, and the champion, `team:champion`, at its
- * noise levels. See teams.ts.
+ * levels. See teams.ts.
  */
 import type { Title } from "./titles.ts";
 
@@ -120,20 +120,21 @@ export const TEAM_LAYERS: Option[] = [
 ];
 
 /**
- * The champion with partners, a trained net (`bots/teamdeep.ts`), at the 1 v 1 champion's noise
- * levels: `epsilon` is its chance of playing a random move. The key names no net: the table's
- * size says which one plays (`teamChampions.ts`), and a game goes on after a promotion.
+ * The champion with partners, a trained net (`bots/teamdeep.ts`), at the 1 v 1 champion's
+ * levels: what each one forgets and gets wrong is in `levels.ts`, by the number in its key. The key
+ * names no net: the table's size says which one plays (`teamChampions.ts`), and a game goes on
+ * after a promotion.
  */
 export const TEAM_CHAMPION: {
   marker: string;
-  levels: { key: string; epsilon: number; title: Title }[];
+  levels: { key: string; title: Title }[];
 } = {
   marker: "corona",
   levels: [
-    { key: "team:champion", epsilon: 0, title: "mundial" },
-    { key: "team:champion~10", epsilon: 0.1, title: "nacional" },
-    { key: "team:champion~25", epsilon: 0.25, title: "provincial" },
-    { key: "team:champion~50", epsilon: 0.5, title: "barrial" },
+    { key: "team:champion", title: "mundial" },
+    { key: "team:champion~10", title: "nacional" },
+    { key: "team:champion~25", title: "provincial" },
+    { key: "team:champion~50", title: "barrial" },
   ],
 };
 

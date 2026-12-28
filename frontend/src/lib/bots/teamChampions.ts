@@ -4,7 +4,9 @@
  * page doesn't load the weights.
  */
 import { buildTeam, type TeamBot, type TeamSpec } from "./bots/team.ts";
+import "./bots/teambeginner.ts";
 import "./bots/teamdeep.ts";
+import { LEVELS } from "./levels.ts";
 import { championLevel, isShared } from "./teamCatalog.ts";
 import data from "./teamChampions.json" with { type: "json" };
 
@@ -15,11 +17,12 @@ const NETS = data as Record<Format, { bot: string; spec: TeamSpec }>;
 /** The champion of a table of `players` at a level (`team:champion~10`), or null if `key`
  * isn't one. */
 export function championSpec(key: string, players: number): TeamSpec | null {
-  const level = championLevel(key);
-  if (!level) return null;
+  if (!championLevel(key)) return null;
   const format = players === 4 ? "parejas" : "redonda";
   const { spec } = NETS[isShared(key) ? (`${format}-shared` as const) : format];
-  return { ...spec, name: key, params: { ...spec.params, epsilon: level.epsilon } };
+  const level = key.split("~")[1];
+  if (!level) return { ...spec, name: key };
+  return { family: "team-beginner", name: key, params: { ...spec.params, ...LEVELS[level] } };
 }
 
 export function buildChampion(key: string, players: number): TeamBot | null {

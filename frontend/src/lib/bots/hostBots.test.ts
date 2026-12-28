@@ -10,6 +10,7 @@ vi.mock("$lib/api/client", () => ({
 vi.mock("$lib/audio.svelte", () => ({ play: vi.fn(), sfxFor: () => null }));
 
 const { decideTeam, HostBots, rebuildMesa } = await import("./host");
+const { LEVELS } = await import("./levels");
 const { CHAMPION, ratedBot } = await import("./roster");
 const { Rng } = await import("./sim/rng");
 const { buildChampion, championSpec } = await import("./teamChampions");
@@ -85,7 +86,7 @@ describe("the bots the host's browser plays", () => {
   it("play the net of the table's size, and in a duelo the 1 v 1 champion at the same level", () => {
     const [four, six] = [4, 6].map((n) => championSpec("team:champion~10", n)!.params!);
     expect(four.weights).not.toBe(six.weights);
-    expect(four.epsilon).toBe(0.1);
+    expect(four).toMatchObject(LEVELS[10]);
     for (const { key } of TEAM_CHAMPION.levels) {
       const solo = ratedBot(key.replace(teamChampion(), CHAMPION.key));
       expect(solo?.title).toBe(championLevel(key)!.title);
