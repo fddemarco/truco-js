@@ -1,6 +1,6 @@
 # The player's fósforos and things stay on the phone
 
-- **Status:** Accepted. That the purse isn't signed is superseded by [The purse is sealed on the phone until a server keeps it](2026-12-28-the-purse-is-sealed-until-a-server-keeps-it.md). For players who sign in, superseded by [Players can sign in with Google](2026-12-28-players-sign-in-with-google-and-the-server-keeps-their-fosforos.md)
+- **Status:** Accepted. That the purse isn't signed is superseded by [The purse is sealed on the phone until a server keeps it](2026-12-28-the-purse-is-sealed-until-a-server-keeps-it.md). Where there are accounts, superseded by [Players can sign in with Google](2026-12-28-players-sign-in-with-google-and-the-server-keeps-their-fosforos.md)
 - **Date:** 2026-12-24
 
 ## Context

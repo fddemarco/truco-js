@@ -278,17 +278,15 @@ export const es = {
   "settings.sound": "Sonido",
   "settings.language": "Idioma",
   "settings.account": "Cuenta",
+  "account.enter": "Entrá para jugar",
   "account.why":
-    "Para jugar no hace falta. Con tu cuenta de Google, tus fósforos y lo que compraste con ellos quedan guardados y te siguen a otro teléfono.",
+    "Con tu cuenta de Google, tus fósforos y lo que comprás con ellos quedan guardados y te siguen a otro teléfono. Después podés jugar sin conexión.",
   "account.privacy":
     "Guardamos un número que Google le da a tu cuenta, tus fósforos y tus cosas. Ni tu nombre ni tu correo.",
   "account.signIn": "Entrar con Google",
   "account.in":
     "Entraste con Google: tus fósforos y tus cosas están guardados en tu cuenta. Para gastarlos hace falta conexión.",
-  "account.imported": "Listo: lo que tenía este teléfono ya está en tu cuenta.",
-  "account.kept":
-    "Tu cuenta ya tenía sus fósforos y sus cosas. Los de este teléfono vuelven si cerrás la sesión.",
-  "account.failed": "No se pudo entrar. Probá de nuevo con conexión.",
+  "account.failed": "No se pudo entrar. Fijate que tengas conexión y probá de nuevo.",
   "account.signOut": "Cerrar sesión",
   "account.erase": "Borrar la cuenta",
   "account.eraseSure":
@@ -299,7 +297,7 @@ export const es = {
   "account.eraseFailed": "No se pudo borrar. Probá de nuevo con conexión.",
   "account.offline": "Sin conexión no se pueden gastar los fósforos de tu cuenta. Probá de nuevo.",
   "account.refused": "No se pudo comprar: tus fósforos o el precio cambiaron. Fijate de nuevo.",
-  "account.over": "Se cerró la sesión de tu cuenta. Entrá de nuevo desde los ajustes.",
+  "account.over": "Se cerró la sesión de tu cuenta. Entrá de nuevo para seguir.",
   "settings.about": "Acerca de la app",
   "about.rights": "Todos los derechos reservados.",
   "about.licenses": "Licencias",

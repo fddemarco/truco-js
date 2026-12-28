@@ -30,9 +30,6 @@ WELCOME: int = _PRICES["welcome"]
 GIFTS: dict[str, int] = _PRICES["gifts"]
 ITEMS: dict[str, int] = _PRICES["items"]
 
-# A phone's fósforos are taken up to here, or up to what its gifts explain if that is more.
-IMPORT_MAX = 5000
-
 
 class CantPay(Exception):
     """Not enough fósforos, or another price than the player was shown."""
@@ -65,24 +62,13 @@ def read(session: Session, account_id: str) -> AccountRead:
     )
 
 
-def bring(
-    session: Session, account_id: str, fosforos: int, items: Iterable[str], gifts: Iterable[str]
-) -> bool:
-    """Take what a phone had before it had an account: once per account, and False after that.
-    It is only that phone's word, so the fósforos have a limit. Its gifts were paid there."""
-    if _movements(session, account_id):
-        return False
-    things = {i for i in items if i in ITEMS}
-    paid = {g for g in gifts if g in GIFTS}
-    explained = WELCOME + sum(GIFTS[g] for g in paid) - sum(ITEMS[i] for i in things)
-    taken = min(fosforos, max(IMPORT_MAX, explained))
-    for kind, what, amount in [
-        (Movement.IMPORT, "phone", taken),
-        *((Movement.ITEM, i, 0) for i in things),
-        *((Movement.GIFT, g, 0) for g in paid),
-    ]:
-        session.add(AccountMovement(account_id=account_id, kind=kind, what=what, fosforos=amount))
-    return True
+def welcome(session: Session, account_id: str) -> None:
+    """What a new account starts with."""
+    session.add(
+        AccountMovement(
+            account_id=account_id, kind=Movement.WELCOME, what="welcome", fosforos=WELCOME
+        )
+    )
 
 
 def give(session: Session, account_id: str, gifts: Iterable[str]) -> None:

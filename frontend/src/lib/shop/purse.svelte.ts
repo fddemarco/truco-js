@@ -1,11 +1,10 @@
 /**
  * The player's fósforos and what they have from the shop, on this device
  * (docs/adr/2026-12-24-the-purse-stays-on-the-phone.md), sealed against edits by hand (seal.ts).
- * While they are signed in it is a copy of their account's instead, and the phone's own waits for
- * the sign-out ($lib/account/account.svelte).
+ * Where there are accounts it is a copy of the player's instead ($lib/account/account.svelte).
  * Storage can be missing or blocked: the purse then lives for the session.
  */
-import { readToken } from "$lib/account/token";
+import { accountsHere } from "$lib/account/token";
 import {
   itemOf,
   itemOfPet,
@@ -38,10 +37,8 @@ export interface Purse {
   shared: { first: number; week: string; times: number };
 }
 
-const OWN = "purse";
-const COPY = "purse.account";
-/** Where the one in sight is kept. */
-let key = readToken() ? COPY : OWN;
+/** Where it is kept: a copy of an account never mixes with a purse that has none. */
+const key = () => (accountsHere() ? "purse.account" : "purse");
 const fresh = (): Purse => ({
   fosforos: WELCOME,
   bought: [],
@@ -96,7 +93,7 @@ export function openPurse(raw: string | null, developer = DEVELOPER): Purse {
 
 function stored(): string | null {
   try {
-    return localStorage.getItem(key);
+    return localStorage.getItem(key());
   } catch {
     return null;
   }
@@ -107,7 +104,7 @@ export const purse = $state<Purse>(openPurse(stored()));
 function save(changes: Partial<Purse>): void {
   Object.assign(purse, changes);
   try {
-    localStorage.setItem(key, sealed(JSON.stringify(purse)));
+    localStorage.setItem(key(), sealed(JSON.stringify(purse)));
   } catch {
     // not kept; fine for this session
   }
@@ -166,7 +163,7 @@ async function pay(payment: Payment): Promise<boolean> {
   const { what, fosforos } = payment;
   if (purse.fosforos < fosforos) return false;
   // A copy of an account is never spent from without asking.
-  if (key === COPY) return !!keeper && keeper.pay(payment);
+  if (accountsHere()) return !!keeper && keeper.pay(payment);
   save({
     fosforos: purse.fosforos - fosforos,
     bought: what ? [...purse.bought, what] : purse.bought,
@@ -223,23 +220,8 @@ interface Kept {
 export const copyAccount = ({ fosforos, items, gifts }: Kept): void =>
   save({ fosforos, bought: items, gifts: [...new Set([...purse.gifts, ...gifts])] });
 
-/** Signed in: a copy of the account takes the place of the phone's own purse, whose fósforos and
- * things are gone if the account took them (`imported`). What is in use here stays in use. */
-export function openAccount(kept: Kept, imported: boolean): void {
-  if (imported) save({ fosforos: 0, bought: [] });
-  key = COPY;
-  copyAccount(kept);
-}
-/** Signed out: the phone's own comes back. */
-export function closeAccount(): void {
-  try {
-    localStorage.removeItem(COPY);
-  } catch {
-    // nothing was kept
-  }
-  key = OWN;
-  Object.assign(purse, openPurse(stored()));
-}
+/** Signed out, or the account was deleted. What was bought with money is Google Play's to say. */
+export const forgetAccount = (): void => save({ ...fresh(), paid: purse.paid });
 
 /** For /dev. */
 export const addFosforos = (n: number): void => save({ fosforos: purse.fosforos + n });

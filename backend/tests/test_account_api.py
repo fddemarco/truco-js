@@ -45,10 +45,8 @@ def id_token(sub="ana", key=KEY, **claims) -> str:
     return jwt.encode({**about, "iat": now, "exp": now + 3600, **claims}, key, "RS256")
 
 
-def sign_in(client, sub="ana", fosforos=200, items=(), gifts=(), token=None):
-    phone = {"fosforos": fosforos, "items": list(items), "gifts": list(gifts)}
-    body = {"id_token": token or id_token(sub), "phone": phone}
-    return client.post("/api/account/sign-in", json=body)
+def sign_in(client, sub="ana", token=None):
+    return client.post("/api/account/sign-in", json={"id_token": token or id_token(sub)})
 
 
 def h(token: str) -> dict[str, str]:
@@ -78,41 +76,28 @@ def rows(table) -> int:
 # --- Signing in ---
 
 
-def test_the_first_time_the_account_takes_what_the_phone_had(client):
-    body = sign_in(client, fosforos=700, items=[ITEM], gifts=[GIFT]).json()
-    assert body["imported"] is True
-    assert body["account"] == {"fosforos": 700, "items": [ITEM], "gifts": [GIFT]}
+def test_a_new_account_starts_with_the_same_as_any_other(client):
+    account = sign_in(client).json()["account"]
+    assert account == {"fosforos": ledger.WELCOME, "items": [], "gifts": []}
 
 
-def test_it_is_taken_once_per_account_whatever_the_phone(client):
-    sign_in(client, fosforos=700)
-    again = sign_in(client, fosforos=900, items=[ITEM], gifts=[GIFT]).json()
-    assert again["imported"] is False
-    assert again["account"] == {"fosforos": 700, "items": [], "gifts": []}
+def test_it_starts_only_once_whatever_the_phone(client):
+    pay(client, enter(client), fosforos=50)
+    assert sign_in(client).json()["account"]["fosforos"] == ledger.WELCOME - 50
     assert (rows(Account), rows(AccountSession)) == (1, 2)
 
 
-def test_an_empty_phone_counts_as_the_first_time(client):
-    sign_in(client, fosforos=0)
-    assert sign_in(client, fosforos=900).json()["account"]["fosforos"] == 0
+def test_what_the_phone_says_it_has_is_not_listened_to(client):
+    body = {"id_token": id_token(), "phone": {"fosforos": 9000}, "fosforos": 9000}
+    answer = client.post("/api/account/sign-in", json=body).json()
+    assert answer["account"]["fosforos"] == ledger.WELCOME
 
 
-def test_a_made_up_balance_stops_at_the_limit(client):
-    assert sign_in(client, fosforos=10**9).json()["account"]["fosforos"] == ledger.IMPORT_MAX
-
-
-def test_who_won_more_than_the_limit_with_achievements_keeps_it(client):
-    won = ledger.WELCOME + sum(ledger.GIFTS.values())
-    assert won > ledger.IMPORT_MAX
-    one = sign_in(client, fosforos=won, gifts=ledger.GIFTS).json()["account"]
-    assert one["fosforos"] == won
-    other = sign_in(client, "beto", won, [ITEM], ledger.GIFTS).json()["account"]
-    assert other["fosforos"] == won - PRICE
-
-
-def test_what_the_server_doesnt_know_isnt_taken(client):
-    body = sign_in(client, items=["skin-nobody"], gifts=["nothing"]).json()
-    assert body["account"] == {"fosforos": 200, "items": [], "gifts": []}
+def test_deleting_and_coming_back_starts_again(client):
+    headers = enter(client)
+    pay(client, headers, fosforos=50)
+    client.delete("/api/account", headers=headers)
+    assert sign_in(client).json()["account"]["fosforos"] == ledger.WELCOME
 
 
 @pytest.mark.parametrize(
@@ -196,23 +181,20 @@ def test_a_gift_is_paid_once_at_the_servers_price(client):
         assert account == {"fosforos": 200 + PRIZE, "items": [], "gifts": [GIFT]}
 
 
-def test_a_gift_the_phone_had_been_paid_isnt_paid_again(client):
-    headers = enter(client, gifts=[GIFT])
-    assert say(client, headers, GIFT).json()["fosforos"] == 200
-
-
 def test_a_thing_is_bought_once(client):
-    headers = enter(client, fosforos=PRICE + 10)
+    headers = enter(client)
+    say(client, headers, GIFT)
+    left = ledger.WELCOME + PRIZE - PRICE
     for _ in range(2):
         account = pay(client, headers, "item", ITEM, PRICE).json()
-        assert (account["fosforos"], account["items"]) == (10, [ITEM])
+        assert (account["fosforos"], account["items"]) == (left, [ITEM])
 
 
 @pytest.mark.parametrize(("what", "price"), [(ITEM, PRICE - 1), ("skin-nobody", 1)])
 def test_a_thing_costs_what_the_server_says(client, what, price):
-    headers = enter(client, fosforos=5000)
+    headers = enter(client)
     assert pay(client, headers, "item", what, price).status_code == 409
-    assert say(client, headers).json()["fosforos"] == 5000
+    assert say(client, headers).json()["fosforos"] == ledger.WELCOME
 
 
 def test_what_isnt_kept_is_paid_once_per_payment(client):
@@ -229,7 +211,7 @@ def test_nobody_spends_what_they_dont_have(client):
 
 
 @pytest.mark.parametrize(
-    ("kind", "fosforos"), [("wait", 0), ("wait", -50), ("gift", 5), ("import", 5)]
+    ("kind", "fosforos"), [("wait", 0), ("wait", -50), ("gift", 5), ("welcome", 5)]
 )
 def test_a_payment_never_gives(client, kind, fosforos):
     headers = enter(client)
