@@ -188,6 +188,9 @@
   /** Whether a seat's face stands out: the acting seat's, and who they are turned to. */
   const lookOf = (seat: number): "focus" | "dim" =>
     (seat === viewer && view.me !== null) || (!fixed && seat === focus) ? "focus" : "dim";
+  /** Pica-pica: whether a seat plays the duelo on the table (15.2) or waits it out, dimmed. */
+  const duelOf = (seat: number): "in" | "out" | null =>
+    view.duel ? (view.duel.includes(seat) ? "in" : "out") : null;
   /** What a click on a face does: turns to that player, if the acting seat faces them. */
   const lookAt = (seat: number) =>
     facing.includes(seat) && !mates.includes(seat) ? () => look(seat) : undefined;
@@ -658,6 +661,7 @@
     class="stack relative {from === 'far' ? 'far' : 'near'}"
     style="--n: {Math.max(0, cards.length - 1)}; --nudge: {nudge}px"
     data-testid="stack-{seat}"
+    data-duel={duelOf(seat)}
   >
     {#each cards as c, i (keys[i])}
       {@const last = i === cards.length - 1}
@@ -758,6 +762,7 @@
     label={nameOf(seat)}
     look={lookOf(seat)}
     {size}
+    duel={duelOf(seat)}
     mine={view.seats[seat].team === myTeam}
     role={roleOf(seat)}
     ownPie={view.seats[seat].team === (myTeam ?? 0)}
@@ -1294,7 +1299,7 @@
                     {@render bubble(top, "over")}
                     {@render seatBadge(top, !fixed && top === focus ? "lg" : "md")}
                     {@render gaze(top)}
-                    <div class="flex items-start gap-1">
+                    <div class="back flex items-start gap-1" data-duel={duelOf(top)}>
                       <Hand
                         cards={ts.cards_left}
                         width="var(--back-far)"
@@ -1339,11 +1344,13 @@
                     {@render bubble(bottom, "above")}
                     <!-- (whoever plays a whole team keeps every hand here: the row never moves) -->
                     {#if fixed || bottom !== viewer}
-                      <Hand
-                        cards={bs.cards_left}
-                        width="var(--back-near)"
-                        label={t("game.handOf", { name: bs.name })}
-                      />
+                      <div class="back" data-duel={duelOf(bottom)}>
+                        <Hand
+                          cards={bs.cards_left}
+                          width="var(--back-near)"
+                          label={t("game.handOf", { name: bs.name })}
+                        />
+                      </div>
                     {/if}
                     {@render seatBadge(bottom, "md")}
                   </div>
@@ -1817,6 +1824,19 @@
   }
   .stack:hover {
     z-index: 30;
+  }
+  /* Pica-pica: the cards of whoever isn't in the duelo fade with their face (SeatBadge). A
+     stack pointed at, to be read, comes back. */
+  .stack,
+  .back {
+    transition:
+      opacity 0.3s,
+      filter 0.3s;
+  }
+  .stack[data-duel="out"]:not(:hover),
+  .back[data-duel="out"] {
+    opacity: 0.4;
+    filter: grayscale(1);
   }
   .played {
     width: var(--card);

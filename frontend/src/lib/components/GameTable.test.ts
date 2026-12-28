@@ -146,6 +146,22 @@ describe("GameTable", () => {
     expect(screen.queryByTestId("mascots")).toBeNull();
   });
 
+  it.each(["desktop", "mobile"] as const)(
+    "dims whoever isn't in the duelo de pica-pica, and nobody in a redonda (%s)",
+    async (layout) => {
+      const { rerender } = setup(makeView({ hand_kind: "pica_pica", duel: [1, 4] }), { layout });
+      const sides = (part: string) =>
+        [0, 1, 2, 3, 4, 5].map((s) => screen.getByTestId(`${part}-${s}`).dataset.duel);
+      const first = ["out", "in", "out", "out", "in", "out"];
+      expect(sides("badge")).toEqual(first);
+      expect(sides("stack")).toEqual(first);
+      await rerender({ view: makeView({ hand_kind: "pica_pica", duel: [0, 3] }) });
+      expect(sides("badge")).toEqual(["in", "out", "out", "in", "out", "out"]);
+      await rerender({ view: makeView() });
+      expect(sides("badge")).toEqual(Array(6).fill(undefined));
+    },
+  );
+
   it("shows a bot's marker on top of its picture, and none on the others", () => {
     setup(makeView());
     const markers = screen.getAllByTestId("marker");

@@ -12,6 +12,8 @@
     /** focus: face to face (or the viewer). dim: anyone else, smaller and see-through. */
     look: "focus" | "dim";
     size: "lg" | "md" | "sm";
+    /** In a duelo de pica-pica: one of its two players, or out of it (dimmed). */
+    duel?: "in" | "out" | null;
     /** The viewer's team: a thicker ring. */
     mine: boolean;
     role?: "mano" | "pie" | null;
@@ -28,6 +30,7 @@
     label,
     look,
     size,
+    duel = null,
     mine,
     role = null,
     ownPie = false,
@@ -96,6 +99,7 @@
 <div
   class="seat relative flex flex-col items-center gap-0.5 transition duration-300"
   data-look={look}
+  data-duel={duel}
   data-testid="badge-{seat.seat}"
 >
   <button
@@ -141,6 +145,14 @@
   .seat[data-look="dim"] {
     transform: scale(0.88);
     opacity: 0.8;
+  }
+  /* A duelo's two stand out over whoever the camera is on; the rest wait, faded. */
+  .seat[data-duel="in"] {
+    opacity: 1;
+  }
+  .seat[data-duel="out"] {
+    opacity: 0.4;
+    filter: grayscale(1);
   }
   .turn {
     box-shadow:
