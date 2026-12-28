@@ -1,10 +1,11 @@
 <script lang="ts">
   import MascotDrawing from "$lib/mascots/MascotDrawing.svelte";
   import type { Stay } from "$lib/mascots/visits";
+  import { avatarPortrait } from "$lib/avatar/avatar";
   import type { Item } from "./items";
   import { usedCoat } from "./purse.svelte";
 
-  /** What an item looks like: the card back, or the pet as it would be at home. */
+  /** What an item looks like: the card back, the avatar with the skin on, or the pet at home. */
   let { item }: { item: Item } = $props();
   const sitting = (mood: Stay["mood"]): Stay => ({ pose: "sit", mood, ms: 0 });
 </script>
@@ -12,6 +13,8 @@
 <span class="picture" class:back={item.kind === "back"} aria-hidden="true">
   {#if item.kind === "back"}
     <img src={item.src} alt="" />
+  {:else if item.kind === "skin"}
+    <img src={avatarPortrait(item.character)} alt="" />
   {:else if item.kind === "coat"}
     <MascotDrawing who={item.of} coat={item.coat} step={sitting("gaze")} />
   {:else}

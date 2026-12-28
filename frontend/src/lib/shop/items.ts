@@ -4,6 +4,7 @@
  * player has from the start: it is there to go back to.
  */
 import { i18n, type Locale } from "$lib/i18n.svelte";
+import { SKIN_CHARACTERS, SKIN_PRICE, SKINS, type SkinCharacter } from "$lib/avatar/skins";
 import type { Coat } from "$lib/mascots/coats";
 import type { Pet } from "$lib/mascots/visits";
 
@@ -35,24 +36,44 @@ export interface CoatItem extends Thing {
   of: Pet;
   coat: Coat | null;
 }
-export type Item = BackItem | PetItem | CoatItem;
+/** What an avatar wears. They are all in `$lib/avatar/skins`, and sold in the player's profile. */
+export interface SkinItem extends Thing {
+  kind: "skin";
+  character: SkinCharacter;
+}
+export type Item = BackItem | PetItem | CoatItem | SkinItem;
 export type Kind = Item["kind"];
 
-export const ITEMS: readonly Item[] = Object.values(
-  import.meta.glob<Item>("./items/*.ts", { eager: true, import: "default" }),
-).sort((a, b) => a.order - b.order);
+const SKIN_ITEMS = SKIN_CHARACTERS.map((character, order): SkinItem => ({
+  kind: "skin",
+  id: `skin-${character}`,
+  order,
+  name: SKINS[character],
+  price: SKIN_PRICE,
+  character,
+}));
+
+export const ITEMS: readonly Item[] = [
+  ...Object.values(import.meta.glob<Item>("./items/*.ts", { eager: true, import: "default" })).sort(
+    (a, b) => a.order - b.order,
+  ),
+  ...SKIN_ITEMS,
+];
 
 const byId = new Map(ITEMS.map((item) => [item.id, item]));
 export const itemOf = (id: string): Item | undefined => byId.get(id);
 
-/** What it takes the place of when it is used: one back, a pet by day and one by night, and a coat
- * for each pet. */
+/** What it takes the place of when it is used: one back, a pet by day and one by night, a coat for
+ * each pet, and one skin, which is the avatar in use. */
 export const placeOf = (item: Item): string =>
   item.kind === "coat" ? `coat:${item.of}` : item.kind === "pet" ? `pet:${item.by}` : item.kind;
 
 const kept = <K extends Kind>(kind: K) =>
   ITEMS.filter((item): item is Extract<Item, { kind: K }> => item.kind === kind);
 const PETS = kept("pet");
+/** The item that is this skin. */
+export const itemOfSkin = (character: SkinCharacter): SkinItem =>
+  SKIN_ITEMS.find((item) => item.character === character)!;
 /** The item that is this pet. */
 export const itemOfPet = (pet: Pet): PetItem => PETS.find((item) => item.pet === pet)!;
 
@@ -62,7 +83,7 @@ export interface Shelf {
   /** Whose coats they are. */
   of?: PetItem;
 }
-/** The shop's shelves, in order: the backs, the pets of the night and of the day, and the coats of each pet that has any. */
+/** The shop's shelves, in order (the skins are in the profile): the backs, the pets of the night and of the day, and the coats of each pet that has any. */
 export const SHELVES: readonly Shelf[] = [
   { id: "back", items: kept("back") },
   { id: "pet-night", items: PETS.filter((item) => item.by === "night") },

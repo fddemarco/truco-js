@@ -1,10 +1,12 @@
 <script lang="ts">
   import { avatarPortrait, type Character } from "$lib/avatar/avatar";
   import { t } from "$lib/i18n.svelte";
+  import Fosforos from "$lib/shop/Fosforos.svelte";
   import Icon from "./Icon.svelte";
 
   // An avatar to choose, by its face: the profile's and the seat picker's. The one in use has the
   // gold border and the tick, as everything that is put on; a locked one is dimmed, with a lock.
+  // One of the shop's says its price until it is bought.
   interface Props {
     /** The face shown; null: a question mark, for the one that isn't told. */
     face: Character | null;
@@ -13,6 +15,8 @@
     /** Being looked at without being in use. */
     seen?: boolean;
     locked?: boolean;
+    /** In fósforos; without it, it isn't for sale. */
+    price?: number;
     disabled?: boolean;
     onclick: () => void;
   }
@@ -22,6 +26,7 @@
     used = false,
     seen = false,
     locked = false,
+    price,
     disabled,
     onclick,
   }: Props = $props();
@@ -34,6 +39,7 @@
     {:else}
       <span aria-hidden="true" class="text-4xl font-black text-amber-200/70">?</span>
     {/if}
+    {#if price !== undefined}<span class="price"><Fosforos n={price} /></span>{/if}
   </span>
   <span class="label">{label}</span>
   {#if used}
@@ -62,6 +68,7 @@
     outline-offset: -2px;
   }
   .picture {
+    position: relative;
     display: grid;
     width: 100%;
     aspect-ratio: 1;
@@ -69,6 +76,16 @@
     overflow: hidden;
     border-radius: 0.75rem;
     background: radial-gradient(circle at 50% 35%, rgb(255 236 200 / 0.24), rgb(0 0 0 / 0.28));
+  }
+  .price {
+    position: absolute;
+    bottom: 0.1rem;
+    border-radius: 999px;
+    padding: 0.1rem 0.4rem 0.1rem 0.3rem;
+    background: #14252c;
+    color: var(--color-amber-300);
+    font-size: 0.7rem;
+    line-height: 1;
   }
   /* The face, not the whole bust: it has to be known at the size of a thumb. */
   .picture img {

@@ -9,6 +9,7 @@
 
 // Relative, not $lib: plain Node (`pnpm import-art`) imports this module.
 import { artUrl } from "../art.ts";
+import { SKIN_CHARACTERS, type SkinCharacter } from "./skins.ts";
 import { STORY_CAST, STORY_CHARACTERS, type StoryCharacter } from "./storyCast.ts";
 
 export type Sena =
@@ -65,10 +66,9 @@ export const CHARACTERS = [
 ] as const;
 
 export type FreeCharacter = (typeof CHARACTERS)[number];
-export type Character = FreeCharacter | StoryCharacter;
+export type Character = FreeCharacter | StoryCharacter | SkinCharacter;
 
-/** Display names: proper names, the same in every language (match the backend's). */
-export const CHARACTER_NAMES: Record<Character, string> = {
+const OWN_NAMES: Record<FreeCharacter, string> = {
   tiburon: "Tiburón",
   maniaca: "Maníaca",
   roca: "Roca",
@@ -79,7 +79,14 @@ export const CHARACTER_NAMES: Record<Character, string> = {
   sombra: "Sombra",
   cazadora: "Cazadora",
   voltio: "Voltio",
+};
+/** Display names: proper names, the same in every language (match the backend's). */
+export const CHARACTER_NAMES: Record<Character, string> = {
+  ...OWN_NAMES,
   ...STORY_CAST,
+  ...(Object.fromEntries(
+    SKIN_CHARACTERS.map((c) => [c, OWN_NAMES[c.split("_")[0] as FreeCharacter]]),
+  ) as Record<SkinCharacter, string>),
 };
 
 /** Where each one is from, by the country's ISO code ($lib/avatar/Flag). */
@@ -152,3 +159,10 @@ export const wearerOf = (character: Character): Character => character.split("_"
 /** The clothes an avatar can win, without its own. */
 export const clothesOf = (wearer: Character): StoryCharacter[] =>
   STORY_CHARACTERS.filter((c) => c !== wearer && wearerOf(c) === wearer);
+
+/** What the shop sells for an avatar. */
+export const skinsOf = (wearer: Character): SkinCharacter[] =>
+  SKIN_CHARACTERS.filter((c) => wearerOf(c) === wearer);
+
+const SOLD: ReadonlySet<string> = new Set(SKIN_CHARACTERS);
+export const isSkin = (character: Character): character is SkinCharacter => SOLD.has(character);

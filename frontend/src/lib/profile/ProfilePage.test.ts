@@ -76,6 +76,39 @@ describe("the profile", () => {
     expect(part("Ropa").queryAllByRole("button")).toHaveLength(0);
   });
 
+  it("tries a skin on, sells it for its price and leaves it on", async () => {
+    addFosforos(1000);
+    const before = purse.fosforos;
+    render(ProfilePage);
+    const clothes = part("Ropa");
+    await fireEvent.click(clothes.getByRole("button", { name: /Karateca/ }));
+    expect([profile.character, purse.fosforos]).toEqual(["novato_barrial", before]);
+    const sell = screen.getByRole("button", { name: /Comprar/ });
+    expect(within(sell).getByLabelText("500 fósforos")).toBeTruthy();
+    await fireEvent.click(sell);
+    expect([profile.character, before - purse.fosforos]).toEqual(["novato_karateca", 500]);
+    expect(screen.queryByRole("button", { name: /Comprar/ })).toBeNull();
+    // It is theirs: from now on a tap puts it on.
+    await fireEvent.click(clothes.getByRole("button", { name: "La suya" }));
+    await fireEvent.click(clothes.getByRole("button", { name: "Karateca" }));
+    expect([profile.character, before - purse.fosforos]).toEqual(["novato_karateca", 500]);
+  });
+
+  it("says how many fósforos are missing for a skin", async () => {
+    render(ProfilePage);
+    await fireEvent.click(part("Ropa").getByRole("button", { name: /Cocinero/ }));
+    const sell = screen.getByRole("button", { name: /Comprar/ }) as HTMLButtonElement;
+    expect(sell.disabled).toBe(true);
+    expect(screen.getByText(new RegExp(`Te faltan ${500 - WELCOME} fósforos`))).toBeTruthy();
+  });
+
+  it("sells the skins without the story too", () => {
+    switches.story = false;
+    render(ProfilePage);
+    // Their own, what they have on from the story, and the three.
+    expect(part("Ropa").getAllByRole("button", { name: /500/ })).toHaveLength(3);
+  });
+
   it("has only everybody's avatars without the story, and nothing of the shop without it", () => {
     switches.story = switches.shop = false;
     render(ProfilePage);

@@ -94,5 +94,7 @@ describe("what is left out of the copy", () => {
     expect(onDemand(`${assets}/vosk.Ab12_-cd.js`)).toBe(true);
     expect(onDemand("/_app/immutable/chunks/CJ4Zf1aC.js")).toBe(false);
     expect(onDemand("/pyodide/f3001cff4a4e/pyodide.asm.wasm")).toBe(false);
+    expect(onDemand("/avatars/tiburon_smoking/base.webp")).toBe(true);
+    expect(onDemand("/avatars/tiburon/base.webp")).toBe(false);
   });
 });

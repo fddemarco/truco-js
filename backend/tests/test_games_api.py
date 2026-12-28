@@ -390,6 +390,13 @@ def test_nobody_gets_the_avatar_of_someone_in_other_clothes():
         assert Character.NOVATO not in assign_characters(wanted, random.Random(seed))
 
 
+def test_a_skin_of_the_shop_is_worn_at_the_table(client):
+    seats = [{**HUMAN, "character": "roca_noel"}, *[BOT] * 5]
+    characters = [s["character"] for s in view(client, create(client, seats))["seats"]]
+    assert characters[0] == "roca_noel" and "roca" not in characters
+    assert CHARACTER_NAMES[Character.ROCA_NOEL] == "Roca"
+
+
 def test_a_retired_avatar_is_read_as_the_one_in_its_place(client):
     # An old copy of the app may still send it, and a stored game may have it.
     old = {**HUMAN, "character": "novata_inicio"}

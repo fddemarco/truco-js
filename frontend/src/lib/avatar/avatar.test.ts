@@ -8,12 +8,15 @@ import {
   CHARACTERS,
   characterFor,
   clothesOf,
+  CHARACTER_NAMES,
+  skinsOf,
   countryOf,
   isCharacter,
   readCharacter,
   variantFor,
   wearerOf,
 } from "./avatar";
+import { SKIN_CHARACTERS } from "./skins";
 import { STORY_CHARACTERS } from "./storyCast";
 
 describe("avatarSrc", () => {
@@ -71,6 +74,22 @@ describe("clothes", () => {
   });
 });
 
+describe("the shop's skins", () => {
+  it("are three for each avatar everybody has, who keeps their name", () => {
+    for (const c of CHARACTERS) {
+      expect(skinsOf(c), c).toHaveLength(3);
+      for (const skin of skinsOf(c)) {
+        expect([CHARACTER_NAMES[skin], countryOf(skin)]).toEqual([
+          CHARACTER_NAMES[c],
+          countryOf(c),
+        ]);
+        expect(clothesOf(c)).not.toContain(skin);
+      }
+    }
+    expect(SKIN_CHARACTERS).toHaveLength(3 * CHARACTERS.length);
+  });
+});
+
 describe("characterFor", () => {
   it("gives each of six seats its own character and wraps around", () => {
     const six = [0, 1, 2, 3, 4, 5].map(characterFor);
@@ -83,9 +102,12 @@ describe("static art", () => {
   // Tests run from frontend/.
   const file = (url: string) => join(process.cwd(), "static", url);
 
-  it.each([...CHARACTERS, ...STORY_CHARACTERS])("has every image of %s", (c) => {
-    for (const src of [...avatarVariants(c), avatarPortrait(c)]) {
-      expect(existsSync(file(src)), src).toBe(true);
-    }
-  });
+  it.each([...CHARACTERS, ...STORY_CHARACTERS, ...SKIN_CHARACTERS])(
+    "has every image of %s",
+    (c) => {
+      for (const src of [...avatarVariants(c), avatarPortrait(c)]) {
+        expect(existsSync(file(src)), src).toBe(true);
+      }
+    },
+  );
 });
