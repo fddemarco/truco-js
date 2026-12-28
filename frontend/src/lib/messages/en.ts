@@ -903,6 +903,8 @@ export const en: Record<SharedKey, string> = {
   "setup.wholeTeamHint": "You see your partners' cards and play for them.",
   "setup.whoPlays": "Who plays",
   "home.onlineHint": "Send the link and get them here",
+  "home.goOn": "Go on with your game",
+  "home.goOnHint": "The one you left unfinished.",
   "home.localHint": "Against bots, even with no signal",
   "setup.guest": "Guest",
   "room.title": "Room",

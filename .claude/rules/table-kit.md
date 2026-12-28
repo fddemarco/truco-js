@@ -15,5 +15,5 @@ paths:
 - **`TableMenu`** is the ☰ of every table but truco's, which has its own.
 - **`createTable`** (`create.ts`) makes a game whose people are all on this device: in the browser, or on the server where that can't run.
 - **`SeatBots`** plays the browser bots of the card games (`card-game-bots.md`). Truco's go through `$lib/bots/host`.
-- **`storage.ts`** keeps this browser's games: tokens and hosted bots. They are pruned after a week.
+- **`storage.ts`** keeps this browser's games: tokens and hosted bots. They are pruned after a week. It knows which ones are being played (`TableShell` says so), and `left.ts` gives a home the way back to the last one on this device.
 - A table that sends a player away says why once, on the hub (`notice.ts`).

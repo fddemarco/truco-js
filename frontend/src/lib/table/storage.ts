@@ -16,6 +16,8 @@ interface StoredGame {
   team?: number[];
   // The partido was kept on the server as training material ($lib/training): sent once.
   kept?: boolean;
+  // Which game it is, while it is being played: the one to go back to from its home (./left.ts).
+  playing?: string;
   // This browser's person in the game's room (ADR 0011): the same token as their seat's.
   room?: string;
   at: number;
@@ -113,6 +115,28 @@ export function loadKept(gameId: string): boolean {
 
 export function saveKept(gameId: string): void {
   writeGame(gameId, (g) => (g.kept = true));
+}
+
+/** Say that a game is being played, and which one it is; null once it is over. */
+export function savePlaying(gameId: string, game: string | null): void {
+  if ((readGame(GAME_PREFIX + gameId)?.playing ?? null) === game) return;
+  writeGame(gameId, (g) => (game === null ? delete g.playing : (g.playing = game)));
+}
+
+/** The games of this kind that were left without an end, the last one first. */
+export function leftGames(game: string): string[] {
+  try {
+    return Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i))
+      .filter((key): key is string => !!key?.startsWith(GAME_PREFIX))
+      .flatMap((key) => {
+        const kept = readGame(key);
+        return kept?.playing === game ? [{ id: key.slice(GAME_PREFIX.length), at: kept.at }] : [];
+      })
+      .sort((a, b) => b.at - a.at)
+      .map(({ id }) => id);
+  } catch {
+    return [];
+  }
 }
 
 /** Mark a game as in use, so it isn't pruned. */

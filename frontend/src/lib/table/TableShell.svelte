@@ -17,7 +17,8 @@
   import ExitDialog from "./ExitDialog.svelte";
   import Lobby from "./Lobby.svelte";
   import MatchEnded from "./MatchEnded.svelte";
-  import { loadRoom } from "./storage";
+  import { isLocalGame } from "$lib/local/server";
+  import { loadRoom, savePlaying } from "./storage";
   import type { TableSession } from "./session.svelte";
   import type { TableView } from "./types";
 
@@ -55,6 +56,18 @@
   $effect(() => {
     const { view, mySeats, mates } = game;
     if (flags.achievements && view) untrack(() => void awardFor(view, mySeats, mates));
+  });
+
+  // A game on this device can be gone back to from its home, unless it is a part of something
+  // else, which has its own way back.
+  const playing = $derived(
+    game.latest && isLocalGame(game.gameId) && game.mySeats.length && !back
+      ? running(game.latest)
+      : null,
+  );
+  $effect(() => {
+    if (playing !== null)
+      savePlaying(game.gameId, playing ? untrack(() => game.latest!.game) : null);
   });
 
   // The MVP's scene comes at the end, so its drawings are fetched while the game is on, once the

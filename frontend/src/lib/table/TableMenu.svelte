@@ -1,6 +1,7 @@
 <script lang="ts">
   import Icon from "$lib/components/Icon.svelte";
   import PanelDialog from "$lib/components/PanelDialog.svelte";
+  import { DEVELOPER } from "$lib/flags";
   import type { Guide } from "$lib/guide/guide";
   import GuideView from "$lib/guide/GuideView.svelte";
   import type { IconName } from "$lib/icons";
@@ -12,7 +13,7 @@
 
   /**
    * The table's menu for any game (truco has its own, richer one): how to play (the
-   * controls, examples and the reglamento) and the settings over the table, a bug report, giving
+   * controls, examples and the reglamento) and the settings over the table, a bug report (for developers), giving
    * the game up (or ending it) and leaving. Nothing here stops the game: the panels open over
    * it, without blur (docs/table-design.md), and leaving keeps the seat's token, so the link
    * brings this device back.
@@ -40,7 +41,9 @@
     { id: "end", label: () => t("game.end"), icon: "stop" },
   ];
   const items = $derived(
-    all.filter((x) => (x.id !== "forfeit" && x.id !== "end") || exit?.can(x.id)),
+    all.filter((x) =>
+      x.id === "report" ? DEVELOPER : (x.id !== "forfeit" && x.id !== "end") || exit?.can(x.id),
+    ),
   );
 
   function choose(id: Item) {

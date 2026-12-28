@@ -904,6 +904,8 @@ export const es = {
   "setup.wholeTeamHint": "Ves las cartas de tus compañeros y jugás por ellos.",
   "setup.whoPlays": "Quién juega",
   "home.onlineHint": "Mandá el enlace y que vengan",
+  "home.goOn": "Seguir la partida",
+  "home.goOnHint": "La que dejaste sin terminar.",
   "home.localHint": "Contra bots, aunque no haya señal",
   "setup.guest": "Invitado",
   "room.title": "Sala",
