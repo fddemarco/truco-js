@@ -1,6 +1,6 @@
 # The player's fósforos and things stay on the phone
 
-- **Status:** Accepted
+- **Status:** Accepted. That the purse isn't signed is superseded by [The purse is sealed on the phone until a server keeps it](2026-12-28-the-purse-is-sealed-until-a-server-keeps-it.md)
 - **Date:** 2026-12-24
 
 ## Context

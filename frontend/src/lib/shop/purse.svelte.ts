@@ -1,7 +1,7 @@
 /**
  * The player's fósforos and what they have from the shop, on this device
- * (docs/adr/2026-12-24-the-purse-stays-on-the-phone.md). Storage can be missing or blocked: the
- * purse then lives for the session.
+ * (docs/adr/2026-12-24-the-purse-stays-on-the-phone.md), sealed against edits by hand (seal.ts).
+ * Storage can be missing or blocked: the purse then lives for the session.
  */
 import {
   itemOf,
@@ -13,8 +13,9 @@ import {
   type Item,
 } from "./items";
 import { mascotOf, type Mascot, type Pet } from "$lib/mascots/visits";
-import { flags } from "$lib/flags";
+import { DEVELOPER, flags } from "$lib/flags";
 import { profile, updateProfile } from "$lib/profile.svelte";
+import { sealed, unsealed } from "./seal";
 
 /** What a first visit finds in the purse: enough for a first card back. */
 export const WELCOME = 200;
@@ -62,7 +63,7 @@ const amount = (value: unknown): value is number =>
   Number.isSafeInteger(value) && Number(value) >= 0;
 
 /**
- * A stored purse. What can't be read is left out, and the rest is kept: an item this version
+ * A purse from its text. What can't be read is left out, and the rest is kept: an item this version
  * doesn't know may be a newer one's.
  */
 export function parsePurse(raw: string | null): Purse {
@@ -91,6 +92,14 @@ export function parsePurse(raw: string | null): Purse {
   };
 }
 
+/**
+ * The purse as it was stored. One whose seal is broken starts again. One with no seal is from
+ * before there were any: only the developer build has those, and it takes them as they are.
+ */
+export function openPurse(raw: string | null, developer = DEVELOPER): Purse {
+  return parsePurse(developer && raw?.startsWith("{") ? raw : unsealed(raw ?? ""));
+}
+
 function stored(): string | null {
   try {
     return localStorage.getItem(KEY);
@@ -99,12 +108,12 @@ function stored(): string | null {
   }
 }
 
-export const purse = $state<Purse>(parsePurse(stored()));
+export const purse = $state<Purse>(openPurse(stored()));
 
 function save(changes: Partial<Purse>): void {
   Object.assign(purse, changes);
   try {
-    localStorage.setItem(KEY, JSON.stringify(purse));
+    localStorage.setItem(KEY, sealed(JSON.stringify(purse)));
   } catch {
     // not kept; fine for this session
   }
