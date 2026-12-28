@@ -161,12 +161,23 @@ describe("playing a whole team", () => {
     expect([game.seat, game.view?.me, game.revealed]).toEqual([2, 2, true]);
   });
 
-  it("follows the turn to the mate who has it", async () => {
+  it("stays on the hand chosen, whichever mate has the move", async () => {
     const game = await team();
-    answer({ version: 2, to_act: 2 });
-    await game.refresh();
+    for (const [version, to_act] of [
+      [2, 2],
+      [3, 1],
+      [4, 2],
+    ]) {
+      answer({ version, to_act });
+      await game.refresh();
+      await game.refresh();
+      expect([game.seat, game.view?.me, game.view?.version]).toEqual([0, 0, version]);
+    }
+    game.choose(2);
     await vi.waitFor(() => expect(game.view?.me).toBe(2));
-    expect([game.seat, game.revealed]).toEqual([2, true]);
+    answer({ version: 5, to_act: 0 });
+    await game.refresh();
+    expect([game.seat, game.view?.me, game.revealed]).toEqual([2, 2, true]);
   });
 
   it("drops the table asked for before turning", async () => {

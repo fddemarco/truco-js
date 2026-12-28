@@ -247,8 +247,11 @@ export interface Prompt {
   vars?: Record<string, string | number>;
 }
 
-export function prompt(view: GameView): Prompt {
-  const name = (seat: number) => view.seats[seat].name;
+/** `name`: what to call a seat, where the players' names don't tell them apart. */
+export function prompt(
+  view: GameView,
+  name = (seat: number): string => view.seats[seat].name,
+): Prompt {
   if (view.result) {
     return view.result.winner === null
       ? { tone: "done", key: "game.noWinner" }
