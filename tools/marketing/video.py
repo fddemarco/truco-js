@@ -60,13 +60,14 @@ class Cut(NamedTuple):
         return self.hold or self.end - self.start
 
 
-def cuts(win: dict[str, float]) -> list[Cut]:
+def cuts(turns: dict[str, float], win: dict[str, float]) -> list[Cut]:
     """The film's cuts. Those of the last game follow what happened in it."""
     skipped = win["envido"] + 0.1
     return [
         Cut("senas", "senas", 0.45, 1.05),
         Cut("senas", "senas", 1.05, 1.06, hold=1.2),
         Cut("senas", "senas", 1.06, 2.2),
+        Cut("round", "round", turns["first"], turns["last"] + 0.15),
         Cut("win", "win", 0.5, skipped),
         # Without the pause after the envido.
         Cut("win", "win", skipped + 1.75, win["retruco"]),
@@ -92,16 +93,16 @@ def rounded() -> Image.Image:
 
 class Film:
     def __init__(self) -> None:
-        self.takes = {name: Take(name) for name in ("senas", "win")}
+        self.takes = {name: Take(name) for name in ("senas", "round", "win")}
         self.opening = [picture(f"opening-{k:02d}.png") for k in range(16)]
         self.closing = [picture(f"closing-{k}.png") for k in range(4)]
-        captions = ("senas", "win", "retruco")
+        captions = ("senas", "round", "win", "retruco")
         self.captions = {name: picture(f"caption-{name}.png") for name in captions}
         self.mask = rounded()
         self.frames: list[Frame] = [("opening", i) for i in range(round(OPENING * FPS))]
         self.sounds: list[tuple[float, str, float]] = []
         caption = None
-        for cut in cuts(self.takes["win"].marks):
+        for cut in cuts(self.takes["round"].marks, self.takes["win"].marks):
             began = len(self.frames) / FPS
             count = round(cut.seconds * FPS)
             for i in range(count):
