@@ -31,8 +31,7 @@ export const en: Record<SharedKey, string> = {
   "shop.noPetByDay": "Until you choose one, Nocturna is there by day too.",
   "shop.coatsOf": "{name}'s outfits",
   "shop.matches": "{n} fósforos",
-  "shop.howTo":
-    "You earn fósforos by playing: {win} for winning a game and {played} for finishing it.",
+  "shop.howTo": "You earn fósforos with truco's achievements: each level pays once.",
   "shop.needsPet": "It's for {name}, who you don't have yet.",
   "shop.seePet": "See {name}",
   "shop.buy": "Buy for {n} fósforos",
@@ -251,7 +250,7 @@ export const en: Record<SharedKey, string> = {
   "profile.rename": "Change your name",
   "profile.renameDo": "Change it",
   "profile.renameNext": "Each change costs more than the last: the next one, {n} fósforos.",
-  "profile.earn": "You earn them by playing: {win} for a win and {played} for finishing a game.",
+  "profile.earn": "You earn them with truco's achievements.",
   "profile.back": "Card back",
   "profile.pet": "Pet",
   "profile.characters": "Characters",

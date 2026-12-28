@@ -9,7 +9,6 @@
   import ItemPicture from "./ItemPicture.svelte";
   import { itemOf, nameOf, SHELVES, type Item, type Shelf } from "./items";
   import ItemSheet from "./ItemSheet.svelte";
-  import { PLAYED, WIN } from "./payout";
   import { has, isUsed, lacksPet, use, usedPet } from "./purse.svelte";
   import ShareGame from "./ShareGame.svelte";
   import ShopTile from "./ShopTile.svelte";
@@ -43,7 +42,7 @@
 
 <div class="theme-table mx-auto max-w-3xl">
   <div class="table-panel space-y-7 rounded-2xl p-4 sm:p-6">
-    <PageHeader title={t("shop.title")} intro={t("shop.howTo", { win: WIN, played: PLAYED })} />
+    <PageHeader title={t("shop.title")} intro={t("shop.howTo")} />
 
     {#if flags.sharing}<ShareGame />{/if}
     {#if flags.stickers}<StickersShelf />{/if}

@@ -29,8 +29,7 @@ export const es = {
   "shop.noPetByDay": "Hasta que elijas una, de día también está Nocturna.",
   "shop.coatsOf": "Pintas de {name}",
   "shop.matches": "{n} fósforos",
-  "shop.howTo":
-    "Los fósforos se ganan jugando: {win} por ganar una partida y {played} por terminarla.",
+  "shop.howTo": "Los fósforos se ganan con los logros del truco: cada nivel paga una vez.",
   "shop.needsPet": "Es para {name}, que todavía no tenés.",
   "shop.seePet": "Ver a {name}",
   "shop.buy": "Comprar por {n} fósforos",
@@ -252,7 +251,7 @@ export const es = {
   "profile.rename": "Cambiar tu nombre",
   "profile.renameDo": "Cambiarlo",
   "profile.renameNext": "Cada cambio cuesta más que el anterior: el próximo, {n} fósforos.",
-  "profile.earn": "Se ganan jugando: {win} por ganar y {played} por terminar una partida.",
+  "profile.earn": "Se ganan con los logros del truco.",
   "profile.back": "Dorso",
   "profile.pet": "Mascota",
   "profile.characters": "Personajes",

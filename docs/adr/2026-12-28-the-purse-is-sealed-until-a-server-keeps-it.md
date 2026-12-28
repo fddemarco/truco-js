@@ -1,6 +1,6 @@
 # The purse is sealed on the phone until a server keeps it
 
-- **Status:** Accepted
+- **Status:** Accepted. That the achievements aren't sealed is superseded by [Fósforos are sold in packs](2026-12-28-fosforos-are-sold-in-packs.md): they pay fósforos now
 - **Date:** 2026-12-28
 
 ## Context

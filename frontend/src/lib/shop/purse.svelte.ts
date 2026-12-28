@@ -19,8 +19,6 @@ import { sealed, unsealed } from "./seal";
 
 /** What a first visit finds in the purse: enough for a first card back. */
 export const WELCOME = 200;
-/** The games paid that are remembered, so that opening a finished one again pays nothing. */
-const REMEMBERED = 100;
 
 export interface Purse {
   fosforos: number;
@@ -30,10 +28,6 @@ export interface Purse {
   paid: string[];
   /** What is in use in each place (`placeOf`): items' ids. */
   using: Record<string, string>;
-  /** What each finished game paid, the newest last. */
-  games: [id: string, fosforos: number][];
-  /** The last day each game was won (`2026-12-24`). */
-  won: Record<string, string>;
   /** What is given only once in a lifetime, and was. */
   gifts: string[];
   /** What sharing the game already paid (share.ts): how many of the first times, and how many in
@@ -47,8 +41,6 @@ const fresh = (): Purse => ({
   bought: [],
   paid: [],
   using: {},
-  games: [],
-  won: {},
   gifts: [],
   shared: { first: 0, week: "", times: 0 },
 });
@@ -80,10 +72,6 @@ export function parsePurse(raw: string | null): Purse {
     bought: texts(data.bought),
     paid: texts(data.paid),
     using: textsBy(data.using),
-    games: Array.isArray(data.games)
-      ? data.games.filter((g) => Array.isArray(g) && typeof g[0] === "string" && amount(g[1]))
-      : [],
-    won: textsBy(data.won),
     gifts: texts(data.gifts),
     shared: {
       first: amount(first) ? first : 0,
@@ -166,23 +154,19 @@ export function spend(fosforos: number): boolean {
   return true;
 }
 
-/** What a finished game pays; once. */
-export function earn(game: string, id: string, fosforos: number, wonOn?: string): void {
-  if (earnedIn(id) !== null) return;
+/** Fósforos given once ever, each for what its id says. What had been given already isn't again. */
+export function giveGifts(gifts: readonly (readonly [id: string, fosforos: number])[]): void {
+  const due = gifts.filter(([id]) => !purse.gifts.includes(id));
+  if (!due.length) return;
   save({
-    fosforos: purse.fosforos + fosforos,
-    games: [...purse.games, [id, fosforos] as [string, number]].slice(-REMEMBERED),
-    won: wonOn ? { ...purse.won, [game]: wonOn } : purse.won,
+    fosforos: due.reduce((sum, [, fosforos]) => sum + fosforos, purse.fosforos),
+    gifts: [...purse.gifts, ...due.map(([id]) => id)],
   });
 }
-/** What this game paid; null if it hasn't. */
-export const earnedIn = (id: string): number | null =>
-  purse.games.find(([game]) => game === id)?.[1] ?? null;
-
-/** Fósforos given once ever, whatever they are for. False if they had been given. */
+/** The same for one. False if it had been given. */
 export function gift(id: string, fosforos: number): boolean {
   if (purse.gifts.includes(id)) return false;
-  save({ fosforos: purse.fosforos + fosforos, gifts: [...purse.gifts, id] });
+  giveGifts([[id, fosforos]]);
   return true;
 }
 

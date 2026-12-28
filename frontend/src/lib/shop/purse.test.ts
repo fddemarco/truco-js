@@ -4,9 +4,9 @@ import { DEFAULT_PROFILE, profile, updateProfile } from "$lib/profile.svelte";
 import {
   addFosforos,
   buy,
-  earn,
-  earnedIn,
   emptyPurse,
+  gift,
+  giveGifts,
   has,
   lacksPet,
   isUsed,
@@ -150,18 +150,21 @@ describe("what was paid with money", () => {
   });
 });
 
-describe("a finished game", () => {
-  it("pays once", () => {
-    earn("truco", "a", 30);
-    earn("truco", "a", 30);
-    expect([purse.fosforos, earnedIn("a"), earnedIn("b")]).toEqual([WELCOME + 30, 30, null]);
+describe("a gift", () => {
+  it("is given once ever, alone or with others", () => {
+    expect([gift("a", 30), gift("a", 30)]).toEqual([true, false]);
+    giveGifts([
+      ["a", 30],
+      ["b", 5],
+    ]);
+    expect([purse.fosforos, purse.gifts]).toEqual([WELCOME + 35, ["a", "b"]]);
   });
 });
 
 describe("the stored purse", () => {
   it("comes back as it was", () => {
     buy(back);
-    earn("truco", "a", 12, "2026-12-24");
+    gift("a", 12);
     expect(openPurse(localStorage.getItem("purse"))).toEqual({ ...purse });
   });
 
@@ -171,9 +174,9 @@ describe("the stored purse", () => {
 
   it("keeps what can be read, a newer version's things among it", () => {
     const kept = parsePurse(
-      JSON.stringify({ fosforos: 40, bought: ["back-of-tomorrow", 3], games: [["a", 1], "b"] }),
+      JSON.stringify({ fosforos: 40, bought: ["back-of-tomorrow", 3], gifts: ["a", 1] }),
     );
-    expect(kept).toMatchObject({ fosforos: 40, bought: ["back-of-tomorrow"], games: [["a", 1]] });
+    expect(kept).toMatchObject({ fosforos: 40, bought: ["back-of-tomorrow"], gifts: ["a"] });
     expect(parsePurse('{"fosforos":-5}').fosforos).toBe(WELCOME);
   });
 });

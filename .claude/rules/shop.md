@@ -5,7 +5,6 @@ paths:
   - "frontend/src/lib/publish*"
   - "frontend/src/lib/times.svelte.ts"
   - "frontend/src/lib/*/times.ts"
-  - "frontend/src/lib/*/payout.ts"
   - "frontend/src/routes/dev/**"
   - "frontend/android/**"
   - "frontend/scripts/build-app.mjs"
@@ -32,9 +31,9 @@ Why it is like this is in the four ADRs of 2026-12-24 and the two of `/dev` publ
   Each pet's coats are a shelf of their own (`SHELVES`), and only whoever has the pet has or can buy them.
 - `shop/ShopTile.svelte`: the tile of anything the player chooses to wear, here or on another page. A tap puts on what they have, and only its border and its tick say so (`docs/ui-decisions/2026-12-28-a-tap-puts-it-on.md`). Don't write another tile, nor words such as "En uso".
 - `shop/purse.svelte.ts`: the fósforos, what was bought and what is in use. `usedBack`, `usedPet` and `usedCoat` say what to draw, and are null with the shop's flag off; `usedPet` takes whether it is night. `visitorAt` says who comes to a table: by day Pochoclo only if the player has him, where there is a shop.
-  `gift(id, fosforos)` gives what is given only once ever, such as the stickers' (`stickers.md`).
+  `gift` and `giveGifts` give what is given only once ever, by its id: the stickers' (`stickers.md`), each achievement's level.
   It is stored under a seal (`shop/seal.ts`), so an edit by hand starts it again. In a test or a script, write it with `sealed()`. The seal's key never changes, and nothing sold for money can rest on it (`docs/adr/2026-12-28-the-purse-is-sealed-until-a-server-keeps-it.md`).
-- `shop/payout.ts` and each `<game>/payout.ts`: what a finished game pays. `TableShell` calls `payFor` for every game; `Earned.svelte` says it at the end.
+- Finishing or winning a game pays nothing. Truco's achievements do, each level once (`achievements.md`).
 - `shop/share.ts`: sharing the game, the other way to earn them (`docs/adr/2026-12-27-sharing-pays-not-installing.md`): what each time pays (`FIRST`, `WEEKLY`) and the link. It is behind the `sharing` flag, and shown by `ShareGame.svelte`.
 - `shop/till.svelte.ts`: buying with money, through a `Cashier`: `google.ts` in the user build of the app, `pretend.ts` everywhere else.
   A question that fails never takes anything from the player.

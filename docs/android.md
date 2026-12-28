@@ -93,8 +93,7 @@ Why they are like this: `docs/adr/2026-12-27-stickers-are-files-of-the-app.md`.
 
 ## Give the app something new
 
-- **A feature or a game it can have already:** publish it from `/dev`.
+- **A feature or a game:** publish it from `/dev`.
 - **A new feature:** its flag in `frontend/src/lib/flags.ts`, and its values in `published.json`.
-- **A game it can't have yet:** its `payout.ts` (`docs/adding-a-game.md`), then `/dev`.
 - **Another sticker:** `frontend/scripts/stickers.mjs` (`.claude/rules/stickers.md`).
 - **Something for the shop:** a file in `frontend/src/lib/shop/items/` (`.claude/rules/shop.md`), and its product in Play Console if it is sold for money.

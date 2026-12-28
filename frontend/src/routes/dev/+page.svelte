@@ -31,7 +31,6 @@
     type InApp,
     type Published,
   } from "$lib/published";
-  import { PAYOUTS } from "$lib/shop/payout";
   import {
     nextOutcome,
     OUTCOMES,
@@ -141,8 +140,7 @@
     keep();
   }
   /** Why the app can't have a game yet. */
-  const missing = (game: GameEntry) =>
-    game.soon ? "todavía se está haciendo" : PAYOUTS[game.id] ? null : "le falta su payout.ts";
+  const missing = (game: GameEntry) => (game.soon ? "todavía se está haciendo" : null);
   const nameOf = (id: string) =>
     (FLAGS as Record<string, Flag>)[id]?.what ??
     ENTRIES.find((g) => g.id === id)?.name ??

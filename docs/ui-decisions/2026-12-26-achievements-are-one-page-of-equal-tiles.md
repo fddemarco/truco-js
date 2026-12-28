@@ -8,4 +8,4 @@ A hazaña has no levels nor progress: it's done or it isn't, and its medal is re
 
 At the end of a partido, one button beside "Nueva partida" shows the medals just won and leads to the page. There is no pop-up over the table: Google Play already shows its own, and the end screen has the player's attention anyway. With two levels at once, it shows only the best.
 
-They give no fósforos: the prize is the medal.
+They give no fósforos: the prize is the medal. (Since 2026-12-28 [they do](2026-12-28-an-achievement-says-what-it-pays.md).)

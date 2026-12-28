@@ -1,6 +1,6 @@
-# Fósforos are sold in packs, and pay for waits and ranked games
+# Fósforos are sold in packs and won with achievements, and pay for waits and ranked games
 
-- **Status:** Accepted, not built yet. Until it is, nothing is sold for money
+- **Status:** Accepted. Built so far: the achievements pay, and winning doesn't. Nothing is sold for money yet
 - **Date:** 2026-12-28
 
 ## Context
@@ -12,10 +12,12 @@ The story makes players wait, and fósforos skip the wait ([the record](2026-12-
 
 ## Decision
 
-- **Fósforos are sold in packs, only through Google Play.** They are also still earned by playing.
+- **Fósforos are sold in packs, only through Google Play.**
+- **Finishing or winning a game pays none. Truco's achievements do,** each level once ever (`prizeOf`, `frontend/src/lib/achievements/levels.ts`). Sharing the app and the stickers' gift pay as before.
 - **The story's waits stay,** as in Clash of Clans, and fósforos go on skipping them, bought or earned, at the same prices.
-- **Entering a ranked online game costs fósforos.**
-- **A season pass comes in the future:** ranked games without paying to enter, the season's pet and skins, and extra fósforos.
+- **Entering a ranked online game costs fósforos. It gives Elo and titles,** as in chess, and never fósforos.
+- **Rooms with friends are free,** and stay behind the `online` flag until everything is ready.
+- **A season pass comes in the future, bought once per season,** with nothing that renews by itself: ranked games without paying to enter, the season's pet and skins, and extra fósforos.
 - **Nothing sold helps to win,** and fósforos are never cashed out or passed between players.
 - **No pack is sold before a server keeps the balance** and checks each purchase with Google, for players who sign in. How it does it gets its own record, with its code.
 
@@ -24,12 +26,16 @@ The story makes players wait, and fósforos skip the wait ([the record](2026-12-
 - **Only permanent things for money,** as until now: the least to look after, but it leaves the online games with nothing to pay for them.
 - **Selling fósforos and taking the waits out:** nobody could pay to stop waiting, which is what makes people distrust a wait. Franco chose to keep them.
 - **A subscription for online play:** it has to be renewed, cancelled and checked with Google every month, for a mode that nobody has tried yet.
+- **Paying for each win, as until now:** offline games can't be checked, so a server would need a limit per day, and what is sold would also be endless for free. A level is paid once, so all that can be won is known.
 - **Mercado Pago, or another payment besides Google Play's:** a second checkout, with its own refunds and taxes, and Google asks for its own billing for digital goods, with exceptions by country.
 
 ## Consequences
 
 - A player can now pay real money, through fósforos, to stop waiting. The longest wait costs 288. Longer waits or higher prices would be selling impatience: change them with care, since the players may be young.
 - The waits go by the phone's clock, so whoever moves it still skips them for free.
-- What fósforos cost is now also a price in money: changing what a game pays, or what a thing costs, changes what a pack is worth.
-- If the winner of a ranked game took the loser's fósforos, it would be a bet with something bought. What a ranked game gives is decided with that mode.
+- What fósforos cost is now also a price in money: changing what an achievement pays, or what a thing costs, changes what a pack is worth.
+- All the achievements together pay 23,050 fósforos, about three quarters of what everything in the shop costs today. Whoever has won them all can only share the app, or buy.
+- Only truco has achievements, so the app's other games pay nothing until they have theirs.
+- The achievements' counts are now worth something, so they are sealed on the phone [as the purse is](2026-12-28-the-purse-is-sealed-until-a-server-keeps-it.md).
+- A ranked game never gives fósforos, or it would be a bet with something bought.
 - An account, a public API and a paid hosting plan are needed before the first sale.

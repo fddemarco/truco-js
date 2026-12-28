@@ -5,7 +5,6 @@
   import Sheet from "$lib/setup/Sheet.svelte";
   import { closeSheets } from "$lib/setup/sheets";
   import Fosforos from "$lib/shop/Fosforos.svelte";
-  import { PLAYED, WIN } from "$lib/shop/payout";
   import { purse } from "$lib/shop/purse.svelte";
   import { rename, renamePrice, tidy } from "./username";
 
@@ -48,7 +47,7 @@
       {#if missing > 0}
         <p class="text-center text-sm text-amber-100">
           {t("shop.short", { n: missing })}
-          {t("profile.earn", { win: WIN, played: PLAYED })}
+          {t("profile.earn")}
         </p>
       {/if}
     </div>

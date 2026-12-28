@@ -1,8 +1,10 @@
 /**
  * What the player has done towards each achievement, on this device
  * (docs/adr/2026-12-26-achievements-are-counted-on-the-phone.md). Storage can be missing or
- * blocked: it then lives for the session.
+ * blocked: it then lives for the session. It is sealed like the purse, since its levels pay fósforos.
  */
+import { DEVELOPER } from "$lib/flags";
+import { sealed, unsealed } from "$lib/shop/seal";
 import type { Deed } from "./levels";
 
 /** The games remembered, so that opening a finished one again counts nothing. */
@@ -30,7 +32,7 @@ function only<T>(value: unknown, good: (v: unknown) => v is T): Record<string, T
   );
 }
 
-/** A stored book: what can't be read is left out, and the rest is kept. */
+/** A book from its text: what can't be read is left out, and the rest is kept. */
 export function parseBook(raw: string | null): Book {
   let data: Partial<Record<keyof Book, unknown>> | null = null;
   try {
@@ -48,6 +50,11 @@ export function parseBook(raw: string | null): Book {
   };
 }
 
+/** The book as it was stored; as with the purse, only the developer build takes one with no seal. */
+export function openBook(raw: string | null, developer = DEVELOPER): Book {
+  return parseBook(developer && raw?.startsWith("{") ? raw : unsealed(raw ?? ""));
+}
+
 function stored(): string | null {
   try {
     return localStorage.getItem(KEY);
@@ -56,12 +63,12 @@ function stored(): string | null {
   }
 }
 
-export const book = $state<Book>(parseBook(stored()));
+export const book = $state<Book>(openBook(stored()));
 
 function save(next: Book): void {
   Object.assign(book, next);
   try {
-    localStorage.setItem(KEY, JSON.stringify(book));
+    localStorage.setItem(KEY, sealed(JSON.stringify(book)));
   } catch {
     // not kept; fine for this session
   }

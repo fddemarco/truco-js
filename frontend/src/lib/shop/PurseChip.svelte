@@ -4,7 +4,7 @@
   import { purse } from "./purse.svelte";
 
   // What there is to spend, in the header of the homes and of the shop, and a second way into it.
-  // It has no "+": fósforos are earned by playing, never bought.
+  // It has no "+": fósforos are earned, and can't be bought yet.
   let {
     class: cls = "bg-slate-950/45 text-white backdrop-blur hover:bg-slate-950/65",
   }: { class?: string } = $props();

@@ -18,7 +18,6 @@
   import Fosforos from "$lib/shop/Fosforos.svelte";
   import ItemPicture from "$lib/shop/ItemPicture.svelte";
   import { itemOfPet, itemOfSkin, ITEMS, nameOf } from "$lib/shop/items";
-  import { PLAYED, WIN } from "$lib/shop/payout";
   import { buy, isUsed, purse, usedPet } from "$lib/shop/purse.svelte";
   import { clothesName } from "$lib/story/clothes";
   import { prizeOf } from "$lib/story/prizes";
@@ -140,7 +139,7 @@
           {#if missing > 0}
             <p>
               {t("shop.short", { n: missing })}
-              {t("profile.earn", { win: WIN, played: PLAYED })}
+              {t("profile.earn")}
             </p>
           {/if}
         </div>
