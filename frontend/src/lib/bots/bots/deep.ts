@@ -149,6 +149,29 @@ export function read(obs: Observation, x: Sparse, mask: Uint8Array, slots: Int8A
   }
 }
 
+/** What a weaker bot leaves out of what it reads (`beginner.ts`): how the partido stands, the
+ * cards of the rondas already closed, or what was sung and said in this mano. */
+export const FORGETS = ["score", "played", "said"] as const;
+export type Forgets = (typeof FORGETS)[number];
+
+/** Whether input `i` tells what is forgotten. The first ones are `features`' (`rl.ts`). */
+const TELLS: Record<Forgets, (i: number, d: Duel) => boolean> = {
+  score: (i) => (i >= 5 && i <= 8) || (i >= LACKS && i < TANTO) || i === MORE + 7 || i === MORE + 8,
+  played: (i, d) => i >= PLAYED && i < PLAYED + d.rondas * 2 * RANKS,
+  said: (i) => (i >= 25 && i <= 30) || (i >= RIVAL_TANTO && i < MORE),
+};
+
+/** Takes out of `x` what is forgotten. */
+export function forget(x: Sparse, d: Duel, what: readonly Forgets[]): void {
+  let n = 0;
+  for (let k = 0; k < x.n; k++) {
+    if (what.some((w) => TELLS[w](x.at[k], d))) continue;
+    x.at[n] = x.at[k];
+    x.value[n++] = x.value[k];
+  }
+  x.n = n;
+}
+
 /** Size of a mano's token. */
 export const TOKEN = 24 + SAID;
 

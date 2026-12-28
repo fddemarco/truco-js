@@ -4,6 +4,7 @@ import { api, type BotPreset, type GameOptions } from "$lib/api/client";
 import { speedOf } from "$lib/animation";
 import { dicePool } from "$lib/bots/dice";
 import { loadTeamBots } from "$lib/bots/teams";
+import { shownElo } from "$lib/elo";
 import { flags } from "$lib/flags";
 import { drawTeamNames } from "$lib/game";
 import { i18n, t } from "$lib/i18n.svelte";
@@ -52,7 +53,7 @@ function bots(options: GameOptions, local = false): BotMenu {
       const { name = "", sub, elo } = card(choice) ?? {};
       return {
         title: name,
-        sub: [sub, elo && t("play.elo", { elo })].filter(Boolean).join(" · "),
+        sub: [sub, elo && t("play.elo", { elo: shownElo(elo) })].filter(Boolean).join(" · "),
       };
     },
     // A style shows no seña layer here: only its best one is listed.

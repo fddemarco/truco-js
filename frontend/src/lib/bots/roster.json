@@ -1,6 +1,6 @@
 {
   "deep-32-long": {
-    "elo": 1777,
+    "elo": 1754,
     "tier": "high",
     "spec": {
       "family": "deep",
@@ -13,40 +13,48 @@
     }
   },
   "deep-32-long~10": {
-    "elo": 1565,
+    "elo": 1528,
     "tier": "high",
     "spec": {
-      "family": "noisy",
+      "family": "beginner",
       "params": {
         "of": "deep-32-long",
-        "epsilon": 0.1
+        "forget": "rival+score+played+said"
       }
     }
   },
   "deep-32-long~25": {
-    "elo": 1380,
+    "elo": 1375,
     "tier": "medium",
     "spec": {
-      "family": "noisy",
+      "family": "beginner",
       "params": {
         "of": "deep-32-long",
-        "epsilon": 0.25
+        "forget": "rival+score+played+said",
+        "loose": 12,
+        "floor": 0.001,
+        "misjudge": 0.5,
+        "miscount": 4
       }
     }
   },
   "deep-32-long~50": {
-    "elo": 1181,
+    "elo": 1196,
     "tier": "low",
     "spec": {
-      "family": "noisy",
+      "family": "beginner",
       "params": {
         "of": "deep-32-long",
-        "epsilon": 0.5
+        "forget": "rival+score+played+said",
+        "loose": 12,
+        "floor": 0.001,
+        "misjudge": 1,
+        "miscount": 20
       }
     }
   },
   "odds2-pool-1": {
-    "elo": 1423,
+    "elo": 1415,
     "tier": "medium",
     "spec": {
       "family": "odds",
@@ -67,14 +75,14 @@
     }
   },
   "scorekeeper": {
-    "elo": 1397,
+    "elo": 1383,
     "tier": "medium",
     "spec": {
       "family": "scorekeeper"
     }
   },
   "remador": {
-    "elo": 1387,
+    "elo": 1376,
     "tier": "medium",
     "spec": {
       "family": "caracter",
@@ -87,7 +95,7 @@
     }
   },
   "codicioso": {
-    "elo": 1377,
+    "elo": 1363,
     "tier": "medium",
     "spec": {
       "family": "caracter",
@@ -100,7 +108,7 @@
     }
   },
   "zorro": {
-    "elo": 1392,
+    "elo": 1379,
     "tier": "medium",
     "spec": {
       "family": "caracter",
@@ -113,7 +121,7 @@
     }
   },
   "veleta-2": {
-    "elo": 1437,
+    "elo": 1424,
     "tier": "medium",
     "spec": {
       "family": "bandit",
@@ -127,14 +135,14 @@
     }
   },
   "mirror": {
-    "elo": 1385,
+    "elo": 1367,
     "tier": "medium",
     "spec": {
       "family": "mirror"
     }
   },
   "sheriff": {
-    "elo": 1288,
+    "elo": 1278,
     "tier": "medium",
     "spec": {
       "family": "threshold",
@@ -148,7 +156,7 @@
     }
   },
   "mentiroso": {
-    "elo": 1264,
+    "elo": 1243,
     "tier": "medium",
     "spec": {
       "family": "threshold",
@@ -165,14 +173,14 @@
     }
   },
   "maniac": {
-    "elo": 1138,
+    "elo": 1116,
     "tier": "low",
     "spec": {
       "family": "maniac"
     }
   },
   "envidioso": {
-    "elo": 1154,
+    "elo": 1141,
     "tier": "low",
     "spec": {
       "family": "threshold",

@@ -13,7 +13,7 @@ The script of its comics, drawing by drawing: `docs/story-script.md`. How to ask
 Why the progress is on the device: `docs/adr/2026-12-27-story-progress-stays-on-the-device.md`.
 It is behind the `story` flag (on in the app, off on the site), and `/dev` starts it at any league.
 
-- `lib/story/tiers.ts`: the leagues (`TIERS`): rivals in the order the player meets them, the champion last, each with its bot (a key of `botSpec`, `lib/bots/roster.ts`: `~15` is 15% of moves at random), its version of truco and the series.
+- `lib/story/tiers.ts`: the leagues (`TIERS`): rivals in the order the player meets them, the champion last, each with its bot (a key of `botSpec`, `lib/bots/roster.ts`: `~50` is a level, `lib/bots/levels.ts`), its version of truco and the series.
   A tier's `id` is stored on players' devices: it never changes.
   A league as this player finds it is `tierOf(id)` (`story.svelte.ts`), where the first rival is the pupil they are not. What the player wears is `look()`.
 - The story's own avatars are `STORY_CAST` (`lib/avatar/storyCast.ts`), the same ids as the backend's `Character` (`app/games/characters.py`), where only the ones in `FREE` are given at random. Their art comes in with `pnpm import-art --only avatars/<id>`.

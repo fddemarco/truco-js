@@ -6,6 +6,7 @@
 import type { RoomOptions } from "$lib/api/client";
 import { speedOf } from "$lib/animation";
 import type { BotCard, BotGroup } from "$lib/components/BotGrid.svelte";
+import { shownElo } from "$lib/elo";
 import { flags } from "$lib/flags";
 import type { TableGameId } from "$lib/games";
 import { t, type MessageKey } from "$lib/i18n.svelte";
@@ -76,7 +77,7 @@ function botMenu(groups: BotChoiceGroup[]): BotMenu {
     card: (choice) => cards.get(choice) ?? null,
     describe(choice) {
       const { name, elo } = cards.get(choice) ?? { name: "", elo: undefined };
-      const rated = elo && t("play.elo", { elo });
+      const rated = elo && t("play.elo", { elo: shownElo(elo) });
       const first = choice === champion;
       return {
         title: first ? t("setup.champion") : name,

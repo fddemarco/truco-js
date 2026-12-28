@@ -8,7 +8,7 @@ import { Partido } from "../sim/partido.ts";
 import { mix, Rng } from "../sim/rng.ts";
 import { resolve } from "./catalog.ts";
 import { truco, Table } from "./play.ts";
-import { clear, diff, estimate } from "@juegos/lab/stats";
+import { diff, estimate } from "@juegos/lab/stats";
 import { creditManos, narrow, partidoChances, Trainer, widen } from "./rl.ts";
 import { situationKey, Visits } from "./situations.ts";
 import { findLeaks, formatLeaks } from "./leaks.ts";
@@ -67,9 +67,9 @@ describe("duplicate units", () => {
     expect(estimate(diff(a, b))).toEqual({ mean: 0, ci: 0, n: 200 });
   });
 
-  it("a bot against itself scores even on average (the deal's luck cancels)", () => {
-    const { values } = runTask(task({ me: PRESETS[1], opp: PRESETS[1], to: 2000 }));
-    expect(clear(estimate(values))).toBe(false);
+  it("a bot of fixed rules against itself scores even on every unit (the deal's luck cancels)", () => {
+    const { values } = runTask(task({ me: PRESETS[1], opp: PRESETS[1], to: 50 }));
+    expect([...values].filter((v) => v !== 0)).toEqual([]);
   });
 
   it("partido values are wins minus one", () => {

@@ -238,6 +238,18 @@ describe("partida local", () => {
     expect(drawn.size).toBeGreaterThan(3);
   });
 
+  it("shows every Elo to the nearest 100", async () => {
+    open();
+    await fireEvent.click(screen.getByTestId("bots"));
+    for (const bot of ROSTER.filter((b) => b.title)) {
+      const button = document.querySelector(`[data-value="rated:${bot.key}"]`)!;
+      expect(button.textContent).toContain(String(Math.round(bot.elo / 100) * 100));
+    }
+    const shown = [...menu()!.textContent!.matchAll(/\d{3,4}/g)].map(([elo]) => Number(elo));
+    expect(shown.length).toBeGreaterThan(3);
+    expect(shown.filter((elo) => elo % 100)).toEqual([]);
+  });
+
   it("changes one place: another bot, and nobody else on this device", async () => {
     open();
     await click("radio", "2 v 2");

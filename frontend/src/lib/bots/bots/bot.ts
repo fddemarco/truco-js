@@ -1,7 +1,7 @@
 /** The bot interface and the registry the lab and the app build bots from. */
 
 import type { Rng } from "../sim/rng.ts";
-import type { Observation } from "./obs.ts";
+import { offered, type Observation } from "./obs.ts";
 
 export type Params = Record<string, number | string | null>;
 
@@ -27,6 +27,9 @@ export function build(spec: BotSpec): Bot {
   const make = FAMILIES.get(spec.family);
   if (!make) throw new Error(`unknown bot family: ${spec.family}`);
   const bot = make(spec.params ?? {});
+  // Rules that always answer the same don't look at what they are offered.
+  const act = bot.act.bind(bot);
+  bot.act = (obs, rng) => offered(obs, act(obs, rng));
   if (!spec.name) return bot;
   return {
     name: spec.name,

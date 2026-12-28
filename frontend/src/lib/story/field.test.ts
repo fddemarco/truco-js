@@ -19,9 +19,16 @@ describe("the rivals", () => {
     expect(rivals.every((r) => r.character in STORY_CAST)).toBe(true);
   });
 
-  it("play at random as often as their key says", () => {
-    expect(botSpec("mentiroso~15")).toMatchObject({ family: "noisy", params: { epsilon: 0.15 } });
-    expect(botSpec("nobody~15")).toBeUndefined();
+  it("make a beginner's mistakes at their levels, and never move at random", () => {
+    expect(botSpec("mentiroso~50")).toMatchObject({
+      family: "beginner",
+      params: { misjudge: 0.5 },
+    });
+    expect(botSpec("deep-32-long~5")).toMatchObject({ params: { forget: "score" } });
+    for (const id of TIER_IDS)
+      for (const { bot } of TIERS[id].rivals)
+        expect(JSON.stringify(botSpec(bot)), bot).not.toMatch(/noisy|epsilon/);
+    expect(botSpec("nobody~50")).toBeUndefined();
     expect(botSpec("nobody")).toBeUndefined();
   });
 });

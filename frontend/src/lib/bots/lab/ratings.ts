@@ -9,21 +9,18 @@ import { fileURLToPath } from "node:url";
 import type { Pool } from "@juegos/lab/pool";
 import { misfits, roundRobin as rate, type Ratings } from "@juegos/lab/ratings";
 import type { BotSpec } from "../bots/bot.ts";
+import { LEVELS } from "../levels.ts";
 import { resolve } from "./catalog.ts";
 
 const NOTEBOOK = fileURLToPath(new URL("../notebook/", import.meta.url));
 
-/** A bot at a noise level: plays a random legal move with chance `epsilon`. */
-export function noisy(name: string, epsilon: number): BotSpec {
-  const base = resolve(name);
-  return {
-    family: "noisy",
-    name: `${name}~${Math.round(epsilon * 100)}`,
-    params: { base: JSON.stringify(base), epsilon },
-  };
+/** A bot at one of the champion's levels (`levels.ts`). */
+function atLevel(name: string, level: string): BotSpec {
+  const params = { base: JSON.stringify(resolve(name)), ...LEVELS[level] };
+  return { family: "beginner", name: `${name}~${level}`, params };
 }
 
-/** Everyone the ratings cover: baselines, the styles, the lab's milestones and noise levels. */
+/** Everyone the ratings cover: baselines, the styles, the lab's milestones and the champion's levels. */
 export function roster(): BotSpec[] {
   const named = [
     "random",
@@ -65,7 +62,7 @@ export function roster(): BotSpec[] {
     if (["maniac", "pasivo", "scorekeeper", "mirror"].includes(n)) return { family: n, name: n };
     return { ...resolve(n), name: n };
   });
-  const levels = [0.1, 0.25, 0.5].map((e) => noisy("deep-32-long", e));
+  const levels = Object.keys(LEVELS).map((level) => atLevel("deep-32-long", level));
   return [...named, ...levels];
 }
 

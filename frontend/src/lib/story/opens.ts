@@ -23,7 +23,7 @@ const EXTRA: Record<string, string> = {
   ahorrativo: "baqueano",
 };
 
-/** `mentiroso~15` plays like `mentiroso`; the champion's own levels are bots by themselves. */
+/** `mentiroso~50` plays like `mentiroso`; the champion's own levels are bots by themselves. */
 const styleOf = (bot: string): string => ratedBot(bot)?.key ?? bot.replace(/~\d+$/, "");
 
 /** Every rival who opens each style, in the order of the story. */
