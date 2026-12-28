@@ -2,13 +2,13 @@
   import { GAMES } from "$lib/games";
 
   /**
-   * Where the bar is: the homes, the shop, the stickers and the settings. Not where the player is
+   * Where the bar is: the homes, the shop, the stickers, the settings and the profile. Not where the player is
    * in the middle of something: setting up a table, a lesson, the story, a game.
    */
   export const hasTabs = (path: string): boolean =>
     path === "/" ||
     GAMES.some((g) => g.href === path) ||
-    /^\/(shop|stickers|settings)(\/|$)/.test(path);
+    /^\/(shop|stickers|settings|profile)(\/|$)/.test(path);
 </script>
 
 <script lang="ts">
@@ -27,7 +27,7 @@
   const at = $derived(
     /^\/(shop|stickers)(\/|$)/.test(path)
       ? "shop"
-      : path === "/settings/profile"
+      : path === "/profile"
         ? "you"
         : path.startsWith("/settings")
           ? null
@@ -49,7 +49,7 @@
 <nav class="tabs" aria-label={t("tabs.label")}>
   {@render tab("shop", "/shop")}
   {@render tab("games", "/")}
-  {@render tab("you", "/settings/profile")}
+  {@render tab("you", "/profile")}
 </nav>
 
 <style>

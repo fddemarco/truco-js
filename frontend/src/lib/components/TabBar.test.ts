@@ -21,7 +21,7 @@ describe("the bar at the bottom", () => {
     expect(screen.getAllByRole("link").map((tab) => tab.getAttribute("href"))).toEqual([
       "/shop",
       "/",
-      "/settings/profile",
+      "/profile",
     ]);
   });
 
@@ -30,7 +30,7 @@ describe("the bar at the bottom", () => {
     ["/truco", ["Juegos"]],
     ["/shop", ["Tienda"]],
     ["/stickers", ["Tienda"]],
-    ["/settings/profile", ["Vos"]],
+    ["/profile", ["Vos"]],
     ["/settings/sound", []],
   ])("says where the player is at %s", (path, tabs) => {
     goTo(path);
@@ -39,7 +39,16 @@ describe("the bar at the bottom", () => {
   });
 
   it("is away while the player is in the middle of something", () => {
-    for (const path of ["/", "/truco", "/escoba", "/shop", "/stickers", "/settings", "/settings/x"])
+    for (const path of [
+      "/",
+      "/truco",
+      "/escoba",
+      "/shop",
+      "/stickers",
+      "/settings",
+      "/settings/x",
+      "/profile",
+    ])
       expect(hasTabs(path), path).toBe(true);
     for (const path of ["/play/r1", "/truco/local", "/truco/learn", "/truco/story", "/dev"])
       expect(hasTabs(path), path).toBe(false);

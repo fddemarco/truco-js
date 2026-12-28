@@ -285,8 +285,6 @@ export const en: Record<SharedKey, string> = {
   "theme.auto": "Like the device",
   "theme.day": "Day",
   "theme.night": "Night",
-  "theme.toNight": "Night mode",
-  "theme.toDay": "Day mode",
   "settings.music": "Music",
   "settings.sfx": "Sound effects",
   "settings.mute": "Mute everything",

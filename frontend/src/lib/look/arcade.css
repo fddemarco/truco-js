@@ -83,11 +83,6 @@
   font-family: ui-sans-serif, system-ui, sans-serif;
 }
 
-/* The same at any hour: day and night have nothing to change here. */
-:root[data-look="arcade"] .theme-toggle {
-  display: none;
-}
-
 /* What sits on the page without a panel (headers, a lesson's list) is read on the paint. */
 :root[data-look="arcade"] .theme-table {
   --color-white: var(--slate);
