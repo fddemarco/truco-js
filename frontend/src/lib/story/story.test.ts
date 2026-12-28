@@ -315,10 +315,10 @@ describe("the trips and the rests", () => {
     vi.setSystemTime(1_000_000 + 90_000);
     expect(skipPrice("provincial", waitLeft("provincial"))).toBe(48);
     addFosforos(47 - purse.fosforos);
-    expect(skipWait("provincial")).toBe(false);
+    expect(await skipWait("provincial")).toBe(false);
     expect(waitLeft("provincial")).toBeGreaterThan(0);
     addFosforos(2);
-    expect(skipWait("provincial")).toBe(true);
+    expect(await skipWait("provincial")).toBe(true);
     expect(purse.fosforos).toBe(1);
     expect(waitLeft("provincial")).toBe(0);
   });

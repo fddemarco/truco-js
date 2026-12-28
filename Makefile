@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help install dev dev-api dev-web test test-api test-web coverage lint fmt gen-api build clean migrate migration win-rates golden party-views marketing
+.PHONY: help install dev dev-api dev-web test test-api test-web coverage lint fmt gen-api build clean migrate migration win-rates golden party-views shop-prices marketing
 
 API_PORT ?= 8000
 # 0.0.0.0 lets other machines on the network play (online multiplayer)
@@ -61,6 +61,9 @@ golden: ## Record seeded Python games for the bots' TS sim parity test (frontend
 
 party-views: ## Record Modo Fiesta table views per modifier for the frontend's tests (frontend/src/lib/components/party/views.json)
 	cd backend && uv run python ../experiments/party_views.py $(ARGS)
+
+shop-prices: ## Write what the shop's things cost and what gifts pay for the server (backend/app/accounts/prices.json)
+	cd frontend && pnpm exec vitest run src/lib/shop/prices.test.ts -u
 
 marketing: ## Make Google Play's images, the social posts and the videos into data/marketing/ (needs ffmpeg)
 	cd tools/marketing && pnpm install --frozen-lockfile && pnpm exec playwright install chromium

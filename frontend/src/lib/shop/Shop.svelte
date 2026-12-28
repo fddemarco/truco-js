@@ -9,7 +9,8 @@
   import ItemPicture from "./ItemPicture.svelte";
   import { itemOf, nameOf, SHELVES, type Item, type Shelf } from "./items";
   import ItemSheet from "./ItemSheet.svelte";
-  import { PLAYED, WIN } from "./payout";
+  import AccountTrouble from "$lib/account/AccountTrouble.svelte";
+  import { account } from "$lib/account/account.svelte";
   import { has, isUsed, lacksPet, use, usedPet } from "./purse.svelte";
   import ShareGame from "./ShareGame.svelte";
   import ShopTile from "./ShopTile.svelte";
@@ -43,9 +44,11 @@
 
 <div class="theme-table mx-auto max-w-3xl">
   <div class="table-panel space-y-7 rounded-2xl p-4 sm:p-6">
-    <PageHeader title={t("shop.title")} intro={t("shop.howTo", { win: WIN, played: PLAYED })} />
+    <PageHeader title={t("shop.title")} intro={t("shop.howTo")} />
 
-    {#if flags.sharing}<ShareGame />{/if}
+    {#if account.trouble === "over"}<AccountTrouble />{/if}
+    <!-- An account isn't paid for sharing: the server can't know that anyone did. -->
+    {#if flags.sharing && !account.token}<ShareGame />{/if}
     {#if flags.stickers}<StickersShelf />{/if}
 
     {#each SHELVES as shelf (shelf.id)}

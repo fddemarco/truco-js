@@ -9,7 +9,7 @@ import type { Pack } from "./packs";
 import { hasWhatsApp, theWhatsApp } from "./whatsapp";
 
 export const GIFT = 500;
-const GIFT_ID = "stickers";
+export const GIFT_ID = "stickers";
 
 class Album {
   /** The packs that WhatsApp has. */

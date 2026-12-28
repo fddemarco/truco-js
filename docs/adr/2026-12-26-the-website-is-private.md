@@ -1,6 +1,6 @@
 # The website is private
 
-- **Status:** Accepted
+- **Status:** Accepted. The players' accounts will have [a public server of their own](2026-12-28-the-players-server-is-the-api-alone.md)
 - **Date:** 2026-12-26
 
 ## Context

@@ -2,9 +2,11 @@
   import { onMount } from "svelte";
   import PageHeader from "$lib/components/PageHeader.svelte";
   import { GAMES } from "$lib/games";
+  import { flags } from "$lib/flags";
   import { i18n, t } from "$lib/i18n.svelte";
+  import Fosforos from "$lib/shop/Fosforos.svelte";
   import { ACHIEVEMENTS, countOf, levelsReached } from "./award";
-  import { GROUPS, MATERIALS, reached, type Achievement } from "./levels";
+  import { GROUPS, MATERIALS, prizeOf, reached, type Achievement } from "./levels";
   import { medalSrc } from "./medal";
   import { connect, inPlayGames, show, sync } from "./play";
 
@@ -42,6 +44,8 @@
               level: MATERIALS[next.material][i18n.locale],
             })
         : null,
+      // What the next level pays, where there is a shop to spend it.
+      prize: next && flags.shop ? prizeOf(next) : null,
       share: next?.material && !next.label ? count / next.goal : null,
     };
   }
@@ -87,7 +91,7 @@
         </h2>
         <p class="mb-3 text-sm text-amber-100/80">{t(`achievements.${group}Hint`)}</p>
         <ul class="grid gap-3 sm:grid-cols-2">
-          {#each tiles as { each, medal, level, next, share } (each.id)}
+          {#each tiles as { each, medal, level, next, prize, share } (each.id)}
             <li class="tile" class:won={level} data-testid="achievement-{each.id}">
               <img src={medal} alt="" class="h-16 w-16 shrink-0" />
               <div class="min-w-0 flex-1">
@@ -101,7 +105,11 @@
                     <div style:width="{share * 100}%"></div>
                   </div>
                 {/if}
-                {#if next}<p class="mt-1 text-xs text-amber-200/80">{next}</p>{/if}
+                {#if next || prize}
+                  <p class="mt-1 flex items-center justify-between text-xs text-amber-200/80">
+                    <span>{next}</span>{#if prize}<Fosforos n={prize} />{/if}
+                  </p>
+                {/if}
               </div>
             </li>
           {/each}

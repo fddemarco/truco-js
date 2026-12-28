@@ -7,7 +7,6 @@
   import { newGame, tableExit } from "$lib/table/exit";
   import { off } from "$lib/view";
   import Gained from "$lib/achievements/Gained.svelte";
-  import Earned from "$lib/shop/Earned.svelte";
   import PlayerSummary from "./PlayerSummary.svelte";
   import StatTile from "./StatTile.svelte";
 
@@ -171,7 +170,6 @@
     </div>
 
     <nav class="flex flex-wrap items-center justify-center gap-2">
-      <Earned id={view.id} />
       <Gained id={view.id} game={view.game} />
       {#if exit?.again}
         <button

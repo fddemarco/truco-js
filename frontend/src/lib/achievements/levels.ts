@@ -18,6 +18,21 @@ export const MATERIALS = {
 } as const satisfies Record<string, Text>;
 export type Material = keyof typeof MATERIALS;
 
+/** What each level pays, in fósforos, the first time it is reached
+ * (docs/adr/2026-12-28-fosforos-are-sold-in-packs.md). All of truco's are about three quarters of
+ * what everything in the shop costs. */
+const PRIZES: Record<Material, number> = {
+  madera: 20,
+  piedra: 40,
+  bronce: 80,
+  plata: 150,
+  oro: 300,
+  diamante: 600,
+};
+const HAZANA_PRIZE = 300;
+export const prizeOf = ({ material }: Pick<Level, "material">): number =>
+  material ? PRIZES[material] : HAZANA_PRIZE;
+
 /** The page's sections, in order; their names are `achievements.<group>`. */
 export const GROUPS = ["trayectoria", "rivales", "hazanas"] as const;
 export type Group = (typeof GROUPS)[number];

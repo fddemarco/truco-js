@@ -16,6 +16,7 @@
   import PurseChip from "$lib/shop/PurseChip.svelte";
   import { openTill } from "$lib/shop/till.svelte";
   import { inPlayGames, sync } from "$lib/achievements/play";
+  import { openAccounts } from "$lib/account/account.svelte";
   import { installReport } from "$lib/table/debugReport";
   import { installGlobalHandlers, log } from "$lib/log";
   import { APP_LOGO, APP_NAME } from "$lib/app";
@@ -92,6 +93,7 @@
     start();
     // What was bought with money is asked again each time the app opens.
     if (flags.shop && flags.payments) void openTill();
+    const closeAccounts = openAccounts();
     // And Google Play is told the achievements it may have missed.
     if (inPlayGames)
       void import("$lib/achievements/award").then((all) => sync(all.levelsReached()));
@@ -106,6 +108,7 @@
     }
     return () => {
       leave();
+      closeAccounts();
       stop();
       unwatchScreen();
       unwatchTheme();

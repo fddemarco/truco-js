@@ -383,7 +383,8 @@ the bottom right on a computer and along the bottom on a phone:
 - **Where there is a shop, a bar at the bottom has the app's three places** (`TabBar.svelte`): Tienda, Juegos and Vos, under the thumb and always in sight.
   It is on the homes, the shop, the stickers and the settings, and never where the player is in the middle of something (setting up, a lesson, the story, a table).
   It is solid and a row of its own, so what scrolls goes behind it.
-- **What there is to spend is in the header,** top right, and opens the shop. It has no "+": fósforos are earned, not bought.
+- **What there is to spend is in the header,** top right, and opens the shop. It has no "+": fósforos are earned, and can't be bought yet.
+- **Nothing asks to sign in.** The account is in the settings, and why it couldn't pay is said under the button that was pressed ([why](ui-decisions/2026-12-28-the-account-is-in-the-settings.md)).
 - **The settings are the last button of every header,** top right, never at the end of a page.
 - **No full screen of the app's own on a computer.** The browser's F11 is the only one. On
   a phone, the installed app opens full screen from its icon and has no button for it. In a

@@ -1,6 +1,7 @@
 from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any
+from uuid import uuid4
 
 from pydantic import ConfigDict
 from sqlalchemy import BigInteger
@@ -87,6 +88,59 @@ class RateHit(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     key: str = Field(index=True)  # bucket + keyed hash of the client's address
     at: datetime = Field(default_factory=utcnow, index=True)
+
+
+class Account(SQLModel, table=True):
+    """A player who signed in with Google (app/routers/account.py). Neither their name nor their
+    email: only Google's id for them. What they have is their `AccountMovement`s. Internal."""
+
+    id: str = Field(default_factory=lambda: uuid4().hex, primary_key=True, max_length=32)
+    google_sub: str = Field(index=True, unique=True, max_length=255)
+    created_at: datetime = Field(default_factory=utcnow)
+    # Written by every request: it is also what makes an account's requests wait for each other.
+    seen_at: datetime = Field(default_factory=utcnow)
+
+
+class AccountSession(SQLModel, table=True):
+    """A device where an account is signed in. Internal."""
+
+    __tablename__ = "account_session"  # pyright: ignore[reportAssignmentType] (SQLModel types it as declared_attr)
+
+    token_hash: str = Field(primary_key=True, max_length=64)  # the token itself is never kept
+    account_id: str = Field(foreign_key="account.id", index=True, max_length=32)
+    expires_at: datetime
+
+
+class Movement(StrEnum):
+    """What a movement is for; its `what`, in brackets."""
+
+    IMPORT = "import"  # the fósforos the phone had before the account ("phone")
+    GIFT = "gift"  # given once ever: an achievement's level, the stickers' (its id)
+    ITEM = "item"  # a thing of the shop's (its id)
+    WAIT = "wait"  # a wait of the story's, skipped (an id the app makes up)
+    RENAME = "rename"  # another username (an id the app makes up)
+
+
+class AccountMovement(SQLModel, table=True):
+    """Fósforos that came into an account or left it (app/accounts/ledger.py). Rows are added and
+    never changed, and one of the same kind for the same thing can't be twice. Internal."""
+
+    __tablename__ = "account_movement"  # pyright: ignore[reportAssignmentType] (SQLModel types it as declared_attr)
+
+    account_id: str = Field(foreign_key="account.id", primary_key=True, max_length=32)
+    # Text, not a database enum: a new kind needs no migration.
+    kind: str = Field(primary_key=True, max_length=20)
+    what: str = Field(primary_key=True, max_length=80)
+    fosforos: int  # negative when they are spent
+    at: datetime = Field(default_factory=utcnow)
+
+
+class AccountRead(SQLModel):
+    model_config = READ_CONFIG
+
+    fosforos: int
+    items: list[str]  # the shop's things it has, by id
+    gifts: list[str]  # what was given only once and was, by id
 
 
 class Canto(StrEnum):

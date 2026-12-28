@@ -38,6 +38,7 @@ Game terms stay in Spanish in the API as they do in the UI: action kinds are the
 - **Seats** are numbered from 0. Team 0 sits at the even seats and team 1 at the odd ones.
 - **Tokens** always travel in headers, never in URLs:
   - `X-Seat-Token` comes from joining a seat. It shows that seat's cards and legal moves, and every move needs it.
+  - `X-Account-Token` comes from signing in. It is the player's account, and no game needs it.
   - `X-Host-Token` comes from creating a game. It frees a seat whose player lost their token, and ends the game.
 - **The table is polled.** The API is stateless (serverless on Vercel), so nothing happens between requests and nothing is pushed. Clients read `GET /api/games/{id}` about every 2 seconds. Between manos, the view has `deal_at` (epoch ms), and the first request after that time deals. Nobody cuts: the wait is 3 s after a mano in strict mode and 6 s in interactive mode (so a reclamo still has time). A game created with `"speed": "fast"` halves it, and `"instant"` drops it in strict mode (1.5 s in interactive mode). Clients can send a request right at `deal_at` instead of waiting for their next poll.
 - **Polls are conditional.** The view comes with an `ETag`. Send it back as `If-None-Match` (with the same token, `look` and `since`) and, while nothing at the table changed and nothing is due, the answer is an empty `304 Not Modified` that doesn't load the game. A 304 doesn't mark your seat as seen, so make a plain poll every few seconds (the app does every 6 s): a seat shows as away 20 s after it was last seen.
@@ -284,6 +285,20 @@ REC=$(curl -s $API/games/$GAME/record -H "X-Seat-Token: $TOKEN")
 curl -s -X POST $API/training/wins -H 'content-type: application/json' -d "$REC"
 ```
 
+### Accounts
+
+A player who signs in with Google has their fósforos and things kept here ([why](adr/2026-12-28-players-sign-in-with-google-and-the-server-keeps-their-fosforos.md)). All of it answers 503 where `GOOGLE_CLIENT_ID` isn't set. The account is `{fosforos, items, gifts}`, the last two lists of ids.
+
+| Method and path | Headers | What it does |
+|---|---|---|
+| `POST /api/account/sign-in` | | Sign in: `{id_token, phone: {fosforos, items, gifts}}`, with Google's ID token and what the phone has. Answers `{token, account, imported}`. The first time ever for an account, it takes what the phone has (`imported`) |
+| `POST /api/account/gifts` | `X-Account-Token` | Say every gift the phone knows of: `{gifts: [ids]}`. Pays those that weren't, once each, and answers the account. With an empty list, it only reads it |
+| `POST /api/account/spend` | `X-Account-Token` | Pay: `{kind, what, fosforos}`. `kind` is `item` (`what` is its id, and `fosforos` its price), or `wait` or `rename` (`what` is an id made up for this payment). The same `kind` and `what` are paid once. Answers the account, or 409 |
+| `POST /api/account/sign-out` | `X-Account-Token` | End this device's token (204) |
+| `DELETE /api/account` | `X-Account-Token` | Delete the account and all it had, for good (204) |
+| `GET /api/account/deletion` | | The web page to delete it from, without the app |
+| `POST /api/account/deletion` | | What that page sends: `{id_token}`. 204, or 404 if that Google account has none here |
+
 ### Analytics
 
 `GET /api/analytics/win-rates` pages the hand-strength table computed offline by `make win-rates`. The filters are `format` (`pica_pica`, `redonda`), `canto` (`envido`, `truco`), `policy`, `tanto`, `hand` (repeat it three times: `hand=1-espada&hand=7-oro&hand=4-copa`), `min_strength`, `max_strength`, `descending`, `limit` (up to 500) and `offset`. Until the experiment has run against that database, the table is empty.
@@ -303,10 +318,11 @@ The body is `{"detail": "..."}`, and the UI shows `detail`.
 | Status | When |
 |---|---|
 | 400 | A move that isn't legal now (`... is not legal for seat 0 now`), or a seña the mode or format doesn't allow |
+| 401 | An unknown or expired account token, or a Google ID token that isn't good |
 | 403 | An unknown seat, host or bot token |
 | 404 | Unknown game (finished and idle games are swept) |
-| 409 | A seat that is taken or doesn't exist or a save that lost a race three times |
+| 409 | Not enough fósforos, a price that changed, a seat that is taken or doesn't exist or a save that lost a race three times |
 | 422 | A body that doesn't validate, a missing token header, or seats that don't fit the format |
-| 429 | Rate limited (creating games, training records, logs; see `Retry-After`), or this address already has 3 games open (unfinished and played in the last 10 minutes) |
-| 503 | Too many games running |
+| 429 | Rate limited (creating games, training records, signing in, logs; see `Retry-After`), or this address already has 3 games open (unfinished and played in the last 10 minutes) |
+| 503 | Too many games running, no accounts on this server, or Google can't be asked |
 

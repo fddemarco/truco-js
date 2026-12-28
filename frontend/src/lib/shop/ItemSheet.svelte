@@ -1,4 +1,5 @@
 <script lang="ts">
+  import AccountTrouble from "$lib/account/AccountTrouble.svelte";
   import { flags } from "$lib/flags";
   import { t } from "$lib/i18n.svelte";
   import Sheet from "$lib/setup/Sheet.svelte";
@@ -45,6 +46,7 @@
           disabled={missing > 0}
           onclick={() => buy(item)}>{t("shop.buy", { n: item.price })}</button
         >
+        <AccountTrouble />
         {#if missing > 0}
           <p class="text-center text-sm text-amber-100">{t("shop.short", { n: missing })}</p>
         {/if}

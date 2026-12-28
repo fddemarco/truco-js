@@ -8,7 +8,6 @@ import { IN_APP } from "$lib/flags";
 import { t } from "$lib/i18n.svelte";
 import { log } from "$lib/log";
 import { copyLink } from "$lib/table/invite";
-import { dayOf } from "./payout";
 import { earnShared, purse } from "./purse.svelte";
 
 /** What a player's first times ever pay, whenever they are. */
@@ -21,6 +20,12 @@ export const WEEKLY = [100, 50, 25] as const;
 export const LINK = `https://play.google.com/store/apps/details?id=app.ignitro&referrer=${encodeURIComponent(
   "utm_source=app&utm_medium=share",
 )}`;
+
+/** The day where the player is. */
+const dayOf = (now: Date): string =>
+  [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+    .map((n) => String(n).padStart(2, "0"))
+    .join("-");
 
 /** The Monday of a day's week, where the player is. */
 export function weekOf(now: Date): string {

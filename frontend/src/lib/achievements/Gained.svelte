@@ -1,12 +1,13 @@
 <script lang="ts">
   import { flags } from "$lib/flags";
   import { i18n, t } from "$lib/i18n.svelte";
-  import { ACHIEVEMENTS } from "./award";
+  import Fosforos from "$lib/shop/Fosforos.svelte";
+  import { ACHIEVEMENTS, prizesOf } from "./award";
   import { reachedIn } from "./book.svelte";
   import { levelKey, MATERIALS } from "./levels";
   import { medalSrc } from "./medal";
 
-  /** At a game's end, the achievements it won, and the way to all of them. Nothing for none. */
+  /** At a game's end, the achievements it won, the fósforos they paid, and the way to all of them. Nothing for none. */
   let { id, game }: { id: string; game: string } = $props();
   const won = $derived(flags.achievements ? (reachedIn(id) ?? []) : []);
   // Of two levels at once, the best.
@@ -35,5 +36,8 @@
       {/each}
     </span>
     {medals.length === 1 ? wordFor(medals[0]) : t("achievements.gained", { n: medals.length })}
+    {#if flags.shop}<span class="ml-1 flex" data-testid="earned"
+        >+<Fosforos n={prizesOf(won)} /></span
+      >{/if}
   </a>
 {/if}

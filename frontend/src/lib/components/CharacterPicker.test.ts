@@ -46,9 +46,9 @@ describe("the avatar picker", () => {
     expect(screen.getByRole("status").textContent?.trim()).toBe("Tocá uno para ver cómo se gana.");
   });
 
-  it("has the skins that were bought, and sells none", () => {
+  it("has the skins that were bought, and sells none", async () => {
     addFosforos(500);
-    buy(itemOfSkin("roca_noel"));
+    await buy(itemOfSkin("roca_noel"));
     render(CharacterPicker, { value: "roca", onChange: vi.fn() });
     const clothes = within(screen.getByRole("group", { name: "Ropa" }));
     expect(clothes.getByRole("button", { name: "Papá Noel" })).toBeTruthy();

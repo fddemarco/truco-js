@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex" />
+    <title>Ignitro: borrar la cuenta · delete the account</title>
+    <style>
+      body {
+        max-width: 34rem;
+        margin: 0 auto;
+        padding: 2rem 1.25rem;
+        background: #1a0d08;
+        color: #f8e6bd;
+        font: 1.0625rem/1.55 system-ui, sans-serif;
+      }
+      h1 {
+        color: #ffc52e;
+      }
+      button {
+        min-height: 3rem;
+        padding: 0 1.25rem;
+        border: 0;
+        border-radius: 0.75rem;
+        background: #b3261e;
+        color: #fff;
+        font: inherit;
+        font-weight: 700;
+      }
+      #said {
+        font-weight: 700;
+      }
+      :lang(en) {
+        color: #d9c49a;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Ignitro</h1>
+    <h2>Borrar la cuenta</h2>
+    <p>
+      Entrá con la cuenta de Google que usás en Ignitro y confirmá. Se borran para siempre tu cuenta,
+      sus fósforos, lo que compraste con ellos y la lista de movimientos. No guardamos nada de eso.
+    </p>
+    <div lang="en">
+      <h2>Delete the account</h2>
+      <p>
+        Sign in with the Google account you use in Ignitro, and confirm. Your account, its fósforos,
+        what you bought with them and the list of movements are deleted for good. We keep none of it.
+      </p>
+    </div>
+    <div id="google"></div>
+    <p><button id="erase" type="button" hidden>Borrar mi cuenta · Delete my account</button></p>
+    <p id="said" role="status"></p>
+    <script>
+      const erase = document.getElementById("erase");
+      const said = document.getElementById("said");
+      let idToken = "";
+      function start() {
+        google.accounts.id.initialize({
+          client_id: "GOOGLE_CLIENT_ID",
+          callback: ({ credential }) => {
+            idToken = credential;
+            document.getElementById("google").hidden = true;
+            erase.hidden = false;
+            erase.focus();
+          },
+        });
+        google.accounts.id.renderButton(document.getElementById("google"), { size: "large" });
+      }
+      const ANSWERS = {
+        204: "Listo: tu cuenta se borró. · Done: your account was deleted.",
+        404: "Esa cuenta de Google no tiene cuenta en Ignitro. · That Google account has no Ignitro account.",
+      };
+      const FAILED = "No se pudo. Probá de nuevo más tarde. · It didn't work. Try again later.";
+      erase.addEventListener("click", async () => {
+        erase.disabled = true;
+        let status = 0;
+        try {
+          const answer = await fetch("deletion", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id_token: idToken }),
+          });
+          status = answer.status;
+        } catch {
+          // no connection
+        }
+        said.textContent = ANSWERS[status] ?? FAILED;
+        erase.hidden = status in ANSWERS;
+        erase.disabled = false;
+      });
+    </script>
+    <script src="https://accounts.google.com/gsi/client" onload="start()" async></script>
+  </body>
+</html>
