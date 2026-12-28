@@ -114,7 +114,7 @@ class AccountSession(SQLModel, table=True):
 class Movement(StrEnum):
     """What a movement is for; its `what`, in brackets."""
 
-    IMPORT = "import"  # the fósforos the phone had before the account ("phone")
+    WELCOME = "welcome"  # what every account starts with ("welcome")
     GIFT = "gift"  # given once ever: an achievement's level, the stickers' (its id)
     ITEM = "item"  # a thing of the shop's (its id)
     WAIT = "wait"  # a wait of the story's, skipped (an id the app makes up)

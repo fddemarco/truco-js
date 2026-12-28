@@ -277,17 +277,15 @@ export const en: Record<SharedKey, string> = {
   "settings.sound": "Sound",
   "settings.language": "Language",
   "settings.account": "Account",
+  "account.enter": "Sign in to play",
   "account.why":
-    "You don't need one to play. With your Google account, your fósforos and what you bought with them are kept safe and follow you to another phone.",
+    "With your Google account, your fósforos and what you buy with them are kept safe and follow you to another phone. After that you can play offline.",
   "account.privacy":
     "We keep a number Google gives your account, your fósforos and your things. Not your name or your email.",
   "account.signIn": "Sign in with Google",
   "account.in":
     "You're signed in with Google: your fósforos and your things are kept in your account. Spending them needs a connection.",
-  "account.imported": "Done: what this phone had is now in your account.",
-  "account.kept":
-    "Your account already had its own fósforos and things. This phone's come back if you sign out.",
-  "account.failed": "You couldn't be signed in. Try again when you're online.",
+  "account.failed": "You couldn't be signed in. Check your connection and try again.",
   "account.signOut": "Sign out",
   "account.erase": "Delete the account",
   "account.eraseSure":
@@ -298,7 +296,7 @@ export const en: Record<SharedKey, string> = {
   "account.eraseFailed": "It couldn't be deleted. Try again when you're online.",
   "account.offline": "Your account's fósforos can't be spent without a connection. Try again.",
   "account.refused": "It wasn't bought: your fósforos or the price changed. Look again.",
-  "account.over": "You were signed out of your account. Sign in again from the settings.",
+  "account.over": "You were signed out of your account. Sign in again to go on.",
   "settings.about": "About the app",
   "about.rights": "All rights reserved.",
   "about.licenses": "Licenses",

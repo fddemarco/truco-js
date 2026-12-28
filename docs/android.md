@@ -57,11 +57,19 @@ Done once, by the owner of the account:
 
 4. **The products.** Monetize > Products > One-time products: one for each `product` in `frontend/src/lib/shop/items/`, with the same id, active. Today there is none, so there is nothing to do here and the shop shows no price in money. `pet_carpincho` was one before the app was published: don't use that id again. The price that players see is the one set there.
 5. **License testers.** Settings > License testing: the accounts listed there buy without being charged, in a version installed from Google Play's internal test.
-6. The store's page: its images (`make marketing`, then `data/marketing/google-play/`), privacy policy (at a public address: the site asks for a login), content rating, audience (13 or older keeps it out of the Families rules) and data safety (the app sends nothing to us; Google handles the purchases, and the achievements of whoever signs in to Google Play Games). Once the accounts are on, it does: a user id, and what the player has in the app. They are encrypted on the way and can be deleted, in the app and at the server's `/api/account/deletion`, which is the address the form asks for.
+6. The store's page: its images (`make marketing`, then `data/marketing/google-play/`), privacy policy (at a public address: the site asks for a login), content rating, audience (13 or older keeps it out of the Families rules) and data safety. The app sends us a user id (Google's) and what the player has and does with their fósforos. They are encrypted on the way and can be deleted, in the app and at the server's `/api/account/deletion`, which is the address the form asks for. Google handles the purchases, and the achievements of whoever signs in to Google Play Games.
 
 ### The accounts
 
-They need the players' server and Google's ids first: `docs/deployment.md`, section 8. Signing in works only in an app that Google knows by its signing key: the version from Google Play's internal test, not the APKs of the Android workflow.
+Nobody plays without one, so they come before the first release. They need the players' server and Google's ids first: `docs/deployment.md`, section 8. What Google Play asks for because of them:
+
+- **A way in for its reviewers** ([its rules](https://support.google.com/googleplay/android-developer/answer/15748846)). Make a Google account only for them, without two-step verification, and give its address, its password and how to sign in, in English, in Play Console's app access. It has to work at any time and from any country: without it the app can be rejected. The automatic tests before a release sign in to Google by themselves.
+- **Deleting the account, in the app and on the web** ([its rules](https://support.google.com/googleplay/android-developer/answer/13327111)). Both are built.
+- **A privacy policy, linked in Play Console and inside the app** ([its rules](https://support.google.com/googleplay/android-developer/answer/10144311)), at a public address that isn't a PDF. It names the app, a contact, what is kept, for how long and how it is deleted. **There is none yet.** The page that asks to sign in should link to it too.
+
+The closed test can start with the accounts off, while the server is set up. When they are turned on, everyone starts again with 200 fósforos, and the achievements that a phone had are paid after its next finished game.
+
+Signing in works only in an app that Google knows by its signing key: the version from Google Play's internal test, not the APKs of the Android workflow.
 
 ### The achievements in Google Play Games
 

@@ -7,12 +7,9 @@
   const SAID: Record<Trouble, MessageKey> = {
     offline: "account.offline",
     refused: "account.refused",
-    over: "account.over",
   };
-  // It is about one payment: elsewhere there is nothing to say. Being signed out goes on.
-  onDestroy(() => {
-    if (account.trouble !== "over") account.trouble = null;
-  });
+  // It is about one payment: elsewhere there is nothing to say.
+  onDestroy(() => void (account.trouble = null));
 </script>
 
 {#if account.trouble}

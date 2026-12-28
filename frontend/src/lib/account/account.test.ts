@@ -15,7 +15,6 @@ const back = itemOf("back-ojos")!;
 /** The server, as far as these tests need it: what the account has, and what it was asked. */
 const server = {
   has: { fosforos: 0, items: [] as string[], gifts: [] as string[] },
-  imported: true,
   up: true,
   /** What it answers instead, when it refuses. */
   status: 200,
@@ -38,11 +37,7 @@ async function answer(where: string, options?: any): Promise<never> {
   server.meanwhile();
   if (server.status !== 200) return said(server.status);
   const { has: kept } = server;
-  if (path === "/sign-in") {
-    if (server.imported)
-      Object.assign(kept, { fosforos: body.phone.fosforos, items: body.phone.items });
-    return said(200, overTheWire({ token: "key", account: kept, imported: server.imported }));
-  }
+  if (path === "/sign-in") return said(200, overTheWire({ token: "key", account: kept }));
   if (path === "/gifts") {
     const due = body.gifts.filter((g: string) => !kept.gifts.includes(g));
     kept.fosforos += due.length * PRIZE;
@@ -62,7 +57,6 @@ beforeEach(() => {
   Object.assign(switches, { shop: true, accounts: true });
   Object.assign(server, {
     has: { fosforos: 0, items: [], gifts: [] },
-    imported: true,
     up: true,
     status: 200,
     asked: [],
@@ -76,59 +70,64 @@ afterEach(async () => {
   server.up = true;
   server.status = 200;
   await signOut();
-  account.trouble = null;
+  account.trouble = account.ended = null;
   emptyPurse();
   Object.assign(switches, were);
   vi.restoreAllMocks();
 });
 
 describe("signing in", () => {
-  it("brings in what the phone had, and leaves it out of the phone's own purse", async () => {
+  it("shows what the account has, and says nothing of what the phone had", async () => {
     addFosforos(800);
-    await buy(back);
-    const had = purse.fosforos;
-    expect(await signIn("google's")).toBe("imported");
-    expect(asked("/sign-in")[0].body).toEqual({
-      id_token: "google's",
-      phone: { fosforos: had, items: [back.id], gifts: [] },
-    });
-    expect([purse.fosforos, has(back), readToken()]).toEqual([had, true, "key"]);
+    server.has = { fosforos: 5, items: [back.id], gifts: [] };
+    expect(await signIn("google's")).toBe(true);
+    expect(asked("/sign-in")[0].body).toEqual({ id_token: "google's" });
+    expect([purse.fosforos, has(back), readToken()]).toEqual([5, true, "key"]);
+  });
+
+  it("leaves nothing for whoever signs in next", async () => {
+    server.has = { fosforos: 5, items: [back.id], gifts: ["a"] };
+    await signIn("google's");
     await signOut();
-    expect([purse.fosforos, has(back), readToken()]).toEqual([0, false, null]);
     expect(asked("/sign-out")[0].token).toBe("key");
+    expect([readToken(), account.ended, has(back), purse.gifts]).toEqual([null, null, false, []]);
+    server.has = { fosforos: 200, items: [], gifts: [] };
+    await signIn("another's");
+    await sync();
+    expect([purse.fosforos, server.has.gifts]).toEqual([200, []]);
   });
 
-  it("keeps the phone's own for later when the account had its own", async () => {
-    addFosforos(800);
-    const had = purse.fosforos;
-    Object.assign(server, { imported: false, has: { fosforos: 5, items: [back.id], gifts: [] } });
-    expect(await signIn("google's")).toBe("kept");
-    expect([purse.fosforos, has(back)]).toEqual([5, true]);
-    await signOut();
-    expect([purse.fosforos, has(back)]).toEqual([had, false]);
-  });
-
-  it("tells the account what was won on this phone and it didn't know", async () => {
-    gift("a", PRIZE);
-    Object.assign(server, { imported: false, has: { fosforos: 5, items: [], gifts: ["b"] } });
+  it("tells the account later what it couldn't be told before the sign-out", async () => {
     await signIn("google's");
     await sync();
-    expect([purse.fosforos, [...purse.gifts].sort()]).toEqual([5 + PRIZE, ["a", "b"]]);
+    server.up = false;
+    gift("a", PRIZE);
+    await signOut();
+    server.up = true;
+    await signIn("google's");
+    await sync();
+    expect([purse.fosforos, server.has.gifts]).toEqual([PRIZE, ["a"]]);
   });
 
   it("changes nothing when it fails", async () => {
     const had = purse.fosforos;
     server.status = 401;
-    expect(await signIn("nobody's")).toBe("failed");
+    expect(await signIn("nobody's")).toBe(false);
     server.up = false;
-    expect(await signIn("google's")).toBe("failed");
+    expect(await signIn("google's")).toBe(false);
     expect([purse.fosforos, account.token]).toEqual([had, null]);
+  });
+
+  it("is needed to spend", async () => {
+    const had = purse.fosforos;
+    expect([await buy(back), purse.fosforos]).toEqual([false, had]);
+    expect(server.asked).toEqual([]);
   });
 });
 
 describe("with an account", () => {
   beforeEach(async () => {
-    addFosforos(800);
+    server.has.fosforos = 1000;
     await signIn("google's");
     await sync();
     server.asked = [];
@@ -192,17 +191,27 @@ describe("with an account", () => {
     expect([purse.fosforos, server.has.gifts]).toEqual([had + PRIZE, ["late"]]);
   });
 
-  it("signs out, and says so, when the account is gone", async () => {
+  it("signs out, and says so, when the server doesn't know it", async () => {
+    server.up = false;
+    gift("a", PRIZE);
+    server.up = true;
     server.status = 401;
     await sync();
-    expect([account.token, account.trouble, purse.fosforos]).toEqual([null, "over", 0]);
+    expect([account.token, account.ended]).toEqual([null, "over"]);
+    server.status = 200;
+    await signIn("google's");
+    await sync();
+    // What was won in the meantime is paid all the same.
+    expect([account.ended, server.has.gifts]).toEqual([null, ["a"]]);
   });
 
   it("deletes it, and only when the server did", async () => {
     server.up = false;
     expect([await erase(), account.token]).toEqual([false, "key"]);
     server.up = true;
-    expect([await erase(), account.token, purse.fosforos]).toEqual([true, null, 0]);
+    gift("a", PRIZE);
+    expect([await erase(), account.token, account.ended]).toEqual([true, null, "erased"]);
+    expect(purse.gifts).toEqual([]);
   });
 
   it("asks what it has each time the player comes back", async () => {
@@ -214,10 +223,11 @@ describe("with an account", () => {
   });
 });
 
-it("asks nobody anything without an account", async () => {
+it("asks nobody anything where there are no accounts", async () => {
+  switches.accounts = false;
   openAccounts()();
   gift("a", PRIZE);
-  await buy(back);
+  expect(await buy(back)).toBe(true);
   expect(server.asked).toEqual([]);
 });
 

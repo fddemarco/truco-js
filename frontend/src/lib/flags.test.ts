@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import server from "./account/server.json";
 import { FLAG_NAMES, FLAGS, resolve, type Flag } from "./flags";
 import { emptyDraft, type Audience, type Draft, type Published } from "./published";
 
@@ -67,5 +68,12 @@ describe("what is published", () => {
   it("gives the app nothing it can't have", () => {
     for (const name of FLAG_NAMES)
       if ((FLAGS[name] as Flag).notInApp) expect(released.features[name].app, name).toBe(false);
+  });
+
+  it("asks the app's players to sign in only once it can, and never half of it", () => {
+    if (!released.features.accounts.app) return;
+    expect(released.features.shop.app).toBe(true);
+    expect(server.url).toMatch(/^https:\/\/[^/]+$/);
+    expect(server.googleClientId).toMatch(/\.apps\.googleusercontent\.com$/);
   });
 });

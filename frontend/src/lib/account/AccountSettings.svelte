@@ -1,65 +1,20 @@
 <script lang="ts">
-  import { IN_APP } from "$lib/flags";
-  import { t, type MessageKey } from "$lib/i18n.svelte";
-  import { log } from "$lib/log";
-  import { account, erase, signIn, signOut, type SignedIn } from "./account.svelte";
-  import { askInApp, drawButton } from "./google";
+  import { t } from "$lib/i18n.svelte";
+  import { account, erase, signOut } from "./account.svelte";
 
-  // Signing in and out, and deleting the account, which Google Play asks to have in sight. Playing
-  // never needs one, and this says so.
-  let said = $state<MessageKey | null>(null);
+  // Signing out, and deleting the account, which Google Play asks to have in sight. After either,
+  // SignIn.svelte takes the screen.
   let erasing = $state(false);
+  let failed = $state(false);
 
-  const SAID: Record<SignedIn, MessageKey> = {
-    imported: "account.imported",
-    kept: "account.kept",
-    failed: "account.failed",
-  };
-  async function enter(idToken: string) {
-    said = SAID[await signIn(idToken)];
-  }
-  async function askAndEnter() {
-    said = null;
-    try {
-      const idToken = await askInApp();
-      if (idToken) await enter(idToken);
-    } catch (error) {
-      log.warn("account.google_failed", { error: String(error) });
-      said = "account.failed";
-    }
-  }
-  async function leave() {
-    await signOut();
-    said = null;
-  }
   async function eraseIt() {
-    said = (await erase()) ? "account.erased" : "account.eraseFailed";
+    failed = !(await erase());
     erasing = false;
-  }
-  /** The site's: Google draws it. */
-  function googles(parent: HTMLElement) {
-    drawButton(parent, enter).catch((error) => {
-      log.warn("account.google_failed", { error: String(error) });
-      said = "account.failed";
-    });
   }
 </script>
 
 <div class="space-y-3 text-sm">
-  {#if !account.token}
-    <p>{t("account.why")}</p>
-    <p class="text-slate-500">{t("account.privacy")}</p>
-    {#if IN_APP}
-      <button
-        type="button"
-        class="btn min-h-12 justify-center text-base"
-        disabled={account.busy}
-        onclick={askAndEnter}>{t("account.signIn")}</button
-      >
-    {:else}
-      <div class="min-h-11" {@attach googles}></div>
-    {/if}
-  {:else if erasing}
+  {#if erasing}
     <p class="font-semibold">{t("account.eraseSure")}</p>
     <div class="flex flex-wrap gap-2">
       <button
@@ -75,7 +30,7 @@
   {:else}
     <p>{t("account.in")}</p>
     <div class="flex flex-wrap gap-2">
-      <button type="button" class="btn min-h-11" disabled={account.busy} onclick={leave}
+      <button type="button" class="btn min-h-11" disabled={account.busy} onclick={signOut}
         >{t("account.signOut")}</button
       >
       <button type="button" class="btn min-h-11" onclick={() => (erasing = true)}
@@ -84,6 +39,6 @@
     </div>
   {/if}
   <p role="status" class="font-semibold empty:hidden">
-    {#if said}{t(said)}{:else if account.trouble === "over"}{t("account.over")}{/if}
+    {#if failed}{t("account.eraseFailed")}{/if}
   </p>
 </div>
