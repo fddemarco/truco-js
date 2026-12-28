@@ -4,7 +4,7 @@ export default {
   id: "pet-chick",
   kind: "pet",
   order: 20,
-  name: { es: "Pío, el pollito", en: "Pío the chick" },
+  name: { es: "Pío", en: "Pío" },
   price: 1000,
   pet: "chick",
   by: "day",

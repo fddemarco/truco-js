@@ -4,7 +4,7 @@ export default {
   id: "pet-owl",
   kind: "pet",
   order: 25,
-  name: { es: "Desvelo, el búho", en: "Desvelo the owl" },
+  name: { es: "Desvelo", en: "Desvelo" },
   price: 1000,
   pet: "owl",
   by: "night",

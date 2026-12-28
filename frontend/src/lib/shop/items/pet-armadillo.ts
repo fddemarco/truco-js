@@ -4,7 +4,7 @@ export default {
   id: "pet-armadillo",
   kind: "pet",
   order: 27,
-  name: { es: "Rodillo, la mulita", en: "Rodillo the armadillo" },
+  name: { es: "Rodillo", en: "Rodillo" },
   price: 1000,
   pet: "armadillo",
   by: "night",

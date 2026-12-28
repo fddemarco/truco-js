@@ -4,7 +4,7 @@ export default {
   id: "pet-shark",
   kind: "pet",
   order: 28,
-  name: { es: "Sharky, el tiburón", en: "Sharky the shark" },
+  name: { es: "Sharky", en: "Sharky" },
   price: 1000,
   pet: "shark",
   by: "night",

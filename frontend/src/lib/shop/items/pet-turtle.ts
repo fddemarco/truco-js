@@ -4,7 +4,7 @@ export default {
   id: "pet-turtle",
   kind: "pet",
   order: 21,
-  name: { es: "Siglo, la tortuga", en: "Siglo the tortoise" },
+  name: { es: "Siglo", en: "Siglo" },
   price: 1000,
   pet: "turtle",
   by: "day",

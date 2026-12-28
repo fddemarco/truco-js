@@ -4,7 +4,7 @@ export default {
   id: "pet-monkey",
   kind: "pet",
   order: 24,
-  name: { es: "Batuque, el tití", en: "Batuque the marmoset" },
+  name: { es: "Batuque", en: "Batuque" },
   price: 1000,
   pet: "monkey",
   by: "day",

@@ -4,7 +4,7 @@ export default {
   id: "pet-carpincho",
   kind: "pet",
   order: 10,
-  name: { es: "Tiburcio, el carpincho", en: "Tiburcio the capybara" },
+  name: { es: "Tiburcio", en: "Tiburcio" },
   price: 1200,
   product: "pet_carpincho",
   pet: "carpincho",
