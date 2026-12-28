@@ -117,7 +117,6 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
 
   protected lastStep = -1; // the newest step queued or shown
   private readonly stepOf = new WeakMap<object, number>(); // the step each step's view is of
-  private settledVersion = -1;
   protected readonly queue: BeatQueue<B>;
   private gone = false;
   /**
@@ -550,16 +549,11 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
       this.live = false;
       if (flags.victories && profile.victories) this.finale = finaleOf(next);
     }
-    const moved = next.version !== this.settledVersion;
-    this.settledVersion = next.version;
     // Local multiplayer: follow the turn to the next human on this device, behind a curtain.
+    // Never to a mate: whoever plays the whole team chooses the hand they have in front.
     const turn = next.to_act;
-    if (turn !== null && turn !== undefined && turn in this.tokens && turn !== this.seat) {
-      if (this.mates.includes(turn)) {
-        // One person plays both: no curtain, and once a move, so they can look at a mate's cards.
-        if (moved) this.turnTo(turn);
-        return;
-      }
+    if (turn === null || turn === undefined || this.mates.includes(turn)) return;
+    if (turn in this.tokens && turn !== this.seat) {
       this.seat = turn;
       if (this.local) this.revealed = false;
     }

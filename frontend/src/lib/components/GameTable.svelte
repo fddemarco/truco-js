@@ -188,6 +188,9 @@
   /** Whether a seat's face stands out: the acting seat's, and who they are turned to. */
   const lookOf = (seat: number): "focus" | "dim" =>
     (seat === viewer && view.me !== null) || (!fixed && seat === focus) ? "focus" : "dim";
+  /** Pica-pica: whether a seat plays the duelo on the table (15.2) or waits it out, dimmed. */
+  const duelOf = (seat: number): "in" | "out" | null =>
+    view.duel ? (view.duel.includes(seat) ? "in" : "out") : null;
   /** What a click on a face does: turns to that player, if the acting seat faces them. */
   const lookAt = (seat: number) =>
     facing.includes(seat) && !mates.includes(seat) ? () => look(seat) : undefined;
@@ -318,13 +321,17 @@
 
   // --- what is going on ----------------------------------------------------------------------
   const hint = $derived.by((): Prompt => {
-    if (!busy) return prompt(view);
+    if (!busy) return prompt(view, whoIs);
     // While moves replay, the table shows what is happening, not what to do yet.
     if (beat?.seat != null && !BANNERS.has(beat.kind)) {
-      return { tone: "wait", key: "game.prompt.watching", vars: { name: nameOf(beat.seat) } };
+      return { tone: "wait", key: "game.prompt.watching", vars: { name: whoIs(beat.seat) } };
     }
     return { tone: "wait", key: "game.prompt.idle" };
   });
+
+  /** A player in the prompt: the characters of whoever plays the whole team share their name. */
+  const whoIs = (seat: number) =>
+    fixed && mates.includes(seat) ? CHARACTER_NAMES[view.seats[seat].character] : nameOf(seat);
 
   function nameOf(seat: number | null | undefined) {
     return seat == null ? "" : view.seats[seat].name;
@@ -508,14 +515,16 @@
     ].filter((item) => (mobile || !item.phoneOnly) && !item.hidden),
   );
 
-  // Playing a whole team: the arrow beside the hand goes round its players, in the table's order.
-  const nextMate = $derived(
-    view.me != null && mates.length > 1 ? mates[(mates.indexOf(view.me) + 1) % mates.length] : null,
-  );
-  /** The move is with another of them: the arrow stands out. */
-  const mateTurn = $derived(
-    !busy && view.to_act != null && view.to_act !== view.me && mates.includes(view.to_act),
-  );
+  // Playing a whole team: the arrows beside the hand go round its players, in the table's order.
+  // The table never changes the hand by itself: a hand is dark unless it is the one due to play,
+  // and the arrow that leads to that one stands out.
+  const mateAt = (step: number): number | null =>
+    view.me != null && fixed
+      ? mates[(mates.indexOf(view.me) + step + mates.length) % mates.length]
+      : null;
+  const nextMate = $derived(mateAt(1));
+  const previousMate = $derived(mateAt(-1));
+  const handDue = $derived(fixed ? view.to_act != null && view.to_act === view.me : undefined);
 
   function playCard(card: CardModel) {
     onAct({ kind: "jugar", card, number: null, sena: null, power: null, target: null, suit: null });
@@ -652,6 +661,7 @@
     class="stack relative {from === 'far' ? 'far' : 'near'}"
     style="--n: {Math.max(0, cards.length - 1)}; --nudge: {nudge}px"
     data-testid="stack-{seat}"
+    data-duel={duelOf(seat)}
   >
     {#each cards as c, i (keys[i])}
       {@const last = i === cards.length - 1}
@@ -752,6 +762,7 @@
     label={nameOf(seat)}
     look={lookOf(seat)}
     {size}
+    duel={duelOf(seat)}
     mine={view.seats[seat].team === myTeam}
     role={roleOf(seat)}
     ownPie={view.seats[seat].team === (myTeam ?? 0)}
@@ -1155,10 +1166,12 @@
             cards={view.my_cards}
             width="var(--hand)"
             playable={(c) => !busy && canPlay(view, c.number, c.suit)}
+            due={handDue}
             onPlay={playCard}
             label={t("game.myHand")}
           />
-          {@render mateArrow()}
+          {@render mateArrow(previousMate, "previous")}
+          {@render mateArrow(nextMate, "next")}
         </div>
         <div class="pointer-events-none relative z-30 flex min-h-5 max-w-full items-center">
           {@render promptLine("py-0.5 text-[0.7rem] leading-snug font-semibold")}
@@ -1286,7 +1299,7 @@
                     {@render bubble(top, "over")}
                     {@render seatBadge(top, !fixed && top === focus ? "lg" : "md")}
                     {@render gaze(top)}
-                    <div class="flex items-start gap-1">
+                    <div class="back flex items-start gap-1" data-duel={duelOf(top)}>
                       <Hand
                         cards={ts.cards_left}
                         width="var(--back-far)"
@@ -1331,11 +1344,13 @@
                     {@render bubble(bottom, "above")}
                     <!-- (whoever plays a whole team keeps every hand here: the row never moves) -->
                     {#if fixed || bottom !== viewer}
-                      <Hand
-                        cards={bs.cards_left}
-                        width="var(--back-near)"
-                        label={t("game.handOf", { name: bs.name })}
-                      />
+                      <div class="back" data-duel={duelOf(bottom)}>
+                        <Hand
+                          cards={bs.cards_left}
+                          width="var(--back-near)"
+                          label={t("game.handOf", { name: bs.name })}
+                        />
+                      </div>
                     {/if}
                     {@render seatBadge(bottom, "md")}
                   </div>
@@ -1450,11 +1465,13 @@
             cards={view.my_cards}
             width="var(--hand)"
             playable={(c) => !busy && canPlay(view, c.number, c.suit)}
+            due={handDue}
             onPlay={playCard}
             keyLabels={cardKeyLabels}
             label={t("game.myHand")}
           />
-          {@render mateArrow()}
+          {@render mateArrow(previousMate, "previous")}
+          {@render mateArrow(nextMate, "next")}
         </div>
         <div class="hit flex min-w-0 justify-end justify-self-end">
           <ActionPanel
@@ -1481,19 +1498,21 @@
   </div>
 {/snippet}
 
-<!-- Playing a whole team: on to the next player's cards. Dim, until the move is with a mate. -->
-{#snippet mateArrow()}
-  {#if nextMate !== null}
-    {@const label = t("game.playAs", { name: CHARACTER_NAMES[view.seats[nextMate].character] })}
+<!-- Playing a whole team: to another player's cards. Dim, unless the move is with them. -->
+{#snippet mateArrow(mate: number | null, side: "previous" | "next")}
+  {#if mate !== null}
+    {@const label = t("game.playAs", { name: CHARACTER_NAMES[view.seats[mate].character] })}
     <button
       type="button"
-      class="mate-arrow {mateTurn ? 'text-amber-300' : 'text-white/40 hover:text-white/90'}"
+      class="mate-arrow {side} {view.to_act === mate
+        ? 'text-amber-300'
+        : 'text-white/40 hover:text-white/90'}"
       aria-label={label}
       title={label}
-      data-testid="next-mate"
-      onclick={() => onMate?.(nextMate)}
+      data-testid="{side}-mate"
+      onclick={() => onMate?.(mate)}
     >
-      <Icon name="chevronRight" class="size-5" />
+      <Icon name={side === "next" ? "chevronRight" : "chevronLeft"} class="size-5" />
     </button>
   {/if}
 {/snippet}
@@ -1638,8 +1657,8 @@
     --travel: 1.75rem;
   }
 
-  /* The hand's place. With a mate's arrow beside it, as wide as a full hand (--fan, in cards)
-     and the arrow at each side: the arrow stays where it is as the cards are played. */
+  /* The hand's place. With the arrows to the mates, as wide as a full hand (--fan, in cards)
+     and an arrow at each side: they stay where they are as the cards are played. */
   .hand-room {
     --arrow: 2.25rem;
     position: relative;
@@ -1652,7 +1671,6 @@
   }
   .mate-arrow {
     position: absolute;
-    right: 0;
     top: 50%;
     translate: 0 -50%;
     display: grid;
@@ -1660,6 +1678,12 @@
     width: var(--arrow);
     height: 2.75rem;
     transition: color 0.2s ease-out;
+  }
+  .mate-arrow.previous {
+    left: 0;
+  }
+  .mate-arrow.next {
+    right: 0;
   }
 
   /* Words over a seat (envido numbers, thinking dots, what is said): they float and take no
@@ -1800,6 +1824,19 @@
   }
   .stack:hover {
     z-index: 30;
+  }
+  /* Pica-pica: the cards of whoever isn't in the duelo fade with their face (SeatBadge). A
+     stack pointed at, to be read, comes back. */
+  .stack,
+  .back {
+    transition:
+      opacity 0.3s,
+      filter 0.3s;
+  }
+  .stack[data-duel="out"]:not(:hover),
+  .back[data-duel="out"] {
+    opacity: 0.4;
+    filter: grayscale(1);
   }
   .played {
     width: var(--card);

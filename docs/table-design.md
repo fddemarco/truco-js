@@ -311,14 +311,18 @@ the bottom right on a computer and along the bottom on a phone:
 
 - **One hand component** (`MyHand`) on both layouts. A click or a tap plays a card, and so
   does dragging it up onto the felt.
-- **Playing the whole team, one arrow.** Whoever plays for their partners too
+- **Playing the whole team, the hand is yours to choose.** Whoever plays for their partners too
   (Personalizar > Jugar por todo el equipo) goes round their hands with a small, dim arrow at
-  the right of the cards. It keeps its place as the cards are played, and turns amber while
-  the move is with another of their players. There is no curtain between them, and no señas
+  each side of the cards. The table never changes the hand by itself. A hand is bright only
+  while it is the one due to play and dark (`brightness-50`) otherwise, and an arrow turns amber
+  while it leads to the one due. The arrows keep their place as the cards are played. There is no curtain between them, and no señas
   bar: they already see every hand. The table itself stays still for the whole game: the same
   places, no camera pan, no face growing across. Only the hand and the face that stands out change.
 - **Everyone goes by their name,** the viewer too, never "Vos". Whoever plays the whole team
   gives all of it their name; where only names tell players apart, the face goes beside them.
+- **In a pica-pica mano only the duelo is lit.** Whoever isn't in it is grey at 40%, as after going
+  to the mazo: face, name, card backs and played cards (`data-duel`). The duelo's two are at full
+  strength wherever the camera is, and nothing moves or changes size.
 - **Cards carry no coloured outline.** Your hand is bright when you can play and dimmed when you
   can't, so "your turn" needs no words and the prompt hides on your move. The gold outline while
   dragging only says that letting go plays the card.
