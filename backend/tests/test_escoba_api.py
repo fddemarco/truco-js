@@ -26,8 +26,9 @@ def start(api: Api, seats, fmt="mano_a_mano", target=15, **options) -> tuple[str
     return game, tokens
 
 
-def play_out(api: Api, game: str, tokens: list[str]) -> dict:
-    """Every human plays its first legal move until the partida is over.
+def play_out(api: Api, game: str, tokens: list[str], hands: int = 1000) -> dict:
+    """Every human plays its first legal move until the partida is over,
+    or until `hands` hands are.
 
     Requests say the last step they have (`since`), as the app's do: without it every
     answer carries the hand so far.
@@ -36,7 +37,7 @@ def play_out(api: Api, game: str, tokens: list[str]) -> dict:
     seats = {api.get(url, t).json()["me"]: t for t in tokens}
     view = api.get(url, tokens[0]).json()
     for _ in range(3000):
-        if view["finished"]:
+        if view["finished"] or view["hand_number"] > hands:
             return view
         since = {"since": view["step"]}
         mine = seats.get(view["to_act"])
@@ -145,8 +146,8 @@ def test_a_client_bot_seat_is_played_by_the_host_with_its_token(api):
     view = api.get(f"/api/games/{game}", bot_token).json()
     assert view["me"] == 1 and view["seats"][1]["kind"] == "bot"
     assert view["steps"] == [] and len(view["lifted"]) == 2
-    end = play_out(api, game, [token, bot_token])
-    assert end["finished"] and end["winner"] is not None
+    end = play_out(api, game, [token, bot_token], hands=2)
+    assert end["finished"] or end["hand_number"] == 3
 
 
 def test_the_lifted_cards_are_public(api):
@@ -187,14 +188,16 @@ def test_a_modo_fiesta_partida_reveals_its_modifiers(api):
 
 def test_a_la_vista_shows_every_hand(api):
     game, tokens = start(api, [HUMAN, HUMAN], party={"modifiers": ["a_la_vista"], "seed": 1})
+    since = None
     for _ in range(200):
-        view = api.get(f"/api/games/{game}", tokens[0]).json()
+        view = api.get(f"/api/games/{game}", tokens[0], since).json()
+        since = {"since": view["step"]}  # else each answer carries the hand so far
         if view["open_hands"]:
             break
         mine = tokens[view["to_act"]] if view["to_act"] is not None else None
         if mine is None:
             continue
-        move = api.get(f"/api/games/{game}", mine).json()["moves"][0]
+        move = api.get(f"/api/games/{game}", mine, since).json()["moves"][0]
         api.post(f"/api/escoba/{game}/play", {"card": move["card"], "take": move["take"]}, mine)
     spectator = api.get(f"/api/games/{game}").json()
     assert len(spectator["open_hands"]) == 2

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { isEdge, type Edge, type HomeStep, type Manner, type Room } from "./acts";
 import {

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import type { GameAction, GameView } from "$lib/api/client";
 import { actionForHeard, cameraWanted, senaMove, voiceLegal } from "./inputs";

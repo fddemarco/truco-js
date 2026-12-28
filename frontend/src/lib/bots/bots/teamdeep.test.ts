@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import * as A from "../sim/actions.ts";
 import { cardId as c, DECK_SIZE, RANK } from "../sim/cards.ts";

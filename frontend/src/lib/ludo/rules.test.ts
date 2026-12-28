@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { offerAt, placed, spotOf, turned, wayOf, type Offer } from "./board";
 import cases from "./cases.json";

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { describeChanges, EDIT_URL, publishedInMain, PUBLISHED_PATH } from "./publish";
 import { changesOf, withDraft, writePublished, type Published } from "./published";

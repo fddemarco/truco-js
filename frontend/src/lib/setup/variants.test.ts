@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SCORING, parseScoring, scoringSetup, setChain } from "$lib/scoring";
 import {

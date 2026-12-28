@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * three.js reaches only the pages with a 3D table (docs/adr/0016): the modules that import it
  * are the stage's and each game's `scene.ts` (and its `models.ts`), and nothing else imports those but with

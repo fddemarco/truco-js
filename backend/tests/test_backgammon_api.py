@@ -26,7 +26,8 @@ def play(api: Api, game: str, token: str, **body):
     return api.post(f"/api/backgammon/{game}/play", body, token)
 
 
-def test_a_partida_with_hints_plays_to_the_end(api):
+def test_a_partida_with_hints_plays_to_the_end(api, monkeypatch):
+    monkeypatch.setattr("app.backgammon.bots.CANDIDATES", 1)  # a hint found sooner, good or not
     game, (token,) = start(api, [HUMAN, BOT], assisted=True, target=1)
     view = api.get(f"/api/games/{game}", token).json()
     assert view["game"] == "backgammon" and view["partida"] == 1

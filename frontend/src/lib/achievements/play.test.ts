@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { beforeEach, expect, it, vi } from "vitest";
 
 const games = { connected: vi.fn(), connect: vi.fn(), unlock: vi.fn(), show: vi.fn() };

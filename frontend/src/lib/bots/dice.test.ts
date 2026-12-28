@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { ROSTER } from "./roster";
 import { championSpec } from "./teamChampions";

@@ -8,6 +8,9 @@ import random
 import secrets
 import sys
 import time
+from collections.abc import Iterable
+from importlib import import_module
+from importlib.util import find_spec
 from itertools import count
 from pathlib import Path
 from typing import Any
@@ -16,11 +19,23 @@ BACKEND = Path(__file__).parents[1]
 MOVES = 25  # per table
 ALTERED = 400  # requests per kind of body
 PLAIN = random.Random
+# How far the bots think, by the names their modules (`app/<game>/bots.py`) give it: enough to
+# choose, as what they choose isn't what is tested here and thinking took most of the time.
+THINKING = {"WORLDS": 2, "NODES": 300, "DEALS": 5, "CANDIDATES": 1}
 JUNK = [
     *(None, True, False, 0, 1, -1, 3, 39, 1000, 2.0, 2.5, 1e400, "", "1", "1.0", " 7 ", "abc"),
     *("ñ", "á" * 50, "normal", "human", "bot", "oro", "true", "x ", [], {}, [1], [None]),
     *([[1, 2]], {"a": 1}, {"number": 1, "suit": "oro"}, [1] * 60),
 ]
+
+
+def think_less(games: Iterable[str]) -> None:
+    for game in games:
+        if find_spec(f"app.{game}.bots"):
+            bots = import_module(f"app.{game}.bots")
+            for name, much in THINKING.items():
+                if hasattr(bots, name):
+                    setattr(bots, name, much)
 
 
 def fix_luck() -> None:
@@ -85,6 +100,7 @@ def main(which: str, out: str) -> None:
     from tests.samples import SAMPLES
 
     list(GAMES.values())
+    think_less(GAMES)
     fix_luck()
     tables, answers, saves = LocalTables(), [], []
     asked: dict[tuple[str, str], list[Any]] = {}

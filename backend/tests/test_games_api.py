@@ -55,6 +55,20 @@ def deal(client, game, token=None) -> dict:
     return next_mano(client, game, token)
 
 
+def near_the_end(game, *score: int) -> None:
+    """Puts a game nobody has started at this score, past its first redonda (15.1). A mano gives
+    a point or two: a whole partido over HTTP takes seconds, and `test_client_bots.py` plays
+    them in every format and mode without it."""
+
+    def ahead(session) -> None:
+        session.match.score = list(score)
+        session.match.pica_pica_started = True
+        session.match.history.append(HandRecord(HandKind.REDONDA, 0, (0, 0)))
+        session.version += 1
+
+    registry.run(game, ahead)
+
+
 def post(client, game, path, token, body=None):
     return client.post(f"/api/games/{game}/{path}", headers=h(token), json=body or {})
 
@@ -694,6 +708,7 @@ def test_pica_pica_partido_one_against_one_in_both_modes(client):
         res = create_format(client, "pica_pica", [HUMAN, BOT], mode)
         assert res.status_code == 201, res.text
         game = res.json()["id"]
+        near_the_end(game, 24, 24)
         token = join(client, game, 0)
         v = my_turn(client, game, token)
         assert v["format"] == "pica_pica" and len(v["seats"]) == 2
@@ -726,6 +741,7 @@ def test_redonda_partido_never_deals_pica_pica(client):
     for mode in ("strict", "interactive"):
         res = create_format(client, "redonda", [HUMAN] + [BOT] * 5, mode)
         game = res.json()["id"]
+        near_the_end(game, 21, 21)  # where a reglamento table still plays pica-pica (15.1)
         token = join(client, game, 0)
         end = play_until_the_end(client, game, token)
         assert end["format"] == "redonda" and max(end["score"]) == 30
@@ -738,6 +754,7 @@ def test_parejas_partido_two_against_two_in_both_modes(client):
         res = create_format(client, "parejas", [HUMAN] + [BOT] * 3, mode)
         assert res.status_code == 201, res.text
         game = res.json()["id"]
+        near_the_end(game, 21, 21)
         token = join(client, game, 0)
         v = my_turn(client, game, token)
         assert v["format"] == "parejas" and len(v["seats"]) == 4
@@ -757,14 +774,7 @@ def test_two_against_two_plays_pica_pica_in_both_modes(client):
         res = create_format(client, "parejas_pica_pica", [HUMAN] + [BOT] * 3, mode)
         assert res.status_code == 201, res.text
         game = res.json()["id"]
-
-        def past_the_first_redonda(session):
-            session.match.score = [9, 7]  # within pica-pica's points (15.1)
-            session.match.pica_pica_started = True
-            session.match.history.append(HandRecord(HandKind.REDONDA, 0, (0, 0)))
-            session.version += 1
-
-        registry.run(game, past_the_first_redonda)
+        near_the_end(game, 19, 17)  # within pica-pica's points (15.1)
         token = join(client, game, 0)
         v = my_turn(client, game, token)
         assert v["format"] == "parejas_pica_pica" and v["hand_kind"] == "pica_pica"

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { build, Observation, observe } from "./bots/index.ts";
 import { cardsOf, isMatchPoint, LESSON_BOT, LESSON_TARGET, LESSONS, MANOS } from "./rocaLesson.ts";

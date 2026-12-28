@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import shared from "./made.json";
 import { BOXES, GAMES, NUMBERS, numberOf, points, SERVED } from "./rules";

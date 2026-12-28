@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { CHAMPION } from "$lib/bots/roster";
 import { DeepBot, DeepNet, MAZO, shapeOf, SLOTS } from "$lib/bots/bots/deep";

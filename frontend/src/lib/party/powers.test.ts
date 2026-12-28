@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import type { GameAction } from "$lib/api/client";
 import { nextStep, powersOf } from "./powers";

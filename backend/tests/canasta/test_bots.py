@@ -101,6 +101,7 @@ def test_asks_a_partner_who_holds_many_cards():
     assert said(hand, NORMAL).kind == "preguntar"
     hand.play(0, Move("preguntar"))
     assert said(hand, NORMAL) == Move("responder", yes=True)  # 60 points: a yes
+    assert said(hand, DIFICIL).kind == "responder"  # which weighs the no too
     hand.hands[2] = cs("Ap Ac Ad * 7t 8p Jc Qd")
     assert said(hand, NORMAL) == Move("responder", yes=False)
     hand = turn("9t 5p", down=down)

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { DEFAULT_SCORING } from "./scoring";
 import { describe, expect, it } from "vitest";
 import type { ScoringInfo } from "$lib/api/client";

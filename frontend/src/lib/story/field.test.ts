@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { STORY_CAST } from "$lib/avatar/storyCast";
 import { build } from "$lib/bots/bots/index";

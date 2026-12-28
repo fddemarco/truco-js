@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { courseProblems } from "$lib/learn/check";
 import { MAHJONG_COURSE, opens, smallBoard } from "./course";

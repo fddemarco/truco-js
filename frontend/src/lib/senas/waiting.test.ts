@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import type { GameView, SenaSeenView } from "$lib/api/client";
 import { SENAS } from "$lib/avatar/avatar";

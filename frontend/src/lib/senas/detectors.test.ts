@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { activations, baselineOf, Pipeline, strongest } from "./detectors";
 import { features } from "./features";

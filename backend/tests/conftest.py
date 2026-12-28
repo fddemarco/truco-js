@@ -1,13 +1,15 @@
 import os
+import shutil
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
-from sqlmodel import SQLModel
+from sqlmodel import SQLModel, create_engine
 
 from app import db
 from app.config import get_settings
 from app.games import local, registry
+from app.observability import configure_logging
 from tests.table_api import Api, Browser
 
 # Run the suite against Postgres too: TEST_DATABASE_URL=postgresql://... uv run pytest
@@ -20,8 +22,18 @@ def pytest_xdist_auto_num_workers() -> int | None:
     return 1 if TEST_DATABASE_URL else None
 
 
+@pytest.fixture(scope="session")
+def migrated(tmp_path_factory):
+    """An empty SQLite database at the last migration: each test starts from a copy."""
+    path = tmp_path_factory.mktemp("migrated") / "app.sqlite"
+    engine = create_engine(f"sqlite:///{path}")
+    db.migrate(engine)
+    engine.dispose()
+    return path
+
+
 @pytest.fixture
-def data_dir(tmp_path, monkeypatch):
+def data_dir(tmp_path, monkeypatch, migrated):
     """A temporary DATA_DIR (SQLite and logs), or a clean TEST_DATABASE_URL."""
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
     if TEST_DATABASE_URL:
@@ -30,6 +42,7 @@ def data_dir(tmp_path, monkeypatch):
     else:
         monkeypatch.setenv("DATABASE_URL", "")  # also hides one in ../.env
         monkeypatch.setenv("STATE_KEY", "")  # a key file in the tmp DATA_DIR
+        shutil.copy(migrated, tmp_path)
     monkeypatch.setenv("TRUST_PROXY", "false")
     # Every test client is one address: the open-games limit is off unless a test turns it on.
     monkeypatch.setattr(registry, "MAX_GAMES_PER_CREATOR", 10**6)
@@ -51,9 +64,10 @@ def data_dir(tmp_path, monkeypatch):
 
 @pytest.fixture
 def client(data_dir):
-    from app.main import create_app
+    from app.main import app  # one for every test: it keeps nothing between requests
 
-    with TestClient(create_app()) as c:
+    configure_logging(get_settings())  # to this test's DATA_DIR
+    with TestClient(app) as c:
         yield c
 
 

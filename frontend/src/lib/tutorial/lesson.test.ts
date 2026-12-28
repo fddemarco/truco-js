@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { expected, isRight, optionsFor } from "./lesson";
 import { LEVELS, TIERS, type Step } from "./levels";

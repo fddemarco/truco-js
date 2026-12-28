@@ -1,8 +1,13 @@
 import { vi } from "vitest";
-// jsdom has no matchMedia; svelte/motion reads prefers-reduced-motion through it.
-// Node-environment tests (`// @vitest-environment node`, the bots' lab) have no window.
+
+// A test with `// @vitest-environment node` on top has no window, and none of what follows: it
+// starts in a third of the time. It is for every test that renders nothing and reads no storage.
 const browser = typeof window !== "undefined";
 
+// Takes down what each test rendered (`svelteTesting` would load it in the node tests too).
+if (browser) await import("@testing-library/svelte/vitest");
+
+// jsdom has no matchMedia; svelte/motion reads prefers-reduced-motion through it.
 if (browser && !window.matchMedia) {
   window.matchMedia = (query: string) =>
     ({

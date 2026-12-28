@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { gzipSync } from "node:zlib";
 import { afterEach, expect, it, vi } from "vitest";
 import { gunzip, load } from "./engine";

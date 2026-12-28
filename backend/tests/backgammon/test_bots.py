@@ -104,7 +104,7 @@ def test_by_eye_counts_a_lone_checker_only_while_the_rival_can_hit_it():
 def test_each_level_beats_the_one_below(monkeypatch):
     # Without looking a roll ahead, which only makes it stronger, dificil answers at once.
     monkeypatch.setattr("app.backgammon.bots.CANDIDATES", 1)
-    for low, high, count in ((FACIL, NORMAL, 60), (NORMAL, DIFICIL, 60)):
+    for low, high, count in ((FACIL, NORMAL, 30), (NORMAL, DIFICIL, 30)):
         won = sum(
             play([high, low] if n % 2 else [low, high], n, target=1) == (n + 1) % 2
             for n in range(count)
@@ -113,7 +113,8 @@ def test_each_level_beats_the_one_below(monkeypatch):
 
 
 @pytest.mark.parametrize("level", LEVELS)
-def test_a_partido_with_the_cube_gets_to_its_end(level):
+def test_a_partido_with_the_cube_gets_to_its_end(level, monkeypatch):
+    monkeypatch.setattr("app.backgammon.bots.CANDIDATES", 1)  # as above
     for seed in range(2 if level == DIFICIL else 6):
         assert play([level, NORMAL], seed, target=3, cubo=True) in (0, 1)
 

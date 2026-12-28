@@ -100,8 +100,12 @@ def test_a_record_that_doesnt_replay_is_refused(client):
 
 def test_a_partido_the_bot_wins_replays_too(client):
     game, token, bot = start(client)
-    # The bot plays its first legal move: cards and cantos, so the replay covers them.
-    end = play_out(client, game, token, bot, lambda legal: legal[0])
+
+    def sings(legal: list[int]) -> int:
+        """Envido and truco when it can, else its first card: the replay covers them all."""
+        return next((c for c in (40, 43) if c in legal), legal[0])
+
+    end = play_out(client, game, token, bot, sings)
     rec = record(client, game, token)
     assert rec["winner"] == end["result"]["winner"]
     if rec["winner"] == 1:
