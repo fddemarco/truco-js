@@ -1,20 +1,27 @@
 /**
- * The avatars a player can choose from, and the ones still to win in the story, for whatever shows
- * them: the profile and the picker of a table's seats.
+ * The avatars a player can choose from, the ones still to win in the story and the skins there are
+ * to buy, for whatever shows them: the profile and the picker of a table's seats.
  */
 import {
   CHARACTERS,
   clothesOf,
+  isSkin,
+  skinsOf,
   wearerOf,
   type Character,
   type FreeCharacter,
 } from "$lib/avatar/avatar";
 import { STORY_CHARACTERS, type StoryCharacter } from "$lib/avatar/storyCast";
 import { flags } from "$lib/flags";
+import { itemOfSkin } from "$lib/shop/items";
+import { has } from "$lib/shop/purse.svelte";
 import { SECRET } from "./prizes";
 import { isWon } from "./story.svelte";
 
 const RIVALS = STORY_CHARACTERS.filter((c) => c === wearerOf(c));
+
+/** Whether this player can wear it: it is everybody's, or they won it, or they bought it. */
+export const isMine = (c: Character): boolean => (isSkin(c) ? has(itemOfSkin(c)) : isWon(c));
 
 /** The end of the story isn't told: its avatar is a question mark until it is won, or in use. */
 export const isHidden = (c: Character, inUse: Character | null): boolean =>
@@ -36,10 +43,13 @@ export const toWinWith = (inUse: Character | null): Character[] => {
   ];
 };
 
-/** An avatar's own look and the clothes there are for it, won or not; none if there is only one. */
+/** An avatar's own look, the clothes the story gives it and the shop's, theirs or not; none if
+ * there is only one. */
 export const looksWith = (who: Character, inUse: Character | null): Character[] => {
-  if (!flags.story) return [];
   const wearer = wearerOf(who);
-  const clothes = clothesOf(wearer).filter((c) => !isHidden(c, inUse));
+  const clothes = [
+    ...(flags.shop ? skinsOf(wearer) : []),
+    ...(flags.story ? clothesOf(wearer).filter((c) => !isHidden(c, inUse)) : []),
+  ];
   return clothes.length ? [wearer, ...clothes] : [];
 };

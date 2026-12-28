@@ -258,6 +258,7 @@ export const en: Record<SharedKey, string> = {
   "profile.character": "Character",
   "profile.clothes": "Clothes",
   "profile.ownClothes": "Their own",
+  "profile.buy": "Buy",
   "profile.locked": "to be won",
   "profile.winLeague": "{league}: finish first to win {name}.",
   "profile.winSeries": "{league}: beat {name} in the series to win them.",

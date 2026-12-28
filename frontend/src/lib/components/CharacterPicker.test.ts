@@ -2,17 +2,20 @@ import { fireEvent, render, screen, within } from "@testing-library/svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CHARACTERS } from "$lib/avatar/avatar";
 import { flags, type Flags } from "$lib/flags";
+import { itemOfSkin } from "$lib/shop/items";
+import { addFosforos, buy, emptyPurse } from "$lib/shop/purse.svelte";
 import { setStory } from "$lib/story/story.svelte";
 import CharacterPicker from "./CharacterPicker.svelte";
 
 const switches = flags as Flags;
-const story = switches.story;
+const was = { ...switches };
 beforeEach(() => {
-  switches.story = true;
+  switches.story = switches.shop = true;
   setStory({ hero: "novata", won: ["barrial"] });
 });
 afterEach(() => {
-  switches.story = story;
+  Object.assign(switches, was);
+  emptyPurse();
   setStory({});
 });
 const toWin = () => within(screen.getByRole("group", { name: "Por ganar en la Historia" }));
@@ -41,6 +44,15 @@ describe("the avatar picker", () => {
     await fireEvent.click(avatars().getByRole("button", { name: /Chispita/ }));
     expect(onChange).toHaveBeenCalledWith("chispita");
     expect(screen.getByRole("status").textContent?.trim()).toBe("Tocá uno para ver cómo se gana.");
+  });
+
+  it("has the skins that were bought, and sells none", () => {
+    addFosforos(500);
+    buy(itemOfSkin("roca_noel"));
+    render(CharacterPicker, { value: "roca", onChange: vi.fn() });
+    const clothes = within(screen.getByRole("group", { name: "Ropa" }));
+    expect(clothes.getByRole("button", { name: "Papá Noel" })).toBeTruthy();
+    expect(clothes.queryByRole("button", { name: /Tanguero/ })).toBeNull();
   });
 
   it("keeps the end of the story to itself", async () => {

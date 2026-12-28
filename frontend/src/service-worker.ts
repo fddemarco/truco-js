@@ -9,7 +9,8 @@
  * - Installing caches the build, the cards, avatars, UI art and Pyodide (one cache per
  *   deploy; older ones are dropped when the new worker takes over), a few files at a time and
  *   copying what hasn't changed from the last deploy's: someone may be playing meanwhile
- *   (src/lib/precache.ts). What only the opt-in camera and voice need is cached once used.
+ *   (src/lib/precache.ts). What only the opt-in camera and voice need, and the avatars' skins, is
+ *   cached once used.
  * - Pages: the network first (a new deploy shows at once), the cached app shell when there
  *   is none or it hangs.
  * - Our own files: the cache first; sound and anything else is cached the first time it is
@@ -40,6 +41,7 @@ const PRECACHE = [
   ...build.filter((f) => !onDemand(f)),
   ...files.filter(
     (f) =>
+      !onDemand(f) &&
       !["/models/", "/audio/", "/comics/", "/pyodide/", "/stickers/", "/licenses.json"].some(
         (dir) => f.startsWith(dir),
       ),
@@ -56,7 +58,7 @@ async function install(): Promise<void> {
     cache: await caches.open(CACHE),
     old: await Promise.all(before.map((k) => caches.open(k))),
     urls: PRECACHE,
-    optional: build.filter(onDemand),
+    optional: [...build, ...files].filter(onDemand),
     immutable: (url) => built.has(url) || isHashedEngine(url),
     fetch: (url, again) => fetch(url, again ? { cache: "no-store" } : undefined),
   });

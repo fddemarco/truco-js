@@ -14,6 +14,7 @@ import {
 } from "./items";
 import { mascotOf, type Mascot, type Pet } from "$lib/mascots/visits";
 import { flags } from "$lib/flags";
+import { profile, updateProfile } from "$lib/profile.svelte";
 
 /** What a first visit finds in the purse: enough for a first card back. */
 export const WELCOME = 200;
@@ -124,11 +125,16 @@ function usedIn(place: string): Item | undefined {
   if (chosen && placeOf(chosen) === place && has(chosen)) return chosen;
   return ITEMS.find((item) => item.price === 0 && placeOf(item) === place);
 }
-export const isUsed = (item: Item): boolean => has(item) && usedIn(placeOf(item)) === item;
+/** A skin is the avatar itself, which the profile keeps. */
+export const isUsed = (item: Item): boolean =>
+  item.kind === "skin"
+    ? profile.character === item.character
+    : has(item) && usedIn(placeOf(item)) === item;
 
 /** Put it on. A coat brings its pet home too, in the pet's own time, or nobody would see it. */
 export function use(item: Item): void {
   if (!has(item)) return;
+  if (item.kind === "skin") return updateProfile({ character: item.character });
   const using = { ...purse.using, [placeOf(item)]: item.id };
   const wearer = item.kind === "coat" ? itemOfPet(item.of) : null;
   if (wearer) using[placeOf(wearer)] = wearer.id;

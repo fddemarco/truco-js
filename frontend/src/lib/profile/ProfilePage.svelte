@@ -1,7 +1,13 @@
 <script lang="ts">
   import "@fontsource/ranchers/latin-400.css";
   import { page } from "$app/state";
-  import { avatarPortrait, CHARACTER_NAMES, wearerOf, type Character } from "$lib/avatar/avatar";
+  import {
+    avatarPortrait,
+    CHARACTER_NAMES,
+    isSkin,
+    wearerOf,
+    type Character,
+  } from "$lib/avatar/avatar";
   import { backstoryOf } from "$lib/avatar/backstories";
   import FaceTile from "$lib/components/FaceTile.svelte";
   import Icon from "$lib/components/Icon.svelte";
@@ -9,27 +15,32 @@
   import { i18n, t } from "$lib/i18n.svelte";
   import { profile, updateProfile } from "$lib/profile.svelte";
   import { openSheet } from "$lib/setup/sheets";
+  import Fosforos from "$lib/shop/Fosforos.svelte";
   import ItemPicture from "$lib/shop/ItemPicture.svelte";
-  import { itemOfPet, ITEMS, nameOf } from "$lib/shop/items";
-  import { isUsed, usedPet } from "$lib/shop/purse.svelte";
+  import { itemOfPet, itemOfSkin, ITEMS, nameOf } from "$lib/shop/items";
+  import { PLAYED, WIN } from "$lib/shop/payout";
+  import { buy, isUsed, purse, usedPet } from "$lib/shop/purse.svelte";
   import { clothesName } from "$lib/story/clothes";
   import { prizeOf } from "$lib/story/prizes";
-  import { isHidden, looksWith, mineWith, toWinWith } from "$lib/story/roster";
-  import { isWon } from "$lib/story/story.svelte";
+  import { isHidden, isMine, looksWith, mineWith, toWinWith } from "$lib/story/roster";
   import { theme } from "$lib/theme.svelte";
   import UsernameSheet from "./UsernameSheet.svelte";
 
   // The player as the others see them, sitting at the table: the name on its plate, the avatar
   // with its story, its clothes, and every other avatar to change to. What the player has goes on
-  // with one tap; what they haven't won is only looked at, and says how it is won.
+  // with one tap; what they haven't won is only looked at, and says how it is won. A skin of the
+  // shop's is tried on here, and bought with the button under it.
 
-  /** The locked one being looked at, in the place of the one in use. */
+  /** The one being looked at without having it, in the place of the one in use. */
   let looking = $state<Character | null>(null);
   const shown = $derived(looking ?? profile.character);
   const who = $derived(wearerOf(shown));
   const secret = $derived(isHidden(shown, profile.character));
   const story = $derived(backstoryOf(shown));
   const prize = $derived(looking && prizeOf(looking));
+  /** The skin being tried on. */
+  const skin = $derived(looking && isSkin(looking) ? itemOfSkin(looking) : null);
+  const missing = $derived(skin ? skin.price - purse.fosforos : 0);
 
   const mine = $derived(mineWith(profile.character));
   const toWin = $derived(toWinWith(profile.character));
@@ -40,12 +51,15 @@
   const pet = $derived(usedPet(theme.night));
   const brought = $derived(
     [ITEMS.find((item) => item.kind === "back" && isUsed(item)), pet && itemOfPet(pet)].flatMap(
-      (item) => (flags.shop && item && item.kind !== "coat" ? [{ kind: item.kind, item }] : []),
+      (item) =>
+        flags.shop && item && (item.kind === "back" || item.kind === "pet")
+          ? [{ kind: item.kind, item }]
+          : [],
     ),
   );
 
   function choose(c: Character) {
-    const open = isWon(c) || c === profile.character;
+    const open = isMine(c) || c === profile.character;
     looking = open ? null : c;
     if (open) updateProfile({ character: c });
   }
@@ -67,7 +81,7 @@
         {#key shown}
           <img
             class="figure"
-            class:locked={looking}
+            class:locked={looking && !skin}
             src={avatarPortrait(shown)}
             alt={CHARACTER_NAMES[shown]}
             width="512"
@@ -105,6 +119,7 @@
         {#if secret}<Icon name="lock" class="mx-auto h-5 w-5" /><span class="sr-only"
             >{t("profile.locked")}</span
           >
+        {:else if skin}{nameOf(skin)}
         {:else if looking && prize}<a href="/truco/story"
             ><Icon name="lock" class="h-4 w-4 shrink-0" />{t(
               prize.champion ? "profile.howSeries" : "profile.howLeague",
@@ -113,12 +128,30 @@
           >
         {:else}{story.line[i18n.locale]}{/if}
       </p>
-      <p class="story">{secret ? t("profile.secret") : story.story[i18n.locale]}</p>
+      {#if skin}
+        <div class="story sale">
+          <button
+            type="button"
+            class="btn btn-primary min-h-12 items-center justify-center gap-3 px-8 text-base"
+            disabled={missing > 0}
+            onclick={() => buy(skin) && (looking = null)}
+            >{t("profile.buy")}<Fosforos n={skin.price} /></button
+          >
+          {#if missing > 0}
+            <p>
+              {t("shop.short", { n: missing })}
+              {t("profile.earn", { win: WIN, played: PLAYED })}
+            </p>
+          {/if}
+        </div>
+      {:else}
+        <p class="story">{secret ? t("profile.secret") : story.story[i18n.locale]}</p>
+      {/if}
     </div>
   </section>
 
   <div class="choices">
-    {#if flags.story}
+    {#if flags.story || flags.shop}
       <section aria-labelledby="profile-looks">
         <h2 id="profile-looks">{t("profile.clothes")}</h2>
         <div class="looks">
@@ -128,7 +161,10 @@
               label={clothesName(c) ?? t("profile.ownClothes")}
               used={profile.character === c}
               seen={looking === c}
-              locked={!isWon(c)}
+              locked={!isSkin(c) && !isMine(c)}
+              price={isSkin(c) && !isMine(c) && profile.character !== c
+                ? itemOfSkin(c).price
+                : undefined}
               onclick={() => choose(c)}
             />
           {/each}
@@ -326,6 +362,13 @@
     line-height: 1.4;
     text-wrap: pretty;
     color: var(--table-ink);
+  }
+
+  .sale {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 0.5rem;
   }
 
   .choices {
