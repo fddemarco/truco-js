@@ -55,7 +55,7 @@ Done once, by the owner of the account:
 
    In GitHub, Settings > Secrets and variables > Actions: `ANDROID_KEYSTORE_BASE64` (what the second command printed), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`upload`) and `ANDROID_KEY_PASSWORD`.
 
-4. **The products.** Monetize > Products > One-time products: one for each `product` in `frontend/src/lib/shop/items/`, with the same id, active. Today it is `pet_carpincho` (US$1.99 suggested). The price that players see is the one set there.
+4. **The products.** Monetize > Products > One-time products: one for each `product` in `frontend/src/lib/shop/items/`, with the same id, active. Today there is none, so there is nothing to do here and the shop shows no price in money. `pet_carpincho` was one before the app was published: don't use that id again. The price that players see is the one set there.
 5. **License testers.** Settings > License testing: the accounts listed there buy without being charged, in a version installed from Google Play's internal test.
 6. The store's page: its images (`make marketing`, then `data/marketing/google-play/`), privacy policy (at a public address: the site asks for a login), content rating, audience (13 or older keeps it out of the Families rules) and data safety (the app sends nothing to us; Google handles the purchases, and the achievements of whoever signs in to Google Play Games).
 

@@ -28,9 +28,6 @@ export type Mood =
   | "wait"
   | "happy"
   | "sad"
-  // the carpincho's: two oranges more on his head, and all of them down
-  | "pile"
-  | "tumble"
   // the thing that only this one does
   | "trick";
 

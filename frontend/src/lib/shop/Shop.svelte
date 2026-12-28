@@ -13,7 +13,7 @@
   import { has, isUsed, lacksPet, use, usedPet } from "./purse.svelte";
   import ShareGame from "./ShareGame.svelte";
   import ShopTile from "./ShopTile.svelte";
-  import { askPrices, restore, till } from "./till.svelte";
+  import { askPrices, products, restore, till } from "./till.svelte";
   import StickersShelf from "$lib/stickers/StickersShelf.svelte";
 
   // The shop: every thing on its shelf, what everyone has from the start among them, so that
@@ -76,7 +76,7 @@
       </section>
     {/each}
 
-    {#if flags.payments}
+    {#if flags.payments && products().length}
       <div class="text-center">
         <button type="button" class="btn" onclick={async () => (restored = await restore())}
           >{t("shop.restore")}</button

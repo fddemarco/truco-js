@@ -16,9 +16,7 @@ import { RIGS } from "./rigs";
 import type { Box } from "./visits";
 
 const PETS = Object.values(RIGS).map((rig) => rig.manner);
-const { cat, dog, carpincho } = Object.fromEntries(
-  Object.values(RIGS).map((rig) => [rig.id, rig.manner]),
-);
+const { cat, dog } = Object.fromEntries(Object.values(RIGS).map((rig) => [rig.id, rig.manner]));
 const edge = (box: string): Edge => ({ box, along: 0.5 });
 const roomy: Room = {
   home: true,
@@ -146,13 +144,6 @@ describe("a tap on it", () => {
   it("takes her through her three answers", () => {
     const moods = [0, 1, 2, 3].map((n) => petted(cat, calm(cat), [], n)![0].mood);
     expect(moods).toEqual(["peek", "shadow", "fangs", "peek"]);
-  });
-
-  it("piles oranges on Tiburcio until they all fall", () => {
-    let now = calm(carpincho);
-    const moods = [0, 1, 2].map((n) => (now = petted(carpincho, now, [], n)![0]).mood);
-    expect(moods).toEqual(["happy", "pile", "tumble"]);
-    expect(petted(carpincho, now, [], 3)).toBeNull();
   });
 });
 

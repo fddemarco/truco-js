@@ -18,7 +18,8 @@ import {
 
 const back = itemOf("back-ojos")!;
 const usual = itemOf("back-classic")!;
-const pet = itemOf("pet-carpincho")!;
+// Nothing is sold for money today: as if this pet were.
+const pet = Object.assign(itemOf("pet-chick")!, { product: "pet_test" });
 
 beforeEach(emptyPurse);
 afterEach(emptyPurse);
@@ -88,7 +89,7 @@ describe("a pet and its coats", () => {
   });
 
   it("live at home one by day and one by night, and a coat brings its own", () => {
-    const other = itemOfPet("carpincho");
+    const other = itemOfPet("turtle");
     addFosforos(dog.price + boina.price + other.price + galera.price);
     buy(dog);
     buy(boina);

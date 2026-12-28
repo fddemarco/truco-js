@@ -35,6 +35,9 @@ const theCashier = () =>
       ? import("./google").then((m) => m.google)
       : import("./pretend").then((m) => m.pretend));
 
+/** What is sold for money: each thing's product. */
+export const products = (): string[] => ITEMS.flatMap((item) => item.product ?? []);
+
 /** Ask what is owned. False when nobody answered. */
 export async function restore(): Promise<boolean> {
   try {
@@ -58,9 +61,10 @@ export async function openTill(): Promise<void> {
 
 /** The prices, for the shop's page: without them nothing is sold for money. */
 export async function askPrices(): Promise<void> {
+  const sold = products();
+  if (!sold.length) return;
   try {
-    const products = ITEMS.flatMap((item) => item.product ?? []);
-    till.prices = await (await theCashier()).prices(products);
+    till.prices = await (await theCashier()).prices(sold);
   } catch (error) {
     log.warn("shop.prices_failed", { error: String(error) });
   }
