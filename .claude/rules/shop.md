@@ -27,10 +27,11 @@ Why it is like this is in the four ADRs of 2026-12-24 and the two of `/dev` publ
   Some games' server waits about these times before it deals (`SHOW_MS` in their `session.py`), and doesn't know of the changed ones: after a big change, change it there too.
 - `shop/items/*.ts`: what is sold, a file per thing; nothing lists them.
   An `id` or a `product` never changes and is never used again: they are in players' purses.
-  A price of 0 is what everyone has, and each place (`placeOf`) with something to buy needs exactly one, to go back to.
+  A price of 0 is what everyone has, and each place (`placeOf`) with something to buy needs exactly one, to go back to. The pet by day (`pet:day`) has none: Nocturna covers it.
+  A pet lives at home `by` day or by night, and the player has one of each on.
   Each pet's coats are a shelf of their own (`SHELVES`), and only whoever has the pet has or can buy them.
 - `shop/ShopTile.svelte`: the tile of anything the player chooses to wear, here or on another page. A tap puts on what they have, and only its border and its tick say so (`docs/ui-decisions/2026-12-28-a-tap-puts-it-on.md`). Don't write another tile, nor words such as "En uso".
-- `shop/purse.svelte.ts`: the fósforos, what was bought and what is in use. `usedBack`, `usedPet` and `usedCoat` say what to draw, and are null with the shop's flag off. `visitorAt` says who comes to a table: by day Pochoclo only if the player has him, where there is a shop.
+- `shop/purse.svelte.ts`: the fósforos, what was bought and what is in use. `usedBack`, `usedPet` and `usedCoat` say what to draw, and are null with the shop's flag off; `usedPet` takes whether it is night. `visitorAt` says who comes to a table: by day Pochoclo only if the player has him, where there is a shop.
   `gift(id, fosforos)` gives what is given only once ever, such as the stickers' (`stickers.md`).
 - `shop/payout.ts` and each `<game>/payout.ts`: what a finished game pays. `TableShell` calls `payFor` for every game; `Earned.svelte` says it at the end.
 - `shop/share.ts`: sharing the game, the other way to earn them (`docs/adr/2026-12-27-sharing-pays-not-installing.md`): what each time pays (`FIRST`, `WEEKLY`) and the link. It is behind the `sharing` flag, and shown by `ShareGame.svelte`.

@@ -80,7 +80,7 @@ await wait(2000);
 shoot("1-home");
 
 await press("a", "Tienda");
-await until("the shop", () => run("!!document.querySelector('#shop-pet')"));
+await until("the shop", () => run("!!document.querySelector('#shop-pet-night')"));
 await wait(1500);
 shoot("2-shop");
 

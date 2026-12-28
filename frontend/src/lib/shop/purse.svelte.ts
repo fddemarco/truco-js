@@ -126,11 +126,12 @@ function usedIn(place: string): Item | undefined {
 }
 export const isUsed = (item: Item): boolean => has(item) && usedIn(placeOf(item)) === item;
 
-/** Put it on. A coat brings its pet home too, or nobody would see it. */
+/** Put it on. A coat brings its pet home too, in the pet's own time, or nobody would see it. */
 export function use(item: Item): void {
   if (!has(item)) return;
   const using = { ...purse.using, [placeOf(item)]: item.id };
-  if (item.kind === "coat") using.pet = itemOfPet(item.of).id;
+  const wearer = item.kind === "coat" ? itemOfPet(item.of) : null;
+  if (wearer) using[placeOf(wearer)] = wearer.id;
   save({ using });
 }
 
@@ -188,9 +189,13 @@ export const usedBack = (): BackItem | null => {
   const item = flags.shop ? usedIn("back") : undefined;
   return item?.kind === "back" && item.price > 0 ? item : null;
 };
-/** The pet that lives on the home screen; null where there is no shop to choose one. */
-export const usedPet = (): Pet | null => {
-  const item = flags.shop ? usedIn("pet") : undefined;
+/**
+ * The pet that lives on the home screen at this time of day; null where there is no shop to choose
+ * one. Nocturna, the one everybody has, is there by day too until they put on a pet of the day.
+ */
+export const usedPet = (night: boolean): Pet | null => {
+  if (!flags.shop) return null;
+  const item = usedIn(night ? "pet:night" : "pet:day") ?? usedIn("pet:night");
   return item?.kind === "pet" ? item.pet : null;
 };
 /** Who visits a table: Nocturna by night and Pochoclo by day, if he isn't still in the shop. */

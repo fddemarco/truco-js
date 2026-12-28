@@ -24,7 +24,9 @@ export const en: Record<SharedKey, string> = {
   "shop.title": "Shop",
   "shop.open": "Shop: you have {n} fósforos",
   "shop.back": "Card backs",
-  "shop.pet": "Pets",
+  "shop.petsByNight": "Pets of the night",
+  "shop.petsByDay": "Pets of the day",
+  "shop.noPetByDay": "Until you choose one, Nocturna is there by day too.",
   "shop.coatsOf": "{name}'s outfits",
   "shop.matches": "{n} fósforos",
   "shop.howTo":

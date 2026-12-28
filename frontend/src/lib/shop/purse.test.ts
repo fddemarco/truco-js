@@ -28,7 +28,8 @@ describe("the shelves", () => {
     const places = new Set(ITEMS.map(placeOf));
     for (const place of places) {
       const free = ITEMS.filter((item) => placeOf(item) === place && item.price === 0);
-      expect(free, place).toHaveLength(1);
+      // By day there is Nocturna, who is the night's.
+      expect(free, place).toHaveLength(place === "pet:day" ? 0 : 1);
     }
   });
 
@@ -86,13 +87,17 @@ describe("a pet and its coats", () => {
     expect(isUsed(boina)).toBe(true);
   });
 
-  it("bring the pet home when its coat is put on", () => {
-    addFosforos(dog.price + galera.price);
-    buy(galera);
+  it("live at home one by day and one by night, and a coat brings its own", () => {
+    const other = itemOfPet("carpincho");
+    addFosforos(dog.price + boina.price + other.price + galera.price);
     buy(dog);
-    expect(isUsed(dog)).toBe(true);
-    use(galera);
-    expect([isUsed(dog), isUsed(itemOfPet("cat")), isUsed(galera)]).toEqual([false, true, true]);
+    buy(boina);
+    buy(other);
+    expect([isUsed(other), isUsed(dog), isUsed(itemOfPet("cat"))]).toEqual([true, false, true]);
+    use(boina);
+    expect([isUsed(other), isUsed(dog)]).toEqual([false, true]);
+    buy(galera);
+    expect([isUsed(dog), isUsed(itemOfPet("cat")), isUsed(galera)]).toEqual([true, true, true]);
   });
 
   it("leave Nocturna at home for a purse from when both came for free", () => {

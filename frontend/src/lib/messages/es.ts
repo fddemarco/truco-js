@@ -22,7 +22,9 @@ export const es = {
   "shop.title": "Tienda",
   "shop.open": "Tienda: tenés {n} fósforos",
   "shop.back": "Dorsos de las cartas",
-  "shop.pet": "Mascotas",
+  "shop.petsByNight": "Mascotas de noche",
+  "shop.petsByDay": "Mascotas de día",
+  "shop.noPetByDay": "Hasta que elijas una, de día también está Nocturna.",
   "shop.coatsOf": "Pintas de {name}",
   "shop.matches": "{n} fósforos",
   "shop.howTo":

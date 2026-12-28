@@ -7,4 +7,5 @@ export default {
   name: { es: "Pochoclo", en: "Pochoclo" },
   price: 1000,
   pet: "dog",
+  by: "day",
 } satisfies PetItem;

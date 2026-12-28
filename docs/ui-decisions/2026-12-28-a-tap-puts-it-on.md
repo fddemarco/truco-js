@@ -6,7 +6,8 @@ It is what Supercell does in Clash Royale: [you tap the tower skin you want, and
 
 - **What isn't theirs has a price, and what is theirs has none.** That is the whole difference, so "Tuyo" had nothing to add. The price is a dark tag, as the stickers' gift: gold is only for what is in use.
 - **A tap on what they don't have opens it large,** with the one button that buys it, as before. Buying it puts it on and goes back to the shelf, where the tick is the answer.
-- **Each pet has its own shelf of skins,** as each character has in Supercell's games, instead of all of them on one. Putting on a skin brings its pet home, or the tap would seem to do nothing.
+- **Each pet has its own shelf of skins,** as each character has in Supercell's games, instead of all of them on one. Putting on a skin brings its pet home, in that pet's own time.
+- **One pet by day and one by night,** each with its own shelf and tick. Which time a pet has is part of who it is (Nocturna comes out at night, Pochoclo wants to play by day), so there is nothing to set. Nocturna is the only free one, so she is there by day too until the player puts on a pet of the day, and that shelf says so.
 - **A skin for a pet they don't have is in sight too,** and its sheet leads to the pet. Hiding it would hide a reason to want the pet.
 - **One tile for the whole app** (`lib/shop/ShopTile.svelte`): whatever a player wears is chosen the same way.
 - **The balance isn't on the page:** it is in the header, which stays in sight while the shelves scroll.

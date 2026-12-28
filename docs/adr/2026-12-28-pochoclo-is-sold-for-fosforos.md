@@ -11,7 +11,7 @@ The app isn't in Google Play yet, so no player loses anything they already had.
 
 ## Decision
 
-- Whoever starts has Nocturna. Pochoclo costs 1000 fósforos, and isn't sold for money.
+- Whoever starts has Nocturna, by night and by day. Pochoclo costs 1000 fósforos, and isn't sold for money.
 - Each skin of a pet costs 500, and is only for whoever has that pet.
 - Where the shop is on, Pochoclo doesn't visit the tables of a player who hasn't got him: Nocturna comes by day too. Where it is off, such as the website, both come as always.
 - A new player starts with 200 fósforos instead of 150, the price of a card deck.

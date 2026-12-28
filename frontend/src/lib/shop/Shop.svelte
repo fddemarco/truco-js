@@ -3,13 +3,14 @@
   import { page } from "$app/state";
   import PageHeader from "$lib/components/PageHeader.svelte";
   import { flags } from "$lib/flags";
-  import { t } from "$lib/i18n.svelte";
+  import Icon from "$lib/components/Icon.svelte";
+  import { t, type MessageKey } from "$lib/i18n.svelte";
   import { closeSheets, openSheet } from "$lib/setup/sheets";
   import ItemPicture from "./ItemPicture.svelte";
   import { itemOf, nameOf, SHELVES, type Item, type Shelf } from "./items";
   import ItemSheet from "./ItemSheet.svelte";
   import { PLAYED, WIN } from "./payout";
-  import { has, isUsed, lacksPet, use } from "./purse.svelte";
+  import { has, isUsed, lacksPet, use, usedPet } from "./purse.svelte";
   import ShareGame from "./ShareGame.svelte";
   import ShopTile from "./ShopTile.svelte";
   import { askPrices, restore, till } from "./till.svelte";
@@ -19,8 +20,13 @@
   // going back to it is the same tap. A tap puts on what the player has; what they don't have
   // opens large, with its price, and is put on as it is bought.
   const open = $derived(itemOf(page.state.sheet ?? ""));
+  const TITLES: Record<string, MessageKey> = {
+    back: "shop.back",
+    "pet-night": "shop.petsByNight",
+    "pet-day": "shop.petsByDay",
+  };
   const title = ({ id, of }: Shelf) =>
-    of ? t("shop.coatsOf", { name: nameOf(of) }) : t(id === "back" ? "shop.back" : "shop.pet");
+    of ? t("shop.coatsOf", { name: nameOf(of) }) : t(TITLES[id]);
   /** A pet's own fur is nothing to choose for whoever hasn't got the pet. */
   const shown = ({ items }: Shelf) => items.filter((item) => item.price > 0 || !lacksPet(item));
   const tap = (item: Item) => (has(item) ? use(item) : openSheet(item.id));
@@ -49,7 +55,16 @@
 
     {#each SHELVES as shelf (shelf.id)}
       <section aria-labelledby="shop-{shelf.id}">
-        <h2 id="shop-{shelf.id}" class="mb-3 text-lg font-black text-amber-200">{title(shelf)}</h2>
+        <h2
+          id="shop-{shelf.id}"
+          class="mb-3 flex items-center gap-2 text-lg font-black text-amber-200"
+        >
+          {#if shelf.id === "pet-night"}<Icon name="moon" class="h-5 w-5" />
+          {:else if shelf.id === "pet-day"}<Icon name="sun" class="h-5 w-5" />{/if}{title(shelf)}
+        </h2>
+        {#if shelf.id === "pet-day" && usedPet(false) === usedPet(true)}
+          <p class="-mt-2 mb-3 text-sm text-amber-100">{t("shop.noPetByDay")}</p>
+        {/if}
         <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3">
           {#each shown(shelf) as item (item.id)}
             <li>

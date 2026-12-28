@@ -23,10 +23,11 @@ export interface BackItem extends Thing {
   kind: "back";
   src: string;
 }
-/** Who lives on the home screen. */
+/** Who lives on the home screen: one by day and one by night, each pet in its own time. */
 export interface PetItem extends Thing {
   kind: "pet";
   pet: Pet;
+  by: "day" | "night";
 }
 /** What one of them wears, for whoever has that pet; null: its own fur. */
 export interface CoatItem extends Thing {
@@ -44,9 +45,14 @@ export const ITEMS: readonly Item[] = Object.values(
 const byId = new Map(ITEMS.map((item) => [item.id, item]));
 export const itemOf = (id: string): Item | undefined => byId.get(id);
 
-/** What it takes the place of when it is used: one back, one pet, and a coat for each pet. */
+/** What it takes the place of when it is used: one back, a pet by day and one by night, and a coat
+ * for each pet. */
 export const placeOf = (item: Item): string =>
-  item.kind === "coat" ? `coat:${item.of}` : item.kind;
+  item.kind === "coat"
+    ? `coat:${item.of}`
+    : item.kind === "pet"
+      ? `pet:${item.by}`
+      : item.kind;
 
 const kept = <K extends Kind>(kind: K) =>
   ITEMS.filter((item): item is Extract<Item, { kind: K }> => item.kind === kind);
@@ -60,10 +66,11 @@ export interface Shelf {
   /** Whose coats they are. */
   of?: PetItem;
 }
-/** The shop's shelves, in order: the backs, the pets, and the coats of each pet that has any. */
+/** The shop's shelves, in order: the backs, the pets of the night and of the day, and the coats of each pet that has any. */
 export const SHELVES: readonly Shelf[] = [
   { id: "back", items: kept("back") },
-  { id: "pet", items: PETS },
+  { id: "pet-night", items: PETS.filter((item) => item.by === "night") },
+  { id: "pet-day", items: PETS.filter((item) => item.by === "day") },
   ...PETS.map((of) => ({
     id: `coat-${of.pet}`,
     items: kept("coat").filter((item) => item.of === of.pet),
