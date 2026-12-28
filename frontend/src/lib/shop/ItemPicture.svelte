@@ -14,13 +14,8 @@
     <img src={item.src} alt="" />
   {:else if item.kind === "coat"}
     <MascotDrawing who={item.of} coat={item.coat} step={sitting("gaze")} />
-  {:else if item.pet}
-    <MascotDrawing who={item.pet} coat={usedCoat(item.pet)} step={sitting("gaze")} />
   {:else}
-    <span class="pair">
-      <MascotDrawing who="cat" coat={usedCoat("cat")} step={sitting("gaze")} />
-      <MascotDrawing who="dog" coat={usedCoat("dog")} step={sitting("gaze")} />
-    </span>
+    <MascotDrawing who={item.pet} coat={usedCoat(item.pet)} step={sitting("gaze")} />
   {/if}
 </span>
 
@@ -39,14 +34,5 @@
     width: min(58%, 11rem);
     border-radius: 5.5%/3.7%;
     box-shadow: 0 0.3rem 0.7rem rgb(0 0 0 / 0.45);
-  }
-  .pair {
-    display: grid;
-    width: 100%;
-    grid-template-columns: 1fr 1fr;
-  }
-  .pair :global(.mascot) {
-    width: 150%;
-    margin-left: -25%;
   }
 </style>

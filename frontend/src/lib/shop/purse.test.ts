@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { ITEMS, itemOf, KINDS, placeOf } from "./items";
+import { ITEMS, itemOf, itemOfPet, placeOf, SHELVES } from "./items";
 import {
   addFosforos,
   buy,
@@ -7,6 +7,7 @@ import {
   earnedIn,
   emptyPurse,
   has,
+  lacksPet,
   isUsed,
   parsePurse,
   purse,
@@ -26,15 +27,16 @@ describe("the shelves", () => {
   it("have one thing for everyone in each place, to go back to", () => {
     const places = new Set(ITEMS.map(placeOf));
     for (const place of places) {
-      // A pet of the shop's with no coats has nothing to go back to.
       const free = ITEMS.filter((item) => placeOf(item) === place && item.price === 0);
-      expect(free, place).toHaveLength(1);
+      // By day there is Nocturna, who is the night's.
+      expect(free, place).toHaveLength(place === "pet:day" ? 0 : 1);
     }
   });
 
-  it("have nothing twice, and each thing on a shelf there is", () => {
+  it("have nothing twice, and each thing on one shelf", () => {
     expect(new Set(ITEMS.map((item) => item.id)).size).toBe(ITEMS.length);
-    for (const item of ITEMS) expect(KINDS).toContain(item.kind);
+    const shelved = SHELVES.flatMap((shelf) => shelf.items);
+    expect(shelved.map((item) => item.id).sort()).toEqual(ITEMS.map((item) => item.id).sort());
   });
 });
 
@@ -65,13 +67,52 @@ describe("buying with fósforos", () => {
   });
 });
 
+describe("a pet and its coats", () => {
+  const dog = itemOfPet("dog");
+  const boina = itemOf("coat-dog-boina")!;
+  const galera = itemOf("coat-cat-galera")!;
+
+  it("start with Nocturna, and Pochoclo and his coats are in the shop", () => {
+    expect([isUsed(itemOfPet("cat")), has(dog), dog.price]).toEqual([true, false, 1000]);
+    expect(isUsed(itemOf("coat-dog-own")!)).toBe(false);
+    for (const item of ITEMS)
+      if (item.kind === "coat" && item.price) expect(item.price, item.id).toBe(500);
+  });
+
+  it("sell no coat for a pet the player hasn't got", () => {
+    addFosforos(dog.price + boina.price);
+    expect([lacksPet(boina), buy(boina)]).toEqual([true, false]);
+    expect(purse.fosforos).toBe(WELCOME + dog.price + boina.price);
+    expect([buy(dog), buy(boina), purse.fosforos]).toEqual([true, true, WELCOME]);
+    expect(isUsed(boina)).toBe(true);
+  });
+
+  it("live at home one by day and one by night, and a coat brings its own", () => {
+    const other = itemOfPet("carpincho");
+    addFosforos(dog.price + boina.price + other.price + galera.price);
+    buy(dog);
+    buy(boina);
+    buy(other);
+    expect([isUsed(other), isUsed(dog), isUsed(itemOfPet("cat"))]).toEqual([true, false, true]);
+    use(boina);
+    expect([isUsed(other), isUsed(dog)]).toEqual([false, true]);
+    buy(galera);
+    expect([isUsed(dog), isUsed(itemOfPet("cat")), isUsed(galera)]).toEqual([true, true, true]);
+  });
+
+  it("leave Nocturna at home for a purse from when both came for free", () => {
+    Object.assign(purse, parsePurse('{"fosforos":40,"using":{"pet":"pet-home"}}'));
+    expect([isUsed(itemOfPet("cat")), has(dog)]).toEqual([true, false]);
+  });
+});
+
 describe("what was paid with money", () => {
   it("is theirs while Google Play says so, and leaves its place when the money is given back", () => {
     setPaid([pet.product!]);
     use(pet);
     expect([has(pet), isUsed(pet)]).toEqual([true, true]);
     setPaid([]);
-    expect([has(pet), isUsed(pet), isUsed(itemOf("pet-home")!)]).toEqual([false, false, true]);
+    expect([has(pet), isUsed(pet), isUsed(itemOfPet("cat"))]).toEqual([false, false, true]);
   });
 
   it("doesn't take back what was bought with fósforos", () => {

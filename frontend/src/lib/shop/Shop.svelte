@@ -3,22 +3,37 @@
   import { page } from "$app/state";
   import PageHeader from "$lib/components/PageHeader.svelte";
   import { flags } from "$lib/flags";
-  import { t } from "$lib/i18n.svelte";
-  import { openSheet } from "$lib/setup/sheets";
-  import Fosforos from "./Fosforos.svelte";
+  import Icon from "$lib/components/Icon.svelte";
+  import { t, type MessageKey } from "$lib/i18n.svelte";
+  import { closeSheets, openSheet } from "$lib/setup/sheets";
   import ItemPicture from "./ItemPicture.svelte";
-  import { itemOf, ITEMS, KINDS, nameOf } from "./items";
+  import { itemOf, nameOf, SHELVES, type Item, type Shelf } from "./items";
   import ItemSheet from "./ItemSheet.svelte";
   import { PLAYED, WIN } from "./payout";
-  import { has, isUsed, purse } from "./purse.svelte";
+  import { has, isUsed, lacksPet, use, usedPet } from "./purse.svelte";
   import ShareGame from "./ShareGame.svelte";
+  import ShopTile from "./ShopTile.svelte";
   import { askPrices, restore, till } from "./till.svelte";
   import StickersShelf from "$lib/stickers/StickersShelf.svelte";
 
   // The shop: every thing on its shelf, what everyone has from the start among them, so that
-  // going back to it is the same tap. What a tap opens says the prices and does the rest.
-  const shelves = KINDS.map((kind) => ({ kind, items: ITEMS.filter((i) => i.kind === kind) }));
+  // going back to it is the same tap. A tap puts on what the player has; what they don't have
+  // opens large, with its price, and is put on as it is bought.
   const open = $derived(itemOf(page.state.sheet ?? ""));
+  const TITLES: Record<string, MessageKey> = {
+    back: "shop.back",
+    "pet-night": "shop.petsByNight",
+    "pet-day": "shop.petsByDay",
+  };
+  const title = ({ id, of }: Shelf) =>
+    of ? t("shop.coatsOf", { name: nameOf(of) }) : t(TITLES[id]);
+  /** A pet's own fur is nothing to choose for whoever hasn't got the pet. */
+  const shown = ({ items }: Shelf) => items.filter((item) => item.price > 0 || !lacksPet(item));
+  const tap = (item: Item) => (has(item) ? use(item) : openSheet(item.id));
+  // Bought, with fósforos or with money: back to the shelf, to see it on.
+  $effect(() => {
+    if (open && has(open)) closeSheets();
+  });
   let restored = $state<boolean | null>(null);
 
   onMount(() => {
@@ -28,48 +43,33 @@
 
 <div class="theme-table mx-auto max-w-3xl">
   <div class="table-panel space-y-7 rounded-2xl p-4 sm:p-6">
-    <PageHeader
-      title={t("shop.title")}
-      intro={t("shop.howTo", { win: WIN, played: PLAYED })}
-      back="/"
-      backLabel={t("nav.home")}
-    >
-      {#snippet aside()}
-        <p
-          class="rounded-full bg-black/35 px-4 py-1.5 text-xl text-amber-200"
-          data-testid="balance"
-        >
-          <Fosforos n={purse.fosforos} />
-        </p>
-      {/snippet}
-    </PageHeader>
+    <PageHeader title={t("shop.title")} intro={t("shop.howTo", { win: WIN, played: PLAYED })} />
 
     {#if flags.sharing}<ShareGame />{/if}
     {#if flags.stickers}<StickersShelf />{/if}
 
-    {#each shelves as { kind, items } (kind)}
-      <section aria-labelledby="shop-{kind}">
-        <h2 id="shop-{kind}" class="mb-3 text-lg font-black text-amber-200">{t(`shop.${kind}`)}</h2>
-        <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {#each items as item (item.id)}
-            {@const mine = has(item)}
+    {#each SHELVES as shelf (shelf.id)}
+      <section aria-labelledby="shop-{shelf.id}">
+        <h2
+          id="shop-{shelf.id}"
+          class="mb-3 flex items-center gap-2 text-lg font-black text-amber-200"
+        >
+          {#if shelf.id === "pet-night"}<Icon name="moon" class="h-5 w-5" />
+          {:else if shelf.id === "pet-day"}<Icon name="sun" class="h-5 w-5" />{/if}{title(shelf)}
+        </h2>
+        {#if shelf.id === "pet-day" && usedPet(false) === usedPet(true)}
+          <p class="-mt-2 mb-3 text-sm text-amber-100">{t("shop.noPetByDay")}</p>
+        {/if}
+        <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3">
+          {#each shown(shelf) as item (item.id)}
             <li>
-              <button
-                type="button"
-                class="item"
-                class:used={isUsed(item)}
-                onclick={() => openSheet(item.id)}
+              <ShopTile
+                name={nameOf(item)}
+                used={isUsed(item)}
+                price={has(item) ? undefined : item.price}
+                money={item.product && till.prices[item.product]}
+                onclick={() => tap(item)}><ItemPicture {item} /></ShopTile
               >
-                <span class="grid flex-1 place-items-center"><ItemPicture {item} /></span>
-                <span class="block leading-tight font-bold text-amber-50">{nameOf(item)}</span>
-                <span class="block text-sm text-amber-200">
-                  {#if isUsed(item)}{t("shop.used")}{:else if mine}{t("shop.yours")}{:else}<Fosforos
-                      n={item.price}
-                    />{#if item.product && till.prices[item.product]}<span class="ml-2"
-                        >{till.prices[item.product]}</span
-                      >{/if}{/if}
-                </span>
-              </button>
             </li>
           {/each}
         </ul>
@@ -89,27 +89,4 @@
   </div>
 </div>
 
-{#if open}<ItemSheet item={open} />{/if}
-
-<style>
-  .item {
-    display: flex;
-    width: 100%;
-    height: 100%;
-    flex-direction: column;
-    gap: 0.35rem;
-    border-radius: 1rem;
-    border: 2px solid rgb(255 236 200 / 0.14);
-    padding: 0.75rem;
-    background: rgb(0 0 0 / 0.25);
-    text-align: center;
-    transition: border-color 0.15s;
-  }
-  .item:hover {
-    border-color: rgb(255 236 200 / 0.4);
-  }
-  .item.used {
-    border-color: var(--color-amber-300);
-    background: rgb(255 200 80 / 0.1);
-  }
-</style>
+{#if open && !has(open)}<ItemSheet item={open} />{/if}

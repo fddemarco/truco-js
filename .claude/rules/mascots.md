@@ -6,6 +6,7 @@ paths:
 # The mascots
 
 Nocturna, the black cat, is Ignitro's mascot and comes only by night. Pochoclo, the small white dog, comes by day.
+Where there is a shop he is sold in it, and until the player has him Nocturna comes by day too (`visitorAt` in `shop/purse.svelte.ts`).
 They visit every game's table.
 Their rules on the floor are in `docs/table-design.md` (Scenery), and why they are like this in `docs/ui-decisions/` (`grep -ril nocturna docs/ui-decisions`).
 
@@ -17,7 +18,7 @@ Their rules on the floor are in `docs/table-design.md` (Scenery), and why they a
   A 3D table's board is one canvas, so it gives its dock as the `ceiling`: all the floor over it is taken.
 - `boxes.ts` (`boxArt`): any game's matchbox, from the label the hub prints on it, so a new game has its own with nothing to draw.
 - `wait` on it keeps them away while the player has something to follow (bolita's cups).
-- `NocturnaAtHome.svelte`: her on the hub, with no matchbox. With the flag `petsAtHome` (the app for phones) it is `PetAtHome.svelte` instead: the pet chosen in the shop, or the two of them by their hours, on a phone too.
+- `NocturnaAtHome.svelte`: her on the hub, with no matchbox. With the flag `petsAtHome` (the app for phones) it is `PetAtHome.svelte` instead, on a phone too: the pets chosen in the shop, one by day and one by night, or where there is no shop the two of them.
 - `pets/*.ts`: every pet, a file each, with its css beside it when it has its own. Nothing lists them (`RIGS` in `rigs.ts` finds them): its name, its drawing, which part of it looks over a box's edge, and its `manner`.
   `kit.ts` has what their drawings share, and the classes that `mascots.css` moves for all of them. Its trick is the mood `trick`, in its own css.
 - `acts.ts` (pure): what a pet can do on the home screen, as lists of `HomeStep`s, and what a `Manner` is: how it walks, rests, is found and takes a tap, and its `acts`, done in turn.

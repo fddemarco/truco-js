@@ -4,6 +4,7 @@
   import { MediaQuery, SvelteSet } from "svelte/reactivity";
   import { paceOf } from "$lib/animation";
   import { profile } from "$lib/profile.svelte";
+  import { visitorAt } from "$lib/shop/purse.svelte";
   import { theme } from "$lib/theme.svelte";
   import { left } from "./drawing";
   import { solids } from "./floor";
@@ -20,7 +21,6 @@
     HELD,
     isFree,
     laneOf,
-    mascotOf,
     OUT,
     PLACES,
     walks,
@@ -159,7 +159,7 @@
     return () => untrack(leave);
   });
 
-  const who = $derived(mascotOf(theme.night));
+  const who = $derived(visitorAt(theme.night));
   $effect(() => {
     void who;
     untrack(() => {
