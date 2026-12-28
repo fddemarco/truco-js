@@ -3,6 +3,7 @@
   import Icon from "$lib/components/Icon.svelte";
   import TeamBotBuilder from "$lib/components/TeamBotBuilder.svelte";
   import { page } from "$app/state";
+  import { shownElo } from "$lib/elo";
   import { t } from "$lib/i18n.svelte";
   import { markerUrl } from "$lib/markers";
   import type { BotMenu } from "./game";
@@ -72,7 +73,7 @@
                 >
               {:else}
                 <span class="block truncate text-sm text-amber-100/75 tabular-nums"
-                  >{[b.sub, b.elo].filter(Boolean).join(" · ")}</span
+                  >{[b.sub, shownElo(b.elo)].filter(Boolean).join(" · ")}</span
                 >
               {/if}
             </span>

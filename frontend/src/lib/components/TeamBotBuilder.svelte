@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import type { Marker } from "$lib/api/client";
+  import { shownElo } from "$lib/elo";
   import { i18n, t } from "$lib/i18n.svelte";
   import MarkerBadge from "./MarkerBadge.svelte";
   import MarkerPicker from "./MarkerPicker.svelte";
@@ -48,8 +49,8 @@
   /** A combination's Elo in 2 v 2 and 3 v 3. */
   function elos(core: string, layer: string): string {
     const key = teamKey(core, layer);
-    const p = teamRating(key, "parejas")?.elo;
-    const r = teamRating(key, "redonda")?.elo;
+    const p = shownElo(teamRating(key, "parejas")?.elo);
+    const r = shownElo(teamRating(key, "redonda")?.elo);
     return p && r ? t("teamBots.elo", { parejas: p, redonda: r }) : "";
   }
 
