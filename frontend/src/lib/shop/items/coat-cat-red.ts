@@ -5,7 +5,7 @@ export default {
   kind: "coat",
   order: 10,
   name: { es: "Nocturna colorada", en: "Ginger Nocturna" },
-  price: 400,
+  price: 500,
   of: "cat",
   coat: {
     colours: {

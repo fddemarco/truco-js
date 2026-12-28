@@ -23,12 +23,12 @@ export interface BackItem extends Thing {
   kind: "back";
   src: string;
 }
-/** Who lives on the home screen; null: Nocturna by night and Pochoclo by day. */
+/** Who lives on the home screen. */
 export interface PetItem extends Thing {
   kind: "pet";
-  pet: Pet | null;
+  pet: Pet;
 }
-/** What one of them wears; null: its own fur. */
+/** What one of them wears, for whoever has that pet; null: its own fur. */
 export interface CoatItem extends Thing {
   kind: "coat";
   of: Pet;
@@ -36,9 +36,6 @@ export interface CoatItem extends Thing {
 }
 export type Item = BackItem | PetItem | CoatItem;
 export type Kind = Item["kind"];
-
-/** The shop's shelves, in order; their names are `shop.<kind>`. */
-export const KINDS = ["back", "pet", "coat"] as const satisfies Kind[];
 
 export const ITEMS: readonly Item[] = Object.values(
   import.meta.glob<Item>("./items/*.ts", { eager: true, import: "default" }),
@@ -50,5 +47,28 @@ export const itemOf = (id: string): Item | undefined => byId.get(id);
 /** What it takes the place of when it is used: one back, one pet, and a coat for each pet. */
 export const placeOf = (item: Item): string =>
   item.kind === "coat" ? `coat:${item.of}` : item.kind;
+
+const kept = <K extends Kind>(kind: K) =>
+  ITEMS.filter((item): item is Extract<Item, { kind: K }> => item.kind === kind);
+const PETS = kept("pet");
+/** The item that is this pet. */
+export const itemOfPet = (pet: Pet): PetItem => PETS.find((item) => item.pet === pet)!;
+
+export interface Shelf {
+  id: string;
+  items: Item[];
+  /** Whose coats they are. */
+  of?: PetItem;
+}
+/** The shop's shelves, in order: the backs, the pets, and the coats of each pet that has any. */
+export const SHELVES: readonly Shelf[] = [
+  { id: "back", items: kept("back") },
+  { id: "pet", items: PETS },
+  ...PETS.map((of) => ({
+    id: `coat-${of.pet}`,
+    items: kept("coat").filter((item) => item.of === of.pet),
+    of,
+  })).filter((shelf) => shelf.items.length > 0),
+];
 
 export const nameOf = (item: Item): string => item.name[i18n.locale];

@@ -3,12 +3,20 @@
  * (docs/adr/2026-12-24-the-purse-stays-on-the-phone.md). Storage can be missing or blocked: the
  * purse then lives for the session.
  */
-import { itemOf, ITEMS, placeOf, type BackItem, type CoatItem, type Item } from "./items";
-import type { Pet } from "$lib/mascots/visits";
+import {
+  itemOf,
+  itemOfPet,
+  ITEMS,
+  placeOf,
+  type BackItem,
+  type CoatItem,
+  type Item,
+} from "./items";
+import { mascotOf, type Mascot, type Pet } from "$lib/mascots/visits";
 import { flags } from "$lib/flags";
 
 /** What a first visit finds in the purse: enough for a first card back. */
-export const WELCOME = 150;
+export const WELCOME = 200;
 /** The games paid that are remembered, so that opening a finished one again pays nothing. */
 const REMEMBERED = 100;
 
@@ -101,10 +109,14 @@ function save(changes: Partial<Purse>): void {
   }
 }
 
+/** Whether a pet's coat can't be had yet, because the player hasn't got the pet. */
+export const lacksPet = (item: Item): boolean => item.kind === "coat" && !has(itemOfPet(item.of));
+
 export const has = (item: Item): boolean =>
-  item.price === 0 ||
-  purse.bought.includes(item.id) ||
-  (!!item.product && purse.paid.includes(item.product));
+  !lacksPet(item) &&
+  (item.price === 0 ||
+    purse.bought.includes(item.id) ||
+    (!!item.product && purse.paid.includes(item.product)));
 
 /** What is in use in a place: the player's choice while they have it, else what everyone has. */
 function usedIn(place: string): Item | undefined {
@@ -112,16 +124,20 @@ function usedIn(place: string): Item | undefined {
   if (chosen && placeOf(chosen) === place && has(chosen)) return chosen;
   return ITEMS.find((item) => item.price === 0 && placeOf(item) === place);
 }
-export const isUsed = (item: Item): boolean => usedIn(placeOf(item)) === item;
+export const isUsed = (item: Item): boolean => has(item) && usedIn(placeOf(item)) === item;
 
+/** Put it on. A coat brings its pet home too, or nobody would see it. */
 export function use(item: Item): void {
-  if (has(item)) save({ using: { ...purse.using, [placeOf(item)]: item.id } });
+  if (!has(item)) return;
+  const using = { ...purse.using, [placeOf(item)]: item.id };
+  if (item.kind === "coat") using.pet = itemOfPet(item.of).id;
+  save({ using });
 }
 
-/** Buy it with fósforos, and use it. False when there aren't enough. */
+/** Buy it with fósforos, and use it. False when there aren't enough, or it is for a pet they lack. */
 export function buy(item: Item): boolean {
   if (has(item)) return true;
-  if (purse.fosforos < item.price) return false;
+  if (lacksPet(item) || purse.fosforos < item.price) return false;
   save({ fosforos: purse.fosforos - item.price, bought: [...purse.bought, item.id] });
   use(item);
   return true;
@@ -172,10 +188,15 @@ export const usedBack = (): BackItem | null => {
   const item = flags.shop ? usedIn("back") : undefined;
   return item?.kind === "back" && item.price > 0 ? item : null;
 };
-/** The pet that lives on the home screen; null: Nocturna and Pochoclo. */
+/** The pet that lives on the home screen; null where there is no shop to choose one. */
 export const usedPet = (): Pet | null => {
   const item = flags.shop ? usedIn("pet") : undefined;
   return item?.kind === "pet" ? item.pet : null;
+};
+/** Who visits a table: Nocturna by night and Pochoclo by day, if he isn't still in the shop. */
+export const visitorAt = (night: boolean): Mascot => {
+  const who = mascotOf(night);
+  return flags.shop && !has(itemOfPet(who)) ? "cat" : who;
 };
 export const usedCoat = (of: Pet): CoatItem["coat"] => {
   const item = flags.shop ? usedIn(`coat:${of}`) : undefined;

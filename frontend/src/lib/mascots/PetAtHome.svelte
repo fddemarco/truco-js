@@ -5,8 +5,8 @@
   import PetStay from "./PetStay.svelte";
   import { mascotOf } from "./visits";
 
-  // Who lives on the phone's home screen: the pet the player chose in the shop, or Nocturna by
-  // night and Pochoclo by day.
+  // Who lives on the phone's home screen: the pet the player chose in the shop, day and
+  // night. Where there is no shop, Nocturna by night and Pochoclo by day.
   const who = $derived(usedPet() ?? mascotOf(theme.night));
 </script>
 

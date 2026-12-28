@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import PageHeader from "$lib/components/PageHeader.svelte";
+  import { flags } from "$lib/flags";
   import { t } from "$lib/i18n.svelte";
   import { purse } from "$lib/shop/purse.svelte";
   import {
@@ -42,8 +43,8 @@
     <PageHeader
       title={t("stickers.title")}
       intro={t(giftWaits() ? "stickers.introGift" : "stickers.intro", { n: GIFT })}
-      back="/"
-      backLabel={t("nav.home")}
+      back={flags.shop ? "/shop" : "/"}
+      backLabel={t(flags.shop ? "shop.title" : "nav.home")}
     />
 
     {#if gifted}
