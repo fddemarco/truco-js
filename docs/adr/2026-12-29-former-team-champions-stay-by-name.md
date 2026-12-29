@@ -11,7 +11,7 @@
 
 ## Decision
 
-- **A list of nets with partners, `TEAM_NETS`** (`teamCatalog.ts`): a key, a name, a hint and a marker. `teamNets.json` has a copy of its net for each table size, put there by `pnpm lab team offer`.
+- **A list of nets with partners, `TEAM_NETS`** (`teamCatalog.ts`): a key, a name and a marker. `teamNets.json` has a copy of its net for each table size, put there by `pnpm lab team offer`.
 - **Its name is `team:<key>`,** and `team:<key>~50` a weaker level, with the levels of the champion. Menus, dice, ratings, the host's browser and the story know it by that name.
 - **A promotion never touches it.** `team:champion` is whoever holds the title; `team:faltero` is always the same net.
 - **In a duelo of a pica-pica mano it plays as the one against one champion,** as the team champion does: these nets only know tables with partners.

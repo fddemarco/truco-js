@@ -895,8 +895,6 @@ export const en: Record<SharedKey, string> = {
   "setup.yourPlace": "Your place",
   "setup.yoursHint": "You play the whole team. Change it in Customize.",
   "setup.wholeTeam": "Play the whole team",
-  "setup.senasBot": "Uses señas",
-  "setup.sharedBot": "Shares cards",
   "setup.wholeTeamHint": "You see your partners' cards and play for them.",
   "setup.whoPlays": "Who plays",
   "home.onlineHint": "Send the link and get them here",
