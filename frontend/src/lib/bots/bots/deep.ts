@@ -329,7 +329,25 @@ export type ContextStep = {
   after: Float32Array;
 };
 
+/** Another way to work out `forward` up to the logits and `backward`, to the same results, on
+ * its own copy of the weights: the lab's (`lab/netSimd.ts`). */
+export type Passes = {
+  /** Takes the weights. */
+  load(w: Float32Array): void;
+  forward(x: Sparse, logits: Float32Array): void;
+  /** Adds the gradient to one it keeps. */
+  backward(x: Sparse, dlogits: Float32Array): void;
+  /** Adds the gradient kept so far to `g`, and starts another. */
+  settle(g: Float32Array): void;
+};
+
 export class DeepNet {
+  /** Makes the `Passes` of a net, or null for one that can't have them. Nobody sets it in the
+   * browser. */
+  static passes: ((net: DeepNet) => Passes | null) | null = null;
+  /** This net's, made at its first pass. */
+  private fast: Passes | null | undefined;
+  private stale = true;
   readonly shape: Shape;
   readonly w: Float32Array;
   readonly at: Record<string, number> = {};
@@ -367,8 +385,38 @@ export class DeepNet {
     return this;
   }
 
+  /** Its weights were written: with `Passes`, it must be told. */
+  changed(): void {
+    this.stale = true;
+  }
+
+  /** Its `Passes`, with the weights up to date. */
+  private quick(): Passes | null {
+    this.fast ??= DeepNet.passes?.(this) ?? null;
+    if (this.fast && this.stale) this.fast.load(this.w);
+    this.stale = false;
+    return this.fast;
+  }
+
+  /** With `Passes`, `backward` keeps the gradient: this adds it to `g`. */
+  settle(g: Float32Array): void {
+    this.fast?.settle(g);
+  }
+
   /** Writes the masked softmax to `p`. `context` is what `ContextTape` or `Recall` holds. */
   forward(x: Sparse, context: Float32Array | null, mask: Uint8Array, p: Float32Array): void {
+    const fast = DeepNet.passes && this.quick();
+    if (fast) fast.forward(x, this.logits);
+    else this.toLogits(x, context);
+    const { logits } = this;
+    let max = -Infinity;
+    for (let a = 0; a < MOVES; a++) if (mask[a] && logits[a] > max) max = logits[a];
+    let sum = 0;
+    for (let a = 0; a < MOVES; a++) sum += p[a] = mask[a] ? Math.exp(logits[a] - max) : 0;
+    for (let a = 0; a < MOVES; a++) p[a] /= sum;
+  }
+
+  private toLogits(x: Sparse, context: Float32Array | null): void {
     const H = this.shape.hidden;
     const { w, h1, a2, h2, logits, at } = this;
     for (let j = 0; j < H; j++) h1[j] = w[at.b1 + j];
@@ -381,15 +429,10 @@ export class DeepNet {
     for (let j = 0; j < H; j++) h2[j] = h1[j] + (a2[j] > 0 ? a2[j] : 0);
     for (let a = 0; a < MOVES; a++) logits[a] = w[at.bp + a];
     addRows(w, at.wp, h2, logits);
-    let max = -Infinity;
-    for (let a = 0; a < MOVES; a++) if (mask[a] && logits[a] > max) max = logits[a];
-    let sum = 0;
-    for (let a = 0; a < MOVES; a++) sum += p[a] = mask[a] ? Math.exp(logits[a] - max) : 0;
-    for (let a = 0; a < MOVES; a++) p[a] /= sum;
   }
 
   /** Adds to `g` the gradient of the last `forward`, given the loss's by logit; and to
-   * `dcontext` the context's. */
+   * `dcontext` the context's. With `Passes`, `g` has it after `settle`. */
   backward(
     x: Sparse,
     context: Float32Array | null,
@@ -397,6 +440,8 @@ export class DeepNet {
     g: Float32Array,
     dcontext: Float32Array | null,
   ): void {
+    const fast = DeepNet.passes && this.quick();
+    if (fast) return fast.backward(x, dlogits);
     const H = this.shape.hidden;
     const { w, h1, a2, h2, d1, d2, at } = this;
     for (let a = 0; a < MOVES; a++) g[at.bp + a] += dlogits[a];

@@ -123,6 +123,8 @@ export class TeamObservation {
   }
 }
 
+const placed = new Int8Array(6);
+
 /** Fills `obs` with what `seat` knows of `mesa` (the seat to act). */
 export function observeTeam(mesa: Mesa, seat: number, obs: TeamObservation): TeamObservation {
   const m = obs.m.copyFrom(mesa);
@@ -141,7 +143,7 @@ export function observeTeam(mesa: Mesa, seat: number, obs: TeamObservation): Tea
     }
   }
   // Played cards are public: back in `dealt`, in play order.
-  const next = new Int8Array(6);
+  const next = placed.fill(0);
   for (let i = 0; i < m.nPlayed; i++) {
     const s = m.playedBy[i];
     if (s !== seat) m.dealt[s * 3 + next[s]++] = m.played[i];
@@ -168,42 +170,46 @@ export function observeTeam(mesa: Mesa, seat: number, obs: TeamObservation): Tea
 
 const known = new Uint8Array(RANK.length);
 
-/** The three highest ranks not played yet, strongest first, `mine` (cards I know the rivals
- * don't hold) apart: a mano has no room for more. */
-function highest(m: Mesa, mine: readonly number[] = []): number[] {
+/** Every card, strongest first. */
+const STRONGEST = Uint8Array.from(RANK.keys()).sort((a, b) => RANK[b] - RANK[a]);
+
+/** The `count` highest ranks not played yet, strongest first, but for `mine` (cards I know the
+ * rivals don't hold). A mano has no room for more than three. */
+function highest(m: Mesa, count: number, mine: readonly number[] = []): number[] {
   known.fill(0);
   for (let i = 0; i < m.nPlayed; i++) known[m.played[i]] = 1;
-  for (const c of mine) known[c] = 1;
-  const best = [0, 0, 0];
-  for (let c = 0; c < known.length; c++) {
-    if (known[c] || RANK[c] <= best[2]) continue;
-    best[2] = RANK[c];
-    for (let i = 2; i > 0 && best[i] > best[i - 1]; i--)
-      [best[i], best[i - 1]] = [best[i - 1], best[i]];
-  }
+  for (let i = 0; i < mine.length; i++) known[mine[i]] = 1;
+  const best: number[] = [];
+  for (let i = 0; best.length < count; i++) if (!known[STRONGEST[i]]) best.push(RANK[STRONGEST[i]]);
   return best;
 }
 
-/** Each team's best rank on the table this ronda, and whether it has anyone left to play it. */
-function onTable(m: Mesa): { top: [number, number]; left: [boolean, boolean] } {
-  const top: [number, number] = [0, 0];
-  const left: [boolean, boolean] = [false, false];
-  for (let i = m.rondaStart[m.rondas]; i < m.nPlayed; i++) {
-    const team = m.playedBy[i] & 1;
-    top[team] = Math.max(top[team], RANK[m.played[i]]);
-  }
-  for (let s = 0; s < m.players; s++)
-    if (m.isActive(s) && (m.rondaMask & (1 << s)) === 0) left[s & 1] = true;
-  return { top, left };
+/** `team`'s best rank on the table this ronda. */
+function topOf(m: Mesa, team: number): number {
+  let top = 0;
+  for (let i = m.rondaStart[m.rondas]; i < m.nPlayed; i++)
+    if ((m.playedBy[i] & 1) === team && RANK[m.played[i]] > top) top = RANK[m.played[i]];
+  return top;
+}
+
+/** Whether `team` has anyone left to play this ronda. */
+function hasLeft(m: Mesa, team: number): boolean {
+  for (let s = team; s < m.players; s += 2)
+    if (m.isActive(s) && (m.rondaMask & (1 << s)) === 0) return true;
+  return false;
 }
 
 /** Whether everybody at the table can see that my team has lost the mano (`decided.ts`). */
 function publiclyLost(obs: TeamObservation): boolean {
   const m = obs.m;
   const us = obs.team;
-  const { top, left } = onTable(m);
-  const ours = left[us] ? Math.max(top[us], highest(m)[0]) : top[us];
-  return lost(m.results, m.rondas, us, m.mano & 1, ours, top[1 - us]);
+  // One ronda decides nothing, nor does one where they have played nothing.
+  if (m.rondas === 0) return false;
+  const theirs = topOf(m, 1 - us);
+  if (!theirs) return false;
+  const top = topOf(m, us);
+  const ours = hasLeft(m, us) ? Math.max(top, highest(m, 1)[0]) : top;
+  return lost(m.results, m.rondas, us, m.mano & 1, ours, theirs);
 }
 
 /** Whether the cards I know of win the mano against anything the rivals may hold: mine, and with
@@ -223,10 +229,20 @@ export function surelyWon(obs: TeamObservation, share = false): boolean {
       if (m.isActive(s)) (m.rondaMask & (1 << s) ? later : now).push(RANK[hand[i]]);
     }
   }
-  const { top, left } = onTable(m);
-  const [ours, theirs] = [top[us], top[1 - us]];
-  const unseen = highest(m, mine);
-  return sure(m.results, m.rondas, us, m.mano & 1, now, later, ours, theirs, left[1 - us], unseen);
+  const left = hasLeft(m, 1 - us);
+  const unseen = highest(m, 3, mine);
+  return sure(
+    m.results,
+    m.rondas,
+    us,
+    m.mano & 1,
+    now,
+    later,
+    topOf(m, us),
+    topOf(m, 1 - us),
+    left,
+    unseen,
+  );
 }
 
 /** The same for the envido: the best tanto I know of on my side beats any the rivals may have. A

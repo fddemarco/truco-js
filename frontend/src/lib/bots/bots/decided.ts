@@ -38,9 +38,10 @@ function closed(
   ours: number,
   theirs: number,
 ): number[] {
-  const out = Array.from({ length: rondas }, (_, i) => results[i]);
-  out.push(ours > theirs ? us : ours < theirs ? 1 - us : PARDA);
-  return out;
+  const last = ours > theirs ? us : ours < theirs ? 1 - us : PARDA;
+  // Spelled out: this runs at every decision of every training partido.
+  if (rondas === 0) return [last];
+  return rondas === 1 ? [results[0], last] : [results[0], results[1], last];
 }
 
 /**
@@ -58,6 +59,12 @@ export function lost(
 ): boolean {
   if (!theirs) return false;
   return winner(closed(results, rondas, us, ours, theirs), rondas + 1, mano) === 1 - us;
+}
+
+/** Whether all these ranks are below `rank`. */
+function below(ranks: readonly number[], rank: number): boolean {
+  for (let i = 0; i < ranks.length; i++) if (ranks[i] >= rank) return false;
+  return true;
 }
 
 /**
@@ -78,6 +85,10 @@ export function sure(
   left: boolean,
   unseen: readonly number[],
 ): boolean {
+  // Nearly always no, and seen at once: with a card for every ronda left that beats all of mine,
+  // they win every one, and with them the mano.
+  const beats = unseen[2 - rondas];
+  if (left && beats > ours && below(now, beats) && below(later, beats)) return false;
   /** Whether my card `i` of `now` (-1: none) wins, their best this ronda being `unseen[j]`, or
    * nothing better than what they have on the table (-1). */
   const holds = (i: number, j: number): boolean => {
