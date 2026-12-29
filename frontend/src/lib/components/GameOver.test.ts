@@ -223,14 +223,11 @@ describe("GameOver", () => {
     expect(shown()).toBe("general");
   });
 
-  it("goes back to the team with the arrow, the same player or its tab, and to the general one with its tab", async () => {
+  it("goes back to the team with the same player or its tab, and to the general one with its tab", async () => {
     setup(0);
     await fireEvent.click(screen.getByRole("tab", { name: "Los Pumas" }));
     await fireEvent.click(card("P2"));
     await fireEvent.click(card("P2"));
-    expect(shown()).toBe("team-0");
-    await fireEvent.click(card("P0"));
-    await fireEvent.click(card("Volver a Los Pumas"));
     expect(shown()).toBe("team-0");
     await fireEvent.click(card("P0"));
     await fireEvent.click(card("P2")); // from one to the other, on the same level
@@ -253,6 +250,20 @@ describe("GameOver", () => {
     const unlucky = screen.getByTestId("player-1-unluckiest");
     expect(unlucky.textContent).toContain("Mala racha");
     expect(unlucky.textContent).toContain("−0.5");
+  });
+
+  it("calls nobody lucky when the cards were about the same for all", () => {
+    const strengths = [18.6, 18.3, 18.5, 18.6];
+    setup(0, {
+      player_stats: view.player_stats.map((p, i) => ({ ...p, strength: strengths[i] })),
+      stats: [
+        { key: "luckiest", seat: 0, value: 18.6, mano: null, cards: [] },
+        { key: "unluckiest", seat: 1, value: 18.3, mano: null, cards: [] },
+      ],
+    } as Partial<GameView>);
+    expect(screen.queryByTestId("fact-luckiest")).toBeNull();
+    expect(screen.queryByTestId("fact-unluckiest")).toBeNull();
+    expect(screen.getByTestId("player-0-even_luck").textContent).toContain("Ni fu ni fa");
   });
 
   it("shows the only player of a team straight away in a 1 v 1", async () => {

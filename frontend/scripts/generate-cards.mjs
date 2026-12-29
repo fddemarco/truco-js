@@ -333,6 +333,10 @@ ${card(27, 22, 18, 26, 16, symbol("oro", 36, 35, 0.11))}`,
   // a rain cloud
   unluckiest: `<path d="M21 36 a7 7 0 0 1 1 -14 a10 10 0 0 1 19 -2 a8 8 0 0 1 2 16 z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
 <g stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round"><line x1="24" y1="41" x2="22" y2="47"/><line x1="32" y1="41" x2="30" y2="49"/><line x1="40" y1="41" x2="38" y2="47"/></g>`,
+  // a scale, level: neither lucky nor unlucky
+  even_luck: `<g fill="none" stroke="${AMBER}" stroke-linecap="round" stroke-linejoin="round"><path d="M32 16 V45 M24 47 H40 M16 21 H48" stroke-width="3.5"/><path d="M12 35 L18 22 L24 35 M40 35 L46 22 L52 35" stroke-width="1.6"/></g>
+<g fill="#fff7d6" stroke="#92400e" stroke-width="1"><path d="M10.5 35 h15 a7.5 6 0 0 1 -15 0 z"/><path d="M38.5 35 h15 a7.5 6 0 0 1 -15 0 z"/></g>
+<circle cx="32" cy="16" r="3" fill="#fff7d6"/>`,
   // three cards fanned, under a crown
   strongest_hand: `${card(18, 24, 14, 21, -18, symbol("espada", 25, 34, 0.1))}
 ${card(25, 22, 14, 21, 0, symbol("basto", 32, 32, 0.1))}

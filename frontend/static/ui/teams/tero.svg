@@ -1,17 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 102 70" width="102" height="70" role="img">
 <title>tero</title>
-<g fill="#fff3d6" stroke="#fff3d6" stroke-linecap="round" stroke-linejoin="round"><path d="M42 42 L41 59 L46 59" fill="none" stroke-width="6.2"/><path d="M49 42 L51 59 L56 59" fill="none" stroke-width="6.2"/><path d="M4 37 L22 28 L26 38 z" stroke-width="3.6"/><path d="M62 12 C56 10 52 8 48 4" fill="none" stroke-width="6"/><path d="M14 34 C24 22 40 20 52 21 C58 21 58 14 62 10 C67 5 76 7 77 14 C77 22 72 34 62 40 C52 46 32 45 14 34 z" stroke-width="3.6"/><path d="M78 13.4 L83 14.4" fill="none" stroke-width="6.6"/><path d="M85 14.8 L88 15.4" fill="none" stroke-width="6.2"/></g>
-<path d="M42 42 L41 59 L46 59" fill="none" stroke="#c9372c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M49 42 L51 59 L56 59" fill="none" stroke="#c9372c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M4 37 L22 28 L26 38 z" fill="#241a14"/>
-<path d="M62 12 C56 10 52 8 48 4" fill="none" stroke="#241a14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M14 34 C24 22 40 20 52 21 C58 21 58 14 62 10 C67 5 76 7 77 14 C77 22 72 34 62 40 C52 46 32 45 14 34 z" fill="#a89a8a"/>
-<path d="M74 17 C74 24 70 34 62 40 C56 43.4 46 44 36 42 C46 41 56 37 60 28 C62 22 68 22 74 17 z" fill="#fffaf0"/>
-<path d="M66 17 C70 21 75.6 20 76.4 18 C75 26 71 33 65 37.6 C60 33 60 23 66 17 z" fill="#241a14"/>
-<path d="M16 34 C26 25 40 25 50 28 C46 36 30 39 16 34 z" fill="#7f7162"/>
-<path d="M72 7.6 C75.6 9 77.4 12 77 16 L72 14 z" fill="#241a14"/>
-<path d="M78 13.4 L83 14.4" fill="none" stroke="#d9483b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M85 14.8 L88 15.4" fill="none" stroke="#2a1708" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M68.5 12 a2.1 2.1 0 1 0 4.2 0 a2.1 2.1 0 1 0 -4.2 0 z" fill="#d9483b"/>
-<path d="M69.5 12 a1.1 1.1 0 1 0 2.2 0 a1.1 1.1 0 1 0 -2.2 0 z" fill="#2a1708"/>
+<mask id="outline" maskUnits="userSpaceOnUse" x="-3" y="-3" width="102" height="70">
+<g fill="#fff" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M4 38 L14 34 C24 22 40 20 52 21 C58 21 58 14 62 10 C67 5 76 7 77 13 L90 15.6 L76.6 18 C75 28 70 36 62 40 C52 46 32 45 18 38 z" stroke-width="6"/></g>
+<g fill="#000" stroke="#000" stroke-linecap="round" stroke-linejoin="round"><path d="M4 38 L14 34 C24 22 40 20 52 21 C58 21 58 14 62 10 C67 5 76 7 77 13 L90 15.6 L76.6 18 C75 28 70 36 62 40 C52 46 32 45 18 38 z" stroke-width="0"/></g>
+</mask>
+<rect x="-3" y="-3" width="102" height="70" fill="#ffffff" mask="url(#outline)"/>
+<g fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M62 9.4 C56 9 51 6.6 47 2.6"/><path d="M43 45 L42 60 L47 60"/><path d="M52 44 L54 60 L59 60"/></g>
+<circle cx="69.6" cy="13" r="2" fill="#ffffff"/>
 </svg>

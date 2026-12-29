@@ -154,6 +154,7 @@ export const en: Record<SharedKey, string> = {
   "statTitle.mvp": "MVP",
   "statTitle.luckiest": "Luckiest",
   "statTitle.unluckiest": "Unluckiest",
+  "statTitle.even_luck": "So-so",
   "statTitle.strongest_hand": "Strongest hand",
   "statTitle.best_tanto": "Best tanto",
   "statTitle.liar": "Biggest liar",
@@ -176,13 +177,14 @@ export const en: Record<SharedKey, string> = {
   "stat.prudent": "Most cautious: {name} (no quiero or to the mazo: {value}).",
   "end.tabs": "Summaries",
   "end.general": "General",
-  "end.toTeam": "Back to {team}",
   "playerText.mvp":
     "Points {name} brought in: {value}. With a card, a tanto or a canto that got a no quiero.",
   "playerText.luckiest":
-    "{name}'s cards were as good as the table's or better: {value} strength on average.",
+    "{name}'s cards were better than the table's: {value} strength on average.",
   "playerText.unluckiest":
     "{name}'s cards were worse than the table's: {value} strength on average.",
+  "playerText.even_luck":
+    "{name}'s cards were about the same as the table's: {value} strength on average.",
   "playerText.strongest_hand": "Best hand dealt: mano {mano}, with {cards}.",
   "playerText.best_tanto": "Best tanto dealt: {value} in mano {mano}, with {cards}.",
   "playerText.rondas": "Rondas won with {name}'s cards: {value}.",

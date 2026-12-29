@@ -1,16 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 102 70" width="102" height="70" role="img">
 <title>calandria</title>
-<g fill="#fff3d6" stroke="#fff3d6" stroke-linecap="round" stroke-linejoin="round"><path d="M46 45 L44 57 L50 57" fill="none" stroke-width="6.4"/><path d="M53 45 L54 57 L60 57" fill="none" stroke-width="6.4"/><path d="M5 8 L13 5 L36 32 L27 39 z" stroke-width="3.6"/><path d="M24 36 C30 26 43 25 52 21 C56 12 65 9 72 12 C79 15 80 23 76 31 C72 41 62 48 50 48 C38 48 29 45 24 36 z" stroke-width="3.6"/><path d="M79 19.4 C84 19.6 87 20.6 89.6 23" fill="none" stroke-width="6.2"/></g>
-<path d="M46 45 L44 57 L50 57" fill="none" stroke="#4b4038" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M53 45 L54 57 L60 57" fill="none" stroke="#4b4038" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M5 8 L13 5 L36 32 L27 39 z" fill="#5d5148"/>
-<path d="M8.6 9.4 L29 36" fill="none" stroke="#fffaf0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M24 36 C30 26 43 25 52 21 C56 12 65 9 72 12 C79 15 80 23 76 31 C72 41 62 48 50 48 C38 48 29 45 24 36 z" fill="#a3968a"/>
-<path d="M75.6 22 C77 28 74 36 67 41.6 C61 46 54 48 46 47.6 C56 43 61 36 63 28 C68 27 73 26 75.6 22 z" fill="#fffaf0"/>
-<path d="M24 36 C32 28 45 28 54 30 C54 38 43 43 31 43 C28 41.6 26 39.6 24 36 z" fill="#6f6157"/>
-<path d="M34 38.6 C40 38.4 46 36.4 50 33" fill="none" stroke="#fffaf0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M60 17.4 C65 14.6 72 14.8 76 18" fill="none" stroke="#fffaf0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M66 20.4 L77.6 20" fill="none" stroke="#2a1708" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M79 19.4 C84 19.6 87 20.6 89.6 23" fill="none" stroke="#3b312a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M69.7 20 a1.7 1.7 0 1 0 3.4 0 a1.7 1.7 0 1 0 -3.4 0 z" fill="#2a1708"/>
+<mask id="outline" maskUnits="userSpaceOnUse" x="-3" y="-3" width="102" height="70">
+<g fill="#fff" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8 L13 4 L34 29 C40 25 46 23 52 21 C56 12 65 9 72 12 C76 13.6 78 16 78.6 18.6 C84 18.6 88 20.6 90.6 24.6 C86 23 82 23 78 24 C76 38 63 48 50 48 C39 48 30 45 25 37 z" stroke-width="6"/></g>
+<g fill="#000" stroke="#000" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8 L13 4 L34 29 C40 25 46 23 52 21 C56 12 65 9 72 12 C76 13.6 78 16 78.6 18.6 C84 18.6 88 20.6 90.6 24.6 C86 23 82 23 78 24 C76 38 63 48 50 48 C39 48 30 45 25 37 z" stroke-width="0"/></g>
+</mask>
+<rect x="-3" y="-3" width="102" height="70" fill="#ffffff" mask="url(#outline)"/>
+<g fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M46 50 L45 60 L50 60"/><path d="M55 49 L56 60 L61 60"/></g>
+<circle cx="70.6" cy="19.6" r="2" fill="#ffffff"/>
 </svg>

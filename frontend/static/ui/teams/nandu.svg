@@ -1,13 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 102 70" width="102" height="70" role="img">
 <title>nandu</title>
-<g fill="#fff3d6" stroke="#fff3d6" stroke-linecap="round" stroke-linejoin="round"><path d="M36 36 L42 46 L35 60 L41 60" fill="none" stroke-width="7"/><path d="M46 36 L51 47 L48 60 L54 60" fill="none" stroke-width="7"/><path d="M56 26 C66 26 63 12 68 7" fill="none" stroke-width="8.6"/><path d="M8 34 C10 20 24 13 38 14 C50 14 60 20 60 28 C58 37 46 41 34 40 C28 45 18 46 12 43 C16 41 17 40 18 38 C14 39 10 38 8 34 z" stroke-width="3.6"/><path d="M64.80000000000001 7.6 a5.6 4.4 0 1 0 11.2 0 a5.6 4.4 0 1 0 -11.2 0 z" stroke-width="3.6"/><path d="M74.6 5.6 L84 9 L74.6 10.6 z" stroke-width="3.6"/></g>
-<path d="M36 36 L42 46 L35 60 L41 60" fill="none" stroke="#a08a72" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M46 36 L51 47 L48 60 L54 60" fill="none" stroke="#c2ab90" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M56 26 C66 26 63 12 68 7" fill="none" stroke="#c2ab90" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M8 34 C10 20 24 13 38 14 C50 14 60 20 60 28 C58 37 46 41 34 40 C28 45 18 46 12 43 C16 41 17 40 18 38 C14 39 10 38 8 34 z" fill="#8d7d6d"/>
-<path d="M16 30 C22 32 26 36 24 41 M25 24 C32 28 35 33 33 39 M36 20 C43 25 45 31 42 38" fill="none" stroke="#5f5145" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M64.80000000000001 7.6 a5.6 4.4 0 1 0 11.2 0 a5.6 4.4 0 1 0 -11.2 0 z" fill="#c2ab90"/>
-<path d="M74.6 5.6 L84 9 L74.6 10.6 z" fill="#7a664f"/>
-<path d="M65.6 5 C67.6 3.2 71 3 73 4.4" fill="none" stroke="#3b2c20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M70 7.2 a1.4 1.4 0 1 0 2.8 0 a1.4 1.4 0 1 0 -2.8 0 z" fill="#2a1708"/>
+<mask id="outline" maskUnits="userSpaceOnUse" x="-3" y="-3" width="102" height="70">
+<g fill="#fff" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M8 34 C10 20 24 13 38 14 C46 14 52 17 56 22 C62 21 61 12 65 6 C68 1.6 75 2 77 5.4 L86 9 L76.6 11 C72 13 70 16 68 22 C66 30 60 36 52 38 C46 40 40 41 34 40 C28 45 18 46 11 43 C8 41 7.4 38 8 34 z" stroke-width="6"/></g>
+<g fill="#000" stroke="#000" stroke-linecap="round" stroke-linejoin="round"><path d="M8 34 C10 20 24 13 38 14 C46 14 52 17 56 22 C62 21 61 12 65 6 C68 1.6 75 2 77 5.4 L86 9 L76.6 11 C72 13 70 16 68 22 C66 30 60 36 52 38 C46 40 40 41 34 40 C28 45 18 46 11 43 C8 41 7.4 38 8 34 z" stroke-width="0"/></g>
+</mask>
+<rect x="-3" y="-3" width="102" height="70" fill="#ffffff" mask="url(#outline)"/>
+<g fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M36 42 L41 49 L36 61 L41 61"/><path d="M48 41 L52 49 L49 61 L54 61"/></g>
+<circle cx="71.6" cy="7" r="2" fill="#ffffff"/>
 </svg>

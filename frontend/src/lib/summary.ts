@@ -19,6 +19,12 @@ export function luck(strength: number, average: number): number {
   return Math.round((strength - average) * 10) / 10 || 0;
 }
 
+/** The medallion for that luck: next to the table's average, it was neither good nor bad. */
+export function luckMedal(luck: number): "luckiest" | "unluckiest" | "even_luck" {
+  if (Math.abs(luck) <= 0.3) return "even_luck";
+  return luck > 0 ? "luckiest" : "unluckiest";
+}
+
 /** "+0.9", "−0.9", "0". */
 export function signed(n: number): string {
   return n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "0";

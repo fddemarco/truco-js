@@ -2,7 +2,7 @@
   import type { CardModel } from "$lib/api/client";
   import { cardName, tantoCards, type Suit } from "$lib/cards";
   import { t } from "$lib/i18n.svelte";
-  import { luck, signed, type Summary } from "$lib/summary";
+  import { luck, luckMedal, signed, type Summary } from "$lib/summary";
   import StatTile from "./StatTile.svelte";
 
   /** One player's numbers, or a team's: the general summary's medallions, with the same names. */
@@ -24,6 +24,7 @@
       | "mvp"
       | "luckiest"
       | "unluckiest"
+      | "even_luck"
       | "strongest_hand"
       | "best_tanto"
       | "rondas"
@@ -44,7 +45,7 @@
   const tiles = $derived<Tile[]>([
     // a partido that was halfway when the points began to be counted has none
     ...(s.points == null ? [] : [{ key: "mvp" as const, value: s.points }]),
-    { key: lucky < 0 ? "unluckiest" : "luckiest", value: signed(lucky) },
+    { key: luckMedal(lucky), value: signed(lucky) },
     {
       key: "strongest_hand",
       cards: s.best_hand.cards,

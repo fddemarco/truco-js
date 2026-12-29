@@ -154,6 +154,7 @@ export const es = {
   "statTitle.mvp": "MVP",
   "statTitle.luckiest": "Suertudo",
   "statTitle.unluckiest": "Mala racha",
+  "statTitle.even_luck": "Ni fu ni fa",
   "statTitle.strongest_hand": "Mejor mano",
   "statTitle.best_tanto": "Mejor tanto",
   "statTitle.liar": "Mentiroso",
@@ -176,13 +177,14 @@ export const es = {
   "stat.prudent": "El más prudente: {name} (no quiero o al mazo: {value}).",
   "end.tabs": "Resúmenes",
   "end.general": "General",
-  "end.toTeam": "Volver a {team}",
   "playerText.mvp":
     "Puntos que trajo {name}: {value}. Con su carta, con su tanto o con un canto que no le quisieron.",
   "playerText.luckiest":
-    "Las cartas de {name} fueron mejores que las de la mesa, o iguales: {value} de fuerza en promedio.",
+    "Las cartas de {name} fueron mejores que las de la mesa: {value} de fuerza en promedio.",
   "playerText.unluckiest":
     "Las cartas de {name} fueron peores que las de la mesa: {value} de fuerza en promedio.",
+  "playerText.even_luck":
+    "Las cartas de {name} fueron casi como las de la mesa: {value} de fuerza en promedio.",
   "playerText.strongest_hand": "La mejor mano que tuvo: la {mano}, con {cards}.",
   "playerText.best_tanto": "El mejor tanto que tuvo: {value} en la mano {mano}, con {cards}.",
   "playerText.rondas": "Rondas ganadas con cartas de {name}: {value}.",
