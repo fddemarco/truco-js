@@ -96,7 +96,7 @@ describe.each([4, 6])("the levels with partners, %i players", (players) => {
 
   it("make their señas on the cards they really have", () => {
     let senas = 0;
-    play(table("team:champion~50"), 4, (obs, a) => {
+    play(table("team:champion~50"), 20, (obs, a) => {
       if (obs.seat % 2 || !isSena(a)) return;
       const cards: number[] = [];
       obs.myCards(cards);
