@@ -693,6 +693,7 @@ export const en: Record<SharedKey, string> = {
   "play.modeTitle.strict": "Strict",
   "play.modeTitle.interactive": "Interactive",
   "play.elo": "Elo {elo}",
+  "play.tierTitle.champion": "Legend",
   "play.tierTitle.high": "Masters",
   "play.tierTitle.medium": "Advanced",
   "play.tierTitle.low": "Beginners",

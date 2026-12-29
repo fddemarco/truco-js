@@ -12,6 +12,7 @@ import {
   TEAM_CHAMPION,
   TEAM_CORES,
   TEAM_LAYERS,
+  teamBotName,
   teamChampion,
   teamFormat,
   teamKey,
@@ -62,8 +63,7 @@ function teamCard(key: string, src: BotSources): BotCard | null {
   if (!core || !layer) return null;
   return {
     value: key,
-    name: core.label[src.locale],
-    sub: layer.label[src.locale],
+    name: teamBotName(core.key, layer.key, src.locale),
     elo,
     marker: coreMarker(core.key) as Marker | null,
   };
@@ -87,11 +87,18 @@ export function botCard(value: string, src: BotSources): BotCard | null {
   const saved = src.saved.find((b) => b.id === id);
   const card = saved && teamCard(teamKey(saved.core, saved.layer), src);
   if (!saved || !card) return null;
-  const sub = `${card.name} · ${card.sub}`;
-  return { ...card, value, name: saved.name, sub, marker: saved.marker ?? card.marker };
+  return { ...card, value, name: saved.name, sub: card.name, marker: saved.marker ?? card.marker };
 }
 
 const byElo = (a: BotCard, b: BotCard) => (b.elo ?? 0) - (a.elo ?? 0);
+
+/** Whether a choice is a level of the champion, one against one or with partners. */
+const isChampion = ({ value }: BotCard): boolean =>
+  !!championLevel(value) || ROSTER.some((b) => b.title && value === `rated:${b.key}`);
+
+/** The champions first, then the rest; each from the strongest. */
+const championsFirst = (a: BotCard, b: BotCard) =>
+  Number(isChampion(b)) - Number(isChampion(a)) || byElo(a, b);
 
 const cards = (values: string[], src: BotSources): BotCard[] =>
   values.flatMap((v) => botCard(v, src) ?? []);
@@ -148,7 +155,7 @@ export function withStory(menu: BotMenu, src: BotSources): BotMenu {
 
 const TIERS = ["high", "medium", "low"] as const;
 
-/** Every bot of this table size, in groups by title; `chosen` is listed even if it isn't one
+/** Every bot of this table size, in groups by title, the world champion in one of its own; `chosen` is listed even if it isn't one
  * of the picks. */
 export function botGroups(src: BotSources, chosen: string): BotGroup[] {
   const values = new Map<string, (typeof TIERS)[number]>();
@@ -159,7 +166,14 @@ export function botGroups(src: BotSources, chosen: string): BotGroup[] {
     if (rated) values.set(chosen, rated.tier);
   }
   const saved = src.saved.map((b) => `teamsaved:${b.id}`);
+  const champion = championOf(src.size);
+  values.delete(champion);
   return [
+    {
+      title: t("play.tierTitle.champion"),
+      tone: "champion" as const,
+      bots: cards([champion], src),
+    },
     { title: t("play.teamBotsSaved"), tone: "plain" as const, bots: cards(saved, src).sort(byElo) },
     ...TIERS.map((tier) => ({
       title: t(`play.tierTitle.${tier}`),
@@ -167,7 +181,7 @@ export function botGroups(src: BotSources, chosen: string): BotGroup[] {
       bots: cards(
         [...values].flatMap(([v, x]) => (x === tier ? [v] : [])),
         src,
-      ).sort(byElo),
+      ).sort(championsFirst),
     })),
     {
       title: t("play.serverBots"),

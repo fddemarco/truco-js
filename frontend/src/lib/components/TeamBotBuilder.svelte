@@ -15,6 +15,7 @@
     coreMarker,
     TEAM_CORES,
     TEAM_LAYERS,
+    teamBotName,
     teamKey,
     teamRating,
     type SavedTeamBot,
@@ -38,13 +39,7 @@
 
   onMount(() => (saved = loadTeamBots()));
 
-  function label(key: string, options: typeof TEAM_CORES): string {
-    return options.find((o) => o.key === key)?.label[i18n.locale] ?? key;
-  }
-
-  function nameFor(c: string, l: string): string {
-    return `${label(c, TEAM_CORES)} · ${label(l, TEAM_LAYERS)}`;
-  }
+  const nameFor = (c: string, l: string): string => teamBotName(c, l, i18n.locale);
 
   /** A combination's Elo in 2 v 2 and 3 v 3. */
   function elos(core: string, layer: string): string {

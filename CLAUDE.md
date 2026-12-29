@@ -15,6 +15,7 @@ Each fact has one home. Read the one you need, and change it in the same pull re
 | What holds for everything | this file, `backend/CLAUDE.md`, `frontend/CLAUDE.md` |
 | One game, or one part of the app | `.claude/rules/<name>.md`: loaded by itself when a file it is about is read; `ls .claude/rules` |
 | What a file does | its own header comment, never a list in a doc |
+| Which word we use for each thing, and what it means | `docs/vocabulary.md`: read it before naming something |
 | A game's rules (the spec, in Spanish) | `docs/reglamento-<game>.md`; truco's other versions, `docs/truco-variants.md` |
 | The files every game has, and how to add one | `docs/adding-a-game.md` |
 | The API | `docs/api.md`, and a game's own routes in `docs/api/<game>.md` |

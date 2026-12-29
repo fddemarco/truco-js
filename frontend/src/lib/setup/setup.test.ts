@@ -2,7 +2,15 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { CHARACTERS } from "$lib/avatar/avatar";
 import { dicePool } from "$lib/bots/dice";
 import { CHAMPION, ROSTER } from "$lib/bots/roster";
-import { saveTeamBot, loadTeamBots, TEAM_CHAMPION, teamChampion } from "$lib/bots/teams";
+import {
+  saveTeamBot,
+  loadTeamBots,
+  TEAM_CHAMPION,
+  TEAM_CORES,
+  TEAM_LAYERS,
+  teamChampion,
+  teamKey,
+} from "$lib/bots/teams";
 import { botCard, botGroups, botSeat, championOf, shortlist, type BotSources } from "./bots";
 import { firstSeats, rollBots, withCharacter } from "./seats";
 import { DEFAULT_SETUP, formatOf, loadSetup, parseSetup, saveSetup, SIZES } from "./setup";
@@ -98,7 +106,39 @@ describe("the bots a table offers", () => {
       client_bot: "team:prolijo@socio",
       marker: "ojo",
     });
-    expect(botGroups(saved, "")[0].bots[0]).toMatchObject({ name: "Mío" });
+    expect(botGroups(saved, "")[1].bots[0]).toMatchObject({ name: "Mío" });
+  });
+
+  it("gives the world champion a group of its own, the first one", () => {
+    for (const size of SIZES) {
+      const [first, ...rest] = botGroups(src(size), championOf(size));
+      expect(first.bots.map((b) => b.value)).toEqual([championOf(size)]);
+      expect(rest.flatMap((g) => g.bots.map((b) => b.value))).not.toContain(championOf(size));
+    }
+  });
+
+  it("puts the champions first in every group, and each from the strongest", () => {
+    for (const size of SIZES)
+      for (const group of botGroups(src(size), championOf(size)).filter(
+        (g) => g.tone !== "plain",
+      )) {
+        const named = group.bots.map((b) => /^Campeón/.test(b.name));
+        expect(named).toEqual([...named].sort((a, b) => Number(b) - Number(a)));
+        for (const champions of [true, false]) {
+          const elos = group.bots.filter((_, i) => named[i] === champions).map((b) => b.elo!);
+          expect(elos).toEqual([...elos].sort((a, b) => b - a));
+        }
+      }
+  });
+
+  it("gives no two rule bots the same name, in either language", () => {
+    for (const locale of ["es", "en"] as const) {
+      const names = TEAM_CORES.flatMap((c) =>
+        TEAM_LAYERS.map((l) => botCard(teamKey(c.key, l.key), { ...src(4), locale })!.name),
+      );
+      expect(new Set(names).size).toBe(names.length);
+    }
+    expect(botCard("team:sheriff@liar", src(4))!.name).toBe("Sheriff mentiroso");
   });
 
   it("lists every bot by Elo in groups, the chosen one included", () => {
