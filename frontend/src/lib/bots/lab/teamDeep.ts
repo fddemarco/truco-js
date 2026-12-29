@@ -192,12 +192,13 @@ export class TeamHand {
   private imitate(spec: BotSpec, partidos: number, noise: number): Collected {
     this.episodes = [];
     // One per seat, like everyone; their señas are already made when they are asked.
-    const teachers = buildLineup(specsOf(spec));
+    const teachers = buildLineup(specsOf(spec).map(({ family, params }) => ({ family, params })));
     let steps = 0;
     let manos = 0;
     for (let i = 0; i < partidos; i++) {
       const team = i & 1;
       const seats = this.seat(team, this.mine, this.pool[this.rng.int(this.pool.length)]);
+      for (const t of teachers) t.reset?.();
       const p = this.newPartido(this.rng, this.o.randomStart);
       const mute = this.rng.next() < this.o.mute;
       const e: Episode = { tokens: [], steps: [] };
@@ -213,7 +214,22 @@ export class TeamHand {
           const bot = seats[at] as TeamDeepBot;
           const obs = this.signal(m, bot, this.rng);
           const n = bot.think(obs);
-          const action = teachers[(at >> 1) % teachers.length].act(obs, this.rng);
+          const teacher = teachers[(at >> 1) % teachers.length];
+          if (teacher instanceof TeamDeepBot) {
+            // Another net teaches how much it likes each move, not only the one it picks.
+            teacher.think(obs);
+            if (n > 1)
+              e.steps.push({
+                x: copySparse(bot.x),
+                mask: bot.mask.slice(),
+                seen: 0,
+                target: teacher.p.slice(),
+              });
+            const move = n > 1 && this.rng.next() < noise ? this.randomMove(bot.mask, n) : -1;
+            m.apply(teamActionOf(obs, move < 0 ? bot.best() : move, bot.slots));
+            continue;
+          }
+          const action = teacher.act(obs, this.rng);
           let move = moveFor(action, bot.slots);
           // The teacher may go where the net can't: a seña of its own, a fold that loses all.
           if (isSena(action) || move < 0 || !bot.mask[move]) move = bot.best();

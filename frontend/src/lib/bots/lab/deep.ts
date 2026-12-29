@@ -110,6 +110,30 @@ export function copySparse(x: Sparse): Sparse {
   } as unknown as Sparse;
 }
 
+/** A net of `hidden` units that plays exactly like `net`: the new ones read the inputs at random
+ * and nothing listens to them yet, so training goes on from there with more room. */
+export function widen(net: DeepNet, hidden: number, rng: Rng): DeepNet {
+  const { hidden: H, history } = net.shape;
+  if (history !== "stats" || hidden < H) throw new Error(`deep: can't widen ${H} to ${hidden}`);
+  const out = new DeepNet({ ...net.shape, hidden }).init(rng);
+  const inputs = net.at.b1 / H;
+  /** Keeps `net`'s block in the corner; `mute`: its new rows say nothing. */
+  const copy = (name: string, rows: number, cols: number, wide: number, mute = 0) => {
+    for (let i = 0; i < rows; i++)
+      for (let j = 0; j < cols; j++)
+        out.w[out.at[name] + i * wide + j] = net.w[net.at[name] + i * cols + j];
+    for (let i = rows; i < rows + mute; i++)
+      for (let j = 0; j < cols; j++) out.w[out.at[name] + i * wide + j] = 0;
+  };
+  copy("w1", inputs, H, hidden);
+  copy("b1", 1, H, hidden);
+  copy("w2", H, H, hidden, hidden - H);
+  copy("b2", 1, H, hidden);
+  copy("wp", H, MOVES, MOVES, hidden - H);
+  copy("bp", 1, MOVES, MOVES);
+  return out;
+}
+
 export type LossOptions = Pick<DeepOptions, "learn" | "entropy" | "proximal" | "magnet">;
 export type LossStats = { steps: number; loss: number; entropy: number; kl: number };
 

@@ -23,6 +23,8 @@
  *                                                  the same for a team net (teamDeep.ts), one per format;
  *                                                  --keep saves it at those minutes too.
  *                                                  --share 1: the kind that sees its team's cards
+ *                                                  --widen 128: --init's net with more units
+ *                                                  --teacher <net> --teach 200000: also after --init
  *                                                  --partidos 3000000: so many, instead of --minutes
  *                                                  --state <file>: go on from there after a stop
  *   team compare "<a;b;...>" [--players 4|6] [--share 1] [--vs local-sheriff-table@liar] [--units 1000] [--rows 1]
