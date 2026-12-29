@@ -84,6 +84,9 @@ export class TeamHand {
   private episodes: Episode[] = [];
 
   handle(job: TeamJob): unknown {
+    // The trainer moves the weights between jobs.
+    this.net?.changed();
+    this.avg?.changed();
     switch (job.do) {
       case "start": {
         this.o = job.o as TeamDeepOptions;
@@ -115,6 +118,7 @@ export class TeamHand {
           if (mix(i, job.epoch) % job.parts !== job.part) continue;
           episodeGradient(this.net, this.episodes[i], this.g, this.o, job.scale, this.avg, out);
         }
+        this.net.settle(this.g);
         return out;
       }
     }

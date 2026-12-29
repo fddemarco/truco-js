@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help install dev dev-api dev-web test test-api test-web coverage lint fmt gen-api build clean migrate migration win-rates golden party-views shop-prices marketing
+.PHONY: help install dev dev-api dev-web test test-api test-web coverage lint fmt gen-api build clean migrate migration win-rates golden party-views shop-prices net-simd marketing
 
 API_PORT ?= 8000
 # 0.0.0.0 lets other machines on the network play (online multiplayer)
@@ -64,6 +64,10 @@ party-views: ## Record Modo Fiesta table views per modifier for the frontend's t
 
 shop-prices: ## Write what the shop's things cost and what gifts pay for the server (backend/app/accounts/prices.json)
 	cd frontend && pnpm exec vitest run src/lib/shop/prices.test.ts -u
+
+net-simd: ## Compile the lab's net passes, frontend/src/lib/bots/lab/netSimd.c (needs clang and lld)
+	cd frontend/src/lib/bots/lab && clang --target=wasm32 -O3 -msimd128 -mbulk-memory -ffp-contract=off -nostdlib \
+		-Wl,--no-entry -Wl,--export=__heap_base -Wl,--strip-all -o netSimd.wasm netSimd.c && chmod 644 netSimd.wasm
 
 marketing: ## Make Google Play's images, the social posts and the videos into data/marketing/ (needs ffmpeg)
 	cd tools/marketing && pnpm install --frozen-lockfile && pnpm exec playwright install chromium

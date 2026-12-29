@@ -267,6 +267,9 @@ export class DeepHand {
   private readonly rule = new SmartBot({ lead1: "low", lead2: "low" });
 
   handle(job: DeepJob): unknown {
+    // The trainer moves the weights between jobs.
+    this.net?.changed();
+    this.avg?.changed();
     switch (job.do) {
       case "start": {
         this.o = job.o;
@@ -492,6 +495,7 @@ export class DeepHand {
       if (mix(i, epoch) % parts !== part) continue;
       episodeGradient(this.net, this.episodes[i], this.g, this.o, scale, this.avg, out);
     }
+    this.net.settle(this.g);
     return out;
   }
 }
