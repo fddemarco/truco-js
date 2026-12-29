@@ -19,9 +19,11 @@ import {
   TEAM_CHAMPION,
   TEAM_CORES,
   TEAM_LAYERS,
+  TEAM_NET_KEYS,
+  TEAM_NETS,
   teamKey,
 } from "../teamCatalog.ts";
-import { championSpec } from "../teamChampions.ts";
+import { championSpec, netSpec } from "../teamChampions.ts";
 import { SAVED } from "./catalog.ts";
 import { DEFAULTS } from "./deep.ts";
 import { lineup, lineupOf, mesa, metricOf } from "./mesaGame.ts";
@@ -82,6 +84,14 @@ export const SHARED_HELD_OUT = [
   "planner:samples=16,share=1",
 ];
 
+/** What a net trains against unless told otherwise: every rule bot of `pool` as it is, and again
+ * wanting a falta envido only with 90% to win it (`faltaReader.ts`). With only the first, a net
+ * sings the falta at will; with only the second, it plays worse against everybody else (notes
+ * 0144 to 0147). `compare` keeps to the first, so that its numbers go on meaning the same. */
+export function withReaders(pool: readonly string[]): string[] {
+  return [...pool, ...pool.filter((b) => !b.includes("+")).map((b) => `reads-falta/90/${b}`)];
+}
+
 type Flags = Record<string, string>;
 const pct = (x: number) => `${((x + 1) * 50).toFixed(1)}%`;
 const gain = (d: { mean: number; ci: number }) =>
@@ -97,7 +107,7 @@ export async function teamDeep(f: Flags, print: (row: string) => void): Promise<
   const slug = f.slug ?? `team-deep-${players}`;
   const init = f.init ? resolveTeam(f.init) : null;
   const share = Number(init?.params?.share ?? f.share ?? 0) === 1;
-  const pool = (f.pool?.split(";") ?? (share ? SHARED_POOL : TEAM_POOL)).map(lineup);
+  const pool = (f.pool?.split(";") ?? withReaders(share ? SHARED_POOL : TEAM_POOL)).map(lineup);
   if (!f.pool) pool.push(champion(players));
   const like = share ? "local-sheriff-table@oracle" : "local-sheriff-table@live";
   const gate = f.gate ?? like;
@@ -313,6 +323,20 @@ export function teamPromote(name: string, players: number): string {
   return `${metricOf(players)}${kind} champion: ${name}`;
 }
 
+/** Puts a saved net among the ones the table offers besides the champion, as `key` (`TEAM_NETS`):
+ * `teamNets.json`. The champions stay in their own file, and this one keeps its own copy, so a
+ * promotion never changes it. */
+export function teamOffer(name: string, key: string, players: number): string {
+  if (!TEAM_NETS.some((n) => n.key === key)) throw new Error(`${key} isn't in TEAM_NETS yet`);
+  const { family, params } = resolveTeam(name);
+  if (family !== "team-deep") throw new Error(`${name} is not a team-deep net`);
+  const path = new URL("../teamNets.json", import.meta.url);
+  const all = JSON.parse(readFileSync(path, "utf8"));
+  all[key] = { ...all[key], [metricOf(players)]: { bot: name, spec: { family, params } } };
+  writeFileSync(path, `${JSON.stringify(all, null, 2)}\n`);
+  return `${key}, ${metricOf(players)}: ${name}`;
+}
+
 type Rating = { elo: number; error: number; tier: string };
 
 /** Every team bot a table offers (`teamCatalog.ts`), rated by a round robin on every core: by
@@ -325,7 +349,8 @@ export async function teamRoster(
   const bots = [
     ...TEAM_CHAMPION.levels
       .flatMap((l) => [l.key, sharedKey(l.key)])
-      .map((key) => lineupOf(key, [championSpec(key, players)!])),
+      .concat(TEAM_NET_KEYS)
+      .map((key) => lineupOf(key, [netSpec(key, players)!])),
     ...TEAM_CORES.flatMap((c) =>
       TEAM_LAYERS.map((l) => lineupOf(teamKey(c.key, l.key), [resolveTeam(labName(c.key, l.key))])),
     ),

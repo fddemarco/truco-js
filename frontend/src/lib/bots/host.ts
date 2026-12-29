@@ -32,8 +32,8 @@ import { Duel } from "./sim/duel.ts";
 import { isSena, Mesa } from "./sim/mesa.ts";
 import { Rng } from "./sim/rng.ts";
 import { botSpec, CHAMPION, ratedBot } from "./roster.ts";
-import { buildChampion } from "./teamChampions.ts";
-import { buildTeamBot, isShared, senasKey, soloSpec, teamChampion } from "./teams.ts";
+import { buildChampion, buildNet } from "./teamChampions.ts";
+import { buildTeamBot, isShared, senasKey, soloSpec, teamChampion, teamNet } from "./teams.ts";
 
 type State = Pick<
   BotState,
@@ -224,14 +224,17 @@ type Hosted = { token: string; solo: Bot; team: TeamBot | null; shared: TeamBot 
 
 /** The one against one and team players of a `client_bot` name. The champion is each mode's
  * own: whoever sits as one champion plays as the other, at the same level, where the table asks
- * for it. */
+ * for it, and so does one of the other nets (`TEAM_NETS`). */
 function hosted(h: HostedBot, players: number): Hosted | null {
   const name = senasKey(h.name);
   const champion = buildChampion(name, players);
-  const own = champion ?? buildTeamBot(h.name);
-  const rated = champion
-    ? (ratedBot(name.replace(teamChampion(), CHAMPION.key)) ?? CHAMPION).spec
-    : botSpec(h.name);
+  const net = teamNet(name);
+  const own = champion ?? buildNet(name, players) ?? buildTeamBot(h.name);
+  const solo1 = net ? CHAMPION.key + (net.level ? `~${net.level}` : "") : null;
+  const rated =
+    champion || net
+      ? (ratedBot(solo1 ?? name.replace(teamChampion(), CHAMPION.key)) ?? CHAMPION).spec
+      : botSpec(h.name);
   if (!own && !rated) return null;
   const solo = build(rated ?? soloSpec(h.name)!);
   const team = own ?? (players > 2 ? buildChampion(teamChampion(), players) : null);

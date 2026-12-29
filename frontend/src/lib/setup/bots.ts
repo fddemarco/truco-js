@@ -1,7 +1,7 @@
 /**
  * The bots a table can seat, as the setup screens show and send them. A choice is a string:
  * "rated:<roster key>" (one against one), "team:champion" (or a level of it),
- * "team:<core>@<layer>" or "teamsaved:<builder id>" (with partners), or "preset:<key>" (the server's own).
+ * "team:<net>" (`TEAM_NETS`), "team:<core>@<layer>" or "teamsaved:<builder id>" (with partners), or "preset:<key>" (the server's own).
  */
 import type { BotPreset, Marker, SeatSetup } from "$lib/api/client";
 import { CHAMPION, ROSTER } from "$lib/bots/roster";
@@ -15,6 +15,7 @@ import {
   teamChampion,
   teamFormat,
   teamKey,
+  teamNet,
   teamPicks,
   teamRating,
   type SavedTeamBot,
@@ -49,6 +50,11 @@ function teamCard(key: string, src: BotSources): BotCard | null {
     const name = TITLES[level.title][src.locale];
     const sub = src.wholeTeam ? t("setup.sharedBot") : t("setup.senasBot");
     return { value: key, name, sub, elo, marker: TEAM_CHAMPION.marker as Marker };
+  }
+  const net = teamNet(key)?.net;
+  if (net) {
+    const name = net.label[src.locale];
+    return { value: key, name, sub: net.hint[src.locale], elo, marker: net.marker as Marker };
   }
   const m = /^team:(.+)@(.+)$/.exec(key);
   if (!m) return null;
@@ -106,7 +112,7 @@ export function shortlist(src: BotSources, count = 6): BotCard[] {
   const styles = new Map<string, string>(); // a style's best: picks come strongest first
   for (const { key } of teamPicks(teamFormat(src.size))) {
     const style = key.split("@")[0];
-    if (!championLevel(key) && !styles.has(style)) styles.set(style, key);
+    if (!championLevel(key) && !teamNet(key) && !styles.has(style)) styles.set(style, key);
   }
   const levels = TEAM_CHAMPION.levels.map((l) => l.key);
   const others = [...styles.values()].slice(0, count - levels.length);

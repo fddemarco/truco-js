@@ -27,6 +27,7 @@ The loop for improving them is the `bot-lab` skill, and what was learned is in `
 - With partners, a bot is a core strategy and a seña layer, `<core>@<layer>` (`team.ts`), so that any core uses the señas in the same way. The champion with partners is a net (`teamdeep.ts`), and never goes to the mazo, since its partners may be people.
 - **It is of two kinds per format:** `team:champion` uses señas, and `team:shared` sees its whole team's cards and sits when the player plays a whole team alone (`docs/adr/2026-12-28-two-kinds-of-team-champion.md`).
 - The rule cores on offer fold a truco their card on the table is winning. Train and measure against their `-table` versions, or a net learns to sing trucos it has already lost (note 0123).
+- They also pay a falta envido as easily as an envido, so a net that meets only them sings it at will. Train against each one twice, as it is and as `reads-falta/90/<bot>` (`lab/faltaReader.ts`), which `team deep` does by default; `team falta` measures how a bot sings it.
 - `cfr.json` is imported only by `cfr.ts`, and `teamChampions.json` only by `teamChampions.ts`: they are big, and the setup page must not load them.
 
 ## At the table
@@ -34,6 +35,8 @@ The loop for improving them is the `bot-lab` skill, and what was learned is in `
 - `host.ts` turns the server's `BotState` into a sim position, dealing the hidden cards at random among those that replay the moves. When nothing replays it answers null, and the server's bot plays that move (ADR 0010).
 - `roster.ts` has the bots on offer: `PICKS`, with their Elo and tier in `roster.json`. The champion is there at several levels, each with its title (`titles.ts`).
   A level forgets and misjudges, and never moves at random (`levels.ts`, `docs/adr/2026-12-28-weaker-bots-forget-and-misjudge.md`).
+- **The other team nets on offer** are `TEAM_NETS` (`teamCatalog.ts`): one line each and, in `teamNets.json`, a net per table size (`pnpm lab team offer <net> --as <key>`).
+  Menus, dice and the story call them `team:<key>`, and `team:<key>~50` is a weaker level. A new one needs its place in `EXTRA` (`lib/story/opens.ts`).
 - `teams.ts` offers team bots, the fair ones only: never the oracle, the planner, codes or cliques. A combination the player builds is kept in the browser for 30 days after its last save.
 - Any of them plays in any format and mode; the champion on offer is each mode's own.
 - A 1 v 1 win over the champion is sent as training material (`lib/training.ts`). Any failure there is dropped in silence.

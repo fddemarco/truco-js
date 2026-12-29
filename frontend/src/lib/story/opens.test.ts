@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ROSTER } from "$lib/bots/roster";
-import { TEAM_CHAMPION, TEAM_CORES, TEAM_LAYERS, teamKey } from "$lib/bots/teams";
+import { TEAM_CHAMPION, TEAM_CORES, TEAM_LAYERS, TEAM_NET_KEYS, teamKey } from "$lib/bots/teams";
 import { flags, type Flags } from "$lib/flags";
 import { everyStyleOpen, keeperOf, localIsOpen, openedBy } from "./opens";
 import {
@@ -73,6 +73,7 @@ describe("the bots the story opens", () => {
     const shut = [
       ...ROSTER.map((b) => `rated:${b.key}`),
       ...TEAM_CHAMPION.levels.map((l) => l.key),
+      ...TEAM_NET_KEYS,
       ...styles,
     ].filter((choice) => !keeperOf(choice));
     expect(shut.every((choice) => /envidioso|random/.test(choice))).toBe(true);

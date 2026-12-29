@@ -8,7 +8,7 @@
  * cards, and the coded and clique layers use agreed codes the reglamento forbids (14.3, C.1):
  * they stay in the lab.
  *
- * A seat's bot travels as `team:champion` or `team:<core>@<layer>` (the server's `client_bot`), so a game keeps
+ * A seat's bot travels as `team:champion`, `team:<net>` (`TEAM_NETS`) or `team:<core>@<layer>` (the server's `client_bot`), so a game keeps
  * playing even if its saved combination is deleted or expires.
  */
 // Light imports only: the play page loads this module (the bots with tables load on demand).
@@ -20,7 +20,7 @@ import { isMarker } from "$lib/markers";
 import type { Tier } from "@juegos/lab/elo";
 import teamRoster from "./teamRoster.json" with { type: "json" };
 
-import { TEAM_CHAMPION, TEAM_CORES, TEAM_LAYERS, teamKey } from "./teamCatalog.ts";
+import { TEAM_CHAMPION, TEAM_CORES, TEAM_LAYERS, TEAM_NET_KEYS, teamKey } from "./teamCatalog.ts";
 
 export * from "./teamCatalog.ts";
 
@@ -154,7 +154,7 @@ export function teamRating(key: string, format: "parejas" | "redonda"): Rated | 
   return RATINGS[format]?.[key] ?? null;
 }
 
-/** The team bots a table offers in its grid: the champion's levels and, per style, its strongest seña layer and playing
+/** The team bots a table offers in its grid: the champion's levels, the other nets and, per style, its strongest seña layer and playing
  * alone; strongest first. */
 export function teamPicks(format: "parejas" | "redonda"): { key: string; rated: Rated }[] {
   const picks = TEAM_CORES.flatMap((c) => {
@@ -165,7 +165,7 @@ export function teamPicks(format: "parejas" | "redonda"): { key: string; rated: 
     const alone = layers.find((x) => x.key.endsWith("@alone"));
     return [...new Set([layers[0], alone])].filter((x) => x !== undefined);
   });
-  for (const { key } of TEAM_CHAMPION.levels) {
+  for (const key of [...TEAM_CHAMPION.levels.map((l) => l.key), ...TEAM_NET_KEYS]) {
     const rated = teamRating(key, format);
     if (rated) picks.push({ key, rated });
   }
