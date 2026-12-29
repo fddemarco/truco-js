@@ -51,6 +51,15 @@ const built = join(out, "_app");
 for (const file of readdirSync(built, { recursive: true }))
   if (!developer && /(^|\/)(vision_wasm_|vosk\.)[^/]*$/.test(file)) rmSync(join(built, file));
 
+// What the players' app doesn't have (left-out.ts): Google's sign-in is easy to find, if it slipped in.
+const { accounts } = published.features;
+if (!developer && (!accounts.app || accounts.deprecated))
+  for (const file of readdirSync(built, { recursive: true }))
+    if (/\.js$/.test(file) && readFileSync(join(built, file), "utf8").includes("GoogleSignIn")) {
+      console.error(`build-app: ${file} has the accounts, which are off (scripts/left-out.ts)`);
+      process.exit(1);
+    }
+
 // What a phone whose WebView is too old sees (capacitor.config.ts), in plain HTML it can draw.
 writeFileSync(
   join(out, "old-webview.html"),

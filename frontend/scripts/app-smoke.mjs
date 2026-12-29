@@ -71,13 +71,9 @@ const press = (selector, text) =>
 
 await send("Runtime.enable");
 console.log("webview:", await run("navigator.userAgent"));
-// Someone who has been here before, in Spanish, and signed in: no welcome dialog, and no Google. Their
-// token is made up, so the players' server is kept out of reach: they play offline.
+// Someone who has been here before, in Spanish: no welcome dialog. Nobody signs in to anything.
 await until("the app", () => run("!!document.querySelector('h1')"));
-await send("Network.enable");
-await send("Network.setBlockedURLs", { urls: ["*/api/account*"] });
 await run(`localStorage.setItem("profile", JSON.stringify({ name: "Prueba" }));
-  localStorage.setItem("account", "made up");
   localStorage.setItem("locale", "es"); location.href = "/"`);
 await until("the home screen", () => run("!!document.querySelector('[data-pet]')"));
 await wait(2000);

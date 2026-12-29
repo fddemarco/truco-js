@@ -8,7 +8,7 @@
  */
 import { DEVELOPER, IN_APP } from "$lib/flags";
 import { log } from "$lib/log";
-import { ITEMS, itemOf, type Item } from "./items";
+import { ITEMS, type Item } from "./items";
 import { addPaid, setPaid, use } from "./purse.svelte";
 
 export interface Cashier {
@@ -35,8 +35,8 @@ const theCashier = () =>
       ? import("./google").then((m) => m.google)
       : import("./pretend").then((m) => m.pretend));
 
-/** What is sold for money: each thing's product. */
-export const products = (): string[] => ITEMS.flatMap((item) => item.product ?? []);
+/** What is sold for money. */
+export const products = (): string[] => [...new Set(ITEMS.flatMap((item) => item.product ?? []))];
 
 /** Ask what is owned. False when nobody answered. */
 export async function restore(): Promise<boolean> {
@@ -70,16 +70,18 @@ export async function askPrices(): Promise<void> {
   }
 }
 
-/** Buy it with money, and use it. */
-export async function pay(item: Item): Promise<"bought" | "pending" | "cancelled" | "failed"> {
-  const { product } = item;
-  if (!product || till.busy) return "cancelled";
+/** Buy a product with money, and put on what it was bought for, if it was for one thing. */
+export async function pay(
+  product: string,
+  wanted?: Item,
+): Promise<"bought" | "pending" | "cancelled" | "failed"> {
+  if (till.busy) return "cancelled";
   till.busy = true;
   try {
     const outcome = await (await theCashier()).buy(product);
     if (outcome === "bought") {
       addPaid(product);
-      use(itemOf(item.id)!);
+      if (wanted) use(wanted);
     }
     if (outcome === "pending") till.pending = [...till.pending, product];
     log.info("shop.paid", { product, outcome });

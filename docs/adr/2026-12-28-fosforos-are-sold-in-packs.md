@@ -1,6 +1,6 @@
 # Fósforos are sold in packs and won with achievements, and pay for waits and ranked games
 
-- **Status:** Accepted. Built so far: the achievements pay, and winning doesn't. Nothing is sold for money yet
+- **Status:** Accepted. Built so far: the achievements pay, and winning doesn't. Nothing is sold for money yet. The packs, the ranked games and the season pass wait: [The app starts with no server, no login and one purchase](2026-12-29-one-purchase-and-no-server.md)
 - **Date:** 2026-12-28
 
 ## Context

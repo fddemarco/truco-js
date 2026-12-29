@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "$lib/api/client";
-import { itemOf } from "$lib/shop/items";
+import { itemOf, type Item } from "$lib/shop/items";
 import { addFosforos, buy, emptyPurse, gift, has, purse, spend } from "$lib/shop/purse.svelte";
 import { flags, type Flags } from "$lib/flags";
 import { account, erase, openAccounts, signIn, signOut, sync } from "./account.svelte";
@@ -10,7 +10,7 @@ vi.mock("./server.json", () => ({ default: { url: "", googleClientId: "ours" } }
 
 const switches = flags as Flags;
 const were = { ...switches };
-const back = itemOf("back-ojos")!;
+const back = itemOf("back-ojos") as Item & { price: number };
 
 /** The server, as far as these tests need it: what the account has, and what it was asked. */
 const server = {

@@ -1,6 +1,6 @@
 # Everyone signs in before the first game
 
-- **Status:** Accepted. Built behind the `accounts` flag, off until the players' server exists
+- **Status:** Superseded by [The app starts with no server, no login and one purchase](2026-12-29-one-purchase-and-no-server.md), until there is a server. Its code is kept, behind the `accounts` flag
 - **Date:** 2026-12-28
 
 ## Context

@@ -13,6 +13,11 @@ def published = web.parse(file('../../src/lib/published.json'))
 def playGamesId = published.features.achievements.app && !System.getenv('ANDROID_DEVELOPER')
     ? playGames.projectId : ''
 
+// Signing in with Google, its code and its libraries, is only in the builds with accounts, as in
+// scripts/left-out.ts: the developers' always, and the players' while their flag is on.
+def accounts = published.features.accounts
+def hasAccounts = System.getenv('ANDROID_DEVELOPER') || (accounts.app && !accounts.deprecated)
+
 android {
     namespace = "app.ignitro"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -37,6 +42,9 @@ android {
             // WhatsApp reads our stickers straight from the APK (StickersProvider.java).
             noCompress 'webp', 'png'
         }
+    }
+    sourceSets {
+        main.java.srcDirs += hasAccounts ? 'src/accounts/java' : 'src/noAccounts/java'
     }
     signingConfigs {
         release {
@@ -68,9 +76,11 @@ dependencies {
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
-    implementation "androidx.credentials:credentials:$credentialsVersion"
-    implementation "androidx.credentials:credentials-play-services-auth:$credentialsVersion"
-    implementation "com.google.android.libraries.identity.googleid:googleid:$googleIdVersion"
+    if (hasAccounts) {
+        implementation "androidx.credentials:credentials:$credentialsVersion"
+        implementation "androidx.credentials:credentials-play-services-auth:$credentialsVersion"
+        implementation "com.google.android.libraries.identity.googleid:googleid:$googleIdVersion"
+    }
     implementation "com.google.android.gms:play-services-games-v2:$playServicesGamesVersion"
     implementation project(':capacitor-android')
     implementation project(':capacitor-cordova-android-plugins')

@@ -15,7 +15,7 @@ it("are the ones the server has", async () => {
     [GIFT_ID]: GIFT,
     ...Object.fromEntries(levels.map((key) => [`achievement.${key}`, prizesOf([key])])),
   };
-  const sold = ITEMS.filter((item) => item.price > 0);
+  const sold = ITEMS.filter((item) => item.price);
   const items = Object.fromEntries(sold.map((item) => [item.id, item.price]));
   await expect(
     `${JSON.stringify({ welcome: WELCOME, gifts, items }, null, 2)}\n`,
