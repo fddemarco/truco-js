@@ -19,10 +19,12 @@
  *                                                  bots side by side on fresh deals, over the
  *                                                  pool and over bots held out of training
  *   team deep [--players 4|6] [--share 1] [--minutes 30] [--hidden 32] [--layer live] [--teach 16000 | --init <net>]
- *        [--mixed 0.25] [--mute 0.25] [--self 0.25] [--checks 3] [--keep 1,2,5] [--slug name --hypothesis "..."]
+ *        [--mixed 0.1] [--mute 0.15] [--self 0.2] [--checks 3] [--keep 1,2,5] [--slug name --hypothesis "..."]
  *                                                  the same for a team net (teamDeep.ts), one per format;
  *                                                  --keep saves it at those minutes too.
  *                                                  --share 1: the kind that sees its team's cards
+ *                                                  --widen 128: --init's net with more units
+ *                                                  --teacher <net> --teach 200000: also after --init
  *                                                  --partidos 3000000: so many, instead of --minutes
  *                                                  --state <file>: go on from there after a stop
  *   team compare "<a;b;...>" [--players 4|6] [--share 1] [--vs local-sheriff-table@liar] [--units 1000] [--rows 1]

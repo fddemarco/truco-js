@@ -13,6 +13,7 @@ import { Pool } from "@juegos/lab/pool";
 import { roundRobin } from "@juegos/lab/ratings";
 import { DeepNet } from "../bots/deep.ts";
 import { teamShape } from "../bots/teamdeep.ts";
+import { Rng } from "../sim/rng.ts";
 import {
   labName,
   sharedKey,
@@ -25,7 +26,7 @@ import {
 } from "../teamCatalog.ts";
 import { championSpec, netSpec } from "../teamChampions.ts";
 import { SAVED } from "./catalog.ts";
-import { DEFAULTS } from "./deep.ts";
+import { DEFAULTS, widen } from "./deep.ts";
 import { lineup, lineupOf, mesa, metricOf } from "./mesaGame.ts";
 import { resolveTeam } from "./team.ts";
 import { TeamDeepTrainer } from "./teamDeep.ts";
@@ -111,7 +112,10 @@ export async function teamDeep(f: Flags, print: (row: string) => void): Promise<
   if (!f.pool) pool.push(champion(players));
   const like = share ? "local-sheriff-table@oracle" : "local-sheriff-table@live";
   const gate = f.gate ?? like;
-  const shape = teamShape(init?.params ?? f);
+  // `--widen 128`: go on from `--init` with more units.
+  const from = init && DeepNet.parse(teamShape(init.params ?? {}), String(init.params?.weights));
+  const start = from && f.widen ? widen(from, Number(f.widen), new Rng(num("seed", 1))) : from;
+  const shape = start?.shape ?? teamShape(f);
   // `--state <file>`: what is trained so far is kept there, and a run that finds it goes on.
   const saved = f.state && existsSync(f.state) ? JSON.parse(readFileSync(f.state, "utf8")) : null;
   const trainer = new TeamDeepTrainer(
@@ -123,21 +127,23 @@ export async function teamDeep(f: Flags, print: (row: string) => void): Promise<
       share,
       layer: f.layer ?? String(init?.params?.layer ?? (share ? "alone" : "live")),
       // A team that sees all of its cards is always whole.
-      mixed: num("mixed", share ? 0 : 0.25),
-      mute: num("mute", 0.25),
-      batch: num("batch", 160),
+      mixed: num("mixed", share ? 0 : 0.1),
+      mute: num("mute", 0.15),
+      batch: num("batch", 400),
       epochs: num("epochs", DEFAULTS.epochs),
       minibatches: num("minibatches", DEFAULTS.minibatches),
       entropy: num("entropy", DEFAULTS.entropy),
       proximal: num("proximal", DEFAULTS.proximal),
-      replayShare: num("replay-share", 0.25),
-      selfShare: num("self", 0.25),
-      pfsp: num("pfsp", DEFAULTS.pfsp),
+      replayShare: num("replay-share", 0.5),
+      selfShare: num("self", 0.2),
+      // Evenly: drawn by how hard they are, the strong ones take most of the partidos, and the net
+      // forgets the others (notes 0163 to 0167).
+      pfsp: num("pfsp", 0),
       randomStart: num("random-start", DEFAULTS.randomStart),
       // Not the same partidos again.
       seed: num("seed", DEFAULTS.seed) + (saved ? saved.trainer.partidos : 0),
     },
-    init ? DeepNet.parse(shape, String(init.params?.weights)) : undefined,
+    start ?? undefined,
   );
   await trainer.ready();
   const units = num("check-units", 400);
@@ -183,13 +189,13 @@ export async function teamDeep(f: Flags, print: (row: string) => void): Promise<
   };
   try {
     if (init && !saved) await check("0", 0, 0);
-    if (!init && !saved) {
+    if ((!init || f.teach) && !saved) {
       const teacher = f.teacher ?? like;
       const partidos = num("teach", 16_000);
       const per = 320;
       let loss = 0;
       for (let k = 0; k < partidos; k += per) {
-        const lr = 0.002 * (1 - (0.9 * k) / partidos);
+        const lr = num("teach-lr", 0.002) * (1 - (0.9 * k) / partidos);
         loss = (await trainer.imitate(lineup(teacher), per, 0.1, lr)).loss;
       }
       lines.unshift(

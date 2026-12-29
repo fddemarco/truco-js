@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { checkGame } from "@juegos/lab/conformance";
 import { describe, expect, it } from "vitest";
-import { DeepNet } from "../bots/deep.ts";
+import { DeepNet, MOVES, Sparse } from "../bots/deep.ts";
 import { teamShape } from "../bots/teamdeep.ts";
 import { Rng } from "../sim/rng.ts";
-import { DEFAULTS, type Collected, type LossStats } from "./deep.ts";
+import { DEFAULTS, widen, type Collected, type LossStats } from "./deep.ts";
 import { lineup, lineupOf, mesa } from "./mesaGame.ts";
 import { TeamDeepTrainer, TeamHand, type TeamDeepOptions } from "./teamDeep.ts";
 import { SHARED_HELD_OUT, SHARED_POOL, TEAM_HELD_OUT, TEAM_POOL } from "./teamRun.ts";
@@ -56,6 +56,36 @@ describe("the lab's adapter for truco with partners", () => {
     for (const name of SHARED_HELD_OUT) expect(SHARED_POOL).not.toContain(name);
   });
 });
+
+it("widens a net without changing how it plays", () => {
+  const net = new DeepNet(shape).init(new Rng(3));
+  const wide = widen(net, 20, new Rng(4));
+  const rng = new Rng(5);
+  const mask = new Uint8Array(MOVES).fill(1);
+  const [p, q] = [new Float32Array(MOVES), new Float32Array(MOVES)];
+  for (let k = 0; k < 20; k++) {
+    const x = new Sparse(shape.inputs);
+    for (let i = 0; i < shape.inputs!; i++) if (rng.next() < 0.1) x.add(i, rng.next());
+    net.forward(x, null, mask, p);
+    wide.forward(x, null, mask, q);
+    for (let a = 0; a < MOVES; a++) expect(q[a]).toBeCloseTo(p[a], 5);
+  }
+});
+
+it("learns from another net how much it likes each move", async () => {
+  const trainer = new TeamDeepTrainer(options(4, { randomStart: 0.3 }));
+  await trainer.ready();
+  try {
+    const weights = new DeepNet(shape).init(new Rng(9)).toString();
+    const teacher = lineupOf("t", [{ family: "team-deep", params: { hidden: 8, weights } }]);
+    const losses: LossStats[] = [];
+    for (let k = 0; k < 6; k++) losses.push(await trainer.imitate(teacher, 40, 0.1, 0.005));
+    expect(losses.at(-1)!.steps).toBeGreaterThan(0);
+    expect(losses.at(-1)!.loss).toBeLessThan(losses[0].loss);
+  } finally {
+    await trainer.close();
+  }
+}, 30_000);
 
 describe.each([4, 6])("training a team net, %i players", (players) => {
   it("prices every legal move of the decisions it replays, the same twice", () => {
