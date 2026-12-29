@@ -1,6 +1,6 @@
 # The app starts with no server, no login and one purchase
 
-- **Status:** Accepted
+- **Status:** Accepted; what the purchase brings was widened by [The purchase brings the whole shop](2026-12-29-the-purchase-brings-the-whole-shop.md)
 - **Date:** 2026-12-29
 
 ## Context

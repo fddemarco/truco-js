@@ -1,5 +1,6 @@
 <script lang="ts">
   import AccountTrouble from "$lib/account/AccountTrouble.svelte";
+  import { flags } from "$lib/flags";
   import { t } from "$lib/i18n.svelte";
   import Sheet from "$lib/setup/Sheet.svelte";
   import { closeSheets, openSheet } from "$lib/setup/sheets";
@@ -31,7 +32,7 @@
           onclick={() => openSheet(pet.id)}>{t("shop.seePet", { name: nameOf(pet) })}</button
         >
       {:else if item.price === null}
-        <p class="text-center text-amber-50">{t("shop.full.only")}</p>
+        <p class="text-center text-amber-50">{t("shop.full.sheet")}</p>
         <PayFull wanted={item} />
       {:else}
         <button
@@ -45,6 +46,9 @@
           <p class="text-center text-sm text-amber-100">{t("shop.short", { n: missing })}</p>
         {/if}
         <p class="flex justify-center text-amber-200"><Fosforos n={purse.fosforos} /></p>
+        {#if flags.payments}
+          <p class="text-center text-sm text-amber-100">{t("shop.full.too")}</p>
+        {/if}
       {/if}
     </div>
   {/snippet}

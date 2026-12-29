@@ -6,6 +6,7 @@
  */
 import { accountsHere } from "$lib/account/token";
 import {
+  brings,
   itemOf,
   itemOfPet,
   ITEMS,
@@ -118,7 +119,7 @@ export const has = (item: Item): boolean =>
   !lacksPet(item) &&
   (item.price === 0 ||
     purse.bought.includes(item.id) ||
-    (!!item.product && purse.paid.includes(item.product)));
+    purse.paid.some((product) => brings(product, item)));
 
 /** What is in use in a place: the player's choice while they have it, else what everyone has. */
 function usedIn(place: string): Item | undefined {
