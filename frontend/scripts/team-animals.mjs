@@ -1,7 +1,9 @@
 /**
  * The animals of truco's teams (Los Pumas, Los Teros...), for the tabs of a partido's end: only
- * the outline, from the side, in white, since every panel they go on is dark. No colours and no
- * details inside but an eye, or the one line that tells the animal (the mulita's bands).
+ * the outline, in white, since every panel they go on is dark. No colours, and no details inside
+ * but a face or what tells the animal (the mulita's bands). Each has a pose of its own, so that
+ * two are told apart by their shape alone at the size of a tab, and none stands on four legs from
+ * the side: with no perspective they are a row of posts.
  * `pnpm gen-cards` writes them to static/ui/teams/<animal>.svg; which name has which animal is
  * in src/lib/teams.ts.
  *
@@ -14,51 +16,63 @@ const LINE = 3;
 const oval = (x, y, rx, ry = rx) =>
   `M${x - rx} ${y} a${rx} ${ry} 0 1 0 ${2 * rx} 0 a${rx} ${ry} 0 1 0 ${-2 * rx} 0 z`;
 
-const CAT = [
-  ["M20 28 C9 25 4 34 8 43", 3.5],
-  "M16 30 C18 21 30 20 40 22 C50 24 58 21 66 18 C74 18 78 26 74 33 C70 41 58 42 48 41 C38 42 30 45 22 42 C16 40 15 35 16 30 z",
-  ["M22 38 L20 48 L22 57 L25 57", 5],
-  ["M35 38 L36 57 L39 57", 5],
-  ["M55 36 L54 57 L57 57", 5],
-  ["M68 34 L69 57 L72 57", 5],
-  oval(76, 20, 10, 9),
-  oval(72, 11.5, 3),
-  oval(84, 23, 4.6, 3.8),
-];
-
 export const TEAM_ANIMALS = {
-  puma: { body: CAT, dots: [[79, 17.5]] },
+  // leaping
+  puma: {
+    body: [
+      ["M20 32 C12 34 8 28 4 20", 3.5],
+      "M16 34 C18 25 30 24 42 22 C52 20 60 15 68 13 C76 14 77 24 71 29 C62 36 50 35 42 36 C34 38 28 44 21 42 C16 40 15 37 16 34 z",
+      ["M21 38 L16 47 L6 54", 5],
+      ["M27 38 L25 48 L16 57", 5],
+      ["M64 28 L76 35 L87 34", 5],
+      ["M58 30 L69 41 L80 43", 5],
+      oval(78, 15, 9.5, 8.5),
+      oval(73, 7.5, 3),
+      oval(86, 18, 4.4, 3.6),
+    ],
+    dots: [[81, 13]],
+  },
+  // its face, from the front
   yaguarete: {
-    body: CAT,
+    body: [oval(48, 33, 25, 23), oval(28, 13, 8), oval(68, 13, 8), ["M39 45 H57", 16]],
+    lines: ["M43 38 H53 L48 43 z", "M48 43 V47 M41 49 C44 52 47 50 48 47 C49 50 52 52 55 49"],
     dots: [
-      [79, 17.5],
-      [27, 32],
-      [38, 30],
-      [49, 33],
-      [60, 30],
+      [38, 29],
+      [58, 29],
+      [48, 16],
+      [40, 19],
+      [56, 19],
+      [29, 37],
+      [67, 37],
     ],
   },
+  // in the water up to its back
   carpincho: {
     body: [
-      "M9 33 C8 20 22 14 38 15 C50 15 58 16 64 14 C68 9 78 9 84 12 C91 13 93 18 92 25 C91 30 84 31 77 31 C74 40 68 46 56 46 C42 48 28 48 18 45 C11 43 9 39 9 33 z",
-      ["M20 42 L19 57 L23 57", 6],
-      ["M34 42 L34 57 L38 57", 6],
-      ["M52 42 L52 57 L56 57", 6],
-      ["M65 38 L65 57 L69 57", 6],
-      oval(67, 11, 3),
+      "M8 44 C8 30 20 24 34 24 C44 24 50 24 54 18 C58 10 68 8 78 11 C88 12 91 18 90 26 C89 33 82 35 74 35 C72 38 71 41 71 44 z",
+      oval(60, 10, 3.6),
     ],
-    dots: [[77, 18.5]],
+    lines: [
+      "M2 54 C8 49 12 49 18 54 C24 59 28 59 34 54 C40 49 44 49 50 54 C56 59 60 59 66 54 C72 49 76 49 82 54 C86 57 90 58 94 55",
+    ],
+    dots: [[73, 18.5]],
   },
+  // sitting up, from the front
   vizcacha: {
     body: [
-      ["M20 51 C8 53 4 43 9 34", 4],
-      "M18 50 C12 33 25 21 42 21 C50 21 56 22 62 26 C70 34 68 50 58 56 C46 58 26 58 18 50 z",
-      oval(71, 27, 14, 11),
-      ["M63 18 L59 7", 6],
-      ["M72 17 L72 6", 6],
-      ["M56 55 L66 57", 4],
+      "M48 26 C62 28 68 42 65 52 C62 59 34 59 31 52 C28 42 34 28 48 26 z",
+      ["M37 57 H42", 5],
+      ["M54 57 H59", 5],
+      oval(48, 22, 15, 11.5),
+      ["M39 12 L36 3", 6.5],
+      ["M57 12 L60 3", 6.5],
     ],
-    dots: [[75, 24]],
+    lines: ["M44 41 V45 M52 41 V45", "M28 22 L20 20 M28 27 L20 29 M68 22 L76 20 M68 27 L76 29"],
+    dots: [
+      [42, 20],
+      [54, 20],
+      [48, 26],
+    ],
   },
   mulita: {
     body: [
@@ -72,40 +86,51 @@ export const TEAM_ANIMALS = {
     lines: ["M30 19 C26 28 26 39 28 49", "M42 16 C41 28 41 39 41 50", "M54 19 C57 28 57 39 55 49"],
     dots: [[79, 35]],
   },
+  // standing tall, with its crest
   tero: {
     body: [
-      "M4 38 L14 34 C24 22 40 20 52 21 C58 21 58 14 62 10 C67 5 76 7 77 13 L90 15.6 L76.6 18 C75 28 70 36 62 40 C52 46 32 45 18 38 z",
+      "M16 40 L28 32 C34 23 44 21 54 20 C59 18 58 12 61 8 C65 3 74 4 76 10 L88 12.6 L75.6 15 C74 26 68 34 58 37 C48 40 36 39 28 37 z",
     ],
-    lines: ["M62 9.4 C56 9 51 6.6 47 2.6", "M43 45 L42 60 L47 60", "M52 44 L54 60 L59 60"],
-    dots: [[69.6, 13]],
+    lines: [
+      "M60 7.4 C54 7 48 5 43 1",
+      "M46 41 L43 50 L46 60 L52 60",
+      "M54 41 L57 50 L55 60 L61 60",
+    ],
+    dots: [[68.6, 10.4]],
   },
+  // flying, from below
   chimango: {
     body: [
-      "M3 48 L18 38 C26 26 42 20 54 18 C58 10 66 6 73 8 C78 9.4 80.4 12 81 13.4 C87 13 90 18 87.4 25 C85.6 21.6 82.6 20.6 79.6 21 C77 36 66 45 52 46 C38 48 28 47 21 45 L10 53 z",
+      "M41 25 C33 17 20 13 3 18 L9 23 L7 28 L14 30 L14 35 L22 35 L24 40 C31 39 37 39 41 41 L38 59 L48 55 L58 59 L55 41 C59 39 65 39 72 40 L74 35 L82 35 L82 30 L89 28 L87 23 L93 18 C76 13 63 17 55 25 z",
+      "M41 26 V11 C41 1 54 0 56 7 C62 7 63 12 60.5 16 C58 13.4 55 13.4 55 16 V26 z",
     ],
-    lines: ["M46 48 L45 58 L50 58", "M55 47 L56 58 L61 58"],
-    dots: [[73, 15.6]],
+    dots: [[49.5, 9]],
   },
+  // looking out of its mud oven, on a branch
   hornero: {
-    body: [
-      "M4 32 L9 26 L27 32 C34 25 44 23 52 20 C56 11 65 8 72 11 C76 12.6 78 15 78.6 17.4 L91 22 L78 24 C76 38 64 49 50 49 C40 49 31 47 25 41 z",
+    body: ["M14 55 C10 26 26 6 48 6 C70 6 86 26 82 55 z"],
+    lines: [
+      "M4 58 H92",
+      "M34 55 C32 36 38 24 49 23 C60 23 66 34 65 42",
+      "M41 55 C39 44 43 35 51 35 C57 35 60 38 61 41 L72 45 L61 48 C60 51 60 53 60 55",
     ],
-    lines: ["M46 51 L45 60 L50 60", "M55 50 L56 60 L61 60"],
-    dots: [[70.6, 19]],
+    dots: [[53, 42]],
   },
+  // singing, with its tail up
   calandria: {
     body: [
-      "M5 8 L13 4 L34 29 C40 25 46 23 52 21 C56 12 65 9 72 12 C76 13.6 78 16 78.6 18.6 C84 18.6 88 20.6 90.6 24.6 C86 23 82 23 78 24 C76 38 63 48 50 48 C39 48 30 45 25 37 z",
+      "M7 6 L15 3 L32 31 C38 29 43 28 48 25 C49 14 57 8 65 10 C69 11 72 13 73 15 L84 6 L79 18 L87 23 L74 24 C73 40 60 50 47 50 C36 50 27 47 23 38 z",
     ],
-    lines: ["M46 50 L45 60 L50 60", "M55 49 L56 60 L61 60"],
-    dots: [[70.6, 19.6]],
+    lines: ["M43 52 L42 60 L47 60", "M52 52 L53 60 L58 60"],
+    dots: [[65, 18]],
   },
+  // running
   nandu: {
     body: [
-      "M8 34 C10 20 24 13 38 14 C46 14 52 17 56 22 C62 21 61 12 65 6 C68 1.6 75 2 77 5.4 L86 9 L76.6 11 C72 13 70 16 68 22 C66 30 60 36 52 38 C46 40 40 41 34 40 C28 45 18 46 11 43 C8 41 7.4 38 8 34 z",
+      "M10 34 C9 23 22 18 34 20 C44 21 50 26 55 28 C62 27 63 14 66 6 C68 0 77 0 79 5 L89 9 L78 11 C73 12 73 20 71 29 C69 37 60 41 50 41 C38 43 26 45 17 41 C13 40 10 38 10 34 z",
     ],
-    lines: ["M36 42 L41 49 L36 61 L41 61", "M48 41 L52 49 L49 61 L54 61"],
-    dots: [[71.6, 7]],
+    lines: ["M35 45 L24 48 L16 59 L11 56", "M46 44 L60 47 L64 59 L70 58"],
+    dots: [[72.6, 6.4]],
   },
 };
 

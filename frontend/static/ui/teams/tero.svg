@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 102 70" width="102" height="70" role="img">
 <title>tero</title>
 <mask id="outline" maskUnits="userSpaceOnUse" x="-3" y="-3" width="102" height="70">
-<g fill="#fff" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M4 38 L14 34 C24 22 40 20 52 21 C58 21 58 14 62 10 C67 5 76 7 77 13 L90 15.6 L76.6 18 C75 28 70 36 62 40 C52 46 32 45 18 38 z" stroke-width="6"/></g>
-<g fill="#000" stroke="#000" stroke-linecap="round" stroke-linejoin="round"><path d="M4 38 L14 34 C24 22 40 20 52 21 C58 21 58 14 62 10 C67 5 76 7 77 13 L90 15.6 L76.6 18 C75 28 70 36 62 40 C52 46 32 45 18 38 z" stroke-width="0"/></g>
+<g fill="#fff" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M16 40 L28 32 C34 23 44 21 54 20 C59 18 58 12 61 8 C65 3 74 4 76 10 L88 12.6 L75.6 15 C74 26 68 34 58 37 C48 40 36 39 28 37 z" stroke-width="6"/></g>
+<g fill="#000" stroke="#000" stroke-linecap="round" stroke-linejoin="round"><path d="M16 40 L28 32 C34 23 44 21 54 20 C59 18 58 12 61 8 C65 3 74 4 76 10 L88 12.6 L75.6 15 C74 26 68 34 58 37 C48 40 36 39 28 37 z" stroke-width="0"/></g>
 </mask>
 <rect x="-3" y="-3" width="102" height="70" fill="#ffffff" mask="url(#outline)"/>
-<g fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M62 9.4 C56 9 51 6.6 47 2.6"/><path d="M43 45 L42 60 L47 60"/><path d="M52 44 L54 60 L59 60"/></g>
-<circle cx="69.6" cy="13" r="2" fill="#ffffff"/>
+<g fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M60 7.4 C54 7 48 5 43 1"/><path d="M46 41 L43 50 L46 60 L52 60"/><path d="M54 41 L57 50 L55 60 L61 60"/></g>
+<circle cx="68.6" cy="10.4" r="2" fill="#ffffff"/>
 </svg>

@@ -459,7 +459,7 @@ the bottom right on a computer and along the bottom on a phone:
 - **The general summary's medallions say who with a face,** without the name: it is in the
   tooltip.
 - **Every team has a name and an animal,** from one list of ten (`src/lib/teams.ts`).
-  The animal is a white outline, with no colours nor details inside.
+  The animal is a white outline, with no colours nor details inside, in a pose no other has.
 - **The end's title, score, buttons and summary have air between them,** as much as the
   screen's height allows (`--room` in `GameOver.svelte`).
 

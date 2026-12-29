@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 102 70" width="102" height="70" role="img">
 <title>hornero</title>
 <mask id="outline" maskUnits="userSpaceOnUse" x="-3" y="-3" width="102" height="70">
-<g fill="#fff" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M4 32 L9 26 L27 32 C34 25 44 23 52 20 C56 11 65 8 72 11 C76 12.6 78 15 78.6 17.4 L91 22 L78 24 C76 38 64 49 50 49 C40 49 31 47 25 41 z" stroke-width="6"/></g>
-<g fill="#000" stroke="#000" stroke-linecap="round" stroke-linejoin="round"><path d="M4 32 L9 26 L27 32 C34 25 44 23 52 20 C56 11 65 8 72 11 C76 12.6 78 15 78.6 17.4 L91 22 L78 24 C76 38 64 49 50 49 C40 49 31 47 25 41 z" stroke-width="0"/></g>
+<g fill="#fff" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M14 55 C10 26 26 6 48 6 C70 6 86 26 82 55 z" stroke-width="6"/></g>
+<g fill="#000" stroke="#000" stroke-linecap="round" stroke-linejoin="round"><path d="M14 55 C10 26 26 6 48 6 C70 6 86 26 82 55 z" stroke-width="0"/></g>
 </mask>
 <rect x="-3" y="-3" width="102" height="70" fill="#ffffff" mask="url(#outline)"/>
-<g fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M46 51 L45 60 L50 60"/><path d="M55 50 L56 60 L61 60"/></g>
-<circle cx="70.6" cy="19" r="2" fill="#ffffff"/>
+<g fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 58 H92"/><path d="M34 55 C32 36 38 24 49 23 C60 23 66 34 65 42"/><path d="M41 55 C39 44 43 35 51 35 C57 35 60 38 61 41 L72 45 L61 48 C60 51 60 53 60 55"/></g>
+<circle cx="53" cy="42" r="2" fill="#ffffff"/>
 </svg>
