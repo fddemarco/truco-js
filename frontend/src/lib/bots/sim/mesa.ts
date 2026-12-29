@@ -14,6 +14,8 @@
  * notices it misreads it as one of the other seven with chance `errorE` (a transmission error).
  *
  * Like `Duel`, everything lives in typed arrays allocated once: `copyFrom` is a cheap snapshot.
+ * The short arrays are views of one buffer, so that it copies them all as a few words: the bots'
+ * training spends its time on copies.
  */
 
 import * as A from "./actions.ts";
@@ -63,13 +65,20 @@ export function isSena(action: number): boolean {
   return action >= SENA && action < SENA + SENAS;
 }
 
+/** Bytes of the short arrays of a `Mesa`, whole words. */
+const SMALL = 104;
+
 export class Mesa {
+  /** Where the short arrays live, and the same as words. */
+  private readonly small = new ArrayBuffer(SMALL);
+  private readonly words = new Int32Array(this.small);
+
   players = 4;
   target = 30;
   /** As in `Duel`: the table's falta envido, and whether a flor ended the envido. */
   falta = 0;
   noEnvido = false;
-  readonly scores = new Int16Array(2);
+  readonly scores = new Int16Array(this.small, 0, 2);
   mano = 0;
   noticeP = 0.8;
   leakQ = 0.15;
@@ -78,23 +87,23 @@ export class Mesa {
   rng: Rng | null = null;
   forceSeen = -1;
 
-  readonly dealt = new Int8Array(18);
-  readonly hand = new Int8Array(18);
+  readonly dealt = new Int8Array(this.small, 8, 18);
+  readonly hand = new Int8Array(this.small, 26, 18);
   /** Seats still in the mano, as a bitmask. */
   active = 0;
   /** Every card played: `played[i]` by `playedBy[i]`; ronda r starts at `rondaStart[r]`. */
-  readonly played = new Int8Array(18);
-  readonly playedBy = new Int8Array(18);
+  readonly played = new Int8Array(this.small, 44, 18);
+  readonly playedBy = new Int8Array(this.small, 62, 18);
   nPlayed = 0;
-  readonly rondaStart = new Int8Array(4);
+  readonly rondaStart = new Int8Array(this.small, 80, 4);
   /** Who played in the current ronda, a bitmask. */
   rondaMask = 0;
-  readonly results = new Int8Array(3);
+  readonly results = new Int8Array(this.small, 84, 3);
   rondas = 0;
   turn = 0;
   phase = PLAYING;
 
-  readonly envidoCalls = new Int8Array(4);
+  readonly envidoCalls = new Int8Array(this.small, 87, 4);
   envidoLen = 0;
   envidoCode = 0;
   envidoPending = NOBODY; // the chanter of an envido waiting for an answer
@@ -108,13 +117,13 @@ export class Mesa {
   envidoTeam = NOBODY;
   envidoPoints = 0;
   /** What each seat said aloud when the envido was querido; -1 = "son buenas" or silent. */
-  readonly said = new Int8Array(6);
+  readonly said = new Int8Array(this.small, 91, 6);
 
-  readonly points = new Int16Array(2);
+  readonly points = new Int16Array(this.small, 4, 2);
   winner = NOBODY;
   matchPoint = false;
   /** Señas each seat made since the last move of the game (`senasPerTurn` each). */
-  readonly signals = new Int8Array(6);
+  readonly signals = new Int8Array(this.small, 97, 6);
   senasPerTurn = 3;
   /** Active players may make señas while another is to act (`signalFrom`). */
   offTurn = false;
@@ -183,26 +192,18 @@ export class Mesa {
     this.target = o.target;
     this.falta = o.falta;
     this.noEnvido = o.noEnvido;
-    this.scores.set(o.scores);
     this.mano = o.mano;
     this.noticeP = o.noticeP;
     this.leakQ = o.leakQ;
     this.errorE = o.errorE;
     this.rng = o.rng;
     this.forceSeen = o.forceSeen;
-    this.dealt.set(o.dealt);
-    this.hand.set(o.hand);
     this.active = o.active;
-    this.played.set(o.played);
-    this.playedBy.set(o.playedBy);
     this.nPlayed = o.nPlayed;
-    this.rondaStart.set(o.rondaStart);
     this.rondaMask = o.rondaMask;
-    this.results.set(o.results);
     this.rondas = o.rondas;
     this.turn = o.turn;
     this.phase = o.phase;
-    this.envidoCalls.set(o.envidoCalls);
     this.envidoLen = o.envidoLen;
     this.envidoCode = o.envidoCode;
     this.envidoPending = o.envidoPending;
@@ -214,19 +215,20 @@ export class Mesa {
     this.envidoAccepted = o.envidoAccepted;
     this.envidoTeam = o.envidoTeam;
     this.envidoPoints = o.envidoPoints;
-    this.said.set(o.said);
-    this.points.set(o.points);
     this.winner = o.winner;
     this.matchPoint = o.matchPoint;
-    // Only what was written: the seña buffers are long.
-    this.seenBy.set(o.seenBy.subarray(0, o.nSeen));
-    this.seenSeat.set(o.seenSeat.subarray(0, o.nSeen));
-    this.seenSena.set(o.seenSena.subarray(0, o.nSeen));
-    this.seenRonda.set(o.seenRonda.subarray(0, o.nSeen));
+    const { words } = this;
+    for (let i = 0; i < words.length; i++) words[i] = o.words[i];
+    // Only what was written: the seña buffers are long. One by one: there are few.
+    for (let k = 0; k < o.nSeen; k++) {
+      this.seenBy[k] = o.seenBy[k];
+      this.seenSeat[k] = o.seenSeat[k];
+      this.seenSena[k] = o.seenSena[k];
+      this.seenRonda[k] = o.seenRonda[k];
+    }
     this.nSeen = o.nSeen;
-    this.log.set(o.log.subarray(0, o.logLen));
+    for (let i = 0; i < o.logLen; i++) this.log[i] = o.log[i];
     this.logLen = o.logLen;
-    this.signals.set(o.signals);
     this.senasPerTurn = o.senasPerTurn;
     this.offTurn = o.offTurn;
     return this;

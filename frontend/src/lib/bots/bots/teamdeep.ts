@@ -431,14 +431,14 @@ export function forgetTeam(x: Sparse, m: Mesa, what: readonly TeamForgets[]): vo
   x.n = n;
 }
 
-const scratch = new Mesa();
-
-/** Masks out a no quiero that alone hands the rivals the partido (`clutch`, note 0069). */
+/** Masks out a no quiero that alone hands the rivals the partido (`clutch`, note 0069). What
+ * they get for it is what the engine would give the chanter, one of them. */
 function maskLosingFold(obs: TeamObservation, mask: Uint8Array): void {
   if (!mask[NO_QUIERO]) return;
-  const m = scratch.copyFrom(obs.m);
-  m.apply(A.NO_QUIERO);
-  if (m.liveScore(1 - (obs.seat & 1)) >= m.target) mask[NO_QUIERO] = 0;
+  const m = obs.m;
+  const them = 1 - (obs.seat & 1);
+  const points = m.envidoPending !== NOBODY ? m.envidoValue(false, them) : m.trucoAccepted + 1;
+  if (m.liveScore(them) + points >= m.target) mask[NO_QUIERO] = 0;
 }
 
 /** Makes its layer's señas, then plays the likeliest legal move. */
@@ -479,9 +479,11 @@ export class TeamDeepBot implements TeamBot {
     }
     this.habits.see(obs);
     this.habits.write(this.x);
-    this.net.forward(this.x, null, this.mask, this.p);
     let n = 0;
     for (let a = 0; a < MAZO; a++) n += this.mask[a];
+    // With one move there is nothing to choose.
+    if (n > 1) this.net.forward(this.x, null, this.mask, this.p);
+    else for (let a = 0; a < MOVES; a++) this.p[a] = this.mask[a];
     return n;
   }
 

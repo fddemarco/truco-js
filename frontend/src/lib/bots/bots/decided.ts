@@ -61,6 +61,12 @@ export function lost(
   return winner(closed(results, rondas, us, ours, theirs), rondas + 1, mano) === 1 - us;
 }
 
+/** Whether all these ranks are below `rank`. */
+function below(ranks: readonly number[], rank: number): boolean {
+  for (let i = 0; i < ranks.length; i++) if (ranks[i] >= rank) return false;
+  return true;
+}
+
 /**
  * Whether some way to play my cards wins against anything the rivals may hold. `now`: the ranks
  * I can still play this ronda; `later`: the ones that wait for the next. `ours` and `theirs`:
@@ -79,6 +85,10 @@ export function sure(
   left: boolean,
   unseen: readonly number[],
 ): boolean {
+  // Nearly always no, and seen at once: with a card for every ronda left that beats all of mine,
+  // they win every one, and with them the mano.
+  const beats = unseen[2 - rondas];
+  if (left && beats > ours && below(now, beats) && below(later, beats)) return false;
   /** Whether my card `i` of `now` (-1: none) wins, their best this ronda being `unseen[j]`, or
    * nothing better than what they have on the table (-1). */
   const holds = (i: number, j: number): boolean => {
