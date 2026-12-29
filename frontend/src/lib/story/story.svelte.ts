@@ -6,7 +6,7 @@
 import type { Character } from "$lib/avatar/avatar";
 import { flags } from "$lib/flags";
 import { log } from "$lib/log";
-import { spend } from "$lib/shop/purse.svelte";
+import { hasFull, spend } from "$lib/shop/purse.svelte";
 import { COMIC_IDS, DRAWN, type ComicId } from "./comics/comics";
 import {
   due,
@@ -252,11 +252,11 @@ export const leaveRoca = (): void => change({ lesson: null });
 
 const MINUTE = 60_000;
 
-/** The milliseconds a league still waits. Only where there are fósforos to skip it with, and never
- * more than the whole wait, whatever was done to the clock. */
+/** The milliseconds a league still waits. Only where there are fósforos to skip it with, not for
+ * whoever has Ignitro completo, and never more than the whole wait, whatever was done to the clock. */
 export function waitLeft(tier: TierId, now = Date.now()): number {
   const wait = kept.waits[tier];
-  if (!wait || !flags.shop) return 0;
+  if (!wait || !flags.shop || hasFull()) return 0;
   const whole = wait.minutes * MINUTE;
   return Math.min(whole, Math.max(0, wait.from + whole - now));
 }

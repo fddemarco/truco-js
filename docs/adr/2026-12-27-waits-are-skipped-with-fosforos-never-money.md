@@ -1,6 +1,6 @@
 # The story's waits are skipped with fósforos, never with money
 
-- **Status:** Accepted. That money never skips a wait, not even through fósforos, and that the waits have to go if fósforos are sold, is superseded by [Fósforos are sold in packs](2026-12-28-fosforos-are-sold-in-packs.md)
+- **Status:** Accepted. That money never skips a wait, not even through fósforos, and that the waits have to go if fósforos are sold, is superseded by [Fósforos are sold in packs](2026-12-28-fosforos-are-sold-in-packs.md). Money ends them all at once: [The app starts with no server, no login and one purchase](2026-12-29-one-purchase-and-no-server.md)
 - **Date:** 2026-12-27
 
 ## Context

@@ -15,6 +15,14 @@ export const SERVER: Readonly<typeof server> = { ...server, url: IN_APP ? server
 export const accountsHere = (): boolean =>
   flags.accounts && flags.shop && !!SERVER.googleClientId && (!IN_APP || !!SERVER.url);
 
+/** A request about an account, to where the accounts are: they have their own server, which the
+ * phone's app can reach too. Null when it is about something else. */
+export function forAccounts(request: Request): Request | null {
+  const { pathname } = new URL(request.url);
+  if (!pathname.startsWith("/api/account/") && pathname !== "/api/account") return null;
+  return SERVER.url ? new Request(SERVER.url + pathname, request) : request;
+}
+
 const KEY = "account";
 
 export function readToken(): string | null {

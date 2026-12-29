@@ -4,7 +4,8 @@ import { api } from "$lib/api/client";
 import { flags, type Flags } from "$lib/flags";
 import { profile } from "$lib/profile.svelte";
 import { DEFAULT_SCORING } from "$lib/scoring";
-import { addFosforos, emptyPurse, purse } from "$lib/shop/purse.svelte";
+import { FULL } from "$lib/shop/products";
+import { addFosforos, emptyPurse, purse, setPaid } from "$lib/shop/purse.svelte";
 import { createTable } from "$lib/table/create";
 import { deal, leagueOf, lookBack, scoringFor, tell } from "./partido";
 import {
@@ -331,6 +332,15 @@ describe("the trips and the rests", () => {
     await play("provincial", true);
     expect(isTravelling("provincial")).toBe(true);
     expect(skipPrice("provincial", waitLeft("provincial"))).toBe(TIERS.provincial.trip);
+  });
+
+  it("are over for whoever has Ignitro completo, and back if it is refunded", async () => {
+    startLeague("barrial", 1);
+    await play("barrial", true);
+    setPaid([FULL]);
+    expect(waitLeft("barrial")).toBe(0);
+    setPaid([]);
+    expect(waitLeft("barrial")).toBe(TIERS.barrial.trip * MINUTE);
   });
 
   it("are only where there are fósforos", async () => {

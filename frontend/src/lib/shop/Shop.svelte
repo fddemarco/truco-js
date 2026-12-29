@@ -6,6 +6,7 @@
   import Icon from "$lib/components/Icon.svelte";
   import { t, type MessageKey } from "$lib/i18n.svelte";
   import { closeSheets, openSheet } from "$lib/setup/sheets";
+  import FullGame from "./FullGame.svelte";
   import ItemPicture from "./ItemPicture.svelte";
   import { itemOf, nameOf, SHELVES, type Item, type Shelf } from "./items";
   import ItemSheet from "./ItemSheet.svelte";
@@ -13,7 +14,7 @@
   import { has, isUsed, lacksPet, use, usedPet } from "./purse.svelte";
   import ShareGame from "./ShareGame.svelte";
   import ShopTile from "./ShopTile.svelte";
-  import { askPrices, products, restore, till } from "./till.svelte";
+  import { askPrices, products, restore } from "./till.svelte";
   import StickersShelf from "$lib/stickers/StickersShelf.svelte";
 
   // The shop: every thing on its shelf, what everyone has from the start among them, so that
@@ -27,8 +28,12 @@
   };
   const title = ({ id, of }: Shelf) =>
     of ? t("shop.coatsOf", { name: nameOf(of) }) : t(TITLES[id]);
-  /** A pet's own fur is nothing to choose for whoever hasn't got the pet. */
-  const shown = ({ items }: Shelf) => items.filter((item) => item.price > 0 || !lacksPet(item));
+  /** A pet's own fur is nothing to choose for whoever hasn't got the pet, nor is what only money
+   * brings where nothing is sold for it. */
+  const shown = ({ items }: Shelf) =>
+    items.filter((item) =>
+      item.price === 0 ? !lacksPet(item) : item.price !== null || flags.payments || has(item),
+    );
   const tap = (item: Item) => (has(item) ? use(item) : openSheet(item.id));
   // Bought, with fósforos or with money: back to the shelf, to see it on.
   $effect(() => {
@@ -45,6 +50,7 @@
   <div class="table-panel space-y-7 rounded-2xl p-4 sm:p-6">
     <PageHeader title={t("shop.title")} intro={t("shop.howTo")} />
 
+    {#if flags.payments}<FullGame />{/if}
     <!-- An account isn't paid for sharing: the server can't know that anyone did. -->
     {#if flags.sharing && !accountsHere()}<ShareGame />{/if}
     {#if flags.stickers}<StickersShelf />{/if}
@@ -68,7 +74,6 @@
                 name={nameOf(item)}
                 used={isUsed(item)}
                 price={has(item) ? undefined : item.price}
-                money={item.product && till.prices[item.product]}
                 onclick={() => tap(item)}><ItemPicture {item} /></ShopTile
               >
             </li>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { goto } from "$app/navigation";
   import { t } from "$lib/i18n.svelte";
   import { warmLocalTable } from "$lib/local/server";
@@ -17,7 +17,8 @@
 
   onMount(warmLocalTable);
   $effect(() => {
-    if (now) void play();
+    // Only once: if the table can't be dealt, trying again is for the player to ask.
+    if (now) untrack(() => void play());
   });
 
   async function play() {

@@ -17,6 +17,7 @@ import {
 import { mascotOf, type Mascot, type Pet } from "$lib/mascots/visits";
 import { DEVELOPER, flags } from "$lib/flags";
 import { profile, updateProfile } from "$lib/profile.svelte";
+import { FULL } from "./products";
 import { sealed, unsealed } from "./seal";
 
 /** What a first visit finds in the purse: enough for a first card back. */
@@ -171,12 +172,12 @@ async function pay(payment: Payment): Promise<boolean> {
   return true;
 }
 
-/** Buy it with fósforos, and use it. False when there aren't enough, it is for a pet they lack, or
+/** Buy it with fósforos, and use it. False when there aren't enough, it isn't sold for them, it is for a pet they lack, or
  * their account couldn't be asked. */
 export async function buy(item: Item): Promise<boolean> {
   if (has(item)) return true;
-  if (lacksPet(item) || !(await pay({ kind: "item", what: item.id, fosforos: item.price })))
-    return false;
+  if (item.price === null || lacksPet(item)) return false;
+  if (!(await pay({ kind: "item", what: item.id, fosforos: item.price }))) return false;
   use(item);
   return true;
 }
@@ -209,6 +210,8 @@ export const earnShared = (fosforos: number, shared: Purse["shared"]): void =>
 
 /** What Google Play says was bought with money: all of it, so a refund takes its item back. */
 export const setPaid = (products: string[]): void => save({ paid: products });
+/** Whether they have Ignitro completo. */
+export const hasFull = (): boolean => flags.shop && purse.paid.includes(FULL);
 export const addPaid = (product: string): void => save({ paid: [...purse.paid, product] });
 
 interface Kept {
@@ -231,7 +234,7 @@ export const emptyPurse = (): void => save(fresh());
 
 export const usedBack = (): BackItem | null => {
   const item = flags.shop ? usedIn("back") : undefined;
-  return item?.kind === "back" && item.price > 0 ? item : null;
+  return item?.kind === "back" && item.price !== 0 ? item : null;
 };
 /**
  * The pet that lives on the home screen at this time of day; null where there is no shop to choose

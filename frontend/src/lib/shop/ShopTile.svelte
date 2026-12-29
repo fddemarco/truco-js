@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { t } from "$lib/i18n.svelte";
   import Fosforos from "./Fosforos.svelte";
 
   /**
@@ -12,24 +13,23 @@
     name: string;
     /** It is the one in use. */
     used?: boolean;
-    /** In fósforos; without it, the player has it. */
-    price?: number;
-    /** What it costs in money, if it is sold for money too. */
-    money?: string;
+    /** In fósforos; null, it comes with Ignitro completo; without it, the player has it. */
+    price?: number | null;
     onclick: () => void;
     /** What it looks like. */
     children: Snippet;
   }
-  let { name, used = false, price, money, onclick, children }: Props = $props();
+  let { name, used = false, price, onclick, children }: Props = $props();
   const mine = $derived(price === undefined);
 </script>
 
 <button type="button" class="tile" class:used aria-pressed={mine ? used : undefined} {onclick}>
   <span class="grid w-full place-items-center">{@render children()}</span>
   <span class="block leading-tight font-bold text-amber-50">{name}</span>
-  {#if price !== undefined}
+  {#if price === null}
+    <span class="price">{t("shop.full.tile")}</span>
+  {:else if price !== undefined}
     <span class="price"><Fosforos n={price} /></span>
-    {#if money}<span class="text-sm text-amber-100">{money}</span>{/if}
   {/if}
   {#if used}
     <span class="tick" aria-hidden="true"

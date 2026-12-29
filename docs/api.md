@@ -286,7 +286,7 @@ curl -s -X POST $API/training/wins -H 'content-type: application/json' -d "$REC"
 
 ### Accounts
 
-[Every player of the phone's app signs in](adr/2026-12-28-everyone-signs-in-before-the-first-game.md) with Google, and has their fósforos and things kept here ([why](adr/2026-12-28-players-sign-in-with-google-and-the-server-keeps-their-fosforos.md)). All of it answers 503 where `GOOGLE_CLIENT_ID` isn't set. The account is `{fosforos, items, gifts}`, the last two lists of ids.
+Off for everyone [until there is a server](adr/2026-12-29-one-purchase-and-no-server.md). Where the accounts are on, every player [signs in](adr/2026-12-28-everyone-signs-in-before-the-first-game.md) with Google, and has their fósforos and things kept here ([why](adr/2026-12-28-players-sign-in-with-google-and-the-server-keeps-their-fosforos.md)). All of it answers 503 where `GOOGLE_CLIENT_ID` isn't set. The account is `{fosforos, items, gifts}`, the last two lists of ids.
 
 | Method and path | Headers | What it does |
 |---|---|---|

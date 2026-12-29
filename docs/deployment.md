@@ -219,7 +219,7 @@ To check them, play an online game and open Firewall → Traffic filtered by the
 
 ## 8. The players' server
 
-[Everyone who plays the app signs in](adr/2026-12-28-everyone-signs-in-before-the-first-game.md), so it needs a public server before its first release ([why it is apart](adr/2026-12-28-the-players-server-is-the-api-alone.md)). It isn't set up yet, and these steps haven't been tried. Once only, by the owner:
+**Not needed today:** [the app starts with no server](adr/2026-12-29-one-purchase-and-no-server.md). This is for the day the accounts are turned on, when the app needs a public one ([why it is apart](adr/2026-12-28-the-players-server-is-the-api-alone.md)). It isn't set up yet, and these steps haven't been tried. Once only, by the owner:
 
 1. **Google's id.** In the [Google Cloud console](https://console.cloud.google.com/), in a project for the app, under **Google Auth Platform**:
    - Fill in the branding: the name `Ignitro`, a support email and the privacy policy's address (`https://fddemarco.github.io/ignitro-web/privacidad/`). Set the audience to External and publish it. Ask for no scopes: who the player is needs none. Google may check the name and the logo before it shows them.

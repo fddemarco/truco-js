@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { ITEMS, itemOf, itemOfPet, itemOfSkin, placeOf, SHELVES } from "./items";
+import { ITEMS, itemOf, itemOfPet, itemOfSkin, placeOf, SHELVES, type Item } from "./items";
 import { DEFAULT_PROFILE, profile, updateProfile } from "$lib/profile.svelte";
 import {
   addFosforos,
@@ -19,9 +19,9 @@ import {
 } from "./purse.svelte";
 import { sealed, unsealed } from "./seal";
 
-const back = itemOf("back-ojos")!;
+const back = itemOf("back-ojos") as Item & { price: number };
 const usual = itemOf("back-classic")!;
-// Nothing is sold for money today: as if this pet were.
+// As if this pet were sold for fósforos and for money.
 const pet = Object.assign(itemOf("pet-chick")!, { product: "pet_test" });
 
 beforeEach(emptyPurse);
@@ -86,16 +86,16 @@ describe("a pet and its coats", () => {
   });
 
   it("sell no coat for a pet the player hasn't got", async () => {
-    addFosforos(dog.price + boina.price);
+    addFosforos(dog.price! + boina.price!);
     expect([lacksPet(boina), await buy(boina)]).toEqual([true, false]);
-    expect(purse.fosforos).toBe(WELCOME + dog.price + boina.price);
+    expect(purse.fosforos).toBe(WELCOME + dog.price! + boina.price!);
     expect([await buy(dog), await buy(boina), purse.fosforos]).toEqual([true, true, WELCOME]);
     expect(isUsed(boina)).toBe(true);
   });
 
   it("live at home one by day and one by night, and a coat brings its own", async () => {
     const other = itemOfPet("turtle");
-    addFosforos(dog.price + boina.price + other.price + galera.price);
+    addFosforos(dog.price! + boina.price! + other.price! + galera.price!);
     await buy(dog);
     await buy(boina);
     await buy(other);
@@ -143,7 +143,7 @@ describe("what was paid with money", () => {
   });
 
   it("doesn't take back what was bought with fósforos", async () => {
-    addFosforos(pet.price);
+    addFosforos(pet.price!);
     await buy(pet);
     setPaid([]);
     expect(has(pet)).toBe(true);

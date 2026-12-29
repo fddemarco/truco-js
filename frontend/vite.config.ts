@@ -5,6 +5,7 @@ import { svelteTesting } from "@testing-library/svelte/vite";
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, sep } from "node:path";
+import { leftOut } from "./scripts/left-out.ts";
 import { defineConfig, searchForWorkspaceRoot } from "vite";
 
 // The art's version, appended to its URLs (src/lib/art.ts): a hash of every file in
@@ -33,7 +34,12 @@ export default defineConfig(({ mode }) => ({
     __ART_VERSION__: JSON.stringify(mode === "test" ? "" : artVersion()),
     __MEDIA__: JSON.stringify(mediaFiles()),
   },
-  plugins: [tailwindcss(), sveltekit(), svelteTesting({ autoCleanup: false })],
+  plugins: [
+    leftOut(join(import.meta.dirname, "src/lib")),
+    tailwindcss(),
+    sveltekit(),
+    svelteTesting({ autoCleanup: false }),
+  ],
   // The camera's face worker is a module worker (MediaPipe's ES module loader).
   worker: { format: "es" },
   // Vite warns past 500 kB. The two chunks above that load on demand, never with a page: the

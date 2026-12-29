@@ -1,5 +1,6 @@
 <script lang="ts">
   import AccountTrouble from "$lib/account/AccountTrouble.svelte";
+  import { flags } from "$lib/flags";
   import { t } from "$lib/i18n.svelte";
   import Fosforos from "$lib/shop/Fosforos.svelte";
   import { purse } from "$lib/shop/purse.svelte";
@@ -35,6 +36,11 @@
   <p class="flex items-center justify-center gap-1.5 text-sm text-amber-100/85">
     {t(enough ? "truco.story.purse" : "truco.story.purseShort")}<Fosforos n={purse.fosforos} />
   </p>
+  {#if flags.payments}
+    <a href="/shop" class="text-center text-sm font-semibold text-amber-200 underline"
+      >{t("truco.story.noWaits")}</a
+    >
+  {/if}
 </div>
 
 <style>

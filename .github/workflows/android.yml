@@ -18,6 +18,8 @@ on:
       - "frontend/src/lib/achievements/**"
       - "frontend/src/lib/flags.ts"
       - "frontend/src/lib/native.ts"
+      - "frontend/scripts/left-out.ts"
+      - "frontend/src/lib/off/**"
       - "frontend/src/lib/published.json"
       - "frontend/src/lib/shop/**"
       - "frontend/src/lib/stickers/**"

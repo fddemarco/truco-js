@@ -14,9 +14,10 @@ interface Thing {
   /** Its place among its kind, the lowest first. Leave gaps. */
   order: number;
   name: Record<Locale, string>;
-  /** In fósforos. */
-  price: number;
-  /** Its product in Google Play, if it is also sold for money (docs/android.md). */
+  /** In fósforos; null: it only comes with its `product`. */
+  price: number | null;
+  /** The product in Google Play that brings it (products.ts, docs/android.md). Several things can come
+   * with the same one. */
   product?: string;
 }
 /** The back of the Spanish deck. */
@@ -39,6 +40,7 @@ export interface CoatItem extends Thing {
 /** What an avatar wears. They are all in `$lib/avatar/skins`, and sold in the player's profile. */
 export interface SkinItem extends Thing {
   kind: "skin";
+  price: number;
   character: SkinCharacter;
 }
 export type Item = BackItem | PetItem | CoatItem | SkinItem;
@@ -94,5 +96,9 @@ export const SHELVES: readonly Shelf[] = [
     of,
   })).filter((shelf) => shelf.items.length > 0),
 ];
+
+/** What comes with a product. */
+export const comesWith = (product: string): Item[] =>
+  ITEMS.filter((item) => item.product === product);
 
 export const nameOf = (item: Item): string => item.name[i18n.locale];

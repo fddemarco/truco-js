@@ -1,6 +1,6 @@
 # The players' server is the API alone, in a project of its own
 
-- **Status:** Accepted. Not set up yet: it needs its owner, and [the app's first release waits for it](2026-12-28-everyone-signs-in-before-the-first-game.md)
+- **Status:** Accepted. Not set up yet: it needs its owner, and [the app's first release waits for it](2026-12-28-everyone-signs-in-before-the-first-game.md). The first release no longer waits for it: [The app starts with no server, no login and one purchase](2026-12-29-one-purchase-and-no-server.md)
 - **Date:** 2026-12-28
 
 ## Context

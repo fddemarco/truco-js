@@ -1,7 +1,7 @@
 /**
  * Asking Google who the player is. It answers with an ID token, which only our server can judge
  * (backend/app/accounts/google.py). In the app Android asks, through our own plugin
- * (android/app/src/main/java/app/ignitro/GoogleSignInPlugin.java); on the site, Google's button.
+ * (android/app/src/accounts/java/app/ignitro/GoogleSignInPlugin.java); on the site, Google's button.
  */
 import { i18n } from "$lib/i18n.svelte";
 import { SERVER } from "./token";
