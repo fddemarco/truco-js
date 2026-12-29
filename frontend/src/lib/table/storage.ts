@@ -117,8 +117,15 @@ export function saveKept(gameId: string): void {
   writeGame(gameId, (g) => (g.kept = true));
 }
 
-/** Say that a game is being played, and which one it is; null once it is over. */
+/**
+ * Say that a game is being played, and which one it is; null once it is over. Only the last one
+ * of each kind can be gone back to: playing it lets go of any other, which would otherwise come
+ * back once this one is over.
+ */
 export function savePlaying(gameId: string, game: string | null): void {
+  if (game !== null)
+    for (const other of leftGames(game))
+      if (other !== gameId) writeGame(other, (g) => delete g.playing);
   if ((readGame(GAME_PREFIX + gameId)?.playing ?? null) === game) return;
   writeGame(gameId, (g) => (game === null ? delete g.playing : (g.playing = game)));
 }

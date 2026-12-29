@@ -16,15 +16,21 @@ describe("the way back to a game left halfway", () => {
     return () => vi.useRealTimers();
   });
 
-  it("is to the last one of that game, until it is over", () => {
+  it("is to the last one of that game, while it is kept", () => {
     expect(wayBack("truco")).toBeNull();
     play("local.a", "truco", 1000);
     play("local.b", "truco", 2000);
     play("local.c", "escoba", 3000);
     expect(wayBack("truco")).toBe("/play/local.b");
+    localStorage.removeItem("localgame:local.b"); // no longer kept on this device
+    expect(wayBack("truco")).toBeNull();
+    expect(wayBack("escoba")).toBe("/play/local.c");
+  });
+
+  it("is gone once that one is over, even if another was left before it", () => {
+    play("local.a", "truco", 1000);
+    play("local.b", "truco", 2000);
     savePlaying("local.b", null);
-    expect(wayBack("truco")).toBe("/play/local.a");
-    localStorage.removeItem("localgame:local.a"); // no longer kept on this device
     expect(wayBack("truco")).toBeNull();
   });
 });
