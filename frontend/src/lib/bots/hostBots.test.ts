@@ -13,8 +13,8 @@ const { decideTeam, HostBots, rebuildMesa } = await import("./host");
 const { LEVELS } = await import("./levels");
 const { CHAMPION, ratedBot } = await import("./roster");
 const { Rng } = await import("./sim/rng");
-const { buildChampion, championSpec } = await import("./teamChampions");
-const { championLevel, TEAM_CHAMPION, teamChampion } = await import("./teams");
+const { buildChampion, championSpec, netSpec } = await import("./teamChampions");
+const { championLevel, TEAM_CHAMPION, TEAM_NET_KEYS, teamChampion } = await import("./teams");
 const { TrucoSession } = await import("$lib/gameSession.svelte");
 const { saveHostedBots, saveToken } = await import("$lib/table/storage");
 
@@ -72,7 +72,14 @@ describe("the bots the host's browser plays", () => {
     // The same seat, at a 2 v 2 table with pica-pica. Seat 1 leads, against 2 across the table.
     const redonda = { mano: 1, hand: [0, 1, 2], legal: [0, 1, 2, 40, 41, 42, 43, 48, 49] };
     const duelo = { ...redonda, legal: [0, 1, 2, 40, 41, 42, 43, 48], duel: [2, 1], falta: 6 };
-    for (const name of ["deep-32-long", teamChampion(), "team:champion~50", "team:random@alone"]) {
+    for (const name of [
+      "deep-32-long",
+      teamChampion(),
+      "team:champion~50",
+      "team:faltero",
+      "team:faltero~50",
+      "team:random@alone",
+    ]) {
       const bots = new HostBots("g1", { 1: { token: "t1", name } });
       for (const over of [redonda, duelo]) {
         GET.mockResolvedValueOnce({ data: state(1, 1, { ...over, said: [-1, -1, -1, -1] }) });
@@ -90,6 +97,16 @@ describe("the bots the host's browser plays", () => {
     for (const { key } of TEAM_CHAMPION.levels) {
       const solo = ratedBot(key.replace(teamChampion(), CHAMPION.key));
       expect(solo?.title).toBe(championLevel(key)!.title);
+    }
+  });
+
+  it("play every other net on offer, at both table sizes and at a weaker level", () => {
+    for (const key of TEAM_NET_KEYS) {
+      const [four, six] = [4, 6].map((n) => netSpec(key, n)!.params!);
+      expect(four.weights).not.toBe(six.weights);
+      expect(four.weights).not.toBe(championSpec("team:champion", 4)!.params!.weights);
+      expect(netSpec(`${key}~50`, 4)!.params).toMatchObject({ ...four, ...LEVELS[50] });
+      expect(netSpec(`${key}~51`, 4)).toBeNull();
     }
   });
 

@@ -28,6 +28,7 @@ import "../bots/planner.ts";
 import "../bots/teambeginner.ts";
 import "../bots/teamdeep.ts";
 import { BASELINES, SAVED } from "./catalog.ts";
+import { registerFaltaReaders } from "./faltaReader.ts";
 import { expected, fit, tierOf } from "@juegos/lab/elo";
 import { isSena, Mesa, MesaPartido, SENA } from "../sim/mesa.ts";
 import { mix, Rng } from "../sim/rng.ts";
@@ -127,6 +128,12 @@ function coreSpec(name: string): Record<string, number | string | null> {
 
 export function resolveTeam(name: string): TeamSpec {
   if (TEAM_BOTS[name]) return { ...TEAM_BOTS[name], name };
+  // `<family>/<bar>/<base>` and `varied/<base>` (faltaReader.ts).
+  const reads = /^(reads-falta)\/(\d+)\/(.+)$|^(varied)\/(.+)$/.exec(name);
+  if (reads)
+    return reads[1]
+      ? { family: reads[1], name, params: { bar: Number(reads[2]), base: reads[3] } }
+      : { family: reads[4], name, params: { base: reads[5] } };
   if (name.includes("@") && !name.startsWith("{")) {
     const [core, layer] = name.split("@");
     return { family: "composed", name, params: { ...coreSpec(core), layer } };
@@ -142,6 +149,8 @@ export function resolveTeam(name: string): TeamSpec {
   }
   return { family, name, params };
 }
+
+registerFaltaReaders(resolveTeam);
 
 /** The table's seña odds (strict mode: `GameConfig.sena_notice_p`, `sena_leak_q`,
  * `sena_error_e`), for experiments on what coordination leaks and how noise hurts it. */

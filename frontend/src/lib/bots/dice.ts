@@ -2,14 +2,14 @@
  * The setup page's dice: every bot seat gets a bot drawn at random from everything the table
  * can seat there, and a character drawn from those still free, so bot matches don't repeat.
  * One against one the pool is the rated roster (the RL champion at its four levels included),
- * and with partners the champion's levels and every fair team bot (a core × a seña layer). Partners share one draw, so a
+ * and with partners the champion's levels, the other nets and every fair team bot (a core × a seña layer). Partners share one draw, so a
  * team speaks one seña layer.
  *
  * Bots that play any legal move at random are left out: they are the lab's baseline, not a
  * rival (they can still be picked by hand).
  */
 import { ROSTER } from "./roster.ts";
-import { TEAM_CHAMPION, TEAM_CORES, TEAM_LAYERS, teamKey } from "./teamCatalog.ts";
+import { TEAM_CHAMPION, TEAM_CORES, TEAM_LAYERS, TEAM_NET_KEYS, teamKey } from "./teamCatalog.ts";
 
 /** Which bots a table seats: rated (one against one) or team (with partners). */
 export type BotPool = "rated" | "team";
@@ -23,6 +23,7 @@ export function dicePool(pool: BotPool): string[] {
   const styles = TEAM_CORES.filter((c) => c.key !== BASELINE);
   return [
     ...TEAM_CHAMPION.levels.map((l) => l.key),
+    ...TEAM_NET_KEYS,
     ...styles.flatMap((c) => TEAM_LAYERS.map((l) => teamKey(c.key, l.key))),
   ];
 }

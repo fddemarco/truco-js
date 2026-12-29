@@ -27,6 +27,10 @@
  *                                                  --state <file>: go on from there after a stop
  *   team compare "<a;b;...>" [--players 4|6] [--share 1] [--vs local-sheriff-table@liar] [--units 1000] [--rows 1]
  *                                                  team bots side by side: pool, held out, no señas
+ *   team falta "<a;b;...>" [--players 4|6] [--rivals "socio;..."] [--units 1000]
+ *                                                  how often each sings the falta envido, with
+ *                                                  what tanto and how it ends (faltaReport.ts)
+ *   team offer <net> --as <key> [--players 4|6]    puts it among the table's other nets (TEAM_NETS)
  *   hedge <a,b,...> [--units 500] [--seed 7000] [--slug name --hypothesis "..."]
  *                                                  how little each bot suffers against its worst
  *                                                  rivals; list a bandit with its arms (hedge.ts)
@@ -89,6 +93,7 @@ import * as habits from "./habits.ts";
 import { format as formatHedge, hedge } from "./hedge.ts";
 import { ownStyle, formatStyles } from "./style.ts";
 import { generation } from "./es.ts";
+import { faltaTable } from "./faltaReport.ts";
 import { nashWeights } from "./nash.ts";
 import { Mccfr, writeCfr } from "./cfr.ts";
 import { PICKS } from "../roster.ts";
@@ -103,7 +108,7 @@ import {
   TEAM_BOTS,
   teamElo,
 } from "./team.ts";
-import { teamCompare, teamDeep, teamPromote, teamRoster } from "./teamRun.ts";
+import { teamCompare, teamDeep, teamOffer, teamPromote, teamRoster } from "./teamRun.ts";
 import { Net } from "../bots/rl.ts";
 import {
   buildTables,
@@ -1009,10 +1014,21 @@ async function main(): Promise<void> {
       } else if (pos[0] === "deep") text = await teamDeep(flags, console.log);
       else if (pos[0] === "compare")
         text = await teamCompare(pos[1].split(";"), flags, console.log);
+      else if (pos[0] === "falta")
+        text = faltaTable(
+          pos[1].split(";"),
+          (
+            flags.rivals ?? "socio;local-sheriff-table@live;reads-falta/90/local-sheriff-table@live"
+          ).split(";"),
+          players,
+          units,
+          seed,
+        );
       else if (pos[0] === "promote") text = teamPromote(pos[1], players);
+      else if (pos[0] === "offer") text = teamOffer(pos[1], flags.as, players);
       else
         throw new Error(
-          "team eval <cand> [--vs base] | elo | roster | sweep | gap | deep | compare | promote",
+          "team eval <cand> [--vs base] | elo | roster | sweep | gap | deep | compare | falta | promote | offer",
         );
       text += `\n\n${((performance.now() - t0) / 1000).toFixed(0)} s.`;
       console.log(text);

@@ -139,6 +139,53 @@ export const TEAM_CHAMPION: {
 };
 
 /**
+ * The other trained nets a table with partners offers: former champions, each with a way of its
+ * own, kept for the menus and the story. To add one: its nets, a table size each (`pnpm lab team
+ * offer <net> --as <key>`), and its line here; then `pnpm lab team roster`. Its name is
+ * `team:<key>` everywhere, and `team:<key>~50` is a weaker level (`levels.ts`), which only the
+ * story asks for. They use señas, whoever is in front.
+ */
+export const TEAM_NETS: Option[] = [
+  {
+    key: "faltero",
+    marker: "llama",
+    label: { es: "Faltero", en: "Falta lover" },
+    hint: {
+      es: "Canta falta envido a cada rato.",
+      en: "Sings falta envido all the time.",
+    },
+  },
+  {
+    key: "clasico",
+    marker: "sol",
+    label: { es: "Clásico", en: "Classic" },
+    hint: {
+      es: "Mucho truco y casi nunca falta envido.",
+      en: "Plenty of truco and hardly ever falta envido.",
+    },
+  },
+  {
+    key: "peleador",
+    marker: "rayo",
+    label: { es: "Peleador", en: "Brawler" },
+    hint: {
+      es: "Quiere y retruca más que nadie.",
+      en: "Says quiero and raises more than anyone.",
+    },
+  },
+];
+
+/** The net a name asks for (`team:faltero`, `team:faltero~50`), and its level. */
+export function teamNet(key: string): { net: Option; level?: string } | null {
+  const [, id, level] = /^team:([a-z-]+)(?:~(\d+))?$/.exec(key) ?? [];
+  const net = TEAM_NETS.find((n) => n.key === id);
+  return net ? { net, level } : null;
+}
+
+/** The names of the nets on offer, each at its best. */
+export const TEAM_NET_KEYS = TEAM_NETS.map((n) => `team:${n.key}`);
+
+/**
  * The champion is of two kinds, trained apart
  * (docs/adr/2026-12-28-two-kinds-of-team-champion.md): `team:champion` tells its partners what it
  * holds by señas, and `team:shared` sees all of its team's cards, for whoever plays a whole team

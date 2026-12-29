@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { ROSTER } from "./roster";
-import { championSpec } from "./teamChampions";
-import { TEAM_CHAMPION, TEAM_CORES, TEAM_LAYERS, teamSpec } from "./teams";
+import { netSpec } from "./teamChampions";
+import { TEAM_CHAMPION, TEAM_CORES, TEAM_LAYERS, TEAM_NETS, teamSpec } from "./teams";
 import { dicePool, drawBots, drawCharacters } from "./dice";
 import { Rng } from "./sim/rng";
 
@@ -22,8 +22,10 @@ describe("the setup page's dice", () => {
   it("draws from the champion's levels and every fair team bot, each one playable", () => {
     const pool = dicePool("team");
     const cores = TEAM_CORES.filter((c) => c.key !== "random").length;
-    expect(pool).toHaveLength(TEAM_CHAMPION.levels.length + cores * TEAM_LAYERS.length);
-    expect(pool.every((key) => championSpec(key, 4) ?? teamSpec(key))).toBe(true);
+    expect(pool).toHaveLength(
+      TEAM_CHAMPION.levels.length + TEAM_NETS.length + cores * TEAM_LAYERS.length,
+    );
+    expect(pool.every((key) => netSpec(key, 4) ?? teamSpec(key))).toBe(true);
     expect(pool.some((key) => key.includes("random"))).toBe(false);
   });
 

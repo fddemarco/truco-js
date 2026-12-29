@@ -21,6 +21,10 @@ const EXTRA: Record<string, string> = {
   prolijo: "cantera",
   cauteloso: "payador",
   ahorrativo: "baqueano",
+  // The former champions of the tables with partners, in the last league.
+  clasico: "cabulera",
+  peleador: "calculadora",
+  faltero: "voltio",
 };
 
 /** `mentiroso~50` plays like `mentiroso`; the champion's own levels are bots by themselves. */
