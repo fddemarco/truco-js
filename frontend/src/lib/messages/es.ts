@@ -151,8 +151,6 @@ export const es = {
   "victory.label": "La escena del MVP",
   "victory.skip": "Saltar",
   "end.home": "Inicio",
-  "end.manos": "{n} manos",
-  "statTitle.manos": "Manos",
   "statTitle.mvp": "MVP",
   "statTitle.luckiest": "Suertudo",
   "statTitle.unluckiest": "Mala racha",
@@ -164,7 +162,6 @@ export const es = {
   "statTitle.loudest": "Gritón",
   "statTitle.prudent": "Prudente",
   "end.facts": "Datos del partido",
-  "stat.manos": "Se jugaron {value} manos.",
   "stat.mvp": "El MVP: {name}, que sumó {value} puntos para su equipo.",
   "stat.luckiest":
     "Con más suerte: {name}, con las mejores cartas en promedio ({value} de fuerza que la mesa).",
@@ -180,8 +177,6 @@ export const es = {
   "end.tabs": "Resúmenes",
   "end.general": "General",
   "end.toTeam": "Volver a {team}",
-  "player.cantos": "{truco} truco · {envido} envido",
-  "player.folds": "{no} no quiero · {mazo} mazo",
   "playerText.mvp":
     "Puntos que trajo {name}: {value}. Con su carta, con su tanto o con un canto que no le quisieron.",
   "playerText.luckiest":

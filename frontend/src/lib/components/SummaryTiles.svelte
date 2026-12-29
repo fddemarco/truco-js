@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { CardModel } from "$lib/api/client";
   import { cardName, tantoCards, type Suit } from "$lib/cards";
   import { t } from "$lib/i18n.svelte";
   import { luck, signed, type Summary } from "$lib/summary";
@@ -31,8 +32,7 @@
       | "liar"
       | "prudent";
     value?: number | string;
-    cards?: { number: number; suit: string }[];
-    note?: string;
+    cards?: CardModel[];
     vars?: Record<string, string | number>;
   };
 
@@ -64,14 +64,12 @@
     {
       key: "loudest",
       value: s.truco_cantos + s.envido_cantos,
-      note: t("player.cantos", { truco: s.truco_cantos, envido: s.envido_cantos }),
       vars: { truco: s.truco_cantos, envido: s.envido_cantos },
     },
     { key: "liar", value: s.bluffs },
     {
       key: "prudent",
       value: s.no_quieros + s.mazos,
-      note: t("player.folds", { no: s.no_quieros, mazo: s.mazos }),
       vars: { no: s.no_quieros, mazo: s.mazos, quiero: s.quieros },
     },
   ]);
@@ -87,8 +85,6 @@
       value={tile.value}
       cards={tile.cards}
       index={i}
-    >
-      {#if tile.note}<span class="text-xs text-amber-100/75">{tile.note}</span>{/if}
-    </StatTile>
+    />
   {/each}
 </ul>

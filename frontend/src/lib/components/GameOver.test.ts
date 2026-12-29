@@ -43,7 +43,6 @@ const view = {
   ],
   result: { kind: "deportivo", winner: 0 },
   stats: [
-    { key: "manos", seat: null, value: 12, mano: null, cards: [] },
     {
       key: "strongest_hand",
       seat: 3,
@@ -117,7 +116,6 @@ describe("GameOver", () => {
     expect(screen.getByTestId("game-over").dataset.outcome).toBe("win");
     expect(screen.getByRole("heading", { name: "¡Ganamos!" })).toBeTruthy();
     expect(screen.getByTestId("final-score").textContent).toMatch(/Los Pumas 30.*22 Los Teros/s);
-    expect(screen.getByTestId("manos").textContent).toContain("12 manos");
     // a short title, who and the number or the cards; an unknown fact is left out
     const facts = within(screen.getByTestId("facts")).getAllByRole("listitem");
     expect(facts).toHaveLength(3);
@@ -182,28 +180,34 @@ describe("GameOver", () => {
     const tabs = screen.getAllByRole("tab");
     expect(tabs.map((el) => el.textContent?.trim())).toEqual(["General", "Los Teros", "Los Pumas"]);
     expect(tabs.map((el) => el.getAttribute("aria-selected"))).toEqual(["true", "false", "false"]);
-    // the others are in the page, switched off, so the panel keeps its size: 2 teams, 4 players
+    // the others are in the page, switched off, so the panel keeps its size
     const panels = document.querySelectorAll("[role=tabpanel]");
-    expect(panels).toHaveLength(7);
+    expect(panels).toHaveLength(3);
+    expect(document.querySelectorAll("[data-summary]")).toHaveLength(7);
     expect([...panels].filter((p) => !p.hasAttribute("data-off"))).toHaveLength(1);
     expect(screen.getByRole("tabpanel", { name: "General" })).toBeTruthy();
   });
 
-  const shown = () => document.querySelector("[role=tabpanel]:not([data-off])")!.id;
-  const card = (name: string) =>
-    within(document.getElementById(shown())!).getByRole("button", { name: new RegExp(name) });
+  /** The summary in sight: neither it nor what it is in is switched off. */
+  const shown = () =>
+    [...document.querySelectorAll<HTMLElement>("[data-summary]")]
+      .filter((el) => !el.closest("[data-off]"))
+      .map((el) => el.dataset.summary)
+      .join();
+  const card = (name: string) => screen.getByRole("button", { name });
 
-  it("shows a team's numbers and a card per player, which opens theirs", async () => {
+  it("shows a team's numbers and a row of its players, each with theirs", async () => {
     setup(0);
     await fireEvent.click(screen.getByRole("tab", { name: "Los Teros" }));
-    expect(shown()).toBe("end-panel-1");
+    expect(shown()).toBe("team-1");
     expect(screen.getByTestId("team-1-rondas").textContent).toContain("13"); // 4 + 9
     expect(screen.getByTestId("team-1-mvp").textContent).toContain("14");
     await fireEvent.click(card("P3"));
-    expect(shown()).toBe("end-player-3");
+    expect(shown()).toBe("player-3");
     expect(screen.getByTestId("player-3-rondas").textContent).toContain("9");
-    expect(screen.getByTestId("player-3-loudest").textContent).toContain("2 truco · 3 envido");
-    expect(screen.getByTestId("player-3-prudent").textContent).toContain("1 no quiero · 2 mazo");
+    expect(screen.getByTestId("player-3-loudest").querySelector(".font-mono")?.textContent).toBe(
+      "5",
+    );
     // the tab stays on the team
     expect(screen.getByRole("tab", { selected: true }).textContent).toContain("Los Teros");
   });
@@ -212,23 +216,29 @@ describe("GameOver", () => {
     setup(0);
     await fireEvent.click(screen.getByRole("tab", { name: "Los Pumas" }));
     await fireEvent.click(card("P2"));
-    expect(shown()).toBe("end-player-2");
+    expect(shown()).toBe("player-2");
     await goBack();
-    expect(shown()).toBe("end-panel-0");
-    expect(document.activeElement).toBe(card("P2"));
+    expect(shown()).toBe("team-0");
     await goBack();
-    expect(shown()).toBe("end-panel-general");
+    expect(shown()).toBe("general");
   });
 
-  it("goes back to the team with its own button, and to the general one with its tab", async () => {
+  it("goes back to the team with the arrow, the same player or its tab, and to the general one with its tab", async () => {
     setup(0);
     await fireEvent.click(screen.getByRole("tab", { name: "Los Pumas" }));
     await fireEvent.click(card("P2"));
-    await fireEvent.click(screen.getByRole("button", { name: "Volver a Los Pumas" }));
-    expect(shown()).toBe("end-panel-0");
+    await fireEvent.click(card("P2"));
+    expect(shown()).toBe("team-0");
+    await fireEvent.click(card("P0"));
+    await fireEvent.click(card("Volver a Los Pumas"));
+    expect(shown()).toBe("team-0");
+    await fireEvent.click(card("P0"));
+    await fireEvent.click(card("P2")); // from one to the other, on the same level
+    await fireEvent.click(screen.getByRole("tab", { name: "Los Pumas" }));
+    expect(shown()).toBe("team-0");
     await fireEvent.click(card("P0"));
     await fireEvent.click(screen.getByRole("tab", { name: "General" }));
-    expect(shown()).toBe("end-panel-general");
+    expect(shown()).toBe("general");
     expect(nav.page.state.summaryDepth).toBeUndefined(); // nothing left to go back through
   });
 
@@ -253,7 +263,8 @@ describe("GameOver", () => {
     });
     await fireEvent.click(screen.getByRole("tab", { name: "Los Pumas" }));
     expect(screen.queryByRole("button")).toBeNull();
-    expect(within(document.getElementById(shown())!).getByRole("img", { name: "P0" })).toBeTruthy();
+    expect(shown()).toBe("team-0");
+    expect(within(screen.getByRole("tabpanel")).getByText("P0")).toBeTruthy();
   });
 
   it("moves between tabs with the arrows, round the ends", async () => {

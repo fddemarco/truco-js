@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 102 70" width="102" height="70" role="img">
+<title>chimango</title>
+<g fill="#fff3d6" stroke="#fff3d6" stroke-linecap="round" stroke-linejoin="round"><path d="M46 44 L45 56 L52 57 M45 56 L40 58" fill="none" stroke-width="6.6"/><path d="M53 43 L55 56 L62 57 M55 56 L50 58" fill="none" stroke-width="6.6"/><path d="M3 47 L24 32 L32 42 L10 52 z" stroke-width="3.6"/><path d="M16 42 C24 26 42 20 54 18 C58 10 66 6 73 8 C81 10 82 18 79 25 C76 36 66 45 52 46 C38 48 26 47 16 42 z" stroke-width="3.6"/><path d="M79 13 C86 13 89 17 87 24 C85 21 82 20.4 79 20.4 z" stroke-width="3.6"/></g>
+<path d="M46 44 L45 56 L52 57 M45 56 L40 58" fill="none" stroke="#e0b04a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M53 43 L55 56 L62 57 M55 56 L50 58" fill="none" stroke="#e0b04a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 47 L24 32 L32 42 L10 52 z" fill="#7a4a26"/>
+<path d="M16 42 C24 26 42 20 54 18 C58 10 66 6 73 8 C81 10 82 18 79 25 C76 36 66 45 52 46 C38 48 26 47 16 42 z" fill="#c08a55"/>
+<path d="M16 42 C24 28 40 23 54 24 C58 34 44 43 30 43.6 C24 44 20 43.6 16 42 z" fill="#7a4a26"/>
+<path d="M27 40 C34 39 42 36 47 31 M34 42.4 C41 41 47 38 51 33" fill="none" stroke="#5a3318" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M60 28 l2 3 M66 25 l2 3 M58 36 l2 2.6 M65 33 l1.6 2.6" fill="none" stroke="#7a4a26" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M79 13 C86 13 89 17 87 24 C85 21 82 20.4 79 20.4 z" fill="#f0d9a0"/>
+<path d="M84 14.4 C88 16 88.6 20 87 24 C86 21.6 85 20.6 83.4 20.2 z" fill="#2a1708"/>
+<path d="M70 12.4 L77 14" fill="none" stroke="#5a3318" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M72.3 15.6 a1.7 1.7 0 1 0 3.4 0 a1.7 1.7 0 1 0 -3.4 0 z" fill="#2a1708"/>
+</svg>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { tick, untrack } from "svelte";
+  import { untrack } from "svelte";
   import { pushState } from "$app/navigation";
   import { page } from "$app/state";
   import type { GameView } from "$lib/api/client";
@@ -9,6 +9,7 @@
   import { isMessageKey, t, type MessageKey } from "$lib/i18n.svelte";
   import { newGame, tableExit } from "$lib/table/exit";
   import { averageStrength, luck, signed, teamSummary } from "$lib/summary";
+  import { teamIcon } from "$lib/teams";
   import { off } from "$lib/view";
   import Gained from "$lib/achievements/Gained.svelte";
   import Icon from "./Icon.svelte";
@@ -71,15 +72,14 @@
       ];
     }),
   );
-  const manos = $derived(facts.find((f) => f.key === "manos") ?? null);
-  const awards = $derived(facts.filter((f) => f.key !== "manos" && f.seat !== null));
+  const awards = $derived(facts.filter((f) => f.seat !== null));
 
   function character(seat: number) {
     return view.seats?.[seat]?.character ?? characterFor(seat);
   }
 
   // Three tabs: the whole table's summary and one per team, the viewer's first (a spectator reads
-  // team 0 first). A team's has a card per player, which opens that player's summary: one level
+  // team 0 first). A team's has a row of its players, and each opens their own summary: one level
   // down, inside the same tab. Everyone can open them all.
   const first = $derived(view.me ?? 0);
   const players = $derived([...view.player_stats].sort((a, b) => place(a.seat) - place(b.seat)));
@@ -95,7 +95,6 @@
   let tab = $state<Tab>("general");
   let seat = $state<number | null>(null);
   let tabList = $state<HTMLElement>();
-  let panels = $state<HTMLElement>();
 
   // Each level down is a history entry (shallow routing), so going back, with the browser's
   // button or the phone's, climbs one: from a player to their team, and to the general one.
@@ -113,43 +112,19 @@
   $effect(() => {
     const level = page.state.summaryDepth ?? 0;
     untrack(() => {
-      if (depth() === 2 && level < 2) closePlayer();
+      if (depth() === 2 && level < 2) seat = null;
       if (depth() === 1 && level < 1) tab = "general";
     });
   });
 
-  // The card or the button that was pressed is switched off with its summary: the focus goes
-  // to what replaces it.
-  async function focus(selector: string) {
-    await tick();
-    panels?.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
-  }
-
-  function openPlayer(team: number, player: number) {
-    open(team, player);
-    void focus(`#end-player-${player} button`);
-  }
-
-  function closePlayer() {
-    const closed = seat;
-    seat = null;
-    void focus(`[data-player="${closed}"]`);
-  }
-
-  function leavePlayer(team: number) {
-    const left = seat;
-    open(team);
-    void focus(`[data-player="${left}"]`);
-  }
-
-  function panel(id: Tab, player: number | null = null) {
+  function panel(id: Tab) {
     // With no summaries of the players there are no tabs: the general one is just the content.
     if (!players.length) return {};
     return {
       role: "tabpanel",
-      id: player === null ? `end-panel-${id}` : `end-player-${player}`,
+      id: `end-panel-${id}`,
       "aria-labelledby": `end-tab-${id}`,
-      ...off(tab !== id || seat !== player),
+      ...off(tab !== id),
     } as const;
   }
 
@@ -187,7 +162,6 @@
   }));
 </script>
 
-<!-- A player is their face alone: their name is its tooltip. -->
 {#snippet face(seat: number, size: string, alt = nameOf(seat))}
   <img
     src={avatarSrc(character(seat))}
@@ -199,12 +173,9 @@
   />
 {/snippet}
 
-<!-- A number of a player's card, with its medallion. -->
-{#snippet mini(medal: string, value: string | number)}
-  <span class="flex items-center gap-0.5">
-    <img src="/ui/stats/{medal}.svg" alt={t(`statTitle.${medal}` as MessageKey)} class="h-5 w-5" />
-    <span class="font-mono text-sm font-black text-amber-300">{value}</span>
-  </span>
+{#snippet player(seat: number)}
+  {@render face(seat, "h-9 w-9", "")}
+  <span class="max-w-full truncate">{nameOf(seat)}</span>
 {/snippet}
 
 <div
@@ -240,16 +211,6 @@
         <span class="text-amber-100/50">–</span>
         <span class="text-rose-200">{view.score[1]} {view.team_names[1]}</span>
       </p>
-      {#if manos}
-        <p
-          class="mt-1 inline-flex items-center gap-1.5 rounded-full bg-black/25 py-0.5 pr-3 pl-0.5 text-sm font-semibold text-amber-100/90"
-          title={manos.text}
-          data-testid="manos"
-        >
-          <img src="/ui/stats/manos.svg" alt="" class="h-6 w-6" />
-          {t("end.manos", { n: manos.value ?? 0 })}
-        </p>
-      {/if}
     </div>
 
     <nav class="flex flex-wrap items-center justify-center gap-2">
@@ -276,7 +237,7 @@
 
     {#if players.length}
       <div
-        class="flex shrink-0 border-b border-amber-100/15"
+        class="mt-3 flex shrink-0 border-b border-amber-100/15 sm:mt-4"
         role="tablist"
         tabindex="-1"
         aria-label={t("end.tabs")}
@@ -289,7 +250,7 @@
             type="button"
             role="tab"
             id="end-tab-{id}"
-            aria-controls={tab === id && seat !== null ? `end-player-${seat}` : `end-panel-${id}`}
+            aria-controls="end-panel-{id}"
             aria-selected={tab === id}
             tabindex={tab === id ? 0 : -1}
             class="flex min-w-0 flex-1 flex-col items-center gap-1 rounded-t-lg border-b-2 px-1 pt-1.5 pb-1 text-xs font-semibold outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-inset sm:text-sm {tab ===
@@ -298,12 +259,14 @@
               : 'border-transparent text-amber-100/70 hover:bg-black/15 hover:text-amber-50'}"
             onclick={() => open(id)}
           >
-            {#if team}
+            {#if team && teamIcon(team.name)}
+              <img src={teamIcon(team.name)} alt="" class="h-9 w-auto sm:h-11" />
+            {:else if team}
               <span class="flex -space-x-2">
                 {#each team.members as p (p.seat)}{@render face(p.seat, "h-8 w-8", "")}{/each}
               </span>
             {:else}
-              <img src="/ui/stats/manos.svg" alt="" class="h-8 w-8" />
+              <img src="/ui/stats/manos.svg" alt="" class="h-9 w-9 sm:h-11 sm:w-11" />
             {/if}
             <span class="max-w-full truncate">{team?.name ?? t("end.general")}</span>
           </button>
@@ -313,8 +276,8 @@
 
     <!-- Every summary is in the page, one over the other: the panel is as tall as the tallest, so
          changing tabs moves nothing. Each scrolls by itself. -->
-    <div class="panels -mx-2 grid min-h-0" bind:this={panels}>
-      <div class="summary p-2" {...panel("general")}>
+    <div class="panels -mx-2 grid min-h-0">
+      <div class="summary p-2" data-summary="general" {...panel("general")}>
         {#if awards.length}
           <ul
             class="grid grid-cols-2 gap-2.5 sm:grid-cols-3"
@@ -338,59 +301,61 @@
       </div>
       {#if players.length}
         {#each teams as { team, members, name } (team)}
-          <div class="summary flex flex-col gap-3 p-2" {...panel(team)}>
-            {#if members.length === 1}
-              <!-- Alone in the team: their numbers are the team's. -->
-              <div class="flex justify-center">{@render face(members[0].seat, "h-12 w-12")}</div>
-            {:else}
-              <ul class="grid auto-cols-fr grid-flow-col gap-2.5">
+          <div class="level flex min-h-0 flex-col" {...panel(team)}>
+            <!-- The players stay in sight over the summary, which scrolls. -->
+            <div class="mx-2 grid shrink-0 grid-cols-[2.25rem_1fr_2.25rem] rounded-xl bg-black/15">
+              <button
+                type="button"
+                class="grid place-items-center rounded-xl text-amber-100/70 outline-none hover:text-amber-50 focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-inset"
+                aria-label={t("end.toTeam", { team: name })}
+                onclick={() => open(team)}
+                {...off(seat === null)}
+              >
+                <Icon name="chevronLeft" class="h-6 w-6" />
+              </button>
+              <ul class="flex min-w-0 justify-center">
                 {#each members as p (p.seat)}
-                  {@const lucky = luck(p.strength, average)}
-                  <li class="min-w-0">
-                    <button
-                      type="button"
-                      class="flex w-full flex-col items-center gap-1 rounded-2xl bg-white/10 px-1 py-2 outline-none hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-amber-300"
-                      data-player={p.seat}
-                      onclick={() => openPlayer(team, p.seat)}
-                    >
-                      <span class="relative">
-                        {@render face(p.seat, "h-12 w-12")}
-                        <Icon
-                          name="chevronRight"
-                          class="absolute top-1/2 -right-6 h-4 w-4 -translate-y-1/2 text-amber-100/60"
-                        />
-                      </span>
-                      <span class="flex flex-wrap justify-center gap-x-2">
-                        {#if p.points != null}{@render mini("mvp", p.points)}{/if}
-                        {@render mini(lucky < 0 ? "unluckiest" : "luckiest", signed(lucky))}
-                        {@render mini("rondas", p.rondas)}
-                      </span>
-                    </button>
+                  <li class="max-w-28 min-w-0 flex-1 text-xs font-semibold">
+                    {#if members.length > 1}
+                      <button
+                        type="button"
+                        class="flex w-full flex-col items-center gap-1 rounded-xl px-1 py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-inset {seat ===
+                        p.seat
+                          ? 'bg-black/35 text-amber-200'
+                          : 'text-amber-100/70 hover:bg-black/15 hover:text-amber-50'}"
+                        aria-pressed={seat === p.seat}
+                        onclick={() => open(team, seat === p.seat ? null : p.seat)}
+                      >
+                        {@render player(p.seat)}
+                      </button>
+                    {:else}
+                      <!-- Alone in the team: their numbers are the team's. -->
+                      <div class="flex flex-col items-center gap-1 px-1 py-1.5 text-amber-200">
+                        {@render player(p.seat)}
+                      </div>
+                    {/if}
                   </li>
                 {/each}
               </ul>
-            {/if}
-            <SummaryTiles id="team-{team}" summary={teamSummary(members)} {average} {name} />
-          </div>
-          {#if members.length > 1}
-            {#each members as p (p.seat)}
-              <div class="summary flex flex-col gap-3 p-2" {...panel(team, p.seat)}>
-                <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-                  <button
-                    type="button"
-                    class="flex min-w-0 items-center justify-self-start rounded-lg py-1.5 pr-2 text-sm font-semibold text-amber-100/80 outline-none hover:text-amber-50 focus-visible:ring-2 focus-visible:ring-amber-300"
-                    aria-label={t("end.toTeam", { team: name })}
-                    onclick={() => leavePlayer(team)}
-                  >
-                    <Icon name="chevronLeft" class="h-5 w-5 shrink-0" />
-                    <span class="truncate">{name}</span>
-                  </button>
-                  {@render face(p.seat, "h-12 w-12")}
-                </div>
-                <SummaryTiles id="player-{p.seat}" summary={p} {average} name={nameOf(p.seat)} />
+            </div>
+            <div class="panels grid min-h-0 flex-1">
+              <div class="summary p-2" data-summary="team-{team}" {...off(seat !== null)}>
+                <SummaryTiles id="team-{team}" summary={teamSummary(members)} {average} {name} />
               </div>
-            {/each}
-          {/if}
+              {#if members.length > 1}
+                {#each members as p (p.seat)}
+                  <div class="summary p-2" data-summary="player-{p.seat}" {...off(seat !== p.seat)}>
+                    <SummaryTiles
+                      id="player-{p.seat}"
+                      summary={p}
+                      {average}
+                      name={nameOf(p.seat)}
+                    />
+                  </div>
+                {/each}
+              {/if}
+            </div>
+          </div>
         {/each}
       {/if}
     </div>
@@ -447,8 +412,11 @@
   .panels {
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   }
+  .level,
   .summary {
     grid-area: 1 / 1;
+  }
+  .summary {
     min-height: 0;
     overflow: hidden auto;
   }

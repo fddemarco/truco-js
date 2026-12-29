@@ -151,8 +151,6 @@ export const en: Record<SharedKey, string> = {
   "victory.label": "The MVP's scene",
   "victory.skip": "Skip",
   "end.home": "Home",
-  "end.manos": "{n} manos",
-  "statTitle.manos": "Manos",
   "statTitle.mvp": "MVP",
   "statTitle.luckiest": "Luckiest",
   "statTitle.unluckiest": "Unluckiest",
@@ -164,7 +162,6 @@ export const en: Record<SharedKey, string> = {
   "statTitle.loudest": "Loudest",
   "statTitle.prudent": "Most cautious",
   "end.facts": "Partido facts",
-  "stat.manos": "{value} manos were played.",
   "stat.mvp": "The MVP: {name}, who brought their team {value} points.",
   "stat.luckiest":
     "Luckiest: {name}, with the best cards on average ({value} strength against the table).",
@@ -180,8 +177,6 @@ export const en: Record<SharedKey, string> = {
   "end.tabs": "Summaries",
   "end.general": "General",
   "end.toTeam": "Back to {team}",
-  "player.cantos": "{truco} truco · {envido} envido",
-  "player.folds": "{no} no quiero · {mazo} mazo",
   "playerText.mvp":
     "Points {name} brought in: {value}. With a card, a tanto or a canto that got a no quiero.",
   "playerText.luckiest":

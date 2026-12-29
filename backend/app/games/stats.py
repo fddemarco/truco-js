@@ -14,7 +14,6 @@ fact by its key.
   with less than 24 of tanto, or a declared number that isn't the real tanto
 - envido_king, rondas: most envidos / rondas won
 - loudest: most cantos; prudent: most no quiero and mazo
-- manos: how many manos were played (no seat)
 
 `summaries()`, one per player, counts the same things for each of them (`PlayerSummary`), so a
 fact's number is always the one in its player's summary.
@@ -205,7 +204,7 @@ def _most(counts: Counter[int], key: str) -> Fact | None:
 def facts(log: PartidoLog, winner: int | None = None) -> list[Fact]:
     if not log.dealt:
         return []
-    out: list[Fact | None] = [Fact("manos", value=len(log.dealt))]
+    out: list[Fact | None] = []
 
     hands = [(mano, seat, cards) for mano, d in log.dealt.items() for seat, cards in d.items()]
     by_seat: dict[int, list[int]] = {}

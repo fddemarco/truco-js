@@ -1,7 +1,6 @@
 <script lang="ts">
-  import type { Snippet } from "svelte";
-  import type { Suit } from "$lib/cards";
-  import PlayingCard from "./PlayingCard.svelte";
+  import type { CardModel } from "$lib/api/client";
+  import Hand from "./Hand.svelte";
 
   interface Props {
     /** Names the tile's tooltip and test id: one of each per page. */
@@ -14,14 +13,13 @@
     /** Whose face goes on the medallion; none in a player's own summary, or a team's. */
     face?: { src: string; name: string };
     value?: number | string | null;
-    cards?: { number: number; suit: string }[];
+    /** Stacked, as a hand is held. */
+    cards?: CardModel[];
     /** Its place in the list: the tiles come in one after another. */
     index: number;
-    /** A line under the title: what the number is made of. */
-    children?: Snippet;
   }
 
-  let { id, medal, title, text, face, value, cards = [], index, children }: Props = $props();
+  let { id, medal, title, text, face, value, cards = [], index }: Props = $props();
 </script>
 
 <!-- focusable so the keyboard reaches the sentence in its tooltip, which is as wide as its
@@ -45,13 +43,8 @@
     {/if}
   </div>
   <span class="text-[0.65rem] font-bold tracking-wider text-amber-200/80 uppercase">{title}</span>
-  {@render children?.()}
   {#if cards.length}
-    <span class="flex gap-0.5" aria-hidden="true">
-      {#each cards as c (`${c.number}-${c.suit}`)}
-        <PlayingCard number={c.number} suit={c.suit as Suit} class="w-6" />
-      {/each}
-    </span>
+    <Hand {cards} width={28} open />
   {/if}
   {#if value != null}
     <span class="font-mono text-2xl leading-none font-black text-amber-300">{value}</span>

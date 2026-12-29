@@ -446,16 +446,18 @@ the bottom right on a computer and along the bottom on a phone:
   to follow the score. How many games, songs or layouts the app has, or how many hands were
   simulated, is never said, and neither is the sentence around it.
 - **The end's summaries are three tabs that share one box:** the general one and one per team,
-  the viewer's first, with its players' faces. A team's has its own numbers and a card per
-  player, which opens that player's. Going back, with the button or the phone's, climbs one
+  the viewer's first, with its animal. A team's has its own numbers under a row of its
+  players, and each opens theirs: the arrow, touching them again, the team's tab or going back climbs one
   level. A 1 v 1's team is its player. Everyone can open them all. The panel is as tall as its
   tallest summary, so changing tabs moves nothing; each summary scrolls by itself under the
   result and the tabs.
 - **A medallion has the same name in every summary:** the general one says who leads it, a
   player's or a team's how much of it they have. The best mano and the best tanto are their
-  cards, only the ones that make the tanto, without a number. Luck is the difference with the
+  cards, stacked as in a hand, only the ones that make the tanto, without a number. Luck is the difference with the
   table's (+0.9, −0.9), under a horseshoe or a rain cloud.
-- **A player in a summary is their face,** without the name beside it: it is in the tooltip.
+- **The general summary's medallions say who with a face,** without the name: it is in the
+  tooltip.
+- **Every team has a name and an animal,** from one list of ten (`src/lib/teams.ts`).
 
 ## Checklist for a UI change
 

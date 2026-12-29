@@ -27,7 +27,6 @@ def test_luck_and_best_hands_come_from_the_cards_dealt():
     log = PartidoLog()
     log.deal(1, {0: STRONG, 1: WEAK, 2: TANTO_33})
     f = by_key(log)
-    assert f["manos"].value == 1
     assert f["luckiest"].seat == 0 and f["unluckiest"].seat == 1
     assert f["strongest_hand"].seat == 0 and f["strongest_hand"].cards == tuple(STRONG)
     assert (f["best_tanto"].seat, f["best_tanto"].value, f["best_tanto"].mano) == (2, 33, 1)
