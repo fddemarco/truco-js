@@ -42,6 +42,8 @@ The loop for improving them is the `bot-lab` skill, and what was learned is in `
 
 - `frontend/packages/lab` (`@juegos/lab`) knows no game. It evaluates, tunes and rates through a `LabGame` adapter that passes `checkGame` ([README](../../frontend/packages/lab/README.md)). Truco's is `lab/play.ts`.
 - `lab/` runs in Node without a build step: erasable TypeScript only (no enums, no parameter properties), and imports with `.ts`. The app never imports it.
+- The threads that train a net run its passes in WASM SIMD (`lab/netSimd.ts`), to the same bits as `DeepNet`'s own: change both together, then `make net-simd`.
+  A speedup of the sim, the bots or the lab is checked the same way: with the same seed, the net learned must not change.
 - **The comment on top of `lab/cli.ts` lists every command and option** (`pnpm lab <command>`). The usual ones: `status`, `eval`, `tune`, `deep`, `compare`, `elo`, `promote`, and `team ...` for 2 v 2 and 3 v 3.
 - After a promotion: `pnpm lab roster` (or `pnpm lab team roster`) for the table's ratings, and `pnpm lab habits` for the tutorial's champion lessons, whose tests fail if a move changed.
 - Elo is anchored on the random bot = 1000. The tiers are in `packages/lab/src/elo.ts`.
