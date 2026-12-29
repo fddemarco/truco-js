@@ -45,11 +45,15 @@ export const en: Record<SharedKey, string> = {
   "shop.earned": "+{n} fósforos",
   "shop.full.title": "The full {app}",
   "shop.full.noWaits": "The story without waits.",
-  "shop.full.things": "{pet} and {n} card backs found nowhere else.",
+  "shop.full.all":
+    "The whole shop: {pets} pets, {backs} card backs, and the outfits sold for them and for your avatar.",
+  "shop.full.only": "Found nowhere else: {names}.",
   "shop.full.once": "You pay once, and it is yours forever.",
   "shop.full.thanks": "It's yours. Thank you for supporting the game!",
   "shop.full.tile": "Full game",
-  "shop.full.only": "It comes with the full Ignitro, which also takes the waits out of the story.",
+  "shop.full.sheet":
+    "It only comes with the full Ignitro, which brings the whole shop and takes the waits out of the story.",
+  "shop.full.too": "It also comes with the full Ignitro, along with the whole shop.",
   "shop.full.retry": "See the price",
   "shop.full.offline": "Buying it needs a connection.",
   "stickers.title": "Stickers",

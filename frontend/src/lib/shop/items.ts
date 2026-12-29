@@ -7,6 +7,7 @@ import { i18n, type Locale } from "$lib/i18n.svelte";
 import { SKIN_CHARACTERS, SKIN_PRICE, SKINS, type SkinCharacter } from "$lib/avatar/skins";
 import type { Coat } from "$lib/mascots/coats";
 import type { Pet } from "$lib/mascots/visits";
+import { FULL } from "./products";
 
 interface Thing {
   /** Kept in the player's purse: it never changes, and is never used again for another thing. */
@@ -17,7 +18,7 @@ interface Thing {
   /** In fósforos; null: it only comes with its `product`. */
   price: number | null;
   /** The product in Google Play that brings it (products.ts, docs/android.md). Several things can come
-   * with the same one. */
+   * with the same one. Ignitro completo brings all that fósforos buy without being named here. */
   product?: string;
 }
 /** The back of the Spanish deck. */
@@ -97,8 +98,8 @@ export const SHELVES: readonly Shelf[] = [
   })).filter((shelf) => shelf.items.length > 0),
 ];
 
-/** What comes with a product. */
-export const comesWith = (product: string): Item[] =>
-  ITEMS.filter((item) => item.product === product);
+/** Whether a product brings it: Ignitro completo does with everything that fósforos buy, too. */
+export const brings = (product: string, item: Item): boolean =>
+  item.product === product || (product === FULL && !!item.price);
 
 export const nameOf = (item: Item): string => item.name[i18n.locale];

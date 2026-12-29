@@ -43,11 +43,15 @@ export const es = {
   "shop.earned": "+{n} fósforos",
   "shop.full.title": "{app} completo",
   "shop.full.noWaits": "La historia sin esperas.",
-  "shop.full.things": "{pet} y {n} dorsos que solo vienen acá.",
+  "shop.full.all":
+    "Toda la tienda: {pets} mascotas, {backs} dorsos y la ropa que se vende para ellas y para tu avatar.",
+  "shop.full.only": "Lo que solo viene acá: {names}.",
   "shop.full.once": "Se paga una sola vez y es para siempre.",
   "shop.full.thanks": "Ya lo tenés. ¡Gracias por bancar el juego!",
   "shop.full.tile": "Completo",
-  "shop.full.only": "Viene con Ignitro completo, que además saca las esperas de la historia.",
+  "shop.full.sheet":
+    "Solo viene con Ignitro completo, que trae toda la tienda y saca las esperas de la historia.",
+  "shop.full.too": "También viene con Ignitro completo, junto con toda la tienda.",
   "shop.full.retry": "Ver el precio",
   "shop.full.offline": "Para comprarlo hace falta conexión.",
   "stickers.title": "Stickers",

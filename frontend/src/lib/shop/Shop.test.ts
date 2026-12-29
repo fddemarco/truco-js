@@ -95,6 +95,17 @@ describe("the shop", () => {
       await fireEvent.click(await screen.findByRole("button", { name: /^Comprar por US\$/ }));
       expect(await screen.findByText(/Ya lo tenés/)).toBeTruthy();
       expect(tile(/^Sharky/).textContent).not.toContain("Completo");
+      await fireEvent.click(tile(/^Pochoclo$/)); // its price is gone: a tap puts it on
+      expect(isUsed(pochoclo)).toBe(true);
+    });
+
+    it("is named where a thing is sold for fósforos, if money is taken", () => {
+      const { unmount } = render(ItemSheet, { item: tiles });
+      expect(screen.getByText(/También viene con Ignitro completo/)).toBeTruthy();
+      unmount();
+      switches.payments = false;
+      render(ItemSheet, { item: tiles });
+      expect(screen.queryByText(/También viene con Ignitro completo/)).toBeNull();
     });
 
     it("can't be bought without its price, and asks for it again", async () => {

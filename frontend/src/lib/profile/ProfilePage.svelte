@@ -144,6 +144,9 @@
               {t("profile.earn")}
             </p>
           {/if}
+          {#if flags.payments}
+            <p><a href="/shop" class="underline">{t("shop.full.too")}</a></p>
+          {/if}
         </div>
       {:else}
         <p class="story">{secret ? t("profile.secret") : story.story[i18n.locale]}</p>

@@ -3,28 +3,34 @@
   import Icon from "$lib/components/Icon.svelte";
   import { t } from "$lib/i18n.svelte";
   import ItemPicture from "./ItemPicture.svelte";
-  import { comesWith, nameOf } from "./items";
+  import { brings, ITEMS, nameOf, type Kind } from "./items";
   import PayFull from "./PayFull.svelte";
   import { FULL } from "./products";
   import { hasFull } from "./purse.svelte";
 
   // The one thing sold for money: what it brings, seen and said, and its button. Whoever has it
-  // finds a thank you in the button's place.
-  const things = comesWith(FULL);
-  const pets = things.filter((item) => item.kind === "pet").map(nameOf);
-  const backs = things.filter((item) => item.kind === "back").length;
+  // finds a thank you in the button's place. It draws only what nothing else brings.
+  const things = ITEMS.filter((item) => brings(FULL, item));
+  const only = things.filter((item) => item.price === null);
+  const count = (kind: Kind) => things.filter((item) => item.kind === kind).length;
+  const lines = [
+    t("shop.full.all", { pets: count("pet"), backs: count("back") }),
+    t("shop.full.only", { names: only.map(nameOf).join(", ") }),
+    t("shop.full.noWaits"),
+    t("shop.full.once"),
+  ];
 </script>
 
 <section class="full" aria-labelledby="shop-full">
   <ul class="things" aria-hidden="true">
-    {#each things as item (item.id)}<li class={item.kind}><ItemPicture {item} /></li>{/each}
+    {#each only as item (item.id)}<li class={item.kind}><ItemPicture {item} /></li>{/each}
   </ul>
   <div class="min-w-0 flex-1 basis-64 space-y-3">
     <h2 id="shop-full" class="text-xl font-black text-amber-200">
       {t("shop.full.title", { app: APP_NAME })}
     </h2>
     <ul class="space-y-1 text-amber-50">
-      {#each [t("shop.full.noWaits"), t( "shop.full.things", { pet: pets.join(", "), n: backs } ), t("shop.full.once")] as line (line)}
+      {#each lines as line (line)}
         <li class="flex gap-2"><Icon name="check" class="mt-1 h-4 w-4 shrink-0" />{line}</li>
       {/each}
     </ul>
