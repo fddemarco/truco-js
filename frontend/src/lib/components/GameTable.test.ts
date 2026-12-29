@@ -289,7 +289,7 @@ describe("GameTable", () => {
     // Still there and named (the next truco), not hidden: a canto not allowed now.
     expect(raise.className).not.toContain("invisible");
     expect(raise.getAttribute("aria-hidden")).toBeNull();
-    expect(raise.textContent).toContain("Quiero retruco");
+    expect(raise.textContent?.trim()).toBe("Retruco"); // "Quiero retruco" doesn't fit
     const envido = screen.getByTestId("slot-envido-0") as HTMLButtonElement;
     expect(envido.disabled).toBe(true);
     expect(envido.textContent).toContain("Envido");

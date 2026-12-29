@@ -85,6 +85,12 @@
   };
   const MAZO = new Set(["me_voy_al_mazo", "nos_vamos_al_mazo"]);
   const RAISES = new Set(["truco", "retruco", "vale_cuatro"]);
+  // The whole canto ("Quiero vale cuatro") doesn't fit in a third of the panel. It is still what
+  // the player says out loud at the table.
+  const SHORT: Partial<Record<ActionKind, string>> = {
+    retruco: "Retruco",
+    vale_cuatro: "Vale cuatro",
+  };
 
   /** A move's colour: its family's, the same in every slot and row. */
   function tone(a: Pick<GameAction, "kind"> | null, fallback: keyof typeof TONES): string {
@@ -96,10 +102,9 @@
     if (a.kind === "declarar" || /envido|flor/.test(a.kind)) return TONES.envido;
     return TONES.neutral;
   }
-  function label(a: GameAction | null, fallback: string): string {
-    if (!a) return fallback;
+  function label(a: GameAction): string {
     if (a.kind === "declarar") return t("game.declareN", { n: a.number ?? 0 });
-    return actionLabel(a);
+    return SHORT[a.kind] ?? actionLabel(a);
   }
   function keyOf(a: GameAction | null): string | null {
     return showKeys && a ? keyHint(a.kind, keys) : null;
@@ -155,7 +160,7 @@
 <!-- A slot shows its move, or greyed out the move it usually holds (`idle`). -->
 {#snippet slot(a: GameAction | null, idle: ActionKind, testid: string, extra = false)}
   {@const shown = a ?? { kind: idle }}
-  {@const name = a ? label(a, ACTION_LABELS[idle]) : ACTION_LABELS[idle]}
+  {@const name = a ? label(a) : (SHORT[idle] ?? ACTION_LABELS[idle])}
   {#if MAZO.has(shown.kind)}
     <MoveButton
       onAct={act(a)}
@@ -237,7 +242,7 @@
       >
     {/if}
     {#each expands ? slots.replies : [...slots.replies, ...slots.extras] as a (a.kind)}
-      {@const name = actionLabel(a)}
+      {@const name = label(a)}
       <MoveButton
         onAct={() => onAct(a)}
         keyLabel={extraKey(a)}
