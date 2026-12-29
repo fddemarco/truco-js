@@ -680,6 +680,7 @@ export const es = {
   "play.modeTitle.strict": "Estricto",
   "play.modeTitle.interactive": "Interactivo",
   "play.elo": "Elo {elo}",
+  "play.tierTitle.champion": "Leyenda",
   "play.tierTitle.high": "Maestros",
   "play.tierTitle.medium": "Avanzados",
   "play.tierTitle.low": "Principiantes",

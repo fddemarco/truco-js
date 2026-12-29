@@ -12,7 +12,7 @@
   };
   export type BotGroup = {
     title: string;
-    tone: "high" | "medium" | "low" | "plain";
+    tone: "champion" | "high" | "medium" | "low" | "plain";
     bots: BotCard[];
   };
 </script>
@@ -33,6 +33,7 @@
   }: { groups: BotGroup[]; value: string; onPick: (value: string) => void } = $props();
 
   const TONES = {
+    champion: "from-fuchsia-300 to-purple-700",
     high: "from-amber-300 to-amber-600",
     medium: "from-sky-300 to-sky-600",
     low: "from-emerald-300 to-emerald-600",

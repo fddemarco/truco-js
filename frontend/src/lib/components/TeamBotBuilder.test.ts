@@ -22,7 +22,7 @@ describe("TeamBotBuilder", () => {
     await fireEvent.submit(form);
     expect(onChange).toHaveBeenCalled();
     expect(loadTeamBots()).toMatchObject([
-      { name: "Pagador · Callado", core: "caller", layer: "mute", marker: "pez" },
+      { name: "Pagador callado", core: "caller", layer: "mute", marker: "pez" },
     ]);
     expect(screen.getByText("Se borra en 30 días")).toBeTruthy();
     // Its picture wears the marker.

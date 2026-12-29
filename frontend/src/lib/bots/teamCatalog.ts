@@ -70,10 +70,12 @@ export const TEAM_CORES: Option[] = [
   },
 ];
 
-/** The seña layers: what a seat tells its partners and how it reads them. */
-export const TEAM_LAYERS: Option[] = [
+/** The seña layers: what a seat tells its partners and how it reads them. `as` is what it adds to the
+ * name of a style (`teamBotName`). */
+export const TEAM_LAYERS: (Option & { as: Label })[] = [
   {
     key: "live",
+    as: { es: "atento", en: "Watchful" },
     label: { es: "En vivo", en: "Live" },
     hint: {
       es: "Cada ronda muestra su mejor carta y buen envido; se apoya en lo que muestran los compañeros. El más fuerte.",
@@ -82,6 +84,7 @@ export const TEAM_LAYERS: Option[] = [
   },
   {
     key: "lean",
+    as: { es: "confiado", en: "Trusting" },
     label: { es: "Socio que se apoya", en: "Leaning partner" },
     hint: {
       es: "Como Socio, y juega bajo si un compañero que juega después mostró una carta ganadora.",
@@ -90,6 +93,7 @@ export const TEAM_LAYERS: Option[] = [
   },
   {
     key: "socio",
+    as: { es: "compañero", en: "Friendly" },
     label: { es: "Socio", en: "Partner" },
     hint: {
       es: "Muestra su mejor carta una vez por mano, lee a sus compañeros y las señas rivales que ve.",
@@ -98,6 +102,7 @@ export const TEAM_LAYERS: Option[] = [
   },
   {
     key: "liar",
+    as: { es: "mentiroso", en: "Lying" },
     label: { es: "Socio mentiroso", en: "Lying partner" },
     hint: {
       es: "Con mano floja a veces muestra una brava que no tiene: engaña a rivales y compañeros.",
@@ -106,11 +111,13 @@ export const TEAM_LAYERS: Option[] = [
   },
   {
     key: "mute",
+    as: { es: "callado", en: "Quiet" },
     label: { es: "Callado", en: "Quiet" },
     hint: { es: "Lee señas pero no hace ninguna.", en: "Reads señas but makes none." },
   },
   {
     key: "alone",
+    as: { es: "solitario", en: "Lone" },
     label: { es: "Sin señas", en: "No señas" },
     hint: {
       es: "Ni hace ni lee señas: juega solo.",
@@ -204,6 +211,15 @@ export const DEFAULT_LAYER = "live";
 /** The `client_bot` name of a combination. */
 export function teamKey(core: string, layer: string): string {
   return `team:${core}@${layer}`;
+}
+
+/** What a player calls a combination: "Sheriff mentiroso", "Lying Sheriff". No two are alike. */
+export function teamBotName(core: string, layer: string, locale: keyof Label): string {
+  const style = TEAM_CORES.find((c) => c.key === core)?.label[locale] ?? core;
+  // Two ways of lying: in the cantos and in the señas.
+  if (core === "mentiroso" && layer === "liar" && locale === "es") return `${style} doble`;
+  const as = TEAM_LAYERS.find((l) => l.key === layer)?.as[locale] ?? layer;
+  return locale === "es" ? `${style} ${as}` : `${as} ${style}`;
 }
 
 /** The bot lab's name for a combination (`lab/team.ts`): `local-<style>@<layer>`. */
