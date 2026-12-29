@@ -328,6 +328,9 @@ the bottom right on a computer and along the bottom on a phone:
 - **Cards carry no coloured outline.** Your hand is bright when you can play and dimmed when you
   can't, so "your turn" needs no words and the prompt hides on your move. The gold outline while
   dragging only says that letting go plays the card.
+- **A face doesn't light up when its player moves.** The dots, the words over the face and the card
+  flying from it already say who it was. Its one light is amber: the table is waiting for them
+  ([why](ui-decisions/2026-12-29-a-face-does-not-light-up-on-a-move.md)).
 - **The table doesn't say who is ahead.** No mark on the best card while a ronda is open: players
   read the cards. The card that won flashes once when the ronda closes.
 - **The prompt is short and direct:** what happened and what you decide, in a few words

@@ -751,6 +751,18 @@ describe("GameTable, more", () => {
     expect(marks(2)).toEqual(marks(0));
   });
 
+  it("never lights a face for the move it makes: only for the turn", async () => {
+    const view = makeView({ to_act: 1 });
+    const { rerender } = render(GameTable, { view, viewer: 0, busy: true, onAct: vi.fn() });
+    const ring = () => screen.getByTestId("badge-1").querySelector("button")!.className;
+    const still = ring();
+    const beat = { id: 5, seat: 1, kind: "jugar", ms: 900, think: 0 } as Beat;
+    await rerender({ view, viewer: 0, busy: true, beat, onAct: vi.fn() });
+    expect(ring()).toBe(still);
+    await rerender({ view, viewer: 0, busy: false, beat: null, onAct: vi.fn() });
+    expect(ring()).toContain("turn");
+  });
+
   it("marks mano and a pie per team, the viewer's lighter", () => {
     setup(makeView({ mano: 0, pie: 5, pies: [4, 5] }));
     expect(within(screen.getByTestId("badge-0")).getByTestId("role-mano")).toBeTruthy();

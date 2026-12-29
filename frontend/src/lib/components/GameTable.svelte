@@ -400,9 +400,6 @@
   function wonRonda(seat: number) {
     return move?.kind === "ronda" && move.seat === seat;
   }
-  function acting(seat: number) {
-    return beat !== null && beat.seat === seat && !BANNERS.has(beat.kind);
-  }
 
   // --- input ---------------------------------------------------------------------------------
   // Cards and cantos are made at once (a click, a tap or their key); señas start once held
@@ -767,7 +764,6 @@
     role={roleOf(seat)}
     ownPie={view.seats[seat].team === (myTeam ?? 0)}
     turn={view.to_act === seat && !busy}
-    acting={acting(seat)}
     sena={senaOf(seat)}
     onclick={lookAt(seat)}
   />

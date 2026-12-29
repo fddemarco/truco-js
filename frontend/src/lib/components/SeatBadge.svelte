@@ -20,7 +20,6 @@
     /** A pie of the viewer's team (lighter silver) or of the rivals' (darker gray). */
     ownPie?: boolean;
     turn?: boolean;
-    acting?: boolean;
     sena?: { sena: Sena; spot: BodySpot };
     onclick?: () => void;
   }
@@ -35,7 +34,6 @@
     role = null,
     ownPie = false,
     turn = false,
-    acting = false,
     sena,
     onclick,
   }: Props = $props();
@@ -110,7 +108,7 @@
       ? 'outline-double outline-4 outline-offset-2 outline-slate-300'
       : role === 'pie'
         ? `outline-dashed outline-2 outline-offset-4 ${ownPie ? 'outline-slate-100' : 'outline-slate-500'}`
-        : ''} {acting ? 'acting' : turn ? 'turn' : ''} {out ? 'opacity-40 grayscale' : ''}"
+        : ''} {turn ? 'turn' : ''} {out ? 'opacity-40 grayscale' : ''}"
     aria-label={label}
     title="{label} · {t('game.number', { n: seat.number })}"
     {onclick}
@@ -158,10 +156,5 @@
     box-shadow:
       0 0 0 3px #fbbf24,
       0 0 16px 4px rgba(251, 191, 36, 0.6);
-  }
-  .acting {
-    box-shadow:
-      0 0 0 4px #38bdf8,
-      0 0 18px 4px rgba(56, 189, 248, 0.7);
   }
 </style>
