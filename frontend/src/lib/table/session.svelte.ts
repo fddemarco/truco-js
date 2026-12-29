@@ -105,6 +105,12 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
   private team = $state<number[]>([]);
   /** Those seats, while this device acts as one of them. */
   mates = $derived(this.seat !== null && this.team.includes(this.seat) ? this.team : []);
+  /**
+   * Whether the hand in front goes with the turn: it does while it is the one that plays, and
+   * stops when another is chosen, until that one's turn comes.
+   */
+  private follows = true;
+  private turn: number | null = null; // whose turn it last was (`turnOf`)
   /** Between two of them: the table on screen is still the last one's. */
   turning = $derived(this.mates.length > 0 && !!this.view && this.view.me !== this.seat);
   token = $derived(this.seat !== null ? this.tokens[this.seat] : undefined);
@@ -113,10 +119,12 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
   private live = false; // seen being played: a game that was over already has no scene
   busy = $derived(this.beat !== null || this.finale !== null);
   openSeats = $derived(this.view?.seats.filter((s) => s.kind === "human" && !s.joined) ?? []);
-  plan = $derived(this.view && !this.busy ? nextDeal(this.view, this.offset) : null);
+  plan = $derived(
+    this.view && !this.busy && !this.turning ? nextDeal(this.view, this.offset) : null,
+  );
 
   protected lastStep = -1; // the newest step queued or shown
-  private readonly stepOf = new WeakMap<object, number>(); // the step each step's view is of
+  protected readonly stepOf = new WeakMap<object, number>(); // the step each step's view is of
   protected readonly queue: BeatQueue<B>;
   private gone = false;
   /**
@@ -151,6 +159,7 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
     this.team = loadTeam(gameId);
     this.queue = new BeatQueue<B>(
       (b) => {
+        if (this.waitsForHand(b)) return false;
         log.debug("beat.start", {
           game_id: gameId,
           beat: b.id,
@@ -164,12 +173,14 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
           const seen = { before: this.view, again };
           this.seen = { ...this.seen, ...Object.fromEntries(kindsOf(b).map((k) => [k, seen])) };
         }
-        if (b.view !== this.view) this.turnToHand(); // the last step has played out
+        // The last step has played out: the next duelo's hand.
+        if (this.view && b.view !== this.view) this.turnToHand(this.handOf(this.view));
         this.beat = b;
         this.thinking = b.think > 0;
         // While a bot thinks the table stays as it was; then the move is made.
         if (this.thinking) setTimeout(() => this.beat?.id === b.id && this.land(b), b.think);
         else this.land(b);
+        return true;
       },
       () => {
         log.debug("beat.idle", { game_id: gameId, version: this.latest?.version });
@@ -197,17 +208,59 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
   }
 
   /**
-   * Whoever plays a whole team chooses the hand in front, unless the game says here which of
-   * them it must be (truco: whoever is in the duelo).
+   * Playing a whole team, the hand the game says must be in front, whatever was chosen (truco:
+   * whoever is in the duelo).
    */
   protected handOf(view: V): number | null {
     void view;
     return null;
   }
 
-  private turnToHand(): void {
-    const seat = this.view && this.mates.length ? this.handOf(this.view) : null;
+  /** Whose turn it is, for the hand to go with it: null while something else is waited for. */
+  protected turnOf(view: V): number | null {
+    return view.to_act ?? null;
+  }
+
+  private turnToHand(seat: number | null): void {
     if (seat !== null && this.mates.includes(seat)) this.turnTo(seat);
+  }
+
+  /** The hand to have in front with this table on screen: null, the one that is there. */
+  private handFor(view: V): number | null {
+    const must = this.handOf(view);
+    if (must !== null || !this.follows) return must;
+    const turn = this.turnOf(view);
+    return this.mates.find((s) => s === turn) ?? null;
+  }
+
+  /** The hand to see a deal from: the first of the team to play, if a rival opens the mano. */
+  private handForDeal(view: V): number | null {
+    const must = this.handOf(view);
+    const turn = this.turnOf(view);
+    if (must !== null || !this.follows || turn === null) return must;
+    const order = view.seats.map((_, i) => (turn + i) % view.seats.length);
+    return order.find((s) => this.mates.includes(s)) ?? null;
+  }
+
+  /** Whether a beat deals new cards. */
+  protected deals(b: B): boolean {
+    void b;
+    return false;
+  }
+
+  /**
+   * A deal is seen from the hand it is for (`handForDeal`), never from the one in front until
+   * then: its cards would show and be changed for others. So the table stays as it was and the
+   * beats stop; turning brings them again, the deal included, in that mate's eyes.
+   */
+  private waitsForHand(b: B): boolean {
+    if (!this.view || !this.mates.length || !this.deals(b)) return false;
+    const seat = this.handForDeal(b.view);
+    if (seat === null || seat === this.view.me) return false;
+    this.beat = null;
+    this.thinking = false;
+    this.turnTo(seat);
+    return true;
   }
 
   /** The same version again: what may change without a new version (truco: señas). */
@@ -404,6 +457,7 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
   /** Local multiplayer: act as another seat on this device. */
   choose(seat: number): void {
     if (this.mates.includes(seat)) {
+      this.follows = seat === this.turn;
       this.turnTo(seat);
       return;
     }
@@ -460,6 +514,14 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
       // Asked before turning to a mate: it is the last one's table.
       void this.refresh();
       return;
+    }
+    if (!latest && this.mates.length) {
+      // Arriving at the table: straight to the hand that plays.
+      const seat = this.handFor(next);
+      if (seat !== null && seat !== next.me) {
+        this.turnTo(seat);
+        return;
+      }
     }
     for (const s of next.steps ?? []) this.stepOf.set(s.view, s.index);
     if (latest && next.me !== latest.me) {
@@ -559,14 +621,17 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
       });
     }
     this.view = next;
+    this.stepOf.set(next, this.lastStep);
     if (running(next)) this.live = true;
     else if (this.live && next.started) {
       this.live = false;
       if (flags.victories && profile.victories) this.finale = finaleOf(next);
     }
     // Local multiplayer: follow the turn to the next human on this device, behind a curtain.
-    // Never to a mate: whoever plays the whole team chooses the hand they have in front (`handOf`).
-    this.turnToHand();
+    // To a mate there is none, and only while the hand in front goes with the turn.
+    this.turn = this.turnOf(next) ?? this.turn;
+    if (this.turn === this.seat) this.follows = true;
+    this.turnToHand(this.handFor(next));
     const turn = next.to_act;
     if (turn === null || turn === undefined || this.mates.includes(turn)) return;
     if (turn in this.tokens && turn !== this.seat) {

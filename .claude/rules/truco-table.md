@@ -27,7 +27,10 @@ How it looks, how it is played and why: `docs/table-design.md`. This is how it i
 - In interactive mode (`expands` in `ActionPanel`) the rarer moves open in a layer over the cards, so nothing under it moves.
 - Keyed `{#each}` over cards use `cardKeys`: Modo Fiesta repeats faces.
 - Playing the whole team (`mates`) keeps the table `fixed`: always seated from the first of them, with no pan and no señas bar.
-  The hand in front changes only with its arrows (`onMate`), never with the turn, but for a duelo: it is always its player's (`handOf` in the session), with the arrows off; `due` darkens the ones that aren't due to play.
+  The hand in front goes with the turn while it is the one that plays (`follows` in the session), and stays when another is chosen with the arrows (`onMate`); a canto to answer isn't a turn (`turnOf`).
+  The cantos of the one who is due are among the moves of any hand, and go out with their seat's token (`due` in `TrucoSession`).
+  In a duelo it is always its player's (`handOf`), with the arrows off; `due` darkens the ones that aren't due to play.
+  A deal waits for its hand (`waitsForHand`), so no other's cards show first.
 
 ## Shared components
 

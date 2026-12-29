@@ -29,16 +29,16 @@ export function isNewer(latest: TableView | null, next: TableView): boolean {
 }
 
 /**
- * Plays beats one at a time. `onBeat(beat)` fires as each one starts; `onIdle()` once the queue
- * is empty again.
+ * Plays beats one at a time. `onBeat(beat)` fires as each one starts, and stops the queue if it
+ * returns false (the beats left are dropped); `onIdle()` once the queue is empty again.
  */
 export class BeatQueue<B extends { ms: number }> {
   private queue: B[] = [];
   private timer: ReturnType<typeof setTimeout> | null = null;
-  private onBeat: (beat: B) => void;
+  private onBeat: (beat: B) => unknown;
   private onIdle: () => void;
 
-  constructor(onBeat: (beat: B) => void, onIdle: () => void) {
+  constructor(onBeat: (beat: B) => unknown, onIdle: () => void) {
     this.onBeat = onBeat;
     this.onIdle = onIdle;
   }
@@ -59,7 +59,10 @@ export class BeatQueue<B extends { ms: number }> {
       this.onIdle();
       return;
     }
-    this.onBeat(beat);
+    if (this.onBeat(beat) === false) {
+      this.stop();
+      return;
+    }
     this.timer = setTimeout(() => this.next(), beat.ms);
   }
 
