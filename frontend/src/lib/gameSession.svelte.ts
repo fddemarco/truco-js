@@ -4,7 +4,7 @@
  * $lib/animation, at the profile's timing) and the client-side bots
  * this browser hosts.
  */
-import { stepBeats, type Beat } from "$lib/animation";
+import { LOUD, stepBeats, type Beat } from "$lib/animation";
 import { api, type GameAction, type GameView } from "$lib/api/client";
 import type { BodySpot, Sena } from "$lib/avatar/avatar";
 import { play, sfxFor } from "$lib/audio.svelte";
@@ -17,14 +17,21 @@ import { isChampionWin, keepChampionWin } from "$lib/training";
 
 export { DEAL_LAG_MS, joinSeat, POLL_MS } from "$lib/table/session.svelte";
 
+/** What whoever plays a whole team sings and answers from any of its hands. The tanto isn't
+ * here: it is said with one's own cards in front. */
+const CANTOS = new Set([...LOUD, "quiero", "no_quiero"]);
+
 export class TrucoSession extends TableSession<GameView, Beat> {
   swept = $state<number[]>([]); // on a deal, the seats whose cards go back to the mazo
   // While beats play (or the table turns to a mate) nothing can be done, and señas stay live.
   display = $derived(
     this.view && (this.busy || this.turning) && this.latest
       ? { ...this.view, senas: this.latest.senas, looks: this.latest.looks, actions: [] }
-      : this.view,
+      : this.withCantos(this.view),
   );
+  /** The cantos of the mate due to act, while another of the team is in front: sung in their name
+   * from any hand. */
+  private due = $state.raw<{ seat: number; version: number; cantos: GameAction[] } | null>(null);
 
   // The client-side bots this browser plays (it created the game with some): loaded on demand,
   // since the bots bring their tables.
@@ -44,12 +51,54 @@ export class TrucoSession extends TableSession<GameView, Beat> {
       this.hostBots = import("$lib/bots/host").then((m) => new m.HostBots(gameId, hosted));
   }
 
+  /** The table with the due mate's cantos too: theirs, in turn, before one's own out of turn. */
+  private withCantos(view: GameView | null): GameView | null {
+    const due = this.dueNow(view);
+    if (!view || !due?.cantos.length) return view;
+    const theirs = new Set(due.cantos.map((a) => a.kind));
+    return {
+      ...view,
+      actions: [...view.actions.filter((a) => !theirs.has(a.kind)), ...due.cantos],
+    };
+  }
+
+  private dueNow(view: GameView | null) {
+    const { due } = this;
+    return view && due?.version === view.version && due.seat !== view.me ? due : null;
+  }
+
+  /** Ask for the cantos of the mate due to act, if they aren't the one in front. */
+  private async loadDue(view: GameView): Promise<void> {
+    const seat = this.mates.find((s) => s === view.to_act);
+    if (seat === undefined || seat === this.seat) return;
+    if (this.due?.seat === seat && this.due.version === view.version) return;
+    const res = await this.reach(
+      api.GET("/api/games/{game_id}", {
+        params: {
+          path: { game_id: this.gameId },
+          query: { since: this.lastStep },
+          header: seatHeader(this.tokens[seat]),
+        },
+      }),
+    );
+    if (!res?.data || !("actions" in res.data)) return;
+    const { version, actions } = res.data as GameView;
+    this.due = { seat, version, cantos: actions.filter((a) => CANTOS.has(a.kind)) };
+  }
+
+  protected override settle(next: GameView): void {
+    super.settle(next);
+    void this.loadDue(next);
+  }
+
   async act(action: GameAction): Promise<void> {
-    const token = this.token;
+    const due = this.dueNow(this.view);
+    const mate = due?.cantos.some((a) => a.kind === action.kind) ? due.seat : null;
+    const token = mate === null ? this.token : this.tokens[mate];
     if (!token) return;
     log.info("game.act", {
       game_id: this.gameId,
-      seat: this.seat,
+      seat: mate ?? this.seat,
       kind: action.kind,
       card: action.card ? `${action.card.number}-${action.card.suit}` : null,
       number: action.number,
@@ -57,7 +106,7 @@ export class TrucoSession extends TableSession<GameView, Beat> {
     await this.send(
       api.POST("/api/games/{game_id}/act", {
         params: { path: { game_id: this.gameId }, header: seatHeader(token) },
-        body: { action, look: this.look, since: this.since() },
+        body: { action, look: mate === null ? this.look : null, since: this.since() },
       }) as Promise<ApiResult<unknown>>,
     );
   }
@@ -88,7 +137,10 @@ export class TrucoSession extends TableSession<GameView, Beat> {
   protected override beatsFor(next: GameView, latest: GameView | null, lastStep: number): Beat[] {
     const steps = next.steps.filter((st) => st.index > lastStep);
     // Arriving at the table, the moves since our last one (or the deal) play from `base`.
-    if (!latest && next.base && steps.length) this.view = next.base;
+    if (!latest && next.base && steps.length) {
+      this.view = next.base;
+      this.stepOf.set(next.base, steps[0].index - 1);
+    }
     const bots = new Set(next.seats.filter((s) => s.kind === "bot").map((s) => s.seat));
     return stepBeats(steps, bots, profile.timing);
   }
@@ -117,6 +169,16 @@ export class TrucoSession extends TableSession<GameView, Beat> {
   /** Pica-pica: only one of the team plays each duelo (15.2), so theirs is the hand in front. */
   protected override handOf(view: GameView): number | null {
     return this.mates.find((s) => view.duel?.includes(s)) ?? null;
+  }
+
+  /** The turn to play a card: having a canto to answer doesn't bring a hand to the front. */
+  protected override turnOf(view: GameView): number | null {
+    const asked = view.party?.reaction || view.pending?.some((p) => p.family === "flor");
+    return view.phase === "playing" && !asked ? (view.to_act ?? null) : null;
+  }
+
+  protected override deals(b: Beat): boolean {
+    return b.kind === "reparto";
   }
 
   protected override land(b: Beat): void {
