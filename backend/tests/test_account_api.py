@@ -272,3 +272,9 @@ def test_the_phones_app_may_call_it(client):
     }
     res = client.options("/api/account/spend", headers=ask)
     assert res.headers["access-control-allow-origin"] == "https://localhost"
+
+
+def test_what_an_account_keeps_is_what_the_policy_says():
+    """A new column here is something more that is kept: say it in the privacy policy, which is in
+    the ignitro-web repository (`.claude/rules/accounts.md`), then here."""
+    assert set(Account.model_fields) == {"id", "google_sub", "created_at", "seen_at"}

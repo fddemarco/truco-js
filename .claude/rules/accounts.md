@@ -22,5 +22,6 @@ They are behind the `accounts` flag, and need `shop` too. Where they are on, nob
 - What is given goes through `gift` or `giveGifts`, with an id that is in `prices.json`. Fósforos added any other way are gone at the next answer of the server, `/dev`'s too.
 - A 401 signs the device out, and what it had won and not told waits for the next sign-in. Any other failure leaves everything as it was: the player stays signed in and plays offline.
 - The site always asks its own server, never the players' (`token.ts`). The emulator's test (`frontend/scripts/app-smoke.mjs`) gets past the sign-in with a made-up token and that server blocked.
+- The privacy policy isn't here: it is `privacidad/` and `en/privacy/` in the ignitro-web repository, and `PrivacyLink.svelte` has its address. Whatever more is kept about players has to be said there first, in both languages and with a new date.
 - To try it all without Google, a test signs the tokens itself (`test_account_api.py`).
 - The app's plugin is only tried on a real phone, with an app that Google knows by its signing key.

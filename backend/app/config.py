@@ -23,8 +23,6 @@ class Settings(BaseSettings):
     # Google's id for this app, of the "Web application" kind, for the phone's app too. Unset: no
     # accounts (app/routers/account.py answers 503).
     google_client_id: str | None = None
-    # Where players write about their data: the privacy policy names it (app/routers/privacy.py).
-    contact_email: str = ""
     # Signs the game state stored in the database (app/signing.py): a row the app didn't sign
     # is never unpickled. Required with DATABASE_URL; locally, DATA_DIR/state.key is made on
     # first use. At least 32 characters (`openssl rand -base64 32`).
