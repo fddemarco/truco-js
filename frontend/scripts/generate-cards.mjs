@@ -3,7 +3,7 @@
 // The cards themselves are raster art: see docs/art-prompts.md and `pnpm import-art`.
 //
 // static/suits/<suit>.svg            suit symbols for UI use
-// static/ui/fosforo.svg              matchstick for the tally scoreboard
+// static/ui/fosforos.svg             truco's currency: three matches, one on fire
 // static/ui/bot.svg                  robot badge for bot seats
 // static/ui/stats/<key>.svg          medallions for the end-of-partido facts (app/games/stats.py)
 // static/ui/teams/<animal>.svg       the animals of truco's teams (team-animals.mjs)
@@ -113,12 +113,35 @@ function suitIcon(suit) {
   });
 }
 
-function fosforo() {
+/**
+ * Truco's currency: two matches and a lit one between them. It is read at 17 px beside a number, so
+ * it is few, thick shapes, and its outline keeps it apart from gold and from paper.
+ */
+function fosforos() {
+  const outline = 'stroke="#4a1a08" stroke-width="2.6" stroke-linejoin="round"';
+  // Each match has its foot at the origin, and its head up.
+  const stick = (height) =>
+    `<rect x="-4" y="${-height}" width="8" height="${height}" rx="1.6" fill="url(#wood)" ${outline}/>`;
+  const unlit = (x, angle) => `<g transform="translate(${x} 61.5) rotate(${angle})">${stick(36)}
+<ellipse cy="-37" rx="7" ry="8.8" fill="url(#head)" ${outline}/>
+<ellipse cx="-2.3" cy="-40.5" rx="1.7" ry="2.7" fill="#ffd9cc" opacity="0.9"/></g>`;
   return svg(
-    "Fósforo",
-    `<rect x="4" y="12" width="4" height="66" rx="1" fill="#e8c88a" stroke="#a07c3c" stroke-width="0.8"/>
-<ellipse cx="6" cy="10" rx="4.5" ry="7" fill="#b3261e" stroke="#6e140f" stroke-width="0.8"/>`,
-    { width: 12, height: 80, viewBox: "0 0 12 80" },
+    "Fósforos",
+    `<defs>
+<linearGradient id="wood"><stop offset="0" stop-color="#ffe9b8"/><stop offset="0.5" stop-color="#f3cd85"/><stop offset="0.5" stop-color="#cf9a4c"/><stop offset="1" stop-color="#b98238"/></linearGradient>
+<radialGradient id="head" cx="0.35" cy="0.28" r="0.8"><stop offset="0" stop-color="#ff8a6b"/><stop offset="0.4" stop-color="#e2352a"/><stop offset="1" stop-color="#96140f"/></radialGradient>
+<linearGradient id="flame" x2="0" y2="1"><stop offset="0" stop-color="#ff5a1f"/><stop offset="0.55" stop-color="#ff8a1c"/><stop offset="1" stop-color="#ffb52b"/></linearGradient>
+<linearGradient id="core" x2="0" y2="1"><stop offset="0" stop-color="#ffc62e"/><stop offset="1" stop-color="#fff3a6"/></linearGradient>
+</defs>
+${unlit(28, -31)}
+${unlit(36, 31)}
+<g transform="translate(32 62.5)">${stick(27)}</g>
+<g transform="translate(32 35.5)">
+<path d="M1 -33 C3 -24 13 -19 13 -7 C13 2 7 7 0 7 C-7 7 -13 2 -13 -6 C-13 -12 -10 -15 -8 -20 C-6 -17 -5 -16 -4 -15 C-3 -21 -3 -27 1 -33 Z" fill="url(#flame)" ${outline}/>
+<path d="M1 -17 C3 -11 7.5 -8.5 7.5 -2.5 C7.5 2 4 4.5 0 4.5 C-4 4.5 -7.5 2 -7.5 -2.5 C-7.5 -6 -5 -7.5 -4 -10 C-2.5 -8.5 -2 -8.5 -1.5 -8 C-1 -11 -0.5 -14 1 -17 Z" fill="url(#core)"/>
+<ellipse cy="1" rx="3.6" ry="4.4" fill="#7a2410"/>
+</g>`,
+    { width: 64, height: 64, viewBox: "0 0 64 64" },
   );
 }
 
@@ -469,7 +492,7 @@ function write(path, content) {
 }
 
 for (const suit of Object.keys(SUITS)) write(`suits/${suit}.svg`, suitIcon(suit));
-write("ui/fosforo.svg", fosforo());
+write("ui/fosforos.svg", fosforos());
 write("ui/bot.svg", bot());
 for (const { key, color } of MARKERS) write(`ui/markers/${key}.svg`, marker(key, color));
 for (const key of Object.keys(STAT_GLYPHS)) write(`ui/stats/${key}.svg`, medallion(key));
@@ -540,5 +563,5 @@ await sharp(smoke(), { raw: { ...SMOKE, channels: 4 } })
   .webp({ quality: 60, alphaQuality: 70 })
   .toFile(join(STATIC, "ui/smoke.webp"));
 console.log(
-  "wrote suit icons, fósforo, bot, markers, stat medallions, favicon, logo, app icons, wood and smoke",
+  "wrote suit icons, fósforos, bot, markers, stat medallions, favicon, logo, app icons, wood and smoke",
 );
