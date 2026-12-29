@@ -1,7 +1,6 @@
 <script lang="ts">
-  import type { Snippet } from "svelte";
-  import type { Suit } from "$lib/cards";
-  import PlayingCard from "./PlayingCard.svelte";
+  import type { CardModel } from "$lib/api/client";
+  import Hand from "./Hand.svelte";
 
   interface Props {
     /** Names the tile's tooltip and test id: one of each per page. */
@@ -11,17 +10,16 @@
     title: string;
     /** The full sentence, in the tooltip. */
     text: string;
-    /** Whose face goes on the medallion; none in a player's own summary. */
-    face?: string;
+    /** Whose face goes on the medallion; none in a player's own summary, or a team's. */
+    face?: { src: string; name: string };
     value?: number | string | null;
-    cards?: { number: number; suit: string }[];
+    /** Stacked, as a hand is held. */
+    cards?: CardModel[];
     /** Its place in the list: the tiles come in one after another. */
     index: number;
-    /** A line under the title: who, or what the number is made of. */
-    children?: Snippet;
   }
 
-  let { id, medal, title, text, face, value, cards = [], index, children }: Props = $props();
+  let { id, medal, title, text, face, value, cards = [], index }: Props = $props();
 </script>
 
 <!-- focusable so the keyboard reaches the sentence in its tooltip, which is as wide as its
@@ -38,20 +36,15 @@
     <img src="/ui/stats/{medal}.svg" alt="" class="medal h-11 w-11 sm:h-14 sm:w-14" />
     {#if face}
       <img
-        src={face}
-        alt=""
+        src={face.src}
+        alt={face.name}
         class="absolute -right-3 -bottom-1 h-7 w-7 rounded-full sm:h-8 sm:w-8 bg-amber-950 object-cover ring-2 ring-amber-300"
       />
     {/if}
   </div>
   <span class="text-[0.65rem] font-bold tracking-wider text-amber-200/80 uppercase">{title}</span>
-  {@render children?.()}
   {#if cards.length}
-    <span class="flex gap-0.5" aria-hidden="true">
-      {#each cards as c (`${c.number}-${c.suit}`)}
-        <PlayingCard number={c.number} suit={c.suit as Suit} class="w-6" />
-      {/each}
-    </span>
+    <Hand {cards} width={28} open />
   {/if}
   {#if value != null}
     <span class="font-mono text-2xl leading-none font-black text-amber-300">{value}</span>

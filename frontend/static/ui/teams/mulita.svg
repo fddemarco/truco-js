@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 102 70" width="102" height="70" role="img">
+<title>mulita</title>
+<mask id="outline" maskUnits="userSpaceOnUse" x="-3" y="-3" width="102" height="70">
+<g fill="#fff" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M16 45 C10 48 5 52 2 57" fill="none" stroke-width="9.5"/><path d="M64 28 C72 24 80 28 93 41 C94 43 92 45 90 44.6 C80 44 70 46 64 42 z" stroke-width="6"/><path d="M72 28 L73 14" fill="none" stroke-width="10.5"/><path d="M12 47 C10 28 24 15 41 15 C58 15 71 27 71 47 C54 52 28 52 12 47 z" stroke-width="6"/><path d="M24 48 L23 57 L27 57" fill="none" stroke-width="10.5"/><path d="M57 48 L57 57 L61 57" fill="none" stroke-width="10.5"/></g>
+<g fill="#000" stroke="#000" stroke-linecap="round" stroke-linejoin="round"><path d="M16 45 C10 48 5 52 2 57" fill="none" stroke-width="3.5"/><path d="M64 28 C72 24 80 28 93 41 C94 43 92 45 90 44.6 C80 44 70 46 64 42 z" stroke-width="0"/><path d="M72 28 L73 14" fill="none" stroke-width="4.5"/><path d="M12 47 C10 28 24 15 41 15 C58 15 71 27 71 47 C54 52 28 52 12 47 z" stroke-width="0"/><path d="M24 48 L23 57 L27 57" fill="none" stroke-width="4.5"/><path d="M57 48 L57 57 L61 57" fill="none" stroke-width="4.5"/></g>
+</mask>
+<rect x="-3" y="-3" width="102" height="70" fill="#ffffff" mask="url(#outline)"/>
+<g fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M30 19 C26 28 26 39 28 49"/><path d="M42 16 C41 28 41 39 41 50"/><path d="M54 19 C57 28 57 39 55 49"/></g>
+<circle cx="79" cy="35" r="2" fill="#ffffff"/>
+</svg>

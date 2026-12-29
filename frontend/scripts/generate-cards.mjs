@@ -6,6 +6,7 @@
 // static/ui/fosforo.svg              matchstick for the tally scoreboard
 // static/ui/bot.svg                  robot badge for bot seats
 // static/ui/stats/<key>.svg          medallions for the end-of-partido facts (app/games/stats.py)
+// static/ui/teams/<animal>.svg       the animals of truco's teams (team-animals.mjs)
 // static/favicon.svg, static/ignitro.svg (the app's logo)
 // static/ui/arcade-back-*.svg        the decks' backs in the arcade look (src/lib/look)
 // static/shop/back-*.svg             the card backs the shop sells (shop-backs.mjs)
@@ -23,6 +24,7 @@ import sharp from "sharp";
 import { APP_LOGO, APP_NAME } from "../src/lib/app.ts";
 import { spell } from "../src/lib/hub/matches.ts";
 import { SHOP_BACKS } from "./shop-backs.mjs";
+import { TEAM_ANIMALS, teamAnimal } from "./team-animals.mjs";
 
 const STATIC = join(dirname(fileURLToPath(import.meta.url)), "..", "static");
 
@@ -316,10 +318,14 @@ function card(x, y, w, h, rot, inner = "") {
 }
 
 const STAT_GLYPHS = {
-  // a deck: how many manos
+  // a deck: the general summary
   manos: `${card(19, 18, 18, 26, 0, `<rect x="22" y="21" width="12" height="20" rx="1.5" fill="#7c2d12"/>`)}
 ${card(23, 20, 18, 26, 8, `<rect x="26" y="23" width="12" height="20" rx="1.5" fill="#7c2d12"/>`)}
 ${card(27, 22, 18, 26, 16, symbol("oro", 36, 35, 0.11))}`,
+  // a medal on its ribbon, with a star
+  mvp: `<path d="M22 12 h8 l5 14 h-8 z" fill="#b3261e" stroke="#5f1410" stroke-width="1"/><path d="M42 12 h-8 l-5 14 h8 z" fill="#1f4e8c" stroke="#10294a" stroke-width="1"/>
+<circle cx="32" cy="37" r="13" fill="${AMBER}" stroke="#92400e" stroke-width="1.8"/><circle cx="32" cy="37" r="10" fill="${EMBER}"/>
+<path d="M32 28.5 l2.6 5.4 5.9 .8 -4.3 4.1 1.1 5.9 -5.3 -2.9 -5.3 2.9 1.1 -5.9 -4.3 -4.1 5.9 -.8 z" fill="#fff7d6"/>`,
   // a horseshoe, ends up, and a sparkle
   luckiest: `<path d="M20 20 v10 a12 12 0 0 0 24 0 v-10" fill="none" stroke="${AMBER}" stroke-width="6" stroke-linecap="round"/>
 <g fill="#78350f"><circle cx="20" cy="25" r="1.3"/><circle cx="44" cy="25" r="1.3"/><circle cx="23" cy="37" r="1.3"/><circle cx="41" cy="37" r="1.3"/><circle cx="32" cy="42" r="1.3"/></g>
@@ -327,6 +333,10 @@ ${card(27, 22, 18, 26, 16, symbol("oro", 36, 35, 0.11))}`,
   // a rain cloud
   unluckiest: `<path d="M21 36 a7 7 0 0 1 1 -14 a10 10 0 0 1 19 -2 a8 8 0 0 1 2 16 z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
 <g stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round"><line x1="24" y1="41" x2="22" y2="47"/><line x1="32" y1="41" x2="30" y2="49"/><line x1="40" y1="41" x2="38" y2="47"/></g>`,
+  // a scale, level: neither lucky nor unlucky
+  even_luck: `<g fill="none" stroke="${AMBER}" stroke-linecap="round" stroke-linejoin="round"><path d="M32 16 V45 M24 47 H40 M16 21 H48" stroke-width="3.5"/><path d="M12 35 L18 22 L24 35 M40 35 L46 22 L52 35" stroke-width="1.6"/></g>
+<g fill="#fff7d6" stroke="#92400e" stroke-width="1"><path d="M10.5 35 h15 a7.5 6 0 0 1 -15 0 z"/><path d="M38.5 35 h15 a7.5 6 0 0 1 -15 0 z"/></g>
+<circle cx="32" cy="16" r="3" fill="#fff7d6"/>`,
   // three cards fanned, under a crown
   strongest_hand: `${card(18, 24, 14, 21, -18, symbol("espada", 25, 34, 0.1))}
 ${card(25, 22, 14, 21, 0, symbol("basto", 32, 32, 0.1))}
@@ -463,6 +473,11 @@ write("ui/fosforo.svg", fosforo());
 write("ui/bot.svg", bot());
 for (const { key, color } of MARKERS) write(`ui/markers/${key}.svg`, marker(key, color));
 for (const key of Object.keys(STAT_GLYPHS)) write(`ui/stats/${key}.svg`, medallion(key));
+for (const key of Object.keys(TEAM_ANIMALS))
+  write(
+    `ui/teams/${key}.svg`,
+    svg(key, teamAnimal(key), { width: 102, height: 70, viewBox: "-3 -3 102 70" }),
+  );
 write("ui/arcade-back-red.svg", arcadeBack({ field: "#b8322f", line: "#8c1f26", sun: "#ffc845" }));
 write("ui/arcade-back-blue.svg", arcadeBack({ field: "#2456a6", line: "#173a78", sun: "#9fd0ff" }));
 for (const [name, back] of Object.entries(SHOP_BACKS)) write(`shop/back-${name}.svg`, back());

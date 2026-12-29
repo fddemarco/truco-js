@@ -243,6 +243,7 @@ def player_summary(p: PlayerSummary, behind: tuple[int, int]) -> PlayerSummaryVi
         sena_manos=p.sena_manos,
         behind=behind[team_of(p.seat)],
         feats=list(p.feats),
+        points=p.points,
     )
 
 
@@ -291,7 +292,7 @@ def build_view(game: "GameSession", me: int | None, look: int | None, now: int) 
                 mano=f.mano,
                 cards=[card_model(c) for c in f.cards],
             )
-            for f in facts(game.stats_log)
+            for f in facts(game.stats_log, m.result.winner)
         ]
         behind = furthest_behind(mano.points for mano in m.history)
         view.player_stats = [player_summary(p, behind) for p in summaries(game.stats_log)]

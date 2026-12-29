@@ -445,11 +445,23 @@ the bottom right on a computer and along the bottom on a phone:
 - **No numbers for show.** A number is there because a player can use it: to play, to choose,
   to follow the score. How many games, songs or layouts the app has, or how many hands were
   simulated, is never said, and neither is the sentence around it.
-- **The end's summaries are tabs that share one box.** The general one first, then one per
-  player: the viewer, their team, the rivals, each with their face ringed in their team's
-  colour. Everyone can open them all. The tabs share the width (they never scroll sideways,
-  with six players on a phone either), and the panel is as tall as its tallest summary, so
-  changing tabs moves nothing; each summary scrolls by itself under the result and the tabs.
+- **The end's summaries are three tabs that share one box:** the general one and one per team,
+  the viewer's first, with its animal. A team's has its own numbers under a row of its
+  players, and each opens theirs: touching them again, the team's tab or going back climbs one
+  level. A 1 v 1's team is its player. Everyone can open them all. The panel is as tall as its
+  tallest summary, so changing tabs moves nothing; each summary scrolls by itself under the
+  result and the tabs.
+- **A medallion has the same name in every summary:** the general one says who leads it, a
+  player's or a team's how much of it they have. The best mano and the best tanto are their
+  cards, stacked as in a hand, only the ones that make the tanto, without a number. Luck is the difference with the
+  table's (+0.9, −0.9), under a horseshoe or a rain cloud,
+  or a level scale ("Ni fu ni fa") up to 0.3 away, when the general one names nobody.
+- **The general summary's medallions say who with a face,** without the name: it is in the
+  tooltip.
+- **Every team has a name and an animal,** from one list of ten (`src/lib/teams.ts`).
+  The animal is a white outline, with no colours nor details inside, in a pose no other has.
+- **The end's title, score, buttons and summary have air between them,** as much as the
+  screen's height allows (`--room` in `GameOver.svelte`).
 
 ## Checklist for a UI change
 

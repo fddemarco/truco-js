@@ -55,6 +55,7 @@ class FlorResult:
     points: int
     winner_seat: int | None = None  # whose flor won, when they were compared
     value: int | None = None  # and how much it was worth
+    chanter: int | None = None  # who sang the one that nobody answered, or that was refused
 
 
 @dataclass

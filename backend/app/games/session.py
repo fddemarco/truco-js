@@ -194,6 +194,7 @@ class GameSession(TableGame[GameView]):
                     self._event(EventView(seat=seat, kind="interferencia"))
                     log.warning("game.interference", game_id=self.id, seat=seat, team=team)
             self._after_change(had_hand=True)
+            self.stats_log.score(_duels(self.table_hand()))
             if self._step_events:
                 self._commit(seat)
             self._run_bots()
@@ -721,6 +722,7 @@ class GameSession(TableGame[GameView]):
                 for flor in c.flor.results[had_flores[id(c)] :]:
                     self._flor_resolved(flor)
         self._after_change(had_hand)
+        self.stats_log.score(_duels(self.table_hand()))
         self._note_turn()
         self._commit(seat)
 

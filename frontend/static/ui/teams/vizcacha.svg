@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 102 70" width="102" height="70" role="img">
+<title>vizcacha</title>
+<mask id="outline" maskUnits="userSpaceOnUse" x="-3" y="-3" width="102" height="70">
+<g fill="#fff" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M48 26 C62 28 68 42 65 52 C62 59 34 59 31 52 C28 42 34 28 48 26 z" stroke-width="6"/><path d="M37 57 H42" fill="none" stroke-width="11"/><path d="M54 57 H59" fill="none" stroke-width="11"/><path d="M33 22 a15 11.5 0 1 0 30 0 a15 11.5 0 1 0 -30 0 z" stroke-width="6"/><path d="M39 12 L36 3" fill="none" stroke-width="12.5"/><path d="M57 12 L60 3" fill="none" stroke-width="12.5"/></g>
+<g fill="#000" stroke="#000" stroke-linecap="round" stroke-linejoin="round"><path d="M48 26 C62 28 68 42 65 52 C62 59 34 59 31 52 C28 42 34 28 48 26 z" stroke-width="0"/><path d="M37 57 H42" fill="none" stroke-width="5"/><path d="M54 57 H59" fill="none" stroke-width="5"/><path d="M33 22 a15 11.5 0 1 0 30 0 a15 11.5 0 1 0 -30 0 z" stroke-width="0"/><path d="M39 12 L36 3" fill="none" stroke-width="6.5"/><path d="M57 12 L60 3" fill="none" stroke-width="6.5"/></g>
+</mask>
+<rect x="-3" y="-3" width="102" height="70" fill="#ffffff" mask="url(#outline)"/>
+<g fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M44 41 V45 M52 41 V45"/><path d="M28 22 L20 20 M28 27 L20 29 M68 22 L76 20 M68 27 L76 29"/></g>
+<circle cx="42" cy="20" r="2" fill="#ffffff"/><circle cx="54" cy="20" r="2" fill="#ffffff"/><circle cx="48" cy="26" r="2" fill="#ffffff"/>
+</svg>

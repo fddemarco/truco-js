@@ -56,6 +56,17 @@ export function trucoRank(number: number, suit: string): number {
   return SPECIAL_RANKS[`${number}-${suit}`] ?? RANK_BY_NUMBER[number] ?? 0;
 }
 
+/** The cards of a hand that make its tanto (11.1): the best two of a suit, or the best one alone. */
+export function tantoCards<C extends { number: number; suit: string }>(hand: C[]): C[] {
+  const worth = (c: C) => (c.number <= 7 ? c.number : 0);
+  const best = [...hand].sort((a, b) => worth(b) - worth(a));
+  const pairs = best.flatMap((a, i) =>
+    best.slice(i + 1).flatMap((b) => (a.suit === b.suit ? [[a, b]] : [])),
+  );
+  const total = (cards: C[]) => cards.reduce((sum, c) => sum + worth(c), 0);
+  return pairs.sort((a, b) => total(b) - total(a))[0] ?? best.slice(0, 1);
+}
+
 /** "1 de espadas", "12 de copas". */
 export function cardName(number: number, suit: Suit): string {
   return `${number} de ${PLURAL[suit]}`;
