@@ -5,7 +5,7 @@
  * table's champion, and `pnpm lab team roster` rates every bot the table offers.
  */
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { fit, tierOf } from "@juegos/lab/elo";
 import { evaluate } from "@juegos/lab/eval";
 import type { Spec } from "@juegos/lab/game";
@@ -102,6 +102,8 @@ export async function teamDeep(f: Flags, print: (row: string) => void): Promise<
   const like = share ? "local-sheriff-table@oracle" : "local-sheriff-table@live";
   const gate = f.gate ?? like;
   const shape = teamShape(init?.params ?? f);
+  // `--state <file>`: what is trained so far is kept there, and a run that finds it goes on.
+  const saved = f.state && existsSync(f.state) ? JSON.parse(readFileSync(f.state, "utf8")) : null;
   const trainer = new TeamDeepTrainer(
     {
       ...DEFAULTS,
@@ -122,7 +124,8 @@ export async function teamDeep(f: Flags, print: (row: string) => void): Promise<
       selfShare: num("self", 0.25),
       pfsp: num("pfsp", DEFAULTS.pfsp),
       randomStart: num("random-start", DEFAULTS.randomStart),
-      seed: num("seed", DEFAULTS.seed),
+      // Not the same partidos again.
+      seed: num("seed", DEFAULTS.seed) + (saved ? saved.trainer.partidos : 0),
     },
     init ? DeepNet.parse(shape, String(init.params?.weights)) : undefined,
   );
@@ -134,12 +137,22 @@ export async function teamDeep(f: Flags, print: (row: string) => void): Promise<
     "| Minutes | Partidos trained | Won in training | Entropy | Won over the pool | vs gate (paired) |",
     "| --- | --- | --- | --- | --- | --- |",
   ];
+  if (saved) {
+    trainer.restore(saved.trainer);
+    lines.splice(0, lines.length, ...saved.lines);
+  }
   const workers = new Pool(mesa);
   const save = (name = slug) =>
     writeFileSync(
       `${SAVED}${name}.json`,
       JSON.stringify({ family: "team-deep", params: trainer.spec(slug).params }) + "\n",
     );
+  const store = (spent: number, checked: number) => {
+    // Whole or not at all: the machine may stop while it writes.
+    const kept = { trainer: trainer.state(), lines, spent, checked };
+    writeFileSync(`${f.state}.part`, JSON.stringify(kept));
+    renameSync(`${f.state}.part`, f.state);
+  };
   const check = async (label: string, won: number, entropy: number) => {
     const r = await evaluate(
       {
@@ -159,7 +172,8 @@ export async function teamDeep(f: Flags, print: (row: string) => void): Promise<
     print(row);
   };
   try {
-    if (!init) {
+    if (init && !saved) await check("0", 0, 0);
+    if (!init && !saved) {
       const teacher = f.teacher ?? like;
       const partidos = num("teach", 16_000);
       const per = 320;
@@ -179,28 +193,37 @@ export async function teamDeep(f: Flags, print: (row: string) => void): Promise<
     const minutes = num("minutes", 30);
     const checks = num("checks", 3);
     const lr = num("lr", 0.0005);
-    let spent = 0;
+    let spent: number = saved?.spent ?? 0;
+    // `--partidos`: train for so many instead of so long.
+    const goal = num("partidos", 0);
+    const done = () => (goal ? trainer.partidos / goal : spent / minutes);
+    let stored = spent;
     // `--keep 1,2,5`: the net as it was at those minutes stays, as `<slug>-m<minutes>`.
     const keep = (f.keep?.split(",") ?? []).map(Number);
     if (keep[0] === 0) save(`${slug}-m${keep.shift()}`);
     // The chances against each rival are measured again as the bot learns to beat it: priced
     // by those of a weaker self, gambling the partido on one falta looks right.
     const every = num("price-every", 2);
-    let priced = 0;
-    for (let k = 0; k < checks && minutes > 0; k++) {
-      const until = (minutes * (k + 1)) / checks;
+    let priced = Math.ceil(spent / every);
+    if (saved) await trainer.price(num("price", 8000), num("seed", 1) + 99 + priced);
+    for (let k: number = saved?.checked ?? 0; k < checks && minutes > 0; k++) {
+      const until = (k + 1) / checks;
       let updates = 0;
       let won = 0;
       let entropy = 0;
       let kl = 0;
-      while (spent < until) {
+      while (done() < until) {
         if (spent >= priced * every)
           await trainer.price(num("price", 8000), num("seed", 1) + 100 + priced++);
         const t0 = performance.now();
-        const s = await trainer.update(lr * (1 - 0.9 * Math.min(1, spent / minutes)));
+        const s = await trainer.update(lr * (1 - 0.9 * Math.min(1, done())));
         spent += (performance.now() - t0) / 60_000;
         while (keep.length && spent >= keep[0]) save(`${slug}-m${keep.shift()}`);
         updates++;
+        if (f.state && spent - stored >= 5) {
+          stored = spent;
+          store(spent, k);
+        }
         won += s.won;
         entropy += s.entropy;
         kl += s.kl;
@@ -210,7 +233,8 @@ export async function teamDeep(f: Flags, print: (row: string) => void): Promise<
           );
       }
       save();
-      await check(until.toFixed(0), won / updates, entropy / updates);
+      await check(spent.toFixed(0), won / updates, entropy / updates);
+      if (f.state) store(spent, k + 1);
     }
     return lines.join("\n");
   } finally {

@@ -68,6 +68,10 @@ export type DeepOptions = {
   seed: number;
 };
 
+/** A training stopped half way (`DeepTrainer.state`). */
+export type DeepState = Record<"t" | "epoch" | "manos" | "partidos", number> &
+  Record<"wins" | "w" | "avg" | "m" | "v", number[]>;
+
 export const DEFAULTS: Omit<DeepOptions, "shape" | "pool"> = {
   cards: true,
   learn: "policy",
@@ -657,6 +661,29 @@ export class DeepTrainer {
         weights: (averaged ? this.avg : this.net).toString(),
       },
     };
+  }
+
+  /** What a long run needs to go on after a stop, as JSON. The rivals' chances aren't in it:
+   * measure them again. */
+  state(): DeepState {
+    const { t, epoch, manos, partidos, wins } = this;
+    const [w, avg, m, v] = [this.net.w, this.avg.w, this.m, this.v].map((a) => Array.from(a));
+    return { t, epoch, manos, partidos, wins, w, avg, m, v };
+  }
+
+  /** Goes on from a `state` of a trainer with the same options. */
+  restore(s: DeepState): void {
+    if (s.w.length !== this.net.w.length || s.wins.length !== this.wins.length)
+      throw new Error("the saved training is of another net or pool");
+    this.net.w.set(s.w);
+    this.avg.w.set(s.avg);
+    this.m.set(s.m);
+    this.v.set(s.v);
+    this.wins.splice(0, this.wins.length, ...s.wins);
+    this.t = s.t;
+    this.epoch = s.epoch;
+    this.manos = s.manos;
+    this.partidos = s.partidos;
   }
 
   async close(): Promise<void> {
