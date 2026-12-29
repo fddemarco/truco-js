@@ -38,9 +38,10 @@ function closed(
   ours: number,
   theirs: number,
 ): number[] {
-  const out = Array.from({ length: rondas }, (_, i) => results[i]);
-  out.push(ours > theirs ? us : ours < theirs ? 1 - us : PARDA);
-  return out;
+  const last = ours > theirs ? us : ours < theirs ? 1 - us : PARDA;
+  // Spelled out: this runs at every decision of every training partido.
+  if (rondas === 0) return [last];
+  return rondas === 1 ? [results[0], last] : [results[0], results[1], last];
 }
 
 /**
