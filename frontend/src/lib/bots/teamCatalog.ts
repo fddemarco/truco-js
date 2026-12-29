@@ -145,38 +145,26 @@ export const TEAM_CHAMPION: {
  * `team:<key>` everywhere, and `team:<key>~50` is a weaker level (`levels.ts`), which only the
  * story asks for. They use señas, whoever is in front.
  */
-export const TEAM_NETS: Option[] = [
+export const TEAM_NETS: Omit<Option, "hint">[] = [
   {
     key: "faltero",
     marker: "llama",
     label: { es: "Faltero", en: "Falta lover" },
-    hint: {
-      es: "Canta falta envido a cada rato.",
-      en: "Sings falta envido all the time.",
-    },
   },
   {
     key: "clasico",
     marker: "sol",
     label: { es: "Clásico", en: "Classic" },
-    hint: {
-      es: "Mucho truco y casi nunca falta envido.",
-      en: "Plenty of truco and hardly ever falta envido.",
-    },
   },
   {
     key: "peleador",
     marker: "rayo",
     label: { es: "Peleador", en: "Brawler" },
-    hint: {
-      es: "Quiere y retruca más que nadie.",
-      en: "Says quiero and raises more than anyone.",
-    },
   },
 ];
 
 /** The net a name asks for (`team:faltero`, `team:faltero~50`), and its level. */
-export function teamNet(key: string): { net: Option; level?: string } | null {
+export function teamNet(key: string): { net: (typeof TEAM_NETS)[number]; level?: string } | null {
   const [, id, level] = /^team:([a-z-]+)(?:~(\d+))?$/.exec(key) ?? [];
   const net = TEAM_NETS.find((n) => n.key === id);
   return net ? { net, level } : null;

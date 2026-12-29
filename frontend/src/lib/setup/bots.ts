@@ -48,13 +48,12 @@ function teamCard(key: string, src: BotSources): BotCard | null {
   const elo = teamRating(plays, teamFormat(src.size))?.elo;
   if (level) {
     const name = TITLES[level.title][src.locale];
-    const sub = src.wholeTeam ? t("setup.sharedBot") : t("setup.senasBot");
-    return { value: key, name, sub, elo, marker: TEAM_CHAMPION.marker as Marker };
+    return { value: key, name, elo, marker: TEAM_CHAMPION.marker as Marker };
   }
   const net = teamNet(key)?.net;
   if (net) {
     const name = net.label[src.locale];
-    return { value: key, name, sub: net.hint[src.locale], elo, marker: net.marker as Marker };
+    return { value: key, name, elo, marker: net.marker as Marker };
   }
   const m = /^team:(.+)@(.+)$/.exec(key);
   if (!m) return null;
