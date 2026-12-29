@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 102 70" width="102" height="70" role="img">
+<title>yaguarete</title>
+<mask id="outline" maskUnits="userSpaceOnUse" x="-3" y="-3" width="102" height="70">
+<g fill="#fff" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M23 33 a25 23 0 1 0 50 0 a25 23 0 1 0 -50 0 z" stroke-width="6"/><path d="M20 13 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 z" stroke-width="6"/><path d="M60 13 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 z" stroke-width="6"/><path d="M39 45 H57" fill="none" stroke-width="22"/></g>
+<g fill="#000" stroke="#000" stroke-linecap="round" stroke-linejoin="round"><path d="M23 33 a25 23 0 1 0 50 0 a25 23 0 1 0 -50 0 z" stroke-width="0"/><path d="M20 13 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 z" stroke-width="0"/><path d="M60 13 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 z" stroke-width="0"/><path d="M39 45 H57" fill="none" stroke-width="16"/></g>
+</mask>
+<rect x="-3" y="-3" width="102" height="70" fill="#ffffff" mask="url(#outline)"/>
+<g fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M43 38 H53 L48 43 z"/><path d="M48 43 V47 M41 49 C44 52 47 50 48 47 C49 50 52 52 55 49"/></g>
+<circle cx="38" cy="29" r="2" fill="#ffffff"/><circle cx="58" cy="29" r="2" fill="#ffffff"/><circle cx="48" cy="16" r="2" fill="#ffffff"/><circle cx="40" cy="19" r="2" fill="#ffffff"/><circle cx="56" cy="19" r="2" fill="#ffffff"/><circle cx="29" cy="37" r="2" fill="#ffffff"/><circle cx="67" cy="37" r="2" fill="#ffffff"/>
+</svg>

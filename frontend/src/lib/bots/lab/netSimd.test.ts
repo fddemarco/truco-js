@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { DeepNet, INPUTS, MOVES, Sparse, type Shape } from "../bots/deep.ts";
 import { SHARED_INPUTS } from "../bots/teamdeep.ts";
@@ -47,6 +48,13 @@ function run(shape: Shape, simd: boolean): Float32Array[] {
 }
 
 describe("the SIMD passes", () => {
+  it("are compiled to a module that needs nothing from outside", () => {
+    // Read here too, so that CI runs these tests when only the .wasm changes.
+    const here = import.meta.url;
+    const wasm = new WebAssembly.Module(readFileSync(new URL("./netSimd.wasm", here)));
+    expect(WebAssembly.Module.imports(wasm)).toEqual([]);
+  });
+
   it.each<[string, Shape]>([
     ["the team nets", { hidden: 32, history: "stats", inputs: SHARED_INPUTS }],
     ["the 1 v 1 champion's", { hidden: 128, history: "stats" }],

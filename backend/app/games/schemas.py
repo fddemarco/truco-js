@@ -369,6 +369,7 @@ class PlayerSummaryView(BaseModel):
     sena_manos: int = 0
     behind: int = 0  # the most points their team was behind by, after any mano
     feats: list[str] = []
+    points: int | None = None  # brought in; None in a partido saved before they were counted
 
 
 class SenaView(BaseModel):

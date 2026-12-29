@@ -1,3 +1,4 @@
+import { TEAM_NAMES } from "./teams";
 import type { ActionKind, GameAction, GameView } from "$lib/api/client";
 import { cardName, type Suit } from "$lib/cards";
 import type { MessageKey } from "$lib/i18n.svelte";
@@ -115,20 +116,6 @@ export function tally(points: number, target = 30): number[] {
     Math.max(0, Math.min(5, p - i * 5)),
   );
 }
-
-/** Team names to draw from (the backend draws from the same kind of list). */
-const TEAM_NAMES = [
-  "Los Pumas",
-  "Las Vizcachas",
-  "Los Teros",
-  "Los Carpinchos",
-  "Las Mulitas",
-  "Los Chimangos",
-  "Los Horneros",
-  "Las Calandrias",
-  "Los Yaguaretés",
-  "Los Ñandúes",
-];
 
 /** Two different team names, avoiding `current` when possible. */
 export function drawTeamNames(random = Math.random, current: string[] = []): [string, string] {

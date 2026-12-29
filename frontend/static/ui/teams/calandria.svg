@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 102 70" width="102" height="70" role="img">
+<title>calandria</title>
+<mask id="outline" maskUnits="userSpaceOnUse" x="-3" y="-3" width="102" height="70">
+<g fill="#fff" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6 L15 3 L32 31 C38 29 43 28 48 25 C49 14 57 8 65 10 C69 11 72 13 73 15 L84 6 L79 18 L87 23 L74 24 C73 40 60 50 47 50 C36 50 27 47 23 38 z" stroke-width="6"/></g>
+<g fill="#000" stroke="#000" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6 L15 3 L32 31 C38 29 43 28 48 25 C49 14 57 8 65 10 C69 11 72 13 73 15 L84 6 L79 18 L87 23 L74 24 C73 40 60 50 47 50 C36 50 27 47 23 38 z" stroke-width="0"/></g>
+</mask>
+<rect x="-3" y="-3" width="102" height="70" fill="#ffffff" mask="url(#outline)"/>
+<g fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M43 52 L42 60 L47 60"/><path d="M52 52 L53 60 L58 60"/></g>
+<circle cx="65" cy="18" r="2" fill="#ffffff"/>
+</svg>
