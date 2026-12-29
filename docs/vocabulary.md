@@ -59,4 +59,5 @@ To add a word, put it in its section, in alphabetical order. A word that means o
 - **pool:** the rivals a net trains against.
 - **reader:** a rule bot that answers a falta by its chance of winning (`reads-falta/...`).
 - **search bot:** the one that plays each decision out on many possible deals before choosing (`planner` in the code). Too slow to be on offer.
+- **teacher:** a bot whose choices a net learns to copy.
 - **verdict:** what an experiment's note ends with: keep, drop or iterate.

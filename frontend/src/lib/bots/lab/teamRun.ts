@@ -127,16 +127,18 @@ export async function teamDeep(f: Flags, print: (row: string) => void): Promise<
       share,
       layer: f.layer ?? String(init?.params?.layer ?? (share ? "alone" : "live")),
       // A team that sees all of its cards is always whole.
-      mixed: num("mixed", share ? 0 : 0.25),
-      mute: num("mute", 0.25),
-      batch: num("batch", 160),
+      mixed: num("mixed", share ? 0 : 0.1),
+      mute: num("mute", 0.15),
+      batch: num("batch", 400),
       epochs: num("epochs", DEFAULTS.epochs),
       minibatches: num("minibatches", DEFAULTS.minibatches),
       entropy: num("entropy", DEFAULTS.entropy),
       proximal: num("proximal", DEFAULTS.proximal),
-      replayShare: num("replay-share", 0.25),
-      selfShare: num("self", 0.25),
-      pfsp: num("pfsp", DEFAULTS.pfsp),
+      replayShare: num("replay-share", 0.5),
+      selfShare: num("self", 0.2),
+      // Evenly: drawn by how hard they are, the strong ones take most of the partidos, and the net
+      // forgets the others (notes 0163 to 0167).
+      pfsp: num("pfsp", 0),
       randomStart: num("random-start", DEFAULTS.randomStart),
       // Not the same partidos again.
       seed: num("seed", DEFAULTS.seed) + (saved ? saved.trainer.partidos : 0),
