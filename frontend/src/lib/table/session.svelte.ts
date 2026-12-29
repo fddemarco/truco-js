@@ -164,6 +164,7 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
           const seen = { before: this.view, again };
           this.seen = { ...this.seen, ...Object.fromEntries(kindsOf(b).map((k) => [k, seen])) };
         }
+        if (b.view !== this.view) this.turnToHand(); // the last step has played out
         this.beat = b;
         this.thinking = b.think > 0;
         // While a bot thinks the table stays as it was; then the move is made.
@@ -193,6 +194,20 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
   protected land(b: B): void {
     this.thinking = false;
     this.view = b.view;
+  }
+
+  /**
+   * Whoever plays a whole team chooses the hand in front, unless the game says here which of
+   * them it must be (truco: whoever is in the duelo).
+   */
+  protected handOf(view: V): number | null {
+    void view;
+    return null;
+  }
+
+  private turnToHand(): void {
+    const seat = this.view && this.mates.length ? this.handOf(this.view) : null;
+    if (seat !== null && this.mates.includes(seat)) this.turnTo(seat);
   }
 
   /** The same version again: what may change without a new version (truco: señas). */
@@ -550,7 +565,8 @@ export class TableSession<V extends TableView, B extends Beat<V> = Beat<V>> {
       if (flags.victories && profile.victories) this.finale = finaleOf(next);
     }
     // Local multiplayer: follow the turn to the next human on this device, behind a curtain.
-    // Never to a mate: whoever plays the whole team chooses the hand they have in front.
+    // Never to a mate: whoever plays the whole team chooses the hand they have in front (`handOf`).
+    this.turnToHand();
     const turn = next.to_act;
     if (turn === null || turn === undefined || this.mates.includes(turn)) return;
     if (turn in this.tokens && turn !== this.seat) {

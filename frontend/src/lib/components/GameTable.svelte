@@ -1498,7 +1498,8 @@
   </div>
 {/snippet}
 
-<!-- Playing a whole team: to another player's cards. Dim, unless the move is with them. -->
+<!-- Playing a whole team: to another player's cards. Dim, unless the move is with them. In a
+     duelo there is nowhere to go: the hand is always that of whoever plays it. -->
 {#snippet mateArrow(mate: number | null, side: "previous" | "next")}
   {#if mate !== null}
     {@const label = t("game.playAs", { name: CHARACTER_NAMES[view.seats[mate].character] })}
@@ -1511,6 +1512,7 @@
       title={label}
       data-testid="{side}-mate"
       onclick={() => onMate?.(mate)}
+      {...off(!!view.duel)}
     >
       <Icon name={side === "next" ? "chevronRight" : "chevronLeft"} class="size-5" />
     </button>

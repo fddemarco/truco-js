@@ -3,6 +3,7 @@
 import random
 from collections.abc import Callable
 
+from app.bots.decided import is_envido_won, is_lost, is_won, refusing_ends_the_partido
 from app.bots.flor import choose_flor
 from app.bots.party import choose_power, choose_reaction
 from app.bots.settings import BotSettings, CardOrder, Policy
@@ -65,6 +66,10 @@ def choose_action(
     In interactive mode bots stay within the rules: they never sing out of turn or
     irregularly, declare their real tanto (or "son buenas" when they can't win), object to
     irregular cantos, accept pardons and don't file reclamos.
+
+    Whatever its settings, a bot never raises nor pays a truco in a mano that everybody can see
+    is lost, and never says no quiero to a truco or an envido that it is sure to win
+    (`decided.py`).
     """
     contest = hand.current if isinstance(hand, PicaPicaHand) else hand
     seat = hand.to_act if seat is None else seat
@@ -106,10 +111,24 @@ def choose_action(
         nxt = next_call(level)
         if nxt is not None:
             regular.add(next(k for k, call in TRUCO_ACTIONS.items() if call == nxt))
+    lost = is_lost(contest, seat)
+    if lost:
+        regular -= set(TRUCO_ACTIONS)
     singable = {a.kind: a for a in legal if a.kind in regular}
     if pending is not None and team_of(pending.chanter) == team:
         pending = None  # our own canto: nothing to answer
     action = _decide(contest, seat, settings, rng, singable, pending, my_tanto)
+    if pending is not None and action.kind == K.NO_QUIERO:
+        won = is_envido_won if pending.family == "envido" else is_won
+        if won(contest, seat):
+            action = Action(K.QUIERO)
+    elif (
+        action.kind == K.QUIERO
+        and answering_truco
+        and lost
+        and not refusing_ends_the_partido(contest, seat)
+    ):
+        action = Action(K.NO_QUIERO)
     if action.card is not None:
         action = Action.play(contest.real_card(seat, action.card))
     if action in legal:
