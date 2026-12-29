@@ -76,7 +76,7 @@ export function droppedOnFelt(dy: number, cardHeight: number): boolean {
  *   or waits for an answer (`flor`): the same places and the same keys;
  * - fold: No quiero, else Son buenas (while declaring), else the mazo (poker's fold);
  * - call: Quiero, else Aceptar perdón, else the viewer's real tanto (while declaring);
- * - raise: the next truco level (Truco, Quiero retruco, Quiero vale cuatro);
+ * - raise: the next truco level (Truco, Retruco, Vale cuatro);
  * - replies: Reclamar and Objetar, there only while they can be made;
  * - extras: the rarer moves (the interactive mode's, a truco level past the next one, which
  *   skips the chain (irregular, 12.3: the rivals may object), the mazo when the fold slot holds

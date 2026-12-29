@@ -88,3 +88,14 @@ describe("the arrow of the interactive mode", () => {
     expect(screen.getByRole("button", { name: "Me voy al mazo" })).toBeTruthy();
   });
 });
+
+describe("the raise slot", () => {
+  it("names the raise without its quiero, which doesn't fit in the button", async () => {
+    const onAct = vi.fn();
+    const { rerender } = render(ActionPanel, { actions: [a("retruco")], onAct });
+    await fireEvent.click(screen.getByRole("button", { name: "Retruco" }));
+    expect(onAct).toHaveBeenCalledWith(a("retruco"));
+    await rerender({ actions: [], trucoLevel: 2 }); // greyed out, the same words
+    expect(screen.getByTestId("slot-raise").textContent?.trim()).toBe("Vale cuatro");
+  });
+});
