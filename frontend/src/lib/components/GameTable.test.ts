@@ -193,6 +193,17 @@ describe("GameTable", () => {
     },
   );
 
+  it("has no arrows in a duelo, and keeps their room", async () => {
+    const { rerender } = setup(makeView({ duel: [0, 3] }), { mates: [0, 2, 4] });
+    const hidden = () =>
+      ["previous", "next"].map((side) =>
+        screen.getByTestId(`${side}-mate`).hasAttribute("data-off"),
+      );
+    expect(hidden()).toEqual([true, true]);
+    await rerender({ view: makeView() });
+    expect(hidden()).toEqual([false, false]);
+  });
+
   it("darkens a whole team's hand unless it is the one due to play", async () => {
     const { rerender } = setup(makeView(), { mates: [0, 2, 4] });
     const lights = () =>
