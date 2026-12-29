@@ -285,187 +285,187 @@
   },
   "redonda": {
     "team:champion": {
-      "elo": 1565,
+      "elo": 1559,
       "error": 5,
       "tier": "high"
     },
     "team:shared": {
-      "elo": 1661,
-      "error": 6,
+      "elo": 1740,
+      "error": 7,
       "tier": "high"
     },
     "team:champion~10": {
-      "elo": 1497,
+      "elo": 1496,
       "error": 4,
       "tier": "high"
     },
     "team:shared~10": {
-      "elo": 1630,
+      "elo": 1597,
       "error": 5,
       "tier": "high"
     },
     "team:champion~25": {
-      "elo": 1371,
+      "elo": 1370,
       "error": 4,
       "tier": "medium"
     },
     "team:shared~25": {
-      "elo": 1403,
+      "elo": 1343,
       "error": 4,
       "tier": "medium"
     },
     "team:champion~50": {
-      "elo": 1295,
+      "elo": 1294,
       "error": 3,
       "tier": "medium"
     },
     "team:shared~50": {
-      "elo": 1253,
+      "elo": 1196,
       "error": 3,
-      "tier": "medium"
+      "tier": "low"
     },
     "team:sheriff@live": {
-      "elo": 1340,
+      "elo": 1344,
       "error": 4,
       "tier": "medium"
     },
     "team:sheriff@lean": {
-      "elo": 1334,
-      "error": 3,
+      "elo": 1338,
+      "error": 4,
       "tier": "medium"
     },
     "team:sheriff@socio": {
-      "elo": 1331,
+      "elo": 1335,
       "error": 3,
       "tier": "medium"
     },
     "team:sheriff@liar": {
-      "elo": 1360,
+      "elo": 1363,
       "error": 4,
       "tier": "medium"
     },
     "team:sheriff@mute": {
-      "elo": 1324,
+      "elo": 1330,
       "error": 3,
       "tier": "medium"
     },
     "team:sheriff@alone": {
-      "elo": 1299,
+      "elo": 1305,
       "error": 3,
       "tier": "medium"
     },
     "team:caller@live": {
-      "elo": 1290,
+      "elo": 1291,
       "error": 3,
       "tier": "medium"
     },
     "team:caller@lean": {
-      "elo": 1288,
+      "elo": 1291,
       "error": 3,
       "tier": "medium"
     },
     "team:caller@socio": {
-      "elo": 1283,
+      "elo": 1285,
       "error": 3,
       "tier": "medium"
     },
     "team:caller@liar": {
-      "elo": 1294,
+      "elo": 1295,
       "error": 3,
       "tier": "medium"
     },
     "team:caller@mute": {
-      "elo": 1283,
+      "elo": 1286,
       "error": 3,
       "tier": "medium"
     },
     "team:caller@alone": {
-      "elo": 1259,
+      "elo": 1262,
       "error": 3,
       "tier": "medium"
     },
     "team:ahorrativo@live": {
-      "elo": 1297,
+      "elo": 1308,
       "error": 3,
       "tier": "medium"
     },
     "team:ahorrativo@lean": {
-      "elo": 1294,
+      "elo": 1306,
       "error": 3,
       "tier": "medium"
     },
     "team:ahorrativo@socio": {
-      "elo": 1290,
+      "elo": 1303,
       "error": 3,
       "tier": "medium"
     },
     "team:ahorrativo@liar": {
-      "elo": 1307,
+      "elo": 1315,
       "error": 3,
       "tier": "medium"
     },
     "team:ahorrativo@mute": {
-      "elo": 1258,
+      "elo": 1270,
       "error": 3,
       "tier": "medium"
     },
     "team:ahorrativo@alone": {
-      "elo": 1232,
+      "elo": 1243,
       "error": 3,
       "tier": "medium"
     },
     "team:prolijo@live": {
-      "elo": 1118,
+      "elo": 1125,
       "error": 4,
       "tier": "low"
     },
     "team:prolijo@lean": {
-      "elo": 1114,
+      "elo": 1122,
       "error": 4,
       "tier": "low"
     },
     "team:prolijo@socio": {
-      "elo": 1111,
+      "elo": 1119,
       "error": 4,
       "tier": "low"
     },
     "team:prolijo@liar": {
-      "elo": 1121,
-      "error": 4,
+      "elo": 1128,
+      "error": 3,
       "tier": "low"
     },
     "team:prolijo@mute": {
-      "elo": 1103,
+      "elo": 1111,
       "error": 4,
       "tier": "low"
     },
     "team:prolijo@alone": {
-      "elo": 998,
+      "elo": 1009,
       "error": 4,
       "tier": "low"
     },
     "team:envidioso@live": {
-      "elo": 1230,
-      "error": 3,
-      "tier": "medium"
-    },
-    "team:envidioso@lean": {
       "elo": 1226,
       "error": 3,
       "tier": "medium"
     },
+    "team:envidioso@lean": {
+      "elo": 1222,
+      "error": 3,
+      "tier": "medium"
+    },
     "team:envidioso@socio": {
-      "elo": 1225,
+      "elo": 1222,
       "error": 3,
       "tier": "medium"
     },
     "team:envidioso@liar": {
-      "elo": 1215,
+      "elo": 1211,
       "error": 3,
       "tier": "medium"
     },
     "team:envidioso@mute": {
-      "elo": 1217,
+      "elo": 1214,
       "error": 3,
       "tier": "medium"
     },
@@ -475,17 +475,17 @@
       "tier": "low"
     },
     "team:mentiroso@live": {
-      "elo": 1242,
+      "elo": 1243,
       "error": 3,
       "tier": "medium"
     },
     "team:mentiroso@lean": {
-      "elo": 1240,
+      "elo": 1241,
       "error": 3,
       "tier": "medium"
     },
     "team:mentiroso@socio": {
-      "elo": 1242,
+      "elo": 1243,
       "error": 3,
       "tier": "medium"
     },
@@ -500,37 +500,37 @@
       "tier": "medium"
     },
     "team:mentiroso@alone": {
-      "elo": 1203,
+      "elo": 1204,
       "error": 3,
       "tier": "medium"
     },
     "team:cauteloso@live": {
-      "elo": 648,
+      "elo": 651,
       "error": 6,
       "tier": "low"
     },
     "team:cauteloso@lean": {
-      "elo": 646,
+      "elo": 649,
       "error": 6,
       "tier": "low"
     },
     "team:cauteloso@socio": {
-      "elo": 644,
+      "elo": 647,
       "error": 6,
       "tier": "low"
     },
     "team:cauteloso@liar": {
-      "elo": 740,
+      "elo": 742,
       "error": 6,
       "tier": "low"
     },
     "team:cauteloso@mute": {
-      "elo": 540,
+      "elo": 544,
       "error": 7,
       "tier": "low"
     },
     "team:cauteloso@alone": {
-      "elo": 541,
+      "elo": 545,
       "error": 7,
       "tier": "low"
     },
@@ -550,7 +550,7 @@
       "tier": "low"
     },
     "team:random@liar": {
-      "elo": 1000,
+      "elo": 1003,
       "error": 4,
       "tier": "low"
     },
