@@ -69,6 +69,8 @@
   let visit = $state.raw<Visit | null>(null);
   /** Where it is or is going (in its own widths), and how long it takes to get there. */
   let place = $state({ x: OUT, ms: 0, back: false });
+  /** How fast it really goes, in the drawing's units a second: its feet keep up (mascots.css). */
+  let speed = $state(150);
   const floor = new SvelteSet<Thing>();
   const things = $derived([...floor].filter((t) => t !== (visit && HELD[visit.now.mood])));
 
@@ -133,6 +135,7 @@
     }
     const ms = calm.current ? 0 : (Math.abs(step.to - x) / step.speed) * 1000 * pace;
     place = { x: step.to, ms, back: step.to < x };
+    speed = (step.speed * 300) / pace;
     there = performance.now() + ms;
     return ms;
   }
@@ -194,9 +197,10 @@
     <div
       {@attach arrive}
       class="walker"
-      style="transform: translateX({place.x * 100}%); transition-duration: {place.ms}ms"
+      style="transform: translateX({place.x *
+        100}%); transition-duration: {place.ms}ms; --speed: {speed.toFixed(0)}"
     >
-      <div class:back={place.back}>
+      <div class="facing" class:back={place.back}>
         <Mascot who={visit.who} step={visit.now} {game} onTap={() => visit?.tap()} />
       </div>
     </div>
@@ -219,8 +223,16 @@
     width: var(--w);
     transition: transform 0s linear;
   }
+  .facing {
+    transition: transform 0.2s ease-in-out;
+  }
   .back {
     transform: scaleX(-1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .facing {
+      transition: none;
+    }
   }
   .thing {
     position: absolute;
