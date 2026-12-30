@@ -22,7 +22,7 @@ export const LINK = `https://play.google.com/store/apps/details?id=app.ignitro&r
 )}`;
 
 /** The day where the player is. */
-const dayOf = (now: Date): string =>
+export const dayOf = (now: Date): string =>
   [now.getFullYear(), now.getMonth() + 1, now.getDate()]
     .map((n) => String(n).padStart(2, "0"))
     .join("-");
