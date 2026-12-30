@@ -11,7 +11,6 @@
   import { averageStrength, luck, luckMedal, signed, teamSummary } from "$lib/summary";
   import { teamIcon } from "$lib/teams";
   import { off } from "$lib/view";
-  import Gained from "$lib/achievements/Gained.svelte";
   import SummaryTiles from "./SummaryTiles.svelte";
   import StatTile from "./StatTile.svelte";
 
@@ -213,7 +212,6 @@
     </div>
 
     <nav class="flex flex-wrap items-center justify-center gap-2">
-      <Gained id={view.id} game={view.game} />
       {#if exit?.again}
         <button
           type="button"

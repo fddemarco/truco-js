@@ -1,7 +1,8 @@
-import { render, screen, within } from "@testing-library/svelte";
+import { fireEvent, render, screen, within } from "@testing-library/svelte";
 import { afterEach, expect, it } from "vitest";
 import { flags, type Flags } from "$lib/flags";
 import Achievements from "./Achievements.svelte";
+import { emptyPurse, purse } from "$lib/shop/purse.svelte";
 import { setCounts } from "./book.svelte";
 
 afterEach(() => setCounts({}));
@@ -16,6 +17,24 @@ it("says the level of each achievement and how far the next is", () => {
   tile("mano_a_mano").getByText("Sigue: Campeón nacional");
   tile("paliza").getByText("Lograda");
   expect(tile("mudo").queryByText("Lograda")).toBeNull();
+});
+
+it("pays what an achievement has won when it is collected", async () => {
+  const switches = flags as Flags;
+  const before = switches.shop;
+  try {
+    switches.shop = true;
+    emptyPurse();
+    setCounts({ "truco.ganador": 1 });
+    render(Achievements, { game: "truco" });
+    const had = purse.fosforos;
+    await fireEvent.click(tile("ganador").getByRole("button", { name: /^Cobrar/ }));
+    expect(purse.fosforos).toBe(had + 20);
+    expect(tile("ganador").queryByRole("button")).toBeNull();
+  } finally {
+    switches.shop = before;
+    emptyPurse();
+  }
 });
 
 it("shows the one of a feature only where the feature is on", () => {

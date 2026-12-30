@@ -15,6 +15,7 @@
   import { flags, IN_APP } from "$lib/flags";
   import PurseChip from "$lib/shop/PurseChip.svelte";
   import { openTill } from "$lib/shop/till.svelte";
+  import Unlocked from "$lib/achievements/Unlocked.svelte";
   import { inPlayGames, sync } from "$lib/achievements/play";
   import { account, openAccounts } from "$lib/account/account.svelte";
   import SignIn from "$lib/account/SignIn.svelte";
@@ -221,4 +222,5 @@
     {#if !profile.name}<WelcomeDialog />{/if}
   </div>
 {/if}
+{#if flags.achievements}<Unlocked />{/if}
 <Tooltip />

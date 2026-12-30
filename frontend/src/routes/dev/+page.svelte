@@ -40,6 +40,7 @@
   } from "$lib/shop/pretend";
   import { levelsReached, ACHIEVEMENTS } from "$lib/achievements/award";
   import { setCounts } from "$lib/achievements/book.svelte";
+  import { unlocked } from "$lib/achievements/notices.svelte";
   import Fosforos from "$lib/shop/Fosforos.svelte";
   import { addFosforos, emptyPurse, purse } from "$lib/shop/purse.svelte";
   import { restore } from "$lib/shop/till.svelte";
@@ -217,6 +218,13 @@
           list.map((each) => [`${game}.${each.id}`, each.levels.at(-1)!.goal]),
         ),
       ),
+    );
+  /** Truco's first two, as if they had just been won. */
+  const showUnlocked = () =>
+    unlocked.add(
+      ACHIEVEMENTS.truco.list
+        .slice(0, 2)
+        .map((achievement) => ({ game: "truco", achievement, level: achievement.levels[0] })),
     );
 </script>
 
@@ -469,6 +477,7 @@
       <div class="flex flex-wrap gap-2">
         <button type="button" class="btn" onclick={winAll}>Ganar todos</button>
         <button type="button" class="btn" onclick={() => setCounts({})}>Empezar de cero</button>
+        <button type="button" class="btn" onclick={showUnlocked}>Ver el aviso</button>
       </div>
     </section>
   {/if}

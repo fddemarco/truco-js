@@ -67,7 +67,7 @@ The app starts without them ([why](adr/2026-12-29-one-purchase-and-no-server.md)
 - **Deleting the account, in the app and on the web** ([its rules](https://support.google.com/googleplay/android-developer/answer/13327111)). Both are built.
 - **A privacy policy, linked in Play Console and inside the app** ([its rules](https://support.google.com/googleplay/android-developer/answer/10144311)), at a public address that isn't a PDF. It is a page of the public site, `https://fddemarco.github.io/ignitro-web/privacidad/`, in the [ignitro-web](https://github.com/fddemarco/ignitro-web) repository ([why](adr/2026-12-29-the-privacy-policy-is-on-the-public-site.md)), and the app links to it in Ajustes, and where it asks to sign in. This one is needed without accounts too, and today it says that nothing is kept. Whatever more is kept about players has to be said there, in both languages and with a new date.
 
-When they are turned on, everyone starts again with 200 fósforos, so first decide what happens to those that players have by then, and the achievements that a phone had are paid after its next finished game.
+When they are turned on, everyone starts again with 200 fósforos, so first decide what happens to those that players have by then, and the achievements that a phone had wait on their page to be collected.
 
 Signing in works only in an app that Google knows by its signing key: the version from Google Play's internal test, not the APKs of the Android workflow.
 

@@ -7,6 +7,7 @@
   import { t } from "$lib/i18n.svelte";
   import { DEVELOPER, flags, readChosen } from "$lib/flags";
   import { awardFor } from "$lib/achievements/award";
+  import { unlocked } from "$lib/achievements/notices.svelte";
   import { profile } from "$lib/profile.svelte";
   import { stage } from "$lib/victory/stage";
   import { off } from "$lib/view";
@@ -56,6 +57,11 @@
   $effect(() => {
     const { view, mySeats, mates } = game;
     if (flags.achievements && view) untrack(() => void awardFor(view, mySeats, mates));
+  });
+  // They are said once the MVP's scene, which has nothing written on it, is over.
+  $effect(() => {
+    unlocked.held = game.finale !== null;
+    return () => (unlocked.held = false);
   });
 
   // A game on this device can be gone back to from its home, unless it is a part of something

@@ -5,7 +5,16 @@
   import { flags } from "$lib/flags";
   import { i18n, t } from "$lib/i18n.svelte";
   import Fosforos from "$lib/shop/Fosforos.svelte";
-  import { ACHIEVEMENTS, countOf, levelsReached } from "./award";
+  import PurseChip from "$lib/shop/PurseChip.svelte";
+  import {
+    ACHIEVEMENTS,
+    collect,
+    countOf,
+    isShown,
+    levelsReached,
+    prizesOf,
+    uncollected,
+  } from "./award";
   import { GROUPS, MATERIALS, prizeOf, reached, type Achievement } from "./levels";
   import { medalSrc } from "./medal";
   import { connect, inPlayGames, show, sync } from "./play";
@@ -18,7 +27,7 @@
     GROUPS.map((group) => ({
       group,
       tiles: ACHIEVEMENTS[game].list
-        .filter((each) => each.group === group && (!each.needs || flags[each.needs]))
+        .filter((each) => each.group === group && isShown(each))
         .map(tile),
     })).filter((section) => section.tiles.length),
   );
@@ -48,6 +57,8 @@
         : null,
       // What the next level pays, where there is a shop to spend it.
       prize: next && flags.shop ? prizeOf(next) : null,
+      // What the levels it has pay, until it is collected.
+      due: prizesOf(uncollected(game, each)),
       share: next?.material && !next.label ? count / next.goal : null,
     };
   }
@@ -73,6 +84,7 @@
       backLabel={entry.name}
     >
       {#snippet aside()}
+        {#if flags.shop}<PurseChip />{/if}
         {#if connected !== null}
           <div>
             <button type="button" class="btn" onclick={connected ? show : onConnect}
@@ -93,8 +105,14 @@
         </h2>
         <p class="mb-3 text-sm text-amber-100/80">{t(`achievements.${group}Hint`)}</p>
         <ul class="grid gap-3 sm:grid-cols-2">
-          {#each tiles as { each, medal, level, next, prize, share } (each.id)}
-            <li class="tile" class:won={level} data-testid="achievement-{each.id}">
+          {#each tiles as { each, medal, level, next, prize, due, share } (each.id)}
+            <li
+              id="achievement-{each.id}"
+              class="tile"
+              class:won={level}
+              class:due
+              data-testid="achievement-{each.id}"
+            >
               <img src={medal} alt="" class="h-16 w-16 shrink-0" />
               <div class="min-w-0 flex-1">
                 <h3 class="flex flex-wrap items-baseline justify-between gap-x-3 font-bold">
@@ -113,6 +131,18 @@
                   </p>
                 {/if}
               </div>
+              {#if due}
+                <button
+                  type="button"
+                  class="flex min-h-12 shrink-0 flex-col items-center justify-center rounded-xl bg-amber-400 px-3 py-1 text-sm font-black text-amber-950 shadow hover:bg-amber-300"
+                  aria-label="{t('achievements.collect')}: {each.name[i18n.locale]}, {t(
+                    'shop.matches',
+                    { n: due },
+                  )}"
+                  onclick={() => collect(game, each)}
+                  >{t("achievements.collect")}<Fosforos n={due} /></button
+                >
+              {/if}
             </li>
           {/each}
         </ul>
@@ -123,6 +153,8 @@
 
 <style>
   .tile {
+    /* Come to from a notice, it isn't at the very edge. */
+    scroll-margin-top: 1.5rem;
     display: flex;
     align-items: center;
     gap: 0.9rem;
@@ -133,6 +165,9 @@
   }
   .tile.won {
     border-color: rgb(255 200 80 / 0.45);
+  }
+  .tile.due {
+    border-color: var(--color-amber-400);
   }
   .bar {
     margin-top: 0.4rem;

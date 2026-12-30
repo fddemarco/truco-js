@@ -3,12 +3,13 @@
 import { byGame } from "$lib/byGame";
 import { flags } from "$lib/flags";
 import { log } from "$lib/log";
-import { giveGifts } from "$lib/shop/purse.svelte";
+import { giveGifts, purse } from "$lib/shop/purse.svelte";
 import { loadHostedBots } from "$lib/table/storage";
 import type { TableView } from "$lib/table/types";
 import { book, reachedIn, write, type Book } from "./book.svelte";
 import { levelKey, prizeOf, reached, type Achievement, type GameAchievements } from "./levels";
 import { sync } from "./play";
+import { unlocked } from "./notices.svelte";
 
 export const ACHIEVEMENTS = byGame(
   import.meta.glob<GameAchievements<any>>("../*/achievements.ts", {
@@ -46,9 +47,43 @@ const PRIZES: ReadonlyMap<string, number> = new Map(
 export const prizesOf = (levels: readonly string[]): number =>
   levels.reduce((sum, key) => sum + (PRIZES.get(key) ?? 0), 0);
 
-/** Pay every level reached and not paid yet: those from before there was a shop too. */
-const payLevels = (): void =>
-  giveGifts(levelsReached().map((key) => [`achievement.${key}`, PRIZES.get(key) ?? 0]));
+/** In the purse's gifts, a level whose fósforos were collected. */
+const giftOf = (key: string): string => `achievement.${key}`;
+
+/** Whether this build has the feature an achievement is won with. */
+export const isShown = ({ needs }: Achievement): boolean => !needs || flags[needs];
+
+/** The levels of an achievement whose fósforos wait to be collected. None where there is no shop. */
+export const uncollected = (game: string, each: Achievement): string[] =>
+  flags.shop
+    ? each.levels
+        .slice(0, reached(each, countOf(game, each)))
+        .map((level) => levelKey(game, each, level))
+        .filter((key) => !purse.gifts.includes(giftOf(key)))
+    : [];
+
+/** How many achievements of a game have something to collect. */
+export const toCollect = (game: string): number =>
+  flags.achievements
+    ? (ACHIEVEMENTS[game]?.list ?? []).filter(
+        (each) => isShown(each) && uncollected(game, each).length,
+      ).length
+    : 0;
+
+/** Collect what an achievement's levels pay, each once ever. */
+export const collect = (game: string, each: Achievement): void =>
+  giveGifts(uncollected(game, each).map((key) => [giftOf(key), PRIZES.get(key) ?? 0]));
+
+/** Say at the top of the window which achievements were won; of two levels at once, the best. */
+const announce = (game: string, won: readonly string[]): void =>
+  unlocked.add(
+    ACHIEVEMENTS[game].list.filter(isShown).flatMap((achievement) => {
+      const level = achievement.levels.findLast((l) =>
+        won.includes(levelKey(game, achievement, l)),
+      );
+      return level ? [{ game, achievement, level }] : [];
+    }),
+  );
 
 const counting = new Set<string>();
 
@@ -56,7 +91,8 @@ const counting = new Set<string>();
  * Count the game on the table if it has just finished, once. It has to be one person's own: a
  * device shared by several people always wins.
  * `mySeats` are the seats played from this device, and `mates` those of them that are one person's.
- * Where there is a shop, the levels it reaches pay their fósforos.
+ * The levels it reaches are announced: by Google Play to whoever is signed in there, else by us.
+ * Their fósforos wait in the achievements' page (`collect`).
  */
 export async function awardFor(
   view: TableView,
@@ -74,8 +110,8 @@ export async function awardFor(
       Object.entries(loadHostedBots(id)).map(([seat, bot]) => [seat, bot.name]),
     );
     write(game, id, await its.deeds(view, { seats: mySeats, bots }), levelsReached);
-    if (flags.shop) payLevels();
-    if (reachedIn(id)?.length) void sync(levelsReached());
+    const won = reachedIn(id) ?? [];
+    if (won.length) void sync(levelsReached()).then((told) => told || announce(game, won));
   } catch (error) {
     log.warn("achievements.count_failed", { game_id: id, error: String(error) });
   } finally {

@@ -157,7 +157,7 @@ describe("the table kit", () => {
     /^\$lib\/guide\/(guide|GuideView\.svelte)$/,
     /^\$lib\/cheers\/(grade|cheer\.svelte|CheerLayer\.svelte)$/,
     /^\$lib\/victory\/(mvp|stage|Finale\.svelte)$/,
-    /^\$lib\/achievements\/award$/,
+    /^\$lib\/achievements\/(award|notices\.svelte)$/,
     /^\$lib\/components\/(MarkerBadge|Icon|PanelDialog|TimesPanel)\.svelte$/,
     /^\$lib\/settings\/SettingsDialog\.svelte$/,
   ];
