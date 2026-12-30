@@ -3,10 +3,12 @@ import { checkGame } from "@juegos/lab/conformance";
 import { describe, expect, it } from "vitest";
 import { DeepNet, MOVES, Sparse } from "../bots/deep.ts";
 import { teamShape } from "../bots/teamdeep.ts";
+import { FALTA_ENVIDO, NO_QUIERO, QUIERO } from "../sim/actions.ts";
+import { Mesa } from "../sim/mesa.ts";
 import { Rng } from "../sim/rng.ts";
 import { DEFAULTS, widen, type Collected, type LossStats } from "./deep.ts";
 import { lineup, lineupOf, mesa } from "./mesaGame.ts";
-import { TeamDeepTrainer, TeamHand, type TeamDeepOptions } from "./teamDeep.ts";
+import { faltaShort, TeamDeepTrainer, TeamHand, type TeamDeepOptions } from "./teamDeep.ts";
 import { SHARED_HELD_OUT, SHARED_POOL, TEAM_HELD_OUT, TEAM_POOL } from "./teamRun.ts";
 
 const shape = teamShape({ hidden: 8 });
@@ -70,6 +72,23 @@ it("widens a net without changing how it plays", () => {
     wide.forward(x, null, mask, q);
     for (let a = 0; a < MOVES; a++) expect(q[a]).toBeCloseTo(p[a], 5);
   }
+});
+
+it("counts how far a lost falta envido was from winning", () => {
+  // Suits of ten cards: seat 0 holds 7 and 6 of the first (33), seat 1 has no pair.
+  const play = (answer: number, singer: number) => {
+    const m = new Mesa().deal([6, 5, 20, 0, 11, 22, 1, 12, 23, 2, 13, 24], 4, singer, 0, 0);
+    m.apply(FALTA_ENVIDO);
+    m.apply(answer);
+    return m;
+  };
+  const m = play(QUIERO, 1);
+  expect(m.envidoTeam).toBe(0);
+  const gap = Math.max(m.tantoOf(0), m.tantoOf(2)) - Math.max(m.tantoOf(1), m.tantoOf(3));
+  expect(gap).toBeGreaterThan(0);
+  expect(faltaShort(m, 1)).toBeCloseTo(gap / 33);
+  expect(faltaShort(m, 0)).toBe(0); // it won
+  expect(faltaShort(play(NO_QUIERO, 1), 1)).toBe(0);
 });
 
 it("learns from another net how much it likes each move", async () => {
