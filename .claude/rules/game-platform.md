@@ -41,5 +41,5 @@ Rooms are in `setup.md`, offline games in `offline.md`, truco's own table in `tr
 
 ## Limits (ADR 0002)
 
-- Creating games, training records and logs are limited per address (`LIMITS`).
+- Creating games and logs are limited per address (`LIMITS`).
 - An address may have 3 games open (unfinished, and saved in the last 10 minutes; else 429). The site holds 500 unfinished games (else 503).

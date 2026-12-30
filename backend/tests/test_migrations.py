@@ -71,8 +71,9 @@ def test_a_database_from_before_alembic_is_adopted_with_its_rows(tmp_path, monke
     with engine.connect() as conn:
         assert conn.execute(text("SELECT id, revision FROM gamerecord")).all() == [("viejo", 0)]
     tables = set(inspect(engine).get_table_names())
-    assert {"gamestep", "ratehit", "win_rate", "training_game"} <= tables
+    assert {"gamestep", "ratehit", "win_rate"} <= tables
     assert "botconfig" not in tables  # saved bots were dropped (0004)
+    assert "training_game" not in tables  # and the 1 v 1 wins (0008)
     db.migrate(engine)  # already at head: nothing to do
     assert db.current_revision(engine) == db._head()
 

@@ -8,7 +8,7 @@ from app.config import get_settings
 from app.games.catalogue import GAMES
 from app.observability import RequestContextMiddleware, configure_logging, log
 from app.openapi import DESCRIPTION, DOCS_URL, OPENAPI_URL, REDOC_URL, TAGS
-from app.routers import account, analytics, bots, health, logs, rooms, training
+from app.routers import account, analytics, bots, health, logs, rooms
 from app.signing import state_key
 
 
@@ -51,7 +51,7 @@ def create_app() -> FastAPI:
     # Each game's routes are in the router its entry names (truco's: `games`).
     paths = sorted(entry.path for entry in GAMES.values())
     of_games = [import_module(f"app.routers.{path}") for path in paths]
-    for module in (health, *of_games, rooms, bots, analytics, logs, training, account):
+    for module in (health, *of_games, rooms, bots, analytics, logs, account):
         api.include_router(module.router)
     app.include_router(api)
     return app

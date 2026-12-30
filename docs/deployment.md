@@ -191,7 +191,7 @@ The free plans, not the design, decide how much the app can host. Each table is 
 
 **Protections against abuse:**
 
-- Creating games and training records are rate limited per address (`backend/app/ratelimit.py`).
+- Creating games is rate limited per address (`backend/app/ratelimit.py`).
 - One address may have 3 games open at once (unfinished and played in the last 10 minutes). Players on one network (a club's Wi-Fi) share an address, so they share that limit.
 - An online game or room that hasn't started 5 minutes after it was created is deleted, and its screen counts down to that.
 - At most 500 unfinished games exist at once. Idle games are deleted after 6 hours, finished ones after 1.

@@ -1,7 +1,6 @@
 ---
 paths:
   - "frontend/src/lib/bots/**"
-  - "frontend/src/lib/training.ts"
   - "frontend/packages/lab/**"
 ---
 
@@ -44,7 +43,6 @@ The loop for improving them is the `bot-lab` skill, and what was learned is in `
 - What a player calls a rule bot with partners is its style and its señas in one name, "Sheriff mentiroso" (`teamBotName`). No two may be alike.
 - `teams.ts` offers team bots, the fair ones only: never the oracle, the planner, codes or cliques. A combination the player builds is kept in the browser for 30 days after its last save.
 - Any of them plays in any format and mode; the champion on offer is each mode's own.
-- A 1 v 1 win over the champion is sent as training material (`lib/training.ts`). Any failure there is dropped in silence.
 
 ## The lab
 
