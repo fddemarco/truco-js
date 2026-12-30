@@ -265,22 +265,24 @@ const tick = (list: [x: number, y: number, k?: number][]) =>
   `<path d="${list.map(([x, y, k = 1]) => `M${x} ${y}q${2 * k} 6 ${7 * k} 8`).join("")}" stroke="${SHADE}" stroke-width="2.6"/>`;
 const foot = (x: number, cls = "") =>
   `<g class="${cls}"><path d="M${x - 12} 178c-3-10 3-15 12-15s15 5 12 15q-12 5-24 0z" fill="${WHITE}" ${soft}/><path d="M${x - 4} 179v-5M${x + 4} 179v-5" stroke="${FUR}" stroke-width="2"/></g>`;
-const dogEars = `
+const dogEars = `<g class="ears">
   <g class="ear l" style="transform-origin:-34px -36px"><path d="M-56-22Q-57-56-43-66Q-24-60-14-38Z" fill="${WHITE}" ${soft}/><path d="M-47-32Q-48-50-41-56Q-32-51-25-39Z" fill="#f7cfc6"/></g>
-  <g class="ear r" style="transform-origin:34px -36px"><path d="M56-22Q57-56 43-66Q24-60 14-38Z" fill="${WHITE}" ${soft}/><path d="M47-32Q48-50 41-56Q32-51 25-39Z" fill="#f7cfc6"/></g>`;
+  <g class="ear r" style="transform-origin:34px -36px"><path d="M56-22Q57-56 43-66Q24-60 14-38Z" fill="${WHITE}" ${soft}/><path d="M47-32Q48-50 41-56Q32-51 25-39Z" fill="#f7cfc6"/></g></g>`;
 const dogFace = `
   <g class="face">
     <ellipse class="cheek" cx="-34" cy="9" rx="10" ry="5.5" fill="#f39aa6"/><ellipse class="cheek" cx="34" cy="9" rx="10" ry="5.5" fill="#f39aa6"/>
-    <path class="tongue" d="M-5.5 13h11v6a5.5 5.5 0 0 1-11 0z" fill="#ee6f80" stroke="${INK}" stroke-width="2"/>
-    <g class="open"><g class="eye" style="transform-origin:0 -5px"><g class="look">
+    <g class="open"><g class="eye" style="transform-origin:0 -5px"><g class="dart"><g class="look">
       <circle cx="-22" cy="-5" r="6.5" fill="${INK}"/><circle cx="22" cy="-5" r="6.5" fill="${INK}"/>
-      <circle cx="-19.8" cy="-7.5" r="2.3" fill="#fff"/><circle cx="24.2" cy="-7.5" r="2.3" fill="#fff"/><circle class="wet" cx="-24" cy="-2.5" r="1.6" fill="#fff"/><circle class="wet" cx="20" cy="-2.5" r="1.6" fill="#fff"/></g></g></g>
+      <circle cx="-19.8" cy="-7.5" r="2.3" fill="#fff"/><circle cx="24.2" cy="-7.5" r="2.3" fill="#fff"/><circle class="wet" cx="-24" cy="-2.5" r="1.6" fill="#fff"/><circle class="wet" cx="20" cy="-2.5" r="1.6" fill="#fff"/></g></g></g></g>
     <g class="joy"><path d="M-29-3q7-9 14 0M15-3q7-9 14 0" stroke="${INK}" stroke-width="4"/></g>
     <g class="brows"><path d="M-30-14l11-5M30-14l-11-5" stroke="${INK}" stroke-width="3"/></g>
+  </g>
+  <g class="snout">
+    <path class="tongue" d="M-5.5 13h11v6a5.5 5.5 0 0 1-11 0z" fill="#ee6f80" stroke="${INK}" stroke-width="2"/>
     <path d="M-6 2q6-3.5 12 0q0 6-6 7q-6-1-6-7z" fill="${INK}"/><ellipse cx="-2" cy="3" rx="2" ry="1.1" fill="#fff" opacity=".7"/>
     <path class="mouth" d="M0 8.500v2.500M0 11q-3 5-9 1M0 11q3 5 9 1" stroke="${INK}" stroke-width="2.6"/>
-    <path class="frown" d="M-6 17q6-6 12 0" stroke="${INK}" stroke-width="2.6"/>${HAT}
-  </g>`;
+    <path class="frown" d="M-6 17q6-6 12 0" stroke="${INK}" stroke-width="2.6"/>
+  </g>${HAT}`;
 const plume = (x: number, y: number, turn: number) =>
   `<path d="${fluff(x, y, 19, 25, 14, 4.5, 2)}" fill="${WHITE}" ${soft} transform="rotate(${turn} ${x} ${y})"/>`;
 const ball = `<g class="ball"><g class="roll"><circle r="13" fill="#d7e34a" ${soft}/><path d="M-11-5Q-2 0-5 12M11 5Q2 0 5-12" stroke="#fff" stroke-width="3"/></g></g>`;

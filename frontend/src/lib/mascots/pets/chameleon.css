@@ -1,3 +1,8 @@
+/* How it looks around (mascots.css). */
+.mascot.chameleon {
+  --look: 13s;
+  --tilt: 5deg;
+}
 .mascot.chameleon {
   --stride: 41.2;
   --rise: 1.5px;

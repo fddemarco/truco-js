@@ -1,3 +1,18 @@
+/* How it looks around (mascots.css). */
+.mascot.turtle {
+  --look: 16s;
+  --glance: 8s;
+  --tilt: 6deg;
+}
+.mascot.turtle .face {
+  --by: 3;
+}
+.mascot.turtle .snout {
+  --by: 6.5;
+}
+.mascot.turtle .dart {
+  --by: 2;
+}
 .mascot.turtle {
   --stride: 43.3;
   --reach: 13;

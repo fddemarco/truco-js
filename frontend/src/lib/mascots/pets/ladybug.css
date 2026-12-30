@@ -1,3 +1,21 @@
+/* How it looks around (mascots.css). */
+.mascot.ladybug {
+  --look: 8.4s;
+  --glance: 3s;
+  --tilt: 7deg;
+}
+.mascot.ladybug .ears {
+  --by: -2.5;
+}
+.mascot.ladybug .face {
+  --by: 4;
+}
+.mascot.ladybug .snout {
+  --by: 7;
+}
+.mascot.ladybug .dart {
+  --by: 1.5;
+}
 .mascot.ladybug .wings {
   opacity: 0;
 }

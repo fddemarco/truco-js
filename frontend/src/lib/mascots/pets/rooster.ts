@@ -1,7 +1,22 @@
 import "./rooster.css";
 import { hide, manner, showOff, stroll } from "../acts";
 import type { Rig } from "../rigs";
-import { eyes, fine, INK, leg, line, paw, pose, rod, shadow, shape, zzz } from "../kit";
+import {
+  eyes,
+  face,
+  fine,
+  INK,
+  leg,
+  line,
+  paw,
+  pose,
+  rod,
+  shadow,
+  shape,
+  snout,
+  tilts,
+  zzz,
+} from "../kit";
 
 const RED = "#d8392b";
 const COAT = "#c9702c";
@@ -17,10 +32,10 @@ const head = `<g class="neck">
   ${shape("M164 134C160 104 164 76 172 62C186 44 214 48 220 70C224 92 218 122 210 140C196 150 176 148 164 134Z", "#f2b53c")}
   ${line("M178 122l-3 12M190 128l-1 12M202 124l2 12M182 104l-3 10M200 106l2 10", "#c97f1f", 4)}
   <g class="crest">${shape("M172 58C160 44 166 26 178 32C178 14 196 10 200 26C210 14 226 24 220 40C228 44 226 56 218 60C204 52 188 50 172 58Z", RED)}</g>
-  ${eyes({ x: 198, y: 72 }, 13, 7)}
-  <g class="wattle">${fine("M196 98C190 104 190 118 198 120C206 118 206 104 202 98Z", RED)}</g>
+  ${face(eyes({ x: 198, y: 72 }, 13, 7))}
+  <g class="snout">  <g class="wattle">${fine("M196 98C190 104 190 118 198 120C206 118 206 104 202 98Z", RED)}</g>
   <g class="beak-low">${fine("M194 92C204 100 218 100 226 94C218 88 204 86 194 92Z", "#d98a1c")}</g>
-  ${fine("M192 88C196 78 212 78 234 92C218 96 202 98 192 92Z", "#ffc83d")}</g>`;
+  ${fine("M192 88C196 78 212 78 234 92C218 96 202 98 192 92Z", "#ffc83d")}</g></g>`;
 const body = `${shape("M84 128C84 104 108 98 134 108C158 116 176 104 194 108C210 126 200 164 152 166C108 168 86 152 84 128Z", COAT)}
   <g class="wing">${shape("M104 122C122 112 150 118 158 132C152 150 124 156 108 146C100 140 98 128 104 122Z", "#8e3f1c")}${line("M118 130C128 128 138 130 144 136M118 140C126 140 132 142 138 144", "#c9702c", 4)}</g>`;
 /** The neckerchief, tied in front. */
@@ -36,7 +51,7 @@ const notes = `<g class="notes">${[
   .join("")}</g>`;
 
 const drawing = `
-  ${pose("sit", `${shadow(150, 60)}${foot(136)}${foot(164)}<g class="hop"><g class="breath">${tail}${body}${head}${scarf}</g></g>${notes}${zzz(232, 52)}`)}
+  ${pose("sit", `${shadow(150, 60)}${foot(136)}${foot(164)}<g class="hop"><g class="breath">${tail}${body}${tilts(188, 140, head)}${scarf}</g></g>${notes}${zzz(232, 52)}`)}
   ${pose("walk", `${shadow(150, 60)}${leg(136, 150, 0, foot(136))}${leg(166, 150, 1, foot(166))}<g class="bob">${tail}${body}<g class="strut">${head}${scarf}</g></g>`)}`;
 
 export default {

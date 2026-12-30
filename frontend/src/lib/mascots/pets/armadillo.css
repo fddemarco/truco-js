@@ -1,3 +1,20 @@
+/* How it looks around (mascots.css). */
+.mascot.armadillo {
+  --look: 9s;
+  --tilt: 6deg;
+}
+.mascot.armadillo .ears {
+  --by: -1.5;
+}
+.mascot.armadillo .face {
+  --by: 3;
+}
+.mascot.armadillo .snout {
+  --by: 2;
+}
+.mascot.armadillo .dart {
+  --by: 1.5;
+}
 .mascot.armadillo .sit .rolled {
   opacity: 0;
 }

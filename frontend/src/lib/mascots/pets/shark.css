@@ -1,3 +1,17 @@
+/* How it looks around (mascots.css). */
+.mascot.shark {
+  --look: 9.6s;
+  --tilt: 4deg;
+}
+.mascot.shark .face {
+  --by: 3;
+}
+.mascot.shark .snout {
+  --by: 7;
+}
+.mascot.shark .dart {
+  --by: 2.5;
+}
 .mascot.shark {
   --cycle: 1.4s;
 }

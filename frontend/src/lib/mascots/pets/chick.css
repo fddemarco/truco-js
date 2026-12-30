@@ -1,3 +1,20 @@
+/* How it looks around (mascots.css). */
+.mascot.chick {
+  --around: mascot-jerk;
+  --leaning: mascot-jerking;
+  --look: 7s;
+  --glance: 2.6s;
+  --tilt: 6deg;
+}
+.mascot.chick .face {
+  --by: 8;
+}
+.mascot.chick .snout {
+  --by: 12;
+}
+.mascot.chick .dart {
+  --by: 1.5;
+}
 .mascot.chick {
   --stride: 63;
   --reach: 12;

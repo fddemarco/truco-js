@@ -1,3 +1,21 @@
+/* How it looks around (mascots.css). */
+.mascot.monkey {
+  --look: 6.4s;
+  --glance: 2.8s;
+  --tilt: 8deg;
+}
+.mascot.monkey .ears {
+  --by: -3;
+}
+.mascot.monkey .face {
+  --by: 4.5;
+}
+.mascot.monkey .snout {
+  --by: 8;
+}
+.mascot.monkey .dart {
+  --by: 2;
+}
 .mascot.monkey {
   --stride: 89.5;
   --reach: 17;

@@ -370,9 +370,107 @@
     transform: rotate(-4deg);
   }
 }
-/* Her face is never still: she looks at you, at something over there, and at you again. Each part
-   goes as far as it is near (`--by`), her eyes a moment before her head. Walking she looks where
-   she goes, and now and then at you. */
+/* Nobody's face is still: it looks at you, at something over there, and at you again. Each part
+   goes as far as it is near (`--by`), and the eyes a moment before the head. Walking it looks
+   where it goes, and now and then at you. What each pet says of itself: how far, how long it
+   takes (`--look`, `--glance`), and how it moves (`--around`). */
+.mascot :is(.ears, .face, .snout, .dart) {
+  --by: 0;
+}
+.mascot[data-pose="sit"]:is([data-mood="gaze"], [data-mood="wait"])
+  :is(.ears, .face, .snout, .dart) {
+  animation: var(--around, mascot-around) var(--look, 11s) ease-in-out infinite;
+}
+.mascot[data-pose="walk"]:is([data-mood="gaze"], [data-mood="wait"], [data-mood="walk"])
+  :is(.ears, .face, .snout, .dart) {
+  animation: mascot-ahead var(--glance, 4.6s) ease-in-out infinite;
+}
+.mascot:is([data-mood="gaze"], [data-mood="wait"], [data-mood="walk"]) .dart {
+  animation-delay: -0.14s;
+}
+.mascot[data-pose="sit"][data-mood="gaze"] .tilts {
+  animation: var(--leaning, mascot-leaning) var(--look, 11s) ease-in-out infinite;
+}
+@keyframes mascot-leaning {
+  0%,
+  10%,
+  34%,
+  58%,
+  100% {
+    transform: none;
+  }
+  15%,
+  28% {
+    transform: rotate(calc(-1 * var(--tilt, 5deg)));
+  }
+  64%,
+  75% {
+    transform: rotate(calc(0.7 * var(--tilt, 5deg)));
+  }
+  84%,
+  94% {
+    transform: rotate(calc(-1.3 * var(--tilt, 5deg)));
+  }
+}
+/* A bird doesn't turn its head: it has it here, and then there. */
+@keyframes mascot-jerk {
+  0%,
+  14%,
+  37%,
+  52%,
+  77%,
+  100% {
+    transform: none;
+  }
+  16%,
+  25% {
+    transform: translate(calc(var(--by) * -1px), 0);
+  }
+  27%,
+  35% {
+    transform: translate(calc(var(--by) * -0.7px), calc(var(--by) * 0.35px));
+  }
+  54%,
+  63% {
+    transform: translate(calc(var(--by) * 1px), calc(var(--by) * -0.2px));
+  }
+  65%,
+  75% {
+    transform: translate(calc(var(--by) * 0.8px), calc(var(--by) * 0.3px));
+  }
+}
+@keyframes mascot-jerking {
+  0%,
+  14%,
+  37%,
+  52%,
+  77%,
+  84%,
+  97%,
+  100% {
+    transform: none;
+  }
+  16%,
+  25% {
+    transform: rotate(calc(-0.6 * var(--tilt, 5deg)));
+  }
+  27%,
+  35% {
+    transform: rotate(calc(-1 * var(--tilt, 5deg)));
+  }
+  54%,
+  63% {
+    transform: rotate(calc(0.4 * var(--tilt, 5deg)));
+  }
+  65%,
+  75% {
+    transform: rotate(var(--tilt, 5deg));
+  }
+  86%,
+  95% {
+    transform: rotate(calc(-1.2 * var(--tilt, 5deg)));
+  }
+}
 .mascot.cat .ears {
   --by: -3;
 }
@@ -382,17 +480,8 @@
 .mascot.cat .snout {
   --by: 10;
 }
-.mascot.cat .face .dart {
+.mascot.cat .dart {
   --by: 2.2;
-}
-.mascot.cat[data-mood="gaze"] :is(.ears, .face, .snout, .face .dart) {
-  animation: mascot-around 11s ease-in-out infinite;
-}
-.mascot.cat[data-mood="walk"] :is(.ears, .face, .snout, .face .dart) {
-  animation: mascot-ahead 4.6s ease-in-out infinite;
-}
-.mascot.cat:is([data-mood="gaze"], [data-mood="walk"]) .face .dart {
-  animation-delay: -0.14s;
 }
 @keyframes mascot-around {
   0%,
@@ -617,6 +706,29 @@
   --stride: 79;
   --reach: 15;
   --rise: 4.5px;
+}
+.mascot.dog {
+  --look: 8.8s;
+  --glance: 3.2s;
+}
+.mascot.dog .ears {
+  --by: -3;
+}
+.mascot.dog .face {
+  --by: 7;
+}
+.mascot.dog .snout {
+  --by: 11;
+}
+.mascot.dog .dart {
+  --by: 1.5;
+}
+/* Walking, his face is already to one side. */
+.mascot.dog .walk .face {
+  --by: 3;
+}
+.mascot.dog .walk .snout {
+  --by: 6;
 }
 .mascot.dog .walk .leg {
   animation-name: mascot-run;

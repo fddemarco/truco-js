@@ -1,3 +1,19 @@
+/* How it looks around (mascots.css). */
+.mascot.owl {
+  --around: mascot-jerk;
+  --leaning: mascot-jerking;
+  --look: 13s;
+  --tilt: 16deg;
+}
+.mascot.owl .face {
+  --by: 6;
+}
+.mascot.owl .snout {
+  --by: 10;
+}
+.mascot.owl .dart {
+  --by: 0;
+}
 .mascot.owl {
   --stride: 43.3;
   --reach: 13;

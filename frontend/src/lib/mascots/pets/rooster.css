@@ -1,3 +1,20 @@
+/* How it looks around (mascots.css). */
+.mascot.rooster {
+  --around: mascot-jerk;
+  --leaning: mascot-jerking;
+  --look: 7.4s;
+  --glance: 3.4s;
+  --tilt: 6deg;
+}
+.mascot.rooster .face {
+  --by: 1.8;
+}
+.mascot.rooster .snout {
+  --by: 4.5;
+}
+.mascot.rooster .dart {
+  --by: 1.5;
+}
 .mascot.rooster {
   --stride: 66.7;
   --reach: 20;

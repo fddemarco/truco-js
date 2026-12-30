@@ -1,7 +1,7 @@
 import "./shark.css";
 import { hide, manner, showOff, stroll } from "../acts";
 import type { Rig } from "../rigs";
-import { cheeks, eyes, INK, line, paw, pose, shape, zzz } from "../kit";
+import { cheeks, eyes, face, INK, line, paw, pose, shape, snout, tilts, zzz } from "../kit";
 
 const BACK = "#4d7f8c";
 const DARK = "#386472";
@@ -19,14 +19,14 @@ const front = `
   ${line("M130 38C118 50 110 64 107 80", LIGHT, 6)}
   <path d="M150 96C184 96 199 108 198 128C197 150 195 166 192 178C172 183 128 183 108 178C105 166 103 150 102 128C101 108 116 96 150 96Z" fill="${BELLY}"/>
   ${line("M99 136q7 4 6 12M101 151q6 4 5 11M201 136q-7 4-6 12M199 151q-6 4-5 11", INK, 3)}
-  ${eyes({ x: 150, y: 78 }, 33, 8.5)}${cheeks(150, 96, 45)}${line("M143 66h.1M157 66h.1", INK, 4)}
-  <g class="jaw">${shape("M112 102C130 113 170 113 188 102C188 130 172 146 150 146S112 130 112 102Z", "#8a2a38")}<path d="M136 138C140 130 160 130 164 138C160 143 156 145 150 145S140 143 136 138Z" fill="#e8717f"/>
-    <path d="M114 104l7 12 8-8 8 11 7-9 6 10 6-10 7 9 8-11 8 8 7-12C168 113 132 113 114 104Z" fill="#fff" class="fine"/></g>${cap}`;
+  ${face(eyes({ x: 150, y: 78 }, 33, 8.5) + cheeks(150, 96, 45))}
+  <g class="snout">${line("M143 66h.1M157 66h.1", INK, 4)}<g class="jaw">${shape("M112 102C130 113 170 113 188 102C188 130 172 146 150 146S112 130 112 102Z", "#8a2a38")}<path d="M136 138C140 130 160 130 164 138C160 143 156 145 150 145S140 143 136 138Z" fill="#e8717f"/>
+    <path d="M114 104l7 12 8-8 8 11 7-9 6 10 6-10 7 9 8-11 8 8 7-12C168 113 132 113 114 104Z" fill="#fff" class="fine"/></g></g>${cap}`;
 /** The edge of the table in front of it. */
 const rim = line("M96 180C120 190 180 190 204 180", "#4a2810", 4.5);
 
 const drawing = `
-  ${pose("sit", `${pool(56)}<g class="dive"><g class="hop"><g class="breath">${front}</g></g></g>${rim}${zzz(214, 44, "#c4b2e0")}`)}
+  ${pose("sit", `${pool(56)}<g class="dive"><g class="hop"><g class="breath">${tilts(150, 180, front)}</g></g></g>${rim}${zzz(214, 44, "#c4b2e0")}`)}
   ${pose(
     "walk",
     `<g class="ripples"><ellipse cx="150" cy="178" rx="98" ry="13" stroke="#7a4a20" stroke-opacity=".4" stroke-width="3"/></g>

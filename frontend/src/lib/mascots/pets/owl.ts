@@ -1,7 +1,21 @@
 import "./owl.css";
 import { hide, manner, showOff, stroll } from "../acts";
 import type { Rig } from "../rigs";
-import { fine, INK, leg, line, paw, pose, rod, shadow, shape, zzz } from "../kit";
+import {
+  face,
+  fine,
+  INK,
+  leg,
+  line,
+  paw,
+  pose,
+  rod,
+  shadow,
+  shape,
+  snout,
+  tilts,
+  zzz,
+} from "../kit";
 
 const PLUME = "#7d6190";
 const DARK = "#5b4470";
@@ -18,8 +32,8 @@ const side = (s: -1 | 1) => {
 };
 const head = `<g class="head">
   ${shape("M92 82C90 60 92 46 88 30C104 32 114 38 122 44C140 38 160 38 178 44C186 38 196 32 212 30C208 46 210 60 208 82C208 108 184 122 150 122S92 108 92 82Z", PLUME)}
-  ${side(-1)}${side(1)}
-  ${fine("M150 82C158 84 160 92 150 106C140 92 142 84 150 82Z", "#f0a52a")}
+  ${face(side(-1) + side(1))}
+  ${snout(fine("M150 82C158 84 160 92 150 106C140 92 142 84 150 82Z", "#f0a52a"))}
   <g class="nightcap">${shape("M112 46C116 20 140 8 164 8C190 10 212 26 226 50C212 44 200 36 188 46Z", "#4f86c6")}${line("M134 24l10 18M160 14l8 26M188 20l-2 20", "#8fc0ee", 5)}${shape("M106 50C106 42 112 40 118 40H184C190 40 194 44 194 50S190 58 184 58H118C112 58 106 56 106 50Z", "#fff6e4")}<circle cx="227" cy="56" r="10" fill="#fff6e4" class="edge"/></g></g>`;
 const chest = [
   [136, 134],
@@ -38,7 +52,7 @@ const body = `${shape("M150 74C190 74 204 106 204 134C204 160 182 172 150 172S96
   ${line(chest.map(([x, y]) => `M${x - 5} ${y}q5 6 10 0`).join(""), "#b89a7c", 3)}`;
 
 const drawing = `
-  ${pose("sit", `${shadow(150, 54)}${foot(132)}${foot(168)}<g class="hop"><g class="breath">${body}${wing(-1)}${wing(1)}${head}</g></g>${zzz(232, 36, "#c4b2e0")}`)}
+  ${pose("sit", `${shadow(150, 54)}${foot(132)}${foot(168)}<g class="hop"><g class="breath">${body}${wing(-1)}${wing(1)}${tilts(150, 92, head)}</g></g>${zzz(232, 36, "#c4b2e0")}`)}
   ${pose("walk", `${shadow(150, 54)}${leg(132, 160, 0, foot(132))}${leg(168, 160, 1, foot(168))}<g class="waddle"><g class="bob">${body}${wing(-1)}${wing(1)}${head}</g></g>`)}`;
 
 export default {
