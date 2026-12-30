@@ -6,26 +6,30 @@ It is the first thing a new player plays, and what opens the bots of Partida loc
 
 ## The rules
 
-- Four leagues, and each opens by winning the one before. In each, everyone plays everyone once and only the first goes up.
-- The player meets the rivals in a fixed order, from the easiest to the champion, who is always the last.
+- Four leagues, and each opens by winning the one before. In each, everyone plays everyone and only the first goes up.
+- The Barrial, the Provincial and the Mundial are double round robins: every rival once, and then all of them again. Each partido counts by itself.
+- In the Nacional there is one match against each rival, to the best of five.
+- The player meets the rivals in a fixed order, from the easiest to the hardest.
 - **A lost partido is never played again.** The league can be, from its first round, as many times as the player wants. A league won stays won.
 - Giving a partido up loses it. Closing the app doesn't: it goes on from the league's page. If this device no longer has it, it is lost.
+- A league already begun when these formats came goes on with the ones it had, until it is started again.
 - A tie of wins is settled by the difference of points: scored less received, over every partido of the league.
 - With the same difference too, the first place is settled with one more partido. When more than two tie, the rivals play each other first, and the player whoever is left.
 - A partido given up keeps the player's points and gives the rival all of theirs.
-- Winning a league opens a series against its champion. A series lost can be asked for again.
-- Winning the world champion's series opens the last partido, against Roca: one to 30, as many times as the player wants.
+- Only the Mundial has a champion to challenge. Finishing first in it opens a series against Tiburón, who is also its last rival. A series lost can be asked for again.
+- Winning that series opens the last partido, against Roca: one to 30, as many times as the player wants.
 
-| League | Rivals | A match is | Against the champion |
+| League | Rivals | Against each | Against the champion |
 |---|---|---|---|
-| Barrial | 3 | one partido to 15 | best of 3, to 15 |
-| Provincial | 4 | one partido to 30 | best of 3, to 30 |
-| Nacional | 5 | best of 3, to 30 | best of 5, to 30 |
-| Mundial | 8 | one partido to 30 | best of 10, to 30 |
+| Barrial | 3 | twice, one partido to 15 | none |
+| Provincial | 4 | twice, one partido to 30 | none |
+| Nacional | 5 | once, best of 5 to 30 | none |
+| Mundial | 8 | twice, one partido to 30 | best of 10, to 30 |
 
-Everything gets longer as the player goes up. A best of ten is the first to six: at five each, one more partido decides.
+Why these formats: [the record](adr/2026-12-30-only-the-mundial-has-a-champion.md). A best of ten is the first to six: at five each, one more partido decides.
 
-In the Nacional each rival plays another [version of truco](truco-variants.md), from the simplest to learn to the hardest: Mendocino, Tucumano, Cordobés, Bonaerense (to 40), and the reglamento against the champion.
+In the Nacional each rival plays another [version of truco](truco-variants.md), from the simplest to learn to the hardest: Mendocino, Tucumano, Cordobés, Bonaerense (to 40), and the reglamento against Barracuda.
+In the Mundial each partido has one of those five, drawn at random when the league starts, so a rival can come back with another one. The page says which before it is played.
 Tie-breaks and series always go by the reglamento.
 
 ## The comics
@@ -75,9 +79,9 @@ It is chosen in the profile (`/profile`), where the ones still to win say how.
 
 | League | Finishing first | Beating the champion's series |
 |---|---|---|
-| Barrial | Novata, Chispita and the barrio's clothes | Cantera |
-| Provincial | its rivals and the province's clothes | its champion |
-| Nacional | its rivals and the country's clothes | its champion |
+| Barrial | its rivals and the barrio's clothes | none |
+| Provincial | its rivals and the province's clothes | none |
+| Nacional | its rivals and the country's clothes | none |
 | Mundial | the cast's black, white and gold, and the pupils' | Tiburón's |
 
 - The clothes of each league come for Novato and for Novata, whoever the player is.
@@ -89,7 +93,7 @@ It is chosen in the profile (`/profile`), where the ones still to win say how.
 
 - Partida local opens after chapter 1, seen and played or skipped.
 - Two bots are open from the first day, and each of the others when the player beats a rival who plays like it, or wins their league. The league's page says so.
-- The champion's levels open with the champion of each league, and Roca's strength, the whole champion, with Tiburón.
+- The champion's levels open with the last rival of each league, and Roca's strength, the whole champion, with Tiburón.
 - Which rival opens which bot is in `frontend/src/lib/story/opens.ts`, worked out from the rivals.
 
 ## The map, the trips and the rests
@@ -106,7 +110,8 @@ Only the leagues already open are shown, and flags only in the Mundial.
 
 - The clock starts when the partido before ends, and runs with the app closed.
 - Skipping what is left costs 20 fósforos for each minute of a trip, and 2 for each minute of a rest, in tens ([the record](adr/2026-12-30-skipping-a-wait-is-expensive.md)). Fósforos are earned with truco's achievements, sharing the app or adding its stickers. They will be sold too ([the record](adr/2026-12-28-fosforos-are-sold-in-packs.md)).
-- There is no wait to start the story, between partidos against the same rival, for a tie-break, or in a champion's series.
+- There is no wait to start the story, between partidos against the same rival, for a tie-break, or in the champion's series.
+- The second leg of a league has its trips too, and begins with the one from the last town to the first.
 - Starting a league over, won or lost, has the league's rest.
 - There are waits only where there are fósforos: with the `shop` flag on, and not for whoever has Ignitro completo. To try them on the site, switch both flags on at `/dev`, which can also give fósforos.
 
@@ -115,18 +120,20 @@ The maps are drawn by `uv run tools/story/maps.py`, from Natural Earth's outline
 ## The rivals
 
 They are in `frontend/src/lib/story/tiers.ts`, each with the bot that plays for them. `mentiroso~50` is the bot `mentiroso` when it takes about half of its cards for others: how the levels in between are made ([the record](adr/2026-12-28-weaker-bots-forget-and-misjudge.md)).
-Each champion is truco's champion at the level of its title (`lib/bots/levels.ts`), and Tiburón's is the one right under the whole bot, which only plays without looking at the score. Roca, at the end, has it whole: he wins 60% of partidos to 30 against Tiburón.
+The last rival of each league is truco's champion at the level of its title (`lib/bots/levels.ts`), and Tiburón's is the one right under the whole bot, which only plays without looking at the score. Roca, at the end, has it whole: he wins 60% of partidos to 30 against Tiburón.
 
 The chances were measured with the app's own bots, 1,000 leagues each. A player as good as the bot Contador, and one as good as the national champion, end first this often:
 
 | League | Contador | National champion |
 |---|---|---|
-| Barrial | 58% | 64% |
-| Provincial | 47% | 65% |
-| Nacional | 11% | 47% |
-| Mundial | 3% | 19% |
+| Barrial | 70% | 77% |
+| Provincial | 59% | 77% |
+| Nacional | 8% | 49% |
+| Mundial | 1% | 14% |
 
-The extra partido comes in fewer than 1 league in 100. The Nacional was measured with the reglamento against everyone. After changing a rival's bot, a league's length or its rivals, measure again.
+The extra partido comes in fewer than 1 league in 100. They were measured with the reglamento against everyone, in the Nacional and the Mundial too. After changing a rival's bot, a league's length or its rivals, measure again.
+
+The more partidos, the less luck: the best player of a league wins it more often, and anyone else less.
 
 The other matches of each round are played by the rivals' own bots in the browser, as soon as the player's ends, so the table is true. They go by the reglamento to the league's points, because the bots' sim has no flor.
 
@@ -146,7 +153,7 @@ Between the two parts of chapter 1 the player plays Roca at truco's own table, o
 ## What is missing
 
 
-- The achievement for beating champions.
+- The achievement for beating the champion.
 - Most of the story, told with comics: what happens before each league, and who Roca was. It is written in [the script](story-script.md), and [how to ask for its pictures](story-prompts.md) too. For now Roca says it in three sentences at the last partido.
 - Novata's own story, with partners and told in songs. It is planned in [its outline](novata-story.md), [its songs](novata-songs.md) and [its script](novata-script.md), chapters 1 to 3 so far.
 - The pin of the avatar `roca_campeon`: it has two crossed matches, and in the script it is Ignitro's logo.

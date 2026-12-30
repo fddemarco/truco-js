@@ -38,11 +38,12 @@ describe("the partidos between rivals", () => {
   it.each(TIER_IDS)("are played to the end of the league, always the same (%s)", async (id) => {
     const tier = TIERS[id];
     const run = async () => {
-      let league = newLeague(3);
+      let league = newLeague(tier, 3);
       for (;;) {
         const next = nextFor(tier, league);
         if (next?.kind !== "match" && next?.kind !== "playoff") return { league, next };
-        const match = { a: PLAYER, b: next.rival, playoff: next.kind === "playoff" };
+        const { rival: b, leg, kind } = next;
+        const match = { a: PLAYER, b, leg, playoff: kind === "playoff" };
         league = await playField(tier, withPartido(league, match, [30, 20]));
         expect(due(tier, league)).toEqual([]);
       }

@@ -6,7 +6,7 @@
   import { i18n, t } from "$lib/i18n.svelte";
   import { warmLocalTable } from "$lib/local/server";
   import { variantsOf } from "$lib/setup/variants";
-  import { canStillWin, standings } from "./league";
+  import { canStillWin, matchesEach, standings } from "./league";
   import { deal, lookBack, scoringFor } from "./partido";
   import { ratedBot } from "$lib/bots/roster";
   import { openedBy } from "./opens";
@@ -26,6 +26,7 @@
     tierOf,
     isTravelling,
     newlyBested,
+    versionIn,
     type Kind,
   } from "./story.svelte";
   import { championOf, FINAL_TARGET, hasFlags, ROCA, TIER_IDS, toWin, type TierId } from "./tiers";
@@ -33,7 +34,7 @@
   import Versus from "./Versus.svelte";
 
   // One league: what the player plays now, with a single button, over the table of positions.
-  // Once it is won, the series against its champion opens above everything.
+  // Once it is won, the series against its champion, where there is one, opens above everything.
   let {
     id,
     me,
@@ -118,7 +119,7 @@
 {/snippet}
 
 {#snippet championSeries()}
-  {#if series !== "locked"}
+  {#if champion && tier.series && series !== "locked"}
     <section class="box space-y-4 text-center" aria-labelledby="story-series">
       <h2 id="story-series" class="text-xl font-black text-amber-200">
         {t("truco.story.series", { name: champion.name })}
@@ -187,7 +188,7 @@
 
   {#if !league}
     <p class="font-semibold text-amber-300">
-      {tier.bestOf === 1
+      {tier.legs === 2
         ? t("truco.story.format", { rivals: tier.rivals.length, target: tier.target })
         : t("truco.story.formatBest", {
             rivals: tier.rivals.length,
@@ -227,30 +228,30 @@
           >
         {:else}
           {@const rival = tier.rivals[next.rival - 1]}
-          {@const scoring = scoringFor(id, next.kind, rival)}
+          {@const version = versionIn(id, next.rival)}
+          {@const scoring = scoringFor(id, next.kind, rival, version)}
+          {@const best = next.kind === "match" ? league.bestOf : 1}
           <div>
             <h2 class="text-xl font-black text-amber-200">
               {next.kind === "playoff"
                 ? t("truco.story.playoff")
-                : t("truco.story.next", { n: next.rival, total: tier.rivals.length })}
+                : t("truco.story.next", {
+                    n: next.leg * tier.rivals.length + next.rival,
+                    total: matchesEach(tier, league),
+                  })}
             </h2>
             <p class="font-semibold text-amber-100">
-              {tier.bestOf > 1 && next.kind === "match"
-                ? t("truco.story.best", { best: tier.bestOf, target: scoring.target })
+              {best > 1
+                ? t("truco.story.best", { best, target: scoring.target })
                 : t("truco.story.to", { target: scoring.target })}
             </p>
           </div>
           {#if next.kind === "playoff"}<p>{t("truco.story.playoffText")}</p>{/if}
-          <Versus
-            {me}
-            {rival}
-            won={tier.bestOf > 1 && next.kind === "match" ? next.won : null}
-            flags={hasFlags(id)}
-          />
-          {#if rival.version && next.kind === "match"}
+          <Versus {me} {rival} won={best > 1 ? next.won : null} flags={hasFlags(id)} />
+          {#if version && next.kind === "match"}
             <div class="box text-left">
               <h3 class="font-bold text-amber-200">
-                {t("truco.story.version", { version: t(`version.${rival.version}`) })}
+                {t("truco.story.version", { version: t(`version.${version}`) })}
               </h3>
               <dl class="mt-1 space-y-2 text-sm">
                 {#each variantsOf(scoring) as variant (variant)}

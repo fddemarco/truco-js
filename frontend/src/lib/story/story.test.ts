@@ -26,9 +26,11 @@ import {
   startSeries,
   story,
   tierOf,
+  versionIn,
   waitLeft,
 } from "./story.svelte";
-import { TIERS, type TierId } from "./tiers";
+import { versionFor } from "./league";
+import { TIER_IDS, TIERS, type TierId } from "./tiers";
 
 vi.mock("$lib/table/create", () => ({ createTable: vi.fn() }));
 
@@ -62,7 +64,7 @@ describe("the story", () => {
     expect(story().leagues.provincial).toBeUndefined();
 
     startLeague("barrial", 5);
-    for (let i = 0; i < 3; i++) await play("barrial", true);
+    for (let i = 0; i < 6; i++) await play("barrial", true);
     expect(story().won).toEqual(["barrial"]);
     expect(isOpen("provincial")).toBe(true);
     expect(currentTier()).toBe("provincial");
@@ -80,7 +82,7 @@ describe("the story", () => {
   it("keeps what was won when its league is played again", async () => {
     setStory({ won: ["barrial"] });
     startLeague("barrial", 5);
-    for (let i = 0; i < 3; i++) await play("barrial", false);
+    for (let i = 0; i < 6; i++) await play("barrial", false);
     expect(nextIn("barrial")?.kind).toBe("lost");
     expect(story().won).toEqual(["barrial"]);
   });
@@ -103,23 +105,30 @@ describe("the story", () => {
     expect(story().leagues).toBe(leagues);
   });
 
-  it("has a series against a champion whose league was won", async () => {
-    startSeries("barrial");
-    expect(seriesState("barrial")).toBe("locked");
-    setStory({ won: ["barrial"] });
-    expect(seriesState("barrial")).toBe("playing");
-    await series("barrial", true);
-    await series("barrial", false);
-    await series("barrial", false);
-    expect(seriesState("barrial")).toBe("lost");
+  it("has a series against the world champion once the Mundial is won", async () => {
+    startSeries("mundial");
+    expect(seriesState("mundial")).toBe("locked");
+    setStory({ won: [...TIER_IDS] });
+    expect(seriesState("mundial")).toBe("playing");
+    for (let i = 0; i < 5; i++) await series("mundial", true);
+    for (let i = 0; i < 6; i++) await series("mundial", false);
+    expect(seriesState("mundial")).toBe("lost");
     expect(story().beaten).toEqual([]);
+    startSeries("mundial");
+    for (let i = 0; i < 6; i++) await series("mundial", true);
+    expect(seriesState("mundial")).toBe("won");
+    expect(story().beaten).toEqual(["mundial"]);
+    startSeries("mundial");
+    expect(story().beaten).toEqual(["mundial"]);
+  });
+
+  it("has no series after the other leagues, even one that was halfway", () => {
+    setStory({ won: ["barrial"] });
     startSeries("barrial");
-    await series("barrial", true);
-    await series("barrial", true);
-    expect(seriesState("barrial")).toBe("won");
-    expect(story().beaten).toEqual(["barrial"]);
-    startSeries("barrial");
-    expect(story().beaten).toEqual(["barrial"]);
+    expect([seriesState("barrial"), story().series]).toEqual(["locked", {}]);
+    const table = { id: "local.x", tier: "barrial", kind: "series", rival: 3 };
+    const old = { won: ["barrial"], series: { barrial: [1, 0] }, table };
+    expect(parseStory(JSON.stringify(old))).toMatchObject({ series: {}, table: null });
   });
 
   it("is read back as it was kept", async () => {
@@ -146,7 +155,7 @@ describe("the story", () => {
       beaten: 3,
       bested: ["chispita", "nobody"],
       leagues: { barrial: { seed: 1, matches: "x" }, provincial: null },
-      series: { barrial: [1, 9], provincial: [1, 1], mundial: [6, 6] },
+      series: { barrial: [1, 1], mundial: [6, 6] },
       table: { id: "local.x", tier: "barrial", kind: "match", rival: 0 },
       waits: {
         barrial: { from: "x", minutes: 1 },
@@ -159,7 +168,7 @@ describe("the story", () => {
       won: ["barrial"],
       beaten: [],
       leagues: {},
-      series: { provincial: [1, 1] },
+      series: {},
       table: null,
       waits: { mundial: { from: 5, minutes: 20 } },
       bested: ["chispita"],
@@ -203,7 +212,7 @@ describe("a partido of the story", () => {
     });
     expect(leagueOf("local.n")).toBe("/truco/story/nacional");
     // While it isn't over, there is no other.
-    expect(await deal("nacional", "series", 5)).toEqual({ path: "/play/local.n" });
+    expect(await deal("mundial", "series", 8)).toEqual({ path: "/play/local.n" });
     expect(createTable).toHaveBeenCalledTimes(1);
   });
 
@@ -213,11 +222,29 @@ describe("a partido of the story", () => {
     expect(story().table).toBeNull();
   });
 
-  it("goes by the reglamento in a tie-break and against the champions", () => {
+  it("goes by the reglamento in a tie-break and against the champion", () => {
     const [chispa] = TIERS.nacional.rivals;
     expect(scoringFor("nacional", "match", chispa)).toMatchObject({ falta: "partido", target: 30 });
     expect(scoringFor("nacional", "playoff", chispa)).toEqual(DEFAULT_SCORING);
-    expect(scoringFor("barrial", "series", TIERS.barrial.rivals[2]).target).toBe(15);
+    const tiburon = TIERS.mundial.rivals[7];
+    expect(scoringFor("mundial", "series", tiburon, "bonaerense")).toEqual(DEFAULT_SCORING);
+  });
+
+  it("goes by a version drawn for it in the Mundial, and another in the second leg", async () => {
+    setStory({ won: ["barrial", "provincial", "nacional"] });
+    const drawn = (seed: number, leg: number) => versionFor(TIERS.mundial, 1, leg, seed);
+    let seed = 0;
+    while (drawn(seed, 0) !== "bonaerense" || drawn(seed, 1) !== "mendocino") seed++;
+    startLeague("mundial", seed);
+    vi.mocked(createTable).mockClear().mockResolvedValue({ id: "local.m" });
+    await deal("mundial", "match", 1);
+    expect(vi.mocked(createTable).mock.calls[0][0].body).toMatchObject({
+      scoring: { target: 40, flor: true },
+    });
+    await finish("local.m", [40, 3]);
+    expect(versionIn("mundial", 1)).toBe("mendocino");
+    for (let i = 1; i < 8; i++) await play("mundial", true);
+    expect(nextIn("mundial")).toMatchObject({ rival: 1, leg: 1 });
   });
 
   it("tells the story when it is over, won, lost or given up", async () => {
@@ -231,8 +258,8 @@ describe("a partido of the story", () => {
     const mine = story().leagues.barrial!.matches.filter((m) => m.a === 0);
     // Given up at 7 to 3, the rival gets all of theirs.
     expect(mine).toEqual([
-      { a: 0, b: 1, won: [1, 0], points: [15, 9] },
-      { a: 0, b: 2, won: [0, 1], points: [7, 15] },
+      { a: 0, b: 1, leg: 0, won: [1, 0], points: [15, 9] },
+      { a: 0, b: 2, leg: 0, won: [0, 1], points: [7, 15] },
     ]);
   });
 
@@ -257,6 +284,7 @@ describe("a partido of the story", () => {
     expect(story().leagues.barrial!.matches).toContainEqual({
       a: 0,
       b: 2,
+      leg: 0,
       won: [0, 1],
       points: [0, 15],
     });
@@ -302,15 +330,17 @@ describe("the trips and the rests", () => {
   it("are not between two partidos against the same rival", async () => {
     setStory({ hero: "novato", won: ["barrial", "provincial"] });
     startLeague("nacional", 1);
-    await play("nacional", true);
-    expect(waitLeft("nacional")).toBe(0);
+    for (let i = 0; i < 2; i++) {
+      await play("nacional", true);
+      expect(waitLeft("nacional")).toBe(0);
+    }
     await play("nacional", true);
     expect(waitLeft("nacional")).toBe(TIERS.nacional.trip * MINUTE);
   });
 
   it("come before a league, whether it is the next one or the same again", async () => {
     startLeague("barrial", 1);
-    for (let round = 0; round < 3; round++) await play("barrial", true);
+    for (let round = 0; round < 6; round++) await play("barrial", true);
     expect(story().won).toEqual(["barrial"]);
     expect(waitLeft("barrial")).toBe(TIERS.barrial.rest * MINUTE);
     expect(waitLeft("provincial")).toBe(TIERS.provincial.rest * MINUTE);
@@ -325,7 +355,7 @@ describe("the trips and the rests", () => {
 
   it("cost two fósforos for each minute left before a league", async () => {
     startLeague("barrial", 1);
-    for (let round = 0; round < 3; round++) await play("barrial", true);
+    for (let round = 0; round < 6; round++) await play("barrial", true);
     vi.setSystemTime(1_000_000 + 90_000);
     expect(skipPrice("provincial", waitLeft("provincial"))).toBe(480);
     addFosforos(479 - purse.fosforos);

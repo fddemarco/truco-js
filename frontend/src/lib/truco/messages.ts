@@ -451,16 +451,16 @@ const messages = gameMessages({
     "truco.story.provincial": "Liga provincial",
     "truco.story.nacional": "Liga nacional",
     "truco.story.mundial": "Mundial",
-    "truco.story.format": "{rivals} rivales, a {target}",
+    "truco.story.format": "{rivals} rivales, ida y vuelta, a {target}",
     "truco.story.formatBest": "{rivals} rivales, al mejor de {best} a {target}",
     "truco.story.barrial.roca":
-      "Cuatro ligas, y en todas solo el primero pasa a la siguiente. Jugás una vez contra cada uno, con el campeón al final. Un partido perdido no se vuelve a jugar; la liga sí, las veces que quieras. Si hay empate pasa el de mejor diferencia de tantos, así que peleá hasta los partidos perdidos.",
+      "Cuatro ligas, y en todas solo el primero pasa a la siguiente. Jugás dos veces contra cada uno: ida y vuelta. Un partido perdido no se vuelve a jugar; la liga sí, las veces que quieras. Si hay empate pasa el de mejor diferencia de tantos, así que peleá hasta los partidos perdidos.",
     "truco.story.provincial.roca":
       "Ahora es a 30, con malas y buenas: da tiempo para remontar un partido, y también para perderlo.",
     "truco.story.nacional.roca":
-      "En cada provincia se juega distinto, y contra cada rival se juega como en la suya. Es al mejor de tres: el primero puede ser para aprender.",
+      "En cada provincia se juega distinto, y contra cada rival se juega como en la suya. Es al mejor de cinco: el primero puede ser para aprender.",
     "truco.story.mundial.roca":
-      "Ocho partidos a 30 contra los mejores que hay. Ninguno te va a regalar nada, y al final está Tiburón.",
+      "Los ocho mejores que hay, ida y vuelta, y en cada partido te toca una versión de truco al azar. Si salís primero, te queda Tiburón: una serie contra el campeón.",
     "truco.story.leagues": "Las ligas",
     "truco.story.barrial.area": "Barrio",
     "truco.story.provincial.area": "Provincia",
@@ -480,7 +480,7 @@ const messages = gameMessages({
     "truco.story.invite.yes": "¡Quiero!",
     "truco.story.invite.no": "No quiero",
     "truco.story.invite.format.0":
-      "Son {rivals} rivales, un partido a {target} contra cada uno. El campeón, al final.",
+      "Son {rivals} rivales, y jugás dos veces contra cada uno, a {target}: ida y vuelta.",
     "truco.story.invite.format.1":
       "Pasa solo el primero. Un partido no se repite; la liga sí, las veces que quieras.",
     "truco.story.invite.format.2":
@@ -1015,16 +1015,16 @@ const messages = gameMessages({
     "truco.story.provincial": "Provincial league",
     "truco.story.nacional": "National league",
     "truco.story.mundial": "World Cup",
-    "truco.story.format": "{rivals} rivals, to {target}",
+    "truco.story.format": "{rivals} rivals, twice each, to {target}",
     "truco.story.formatBest": "{rivals} rivals, best of {best} to {target}",
     "truco.story.barrial.roca":
-      "Four leagues, and in all of them only the first goes up. You play each rival once, with the champion last. A lost partido can't be played again; the league can, as many times as you want. A tie goes to the best difference of points, so fight even for the partidos you're losing.",
+      "Four leagues, and in all of them only the first goes up. You play each rival twice: once round, and then again. A lost partido can't be played again; the league can, as many times as you want. A tie goes to the best difference of points, so fight even for the partidos you're losing.",
     "truco.story.provincial.roca":
       "Now it's to 30, with malas and buenas: there's time to turn a partido around, and to lose it too.",
     "truco.story.nacional.roca":
-      "Each province plays its own way, and against each rival you play as they do in theirs. It's best of three: the first one can be for learning.",
+      "Each province plays its own way, and against each rival you play as they do in theirs. It's best of five: the first one can be for learning.",
     "truco.story.mundial.roca":
-      "Eight partidos to 30 against the best there are. None of them will give you anything, and at the end there's Tiburón.",
+      "The eight best there are, twice each, and every partido is a version of truco drawn at random. Finish first, and Tiburón is left: a series against the champion.",
     "truco.story.leagues": "The leagues",
     "truco.story.barrial.area": "Barrio",
     "truco.story.provincial.area": "Province",
@@ -1045,8 +1045,7 @@ const messages = gameMessages({
     "truco.story.invite.askAgain": "You can still join the neighbourhood league. Are you in?",
     "truco.story.invite.yes": "¡Quiero!",
     "truco.story.invite.no": "No quiero",
-    "truco.story.invite.format.0":
-      "{rivals} rivals, one partido to {target} against each. The champion comes last.",
+    "truco.story.invite.format.0": "{rivals} rivals, and you play each of them twice, to {target}.",
     "truco.story.invite.format.1":
       "Only the first goes up. You can't replay a partido, but you can replay the league.",
     "truco.story.invite.format.2":

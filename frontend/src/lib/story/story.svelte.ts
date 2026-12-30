@@ -6,14 +6,17 @@
 import type { Character } from "$lib/avatar/avatar";
 import { flags } from "$lib/flags";
 import { log } from "$lib/log";
+import type { VersionId } from "$lib/setup/variants";
 import { hasFull, spend } from "$lib/shop/purse.svelte";
 import { COMIC_IDS, DRAWN, type ComicId } from "./comics/comics";
 import {
   due,
+  legAgainst,
   newLeague,
   nextFor,
   parseLeague,
   PLAYER,
+  versionFor,
   withPartido,
   type League,
   type Next,
@@ -35,7 +38,8 @@ function parseHero(raw: unknown): Hero | null {
   return !hero || heroes().includes(hero) ? (hero ?? null) : heroes()[0];
 }
 
-/** `final` is the one against Roca, which comes after the last series and has no rival number. */
+/** `series` is against a league's champion, where there is one, and `final` the one against Roca,
+ * which comes after it and has no rival number. */
 export const KINDS = ["match", "playoff", "series", "final"] as const;
 export type Kind = (typeof KINDS)[number];
 
@@ -50,7 +54,7 @@ export interface StoryTable {
 
 export interface Story {
   hero: Hero | null;
-  /** The leagues won, which open the next one and the series against their champion. */
+  /** The leagues won, which open the next one, and the last one the series against its champion. */
   won: TierId[];
   /** The champions beaten in their series. */
   beaten: TierId[];
@@ -112,6 +116,7 @@ function parseTable(raw: unknown): StoryTable | null {
   if (typeof id !== "string" || !isTier(tier) || !isCount(rival, TIERS[tier].rivals.length))
     return null;
   const known = KINDS.find((each) => each === kind);
+  if (known === "series" && !TIERS[tier].series) return null; // it had one before
   return !known || rival === PLAYER ? null : { id, tier, kind: known, rival: Number(rival) };
 }
 
@@ -150,8 +155,9 @@ export function parseStory(raw: string | null): Story {
     const league = parseLeague(TIERS[id], leagues[id]);
     if (league) story.leagues[id] = league;
     const partidos = series[id];
-    const need = toWin(TIERS[id].series.bestOf);
+    const need = toWin(TIERS[id].series?.bestOf ?? 0);
     if (
+      TIERS[id].series &&
       Array.isArray(partidos) &&
       partidos.length === 2 &&
       partidos.every((n) => isCount(n, need)) &&
@@ -353,7 +359,7 @@ export function startLeague(tier: TierId, seed = Math.floor(Math.random() * 2 **
   const { table } = kept;
   if (!isOpen(tier) || (table?.tier === tier && ["match", "playoff"].includes(table.kind))) return;
   const left = ["match", "playoff"].includes(nextIn(tier)?.kind ?? "");
-  change({ leagues: { ...kept.leagues, [tier]: newLeague(seed) } });
+  change({ leagues: { ...kept.leagues, [tier]: newLeague(TIERS[tier], seed) } });
   if (left) wait({ [tier]: TIERS[tier].rest });
   log.info("story.league_started", { tier });
 }
@@ -364,13 +370,20 @@ export function nextIn(tier: TierId): Next | null {
   return league ? nextFor(TIERS[tier], league) : null;
 }
 
+/** The version of truco of the player's next partido against a rival of a league. */
+export function versionIn(tier: TierId, rival: number): VersionId | undefined {
+  const league = kept.leagues[tier];
+  return versionFor(TIERS[tier], rival, league ? legAgainst(league, rival) : 0, league?.seed ?? 0);
+}
+
 export type SeriesState = "locked" | "playing" | "won" | "lost";
 
-/** How the series against a league's champion goes. */
+/** How the series against a league's champion goes: `locked` too where there is none. */
 export function seriesState(tier: TierId): SeriesState {
-  if (!kept.won.includes(tier)) return "locked";
+  const { series } = TIERS[tier];
+  if (!series || !kept.won.includes(tier)) return "locked";
   const [mine, theirs] = kept.series[tier] ?? [0, 0];
-  const need = toWin(TIERS[tier].series.bestOf);
+  const need = toWin(series.bestOf);
   return mine >= need ? "won" : theirs >= need ? "lost" : "playing";
 }
 
@@ -421,7 +434,9 @@ export async function finish(id: string, points: readonly [number, number]): Pro
     return;
   }
   const league = kept.leagues[tier];
-  const match = { a: PLAYER, b: rival, playoff: kind === "playoff" };
+  const playoff = kind === "playoff";
+  const leg = league && !playoff ? legAgainst(league, rival) : 0;
+  const match = { a: PLAYER, b: rival, leg, playoff };
   change({
     table: null,
     leagues: league

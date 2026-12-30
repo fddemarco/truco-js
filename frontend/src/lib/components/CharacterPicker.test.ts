@@ -38,8 +38,8 @@ describe("the avatar picker", () => {
     await fireEvent.click(tile("payador"));
     expect(onChange).not.toHaveBeenCalled();
     expect(screen.getByRole("status").textContent?.trim()).toBe("Liga provincial: salí primero");
-    await fireEvent.click(tile("cantera"));
-    expect(screen.getByRole("status").textContent?.trim()).toBe("Liga barrial: ganale la serie");
+    await fireEvent.click(tile("escribana"));
+    expect(screen.getByRole("status").textContent?.trim()).toBe("Liga provincial: salí primero");
     await fireEvent.click(avatars().getByRole("button", { name: /Chispita/ }));
     expect(onChange).toHaveBeenCalledWith("chispita");
     expect(screen.getByRole("status").textContent?.trim()).toBe("Tocá uno para ver cómo se gana.");

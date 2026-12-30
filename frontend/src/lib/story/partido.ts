@@ -7,7 +7,7 @@ import { profile } from "$lib/profile.svelte";
 import { DEFAULT_SCORING, scoringSetup, type ScoringPrefs } from "$lib/scoring";
 import { withVersion } from "$lib/setup/variants";
 import { createTable } from "$lib/table/create";
-import { finish, look, rivalOf, sit, story, type Kind } from "./story.svelte";
+import { finish, look, rivalOf, sit, story, versionIn, type Kind } from "./story.svelte";
 import { FINAL_TARGET, TIER_IDS, TIERS, type Rival, type TierId } from "./tiers";
 
 /** Where a table goes when it is over: its league, or null if it isn't the story's. */
@@ -16,13 +16,24 @@ export function leagueOf(gameId: string): string | null {
   return table?.id === gameId ? `/truco/story/${table.tier}` : null;
 }
 
-/** The points and the version of truco of a partido. A rival's own version is for the league's
- * matches: what settles a tie, the champion's series and the final go by the reglamento. */
-export function scoringFor(tier: TierId, kind: Kind, rival: Rival): ScoringPrefs {
+/** The points and the version of truco of a partido, the rival's own unless another was drawn
+ * (`versionIn`). A version is for the league's matches: what settles a tie, the champion's series
+ * and the final go by the reglamento. */
+export function scoringFor(
+  tier: TierId,
+  kind: Kind,
+  rival: Rival,
+  version = rival.version,
+): ScoringPrefs {
   const { target, series } = TIERS[tier];
-  const points = { match: target, playoff: target, series: series.target, final: FINAL_TARGET };
+  const points = {
+    match: target,
+    playoff: target,
+    series: series?.target ?? target,
+    final: FINAL_TARGET,
+  };
   const usual = { ...DEFAULT_SCORING, target: points[kind] };
-  return kind === "match" && rival.version ? withVersion(usual, rival.version) : usual;
+  return kind === "match" && version ? withVersion(usual, version) : usual;
 }
 
 /** Deals a partido against someone of the story: its table's id, or what failed. */
@@ -62,7 +73,7 @@ export async function deal(
   const playing = story().table;
   if (playing) return { path: `/play/${playing.id}` };
   const who = rivalOf(tier, kind, rival);
-  const table = await dealTo(who, scoringFor(tier, kind, who));
+  const table = await dealTo(who, scoringFor(tier, kind, who, versionIn(tier, rival)));
   if ("error" in table) return table;
   sit({ id: table.id, tier, kind, rival });
   log.info("story.dealt", { game_id: table.id, tier, kind, rival: who.id });
@@ -113,7 +124,8 @@ export async function lookBack(): Promise<"open" | "ended" | "gone" | null> {
   else if (res?.response.status === 404) {
     log.warn("story.partido_gone", { game_id: table.id });
     const { tier, kind, rival } = table;
-    await finish(table.id, [0, scoringFor(tier, kind, rivalOf(tier, kind, rival)).target]);
+    const scoring = scoringFor(tier, kind, rivalOf(tier, kind, rival), versionIn(tier, rival));
+    await finish(table.id, [0, scoring.target]);
     return "gone";
   }
   return story().table ? "open" : "ended";

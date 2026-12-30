@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 import { homeOf, mapSrc, placeOf, roadOf, tripOf, whereIs, zoomOf } from "./journey";
 import { TIER_IDS, TIERS } from "./tiers";
 
-const next = (rival: number) =>
-  ({ kind: "match", rival, won: [0, 0] as [number, number] }) as const;
+const next = (rival: number, leg = 0) =>
+  ({ kind: "match", rival, leg, won: [0, 0] as [number, number] }) as const;
 
 describe("the maps", () => {
   it("have every league, its rivals and the player's home", () => {
@@ -38,6 +38,11 @@ describe("the player on the road", () => {
     expect(whereIs(road, next(2), true)).toEqual(first);
     expect(whereIs(road, next(2), false)).toEqual(second);
     expect(tripOf(road, next(2))).toEqual([first, second]);
+  });
+  it("goes back to the first one from the last, for the second leg", () => {
+    expect(whereIs(road, next(1, 1), true)).toEqual(third);
+    expect(tripOf(road, next(1, 1))).toEqual([third, first]);
+    expect(tripOf(road, next(2, 1))).toEqual([first, second]);
   });
   it("stays with the last one, and goes nowhere to settle a tie", () => {
     expect(whereIs(road, { kind: "won" }, false)).toEqual(third);

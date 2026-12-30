@@ -15,6 +15,7 @@
     hadClass,
     invitationDue,
     isOpen,
+    isWon,
     lessonDue,
     look,
     readComic,
@@ -22,7 +23,7 @@
     waitLeft,
   } from "./story.svelte";
   import StoryMap from "./StoryMap.svelte";
-  import { TIER_IDS, type TierId } from "./tiers";
+  import { TIER_IDS, TIERS, type TierId } from "./tiers";
 
   // The story's screen: the map of a league, and the league beside it (under it on a phone).
   let { id }: { id: TierId } = $props();
@@ -88,7 +89,7 @@
                   title={t(`truco.story.${each}`)}
                   data-testid="tier-{each}"
                 >
-                  {#if story().beaten.includes(each)}
+                  {#if isWon(TIERS[each].rivals.at(-1)!.character)}
                     <Icon name="trophy" class="h-3.5 w-3.5 shrink-0" />
                   {/if}
                   <span class="truncate">{t(`truco.story.${each}.area`)}</span>

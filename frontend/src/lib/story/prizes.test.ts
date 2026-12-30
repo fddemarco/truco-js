@@ -9,7 +9,10 @@ beforeEach(() => setStory({}));
 
 describe("what the story gives", () => {
   it("is every avatar of its own, once each", () => {
-    const given = TIER_IDS.flatMap((id) => [...leaguePrizes(id), championOf(TIERS[id]).character]);
+    const given = TIER_IDS.flatMap((id) => [
+      ...leaguePrizes(id),
+      ...(championOf(TIERS[id]) ? [championOf(TIERS[id])!.character] : []),
+    ]);
     expect([...given, SECRET].sort()).toEqual([...STORY_CHARACTERS].sort());
   });
 
@@ -20,15 +23,18 @@ describe("what the story gives", () => {
     }
   });
 
-  it("comes with the league, and the champion with their series", () => {
+  it("comes with the league, and the world champion with their series", () => {
     expect(isWon("chispita")).toBe(false);
     setStory({ won: ["barrial"] });
     expect(isWon("chispita")).toBe(true);
     expect(isWon("novata_barrial")).toBe(true);
-    expect(isWon("cantera")).toBe(false);
     expect(isWon("payador")).toBe(false);
-    setStory({ won: ["barrial"], beaten: ["barrial"] });
     expect(isWon("cantera")).toBe(true);
+    setStory({ won: [...TIER_IDS] });
+    expect(isWon("barracuda")).toBe(true);
+    expect(isWon("tiburon_mundial")).toBe(false);
+    setStory({ won: [...TIER_IDS], beaten: ["mundial"] });
+    expect(isWon("tiburon_mundial")).toBe(true);
   });
 
   it("gives Roca as he was only for beating him", () => {
