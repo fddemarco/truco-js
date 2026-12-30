@@ -132,7 +132,7 @@ Between the two parts of chapter 1 the player plays Roca at truco's own table, o
 
 - The achievement for beating champions.
 - Most of the story, told with comics: what happens before each league, and who Roca was. It is written in [the script](story-script.md), and [how to ask for its pictures](story-prompts.md) too. For now Roca says it in three sentences at the last partido.
-- Novata's own story, with partners and told in songs. It is planned in [its outline](novata-story.md), [its songs](novata-songs.md) and [its script](novata-script.md), chapter 1 so far.
+- Novata's own story, with partners and told in songs. It is planned in [its outline](novata-story.md), [its songs](novata-songs.md) and [its script](novata-script.md), chapters 1 and 2 so far.
 - The pin of the avatar `roca_campeon`: it has two crossed matches, and in the script it is Ignitro's logo.
 - With partners: 2 v 2 and 3 v 3.
 

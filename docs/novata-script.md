@@ -1,7 +1,7 @@
 # Novata's story: the script
 
 The scenes of [Novata's story](novata-story.md), drawing by drawing.
-Only chapter 1 is written, as a first draft, and nothing of it is drawn or in the app.
+Chapters 1 and 2 are written, as a first draft, and nothing of them is drawn or in the app.
 How to read the tables, the places and the tags: [Novato's script](story-script.md#how-it-is-told).
 
 ## What is different here
@@ -200,3 +200,154 @@ Chapter 4 starts here.
 - **Who plays the last lamp.** If players take it for a fault of the game, the cord can shake and she can say "Esa no".
 - **What the app needs:** songs in separate tracks that react to the player, a rival that plays any card, and lines between the manos.
   The first is a decision of architecture and gets an ADR when it is made.
+
+## Chapter 2: La primera noche afuera
+
+27 drawings.
+From the port where the bus leaves them, one afternoon, to the second morning on the river.
+
+**What it is for:** Novata finds out that she doesn't know how to be somewhere where nobody needs her.
+Camalote joins them for a reason that he hides.
+
+**What we must not learn yet:** why Camalote wants the mooring, and why Novata always knows what day it is.
+
+| Part | How long | What happens |
+| --- | --- | --- |
+| 1. One short | 7 drawings | The cup is for teams of three, and they are two |
+| 2. The partido | One, to 15 | The first with three, and the first in the cup |
+| 3. The boat | 6 drawings | A shop that floats, more or less |
+| 4. The song | 2:23, and a silence | She tries to fix every noise, so that she can sleep |
+| 5. The morning | 7 drawings | Nobody can find anything |
+
+### The places
+
+**The port.** Late afternoon, low sun, brown water.
+A wooden pier, nets drying, and fish crates used as tables.
+On the first crate, a board with three painted hats: the sign of the cup.
+Far off, the river has no other bank.
+
+**The boat.** Wide, short and painted in three greens, because he never had enough of one.
+
+- **On deck:** an awning, a bench, an engine with its cover off, and a rowing boat tied behind.
+  The rowing boat is the one that Novata takes in chapter 4.
+- **The shop, below:** shelves with a bar across so that nothing falls, sacks of yerba, candles, soap, tins with no label, and three hammocks between them.
+- **The radio:** old, with a wire for an aerial that goes out of the window.
+- **What makes a noise at night:** a chain against the hull, a drip from the ceiling, a loose board, and a pot that rolls.
+  All four can be seen from the first drawing of the boat.
+
+**Camalote:** sixteen or seventeen, barefoot, with a straw hat, an open shirt with fish on it and a pencil behind his ear that has never written anything down.
+**Compadre:** a red rooster who stands on the bow with his chest out.
+
+### 1. One short
+
+| Drawing | What we see | In the box | Tags |
+| --- | --- | --- | --- |
+| 0.1 | The bus leaves, and there they are, with their backs to us, in front of more water than Novata has ever seen. | Yo pensaba que un río tenía dos orillas. | NEW, KEY |
+| 0.2 | The crate with the three hats. A woman counts them with her pencil: one, two. She holds up three fingers. | **Cantera:** Somos dos, pero yo juego por dos.<br>**La mujer:** De a tres. | NEW |
+| 0.3 | In three slices, Cantera asks a fisherman, a boy with an ice cream and a very old man asleep. | **Novata:** Ese está durmiendo.<br>**Cantera:** Mejor. No opina. | NEW |
+| 0.4 | A green boat comes in too fast, hits the pier and knocks down the three hats. On the bow, a rooster crows, very proud. | **Camalote:** ¡Llegué! ¿Me esperaban?<br>**La mujer:** No. | NEW, KEY |
+| 0.5 | Camalote on the pier, selling them three things at once. | **Camalote:** Yerba, velas, y un motor que anda bárbaro.<br>**Cantera:** ¿Sabés jugar al truco?<br>**Camalote:** Mañana me voy. | NEW |
+| 0.6 | The board of prizes, with two pictures: the cup, and a post on a pier with a rope tied round it. He is looking at the second one. | **Camalote:** ¿Un año de amarre?<br>**Camalote:** Para venderlo, digo. | NEW, KEY, MOTIF |
+| 0.7 | Three hands on one oar, as on the poster. His is dirty with grease, and he lets go first. | **Camalote:** Una partida. Y mañana me voy. | NEW, MOTIF |
+
+He says "¿Me esperaban?" as a joke, and the answer is no.
+It is his whole story, and it goes by in one line.
+
+### 2. The partido
+
+A redonda, three against three, to 15.
+Partners sit in every other place, so for the first time Novata has two faces to watch.
+
+**The rivals:** three sisters who sell fish, and who finish each other's sentences.
+Nobody says anything about it.
+Novata looks at them more than at her cards.
+
+**It has to be won to go on in the cup.**
+Lost, it can be asked for again, as many times as the player wants, like a series in Novato's story.
+
+| When | What they say |
+| --- | --- |
+| The first deal | **Camalote:** Si me rasco la oreja, es que tengo un tres.<br>**Cantera:** Eso no se puede. Las señas son las que son. |
+| Camalote's first seña | He bites his lip, and he has no three.<br>**Cantera:** ¿Y el tres?<br>**Camalote:** Tenía hambre. |
+| The first mano that the sisters win | **The three of them, one word each:** Así… se… juega. |
+| The first time that both partners make a seña | Both faces at once, and the player can only look at one. |
+| The fourth mano | **Camalote:** ¿Ustedes de dónde son?<br>**Cantera:** De lejos.<br>**Novata:** De ahí nomás. |
+| 14 points | **Camalote:** Che, ¿y si ganamos? |
+| They win | The sisters laugh, all three.<br>**The eldest:** Andá, nena. Que se les va el barco. |
+
+- **No codes of their own** is a rule (14.3), and Camalote learns it here.
+- **A seña can lie** (14.2), and his do it by accident.
+- **The music** is only his bass, on the rebound, and it always comes in late.
+
+### 3. The boat
+
+| Drawing | What we see | In the box | Tags |
+| --- | --- | --- | --- |
+| 1.1 | Sunset. The engine coughs, smokes and dies. The three of them push away from the pier with the oar. | **Camalote:** Anda bárbaro. Hoy está cansado. | NEW |
+| 1.2 | The shop, below, seen from the ladder: a glorious mess, and three hammocks. | **Camalote:** Todo tiene su lugar.<br>**Cantera:** ¿Cuál?<br>**Camalote:** Ese. | NEW, KEY |
+| 1.3 | Supper on deck: bread, cheese and a tin that turned out to be peaches. Compadre has a plate. | **Camalote:** ¿Y a vos qué te gusta comer?<br>**Novata:** Lo que haya. | NEW, KEY |
+| 1.4 | The same. She is already giving Cantera the end of the loaf. | **Novata:** A Cantera le gusta la punta. Y a tu gallo, la miga.<br>**Camalote:** ¿Y a vos? | REUSE 1.3 (faces), KEY |
+| 1.5 | She has got up, and is washing plates that are still in use. | **Novata:** ¿Dónde guardás los trapos? | NEW |
+| 1.6 | Night. Two hammocks are full and still. In the third, two open eyes. | Nunca había dormido en otro lado. | NEW, TRANSITION |
+
+**The question that she can't answer** is asked for the first time in 1.3, and nobody insists.
+
+### 4. The song
+
+"Sin orillas", in English, because it is easier to be afraid in a language that isn't yours.
+
+The times come from the first sketch (`novata-songs/v1/2-sin-orillas.wav` in the project's files) and were measured, not heard.
+The second chorus comes 64 seconds after the first, and that is certain.
+The lines in between need somebody to check them by ear.
+
+In chapter 1 every tap took a sound away.
+Here she tries to do the same, and every tap adds one: a noise that she fixes doesn't stop, it falls into time.
+
+| Time | Drawing | What we see | What the player does | Lyrics |
+| --- | --- | --- | --- | --- |
+| 0:00 | 2.1 | The shop in the dark, seen from her hammock. Static on the radio. The noises come from all sides, with no order. | Nothing yet. |  |
+| 0:12 | 2.2 | She gets up in her socks. | **The chain.** She ties it, and now it knocks once in every bar. | Nobody's walking up the stairs… |
+| 0:38 | 2.3 | The walls of the boat are gone. Her hammock hangs between two skies, one of them the river. | Nothing. It opens by itself. | This river has no edges… |
+| 1:04 | 2.4 | Very near: the green light of the radio, and her face in it. | Nothing. | ただいま… |
+| 1:06 | 2.5 | She sits on the floor with the ring in her lap, and holds up the keys one by one. | **The drip,** with a pan under it. **The board,** when she steps on it. **The pot,** which she wedges with a sack. | I counted twenty-three keys… |
+| 1:42 | 2.6 | Two skies again. The keys float around her, and there is no door anywhere. | All four are hers now, at any moment. | This river has no edges… |
+| 2:08 | 2.7 | The shop, dark and perfectly tidy. She has nothing left to fix, and stands in the middle with her hands empty. | The noises stop by themselves, one after another. | ただいま… ただいま… |
+
+**2:23, the silence.** The last sound of the sketch.
+Then ten seconds with nothing: the player can touch the chain, the pan or the board, and none of them sounds.
+Nobody answers.
+
+- **The word isn't translated** on the screen.
+  Camalote explains it in the morning, and half of it is missing.
+- **An owl** hoots from the bank a few times, and it is the only noise that she can't reach.
+- **What it needs:** the four noises as separate sounds, on the beat at about 75 BPM, over a track without them.
+  The sketch has everything in one file, and only about four quiet seconds at its end, so the rest of the silence is added by the app.
+
+### 5. The morning
+
+| Drawing | What we see | In the box | Tags |
+| --- | --- | --- | --- |
+| 3.1 | Not yet day. Compadre crows on the bow with all his soul. Two hammocks shake. | **Cantera:** Lo voy a hacer sopa. | NEW, TRANSITION |
+| 3.2 | The shop, in order: tins in rows, candles by size, sacks squared. Camalote on the ladder with his mouth open. | **Camalote:** ¿Dónde está todo?<br>**Novata:** En su lugar. | REUSE 1.2 (order), KEY |
+| 3.3 | In three slices, he looks for the coffee, for the matches and for his pencil. | **Camalote:** ¿El café?<br>**Novata:** Con la C.<br>**Camalote:** ¿La C de qué? | NEW |
+| 3.4 | He bangs the radio with his palm, and it crackles. Novata looks up. | **Novata:** Anoche alguien decía algo. *Tadaima*.<br>**Camalote:** Ah, eso. Me lo explicó un cocinero. Es lo que dicen cuando llegan a su casa. | NEW, KEY, MOTIF |
+| 3.5 | The two of them and the radio, which has gone quiet. | **Novata:** ¿Y qué les contestan?<br>**Camalote:** No sé. Siempre me quedo dormido antes. | REUSE 3.4 (faces), KEY |
+| 3.6 | Behind the sacks of yerba, two green eyes. Nocturna is lying on Novata's bag, and looks as if she had paid for her ticket. | **Camalote:** ¿Es tuya?<br>**Novata:** No.<br>Pero le corté un pedazo de queso. | NEW, KEY, MOTIF |
+| 3.7 | The deck, in full sun, and the boat very small on the river. Camalote is at the tiller, and he hasn't gone. | **Cantera:** ¿Vos no te ibas mañana?<br>**Camalote:** Mañana, sí.<br>**Cantera:** ¿Qué día es hoy?<br>**Novata:** Jueves. | NEW, TRANSITION, KEY |
+
+- **She answers "Jueves" before Cantera has finished asking.** She always counts how long it is until Sunday.
+  In chapter 3 she is asked again, and she doesn't know.
+- **What they answer** is *okaeri*, and nobody says it until chapter 6.
+- **Nocturna is lying on the bag with the letter.** The player may notice, and nobody else does.
+
+### How the chapter joins the others
+
+- **Chapter 1:** there she turned things off, and here she can't.
+- **Chapter 3:** "Mañana me voy" is said twice here, and by then it is a joke of the three of them.
+- **Chapter 4:** the rowing boat, and the noises of the boat, which she misses on the island.
+- **Chapter 5:** the three sisters at the pier, before she has to talk to her own.
+
+### Still to decide
+
+- **What the sisters look like.** Three new avatars, or relatives of the cast, as in the leagues of Novato.
+- **How much Camalote plays badly.** His mistakes are funny as long as the player can still win.
