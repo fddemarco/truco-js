@@ -451,16 +451,14 @@ const messages = gameMessages({
     "truco.story.provincial": "Liga provincial",
     "truco.story.nacional": "Liga nacional",
     "truco.story.mundial": "Mundial",
-    "truco.story.format": "{rivals} rivales, ida y vuelta, a {target}",
-    "truco.story.formatBest": "{rivals} rivales, al mejor de {best} a {target}",
     "truco.story.barrial.roca":
-      "Cuatro ligas, y en todas solo el primero pasa a la siguiente. Jugás dos veces contra cada uno: ida y vuelta. Un partido perdido no se vuelve a jugar; la liga sí, las veces que quieras. Si hay empate pasa el de mejor diferencia de tantos, así que peleá hasta los partidos perdidos.",
+      "En este barrio nadie regala nada. Yo tampoco. A cada uno lo vas a cruzar dos veces: el que te gane te debe la revancha. Pasa solo el primero, y si hay empate cuentan los tantos. Vamos, que se enfría el mate.",
     "truco.story.provincial.roca":
-      "Ahora es a 30, con malas y buenas: da tiempo para remontar un partido, y también para perderlo.",
+      "Ganaste en el barrio. Bien. No te agrandes. En la provincia se juega a treinta: hay tiempo para remontar, y también para confiarse. A cada uno lo vas a ver dos veces, y la segunda ya te conoce. Abrigate, que en la ruta refresca.",
     "truco.story.nacional.roca":
-      "En cada provincia se juega distinto, y contra cada rival se juega como en la suya. Es al mejor de cinco: el primero puede ser para aprender.",
+      "Cada provincia tiene su truco, y de visitante se juega como juega el dueño de casa. A cada rival hay que ganarle tres partidos. Si perdés el primero, aprendé. Si perdés el segundo, aprendé más rápido. Yo llevo el termo.",
     "truco.story.mundial.roca":
-      "Los ocho mejores que hay, ida y vuelta, y en cada partido te toca una versión de truco al azar. Si salís primero, te queda Tiburón: una serie contra el campeón.",
+      "Ya casi no me queda nada por enseñarte. No te emociones: dije casi. Acá están los maestros del truco. A cada uno lo vas a ver dos veces, y cada partido tiene sus propias reglas: escuchalas antes de sentarte. Si salís primero, te espera Tiburón, el campeón. Y cuidá ese labio.",
     "truco.story.leagues": "Las ligas",
     "truco.story.barrial.area": "Barrio",
     "truco.story.provincial.area": "Provincia",
@@ -480,11 +478,11 @@ const messages = gameMessages({
     "truco.story.invite.yes": "¡Quiero!",
     "truco.story.invite.no": "No quiero",
     "truco.story.invite.format.0":
-      "Son {rivals} rivales, y jugás dos veces contra cada uno, a {target}: ida y vuelta.",
+      "Son {rivals} rivales, y los vas a cruzar dos veces. El que te gane te debe la revancha.",
     "truco.story.invite.format.1":
-      "Pasa solo el primero. Un partido no se repite; la liga sí, las veces que quieras.",
+      "Pasa solo el primero. ¿No sos vos? Empezás de nuevo. Yo no tengo apuro.",
     "truco.story.invite.format.2":
-      "Si empatan, pasa el de mejor diferencia de tantos. Cada punto cuenta.",
+      "Si hay empate, cuentan los tantos. No es lo mismo perder por uno que por diez.",
     "truco.story.invite.okay":
       "Está bien. Mientras tanto, jugá un mano a mano con {name} o vení a mi clase.",
     "truco.story.invite.friendly": "Jugar con {name}",
@@ -538,7 +536,7 @@ const messages = gameMessages({
     "truco.story.you": "Vos",
     "truco.story.series": "Serie contra {name}",
     "truco.story.seriesText":
-      "Ganaste la liga: ahora {name} quiere una serie. Al mejor de {best}, a {target}: gana el primero que llega a {need}.",
+      "Saliste primero, y {name} te espera en la mesa. El que gane {need} partidos es el campeón del mundo.",
     "truco.story.seriesWon": "Le ganaste la serie a {name}, {mine} a {theirs}.",
     "truco.story.seriesLost": "{name} ganó la serie {theirs} a {mine}. Podés pedirle otra.",
     "truco.story.seriesAgain": "Jugar otra serie",
@@ -1015,16 +1013,14 @@ const messages = gameMessages({
     "truco.story.provincial": "Provincial league",
     "truco.story.nacional": "National league",
     "truco.story.mundial": "World Cup",
-    "truco.story.format": "{rivals} rivals, twice each, to {target}",
-    "truco.story.formatBest": "{rivals} rivals, best of {best} to {target}",
     "truco.story.barrial.roca":
-      "Four leagues, and in all of them only the first goes up. You play each rival twice: once round, and then again. A lost partido can't be played again; the league can, as many times as you want. A tie goes to the best difference of points, so fight even for the partidos you're losing.",
+      "Nobody gives anything away in this barrio. Neither do I. You'll meet each of them twice: whoever beats you owes you a rematch. Only the first goes up, and on a tie, the points count. Come on, the mate's getting cold.",
     "truco.story.provincial.roca":
-      "Now it's to 30, with malas and buenas: there's time to turn a partido around, and to lose it too.",
+      "You won in the barrio. Good. Don't let it go to your head. In the province it's to thirty: there's time to come back, and to get careless too. You'll see each of them twice, and the second time they'll know you. Wrap up, it gets cold on the road.",
     "truco.story.nacional.roca":
-      "Each province plays its own way, and against each rival you play as they do in theirs. It's best of five: the first one can be for learning.",
+      "Every province has its own truco, and away from home you play the way your host does. You have to win three partidos against each rival. If you lose the first, learn. If you lose the second, learn faster. I'll bring the thermos.",
     "truco.story.mundial.roca":
-      "The eight best there are, twice each, and every partido is a version of truco drawn at random. Finish first, and Tiburón is left: a series against the champion.",
+      "I have almost nothing left to teach you. Don't get emotional: I said almost. The masters of truco are here. You'll see each of them twice, and every partido has rules of its own: hear them before you sit down. Finish first, and Tiburón is waiting, the champion. And watch that lip.",
     "truco.story.leagues": "The leagues",
     "truco.story.barrial.area": "Barrio",
     "truco.story.provincial.area": "Province",
@@ -1045,11 +1041,12 @@ const messages = gameMessages({
     "truco.story.invite.askAgain": "You can still join the neighbourhood league. Are you in?",
     "truco.story.invite.yes": "¡Quiero!",
     "truco.story.invite.no": "No quiero",
-    "truco.story.invite.format.0": "{rivals} rivals, and you play each of them twice, to {target}.",
+    "truco.story.invite.format.0":
+      "There are {rivals} rivals, and you'll meet them twice. Whoever beats you owes you a rematch.",
     "truco.story.invite.format.1":
-      "Only the first goes up. You can't replay a partido, but you can replay the league.",
+      "Only the first goes up. Not you? Then you start again. I'm in no hurry.",
     "truco.story.invite.format.2":
-      "On a tie, the best difference of points goes up. Every point counts.",
+      "On a tie, the points count. Losing by one isn't the same as losing by ten.",
     "truco.story.invite.okay":
       "That's okay. In the meantime, play {name} one on one, or come to my classes.",
     "truco.story.invite.friendly": "Play {name}",
@@ -1102,7 +1099,7 @@ const messages = gameMessages({
     "truco.story.you": "You",
     "truco.story.series": "Series against {name}",
     "truco.story.seriesText":
-      "You won the league: now {name} wants a series. Best of {best}, to {target}: the first to win {need} takes it.",
+      "You finished first, and {name} is waiting at the table. Whoever wins {need} partidos is the champion of the world.",
     "truco.story.seriesWon": "You won the series against {name}, {mine} to {theirs}.",
     "truco.story.seriesLost": "{name} won the series {theirs} to {mine}. You can ask for another.",
     "truco.story.seriesAgain": "Play another series",
