@@ -1,7 +1,7 @@
 # Novata's story: the script
 
 The scenes of [Novata's story](novata-story.md), drawing by drawing.
-Chapters 1 and 2 are written, as a first draft, and nothing of them is drawn or in the app.
+Chapters 1 to 3 are written, as a first draft, and nothing of them is drawn or in the app.
 How to read the tables, the places and the tags: [Novato's script](story-script.md#how-it-is-told).
 
 ## What is different here
@@ -351,3 +351,187 @@ Nobody answers.
 
 - **What the sisters look like.** Three new avatars, or relatives of the cast, as in the leagues of Novato.
 - **How much Camalote plays badly.** His mistakes are funny as long as the player can still win.
+
+## Chapter 3: Río arriba
+
+34 drawings.
+Eight days on the river, from one Sunday to the Monday after the next one.
+
+**What it is for:** Novata is happy, and doesn't notice until it is over.
+The player should wish that the chapter didn't end.
+
+**What we must not learn yet:** that Promesera's story is about Novata too.
+Nobody says it, not even with a look.
+
+| Part | How long | What happens |
+| --- | --- | --- |
+| 1. The first Sunday | 5 drawings | One plate too many |
+| 2. Two ports | 6 drawings and two partidos | They win, and make friends of whoever they beat |
+| 3. Promesera | 5 drawings and a few manos | Somebody who kept a chair for years |
+| 4. The cat | 4 drawings | She doesn't come back |
+| 5. The rice | 4 drawings | It burns |
+| 6. The song | 2:57 | The whole port on one small boat |
+| 7. Monday | 3 drawings | "What day was yesterday?" |
+
+### The places
+
+**The river.** Higher banks than in chapter 2, with willows, and greener every day.
+The light is of late spring, and the water shines.
+
+**The boat.** Everything has a place now, and each place has a drawing by Camalote so that he can find it: a cup for the coffee, a flame for the matches.
+Every few drawings there is something new from a port: a string of flags, a hat, a plant.
+
+**The third port,** after San Nicolás. The ferry has broken down with everybody on it, and whoever they have beaten on the way is stuck there too.
+It is where the party is.
+
+**The candle.** Promesera is on her way to San Nicolás, and the candle is as tall as her arm, wrapped in newspaper.
+
+### 1. The first Sunday
+
+| Drawing | What we see | In the box | Tags |
+| --- | --- | --- | --- |
+| 0.1 | The boat from above, tiny, going against the current. A rooster on the bow, and a wake that isn't straight. | **Compadre** crows. Nobody has asked him. | NEW, TRANSITION |
+| 0.2 | Cantera and Camalote jump off the roof into the water. Novata is on deck with the towels, the shoes and the hat. | **Cantera:** ¡Vení, dale!<br>**Novata:** Yo les cuido la ropa. | NEW, KEY |
+| 0.3 | Lunch on deck. Four plates. | **Camalote:** Somos tres. | NEW, KEY, MOTIF |
+| 0.4 | The same. The fourth plate is already back on the pile, and she is smiling. | **Novata:** Me distraje. Es domingo. | REUSE 0.3 (plate), KEY |
+| 0.5 | The afternoon. Novata on the bow, with her back to us, looking downstream. Behind her, Cantera has seen her and doesn't know whether to go. |  | NEW |
+
+She has put out that plate every Sunday since she was ten.
+In chapter 5 she sings it: "Puse tu plato."
+
+### 2. Two ports
+
+**The first partido** is a redonda to 15, against three travellers who speak English and learned truco last week from a man on a bus.
+
+| When | What they say |
+| --- | --- |
+| The first deal | **A traveller:** Is this the good one?<br>He is showing the ancho de espadas to the whole table. |
+| Cantera throws away a three | **Camalote:** ¿Y ese tres?<br>**Cantera:** Se me cayó.<br>**Camalote:** ¡Lo tiraste! |
+| 14 points | **Cantera:** No me pienso disculpar.<br>**Novata:** Nadie te pidió.<br>**Cantera:** Bueno. Perdón. |
+| They win | **The three of them:** So what! Again! |
+
+**The second** goes to 30, against three Brazilians, with pica-pica.
+In a pica-pica each one plays alone against the rival in front.
+Partners can't help, and if they make a seña they lose the points (15.6).
+It is the first time that Novata plays without anybody's face to look at, and it is a small rehearsal of chapter 4.
+
+| When | What they say |
+| --- | --- |
+| The first deal | **A Brazilian:** E a manilha?<br>**Camalote:** Acá no hay.<br>**The Brazilian:** Que tristeza. |
+| The first pica-pica | **Cantera:** Yo no puedo decirte nada, ¿eh?<br>**Novata:** Ya sé.<br>**Cantera:** Nada de nada. |
+| She wins her duel | Both partners jump up and knock the table over, and the points have to be counted again. |
+| They win | **The Brazilians:** E daí! Vamos comer. |
+
+Both have to be won to go on, and can be asked for again.
+**Each one that is won brings its people to the party,** and their shout: "So what!" from the first and "E daí!" from the second.
+
+| Drawing | What we see | In the box | Tags |
+| --- | --- | --- | --- |
+| 1.1 | The first port. The travellers' ship is as big as a street, and Camalote is already selling them candles. | **Camalote:** Souvenir. Very old. | NEW |
+| 1.2 | After the first partido, everybody eats on the pier, talking at once in two languages. | **Novata:** ¿Qué dijo?<br>**Cantera:** Ni idea. Pero tiene razón. | NEW |
+| 1.3 | The three of them asleep in a heap on the sacks. Novata's head has fallen on Cantera's shoulder. She is the only one awake, and doesn't dare to move. | No quería despertarla. | NEW, KEY |
+| 2.1 | The second port. A long orange boat with its music louder than its engine, and people dancing on the roof. | **Camalote:** Clientes. | NEW |
+| 2.2 | After the second partido, the woman of the board paints a third fish next to the three hats, and draws a cup round all of it. They are in the final. | **Cantera:** ¡Adentro! ¡Estamos adentro! | NEW, KEY |
+| 2.3 | Camalote looks at the empty post at the end of the pier, with nobody's rope on it. He sees that Novata has seen him. | **Camalote:** ¿Qué? Miraba el río. | NEW, KEY, MOTIF |
+
+### 3. Promesera
+
+| Drawing | What we see | In the box | Tags |
+| --- | --- | --- | --- |
+| 3.1 | Evening. On a small landing, a woman with a shawl and a braid round her head, a very tall parcel under her arm, and her thumb out, as if a boat were a lorry. | **Promesera:** ¿Van para San Nicolás?<br>**Camalote:** Mañana me voy.<br>**Promesera:** Yo voy hoy. | NEW |
+| 3.2 | She is already sitting down and shuffling. She looks at Cantera for longer than is polite. | **Promesera:** Esas cejas yo las conozco.<br>**Cantera:** Son mías. | NEW |
+
+**A few manos in pairs:** Novata and Promesera against the other two, to 9.
+She makes tiny señas, the smallest of the whole story, and never sends one twice.
+Nobody wins anything.
+Between the third mano and the fourth, while she deals, she says it as if it were an old joke:
+
+> **Promesera:** Yo le guardé la silla a uno. Años.
+> **Cantera:** ¿Y volvió?
+> **Promesera:** Un martes vino mi sobrina, y no había dónde sentarla.
+> **Camalote:** ¿Y?
+> **Promesera:** Y le di esa.
+> **Promesera:** Después me encerré a llorar en la cocina. ¿Quién es mano?
+
+| Drawing | What we see | In the box | Tags |
+| --- | --- | --- | --- |
+| 3.3 | Her hands, dealing. Beyond them, out of focus, Novata has stopped picking up her cards. |  | NEW, KEY, MOTIF |
+| 3.4 | Dawn, at San Nicolás. She steps off with the candle, and doesn't look back. Novata's arm is up, as for the taxi. | Me quedé pensando en la sobrina.<br>Un martes cualquiera, dijo. | NEW |
+| 3.5 | Far away, on the bank, one tall flame among many small ones. |  | NEW, TRANSITION |
+
+**Promesera never says who he was.**
+Whoever has played Novato's story knows, and Cantera, his granddaughter, doesn't.
+
+### 4. The cat
+
+| Drawing | What we see | In the box | Tags |
+| --- | --- | --- | --- |
+| 4.1 | Night, in the third port. Behind, the ferry with its insides out on the pier. A saucer on the deck, still full. | No es mía. Pero a esta hora ya comió. | NEW |
+| 4.2 | In three slices, Novata with a lantern: under the nets, on a roof, inside a stranger's boat. | **Un señor:** ¿Cómo se llama?<br>**Novata:** No tiene nombre. No es mía. | NEW |
+| 4.3 | Dawn. She is sitting on the pier with the lantern still lit. Down the middle of it comes Nocturna, with her matchbox, in no hurry. | **Novata:** ¡Podrías haber avisado! | NEW, KEY, MOTIF |
+| 4.4 | The cat walks past her and lies down on her feet. Novata has her face in her hands. We can't tell if she is laughing. | Ese día le puse nombre.<br>Nocturna. | NEW, KEY |
+
+It is the one time that she gets angry in the first three chapters, and it is with a cat.
+
+### 5. The rice
+
+| Drawing | What we see | In the box | Tags |
+| --- | --- | --- | --- |
+| 5.1 | Sunday again. Novata at the stove with a pot, rice, milk and a stick of cinnamon, very serious. | **Cantera:** ¿Es una receta?<br>**Novata:** Es de memoria. | NEW, KEY |
+| 5.2 | Smoke. Everybody is on deck but the pot. | **Compadre** crows, as if it were a fire. | NEW |
+| 5.3 | Novata scrubs the pot. There is nothing left to scrub, and she goes on. | **Novata:** Estoy bien. No pasa nada.<br>**Cantera:** Es arroz.<br>**Novata:** Ya sé que es arroz. | NEW, KEY |
+| 5.4 | Cantera takes a spoon and eats what came off the bottom. Camalote takes another. It crunches. | **Cantera:** Es horrible.<br>**Camalote:** Un espanto.<br>**Cantera:** Dame más. | NEW, KEY |
+
+"Estoy bien" was a joke in chapter 1.
+Here nobody laughs, until they do.
+
+Novata looks at them eating it, and it is she who laughs first.
+That laugh is the first sound of the song.
+
+### 6. The song
+
+The times come from the first sketch (`novata-songs/v1/3-se-quemo-el-arroz.wav` in the project's files) and were measured, not heard.
+It is certain that the first verse and chorus last 35 seconds and are followed by another round just as long.
+From 1:27 on, the parts need somebody to check them by ear.
+
+The song goes from hand to hand.
+**The player claps on the left for "So what!" and on the right for "E daí!",** and that half of the port answers.
+Every clap in time brings more people aboard.
+
+| Time | Drawing | What we see | What the player does | Lyrics |
+| --- | --- | --- | --- | --- |
+| 0:00 | 6.1 | The three of them round the burnt pot. Cantera hits it with the spoon. | Nothing. The spoon sets the beat. |  |
+| 0:17 | 6.2 | Novata sings, with the spoon as a microphone. | Claps with the spoon. | Se nos quemó el arroz con leche… |
+| 0:34 | 6.3 | Heads come up all along the pier. | Left and right, for the first time. | ¡Y qué! (So what!) ¡Y qué! (E daí!) |
+| 0:52 | 6.4 | Cantera takes the spoon from her, and gets on the table. The boat is lower in the water. | As above, and more people answer. | Yo tiré el tres cuando no era… |
+| 1:27 | 6.5 | Camalote takes the spoon, and sings to the rooster. He is holding on to the post, without noticing. | As above. | Yo vendo yerba, vendo velas… |
+| 1:45 | 6.6 | The instruments drop out. Novata, out of breath, in the middle of everybody. | Shakes the pot. It is the only sound. | ¿Qué día es hoy? (¡ni idea!) |
+| 2:02 | 6.7 | A whole page: the green boat, so full that it seems to float by faith, with every light in the port on it. Novata has stopped singing. She is dancing with her eyes shut. | Nothing keeps time any more: each tap makes her jump. | ¡Y qué! ¡Y qué!… |
+
+- **She isn't needed.** The song goes on without her, nobody notices, and for the first time she doesn't mind.
+- **"¿Qué día es hoy?"** is the question of chapter 2, and she doesn't know the answer.
+  The player may.
+- **It is heard whole here.** In chapter 4 they are singing it again when it is cut in the middle of a word.
+- **Three singers:** Flow Music sings with one voice in each song, so Cantera's and Camalote's verses have to be made apart.
+
+### 7. Monday
+
+| Drawing | What we see | In the box | Tags |
+| --- | --- | --- | --- |
+| 7.1 | Morning. The deck is a battlefield of flags, spoons and people asleep. Novata is sweeping round them, and humming. | **Camalote:** ¿Qué día es?<br>**Novata:** Lunes. | NEW |
+| 7.2 | Very near. The broom has stopped. | Lunes.<br>Entonces ayer fue domingo. | NEW, KEY |
+| 7.3 | The whole width. She is standing still in the sun. On the rail behind her there is a crow, with its head on one side, looking at the corner of an envelope that sticks out of her bag. |  | NEW, KEY, TRANSITION, MOTIF |
+
+It is the first Sunday in her life when she hasn't waited, and she isn't sure if it is good news.
+The four notes of "La silla" sound at 7.2, on the accordion, and stop before the end.
+
+### How the chapter joins the others
+
+- **Chapter 4:** the crow, the pica-pica where nobody can help her, and "¡Podrías haber avisado!", which Cantera says to her word for word.
+- **Chapter 5:** the plate, the cinnamon, and the place in the final that they give up.
+- **Chapter 6:** Promesera's Tuesday, and the empty post.
+
+### Still to decide
+
+- **How long the partidos are.** Two of the cup and a few manos in one chapter may be too much, and the one to 30 could go to 15.
+- **How to say the foreign lines.** Somebody who speaks Portuguese has to check them.
