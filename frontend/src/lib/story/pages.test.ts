@@ -169,7 +169,7 @@ describe("a trip", () => {
     addFosforos(-purse.fosforos);
     render(StoryPage, { id: "barrial" });
     expect(screen.getByRole("button", { name: /Llegar ya/ })).toHaveProperty("disabled", true);
-    expect(screen.getByTestId("story-wait").textContent).toMatch(/Te faltan\s*20/);
+    expect(screen.queryByRole("link", { name: /sin esperas/ })).toBeNull();
   });
 });
 
