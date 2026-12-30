@@ -61,6 +61,20 @@ function play(players: number, seats: TeamBot[], games: number, each: (m: Mesa) 
   }
 }
 
+it("draws its moves from its policy only when asked to", () => {
+  const m = new MesaPartido(6, 30, 0).deal(new Rng(5));
+  const obs = observeTeam(m, m.toAct, new TeamObservation());
+  const moves = (draws: boolean) => {
+    const bot = new TeamDeepBot(net(), layerOf("alone", {}), draws);
+    const rng = new Rng(1);
+    return new Set(Array.from({ length: 200 }, () => bot.act(obs, rng)));
+  };
+  expect(moves(false).size).toBe(1);
+  const drawn = moves(true);
+  expect(drawn.size).toBeGreaterThan(1);
+  for (const a of drawn) expect(obs.isLegal(a)).toBe(true);
+});
+
 describe.each([4, 6])("the team net, %i players", (players) => {
   const table = () => Array.from({ length: players }, (_, s) => (s % 2 ? rule() : deep()));
 

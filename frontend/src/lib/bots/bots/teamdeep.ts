@@ -454,9 +454,12 @@ export class TeamDeepBot implements TeamBot {
   readonly signal?: TeamBot["signal"];
 
   private readonly share: boolean;
+  /** Draws each move from the policy, as in training, instead of playing the likeliest. */
+  private readonly draws: boolean;
 
-  constructor(net: DeepNet, layer: SenaLayer) {
+  constructor(net: DeepNet, layer: SenaLayer, draws = false) {
     this.net = net;
+    this.draws = draws;
     this.share = net.shape.inputs === SHARED_INPUTS;
     this.x = new Sparse(this.share ? SHARED_INPUTS : TEAM_INPUTS);
     this.layer = layer;
@@ -497,7 +500,13 @@ export class TeamDeepBot implements TeamBot {
     const sena = this.layer.send(obs, rng);
     if (sena >= 0) return sena;
     this.think(obs);
-    return teamActionOf(obs, this.best(), this.slots);
+    return teamActionOf(obs, this.draws ? this.draw(rng) : this.best(), this.slots);
+  }
+
+  private draw(rng: Rng): number {
+    let u = rng.next();
+    for (let a = 0; a < MOVES; a++) if ((u -= this.p[a]) < 0) return a;
+    return this.best();
   }
 }
 
@@ -514,4 +523,7 @@ export function teamParts(params: Params): [DeepNet, SenaLayer] {
   return [net, layerOf(layer, params)];
 }
 
-registerTeam("team-deep", (params) => new TeamDeepBot(...teamParts(params)));
+registerTeam(
+  "team-deep",
+  (params) => new TeamDeepBot(...teamParts(params), Number(params.sample ?? 0) === 1),
+);
