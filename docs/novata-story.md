@@ -1,7 +1,7 @@
 # Novata’s story: the outline
 
 For a future update: nothing of it is in the app, and the `novataStory` flag is off ([why](ui-decisions/2026-12-30-novata-waits-for-her-own-story.md)).
-It is the plan that the scenes are written from, in [novata-script.md](novata-script.md): chapters 1 to 3 so far.
+It is the plan that the scenes are written from, in [novata-script.md](novata-script.md): a first draft of the six chapters.
 Its songs, with their lyrics, are in [novata-songs.md](novata-songs.md), and Novato’s story in [story-script.md](story-script.md).
 
 Novato wants somebody who can beat him.
@@ -84,7 +84,7 @@ The others have one job each:
 | Pet | Where | What for |
 | --- | --- | --- |
 | **Compadre**, the rooster | Camalote’s boat | Crows at any hour and thinks that he’s the captain. On the island, without him, Novata finds out that she hates getting up early |
-| **Tizne**, the crow | Chapter 4, in a port | Steals the letter from her bag because it likes the envelope. That’s how it gets to Camalote’s hands |
+| **Tizne**, the crow | Chapter 4, at anchor | Steals the letter from her bag because it likes the envelope. That’s how it gets to Camalote’s hands |
 | **Pochoclo**, the small white dog | Her sister’s house | Opens the scene that nobody knows how to begin: he is overjoyed to see Novata, and he has never seen her before |
 
 Pochoclo belongs to the day and Nocturna to the night, as in the app: she comes into the kitchen when he falls asleep.
