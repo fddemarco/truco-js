@@ -15,7 +15,7 @@ It is behind the `story` flag (on in the app, off on the site), and `/dev` start
 
 - `lib/story/tiers.ts`: the leagues (`TIERS`): rivals in the order the player meets them, the champion last, each with its bot (a key of `botSpec`, `lib/bots/roster.ts`: `~50` is a level, `lib/bots/levels.ts`), its version of truco and the series.
   A tier's `id` is stored on players' devices: it never changes.
-  A league as this player finds it is `tierOf(id)` (`story.svelte.ts`), where the first rival is the pupil they are not. What the player wears is `look()`.
+  A league as this player finds it is `tierOf(id)` (`story.svelte.ts`), where the first rival is the pupil they are not. What the player wears is `look()`, and who they can be is `heroes()`: only Novato without the `novataStory` flag.
 - The story's own avatars are `STORY_CAST` (`lib/avatar/storyCast.ts`), the same ids as the backend's `Character` (`app/games/characters.py`), where only the ones in `FREE` are given at random. Their art comes in with `pnpm import-art --only avatars/<id>`.
   A look of someone else (`novata_barrial`) is its own id: `wearerOf` says whose it is and `clothesOf` which ones they have (`lib/avatar/avatar.ts`). Two looks of one avatar never sit at a table.
 - `lib/story/prizes.ts` says what each league and series gives, and `isWon` (`story.svelte.ts`) whether this player has it. `Prizes` shows them on the league's page, and `CharacterPicker` locks the rest. The lock is only there: the API takes any id (`docs/adr/2026-12-27-avatars-are-won-on-the-device.md`).

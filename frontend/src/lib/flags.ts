@@ -71,6 +71,11 @@ export const FLAGS = {
   sharing: { what: "Fósforos por compartir el juego, en la tienda", at: "/shop" },
   achievements: { what: "Logros del truco", at: "/truco/achievements" },
   story: { what: "Modo historia del truco", at: "/truco/story" },
+  novataStory: {
+    what: "Elegir a Novata en el modo historia (falta su propia historia)",
+    needs: "story",
+    at: "/truco/story",
+  },
   stickers: { what: "Stickers para WhatsApp y Telegram", at: "/stickers" },
   petsAtHome: { what: "Mascotas en el inicio del teléfono", at: "/" },
   party: { what: "Modo Fiesta, en los juegos que lo tienen", at: "/truco/local" },

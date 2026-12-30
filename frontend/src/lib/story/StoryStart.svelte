@@ -1,51 +1,64 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { goto } from "$app/navigation";
   import { avatarPortrait } from "$lib/avatar/avatar";
   import PageHeader from "$lib/components/PageHeader.svelte";
   import { GAMES } from "$lib/games";
   import { t } from "$lib/i18n.svelte";
-  import { chooseHero, type Hero } from "./story.svelte";
+  import { profile } from "$lib/profile.svelte";
+  import { chooseHero, heroes, type Hero } from "./story.svelte";
 
   // The story's first screen: which of the two the player is. One tap goes on.
-  const TWO: { id: Hero; name: string; portrait: string }[] = [
-    { id: "novato", name: "Novato", portrait: avatarPortrait("novato") },
-    { id: "novata", name: "Novata", portrait: avatarPortrait("novata") },
-  ];
-  let hero = $state<Hero>("novato");
+  // With only one to be there is nothing to choose, and the story starts at once.
+  const NAMES: Record<Hero, string> = { novato: "Novato", novata: "Novata" };
+  const all = heroes();
+  let hero = $state<Hero>(all[0]);
 
   function submit(event: SubmitEvent) {
     event.preventDefault();
     chooseHero(hero);
     void goto("/truco/story/barrial");
   }
+
+  // Not in the page's `load`, which also runs when a link to it is only pointed at. It waits for
+  // the username: whoever came by a link is still choosing it, in a dialog over this page.
+  $effect(() => {
+    if (all.length > 1 || !profile.name) return;
+    untrack(() => chooseHero(all[0]));
+    void goto("/truco/story/barrial", { replaceState: true });
+  });
 </script>
 
-<div class="theme-table mx-auto max-w-2xl">
-  <form class="table-panel space-y-5 rounded-2xl p-4 sm:p-6" onsubmit={submit}>
-    <PageHeader
-      title={t("truco.story.title")}
-      back="/truco"
-      backLabel={GAMES.find((g) => g.id === "truco")?.name}
-    />
+{#if all.length > 1}
+  <div class="theme-table mx-auto max-w-2xl">
+    <form class="table-panel space-y-5 rounded-2xl p-4 sm:p-6" onsubmit={submit}>
+      <PageHeader
+        title={t("truco.story.title")}
+        back="/truco"
+        backLabel={GAMES.find((g) => g.id === "truco")?.name}
+      />
 
-    <fieldset>
-      <legend class="mb-2 text-lg font-black text-amber-200">{t("truco.story.start.title")}</legend>
-      <div class="grid grid-cols-2 gap-3">
-        {#each TWO as one (one.id)}
-          <label class="hero" class:chosen={hero === one.id}>
-            <input type="radio" name="hero" class="sr-only" value={one.id} bind:group={hero} />
-            <img src={one.portrait} alt="" class="h-40 w-full object-contain sm:h-52" />
-            <span class="text-lg font-bold text-amber-50">{one.name}</span>
-          </label>
-        {/each}
-      </div>
-    </fieldset>
+      <fieldset>
+        <legend class="mb-2 text-lg font-black text-amber-200"
+          >{t("truco.story.start.title")}</legend
+        >
+        <div class="grid grid-cols-2 gap-3">
+          {#each all as one (one)}
+            <label class="hero" class:chosen={hero === one}>
+              <input type="radio" name="hero" class="sr-only" value={one} bind:group={hero} />
+              <img src={avatarPortrait(one)} alt="" class="h-40 w-full object-contain sm:h-52" />
+              <span class="text-lg font-bold text-amber-50">{NAMES[one]}</span>
+            </label>
+          {/each}
+        </div>
+      </fieldset>
 
-    <button class="btn btn-primary w-full justify-center py-3 text-lg"
-      >{t("truco.story.start.go")}</button
-    >
-  </form>
-</div>
+      <button class="btn btn-primary w-full justify-center py-3 text-lg"
+        >{t("truco.story.start.go")}</button
+      >
+    </form>
+  </div>
+{/if}
 
 <style>
   .hero {

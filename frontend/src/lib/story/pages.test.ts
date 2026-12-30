@@ -28,7 +28,33 @@ beforeEach(() => {
 const button = (name: string) => screen.getByRole("button", { name });
 
 describe("the story's start", () => {
+  const switches = flags as Flags;
+  afterEach(() => {
+    switches.novataStory = false;
+  });
+
+  it("begins as Novato at once, while Novata can't be chosen", async () => {
+    setStory({});
+    render(StoryStart);
+    expect(screen.queryByRole("radio")).toBeNull();
+    await waitFor(() =>
+      expect(goto).toHaveBeenCalledWith("/truco/story/barrial", { replaceState: true }),
+    );
+    expect(goto).toHaveBeenCalledOnce();
+    expect(story().hero).toBe("novato");
+  });
+
+  it("waits for the username of whoever came by a link", async () => {
+    setStory({});
+    profile.name = "";
+    render(StoryStart);
+    expect(story().hero).toBeNull();
+    profile.name = "Ana";
+    await waitFor(() => expect(story().hero).toBe("novato"));
+  });
+
   it("takes the player as one of the two, with the username they have", async () => {
+    switches.novataStory = true;
     setStory({});
     render(StoryStart);
     expect(screen.queryByRole("textbox")).toBeNull();

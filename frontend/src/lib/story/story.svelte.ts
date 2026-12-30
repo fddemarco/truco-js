@@ -24,6 +24,16 @@ import { meet, ROCA, TIER_IDS, TIERS, toWin, type Rival, type Tier, type TierId 
 /** Who the player is in the story. The other one, Roca's other pupil, is a rival. */
 export const HEROES = ["novato", "novata"] as const;
 export type Hero = (typeof HEROES)[number];
+/** Who can be chosen: Novata waits for a story of her own. */
+export const heroes = (): readonly Hero[] =>
+  HEROES.filter((hero) => hero !== "novata" || flags.novataStory);
+
+/** The hero that was stored. Whoever had begun with one who can't be chosen now goes on as the
+ * other, with all they have won. */
+function parseHero(raw: unknown): Hero | null {
+  const hero = HEROES.find((each) => each === raw);
+  return !hero || heroes().includes(hero) ? (hero ?? null) : heroes()[0];
+}
 
 /** `final` is the one against Roca, which comes after the last series and has no rival number. */
 export const KINDS = ["match", "playoff", "series", "final"] as const;
@@ -115,7 +125,7 @@ export function parseStory(raw: string | null): Story {
     Array.isArray(value) ? TIER_IDS.filter((id) => value.includes(id)) : [];
   const story: Story = {
     ...fresh(),
-    hero: HEROES.find((hero) => hero === data.hero) ?? null,
+    hero: parseHero(data.hero),
     won: tiers(data.won),
     beaten: tiers(data.beaten),
     table: parseTable(data.table),
