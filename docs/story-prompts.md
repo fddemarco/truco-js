@@ -28,7 +28,7 @@ Write sentences, not keywords, in this order:
 3. **The place:** the fixed text of the place, with where things are.
 4. **The light:** the hour, and where it comes from.
 5. **The camera:** from where, how near, and what is in front.
-6. **The style:** the fixed text, 16:9, one single picture.
+6. **The style:** the fixed text below, before the scene, and 16:9, one single picture.
 7. **Clean surfaces:** “every sign, paper and wall is blank”.
 
 - **Say what there is, not what there isn't:** “an empty chair”, not “nobody sits there”. Models tend to draw what is named.
@@ -38,6 +38,15 @@ Write sentences, not keywords, in this order:
 - **Hands need a colour:** “pale blue hands” for Novato, white for Roca. Otherwise they are a person's.
 - **The style picture gives only the way of drawing:** say “not its people, its place or its light”, and use one of outdoors for the scenes outdoors.
 - **Three moments in one picture** (6.3a) come out badly: ask for three pictures from the same angle, by editing the first.
+
+## Our drawing style
+
+Taken from chapter 1's finished pictures. It isn't painted: asking for “a painted graphic novel” pulls the model away from it.
+
+> A clean 2D cartoon, like a frame of a modern animated TV series. Thick, smooth, even black outlines around every person and object, and thinner black lines for folds, wood grain and cracks. Flat areas of solid colour, with one darker tone of the same colour for shadow, cut with a hard edge, and small soft highlights. Simplified backgrounds with the same black outlines, in calmer, more muted colours than the characters, with light and glow as the only soft gradients.
+
+- **With the main characters:** “cute stick figures: a large, perfectly round head as smooth as a ball, about a third of their height; big round white eyes with black pupils and a small shine; simple eyebrows, a small mouth, and a tiny line for a nose or none at all; a thin black neck, a small simple body, thin limbs and round mitten hands. Their faces do the acting, with clear, exaggerated expressions.”
+- **With a crowd:** “Everybody else is an ordinary cartoon person with a simple face, round white eyes and small pupils, drawn with the same outlines and flat colours.”
 
 ## The order of work
 
