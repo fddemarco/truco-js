@@ -60,7 +60,6 @@ export const es = {
     "Las señas y las palabras de Ignitro, para tus chats. Son gratis, y con el primer paquete que agregues ganás {n} fósforos.",
   "stickers.gift": "y ganás {n} fósforos",
   "stickers.gifted": "¡Ganaste {n} fósforos!",
-  "stickers.balance": "Ahora tenés {n}.",
   "stickers.shelf": "Stickers para tus chats",
   "stickers.free": "Gratis",
   "stickers.count": "{n} stickers",

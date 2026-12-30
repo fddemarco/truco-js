@@ -1,7 +1,6 @@
 <script lang="ts">
   import AccountTrouble from "$lib/account/AccountTrouble.svelte";
   import Icon from "$lib/components/Icon.svelte";
-  import { flags } from "$lib/flags";
   import { t } from "$lib/i18n.svelte";
   import Fosforos from "$lib/shop/Fosforos.svelte";
   import { purse } from "$lib/shop/purse.svelte";
@@ -14,7 +13,6 @@
   let { id, left, place }: { id: TierId; left: number; place: string | null } = $props();
 
   const price = $derived(skipPrice(id, left));
-  const missing = $derived(Math.max(0, price - purse.fosforos));
   const whole = $derived((story().waits[id]?.minutes ?? 0) * 60_000);
   const done = $derived(whole ? 1 - left / whole : 1);
 </script>
@@ -31,18 +29,11 @@
     </p>
   </div>
   <div class="bar" aria-hidden="true"><span style:transform="scaleX({done})"></span></div>
-  <button type="button" class="skip" disabled={missing > 0} onclick={() => skipWait(id)}>
+  <button type="button" class="skip" disabled={price > purse.fosforos} onclick={() => skipWait(id)}>
     <span class="name">{t(place ? "truco.story.arrive" : "truco.story.startNow")}</span>
     <span class="price"><Fosforos n={price} /></span>
   </button>
   <AccountTrouble />
-  <div class="foot">
-    <p class:short={missing > 0}>
-      {t(missing ? "truco.story.missing" : "truco.story.purse")}
-      <Fosforos n={missing || purse.fosforos} />
-    </p>
-    {#if flags.payments}<a href="/shop">{t("truco.story.noWaits")}</a>{/if}
-  </div>
 </div>
 
 <style>
@@ -110,16 +101,18 @@
     min-height: 3.5rem;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: 0.5rem;
     border: 2px solid #0c3a1a;
     border-radius: 0.9rem;
-    padding: 0.4rem 0.45rem 0.4rem 1.1rem;
+    padding: 0.4rem 0.45rem 0.4rem 1rem;
     background: linear-gradient(#3fae55, #23873b);
     box-shadow:
       inset 0 2px 0 rgb(255 255 255 / 0.35),
       0 4px 0 #0c3a1a;
     color: #fff;
-    font-size: 1.25rem;
+    /* One line, with a price of four digits on a narrow phone. */
+    font-size: clamp(1.05rem, 5vw, 1.25rem);
+    white-space: nowrap;
     font-weight: 800;
     text-shadow: 0 2px 0 rgb(0 0 0 / 0.35);
   }
@@ -149,37 +142,12 @@
     align-items: center;
     justify-content: center;
     border-radius: 0.6rem;
-    padding-inline: 0.75rem;
+    padding-inline: 0.6rem;
     background: rgb(5 25 11 / 0.6);
     text-shadow: none;
   }
   .skip:disabled .price {
     background: rgb(0 0 0 / 0.4);
     color: #fca5a5;
-  }
-  .foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.25rem 1rem;
-    color: rgb(255 236 200 / 0.85);
-    font-size: 0.9rem;
-  }
-  .foot p {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
-  .foot .short {
-    color: #fca5a5;
-    font-weight: 700;
-  }
-  .foot a {
-    padding-block: 0.4rem;
-    color: var(--color-amber-200);
-    font-weight: 700;
-    text-decoration: underline;
-    text-underline-offset: 3px;
   }
 </style>
