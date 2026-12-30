@@ -153,7 +153,7 @@ describe("a trip", () => {
   });
 
   it("is waited for, or paid", async () => {
-    addFosforos(1 - purse.fosforos);
+    addFosforos(20 - purse.fosforos);
     render(StoryPage, { id: "barrial" });
     expect(screen.queryByRole("button", { name: "Jugar" })).toBeNull();
     expect(screen.getByTestId("story-wait").textContent).toMatch(/En viaje a\s*La canchita/);
@@ -169,7 +169,7 @@ describe("a trip", () => {
     addFosforos(-purse.fosforos);
     render(StoryPage, { id: "barrial" });
     expect(screen.getByRole("button", { name: /Llegar ya/ })).toHaveProperty("disabled", true);
-    expect(screen.getByTestId("story-wait").textContent).toMatch(/Te faltan\s*1/);
+    expect(screen.getByTestId("story-wait").textContent).toMatch(/Te faltan\s*20/);
   });
 });
 

@@ -278,16 +278,17 @@ export function waitLeft(tier: TierId, now = Date.now()): number {
   return Math.min(whole, Math.max(0, wait.from + whole - now));
 }
 
-/** The minutes that a fósforo skips: the rests are hours, so theirs are cheaper. */
-const SKIPS = { trip: 1, rest: 5 };
+/** The fósforos that a minute costs: the rests are hours, so theirs are cheaper
+ * (docs/adr/2026-12-30-skipping-a-wait-is-expensive.md). */
+const A_MINUTE = { trip: 20, rest: 2 };
 
 /** Whether a league waits for a trip, and not to start. */
 export const isTravelling = (tier: TierId): boolean =>
   nextIn(tier)?.kind === "match" && !!kept.leagues[tier]?.matches.length;
 
-/** What skipping what is `left` of a wait costs, in fósforos. */
+/** What skipping what is `left` of a wait costs, in tens of fósforos. */
 export const skipPrice = (tier: TierId, left: number): number =>
-  Math.ceil(left / MINUTE / SKIPS[isTravelling(tier) ? "trip" : "rest"]);
+  Math.ceil(((left / MINUTE) * A_MINUTE[isTravelling(tier) ? "trip" : "rest"]) / 10) * 10;
 
 /** Arrive now, for its price. False when it couldn't be paid. */
 export async function skipWait(tier: TierId): Promise<boolean> {

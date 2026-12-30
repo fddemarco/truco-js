@@ -84,7 +84,7 @@ Only the leagues already open are shown, and flags only in the Mundial.
 | Mundial | 1 hour | 24 hours |
 
 - The clock starts when the partido before ends, and runs with the app closed.
-- Skipping what is left costs a fósforo for each minute of a trip, and one for each five minutes of a rest. Fósforos are earned with truco's achievements, sharing the app or adding its stickers. They will be sold too ([the record](adr/2026-12-28-fosforos-are-sold-in-packs.md)).
+- Skipping what is left costs 20 fósforos for each minute of a trip, and 2 for each minute of a rest, in tens ([the record](adr/2026-12-30-skipping-a-wait-is-expensive.md)). Fósforos are earned with truco's achievements, sharing the app or adding its stickers. They will be sold too ([the record](adr/2026-12-28-fosforos-are-sold-in-packs.md)).
 - There is no wait to start the story, between partidos against the same rival, for a tie-break, or in a champion's series.
 - Starting a league over, won or lost, has the league's rest.
 - There are waits only where there are fósforos: with the `shop` flag on, and not for whoever has Ignitro completo. To try them on the site, switch both flags on at `/dev`, which can also give fósforos.
