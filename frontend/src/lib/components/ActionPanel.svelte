@@ -189,7 +189,7 @@
 
 <div
   class="panel relative grid grid-cols-3 gap-2 {expanded ? 'z-40' : ''} {compact
-    ? 'w-full max-w-sm'
+    ? 'mx-auto w-full max-w-sm'
     : 'w-80'}"
   role="group"
   aria-label={t("game.cantos")}
