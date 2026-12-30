@@ -62,14 +62,6 @@ export const uncollected = (game: string, each: Achievement): string[] =>
         .filter((key) => !purse.gifts.includes(giftOf(key)))
     : [];
 
-/** How many achievements of a game have something to collect. */
-export const toCollect = (game: string): number =>
-  flags.achievements
-    ? (ACHIEVEMENTS[game]?.list ?? []).filter(
-        (each) => isShown(each) && uncollected(game, each).length,
-      ).length
-    : 0;
-
 /** Collect what an achievement's levels pay, each once ever. */
 export const collect = (game: string, each: Achievement): void =>
   giveGifts(uncollected(game, each).map((key) => [giftOf(key), PRIZES.get(key) ?? 0]));

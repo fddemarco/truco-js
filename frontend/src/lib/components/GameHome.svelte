@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { ACHIEVEMENTS, toCollect } from "$lib/achievements/award";
+  import { ACHIEVEMENTS } from "$lib/achievements/award";
   import { flags } from "$lib/flags";
   import { GAMES, tileCards } from "$lib/games";
   import { playersText, t } from "$lib/i18n.svelte";
@@ -72,9 +72,7 @@
         {#if flags.achievements && ACHIEVEMENTS[game]}
           <MenuRow
             title={t("achievements.title")}
-            hint={toCollect(game)
-              ? t("achievements.toCollect", { n: toCollect(game) })
-              : t("achievements.homeHint")}
+            hint={t("achievements.homeHint")}
             icon="trophy"
             href="{base}/achievements"
           />

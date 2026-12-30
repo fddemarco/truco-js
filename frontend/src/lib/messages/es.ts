@@ -94,7 +94,6 @@ export const es = {
   "achievements.nextIs": "Sigue: {goal}",
   "achievements.unlocked": "¡Logro desbloqueado!",
   "achievements.collect": "Cobrar",
-  "achievements.toCollect": "{n} para cobrar",
   "achievements.playConnect": "Conectar con Google Play",
   "achievements.playShow": "Ver en Google Play",
   "achievements.playFailed": "No se pudo conectar. Tus logros siguen guardados acá.",
