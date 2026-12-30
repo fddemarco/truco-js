@@ -215,7 +215,10 @@ export const finalIsOpen = (): boolean => kept.beaten.includes(TIER_IDS[TIER_IDS
 /* ---------- Comics ---------- */
 
 /** What opens each league: its comics, one after the other. */
-const OPENS: Partial<Record<TierId, readonly ComicId[]>> = { barrial: ["opening", "teacher"] };
+const OPENS: Partial<Record<TierId, readonly ComicId[]>> = {
+  barrial: ["opening", "teacher"],
+  provincial: ["road"],
+};
 
 /** A league's comics, if it has any with this player in them. */
 export const comicsOf = (tier: TierId): ComicId[] =>

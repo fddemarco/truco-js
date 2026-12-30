@@ -74,6 +74,83 @@ const messages = gameMessages({
     "truco.comic.teacher.umbrella.1": "¿Y a mí no me enseña?",
     "truco.comic.teacher.street.0": "Saliste a buscar una partida.",
     "truco.comic.teacher.street.1": "Y encontraste un maestro.",
+    "truco.comic.road.quiero": "¡QUIERO!",
+    "truco.comic.road.station.0": "Ganaste la liga del barrio. La próxima se juega lejos.",
+    "truco.comic.road.station.1": "¡Traigan algo rico!",
+    "truco.comic.road.station.alt":
+      "Amanece en la terminal. Subís al micro con Roca, y una chica los saluda.",
+    "truco.comic.road.leaves.0": "Atrás quedan las últimas casas. Adelante, puro campo.",
+    "truco.comic.road.leaves.alt": "Un micro chiquito en una ruta recta, entre campos y vacas.",
+    "truco.comic.road.suitcase.0": "Horas de viaje, una valija de mesa y un mazo.",
+    "truco.comic.road.suitcase.1": "Los tantos van en el vidrio empañado. Todos de Roca.",
+    "truco.comic.road.suitcase.2":
+      "Al lado, una funda larga viaja con asiento propio. De eso no habla.",
+    "truco.comic.road.suitcase.alt":
+      "En el micro, vos y Roca juegan sobre una valija. En otro asiento, una funda larga con el cinturón puesto.",
+    "truco.comic.road.reflection.0": "Practicás en el reflejo: cara seria y labio quieto.",
+    "truco.comic.road.reflection.1": "Con un dedo se puede. Sin el dedo, todavía no.",
+    "truco.comic.road.reflection.alt": "Tu reflejo en la ventanilla, con un dedo sobre el labio.",
+    "truco.comic.road.crossing.0": "Es acá.",
+    "truco.comic.road.crossing.1": "Acá no hay nada.",
+    "truco.comic.road.crossing.alt":
+      "El micro se va y los deja en un cruce de caminos de tierra, al atardecer.",
+    "truco.comic.road.walk.0": "Donde hay humo, hay asado. Y donde hay asado, hay truco.",
+    "truco.comic.road.walk.alt": "Caminan hacia un ombú enorme, con humo y luces abajo.",
+    "truco.comic.road.ombu.0": "Una mesa larga, un ombú y fósforos para los tantos.",
+    "truco.comic.road.ombu.1": "Nadie pregunta quiénes son. Preguntan si tienen hambre.",
+    "truco.comic.road.ombu.alt":
+      "De noche, los vecinos comen en una mesa larga bajo el ombú, al lado de un asado.",
+    "truco.comic.road.bench.0": "Siéntense, que ya reparto.",
+    "truco.comic.road.bench.1": "Yo miro.",
+    "truco.comic.road.bench.alt": "Te hacen lugar en el banco. Payador reparte, y Roca toma mate.",
+    "truco.comic.road.hesitates.0": "Payador te canta truco. Pero la mano se le queda en el aire.",
+    "truco.comic.road.hesitates.1": "Dudó.",
+    "truco.comic.road.hesitates.alt":
+      "Payador duda con una carta en la mano. Roca te habla al oído.",
+    "truco.comic.road.caught.0": "Vos también lo viste.",
+    "truco.comic.road.caught.1": "Tenía un cinco. Y vos cerrás un cuadrado.",
+    "truco.comic.road.caught.alt":
+      "Payador muestra un cinco de copas, y vos ponés el fósforo que cierra un cuadrado.",
+    "truco.comic.road.scratches.0": "Ahora canta Baqueano, y se rasca la barba.",
+    "truco.comic.road.scratches.1": "Otro que duda. Ya aprendiste. Querés.",
+    "truco.comic.road.scratches.alt": "Baqueano se rasca la barba, y vos sonreís.",
+    "truco.comic.road.ancho.0": "El ancho de bastos.",
+    "truco.comic.road.ancho.1": "Vuelan los fósforos, y tu sonrisa también.",
+    "truco.comic.road.ancho.alt":
+      "Baqueano golpea la mesa con el ancho de bastos, y los fósforos saltan.",
+    "truco.comic.road.itches.0": "Me pica.",
+    "truco.comic.road.itches.1": "A veces, una picazón es una picazón.",
+    "truco.comic.road.itches.alt": "Baqueano se encoge de hombros, y vos te quedás de piedra.",
+    "truco.comic.road.cardigan.0": "De la mesa quedan las brasas. Te dormís sin darte cuenta.",
+    "truco.comic.road.cardigan.1":
+      "A la mañana, el saco de Roca te tapa. Él dice que no sabe nada.",
+    "truco.comic.road.cardigan.alt":
+      "Dormís en el banco, sobre la valija, y Roca te tapa con su saco.",
+    "truco.comic.road.town.0": "El pueblo entero camina para el mismo lado.",
+    "truco.comic.road.town.alt":
+      "La calle de un pueblo, de mañana. Las familias van hacia un edificio blanco.",
+    "truco.comic.road.queue.0": "La inscripción del Provincial. Hay cola desde temprano.",
+    "truco.comic.road.queue.alt": "Vos y Roca hacen la cola frente a un edificio que dice Ignitro.",
+    "truco.comic.road.stamp.0": "El que sigue.",
+    "truco.comic.road.stamp.1": "Mira hacia la puerta, y el sello se le queda quieto.",
+    "truco.comic.road.stamp.2": "No te mira a vos.",
+    "truco.comic.road.stamp.alt":
+      "Escribana, en su escritorio, mira hacia la puerta con sorpresa. A su lado, Promesera se pone triste.",
+    "truco.comic.road.beret.0": "Roca se toca la boina. Ellas no se acercan.",
+    "truco.comic.road.beret.1": "Dejalo. Si quiere hablar, sabe dónde estamos.",
+    "truco.comic.road.beret.alt":
+      "Roca saluda desde la puerta. Promesera sostiene a Escribana del brazo.",
+    "truco.comic.road.grill.0": "Vamos, que se enfría.",
+    "truco.comic.road.grill.1": "En todo el viaje no caminó tan rápido.",
+    "truco.comic.road.grill.alt": "Roca va apurado hacia la parrilla, y vos mirás para atrás.",
+    "truco.comic.road.choripan.0": "Lo conocen. Y él las conoce.",
+    "truco.comic.road.choripan.1": "Está bueno el chori.",
+    "truco.comic.road.choripan.alt": "Roca come un choripán, y vos lo mirás de reojo.",
+    "truco.comic.road.bell.0": "La campana. Las preguntas quedan para después.",
+    "truco.comic.road.bell.alt": "Una mano toca una campana, y todos se levantan de la mesa.",
+    "truco.comic.road.rivals.0": "Payador, Baqueano, Escribana y Promesera.",
+    "truco.comic.road.rivals.1": "Ahora, a treinta.",
+    "truco.comic.road.rivals.alt": "Los cuatro rivales, detrás de una mesa con paño verde.",
     "truco.comic.teacher.waits.0":
       "La noche siguiente, Roca ya está en su mesa. La silla de enfrente es tuya.",
     "truco.comic.teacher.waits.1": "Paciencia.",
@@ -347,6 +424,89 @@ const messages = gameMessages({
     "truco.comic.teacher.umbrella.1": "Won't you teach me too?",
     "truco.comic.teacher.street.0": "You went out looking for a game.",
     "truco.comic.teacher.street.1": "And you found a teacher.",
+    "truco.comic.road.quiero": "¡QUIERO!",
+    "truco.comic.road.station.0": "You won the neighbourhood league. The next one is far away.",
+    "truco.comic.road.station.1": "Bring back something tasty!",
+    "truco.comic.road.station.alt":
+      "Dawn at the bus station. You get on the bus with Roca, and a girl waves goodbye.",
+    "truco.comic.road.leaves.0": "The last houses stay behind. Ahead, nothing but fields.",
+    "truco.comic.road.leaves.alt": "A tiny bus on a straight road, among fields and cows.",
+    "truco.comic.road.suitcase.0": "Hours on the road, a suitcase for a table and a deck.",
+    "truco.comic.road.suitcase.1": "The score goes on the misty window. All of it is Roca's.",
+    "truco.comic.road.suitcase.2":
+      "Beside him, a long suit bag has a seat of its own. He won't talk about it.",
+    "truco.comic.road.suitcase.alt":
+      "On the bus, you and Roca play on a suitcase. On another seat, a long suit bag with its belt on.",
+    "truco.comic.road.reflection.0":
+      "You practise in the reflection: a straight face and a still lip.",
+    "truco.comic.road.reflection.1": "With a finger, you can. Without it, not yet.",
+    "truco.comic.road.reflection.alt": "Your reflection in the window, with a finger on your lip.",
+    "truco.comic.road.crossing.0": "This is it.",
+    "truco.comic.road.crossing.1": "There is nothing here.",
+    "truco.comic.road.crossing.alt":
+      "The bus drives off and leaves you both at a crossing of dirt roads, at sunset.",
+    "truco.comic.road.walk.0":
+      "Where there's smoke, there's an asado. And where there's an asado, there's truco.",
+    "truco.comic.road.walk.alt":
+      "You walk towards a huge ombú tree, with smoke and lights under it.",
+    "truco.comic.road.ombu.0": "A long table, an ombú, and matches for the score.",
+    "truco.comic.road.ombu.1": "Nobody asks who you are. They ask if you're hungry.",
+    "truco.comic.road.ombu.alt":
+      "At night, the neighbours eat at a long table under the tree, beside an asado.",
+    "truco.comic.road.bench.0": "Sit down, I'm dealing.",
+    "truco.comic.road.bench.1": "I'll watch.",
+    "truco.comic.road.bench.alt":
+      "They make room for you on the bench. Payador deals, and Roca drinks mate.",
+    "truco.comic.road.hesitates.0": "Payador sings truco. But his hand stays in the air.",
+    "truco.comic.road.hesitates.1": "He hesitated.",
+    "truco.comic.road.hesitates.alt":
+      "Payador hesitates with a card in his hand. Roca whispers in your ear.",
+    "truco.comic.road.caught.0": "You saw it too.",
+    "truco.comic.road.caught.1": "He had a five. And you close a square.",
+    "truco.comic.road.caught.alt":
+      "Payador shows a five of copas, and you lay the match that closes a square.",
+    "truco.comic.road.scratches.0": "Now Baqueano sings, and he scratches his beard.",
+    "truco.comic.road.scratches.1": "Another one who hesitates. You've learnt this. Quiero.",
+    "truco.comic.road.scratches.alt": "Baqueano scratches his beard, and you smile.",
+    "truco.comic.road.ancho.0": "The ancho de bastos.",
+    "truco.comic.road.ancho.1": "The matches fly, and so does your smile.",
+    "truco.comic.road.ancho.alt":
+      "Baqueano slams the ancho de bastos on the table, and the matches jump.",
+    "truco.comic.road.itches.0": "It itches.",
+    "truco.comic.road.itches.1": "Sometimes an itch is only an itch.",
+    "truco.comic.road.itches.alt": "Baqueano shrugs, and you just stare.",
+    "truco.comic.road.cardigan.0": "Only the embers are left. You fall asleep before you know it.",
+    "truco.comic.road.cardigan.1":
+      "In the morning, Roca's cardigan is over you. He says he knows nothing about it.",
+    "truco.comic.road.cardigan.alt":
+      "You sleep on the bench, on the suitcase, and Roca puts his cardigan over you.",
+    "truco.comic.road.town.0": "The whole town is walking the same way.",
+    "truco.comic.road.town.alt":
+      "The street of a small town in the morning. Families walk towards a white building.",
+    "truco.comic.road.queue.0": "Sign-up for the Provincial. The queue started early.",
+    "truco.comic.road.queue.alt":
+      "You and Roca queue in front of a building with the name Ignitro.",
+    "truco.comic.road.stamp.0": "Next.",
+    "truco.comic.road.stamp.1": "She looks at the door, and her stamp stops.",
+    "truco.comic.road.stamp.2": "It isn't you she's looking at.",
+    "truco.comic.road.stamp.alt":
+      "Escribana, at her desk, looks at the door in surprise. Beside her, Promesera turns sad.",
+    "truco.comic.road.beret.0": "Roca touches his beret. They don't come over.",
+    "truco.comic.road.beret.1": "Leave him. If he wants to talk, he knows where we are.",
+    "truco.comic.road.beret.alt":
+      "Roca greets them from the door. Promesera holds Escribana's arm.",
+    "truco.comic.road.grill.0": "Come on, it's getting cold.",
+    "truco.comic.road.grill.1": "He hasn't walked this fast on the whole trip.",
+    "truco.comic.road.grill.alt": "Roca hurries towards the grill, and you look back.",
+    "truco.comic.road.choripan.0": "They know him. And he knows them.",
+    "truco.comic.road.choripan.1": "Good choripán, this.",
+    "truco.comic.road.choripan.alt":
+      "Roca eats a choripán, and you look at him from the corner of your eye.",
+    "truco.comic.road.bell.0": "The bell. The questions will have to wait.",
+    "truco.comic.road.bell.alt": "A hand rings a bell, and everybody gets up from the table.",
+    "truco.comic.road.rivals.0": "Payador, Baqueano, Escribana and Promesera.",
+    "truco.comic.road.rivals.1": "Now, to thirty.",
+    "truco.comic.road.rivals.alt": "The four rivals, behind a table with green felt.",
     "truco.comic.teacher.waits.0":
       "The next night, Roca is already at his table. The chair in front of him is yours.",
     "truco.comic.teacher.waits.1": "Patience.",

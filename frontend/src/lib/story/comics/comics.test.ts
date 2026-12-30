@@ -122,6 +122,11 @@ describe("the comics", () => {
     setStory({ hero: "novato" });
     startLeague("barrial", 1);
     expect(comicDue("barrial")).toBeNull();
+    expect(comicDue("provincial")).toBeNull(); // not open yet
+    setStory({ hero: "novato", won: ["barrial"] });
+    expect(comicDue("provincial")).toBe("road");
+    readComic("road");
+    expect(comicDue("provincial")).toBeNull();
     setStory({ hero: "novata" });
     expect(comicsOf("barrial")).toEqual([]);
     expect(parseStory('{"read":["opening","x"]}').read).toEqual(["opening"]);

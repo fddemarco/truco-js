@@ -42,7 +42,7 @@ describe("the story's start", () => {
 
 describe("the map", () => {
   it("only shows the leagues already open", () => {
-    setStory({ hero: "novato", won: ["barrial"] });
+    setStory({ hero: "novato", won: ["barrial"], read: ["road"] });
     render(StoryPage, { id: "provincial" });
     expect(screen.getByTestId("tier-barrial").getAttribute("href")).toBe("/truco/story/barrial");
     expect(screen.getByTestId("tier-provincial").getAttribute("aria-current")).toBe("page");
@@ -176,7 +176,7 @@ describe("a trip", () => {
 describe("a league's page", () => {
   it("starts it, deals the partido and goes to its table", async () => {
     vi.mocked(createTable).mockResolvedValue({ id: "local.n" });
-    setStory({ hero: "novato", won: ["barrial"] });
+    setStory({ hero: "novato", won: ["barrial"], read: ["road"] });
     render(StoryPage, { id: "provincial" });
     await fireEvent.click(button("Empezar la liga"));
     expect(screen.getByRole("heading", { name: "Fecha 1 de 4" })).toBeTruthy();
