@@ -151,9 +151,12 @@ describe("what comes before the first league", () => {
     const { unmount } = render(StoryPage, { id: "barrial" });
     await hear("No quiero");
     await fireEvent.click(inDialog("No quiero"));
-    expect(screen.getByRole("link", { name: "Clases de Roca" }).getAttribute("href")).toBe(
-      "/truco/learn",
+    await fireEvent.click(inDialog("Clases de Roca"));
+    expect(screen.getByTestId("class-scene")).toBeTruthy();
+    await fireEvent.click(
+      within(screen.getByTestId("class-scene")).getByRole("button", { name: "Saltar" }),
     );
+    expect(screen.queryByTestId("class-scene")).toBeNull();
     await fireEvent.click(inDialog("Jugar con Novata"));
     await waitFor(() => expect(goto).toHaveBeenCalledWith("/play/local.f"));
     expect(story()).toMatchObject({ table: null, declined: true, leagues: {} });

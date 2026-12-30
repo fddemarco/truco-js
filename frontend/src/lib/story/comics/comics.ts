@@ -4,6 +4,7 @@
  * box under it and what music there is.
  */
 import type { Hero } from "../story.svelte";
+import type { TierId } from "../tiers";
 import { artUrl } from "$lib/art";
 import type { Character } from "$lib/avatar/avatar";
 import { COUNTRY } from "./country";
@@ -54,6 +55,8 @@ export interface Shot {
   /** Who says each line of the box, null for whoever tells the story: the line is the message
    * `truco.comic.<comic>.<shot>.<n>`, from 0. */
   says?: readonly (Character | null)[];
+  /** After what is said, Roca's class for this league (`classes.ts`), over the same picture. */
+  teaches?: TierId;
   /** A recording of the last line. */
   voice?: string;
   /** The piece that starts here and goes round until another does (scripts/music/scores/story.ts),

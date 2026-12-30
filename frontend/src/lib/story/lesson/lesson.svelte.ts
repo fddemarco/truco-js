@@ -6,7 +6,8 @@
 import type { Beat } from "$lib/animation";
 import type { GameAction, GameView } from "$lib/api/client";
 import { isMatchPoint, LESSON_TARGET, MANOS } from "$lib/bots/rocaLesson";
-import { LAST, linesAt, type Line } from "./lines";
+import { Talk, type Line } from "../talk.svelte";
+import { LAST, linesAt } from "./lines";
 
 const YOU = 0;
 const ROCA = 1;
@@ -26,9 +27,7 @@ const sang = ({ pending }: GameView): boolean => {
 export const stops = (view: GameView): boolean =>
   !!view.result || isMatchPoint(points(view), sang(view));
 
-export class Lesson {
-  /** What is being said, the line on screen first. */
-  lines = $state.raw<Line[]>([]);
+export class Lesson extends Talk {
   /** Match point, and everything said. */
   over = $state(false);
   /** The mano whose cards have been seen: until then Roca waits. */
@@ -93,9 +92,8 @@ export class Lesson {
     else if (this.stopped && !this.lines.length) this.over = true;
   }
 
-  /** The line on screen has been read. */
-  next(): void {
-    this.lines = this.lines.slice(1);
+  override next(): void {
+    super.next();
     if (this.stopped && !this.lines.length) this.over = true;
   }
 

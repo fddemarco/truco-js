@@ -4,11 +4,13 @@
   import { scoreScene } from "$lib/audio.svelte";
   import { MOBILE_QUERY, SIDEWAYS_QUERY } from "$lib/controls";
   import { t } from "$lib/i18n.svelte";
-  import SpeechBox from "../SpeechBox.svelte";
+  import { off } from "$lib/view";
+  import TalkBox from "../TalkBox.svelte";
   import type { Lesson } from "./lesson.svelte";
 
   // What is said at the table during the lesson, in the box of the comics, where the
-  // player's cards stay in sight. While it is there a tap anywhere goes on.
+  // player's cards stay in sight. While it is there a tap anywhere goes on, except from a question:
+  // that takes one answer, right or wrong, and then says which it was and why.
   let { lesson, onSkip }: { lesson: Lesson; onSkip: () => void } = $props();
 
   const line = $derived(lesson.lines[0] ?? null);
@@ -16,7 +18,12 @@
   const phone = new MediaQuery(MOBILE_QUERY, false);
   const onItsSide = new MediaQuery(SIDEWAYS_QUERY, false);
   const sideways = $derived(phone.current && onItsSide.current);
-  let box = $state<ReturnType<typeof SpeechBox>>();
+  let go = $state<HTMLButtonElement>();
+  $effect(() => {
+    // Whoever plays with a keyboard goes on from the answer.
+    if (lesson.picked !== null) go?.focus();
+  });
+  let box = $state<ReturnType<typeof TalkBox>>();
   const calm =
     typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -40,9 +47,7 @@
     (the button does the same for a keyboard) -->
   <div class="over theme-table" onclick={next} data-testid="roca-talk">
     <div class="talk">
-      {#key line}
-        <SpeechBox bind:this={box} who={line.who} text={t(line.key)} whole={calm} />
-      {/key}
+      <TalkBox bind:this={box} talk={lesson} whole={calm} />
       <div class="buttons">
         <button
           type="button"
@@ -53,7 +58,13 @@
           }}>{t("truco.lesson.skip")}</button
         >
         <!-- svelte-ignore a11y_autofocus -->
-        <button type="button" class="btn btn-primary go" autofocus>{t("truco.comic.next")}</button>
+        <button
+          type="button"
+          class="btn btn-primary go"
+          bind:this={go}
+          autofocus
+          {...off(lesson.asking)}>{t("truco.comic.next")}</button
+        >
       </div>
     </div>
   </div>
