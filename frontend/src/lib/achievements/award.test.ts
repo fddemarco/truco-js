@@ -13,15 +13,7 @@ vi.mock("./play", () => ({ sync: vi.fn(async () => false) }));
 
 import { emptyPurse, purse, WELCOME } from "$lib/shop/purse.svelte";
 import type { TableView } from "$lib/table/types";
-import {
-  ACHIEVEMENTS,
-  awardFor,
-  collect,
-  countOf,
-  prizesOf,
-  toCollect,
-  uncollected,
-} from "./award";
+import { ACHIEVEMENTS, awardFor, collect, countOf, prizesOf, uncollected } from "./award";
 import { book, openBook, parseBook, reachedIn, setCounts } from "./book.svelte";
 import { levelKey, reached } from "./levels";
 import { sync } from "./play";
@@ -107,13 +99,15 @@ describe("the fósforos of an achievement", () => {
 
   const each = (id: string) => ACHIEVEMENTS.truco.list.find((a) => a.id === id)!;
 
+  const due = () => ACHIEVEMENTS.truco.list.filter((a) => uncollected("truco", a).length).length;
+
   it("wait to be collected, and are paid once", async () => {
     await awardFor(over("a"), [0], []);
     // Ganador and Solista, in wood.
-    expect([earned(), toCollect("truco")]).toEqual([0, 2]);
+    expect([earned(), due()]).toEqual([0, 2]);
     collect("truco", each("ganador"));
     collect("truco", each("ganador"));
-    expect([earned(), toCollect("truco")]).toEqual([20, 1]);
+    expect([earned(), due()]).toEqual([20, 1]);
     expect(uncollected("truco", each("ganador"))).toEqual([]);
   });
 
@@ -136,9 +130,9 @@ describe("the fósforos of an achievement", () => {
     shop.on = false;
     await awardFor(over("a"), [0], []);
     collect("truco", each("ganador"));
-    expect([earned(), toCollect("truco")]).toEqual([0, 0]);
+    expect([earned(), due()]).toEqual([0, 0]);
     shop.on = true;
-    expect(toCollect("truco")).toBe(2);
+    expect(due()).toBe(2);
   });
 
   it("are known for every level", () => {

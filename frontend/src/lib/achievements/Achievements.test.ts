@@ -1,22 +1,42 @@
 import { fireEvent, render, screen, within } from "@testing-library/svelte";
-import { afterEach, expect, it } from "vitest";
+import { tick } from "svelte";
+import { afterEach, expect, it, vi } from "vitest";
+import { shallowPage } from "$lib/components/shallowPage.fixture.svelte";
+import { openSheet } from "$lib/setup/sheets";
 import { flags, type Flags } from "$lib/flags";
 import Achievements from "./Achievements.svelte";
 import { emptyPurse, purse } from "$lib/shop/purse.svelte";
 import { setCounts } from "./book.svelte";
 
-afterEach(() => setCounts({}));
+vi.mock("$app/state", () => ({ page: shallowPage }));
+vi.mock("$lib/setup/sheets", () => ({ openSheet: vi.fn(), closeSheets: vi.fn() }));
+
+afterEach(() => {
+  setCounts({});
+  shallowPage.state = {};
+});
 const tile = (id: string) => within(screen.getByTestId(`achievement-${id}`));
 
-it("says the level of each achievement and how far the next is", () => {
+const sheet = () => screen.getByTestId("achievement-sheet").textContent;
+
+it("says the name and the level of each achievement, and the rest on a tap", async () => {
   setCounts({ "truco.ganador": 12, "truco.mano_a_mano": 2, "truco.paliza": 1 });
   render(Achievements, { game: "truco" });
   tile("ganador").getByText("Piedra");
-  tile("ganador").getByText("12 de 25 para Bronce");
   tile("mano_a_mano").getByText("Plata");
-  tile("mano_a_mano").getByText("Sigue: Campeón nacional");
   tile("paliza").getByText("Lograda");
   expect(tile("mudo").queryByText("Lograda")).toBeNull();
+  expect(screen.queryByText("Partidos ganados")).toBeNull();
+
+  await fireEvent.click(tile("ganador").getByRole("button", { name: /Ganador/ }));
+  expect(openSheet).toHaveBeenCalledWith("ganador");
+  shallowPage.state = { sheet: "ganador" };
+  await tick();
+  expect(sheet()).toContain("Partidos ganados");
+  expect(sheet()).toContain("12 de 25 para Bronce");
+  shallowPage.state = { sheet: "mano_a_mano" };
+  await tick();
+  expect(sheet()).toContain("Sigue: Campeón nacional");
 });
 
 it("pays what an achievement has won when it is collected", async () => {
@@ -30,7 +50,7 @@ it("pays what an achievement has won when it is collected", async () => {
     const had = purse.fosforos;
     await fireEvent.click(tile("ganador").getByRole("button", { name: /^Cobrar/ }));
     expect(purse.fosforos).toBe(had + 20);
-    expect(tile("ganador").queryByRole("button")).toBeNull();
+    expect(tile("ganador").queryByRole("button", { name: /^Cobrar/ })).toBeNull();
   } finally {
     switches.shop = before;
     emptyPurse();
