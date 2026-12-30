@@ -54,6 +54,7 @@ Taken from chapter 1's finished pictures. It isn't painted: asking for “a pain
 2. **One master picture of each place**, wide, with the style right. Don't go on until it is good.
 3. **The other drawings of that place**, with the master attached.
 4. **REUSE drawings by editing** the first one: select the part, say only what changes, and “keep everything else exactly the same”.
+   Download both: an edit takes the place of the original in the project.
 5. **After many edits** the faces drift: start again from the reference pictures.
 6. **Novata's version last:** edit the finished picture and change only the character.
 

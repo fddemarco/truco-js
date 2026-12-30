@@ -127,6 +127,8 @@ describe("the comics", () => {
     expect(comicDue("provincial")).toBe("road");
     readComic("road");
     expect(comicDue("provincial")).toBeNull();
+    setStory({ hero: "novato", won: ["barrial", "provincial"] });
+    expect(comicDue("nacional")).toBe("country");
     setStory({ hero: "novata" });
     expect(comicsOf("barrial")).toEqual([]);
     expect(parseStory('{"read":["opening","x"]}').read).toEqual(["opening"]);

@@ -2,7 +2,7 @@
 
 It tells the whole end of the story.
 What the mode does today is in [story-mode.md](story-mode.md).
-Chapters 1 and 2 are in the app, with Novato as the player: their shots are in `frontend/src/lib/story/comics/`, `opening.ts` and `teacher.ts` for the first and `road.ts` for the second. The rest still has to be drawn.
+Chapters 1 to 3 are in the app, with Novato as the player: their shots are in `frontend/src/lib/story/comics/`, `opening.ts` and `teacher.ts` for the first, `road.ts` for the second and `country.ts` for the third. The rest still has to be drawn.
 **This is not a prompt.** A row of these tables says what happens, and leaves out what the rest of the document says. How to ask an image model for a drawing is in [story-prompts.md](story-prompts.md).
 
 Ninth draft: 187 drawings, 175 for the main story and 12 in three optional interludes. 67 of them are transitions that join one scene to the next.
@@ -370,7 +370,7 @@ The trouble with only speaking in cantos.
 | 3.1 | `facedown` | He leaves his three cards face down, next to his mate. |  | Deja las tres cartas boca abajo, al lado del mate.<br>**Roca:** Me voy a dormir. | NEW, KEY, MOTIF |
 | 3.1a | `walks` | Over your shoulder, he walks away between the empty tables. In front of you are his cards and his mate, still steaming. |  | Nunca lo viste dejar una mano por la mitad. | NEW ×2, TRANSITION |
 | 3.2 | `doorway` | His back in a bright doorway. He has stopped, with a hand on the frame. |  | En la puerta, se detiene. Parece que va a decir algo.<br>No lo dice. | NEW, KEY |
-| 3.3 | `cup` | You could look at his cards. You put a cup on top of them. |  | Sus cartas están ahí. Nadie te ve.<br>Les ponés una taza encima. | NEW ×2, KEY, MOTIF |
+| 3.3 | `cup` | You could look at his cards. You put a cup on top of them. |  | El del bar se durmió. Sus cartas están ahí, y nadie te ve.<br>Les ponés una taza encima. | NEW ×2, KEY, MOTIF |
 | 3.3a | `lamp` | The frosted window again, from outside. It snows. One lamp is still on, over a small shape with its head on the table. |  |  | REUSE 1.5c (light, + you) ×2, TRANSITION |
 | 3.4 | `morning` | Morning. You slept at the table, and the cup is where it was. |  | A la mañana, la taza sigue en su lugar. | REUSE 3.3 (light) ×2 |
 | 4.1 | `coffee` | Roca comes back with two coffees. He serves you first. |  | Roca vuelve con dos cafés. El primero es para vos. | NEW ×2, KEY |
@@ -380,7 +380,8 @@ The trouble with only speaking in cantos.
 | 4.3b | `theatre` | The entrance of a big theatre in a city, at night. People come up the steps from every side, some in ponchos, some with snow on their hats. |  | El Nacional. Llegó gente de todas partes, cada una con su truco. | NEW, TRANSITION |
 | 4.4 | `rivals` | The whole width: the five rivals. |  | Chispa, Penumbra, Timbera, Cometa y Barracuda.<br>**Roca:** Cada lugar, su truco. | NEW |
 
-The lines are a first draft, until its pictures are done. 1.5a is drawn as three pictures, one for each slice.
+1.5a is three pictures, one for each slice.
+What the box says is in `lib/truco/messages.ts`, in both languages.
 
 ## Interlude: Barracuda
 
@@ -653,12 +654,12 @@ Each one gets a reference sheet before the drawings start.
 | --- | --- | --- | --- | --- |
 | Chapter 1 | 32 | done for Novato | | 19, Novata’s |
 | Chapter 2 | 22 | done for Novato | | 15, Novata’s |
-| Chapter 3 | 30 | 26 | 4 | 48 |
+| Chapter 3 | 30 | done for Novato | | 22, Novata’s |
 | Chapter 4 | 25 | 21 | 4 | 42 |
 | Chapter 5 | 27 | 21 | 6 | 39 |
 | Chapter 6 | 39 | 31 | 8 | 53 |
 | Three interludes | 12 | 9 | 3 | 21 |
-| Total | 187 | 108 | 25 | 237 |
+| Total | 187 | 82 | 21 | 211 |
 
 - **Files** counts Novato’s and Novata’s versions apart. The second is made by editing the first: the same picture with the other avatar in it.
 - **Clothes** don’t multiply anything: each chapter is seen at one point of the story, so you wear one outfit in it.

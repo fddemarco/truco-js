@@ -151,6 +151,118 @@ const messages = gameMessages({
     "truco.comic.road.rivals.0": "Payador, Baqueano, Escribana y Promesera.",
     "truco.comic.road.rivals.1": "Ahora, a treinta.",
     "truco.comic.road.rivals.alt": "Los cuatro rivales, detrás de una mesa con paño verde.",
+    "truco.comic.country.canto": "¡TRUCO!",
+    "truco.comic.country.whisper": "truco",
+    "truco.comic.country.accepts": "Quiero.",
+    "truco.comic.country.platform.0":
+      "El Provincial ya es tuyo. El Nacional queda lejos, y el tren no espera.",
+    "truco.comic.country.platform.1": "¡Cuidado con la funda!",
+    "truco.comic.country.platform.alt":
+      "De noche, desde un tren que ya sale, ayudás a Roca a subir. Él abraza una funda larga.",
+    "truco.comic.country.train.0":
+      "Rumbo al Nacional: cinco lugares, y en cada uno el truco es otro.",
+    "truco.comic.country.train.alt":
+      "Un tren con las ventanas encendidas cruza la llanura, al pie de montañas nevadas.",
+    "truco.comic.country.map.0": "Montaña, azúcar, sierras, mar y nieve.",
+    "truco.comic.country.map.1": "En cada lugar vas a jugar vos. Yo miro.",
+    "truco.comic.country.map.alt":
+      "Un mapa con dibujos, unidos por una fila de fósforos. La mano de Roca pone el último.",
+    "truco.comic.country.dawn.0": "Cuando te despertás, afuera ya es Mendoza.",
+    "truco.comic.country.dawn.alt":
+      "Por la ventanilla del tren amanece sobre los viñedos y los picos nevados.",
+    "truco.comic.country.mendoza.0": "Mendoza. Una mesa de cajones, en plena cosecha.",
+    "truco.comic.country.mendoza.1": "Antes de cada carta, lo mirás a Roca.",
+    "truco.comic.country.mendoza.2": "Están ricas, las uvas.",
+    "truco.comic.country.mendoza.alt":
+      "En un viñedo jugás con unos cosechadores, y buscás a Roca con la mirada. Él come uvas.",
+    "truco.comic.country.truck.0": "Atrás quedan las viñas. De a poco, todo es caña de azúcar.",
+    "truco.comic.country.truck.alt":
+      "Vos y Roca viajan en la caja de un camión, entre cajones de uvas.",
+    "truco.comic.country.tucuman.0": "Tucumán. Es la hora de la siesta, así que se canta bajito.",
+    "truco.comic.country.tucuman.1": "Espiás a Roca. Duerme con un solo ojo.",
+    "truco.comic.country.tucuman.alt":
+      "En un patio todos duermen la siesta. Cantás truco en voz baja y mirás a Roca de reojo.",
+    "truco.comic.country.tiptoe.0":
+      "Acá, ganar es fácil. Lo difícil es irse sin despertar a nadie.",
+    "truco.comic.country.tiptoe.alt":
+      "Te vas en puntas de pie, con las zapatillas en la mano. Roca te abre el portón.",
+    "truco.comic.country.cordoba.0": "Córdoba. Te cuentan chistes para que no pienses.",
+    "truco.comic.country.cordoba.1": "Pero hay uno que no se ríe. Ese tiene cartas.",
+    "truco.comic.country.cordoba.2": "Esta vez no lo mirás a Roca.",
+    "truco.comic.country.cordoba.alt":
+      "En una mesa en la vereda todos se ríen a carcajadas. Vos mirás al único que está serio.",
+    "truco.comic.country.sea.0":
+      "Las sierras se van achicando, hasta que no queda ninguna. Queda el mar.",
+    "truco.comic.country.sea.alt":
+      "En el micro mirás el mar con la nariz contra el vidrio. Roca duerme al lado.",
+    "truco.comic.country.wind.0": "Mar del Plata. Con este viento, cada carta lleva su piedra.",
+    "truco.comic.country.wind.1": "Traje churros. ¿Empezamos?",
+    "truco.comic.country.wind.2": "Ya ganaste.",
+    "truco.comic.country.wind.alt":
+      "En la rambla festejás con los brazos en alto. Roca llega con una bolsa de churros, sorprendido.",
+    "truco.comic.country.south.0": "Y después, el sur.",
+    "truco.comic.country.south.alt":
+      "Un micro va por la ruta en tres paisajes: la playa, la estepa y la nieve.",
+    "truco.comic.country.snow.0":
+      "La última parada antes del Nacional. No hay otra luz en kilómetros.",
+    "truco.comic.country.snow.alt":
+      "De noche, en la nieve, vos y Roca llegan a una casita roja con un farol encendido.",
+    "truco.comic.country.window.alt":
+      "Por una ventana con escarcha se ve un bar vacío, con una estufa y un televisor prendido.",
+    "truco.comic.country.bar.0": "Una noche larga, un mazo y nieve. Esta vez jugás contra él.",
+    "truco.comic.country.bar.1": "En la tele, un hombre levanta una copa. No sonríe.",
+    "truco.comic.country.bar.2": "«Ese sí que es campeón», dice el del bar.",
+    "truco.comic.country.bar.alt":
+      "Vos y Roca juegan a las cartas en un bar. En el televisor, Tiburón sostiene una copa.",
+    "truco.comic.country.still.0": "La mano de Roca se queda en el aire.",
+    "truco.comic.country.still.alt":
+      "Roca mira para arriba, hacia el televisor, con una mano quieta sobre la mesa.",
+    "truco.comic.country.truco.0": "Dudó. Lo ves sin que nadie te lo diga al oído.",
+    "truco.comic.country.truco.alt":
+      "Te levantás de la silla y le gritás truco a Roca, con tus cartas en la mano.",
+    "truco.comic.country.answer.0": "Roca abre la boca para contestarte.",
+    "truco.comic.country.answer.1": "No le sale nada.",
+    "truco.comic.country.answer.alt":
+      "La cara de Roca, muy triste, mitad roja por la estufa y mitad azul por el televisor.",
+    "truco.comic.country.facedown.0": "Deja las tres cartas boca abajo, al lado del mate.",
+    "truco.comic.country.facedown.1": "Me voy a dormir.",
+    "truco.comic.country.facedown.alt":
+      "Desde arriba, la mano de Roca deja tres cartas boca abajo en la mesa.",
+    "truco.comic.country.walks.0": "Nunca lo viste dejar una mano por la mitad.",
+    "truco.comic.country.walks.alt":
+      "Roca se va entre las mesas vacías. Frente a vos quedan sus cartas y su mate.",
+    "truco.comic.country.doorway.0": "En la puerta, se detiene. Parece que va a decir algo.",
+    "truco.comic.country.doorway.1": "No lo dice.",
+    "truco.comic.country.doorway.alt":
+      "La silueta de Roca, de espaldas, en una puerta muy iluminada.",
+    "truco.comic.country.cup.0": "El del bar se durmió. Sus cartas están ahí, y nadie te ve.",
+    "truco.comic.country.cup.1": "Les ponés una taza encima.",
+    "truco.comic.country.cup.alt": "Ponés una taza dada vuelta sobre las tres cartas de Roca.",
+    "truco.comic.country.lamp.alt":
+      "Por la ventana, de noche: una sola lámpara prendida, y vos con la cabeza sobre la mesa.",
+    "truco.comic.country.morning.0": "A la mañana, la taza sigue en su lugar.",
+    "truco.comic.country.morning.alt":
+      "Dormís sobre la mesa. Delante de vos, la taza sigue tapando las cartas.",
+    "truco.comic.country.coffee.0": "Roca vuelve con dos cafés. El primero es para vos.",
+    "truco.comic.country.coffee.alt":
+      "De mañana, Roca te sirve un café. En la mesa, la taza sigue sobre las cartas.",
+    "truco.comic.country.asks.0": "¿No las miraste?",
+    "truco.comic.country.asks.1": "Le decís que no con la cabeza.",
+    "truco.comic.country.asks.alt": "Roca te mira, sorprendido, y vos le sonreís.",
+    "truco.comic.country.quiero.0": "Roca levanta sus cartas. Anoche le quedó algo sin contestar.",
+    "truco.comic.country.quiero.alt": "Vos y Roca, con las cartas en la mano, se miran y se ríen.",
+    "truco.comic.country.footprints.0": "Nadie pregunta quién ganó.",
+    "truco.comic.country.footprints.1": "Abrigate.",
+    "truco.comic.country.footprints.alt":
+      "Vos y Roca se alejan por la nieve, y sus huellas van una al lado de la otra.",
+    "truco.comic.country.theatre.0":
+      "El Nacional. Llegó gente de todas partes, cada una con su truco.",
+    "truco.comic.country.theatre.alt":
+      "De noche, una multitud sube las escaleras de un gran teatro.",
+    "truco.comic.country.rivals.0": "Chispa, Penumbra, Timbera, Cometa y Barracuda.",
+    "truco.comic.country.rivals.1": "Cada lugar, su truco.",
+    "truco.comic.country.rivals.alt":
+      "Los cinco rivales en el escenario de un teatro, bajo un cartel que dice Ignitro.",
     "truco.comic.teacher.waits.0":
       "La noche siguiente, Roca ya está en su mesa. La silla de enfrente es tuya.",
     "truco.comic.teacher.waits.1": "Paciencia.",
@@ -507,6 +619,120 @@ const messages = gameMessages({
     "truco.comic.road.rivals.0": "Payador, Baqueano, Escribana and Promesera.",
     "truco.comic.road.rivals.1": "Now, to thirty.",
     "truco.comic.road.rivals.alt": "The four rivals, behind a table with green felt.",
+    "truco.comic.country.canto": "¡TRUCO!",
+    "truco.comic.country.whisper": "truco",
+    "truco.comic.country.accepts": "Quiero.",
+    "truco.comic.country.platform.0":
+      "The Provincial is yours. The Nacional is far away, and the train won't wait.",
+    "truco.comic.country.platform.1": "Careful with the bag!",
+    "truco.comic.country.platform.alt":
+      "At night, from a train that is already leaving, you pull Roca on board. He hugs a long suit bag.",
+    "truco.comic.country.train.0":
+      "On the way to the Nacional: five places, and in each one truco is a different game.",
+    "truco.comic.country.train.alt":
+      "A train with its windows lit crosses the plain, under mountains with snow.",
+    "truco.comic.country.map.0": "Mountains, sugar, hills, sea and snow.",
+    "truco.comic.country.map.1": "In each place, you play. I'll watch.",
+    "truco.comic.country.map.alt":
+      "A map with drawings, joined by a row of matches. Roca's hand lays the last one.",
+    "truco.comic.country.dawn.0": "When you wake up, it's already Mendoza outside.",
+    "truco.comic.country.dawn.alt":
+      "Through the train's window, dawn over the vineyards and the snowy peaks.",
+    "truco.comic.country.mendoza.0":
+      "Mendoza. A table made of crates, in the middle of the harvest.",
+    "truco.comic.country.mendoza.1": "Before each card, you look at Roca.",
+    "truco.comic.country.mendoza.2": "Good grapes, these.",
+    "truco.comic.country.mendoza.alt":
+      "In a vineyard you play with some grape pickers, and look over at Roca. He is eating grapes.",
+    "truco.comic.country.truck.0":
+      "The vines stay behind. Little by little, everything is sugar cane.",
+    "truco.comic.country.truck.alt":
+      "You and Roca ride on the back of a truck, among crates of grapes.",
+    "truco.comic.country.tucuman.0": "Tucumán. It's siesta time, so you sing it very quietly.",
+    "truco.comic.country.tucuman.1": "You peek at Roca. He sleeps with one eye only.",
+    "truco.comic.country.tucuman.alt":
+      "In a yard, everybody is asleep. You sing truco in a whisper and peek at Roca.",
+    "truco.comic.country.tiptoe.0":
+      "Winning is easy here. The hard part is leaving without waking anybody.",
+    "truco.comic.country.tiptoe.alt":
+      "You leave on tiptoe with your shoes in your hand. Roca holds the gate open.",
+    "truco.comic.country.cordoba.0": "Córdoba. They tell you jokes so that you can't think.",
+    "truco.comic.country.cordoba.1": "But one of them isn't laughing. That one has cards.",
+    "truco.comic.country.cordoba.2": "This time, you don't look at Roca.",
+    "truco.comic.country.cordoba.alt":
+      "At a table in the street everybody roars with laughter. You watch the only one who doesn't.",
+    "truco.comic.country.sea.0":
+      "The hills get smaller and smaller, until there are none left. Only the sea.",
+    "truco.comic.country.sea.alt":
+      "On the bus you look at the sea with your nose against the glass. Roca sleeps beside you.",
+    "truco.comic.country.wind.0": "Mar del Plata. In this wind, every card has its stone.",
+    "truco.comic.country.wind.1": "I've brought churros. Shall we start?",
+    "truco.comic.country.wind.2": "You've already won.",
+    "truco.comic.country.wind.alt":
+      "On the promenade you celebrate with your arms up. Roca arrives with a bag of churros, surprised.",
+    "truco.comic.country.south.0": "And then, the south.",
+    "truco.comic.country.south.alt":
+      "A bus on the road in three landscapes: the beach, the steppe and the snow.",
+    "truco.comic.country.snow.0":
+      "The last stop before the Nacional. There's no other light for miles.",
+    "truco.comic.country.snow.alt":
+      "At night, in the snow, you and Roca reach a small red house with a lamp lit.",
+    "truco.comic.country.window.alt":
+      "Through a frosted window, an empty bar with a stove and a television on.",
+    "truco.comic.country.bar.0": "A long night, a deck and snow. This time you play against him.",
+    "truco.comic.country.bar.1": "On the television, a man holds up a cup. He isn't smiling.",
+    "truco.comic.country.bar.2": "“Now that's a champion,” says the man at the bar.",
+    "truco.comic.country.bar.alt":
+      "You and Roca play cards in a bar. On the television, Tiburón holds a cup.",
+    "truco.comic.country.still.0": "Roca's hand stays in the air.",
+    "truco.comic.country.still.alt":
+      "Roca looks up, towards the television, with one hand still over the table.",
+    "truco.comic.country.truco.0": "He hesitated. You see it, with nobody whispering in your ear.",
+    "truco.comic.country.truco.alt":
+      "You rise from your chair and shout truco at Roca, your cards in your hand.",
+    "truco.comic.country.answer.0": "Roca opens his mouth to answer you.",
+    "truco.comic.country.answer.1": "Nothing comes out.",
+    "truco.comic.country.answer.alt":
+      "Roca's face, very sad, half red from the stove and half blue from the television.",
+    "truco.comic.country.facedown.0": "He leaves his three cards face down, beside the mate.",
+    "truco.comic.country.facedown.1": "I'm going to bed.",
+    "truco.comic.country.facedown.alt":
+      "From above, Roca's hand leaves three cards face down on the table.",
+    "truco.comic.country.walks.0": "You've never seen him leave a mano halfway.",
+    "truco.comic.country.walks.alt":
+      "Roca walks away between the empty tables. In front of you are his cards and his mate.",
+    "truco.comic.country.doorway.0": "At the door, he stops. He seems about to say something.",
+    "truco.comic.country.doorway.1": "He doesn't.",
+    "truco.comic.country.doorway.alt": "Roca's silhouette, from behind, in a very bright doorway.",
+    "truco.comic.country.cup.0":
+      "The man at the bar is asleep. Roca's cards are right there, and nobody can see you.",
+    "truco.comic.country.cup.1": "You put a cup on top of them.",
+    "truco.comic.country.cup.alt": "You put a cup upside down on Roca's three cards.",
+    "truco.comic.country.lamp.alt":
+      "Through the window, at night: only one lamp on, and you with your head on the table.",
+    "truco.comic.country.morning.0": "In the morning, the cup is where it was.",
+    "truco.comic.country.morning.alt":
+      "You sleep at the table. In front of you, the cup still covers the cards.",
+    "truco.comic.country.coffee.0": "Roca comes back with two coffees. The first one is for you.",
+    "truco.comic.country.coffee.alt":
+      "In the morning, Roca serves you a coffee. On the table, the cup still covers the cards.",
+    "truco.comic.country.asks.0": "You didn't look?",
+    "truco.comic.country.asks.1": "You shake your head.",
+    "truco.comic.country.asks.alt": "Roca looks at you, surprised, and you smile at him.",
+    "truco.comic.country.quiero.0":
+      "Roca picks up his cards. Last night he left something unanswered.",
+    "truco.comic.country.quiero.alt": "You and Roca, cards in hand, look at each other and laugh.",
+    "truco.comic.country.footprints.0": "Nobody asks who won.",
+    "truco.comic.country.footprints.1": "Wrap up warm.",
+    "truco.comic.country.footprints.alt":
+      "You and Roca walk away through the snow, your footprints side by side.",
+    "truco.comic.country.theatre.0":
+      "The Nacional. People have come from everywhere, each with their own truco.",
+    "truco.comic.country.theatre.alt": "At night, a crowd goes up the steps of a grand theatre.",
+    "truco.comic.country.rivals.0": "Chispa, Penumbra, Timbera, Cometa and Barracuda.",
+    "truco.comic.country.rivals.1": "Every place has its truco.",
+    "truco.comic.country.rivals.alt":
+      "The five rivals on the stage of a theatre, under a sign that says Ignitro.",
     "truco.comic.teacher.waits.0":
       "The next night, Roca is already at his table. The chair in front of him is yours.",
     "truco.comic.teacher.waits.1": "Patience.",
