@@ -7,6 +7,7 @@ import type { Hero } from "../story.svelte";
 import { artUrl } from "$lib/art";
 import type { Character } from "$lib/avatar/avatar";
 import { OPENING } from "./opening";
+import { ROAD } from "./road";
 import { TEACHER } from "./teacher";
 
 /** The words over a picture: a canto, a laugh, a score. All of it is in percent of the picture: `x` and `y` are the middle,
@@ -63,7 +64,7 @@ export interface Shot {
 }
 
 /** In the order they are seen. */
-const COMICS = { opening: OPENING, teacher: TEACHER } satisfies Record<string, Shot[]>;
+const COMICS = { opening: OPENING, teacher: TEACHER, road: ROAD } satisfies Record<string, Shot[]>;
 export type ComicId = keyof typeof COMICS;
 export const COMIC_IDS = Object.keys(COMICS) as ComicId[];
 
@@ -83,4 +84,5 @@ export const pictureOf = (comic: ComicId, { id, picture = `${comic}/${id}` }: Sh
 export const DRAWN: Record<ComicId, readonly Hero[]> = {
   opening: ["novato"],
   teacher: ["novato"],
+  road: ["novato"],
 };

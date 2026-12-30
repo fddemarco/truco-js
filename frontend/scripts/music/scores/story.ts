@@ -276,4 +276,80 @@ const maestro: Song = {
   ];
 }
 
-export default { lluvia, club, roca, partido, silencio, risa, maestro };
+/** The road, and a town that wakes up: a milonga of the country, with a harmonica that looks out of the window. */
+const viaje: Song = {
+  tempo: 100,
+  bar: 4,
+  band: {
+    harmonica: { plays: "harmonica", pan: 0.25, room: 0.5, gain: -3 },
+    guitar: { plays: "guitar", pan: -0.25, room: 0.35 },
+    tune: { plays: "steelGuitar", pan: 0.1, room: 0.4, gain: -1 },
+    bass: { plays: "doubleBass", room: 0.2, gain: -2 },
+    kit: { plays: "brushes", room: 0.3, gain: -4 },
+  },
+  form: [],
+};
+{
+  const milonga = comp("B.12F.31", { range: ["d3", "d4"], size: 3, ring: true });
+  const low = bass("R--5--R-");
+  const wheels = drums({ shaker: "o.oxo.ox" });
+  const base = { guitar: milonga, bass: low, kit: wheels };
+  viaje.form = [
+    { chords: "D | A7", parts: { guitar: milonga, kit: wheels } },
+    {
+      chords: "D | D | G | D | Em | A7 | D | A7",
+      parts: {
+        ...base,
+        tune: "a4/8 d5 f#5/4 e5/8 d5 a4/4 | f#4/8 a4 d5/2 r/4 | b4/8 d5 g5/4 f#5/8 e5 d5/4 | a4/2. r/4 | g4/8 b4 e5/4 d5/8 b4 g4/4 | a4/8 c#5 e5/4 g5 e5 | f#5/4. e5/8 d5/2 | e5/2 r",
+      },
+    },
+    {
+      chords: "G | D | A7 | D | G | D | E7 | A7",
+      parts: {
+        ...base,
+        harmonica:
+          "b4/4. d5/8 g5/2 | f#5/4. d5/8 a4/2 | c#5/4 e5 g5 e5 | f#5/2. r/4 | g5/4. f#5/8 d5/2 | a4/4 d5 f#5/2 | e5/4. d5/8 b4/4 g#4 | a4/2. r/4",
+      },
+    },
+  ];
+}
+
+/** The asado under the ombú: a chacarera, with a bombo and a fiddle. */
+const asado: Song = {
+  tempo: 112,
+  bar: 3,
+  band: {
+    violin: { plays: "fiddle", pan: 0.3, room: 0.45, gain: -2 },
+    guitar: { plays: "guitar", pan: -0.3, room: 0.3 },
+    bass: { plays: "doubleBass", room: 0.15, gain: -1 },
+    bombo: { plays: "roomKit", room: 0.4, gain: -2 },
+  },
+  form: [],
+};
+{
+  const strum = comp("B.xx.u", { range: ["e3", "e4"], size: 3 });
+  const low = bass("R--.5-");
+  const bombo = drums({ tomLow: "..x.x.", rim: "o..o.o" });
+  const base = { guitar: strum, bass: low, bombo };
+  asado.form = [
+    { chords: "Am | G | F | E7", parts: { guitar: strum, bombo } },
+    {
+      chords: "Am | Dm | E7 | Am | C | G7 | E7 | Am",
+      parts: {
+        ...base,
+        violin:
+          "a4/8 c5 e5 a5/4 g5/8 | f5/8 e5 d5 f5/4. | e5/8 d5 b4 g#4/4 b4/8 | c5/4. a4/4. | e5/8 g5 c6 g5/4 e5/8 | f5/8 g5 f5 d5/4. | b4/8 c5 d5 e5/4 g#4/8 | a4/2.",
+      },
+    },
+    {
+      chords: "F | G7 | C | Am | Dm | E7 | Am | E7",
+      parts: {
+        ...base,
+        violin:
+          "a5/4 f5 c5 | b4/8 d5 g5 f5/4. | e5/4 g5 e5 | c5/4. a4/4. | d5/8 f5 a5 f5/4 d5/8 | e5/8 d5 b4 g#4/4. | a4/8 b4 c5 e5/4 c5/8 | b4/2.",
+      },
+    },
+  ];
+}
+
+export default { lluvia, club, roca, partido, silencio, risa, maestro, viaje, asado };
