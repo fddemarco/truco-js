@@ -1,7 +1,7 @@
 # Novata's story: the script
 
 The scenes of [Novata's story](novata-story.md), drawing by drawing.
-Chapters 1 to 3 are written, as a first draft, and nothing of them is drawn or in the app.
+The six chapters are written, as a first draft, and nothing of them is drawn or in the app.
 How to read the tables, the places and the tags: [Novato's script](story-script.md#how-it-is-told).
 
 ## What is different here
@@ -176,7 +176,7 @@ The four notes of "La silla" sound once at 3.5, on the piano, and don't finish.
 | 4.1 | The window is turning grey. They are both looking at the wall. | **Novata:** ¿Y si nos vamos?<br>**Cantera:** ¿A dónde?<br>**Novata:** A ganarla. | NEW, KEY |
 | 4.2 | Cantera laughs. Then she looks at her, and stops. | **Cantera:** Vos nunca te fuiste a ningún lado. | NEW |
 | 4.3 | Novata alone at the door, with her bag and all the keys. Behind her, one lamp is lit over a blue chair, pushed in and straight. The cat isn't on it any more. | Alguien va a tener que regar las plantas.<br>Le dejé una nota al barman. | NEW, KEY, MOTIF |
-| 4.4 | The bus stop, in a pink light. Cantera has a sports bag, and Novata has the keys on her wrist. | **Cantera:** ¿Le avisaste a alguien?<br>**Novata:** Sí. Que volvemos el domingo. | NEW, KEY |
+| 4.4 | The bus stop, in a pink light. Cantera has a sports bag, with the poster rolled up in it, and Novata has the keys on her wrist. | **Cantera:** ¿Le avisaste a alguien?<br>**Novata:** Sí. Que volvemos el domingo. | NEW, KEY |
 | 4.5 | Through the back window of the bus, the street gets smaller, as from the taxi. In the middle of it, a black cat is walking the same way as they are. | **Novata:** No es mía. | NEW, TRANSITION, KEY |
 
 **"Volvemos el domingo"** is what her sister said when she left.
@@ -329,7 +329,7 @@ Nobody answers.
 | --- | --- | --- | --- |
 | 3.1 | Not yet day. Compadre crows on the bow with all his soul. Two hammocks shake. | **Cantera:** Lo voy a hacer sopa. | NEW, TRANSITION |
 | 3.2 | The shop, in order: tins in rows, candles by size, sacks squared. Camalote on the ladder with his mouth open. | **Camalote:** ¿Dónde está todo?<br>**Novata:** En su lugar. | REUSE 1.2 (order), KEY |
-| 3.3 | In three slices, he looks for the coffee, for the matches and for his pencil. | **Camalote:** ¿El café?<br>**Novata:** Con la C.<br>**Camalote:** ¿La C de qué? | NEW |
+| 3.3 | In three slices, he looks for the coffee, for the matches and for his pencil. The one thing that he has found, the key of the engine on a cork painted in three greens, he puts in her hand. | **Camalote:** ¿El café?<br>**Novata:** Con la C.<br>**Camalote:** ¿La C de qué? Tomá, guardame la del motor. | NEW, KEY |
 | 3.4 | He bangs the radio with his palm, and it crackles. Novata looks up. | **Novata:** Anoche alguien decía algo. *Tadaima*.<br>**Camalote:** Ah, eso. Me lo explicó un cocinero. Es lo que dicen cuando llegan a su casa. | NEW, KEY, MOTIF |
 | 3.5 | The two of them and the radio, which has gone quiet. | **Novata:** ¿Y qué les contestan?<br>**Camalote:** No sé. Siempre me quedo dormido antes. | REUSE 3.4 (faces), KEY |
 | 3.6 | Behind the sacks of yerba, two green eyes. Nocturna is lying on Novata's bag, and looks as if she had paid for her ticket. | **Camalote:** ¿Es tuya?<br>**Novata:** No.<br>Pero le corté un pedazo de queso. | NEW, KEY, MOTIF |
@@ -535,3 +535,372 @@ The four notes of "La silla" sound at 7.2, on the accordion, and stop before the
 
 - **How long the partidos are.** Two of the cup and a few manos in one chapter may be too much, and the one to 30 could go to 15.
 - **How to say the foreign lines.** Somebody who speaks Portuguese has to check them.
+
+## Chapter 4: La carta
+
+33 drawings.
+From that Monday to the night of Tuesday.
+
+**What it is for:** Novata is seen, can't bear it, and does to others what was done to her.
+Then she finds out who is there when nobody needs her.
+
+**There is no partido.** It is the only chapter without truco.
+She has left the table.
+
+| Part | How long | What happens |
+| --- | --- | --- |
+| 1. The crow | 6 drawings | A ridiculous chase |
+| 2. The letter | 6 drawings | Nobody laughs |
+| 3. The island | 8 drawings | A whole day with nothing to do |
+| 4. The song | About 3:00, and it waits | She finds her own rhythm |
+| 5. The key | 7 drawings | Somebody is waiting for her |
+
+### The places
+
+**The anchorage.** The boat has stopped among islands, some days below the fork.
+Still water, willows down to it, and not a house.
+
+**The island.** Small: a strip of sand, three willows, a trunk that the river left there, hollow.
+Across the water the boat can be seen, as big as a matchbox.
+She hasn't gone far, and it is the farthest she has ever been.
+
+**The letter.** One sheet, folded in four so many times that it has become four sheets.
+We never see the words, only hear them.
+
+### 1. The crow
+
+"Se quemó el arroz" is playing from the start: Cantera is washing up and singing it, badly.
+
+| Drawing | What we see | In the box | Tags |
+| --- | --- | --- | --- |
+| 0.1 | Monday, noon, at anchor. Washing on every rope, and among the socks a crow, black and very interested. |  | NEW, TRANSITION |
+| 0.2 | In three slices: the beak, the envelope, the bag without the envelope. |  | NEW, KEY, MOTIF |
+| 0.3 | Compadre attacks, Camalote jumps, and the line of washing comes down on both of them. | **Camalote:** ¡Se lleva la lista! | NEW |
+| 0.4 | The crow on the mast, very pleased. Cantera is throwing it potatoes. | **Cantera:** ¡Son las compras, tarado, no se comen! | NEW |
+| 0.5 | Novata climbs up from below with the pot in her hands. She sees what is in the beak. |  | NEW, KEY |
+| 0.6 | A potato hits. The envelope comes down, turning, and Camalote catches it with his hat, and bows. | **Camalote:** ¡Señoras y señores! | NEW |
+
+The player can throw potatoes too.
+None of them hits until the last.
+
+### 2. The letter
+
+| Drawing | What we see | In the box | Tags |
+| --- | --- | --- | --- |
+| 1.1 | Camalote on the bench, with the sheet at arm's length, in the voice that he sells with. Cantera is still singing behind him. | **Camalote:** "Un trabajo en el puerto. Una pieza con ventana. Una grúa roja." | NEW, KEY |
+| 1.2 | The same, a little nearer. His voice is running out by itself. | **Camalote:** "Pulga. El río acá es más ancho. Te gustaría." | REUSE 1.1 (face), KEY |
+| 1.3 | Cantera, with a wet plate. She has stopped in the middle of a word: "nosotros al rev". |  | NEW, KEY |
+| 1.4 | The three of them, and between them the letter. Nobody has moved. | **Cantera:** ¿Quién es Pulga?<br>**Cantera:** ¿Y cuándo nos ibas a decir? | NEW, KEY |
+| 1.5 | Novata, with the smile of chapter 1. | **Novata:** Bueno, che. El flete salía más barato entre tres. | NEW, KEY, MOTIF |
+| 1.6 | Their two faces. | **Cantera:** Yo dejé el club.<br>**Camalote:** Yo hace diez días que no vendo nada.<br>**Cantera:** Podrías haber avisado. | NEW, KEY |
+
+**The cut.** The music stops on "al rev", with no echo, and from here to the island there isn't a single note.
+
+The joke is the worst thing that she says in the whole story, and she says it smiling.
+Cantera doesn't shout, for once.
+"Podrías haber avisado" are Novata's own words to the cat.
+
+### 3. The island
+
+No music, and no box: from the moment she unties the rowing boat, she doesn't talk to the player either.
+
+| Drawing | What we see | Tags |
+| --- | --- | --- |
+| 2.1 | Her hands untie the rowing boat. They are used to knots, and do it before she has thought. | NEW, KEY |
+| 2.2 | Dusk. The rowing boat from above, and the oars leaving circles. On the bow of the big one, Nocturna, sitting, who hasn't come. | NEW, KEY, MOTIF |
+| 2.3 | Night. She is asleep in the bottom of the rowing boat, on the sand, with the bag for a pillow. | NEW, TRANSITION |
+| 2.4 | Noon. The sun is very high, and she is still asleep. Far off, very small, a rooster is crowing at the wrong bank. | NEW |
+| 2.5 | She has tidied the island: the branches by size, the stones in a row. She looks at it. There is nobody to say thank you. | NEW, KEY |
+| 2.6 | She messes up the stones with her foot. | NEW, KEY |
+| 2.7 | She eats bread, sitting on the trunk. She smells the stick of cinnamon that was in her pocket, makes a face, and throws it into the river. | NEW, KEY, MOTIF |
+| 2.8 | Night again. On the sand, a wool hat, a hoodie, two shoes. In the black water, a head and a great many stars. | NEW, KEY |
+
+**What the player can do:** touch things.
+Each one sounds as it is, once, and nothing else happens: no points, no answer, no hurry.
+Some players will look for what they have to do.
+There is nothing that they have to do.
+
+### 4. The song
+
+"Nadie mirando" is the only song that waits.
+The sketch (`novata-songs/v1/4-nadie-mirando.wav` in the project's files) is a guide to its mood and not to its times, because here the player sets them.
+
+| Part | Drawing | What we see | What the player does | Lyrics |
+| --- | --- | --- | --- | --- |
+| English, no rhythm | 3.1 | She comes out of the water and sits on the trunk, wrapped in the sack that the bread came in. She starts to talk, and it is half sung. | **Nothing, and that is how it goes on.** Each line comes when the player has left the screen alone for a while. | I cooked for two until thirteen… |
+| The last line in English | 3.2 | Very near. Her hand is on the hollow trunk. | A light on the hand. The song has stopped, and it won't go on by itself. | I started folding up the chairs. |
+| Spanish, one knock | 3.3 | She knocks once, and is startled by the noise. | **Knocks.** The time between one knock and the next is the time of the song. | No me gusta madrugar.<br>No me gusta la canela… |
+| More open | 3.4 | She is on her feet on the trunk, singing to the whole river, out of tune and very loud. | Knocks as they like. The piano and her own voice, broken in pieces, follow them. | Canté fuerte, y no hubo nadie. |
+| Bare voice | 3.5 | She has sat down again. She has heard herself. | The hand comes off the wood by itself. | Si nadie me está mirando, ¿de qué color es mi risa? |
+| After | 3.6 | She laughs. It isn't the laugh of the other chapters: it is lower, and has a snort in it. |  |  |
+
+- **English is the mask, and Spanish is the truth,** and the player's hand is what takes her from one to the other.
+- **If the player never knocks,** she does it, after a long time, once.
+  Then she waits again.
+- **The box comes back at 3.6** with one line: "Ah. Era así."
+- **What the final song needs:** in the sketch a pulse begins at 0:31, and here there can't be any before the Spanish.
+  It has to be made in two parts, with the voice apart from everything else.
+  From 2:29 the sketch leaves the voice alone, and that ending is the right one.
+
+### 5. The key
+
+| Drawing | What we see | In the box | Tags |
+| --- | --- | --- | --- |
+| 4.1 | She looks for a match at the bottom of the bag, and takes out the whole ring of keys to get to it. | Siempre hay un fósforo. | NEW |
+| 4.2 | Very near, in the light of the match: among all the others, a key tied to a cork painted in three greens. | Esta no es de casa. | NEW, KEY, MOTIF |
+| 4.3 | Across the water, the boat. It hasn't moved. One lamp is lit on deck. | Es la del motor.<br>No se pudieron ir a ningún lado. | NEW, KEY |
+| 4.4 | The match goes out. | Los dejé esperando. | NEW, KEY |
+| 4.5 | She rows in the dark. Ahead, over the water, two green eyes. |  | NEW, KEY, MOTIF |
+| 4.6 | The side of the boat. Two faces above, and she is standing below with the key in her hand. She doesn't climb up. | **Novata:** No estoy bien.<br>**Novata:** Me fui sin avisar. ¿Se quedan conmigo? | NEW, KEY |
+| 4.7 | Cantera's arm, stretched down to the water. Behind her, Camalote is putting a third plate on the bench. | **Cantera:** Subí, dale. Que se enfría.<br>**Camalote:** Es arroz. | NEW, KEY, TRANSITION |
+
+- **She says it herself:** "Los dejé esperando."
+  She doesn't say who it reminds her of, and nobody else does either.
+- **Camalote gave her the key** in chapter 2, when she tidied the boat and it was the only thing that he could find.
+  He gave it to her because everybody does.
+- **It is a Tuesday,** any Tuesday, like the one in Promesera's story.
+  The game never points it out.
+
+### Still to decide
+
+- **How long the silence can last.** It is the bravest part of the story, and the first to try with real players.
+- **How to tell a player who can't hear** that the song is waiting: her hand on the wood can glow a little stronger each time.
+
+## Chapter 5: Domingo
+
+27 drawings.
+One Sunday, from the morning to the night.
+
+**What it is for:** the reunion doesn't mend anything.
+Two people who love each other find out how much they don't know, and one of them asks.
+
+| Part | How long | What happens |
+| --- | --- | --- |
+| 1. The fork | 6 drawings | They give up the final |
+| 2. The door | 5 drawings | A dog begins it |
+| 3. The song | 2:02 | They cook, and don't talk about it |
+| 4. What was said | 6 drawings | They talk about it |
+| 5. The partido | One, to 15 | The two sisters are partners |
+| 6. Before going | 5 drawings | The first real question |
+
+### The places
+
+**The fork.** The river opens in two round a point with a lighthouse.
+On the right, flags, boats and far-off music: the final.
+On the left, brown water, and behind the trees the arm of a red crane.
+
+**The house.** One floor, near the docks, with a yellow door.
+A bicycle, a line with one person's washing, and a small white dog.
+
+**The kitchen.** A table for four, a stove, and a radio on the fridge.
+Three of the chairs are the same.
+**The fourth is painted pale blue,** and is pushed in, straight.
+Nobody mentions it, in this chapter or ever.
+
+**Her sister:** about thirty, with Novata's face and tired eyes.
+She has a cloth on her shoulder, and doesn't put it down in the whole chapter.
+
+### 1. The fork
+
+| Drawing | What we see | In the box | Tags |
+| --- | --- | --- | --- |
+| 0.1 | The point, the lighthouse and the two rivers. The engine is idling. | **Camalote:** Para allá, la final. Es hoy a las seis. | NEW, KEY |
+| 0.2 | Novata has seen the crane. | **Novata:** Vamos a la final. A lo de mi hermana voy otro día.<br>**Novata:** Estoy bien. | NEW, KEY, MOTIF |
+| 0.3 | Cantera takes the poster out of her pocket and unfolds it. She looks at the cup for a long time. |  | NEW, KEY, MOTIF |
+| 0.4 | Camalote looks at the other picture, the post with its rope. |  | NEW, KEY, MOTIF |
+| 0.5 | Very near: his bare foot pushes the tiller. |  | NEW, KEY |
+| 0.6 | From behind, the boat goes to the left. On the water, a small paper boat, made of a poster. | **Cantera:** Era fea, la copa. | NEW, KEY |
+
+At six, wherever they are in the chapter, a horn sounds, very far away.
+Cantera and Camalote look at each other, and go on with what they were doing.
+
+### 2. The door
+
+| Drawing | What we see | In the box | Tags |
+| --- | --- | --- | --- |
+| 1.1 | The street of the docks. Novata with the envelope in her hand, checking a number that she has known by heart for years. | Catorce. | NEW |
+| 1.2 | Before she can knock, Pochoclo comes round the corner of the house like a cannonball, and jumps on her. He has never seen her in his life. | **Novata:** ¡Pará! ¡Hola! ¡Si no me conocés! | NEW, KEY |
+| 1.3 | She is on the ground, covered in dog, laughing with her new laugh. The door has opened. We see two feet in slippers. |  | NEW, KEY |
+| 1.4 | The two of them, at the same height at last. | **Hermana:** Qué alta que estás, Pulga. | NEW, KEY |
+| 1.5 | Nobody hugs anybody. Her sister looks at the other two, and at the rooster. | **Hermana:** ¿Comieron algo? | NEW |
+
+### 3. The song
+
+The first sketch (`novata-songs/v1/5-domingo.wav` in the project's files) sings with one voice, and the chapter is written for that.
+**Novata sings both sisters:** her own lines, and the answers that she has invented for years.
+The real one, in front of her, only talks about the rice.
+
+What they say aloud is in the box, and what she sings is over the picture.
+
+| Time | Drawing | What we see | In the box |
+| --- | --- | --- | --- |
+| 0:00 | 2.1 | Their two backs, at the stove. They hold the spoon in the same way. | **Hermana:** Con canela, como a vos te gusta. |
+| 0:28 | 2.2 | Hands: one looks for the salt, and the other is already passing it. | **Hermana:** ¿Sigue el kiosco?<br>**Novata:** Cambió de dueño. |
+| 1:05 | 2.3 | The table being laid. Novata takes the first chair that she finds, which is the blue one, and sits. Her sister has stopped with the plates in her hands. | **Hermana:** ¿Y llueve mucho, allá?<br>**Novata:** Lo normal. |
+| 1:40 | 2.4 | Very near, the two faces in the glass of the window, one beside the other. |  |
+| 2:02 | 2.5 | Everything stops: the music, the spoon, the dog. | **Novata:** ¿Y por qué no volviste? |
+
+- **The last line of the song is the first that she says aloud.** She had never invented an answer for it.
+- **What the player does:** passes things, the salt, a plate, the cloth.
+  Handed over in time, the two halves of the tune come closer.
+  Late, they clash.
+- **The times** are measured and not heard.
+  It is certain that the sketch goes silent from 2:01 to 2:05, and what it sings in each part has to be checked by ear.
+
+### 4. What was said
+
+No music.
+
+| Drawing | What we see | In the box | Tags |
+| --- | --- | --- | --- |
+| 3.1 | Her sister, with the cloth. | **Hermana:** No me fui de vos. | NEW, KEY |
+| 3.2 | Novata. | **Novata:** Pero yo estaba ahí. | NEW, KEY |
+| 3.3 | The letter, on the table, in its four pieces. | **Hermana:** Te escribí que te gustaría.<br>**Novata:** No escribiste *vení*. | NEW, KEY, MOTIF |
+| 3.4 | Her sister opens her mouth. Behind her, the milk is rising in the pan. |  | NEW, KEY |
+| 3.5 | The milk boils over. The two of them get up at the same time, reach for the same knob, and their hands bump. | **Las dos:** Dejá, yo. | NEW, KEY |
+| 3.6 | The gas is off. They stay there, side by side, looking at the mess. Cantera and Camalote, in the doorway, have been looking at the ceiling for some time. | **Camalote:** ¿Jugamos a algo? | NEW, TRANSITION |
+
+She has no answer, and the chapter doesn't give her one.
+
+### 5. The partido
+
+Truco in pairs, to 15: the two sisters against Cantera and Camalote.
+**It is the last one of the story.**
+
+- **They get each other's señas wrong.** The gestures are the same (C.2), but these faces have changed since they learned them.
+  The first times, what the player reads on her sister's face is something else, and the card that comes out isn't the one they expected.
+  Each mano they get a little better at it.
+- **Winning or losing doesn't change anything.**
+- **The music** is the end of the sketch, from 2:07: no voice, and the two halves of the tune fit a little more with each seña that is understood.
+
+| When | What they say |
+| --- | --- |
+| The first deal | **Hermana:** ¿Te acordás?<br>**Novata:** Me enseñaste vos. |
+| The first seña read wrong | **Novata:** ¿Eso era un tres?<br>**Hermana:** Era un beso. Un dos.<br>**Novata:** Antes lo hacías distinto.<br>**Hermana:** Antes tenías diez años. |
+| The third mano | **Cantera:** Hacen la misma cara cuando mienten. |
+| The horn, far away | Cantera and Camalote look at each other.<br>**Camalote:** Truco. |
+| The first seña read right | Neither of them says anything. They both see it. |
+| The end | **Hermana:** Una más. |
+
+### 6. Before going
+
+| Drawing | What we see | In the box | Tags |
+| --- | --- | --- | --- |
+| 4.1 | Night. The plates are empty but one, which has only been stirred. Pochoclo is asleep. | **Hermana:** No comiste nada. | NEW |
+| 4.2 | Novata, and the plate. | **Novata:** Nunca me gustó la canela. | NEW, KEY |
+| 4.3 | Her sister sits down, for the first time in the whole day. | **Hermana:** ¿Y qué te gusta? | NEW, KEY |
+| 4.4 | Novata thinks. It takes her a while, and nobody helps her. | **Novata:** Nadar de noche.<br>**Novata:** Lo demás lo estoy viendo. | NEW, KEY |
+| 4.5 | The house from outside, with one window lit. On the sill, where the dog can't see her, a black cat has just arrived. |  | NEW, TRANSITION, MOTIF |
+
+### Still to decide
+
+- **Who sings.** With another way of making the song, the sister could have a voice of her own, and the scene stays the same.
+- **The blue chair.** It says that she was waiting too, and that she painted it alone.
+  If players don't see it, nothing is lost.
+
+## Chapter 6: La silla, otra vez
+
+26 drawings.
+From the next morning to a night some weeks later.
+
+**What it is for:** nothing has changed, and she is somebody else in it.
+The same room, the same words and the same tune, and now they are true.
+
+| Part | How long | What happens |
+| --- | --- | --- |
+| 1. Three goodbyes | 6 drawings | None of them with a joke |
+| 2. The light | 4 drawings | Somebody else had left it on |
+| 3. The song | 1:53, with a pause | Lamp by lamp, the other way round |
+| 4. The chair | 6 drawings | "¿Está ocupada?" |
+
+### 1. Three goodbyes
+
+| Drawing | What we see | In the box | Tags |
+| --- | --- | --- | --- |
+| 0.1 | Morning, at the yellow door. Her sister is folding and unfolding the cloth. | **Hermana:** Hay una pieza. Está llena de cosas. Digo, se pueden sacar. | NEW, KEY |
+| 0.2 | Novata has understood. It is the word that she had looked for in the letter, said very badly. | **Novata:** Ya sé.<br>**Novata:** Me voy a casa. | NEW, KEY |
+| 0.3 | At the corner. This time it is she who is leaving, and it is her sister's arm that is up. | **Novata:** Te llamo el domingo.<br>**Hermana:** Llamame cualquier día. | NEW, KEY, MOTIF |
+| 0.4 | The port of the bus. Camalote, on his boat, with the engine running. | **Camalote:** Bueno. Mañana me voy.<br>**Cantera:** Ya te estás yendo. | NEW |
+| 0.5 | Novata gives him back the key with the cork. He looks at it, and gives it to her again. | **Camalote:** Tenela vos. Por si vuelvo. | NEW, KEY, MOTIF |
+| 0.6 | Through the back window of the bus, the green boat. It is still tied up. |  | NEW, TRANSITION |
+
+### 2. The light
+
+This is the night of Novato's last chapter, seen from the other side.
+It has to make sense to somebody who hasn't played his.
+
+| Drawing | What we see | In the box | Tags |
+| --- | --- | --- | --- |
+| 1.1 | Deep in the night, the street, in the rain. In the club there is a light on. | Yo no la dejé. | NEW, KEY, MOTIF |
+| 1.2 | From behind the bar, between two hats: at the table at the back, Roca and Novato are playing as if nobody else were in the world. | **Cantera:** Mi abuelo se está riendo. | NEW, KEY |
+| 1.3 | Behind the bar, squeezed together: Novata, Cantera, Escribana and Promesera. Promesera has looked at Novata, and at the keys. | **Promesera:** ¿Pesan? | NEW, KEY |
+| 1.4 | Sunrise. A cup has fallen on the floor and broken. Everybody is laughing. |  | NEW, TRANSITION |
+
+### 3. The song
+
+The room is dark again, and Novata is at the door.
+In chapter 1 each lamp took something away.
+**Now the player turns them on,** and each person who comes in brings the sound of a chapter.
+
+The song covers some weeks.
+The times come from the sketch (`novata-songs/v1/6-la-silla-otra-vez.wav` in the project's files).
+It has the same grid as "La silla", so its verses start at the same seconds.
+The break, the return of the band and the bare ending are clear in the sound.
+
+| Time | Drawing | What we see | What the player does | Lyrics |
+| --- | --- | --- | --- | --- |
+| 0:00 | 2.1 | Her own kitchen, for the first time, in the morning. A lamp is lit over the table, and it is broad day. | Turns it off. It goes out at once. | Apagué la luz de la cocina… |
+| 0:32 | 2.2 | In slices, doors that open, and keys that go back to their hands: Marta, the barman, the man of the kiosk. | Gives the keys back, one by one. Each neighbour stays to sing. | Le devolví las llaves a Marta… |
+| 0:45 | 2.3 | One is left, new and shiny. It is a copy of her own, and she puts it in Cantera's hand. |  | y nadie se me murió. |
+| 0:53 | 2.4 | The club. Tables pushed together, and everybody who has got a key back is eating. | Turns on the lamps. | I'm fine, I'm fine… |
+| 1:10 | 2.5 | The music stops. Cantera, standing in front of Roca's table. | Nothing. | **Cantera:** Estoy triste. |
+| 1:14 | 2.6 | The door. Camalote, soaked, with Compadre under his arm, and in his other hand a rope with nothing at the end. | Nothing. | **Camalote:** Mañana… vemos. |
+| 1:20 | 2.7 | Novata comes out of the kitchen with a tray, and sees them all at the same table. She says it very quietly, to nobody. | Nothing. | ただいま |
+| 1:23 | 2.8 | Everybody, and the band at once. | Every lamp is lit, and each tap is a voice. | I'm fine, I'm fine, (¡llegaste tarde!)… |
+| 1:44 | 2.9 | Dawn. The club is empty, a happy mess, and she hasn't tidied it. Only the lamp over the blue chair is lit. She pulls the cord. | **The last lamp.** It goes out. | Es que ya es de día, |
+| 1:50 | 2.10 | The door, open, full of sun, and nobody in it. |  | y salgo. |
+
+**The pause at 1:10.** The game holds the silence for as long as this takes:
+
+> **Cantera:** Estoy triste.
+> **Cantera:** Me dolió que no me llevaras.
+> Roca looks at her for a while. He pushes out a chair with his foot.
+> **Roca:** Sentate.
+
+**The answer at 1:20.** It is Camalote who says it first: *okaeri*.
+Everybody looks at him.
+
+> **Camalote:** Me quedé despierto.
+
+Then they all say it.
+On the screen, for the first time, both words are translated: "Ya llegué." "Bienvenida."
+
+**"Llegaste tarde"** is said by Novata and Cantera at once.
+He doesn't know what to do with his face.
+It is what he had wanted to hear, in some port, since that storm.
+
+### 4. The chair
+
+| Drawing | What we see | In the box | Tags |
+| --- | --- | --- | --- |
+| 3.1 | Novata on the telephone, in the street, eating an ice cream. | **Hermana:** ¿Qué pasó?<br>**Novata:** Nada. Es miércoles. | NEW, KEY |
+| 3.2 | Another night, every lamp lit and every table full. Nocturna is asleep on the blue chair. | No es mía. Pero se queda. | NEW, MOTIF |
+| 3.3 | The door. Somebody we don't know, from behind, with wet hair and a bag, looking for a place. |  | NEW, KEY |
+| 3.4 | The same somebody, at Novata's table. We only see a hand, near the back of the blue chair. | **Alguien:** Perdón. ¿Está ocupada? | NEW, KEY, MOTIF |
+| 3.5 | The cat opens one eye, stretches as long as she is, and gets down. |  | NEW, KEY |
+| 3.6 | Novata, from in front. She pulls out the chair. | **Novata:** No.<br>**Novata:** Sentate. | NEW, KEY |
+
+The screen goes dark, and the four notes of "La silla" sound, on one guitar.
+This time there is a fifth.
+
+### How the chapter joins the others
+
+- **"Sentate"** is Roca's word, and here it is said twice, by two people who learned it from him.
+- **The copy of the key** answers a line of chapter 1: "y nadie tiene la mía".
+- **Novato's ending** has an empty chair too, pushed out for Tiburón.
+  His is offered to somebody who comes back, and hers to somebody new.
+
+### Still to decide
+
+- **Voices apart.** Cantera's, Camalote's and everybody's lines have to be recorded outside the song, because Flow Music sings with one voice in each.
+- **Whether she keeps Camalote's key.** Here she does.
