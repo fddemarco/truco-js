@@ -1107,6 +1107,35 @@ describe("GameTable on a phone", () => {
     expect(table.dataset.focus).not.toBe(before);
   });
 
+  it("has the Señas button by the moves, for whoever plays the whole team too", () => {
+    const button = () =>
+      within(screen.getByTestId("actions")).queryByRole("button", { name: "Señas" });
+    setup(makeView(), mobile);
+    expect(button()).toBeTruthy();
+    cleanup();
+    setup(makeView(), { ...mobile, mates: [0, 2, 4] });
+    expect(button()).toBeTruthy();
+  });
+
+  it("makes the face of a seña one against one, at any time, and sends nothing", async () => {
+    vi.useFakeTimers();
+    for (const mode of ["strict", "interactive"] as const) {
+      const view = makeView({ mode, actions: [], to_act: 1 });
+      const { onAct, onSena } = setup({ ...view, seats: view.seats.slice(0, 2) }, mobile);
+      const face = () => screen.getByTestId("sena-trigger").querySelector("img")!.src;
+      const rest = face();
+      await fireEvent.click(screen.getByTestId("sena-button"));
+      const wink = screen.getByTestId<HTMLButtonElement>("sena-slot-sena_02");
+      expect(wink.disabled).toBe(false);
+      await fireEvent.pointerDown(wink, { pointerId: 1 });
+      await fireEvent.pointerUp(wink, { pointerId: 1 });
+      expect(face()).not.toBe(rest);
+      expect(onAct).not.toHaveBeenCalled();
+      expect(onSena).not.toHaveBeenCalled();
+      cleanup();
+    }
+  });
+
   it("makes a seña from the tray, short with a tap and longer held", async () => {
     vi.useFakeTimers();
     const { onSena } = setup(makeView({ mode: "interactive" }), mobile);

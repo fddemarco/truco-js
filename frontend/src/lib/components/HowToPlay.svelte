@@ -6,6 +6,7 @@
   import { t, type MessageKey } from "$lib/i18n.svelte";
   import { keyLabel, PLAY_COMMANDS, type PlayCommand } from "$lib/keys";
   import { bindings, profile } from "$lib/profile.svelte";
+  import { appScreen } from "$lib/screen.svelte";
   import { variantsOf } from "$lib/setup/variants";
   import { TRUCO_EXAMPLES } from "$lib/tutorial/guide";
   import Avatar from "./Avatar.svelte";
@@ -73,12 +74,14 @@
     <h2 class={heading}>{t("guide.controls")}</h2>
     <ControlScheme />
     <KeyList keys={listed(MAIN)} testid="howto-keys" />
-    <details class="pointer-coarse:hidden">
-      <summary class="cursor-pointer py-1 font-semibold text-slate-700">
-        {t("howto.moreKeys")}
-      </summary>
-      <KeyList keys={listed(rest)} />
-    </details>
+    {#if appScreen.keys}
+      <details>
+        <summary class="cursor-pointer py-1 font-semibold text-slate-700">
+          {t("howto.moreKeys")}
+        </summary>
+        <KeyList keys={listed(rest)} />
+      </details>
+    {/if}
   </section>
 
   <section class="space-y-2">
@@ -97,10 +100,10 @@
             <p class="font-bold text-slate-900">{SENA_NAMES[s]}</p>
             <p class="text-slate-700">{t(`sena.gesture.${SPOTS[s][0]}` as MessageKey)}</p>
           </div>
-          <kbd
-            class="mr-1 min-w-8 rounded-md border border-slate-300 bg-white px-2 text-center font-mono font-bold pointer-coarse:hidden"
-            aria-label={t("howto.senas.key")}>{keyLabel(keys[s]) || "—"}</kbd
-          >
+          {#if appScreen.keys}<kbd
+              class="mr-1 min-w-8 rounded-md border border-slate-300 bg-white px-2 text-center font-mono font-bold"
+              aria-label={t("howto.senas.key")}>{keyLabel(keys[s]) || "—"}</kbd
+            >{/if}
         </li>
       {/each}
     </ul>

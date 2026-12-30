@@ -40,6 +40,7 @@ afterEach(() => {
   window.matchMedia = originalMatchMedia;
   Object.assign(appScreen, {
     touch: false,
+    keys: true,
     supported: false,
     installed: false,
     fullscreen: false,
@@ -88,6 +89,19 @@ describe("watchScreen", () => {
     expect(appScreen.canInstall).toBe(true);
     window.dispatchEvent(new Event("appinstalled"));
     expect(appScreen.canInstall).toBe(false);
+  });
+
+  it("shows the keys on a computer, and neither on a touch screen nor on a narrow one", () => {
+    for (const [on, keys] of [
+      [[], true],
+      [["pointer: coarse"], false],
+      [["max-width: 767px"], false],
+    ] as const) {
+      media([...on]);
+      unwatch = watchScreen();
+      expect(appScreen.keys).toBe(keys);
+      unwatch();
+    }
   });
 
   it("follows the page in and out of full screen", () => {

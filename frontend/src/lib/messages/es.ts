@@ -358,17 +358,22 @@ export const es = {
   "controls.touchTitle": "Cartas, cantos y señas",
   "controls.touch.cards": "Cartas: tocá una para jugarla, o arrastrala hasta la mesa.",
   "controls.keyHints":
-    "Teclas: en la computadora, Tab muestra u oculta las teclas y la barra de señas (las teclas andan igual).",
-  "controls.touch.cantos":
-    "Cantos: los botones están siempre en el mismo lugar, abajo a la derecha (abajo de todo en el teléfono). Arriba, el envido; abajo, No quiero, Quiero y Truco. El ícono es irse al mazo. En gris, lo que ahora no se puede cantar. Con las reglas interactivas, la flecha muestra las demás jugadas.",
-  "controls.touch.senas":
-    "Señas: en el teléfono, tocá tu cara, arriba a la derecha o en la mesa, y elegí una; si la mantenés apretada, dura más. En la computadora, mantené apretada una cara de la barra de la izquierda. Los bots hacen las suyas cuando los estás mirando: la mesa empieza mirando a tu compañero.",
+    "Teclas: Tab muestra u oculta las teclas y la barra de señas (las teclas andan igual).",
+  "controls.desk.cantos":
+    "Cantos: los botones están siempre en el mismo lugar, abajo a la derecha. Arriba, el envido; abajo, No quiero, Quiero y Truco. El ícono es irse al mazo. En gris, lo que ahora no se puede cantar. Con las reglas interactivas, la flecha muestra las demás jugadas.",
+  "controls.phone.cantos":
+    "Cantos: los botones están siempre en el mismo lugar, abajo de todo. Arriba, el envido; abajo, No quiero, Quiero y Truco. El ícono es irse al mazo. En gris, lo que ahora no se puede cantar. Con las reglas interactivas, la flecha muestra las demás jugadas.",
+  "controls.desk.senas":
+    "Señas: mantené apretada una cara de la barra de la izquierda. Los bots hacen las suyas cuando los estás mirando: la mesa empieza mirando a tu compañero.",
+  "controls.phone.senas":
+    "Señas: tocá el botón Señas, abajo de todo, o tu cara en la mesa, y elegí una; si la mantenés apretada, dura más. Los bots hacen las suyas cuando los estás mirando: la mesa empieza mirando a tu compañero.",
   "controls.touch.look":
     "Mirar: tocá a un rival, o deslizá hacia los costados sobre la mesa, para mirarlo a la cara.",
   "touch.senas": "Señas",
   "touch.senasTimed": "Tocá una para hacerla. Si la mantenés, dura más.",
   "touch.senasStrict": "Tocá una para hacerla.",
   "touch.senasWait": "Con este reglamento, las señas se hacen en tu turno.",
+  "touch.senasAlone": "Uno contra uno no le avisan a nadie: son para despistar.",
   "touch.rotate": "Girá el teléfono: la mesa se juega en vertical.",
   "help.title": "Cómo jugar y teclas",
   "help.howto": "Cómo jugar",
