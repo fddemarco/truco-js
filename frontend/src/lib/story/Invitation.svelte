@@ -35,7 +35,6 @@
   const text = $derived(
     t(`truco.story.invite.${lines[at]}` as MessageKey, {
       rivals: tier.rivals.length,
-      target: tier.target,
       name: pupil,
     }),
   );

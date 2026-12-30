@@ -129,8 +129,6 @@
         <p class="mx-auto max-w-prose">
           {t("truco.story.seriesText", {
             name: champion.name,
-            best: tier.series.bestOf,
-            target: tier.series.target,
             need: toWin(tier.series.bestOf),
           })}
         </p>
@@ -187,15 +185,6 @@
   {/if}
 
   {#if !league}
-    <p class="font-semibold text-amber-300">
-      {tier.legs === 2
-        ? t("truco.story.format", { rivals: tier.rivals.length, target: tier.target })
-        : t("truco.story.formatBest", {
-            rivals: tier.rivals.length,
-            best: tier.bestOf,
-            target: tier.target,
-          })}
-    </p>
     <RocaSays text={t(`truco.story.${id}.roca`)} />
     <button type="button" class="btn btn-primary big" onclick={restart}
       >{t("truco.story.begin")}</button
