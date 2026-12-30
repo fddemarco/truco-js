@@ -267,7 +267,7 @@ export const es = {
   "profile.howSeries": "{league}: ganale la serie",
   "profile.championClothes": "Campeón",
   "profile.secret": "Nadie sabe quién es. Quizás la historia lo cuente.",
-  "profile.toWin": "Por ganar en la Historia",
+  "profile.toWin": "Modo Historia",
   "profile.toWinHint": "Tocá uno para ver cómo se gana.",
   "profile.anyCharacter": "Cualquiera (el que quede libre en la mesa)",
   "settings.title": "Ajustes",

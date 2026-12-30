@@ -49,7 +49,7 @@ describe("the profile", () => {
 
   it("tells only how one still to win is won, and not who it is", async () => {
     render(ProfilePage);
-    const locked = part("Por ganar en la Historia");
+    const locked = part("Modo Historia");
     const tap = async (c: Character) => {
       const at = toWinWith(profile.character).indexOf(c);
       const tile = locked.getAllByRole("button")[at];
@@ -80,7 +80,7 @@ describe("the profile", () => {
 
   it("keeps the end of the story to itself", async () => {
     render(ProfilePage);
-    await fireEvent.click(part("Por ganar en la Historia").getAllByRole("button").at(-1)!);
+    await fireEvent.click(part("Modo Historia").getAllByRole("button").at(-1)!);
     expect(title()).toBe("???");
     expect(screen.queryByText(BACKSTORIES.roca.story.es)).toBeNull();
     expect(screen.queryByText(BACKSTORIES.roca.line.es)).toBeNull();

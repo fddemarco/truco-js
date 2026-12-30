@@ -19,7 +19,7 @@ afterEach(() => {
   emptyPurse();
   setStory({});
 });
-const toWin = () => within(screen.getByRole("group", { name: "Por ganar en la Historia" }));
+const toWin = () => within(screen.getByRole("group", { name: "Modo Historia" }));
 const avatars = () => within(screen.getByRole("group", { name: "Personaje" }));
 
 describe("the avatar picker", () => {
