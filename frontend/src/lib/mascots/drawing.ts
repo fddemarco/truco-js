@@ -83,12 +83,12 @@ const sheen = (d: string, w = 4) => `<path d="${d}" stroke="${SHEEN}" stroke-wid
 type Side = -1 | 1;
 
 const catEye = (s: Side) => `
-  <g class="eye" style="transform-origin:${s * 15}px 0">
+  <g class="side ${s < 0 ? "l" : "r"}" style="transform-origin:${s * 15}px 0"><g class="eye" style="transform-origin:${s * 15}px 0">
     <ellipse class="glow" cx="${s * 15}" cy="0" rx="16" ry="13" fill="url(#cat-eye-glow)"/>
     <path d="M${s * 25} -4.500Q${s * 18} -10.5 ${s * 10} -6Q${s * 5} -2 ${s * 6} 3.500Q${s * 12} 8.5 ${s * 19} 5.500Q${s * 24} 2 ${s * 25} -4.500Z" fill="url(#cat-iris)" stroke="${NIGHT}" stroke-width="2.4"/>
-    <g class="look"><ellipse class="pupil" cx="${s * 15}" cy="-.5" rx="2.3" ry="6" fill="${NIGHT}" style="transform-origin:${s * 15}px 0"/><circle cx="${s * 15 + 3.2}" cy="-3.5" r="1.5" fill="#fff"/></g>
+    <g class="dart"><g class="look"><ellipse class="pupil" cx="${s * 15}" cy="-.5" rx="2.3" ry="6" fill="${NIGHT}" style="transform-origin:${s * 15}px 0"/><circle cx="${s * 15 + 3.2}" cy="-3.5" r="1.5" fill="#fff"/></g></g>
     <path d="M${s * 28} -7.500Q${s * 17} -12 ${s * 5} -4" stroke="${NIGHT}" stroke-width="3.4"/>
-  </g>`;
+  </g></g>`;
 const catShut = (s: Side, c: string) =>
   `<g class="shut ${c}"><path d="M${s * 25} -3Q${s * 15} 6 ${s * 6} 2.5" stroke="#8f8ab0" stroke-width="2.4"/></g>`;
 
@@ -96,17 +96,19 @@ const earShape = (s: Side) =>
   `M${s * 31} -3C${s * 34} -22 ${s * 35} -40 ${s * 31} -54C${s * 20} -45 ${s * 11} -35 ${s * 6} -24Z`;
 const catEar = (s: Side, c: string) =>
   `<g class="ear ${c}" style="transform-origin:${s * 20}px -18px">${one([earShape(s)])}<path d="M${s * 27.5} -17C${s * 29.5} -28 ${s * 29.5} -38 ${s * 28} -45C${s * 21} -38 ${s * 15.5} -32 ${s * 12} -26C${s * 19} -25 ${s * 24} -22 ${s * 27.5} -17Z" fill="#8a615f"/><path d="M${s * 13} -25L${s * 21} -34M${s * 17} -23L${s * 25} -33" stroke="${COAT}" stroke-width="2.4"/></g>`;
-const catHead = `
-  ${catEar(-1, "l")}${catEar(1, "r")}
+/* It turns without another drawing: what is nearer to you moves further (`face`, `snout`), and her
+   ears, behind, the other way. */
+const catHead = `<g class="head">
+  <g class="ears">${catEar(-1, "l")}${catEar(1, "r")}</g>
   ${one(["M0-27C15-29 27-21 30.5-7C32.5 4 27 12 20 18C17 27 9 31.5 0 31.500S-17 27-20 18C-27 12-32.5 4-30.5-7C-27-21-15-29 0-27Z"])}
-  <path d="M0-20V-10M-6-19l1.5 7M6-19l-1.5 7M-24 9q3 4 7 5M24 9q-3 4-7 5" stroke="${SHEEN}" stroke-width="2.4"/>
-  <path d="M-3.5-5L-5 11M3.5-5L5 11" stroke="${SHEEN}" stroke-width="2"/>
-  <ellipse cx="-7" cy="20" rx="8.5" ry="6" fill="${MUZZLE}"/><ellipse cx="7" cy="20" rx="8.5" ry="6" fill="${MUZZLE}"/>
-  <g class="open">${catEye(-1)}${catEye(1)}</g>${catShut(-1, "l")}${catShut(1, "r")}
-  <path d="M-5.5 11.500Q0 9.5 5.5 11.500Q4 16.5 0 17.500Q-4 16.5-5.5 11.500Z" fill="#5a4a5c"/><path d="M-3 12.200Q0 11 3 12.2" stroke="#8b7a90" stroke-width="1.3"/>
+  <g class="face"><path d="M0-20V-10M-6-19l1.5 7M6-19l-1.5 7M-24 9q3 4 7 5M24 9q-3 4-7 5" stroke="${SHEEN}" stroke-width="2.4"/></g>
+  <g class="snout"><path d="M-3.5-5L-5 11M3.5-5L5 11" stroke="${SHEEN}" stroke-width="2"/>
+  <ellipse cx="-7" cy="20" rx="8.5" ry="6" fill="${MUZZLE}"/><ellipse cx="7" cy="20" rx="8.5" ry="6" fill="${MUZZLE}"/></g>
+  <g class="face"><g class="open">${catEye(-1)}${catEye(1)}</g>${catShut(-1, "l")}${catShut(1, "r")}</g>
+  <g class="snout"><path d="M-5.5 11.500Q0 9.5 5.5 11.500Q4 16.5 0 17.500Q-4 16.5-5.5 11.500Z" fill="#5a4a5c"/><path d="M-3 12.200Q0 11 3 12.2" stroke="#8b7a90" stroke-width="1.3"/>
   <path class="mouth" d="M0 17.500V21M0 21Q-5 25.5-12 22M0 21Q5 25.5 12 22" stroke="${NIGHT}" stroke-width="2.2"/>
   <g class="fangs"><path d="M-12 20Q0 15.5 12 20Q12 35 0 36T-12 20Z" fill="#5e0f1c" stroke="${NIGHT}" stroke-width="2"/><path d="M-9 19.500l2.5 9 3-10M9 19.500l-2.5 9-3-10" fill="#fff"/><path d="M-4.5 33.500l1.5-4 1.5 4.500M4.5 33.500l-1.5-4-1.5 4.5" fill="#fff"/></g>
-  <path d="M-13 18Q-32 11-50 13M-13 20.500Q-32 18-50 23M-12 23Q-28 25-42 34M13 18Q32 11 50 13M13 20.500Q32 18 50 23M12 23Q28 25 42 34" stroke="#dfe2f5" stroke-width="1.1" opacity=".85"/>${HAT}`;
+  <path d="M-13 18Q-32 11-50 13M-13 20.500Q-32 18-50 23M-12 23Q-28 25-42 34M13 18Q32 11 50 13M13 20.500Q32 18 50 23M12 23Q28 25 42 34" stroke="#dfe2f5" stroke-width="1.1" opacity=".85"/></g>${HAT}</g>`;
 
 /* Her walk: each foot lands a quarter of the cycle after the one before it, hind then fore on the
    same side, with two or three on the floor at any time. */

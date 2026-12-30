@@ -259,8 +259,11 @@
     transform: rotate(-10deg);
   }
 }
+.mascot.cat .ear.r {
+  animation: mascot-twitch 8.3s linear -3s infinite reverse;
+}
 .mascot.cat .eye {
-  animation-duration: 7s;
+  animation-duration: 5.2s;
 }
 .mascot.cat .glow {
   opacity: 0.7;
@@ -273,7 +276,7 @@
   opacity: 1;
 }
 .mascot.cat[data-mood="sleep"] .open,
-.mascot.cat[data-mood="peek"] .open .eye:first-child,
+.mascot.cat[data-mood="peek"] .open .side.l,
 .mascot.cat:not([data-mood="sleep"]) .asleep-tail {
   opacity: 0;
 }
@@ -323,18 +326,159 @@
   animation-duration: 0.6s;
 }
 /* her stare: the head slowly lowers, the eyes don't leave you */
-.mascot.cat[data-mood="gaze"] .nod {
+.mascot.cat[data-mood="gaze"] .head {
   animation: mascot-stare 11s ease-in-out infinite;
 }
 @keyframes mascot-stare {
   0%,
-  30%,
+  10%,
   100% {
     transform: none;
   }
-  48%,
-  82% {
-    transform: translateY(5px) rotate(5deg);
+  16%,
+  27% {
+    transform: translate(-2px, -1px) rotate(-5deg);
+  }
+  36%,
+  54% {
+    transform: translateY(5px) rotate(4deg);
+  }
+  64%,
+  75% {
+    transform: translate(2px, -2px) rotate(3deg);
+  }
+  83%,
+  93% {
+    transform: translateY(1px) rotate(-7deg);
+  }
+}
+.mascot.cat[data-mood="walk"] .head {
+  animation: mascot-glance 4.6s ease-in-out infinite;
+}
+@keyframes mascot-glance {
+  0%,
+  42%,
+  78%,
+  100% {
+    transform: rotate(3deg);
+  }
+  20% {
+    transform: translateY(1.5px) rotate(5deg);
+  }
+  50%,
+  70% {
+    transform: rotate(-4deg);
+  }
+}
+/* Her face is never still: she looks at you, at something over there, and at you again. Each part
+   goes as far as it is near (`--by`), her eyes a moment before her head. Walking she looks where
+   she goes, and now and then at you. */
+.mascot.cat .ears {
+  --by: -3;
+}
+.mascot.cat .face {
+  --by: 6.5;
+}
+.mascot.cat .snout {
+  --by: 10;
+}
+.mascot.cat .face .dart {
+  --by: 2.2;
+}
+.mascot.cat[data-mood="gaze"] :is(.ears, .face, .snout, .face .dart) {
+  animation: mascot-around 11s ease-in-out infinite;
+}
+.mascot.cat[data-mood="walk"] :is(.ears, .face, .snout, .face .dart) {
+  animation: mascot-ahead 4.6s ease-in-out infinite;
+}
+.mascot.cat:is([data-mood="gaze"], [data-mood="walk"]) .face .dart {
+  animation-delay: -0.14s;
+}
+@keyframes mascot-around {
+  0%,
+  10%,
+  34%,
+  58%,
+  80%,
+  100% {
+    transform: none;
+  }
+  15%,
+  28% {
+    transform: translate(calc(var(--by) * -1px), calc(var(--by) * -0.15px));
+  }
+  64%,
+  69% {
+    transform: translate(calc(var(--by) * 0.9px), calc(var(--by) * -0.35px));
+  }
+  72%,
+  75% {
+    transform: translate(calc(var(--by) * 1px), calc(var(--by) * 0.3px));
+  }
+}
+@keyframes mascot-ahead {
+  0%,
+  42%,
+  78%,
+  100% {
+    transform: translate(calc(var(--by) * 1px), 0);
+  }
+  20% {
+    transform: translate(calc(var(--by) * 1px), calc(var(--by) * 0.3px));
+  }
+  49%,
+  70% {
+    transform: translate(calc(var(--by) * -0.1px), 0);
+  }
+}
+/* The eye on the far side looks narrower. */
+.mascot.cat[data-mood="gaze"] .face .side {
+  animation: mascot-far-around 11s ease-in-out infinite;
+}
+.mascot.cat[data-mood="walk"] .face .side {
+  animation: mascot-far-ahead 4.6s ease-in-out infinite;
+}
+.mascot.cat .side.l {
+  --left: 0.74;
+  --right: 1.03;
+}
+.mascot.cat .side.r {
+  --left: 1.03;
+  --right: 0.74;
+}
+@keyframes mascot-far-around {
+  0%,
+  10%,
+  33%,
+  59%,
+  80%,
+  100% {
+    transform: none;
+  }
+  15%,
+  28% {
+    transform: scaleX(var(--left));
+  }
+  /* and looking up from under her brow, they narrow */
+  38%,
+  54% {
+    transform: scaleY(0.68);
+  }
+  64%,
+  75% {
+    transform: scaleX(var(--right));
+  }
+}
+@keyframes mascot-far-ahead {
+  0%,
+  42%,
+  78%,
+  100% {
+    transform: scaleX(var(--right));
+  }
+  49%,
+  70% {
+    transform: none;
   }
 }
 /* the light goes, her eyes stay */
@@ -426,6 +570,7 @@
   transform: rotate(-20deg);
 }
 .mascot.cat:is([data-mood="glare"], [data-mood="fangs"]) .ear.r {
+  animation: none;
   transform: rotate(20deg);
 }
 /* a paw on something that isn't hers */
