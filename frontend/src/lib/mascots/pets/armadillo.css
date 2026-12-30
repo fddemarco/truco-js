@@ -1,14 +1,15 @@
-.mascot.armadillo {
-  --step: 0.3s;
-}
 .mascot.armadillo .sit .rolled {
   opacity: 0;
 }
 .mascot.armadillo .turning {
   transform-origin: 150px 130px;
 }
+/* It rolls: once round, all that is round it. */
+.mascot.armadillo .walk .bob {
+  animation: none;
+}
 .mascot.armadillo .walk .turning {
-  animation: mascot-turning 0.75s linear infinite;
+  animation: mascot-turning calc(314 / var(--speed, 300) * 1s) linear infinite;
 }
 @keyframes mascot-turning {
   to {

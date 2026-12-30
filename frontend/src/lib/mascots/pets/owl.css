@@ -1,5 +1,7 @@
 .mascot.owl {
-  --step: 0.28s;
+  --stride: 43.3;
+  --reach: 13;
+  --lean: 5.5deg;
 }
 .mascot.owl .head {
   transform-origin: 150px 80px;

@@ -7,7 +7,6 @@
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
-  --step: 0.5s;
 }
 .mascot .edge {
   stroke: #1d120b;
@@ -38,27 +37,90 @@
   }
 }
 
-/* Walking: legs in two pairs, the body rising twice as often. */
-.mascot .leg {
-  animation: mascot-swing var(--step) ease-in-out infinite alternate;
+/* Walking. A cycle is two steps, and lasts what its floor takes: `--stride`, in the drawing's units,
+   over `--speed`, the units a second that it really goes at, which whoever moves it says. So feet
+   don't slide, whatever the hurry; but no pet's legs go faster than `--quickest`.
+   Everything counts from the landing of the first leg (`beat-0`). */
+.mascot {
+  --cycle: max(var(--quickest, 0.24s), calc(var(--stride, 60) / var(--speed, 150) * 1s));
+}
+.mascot .joint {
+  animation: var(--cycle) linear infinite;
 }
 .mascot .beat-1 {
-  animation-direction: alternate-reverse;
+  animation-delay: calc(var(--cycle) / -2);
 }
-@keyframes mascot-swing {
-  from {
-    transform: rotate(var(--swing, 20deg));
+/* A leg whose hip is under the body goes all together: back on the floor and forward over it. */
+.mascot .leg {
+  animation: mascot-step var(--cycle) linear infinite;
+  --x: calc(var(--reach) * 1px);
+  --y: calc(var(--lift, 9) * -1px);
+}
+@keyframes mascot-step {
+  0%,
+  100% {
+    transform: translate(var(--x), 0);
   }
-  to {
-    transform: rotate(calc(-1 * var(--swing, 20deg)));
+  60% {
+    transform: translate(calc(-1 * var(--x)), 0);
+  }
+  68% {
+    transform: translate(calc(-0.92 * var(--x)), calc(0.55 * var(--y))) rotate(16deg);
+  }
+  80% {
+    transform: translate(0, var(--y)) rotate(8deg);
+  }
+  92% {
+    transform: translate(calc(0.92 * var(--x)), calc(0.5 * var(--y))) rotate(-12deg);
   }
 }
+/* Running: less time on the floor than off it. */
+@keyframes mascot-run {
+  0%,
+  100% {
+    transform: translate(var(--x), 0);
+  }
+  38% {
+    transform: translate(calc(-1 * var(--x)), 0);
+  }
+  50% {
+    transform: translate(calc(-1.05 * var(--x)), calc(0.6 * var(--y))) rotate(24deg);
+  }
+  70% {
+    transform: translate(0, var(--y)) rotate(10deg);
+  }
+  90% {
+    transform: translate(calc(1.05 * var(--x)), calc(0.4 * var(--y))) rotate(-14deg);
+  }
+}
+/* The body is lowest just after a foot lands, and highest over the foot that holds it. */
 .mascot .bob {
-  animation: mascot-bob var(--step) ease-in-out infinite;
+  animation: mascot-bob calc(var(--cycle) / 2) ease-in-out infinite;
+  transform-origin: 150px 180px;
 }
 @keyframes mascot-bob {
-  50% {
-    transform: translateY(-3px);
+  0%,
+  100% {
+    transform: translateY(calc(0.7 * var(--rise, 2.5px)));
+  }
+  12% {
+    transform: translateY(var(--rise, 2.5px));
+  }
+  62% {
+    transform: translateY(calc(-1 * var(--rise, 2.5px)));
+  }
+}
+/* Running it is the other way: it lands with its weight, and flies between one foot and the next. */
+@keyframes mascot-bounce {
+  0%,
+  100% {
+    transform: translateY(calc(-0.6 * var(--rise, 2.5px)));
+  }
+  38% {
+    transform: translateY(calc(0.6 * var(--rise, 2.5px))) scale(1.03, 0.96);
+  }
+  88% {
+    transform: translateY(calc(-1 * var(--rise, 2.5px))) scale(0.985, 1.02);
   }
 }
 .mascot .bow .leg {
@@ -83,12 +145,53 @@
 
 /* ---- The cat ---- */
 .mascot.cat {
-  --step: 0.62s;
+  --stride: 96.8;
+  --quickest: 0.36s;
   --headx: 208px;
   --heady: 152px;
 }
-.mascot.cat .leg {
-  --swing: 15deg;
+/* As bobAt says (gait.ts): her legs are worked out over it. */
+.mascot.cat .bob {
+  animation-name: mascot-prowl;
+}
+@keyframes mascot-prowl {
+  0%,
+  100% {
+    transform: translateY(1.31px);
+  }
+  12% {
+    transform: translateY(1.8px);
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  }
+  62% {
+    transform: translateY(-1.8px);
+    animation-timing-function: cubic-bezier(0.37, 0, 0.73, 0.73);
+  }
+}
+/* Her head hardly moves: her eyes are on something. */
+.mascot.cat .walk .nod {
+  animation: mascot-steady var(--cycle) ease-in-out infinite;
+}
+@keyframes mascot-steady {
+  0%,
+  100% {
+    transform: translate(0, 0.8px) rotate(-0.8deg);
+  }
+  50% {
+    transform: translate(1.2px, -0.8px) rotate(0.8deg);
+  }
+}
+.mascot.cat .wave {
+  animation: mascot-wave calc(var(--cycle) * 2) ease-in-out calc(var(--i) * var(--cycle) / 7 - 9s)
+    infinite alternate;
+}
+@keyframes mascot-wave {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3.5deg);
+  }
 }
 .mascot.cat .at {
   transform: translate(196px, 154px);
@@ -128,9 +231,6 @@
   67% {
     transform: rotate(0.5deg);
   }
-}
-.mascot.cat .walk-tail {
-  transform-origin: 70px 106px;
 }
 @keyframes mascot-swish {
   from {
@@ -361,15 +461,39 @@
   transform-origin: 196px 100px;
 }
 .mascot.cat[data-mood="setdown"] .lead {
-  transform: translate(6px, 26px);
+  transform: translate(14px, 14px);
 }
-.mascot.cat[data-mood="setdown"] :is(.leg, .bob) {
+.mascot.cat[data-mood="setdown"] :is(.joint, .bob, .nod) {
   animation: none;
 }
 
 /* ---- The dog ---- */
 .mascot.dog {
-  --step: 0.24s;
+  --stride: 79;
+  --reach: 15;
+  --rise: 4.5px;
+}
+.mascot.dog .walk .leg {
+  animation-name: mascot-run;
+}
+.mascot.dog .walk .bob {
+  animation-name: mascot-bounce;
+}
+/* His ears go up when he comes down. */
+.mascot.dog[data-mood="wait"] .walk .ear {
+  animation: mascot-flop calc(var(--cycle) / 2) ease-in-out infinite;
+}
+.mascot.dog .walk .ear.r {
+  --f: -1;
+}
+@keyframes mascot-flop {
+  0%,
+  100% {
+    transform: rotate(calc(var(--f, 1) * -3deg));
+  }
+  50% {
+    transform: rotate(calc(var(--f, 1) * 4deg)) scaleY(1.05);
+  }
 }
 .mascot.dog .joy,
 .mascot.dog .brows,
@@ -476,12 +600,15 @@
     transform: rotate(calc(var(--f, 1) * -14deg));
   }
 }
-.mascot.dog[data-mood="happy"] .bob {
+.mascot.dog[data-mood="happy"] .walk .bob {
   animation-name: mascot-skip;
 }
 @keyframes mascot-skip {
-  50% {
-    transform: translateY(-12px);
+  38% {
+    transform: translateY(2px) scale(1.04, 0.95);
+  }
+  88% {
+    transform: translateY(-8px) scale(0.98, 1.03);
   }
 }
 .mascot .heart {
@@ -504,7 +631,16 @@
 }
 /* you didn't */
 .mascot.dog[data-mood="sad"] {
-  --step: 0.62s;
+  --stride: 33;
+  --reach: 10;
+  --lift: 5;
+  --rise: 1.5px;
+}
+.mascot.dog[data-mood="sad"] .walk .leg {
+  animation-name: mascot-step;
+}
+.mascot.dog[data-mood="sad"] .walk .bob {
+  animation-name: mascot-bob;
 }
 .mascot.dog[data-mood="sad"] :is(.brows, .frown, .wet) {
   opacity: 1;
@@ -641,16 +777,35 @@
 .mascot[data-mood="happy"] .kit .hop {
   animation: mascot-hop 0.5s cubic-bezier(0.3, 0, 0.6, 1) infinite;
 }
+/* On two legs: over the one that is on the floor. */
 .mascot .kit .waddle {
-  animation: mascot-waddle calc(var(--step) * 2) ease-in-out infinite;
+  animation: mascot-waddle var(--cycle) ease-in-out infinite;
 }
 @keyframes mascot-waddle {
   0%,
   100% {
-    transform: rotate(-4deg);
+    transform: rotate(calc(0.55 * var(--lean, 4deg)));
   }
-  50% {
-    transform: rotate(4deg);
+  30% {
+    transform: rotate(calc(-1 * var(--lean, 4deg)));
+  }
+  80% {
+    transform: rotate(var(--lean, 4deg));
+  }
+}
+/* A bird's head stays where it is while its body goes on, and then catches up. */
+.mascot .kit .strut {
+  animation: mascot-strut calc(var(--cycle) / 2) linear infinite;
+}
+@keyframes mascot-strut {
+  0%,
+  100% {
+    transform: translateX(var(--strut, 5px));
+    animation-timing-function: linear;
+  }
+  64% {
+    transform: translateX(calc(-1 * var(--strut, 5px)));
+    animation-timing-function: ease-in-out;
   }
 }
 

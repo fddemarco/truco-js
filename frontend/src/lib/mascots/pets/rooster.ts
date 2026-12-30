@@ -45,5 +45,5 @@ export default {
   draw: () => drawing,
   head: { x: 198, half: 38, eyes: 84 },
   paw: paw("#f0a52a"),
-  manner: manner({ speed: 0.7, acts: [hide, showOff, stroll] }),
+  manner: manner({ speed: 0.5, acts: [hide, showOff, stroll] }),
 } satisfies Rig;

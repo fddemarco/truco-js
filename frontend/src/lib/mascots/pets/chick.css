@@ -1,5 +1,15 @@
 .mascot.chick {
-  --step: 0.16s;
+  --stride: 63;
+  --reach: 12;
+  --quickest: 0.2s;
+  --rise: 4px;
+  --lean: 6deg;
+}
+.mascot.chick .walk .leg {
+  animation-name: mascot-run;
+}
+.mascot.chick .walk .bob {
+  animation-name: mascot-bounce;
 }
 .mascot.chick .wing {
   transform-box: fill-box;

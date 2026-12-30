@@ -24,11 +24,12 @@ const body = `
   ${shape("M156 44C190 44 208 66 208 92C208 136 190 164 152 166C112 168 90 150 94 122C98 98 118 92 120 78C122 58 134 44 156 44Z", BLACK, EDGE)}
   ${line("M196 74C202 90 202 104 198 116", SHEEN, 5)}
   <g class="wing">${shape("M98 114C106 100 126 102 136 116C144 134 138 152 120 164C102 158 92 138 98 114Z", "#33334a", EDGE)}${line("M106 122C112 134 114 144 114 152M120 116C126 130 128 140 126 150", SHEEN, 4)}</g>`;
-const all = `${body}<g class="nod">${eyes}${beak}${hat}</g>`;
+const head = `<g class="nod">${eyes}${beak}${hat}</g>`;
+const all = body + head;
 
 const drawing = `
   ${pose("sit", `${shadow(150, 54)}${foot(136)}${foot(168)}<g class="hop"><g class="breath">${all}</g></g>${zzz(228, 44, "#c4b2e0")}`)}
-  ${pose("walk", `${shadow(150, 54)}${leg(136, 158, 0, foot(136))}${leg(168, 158, 1, foot(168))}<g class="waddle"><g class="bob">${all}</g></g>`)}`;
+  ${pose("walk", `${shadow(150, 54)}${leg(136, 158, 0, foot(136))}${leg(168, 158, 1, foot(168))}<g class="waddle"><g class="bob">${body}<g class="strut">${head}</g></g></g>`)}`;
 
 export default {
   id: "crow",
@@ -36,5 +37,5 @@ export default {
   draw: () => drawing,
   head: { x: 166, half: 72, eyes: 96 },
   paw: paw("#77788a", NIGHT),
-  manner: manner({ speed: 0.8, acts: [hide, showOff, stroll] }),
+  manner: manner({ speed: 0.5, acts: [hide, showOff, stroll] }),
 } satisfies Rig;

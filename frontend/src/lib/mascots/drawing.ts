@@ -6,6 +6,7 @@
  */
 import { boxArt } from "./boxes";
 import { CAT_FUR, DOG_FUR, HAT } from "./coats";
+import { flesh, keyframes, limb, type Limb } from "./gait";
 import type { Thing } from "./visits";
 
 const INK = "#1d120b";
@@ -107,13 +108,105 @@ const catHead = `
   <g class="fangs"><path d="M-12 20Q0 15.5 12 20Q12 35 0 36T-12 20Z" fill="#5e0f1c" stroke="${NIGHT}" stroke-width="2"/><path d="M-9 19.500l2.5 9 3-10M9 19.500l-2.5 9-3-10" fill="#fff"/><path d="M-4.5 33.500l1.5-4 1.5 4.500M4.5 33.500l-1.5-4-1.5 4.5" fill="#fff"/></g>
   <path d="M-13 18Q-32 11-50 13M-13 20.500Q-32 18-50 23M-12 23Q-28 25-42 34M13 18Q32 11 50 13M13 20.500Q32 18 50 23M12 23Q28 25 42 34" stroke="#dfe2f5" stroke-width="1.1" opacity=".85"/>${HAT}`;
 
-/** A slim leg, from the hip or the shoulder, that swings as she walks. */
-const paw = (x: number, y: number, d: string, thigh: string, beat: 0 | 1, far = false) =>
-  `<g class="leg beat-${beat}" style="transform-origin:${x}px ${y}px"><g transform="translate(${x} ${y})">${far ? one([d, 9]).replaceAll(COAT, FAR).replaceAll(MOON, NIGHT) : one([d, 9], [thigh, 17])}</g></g>`;
-const HIND = "M0 0C2 14-9 18-8 28C-6 36-1 38-2 53H5";
-const HAUNCH = "M0 0L-3 14";
-const FORE = "M0 0C3 18 2 32 0 53H7";
-const SHOULDER = "M0-4L2 10";
+/* Her walk: each foot lands a quarter of the cycle after the one before it, hind then fore on the
+   same side, with two or three on the floor at any time. */
+export const RISE = 1.8;
+export const HIND: Limb = {
+  name: "cat-hind",
+  hip: { x: 86, y: 112 },
+  bones: [29, 29, 19],
+  knee: 1,
+  sole: 6,
+  ahead: -3,
+  reach: 30,
+  duty: 0.62,
+  lift: 9,
+  phase: 0,
+  ankle: [
+    [0, -26],
+    [0.3, -14],
+    [0.62, 38],
+    [0.76, 58],
+    [0.93, -16],
+  ],
+  toes: [
+    [0, -8],
+    [0.06, 0],
+    [0.5, 0],
+    [0.64, 34],
+    [0.78, 40],
+    [0.94, -10],
+  ],
+};
+export const FORE: Limb = {
+  name: "cat-fore",
+  hip: { x: 188, y: 110 },
+  bones: [29, 30, 13],
+  knee: -1,
+  sole: 6,
+  ahead: 1,
+  reach: 30,
+  duty: 0.62,
+  lift: 13,
+  phase: 0.25,
+  ankle: [
+    [0, -27],
+    [0.3, 0],
+    [0.62, 42],
+    [0.76, 92],
+    [0.94, -14],
+  ],
+  toes: [
+    [0, -10],
+    [0.06, 0],
+    [0.5, 0],
+    [0.64, 40],
+    [0.78, 84],
+    [0.95, -14],
+  ],
+};
+const PAW = "M-6.500-3C-6-8 4-8 8-5C14-3 15 6 10 6H-4C-8 6-8 0-6.500-3Z";
+const HIND_FLESH = [flesh(29, 20, 10.5), flesh(29, 10.5, 6), flesh(19, 6, 5.5), PAW];
+const FORE_FLESH = [flesh(29, 15.5, 9), flesh(30, 9, 6), flesh(13, 6, 5.5), PAW];
+/** What is seen of the muscle over the body: it goes with the leg. */
+const HAUNCH = `<path d="M13-14C21-4 19 14 10 27" stroke="${NIGHT}" stroke-width="2.4"/><path d="M-9-8C-13 2-12 12-8 20" stroke="${SHEEN}" stroke-width="3.500"/>`;
+const SHOULDER = `<path d="M-13-10C-18 2-14 16-9 26" stroke="${NIGHT}" stroke-width="2.4"/><path d="M6-10C10-2 9 8 6 15" stroke="${SHEEN}" stroke-width="3.500"/>`;
+
+/** One of the layers of a silhouette: a colour, and how much wider than the shape it is. */
+type Layer = (d: string, width?: number) => string;
+const layer =
+  (colour: string, more: number): Layer =>
+  (d, w = 0) =>
+    `<path d="${d}" stroke="${colour}" stroke-width="${w + more}"${w ? "" : ` fill="${colour}"`}/>`;
+/** Shapes that move apart from each other, as one silhouette: the light, the outline, the coat. */
+const whole = (shapes: (as: Layer, coat: boolean) => string) =>
+  `<g transform="translate(-1.8 -2)">${shapes(layer(MOON, 4.6), false)}</g>${shapes(layer(NIGHT, 4.6), false)}${shapes(layer(COAT, 0), true)}`;
+const catLeg = (it: Limb, beat: 0 | 1, as: Layer, x?: number, muscle = "") => {
+  const [a, b, c, d] = (it === HIND ? HIND_FLESH : FORE_FLESH).map((part) => as(part));
+  return limb(it, beat, [a + muscle, b, c, d], x);
+};
+const farLeg = (it: Limb, x: number) =>
+  catLeg(it, 1, layer(NIGHT, 4.6), x) + catLeg(it, 1, layer(FAR, 0), x);
+/** Her tail, a wave that goes from its root to its tip. */
+const TAIL = [98, 6, 18, 22, 16, 4, -16, -26, -26];
+const tailOf = (as: Layer) =>
+  TAIL.reduceRight(
+    (rest, bend, i) =>
+      `<g transform="translate(${i ? "0 11" : "72 98"}) rotate(${bend})"><g class="wave" style="--i:${i}">${as("M0 0V11", 13 - i * 0.55)}${rest}</g></g>`,
+    "",
+  );
+const TORSO =
+  "M61 114C56 93 73 80 98 82C126 85 148 86 168 80C191 73 211 83 213 104C214 124 202 138 183 140C158 142 138 133 113 135C86 137 65 134 61 114Z";
+const walking = whole(
+  (as, coat) =>
+    tailOf(as) +
+    as(TORSO) +
+    as("M186 104C202 98 214 90 224 78", 35) +
+    (coat ? sheen("M92 94C116 97 140 99 160 94") : "") +
+    catLeg(HIND, 0, as, undefined, coat ? HAUNCH : "") +
+    catLeg(FORE, 0, as, undefined, coat ? SHOULDER : ""),
+);
+const WALK_FRAMES = keyframes(HIND, RISE) + keyframes(FORE, RISE);
 
 /** The game's matchbox, held by its edge. */
 const carried = (game: string) => `<g class="carried">${boxArt(game, -39, 0, "top")}</g>`;
@@ -127,44 +220,38 @@ export const cat = (game?: string): string => `
   <ellipse class="pool" cx="140" cy="130" rx="170" ry="100" fill="url(#cat-pool)"/>
   <g class="pose lie"><g transform="translate(-24 0)">
     <ellipse cx="124" cy="181" rx="106" ry="7" fill="rgb(0 0 0/.45)"/>
-    <g class="awake-tail"><g class="swish low">${one(["M46 170C18 176 6 160 10 144C13 132 24 134 24 142", 8])}</g></g>
+    <g class="awake-tail"><g class="swish low">${one(["M46 170C18 176 6 160 10 144C13 132 24 134 24 142", 11])}</g></g>
     <g class="breath">
-      ${one(["M32 180C18 160 30 134 60 128C82 124 98 136 120 134C142 131 158 114 180 124C198 134 202 162 196 180Z"])}
-      ${sheen("M48 146C54 138 64 135 74 136M150 132C160 125 170 125 178 130")}
+      ${one(["M30 180C15 158 27 130 58 124C82 120 98 130 120 128C142 125 158 110 181 120C200 130 204 162 197 180Z"])}
+      ${sheen("M45 144C51 135 62 131 73 132M150 127C160 120 170 120 179 126")}
       ${inner("M46 178C42 156 58 144 78 149C96 154 104 168 98 179")}${inner("M158 138C148 150 148 164 156 176")}
     </g>
-    ${one(["M168 175H214", 10])}
-    <g class="asleep-tail">${one(["M40 172C62 188 112 184 142 178", 8])}</g>
+    ${one(["M168 174H214", 13])}
+    <g class="asleep-tail">${one(["M40 171C62 186 112 183 142 177", 11.5])}</g>
     <g class="dish"><ellipse cx="246" cy="177" rx="32" ry="6" fill="#e9e6f2" stroke="${NIGHT}" stroke-width="2"/><g class="fish"><path d="M224 171Q240 160 258 171Q240 181 224 171ZM256 171l11-7v14z" fill="#8fb4c9" stroke="#33404f" stroke-width="2"/><circle cx="231" cy="170" r="1.6" fill="#111"/></g></g>
     <g class="throat">${one(["M176 142L206 118", 24])}<path d="M160 158L176 142" stroke="${COAT}" stroke-width="28"/></g>
     <g class="at"><g class="nod">${catHead}</g></g>
     <g class="zzz">${[0, 1, 2].map((i) => `<path style="--i:${i}" d="M0 0h11l-11 13h11" stroke="#cfd6ff" stroke-width="2.8"/>`).join("")}</g>
   </g></g>
   <g class="pose sit">
-    <ellipse cx="144" cy="181" rx="58" ry="6" fill="rgb(0 0 0/.45)"/>
-    ${one(["M188 62C196 82 192 108 184 130C180 146 181 158 182 165C191 169 189 179 180 179H122C102 179 95 168 100 152C101 134 105 118 114 105C125 90 140 90 148 62Z"])}
-    ${sheen("M116 118C122 108 130 102 138 99M178 78C183 92 181 108 176 120", 5)}
+    <ellipse cx="142" cy="181" rx="64" ry="6" fill="rgb(0 0 0/.45)"/>
+    ${one(["M192 60C204 82 202 110 191 132C186 147 186 158 187 165C197 169 195 179 185 179H118C96 179 88 167 92 149C94 129 99 112 110 98C122 83 137 82 143 60Z"])}
+    ${sheen("M109 112C115 102 123 95 131 92M186 82C191 96 189 110 183 122", 5)}
     ${sheen("M160 84l4 9 4-8 4 9 4-8", 2.4)}
-    ${inner("M160 114C164 134 158 154 158 176M174 136C171 150 171 162 170 176")}
-    ${inner("M110 166C104 138 122 122 140 130C152 137 155 154 149 172")}
-    ${inner("M176 172v6M166 172v6", 1.8)}
-    <g class="swat">${one(["M174 112C186 126 196 140 206 162H214", 11])}</g>
-    <g class="tip">${one(["M104 164C108 182 134 185 150 180C164 176 169 163 162 154", 10])}</g>
+    ${inner("M160 114C163 134 157 154 157 176M176 138C173 151 173 163 172 176")}
+    ${inner("M104 166C97 136 117 118 138 127C151 134 155 153 148 172")}
+    ${inner("M181 172v6M165 172v6", 1.8)}
+    <g class="swat">${one(["M177 110C189 125 198 140 207 161H214", 14])}</g>
+    <g class="tip">${one(["M98 163C102 182 132 185 149 180C163 176 169 164 163 154", 12.5])}</g>
     <g transform="translate(168 48) rotate(-6) scale(.92)"><g class="nod">${catHead}</g></g>
   </g>
   <ellipse class="dark" cx="146" cy="104" rx="140" ry="112" fill="url(#cat-dark)"/>
   <g class="in-dark"><g transform="translate(168 48) rotate(-6) scale(.92)"><g class="open">${catEye(-1)}${catEye(1)}</g></g></g>
+  <style>${WALK_FRAMES}</style>
   <g class="pose walk">
-    <ellipse cx="136" cy="181" rx="94" ry="6" fill="rgb(0 0 0/.45)"/>
-    <g class="bob">
-      ${paw(92, 120, HIND, HAUNCH, 1, true)}${paw(180, 122, FORE, SHOULDER, 0, true)}
-      <g class="swish walk-tail">${one(["M70 106C46 108 44 82 30 70C18 60 6 70 10 82", 8])}</g>
-      ${one(["M64 112C64 92 82 86 104 92C128 98 146 96 164 86C184 76 206 84 206 104C206 122 196 132 178 132C156 132 142 120 118 126C92 134 66 134 64 112Z"], ["M188 100C202 96 212 88 222 72", 24])}
-      ${sheen("M80 102C96 98 118 106 136 106")}
-      ${paw(80, 118, HIND, HAUNCH, 0)}${paw(190, 118, FORE, SHOULDER, 1)}
-      <path d="M72 108Q86 96 94 118L88 126H74ZM182 104Q196 96 200 112L198 124H184Z" fill="${COAT}"/>
-      <g class="lead"><g transform="translate(226 66)"><g class="nod">${catHead}</g></g><g transform="translate(230 90)">${game ? carried(game) : ""}</g></g>
-    </g>
+    <ellipse cx="138" cy="181" rx="96" ry="6.500" fill="rgb(0 0 0/.45)"/>
+    <g class="bob">${farLeg(HIND, 98)}${farLeg(FORE, 180)}${walking}</g>
+    <g class="lead"><g transform="translate(229 70) scale(.95)"><g class="nod">${catHead}</g></g><g transform="translate(232 94)">${game ? carried(game) : ""}</g></g>
   </g>
 `;
 
@@ -234,7 +321,6 @@ export const dog: string = `
   </g>
   <g class="pose walk">
     <ellipse cx="150" cy="181" rx="62" ry="6" fill="rgb(0 0 0/.32)"/>
-    <g class="bob">
       ${[
         [118, 1],
         [174, 0],
@@ -244,7 +330,6 @@ export const dog: string = `
             `<g class="leg beat-${b}" style="transform-origin:${x}px 150px"><path d="M${x} 150V173h6" stroke="${FUR}" stroke-width="18"/><path d="M${x} 150V173h6" stroke="${SHADE}" stroke-width="13"/></g>`,
         )
         .join("")}
-      <g class="tail wag" style="transform-origin:104px 108px">${plume(90, 84, -28)}</g>
       ${[
         [130, 0],
         [186, 1],
@@ -254,6 +339,8 @@ export const dog: string = `
             `<g class="leg beat-${b}" style="transform-origin:${x}px 150px"><path d="M${x} 150V173h6" stroke="${FUR}" stroke-width="18"/><path d="M${x} 150V173h6" stroke="${WHITE}" stroke-width="13"/></g>`,
         )
         .join("")}
+      <g class="bob">
+      <g class="tail wag" style="transform-origin:104px 108px">${plume(90, 84, -28)}</g>
       <g transform="translate(152 114)"><g class="tilt"><g transform="translate(12 0)">${dogEars}</g>${puffball(58, 48, 1.3)}
         ${tick([
           [-44, 10],

@@ -83,13 +83,13 @@ const walk = (mood: Mood, to: number, speed: number, more: Partial<Look> = {}): 
 
 /** She brings the game's box, unless it is already there, and leaves when she decides to. */
 export const catVisit = (boxHere: boolean): Step[] => [
-  walk("walk", SPOT.cat, 0.41, { box: !boxHere }),
+  walk("walk", SPOT.cat, 0.3, { box: !boxHere }),
   ...(boxHere ? [] : [stay("walk", "setdown", 650, { box: true })]),
   stay("sit", "gaze", 8000, { leaves: "box" }),
   stay("lie", "eat", 6000),
   stay("lie", "sleep", 15_000),
   stay("sit", "gaze", 2000),
-  walk("walk", OUT, 0.41),
+  walk("walk", OUT, 0.3),
 ];
 
 /** He plays with a toy, waits for you, and goes away sad if you never came. */

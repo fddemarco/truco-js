@@ -1,5 +1,17 @@
 .mascot.shark {
-  --step: 0.7s;
+  --cycle: 1.4s;
+}
+.mascot.shark .walk .bob {
+  animation: mascot-swim var(--cycle) ease-in-out infinite;
+}
+@keyframes mascot-swim {
+  0%,
+  100% {
+    transform: translateY(2px) rotate(-2.5deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(3deg);
+  }
 }
 .mascot.shark .ripples {
   transform-origin: 150px 178px;

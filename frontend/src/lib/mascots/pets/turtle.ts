@@ -29,7 +29,7 @@ const tail = shape("M42 160C30 160 20 166 14 176C28 178 42 174 50 168Z", DARK);
 
 const drawing = `
   ${pose("sit", `${shadow(140, 100)}${tail}${foot(98, DARK)}${foot(186, DARK)}${head}<g class="breath">${shell}</g>${foot(74, SKIN)}${foot(166, SKIN)}${zzz(262, 60)}`)}
-  ${pose("walk", `${shadow(140, 100)}<g class="bob">${tail}${leg(98, 150, 1, foot(98, DARK))}${leg(188, 150, 0, foot(188, DARK))}${head}${shell}${leg(72, 150, 0, foot(72, SKIN))}${leg(164, 150, 1, foot(164, SKIN))}</g>`)}`;
+  ${pose("walk", `${shadow(140, 100)}${leg(98, 150, 1, foot(98, DARK))}${leg(188, 150, 0, foot(188, DARK))}<g class="bob">${tail}${head}${shell}</g>${leg(72, 150, 0, foot(72, SKIN))}${leg(164, 150, 1, foot(164, SKIN))}`)}`;
 
 export default {
   id: "turtle",
@@ -37,5 +37,5 @@ export default {
   draw: () => drawing,
   head: { x: 238, half: 44, eyes: 102 },
   paw: paw(SKIN),
-  manner: manner({ speed: 0.24, acts: [hide, nap, stroll] }),
+  manner: manner({ speed: 0.17, acts: [hide, nap, stroll] }),
 } satisfies Rig;
