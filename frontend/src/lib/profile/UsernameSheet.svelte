@@ -12,7 +12,6 @@
   // Another username, with what it costs on its button: pressing it is the only question asked.
   let name = $state(untrack(() => profile.name));
   const price = $derived(renamePrice());
-  const missing = $derived(price - purse.fosforos);
   const same = $derived(!tidy(name) || tidy(name) === profile.name);
 
   async function submit(event: SubmitEvent) {
@@ -42,16 +41,10 @@
       <button
         form="username"
         class="btn btn-primary min-h-12 items-center justify-center gap-3 text-base"
-        disabled={same || missing > 0}
+        disabled={same || price > purse.fosforos}
         >{t("profile.renameDo")}{#if price}<Fosforos n={price} />{/if}</button
       >
       <AccountTrouble />
-      {#if missing > 0}
-        <p class="text-center text-sm text-amber-100">
-          {t("shop.short", { n: missing })}
-          {t("profile.earn")}
-        </p>
-      {/if}
     </div>
   {/snippet}
 </Sheet>

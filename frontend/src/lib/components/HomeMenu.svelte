@@ -1,6 +1,5 @@
 <script lang="ts">
   import "@fontsource/ranchers/latin-400.css";
-  import { toCollect } from "$lib/achievements/award";
   import { cardSrc } from "$lib/cards";
   import { flags } from "$lib/flags";
   import { GAMES } from "$lib/games";
@@ -39,7 +38,6 @@
       hint: "achievements.homeHint",
     },
   ] as const;
-  const due = $derived(toCollect("truco"));
   const cards = CARDS.filter((c) => flags.achievements || c.title !== "achievements.title");
 </script>
 
@@ -61,12 +59,6 @@
           <span class="min-w-0">
             <span class="name">{t(card.title)}</span>
             <span class="block text-sm leading-snug">{t(card.hint)}</span>
-            {#if due && card.title === "achievements.title"}
-              <span
-                class="mt-1 inline-block rounded-full bg-red-700 px-2.5 py-0.5 text-sm font-bold text-white"
-                >{t("achievements.toCollect", { n: due })}</span
-              >
-            {/if}
           </span>
         </a>
       {/each}

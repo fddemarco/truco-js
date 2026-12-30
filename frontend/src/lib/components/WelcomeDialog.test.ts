@@ -36,7 +36,7 @@ describe("WelcomeDialog", () => {
         page.url = new URL(path, "http://localhost");
         const { unmount } = render(WelcomeDialog);
         // What is won in the story isn't shown yet: only the button is after the ten avatars.
-        expect(screen.queryByText("Por ganar en la Historia")).toBeNull();
+        expect(screen.queryByText("Modo Historia")).toBeNull();
         await fireEvent.input(screen.getByRole("textbox"), { target: { value: "Ana" } });
         await fireEvent.click(screen.getByRole("button", { name: "Sentarme" }));
         expect(goto).toHaveBeenCalledTimes(times);

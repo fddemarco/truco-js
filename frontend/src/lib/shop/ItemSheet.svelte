@@ -1,6 +1,5 @@
 <script lang="ts">
   import AccountTrouble from "$lib/account/AccountTrouble.svelte";
-  import { flags } from "$lib/flags";
   import { t } from "$lib/i18n.svelte";
   import Sheet from "$lib/setup/Sheet.svelte";
   import { closeSheets, openSheet } from "$lib/setup/sheets";
@@ -15,7 +14,6 @@
 
   /** The pet it is for, when they haven't got it. */
   const pet = $derived(item.kind === "coat" && lacksPet(item) ? itemOfPet(item.of) : null);
-  const missing = $derived((item.price ?? 0) - purse.fosforos);
 </script>
 
 <Sheet title={nameOf(item)} onClose={closeSheets}>
@@ -38,17 +36,11 @@
         <button
           type="button"
           class="btn btn-primary min-h-12 justify-center text-base"
-          disabled={missing > 0}
-          onclick={() => buy(item)}>{t("shop.buy", { n: item.price })}</button
+          aria-label={t("shop.buy", { n: item.price })}
+          disabled={item.price > purse.fosforos}
+          onclick={() => buy(item)}><Fosforos n={item.price} /></button
         >
         <AccountTrouble />
-        {#if missing > 0}
-          <p class="text-center text-sm text-amber-100">{t("shop.short", { n: missing })}</p>
-        {/if}
-        <p class="flex justify-center text-amber-200"><Fosforos n={purse.fosforos} /></p>
-        {#if flags.payments}
-          <p class="text-center text-sm text-amber-100">{t("shop.full.too")}</p>
-        {/if}
       {/if}
     </div>
   {/snippet}

@@ -22,30 +22,32 @@
   import { buy, isUsed, purse, usedPet } from "$lib/shop/purse.svelte";
   import { clothesName } from "$lib/story/clothes";
   import { prizeOf } from "$lib/story/prizes";
-  import { isHidden, isMine, looksWith, mineWith, toWinWith } from "$lib/story/roster";
+  import { isHidden, isMine, isUntold, looksWith, mineWith, toWinWith } from "$lib/story/roster";
   import { theme } from "$lib/theme.svelte";
   import UsernameSheet from "./UsernameSheet.svelte";
 
   // The player as the others see them, sitting at the table: the name on its plate, the avatar
   // with its story, its clothes, and every other avatar to change to. What the player has goes on
-  // with one tap; what they haven't won is only looked at, and says how it is won. A skin of the
+  // with one tap; what they haven't won is only a shape, and says how it is won. A skin of the
   // shop's is tried on here, and bought with the button under it.
 
   /** The one being looked at without having it, in the place of the one in use. */
   let looking = $state<Character | null>(null);
   const shown = $derived(looking ?? profile.character);
   const who = $derived(wearerOf(shown));
+  const worn = $derived(wearerOf(profile.character));
   const secret = $derived(isHidden(shown, profile.character));
+  /** Something of the story's still to win, and whether not even who wears it is known. */
+  const untold = $derived(isUntold(shown, profile.character));
+  const stranger = $derived(isUntold(who, worn));
   const story = $derived(backstoryOf(shown));
   const prize = $derived(looking && prizeOf(looking));
   /** The skin being tried on. */
   const skin = $derived(looking && isSkin(looking) ? itemOfSkin(looking) : null);
-  const missing = $derived(skin ? skin.price - purse.fosforos : 0);
 
   const mine = $derived(mineWith(profile.character));
   const toWin = $derived(toWinWith(profile.character));
-  const looks = $derived(secret ? [] : looksWith(who, profile.character));
-  const worn = $derived(wearerOf(profile.character));
+  const looks = $derived(secret || stranger ? [] : looksWith(who, profile.character));
 
   /** What the shop's things in use are: the back of the cards, and the pet at this time of day. */
   const pet = $derived(usedPet(theme.night));
@@ -81,9 +83,9 @@
         {#key shown}
           <img
             class="figure"
-            class:locked={looking && !skin}
+            class:untold
             src={avatarPortrait(shown)}
-            alt={CHARACTER_NAMES[shown]}
+            alt={untold ? "???" : CHARACTER_NAMES[shown]}
             width="512"
             height="512"
           />
@@ -114,7 +116,7 @@
     </div>
 
     <div class="card-text">
-      <h1>{secret ? "???" : CHARACTER_NAMES[shown]}</h1>
+      <h1>{secret || stranger ? "???" : CHARACTER_NAMES[shown]}</h1>
       <p class="line" role="status">
         {#if secret}<Icon name="lock" class="mx-auto h-5 w-5" /><span class="sr-only"
             >{t("profile.locked")}</span
@@ -133,23 +135,15 @@
           <button
             type="button"
             class="btn btn-primary min-h-12 items-center justify-center gap-3 px-8 text-base"
-            disabled={missing > 0}
+            aria-label={t("shop.buy", { n: skin.price })}
+            disabled={skin.price > purse.fosforos}
             onclick={async () => (await buy(skin)) && (looking = null)}
-            >{t("profile.buy")}<Fosforos n={skin.price} /></button
+            ><Fosforos n={skin.price} /></button
           >
           <AccountTrouble />
-          {#if missing > 0}
-            <p>
-              {t("shop.short", { n: missing })}
-              {t("profile.earn")}
-            </p>
-          {/if}
-          {#if flags.payments}
-            <p><a href="/shop" class="underline">{t("shop.full.too")}</a></p>
-          {/if}
         </div>
       {:else}
-        <p class="story">{secret ? t("profile.secret") : story.story[i18n.locale]}</p>
+        <p class="story">{secret || stranger ? t("profile.secret") : story.story[i18n.locale]}</p>
       {/if}
     </div>
   </section>
@@ -160,15 +154,14 @@
         <h2 id="profile-looks">{t("profile.clothes")}</h2>
         <div class="looks">
           {#each looks as c (c)}
+            {@const unknown = isUntold(c, profile.character)}
             <FaceTile
               face={c}
-              label={clothesName(c) ?? t("profile.ownClothes")}
+              label={unknown ? "???" : (clothesName(c) ?? t("profile.ownClothes"))}
+              untold={unknown}
               used={profile.character === c}
               seen={looking === c}
-              locked={!isSkin(c) && !isMine(c)}
-              price={isSkin(c) && !isMine(c) && profile.character !== c
-                ? itemOfSkin(c).price
-                : undefined}
+              locked={!isMine(c) && profile.character !== c}
               onclick={() => choose(c)}
             />
           {/each}
@@ -193,10 +186,10 @@
         <h2 id="profile-to-win">{t("profile.toWin")}</h2>
         <div class="faces">
           {#each toWin as c (c)}
-            {@const hidden = isHidden(c, profile.character)}
             <FaceTile
-              face={hidden ? null : c}
-              label={hidden ? "???" : CHARACTER_NAMES[c]}
+              face={isHidden(c, profile.character) ? null : c}
+              label="???"
+              untold
               seen={looking === c}
               locked
               onclick={() => choose(c)}
@@ -237,9 +230,8 @@
     object-fit: contain;
     animation: sit 0.22s ease-out;
   }
-  .figure.locked {
-    opacity: 0.55;
-    filter: grayscale(1);
+  .figure.untold {
+    filter: brightness(0);
   }
   .unknown {
     display: grid;

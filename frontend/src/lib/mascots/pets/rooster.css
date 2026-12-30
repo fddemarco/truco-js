@@ -1,16 +1,28 @@
+/* How it looks around (mascots.css). */
 .mascot.rooster {
-  --step: 0.32s;
+  --around: mascot-jerk;
+  --leaning: mascot-jerking;
+  --look: 7.4s;
+  --glance: 3.4s;
+  --tilt: 6deg;
+}
+.mascot.rooster .face {
+  --by: 1.8;
+}
+.mascot.rooster .snout {
+  --by: 4.5;
+}
+.mascot.rooster .dart {
+  --by: 1.5;
+}
+.mascot.rooster {
+  --stride: 66.7;
+  --reach: 20;
+  --lift: 13;
+  --strut: 6px;
 }
 .mascot.rooster .neck {
   transform-origin: 188px 140px;
-}
-.mascot.rooster .strut {
-  animation: mascot-strut 0.64s ease-in-out infinite;
-}
-@keyframes mascot-strut {
-  50% {
-    transform: translateX(7px);
-  }
 }
 .mascot.rooster .tail {
   transform-origin: 104px 126px;

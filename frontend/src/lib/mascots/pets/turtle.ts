@@ -1,7 +1,21 @@
 import "./turtle.css";
 import { hide, manner, nap, stroll } from "../acts";
 import type { Rig } from "../rigs";
-import { cheeks, eyes, fine, leg, line, paw, pose, shadow, shape, zzz } from "../kit";
+import {
+  cheeks,
+  eyes,
+  face,
+  fine,
+  leg,
+  line,
+  paw,
+  pose,
+  shadow,
+  shape,
+  snout,
+  tilts,
+  zzz,
+} from "../kit";
 
 const SKIN = "#9cc063";
 const DARK = "#7c9c48";
@@ -9,12 +23,16 @@ const DARK = "#7c9c48";
 /** Off its shell, it goes in when it is startled. */
 const head = `<g class="neck">
   ${shape("M176 152C204 158 214 140 214 118L250 116C254 154 232 180 190 172Z", SKIN)}
-  <g class="nod">
+  <g class="nod">${tilts(
+    236,
+    128,
+    `
     ${shape("M200 92C200 68 216 56 236 56S274 68 274 94C274 116 258 128 238 128S200 116 200 92Z", SKIN)}
     ${line("M214 76C218 69 224 65 232 64", "#c4dd94", 5)}
-    ${eyes({ x: 238, y: 90 }, 20, 8)}${cheeks(238, 105, 27, "#e8896a")}
-    ${line("M224 106Q238 117 252 106", "#1d120b", 3.6)}${line("M235 99h.1M241 99h.1", "#1d120b", 3)}
-    <g class="daisy" transform="translate(224 54) rotate(-14)">${line("M0 6V-4", "#4e8a3a", 4)}${[0, 60, 120, 180, 240, 300].map((a) => `<ellipse cx="0" cy="-22" rx="6" ry="9" fill="#fff" class="fine" transform="rotate(${a} 0 -13)"/>`).join("")}<circle cx="0" cy="-13" r="6" fill="#ffc933" class="fine"/></g>
+    ${face(eyes({ x: 238, y: 90 }, 20, 8) + cheeks(238, 105, 27, "#e8896a"))}
+    ${snout(line("M224 106Q238 117 252 106", "#1d120b", 3.6) + line("M235 99h.1M241 99h.1", "#1d120b", 3))}
+    <g class="daisy" transform="translate(224 54) rotate(-14)">${line("M0 6V-4", "#4e8a3a", 4)}${[0, 60, 120, 180, 240, 300].map((a) => `<ellipse cx="0" cy="-22" rx="6" ry="9" fill="#fff" class="fine" transform="rotate(${a} 0 -13)"/>`).join("")}<circle cx="0" cy="-13" r="6" fill="#ffc933" class="fine"/></g>`,
+  )}
   </g></g>`;
 const shell = `
   ${shape("M36 156C30 94 70 54 122 54S214 94 208 156C170 168 76 168 36 156Z", "#8a5a34")}
@@ -29,7 +47,7 @@ const tail = shape("M42 160C30 160 20 166 14 176C28 178 42 174 50 168Z", DARK);
 
 const drawing = `
   ${pose("sit", `${shadow(140, 100)}${tail}${foot(98, DARK)}${foot(186, DARK)}${head}<g class="breath">${shell}</g>${foot(74, SKIN)}${foot(166, SKIN)}${zzz(262, 60)}`)}
-  ${pose("walk", `${shadow(140, 100)}<g class="bob">${tail}${leg(98, 150, 1, foot(98, DARK))}${leg(188, 150, 0, foot(188, DARK))}${head}${shell}${leg(72, 150, 0, foot(72, SKIN))}${leg(164, 150, 1, foot(164, SKIN))}</g>`)}`;
+  ${pose("walk", `${shadow(140, 100)}${leg(98, 150, 1, foot(98, DARK))}${leg(188, 150, 0, foot(188, DARK))}<g class="bob">${tail}${head}${shell}</g>${leg(72, 150, 0, foot(72, SKIN))}${leg(164, 150, 1, foot(164, SKIN))}`)}`;
 
 export default {
   id: "turtle",
@@ -37,5 +55,5 @@ export default {
   draw: () => drawing,
   head: { x: 238, half: 44, eyes: 102 },
   paw: paw(SKIN),
-  manner: manner({ speed: 0.24, acts: [hide, nap, stroll] }),
+  manner: manner({ speed: 0.17, acts: [hide, nap, stroll] }),
 } satisfies Rig;

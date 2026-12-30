@@ -1,8 +1,24 @@
+/* How it looks around (mascots.css). */
 .mascot.chameleon {
-  --step: 0.7s;
+  --look: 13s;
+  --tilt: 5deg;
 }
-.mascot.chameleon .leg {
-  --swing: 12deg;
+.mascot.chameleon {
+  --stride: 41.2;
+  --rise: 1.5px;
+}
+/* Two steps forward and one back: it can't make up its mind. */
+.mascot.chameleon .rock {
+  animation: mascot-rock calc(var(--cycle) / 2) ease-in-out infinite;
+}
+@keyframes mascot-rock {
+  0%,
+  100% {
+    transform: translateX(-2.5px);
+  }
+  55% {
+    transform: translateX(3px);
+  }
 }
 .mascot.chameleon .tail {
   transform-origin: 74px 142px;
