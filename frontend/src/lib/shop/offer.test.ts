@@ -4,7 +4,7 @@ import { flags, type Flags } from "$lib/flags";
 import { updateProfile } from "$lib/profile.svelte";
 import { openSheet } from "$lib/setup/sheets";
 import FullOffer from "./FullOffer.svelte";
-import { countDay, countOffer, FIRST_ON, GAPS, isDue, OFFER } from "./offer";
+import { countDay, countOffer, EVERY, FIRST_ON, isDue, OFFER } from "./offer";
 import { pretend, refundAll } from "./pretend";
 import { FULL } from "./products";
 import { emptyPurse } from "./purse.svelte";
@@ -36,17 +36,14 @@ describe("when it is due", () => {
     expect(isDue(day(FIRST_ON))).toBe(true);
   });
 
-  it("comes back after each gap, and then never again", () => {
+  it("comes back every week", () => {
     comeBack(FIRST_ON);
-    let on = FIRST_ON;
-    countOffer(day(on));
-    for (const gap of GAPS) {
-      expect(isDue(day(on + gap - 1))).toBe(false);
-      on += gap;
+    for (let week = 0; week < 10; week++) {
+      const on = FIRST_ON + week * EVERY;
       expect(isDue(day(on))).toBe(true);
       countOffer(day(on));
+      expect(isDue(day(on + EVERY - 1))).toBe(false);
     }
-    expect(isDue(day(on + 1000))).toBe(false);
   });
 
   it("isn't counted where nothing can be kept", () => {

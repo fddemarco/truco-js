@@ -1,8 +1,8 @@
-# Ignitro completo is offered as the app opens, three times at most
+# Ignitro completo is offered once a week, as the app opens
 
 Reminders of the purchase were on several screens, and there they were spam. Now it is in [the shop](2026-12-29-the-full-game-is-first-in-the-shop.md) and in one window that opens by itself, over the home, as the app opens. This changes the earlier decision that no window would.
 
-- **When:** on the third day that the player opens the app, when they know whether they like it; then after 14 days, and after another 30. Never again after that. Coming back to an app that was left open doesn't count.
+- **When:** on the third day that the player opens the app, when they know whether they like it; then once a week, counted from the last time they saw it, until they have it. Coming back to an app that was left open doesn't count.
 - **Never** to whoever has it or is still paying it, on a first visit, over another window, away from the homes, or without Google Play's price, so not without a connection. If it can't open it isn't counted, and waits for the next time.
 - **What it looks like:** its two card backs, with Sharky between two pets of the shop, in the light of a match. Then three short lines, the price on the button, and that it is paid once.
 - **How it is left:** "Ahora no", the ×, the phone's back button or a tap outside, all at once and with no question. There is no countdown, no crossed-out price and no guilt in the words.
