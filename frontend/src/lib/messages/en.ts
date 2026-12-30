@@ -54,6 +54,10 @@ export const en: Record<SharedKey, string> = {
   "shop.full.sheet":
     "It only comes with the full Ignitro, which brings the whole shop and takes the waits out of the story.",
   "shop.full.too": "It also comes with the full Ignitro, along with the whole shop.",
+  "shop.offer.things": "All {pets} pets and {backs} card backs.",
+  "shop.offer.clothes": "Every outfit in the shop.",
+  "shop.offer.later": "Not now",
+  "shop.offer.see": "Go to the shop",
   "shop.full.retry": "See the price",
   "shop.full.offline": "Buying it needs a connection.",
   "stickers.title": "Stickers",

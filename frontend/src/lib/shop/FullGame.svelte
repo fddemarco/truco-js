@@ -3,19 +3,16 @@
   import Icon from "$lib/components/Icon.svelte";
   import { t } from "$lib/i18n.svelte";
   import ItemPicture from "./ItemPicture.svelte";
-  import { brings, ITEMS, nameOf, type Kind } from "./items";
+  import { nameOf } from "./items";
+  import { BACKS, ONLY, PETS } from "./full";
   import PayFull from "./PayFull.svelte";
-  import { FULL } from "./products";
   import { hasFull } from "./purse.svelte";
 
   // The one thing sold for money: what it brings, seen and said, and its button. Whoever has it
   // finds a thank you in the button's place. It draws only what nothing else brings.
-  const things = ITEMS.filter((item) => brings(FULL, item));
-  const only = things.filter((item) => item.price === null);
-  const count = (kind: Kind) => things.filter((item) => item.kind === kind).length;
   const lines = [
-    t("shop.full.all", { pets: count("pet"), backs: count("back") }),
-    t("shop.full.only", { names: only.map(nameOf).join(", ") }),
+    t("shop.full.all", { pets: PETS, backs: BACKS }),
+    t("shop.full.only", { names: ONLY.map(nameOf).join(", ") }),
     t("shop.full.noWaits"),
     t("shop.full.once"),
   ];
@@ -23,7 +20,7 @@
 
 <section class="full" aria-labelledby="shop-full">
   <ul class="things" aria-hidden="true">
-    {#each only as item (item.id)}<li class={item.kind}><ItemPicture {item} /></li>{/each}
+    {#each ONLY as item (item.id)}<li class={item.kind}><ItemPicture {item} /></li>{/each}
   </ul>
   <div class="min-w-0 flex-1 basis-64 space-y-3">
     <h2 id="shop-full" class="text-xl font-black text-amber-200">

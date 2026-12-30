@@ -52,6 +52,10 @@ export const es = {
   "shop.full.sheet":
     "Solo viene con Ignitro completo, que trae toda la tienda y saca las esperas de la historia.",
   "shop.full.too": "También viene con Ignitro completo, junto con toda la tienda.",
+  "shop.offer.things": "Las {pets} mascotas y los {backs} dorsos.",
+  "shop.offer.clothes": "Toda la ropa de la tienda.",
+  "shop.offer.later": "Ahora no",
+  "shop.offer.see": "Ir a la tienda",
   "shop.full.retry": "Ver el precio",
   "shop.full.offline": "Para comprarlo hace falta conexión.",
   "stickers.title": "Stickers",

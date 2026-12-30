@@ -43,7 +43,9 @@
   import { unlocked } from "$lib/achievements/notices.svelte";
   import Fosforos from "$lib/shop/Fosforos.svelte";
   import { addFosforos, emptyPurse, purse } from "$lib/shop/purse.svelte";
-  import { restore } from "$lib/shop/till.svelte";
+  import { OFFER } from "$lib/shop/offer";
+  import { askPrices, restore } from "$lib/shop/till.svelte";
+  import { openSheet } from "$lib/setup/sheets";
   import { setStory, story } from "$lib/story/story.svelte";
   import { TIER_IDS } from "$lib/story/tiers";
   import { forgetTimes } from "$lib/times.svelte";
@@ -466,6 +468,16 @@
         >
         <button type="button" class="btn" onclick={() => purchases(refundAll)}>Devolver todo</button
         >
+        {#if flags.payments}
+          <button
+            type="button"
+            class="btn"
+            onclick={async () => {
+              await askPrices();
+              openSheet(OFFER);
+            }}>Ver la oferta de Ignitro completo</button
+          >
+        {/if}
       </div>
     </section>
   {/if}
