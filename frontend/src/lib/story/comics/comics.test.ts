@@ -94,6 +94,23 @@ describe("the comics", () => {
     expect(onDone).toHaveBeenCalledOnce();
   });
 
+  it("stop for a class on the way, which takes an answer before going on", async () => {
+    render(Comic, { comic: "road", onDone: vi.fn() });
+    for (let i = 0; i < 50 && !screen.queryByRole("group"); i++) await next();
+    expect(showing()).toBe("suitcase");
+    for (let i = 0; i < 3; i++) await fireEvent.click(document.querySelector("dialog")!);
+    expect(screen.getByRole("group").getAttribute("aria-label")).toMatch(/^Ahora es a treinta/);
+    await fireEvent.click(screen.getByRole("button", { name: "Con 10 puntos" }));
+    expect(document.querySelector("[aria-live]")!.textContent).toMatch(/^No\. Los primeros quince/);
+    expect(screen.getByRole("button", { name: /Con 16 puntos/ })).toHaveProperty("disabled", true);
+    for (let i = 0; i < 30 && showing() === "suitcase"; i++) {
+      const option = document.querySelector<HTMLButtonElement>(".option:enabled");
+      if (option) await fireEvent.click(option);
+      await next();
+    }
+    expect(showing()).toBe("reflection");
+  });
+
   it("go on by themselves where nothing is said, and only there", async () => {
     render(Comic, { comic: "opening", onDone: vi.fn() });
     await vi.advanceTimersByTimeAsync(60_000);

@@ -15,7 +15,15 @@ export const ROAD: Shot[] = [
     wide: [{ x: 0.5, y: 0.9, z: 1.4 }, { z: 1 }],
     slow: 6,
   },
-  { id: "suitcase", says: [null, null, null], enter: "fade", tall: [0, 1], slow: 7 },
+  // They play on the bus: the class goes here.
+  {
+    id: "suitcase",
+    says: [null, null, null],
+    teaches: "provincial",
+    enter: "fade",
+    tall: [0, 1],
+    slow: 7,
+  },
   { id: "reflection", says: [null, null], enter: "push", tall: [0.3, 0.85] },
   { id: "crossing", says: ["roca", null], enter: "dark", tall: [1, 0.4], slow: 5 },
   {

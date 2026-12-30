@@ -10,6 +10,7 @@
     text,
     pause = 0,
     whole = false,
+    asks = false,
     voice,
   }: {
     /** Null for whoever tells the story. */
@@ -19,6 +20,8 @@
     pause?: number;
     /** All of it at once. */
     whole?: boolean;
+    /** It waits for an answer: a tap doesn't go on. */
+    asks?: boolean;
     /** A recording of the line: it is heard, not typed. */
     voice?: string;
   } = $props();
@@ -69,7 +72,7 @@
     {text.slice(0, written)}<span class="unwritten">{text.slice(written)}</span>
   </p>
   <p class="sr-only" aria-live="polite">{text}</p>
-  {#if text && !writing}<span class="more" aria-hidden="true"></span>{/if}
+  {#if text && !writing && !asks}<span class="more" aria-hidden="true"></span>{/if}
 </div>
 
 <style>

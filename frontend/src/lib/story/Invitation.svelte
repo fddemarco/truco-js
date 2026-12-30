@@ -9,7 +9,8 @@
   import { t, type MessageKey } from "$lib/i18n.svelte";
   import { warmLocalTable } from "$lib/local/server";
   import { profile, updateProfile } from "$lib/profile.svelte";
-  import { dealFriendly } from "./partido";
+  import { dealFriendly, practiceFor } from "./partido";
+  import ClassScene from "./ClassScene.svelte";
   import SpeechBox from "./SpeechBox.svelte";
   import StoryMap from "./StoryMap.svelte";
   import { comicsOf, decline, startLeague, story, tierOf } from "./story.svelte";
@@ -17,7 +18,7 @@
 
   // What joins the comic to the map: Roca invites the player to the first league. Whoever says yes
   // hears how it is played, over its map, and starts it. Whoever says no can play his other pupil
-  // or go to the lessons, and finds him asking again the next time.
+  // or have his class, and finds him asking again the next time.
   let { me }: { me: { name: string; character: Character } } = $props();
 
   const id = TIER_IDS[0];
@@ -71,12 +72,13 @@
     else at = lines.length - 1;
   }
 
+  let studying = $state(false);
   let busy = $state(false);
   let error = $state<string | null>(null);
   async function friendly() {
     busy = true;
     error = null;
-    const dealt = await dealFriendly();
+    const dealt = await dealFriendly(practiceFor(id));
     if ("error" in dealt) {
       error = dealt.error;
       busy = false;
@@ -149,7 +151,14 @@
         <button type="button" class="btn" disabled={busy} onclick={friendly}
           >{t("truco.story.invite.friendly", { name: pupil })}</button
         >
-        <a class="btn" href="/truco/learn">{t("truco.story.invite.classes")}</a>
+        <button
+          type="button"
+          class="btn"
+          onclick={(event) => {
+            event.stopPropagation();
+            studying = true;
+          }}>{t("truco.story.invite.classes")}</button
+        >
         <button
           type="button"
           class="btn btn-primary"
@@ -181,6 +190,7 @@
     </div>
   </div>
 </dialog>
+{#if studying}<ClassScene {id} onDone={() => (studying = false)} />{/if}
 
 <style>
   dialog {
