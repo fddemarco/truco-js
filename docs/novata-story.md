@@ -13,6 +13,9 @@ Her story could be told without saying who won.
 
 ## The story
 
+It is for people of 13 to 18, and Novata is seventeen.
+What that means for the story and for its drawings: [novata-look.md](novata-look.md).
+
 Novata has lived in the same barrio all her life.
 Her mother worked nights, so it was her older sister who cooked, checked her homework and taught her truco at the kitchen table.
 
@@ -120,7 +123,7 @@ The river forks, and there is only time to go up one side.
    Nocturna is lost for a night, or so Novata thinks.
    For one whole Sunday, she forgets that it’s Sunday.
 4. **La carta.** Tizne, a crow, steals an envelope from Novata’s bag.
-   After a ridiculous chase Camalote gets it back, and reads it aloud, thinking that it’s one of her lists.
+   Camalote gets it back, and reads it aloud, thinking that it’s one of her lists.
    Nobody laughs.
    Cantera asks: “¿Y cuándo nos ibas a decir?”
    Novata can’t bear being seen.
@@ -145,8 +148,8 @@ The river forks, and there is only time to go up one side.
    Her sister opens it, calls her “Pulga”, as when she was ten, and starts cooking as if a week had gone by.
    “Con canela, como a vos te gusta.”
    They talk about the bus, the rain, the neighbours.
-   Then: “No me fui de vos.” “Pero yo estaba ahí.” “Te escribí que te gustaría.” “No escribiste vení.”
-   Her sister has no answer.
+   Then: “No me fui de vos.” “Pero yo estaba ahí.” “Te escribí que te gustaría.” “No escribiste vení.” “Tenía veinte años, y era tu mamá.”
+   Neither of them has an answer.
    The pan boils over, and both of them get up to turn it off.
    Later the four of them play at the kitchen table, the two sisters as partners.
    They get each other’s señas wrong, because their faces have changed.
@@ -198,10 +201,10 @@ If a scene works just as well without its music, the scene isn’t finished.
 | --- | --- | --- | --- |
 | 1. La silla | A folk waltz on guitar and upright piano, with trip-hop creeping in underneath | What she can’t admit | The tune is cheerful and the words are sad. An electronic pulse grows until it no longer fits the waltz. The last phrase always stops one note short |
 | 2. La primera noche afuera | Psychedelic synth-pop: analog synths, voices backwards, deep bass | What she doesn’t understand yet | The lullaby doesn’t put her to sleep. The noises of the boat turn into the rhythm, and the river has no edges |
-| 3. Río arriba | Cumbia with an Afrobeat groove | What she finds out that she enjoys | It begins with her alone, and the others take the song from her one by one. She stops singing, and dances |
+| 3. Río arriba | A night cumbia in a minor key, with an Afrobeat groove and a deep bass | What she finds out that she enjoys | It begins with her alone, and the others take the song from her one by one. She stops singing, and dances |
 | 4. La carta | Experimental art-pop: bare voice, broken piano, long silences | What she finds out about herself | The party song of chapter 3 is cut in the middle of a word when Camalote reads the letter. Then there is no rhythm at all, until she finds her own |
 | 5. Domingo | Chamber jazz and contemporary tango: piano, double bass, bandoneón, cello | What she can’t forgive or forget | The two sisters sing different melodies at once, and they clash. Then we notice that Novata’s unfinished phrase was half of a tune for two voices |
-| 6. La silla, otra vez | A sing-along among friends, with a touch of gospel | What she can share at last | Each person who comes into the club brings the sound of their chapter. Novata sings the missing note herself, and it isn’t the one we expected |
+| 6. La silla, otra vez | One guitar that becomes a whole room, rough and slow to arrive | What she can share at last | Each person who comes into the club brings the sound of their chapter. Novata sings the missing note herself, and it isn’t the one we expected |
 
 Even the strangest chapters keep something from the river, such as an accordion, a bombo or a harp, so that it all sounds like it comes from here.
 
@@ -265,7 +268,7 @@ He measures himself against another person, and she tries to make people stay.
 | The danger | Losing | Being left, and leaving herself out |
 | Who helps | A master | Two friends as lost as she is |
 | Told by | A narrator, with few words | Her, and her songs |
-| Looks like | Winter nights and rain | Spring light on a slow river |
+| Looks like | Winter nights and rain | What she feels: [a filter for each chapter](novata-look.md) |
 | Ends with | Somebody sits down with him | She offers the chair |
 
 ## How it joins Novato’s ending
