@@ -373,6 +373,7 @@ export const en: Record<SharedKey, string> = {
   "touch.senasTimed": "Tap one to make it. Hold it and it lasts longer.",
   "touch.senasStrict": "Tap one to make it.",
   "touch.senasWait": "With these rules, señas are made on your turn.",
+  "touch.senasAlone": "One against one they tell nobody anything: they are for mind games.",
   "touch.rotate": "Turn your phone upright: the table is played vertically.",
   "help.title": "How to play and keys",
   "help.howto": "How to play",

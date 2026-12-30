@@ -411,16 +411,21 @@
   // The seña being made, shown on the viewer's own face while held: a key, the bar, the
   // phone's tray or the camera (never the server's copy, which only arrives once it is sent).
   let making = $state<{ code: string; sena: Sena; spot: BodySpot } | null>(null);
+  // One against one there is no partner, so a seña is no move: the phone still makes the face, at
+  // any time, and it is never sent. No bot reads it.
+  const onlyFaces = $derived(mobile && view.seats.length === 2);
   /** The phone's way to them, for whoever plays the whole team too: they can mislead the rivals. */
-  const senasTray = $derived(view.me !== null && senasHere);
+  const senasTray = $derived(view.me !== null && (senasHere || onlyFaces));
   /** Whether the viewer can make this seña now: any time when timed, else a legal move. */
   function canSena(sena: Sena): boolean {
+    if (onlyFaces) return view.me !== null;
     if (view.me === null || !senasHere) return false;
     if (timedSenas) return !!onSena;
     return !busy && view.actions.some((a) => a.kind === "sena" && a.sena === sena);
   }
   /** A seña made and let go: a move of the turn in strict mode, a timed seña otherwise. */
   function senaMade(sena: Sena, _spot: BodySpot, durationMs: number) {
+    if (onlyFaces) return;
     const move = senaMove(sena, durationMs, busy ? [] : view.actions, timedSenas && !!onSena);
     if (move?.kind === "act") onAct(move.action);
     else if (move) onSena?.(move.sena, move.spot, move.durationMs);
@@ -1209,7 +1214,13 @@
           character={view.seats[view.me ?? viewer].character}
           can={canSena}
           note={t(
-            timedSenas ? "touch.senasTimed" : myMove ? "touch.senasStrict" : "touch.senasWait",
+            onlyFaces
+              ? "touch.senasAlone"
+              : timedSenas
+                ? "touch.senasTimed"
+                : myMove
+                  ? "touch.senasStrict"
+                  : "touch.senasWait",
           )}
           onMaking={senaMaking}
           onMade={senaMade}

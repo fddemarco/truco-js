@@ -373,6 +373,7 @@ export const es = {
   "touch.senasTimed": "Tocá una para hacerla. Si la mantenés, dura más.",
   "touch.senasStrict": "Tocá una para hacerla.",
   "touch.senasWait": "Con este reglamento, las señas se hacen en tu turno.",
+  "touch.senasAlone": "Uno contra uno no le avisan a nadie: son para despistar.",
   "touch.rotate": "Girá el teléfono: la mesa se juega en vertical.",
   "help.title": "Cómo jugar y teclas",
   "help.howto": "Cómo jugar",
