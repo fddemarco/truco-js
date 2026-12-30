@@ -1,26 +1,25 @@
 <script lang="ts">
-  import { onMount } from "svelte";
   import { fade } from "svelte/transition";
   import { avatarSrc, countryOf, type Character } from "$lib/avatar/avatar";
   import Flag from "$lib/avatar/Flag.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import { i18n, t } from "$lib/i18n.svelte";
-  import { homeOf, mapSrc, placeOf, roadOf, whereIs, zoomOf } from "./journey";
+  import { homeOf, mapSrc, placeOf, roadOf, tripOf, whereIs, zoomOf } from "./journey";
   import { against } from "./league";
   import { nextIn, story, tierOf } from "./story.svelte";
-  import { championOf, TIER_IDS, type TierId } from "./tiers";
+  import { championOf, hasFlags, TIER_IDS, type TierId } from "./tiers";
 
-  // The league's map: each rival in their town, and the player on the road between them. It
-  // stays on the page while the league changes, so that going up a league zooms the map out.
+  // The league's map: each rival in their town, and a dashed line to the next while
+  // the player waits for the trip, who is then there at once: nothing moves on the way. It stays on the page while the league changes, so that going up a league zooms the map out.
   let {
     id,
     me,
-    left,
+    waiting,
   }: {
     id: TierId;
     me: { name: string; character: Character };
-    /** How much of the trip is still to be done, from 1 to 0. */
-    left: number;
+    /** The next rival is still to be reached. */
+    waiting: boolean;
   } = $props();
 
   const tier = $derived(tierOf(id));
@@ -29,13 +28,8 @@
   const road = $derived(roadOf(id, tier.rivals));
   const going = $derived(next && "rival" in next ? next.rival : null);
 
-  // The page opens with the player where they set out from, and they walk from there.
-  let out = $state(false);
-  onMount(() => {
-    const frame = requestAnimationFrame(() => (out = true));
-    return () => cancelAnimationFrame(frame);
-  });
-  const at = $derived(whereIs(road, next, out ? left : 1));
+  const at = $derived(whereIs(road, next, waiting));
+  const trip = $derived(waiting ? tripOf(road, next) : null);
 
   /** The rival whose name is shown: the one tapped, or the one who comes next. */
   let tapped = $state<{ tier: TierId; rival: number } | null>(null);
@@ -58,6 +52,13 @@
       <div class="absolute inset-0" in:fade={{ delay: 900, duration: 400 }}>
         <svg viewBox="0 0 100 100" class="absolute inset-0 h-full w-full" aria-hidden="true">
           <circle class="home" cx={homeOf(id)[0]} cy={homeOf(id)[1]} r="1.1" />
+          {#if trip}
+            {@const [[x1, y1], [x2, y2]] = trip}
+            <g class="trip" data-testid="story-trip">
+              <line {x1} {y1} {x2} {y2} />
+              <line {x1} {y1} {x2} {y2} class="dash" />
+            </g>
+          {/if}
         </svg>
         <ul>
           {#each tier.rivals as rival, i (rival.id)}
@@ -103,7 +104,7 @@
   </div>
   <p class="caption">
     <span class="truncate font-bold text-amber-50">{who.name}</span>
-    <Flag country={countryOf(who.character)} />
+    {#if hasFlags(id)}<Flag country={countryOf(who.character)} />{/if}
     <span class="ml-auto shrink-0 text-amber-100/85">{who.place[i18n.locale]}</span>
   </p>
 </section>
@@ -135,6 +136,16 @@
     fill: rgb(67 56 202);
     stroke: #fff;
     stroke-width: 0.4;
+  }
+  .trip line {
+    stroke: #fffaf0;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .trip .dash {
+    stroke: rgb(67 56 202);
+    stroke-width: 1.1;
+    stroke-dasharray: 2.2 2.2;
   }
   /* The tip of a pin is its town: a rival's face is over it, and the player's under it. */
   .pin {
@@ -224,9 +235,6 @@
     z-index: 2;
     pointer-events: none;
     transform: translate(-50%, 18%);
-    transition:
-      left 1.2s ease-in-out,
-      top 1.2s ease-in-out;
   }
   .player::after {
     top: auto;
@@ -251,8 +259,7 @@
     background: rgb(74 45 20);
   }
   @media (prefers-reduced-motion: reduce) {
-    .layer,
-    .player {
+    .layer {
       transition: none;
     }
   }

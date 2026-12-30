@@ -8,7 +8,7 @@ import { DEFAULT_SCORING, scoringSetup, type ScoringPrefs } from "$lib/scoring";
 import { withVersion } from "$lib/setup/variants";
 import { createTable } from "$lib/table/create";
 import { finish, look, rivalOf, sit, story, type Kind } from "./story.svelte";
-import { FINAL_TARGET, TIERS, type Rival, type TierId } from "./tiers";
+import { FINAL_TARGET, TIER_IDS, TIERS, type Rival, type TierId } from "./tiers";
 
 /** Where a table goes when it is over: its league, or null if it isn't the story's. */
 export function leagueOf(gameId: string): string | null {
@@ -25,15 +25,8 @@ export function scoringFor(tier: TierId, kind: Kind, rival: Rival): ScoringPrefs
   return kind === "match" && rival.version ? withVersion(usual, rival.version) : usual;
 }
 
-/** Deals a partido against a rival of the tier (`rivalOf`): its table's path, or what failed. */
-export async function deal(
-  tier: TierId,
-  kind: Kind,
-  rival: number,
-): Promise<{ path: string } | { error: string }> {
-  const playing = story().table;
-  if (playing) return { path: `/play/${playing.id}` };
-  const who = rivalOf(tier, kind, rival);
+/** Deals a partido against someone of the story: its table's id, or what failed. */
+function dealTo(who: Rival, scoring: ScoringPrefs): Promise<{ id: string } | { error: string }> {
   const seats: SeatSetup[] = [
     { kind: "human", name: profile.name, character: look(), bot_preset: null },
     {
@@ -44,7 +37,7 @@ export async function deal(
       client_bot: who.bot,
     },
   ];
-  const table = await createTable({
+  return createTable({
     path: "/api/games",
     body: {
       mode: "strict",
@@ -52,15 +45,36 @@ export async function deal(
       seats,
       // One against one the teams are the players; a team's name is shorter than a person's.
       team_names: [profile.name.slice(0, 24).trim() || t("truco.story.you"), who.name],
-      scoring: scoringSetup(scoringFor(tier, kind, who)),
+      scoring: scoringSetup(scoring),
       speed: speedOf(profile.timing),
     },
     people: [profile.name, null],
     bots: { 1: who.bot },
   });
+}
+
+/** Deals a partido against a rival of the tier (`rivalOf`): its table's path, or what failed. */
+export async function deal(
+  tier: TierId,
+  kind: Kind,
+  rival: number,
+): Promise<{ path: string } | { error: string }> {
+  const playing = story().table;
+  if (playing) return { path: `/play/${playing.id}` };
+  const who = rivalOf(tier, kind, rival);
+  const table = await dealTo(who, scoringFor(tier, kind, who));
   if ("error" in table) return table;
   sit({ id: table.id, tier, kind, rival });
   log.info("story.dealt", { game_id: table.id, tier, kind, rival: who.id });
+  return { path: `/play/${table.id}` };
+}
+
+/** Deals a partido against Roca's other pupil that is worth nothing: the story doesn't hear of it. */
+export async function dealFriendly(): Promise<{ path: string } | { error: string }> {
+  const who = rivalOf(TIER_IDS[0], "match", 1);
+  const table = await dealTo(who, scoringFor(TIER_IDS[0], "match", who));
+  if ("error" in table) return table;
+  log.info("story.friendly", { game_id: table.id });
   return { path: `/play/${table.id}` };
 }
 

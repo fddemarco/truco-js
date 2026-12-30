@@ -4,7 +4,6 @@
   import PageHeader from "$lib/components/PageHeader.svelte";
   import { GAMES } from "$lib/games";
   import { t } from "$lib/i18n.svelte";
-  import RocaSays from "./RocaSays.svelte";
   import { chooseHero, type Hero } from "./story.svelte";
 
   // The story's first screen: which of the two the player is. One tap goes on.
@@ -28,7 +27,6 @@
       back="/truco"
       backLabel={GAMES.find((g) => g.id === "truco")?.name}
     />
-    <RocaSays text={t("truco.story.start.roca")} />
 
     <fieldset>
       <legend class="mb-2 text-lg font-black text-amber-200">{t("truco.story.start.title")}</legend>

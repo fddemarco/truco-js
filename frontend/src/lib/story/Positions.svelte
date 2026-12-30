@@ -4,7 +4,7 @@
   import Icon from "$lib/components/Icon.svelte";
   import { t } from "$lib/i18n.svelte";
   import { PLAYER, type Row } from "./league";
-  import type { Tier } from "./tiers";
+  import { hasFlags, type Tier } from "./tiers";
 
   // The league's table of positions. The player's row is lit, and the champion's has its cup.
   let { tier, rows, me }: { tier: Tier; rows: Row[]; me: { name: string; character: Character } } =
@@ -52,11 +52,11 @@
                 class="h-8 w-8 shrink-0 rounded-full bg-amber-950 object-cover"
               />
               <span class="truncate font-semibold text-amber-50">{name}</span>
-              <Flag
-                country={row.team === PLAYER
-                  ? "ar"
-                  : countryOf(tier.rivals[row.team - 1].character)}
-              />
+              {#if hasFlags(tier.id)}<Flag
+                  country={row.team === PLAYER
+                    ? "ar"
+                    : countryOf(tier.rivals[row.team - 1].character)}
+                />{/if}
               {#if row.team === tier.rivals.length}
                 <span class="shrink-0 text-amber-300" title={t("truco.story.champion")}>
                   <Icon name="trophy" class="h-4 w-4" />

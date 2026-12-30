@@ -1,6 +1,6 @@
 /**
- * Where everything is on a league's map: the rivals' towns, the road between them and how far
- * along it the player is. The maps and their points come from `tools/story/maps.py`.
+ * Where everything is on a league's map: the rivals' towns, the road between them and where
+ * the player is on it. The maps and their points come from `tools/story/maps.py`.
  */
 import places from "./places.json";
 import type { Next } from "./league";
@@ -28,17 +28,19 @@ export const roadOf = (tier: TierId, rivals: readonly Rival[]): Point[] => [
 ];
 
 /**
- * Where the player is: at home until the league starts, then with the rival they play now, and
- * between two towns on a trip, of which `left` (1 to 0) is still to be done.
+ * Where the player is: at home until the league starts, then with the rival they play now. While
+ * they wait for a trip they are still in the town before: they get there all at once.
  */
-export function whereIs(road: readonly Point[], next: Next | null, left: number): Point {
+export function whereIs(road: readonly Point[], next: Next | null, waiting: boolean): Point {
   if (!next) return road[0];
   if (next.kind === "won" || next.kind === "lost") return road[road.length - 1];
-  const to = road[next.rival];
-  // A tie is settled where the player already is, or as good as: nobody travels for it.
-  const from = next.kind === "playoff" ? to : road[next.rival - 1];
-  return [to[0] + (from[0] - to[0]) * left, to[1] + (from[1] - to[1]) * left];
+  return (waiting && tripOf(road, next)?.[0]) || road[next.rival];
 }
+
+/** The two ends of the trip to the next rival. A tie is settled where the player already is, or as
+ * good as: nobody travels for it. */
+export const tripOf = (road: readonly Point[], next: Next | null): [Point, Point] | null =>
+  next?.kind === "match" ? [road[next.rival - 1], road[next.rival]] : null;
 
 /** How many times larger each map is drawn than the next one draws it. */
 const ZOOM = 7;

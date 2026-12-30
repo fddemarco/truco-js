@@ -9,8 +9,15 @@
 
   // The partido against Roca, in the place of the league until it is played or skipped. It goes
   // on where it was left.
-  let { now }: { /** Straight to the table: the comic has just got there. */ now: boolean } =
-    $props();
+  let {
+    now,
+    onStuck,
+  }: {
+    /** Straight to the table: the comic has just got there. */
+    now: boolean;
+    /** The table couldn't be dealt, and this card has to be seen. */
+    onStuck: () => void;
+  } = $props();
 
   let busy = $state(false);
   let error = $state<string | null>(null);
@@ -29,6 +36,7 @@
     if ("error" in dealt) {
       error = dealt.error;
       busy = false;
+      onStuck();
     } else await goto(dealt.path);
   }
 </script>

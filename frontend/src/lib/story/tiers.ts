@@ -239,6 +239,9 @@ export const FINAL_TARGET = 30;
 
 export const championOf = (tier: Tier): Rival => tier.rivals[tier.rivals.length - 1];
 
+/** Flags are for the Mundial: until then nobody needs to know where anyone is from. */
+export const hasFlags = (tier: TierId): boolean => tier === "mundial";
+
 /** The partidos that win a match or a series: more than half. A tenth partido tied at five each
  * is settled with one more, so a best of ten is the first to six. */
 export const toWin = (bestOf: number): number => Math.floor(bestOf / 2) + 1;

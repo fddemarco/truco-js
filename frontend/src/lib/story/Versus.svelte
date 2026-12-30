@@ -9,10 +9,13 @@
     me,
     rival,
     won = null,
+    flags = false,
   }: {
     me: { name: string; character: Character };
     rival: Rival;
     won?: [number, number] | null;
+    /** Whether it says where each is from. */
+    flags?: boolean;
   } = $props();
 </script>
 
@@ -30,9 +33,9 @@
         <p
           class="mt-2 flex flex-wrap items-center justify-center gap-x-1.5 text-lg font-bold text-amber-50"
         >
-          <span class="max-w-full truncate">{who.name}</span><Flag
-            country={who === rival ? countryOf(rival.character) : "ar"}
-          />
+          <span class="max-w-full truncate">{who.name}</span>{#if flags}<Flag
+              country={who === rival ? countryOf(rival.character) : "ar"}
+            />{/if}
         </p>
       </div>
     {:else if won}

@@ -156,6 +156,7 @@ describe("the story", () => {
       bested: ["chispita"],
       final: false,
       lesson: null,
+      declined: false,
       taught: false,
       read: [],
     });
@@ -312,12 +313,12 @@ describe("the trips and the rests", () => {
     expect(waitLeft("barrial")).toBe(TIERS.barrial.rest * MINUTE);
   });
 
-  it("cost a fósforo for each five minutes left before a league", async () => {
+  it("cost two fósforos for each minute left before a league", async () => {
     startLeague("barrial", 1);
     for (let round = 0; round < 3; round++) await play("barrial", true);
     vi.setSystemTime(1_000_000 + 90_000);
-    expect(skipPrice("provincial", waitLeft("provincial"))).toBe(48);
-    addFosforos(47 - purse.fosforos);
+    expect(skipPrice("provincial", waitLeft("provincial"))).toBe(480);
+    addFosforos(479 - purse.fosforos);
     expect(await skipWait("provincial")).toBe(false);
     expect(waitLeft("provincial")).toBeGreaterThan(0);
     addFosforos(2);
@@ -326,12 +327,14 @@ describe("the trips and the rests", () => {
     expect(waitLeft("provincial")).toBe(0);
   });
 
-  it("cost a fósforo for each minute left of a trip", async () => {
+  it("cost twenty fósforos for each minute left of a trip, and less as it goes by", async () => {
     setStory({ hero: "novato", won: ["barrial"] });
     startLeague("provincial", 1);
     await play("provincial", true);
     expect(isTravelling("provincial")).toBe(true);
-    expect(skipPrice("provincial", waitLeft("provincial"))).toBe(TIERS.provincial.trip);
+    expect(skipPrice("provincial", waitLeft("provincial"))).toBe(100);
+    vi.setSystemTime(Date.now() + 4.6 * MINUTE);
+    expect(skipPrice("provincial", waitLeft("provincial"))).toBe(10);
   });
 
   it("are over for whoever has Ignitro completo, and back if it is refunded", async () => {

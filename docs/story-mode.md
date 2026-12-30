@@ -30,8 +30,17 @@ Tie-breaks and series always go by the reglamento.
 
 ## The comics
 
-Chapter 1, before the first league, is the only one so far. It is in two parts, each shown once, to whoever chose Novato, and a button under the map shows them again.
+Chapter 1, before the first league, is the only one so far. It is in two parts, each shown once, to whoever chose Novato.
 Why it moves one picture at a time: [the UI decision](ui-decisions/2026-12-27-the-comics-move-one-picture-at-a-time.md).
+
+## Roca's invitation
+
+After chapter 1, and for Novata at once, Roca says that the player has potential and that there is an open tournament in the barrio ([the UI decision](ui-decisions/2026-12-29-roca-invites-to-the-first-league.md)).
+
+- **"¡Quiero!"**: he explains the format over the league's map, and the league starts.
+- **"No quiero"**: he says it's fine, and offers a partido against his other pupil, which counts for nothing, or his lessons (`/truco/learn`). The next time the story opens he asks again.
+
+The other leagues have no scene yet: he says it in a few sentences on their page.
 
 ## Who is who
 
@@ -64,7 +73,8 @@ It is chosen in the profile (`/profile`), where the ones still to win say how.
 
 ## The map, the trips and the rests
 
-Each league has its map: the barrio, the province of Buenos Aires, Argentina and the world. The rivals are in their towns, and the player travels from one to the next.
+Each league has its map: the barrio, the province of Buenos Aires, Argentina and the world. The rivals are in their towns, and the player travels from one to the next: a dashed line shows the trip, and they are there when it ends.
+Only the leagues already open are shown, and flags only in the Mundial.
 
 | League | A trip to the next rival | The rest before the league |
 |---|---|---|
@@ -74,7 +84,7 @@ Each league has its map: the barrio, the province of Buenos Aires, Argentina and
 | Mundial | 1 hour | 24 hours |
 
 - The clock starts when the partido before ends, and runs with the app closed.
-- Skipping what is left costs a fósforo for each minute of a trip, and one for each five minutes of a rest. Fósforos are earned with truco's achievements, sharing the app or adding its stickers. They will be sold too ([the record](adr/2026-12-28-fosforos-are-sold-in-packs.md)).
+- Skipping what is left costs 20 fósforos for each minute of a trip, and 2 for each minute of a rest, in tens ([the record](adr/2026-12-30-skipping-a-wait-is-expensive.md)). Fósforos are earned with truco's achievements, sharing the app or adding its stickers. They will be sold too ([the record](adr/2026-12-28-fosforos-are-sold-in-packs.md)).
 - There is no wait to start the story, between partidos against the same rival, for a tie-break, or in a champion's series.
 - Starting a league over, won or lost, has the league's rest.
 - There are waits only where there are fósforos: with the `shop` flag on, and not for whoever has Ignitro completo. To try them on the site, switch both flags on at `/dev`, which can also give fósforos.
