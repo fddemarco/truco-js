@@ -1,7 +1,7 @@
 # Novata’s story: the outline
 
 For a future update: nothing of it is in the app, and the `novataStory` flag is off ([why](ui-decisions/2026-12-30-novata-waits-for-her-own-story.md)).
-It is the plan that the scenes will be written from.
+It is the plan that the scenes are written from, in [novata-script.md](novata-script.md): chapter 1 so far.
 Its songs, with their lyrics, are in [novata-songs.md](novata-songs.md), and Novato’s story in [story-script.md](story-script.md).
 
 Novato wants somebody who can beat him.
@@ -104,10 +104,10 @@ The river forks, and there is only time to go up one side.
    Novata stays to turn off the lights of the club.
    Cantera is there, furious, with nowhere to go either.
    Nocturna, the cat from the door, comes in and lies down on the chair.
-   They play until morning without talking about it.
+   They play until morning without talking about it, as partners, against two empty chairs.
    On the wall there is a poster of the Copa del Río.
    Cantera sees the cup.
-   Novata sees the name of the river, which is the one in the letter.
+   Novata sees a red crane where the river forks, the same one that is on the postmark of the letter.
    “¿Y si nos vamos?”
 2. **La primera noche afuera.** They are one player short.
    Camalote takes them aboard, and joins them for the prize.
