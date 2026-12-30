@@ -1,6 +1,6 @@
 # The app starts with no server, no login and one purchase
 
-- **Status:** Accepted; what the purchase brings was widened by [The purchase brings the whole shop](2026-12-29-the-purchase-brings-the-whole-shop.md)
+- **Status:** Accepted; [the site has no server either, and leaves out what is off](2026-12-30-without-online-play-nothing-needs-a-server.md); what the purchase brings was widened by [The purchase brings the whole shop](2026-12-29-the-purchase-brings-the-whole-shop.md)
 - **Date:** 2026-12-29
 
 ## Context

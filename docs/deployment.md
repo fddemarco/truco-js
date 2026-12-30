@@ -1,17 +1,18 @@
 # Deployment
 
-The app runs on free tiers. The database is **Neon** Postgres. **Vercel** serves both the SPA (static files) and the API (FastAPI as a Python function). It asks for a Vercel login (section 3).
+**Vercel** serves the SPA (static files), and it asks for a Vercel login (section 3). Online games are off, so nothing else is deployed: no API and no database ([decision record](adr/2026-12-30-without-online-play-nothing-needs-a-server.md)).
+
+With online games on, the API (FastAPI, as a Python function) and its **Neon** Postgres are there too, on free tiers. Section 9 turns them on, and what this guide says about the API, `DATABASE_URL`, `STATE_KEY` or Neon (sections 1, 4, 7 and the migrations) is for then:
 
 ```
 browser ──▶ Vercel ─┬─ /*      service "frontend": static SPA (frontend/build)
                     └─ /api/*  service "backend": FastAPI (backend/app/main.py) ──▶ Neon Postgres
 ```
 
-`vercel.json` holds the Vercel side, as one project with two [services](https://vercel.com/docs/services):
+`vercel.json` holds the Vercel side, as one project with [services](https://vercel.com/docs/services):
 
 - `frontend`: root `frontend/`, `pnpm vosk-model && pnpm build` to `build/` (the first fetches the speech model for the voice cantos, about 40 MB, and never fails the build; `pnpm build` also makes the snapshot offline games start from, see `.claude/rules/offline.md`), and its own rewrite so client routes fall back to `index.html`;
-- `backend`: root `backend/`, the FastAPI preset with `app.main:app` as the entrypoint (30 s max per request);
-- the top-level rewrites: `/api/*` goes to `backend`, which sees the full path (`/api/...`, as FastAPI mounts it), and everything else goes to `frontend`. Both are public, and neither calls the other server-side. The frontend declares one service binding, `BACKEND_URL`, used only by `vercel dev`: there the Vite dev server receives `/api` requests and proxies them to the backend's port;
+- `backend`, only with online games on: section 9 has its lines;
 - the headers: `/avatars/*` and `/cards/*` are cached for a year. Their URLs carry a hash of the art (`?v=`), so new art from `pnpm import-art` reaches players on the next deploy.
 
 Vercel and Neon are configured in their dashboards, and in `vercel.json` and `neon.ts`: there is no other infrastructure code. The app's secrets live only in Vercel. Dependencies are updated by hand.
@@ -40,12 +41,6 @@ The schema is versioned with Alembic migrations (`backend/migrations/`). Every p
 DATABASE_URL='<the URL>' make migrate
 ```
 
-The analytics tables (`GET /api/analytics/win-rates`) are filled by an experiment, not by the app. Load them once into the branch the deploy uses, and again after the engine or the bots' card play changes:
-
-```sh
-DATABASE_URL='<the pooled URL>' make win-rates   # about 10 minutes; replaces the previous results
-```
-
 ## 2. Hosting (Vercel)
 
 1. **Import the repo** in Vercel (Add New → Project). Keep the repo root as the root directory: `vercel.json` sets everything else.
@@ -60,9 +55,9 @@ DATABASE_URL='<the pooled URL>' make win-rates   # about 10 minutes; replaces th
 
 3. **Deploy:** push a version tag (section 6). Nothing else deploys: neither pull requests nor merges to `main`.
    - For a **preview** of a branch, run `vercel deploy` from a checkout of it, with the Vercel CLI. It uploads the source, which the Hobby plan [limits to 100 MB](https://vercel.com/docs/limits#static-file-uploads) (it was 86 MB in December 2026).
-   - `vercel dev` runs both services together locally.
+   - `vercel dev` runs the services locally.
 4. **Check it:**
-   - `https://<deployment>/api/health` returns `{"status": "ok"}`.
+   - With online games on, `https://<deployment>/api/health` returns `{"status": "ok"}`.
    - `https://<deployment>/api/docs` shows the API's Swagger UI (see [api.md](api.md)).
    - Opening the site shows the games hub. Create a game against bots.
 
@@ -113,7 +108,7 @@ Only a version tag deploys. The reasons are in [this decision record](adr/2026-1
 
 ```
 tag v* on main        ─▶ GitHub Actions release.yml: the whole test suite, then moves the branch `production` to the tag's commit
-push to production    ─▶ Vercel production: build ─▶ alembic upgrade ─▶ live
+push to production    ─▶ Vercel production: build (─▶ alembic upgrade, with online games on) ─▶ live
 any other push        ─▶ no deploy
 every PR and main     ─▶ GitHub Actions ci.yml: ruff, pyright, svelte-check, prettier, build, and the tests that the change can affect
 lockfile PRs, main,   ─▶ GitHub Actions audit.yml: pip-audit (locked runtime packages), pnpm audit --prod (high and critical)
@@ -140,7 +135,7 @@ To go back, use **Instant Rollback** in Vercel (on Hobby, to the previous deploy
 2. Create the branch `production` from `main` on GitHub, then set it as the production branch: **Settings → Environments → Production → Branch Tracking**. While that says `main`, a release only makes a preview.
 3. **Settings → Deployment Protection:** Vercel Authentication on **All Deployments** (section 3).
 4. Leave **Settings → Deployment Checks** without the GitHub checks: `production` only moves once they have passed.
-5. Release a version and check `https://<domain>/api/health`.
+5. Release a version and check that the site opens (and `https://<domain>/api/health`, with online games on).
 
 ### Protect the production branch (once)
 
@@ -159,7 +154,7 @@ Leave **Restrict updates** and **Require a pull request before merging** off: th
 
 ### Database migrations
 
-The `backend` service's build command (`vercel.json`) is `backend/vercel-build.sh`:
+The `backend` service's build command (section 9) is `backend/vercel-build.sh`:
 
 - In a **production** build (`VERCEL_ENV=production`), it runs `python -m app.db migrate` against the `DATABASE_URL` Vercel holds. A failed migration fails the build, so the deployment never goes live, and the previous one keeps serving.
 - **Preview** builds don't migrate, because previews use the production database. A preview of a branch with a new migration runs its code on the old schema, so try such a change locally or on a Neon branch (section 4), not on its preview.
@@ -191,7 +186,7 @@ The free plans, not the design, decide how much the app can host. Each table is 
 
 **Protections against abuse:**
 
-- Creating games and training records are rate limited per address (`backend/app/ratelimit.py`).
+- Creating games is rate limited per address (`backend/app/ratelimit.py`).
 - One address may have 3 games open at once (unfinished and played in the last 10 minutes). Players on one network (a club's Wi-Fi) share an address, so they share that limit.
 - An online game or room that hasn't started 5 minutes after it was created is deleted, and its screen counts down to that.
 - At most 500 unfinished games exist at once. Idle games are deleted after 6 hours, finished ones after 1.
@@ -232,13 +227,48 @@ To check them, play an online game and open Firewall → Traffic filtered by the
    - Environment variables, for Production only: `DATABASE_URL` (the new one), a `STATE_KEY` of its own, `GOOGLE_CLIENT_ID`, `LOG_FILE=false` and `LOG_FORMAT=json`.
    - Deployment Protection: **off** for production. Firewall: the `API rate limit` rule of section 7, and Bot Protection in **Log**, because the app isn't a browser visiting a page and can't answer a challenge.
 4. **Check it.** `https://<server>/api/health` answers `ok` in a private window, and `https://<server>/api/account/deletion` shows Google's button. Then link to that page from the privacy policy, which until now says to write an email to delete an account without the app.
-5. **Tell the app.** Put the server's address and Google's id in `frontend/src/lib/account/server.json`, and take `notInApp` out of `accounts` in `frontend/src/lib/flags.ts`, in a pull request. Then turn it on for the app from `/dev`: from there on, nobody plays the app without signing in.
+5. **Tell the app.** Put the server's address and Google's id in `frontend/src/lib/account/server.json`, and take `notInApp` out of `accounts` and `online` in `frontend/src/lib/flags.ts`, in a pull request. The accounts are part of `online`, which also brings the rooms: the app has to send their requests to that server too (`lib/api/client.ts`), and `online` stops being `server: true`. Then turn both on for the app from `/dev`: from there on, nobody plays the app without signing in.
 
-The site asks for no login of its own, and always uses its own server. To try the accounts there, or in `make dev`:
+The site asks for no login of its own, and always uses its own server. To try the accounts there (with online games on, section 9), or in `make dev`:
 
 - `googleClientId` in that file, and `GOOGLE_CLIENT_ID` in the site's own Vercel project or in `.env`, with the same id.
-- In `/dev`, turn on the shop and the accounts for the site. Only that browser changes. `/dev` never asks to sign in, so they can always be turned off again.
+- In `/dev`, turn on online games, the shop and the accounts for the site. Only that browser changes. `/dev` never asks to sign in, so they can always be turned off again.
 - Previews can't sign in: Google only answers to the addresses listed in step 1.
+
+## 9. Turning online play on
+
+The `online` flag governs all that needs the server: rooms, online games, the browser's logs and the accounts. To try them, nothing has to be deployed: `make dev`, and turn it on in `/dev`. For the site, in one pull request:
+
+1. In `/dev`, turn on **Sitio** for it and publish. The next build has its files again (`frontend/scripts/left-out.ts`), and a test fails until step 2 is done.
+2. Put the API back in `vercel.json`. In `services`:
+
+   ```json
+   "backend": {
+     "root": "backend",
+     "framework": "fastapi",
+     "entrypoint": "app.main:app",
+     "buildCommand": "sh vercel-build.sh",
+     "functions": { "app/main.py": { "maxDuration": 30 } }
+   }
+   ```
+
+   In `services.frontend`, for `vercel dev` alone (the Vite server hands it the `/api` requests):
+
+   ```json
+   "bindings": [
+     { "type": "service", "service": "backend", "format": "url", "env": "BACKEND_URL" }
+   ]
+   ```
+
+   And in the top-level `rewrites`, **before** the one of the frontend:
+
+   ```json
+   { "source": "/api/(.*)", "destination": { "service": "backend" } }
+   ```
+
+3. Before releasing, have a database (section 1) and the variables of section 2 in Vercel. The build migrates it, from empty or from any older version.
+
+Turning it off is the same backwards.
 
 ## Troubleshooting
 

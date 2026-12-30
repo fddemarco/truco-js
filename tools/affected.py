@@ -50,7 +50,13 @@ EVERY_GAME = {CATALOGUE, MAIN, "tests.samples"}
 
 # The frontend is also made of the backend: its API types, and the engine for the offline games.
 FRONTEND = ("frontend/", "backend/app/", "backend/browser/")
-FRONTEND_FILES = {"backend/pyproject.toml", "backend/uv.lock", "backend/.python-version", "LICENSE"}
+FRONTEND_FILES = {
+    "backend/pyproject.toml",
+    "backend/uv.lock",
+    "backend/.python-version",
+    "LICENSE",
+    "vercel.json",
+}
 # `vitest related` doesn't follow what the setup file does: every test runs with it, and those that
 # read the published flags get the fixture instead.
 FRONTEND_SETUP = "frontend/src/test-setup.ts"

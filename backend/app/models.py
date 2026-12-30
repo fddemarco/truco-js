@@ -5,9 +5,7 @@ from uuid import uuid4
 
 from pydantic import ConfigDict
 from sqlalchemy import BigInteger
-from sqlmodel import JSON, Column, Field, SQLModel
-
-from app.truco.config import Format
+from sqlmodel import Field, SQLModel
 
 
 def utcnow() -> datetime:
@@ -53,33 +51,6 @@ class GameStep(SQLModel, table=True):
     game_id: str = Field(primary_key=True)
     index: int = Field(primary_key=True)
     state: bytes
-
-
-class TrainingGame(SQLModel, table=True):
-    """A strict pica-pica partido a player won against a client-side bot, kept as training
-    material for stronger bots (`POST /api/training/wins`). `manos` is the bot lab's golden
-    games' shape: every mano's dealer, both hands and every move as [seat, code]."""
-
-    __tablename__ = "training_game"  # pyright: ignore[reportAssignmentType] (SQLModel types it as declared_attr)
-
-    id: int | None = Field(default=None, primary_key=True)
-    game_id: str = Field(index=True, unique=True, max_length=64)
-    bot: str = Field(index=True, max_length=40)  # the rival's roster name
-    player: str = Field(default="", max_length=40)  # the winner's name at the table
-    seat: int  # the player's seat
-    target: int
-    score: list[int] = Field(sa_column=Column(JSON, nullable=False))  # final, by seat
-    manos: list[dict[str, Any]] = Field(sa_column=Column(JSON, nullable=False))
-    created_at: datetime = Field(default_factory=utcnow, index=True)
-
-
-class TrainingGameRead(SQLModel):
-    model_config = READ_CONFIG
-
-    id: int
-    game_id: str
-    bot: str
-    created_at: datetime
 
 
 class RateHit(SQLModel, table=True):
@@ -141,48 +112,3 @@ class AccountRead(SQLModel):
     fosforos: int
     items: list[str]  # the shop's things it has, by id
     gifts: list[str]  # what was given only once and was, by id
-
-
-class Canto(StrEnum):
-    ENVIDO = "envido"
-    TRUCO = "truco"
-
-
-class WinRate(SQLModel, table=True):
-    """A hand's strength for one canto, written by `experiments/win_rates.py` (read-only for the
-    API). Compressed to what decides the canto: envido rows are a tanto, truco rows a set of
-    truco ranks (Anexo A) and the card order every player used."""
-
-    __tablename__ = "win_rate"  # pyright: ignore[reportAssignmentType] (SQLModel types it as declared_attr)
-
-    id: int | None = Field(default=None, primary_key=True)
-    format: Format  # pica_pica or redonda
-    canto: Canto
-    policy: str | None = None  # truco: every player's CardOrder
-    tanto: int | None = None  # envido rows
-    ranks: str | None = None  # truco rows: "14-10-1", strongest first
-    strength: float  # mean of by_seat: the chance at a random seat
-    by_seat: list[float] = Field(sa_column=Column(JSON))  # win rate by seat from the mano
-    samples: float  # rival deals behind each seat's rate (all of them when exact)
-    exact: bool  # counted over every deal (pica-pica), else Monte Carlo (redonda)
-
-
-class WinRateRead(SQLModel):
-    model_config = READ_CONFIG
-
-    format: Format
-    canto: Canto
-    policy: str | None = None
-    tanto: int | None = None
-    ranks: list[int] | None = None
-    strength: float
-    by_seat: list[float]
-    samples: float
-    exact: bool
-
-
-class WinRatePage(SQLModel):
-    model_config = READ_CONFIG
-
-    total: int
-    items: list[WinRateRead]

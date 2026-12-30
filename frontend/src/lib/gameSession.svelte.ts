@@ -13,7 +13,6 @@ import { log } from "$lib/log";
 import { profile } from "$lib/profile.svelte";
 import { seatHeader, TableSession, type ApiResult } from "$lib/table/session.svelte";
 import { loadHostedBots } from "$lib/table/storage";
-import { isChampionWin, keepChampionWin } from "$lib/training";
 
 export { DEAL_LAG_MS, joinSeat, POLL_MS } from "$lib/table/session.svelte";
 
@@ -41,8 +40,6 @@ export class TrucoSession extends TableSession<GameView, Beat> {
   holds: ((latest: GameView) => boolean) | null = null;
   /** Whether the table waits before dealing the next mano: it deals when it is asked for. */
   holdsDeal: ((latest: GameView) => boolean) | null = null;
-  // The partido's end was checked for a win over the champion to keep ($lib/training).
-  private trainingChecked = false;
 
   constructor(gameId: string, onGone: () => void) {
     super(gameId, onGone);
@@ -151,19 +148,6 @@ export class TrucoSession extends TableSession<GameView, Beat> {
 
   protected override arrived(next: GameView): void {
     void this.driveBots(next);
-    if (next.result && !this.trainingChecked) {
-      this.trainingChecked = true;
-      void this.keepWin(next.result.winner);
-    }
-  }
-
-  /** Beating the champion one against one: the partido goes to the server as training
-   * material, quietly (no network, no record: nothing happens). */
-  private async keepWin(winner: number | null): Promise<void> {
-    const seat = this.seat;
-    const token = seat === null ? undefined : this.tokens[seat];
-    if (seat === null || !token || !(await isChampionWin(this.gameId, seat, winner))) return;
-    await keepChampionWin(this.gameId, seat, token);
   }
 
   /** Pica-pica: only one of the team plays each duelo (15.2), so theirs is the hand in front. */

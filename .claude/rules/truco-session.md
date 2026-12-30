@@ -2,9 +2,9 @@
 paths:
   - "backend/app/games/{session,views,setup,schemas,stats,examples}.py"
   - "backend/app/games/truco/**"
-  - "backend/app/truco/{codes,replay}.py"
-  - "backend/app/routers/{games,bots,training}.py"
-  - "backend/tests/{test_session,test_games_api,test_client_bots,test_training_api,test_stats}.py"
+  - "backend/app/truco/codes.py"
+  - "backend/app/routers/{games,bots}.py"
+  - "backend/tests/{test_session,test_games_api,test_client_bots,test_stats}.py"
 ---
 
 # Truco at the table (backend)
@@ -34,7 +34,3 @@ The table deals 3 s after a mano in strict mode, and 6 s in interactive mode, wh
 
 - There are ten characters. The chosen ones are kept (a repeat loses it), and the rest draw a free one. A preset bot is named after its character.
 - Only bots wear a marker.
-
-## Training records
-
-A finished partido of strict pica-pica, with the reglamento's points, can be read at `GET /{id}/record`. `POST /api/training/wins` replays it with the engine (`replay.py`) and keeps a win over a bot, once per game.

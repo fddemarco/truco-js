@@ -36,8 +36,6 @@ from app.games.schemas import (
     FixedDeals,
     GameSpeed,
     GameView,
-    TrainingMano,
-    TrainingRecord,
 )
 from app.games.stats import BAD_CARD, ENVIDO_CANTOS, PartidoLog
 from app.games.views import (
@@ -50,7 +48,7 @@ from app.games.views import (
 )
 from app.truco.cards import Card, Suit
 from app.truco.codes import SENA_BASE, SENAS, card_id, card_of, legal_by_code, sena_code, sim_code
-from app.truco.config import Format, GameConfig, RuleMode
+from app.truco.config import GameConfig, RuleMode
 from app.truco.envido import PICA_PICA_FALTA_ENVIDO, tanto
 from app.truco.flor import FlorResult
 from app.truco.hand import (
@@ -138,16 +136,6 @@ class GameSession(TableGame[GameView]):
         self._announced: MatchResult | None = None  # the result last put in the log
         # The mano so far in the sim's codes, for client-side bots: (seat, code) for every move.
         self.sim_moves: list[tuple[int, int]] = []
-        # Strict pica-pica: every mano so far in the sim's codes (dealer, both hands, moves),
-        # for `training_record`. Games saved before it have none.
-        self.sim_record: list[TrainingMano] | None = [] if self._records() else None
-
-    def _records(self) -> bool:
-        return (
-            self.config.format == Format.PICA_PICA
-            and self.config.mode == RuleMode.STRICT
-            and self.config.party is None
-        )
 
     # --- requests -------------------------------------------------------------------
 
@@ -344,28 +332,6 @@ class GameSession(TableGame[GameView]):
             return None  # singing a flor or answering one: the sims have none
         return contest
 
-    def training_record(self, token: str) -> TrainingRecord:
-        """The finished partido mano by mano in the sim's codes, for a seated player: strict
-        pica-pica with the default canto points only (what the bots' sim plays)."""
-        with self.lock:
-            seat = self._seen(token)
-            record = getattr(self, "sim_record", None)
-            if record is None or not self.config.scoring.by_the_book:
-                raise Forbidden("only strict pica-pica games with the default points keep one")
-            result = self.match.result
-            if result is None:
-                raise GameError("the partido isn't over")
-            return TrainingRecord(
-                game_id=self.id,
-                seat=seat,
-                player=self.seats[seat].name,
-                bot=self.seats[1 - seat].client_bot,
-                target=self.config.scoring.target,
-                score=list(result.score),
-                winner=result.winner,
-                manos=record,
-            )
-
     # --- what's on the table ------------------------------------------------------------
 
     def table_hand(self) -> Contest | PicaPicaHand | None:
@@ -538,7 +504,6 @@ class GameSession(TableGame[GameView]):
         self.sim_moves = []
         run = self.match.party
         revealed = len(run.revealed) if run is not None else 0
-        dealer = self.match.dealer
         self.match.deal(self._fixed_cards())
         if run is not None:
             for r in run.revealed[revealed:]:
@@ -562,15 +527,6 @@ class GameSession(TableGame[GameView]):
                 len(self.match.history) + 1, {s: list(c) for s, c in hand.hands.items()}
             )
         self._note_turn()
-        record = getattr(self, "sim_record", None)
-        if record is not None and isinstance(hand, Contest):
-            record.append(
-                TrainingMano(
-                    dealer=dealer,
-                    cards=[[card_id(c) for c in hand.dealt[s]] for s in (0, 1)],
-                    steps=[],
-                )
-            )
         mano = run.mano if run is not None else None
         dealt_number = len(self.match.history) + (1 if hand is not None else 0)
         self._event(
@@ -789,9 +745,6 @@ class GameSession(TableGame[GameView]):
         if move is None:
             return
         self.sim_moves.append((seat, move))
-        record = getattr(self, "sim_record", None)
-        if record:
-            record[-1].steps.append((seat, move))
 
     def _envido_resolved(self, contest: Contest) -> None:
         e = contest.envido

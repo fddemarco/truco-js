@@ -224,7 +224,6 @@ curl -s -X POST $API/games -H 'content-type: application/json' -d '{
 | `POST /api/games/{id}/end` | `X-Host-Token` | | the view, with `ended`. Nobody wins |
 | `GET /api/games/{id}/bot` | `X-Seat-Token` (a client bot's) | | `BotState`: the bot's cards and every move, in the sim's integer codes. In a pica-pica mano it is the duelo in progress (`duel`, its two seats; `falta`, the fixed 6; elsewhere 0 is the reglamento's, -1 what its winner lacks, any other number what it is worth). `mates`: the cards dealt to each partner that is a client bot too, by seat (never a person's; empty in a duelo). `flor`: a flor was sung, so the mano has no envido left. `mano` is null when there is nothing for the browser's bot to play |
 | `POST /api/games/{id}/bot` | `X-Seat-Token` (a client bot's) | `{"action": 12}` (a sim code from `legal`, or null to have the server's bot play this move), optionally `then`: the tokens of your other client bots | `BotState`; when the turn passes to a bot in `then`, `next` has that bot's `BotState` |
-| `GET /api/games/{id}/record` | `X-Seat-Token` (any seat's) | | `TrainingRecord`: the finished partido in the sim's codes (each mano's dealer, both hands, every move), for strict pica-pica with the reglamento's canto points (403 otherwise, 400 while it runs). What the next route takes |
 
 #### Rooms
 
@@ -271,19 +270,6 @@ Each has a create route, `POST /api/<game>`, and a move route, `POST /api/<game>
 |---|---|---|
 | `GET /api/bots/presets` | | The local bot presets (`prolijo`, `envidioso`, `cauteloso`, `mentiroso`, `ahorrativo`) with their settings |
 
-### Training
-
-When a player beats the champion bot one against one, the browser sends the partido here to keep it as training material for stronger bots (`frontend/src/lib/training.ts`; with no network it just isn't sent). The server replays the record with the engine before keeping it, so it only stores partidos that happened by the rules and that the player won.
-
-| Method and path | What it does |
-|---|---|
-| `POST /api/training/wins` | Keep a partido won against a bot: the body is the `TrainingRecord` from `GET /api/games/{id}/record`. Answers `{id, game_id, bot, created_at}`; the same `game_id` again answers the row already kept. 422 when there's no bot, the record doesn't replay, or the seat didn't win by that score. The rows are in the `training_game` table |
-
-```sh
-REC=$(curl -s $API/games/$GAME/record -H "X-Seat-Token: $TOKEN")
-curl -s -X POST $API/training/wins -H 'content-type: application/json' -d "$REC"
-```
-
 ### Accounts
 
 Off for everyone [until there is a server](adr/2026-12-29-one-purchase-and-no-server.md). Where the accounts are on, every player [signs in](adr/2026-12-28-everyone-signs-in-before-the-first-game.md) with Google, and has their fósforos and things kept here ([why](adr/2026-12-28-players-sign-in-with-google-and-the-server-keeps-their-fosforos.md)). All of it answers 503 where `GOOGLE_CLIENT_ID` isn't set. The account is `{fosforos, items, gifts}`, the last two lists of ids.
@@ -297,14 +283,6 @@ Off for everyone [until there is a server](adr/2026-12-29-one-purchase-and-no-se
 | `DELETE /api/account` | `X-Account-Token` | Delete the account and all it had, for good (204) |
 | `GET /api/account/deletion` | | The web page to delete it from, without the app |
 | `POST /api/account/deletion` | | What that page sends: `{id_token}`. 204, or 404 if that Google account has none here |
-
-### Analytics
-
-`GET /api/analytics/win-rates` pages the hand-strength table computed offline by `make win-rates`. The filters are `format` (`pica_pica`, `redonda`), `canto` (`envido`, `truco`), `policy`, `tanto`, `hand` (repeat it three times: `hand=1-espada&hand=7-oro&hand=4-copa`), `min_strength`, `max_strength`, `descending`, `limit` (up to 500) and `offset`. Until the experiment has run against that database, the table is empty.
-
-```sh
-curl -s "$API/analytics/win-rates?format=pica_pica&hand=1-espada&hand=7-oro&hand=4-copa"
-```
 
 ### Logs
 
@@ -322,6 +300,6 @@ The body is `{"detail": "..."}`, and the UI shows `detail`.
 | 404 | Unknown game (finished and idle games are swept) |
 | 409 | Not enough fósforos, a price that changed, a seat that is taken or doesn't exist or a save that lost a race three times |
 | 422 | A body that doesn't validate, a missing token header, or seats that don't fit the format |
-| 429 | Rate limited (creating games, training records, signing in, logs; see `Retry-After`), or this address already has 3 games open (unfinished and played in the last 10 minutes) |
+| 429 | Rate limited (creating games, signing in, logs; see `Retry-After`), or this address already has 3 games open (unfinished and played in the last 10 minutes) |
 | 503 | Too many games running, no accounts on this server, or Google can't be asked |
 

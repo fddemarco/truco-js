@@ -12,6 +12,7 @@
     FLAGS,
     flags,
     IN_APP,
+    LEFT_OUT,
     PUBLISHED,
     readChosen,
     type Flag,
@@ -99,7 +100,9 @@
     location.assign(path);
   }
   const shows = (name: FlagName) =>
-    next.features[name][as] && !(as === "app" && (FLAGS[name] as Flag).notInApp);
+    !LEFT_OUT.includes(name) &&
+    next.features[name][as] &&
+    !(as === "app" && (FLAGS[name] as Flag).notInApp);
   const playable = $derived(
     offered(ENTRIES, shows("everyGame"), next.games)
       .filter((game) => !game.soon)
@@ -296,6 +299,16 @@
             >Medir la cámara</button
           >Cuántas señas te lee bien, en un minuto.
         </p>
+      {/if}
+      {#if LEFT_OUT.includes(name)}
+        <p class="text-sm">
+          Esta versión no trae su código: publicala y llega con la próxima, o probala con <code
+            >make dev</code
+          >.
+        </p>
+      {/if}
+      {#if flag.needs}
+        <p class="text-sm">Necesita: {FLAGS[flag.needs as FlagName].what}.</p>
       {/if}
       {#if old}
         <p class="text-sm">Apagada para todos: lo que falta es borrar su código.</p>

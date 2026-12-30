@@ -12,8 +12,8 @@ paths:
 # The accounts
 
 Why they are like this: `docs/adr/2026-12-28-players-sign-in-with-google-and-the-server-keeps-their-fosforos.md`, why everyone has one, `docs/adr/2026-12-28-everyone-signs-in-before-the-first-game.md`, and where their server is, `docs/adr/2026-12-28-the-players-server-is-the-api-alone.md`.
-They are off, and [the app starts without them](../../docs/adr/2026-12-29-one-purchase-and-no-server.md): while they are, their files aren't in the players' app (`frontend/scripts/left-out.ts`).
-They are behind the `accounts` flag, and need `shop` too. Where they are on, nobody plays without signing in: `routes/+layout.svelte` shows `SignIn.svelte` instead of the page, except at a table and in `/dev`. Setting them up is in `docs/deployment.md`, section 8.
+They are off, and [the app starts without them](../../docs/adr/2026-12-29-one-purchase-and-no-server.md): while they are, their files aren't in the players' app nor in the site (`frontend/scripts/left-out.ts`).
+They are behind the `accounts` flag, and need `online` and `shop` too. Where they are on, nobody plays without signing in: `routes/+layout.svelte` shows `SignIn.svelte` instead of the page, except at a table and in `/dev`. Setting them up is in `docs/deployment.md`, section 8.
 
 - `backend/app/accounts/ledger.py`: the balance is the sum of the movements. Never write a balance anywhere, nor change or delete a movement: what is undone is another movement.
   Every change starts with `lock`, and its route commits once.

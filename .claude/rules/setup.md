@@ -21,6 +21,7 @@ paths:
 ## Rooms (ADR 0011, 0012)
 
 - A room is a stored `TableGame` that deals nothing. Starting puts the game in the same row, with the same id and the same tokens (`successor`), and a finished game can go back to its room (`again`).
+- They are only there with the `online` flag, off for now: a home shows Partida local alone. To try them, `make dev` and `/dev`.
 - The host is a member like the rest: they set the options, move people, seat bots and start.
 - What a room needs of a game (places, teams, the create body) comes from its `GameEntry`.
 - In the browser, `RoomSession` extends `TableSession`, and `enterGame` hands over the seat, the host token and the bots.

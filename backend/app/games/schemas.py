@@ -190,35 +190,8 @@ class BotState(BaseModel):
 
 
 class TrainingMano(BaseModel):
-    """One mano of a training record: the dealer, both hands (seat 0's three cards, then
-    seat 1's) and every move as [seat, code], in the sim's codes (`app/truco/codes.py`)."""
-
-    model_config = READ
-
-    dealer: int = Field(ge=0, le=1)
-    cards: list[Annotated[list[Annotated[int, Field(ge=0, le=39)]], Field(max_length=3)]] = Field(
-        min_length=2, max_length=2
-    )
-    steps: list[tuple[Annotated[int, Field(ge=0, le=1)], Annotated[int, Field(ge=0, le=48)]]] = (
-        Field(max_length=40)
-    )
-
-
-class TrainingRecord(BaseModel):
-    """A finished strict pica-pica partido, mano by mano in the sim's codes: the bot lab's
-    golden games' shape. `GET /api/games/{id}/record` gives it to a seated player; `POST
-    /api/training/wins` stores a player's win over a client-side bot."""
-
-    model_config = READ
-
-    game_id: str = Field(min_length=1, max_length=64)
-    seat: int = Field(ge=0, le=1)  # the player's seat
-    player: str = Field("", max_length=40)  # their name at the table
-    bot: str | None = Field(None, max_length=40)  # the other seat's client-side bot, if any
-    target: int = Field(ge=MIN_TARGET, le=MAX_TARGET)
-    score: list[int] = Field(min_length=2, max_length=2)  # final, by seat
-    winner: int = Field(ge=0, le=1)
-    manos: list[TrainingMano] = Field(min_length=1, max_length=200)
+    """Nothing uses it: a 1 v 1 strict game saved before 2026-12-30 has some in its pickle, and
+    wouldn't load without the name."""
 
 
 class BotMove(BaseModel):
