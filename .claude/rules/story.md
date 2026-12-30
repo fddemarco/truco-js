@@ -10,6 +10,7 @@ paths:
 
 What it is and its rules: `docs/story-mode.md`.
 The script of its comics, drawing by drawing: `docs/story-script.md`. How to ask an image model for them: `docs/story-prompts.md`.
+Novata's own story isn't made yet: its plan is `docs/novata-story.md`, and its songs `docs/novata-songs.md`.
 Why the progress is on the device: `docs/adr/2026-12-27-story-progress-stays-on-the-device.md`.
 It is behind the `story` flag (on in the app, off on the site), and `/dev` starts it at any league.
 
