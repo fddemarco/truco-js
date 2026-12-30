@@ -7,4 +7,6 @@ Reminders of the purchase were on several screens, and there they were spam. Now
 - **What it looks like:** its two card backs, with Sharky between two pets of the shop, in the light of a match. Then three short lines, the price on the button, and that it is paid once.
 - **How it is left:** "Ahora no", the ×, the phone's back button or a tap outside, all at once and with no question. There is no countdown, no crossed-out price and no guilt in the words.
 
+**A small icon opens it too,** at the top left of the hub: Sharky's face in the light of a match. It stays there as the page scrolls, still and with no badge, until the player has Ignitro completo. The games' homes don't have it, because their way back is in that corner. Opening the window from it counts as having seen it, so the week starts again.
+
 Bought there, the window says thanks and has a way to the shop, where everything is now the player's.

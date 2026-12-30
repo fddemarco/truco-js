@@ -1,13 +1,14 @@
-import { render, screen } from "@testing-library/svelte";
+import { fireEvent, render, screen } from "@testing-library/svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { flags, type Flags } from "$lib/flags";
 import { updateProfile } from "$lib/profile.svelte";
 import { openSheet } from "$lib/setup/sheets";
+import FullIcon from "./FullIcon.svelte";
 import FullOffer from "./FullOffer.svelte";
 import { countDay, countOffer, EVERY, FIRST_ON, isDue, OFFER } from "./offer";
 import { pretend, refundAll } from "./pretend";
 import { FULL } from "./products";
-import { emptyPurse } from "./purse.svelte";
+import { addPaid, emptyPurse } from "./purse.svelte";
 import { till } from "./till.svelte";
 
 const page = vi.hoisted(() => ({
@@ -109,6 +110,20 @@ describe("as the app opens", () => {
     await settle();
     expect(openSheet).not.toHaveBeenCalled();
     expect(isDue()).toBe(true);
+  });
+
+  it("is always an icon away, and then waits its week to open by itself", async () => {
+    till.prices = {};
+    const { unmount } = render(FullIcon);
+    await fireEvent.click(screen.getByRole("button", { name: "Ignitro completo" }));
+    expect(openSheet).toHaveBeenCalledExactlyOnceWith(OFFER);
+    await settle();
+    expect(till.prices[FULL]).toBeTruthy();
+    expect(isDue()).toBe(false);
+    unmount();
+    addPaid(FULL);
+    render(FullIcon);
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
   it("says what it brings, its price, and how to leave it", () => {
