@@ -115,9 +115,8 @@ if (await run("Capacitor.isNativePlatform()")) {
 }
 shoot("3-stickers");
 
-// The first game is the story's: its comic, and Roca's table. Partida local opens after them.
+// The first game is the story's, which starts at once: its comic, and Roca's table. Partida local opens after them.
 await run("location.href = '/truco/story'");
-await press("button", "Empezar");
 await press("button", "Saltar");
 await until("Roca's table", () => run("location.pathname.startsWith('/play/local.')"));
 await press("button", "Ya sé jugar");
