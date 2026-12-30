@@ -248,7 +248,7 @@ Roca’s generous side, which he would deny.
 ### The hall of the town (2.5b to 3.4)
 
 - **Hour and light:** a clear morning, then a white midday.
-- **Outside:** one main street with low houses and a square with palm trees. The hall is the largest building, white, with an arch over the door and strings of small flags to the houses opposite. Over the arch hangs a white cloth with the name IGNITRO. Trucks and bicycles are parked anyhow.
+- **Outside:** one paved main street with low, flat-fronted houses in pale colours, plane trees and a small green square. The hall is the largest building, tall and white, art deco, with a clock, and strings of small flags cross the street. Over its door hangs a white cloth with the name IGNITRO. Old cars and a pick-up are parked by the kerb.
 - **Inside:** a wide room with a wooden floor, a stage with its red curtain closed, a basketball hoop folded against the wall and rows of empty tables. A desk by the door, with piles of forms, an ink pad, a stamp and a glass with pens.
 - **People inside:** Escribana behind the desk, with a bun, sharp glasses and her seal on a chain. Promesera stands beside her, in a shawl, with her braided crown and its ribbons. A queue with hats, boots and babies.
 - **The yard:** through a side door. A smaller grill, the same kind of long table, a tree, crates of soda and a bell on a post.
@@ -265,14 +265,14 @@ Roca’s generous side, which he would deny.
 | 1.2a | `crossing` | Late afternoon. The bus drives off and leaves the two of you at a crossing of dirt roads, in its dust. |  | **Roca:** Es acá.<br>Acá no hay nada. | NEW ×2, TRANSITION |
 | 1.2b | `walk` | You walk along a wire fence with long shadows, towards a big ombú with smoke and small lights under it. |  | **Roca:** Donde hay humo, hay asado. Y donde hay asado, hay truco. | NEW ×2, TRANSITION |
 | 1.3 | `ombu` | Dusk. One long table under an ombú, an asado, a guitar, and matches in squares for the score. |  | Una mesa larga, un ombú y fósforos para los tantos.<br>Nadie pregunta quiénes son. Preguntan si tienen hambre. | NEW |
-| 1.3a | `bench` | They squeeze up on the bench to make room for you. Payador deals, and Roca drinks his mate at the far end of the table. |  | **Payador:** Siéntense, que ya reparto.<br>**Roca:** Yo miro. | NEW ×2, TRANSITION |
+| 1.3a | `bench` | They squeeze up on the bench to make room for you. Payador deals, and Roca stays standing behind you with his mate. |  | **Payador:** Siéntense, que ya reparto.<br>**Roca:** Yo miro. | NEW ×2, TRANSITION |
 | 2.1 | `hesitates` | Payador stops with his hand in the air. Roca, in your ear. |  | Payador te canta truco. Pero la mano se le queda en el aire.<br>**Roca:** Dudó. | NEW ×2, KEY, MOTIF |
 | 2.2 | `caught` | Payador shows a five, caught, and you lay the diagonal that closes your square. | ¡QUIERO! | Vos también lo viste.<br>Tenía un cinco. Y vos cerrás un cuadrado. | NEW ×2, GAMEPLAY |
-| 2.3 | `scratches` | Now Baqueano scratches his beard, very near. You smile beside him: got him. |  | Ahora canta Baqueano, y se rasca la barba.<br>Otro que duda. Ya aprendiste. Querés. | NEW ×2 |
+| 2.3 | `scratches` | Now Baqueano scratches his beard. In front of him, you smile: got him. |  | Ahora canta Baqueano, y se rasca la barba.<br>Otro que duda. Ya aprendiste. Querés. | NEW ×2 |
 | 2.4 | `ancho` | He puts down the ancho de bastos. The matches fly, and so does your smile. |  | El ancho de bastos.<br>Vuelan los fósforos, y tu sonrisa también. | NEW ×2, KEY, GAMEPLAY |
 | 2.5 | `itches` | He is still scratching. |  | **Baqueano:** Me pica.<br>**Roca:** A veces, una picazón es una picazón. | REUSE 2.3 (face) ×2 |
 | 2.5a | `cardigan` | The same table, later. The fire is down to embers, and you sleep against your suitcase. Roca puts his cardigan over you. |  | De la mesa quedan las brasas. Te dormís sin darte cuenta.<br>A la mañana, el saco de Roca te tapa. Él dice que no sabe nada. | NEW ×2, TRANSITION |
-| 2.5b | `town` | Morning. From the road, a small town with flags across the main street, and everybody walking to the same building. |  | El pueblo entero camina para el mismo lado. | NEW, TRANSITION |
+| 2.5b | `town` | Morning. A small town with flags across the main street, everybody out of doors, and the hall at the end. |  | El pueblo entero está en la calle, y todos hablan de lo mismo. | NEW, TRANSITION |
 | 2.5c | `queue` | The entrance of that building, from behind the two of you in the queue. Through the open doors, a desk and somebody stamping papers. |  | La inscripción del Provincial. Hay cola desde temprano. | NEW ×2, TRANSITION |
 | 3.1 | `stamp` | Escribana signs people up. She sees Roca at the door, and her stamp stops. Beside her, Promesera’s face falls. |  | **Escribana:** El que sigue.<br>Mira hacia la puerta, y el sello se le queda quieto.<br>No te mira a vos. | NEW |
 | 3.2 | `beret` | He touches his beret. Promesera, a ribbon in her hair, holds Escribana’s arm: they don’t come over. |  | Roca se toca la boina. Ellas no se acercan.<br>**Promesera:** Dejalo. Si quiere hablar, sabe dónde estamos. | NEW, MOTIF |
