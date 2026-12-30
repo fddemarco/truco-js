@@ -60,7 +60,6 @@ export const en: Record<SharedKey, string> = {
     "Ignitro's señas and words, for your chats. They're free, and the first pack you add earns you {n} fósforos.",
   "stickers.gift": "and earn {n} fósforos",
   "stickers.gifted": "You earned {n} fósforos!",
-  "stickers.balance": "Now you have {n}.",
   "stickers.shelf": "Stickers for your chats",
   "stickers.free": "Free",
   "stickers.count": "{n} stickers",

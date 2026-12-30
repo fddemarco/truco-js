@@ -198,8 +198,6 @@ const messages = gameMessages({
     "truco.story.map.lost": "te ganó",
     "truco.story.travelling": "En viaje a",
     "truco.story.resting": "Empieza en",
-    "truco.story.missing": "Te faltan",
-    "truco.story.purse": "Tenés",
     "truco.lesson.dealing": "Roca reparte…",
     "truco.story.invite.hello": "Soy Roca. Hace años que enseño truco en este club, y te vi jugar.",
     "truco.story.invite.potential":
@@ -223,7 +221,6 @@ const messages = gameMessages({
     "truco.story.invite.title": "Roca te invita",
     "truco.story.arrive": "Llegar ya",
     "truco.story.startNow": "Empezar ya",
-    "truco.story.noWaits": "Jugar la historia sin esperas",
     "truco.story.begin": "Empezar la liga",
     "truco.story.next": "Fecha {n} de {total}",
     "truco.story.playoff": "Desempate por el primer puesto",
@@ -476,8 +473,6 @@ const messages = gameMessages({
     "truco.story.map.lost": "you lost",
     "truco.story.travelling": "On the way to",
     "truco.story.resting": "Starts in",
-    "truco.story.missing": "You need",
-    "truco.story.purse": "You have",
     "truco.lesson.dealing": "Roca is dealing…",
     "truco.story.invite.hello":
       "I'm Roca. I've taught truco in this club for years, and I saw you play.",
@@ -503,7 +498,6 @@ const messages = gameMessages({
     "truco.story.invite.title": "Roca invites you",
     "truco.story.arrive": "Arrive now",
     "truco.story.startNow": "Start now",
-    "truco.story.noWaits": "Play the story without waits",
     "truco.story.begin": "Start the league",
     "truco.story.next": "Round {n} of {total}",
     "truco.story.playoff": "Tie-break for first place",

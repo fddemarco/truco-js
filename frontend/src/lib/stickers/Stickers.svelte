@@ -3,7 +3,6 @@
   import PageHeader from "$lib/components/PageHeader.svelte";
   import { flags } from "$lib/flags";
   import { t } from "$lib/i18n.svelte";
-  import { purse } from "$lib/shop/purse.svelte";
   import {
     addToWhatsApp,
     album,
@@ -53,9 +52,6 @@
         role="status"
       >
         {t("stickers.gifted", { n: GIFT })}
-        <span class="text-base font-semibold text-amber-100"
-          >{t("stickers.balance", { n: purse.fosforos })}</span
-        >
       </p>
     {/if}
 

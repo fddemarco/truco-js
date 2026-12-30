@@ -399,8 +399,8 @@ the bottom right on a computer and along the bottom on a phone:
   It is solid and a row of its own, so what scrolls goes behind it.
 - **Fósforos are drawn as three matches, one on fire,** always through `Fosforos.svelte` or its picture, and never as a single match, which is a point of the tally ([why](ui-decisions/2026-12-29-fosforos-are-three-matches-one-on-fire.md)).
 - **What there is to spend is in the header,** top right, and opens the shop. It has no "+": fósforos are earned, and can't be bought.
-- **What is sold for money is offered in the shop, and once more where it helps** (the story's waits), never in a window that opens by itself ([why](ui-decisions/2026-12-29-the-full-game-is-first-in-the-shop.md)).
-- **A button to buy with fósforos has its price alone, with no "Comprar" and nothing under it:** with too few it is dimmed, with no line on what is missing nor on Ignitro completo ([why](ui-decisions/2026-12-29-nothing-is-explained-under-a-price.md)).
+- **What is sold for money is offered in the shop and nowhere else,** never in a window that opens by itself ([why](ui-decisions/2026-12-29-the-full-game-is-first-in-the-shop.md)).
+- **A button to buy with fósforos has its price alone, with no "Comprar" and nothing under it:** with too few it is dimmed, with no line on what is missing nor on Ignitro completo ([why](ui-decisions/2026-12-29-nothing-is-explained-under-a-price.md)). The button that skips a wait in the story says what it does too ([why](ui-decisions/2026-12-30-a-wait-only-has-its-button.md)).
 - **Where there are accounts, signing in comes first,** on a page of its own before the username (`lib/account/SignIn.svelte`), and never over a game.
   Signing out is in the settings, and why the account couldn't pay is said under the button that was pressed ([why](ui-decisions/2026-12-28-everyone-signs-in-before-the-first-game.md)).
 - **The settings are the last button of every header,** top right, never at the end of a page.
