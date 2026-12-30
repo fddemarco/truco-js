@@ -21,7 +21,6 @@ The server keeps no finished partidos. The routes `POST /api/training/wins` and 
 
 ## Consequences
 
-- The kept partidos are deleted for good when this deploys. Going back to an older version brings back the table, empty.
-- The database holds running games and rooms, request counts, accounts (off for now) and the win-rate table.
+- The kept partidos are deleted for good when migration 0008 runs. [The API is no longer deployed](2026-12-30-without-online-play-nothing-needs-a-server.md), so that is when it is again, or when the Neon project is deleted.
 - Games saved before this carry the old record in their pickle, so the name `TrainingMano` stays in `app/games/schemas.py` for them to load.
 - To study a partido against a person, use a bug report (`app/games/inspect.py`) or `pnpm lab human`.

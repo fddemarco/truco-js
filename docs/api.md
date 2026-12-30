@@ -284,14 +284,6 @@ Off for everyone [until there is a server](adr/2026-12-29-one-purchase-and-no-se
 | `GET /api/account/deletion` | | The web page to delete it from, without the app |
 | `POST /api/account/deletion` | | What that page sends: `{id_token}`. 204, or 404 if that Google account has none here |
 
-### Analytics
-
-`GET /api/analytics/win-rates` pages the hand-strength table computed offline by `make win-rates`. The filters are `format` (`pica_pica`, `redonda`), `canto` (`envido`, `truco`), `policy`, `tanto`, `hand` (repeat it three times: `hand=1-espada&hand=7-oro&hand=4-copa`), `min_strength`, `max_strength`, `descending`, `limit` (up to 500) and `offset`. Until the experiment has run against that database, the table is empty.
-
-```sh
-curl -s "$API/analytics/win-rates?format=pica_pica&hand=1-espada&hand=7-oro&hand=4-copa"
-```
-
 ### Logs
 
 `POST /api/logs` is where the browser ships its log entries (`{"session_id", "entries": [{ts, level, event, fields}]}`). You don't need it to test.

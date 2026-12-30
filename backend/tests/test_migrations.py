@@ -71,9 +71,9 @@ def test_a_database_from_before_alembic_is_adopted_with_its_rows(tmp_path, monke
     with engine.connect() as conn:
         assert conn.execute(text("SELECT id, revision FROM gamerecord")).all() == [("viejo", 0)]
     tables = set(inspect(engine).get_table_names())
-    assert {"gamestep", "ratehit", "win_rate"} <= tables
+    assert {"gamestep", "ratehit"} <= tables
     assert "botconfig" not in tables  # saved bots were dropped (0004)
-    assert "training_game" not in tables  # and the 1 v 1 wins (0008)
+    assert not {"training_game", "win_rate"} & tables  # and these (0008)
     db.migrate(engine)  # already at head: nothing to do
     assert db.current_revision(engine) == db._head()
 
@@ -93,10 +93,12 @@ def test_production_s_older_format_enum_gets_every_format(data_dir):
         conn.execute(
             text("ALTER TABLE win_rate ALTER COLUMN format TYPE format USING format::format")
         )
-    db.migrate(engine)
+    db.migrate(engine, "0007")  # the last one with the table
     with engine.connect() as conn:
         labels = conn.execute(text("SELECT unnest(enum_range(NULL::format))::text")).scalars().all()
     assert labels == ["REGLAMENTO", "REDONDA", "PAREJAS", "PAREJAS_PICA_PICA", "PICA_PICA"]
+    db.migrate(engine)
+    assert _diff(engine) == []
 
 
 def test_postgres_never_migrates_on_first_use_and_says_when_behind(monkeypatch):

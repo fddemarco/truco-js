@@ -30,8 +30,6 @@ Both need a permission that browsers give only on `localhost` or HTTPS.
 
 ## Offline tools
 
-- **Hand strength** (`experiments/win_rates.py`): win rates by tanto and by truco hand, written to the `win_rate` table that `GET /api/analytics/win-rates` reads. Exact for pica-pica, Monte Carlo for redonda.
-  `make win-rates` (about 10 minutes; `ARGS="--format redonda --policy random"`; with `DATABASE_URL=<pooled URL>` for the deployed database).
 - **Golden games** (`experiments/golden_games.py`, `golden_card_games.py`): seeded games of the Python engines of truco, escoba and chinchón, which the TypeScript sims must replay exactly.
   `make golden`.
 - **Party views** (`experiments/party_views.py`): table views of Modo Fiesta games, for the frontend's table tests to draw.

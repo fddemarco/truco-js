@@ -97,6 +97,7 @@ export const es = {
   "achievements.playConnect": "Conectar con Google Play",
   "achievements.playShow": "Ver en Google Play",
   "achievements.playFailed": "No se pudo conectar. Tus logros siguen guardados acá.",
+  "play.noEngine": "No se pudo abrir la mesa. Recargá la página y probá de nuevo.",
   "app.noEngine":
     "No se pudo abrir la mesa en este teléfono. Actualizá Android System WebView en Google Play y probá de nuevo.",
   "game.joinTitle": "Elegí un asiento libre",

@@ -60,10 +60,6 @@ TAGS = [
         "name": "bots",
         "description": "The local bot presets a bot seat plays as (`bot_preset`).",
     },
-    {
-        "name": "analytics",
-        "description": "Read-only analytical tables computed offline by `experiments/`.",
-    },
     {"name": "logs", "description": "Intake for the browser's structured log entries."},
     {
         "name": "account",

@@ -32,12 +32,12 @@ The decision logs and the bot lab's notes are history: true on their date, not k
 ## How it works
 
 ```
-UI ──/api──▶ FastAPI ──▶ SQLite (local) | Postgres (Neon, on Vercel)
+UI ──/api──▶ FastAPI ──▶ SQLite (local) | Postgres (Neon)   only with the `online` flag, off today: not deployed
  ├─ games where everyone is on this device: the same Python, in the browser (Pyodide)
  └─ client-side bots and one-player games: TypeScript, in the browser
 ```
 
-- **The API is stateless** (Vercel serverless functions): each request loads the game and saves it, and clients poll.
+- **The API is stateless** (made for Vercel serverless functions): each request loads the game and saves it, and clients poll.
   No background threads, in-process caches of game state, streams or local-disk state.
 - **The engines and `app/games/` run in the browser too:** they never import FastAPI, SQLModel or the database.
 - **An online game starts as a room** at the game's own link (ADR 0011, 0012).
@@ -46,7 +46,7 @@ UI ──/api──▶ FastAPI ──▶ SQLite (local) | Postgres (Neon, on Ver
 - **A game registers itself** with files of agreed names. Never write a list of the games, nor an `if` per game, in shared code or in a doc: what one game needs is a field of its entry or a file in its folder.
 - **One-player games** are TypeScript only, with no route or Python engine (ADR 0013).
 - **Two builds:** the site (the developer build, private, with `/dev`) and the Android app (the user build: truco, offline, with a shop).
-  What each has is in `lib/flags.ts` and `lib/published.json`. A feature that not everyone should have gets a flag, never a page of its own.
+  What each has is in `lib/flags.ts` and `lib/published.json`, and what is off isn't in its files (`scripts/left-out.ts`). A feature that not everyone should have gets a flag, never a page of its own.
 
 ## Rules
 
