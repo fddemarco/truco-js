@@ -50,4 +50,4 @@ It is behind the `story` flag (on in the app, off on the site), and `/dev` start
   The first class is the questions of the lesson, so each has to make sense without its mano. `classes.test.ts` checks the answers against the rules: a change in a rival's version can make one wrong.
   A question never asks to count a tanto.
 - `lib/story/Practice.svelte`: the open classes and the partido that counts for nothing (`practiceFor`, `partido.ts`).
-- Its texts are in `lib/truco/messages.ts`. The player's character never speaks, and nothing says whether it is Novato or Novata.
+- Its texts are in `lib/truco/messages.ts`. What Roca says of a league is in the words of the story, never in those of a setting (`docs/ui-decisions/2026-12-30-roca-explains-each-league.md`). The player's character never speaks, and nothing says whether it is Novato or Novata.
