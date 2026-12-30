@@ -2,7 +2,7 @@
 
 It tells the whole end of the story.
 What the mode does today is in [story-mode.md](story-mode.md).
-Chapters 1 and 2 are in the app, with Novato as the player: their shots are in `frontend/src/lib/story/comics/`, `opening.ts` and `teacher.ts` for the first and `road.ts` for the second. The rest still has to be drawn.
+Chapters 1 to 3 are in the app, with Novato as the player: their shots are in `frontend/src/lib/story/comics/`, `opening.ts` and `teacher.ts` for the first, `road.ts` for the second and `country.ts` for the third. The rest still has to be drawn.
 **This is not a prompt.** A row of these tables says what happens, and leaves out what the rest of the document says. How to ask an image model for a drawing is in [story-prompts.md](story-prompts.md).
 
 Ninth draft: 187 drawings, 175 for the main story and 12 in three optional interludes. 67 of them are transitions that join one scene to the next.
@@ -52,7 +52,7 @@ The partido against Roca isn’t part of the Mundial, which you have already won
 ## How it is told
 
 - **What is told and what is said go in a box** under the drawing, as in the games of the nineties: who speaks, their face, and the line written letter by letter. One to three lines to a drawing, of some twelve words each. The narrator speaks to you.
-- **Over the drawing** there are only cantos, a laugh or a score, in six words at most. The other balloons of chapters 3 to 6 below were written before the box: they go in it, with the lines that tell the rest still to be written.
+- **Over the drawing** there are only cantos, a laugh or a score, in six words at most. The other balloons of chapters 4 to 6 below were written before the box: they go in it, with the lines that tell the rest still to be written.
 - One drawing at a time fills the screen, always wide (16:9), and the camera may move over it. Each tap brings the next one. The first number of a drawing is its scene.
 - A drawing of “the whole width”, “half a page” or “a whole page” is one that needs weight: the player gives it a flash, a slower camera or more time.
 - “In slices” is one drawing cut in columns, and the player shows them one after the other.
@@ -329,13 +329,13 @@ The trouble with only speaking in cantos.
 
 - **Hour and light:** late night with heavy snow. Inside, the red of the stove, one lamp over your table and the cold blue of the television. In the morning, a white, soft light from everywhere.
 - **Outside:** a small house of corrugated iron, painted red, with a chimney, a lamp over the door, firewood stacked by the wall, a sledge and snow up to the window.
-- **Inside, on the left:** a bar of planks, with three stools, a shelf with six bottles, a stuffed trout and the television on a bracket above. The barman, with a long beard and a thick jumper, watches it with his chin on his hand.
+- **Inside, on the left:** a bar of planks, with three stools, a shelf with six bottles, a stuffed trout and the television on a bracket at its end, high up over a wide window with frost in its corners. The barman, with a long beard and a thick jumper, watches it with his chin on his hand.
 - **On the right:** an iron stove with a kettle on it, wet boots and gloves drying on a cord.
-- **At the back:** the door to the rooms, with a very bright corridor behind it.
-- **In the middle:** four small tables. Yours is the nearest to us, with the deck, the matches, his mate, a sugar bowl and a white cup with a blue line. The suit bag is on a chair of its own.
+- **The doors:** seen from the stove, the entrance is on the left, with a small window beside it, and the door to the rooms on the right, with a very bright corridor behind it.
+- **In the middle:** four small tables. Yours is the nearest to us, with the deck, the matches, his mate, a sugar bowl and a white cup with a blue line. You sit on the left and he on the right. The coffees of the morning come in two brown clay mugs, so that the white cup is always the one on the cards. The suit bag is on a chair of its own.
 - **People:** nobody else. Two fishermen left at the beginning, and their glasses are still there.
 - **On the television:** Tiburón in his dark suit, with the gold cup in his arms, and flashes going off around him.
-- **How we see it:** 1.5b from the snow, behind you. 1.5c and 3.3a from outside, through the same pane with frost in its corners. 2.1 from the stove, with the two of you in front and the television above, between you. 2.2 very near his hand. 2.3 from his eyes. 2.4 very near his face, half red and half blue. 3.1 from above the table. 3.1a over your shoulder. 3.2 from your chair: his back, black against the corridor. 3.3 from the table’s height, the cup coming down on the cards. 3.4 the same, in white light. 4.1 to 4.3 from the side, with the window and the snow between you. 4.3a from the door of the bar.
+- **How we see it:** 1.5b from the snow, behind you. 1.5c and 3.3a from outside, through the small window beside the entrance. 2.1 from the stove, with the two of you in front and the television above, between you. 2.2 very near his hand. 2.3 from his eyes. 2.4 very near his face, half red and half blue. 3.1 from above the table. 3.1a over your shoulder. 3.2 from your chair: his back, black against the corridor. 3.3 from the table’s height, the cup coming down on the cards. 3.4 the same, in white light. 4.1 to 4.3 from the side, with the window and the snow between you. 4.3a from the door of the bar.
 
 ### The theatre (4.3b, 4.4)
 
@@ -347,38 +347,41 @@ The trouble with only speaking in cantos.
 
 ### What happens in each drawing
 
-| Drawing | What we see | Words | Tags |
-| --- | --- | --- | --- |
-| 0.1 | Night at a small station. The train is already moving, and you pull Roca and his suit bag on board. |  | NEW ×2, TRANSITION |
-| 1.1 | A night train under the mountains. | Caption: Rumbo al Nacional. | NEW |
-| 1.1a | Inside the train, on a map without words, Roca lays the last match of the route, from one picture to the next: mountains, a sugar mill, hills, the sea and the snow. |  | NEW, TRANSITION |
-| 1.1b | Through the window of the train, first light over rows of vines and white peaks. |  | NEW, TRANSITION |
-| 1.2 | Mendoza: on grape crates, at harvest. You look at Roca before you play. |  | NEW ×2 |
-| 1.2a | The two of you on the back of a truck, among the same crates of grapes. Behind, the vines turn into sugar cane. |  | NEW ×2, TRANSITION |
-| 1.3 | Tucumán: a patio at siesta time, everyone asleep around you. You peek at Roca. | (tiny) truco | NEW ×2 |
-| 1.3a | You tiptoe out between the sleepers with your shoes in your hand. Roca holds the gate, and outside a bus is waiting. |  | NEW ×2, TRANSITION |
-| 1.4 | Córdoba: a table that tells jokes to distract you. You look at your rival, not at Roca. |  | NEW ×2 |
-| 1.4a | On the bus again. The hills in the window get lower and lower, until there is only sea, and your nose is against the glass. |  | NEW ×2, TRANSITION |
-| 1.5 | Mar del Plata: wind, with stones on the cards. You have already won when Roca arrives with the churros. |  | NEW ×2, KEY |
-| 1.5a | The road south in three slices, with the same small bus in each: along the beach, across the empty steppe, into the first snow. |  | NEW, TRANSITION |
-| 1.5b | The entrance of a bar, the only light in all that white. The two of you stamp the snow off your boots. |  | NEW ×2, TRANSITION |
-| 1.5c | Through its frosted window: a stove, a few tables, and a television over the bar. |  | NEW, TRANSITION |
-| 2.1 | A bar in the snow. You and Roca play. On the television, Tiburón holds the cup without a smile. | Ese sí que es campeón. | NEW ×2 |
-| 2.2 | Roca’s hand stops in the air. |  | NEW, KEY, MOTIF |
-| 2.3 | You see it. You don’t look for his permission. | ¡TRUCO! | NEW ×2, KEY, GAMEPLAY |
-| 2.4 | The light of the television on his face. He opens his mouth to answer you, and can’t. |  | REUSE 2.2 (face), KEY |
-| 3.1 | He leaves his three cards face down, next to his mate. | Me voy a dormir. | NEW, KEY, MOTIF |
-| 3.1a | Over your shoulder, he walks away between the empty tables. In front of you are his cards and his mate, still steaming. |  | NEW ×2, TRANSITION |
-| 3.2 | His back in a bright doorway. He has stopped, with a hand on the frame. |  | NEW, KEY |
-| 3.3 | You could look at his cards. You put a cup on top of them. |  | NEW ×2, KEY, MOTIF |
-| 3.3a | The frosted window again, from outside. It snows. One lamp is still on, over a small shape with its head on the table. |  | REUSE 1.5c (light, + you) ×2, TRANSITION |
-| 3.4 | Morning. You slept at the table, and the cup is where it was. |  | REUSE 3.3 (light) ×2 |
-| 4.1 | Roca comes back with two coffees. He serves you first. |  | NEW ×2, KEY |
-| 4.2 | He looks at the cards, and at you. | ¿No las miraste? | REUSE 4.1 (face) ×2 |
-| 4.3 | He picks them up. | Quiero. | NEW, KEY, GAMEPLAY |
-| 4.3a | The two of you walk away from the bar. Your footprints go side by side in the new snow. |  | NEW ×2, TRANSITION |
-| 4.3b | The entrance of a big theatre in a city, at night. People come up the steps from every side, some in ponchos, some with snow on their hats. |  | NEW, TRANSITION |
-| 4.4 | The whole width: the five rivals. | Caption: Cada lugar, su truco. | NEW |
+| Drawing | Shot | What we see | Over the picture | In the box | Tags |
+| --- | --- | --- | --- | --- | --- |
+| 0.1 | `platform` | Night at a small station. The train is already moving, and you pull Roca and his suit bag on board. |  | El Provincial ya es tuyo. El Nacional queda lejos, y el tren no espera.<br>**Roca:** ¡Cuidado con la funda! | NEW ×2, TRANSITION |
+| 1.1 | `train` | A night train under the mountains. |  | Rumbo al Nacional: cinco lugares, y en cada uno el truco es otro. | NEW |
+| 1.1a | `map` | Inside the train, on a map without words, Roca lays the last match of the route, from one picture to the next: mountains, a sugar mill, hills, the sea and the snow. |  | **Roca:** Montaña, azúcar, sierras, mar y nieve.<br>**Roca:** En cada lugar vas a jugar vos. Yo miro. | NEW, TRANSITION |
+| 1.1b | `dawn` | Through the window of the train, first light over rows of vines and white peaks. |  | Cuando te despertás, afuera ya es Mendoza. | NEW, TRANSITION |
+| 1.2 | `mendoza` | Mendoza: on grape crates, at harvest. You look at Roca before you play. |  | Mendoza. Una mesa de cajones, en plena cosecha.<br>Antes de cada carta, lo mirás a Roca.<br>**Roca:** Están ricas, las uvas. | NEW ×2 |
+| 1.2a | `truck` | The two of you on the back of a truck, among the same crates of grapes. Behind, the vines turn into sugar cane. |  | Atrás quedan las viñas. De a poco, todo es caña de azúcar. | NEW ×2, TRANSITION |
+| 1.3 | `tucuman` | Tucumán: a patio at siesta time, everyone asleep around you. You peek at Roca. | truco | Tucumán. Es la hora de la siesta, así que se canta bajito.<br>Espiás a Roca. Duerme con un solo ojo. | NEW ×2 |
+| 1.3a | `tiptoe` | You tiptoe out between the sleepers with your shoes in your hand. Roca holds the gate, and outside a bus is waiting. |  | Acá, ganar es fácil. Lo difícil es irse sin despertar a nadie. | NEW ×2, TRANSITION |
+| 1.4 | `cordoba` | Córdoba: a table that tells jokes to distract you. You look at your rival, not at Roca. |  | Córdoba. Te cuentan chistes para que no pienses.<br>Pero hay uno que no se ríe. Ese tiene cartas.<br>Esta vez no lo mirás a Roca. | NEW ×2 |
+| 1.4a | `sea` | On the bus again. The hills in the window get lower and lower, until there is only sea, and your nose is against the glass. |  | Las sierras se van achicando, hasta que no queda ninguna. Queda el mar. | NEW ×2, TRANSITION |
+| 1.5 | `wind` | Mar del Plata: wind, with stones on the cards. You have already won when Roca arrives with the churros. |  | Mar del Plata. Con este viento, cada carta lleva su piedra.<br>**Roca:** Traje churros. ¿Empezamos?<br>Ya ganaste. | NEW ×2, KEY |
+| 1.5a | `south` | The road south in three slices, with the same small bus in each: along the beach, across the empty steppe, into the first snow. |  | Y después, el sur. | NEW, TRANSITION |
+| 1.5b | `snow` | The entrance of a bar, the only light in all that white. The two of you stamp the snow off your boots. |  | La última parada antes del Nacional. No hay otra luz en kilómetros. | NEW ×2, TRANSITION |
+| 1.5c | `window` | Through its frosted window: a stove, a few tables, and a television over the bar. |  |  | NEW, TRANSITION |
+| 2.1 | `bar` | A bar in the snow. You and Roca play. On the television, Tiburón holds the cup without a smile. |  | Una noche larga, un mazo y nieve. Esta vez jugás contra él.<br>En la tele, un hombre levanta una copa. No sonríe.<br>«Ese sí que es campeón», dice el del bar. | NEW ×2 |
+| 2.2 | `still` | Roca’s hand stops in the air, halfway to his mate. |  | La mano de Roca se queda en el aire. | NEW, KEY, MOTIF |
+| 2.3 | `truco` | You see it. You don’t look for his permission. | ¡TRUCO! | Dudó. Lo ves sin que nadie te lo diga al oído. | NEW ×2, KEY, GAMEPLAY |
+| 2.4 | `answer` | The light of the television on his face. He opens his mouth to answer you, and can’t. |  | Roca abre la boca para contestarte.<br>No le sale nada. | REUSE 2.2 (face), KEY |
+| 3.1 | `facedown` | He leaves his three cards face down, next to his mate. |  | Deja las tres cartas boca abajo, al lado del mate.<br>**Roca:** Me voy a dormir. | NEW, KEY, MOTIF |
+| 3.1a | `walks` | Over your shoulder, he walks away between the empty tables. In front of you are his cards and his mate, still steaming. |  | Nunca lo viste dejar una mano por la mitad. | NEW ×2, TRANSITION |
+| 3.2 | `doorway` | His back in a bright doorway. He has stopped, with a hand on the frame. |  | En la puerta, se detiene. Parece que va a decir algo.<br>No lo dice. | NEW, KEY |
+| 3.3 | `cup` | You could look at his cards. You put a cup on top of them. |  | El del bar se durmió. Sus cartas están ahí, y nadie te ve.<br>Les ponés una taza encima. | NEW ×2, KEY, MOTIF |
+| 3.3a | `lamp` | The frosted window again, from outside. It snows. One lamp is still on, over a small shape with its head on the table. |  |  | REUSE 1.5c (light, + you) ×2, TRANSITION |
+| 3.4 | `morning` | Morning. You slept at the table, and the cup is where it was. |  | A la mañana, la taza sigue en su lugar. | REUSE 3.3 (light) ×2 |
+| 4.1 | `coffee` | Roca comes back with two coffees. He serves you first. |  | Roca vuelve con dos cafés. El primero es para vos. | NEW ×2, KEY |
+| 4.2 | `asks` | He looks at the cards, and at you. |  | **Roca:** ¿No las miraste?<br>Le decís que no con la cabeza. | REUSE 4.1 (face) ×2 |
+| 4.3 | `quiero` | He picks them up. | Quiero. | Roca levanta sus cartas. Anoche le quedó algo sin contestar. | NEW, KEY, GAMEPLAY |
+| 4.3a | `footprints` | The two of you walk away from the bar. Your footprints go side by side in the new snow. |  | Nadie pregunta quién ganó.<br>**Roca:** Abrigate. | NEW ×2, TRANSITION |
+| 4.3b | `theatre` | The entrance of a big theatre in a city, at night. People come up the steps from every side, some in ponchos, some with snow on their hats. |  | El Nacional. Llegó gente de todas partes, cada una con su truco. | NEW, TRANSITION |
+| 4.4 | `rivals` | The whole width: the five rivals. |  | Chispa, Penumbra, Timbera, Cometa y Barracuda.<br>**Roca:** Cada lugar, su truco. | NEW |
+
+1.5a is three pictures, one for each slice.
+What the box says is in `lib/truco/messages.ts`, in both languages.
 
 ## Interlude: Barracuda
 
@@ -651,12 +654,12 @@ Each one gets a reference sheet before the drawings start.
 | --- | --- | --- | --- | --- |
 | Chapter 1 | 32 | done for Novato | | 19, Novata’s |
 | Chapter 2 | 22 | done for Novato | | 15, Novata’s |
-| Chapter 3 | 30 | 26 | 4 | 48 |
+| Chapter 3 | 30 | done for Novato | | 22, Novata’s |
 | Chapter 4 | 25 | 21 | 4 | 42 |
 | Chapter 5 | 27 | 21 | 6 | 39 |
 | Chapter 6 | 39 | 31 | 8 | 53 |
 | Three interludes | 12 | 9 | 3 | 21 |
-| Total | 187 | 108 | 25 | 237 |
+| Total | 187 | 82 | 21 | 211 |
 
 - **Files** counts Novato’s and Novata’s versions apart. The second is made by editing the first: the same picture with the other avatar in it.
 - **Clothes** don’t multiply anything: each chapter is seen at one point of the story, so you wear one outfit in it.

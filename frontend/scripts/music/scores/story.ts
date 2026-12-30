@@ -352,4 +352,93 @@ const asado: Song = {
   ];
 }
 
-export default { lluvia, club, roca, partido, silencio, risa, maestro, viaje, asado };
+/** Four places in a row, each with its truco: a cueca, light on its feet, with a mandolin and a flute. */
+const caminos: Song = {
+  tempo: 118,
+  bar: 3,
+  band: {
+    flute: { plays: "panFlute", pan: 0.3, room: 0.5, gain: -3 },
+    mandolin: { plays: "mandolin", pan: 0.1, room: 0.35, gain: -1 },
+    guitar: { plays: "guitar", pan: -0.3, room: 0.3 },
+    bass: { plays: "doubleBass", room: 0.15, gain: -2 },
+    kit: { plays: "brushes", room: 0.35, gain: -3 },
+  },
+  form: [],
+};
+{
+  const strum = comp("B.xB.x", { range: ["d3", "d4"], size: 3 });
+  const low = bass("R-.5-.");
+  const kit = drums({ rim: "..x..x", shaker: "xoooxo" });
+  const base = { guitar: strum, bass: low, kit };
+  const a = "G | D7 | D7 | G | C | G | D7 | G";
+  const tune =
+    "b4/8 d5 g5 f#5/4 e5/8 | d5/8 c5 a4 f#4/4. | a4/8 c5 d5 f#5/4 e5/8 | d5/4. b4/4. | e5/8 g5 e5 c5/4 e5/8 | d5/8 b4 g4 b4/4. | c5/8 a4 f#4 d4/4 f#4/8 | g4/4. r/4.";
+  caminos.form = [
+    { chords: "G | D7", parts: { guitar: strum, kit } },
+    { chords: a, parts: { ...base, mandolin: tune } },
+    {
+      chords: "Em | Am | D7 | G | C | G | A7 | D7",
+      parts: {
+        ...base,
+        flute:
+          "e5/4. g5/4 b5/8 | a5/4. e5/4. | f#5/4 a5/8 c6/4 a5/8 | b5/2. | g5/4. e5/4 g5/8 | d5/4. b4/4. | c#5/4 e5/8 g5/4 e5/8 | f#5/2.",
+      },
+    },
+    {
+      chords: a,
+      parts: { ...base, mandolin: tune, flute: "g5/2. | f#5 | a5 | g5 | e5 | d5 | f#5 | g5" },
+    },
+    { chords: "C | G | D7 | D7", parts: { ...base, mandolin: "r/2. | r | r | d5/8 c5 a4 f#4/4." } },
+  ];
+}
+
+/** The south: snow that falls on nothing, a guitar by the stove and a quena far away. */
+const nieve: Song = {
+  tempo: 66,
+  bar: 4,
+  band: {
+    quena: { plays: "shakuhachi", pan: 0.25, room: 0.7, gain: -5 },
+    guitar: { plays: "guitar", pan: -0.2, room: 0.5 },
+    snow: { plays: "celesta", pan: 0.35, room: 0.7, gain: -7 },
+    pad: { plays: "warmPad", room: 0.6, gain: -8 },
+  },
+  form: [],
+};
+{
+  const pluck = comp("B.1.2.3.", { range: ["e3", "e4"], size: 3, ring: true });
+  const flakes = "r/2 b5/8 g5 e5/4 | r/1 | r/4 e6/8 c6 g5/2 | r/1";
+  nieve.form = [
+    { chords: "Em | Cmaj7", parts: { guitar: pluck } },
+    {
+      chords: "Em | Cmaj7 | G | D | Em | Am7 | Cmaj7 | B7",
+      parts: {
+        guitar: pluck,
+        snow: `${flakes} | ${flakes}`,
+        pad: "e3&b3/1 | e3&g3 | d3&b3 | d3&a3 | e3&b3 | e3&a3 | e3&g3 | d#3&a3",
+      },
+    },
+    {
+      chords: "Em | D | Cmaj7 | G | Am7 | Em | C | B7",
+      parts: {
+        guitar: pluck,
+        pad: "e3&g3/1 | d3&f#3 | e3&g3 | d3&g3 | e3&g3 | e3&g3 | e3&g3 | d#3&f#3",
+        quena:
+          "b4/2. e5/4 | d5/2 a4 | b4/4. a4/8 g4/2 | b4/1 | c5/2. e5/4 | b4/1 | g4/4. a4/8 e4/2 | f#4/1",
+      },
+    },
+  ];
+}
+
+export default {
+  lluvia,
+  club,
+  roca,
+  partido,
+  silencio,
+  risa,
+  maestro,
+  viaje,
+  asado,
+  caminos,
+  nieve,
+};

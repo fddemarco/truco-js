@@ -6,6 +6,7 @@
 import type { Hero } from "../story.svelte";
 import { artUrl } from "$lib/art";
 import type { Character } from "$lib/avatar/avatar";
+import { COUNTRY } from "./country";
 import { OPENING } from "./opening";
 import { ROAD } from "./road";
 import { TEACHER } from "./teacher";
@@ -64,7 +65,12 @@ export interface Shot {
 }
 
 /** In the order they are seen. */
-const COMICS = { opening: OPENING, teacher: TEACHER, road: ROAD } satisfies Record<string, Shot[]>;
+const COMICS = {
+  opening: OPENING,
+  teacher: TEACHER,
+  road: ROAD,
+  country: COUNTRY,
+} satisfies Record<string, Shot[]>;
 export type ComicId = keyof typeof COMICS;
 export const COMIC_IDS = Object.keys(COMICS) as ComicId[];
 
@@ -85,4 +91,5 @@ export const DRAWN: Record<ComicId, readonly Hero[]> = {
   opening: ["novato"],
   teacher: ["novato"],
   road: ["novato"],
+  country: ["novato"],
 };
