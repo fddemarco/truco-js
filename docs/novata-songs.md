@@ -1,7 +1,7 @@
 # Novata’s songs: lyrics and prompts
 
 The songs of [Novata’s story](novata-story.md), to make with Gemini.
-None is made yet.
+The six of the chapters have a first sketch, made on December 30, 2026, to try the idea. They aren’t the final ones.
 
 Eight songs, each with its prompt and its full lyrics, ready to paste.
 Make three first: “La silla”, for her voice; “Nadie mirando”, the most delicate one; and “La silla, otra vez”, to see if the melody survives the change.
@@ -16,6 +16,8 @@ If those work, so will the rest.
   The same description goes in each of Novata’s prompts, but the singer will still vary.
   Make several versions and keep the one nearest to “La silla”.
 - **The last song comes from the first.** Don’t generate it from nothing: ask for a change of genre on “La silla”, and then change its lyrics.
+- **One voice in each song:** Flow Music doesn’t sing with two, as the first try of “Domingo” showed.
+  The songs with more than one singer need each voice made apart, or another idea.
 - **Download the instruments separately** when you can.
   The game needs them to add or remove one with each tap.
 - **No artists’ names:** [Google blocks requests for a real artist’s voice](https://aistudio.google.com/docs/music-generation), so the prompts describe the sound.
