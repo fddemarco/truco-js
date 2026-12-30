@@ -4,17 +4,16 @@
   import { t } from "$lib/i18n.svelte";
   import ItemPicture from "./ItemPicture.svelte";
   import { nameOf } from "./items";
-  import { BACKS, ONLY, PETS } from "./full";
+  import { ONLY } from "./full";
   import PayFull from "./PayFull.svelte";
   import { hasFull } from "./purse.svelte";
 
   // The one thing sold for money: what it brings, seen and said, and its button. Whoever has it
   // finds a thank you in the button's place. It draws only what nothing else brings.
   const lines = [
-    t("shop.full.all", { pets: PETS, backs: BACKS }),
+    t("shop.full.all"),
     t("shop.full.only", { names: ONLY.map(nameOf).join(", ") }),
     t("shop.full.noWaits"),
-    t("shop.full.once"),
   ];
 </script>
 

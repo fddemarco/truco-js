@@ -43,14 +43,13 @@ export const es = {
   "shop.full.title": "{app} completo",
   "shop.full.noWaits": "La historia sin esperas.",
   "shop.full.all":
-    "Toda la tienda: {pets} mascotas, {backs} dorsos y la ropa que se vende para ellas y para tu avatar.",
+    "Toda la tienda: las mascotas, los dorsos y la ropa que se vende para ellas y para tu avatar.",
   "shop.full.only": "Lo que solo viene acá: {names}.",
-  "shop.full.once": "Se paga una sola vez y es para siempre.",
   "shop.full.thanks": "Ya lo tenés. ¡Gracias por bancar el juego!",
   "shop.full.tile": "Completo",
   "shop.full.sheet":
     "Solo viene con Ignitro completo, que trae toda la tienda y saca las esperas de la historia.",
-  "shop.offer.things": "Las {pets} mascotas y los {backs} dorsos.",
+  "shop.offer.things": "Todas las mascotas y todos los dorsos.",
   "shop.offer.clothes": "Toda la ropa de la tienda.",
   "shop.offer.later": "Ahora no",
   "shop.offer.see": "Ir a la tienda",

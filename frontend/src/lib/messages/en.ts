@@ -45,14 +45,13 @@ export const en: Record<SharedKey, string> = {
   "shop.full.title": "The full {app}",
   "shop.full.noWaits": "The story without waits.",
   "shop.full.all":
-    "The whole shop: {pets} pets, {backs} card backs, and the outfits sold for them and for your avatar.",
+    "The whole shop: the pets, the card backs, and the outfits sold for the pets and your avatar.",
   "shop.full.only": "Found nowhere else: {names}.",
-  "shop.full.once": "You pay once, and it is yours forever.",
   "shop.full.thanks": "It's yours. Thank you for supporting the game!",
   "shop.full.tile": "Full game",
   "shop.full.sheet":
     "It only comes with the full Ignitro, which brings the whole shop and takes the waits out of the story.",
-  "shop.offer.things": "All {pets} pets and {backs} card backs.",
+  "shop.offer.things": "Every pet and every card back.",
   "shop.offer.clothes": "Every outfit in the shop.",
   "shop.offer.later": "Not now",
   "shop.offer.see": "Go to the shop",

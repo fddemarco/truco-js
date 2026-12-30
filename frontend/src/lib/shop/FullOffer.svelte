@@ -9,7 +9,7 @@
   import { log } from "$lib/log";
   import { profile } from "$lib/profile.svelte";
   import { closeSheets, openSheet } from "$lib/setup/sheets";
-  import { BACKS, ONLY, PETS } from "./full";
+  import { ONLY } from "./full";
   import ItemPicture from "./ItemPicture.svelte";
   import { itemOfPet } from "./items";
   import { countDay, countOffer, isDue, OFFER } from "./offer";
@@ -26,11 +26,7 @@
     ...ONLY.filter((item) => item.kind === "pet"),
     itemOfPet("dog"),
   ];
-  const lines = [
-    t("shop.offer.things", { pets: PETS, backs: BACKS }),
-    t("shop.offer.clothes"),
-    t("shop.full.noWaits"),
-  ];
+  const lines = [t("shop.offer.things"), t("shop.offer.clothes"), t("shop.full.noWaits")];
 
   const atHome = () =>
     page.url.pathname === "/" || GAMES.some((game) => game.href === page.url.pathname);
@@ -85,7 +81,6 @@
           >
         {:else}
           <PayFull />
-          <p class="text-sm text-amber-100">{t("shop.full.once")}</p>
           <button type="button" class="later" onclick={closeSheets}>{t("shop.offer.later")}</button>
         {/if}
       </div>
