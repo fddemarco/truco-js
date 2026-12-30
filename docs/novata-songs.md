@@ -27,6 +27,19 @@ If those work, so will the rest.
 What to listen for: that she says “vos” and “sh” like somebody from Buenos Aires, that every word is the one written, and that it doesn’t sound too perfect.
 Her English should have a light Argentine accent, because she learned it from the radio.
 
+## Music for somebody of 16
+
+The story is for people of 13 to 18, and a song that sounds made for children loses them in five seconds.
+Put this at the end of every prompt, before the lyrics:
+
+```
+Mature, intimate and restrained, for older teenagers and adults. Minimal and dark, with space and deep low end, and a modern alternative production. Not cute, not a children's song, not musical theatre, not an advert. No ukulele, no glockenspiel, no whistling, no cheerful claps, no choir of children, no key change at the end.
+```
+
+- **Sad words over a light tune still work,** if the lightness is hers and not the arrangement’s.
+- **The bass and the silences** carry the weight, more than the volume.
+- **Joy can be in a minor key.** Song 3 is the one that changes most.
+
 ## Why each language is there
 
 With her mother at work, Novata grew up with a short-wave radio on at night, and learned phrases from everywhere.
@@ -72,7 +85,7 @@ A 2-minute bilingual song: verses in Spanish, chorus in English. Intimate folk w
 
 Lead vocal: a young Argentine woman, about twenty, warm low alto, slightly husky, very close to the microphone, conversational, audible breaths, almost no vibrato, small imperfections. Spanish with a Rioplatense accent from Buenos Aires: "ll" and "y" sound like "sh". English with a light Argentine accent. She sings with a smile, cheerful and light, as if nothing were wrong.
 
-Instruments: fingerpicked nylon guitar and a slightly out-of-tune upright piano. From verse 3, a soft low electronic pulse and dusty, slow drum hits appear, a little out of step with the waltz, and grow until they are uncomfortable. No strings, no big ending. The chorus is very simple and catchy, like a children's song.
+Instruments: fingerpicked nylon guitar and a slightly out-of-tune upright piano. From verse 3, a soft low electronic pulse and dusty, slow drum hits appear, a little out of step with the waltz, and grow until they are uncomfortable. No strings, no big ending. The chorus is very simple, like something she hums to herself so as not to think.
 
 Structure: [Intro] solo guitar -> [Verse 1] -> [Verse 2] -> [Chorus] -> [Verse 3] with the pulse -> [Chorus] -> [Outro] almost whispered. The last line stops abruptly, one note before the melody resolves. Silence after it.
 
@@ -168,7 +181,7 @@ The happiest song.
 In the game we cut it in the middle of a word when the letter is read, so ask for the whole song and cut it afterwards.
 
 ```
-A 3-minute song in Spanish, with a chorus answered in English and Portuguese. Joyful Argentine cumbia with an Afrobeat groove, played by a small band. The three voices are always clear and in front, and can still be told apart when the crowd joins in behind them. 112 BPM, G major. A party on a small boat in a river port full of travellers: silly, sweaty, a bit out of control.
+A 3-minute song in Spanish, with a chorus answered in English and Portuguese. Hypnotic Argentine night cumbia with an Afrobeat groove, joyful but in a minor key, played by a small band. The three voices are always clear and in front, and can still be told apart when the crowd joins in behind them. 100 BPM, D minor. A party at three in the morning on a small boat in a river port full of travellers: sweaty, close, euphoric, a bit out of control, with the feeling that it won't last.
 
 Three singers:
 - NOVATA: a young Argentine woman, about twenty, warm low alto, slightly husky, laughing while she sings.
@@ -177,7 +190,7 @@ Three singers:
 All with a Rioplatense accent from Argentina: "ll" and "y" sound like "sh".
 The CROWD: English-speaking and Brazilian travellers, each shouting in their own language with their own accent.
 
-Instruments: accordion, round bass, congas and güiro, handclaps. Nothing else. Call and response, shouts, real laughter, and a rooster that crows only twice, when nobody expects it.
+Instruments: accordion with a lot of echo, very deep round bass, congas and güiro, a dry electronic kick. Nothing else. Call and response, shouts, real laughter, sounds of the night.
 
 Structure: [Intro] one voice and handclaps -> [Verse 1] NOVATA alone -> [Chorus] everybody -> [Verse 2] CANTERA takes over -> [Chorus] -> [Verse 3] CAMALOTE takes over -> [Break] percussion and shouts -> [Final Chorus] twice as big, everybody singing at once.
 
@@ -229,6 +242,8 @@ la sacamos otra vez.
 
 ## 4. Nadie mirando
 
+In the first sketch she sings “con la ropa en la arena”. The line has changed, because she is seventeen and swims with her clothes on.
+
 The island, and the heart of the story.
 She starts in English, still hiding, with no rhythm.
 The first true thing she says comes out in Spanish, and the rhythm starts there.
@@ -257,7 +272,7 @@ I started folding up the chairs.
 No me gusta madrugar.
 No me gusta la canela.
 Me gusta nadar de noche,
-con la ropa en la arena.
+con el agua hasta las cejas.
 
 [Verse 4 - a little more open]
 No me gusta madrugar.
@@ -272,54 +287,41 @@ Si nadie me está mirando,
 
 ## 5. Domingo
 
-Two sisters who sing at once and don’t listen.
-Gemini will probably make them take turns, so make them apart, over the same music:
+For years she has imagined this conversation, and sung both sides of it.
+Then she asks the one question that she never found an answer for, and the music stops.
 
-1. **The music.** Use the prompt below without its RADIO line and without the lyrics, and put this first: “Instrumental only.
-   No vocals, no speech, no radio voice.”
-   Choose one version and don’t change it again.
-2. **Novata.** Upload that music to Flow Music and ask: “Keep this track exactly as it is: same tempo, key, bars and length.
-   Add only NOVATA’s voice, with these lines.”
-   Paste her description and her lines.
-3. **Her sister.** Go back to the music of step 1, not to step 2, and ask for the same with HERMANA.
-4. **The Korean voice.** Apart, spoken, only "밥 먹었어?"
-
-Download the two voices without the music, and put everything together.
-Try the whole prompt once too, in case it works.
-Nobody has tested yet that Flow Music leaves an uploaded track as it is.
+**She sings her sister’s answers too,** in the same voice and lighter, so one voice is enough.
+The Korean phrase is apart, spoken, and is added from the kitchen radio.
 
 ```
-A 3-minute song in Spanish, with one spoken phrase in Korean. Chamber jazz meets contemporary tango: tense, tender, unresolved. 66 BPM, E minor.
+A 3-minute song in Spanish. Chamber jazz meets contemporary tango: tense, tender, unresolved. 66 BPM, D minor. For a grown-up listener.
 
-Two female singers, both Argentine, with a Rioplatense accent: "ll" and "y" sound like "sh".
-- NOVATA: about twenty, warm low alto, slightly husky, plain and direct, almost no vibrato.
-- HERMANA: about thirty, higher and clearer mezzo, more controlled, a voice that avoids the subject.
-Each has her own melody. They overlap and sing at the same time, sometimes clashing, sometimes meeting by accident for one or two notes.
-RADIO: an older Korean woman, spoken, warm, far away, through the static of a kitchen radio.
+One singer only, no other voices, no choir, no harmonies: a young Argentine woman, about twenty, warm low alto, slightly husky, very close to the microphone, conversational, audible breaths, almost no vibrato, small imperfections. Rioplatense accent from Buenos Aires: "ll" and "y" sound like "sh".
 
-Instruments: felt piano, double bass played with the fingers, bandoneon that breathes more than it plays, one cello. No drums.
+She is alone, singing both sides of a conversation that she has imagined for years. Her own lines are low, plain and direct. The lines in (parentheses) are the answers she invents for her sister: the same voice, but higher, softer and lighter, like somebody imitating a person they miss. The answers come in too quickly, almost on top of her own lines.
 
-Structure: [Intro] a small kitchen radio looking for a station -> [Verse 1] overlapping -> [Verse 2] overlapping, more tense -> [Bridge] HERMANA alone, pretending that everything is normal -> a long silence -> [Last line] NOVATA alone -> [Outro] 40 seconds of instruments, where the two melodies finally fit together. Nobody answers the question.
+Instruments: felt piano, double bass played with the fingers, a bandoneon that breathes more than it plays, one cello. No drums.
+
+Structure: [Intro] piano alone -> [Verse 1] -> [Verse 2] more tense, faster answers -> [Bridge] only the invented sister, cheerful, pretending that everything is normal -> all the music stops, long silence -> [Last line] her own voice, unaccompanied, almost spoken -> silence where the answer should be -> [Outro] 40 seconds of instruments only: the bandoneon plays her melody and the cello answers it, and for the first time they fit together. No singing in the outro.
 
 Lyrics:
-[Verse 1 - overlapping]
-NOVATA: Te esperé todos los domingos.
-HERMANA: Yo también los conté, de este lado.
-NOVATA: Puse tu plato.
-HERMANA: Saqué el pasaje.
+[Verse 1]
+Te esperé todos los domingos.
+(Yo también los conté, de este lado.)
+Puse tu plato.
+(Saqué el pasaje.)
 
-[Verse 2 - overlapping]
-NOVATA: Se enfrió el arroz.
-HERMANA: Llegué hasta la terminal.
-NOVATA: Crecí mirando la puerta.
-HERMANA: Te inventé una cara por año.
+[Verse 2]
+Se enfrió el arroz.
+(Llegué hasta la terminal.)
+Crecí mirando la puerta.
+(Te inventé una cara por año.)
 
 [Bridge]
-HERMANA: Qué alta que estás, Pulga. ¿Comiste algo?
-RADIO: 밥 먹었어?
-HERMANA: Sentate, que ya está. ¿Comiste algo?
+(Qué alta que estás, Pulga. ¿Comiste algo?)
+(Sentate, que ya está. ¿Comiste algo?)
 
-[Last line - NOVATA]
+[Last line]
 ¿Y por qué no volviste?
 ```
 
@@ -330,7 +332,7 @@ The chorus of the first song comes back with almost the same words, and now they
 In Flow Music, open the “La silla” you chose and ask for this:
 
 ```
-Keep the same singer, the same melody and the same 3/4 time. The melody must be recognisable from the first line: do not vary it. Change only the arrangement, to a warm sing-along by a group of friends in a small club, with a touch of gospel. Keep it at 92 BPM.
+Keep the same singer, the same melody and the same 3/4 time. The melody must be recognisable from the first line: do not vary it. Change only the arrangement: it begins as bare as a voice message, and becomes a room full of friends singing, rough and close, never grand. Keep it at 92 BPM.
 
 Build it one layer at a time. It starts with the nylon guitar alone. Then a warm analog synth pad enters, then congas and accordion, then a hand knocking on wood, then piano and bandoneon, and finally drums, electric guitar, handclaps and a group of about ten ordinary people singing together, spontaneous and not polished.
 
@@ -464,7 +466,7 @@ mañana...
 | Spanish from Spain, or neutral | Strong Buenos Aires accent. “Silla” is pronounced “SEE-sha”, with the stress on the first syllable |
 | Too polished, like an advert | Demo quality, one take, no reverb, leave the mistakes in |
 | It invents or repeats lines | Sing only the lyrics below, exactly once each, and add nothing |
-| “La silla” sounds sad | The melody is playful, like a children’s song. Only the words are sad |
+| “La silla” sounds sad from the start | She sings it lightly, as if it didn’t matter. Only the words are sad |
 | “La silla” ends properly | Cut the song right after “nobody”. Or cut it afterwards |
 | The song of the island has a beat from the start | Make its two parts as two songs, and join them |
 | Too epic | Small and close. No strings, no cinematic build-up, no choir, no stacked harmonies |
