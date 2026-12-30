@@ -11,7 +11,7 @@ import pytest
 
 from app.games import local
 from app.games.local import LocalTables
-from app.truco.replay import ManoRecord, replay_pica_pica
+from app.games.schemas import TrainingMano
 from tests.test_games_api import BOT, HUMAN, pick
 
 CLIENT_BOT = {"kind": "client_bot", "client_bot": "rl-maniac2-mem"}
@@ -201,6 +201,7 @@ def test_the_browser_loads_only_the_games_it_plays():
 import json, sys
 from app.games.catalogue import GAMES
 from app.games.local import LocalTables
+from app.games.schemas import TrainingMano
 
 def loaded():
     return sorted(g for g in GAMES if f"app.games.{g}.entry" in sys.modules)
@@ -226,6 +227,7 @@ print(json.dumps([made["status"], steps, made["body"]["id"], saved]))
     again = """
 import json, sys
 from app.games.local import LocalTables
+from app.games.schemas import TrainingMano
 tables = LocalTables()
 game, data = sys.argv[1:]
 ok = tables.restore(game, data)
@@ -266,16 +268,11 @@ print("\\n".join(sorted(m.__file__ for n, m in sys.modules.items() if n.startswi
     assert not any("routers" in p.parts for p in bundled)
 
 
-def test_a_finished_offline_partido_gives_its_record(browser):
+def test_a_game_saved_with_the_record_it_used_to_keep_still_loads(browser):
     game, token = start(browser, [HUMAN, BOT], "pica_pica")
-    assert browser.get(f"/api/games/{game}/record", h(token)).status_code == 400  # still running
-    end = play_until_the_end(browser, game, token)
-    res = browser.get(f"/api/games/{game}/record", h(token))
-    assert res.status_code == 200, res.text
-    rec = res.json()
-    assert rec["game_id"] == game and rec["seat"] == 0 and rec["bot"] is None
-    assert rec["score"] == end["score"] and rec["winner"] == end["result"]["winner"]
-    result = replay_pica_pica(
-        rec["target"], [ManoRecord(m["dealer"], m["cards"], m["steps"]) for m in rec["manos"]]
-    )
-    assert list(result.score) == rec["score"]
+    mano = TrainingMano.model_construct(dealer=0, cards=[[0, 1, 2], [3, 4, 5]], steps=[(1, 3)])
+    browser.tables.games[game].sim_record = [mano]
+    saved = browser.tables.dump(game)
+    reloaded = Browser()
+    assert reloaded.tables.restore(game, saved)
+    assert play_until_the_end(reloaded, game, token)["result"]

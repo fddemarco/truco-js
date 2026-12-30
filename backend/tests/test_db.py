@@ -58,7 +58,7 @@ def test_the_local_engine_migrates_its_database_on_first_use(data_dir):
     from sqlalchemy import inspect
 
     tables = set(inspect(db.get_engine()).get_table_names())
-    assert {"gamerecord", "gamestep", "training_game", "alembic_version"} <= tables
+    assert {"gamerecord", "gamestep", "alembic_version"} <= tables
     assert db.current_revision(db.get_engine()) == db._head()
 
 

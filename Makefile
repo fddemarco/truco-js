@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help install dev dev-api dev-web test test-api test-web coverage lint fmt gen-api build clean migrate migration win-rates golden party-views shop-prices net-simd marketing
+.PHONY: help install dev dev-api dev-web test test-api test-web coverage lint fmt gen-api build clean migrate migration golden party-views shop-prices net-simd marketing
 
 API_PORT ?= 8000
 # 0.0.0.0 lets other machines on the network play (online multiplayer)
@@ -51,9 +51,6 @@ fmt: ## Format everything
 gen-api: ## Regenerate the typed frontend API client from FastAPI's OpenAPI schema
 	cd backend && uv run python -m scripts.export_openapi
 	cd frontend && pnpm gen-api
-
-win-rates: ## Hand strength (pica-pica exact, redonda Monte Carlo) into the database (ARGS="--format redonda --policy random")
-	cd backend && uv run python ../experiments/win_rates.py $(ARGS)
 
 golden: ## Record seeded Python games for the bots' TS sim parity test (frontend/src/lib/bots/sim/golden/)
 	cd backend && uv run python ../experiments/golden_games.py $(ARGS)

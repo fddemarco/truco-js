@@ -14,8 +14,6 @@ interface StoredGame {
   bots?: Record<number, { token: string; name: string }>;
   // The seats one person plays at once, seeing the cards of all of them (a whole team).
   team?: number[];
-  // The partido was kept on the server as training material ($lib/training): sent once.
-  kept?: boolean;
   // Which game it is, while it is being played: the one to go back to from its home (./left.ts).
   playing?: string;
   // This browser's person in the game's room (ADR 0011): the same token as their seat's.
@@ -75,7 +73,6 @@ export function takeSeat(gameId: string, seat: number | null, token: string): vo
     delete g.host;
     delete g.bots;
     delete g.team;
-    delete g.kept;
   });
 }
 
@@ -106,15 +103,6 @@ export function loadTeam(gameId: string): number[] {
 
 export function saveTeam(gameId: string, seats: number[]): void {
   writeGame(gameId, (g) => (g.team = seats));
-}
-
-/** Whether this game was already kept as training material ($lib/training). */
-export function loadKept(gameId: string): boolean {
-  return readGame(GAME_PREFIX + gameId)?.kept === true;
-}
-
-export function saveKept(gameId: string): void {
-  writeGame(gameId, (g) => (g.kept = true));
 }
 
 /**

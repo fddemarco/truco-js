@@ -60,16 +60,7 @@ TAGS = [
         "name": "bots",
         "description": "The local bot presets a bot seat plays as (`bot_preset`).",
     },
-    {
-        "name": "analytics",
-        "description": "Read-only analytical tables computed offline by `experiments/`.",
-    },
     {"name": "logs", "description": "Intake for the browser's structured log entries."},
-    {
-        "name": "training",
-        "description": "Partidos players won against the client-side bots, kept as training "
-        "material for stronger bots. Every record is replayed by the engine before it is kept.",
-    },
     {
         "name": "account",
         "description": "The account of a player who signed in with Google, and the fósforos and "

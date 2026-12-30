@@ -1,7 +1,6 @@
 ---
 paths:
   - "frontend/src/lib/bots/**"
-  - "frontend/src/lib/training.ts"
   - "frontend/packages/lab/**"
 ---
 
@@ -30,6 +29,7 @@ The loop for improving them is the `bot-lab` skill, and what was learned is in `
 - They also pay a falta envido as easily as an envido, so a net that meets only them sings it at will. Train against each one twice, as it is and as `reads-falta/90/<bot>` (`lab/faltaReader.ts`), which `team deep` does by default; `team falta` measures how a bot sings it.
 - The champions with partners, of both kinds, are nets of 128 units, and the other team nets on offer of 32. `--widen 128` goes on from a small one, and `--init <small> --teacher <wide> --teach 150000 --minutes 0` teaches a small one what the wide one learned.
   `--falta-gap 0.1` makes a falta lost with a poor tanto cost more, so the net sings fewer coin flips. Keep the search bot (`planner`) among the rivals of a long run, or the net forgets how to beat it (note 0199).
+  The nets that share their cards need nets with señas among their rivals too, and one trained against the champion shows its holes (notes 0207 and 0210).
   Rivals are drawn evenly in training: drawn by how hard they are, the net forgets the easy ones (notes 0163 to 0171).
 - `cfr.json` is imported only by `cfr.ts`, and `teamChampions.json` only by `teamChampions.ts`: they are big, and the setup page must not load them.
 
@@ -43,7 +43,6 @@ The loop for improving them is the `bot-lab` skill, and what was learned is in `
 - What a player calls a rule bot with partners is its style and its señas in one name, "Sheriff mentiroso" (`teamBotName`). No two may be alike.
 - `teams.ts` offers team bots, the fair ones only: never the oracle, the planner, codes or cliques. A combination the player builds is kept in the browser for 30 days after its last save.
 - Any of them plays in any format and mode; the champion on offer is each mode's own.
-- A 1 v 1 win over the champion is sent as training material (`lib/training.ts`). Any failure there is dropped in silence.
 
 ## The lab
 

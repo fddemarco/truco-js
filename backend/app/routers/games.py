@@ -22,7 +22,6 @@ from app.games.schemas import (
     ModifierInfo,
     ScoringInfo,
     SenaRequest,
-    TrainingRecord,
 )
 from app.games.session import GameSession
 from app.games.views import to_action
@@ -240,14 +239,6 @@ def bot_state(game_id: str, token: SeatToken) -> BotState:
     """A client-side bot's seat: the mano so far in the sim's codes, for the host's browser
     that plays it (`frontend/src/lib/bots/`)."""
     return _truco(game_id, lambda game: game.bot_state(token))
-
-
-@router.get("/{game_id}/record", summary="A finished partido in the sim's codes")
-def training_record(game_id: str, token: SeatToken) -> TrainingRecord:
-    """The whole partido, mano by mano (dealer, both hands, every move as [seat, code]), for a
-    seated player once it is over: strict pica-pica with the default canto points only (403
-    otherwise, 400 while it runs). Send it to `POST /api/training/wins` after a win."""
-    return _truco(game_id, lambda game: game.training_record(token))
 
 
 @router.post("/{game_id}/bot", summary="Client-side bot: move")

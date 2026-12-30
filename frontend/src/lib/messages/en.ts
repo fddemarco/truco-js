@@ -99,6 +99,7 @@ export const en: Record<SharedKey, string> = {
   "achievements.playConnect": "Connect to Google Play",
   "achievements.playShow": "See in Google Play",
   "achievements.playFailed": "Couldn't connect. Your achievements are still saved here.",
+  "play.noEngine": "The table couldn't be opened. Reload the page and try again.",
   "app.noEngine":
     "The table couldn't be opened on this phone. Update Android System WebView on Google Play and try again.",
   "game.joinTitle": "Pick a free seat",

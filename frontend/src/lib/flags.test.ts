@@ -56,7 +56,14 @@ describe("the flags of a build", () => {
 
   it("keep off in the developers' app only what needs the server", () => {
     const { flags } = resolve({ developer: true, inApp: true }, all(true), look("site"));
-    expect(flags).toEqual(inFlags((flag) => !flag.server));
+    expect(flags).toEqual(inFlags((flag) => !flag.server && flag.needs !== "online"));
+  });
+
+  it("are off without the one they need, and when the build doesn't have their files", () => {
+    const draft = { ...emptyDraft(), features: { online: { site: false } } };
+    expect(resolve(site, all(true), look("site", draft)).flags.accounts).toBe(false);
+    const { flags } = resolve({ ...site, leftOut: ["online"] }, all(true), look("site"));
+    expect([flags.online, flags.accounts, flags.shop]).toEqual([false, false, true]);
   });
 });
 
@@ -69,6 +76,21 @@ describe("what is published", () => {
   it("gives the app nothing it can't have", () => {
     for (const name of FLAG_NAMES)
       if ((FLAGS[name] as Flag).notInApp) expect(released.features[name].app, name).toBe(false);
+  });
+
+  it("has nothing without what it needs", () => {
+    for (const name of FLAG_NAMES) {
+      const { needs }: Flag = FLAGS[name];
+      const [has, needed] = [released.features[name], needs && released.features[needs]];
+      for (const who of ["site", "app"] as const)
+        if (needed && has[who]) expect(needed[who], `${name} needs ${needs}`).toBe(true);
+    }
+  });
+
+  it("deploys the API with the site only while the site has online games", () => {
+    // Turned on? Put the server back too: docs/deployment.md, "Turning online play on".
+    const vercel = JSON.parse(readFileSync("../vercel.json", "utf8"));
+    expect("backend" in vercel.services).toBe(released.features.online.site);
   });
 
   it("asks the app's players to sign in only once it can, and never half of it", () => {

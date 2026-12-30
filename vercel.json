@@ -7,28 +7,9 @@
     }
   },
   "services": {
-    "backend": {
-      "root": "backend",
-      "framework": "fastapi",
-      "entrypoint": "app.main:app",
-      "buildCommand": "sh vercel-build.sh",
-      "functions": {
-        "app/main.py": {
-          "maxDuration": 30
-        }
-      }
-    },
     "frontend": {
       "root": "frontend",
       "framework": "vite",
-      "bindings": [
-        {
-          "type": "service",
-          "service": "backend",
-          "format": "url",
-          "env": "BACKEND_URL"
-        }
-      ],
       "installCommand": "corepack enable && pnpm install --frozen-lockfile",
       "buildCommand": "pnpm vosk-model && pnpm build",
       "outputDirectory": "build",
@@ -41,12 +22,6 @@
     }
   },
   "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": {
-        "service": "backend"
-      }
-    },
     {
       "source": "/(.*)",
       "destination": {

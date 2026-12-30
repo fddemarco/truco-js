@@ -26,6 +26,11 @@ import {
 export const IN_APP: boolean = import.meta.env.VITE_EDITION === "app";
 export const DEVELOPER: boolean = import.meta.env.VITE_BUILD !== "user";
 
+/** The features whose files this build doesn't have (scripts/left-out.ts): /dev can't turn them on,
+ * only publish them for the next one. */
+declare const __LEFT_OUT__: string[] | undefined;
+export const LEFT_OUT: readonly string[] = typeof __LEFT_OUT__ === "undefined" ? [] : __LEFT_OUT__;
+
 export interface Flag {
   /** What it switches, for /dev. */
   what: string;
@@ -33,6 +38,8 @@ export interface Flag {
   server?: true;
   /** Why the app from Google Play can't have it yet: /dev says so instead of letting it be on. */
   notInApp?: string;
+  /** The feature it is part of: without that one it is off too. */
+  needs?: string;
   /** Where to try it, once it is on. */
   at: string;
 }
@@ -43,7 +50,7 @@ export const FLAGS = {
     at: "/",
   },
   online: {
-    what: "Salas y partidas online",
+    what: "Todo lo que necesita el servidor: salas, partidas online y cuentas",
     server: true,
     notInApp: "la app no tiene servidor",
     at: "/truco",
@@ -56,6 +63,7 @@ export const FLAGS = {
   accounts: {
     what: "Cuentas con Google: todos entran antes de jugar (con la tienda, y con el id de Google en lib/account/server.json)",
     notInApp: "falta su servidor público (docs/deployment.md)",
+    needs: "online",
     at: "/settings/game",
   },
   shop: { what: "Tienda, y fósforos por los logros", at: "/shop" },
@@ -88,7 +96,7 @@ export interface Chosen {
 
 /** The flags of a build: only a developer's listens to what was `chosen` in /dev. */
 export function resolve(
-  build: { developer: boolean; inApp: boolean },
+  build: { developer: boolean; inApp: boolean; leftOut?: readonly string[] },
   published: Published,
   chosen: Chosen,
 ): { flags: Flags } & Pick<Published, "games" | "voices"> {
@@ -99,10 +107,17 @@ export function resolve(
       const flag: Flag = FLAGS[name];
       const { deprecated } = state.features[name];
       const impossible =
-        deprecated || (build.inApp && flag.server) || (as === "app" && flag.notInApp);
+        deprecated ||
+        build.leftOut?.includes(name) ||
+        (build.inApp && flag.server) ||
+        (as === "app" && flag.notInApp);
       return [name, !impossible && state.features[name][as]];
     }),
   ) as Flags;
+  for (const name of FLAG_NAMES) {
+    const { needs }: Flag = FLAGS[name];
+    if (needs) flags[name] &&= flags[needs as FlagName];
+  }
   return { flags, games: state.games, voices: state.voices };
 }
 
@@ -124,7 +139,7 @@ export function readChosen(): Chosen {
 
 /** Read once, as the app starts: after a change it has to start again, so nobody watches them. */
 export const chosen: Readonly<Chosen> = readChosen();
-const now = resolve({ developer: DEVELOPER, inApp: IN_APP }, PUBLISHED, chosen);
+const now = resolve({ developer: DEVELOPER, inApp: IN_APP, leftOut: LEFT_OUT }, PUBLISHED, chosen);
 export const flags: Readonly<Flags> = now.flags;
 /** The games the app has or announces, as this browser sees it. */
 export const gamesInApp: Readonly<Published["games"]> = now.games;
