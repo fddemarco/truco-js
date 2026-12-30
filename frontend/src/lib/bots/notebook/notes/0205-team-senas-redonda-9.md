@@ -29,4 +29,4 @@ Gate: local-sheriff-table@live; checks: 60 duplicate partido pairs per opponent,
 
 Verdict: iterate
 
-Not a champion by the rule: 52.8% +/- 1.0 head to head and -0.1% +/- 0.6 over the held-out teams. Against sheriff it sings 37 to 44% fewer faltas with less than 28 than the champion.
+Not a champion by the rule: 52.8% +/- 1.0 head to head and -0.1% +/- 0.6 over the held-out teams. Against sheriff it sings 37 to 44% fewer faltas with less than 28 than the champion. Promoted all the same, by Franco's choice: no weaker, and fewer coin flips.

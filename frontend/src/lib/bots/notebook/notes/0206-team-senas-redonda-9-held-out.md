@@ -26,4 +26,4 @@ pnpm lab team compare team-senas-redonda-9 --vs team-senas-redonda-6 --players 6
 
 Verdict: iterate
 
-Neither: -0.1% +/- 0.6 held out and 53.9% head to head. +2.6% +/- 2.6 against the search bot. Not promoted.
+Neither: -0.1% +/- 0.6 held out and 53.9% head to head. +2.6% +/- 2.6 against the search bot. Promoted all the same, by Franco's choice: no weaker, and fewer coin flips.
