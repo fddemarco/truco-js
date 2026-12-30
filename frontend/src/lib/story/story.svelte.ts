@@ -74,6 +74,8 @@ export interface Story {
    * whether it was played to its end, or skipped. */
   lesson: string | null;
   taught: boolean;
+  /** The leagues whose class was had, or skipped, out of a comic. */
+  classes: TierId[];
   /** Whether the player said no to Roca's invitation to the first league: he asks again. */
   declined: boolean;
 }
@@ -98,6 +100,7 @@ const fresh = (): Story => ({
   read: [],
   lesson: null,
   taught: false,
+  classes: [],
   declined: false,
 });
 
@@ -139,6 +142,7 @@ export function parseStory(raw: string | null): Story {
     read: COMIC_IDS.filter((id) => Array.isArray(data.read) && data.read.includes(id)),
     lesson: typeof data.lesson === "string" ? data.lesson : null,
     taught: data.taught === true,
+    classes: tiers(data.classes),
     declined: data.declined === true,
   };
   const leagues = Object(data.leagues) as Record<string, unknown>;
@@ -271,6 +275,18 @@ export function taught(): void {
 }
 /** The player gave the lesson up: it can be played again. */
 export const leaveRoca = (): void => change({ lesson: null });
+
+/** Whether Roca's class comes now, by itself: before a league that no comic of the player's tells
+ * the way to. The first one's is the lesson. */
+export const classDue = (tier: TierId): boolean =>
+  tier !== TIER_IDS[0] &&
+  !!kept.hero &&
+  isOpen(tier) &&
+  !comicsOf(tier).length &&
+  !kept.leagues[tier] &&
+  !kept.won.includes(tier) &&
+  !kept.classes.includes(tier);
+export const hadClass = (tier: TierId): void => change({ classes: having(kept.classes, tier) });
 
 /** Whether Roca still has to invite the player to the first league: after its comics, until they
  * say yes. Saying yes starts it. */

@@ -80,10 +80,21 @@ export async function deal(
   return { path: `/play/${table.id}` };
 }
 
-/** Deals a partido against Roca's other pupil that is worth nothing: the story doesn't hear of it. */
-export async function dealFriendly(): Promise<{ path: string } | { error: string }> {
-  const who = rivalOf(TIER_IDS[0], "match", 1);
-  const table = await dealTo(who, scoringFor(TIER_IDS[0], "match", who));
+/** How a league is played, to practise for it. Where each rival has a version of their own, one of
+ * them at random. */
+export function practiceFor(tier: TierId, random = Math.random): ScoringPrefs {
+  const { rivals } = TIERS[tier];
+  return scoringFor(tier, "match", rivals[Math.floor(random() * rivals.length)]);
+}
+
+/** Roca's other pupil, who practises with the player. */
+export const partner = (): Rival => rivalOf(TIER_IDS[0], "match", 1);
+
+/** Deals a partido against the other pupil that is worth nothing: the story doesn't hear of it. */
+export async function dealFriendly(
+  scoring: ScoringPrefs,
+): Promise<{ path: string } | { error: string }> {
+  const table = await dealTo(partner(), scoring);
   if ("error" in table) return table;
   log.info("story.friendly", { game_id: table.id });
   return { path: `/play/${table.id}` };

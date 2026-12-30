@@ -15,7 +15,15 @@ export const COUNTRY: Shot[] = [
     wide: [{ x: 0.7, y: 1, z: 1.5 }, { z: 1 }],
     slow: 7,
   },
-  { id: "map", says: ["roca", "roca"], enter: "fade", tall: [0.1, 0.6], slow: 6 },
+  // Roca shows the places on the train: the class is what is played in each.
+  {
+    id: "map",
+    says: ["roca", "roca"],
+    teaches: "nacional",
+    enter: "fade",
+    tall: [0.1, 0.6],
+    slow: 6,
+  },
   {
     id: "dawn",
     says: [null],

@@ -1,7 +1,7 @@
 # Novata’s story: the outline
 
 For a future update: nothing of it is in the app, and the `novataStory` flag is off ([why](ui-decisions/2026-12-30-novata-waits-for-her-own-story.md)).
-It is the plan that the scenes are written from, in [novata-script.md](novata-script.md): chapters 1 and 2 so far.
+It is the plan that the scenes are written from, in [novata-script.md](novata-script.md): chapters 1 to 3 so far.
 Its songs, with their lyrics, are in [novata-songs.md](novata-songs.md), and Novato’s story in [story-script.md](story-script.md).
 
 Novato wants somebody who can beat him.

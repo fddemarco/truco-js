@@ -47,9 +47,24 @@ Why it moves one picture at a time: [the UI decision](ui-decisions/2026-12-27-th
 After chapter 1, Roca says that the player has potential and that there is an open tournament in the barrio ([the UI decision](ui-decisions/2026-12-29-roca-invites-to-the-first-league.md)).
 
 - **"¡Quiero!"**: he explains the format over the league's map, and the league starts.
-- **"No quiero"**: he says it's fine, and offers a partido against his other pupil, which counts for nothing, or his lessons (`/truco/learn`). The next time the story opens he asks again.
+- **"No quiero"**: he says it's fine, and offers a partido against his other pupil, which counts for nothing, or his first class. The next time the story opens he asks again.
 
 The other leagues have no scene yet: he says it in a few sentences on their page.
+
+## Roca's classes
+
+A class for each league: a few quick questions, each answered once, with the right answer and why ([the UI decision](ui-decisions/2026-12-30-a-class-for-each-league.md)).
+
+| League | What it asks | Where it is told |
+|---|---|---|
+| Barrial | which card wins, the parda, the envido, the truco, leaving | in the partido where Roca teaches |
+| Provincial | malas and buenas, the falta envido, the retruco | chapter 2, on the bus |
+| Nacional | what each province's truco changes | chapter 3, on the train, over the map |
+| Mundial | how to play against somebody good | before the league, by itself: it has no comic |
+
+- A class opens with its league, and every open one can be had again from any league's page.
+- Beside them there is a partido against Roca's other pupil that counts for nothing, played like that league. Where the rivals play different versions, it is one of them at random, and the button says which.
+- The long lessons (`/truco/learn`) are another thing, and all of them are always open.
 
 ## Who is who
 
@@ -126,9 +141,10 @@ The other matches of each round are played by the rivals' own bots in the browse
 
 Between the two parts of chapter 1 the player plays Roca at truco's own table, one against one and to 15, by the reglamento and without flor.
 
-- **The cards are fixed**, eight manos with one lesson each: the cards that win, the first ronda, counting the envido, the tie that the mano wins, singing the truco, being sung one, leaving in time, and the envido before the truco. After them come manos where the player just plays.
+- **The cards are fixed**, eight manos with one lesson each: the cards that win, the first ronda, the envido, the tie that the mano wins, singing the truco, being sung one, leaving in time, and the envido before the truco. After them come manos where the player just plays.
 - **It can't be won.** Whatever the player does, Roca gets to match point, in 16 manos at most.
 - **It stops at match point**, with the cards of the comic's bluff on the table, and the second part plays that last mano.
+- **Each lesson has a question**, answered once: right or wrong, he says why and the partido goes on.
 - What can be sung is lit as Roca explains it. Answering and playing a card always are.
 - Roca never says what he can't know. A hint about the player's cards comes from the narrator.
 - "Ya sé jugar" skips the rest and goes on to the second part. It isn't a partido of any league: nothing is won or lost.
@@ -139,7 +155,7 @@ Between the two parts of chapter 1 the player plays Roca at truco's own table, o
 
 - The achievement for beating the champion.
 - Most of the story, told with comics: what happens before each league, and who Roca was. It is written in [the script](story-script.md), and [how to ask for its pictures](story-prompts.md) too. For now Roca says it in three sentences at the last partido.
-- Novata's own story, with partners and told in songs. It is planned in [its outline](novata-story.md), [its songs](novata-songs.md) and [its script](novata-script.md), chapters 1 and 2 so far.
+- Novata's own story, with partners and told in songs. It is planned in [its outline](novata-story.md), [its songs](novata-songs.md) and [its script](novata-script.md), chapters 1 to 3 so far.
 - The pin of the avatar `roca_campeon`: it has two crossed matches, and in the script it is Ignitro's logo.
 - With partners: 2 v 2 and 3 v 3.
 

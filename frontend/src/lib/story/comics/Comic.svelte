@@ -5,13 +5,17 @@
   import { t } from "$lib/i18n.svelte";
   import type { MessageKey } from "$lib/i18n.svelte";
   import { profile, updateProfile } from "$lib/profile.svelte";
+  import { off } from "$lib/view";
+  import { classOf } from "../classes";
   import SpeechBox from "../SpeechBox.svelte";
+  import { Talk } from "../talk.svelte";
+  import TalkBox from "../TalkBox.svelte";
   import { musicOf, pictureOf, shotsOf, type ComicId, type Shot, type View } from "./comics";
 
   // A comic over the whole window, one picture at a time, with a dialog box under it as in the
   // consoles of the nineties: who speaks, and their line, letter by letter. A tap ends the line,
   // and the next one brings the next line or the next picture. On a narrow screen the picture is
-  // cut at the sides and the camera goes across it.
+  // cut at the sides and the camera goes across it. A shot can stop for one of Roca's classes.
   let { comic, onDone }: { comic: ComicId; onDone: () => void } = $props();
 
   const shots = $derived(shotsOf(comic));
@@ -42,6 +46,15 @@
   const who = $derived(says[line] ?? null);
   const text = $derived(says.length ? say(`${shot.id}.${line}`) : "");
   let box = $state<ReturnType<typeof SpeechBox>>();
+  /** The class of this shot, while it goes on. Each is had once, also by who goes back. */
+  let lesson = $state.raw<Talk | null>(null);
+  let had = false;
+  let talkBox = $state<ReturnType<typeof TalkBox>>();
+  let go = $state<HTMLButtonElement>();
+  $effect(() => {
+    // Whoever plays with a keyboard goes on from the answer.
+    if (lesson && lesson.picked !== null) go?.focus();
+  });
   /** The picture is seen for a moment before anybody speaks over it. */
   const PAUSE_MS = 700;
 
@@ -58,9 +71,16 @@
   });
 
   function next() {
-    if (box?.finish()) return sound();
+    if (lesson) {
+      if (talkBox?.finish() || lesson.asking) return;
+      lesson.next();
+      if (lesson.lines.length) return;
+      lesson = null;
+      had = true;
+    } else if (box?.finish()) return sound();
     back = false;
     if (line + 1 < says.length) line += 1;
+    else if (shot.teaches && !had) lesson = new Talk(classOf(shot.teaches));
     else if (at + 1 >= shots.length) return onDone();
     else {
       at += 1;
@@ -72,7 +92,8 @@
   function previous() {
     if (!at && !line) return;
     back = true;
-    if (line) line -= 1;
+    if (lesson) lesson = null;
+    else if (line) line -= 1;
     else {
       at -= 1;
       line = Math.max(0, (shots[at].says?.length ?? 0) - 1);
@@ -171,14 +192,20 @@
     </div>
   </div>
   <div class="foot">
-    <SpeechBox
-      bind:this={box}
-      {who}
-      {text}
-      pause={line ? 0 : PAUSE_MS}
-      whole={calm || back}
-      voice={line + 1 === says.length ? shot.voice : undefined}
-    />
+    <div class="said">
+      {#if lesson}
+        <TalkBox bind:this={talkBox} talk={lesson} whole={calm} above />
+      {:else}
+        <SpeechBox
+          bind:this={box}
+          {who}
+          {text}
+          pause={line ? 0 : PAUSE_MS}
+          whole={calm || back}
+          voice={line + 1 === says.length ? shot.voice : undefined}
+        />
+      {/if}
+    </div>
     <button
       type="button"
       class="skip"
@@ -189,7 +216,12 @@
       }}>{t("truco.comic.back")}</button
     >
     <!-- svelte-ignore a11y_autofocus -->
-    <button type="button" class="btn btn-primary go" autofocus
+    <button
+      type="button"
+      class="btn btn-primary go"
+      bind:this={go}
+      autofocus
+      {...off(!!lesson?.asking)}
       >{t(
         at + 1 >= shots.length && line + 1 >= says.length ? "truco.comic.end" : "truco.comic.next",
       )}</button
@@ -241,7 +273,9 @@
   .skip:disabled {
     visibility: hidden;
   }
-  .foot > :global(.box) {
+  .said {
+    position: relative;
+    z-index: 1;
     grid-column: 1 / -1;
   }
   .foot {
@@ -267,7 +301,7 @@
       grid-template-columns: auto 1fr auto;
       align-self: center;
     }
-    .foot > :global(.box) {
+    .said {
       grid-column: 2;
       grid-row: 1;
     }

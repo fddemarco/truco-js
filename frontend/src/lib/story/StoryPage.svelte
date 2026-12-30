@@ -4,12 +4,15 @@
   import { GAMES } from "$lib/games";
   import { t } from "$lib/i18n.svelte";
   import { profile } from "$lib/profile.svelte";
+  import ClassScene from "./ClassScene.svelte";
   import Comic from "./comics/Comic.svelte";
   import Invitation from "./Invitation.svelte";
   import LeaguePage from "./LeaguePage.svelte";
   import LessonCard from "./lesson/LessonCard.svelte";
   import {
+    classDue,
     comicDue,
+    hadClass,
     invitationDue,
     isOpen,
     isWon,
@@ -64,6 +67,8 @@
   {/key}
 {:else if inviting}
   <Invitation {me} />
+{:else if classDue(id)}
+  <ClassScene {id} onDone={() => hadClass(id)} />
 {:else}
   <div class="theme-table mx-auto max-w-6xl">
     <div class="table-panel space-y-4 rounded-2xl p-4 sm:p-6">

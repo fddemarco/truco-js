@@ -45,7 +45,10 @@ const beat = (kind: string, seat: number | null = null, more: object = {}) =>
 
 const keys = (lesson: Lesson) => lesson.lines.map(({ key }) => key.replace("truco.lesson.", ""));
 const read = (lesson: Lesson) => {
-  while (lesson.lines.length) lesson.next();
+  while (lesson.lines.length) {
+    lesson.pick(0);
+    lesson.next();
+  }
 };
 /** At the table, with the mano's first words read. */
 function at(hand_number: number, score = [0, 0]): Lesson {
@@ -71,6 +74,9 @@ describe("Roca's words", () => {
     expect(keys(lesson)).toEqual(["1.start.0", "1.start.1"]);
     expect(lesson.allowed(now)).toEqual([]);
     lesson.next();
+    lesson.next(); // a question waits for its answer
+    expect(keys(lesson)).toEqual(["1.start.1"]);
+    lesson.pick(0);
     expect(lesson.holds(now)).toBe(true);
     lesson.next();
     expect(lesson.holds(now)).toBe(false);

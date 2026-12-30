@@ -10,6 +10,7 @@
   import { deal, lookBack, scoringFor } from "./partido";
   import { ratedBot } from "$lib/bots/roster";
   import { openedBy } from "./opens";
+  import Practice from "./Practice.svelte";
   import Positions from "./Positions.svelte";
   import Prizes from "./Prizes.svelte";
   import { leaguePrizes, SECRET } from "./prizes";
@@ -199,6 +200,7 @@
     <button type="button" class="btn btn-primary big" onclick={restart}
       >{t("truco.story.begin")}</button
     >
+    <Practice {id} />
     {@render championSeries()}
   {:else}
     <div class="space-y-5">
@@ -266,6 +268,7 @@
         {/if}
       </section>
       {@render championSeries()}
+      {#if !atLeague}<Practice {id} />{/if}
       <div class="space-y-4">
         <Positions {tier} {rows} {me} />
         {#if next && next.kind !== "lost" && league.matches.length && !atLeague}
