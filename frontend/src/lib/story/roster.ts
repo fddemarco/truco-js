@@ -15,7 +15,7 @@ import { STORY_CHARACTERS, type StoryCharacter } from "$lib/avatar/storyCast";
 import { flags } from "$lib/flags";
 import { itemOfSkin } from "$lib/shop/items";
 import { has } from "$lib/shop/purse.svelte";
-import { SECRET } from "./prizes";
+import { prizeOf, SECRET } from "./prizes";
 import { isWon } from "./story.svelte";
 
 const RIVALS = STORY_CHARACTERS.filter((c) => c === wearerOf(c));
@@ -23,9 +23,13 @@ const RIVALS = STORY_CHARACTERS.filter((c) => c === wearerOf(c));
 /** Whether this player can wear it: it is everybody's, or they won it, or they bought it. */
 export const isMine = (c: Character): boolean => (isSkin(c) ? has(itemOfSkin(c)) : isWon(c));
 
-/** The end of the story isn't told: its avatar is a question mark until it is won, or in use. */
+/** The end of the story has not even its shape shown: its avatar is a question mark until it is won, or in use. */
 export const isHidden = (c: Character, inUse: Character | null): boolean =>
   c === SECRET && c !== inUse && !isWon(c);
+
+/** What the story gives isn't shown until it is won, or in use: only its shape, and "???". */
+export const isUntold = (c: Character, inUse: Character | null): boolean =>
+  (c === SECRET || prizeOf(c) !== null) && c !== inUse && !isWon(c);
 
 /** The avatars that can be chosen. One already in use stays wherever the story is off. */
 export const mineWith = (inUse: Character | null): (FreeCharacter | StoryCharacter)[] => [
