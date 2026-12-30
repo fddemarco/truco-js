@@ -856,6 +856,7 @@ function logRonda(m: Mesa, i: number): number {
 export function liveLayer(params: Params): SenaLayer {
   const p: LayerParams = { ...LAYER_DEFAULTS, lean: 1, ...(params as Partial<LayerParams>) };
   const base = senaLayer({ ...p, signal: 0 });
+  const show = Number(params.show ?? 1);
   const said = (m: Mesa, seat: number, sena: number): boolean => {
     // Already shown this ronda (the cards played before each log entry place it).
     let cardsBefore = 0;
@@ -872,8 +873,10 @@ export function liveLayer(params: Params): SenaLayer {
     const m = obs.m;
     if (!p.signal) return -1;
     const n = sorted(obs);
-    if (n && RANK[cards[n - 1]] >= p.signal_rank) {
-      const sena = senaFor(cards[n - 1]);
+    // The best card, or with `show` that many, the best first.
+    for (let i = n - 1; i >= 0 && i >= n - show; i--) {
+      if (RANK[cards[i]] < p.signal_rank) break;
+      const sena = senaFor(cards[i]);
       if (sena >= 0 && !said(m, obs.seat, sena) && obs.isLegal(SENA + sena)) return SENA + sena;
     }
     if (
@@ -904,6 +907,7 @@ const LAYER_KINDS: Record<string, (params: Params) => SenaLayer> = {
   "oracle-coarse-tanto": (params) => oracleLayer({ ...params, lean: 0, oracle_coarse_tanto: 1 }),
   clique: cliqueLayer,
   live: liveLayer,
+  "live-all": (params) => liveLayer({ ...params, show: 3 }),
   "live-nolean": (params) => liveLayer({ ...params, lean: 0 }),
   "clique-norelay": (params) => cliqueLayer({ ...params, relay: 0 }),
   "clique-nolean": (params) => cliqueLayer({ ...params, lean: 0 }),

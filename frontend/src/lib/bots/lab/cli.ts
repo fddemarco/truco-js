@@ -23,6 +23,10 @@
  *                                                  the same for a team net (teamDeep.ts), one per format;
  *                                                  --keep saves it at those minutes too.
  *                                                  --share 1: the kind that sees its team's cards
+ *                                                  --falta-gap 0.3: a falta lost costs more the
+ *                                                  farther its tanto was from the rivals'
+ *                                                  --risk 0.2: a mano that swings the partido
+ *                                                  costs, won or lost
  *                                                  --widen 128: --init's net with more units
  *                                                  --teacher <net> --teach 200000: also after --init
  *                                                  --partidos 3000000: so many, instead of --minutes

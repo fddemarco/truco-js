@@ -15,6 +15,7 @@
 
 import type { Spec } from "@juegos/lab/game";
 import type { BotSpec } from "../bots/bot.ts";
+import { FALTA_ENVIDO } from "../sim/actions.ts";
 import { DeepNet, MAZO, MOVES } from "../bots/deep.ts";
 import { layerOf, observeTeam, TeamObservation, type TeamBot } from "../bots/team.ts";
 import { moveFor, teamActionOf, TeamDeepBot } from "../bots/teamdeep.ts";
@@ -47,6 +48,14 @@ export type TeamDeepOptions = DeepOptions & {
   mixed: number;
   /** Share of partidos at a table without señas. */
   mute: number;
+  /** What losing a falta envido that was wanted costs besides its points: this much of the partido
+   * for a tanto 33 below the rivals', in proportion. Points alone don't tell a coin flip with a
+   * poor hand from a close loss. */
+  faltaGap?: number;
+  /** What a mano that swings the partido costs, won or lost: this much of the square of the change in
+   * the chance of winning it. So the net gambles the partido only with an edge to pay for it, and
+   * would rather win it little by little. */
+  risk?: number;
 };
 
 export type TeamJob =
@@ -62,6 +71,18 @@ function tally(): Tally {
     counts: [0, 1].map(() => Array.from({ length: CELLS * CELLS }, () => new Map())),
     all: [new Map(), new Map()],
   };
+}
+
+/** How far below the rivals' best tanto `team` was when it lost a falta envido that was wanted, from
+ * 0 (a tie, or no such falta) to 1. */
+export function faltaShort(m: Mesa, team: number): number {
+  if (!m.envidoDone || !m.envidoAccepted || m.envidoTeam === team) return 0;
+  let falta = false;
+  for (let i = 0; i < m.logLen; i++) if ((m.log[i] & 63) === FALTA_ENVIDO) falta = true;
+  if (!falta) return 0;
+  const best = [0, 0];
+  for (let s = 0; s < m.players; s++) best[s & 1] = Math.max(best[s & 1], m.tantoOf(s));
+  return Math.max(0, best[1 - team] - best[team]) / 33;
 }
 
 /** One thread's side. */
@@ -364,6 +385,7 @@ export class TeamHand {
     const seed = this.rng.u32();
     const { branch, branchRng, branchObs } = this;
     this.remember(false);
+    const before = chance(W, m.scores[team], m.scores[1 - team], (m.mano & 1) === team);
     let mean = 0;
     let n = 0;
     for (let a = 0; a < MOVES; a++) {
@@ -382,6 +404,8 @@ export class TeamHand {
         m.scores[1 - team] + branch.points[1 - team],
         (m.mano & 1) !== team,
       );
+      if (this.o.risk) out[a] -= this.o.risk * (out[a] - before) ** 2;
+      if (this.o.faltaGap) out[a] -= this.o.faltaGap * faltaShort(branch, team);
       mean += out[a];
       n++;
     }

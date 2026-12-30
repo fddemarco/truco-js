@@ -27,6 +27,7 @@ import {
 import "../bots/planner.ts";
 import "../bots/teambeginner.ts";
 import "../bots/teamdeep.ts";
+import "../bots/teamsearch.ts";
 import { BASELINES, SAVED } from "./catalog.ts";
 import { registerFaltaReaders } from "./faltaReader.ts";
 import { expected, fit, tierOf } from "@juegos/lab/elo";

@@ -129,6 +129,8 @@ export async function teamDeep(f: Flags, print: (row: string) => void): Promise<
       // A team that sees all of its cards is always whole.
       mixed: num("mixed", share ? 0 : 0.1),
       mute: num("mute", 0.15),
+      faltaGap: num("falta-gap", 0),
+      risk: num("risk", 0),
       batch: num("batch", 400),
       epochs: num("epochs", DEFAULTS.epochs),
       minibatches: num("minibatches", DEFAULTS.minibatches),
