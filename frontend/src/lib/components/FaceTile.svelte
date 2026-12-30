@@ -6,7 +6,7 @@
 
   // An avatar to choose, by its face: the profile's and the seat picker's. The one in use has the
   // gold border and the tick, as everything that is put on; a locked one is dimmed, with a lock.
-  // One of the shop's says its price until it is bought.
+  // One of the shop's says its price until it is bought, under its name: the picture is what is sold.
   interface Props {
     /** The face shown; null: a question mark, for the one that isn't told. */
     face: Character | null;
@@ -39,9 +39,9 @@
     {:else}
       <span aria-hidden="true" class="text-4xl font-black text-amber-200/70">?</span>
     {/if}
-    {#if price !== undefined}<span class="price"><Fosforos n={price} /></span>{/if}
   </span>
   <span class="label">{label}</span>
+  {#if price !== undefined}<span class="price"><Fosforos n={price} /></span>{/if}
   {#if used}
     <span class="mark tick" aria-hidden="true"><Icon name="check" class="h-3 w-3" /></span>
   {:else if locked}
@@ -78,10 +78,9 @@
     background: radial-gradient(circle at 50% 35%, rgb(255 236 200 / 0.24), rgb(0 0 0 / 0.28));
   }
   .price {
-    position: absolute;
-    bottom: 0.1rem;
+    display: flex;
     border-radius: 999px;
-    padding: 0.1rem 0.4rem 0.1rem 0.3rem;
+    padding: 0.15rem 0.45rem 0.15rem 0.3rem;
     background: #14252c;
     color: var(--color-amber-300);
     font-size: 0.7rem;

@@ -396,6 +396,7 @@ the bottom right on a computer and along the bottom on a phone:
 - **Where there is a shop, a bar at the bottom has the app's three places** (`TabBar.svelte`): Tienda, Juegos and Vos, under the thumb and always in sight.
   It is on the homes, the shop, the stickers and the settings, and never where the player is in the middle of something (setting up, a lesson, the story, a table).
   It is solid and a row of its own, so what scrolls goes behind it.
+- **Fósforos are drawn as three matches, one on fire,** always through `Fosforos.svelte` or its picture, and never as a single match, which is a point of the tally ([why](ui-decisions/2026-12-29-fosforos-are-three-matches-one-on-fire.md)).
 - **What there is to spend is in the header,** top right, and opens the shop. It has no "+": fósforos are earned, and can't be bought.
 - **What is sold for money is offered in the shop, and once more where it helps** (the story's waits), never in a window that opens by itself ([why](ui-decisions/2026-12-29-the-full-game-is-first-in-the-shop.md)); a thing sold for fósforos says in one line that it comes with it too ([why](ui-decisions/2026-12-29-the-full-game-says-it-brings-the-shop.md)).
 - **Where there are accounts, signing in comes first,** on a page of its own before the username (`lib/account/SignIn.svelte`), and never over a game.
