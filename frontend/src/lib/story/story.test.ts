@@ -130,6 +130,15 @@ describe("the story", () => {
     expect(parseStory(localStorage.getItem("story"))).toEqual(story());
   });
 
+  it("goes on as Novato for whoever began as Novata, with all they won", () => {
+    const switches = flags as Flags;
+    const raw = JSON.stringify({ ...story(), hero: "novata", won: ["barrial"], bested: ["pupil"] });
+    expect(parseStory(raw)).toMatchObject({ hero: "novato", won: ["barrial"], bested: ["pupil"] });
+    switches.novataStory = true;
+    expect(parseStory(raw).hero).toBe("novata");
+    switches.novataStory = false;
+  });
+
   it("leaves out what it can't read, and keeps the rest", () => {
     const raw = {
       hero: "roca",

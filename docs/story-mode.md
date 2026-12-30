@@ -30,7 +30,7 @@ Tie-breaks and series always go by the reglamento.
 
 ## The comics
 
-There are three so far, each shown once, to whoever chose Novato.
+There are three so far, each shown once.
 
 - **Chapter 1**, before the Barrial, in two parts with Roca's lesson between them.
 - **Chapter 2**, before the Provincial, as soon as it opens: the trip, the table under the ombú and the town.
@@ -40,7 +40,7 @@ Why it moves one picture at a time: [the UI decision](ui-decisions/2026-12-27-th
 
 ## Roca's invitation
 
-After chapter 1, and for Novata at once, Roca says that the player has potential and that there is an open tournament in the barrio ([the UI decision](ui-decisions/2026-12-29-roca-invites-to-the-first-league.md)).
+After chapter 1, Roca says that the player has potential and that there is an open tournament in the barrio ([the UI decision](ui-decisions/2026-12-29-roca-invites-to-the-first-league.md)).
 
 - **"¡Quiero!"**: he explains the format over the league's map, and the league starts.
 - **"No quiero"**: he says it's fine, and offers a partido against his other pupil, which counts for nothing, or his lessons (`/truco/learn`). The next time the story opens he asks again.
@@ -49,7 +49,8 @@ The other leagues have no scene yet: he says it in a few sentences on their page
 
 ## Who is who
 
-The player is Novato or Novata, and the other one is their first rival. What they wear changes with each league won: the hat and the scarf at the start, which are their look everywhere, then a cap, then no scarf, then sunglasses, and black after the Mundial.
+The player is Novato, and Novata is their first rival.
+She can't be chosen until she has a story of her own: the `novataStory` flag brings the choice back, and whoever had begun as her goes on as Novato with all they won ([the UI decision](ui-decisions/2026-12-30-novata-waits-for-her-own-story.md)). What they wear changes with each league won: the hat and the scarf at the start, which are their look everywhere, then a cap, then no scarf, then sunglasses, and black after the Mundial.
 The rivals of the first three leagues are relatives of the cast. In the Mundial it is the cast itself, in black, white and gold.
 
 ## What is won
@@ -71,7 +72,7 @@ It is chosen in the profile (`/profile`), where the ones still to win say how.
 
 ## What it opens in Partida local
 
-- Partida local opens after chapter 1, seen and played or skipped. For Novata, who has no comics yet, at once.
+- Partida local opens after chapter 1, seen and played or skipped.
 - Two bots are open from the first day, and each of the others when the player beats a rival who plays like it, or wins their league. The league's page says so.
 - The champion's levels open with the champion of each league, and Roca's strength, the whole champion, with Tiburón.
 - Which rival opens which bot is in `frontend/src/lib/story/opens.ts`, worked out from the rivals.
@@ -131,7 +132,7 @@ Between the two parts of chapter 1 the player plays Roca at truco's own table, o
 
 - The achievement for beating champions.
 - Most of the story, told with comics: what happens before each league, and who Roca was. It is written in [the script](story-script.md), and [how to ask for its pictures](story-prompts.md) too. For now Roca says it in three sentences at the last partido.
-- Chapters 1 to 3 for Novata: their pictures have Novato as the player.
+- Novata's own story. Chapters 1 to 3 have Novato as the player.
 - The pin of the avatar `roca_campeon`: it has two crossed matches, and in the script it is Ignitro's logo.
 - With partners: 2 v 2 and 3 v 3.
 
