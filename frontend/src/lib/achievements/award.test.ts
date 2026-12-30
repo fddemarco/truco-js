@@ -4,16 +4,28 @@ const shop = vi.hoisted(() => ({ on: true }));
 vi.mock("$lib/flags", async (original) => {
   const real = await original<typeof import("$lib/flags")>();
   const flags = new Proxy(real.flags, {
-    get: (all, name) => (name === "shop" ? shop.on : Reflect.get(all, name)),
+    get: (all, name) =>
+      name === "achievements" ? true : name === "shop" ? shop.on : Reflect.get(all, name),
   });
   return { ...real, flags };
 });
+vi.mock("./play", () => ({ sync: vi.fn(async () => false) }));
 
 import { emptyPurse, purse, WELCOME } from "$lib/shop/purse.svelte";
 import type { TableView } from "$lib/table/types";
-import { ACHIEVEMENTS, awardFor, countOf, prizesOf } from "./award";
+import {
+  ACHIEVEMENTS,
+  awardFor,
+  collect,
+  countOf,
+  prizesOf,
+  toCollect,
+  uncollected,
+} from "./award";
 import { book, openBook, parseBook, reachedIn, setCounts } from "./book.svelte";
 import { levelKey, reached } from "./levels";
+import { sync } from "./play";
+import { unlocked } from "./notices.svelte";
 
 /** A one against one partido won by seat 0. */
 const over = (id: string, more: object = {}): TableView =>
@@ -35,6 +47,7 @@ const clear = () => {
   setCounts({});
   emptyPurse();
   shop.on = true;
+  unlocked.waiting = [];
 };
 beforeEach(clear);
 afterEach(clear);
@@ -69,32 +82,63 @@ describe("counting a finished game", () => {
   });
 });
 
+describe("saying what was won", () => {
+  const said = () => unlocked.waiting.map((u) => `${u.achievement.id}.${u.level.material}`);
+
+  it("comes once, with the game that won it", async () => {
+    await awardFor(over("a"), [0], []);
+    await vi.waitFor(() => expect(said()).toEqual(["ganador.madera", "solista.madera"]));
+    await awardFor(over("a"), [0], []);
+    await awardFor(over("b"), [0], []);
+    await Promise.resolve();
+    expect(unlocked.waiting).toHaveLength(2);
+  });
+
+  it("is left to Google Play for whoever is signed in there", async () => {
+    vi.mocked(sync).mockResolvedValueOnce(true);
+    await awardFor(over("a"), [0], []);
+    await Promise.resolve();
+    expect(said()).toEqual([]);
+  });
+});
+
 describe("the fósforos of an achievement", () => {
   const earned = () => purse.fosforos - WELCOME;
 
-  it("come with each level, once, and a win pays nothing by itself", async () => {
-    await awardFor(over("a"), [0], []);
+  const each = (id: string) => ACHIEVEMENTS.truco.list.find((a) => a.id === id)!;
+
+  it("wait to be collected, and are paid once", async () => {
     await awardFor(over("a"), [0], []);
     // Ganador and Solista, in wood.
-    expect([earned(), prizesOf(reachedIn("a")!)]).toEqual([40, 40]);
-    await awardFor(over("b"), [0], []);
-    expect(earned()).toBe(40);
+    expect([earned(), toCollect("truco")]).toEqual([0, 2]);
+    collect("truco", each("ganador"));
+    collect("truco", each("ganador"));
+    expect([earned(), toCollect("truco")]).toEqual([20, 1]);
+    expect(uncollected("truco", each("ganador"))).toEqual([]);
+  });
+
+  it("of several levels come together", () => {
+    setCounts({ "truco.ganador": each("ganador").levels[1].goal });
+    collect("truco", each("ganador"));
+    expect(earned()).toBe(20 + 40);
   });
 
   it("don't come again if the counts start over", async () => {
     await awardFor(over("a"), [0], []);
+    collect("truco", each("ganador"));
     setCounts({});
     await awardFor(over("b"), [0], []);
-    expect(earned()).toBe(40);
+    collect("truco", each("ganador"));
+    expect(earned()).toBe(20);
   });
 
   it("wait for the shop where there is none", async () => {
     shop.on = false;
     await awardFor(over("a"), [0], []);
-    expect(earned()).toBe(0);
+    collect("truco", each("ganador"));
+    expect([earned(), toCollect("truco")]).toEqual([0, 0]);
     shop.on = true;
-    await awardFor(over("b"), [0], []);
-    expect(earned()).toBe(40);
+    expect(toCollect("truco")).toBe(2);
   });
 
   it("are known for every level", () => {

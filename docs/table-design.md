@@ -40,6 +40,7 @@ one above it.
 | Controls (`.layer-hud`) | desktop: the rail (☰, scoreboard, Modo Fiesta, prompt) and the dock (TableInputs, the señas bar, the hand, the action panel). Phone: the top bar, the mano strip, the dock, voice and camera | `--z-hud` (10)                    |
 | Panels                  | the menus, the phone's sheet and their backdrop (inside the controls layer, above its other parts)                                                                                            | higher, inside the controls layer |
 | Takeovers               | PartyReveal, GameOver, MatchEnded (a game that ended early), the phone's turn-upright notice; the settings, how to play (`PanelDialog`) and Modo Fiesta's dialogs (fixed, above the scene)    | 50 and up                         |
+| Unlocked achievements   | a notice at the top of the window, over any page, that leaves by itself (`Unlocked.svelte`, in the root layout) | 68 |
 
 Rules:
 

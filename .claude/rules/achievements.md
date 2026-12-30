@@ -18,7 +18,8 @@ They are behind the `achievements` flag.
 - `list` is read by plain Node too: that file and its drawings import by relative path with `.ts`, and nothing of Svelte.
   Its texts can't have commas, because Google Play's file can't.
 - `lib/achievements/award.ts`: `awardFor`, called by `TableShell` for every view, counts a finished game once. It leaves out games ended early, shared by several people on one device, or played with the champion's help.
-  Where there is a shop, it pays every level reached and not paid yet, once ever: `prizeOf` (`levels.ts`) says how much, and the purse keeps `achievement.<levelKey>` among its gifts.
+  Then it announces the levels won: `notices.svelte.ts` is the queue, and `Unlocked.svelte`, in the root layout, shows them one by one at the top of the window. Whoever is signed in to Google Play Games gets Google's own instead, never both.
+- Where there is a shop, a level's fósforos wait until the player collects them on the page (`collect`), once ever: `prizeOf` (`levels.ts`) says how much, and the purse keeps `achievement.<levelKey>` among its gifts.
 - `lib/achievements/book.svelte.ts`: the counts, in `localStorage`, sealed like the purse because they pay fósforos.
 - `lib/achievements/medal.ts`: a medal is an SVG made from its level's material and the achievement's `glyph`.
 - Truco's groups: Trayectoria has six levels and Rivales four. A Hazaña is won once, in a partido to 30 without Modo Fiesta, and hardly ever happens by itself.
