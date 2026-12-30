@@ -36,6 +36,7 @@ Write sentences, not keywords, in this order:
 - **The words are under the picture,** in the dialog box, so the picture needs no room for them. Only a canto goes over it: ask for a plain zone there, and never for the balloon.
 - **Keep the important part in the middle:** on a phone the sides are cut, and the camera goes across.
 - **Hands need a colour:** “pale blue hands” for Novato, white for Roca. Otherwise they are a person's.
+- **The style picture gives only the way of drawing:** say “not its people, its place or its light”, and use one of outdoors for the scenes outdoors.
 - **Three moments in one picture** (6.3a) come out badly: ask for three pictures from the same angle, by editing the first.
 
 ## The order of work
