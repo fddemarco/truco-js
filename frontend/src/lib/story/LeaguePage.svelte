@@ -27,7 +27,7 @@
     newlyBested,
     type Kind,
   } from "./story.svelte";
-  import { championOf, FINAL_TARGET, ROCA, TIER_IDS, toWin, type TierId } from "./tiers";
+  import { championOf, FINAL_TARGET, hasFlags, ROCA, TIER_IDS, toWin, type TierId } from "./tiers";
   import StoryWait from "./StoryWait.svelte";
   import Versus from "./Versus.svelte";
 
@@ -122,7 +122,7 @@
       <h2 id="story-series" class="text-xl font-black text-amber-200">
         {t("truco.story.series", { name: champion.name })}
       </h2>
-      <Versus {me} rival={champion} won={partidos} />
+      <Versus {me} rival={champion} won={partidos} flags={hasFlags(id)} />
       {#if series === "playing"}
         <p class="mx-auto max-w-prose">
           {t("truco.story.seriesText", {
@@ -157,7 +157,7 @@
   <section class="box space-y-4 text-center" aria-labelledby="story-final">
     <h2 id="story-final" class="text-xl font-black text-amber-200">{t("truco.story.final")}</h2>
     <div class="text-left"><RocaSays was text={t("truco.story.final.roca")} /></div>
-    <Versus {me} rival={ROCA} />
+    <Versus {me} rival={ROCA} flags />
     {#if story().final}
       <p>{t("truco.story.finalWon")}</p>
       <Prizes won={[SECRET]} />
@@ -239,7 +239,12 @@
             </p>
           </div>
           {#if next.kind === "playoff"}<p>{t("truco.story.playoffText")}</p>{/if}
-          <Versus {me} {rival} won={tier.bestOf > 1 && next.kind === "match" ? next.won : null} />
+          <Versus
+            {me}
+            {rival}
+            won={tier.bestOf > 1 && next.kind === "match" ? next.won : null}
+            flags={hasFlags(id)}
+          />
           {#if rival.version && next.kind === "match"}
             <div class="box text-left">
               <h3 class="font-bold text-amber-200">

@@ -8,7 +8,7 @@ import { addFosforos, emptyPurse, purse } from "$lib/shop/purse.svelte";
 import { scoringFor } from "./partido";
 import StoryPage from "./StoryPage.svelte";
 import StoryStart from "./StoryStart.svelte";
-import { finish, setStory, sit, startLeague, story } from "./story.svelte";
+import { finish, setStory, sit, startLeague, story, type Story } from "./story.svelte";
 import { ROCA, TIER_IDS } from "./tiers";
 
 vi.mock("$app/navigation", () => ({ goto: vi.fn() }));
@@ -41,13 +41,23 @@ describe("the story's start", () => {
 });
 
 describe("the map", () => {
-  it("opens the leagues one at a time", () => {
+  it("only shows the leagues already open", () => {
     setStory({ hero: "novato", won: ["barrial"] });
     render(StoryPage, { id: "provincial" });
     expect(screen.getByTestId("tier-barrial").getAttribute("href")).toBe("/truco/story/barrial");
     expect(screen.getByTestId("tier-provincial").getAttribute("aria-current")).toBe("page");
-    expect(screen.getByTestId("tier-nacional").getAttribute("href")).toBeNull();
-    expect(screen.getByTestId("tier-nacional").title).toBe("Se abre al ganar: Liga provincial");
+    expect(screen.queryByTestId("tier-nacional")).toBeNull();
+  });
+
+  it("has no flags before the Mundial", () => {
+    setStory({ hero: "novato", won: ["barrial", "provincial", "nacional"] });
+    startLeague("nacional", 1);
+    startLeague("mundial", 1);
+    const national = render(StoryPage, { id: "nacional" });
+    expect(national.container.querySelectorAll('img[src*="/flags/"]')).toHaveLength(0);
+    national.unmount();
+    const { container } = render(StoryPage, { id: "mundial" });
+    expect(container.querySelectorAll('img[src*="/flags/"]').length).toBeGreaterThan(0);
   });
 
   it("says where each rival is, and how it went", async () => {
@@ -61,6 +71,70 @@ describe("the map", () => {
     await fireEvent.click(button("Cantera, El club"));
     expect(button("Cantera, El club").getAttribute("aria-pressed")).toBe("true");
     expect(button("Chispita, La canchita").getAttribute("aria-pressed")).toBe("false");
+  });
+});
+
+describe("what comes before the first league", () => {
+  const invited: Partial<Story> = { hero: "novato", read: ["opening", "teacher"], taught: true };
+  // jsdom has no animations: a transition ends at once.
+  beforeEach(() => {
+    vi.stubGlobal("matchMedia", (media: string) => ({ media, matches: media.includes("reduce") }));
+  });
+  afterEach(() => vi.unstubAllGlobals());
+  const inDialog = (name: string) =>
+    within(screen.getByTestId("story-invitation")).getByRole("button", { name });
+  /** To the end of what Roca says: a tap writes the line and another goes on. */
+  async function hear(until: string) {
+    for (let i = 0; i < 20 && !screen.queryByRole("button", { name: until }); i++)
+      await fireEvent.click(screen.getByTestId("story-invitation"));
+  }
+
+  it("never shows the map before a comic, or between one and Roca's table", async () => {
+    vi.mocked(createTable).mockReturnValue(new Promise(() => {}));
+    render(StoryPage, { id: "barrial" });
+    expect(screen.queryByTestId("story-map")).toBeNull();
+    await fireEvent.click(button("Saltar"));
+    expect(screen.getByTestId("story-cover")).toBeTruthy();
+  });
+
+  it("shows the page if Roca's table couldn't be dealt", async () => {
+    vi.mocked(createTable).mockResolvedValue({ error: "Sin motor" });
+    render(StoryPage, { id: "barrial" });
+    await fireEvent.click(button("Saltar"));
+    expect((await screen.findByRole("alert")).textContent).toBe("Sin motor");
+    expect(screen.queryByTestId("story-cover")).toBeNull();
+  });
+
+  it("is Roca's invitation: yes, and he explains the league and it starts", async () => {
+    setStory(invited);
+    render(StoryPage, { id: "barrial" });
+    expect(screen.queryByTestId("story-map")).toBeNull();
+    await hear("¡Quiero!");
+    await fireEvent.click(inDialog("¡Quiero!"));
+    expect(screen.getByText(/Son 3 rivales/, { selector: ".sr-only" })).toBeTruthy();
+    await hear("A jugar");
+    expect(story().leagues.barrial).toBeUndefined();
+    await fireEvent.click(inDialog("Saltar"));
+    expect(story().leagues.barrial?.matches).toEqual([]);
+    expect(screen.getByRole("heading", { name: "Fecha 1 de 3" })).toBeTruthy();
+  });
+
+  it("takes a no: a partido that counts for nothing, or the lessons, and he asks again", async () => {
+    vi.mocked(createTable).mockResolvedValue({ id: "local.f" });
+    setStory(invited);
+    const { unmount } = render(StoryPage, { id: "barrial" });
+    await hear("No quiero");
+    await fireEvent.click(inDialog("No quiero"));
+    expect(screen.getByRole("link", { name: "Clases de Roca" }).getAttribute("href")).toBe(
+      "/truco/learn",
+    );
+    await fireEvent.click(inDialog("Jugar con Novata"));
+    await waitFor(() => expect(goto).toHaveBeenCalledWith("/play/local.f"));
+    expect(story()).toMatchObject({ table: null, declined: true, leagues: {} });
+    unmount();
+    render(StoryPage, { id: "barrial" });
+    expect(screen.getByText(/sigue abierta/, { selector: ".sr-only" })).toBeTruthy();
+    expect(inDialog("¡Quiero!")).toBeTruthy();
   });
 });
 
@@ -82,28 +156,31 @@ describe("a trip", () => {
     addFosforos(1 - purse.fosforos);
     render(StoryPage, { id: "barrial" });
     expect(screen.queryByRole("button", { name: "Jugar" })).toBeNull();
-    expect(screen.getByTestId("story-wait").textContent).toContain("En viaje a La canchita");
+    expect(screen.getByTestId("story-wait").textContent).toMatch(/En viaje a\s*La canchita/);
+    expect(screen.getByTestId("story-trip")).toBeTruthy();
     expect(screen.getByRole("timer").textContent?.trim()).toMatch(/^(1:00|0:59)$/);
     await fireEvent.click(screen.getByRole("button", { name: /Llegar ya/ }));
     expect(purse.fosforos).toBe(0);
     expect(button("Jugar")).toBeTruthy();
+    expect(screen.queryByTestId("story-trip")).toBeNull();
   });
 
   it("can't be paid without enough fósforos", () => {
     addFosforos(-purse.fosforos);
     render(StoryPage, { id: "barrial" });
     expect(screen.getByRole("button", { name: /Llegar ya/ })).toHaveProperty("disabled", true);
-    expect(screen.getByTestId("story-wait").textContent).toContain("No te alcanza");
+    expect(screen.getByTestId("story-wait").textContent).toMatch(/Te faltan\s*1/);
   });
 });
 
 describe("a league's page", () => {
   it("starts it, deals the partido and goes to its table", async () => {
     vi.mocked(createTable).mockResolvedValue({ id: "local.n" });
-    render(StoryPage, { id: "barrial" });
+    setStory({ hero: "novato", won: ["barrial"] });
+    render(StoryPage, { id: "provincial" });
     await fireEvent.click(button("Empezar la liga"));
-    expect(screen.getByRole("heading", { name: "Fecha 1 de 3" })).toBeTruthy();
-    expect(within(screen.getByTestId("positions")).getAllByRole("row")).toHaveLength(5);
+    expect(screen.getByRole("heading", { name: "Fecha 1 de 4" })).toBeTruthy();
+    expect(within(screen.getByTestId("positions")).getAllByRole("row")).toHaveLength(6);
     await fireEvent.click(button("Jugar"));
     await waitFor(() => expect(goto).toHaveBeenCalledWith("/play/local.n"));
   });

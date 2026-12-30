@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { homeOf, mapSrc, placeOf, roadOf, whereIs, zoomOf } from "./journey";
+import { homeOf, mapSrc, placeOf, roadOf, tripOf, whereIs, zoomOf } from "./journey";
 import { TIER_IDS, TIERS } from "./tiers";
 
 const next = (rival: number) =>
@@ -31,20 +31,18 @@ describe("the player on the road", () => {
   const [first, second, third] = TIERS.barrial.rivals.map((rival) => placeOf("barrial", rival));
 
   it("starts at home", () => {
-    expect(whereIs(road, null, 0)).toEqual(homeOf("barrial"));
-    expect(whereIs(road, next(1), 1)).toEqual(homeOf("barrial"));
+    expect(whereIs(road, null, false)).toEqual(homeOf("barrial"));
+    expect(whereIs(road, next(1), true)).toEqual(homeOf("barrial"));
   });
-  it("goes from one rival to the next as the trip goes by", () => {
-    const start = whereIs(road, next(2), 1);
-    expect(start[0]).toBeCloseTo(first[0]);
-    expect(start[1]).toBeCloseTo(first[1]);
-    const [x, y] = whereIs(road, next(2), 0.5);
-    expect(x).toBeCloseTo((first[0] + second[0]) / 2);
-    expect(y).toBeCloseTo((first[1] + second[1]) / 2);
-    expect(whereIs(road, next(2), 0)).toEqual(second);
+  it("waits in the town before, and then is in the next one", () => {
+    expect(whereIs(road, next(2), true)).toEqual(first);
+    expect(whereIs(road, next(2), false)).toEqual(second);
+    expect(tripOf(road, next(2))).toEqual([first, second]);
   });
   it("stays with the last one, and goes nowhere to settle a tie", () => {
-    expect(whereIs(road, { kind: "won" }, 0)).toEqual(third);
-    expect(whereIs(road, { ...next(2), kind: "playoff" }, 1)).toEqual(second);
+    expect(whereIs(road, { kind: "won" }, false)).toEqual(third);
+    const tie = { ...next(2), kind: "playoff" } as const;
+    expect(whereIs(road, tie, true)).toEqual(second);
+    expect(tripOf(road, tie)).toBeNull();
   });
 });

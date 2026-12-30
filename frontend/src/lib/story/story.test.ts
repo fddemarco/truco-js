@@ -156,6 +156,7 @@ describe("the story", () => {
       bested: ["chispita"],
       final: false,
       lesson: null,
+      declined: false,
       taught: false,
       read: [],
     });

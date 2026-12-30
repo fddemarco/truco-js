@@ -60,6 +60,8 @@ export interface Story {
    * whether it was played to its end, or skipped. */
   lesson: string | null;
   taught: boolean;
+  /** Whether the player said no to Roca's invitation to the first league: he asks again. */
+  declined: boolean;
 }
 
 export interface Wait {
@@ -82,6 +84,7 @@ const fresh = (): Story => ({
   read: [],
   lesson: null,
   taught: false,
+  declined: false,
 });
 
 const RIVAL_IDS = TIER_IDS.flatMap((tier) => TIERS[tier].rivals.map(({ id }) => id));
@@ -121,6 +124,7 @@ export function parseStory(raw: string | null): Story {
     read: COMIC_IDS.filter((id) => Array.isArray(data.read) && data.read.includes(id)),
     lesson: typeof data.lesson === "string" ? data.lesson : null,
     taught: data.taught === true,
+    declined: data.declined === true,
   };
   const leagues = Object(data.leagues) as Record<string, unknown>;
   const series = Object(data.series) as Record<string, unknown>;
@@ -247,6 +251,19 @@ export function taught(): void {
 }
 /** The player gave the lesson up: it can be played again. */
 export const leaveRoca = (): void => change({ lesson: null });
+
+/** Whether Roca still has to invite the player to the first league: after its comics, until they
+ * say yes. Saying yes starts it. */
+export const invitationDue = (tier: TierId): boolean =>
+  tier === TIER_IDS[0] &&
+  !!kept.hero &&
+  !kept.leagues[tier] &&
+  !kept.won.includes(tier) &&
+  !comicsLeft(tier);
+export function decline(): void {
+  log.info("story.declined");
+  change({ declined: true });
+}
 
 /* ---------- Trips and rests ---------- */
 

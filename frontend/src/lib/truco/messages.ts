@@ -10,7 +10,6 @@ const messages = gameMessages({
     "truco.comic.back": "Atrás",
     "truco.comic.mute": "Sin sonido",
     "truco.comic.end": "A jugar",
-    "truco.comic.again": "Ver la historieta",
     "truco.comic.opening.accepts": "¡QUIERO!",
     "truco.comic.opening.loses": "22 a 0",
     "truco.comic.opening.loses_more": "29 a 0",
@@ -174,8 +173,6 @@ const messages = gameMessages({
       "La final del mundo la iba ganando yo, 29 a 3, y me fui porque me aburría. Con vos no me aburro. Sentate.",
     "truco.story.finalWon": "Le ganaste al verdadero campeón.",
     "truco.story.start.title": "¿Quién sos?",
-    "truco.story.start.roca":
-      "Soy Roca. Hace años que enseño truco en este club, y te vi jugar: tenés algo. Si querés llegar al Mundial, empezamos hoy por la liga del barrio.",
     "truco.story.start.go": "Empezar",
     "truco.story.barrial": "Liga barrial",
     "truco.story.provincial": "Liga provincial",
@@ -183,7 +180,6 @@ const messages = gameMessages({
     "truco.story.mundial": "Mundial",
     "truco.story.format": "{rivals} rivales, a {target}",
     "truco.story.formatBest": "{rivals} rivales, al mejor de {best} a {target}",
-    "truco.story.locked": "Se abre al ganar: {league}",
     "truco.story.barrial.roca":
       "Cuatro ligas, y en todas solo el primero pasa a la siguiente. Jugás una vez contra cada uno, con el campeón al final. Un partido perdido no se vuelve a jugar; la liga sí, las veces que quieras. Si hay empate pasa el de mejor diferencia de tantos, así que peleá hasta los partidos perdidos.",
     "truco.story.provincial.roca":
@@ -200,12 +196,33 @@ const messages = gameMessages({
     "truco.story.map": "Mapa: {league}",
     "truco.story.map.won": "le ganaste",
     "truco.story.map.lost": "te ganó",
-    "truco.story.travelling": "En viaje a {place}. Llegás en",
-    "truco.story.resting": "La liga empieza en",
+    "truco.story.travelling": "En viaje a",
+    "truco.story.resting": "Empieza en",
+    "truco.story.missing": "Te faltan",
+    "truco.story.purse": "Tenés",
+    "truco.lesson.dealing": "Roca reparte…",
+    "truco.story.invite.hello": "Soy Roca. Hace años que enseño truco en este club, y te vi jugar.",
+    "truco.story.invite.potential":
+      "Tenés potencial. Te falta oficio, pero eso se aprende jugando.",
+    "truco.story.invite.ask": "Hay un torneo abierto en el barrio, la liga barrial. ¿Te animás?",
+    "truco.story.invite.askAgain": "La inscripción de la liga barrial sigue abierta. ¿Te animás?",
+    "truco.story.invite.yes": "¡Quiero!",
+    "truco.story.invite.no": "No quiero",
+    "truco.story.invite.format.0":
+      "Son {rivals} rivales, un partido a {target} contra cada uno. El campeón, al final.",
+    "truco.story.invite.format.1":
+      "Pasa solo el primero. Un partido no se repite; la liga sí, las veces que quieras.",
+    "truco.story.invite.format.2":
+      "Si empatan, pasa el de mejor diferencia de tantos. Cada punto cuenta.",
+    "truco.story.invite.okay":
+      "Está bien. Mientras tanto, jugá un mano a mano con {name} o vení a mis clases.",
+    "truco.story.invite.friendly": "Jugar con {name}",
+    "truco.story.invite.classes": "Clases de Roca",
+    "truco.story.invite.changed": "Mejor sí: ¡quiero!",
+    "truco.story.invite.leave": "Volver al truco",
+    "truco.story.invite.title": "Roca te invita",
     "truco.story.arrive": "Llegar ya",
     "truco.story.startNow": "Empezar ya",
-    "truco.story.purse": "Tenés",
-    "truco.story.purseShort": "No te alcanza. Tenés",
     "truco.story.noWaits": "Jugar la historia sin esperas",
     "truco.story.begin": "Empezar la liga",
     "truco.story.next": "Fecha {n} de {total}",
@@ -263,7 +280,6 @@ const messages = gameMessages({
     "truco.comic.back": "Back",
     "truco.comic.mute": "Mute",
     "truco.comic.end": "Let's play",
-    "truco.comic.again": "See the comic",
     "truco.comic.opening.accepts": "¡QUIERO!",
     "truco.comic.opening.loses": "22 to 0",
     "truco.comic.opening.loses_more": "29 to 0",
@@ -435,8 +451,6 @@ const messages = gameMessages({
       "I was winning the world final 29 to 3, and I left because I was bored. With you I'm not. Sit down.",
     "truco.story.finalWon": "You beat the true champion.",
     "truco.story.start.title": "Who are you?",
-    "truco.story.start.roca":
-      "I'm Roca. I've taught truco at this club for years, and I saw you play: you have something. If you want to reach the World Cup, we start today with the neighbourhood league.",
     "truco.story.start.go": "Start",
     "truco.story.barrial": "Neighbourhood league",
     "truco.story.provincial": "Provincial league",
@@ -444,7 +458,6 @@ const messages = gameMessages({
     "truco.story.mundial": "World Cup",
     "truco.story.format": "{rivals} rivals, to {target}",
     "truco.story.formatBest": "{rivals} rivals, best of {best} to {target}",
-    "truco.story.locked": "Opens when you win: {league}",
     "truco.story.barrial.roca":
       "Four leagues, and in all of them only the first goes up. You play each rival once, with the champion last. A lost partido can't be played again; the league can, as many times as you want. A tie goes to the best difference of points, so fight even for the partidos you're losing.",
     "truco.story.provincial.roca":
@@ -461,12 +474,35 @@ const messages = gameMessages({
     "truco.story.map": "Map: {league}",
     "truco.story.map.won": "you won",
     "truco.story.map.lost": "you lost",
-    "truco.story.travelling": "On the way to {place}. You arrive in",
-    "truco.story.resting": "The league starts in",
+    "truco.story.travelling": "On the way to",
+    "truco.story.resting": "Starts in",
+    "truco.story.missing": "You need",
+    "truco.story.purse": "You have",
+    "truco.lesson.dealing": "Roca is dealing…",
+    "truco.story.invite.hello":
+      "I'm Roca. I've taught truco in this club for years, and I saw you play.",
+    "truco.story.invite.potential":
+      "You have potential. You lack experience, but that comes from playing.",
+    "truco.story.invite.ask":
+      "There's an open tournament in the barrio, the neighbourhood league. Are you in?",
+    "truco.story.invite.askAgain": "You can still join the neighbourhood league. Are you in?",
+    "truco.story.invite.yes": "¡Quiero!",
+    "truco.story.invite.no": "No quiero",
+    "truco.story.invite.format.0":
+      "{rivals} rivals, one partido to {target} against each. The champion comes last.",
+    "truco.story.invite.format.1":
+      "Only the first goes up. You can't replay a partido, but you can replay the league.",
+    "truco.story.invite.format.2":
+      "On a tie, the best difference of points goes up. Every point counts.",
+    "truco.story.invite.okay":
+      "That's okay. In the meantime, play {name} one on one, or come to my classes.",
+    "truco.story.invite.friendly": "Play {name}",
+    "truco.story.invite.classes": "Roca's classes",
+    "truco.story.invite.changed": "Actually, ¡quiero!",
+    "truco.story.invite.leave": "Back to truco",
+    "truco.story.invite.title": "Roca invites you",
     "truco.story.arrive": "Arrive now",
     "truco.story.startNow": "Start now",
-    "truco.story.purse": "You have",
-    "truco.story.purseShort": "Not enough. You have",
     "truco.story.noWaits": "Play the story without waits",
     "truco.story.begin": "Start the league",
     "truco.story.next": "Round {n} of {total}",
