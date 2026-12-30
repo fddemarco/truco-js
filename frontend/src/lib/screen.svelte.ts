@@ -15,6 +15,9 @@ import { IN_APP } from "$lib/flags";
 
 /** A touch screen: the only devices where the app offers full screen or installing. */
 export const TOUCH_QUERY = "(pointer: coarse)";
+/** Where the app never writes a key: touch screens, and windows as narrow as a phone (some phones
+ * with a pen say that their pointer is a fine one). */
+export const KEYLESS_QUERY = "(pointer: coarse), (max-width: 767px)";
 /** Opened from the home-screen icon (the manifest's display). Never the browser's own tab. */
 const INSTALLED_QUERY = "(display-mode: standalone), (display-mode: fullscreen)";
 /** Where an earlier "not now" on the install card is kept. */
@@ -41,6 +44,8 @@ class Screen {
   supported = $state(false);
   /** A touch screen. */
   touch = $state(false);
+  /** The keys are shown: a computer. They work either way, for a phone with a keyboard. */
+  keys = $state(true);
   /** Running as the installed app. Decided at start: installing opens a new window. */
   installed = $state(false);
   /** An iPhone or iPad: installed from the share menu, never from a prompt. */
@@ -66,7 +71,9 @@ export const appScreen = new Screen();
 /** Reads the device and follows it. Called once, by the layout; returns its cleanup. */
 export function watchScreen(): () => void {
   const touch = window.matchMedia(TOUCH_QUERY);
+  const keyless = window.matchMedia(KEYLESS_QUERY);
   appScreen.touch = touch.matches;
+  appScreen.keys = !keyless.matches;
   appScreen.supported = !!document.fullscreenEnabled;
   appScreen.fullscreen = !!document.fullscreenElement;
   appScreen.installed =
@@ -81,6 +88,7 @@ export function watchScreen(): () => void {
   }
 
   const onTouch = (e: MediaQueryListEvent) => (appScreen.touch = e.matches);
+  const onKeyless = (e: MediaQueryListEvent) => (appScreen.keys = !e.matches);
   const onChange = () => (appScreen.fullscreen = !!document.fullscreenElement);
   const onPrompt = (e: Event) => {
     // Keep Chrome's prompt for the install card instead of its own mini bar.
@@ -89,11 +97,13 @@ export function watchScreen(): () => void {
   };
   const onInstalled = () => (appScreen.prompt = null);
   touch.addEventListener("change", onTouch);
+  keyless.addEventListener("change", onKeyless);
   document.addEventListener("fullscreenchange", onChange);
   window.addEventListener("beforeinstallprompt", onPrompt);
   window.addEventListener("appinstalled", onInstalled);
   return () => {
     touch.removeEventListener("change", onTouch);
+    keyless.removeEventListener("change", onKeyless);
     document.removeEventListener("fullscreenchange", onChange);
     window.removeEventListener("beforeinstallprompt", onPrompt);
     window.removeEventListener("appinstalled", onInstalled);

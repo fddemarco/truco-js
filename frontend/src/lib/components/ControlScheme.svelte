@@ -1,25 +1,30 @@
 <script lang="ts">
+  import { MediaQuery } from "svelte/reactivity";
+  import { MOBILE_QUERY } from "$lib/controls";
   import { t, type MessageKey } from "$lib/i18n.svelte";
+  import { appScreen } from "$lib/screen.svelte";
 
   /**
    * How the table is played, beside the keys: cards, cantos, señas and turning to a player, on
-   * a computer and a phone. Cards and cantos act at once; only señas are held.
+   * the layout this screen gets: a phone never reads about a computer, nor the other way round.
+   * Cards and cantos act at once; only señas are held.
    */
-  const LINES: MessageKey[] = [
+  const phone = new MediaQuery(MOBILE_QUERY, false);
+  const shown = $derived<MessageKey[]>([
     "controls.touch.cards",
-    "controls.touch.cantos",
-    "controls.touch.senas",
+    phone.current ? "controls.phone.cantos" : "controls.desk.cantos",
+    phone.current ? "controls.phone.senas" : "controls.desk.senas",
     "controls.touch.look",
-    "controls.keyHints",
-  ];
+    ...(appScreen.keys ? (["controls.keyHints"] as const) : []),
+  ]);
 
   /** Each line is "what: how"; its first words go in bold, so the eye finds the one it needs. */
-  const lines = $derived(LINES.map((key) => ({ key, text: t(key).split(/(?<=^[^:]+:)/) })));
+  const lines = $derived(shown.map((key) => ({ key, text: t(key).split(/(?<=^[^:]+:)/) })));
 </script>
 
 <ul class="list-disc space-y-1 pl-5 text-sm text-slate-700" data-testid="touch-gestures">
   {#each lines as { key, text } (key)}
-    <li class={key === "controls.keyHints" ? "pointer-coarse:hidden" : ""}>
+    <li>
       <strong>{text[0]}</strong>{text[1]}
     </li>
   {/each}

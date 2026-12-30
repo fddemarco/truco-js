@@ -358,11 +358,15 @@ export const en: Record<SharedKey, string> = {
   "controls.touchTitle": "Cards, cantos and señas",
   "controls.touch.cards": "Cards: tap one to play it, or drag it onto the table.",
   "controls.keyHints":
-    "Keys: on a computer, Tab shows or hides the keys and the bar of señas (the keys work either way).",
-  "controls.touch.cantos":
-    "Cantos: the buttons are always in the same place, bottom right (at the very bottom on a phone). On top, the envido; below, No quiero, Quiero and Truco. The icon is irse al mazo. Greyed out: what can't be sung now. With the interactive rules, the arrow shows the other moves.",
-  "controls.touch.senas":
-    "Señas: on a phone, tap your face, at the top right or at the table, and pick one; hold it and it lasts longer. On a computer, press and hold a face in the bar on the left. Bots make theirs while you are looking at them: the table starts out looking at your partner.",
+    "Keys: Tab shows or hides the keys and the bar of señas (the keys work either way).",
+  "controls.desk.cantos":
+    "Cantos: the buttons are always in the same place, bottom right. On top, the envido; below, No quiero, Quiero and Truco. The icon is irse al mazo. Greyed out: what can't be sung now. With the interactive rules, the arrow shows the other moves.",
+  "controls.phone.cantos":
+    "Cantos: the buttons are always in the same place, at the very bottom. On top, the envido; below, No quiero, Quiero and Truco. The icon is irse al mazo. Greyed out: what can't be sung now. With the interactive rules, the arrow shows the other moves.",
+  "controls.desk.senas":
+    "Señas: press and hold a face in the bar on the left. Bots make theirs while you are looking at them: the table starts out looking at your partner.",
+  "controls.phone.senas":
+    "Señas: tap the Señas button, at the very bottom, or your face at the table, and pick one; hold it and it lasts longer. Bots make theirs while you are looking at them: the table starts out looking at your partner.",
   "controls.touch.look":
     "Look: tap a rival, or swipe sideways on the table, to look them in the face.",
   "touch.senas": "Señas",

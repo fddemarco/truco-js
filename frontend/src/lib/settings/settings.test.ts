@@ -1,13 +1,17 @@
 import { fireEvent, render, screen, within } from "@testing-library/svelte";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_TIMING } from "$lib/animation";
+import { appScreen } from "$lib/screen.svelte";
 import { DEFAULT_PROFILE, profile, updateProfile } from "$lib/profile.svelte";
 import SettingsDialog from "./SettingsDialog.svelte";
 import SettingsMenu from "./SettingsMenu.svelte";
 import { cameFrom, origin } from "./origin.svelte";
 import { settingsAt, settingsTab } from "./settings";
 
-afterEach(() => updateProfile({ ...DEFAULT_PROFILE }));
+afterEach(() => {
+  updateProfile({ ...DEFAULT_PROFILE });
+  appScreen.keys = true;
+});
 
 const titles = (place: Parameters<typeof settingsAt>[0]) =>
   settingsAt(place).flatMap((tab) => tab.blocks.map((b) => b.title as string));
@@ -31,6 +35,12 @@ describe("the settings", () => {
           expect(others).not.toContain(own);
       }
     }
+  });
+
+  it("doesn't offer the keys where there are none", () => {
+    appScreen.keys = false;
+    for (const table of [true, false])
+      expect(titles({ game: "truco", table })).not.toContain("settings.controls.keyboard");
   });
 
   it("leaves what goes to another page out of the table", () => {

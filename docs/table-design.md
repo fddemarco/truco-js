@@ -40,7 +40,7 @@ one above it.
 | Controls (`.layer-hud`) | desktop: the rail (☰, scoreboard, Modo Fiesta, prompt) and the dock (TableInputs, the señas bar, the hand, the action panel). Phone: the top bar, the mano strip, the dock, voice and camera | `--z-hud` (10)                    |
 | Panels                  | the menus, the phone's sheet and their backdrop (inside the controls layer, above its other parts)                                                                                            | higher, inside the controls layer |
 | Takeovers               | PartyReveal, GameOver, MatchEnded (a game that ended early), the phone's turn-upright notice; the settings, how to play (`PanelDialog`) and Modo Fiesta's dialogs (fixed, above the scene)    | 50 and up                         |
-| Unlocked achievements   | a notice at the top of the window, over any page, that leaves by itself (`Unlocked.svelte`, in the root layout) | 68 |
+| Unlocked achievements   | a notice at the top of the window, over any page, that leaves by itself (`Unlocked.svelte`, in the root layout)                                                                               | 68                                |
 
 Rules:
 
@@ -288,12 +288,12 @@ animated felt held the page at about 15 fps.
 Laid out like a poker client's action panel (`ActionPanel`, slots from `panelSlots`), at
 the bottom right on a computer and along the bottom on a phone:
 
-| Row                        | Slots                                                                                                                                               |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Envido (the bet sizes)     | Envido · Real envido · Falta envido (the all-in)                                                                                                    |
-| Envido, during a flor      | Flor · Contraflor · Contraflor al resto, with the envido's keys: a flor closes the envido, so the two are never both possible                       |
-| Main (fold / call / raise) | No quiero, Son buenas or the mazo · Quiero, Aceptar perdón or your tanto · Truco, then Retruco / Vale cuatro                                        |
-| Extras                     | the mazo when No quiero has its slot, other numbers to declare; in interactive mode, the arrow, Reclamar and Objetar. The row stays even when empty |
+| Row                        | Slots                                                                                                                                                                                             |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Envido (the bet sizes)     | Envido · Real envido · Falta envido (the all-in)                                                                                                                                                  |
+| Envido, during a flor      | Flor · Contraflor · Contraflor al resto, with the envido's keys: a flor closes the envido, so the two are never both possible                                                                     |
+| Main (fold / call / raise) | No quiero, Son buenas or the mazo · Quiero, Aceptar perdón or your tanto · Truco, then Retruco / Vale cuatro                                                                                      |
+| Extras                     | on a phone, Señas first, always in its place; the mazo when No quiero has its slot, other numbers to declare; in interactive mode, the arrow, Reclamar and Objetar. The row stays even when empty |
 
 - **A slot never moves and never disappears.** With nothing legal, it shows the move it
   usually holds (the mazo, Quiero, the next truco level), greyed out and disabled, with no
@@ -352,7 +352,8 @@ the bottom right on a computer and along the bottom on a phone:
   below), your own face making each seña. In strict mode only the turn's legal señas are
   enabled; the others are dimmed in place.
 - **On a phone: a tray of faces** (`SenaTray`), the same eight in the same order with what each
-  means, opened from your face at the top right or at the table. It covers the hand and the
+  means, opened from the Señas button in the last row of the moves or from your face at the table.
+  Whoever plays the whole team has it too. It covers the hand and the
   buttons, never the players. A tap makes a seña of 0.8 s (`SENA_TAP_MS`), holding makes it
   longer, and it closes once one is made.
 - **The bar is part of the key hints.** Tab hides it with the keys. Keys 1–8 still make
@@ -371,7 +372,8 @@ the bottom right on a computer and along the bottom on a phone:
   mazo Q, the team's mazo Z; señas 1–8. Custom keys go over it, never two commands on one
   key.
 - **Tab toggles the key hints** (the profile's `keyHints`, kept between games): the keys on
-  cards and cantos, and the señas bar. Hidden hints change nothing about what the keys do.
+  cards and cantos, and the señas bar. A touch screen shows no keys, and always the bar where it
+  gets the wide table (a tablet). Hidden hints change nothing about what the keys do.
 - **Turning to another player:** click them, or use the arrow keys. There are no turn
   buttons.
 
@@ -411,8 +413,7 @@ the bottom right on a computer and along the bottom on a phone:
 - **The menu is top left on every device** (☰, a hamburger), with how to play, settings and
   leaving. It opens on hover on a computer and on a tap on a phone. Icons only, named on hover
   and for screen readers.
-- **Top right, on a phone: the señas** (your own face winking), in a game that has them. There
-  is no record of the moves: the table shows what matters while it matters.
+- **There is no record of the moves:** the table shows what matters while it matters.
 - **Tooltips show at once and look the same everywhere.** Write a plain `title`: the app's one
   tooltip (`Tooltip.svelte`, in the layout) says it as soon as the pointer arrives, in the
   browser's place, which waits about half a second. An SVG's own `<title>` is the browser's
@@ -441,7 +442,8 @@ the bottom right on a computer and along the bottom on a phone:
   reglamento, the same in the table's menu and on the game's rules page. An example is one idea:
   a line or two, a picture with the game's own cards or pieces, and the result in words (never
   only a colour). What the picture claims is worked out by the game's rules, not typed. Keys
-  are listed only where there is a keyboard.
+  are listed only where there is a keyboard (`appScreen.keys`), and so are they in the settings:
+  a phone never reads about a computer's controls.
 - **Other menus use progressive disclosure:** the main choice and sensible defaults first, detail
   one page down (a row with a summary of its value), and always one way back, top left.
 - **Setting up a table is one screen, the same for every game, ready to start:** the number

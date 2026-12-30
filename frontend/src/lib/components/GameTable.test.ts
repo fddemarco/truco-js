@@ -1107,6 +1107,20 @@ describe("GameTable on a phone", () => {
     expect(table.dataset.focus).not.toBe(before);
   });
 
+  it("has the Señas button by the moves, for whoever plays the whole team too", () => {
+    const button = () =>
+      within(screen.getByTestId("actions")).queryByRole("button", { name: "Señas" });
+    setup(makeView(), mobile);
+    expect(button()).toBeTruthy();
+    cleanup();
+    setup(makeView(), { ...mobile, mates: [0, 2, 4] });
+    expect(button()).toBeTruthy();
+    cleanup();
+    const duel = makeView();
+    setup({ ...duel, seats: duel.seats.slice(0, 2) }, mobile); // 1 v 1: nobody to signal
+    expect(button()).toBeNull();
+  });
+
   it("makes a seña from the tray, short with a tap and longer held", async () => {
     vi.useFakeTimers();
     const { onSena } = setup(makeView({ mode: "interactive" }), mobile);

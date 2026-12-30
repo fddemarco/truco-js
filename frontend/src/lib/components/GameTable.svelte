@@ -66,7 +66,7 @@
   import HowToPlay from "./HowToPlay.svelte";
   import PanelDialog from "./PanelDialog.svelte";
   import SettingsDialog from "$lib/settings/SettingsDialog.svelte";
-  import type { SettingsTab } from "$lib/settings/settings";
+  import { settingsAt, type SettingsTab } from "$lib/settings/settings";
   import Mazo from "./Mazo.svelte";
   import PlayingCard from "./PlayingCard.svelte";
   import CardSmoke from "./party/CardSmoke.svelte";
@@ -411,8 +411,8 @@
   // The seña being made, shown on the viewer's own face while held: a key, the bar, the
   // phone's tray or the camera (never the server's copy, which only arrives once it is sent).
   let making = $state<{ code: string; sena: Sena; spot: BodySpot } | null>(null);
-  /** The phone's way to them: not for whoever plays the whole team, who sees every hand. */
-  const senasTray = $derived(view.me !== null && senasHere && !fixed);
+  /** The phone's way to them, for whoever plays the whole team too: they can mislead the rivals. */
+  const senasTray = $derived(view.me !== null && senasHere);
   /** Whether the viewer can make this seña now: any time when timed, else a legal move. */
   function canSena(sena: Sena): boolean {
     if (view.me === null || !senasHere) return false;
@@ -439,7 +439,9 @@
   }
   const keys = $derived(bindings());
   // The keys on the cards, the cantos and the señas (a computer): Tab shows or hides them.
-  const keyHints = $derived(profile.keyHints);
+  const keyHints = $derived(profile.keyHints && appScreen.keys);
+  // The señas bar goes with them, but stays where there is no Tab to bring it back (a tablet).
+  const senaBar = $derived(senasHere && (profile.keyHints || !appScreen.keys));
   // The hand as dealt this mano: each card keeps its key after the others are played (S D F
   // on cards 1 2 3; playing the second leaves S and F where they were).
   let dealtBefore = { hand: -1, cards: {} as Record<number, CardModel[]> }; // by seat
@@ -478,7 +480,13 @@
         icon: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
         run: () => (panel = "howto"),
       },
-      { label: t("settings.controls"), phoneOnly: true, run: () => (panel = "controls") },
+      {
+        label: t("settings.controls"),
+        phoneOnly: true,
+        // Without the keys, which a phone has none of, the tab may have nothing left.
+        hidden: !settingsAt({ game: "truco", table: true }).some((x) => x.id === "controls"),
+        run: () => (panel = "controls"),
+      },
       {
         label: t("nav.settings"),
         icon: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
@@ -1051,34 +1059,6 @@
               {#if team === 0}<span class="self-center text-white/40">·</span>{/if}
             {/each}
           </div>
-          <!-- the señas: your own face winking (a game without them gives their room to the score) -->
-          {#if senasTray}
-            <button
-              class="size-10 shrink-0 overflow-hidden rounded-full bg-white/85 text-slate-700 shadow"
-              aria-label={t("touch.senas")}
-              aria-haspopup="dialog"
-              aria-expanded={sheet === "senas"}
-              data-testid="sena-button"
-              onclick={() => (sheet = sheet === "senas" ? null : "senas")}
-            >
-              {#if sheet === "senas"}
-                <span class="flex size-full items-center justify-center"
-                  >{@render glyph('<path d="M6 6l12 12M18 6L6 18"/>')}</span
-                >
-              {:else}
-                <img
-                  src={avatarSrc(
-                    view.seats[view.me ?? viewer].character,
-                    "sena_02",
-                    SPOTS.sena_02[0],
-                  )}
-                  alt=""
-                  class="size-full object-cover"
-                  draggable="false"
-                />
-              {/if}
-            </button>
-          {/if}
           <div
             class="sheet sheet-down absolute inset-x-2 top-full z-50 mt-2 flex max-h-[calc(100dvh-6rem)] flex-col divide-y divide-white/15 overflow-y-auto rounded-2xl bg-slate-900/90 text-white shadow-xl ring-1 ring-white/20 backdrop-blur-md"
             role="menu"
@@ -1181,6 +1161,17 @@
             {florPending}
             expands={view.mode === "interactive"}
             compact
+            senas={senasTray
+              ? {
+                  face: avatarSrc(
+                    view.seats[view.me ?? viewer].character,
+                    "sena_02",
+                    SPOTS.sena_02[0],
+                  ),
+                  open: sheet === "senas",
+                  onOpen: () => (sheet = "senas"),
+                }
+              : null}
           />
         </div>
       </div>
@@ -1440,7 +1431,7 @@
              shows or hides it with the keys (its keys work either way). Whoever plays the whole
              team sees every hand: no bar. -->
           {#if nextMate === null}
-            <div {...off(!senasHere || !keyHints)} data-testid="sena-bar-slot">
+            <div {...off(!senaBar)} data-testid="sena-bar-slot">
               <SenaBar
                 character={view.seats[view.me ?? viewer].character}
                 can={canSena}
