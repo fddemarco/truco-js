@@ -126,9 +126,9 @@ const messages = gameMessages({
       "A la mañana, el saco de Roca te tapa. Él dice que no sabe nada.",
     "truco.comic.road.cardigan.alt":
       "Dormís en el banco, sobre la valija, y Roca te tapa con su saco.",
-    "truco.comic.road.town.0": "El pueblo entero camina para el mismo lado.",
+    "truco.comic.road.town.0": "El pueblo entero está en la calle, y todos hablan de lo mismo.",
     "truco.comic.road.town.alt":
-      "La calle de un pueblo, de mañana. Las familias van hacia un edificio blanco.",
+      "La calle de un pueblo con banderines, de mañana. Al fondo, la municipalidad, blanca y alta.",
     "truco.comic.road.queue.0": "La inscripción del Provincial. Hay cola desde temprano.",
     "truco.comic.road.queue.alt": "Vos y Roca hacen la cola frente a un edificio que dice Ignitro.",
     "truco.comic.road.stamp.0": "El que sigue.",
@@ -480,9 +480,9 @@ const messages = gameMessages({
       "In the morning, Roca's cardigan is over you. He says he knows nothing about it.",
     "truco.comic.road.cardigan.alt":
       "You sleep on the bench, on the suitcase, and Roca puts his cardigan over you.",
-    "truco.comic.road.town.0": "The whole town is walking the same way.",
+    "truco.comic.road.town.0": "The whole town is out in the street, talking about the same thing.",
     "truco.comic.road.town.alt":
-      "The street of a small town in the morning. Families walk towards a white building.",
+      "The street of a small town with bunting, in the morning. At the end, a tall white town hall.",
     "truco.comic.road.queue.0": "Sign-up for the Provincial. The queue started early.",
     "truco.comic.road.queue.alt":
       "You and Roca queue in front of a building with the name Ignitro.",

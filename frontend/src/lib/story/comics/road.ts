@@ -35,7 +35,7 @@ export const ROAD: Shot[] = [
     wide: [{ x: 0.5, y: 0.75, z: 1.35 }, { z: 1 }],
     slow: 6,
   },
-  { id: "bench", says: ["payador", "roca"], enter: "fade", tall: [0, 0.95] },
+  { id: "bench", says: ["payador", "roca"], enter: "fade", tall: [0.9, 0.15] },
   { id: "hesitates", says: [null, "roca"], music: "silencio", enter: "push", tall: [0, 1] },
   {
     id: "caught",
@@ -45,7 +45,7 @@ export const ROAD: Shot[] = [
     tall: [0.1, 0.6],
     words: [{ text: "quiero", as: "shout", x: 54.1, y: 17.2, width: 26, size: 8.5 }],
   },
-  { id: "scratches", says: [null, null], enter: "push", tall: [0.1, 1], slow: 5 },
+  { id: "scratches", says: [null, null], enter: "push", tall: [0.35, 0.9], slow: 5 },
   { id: "ancho", says: [null, null], enter: "flash", tall: [0.4, 0.9] },
   { id: "itches", says: ["baqueano", "roca"], enter: "fade", tall: [0.35, 1] },
   {
@@ -66,7 +66,7 @@ export const ROAD: Shot[] = [
     wide: [{ z: 1 }, { x: 0.5, y: 0.2, z: 1.4 }],
     slow: 6,
   },
-  { id: "queue", says: [null], enter: "fade", tall: [0.5, 0.5] },
+  { id: "queue", says: [null], enter: "fade", tall: [0.15, 0.85], slow: 5 },
   { id: "stamp", says: ["escribana", null, null], music: "roca", enter: "push", tall: [0.1, 0.35] },
   // On a phone, first the two of them, and then who they are looking at.
   { id: "beret", says: [null, "promesera"], enter: "fade", tall: [0.4, 0], slow: 5 },
