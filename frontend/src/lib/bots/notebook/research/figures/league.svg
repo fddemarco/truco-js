@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" role="img" font-family="Helvetica, Arial, sans-serif" font-size="13"><title>Win rate of a fresh best response against each agent</title><desc>From 72.6 to 73.8 percent against the champion to 60.1 after three rounds of league training.</desc><rect width="760" height="250" fill="#ffffff"/>
+<line x1="220.0" y1="14.0" x2="220.0" y2="204.0" stroke="#9c9c9c" stroke-width="1"/>
+<text x="220.0" y="222.0" text-anchor="middle" fill="#666666" font-size="12" font-weight="normal">50%</text>
+<line x1="300.0" y1="14.0" x2="300.0" y2="204.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="300.0" y="222.0" text-anchor="middle" fill="#666666" font-size="12" font-weight="normal">55%</text>
+<line x1="380.0" y1="14.0" x2="380.0" y2="204.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="380.0" y="222.0" text-anchor="middle" fill="#666666" font-size="12" font-weight="normal">60%</text>
+<line x1="460.0" y1="14.0" x2="460.0" y2="204.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="460.0" y="222.0" text-anchor="middle" fill="#666666" font-size="12" font-weight="normal">65%</text>
+<line x1="540.0" y1="14.0" x2="540.0" y2="204.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="540.0" y="222.0" text-anchor="middle" fill="#666666" font-size="12" font-weight="normal">70%</text>
+<line x1="620.0" y1="14.0" x2="620.0" y2="204.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="620.0" y="222.0" text-anchor="middle" fill="#666666" font-size="12" font-weight="normal">75%</text>
+<line x1="700.0" y1="14.0" x2="700.0" y2="204.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="700.0" y="222.0" text-anchor="middle" fill="#666666" font-size="12" font-weight="normal">80%</text>
+<text x="208.0" y="36.0" text-anchor="end" fill="#191919" font-size="13" font-weight="normal">Champion</text>
+<line x1="557.6" y1="32.0" x2="624.8" y2="32.0" stroke="#191919" stroke-width="1.5"/>
+<circle cx="581.6" cy="32" r="5" fill="#257de0" stroke="#fff" stroke-width="2"/>
+<circle cx="600.8" cy="32" r="5" fill="#257de0" stroke="#fff" stroke-width="2"/>
+<circle cx="597.6" cy="32" r="5" fill="#257de0" stroke="#fff" stroke-width="2"/>
+<text x="634.8" y="36.0" text-anchor="start" fill="#191919" font-size="13" font-weight="normal">72.6 / 73.8 / 73.6</text>
+<text x="208.0" y="76.0" text-anchor="end" fill="#191919" font-size="13" font-weight="normal">Champion + falta rule</text>
+<line x1="517.6" y1="72.0" x2="565.6" y2="72.0" stroke="#191919" stroke-width="1.5"/>
+<circle cx="541.6" cy="72" r="5" fill="#257de0" stroke="#fff" stroke-width="2"/>
+<text x="575.6" y="76.0" text-anchor="start" fill="#191919" font-size="13" font-weight="normal">70.1</text>
+<text x="208.0" y="116.0" text-anchor="end" fill="#191919" font-size="13" font-weight="normal">League, round 1</text>
+<line x1="434.4" y1="112.0" x2="482.4" y2="112.0" stroke="#191919" stroke-width="1.5"/>
+<circle cx="458.4" cy="112" r="5" fill="#257de0" stroke="#fff" stroke-width="2"/>
+<circle cx="458.4" cy="112" r="5" fill="#257de0" stroke="#fff" stroke-width="2"/>
+<text x="492.4" y="116.0" text-anchor="start" fill="#191919" font-size="13" font-weight="normal">64.9 (two seeds)</text>
+<text x="208.0" y="156.0" text-anchor="end" fill="#191919" font-size="13" font-weight="normal">League, round 2</text>
+<line x1="360.8" y1="152.0" x2="408.8" y2="152.0" stroke="#191919" stroke-width="1.5"/>
+<circle cx="384.8" cy="152" r="5" fill="#257de0" stroke="#fff" stroke-width="2"/>
+<text x="418.8" y="156.0" text-anchor="start" fill="#191919" font-size="13" font-weight="normal">60.3</text>
+<text x="208.0" y="196.0" text-anchor="end" fill="#191919" font-size="13" font-weight="normal">League, round 3</text>
+<line x1="357.6" y1="192.0" x2="405.6" y2="192.0" stroke="#191919" stroke-width="1.5"/>
+<circle cx="381.6" cy="192" r="5" fill="#257de0" stroke="#fff" stroke-width="2"/>
+<text x="415.6" y="196.0" text-anchor="start" fill="#191919" font-size="13" font-weight="normal">60.1</text>
+<text x="460.0" y="242.0" text-anchor="middle" fill="#666666" font-size="12" font-weight="normal">Partidos won by a best response trained for 200,000 partidos (50% = parity)</text>
+</svg>
