@@ -51,12 +51,13 @@ export async function restore(): Promise<boolean> {
   }
 }
 
-/** Once, as the app opens; and what was paid in the meantime arrives as the player comes back. */
-export async function openTill(): Promise<void> {
+/** Once, as the app opens; and what was paid in the meantime arrives as the player comes back.
+ * False when nobody answered. */
+export async function openTill(): Promise<boolean> {
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden && !till.busy) void restore();
   });
-  await restore();
+  return restore();
 }
 
 /** The prices, for the shop's page: without them nothing is sold for money. */

@@ -14,7 +14,7 @@
   import WelcomeDialog from "$lib/components/WelcomeDialog.svelte";
   import { flags, IN_APP } from "$lib/flags";
   import PurseChip from "$lib/shop/PurseChip.svelte";
-  import { openTill } from "$lib/shop/till.svelte";
+  import FullOffer from "$lib/shop/FullOffer.svelte";
   import Unlocked from "$lib/achievements/Unlocked.svelte";
   import { inPlayGames, sync } from "$lib/achievements/play";
   import { account, openAccounts } from "$lib/account/account.svelte";
@@ -99,8 +99,6 @@
     const start = () => startMusic().then((playing) => playing && stop());
     gestures.forEach((g) => window.addEventListener(g, start));
     start();
-    // What was bought with money is asked again each time the app opens.
-    if (flags.shop && flags.payments) void openTill();
     const closeAccounts = openAccounts();
     // And Google Play is told the achievements it may have missed.
     if (inPlayGames)
@@ -222,5 +220,6 @@
     {#if !profile.name}<WelcomeDialog />{/if}
   </div>
 {/if}
+{#if flags.shop && flags.payments && !signingIn}<FullOffer />{/if}
 {#if flags.achievements}<Unlocked />{/if}
 <Tooltip />
