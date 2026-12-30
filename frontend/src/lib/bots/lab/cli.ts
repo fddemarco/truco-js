@@ -36,6 +36,8 @@
  *   team falta "<a;b;...>" [--players 4|6] [--rivals "socio;..."] [--units 1000]
  *                                                  how often each sings the falta envido, with
  *                                                  what tanto and how it ends (faltaReport.ts)
+ *                                                  --pool may name `sampled/<net>`: it draws
+ *                                                  its moves instead of playing the likeliest
  *   team offer <net> --as <key> [--players 4|6]    puts it among the table's other nets (TEAM_NETS)
  *   hedge <a,b,...> [--units 500] [--seed 7000] [--slug name --hypothesis "..."]
  *                                                  how little each bot suffers against its worst

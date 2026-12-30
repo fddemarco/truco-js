@@ -135,6 +135,11 @@ export function resolveTeam(name: string): TeamSpec {
     return reads[1]
       ? { family: reads[1], name, params: { bar: Number(reads[2]), base: reads[3] } }
       : { family: reads[4], name, params: { base: reads[5] } };
+  // `sampled/<net>`: the same net drawing its moves from its policy.
+  if (name.startsWith("sampled/")) {
+    const base = resolveTeam(name.slice(8));
+    return { ...base, name, params: { ...base.params, sample: 1 } };
+  }
   if (name.includes("@") && !name.startsWith("{")) {
     const [core, layer] = name.split("@");
     return { family: "composed", name, params: { ...coreSpec(core), layer } };

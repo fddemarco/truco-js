@@ -1,134 +1,693 @@
-# Truco bots: what we know, and where we are stuck
+# Small Networks and Exact Counterfactuals: Reinforcement Learning for Argentine Truco, and Where It Stops
 
-2026-12-30. A summary to share with people who haven't seen the project, true on its date.
-We are looking for ideas: the questions are [at the end](#questions-for-you).
+**Authors:** _to be completed before submission_
 
-## In short
+**Preprint, 30 December 2026**
 
-- Our bots are small neural nets trained by reinforcement learning in a simulator, on 4 CPU cores. They play in the browser.
-- They beat every rule bot we have: about 9 partidos in 10.
-- The 3 v 3 net with señas has stopped improving. 2 million more partidos gave nothing measurable against rivals it never met.
-- People still beat it, and we don't know how often: finished 2 v 2 and 3 v 3 games aren't saved.
-- We suspect the rivals and the yardstick as much as the net. Nearly all of our test rivals are rule bots.
+## Abstract
 
-## The game
+Argentine truco is a trick-taking card game with two interleaved betting systems, played one against one or between teams of two or three whose members cannot see each other's cards.
+It combines hidden information, bluffing, cooperation through a public and leaky signalling channel, and a payoff that is the result of a long match and not of a hand.
+We describe a complete programme of work on agents for this game, from hand-written rules to neural policies, carried out on four CPU cores and constrained to agents small enough to run in a web browser.
+Our final agents are residual networks with two hidden layers and 13,000 to 130,000 parameters that decide in about 0.02 ms without search.
+They are trained by an all-action policy gradient in which every legal move of a sampled decision is played out on the true deal with common random numbers, and valued by the probability of winning the match from the resulting score against the opponent at hand.
+Against opponents excluded from training they win 88% to 92% of matches in all five settings we study.
+Ablations attribute the largest gains to letting the network choose its own cards, to pricing decisions against the actual opponent, and to the quality of the opponent population; network size, learned memory of the opponent, and search contributed little or nothing.
+We then document a plateau.
+In three against three, two million further matches gave no measurable gain on held-out opponents.
+The agent at that plateau is nevertheless highly exploitable: a copy of it trained for 24 minutes against it alone wins 72.6% ± 1.5 of matches, while losing to simple rule-based teams.
+Making the agent sample its moves instead of choosing the most probable one does not help.
+The exploit is concentrated in one bet, the envido, which is also where human winners gained their advantage in the few games we could study.
+We argue that the plateau is, in large part, one of the objective and of the yardstick: training and evaluation both average over a fixed population made mostly of rule-based agents, which is nearly saturated and does not reward being hard to exploit.
+We report negative results in full, state the limits of our evidence, and list the experiments that would tell the remaining explanations apart.
 
-- Argentine truco, to 30 points, without flor: 1 v 1, 2 v 2 or 3 v 3, with a deck of 40 cards and three cards each.
-- A **mano** is up to three tricks (**rondas**). A **partido** is many manos.
-- There are two bets: **envido**, on the points of your best two cards of a suit (your **tanto**, 0 to 33), and **truco**, on winning the rondas. Each can be raised, accepted or refused, and bluffing is normal.
-- **Falta envido** is the highest bet. While both teams are in the first half of the partido, whoever wins it wins the partido. After that it is worth what the leader still needs.
-- With partners, players can pass **señas**: agreed signs that show a good card, which rivals may notice.
-- For research, it is a game of hidden information, with bets. With partners it is also two teams against each other, each with players who don't see one another's cards.
+**Keywords:** imperfect-information games, team games, policy gradient, opponent populations, exploitability, truco
 
-## The bots
+## Contents
 
-There are five champions: one for 1 v 1, and two kinds for each of 2 v 2 and 3 v 3.
+1. [Introduction](#1-introduction)
+2. [The game](#2-the-game)
+3. [Related work](#3-related-work)
+4. [Evaluation protocol](#4-evaluation-protocol)
+5. [Agents before the current networks](#5-agents-before-the-current-networks)
+6. [The network](#6-the-network)
+7. [Training](#7-training)
+8. [Results: one against one](#8-results-one-against-one)
+9. [Results: teams](#9-results-teams)
+10. [Coordination and señas](#10-coordination-and-señas)
+11. [The plateau](#11-the-plateau)
+12. [Exploitability and determinism](#12-exploitability-and-determinism)
+13. [Evidence from human play](#13-evidence-from-human-play)
+14. [Discussion: what the wall is made of](#14-discussion-what-the-wall-is-made-of)
+15. [Limitations](#15-limitations)
+16. [Conclusions and future work](#16-conclusions-and-future-work)
+17. [Reproducibility and statements](#17-reproducibility-and-statements)
 
-- **"Usa señas"** sees its own cards and the señas it notices. It plays with and against people.
-- **"Comparte cartas"** also sees its partners' cards. It plays against a person who controls a whole team.
+[References](#references) · [Appendix A: hyperparameters](#appendix-a-hyperparameters) · [Appendix B: opponents](#appendix-b-opponents) · [Appendix C: index of experiments](#appendix-c-index-of-experiments)
 
-| Champion               | Inputs | Hidden layers | Weights |
-| ---------------------- | ------ | ------------- | ------- |
-| 1 v 1                  | 370    | 2 of 32       | 13,258  |
-| Teams, usa señas       | 750    | 2 of 128      | 113,930 |
-| Teams, comparte cartas | 877    | 2 of 128      | 130,186 |
+## 1. Introduction
 
-### What the net sees and chooses
+Progress in games of imperfect information has been measured mostly on poker, and to a lesser extent on Stratego and on Chinese climbing games such as DouDizhu.
+Argentine truco is played by millions of people and has received little attention, although it combines properties that those games show separately:
 
-- **Inputs,** mostly one-hot: its cards by rank, every card played by seat and ronda, who sang what and when, the score, its tanto, the tantos said aloud, the señas noticed, and about 50 summary numbers.
-- **Memory of the rival:** 14 counts of what the rival team did in earlier manos. There is no recurrent layer or attention.
-- **Output:** a probability for each of 10 moves: three cards, envido, real envido, falta envido, truco or a raise, quiero, no quiero and going to the mazo. The team nets never use the last one.
-- **At the table it always plays its most likely move.** In training it draws the move from those probabilities.
-- **Señas aren't learned.** A fixed rule makes them, always true.
-- It takes about 0.02 ms a decision, with no search.
+- **Two coupled bets.** The _envido_ is a bet on a property of the hand that is fixed at the deal. The _truco_ is a bet on the outcome of the tricks. The first reveals information that matters to the second.
+- **Teams without shared information.** In the versions for four and six players, partners win and lose together but do not see each other's cards.
+- **A legal, public and noisy signalling channel.** Partners may exchange a fixed vocabulary of facial signs, the _señas_, which opponents may intercept.
+- **A payoff at the level of the match.** A match is played to 30 points over many hands, and one bet, the _falta envido_, can decide it at once.
 
-### How it trains
+We set out to build the strongest agents we could under two practical constraints.
+The agents must run on the player's own device, inside a web page, with no perceptible delay.
+All training must run on one machine with four CPU cores and no accelerator.
 
-1. **Imitation.** A new net first copies an earlier bot.
-2. **Whole partidos against a pool.** The pool has rule bots of different styles, earlier nets and a search bot, drawn evenly. About 20% of partidos are against itself.
-3. **Reward per decision, not per partido.** For about half of the decisions, every legal move is played out on the same real cards. Each is worth the chance of winning the partido from the score it leads to, against that rival. The net never sees the hidden cards.
-4. **Update.** The policy moves toward the better moves, with an entropy bonus and a KL penalty that keeps it near the policy that played (mirror descent).
+This paper reports what we did, including what failed.
+Its contributions are:
 
-A long 3 v 3 run is 1.5 million partidos in a little over two hours.
+1. **A training method** suited to games with short hands and long matches (Section 7). Each sampled decision is evaluated by playing out _all_ legal moves on the real deal, and each outcome is priced by an empirical match-winning probability that depends on the opponent.
+2. **Agents and ablations** in one against one, two against two and three against three (Sections 8 and 9), with small networks that beat every earlier agent of ours by a wide margin.
+3. **A study of coordination** that separates the value of seeing partners' cards, of signalling, and of search (Section 10).
+4. **An account of a plateau** (Sections 11, 12 and 14): how it shows, which remedies did not move it, how exploitable the resulting agent is and through which bet, and which explanations the evidence supports.
 
-## How we measure
+Two further sections bound these claims: what six human victories show (Section 13), and the limitations of the evidence (Section 15).
 
-- **Duplicate deals:** each deal is played twice with the teams swapped, to cancel most of the luck.
-- **Three numbers:** partidos won over the training pool, over rivals **held out** of training, and head to head against the current champion.
-- **To replace a team champion** we ask for at least 55% head to head and 1 point more over the held-out rivals.
-- **We don't measure how exploitable a bot is.** We used to train "hunters", bots that only learn to beat one other bot, and stopped because they were slow ([ADR 0009](../../../../../../docs/adr/0009-promote-on-the-test-population-alone.md)).
+## 2. The game
 
-| Champion               | Won over the pool | Won over held-out rivals | Note |
-| ---------------------- | ----------------- | ------------------------ | ---- |
-| 1 v 1                  | 94.7%             | 89.1%                    | 0110 |
-| 2 v 2, usa señas       | 92.8%             | 90.1%                    | 0171 |
-| 3 v 3, usa señas       | 91.4%             | 88.6%                    | 0206 |
-| 2 v 2, comparte cartas | 93.9%             | 87.8%                    | 0200 |
-| 3 v 3, comparte cartas | 94.7%             | 91.1%                    | 0204 |
+### 2.1 Rules
 
-Each row has its own rivals, so rows can't be compared with each other.
-The hardest held-out rival for 3 v 3 usa señas is the search bot: it wins 77.3% against it.
+We describe the variant studied, without the optional _flor_ bonus. We gloss Spanish terms once and use them afterwards, since they have no exact equivalents.
 
-## What worked
+- **Deck and deal.** 40 Spanish cards. Each player gets three. The 40 cards fall into 14 strength classes for trick play, in an order unrelated to their face value.
+- **Players.** Two (1 v 1), four (2 v 2) or six (3 v 3), with the teams seated alternately.
+- **Mano and ronda.** A _mano_ (hand) is the best of three _rondas_ (tricks). The word _mano_ also names the player who leads the hand, who wins ties. A tied ronda is a _parda_.
+- **Partido.** The _partido_ (match) is played to 30 points. The first 15 are the _malas_ and the last 15 the _buenas_.
+- **Truco.** At their turn a player may raise the value of the mano from 1 to 2 (_truco_), 3 (_retruco_) or 4 (_vale cuatro_). The opponents accept (_quiero_), decline (_no quiero_) or raise. Declining gives the mano to the caller at the previous value.
+- **Envido.** Before the second ronda, players may bet on the _tanto_: 20 plus the values of two cards of one suit, or the highest single card, from 0 to 33. The bets are _envido_ (2 points), _real envido_ (3) and _falta envido_, and they can be raised in sequence.
+- **Falta envido.** If both teams are in the malas, its winner wins the partido. Otherwise it is worth the points that the leader still needs.
+- **Mazo.** A player may concede the mano.
+- **Señas.** With partners, a player may show an official sign for some strong cards and for a good tanto. A player notices the signs of those seated opposite, opponents included.
 
-Most of these are one run each. The four-digit numbers are notes in [`notebook/notes/`](../notes/).
+### 2.2 Formalization
 
-- **Letting the net see its cards and choose which to play** (0105). Before, it read summaries and a rule picked the card. This was the largest jump in 1 v 1: +9.7% over the pool, against +3.6% for the old design trained as long.
-- **Rewarding each decision** by playing out every legal move on the same cards, priced against the actual rival (0087): +3.4% at the training check, against about 0% for a reward per mano.
-- **Better rivals.** Rule bots that folded hands they were already winning taught the net bad bluffs (0123). Rivals that accepted falta envido too easily taught it to sing it out of nothing (0149 to 0156).
-- **A wider net with an even mix of rivals** (0168 to 0171): +2 points over held-out teams, and 55 to 56% head to head. The wider net with the old mix gained nothing.
-- **A big net teaching a small one** (0173 to 0178): two minutes keep nearly all of the gain against held-out teams, and under half of it head to head.
-- **An extra penalty for losing a falta envido with a poor tanto** (0188, 0191): 22 to 36% fewer of them at a mild setting, for about the same wins.
+A partido is a finite, stochastic, zero-sum game between two teams $T_0$ and $T_1$ with imperfect information.
+Let $h$ be a history, $i(h)$ the player to act and $s = I(h)$ that player's information state: their own cards, the public actions, the score and the señas they noticed.
+A policy $\pi(a \mid s)$ gives a distribution over legal moves.
+The utility of team $T$ is 1 if it wins the partido and 0 otherwise.
 
-## What didn't
+In 1 v 1 this is a two-player zero-sum game, so a Nash equilibrium guarantees its value against any opponent.
+With partners who hold private information, the team as a whole does not have perfect recall, and an equilibrium of independent policies need not be the best a team can do.
+We do not claim any equilibrium guarantee for our agents.
 
-- **More training of the same kind** in 3 v 3 usa señas: 52.8% ±1.0 head to head, -0.1% ±0.6 over held-out teams (0194 to 0206).
-- **More weight for the hardest rivals:** it gains against those and loses against the rest (0157 to 0167). Leave one out of a long run and the net forgets it (0199).
-- **A learned memory of the rival** (GRU, 1 v 1): better against known rivals, worse against new ones (0109, 0110). In 3 v 3, remembering how rivals answer added nothing (0192).
-- **Win chances as inputs** for the team nets: nothing. The net already works them out.
-- **Search on top of the net:** nothing clear in 1 v 1, for about 280 times the time (0106, 0107). In 3 v 3 it wins 57.7% ±2.6 against the same net without it, but gains nothing against three rule teams and the search bot.
-- **Showing more cards by seña:** 50.3% (0185). The 3 v 3 champion loses only 2 to 3 points when it makes no señas at all.
-- **Tabular CFR** in 1 v 1: 21% worse over the pool, and far from converged after 600,000 iterations (0040). Deep CFR hasn't been tried.
-- **Training usa señas against comparte cartas** as a third of its rivals, today: from 28.6% to 49.4% against that bot, but 2 to 3 points worse against the others, and nothing gained against an older comparte cartas bot. It had found one bot's weak spot.
+We study two informational settings with partners:
 
-## Where the wall may come from
+- **Señas:** each player sees only their own cards and the señas they notice. This is the game that people play.
+- **Shared:** each player also sees their partners' cards. This models one person who controls a whole team, and it is an upper reference for the value of information.
 
-These are hypotheses, with the evidence we have.
+### 2.3 Simulator
 
-1. **The yardstick is nearly full.** At 89% against held-out rivals there is little left to gain, and those rivals are rule bots and one search bot. A better player against people might not show.
-2. **It learns to beat a population, not to be hard to beat.** Nets trained against one rival alone win 5 to 9 points more against it, and today's fine-tuning found a hole in a champion within 800,000 partidos. In 1 v 1, hunters won 67% to 86% against several older champions that looked better by the pool.
-3. **It is predictable.** It always plays its top move, but in 3 v 3 that move has under 90% of the probability in about a third of its decisions.
-   - Drawing the move instead costs nothing we can measure: 50.6% ±1.3 against itself, and within the margin against four rivals (1,500 pairs each, measured today outside the notes).
-   - In 1 v 1, an older bot that drew its moves cut a hunter's wins from 86% to 78%, and lost 3.4% over the pool (0035).
-4. **Information.** Usa señas wins about 29% against comparte cartas, which sees its partners' cards. Some of that gap can't be closed.
-5. **Little compute and a plain net.** 4 CPU cores, two dense layers (the second is added to the first) and hand-made inputs. We haven't tried a much larger net, or one that reads the moves as a sequence, with partners.
+The rules follow a written specification that the project keeps as its reference.
+The reference engine is in Python. The training simulator is a second implementation in TypeScript with integer actions and preallocated arrays, checked by replaying recorded games of the first.
+Señas are simulated as follows: a partner seated opposite notices each one with probability 0.8, an opponent with probability 0.15, none is misread, and a player makes at most three per turn.
 
-### What people's games show
+## 3. Related work
 
-We replayed six 1 v 1 wins by people against earlier and current champions. Only wins are saved, so this says nothing about how often people win.
+**Regret minimization and search.** Counterfactual regret minimization (CFR) [1] and its Monte Carlo variant [2] underlie most strong poker agents. Deep CFR [3] replaces tables with networks. ReBeL [4] combines self-play reinforcement learning with search over public belief states. Student of Games [5] unifies such search across perfect and imperfect information.
 
-- **The envido made the difference:** 93 points to 37, one falta of 22 included. The truco was even, 77 to 78.
-- **The cards were good too.** With the same cards, the champion in the person's seat does about as well: +57 points against +55.
-- **A possible weak spot:** both wins over the current champion ended with it betting on the envido with a poor tanto (25 and 21) when the person was about to win.
+**Policy gradients and self-play.** Neural fictitious self-play [6] approximates equilibrium by averaging best responses. Policy-space response oracles [7] generalize it to populations of policies. DeepNash [8] reached expert human level in Stratego with regularized Nash dynamics and no search. Magnetic mirror descent [9] adds a proximal and a regularizing KL term to the policy update, and later work studies such updates and search together [10]. Rudolph et al. [11] compared these families under exact exploitability and found that generic policy-gradient methods were competitive with more specialised ones. Our update belongs to this last group. Unlike it, we train mostly against a fixed population, and so inherit none of its convergence arguments.
 
-## Next ideas
+**Card games with privileged training.** DouZero [12] masters DouDizhu with Monte Carlo returns and an action-encoding network. PerfectDou [13] shows the value of giving the critic, but not the policy, perfect information. Our counterfactual rollouts use the hidden cards in the same spirit: they enter the training signal, never the policy's input. AlphaHoldem [14] trains an end-to-end poker agent against a pool of its best earlier versions.
 
-- Save every finished team game against the bots, won or lost, and use people's results as a yardstick.
-- Draw moves from the policy at the table, and see if people win less.
-- Bring back a cheap measure of exploitability for the team bots.
-- Fit a sparring bot to people's games once there are enough.
+**Measuring exploitability.** Exact best responses are infeasible in large games. Approximate best responses trained by reinforcement learning give a lower bound [15]. Section 12 uses this approach. AlphaExploitem [16] studies agents that adapt to exploit an opponent.
 
-## Questions for you
+**Truco.** Published work is scarce. Vargas et al. [17] applied case-based reasoning to records of 147 human 1 v 1 matches (3,195 hands). An undergraduate thesis on the Goiás variant, 2 v 2, combined self-play PPO with search and reports local-best-response exploitability [18]. An open model for 1 v 1 uses self-play Deep CFR [19]. Rules differ between regional variants, so the results cannot be compared directly. We found no public corpus of Argentine truco with partners.
 
-1. How would you measure progress when every test rival is already beaten 9 times in 10?
-2. Is a pool of rivals the wrong goal here? Would you go for something closer to an equilibrium (Deep CFR, a regularized policy gradient in self-play, a league with exploiters), and does that make sense with teams of three?
-3. With 4 CPU cores and a net that must run on a phone, what would you spend the compute on: a bigger net, search in training, or better rivals?
-4. How would you learn señas, when partners must agree on what they mean and rivals can read them?
-5. How would you use a few hundred games by people: as a test, to imitate, or to adapt to one player during a partido?
+## 4. Evaluation protocol
 
-## Where to look
+### 4.1 Duplicate partidos
 
-- The net: [`bots/deep.ts`](../../bots/deep.ts) and [`bots/teamdeep.ts`](../../bots/teamdeep.ts). Its training: [`lab/deep.ts`](../../lab/deep.ts) and [`lab/teamDeep.ts`](../../lab/teamDeep.ts).
-- Findings: [`insights.md`](../insights.md). Open ideas: [`ideas.md`](../ideas.md).
-- What we took from the literature: [networks](network-architectures.md) and [poker](poker-ai.md).
-- Why it is built this way: ADR [0006](../../../../../../docs/adr/0006-reward-decisions-and-gate-promotions.md), [0020](../../../../../../docs/adr/0020-the-champion-chooses-its-cards.md) and [the two kinds of team champion](../../../../../../docs/adr/2026-12-28-two-kinds-of-team-champion.md).
+The luck of the deal dominates single matches.
+Every comparison therefore uses _duplicate pairs_: two partidos with the same sequence of deals and the teams swapped.
+For $n$ pairs with mean score $`x_j \in \{0, \tfrac12, 1\}`$ we report $\bar x$ and a 95% interval of $`\pm 1.96\,\hat\sigma / \sqrt n`$, with $\hat\sigma$ computed over pairs.
+Two agents are compared against a common opponent on the same deals, and the interval is that of the paired difference.
+
+### 4.2 Metrics
+
+- **Pool:** mean percentage of partidos won over the opponents used in training.
+- **Held-out:** the same over opponents excluded from training.
+- **Head to head (H2H):** percentage won against the previous champion. 50% is parity.
+- **Exploitability (lower bound):** percentage that a policy trained only against the frozen agent wins against it.
+
+A _champion_ is the agent in use in one setting.
+A candidate for a team setting is normally promoted if it wins at least 55% head to head and gains at least one point on held-out opponents, on deals that neither training nor selection used.
+A few promotions departed from this rule, and we say so where it matters.
+
+### 4.3 What the intervals do not cover
+
+The intervals measure the noise of the deals.
+They do not cover the variance between training runs: **almost every configuration was trained once**, because of its cost.
+A difference of one or two points between two configurations should be read as suggestive.
+Opponent lists also changed over time, so absolute percentages are comparable only within a table or where stated.
+
+## 5. Agents before the current networks
+
+We summarise these in the order in which they were built, since each stage supplied opponents to the next.
+Four-digit numbers refer to the experiment notes (Appendix C).
+
+**Rule-based agents.** The first agents compared the strength of the hand with thresholds. Parameters that count rondas and choose the cheapest winning card were worth 7% of partidos over raw thresholds (0003). Replacing thresholds with tables of winning probabilities added 1.3% once both were tuned (0004). A family of _styles_ followed, such as the caller who accepts everything or the bluffer. They remain our main opponents.
+
+**Determinized search.** Sampling hidden cards and playing them out gained 1.4% over the pool when limited to choosing cards, and lost when used to answer bets (0005, 0006). Returns stopped between 128 and 512 samples (0007, 0008).
+
+**Tabular regret minimization.** Monte Carlo CFR with 1.7 million abstract information sets was still far from convergence after 600,000 iterations, and lost 21.1% over the pool against the champion of that date (0040). Longer runs and coarser abstractions were not tried.
+
+**Early reinforcement learning.** A 32-unit actor-critic that chose _bets_, while a rule chose the cards, went from 41% to 76.5% over the pool in eight million manos of self-play (0015). The step that made it the best agent was training on whole partidos, rewarded by their result and started from random scores (0022).
+
+**Best responses as a tool.** From this stage on we trained _hunters_, policies whose only opponent is a frozen agent. They showed that gains over a pool can hide large weaknesses. One modification gained 1.3% over the pool while the hunter's win rate rose from 67% to 86% (0029, 0033). A hand-written agent that calls falta envido at every chance, and is weak otherwise, won 90% against a champion that had passed all pool tests. We later stopped requiring hunters for promotion, because they took about 23 of the 35 minutes of each improvement cycle. Section 14 reconsiders that decision.
+
+**Table 1.** Elo ratings in 1 v 1 from a round robin of 39 agents, 500 duplicate pairs per matchup, anchored at 1000 for uniformly random play. Selected rows.
+
+| Agent               | Kind                                |  Elo |   ± |
+| ------------------- | ----------------------------------- | ---: | --: |
+| `deep-32-long`      | current network, champion           | 1754 |   6 |
+| `deep-64-gru`       | current network with learned memory | 1754 |   6 |
+| `rl-faltero-clutch` | network for bets, rule for cards    | 1548 |   4 |
+| `pimc-cards`        | determinized search for cards       | 1510 |   8 |
+| `odds-tuned-1`      | tuned probability tables            | 1441 |   4 |
+| `threshold-tuned-1` | tuned thresholds                    | 1399 |   4 |
+| `random`            | uniform over legal moves            | 1000 |   5 |
+
+A single rating describes this field imperfectly. Predicted win rates are off by 7.4 points on average, and by far more for specialists, which is evidence of non-transitive play.
+
+## 6. The network
+
+### 6.1 Architecture
+
+The policy is a feed-forward network with one residual connection:
+
+```math
+h_1 = \mathrm{ReLU}(W_1 x + b_1), \qquad h_2 = h_1 + \mathrm{ReLU}(W_2 h_1 + b_2), \qquad \pi(\cdot \mid s) = \mathrm{softmax}_{\mathcal{A}(s)}(W_p h_2 + b_p)
+```
+
+where the softmax runs over the legal moves $\mathcal{A}(s)$.
+There is no value head, recurrence or attention in the deployed agents.
+
+**Table 2.** Deployed networks. Weights are stored in 8 bits.
+
+| Setting       | Inputs | Hidden units | Parameters |
+| ------------- | -----: | -----------: | ---------: |
+| 1 v 1         |    370 |       2 × 32 |     13,258 |
+| Teams, señas  |    750 |      2 × 128 |    113,930 |
+| Teams, shared |    877 |      2 × 128 |    130,186 |
+
+The input is sparse, so only the active columns of $W_1$ are added.
+A decision takes about 0.02 to 0.04 ms at the 95th percentile on one core.
+
+### 6.2 Inputs
+
+- **Private:** own cards by strength class, and the tanto.
+- **Cards played:** one-hot by ronda, seat and strength class.
+- **Bets:** every call by ronda and seat, the pending bet, and the tantos announced.
+- **Score:** the points that each team lacks.
+- **Señas noticed,** by seat.
+- **Summaries:** about 50 hand-made features, such as who is winning the ronda.
+- **Opponent habits:** 14 statistics of the opposing team in earlier manos of the partido, such as how often it calls or folds. Some decay by a factor of 0.6 per mano.
+- **Shared setting only:** partners' cards and tantos, and nine team summaries.
+
+In 1 v 1 the inputs also include probabilities from precomputed tables. Adding their equivalent for teams did not help (Section 9.4).
+
+### 6.3 Moves
+
+There are ten outputs: play one of three cards, ordered by strength; envido; real envido; falta envido; truco or its next raise; accept; decline; and concede the mano.
+Two masks encode rules of thumb. Team networks never concede the mano, and no network declines a bet when declining alone loses the partido.
+Señas are not outputs. A fixed rule shows the official sign, always truthfully, as soon as it is allowed.
+
+At play time the agent takes the most probable move. During training it samples.
+
+## 7. Training
+
+### 7.1 Overview
+
+Training has an optional imitation phase and a reinforcement phase.
+In the first, the network minimises cross-entropy with an earlier agent's moves over 16,000 partidos, with 10% of moves random to widen coverage.
+Later generations start from the previous network instead.
+In the second, the learner plays whole partidos against opponents drawn from a population, and updates its policy every few hundred partidos.
+
+### 7.2 Counterfactual value of a decision
+
+For a random half of the learner's decisions, we copy the full game state, including the hidden cards, and play the mano to its end once for _every_ legal move.
+All copies share the same random numbers.
+Each seat continues with its own agent, and the learner's seats with the greedy policy.
+
+A finished mano leaves a score $z = (z_{us}, z_{them})$ and a next mano $m$.
+Its value is the probability of winning the partido from there against the current opponent $o$:
+
+```math
+q(a) = W_o\big(z(a), m(a)\big), \qquad g(a) = q(a) - \frac{1}{|\mathcal{A}(s)|}\sum_{b \in \mathcal{A}(s)} q(b)
+```
+
+$W_o$ is a table estimated from the distribution of points per mano that the learner and $o$ produce when they play each other. It is measured for each opponent and re-estimated every 12 to 15 minutes of training.
+
+Three properties motivate this estimator:
+
+- **It removes most of the variance of the deal.** Moves are compared on identical cards, so what is common to them cancels.
+- **It uses hidden information without leaking it.** The state $h$ was reached by actual play, so it is a sample from the distribution of states given $s$ and the opponents met. Averaged over visits, $q(a)$ estimates the value of $a$ at the information state under the rollout policies. The policy never receives $h$.
+- **It shortens the horizon.** $W_o$ replaces the rest of the partido, so the credit of a decision does not pass through later manos.
+
+The estimator is biased in two known ways: the learner's continuation is greedy while its behaviour is sampled, and $W_o$ is a finite estimate that lags behind the policy.
+
+### 7.3 Policy update
+
+Let $\pi_{old}$ be the policy that collected the batch and $\sigma$ the root mean square of the gains in it.
+For each evaluated decision we minimise
+
+```math
+\mathcal{L}(s) = -\frac{1}{\sigma}\sum_{a} \pi(a \mid s)\, g(a) \;-\; \beta\, \mathcal{H}\big(\pi(\cdot \mid s)\big) \;+\; \lambda\, \mathrm{KL}\big(\pi(\cdot \mid s)\,\|\,\pi_{old}(\cdot \mid s)\big)
+```
+
+with $\beta = 0.01$ and $\lambda = 1$.
+The first term is an all-action policy gradient, which needs no importance weights.
+The last is the proximal term of mirror descent [9].
+We make three passes over each batch in four minibatches, using Adam.
+The weights that are evaluated and deployed are an exponential moving average, with decay 0.99, of those being trained.
+
+### 7.4 Opponents
+
+- **Population.** Rule-based teams of about ten styles, earlier networks and a search agent, drawn uniformly (Appendix B).
+- **Self-play.** 20% of partidos.
+- **Strange partners.** In the señas setting, 10% of partidos give some of the learner's seats to a rule-based agent.
+- **No señas.** 15% of partidos forbid them.
+- **Starting scores.** 30% of partidos start from a random score.
+
+### 7.5 Optional risk terms
+
+Two optional penalties were studied for falta envido.
+The first charges the learner $c \cdot d/33$ of a partido when it loses an accepted falta with a tanto $d$ points lower. The second charges $\rho (\Delta W)^2$ for any swing in the winning probability.
+
+### 7.6 Cost
+
+A long run in 3 v 3 is 1.5 million partidos in about 2 hours and 17 minutes on four threads of a 2.1 GHz server processor.
+
+## 8. Results: one against one
+
+### 8.1 What the network sees and decides
+
+The previous generation read hand-made summaries and chose only bets.
+We compared it with networks that see the cards, under equal training time of 15 minutes (0105).
+
+![Gain over the old champion on held-out opponents, by architecture. The old network gains 5.4 points; networks that see the cards gain 20 to 30.](figures/ablation.svg)
+
+**Figure 1.** Gain in partidos won over the previous champion, on held-out opponents, after 15 minutes of training. 500 duplicate pairs per opponent; bars show 95% intervals over deals. One run each.
+
+**Table 3.** The same comparison, with the training pool.
+
+| Configuration                                         |   Pool gain | Held-out gain |
+| ----------------------------------------------------- | ----------: | ------------: |
+| Old network, same training                            |  +3.6 ± 0.6 |    +5.4 ± 0.9 |
+| Sees the cards, a rule picks which to play, 128 units |  +5.9 ± 0.7 |   +20.4 ± 1.2 |
+| Sees and picks the cards, 128 units                   |  +9.7 ± 0.7 |   +24.3 ± 1.1 |
+| … plus average of encoded past manos                  | +10.3 ± 0.7 |   +24.7 ± 1.1 |
+| … plus GRU over past manos                            | +10.2 ± 0.7 |   +23.1 ± 1.2 |
+| Sees and picks the cards, 32 units                    | +10.7 ± 0.8 |   +27.7 ± 1.1 |
+| Learns the value of each move, 128 units              |  +8.4 ± 0.8 |   +29.8 ± 1.0 |
+
+Seeing the cards accounts for most of the held-out gain, and choosing them for a further 4 points.
+In this time, 32 units did as well as 128. Learned memory of the opponent did not help on opponents that were not in training.
+
+### 8.2 Reward
+
+**Table 4.** Effect of the training signal at the previous architecture. Gain over the champion of that date at the training check.
+
+| Signal                                                          |       Gain | Note |
+| --------------------------------------------------------------- | ---------: | ---- |
+| Change in winning probability per mano                          | +0.0 ± 0.4 | 0085 |
+| Every legal move played out, priced as if between equals        | +0.9 ± 0.5 | 0086 |
+| Every legal move played out, priced against the actual opponent | +3.4 ± 0.3 | 0087 |
+
+On fresh deals, a version of the last, with the mask of Section 6.3, gained 2.0 ± 0.2 points (0091).
+Pricing matters because the value of a point depends on the opponent: from 10–10, the champion of that date won 50% against itself and 86% against the weakest style measured.
+
+### 8.3 Longer training and memory
+
+**Table 5.** Longer runs on fresh deals, 1,000 duplicate pairs per opponent (0110).
+
+| Agent          | Training               |  Pool | Held-out | Against the old champion |
+| -------------- | ---------------------- | ----: | -------: | -----------------------: |
+| `deep-32`      | 15 min                 | 93.0% |    84.7% |                    85.9% |
+| `deep-32-long` | 40 min, 2.5 M partidos | 94.7% |    89.1% |                    90.8% |
+| `deep-64-gru`  | 55 min, 1.1 M partidos | 96.2% |    86.3% |                    92.3% |
+
+The recurrent agent is better against the opponents it trained with and worse against new ones.
+We read this as recognising the members of the pool more than reading a style.
+Between them, it wins 48.1% ± 1.2. The simpler network was deployed.
+In its run, the checks stopped rising after about 20 of 40 minutes (0108).
+
+### 8.4 Search on top of the network
+
+Sampling hidden cards consistent with the play so far, and using the network in every seat of the rollouts, gave +0.4 ± 0.5 points at about 280 times the time per decision (0106), and +0.1 ± 0.8 with a larger budget (0107).
+
+## 9. Results: teams
+
+### 9.1 First networks and the quality of opponents
+
+The first team networks beat the best rule-based team by 33.3 ± 1.3 points on held-out opponents in 2 v 2 and by 32.5 ± 1.5 in 3 v 3 (0119, 0120).
+They also learned a mistake from their opponents.
+The rule-based teams folded hands in which their card on the table was already winning.
+The networks learned to call truco in lost positions, 7.7 times per 100 manos in 2 v 2 and 8.7 in 3 v 3.
+When that single error was mended in one opponent, the 2 v 2 network's win rate against it fell from 91.7% to 81.7% (0123).
+Retraining against corrected opponents reduced such calls to between 0.1 and 0.6 per 100 manos.
+
+Similarly, the rule-based teams accepted falta envido as if it were worth two points, and the networks learned to call it with nothing.
+Adding a copy of every opponent that accepts falta envido only with a tanto that wins 90% of the time reduced this and gave 64.5% head to head in 2 v 2 and 59.6% in 3 v 3, although held-out win rates did not rise (0149–0156).
+
+Both cases show the same mechanism: **an error shared by the population becomes a strategy of the learner**, and an evaluation over the same population reports it as strength.
+
+### 9.2 Successive generations
+
+**Table 6.** Main steps of the team agents. Gains are over the agent that each replaced or was compared with, on fresh deals. One run each.
+
+| Step                                                  | Setting      | Held-out gain |   H2H | Note |
+| ----------------------------------------------------- | ------------ | ------------: | ----: | ---- |
+| Corrected opponents                                   | 2 v 2 shared |   +13.4 ± 1.6 | 68.8% | 0131 |
+|                                                       | 3 v 3 shared |   +20.0 ± 1.6 | 76.8% | 0129 |
+|                                                       | 2 v 2 señas  |    +2.2 ± 1.0 | 59.1% | 0130 |
+|                                                       | 3 v 3 señas  |    +3.5 ± 1.0 | 58.2% | 0128 |
+| Earlier networks and search in the pool, 3 M partidos | 3 v 3 shared |    +8.4 ± 0.9 | 85.0% | 0133 |
+|                                                       | 3 v 3 señas  |    +3.7 ± 0.7 | 73.6% | 0135 |
+|                                                       | 2 v 2 shared |    +3.6 ± 0.7 | 68.0% | 0137 |
+|                                                       | 2 v 2 señas  |    +3.5 ± 0.7 | 70.8% | 0139 |
+| Opponents that read falta envido                      | 2 v 2 señas  |    −0.1 ± 0.6 | 64.5% | 0152 |
+|                                                       | 3 v 3 señas  |    −1.4 ± 0.6 | 59.6% | 0155 |
+| 128 units, uniform draw of opponents                  | 2 v 2 señas  |    +2.2 ± 0.5 | 55.5% | 0171 |
+|                                                       | 3 v 3 señas  |    +1.9 ± 0.5 | 56.5% | 0178 |
+
+The three steps that changed the _opponents_ gave the largest gains, held out or head to head. The step with earlier networks also changed the number of evaluated decisions and the length of training, so its effect cannot be assigned to one cause.
+
+**Table 7.** Champions on 30 December 2026. Each row has its own opponents, so rows are not comparable with each other.
+
+| Setting      |  Pool | Held-out | Note |
+| ------------ | ----: | -------: | ---- |
+| 1 v 1        | 94.7% |    89.1% | 0110 |
+| 2 v 2 señas  | 92.8% |    90.1% | 0171 |
+| 3 v 3 señas  | 91.4% |    88.6% | 0206 |
+| 2 v 2 shared | 93.9% |    87.8% | 0200 |
+| 3 v 3 shared | 94.4% |    91.8% | 0212 |
+
+### 9.3 Mixture and width
+
+How opponents are drawn mattered as much as the size of the network.
+Drawing hard opponents more often, with 128 units, lost 2.7 ± 0.7 points on held-out opponents and won 56.2% head to head. Drawing them uniformly gained 0.2 ± 0.6 and won 55.3% after the same training (0165–0167).
+Prolonging the uniform run gave the last two rows of Table 6.
+No 32-unit network was trained with the same recipe, so width is not isolated.
+
+Giving the search agent four places in the pool instead of one gained 4.7 ± 2.1 points against it and lost 1.4 ± 0.5 on held-out opponents (0157–0160).
+Removing it for 1.5 million partidos cost 7.8 ± 2.2 points against it (0199), and 27 minutes with it back in the pool recovered them (0203, 0204).
+At this size and budget, the networks trade performance between kinds of opponent, and forget those they no longer meet.
+
+### 9.4 Changes that gave little or nothing
+
+**Table 8.** Negative and neutral results with teams.
+
+| Change                                             | Outcome                                                                                                | Note       |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ---------- |
+| Winning probabilities per format as inputs         | 0.0 ± 0.6 (2 v 2) and −0.9 ± 0.6 (3 v 3) held-out                                                      | unnumbered |
+| Memory of how opponents answered each bet          | −0.1 ± 0.3 over nine teams                                                                             | 0192       |
+| Showing every good card by seña, not only the best | 50.3% H2H                                                                                              | 0195       |
+| Penalty on swings of winning probability           | almost no change in play                                                                               | 0189       |
+| Penalty on lost falta envido, $c = 0.3$            | about 70% fewer with a poor tanto; 45.6% ± 1.3 against its twin                                        | 0188       |
+| The same, $c = 0.1$                                | 22% to 36% fewer; 49.2% ± 1.2                                                                          | 0191       |
+| Search over 16 deals at play time, 3 v 3           | 57.7% ± 2.6 against itself without search; no gain against three rule-based teams and the search agent | unnumbered |
+
+**Distillation.** A 32-unit network trained for two minutes to imitate a 128-unit one kept +1.9 of its +2.2 points on held-out opponents in 2 v 2, and +1.8 of +1.9 in 3 v 3, but less than half of its head-to-head advantage (0173–0178).
+Held-out opponents therefore do not separate two agents that head-to-head play does separate.
+
+## 10. Coordination and señas
+
+Before training networks for teams we measured what coordination is worth, using rule-based agents and bounds.
+
+- **Coordination matters, and most of it is card play.** A partner-aware rule-based team wins 10% to 13% more partidos than the same team without it (0041–0046). Nearly all of this comes from not spending a high card when a partner is already winning the ronda.
+- **Señas between rule-based agents are worth about 1.4 points,** and only when answering a bluffer.
+- **Allowing señas outside one's turn** let rule-based teams close most of the gap to an oracle that sees all its partners' cards: 88% in 3 v 3 (0060). In 2 v 2 they passed it (107%, 0058), which shows that the oracle was miscalibrated and not a true bound.
+- **A joint planner** that searches with all of the team's cards gains 18 to 19 points over uncoordinated play. The same search without the partners' cards gets about 85% of that. Under equal search, sharing every card is worth about 3 points (0061, 0062).
+- **Leaks.** If opponents notice every seña, never signalling is better by 1.4 points (2 v 2) and 1.8 (3 v 3). At the leak assumed here, 15%, the cost is within noise (0044).
+
+For the networks, the picture is different in size.
+The 3 v 3 señas champion loses only 2 to 3 points when it makes no señas at all.
+Yet against the shared champion of that date it won 28.4% ± 1.2 of partidos in 3 v 3, and 38.6% ± 1.2 in 2 v 2 (2,000 pairs each).
+Seeing the partners' cards is worth far more between networks than señas can carry.
+
+We asked whether the network could infer partners' cards better than it does.
+A separate small network was trained to guess the strongest card that a partner still holds, from 3,600 partidos, and tested on 1,200.
+
+**Table 9.** Error when guessing a partner's strongest remaining card, in nats (lower is better).
+
+| Information used         | Against a rule-based team | Against itself |
+| ------------------------ | ------------------------: | -------------: |
+| Cards already out        |                      2.33 |           2.35 |
+| … and señas noticed      |                      1.95 |           2.03 |
+| … and every play and bet |                      1.87 |           1.96 |
+
+Play and bets lower the error by only 3% to 4% beyond the señas.
+The policy already receives all of these inputs, so an auxiliary task of guessing partners' cards was dropped before training.
+Part of the gap between the two settings is thus a gap in information, which training cannot close under truthful official señas.
+
+## 11. The plateau
+
+![Held-out win rate by generation in 3 v 3. Both settings rise between the first and second generation and stay within a few points afterwards.](figures/generations.svg)
+
+**Figure 2.** Held-out win rate (%) by training generation in 3 v 3. Each panel keeps its own set of held-out opponents; the number of pairs and the deals vary. In the left panel, generation 7 is a 32-unit distillation of generation 6. Not every generation was deployed.
+
+Three observations define the plateau.
+
+1. **More training gives nothing measurable on new opponents.** In 3 v 3 señas, 1.5 million more partidos gave −0.4 ± 0.5 held-out and 53.8% head to head (0198). A further 0.5 million gave a total of −0.1 ± 0.6 and 52.8% ± 1.0 (0206).
+2. **It arrives early.** The second generation already reached 88.6% held-out. The ninth is at 88.6%.
+3. **Head to head keeps moving a little.** Successive networks beat their predecessors by small margins while their results against the population do not change.
+
+**Targeted training moves the policy without improving it.**
+We made the shared champion one third of the opponents of the señas agent.
+In 800,000 partidos its win rate against that opponent rose from 28.6% to 49.4% ± 1.2.
+It gained nothing against an _older_ shared agent that it had not met (+0.0 ± 3.7), lost 2.3 ± 0.7 points on held-out opponents and 3.5 ± 0.6 over the pool, and won 52.4% ± 1.1 against its former self (0207, 0208).
+As one tenth of the pool, the same opponent brought about 5 points against itself and nothing elsewhere (0209, 0211).
+The specialist had found a hole and not a better strategy.
+The hole could be closed: an hour of training with señas networks in the pool took the shared agent from 50.6% to 70.3% ± 1.1 against the specialist, at no cost elsewhere (+0.2 ± 0.5 held-out; 0210, 0212).
+
+**There is room above.**
+Networks trained for three to six minutes against a single rule-based team win 5 to 9 points more against it than the general agent does.
+The general agent is thus not at the limit of what the cards allow against each opponent.
+Telling the network which opponent it faces did not recover that difference within 120,000 partidos.
+
+## 12. Exploitability and determinism
+
+Sections 9 and 11 measure strength against populations.
+This section asks how much an opponent gains by training only to beat the 3 v 3 señas champion, and whether playing the most probable move at every decision makes that easier.
+
+### 12.1 Best responses
+
+We started from the champion's own weights and trained for 200,000 partidos (24 minutes) with the frozen champion as the only opponent, without self-play or strange partners.
+We did it twice: against the champion as deployed, and against a version that samples each move from its policy.
+Both best responses were then evaluated against both versions on new deals.
+
+**Table 10.** Partidos won by each best response. 1,500 duplicate pairs each, seed 95000 (0213, 0214).
+
+| Trained against    | Champion, most probable move | Champion, sampling |
+| ------------------ | ---------------------------: | -----------------: |
+| Most probable move |              **72.6% ± 1.5** |        71.7% ± 1.6 |
+| Sampling           |                  73.2% ± 1.5 |        71.5% ± 1.6 |
+
+A general training run of ten times as many partidos had gained 2.8 points head to head over the agent it started from. A specialised run gains 22.6 over this one.
+Two further facts qualify this.
+
+- **Determinism is not the cause.** We had predicted that sampling would cost the best response at least three points. The difference between each run and its counterpart is 1.1 points, within the margins. The weakness is in the policy itself.
+- **The best response is a poor general agent.** Against three held-out rule-based teams it wins only 39% to 41% (400 pairs each), where the champion wins 82% to 91%. It also beats two earlier generations, 66.1% ± 1.9 and 71.2% ± 1.9 (1,000 pairs each), so they share the weakness.
+
+The relation is therefore cyclic: the champion beats the rule-based teams, they beat the best response, and the best response beats the champion.
+A single measure of strength cannot represent this, and an average over rule-based teams cannot reveal it.
+
+### 12.2 What the best response exploits
+
+**Table 11.** Behaviour per partido, 1,500 partidos per row pair. Envido points include those of declined bets.
+
+| Match                          | Team                    | Points from envido | Points from the mano | Envidos opened | Envidos raised | Envidos declined |
+| ------------------------------ | ----------------------- | -----------------: | -------------------: | -------------: | -------------: | ---------------: |
+| Champion against itself        | Champion (mean of both) |               13.9 |                 10.8 |            6.8 |            1.5 |              3.4 |
+| Best response against champion | Best response           |               18.3 |                  7.6 |            1.1 |            5.4 |              3.0 |
+|                                | Champion                |               11.1 |                  7.4 |           10.1 |            0.6 |              4.9 |
+
+The two teams are level in the truco. The whole difference is in the envido.
+The champion opens the envido often, 10.1 times per partido.
+The best response rarely opens. It waits and raises, mostly to falta envido, with a mean tanto of only 24.6 in the team's best hand.
+The champion then declines most of these raises and pays for having opened.
+
+A likely reason that training did not correct this is visible in the opponents.
+Against the champion, four rule-based teams (`sheriff`, `mentiroso`, `tuned` and `envidioso`) raise the envido between 0 and 0.8 times per partido, and `shover` 1.7 times. None of them raises to falta envido more than 0.01 times.
+The best response raises 5.4 times, mostly to falta envido.
+Earlier networks in the population do raise in this way, but less often (1.5 times when the champion plays itself), and they share the habit of opening.
+Opening freely is thus a reasonable answer to the population and a serious error against an opponent who waits to raise.
+We have not yet tested this explanation by training against such an opponent.
+
+### 12.3 The cost of randomising
+
+The champion's most probable move has a mean probability of 0.87, and under 0.90 in 33.6% of decisions. Table 12 compares it with the same network sampling its moves.
+
+**Table 12.** The 3 v 3 señas champion choosing its most probable move, or sampling. 1,500 duplicate pairs each.
+
+| Opponent                 | Most probable | Sampled |   ± |
+| ------------------------ | ------------: | ------: | --: |
+| Itself, most probable    |         50.0% |   50.6% | 1.3 |
+| `sheriff`, partner-aware |         91.1% |   89.9% | 1.0 |
+| `envidioso`, live señas  |         81.8% |   81.6% | 1.3 |
+| `tuned`, partner-aware   |         86.0% |   86.1% | 1.1 |
+| Search agent, 16 samples |         78.0% |   78.0% |   – |
+
+Sampling costs at most about one point against one of these opponents and nothing measurable against the others.
+An earlier 1 v 1 agent behaved differently: sampling cut its hunter's win rate from 86.1% to 77.9%, but cost 3.4 points over the pool, and did nothing for a second agent (0035). That hunter had been trained against the deterministic version only. In Table 10 each version has its own best response, and the benefit disappears.
+
+## 13. Evidence from human play
+
+People do beat these agents. We could replay six 1 v 1 partidos won by people: four against an earlier champion and two against the current one. A second engine reproduced all six exactly.
+
+- **The envido decided them.** The winners took 93 points from the envido and gave up 37, including one falta envido worth 22. In the truco they were level, 77 to 78.
+- **The deals helped.** With the same cards in the same seat, the current champion would have finished 57 points ahead in total, close to the people's 55.
+- **A recurring weakness.** Both victories over the current champion ended with it betting on the envido with a low tanto (25 and 21) when its opponent was about to win.
+
+The pattern agrees with Section 12.2: people, like the trained best response, drew level in the truco and won through the envido. The settings differ, 1 v 1 against 3 v 3, and six partidos prove little, but two independent sources point to the same bet.
+
+These observations have a severe selection bias, because only human _wins_ were stored.
+They cannot say how often people win.
+For 2 v 2 and 3 v 3 no human results are stored at all, though the project's author reports beating the 3 v 3 agents repeatedly.
+An agent that wins 9 of 10 partidos against the population and loses often to a person would confirm that the population is a poor proxy for people. We do not have the data to establish it.
+
+## 14. Discussion: what the wall is made of
+
+We consider seven explanations. They are not exclusive.
+
+**E1. The yardstick is close to saturated.** _Supported._ At 88% to 92% on held-out opponents there is little left to measure, and the luck of the cards sets a limit below 100% that we do not know. Distillation (Section 9.4) and successive generations (Section 11) show that head-to-head play separates agents that the held-out average does not.
+
+**E2. The objective is the wrong one.** _Supported._ Training maximises the mean result against a fixed population. Nothing in it rewards being hard to exploit. The learner turns shared errors of the population into strategy (Section 9.1), trades one opponent for another (Section 9.3), and leaves holes that a specialist finds quickly (Section 11). The best response of Section 12 is the strongest evidence: 24 minutes of training were enough to win 72.6% against an agent that two million general partidos had barely changed.
+
+**E3. The population is too uniform.** _Supported in part._ Most opponents are threshold rules in different styles. Improving them gave the largest gains we saw with teams. What we cannot say is how much better opponents would give today, since our own networks are now the strongest we have.
+
+**E4. Missing information.** _Supported, for one comparison._ It explains part of the gap between the señas and the shared settings (Section 10). It does not explain why each setting stops improving within itself.
+
+**E5. Capacity.** _Open._ In 1 v 1, 32 units did as well as 128 in short runs. With teams, 128 units did better than 32 but with other changes at once. We have not trained a network much larger than 130,000 parameters, nor one that reads the actions as a sequence with teams. The forgetting we saw is compatible with too little capacity.
+
+**E6. The training signal.** _Open._ The value of a move assumes that everyone continues with their present policy, greedily for the learner. With one rollout per move, rare and subtle bluffs have a weak signal. The learning rate also decays to a tenth in each run, which flattens the end of a run by design. Restarting it did not escape the plateau.
+
+**E7. Deterministic play.** _Rejected here._ Sampling neither weakens the best response nor costs much (Section 12).
+
+**Our reading.** The wall is not evidence that the agents are near optimal play. It is what one expects when the training objective and the measure of progress are the same average over a population that is nearly beaten. Within that frame, additional compute, inputs or penalties move the policy sideways. This suggests changing the frame before enlarging the network.
+
+**On dropping exploitability from promotion.** We made that decision for speed, and accepted in writing that nothing would report an easier-to-exploit champion. The results above suggest that some measure of that kind should return, at least as a report for each promoted agent.
+
+## 15. Limitations
+
+- **One run per configuration.** We do not know the variance between seeds, and several comparisons differ by less than it could be.
+- **Bundled changes.** Several steps changed opponents, length and settings together. We name the cases we know of.
+- **Reuse of held-out opponents.** The same held-out sets served more than 20 comparisons and guided decisions, so they are no longer fully independent. One of them, the search agent, has a weaker version of itself in training.
+- **Rule-based yardstick.** Both sets of opponents are mostly our own rule-based agents. No external agent was tested, because rules and interfaces differ.
+- **Exploitability is a lower bound,** from one method, one initialisation and one budget. A stronger best response could win more.
+- **Simulated señas.** The probabilities of noticing them are assumptions and not measurements of people.
+- **No controlled human evaluation.** The human data are few, one against one, and only victories.
+- **Unnumbered measurements.** A few results, marked as such or given without a note, come from one-off scripts that were not kept in the repository.
+- **One variant,** to 30 points and without flor.
+
+## 16. Conclusions and future work
+
+1. **Very small networks play truco well by the standards we could build.** Thirteen thousand parameters in 1 v 1, and about 120,000 with teams, win around 9 of 10 partidos against agents they never met, on a phone and without search.
+2. **The signal and the opponents mattered more than the model.** Playing out every legal move on the same cards, pricing it against the actual opponent, and correcting the opponents gave the gains. Memory, search, additional inputs and risk penalties did not.
+3. **A population's errors are inherited.** Any flaw common to the opponents is learned as a strategy, and an evaluation on similar opponents rewards it.
+4. **We hit a wall, and hit it early.** In 3 v 3 the second of nine generations already matched the last on held-out opponents.
+5. **The wall belongs largely to our objective and yardstick.** The champion is far from optimal, since a short specialised run beats it 72.6% of the time, through a habit that the population seldom punishes. Sampling its moves does not protect it.
+6. **Señas carry little of what partners would like to know.** They cost 2 to 3 points to lose, whereas full sight of the partners' cards is worth far more.
+
+The experiments we would run next, in order:
+
+1. **Add the best response to the population** and repeat, as in a league: check whether the envido weakness closes without losses elsewhere, as it did for the shared agent, and whether a new best response finds another at the same cost.
+2. **Measure against people.** Store every finished partido against the agents, won or lost, with consent, and use the human win rate as an external yardstick.
+3. **Report exploitability** for each promoted agent, with a fixed budget and several seeds.
+4. **Change the objective.** Regularised self-play [9, 11] or a league with exploiters [7] in place of a fixed population, first in 1 v 1, where theory applies and small abstractions of the game permit exact checks.
+5. **Repeat the key ablations over seeds,** in particular width with a uniform draw of opponents.
+6. **Test capacity directly,** with a network an order of magnitude larger, distilled afterwards for deployment.
+7. **Learn the signalling policy,** within the official señas, including when to stay silent.
+
+## 17. Reproducibility and statements
+
+**Code and records.** The simulator, agents, training code, weights and experiment notes are in the project repository. Each numbered note was opened with its hypothesis before the result, and contains the exact command, seed, results and verdict. The number of threads is fixed, so a command gives the same agent on any machine, except where a run is limited by time.
+
+**Human data.** Section 13 uses six partidos, without any information that identifies the players.
+
+**Use of AI tools.** Much of the code, the experiments, the analysis and the text of this paper was produced with Claude, an AI model by Anthropic, under the direction of the human author. The human authors are responsible for the whole content.
+
+## References
+
+1. M. Zinkevich, M. Johanson, M. Bowling, C. Piccione. _Regret Minimization in Games with Incomplete Information._ NIPS, 2007.
+2. M. Lanctot, K. Waugh, M. Zinkevich, M. Bowling. _Monte Carlo Sampling for Regret Minimization in Extensive Games._ NIPS, 2009.
+3. N. Brown, A. Lerer, S. Gross, T. Sandholm. _Deep Counterfactual Regret Minimization._ ICML, 2019. arXiv:1811.00164.
+4. N. Brown, A. Bakhtin, A. Lerer, Q. Gong. _Combining Deep Reinforcement Learning and Search for Imperfect-Information Games._ NeurIPS, 2020. arXiv:2007.13544.
+5. M. Schmid et al. _Student of Games: A unified learning algorithm for both perfect and imperfect information games._ Science Advances 9(46), 2023. arXiv:2112.03178.
+6. J. Heinrich, D. Silver. _Deep Reinforcement Learning from Self-Play in Imperfect-Information Games._ 2016. arXiv:1603.01121.
+7. M. Lanctot et al. _A Unified Game-Theoretic Approach to Multiagent Reinforcement Learning._ NIPS, 2017. arXiv:1711.00832.
+8. J. Perolat et al. _Mastering the game of Stratego with model-free multiagent reinforcement learning._ Science 378, 2022. arXiv:2206.15378.
+9. S. Sokota et al. _A Unified Approach to Reinforcement Learning, Quantal Response Equilibria, and Two-Player Zero-Sum Games._ ICLR, 2023. arXiv:2206.05825.
+10. S. Sokota, G. Farina, D. J. Wu, H. Hu, K. A. Wang, J. Z. Kolter, N. Brown. _The Update-Equivalence Framework for Decision-Time Planning._ 2023. arXiv:2304.13138.
+11. M. Rudolph et al. _Reevaluating Policy Gradient Methods for Imperfect-Information Games._ ICLR, 2026. arXiv:2502.08938.
+12. D. Zha et al. _DouZero: Mastering DouDizhu with Self-Play Deep Reinforcement Learning._ ICML, PMLR 139, 2021. arXiv:2106.06135.
+13. G. Yang et al. _PerfectDou: Dominating DouDizhu with Perfect Information Distillation._ 2022. arXiv:2203.16406.
+14. E. Zhao, R. Yan, J. Li, K. Li, J. Xing. _AlphaHoldem: High-Performance Artificial Intelligence for Heads-Up No-Limit Poker via End-to-End Reinforcement Learning._ AAAI 36, 2022.
+15. F. Timbers et al. _Approximate Exploitability: Learning a Best Response._ 2020. arXiv:2004.09677.
+16. V. Murgoci, M. Spaan, Y. Oren. _AlphaExploitem: Going Beyond the Nash Equilibrium in Poker by Learning to Exploit Suboptimal Play._ 2026. arXiv:2605.09150.
+17. Vargas, Paulus, Silva. _Active Learning and Case-Based Reasoning for the Deceptive Play in the Card Game of Truco._ BRACIS, LNCS 13073, 2021. doi:10.1007/978-3-030-91702-9_21.
+18. G. R. Moura. _Aprendizado por Reforço e Busca em Tempo de Teste para o Truco Goiano._ Undergraduate thesis, Universidade Federal de Goiás, 2026. <https://github.com/gustavomoura628/truco-goiano-tcc>.
+19. _truco-cfr_ (model). <https://huggingface.co/tomzv1/truco-cfr>.
+
+## Appendix A: hyperparameters
+
+**Table A1.** Reinforcement phase of the last team runs.
+
+| Parameter                        | Value                                                                           |
+| -------------------------------- | ------------------------------------------------------------------------------- |
+| Partidos per batch               | 400                                                                             |
+| Passes and minibatches per batch | 3 × 4                                                                           |
+| Optimiser                        | Adam (0.9, 0.999, 1e-8)                                                         |
+| Learning rate                    | 5e-4, or 4e-4 in the last two generations' final runs, decaying linearly to 10% |
+| Gradient norm clip               | 1                                                                               |
+| Entropy coefficient $\beta$      | 0.01                                                                            |
+| KL coefficient $\lambda$         | 1.0                                                                             |
+| Weight averaging                 | exponential, 0.99                                                               |
+| Decisions evaluated              | 50%                                                                             |
+| Rollouts per legal move          | 1                                                                               |
+| Self-play                        | 20%                                                                             |
+| Partidos with a strange partner  | 10% (señas), 0% (shared)                                                        |
+| Partidos without señas           | 15%                                                                             |
+| Partidos from a random score     | 30%                                                                             |
+| Falta envido penalty $c$         | 0.1                                                                             |
+| Threads                          | 4                                                                               |
+
+## Appendix B: opponents
+
+**Rule-based styles.** `prolijo` (default thresholds), `sheriff` (accepts truco with weak hands, to punish bluffs), `caller` (accepts any truco), `ahorrativo` (bets the envido only with a high tanto), `envidioso` (always bets and accepts the envido), `mentiroso` (bluffs in half of its chances and plays cards at random), `farolero` (bluffs in about a third), `maniac` (calls and accepts everything), `faltero` (calls falta envido at every chance), `shover` (opens with real envido), `callado` (never opens the truco, but raises it) and `tuned` (thresholds optimised in 1 v 1).
+
+**Team layers.** Each style is combined with a layer of teamwork: `alone` (none), `socio` (does not waste cards on a partner's winning ronda, and signals), `live` (signals as soon as allowed), `liar` (false señas) and `oracle` (sees its partners' cards).
+
+**Search agent.** For each move it samples the hidden cards, plays every sample out with simple rules in all seats, and takes the best mean. The held-out version uses 16 samples and training versions use 4 or 5.
+
+**Held-out, señas:** `sheriff`+`socio`, `ahorrativo`+`live`, `caller`+`liar`, `mentiroso`+`liar`, `envidioso`+`live`, `farolero`+`live`, `tuned`+`socio`, a mixed team of `callado` and `faltero`, and the search agent without shared cards.
+
+**Held-out, shared:** `tuned`, `farolero`, `callado` with `farolero`, and `tuned` with `sheriff`, all with `oracle`; `tuned`+`live`; and the search agent with shared cards.
+
+The same style may appear in training with one layer and in the held-out set with another. Held-out opponents are therefore new combinations, and not always new styles.
+
+## Appendix C: index of experiments
+
+Notes are in `frontend/src/lib/bots/notebook/notes/`, named by number.
+
+| Notes     | Subject                                                          |
+| --------- | ---------------------------------------------------------------- |
+| 0001–0014 | Rules, probability tables and determinized search, 1 v 1         |
+| 0015–0040 | Early reinforcement learning, hunters, populations, tabular CFR  |
+| 0041–0062 | Coordination, señas, codes and bounds with rule-based teams      |
+| 0063–0071 | Endgame solver; partidos played by people                        |
+| 0085–0097 | Reward per decision; falta envido; improvement loop with hunters |
+| 0101–0111 | The current 1 v 1 network, ablations, memory and search          |
+| 0117–0139 | First team networks; corrected and harder opponents              |
+| 0140–0172 | Falta envido; search agent's weight; width and mixture           |
+| 0173–0178 | Distillation                                                     |
+| 0179–0206 | Penalties, señas, memory of answers, forgetting, plateau         |
+| 0207–0212 | Training against the shared agent, and closing its hole          |
+| 0213–0214 | Best responses to the 3 v 3 señas champion                       |
