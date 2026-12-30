@@ -63,7 +63,7 @@ A class for each league: a few quick questions, each answered once, with the rig
 | Mundial | how to play against somebody good | before the league, by itself: it has no comic |
 
 - A class opens with its league, and every open one can be had again from any league's page.
-- Beside them there is a partido against Roca's other pupil that counts for nothing, played like that league. Where the rivals play different versions, it is one of them at random, and the button says which.
+- Beside them there is a partido against Roca's other pupil that counts for nothing, played like that league. In the Nacional and the Mundial it goes by one of their versions of truco, at random, and the button says which.
 - The long lessons (`/truco/learn`) are another thing, and all of them are always open.
 
 ## Who is who
