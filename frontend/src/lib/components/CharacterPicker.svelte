@@ -3,7 +3,7 @@
   import { t } from "$lib/i18n.svelte";
   import { clothesName } from "$lib/story/clothes";
   import { prizeOf, SECRET } from "$lib/story/prizes";
-  import { isHidden, isMine, looksWith, mineWith, toWinWith } from "$lib/story/roster";
+  import { isHidden, isMine, isUntold, looksWith, mineWith, toWinWith } from "$lib/story/roster";
   import FaceTile from "./FaceTile.svelte";
 
   // The avatars to choose from, the clothes of the one chosen (of the shop's, only what was bought), and the avatars still to be won in
@@ -45,8 +45,7 @@
 
 {#snippet how()}
   {#if asked === SECRET}{t("profile.secret")}{/if}
-  {#if asked && prize}{t(prize.champion ? "profile.winSeries" : "profile.winLeague", {
-      name: CHARACTER_NAMES[asked],
+  {#if prize}{t(prize.champion ? "profile.howSeries" : "profile.howLeague", {
       league: t(`truco.story.${prize.tier}`),
     })}{/if}
 {/snippet}
@@ -92,9 +91,11 @@
         aria-label={t("profile.clothes")}
       >
         {#each looks as c (c)}
+          {@const unknown = isUntold(c, value)}
           <FaceTile
             face={c}
-            label={clothesName(c) ?? t("profile.ownClothes")}
+            label={unknown ? "???" : (clothesName(c) ?? t("profile.ownClothes"))}
+            untold={unknown}
             used={value === c}
             locked={!isMine(c)}
             disabled={isTaken(c)}
@@ -116,10 +117,10 @@
         aria-label={t("profile.toWin")}
       >
         {#each toWin as c (c)}
-          {@const hidden = isHidden(c, value)}
           <FaceTile
-            face={hidden ? null : c}
-            label={hidden ? "???" : CHARACTER_NAMES[c]}
+            face={isHidden(c, value) ? null : c}
+            label="???"
+            untold
             locked
             onclick={() => choose(c)}
           />

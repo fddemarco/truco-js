@@ -1,5 +1,26 @@
+/* How it looks around (mascots.css). */
 .mascot.monkey {
-  --step: 0.2s;
+  --look: 6.4s;
+  --glance: 2.8s;
+  --tilt: 8deg;
+}
+.mascot.monkey .ears {
+  --by: -3;
+}
+.mascot.monkey .face {
+  --by: 4.5;
+}
+.mascot.monkey .snout {
+  --by: 8;
+}
+.mascot.monkey .dart {
+  --by: 2;
+}
+.mascot.monkey {
+  --stride: 89.5;
+  --reach: 17;
+  --lift: 12;
+  --rise: 4px;
 }
 .mascot.monkey .tail {
   transform-origin: 176px 160px;
@@ -12,7 +33,32 @@
   transform-origin: 176px 126px;
   --f: -1;
 }
-.mascot.monkey:is([data-mood="happy"], [data-pose="walk"]) .arm {
+.mascot.monkey .walk .leg {
+  animation-name: mascot-run;
+}
+.mascot.monkey .walk .bob {
+  animation-name: mascot-bounce;
+}
+/* Up for balance, one and then the other. */
+.mascot.monkey .walk .arm {
+  animation: mascot-balance var(--cycle) ease-in-out infinite;
+}
+.mascot.monkey .walk .arm.r {
+  animation-delay: calc(var(--cycle) / -2);
+}
+@keyframes mascot-balance {
+  0%,
+  100% {
+    transform: rotate(calc(var(--f, 1) * 70deg));
+  }
+  30% {
+    transform: rotate(calc(var(--f, 1) * 42deg));
+  }
+  80% {
+    transform: rotate(calc(var(--f, 1) * 98deg));
+  }
+}
+.mascot.monkey[data-mood="happy"] .arm {
   animation: mascot-reach 0.22s ease-in-out infinite alternate;
 }
 @keyframes mascot-reach {

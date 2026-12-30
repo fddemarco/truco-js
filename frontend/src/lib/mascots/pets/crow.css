@@ -1,5 +1,24 @@
+/* How it looks around (mascots.css). */
 .mascot.crow {
-  --step: 0.26s;
+  --around: mascot-jerk;
+  --leaning: mascot-jerking;
+  --look: 8s;
+  --glance: 3.4s;
+  --tilt: 8deg;
+}
+.mascot.crow .face {
+  --by: 2;
+}
+.mascot.crow .snout {
+  --by: 5;
+}
+.mascot.crow .dart {
+  --by: 2.5;
+}
+.mascot.crow {
+  --stride: 56.7;
+  --reach: 17;
+  --strut: 4px;
 }
 .mascot.crow .held {
   opacity: 0;

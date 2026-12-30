@@ -32,7 +32,8 @@
   const STICK = { x: 92, y: -5, push: 15 };
   /** The header's buttons are over the page. */
   const HEADER_PX = 76;
-  const WALK_MS = [500, 6000] as const;
+  const UPRIGHT = 0.6;
+  const WALK_MS = [500, 9000] as const;
   const SCROLLED_MS = 350;
 
   let slot = $state<HTMLElement>();
@@ -43,6 +44,11 @@
 
   /** Where its feet are, or are going to. */
   let spot = $state({ x: 0, y: 0, angle: 0, ms: 0 });
+  /**
+   * How fast it really goes, in the drawing's units a second: its feet keep up (mascots.css). They
+   * step to the side, so what it goes up or down the page counts for less.
+   */
+  let speed = $state(150);
   let back = $state(false);
   let at: Place = "home";
   let ball = $state<Point | null>(null);
@@ -181,6 +187,7 @@
       if (step.pose === "walk") {
         const way = Math.hypot(to.x - from.x, to.y - from.y) / (size || 1);
         ms = Math.min(WALK_MS[1], Math.max(WALK_MS[0], (way / me.speed) * 1000));
+        speed = (Math.hypot(to.x - from.x, (to.y - from.y) * UPRIGHT) / unit / ms) * 1000;
         back = to.x < from.x;
       }
       spot = { ...to, ms: step.pose === "walk" ? ms : 0 };
@@ -368,11 +375,14 @@
     class:walking={step.pose === "walk"}
     bind:this={walker}
     data-depth={depth}
-    style="transform: {place}; transition-duration: {spot.ms}ms"
+    style="transform: {place}; transition-duration: {spot.ms}ms; --speed: {Math.max(
+      20,
+      speed,
+    ).toFixed(0)}"
   >
     <div class="hole" class:cut style="--left: {sides[0]}%; --right: {sides[1]}%">
       <div class="body" bind:this={body} style="transform: translateY({px(lift)})">
-        <div class:back>
+        <div class="facing" class:back>
           <Mascot {who} {step} onTap={tap} />
         </div>
       </div>
@@ -417,8 +427,17 @@
   .cut {
     clip-path: inset(-300% var(--right) 10% var(--left));
   }
+  .facing {
+    transform-origin: 50% 90%;
+    transition: transform 0.2s ease-in-out;
+  }
   .back {
     transform: scaleX(-1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .facing {
+      transition: none;
+    }
   }
   /* On its way over the games it takes no tap of theirs. */
   .walking :global(button) {

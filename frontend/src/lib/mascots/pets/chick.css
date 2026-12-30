@@ -1,5 +1,32 @@
+/* How it looks around (mascots.css). */
 .mascot.chick {
-  --step: 0.16s;
+  --around: mascot-jerk;
+  --leaning: mascot-jerking;
+  --look: 7s;
+  --glance: 2.6s;
+  --tilt: 6deg;
+}
+.mascot.chick .face {
+  --by: 8;
+}
+.mascot.chick .snout {
+  --by: 12;
+}
+.mascot.chick .dart {
+  --by: 1.5;
+}
+.mascot.chick {
+  --stride: 63;
+  --reach: 12;
+  --quickest: 0.2s;
+  --rise: 4px;
+  --lean: 6deg;
+}
+.mascot.chick .walk .leg {
+  animation-name: mascot-run;
+}
+.mascot.chick .walk .bob {
+  animation-name: mascot-bounce;
 }
 .mascot.chick .wing {
   transform-box: fill-box;

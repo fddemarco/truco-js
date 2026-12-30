@@ -26,7 +26,7 @@ export default {
   paw: paw(DOG_FUR.coat, DOG_FUR.outline),
   manner: manner({
     calm: "wait",
-    speed: 1.15,
+    speed: 0.95,
     beaten: ["sit", "happy"],
     rests: [[stay("sit", "wait", 7000)], [stay("bow", "play", 5000), stay("sit", "wait", 3000)]],
     ball: true,

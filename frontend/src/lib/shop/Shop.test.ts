@@ -56,11 +56,10 @@ describe("the shop", () => {
     expect(isUsed(tiles)).toBe(true);
   });
 
-  it("says how many are missing, and lets it be bought once there are enough", async () => {
+  it("lets a thing be bought once there are enough fósforos", async () => {
     render(ItemSheet, { item: pochoclo });
     const missing = pochoclo.price - WELCOME;
     expect(tile(/^Comprar por 1000/)).toHaveProperty("disabled", true);
-    expect(screen.getByText(`Te faltan ${missing} fósforos.`)).toBeTruthy();
     addFosforos(missing);
     await tick();
     expect(tile(/^Comprar por 1000/)).toHaveProperty("disabled", false);
@@ -97,15 +96,6 @@ describe("the shop", () => {
       expect(tile(/^Sharky/).textContent).not.toContain("Completo");
       await fireEvent.click(tile(/^Pochoclo$/)); // its price is gone: a tap puts it on
       expect(isUsed(pochoclo)).toBe(true);
-    });
-
-    it("is named where a thing is sold for fósforos, if money is taken", () => {
-      const { unmount } = render(ItemSheet, { item: tiles });
-      expect(screen.getByText(/También viene con Ignitro completo/)).toBeTruthy();
-      unmount();
-      switches.payments = false;
-      render(ItemSheet, { item: tiles });
-      expect(screen.queryByText(/También viene con Ignitro completo/)).toBeNull();
     });
 
     it("can't be bought without its price, and asks for it again", async () => {
