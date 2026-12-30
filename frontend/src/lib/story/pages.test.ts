@@ -9,7 +9,8 @@ import { scoringFor } from "./partido";
 import StoryPage from "./StoryPage.svelte";
 import StoryStart from "./StoryStart.svelte";
 import { finish, setStory, sit, startLeague, story, type Story } from "./story.svelte";
-import { ROCA, TIER_IDS } from "./tiers";
+import { versionFor } from "./league";
+import { ROCA, TIER_IDS, TIERS } from "./tiers";
 
 vi.mock("$app/navigation", () => ({ goto: vi.fn() }));
 vi.mock("$lib/table/create", () => ({ createTable: vi.fn() }));
@@ -142,7 +143,7 @@ describe("what comes before the first league", () => {
     expect(story().leagues.barrial).toBeUndefined();
     await fireEvent.click(inDialog("Saltar"));
     expect(story().leagues.barrial?.matches).toEqual([]);
-    expect(screen.getByRole("heading", { name: "Fecha 1 de 3" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Fecha 1 de 6" })).toBeTruthy();
   });
 
   it("takes a no: a partido that counts for nothing, or the lessons, and he asks again", async () => {
@@ -205,7 +206,7 @@ describe("a league's page", () => {
     setStory({ hero: "novato", won: ["barrial"], read: ["road"] });
     render(StoryPage, { id: "provincial" });
     await fireEvent.click(button("Empezar la liga"));
-    expect(screen.getByRole("heading", { name: "Fecha 1 de 4" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Fecha 1 de 8" })).toBeTruthy();
     expect(within(screen.getByTestId("positions")).getAllByRole("row")).toHaveLength(6);
     await fireEvent.click(button("Jugar"));
     await waitFor(() => expect(goto).toHaveBeenCalledWith("/play/local.n"));
@@ -226,7 +227,7 @@ describe("a league's page", () => {
     render(StoryPage, { id: "nacional" });
     expect(screen.getByRole("heading", { name: "Truco Mendocino" })).toBeTruthy();
     expect(screen.getAllByRole("definition")).toHaveLength(1);
-    expect(screen.getByText("Al mejor de 3, a 30")).toBeTruthy();
+    expect(screen.getByText("Al mejor de 5, a 30")).toBeTruthy();
   });
 
   it("asks before starting over, and then does", async () => {
@@ -242,22 +243,41 @@ describe("a league's page", () => {
     expect(story().leagues.barrial?.matches).toHaveLength(0);
   });
 
-  it("opens the champion's series once the league is won", () => {
-    setStory({ hero: "novato", won: ["barrial"], series: { barrial: [1, 2] } });
-    render(StoryPage, { id: "barrial" });
-    expect(screen.getByRole("heading", { name: "Serie contra Cantera" })).toBeTruthy();
-    expect(screen.getByText(/Cantera ganó la serie 2 a 1/)).toBeTruthy();
+  it("opens the champion's series once the Mundial is won", () => {
+    setStory({ hero: "novato", won: [...TIER_IDS], series: { mundial: [4, 6] } });
+    render(StoryPage, { id: "mundial" });
+    expect(screen.getByRole("heading", { name: "Serie contra Tiburón" })).toBeTruthy();
+    expect(screen.getByText(/Tiburón ganó la serie 6 a 4/)).toBeTruthy();
     expect(button("Jugar otra serie")).toBeTruthy();
+  });
+
+  it("has no champion before the Mundial", () => {
+    setStory({ hero: "novato", won: ["barrial"] });
+    startLeague("barrial", 1);
+    render(StoryPage, { id: "barrial" });
+    expect(screen.queryByRole("heading", { name: /Serie/ })).toBeNull();
+    expect(screen.queryByText("Campeón de la liga")).toBeNull();
+  });
+
+  it("says the version drawn for a partido of the Mundial", () => {
+    setStory({ hero: "novato", won: ["barrial", "provincial", "nacional"] });
+    let seed = 0;
+    while (versionFor(TIERS.mundial, 1, 0, seed) !== "bonaerense") seed++;
+    startLeague("mundial", seed);
+    render(StoryPage, { id: "mundial" });
+    expect(screen.getByRole("heading", { name: "Truco Bonaerense" })).toBeTruthy();
+    expect(screen.getByText("A 40")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Fecha 1 de 16" })).toBeTruthy();
   });
 
   it("gives what was won, to put on there and then", async () => {
     startLeague("barrial", 1);
-    for (const rival of [1, 2, 3]) {
-      sit({ id: `w${rival}`, tier: "barrial", kind: "match", rival });
-      await finish(`w${rival}`, [15, 3]);
+    for (const [i, rival] of [1, 2, 3, 1, 2, 3].entries()) {
+      sit({ id: `w${i}`, tier: "barrial", kind: "match", rival });
+      await finish(`w${i}`, [15, 3]);
     }
     render(StoryPage, { id: "barrial" });
-    expect(screen.queryByRole("button", { name: "Cantera" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Cantera" })).toBeTruthy();
     await fireEvent.click(screen.getByRole("button", { name: "Chispita" }));
     expect(profile.character).toBe("chispita");
   });

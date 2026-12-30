@@ -6,7 +6,7 @@
   import { PLAYER, type Row } from "./league";
   import { hasFlags, type Tier } from "./tiers";
 
-  // The league's table of positions. The player's row is lit, and the champion's has its cup.
+  // The league's table of positions. The player's row is lit, and the champion's, where there is one, has its cup.
   let { tier, rows, me }: { tier: Tier; rows: Row[]; me: { name: string; character: Character } } =
     $props();
 
@@ -57,7 +57,7 @@
                     ? "ar"
                     : countryOf(tier.rivals[row.team - 1].character)}
                 />{/if}
-              {#if row.team === tier.rivals.length}
+              {#if tier.series && row.team === tier.rivals.length}
                 <span class="shrink-0 text-amber-300" title={t("truco.story.champion")}>
                   <Icon name="trophy" class="h-4 w-4" />
                   <span class="sr-only">{t("truco.story.champion")}</span>

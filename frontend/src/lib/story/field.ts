@@ -48,9 +48,11 @@ export async function playField(tier: Tier, league: League): Promise<League> {
   };
   let now = league;
   for (let next = due(tier, now)[0]; next; next = due(tier, now)[0]) {
-    const { a, b, playoff } = next;
-    const before = (playoff ? now.playoff : now.matches).find((m) => m.a === a && m.b === b);
-    const game = before ? before.won[0] + before.won[1] : 0;
+    const { a, b, leg, playoff } = next;
+    const before = (playoff ? now.playoff : now.matches).find(
+      (m) => m.a === a && m.b === b && m.leg === leg,
+    );
+    const game = leg * now.bestOf + (before ? before.won[0] + before.won[1] : 0);
     const rng = new Rng(mix(league.seed, a, b, game, Number(playoff)));
     now = withPartido(now, next, playPartido([bot(a), bot(b)], tier.target, rng));
     await new Promise((resolve) => setTimeout(resolve)); // the page goes on drawing

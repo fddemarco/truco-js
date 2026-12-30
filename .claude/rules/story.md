@@ -14,16 +14,17 @@ Novata's own story isn't made yet: its plan is `docs/novata-story.md`, its songs
 Why the progress is on the device: `docs/adr/2026-12-27-story-progress-stays-on-the-device.md`.
 It is behind the `story` flag (on in the app, off on the site), and `/dev` starts it at any league.
 
-- `lib/story/tiers.ts`: the leagues (`TIERS`): rivals in the order the player meets them, the champion last, each with its bot (a key of `botSpec`, `lib/bots/roster.ts`: `~50` is a level, `lib/bots/levels.ts`), its version of truco and the series.
+- `lib/story/tiers.ts`: the leagues (`TIERS`): rivals in the order the player meets them, each with its bot (a key of `botSpec`, `lib/bots/roster.ts`: `~50` is a level, `lib/bots/levels.ts`), its version of truco. `legs` is how many times everyone plays everyone, `versions` what the Mundial draws each partido's from (`versionFor`), and only a league with a `series` has a champion (`championOf`).
   A tier's `id` is stored on players' devices: it never changes.
   A league as this player finds it is `tierOf(id)` (`story.svelte.ts`), where the first rival is the pupil they are not. What the player wears is `look()`, and who they can be is `heroes()`: only Novato without the `novataStory` flag.
 - The story's own avatars are `STORY_CAST` (`lib/avatar/storyCast.ts`), the same ids as the backend's `Character` (`app/games/characters.py`), where only the ones in `FREE` are given at random. Their art comes in with `pnpm import-art --only avatars/<id>`.
   A look of someone else (`novata_barrial`) is its own id: `wearerOf` says whose it is and `clothesOf` which ones they have (`lib/avatar/avatar.ts`). Two looks of one avatar never sit at a table.
-- `lib/story/prizes.ts` says what each league and series gives, and `isWon` (`story.svelte.ts`) whether this player has it. `Prizes` shows them on the league's page, and `CharacterPicker` locks the rest. The lock is only there: the API takes any id (`docs/adr/2026-12-27-avatars-are-won-on-the-device.md`).
+- `lib/story/prizes.ts` says what each league and the Mundial's series give, and `isWon` (`story.svelte.ts`) whether this player has it. `Prizes` shows them on the league's page, and `CharacterPicker` locks the rest. The lock is only there: the API takes any id (`docs/adr/2026-12-27-avatars-are-won-on-the-device.md`).
 - `lib/story/opens.ts` says which bots of Partida local are open (`keeperOf`), from the rivals of `TIERS` and `bested` in what is kept, and whether Partida local is (`localIsOpen`). A new bot in `PICKS` whose style no rival has needs its place in `EXTRA`.
   With partners a rival can be any `team:<key>` or `team:<key>~<level>` (`TEAM_NETS`, `lib/bots/teamCatalog.ts`). `field.ts` still plays one against one only.
   `first.ts` is the story on truco's home.
-- `lib/story/league.ts`: the rules, pure: `rounds`, `due` (the matches between rivals to play by now), `standings`, `nextFor` (what the player has ahead), tie-breaks, `parseLeague`. Team 0 is the player.
+- `lib/story/league.ts`: the rules, pure: `rounds`, `due` (the matches between rivals to play by now), `standings`, `nextFor` (what the player has ahead), tie-breaks, `versionFor`, `parseLeague`. Team 0 is the player.
+  A league keeps the `legs` and `bestOf` it began with, so changing a tier's leaves the ones halfway as they were: read them from the league, not from the tier.
 - `lib/story/field.ts`: plays what is due with the rivals' bots. It brings the bots' weights, so import it only when needed (`await import`).
 - `lib/story/story.svelte.ts`: what is kept (`localStorage` `story`) and every change to it. Whatever is read back is checked: a new field needs its place in `parseStory`.
   It has the waits too (`waitLeft`, `skipWait`): the minutes are each tier's `trip` and `rest`, and there are none with the shop's flag off (`docs/adr/2026-12-27-waits-are-skipped-with-fosforos-never-money.md`).

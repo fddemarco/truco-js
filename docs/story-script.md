@@ -37,13 +37,13 @@ It explains what Roca does before we know: why he won’t step into the hall, wh
 
 ## When each chapter is seen
 
-Ignitro is the organisation that runs the four leagues. Each league is a table where everyone plays everyone. The first one goes up, and may then play a series against that league’s champion.
+Ignitro is the organisation that runs the four leagues. Each league is a table where everyone plays everyone, and the first one goes up. Only the Mundial has a champion to challenge: whoever finishes first plays Tiburón a series.
 
 | Seen | Chapter |
 | --- | --- |
 | Before the first league, the Barrial (the one of the neighbourhood) | 1 |
 | Before the Provincial, the Nacional and the Mundial | 2, 3 and 4 |
-| After beating a champion’s series: Cantera, Escribana, Barracuda | Their interlude |
+| After finishing first in the Barrial, the Provincial and the Nacional: Cantera, Escribana, Barracuda, the last rival of each | Their interlude |
 | After winning the Mundial and then Tiburón’s series | 5 |
 | After beating Roca | 6 |
 
@@ -667,7 +667,7 @@ Each one gets a reference sheet before the drawings start.
 - **REUSE** says what changes. 15 change only a face, the clothes or the light, 9 need another layer (marked +), and 1 is the same file.
 - **KEY** is essential to the story, and **MOTIF** has to look the same each time.
 - **GAMEPLAY** shows cards, a canto or a score. It is drawn, not taken from the player’s own partido, so chapter 6 never shows a score.
-- **TRANSITION** joins two scenes: a journey, an entrance, or time going by. **OPTIONAL** is only seen by who beats that champion, and nothing in the main story needs it.
+- **TRANSITION** joins two scenes: a journey, an entrance, or time going by. **OPTIONAL** is an interlude, seen after its league is won: nothing in the main story needs it.
 
 The app’s “Cómo jugar” is where a player from abroad learns the cantos. The empanadas also explain themselves: Escribana writes 2, and then + 3.
 

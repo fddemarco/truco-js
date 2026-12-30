@@ -26,22 +26,27 @@ export interface Tier {
   id: TierId;
   /** The points of a partido, unless the rival's version says otherwise. */
   target: number;
-  /** The partidos against each rival: whoever wins most of them wins the match. */
-  bestOf: 1 | 3;
-  /** In the order the player meets them. The last one is the league's champion. */
+  /** The times everyone plays everyone: every rival once, and then all of them again. */
+  legs: 1 | 2;
+  /** The partidos of a match: whoever wins most of them wins it. */
+  bestOf: 1 | 3 | 5;
+  /** In the order the player meets them, the hardest last. */
   rivals: readonly Rival[];
+  /** What each partido's version of truco is drawn from (`versionFor`), instead of the rival's. */
+  versions?: readonly VersionId[];
   /** The minutes the player waits, unless they pay ($lib/story/waits): `trip`, to each rival after
    * the first, and `rest`, until the league starts once another has ended. */
   trip: number;
   rest: number;
-  /** What opens once the league is won: more partidos than this against its champion. */
-  series: { bestOf: number; target: number };
+  /** What opens once the league is won, where there is a champion to challenge: the last rival. */
+  series?: { bestOf: number; target: number };
 }
 
 export const TIERS: Record<TierId, Tier> = {
   barrial: {
     id: "barrial",
     target: 15,
+    legs: 2,
     bestOf: 1,
     trip: 1,
     rest: 60,
@@ -69,11 +74,11 @@ export const TIERS: Record<TierId, Tier> = {
         bot: "deep-32-long~50",
       },
     ],
-    series: { bestOf: 3, target: 15 },
   },
   provincial: {
     id: "provincial",
     target: 30,
+    legs: 2,
     bestOf: 1,
     trip: 5,
     rest: 4 * 60,
@@ -107,12 +112,12 @@ export const TIERS: Record<TierId, Tier> = {
         bot: "deep-32-long~25",
       },
     ],
-    series: { bestOf: 3, target: 30 },
   },
   nacional: {
     id: "nacional",
     target: 30,
-    bestOf: 3,
+    legs: 1,
+    bestOf: 5,
     trip: 30,
     rest: 12 * 60,
     rivals: [
@@ -156,12 +161,13 @@ export const TIERS: Record<TierId, Tier> = {
         bot: "deep-32-long~10",
       },
     ],
-    series: { bestOf: 5, target: 30 },
   },
   mundial: {
     id: "mundial",
     target: 30,
+    legs: 2,
     bestOf: 1,
+    versions: ["reglamento", "mendocino", "tucumano", "cordobes", "bonaerense"],
     trip: 60,
     rest: 24 * 60,
     rivals: [
@@ -237,7 +243,9 @@ export const ROCA: Rival = {
 };
 export const FINAL_TARGET = 30;
 
-export const championOf = (tier: Tier): Rival => tier.rivals[tier.rivals.length - 1];
+/** Who is challenged to a series once the league is won; null where nobody is. */
+export const championOf = (tier: Tier): Rival | null =>
+  tier.series ? tier.rivals[tier.rivals.length - 1] : null;
 
 /** Flags are for the Mundial: until then nobody needs to know where anyone is from. */
 export const hasFlags = (tier: TierId): boolean => tier === "mundial";

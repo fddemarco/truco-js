@@ -37,10 +37,13 @@ export function whereIs(road: readonly Point[], next: Next | null, waiting: bool
   return (waiting && tripOf(road, next)?.[0]) || road[next.rival];
 }
 
-/** The two ends of the trip to the next rival. A tie is settled where the player already is, or as
- * good as: nobody travels for it. */
-export const tripOf = (road: readonly Point[], next: Next | null): [Point, Point] | null =>
-  next?.kind === "match" ? [road[next.rival - 1], road[next.rival]] : null;
+/** The two ends of the trip to the next rival: the second leg begins from the last one's town. A tie
+ * is settled where the player already is, or as good as: nobody travels for it. */
+export function tripOf(road: readonly Point[], next: Next | null): [Point, Point] | null {
+  if (next?.kind !== "match") return null;
+  const from = next.leg && next.rival === 1 ? road.length - 1 : next.rival - 1;
+  return [road[from], road[next.rival]];
+}
 
 /** How many times larger each map is drawn than the next one draws it. */
 const ZOOM = 7;

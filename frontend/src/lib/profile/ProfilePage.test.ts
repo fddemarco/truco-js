@@ -61,7 +61,7 @@ describe("the profile", () => {
       expect(screen.queryByText(backstoryOf(c).story.es)).toBeNull();
       return screen.getByRole("status").textContent;
     };
-    expect(await tap("barracuda")).toContain("Liga nacional: ganale la serie");
+    expect(await tap("barracuda")).toContain("Liga nacional: salí primero");
     expect(await tap("payador")).toContain("Liga provincial: salí primero");
     // Back to the one in use, who keeps what they were wearing.
     await fireEvent.click(part("Personajes").getByRole("button", { name: "Novato" }));
