@@ -126,6 +126,11 @@ describe("practising for a league", () => {
       versionOf(practiceFor("nacional", () => n / rivals.length)),
     );
     expect(versions).toEqual(["mendocino", "tucumano", "cordobes", "bonaerense", "reglamento"]);
+    // The Mundial draws one for each partido.
+    const drawn = Array.from({ length: 50 }, (_, n) =>
+      versionOf(practiceFor("mundial", () => n / 50)),
+    );
+    expect(new Set(drawn)).toEqual(new Set(TIERS.mundial.versions));
   });
 
   it("says which one before dealing it, and the story doesn't hear of it", async () => {

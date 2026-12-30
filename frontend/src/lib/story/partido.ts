@@ -7,6 +7,7 @@ import { profile } from "$lib/profile.svelte";
 import { DEFAULT_SCORING, scoringSetup, type ScoringPrefs } from "$lib/scoring";
 import { withVersion } from "$lib/setup/variants";
 import { createTable } from "$lib/table/create";
+import { versionFor } from "./league";
 import { finish, look, rivalOf, sit, story, versionIn, type Kind } from "./story.svelte";
 import { FINAL_TARGET, TIER_IDS, TIERS, type Rival, type TierId } from "./tiers";
 
@@ -80,11 +81,13 @@ export async function deal(
   return { path: `/play/${table.id}` };
 }
 
-/** How a league is played, to practise for it. Where each rival has a version of their own, one of
+/** How a league is played, to practise for it. Where there are several versions of truco, one of
  * them at random. */
 export function practiceFor(tier: TierId, random = Math.random): ScoringPrefs {
   const { rivals } = TIERS[tier];
-  return scoringFor(tier, "match", rivals[Math.floor(random() * rivals.length)]);
+  const rival = Math.floor(random() * rivals.length);
+  const version = versionFor(TIERS[tier], rival + 1, 0, Math.floor(random() * 2 ** 32));
+  return scoringFor(tier, "match", rivals[rival], version);
 }
 
 /** Roca's other pupil, who practises with the player. */
