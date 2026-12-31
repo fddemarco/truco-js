@@ -2,7 +2,7 @@
 
 It tells the whole end of the story.
 What the mode does today is in [story-mode.md](story-mode.md).
-Chapters 1 to 4 are in the app, with Novato as the player: their shots are in `frontend/src/lib/story/comics/`, `opening.ts` and `teacher.ts` for the first, `road.ts` for the second, `country.ts` for the third and `world.ts` for the fourth. The rest still has to be drawn.
+Chapters 1 to 5 are in the app, with Novato as the player: their shots are in `frontend/src/lib/story/comics/`, `opening.ts` and `teacher.ts` for the first, `road.ts` for the second, `country.ts` for the third, `world.ts` for the fourth and `truth.ts` for the fifth. The rest still has to be drawn.
 **This is not a prompt.** A row of these tables says what happens, and leaves out what the rest of the document says. How to ask an image model for a drawing is in [story-prompts.md](story-prompts.md).
 
 Ninth draft: 188 drawings, 176 for the main story and 12 in three optional interludes. 67 of them are transitions that join one scene to the next.
@@ -478,7 +478,7 @@ The hall is where the Mundial opens, and each rival then waits in their own city
 
 ## Chapter 5: 29 a 3
 
-27 drawings, 11 of them transitions. Its pictures are being made, and what the box says is a first draft.
+27 drawings, 11 of them transitions. What the box says is a first draft.
 
 ### The hall, after the last partido (0.1 to 1.3a, 3.1 to 3.4)
 
