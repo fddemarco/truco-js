@@ -34,11 +34,12 @@ Tie-breaks and series always go by the reglamento.
 
 ## The comics
 
-There are three so far, each shown once.
+There are four so far, each shown once.
 
 - **Chapter 1**, before the Barrial, in two parts with Roca's lesson between them.
 - **Chapter 2**, before the Provincial, as soon as it opens: the trip, the table under the ombú and the town.
 - **Chapter 3**, before the Nacional: the train, four places on the way, the bar in the snow and the theatre.
+- **Chapter 4**, before the Mundial: the goodbye at the club, the plane, the door that Roca doesn't go through, and the hall with the cup and its champion.
 
 Why it moves one picture at a time: [the UI decision](ui-decisions/2026-12-27-the-comics-move-one-picture-at-a-time.md).
 
@@ -60,7 +61,7 @@ A class for each league: a few quick questions, each answered once, with the rig
 | Barrial | which card wins, the parda, the envido, the truco, leaving | in the partido where Roca teaches |
 | Provincial | malas and buenas, the falta envido, the retruco | chapter 2, on the bus |
 | Nacional | what each province's truco changes | chapter 3, on the train, over the map |
-| Mundial | how to play against somebody good | before the league, by itself: it has no comic |
+| Mundial | how to play against somebody good | chapter 4, on the plane, while the others sleep |
 
 - A class opens with its league, and every open one can be had again from any league's page.
 - Beside them there is a partido against Roca's other pupil that counts for nothing, played like that league. In the Nacional and the Mundial it goes by one of their versions of truco, at random, and the button says which.

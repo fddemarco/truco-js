@@ -1,0 +1,121 @@
+/**
+ * Chapter 4 of the story, "Rumbo al Mundial", shot by shot (docs/story-script.md): the goodbye at
+ * the club, the plane, the door that Roca doesn't go through and the hall of the Mundial, where the
+ * player is alone. It is written like `opening.ts`.
+ */
+import type { Shot } from "./comics";
+
+export const WORLD: Shot[] = [
+  // First what the trips left on the wall, then the suitcase.
+  {
+    id: "packing",
+    says: [null, null],
+    music: "maestro",
+    enter: "dark",
+    tall: [1, 0.2],
+    wide: [{ x: 0.95, y: 0.5, z: 1.5 }, { z: 1 }],
+    slow: 7,
+  },
+  { id: "taxi", says: [null], enter: "wipe", tall: [0.1, 0.75], slow: 6 },
+  { id: "goodbye", says: [null, "novata", null], enter: "fade", tall: [0, 1], slow: 6 },
+  { id: "wave", says: [null], enter: "wipe", tall: [0.1, 0.55], slow: 6 },
+  { id: "airport", says: [null, "roca"], enter: "fade", tall: [0, 0.75], slow: 5 },
+  { id: "plane", says: [null, null], music: "vuelo", enter: "dark", tall: [0, 0.85], slow: 7 },
+  // Everyone sleeps but the two of them: the class is whispered in the dark.
+  { id: "pretend", says: [null, "roca"], teaches: "mundial", enter: "fade", tall: [0, 0.45] },
+  { id: "landing", says: [null], enter: "fade", tall: [0.1, 0.6], slow: 7 },
+  {
+    id: "palace",
+    says: [null, "roca"],
+    music: "mundial",
+    enter: "dark",
+    tall: [0.5, 0.5],
+    wide: [{ x: 0.5, y: 0.25, z: 1.7 }, { z: 1 }],
+    slow: 8,
+  },
+  {
+    id: "corridor",
+    says: [null],
+    enter: "fade",
+    tall: [0.45, 0.45],
+    wide: [{ z: 1 }, { x: 0.48, y: 0.5, z: 1.3 }],
+    slow: 8,
+  },
+  {
+    id: "hall",
+    says: [null, null],
+    enter: "iris",
+    tall: [0.1, 0.9],
+    wide: [{ x: 0.5, y: 0.25, z: 1.6 }, { z: 1 }],
+    slow: 8,
+  },
+  { id: "doorman", says: [null], music: "roca", enter: "fade", tall: [0.35, 0.85], slow: 5 },
+  { id: "rope", says: [null, "roca"], enter: "push", tall: [0.1, 0.6], slow: 5 },
+  { id: "hood", says: [null, "roca"], enter: "fade", tall: [0.3, 0.65], slow: 6 },
+  {
+    id: "bench",
+    says: [null],
+    enter: "fade",
+    tall: [0, 0.75],
+    wide: [{ z: 1 }, { x: 0.65, y: 0.7, z: 1.35 }],
+    slow: 7,
+  },
+  {
+    id: "alone",
+    says: [null, null],
+    music: "mundial",
+    enter: "dark",
+    tall: [0.5, 0.5],
+    wide: [{ z: 1 }, { x: 0.5, y: 0.6, z: 1.4 }],
+    slow: 9,
+  },
+  {
+    id: "cup",
+    says: [null],
+    enter: "fade",
+    tall: [0.15, 0.9],
+    wide: [{ z: 1 }, { x: 0.85, y: 1, z: 1.4 }],
+    slow: 6,
+  },
+  {
+    id: "memory",
+    picture: "teacher/coat",
+    says: [null, null],
+    enter: "flash",
+    tall: [0, 0],
+    wide: [
+      { x: 0, y: 0.35, z: 1.7 },
+      { x: 0, y: 0.15, z: 2 },
+    ],
+    slow: 7,
+  },
+  {
+    id: "shark",
+    says: ["tiburon", null],
+    music: "silencio",
+    enter: "dark",
+    tall: [0.1, 0.55],
+    slow: 4,
+  },
+  {
+    id: "loveless",
+    says: ["tiburon", null],
+    enter: "fade",
+    tall: [0.35, 0.65],
+    wide: [{ z: 1 }, { x: 0.4, y: 0.2, z: 1.3 }],
+    slow: 8,
+  },
+  { id: "clock", says: [null], music: "partido", enter: "wipe", tall: [0.5, 0.5] },
+  { id: "nose", says: [null, null], enter: "push", tall: [0.95, 0.05], slow: 5 },
+  { id: "glasses", says: [null, null], enter: "push", tall: [0.95, 0.15], slow: 5 },
+  {
+    id: "lamps",
+    says: [null],
+    enter: "dark",
+    tall: [0.5, 0.5],
+    wide: [{ z: 1 }, { x: 0.5, y: 0.75, z: 1.35 }],
+    slow: 7,
+  },
+  { id: "four", says: [null], enter: "flash", tall: [0, 1], slow: 5 },
+  { id: "champion", says: [null, null], enter: "flash", tall: [0, 1], slow: 5 },
+];

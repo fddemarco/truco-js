@@ -46,7 +46,7 @@ It is behind the `story` flag (on in the app, off on the site), and `/dev` start
   After changing a card, a button or one of his rules, run `rocaLesson.test.ts`: it plays every choice, and he must always get to match point.
   `SpeechBox` is the dialog box, the same here and in the comics.
 - `lib/story/talk.svelte.ts`: what is said line by line, where a line can be a question (`Quiz`) that takes one answer. `TalkBox` draws it, at Roca's table, in the comics and in `ClassScene`.
-- `lib/story/classes.ts`: Roca's class for each league. A shot with `teaches` stops for it, and `classDue` shows it before a league with no comic: once the Mundial has one, give a shot of it `teaches: "mundial"`.
+- `lib/story/classes.ts`: Roca's class for each league. A shot with `teaches` stops for it, and `classDue` shows it before a league whose comics have none for this player.
   The first class is the questions of the lesson, so each has to make sense without its mano. `classes.test.ts` checks the answers against the rules: a change in a rival's version can make one wrong.
   A question never asks to count a tanto.
 - `lib/story/Practice.svelte`: the open classes and the partido that counts for nothing (`practiceFor`, `partido.ts`).
