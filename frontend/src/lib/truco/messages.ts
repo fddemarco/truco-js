@@ -263,6 +263,10 @@ const messages = gameMessages({
     "truco.comic.country.rivals.1": "Cada lugar, su truco.",
     "truco.comic.country.rivals.alt":
       "Los cinco rivales en el escenario de un teatro, bajo un cartel que dice Ignitro.",
+    "truco.comic.world.packing.0": "La pieza ya no está vacía: cada viaje dejó algo.",
+    "truco.comic.world.packing.1": "Cerrás la valija. Esta vez vas más lejos que nunca.",
+    "truco.comic.world.packing.alt":
+      "Cerrás la valija sobre la cama, en una pieza llena de recuerdos.",
     "truco.comic.world.taxi.0": "Abajo te espera un taxi. Y no es lo único que te espera.",
     "truco.comic.world.taxi.alt":
       "Desde tu ventana, de día: un taxi con el baúl abierto y los vecinos en la puerta del club.",
@@ -900,6 +904,11 @@ const messages = gameMessages({
     "truco.comic.country.rivals.1": "Every place has its truco.",
     "truco.comic.country.rivals.alt":
       "The five rivals on the stage of a theatre, under a sign that says Ignitro.",
+    "truco.comic.world.packing.0": "The room isn't bare any more: every trip left something.",
+    "truco.comic.world.packing.1":
+      "You close the suitcase. This time you're going farther than ever.",
+    "truco.comic.world.packing.alt":
+      "You close the suitcase on the bed, in a room full of keepsakes.",
     "truco.comic.world.taxi.0":
       "A taxi is waiting for you downstairs. And it isn't all that's waiting.",
     "truco.comic.world.taxi.alt":

@@ -6,7 +6,17 @@
 import type { Shot } from "./comics";
 
 export const WORLD: Shot[] = [
-  { id: "taxi", says: [null], music: "maestro", enter: "dark", tall: [0.1, 0.75], slow: 6 },
+  // First what the trips left on the wall, then the suitcase.
+  {
+    id: "packing",
+    says: [null, null],
+    music: "maestro",
+    enter: "dark",
+    tall: [1, 0.2],
+    wide: [{ x: 0.95, y: 0.5, z: 1.5 }, { z: 1 }],
+    slow: 7,
+  },
+  { id: "taxi", says: [null], enter: "wipe", tall: [0.1, 0.75], slow: 6 },
   { id: "goodbye", says: [null, "novata", null], enter: "fade", tall: [0, 1], slow: 6 },
   { id: "wave", says: [null], enter: "wipe", tall: [0.1, 0.55], slow: 6 },
   { id: "airport", says: [null, "roca"], enter: "fade", tall: [0, 0.75], slow: 5 },
