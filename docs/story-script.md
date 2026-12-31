@@ -478,7 +478,7 @@ The hall is where the Mundial opens, and each rival then waits in their own city
 
 ## Chapter 5: 29 a 3
 
-27 drawings, 11 of them transitions.
+27 drawings, 11 of them transitions. Its pictures are being made, and what the box says is a first draft.
 
 ### The hall, after the last partido (0.1 to 1.3a, 3.1 to 3.4)
 
@@ -486,7 +486,7 @@ The hall is where the Mundial opens, and each rival then waits in their own city
 - **What has changed:** the other tables are gone, and the steps are full to the roof. The cup is out of its case, on a small stand beside the table.
 - **On the table:** blue felt, your six closed squares of matches, his row with its last square open, the cards of the last mano, and a glass of water he hasn’t touched.
 - **After it:** confetti of every colour on the floor, on the felt and in Tiburón’s hair. Forgotten scarves on the empty seats, and a man with a broom far away.
-- **Tiburón:** a dark teal suit, his strand of hair over his forehead and heavy eyelids. In the inside pocket, on the side of the heart, the three old cards and the last match.
+- **Tiburón:** the black, white and gold of the Mundial, as in chapter 4, his strand of hair over his forehead and heavy eyelids. In the inside pocket, on the side of the heart, the three old cards and the last match.
 - **The door:** the corridor is dark now. The rope is on the floor. On the bench with the green cushion there is only the beret, in the light of the moon.
 - **How we see it:** 0.1 from the last row, over many heads. 1.1 from the table, with your hand huge in front. 1.2 and 1.3 from your chair. 1.2a from the steps. 3.1 and 3.2 very near his hands. 3.3 with the cup and the doorway inside the pupils of your eyes. 3.3a running beside you. 3.4 from the corridor, facing you, with the bench in front.
 
@@ -517,35 +517,37 @@ The hall is where the Mundial opens, and each rival then waits in their own city
 
 ### What happens in each drawing
 
-| Drawing | What we see | Words | Tags |
-| --- | --- | --- | --- |
-| 0.1 | The hall, full and silent, from the last row. Everybody is looking at the one lit table. |  | NEW, TRANSITION |
-| 1.1 | Your last card hits the table. Confetti. |  | NEW ×2, KEY, GAMEPLAY |
-| 1.2 | Tiburón smiles for the first time. | Por fin. | NEW |
-| 1.2a | The last people leave the hall. You and Tiburón stay with the cup between you, and confetti on the floor. |  | NEW ×2, TRANSITION |
-| 1.3 | He turns the cup, so that you see the plate: 29-3. | El tres soy yo. | NEW, KEY, MOTIF |
-| 1.3a | Closer and closer to the plate, in three slices. The gold turns to sepia, and the lines of the engraved 29 and 3 become matches: five closed squares and an open one, and three alone. |  | NEW, TRANSITION |
-| 2.1 | In sepia: the scoreboard, 29 and 3 in matches. The 29 lacks only its last diagonal. On its side, only two hands and a pin with two green eyes, the one colour in the sepia. Between the players, one match waits on the felt. | Caption: La final. | NEW, KEY, GAMEPLAY |
-| 2.2 | Tiburón, younger, sweating. Behind him nobody breathes. |  | NEW |
-| 2.3 | The two hands leave three cards face down, away from the play, next to the match that waits. | Así no tiene gracia. | NEW, KEY, MOTIF |
-| 2.4 | A back in a bright doorway, with IGNITRO across the jacket. In the front row, Promesera reaches out to him, next to the chair she was keeping. Escribana looks away. |  | REUSE chapter 3, 3.2 (+ the jacket and the two of them), KEY |
-| 2.5 | A judge lifts Tiburón’s arm. With his other hand, Tiburón covers the three cards and the match, before someone turns the cards over. | El que se va, pierde. | NEW, KEY, MOTIF |
-| 2.5a | The same three cards and the same match, half in sepia and half in the colours of today, under the same hand, now older. |  | NEW, TRANSITION |
-| 3.1 | Today. Tiburón takes out the three cards, tied with a string that has never been undone. The match, still not lit, is tied on top of them. | Le faltaba un tanto. | NEW, KEY, MOTIF |
-| 3.2 | He puts them in your hand, still face down. | Nunca las miré. | REUSE 3.1 (+ your hand) |
-| 3.3 | You remember: a cup over three cards, a back in a bright doorway. |  | REUSE chapter 3, 3.3 (light) ×2 |
-| 3.3a | You run between the empty rows with the three cards and their match in your hand. Confetti flies up behind you. |  | NEW ×2, TRANSITION |
-| 3.4 | You run out to the door. Roca has gone, and the suit bag with him. On the bench there is only his beret. |  | NEW ×2, KEY, MOTIF |
-| 3.4a | The plane home, at night. The seat next to yours is empty, and the beret is on it. |  | NEW ×2, TRANSITION |
-| 3.4b | The bus of the first night, in the rain. You are the only passenger, with the beret on your knees. |  | NEW ×2, TRANSITION |
-| 4.1 | The street of the first night, with the same rain. You, with the beret in your hand. | Caption: De vuelta al barrio. | REUSE chapter 1, 1.3a (+ the beret) ×2 |
-| 4.1a | The entrance of the club, just as on the first night, but dark. The door isn’t quite closed, and a line of light comes out. |  | REUSE chapter 1, 1.3b (light) ×2, TRANSITION |
-| 4.1b | Your face against the window again. This time you don’t smile: chairs on the tables, and one lamp at the back. |  | REUSE chapter 1, 1.3c (face, light) ×2, TRANSITION |
-| 4.1c | Your hand pushes the door. On the floor, somebody’s wet footprints go in ahead of you. |  | NEW ×2, TRANSITION |
-| 4.2 | The club, one lamp. The suit bag, open and empty, still dripping. |  | NEW, MOTIF |
-| 4.3 | The whole width: the photo, without the shine. Roca, the same moustache, in the champion’s suit. |  | NEW, KEY, MOTIF |
-| 4.3a | In the glass of the photo, over the cup, two hands are shuffling under the lamp. You turn round. |  | NEW ×2, TRANSITION |
-| 5.1 | A whole page: Roca in that suit, white hair combed back, at the table of the first night. The empty chair is yours. | Sentate. | NEW, KEY |
+| Drawing | Shot | What we see | Over the picture | In the box | Tags |
+| --- | --- | --- | --- | --- | --- |
+| 0.1 | `stands` | The hall, full and silent, from the last row. Everybody is looking at the one lit table. |  | La última mano del Mundial. Nadie respira. | NEW, TRANSITION |
+| 1.1 | `card` | Your last card hits the table. Confetti. |  | Tu última carta pega en la mesa. Sos campeón del mundo. | NEW ×2, KEY, GAMEPLAY |
+| 1.2 | `smile` | Tiburón smiles for the first time. |  | **Tiburón:** Por fin.<br>Es la primera vez que lo ves sonreír. | NEW |
+| 1.2a | `emptied` | The last people leave the hall. You and Tiburón stay with the cup between you, and confetti on the floor. |  | La gente se va. Quedan vos, él y la copa. | NEW ×2, TRANSITION |
+| 1.3 | `plate` | He turns the cup, so that you see the plate: 29-3. |  | **Tiburón:** ¿Ves el resultado?<br>**Tiburón:** El tres soy yo. | NEW, KEY, MOTIF |
+| 1.3a | `sepia` | Closer and closer to the plate, in three slices. The gold turns to sepia, and the lines of the engraved 29 and 3 become matches: five closed squares and an open one, and three alone. |  |  | NEW, TRANSITION |
+| 2.1 | `board` | In sepia: the scoreboard, 29 and 3 in matches. The 29 lacks only its last diagonal. On its side, only two hands and a pin with two green eyes, the one colour in the sepia. Between the players, one match waits on the felt. |  | La final. A uno le faltaba un solo tanto. | NEW, KEY, GAMEPLAY |
+| 2.2 | `sweat` | Tiburón, younger, sweating. Behind him nobody breathes. |  | Enfrente, un Tiburón muy joven ya no tenía nada que hacer. | NEW |
+| 2.3 | `leaves` | The two hands leave three cards face down, away from the play, next to the match that waits. |  | Dejó las cartas sin mostrarlas.<br>«Así no tiene gracia», dijo. | NEW, KEY, MOTIF |
+| 2.4 | `walkout` | A back in a bright doorway, with IGNITRO across the jacket. In the front row, Promesera reaches out to him, next to the chair she was keeping. Escribana looks away. |  | Ella le guardaba la silla. Él pasó de largo. | REUSE chapter 3, 3.2 (+ the jacket and the two of them), KEY |
+| 2.5 | `judge` | A judge lifts Tiburón’s arm. With his other hand, Tiburón covers the three cards and the match, before someone turns the cards over. |  | «El que se va, pierde», dijo el juez.<br>Y Tiburón tapó las cartas, para que nadie las diera vuelta. | NEW, KEY, MOTIF |
+| 2.5a | `years` | The same three cards and the same match, half in sepia and half in the colours of today, under the same hand, now older. |  | Desde ese día no las soltó. | NEW, TRANSITION |
+| 3.1 | `string` | Today. Tiburón takes out the three cards, tied with a string that has never been undone. The match, still not lit, is tied on top of them. |  | **Tiburón:** Le faltaba un tanto.<br>El fósforo de ese tanto nunca llegó a la mesa. | NEW, KEY, MOTIF |
+| 3.2 | `given` | He puts them in your hand, still face down. |  | **Tiburón:** Nunca las miré.<br>**Tiburón:** Se las vas a devolver vos. | REUSE 3.1 (+ your hand) |
+| 3.3 | `remember` | You remember: a cup over three cards, a back in a bright doorway. |  | Una taza sobre tres cartas. Una espalda en una puerta. | REUSE chapter 3, 3.3 (light) ×2 |
+| 3.3a | `run` | You run between the empty rows with the three cards and their match in your hand. Confetti flies up behind you. |  |  | NEW ×2, TRANSITION |
+| 3.4 | `beret` | You run out to the door. Roca has gone, and the suit bag with him. On the bench there is only his beret. |  | Corrés a la puerta. Roca no está, ni la funda.<br>En el banco queda la boina. | NEW ×2, KEY, MOTIF |
+| 3.4a | `seat` | The plane home, at night. The seat next to yours is empty, and the beret is on it. |  | Volvés solo. La boina viaja en su asiento. | NEW ×2, TRANSITION |
+| 3.4b | `bus` | The bus of the first night, in the rain. You are the only passenger, with the beret on your knees. |  | El mismo colectivo de la primera noche. | NEW ×2, TRANSITION |
+| 4.1 | `home` | The street of the first night, with the same rain. You, with the beret in your hand. |  | De vuelta al barrio. | REUSE chapter 1, 1.3a (+ the beret) ×2 |
+| 4.1a | `door` | The entrance of the club, just as on the first night, but dark. The door isn’t quite closed, and a line of light comes out. |  | El club está a oscuras. La puerta, no del todo cerrada. | REUSE chapter 1, 1.3b (light) ×2, TRANSITION |
+| 4.1b | `glass` | Your face against the window again. This time you don’t smile: chairs on the tables, and one lamp at the back. |  |  | REUSE chapter 1, 1.3c (face, light) ×2, TRANSITION |
+| 4.1c | `steps` | Your hand pushes the door. On the floor, somebody’s wet footprints go in ahead of you. |  | Alguien entró antes que vos, y venía mojado. | NEW ×2, TRANSITION |
+| 4.2 | `bag` | The club, one lamp. The suit bag, open and empty, still dripping. |  | La funda está abierta. Y vacía. | NEW, MOTIF |
+| 4.3 | `portrait` | The whole width: the photo, without the shine. Roca, the same moustache, in the champion’s suit. |  | Sin el reflejo, la foto se ve entera.<br>El que la iba ganando era él. | NEW, KEY, MOTIF |
+| 4.3a | `shuffle` | In the glass of the photo, over the cup, two hands are shuffling under the lamp. You turn round. |  | En el vidrio, dos manos mezclan un mazo. | NEW ×2, TRANSITION |
+| 5.1 | `sit` | A whole page: Roca in that suit, white hair combed back, at the table of the first night. The empty chair is yours. |  | **Roca:** Sentate. | NEW, KEY |
+
+The champion who walks out is never given a face before 4.3, so the box never shows one for him: what he said is told by the narrator.
 
 ## Chapter 6: Otro cuatro
 
