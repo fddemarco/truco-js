@@ -131,11 +131,36 @@ The chances were measured with the app's own bots, 1,000 leagues each. A player 
 | Nacional | 8% | 49% |
 | Mundial | 1% | 14% |
 
-The extra partido comes in fewer than 1 league in 100. They were measured with the reglamento against everyone, in the Nacional and the Mundial too. After changing a rival's bot, a league's length or its rivals, measure again.
+The extra partido comes in fewer than 1 league in 100. They were measured with the reglamento against everyone, in the Nacional and the Mundial too. They were measured without [the tells](#the-tells), which help a player who reads them.
+After changing a rival's bot, a league's length or its rivals, measure again.
 
 The more partidos, the less luck: the best player of a league wins it more often, and anyone else less.
 
 The other matches of each round are played by the rivals' own bots in the browser, as soon as the player's ends, so the table is true. They go by the reglamento to the league's points, because the bots' sim has no flor.
+
+## The tells
+
+As a mano starts, a rival can get nervous and let a seña slip, before any card is played. It can be false.
+
+| Who | Manos with one | How many of them are true |
+|---|---|---|
+| Barrial | 30% | all |
+| Provincial | 20% | 75% |
+| Nacional | 15% | 50% |
+| Mundial | 15% | 25% |
+| Tiburón and Roca | 15% | 12.5% |
+
+- It is rolled once for each mano, and the chances hold over all the manos: one hand in five has nothing to show, and only a false seña can come from it.
+- A buen envido is true from 27.
+- A false one is what another hand, dealt at random, would show. So no seña is a lie more often than the others.
+- The rival waits until their face is at rest again, so it is always seen before they move.
+- The same mano always shows the same, also after closing the app.
+- **Roca also makes the player's señas back at them**, on top of his own. Nobody says so: it is found by playing him.
+- It is only a face. The bots play the same, and none reads the player's.
+- There are none in Roca's lesson, nor in the partido against his other pupil that counts for nothing.
+- Roca warns about them before each league, in his own words and with no number.
+
+Why: [the UI decision](ui-decisions/2026-12-31-rivals-let-senas-slip.md).
 
 ## The lesson
 

@@ -24,6 +24,7 @@ To add a word, put it in its section, in alphabetical order. A word that means o
 - **ronda:** one card from each player. A mano is won with two. Never "baza", nor "round" in English.
 - **seña:** a sign to a partner (14.4). Whoever sees one *reads* it.
 - **tanto:** a player's envido number, 0 to 33 (11.1). **Punto:** what the score is made of. A tanto is never "points".
+- **tell:** a seña that a rival of the story lets slip when nervous, true or not ([story-mode.md](story-mode.md#the-tells)). In Spanish, *una seña que se le escapa*.
 - **version:** a named set of variants, such as Cordobés ([truco-variants.md](truco-variants.md)). **Variant:** each rule that changes.
 
 ## The table and the app

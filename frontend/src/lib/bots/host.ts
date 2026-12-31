@@ -264,6 +264,16 @@ export class HostBots {
     return seat !== null && seat !== undefined && this.names.has(seat);
   }
 
+  /** The cards one of ours was dealt this mano, in the sim's codes. */
+  async hand(seat: number): Promise<number[] | null> {
+    const token = this.names.get(seat)?.token;
+    if (!token) return null;
+    const { data } = await api.GET("/api/games/{game_id}/bot", {
+      params: { path: { game_id: this.gameId }, header: { "X-Seat-Token": token } },
+    });
+    return data?.hand ?? null;
+  }
+
   /** The seat's bot, built when it first plays (the table's size is known by then). */
   private bot(seat: number, players: number): Hosted | null {
     let bot = this.seats.get(seat);

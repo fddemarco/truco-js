@@ -452,13 +452,13 @@ const messages = gameMessages({
     "truco.story.nacional": "Liga nacional",
     "truco.story.mundial": "Mundial",
     "truco.story.barrial.roca":
-      "En este barrio nadie regala nada. Yo tampoco. A cada uno lo vas a cruzar dos veces: el que te gane te debe la revancha. Pasa solo el primero, y si hay empate cuentan los tantos. Vamos, que se enfría el mate.",
+      "En este barrio nadie regala nada. Yo tampoco. A cada uno lo vas a cruzar dos veces: el que te gane te debe la revancha. Pasa solo el primero, y si hay empate cuentan los tantos. Mirales la cara: al nervioso se le escapa una seña. Vamos, que se enfría el mate.",
     "truco.story.provincial.roca":
-      "Ganaste en el barrio. Bien. No te agrandes. En la provincia se juega a treinta: hay tiempo para remontar, y también para confiarse. A cada uno lo vas a ver dos veces, y la segunda ya te conoce. Abrigate, que en la ruta refresca.",
+      "Ganaste en el barrio. Bien. No te agrandes. En la provincia se juega a treinta: hay tiempo para remontar, y también para confiarse. A cada uno lo vas a ver dos veces, y la segunda ya te conoce. También se les escapan señas, pero no las creas todas. Abrigate, que en la ruta refresca.",
     "truco.story.nacional.roca":
-      "Cada provincia tiene su truco, y de visitante se juega como juega el dueño de casa. A cada rival hay que ganarle tres partidos. Si perdés el primero, aprendé. Si perdés el segundo, aprendé más rápido. Yo llevo el termo.",
+      "Cada provincia tiene su truco, y de visitante se juega como juega el dueño de casa. A cada rival hay que ganarle tres partidos. Si perdés el primero, aprendé. Si perdés el segundo, aprendé más rápido. De las señas que veas, creé la mitad. Yo llevo el termo.",
     "truco.story.mundial.roca":
-      "Ya casi no me queda nada por enseñarte. No te emociones: dije casi. Acá están los maestros del truco. A cada uno lo vas a ver dos veces, y cada partido tiene sus propias reglas: escuchalas antes de sentarte. Si salís primero, te espera Tiburón, el campeón. Y cuidá ese labio.",
+      "Ya casi no me queda nada por enseñarte. No te emociones: dije casi. Acá están los maestros del truco. A cada uno lo vas a ver dos veces, y cada partido tiene sus propias reglas: escuchalas antes de sentarte. Si a uno de estos se le escapa una seña, no se le escapó. Si salís primero, te espera Tiburón, el campeón. Y cuidá ese labio.",
     "truco.story.leagues": "Las ligas",
     "truco.story.barrial.area": "Barrio",
     "truco.story.provincial.area": "Provincia",
@@ -483,6 +483,8 @@ const messages = gameMessages({
       "Pasa solo el primero. ¿No sos vos? Empezás de nuevo. Yo no tengo apuro.",
     "truco.story.invite.format.2":
       "Si hay empate, cuentan los tantos. No es lo mismo perder por uno que por diez.",
+    "truco.story.invite.format.3":
+      "Y mirales la cara. Al que se pone nervioso se le escapa una seña, y en el barrio nadie sabe mentir con la cara.",
     "truco.story.invite.okay":
       "Está bien. Mientras tanto, jugá un mano a mano con {name} o vení a mi clase.",
     "truco.story.invite.friendly": "Jugar con {name}",
@@ -1014,13 +1016,13 @@ const messages = gameMessages({
     "truco.story.nacional": "National league",
     "truco.story.mundial": "World Cup",
     "truco.story.barrial.roca":
-      "Nobody gives anything away in this barrio. Neither do I. You'll meet each of them twice: whoever beats you owes you a rematch. Only the first goes up, and on a tie, the points count. Come on, the mate's getting cold.",
+      "Nobody gives anything away in this barrio. Neither do I. You'll meet each of them twice: whoever beats you owes you a rematch. Only the first goes up, and on a tie, the points count. Watch their faces: when they're nervous, a seña slips out. Come on, the mate's getting cold.",
     "truco.story.provincial.roca":
-      "You won in the barrio. Good. Don't let it go to your head. In the province it's to thirty: there's time to come back, and to get careless too. You'll see each of them twice, and the second time they'll know you. Wrap up, it gets cold on the road.",
+      "You won in the barrio. Good. Don't let it go to your head. In the province it's to thirty: there's time to come back, and to get careless too. You'll see each of them twice, and the second time they'll know you. Señas slip out here too, but don't believe them all. Wrap up, it gets cold on the road.",
     "truco.story.nacional.roca":
-      "Every province has its own truco, and away from home you play the way your host does. You have to win three partidos against each rival. If you lose the first, learn. If you lose the second, learn faster. I'll bring the thermos.",
+      "Every province has its own truco, and away from home you play the way your host does. You have to win three partidos against each rival. If you lose the first, learn. If you lose the second, learn faster. Of the señas you see, believe half. I'll bring the thermos.",
     "truco.story.mundial.roca":
-      "I have almost nothing left to teach you. Don't get emotional: I said almost. The masters of truco are here. You'll see each of them twice, and every partido has rules of its own: hear them before you sit down. Finish first, and Tiburón is waiting, the champion. And watch that lip.",
+      "I have almost nothing left to teach you. Don't get emotional: I said almost. The masters of truco are here. You'll see each of them twice, and every partido has rules of its own: hear them before you sit down. If one of these lets a seña slip, it didn't slip. Finish first, and Tiburón is waiting, the champion. And watch that lip.",
     "truco.story.leagues": "The leagues",
     "truco.story.barrial.area": "Barrio",
     "truco.story.provincial.area": "Province",
@@ -1047,6 +1049,8 @@ const messages = gameMessages({
       "Only the first goes up. Not you? Then you start again. I'm in no hurry.",
     "truco.story.invite.format.2":
       "On a tie, the points count. Losing by one isn't the same as losing by ten.",
+    "truco.story.invite.format.3":
+      "And watch their faces. When they get nervous a seña slips out, and nobody in the barrio can lie with their face.",
     "truco.story.invite.okay":
       "That's okay. In the meantime, play {name} one on one, or come to my classes.",
     "truco.story.invite.friendly": "Play {name}",

@@ -4,13 +4,15 @@
   import GameTable from "$lib/components/GameTable.svelte";
   import { TrucoSession } from "$lib/gameSession.svelte";
   import { play } from "$lib/audio.svelte";
+  import { profile } from "$lib/profile.svelte";
   import { preloadAvatars } from "$lib/avatar/preload";
   import { preloadDeck } from "$lib/cardPreload";
   import cheers from "$lib/truco/cheers";
   import { t } from "$lib/i18n.svelte";
   import { Lesson } from "$lib/story/lesson/lesson.svelte";
   import RocaTalk from "$lib/story/lesson/RocaTalk.svelte";
-  import { leagueOf, tell } from "$lib/story/partido";
+  import { leagueOf, tell, tellsAt } from "$lib/story/partido";
+  import { RIVAL_SEAT } from "$lib/story/tells.svelte";
   import { leaveRoca, story, taught } from "$lib/story/story.svelte";
   import TableShell from "$lib/table/TableShell.svelte";
   import type { TableView } from "$lib/table/types";
@@ -32,6 +34,16 @@
   $effect(() => {
     const { view } = game;
     if (league && view) untrack(() => void tell(view));
+  });
+
+  // Its rival lets a seña slip now and then, before moving.
+  const tells = tellsAt(game);
+  if (tells) game.holds = (latest) => tells.holds(latest);
+  onMount(() => () => tells?.stop());
+  $effect(() => {
+    const { view, busy } = game;
+    if (tells?.due && !busy && view?.hand_number === tells.due.mano)
+      untrack(() => tells.show(profile.timing.senaMs));
   });
 
   // Roca's lesson: he speaks between the moves, and at match point the story goes on.
@@ -105,6 +117,8 @@
       onAct={(a) => game.act(a)}
       nextDeal={lesson ? null : game.plan}
       onSena={view.mode === "interactive" ? (s, spot, ms) => game.sena(s, spot, ms) : undefined}
+      face={tells?.sena ? { seat: RIVAL_SEAT, sena: tells.sena } : null}
+      onFace={(s, ms) => tells?.copy(s, ms)}
       onLook={(s) => game.setLook(s)}
     />
     {#if lesson}<RocaTalk {lesson} onSkip={endLesson} />{/if}

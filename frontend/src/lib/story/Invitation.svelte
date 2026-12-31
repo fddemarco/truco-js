@@ -27,7 +27,11 @@
 
   // In a comic they have already met.
   const ASKS = [...(comicsOf(id).length ? [] : ["hello"]), "potential", "ask"];
-  const SAID = { ask: ASKS, again: ["askAgain"], format: ["format.0", "format.1", "format.2"] };
+  const SAID = {
+    ask: ASKS,
+    again: ["askAgain"],
+    format: ["format.0", "format.1", "format.2", "format.3"],
+  };
   let part = $state<keyof typeof SAID | "no">(story().declined ? "again" : "ask");
   let at = $state(0);
 
