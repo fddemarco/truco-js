@@ -181,9 +181,9 @@ Between the two parts of chapter 1 the player plays Roca at truco's own table, o
 
 
 - The achievement for beating the champion.
+- The pin of the avatar `roca_campeon`: it has two crossed matches, and in the comic it is the icon of the fósforos.
 - The end of the story's comic (chapter 6), and the three interludes. They are written in [the script](story-script.md), and [how to ask for its pictures](story-prompts.md) too.
 - Novata's own story, with partners and told in songs. It is planned in [its outline](novata-story.md), [its songs](novata-songs.md), [its script](novata-script.md) and [how it looks](novata-look.md).
-- The pin of the avatar `roca_campeon`: it has two crossed matches, and in the script it is Ignitro's logo.
 - With partners: 2 v 2 and 3 v 3.
 
 Why the progress is on the device: [the record](adr/2026-12-27-story-progress-stays-on-the-device.md). Why it looks like this: [the UI decision](ui-decisions/2026-12-27-the-story-is-a-map.md). Why the avatars are locked on the device and not by the API: [the record](adr/2026-12-27-avatars-are-won-on-the-device.md). Why fósforos and not money skip the waits: [the record](adr/2026-12-27-waits-are-skipped-with-fosforos-never-money.md). How the lesson gets its cards: [the record](adr/2026-12-28-a-lessons-cards-come-with-the-table.md), and how it looks: [the UI decision](ui-decisions/2026-12-28-roca-teaches-at-the-real-table.md).

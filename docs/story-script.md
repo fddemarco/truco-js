@@ -85,7 +85,7 @@ Every score on a table is kept with fire matches, as in any club. Four matches m
 - **The name:** IGNITRO, in capitals built out of matches, each letter a little crooked, as in the app. On dark cloth the wood is pale and the heads are red.
 - **The logo:** the app’s icon. Two green cat’s eyes on black, over the name in burning matches.
 - **The champion’s jacket:** black, with the name across the back from shoulder to shoulder, embroidered match by match. Ignitro gives one to whoever wins the Mundial. Tiburón has never worn his.
-- **The pin:** the logo in enamel, a black square as big as a thumbnail, on the left lapel. At that size we only read the two green eyes, and a line of small flames under them.
+- **The pin:** the icon of the fósforos, on the left lapel: a burning match between two red heads.
 - **At the tournaments:** the name is on the cloth over the door of the hall (chapter 2), over the stage of the theatre (chapter 3), and in bronze over the doors of the Mundial (chapter 4). The logo is on the front of the scoreboard in the old final (chapter 5).
 - **Where it never is:** on the old cards, the last match or the empty chair, or on the street of the club. In the club it only comes in on the jacket and its pin.
 
@@ -100,7 +100,7 @@ Every score on a table is kept with fire matches, as in any club. Four matches m
   - **Chapters 5 and 6:** the cap, the sunglasses, and a black sweater with a high neck instead of the hoodie.
 - **The pupil:** the other one, always dressed as on the first night, with the beanie and the same scarf, with sleeves that are too long and a pocket where everything fits.
 - **Roca:** in his seventies and thin, with a straight back. A black beret, thick white eyebrows and moustache, a brown cardigan with one button that doesn’t match, a grey shirt closed to the neck, and dark trousers with a crease. He moves slowly and never wastes a gesture.
-- **Roca the champion:** no beret, white hair combed back, a wine tie, and the black suit of an Ignitro champion: the name on the back of its jacket and the logo on its pin.
+- **Roca the champion:** no beret, white hair combed back, a wine tie, and the black suit of an Ignitro champion: the name on the back of its jacket and its pin.
 - **The regulars of the club:** always the same six. A bald man with a yellow moustache; a woman with a bun and round glasses; a thin man in a red cap; a big man in braces; an old lady with a shawl and a fan; and the barman, with a cloth on his shoulder.
 
 ## Chapter 1: Un cuatro
@@ -525,7 +525,7 @@ The hall is where the Mundial opens, and each rival then waits in their own city
 | 1.2a | `emptied` | The last people leave the hall. You and Tiburón stay with the cup between you, and confetti on the floor. |  | La gente se va. Quedan vos, él y la copa. | NEW ×2, TRANSITION |
 | 1.3 | `plate` | He turns the cup, so that you see the plate: 29-3. |  | **Tiburón:** ¿Ves el resultado?<br>**Tiburón:** El tres soy yo. | NEW, KEY, MOTIF |
 | 1.3a | `sepia` | Closer and closer to the plate, in three slices. The gold turns to sepia, and the lines of the engraved 29 and 3 become matches: five closed squares and an open one, and three alone. |  |  | NEW, TRANSITION |
-| 2.1 | `board` | In sepia: the scoreboard, 29 and 3 in matches. The 29 lacks only its last diagonal. On its side, only two hands and a pin with two green eyes, the one colour in the sepia. Between the players, one match waits on the felt. |  | La final. A uno le faltaba un solo tanto. | NEW, KEY, GAMEPLAY |
+| 2.1 | `board` | In sepia: the scoreboard, 29 and 3 in matches. The 29 lacks only its last diagonal. On its side, only two hands. Between the players, one match waits on the felt. |  | La final. A uno le faltaba un solo tanto. | NEW, KEY, GAMEPLAY |
 | 2.2 | `sweat` | Tiburón, younger, sweating. Behind him nobody breathes. |  | Enfrente, un Tiburón muy joven ya no tenía nada que hacer. | NEW |
 | 2.3 | `leaves` | The two hands leave three cards face down, away from the play, next to the match that waits. |  | Dejó las cartas sin mostrarlas.<br>«Así no tiene gracia», dijo. | NEW, KEY, MOTIF |
 | 2.4 | `walkout` | A back in a bright doorway, with IGNITRO across the jacket. In the front row, Promesera reaches out to him, next to the chair she was keeping. Escribana looks away. |  | Ella le guardaba la silla. Él pasó de largo. | REUSE chapter 3, 3.2 (+ the jacket and the two of them), KEY |
@@ -645,7 +645,7 @@ Each one gets a reference sheet before the drawings start.
 | Prop | What never changes | Its journey |
 | --- | --- | --- |
 | The old photo | Dark frame, Roca from the waist up in the suit, cup in hand; under it, 29-3 | Behind a shine in chapters 1 and 4, clear in 5, next to the new one in 6 |
-| The suit | Black, wine tie, IGNITRO in matches across the back of the jacket, and the logo on the pin | On the old photo, on the two hands of the final, on Roca from chapter 5, on you at the end |
+| The suit | Black, wine tie, IGNITRO in matches across the back of the jacket, and the pin of the fósforos | On the old photo, on the two hands of the final, on Roca from chapter 5, on you at the end |
 | The suit bag | Long, grey, with a zip | On the bus, on the plane, gone from the bench, empty at the club |
 | The lucky four | Four of cups, one corner bent | Your hand, the pupil’s pocket, yours, the new photo’s frame |
 | The last four | Four of coins, new. The four of cups isn’t in the deck any more, and lies on the table in plain sight | Your hand, Roca’s pocket |
