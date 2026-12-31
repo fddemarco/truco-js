@@ -5,7 +5,7 @@ What the mode does today is in [story-mode.md](story-mode.md).
 Chapters 1 to 3 are in the app, with Novato as the player: their shots are in `frontend/src/lib/story/comics/`, `opening.ts` and `teacher.ts` for the first, `road.ts` for the second and `country.ts` for the third. The rest still has to be drawn.
 **This is not a prompt.** A row of these tables says what happens, and leaves out what the rest of the document says. How to ask an image model for a drawing is in [story-prompts.md](story-prompts.md).
 
-Ninth draft: 187 drawings, 175 for the main story and 12 in three optional interludes. 67 of them are transitions that join one scene to the next.
+Ninth draft: 188 drawings, 176 for the main story and 12 in three optional interludes. 67 of them are transitions that join one scene to the next.
 
 ## The story
 
@@ -52,7 +52,7 @@ The partido against Roca isn’t part of the Mundial, which you have already won
 ## How it is told
 
 - **What is told and what is said go in a box** under the drawing, as in the games of the nineties: who speaks, their face, and the line written letter by letter. One to three lines to a drawing, of some twelve words each. The narrator speaks to you.
-- **Over the drawing** there are only cantos, a laugh or a score, in six words at most. The other balloons of chapters 4 to 6 below were written before the box: they go in it, with the lines that tell the rest still to be written.
+- **Over the drawing** there are only cantos, a laugh or a score, in six words at most. The other balloons of chapters 5 and 6 below were written before the box: they go in it, with the lines that tell the rest still to be written.
 - One drawing at a time fills the screen, always wide (16:9), and the camera may move over it. Each tap brings the next one. The first number of a drawing is its scene.
 - A drawing of “the whole width”, “half a page” or “a whole page” is one that needs weight: the player gives it a flash, a slower camera or more time.
 - “In slices” is one drawing cut in columns, and the player shows them one after the other.
@@ -404,7 +404,7 @@ How alike the two of you have become.
 
 ## Chapter 4: Rumbo al Mundial
 
-25 drawings, 11 of them transitions.
+26 drawings, 11 of them transitions. Its pictures are being made, and what the box says is a first draft.
 
 ### Your room and the street, by day (0.1 to 1.1a)
 
@@ -440,37 +440,41 @@ How alike the two of you have become.
 - **At the back:** a round clock as tall as two people, and under it the cup in a glass case with its own light. The cup is gold, with two handles and a wide foot, and a plate that says 29-3. Behind it, a door with a dark curtain.
 - **People:** forty or fifty players, straight and silent, with their hands on their knees. Judges in grey, with a white glove on the right hand.
 - **The practice tables:** Fanfarrón leans back in his chair, with his coat open and a star in each eye. Calculadora sits very straight, with thin round glasses that reflect three cards.
-- **How we see it:** 2.1 from the doors, at your height, with the rows going away to the clock. 2.4b from above, the only small shape that moves. 3.1 from behind the cup, with your face through the glass. 3.3 and 3.4 from the front of the case: your face, the cup and Tiburón’s reflection on top of each other. 3.4a from under the clock. 3.5 and 3.6 from your chair. 3.6a from the highest step. 4.1 with eight tall slices, one for each, lit from above against black.
+- **How we see it:** 2.1 from the doors, at your height, with the rows going away to the clock. 2.4b from above, the only small shape that moves. 3.1 from behind the cup, with your face through the glass. 3.3 and 3.4 from the front of the case: your face, the cup and Tiburón’s reflection on top of each other. 3.4a from under the clock. 3.5 and 3.6 from your chair. 3.6a from the highest step. 4.1 and 4.1a with four tall slices each, one for each player, lit from above against black.
 
 ### What happens in each drawing
 
-| Drawing | What we see | Words | Tags |
-| --- | --- | --- | --- |
-| 0.1 | Your room, no longer bare: a mate, a plant, a horseshoe, a stone from the sea. You close the suitcase on the bed. |  | NEW ×2, TRANSITION |
-| 0.2 | From your window, the club by day. A taxi waits at the entrance with its boot open, and people are coming out to the pavement. |  | NEW, TRANSITION |
-| 1.1 | The club says goodbye. From a pocket, the pupil takes the four of the first night, one corner bent, and gives it to you. | Para la suerte. | NEW ×2, MOTIF |
-| 1.1a | Through the back window of the taxi, the club and everyone waving get smaller. You are holding the four. |  | NEW ×2, TRANSITION |
-| 1.1b | The airport, with a plane behind a wall of glass. Your suitcase goes away on the belt, and Roca won’t let go of his suit bag. |  | NEW ×2, TRANSITION |
-| 1.2 | The plane, everyone asleep. Roca has a hand on the zip of the suit bag. | Caption: Rumbo al Mundial. | NEW ×2, MOTIF |
-| 1.3 | He sees that you are awake. You both pretend to sleep. |  | REUSE 1.2 (face) ×2 |
-| 1.3a | Morning light in the plane’s round window. Below, a city with no end. |  | NEW, TRANSITION |
-| 1.3b | The entrance of the building, from the foot of its steps: columns, flags of many countries, and the two of you very small. |  | NEW ×2, TRANSITION |
-| 1.3c | A long corridor, from behind you. At the end are a rope and two open doors, with a bright room beyond. |  | NEW ×2, TRANSITION |
-| 2.1 | The whole width: a huge hall, rows of tables, one clock. Nobody talks. |  | NEW, KEY |
-| 2.2 | The old doorman sees Roca and lifts the rope, without asking for his pass. |  | NEW |
-| 2.3 | Roca doesn’t step over it. | Yo espero acá. | NEW ×2, KEY |
-| 2.4 | You pull his sleeve. He straightens the hood on your shoulders. | Ya sabés. | REUSE 2.3 (+ hands) ×2 |
-| 2.4a | You step over the rope and look back. Roca sits down on a bench by the door, with the suit bag on his knees. |  | NEW ×2, TRANSITION |
-| 2.4b | You walk alone between the rows of tables. Something golden shines at the end. |  | NEW ×2, TRANSITION |
-| 3.1 | Alone, in front of the cup. Its plate says 29-3. |  | NEW ×2, MOTIF |
-| 3.2 | You remember the photo in the club, and the shine over the face. |  | REUSE chapter 1, 7.1 (light), MOTIF |
-| 3.3 | In the glass of the case, Tiburón is behind you. | ¿Te gusta? | NEW ×2, KEY |
-| 3.4 | He looks at the cup without love. | A mí tampoco. | REUSE 3.3 (face) ×2 |
-| 3.4a | The one clock strikes the hour. Tiburón walks away, and all over the hall people sit down to practise. |  | NEW, TRANSITION |
-| 3.5 | A practice table. Fanfarrón scratches his nose at you. You don’t smile, and you don’t bite your lip. |  | NEW ×2, KEY, MOTIF |
-| 3.6 | Another. Calculadora’s cards are reflected in her glasses. You look away. |  | NEW ×2, KEY |
-| 3.6a | The lamps go out row by row, until only one table is lit. The players look up. |  | NEW, TRANSITION |
-| 4.1 | A whole page: the eight, a slice each, and Tiburón the last. |  | NEW, KEY |
+| Drawing | Shot | What we see | Over the picture | In the box | Tags |
+| --- | --- | --- | --- | --- | --- |
+| 0.1 | `packing` | Your room, no longer bare: a mate, a plant, a horseshoe, a stone from the sea. You close the suitcase on the bed. |  | La pieza ya no está vacía: cada viaje dejó algo.<br>Cerrás la valija. Esta vez vas más lejos que nunca. | NEW ×2, TRANSITION |
+| 0.2 | `taxi` | From your window, the club by day. A taxi waits at the entrance with its boot open, and people are coming out to the pavement. |  | Abajo te espera un taxi. Y no es lo único que te espera. | NEW, TRANSITION |
+| 1.1 | `goodbye` | The club says goodbye. From a pocket, the pupil takes the four of the first night, one corner bent, and gives it to you. |  | El club entero salió a despedirte.<br>**Novata:** Tomá. Para la suerte.<br>Es el cuatro de la primera noche. Lo guardó todo este tiempo. | NEW ×2, MOTIF |
+| 1.1a | `wave` | Through the back window of the taxi, the club and everyone waving get smaller. You are holding the four. |  | El barrio se hace chiquito. El cuatro viaja en tu mano. | NEW ×2, TRANSITION |
+| 1.1b | `airport` | The airport, with a plane behind a wall of glass. Your suitcase goes away on the belt, and Roca won’t let go of his suit bag. |  | Tu valija se va sola por la cinta.<br>**Roca:** La funda viaja conmigo. | NEW ×2, TRANSITION |
+| 1.2 | `plane` | The plane, everyone asleep. Roca has a hand on the zip of the suit bag. |  | Rumbo al Mundial. Todo el avión duerme.<br>Roca, no. Tiene la mano en el cierre de la funda. | NEW ×2, MOTIF |
+| 1.3 | `pretend` | He sees that you are awake. You both pretend to sleep. |  | Se da cuenta de que lo mirás. Los dos se hacen los dormidos.<br>**Roca:** Si no dormís, contestá. | REUSE 1.2 (face) ×2 |
+| 1.3a | `landing` | Morning light in the plane’s round window. Below, a city with no end. |  | Amanece. Allá abajo hay una ciudad que no termina nunca. | NEW, TRANSITION |
+| 1.3b | `palace` | The entrance of the building, from the foot of its steps: columns, flags of many countries, and the two of you very small. |  | El Mundial. Vinieron de todas partes, y nadie se saluda.<br>**Roca:** Muchos escalones para jugar al truco. | NEW ×2, TRANSITION |
+| 1.3c | `corridor` | A long corridor, from behind you. At the end are a rope and two open doors, with a bright room beyond. |  | Cuanto más cerca está la puerta, más despacio camina Roca. | NEW ×2, TRANSITION |
+| 2.1 | `hall` | The whole width: a huge hall, rows of tables, one clock. Nobody talks. |  | Cuarenta mesas y un solo reloj.<br>Ni un mate, ni una risa. Nadie habla. | NEW, KEY |
+| 2.2 | `doorman` | The old doorman sees Roca and lifts the rope, without asking for his pass. |  | El portero ve a Roca y levanta la soga. No le pide el pase. | NEW |
+| 2.3 | `rope` | Roca doesn’t step over it. |  | Vos ya cruzaste. Roca, no.<br>**Roca:** Yo espero acá. | NEW ×2, KEY |
+| 2.4 | `hood` | You pull his sleeve. He straightens the hood on your shoulders. |  | Le tirás de la manga. Él te acomoda la capucha.<br>**Roca:** Ya sabés. | REUSE 2.3 (+ hands) ×2 |
+| 2.4a | `bench` | You step over the rope and look back. Roca sits down on a bench by the door, with the suit bag on his knees. |  | Se sienta en un banco, con la funda sobre las rodillas. | NEW ×2, TRANSITION |
+| 2.4b | `alone` | You walk alone between the rows of tables. Something golden shines at the end. |  | De este lado de la soga, nadie te habla al oído.<br>Al fondo, algo brilla. | NEW ×2, TRANSITION |
+| 3.1 | `cup` | Alone, in front of the cup. Its plate says 29-3. |  | La copa del mundo. En la chapa hay un resultado: 29-3. | NEW ×2, MOTIF |
+| 3.2 | `memory` | You remember the photo in the club, and the shine over the face. |  | Ya viste esos números, en el club, debajo de una foto vieja.<br>Un reflejo tapaba la cara. | REUSE chapter 1, 7.1 (light), MOTIF |
+| 3.3 | `shark` | In the glass of the case, Tiburón is behind you. |  | **Tiburón:** ¿Te gusta?<br>Es Tiburón, el campeón. No lo escuchaste llegar. | NEW ×2, KEY |
+| 3.4 | `loveless` | He looks at the cup without love. |  | **Tiburón:** A mí tampoco.<br>Mira la copa como se mira una deuda. | REUSE 3.3 (face) ×2 |
+| 3.4a | `clock` | The one clock strikes the hour. Tiburón walks away, and all over the hall people sit down to practise. |  | El reloj da la hora. Tiburón se va, y todos se sientan a practicar. | NEW, TRANSITION |
+| 3.5 | `nose` | A practice table. Fanfarrón scratches his nose at you. You don’t smile, and you don’t bite your lip. |  | Fanfarrón se rasca la nariz para hacerte reír.<br>No te reís. Y no te mordés el labio. | NEW ×2, KEY, MOTIF |
+| 3.6 | `glasses` | Another. Calculadora’s cards are reflected in her glasses. You look away. |  | En los anteojos de Calculadora se reflejan sus cartas.<br>Mirás para otro lado. | NEW ×2, KEY |
+| 3.6a | `lamps` | The lamps go out row by row, until only one table is lit. The players look up. |  | Las luces se apagan, fila por fila. Queda una sola mesa. | NEW, TRANSITION |
+| 4.1 | `four` | Half a page: the first four, a slice each. |  | Fanfarrón, Maníaca, Cazadora y Cabulera. | NEW, KEY |
+| 4.1a | `champion` | Half a page: the other four, and Tiburón the last. |  | Sombra, Calculadora y Voltio. Y el último, Tiburón.<br>Cada uno te espera en su ciudad. Y Roca, en la puerta. | NEW, KEY |
+
+Roca’s class of the Mundial comes after 1.3, in the dark of the plane (`teaches`).
+The hall is where the Mundial opens, and each rival then waits in their own city, as on the map: the last line says so.
 
 ## Chapter 5: 29 a 3
 
@@ -655,11 +659,11 @@ Each one gets a reference sheet before the drawings start.
 | Chapter 1 | 32 | done for Novato | | 19, Novata’s |
 | Chapter 2 | 22 | done for Novato | | 15, Novata’s |
 | Chapter 3 | 30 | done for Novato | | 22, Novata’s |
-| Chapter 4 | 25 | 21 | 4 | 42 |
+| Chapter 4 | 26 | 22 | 4 | 43 |
 | Chapter 5 | 27 | 21 | 6 | 39 |
 | Chapter 6 | 39 | 31 | 8 | 53 |
 | Three interludes | 12 | 9 | 3 | 21 |
-| Total | 187 | 82 | 21 | 211 |
+| Total | 188 | 83 | 21 | 212 |
 
 - **Files** counts Novato’s and Novata’s versions apart. The second is made by editing the first: the same picture with the other avatar in it.
 - **Clothes** don’t multiply anything: each chapter is seen at one point of the story, so you wear one outfit in it.
