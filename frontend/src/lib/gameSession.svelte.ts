@@ -48,6 +48,11 @@ export class TrucoSession extends TableSession<GameView, Beat> {
       this.hostBots = import("$lib/bots/host").then((m) => new m.HostBots(gameId, hosted));
   }
 
+  /** The cards dealt to a bot this browser plays, in the sim's codes. */
+  async botHand(seat: number): Promise<number[] | null> {
+    return (await this.hostBots)?.hand(seat) ?? null;
+  }
+
   /** The table with the due mate's cantos too: theirs, in turn, before one's own out of turn. */
   private withCantos(view: GameView | null): GameView | null {
     const due = this.dueNow(view);

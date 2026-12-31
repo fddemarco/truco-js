@@ -9,6 +9,13 @@ import type { VersionId } from "../setup/variants.ts";
 export const TIER_IDS = ["barrial", "provincial", "nacional", "mundial"] as const;
 export type TierId = (typeof TIER_IDS)[number];
 
+/** What a rival's face gives away ($lib/story/tells): in how many manos a seña slips, and how many of
+ * those are true. */
+export interface TellChances {
+  chance: number;
+  truth: number;
+}
+
 export interface Rival {
   id: string;
   /** A proper name, the same in every language. */
@@ -20,6 +27,10 @@ export interface Rival {
   bot: string;
   /** The version of truco played against them; none: the reglamento. */
   version?: VersionId;
+  /** Their own tells, instead of their league's. */
+  tells?: TellChances;
+  /** Makes the player's señas back at them. */
+  mirrors?: boolean;
 }
 
 export interface Tier {
@@ -30,6 +41,8 @@ export interface Tier {
   legs: 1 | 2;
   /** The partidos of a match: whoever wins most of them wins it. */
   bestOf: 1 | 3 | 5;
+  /** What its rivals' faces give away. */
+  tells: TellChances;
   /** In the order the player meets them, the hardest last. */
   rivals: readonly Rival[];
   /** What each partido's version of truco is drawn from (`versionFor`), instead of the rival's. */
@@ -42,6 +55,9 @@ export interface Tier {
   series?: { bestOf: number; target: number };
 }
 
+/** The two best give nothing away: seven of each eight of their señas are false. */
+const STONE_FACE: TellChances = { chance: 0.15, truth: 0.125 };
+
 export const TIERS: Record<TierId, Tier> = {
   barrial: {
     id: "barrial",
@@ -50,6 +66,7 @@ export const TIERS: Record<TierId, Tier> = {
     bestOf: 1,
     trip: 1,
     rest: 60,
+    tells: { chance: 0.3, truth: 1 },
     rivals: [
       {
         // Roca's other pupil: whichever of the two the player isn't (`meet`).
@@ -82,6 +99,7 @@ export const TIERS: Record<TierId, Tier> = {
     bestOf: 1,
     trip: 5,
     rest: 4 * 60,
+    tells: { chance: 0.2, truth: 0.75 },
     rivals: [
       {
         id: "payador",
@@ -120,6 +138,7 @@ export const TIERS: Record<TierId, Tier> = {
     bestOf: 5,
     trip: 30,
     rest: 12 * 60,
+    tells: { chance: 0.15, truth: 0.5 },
     rivals: [
       {
         id: "chispa",
@@ -170,6 +189,7 @@ export const TIERS: Record<TierId, Tier> = {
     versions: ["reglamento", "mendocino", "tucumano", "cordobes", "bonaerense"],
     trip: 60,
     rest: 24 * 60,
+    tells: { chance: 0.15, truth: 0.25 },
     rivals: [
       {
         id: "fanfarron",
@@ -226,6 +246,7 @@ export const TIERS: Record<TierId, Tier> = {
         character: "tiburon_mundial",
         place: { es: "Sídney", en: "Sydney" },
         bot: "deep-32-long~5",
+        tells: STONE_FACE,
       },
     ],
     series: { bestOf: 10, target: 30 },
@@ -240,6 +261,8 @@ export const ROCA: Rival = {
   character: "roca_campeon",
   place: { es: "El club", en: "The club" },
   bot: "deep-32-long",
+  tells: STONE_FACE,
+  mirrors: true,
 };
 export const FINAL_TARGET = 30;
 

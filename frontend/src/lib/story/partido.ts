@@ -1,6 +1,7 @@
 /** A partido of the story at the table: dealing it, and telling the story how it ended. */
 import { speedOf } from "$lib/animation";
 import { api, type GameView, type SeatSetup } from "$lib/api/client";
+import type { TrucoSession } from "$lib/gameSession.svelte";
 import { t } from "$lib/i18n.svelte";
 import { log } from "$lib/log";
 import { profile } from "$lib/profile.svelte";
@@ -9,6 +10,7 @@ import { withVersion } from "$lib/setup/variants";
 import { createTable } from "$lib/table/create";
 import { versionFor } from "./league";
 import { finish, look, rivalOf, sit, story, versionIn, type Kind } from "./story.svelte";
+import { RIVAL_SEAT, Tells } from "./tells.svelte";
 import { FINAL_TARGET, TIER_IDS, TIERS, type Rival, type TierId } from "./tiers";
 
 /** Where a table goes when it is over: its league, or null if it isn't the story's. */
@@ -101,6 +103,20 @@ export async function dealFriendly(
   if ("error" in table) return table;
   log.info("story.friendly", { game_id: table.id });
   return { path: `/play/${table.id}` };
+}
+
+/** The rival's face in a partido of the story; null at any other table. */
+export function tellsAt(game: TrucoSession): Tells | null {
+  const { table } = story();
+  if (table?.id !== game.gameId) return null;
+  const rival = rivalOf(table.tier, table.kind, table.rival);
+  return new Tells({
+    id: table.id,
+    chances: rival.tells ?? TIERS[table.tier].tells,
+    mirrors: rival.mirrors,
+    hand: () => game.botHand(RIVAL_SEAT),
+    release: () => void game.refresh(),
+  });
 }
 
 /** Tell the story about a game on the table, whichever it is: it only listens to its own, once

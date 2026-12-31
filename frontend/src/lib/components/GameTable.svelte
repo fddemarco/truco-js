@@ -100,6 +100,10 @@
     /** The next deal, between manos: who cuts, whether it's this device, when it happens. */
     nextDeal?: { endsAt: number } | null;
     onSena?: (sena: Sena, spot: BodySpot, durationMs: number) => void;
+    /** The face a seat makes that is no seña of the game (a rival's in the story). */
+    face?: { seat: number; sena: Sena } | null;
+    /** The viewer made a seña that is only a face (`onlyFaces`), and for how long. */
+    onFace?: (sena: Sena, durationMs: number) => void;
     /** The camera turned to another player across. */
     onLook?: (seat: number) => void;
     /** The seats this same person plays (their whole team), the viewer's included. */
@@ -121,6 +125,8 @@
     onAct,
     nextDeal = null,
     onSena,
+    face = null,
+    onFace,
     onLook,
     mates = [],
     onMate,
@@ -278,7 +284,7 @@
   const senas = $derived(display.at(view.senas, now + offset, profile.timing.senaMs));
   function senaOf(seat: number) {
     if (view.me !== null && seat === view.me) return making ?? undefined;
-    const made = waiting.showing.get(seat);
+    const made = waiting.showing.get(seat) ?? (face?.seat === seat ? face.sena : undefined);
     if (made) return { sena: made, spot: SPOTS[made][0] };
     if (view.me !== null && seat !== focus) return undefined;
     return senas.get(seat);
@@ -411,10 +417,11 @@
   // The seña being made, shown on the viewer's own face while held: a key, the bar, the
   // phone's tray or the camera (never the server's copy, which only arrives once it is sent).
   let making = $state<{ code: string; sena: Sena; spot: BodySpot } | null>(null);
-  // One against one there is no partner, so a seña is no move: the phone still makes the face, at
+  // One against one there is no partner, so a seña is no move: it still makes the face, at
   // any time, and it is never sent. No bot reads it.
-  const onlyFaces = $derived(mobile && view.seats.length === 2);
-  /** The phone's way to them, for whoever plays the whole team too: they can mislead the rivals. */
+  const onlyFaces = $derived(view.seats.length === 2);
+  /** Whether the viewer can make any, whoever plays the whole team too: they can mislead the
+   * rivals. */
   const senasTray = $derived(view.me !== null && (senasHere || onlyFaces));
   /** Whether the viewer can make this seña now: any time when timed, else a legal move. */
   function canSena(sena: Sena): boolean {
@@ -425,7 +432,7 @@
   }
   /** A seña made and let go: a move of the turn in strict mode, a timed seña otherwise. */
   function senaMade(sena: Sena, _spot: BodySpot, durationMs: number) {
-    if (onlyFaces) return;
+    if (onlyFaces) return onFace?.(sena, durationMs);
     const move = senaMove(sena, durationMs, busy ? [] : view.actions, timedSenas && !!onSena);
     if (move?.kind === "act") onAct(move.action);
     else if (move) onSena?.(move.sena, move.spot, move.durationMs);
@@ -446,7 +453,7 @@
   // The keys on the cards, the cantos and the señas (a computer): Tab shows or hides them.
   const keyHints = $derived(profile.keyHints && appScreen.keys);
   // The señas bar goes with them, but stays where there is no Tab to bring it back (a tablet).
-  const senaBar = $derived(senasHere && (profile.keyHints || !appScreen.keys));
+  const senaBar = $derived(senasTray && (profile.keyHints || !appScreen.keys));
   // The hand as dealt this mano: each card keeps its key after the others are played (S D F
   // on cards 1 2 3; playing the second leaves S and F where they were).
   let dealtBefore = { hand: -1, cards: {} as Record<number, CardModel[]> }; // by seat

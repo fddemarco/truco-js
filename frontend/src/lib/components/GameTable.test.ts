@@ -1121,7 +1121,11 @@ describe("GameTable on a phone", () => {
     vi.useFakeTimers();
     for (const mode of ["strict", "interactive"] as const) {
       const view = makeView({ mode, actions: [], to_act: 1 });
-      const { onAct, onSena } = setup({ ...view, seats: view.seats.slice(0, 2) }, mobile);
+      const onFace = vi.fn();
+      const { onAct, onSena } = setup(
+        { ...view, seats: view.seats.slice(0, 2) },
+        { ...mobile, onFace },
+      );
       const face = () => screen.getByTestId("sena-trigger").querySelector("img")!.src;
       const rest = face();
       await fireEvent.click(screen.getByTestId("sena-button"));
@@ -1130,10 +1134,33 @@ describe("GameTable on a phone", () => {
       await fireEvent.pointerDown(wink, { pointerId: 1 });
       await fireEvent.pointerUp(wink, { pointerId: 1 });
       expect(face()).not.toBe(rest);
+      expect(onFace).toHaveBeenCalledExactlyOnceWith("sena_02", SENA_TAP_MS);
       expect(onAct).not.toHaveBeenCalled();
       expect(onSena).not.toHaveBeenCalled();
       cleanup();
     }
+  });
+
+  it("makes it with a key or the bar on a computer, and shows the rival's", async () => {
+    vi.useFakeTimers();
+    const { seats, ...rest } = makeView({ actions: [], to_act: 1 });
+    const onFace = vi.fn();
+    const { onAct, onSena } = setup(
+      { ...rest, seats: seats.slice(0, 2) },
+      { layout: "desktop", onFace, face: { seat: 1, sena: "sena_01" } },
+    );
+    expect(shown(screen.getByTestId("sena-bar"))).toBe(true);
+    const src = (seat: number) =>
+      screen.getByTestId(`seat-${seat}`).querySelector("img[data-variant]")?.getAttribute("src");
+    expect(src(1)).toBe(avatarSrc(characterFor(1), "sena_01"));
+    await fireEvent.keyDown(window, { code: "Digit8" });
+    vi.advanceTimersByTime(SENA_PRESS_MS + 700);
+    await tick();
+    expect(src(0)).toBe(avatarSrc(characterFor(0), "sena_12"));
+    await fireEvent.keyUp(window, { code: "Digit8" });
+    expect(onFace).toHaveBeenCalledExactlyOnceWith("sena_12", 700);
+    expect(onAct).not.toHaveBeenCalled();
+    expect(onSena).not.toHaveBeenCalled();
   });
 
   it("makes a seña from the tray, short with a tap and longer held", async () => {

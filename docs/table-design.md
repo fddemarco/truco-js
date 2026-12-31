@@ -353,9 +353,11 @@ the bottom right on a computer and along the bottom on a phone:
   enabled; the others are dimmed in place.
 - **On a phone: a tray of faces** (`SenaTray`), the same eight in the same order with what each
   means, opened from the Señas button in the last row of the moves or from your face at the table.
-  Every mode has it, the whole team and 1 v 1 too, where a seña is only a face (`onlyFaces`), never sent. It covers the hand and the
+  Every mode has it, the whole team too. It covers the hand and the
   buttons, never the players. A tap makes a seña of 0.8 s (`SENA_TAP_MS`), holding makes it
   longer, and it closes once one is made.
+- **In 1 v 1 a seña is only a face** (`onlyFaces`), on the phone and on the computer: made at any
+  time and never sent. In the story mode the rivals' slip too ([its tells](story-mode.md#the-tells)).
 - **The bar is part of the key hints.** Tab hides it with the keys. Keys 1–8 still make
   señas while it is hidden.
 - **Señas are seen face to face:** only the player across in focus (14.4). The table shows
