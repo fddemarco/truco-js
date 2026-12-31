@@ -99,12 +99,12 @@ describe("Roca's classes", () => {
     setStory({ hero: "novato", won: ["barrial", "provincial", "nacional"] });
     expect(openClasses()).toEqual([...TIER_IDS]);
     const told = COMIC_IDS.flatMap(shotsOf).flatMap(({ teaches }) => teaches ?? []);
-    expect(told).toEqual(["provincial", "nacional"]);
-    expect(TIER_IDS.filter(classDue)).toEqual(["mundial"]);
+    expect(told).toEqual(["provincial", "nacional", "mundial"]);
+    expect(TIER_IDS.filter(classDue)).toEqual([]);
   });
 
-  it("is had once before the Mundial, and stays on its page", async () => {
-    setStory({ hero: "novato", won: ["barrial", "provincial", "nacional"] });
+  it("is had once by itself where no comic is drawn for the player, and stays on the page", async () => {
+    setStory({ hero: "novata", won: ["barrial", "provincial", "nacional"] });
     render(StoryPage, { id: "mundial" });
     expect(screen.getByTestId("class-scene")).toBeTruthy();
     expect(screen.queryByTestId("story-map")).toBeNull();

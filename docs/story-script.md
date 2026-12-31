@@ -2,7 +2,7 @@
 
 It tells the whole end of the story.
 What the mode does today is in [story-mode.md](story-mode.md).
-Chapters 1 to 3 are in the app, with Novato as the player: their shots are in `frontend/src/lib/story/comics/`, `opening.ts` and `teacher.ts` for the first, `road.ts` for the second and `country.ts` for the third. The rest still has to be drawn.
+Chapters 1 to 4 are in the app, with Novato as the player: their shots are in `frontend/src/lib/story/comics/`, `opening.ts` and `teacher.ts` for the first, `road.ts` for the second, `country.ts` for the third and `world.ts` for the fourth. The rest still has to be drawn.
 **This is not a prompt.** A row of these tables says what happens, and leaves out what the rest of the document says. How to ask an image model for a drawing is in [story-prompts.md](story-prompts.md).
 
 Ninth draft: 188 drawings, 176 for the main story and 12 in three optional interludes. 67 of them are transitions that join one scene to the next.
@@ -659,11 +659,11 @@ Each one gets a reference sheet before the drawings start.
 | Chapter 1 | 32 | done for Novato | | 19, Novata’s |
 | Chapter 2 | 22 | done for Novato | | 15, Novata’s |
 | Chapter 3 | 30 | done for Novato | | 22, Novata’s |
-| Chapter 4 | 26 | 22 | 4 | 43 |
+| Chapter 4 | 26 | done for Novato | | 18, Novata’s |
 | Chapter 5 | 27 | 21 | 6 | 39 |
 | Chapter 6 | 39 | 31 | 8 | 53 |
 | Three interludes | 12 | 9 | 3 | 21 |
-| Total | 188 | 83 | 21 | 212 |
+| Total | 188 | 61 | 17 | 187 |
 
 - **Files** counts Novato’s and Novata’s versions apart. The second is made by editing the first: the same picture with the other avatar in it.
 - **Clothes** don’t multiply anything: each chapter is seen at one point of the story, so you wear one outfit in it.

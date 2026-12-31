@@ -11,6 +11,7 @@ import { COUNTRY } from "./country";
 import { OPENING } from "./opening";
 import { ROAD } from "./road";
 import { TEACHER } from "./teacher";
+import { WORLD } from "./world";
 
 /** The words over a picture: a canto, a laugh, a score. All of it is in percent of the picture: `x` and `y` are the middle,
  * `size` the height of the letters, so that they stay inside the balloon that is drawn there. */
@@ -73,6 +74,7 @@ const COMICS = {
   teacher: TEACHER,
   road: ROAD,
   country: COUNTRY,
+  world: WORLD,
 } satisfies Record<string, Shot[]>;
 export type ComicId = keyof typeof COMICS;
 export const COMIC_IDS = Object.keys(COMICS) as ComicId[];
@@ -95,4 +97,5 @@ export const DRAWN: Record<ComicId, readonly Hero[]> = {
   teacher: ["novato"],
   road: ["novato"],
   country: ["novato"],
+  world: ["novato"],
 };

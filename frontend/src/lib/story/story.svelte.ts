@@ -239,6 +239,7 @@ const OPENS: Partial<Record<TierId, readonly ComicId[]>> = {
   barrial: ["opening", "teacher"],
   provincial: ["road"],
   nacional: ["country"],
+  mundial: ["world"],
 };
 
 /** A league's comics, if it has any with this player in them. */

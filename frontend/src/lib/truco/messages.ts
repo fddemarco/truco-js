@@ -263,6 +263,90 @@ const messages = gameMessages({
     "truco.comic.country.rivals.1": "Cada lugar, su truco.",
     "truco.comic.country.rivals.alt":
       "Los cinco rivales en el escenario de un teatro, bajo un cartel que dice Ignitro.",
+    "truco.comic.world.taxi.0": "Abajo te espera un taxi. Y no es lo único que te espera.",
+    "truco.comic.world.taxi.alt":
+      "Desde tu ventana, de día: un taxi con el baúl abierto y los vecinos en la puerta del club.",
+    "truco.comic.world.goodbye.0": "El club entero salió a despedirte.",
+    "truco.comic.world.goodbye.1": "Tomá. Para la suerte.",
+    "truco.comic.world.goodbye.2": "Es el cuatro de la primera noche. Lo guardó todo este tiempo.",
+    "truco.comic.world.goodbye.alt":
+      "Novata te da un cuatro de copas con una punta doblada. Detrás, el club entero saluda.",
+    "truco.comic.world.wave.0": "El barrio se hace chiquito. El cuatro viaja en tu mano.",
+    "truco.comic.world.wave.alt":
+      "Por la ventana de atrás del taxi, con el cuatro en la mano, ves alejarse a todos.",
+    "truco.comic.world.airport.0": "Tu valija se va sola por la cinta.",
+    "truco.comic.world.airport.1": "La funda viaja conmigo.",
+    "truco.comic.world.airport.alt":
+      "En el aeropuerto, tu valija se va por la cinta y Roca abraza la funda de su traje.",
+    "truco.comic.world.plane.0": "Rumbo al Mundial. Todo el avión duerme.",
+    "truco.comic.world.plane.1": "Roca, no. Tiene la mano en el cierre de la funda.",
+    "truco.comic.world.plane.alt":
+      "De noche, en el avión, Roca tiene la mano en la funda del traje, y vos lo espiás.",
+    "truco.comic.world.pretend.0": "Se da cuenta de que lo mirás. Los dos se hacen los dormidos.",
+    "truco.comic.world.pretend.1": "Si no dormís, contestá.",
+    "truco.comic.world.pretend.alt": "Vos y Roca cierran los ojos y se hacen los dormidos.",
+    "truco.comic.world.landing.0": "Amanece. Allá abajo hay una ciudad que no termina nunca.",
+    "truco.comic.world.landing.alt":
+      "Dormís contra la ventana del avión. Afuera amanece sobre una ciudad enorme.",
+    "truco.comic.world.palace.0": "El Mundial. Vinieron de todas partes, y nadie se saluda.",
+    "truco.comic.world.palace.1": "Muchos escalones para jugar al truco.",
+    "truco.comic.world.palace.alt":
+      "Vos y Roca, muy chiquitos, frente a un palacio con banderas de muchos países. Arriba dice IGNITRO.",
+    "truco.comic.world.corridor.0": "Cuanto más cerca está la puerta, más despacio camina Roca.",
+    "truco.comic.world.corridor.alt":
+      "Caminan por un pasillo larguísimo, hacia una puerta llena de luz.",
+    "truco.comic.world.hall.0": "Cuarenta mesas y un solo reloj.",
+    "truco.comic.world.hall.1": "Ni un mate, ni una risa. Nadie habla.",
+    "truco.comic.world.hall.alt":
+      "Un salón inmenso, con filas de mesas y un solo reloj. Los jugadores están quietos.",
+    "truco.comic.world.doorman.0": "El portero ve a Roca y levanta la soga. No le pide el pase.",
+    "truco.comic.world.doorman.alt": "Un portero muy viejo le abre la soga a Roca y se inclina.",
+    "truco.comic.world.rope.0": "Vos ya cruzaste. Roca, no.",
+    "truco.comic.world.rope.1": "Yo espero acá.",
+    "truco.comic.world.rope.alt":
+      "Vos, del lado del salón, le tirás de la manga a Roca. Él se queda detrás de la soga.",
+    "truco.comic.world.hood.0": "Le tirás de la manga. Él te acomoda la capucha.",
+    "truco.comic.world.hood.1": "Ya sabés.",
+    "truco.comic.world.hood.alt": "Roca te acomoda la capucha con las dos manos.",
+    "truco.comic.world.bench.0": "Se sienta en un banco, con la funda sobre las rodillas.",
+    "truco.comic.world.bench.alt":
+      "Desde el salón oscuro ves a Roca en su banco, con la funda sobre las rodillas.",
+    "truco.comic.world.alone.0": "De este lado de la soga, nadie te habla al oído.",
+    "truco.comic.world.alone.1": "Al fondo, algo brilla.",
+    "truco.comic.world.alone.alt": "Caminás entre las mesas hacia una copa que brilla al fondo.",
+    "truco.comic.world.cup.0": "La copa del mundo. En la chapa hay un resultado: 29-3.",
+    "truco.comic.world.cup.alt": "Mirás la copa a través del vidrio. En su chapa dice 29-3.",
+    "truco.comic.world.memory.0": "Ya viste esos números, en el club, debajo de una foto vieja.",
+    "truco.comic.world.memory.1": "Un reflejo tapaba la cara.",
+    "truco.comic.world.memory.alt":
+      "La foto vieja del club, con un reflejo en la cara. Abajo dice 29-3.",
+    "truco.comic.world.shark.0": "¿Te gusta?",
+    "truco.comic.world.shark.1": "Es Tiburón, el campeón. No lo escuchaste llegar.",
+    "truco.comic.world.shark.alt": "En el vidrio, detrás de tu reflejo, aparece Tiburón.",
+    "truco.comic.world.loveless.0": "A mí tampoco.",
+    "truco.comic.world.loveless.1": "Mira la copa como se mira una deuda.",
+    "truco.comic.world.loveless.alt": "Tiburón mira la copa sin sonreír.",
+    "truco.comic.world.clock.0":
+      "El reloj da la hora. Tiburón se va, y todos se sientan a practicar.",
+    "truco.comic.world.clock.alt":
+      "Bajo el reloj, Tiburón se aleja entre las mesas, y los demás levantan sus cartas.",
+    "truco.comic.world.nose.0": "Fanfarrón se rasca la nariz para hacerte reír.",
+    "truco.comic.world.nose.1": "No te reís. Y no te mordés el labio.",
+    "truco.comic.world.nose.alt":
+      "Fanfarrón se toca la nariz con una sonrisa enorme. Vos no movés ni una ceja.",
+    "truco.comic.world.glasses.0": "En los anteojos de Calculadora se reflejan sus cartas.",
+    "truco.comic.world.glasses.1": "Mirás para otro lado.",
+    "truco.comic.world.glasses.alt":
+      "Las cartas de Calculadora se ven en sus anteojos. Vos te tapás los ojos.",
+    "truco.comic.world.lamps.0": "Las luces se apagan, fila por fila. Queda una sola mesa.",
+    "truco.comic.world.lamps.alt": "A oscuras, una sola mesa queda bajo la luz. Todos la miran.",
+    "truco.comic.world.four.0": "Fanfarrón, Maníaca, Cazadora y Cabulera.",
+    "truco.comic.world.four.alt":
+      "Fanfarrón, Maníaca, Cazadora y Cabulera, de brazos cruzados bajo la luz.",
+    "truco.comic.world.champion.0": "Sombra, Calculadora y Voltio. Y el último, Tiburón.",
+    "truco.comic.world.champion.1": "Cada uno te espera en su ciudad. Y Roca, en la puerta.",
+    "truco.comic.world.champion.alt":
+      "Sombra, Calculadora, Voltio y Tiburón, de brazos cruzados bajo la luz.",
     "truco.comic.teacher.waits.0":
       "La noche siguiente, Roca ya está en su mesa. La silla de enfrente es tuya.",
     "truco.comic.teacher.waits.1": "Paciencia.",
@@ -816,6 +900,96 @@ const messages = gameMessages({
     "truco.comic.country.rivals.1": "Every place has its truco.",
     "truco.comic.country.rivals.alt":
       "The five rivals on the stage of a theatre, under a sign that says Ignitro.",
+    "truco.comic.world.taxi.0":
+      "A taxi is waiting for you downstairs. And it isn't all that's waiting.",
+    "truco.comic.world.taxi.alt":
+      "From your window, by day: a taxi with its boot open and the neighbours at the door of the club.",
+    "truco.comic.world.goodbye.0": "The whole club came out to say goodbye.",
+    "truco.comic.world.goodbye.1": "Here. For luck.",
+    "truco.comic.world.goodbye.2": "It's the four from the first night. She kept it all this time.",
+    "truco.comic.world.goodbye.alt":
+      "Novata gives you a four of copas with a bent corner. Behind you, the whole club waves.",
+    "truco.comic.world.wave.0": "The neighbourhood gets smaller. The four travels in your hand.",
+    "truco.comic.world.wave.alt":
+      "Through the back window of the taxi, with the four in your hand, you see everyone get smaller.",
+    "truco.comic.world.airport.0": "Your suitcase goes off on its own.",
+    "truco.comic.world.airport.1": "The suit bag travels with me.",
+    "truco.comic.world.airport.alt":
+      "At the airport, your suitcase goes away on the belt and Roca hugs his suit bag.",
+    "truco.comic.world.plane.0": "On the way to the Mundial. The whole plane is asleep.",
+    "truco.comic.world.plane.1": "Not Roca. His hand is on the zip of the suit bag.",
+    "truco.comic.world.plane.alt":
+      "At night, on the plane, Roca has a hand on the suit bag, and you peek at him.",
+    "truco.comic.world.pretend.0": "He notices you looking. You both pretend to sleep.",
+    "truco.comic.world.pretend.1": "If you're not asleep, answer me.",
+    "truco.comic.world.pretend.alt": "You and Roca close your eyes and pretend to sleep.",
+    "truco.comic.world.landing.0": "Daybreak. Down there is a city that never ends.",
+    "truco.comic.world.landing.alt":
+      "You sleep against the window of the plane. Outside, the sun rises over a huge city.",
+    "truco.comic.world.palace.0": "The Mundial. They came from everywhere, and nobody says hello.",
+    "truco.comic.world.palace.1": "A lot of steps, for a game of truco.",
+    "truco.comic.world.palace.alt":
+      "You and Roca, very small, in front of a palace with flags of many countries. Over its doors it says IGNITRO.",
+    "truco.comic.world.corridor.0": "The closer the door, the slower Roca walks.",
+    "truco.comic.world.corridor.alt":
+      "You walk down a very long corridor, towards a door full of light.",
+    "truco.comic.world.hall.0": "Forty tables and only one clock.",
+    "truco.comic.world.hall.1": "Not a mate, not a laugh. Nobody talks.",
+    "truco.comic.world.hall.alt":
+      "An immense hall, with rows of tables and only one clock. The players sit still.",
+    "truco.comic.world.doorman.0":
+      "The doorman sees Roca and lifts the rope. He doesn't ask for his pass.",
+    "truco.comic.world.doorman.alt": "A very old doorman opens the rope for Roca and bows.",
+    "truco.comic.world.rope.0": "You've already crossed. Roca hasn't.",
+    "truco.comic.world.rope.1": "I'll wait here.",
+    "truco.comic.world.rope.alt":
+      "From the side of the hall, you pull at Roca's sleeve. He stays behind the rope.",
+    "truco.comic.world.hood.0": "You pull at his sleeve. He straightens your hood.",
+    "truco.comic.world.hood.1": "You know what to do.",
+    "truco.comic.world.hood.alt": "Roca straightens your hood with both hands.",
+    "truco.comic.world.bench.0": "He sits down on a bench, with the suit bag on his knees.",
+    "truco.comic.world.bench.alt":
+      "From the dark hall you see Roca on his bench, with the suit bag on his knees.",
+    "truco.comic.world.alone.0": "On this side of the rope, nobody whispers in your ear.",
+    "truco.comic.world.alone.1": "At the far end, something shines.",
+    "truco.comic.world.alone.alt":
+      "You walk between the tables towards a cup that shines at the end.",
+    "truco.comic.world.cup.0": "The world's cup. On its plate there's a score: 29-3.",
+    "truco.comic.world.cup.alt": "You look at the cup through the glass. Its plate says 29-3.",
+    "truco.comic.world.memory.0":
+      "You've seen those numbers before, in the club, under an old photo.",
+    "truco.comic.world.memory.1": "A shine covered the face.",
+    "truco.comic.world.memory.alt":
+      "The old photo in the club, with a shine over the face. Below, it says 29-3.",
+    "truco.comic.world.shark.0": "Do you like it?",
+    "truco.comic.world.shark.1": "It's Tiburón, the champion. You didn't hear him coming.",
+    "truco.comic.world.shark.alt": "In the glass, behind your reflection, Tiburón appears.",
+    "truco.comic.world.loveless.0": "Neither do I.",
+    "truco.comic.world.loveless.1": "He looks at the cup the way you look at a debt.",
+    "truco.comic.world.loveless.alt": "Tiburón looks at the cup without a smile.",
+    "truco.comic.world.clock.0":
+      "The clock strikes the hour. Tiburón leaves, and everyone sits down to practise.",
+    "truco.comic.world.clock.alt":
+      "Under the clock, Tiburón walks away between the tables, and the others pick up their cards.",
+    "truco.comic.world.nose.0": "Fanfarrón scratches his nose to make you laugh.",
+    "truco.comic.world.nose.1": "You don't laugh. And you don't bite your lip.",
+    "truco.comic.world.nose.alt":
+      "Fanfarrón touches his nose with a huge grin. You don't move an eyebrow.",
+    "truco.comic.world.glasses.0": "Calculadora's cards are reflected in her glasses.",
+    "truco.comic.world.glasses.1": "You look away.",
+    "truco.comic.world.glasses.alt":
+      "Calculadora's cards show in her glasses. You cover your eyes.",
+    "truco.comic.world.lamps.0": "The lights go out, row by row. Only one table is left.",
+    "truco.comic.world.lamps.alt":
+      "In the dark, only one table is left in the light. Everyone looks at it.",
+    "truco.comic.world.four.0": "Fanfarrón, Maníaca, Cazadora and Cabulera.",
+    "truco.comic.world.four.alt":
+      "Fanfarrón, Maníaca, Cazadora and Cabulera, with folded arms under the light.",
+    "truco.comic.world.champion.0": "Sombra, Calculadora and Voltio. And the last one, Tiburón.",
+    "truco.comic.world.champion.1":
+      "Each of them is waiting in their own city. And Roca, at the door.",
+    "truco.comic.world.champion.alt":
+      "Sombra, Calculadora, Voltio and Tiburón, with folded arms under the light.",
     "truco.comic.teacher.waits.0":
       "The next night, Roca is already at his table. The chair in front of him is yours.",
     "truco.comic.teacher.waits.1": "Patience.",

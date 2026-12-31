@@ -17,7 +17,7 @@
     barrial: "opening/again",
     provincial: "road/suitcase",
     nacional: "country/map",
-    mundial: "opening/again",
+    mundial: "world/pretend",
   };
   // svelte-ignore state_referenced_locally
   const talk = new Talk(classOf(id));

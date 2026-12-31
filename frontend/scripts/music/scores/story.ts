@@ -429,6 +429,80 @@ const nieve: Song = {
   ];
 }
 
+/** On a plane at night, everyone asleep but two: a vibraphone that blinks like the light on the wing, and strings. */
+const vuelo: Song = {
+  tempo: 66,
+  bar: 4,
+  band: {
+    vibes: { plays: "vibraphone", pan: -0.2, room: 0.6, gain: -2 },
+    piano: { plays: "softPiano", pan: 0.1, room: 0.55 },
+    strings: { plays: "tremolo", pan: 0.25, room: 0.65, gain: -6 },
+  },
+  form: [],
+};
+{
+  const wing = comp("B.1.3.1.", { size: 3, range: ["c4", "a4"], ring: true });
+  const walk = "Fmaj7 | Em7 | Dm7 | Cmaj7 | Fmaj7 | Em7 | Dm7 | G7";
+  vuelo.form = [
+    { chords: "Fmaj7 | G7", parts: { vibes: wing } },
+    {
+      chords: walk,
+      parts: {
+        vibes: wing,
+        piano:
+          "r/4 c5 e5 a5 | g5/2. r/4 | r/4 a4 c5 f5 | e5/2. r/4 | r/4 c5 e5 a5 | b5/2 g5 | f5/4. e5/8 d5/4 c5 | b4/2. r/4",
+      },
+    },
+    {
+      chords: "Am7 | Em7 | Fmaj7 | Cmaj7 | Dm7 | Am7 | Fmaj7 | G7",
+      parts: {
+        vibes: wing,
+        strings: "a3&e4/1 | g3&e4 | a3&e4 | g3&e4 | a3&f4 | a3&e4 | a3&c4 | b3&d4",
+        piano: "r/1 | r/2 g5/4 e5 | r/1 | r/2 g5/4 c5 | r/1 | r/2 e5/4 c5 | a4/2 c5 | d5/2. r/4",
+      },
+    },
+  ];
+}
+
+/** The hall of the Mundial, too big for anyone: slow cellos in step, a far drum and one cold bell. */
+const mundial: Song = {
+  tempo: 72,
+  bar: 4,
+  band: {
+    cello: { plays: "cello", pan: 0.2, room: 0.7 },
+    strings: { plays: "tremolo", pan: -0.15, room: 0.7, gain: -5 },
+    pizz: { plays: "pizzicato", pan: -0.25, room: 0.6, gain: -2 },
+    harp: { plays: "harp", pan: 0.3, room: 0.7, gain: -3 },
+    drum: { plays: "timpani", room: 0.6, gain: -3 },
+  },
+  form: [],
+};
+{
+  const steps = comp("1...3...", { range: ["g3", "f4"], size: 3 });
+  const drum = Array(4).fill("c2/4 r r/2 | r/1").join(" | ");
+  mundial.form = [
+    {
+      chords: "Cm | Cm | Ab | Ab | Fm | Fm | G7 | G7",
+      parts: {
+        pizz: steps,
+        drum,
+        cello: "c3/2 eb3 | g3/2. f3/4 | eb3/2 c3 | ab2/1 | f3/2 ab3 | c4/2. ab3/4 | b3/2 g3 | g3/1",
+        harp: "r/1 | r/2 g5/4 eb5 | r/1 | r/2 eb5/4 c5 | r/1 | r/2 c5/4 ab4 | r/1 | r/2 d5/4 b4",
+      },
+    },
+    {
+      chords: "Cm | Bb | Ab | Eb | Fm | Cm | Ab | G7",
+      parts: {
+        pizz: steps,
+        drum,
+        strings: "c4&g4/1 | d4&f4 | c4&eb4 | bb3&g4 | c4&ab4 | c4&g4 | c4&eb4 | b3&d4",
+        cello:
+          "g3/2. eb3/4 | f3/2. d3/4 | c3/2 eb3 | g3/1 | ab3/2. f3/4 | g3/2 eb3 | c3/2 eb3 | d3/1",
+      },
+    },
+  ];
+}
+
 export default {
   lluvia,
   club,
@@ -441,4 +515,6 @@ export default {
   asado,
   caminos,
   nieve,
+  vuelo,
+  mundial,
 };
