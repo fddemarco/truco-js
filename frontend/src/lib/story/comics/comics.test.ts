@@ -11,6 +11,7 @@ import {
   startLeague,
   taught,
 } from "../story.svelte";
+import { TIER_IDS } from "../tiers";
 import Comic from "./Comic.svelte";
 import { COMIC_IDS, musicOf, pictureOf, shotsOf, type ComicId } from "./comics";
 
@@ -148,6 +149,15 @@ describe("the comics", () => {
     expect(comicDue("nacional")).toBe("country");
     setStory({ hero: "novato", won: ["barrial", "provincial", "nacional"] });
     expect(comicDue("mundial")).toBe("world");
+    // The last one comes after the champion's series, on the same league's page.
+    const won = [...TIER_IDS];
+    setStory({ hero: "novato", won, read: ["world"] });
+    expect(comicDue("mundial")).toBeNull();
+    setStory({ hero: "novato", won, read: ["world"], beaten: ["mundial"] });
+    expect(comicDue("mundial")).toBe("truth");
+    expect(comicDue("barrial")).toBeNull();
+    readComic("truth");
+    expect(comicDue("mundial")).toBeNull();
     setStory({ hero: "novata" });
     expect(comicsOf("barrial")).toEqual([]);
     expect(parseStory('{"read":["opening","x"]}').read).toEqual(["opening"]);

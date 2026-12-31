@@ -319,7 +319,8 @@ describe("a league's page", () => {
     expect(screen.queryByRole("heading", { name: "El último partido" })).toBeNull();
     unmount();
 
-    setStory({ hero: "novato", won, beaten: ["mundial"] });
+    // Chapter 5 comes first, once.
+    setStory({ hero: "novato", won, beaten: ["mundial"], read: ["truth"] });
     render(StoryPage, { id: "mundial" });
     const last = within(screen.getByRole("region", { name: "El último partido" }));
     await fireEvent.click(last.getByRole("button", { name: "Jugar" }));

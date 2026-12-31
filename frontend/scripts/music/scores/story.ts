@@ -503,6 +503,41 @@ const mundial: Song = {
   ];
 }
 
+/** The final of years ago, as if from an old record: a slow vals, a bandoneón over a guitar. */
+const antes: Song = {
+  tempo: 108,
+  bar: 3,
+  band: {
+    bandoneon: { plays: "bandoneon", pan: 0.15, room: 0.6 },
+    violin: { plays: "violin", pan: 0.3, room: 0.65, gain: -4 },
+    guitar: { plays: "guitar", pan: -0.3, room: 0.55, gain: -2 },
+  },
+  form: [],
+};
+{
+  const hand = comp("B.x.x.", { size: 3, range: ["e3", "e4"] });
+  antes.form = [
+    { chords: "Am | E7", parts: { guitar: hand } },
+    {
+      chords: "Am | Am | Dm | Am | E7 | E7 | Am | E7",
+      parts: {
+        guitar: hand,
+        bandoneon:
+          "e5/2 c5/4 | a4/2. | f5/2 d5/4 | e5/2. | d5/2 b4/4 | g#4/2. | c5/2 a4/4 | b4/2 r/4",
+      },
+    },
+    {
+      chords: "Dm | Am | E7 | Am | F | Dm | E7 | E7",
+      parts: {
+        guitar: hand,
+        bandoneon:
+          "a5/2 f5/4 | e5/2. | d5/4 e5 d5 | e5/2. | c5/2 a4/4 | d5/2 f5/4 | e5/2. | g#4/2 r/4",
+        violin: "f4/2. | e4/2. | g#4/2. | a4/2. | a4/2. | f4/2. | b4/2. | d5/2 r/4",
+      },
+    },
+  ];
+}
+
 export default {
   lluvia,
   club,
@@ -517,4 +552,5 @@ export default {
   nieve,
   vuelo,
   mundial,
+  antes,
 };
