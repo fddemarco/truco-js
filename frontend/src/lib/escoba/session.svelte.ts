@@ -3,8 +3,10 @@
  * move, playing a card, and its beats (each step of the server, a play or a deal, one at a
  * time, with the bots taking a moment to think).
  */
+import { paceOf } from "$lib/animation";
 import { api } from "$lib/api/client";
 import { play as sound } from "$lib/audio.svelte";
+import { profile } from "$lib/profile.svelte";
 import { seatHeader, TableSession, type ApiResult } from "$lib/table/session.svelte";
 import type { Beat } from "$lib/table/beats";
 import { SeatBots } from "$lib/table/seatBots";
@@ -20,7 +22,7 @@ let nextId = 1;
 
 /** One beat per step: how long it stays on screen depends on what happened. */
 export function stepBeat(step: EscobaStepView, me: number | null): EscobaBeat {
-  const at = timesOf("escoba", TIMES);
+  const at = timesOf("escoba", TIMES, paceOf(profile.timing));
   const kinds = step.events.map((e) => e.kind);
   const think = step.seat !== null && step.seat !== me ? at.think : 0;
   let ms = kinds.includes("jugar") ? at.play : at.deal;

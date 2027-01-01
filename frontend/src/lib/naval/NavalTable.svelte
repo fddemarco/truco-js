@@ -307,7 +307,7 @@
 
   <header class="bar" bind:this={bar}>
     <TableMenu home="/naval" guide={NAVAL_GUIDE} {rules} />
-    <ScreenButton class="rounded-full bg-black/40 p-1.5 text-amber-50 hover:bg-black/60" />
+    <ScreenButton class="table-corner" />
     <div class="scores" data-testid="scores">
       {#each [near, other(near as Side)] as i (i)}
         {@const s = seen.seats[i]}

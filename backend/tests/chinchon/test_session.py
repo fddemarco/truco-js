@@ -2,6 +2,7 @@
 steps, on the platform's `TableGame`. Rules cited as (C6.3) are in
 docs/reglamento-chinchon.md."""
 
+import pickle
 import random
 
 import pytest
@@ -284,3 +285,44 @@ def test_the_table_describes_itself_for_a_bug_report():
     start(game)
     text = game.describe()
     assert "chinchon" in text and "seat 0 holds" in text and "pozo" in text
+
+
+def test_a_finished_partida_says_what_each_seat_did():
+    """(C7) The cuts, the menos diez and the loose points of every hand, seat by seat."""
+    game = table(players=3, humans=1, seed=5)
+    token = start(game)[0]
+    view = game.view(token)
+    hands = []
+    while not view.finished:
+        assert view.player_stats == []  # only once it is over
+        if view.to_act == 0:
+            view = move(game, token, view)
+        else:
+            assert game.deal_at is not None
+            game.tick(game.deal_at)
+            view = game.view(token)
+        if len(game.partida.history) > len(hands):
+            hands.append(view.last_hand)
+    cuts = [sum(h.cutter == seat for h in hands) for seat in range(3)]
+    assert [s.cuts for s in view.player_stats] == cuts and sum(cuts) > 0
+    for s in view.player_stats:
+        mine = [x for h in hands for x in h.seats if x.seat == s.seat]
+        assert s.points == sum(max(0, x.points) for x in mine)
+        assert s.menos_diez == sum(x.points < 0 for x in mine)
+    assert sum(s.chinchones for s in view.player_stats) == sum(h.chinchon for h in hands)
+
+
+def test_a_partida_saved_before_the_stats_goes_on_without_them():
+    game = table(humans=1)
+    token = start(game)[0]
+    del game.__dict__["_stats"]
+    game = pickle.loads(pickle.dumps(game))  # noqa: S301
+    view = game.view(token)
+    while not view.finished:
+        if view.to_act == 0:
+            view = move(game, token, view)
+        else:
+            assert game.deal_at is not None
+            game.tick(game.deal_at)
+            view = game.view(token)
+    assert view.player_stats == []

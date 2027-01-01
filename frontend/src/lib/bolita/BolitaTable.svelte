@@ -139,7 +139,7 @@
         >
       {/if}
     </div>
-    <ScreenButton class="rounded-full bg-black/30 p-1.5 text-amber-50 hover:bg-black/45" />
+    <ScreenButton class="table-corner" />
   </header>
 
   <!-- Modo Fiesta: what this round has thrown in so far, the last one in words. -->

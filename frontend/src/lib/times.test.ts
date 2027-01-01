@@ -38,7 +38,7 @@ describe("the times of a game", () => {
   it("are set apart for two games at the same table", () => {
     setTime("conga", "cut", 2000, GAME_TIMES.conga.cut.ms);
     expect(timesOf("conga", GAME_TIMES.conga).cut).toBe(2000);
-    expect(timesOf("chinchon", GAME_TIMES.chinchon).cut).toBe(1200);
+    expect(timesOf("chinchon", GAME_TIMES.chinchon).cut).toBe(GAME_TIMES.chinchon.cut.ms);
   });
 });
 

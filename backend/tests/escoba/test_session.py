@@ -2,6 +2,7 @@
 steps, on the platform's `TableGame`. Rules cited as (E5.2) are in
 docs/reglamento-escoba-15.md."""
 
+import pickle
 import random
 
 import pytest
@@ -220,3 +221,51 @@ def test_old_saved_tables_have_no_hints():
     del game.__dict__["assisted"]  # pickled before hints existed
     (token,) = start(game)
     assert game.view(token).hint is None
+
+
+def test_a_finished_partida_says_what_each_seat_did():
+    """(E6, E7.2, E8) The seats' numbers add up to what the teams were counted."""
+    game = table(EscobaFormat.PAREJAS, humans=1, seed=3)
+    token = start(game)[0]
+    view = game.view(token)
+    full = [0, 0]
+    escobas = [0, 0]
+    hand = None
+    while not view.finished:
+        assert view.player_stats == []  # only once it is over
+        if view.to_act == 0:
+            view = play_first(game, token, view)
+        else:
+            assert game.deal_at is not None
+            game.tick(game.deal_at)
+            view = game.view(token)
+        if view.last_count is not None and len(game.partida.history) != hand:
+            hand = len(game.partida.history)
+            for c in view.last_count:
+                escobas[c.team] += c.escobas
+                points = (c.points_cartas, c.points_oros, c.points_siete, c.points_setenta)
+                full[c.team] += all(points)
+    stats = view.player_stats
+    assert [s.seat for s in stats] == [0, 1, 2, 3]
+    assert sum(s.cards for s in stats) == 40 * len(game.partida.history)
+    assert [stats[t].escobas + stats[t + 2].escobas for t in (0, 1)] == escobas
+    assert sum(s.sietes for s in stats) == len(game.partida.history)
+    assert all(s.best_escobas <= s.escobas for s in stats)
+    assert view.full_hands == full
+
+
+def test_a_partida_saved_before_the_stats_goes_on_without_them():
+    game = table(EscobaFormat.MANO_A_MANO)
+    token = start(game)[0]
+    for new in ("_stats", "_full_hands", "_hand_escobas"):
+        del game.__dict__[new]
+    game = pickle.loads(pickle.dumps(game))  # noqa: S301
+    view = game.view(token)
+    while not view.finished:
+        if view.to_act == 0:
+            view = play_first(game, token, view)
+        else:
+            assert game.deal_at is not None
+            game.tick(game.deal_at)
+            view = game.view(token)
+    assert view.player_stats == [] and view.full_hands == []

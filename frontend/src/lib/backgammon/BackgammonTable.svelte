@@ -388,7 +388,7 @@
 
   <header class="bar" bind:this={bar}>
     <TableMenu home="/backgammon" guide={BACKGAMMON_GUIDE} {rules} />
-    <ScreenButton class="rounded-full bg-black/40 p-1.5 text-amber-50 hover:bg-black/60" />
+    <ScreenButton class="table-corner" />
     <div class="scores" data-testid="scores">
       {#each [near, 1 - near] as i (i)}
         {@const s = view.seats[i]}

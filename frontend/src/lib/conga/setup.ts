@@ -1,7 +1,7 @@
 /** How a conga table is set up ($lib/setup). It is played at chinchón's table. */
 import type { Schemas } from "$lib/api/client";
 import { t } from "$lib/i18n.svelte";
-import { cardGame, HINTS } from "$lib/setup/cards";
+import { cardGame } from "$lib/setup/cards";
 import { levelGroups } from "$lib/table/roster";
 
 export const DECKS = [40, 48, 50] as const;
@@ -40,7 +40,6 @@ export const CONGA = cardGame<Schemas["CongaRoomOptions"]>({
       hint: () => t("conga.reengancheHint"),
       fact: (on) => (on ? null : t("conga.noReenganche")),
     },
-    HINTS,
   ],
   party: null,
   bots: levelGroups,

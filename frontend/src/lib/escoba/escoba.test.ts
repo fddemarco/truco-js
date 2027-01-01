@@ -1,3 +1,4 @@
+import { DEFAULT_TIMING, paceOf } from "$lib/animation";
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { describe, expect, it, vi } from "vitest";
 import { isLocalRequest } from "$lib/local/server";
@@ -242,7 +243,7 @@ describe("escoba's words and beats", () => {
     const mine = stepBeat({ index: 1, seat: 0, events: [ev("jugar")], view }, 0);
     const theirs = stepBeat({ index: 2, seat: 1, events: [ev("jugar"), ev("escoba")], view }, 0);
     expect(mine.think).toBe(0);
-    expect(theirs.think).toBe(TIMES.think.ms);
+    expect(theirs.think).toBe(TIMES.think.ms * paceOf(DEFAULT_TIMING));
     expect(theirs.kind).toBe("jugar");
     expect(theirs.ms - theirs.think).toBeGreaterThan(mine.ms);
   });

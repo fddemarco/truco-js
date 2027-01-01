@@ -125,6 +125,18 @@ class HandResultView(BaseModel):
     seats: list[SeatHandView]
 
 
+class ChinchonPlayerStats(BaseModel):
+    """What one seat did in the whole partida, for the end's summary and the achievements."""
+
+    model_config = READ
+
+    seat: int
+    cuts: int = 0
+    menos_diez: int = 0
+    chinchones: int = 0  # at conga, congas
+    points: int = 0  # what its loose cards cost it, all together
+
+
 class ChinchonStepView(BaseModel):
     """One move (a draw, a throw, a cut or a deal) and what it set off, with the table right
     after it."""
@@ -174,6 +186,8 @@ class ChinchonView(TableView[ChinchonSeatView]):
     assisted: bool = False  # the partida gives hints
     hint: ChinchonMoveView | None = None  # assisted: a dificil bot's move, on their turn
     last_hand: HandResultView | None = None
+    # Once it is over: what each seat did. Empty in a partida saved before it was counted.
+    player_stats: list[ChinchonPlayerStats] = []
     winner: int | None = None  # the seat that won the partida
     finished: bool = False
     # The steps after the request's `since` (on arrival: the hand's since the viewer's last

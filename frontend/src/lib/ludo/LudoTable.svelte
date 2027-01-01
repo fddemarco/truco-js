@@ -229,7 +229,7 @@
 
   <header class="bar" bind:this={bar}>
     <TableMenu home="/ludo" guide={LUDO_GUIDE} {rules} />
-    <ScreenButton class="rounded-full bg-black/40 p-1.5 text-amber-50 hover:bg-black/60" />
+    <ScreenButton class="table-corner" />
     <ul class="players" data-testid="players">
       {#each seen.seats as s (s.seat)}
         <li

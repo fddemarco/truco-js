@@ -25,11 +25,19 @@ const now = $state<{ times: Published["times"] }>({
   times: DEVELOPER ? withDraft(PUBLISHED, readChosen().draft).times : PUBLISHED.times,
 });
 
-/** A game's times as they are now: `timesOf("escoba", TIMES).play`. */
-export function timesOf<T extends GameTimes>(game: string, times: T): Record<keyof T, number> {
+/** A game's times as they are now: `timesOf("escoba", TIMES).play`. `pace` (`paceOf`) is the
+ * factor that the player's speed puts on the `paced` ones; truco puts its own, beat by beat. */
+export function timesOf<T extends GameTimes>(
+  game: string,
+  times: T,
+  pace = 1,
+): Record<keyof T, number> {
   const changed = now.times[game];
   return Object.fromEntries(
-    Object.entries(times).map(([key, { ms }]) => [key, changed?.[key] ?? ms]),
+    Object.entries(times).map(([key, { ms, paced }]) => [
+      key,
+      (changed?.[key] ?? ms) * (paced ? pace : 1),
+    ]),
   ) as Record<keyof T, number>;
 }
 

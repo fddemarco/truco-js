@@ -21,6 +21,7 @@ from app.games.escoba.schemas import (
     EscobaCardIn,
     EscobaCreate,
     EscobaMoveView,
+    EscobaPlayerStats,
     EscobaSeatView,
     EscobaStepView,
     EscobaView,
@@ -135,6 +136,9 @@ class EscobaSession(TableGame[EscobaView]):
         self.partida = Partida(config, self.rng, party=run)
         self._shown = 0  # the current hand's events already in the table's log
         self.assisted = assisted
+        self._stats = [EscobaPlayerStats(seat=i) for i in range(config.players)]
+        self._full_hands = [0] * config.teams
+        self._hand_escobas = [0] * config.players
 
     # --- requests -------------------------------------------------------------------
 
@@ -278,6 +282,9 @@ class EscobaSession(TableGame[EscobaView]):
                     hint = choose(hand, me, EscobaLevel.DIFICIL, self._hint_rng())
                     view.hint = move_view(hand, hint)
         view.last_count = self._last_count
+        if self.finished and self._stats is not None:
+            view.player_stats = self._stats
+            view.full_hands = self._full_hands
         if p.party is not None:
             view.party = party_view(p.party, sum(p.score))
         return view
@@ -286,6 +293,7 @@ class EscobaSession(TableGame[EscobaView]):
 
     _last_count: list[TeamCountView] | None = None  # the last finished hand's count
     assisted = False  # games saved before hints existed
+    _stats: list[EscobaPlayerStats] | None = None  # and before they were counted
 
     def _hint_rng(self) -> random.Random:
         """A hint's own dice, seeded by the table's version: the same view gives the same
@@ -320,9 +328,33 @@ class EscobaSession(TableGame[EscobaView]):
         hand = self.partida.hand
         assert hand is not None
         for e in hand.events[self._shown :]:
+            self._count(e)
             for view in _event_views(e):
                 self._event(view)
         self._shown = len(hand.events)
+
+    def _count(self, e: Event) -> None:
+        """What an event adds to each seat's numbers."""
+        if self._stats is None:
+            return
+        if e.kind == "fin_mano":
+            assert self.partida.hand is not None and self.partida.hand.result is not None
+            self._hand_escobas = [0] * self.config.players
+            for team, c in enumerate(self.partida.hand.result):
+                self._full_hands[team] += bool(c.cartas and c.oros and c.siete and c.setenta)
+        if e.kind not in ("muestra", "jugar", "resto") or e.seat is None or not e.cards:
+            return
+        lifted = [*e.cards, e.card] if e.card is not None else list(e.cards)
+        before = self._stats[e.seat]
+        self._hand_escobas[e.seat] += e.escoba
+        # A new one each time: the steps' views keep the old.
+        self._stats[e.seat] = EscobaPlayerStats(
+            seat=e.seat,
+            cards=before.cards + len(lifted),
+            escobas=before.escobas + e.escoba,
+            best_escobas=max(before.best_escobas, self._hand_escobas[e.seat]),
+            sietes=before.sietes + (SIETE_DE_ORO in lifted),
+        )
 
     def _event(self, event: EventView) -> None:  # type: ignore[override]
         super()._event(event, keep=MAX_EVENTS)

@@ -59,6 +59,12 @@ describe("the flags of a build", () => {
     expect(flags).toEqual(inFlags((flag) => !flag.server && flag.needs !== "online"));
   });
 
+  it("have every game in the developers' app, and only the published ones in the players'", () => {
+    const app = (developer: boolean) =>
+      resolve({ developer, inApp: true }, all(false), look("app")).flags.everyGame;
+    expect([app(true), app(false)]).toEqual([true, false]);
+  });
+
   it("are off without the one they need, and when the build doesn't have their files", () => {
     const draft = { ...emptyDraft(), features: { online: { site: false } } };
     expect(resolve(site, all(true), look("site", draft)).flags.accounts).toBe(false);

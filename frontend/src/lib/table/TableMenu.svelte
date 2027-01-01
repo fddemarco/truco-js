@@ -30,6 +30,7 @@
 
   const exit = tableExit();
   let open = $state(false);
+  let hovered = $state(false); // open because a mouse is over it
   let panel = $state<"rules" | "settings" | null>(null);
 
   type Item = "rules" | "settings" | "report" | "forfeit" | "end";
@@ -47,7 +48,7 @@
   );
 
   function choose(id: Item) {
-    open = false;
+    open = hovered = false;
     if (id === "report") downloadReport();
     else if (id === "forfeit" || id === "end") exit?.ask(id);
     else panel = id;
@@ -60,50 +61,48 @@
 
 <svelte:window {onkeydown} />
 
-<div class="relative {cls}">
+<!-- On a computer it opens under the pointer, as truco's; a finger or the keyboard open it with a press. -->
+<div
+  class="relative {cls}"
+  role="presentation"
+  onpointerenter={(e) => e.pointerType === "mouse" && (open = hovered = true)}
+  onpointerleave={() => hovered && (open = hovered = false)}
+>
   <button
     type="button"
-    class="rounded-full bg-black/30 p-1.5 text-amber-50 hover:bg-black/45"
+    class="table-corner"
     aria-label={t("game.menu")}
     aria-expanded={open}
     aria-haspopup="menu"
     data-testid="table-menu"
-    onclick={() => (open = !open)}
+    onclick={() => (open = hovered || !open)}
   >
     <Icon name="menu" class="h-5 w-5" />
   </button>
   {#if open}
-    <!-- A tap anywhere else closes it. -->
-    <button
-      type="button"
-      class="fixed inset-0 z-40 cursor-default"
-      aria-label={t("help.close")}
-      tabindex="-1"
-      onclick={() => (open = false)}
-    ></button>
-    <div
-      class="absolute top-full left-0 z-50 mt-2 flex min-w-56 flex-col divide-y divide-white/15 overflow-hidden rounded-xl bg-slate-900/90 text-white shadow-lg ring-1 ring-white/20"
-      role="menu"
-    >
-      {#each items as item (item.id)}
-        <button
-          type="button"
-          role="menuitem"
-          class="flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm font-semibold hover:bg-white/15"
-          onclick={() => choose(item.id)}
-        >
-          {item.label()}
-          <Icon name={item.icon} class="h-4 w-4 opacity-80" />
-        </button>
-      {/each}
-      <a
-        href={home}
-        role="menuitem"
-        class="flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm font-semibold text-rose-200 hover:bg-white/15"
-      >
-        {t("game.leave")}
-        <Icon name="leave" class="h-4 w-4 opacity-80" />
-      </a>
+    {#if !hovered}
+      <!-- A tap anywhere else closes it. -->
+      <button
+        type="button"
+        class="fixed inset-0 z-40 cursor-default"
+        aria-label={t("help.close")}
+        tabindex="-1"
+        onclick={() => (open = false)}
+      ></button>
+    {/if}
+    <div class="absolute top-full left-0 z-50 pt-2">
+      <div class="menu" role="menu">
+        {#each items as item (item.id)}
+          <button type="button" role="menuitem" class="row" onclick={() => choose(item.id)}>
+            {item.label()}
+            <Icon name={item.icon} class="h-4 w-4 opacity-80" />
+          </button>
+        {/each}
+        <a href={home} role="menuitem" class="row leave">
+          {t("game.leave")}
+          <Icon name="leave" class="h-4 w-4 opacity-80" />
+        </a>
+      </div>
     </div>
   {/if}
 </div>
@@ -117,3 +116,39 @@
 {:else if panel === "settings"}
   <SettingsDialog game={gameAt(home)} onClose={() => (panel = null)} />
 {/if}
+
+<style>
+  /* The table's own colours: Tailwind's slate and white are others inside `.theme-table`. */
+  .menu {
+    display: flex;
+    min-width: 14rem;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    background: color-mix(in srgb, var(--panel-dark) 96%, transparent);
+    color: var(--table-bright);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--table-line) 25%, transparent),
+      0 10px 24px rgb(0 0 0 / 0.45);
+  }
+  .row {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .row + .row {
+    border-top: 1px solid color-mix(in srgb, var(--table-line) 18%, transparent);
+  }
+  .row:is(:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--table-line) 16%, transparent);
+  }
+  .leave {
+    color: #fecdd3;
+  }
+</style>

@@ -1,7 +1,7 @@
 /** How a generala table is set up ($lib/setup). */
 import type { Schemas } from "$lib/api/client";
 import { t } from "$lib/i18n.svelte";
-import { cardGame, HINTS } from "$lib/setup/cards";
+import { cardGame } from "$lib/setup/cards";
 import { levelChoice } from "$lib/table/roster";
 import { MAX_PLAYERS, MIN_PLAYERS } from "./types";
 
@@ -25,7 +25,6 @@ export const GENERALA = cardGame<Schemas["GeneralaRoomOptions"]>({
       hint: () => t("generala.dobleHint"),
       fact: (on) => (on ? null : t("generala.noDoble")),
     },
-    HINTS,
   ],
   party: null,
   bots: (label) =>

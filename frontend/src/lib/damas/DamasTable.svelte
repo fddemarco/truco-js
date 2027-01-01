@@ -270,7 +270,7 @@
     <p class="chip" data-testid="quiet" {...off(!running || view.quiet_left > 10)}>
       {t("damas.quiet", { n: view.quiet_left })}
     </p>
-    <ScreenButton class="rounded-full bg-black/40 p-1.5 text-amber-50 hover:bg-black/60" />
+    <ScreenButton class="table-corner" />
   </header>
   <div class="far">{@render plate(far, shared)}</div>
   <div class="room">

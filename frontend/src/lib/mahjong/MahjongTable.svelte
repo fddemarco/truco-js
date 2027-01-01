@@ -103,7 +103,7 @@
         >{t(session.pairs === 1 ? "mahjong.onePair" : "mahjong.pairs", { n: session.pairs })}</span
       >
     </div>
-    <ScreenButton class="rounded-full bg-black/30 p-1.5 text-amber-50 hover:bg-black/45" />
+    <ScreenButton class="table-corner" />
   </header>
 
   <div class="room">
