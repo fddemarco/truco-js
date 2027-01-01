@@ -41,9 +41,10 @@ It is behind the `story` flag (on in the app, off on the site), and `/dev` start
 - The last partido is a `Kind` of its own (`final`), against `ROCA` (`tiers.ts`), who isn't a rival of any league: ask `rivalOf` who is across the table.
   Its prize is `SECRET` (`prizes.ts`): never name it anywhere the player sees before `story().final`.
 - `lib/story/comics/`: `Comic` plays a list of shots (`opening.ts`, `teacher.ts`), one picture at a time. To add one: its shots in a file of its own, an entry in `COMICS` and in `DRAWN` (`comics.ts`), its pictures in `static/comics/<comic>/<shot>.webp`, its lines (`says`) and an `alt` for each shot in the messages, its `music`, and which league it opens in `OPENS` (`story.svelte.ts`), where a league's comics are seen one after the other (`truth`, chapter 5, and `equals`, chapter 6, open none: they are `BEFORE_FINAL` and `AFTER_FINAL`).
+  `ARRIVALS` (`story.svelte.ts`) has the comics seen on arriving at each rival of a league, in the rivals' order: the Nacional's regions. They come in the middle of a league, so they can't say how it goes.
   A comic's id is stored on players' devices: it never changes.
   Lines go in the box; `words`, over the picture, are only for a canto, a laugh or a score. Their places were set by eye: look at them again after changing one, in both languages, on a wide screen and on a phone. A line has room for three rows on a phone.
-  `CHAPTERS` (`comics.ts`) says which chapter a comic is and whether the curtain (`Curtain`) opens and closes on it: chapter 1 is two comics with the lesson in between, so it opens on `opening` and closes on `teacher`. A chapter's title is `truco.comic.chapter.<n>`, and the last one ends the story.
+  `CHAPTERS` (`comics.ts`) says which chapter a comic is and whether the curtain (`Curtain`) opens and closes on it: chapter 1 is two comics with the lesson in between, so it opens on `opening` and closes on `teacher`; chapter 3 opens on `country` and closes on `ushuaia`. A chapter's title is `truco.comic.chapter.<n>`, and the last one ends the story.
   The curtain's ending is timed to its music (`telon`, and `fin` for the last): change `CHAN_MS` with the score.
   Its music is `scripts/music/scores/story.ts` (`pnpm music story/<name>`), played by `scoreScene` (`audio.svelte.ts`) in the place of the playlist. The rain and the blip are `tools/sounds/effects.py`.
 - `lib/story/lesson/`: the partido where Roca teaches, between `opening` and `teacher`. The cards and how he plays them are in `lib/bots/rocaLesson.ts`, what is said and when in `lines.ts`, and `Lesson` holds the table while he speaks (`holds` and `holdsDeal` of `gameSession`).
@@ -51,7 +52,7 @@ It is behind the `story` flag (on in the app, off on the site), and `/dev` start
   After changing a card, a button or one of his rules, run `rocaLesson.test.ts`: it plays every choice, and he must always get to match point.
   `SpeechBox` is the dialog box, the same here and in the comics.
 - `lib/story/talk.svelte.ts`: what is said line by line, where a line can be a question (`Quiz`) that takes one answer. `TalkBox` draws it, at Roca's table, in the comics and in `ClassScene`.
-- `lib/story/classes.ts`: Roca's class for each league. A shot with `teaches` stops for it, and `classDue` shows it before a league whose comics have none for this player.
+- `lib/story/classes.ts`: Roca's class for each league. A shot with `teaches` stops for it (`asks`: only for some of its questions), and `classDue` shows it before a league whose comics have none for this player.
   The first class is the questions of the lesson, so each has to make sense without its mano. `classes.test.ts` checks the answers against the rules: a change in a rival's version can make one wrong.
   A question never asks to count a tanto.
 - `lib/story/Practice.svelte`: the open classes and the partido that counts for nothing (`practiceFor`, `partido.ts`).

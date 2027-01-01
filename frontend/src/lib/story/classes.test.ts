@@ -39,7 +39,7 @@ describe("Roca's classes", () => {
   it("have their words in both languages, and a right answer among the options", () => {
     for (const locale of ["es", "en"] as const) {
       const texts: Record<string, string> = messages[locale];
-      for (const { key, quiz } of TIER_IDS.flatMap(classOf)) {
+      for (const { key, quiz } of TIER_IDS.flatMap((id) => classOf(id))) {
         const { options, right } = quiz!;
         const count = typeof options === "number" ? options : options.length;
         expect(right, key).toBeLessThan(count);
@@ -99,7 +99,11 @@ describe("Roca's classes", () => {
     setStory({ hero: "novato", won: ["barrial", "provincial", "nacional"] });
     expect(openClasses()).toEqual([...TIER_IDS]);
     const told = COMIC_IDS.flatMap(shotsOf).flatMap(({ teaches }) => teaches ?? []);
-    expect(told).toEqual(["provincial", "nacional", "mundial"]);
+    expect([...new Set(told)]).toEqual(["provincial", "nacional", "mundial"]);
+    // The Nacional's is told a question at a time, each in its region.
+    const asked = COMIC_IDS.flatMap(shotsOf).flatMap(({ asks }) => asks ?? []);
+    expect(asked.toSorted()).toEqual(classOf("nacional").map((_, n) => n));
+    expect(classOf("nacional", [1]).map(({ key }) => key)).toEqual(["truco.class.nacional.1"]);
     expect(TIER_IDS.filter(classDue)).toEqual([]);
   });
 

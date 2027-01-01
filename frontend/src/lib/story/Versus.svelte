@@ -1,7 +1,7 @@
 <script lang="ts">
   import { avatarSrc, countryOf, type Character } from "$lib/avatar/avatar";
   import Flag from "$lib/avatar/Flag.svelte";
-  import { t } from "$lib/i18n.svelte";
+  import { i18n, t } from "$lib/i18n.svelte";
   import type { Rival } from "./tiers";
 
   // The player and a rival face to face, and how many partidos each has when they play several.
@@ -37,6 +37,9 @@
               country={who === rival ? countryOf(rival.character) : "ar"}
             />{/if}
         </p>
+        {#if who === rival && rival.flower}
+          <p class="text-sm font-semibold text-amber-100">{rival.flower[i18n.locale]}</p>
+        {/if}
       </div>
     {:else if won}
       <p class="text-3xl font-black text-amber-200 tabular-nums">

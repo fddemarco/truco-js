@@ -5,7 +5,7 @@ What the mode does today is in [story-mode.md](story-mode.md).
 The six chapters are in the app, with Novato as the player: their shots are in `frontend/src/lib/story/comics/`, `opening.ts` and `teacher.ts` for the first, `road.ts` for the second, `country.ts` for the third, `world.ts` for the fourth, `truth.ts` for the fifth and `equals.ts` for the sixth. The three interludes still have to be drawn.
 **This is not a prompt.** A row of these tables says what happens, and leaves out what the rest of the document says. How to ask an image model for a drawing is in [story-prompts.md](story-prompts.md).
 
-Ninth draft: 189 drawings, 177 for the main story and 12 in three optional interludes. 67 of them are transitions that join one scene to the next.
+Tenth draft: 190 drawings, 178 for the main story and 12 in three optional interludes. 67 of them are transitions that join one scene to the next.
 
 ## The story
 
@@ -33,7 +33,7 @@ It explains what Roca does before we know: why he won’t step into the hall, wh
 | --- | --- | --- | --- |
 | 1. Un cuatro | You and Roca meet | Nothing yet: nerve, and a lip you bite when you lie | The whole of chapter 6 |
 | 2. Rumbo al Provincial | A lesson that goes wrong | To see a rival hesitate, and that an itch is only an itch | Chapter 3, with Roca, and 4, with Fanfarrón |
-| 3. Rumbo al Nacional | You play your teacher as an equal, and it costs him | To decide alone, and not to look at cards that aren’t yours | Chapter 4, with Calculadora, and 5, with the old cards |
+| 3. Rumbo al Nacional | You challenge the five Flores at once. On the way you play your teacher as an equal, and it costs him | To decide alone, and not to look at cards that aren’t yours | Chapter 4, with Calculadora, and 5, with the old cards |
 | 4. Rumbo al Mundial | The pressure, without him | To keep your face still | Chapter 6 |
 | 5. 29 a 3 | The truth about Roca | Who your teacher is |  |
 | 6. Otro cuatro | The two of you, as equals | To use all of it, and your nerve |  |
@@ -45,7 +45,8 @@ Ignitro is the organisation that runs the four leagues. Each league is a table w
 | Seen | Chapter |
 | --- | --- |
 | Before the first league, the Barrial (the one of the neighbourhood) | 1 |
-| Before the Provincial, the Nacional and the Mundial | 2, 3 and 4 |
+| Before the Provincial, the Nacional and the Mundial | 2, the start of 3, and 4 |
+| On arriving at each region of the Nacional, before its rival | The rest of 3, a part in each |
 | After finishing first in the Barrial, the Provincial and the Nacional: Cantera, Escribana, Barracuda, the last rival of each | Their interlude |
 | After winning the Mundial and then Tiburón’s series | 5 |
 | After beating Roca | 6 |
@@ -309,15 +310,38 @@ The trouble with only speaking in cantos.
 
 ## Chapter 3: Rumbo al Nacional
 
-30 drawings, 13 of them transitions. You stop asking Roca with your eyes, and then you play him as an equal. He taught you to see a hesitation, and the first one you see alone is his.
+31 drawings, 13 of them transitions, and one still to draw (0.2).
 
-### The train (0.1 to 1.1b)
+You sign up for the championships of the five regions at once, which no challenger has ever done. Then you go to each region, learn how truco is played there, and challenge its champion: one of the **Cinco Flores del truco**. So the trip is the league itself.
+
+Each Flor is called after a flower of their land:
+
+- **Chispa, la Jarilla de Mendoza:** the province's flower by law, yellow, on a bush that burns easily.
+- **Penumbra, el Lapacho de Tucumán:** the pink tree of every September there.
+- **Timbera, la Peperina de Córdoba:** the herb of the hills.
+- **Cometa, la Margarita de las Dunas:** a yellow daisy of the Atlantic dunes.
+- **Barracuda, el Notro de Tierra del Fuego:** red as fire in the south, and also called *fósforo*.
+
+It is told in six parts. The first is before the league, and each of the others is seen on arriving at a region, before the partidos against its Flor. Nothing in them may say how the partidos before went, because the player can have lost them.
+
+On the way, you stop asking Roca with your eyes, and then you play him as an equal. He taught you to see a hesitation, and the first one you see alone is his.
+
+### The theatre (0.1 to 0.4)
+
+- **Hour and light:** a clear city night. Yellow light from the doors falls down the steps, and there are long reflections of cars.
+- **Outside:** a grey stone front with six columns, tall doors open, a red carpet worn in the middle and a line of globe lamps. On the steps, ponchos, wool hats with snow, straw hats from the harvest and a man with a box of alfajores.
+- **Inside:** a stage with a dark red curtain and one table with green felt under a spotlight. Over the curtain, the name IGNITRO in matches as long as a person. Rows of velvet seats and gold boxes, all full.
+- **The desk (0.2):** in the entrance hall, a long table with five piles of forms and five stamps, and a clerk in a waistcoat and sleeve garters, with a pen behind his ear.
+- **People:** the five Flores in a line across the stage, each in the clothes of their avatar. Barracuda is the last on the right, with her long mane and a step ahead of the others.
+- **How we see it:** 0.1 from across the street. 0.2 from behind you, over the desk. 0.3 from the first row, looking up.
+
+### The train (0.5 to 1.1b)
 
 - **Hour and light:** a cold night with a big moon, then first light, pink on the snow of the peaks.
 - **The station:** one platform of planks, a hut with a green lamp, a clock on a bracket, milk churns and a sleeping dog. The train is old, blue and cream, with a red light at the back.
 - **The compartment:** two wooden benches face to face, a folding table under the window, a net rack with your suitcase, a brass lamp and a tartan blanket. The suit bag hangs from the hook on the door and swings.
 - **The map:** unfolded over the table and hanging over its edge, soft at the folds. Only small pictures on it: mountains, a sugar mill, hills, waves and a snowflake. Matches laid end to end join them and make the route.
-- **How we see it:** 0.1 from the platform, running beside you. 1.1 from very far away, the lit windows like a string of beads under the mountains. 1.1a from above the map. 1.1b from the bench, with the window filling the drawing.
+- **How we see it:** 0.5 from the platform, running beside you. 1.1 from very far away, the lit windows like a string of beads under the mountains. 1.1a from above the map. 1.1b from the bench, with the window filling the drawing.
 
 ### Four places on the way (1.2 to 1.5a)
 
@@ -328,7 +352,7 @@ The trouble with only speaking in cantos.
 - **Mar del Plata (1.5):** a grey morning with a lot of wind. The promenade, with its stone wall and two stone sea lions, striped tents flapping, gulls, green waves with white tops. A folding table with a stone on every card. Your rival holds his hat on. Roca comes from the right with a paper bag of churros and his cardigan blown to one side.
 - **How we see it:** each place from a little above the table, always with you on the left and your rival on the right, so that the only thing that changes is where your eyes go. 1.2a from the road, following the truck. 1.3a from the gate. 1.4a from the seat beside yours. 1.5a from very high.
 
-### The bar in the snow (1.5b to 4.3a)
+### The bar in the snow (1.5b to 4.3a), before Ushuaia
 
 - **Hour and light:** late night with heavy snow. Inside, the red of the stove, one lamp over your table and the cold blue of the television. In the morning, a white, soft light from everywhere.
 - **Outside:** a small house of corrugated iron, painted red, with a chimney, a lamp over the door, firewood stacked by the wall, a sledge and snow up to the window.
@@ -340,31 +364,60 @@ The trouble with only speaking in cantos.
 - **On the television:** Tiburón in his dark suit, with the gold cup in his arms, and flashes going off around him.
 - **How we see it:** 1.5b from the snow, behind you. 1.5c and 3.3a from outside, through the small window beside the entrance. 2.1 from the stove, with the two of you in front and the television above, between you. 2.2 very near his hand. 2.3 from his eyes. 2.4 very near his face, half red and half blue. 3.1 from above the table. 3.1a over your shoulder. 3.2 from your chair: his back, black against the corridor. 3.3 from the table’s height, the cup coming down on the cards. 3.4 the same, in white light. 4.1 to 4.3 from the side, with the window and the snow between you. 4.3a from the door of the bar.
 
-### The theatre (4.3b, 4.4)
-
-- **Hour and light:** a clear city night. Yellow light from the doors falls down the steps, and there are long reflections of cars.
-- **Outside:** a grey stone front with six columns, tall doors open, a red carpet worn in the middle and a line of globe lamps. On the steps, ponchos, wool hats with snow, straw hats from the harvest and a man with a box of alfajores.
-- **Inside:** a stage with a dark red curtain and one table with green felt under a spotlight. Over the curtain, the name IGNITRO in matches as long as a person. Rows of velvet seats and gold boxes, all full.
-- **People:** the five rivals in a line across the stage, each in the clothes of their avatar. Barracuda is the last on the right, with her long mane and a step ahead of the others.
-- **How we see it:** 4.3b from across the street. 4.4 from the first row, looking up.
-
 ### What happens in each drawing
+
+Roca’s question about each region’s truco comes after what is said in 1.2, 1.3, 1.4 and 1.5. Ushuaia plays by the reglamento, so it has none.
+
+**Before the league (`country`)**
 
 | Drawing | Shot | What we see | Over the picture | In the box | Tags |
 | --- | --- | --- | --- | --- | --- |
-| 0.1 | `platform` | Night at a small station. The train is already moving, and you pull Roca and his suit bag on board. |  | El Provincial ya es tuyo. El Nacional queda lejos, y el tren no espera.<br>**Roca:** ¡Cuidado con la funda! | NEW ×2, TRANSITION |
-| 1.1 | `train` | A night train under the mountains. |  | Rumbo al Nacional: cinco lugares, y en cada uno el truco es otro. | NEW |
-| 1.1a | `map` | Inside the train, on a map without words, Roca lays the last match of the route, from one picture to the next: mountains, a sugar mill, hills, the sea and the snow. |  | **Roca:** Montaña, azúcar, sierras, mar y nieve.<br>**Roca:** En cada lugar vas a jugar vos. Yo miro. | NEW, TRANSITION |
+| 0.1 | `theatre` | The entrance of a big theatre in a city, at night. People come up the steps from every side, some in ponchos, some with snow on their hats. |  | La inscripción del Nacional. Llegó gente de todas partes.<br>Son cinco regiones, y cada una tiene su campeonato. | NEW |
+| 0.2 | `desk` | The desk. You point at all five forms, and the clerk’s pen falls out of his hand. **Not drawn yet:** the app shows 0.1, nearer. |  | «¿En cuál te anoto?», pregunta el empleado.<br>Le señalás la primera planilla. Después, las otras cuatro.<br>Se le cae la lapicera. «¿En las cinco?» | NEW ×2, KEY |
+| 0.3 | `rivals` | The whole width: the five Flores, presented on the stage. |  | En el escenario presentan a las Cinco Flores del truco.<br>Chispa, Penumbra, Timbera, Cometa y Barracuda.<br>A cada una la llaman como a una flor de su tierra. | NEW |
+| 0.4 | `dare` | The five Flores again, nearer, from one end of the row to the other. |  | «Ningún retador se anotó nunca contra las cinco a la vez», dice el empleado.<br>Y te sella las cinco planillas.<br>**Roca:** Cada lugar, su truco. Vamos a aprenderlos. | the picture of 0.3 |
+| 0.5 | `platform` | Night at a small station. The train is already moving, and you pull Roca and his suit bag on board. |  | El primer tren sale esa misma noche, y no espera.<br>**Roca:** ¡Cuidado con la funda! | NEW ×2, TRANSITION |
+| 1.1 | `train` | A night train under the mountains. |  | Cinco lugares, y en cada uno te espera una Flor. | NEW |
+| 1.1a | `map` | Inside the train, on a map without words, Roca lays the last match of the route, from one picture to the next: mountains, a sugar mill, hills, the sea and the snow. |  | **Roca:** Montaña, azúcar, sierras, mar y nieve.<br>**Roca:** En cada lugar, primero aprendés cómo se juega. Después jugás vos. Yo miro. | NEW, TRANSITION |
+
+**Mendoza (`mendoza`)**
+
+| Drawing | Shot | What we see | Over the picture | In the box | Tags |
+| --- | --- | --- | --- | --- | --- |
 | 1.1b | `dawn` | Through the window of the train, first light over rows of vines and white peaks. |  | Cuando te despertás, afuera ya es Mendoza. | NEW, TRANSITION |
 | 1.2 | `mendoza` | Mendoza: on grape crates, at harvest. You look at Roca before you play. |  | Mendoza. Una mesa de cajones, en plena cosecha.<br>Antes de cada carta, lo mirás a Roca.<br>**Roca:** Están ricas, las uvas. | NEW ×2 |
+| 1.2z | `chispa` | Chispa, with the camera near. |  | Ya sabés cómo se juega acá. Ahora, la del escenario.<br>Chispa, la Jarilla de Mendoza. | the picture of 0.3 |
+
+**Tucumán (`tucuman`)**
+
+| Drawing | Shot | What we see | Over the picture | In the box | Tags |
+| --- | --- | --- | --- | --- | --- |
 | 1.2a | `truck` | The two of you on the back of a truck, among the same crates of grapes. Behind, the vines turn into sugar cane. |  | Atrás quedan las viñas. De a poco, todo es caña de azúcar. | NEW ×2, TRANSITION |
 | 1.3 | `tucuman` | Tucumán: a patio at siesta time, everyone asleep around you. You peek at Roca. | truco | Tucumán. Es la hora de la siesta, así que se canta bajito.<br>Espiás a Roca. Duerme con un solo ojo. | NEW ×2 |
-| 1.3a | `tiptoe` | You tiptoe out between the sleepers with your shoes in your hand. Roca holds the gate, and outside a bus is waiting. |  | Acá, ganar es fácil. Lo difícil es irse sin despertar a nadie. | NEW ×2, TRANSITION |
+| 1.3z | `penumbra` | Penumbra, with the camera near. |  | En el patio queda una sola mesa despierta.<br>Es la de Penumbra, el Lapacho de Tucumán. | the picture of 0.3 |
+
+**Córdoba (`cordoba`)**
+
+| Drawing | Shot | What we see | Over the picture | In the box | Tags |
+| --- | --- | --- | --- | --- | --- |
+| 1.3a | `tiptoe` | You tiptoe out between the sleepers with your shoes in your hand. Roca holds the gate, and outside a bus is waiting. |  | De Tucumán hay que irse sin despertar a nadie. | NEW ×2, TRANSITION |
 | 1.4 | `cordoba` | Córdoba: a table that tells jokes to distract you. You look at your rival, not at Roca. |  | Córdoba. Te cuentan chistes para que no pienses.<br>Pero hay uno que no se ríe. Ese tiene cartas.<br>Esta vez no lo mirás a Roca. | NEW ×2 |
+| 1.4z | `timbera` | Timbera, with the camera near. |  | Los chistes eran para entrar en calor. Falta la que mejor los cuenta.<br>Timbera, la Peperina de Córdoba. | the picture of 0.3 |
+
+**Mar del Plata (`mardel`)**
+
+| Drawing | Shot | What we see | Over the picture | In the box | Tags |
+| --- | --- | --- | --- | --- | --- |
 | 1.4a | `sea` | On the bus again. The hills in the window get lower and lower, until there is only sea, and your nose is against the glass. |  | Las sierras se van achicando, hasta que no queda ninguna. Queda el mar. | NEW ×2, TRANSITION |
 | 1.5 | `wind` | Mar del Plata: wind, with stones on the cards. You have already won when Roca arrives with the churros. |  | Mar del Plata. Con este viento, cada carta lleva su piedra.<br>**Roca:** Traje churros. ¿Empezamos?<br>Ya ganaste. | NEW ×2, KEY |
+| 1.5z | `cometa` | Cometa, with the camera near. |  | Un avión pasa bajito sobre la rambla, y aterriza.<br>Cometa, la Margarita de las Dunas. | the picture of 0.3 |
+
+**Ushuaia (`ushuaia`)**
+
+| Drawing | Shot | What we see | Over the picture | In the box | Tags |
+| --- | --- | --- | --- | --- | --- |
 | 1.5a | `south` | The road south in three slices, with the same small bus in each: along the beach, across the empty steppe, into the first snow. |  | Y después, el sur. | NEW, TRANSITION |
-| 1.5b | `snow` | The entrance of a bar, the only light in all that white. The two of you stamp the snow off your boots. |  | La última parada antes del Nacional. No hay otra luz en kilómetros. | NEW ×2, TRANSITION |
+| 1.5b | `snow` | The entrance of a bar, the only light in all that white. The two of you stamp the snow off your boots. |  | La última parada antes de Ushuaia. No hay otra luz en kilómetros. | NEW ×2, TRANSITION |
 | 1.5c | `window` | Through its frosted window: a stove, a few tables, and a television over the bar. |  |  | NEW, TRANSITION |
 | 2.1 | `bar` | A bar in the snow. You and Roca play. On the television, Tiburón holds the cup without a smile. |  | Una noche larga, un mazo y nieve. Esta vez jugás contra él.<br>En la tele, un hombre levanta una copa. No sonríe.<br>«Quince años campeón», dice el del bar. «Ese sí que sabe.» | NEW ×2 |
 | 2.2 | `still` | Roca’s hand stops in the air, halfway to his mate. |  | La mano de Roca se queda en el aire. | NEW, KEY, MOTIF |
@@ -380,8 +433,7 @@ The trouble with only speaking in cantos.
 | 4.2 | `asks` | He looks at the cards, and at you. |  | **Roca:** ¿No las miraste?<br>Le decís que no con la cabeza. | REUSE 4.1 (face) ×2 |
 | 4.3 | `quiero` | He picks them up. | Quiero. | Roca levanta sus cartas. Anoche le quedó algo sin contestar. | NEW, KEY, GAMEPLAY |
 | 4.3a | `footprints` | The two of you walk away from the bar. Your footprints go side by side in the new snow. |  | Nadie pregunta quién ganó.<br>**Roca:** Abrigate. | NEW ×2, TRANSITION |
-| 4.3b | `theatre` | The entrance of a big theatre in a city, at night. People come up the steps from every side, some in ponchos, some with snow on their hats. |  | El Nacional. Llegó gente de todas partes, cada una con su truco. | NEW, TRANSITION |
-| 4.4 | `rivals` | The whole width: the five rivals. |  | Chispa, Penumbra, Timbera, Cometa y Barracuda.<br>**Roca:** Cada lugar, su truco. | NEW |
+| 4.4 | `barracuda` | Barracuda, with the camera near. |  | Ushuaia. Se termina el mapa, y queda la última Flor.<br>Barracuda, el Notro de Tierra del Fuego. | the picture of 0.3 |
 
 1.5a is three pictures, one for each slice.
 What the box says is in `lib/truco/messages.ts`, in both languages.
@@ -664,7 +716,7 @@ Each one gets a reference sheet before the drawings start.
 | --- | --- | --- | --- | --- |
 | Chapter 1 | 32 | done for Novato | | 19, Novata’s |
 | Chapter 2 | 22 | done for Novato | | 15, Novata’s |
-| Chapter 3 | 30 | done for Novato | | 22, Novata’s |
+| Chapter 3 | 31 | done for Novato, but for 0.2 | | 22, Novata’s |
 | Chapter 4 | 26 | done for Novato | | 18, Novata’s |
 | Chapter 5 | 27 | done for Novato | | 12, Novata’s |
 | Chapter 6 | 39 | done for Novato | | 15, Novata’s |

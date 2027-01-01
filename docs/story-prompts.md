@@ -68,3 +68,15 @@ What Flow can do is in [its help page](https://support.google.com/flow/answer/16
 - No written words, except the numbers and the name IGNITRO that the script asks for.
 - Everybody has their clothes for that chapter, two arms and the right colour of hands.
 - The clock, the rain and the light agree with the pictures before and after.
+
+## Still to draw: the clerk of the Nacional
+
+Chapter 3's `desk` (0.2 in the script) shows the theatre's door until it has its own picture, `frontend/static/comics/country/desk.webp`.
+Attach a finished picture of chapter 3 for the style, Novato with the cap and no scarf (`novato_provincial`), and Roca. Then take `picture` out of the shot in `country.ts`, set its camera, and write its `alt` again.
+
+> The attached pictures are: 1) the drawing style, not its people, its place or its light, 2) Novato, 3) Roca. Copy each character exactly as they are in their picture, with a whole body in the pose of the scene.
+> A clean 2D cartoon, like a frame of a modern animated TV series. Thick, smooth, even black outlines around every person and object, and thinner black lines for folds, wood grain and cracks. Flat areas of solid colour, with one darker tone of the same colour for shadow, cut with a hard edge, and small soft highlights. Simplified backgrounds with the same black outlines, in calmer, more muted colours than the characters, with light and glow as the only soft gradients. Their faces do the acting, with clear, exaggerated expressions.
+> Novato stands on the left of a long wooden desk and points with an open hand at five piles of paper forms in a row on it, smiling and sure of himself. Behind the desk, on the right, sits a clerk: an ordinary cartoon man of about fifty, thin, with a grey waistcoat, a white shirt with sleeve garters and round white eyes with small pupils. His mouth is open, his eyebrows are high, and his pen is falling from his hand. Roca stands behind Novato with a long grey suit bag over his arm, calm, looking at the ceiling.
+> The place is the entrance hall of a grand old theatre in Argentina in the middle of the twentieth century: marble columns, a red carpet, tall open doors to a dark street. Five rubber stamps and an ink pad are on the desk.
+> It is night. Warm yellow light comes from globe lamps on the walls.
+> Seen from the front of the desk, a little above it, with the three of them from the knees up and in the middle of the picture. 16:9, one single picture. Every sign, paper and wall is blank.

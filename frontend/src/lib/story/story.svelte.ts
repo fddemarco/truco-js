@@ -242,6 +242,11 @@ const OPENS: Partial<Record<TierId, readonly ComicId[]>> = {
   mundial: ["world"],
 };
 
+/** What is seen on arriving at each rival of a league, in their order, before playing them. */
+const ARRIVALS: Partial<Record<TierId, readonly ComicId[]>> = {
+  nacional: ["mendoza", "tucuman", "cordoba", "mardel", "ushuaia"],
+};
+
 /** A league's comics, if it has any with this player in them. */
 export const comicsOf = (tier: TierId): ComicId[] =>
   (OPENS[tier] ?? []).filter((comic) => DRAWN[comic].includes(kept.hero ?? "novato"));
@@ -275,9 +280,21 @@ function finalComic(tier: TierId): ComicId | null {
   );
 }
 
+/** The comic of the place where the player has just arrived: once the trip is over, and before the
+ * first partido against its rival. */
+function arrival(tier: TierId, now?: number): ComicId | null {
+  const next = nextIn(tier);
+  if (next?.kind !== "match" || next.won.some(Boolean)) return null;
+  if (kept.table || kept.won.includes(tier) || waitLeft(tier, now)) return null;
+  const comic = ARRIVALS[tier]?.[next.rival - 1];
+  return comic && DRAWN[comic].includes(kept.hero ?? "novato") && !kept.read.includes(comic)
+    ? comic
+    : null;
+}
+
 /** The comic to show now, if that is what comes. */
-export const comicDue = (tier: TierId): ComicId | null =>
-  lessonDue(tier) ? null : (unread(tier) ?? finalComic(tier));
+export const comicDue = (tier: TierId, now?: number): ComicId | null =>
+  lessonDue(tier) ? null : (unread(tier) ?? arrival(tier, now) ?? finalComic(tier));
 
 export const readComic = (comic: ComicId): void =>
   change({ read: COMIC_IDS.filter((id) => id === comic || kept.read.includes(id)) });
