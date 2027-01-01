@@ -37,7 +37,7 @@ one above it.
 | Layer                   | What is in it                                                                                                                                                                                 | z-index                           |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
 | Board (`.layer-board`)  | the floor, the felt, the seats, the played cards and the mazo, cards in flight, banners and the deal countdown                                                                                | `--z-board` (0)                   |
-| Controls (`.layer-hud`) | desktop: the rail (☰, scoreboard, prompt) and the dock (TableInputs, the señas bar, the hand, the action panel). Phone: the top bar, the mano strip, the dock, voice and camera | `--z-hud` (10)                    |
+| Controls (`.layer-hud`) | desktop: the rail (☰, scoreboard, prompt) and the dock (TableInputs, the señas bar, the hand, the action panel). Phone: the top bar, the mano strip, the dock, the señas bubble, voice and camera | `--z-hud` (10)                    |
 | Panels                  | the menus, the phone's sheet and their backdrop (inside the controls layer, above its other parts)                                                                                            | higher, inside the controls layer |
 | Takeovers               | EndScreen, MatchEnded (a game that ended early), the phone's turn-upright notice; the settings and how to play (`PanelDialog`; fixed, above the scene)    | 50 and up                         |
 | Unlocked achievements   | a notice at the top of the window, over any page, that leaves by itself (`Unlocked.svelte`, in the root layout)                                                                               | 68                                |
@@ -290,7 +290,7 @@ the bottom right on a computer and along the bottom on a phone:
 | Envido (the bet sizes)     | Envido · Real envido · Falta envido (the all-in)                                                                                                                                                  |
 | Envido, during a flor      | Flor · Contraflor · Contraflor al resto, with the envido's keys: a flor closes the envido, so the two are never both possible                                                                     |
 | Main (fold / call / raise) | No quiero, Son buenas or the mazo · Quiero, Aceptar perdón or your tanto · Truco, then Retruco / Vale cuatro                                                                                      |
-| Extras                     | on a phone, Señas first, always in its place; the mazo when No quiero has its slot, other numbers to declare; in interactive mode, the arrow, Reclamar and Objetar. The row stays even when empty |
+| Extras                     | the mazo when No quiero has its slot, other numbers to declare; in interactive mode, the arrow, Reclamar and Objetar. The row stays even when empty |
 
 - **A slot never moves and never disappears.** With nothing legal, it shows the move it
   usually holds (the mazo, Quiero, the next truco level), greyed out and disabled, with no
@@ -359,7 +359,8 @@ Escoba, chinchón and conga are on `CardTable.svelte` ([why](adr/2027-01-01-a-ca
   below), your own face making each seña. In strict mode only the turn's legal señas are
   enabled; the others are dimmed in place.
 - **On a phone: a tray of faces** (`SenaTray`), the same eight in the same order with what each
-  means, opened from the Señas button in the last row of the moves or from your face at the table.
+  means, opened from a bubble with your winking face or from your face at the table. The bubble is on the
+  middle left, across from the camera and the microphone, and is never greyed out.
   Every mode has it, the whole team too. It covers the hand and the
   buttons, never the players. A tap makes a seña of 0.8 s (`SENA_TAP_MS`), holding makes it
   longer, and it closes once one is made.

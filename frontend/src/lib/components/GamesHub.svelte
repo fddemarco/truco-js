@@ -10,7 +10,6 @@
   import { playersText, t } from "$lib/i18n.svelte";
   import NocturnaAtHome from "$lib/mascots/NocturnaAtHome.svelte";
   import PetAtHome from "$lib/mascots/PetAtHome.svelte";
-  import { profile } from "$lib/profile.svelte";
   import NoticeDialog from "$lib/table/NoticeDialog.svelte";
   import { takeNotice } from "$lib/table/notice";
   import HomeHeader from "./HomeHeader.svelte";
@@ -95,7 +94,7 @@
   {/if}
 </div>
 
-{#if notice && profile.name}
+{#if notice}
   <NoticeDialog {notice} onClose={() => (notice = null)} />
 {/if}
 

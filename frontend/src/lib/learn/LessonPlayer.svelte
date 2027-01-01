@@ -4,6 +4,7 @@
   import PlayingCard from "$lib/components/PlayingCard.svelte";
   import type { Suit } from "$lib/cards";
   import { i18n, t } from "$lib/i18n.svelte";
+  import { nameAs } from "$lib/profile/username";
   import { profile } from "$lib/profile.svelte";
   import { createTable } from "$lib/table/create";
   import { lessonMarkdown } from "$lib/tutorial/markdown";
@@ -93,11 +94,12 @@
     if ("href" in practice) return goto(practice.href);
     starting = true;
     practiceError = null;
-    const body = practice.body({ name: profile.name, character: profile.character });
+    const name = nameAs(profile.character);
+    const body = practice.body({ name, character: profile.character });
     const made = await createTable({
       path: practice.path,
       body,
-      people: body.seats.map((s) => (s.kind === "human" ? profile.name : null)),
+      people: body.seats.map((s) => (s.kind === "human" ? name : null)),
     });
     if ("error" in made) {
       practiceError = made.error;

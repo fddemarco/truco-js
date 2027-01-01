@@ -1,9 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/svelte";
-import { tick } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { flags, type Flags } from "$lib/flags";
 import { GAMES } from "$lib/games";
-import { updateProfile } from "$lib/profile.svelte";
 import { WELCOME } from "$lib/shop/purse.svelte";
 import { leaveNotice } from "$lib/table/notice";
 import { setTheme } from "$lib/theme.svelte";
@@ -86,9 +84,6 @@ describe("GamesHub", () => {
 });
 
 describe("GamesHub, sent there by a table", () => {
-  beforeEach(() => updateProfile({ name: "Ana" }));
-  afterEach(() => updateProfile({ name: "" }));
-
   it("says why in a pop-up, once", async () => {
     leaveNotice("game_gone");
     const { unmount } = render(GamesHub);
@@ -106,15 +101,5 @@ describe("GamesHub, sent there by a table", () => {
     expect(screen.getByRole("alertdialog", { name: "La mesa se cerró" })).toBeTruthy();
     await fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByRole("alertdialog")).toBeNull();
-  });
-
-  it("waits for a new player's name", async () => {
-    updateProfile({ name: "" });
-    leaveNotice("game_gone");
-    render(GamesHub);
-    expect(screen.queryByRole("alertdialog")).toBeNull();
-    updateProfile({ name: "Ana" });
-    await tick();
-    expect(screen.getByRole("alertdialog")).toBeTruthy();
   });
 });

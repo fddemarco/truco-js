@@ -10,7 +10,9 @@ Nothing in them is recorded: they are made of noise and sines, the same every ti
 slap of filtered noise over the short thump of the felt; a shuffle, some forty of them, small and
 ever closer. Lifting cards is a slide and a tap, a sweep the whole table gone in one go, and a cut a
 card and a knuckle on the wood. A game won is four notes up, and one lost three down. The story has
-the rain on the street, which goes round, and the blip of a letter in a dialog box. Needs ffmpeg.
+the rain on the street, which goes round, the blip of a letter in a dialog box, and its curtain:
+velvet that drags, the rings that run along the rail, and a thump where the two halves meet. Needs
+ffmpeg.
 """
 
 import subprocess
@@ -159,6 +161,32 @@ def rain() -> np.ndarray:
     return track[:-over]
 
 
+def curtain(*, closes: bool) -> np.ndarray:
+    """Velvet on a stage, for the 2.7 seconds that it moves (`MOVE_MS`, Curtain.svelte): the cloth
+    is loudest where it is fastest, which is early when it closes and late when it opens."""
+    rng = np.random.default_rng(11 if closes else 12)
+    length = 2.7
+    track = np.zeros(round((length + 0.4) * RATE))
+    t = seconds(length)
+    u = t / length
+    speed = np.sin(np.pi * u ** (0.6 if closes else 1.7)) ** 1.3
+    # The folds: it comes in waves and never as one even hiss.
+    folds = 0.7 + 0.3 * np.sin(2 * np.pi * (2.2 * t + 0.35 * np.sin(2 * np.pi * 0.9 * t)))
+    add(track, speed * folds * noise(rng, length, 180, 1100), 0)
+    add(track, 0.22 * speed * noise(rng, length, 1500, 4500), 0)
+    for at in np.linspace(0.12, 0.9, 20) + rng.uniform(-0.015, 0.015, 20):
+        ring = seconds(0.09)
+        tone = sum(np.sin(2 * np.pi * f * rng.uniform(0.96, 1.04) * ring) for f in (2350, 3720))
+        level = 0.28 * speed[round(at * length * RATE)] * rng.uniform(0.4, 1)
+        add(track, level * tone * np.exp(-ring / 0.014) * np.minimum(ring / 0.001, 1), at * length)
+    if closes:
+        t = seconds(0.35)
+        thump = np.sin(2 * np.pi * 62 * t) * np.exp(-t / 0.07)
+        soft = 0.25 * noise(rng, 0.35, 120, 500) * np.exp(-t / 0.05)
+        add(track, 2.2 * (thump + soft) * np.minimum(t / 0.008, 1), length * 0.93)
+    return track
+
+
 def letter() -> np.ndarray:
     """The blip of an old console as it writes: a short, round square wave."""
     t = seconds(0.045)
@@ -177,6 +205,8 @@ EFFECTS = {
     "lose": (lose, -24),
     "story/rain": (rain, -27),
     "story/letter": (letter, -27),
+    "story/curtain-opens": (lambda: curtain(closes=False), -25),
+    "story/curtain-closes": (lambda: curtain(closes=True), -25),
 }
 # Those that go round: nothing fades at their end.
 ROUND = {"story/rain"}

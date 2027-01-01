@@ -76,7 +76,7 @@
   /** The picture is seen for a moment before anybody speaks over it. */
   const PAUSE_MS = 700;
   /** And the first one, once the curtain is out of the way. */
-  const pause = $derived(line ? 0 : curtain ? 2200 : PAUSE_MS);
+  const pause = $derived(line ? 0 : curtain ? 3000 : PAUSE_MS);
 
   // ---- What sounds
   let score: ReturnType<typeof scoreScene> | null = null;

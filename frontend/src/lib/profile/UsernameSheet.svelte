@@ -7,11 +7,11 @@
   import { closeSheets } from "$lib/setup/sheets";
   import Fosforos from "$lib/shop/Fosforos.svelte";
   import { purse } from "$lib/shop/purse.svelte";
-  import { rename, renamePrice, tidy } from "./username";
+  import { rename, renamePrice, tidy, usernamePrice } from "./username";
 
   // Another username, with what it costs on its button: pressing it is the only question asked.
   let name = $state(untrack(() => profile.name));
-  const price = $derived(renamePrice());
+  const price = $derived(usernamePrice());
   const same = $derived(!tidy(name) || tidy(name) === profile.name);
 
   async function submit(event: SubmitEvent) {

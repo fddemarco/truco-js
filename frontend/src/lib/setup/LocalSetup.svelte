@@ -6,6 +6,7 @@
   import { CHARACTER_NAMES } from "$lib/avatar/avatar";
   import BotGrid from "$lib/components/BotGrid.svelte";
   import CharacterPicker from "$lib/components/CharacterPicker.svelte";
+  import WelcomeDialog from "$lib/components/WelcomeDialog.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import { shownElo } from "$lib/elo";
   import { drawTeamNames } from "$lib/game";
@@ -35,6 +36,11 @@
   let options = $state.raw(last.options);
   let chosen = $state(last.bots); // the bot of every seat, by the menu's key
   let seats = $state<Seat[]>(firstSeats({ name: profile.name, character: profile.character }));
+  /** The player has just said who they are. */
+  const introduced = () =>
+    (seats = withCharacter(seats, 0, profile.character).map((s, i) =>
+      i ? s : { ...s, name: profile.name },
+    ));
   let busy = $state(false);
   let error = $state<string | null>(null);
 
@@ -138,6 +144,8 @@
   }
 </script>
 
+{#if !profile.name}<WelcomeDialog onDone={introduced} />{/if}
+
 <section
   class="theme-table table-panel -mx-2 flex min-h-[calc(100dvh-5.5rem)] max-w-5xl flex-col rounded-2xl sm:mx-auto sm:min-h-0"
 >
@@ -179,7 +187,7 @@
               <span class="block truncate text-sm text-amber-100/75">{summary.sub}</span>
             {/if}
           </span>
-          <span class="shrink-0 font-semibold text-amber-100/90">{t("setup.change")} ›</span>
+          <span class="shrink-0 text-2xl leading-none text-amber-100/75" aria-hidden="true">›</span>
         </button>
       {/if}
     </div>
@@ -278,6 +286,8 @@
         <button
           type="button"
           class="flex w-full items-center gap-3 rounded-xl border border-amber-100/15 bg-black/35 p-3 text-left hover:border-amber-300/60"
+          aria-haspopup="dialog"
+          data-testid="seat-bot"
           onclick={() => openSheet("seatBot")}
         >
           {#if card?.marker}<img src={markerUrl(card.marker)} alt="" class="h-9 w-9" />{/if}
@@ -287,7 +297,7 @@
               >{[card?.sub, shownElo(card?.elo)].filter(Boolean).join(" · ")}</span
             >
           </span>
-          <span class="font-semibold text-amber-100/90">{t("setup.change")} ›</span>
+          <span class="shrink-0 text-2xl leading-none text-amber-100/75" aria-hidden="true">›</span>
         </button>
       {/if}
       <div>

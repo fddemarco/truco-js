@@ -9,6 +9,7 @@
   import { log } from "$lib/log";
   import { profile } from "$lib/profile.svelte";
   import { closeSheets, openSheet } from "$lib/setup/sheets";
+  import { story } from "$lib/story/story.svelte";
   import { ONLY } from "./full";
   import ItemPicture from "./ItemPicture.svelte";
   import { itemOfPet } from "./items";
@@ -33,7 +34,8 @@
   const isFree = () => !document.querySelector("dialog[open], [aria-modal='true']");
 
   onMount(async () => {
-    const known = !!profile.name;
+    // Who has played: only setting up a table asks for a name, and the story may come before.
+    const known = !!profile.name || !!story().hero;
     if (known) countDay();
     // What was bought with money is asked again each time the app opens.
     const answered = await openTill();
