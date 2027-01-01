@@ -11,6 +11,10 @@ const LYNX = 25;
 
 export default {
   small: true,
+  hazanas: {
+    es: "Una sola vez, y sin Modo Fiesta: casi nunca pasan sin buscarlas.",
+    en: "Just once, and without Modo Fiesta: they hardly ever happen unless you try.",
+  },
   list: [
     counted(
       "encontradas",

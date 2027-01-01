@@ -52,9 +52,8 @@ export default {
       view.winner === team && { id: "ganador", add: 1 },
       { id: "barrendero", add: sum((s) => s.escobas) },
       { id: "siete_de_oro", add: sum((s) => s.sietes) },
-      !view.party &&
-        mine.some((s) => s.best_escobas >= MANY_ESCOBAS) && { id: "cuatro_escobas", reach: 1 },
-      !view.party && !!view.full_hands[team] && { id: "la_cuenta_entera", reach: 1 },
+      mine.some((s) => s.best_escobas >= MANY_ESCOBAS) && { id: "cuatro_escobas", reach: 1 },
+      !!view.full_hands[team] && { id: "la_cuenta_entera", reach: 1 },
     );
   },
 } satisfies GameAchievements<EscobaView>;

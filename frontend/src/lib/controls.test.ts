@@ -42,9 +42,6 @@ const a = (kind: GameAction["kind"], extra: Partial<GameAction> = {}): GameActio
   card: null,
   number: null,
   sena: null,
-  power: null,
-  target: null,
-  suit: null,
   ...extra,
 });
 

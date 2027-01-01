@@ -1,6 +1,6 @@
 /**
  * Client-side bots at a real table: the host's browser plays their seats, in every format and
- * mode, Modo Fiesta included (docs/adr/0010-client-side-bots-play-every-mode.md). One against
+ * mode (docs/adr/0010-client-side-bots-play-every-mode.md). One against
  * one the rated bots play (`roster.ts`); with partners, the team bots (`teams.ts`), and each
  * duelo of a pica-pica mano is played one against one by the same seat (`Hosted.solo`).
  *
@@ -19,10 +19,9 @@
  * señas among the moves and, apart, the señas it noticed (`seen`), which replace the sim's.
  *
  * The sims play by the strict reglamento, with the table's falta envido. They have no flor: the
- * server sings and answers it, and then says the envido is over (`flor`). When no deal replays the mano (a canto out of turn,
- * a power that moved cards) the bot has no answer: `HostBots` sends no action and the server's
+ * server sings and answers it, and then says the envido is over (`flor`). When no deal replays the mano (a canto out of turn) the bot has no answer: `HostBots` sends no action and the server's
  * bot plays that move. The server also plays by itself what the sims don't know at all
- * (declaring the envido, reactions, powers).
+ * (declaring the envido, a pardon, an objection).
  */
 import { api, type BotState } from "$lib/api/client";
 import { log } from "$lib/log";
@@ -87,7 +86,7 @@ function replays(d: Duel, s: State, cards: number[], legal: number[]): boolean {
 /**
  * The mano as a sim duel the bot's seat can act in, or null if no deal of the rival's hidden
  * cards replays it. `strict` = false accepts a deal that replays the moves even if the points
- * or tantos differ (custom canto points, Modo Fiesta, a lie in the envido); the server's are
+ * or tantos differ (custom canto points, a lie in the envido); the server's are
  * what the bot sees either way.
  */
 export function rebuild(s: State, rng: Rng, strict = true): Duel | null {

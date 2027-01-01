@@ -44,6 +44,38 @@ const MISTAKES = {
     const e = es.filter((e) => e.event === "game.dealt").at(1);
     return e && ((e.fields.dealer = es.find((e) => e.event === "game.dealt").fields.dealer), true);
   },
+  // What only the interactive has.
+  "a reclamo judged wrong": (es) => {
+    const e = es.find((e) => e.event === "game.reclamo");
+    return e && ((e.fields.upheld = !e.fields.upheld), true);
+  },
+  "a pardon from who asked for it": (es) => {
+    const e = es.find((e) => e.fields.kind === "aceptar_perdon");
+    return e && ((e.fields.seat = (e.fields.seat + 1) % 2), true);
+  },
+  "a tanto out of turn": (es) => {
+    const e = es.find((e) => e.fields.kind === "declarar");
+    return e && ((e.fields.seat = (e.fields.seat + 1) % 2), true);
+  },
+  "a warning for nothing": (es) => {
+    const at = es.findIndex((e) => e.event === "game.interference");
+    return at >= 0 && es.splice(at - 1, 1);
+  },
+  "a card with a canto to answer": (es) => {
+    // The quiero to a truco in turn comes after the card that followed it.
+    const at = es.findIndex(
+      (e, i) =>
+        es[i - 1]?.fields.kind === "jugar" &&
+        es[i - 1].fields.seat !== e.fields.seat &&
+        e.fields.kind === "truco" &&
+        es[i + 1]?.fields.kind === "quiero" &&
+        es[i + 2]?.fields.kind === "jugar" &&
+        es[i + 2].fields.seat === e.fields.seat,
+    );
+    if (at < 0) return false;
+    [es[at + 1], es[at + 2]] = [es[at + 2], es[at + 1]];
+    return true;
+  },
 };
 
 let [partidos, manos, bad] = [0, 0, 0];

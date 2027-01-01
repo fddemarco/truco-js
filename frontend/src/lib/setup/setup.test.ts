@@ -41,13 +41,11 @@ describe("the table's settings", () => {
   });
 
   it("remembers the last table and drops what it can't read", () => {
-    const setup = { ...DEFAULT_SETUP, size: 6 as const, party: "caos" as const, bots: { 6: "x" } };
+    const setup = { ...DEFAULT_SETUP, size: 6 as const, bots: { 6: "x" } };
     saveSetup(setup);
     expect(loadSetup()).toEqual(setup);
     expect(parseSetup("{")).toEqual(DEFAULT_SETUP);
-    expect(parseSetup('{"size":5,"mode":"x","party":3,"bots":[1],"soloRedondas":1}')).toEqual(
-      DEFAULT_SETUP,
-    );
+    expect(parseSetup('{"size":5,"mode":"x","bots":[1],"soloRedondas":1}')).toEqual(DEFAULT_SETUP);
   });
 });
 

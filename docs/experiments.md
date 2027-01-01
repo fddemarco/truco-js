@@ -32,16 +32,15 @@ Both need a permission that browsers give only on `localhost` or HTTPS.
 
 - **Golden games** (`experiments/golden_games.py`, `golden_card_games.py`): seeded games of the Python engines of truco, escoba and chinchón, which the TypeScript sims must replay exactly.
   `make golden`.
-- **Party views** (`experiments/party_views.py`): table views of Modo Fiesta games, for the frontend's table tests to draw.
-  `make party-views`.
 - **Fuzzing truco** (`tools/bombadil/`): [Bombadil](https://antithesishq.github.io/bombadil/1-introduction.html) plays the offline truco of the real build at random (moves, double taps, drags, keys, reloads, resizes), and after each step checks what must always hold.
   `make fuzz` plays 15 tables, three at once: 1 v 1, 2 v 2 and 3 v 3, each in the five versions of truco. `make fuzz TABLES=120` plays each of those with every mix of the other settings (solo redondas, the whole team, to 15 or 30, the speed), and `FROM=15` goes on from there.
+  From `FROM=120` on they are the same tables in the interactive mode. They need a build that can have it, and today's hasn't: to try them, take `needs` out of `interactive` in `lib/flags.ts` before building.
   Chromium has to be installed, or its path in `CHROME`.
-  `truco.spec.ts` has the properties: the screen against the engine's log, and the log against `referee.ts`, a second referee written from the reglamento and `docs/truco-variants.md` (strict only, without Modo Fiesta).
+  `truco.spec.ts` has the properties: the screen against the engine's log, and the log against `referee.ts`, a second referee written from the reglamento and `docs/truco-variants.md`.
   - It says each different thing once, with its trace: `tools/bombadil/node_modules/.bin/bombadil browser inspect <trace>` shows every state with its screenshot.
   - A finding is a lead, not a bug: the property may be wrong. Read the states before it, and the code.
   - Runs are random and the deals aren't seeded, so replaying a trace (`--reproduce`) often goes another way. That is why it isn't in CI. A bug it finds gets an ordinary test.
-  - `cd tools/bombadil && pnpm referee` holds the referee against a thousand random partidos of the engine, in every size and version, without a browser, and against mistakes planted in their logs. Run it after changing the engine of truco or the referee.
+  - `cd tools/bombadil && pnpm referee` holds the referee against a thousand random partidos of the engine, in every size, version and mode, without a browser, and against mistakes planted in their logs. Run it after changing the engine of truco or the referee.
 - **Truco's bot lab** (`frontend/src/lib/bots/lab/`): evaluates, tunes and trains the bots, rates them with Elo and keeps a notebook.
   `cd frontend && pnpm lab status` says the next step, the `bot-lab` skill drives the loop, and the comment on top of `cli.ts` lists every command.
 - **Playing a bot by hand:** you or an agent against any bot in strict pica-pica, one move per command, seeing only what a player sees.

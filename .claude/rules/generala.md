@@ -17,7 +17,7 @@ paths:
 
 Rules: `docs/reglamento-generala.md` (G1-G7). There is no official reglamento: it writes down the common rules and cites its sources.
 
-- 2 to 6 players, five dice in 3D (`stage.md`). Options: `doble` and `assisted`. Offline too. No browser bots, lab or Modo Fiesta.
+- 2 to 6 players, five dice in 3D (`stage.md`). Options: `doble` and `assisted`. Offline too. No browser bots or lab.
 
 ## Backend
 

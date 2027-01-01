@@ -251,15 +251,20 @@ class Scoring:
             return configured.quiero
         return LADDER.index(TrucoCall(chain[-1])) + 2
 
-    def truco_no_quiero(self, calls: Sequence[TrucoCall], accepted: Sequence[TrucoCall]) -> int:
+    def truco_no_quiero(self, calls: Sequence[TrucoCall]) -> int:
         """Points for the chanters when the last of `calls` is not querido.
 
-        Default: what the calls querido so far (`accepted`) are worth (12.2).
+        Default: what the level below it is worth (12.2), also when it was sung skipping that
+        one: answered, it is worth what any other is (12.3).
         """
         configured = self.chains.get(tuple(map(str, calls)))
         if configured and configured.no_quiero is not None:
             return configured.no_quiero
-        return self.truco_quiero(accepted)
+        last = LADDER.index(calls[-1])
+        below = [*calls[:-1]]
+        if last and (not below or LADDER.index(below[-1]) != last - 1):
+            below = list(LADDER[:last])
+        return self.truco_quiero(below)
 
 
 REGLAMENTO = Scoring()

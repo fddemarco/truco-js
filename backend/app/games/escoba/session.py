@@ -14,8 +14,6 @@ from app.cards import Suit
 from app.escoba.bots import EscobaLevel, choose
 from app.escoba.cards import SIETE_DE_ORO, Card, setenta
 from app.escoba.game import Config, EscobaError, Event, Hand, Move, Partida
-from app.escoba.party import REGISTRY as PARTY_REGISTRY
-from app.escoba.party import EscobaParty
 from app.games.characters import CHARACTER_NAMES, assign_characters
 from app.games.escoba.schemas import (
     EscobaCardIn,
@@ -27,10 +25,8 @@ from app.games.escoba.schemas import (
     EscobaView,
     TeamCountView,
 )
-from app.games.party_view import party_view
 from app.games.platform import GameError, Seat, Step, TableGame
 from app.games.table_schemas import CardModel, EventView, GameSpeed
-from app.party.core import PartySetup
 
 log = structlog.get_logger("game")
 
@@ -114,7 +110,6 @@ class EscobaSession(TableGame[EscobaView]):
         rng: random.Random | None = None,
         speed: GameSpeed = "normal",
         assisted: bool = False,
-        party: PartySetup | None = None,
     ) -> None:
         if len(seats) != config.players:
             raise GameError(f"this partida needs {config.players} seats")
@@ -123,17 +118,10 @@ class EscobaSession(TableGame[EscobaView]):
             for s in seats
         ):
             raise GameError("every escoba bot needs its level")
-        if party is not None:
-            if any(s.client_bot for s in seats):
-                raise GameError("client-side bots don't play Modo Fiesta yet")
-            unknown = sorted(set(party.modifiers or ()) - set(PARTY_REGISTRY))
-            if unknown:
-                raise GameError(f"Unknown modifiers: {', '.join(unknown)}")
         super().__init__(game_id, seats, speed)
         self.config = config
         self.rng = rng or random.Random()
-        run = EscobaParty(party, config) if party is not None else None
-        self.partida = Partida(config, self.rng, party=run)
+        self.partida = Partida(config, self.rng)
         self._shown = 0  # the current hand's events already in the table's log
         self.assisted = assisted
         self._stats = [EscobaPlayerStats(seat=i) for i in range(config.players)]
@@ -272,8 +260,6 @@ class EscobaSession(TableGame[EscobaView]):
             view.escobas = list(hand.escobas)
             view.lifted = [[card_model(c) for c in pile] for pile in hand.piles]
             view.last_taker = hand.last_taker
-            if any(m.open_hands for m in hand.rules) and not hand.finished:
-                view.open_hands = [[card_model(c) for c in cards] for cards in hand.hands]
             if me is not None:
                 view.my_cards = [card_model(c) for c in hand.hands[me]]
             if me is not None and self.ended is None:
@@ -285,8 +271,6 @@ class EscobaSession(TableGame[EscobaView]):
         if self.finished and self._stats is not None:
             view.player_stats = self._stats
             view.full_hands = self._full_hands
-        if p.party is not None:
-            view.party = party_view(p.party, sum(p.score))
         return view
 
     # --- internals ------------------------------------------------------------------
@@ -367,8 +351,6 @@ def _event_views(e: Event) -> list[EventView]:
         card=card_model(e.card) if e.card is not None else None,
         cards=[card_model(c) for c in e.cards] if e.cards else None,
         points=list(e.points) if e.points else None,
-        power=e.power,
-        team=e.team,
     )
     if e.escoba:
         return [view, EventView(kind="escoba", seat=e.seat)]

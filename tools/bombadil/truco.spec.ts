@@ -38,7 +38,10 @@ type Setup = Rules & {
 const SETUP = "bombadil:setup";
 
 const setup = extract(
-  (s) => JSON.parse(s.window.sessionStorage.getItem(SETUP) ?? "null") as Setup | null,
+  (s) =>
+    JSON.parse(
+      s.window.sessionStorage.getItem(SETUP) ?? "null",
+    ) as Setup | null,
 );
 const path = extract((s) => s.window.location.pathname);
 const line = (e: Entry) => `${e.event} ${JSON.stringify(e.fields)}`;
@@ -52,7 +55,9 @@ const LATE_MS = 1000;
 function isLate(entries: Entry[], i: number): boolean {
   const at = (e: Entry) => Date.parse((e as Entry & { ts: string }).ts);
   const moved = (e: Entry) => /^game\.(action|dealt)$/.test(e.event);
-  return entries.slice(0, i).some((e) => moved(e) && at(entries[i]) - at(e) < LATE_MS);
+  return entries
+    .slice(0, i)
+    .some((e) => moved(e) && at(entries[i]) - at(e) < LATE_MS);
 }
 
 const engine = extract((s) => {
@@ -87,12 +92,14 @@ const table = extract(({ document, window }) => {
   const scene = document.querySelector('[data-testid="scene"]');
   if (!scene) return null;
   const all = (selector: string) => [...scene.querySelectorAll(selector)];
-  const name = (e: Element) => e.getAttribute("aria-label") ?? e.getAttribute("alt") ?? "";
+  const name = (e: Element) =>
+    e.getAttribute("aria-label") ?? e.getAttribute("alt") ?? "";
   const shown = (e: Element) => !e.closest("[data-off], [inert], .hidden");
   const score = [0, 1].map(
     (t) =>
-      scene.querySelector(`[data-testid="score-${t}"], [data-testid="phone-score-${t}"]`)
-        ?.textContent,
+      scene.querySelector(
+        `[data-testid="score-${t}"], [data-testid="phone-score-${t}"]`,
+      )?.textContent,
   );
   // The controls that must be in the window, whole: the moves and the hand.
   const outside = all(".panel button, [data-testid=hand-card]")
@@ -109,8 +116,10 @@ const table = extract(({ document, window }) => {
           r.bottom > window.innerHeight + r.height / 2)
       );
     });
-  // What takes the touch meant for a move: the hand over the panel, or the panel over the hand.
-  const under = all(".panel button, [data-testid=hand-card]")
+  // What takes the touch meant for a move: the hand over the panel, or the panel over the hand. Not
+  // the rarer moves of the interactive, which open on top of the cards (docs/ui-decisions/).
+  const over = !!scene.querySelector('[data-testid="more-moves"]');
+  const under = (over ? [] : all(".panel button, [data-testid=hand-card]"))
     .filter(shown)
     .filter((e) => {
       const r = e.getBoundingClientRect();
@@ -118,7 +127,10 @@ const table = extract(({ document, window }) => {
       const x = r.left + r.width * (card ? 0.3 : 0.5); // a card's left part shows under the next
       const top = document.elementFromPoint(x, r.top + r.height / 2);
       return (
-        r.width > 0 && !!top?.closest(card ? "[data-testid=actions]" : "[data-testid=hand-card]")
+        r.width > 0 &&
+        !!top?.closest(
+          card ? "[data-testid=actions]" : "[data-testid=hand-card]",
+        )
       );
     });
   return {
@@ -130,26 +142,34 @@ const table = extract(({ document, window }) => {
         [...e.querySelectorAll("img")].map(name),
       ]),
     ),
-    canMove: all(".move:not(:disabled), [data-testid=hand-card]:not(:disabled)").length > 0,
+    canMove:
+      all(".move:not(:disabled), [data-testid=hand-card]:not(:disabled)")
+        .length > 0,
     over: !!document.querySelector('[data-testid="game-over"], [id^="end-"]'),
     covered: !!document.querySelector('[role="dialog"]:not([data-off])'),
     outside: outside.map((e) => name(e) || (e.textContent?.trim() ?? "")),
     under: under.map((e) => name(e) || (e.textContent?.trim() ?? "")),
     size: `${window.innerWidth}x${window.innerHeight}`,
-    alert: document.querySelector("p.fixed[role=alert]")?.textContent?.trim() ?? null,
+    alert:
+      document.querySelector("p.fixed[role=alert]")?.textContent?.trim() ??
+      null,
   };
 });
 
 // --- what has to hold ------------------------------------------------------------------------
 
 /** The engine plays by the reglamento. */
-export const playsByTheReglamento = always(() => engine.current.wrong.length === 0);
+export const playsByTheReglamento = always(
+  () => engine.current.wrong.length === 0,
+);
 
 /** No bot breaks. */
 export const noBotBreaks = always(() => engine.current.broken.length === 0);
 
 /** Nothing the screen offers is refused by the engine once it is pressed. */
-export const nothingIsRefused = always(() => engine.current.refused.length === 0);
+export const nothingIsRefused = always(
+  () => engine.current.refused.length === 0,
+);
 
 /** The player never sees the red banner of an error: there is no server to lose. */
 export const noErrorBanner = always(() => !table.current?.alert);
@@ -172,11 +192,15 @@ export const noMoreThanThreeCards = always(() => {
 /** The piles are of one mano, and have what each player played in it, as the engine says. */
 export const pilesAreWhatWasPlayed = always(() => {
   const { played } = engine.current;
-  const piles = Object.entries(table.current?.stacks ?? {}).filter(([, cards]) => cards.length);
+  const piles = Object.entries(table.current?.stacks ?? {}).filter(
+    ([, cards]) => cards.length,
+  );
   if (!played || !piles.length) return true;
   return played.some((mano) =>
     // "Dorso": a card that lies face down.
-    piles.every(([seat, cards]) => cards.every((c) => c === "Dorso" || mano[seat]?.includes(c))),
+    piles.every(([seat, cards]) =>
+      cards.every((c) => c === "Dorso" || mano[seat]?.includes(c)),
+    ),
   );
 });
 
@@ -198,15 +222,16 @@ export const scoreboardCatchesUp = always(
 /** The table never gets stuck: sooner or later the player can move, or the partido is over. */
 export const theTableGoesOn = always(
   now(() => !!table.current && !table.current.canMove).implies(
-    eventually(() => !table.current || table.current.canMove || table.current.over).within(
-      30,
-      "seconds",
-    ),
+    eventually(
+      () => !table.current || table.current.canMove || table.current.over,
+    ).within(30, "seconds"),
   ),
 );
 
 /** The moves and the hand are always in the window (docs/table-design.md). */
-export const controlsStayInTheWindow = always(() => !table.current?.outside.length);
+export const controlsStayInTheWindow = always(
+  () => !table.current?.outside.length,
+);
 
 /** The moves and the hand don't cover each other. */
 export const controlsDontOverlap = always(() => !table.current?.under.length);
@@ -215,37 +240,64 @@ export const controlsDontOverlap = always(() => !table.current?.under.length);
 
 /** Sits at a table with these settings, as the app would have kept them. Not through the menus:
  * the run is for the table, and they would take most of it. */
-const sitDown = registerCustomAction("sitDown", async (_document, window, choice) => {
-  const { players, strict, target, scoring, redondas, wholeTeam, animations, bot } =
-    choice as Setup;
-  const keep = (key: string, value: unknown) =>
-    window.localStorage.setItem(key, typeof value === "string" ? value : JSON.stringify(value));
-  const size = players;
-  const mode = strict ? "strict" : "interactive";
-  keep("profile", {
-    name: "Bombadil",
-    character: "cazadora",
-    muted: true,
-    wholeTeam,
-    timing: { animations, cantoMs: animations > 4 ? 200 : 550, senaMs: 100 },
-    scoring: { ...scoring, target },
-  });
-  keep("tableSetup", { size, soloRedondas: redondas, mode, party: "off", bots: { [size]: bot } });
-  keep("locale", "es");
-  keep("log:level", "info");
-  window.sessionStorage.setItem(SETUP, JSON.stringify(choice));
-  window.location.assign("/truco/local");
-});
+const sitDown = registerCustomAction(
+  "sitDown",
+  async (_document, window, choice) => {
+    const {
+      players,
+      strict,
+      target,
+      scoring,
+      redondas,
+      wholeTeam,
+      animations,
+      bot,
+    } = choice as Setup;
+    const keep = (key: string, value: unknown) =>
+      window.localStorage.setItem(
+        key,
+        typeof value === "string" ? value : JSON.stringify(value),
+      );
+    const size = players;
+    const mode = strict ? "strict" : "interactive";
+    keep("profile", {
+      name: "Bombadil",
+      character: "cazadora",
+      muted: true,
+      wholeTeam,
+      timing: { animations, cantoMs: animations > 4 ? 200 : 550, senaMs: 100 },
+      scoring: { ...scoring, target },
+    });
+    keep("tableSetup", {
+      size,
+      soloRedondas: redondas,
+      mode,
+      bots: { [size]: bot },
+    });
+    // Off for players while there is no online play: a build that has it listens to this (/dev).
+    if (!strict)
+      keep("flags.draft", {
+        draft: { features: { interactive: { site: true } } },
+      });
+    keep("locale", "es");
+    keep("log:level", "info");
+    window.sessionStorage.setItem(SETUP, JSON.stringify(choice));
+    window.location.assign("/truco/local");
+  },
+);
 
 const CELLS = ([2, 4, 6] as const).flatMap((players) =>
-  Object.entries(versions as Record<string, Scoring>).map(([version, scoring]) => ({
-    players,
-    version,
-    scoring,
-  })),
+  Object.entries(versions as Record<string, Scoring>).map(
+    ([version, scoring]) => ({
+      players,
+      version,
+      scoring,
+    }),
+  ),
 );
+const STRICT = 8 * CELLS.length;
 /** Table `n`: the first 15 are each size in each version, and the next ones those again, with
- * another mix of the rest. */
+ * another mix of the rest. From 120 on, all of them again in the interactive mode. */
 function tableNumber(n: number): Setup {
   const cell = CELLS[n % CELLS.length];
   const mix = Math.floor(n / CELLS.length) + (n % CELLS.length);
@@ -253,7 +305,7 @@ function tableNumber(n: number): Setup {
   return {
     ...cell,
     number: n,
-    strict: true,
+    strict: n < STRICT,
     target: cell.scoring.target ?? (mix & 1 ? 15 : 30),
     redondas: many && !!(mix & 2),
     wholeTeam: many && !!(mix & 4),
@@ -268,7 +320,10 @@ const first = extract(({ window }) =>
 const another = () =>
   sitDown(
     tableNumber(
-      setup.current ? (setup.current.number + CELLS.length) % (8 * CELLS.length) : first.current,
+      setup.current
+        ? ((setup.current.number + CELLS.length) % STRICT) +
+            (setup.current.strict ? 0 : STRICT)
+        : first.current,
     ),
   );
 
@@ -286,12 +341,20 @@ const startButton = extract(({ document, window }) => {
 
 /** The moves that can be made now: the cards, and the buttons of the panel. */
 const moves = extract(({ document }) =>
-  [...document.querySelectorAll('[data-testid="hand-card"], .panel button, .mate-arrow')]
-    .filter((b) => !(b as HTMLButtonElement).disabled && !b.closest("[data-off], [inert]"))
+  [
+    ...document.querySelectorAll(
+      '[data-testid="hand-card"], .panel button, .mate-arrow',
+    ),
+  ]
+    .filter(
+      (b) =>
+        !(b as HTMLButtonElement).disabled && !b.closest("[data-off], [inert]"),
+    )
     .map((b) => {
       const r = b.getBoundingClientRect();
       // A card shows its left part under the next one.
-      const x = r.left + r.width * (b.matches("[data-testid=hand-card]") ? 0.3 : 0.5);
+      const x =
+        r.left + r.width * (b.matches("[data-testid=hand-card]") ? 0.3 : 0.5);
       return {
         fingerprint: getFingerprint(b),
         point: { x, y: r.top + r.height / 2 },
@@ -315,13 +378,20 @@ const idle = actions(() =>
 );
 /** A nervous finger. */
 const doublePress = actions(() =>
-  moves.current.map(({ fingerprint, point }) => ({ DoubleClick: { fingerprint, point } })),
+  moves.current.map(({ fingerprint, point }) => ({
+    DoubleClick: { fingerprint, point },
+  })),
 );
 const drag = actions(() =>
   moves.current
     .filter((m) => m.card)
     .map(({ point }) => ({
-      MouseDrag: { from: point, to: { x: point.x, y: point.y - 260 }, steps: 5, delayMillis: 5 },
+      MouseDrag: {
+        from: point,
+        to: { x: point.x, y: point.y - 260 },
+        steps: 5,
+        delayMillis: 5,
+      },
     })),
 );
 /** The keys of `lib/keys.ts`: the letters, the señas' numbers, Tab and Escape. */

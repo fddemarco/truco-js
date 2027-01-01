@@ -2,7 +2,6 @@
 import type { GameOptions } from "$lib/api/client";
 import { updateProfile } from "$lib/profile.svelte";
 import { DEFAULT_SCORING, scoringSetup, type ScoringPrefs } from "$lib/scoring";
-import { PARTY_LEVELS } from "./game";
 import { formatOf, loadSetup, type Size, type TableSetup } from "./setup";
 
 export type RoomSetup = Omit<TableSetup, "bots">;
@@ -19,7 +18,6 @@ export function toOptions(
     mode: setup.mode,
     format: formatOf(setup),
     scoring: scoringSetup(scoring),
-    party: setup.party === "off" ? null : { intensity: setup.party },
     ...rest,
   };
 }
@@ -30,14 +28,12 @@ export function fromOptions(
   soloRedondas: boolean,
 ): { setup: RoomSetup; scoring: ScoringPrefs } {
   const size = SIZE[options.format ?? ""] ?? 6;
-  const party = options.party?.intensity;
   return {
     setup: {
       size,
       soloRedondas:
         size === 2 ? soloRedondas : options.format === "parejas" || options.format === "redonda",
       mode: options.mode ?? "strict",
-      party: PARTY_LEVELS.find((p) => p === party) ?? "off",
     },
     scoring: options.scoring
       ? {

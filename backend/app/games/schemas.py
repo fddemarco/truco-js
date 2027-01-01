@@ -12,13 +12,11 @@ from app.games.table_schemas import GameKind as GameKind
 from app.games.table_schemas import GameSpeed as GameSpeed
 from app.games.table_schemas import Joined as Joined
 from app.games.table_schemas import JoinRequest as JoinRequest
-from app.games.table_schemas import PartySetupModel as PartySetupModel
 from app.games.table_schemas import TableSeatView as TableSeatView
 from app.games.table_schemas import TableView as TableView
 from app.games.table_schemas import TokenRequest as TokenRequest
 from app.truco.config import Format, RuleMode
 from app.truco.hand import ActionKind, Phase
-from app.truco.party.setup import Intensity
 from app.truco.scoring import (
     DEFAULT_TARGET,
     MAX_CHAIN_POINTS,
@@ -89,22 +87,6 @@ class ScoringInfo(BaseModel):
 
 # How fast the table moves on: the wait before each deal (the clients' animations follow each
 # player's own setting).
-class ModifierInfo(BaseModel):
-    """One modifier of the Modo Fiesta catalogue (names and texts live in the UI)."""
-
-    model_config = READ
-
-    id: str
-    scope: Literal["jugador", "equipo", "mesa"]
-    kind: Literal["instantaneo", "carga", "etapa", "permanente"]
-    grant: Literal["sorteo", "ambos", "mesa"]
-    power: int
-    rarity: Literal["comun", "rara", "legendaria"]
-    partners_only: bool  # only drawn with teammates (2 v 2, 3 v 3)
-    passive: bool  # a charge the engine applies by itself
-    manos: int  # how many it is in play (a charge, at most: it ends when used)
-
-
 class GameOptions(BaseModel):
     """How a truco table plays, whoever sits at it."""
 
@@ -121,7 +103,6 @@ class GameOptions(BaseModel):
     # The wait between manos: normal (3 s, 6 s interactive), fast (half) or instant (none
     # strict; 1.5 s interactive, where reclamos stay open until the next deal (11.7)).
     speed: GameSpeed = "normal"
-    party: PartySetupModel | None = None  # Modo Fiesta; none: a normal partido
 
 
 CardId = Annotated[int, Field(ge=0, le=39)]  # as in app/truco/codes.py
@@ -163,8 +144,8 @@ class BotState(BaseModel):
     target: int
     to_act: int | None
     finished: bool  # the partido
-    # None when there is nothing the sim can hold: between manos, another seat's duelo, or a
-    # mano whose cards or rules Modo Fiesta changed (the server plays those moments itself).
+    # None when there is nothing the sim can hold: between manos, another seat's duelo, or a flor
+    # to sing or answer (the server plays those moments itself).
     mano: int | None
     # When the mano (or the duelo) started. Where a pica-pica mano scores the difference, lowered
     # if needed so that no duelo reaches the target, with the same lead.
@@ -208,11 +189,8 @@ class ActionModel(BaseModel):
 
     kind: ActionKind
     card: CardModel | None = None
-    number: int | None = None  # declarar: the tanto; usar_poder: a chosen number
+    number: int | None = None  # declarar: the tanto
     sena: Sena | None = None
-    power: str | None = None  # usar_poder: the modifier's id
-    target: int | None = None  # usar_poder: the seat it aims at
-    suit: str | None = None  # usar_poder: a chosen suit
 
 
 class ActRequest(TokenRequest):
@@ -240,7 +218,7 @@ class SeatView(TableSeatView):
 
 class PlayView(BaseModel):
     seat: int
-    card: CardModel  # as the viewer sees it (Modo Fiesta: a carta oculta is face down)
+    card: CardModel
 
 
 class PendingView(BaseModel):
@@ -367,104 +345,6 @@ class ResultView(BaseModel):
     winner: int | None
 
 
-class RevealView(BaseModel):
-    model_config = READ
-
-    id: str
-    team: int | None  # who received it; None: the whole table, or both teams
-    at: int  # the combined score it was revealed at
-    # Why that team: each team's score at the sorteo and the chance (0 to 1) this one had. Null
-    # without a sorteo.
-    score: list[int] | None = None
-    odds: float | None = None
-
-
-class InPlayView(BaseModel):
-    """The modifier in play: one at a time, for a number of manos (its grant: the last of
-    `revealed`)."""
-
-    model_config = READ
-
-    id: str
-    kind: Literal["instantaneo", "carga", "etapa", "permanente"]
-    team: int | None  # who has it; null: the whole table, or both teams (a charge)
-    manos: int  # how many it lasts
-    manos_left: int  # counting the one on the table
-    passive: bool  # a charge the engine applies or offers by itself
-
-
-class ActiveModifierView(BaseModel):
-    model_config = READ
-
-    id: str
-    team: int | None = None
-    seat: int | None = None  # a power's effect: who used it
-    target: int | None = None  # and at whom
-
-
-class PeekView(BaseModel):
-    seat: int  # whose card
-    card: CardModel
-
-
-class PowerUseView(BaseModel):
-    model_config = READ
-
-    power: str
-    seat: int | None  # None: a secret power (carta falsa), only its team is told
-    team: int
-    target: int | None = None
-
-
-class ReactionView(BaseModel):
-    """The mano waits for `seat` to answer a power (`power`: the modifier asking)."""
-
-    seat: int
-    power: str
-
-
-class FlorView(BaseModel):
-    model_config = READ
-
-    values: dict[int, int]  # seat -> its flor
-    team: int
-    points: int
-    mega: bool
-
-
-class ChallengeView(BaseModel):
-    model_config = READ
-
-    seat: int
-    target: int
-    upheld: bool  # the card was falsa
-    points: int  # the sanction
-
-
-class PartyView(BaseModel):
-    """Modo Fiesta as the viewer sees it. The deck stays face down until each reveal."""
-
-    model_config = READ
-
-    intensity: Intensity
-    slots: int  # modifiers in the run's deck (up to 5)
-    revealed: list[RevealView]
-    # The combined score of the next reveal (None: none left). Already reached: it waits for the
-    # modifier in play to end.
-    next_at: int | None
-    in_play: InPlayView | None = None
-    charges: list[list[str]]  # each team's unused charges (ids)
-    effects: list[ActiveModifierView] = []  # left on this mano by the powers used
-    uses: list[PowerUseView] = []  # the powers used this mano
-    face_up: dict[int, CardModel] = {}  # Boca arriba: each seat's card shown to the table
-    peeks: list[PeekView] = []  # private: what the viewer saw with Espía this mano
-    reaction: ReactionView | None = None  # a power waits for a player's choice
-    flor: FlorView | None = None
-    challenges: list[ChallengeView] = []  # ¡Es falsa! this mano
-    falsas: list[int] = [0, 0]  # cartas falsas each team has in play this mano (not whose)
-    tricked: bool = False  # Carta trucha is on: some faces may be fake
-
-
 class GameView(TableView[SeatView]):
     """A truco table as one seat (or a spectator) sees it."""
 
@@ -500,14 +380,12 @@ class GameView(TableView[SeatView]):
     looks: list[int | None] = []
     # Private to the viewer.
     my_cards: list[CardModel] = []
-    # The viewer's tanto from the three cards dealt (11.1), as they see them (Modo Fiesta: a
-    # carta trucha counts by its face, Tanto mágico adds 3).
+    # The viewer's tanto from the three cards dealt (11.1).
     my_tanto: int | None = None
     actions: list[ActionModel] = []
     # Señas made as moves (strict mode's, and a bot's in either) that this seat noticed; the table
     # shows each once the viewer looks at who made it.
     senas_seen: list[SenaSeenView] = []
-    party: PartyView | None = None  # Modo Fiesta
     # Moves as steps, to show one at a time: the steps after the request's `since`, or on
     # arrival (no `since`) the current mano's since the viewer's last move, from `base`.
     steps: list["StepView"] = []

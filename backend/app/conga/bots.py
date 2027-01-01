@@ -134,8 +134,6 @@ def _dificil(hand: Hand, seat: int) -> Move:
     cards = hand.hands[seat]
     pool = unseen(hand, seat)
     if hand.phase == Phase.DRAW:
-        if not hand.pozo_open:
-            return Move("robar", "mazo")
         top = hand.pozo[-1]
         _, taking = _best_throw(hand, seat, [*cards, top], pool, banned=top)
         return Move("robar", "pozo" if taking > _worth(hand, cards, pool) + TAKE else "mazo")

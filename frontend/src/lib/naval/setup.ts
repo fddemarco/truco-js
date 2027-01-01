@@ -40,7 +40,6 @@ export const NAVAL = cardGame<Schemas["NavalOptions"]>({
     },
     HINTS,
   ],
-  party: null,
   bots: levelGroups,
   sharesDevice: true,
 });

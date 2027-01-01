@@ -27,10 +27,6 @@ export const ESCOBA = cardGame<Schemas["EscobaOptions"]>({
       fact: (target) => t("setup.to", { target: Number(target) }),
     },
   ],
-  party: {
-    intro: ({ target }) => t("escoba.party.intro", { n: Math.round((target ?? 30) / 3) }),
-    note: () => t("table.party.swapped"),
-  },
   bots: choiceGroups,
   sharesDevice: true,
 });

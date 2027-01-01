@@ -14,11 +14,9 @@ are stored one row each).
 
 import random
 from collections.abc import Sequence
-from dataclasses import replace
 
 import structlog
 
-from app.bots.party import choose_power
 from app.bots.settings import PRESETS, BotSettings
 from app.bots.strategy import choose_action
 from app.games import platform
@@ -31,7 +29,6 @@ from app.games.platform import Seat as Seat
 from app.games.platform import Step as Step
 from app.games.schemas import (
     BotState,
-    CardModel,
     EventView,
     FixedDeals,
     GameSpeed,
@@ -42,8 +39,6 @@ from app.games.views import (
     MAX_EVENTS,
     build_view,
     card_model,
-    mano_party,
-    played_card,
     steps_for,
 )
 from app.truco.cards import Card, Suit
@@ -61,7 +56,6 @@ from app.truco.hand import (
     PicaPicaHand,
 )
 from app.truco.match import Match, MatchError, MatchResult
-from app.truco.party.base import REGISTRY
 from app.truco.rounds import Play, round_winner
 from app.truco.scoring import FaltaRule
 from app.truco.signals import BodySpot, Sena, SenaEvent
@@ -107,9 +101,6 @@ class GameSession(TableGame[GameView]):
     """A truco partido at the table: a `Match` played by the platform's seats."""
 
     game = "truco"
-    # The turn for which a client-side bot was last asked for a Modo Fiesta power (mano,
-    # duelo, ronda, seat): one chance a turn. Games saved before it have none.
-    _power_asked: tuple[int, int, int, int] | None = None
     # A lesson's cards (`FixedDeals`). Games saved before it have none.
     deals: FixedDeals | None = None
 
@@ -145,10 +136,6 @@ class GameSession(TableGame[GameView]):
         with self.lock:
             seat = self._seen(token, look)
             self._check_running()
-            party = mano_party(self)
-            if party is not None and action.card is not None:
-                # The player sees a carta trucha by its face: play the real card behind it.
-                action = replace(action, card=party.real(seat, action.card))
             self._apply(seat, action)
             self._run_bots()
             self._touch()
@@ -169,6 +156,7 @@ class GameSession(TableGame[GameView]):
             if self.ended is not None:
                 raise GameError("the game is over")
             warnings = list(self.match.warnings)
+            manos = len(self.match.history)
             try:
                 event = SenaEvent(seat, sena, spot, platform.now_ms(), duration_ms, target)
                 self.match.sena(event)
@@ -181,7 +169,7 @@ class GameSession(TableGame[GameView]):
                 if self.match.warnings[team] > warnings[team]:
                     self._event(EventView(seat=seat, kind="interferencia"))
                     log.warning("game.interference", game_id=self.id, seat=seat, team=team)
-            self._after_change(had_hand=True)
+            self._after_change(manos)
             self.stats_log.score(_duels(self.table_hand()))
             if self._step_events:
                 self._commit(seat)
@@ -207,7 +195,7 @@ class GameSession(TableGame[GameView]):
             if wanted is None:
                 if self.seats[seat].client_bot is None:
                     raise Forbidden("not a client-side bot's seat")
-                self._server_move(seat)
+                self._bot_move(seat)
             else:
                 sena = self._bot_sena(seat, wanted)
                 action = legal_by_code(hand.legal_actions(seat), wanted)
@@ -317,16 +305,11 @@ class GameSession(TableGame[GameView]):
         return 0
 
     def _sim_contest(self, seat: int) -> Contest | None:
-        """The mano or duelo `seat` is playing, if the client-side bots' sims can hold it: three
-        cards each, judged by the reglamento. Otherwise the server plays for them, and their
-        browser is told nothing (a hidden or fake card would show in the moves)."""
+        """The mano or duelo `seat` is playing, if the client-side bots' sims can hold it. Otherwise
+        the server plays for them, and their browser is told nothing."""
         hand = self.match.hand
         contest = hand.current if isinstance(hand, PicaPicaHand) else hand
         if contest is None or seat not in contest.seats:
-            return None
-        if any(len(cards) != 3 for cards in contest.dealt.values()):
-            return None
-        if contest.party is not None and not contest.party.by_the_book():
             return None
         if contest.flor_turn is not None:
             return None  # singing a flor or answering one: the sims have none
@@ -360,17 +343,6 @@ class GameSession(TableGame[GameView]):
             return []
         return list(contest.hands[seat])
 
-    def played_as_seen(self, seat: int, me: int | None) -> list[CardModel]:
-        """`played` as viewer `me` sees it (Modo Fiesta: cartas ocultas, cartas falsas)."""
-        out = []
-        for c in _duels(self.table_hand()):
-            closed = len(c.results) if not c.finished else len(c.rounds)
-            for i, ronda in enumerate(c.rounds):
-                out += [
-                    played_card(c.party, me, s, card, i >= closed) for s, card in ronda if s == seat
-                ]
-        return out
-
     def played(self, seat: int) -> list[Card]:
         """The cards `seat` played this mano: every duel of a pica-pica hand, kept on the
         table after the mano ends until the next deal."""
@@ -395,7 +367,7 @@ class GameSession(TableGame[GameView]):
         return team_of(seat)
 
     def describe(self) -> str:
-        """The match, the hands, Modo Fiesta and the legal moves, for a bug report."""
+        """The match, the hands and the legal moves, for a bug report."""
         game = self
         m, contest = game.match, game.contest()
         out = [
@@ -415,17 +387,6 @@ class GameSession(TableGame[GameView]):
             hand = ", ".join(map(str, game.cards_of(i)))
             played = ", ".join(map(str, game.played(i)))
             out.append(f"  seat {i} team {i % 2} {s.name} [{who}]: hand [{hand}] played [{played}]")
-        run = getattr(m, "party", None)
-        if run is not None:
-            revealed = [(r.id, r.team, r.at) for r in run.revealed]
-            charges = [[c.id for c in run.charges[t]] for t in (0, 1)]
-            out.append(
-                f"Modo Fiesta: deck {run.deck}, revealed {revealed}, next_at {run.next_at}, "
-                f"in play {run.in_play}, charges {charges}"
-            )
-            if run.mano is not None and run.mano.reactions:
-                r = run.mano.reactions[0]
-                out.append(f"  waiting for seat {r.seat} to answer {r.power}: {r.options}")
         if contest is not None and contest.to_act is not None:
             out.append(
                 f"legal moves of seat {contest.to_act}: {contest.legal_actions(contest.to_act)}"
@@ -471,21 +432,12 @@ class GameSession(TableGame[GameView]):
 
     def _browser_plays(self, seat: int) -> bool:
         """Whether a client-side bot's turn is its browser's. The server's bot takes it (ADR
-        0010) when the sim can't hold the mano, for what only the interactive rules and Modo
-        Fiesta ask (declaring the envido, a pardon, an objection, a reaction) and to be asked,
-        once a turn, whether to use a power."""
+        0010) when the sim can't hold the mano, and for what only the interactive rules ask
+        (declaring the envido, a pardon, an objection)."""
         contest = self._sim_contest(seat)
-        if contest is None or (contest.party is not None and contest.party.reactions):
+        if contest is None:
             return False
-        kinds = {a.kind for a in contest.legal_actions(seat)}
-        if kinds & SERVER_KINDS:
-            return False
-        return ActionKind.PODER not in kinds or self._power_asked == self._turn_key(seat)
-
-    def _turn_key(self, seat: int) -> tuple[int, int, int, int]:
-        hand = self.match.hand
-        duels = _duels(hand)
-        return (len(self.match.history), len(duels), len(duels[-1].results), seat)
+        return not {a.kind for a in contest.legal_actions(seat)} & SERVER_KINDS
 
     def _event(self, event: EventView) -> None:  # type: ignore[override]
         super()._event(event, keep=MAX_EVENTS * 2)
@@ -502,18 +454,7 @@ class GameSession(TableGame[GameView]):
 
     def _deal(self) -> None:
         self.sim_moves = []
-        run = self.match.party
-        revealed = len(run.revealed) if run is not None else 0
         self.match.deal(self._fixed_cards())
-        if run is not None:
-            for r in run.revealed[revealed:]:
-                # Instants may have moved the score: the event carries it after the reveal.
-                self._event(
-                    EventView(
-                        kind="modificador", power=r.id, team=r.team, points=list(self.match.score)
-                    )
-                )
-                log.info("game.party_reveal", game_id=self.id, modifier=r.id, team=r.team)
         self._contest = None
         self.deal_at = None
         hand = self.match.hand
@@ -527,19 +468,10 @@ class GameSession(TableGame[GameView]):
                 len(self.match.history) + 1, {s: list(c) for s, c in hand.hands.items()}
             )
         self._note_turn()
-        mano = run.mano if run is not None else None
         dealt_number = len(self.match.history) + (1 if hand is not None else 0)
         self._event(
             EventView(kind="reparto", number=dealt_number, hand_kind=str(self.match.hand_kind))
         )
-        if mano is not None and mano.flor is not None:
-            f = mano.flor
-            points = [0, 0]
-            points[f.team] = f.points
-            best = max(v for s, v in f.values.items() if team_of(s) == f.team)
-            self._event(EventView(kind="flor_fiesta", team=f.team, points=points, number=best))
-        if hand is None:
-            self._after_change(True)  # a flor at the deal reached the target
         self._commit(None)
         self.previous_deal_step, self.deal_step = self.deal_step, self._next_step - 1
         log.info(
@@ -552,7 +484,7 @@ class GameSession(TableGame[GameView]):
         self._run_bots()
 
     def _apply(self, seat: int, action: Action) -> None:
-        had_hand = self.match.hand is not None
+        manos = len(self.match.history)
         contests = _duels(self.table_hand())
         had_envido = {id(c) for c in contests if c.envido is not None}
         had_flores = {id(c): len(c.flor.results) for c in contests if c.flor is not None}
@@ -561,9 +493,6 @@ class GameSession(TableGame[GameView]):
         score_before = list(self.match.score)
         mine = next((c for c in contests if seat in c.seats and not c.finished), None)
         canto = mine.pending_canto() if mine is not None and flor_turn is None else None
-        party = mano_party(self)
-        truchas = len(party.trucha_reveals) if party is not None else 0
-        challenges = len(party.challenges) if party is not None else 0
         try:
             self.match.play(action, seat)
         except (IllegalAction, MatchError) as e:
@@ -596,20 +525,6 @@ class GameSession(TableGame[GameView]):
         if action.kind == ActionKind.SENA:
             event.card = event.number = None  # a seña is private
             event.kind = "sena"
-        if action.kind == ActionKind.PODER:
-            # Who used which power at whom is public; the cards it moved are not, and a secret
-            # power (carta falsa) only tells its team.
-            event.card = event.number = None
-            event.power, event.target = action.power, action.target
-            mod = REGISTRY.get(action.power or "")
-            if mod is not None and mod.secret and (party is None or not party.reactions):
-                event.seat, event.team = None, team_of(seat)
-        if action.kind == ActionKind.PLAY and party is not None and action.card is not None:
-            # A carta oculta lands face down; a carta falsa fuerte shows its face.
-            if action.card in party.hidden:
-                event.card = None
-            else:
-                event.card = card_model(party.shown(None, seat, action.card))
         if action.kind in FLOR_ACTIONS:
             sung = next((c for c in contests if seat in c.seats and c.flor_stakes()), None)
             if sung is not None:
@@ -643,31 +558,10 @@ class GameSession(TableGame[GameView]):
             and mine.truco_level > 1
         ):
             self._raise_refused(mine, canto.chanter)
-        if party is not None:
-            for s, real, _face in party.trucha_reveals[truchas:]:
-                self._event(EventView(seat=s, kind="carta_trucha", card=card_model(real)))
-            for ch in party.challenges[challenges:]:
-                self._event(
-                    EventView(
-                        seat=ch.seat,
-                        kind="desafio",
-                        target=ch.target,
-                        upheld=ch.upheld,
-                        number=ch.points,
-                    )
-                )
-            for c in contests:
-                for i in range(had_results[id(c)], len(c.results)):
-                    for s, card in c.rounds[i]:
-                        if card in party.hidden:
-                            # The ronda closed: a carta oculta is turned up.
-                            self._event(
-                                EventView(seat=s, kind="carta_oculta", card=card_model(card))
-                            )
         for c in contests:
             for i in range(had_results[id(c)], len(c.results)):
                 # A ronda closed (7): its winning card's seat, or no seat for a parda.
-                winner, top = round_winner(c.rounds[i], team_of, c.rank_of)
+                winner, top = round_winner(c.rounds[i], team_of)
                 seat_won = top if winner is not None else None
                 self._event(EventView(seat=seat_won, kind="ronda", number=i + 1))
                 self._note_anchos(c.rounds[i])
@@ -677,7 +571,7 @@ class GameSession(TableGame[GameView]):
             if c.flor is not None:
                 for flor in c.flor.results[had_flores[id(c)] :]:
                     self._flor_resolved(flor)
-        self._after_change(had_hand)
+        self._after_change(manos)
         self.stats_log.score(_duels(self.table_hand()))
         self._note_turn()
         self._commit(seat)
@@ -778,16 +672,17 @@ class GameSession(TableGame[GameView]):
             )
         )
 
-    def _after_change(self, had_hand: bool) -> None:
+    def _after_change(self, manos: int) -> None:
+        """`manos`: how many had ended before the move."""
         m = self.match
-        if had_hand and m.hand is None and m.history:
+        if len(m.history) > manos:
             last = m.history[-1]
             self._event(EventView(kind="fin_mano", points=list(last.points)))
             log.info(
                 "game.mano_finished", game_id=self.id, points=list(last.points), score=list(m.score)
             )
-            last_hand = m.last_hand
-            self._contest = _duels(last_hand)[-1] if last_hand is not None else None
+        if m.hand is None and self._contest is None and m.last_hand is not None:
+            self._contest = _duels(m.last_hand)[-1]
         if m.result == self._announced:
             return
         if m.result is None:
@@ -806,32 +701,6 @@ class GameSession(TableGame[GameView]):
         )
 
     def _bot_move(self, seat: int) -> bool:
-        """A bot plays: the server's, or for a client-side bot what the server plays for it
-        (`_browser_plays`). False: nothing was played, the turn is someone else's."""
-        contest = self._sim_contest(seat)
-        if (
-            self.seats[seat].client_bot is None
-            or contest is None
-            or self._power_asked == self._turn_key(seat)
-        ):
-            return self._server_move(seat)
-        legal = contest.legal_actions(seat)
-        kinds = {a.kind for a in legal}
-        reactions = contest.party is not None and contest.party.reactions
-        if ActionKind.PODER not in kinds or kinds & SERVER_KINDS or reactions:
-            return self._server_move(seat)
-        self._power_asked = self._turn_key(seat)
-        try:
-            power = choose_power(contest, seat, FALLBACK, self.rng, legal)
-            if power is None:
-                return False
-            self._apply(seat, power)
-            return True
-        except Exception:
-            log.exception("game.bot_power_failed", game_id=self.id, seat=seat)
-            return False
-
-    def _server_move(self, seat: int) -> bool:
         """The server's bot plays for `seat`. One that fails is logged and plays its first legal
         move instead, so the human whose move was already applied isn't blamed for it and the
         game doesn't stall."""

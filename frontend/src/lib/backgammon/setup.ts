@@ -34,7 +34,6 @@ export const BACKGAMMON = cardGame<Schemas["BackgammonOptions"]>({
     },
     HINTS,
   ],
-  party: null,
   bots: levelGroups,
   sharesDevice: true,
 });

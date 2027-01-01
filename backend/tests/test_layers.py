@@ -37,16 +37,9 @@ def under(name: str, *packages: str) -> bool:
 SHARED = [
     # the Spanish and the English deck, shared by the card games
     (("cards",), ("app.cards",), False),
-    # Modo Fiesta's game-agnostic core: kinds, the draft, the sorteo
-    (("party",), ("app.party",), False),
     # the platform: seats, tokens, steps, the deal timer and the shared views, for any game
     (("games", "characters"), (), False),
-    (("games", "table_schemas"), ("app.games.characters", "app.party"), False),
-    (
-        ("games", "party_view"),
-        ("app.games.table_schemas", "app.party"),
-        False,
-    ),
+    (("games", "table_schemas"), ("app.games.characters",), False),
     (
         ("games", "platform"),
         ("app.games.characters", "app.games.table_schemas"),
@@ -68,11 +61,11 @@ ON_TOP_OF = {"conga": ("chinchon",)}
 
 
 def layers_of(game: str) -> list[tuple[tuple[str, ...], tuple[str, ...], bool]]:
-    """A game's rules import the shared decks, Modo Fiesta's core and themselves; its table, its
+    """A game's rules import the shared decks and themselves; its table, its
     rules and the platform. Nothing of truco's or of another game's."""
     games = (game, *ON_TOP_OF.get(game, ()))
-    rules = ("app.cards", "app.party", *(f"app.{g}" for g in games))
-    table = tuple(f"app.games.{g}" for g in ("entry", "party_view", "characters", *PLATFORM))
+    rules = ("app.cards", *(f"app.{g}" for g in games))
+    table = tuple(f"app.games.{g}" for g in ("entry", "characters", *PLATFORM))
     return [
         ((game,), rules, False),
         (("games", game), (*rules, *table, *(f"app.games.{g}" for g in games)), False),
@@ -83,7 +76,7 @@ PLATFORM = ("table_schemas", "platform")
 LAYERS = [
     *SHARED,
     # truco was here before there were others: its table is app/games/ itself
-    (("truco",), ("app.cards", "app.party", "app.truco"), False),
+    (("truco",), ("app.cards", "app.truco"), False),
     *(layer for game in GAMES if game != "truco" for layer in layers_of(game)),
 ]
 

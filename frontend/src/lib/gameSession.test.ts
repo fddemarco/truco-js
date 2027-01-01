@@ -502,9 +502,6 @@ describe("TableSession errors", () => {
     card: null,
     number: null,
     sena: null,
-    power: null,
-    target: null,
-    suit: null,
   } as const;
 
   it("catches up, without a word, when a move came too late", async () => {
@@ -516,6 +513,19 @@ describe("TableSession errors", () => {
     await game.act(quiero);
     expect(game.error).toBeNull();
     expect(game.latest?.version).toBe(2);
+  });
+
+  it("says nothing of a timed seña that came after the mano", async () => {
+    saveToken("g1", 0, "t");
+    POST.mockResolvedValue(refused(400, "no mano in progress"));
+    const game = new TableSession("g1", () => {});
+    game.seat = 0;
+    await game.sena("sena_12", "nariz", 400);
+    expect(game.error).toBeNull();
+    game.show(view({ phase: null })); // known to be over, though the screen may not have got there
+    POST.mockClear();
+    await game.sena("sena_12", "nariz", 400);
+    expect(POST).not.toHaveBeenCalled();
   });
 
   it("shows what went wrong until a request goes through", async () => {

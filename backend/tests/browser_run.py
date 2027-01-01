@@ -112,7 +112,7 @@ def main(which: str, out: str) -> None:
         answers.append([method, path, raw])
         return json.loads(raw)
 
-    for path in ("bots/presets", "games/scoring", "games/party/modifiers"):
+    for path in ("bots/presets", "games/scoring"):
         request("GET", f"/api/{path}")
     pick = random.Random(9)
     formats = [("reglamento", 6), ("parejas", 4), ("pica_pica", 2)]

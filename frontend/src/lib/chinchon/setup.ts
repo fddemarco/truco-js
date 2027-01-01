@@ -48,7 +48,6 @@ export const CHINCHON = cardGame<Schemas["ChinchonRoomOptions"]>({
       fact: (on) => (on ? "reenganche" : null),
     },
   ],
-  party: { intro: () => t("chinchon.party.intro"), note: () => t("table.party.swapped") },
   bots: choiceGroups,
   sharesDevice: true,
 });

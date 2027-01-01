@@ -16,7 +16,7 @@ paths:
 - Rules: `docs/reglamento-burako.md` (U1-U11), from the Juegos Bonaerenses' reglamento, Pagat and Ruibal's sheet, citing each; the player's copies are `frontend/src/lib/burako/rules/es.md` and `en.md` (the same numbers without the U).
   Where tables differ the app plays: one comodín per juego, the pozo taken whole with no condition, no minimum to lay down, closing with or without a final throw.
 - Formats parejas (11 tiles) and mano a mano (12); target 3000, 2000 or 1500; `assisted` (hints); offline like truco.
-- No browser bots, lab or Modo Fiesta.
+- No browser bots or lab.
 
 ## Backend
 

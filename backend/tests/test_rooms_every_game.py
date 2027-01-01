@@ -83,9 +83,6 @@ def test_a_room_keeps_its_game(client):
     table.ask("PUT", "options", {"game": "chinchon"}, status=400)
     table.ask("PUT", "options", {"game": "nope"}, status=422)
     assert client.post("/api/rooms", json={"options": {"format": "tres"}}).status_code == 422
-    unknown = {**PAREJAS, "party": {"modifiers": ["nope"]}}
-    table.ask("PUT", "options", unknown, status=400)
-    assert table.view()["options"]["party"] is None
 
 
 def test_browser_bots_sit_where_the_game_has_them(client):
@@ -100,13 +97,6 @@ def test_browser_bots_sit_where_the_game_has_them(client):
     for game in (g for g, entry in GAMES.items() if not entry.client_bots):
         other = Any(client, game=game)
         other.ask("PUT", "bots", {"bots": [{**bot, "place": 1}]}, status=400)
-
-
-def test_in_modo_fiesta_a_browser_bot_plays_as_the_strongest_level(client):
-    table = Any(client, **TRES, party={"intensity": "suave"})
-    started = table.start(1, 2, bot={"kind": "client_bot", "client_bot": "pimc"})
-    assert started["bots"] == {}
-    assert table.view()["party"] is not None
 
 
 @pytest.mark.parametrize("options", [ChinchonRoomOptions(players=3), ChanchoRoomOptions(players=5)])

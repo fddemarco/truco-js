@@ -15,7 +15,7 @@ paths:
 
 Rules: `docs/reglamento-domino.md` (D1-D8). There is no official reglamento: it follows Ruibal's box and, for parejas, Pagat's Latin dominoes.
 
-- Formats mano a mano, tres and cuatro (with a pozo) and parejas (without); target 100 or 50; `assisted`, which also says the numbers each player lacks. Offline too. No browser bots, lab or Modo Fiesta.
+- Formats mano a mano, tres and cuatro (with a pozo) and parejas (without); target 100 or 50; `assisted`, which also says the numbers each player lacks. Offline too. No browser bots or lab.
 
 ## Backend
 

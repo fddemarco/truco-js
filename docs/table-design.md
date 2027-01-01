@@ -37,9 +37,9 @@ one above it.
 | Layer                   | What is in it                                                                                                                                                                                 | z-index                           |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
 | Board (`.layer-board`)  | the floor, the felt, the seats, the played cards and the mazo, cards in flight, banners and the deal countdown                                                                                | `--z-board` (0)                   |
-| Controls (`.layer-hud`) | desktop: the rail (☰, scoreboard, Modo Fiesta, prompt) and the dock (TableInputs, the señas bar, the hand, the action panel). Phone: the top bar, the mano strip, the dock, voice and camera | `--z-hud` (10)                    |
+| Controls (`.layer-hud`) | desktop: the rail (☰, scoreboard, prompt) and the dock (TableInputs, the señas bar, the hand, the action panel). Phone: the top bar, the mano strip, the dock, voice and camera | `--z-hud` (10)                    |
 | Panels                  | the menus, the phone's sheet and their backdrop (inside the controls layer, above its other parts)                                                                                            | higher, inside the controls layer |
-| Takeovers               | PartyReveal, EndScreen, MatchEnded (a game that ended early), the phone's turn-upright notice; the settings, how to play (`PanelDialog`) and Modo Fiesta's dialogs (fixed, above the scene)    | 50 and up                         |
+| Takeovers               | EndScreen, MatchEnded (a game that ended early), the phone's turn-upright notice; the settings and how to play (`PanelDialog`; fixed, above the scene)    | 50 and up                         |
 | Unlocked achievements   | a notice at the top of the window, over any page, that leaves by itself (`Unlocked.svelte`, in the root layout)                                                                               | 68                                |
 
 Rules:
@@ -127,9 +127,8 @@ Rules:
   `overflow-y-auto`), like the rail's scoreboard.
 - **A panel takes its place's width, and what hangs from a button stays in the window.**
   A part of the rail is `w-full`, never a width of its own (the rail's changes with the
-  window), and it is checked with everything it can hold: Modo Fiesta's with a power for
-  each team, its why open and cards shown. A panel that hangs from a control that can
-  sit near an edge moves in when it would leave the window (`TablePartyStrip`). A part that
+  window), and it is checked with everything it can hold. A panel that hangs from a control that can
+  sit near an edge moves in when it would leave the window. A part that
   scrolls centres its content with `justify-center-safe`: a plain centre cuts off its top.
 - **The scoreboard takes the floor beside the felt.** It is as wide as the floor there lets it
   (`--floor-left`, worked out from the play area), up to about a third of the window's height,

@@ -99,9 +99,6 @@ describe("the achievements", () => {
     expect(deeds(view).map((d) => d.id)).toEqual(
       expect.arrayContaining(["cuatro_escobas", "la_cuenta_entera"]),
     );
-    expect(deeds({ ...view, party: {} } as EscobaView).map((d) => d.id)).not.toContain(
-      "la_cuenta_entera",
-    );
     expect(deeds(over({ full_hands: [0, 2] })).map((d) => d.id)).not.toContain("la_cuenta_entera");
   });
 

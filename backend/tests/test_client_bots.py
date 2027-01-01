@@ -1,7 +1,6 @@
 """Client-side bots: seats the host's browser plays through `/bot`, in the sim's codes."""
 
 import random
-from dataclasses import replace
 
 import pytest
 
@@ -14,9 +13,6 @@ from app.truco.config import PLAYERS as SEATS
 from app.truco.config import Format, GameConfig, RuleMode
 from app.truco.hand import Action
 from app.truco.hand import ActionKind as K
-from app.truco.party import run
-from app.truco.party.base import REGISTRY
-from app.truco.party.setup import PartySetup
 from app.truco.scoring import REGLAMENTO, FaltaRule, PicaPicaRule, Scoring
 from tests.test_games_api import (
     HUMAN,
@@ -51,9 +47,7 @@ def test_a_client_bot_needs_a_name(client):
 # --- every mode (docs/adr/0010-client-side-bots-play-every-mode.md) --------------------------
 
 
-def host(
-    fmt: str, mode: str, party: dict | None, seed: int, moves=None, scoring: Scoring = REGLAMENTO
-) -> dict:
+def host(fmt: str, mode: str, seed: int, moves=None, scoring: Scoring = REGLAMENTO) -> dict:
     """A partido of one person against client-side bots, played as the host's browser does:
     each bot's state is read when its turn comes and a move sent. `moves(state, contest)`
     picks it (default: a legal code at random, or none in 1 of 5 turns, as when the sim can't
@@ -63,7 +57,6 @@ def host(
     config = GameConfig(
         mode=RuleMode(mode),
         format=Format(fmt),
-        party=PartySetup(modifiers=tuple(party["modifiers"]), seed=seed) if party else None,
         scoring=scoring,
     )
     seats = [Seat("human", "Ana", ROCA)] + [
@@ -83,7 +76,7 @@ def host(
         if seat == 0:
             legal = game.match.hand.legal_actions(0)
             human = [a for a in legal if a.kind not in (K.SENA, K.RECLAMAR, K.MOSTRAR)]
-            game.act(me, _as_seen(game, rng.choice(human)))
+            game.act(me, rng.choice(human))
             continue
         token = game.seats[seat].token
         state = game.bot_state(token)
@@ -102,18 +95,10 @@ def host(
     return out
 
 
-def _as_seen(game, action):
-    """The person names a carta trucha by its face."""
-    contest = game.contest()
-    if action.card is None or contest is None or contest.party is None:
-        return action
-    return replace(action, card=contest.party.face(0, action.card))
-
-
 @pytest.mark.parametrize("mode", ["strict", "interactive"])
 @pytest.mark.parametrize("fmt", list(PLAYERS))
 def test_client_bots_play_a_partido_in_every_format_and_mode(fmt, mode):
-    seen = [host(fmt, mode, None, seed) for seed in range(6)]
+    seen = [host(fmt, mode, seed) for seed in range(6)]
     assert all(s["states"] for s in seen)
     duels = set().union(*(s["duels"] for s in seen))
     if fmt == "parejas_pica_pica":
@@ -146,7 +131,7 @@ def test_client_bots_play_with_flor(fmt, mode):
 
     events = set()
     for seed in range(6):
-        events |= host(fmt, mode, None, seed, moves, Scoring(flor=True))["events"]
+        events |= host(fmt, mode, seed, moves, Scoring(flor=True))["events"]
     assert flores
     assert any(seat and kind == "flor" for seat, kind in events)
     assert "flor_resuelta" in {kind for _, kind in events}
@@ -163,36 +148,6 @@ def test_the_browser_knows_the_tables_falta_envido():
         return game.bot_state(game.seats[1].token).falta
 
     assert [falta(rule) for rule in FaltaRule] == [0, 18, -1]
-
-
-@pytest.mark.parametrize("mode", ["strict", "interactive"])
-@pytest.mark.parametrize("mod_id", sorted(REGISTRY))
-def test_client_bots_play_modo_fiesta_with_every_modifier(mod_id, mode, monkeypatch):
-    monkeypatch.setattr(run, "reveal_step", lambda _: 1)
-    # One against one and with partners; 2 v 2 with pica-pica plays both kinds of mano.
-    for fmt in ("pica_pica", "parejas_pica_pica", "parejas"):
-        if not REGISTRY[mod_id].available(GameConfig(mode=RuleMode(mode), format=Format(fmt))):
-            continue
-        if fmt == "parejas" and mod_id != "pasala":
-            continue  # covered by the format before it, which Pasala isn't drawn for
-        host(fmt, mode, {"modifiers": [mod_id]}, seed=5)
-
-
-def test_the_browser_is_told_nothing_of_a_hidden_or_fake_card():
-    """A carta oculta's real card must not reach the host's browser in the bots' moves."""
-    seats = [Seat("human", "Ana", ROCA), Seat("bot", "Bot", ROCA, client_bot="x")]
-    config = GameConfig(format=Format.PICA_PICA, party=PartySetup(modifiers=("carta_oculta",)))
-    game = GameSession("g", config, seats, random.Random(1))
-    game.join(0, "Ana")
-    game._deal()
-    hand = game.match.hand
-    bot = game.seats[1].token
-    assert game.bot_state(bot).mano is not None
-    card = hand.hands[0][0]
-    hand.party.hidden[card] = 0
-    game.sim_moves.append((0, code_of(card)))
-    state = game.bot_state(bot)
-    assert state.mano is None and state.moves == [] and state.hand == []
 
 
 def test_a_duelo_state_has_only_its_own_moves_and_a_fixed_falta():
@@ -250,7 +205,7 @@ def test_by_difference_no_duelo_reaches_the_target_in_the_sims():
 @pytest.mark.parametrize("fmt", ["reglamento", "parejas_pica_pica"])
 def test_client_bots_play_the_pica_pica_by_difference(fmt, mode):
     scoring = Scoring(pica_pica=PicaPicaRule.DIFERENCIA)
-    games = [host(fmt, mode, None, seed, scoring=scoring)["game"] for seed in range(4)]
+    games = [host(fmt, mode, seed, scoring=scoring)["game"] for seed in range(4)]
     manos = [r for g in games for r in g.match.history if r.kind == "pica_pica"]
     assert manos and all(min(r.points) == 0 for r in manos)
 
@@ -525,4 +480,4 @@ def test_a_duelo_brings_no_partners_cards():
         assert not (state.duel and state.mates)
         return state.legal[0]
 
-    host("parejas_pica_pica", "strict", None, 2, moves)
+    host("parejas_pica_pica", "strict", 2, moves)

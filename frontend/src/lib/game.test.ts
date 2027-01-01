@@ -36,9 +36,6 @@ describe("actions", () => {
         number: 31,
         card: null,
         sena: null,
-        power: null,
-        target: null,
-        suit: null,
       }),
     ).toBe("31");
     expect(
@@ -47,9 +44,6 @@ describe("actions", () => {
         card: { number: 1, suit: "espada" },
         number: null,
         sena: null,
-        power: null,
-        target: null,
-        suit: null,
       }),
     ).toBe("1 de espadas");
   });
@@ -60,9 +54,6 @@ const act = (kind: GameAction["kind"]): GameAction => ({
   card: null,
   number: null,
   sena: null,
-  power: null,
-  target: null,
-  suit: null,
 });
 
 function table(over: Partial<GameView> = {}): GameView {

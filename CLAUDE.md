@@ -22,7 +22,7 @@ Each fact has one home. Read the one you need, and change it in the same pull re
 | How the UI looks and behaves | `docs/table-design.md`: read it before changing the UI |
 | What a game needs to be at truco's standard, and what is left for the next ones | `docs/next-games-ux.md` |
 | Deploying, the Android app, making art | `docs/deployment.md`, `docs/android.md`, `docs/art-prompts.md` |
-| Modo Fiesta; truco's story mode, and the script of its comics | `docs/party-mode.md`; `docs/story-mode.md`, `docs/story-script.md`; Novata's, still a plan: `docs/novata-story.md`, `docs/novata-songs.md`, `docs/novata-script.md`, `docs/novata-look.md` |
+| Truco's story mode, and the script of its comics | `docs/story-mode.md`, `docs/story-script.md`; Novata's, still a plan: `docs/novata-story.md`, `docs/novata-songs.md`, `docs/novata-script.md`, `docs/novata-look.md` |
 | Whose it is, and the licences of what others made | `LICENSE`, `docs/licensing.md`: read it before adding a package, a sound, a font or a picture |
 | Voice, camera and the offline tools | `docs/experiments.md` |
 | Why something is the way it is | `docs/adr/` (architecture) and `docs/ui-decisions/` (UI) |
@@ -68,7 +68,7 @@ UI ──/api──▶ FastAPI ──▶ SQLite (local) | Postgres (Neon)   only
 - `make test` (`test-api`, `test-web`), `make lint`, `make fmt`, `make coverage` (with CI's floors).
 - CI runs only the tests that a change can affect, and a release runs them all. `tools/affected.py` picks them by their imports: its header says what a test must do when what it needs isn't an import.
 - `make gen-api`: the frontend's API types. `make migration m="..."` and `make migrate`: the database.
-- `make golden`: record the games the TypeScript sims must replay, after changing the engine of truco, escoba or chinchón. `make party-views`: after changing a Modo Fiesta modifier or a view. `make shop-prices`: after changing what something costs or pays in fósforos.
+- `make golden`: record the games the TypeScript sims must replay, after changing the engine of truco, escoba or chinchón. `make shop-prices`: after changing what something costs or pays in fósforos.
 - Logs: `data/logs/app.jsonl` (JSON lines, backend and browser). `data/` is local and gitignored; `make clean` deletes it.
 - A bug report (table menu > Informe de depuración, in the developer build): `cd backend && uv run python -m app.games.inspect report.json [--view SEAT | --logs]`.
 - What only one part needs (bot labs, art, music, words...) is in its rule file. The offline tools are listed in `docs/experiments.md`.

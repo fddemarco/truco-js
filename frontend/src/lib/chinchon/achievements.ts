@@ -48,8 +48,8 @@ export default {
       won && { id: "ganador", add: 1 },
       { id: "cortador", add: sum((s) => s.cuts) },
       { id: "menos_diez", add: sum((s) => s.menos_diez) },
-      !view.party && sum((s) => s.chinchones) > 0 && { id: "chinchon", reach: 1 },
-      !view.party && won && view.seats[view.winner!].rejoined && { id: "reenganche", reach: 1 },
+      sum((s) => s.chinchones) > 0 && { id: "chinchon", reach: 1 },
+      won && view.seats[view.winner!].rejoined && { id: "reenganche", reach: 1 },
     );
   },
 } satisfies GameAchievements<ChinchonView>;

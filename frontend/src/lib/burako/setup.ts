@@ -29,7 +29,6 @@ export const BURAKO = cardGame<Schemas["BurakoOptions"]>({
     },
     HINTS,
   ],
-  party: null,
   bots: levelGroups,
   sharesDevice: true,
 });

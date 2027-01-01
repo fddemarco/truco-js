@@ -8,7 +8,7 @@ A game is a set of files of its own. Nothing lists the games: the API, the brows
 
 ### Backend
 
-- `backend/app/<id>/`: the rules, in pure Python. It imports the shared decks (`app.cards`), Modo Fiesta's core (`app.party`) and itself.
+- `backend/app/<id>/`: the rules, in pure Python. It imports the shared decks (`app.cards`) and itself.
 - `backend/app/games/<id>/schemas.py`: the models: seat setup, `<Id>Options` (with `game: Literal["<id>"] = "<id>"`), `<Id>RoomOptions` where the options need the number of `players`, `<Id>Create`, `<Id>Play`, `<Id>View`.
 - `backend/app/games/<id>/session.py`: the `TableGame`, with `game = "<id>"`, and `config(body)` and `seats(body)`.
 - **`backend/app/games/<id>/entry.py`**: `ENTRY = GameEntry(...)` (`app/games/entry.py`), which registers it: its models, its session, how many places its options make, and the line the API docs say of it.

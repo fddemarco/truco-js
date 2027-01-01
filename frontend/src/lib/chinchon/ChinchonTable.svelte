@@ -1,8 +1,6 @@
 <script lang="ts">
   import PlayingCard from "$lib/components/PlayingCard.svelte";
   import { i18n, t } from "$lib/i18n.svelte";
-  import PartyReveal from "$lib/components/party/PartyReveal.svelte";
-  import TablePartyStrip from "$lib/components/party/TablePartyStrip.svelte";
   import CardHand from "$lib/table/CardHand.svelte";
   import CardTable from "$lib/table/CardTable.svelte";
   import { spotOf, type Flights } from "$lib/table/flights";
@@ -12,7 +10,6 @@
   import Summary from "$lib/table/Summary.svelte";
   import CardFace from "./Card.svelte";
   import HandResult from "./HandResult.svelte";
-  import { CHINCHON_PARTY } from "./party";
   import { summaryOf } from "./summary";
   import { cardText, eventText } from "./text";
   import { variantOf } from "./variants";
@@ -224,14 +221,6 @@
     {#each view.seats as s (s.seat)}
       <ScorePlate name={s.name} value={s.score} of={view.limit} mine={s.seat === me} out={s.out} />
     {/each}
-    {#if view.party}
-      <TablePartyStrip
-        party={view.party}
-        catalogue={CHINCHON_PARTY}
-        sideName={seatName}
-        nextText={(n) => t("chinchon.party.next", { n: n + 1 })}
-      />
-    {/if}
   {/snippet}
   {#snippet note(s)}
     {#if s.out}<span class="text-rose-200">{t("chinchon.out")}</span>
@@ -397,9 +386,6 @@
       end={summaryOf(view)}
       more={{ label: t("chinchon.hand.title"), body: lastHand }}
     />
-  {/if}
-  {#if view.party}
-    <PartyReveal revealed={view.party.revealed} sideName={seatName} catalogue={CHINCHON_PARTY} />
   {/if}
 </CardTable>
 

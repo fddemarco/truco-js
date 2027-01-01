@@ -6,16 +6,13 @@ Rules cited as (K6.1) are in `docs/reglamento-conga.md`.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, ClassVar, Literal
+from typing import ClassVar, Literal
 
 from app.cards import Suit
 from app.chinchon import game as chinchon
 from app.chinchon.cards import Card, Comodin, DeckSize, Piece, deck
 from app.chinchon.game import ChinchonError, Event, Phase
 from app.chinchon.melds import Arrangement
-
-if TYPE_CHECKING:
-    from app.chinchon.party import ChinchonModifier
 
 COMODIN_POINTS = 25  # a comodín left in hand (K1.3)
 LIMITS = (70, 100, 150)  # (K8.1)
@@ -111,6 +108,6 @@ class Hand(chinchon.Hand):
 
 @dataclass
 class Partida(chinchon.Partida):
-    def _new_hand(self, rules: list[ChinchonModifier]) -> Hand:
+    def _new_hand(self) -> Hand:
         scores = dict(enumerate(self.scores))
-        return Hand(self.config, self.seats_in, self.dealer, self.rng, rules=rules, scores=scores)
+        return Hand(self.config, self.seats_in, self.dealer, self.rng, scores=scores)

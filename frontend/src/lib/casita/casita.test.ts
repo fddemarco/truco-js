@@ -7,7 +7,7 @@ import TIMES from "./times";
 import { eventText, stepText } from "./text";
 import { arrange, type Card, type CasitaEvent, type CasitaView } from "./types";
 
-const c = (number: number, suit: string) => ({ number, suit, effect: null, shown_as: null });
+const c = (number: number, suit: string) => ({ number, suit });
 const ev = (kind: string, extra: Partial<CasitaEvent> = {}) =>
   ({
     seat: null,

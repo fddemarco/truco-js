@@ -173,7 +173,7 @@ describe("host bots", () => {
   });
 
   it("see the server's points and tantos when the sim counts them otherwise", () => {
-    // Modo Fiesta and custom points change what a canto is worth.
+    // Custom points change what a canto is worth.
     const d = new Duel().deal([0, 1, 2, 10, 11, 12], 0, 5, 5);
     const start = new Duel().copyFrom(d);
     d.apply(40);

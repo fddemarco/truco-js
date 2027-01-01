@@ -162,7 +162,7 @@ def _truco_scorer(contest: Contest, team: int) -> int | None:
         return contest.truco_taken_by
     for ronda, won in reversed(list(zip(contest.rounds, contest.results, strict=False))):
         if won == team:
-            top = round_winner(ronda, team_of, contest.rank_of)[1]
+            top = round_winner(ronda, team_of)[1]
             return top if team_of(top) == team else None
     return None
 

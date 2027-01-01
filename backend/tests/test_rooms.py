@@ -186,7 +186,11 @@ def test_an_unknown_bot_is_refused(client, bot):
 
 
 def test_what_cant_be_played_is_refused(client):
-    bad = {"game": "truco", "format": "pica_pica", "party": {"modifiers": ["nope"]}}
+    bad = {
+        "game": "truco",
+        "format": "pica_pica",
+        "scoring": {"chains": [{"chain": ["truco", "envido"], "quiero": 3}]},
+    }
     assert client.post("/api/rooms", json={"options": bad}).status_code == 422
     table = Table(client)
     table.ask("PUT", "options", bad, status=400)

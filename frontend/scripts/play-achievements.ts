@@ -53,8 +53,7 @@ export async function playAchievements(
     const file = join(lib, game, "achievements.ts");
     if (!existsSync(file) || !isIn(game)) continue;
     const { list, small }: GameAchievements = (await import(pathToFileURL(file).href)).default;
-    // Google Play shows them all, so those that the app can't give yet stay out.
-    for (const each of list.filter(({ needs }) => !needs || released.features[needs].app))
+    for (const each of list)
       for (const level of each.levels) {
         const { material, goal, label } = level;
         const word = (lang: "es" | "en"): Word => ({
