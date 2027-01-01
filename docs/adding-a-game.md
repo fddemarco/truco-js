@@ -33,11 +33,14 @@ In `frontend/src/lib/<id>/`, beside the game's own table, session, course and ru
 - **`cheers.ts`**, only if its rules say what each play is worth: `export default` its `GameCheers`, which scores a move from 0 to 3 for the words over the table, and hand it to `TableShell` in its page. `.claude/rules/cheers.md` says how rare each level has to be and how to measure it.
 - **`mvp.ts`**: who the best player of a finished game is, for the victory scene before its results: `export default` a `GameMvp` (`lib/victory/mvp.ts`). Without it there is no scene.
 - **`times.ts`**: how long each thing that happens is shown, in ms, with its words for `/dev` (`GameTimes`, `lib/times.svelte.ts`). Its session reads them with `timesOf(id, TIMES)` as it makes each beat, never from a constant, so `/dev` can change them.
-- **`achievements.ts`**, if it has achievements, and its page. In the app for phones they are the only thing of a game that pays fósforos (`.claude/rules/achievements.md`).
+- **`summary.ts`**: what the end says, for the kit's `Summary`: who won, the score and a few tiles. A card game's **`flights.ts`** says which cards fly on a move.
+- **`achievements.ts`**, if it has achievements, with its drawings in `medals.ts`. In the app for phones they are the only thing of a game that pays fósforos (`.claude/rules/achievements.md`).
 
 And its pages: `frontend/src/routes/<id>/` (`+page.svelte`, `local`, `learn`, `learn/[level]`, `rules`). The first is a `GameHome`: Crear sala, Partida local, Aprender, Reglamento and Ajustes, the same for every game. A game so simple that its how to play says it all has no lessons: `lessons: false` in its entry, and no course or `learn` pages.
 
-Every table game also has the training mode: `assisted` in the create body, and a `hint` in the view, which is the move its best bot would make.
+The home is `Home.svelte` for a game at truco's standard (`next-games-ux.md`): its box on the bar's table in the classic look, and `GameHome` in the others.
+
+Every table game also has the training mode, for its lessons and not for the setup screen: `assisted` in the create body, and a `hint` in the view, which is the move its best bot would make.
 
 `TableGameId` comes from the API's types, so run `make gen-api` once the backend's entry is there. The generated types aren't in git.
 

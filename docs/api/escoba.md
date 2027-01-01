@@ -25,3 +25,5 @@ GAME=$(curl -s -X POST $API/escoba -H 'content-type: application/json' \
 TOKEN=$(curl -s -X POST $API/games/$GAME/join -H 'content-type: application/json' -d '{"seat": 0}' | jq -r .token)
 curl -s $API/games/$GAME -H "X-Seat-Token: $TOKEN" | jq '{table, my_cards, moves}'
 ```
+
+`player_stats` has what each seat did in the whole partida (`cards`, `escobas`, `best_escobas` in one hand, `sietes` de oro), and `full_hands`, once it ends, how many hands each team won every point of.

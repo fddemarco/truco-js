@@ -104,7 +104,9 @@ describe("conga at chinchón's table", () => {
     const cut = move("cortar", rey, { points: 0, chinchon: true });
     const { onCut } = table(opening({ pozo: opening().my_cards[1], moves: [cut] }));
     await fireEvent.click(screen.getByRole("button", { name: "12 de espadas" }));
-    await fireEvent.click(screen.getByRole("button", { name: "¡Conga!" }));
+    const button = screen.getByRole("button", { name: /Cortar ¡Conga!/ });
+    await fireEvent.click(button);
+    await fireEvent.click(button);
     expect(onCut).toHaveBeenCalledWith(rey);
     const event = { kind: "chinchon", seat: 1 } as ChinchonView["events"][number];
     expect(eventText(event, opening())).toBe("¡Conga de Beto!");

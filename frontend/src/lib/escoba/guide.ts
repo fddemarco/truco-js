@@ -21,13 +21,17 @@ const adds = (xs: { number: number; suit: string }[]) =>
 export const ESCOBA_GUIDE: Guide = {
   controls: [
     l(
-      "Tocá una carta de tu mano: la mesa muestra qué podés levantar con ella.",
-      "Tap a card in your hand: the table shows what it can take.",
+      "Tocá una carta de tu mano y las de la mesa que querés levantar: abajo ves cuánto suman.",
+      "Tap a card in your hand and the ones on the table you want to take: below you see what they add up to.",
     ),
     l(
-      "Elegí qué te llevás. Si hay una sola posibilidad, tocá la carta otra vez.",
-      "Choose what to take. If there is only one way, tap the card again.",
+      "Cuando suman 15, tocá **Llevarse**. Si hay una sola posibilidad ya queda elegida: tocá la carta otra vez o arrastrala a la mesa.",
+      "When they make 15, tap **Take**. If there is only one way it is already chosen: tap the card again or drag it to the table.",
     ),
+  ],
+  keys: [
+    { key: "1-3", does: l("Elegir una carta", "Choose a card") },
+    { key: "Enter", does: l("Jugarla", "Play it") },
   ],
   examples: [
     {

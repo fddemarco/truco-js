@@ -37,6 +37,10 @@ describe("the settings", () => {
     }
   });
 
+  it("doesn't offer the table's speed in a game with its own", () => {
+    expect(titles({ game: "bolita", table: true })).not.toContain("settings.speed");
+  });
+
   it("doesn't offer the keys where there are none", () => {
     appScreen.keys = false;
     for (const table of [true, false])

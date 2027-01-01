@@ -1,5 +1,5 @@
 /** Conga for someone new: chinchón's controls, and examples counted by conga's own rules.ts. */
-import { CHINCHON_CONTROLS } from "$lib/chinchon/guide";
+import { CHINCHON_CONTROLS, CHINCHON_KEYS } from "$lib/chinchon/guide";
 import { cards, l, type Guide } from "$lib/guide/guide";
 import { cutScore, cutWith, isConga, isMeld } from "./rules";
 
@@ -22,6 +22,7 @@ const score = cutScore(cut);
 
 export const CONGA_GUIDE: Guide = {
   controls: CHINCHON_CONTROLS,
+  keys: CHINCHON_KEYS,
   examples: [
     {
       title: l("Juntar juegos", "Making juegos"),

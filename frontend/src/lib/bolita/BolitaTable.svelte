@@ -1,15 +1,16 @@
 <script lang="ts">
-  import { onMount } from "svelte";
   import { page } from "$app/state";
   import Icon from "$lib/components/Icon.svelte";
   import ScreenButton from "$lib/components/ScreenButton.svelte";
   import { i18n, t } from "$lib/i18n.svelte";
-  import type { IconName } from "$lib/icons";
   import MascotFloor from "$lib/mascots/MascotFloor.svelte";
   import { closeSheets, openSheet } from "$lib/setup/sheets";
   import type { Insets } from "$lib/stage/stage";
   import StageCanvas from "$lib/stage/StageCanvas.svelte";
   import { hasWebGL } from "$lib/stage/webgl";
+  import Key from "$lib/table/Key.svelte";
+  import { tableKeys } from "$lib/table/keys.svelte";
+  import Summary from "$lib/table/Summary.svelte";
   import TableMenu from "$lib/table/TableMenu.svelte";
   import FlatCups from "./FlatCups.svelte";
   import { MISSES, type Options } from "./game";
@@ -19,9 +20,10 @@
   import rulesEn from "./rules/en.md?raw";
   import rulesEs from "./rules/es.md?raw";
   import { BolitaSession } from "./session.svelte";
+  import { summaryOf } from "./summary";
 
   // The cup game's table: the 3D stage fills the window (the flat table where there is no
-  // WebGL), the counts on top and three buttons at the bottom that never move (at the side on
+  // WebGL), the counts on top and two buttons at the bottom that never move (at the side on
   // a phone lying down). A cup is chosen with a tap or its number.
   let { session = new BolitaSession() }: { session?: BolitaSession } = $props();
 
@@ -55,23 +57,17 @@
     };
   };
 
-  onMount(() => {
-    // A shuffle can't be paused: one that starts over says so by itself (B6.2).
-    const keys = (e: KeyboardEvent) => {
-      if (sheet || e.altKey || e.ctrlKey || e.metaKey) return;
-      if (e.target instanceof HTMLElement && e.target.closest("dialog, [role=dialog], input"))
-        return;
-      const key = e.key.toLowerCase();
-      if (/^[1-9]$/.test(key)) void session.choose(Number(key) - 1);
-      else if (key === "r") void session.replay();
-      else if (key === " " && !(e.target instanceof HTMLButtonElement)) {
-        e.preventDefault();
-        void session.shuffle();
-      }
-    };
-    window.addEventListener("keydown", keys);
-    return () => window.removeEventListener("keydown", keys);
-  });
+  // A shuffle can't be paused: one that starts over says so by itself (B6.2).
+  const choose = (n: number) => [String(n + 1), () => void session.choose(n)] as const;
+  const keydown = tableKeys(() =>
+    sheet
+      ? {}
+      : {
+          ...Object.fromEntries(Array.from({ length: 9 }, (_, n) => choose(n))),
+          r: () => void session.replay(),
+          " ": () => void session.shuffle(),
+        },
+  );
 
   function start(options: Options) {
     closeSheets();
@@ -82,14 +78,9 @@
   const stat = "rounded-full bg-black/45 px-2.5 py-1 font-bold tabular-nums whitespace-nowrap";
 </script>
 
-{#snippet tool(icon: IconName, label: string, onclick: () => void, disabled: boolean, key = "")}
-  <button type="button" class="tool" {onclick} {disabled} title={key ? `${label} (${key})` : label}>
-    <Icon name={icon} class="h-6 w-6" />
-    <span>{label}</span>
-  </button>
-{/snippet}
+<svelte:window onkeydown={keydown} />
 
-<div class="scene fixed inset-0 z-30 text-amber-50 select-none">
+<div class="scene theme-table fixed inset-0 z-30 text-amber-50 select-none">
   <div class="board" class:flat>
     {#if flat}
       <FlatCups
@@ -117,7 +108,19 @@
     ceiling={dock}
   />
   <header class="bar" bind:this={bar} bind:offsetHeight={barHeight}>
-    <TableMenu home="/bolita" guide={BOLITA_GUIDE} {rules} />
+    <TableMenu
+      home="/bolita"
+      guide={BOLITA_GUIDE}
+      {rules}
+      more={[
+        {
+          label: t("bolita.options"),
+          icon: "sliders",
+          disabled: busy,
+          choose: () => openSheet("bolita"),
+        },
+      ]}
+    />
     <div class="stats" data-testid="bolita-stats">
       <span class={stat}>{t("bolita.count", { n: session.game.found })}</span>
       <span class={stat}>{t("bolita.bestShort", { n: session.best })}</span>
@@ -178,56 +181,46 @@
   </div>
 
   {#if session.phase === "over"}
-    <div
-      class="theme-table table-panel result"
-      role="dialog"
-      tabindex="-1"
-      aria-label={t("bolita.over")}
-      data-testid="bolita-result"
+    <Summary
+      view={{ id: String(session.game.seed), game: "bolita" }}
+      end={summaryOf(session.game, session.best, session.isBest)}
+      cards={false}
     >
-      <h2 class="text-2xl font-black text-amber-200">{t("bolita.over")}</h2>
-      <p class="text-4xl font-black tabular-nums">{session.game.found}</p>
-      <p class="text-sm text-amber-100/85">
-        {t(session.game.found === 1 ? "bolita.totalOne" : "bolita.total", {
-          n: session.game.found,
-        })}{" "}
-        {session.isBest ? t("bolita.newBest") : t("bolita.best", { n: session.best })}
-      </p>
-      <div class="flex flex-col gap-2 pt-1">
-        <button
-          type="button"
-          class="btn btn-primary min-h-11 justify-center"
-          onclick={() => session.start()}>{t("bolita.playAgain")}</button
+      {#snippet nav()}
+        <button type="button" class="next" onclick={() => session.start()}
+          >{t("bolita.playAgain")}</button
         >
-        <button
-          type="button"
-          class="btn min-h-11 justify-center"
-          onclick={() => void session.replay()}>{t("bolita.replayLast")}</button
+        <button type="button" class="other" onclick={() => void session.replay()}
+          >{t("bolita.replayLast")}</button
         >
-        <a href="/bolita" class="btn min-h-11 justify-center">{t("game.leave")}</a>
-      </div>
-    </div>
+        <a href="/bolita" class="other">{t("game.leave")}</a>
+      {/snippet}
+    </Summary>
   {/if}
 
   <footer class="dock" bind:this={dock}>
     <p class="line" role="status">{line}</p>
     <div class="tools">
-      {@render tool(
-        "eye",
-        t("bolita.replay"),
-        () => void session.replay(),
-        !session.canReplay,
-        "R",
-      )}
+      <button
+        type="button"
+        class="tool"
+        disabled={!session.canReplay}
+        onclick={() => void session.replay()}
+        ><Icon name="eye" class="h-6 w-6" /><span>{t("bolita.replay")}</span><Key
+          corner
+          k="R"
+        /></button
+      >
       <button
         type="button"
         class="tool main"
         disabled={session.phase !== "ready"}
-        title="{t('bolita.shuffle')} (␣)"
         onclick={() => void session.shuffle()}
-        ><Icon name="shuffle" class="h-6 w-6" /><span>{t("bolita.shuffle")}</span></button
+        ><Icon name="shuffle" class="h-6 w-6" /><span>{t("bolita.shuffle")}</span><Key
+          corner
+          k="␣"
+        /></button
       >
-      {@render tool("sliders", t("bolita.options"), () => openSheet("bolita"), busy)}
     </div>
   </footer>
 </div>
@@ -324,12 +317,13 @@
   }
   .tools {
     display: grid;
-    grid-template-columns: 1fr 1.5fr 1fr;
+    grid-template-columns: 1fr 1.8fr;
     gap: 0.4rem;
     width: 100%;
     pointer-events: auto;
   }
   .tool {
+    position: relative;
     display: flex;
     min-height: 3.25rem;
     flex-direction: column;
@@ -427,21 +421,6 @@
   }
   .picks:focus-within {
     opacity: 1;
-  }
-  .result {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    z-index: 50;
-    display: grid;
-    gap: 0.5rem;
-    width: min(20rem, 92%);
-    max-height: 96%;
-    overflow-y: auto;
-    padding: 1.25rem;
-    border-radius: 1.25rem;
-    text-align: center;
-    transform: translate(-50%, -50%);
   }
   @media (min-width: 640px) and (min-height: 501px) {
     .stats {

@@ -26,6 +26,8 @@ const ZIP = join(root, "play-achievements.zip");
 /** Google Play gives a game 2000 points to share out: 5 to 200 each, in fives. */
 const POINTS = { madera: 5, piedra: 5, bronce: 10, plata: 10, oro: 15, diamante: 25 };
 const HAZANA_POINTS = 40;
+/** Of a game with few achievements (`small`): a level, and a hazaña. */
+const SMALL = { level: 5, hazana: 10 };
 const MAX_POINTS = 2000;
 
 interface PlayAchievement {
@@ -40,13 +42,17 @@ interface Word {
   text: string;
 }
 
-/** Every level of every game, as Google Play has it: it knows no levels, so each is one. */
-export async function playAchievements(): Promise<PlayAchievement[]> {
+const games: Record<string, string> = released.games;
+
+/** Every level of the games the app has, as Google Play has it: it knows no levels, so each is one. */
+export async function playAchievements(
+  isIn = (game: string) => games[game] === "ready",
+): Promise<PlayAchievement[]> {
   const all: PlayAchievement[] = [];
   for (const game of readdirSync(lib)) {
     const file = join(lib, game, "achievements.ts");
-    if (!existsSync(file)) continue;
-    const { list }: GameAchievements = (await import(pathToFileURL(file).href)).default;
+    if (!existsSync(file) || !isIn(game)) continue;
+    const { list, small }: GameAchievements = (await import(pathToFileURL(file).href)).default;
     // Google Play shows them all, so those that the app can't give yet stay out.
     for (const each of list.filter(({ needs }) => !needs || released.features[needs].app))
       for (const level of each.levels) {
@@ -59,7 +65,11 @@ export async function playAchievements(): Promise<PlayAchievement[]> {
           key: levelKey(game, each, level),
           es: word("es"),
           en: word("en"),
-          points: material ? POINTS[material] : HAZANA_POINTS,
+          points: small
+            ? SMALL[material ? "level" : "hazana"]
+            : material
+              ? POINTS[material]
+              : HAZANA_POINTS,
           svg: medal(material, each.glyph, 512),
         });
       }

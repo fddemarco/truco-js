@@ -19,14 +19,28 @@
    * brings this device back.
    *
    * `home` is the game's home, where Salir goes; `guide` its controls and examples, and `rules`
-   * its reglamento in the reader's language (our own markdown).
+   * its reglamento in the reader's language (our own markdown). `more`: what only that game has.
    */
   let {
     home,
     guide,
     rules,
+    more = [],
     class: cls = "",
-  }: { home: string; guide: Guide; rules: string; class?: string } = $props();
+  }: {
+    home: string;
+    guide: Guide;
+    rules: string;
+    more?: readonly Row[];
+    class?: string;
+  } = $props();
+
+  interface Row {
+    label: string;
+    icon: IconName;
+    disabled?: boolean;
+    choose: () => void;
+  }
 
   const exit = tableExit();
   let open = $state(false);
@@ -92,6 +106,18 @@
     {/if}
     <div class="absolute top-full left-0 z-50 pt-2">
       <div class="menu" role="menu">
+        {#each more as row (row.label)}
+          <button
+            type="button"
+            role="menuitem"
+            class="row"
+            disabled={row.disabled}
+            onclick={() => ((open = hovered = false), row.choose())}
+          >
+            {row.label}
+            <Icon name={row.icon} class="h-4 w-4 opacity-80" />
+          </button>
+        {/each}
         {#each items as item (item.id)}
           <button type="button" role="menuitem" class="row" onclick={() => choose(item.id)}>
             {item.label()}
@@ -144,6 +170,9 @@
   }
   .row + .row {
     border-top: 1px solid color-mix(in srgb, var(--table-line) 18%, transparent);
+  }
+  .row:disabled {
+    opacity: 0.5;
   }
   .row:is(:hover, :focus-visible) {
     background: color-mix(in srgb, var(--table-line) 16%, transparent);

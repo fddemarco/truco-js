@@ -5,7 +5,7 @@
   interface Props {
     /** Names the tile's tooltip and test id: one of each per page. */
     id: string;
-    /** The medallion, ui/stats/<medal>.svg. */
+    /** The medallion: ui/stats/<medal>.svg, or a picture's whole address (`data:`). */
     medal: string;
     title: string;
     /** The full sentence, in the tooltip. */
@@ -33,7 +33,7 @@
   data-testid={id}
 >
   <div class="relative">
-    <img src="/ui/stats/{medal}.svg" alt="" class="medal h-11 w-11 sm:h-14 sm:w-14" />
+    <img src={medal.startsWith("data:") ? medal : `/ui/stats/${medal}.svg`} alt="" class="medal h-11 w-11 sm:h-14 sm:w-14" />
     {#if face}
       <img
         src={face.src}

@@ -20,3 +20,5 @@ TOKEN=$(curl -s -X POST $API/games/$GAME/join -H 'content-type: application/json
 curl -s -X POST $API/chinchon/$GAME/play -H "X-Seat-Token: $TOKEN" \
   -H 'content-type: application/json' -d '{"kind": "robar", "source": "mazo"}' | jq '{my_cards, arrangement, moves}'
 ```
+
+`player_stats` has what each seat did in the whole partida: `cuts`, `menos_diez`, `chinchones` and the `points` its loose cards cost it. Conga's view has it too.

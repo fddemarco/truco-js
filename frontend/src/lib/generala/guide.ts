@@ -30,6 +30,7 @@ export const GENERALA_GUIDE: Guide = {
   keys: [
     { key: SPACE, does: l("Tirar", "Roll") },
     { key: "1-5", does: l("Guardar o soltar un dado", "Keep a die or let it go") },
+    { key: "← →", does: l("Elegir una casilla", "Choose a box") },
     { key: "Enter", does: l("Anotar en la casilla elegida", "Write in the chosen box") },
   ],
   examples: [

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import GameHome from "$lib/components/GameHome.svelte";
+  import Home from "$lib/components/Home.svelte";
 </script>
 
-<GameHome game="escoba" />
+<Home game="escoba" />

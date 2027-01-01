@@ -14,4 +14,5 @@ export default {
   },
   chinchon: { what: "De más por un chinchón", ms: 2400, kinds: ["chinchon"], paced: true },
   deal: { what: "El reparto", ms: 1400, kinds: ["reparto"], paced: true },
+  read: { what: "La cuenta de la mano, como mínimo", ms: 7000, kinds: ["cuenta"], paced: true },
 } satisfies GameTimes;

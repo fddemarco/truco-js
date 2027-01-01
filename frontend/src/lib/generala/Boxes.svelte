@@ -4,7 +4,7 @@
   import { boxLabel, boxName } from "./text";
   import type { Box, GeneralaSeatView } from "./types";
 
-  // One player's sheet as a block of buttons, for a phone held upright: the six numbers, and
+  // One player's sheet as a block of buttons, for a phone held upright: the six numbers in two rows, and
   // the games under them.
   let {
     boxes,
@@ -23,8 +23,11 @@
     onChoose?: (box: Box) => void;
   } = $props();
 
+  const numbers = $derived(boxes.filter((b) => NUMBERS.includes(b)));
+  // Two rows of three, so that a finger hits the one it means.
   const rows = $derived([
-    boxes.filter((b) => NUMBERS.includes(b)),
+    numbers.slice(0, 3),
+    numbers.slice(3),
     boxes.filter((b) => !NUMBERS.includes(b)),
   ]);
 </script>
@@ -71,7 +74,7 @@
     display: grid;
     align-content: center;
     justify-items: center;
-    min-height: 2.9rem;
+    min-height: 2.75rem;
     border-radius: 0.55rem;
     background: var(--table-tool);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--table-ink) 18%, transparent);
@@ -80,11 +83,11 @@
   .name {
     max-width: 100%;
     overflow: hidden;
-    font-size: 0.68rem;
+    font-size: 0.72rem;
     font-weight: 600;
     color: color-mix(in srgb, var(--table-ink) 75%, transparent);
   }
-  .row:first-child .name {
+  .row:not(:last-child) .name {
     font-size: 0.85rem;
   }
   b {

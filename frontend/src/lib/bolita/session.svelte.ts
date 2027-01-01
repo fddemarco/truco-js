@@ -1,3 +1,4 @@
+import { awardSolo } from "$lib/achievements/award";
 import type { MessageKey } from "$lib/i18n.svelte";
 import { log } from "$lib/log";
 import {
@@ -139,6 +140,7 @@ export class BolitaSession {
     if (isOver(next)) {
       this.phase = "over";
       this.say("bolita.over");
+      void awardSolo("bolita", `bolita-${next.seed}`, next);
       return;
     }
     this.phase = "ready";

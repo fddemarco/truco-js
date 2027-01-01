@@ -1,5 +1,5 @@
 /** Chinchón for someone new: the controls and examples counted by rules.ts. */
-import { cards, l, type Guide, type Text } from "$lib/guide/guide";
+import { cards, l, type Guide, type Key, type Text } from "$lib/guide/guide";
 import { cutScore, cutWith, isChinchon, isMeld } from "./rules";
 
 const HAND = l("Tu mano", "Your hand");
@@ -12,17 +12,26 @@ export const CHINCHON_CONTROLS: Text[] = [
     "To draw, tap the **mazo** (you don't know what comes) or the **pozo** (the card in sight).",
   ),
   l(
-    "Después tocá una carta de tu mano y elegí **Tirar**.",
-    "Then tap a card in your hand and choose **Throw**.",
+    "Después tocá una carta de tu mano y elegí **Tirar**, o arrastrala a la mesa.",
+    "Then tap a card in your hand and choose **Throw**, or drag it to the table.",
   ),
   l(
-    "Las cartas con ✂ sirven para cortar: elegí una y tocá **Cortar**.",
-    "The cards with ✂ can cut: choose one and tap **Cut**.",
+    "Las cartas con ✂ sirven para cortar: elegí una y tocá **Cortar** dos veces.",
+    "The cards with ✂ can cut: choose one and tap **Cut** twice.",
   ),
   l(
-    "**Ordenar** acomoda tu mano por juegos, por palo o por número.",
-    "**Sort** arranges your hand by juegos, by suit or by number.",
+    "**Ordenar** acomoda tu mano por juegos, por palo o por número. También podés arrastrar las cartas a mano.",
+    "**Sort** arranges your hand by juegos, by suit or by number. You can drag the cards by hand too.",
   ),
+];
+
+/** The keys of chinchón's table, conga's too. */
+export const CHINCHON_KEYS: Key[] = [
+  { key: "M / P", does: l("Levantar del mazo o del pozo", "Draw from the mazo or the pozo") },
+  { key: "1-8", does: l("Elegir una carta", "Choose a card") },
+  { key: "T", does: l("Tirarla", "Throw it") },
+  { key: "C C", does: l("Cortar", "Cut") },
+  { key: "O", does: l("Ordenar la mano", "Sort the hand") },
 ];
 
 const escalera = cards("4c 5c 6c");
@@ -44,6 +53,7 @@ if (!ten || cutScore(ten) !== -10 || !isChinchon(straight)) throw new Error("bad
 
 export const CHINCHON_GUIDE: Guide = {
   controls: CHINCHON_CONTROLS,
+  keys: CHINCHON_KEYS,
   examples: [
     {
       title: l("Juntar juegos", "Making juegos"),

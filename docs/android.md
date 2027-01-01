@@ -76,10 +76,10 @@ Signing in works only in an app that Google knows by its signing key: the versio
 The app counts them by itself; this makes them show in the player's Google Play profile too. Until it is done, the app doesn't mention Google Play. Once only:
 
 1. **Turn it on.** Play Console > Grow users > Play Games Services > Setup and management > Configuration: create the game's project, with Spanish as its language, and add English (United States) as a translation. Add an Android credential for `app.ignitro` with the SHA-1 of the **app signing key** (Test and release > Setup > App signing), not the upload key's: with the wrong one nobody can sign in.
-2. **Make the file.** `cd frontend && pnpm play-achievements zip` writes `play-achievements.zip`: the 106 levels in Spanish and English, with their points and medals.
+2. **Make the file.** `cd frontend && pnpm play-achievements zip` writes `play-achievements.zip`: the 106 levels in Spanish and English, with their points and medals. It has only the games that are in the app: when another one is released, import its rows.
 3. **Import it.** In Achievements, on the same menu: Import achievements, upload the file and save as draft. Check a few before going on: once published, an achievement can't be deleted.
 4. **Bring the ids back.** In Achievements, Get resources shows an XML: save it as a file and run `pnpm play-achievements ids <file.xml>`. It writes `src/lib/achievements/play.json`, which goes in a pull request (the ids aren't secret). If it names some it couldn't find, add them there by hand.
-5. **Try it.** Add yourself under Testers, on the same menu; until the game is published there, only testers can sign in. Turn on **Logros del truco** for the app in `/dev`, publish it, and install the version from Google Play's internal test: it doesn't work in the APKs of the Android workflow, which have another key.
+5. **Try it.** Add yourself under Testers, on the same menu; until the game is published there, only testers can sign in. Turn on **Logros, en los juegos que los tienen** for the app in `/dev`, publish it, and install the version from Google Play's internal test: it doesn't work in the APKs of the Android workflow, which have another key.
 6. **Publish** the Play Games Services project (Publishing, on the same menu) with the app's release.
 
 For a new achievement or a new level, add only that one in Play Console by hand, or import a file with just its rows, and bring the ids back again.

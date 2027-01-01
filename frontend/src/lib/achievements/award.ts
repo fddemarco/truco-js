@@ -7,7 +7,14 @@ import { giveGifts, purse } from "$lib/shop/purse.svelte";
 import { loadHostedBots } from "$lib/table/storage";
 import type { TableView } from "$lib/table/types";
 import { book, reachedIn, write, type Book } from "./book.svelte";
-import { levelKey, prizeOf, reached, type Achievement, type GameAchievements } from "./levels";
+import {
+  levelKey,
+  prizeOf,
+  reached,
+  type Achievement,
+  type Deed,
+  type GameAchievements,
+} from "./levels";
 import { sync } from "./play";
 import { unlocked } from "./notices.svelte";
 
@@ -79,6 +86,20 @@ const announce = (game: string, won: readonly string[]): void =>
 
 const counting = new Set<string>();
 
+async function count(game: string, id: string, deeds: () => Deed[] | Promise<Deed[]>) {
+  if (counting.has(id) || reachedIn(id)) return;
+  counting.add(id);
+  try {
+    write(game, id, await deeds(), levelsReached);
+    const won = reachedIn(id) ?? [];
+    if (won.length) void sync(levelsReached()).then((told) => told || announce(game, won));
+  } catch (error) {
+    log.warn("achievements.count_failed", { game_id: id, error: String(error) });
+  } finally {
+    counting.delete(id);
+  }
+}
+
 /**
  * Count the game on the table if it has just finished, once. It has to be one person's own: a
  * device shared by several people always wins.
@@ -95,18 +116,15 @@ export async function awardFor(
   const its = ACHIEVEMENTS[game];
   if (!its || !mySeats.length || view.ended || !(view.result || view.finished)) return;
   if (mySeats.length > 1 && mates.length < mySeats.length) return;
-  if (counting.has(id) || reachedIn(id)) return;
-  counting.add(id);
-  try {
+  await count(game, id, () => {
     const bots = Object.fromEntries(
       Object.entries(loadHostedBots(id)).map(([seat, bot]) => [seat, bot.name]),
     );
-    write(game, id, await its.deeds(view, { seats: mySeats, bots }), levelsReached);
-    const won = reachedIn(id) ?? [];
-    if (won.length) void sync(levelsReached()).then((told) => told || announce(game, won));
-  } catch (error) {
-    log.warn("achievements.count_failed", { game_id: id, error: String(error) });
-  } finally {
-    counting.delete(id);
-  }
+    return its.deeds(view, { seats: mySeats, bots });
+  });
 }
+
+/** The same for a one-player game (docs/adr/0013), which has no table: `over` is the game as it
+ * ended, and `id` tells it from every other. */
+export const awardSolo = (game: string, id: string, over: unknown): Promise<void> =>
+  count(game, id, () => ACHIEVEMENTS[game]?.deeds(over, { seats: [0], bots: {} }) ?? []);

@@ -36,3 +36,12 @@ export const suitOf = (c: Card) => c.suit as Suit;
 /** The legal moves of one card of the hand. */
 export const movesOf = (moves: EscobaMove[], card: Card) =>
   moves.filter((m) => sameCard(m.card, card));
+
+export const cardKey = (c: Card) => `${c.number}-${c.suit}`;
+
+/** The one worth a point by itself (E8.3). */
+export const isSieteDeOro = (c: Card) => c.number === 7 && c.suit === "oro";
+
+/** The same cards, in any order. */
+export const sameCards = (a: readonly Card[], b: readonly Card[]) =>
+  a.length === b.length && a.every((x) => b.some((y) => sameCard(x, y)));

@@ -157,9 +157,10 @@ describe("the table kit", () => {
     /^\$lib\/guide\/(guide|GuideView\.svelte)$/,
     /^\$lib\/cheers\/(grade|cheer\.svelte|CheerLayer\.svelte)$/,
     /^\$lib\/victory\/(mvp|stage|Finale\.svelte)$/,
-    /^\$lib\/achievements\/(award|notices\.svelte)$/,
+    /^\$lib\/achievements\/(award|medal|notices\.svelte)$/,
     /^\$lib\/components\/(Avatar|Hand|PlayingCard|ScreenButton|StatTile|MarkerBadge|Icon|PanelDialog|TimesPanel)\.svelte$/,
     /^\$lib\/settings\/SettingsDialog\.svelte$/,
+    /^\$lib\/mascots\/MascotFloor\.svelte$/,
   ];
   const files = import.meta.glob("./*.{ts,svelte}", {
     query: "?raw",

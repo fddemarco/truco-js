@@ -6,8 +6,9 @@
   import { preloadDeck } from "$lib/cardPreload";
   import TableShell from "$lib/table/TableShell.svelte";
   import type { TableView } from "$lib/table/types";
+  import cheers from "./cheers";
   import ChinchonTable from "./ChinchonTable.svelte";
-  import { ChinchonSession } from "./session.svelte";
+  import { READING, ChinchonSession } from "./session.svelte";
   import { VARIANTS, type ChinchonGame } from "./variants";
 
   // A chinchón or conga table: the session keeps it fresh and plays the moves as beats; TableShell
@@ -34,14 +35,15 @@
   });
 </script>
 
-<TableShell {game} gameName={VARIANTS[played].name}>
+<TableShell {game} gameName={VARIANTS[played].name} {cheers}>
   {#snippet table(view)}
     <ChinchonTable
       {view}
       events={game.beat?.events ?? []}
-      busy={game.busy}
+      busy={game.busy && game.beat?.kind !== READING}
       thinking={game.thinking}
       beatSeat={game.beat?.seat ?? null}
+      flights={game.flights}
       onDraw={(source) => game.draw(source)}
       onThrow={(card) => game.throwCard(card)}
       onCut={(card) => game.cut(card)}

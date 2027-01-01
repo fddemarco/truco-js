@@ -3,6 +3,8 @@ import { gameMessages, type Keys } from "$lib/messages/game";
 
 const messages = gameMessages({
   es: {
+    "conga.end.chinchon": "Conga",
+    "conga.end.chinchonText": "{name} hizo conga",
     "hub.conga":
       "La hermana rebelde del chinchón: el as de oros es comodín y siete en escalera ganan todo.",
     "conga.title": "Conga",
@@ -20,6 +22,8 @@ const messages = gameMessages({
     "conga.blocked.limite": "Elegí una para tirar: si cortás ahora, pasás el límite",
   },
   en: {
+    "conga.end.chinchon": "Conga",
+    "conga.end.chinchonText": "{name} made a conga",
     "hub.conga":
       "Chinchón's rebel sister: the as de oros is the comodín, and seven in a row win it all.",
     "conga.title": "Conga",

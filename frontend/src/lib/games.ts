@@ -30,6 +30,8 @@ export interface GameEntry {
   players: readonly [min: number, max: number];
   /** False for a game so simple that how to play says it all: its home has no Aprender. */
   lessons?: false;
+  /** False for a game with its own speeds: the settings don't offer the table's. */
+  paced?: false;
   /** The cards fanned on its tile, a hand that says what the game is about. */
   cards?: readonly (readonly [number, Suit])[];
   /** Images fanned there instead, for a game that isn't played with the Spanish deck. */
