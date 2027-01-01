@@ -5,7 +5,7 @@
 
 ## Context
 
-Achievements were counted from a table's view, so a one-player game ([0013](0013-one-player-games-in-the-browser.md)) couldn't have them, and their page was truco's.
+Achievements were counted from a table's view, so a one-player game ([0013](0013-one-player-games-run-in-the-browser.md)) couldn't have them, and their page was truco's.
 Four more games have them now, and none of the four is in the first release.
 Google Play shares 2,000 points among all the games, and truco uses 1,560.
 
