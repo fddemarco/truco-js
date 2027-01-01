@@ -21,6 +21,7 @@ You are looking for a new table, and Roca has stopped looking. You don’t just 
 - **Why Tiburón is champion:** whoever leaves the table loses the partido. The cup was engraved with the score as it stood: 29-3.
 - **What it cost Roca:** he was right about the fear, and wrong to punish everyone for it. Promesera, from his own team, reached out to him, and he walked past her.
 - **What it cost Tiburón:** he is the champion of a final that he was losing. He kept the three cards, and the match for Roca’s last point, which nobody ever laid. He never looked at the cards, because nobody may turn over a rival’s cards.
+- **The photo:** Tiburón with the cup, that same night, a little tired and not smiling. Roca has it on the wall of the club, with the score under it, and never says who it is. In chapter 1 you don’t know Tiburón yet, so nobody has to hide him: the shine only covers his face. “Nadie gana con 29” is true, and the one in the photo is who won, with 3.
 
 It explains what Roca does before we know: why he won’t step into the hall, why the bag stays shut, and why he leaves the table in chapter 3. On the first night he was about to do it again, one point short of winning, and your bluff made him sit down.
 
@@ -151,7 +152,7 @@ The places below are how they were asked for. Where a picture is different, the 
 - **People:** the bald man, the woman with the bun, the man in the cap and the big man play at the nearest two tables. The old lady fans herself by the wall. The pupil sits at the last table before the ring, on the left, with cards in one hand and a sandwich in the other. The barman dries a glass.
 - **Light:** warm and orange under the lamps, brown between them. Roca’s table has the clearest light and the most shadow around it.
 - **How we see it:** 2.1 from the door, at your height: two backs of heads frame the room, and the eye runs down the tiles to the empty chair. 2.2 from Roca’s side, so that the whole room looks at your back. 5.5a from above, the ring of chairs closing in. 6.3a always from the door. 7.2a from Roca’s empty table towards the street.
-- **Later (7.1, 7.2):** the chairs are upside down on the tables and a broom leans on the bar. Only the lamp over Roca’s table is on, and it shines on the glass of the old photo, just where the face is.
+- **Later (7.1, 7.2):** the chairs are upside down on the tables and a broom leans on the bar. Only the lamp over Roca’s table is on, and it shines on the glass of the old photo, just where the face is. The hair, the vest and the cup can be seen.
 
 ### Roca’s table (2.3 to 6.3)
 
@@ -191,7 +192,7 @@ The places below are how they were asked for. Where a picture is different, the 
 | 6.2 | `bluff` | You bite your lip. | ¡TRUCO! | La misma jugada. Y el mismo labio. | ×2, GAMEPLAY |
 | 6.3 | `points` | The ancho de espadas on the table: he wins the partido. His finger points at your mouth. |  | **Roca:** Quiero.<br>El ancho de espadas. Partido para Roca.<br>**Roca:** Cuando mentís, te mordés el labio. | KEY, GAMEPLAY |
 | 6.3a | `hours` | Three slices of the same view, with the clock above it: the ring of chairs gets emptier, the lamps go out one by one, and you two are still playing. |  | Jugás otra. Y otra. Y otra más.<br>El club se vacía, y ustedes dos siguen en la mesa. | ×2, TRANSITION |
-| 7.1 | `coat` | Late, chairs on the tables. Roca gets his coat, beside an old photo with a shine over the face. Below, 29-3. |  | Es tarde. Roca busca su saco, al lado de una foto vieja.<br>Un reflejo tapa la cara. Abajo dice 29-3. | MOTIF |
+| 7.1 | `coat` | Late, chairs on the tables. Roca gets his coat, beside an old photo: somebody with black hair, a vest and a cup, and a shine over the face. Below, 29-3. |  | Es tarde. Roca busca su saco, al lado de una foto vieja.<br>Un reflejo tapa la cara. Abajo dice 29-3. | MOTIF |
 | 7.2 | `photo` | You look at the photo. Behind you, the pupil picks up your four from the table and keeps it. |  | ¿Un partido que terminó 29 a 3? Nadie gana con 29.<br>A tu espalda, alguien se guarda tu cuatro de copas. | ×2, MOTIF |
 | 7.2a | `leaves` | Roca holds the door. Three shapes against the light of the street, and the rain beyond. |  | **Roca:** Mañana, a la misma hora. Y cuidá ese labio. | ×2, TRANSITION |
 | 7.3 | `umbrella` | You leave with Roca under one umbrella. The pupil runs behind, getting wet. |  | **Novata:** ¡Esperen!<br>**Novata:** ¿Y a mí no me enseña? | ×2, KEY |
@@ -511,7 +512,7 @@ The hall is where the Mundial opens, and each rival then waits in their own city
 - **Hour and light:** past midnight. One lamp, the one over Roca’s table, and the grey of the rain in the window.
 - **What is there:** the club of chapter 1, tidy. Chairs upside down on five tables, the floor still wet from the mop, the bar clean, the clock ticking. A line of wet footprints goes from the door to the back.
 - **On the coat rack:** the suit bag, long and grey, with its zip open to the bottom and an empty hanger inside. It drips on the tiles.
-- **On the wall:** the old photo, straight in front of us, without the shine. Roca from the waist up, white hair combed back, black suit, wine tie, pin, the cup in his hands, and no smile. Under it, 29-3.
+- **On the wall:** the old photo, straight in front of us, without the shine. Tiburón from the waist up, very young, as in the final: black hair with one loose strand, black vest, white shirt, dark tie, the cup in his hands. He isn’t smiling, and his eyes are half closed: a little tired, no more. Under it, 29-3.
 - **At the back:** Roca’s table with the green felt, his mate, the thermos, the deck and a matchbox. Two chairs, and the one without scratches is pulled out a little.
 - **How we see it:** 4.1a and 4.1b as in chapter 1. 4.1c from the floor, along the footprints. 4.2 from the bar. 4.3 from very near the photo. 4.3a the same photo, with the reflection in its glass. 5.1 from the empty chair, a little above it: Roca in the centre, in the suit, his hands crossed on the deck, looking straight at us.
 
@@ -543,7 +544,7 @@ The hall is where the Mundial opens, and each rival then waits in their own city
 | 4.1b | `glass` | Your face against the window again. This time you don’t smile: chairs on the tables, and one lamp at the back. |  |  | REUSE chapter 1, 1.3c (face, light) ×2, TRANSITION |
 | 4.1c | `steps` | Your hand pushes the door. On the floor, somebody’s wet footprints go in ahead of you. |  | Alguien entró antes que vos, y venía mojado. | NEW ×2, TRANSITION |
 | 4.2 | `bag` | The club, one lamp. The suit bag, open and empty, still dripping. |  | La funda está abierta. Y vacía. | NEW, MOTIF |
-| 4.3 | `portrait` | The whole width: the photo, without the shine. Roca, the same moustache, in the champion’s suit. |  | Sin el reflejo, la foto se ve entera.<br>El que la iba ganando era él. | NEW, KEY, MOTIF |
+| 4.3 | `portrait` | The whole width: the photo, without the shine. Tiburón, very young, with the cup, a little tired. |  | Sin el reflejo, la foto se ve entera.<br>Es Tiburón, muy joven. Ganó con tres. | NEW, KEY, MOTIF |
 | 4.3a | `shuffle` | In the glass of the photo, over the cup, two hands are shuffling under the lamp. You turn round. |  | En el vidrio, dos manos mezclan un mazo. | NEW ×2, TRANSITION |
 | 5.1 | `sit` | A whole page: Roca in that suit, white hair combed back, at the table of the first night. The empty chair is yours. |  | **Roca:** Sentate. | NEW, KEY |
 
@@ -614,7 +615,7 @@ He believes the last bluff for a good reason. One mano before, with exactly the 
 | 5.7 | In three slices. His left hand turns the brass knob of the gas. His right hand brings the burning match to the ring. The gas catches, and a circle of blue flames runs all the way round. |  | NEW, KEY |
 | 5.8 | He sets the kettle on the blue flames. The match, blown out and black, smokes between his fingers. Steam is starting to come out of the spout. |  | NEW, KEY |
 | 5.9 | He pours the hot water from the kettle into the mate and hands it to you across the bar. Behind him, the ring is still burning. |  | NEW ×2, KEY |
-| 5.9a | While you drink, he goes to the old photo and looks at himself in it. He starts to take off the jacket. |  | NEW, TRANSITION |
+| 5.9a | While you drink, he goes to the old photo and looks at it for a long while. He starts to take off the jacket. |  | NEW, TRANSITION |
 | 6.1 | He hangs his champion’s jacket on your shoulders. The sleeves cover your hands, and IGNITRO covers your whole back. | Te queda grande. | NEW ×2, MOTIF |
 | 6.1a | Everyone squeezes in around you and that jacket, in front of an old camera. The flash fills half the drawing with white. |  | NEW ×2, TRANSITION |
 | 6.2 | On the wall, a new photo next to the old one, with everybody laughing. From its frame hangs the lucky four. |  | NEW ×2, MOTIF |
@@ -644,8 +645,8 @@ Each one gets a reference sheet before the drawings start.
 
 | Prop | What never changes | Its journey |
 | --- | --- | --- |
-| The old photo | Dark frame, Roca from the waist up in the suit, cup in hand; under it, 29-3 | Behind a shine in chapters 1 and 4, clear in 5, next to the new one in 6 |
-| The suit | Black, wine tie, IGNITRO in matches across the back of the jacket, and the pin of the fósforos | On the old photo, on the two hands of the final, on Roca from chapter 5, on you at the end |
+| The old photo | Dark frame, young Tiburón from the waist up in the vest, cup in hand; under it, 29-3 | Behind a shine in chapters 1 and 4, clear in 5, next to the new one in 6 |
+| The suit | Black, wine tie, IGNITRO in matches across the back of the jacket, and the pin of the fósforos | On the two hands of the final, on Roca from chapter 5, on you at the end |
 | The suit bag | Long, grey, with a zip | On the bus, on the plane, gone from the bench, empty at the club |
 | The lucky four | Four of cups, one corner bent | Your hand, the pupil’s pocket, yours, the new photo’s frame |
 | The last four | Four of coins, new. The four of cups isn’t in the deck any more, and lies on the table in plain sight | Your hand, Roca’s pocket |

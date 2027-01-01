@@ -425,9 +425,9 @@ const messages = gameMessages({
     "truco.comic.truth.bag.0": "La funda está abierta. Y vacía.",
     "truco.comic.truth.bag.alt": "La funda del traje cuelga abierta y chorreando.",
     "truco.comic.truth.portrait.0": "Sin el reflejo, la foto se ve entera.",
-    "truco.comic.truth.portrait.1": "El que la iba ganando era él.",
+    "truco.comic.truth.portrait.1": "Es Tiburón, muy joven. Ganó con tres.",
     "truco.comic.truth.portrait.alt":
-      "La foto del club: Roca, de traje, con la copa. Abajo dice 29-3.",
+      "La foto del club: Tiburón, muy joven, con la copa y cara de cansado. Abajo dice 29-3.",
     "truco.comic.truth.shuffle.0": "En el vidrio, dos manos mezclan un mazo.",
     "truco.comic.truth.shuffle.alt":
       "En el vidrio de la foto ves dos manos que mezclan. Te das vuelta.",
@@ -525,7 +525,7 @@ const messages = gameMessages({
       "Roca pone la pava en el fuego, con el fósforo quemado en la otra mano.",
     "truco.comic.equals.mate.0": "Tomá. Este está caliente.",
     "truco.comic.equals.mate.alt": "Del otro lado del mostrador, Roca te alcanza un mate.",
-    "truco.comic.equals.jacket.0": "Roca se mira en la foto vieja, un rato largo.",
+    "truco.comic.equals.jacket.0": "Roca mira la foto vieja, un rato largo.",
     "truco.comic.equals.jacket.1": "Después, se quita el saco.",
     "truco.comic.equals.jacket.alt": "Frente a la foto, Roca empieza a sacarse el saco de campeón.",
     "truco.comic.equals.big.0": "Y te lo cuelga en los hombros.",
@@ -538,7 +538,7 @@ const messages = gameMessages({
     "truco.comic.equals.photos.0": "En la foto vieja hay un campeón solo.",
     "truco.comic.equals.photos.1": "En la nueva no se sabe quién ganó.",
     "truco.comic.equals.photos.alt":
-      "Dos fotos en la pared: la de Roca con la copa y la de todos riéndose. Del marco cuelga el cuatro de copas.",
+      "Dos fotos en la pared: la de Tiburón con la copa y la de todos riéndose. Del marco cuelga el cuatro de copas.",
     "truco.comic.equals.glass.0":
       "Otra noche, con la misma lluvia. En el vidrio se abre la puerta.",
     "truco.comic.equals.glass.alt":
@@ -1278,9 +1278,9 @@ const messages = gameMessages({
     "truco.comic.truth.bag.0": "The suit bag is open. And empty.",
     "truco.comic.truth.bag.alt": "The suit bag hangs open and dripping.",
     "truco.comic.truth.portrait.0": "Without the glare, you can see the whole photo.",
-    "truco.comic.truth.portrait.1": "He was the one who was winning.",
+    "truco.comic.truth.portrait.1": "It's Tiburón, very young. He won with three.",
     "truco.comic.truth.portrait.alt":
-      "The photo in the club: Roca, in a suit, holding the cup. Under it, 29-3.",
+      "The photo in the club: Tiburón, very young, holding the cup and looking tired. Under it, 29-3.",
     "truco.comic.truth.shuffle.0": "In the glass, two hands are shuffling a deck.",
     "truco.comic.truth.shuffle.alt":
       "In the glass of the photo you see two hands shuffling. You turn round.",
@@ -1377,7 +1377,7 @@ const messages = gameMessages({
       "Roca puts the kettle on the fire, the burnt match in his other hand.",
     "truco.comic.equals.mate.0": "Here. This one is hot.",
     "truco.comic.equals.mate.alt": "From across the bar, Roca hands you a mate.",
-    "truco.comic.equals.jacket.0": "Roca looks at himself in the old photo for a long while.",
+    "truco.comic.equals.jacket.0": "Roca looks at the old photo for a long while.",
     "truco.comic.equals.jacket.1": "Then he takes off the jacket.",
     "truco.comic.equals.jacket.alt":
       "In front of the photo, Roca starts to take off his champion's jacket.",
@@ -1391,7 +1391,7 @@ const messages = gameMessages({
     "truco.comic.equals.photos.0": "In the old photo there is a champion, alone.",
     "truco.comic.equals.photos.1": "In the new one you can't tell who won.",
     "truco.comic.equals.photos.alt":
-      "Two photos on the wall: Roca with the cup, and everybody laughing. The four of copas hangs from the frame.",
+      "Two photos on the wall: Tiburón with the cup, and everybody laughing. The four of copas hangs from the frame.",
     "truco.comic.equals.glass.0":
       "Another night, with the same rain. In the glass, the door opens.",
     "truco.comic.equals.glass.alt":

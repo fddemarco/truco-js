@@ -2,7 +2,8 @@
  * Chapter 5 of the story, "29 a 3", shot by shot (docs/story-script.md): the last mano of the
  * Mundial, the final of years ago that Roca left, the run after him and the way back to the club.
  * It is written like `opening.ts`. It is seen once, between the champion's series and the last
- * partido, and no box shows the face of the man who walks out before the photo does.
+ * partido. No picture shows the face of the man who walks out before the last one, and the old photo
+ * is of who stayed.
  */
 import type { Shot } from "./comics";
 
