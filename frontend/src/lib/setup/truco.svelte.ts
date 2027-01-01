@@ -73,7 +73,11 @@ export const TRUCO: SetupGame<GameOptions> = {
   name: "truco",
   load() {
     const kept = loadSetup();
-    const last = flags.party ? kept : { ...kept, party: "off" as const };
+    const last = {
+      ...kept,
+      mode: flags.interactive ? kept.mode : ("strict" as const),
+      party: flags.party ? kept.party : ("off" as const),
+    };
     const rest = { team_names: drawTeamNames(), speed: speedOf(profile.timing) };
     return { options: toOptions(last, profile.scoring, rest), bots: last.bots };
   },
@@ -99,7 +103,9 @@ export const TRUCO: SetupGame<GameOptions> = {
         : [version ? t(`version.${version}`) : t("setup.ownVariants")]),
       ...(redondas ? [t("setup.onlyRedondas")] : []),
       t(redondas ? "setup.alsoTo" : "setup.to", { target: scoring.target }),
-      t(`play.modeTitle.${setup.mode}`).toLocaleLowerCase(i18n.locale),
+      ...(flags.interactive
+        ? [t(`play.modeTitle.${setup.mode}`).toLocaleLowerCase(i18n.locale)]
+        : []),
       ...(ownChains(scoring).length ? [t("setup.ownPoints")] : []),
     ];
   },
@@ -117,7 +123,9 @@ export const TRUCO: SetupGame<GameOptions> = {
         changed: scoring.target !== 30,
         set: (target) => withScoring(options, { ...scoring, target: Number(target) }),
       },
-      {
+    ];
+    if (flags.interactive)
+      fields.push({
         id: "mode",
         kind: "choice",
         label: t("setup.rules"),
@@ -129,8 +137,7 @@ export const TRUCO: SetupGame<GameOptions> = {
         value: setup.mode,
         changed: setup.mode !== "strict",
         set: (mode) => change(options, { mode: mode as TableSetup["mode"] }),
-      },
-    ];
+      });
     if (setup.size > 2)
       fields.unshift({
         id: "redondas",

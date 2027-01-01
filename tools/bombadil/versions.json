@@ -1,0 +1,13 @@
+{
+  "reglamento": {},
+  "cordobes": { "flor": true, "falta": "puntero" },
+  "tucumano": {
+    "falta": "puntero",
+    "chains": [
+      { "chain": ["envido", "real_envido"], "quiero": 3, "no_quiero": null },
+      { "chain": ["envido", "envido", "real_envido"], "quiero": 4, "no_quiero": null }
+    ]
+  },
+  "bonaerense": { "target": 40, "flor": true, "early_mazo": 2 },
+  "mendocino": { "falta": "partido" }
+}

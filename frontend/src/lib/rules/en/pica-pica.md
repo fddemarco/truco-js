@@ -14,11 +14,12 @@ Each duelo is a whole mano, with its envido and its truco, and its points count 
 
 - **The falta envido is worth 6.**
 - **Nobody answers for you:** if you go to the mazo with a canto waiting, you refused it.
-- **To claim against an envido,** do it before the next duelo starts.
+
+<!-- interactive -->- **To claim against an envido,** do it before the next duelo starts.<!-- /interactive -->
 
 ## If you're watching, just watch
 
-While two people play, the others make no señas. In the interactive mode, if someone interferes, **every point of that duelo goes to the rival** and their team gets a warning. Two warnings lose the partido.
+While two people play, the others make no señas.<!-- interactive --> In the interactive mode, if someone interferes, **every point of that duelo goes to the rival** and their team gets a warning. Two warnings lose the partido.<!-- /interactive -->
 
 ## One against one
 

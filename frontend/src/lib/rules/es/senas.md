@@ -19,8 +19,9 @@ Las demás cartas no tienen seña, y tampoco la hay para avisar que no tenés na
 
 Los que están enfrente. El que tenés al lado no te ve la cara, aunque sea de tu equipo. Y enfrente también hay rivales, así que elegí el momento.
 
-- **En el modo estricto,** hacés señas en tu turno, unas pocas por vez. Si a tu compañero lo maneja un bot, puede que no la vea. Un rival, con suerte, la pesca.
-- **En el interactivo,** la seña dura lo que la sostengas, y la ve el que te esté mirando.
+Hacés señas en tu turno, unas pocas por vez. Si a tu compañero lo maneja un bot, puede que no la vea. Un rival, con suerte, la pesca.
+
+<!-- interactive -->En el modo interactivo, la seña dura lo que la sostengas, y la ve el que te esté mirando.<!-- /interactive -->
 
 ## Lo que no se hace
 

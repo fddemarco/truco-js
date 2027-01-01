@@ -1,5 +1,6 @@
 <script lang="ts">
   import { SENA_NAMES, SPOTS } from "$lib/avatar/avatar";
+  import { flags } from "$lib/flags";
   import { t, type MessageKey } from "$lib/i18n.svelte";
   import { HARD_SENAS, profile, updateProfile, type HardSena } from "$lib/profile.svelte";
   import { ALTERNATIVES, type Alternative } from "$lib/senas/gestures";
@@ -33,7 +34,7 @@
     <Switch
       checked={profile.camera}
       label={t("inputs.camera")}
-      hint={t("inputs.cameraHint")}
+      hint={`${t("inputs.cameraHint")} ${t(flags.interactive ? "inputs.cameraBoth" : "inputs.cameraStrict")}`}
       onchange={(camera) => updateProfile({ camera })}
     />
 

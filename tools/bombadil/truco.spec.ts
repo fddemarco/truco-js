@@ -2,7 +2,7 @@
  * What Bombadil (https://antithesishq.github.io/bombadil) tries at a truco table, and what has to
  * hold whatever it does. `fuzz.mjs` runs it; docs/experiments.md says how to read what it finds.
  *
- * Each run sits at a table drawn at random, offline, and plays with clicks, double clicks, keys and
+ * Each run sits at the table its address says (`?table=7`, `tableNumber`), offline, and plays with clicks, double clicks, keys and
  * drags, between reloads, menus and resizes. The engine's log in the page is the truth: the screen
  * is held against it, and `referee.ts` holds it against the reglamento.
  */
@@ -16,7 +16,8 @@ import {
   type ActionTemplate,
 } from "@antithesishq/bombadil/browser";
 import { clicks } from "@antithesishq/bombadil/browser/defaults/actions";
-import { judge, type Entry, type Rules } from "./referee.ts";
+import { judge, type Entry, type Rules, type Scoring } from "./referee.ts";
+import versions from "./versions.json";
 
 export {
   noConsoleErrors,
@@ -27,7 +28,13 @@ export {
 
 // --- what is read from the page --------------------------------------------------------------
 
-type Setup = Rules & { redondas: boolean; wholeTeam: boolean; animations: number; bot: string };
+type Setup = Rules & {
+  number: number;
+  version: string;
+  wholeTeam: boolean;
+  animations: number;
+  bot: string;
+};
 const SETUP = "bombadil:setup";
 
 const setup = extract(
@@ -40,6 +47,13 @@ const logs = (w: Window) =>
   ((w as unknown as { __trucoLogs?: Entry[] }).__trucoLogs ?? []).filter((e) =>
     w.location.pathname.endsWith(`/${e.fields.game_id}`),
   );
+
+const LATE_MS = 1000;
+function isLate(entries: Entry[], i: number): boolean {
+  const at = (e: Entry) => Date.parse((e as Entry & { ts: string }).ts);
+  const moved = (e: Entry) => /^game\.(action|dealt)$/.test(e.event);
+  return entries.slice(0, i).some((e) => moved(e) && at(entries[i]) - at(e) < LATE_MS);
+}
 
 const engine = extract((s) => {
   const rules = JSON.parse(s.window.sessionStorage.getItem(SETUP) ?? "null") as Setup | null;
@@ -58,8 +72,12 @@ const engine = extract((s) => {
     wrong: rules ? judge(entries, rules) : [],
     score: (last("game.mano_finished")?.score ?? null) as string | null,
     played: whole ? manos.slice(-8) : null,
-    broken: entries.filter((e) => /_failed$|loop_cap/.test(e.event)).map(line),
-    refused: entries.filter((e) => /_rejected$/.test(e.event)).map(line),
+    // The voice's model is downloaded apart (`pnpm vosk-model`), so it may not be there.
+    broken: entries
+      .filter((e) => /^(?!voice).*_failed$|loop_cap/.test(e.event))
+      .map(line),
+    // A move that came right after another is late, not wrong: the app keeps quiet about it.
+    refused: entries.filter((e, i) => /_rejected$/.test(e.event) && !isLate(entries, i)).map(line),
     // Not checked: what had just happened, to read a violation by.
     recent: entries.filter((e) => e.event.startsWith("game.")).slice(-12).map(line),
   };
@@ -91,6 +109,18 @@ const table = extract(({ document, window }) => {
           r.bottom > window.innerHeight + r.height / 2)
       );
     });
+  // What takes the touch meant for a move: the hand over the panel, or the panel over the hand.
+  const under = all(".panel button, [data-testid=hand-card]")
+    .filter(shown)
+    .filter((e) => {
+      const r = e.getBoundingClientRect();
+      const card = e.matches("[data-testid=hand-card]");
+      const x = r.left + r.width * (card ? 0.3 : 0.5); // a card's left part shows under the next
+      const top = document.elementFromPoint(x, r.top + r.height / 2);
+      return (
+        r.width > 0 && !!top?.closest(card ? "[data-testid=actions]" : "[data-testid=hand-card]")
+      );
+    });
   return {
     score: JSON.stringify(score.map(Number)),
     hand: all('[data-testid="hand-card"]').map(name),
@@ -104,6 +134,7 @@ const table = extract(({ document, window }) => {
     over: !!document.querySelector('[data-testid="game-over"], [id^="end-"]'),
     covered: !!document.querySelector('[role="dialog"]:not([data-off])'),
     outside: outside.map((e) => name(e) || (e.textContent?.trim() ?? "")),
+    under: under.map((e) => name(e) || (e.textContent?.trim() ?? "")),
     size: `${window.innerWidth}x${window.innerHeight}`,
     alert: document.querySelector("p.fixed[role=alert]")?.textContent?.trim() ?? null,
   };
@@ -177,12 +208,16 @@ export const theTableGoesOn = always(
 /** The moves and the hand are always in the window (docs/table-design.md). */
 export const controlsStayInTheWindow = always(() => !table.current?.outside.length);
 
+/** The moves and the hand don't cover each other. */
+export const controlsDontOverlap = always(() => !table.current?.under.length);
+
 // --- what it does ------------------------------------------------------------------------------
 
 /** Sits at a table with these settings, as the app would have kept them. Not through the menus:
  * the run is for the table, and they would take most of it. */
 const sitDown = registerCustomAction("sitDown", async (_document, window, choice) => {
-  const { players, strict, target, redondas, wholeTeam, animations, bot } = choice as Setup;
+  const { players, strict, target, scoring, redondas, wholeTeam, animations, bot } =
+    choice as Setup;
   const keep = (key: string, value: unknown) =>
     window.localStorage.setItem(key, typeof value === "string" ? value : JSON.stringify(value));
   const size = players;
@@ -193,7 +228,7 @@ const sitDown = registerCustomAction("sitDown", async (_document, window, choice
     muted: true,
     wholeTeam,
     timing: { animations, cantoMs: animations > 4 ? 200 : 550, senaMs: 100 },
-    scoring: { target },
+    scoring: { ...scoring, target },
   });
   keep("tableSetup", { size, soloRedondas: redondas, mode, party: "off", bots: { [size]: bot } });
   keep("locale", "es");
@@ -202,21 +237,40 @@ const sitDown = registerCustomAction("sitDown", async (_document, window, choice
   window.location.assign("/truco/local");
 });
 
-const SETUPS: Setup[] = ([2, 4, 6] as const).flatMap((players) =>
-  [true, false].flatMap((strict) =>
-    (players === 2 ? [false] : [false, true]).flatMap((wholeTeam) =>
-      [2, 5].map((animations, i) => ({
-        players,
-        strict,
-        wholeTeam,
-        animations,
-        target: i ? 15 : 30,
-        redondas: false,
-        bot: "",
-      })),
-    ),
-  ),
+const CELLS = ([2, 4, 6] as const).flatMap((players) =>
+  Object.entries(versions as Record<string, Scoring>).map(([version, scoring]) => ({
+    players,
+    version,
+    scoring,
+  })),
 );
+/** Table `n`: the first 15 are each size in each version, and the next ones those again, with
+ * another mix of the rest. */
+function tableNumber(n: number): Setup {
+  const cell = CELLS[n % CELLS.length];
+  const mix = Math.floor(n / CELLS.length) + (n % CELLS.length);
+  const many = cell.players > 2;
+  return {
+    ...cell,
+    number: n,
+    strict: true,
+    target: cell.scoring.target ?? (mix & 1 ? 15 : 30),
+    redondas: many && !!(mix & 2),
+    wholeTeam: many && !!(mix & 4),
+    animations: mix & 1 ? 5 : 2,
+    bot: "",
+  };
+}
+/** The first is the one the address says, and the next has the same version and size. */
+const first = extract(({ window }) =>
+  Number(new URLSearchParams(window.location.search).get("table") ?? 0),
+);
+const another = () =>
+  sitDown(
+    tableNumber(
+      setup.current ? (setup.current.number + CELLS.length) % (8 * CELLS.length) : first.current,
+    ),
+  );
 
 const startButton = extract(({ document, window }) => {
   if (window.location.pathname !== "/truco/local") return null;
@@ -295,7 +349,7 @@ const atTable = () => path.current.startsWith("/play/");
 // Most of a mano is the bots': then it waits. What ends or covers the partido is rare, or no
 // partido would get past its first manos.
 export const play = weighted([
-  [1000, actions(() => (setup.current ? [] : SETUPS.map((s) => sitDown(s))))],
+  [1000, actions(() => (setup.current ? [] : [another()]))],
   [1000, actions(() => (setup.current && startButton.current ? [{ Click: startButton.current }] : []))],
   [600, press.when(atTable)],
   [60, doublePress.when(atTable)],
@@ -307,5 +361,5 @@ export const play = weighted([
   [1, leave.when(atTable)],
   [300, actions(() => (setup.current ? ["Wait"] : []))],
   // Anywhere else (the partido ended, or a link took it away), another table.
-  [100, actions(() => (setup.current && !atTable() && path.current !== "/truco/local" ? SETUPS.map((s) => sitDown(s)) : []))],
+  [100, actions(() => (setup.current && !atTable() && path.current !== "/truco/local" ? [another()] : []))],
 ]); // prettier-ignore

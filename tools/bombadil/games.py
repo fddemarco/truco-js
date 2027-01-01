@@ -20,7 +20,9 @@ from app.games.platform import Seat  # noqa: E402
 from app.games.session import GameSession  # noqa: E402
 from app.truco.config import Format, GameConfig  # noqa: E402
 from app.truco.hand import ActionKind as K  # noqa: E402
+from app.truco.scoring import ChainPoints, FaltaRule, PicaPicaRule, Scoring  # noqa: E402
 
+VERSIONS = json.loads((Path(__file__).parent / "versions.json").read_text())
 FORMATS = {2: [Format.PICA_PICA], 4: [Format.PAREJAS_PICA_PICA, Format.PAREJAS]}
 FORMATS[6] = [Format.REGLAMENTO, Format.REDONDA]
 # How often each move is made, against a card's 1: with every canto as likely as a card, a
@@ -33,13 +35,39 @@ def flat(value: object) -> object:
     return json.dumps(value) if isinstance(value, list) else value
 
 
+def scoring(rng: random.Random) -> tuple[str, dict, Scoring]:
+    """One of the versions, to 15, to 30 or to what it says, or a mix of its own."""
+    name = rng.choice([*VERSIONS, "mix"])
+    prefs = {"target": rng.choice([15, 30])} | VERSIONS.get(name, {})
+    if name == "mix":
+        prefs |= {"falta": str(rng.choice(list(FaltaRule))), "flor": rng.random() < 0.5}
+        prefs |= {"early_mazo": rng.choice([1, 2]), "pica_pica": "diferencia"}
+    return (
+        name,
+        prefs,
+        Scoring.build(
+            prefs["target"],
+            [
+                (c["chain"], ChainPoints(c["quiero"], c["no_quiero"]))
+                for c in prefs.get("chains", [])
+            ],
+            falta=FaltaRule(prefs.get("falta", "reglamento")),
+            flor=prefs.get("flor", False),
+            early_mazo=prefs.get("early_mazo", 1),
+            pica_pica=PicaPicaRule(prefs.get("pica_pica", "suma")),
+        ),
+    )
+
+
 def partido(seed: int) -> dict:
     rng = random.Random(seed)
     players = rng.choice([2, 4, 6])
     config = GameConfig(format=rng.choice(FORMATS[players]))
-    config = replace(config, scoring=replace(config.scoring, target=rng.choice([15, 30])))
+    version, prefs, points = scoring(rng)
+    config = replace(config, scoring=points)
     seats = [Seat("human", f"J{i}", Character.ROCA) for i in range(players)]
     daring = rng.choice([0.05, 0.3])  # how much this table sings
+    hands = []  # of each mano, by seat
     with capture_logs() as logs:
         game = GameSession("g", config, seats, random.Random(seed), speed="instant")
         tokens = [game.join(s) for s in range(players)]
@@ -48,6 +76,10 @@ def partido(seed: int) -> dict:
             if hand is None:
                 game.deal_at = 0
                 game.tick(0)
+                dealt = game.match.hand
+                assert dealt is not None
+                cards = dealt.hands if hasattr(dealt, "pairs") else dealt.dealt
+                hands.append([[str(c) for c in cards[s]] for s in range(players)])
                 continue
             legal = hand.legal_actions(hand.to_act)
             odds = [ODDS.get(a.kind, daring) for a in legal]
@@ -59,8 +91,17 @@ def partido(seed: int) -> dict:
         }
         for e in logs
     ]
-    rules = {"players": players, "strict": True, "target": config.scoring.target}
-    return {"seed": seed, "format": str(config.format), "rules": rules, "entries": entries}
+    for entry, cards in zip((e for e in entries if e["event"] == "game.dealt"), hands, strict=True):
+        entry["fields"]["hands"] = json.dumps(cards)
+    rules = {
+        "players": players,
+        "strict": True,
+        "target": points.target,
+        "redondas": config.format in (Format.PAREJAS, Format.REDONDA),
+        "scoring": prefs,
+    }
+    name = f"{players // 2}v{players // 2} {config.format} {version}"
+    return {"seed": seed, "format": name, "rules": rules, "entries": entries}
 
 
 if __name__ == "__main__":

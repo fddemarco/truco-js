@@ -14,6 +14,8 @@ If nobody sings anything, the mano is worth 1.
 
 Whoever says «no quiero» loses the mano on the spot.
 
+<!-- interactive -->
+
 ## Singing out of turn
 
 In the interactive mode you can sing even when it isn't your turn.
@@ -23,6 +25,10 @@ In the interactive mode you can sing even when it isn't your turn.
 
 With an envido and a truco both waiting, the envido is answered first.
 
+<!-- /interactive -->
+
+<!-- interactive -->
+
 ## Singing it wrong
 
 In the interactive mode you can also make a mistake, or pretend to: sing vale cuatro when there was no retruco, or raise when it isn't yours to raise. Your rivals have two ways out:
@@ -31,3 +37,5 @@ In the interactive mode you can also make a mistake, or pretend to: sing vale cu
 - **Object** (objetar), and the canto is wiped out.
 
 If you sang something by accident, you can **ask for pardon** (pedir perdón). If your rivals accept, it never happened.
+
+<!-- /interactive -->

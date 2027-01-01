@@ -4,7 +4,7 @@
   import Examples from "$lib/guide/Examples.svelte";
   import KeyList from "$lib/guide/KeyList.svelte";
   import { t, type MessageKey } from "$lib/i18n.svelte";
-  import { keyLabel, PLAY_COMMANDS, type PlayCommand } from "$lib/keys";
+  import { inThisBuild, keyLabel, PLAY_COMMANDS, type PlayCommand } from "$lib/keys";
   import { bindings, profile } from "$lib/profile.svelte";
   import { appScreen } from "$lib/screen.svelte";
   import { variantsOf } from "$lib/setup/variants";
@@ -49,7 +49,7 @@
     "look_left",
     "look_right",
   ];
-  const rest = PLAY_COMMANDS.filter((c) => !MAIN.includes(c));
+  const rest = PLAY_COMMANDS.filter((c) => inThisBuild(c) && !MAIN.includes(c));
   const listed = (commands: PlayCommand[]) =>
     commands.map((c) => ({ key: keyLabel(keys[c]), does: t(`keys.cmd.${c}` as MessageKey) }));
   const heading = "text-lg font-black text-slate-900";

@@ -37,4 +37,4 @@ If the two equal cards are your own team's, there is no tie: the ronda is yours.
 
 You can leave the mano at any time. If you have partners, they play on. With «Nos vamos al mazo» the whole team leaves, and a canto that was waiting for an answer counts as «no quiero».
 
-In the interactive mode you can also **tapar**: you turn your cards face down and play no more in that mano, but they stay on the table in case an envido has to be proven.
+<!-- interactive -->In the interactive mode you can also **tapar**: you turn your cards face down and play no more in that mano, but they stay on the table in case an envido has to be proven.<!-- /interactive -->

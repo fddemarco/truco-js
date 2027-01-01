@@ -360,9 +360,10 @@ export const en: Record<SharedKey, string> = {
   "controls.keyHints":
     "Keys: Tab shows or hides the keys and the bar of señas (the keys work either way).",
   "controls.desk.cantos":
-    "Cantos: the buttons are always in the same place, bottom right. On top, the envido; below, No quiero, Quiero and Truco. The icon is irse al mazo. Greyed out: what can't be sung now. With the interactive rules, the arrow shows the other moves.",
+    "Cantos: the buttons are always in the same place, bottom right. On top, the envido; below, No quiero, Quiero and Truco. The icon is irse al mazo. Greyed out: what can't be sung now.",
   "controls.phone.cantos":
-    "Cantos: the buttons are always in the same place, at the very bottom. On top, the envido; below, No quiero, Quiero and Truco. The icon is irse al mazo. Greyed out: what can't be sung now. With the interactive rules, the arrow shows the other moves.",
+    "Cantos: the buttons are always in the same place, at the very bottom. On top, the envido; below, No quiero, Quiero and Truco. The icon is irse al mazo. Greyed out: what can't be sung now.",
+  "controls.more": "More moves: with the interactive rules, the arrow shows the rarer ones.",
   "controls.desk.senas":
     "Señas: press and hold a face in the bar on the left. Bots make theirs while you are looking at them: the table starts out looking at your partner.",
   "controls.phone.senas":
@@ -634,7 +635,9 @@ export const en: Record<SharedKey, string> = {
     "At the table, hold the microphone button and say the canto (truco, quiero, envido, your tanto...). The microphone is open only while you hold it. Irse al mazo and no quiero ask for confirmation.",
   "inputs.camera": "Make señas with the camera",
   "inputs.cameraHint":
-    "Adds a camera button at the table. The camera starts off in every game: it turns on only when you press that button, and off when you press it again. In interactive mode it reads the whole game; in strict, only in your turn.",
+    "Adds a camera button at the table. The camera starts off in every game: it turns on only when you press that button, and off when you press it again.",
+  "inputs.cameraBoth": "In interactive mode it reads the whole game; in strict, only in your turn.",
+  "inputs.cameraStrict": "It reads only in your turn.",
   "inputs.gestureHint":
     "The camera reads some official señas badly: you can make an easier face instead. The table still shows the official seña.",
   "inputs.gestureFor": "Gesture for {sena}",

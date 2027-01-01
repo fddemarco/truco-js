@@ -2,10 +2,10 @@
 import { describe, expect, it } from "vitest";
 import { en } from "$lib/messages/en";
 import { es } from "$lib/messages/es";
-import { LEVELS, type Text } from "./levels";
+import { EVERY_LEVEL, type Text } from "./levels";
 
 /** Every text of the lessons, with where it is. */
-const texts: [string, Text][] = LEVELS.flatMap((level) => [
+const texts: [string, Text][] = EVERY_LEVEL.flatMap((level) => [
   [`${level.id} title`, level.title] as [string, Text],
   [`${level.id} summary`, level.summary] as [string, Text],
   ...level.steps.flatMap((step, i) =>
@@ -42,12 +42,12 @@ describe("what the lessons say", () => {
 
   // What the lab measured is for the charts: a share of games in the text only boasts.
   it("says how often the champion does something in words", () => {
-    for (const level of LEVELS.filter((level) => level.tier === "champion"))
+    for (const level of EVERY_LEVEL.filter((level) => level.tier === "champion"))
       expect(JSON.stringify(level.steps)).not.toMatch(/\d ?%/);
   });
 
   it("keeps what is read short: a picture or a chart says the rest", () => {
-    for (const level of LEVELS)
+    for (const level of EVERY_LEVEL)
       for (const step of level.steps) {
         if (step.kind !== "info") continue;
         for (const locale of ["es", "en"] as const) {

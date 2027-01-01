@@ -11,6 +11,7 @@ export default {
   features: {
     everyGame: site,
     online: site,
+    interactive: { site: false, app: false },
     voiceAndCamera: site,
     accounts: { site: false, app: false },
     shop: app,

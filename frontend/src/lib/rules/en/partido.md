@@ -16,7 +16,11 @@ The first dealer is drawn by lot. They deal three cards to each player, and the 
 
 The player to the dealer's right is **the mano**. They play first, and nearly every tie goes to them. The last to play is **the pie**.
 
+<!-- interactive -->
+
 ## Two ways to play
 
 - **Strict:** you act when it's your turn, and the app counts the tantos. Nobody makes a mistake, and nobody lies about a number.
 - **Interactive:** like a real table. You can sing out of turn, lie about your tanto and call out a lie. The app is the referee.
+
+<!-- /interactive -->

@@ -37,4 +37,4 @@ Si las dos iguales son de tu equipo, no hay empate: la ronda es de ustedes.
 
 Podés dejar la mano cuando quieras. Si tenés compañeros, ellos siguen. Con «Nos vamos al mazo» se va el equipo entero, y si había un canto sin contestar, es un «no quiero».
 
-En el modo interactivo también podés **tapar**: das vuelta tus cartas y no jugás más esa mano, pero quedan en la mesa por si hay que probar un envido.
+<!-- interactive -->En el modo interactivo también podés **tapar**: das vuelta tus cartas y no jugás más esa mano, pero quedan en la mesa por si hay que probar un envido.<!-- /interactive -->

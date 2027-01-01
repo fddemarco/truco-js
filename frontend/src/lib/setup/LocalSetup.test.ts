@@ -115,7 +115,17 @@ describe("partida local", () => {
     expect(Object.values(table.bots)).toEqual(Array(size - 1).fill(teamChampion()));
   });
 
+  it("plays strict where there is no interactive mode, whatever was kept", async () => {
+    localStorage.setItem("tableSetup", JSON.stringify({ size: 2, mode: "interactive" }));
+    open();
+    await click("button", /Personalizar/);
+    expect(screen.queryByRole("radio", { name: "Interactivo" })).toBeNull();
+    await click("button", "Cerrar");
+    expect((await started()).body).toMatchObject({ mode: "strict" });
+  });
+
   it("customizes in a menu, and remembers it for the next table", async () => {
+    (flags as Flags).interactive = true;
     const { unmount } = open();
     await click("button", /Personalizar/);
     expect(screen.queryByRole("switch", { name: "Solo redondas" })).toBeNull(); // 1 v 1
@@ -132,6 +142,7 @@ describe("partida local", () => {
     unmount();
     open();
     expect((await started()).body).toMatchObject(expected);
+    (flags as Flags).interactive = false;
   });
 
   it("plays a version of truco, and its variants one by one", async () => {

@@ -497,21 +497,35 @@ describe("a lobby whose seats didn't fill", () => {
 });
 
 describe("TableSession errors", () => {
-  it("shows a refused move until a request goes through", async () => {
+  const quiero = {
+    kind: "quiero",
+    card: null,
+    number: null,
+    sena: null,
+    power: null,
+    target: null,
+    suit: null,
+  } as const;
+
+  it("catches up, without a word, when a move came too late", async () => {
     saveToken("g1", 0, "t");
-    POST.mockResolvedValue(refused(400, "not your turn"));
+    POST.mockResolvedValue(refused(400, "Action(...) is not legal for seat 0 now"));
+    GET.mockResolvedValue(ok(view({ version: 2 })));
     const game = new TableSession("g1", () => {});
     game.seat = 0;
-    await game.act({
-      kind: "quiero",
-      card: null,
-      number: null,
-      sena: null,
-      power: null,
-      target: null,
-      suit: null,
-    });
-    expect(game.error).toBe("not your turn");
+    await game.act(quiero);
+    expect(game.error).toBeNull();
+    expect(game.latest?.version).toBe(2);
+  });
+
+  it("shows what went wrong until a request goes through", async () => {
+    saveToken("g1", 0, "t");
+    POST.mockResolvedValue(refused(500, "the engine broke"));
+    GET.mockResolvedValue(refused(500, "the engine broke"));
+    const game = new TableSession("g1", () => {});
+    game.seat = 0;
+    await game.act(quiero);
+    expect(game.error).toBe("the engine broke");
     GET.mockResolvedValue(ok(view()));
     await game.refresh();
     expect(game.error).toBeNull();

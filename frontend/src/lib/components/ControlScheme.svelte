@@ -1,6 +1,7 @@
 <script lang="ts">
   import { MediaQuery } from "svelte/reactivity";
   import { MOBILE_QUERY } from "$lib/controls";
+  import { flags } from "$lib/flags";
   import { t, type MessageKey } from "$lib/i18n.svelte";
   import { appScreen } from "$lib/screen.svelte";
 
@@ -13,6 +14,7 @@
   const shown = $derived<MessageKey[]>([
     "controls.touch.cards",
     phone.current ? "controls.phone.cantos" : "controls.desk.cantos",
+    ...(flags.interactive ? (["controls.more"] as const) : []),
     phone.current ? "controls.phone.senas" : "controls.desk.senas",
     "controls.touch.look",
     ...(appScreen.keys ? (["controls.keyHints"] as const) : []),

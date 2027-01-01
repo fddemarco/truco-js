@@ -2,7 +2,10 @@
  * Lets Bombadil loose on the truco of `frontend/build`, at several tables at once, and says each
  * different thing it found one time. `make fuzz` builds the app and runs it.
  *
- *     node fuzz.mjs [--tables 3] [--seconds 60] [--url http://...]
+ *     node fuzz.mjs [--tables 15] [--from 0] [--at-once 3] [--seconds 40] [--url http://...]
+ *
+ * 15 tables are each size in each version of truco, and 120, those with every other setting.
+ * `--from 15` goes on where the last ones ended.
  *
  * The traces go to data/bombadil/<date>/, and `bombadil browser inspect <trace>` opens one: every
  * state, with its screenshot. CHROME is the browser to use, when it isn't installed.
@@ -24,8 +27,10 @@ const GRACE_S = 60;
 
 const { values } = parseArgs({
   options: {
-    tables: { type: "string", default: "3" },
-    seconds: { type: "string", default: "60" },
+    tables: { type: "string", default: "15" },
+    from: { type: "string", default: "0" },
+    "at-once": { type: "string", default: "3" },
+    seconds: { type: "string", default: "40" },
     url: { type: "string" },
   },
 });
@@ -56,12 +61,17 @@ async function serve() {
 }
 
 /** One table, until its time is over. Bombadil exits with 2 when it found something. */
-function play(trace) {
+function play(trace, number) {
   const sandbox = process.getuid?.() === 0 ? ["--no-sandbox"] : []; // Chromium's refuses root
   const args = ["browser", "test", "--headless", ...sandbox];
   // The coverage of a build in one piece says little, and takes most of the time.
   args.push("--instrument-javascript", "", "--time-limit", `${values.seconds}s`);
-  args.push("--output-path", trace, `${site}/truco/local`, join(HERE, "truco.spec.ts"));
+  args.push(
+    "--output-path",
+    trace,
+    `${site}/truco/local?table=${number}`,
+    join(HERE, "truco.spec.ts"),
+  );
   const run = spawn(BOMBADIL, args, {
     stdio: ["ignore", "ignore", "pipe"],
     timeout: (Number(values.seconds) + GRACE_S) * 1000,
@@ -77,6 +87,7 @@ function detail(name, cells) {
   const why = {
     noErrorBanner: () => table?.alert,
     controlsStayInTheWindow: () => `at ${table?.size}`,
+    controlsDontOverlap: () => `at ${table?.size}`,
     playsByTheReglamento: () => engine?.wrong.at(-1)?.replace(/^mano \d+: /, ""),
     noBotBreaks: () => engine?.broken.at(-1),
     nothingIsRefused: () => engine?.refused.at(-1),
@@ -97,6 +108,7 @@ async function* states(trace) {
 }
 
 const found = new Map();
+const played = new Map(); // manos, by size and version
 const totals = { states: 0, manos: 0, partidos: 0 };
 async function read(trace) {
   const cells = {};
@@ -119,6 +131,9 @@ async function read(trace) {
     }
     before = action;
   }
+  const { players = 0, version } = cells.setup ?? {};
+  const kind = `${players / 2}v${players / 2} ${version}`;
+  played.set(kind, (played.get(kind) ?? 0) + manos.size);
   totals.manos += manos.size;
   totals.partidos += partidos.size;
 }
@@ -132,24 +147,35 @@ const short = (action) => {
 
 const dir = join(ROOT, "data/bombadil", new Date().toISOString().slice(0, 19).replaceAll(":", "-"));
 mkdirSync(dir, { recursive: true });
-const traces = Array.from({ length: Number(values.tables) }, (_, i) => join(dir, `${i}.bin`));
+const numbers = Array.from({ length: Number(values.tables) }, (_, i) => Number(values.from) + i);
+const traces = numbers.map((n) => join(dir, `${n}.bin`));
+/** `work` over them all, a few at once. */
+async function each(work) {
+  const left = [...numbers.keys()];
+  const worker = async () => {
+    while (left.length) await work(left.shift());
+  };
+  await Promise.all(Array.from({ length: Number(values["at-once"]) }, worker));
+}
 const stop = await serve();
 let broken = false;
 try {
-  for (const [i, { code, said }] of (await Promise.all(traces.map(play))).entries()) {
-    if (code === 0 || code === 2) continue;
+  await each(async (i) => {
+    const { code, said } = await play(traces[i], numbers[i]);
+    if (code === 0 || code === 2) return;
     broken = true;
-    console.error(`Bombadil broke at table ${i} (${code}):\n${said}`);
-  }
+    console.error(`Bombadil broke at table ${numbers[i]} (${code}):\n${said}`);
+  });
 } finally {
   stop();
 }
-await Promise.all(traces.map((t) => read(t)));
+await each((i) => read(traces[i]));
 
 const { states: n, manos, partidos } = totals;
 console.log(
   `${traces.length} tables, ${n} states, ${manos} manos and ${partidos} partidos finished.`,
 );
+console.log([...played].map(([kind, n]) => `${kind}: ${n}`).join(", "));
 for (const { name, why, index, action, before, traces: at, log } of found.values()) {
   console.log(`\n${name}${why ? `: ${why}` : ""}`);
   console.log(`  first in ${[...at][0]}, state ${index} (${at.size} of ${traces.length} tables)`);
