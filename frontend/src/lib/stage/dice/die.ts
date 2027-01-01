@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { knock } from "../knock";
-import { painted, standard, vec } from "../surfaces";
+import { painted, standard, vec, type Surface } from "../surfaces";
 import type { Flight } from "./throws";
 
 const PIPS: Readonly<Record<number, readonly number[]>> = {
@@ -20,7 +20,7 @@ const PIPS: Readonly<Record<number, readonly number[]>> = {
 const SIDES = [1, 6, 2, 5, 3, 4];
 
 /** One texture for the six faces, three across and two down. */
-export function dieMaterial(): THREE.MeshStandardMaterial {
+export function dieMaterial(): Surface {
   const pips = (size: number, draw: (x: number, y: number, r: number) => void) => {
     const cell = size / 3;
     SIDES.forEach((number, i) => {
@@ -43,21 +43,7 @@ export function dieMaterial(): THREE.MeshStandardMaterial {
     c.fillStyle = "#1c1410";
     pips(n, (x, y, r) => dot(c, x, y, r));
   });
-  const bumpMap = painted(
-    1024,
-    1024,
-    (c, n) => {
-      c.fillStyle = "#fff";
-      c.fillRect(0, 0, n, n);
-      for (let ring = 1; ring > 0; ring -= 0.1) {
-        const grey = Math.round(255 * ring ** 2);
-        c.fillStyle = `rgb(${grey} ${grey} ${grey})`;
-        pips(n, (x, y, r) => dot(c, x, y, r * (0.35 + 0.75 * ring)));
-      }
-    },
-    { colour: false },
-  );
-  return standard({ map, bumpMap, bumpScale: 4, roughness: 0.32 });
+  return standard({ map, roughness: 0.32 });
 }
 
 export function dieGeometry(): THREE.BufferGeometry {

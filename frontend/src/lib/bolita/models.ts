@@ -1,6 +1,6 @@
 /** What Modo Fiesta brings to the cup game's 3D table (B7.3), made in code like the rest. */
 import * as THREE from "three";
-import { painted, shadowed, standard, turned, type Look } from "$lib/stage/surfaces";
+import { painted, standard, turned, type Look } from "$lib/stage/surfaces";
 
 /** How far its toe is in front of the boot's own middle. */
 export const TOE = 1.75;
@@ -59,7 +59,7 @@ export function boot(): THREE.Group {
   const lean = 1.32; // from upright toward the player
   sock.rotation.z = lean;
   sock.position.set(-0.45 - (Math.sin(lean) * length) / 2, 1.05 + (Math.cos(lean) * length) / 2, 0);
-  group.add(...parts.map(shadowed), shadowed(sock));
+  group.add(...parts, sock);
   group.rotation.y = Math.PI / 2;
   group.scale.setScalar(1.2);
   const holder = new THREE.Group();
@@ -100,7 +100,7 @@ export function chopp(look: Look): THREE.Group {
   const handle = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.12, 10, 24, Math.PI), look.clear);
   handle.position.set(0.85, 1.05, 0);
   handle.rotation.z = -Math.PI / 2;
-  mug.add(shadowed(beer), shadowed(foam), wall, handle);
+  mug.add(beer, foam, wall, handle);
   mug.position.x = 1.05;
   mug.rotation.z = Math.PI / 2;
   const group = new THREE.Group();
@@ -140,12 +140,11 @@ export function puddle(w: number, d: number): THREE.Mesh<THREE.PlaneGeometry, TH
   });
   const mesh = new THREE.Mesh(
     new THREE.PlaneGeometry(w, d),
-    standard({ map, roughness: 0.12, transparent: true, depthWrite: false, envMapIntensity: 1.3 }),
+    standard({ map, roughness: 0.12, transparent: true, depthWrite: false, shine: 1.3 }),
   );
   mesh.rotation.x = -Math.PI / 2;
   mesh.position.y = 0.006;
   mesh.renderOrder = -1; // under the cups' shades
-  mesh.receiveShadow = true;
   return mesh;
 }
 

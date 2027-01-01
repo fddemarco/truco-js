@@ -12,7 +12,6 @@ import { MOVE_S, TOSS_S, type BoardTable } from "./show";
 
 vi.mock("three", async (original) => {
   class WebGLRenderer {
-    shadowMap = {};
     setPixelRatio() {}
     setSize() {}
     render(scene: THREE.Scene) {
@@ -20,11 +19,7 @@ vi.mock("three", async (original) => {
     }
     dispose() {}
   }
-  class PMREMGenerator {
-    fromScene = () => ({ texture: null });
-    dispose() {}
-  }
-  return { ...(await original<typeof THREE>()), WebGLRenderer, PMREMGenerator };
+  return { ...(await original<typeof THREE>()), WebGLRenderer };
 });
 
 /** A 2D context that takes any call and paints nothing. */

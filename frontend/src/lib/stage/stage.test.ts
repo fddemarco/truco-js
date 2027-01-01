@@ -24,10 +24,10 @@ function imports(path: string): string[] {
 }
 
 const HEAVY =
-  /^(three(\/|$)|\$lib\/stage\/(stage|room|surfaces|table|dice\/(die|cup))$)|\/(scene|models)$/;
+  /^(three(\/|$)|\$lib\/stage\/(stage|room|light|surfaces|table|dice\/(die|cup))$)|\/(scene|models)$/;
 const inScene = (path: string) =>
   /\/(scene|models)\.ts$/.test(path) ||
-  /\/stage\/(stage|room|surfaces|table|dice\/(die|cup))\.ts$/.test(path);
+  /\/stage\/(stage|room|light|surfaces|table|dice\/(die|cup))\.ts$/.test(path);
 
 describe("the 3D stage", () => {
   it("is loaded only by the scenes", () => {

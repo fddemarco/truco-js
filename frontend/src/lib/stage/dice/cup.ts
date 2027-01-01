@@ -1,6 +1,6 @@
 /** The leather cup the dice are thrown from, standing on its mouth: y = 0 is the mouth. */
 import * as THREE from "three";
-import { shadowed, standard, turned, type Look } from "../surfaces";
+import { standard, turned, type Look } from "../surfaces";
 
 export const CUP_HEIGHT = 2.7;
 
@@ -8,21 +8,19 @@ export function cupMesh(look: Look): THREE.Group {
   const group = new THREE.Group();
   const [mouth, base, h] = [1.3, 1.08, CUP_HEIGHT];
   group.add(
-    shadowed(
-      new THREE.Mesh(
-        turned([
-          [mouth, 0],
-          [mouth + 0.07, 0.03],
-          [mouth + 0.07, 0.2],
-          [mouth, 0.24],
-          [base + 0.06, h - 0.36],
-          [base + 0.1, h - 0.32],
-          [base + 0.1, h - 0.12],
-          [base, h],
-          [0, h],
-        ]),
-        look.leather,
-      ),
+    new THREE.Mesh(
+      turned([
+        [mouth, 0],
+        [mouth + 0.07, 0.03],
+        [mouth + 0.07, 0.2],
+        [mouth, 0.24],
+        [base + 0.06, h - 0.36],
+        [base + 0.1, h - 0.32],
+        [base + 0.1, h - 0.12],
+        [base, h],
+        [0, h],
+      ]),
+      look.leather,
     ),
     new THREE.Mesh(
       turned([

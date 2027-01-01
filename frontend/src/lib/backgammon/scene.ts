@@ -13,7 +13,16 @@ import { calm, clamp, ease, mixed } from "$lib/stage/ease";
 import { knock } from "$lib/stage/knock";
 import { FLOOR } from "$lib/stage/room";
 import type { Shot } from "$lib/stage/stage";
-import { painted, shadowed, slab, standard, turned, vec } from "$lib/stage/surfaces";
+import {
+  contact,
+  painted,
+  slab,
+  standard,
+  turned,
+  vec,
+  type Contact,
+  type Surface,
+} from "$lib/stage/surfaces";
 import { Table3D, type Drag, type TableOptions } from "$lib/stage/table";
 import {
   BAR_W,
@@ -83,7 +92,7 @@ const CUBE_TURNS = [
 ];
 
 /** The points: felt with a triangle for each. */
-function pointsPaint(): THREE.MeshStandardMaterial {
+function pointsPaint(): Surface {
   const [w, d] = [2 * HALF_W, 2 * HALF_D];
   const map = painted(1536, Math.round((1536 * d) / w), (c, width) => {
     const u = width / w;
@@ -110,7 +119,7 @@ function pointsPaint(): THREE.MeshStandardMaterial {
       c.fillRect((Math.random() - 0.5) * w, (Math.random() - 0.5) * d, 0.05, 0.02);
     }
   });
-  return standard({ map, roughness: 0.95, envMapIntensity: 0.3 });
+  return standard({ map, roughness: 0.95, shine: 0.3 });
 }
 
 /** The points' numbers, on the frame: always upright, however the board stands. */
@@ -140,7 +149,7 @@ function numberPlates(): THREE.Mesh[] {
 }
 
 /** The doubling cube's six numbers on the die's texture: three cells across and two down. */
-function cubePaint(): THREE.MeshStandardMaterial {
+function cubePaint(): Surface {
   const map = painted(768, 512, (c, w, h) => {
     c.fillStyle = "#f3e7c9";
     c.fillRect(0, 0, w, h);
@@ -196,7 +205,7 @@ type Checker = THREE.Mesh & Moving;
 const mover = <T extends THREE.Object3D>(thing: T): T & Moving =>
   Object.assign(thing, { at: "", moves: 0 });
 
-type Die = THREE.Group & Moving & { cube: THREE.Mesh };
+type Die = THREE.Group & Moving & { cube: THREE.Mesh; shade: Contact };
 
 /** A throw on screen, from the dice going in the cup to the last one lying still. */
 interface Toss {
@@ -234,6 +243,8 @@ class BoardScene extends Table3D implements BoardShow {
   /** The tray, the cup and the dice, in the recorded throws' own units. */
   private readonly tray = new THREE.Group();
   private readonly cup: THREE.Group;
+  private readonly cupShade: Contact;
+  private readonly cubeShade: Contact;
   private readonly dice: Die[];
   private readonly bone = dieMaterial();
   private readonly spent = dieMaterial();
@@ -250,7 +261,12 @@ class BoardScene extends Table3D implements BoardShow {
 
     const disc = checkerShape();
     const fifteen = () =>
-      Array.from({ length: CHECKERS }, () => mover(shadowed(new THREE.Mesh(disc, this.light))));
+      Array.from({ length: CHECKERS }, () => {
+        const checker = mover(new THREE.Mesh(disc, this.light));
+        // Inside it, on what it lies: the board, or the checker under it.
+        checker.add(contact(look, 1.45, 0.012 - THICK / 2));
+        return checker;
+      });
     this.checkers = [fifteen(), fifteen()];
     scene.add(...this.checkers.flat(), ...this.numbers);
 
@@ -287,18 +303,20 @@ class BoardScene extends Table3D implements BoardShow {
     });
 
     const box = dieGeometry();
-    this.cube = mover(hidden(shadowed(new THREE.Mesh(box, cubePaint()))));
+    this.cube = mover(hidden(new THREE.Mesh(box, cubePaint())));
     this.cube.scale.setScalar(0.95);
 
     this.spent.color.set("#6f6250");
     this.dice = Array.from({ length: DICE }, () => {
-      const cube = shadowed(new THREE.Mesh(box, this.bone));
-      const die = Object.assign(mover(new THREE.Group()), { cube });
+      const cube = new THREE.Mesh(box, this.bone);
+      const die = Object.assign(mover(new THREE.Group()), { cube, shade: contact(look, 1.75) });
       die.add(cube);
       die.visible = false;
       return die;
     });
     this.cup = cupMesh(look);
+    this.cupShade = contact(look, 4, FLOOR + 0.015);
+    this.cubeShade = contact(look, 1.6, BAR_Y + 0.01);
     this.tray.add(
       slab({
         ...TRAY,
@@ -307,15 +325,20 @@ class BoardScene extends Table3D implements BoardShow {
         y: FLOOR,
         bevel: 0.12,
         hole: { w: 8.5, d: 6.5, r: 0.55 },
+        stands: true,
+        inside: 0,
         material: look.trim,
       }),
       slab({ w: 8.9, d: 6.9, r: 0.7, h: 0.1, y: -0.1, bevel: 0.01, material: look.felt }),
       this.cup,
+      this.cupShade,
       ...this.dice,
+      ...this.dice.map((die) => die.shade),
     );
-    scene.add(this.board, this.tray);
+    scene.add(this.board, this.tray, this.cubeShade);
 
     this.stage.onLayout = (tall) => this.layout(tall);
+    this.stage.onDraw = () => this.shadeAll();
     this.stage.cut(this.home);
     void this.stage.go(this.play, 1.4);
   }
@@ -331,6 +354,8 @@ class BoardScene extends Table3D implements BoardShow {
       ...frame,
       w: 2 * (HALF_W + FRAME),
       d: deep,
+      stands: true,
+      inside: 0,
       hole: { w: 2 * HALF_W, d: inside, r: 0.02 },
     });
     // It shares a wall with the field, so it is a hair lower.
@@ -339,14 +364,14 @@ class BoardScene extends Table3D implements BoardShow {
       h: frame.h - 0.02,
       w: OFF_W + 2 * FRAME,
       d: deep,
+      stands: true,
+      inside: 0,
       hole: { w: OFF_W, d: inside, r: 0.02 },
     });
     const between = slab({ ...frame, w: OFF_W + 0.2, d: 0.4, r: 0.02 });
     troughs.position.x = between.position.x = OFF_X;
     // Matt: the lamp shines right on it.
-    const matt = trim.clone();
-    matt.roughness = 0.75;
-    matt.color.set("#b9a08e");
+    const matt = standard({ map: trim.map, color: "#b9a08e", roughness: 0.9 });
     const bar = slab({
       ...frame,
       material: matt,
@@ -358,7 +383,6 @@ class BoardScene extends Table3D implements BoardShow {
     });
     const floor = (w: number, d: number, paint: THREE.Material) => {
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), paint);
-      mesh.receiveShadow = true;
       return mesh;
     };
     const points = floor(2 * HALF_W, inside, pointsPaint());
@@ -643,6 +667,28 @@ class BoardScene extends Table3D implements BoardShow {
     const shown = CUBE.indexOf(cube.value === 1 ? 64 : cube.value);
     const place = { position: vec(x, BAR_Y + 0.475, z), turn: CUBE_TURNS[Math.max(0, shown)] };
     this.move(this.cube, `${cube.value}.${cube.owner}`, place, atOnce || !seen);
+  }
+
+  /** The shadows go with what casts them, and fade as it goes up. */
+  private shadeAll(): void {
+    const { tray, cup, cupShade, cube, cubeShade } = this;
+    for (const { position: at, scale, shade, visible } of this.dice) {
+      const inTray = Math.abs(at.x) < TRAY.w / 2 && Math.abs(at.z) < TRAY.d / 2;
+      const ground = inTray ? 0 : -tray.position.y / tray.scale.x;
+      const high = at.y - scale.x / 2 - ground;
+      shade.visible = visible && high < 2;
+      shade.position.set(at.x, ground + 0.02, at.z);
+      shade.scale.setScalar(scale.x);
+      shade.material.opacity = 1 - clamp(high / 2, 0, 1);
+    }
+    const lifted = cup.position.y - this.rest.y;
+    cupShade.visible = lifted < 2;
+    cupShade.position.x = cup.position.x;
+    cupShade.position.z = cup.position.z;
+    cupShade.material.opacity = 1 - clamp(lifted / 2, 0, 1);
+    cubeShade.visible = cube.visible;
+    cubeShade.position.x = cube.position.x;
+    cubeShade.position.z = cube.position.z;
   }
 
   // --- the dice -------------------------------------------------------------------------
