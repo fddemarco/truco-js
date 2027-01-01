@@ -1,9 +1,11 @@
 import { marked } from "marked";
+import { flags } from "$lib/flags";
 import type { Locale } from "$lib/i18n.svelte";
 
 /**
  * Truco's rules for a player, by topic: docs/reglamento-truco.md, shorter and without its numbers.
- * Each page is `./<locale>/<slug>.md`.
+ * Each page is `./<locale>/<slug>.md`. What is between `<!-- interactive -->` and
+ * `<!-- /interactive -->` shows only where there is an interactive mode.
  */
 export interface RuleSection {
   slug: string;
@@ -31,7 +33,9 @@ function ruleMarkdown(slug: string, locale: Locale): string | undefined {
 
 /** Rendered HTML of a section, without its `# title` line (the page shows the title). */
 export function ruleHtml(slug: string, locale: Locale): string | undefined {
-  const markdown = ruleMarkdown(slug, locale);
-  if (markdown === undefined) return undefined;
+  const page = ruleMarkdown(slug, locale);
+  if (page === undefined) return undefined;
+  const other = /<!-- interactive -->[^]*?<!-- \/interactive -->/g;
+  const markdown = flags.interactive ? page : page.replace(other, "");
   return marked.parse(markdown.replace(/^# .*\n/, ""), { async: false });
 }

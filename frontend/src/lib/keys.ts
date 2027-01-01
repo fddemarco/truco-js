@@ -9,6 +9,7 @@
  */
 import type { ActionKind, CardModel, GameAction } from "$lib/api/client";
 import { SENA_NAMES, SENAS, SPOTS, type BodySpot, type Sena } from "$lib/avatar/avatar";
+import { flags } from "$lib/flags";
 import { t, type MessageKey } from "$lib/i18n.svelte";
 
 export const PLAY_COMMANDS = [
@@ -37,6 +38,11 @@ export type PlayCommand = (typeof PLAY_COMMANDS)[number];
 export type Command = PlayCommand | Sena;
 export const COMMANDS: Command[] = [...PLAY_COMMANDS, ...SENAS];
 
+/** The moves that only the interactive mode has. */
+const INTERACTIVE: Command[] = ["objetar", "perdon", "mostrar", "tapar", "reclamar"];
+export const inThisBuild = (command: Command) =>
+  flags.interactive || !INTERACTIVE.includes(command);
+
 /** The commands as the key lists show them, by group (titles are i18n keys). */
 export const KEY_GROUPS: { title: MessageKey; commands: Command[] }[] = [
   { title: "keys.group.cards", commands: ["card1", "card2", "card3"] },
@@ -54,15 +60,7 @@ export const KEY_GROUPS: { title: MessageKey; commands: Command[] }[] = [
   },
   {
     title: "keys.group.other",
-    commands: [
-      "me_voy_al_mazo",
-      "nos_vamos_al_mazo",
-      "objetar",
-      "perdon",
-      "mostrar",
-      "tapar",
-      "reclamar",
-    ],
+    commands: ["me_voy_al_mazo", "nos_vamos_al_mazo", ...INTERACTIVE.filter(inThisBuild)],
   },
   { title: "keys.group.table", commands: ["look_left", "look_right"] },
   { title: "keys.group.senas", commands: SENAS },

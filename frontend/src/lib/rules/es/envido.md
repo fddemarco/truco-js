@@ -38,8 +38,12 @@ Si no se quiere, paga 1 si se cantó sola. Si no, todo lo que se había cantado 
 
 Si te cantan truco en la primera ronda, podés contestar con un envido. Se juega el envido, y después se contesta el truco.
 
+<!-- interactive -->
+
 ## Mentir el tanto
 
 En el modo interactivo cada uno dice su número en voz alta, y puede ser mentira. Si ganan con un número que te suena raro, **reclamá**, antes de que se repartan otra vez las cartas. Si no lo pueden probar, todos los puntos de la mano son de tu equipo. Cada equipo puede reclamar una vez por mano.
 
 El que pierde con un número falso también lo paga, si sus cartas quedaron a la vista.
+
+<!-- /interactive -->

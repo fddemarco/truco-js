@@ -19,8 +19,9 @@ The other cards have no seña, and there is none to say you have nothing.
 
 The players across the table. The one beside you can't see your face, even if they're on your team. There are rivals across the table too, so pick your moment.
 
-- **In the strict mode,** you make señas on your turn, a few at a time. If a bot plays for your partner's seat, it may miss it. A rival may get lucky and catch it.
-- **In the interactive mode,** a seña lasts as long as you hold it, and whoever is looking at you sees it.
+You make señas on your turn, a few at a time. If a bot plays for your partner's seat, it may miss it. A rival may get lucky and catch it.
+
+<!-- interactive -->In the interactive mode, a seña lasts as long as you hold it, and whoever is looking at you sees it.<!-- /interactive -->
 
 ## What isn't done
 

@@ -55,6 +55,12 @@ export const FLAGS = {
     notInApp: "la app no tiene servidor",
     at: "/truco",
   },
+  interactive: {
+    what: "El modo interactivo del truco, y su lección",
+    notInApp: "va con las partidas online",
+    needs: "online",
+    at: "/truco/local",
+  },
   voiceAndCamera: {
     what: "Cantar con la voz y señas con la cámara",
     notInApp: "faltan los permisos de Android y los modelos",

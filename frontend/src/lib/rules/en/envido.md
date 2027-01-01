@@ -38,8 +38,12 @@ Refused, it costs 1 if it was sung on its own. Otherwise, everything that had be
 
 If someone sings truco at you in the first ronda, you can answer with an envido. The envido is played, and then the truco is answered.
 
+<!-- interactive -->
+
 ## Lying about your tanto
 
 In the interactive mode everyone says their number out loud, and it can be a lie. If a rival wins with a number that sounds wrong, **claim** (reclamar) before the next deal. If they can't prove it, every point of the mano goes to your team. Each team can claim once per mano.
 
 Losing with a false number also has a price, if those cards ended up in sight.
+
+<!-- /interactive -->

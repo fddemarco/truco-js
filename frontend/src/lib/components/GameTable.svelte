@@ -1439,7 +1439,7 @@
       <div
         class="dock grid items-end gap-3 px-4 pt-1 pb-3 {nextMate === null
           ? 'grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]'
-          : 'grid-cols-[minmax(0,1fr)_auto_minmax(max-content,1fr)]'}"
+          : 'grid-cols-[minmax(0,1fr)_auto_minmax(max-content,1fr)] max-[53rem]:grid-cols-[0_auto_minmax(0,1fr)]'}"
         bind:clientHeight={hudBottom}
         {...off(view.me === null)}
       >
@@ -1478,7 +1478,7 @@
           {@render mateArrow(previousMate, "previous")}
           {@render mateArrow(nextMate, "next")}
         </div>
-        <div class="hit flex min-w-0 justify-end justify-self-end">
+        <div class="hit flex min-w-0 justify-end justify-self-end max-[53rem]:w-full">
           <ActionPanel
             actions={panelMoves}
             {onAct}

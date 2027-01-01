@@ -24,6 +24,14 @@ const MISTAKES = {
     const [a, b] = JSON.parse(e.fields.score);
     return (e.fields.score = JSON.stringify([a ? a - 1 : 1, b]));
   },
+  "a wrong flor": (es) => {
+    const e = es.find((e) => e.event === "game.flor_resolved");
+    return e && (e.fields.points += 1);
+  },
+  "an envido to who had less": (es) => {
+    const e = es.find((e) => e.event === "game.envido_resolved" && e.fields.accepted);
+    return e && ((e.fields.winner_seat = (e.fields.winner_seat + 1) % 2), true);
+  },
   "a turn out of order": (es) => {
     const e = es.find((e) => e.event === "game.action" && e.fields.kind === "jugar");
     return e && ((e.fields.seat = (e.fields.seat + 1) % 2), true);
@@ -39,11 +47,14 @@ const MISTAKES = {
 };
 
 let [partidos, manos, bad] = [0, 0, 0];
+const kinds = {}; // manos of each size and version
 const planted = Object.fromEntries(Object.keys(MISTAKES).map((m) => [m, [0, 0]]));
 for await (const line of createInterface({ input: process.stdin })) {
   const { seed, format, rules, entries } = JSON.parse(line);
   partidos++;
-  manos += entries.filter((e) => e.event === "game.mano_finished").length;
+  const ended = entries.filter((e) => e.event === "game.mano_finished").length;
+  manos += ended;
+  kinds[format.replace(/ \w+/, "")] = (kinds[format.replace(/ \w+/, "")] ?? 0) + ended;
   const wrong = judge(entries, rules);
   if (wrong.length && ++bad <= 10)
     console.log(`seed ${seed} (${format}, to ${rules.target}): ${wrong[0]}`);
@@ -55,6 +66,7 @@ for await (const line of createInterface({ input: process.stdin })) {
   }
 }
 console.log(`${partidos} partidos, ${manos} manos: they disagree on ${bad} partidos`);
+console.log(`  ${Object.entries(kinds).sort().map(([k, n]) => `${k} ${n}`).join(", ")}`); // prettier-ignore
 let missed = 0;
 for (const [name, [made, caught]] of Object.entries(planted)) {
   console.log(`  ${name}: caught ${caught} of ${made}`);

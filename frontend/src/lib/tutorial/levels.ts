@@ -12,6 +12,7 @@
  */
 import type { Format, RuleMode } from "$lib/api/client";
 import type { Sena } from "$lib/avatar/avatar";
+import { flags } from "$lib/flags";
 import type { Locale } from "$lib/i18n.svelte";
 import { ADVANCED } from "./advanced";
 import { BASIC } from "./basic";
@@ -94,7 +95,11 @@ export interface Level {
   practice: { format: Format; mode: RuleMode; rival?: string };
 }
 
-export const LEVELS: Level[] = [...BASIC, ...INTERMEDIATE, ...ADVANCED, ...CHAMPION_LEVELS];
+export const EVERY_LEVEL: Level[] = [...BASIC, ...INTERMEDIATE, ...ADVANCED, ...CHAMPION_LEVELS];
+/** The ones on the path: without the interactive mode, its lesson isn't there. */
+export const LEVELS: Level[] = EVERY_LEVEL.filter(
+  (level) => flags.interactive || level.practice.mode === "strict",
+);
 
 export function levelById(id: string): Level | undefined {
   return LEVELS.find((level) => level.id === id);

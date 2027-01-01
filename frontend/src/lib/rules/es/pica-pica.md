@@ -14,11 +14,12 @@ Cada duelo es una mano completa, con su envido y su truco, y los puntos se suman
 
 - **La falta envido vale 6.**
 - **Nadie contesta por vos:** si te vas al mazo con un canto esperando, no lo quisiste.
-- **Si querés reclamar un envido,** hacelo antes de que empiece el duelo siguiente.
+
+<!-- interactive -->- **Si querés reclamar un envido,** hacelo antes de que empiece el duelo siguiente.<!-- /interactive -->
 
 ## Los que miran, miran
 
-Mientras dos juegan, los demás no hacen señas. En el modo interactivo, si alguien se mete, **todos los puntos de ese duelo son del rival** y su equipo se lleva una advertencia. Con dos advertencias se pierde el partido.
+Mientras dos juegan, los demás no hacen señas.<!-- interactive --> En el modo interactivo, si alguien se mete, **todos los puntos de ese duelo son del rival** y su equipo se lleva una advertencia. Con dos advertencias se pierde el partido.<!-- /interactive -->
 
 ## De uno contra uno
 

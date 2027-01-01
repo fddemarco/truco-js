@@ -105,12 +105,17 @@ export class TrucoSession extends TableSession<GameView, Beat> {
       card: action.card ? `${action.card.number}-${action.card.suit}` : null,
       number: action.number,
     });
+    const version = this.latest?.version;
     await this.send(
       api.POST("/api/games/{game_id}/act", {
         params: { path: { game_id: this.gameId }, header: seatHeader(token) },
         body: { action, look: mate === null ? this.look : null, since: this.since() },
       }) as Promise<ApiResult<unknown>>,
+      // The table only offers legal moves, so a refused one came late (a double tap, a bot that
+      // moved first): that's the race, not an error, and the table catches up.
+      [400],
     );
+    if (this.latest?.version === version) await this.refresh();
   }
 
   async sena(s: Sena, spot: BodySpot, durationMs: number): Promise<void> {

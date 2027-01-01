@@ -77,12 +77,13 @@ marketing: ## Make Google Play's images, the social posts and the videos into da
 	uv run tools/marketing/video.py
 	uv run tools/marketing/pack.py
 
-TABLES ?= 3
-SECONDS ?= 60
-fuzz: ## Let Bombadil play truco at random and say what breaks (TABLES=3 SECONDS=60)
+TABLES ?= 15
+FROM ?= 0
+SECONDS ?= 40
+fuzz: ## Let Bombadil play truco at random and say what breaks (TABLES=15 FROM=0 SECONDS=40)
 	cd tools/bombadil && pnpm install --frozen-lockfile
 	cd frontend && pnpm build
-	node tools/bombadil/fuzz.mjs --tables $(TABLES) --seconds $(SECONDS)
+	node tools/bombadil/fuzz.mjs --tables $(TABLES) --from $(FROM) --seconds $(SECONDS)
 
 build: ## Production build of the frontend
 	cd frontend && pnpm build

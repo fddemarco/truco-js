@@ -14,6 +14,8 @@ Si nadie canta nada, la mano vale 1.
 
 El que no quiere pierde la mano ahí mismo.
 
+<!-- interactive -->
+
 ## Cantar fuera de turno
 
 En el modo interactivo se puede cantar aunque no te toque.
@@ -23,6 +25,10 @@ En el modo interactivo se puede cantar aunque no te toque.
 
 Con un envido y un truco esperando, se contesta primero el envido.
 
+<!-- /interactive -->
+
+<!-- interactive -->
+
 ## Cantar mal
 
 En el modo interactivo también te podés equivocar, o hacer que te equivocás: cantar vale cuatro sin que haya retruco, o subir cuando no te toca. Los rivales tienen dos caminos:
@@ -31,3 +37,5 @@ En el modo interactivo también te podés equivocar, o hacer que te equivocás: 
 - **Objetar,** y el canto se borra.
 
 Si cantaste algo sin querer, podés **pedir perdón**. Si los rivales aceptan, no pasó nada.
+
+<!-- /interactive -->
