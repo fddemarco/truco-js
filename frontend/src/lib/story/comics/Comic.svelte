@@ -104,7 +104,7 @@
     } else if (box?.finish()) return sound();
     back = false;
     if (line + 1 < says.length) line += 1;
-    else if (shot.teaches && !had) lesson = new Talk(classOf(shot.teaches));
+    else if (shot.teaches && !had) lesson = new Talk(classOf(shot.teaches, shot.asks));
     else if (at + 1 >= shots.length) {
       if (chapter.closes === false) return onDone();
       curtain = "closes";

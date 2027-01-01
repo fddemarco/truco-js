@@ -27,13 +27,16 @@ const QUIZZES: Record<Exclude<TierId, "barrial">, readonly Quiz[]> = {
   mundial: [asks(2, 1), asks(2, 0), asks(2, 0)],
 };
 
-export function classOf(league: TierId): Line[] {
+/** A league's class, or only some of its questions (`asks`, `comics/`). */
+export function classOf(league: TierId, only?: readonly number[]): Line[] {
   if (league === "barrial") return ALL_LINES.filter(({ quiz }) => quiz);
-  return QUIZZES[league].map((quiz, n) => ({
-    who: "roca",
-    key: `truco.class.${league}.${n}` as MessageKey,
-    quiz,
-  }));
+  return QUIZZES[league]
+    .map((quiz, n): Line => ({
+      who: "roca",
+      key: `truco.class.${league}.${n}` as MessageKey,
+      quiz,
+    }))
+    .filter((_, n) => !only || only.includes(n));
 }
 
 /** The classes that can be had again: a league brings its own as it opens. */

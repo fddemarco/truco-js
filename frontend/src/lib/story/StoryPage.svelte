@@ -30,9 +30,13 @@
 
   const me = $derived({ name: profile.name || t("truco.story.you"), character: look() });
 
+  // The clock of a trip. It only runs while there is something to wait for.
+  let now = $state(Date.now());
+
   // What comes before the league: its comics, each seen once, and Roca's invitation to the first.
+  // Some leagues have one more at each rival's place, when the trip ends.
   // The page isn't there until they are over, so that nothing of it is seen between them.
-  const comic = $derived(comicDue(id));
+  const comic = $derived(comicDue(id, now));
   const inviting = $derived(invitationDue(id));
 
   // Roca's lesson comes between two comics: from the first, straight to his table.
@@ -41,8 +45,6 @@
   // The leagues already open: what comes after them isn't told.
   const open = $derived(TIER_IDS.filter(isOpen));
 
-  // The clock of a trip. It only runs while there is something to wait for.
-  let now = $state(Date.now());
   const left = $derived(waitLeft(id, now));
   $effect(() => {
     void [id, story().waits];

@@ -29,7 +29,8 @@ It is the first thing a new player plays, and what opens the bots of Partida loc
 Why these formats: [the record](adr/2026-12-30-only-the-mundial-has-a-champion.md). A best of ten is the first to six: at five each, one more partido decides.
 
 In the Nacional each rival plays another [version of truco](truco-variants.md), from the simplest to learn to the hardest: Mendocino, Tucumano, Cordobés, Bonaerense (to 40), and the reglamento against Barracuda.
-In the Mundial each partido has one of those five, drawn at random when the league starts, so a rival can come back with another one. The page says which before it is played.
+The five are the Cinco Flores del truco, each with the name of a flower of their land.
+In the Mundial each partido has one of those five versions, drawn at random when the league starts, so a rival can come back with another one. The page says which before it is played.
 Tie-breaks and series always go by the reglamento.
 
 ## The comics
@@ -38,12 +39,15 @@ There are six, each shown once.
 
 - **Chapter 1**, before the Barrial, in two parts with Roca's lesson between them.
 - **Chapter 2**, before the Provincial, as soon as it opens: the trip, the table under the ombú and the town.
-- **Chapter 3**, before the Nacional: the train, four places on the way, the bar in the snow and the theatre.
+- **Chapter 3**, in six parts ([the UI decision](ui-decisions/2027-01-01-the-nacional-is-told-region-by-region.md)):
+  - before the Nacional, the sign-up for the five regions at once, the Cinco Flores del truco and the train;
+  - on arriving at each region, before its Flor: what is played there, a table with the locals, and who waits. Ushuaia's has the bar in the snow.
+  - With trips to wait for, a region's part comes when the trip ends. Each is seen once, also if the league is played again.
 - **Chapter 4**, before the Mundial: the goodbye at the club, the plane, the door that Roca doesn't go through, and the hall with the cup and its champion.
 - **Chapter 5**, after Tiburón's series is won and before the last partido: the last mano, the final that Roca left fifteen years ago against Tiburón, his best student, and the way back to the club.
 - **Chapter 6**, after Roca is beaten in the last partido: the night until sunrise, the bluff that he believes, the three old cards and the last match, the new photo, and a chair for everybody.
 
-A curtain opens each chapter on its title and closes at its end ([the UI decision](ui-decisions/2027-01-01-each-chapter-has-a-curtain.md)). Chapter 1's opens on the first part and closes on the second.
+A curtain opens each chapter on its title and closes at its end ([the UI decision](ui-decisions/2027-01-01-each-chapter-has-a-curtain.md)). Chapter 1's opens on the first part and closes on the second, and chapter 3's closes in Ushuaia.
 
 Why it moves one picture at a time: [the UI decision](ui-decisions/2026-12-27-the-comics-move-one-picture-at-a-time.md).
 
@@ -64,7 +68,7 @@ A class for each league: a few quick questions, each answered once, with the rig
 |---|---|---|
 | Barrial | which card wins, the parda, the envido, the truco, leaving | in the partido where Roca teaches |
 | Provincial | malas and buenas, the falta envido, the retruco | chapter 2, on the bus |
-| Nacional | what each province's truco changes | chapter 3, on the train, over the map |
+| Nacional | what each province's truco changes | chapter 3, one question in each region |
 | Mundial | how to play against somebody good | chapter 4, on the plane, while the others sleep |
 
 - A class opens with its league, and every open one can be had again from any league's page.
