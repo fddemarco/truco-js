@@ -95,6 +95,23 @@ describe("the comics", () => {
     expect(onDone).toHaveBeenCalledOnce();
   });
 
+  it("sing the last bluff with the very picture of the truco that was true", () => {
+    const [truth, lie] = ["canto", "bluff"].map((id) =>
+      shotsOf("equals").find((shot) => shot.id === id)!,
+    );
+    expect({ ...lie, id: "canto" }).toEqual(truth);
+  });
+
+  it("say that the story ends, in the last one", async () => {
+    const onDone = vi.fn();
+    render(Comic, { comic: "equals", onDone });
+    for (let i = 0; i < 300 && !screen.queryByRole("button", { name: "Fin" }); i++) await next();
+    expect(showing()).toBe("everyone");
+    await fireEvent.click(screen.getByRole("button", { name: "Fin" })); // the line, whole
+    await fireEvent.click(screen.getByRole("button", { name: "Fin" }));
+    expect(onDone).toHaveBeenCalledOnce();
+  });
+
   it("stop for a class on the way, which takes an answer before going on", async () => {
     render(Comic, { comic: "road", onDone: vi.fn() });
     for (let i = 0; i < 50 && !screen.queryByRole("group"); i++) await next();
@@ -157,6 +174,12 @@ describe("the comics", () => {
     expect(comicDue("mundial")).toBe("truth");
     expect(comicDue("barrial")).toBeNull();
     readComic("truth");
+    expect(comicDue("mundial")).toBeNull();
+    // And the end of the story, once Roca is beaten too.
+    setStory({ hero: "novato", won, read: ["world", "truth"], beaten: ["mundial"], final: true });
+    expect(comicDue("mundial")).toBe("equals");
+    expect(comicDue("nacional")).toBeNull();
+    readComic("equals");
     expect(comicDue("mundial")).toBeNull();
     setStory({ hero: "novata" });
     expect(comicsOf("barrial")).toEqual([]);

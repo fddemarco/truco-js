@@ -8,6 +8,7 @@ import type { TierId } from "../tiers";
 import { artUrl } from "$lib/art";
 import type { Character } from "$lib/avatar/avatar";
 import { COUNTRY } from "./country";
+import { EQUALS } from "./equals";
 import { OPENING } from "./opening";
 import { ROAD } from "./road";
 import { TEACHER } from "./teacher";
@@ -39,7 +40,8 @@ export interface View {
   z: number;
 }
 
-export type Enter = "fade" | "dark" | "wipe" | "push" | "iris" | "flash" | "halves" | "thirds";
+export type Enter =
+  "fade" | "dark" | "wipe" | "push" | "iris" | "flash" | "halves" | "thirds" | "columns";
 
 export interface Shot {
   id: string;
@@ -67,6 +69,8 @@ export interface Shot {
   rain?: boolean;
   /** Only for a shot that says nothing: it goes on by itself after this many milliseconds. */
   hold?: number;
+  /** The story ends with this picture, and the last button says so. */
+  ends?: boolean;
 }
 
 /** In the order they are seen. */
@@ -77,6 +81,7 @@ const COMICS = {
   country: COUNTRY,
   world: WORLD,
   truth: TRUTH,
+  equals: EQUALS,
 } satisfies Record<string, Shot[]>;
 export type ComicId = keyof typeof COMICS;
 export const COMIC_IDS = Object.keys(COMICS) as ComicId[];
@@ -101,4 +106,5 @@ export const DRAWN: Record<ComicId, readonly Hero[]> = {
   country: ["novato"],
   world: ["novato"],
   truth: ["novato"],
+  equals: ["novato"],
 };

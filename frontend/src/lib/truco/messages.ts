@@ -10,12 +10,15 @@ const messages = gameMessages({
     "truco.comic.back": "Atrás",
     "truco.comic.mute": "Sin sonido",
     "truco.comic.end": "A jugar",
+    "truco.comic.theEnd": "Fin",
     "truco.comic.opening.accepts": "¡QUIERO!",
     "truco.comic.opening.loses": "22 a 0",
     "truco.comic.opening.loses_more": "29 a 0",
     "truco.comic.opening.truco": "¡TRUCO!",
     "truco.comic.teacher.truco": "¡TRUCO!",
     "truco.comic.opening.laughs": "¡Ja, ja, ja!",
+    "truco.comic.equals.truco": "¡TRUCO!",
+    "truco.comic.equals.laughs": "¡Ja, ja, ja!",
     "truco.comic.opening.arrives.0":
       "Recién llegás al barrio. Es de noche, llueve y no conocés a nadie.",
     "truco.comic.opening.arrives.1": "En tu pueblo ya no quedaba quien te ganara al truco.",
@@ -422,6 +425,127 @@ const messages = gameMessages({
     "truco.comic.truth.sit.0": "Sentate.",
     "truco.comic.truth.sit.alt":
       "Roca, de traje y peinado para atrás, te espera en su mesa. La silla vacía es tuya.",
+    "truco.comic.equals.rain.0": "Última mano, decís los dos. Y después otra.",
+    "truco.comic.equals.rain.alt":
+      "De noche y con lluvia, la ventana del club es la única encendida.",
+    "truco.comic.equals.dawn.0": "Deja de llover. Siguen ahí.",
+    "truco.comic.equals.dawn.alt": "La misma ventana al amanecer. Adentro siguen las dos sombras.",
+    "truco.comic.equals.still.0": "El mate está frío y el mazo, gastado. Ninguno afloja.",
+    "truco.comic.equals.still.1": "Al lado de la boina, el cuatro de copas de la primera noche.",
+    "truco.comic.equals.still.alt":
+      "Vos y Roca, frente a frente en la mesa, con tres cartas cada uno. Está aclarando.",
+    "truco.comic.equals.canto.0": "No se te mueve ni una ceja.",
+    "truco.comic.equals.canto.alt":
+      "Con las cartas contra el pecho y la cara quieta, cantás truco.",
+    "truco.comic.equals.studies.0": "Te busca el labio. Nada.",
+    "truco.comic.equals.studies.1": "Quiero.",
+    "truco.comic.equals.studies.alt": "Roca te estudia la cara por encima de la mesa.",
+    "truco.comic.equals.ancho.0": "Lo tenías: el ancho de espadas. Él asiente, apenas.",
+    "truco.comic.equals.ancho.alt": "Tu mano deja el ancho de espadas en la mesa. Roca lo mira.",
+    "truco.comic.equals.deals.0": "Junta las cartas y reparte otra vez.",
+    "truco.comic.equals.deals.alt": "Las manos de Roca deslizan tres cartas hacia vos.",
+    "truco.comic.equals.cards.0": "Un cinco y dos cuatros.",
+    "truco.comic.equals.cards.1": "Esta mano ya la viviste.",
+    "truco.comic.equals.cards.alt":
+      "En tus manos, el cinco de copas, el cuatro de espadas y el cuatro de oros.",
+    "truco.comic.equals.lip.0": "Los dientes van solos al labio.",
+    "truco.comic.equals.lip.alt": "Te mordés el labio.",
+    "truco.comic.equals.mirror.0": "Y se frenan.",
+    "truco.comic.equals.mirror.1": "Esa cara la conocés bien: es la de él.",
+    "truco.comic.equals.mirror.alt":
+      "Ponés la cara de Roca: una ceja levantada y los ojos a medio cerrar.",
+    "truco.comic.equals.bluff.0": "La misma cara que recién. Exactamente la misma.",
+    "truco.comic.equals.bluff.alt":
+      "Otra vez con las cartas contra el pecho y la cara quieta, cantás truco.",
+    "truco.comic.equals.looks.0": "Te mira el labio. Te mira las manos.",
+    "truco.comic.equals.looks.1": "Y se acuerda del ancho.",
+    "truco.comic.equals.looks.alt":
+      "En tres partes: tu cara quieta, tus manos con las cartas y el ancho de espadas.",
+    "truco.comic.equals.hesitates.0": "Dudó.",
+    "truco.comic.equals.hesitates.alt": "La mano de Roca se queda en el aire, a mitad de camino.",
+    "truco.comic.equals.folds.0": "No quiero.",
+    "truco.comic.equals.folds.alt": "Roca deja sus tres cartas boca abajo.",
+    "truco.comic.equals.four.0": "No hace falta mostrar nada. Igual das vuelta tu carta.",
+    "truco.comic.equals.four.1": "Otro cuatro.",
+    "truco.comic.equals.four.alt":
+      "Das vuelta el cuatro de oros. Roca lo mira, con las manos quietas.",
+    "truco.comic.equals.trembles.alt": "A Roca le tiembla el bigote.",
+    "truco.comic.equals.laughs.0": "Esta vez se ríen los dos.",
+    "truco.comic.equals.laughs.alt":
+      "Vos y Roca se ríen a carcajadas, con el sol entrando por la ventana.",
+    "truco.comic.equals.breaks.0": "Algo se rompe atrás del mostrador.",
+    "truco.comic.equals.breaks.alt":
+      "Desde atrás del mostrador, dos cabezas espían la mesa. Los dos se dan vuelta.",
+    "truco.comic.equals.spies.0": "No estaban tan solos como creían.",
+    "truco.comic.equals.spies.1": "¿Otra vez con un cuatro?",
+    "truco.comic.equals.spies.alt":
+      "Cantera, Novata, Escribana y Promesera, descubiertas detrás del mostrador, con una taza rota.",
+    "truco.comic.equals.around.0":
+      "Se acercan todas. Vos ya no te reís: queda algo en tu bolsillo.",
+    "truco.comic.equals.around.alt":
+      "Todas rodean la mesa. Mirás a Roca con una mano en el bolsillo.",
+    "truco.comic.equals.parcel.0": "Tres cartas viejas y un fósforo, atados con un piolín.",
+    "truco.comic.equals.parcel.1": "Tiburón las guardó todos estos años. Nunca las miró.",
+    "truco.comic.equals.parcel.alt": "Dejás el paquetito de cartas frente a las manos de Roca.",
+    "truco.comic.equals.turned.0": "Él sí puede darlas vuelta. Son suyas.",
+    "truco.comic.equals.turned.1": "Los dos anchos y el siete de espadas. No podía perder.",
+    "truco.comic.equals.turned.alt":
+      "El ancho de espadas, el ancho de bastos y el siete de espadas, boca arriba. Al lado, el piolín y el fósforo.",
+    "truco.comic.equals.missed.0": "Ganaba…",
+    "truco.comic.equals.missed.1": "y me lo perdí.",
+    "truco.comic.equals.missed.alt":
+      "Roca mira sus cartas con los ojos mojados. Detrás, Promesera se tapa la boca.",
+    "truco.comic.equals.keeps.0": "Las tres cartas se quedan en la mesa.",
+    "truco.comic.equals.keeps.1": "La que se guarda es la tuya.",
+    "truco.comic.equals.keeps.alt": "Roca se guarda tu cuatro de oros en el bolsillo del saco.",
+    "truco.comic.equals.drop.0": "En el termo queda una sola gota.",
+    "truco.comic.equals.drop.1": "Y en la mano, el fósforo de un tanto que nunca se anotó.",
+    "truco.comic.equals.drop.alt":
+      "Roca da vuelta el termo sobre el mate y mira el fósforo que tiene en la otra mano.",
+    "truco.comic.equals.walks.0": "Le abren paso. Nadie dice nada.",
+    "truco.comic.equals.walks.alt":
+      "De espaldas, con IGNITRO en el saco, Roca va hacia la hornalla con el fósforo en alto.",
+    "truco.comic.equals.match.0": "Hay fósforos que no son para contar.",
+    "truco.comic.equals.match.alt": "Roca prende el fósforo, y la llama le ilumina la cara.",
+    "truco.comic.equals.gas.alt": "Una mano abre el gas y la otra acerca el fósforo a la hornalla.",
+    "truco.comic.equals.ring.0": "El último tanto de la final sirve para calentar agua.",
+    "truco.comic.equals.ring.alt":
+      "La hornalla prende con una corona de llamas azules. El fósforo se apaga.",
+    "truco.comic.equals.kettle.0": "No se lo ve apurado. Ya no espera a nadie.",
+    "truco.comic.equals.kettle.alt":
+      "Roca pone la pava en el fuego, con el fósforo quemado en la otra mano.",
+    "truco.comic.equals.mate.0": "Tomá. Este está caliente.",
+    "truco.comic.equals.mate.alt": "Del otro lado del mostrador, Roca te alcanza un mate.",
+    "truco.comic.equals.jacket.0": "Roca se mira en la foto vieja, un rato largo.",
+    "truco.comic.equals.jacket.1": "Después, se quita el saco.",
+    "truco.comic.equals.jacket.alt": "Frente a la foto, Roca empieza a sacarse el saco de campeón.",
+    "truco.comic.equals.big.0": "Y te lo cuelga en los hombros.",
+    "truco.comic.equals.big.1": "Te queda grande.",
+    "truco.comic.equals.big.alt":
+      "Con el saco de Roca puesto, mirás el IGNITRO de tu espalda por encima del hombro.",
+    "truco.comic.equals.camera.0": "¡Quietos! Nadie se queda quieto.",
+    "truco.comic.equals.camera.alt":
+      "Una cámara antigua dispara el flash. Todos se aprietan alrededor tuyo, riéndose.",
+    "truco.comic.equals.photos.0": "En la foto vieja hay un campeón solo.",
+    "truco.comic.equals.photos.1": "En la nueva no se sabe quién ganó.",
+    "truco.comic.equals.photos.alt":
+      "Dos fotos en la pared: la de Roca con la copa y la de todos riéndose. Del marco cuelga el cuatro de copas.",
+    "truco.comic.equals.glass.0":
+      "Otra noche, con la misma lluvia. En el vidrio se abre la puerta.",
+    "truco.comic.equals.glass.alt":
+      "En el vidrio de la foto nueva se refleja la puerta abierta del club.",
+    "truco.comic.equals.tiburon.0": "Tiburón. Sin copa y sin paraguas.",
+    "truco.comic.equals.tiburon.1": "Roca lo mira. Hace años que no se ven.",
+    "truco.comic.equals.tiburon.alt":
+      "Tiburón, empapado, está parado en la puerta del club lleno. Roca lo mira desde su mesa.",
+    "truco.comic.equals.chair.alt": "El pie de Roca empuja una silla vacía hacia afuera.",
+    "truco.comic.equals.hand.0": "No hace falta decir más.",
+    "truco.comic.equals.hand.alt": "Una mano mojada agarra el respaldo de la silla.",
+    "truco.comic.equals.everyone.0": "Con Roca no jugaba nadie.",
+    "truco.comic.equals.everyone.1": "Ahora no alcanzan las sillas.",
+    "truco.comic.equals.everyone.2": "Reparte él. Y te está mirando.",
+    "truco.comic.equals.everyone.alt":
+      "Desde la calle, por la ventana: Roca reparte en una mesa larga, con todos alrededor.",
     "truco.comic.teacher.waits.0":
       "La noche siguiente, Roca ya está en su mesa. La silla de enfrente es tuya.",
     "truco.comic.teacher.waits.1": "Paciencia.",
@@ -710,12 +834,15 @@ const messages = gameMessages({
     "truco.comic.back": "Back",
     "truco.comic.mute": "Mute",
     "truco.comic.end": "Let's play",
+    "truco.comic.theEnd": "The end",
     "truco.comic.opening.accepts": "¡QUIERO!",
     "truco.comic.opening.loses": "22 to 0",
     "truco.comic.opening.loses_more": "29 to 0",
     "truco.comic.opening.truco": "¡TRUCO!",
     "truco.comic.teacher.truco": "¡TRUCO!",
     "truco.comic.opening.laughs": "Ha, ha, ha!",
+    "truco.comic.equals.truco": "¡TRUCO!",
+    "truco.comic.equals.laughs": "Ha, ha, ha!",
     "truco.comic.opening.arrives.0":
       "You are new in the neighbourhood. It's night, it's raining, and you know nobody.",
     "truco.comic.opening.arrives.1": "Back home there was nobody left who could beat you at truco.",
@@ -1142,6 +1269,127 @@ const messages = gameMessages({
     "truco.comic.truth.sit.0": "Sit down.",
     "truco.comic.truth.sit.alt":
       "Roca, in a suit, hair combed back, waits at his table. The empty chair is yours.",
+    "truco.comic.equals.rain.0": "Last mano, you both say. And then another.",
+    "truco.comic.equals.rain.alt": "At night, in the rain, the club's window is the only one lit.",
+    "truco.comic.equals.dawn.0": "The rain stops. You are still there.",
+    "truco.comic.equals.dawn.alt": "The same window at dawn. The two shadows are still inside.",
+    "truco.comic.equals.still.0": "The mate is cold and the deck is worn. Neither gives in.",
+    "truco.comic.equals.still.1": "Beside the beret, the four of copas from the first night.",
+    "truco.comic.equals.still.alt":
+      "You and Roca, face to face at the table, three cards each. It is getting light.",
+    "truco.comic.equals.canto.0": "Not even an eyebrow moves.",
+    "truco.comic.equals.canto.alt": "Cards against your chest and your face still, you sing truco.",
+    "truco.comic.equals.studies.0": "He looks for your lip. Nothing.",
+    "truco.comic.equals.studies.1": "Quiero.",
+    "truco.comic.equals.studies.alt": "Roca studies your face across the table.",
+    "truco.comic.equals.ancho.0": "You had it: the ancho de espadas. He nods, just a little.",
+    "truco.comic.equals.ancho.alt":
+      "Your hand leaves the ancho de espadas on the table. Roca looks at it.",
+    "truco.comic.equals.deals.0": "He gathers the cards and deals again.",
+    "truco.comic.equals.deals.alt": "Roca's hands slide three cards towards you.",
+    "truco.comic.equals.cards.0": "A five and two fours.",
+    "truco.comic.equals.cards.1": "You have lived this mano before.",
+    "truco.comic.equals.cards.alt":
+      "In your hands, the five of copas, the four of espadas and the four of oros.",
+    "truco.comic.equals.lip.0": "Your teeth go to your lip on their own.",
+    "truco.comic.equals.lip.alt": "You bite your lip.",
+    "truco.comic.equals.mirror.0": "And they stop.",
+    "truco.comic.equals.mirror.1": "You know this face well: it's his.",
+    "truco.comic.equals.mirror.alt": "You put on Roca's face: one eyebrow up, eyes half closed.",
+    "truco.comic.equals.bluff.0": "The same face as before. Exactly the same.",
+    "truco.comic.equals.bluff.alt":
+      "Once more, cards against your chest and your face still, you sing truco.",
+    "truco.comic.equals.looks.0": "He looks at your lip. He looks at your hands.",
+    "truco.comic.equals.looks.1": "And he remembers the ancho.",
+    "truco.comic.equals.looks.alt":
+      "In three parts: your still face, your hands with the cards, and the ancho de espadas.",
+    "truco.comic.equals.hesitates.0": "He hesitated.",
+    "truco.comic.equals.hesitates.alt": "Roca's hand stops in the air, half way.",
+    "truco.comic.equals.folds.0": "No quiero.",
+    "truco.comic.equals.folds.alt": "Roca puts his three cards face down.",
+    "truco.comic.equals.four.0": "You don't have to show anything. You turn your card over anyway.",
+    "truco.comic.equals.four.1": "Another four.",
+    "truco.comic.equals.four.alt":
+      "You turn over the four of oros. Roca looks at it, his hands still.",
+    "truco.comic.equals.trembles.alt": "Roca's moustache trembles.",
+    "truco.comic.equals.laughs.0": "This time you both laugh.",
+    "truco.comic.equals.laughs.alt":
+      "You and Roca laugh out loud, with the sun coming in at the window.",
+    "truco.comic.equals.breaks.0": "Something breaks behind the bar.",
+    "truco.comic.equals.breaks.alt":
+      "From behind the bar, two heads spy on the table. You both turn round.",
+    "truco.comic.equals.spies.0": "You weren't as alone as you thought.",
+    "truco.comic.equals.spies.1": "With a four again?",
+    "truco.comic.equals.spies.alt":
+      "Cantera, Novata, Escribana and Promesera, caught behind the bar, with a broken cup.",
+    "truco.comic.equals.around.0":
+      "They all come over. You aren't laughing any more: there is something left in your pocket.",
+    "truco.comic.equals.around.alt":
+      "Everyone stands around the table. You look at Roca, one hand in your pocket.",
+    "truco.comic.equals.parcel.0": "Three old cards and a match, tied with a string.",
+    "truco.comic.equals.parcel.1": "Tiburón kept them all these years. He never looked at them.",
+    "truco.comic.equals.parcel.alt": "You put the little parcel of cards in front of Roca's hands.",
+    "truco.comic.equals.turned.0": "He can turn them over. They are his.",
+    "truco.comic.equals.turned.1": "The two anchos and the siete de espadas. He couldn't lose.",
+    "truco.comic.equals.turned.alt":
+      "The ancho de espadas, the ancho de bastos and the siete de espadas, face up. Beside them, the string and the match.",
+    "truco.comic.equals.missed.0": "I was winning…",
+    "truco.comic.equals.missed.1": "and I missed it.",
+    "truco.comic.equals.missed.alt":
+      "Roca looks at his cards with wet eyes. Behind him, Promesera covers her mouth.",
+    "truco.comic.equals.keeps.0": "The three cards stay on the table.",
+    "truco.comic.equals.keeps.1": "The one he keeps is yours.",
+    "truco.comic.equals.keeps.alt": "Roca puts your four of oros in the pocket of his jacket.",
+    "truco.comic.equals.drop.0": "There is a single drop left in the thermos.",
+    "truco.comic.equals.drop.1": "And in his hand, the match of a point that was never scored.",
+    "truco.comic.equals.drop.alt":
+      "Roca turns the thermos over his mate and looks at the match in his other hand.",
+    "truco.comic.equals.walks.0": "They make way for him. Nobody says a word.",
+    "truco.comic.equals.walks.alt":
+      "From behind, IGNITRO across his jacket, Roca walks to the gas ring holding up the match.",
+    "truco.comic.equals.match.0": "Some matches aren't for keeping score.",
+    "truco.comic.equals.match.alt": "Roca strikes the match, and the flame lights his face.",
+    "truco.comic.equals.gas.alt":
+      "One hand opens the gas and the other brings the match to the ring.",
+    "truco.comic.equals.ring.0": "The last point of the final heats some water.",
+    "truco.comic.equals.ring.alt":
+      "The ring catches in a crown of blue flames. The match goes out.",
+    "truco.comic.equals.kettle.0": "He's in no hurry. He isn't waiting for anyone any more.",
+    "truco.comic.equals.kettle.alt":
+      "Roca puts the kettle on the fire, the burnt match in his other hand.",
+    "truco.comic.equals.mate.0": "Here. This one is hot.",
+    "truco.comic.equals.mate.alt": "From across the bar, Roca hands you a mate.",
+    "truco.comic.equals.jacket.0": "Roca looks at himself in the old photo for a long while.",
+    "truco.comic.equals.jacket.1": "Then he takes off the jacket.",
+    "truco.comic.equals.jacket.alt":
+      "In front of the photo, Roca starts to take off his champion's jacket.",
+    "truco.comic.equals.big.0": "And he hangs it on your shoulders.",
+    "truco.comic.equals.big.1": "It's too big for you.",
+    "truco.comic.equals.big.alt":
+      "Wearing Roca's jacket, you look over your shoulder at the IGNITRO on your back.",
+    "truco.comic.equals.camera.0": "Hold still! Nobody does.",
+    "truco.comic.equals.camera.alt":
+      "An old camera fires its flash. Everyone squeezes in around you, laughing.",
+    "truco.comic.equals.photos.0": "In the old photo there is a champion, alone.",
+    "truco.comic.equals.photos.1": "In the new one you can't tell who won.",
+    "truco.comic.equals.photos.alt":
+      "Two photos on the wall: Roca with the cup, and everybody laughing. The four of copas hangs from the frame.",
+    "truco.comic.equals.glass.0":
+      "Another night, with the same rain. In the glass, the door opens.",
+    "truco.comic.equals.glass.alt":
+      "The open door of the club is reflected in the glass of the new photo.",
+    "truco.comic.equals.tiburon.0": "Tiburón. No cup, and no umbrella.",
+    "truco.comic.equals.tiburon.1": "Roca looks at him. They haven't met in years.",
+    "truco.comic.equals.tiburon.alt":
+      "Tiburón, soaked, stands at the door of the full club. Roca looks at him from his table.",
+    "truco.comic.equals.chair.alt": "Roca's foot pushes out an empty chair.",
+    "truco.comic.equals.hand.0": "Nothing more needs to be said.",
+    "truco.comic.equals.hand.alt": "A wet hand takes the back of the chair.",
+    "truco.comic.equals.everyone.0": "Nobody used to play with Roca.",
+    "truco.comic.equals.everyone.1": "Now there aren't enough chairs.",
+    "truco.comic.equals.everyone.2": "He deals. And he is looking at you.",
+    "truco.comic.equals.everyone.alt":
+      "From the street, through the window: Roca deals at a long table, with everyone around it.",
     "truco.comic.teacher.waits.0":
       "The next night, Roca is already at his table. The chair in front of him is yours.",
     "truco.comic.teacher.waits.1": "Patience.",

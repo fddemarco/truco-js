@@ -261,15 +261,19 @@ export const comicsLeft = (tier: TierId): boolean => unread(tier) !== null;
 /** Whether what comes now in a league is Roca's lesson. */
 export const lessonDue = (tier: TierId): boolean => !kept.taught && unread(tier) === AFTER_LESSON;
 
-/** The comic that comes once the last league's champion is beaten, before the last partido. */
+/** The comic that comes once the last league's champion is beaten, before the last partido, and
+ * the one that ends the story, once Roca is. */
 const BEFORE_FINAL: ComicId = "truth";
-const finalComic = (tier: TierId): ComicId | null =>
-  tier === TIER_IDS[TIER_IDS.length - 1] &&
-  finalIsOpen() &&
-  DRAWN[BEFORE_FINAL].includes(kept.hero ?? "novato") &&
-  !kept.read.includes(BEFORE_FINAL)
-    ? BEFORE_FINAL
-    : null;
+const AFTER_FINAL: ComicId = "equals";
+function finalComic(tier: TierId): ComicId | null {
+  if (tier !== TIER_IDS[TIER_IDS.length - 1] || !finalIsOpen()) return null;
+  const told = kept.final ? [BEFORE_FINAL, AFTER_FINAL] : [BEFORE_FINAL];
+  return (
+    told.find(
+      (comic) => DRAWN[comic].includes(kept.hero ?? "novato") && !kept.read.includes(comic),
+    ) ?? null
+  );
+}
 
 /** The comic to show now, if that is what comes. */
 export const comicDue = (tier: TierId): ComicId | null =>

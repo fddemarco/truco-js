@@ -538,6 +538,50 @@ const antes: Song = {
   ];
 }
 
+/** A chair for everybody: the vals of the old final again, now in a major key and with company. */
+const mesa: Song = {
+  tempo: 132,
+  bar: 3,
+  band: {
+    bandoneon: { plays: "bandoneon", pan: 0.15, room: 0.5 },
+    violin: { plays: "violin", pan: 0.3, room: 0.55, gain: -3 },
+    guitar: { plays: "guitar", pan: -0.3, room: 0.45, gain: -1 },
+  },
+  form: [],
+};
+{
+  const hand = comp("B.x.x.", { size: 3, range: ["e3", "e4"] });
+  mesa.form = [
+    { chords: "A | E7", parts: { guitar: hand } },
+    {
+      chords: "A | A | D | A | E7 | E7 | A | E7",
+      parts: {
+        guitar: hand,
+        bandoneon:
+          "e5/2 c#5/4 | a4/2. | f#5/2 d5/4 | e5/2. | d5/2 b4/4 | g#4/2. | c#5/2 a4/4 | b4/2 r/4",
+      },
+    },
+    {
+      chords: "D | A | E7 | A | F#m | Bm | E7 | E7",
+      parts: {
+        guitar: hand,
+        bandoneon:
+          "a5/2 f#5/4 | e5/2. | d5/4 e5 d5 | e5/2. | c#5/2 a4/4 | d5/2 f#5/4 | e5/2. | g#4/2 r/4",
+        violin: "f#4/2. | e4/2. | g#4/2. | a4/2. | a4/2. | f#4/2. | b4/2. | d5/2 r/4",
+      },
+    },
+    {
+      chords: "A | A | D | A | E7 | E7 | A | E7",
+      parts: {
+        guitar: hand,
+        bandoneon:
+          "e5/2 c#5/4 | a4/2. | f#5/2 d5/4 | e5/2. | d5/2 b4/4 | g#4/2. | c#5/2 a4/4 | b4/2 r/4",
+        violin: "c#5/2. | c#5/2. | a4/2. | c#5/2. | b4/2. | b4/2. | a4/2. | g#4/2 r/4",
+      },
+    },
+  ];
+}
+
 export default {
   lluvia,
   club,
@@ -553,4 +597,5 @@ export default {
   vuelo,
   mundial,
   antes,
+  mesa,
 };

@@ -101,7 +101,7 @@
     sound();
   }
   /** These come in piece by piece, over nothing. */
-  const ALONE = ["dark", "halves", "thirds"];
+  const ALONE = ["dark", "halves", "thirds", "columns"];
 
   const STILL: [View, View] = [{ z: 1 }, { x: 0.5, y: 0.5, z: 1.06 }];
   function camera({ wide = STILL, tall, slow = 4 }: Shot): string {
@@ -223,7 +223,11 @@
       autofocus
       {...off(!!lesson?.asking)}
       >{t(
-        at + 1 >= shots.length && line + 1 >= says.length ? "truco.comic.end" : "truco.comic.next",
+        at + 1 < shots.length || line + 1 < says.length
+          ? "truco.comic.next"
+          : shot.ends
+            ? "truco.comic.theEnd"
+            : "truco.comic.end",
       )}</button
     >
   </div>
@@ -414,6 +418,9 @@
   .shot.thirds:not(.under) {
     animation: thirds 3.8s;
   }
+  .shot.columns:not(.under) {
+    animation: columns 3.8s;
+  }
   .shake {
     animation: shake 0.16s linear 0.5s 10;
   }
@@ -493,7 +500,8 @@
       transform: translateX(-0.5%);
     }
   }
-  /* The two halves of a picture, and the three strips of another, one after the other. */
+  /* The two halves of a picture, the three strips of another and the three columns of a third, one
+     after the other. */
   @keyframes halves {
     0% {
       clip-path: inset(0 100% 0 0);
@@ -517,6 +525,22 @@
     50%,
     85% {
       clip-path: inset(0 0 32.7% 0);
+    }
+    100% {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes columns {
+    0% {
+      clip-path: inset(0 100% 0 0);
+    }
+    10%,
+    40% {
+      clip-path: inset(0 66.6% 0 0);
+    }
+    50%,
+    80% {
+      clip-path: inset(0 33.3% 0 0);
     }
     100% {
       clip-path: inset(0);
