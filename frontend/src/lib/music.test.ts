@@ -22,7 +22,10 @@ describe("the games' scores", () => {
     const { players, seconds } = perform(`${game}/${name}`, song);
     // The story's go round under its comics, and aren't in any playlist.
     const told = game === "story";
-    expect(seconds).toBeGreaterThan(told ? 30 : 60);
+    // The curtain's two endings sound once, and it is timed to their two bars.
+    const once = told && ["telon", "fin"].includes(name);
+    if (once) expect(seconds).toBeCloseTo(4, 0);
+    else expect(seconds).toBeGreaterThan(told ? 30 : 60);
     expect(seconds).toBeLessThan(150);
     for (const [player, events] of Object.entries(players)) {
       const count = (type: string) => events.filter((e) => e.type === type).length;

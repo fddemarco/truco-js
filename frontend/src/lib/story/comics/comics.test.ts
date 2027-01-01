@@ -13,7 +13,15 @@ import {
 } from "../story.svelte";
 import { TIER_IDS } from "../tiers";
 import Comic from "./Comic.svelte";
-import { COMIC_IDS, musicOf, pictureOf, shotsOf, type ComicId } from "./comics";
+import {
+  CHAPTERS,
+  COMIC_IDS,
+  LAST_CHAPTER,
+  musicOf,
+  pictureOf,
+  shotsOf,
+  type ComicId,
+} from "./comics";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -22,6 +30,11 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 const next = () => fireEvent.click(screen.getByRole("button", { name: "Seguir" }));
+/** Opens the curtain of a chapter and waits until it is out of the way. */
+async function open() {
+  await next();
+  await vi.advanceTimersByTimeAsync(2_000);
+}
 const showing = () => document.querySelector("[data-shot]:not(.under)")!.getAttribute("data-shot");
 
 describe("the comics", () => {
@@ -63,6 +76,7 @@ describe("the comics", () => {
 
   it("write each line letter by letter: a tap ends it, and the next one goes on", async () => {
     render(Comic, { comic: "opening", onDone: vi.fn() });
+    await open();
     const first = "Recién llegás al barrio. Es de noche, llueve y no conocés a nadie.";
     const written = () => document.querySelector(".line")!.firstChild!.textContent;
     await vi.advanceTimersByTimeAsync(900);
@@ -81,22 +95,87 @@ describe("the comics", () => {
     expect(written()).toMatch(/^En tu pueblo/); // whole, without waiting
   });
 
-  it("come one picture at a time, and end with the last", async () => {
+  it("come one picture at a time, and go to Roca's table in the middle of chapter 1", async () => {
     const onDone = vi.fn();
-    render(Comic, { comic: "teacher", onDone });
-    for (let i = 0; i < 200 && !screen.queryByRole("button", { name: "A jugar" }); i++)
-      await next();
-    expect(showing()).toBe("waits");
-    expect(document.querySelector("[aria-live]")!.textContent).toBe("Paciencia.");
+    render(Comic, { comic: "opening", onDone });
+    await open();
+    for (let i = 0; i < 300 && !screen.queryByRole("button", { name: "A jugar" }); i++)
+      await (screen.queryByRole("button", { name: "Seguir" }) ? next() : vi.runAllTimersAsync());
+    expect(showing()).toBe(shotsOf("opening").at(-1)!.id);
     const end = screen.getByRole("button", { name: "A jugar" });
-    await fireEvent.click(end); // his line, whole
+    await fireEvent.click(end); // the line, whole
     expect(onDone).not.toHaveBeenCalled();
     await fireEvent.click(end);
     expect(onDone).toHaveBeenCalledOnce();
   });
 
+  it("sing the last bluff with the very picture of the truco that was true", () => {
+    const [truth, lie] = ["canto", "bluff"].map((id) =>
+      shotsOf("equals").find((shot) => shot.id === id)!,
+    );
+    expect({ ...lie, id: "canto" }).toEqual(truth);
+  });
+
+  it("open each chapter on its title, by itself or at a tap", async () => {
+    render(Comic, { comic: "country", onDone: vi.fn() });
+    expect(screen.getByText("Capítulo 3")).toBeTruthy();
+    expect(screen.getByText("Rumbo al Nacional")).toBeTruthy();
+    expect(document.querySelector("[data-shot]")).toBeNull(); // nothing begins behind it
+    await vi.advanceTimersByTimeAsync(4_000);
+    expect(showing()).toBe(shotsOf("country")[0].id);
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(screen.queryByText("Capítulo 3")).toBeNull();
+  });
+
+  it("have one opening and one ending for each chapter, in order", () => {
+    const all = COMIC_IDS.map((id) => CHAPTERS[id]);
+    const ns = [1, 2, 3, 4, 5, LAST_CHAPTER];
+    expect(all.filter(({ opens }) => opens !== false).map(({ n }) => n)).toEqual(ns);
+    expect(all.filter(({ closes }) => closes !== false).map(({ n }) => n)).toEqual(ns);
+    for (const locale of ["es", "en"] as const)
+      for (const n of ns)
+        expect(
+          (messages[locale] as Record<string, string>)[`truco.comic.chapter.${n}`],
+        ).toBeTruthy();
+    for (const name of ["telon", "fin"])
+      expect(existsSync(`static/audio/story/${name}.ogg`)).toBe(true);
+  });
+
+  it("close the curtain on each chapter, and on the whole story in the last one", async () => {
+    for (const [comic, words, leave] of [
+      ["teacher", "Fin del capítulo 1", "A jugar"],
+      ["equals", "Fin", "Volver al mapa"],
+    ] as const) {
+      const onDone = vi.fn();
+      const { unmount } = render(Comic, { comic, onDone });
+      if (comic === "equals") await open();
+      const closed = () => document.querySelector(".curtain.closes");
+      for (let i = 0; i < 300 && !closed(); i++) await next();
+      expect(showing()).toBe(shotsOf(comic).at(-1)!.id);
+      expect(screen.queryByText(words)).toBeNull();
+      await vi.advanceTimersByTimeAsync(4_100);
+      expect(screen.getByText(words)).toBeTruthy();
+      expect(onDone).not.toHaveBeenCalled();
+      await fireEvent.click(screen.getByRole("button", { name: leave }));
+      expect(onDone).toHaveBeenCalledOnce();
+      unmount();
+    }
+  });
+
+  it("show the whole ending at a tap, and leave at the next", async () => {
+    const onDone = vi.fn();
+    render(Comic, { comic: "teacher", onDone });
+    for (let i = 0; i < 200 && !document.querySelector(".closes"); i++) await next();
+    await fireEvent.click(document.querySelector("dialog")!);
+    expect(screen.getByText("Fin del capítulo 1")).toBeTruthy();
+    expect(onDone).not.toHaveBeenCalled();
+    await fireEvent.click(document.querySelector("dialog")!);
+    expect(onDone).toHaveBeenCalledOnce();
+  });
+
   it("stop for a class on the way, which takes an answer before going on", async () => {
     render(Comic, { comic: "road", onDone: vi.fn() });
+    await open();
     for (let i = 0; i < 50 && !screen.queryByRole("group"); i++) await next();
     expect(showing()).toBe("suitcase");
     for (let i = 0; i < 3; i++) await fireEvent.click(document.querySelector("dialog")!);
@@ -114,6 +193,7 @@ describe("the comics", () => {
 
   it("go on by themselves where nothing is said, and only there", async () => {
     render(Comic, { comic: "opening", onDone: vi.fn() });
+    await open();
     await vi.advanceTimersByTimeAsync(60_000);
     expect(showing()).toBe("arrives");
     for (let i = 0; i < 200 && showing() !== "trembles"; i++) await next();
@@ -157,6 +237,12 @@ describe("the comics", () => {
     expect(comicDue("mundial")).toBe("truth");
     expect(comicDue("barrial")).toBeNull();
     readComic("truth");
+    expect(comicDue("mundial")).toBeNull();
+    // And the end of the story, once Roca is beaten too.
+    setStory({ hero: "novato", won, read: ["world", "truth"], beaten: ["mundial"], final: true });
+    expect(comicDue("mundial")).toBe("equals");
+    expect(comicDue("nacional")).toBeNull();
+    readComic("equals");
     expect(comicDue("mundial")).toBeNull();
     setStory({ hero: "novata" });
     expect(comicsOf("barrial")).toEqual([]);

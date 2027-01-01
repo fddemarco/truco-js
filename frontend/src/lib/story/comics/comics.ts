@@ -8,6 +8,7 @@ import type { TierId } from "../tiers";
 import { artUrl } from "$lib/art";
 import type { Character } from "$lib/avatar/avatar";
 import { COUNTRY } from "./country";
+import { EQUALS } from "./equals";
 import { OPENING } from "./opening";
 import { ROAD } from "./road";
 import { TEACHER } from "./teacher";
@@ -39,7 +40,8 @@ export interface View {
   z: number;
 }
 
-export type Enter = "fade" | "dark" | "wipe" | "push" | "iris" | "flash" | "halves" | "thirds";
+export type Enter =
+  "fade" | "dark" | "wipe" | "push" | "iris" | "flash" | "halves" | "thirds" | "columns";
 
 export interface Shot {
   id: string;
@@ -77,9 +79,24 @@ const COMICS = {
   country: COUNTRY,
   world: WORLD,
   truth: TRUTH,
+  equals: EQUALS,
 } satisfies Record<string, Shot[]>;
 export type ComicId = keyof typeof COMICS;
 export const COMIC_IDS = Object.keys(COMICS) as ComicId[];
+
+/** The chapter of each comic, whose title (`truco.comic.chapter.<n>`) is on the curtain that opens
+ * it and closes it. A chapter told in two comics opens with the first and closes with the last. */
+export const CHAPTERS: Record<ComicId, { n: number; opens?: false; closes?: false }> = {
+  opening: { n: 1, closes: false },
+  teacher: { n: 1, opens: false },
+  road: { n: 2 },
+  country: { n: 3 },
+  world: { n: 4 },
+  truth: { n: 5 },
+  equals: { n: 6 },
+};
+/** The story ends with this one. */
+export const LAST_CHAPTER = 6;
 
 export const shotsOf = (comic: ComicId): Shot[] => COMICS[comic];
 /** The music of a shot: its own, or what was playing. */
@@ -101,4 +118,5 @@ export const DRAWN: Record<ComicId, readonly Hero[]> = {
   country: ["novato"],
   world: ["novato"],
   truth: ["novato"],
+  equals: ["novato"],
 };

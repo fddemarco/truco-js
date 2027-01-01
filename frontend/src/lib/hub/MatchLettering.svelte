@@ -4,7 +4,8 @@
   // Words laid out with matches on the table: the app's name, the hub's title. By night they are lit: striking the
   // light (the night toggle) runs a flame from the first match to the last, and putting it out
   // is quick. Only the drawing: the heading's words are in the page (GamesHub).
-  let { text }: { text: string } = $props();
+  // Over something dark whatever the light, whoever shows it says with `lit` whether it burns (the story's curtain).
+  let { text, lit }: { text: string; lit?: boolean } = $props();
 
   const word = $derived(spell(text));
   const heads = $derived([...word.matches.map((m) => ({ x: m.x2, y: m.y2 })), ...word.dots]);
@@ -14,7 +15,13 @@
     (Math.atan2(m.y2 - m.y1, m.x2 - m.x1) * 180) / Math.PI;
 </script>
 
-<svg viewBox="0 0 {word.width} {word.height}" aria-hidden="true">
+<svg
+  viewBox="0 0 {word.width} {word.height}"
+  aria-hidden="true"
+  class:themed={lit === undefined}
+  class:pale={lit !== undefined}
+  class:lit
+>
   <defs>
     <radialGradient id="hub-glow">
       <stop offset="0" stop-color="#ffd27a" stop-opacity="0.6" />
@@ -75,7 +82,8 @@
     height: auto;
     overflow: visible;
   }
-  :global(:root[data-theme="night"]) svg {
+  .pale,
+  :global(:root[data-theme="night"]) .themed {
     --stick: #ffe9b8;
     --grain: #c99a55;
     --head: #e8402a;
@@ -113,7 +121,8 @@
   .inner {
     fill: #fff0b0;
   }
-  :global(:root[data-theme="night"]) .fire {
+  .lit .fire,
+  :global(:root[data-theme="night"]) .themed .fire {
     opacity: 1;
     transform: none;
     transition:
@@ -122,19 +131,23 @@
   }
   /* A few drawings a second, not a smooth loop: a flame jumps, and it costs next to nothing. */
   @media (prefers-reduced-motion: no-preference) {
-    :global(:root[data-theme="night"]) .flame {
+    .lit .flame,
+    :global(:root[data-theme="night"]) .themed .flame {
       animation: flicker 1.1s step-end infinite;
     }
-    :global(:root[data-theme="night"]) .f1 {
+    .lit .f1,
+    :global(:root[data-theme="night"]) .themed .f1 {
       animation-duration: 1.4s;
     }
-    :global(:root[data-theme="night"]) .f2 {
+    .lit .f2,
+    :global(:root[data-theme="night"]) .themed .f2 {
       animation-duration: 0.9s;
     }
   }
   @media (prefers-reduced-motion: reduce) {
     .fire,
-    :global(:root[data-theme="night"]) .fire {
+    .lit .fire,
+    :global(:root[data-theme="night"]) .themed .fire {
       transition: none;
     }
   }

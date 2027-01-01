@@ -120,7 +120,25 @@
 </g>
 <path fill="#07080a" d="M261.5 633.9C259.8 642.5 259.1 651.3 259.5 660.1C259.8 666.5 260.6 672.9 262 679.2C263.3 679.1 264.7 678.9 266 678.8C265.3 672.5 264.8 666.2 264.5 659.9C264.1 651.3 264.1 642.7 264.5 634.1C263.5 634 262.5 634 261.5 633.9Z"/>
 <path fill="#07080a" d="M270.6 656A5.4 5.4 0 1 1 281.4 656A5.4 5.4 0 1 1 270.6 656Z"/>
-<g id="pin" transform="translate(340 474) scale(0.92)"><g transform="rotate(42)"><path stroke="#07080a" stroke-width="9" stroke-linecap="round" d="M0 -15V17"/><path stroke="#e9b949" stroke-width="4.6" stroke-linecap="round" d="M0 -15V17"/><ellipse cy="-17" rx="6" ry="7.6" fill="#ffe08a" stroke="#07080a" stroke-width="2.6"/></g><g transform="rotate(-42)"><path stroke="#07080a" stroke-width="9" stroke-linecap="round" d="M0 -15V17"/><path stroke="#e9b949" stroke-width="4.6" stroke-linecap="round" d="M0 -15V17"/><ellipse cy="-17" rx="6" ry="7.6" fill="#ffe08a" stroke="#07080a" stroke-width="2.6"/></g></g>
+<g id="pin" transform="translate(340 472) scale(0.72) translate(-32 -32)"><defs>
+<linearGradient id="pin-wood"><stop offset="0" stop-color="#ffe9b8"/><stop offset="0.5" stop-color="#f3cd85"/><stop offset="0.5" stop-color="#cf9a4c"/><stop offset="1" stop-color="#b98238"/></linearGradient>
+<radialGradient id="pin-head" cx="0.35" cy="0.28" r="0.8"><stop offset="0" stop-color="#ff8a6b"/><stop offset="0.4" stop-color="#e2352a"/><stop offset="1" stop-color="#96140f"/></radialGradient>
+<linearGradient id="pin-flame" x2="0" y2="1"><stop offset="0" stop-color="#ff5a1f"/><stop offset="0.55" stop-color="#ff8a1c"/><stop offset="1" stop-color="#ffb52b"/></linearGradient>
+<linearGradient id="pin-core" x2="0" y2="1"><stop offset="0" stop-color="#ffc62e"/><stop offset="1" stop-color="#fff3a6"/></linearGradient>
+</defs>
+<g transform="translate(28 61.5) rotate(-31)"><rect x="-4" y="-36" width="8" height="36" rx="1.6" fill="url(#pin-wood)" stroke="#4a1a08" stroke-width="2.6" stroke-linejoin="round"/>
+<ellipse cy="-37" rx="7" ry="8.8" fill="url(#pin-head)" stroke="#4a1a08" stroke-width="2.6" stroke-linejoin="round"/>
+<ellipse cx="-2.3" cy="-40.5" rx="1.7" ry="2.7" fill="#ffd9cc" opacity="0.9"/></g>
+<g transform="translate(36 61.5) rotate(31)"><rect x="-4" y="-36" width="8" height="36" rx="1.6" fill="url(#pin-wood)" stroke="#4a1a08" stroke-width="2.6" stroke-linejoin="round"/>
+<ellipse cy="-37" rx="7" ry="8.8" fill="url(#pin-head)" stroke="#4a1a08" stroke-width="2.6" stroke-linejoin="round"/>
+<ellipse cx="-2.3" cy="-40.5" rx="1.7" ry="2.7" fill="#ffd9cc" opacity="0.9"/></g>
+<g transform="translate(32 62.5)"><rect x="-4" y="-27" width="8" height="27" rx="1.6" fill="url(#pin-wood)" stroke="#4a1a08" stroke-width="2.6" stroke-linejoin="round"/></g>
+<g transform="translate(32 35.5)">
+<path d="M1 -33 C3 -24 13 -19 13 -7 C13 2 7 7 0 7 C-7 7 -13 2 -13 -6 C-13 -12 -10 -15 -8 -20 C-6 -17 -5 -16 -4 -15 C-3 -21 -3 -27 1 -33 Z" fill="url(#pin-flame)" stroke="#4a1a08" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M1 -17 C3 -11 7.5 -8.5 7.5 -2.5 C7.5 2 4 4.5 0 4.5 C-4 4.5 -7.5 2 -7.5 -2.5 C-7.5 -6 -5 -7.5 -4 -10 C-2.5 -8.5 -2 -8.5 -1.5 -8 C-1 -11 -0.5 -14 1 -17 Z" fill="url(#pin-core)"/>
+<ellipse cy="1" rx="3.6" ry="4.4" fill="#7a2410"/>
+</g>
+</g>
 <g id="cuff-0">
 <path fill="#f6f5fa" d="M168 588C174 586.7 180 585.3 186 584C188.7 600.7 191.3 617.3 194 634C187.3 636 180.7 638 174 640C172 622.7 170 605.3 168 588Z"/>
 <path fill="none" stroke="#07080a" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round" d="M168 588C174 586.7 180 585.3 186 584C188.7 600.7 191.3 617.3 194 634C187.3 636 180.7 638 174 640C172 622.7 170 605.3 168 588Z"/>

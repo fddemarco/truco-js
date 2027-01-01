@@ -2,7 +2,7 @@
 
 It tells the whole end of the story.
 What the mode does today is in [story-mode.md](story-mode.md).
-Chapters 1 to 5 are in the app, with Novato as the player: their shots are in `frontend/src/lib/story/comics/`, `opening.ts` and `teacher.ts` for the first, `road.ts` for the second, `country.ts` for the third, `world.ts` for the fourth and `truth.ts` for the fifth. The rest still has to be drawn.
+The six chapters are in the app, with Novato as the player: their shots are in `frontend/src/lib/story/comics/`, `opening.ts` and `teacher.ts` for the first, `road.ts` for the second, `country.ts` for the third, `world.ts` for the fourth, `truth.ts` for the fifth and `equals.ts` for the sixth. The three interludes still have to be drawn.
 **This is not a prompt.** A row of these tables says what happens, and leaves out what the rest of the document says. How to ask an image model for a drawing is in [story-prompts.md](story-prompts.md).
 
 Ninth draft: 188 drawings, 176 for the main story and 12 in three optional interludes. 67 of them are transitions that join one scene to the next.
@@ -52,7 +52,7 @@ The partido against Roca isn’t part of the Mundial, which you have already won
 ## How it is told
 
 - **What is told and what is said go in a box** under the drawing, as in the games of the nineties: who speaks, their face, and the line written letter by letter. One to three lines to a drawing, of some twelve words each. The narrator speaks to you.
-- **Over the drawing** there are only cantos, a laugh or a score, in six words at most. The other balloons of chapters 5 and 6 below were written before the box: they go in it, with the lines that tell the rest still to be written.
+- **Over the drawing** there are only cantos, a laugh or a score, in six words at most. The other words of chapter 6 below were written before the box: they go in it, and the lines that tell the rest are in the app’s messages (`truco.comic.equals`).
 - One drawing at a time fills the screen, always wide (16:9), and the camera may move over it. Each tap brings the next one. The first number of a drawing is its scene.
 - A drawing of “the whole width”, “half a page” or “a whole page” is one that needs weight: the player gives it a flash, a slower camera or more time.
 - “In slices” is one drawing cut in columns, and the player shows them one after the other.
@@ -591,7 +591,7 @@ He believes the last bluff for a good reason. One mano before, with exactly the 
 | 1.3 | Roca studies your lip. Nothing. | Quiero. | REUSE chapter 5, 5.1 (face), GAMEPLAY |
 | 1.4 | You had it: the ancho de espadas. He nods, just a little. |  | NEW, KEY, GAMEPLAY |
 | 1.4a | Roca’s hands gather the cards, the ancho the last of them. He shuffles, and three cards slide across the table again. |  | NEW, TRANSITION |
-| 2.1 | The next mano. Your cards: a five and two fours. |  | REUSE chapter 1, 4.1 (+ another four), GAMEPLAY, MOTIF |
+| 2.1 | The next mano. Your cards: the five of cups, and the fours of swords and of coins. |  | REUSE chapter 1, 4.1 (+ another four), GAMEPLAY, MOTIF |
 | 2.2 | Your teeth go to your lip. |  | REUSE chapter 1, 4.2 (clothes) ×2, KEY, MOTIF |
 | 2.3 | They stop. You put on Roca’s own face, eyebrow and all. |  | NEW ×2, KEY |
 | 2.4 | Exactly the drawing of 1.2, at the same size. | Truco. | REUSE 1.2 (same), KEY, GAMEPLAY |
@@ -662,10 +662,10 @@ Each one gets a reference sheet before the drawings start.
 | Chapter 2 | 22 | done for Novato | | 15, Novata’s |
 | Chapter 3 | 30 | done for Novato | | 22, Novata’s |
 | Chapter 4 | 26 | done for Novato | | 18, Novata’s |
-| Chapter 5 | 27 | 21 | 6 | 39 |
-| Chapter 6 | 39 | 31 | 8 | 53 |
+| Chapter 5 | 27 | done for Novato | | 12, Novata’s |
+| Chapter 6 | 39 | done for Novato | | 15, Novata’s |
 | Three interludes | 12 | 9 | 3 | 21 |
-| Total | 188 | 61 | 17 | 187 |
+| Total | 188 | 9 | 3 | 122 |
 
 - **Files** counts Novato’s and Novata’s versions apart. The second is made by editing the first: the same picture with the other avatar in it.
 - **Clothes** don’t multiply anything: each chapter is seen at one point of the story, so you wear one outfit in it.

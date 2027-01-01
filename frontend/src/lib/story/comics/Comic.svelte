@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, tick, untrack } from "svelte";
   import { scoreScene } from "$lib/audio.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import { t } from "$lib/i18n.svelte";
@@ -10,15 +10,33 @@
   import SpeechBox from "../SpeechBox.svelte";
   import { Talk } from "../talk.svelte";
   import TalkBox from "../TalkBox.svelte";
-  import { musicOf, pictureOf, shotsOf, type ComicId, type Shot, type View } from "./comics";
+  import Curtain from "./Curtain.svelte";
+  import {
+    CHAPTERS,
+    LAST_CHAPTER,
+    musicOf,
+    pictureOf,
+    shotsOf,
+    type ComicId,
+    type Shot,
+    type View,
+  } from "./comics";
 
   // A comic over the whole window, one picture at a time, with a dialog box under it as in the
   // consoles of the nineties: who speaks, and their line, letter by letter. A tap ends the line,
   // and the next one brings the next line or the next picture. On a narrow screen the picture is
   // cut at the sides and the camera goes across it. A shot can stop for one of Roca's classes.
+  // A chapter is behind a curtain: it opens on the first picture and closes on the last.
   let { comic, onDone }: { comic: ComicId; onDone: () => void } = $props();
 
   const shots = $derived(shotsOf(comic));
+  const chapter = $derived(CHAPTERS[comic]);
+  let curtain = $state<"opens" | "closes" | null>(
+    untrack(() => (chapter.opens === false ? null : "opens")),
+  );
+  let drape = $state<ReturnType<typeof Curtain>>();
+  /** Whether the comic has begun: nothing of it moves or speaks behind the closed curtain. */
+  let lifted = $state(untrack(() => !curtain));
   let at = $state(0);
   let line = $state(0);
   const shot = $derived(shots[at]);
@@ -36,7 +54,7 @@
   });
 
   $effect(() => {
-    if (!shot.hold || calm || back) return;
+    if (!shot.hold || calm || back || !lifted) return;
     const timer = setTimeout(next, shot.hold);
     return () => clearTimeout(timer);
   });
@@ -57,12 +75,14 @@
   });
   /** The picture is seen for a moment before anybody speaks over it. */
   const PAUSE_MS = 700;
+  /** And the first one, once the curtain is out of the way. */
+  const pause = $derived(line ? 0 : curtain ? 2200 : PAUSE_MS);
 
   // ---- What sounds
   let score: ReturnType<typeof scoreScene> | null = null;
   function sound() {
     const { music, rain } = musicOf(shots, at);
-    score?.play(music, rain ? "/audio/story/rain.ogg" : null);
+    if (curtain !== "closes") score?.play(music, rain ? "/audio/story/rain.ogg" : null);
   }
   onMount(() => {
     score = scoreScene();
@@ -71,6 +91,10 @@
   });
 
   function next() {
+    if (curtain) {
+      sound(); // the first gesture is what lets it sound
+      return drape?.tap();
+    }
     if (lesson) {
       if (talkBox?.finish() || lesson.asking) return;
       lesson.next();
@@ -81,8 +105,12 @@
     back = false;
     if (line + 1 < says.length) line += 1;
     else if (shot.teaches && !had) lesson = new Talk(classOf(shot.teaches));
-    else if (at + 1 >= shots.length) return onDone();
-    else {
+    else if (at + 1 >= shots.length) {
+      if (chapter.closes === false) return onDone();
+      curtain = "closes";
+      score?.play(null, null);
+      return;
+    } else {
       at += 1;
       line = 0;
     }
@@ -90,7 +118,7 @@
   }
   /** Going back stops the clock and shows the line whole: whoever does it wants to look. */
   function previous() {
-    if (!at && !line) return;
+    if (curtain || (!at && !line)) return;
     back = true;
     if (lesson) lesson = null;
     else if (line) line -= 1;
@@ -101,7 +129,7 @@
     sound();
   }
   /** These come in piece by piece, over nothing. */
-  const ALONE = ["dark", "halves", "thirds"];
+  const ALONE = ["dark", "halves", "thirds", "columns"];
 
   const STILL: [View, View] = [{ z: 1 }, { x: 0.5, y: 0.5, z: 1.06 }];
   function camera({ wide = STILL, tall, slow = 4 }: Shot): string {
@@ -131,7 +159,7 @@
   }}
   {@attach (el) => el.showModal()}
 >
-  <div class="bar">
+  <div class="bar" class:over={curtain}>
     <span class="progress" aria-hidden="true"
       ><span style:width="{((at + 1) / shots.length) * 100}%"></span></span
     >
@@ -154,79 +182,100 @@
       }}>{t("truco.comic.skip")}</button
     >
   </div>
-  <div class="room">
-    <div class="stage">
-      {#each shown as i (i)}
-        {@const each = shots[i]}
-        <div
-          class="shot {each.enter}"
-          class:under={i !== at}
-          class:gone={i !== at && ALONE.includes(shot.enter)}
-          aria-hidden={i !== at}
-          data-shot={each.id}
-        >
-          <div class="camera" style={camera(each)}>
-            <img
-              src={pictureOf(comic, each)}
-              alt={say(`${each.id}.alt`)}
-              class:shake={each.shake}
-              draggable="false"
-            />
-            {#each each.words ?? [] as words (words.text)}
-              <p
-                class={words.as}
-                style:--x="{words.x}%"
-                style:--tall="{words.tall ?? words.x}%"
-                style:top="{words.y}%"
-                style:max-width="{words.width}%"
-                style:--size={words.size}
-                style:rotate="{words.tilt ?? 0}deg"
-                style:--late="{words.late ?? 0}s"
-              >
-                {say(words.text)}
-              </p>
-            {/each}
+  {#if lifted}
+    <div class="room" inert={!!curtain}>
+      <div class="stage">
+        {#each shown as i (i)}
+          {@const each = shots[i]}
+          <div
+            class="shot {each.enter}"
+            class:under={i !== at}
+            class:gone={i !== at && ALONE.includes(shot.enter)}
+            aria-hidden={i !== at}
+            data-shot={each.id}
+          >
+            <div class="camera" style={camera(each)}>
+              <img
+                src={pictureOf(comic, each)}
+                alt={say(`${each.id}.alt`)}
+                class:shake={each.shake}
+                draggable="false"
+              />
+              {#each each.words ?? [] as words (words.text)}
+                <p
+                  class={words.as}
+                  style:--x="{words.x}%"
+                  style:--tall="{words.tall ?? words.x}%"
+                  style:top="{words.y}%"
+                  style:max-width="{words.width}%"
+                  style:--size={words.size}
+                  style:rotate="{words.tilt ?? 0}deg"
+                  style:--late="{words.late ?? 0}s"
+                >
+                  {say(words.text)}
+                </p>
+              {/each}
+            </div>
           </div>
-        </div>
-      {/each}
+        {/each}
+      </div>
     </div>
-  </div>
-  <div class="foot">
-    <div class="said">
-      {#if lesson}
-        <TalkBox bind:this={talkBox} talk={lesson} whole={calm} above />
-      {:else}
-        <SpeechBox
-          bind:this={box}
-          {who}
-          {text}
-          pause={line ? 0 : PAUSE_MS}
-          whole={calm || back}
-          voice={line + 1 === says.length ? shot.voice : undefined}
-        />
-      {/if}
+    <div class="foot" inert={!!curtain}>
+      <div class="said">
+        {#if lesson}
+          <TalkBox bind:this={talkBox} talk={lesson} whole={calm} above />
+        {:else}
+          <SpeechBox
+            bind:this={box}
+            {who}
+            {text}
+            {pause}
+            whole={calm || back}
+            voice={line + 1 === says.length ? shot.voice : undefined}
+          />
+        {/if}
+      </div>
+      <button
+        type="button"
+        class="skip"
+        disabled={!at && !line}
+        onclick={(event) => {
+          event.stopPropagation();
+          previous();
+        }}>{t("truco.comic.back")}</button
+      >
+      <!-- svelte-ignore a11y_autofocus -->
+      <button
+        type="button"
+        class="btn btn-primary go"
+        bind:this={go}
+        autofocus
+        {...off(!!lesson?.asking)}
+        >{t(
+          at + 1 < shots.length || line + 1 < says.length
+            ? "truco.comic.next"
+            : chapter.closes === false
+              ? "truco.comic.end"
+              : "truco.comic.next",
+        )}</button
+      >
     </div>
-    <button
-      type="button"
-      class="skip"
-      disabled={!at && !line}
-      onclick={(event) => {
-        event.stopPropagation();
-        previous();
-      }}>{t("truco.comic.back")}</button
-    >
-    <!-- svelte-ignore a11y_autofocus -->
-    <button
-      type="button"
-      class="btn btn-primary go"
-      bind:this={go}
-      autofocus
-      {...off(!!lesson?.asking)}
-      >{t(
-        at + 1 >= shots.length && line + 1 >= says.length ? "truco.comic.end" : "truco.comic.next",
-      )}</button
-    >
-  </div>
+  {/if}
+  {#if curtain}
+    <Curtain
+      bind:this={drape}
+      chapter={chapter.n}
+      last={chapter.n === LAST_CHAPTER}
+      closes={curtain === "closes"}
+      {calm}
+      onLift={() => (lifted = true)}
+      onDone={() => {
+        if (curtain === "closes") return onDone();
+        curtain = null;
+        void tick().then(() => go?.focus());
+      }}
+    />
+  {/if}
 </dialog>
 
 <style>
@@ -250,6 +299,14 @@
     justify-content: space-between;
     gap: 1rem;
     padding: 0.4rem 0.75rem;
+  }
+  /* Its buttons stay in reach over the curtain. */
+  .over {
+    position: relative;
+    z-index: 3;
+  }
+  .over .progress {
+    visibility: hidden;
   }
   .progress {
     height: 4px;
@@ -414,6 +471,9 @@
   .shot.thirds:not(.under) {
     animation: thirds 3.8s;
   }
+  .shot.columns:not(.under) {
+    animation: columns 3.8s;
+  }
   .shake {
     animation: shake 0.16s linear 0.5s 10;
   }
@@ -493,7 +553,8 @@
       transform: translateX(-0.5%);
     }
   }
-  /* The two halves of a picture, and the three strips of another, one after the other. */
+  /* The two halves of a picture, the three strips of another and the three columns of a third, one
+     after the other. */
   @keyframes halves {
     0% {
       clip-path: inset(0 100% 0 0);
@@ -517,6 +578,22 @@
     50%,
     85% {
       clip-path: inset(0 0 32.7% 0);
+    }
+    100% {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes columns {
+    0% {
+      clip-path: inset(0 100% 0 0);
+    }
+    10%,
+    40% {
+      clip-path: inset(0 66.6% 0 0);
+    }
+    50%,
+    80% {
+      clip-path: inset(0 33.3% 0 0);
     }
     100% {
       clip-path: inset(0);
