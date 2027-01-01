@@ -34,6 +34,13 @@ Both need a permission that browsers give only on `localhost` or HTTPS.
   `make golden`.
 - **Party views** (`experiments/party_views.py`): table views of Modo Fiesta games, for the frontend's table tests to draw.
   `make party-views`.
+- **Fuzzing truco** (`tools/bombadil/`): [Bombadil](https://antithesishq.github.io/bombadil/1-introduction.html) plays the offline truco of the real build at random (moves, double taps, drags, keys, reloads, resizes), and after each step checks what must always hold.
+  `make fuzz`, or `make fuzz TABLES=3 SECONDS=300` for longer; Chromium has to be installed, or its path in `CHROME`.
+  `truco.spec.ts` has the properties: the screen against the engine's log, and the log against `referee.ts`, a second referee written from the reglamento (strict only, without flor or Modo Fiesta).
+  - It says each different thing once, with its trace: `tools/bombadil/node_modules/.bin/bombadil browser inspect <trace>` shows every state with its screenshot.
+  - A finding is a lead, not a bug: the property may be wrong. Read the states before it, and the code.
+  - Runs are random and the deals aren't seeded, so replaying a trace (`--reproduce`) often goes another way. That is why it isn't in CI. A bug it finds gets an ordinary test.
+  - `cd tools/bombadil && pnpm referee` holds the referee against a thousand random partidos of the engine, without a browser, and against mistakes planted in their logs. Run it after changing the engine of truco or the referee.
 - **Truco's bot lab** (`frontend/src/lib/bots/lab/`): evaluates, tunes and trains the bots, rates them with Elo and keeps a notebook.
   `cd frontend && pnpm lab status` says the next step, the `bot-lab` skill drives the loop, and the comment on top of `cli.ts` lists every command.
 - **Playing a bot by hand:** you or an agent against any bot in strict pica-pica, one move per command, seeing only what a player sees.

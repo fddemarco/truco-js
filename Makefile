@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help install dev dev-api dev-web test test-api test-web coverage lint fmt gen-api build clean migrate migration golden party-views shop-prices net-simd marketing
+.PHONY: help install dev dev-api dev-web test test-api test-web coverage lint fmt gen-api build clean migrate migration golden party-views shop-prices net-simd marketing fuzz
 
 API_PORT ?= 8000
 # 0.0.0.0 lets other machines on the network play (online multiplayer)
@@ -76,6 +76,13 @@ marketing: ## Make Google Play's images, the social posts and the videos into da
 	node tools/marketing/backdrops.mjs
 	uv run tools/marketing/video.py
 	uv run tools/marketing/pack.py
+
+TABLES ?= 3
+SECONDS ?= 60
+fuzz: ## Let Bombadil play truco at random and say what breaks (TABLES=3 SECONDS=60)
+	cd tools/bombadil && pnpm install --frozen-lockfile
+	cd frontend && pnpm build
+	node tools/bombadil/fuzz.mjs --tables $(TABLES) --seconds $(SECONDS)
 
 build: ## Production build of the frontend
 	cd frontend && pnpm build
