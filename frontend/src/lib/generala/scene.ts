@@ -13,16 +13,7 @@ import { calm, clamp, ease, mixed } from "$lib/stage/ease";
 import { chime, knock } from "$lib/stage/knock";
 import { FLOOR } from "$lib/stage/room";
 import type { Shot } from "$lib/stage/stage";
-import {
-  contact,
-  shadowed,
-  slab,
-  standard,
-  turned,
-  vec,
-  type Contact,
-  type Look,
-} from "$lib/stage/surfaces";
+import { contact, slab, standard, turned, vec, type Contact, type Look } from "$lib/stage/surfaces";
 import { Table3D, type TableOptions } from "$lib/stage/table";
 import type { DiceShow, Throw } from "./show";
 
@@ -59,7 +50,7 @@ class Die extends THREE.Group {
 
   constructor(cube: THREE.Mesh, shade: Contact) {
     super();
-    this.cube = shadowed(cube);
+    this.cube = cube;
     this.shade = shade;
     this.visible = false;
     this.add(this.cube);
@@ -101,12 +92,30 @@ class DiceTable extends Table3D implements DiceShow {
     this.options = options;
     const { look, scene } = this.stage;
     const trim = look.trim;
-    const tray = { w: 9.5, d: 7.5, r: 1, h: 0.85, y: FLOOR, bevel: 0.12, material: trim };
+    const tray = {
+      w: 9.5,
+      d: 7.5,
+      r: 1,
+      h: 0.85,
+      y: FLOOR,
+      bevel: 0.12,
+      material: trim,
+      stands: true,
+    };
     scene.add(
-      slab({ ...tray, hole: { w: 8.5, d: 6.5, r: 0.55 } }),
+      slab({ ...tray, hole: { w: 8.5, d: 6.5, r: 0.55 }, inside: 0 }),
       slab({ w: 8.9, d: 6.9, r: 0.7, h: 0.1, y: -0.1, bevel: 0.01, material: look.felt }),
     );
-    const rack = slab({ w: 8.3, d: 1.75, r: 0.5, h: 0.24, y: FLOOR, bevel: 0.08, material: trim });
+    const rack = slab({
+      w: 8.3,
+      d: 1.75,
+      r: 0.5,
+      h: 0.24,
+      y: FLOOR,
+      bevel: 0.08,
+      material: trim,
+      stands: true,
+    });
     rack.position.z = RACK.z;
     scene.add(rack);
     for (let slot = 0; slot < DICE; slot++) {

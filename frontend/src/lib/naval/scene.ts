@@ -7,7 +7,16 @@ import * as THREE from "three";
 import { calm, clamp, ease } from "$lib/stage/ease";
 import { FLOOR } from "$lib/stage/room";
 import type { Shot as CameraShot } from "$lib/stage/stage";
-import { painted, shadowed, slab, standard, turned, vec } from "$lib/stage/surfaces";
+import {
+  contact,
+  painted,
+  slab,
+  standard,
+  turned,
+  vec,
+  type Contact,
+  type Surface,
+} from "$lib/stage/surfaces";
 import { Table3D, type Drag, type TableOptions } from "$lib/stage/table";
 import { cellAt, cellsOf, colOf, LENGTH, LETTERS, onBoard, rowOf, SIDE } from "./board";
 import { middleOf, shipShapes } from "./models";
@@ -48,7 +57,7 @@ const spotOf = (side: Side, cell: number, y = 0) =>
   );
 
 /** The sea's paint: deep water with a grid scored in it, and the strips with their names. */
-function seaPaint(): THREE.MeshStandardMaterial {
+function seaPaint(): Surface {
   const map = painted(1408, 1408, (c, n) => {
     const u = n / SEA;
     c.fillStyle = "#0a1c3c";
@@ -91,32 +100,7 @@ function seaPaint(): THREE.MeshStandardMaterial {
       c.fillText(String(i + 1), (i + 1.5) * u, 0.54 * u);
     }
   });
-  const bumpMap = painted(
-    256,
-    256,
-    (c, n) => {
-      c.fillStyle = "#808080";
-      c.fillRect(0, 0, n, n);
-      for (let i = 0; i < 260; i++) {
-        const [x, y, r] = [Math.random() * n, Math.random() * n, 6 + Math.random() * 16];
-        const tone = Math.random() < 0.5 ? "0 0 0" : "255 255 255";
-        for (const [dx, dy] of [
-          [0, 0],
-          [n, 0],
-          [-n, 0],
-          [0, n],
-          [0, -n],
-        ]) {
-          c.fillStyle = `rgb(${tone} / 0.09)`;
-          c.beginPath();
-          c.ellipse(x + dx, y + dy, r * 1.7, r * 0.6, 0.1, 0, 7);
-          c.fill();
-        }
-      }
-    },
-    { colour: false, repeat: [3, 3] },
-  );
-  return standard({ map, bumpMap, bumpScale: 0.9, roughness: 0.78, envMapIntensity: 0.35 });
+  return standard({ map, roughness: 0.78, shine: 0.35 });
 }
 
 /** A peg: a pin with a round head. */
@@ -136,19 +120,21 @@ const pegShape = () =>
 
 class Boat extends THREE.Group {
   readonly kind: ShipKind;
-  readonly mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+  readonly mesh: THREE.Mesh<THREE.BufferGeometry, Surface>;
   ship: Ship;
   /** The move it is on; a newer one takes over. */
   turn = 0;
 
-  constructor(ship: Ship, shape: THREE.BufferGeometry, paint: THREE.MeshStandardMaterial) {
+  constructor(ship: Ship, shape: THREE.BufferGeometry, paint: Surface, shade: Contact) {
     super();
     this.kind = ship.kind;
     this.ship = ship;
-    this.mesh = shadowed(new THREE.Mesh(shape, paint));
+    this.mesh = new THREE.Mesh(shape, paint);
     // The group is at the ship's middle, so it turns around it.
     this.mesh.position.x = -middleOf(ship.kind);
-    this.add(this.mesh);
+    // Its shadow on the water goes under with it.
+    shade.scale.x = LENGTH[ship.kind] * 1.15;
+    this.add(this.mesh, shade);
   }
 }
 
@@ -196,10 +182,11 @@ class SeaScene extends Table3D implements SeaShow {
         y: FLOOR,
         bevel: 0.1,
         hole: { w: SEA, d: SEA, r: 0.1 },
+        stands: true,
+        inside: 0,
         material: look.trim,
       });
       const sea = new THREE.Mesh(new THREE.PlaneGeometry(SEA, SEA), water);
-      sea.receiveShadow = true;
       sea.rotation.x = -Math.PI / 2;
       tray.position.x = sea.position.x = seaX(side);
       scene.add(tray, sea);
@@ -223,18 +210,15 @@ class SeaScene extends Table3D implements SeaShow {
     const dot = new THREE.CircleGeometry(0.1, 16);
     dot.rotateX(-Math.PI / 2);
     this.pegs = {
-      hits: shadowed(
-        instanced(
-          pegShape(),
-          standard({
-            color: "#e02a1c",
-            roughness: 0.3,
-            emissive: "#8a0f05",
-            emissiveIntensity: 0.5,
-          }),
-        ),
+      hits: instanced(
+        pegShape(),
+        standard({
+          color: "#e02a1c",
+          roughness: 0.3,
+          glow: "#5a0a03",
+        }),
       ),
-      water: shadowed(instanced(pegShape(), standard({ color: "#f4f1e6", roughness: 0.35 }))),
+      water: instanced(pegShape(), standard({ color: "#f4f1e6", roughness: 0.35 })),
       clear: instanced(dot, flat("#d6f0f5", 0.45)),
     };
 
@@ -292,7 +276,7 @@ class SeaScene extends Table3D implements SeaShow {
     this.footprint = hidden(new THREE.Mesh(sheet, flat("#fde68a", 0.35)));
     const ball = new THREE.SphereGeometry(0.17, 20, 14);
     const iron = standard({ color: "#2b2b2e", roughness: 0.4, metalness: 0.7 });
-    this.shells = Array.from({ length: AIMS }, () => hidden(shadowed(new THREE.Mesh(ball, iron))));
+    this.shells = Array.from({ length: AIMS }, () => hidden(new THREE.Mesh(ball, iron)));
 
     this.stage.onLayout = (tall) => this.layout(tall);
     if (options.first) {
@@ -507,7 +491,12 @@ class SeaScene extends Table3D implements SeaShow {
   }
 
   private launch(side: Side, ship: Ship): Boat {
-    const boat = new Boat(ship, this.shapeOf(ship.kind), this.paint);
+    const boat = new Boat(
+      ship,
+      this.shapeOf(ship.kind),
+      this.paint,
+      contact(this.stage.look, 1.2, 0.012),
+    );
     this.berth(boat, side, false);
     this.stage.scene.add(boat);
     return boat;
