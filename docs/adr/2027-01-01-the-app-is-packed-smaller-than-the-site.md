@@ -33,9 +33,9 @@ That leaves 28 MB of web files: 10 of music, 7 of engine, 3 each of comics and a
 
 ## Consequences
 
-- 10 MB can't be reached by compressing: the music and the engine alone are 17. It takes one of these, each a decision of its own:
-  - Music and comics that Google Play brings after the install (Play Asset Delivery). The app would no longer have everything from the first moment.
-  - Truco's engine in TypeScript, in place of Python.
+- The release APK is 30 MB. 10 MB can't be reached by compressing: the music and the engine alone are 17. It takes both of these, each a decision of its own, and then it is just under:
+  - Music and comics (13 MB) that Google Play brings after the install (Play Asset Delivery). The app would no longer have everything from the first moment.
+  - Truco's engine in TypeScript, in place of Python (7 MB).
 - The engine takes about 0.1 s more to start on a computer.
 - The build takes a minute more, and needs ffmpeg.
 - A picture's name doesn't say its format in the app. The stickers stay WebP, which is all that WhatsApp takes.
