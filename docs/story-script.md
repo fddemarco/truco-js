@@ -52,7 +52,7 @@ The partido against Roca isn’t part of the Mundial, which you have already won
 ## How it is told
 
 - **What is told and what is said go in a box** under the drawing, as in the games of the nineties: who speaks, their face, and the line written letter by letter. One to three lines to a drawing, of some twelve words each. The narrator speaks to you.
-- **Over the drawing** there are only cantos, a laugh or a score, in six words at most. The other balloons of chapters 5 and 6 below were written before the box: they go in it, with the lines that tell the rest still to be written.
+- **Over the drawing** there are only cantos, a laugh or a score, in six words at most.
 - One drawing at a time fills the screen, always wide (16:9), and the camera may move over it. Each tap brings the next one. The first number of a drawing is its scene.
 - A drawing of “the whole width”, “half a page” or “a whole page” is one that needs weight: the player gives it a flash, a slower camera or more time.
 - “In slices” is one drawing cut in columns, and the player shows them one after the other.
@@ -551,7 +551,9 @@ The champion who walks out is never given a face before 4.3, so the box never sh
 
 ## Chapter 6: Otro cuatro
 
-39 drawings, 10 of them transitions.
+39 drawings, 10 of them transitions. Its pictures are being made, and what the box says is a first draft.
+
+The player has just won the last partido, so the box starts there: Roca asked for another, and they played all night.
 
 He believes the last bluff for a good reason. One mano before, with exactly the same face, you did have the ancho.
 
@@ -562,7 +564,7 @@ He believes the last bluff for a good reason. One mano before, with exactly the 
 - **Roca’s table:** two rows of matches in squares, each ending under something: his under the thermos, yours under your elbow. The deck, two mates, the cold thermos, an empty plate with crumbs, the beret on one corner, and beside it, face up, the lucky four of cups with its bent corner. The three old cards stay in your pocket until 5.1.
 - **The rest of the room:** chairs still upside down on the other tables. The suit bag on the rack, dry now. The old photo on the right-hand wall, and next to it a nail with nothing on it.
 - **Roca:** in the suit, a little less perfect as the night goes on. First the tie is loose, then a lock of white hair falls on his forehead.
-- **You:** the black sweater, with the sleeves rolled up and shadows under your eyes.
+- **You:** the black sweater.
 - **Behind the bar:** the pupil, Cantera, Escribana and Promesera, squeezed together with only their eyes and hats above the zinc. Broken pieces of a cup on the floor.
 - **How we see it:** 0.1 and 0.2 from the pavement opposite. 1.1 from the side, both of you in profile, with the window between you. 1.2 and 2.4 straight from the front, at exactly the same distance: you from the waist up, your cards against your chest, nothing behind. 1.3, 3.1 and 3.2 from your chair. 1.4, 1.4a, 2.1 and 3.4 from above the felt. 2.2 and 2.3 very near your face. 4.1 very near the moustache. 4.2 from the side again, with the sun coming in. 4.2a from behind the bar, between two hats. 4.3 from the table. 4.3a from above.
 - **The old cards (5.1 to 5.4):** from Roca’s side of the table, so that we see them as he does. The string is thin and grey, with a knot that has gone hard, and it holds the last match against the top card. Behind him, out of focus, Promesera has a hand over her mouth.
@@ -582,47 +584,47 @@ He believes the last bluff for a good reason. One mano before, with exactly the 
 
 ### What happens in each drawing
 
-| Drawing | What we see | Words | Tags |
-| --- | --- | --- | --- |
-| 0.1 | The club from the street, deep in the night. It rains, and one window is lit. |  | NEW, TRANSITION |
-| 0.2 | The same view. The rain has stopped, the sky turns pink, and the window is still lit. |  | REUSE 0.1 (light), TRANSITION |
-| 1.1 | It is getting light. The two of you are still at it, among squares of matches, with the beret and the lucky four beside you. |  | NEW ×2, KEY |
-| 1.2 | You, sitting, without moving a muscle. | Truco. | NEW ×2, KEY, GAMEPLAY |
-| 1.3 | Roca studies your lip. Nothing. | Quiero. | REUSE chapter 5, 5.1 (face), GAMEPLAY |
-| 1.4 | You had it: the ancho de espadas. He nods, just a little. |  | NEW, KEY, GAMEPLAY |
-| 1.4a | Roca’s hands gather the cards, the ancho the last of them. He shuffles, and three cards slide across the table again. |  | NEW, TRANSITION |
-| 2.1 | The next mano. Your cards: a five and two fours. |  | REUSE chapter 1, 4.1 (+ another four), GAMEPLAY, MOTIF |
-| 2.2 | Your teeth go to your lip. |  | REUSE chapter 1, 4.2 (clothes) ×2, KEY, MOTIF |
-| 2.3 | They stop. You put on Roca’s own face, eyebrow and all. |  | NEW ×2, KEY |
-| 2.4 | Exactly the drawing of 1.2, at the same size. | Truco. | REUSE 1.2 (same), KEY, GAMEPLAY |
-| 3.1 | In three slices: Roca looks at your lip, at your hands, and remembers the ancho of 1.4. |  | NEW, KEY |
-| 3.2 | His hand stops in the air. You see it. |  | REUSE chapter 3, 2.2 (clothes), KEY, MOTIF |
-| 3.3 | He puts his cards down. | No quiero. | REUSE chapter 1, 5.2 (clothes), GAMEPLAY |
-| 3.4 | The whole width: you turn your card over. A four. |  | NEW, KEY, GAMEPLAY, MOTIF |
-| 4.1 | His moustache trembles. |  | REUSE chapter 1, 5.4 (clothes) |
-| 4.2 | Half a page: Roca laughs, and this time you laugh with him. | ¡Ja, ja, ja! | NEW ×2, KEY |
-| 4.2a | Something breaks behind the bar. Still laughing, the two of you turn your heads. |  | NEW ×2, TRANSITION |
-| 4.3 | Behind the bar, everyone who was spying: the pupil, Cantera, Escribana and Promesera. | ¿Otra vez? | NEW ×2 |
-| 4.3a | They come out one by one and stand around the table. You stop laughing, and put your hand in your pocket. |  | NEW ×2, TRANSITION |
-| 5.1 | You put the three old cards in front of him, still tied and face down, with the match on top. He stops laughing. |  | NEW ×2, MOTIF |
-| 5.2 | He undoes the string, and the match rolls to one side. He turns over his own cards: ancho de espadas, ancho de bastos, siete de espadas. |  | NEW, KEY, GAMEPLAY, MOTIF |
-| 5.3 | He looks at them for a while. | Ganaba… y me lo perdí. | NEW, KEY |
-| 5.4 | He leaves the three cards there, and puts your four in his pocket. The match is still on the felt. |  | NEW, KEY, MOTIF |
-| 5.5 | He picks up the match and holds it between two fingers. With the other hand he turns the thermos upside down over his mate: one drop. |  | NEW, KEY, MOTIF |
-| 5.5a | He walks round behind the bar with the match and the matchbox, and everyone makes way. We see his back, with IGNITRO across it. In front of him are the gas ring and its kettle. |  | NEW ×2, TRANSITION |
-| 5.6 | Very near: he strikes the match on the side of the matchbox. It bursts into flame and lights his face from below. |  | NEW, KEY, MOTIF |
-| 5.7 | In three slices. His left hand turns the brass knob of the gas. His right hand brings the burning match to the ring. The gas catches, and a circle of blue flames runs all the way round. |  | NEW, KEY |
-| 5.8 | He sets the kettle on the blue flames. The match, blown out and black, smokes between his fingers. Steam is starting to come out of the spout. |  | NEW, KEY |
-| 5.9 | He pours the hot water from the kettle into the mate and hands it to you across the bar. Behind him, the ring is still burning. |  | NEW ×2, KEY |
-| 5.9a | While you drink, he goes to the old photo and looks at himself in it. He starts to take off the jacket. |  | NEW, TRANSITION |
-| 6.1 | He hangs his champion’s jacket on your shoulders. The sleeves cover your hands, and IGNITRO covers your whole back. | Te queda grande. | NEW ×2, MOTIF |
-| 6.1a | Everyone squeezes in around you and that jacket, in front of an old camera. The flash fills half the drawing with white. |  | NEW ×2, TRANSITION |
-| 6.2 | On the wall, a new photo next to the old one, with everybody laughing. From its frame hangs the lucky four. |  | NEW ×2, MOTIF |
-| 6.2a | Another night, with rain on the window. In the glass of the new photo, the door of the club opens. |  | NEW, TRANSITION |
-| 6.3 | At the door, wet from the rain, Tiburón. He and Roca look at each other. |  | NEW |
-| 6.4 | Roca’s foot pushes out a chair. Only the foot and the empty chair, with a lot of floor around them. The next tap waits one second. |  | NEW, KEY |
-| 6.4a | Tiburón’s wet hand takes the back of that chair. |  | NEW, TRANSITION |
-| 6.5 | A whole page, from the street, through the lit window: everyone brings a chair to one table. The nearest is Promesera’s, next to Roca. He deals, and he is looking at you. |  | NEW ×2, KEY |
+| Drawing | Shot | What we see | Over the picture | In the box | Tags |
+| --- | --- | --- | --- | --- | --- |
+| 0.1 | `night` | The club from the street, deep in the night. It rains, and one window is lit. |  | Le ganaste a Roca. Y Roca pidió la revancha. | NEW, TRANSITION |
+| 0.2 | `dawn` | The same view. The rain has stopped, the sky turns pink, and the window is still lit. |  | Y después, otra. | REUSE 0.1 (light), TRANSITION |
+| 1.1 | `still` | It is getting light. The two of you are still at it, among squares of matches, with the beret and the lucky four beside you. |  | Amanece. Ninguno de los dos se quiere ir. | NEW ×2, KEY |
+| 1.2 | `ancho` | You, sitting, without moving a muscle. | ¡TRUCO! |  | NEW ×2, KEY, GAMEPLAY |
+| 1.3 | `studies` | Roca studies your lip. Nothing. |  | Roca te mira el labio. Nada.<br>**Roca:** Quiero. | REUSE chapter 5, 5.1 (face), GAMEPLAY |
+| 1.4 | `had` | You had it: the ancho de espadas. He nods, just a little. |  | El ancho de espadas. Esta vez lo tenías. | NEW, KEY, GAMEPLAY |
+| 1.4a | `gathers` | Roca’s hands gather the cards, the ancho the last of them. He shuffles, and three cards slide across the table again. |  | Otra mano. | NEW, TRANSITION |
+| 2.1 | `cards` | The next mano. Your cards: a five and two fours. |  | Un cinco y dos cuatros. Como la primera noche. | REUSE chapter 1, 4.1 (+ another four), GAMEPLAY, MOTIF |
+| 2.2 | `lip` | Your teeth go to your lip. |  | Los dientes se te van solos al labio. | REUSE chapter 1, 4.2 (clothes) ×2, KEY, MOTIF |
+| 2.3 | `mask` | They stop. You put on Roca’s own face, eyebrow and all. |  | Y se frenan. Ponés la cara de Roca. | NEW ×2, KEY |
+| 2.4 | `bluff` | Exactly the drawing of 1.2, at the same size. | ¡TRUCO! |  | REUSE 1.2 (same), KEY, GAMEPLAY |
+| 3.1 | `reads` | In three slices: Roca looks at your lip, at your hands, and remembers the ancho of 1.4. |  | Te mira el labio. Te mira las manos.<br>Y se acuerda del ancho. | NEW, KEY |
+| 3.2 | `doubt` | His hand stops in the air. You see it. |  | Dudó. | REUSE chapter 3, 2.2 (clothes), KEY, MOTIF |
+| 3.3 | `folds` | He puts his cards down. |  | **Roca:** No quiero. | REUSE chapter 1, 5.2 (clothes), GAMEPLAY |
+| 3.4 | `four` | The whole width: you turn your card over. A four. |  | Un cuatro. | NEW, KEY, GAMEPLAY, MOTIF |
+| 4.1 | `trembles` | His moustache trembles. |  |  | REUSE chapter 1, 5.4 (clothes) |
+| 4.2 | `laugh` | Half a page: Roca laughs, and this time you laugh with him. | ¡Ja, ja, ja! | Esta vez se ríen los dos. | NEW ×2, KEY |
+| 4.2a | `crash` | Something breaks behind the bar. Still laughing, the two of you turn your heads. |  | Algo se rompe detrás de la barra. | NEW ×2, TRANSITION |
+| 4.3 | `spies` | Behind the bar, everyone who was spying: the pupil, Cantera, Escribana and Promesera. |  | **Novata:** ¿Otra vez? | NEW ×2 |
+| 4.3a | `around` | They come out one by one and stand around the table. You stop laughing, and put your hand in your pocket. |  | Salen de a uno y rodean la mesa.<br>Te acordás de lo que traés en el bolsillo. | NEW ×2, TRANSITION |
+| 5.1 | `parcel` | You put the three old cards in front of him, still tied and face down, with the match on top. He stops laughing. |  | Tres cartas que nadie miró en todos estos años. | NEW ×2, MOTIF |
+| 5.2 | `untied` | He undoes the string, and the match rolls to one side. He turns over his own cards: ancho de espadas, ancho de bastos, siete de espadas. |  | Ancho de espadas, ancho de bastos, siete de espadas.<br>No podía perder. | NEW, KEY, GAMEPLAY, MOTIF |
+| 5.3 | `missed` | He looks at them for a while. |  | **Roca:** Ganaba… y me lo perdí. | NEW, KEY |
+| 5.4 | `pocket` | He leaves the three cards there, and puts your four in his pocket. The match is still on the felt. |  | Esas tres las deja en la mesa.<br>La que se guarda es tu cuatro. | NEW, KEY, MOTIF |
+| 5.5 | `drop` | He picks up the match and holds it between two fingers. With the other hand he turns the thermos upside down over his mate: one drop. |  | Queda el fósforo de aquel último tanto.<br>**Roca:** Y nos quedamos sin agua. | NEW, KEY, MOTIF |
+| 5.5a | `stove` | He walks round behind the bar with the match and the matchbox, and everyone makes way. We see his back, with IGNITRO across it. In front of him are the gas ring and its kettle. |  | Todos le abren paso. | NEW ×2, TRANSITION |
+| 5.6 | `match` | Very near: he strikes the match on the side of the matchbox. It bursts into flame and lights his face from below. |  | El tanto que le faltaba. | NEW, KEY, MOTIF |
+| 5.7 | `ring` | In three slices. His left hand turns the brass knob of the gas. His right hand brings the burning match to the ring. The gas catches, and a circle of blue flames runs all the way round. |  |  | NEW, KEY |
+| 5.8 | `kettle` | He sets the kettle on the blue flames. The match, blown out and black, smokes between his fingers. Steam is starting to come out of the spout. |  | Al final, sirvió para algo. | NEW, KEY |
+| 5.9 | `mate` | He pours the hot water from the kettle into the mate and hands it to you across the bar. Behind him, the ring is still burning. |  | **Roca:** Tomá.<br>El primer mate es para vos. | NEW ×2, KEY |
+| 5.9a | `mirror` | While you drink, he goes to the old photo and looks at himself in it. He starts to take off the jacket. |  | Roca se mira en la foto. Y se saca el saco. | NEW, TRANSITION |
+| 6.1 | `jacket` | He hangs his champion’s jacket on your shoulders. The sleeves cover your hands, and IGNITRO covers your whole back. |  | **Roca:** Te queda grande. | NEW ×2, MOTIF |
+| 6.1a | `camera` | Everyone squeezes in around you and that jacket, in front of an old camera. The flash fills half the drawing with white. |  | Entran todos, bien apretados. | NEW ×2, TRANSITION |
+| 6.2 | `photos` | On the wall, a new photo next to the old one, with everybody laughing. From its frame hangs the lucky four. |  | Ahora hay dos fotos en la pared.<br>De la nueva cuelga un cuatro de copas. | NEW ×2, MOTIF |
+| 6.2a | `glass` | Another night, with rain on the window. In the glass of the new photo, the door of the club opens. |  | Otra noche de lluvia. Alguien abre la puerta. | NEW, TRANSITION |
+| 6.3 | `visitor` | At the door, wet from the rain, Tiburón. He and Roca look at each other. |  | Tiburón. En el club no habla nadie. | NEW |
+| 6.4 | `chair` | Roca’s foot pushes out a chair. Only the foot and the empty chair, with a lot of floor around them. The next tap waits one second. |  |  | NEW, KEY |
+| 6.4a | `takes` | Tiburón’s wet hand takes the back of that chair. |  |  | NEW, TRANSITION |
+| 6.5 | `window` | A whole page, from the street, through the lit window: everyone brings a chair to one table. The nearest is Promesera’s, next to Roca. He deals, and he is looking at you. |  | En la mesa donde no se sentaba nadie, no entra una silla más. | NEW ×2, KEY |
 
 ## Cards and rules, checked
 
