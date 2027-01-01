@@ -1,8 +1,9 @@
 /**
  * The learning path's progress on this device (localStorage): each finished level with its
- * best score. Levels are never locked; the path only suggests the next one.
+ * best score. The path only suggests the next one, which is never one still locked (`./open`).
  */
 import { LEVELS, type Level } from "./levels";
+import { isLocked } from "./open";
 
 const KEY = "tutorial:progress";
 
@@ -48,9 +49,9 @@ export function resetProgress(): void {
   save();
 }
 
-/** The first level not finished yet, in the path's order, or undefined once it is done. */
+/** The first open level not finished yet, in the path's order, or undefined once it is done. */
 export function nextLevel(): Level | undefined {
-  return LEVELS.find((level) => !progress.done[level.id]);
+  return LEVELS.find((level) => !progress.done[level.id] && !isLocked(level.tier));
 }
 
 /** Stars for a score: 3 all right, 2 at least 70 %, else 1. */

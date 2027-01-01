@@ -308,15 +308,20 @@ const MANO_POINTS: [number, number, number][] = [
   [5, 0, 0.004],
 ];
 
-let chances: number[][] | null = null;
+/** The table of each `edge` asked for. */
+const chances = new Map<number, number[][]>();
 
 /**
  * W(mine, theirs): the chance of winning the partido to 30 between equals, from the scores,
  * whoever is mano. Within 4 points of a hundred of the champion's measured chances everywhere
  * (0.7 on average).
+ *
+ * With an `edge` ε the players aren't equals: I win each uneven mano (1 + ε) times as often as
+ * between equals, and the rival (1 − ε). It is a model, for the seminar: no bot was measured.
  */
-export function partidoChance(mine: number, theirs: number): number {
-  if (!chances) {
+export function partidoChance(mine: number, theirs: number, edge = 0): number {
+  let table = chances.get(edge);
+  if (!table) {
     const total = MANO_POINTS.reduce((sum, [a, b, q]) => sum + (a === b ? q : 2 * q), 0);
     const W = Array.from({ length: TARGET + 1 }, () => new Array<number>(TARGET + 1).fill(0));
     const at = (a: number, b: number) => W[Math.min(TARGET, a)][Math.min(TARGET, b)];
@@ -325,13 +330,16 @@ export function partidoChance(mine: number, theirs: number): number {
         if (a === TARGET || b === TARGET) W[a][b] = a === b ? 0.5 : a === TARGET ? 1 : 0;
         else
           for (const [x, y, q] of MANO_POINTS) {
-            W[a][b] += (q / total) * at(a + x, b + y);
-            if (x !== y) W[a][b] += (q / total) * at(a + y, b + x);
+            if (x === y) W[a][b] += (q / total) * at(a + x, b + y);
+            else
+              W[a][b] +=
+                (q / total) * ((1 + edge) * at(a + x, b + y) + (1 - edge) * at(a + y, b + x));
           }
       }
-    chances = W;
+    table = W;
+    chances.set(edge, table);
   }
-  return chances[Math.min(TARGET, mine)][Math.min(TARGET, theirs)];
+  return table[Math.min(TARGET, mine)][Math.min(TARGET, theirs)];
 }
 
 /** The chance of winning the canto from which accepting pays at this score, in partidos. */
@@ -340,10 +348,11 @@ export function scoreBreakEven(
   theirs: number,
   querido: number,
   noQuerido: number,
+  edge = 0,
 ): number {
   return equityBreakEven(
-    partidoChance(mine + querido, theirs),
-    partidoChance(mine, theirs + querido),
-    partidoChance(mine, theirs + noQuerido),
+    partidoChance(mine + querido, theirs, edge),
+    partidoChance(mine, theirs + querido, edge),
+    partidoChance(mine, theirs + noQuerido, edge),
   );
 }

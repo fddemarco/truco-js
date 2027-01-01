@@ -24,3 +24,15 @@ export const ENVIDOS: Stake[] = [
   { name: "Real envido", querido: 3, noQuerido: 1, base: 0 },
   { name: "Envido, envido", querido: 4, noQuerido: 2, base: 0 },
 ];
+
+/** 10 to the `n`, as an axis writes it. */
+export const power = (n: number): string =>
+  `10${[...String(n)].map((digit) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(digit)]).join("")}`;
+
+/** How many, short: 7.770, or 1,6 × 10¹⁸ when nobody would read the digits. */
+export function count(n: number): string {
+  if (n < 1e6) return Math.round(n).toLocaleString(i18n.locale, { useGrouping: "always" });
+  const exponent = Math.floor(Math.log10(n));
+  const digits = (n / 10 ** exponent).toLocaleString(i18n.locale, { maximumFractionDigits: 1 });
+  return `${digits} × ${power(exponent)}`;
+}

@@ -73,3 +73,14 @@ it("every table variable a component uses exists", () => {
   expect(used.length).toBeGreaterThan(50);
   expect([...new Set(used)].filter((name) => !known.has(name))).toEqual([]);
 });
+
+it("a lesson is a blackboard in every look", () => {
+  for (const path of [
+    "src/lib/learn/LessonPlayer.svelte",
+    "src/lib/components/tutorial/Lesson.svelte",
+    "src/routes/truco/learn/machete/+page.svelte",
+  ])
+    expect(readFileSync(path, "utf8"), path).toMatch(
+      /data-look="pizarra"\s+class="theme-table table-panel/,
+    );
+});

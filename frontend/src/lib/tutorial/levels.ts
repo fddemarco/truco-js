@@ -1,5 +1,5 @@
 /**
- * The learning path: levels in four tiers (basic, intermediate, advanced, champion), in the
+ * The learning path: levels in five tiers (basic, intermediate, advanced, champion, seminar), in the
  * order they are best taken. Each is one part of the game in a few short steps. Text is inline
  * markdown with LaTeX math in `$…$` (displayed: `$$…$$`), rendered by `./markdown`. Lesson text
  * is game content in both languages (like the reglamento pages); answers are checked with
@@ -8,7 +8,7 @@
  * How to write a step (`content.test.ts` checks what it can): one idea, in a few short
  * sentences, about the game and nothing else (not the app, how a number was measured or what
  * someone asked), and a picture or a chart instead of a list of numbers. The rule a step
- * teaches is cited in a comment, not in its text.
+ * teaches is cited in a comment, not in its text. The seminar has rules of its own (`./seminar`).
  */
 import type { Format, RuleMode } from "$lib/api/client";
 import type { Sena } from "$lib/avatar/avatar";
@@ -18,6 +18,7 @@ import { ADVANCED } from "./advanced";
 import { BASIC } from "./basic";
 import { CHAMPION_LEVELS } from "./champion";
 import { INTERMEDIATE } from "./intermediate";
+import { SEMINAR } from "./seminar";
 import type { EnvidoCall } from "./truco";
 
 export type Text = Record<Locale, string>;
@@ -43,12 +44,32 @@ export type StatKey =
   | "equilibrium"
   | "habits"
   | "habitsStrong"
-  | "rivals";
+  | "rivals"
+  | "hiddenDeals"
+  | "rivalPrice"
+  | "sampleSize"
+  | "mirrorStep"
+  | "generations"
+  | "sena"
+  | "faltaRaise"
+  | "cycle"
+  | PaperBar;
+
+/** The seminar's charts of what was measured, and not worked out (`./paper`). */
+export const PAPER_BARS = [
+  "ablation",
+  "guesses",
+  "oneHabit",
+  "matches",
+  "league",
+  "origins",
+] as const;
+export type PaperBar = (typeof PAPER_BARS)[number];
 
 /** The path's tiers: the basics, then strategy and the full table, then theory, then what the
- * strongest bot does with it. */
-export type Tier = "basic" | "intermediate" | "advanced" | "champion";
-export const TIERS: Tier[] = ["basic", "intermediate", "advanced", "champion"];
+ * strongest bot does with it, and last the theory of all of it, for whoever finished the story. */
+export type Tier = "basic" | "intermediate" | "advanced" | "champion" | "seminar";
+export const TIERS: Tier[] = ["basic", "intermediate", "advanced", "champion", "seminar"];
 
 export type Step =
   /** Reading: a title, a short text (inline markdown), and optionally cards, a seña or a chart. */
@@ -83,8 +104,9 @@ export type Step =
 export interface Level {
   id: string;
   tier: Tier;
-  /** The card it wears on the path: they climb in truco value, up to the top three bravas. */
-  card: string;
+  /** The card it wears on the path: they climb in truco value, up to the top three bravas. The
+   * seminar comes after the last card, so its classes have a number. */
+  card?: string;
   /** Two or three words: it goes under a card. */
   title: Text;
   /** One line, shown only for the level that comes next. */
@@ -95,10 +117,19 @@ export interface Level {
   practice: { format: Format; mode: RuleMode; rival?: string };
 }
 
-export const EVERY_LEVEL: Level[] = [...BASIC, ...INTERMEDIATE, ...ADVANCED, ...CHAMPION_LEVELS];
-/** The ones on the path: without the interactive mode, its lesson isn't there. */
+export const EVERY_LEVEL: Level[] = [
+  ...BASIC,
+  ...INTERMEDIATE,
+  ...ADVANCED,
+  ...CHAMPION_LEVELS,
+  ...SEMINAR,
+];
+/** The ones on the path: without the interactive mode, its lesson isn't there, and without the
+ * story, which opens it, neither is the seminar. */
 export const LEVELS: Level[] = EVERY_LEVEL.filter(
-  (level) => flags.interactive || level.practice.mode === "strict",
+  (level) =>
+    (flags.interactive || level.practice.mode === "strict") &&
+    (flags.story || level.tier !== "seminar"),
 );
 
 export function levelById(id: string): Level | undefined {

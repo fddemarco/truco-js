@@ -142,6 +142,7 @@
 {/snippet}
 
 <section
+  data-look="pizarra"
   class="theme-table table-panel mx-auto max-w-2xl space-y-4 rounded-2xl p-4 sm:p-6"
   data-testid="lesson"
 >

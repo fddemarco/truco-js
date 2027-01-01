@@ -173,7 +173,10 @@
   </div>
 {/snippet}
 
-<section class="theme-table table-panel mx-auto max-w-2xl space-y-4 rounded-2xl p-4 sm:p-6">
+<section
+  data-look="pizarra"
+  class="theme-table table-panel mx-auto max-w-2xl space-y-4 rounded-2xl p-4 sm:p-6"
+>
   <LessonBar
     back="/truco/learn"
     title={tr(level.title)}

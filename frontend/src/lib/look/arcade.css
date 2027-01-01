@@ -129,6 +129,11 @@
 :root[data-look="arcade"] .table-panel::after {
   content: none;
 }
+/* A lesson is a blackboard in every look (docs/table-design.md, Lessons). */
+:root[data-look="arcade"] .table-panel[data-look="pizarra"] {
+  --slate: var(--table-panel);
+  --edge: var(--table-panel-edge);
+}
 /* A whole table: the paint is the table. */
 :root[data-look="arcade"] :is(.table-panel.fixed.inset-0, .scene, .scene.desk) {
   background: none;

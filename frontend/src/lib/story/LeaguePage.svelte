@@ -161,6 +161,9 @@
     {#if story().final}
       <p>{t("truco.story.finalWon")}</p>
       <Prizes won={[SECRET]} />
+      <a class="box flex items-center gap-3 text-left font-bold text-amber-200" href="/truco/learn">
+        <Icon name="notes" class="h-6 w-6 shrink-0" />{t("truco.story.seminar")}
+      </a>
     {:else}
       <p>{t("truco.story.to", { target: FINAL_TARGET })}</p>
     {/if}

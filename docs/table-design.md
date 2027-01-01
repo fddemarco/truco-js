@@ -216,6 +216,12 @@ Moving paint, slate panels, chunky buttons, sturdy lettering.
 - **The colours keep their meaning:** teams, envido, truco, quiero and no quiero are the same families as below, as flat inks. Long reading (the reglamentos) keeps a plain letter.
 - **Its letter is read at a glance.** Rubik: sturdy, with soft corners, and every number clear when small. No pixel fonts: the first one (Jersey 10) was hard to read.
 
+### Lessons
+
+- **A lesson is a blackboard in every look,** and so is the machete: writing and formulas read better on a plain dark board than on wood grain.
+- **The board is the theme Pizarra on that panel only** (`data-look="pizarra"`), never a second set of colours. What goes in a lesson takes its colours from the variables, like a table.
+- The learning path and the rest of the page keep the player's look.
+
 ## Day and night
 
 Night follows the device until the player chooses in Ajustes > Aspecto; the choice is kept in the browser. No header has a button for it, nor for the language, which follows the device too until it is chosen in the settings.

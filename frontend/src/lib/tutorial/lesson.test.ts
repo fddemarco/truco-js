@@ -1,11 +1,11 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { expected, isRight, optionsFor } from "./lesson";
-import { LEVELS, TIERS, type Step } from "./levels";
+import { EVERY_LEVEL, LEVELS, TIERS, type Step } from "./levels";
 import { card, rank } from "./truco";
 
 describe("lesson steps", () => {
-  const questions = LEVELS.flatMap((level) =>
+  const questions = EVERY_LEVEL.flatMap((level) =>
     level.steps.map((step, i) => [`${level.id} #${i + 1} (${step.kind})`, step] as const),
   ).filter(([, step]) => step.kind !== "info");
 
@@ -45,10 +45,12 @@ describe("lesson steps", () => {
   });
 
   it("is a path: the tiers in order, on cards that climb in truco value", () => {
-    const order = LEVELS.map((level) => TIERS.indexOf(level.tier));
+    const order = EVERY_LEVEL.map((level) => TIERS.indexOf(level.tier));
     expect(order).toEqual([...order].sort());
-    for (const tier of TIERS) expect(LEVELS.some((level) => level.tier === tier)).toBe(true);
-    const codes = LEVELS.map((level) => level.card);
+    for (const tier of TIERS) expect(EVERY_LEVEL.some((level) => level.tier === tier)).toBe(true);
+    // The seminar comes after the last card: its classes have none.
+    const codes = LEVELS.flatMap((level) => level.card ?? []);
+    for (const level of EVERY_LEVEL) expect(!level.card).toBe(level.tier === "seminar");
     expect(new Set(codes).size).toBe(codes.length);
     const ranks = codes.map((code) => rank(card(code)));
     expect(ranks).toEqual([...ranks].sort((x, y) => x - y));
@@ -59,7 +61,7 @@ describe("lesson steps", () => {
   });
 
   it("covers 1 v 1 and 3 v 3, with a practice game for each level", () => {
-    expect(new Set(LEVELS.map((l) => l.id)).size).toBe(LEVELS.length);
+    expect(new Set(EVERY_LEVEL.map((l) => l.id)).size).toBe(EVERY_LEVEL.length);
     expect(LEVELS.some((l) => l.practice.format === "pica_pica")).toBe(true);
     expect(LEVELS.some((l) => l.practice.format !== "pica_pica")).toBe(true);
   });

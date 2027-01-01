@@ -7,13 +7,24 @@ paths:
 
 # Truco's learning path
 
-Four tiers (basic, intermediate, advanced, champion) of levels, each level a card on the felt, none locked. The pages are under `/truco/learn`.
+Four tiers (basic, intermediate, advanced, champion) of levels, each level a card on the felt, none locked, and then the seminar. The pages are under `/truco/learn`.
 
 - `levels.ts` has `LEVELS` in the path's order, and each tier its file. A step's text is `{ es, en }`, with LaTeX between `$`.
 - **The numbers are worked out, never typed.** `truco.ts` has the rules and the odds as pure functions, and `lesson.ts` gets each step's answer from them.
 - **The champion's tier follows the champion.** `champion.test.ts` plays it in the position of every question, so a promotion that changes a move fails there: run `pnpm lab habits` (it writes `habits.json`, which the lessons and their charts read), then rewrite the lesson.
 - A level ends in a practice game (`practice.ts`) on this device: against the bots, or the level's own `rival`.
 - The machete (`/truco/learn/machete`) is the quick counts (`thumbs.ts`) and each formula over its chart.
+
+## The seminar (`seminar.ts`)
+
+The paper about the bots (`lib/bots/notebook/research/2026-12-30-state-of-the-bots.md`) as the classes of a doctorate ([why](../../docs/ui-decisions/2027-01-01-a-doctorate-after-the-story.md)).
+
+- It opens with `story().final` (`open.ts`), and without the `story` flag it isn't on the path. Never say what the end of the story is: it is a secret. To try it: `/dev`, Historia, Terminada.
+- Its classes have a number and no card.
+- What can be worked out is a pure function of `theory.ts`. What was measured is in `paper.ts`, and `paper.test.ts` reads each number again from the paper's tables: change the paper first.
+- **It has rules of its own:** its formulas, the numbers measured and how the bots learnt belong in it, in up to 90 words a step. The rest of "Writing a lesson" holds: both languages, one chart per step, no tables, no arrows.
+- Each class ends in a thesis about truco that a player can use. It says no more than the paper shows: what was measured once, or in six partidos, says so.
+- A number in a text needs its check in `seminar.test.ts`.
 
 ## Charts (`components/tutorial/charts/`)
 

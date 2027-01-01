@@ -777,6 +777,7 @@ const messages = gameMessages({
     "truco.story.final.roca":
       "Tiburón fue el mejor alumno que tuve. Esa final se la iba ganando yo, 29 a 3, y me fui: ni él pudo hacer que el truco me volviera a gustar. Con vos me gusta. Sentate.",
     "truco.story.finalWon": "Le ganaste al verdadero campeón.",
+    "truco.story.seminar": "Se abrió el doctorado en truco.",
     "truco.story.start.title": "¿Quién sos?",
     "truco.story.start.go": "Empezar",
     "truco.story.barrial": "Liga barrial",
@@ -1680,6 +1681,7 @@ const messages = gameMessages({
     "truco.story.final.roca":
       "Tiburón was the best student I ever had. I was beating him in that final, 29 to 3, and I left: not even he could make me enjoy truco again. With you I do. Sit down.",
     "truco.story.finalWon": "You beat the true champion.",
+    "truco.story.seminar": "The doctorate in truco is open.",
     "truco.story.start.title": "Who are you?",
     "truco.story.start.go": "Start",
     "truco.story.barrial": "Neighbourhood league",
