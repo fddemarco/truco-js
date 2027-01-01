@@ -116,8 +116,10 @@ const table = extract(({ document, window }) => {
           r.bottom > window.innerHeight + r.height / 2)
       );
     });
-  // What takes the touch meant for a move: the hand over the panel, or the panel over the hand.
-  const under = all(".panel button, [data-testid=hand-card]")
+  // What takes the touch meant for a move: the hand over the panel, or the panel over the hand. Not
+  // the rarer moves of the interactive, which open on top of the cards (docs/ui-decisions/).
+  const over = !!scene.querySelector('[data-testid="more-moves"]');
+  const under = (over ? [] : all(".panel button, [data-testid=hand-card]"))
     .filter(shown)
     .filter((e) => {
       const r = e.getBoundingClientRect();
@@ -272,6 +274,11 @@ const sitDown = registerCustomAction(
       mode,
       bots: { [size]: bot },
     });
+    // Off for players while there is no online play: a build that has it listens to this (/dev).
+    if (!strict)
+      keep("flags.draft", {
+        draft: { features: { interactive: { site: true } } },
+      });
     keep("locale", "es");
     keep("log:level", "info");
     window.sessionStorage.setItem(SETUP, JSON.stringify(choice));
@@ -288,8 +295,9 @@ const CELLS = ([2, 4, 6] as const).flatMap((players) =>
     }),
   ),
 );
+const STRICT = 8 * CELLS.length;
 /** Table `n`: the first 15 are each size in each version, and the next ones those again, with
- * another mix of the rest. */
+ * another mix of the rest. From 120 on, all of them again in the interactive mode. */
 function tableNumber(n: number): Setup {
   const cell = CELLS[n % CELLS.length];
   const mix = Math.floor(n / CELLS.length) + (n % CELLS.length);
@@ -297,7 +305,7 @@ function tableNumber(n: number): Setup {
   return {
     ...cell,
     number: n,
-    strict: true,
+    strict: n < STRICT,
     target: cell.scoring.target ?? (mix & 1 ? 15 : 30),
     redondas: many && !!(mix & 2),
     wholeTeam: many && !!(mix & 4),
@@ -313,7 +321,8 @@ const another = () =>
   sitDown(
     tableNumber(
       setup.current
-        ? (setup.current.number + CELLS.length) % (8 * CELLS.length)
+        ? ((setup.current.number + CELLS.length) % STRICT) +
+            (setup.current.strict ? 0 : STRICT)
         : first.current,
     ),
   );

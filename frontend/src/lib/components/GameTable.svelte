@@ -410,6 +410,7 @@
   const timedSenas = $derived(view.mode === "interactive" && view.seats.length > 2);
   // Señas in this game at all (strict mode's are moves of the turn): the seña bar's place.
   const senasHere = $derived(senasInGame(view) && (timedSenas || view.mode === "strict"));
+  const inDuelo = $derived(view.hand_kind === "pica_pica");
   // The seña being made, shown on the viewer's own face while held: a key, the bar, the
   // phone's tray or the camera (never the server's copy, which only arrives once it is sent).
   let making = $state<{ code: string; sena: Sena; spot: BodySpot } | null>(null);
@@ -423,12 +424,16 @@
   function canSena(sena: Sena): boolean {
     if (onlyFaces) return view.me !== null;
     if (view.me === null || !senasHere) return false;
-    if (timedSenas) return !!onSena;
+    // Not between manos, nor once out of this one (8.1). From outside a duelo, it is a trap the
+    // rules leave open (15.6).
+    if (timedSenas) return !!onSena && !!view.phase && (view.seats[view.me].active || inDuelo);
     return !busy && view.actions.some((a) => a.kind === "sena" && a.sena === sena);
   }
   /** A seña made and let go: a move of the turn in strict mode, a timed seña otherwise. */
   function senaMade(sena: Sena, _spot: BodySpot, durationMs: number) {
     if (onlyFaces) return onFace?.(sena, durationMs);
+    // Let go once the mano was over: too late, and it says nothing.
+    if (timedSenas && !canSena(sena)) return;
     const move = senaMove(sena, durationMs, busy ? [] : view.actions, timedSenas && !!onSena);
     if (move?.kind === "act") onAct(move.action);
     else if (move) onSena?.(move.sena, move.spot, move.durationMs);

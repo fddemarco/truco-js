@@ -120,7 +120,8 @@ export class TrucoSession extends TableSession<GameView, Beat> {
 
   async sena(s: Sena, spot: BodySpot, durationMs: number): Promise<void> {
     const token = this.token;
-    if (!token) return;
+    // The screen may still be playing a mano that is over: nobody is left to see it.
+    if (!token || (this.latest && !this.latest.phase)) return;
     await this.send(
       api.POST("/api/games/{game_id}/sena", {
         params: { path: { game_id: this.gameId }, header: seatHeader(token) },
@@ -133,6 +134,7 @@ export class TrucoSession extends TableSession<GameView, Beat> {
           since: this.since(),
         },
       }) as Promise<ApiResult<unknown>>,
+      [400], // the mano ended while it was being made: late too
     );
   }
 

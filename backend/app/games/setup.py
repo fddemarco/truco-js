@@ -146,7 +146,7 @@ def scoring_info() -> ScoringInfo:
                 family="truco",
                 chain=list(chain),
                 quiero=REGLAMENTO.truco_quiero(calls),
-                no_quiero=REGLAMENTO.truco_no_quiero(calls, calls[:-1]),
+                no_quiero=REGLAMENTO.truco_no_quiero(calls),
             )
         )
     return ScoringInfo(target=REGLAMENTO.target, chains=chains)

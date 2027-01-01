@@ -368,6 +368,19 @@ describe("GameTable", () => {
     expect(onSena).toHaveBeenCalledWith("sena_12", "nariz", 700);
   });
 
+  it("makes no timed seña between manos, nor once out of the mano (8.1)", async () => {
+    vi.useFakeTimers();
+    const out = makeView().seats.map((s) => ({ ...s, active: s.seat !== 0 }));
+    for (const over of [{ phase: null }, { seats: out }]) {
+      const { onSena } = setup(makeView({ mode: "interactive", ...over }));
+      await fireEvent.keyDown(window, { code: "Digit8" });
+      vi.advanceTimersByTime(SENA_PRESS_MS + 700);
+      await fireEvent.keyUp(window, { code: "Digit8" });
+      expect(onSena).not.toHaveBeenCalled();
+      cleanup();
+    }
+  });
+
   it("makes no seña from a key brushed for less than its press", async () => {
     vi.useFakeTimers();
     const { onSena } = setup(makeView({ mode: "interactive" }));

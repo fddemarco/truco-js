@@ -71,7 +71,7 @@ class Match:
         self.warnings = [0, 0]  # advertencias disciplinarias per team
         self.result: MatchResult | None = None
         # Interactive reclamos about the last mano stay open until the next deal (11.7, 15.9).
-        self._claimable: Contest | None = None
+        self._claimable: PicaPicaHand | Contest | None = None
         self._last_hand: Contest | PicaPicaHand | None = None
         self._before_last: tuple[list[int], bool] = ([0, 0], False)
 
@@ -125,16 +125,23 @@ class Match:
         if self.hand is not None:
             return self.hand.actions_for(seat)
         if self._claimable is not None:
-            return self._claimable.actions_for(seat)
+            return self._claimed(seat).actions_for(seat)
         return []
+
+    def _claimed(self, seat: int) -> Contest:
+        """What `seat` can still claim about once the mano is over: in a pica-pica, its duelo."""
+        hand = self._claimable
+        assert hand is not None
+        if isinstance(hand, Contest):
+            return hand
+        return next((d for d in hand.duels if seat in d.seats), hand.current)
 
     def play(self, action: Action, seat: int | None = None) -> None:
         if self.hand is None:
             if action.kind == ActionKind.RECLAMAR and seat is not None:
                 if action not in self.actions_for(seat):
                     raise MatchError("no reclamo open for this seat")
-                assert self._claimable is not None
-                self._claimable.apply(action, seat)
+                self._claimed(seat).apply(action, seat)
                 self._rescore_last_hand()
                 return
             raise MatchError("no mano in progress")
@@ -212,8 +219,7 @@ class Match:
         self._before_last = (list(self.score), self.pica_pica_started)
         self._last_hand = self.hand
         if self.config.interactive:
-            hand = self.hand
-            self._claimable = hand if isinstance(hand, Contest) else hand.duels[-1]
+            self._claimable = self.hand
         for t in (0, 1):
             self.score[t] = self.config.scoring.capped(self.score[t], points[t])
         self.history.append(HandRecord(self.hand_kind, self.dealer, points))

@@ -143,6 +143,5 @@ def refusing_ends_the_partido(contest: Contest, seat: int) -> bool:
     scoring = contest.config.scoring
     if contest.pica_pica and scoring.by_difference:
         return False  # only the whole pica-pica mano scores
-    accepted = contest.truco_calls[: contest.truco_accepted]
-    points = scoring.truco_no_quiero(contest.truco_calls, accepted)
+    points = scoring.truco_no_quiero(contest.truco_calls)
     return contest.live_scores()[other(team_of(seat))] + points >= scoring.target

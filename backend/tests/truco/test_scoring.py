@@ -93,7 +93,9 @@ def test_defaults_are_the_reglamento():
     s = REGLAMENTO
     assert s.target == 30 and s.malas_max == 15 and s.pica_pica_until == 25
     assert [s.truco_quiero(LADDER) for LADDER in ([], [T], [T, RT], [T, RT, V])] == [1, 2, 3, 4]
-    assert s.truco_no_quiero([T, RT], [T]) == 2  # 12.2
+    assert s.truco_no_quiero([T, RT]) == 2  # 12.2
+    # Skipping a level is worth what any other canto is (12.3).
+    assert [s.truco_no_quiero(c) for c in ([RT], [V], [T, V], [RT, V])] == [2, 3, 3, 3]
     pts = dict(pica_pica=False, scores=(0, 0), winner=0)
     assert s.envido_points([E, R], True, **pts) == 5
     assert s.envido_points([E, R], False, **pts) == 2  # B.3

@@ -1003,7 +1003,6 @@ class Contest:
     def _fold(self, team: int) -> None:
         """A whole team left the mano: pending cantos count as rejected (8.5, 15.7)."""
         early = self._left_early(team)
-        truco_pending = self._has_pending("truco")
         self.truco_taken_by = next(
             (p.chanter for p in self.pending if p.family == "truco" and team_of(p.chanter) != team),
             None,
@@ -1013,7 +1012,8 @@ class Contest:
             if pending.family == "envido" and team_of(pending.chanter) != team:
                 self._resolve_envido(accepted=False, chanter=pending.chanter)
         if not self.finished:
-            self._finish(other(team), rejected=truco_pending, early=early)
+            # Their own truco, with nobody to take it back from, is no canto refused.
+            self._finish(other(team), rejected=self.truco_taken_by is not None, early=early)
 
     def _left_early(self, team: int) -> bool:
         """`team` leaves before playing a card, with nothing sung in the mano: a table may count
@@ -1032,7 +1032,7 @@ class Contest:
         scoring = self.config.scoring
         accepted = [c for c in self.truco_calls if LADDER.index(c) < self.truco_accepted]
         if rejected and self.truco_calls:
-            points = scoring.truco_no_quiero(self.truco_calls, accepted)
+            points = scoring.truco_no_quiero(self.truco_calls)
         else:
             points = scoring.truco_quiero(accepted)
         if early:
@@ -1085,8 +1085,11 @@ class PicaPicaHand:
     @property
     def points(self) -> list[int]:
         """What the mano gives each team so far, as the table scores it (`PicaPicaRule`)."""
-        won = (sum(d.points[0] for d in self.duels), sum(d.points[1] for d in self.duels))
-        return list(self.config.scoring.pica_pica_points(won))
+        return list(self._given(self.duels))
+
+    def _given(self, duels: Sequence[Contest]) -> tuple[int, int]:
+        won = (sum(d.points[0] for d in duels), sum(d.points[1] for d in duels))
+        return self.config.scoring.pica_pica_points(won)
 
     @property
     def phase(self) -> Phase:
@@ -1117,8 +1120,8 @@ class PicaPicaHand:
         now = len(self.duels) - 1
         if duel == now:
             return self.current.actions_for(seat)
-        if duel == now - 1:
-            return self.duels[duel].actions_for(seat)  # reclamos until this duelo starts
+        if duel < now:
+            return self.duels[duel].actions_for(seat)  # reclamos until the next one starts (15.9)
         if duel > now and self.config.interactive and seat not in self.conceded:
             return [Action(ActionKind.MAZO)]
         return []
@@ -1133,7 +1136,7 @@ class PicaPicaHand:
         now = len(self.duels) - 1
         if duel == now:
             self.current.apply(action, seat)
-        elif duel == now - 1:
+        elif duel < now:
             claimed = self.duels[duel]
             claimed.apply(action, seat)
             if claimed.claims and claimed.claims[-1][1]:
@@ -1151,6 +1154,10 @@ class PicaPicaHand:
         self.current.interference(team)
         self._settle()
         return team
+
+    def close_claims(self) -> None:
+        for duel in self.duels:
+            duel.close_claims()
 
     def _duel_index(self, seat: int) -> int:
         return next(i for i, pair in enumerate(self.pairs) if seat in pair)
@@ -1177,9 +1184,9 @@ class PicaPicaHand:
         if self._target_reached():
             self.finished = self.match_point = True
         elif not self.current.started:
-            # The next duelo hasn't started: deal it again with the corrected score.
-            self.duels.pop()
-            self._start_next()
+            # The next duelo hasn't started, but somebody may have meddled in it (15.6).
+            before = self._given(self.duels[:-1])
+            self.current.scores = (self.scores[0] + before[0], self.scores[1] + before[1])
 
     def seat_people(self, people: frozenset[int]) -> None:
         """Which seats are played by people, for the duelo on the table and the ones to come."""
