@@ -6,13 +6,12 @@
 import type { Suit } from "$lib/cards";
 import { SUITS } from "$lib/cards";
 import { answer, cards, l, type Card, type Course, type SoloPractice } from "$lib/learn/course";
-import { cardOf, numbersOf, stacks, topValue, valueOf } from "./game";
+import { cardOf, stacks, TOP_VALUE, valueOf } from "./game";
 
 const practice: SoloPractice = { href: "/solitario/play" };
 
-/** A lesson's card as the engine's, in the deck of 40. */
-export const idOf = (c: Card) =>
-  cardOf(numbersOf(40).indexOf(c.number), SUITS.indexOf(c.suit as Suit));
+/** A lesson's card as the engine's. */
+export const idOf = (c: Card) => cardOf(c.number - 1, SUITS.indexOf(c.suit as Suit));
 const fits = (card: Card, on: Card) => stacks(idOf(card), idOf(on));
 const one = (code: string) => cards(code)[0];
 const each = (xs: Card[]) => xs.map((c) => ({ cards: [c] }));
@@ -23,7 +22,7 @@ const column = l("La última carta de la columna", "The last card of the column"
 const on1 = one("7o");
 const options1 = cards("6o 6c 5e 10b");
 const on2 = one("10c");
-const options2 = cards("9e 7e 7c 11b");
+const options2 = cards("9e 7e 9c 11b");
 const options3 = cards("1o 7e 12c 11b");
 
 // --- level 2: the pilas and the mazo ---------------------------------------------------------
@@ -67,7 +66,7 @@ export const SOLITARIO_COURSE: Course = {
             "En las siete columnas las cartas van **de mayor a menor**, y cada una sobre una de **otro palo**. No importa cuál, mientras no sea el mismo.",
             "In the seven columns the cards go **down**, each one on a card of **another suit**. Any suit will do, as long as it isn't the same.",
           ),
-          rows: [{ cards: cards("12o 11c 10e 7b") }],
+          rows: [{ cards: cards("12o 11c 10e 9b") }],
         },
         {
           kind: "choice",
@@ -86,18 +85,15 @@ export const SOLITARIO_COURSE: Course = {
         {
           kind: "choice",
           prompt: l(
-            "Con la baraja de 40, ¿qué carta va sobre la **sota de copas** (10)?",
-            "With the deck of 40, which card goes on the **sota de copas** (10)?",
+            "¿Qué carta va sobre la **sota de copas** (10)?",
+            "Which card goes on the **sota de copas** (10)?",
           ),
           rows: [{ caption: column, cards: [on2] }],
-          options: each(options2.filter((c) => numbersOf(40).includes(c.number))),
-          answer: answer(
-            options2.filter((c) => numbersOf(40).includes(c.number)),
-            (c) => fits(c, on2),
-          ),
+          options: each(options2),
+          answer: answer(options2, (c) => fits(c, on2)),
           explain: l(
-            "En la baraja del truco no hay ochos ni nueves: debajo de la sota viene el siete. De copas no puede ser, así que va el 7 de espadas.",
-            "Truco's deck has no ochos or nueves: the siete comes right below the sota. It can't be a copa, so it's the 7 de espadas.",
+            "Debajo de la sota viene el nueve. De copas no puede ser, así que va el 9 de espadas.",
+            "The nueve comes right below the sota. It can't be a copa, so it's the 9 de espadas.",
           ),
         },
         {
@@ -115,7 +111,7 @@ export const SOLITARIO_COURSE: Course = {
             "A column is empty. Which of these cards can go there?",
           ),
           options: each(options3),
-          answer: answer(options3, (c) => valueOf(idOf(c)) === topValue(40)),
+          answer: answer(options3, (c) => valueOf(idOf(c)) === TOP_VALUE),
           explain: l(
             "En una columna vacía solo va un rey, solo o con su escalera.",
             "Only a rey goes in an empty column, alone or with its run.",

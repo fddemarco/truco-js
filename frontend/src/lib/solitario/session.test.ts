@@ -4,8 +4,8 @@ import { inPlay, loadGame, loadOptions, parseGame, statsOf } from "./records";
 import { newGame, SolitarioSession, winnableSeed } from "./session.svelte";
 import { solve } from "./solver";
 
-const ONE: Options = { deck: 40, draw: 1 };
-const THREE: Options = { deck: 40, draw: 3 };
+const ONE: Options = { draw: 1 };
+const THREE: Options = { draw: 3 };
 
 /** Plays the hints to the end, the way someone lost would. */
 function win(game: SolitarioSession) {
@@ -124,7 +124,7 @@ describe("a game of solitario", () => {
   });
 
   it("finishes at once with only one card left, as a deal in a few hundred does (S6.3)", () => {
-    const game = almostWon(1630);
+    const game = almostWon(196);
     expect(game.finish).toHaveLength(1);
     game.playFinish(10);
     expect(game.won).toBe(true);
@@ -147,7 +147,8 @@ describe("what is stored", () => {
     for (const bad of [
       null,
       "x",
-      { ...good, options: { deck: 52, draw: 1 } },
+      { ...good, options: { draw: 2 } },
+      { ...good, options: { deck: 40, draw: 1 } }, // from when there was a deck of 40
       { ...good, seed: -1 },
       { ...good, moves: "draw" },
       { ...good, moves: [{ kind: "cheat" }] },
@@ -157,10 +158,15 @@ describe("what is stored", () => {
       expect(parseGame(bad)).toBeNull();
   });
 
+  it("keeps how the mazo is turned from when there was a deck of 40", () => {
+    localStorage.setItem("solo:solitario:options", '{"deck":40,"draw":3}');
+    expect(loadOptions()).toEqual(THREE);
+  });
+
   it("starts afresh from broken storage", () => {
     localStorage.setItem("solo:solitario", "{");
-    localStorage.setItem("solo:solitario:options", '{"deck":1}');
-    localStorage.setItem("solo:solitario:records", '{"40-1":{"played":"many"}}');
+    localStorage.setItem("solo:solitario:options", '{"draw":2}');
+    localStorage.setItem("solo:solitario:records", '{"48-1":{"played":"many"}}');
     expect(new SolitarioSession().options).toEqual(ONE);
     expect(statsOf(ONE).played).toBe(0);
   });

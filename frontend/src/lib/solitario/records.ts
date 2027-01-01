@@ -6,6 +6,7 @@ import { soloSave } from "$lib/solo/save";
 import {
   apply,
   deal,
+  DECK_SIZE,
   DEFAULT_OPTIONS,
   isWon,
   type Move,
@@ -25,7 +26,7 @@ export interface SavedGame {
   counted: boolean;
 }
 
-/** The records of one way to play (a deck and how many cards each turn shows). */
+/** The records of one way to play (how many cards each turn shows). */
 export interface WayStats {
   played: number;
   won: number;
@@ -39,9 +40,8 @@ const isCount = (x: unknown): x is number => Number.isInteger(x) && (x as number
 
 export function parseOptions(raw: unknown): Options | null {
   if (!isObject(raw)) return null;
-  const { deck, draw } = raw;
-  if ((deck !== 40 && deck !== 48) || (draw !== 1 && draw !== 3)) return null;
-  return { deck, draw };
+  const { draw } = raw;
+  return draw === 1 || draw === 3 ? { draw } : null;
 }
 
 function parseSource(raw: unknown): Source | null {
@@ -79,9 +79,13 @@ export function replay(game: Pick<SavedGame, "options" | "seed" | "moves">): Sta
   return states;
 }
 
+/** A game kept when there was a deck of 40, without ochos and nueves: its deal is no longer one. */
+const isOf40 = (raw: Raw) => isObject(raw.options) && raw.options.deck === 40;
+
 /** A stored game, only if every move of it is legal. */
 export function parseGame(raw: unknown): SavedGame | null {
   if (!isObject(raw) || !isCount(raw.seed) || !Array.isArray(raw.moves)) return null;
+  if (isOf40(raw)) return null;
   const options = parseOptions(raw.options);
   const moves = raw.moves.map(parseMove);
   if (!options || !moves.every((m) => m !== null)) return null;
@@ -129,7 +133,8 @@ export const saveGame = (g: SavedGame) => game.save(g);
 export const loadOptions = (): Options => options.load() ?? DEFAULT_OPTIONS;
 export const saveOptions = (o: Options) => options.save(o);
 
-const wayOf = (o: Options) => `${o.deck}-${o.draw}`;
+/** With the size of the deck, from when there were two to choose from. */
+const wayOf = (o: Options) => `${DECK_SIZE}-${o.draw}`;
 export const statsOf = (o: Options): WayStats => stats.load()?.[wayOf(o)] ?? NO_STATS;
 
 function change(o: Options, next: (s: WayStats) => WayStats): void {

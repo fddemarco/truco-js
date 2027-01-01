@@ -225,10 +225,11 @@ describe("a league's page", () => {
   });
 
   it("explains the rival's version, and only what it changes", () => {
-    setStory({ hero: "novato", won: ["barrial", "provincial"], read: ["country"] });
+    setStory({ hero: "novato", won: ["barrial", "provincial"], read: ["country", "mendoza"] });
     startLeague("nacional", 1);
     render(StoryPage, { id: "nacional" });
     expect(screen.getByRole("heading", { name: "Truco Mendocino" })).toBeTruthy();
+    expect(screen.getByText("la Jarilla de Mendoza")).toBeTruthy();
     expect(screen.getAllByRole("definition")).toHaveLength(1);
     expect(screen.getByText("Al mejor de 5, a 30")).toBeTruthy();
   });

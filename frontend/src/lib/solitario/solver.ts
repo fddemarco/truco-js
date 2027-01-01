@@ -12,6 +12,7 @@ import {
   canAdvance,
   COLUMNS,
   isWon,
+  SUIT_SIZE,
   type Move,
   type Source,
   type State,
@@ -87,7 +88,6 @@ class Heap {
 
 /** Solves `state`, looking at `limit` positions at most. */
 export function solve(state: State, limit = 20000): Outcome {
-  const suitSize = state.options.deck / 4;
   const draw = state.options.draw;
 
   // The places of the talon whose card some turn shows, from `shown` cards in the pozo (S5).
@@ -115,7 +115,7 @@ export function solve(state: State, limit = 20000): Outcome {
   // Lower is closer: cards still to go up, face-down ones first, and what buries a lower card.
   const score = (n: Node): number => {
     let total = 0;
-    for (const p of n.piles) total += (suitSize - p) * 4;
+    for (const p of n.piles) total += (SUIT_SIZE - p) * 4;
     for (let i = 0; i < COLUMNS; i++) {
       const all = n.down[i];
       total += all.length * 6;
@@ -147,7 +147,7 @@ export function solve(state: State, limit = 20000): Outcome {
 
   while (open.size) {
     const n = open.pop();
-    if (n.piles.every((p) => p === suitSize)) return { kind: "won", moves: path(state, n) };
+    if (n.piles.every((p) => p === SUIT_SIZE)) return { kind: "won", moves: path(state, n) };
     if (++looked > limit) return { kind: "unknown" };
 
     const add = (source: Source, target: Target, cards: string, shown = n.shown) => {
@@ -218,7 +218,7 @@ export function solve(state: State, limit = 20000): Outcome {
         const up = n.up[i];
         if (!up) {
           // One empty column is as good as another, and a rey at the bottom gains nothing.
-          if (emptied || card >> 2 !== suitSize - 1) continue;
+          if (emptied || card >> 2 !== SUIT_SIZE - 1) continue;
           if (source.from === "column" && source.index === 0) continue;
           emptied = true;
         } else {

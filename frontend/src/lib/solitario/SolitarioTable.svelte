@@ -15,6 +15,7 @@
   import { closeSheets, openSheet } from "$lib/setup/sheets";
   import TableMenu from "$lib/table/TableMenu.svelte";
   import {
+    DECK_SIZE,
     face,
     taken,
     targetsOf,
@@ -39,7 +40,6 @@
   let { game = new SolitarioSession() }: { game?: SolitarioSession } = $props();
 
   const table = $derived(game.state);
-  const deck = $derived(table.options.deck);
   const rules = $derived(i18n.locale === "en" ? rulesEn : rulesEs);
   const pace = $derived(paceOf(profile.timing));
 
@@ -47,7 +47,7 @@
   let height = $state(0);
   // A size to draw with before the felt is measured.
   const layout = $derived(layoutOf(table, { width: width || 960, height: height || 640 }));
-  const cards = $derived(Array.from({ length: deck }, (_, card) => card));
+  const cards = Array.from({ length: DECK_SIZE }, (_, card) => card);
 
   // --- the time ---------------------------------------------------------------------------
   onMount(() => preloadDeck("spanish"));
@@ -142,15 +142,18 @@
   // The mouse never leaves the focus on what it pressed, or Space would press it again.
   const keepFocus = (e: MouseEvent) => e.preventDefault();
 
-  /** Where a card lands on a target; over a column, anywhere down its length counts. */
+  /** Where a card lands on a target; over a column, anywhere along its length counts. */
   function boxOf(target: Target, card: Card, held?: Box): Box {
     if (target.to === "pile") return layout.piles[card & 3];
     const { cards } = table.columns[target.column];
     const box = cards.length
       ? layout.cards.get(cards[cards.length - 1])!
       : layout.columns[target.column];
-    const top = layout.columns[target.column].y;
-    return { x: box.x, y: held ? Math.max(top, Math.min(held.y, box.y)) : box.y };
+    if (!held) return box;
+    const first = layout.columns[target.column];
+    return layout.sideways
+      ? { x: Math.max(first.x, Math.min(held.x, box.x)), y: box.y }
+      : { x: box.x, y: Math.max(first.y, Math.min(held.y, box.y)) };
   }
 
   // --- what is marked ---------------------------------------------------------------------
@@ -291,7 +294,7 @@
       {#each cards as card (card)}
         {@const at = layout.cards.get(card)!}
         {@const held = drag?.cards.includes(card)}
-        {@const { number, suit } = face(card, deck)}
+        {@const { number, suit } = face(card)}
         <button
           type="button"
           class="playing"
@@ -302,7 +305,7 @@
             (held ? 300 : flying.has(card) ? 200 : 0)}"
           tabindex={at.source ? 0 : -1}
           aria-hidden={at.source ? undefined : true}
-          aria-label={at.source ? cardText(card, deck) : undefined}
+          aria-label={at.source ? cardText(card) : undefined}
           data-card={card}
           data-up={at.faceUp}
           onpointerdown={(e) => at.source && down(e, card, at.source)}
@@ -314,23 +317,6 @@
             onanimationend={() => (refused = null)}
           >
             <PlayingCard {number} {suit} faceDown={!at.faceUp} class="w-full rounded-[6%]" />
-            {#if at.strip !== null}
-              <!-- Covered, its number and suit are read in the strip that stays in sight. -->
-              <span
-                class="index suit-{suit}"
-                style="height: {at.strip + 2}px; font-size: {Math.min(
-                  at.strip * 0.82,
-                  layout.card.height * 0.2,
-                )}px"
-              >
-                {number}<img src={suitSrc(suit)} alt="" draggable="false" />
-              </span>
-            {:else if at.faceUp && layout.card.width < 80}
-              <!-- On a small card the printed number is too small to read. -->
-              <span class="corner suit-{suit}" style="font-size: {layout.card.height * 0.2}px">
-                {number}
-              </span>
-            {/if}
           </span>
         </button>
       {/each}
@@ -459,48 +445,6 @@
     inset: 0;
     border-radius: 6px;
     box-shadow: 0 0 0 3px #6ee7b7;
-  }
-  .index {
-    position: absolute;
-    top: 1px;
-    left: 1px;
-    right: 1px;
-    display: flex;
-    align-items: center;
-    gap: 0.2em;
-    padding-left: 0.3em;
-    border-radius: 5px 5px 0 0;
-    background: #f7f1e3;
-    line-height: 1;
-    font-weight: 900;
-    font-variant-numeric: tabular-nums;
-  }
-  .corner {
-    position: absolute;
-    top: 1px;
-    left: 1px;
-    padding: 0.08em 0.12em 0.08em 0.2em;
-    border-radius: 5px 0 5px 0;
-    background: #f7f1e3;
-    line-height: 1;
-    font-weight: 900;
-    font-variant-numeric: tabular-nums;
-  }
-  .index img {
-    height: 0.95em;
-    width: auto;
-  }
-  .suit-espada {
-    color: #1d3f7f;
-  }
-  .suit-basto {
-    color: #1f6b34;
-  }
-  .suit-oro {
-    color: #8a5a00;
-  }
-  .suit-copa {
-    color: #a11d17;
   }
   .stock {
     z-index: 150;

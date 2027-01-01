@@ -1,17 +1,22 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { existsSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { flags, type Flags } from "$lib/flags";
 import messages from "$lib/truco/messages";
 import {
   comicDue,
   comicsOf,
+  finish,
   parseStory,
   readComic,
   setStory,
+  sit,
   startLeague,
+  story,
   taught,
 } from "../story.svelte";
-import { TIER_IDS } from "../tiers";
+import { due, withPartido, type League } from "../league";
+import { TIER_IDS, TIERS, type Tier } from "../tiers";
 import Comic from "./Comic.svelte";
 import {
   CHAPTERS,
@@ -22,6 +27,15 @@ import {
   shotsOf,
   type ComicId,
 } from "./comics";
+
+// The matches between rivals are not what is tested here: whoever comes first wins them.
+vi.mock("../field", () => ({
+  playField: async (tier: Tier, league: League) => {
+    for (let [next] = due(tier, league); next; [next] = due(tier, league))
+      league = withPartido(league, next, [30, 9]);
+    return league;
+  },
+}));
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -247,6 +261,46 @@ describe("the comics", () => {
     setStory({ hero: "novata" });
     expect(comicsOf("barrial")).toEqual([]);
     expect(parseStory('{"read":["opening","x"]}').read).toEqual(["opening"]);
+  });
+
+  it("tell each region of the Nacional on arriving there, before its rival", async () => {
+    const switches = flags as Flags;
+    const regions = ["mendoza", "tucuman", "cordoba", "mardel", "ushuaia"] as const;
+    const won = ["barrial", "provincial"] as const;
+    setStory({ hero: "novato", won: [...won], read: ["country"] });
+    expect(comicDue("nacional")).toBeNull(); // the league hasn't started
+    startLeague("nacional", 1);
+    for (const [i, region] of regions.entries()) {
+      expect(comicDue("nacional")).toBe(region);
+      readComic(region);
+      expect(comicDue("nacional")).toBeNull();
+      if (region === "ushuaia") break;
+      const first = { id: `${i}`, tier: "nacional", kind: "match", rival: i + 1 } as const;
+      for (let n = 0; n < 3; n++) {
+        expect(comicDue("nacional")).toBeNull(); // the same rival
+        sit(first);
+        await finish(first.id, [9, 30]); // losing doesn't stop the trip
+      }
+    }
+    // With trips to wait for, it is seen at their end.
+    setStory({ ...story(), read: ["country"] });
+    switches.shop = true;
+    setStory({ ...story(), waits: { nacional: { from: Date.now(), minutes: 30 } } });
+    expect(comicDue("nacional")).toBeNull();
+    expect(comicDue("nacional", Date.now() + 31 * 60_000)).toBe("ushuaia");
+    switches.shop = false;
+    setStory({ hero: "novata", won: [...won] });
+    startLeague("nacional", 1);
+    expect(comicDue("nacional")).toBeNull();
+  });
+
+  it("call each Flor by their flower, as the league's page does", () => {
+    for (const locale of ["es", "en"] as const) {
+      const texts: Record<string, string> = messages[locale];
+      const regions = ["mendoza", "tucuman", "cordoba", "mardel", "ushuaia"];
+      for (const [i, { id, flower }] of TIERS.nacional.rivals.entries())
+        expect(texts[`truco.comic.${regions[i]}.${id}.1`]).toContain(flower![locale]);
+    }
   });
 
   it("start with music, whichever is opened", () => {

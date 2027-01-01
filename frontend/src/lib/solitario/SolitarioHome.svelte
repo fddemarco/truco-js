@@ -35,10 +35,7 @@
         title={t(going ? "solitario.continue" : "solitario.play")}
         hint={going && saved
           ? t("solitario.status", { time: timeText(saved.ms), n: saved.moves.length })
-          : t("solitario.way", {
-              draw: t(`solitario.draw.${options.draw}`),
-              deck: options.deck,
-            })}
+          : t("solitario.way", { draw: t(`solitario.draw.${options.draw}`) })}
       />
       <BigChoice
         icon="cards"

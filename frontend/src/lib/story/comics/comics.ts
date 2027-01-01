@@ -7,7 +7,7 @@ import type { Hero } from "../story.svelte";
 import type { TierId } from "../tiers";
 import { artUrl } from "$lib/art";
 import type { Character } from "$lib/avatar/avatar";
-import { COUNTRY } from "./country";
+import { CORDOBA, COUNTRY, MARDEL, MENDOZA, TUCUMAN, USHUAIA } from "./country";
 import { EQUALS } from "./equals";
 import { OPENING } from "./opening";
 import { ROAD } from "./road";
@@ -61,6 +61,8 @@ export interface Shot {
   says?: readonly (Character | null)[];
   /** After what is said, Roca's class for this league (`classes.ts`), over the same picture. */
   teaches?: TierId;
+  /** Only these of its questions; none: all of them. */
+  asks?: readonly number[];
   /** A recording of the last line. */
   voice?: string;
   /** The piece that starts here and goes round until another does (scripts/music/scores/story.ts),
@@ -77,6 +79,11 @@ const COMICS = {
   teacher: TEACHER,
   road: ROAD,
   country: COUNTRY,
+  mendoza: MENDOZA,
+  tucuman: TUCUMAN,
+  cordoba: CORDOBA,
+  mardel: MARDEL,
+  ushuaia: USHUAIA,
   world: WORLD,
   truth: TRUTH,
   equals: EQUALS,
@@ -85,12 +92,17 @@ export type ComicId = keyof typeof COMICS;
 export const COMIC_IDS = Object.keys(COMICS) as ComicId[];
 
 /** The chapter of each comic, whose title (`truco.comic.chapter.<n>`) is on the curtain that opens
- * it and closes it. A chapter told in two comics opens with the first and closes with the last. */
+ * it and closes it. A chapter told in several comics opens with the first and closes with the last. */
 export const CHAPTERS: Record<ComicId, { n: number; opens?: false; closes?: false }> = {
   opening: { n: 1, closes: false },
   teacher: { n: 1, opens: false },
   road: { n: 2 },
-  country: { n: 3 },
+  country: { n: 3, closes: false },
+  mendoza: { n: 3, opens: false, closes: false },
+  tucuman: { n: 3, opens: false, closes: false },
+  cordoba: { n: 3, opens: false, closes: false },
+  mardel: { n: 3, opens: false, closes: false },
+  ushuaia: { n: 3, opens: false },
   world: { n: 4 },
   truth: { n: 5 },
   equals: { n: 6 },
@@ -116,6 +128,11 @@ export const DRAWN: Record<ComicId, readonly Hero[]> = {
   teacher: ["novato"],
   road: ["novato"],
   country: ["novato"],
+  mendoza: ["novato"],
+  tucuman: ["novato"],
+  cordoba: ["novato"],
+  mardel: ["novato"],
+  ushuaia: ["novato"],
   world: ["novato"],
   truth: ["novato"],
   equals: ["novato"],

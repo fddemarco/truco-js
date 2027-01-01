@@ -21,6 +21,8 @@ export interface Rival {
   /** A proper name, the same in every language. */
   name: string;
   character: Character;
+  /** The flower of their land that they are called after: the Nacional's five Flores. */
+  flower?: Label;
   /** Where the partido is played. Its point on the map is in `places.json`. */
   place: Label;
   /** Who plays for them: a key of `botSpec` ($lib/bots/roster). `~50` is a level ($lib/bots/levels). */
@@ -144,6 +146,7 @@ export const TIERS: Record<TierId, Tier> = {
         id: "chispa",
         name: "Chispa",
         character: "chispa",
+        flower: { es: "la Jarilla de Mendoza", en: "the Jarilla of Mendoza" },
         place: { es: "Mendoza", en: "Mendoza" },
         bot: "sheriff",
         version: "mendocino",
@@ -152,6 +155,7 @@ export const TIERS: Record<TierId, Tier> = {
         id: "penumbra",
         name: "Penumbra",
         character: "penumbra",
+        flower: { es: "el Lapacho de Tucumán", en: "the Lapacho of Tucumán" },
         place: { es: "Tucumán", en: "Tucumán" },
         bot: "mirror~50",
         version: "tucumano",
@@ -160,6 +164,7 @@ export const TIERS: Record<TierId, Tier> = {
         id: "timbera",
         name: "Timbera",
         character: "timbera",
+        flower: { es: "la Peperina de Córdoba", en: "the Peperina of Córdoba" },
         place: { es: "Córdoba", en: "Córdoba" },
         bot: "remador~50",
         version: "cordobes",
@@ -168,6 +173,7 @@ export const TIERS: Record<TierId, Tier> = {
         id: "cometa",
         name: "Cometa",
         character: "cometa",
+        flower: { es: "la Margarita de las Dunas", en: "the Daisy of the Dunes" },
         place: { es: "Mar del Plata", en: "Mar del Plata" },
         bot: "codicioso~50",
         version: "bonaerense",
@@ -176,6 +182,7 @@ export const TIERS: Record<TierId, Tier> = {
         id: "barracuda",
         name: "Barracuda",
         character: "barracuda",
+        flower: { es: "el Notro de Tierra del Fuego", en: "the Notro of Tierra del Fuego" },
         place: { es: "Ushuaia", en: "Ushuaia" },
         bot: "deep-32-long~10",
       },
