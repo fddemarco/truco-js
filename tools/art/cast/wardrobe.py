@@ -20,7 +20,8 @@ from pathlib import Path
 
 from cast.kit import Avatar, C, Look, brush, curve, mirror, n
 
-BASES = Path(__file__).resolve().parents[3] / "assets" / "bases"
+ROOT = Path(__file__).resolve().parents[3]
+BASES = ROOT / "assets" / "bases"
 
 Points = list[tuple]
 
@@ -487,16 +488,14 @@ def sun_badge(name: str, x: float, y: float, r: float, ink: str) -> str:
     )
 
 
-def crossed_matches(name: str, x: float, y: float, size: float, ink: str) -> str:
-    """The champion's pin: two crossed matches, in gold."""
-    stick = (
-        f'<path stroke="{ink}" stroke-width="9" stroke-linecap="round" d="M0 -15V17"/><path stroke="#e9b949" stroke-width="4.6" stroke-linecap="round" d="M0 -15V17"/>'
-        f'<ellipse cy="-17" rx="6" ry="7.6" fill="#ffe08a" stroke="{ink}" stroke-width="2.6"/>'
-    )
-    return (
-        f'<g id="{name}" transform="translate({n(x)} {n(y)}) scale({size:g})">'
-        f'<g transform="rotate(42)">{stick}</g><g transform="rotate(-42)">{stick}</g></g>'
-    )
+def fosforos_pin(name: str, x: float, y: float, size: float) -> str:
+    """The champion's pin: the icon of the fósforos, which the story's comics wear too."""
+    icon = (ROOT / "frontend/static/ui/fosforos.svg").read_text()
+    icon = icon[icon.index("<defs>") : icon.rindex("</svg>")]
+    icon = re.sub(
+        r'(id="|url\(#)', rf"\1{name}-", icon
+    )  # its gradients beside the avatar's own ids
+    return f'<g id="{name}" transform="translate({n(x)} {n(y)}) scale({size:g}) translate(-32 -32)">{icon}</g>'
 
 
 def curls(

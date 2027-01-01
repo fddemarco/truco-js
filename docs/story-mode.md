@@ -43,6 +43,8 @@ There are six, each shown once.
 - **Chapter 5**, after Tiburón's series is won and before the last partido: the last mano, the final that Roca left years ago, and the way back to the club.
 - **Chapter 6**, after Roca is beaten in the last partido: the night until sunrise, the bluff that he believes, the three old cards and the last match, the new photo, and a chair for everybody.
 
+A curtain opens each chapter on its title and closes at its end ([the UI decision](ui-decisions/2027-01-01-each-chapter-has-a-curtain.md)). Chapter 1's opens on the first part and closes on the second.
+
 Why it moves one picture at a time: [the UI decision](ui-decisions/2026-12-27-the-comics-move-one-picture-at-a-time.md).
 
 ## Roca's invitation
@@ -182,7 +184,6 @@ Between the two parts of chapter 1 the player plays Roca at truco's own table, o
 
 
 - The achievement for beating the champion.
-- The pin of the avatar `roca_campeon`: it has two crossed matches, and in the comic it is the icon of the fósforos.
 - The three interludes of the comic. They are written in [the script](story-script.md), and [how to ask for its pictures](story-prompts.md) too.
 - Novata's own story, with partners and told in songs. It is planned in [its outline](novata-story.md), [its songs](novata-songs.md), [its script](novata-script.md) and [how it looks](novata-look.md).
 - With partners: 2 v 2 and 3 v 3.

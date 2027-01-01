@@ -582,6 +582,31 @@ const mesa: Song = {
   ];
 }
 
+/** The curtain: how a tango ends, a run up and its two beats, the second one softer. `comics/Curtain` waits for them (`CHAN_MS`), and they sound once. */
+const ending = (run: string, chan: string, home: string): Song => ({
+  tempo: 120,
+  bar: 4,
+  band: {
+    bandoneon: { plays: "bandoneon", pan: 0.15, room: 0.55 },
+    violin: { plays: "violin", pan: 0.3, room: 0.55, gain: -3 },
+    piano: { plays: "softPiano", pan: -0.25, room: 0.5 },
+    bass: { plays: "doubleBass", room: 0.3 },
+  },
+  form: [
+    {
+      chords: `E7 | E7 E7 E7 ${home}`,
+      parts: {
+        bandoneon: `${run} | e5/4. r/8 ${chan}`,
+        violin: `r/2 g#4/4 b4 | e5/4. r/8 ${chan}`,
+        piano: `e3&b3'/4 r e3&b3'/4 r | e3&b3/4. r/8 ${chan.replaceAll("5", "4")}`,
+        bass: "e2/2 b1/2 | e2/4. r/8 e2'/4 a1'/4",
+      },
+    },
+  ],
+});
+const telon = ending("e4/8 f#4 g#4 a4 b4 c5 d5 d#5", "g#5&d5^/4 a5&c5'/4", "Am");
+const fin = ending("e4/8 f#4 g#4 a4 b4 c#5 d5 d#5", "g#5&d5^/4 a5&c#5'/4", "A");
+
 export default {
   lluvia,
   club,
@@ -598,4 +623,6 @@ export default {
   mundial,
   antes,
   mesa,
+  telon,
+  fin,
 };

@@ -98,7 +98,7 @@ FACE = face(
 
 SUIT = w.stick_suit(
     ("#26272d", "#141519", "#4b4d57"), ("#f6f5fa", "#c4c2ce"), ("#6d1f2b", "#481019"), LOOK.skin, INK,
-    w.crossed_matches("pin", 340, 474, 0.92, INK), lapel="#34363e",
+    w.fosforos_pin("pin", 340, 472, 0.72), lapel="#34363e",
 )  # fmt: skip
 
 AVATAR = Avatar(

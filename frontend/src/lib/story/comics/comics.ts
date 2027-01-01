@@ -69,8 +69,6 @@ export interface Shot {
   rain?: boolean;
   /** Only for a shot that says nothing: it goes on by itself after this many milliseconds. */
   hold?: number;
-  /** The story ends with this picture, and the last button says so. */
-  ends?: boolean;
 }
 
 /** In the order they are seen. */
@@ -85,6 +83,20 @@ const COMICS = {
 } satisfies Record<string, Shot[]>;
 export type ComicId = keyof typeof COMICS;
 export const COMIC_IDS = Object.keys(COMICS) as ComicId[];
+
+/** The chapter of each comic, whose title (`truco.comic.chapter.<n>`) is on the curtain that opens
+ * it and closes it. A chapter told in two comics opens with the first and closes with the last. */
+export const CHAPTERS: Record<ComicId, { n: number; opens?: false; closes?: false }> = {
+  opening: { n: 1, closes: false },
+  teacher: { n: 1, opens: false },
+  road: { n: 2 },
+  country: { n: 3 },
+  world: { n: 4 },
+  truth: { n: 5 },
+  equals: { n: 6 },
+};
+/** The story ends with this one. */
+export const LAST_CHAPTER = 6;
 
 export const shotsOf = (comic: ComicId): Shot[] => COMICS[comic];
 /** The music of a shot: its own, or what was playing. */

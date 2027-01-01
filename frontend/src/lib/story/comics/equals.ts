@@ -145,6 +145,5 @@ export const EQUALS: Shot[] = [
     tall: [0.1, 0.5],
     wide: [{ x: 0.5, y: 0.45, z: 1.7 }, { z: 1 }],
     slow: 10,
-    ends: true,
   },
 ];
