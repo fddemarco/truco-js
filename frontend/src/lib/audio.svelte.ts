@@ -263,20 +263,27 @@ export function hushMusic(): () => void {
   };
 }
 
-/** One sound that goes round, and gives way to the next by fading. */
+/**
+ * One sound that goes round, and gives way to the next by fading. A piece of music gives way to
+ * itself too: its recording ends in silence, so its next round comes in before that.
+ */
 class Loop {
   file: string | null = null;
   #now: HTMLAudioElement | null = null;
+  /** The next round, from when it is asked to play until it does. */
+  #next: HTMLAudioElement | null = null;
   #fades = new Set<ReturnType<typeof setInterval>>();
-  /** Its place in the mix, 0 to 1. */
-  constructor(readonly level: number) {}
+  /** Its place in the mix, 0 to 1, and whether its file already goes round without a seam. */
+  constructor(
+    readonly level: number,
+    readonly seamless = false,
+  ) {}
 
   play(file: string | null) {
     if (file !== this.file) {
       this.file = file;
       this.#leave();
-      this.#now = file ? Object.assign(new Audio(file), { loop: true, volume: 0 }) : null;
-      if (this.#now) this.#fade(this.#now, () => volume(profile.musicVolume) * this.level);
+      if (file) this.#enter(this.#round(file));
     }
     if (audible() && !document.hidden) Promise.resolve(this.#now?.play()).catch(() => {});
     else this.#now?.pause();
@@ -289,6 +296,31 @@ class Loop {
   stop() {
     this.file = null;
     this.#leave();
+  }
+  #round(file: string) {
+    const audio = Object.assign(new Audio(file), { loop: true, volume: 0 });
+    if (!this.seamless) audio.addEventListener("timeupdate", () => void this.#goRound(audio, file));
+    return audio;
+  }
+  async #goRound(old: HTMLAudioElement, file: string) {
+    if (old !== this.#now || old.paused) return;
+    // Without a known length (NaN) it isn't near its end: the browser's own loop takes it round.
+    if (!(old.duration - old.currentTime <= ROUND_S)) return void (this.#next = null);
+    if (this.#next) return;
+    const next = (this.#next = this.#round(file));
+    try {
+      await next.play();
+    } catch {
+      return; // refused without a gesture (iPhones): the browser's own loop, until the next round
+    }
+    if (this.#next === next) this.#next = null;
+    if (old !== this.#now || old.paused) return next.pause(); // it stopped meanwhile
+    this.#leave();
+    this.#enter(next);
+  }
+  #enter(audio: HTMLAudioElement) {
+    this.#now = audio;
+    this.#fade(audio, () => volume(profile.musicVolume) * this.level);
   }
   #leave() {
     const old = this.#now;
@@ -318,6 +350,9 @@ class Loop {
 }
 const FADE_MS = 1200;
 const FADE_STEPS = 24;
+/** How long before the end of a piece its next round comes in: the silence that render.ts leaves
+ * after the last note (`TAIL`), and a little more, for the two to cross. */
+const ROUND_S = 4;
 
 export interface SceneScore {
   /** What sounds from now on: its music, and what is heard around it. The same goes on. */
@@ -332,7 +367,7 @@ export interface SceneScore {
 export function scoreScene(): SceneScore {
   if (typeof Audio === "undefined") return { play() {}, stop() {} };
   const music = new Loop(1);
-  const around = new Loop(0.8);
+  const around = new Loop(0.8, true);
   const back = hushMusic();
   scenes++;
   const sync = () => [music, around].forEach((loop) => loop.sync());

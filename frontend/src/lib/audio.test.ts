@@ -24,6 +24,8 @@ class FakeAudio {
   static allowed = true;
   volume = 1;
   paused = true;
+  currentTime = 0;
+  duration = NaN;
   preload = "auto";
   loaded: string[] = [];
   listeners: Record<string, () => void> = {};
@@ -125,6 +127,66 @@ describe("music", () => {
     vi.advanceTimersByTime(2_000);
     expect(FakeAudio.made.map((a) => a.paused)).toEqual([false, true, true, true]);
     vi.useRealTimers();
+  });
+
+  describe("a scene's piece near its end", () => {
+    const CLUB = "/audio/story/club.ogg";
+    beforeEach(() => void vi.useFakeTimers());
+    afterEach(() => void vi.useRealTimers());
+
+    async function nearItsEnd() {
+      const audio = await freshAudio();
+      const scene = audio.scoreScene();
+      scene.play(CLUB, "/audio/story/rain.ogg");
+      vi.advanceTimersByTime(2_000);
+      const [club, rain] = FakeAudio.made;
+      Object.assign(club, { duration: 40, currentTime: 20 });
+      club.listeners.timeupdate();
+      expect(FakeAudio.made).toHaveLength(2);
+      club.currentTime = 36.5;
+      return { ...audio, scene, club, rain };
+    }
+
+    it("crosses with its next round, and the rain goes round by itself", async () => {
+      const { scene, club, rain, profile } = await nearItsEnd();
+      club.listeners.timeupdate();
+      club.listeners.timeupdate(); // only one comes in
+      await vi.advanceTimersByTimeAsync(600);
+      const [, , next] = FakeAudio.made;
+      expect(FakeAudio.made).toHaveLength(3);
+      expect(next).toMatchObject({ src: CLUB, paused: false });
+      for (const { volume } of [club, next]) {
+        expect(volume).toBeGreaterThan(0);
+        expect(volume).toBeLessThan(profile.musicVolume);
+      }
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(club.paused).toBe(true);
+      expect(next.volume).toBeCloseTo(profile.musicVolume);
+      expect(rain.listeners.timeupdate).toBeUndefined();
+      Object.assign(next, { duration: 40, currentTime: 37 });
+      next.listeners.timeupdate(); // and round again
+      await vi.advanceTimersByTimeAsync(2_000);
+      expect(FakeAudio.made.map((a) => a.paused)).toEqual([true, false, true, false]);
+      scene.stop();
+    });
+
+    it("is left to the browser's loop where a new round isn't allowed", async () => {
+      const { scene, club, profile } = await nearItsEnd();
+      FakeAudio.allowed = false;
+      club.listeners.timeupdate();
+      await vi.advanceTimersByTimeAsync(2_000);
+      expect(club).toMatchObject({ paused: false, loop: true });
+      expect(club.volume).toBeCloseTo(profile.musicVolume);
+      scene.stop();
+    });
+
+    it("doesn't come back if the scene ends meanwhile", async () => {
+      const { scene, club } = await nearItsEnd();
+      club.listeners.timeupdate();
+      scene.stop();
+      await vi.advanceTimersByTimeAsync(2_000);
+      expect(FakeAudio.made.every((a) => a.paused)).toBe(true);
+    });
   });
 
   const withMusic = GAMES.filter((g) => playlistOf(g.id));
