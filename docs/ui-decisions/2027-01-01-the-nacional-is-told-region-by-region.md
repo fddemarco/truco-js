@@ -10,6 +10,6 @@ Before, the whole trip was told before the league. The player went through the r
 - **The bar in the snow is the last stop before Ushuaia,** so playing Roca as an equal comes right before the hardest rival.
 - **Flores and not Reinas:** the flor is truco's own, and the word fits the five of them, Cometa too, whose gender is never said.
 - **Each is called after a flower of their land,** which is said on meeting them and stays under their name on the league's page (`flower`, `tiers.ts`). Only the jarilla is known to be its province's flower by law, so nothing in the app says that they are official.
-- **The clerk isn't drawn yet.** His scene shows the theatre's door, and [the prompt](../story-prompts.md) for his picture is written.
+- **Each Flor is met alone,** in a picture of their own region with their flower in it, because a phone has no room to move the camera near one of five.
 
 It changes where [the class of the Nacional](2026-12-30-a-class-for-each-league.md) is told, and how many parts [a chapter's curtain](2027-01-01-each-chapter-has-a-curtain.md) has between its opening and its end.

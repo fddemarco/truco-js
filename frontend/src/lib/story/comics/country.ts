@@ -16,17 +16,12 @@ export const COUNTRY: Shot[] = [
     wide: [{ z: 1 }, { x: 0.5, y: 0.65, z: 1.35 }],
     slow: 6,
   },
-  // The clerk has no picture yet (docs/story-prompts.md): we are still at the door.
   {
     id: "desk",
-    picture: "country/theatre",
     says: [null, null, null],
     enter: "fade",
-    tall: [0.5, 0.5],
-    wide: [
-      { x: 0.5, y: 0.6, z: 1.35 },
-      { x: 0.5, y: 0.6, z: 1.9 },
-    ],
+    tall: [0, 1],
+    wide: [{ z: 1 }, { x: 0.7, y: 0.45, z: 1.15 }],
     slow: 9,
   },
   {
@@ -93,15 +88,11 @@ export const MENDOZA: Shot[] = drawn([
   },
   {
     id: "chispa",
-    picture: "country/rivals",
     says: [null, null],
     music: "partido",
     enter: "iris",
-    tall: [0, 0],
-    wide: [
-      { x: 0, y: 0.45, z: 2.2 },
-      { x: 0.04, y: 0.45, z: 2.8 },
-    ],
+    tall: [0.5, 0.5],
+    wide: [{ z: 1 }, { x: 0.5, y: 0.25, z: 1.35 }],
     slow: 7,
   },
 ]);
@@ -120,15 +111,11 @@ export const TUCUMAN: Shot[] = drawn([
   },
   {
     id: "penumbra",
-    picture: "country/rivals",
     says: [null, null],
     music: "partido",
     enter: "iris",
-    tall: [0.13, 0.13],
-    wide: [
-      { x: 0.24, y: 0.45, z: 2.2 },
-      { x: 0.28, y: 0.45, z: 2.8 },
-    ],
+    tall: [0.5, 0.5],
+    wide: [{ z: 1 }, { x: 0.5, y: 0.4, z: 1.35 }],
     slow: 7,
   },
 ]);
@@ -146,15 +133,11 @@ export const CORDOBA: Shot[] = drawn([
   },
   {
     id: "timbera",
-    picture: "country/rivals",
     says: [null, null],
     music: "partido",
     enter: "iris",
-    tall: [0.55, 0.55],
-    wide: [
-      { x: 0.54, y: 0.45, z: 2.2 },
-      { x: 0.53, y: 0.45, z: 2.8 },
-    ],
+    tall: [0.5, 0.5],
+    wide: [{ z: 1 }, { x: 0.5, y: 0.35, z: 1.35 }],
     slow: 7,
   },
 ]);
@@ -172,15 +155,11 @@ export const MARDEL: Shot[] = drawn([
   },
   {
     id: "cometa",
-    picture: "country/rivals",
     says: [null, null],
     music: "partido",
     enter: "iris",
-    tall: [0.93, 0.93],
-    wide: [
-      { x: 0.8, y: 0.45, z: 2.2 },
-      { x: 0.76, y: 0.45, z: 2.8 },
-    ],
+    tall: [0.5, 0.5],
+    wide: [{ z: 1 }, { x: 0.5, y: 0.25, z: 1.35 }],
     slow: 7,
   },
 ]);
@@ -252,15 +231,11 @@ export const USHUAIA: Shot[] = drawn([
   },
   {
     id: "barracuda",
-    picture: "country/rivals",
     says: [null, null],
     music: "partido",
     enter: "iris",
-    tall: [1, 1],
-    wide: [
-      { x: 1, y: 0.19, z: 2.2 },
-      { x: 1.0, y: 0.24, z: 2.8 },
-    ],
+    tall: [0.5, 0.5],
+    wide: [{ z: 1 }, { x: 0.5, y: 0.1, z: 1.35 }],
     slow: 7,
   },
 ]);

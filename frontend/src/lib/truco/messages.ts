@@ -188,7 +188,8 @@ const messages = gameMessages({
       "En un viñedo jugás con unos cosechadores, y buscás a Roca con la mirada. Él come uvas.",
     "truco.comic.mendoza.chispa.0": "Ya sabés cómo se juega acá. Ahora, la del escenario.",
     "truco.comic.mendoza.chispa.1": "Chispa, la Jarilla de Mendoza.",
-    "truco.comic.mendoza.chispa.alt": "Chispa, con las manos en la cintura, te mira.",
+    "truco.comic.mendoza.chispa.alt":
+      "Entre las viñas, con las manos en la cintura, Chispa te espera junto a una jarilla en flor.",
     "truco.comic.tucuman.truck.0": "Atrás quedan las viñas. De a poco, todo es caña de azúcar.",
     "truco.comic.tucuman.truck.alt":
       "Vos y Roca viajan en la caja de un camión, entre cajones de uvas.",
@@ -198,7 +199,8 @@ const messages = gameMessages({
       "En un patio todos duermen la siesta. Cantás truco en voz baja y mirás a Roca de reojo.",
     "truco.comic.tucuman.penumbra.0": "En el patio queda una sola mesa despierta.",
     "truco.comic.tucuman.penumbra.1": "Es la de Penumbra, el Lapacho de Tucumán.",
-    "truco.comic.tucuman.penumbra.alt": "Penumbra te mira bajo el ala de su sombrero violeta.",
+    "truco.comic.tucuman.penumbra.alt":
+      "En el patio, bajo unas flores rosadas, Penumbra te espera detrás de un mazo de cartas.",
     "truco.comic.cordoba.tiptoe.0": "De Tucumán hay que irse sin despertar a nadie.",
     "truco.comic.cordoba.tiptoe.alt":
       "Te vas en puntas de pie, con las zapatillas en la mano. Roca te abre el portón.",
@@ -210,7 +212,8 @@ const messages = gameMessages({
     "truco.comic.cordoba.timbera.0":
       "Los chistes eran para entrar en calor. Falta la que mejor los cuenta.",
     "truco.comic.cordoba.timbera.1": "Timbera, la Peperina de Córdoba.",
-    "truco.comic.cordoba.timbera.alt": "Timbera sonríe detrás de sus anteojos redondos.",
+    "truco.comic.cordoba.timbera.alt":
+      "Timbera se ríe y mezcla sin mirar, en una mesa con una maceta de peperina.",
     "truco.comic.mardel.sea.0":
       "Las sierras se van achicando, hasta que no queda ninguna. Queda el mar.",
     "truco.comic.mardel.sea.alt":
@@ -222,7 +225,8 @@ const messages = gameMessages({
       "En la rambla festejás con los brazos en alto. Roca llega con una bolsa de churros, sorprendido.",
     "truco.comic.mardel.cometa.0": "Un avión pasa bajito sobre la rambla, y aterriza.",
     "truco.comic.mardel.cometa.1": "Cometa, la Margarita de las Dunas.",
-    "truco.comic.mardel.cometa.alt": "Cometa, con las antiparras en la frente, te mira.",
+    "truco.comic.mardel.cometa.alt":
+      "En la playa, delante de su avioneta, Cometa se levanta las antiparras y sonríe.",
     "truco.comic.ushuaia.south.0": "Y después, el sur.",
     "truco.comic.ushuaia.south.alt":
       "Un micro va por la ruta en tres paisajes: la playa, la estepa y la nieve.",
@@ -280,7 +284,8 @@ const messages = gameMessages({
       "Vos y Roca se alejan por la nieve, y sus huellas van una al lado de la otra.",
     "truco.comic.ushuaia.barracuda.0": "Ushuaia. Se termina el mapa, y queda la última Flor.",
     "truco.comic.ushuaia.barracuda.1": "Barracuda, el Notro de Tierra del Fuego.",
-    "truco.comic.ushuaia.barracuda.alt": "Barracuda, más alta que nadie, te mira desde arriba.",
+    "truco.comic.ushuaia.barracuda.alt":
+      "En el puerto, de brazos cruzados, Barracuda te mira desde arriba. Al lado florece un notro.",
     "truco.comic.country.theatre.0": "La inscripción del Nacional. Llegó gente de todas partes.",
     "truco.comic.country.theatre.1": "Son cinco regiones, y cada una tiene su campeonato.",
     "truco.comic.country.theatre.alt":
@@ -289,7 +294,7 @@ const messages = gameMessages({
     "truco.comic.country.desk.1": "Le señalás la primera planilla. Después, las otras cuatro.",
     "truco.comic.country.desk.2": "Se le cae la lapicera. «¿En las cinco?»",
     "truco.comic.country.desk.alt":
-      "La entrada iluminada del teatro, donde se hace la inscripción.",
+      "Señalás cinco pilas de planillas. Al empleado se le cae la lapicera, y Roca mira para otro lado.",
     "truco.comic.country.rivals.0": "En el escenario presentan a las Cinco Flores del truco.",
     "truco.comic.country.rivals.1": "Chispa, Penumbra, Timbera, Cometa y Barracuda.",
     "truco.comic.country.rivals.2": "A cada una la llaman como a una flor de su tierra.",
@@ -1069,7 +1074,8 @@ const messages = gameMessages({
       "In a vineyard you play with some grape pickers, and look over at Roca. He is eating grapes.",
     "truco.comic.mendoza.chispa.0": "You know how they play here. Now, the one from the stage.",
     "truco.comic.mendoza.chispa.1": "Chispa, the Jarilla of Mendoza.",
-    "truco.comic.mendoza.chispa.alt": "Chispa looks at you with her hands on her hips.",
+    "truco.comic.mendoza.chispa.alt":
+      "Among the vines, hands on her hips, Chispa waits for you beside a jarilla in bloom.",
     "truco.comic.tucuman.truck.0":
       "The vines stay behind. Little by little, everything is sugar cane.",
     "truco.comic.tucuman.truck.alt":
@@ -1080,7 +1086,8 @@ const messages = gameMessages({
       "In a yard, everybody is asleep. You sing truco in a whisper and peek at Roca.",
     "truco.comic.tucuman.penumbra.0": "Only one table in the yard is still awake.",
     "truco.comic.tucuman.penumbra.1": "It's Penumbra's, the Lapacho of Tucumán.",
-    "truco.comic.tucuman.penumbra.alt": "Penumbra looks at you from under her purple hat.",
+    "truco.comic.tucuman.penumbra.alt":
+      "In the yard, under pink flowers, Penumbra waits for you behind a deck of cards.",
     "truco.comic.cordoba.tiptoe.0": "You have to leave Tucumán without waking anybody.",
     "truco.comic.cordoba.tiptoe.alt":
       "You leave on tiptoe with your shoes in your hand. Roca holds the gate open.",
@@ -1092,7 +1099,8 @@ const messages = gameMessages({
     "truco.comic.cordoba.timbera.0":
       "The jokes were only a warm-up. The one who tells them best is still to come.",
     "truco.comic.cordoba.timbera.1": "Timbera, the Peperina of Córdoba.",
-    "truco.comic.cordoba.timbera.alt": "Timbera smiles behind her round glasses.",
+    "truco.comic.cordoba.timbera.alt":
+      "Timbera laughs and shuffles without looking, at a table with a pot of peperina.",
     "truco.comic.mardel.sea.0":
       "The hills get smaller and smaller, until there are none left. Only the sea.",
     "truco.comic.mardel.sea.alt":
@@ -1104,7 +1112,8 @@ const messages = gameMessages({
       "On the promenade you celebrate with your arms up. Roca arrives with a bag of churros, surprised.",
     "truco.comic.mardel.cometa.0": "A plane flies low over the promenade, and lands.",
     "truco.comic.mardel.cometa.1": "Cometa, the Daisy of the Dunes.",
-    "truco.comic.mardel.cometa.alt": "Cometa looks at you, goggles pushed up.",
+    "truco.comic.mardel.cometa.alt":
+      "On the beach, in front of a small plane, Cometa pushes the goggles up and smiles.",
     "truco.comic.ushuaia.south.0": "And then, the south.",
     "truco.comic.ushuaia.south.alt":
       "A bus on the road in three landscapes: the beach, the steppe and the snow.",
@@ -1163,14 +1172,16 @@ const messages = gameMessages({
       "You and Roca walk away through the snow, your footprints side by side.",
     "truco.comic.ushuaia.barracuda.0": "Ushuaia. The map ends here, and one last Flor is left.",
     "truco.comic.ushuaia.barracuda.1": "Barracuda, the Notro of Tierra del Fuego.",
-    "truco.comic.ushuaia.barracuda.alt": "Barracuda, taller than anybody, looks down at you.",
+    "truco.comic.ushuaia.barracuda.alt":
+      "At the port, arms folded, Barracuda looks down at you. Beside her, a notro is in bloom.",
     "truco.comic.country.theatre.0": "Sign-up for the Nacional. People have come from everywhere.",
     "truco.comic.country.theatre.1": "There are five regions, and each has its own championship.",
     "truco.comic.country.theatre.alt": "At night, a crowd goes up the steps of a grand theatre.",
     "truco.comic.country.desk.0": "“Which one shall I put you down for?” asks the clerk.",
     "truco.comic.country.desk.1": "You point at the first form. Then, at the other four.",
     "truco.comic.country.desk.2": "He drops his pen. “All five?”",
-    "truco.comic.country.desk.alt": "The lit entrance of the theatre, where people sign up.",
+    "truco.comic.country.desk.alt":
+      "You point at five piles of forms. The clerk drops his pen, and Roca looks away.",
     "truco.comic.country.rivals.0": "On the stage, they present the five Flores of truco.",
     "truco.comic.country.rivals.1": "Chispa, Penumbra, Timbera, Cometa and Barracuda.",
     "truco.comic.country.rivals.2": "Each is called after a flower of their land.",

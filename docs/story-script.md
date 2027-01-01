@@ -5,7 +5,7 @@ What the mode does today is in [story-mode.md](story-mode.md).
 The six chapters are in the app, with Novato as the player: their shots are in `frontend/src/lib/story/comics/`, `opening.ts` and `teacher.ts` for the first, `road.ts` for the second, `country.ts` for the third, `world.ts` for the fourth, `truth.ts` for the fifth and `equals.ts` for the sixth. The three interludes still have to be drawn.
 **This is not a prompt.** A row of these tables says what happens, and leaves out what the rest of the document says. How to ask an image model for a drawing is in [story-prompts.md](story-prompts.md).
 
-Tenth draft: 190 drawings, 178 for the main story and 12 in three optional interludes. 67 of them are transitions that join one scene to the next.
+Tenth draft: 195 drawings, 183 for the main story and 12 in three optional interludes. 67 of them are transitions that join one scene to the next.
 
 ## The story
 
@@ -310,7 +310,7 @@ The trouble with only speaking in cantos.
 
 ## Chapter 3: Rumbo al Nacional
 
-31 drawings, 13 of them transitions, and one still to draw (0.2).
+36 drawings, 13 of them transitions.
 
 You sign up for the championships of the five regions at once, which no challenger has ever done. Then you go to each region, learn how truco is played there, and challenge its champion: one of the **Cinco Flores del truco**. So the trip is the league itself.
 
@@ -373,7 +373,7 @@ Roca’s question about each region’s truco comes after what is said in 1.2, 1
 | Drawing | Shot | What we see | Over the picture | In the box | Tags |
 | --- | --- | --- | --- | --- | --- |
 | 0.1 | `theatre` | The entrance of a big theatre in a city, at night. People come up the steps from every side, some in ponchos, some with snow on their hats. |  | La inscripción del Nacional. Llegó gente de todas partes.<br>Son cinco regiones, y cada una tiene su campeonato. | NEW |
-| 0.2 | `desk` | The desk. You point at all five forms, and the clerk’s pen falls out of his hand. **Not drawn yet:** the app shows 0.1, nearer. |  | «¿En cuál te anoto?», pregunta el empleado.<br>Le señalás la primera planilla. Después, las otras cuatro.<br>Se le cae la lapicera. «¿En las cinco?» | NEW ×2, KEY |
+| 0.2 | `desk` | The desk. You point at all five forms, and the clerk’s pen falls out of his hand. Roca looks at the ceiling. |  | «¿En cuál te anoto?», pregunta el empleado.<br>Le señalás la primera planilla. Después, las otras cuatro.<br>Se le cae la lapicera. «¿En las cinco?» | NEW ×2, KEY |
 | 0.3 | `rivals` | The whole width: the five Flores, presented on the stage. |  | En el escenario presentan a las Cinco Flores del truco.<br>Chispa, Penumbra, Timbera, Cometa y Barracuda.<br>A cada una la llaman como a una flor de su tierra. | NEW |
 | 0.4 | `dare` | The five Flores again, nearer, from one end of the row to the other. |  | «Ningún retador se anotó nunca contra las cinco a la vez», dice el empleado.<br>Y te sella las cinco planillas.<br>**Roca:** Cada lugar, su truco. Vamos a aprenderlos. | the picture of 0.3 |
 | 0.5 | `platform` | Night at a small station. The train is already moving, and you pull Roca and his suit bag on board. |  | El primer tren sale esa misma noche, y no espera.<br>**Roca:** ¡Cuidado con la funda! | NEW ×2, TRANSITION |
@@ -386,7 +386,7 @@ Roca’s question about each region’s truco comes after what is said in 1.2, 1
 | --- | --- | --- | --- | --- | --- |
 | 1.1b | `dawn` | Through the window of the train, first light over rows of vines and white peaks. |  | Cuando te despertás, afuera ya es Mendoza. | NEW, TRANSITION |
 | 1.2 | `mendoza` | Mendoza: on grape crates, at harvest. You look at Roca before you play. |  | Mendoza. Una mesa de cajones, en plena cosecha.<br>Antes de cada carta, lo mirás a Roca.<br>**Roca:** Están ricas, las uvas. | NEW ×2 |
-| 1.2z | `chispa` | Chispa, with the camera near. |  | Ya sabés cómo se juega acá. Ahora, la del escenario.<br>Chispa, la Jarilla de Mendoza. | the picture of 0.3 |
+| 1.2z | `chispa` | Chispa between the vines, hands on her hips, beside a jarilla in bloom. |  | Ya sabés cómo se juega acá. Ahora, la del escenario.<br>Chispa, la Jarilla de Mendoza. | NEW |
 
 **Tucumán (`tucuman`)**
 
@@ -394,7 +394,7 @@ Roca’s question about each region’s truco comes after what is said in 1.2, 1
 | --- | --- | --- | --- | --- | --- |
 | 1.2a | `truck` | The two of you on the back of a truck, among the same crates of grapes. Behind, the vines turn into sugar cane. |  | Atrás quedan las viñas. De a poco, todo es caña de azúcar. | NEW ×2, TRANSITION |
 | 1.3 | `tucuman` | Tucumán: a patio at siesta time, everyone asleep around you. You peek at Roca. | truco | Tucumán. Es la hora de la siesta, así que se canta bajito.<br>Espiás a Roca. Duerme con un solo ojo. | NEW ×2 |
-| 1.3z | `penumbra` | Penumbra, with the camera near. |  | En el patio queda una sola mesa despierta.<br>Es la de Penumbra, el Lapacho de Tucumán. | the picture of 0.3 |
+| 1.3z | `penumbra` | Penumbra at the only table awake, under pink flowers, her fingers crossed under her chin. |  | En el patio queda una sola mesa despierta.<br>Es la de Penumbra, el Lapacho de Tucumán. | NEW |
 
 **Córdoba (`cordoba`)**
 
@@ -402,7 +402,7 @@ Roca’s question about each region’s truco comes after what is said in 1.2, 1
 | --- | --- | --- | --- | --- | --- |
 | 1.3a | `tiptoe` | You tiptoe out between the sleepers with your shoes in your hand. Roca holds the gate, and outside a bus is waiting. |  | De Tucumán hay que irse sin despertar a nadie. | NEW ×2, TRANSITION |
 | 1.4 | `cordoba` | Córdoba: a table that tells jokes to distract you. You look at your rival, not at Roca. |  | Córdoba. Te cuentan chistes para que no pienses.<br>Pero hay uno que no se ríe. Ese tiene cartas.<br>Esta vez no lo mirás a Roca. | NEW ×2 |
-| 1.4z | `timbera` | Timbera, with the camera near. |  | Los chistes eran para entrar en calor. Falta la que mejor los cuenta.<br>Timbera, la Peperina de Córdoba. | the picture of 0.3 |
+| 1.4z | `timbera` | Timbera laughs and shuffles without looking. A pot of peperina on the table. |  | Los chistes eran para entrar en calor. Falta la que mejor los cuenta.<br>Timbera, la Peperina de Córdoba. | NEW |
 
 **Mar del Plata (`mardel`)**
 
@@ -410,7 +410,7 @@ Roca’s question about each region’s truco comes after what is said in 1.2, 1
 | --- | --- | --- | --- | --- | --- |
 | 1.4a | `sea` | On the bus again. The hills in the window get lower and lower, until there is only sea, and your nose is against the glass. |  | Las sierras se van achicando, hasta que no queda ninguna. Queda el mar. | NEW ×2, TRANSITION |
 | 1.5 | `wind` | Mar del Plata: wind, with stones on the cards. You have already won when Roca arrives with the churros. |  | Mar del Plata. Con este viento, cada carta lleva su piedra.<br>**Roca:** Traje churros. ¿Empezamos?<br>Ya ganaste. | NEW ×2, KEY |
-| 1.5z | `cometa` | Cometa, with the camera near. |  | Un avión pasa bajito sobre la rambla, y aterriza.<br>Cometa, la Margarita de las Dunas. | the picture of 0.3 |
+| 1.5z | `cometa` | Cometa in front of a small blue plane on the beach, pushing the goggles up. Yellow daisies on the dune. |  | Un avión pasa bajito sobre la rambla, y aterriza.<br>Cometa, la Margarita de las Dunas. | NEW |
 
 **Ushuaia (`ushuaia`)**
 
@@ -433,7 +433,7 @@ Roca’s question about each region’s truco comes after what is said in 1.2, 1
 | 4.2 | `asks` | He looks at the cards, and at you. |  | **Roca:** ¿No las miraste?<br>Le decís que no con la cabeza. | REUSE 4.1 (face) ×2 |
 | 4.3 | `quiero` | He picks them up. | Quiero. | Roca levanta sus cartas. Anoche le quedó algo sin contestar. | NEW, KEY, GAMEPLAY |
 | 4.3a | `footprints` | The two of you walk away from the bar. Your footprints go side by side in the new snow. |  | Nadie pregunta quién ganó.<br>**Roca:** Abrigate. | NEW ×2, TRANSITION |
-| 4.4 | `barracuda` | Barracuda, with the camera near. |  | Ushuaia. Se termina el mapa, y queda la última Flor.<br>Barracuda, el Notro de Tierra del Fuego. | the picture of 0.3 |
+| 4.4 | `barracuda` | Barracuda on the quay with her arms folded, looking down at you. A red notro in the snow. |  | Ushuaia. Se termina el mapa, y queda la última Flor.<br>Barracuda, el Notro de Tierra del Fuego. | NEW |
 
 1.5a is three pictures, one for each slice.
 What the box says is in `lib/truco/messages.ts`, in both languages.
@@ -716,7 +716,7 @@ Each one gets a reference sheet before the drawings start.
 | --- | --- | --- | --- | --- |
 | Chapter 1 | 32 | done for Novato | | 19, Novata’s |
 | Chapter 2 | 22 | done for Novato | | 15, Novata’s |
-| Chapter 3 | 31 | done for Novato, but for 0.2 | | 22, Novata’s |
+| Chapter 3 | 36 | done for Novato | | 22, Novata’s |
 | Chapter 4 | 26 | done for Novato | | 18, Novata’s |
 | Chapter 5 | 27 | done for Novato | | 12, Novata’s |
 | Chapter 6 | 39 | done for Novato | | 15, Novata’s |
