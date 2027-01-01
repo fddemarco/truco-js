@@ -15,6 +15,8 @@
  *   pnpm pyodide
  *
  * Writes static/pyodide/engine.json, which says where each part is (src/lib/local/engine.ts).
+ * The app for phones packs the same parts again, smaller (`packEngine`, for scripts/shrink-app.mjs).
+ *
  * Never fails the build: without it, offline games aren't offered and games go through the server.
  */
 import { createHash } from "node:crypto";
@@ -29,8 +31,9 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, join, relative } from "node:path";
-import { fileURLToPath } from "node:url";
-import { gzipSync } from "node:zlib";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { constants, gzipSync, zstdCompressSync } from "node:zlib";
+import { unzipSync, zipSync } from "fflate";
 import { loadPyodide } from "pyodide";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -74,25 +77,87 @@ async function folder(name, fill) {
   console.log(`pyodide: made ${name}`);
 }
 
-/** The memory of a Python that has started and imported every game (backend/browser/boot.py). */
-async function snapshot(code) {
-  const py = await loadPyodide({ indexURL: dist, _makeSnapshot: true });
-  for (const [path, data] of code) {
-    py.FS.mkdirTree(dirname(path));
-    py.FS.writeFile(path, data);
-  }
+/** The modules the game code may import, imported. */
+const importStdlib = (py) =>
   py.runPython(`
 import importlib
 for name in ${JSON.stringify(STDLIB)}:
     importlib.import_module(name)`);
+
+/** A Python that has started and imported these games (backend/browser/boot.py), or every one. */
+async function started(code, games, env) {
+  const py = await loadPyodide({ indexURL: dist, _makeSnapshot: true, env });
+  for (const [path, data] of code) {
+    py.FS.mkdirTree(dirname(path));
+    py.FS.writeFile(path, data);
+  }
+  if (!games) importStdlib(py);
   py.runPython(readFileSync(join(python, "boot.py"), "utf8"));
   py.runPython(`
 import gc, pydantic
 from app.games.catalogue import GAMES
-list(GAMES.values())
+for game in ${games ? JSON.stringify(games) : "GAMES"}:
+    GAMES[game]
 pydantic.build()
 gc.collect()`);
-  return gzipSync(py.makeMemorySnapshot(), { level: 9 });
+  return py;
+}
+
+/** Its memory. */
+const snapshot = async (code) => gzipSync((await started(code)).makeMemorySnapshot(), { level: 9 });
+
+/** Python's library with only what the games may import, and not compressed: the pack does it. */
+async function smallLibrary() {
+  const py = await loadPyodide({ indexURL: dist });
+  importStdlib(py);
+  const used = new Set(
+    JSON.parse(
+      py.runPython(`
+import json, sys
+json.dumps([m.__file__.split(".zip/")[1] for m in list(sys.modules.values())
+    if ".zip/" in (getattr(m, "__file__", None) or "")])`),
+    ),
+  );
+  const all = unzipSync(readFileSync(dist + "python_stdlib.zip"));
+  const kept = Object.entries(all).filter(([path]) => used.has(path));
+  return Buffer.from(zipSync(Object.fromEntries(kept), { level: 0, mtime: "1980-01-01" }));
+}
+
+/**
+ * The engine for the app, into `<to>/`: in one zstd file, because Python's memory repeats much of
+ * its program, and without what only games that the app doesn't have (`games`; null: it has all)
+ * or the docstrings need. Writes its engine.json too (src/lib/local/engine.ts).
+ */
+export async function packEngine(to, games) {
+  const code = [...sources(), ["/game/pydantic.py", readFileSync(join(python, "pydantic.py"))]];
+  const own = (path) => {
+    const [, id] = /^\/game\/app\/games\/([^/]+)\/entry\.py$/.exec(path) ?? [];
+    return !id || games.includes(id);
+  };
+  const shipped = games ? code.filter(([path]) => own(path)) : code;
+  const env = { HOME: "/home/pyodide", PYTHONOPTIMIZE: "2" };
+  const files = {
+    "pyodide.asm.wasm": readFileSync(dist + "pyodide.asm.wasm"),
+    "snapshot.bin": (await started(shipped, games, env)).makeMemorySnapshot(),
+    "python_stdlib.zip": await smallLibrary(),
+    "pyodide-lock.json": readFileSync(dist + "pyodide-lock.json"),
+  };
+  const parts = {};
+  let at = 0;
+  for (const [name, { length }] of Object.entries(files)) parts[name] = [at, (at += length)];
+  const pack = zstdCompressSync(Buffer.concat(Object.values(files)), {
+    params: {
+      [constants.ZSTD_c_compressionLevel]: 22,
+      // As far back as the pack is long: that is where the repeated parts are.
+      [constants.ZSTD_c_windowLog]: Math.ceil(Math.log2(at)),
+    },
+  });
+  rmSync(to, { recursive: true, force: true });
+  mkdirSync(to, { recursive: true });
+  for (const f of ["pyodide.mjs", "pyodide.asm.mjs"]) copyFileSync(dist + f, join(to, f));
+  writeFileSync(join(to, "engine.zst"), pack);
+  const engine = { base: "", snapshot: null, pack: { file: "engine.zst", parts } };
+  writeFileSync(join(to, "engine.json"), JSON.stringify(engine));
 }
 
 /** The game code: what the worker bundles (src/lib/local/worker.ts), by its path there. */
@@ -137,8 +202,9 @@ async function main() {
   console.log("pyodide: ready in static/pyodide");
 }
 
-main().catch((e) => {
-  // Without engine.json the app doesn't offer offline games (src/lib/local/).
-  rmSync(join(out, "engine.json"), { force: true });
-  console.warn(`pyodide: offline games unavailable (${e.message})`);
-});
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href)
+  main().catch((e) => {
+    // Without engine.json the app doesn't offer offline games (src/lib/local/).
+    rmSync(join(out, "engine.json"), { force: true });
+    console.warn(`pyodide: offline games unavailable (${e.message})`);
+  });

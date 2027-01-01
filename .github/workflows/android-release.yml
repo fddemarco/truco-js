@@ -37,6 +37,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: pnpm install --frozen-lockfile
+      # It makes the music smaller (scripts/shrink-app.mjs).
+      - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ffmpeg
       - run: pnpm build:app
       - run: pnpm app:sync
       - name: Sign and bundle

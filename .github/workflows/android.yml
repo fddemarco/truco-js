@@ -13,10 +13,13 @@ on:
       - "frontend/scripts/app-smoke.mjs"
       - "frontend/scripts/app-smoke.sh"
       - "frontend/scripts/build-app.mjs"
+      - "frontend/scripts/face-patch.ts"
       - "frontend/scripts/pyodide.mjs"
+      - "frontend/scripts/shrink-app.mjs"
       - "frontend/src/lib/account/**"
       - "frontend/src/lib/achievements/**"
       - "frontend/src/lib/flags.ts"
+      - "frontend/src/lib/local/**"
       - "frontend/src/lib/native.ts"
       - "frontend/scripts/left-out.ts"
       - "frontend/src/lib/off/**"
@@ -25,6 +28,7 @@ on:
       - "frontend/src/lib/stickers/**"
       - "frontend/static/stickers/**"
       - "frontend/svelte.config.js"
+      - "frontend/vite.config.ts"
   workflow_dispatch:
 
 concurrency:
@@ -68,6 +72,8 @@ jobs:
           java-version: 21
           cache: gradle
       - run: pnpm install --frozen-lockfile
+      # It makes the music smaller (scripts/shrink-app.mjs).
+      - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ffmpeg
       - run: pnpm build:app ${{ matrix.flag }}
       - run: pnpm app:sync
       - run: ./gradlew assembleDebug --no-daemon

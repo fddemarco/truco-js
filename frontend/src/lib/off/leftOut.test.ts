@@ -2,7 +2,15 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { LEFT_OUT, offFor, swaps } from "../../../scripts/left-out.ts";
+import {
+  closedGames,
+  LEFT_OUT,
+  notFound,
+  offFor,
+  shutPages,
+  swaps,
+  withoutThem,
+} from "../../../scripts/left-out.ts";
 
 const lib = join(process.cwd(), "src/lib");
 const none = { site: false, app: false };
@@ -26,4 +34,35 @@ it("leaves out of each build what its players don't have", () => {
 it("names features that are flags", () => {
   const { features } = JSON.parse(readFileSync(join(lib, "published.json"), "utf8"));
   expect(Object.keys(features)).toEqual(expect.arrayContaining(Object.keys(LEFT_OUT)));
+});
+
+it("leaves the games the app can't open out of its globs, but for an announced one's box", () => {
+  const closed = closedGames(lib, { truco: "ready", casita: "soon" });
+  expect([closed.has("truco"), closed.get("casita"), closed.get("ludo")]).toEqual([
+    false,
+    true,
+    false,
+  ]);
+  const out = notFound(lib, closed, join(lib, "local"));
+  expect(out).toContain("!/src/lib/ludo/label.ts");
+  expect(out).toContain("!/src/lib/casita/setup.ts");
+  expect(out).not.toContain("!/src/lib/casita/label.ts");
+  expect(out).not.toContain("!/src/lib/ludo/entry.ts");
+  expect(out).toContain("!../../../../backend/app/ludo/**");
+  expect(out).toContain("!../../../../backend/app/games/ludo/**");
+});
+
+it("adds them to a glob, whichever way it is written", () => {
+  const one = withoutThem('import.meta.glob<Map<string, X>>("./*/a.ts", { eager: true })', ["!b"]);
+  expect(one).toBe('import.meta.glob<Map<string, X>>(["./*/a.ts", "!b"], { eager: true })');
+  const many = withoutThem('import.meta.glob(\n  [\n "./a/*", \n "!./c",\n ],\n {})', ["!b"]);
+  expect(many.replace(/\s+/g, " ")).toBe('import.meta.glob( ["./a/*", "!./c", "!b"], {})');
+});
+
+it("empties their pages and /dev", () => {
+  const shut = shutPages(lib, ["ludo"]);
+  const routes = join(lib, "../routes");
+  expect(shut.has(join(routes, "ludo/+page.svelte"))).toBe(true);
+  expect(shut.has(join(routes, "dev/+page.svelte"))).toBe(true);
+  expect(shut.has(join(routes, "truco/+page.svelte"))).toBe(false);
 });

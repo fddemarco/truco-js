@@ -21,6 +21,7 @@
     type BodySpot,
     type Sena,
   } from "$lib/avatar/avatar";
+  import { behind } from "$lib/avatar/face";
   import type { Suit } from "$lib/cards";
   import {
     inSwipeZone,
@@ -613,6 +614,10 @@
     if (dir === "left") pan(1);
     else if (dir === "right") pan(-1);
   }
+  /** The face on the button that opens the señas. */
+  const wink = $derived(
+    avatarSrc(view.seats[view.me ?? viewer].character, "sena_02", SPOTS.sena_02[0]),
+  );
   // The viewer's own seña, from the tray or the bar: shown on their face once it starts.
   function senaMaking(s: { sena: Sena; spot: BodySpot } | null) {
     making = s ? { code: "pointer", ...s } : null;
@@ -1161,11 +1166,8 @@
             compact
             senas={senasTray
               ? {
-                  face: avatarSrc(
-                    view.seats[view.me ?? viewer].character,
-                    "sena_02",
-                    SPOTS.sena_02[0],
-                  ),
+                  face: wink,
+                  style: behind(view.seats[view.me ?? viewer].character, wink),
                   open: sheet === "senas",
                   onOpen: () => (sheet = "senas"),
                 }

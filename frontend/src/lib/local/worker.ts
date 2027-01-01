@@ -12,7 +12,7 @@
  * server) are posted to the page, which adds them to its log.
  */
 import type { Level } from "$lib/log";
-import { ENGINE_URL, gunzip, load, type EngineParts } from "./engine";
+import { ENGINE_URL, gunzip, load, serve, unpack, type EngineParts } from "./engine";
 import type { WorkerReply, WorkerRequest } from "./protocol";
 import BOOT from "../../../../backend/browser/boot.py?raw";
 import PYDANTIC from "../../../../backend/browser/pydantic.py?raw";
@@ -98,9 +98,11 @@ async function boot(): Promise<PyTables> {
   const words = wordFiles();
   const parts: EngineParts = await (await fetch(ENGINE_URL)).json();
   const base = root + parts.base;
-  const memory = await saver(
-    !import.meta.env.DEV && parts.snapshot && load(root + parts.snapshot, gunzip),
-  );
+  const packed = parts.pack && (await unpack(root, parts.pack));
+  const unserve = packed && serve(base, packed);
+  const memory =
+    packed?.get("snapshot.bin") ??
+    (await saver(!import.meta.env.DEV && parts.snapshot && load(root + parts.snapshot, gunzip)));
   const { loadPyodide } = await import(/* @vite-ignore */ base + "pyodide.mjs");
   let py: Py | null = null;
   if (memory) {
@@ -112,6 +114,7 @@ async function boot(): Promise<PyTables> {
   }
   const started = !!py;
   py ??= (await loadPyodide({ indexURL: base })) as Py;
+  unserve?.();
   const sources: [string, string][] = started
     ? []
     : [

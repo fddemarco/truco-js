@@ -40,7 +40,7 @@
     /** The rarer moves wait behind an arrow (the interactive mode). */
     expands?: boolean;
     /** The way to the señas (a phone, in a game that has them): your own face making one. */
-    senas?: { face: string; open: boolean; onOpen: () => void } | null;
+    senas?: { face: string; style?: string; open: boolean; onOpen: () => void } | null;
   }
 
   let {
@@ -237,6 +237,7 @@
     >
       <img
         src={senas.face}
+        style={senas.style}
         alt=""
         class="size-6 rounded-full bg-white/85 object-cover"
         draggable="false"

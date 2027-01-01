@@ -23,6 +23,8 @@ A game where every person is on this device (one against bots, or several sharin
 - A snapshot can't hold compiled libraries, so `backend/browser/pydantic.py` stands in for pydantic. It raises on what it doesn't have: add it, and `tests/test_browser_pydantic.py` compares the two on every game.
 - Everyone starts from the same snapshot: the worker sets again what must differ (`random`), and nothing secret may be in it.
 
+- **The app has it in one file** (`packEngine`, `engine.zst`), with only its games and made with `PYTHONOPTIMIZE=2`: `assert` does nothing there.
+
 ## The service worker (`src/service-worker.ts`)
 
 - It caches the app, the art and Pyodide for offline use, a few files at a time, and copies what didn't change from the last deploy (`lib/precache.ts`, `docs/adr/2026-12-23-a-new-version-installs-quietly.md`). It does nothing in `pnpm dev`.

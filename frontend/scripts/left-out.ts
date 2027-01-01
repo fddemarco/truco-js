@@ -5,9 +5,13 @@
  * src/lib/off/ while its feature is off for that audience in src/lib/published.json: publishing the
  * feature is all it takes to have it back. `pnpm dev` and the developers' app have it all. The
  * Android side does the same (android/app/build.gradle).
+ *
+ * The user build doesn't have the games that it can't open either, by the same file: neither their
+ * pages, nor what they register with `import.meta.glob`, nor their Python. An announced one
+ * ("soon") keeps what its box in the hub needs.
  */
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
 import type { Plugin } from "vite";
 
 /** By feature, and from src/lib: the file, and what stands in for it. */
@@ -25,6 +29,57 @@ export const LEFT_OUT: Record<string, Record<string, string>> = {
     "room/room.svelte.ts": "off/room.ts",
   },
 };
+
+/** What every game keeps, for an old link to it to be known; and what its box in the hub shows. */
+const KEPT = ["entry.ts"];
+const ON_ITS_BOX = ["label.ts", "painted.json", "messages.ts"];
+
+/** The games in `lib` that the app can't open, and whether it announces each. */
+export const closedGames = (lib: string, games: Record<string, string>): Map<string, boolean> =>
+  new Map(
+    readdirSync(lib)
+      .filter((id) => existsSync(join(lib, id, "entry.ts")) && games[id] !== "ready")
+      .map((id) => [id, games[id] === "soon"]),
+  );
+
+/** The pages of these games, and /dev: with nothing in them. */
+export function shutPages(lib: string, closed: Iterable<string>): Map<string, string> {
+  const routes = join(lib, "..", "routes");
+  const nothing = join(lib, "off", "Nothing.svelte");
+  return new Map(
+    [...closed, "dev"]
+      .filter((id) => existsSync(join(routes, id)))
+      .flatMap((id) =>
+        readdirSync(join(routes, id), { recursive: true, encoding: "utf8" })
+          .filter((file) => file.endsWith("+page.svelte"))
+          .map((file) => [join(routes, id, file), nothing]),
+      ),
+  );
+}
+
+/** What a glob in the code of `dir` must not find of these games: Vite's own way to say so. */
+export function notFound(lib: string, closed: Map<string, boolean>, dir: string): string[] {
+  const root = join(lib, "..", "..");
+  const python = relative(dir, join(root, "..", "backend", "app")).replaceAll("\\", "/");
+  return [...closed].flatMap(([id, announced]) => [
+    ...readdirSync(join(lib, id))
+      .filter((file) => /\.(ts|json)$/.test(file) && !KEPT.includes(file))
+      .filter((file) => !announced || !ON_ITS_BOX.includes(file))
+      .map((file) => `!/${relative(root, join(lib, id, file)).replaceAll("\\", "/")}`),
+    `!${python}/${id}/**`,
+    `!${python}/games/${id}/**`,
+  ]);
+}
+
+/** The code with those games out of each of its globs. */
+export const withoutThem = (code: string, patterns: string[]): string =>
+  code.replace(
+    /(import\.meta\.glob(?:<[^(]*>)?\(\s*)(\[[^\]]*?,?\s*\]|"[^"]*")/g,
+    (_, call: string, first: string) => {
+      const given = first.startsWith("[") ? first.slice(1, -1).trim().replace(/,$/, "") : first;
+      return `${call}[${[given, ...patterns.map((p) => JSON.stringify(p))].join(", ")}]`;
+    },
+  );
 
 type Audience = "site" | "app";
 type Features = Record<string, Record<Audience, boolean> & { deprecated?: boolean }>;
@@ -44,16 +99,26 @@ export const swaps = (lib: string, off: string[]): Map<string, string> =>
 export function leftOut(lib: string): Plugin {
   const { VITE_EDITION, VITE_BUILD } = process.env;
   let swapped = new Map<string, string>();
+  let closed = new Map<string, boolean>();
   return {
     name: "left-out",
     enforce: "pre",
     config(_, { command }) {
-      const { features } = JSON.parse(readFileSync(join(lib, "published.json"), "utf8"));
+      const { features, games } = JSON.parse(readFileSync(join(lib, "published.json"), "utf8"));
       const app = VITE_EDITION === "app";
       const whole = app ? VITE_BUILD !== "user" : command === "serve";
       const off = whole ? [] : offFor(app ? "app" : "site", features);
       swapped = swaps(lib, off);
+      if (app && !whole) {
+        closed = closedGames(lib, games);
+        for (const [page, nothing] of shutPages(lib, closed.keys())) swapped.set(page, nothing);
+      }
       return { define: { __LEFT_OUT__: JSON.stringify(off) } }; // $lib/flags
+    },
+    transform(code, id) {
+      const file = id.split("?")[0];
+      if (!closed.size || !code.includes("import.meta.glob") || !file.startsWith(lib)) return null;
+      return { code: withoutThem(code, notFound(lib, closed, dirname(file))), map: null };
     },
     async resolveId(source, importer, options) {
       if (!swapped.size || !importer) return null;

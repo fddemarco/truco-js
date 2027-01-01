@@ -57,10 +57,15 @@ android {
         }
     }
     buildTypes {
+        // R8 takes out the code and the resources of the libraries that the app never uses, and gives
+        // the rest short names. In the debug build too: it is the one that the emulator tries.
+        all {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
         release {
             if (uploadKey) signingConfig signingConfigs.release
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
 }
