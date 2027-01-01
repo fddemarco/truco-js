@@ -58,12 +58,12 @@ const shoot = (name) => {
   const image = execFileSync("adb", ["exec-out", "screencap", "-p"], { maxBuffer: 1 << 26 });
   writeFileSync(join(shots, `${name}.png`), image);
 };
-/** Presses what matches the selector and has this text, once it is there. */
+/** Presses what matches the selector and has this text, or this name if it is an icon, once it is there. */
 const press = (selector, text) =>
   until(`"${text}"`, () =>
     run(`(() => {
       const it = [...document.querySelectorAll(${JSON.stringify(selector)})]
-        .find((e) => e.textContent.includes(${JSON.stringify(text)}) && !e.disabled);
+        .find((e) => (e.ariaLabel ?? e.textContent).includes(${JSON.stringify(text)}) && !e.disabled);
       it?.click();
       return !!it;
     })()`),

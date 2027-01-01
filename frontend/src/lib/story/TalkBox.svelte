@@ -3,6 +3,8 @@
   import ResultMarker from "$lib/components/tutorial/ResultMarker.svelte";
   import { t, type MessageKey } from "$lib/i18n.svelte";
   import { cards } from "$lib/tutorial/truco";
+  import Marked from "./Marked.svelte";
+  import { plain } from "./marks";
   import SpeechBox from "./SpeechBox.svelte";
   import type { Talk } from "./talk.svelte";
 
@@ -45,7 +47,7 @@
     <SpeechBox bind:this={box} who={line?.who ?? null} {text} {whole} asks={talk.asking} />
   {/key}
   {#if quiz}
-    <div class="options" class:above role="group" aria-label={t(line!.key)}>
+    <div class="options" class:above role="group" aria-label={plain(t(line!.key))}>
       {#each options as hand, n (n)}
         {@const shown =
           talk.picked === null
@@ -69,7 +71,7 @@
             {#each hand as { number, suit } (`${number}${suit}`)}
               <PlayingCard {number} {suit} class="w-[clamp(2.6rem,12vw,4rem)]" />
             {/each}
-          {:else}{t(`${line!.key}.${n}` as MessageKey)}{/if}
+          {:else}<span><Marked text={t(`${line!.key}.${n}` as MessageKey)} /></span>{/if}
           {#if shown === "right" || shown === "wrong"}
             <span class="mark"
               ><ResultMarker

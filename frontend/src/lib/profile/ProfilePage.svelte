@@ -93,7 +93,7 @@
       {/if}
       <div class="edge" aria-hidden="true"></div>
       <button type="button" class="plate" onclick={() => openSheet("username")}>
-        <span class="truncate">{profile.name}</span>
+        <span class="truncate">{profile.name || t("profile.name")}</span>
         <Icon name="pencil" class="h-4 w-4 shrink-0" />
         <span class="sr-only">{t("profile.rename")}</span>
       </button>

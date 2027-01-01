@@ -7,7 +7,10 @@
   import { createRoom } from "$lib/room/room.svelte";
   import type { SetupGame } from "$lib/setup/game";
   import { wayBack } from "$lib/table/left";
+  import { profile } from "$lib/profile.svelte";
   import BigChoice from "./BigChoice.svelte";
+
+  import WelcomeDialog from "./WelcomeDialog.svelte";
 
   // The two ways to play any game, on its home: a room for an online game (one tap: it is set
   // as the last table, and changed inside), or on this device. `choice` draws each of them:
@@ -35,7 +38,11 @@
 
   let busy = $state(false);
   let error = $state<string | null>(null);
+  /** A room shows who made it: the first time, they say who they are. */
+  let asking = $state(false);
   async function create() {
+    asking = !profile.name;
+    if (asking) return;
     busy = true;
     error = null;
     const room = await createRoom(game);
@@ -46,6 +53,7 @@
   }
 </script>
 
+{#if asking}<WelcomeDialog onDone={create} />{/if}
 <div class="space-y-3">
   {#if left}<Choice
       main

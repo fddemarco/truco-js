@@ -47,7 +47,7 @@ const next = () => fireEvent.click(screen.getByRole("button", { name: "Seguir" }
 /** Opens the curtain of a chapter and waits until it is out of the way. */
 async function open() {
   await next();
-  await vi.advanceTimersByTimeAsync(2_000);
+  await vi.advanceTimersByTimeAsync(2_800);
 }
 const showing = () => document.querySelector("[data-shot]:not(.under)")!.getAttribute("data-shot");
 
@@ -92,7 +92,11 @@ describe("the comics", () => {
     render(Comic, { comic: "opening", onDone: vi.fn() });
     await open();
     const first = "Recién llegás al barrio. Es de noche, llueve y no conocés a nadie.";
-    const written = () => document.querySelector(".line")!.firstChild!.textContent;
+    const written = () => {
+      const line = document.querySelector(".line")!.cloneNode(true) as Element;
+      for (const later of line.querySelectorAll(".unwritten")) later.remove();
+      return line.textContent?.trim();
+    };
     await vi.advanceTimersByTimeAsync(900);
     expect(written()!.length).toBeGreaterThan(2);
     expect(written()!.length).toBeLessThan(first.length);
@@ -137,7 +141,7 @@ describe("the comics", () => {
     expect(document.querySelector("[data-shot]")).toBeNull(); // nothing begins behind it
     await vi.advanceTimersByTimeAsync(4_000);
     expect(showing()).toBe(shotsOf("country")[0].id);
-    await vi.advanceTimersByTimeAsync(2_000);
+    await vi.advanceTimersByTimeAsync(2_800);
     expect(screen.queryByText("Capítulo 3")).toBeNull();
   });
 

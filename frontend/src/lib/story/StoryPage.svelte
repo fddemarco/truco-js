@@ -3,7 +3,7 @@
   import PageHeader from "$lib/components/PageHeader.svelte";
   import { GAMES } from "$lib/games";
   import { t } from "$lib/i18n.svelte";
-  import { profile } from "$lib/profile.svelte";
+  import { nameAs } from "$lib/profile/username";
   import ClassScene from "./ClassScene.svelte";
   import Comic from "./comics/Comic.svelte";
   import Invitation from "./Invitation.svelte";
@@ -28,7 +28,7 @@
   // The story's screen: the map of a league, and the league beside it (under it on a phone).
   let { id }: { id: TierId } = $props();
 
-  const me = $derived({ name: profile.name || t("truco.story.you"), character: look() });
+  const me = $derived({ name: nameAs(look()), character: look() });
 
   // The clock of a trip. It only runs while there is something to wait for.
   let now = $state(Date.now());
