@@ -14,8 +14,8 @@ export interface Box {
 export interface Placed extends Box {
   z: number;
   faceUp: boolean;
-  /** How much of its top is in sight under the card over it; null when nothing covers it. */
-  strip: number | null;
+  /** Another card of its column is over it: only its top is in sight. */
+  covered: boolean;
   /** Where it is taken from, for a card that can be played. */
   source: Source | null;
 }
@@ -63,7 +63,7 @@ export function layoutOf(state: State, room: { width: number; height: number }):
   const columns = state.columns.map((_, i) => ({ x: x(i), y: under }));
 
   state.stock.forEach((card, z) =>
-    cards.set(card, { ...stock, z, faceUp: false, strip: null, source: null }),
+    cards.set(card, { ...stock, z, faceUp: false, covered: false, source: null }),
   );
 
   // Turning three shows the last three, side by side; only the last one can be played (S5.2).
@@ -76,7 +76,7 @@ export function layoutOf(state: State, room: { width: number; height: number }):
       y: top,
       z,
       faceUp: true,
-      strip: null,
+      covered: false,
       source: last ? { from: "waste" } : null,
     });
   });
@@ -87,7 +87,7 @@ export function layoutOf(state: State, room: { width: number; height: number }):
         ...piles[suit],
         z: value,
         faceUp: true,
-        strip: null,
+        covered: false,
         source: value === count - 1 ? { from: "pile", suit } : null,
       });
   });
@@ -106,7 +106,7 @@ export function layoutOf(state: State, room: { width: number; height: number }):
         y: under + Math.min(z, column.down) * downStep + Math.max(0, z - column.down) * upStep,
         z,
         faceUp,
-        strip: faceUp && z < n - 1 ? upStep : null,
+        covered: z < n - 1,
         source: faceUp ? { from: "column", column: i, index: z } : null,
       });
     });

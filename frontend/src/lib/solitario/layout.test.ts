@@ -14,7 +14,7 @@ const ROOMS = [
 
 /** The longest column there can be: six face down, then a run from the rey to the as. */
 function longest(): State {
-  const s = deal({ deck: 48, draw: 3 }, 1);
+  const s = deal({ draw: 3 }, 1);
   const run = Array.from({ length: 12 }, (_, i) => (11 - i) * 4 + (i % 2));
   const rest = Array.from({ length: 48 }, (_, i) => i).filter((c) => !run.includes(c));
   const columns = s.columns.map((_, i) =>
@@ -25,9 +25,9 @@ function longest(): State {
 
 describe("the layout", () => {
   it.each(ROOMS)("keeps every card on the felt at %i x %i, the longest column too", (w, h) => {
-    for (const state of [deal({ deck: 40, draw: 1 }, 1), longest()]) {
+    for (const state of [deal({ draw: 1 }, 1), longest()]) {
       const at = layoutOf(state, { width: w, height: h });
-      expect(at.cards.size).toBe(state.options.deck);
+      expect(at.cards.size).toBe(48);
       expect(at.felt.width).toBeLessThanOrEqual(w + 0.01);
       for (const c of at.cards.values()) {
         expect(c.x).toBeGreaterThanOrEqual(0);

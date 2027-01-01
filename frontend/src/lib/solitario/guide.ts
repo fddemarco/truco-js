@@ -10,22 +10,22 @@ import {
 } from "$lib/guide/guide";
 import { idOf } from "./course";
 import Figure from "./Figure.svelte";
-import { stacks, topValue, valueOf } from "./game";
+import { stacks, TOP_VALUE, valueOf } from "./game";
 
 type Column = { caption?: Text; down?: number; up: Card[]; lit?: number[] };
 const draw = (...columns: Column[]): Drawn => ({ component: Figure, props: { columns } });
 const goes = (card: Card, on: Card) => stacks(idOf(card), idOf(on));
 
-const run = cards("12o 11c 10e 7b");
+const run = cards("12o 11c 10e 9b");
 if (!run.every((c, i) => !i || goes(c, run[i - 1]))) throw new Error("not a run");
 const on = cards("7o")[0];
 const [yes, no] = cards("6c 6o");
 if (!goes(yes, on) || goes(no, on)) throw new Error("bad example");
 const target = cards("10e")[0];
-const moved = cards("7b 6o");
+const moved = cards("9b 8o");
 if (!goes(moved[0], target) || !goes(moved[1], moved[0])) throw new Error("bad example");
 const rey = cards("12c")[0];
-if (valueOf(idOf(rey)) !== topValue(40)) throw new Error("bad example");
+if (valueOf(idOf(rey)) !== TOP_VALUE) throw new Error("bad example");
 
 export const SOLITARIO_GUIDE: Guide = {
   controls: [
@@ -64,8 +64,8 @@ export const SOLITARIO_GUIDE: Guide = {
     {
       title: l("Las columnas bajan", "Columns go down"),
       body: l(
-        "En las columnas va al revés: **de mayor a menor**, y cada carta sobre una de **otro palo**. No hay ochos ni nueves: debajo del 10 va el 7.",
-        "In the columns it is the other way round: **from high to low**, each card on one of **another suit**. There are no eights or nines: the 7 goes below the 10.",
+        "En las columnas va al revés: **de mayor a menor**, y cada carta sobre una de **otro palo**.",
+        "In the columns it is the other way round: **from high to low**, each card on one of **another suit**.",
       ),
       figure: draw({ up: run }),
     },

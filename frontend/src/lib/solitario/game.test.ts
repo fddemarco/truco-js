@@ -9,7 +9,7 @@ import {
   isWon,
   tapTarget,
   targetsOf,
-  topValue,
+  TOP_VALUE,
   type Card,
   type Move,
   type Options,
@@ -18,13 +18,13 @@ import {
 } from "./game";
 import { isStuck } from "./solver";
 
-const DECK: Options = { deck: 40, draw: 1 };
+const DECK: Options = { draw: 1 };
 const SUIT = { e: 0, b: 1, o: 2, c: 3 } as const;
-/** A card of the deck of 40 from its code, e.g. `10c`. */
+/** A card from its code, e.g. `10c`. */
 export const c = (code: string): Card => {
   const suit = SUIT[code.slice(-1) as keyof typeof SUIT];
   const number = Number(code.slice(0, -1));
-  return cardOf(number > 7 ? number - 3 : number - 1, suit);
+  return cardOf(number - 1, suit);
 };
 const cs = (codes: string) => codes.split(" ").filter(Boolean).map(c);
 
@@ -52,16 +52,13 @@ const toPile = (source: Source): Move => ({ kind: "move", source, target: { to: 
 const waste: Source = { from: "waste" };
 
 describe("the deal (S1, S2)", () => {
-  it.each([
-    [40, 12],
-    [48, 20],
-  ] as const)("lays seven columns and leaves a mazo, with %i cards", (deck, left) => {
-    const s = deal({ deck, draw: 1 }, 7);
+  it("lays seven columns and leaves a mazo of 20", () => {
+    const s = deal(DECK, 7);
     expect(s.columns.map((x) => x.cards.length)).toEqual([1, 2, 3, 4, 5, 6, 7]);
     expect(s.columns.map((x) => x.cards.length - x.down)).toEqual(Array(7).fill(1));
-    expect(s.stock).toHaveLength(left);
+    expect(s.stock).toHaveLength(20);
     const all = [...s.stock, ...s.columns.flatMap((x) => x.cards)];
-    expect(new Set(all).size).toBe(deck);
+    expect(new Set(all).size).toBe(48);
   });
 
   it("is the same for the same seed only", () => {
@@ -69,10 +66,9 @@ describe("the deal (S1, S2)", () => {
     expect(deal(DECK, 1)).not.toEqual(deal(DECK, 2));
   });
 
-  it("goes from the siete to the sota with 40 cards (S1.2), and through 8 and 9 with 48 (S1.3)", () => {
-    expect([6, 7, 8, 9].map((v) => face(cardOf(v, 0), 40).number)).toEqual([7, 10, 11, 12]);
-    expect([6, 7, 8, 9].map((v) => face(cardOf(v, 0), 48).number)).toEqual([7, 8, 9, 10]);
-    expect([topValue(40), topValue(48)]).toEqual([9, 11]);
+  it("has every number from the as to the rey (S1.2)", () => {
+    const numbers = Array.from({ length: TOP_VALUE + 1 }, (_, v) => face(cardOf(v, 0)).number);
+    expect(numbers).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
   });
 });
 
@@ -85,9 +81,10 @@ describe("the columns (S3)", () => {
     expect(apply(s, toColumn(fromColumn(3, 0), 0))).toBeNull(); // skips one
   });
 
-  it("puts a siete on a sota with 40 cards (S1.2)", () => {
-    const s = position(["|10o", "|7c"]);
+  it("puts a nueve on a sota, and not a siete (S1.2)", () => {
+    const s = position(["|10o", "|9c", "|7c"]);
     expect(apply(s, toColumn(fromColumn(1, 0), 0))).not.toBeNull();
+    expect(apply(s, toColumn(fromColumn(2, 0), 0))).toBeNull();
   });
 
   it("moves a run whole (S3.2) and turns the card left over (S3.3)", () => {
@@ -158,7 +155,7 @@ describe("the mazo and the pozo (S5)", () => {
   });
 
   it("turns three, or what is left, and only the last can be played (S5.1, S5.2)", () => {
-    const s = position(["|2c"], { options: { deck: 40, draw: 3 }, stock: cs("5e 4b 1b 3o 1o") });
+    const s = position(["|2c"], { options: { draw: 3 }, stock: cs("5e 4b 1b 3o 1o") });
     const one = draw(s)!;
     expect(one.waste).toEqual(cs("1o 3o 1b"));
     expect(targetsOf(one, waste)).toEqual([{ to: "pile" }, { to: "column", column: 0 }]);
@@ -187,9 +184,9 @@ describe("a tap (S3.6)", () => {
 
 describe("the end (S6)", () => {
   it("is won with the four pilas at the rey (S6.1)", () => {
-    expect(isWon(position([], { piles: [10, 10, 10, 10] }))).toBe(true);
-    expect(isWon(position(["|12o"], { piles: [10, 10, 9, 10] }))).toBe(false);
-    expect(isStuck(position([], { piles: [10, 10, 10, 10] }))).toBe(false);
+    expect(isWon(position([], { piles: [12, 12, 12, 12] }))).toBe(true);
+    expect(isWon(position(["|12o"], { piles: [12, 12, 11, 12] }))).toBe(false);
+    expect(isStuck(position([], { piles: [12, 12, 12, 12] }))).toBe(false);
   });
 
   it("is stuck when no card has anywhere to go in any turn of the mazo (S6.2)", () => {
@@ -197,7 +194,7 @@ describe("the end (S6)", () => {
     expect(isStuck(position(columns, { stock: cs("3o 4o") }))).toBe(true);
     expect(isStuck(position(columns, { stock: cs("3o 6e 4o") }))).toBe(false);
     // Three at a time the 6 is never the last one shown.
-    const three = { options: { deck: 40, draw: 3 } as Options, stock: cs("3o 6e 4o") };
+    const three = { options: { draw: 3 } as Options, stock: cs("3o 6e 4o") };
     expect(isStuck(position(columns, three))).toBe(true);
   });
 
@@ -206,17 +203,17 @@ describe("the end (S6)", () => {
     const columns = ["1o|7o 6c", "1b|7e"];
     expect(tapTarget(position(columns), fromColumn(0, 2))).toEqual({ to: "column", column: 1 });
     expect(isStuck(position(columns))).toBe(true);
-    // Moving it lets the 7 de oros go onto a sota, which turns a card over.
-    expect(isStuck(position([...columns, "1c|10b"]))).toBe(false);
+    // Moving it lets the 7 de oros go onto an ocho, which turns a card over.
+    expect(isStuck(position([...columns, "1c|8b"]))).toBe(false);
   });
 
   it("finishes by itself once nothing is face down (S6.3)", () => {
-    const s = position(["|12o 11c", "|12c 11o"], { piles: [10, 10, 7, 7], stock: cs("10c 10o") });
+    const s = position(["|12o 11c", "|12c 11o"], { piles: [12, 12, 9, 9], stock: cs("10c 10o") });
     const moves = finishing(s)!;
     const end = moves.reduce<State>((at, move) => apply(at, move)!, s);
     expect(isWon(end)).toBe(true);
     expect(finishing(end)).toBeNull();
-    expect(finishing(position(["12o|11c"], { piles: [10, 10, 9, 8] }))).toBeNull();
+    expect(finishing(position(["12o|11c"], { piles: [12, 12, 11, 10] }))).toBeNull();
     // Nothing can go up: the way isn't this one.
     expect(finishing(position(["|2c 1o", "|1c 2o"], { stock: cs("4o") }))).toBeNull();
   });

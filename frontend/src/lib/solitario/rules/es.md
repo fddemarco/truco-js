@@ -1,15 +1,14 @@
-Las reglas con las que se juega en la app: el solitario clásico de siete columnas, con las cartas del truco. Como sus cuatro palos no se dividen en rojos y negros, las columnas no alternan colores: cada carta va sobre una de otro palo.
+Las reglas con las que se juega en la app: el solitario clásico de siete columnas, con la baraja española. Como sus cuatro palos no se dividen en rojos y negros, las columnas no alternan colores: cada carta va sobre una de otro palo.
 
 ## S1. La baraja
 
-1. Se juega con las cartas del truco, sin comodines. Juega una sola persona.
-2. Son 40: cada palo va del as al siete y sigue con la sota (10), el caballo (11) y el rey (12). No hay ochos ni nueves, así que **después del siete viene la sota**.
-3. **Opción:** 48 cartas, con los ochos y los nueves.
+1. Se juega con la baraja española, sin comodines. Juega una sola persona.
+2. Son 48: cada palo va del as al nueve y sigue con la sota (10), el caballo (11) y el rey (12). A diferencia del truco, **están los ochos y los nueves**: no se saltea ningún número.
 
 ## S2. El reparto
 
 1. Se arman siete columnas: la primera con una carta, la segunda con dos y así hasta la séptima, con siete. Solo la última carta de cada columna queda boca arriba.
-2. Las cartas que sobran forman el **mazo**, boca abajo: 12 con la baraja de 40 y 20 con la de 48.
+2. Las cartas que sobran forman el **mazo**, boca abajo: son 20.
 3. La app solo reparte solitarios que se pueden ganar: antes de repartir busca una forma de resolverlo, y si no la encuentra mezcla de nuevo.
 
 ## S3. Las columnas
