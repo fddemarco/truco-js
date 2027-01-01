@@ -1,14 +1,17 @@
 <script lang="ts" module>
-  /** A level as the path draws it: a Spanish card, or its number for a game that has none. */
+  /** A level as the path draws it: a Spanish card, or its number (`mark`, or its place on the path)
+   * when it has none. */
   export type PathLevel = {
     id: string;
     title: string;
     summary: string;
     card?: { number: number; suit: Suit };
+    mark?: string;
     /** Its stars, once finished. */
     stars?: 1 | 2 | 3;
   };
-  export type PathGroup = { id: string; name?: string; levels: PathLevel[] };
+  /** `locked` says what opens a group that is still closed. */
+  export type PathGroup = { id: string; name?: string; levels: PathLevel[]; locked?: string };
 </script>
 
 <script lang="ts">
@@ -19,13 +22,15 @@
   /**
    * A learning path: the next level on top with its one button, then every level as a tile on
    * the felt, in order. A tile says only its name and its stars; what a level is about is said
-   * by the next one and by the tile's tooltip. Every level is open, so none looks locked.
+   * by the next one and by the tile's tooltip. Nearly every level is open. A group still
+   * locked says what opens it, and shows its levels without a way in.
    */
   let { groups, base, onreset }: { groups: PathGroup[]; base: string; onreset: () => void } =
     $props();
 
   const levels = $derived(groups.flatMap((group) => group.levels));
-  const next = $derived(levels.find((level) => !level.stars));
+  const open = $derived(groups.filter((group) => !group.locked).flatMap((group) => group.levels));
+  const next = $derived(open.find((level) => !level.stars));
   const started = $derived(levels.some((level) => level.stars));
   const finished = (group: PathGroup) => group.levels.filter((level) => level.stars).length;
   const number = (level: PathLevel) => levels.indexOf(level) + 1;
@@ -37,7 +42,7 @@
   {:else}
     <span
       class="flex aspect-square items-center justify-center rounded-2xl border border-amber-100/25 bg-[var(--panel-dark)] text-2xl font-black text-amber-100 {size}"
-      aria-hidden="true">{number(level)}</span
+      aria-hidden="true">{level.mark ?? number(level)}</span
     >
   {/if}
 {/snippet}
@@ -58,7 +63,7 @@
       >{started ? t("learn.continue") : t("learn.start")}</span
     >
   </a>
-{:else}
+{:else if open.length === levels.length}
   <p class="note">{t("learn.allDone")}</p>
 {/if}
 
@@ -75,34 +80,47 @@
           >
         </h2>
       {/if}
+      {#if group.locked}
+        <p class="px-1 text-sm text-amber-50/90" data-testid="locked">{group.locked}</p>
+      {/if}
       <ol class="felt-inset grid grid-cols-3 gap-y-5 rounded-xl px-2 py-4 sm:grid-cols-6">
         {#each group.levels as level (level.id)}
           <li class="relative">
             <!-- The path: a dotted line behind the tiles, from the first to the last. -->
-            <span class="path" class:tile={!level.card} aria-hidden="true"></span>
-            <a
-              href="{base}/{level.id}"
-              class="group relative flex flex-col items-center gap-2 px-1 text-center focus-visible:outline-2 focus-visible:outline-amber-300"
-              title={level.summary}
-              aria-current={level === next ? "step" : undefined}
-            >
-              <span
-                class="relative rounded-xl p-1 transition group-hover:-translate-y-1 {level === next
-                  ? 'bg-amber-400'
-                  : ''}"
-                aria-hidden="true"
-              >
-                {@render face(level, "w-14 sm:w-16")}
+            {#if !group.locked}
+              <span class="path" class:tile={!level.card} aria-hidden="true"></span>
+            {/if}
+            {#if group.locked}
+              <span class="relative flex flex-col items-center gap-2 px-1 text-center opacity-50">
+                <span class="p-1" aria-hidden="true">{@render face(level, "w-14 sm:w-16")}</span>
+                <span class="text-sm leading-tight font-bold text-amber-50">{level.title}</span>
               </span>
-              <span class="text-sm leading-tight font-bold text-amber-50">{level.title}</span>
-              {#if level.stars}
+            {:else}
+              <a
+                href="{base}/{level.id}"
+                class="group relative flex flex-col items-center gap-2 px-1 text-center focus-visible:outline-2 focus-visible:outline-amber-300"
+                title={level.summary}
+                aria-current={level === next ? "step" : undefined}
+              >
                 <span
-                  class="absolute top-0 right-[calc(50%-2.5rem)] rounded-full bg-emerald-700 px-1.5 py-0.5 text-[0.65rem] leading-none tracking-tighter text-amber-200 shadow sm:right-[calc(50%-2.75rem)]"
-                  role="img"
-                  aria-label="{level.stars}/3">{"★".repeat(level.stars)}</span
+                  class="relative rounded-xl p-1 transition group-hover:-translate-y-1 {level ===
+                  next
+                    ? 'bg-amber-400'
+                    : ''}"
+                  aria-hidden="true"
                 >
-              {/if}
-            </a>
+                  {@render face(level, "w-14 sm:w-16")}
+                </span>
+                <span class="text-sm leading-tight font-bold text-amber-50">{level.title}</span>
+                {#if level.stars}
+                  <span
+                    class="absolute top-0 right-[calc(50%-2.5rem)] rounded-full bg-emerald-700 px-1.5 py-0.5 text-[0.65rem] leading-none tracking-tighter text-amber-200 shadow sm:right-[calc(50%-2.75rem)]"
+                    role="img"
+                    aria-label="{level.stars}/3">{"★".repeat(level.stars)}</span
+                  >
+                {/if}
+              </a>
+            {/if}
           </li>
         {/each}
       </ol>

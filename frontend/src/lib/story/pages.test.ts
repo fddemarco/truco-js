@@ -324,6 +324,7 @@ describe("a league's page", () => {
     setStory({ hero: "novato", won, beaten: ["mundial"], read: ["truth"] });
     render(StoryPage, { id: "mundial" });
     const last = within(screen.getByRole("region", { name: "El último partido" }));
+    expect(last.queryByRole("link", { name: /doctorado/ })).toBeNull();
     await fireEvent.click(last.getByRole("button", { name: "Jugar" }));
     await waitFor(() => expect(goto).toHaveBeenCalledWith("/play/local.last"));
     const { body, bots } = vi.mocked(createTable).mock.calls[0][0];
@@ -347,5 +348,8 @@ describe("a league's page", () => {
     expect(screen.queryByTestId("story-map")).toBeNull();
     await fireEvent.click(button("Saltar"));
     expect(screen.getByText("Le ganaste al verdadero campeón.")).toBeTruthy();
+    expect(screen.getByRole("link", { name: /doctorado/ }).getAttribute("href")).toBe(
+      "/truco/learn",
+    );
   });
 });

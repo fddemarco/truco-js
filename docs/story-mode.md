@@ -19,12 +19,12 @@ It is the first thing a new player plays, and what opens the bots of Partida loc
 - Only the Mundial has a champion to challenge. Finishing first in it opens a series against Tiburón, who is also its last rival. A series lost can be asked for again.
 - Winning that series opens the last partido, against Roca: one to 30, as many times as the player wants.
 
-| League | Rivals | Against each | Against the champion |
-|---|---|---|---|
-| Barrial | 3 | twice, one partido to 15 | none |
-| Provincial | 4 | twice, one partido to 30 | none |
-| Nacional | 5 | once, best of 5 to 30 | none |
-| Mundial | 8 | twice, one partido to 30 | best of 10, to 30 |
+| League     | Rivals | Against each             | Against the champion |
+| ---------- | ------ | ------------------------ | -------------------- |
+| Barrial    | 3      | twice, one partido to 15 | none                 |
+| Provincial | 4      | twice, one partido to 30 | none                 |
+| Nacional   | 5      | once, best of 5 to 30    | none                 |
+| Mundial    | 8      | twice, one partido to 30 | best of 10, to 30    |
 
 Why these formats: [the record](adr/2026-12-30-only-the-mundial-has-a-champion.md). A best of ten is the first to six: at five each, one more partido decides.
 
@@ -64,16 +64,16 @@ The other leagues have no scene yet: he says it in a few sentences on their page
 
 A class for each league: a few quick questions, each answered once, with the right answer and why ([the UI decision](ui-decisions/2026-12-30-a-class-for-each-league.md)).
 
-| League | What it asks | Where it is told |
-|---|---|---|
-| Barrial | which card wins, the parda, the envido, the truco, leaving | in the partido where Roca teaches |
-| Provincial | malas and buenas, the falta envido, the retruco | chapter 2, on the bus |
-| Nacional | what each province's truco changes | chapter 3, one question in each region |
-| Mundial | how to play against somebody good | chapter 4, on the plane, while the others sleep |
+| League     | What it asks                                               | Where it is told                                |
+| ---------- | ---------------------------------------------------------- | ----------------------------------------------- |
+| Barrial    | which card wins, the parda, the envido, the truco, leaving | in the partido where Roca teaches               |
+| Provincial | malas and buenas, the falta envido, the retruco            | chapter 2, on the bus                           |
+| Nacional   | what each province's truco changes                         | chapter 3, one question in each region          |
+| Mundial    | how to play against somebody good                          | chapter 4, on the plane, while the others sleep |
 
 - A class opens with its league, and every open one can be had again from any league's page.
 - Beside them there is a partido against Roca's other pupil that counts for nothing, played like that league. In the Nacional and the Mundial it goes by one of their versions of truco, at random, and the button says which.
-- The long lessons (`/truco/learn`) are another thing, and all of them are always open.
+- The long lessons (`/truco/learn`) are another thing, and all of them are always open but the doctorate.
 
 ## Who is who
 
@@ -86,17 +86,21 @@ The rivals of the first three leagues are relatives of the cast. In the Mundial 
 What is won can be worn in every game, with its señas, and stays won.
 It is chosen in the profile (`/profile`), where the ones still to win say how.
 
-| League | Finishing first | Beating the champion's series |
-|---|---|---|
-| Barrial | its rivals and the barrio's clothes | none |
-| Provincial | its rivals and the province's clothes | none |
-| Nacional | its rivals and the country's clothes | none |
-| Mundial | the cast's black, white and gold, and the pupils' | Tiburón's |
+| League     | Finishing first                                   | Beating the champion's series |
+| ---------- | ------------------------------------------------- | ----------------------------- |
+| Barrial    | its rivals and the barrio's clothes               | none                          |
+| Provincial | its rivals and the province's clothes             | none                          |
+| Nacional   | its rivals and the country's clothes              | none                          |
+| Mundial    | the cast's black, white and gold, and the pupils' | Tiburón's                     |
 
 - The clothes of each league come for Novato and for Novata, whoever the player is.
 - Beating Roca gives him as he was. Until then the picker shows a "?", and nothing says that it is his.
 - The ten avatars of always are everybody's from the first day, and none is sold. The shop sells clothes for them (`lib/avatar/skins.ts`), never the ones that are won here.
 - The seats that nobody chose for get only those ten, and never someone who is already at the table in other clothes.
+
+## What its end opens
+
+Beating Roca opens the doctorate, the last classes of the learning path ([the UI decision](ui-decisions/2027-01-01-a-doctorate-after-the-story.md)). The path shows them locked before, and says only that they open at the end of the story.
 
 ## What it opens in Partida local
 
@@ -110,12 +114,12 @@ It is chosen in the profile (`/profile`), where the ones still to win say how.
 Each league has its map: the barrio, the province of Buenos Aires, Argentina and the world. The rivals are in their towns, and the player travels from one to the next: a dashed line shows the trip, and they are there when it ends.
 Only the leagues already open are shown, and flags only in the Mundial.
 
-| League | A trip to the next rival | The rest before the league |
-|---|---|---|
-| Barrial | 1 minute | 1 hour |
-| Provincial | 5 minutes | 4 hours |
-| Nacional | 30 minutes | 12 hours |
-| Mundial | 1 hour | 24 hours |
+| League     | A trip to the next rival | The rest before the league |
+| ---------- | ------------------------ | -------------------------- |
+| Barrial    | 1 minute                 | 1 hour                     |
+| Provincial | 5 minutes                | 4 hours                    |
+| Nacional   | 30 minutes               | 12 hours                   |
+| Mundial    | 1 hour                   | 24 hours                   |
 
 - The clock starts when the partido before ends, and runs with the app closed.
 - Skipping what is left costs 20 fósforos for each minute of a trip, and 2 for each minute of a rest, in tens ([the record](adr/2026-12-30-skipping-a-wait-is-expensive.md)). Fósforos are earned with truco's achievements, sharing the app or adding its stickers. They will be sold too ([the record](adr/2026-12-28-fosforos-are-sold-in-packs.md)).
@@ -133,12 +137,12 @@ The last rival of each league is truco's champion at the level of its title (`li
 
 The chances were measured with the app's own bots, 1,000 leagues each. A player as good as the bot Contador, and one as good as the national champion, end first this often:
 
-| League | Contador | National champion |
-|---|---|---|
-| Barrial | 70% | 77% |
-| Provincial | 59% | 77% |
-| Nacional | 8% | 49% |
-| Mundial | 1% | 14% |
+| League     | Contador | National champion |
+| ---------- | -------- | ----------------- |
+| Barrial    | 70%      | 77%               |
+| Provincial | 59%      | 77%               |
+| Nacional   | 8%       | 49%               |
+| Mundial    | 1%       | 14%               |
 
 The extra partido comes in fewer than 1 league in 100. They were measured with the reglamento against everyone, in the Nacional and the Mundial too. They were measured without [the tells](#the-tells), which help a player who reads them.
 After changing a rival's bot, a league's length or its rivals, measure again.
@@ -151,13 +155,13 @@ The other matches of each round are played by the rivals' own bots in the browse
 
 As a mano starts, a rival can get nervous and let a seña slip, before any card is played. It can be false.
 
-| Who | Manos with one | How many of them are true |
-|---|---|---|
-| Barrial | 30% | all |
-| Provincial | 20% | 75% |
-| Nacional | 15% | 50% |
-| Mundial | 15% | 25% |
-| Tiburón and Roca | 15% | 12.5% |
+| Who              | Manos with one | How many of them are true |
+| ---------------- | -------------- | ------------------------- |
+| Barrial          | 30%            | all                       |
+| Provincial       | 20%            | 75%                       |
+| Nacional         | 15%            | 50%                       |
+| Mundial          | 15%            | 25%                       |
+| Tiburón and Roca | 15%            | 12.5%                     |
 
 - It is rolled once for each mano, and the chances hold over all the manos: one hand in five has nothing to show, and only a false seña can come from it.
 - A buen envido is true from 27.
@@ -185,7 +189,6 @@ Between the two parts of chapter 1 the player plays Roca at truco's own table, o
 - Closing the app leaves it halfway, and the league's page goes back to it. If the table is gone or was given up, it starts again.
 
 ## What is missing
-
 
 - The achievement for beating the champion.
 - The three interludes of the comic. They are written in [the script](story-script.md), and [how to ask for its pictures](story-prompts.md) too.

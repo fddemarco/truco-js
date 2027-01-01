@@ -1,7 +1,7 @@
 <script lang="ts">
   import { i18n, t } from "$lib/i18n.svelte";
   import Icon from "$lib/components/Icon.svelte";
-  import type { StatKey } from "$lib/tutorial/levels";
+  import { PAPER_BARS, type PaperBar, type StatKey } from "$lib/tutorial/levels";
   import { lessonMarkdown } from "$lib/tutorial/markdown";
   import { thumbFor } from "$lib/tutorial/thumbs";
   import {
@@ -20,22 +20,33 @@
   import AcceptChart from "./charts/AcceptChart.svelte";
   import Bars, { type BarRow } from "./charts/Bars.svelte";
   import BluffChart from "./charts/BluffChart.svelte";
+  import CycleChart from "./charts/CycleChart.svelte";
   import EnvidoChart from "./charts/EnvidoChart.svelte";
   import EquilibriumMap from "./charts/EquilibriumMap.svelte";
+  import FaltaRaiseChart from "./charts/FaltaRaiseChart.svelte";
   import { percent } from "./charts/format";
+  import GenerationsChart from "./charts/GenerationsChart.svelte";
   import HabitsChart from "./charts/HabitsChart.svelte";
+  import HiddenDealsChart from "./charts/HiddenDealsChart.svelte";
   import { INK } from "./charts/Plot.svelte";
   import ManoPie from "./charts/ManoPie.svelte";
+  import PaperBars from "./charts/PaperBars.svelte";
+  import RivalPriceChart from "./charts/RivalPriceChart.svelte";
   import RivalsChart from "./charts/RivalsChart.svelte";
+  import SampleChart from "./charts/SampleChart.svelte";
   import ScoreChart from "./charts/ScoreChart.svelte";
+  import SenaChart from "./charts/SenaChart.svelte";
   import SingChart from "./charts/SingChart.svelte";
   import SingMap from "./charts/SingMap.svelte";
   import TantoChart from "./charts/TantoChart.svelte";
   import TantoRivals from "./charts/TantoRivals.svelte";
+  import UpdateChart from "./charts/UpdateChart.svelte";
 
   /** A step's chart, by name. There are no tables: what compares numbers is a row of bars. */
   let { stat }: { stat: StatKey } = $props();
   const thumb = $derived(thumbFor(stat));
+
+  const isPaper = (key: StatKey): key is PaperBar => PAPER_BARS.some((bar) => bar === key);
 
   const sentence = (calls: readonly string[]) =>
     calls
@@ -130,6 +141,24 @@
     <HabitsChart strong={stat === "habitsStrong"} />
   {:else if stat === "rivals"}
     <RivalsChart />
+  {:else if stat === "hiddenDeals"}
+    <HiddenDealsChart />
+  {:else if stat === "rivalPrice"}
+    <RivalPriceChart />
+  {:else if stat === "sampleSize"}
+    <SampleChart />
+  {:else if stat === "mirrorStep"}
+    <UpdateChart />
+  {:else if stat === "generations"}
+    <GenerationsChart />
+  {:else if stat === "sena"}
+    <SenaChart />
+  {:else if stat === "faltaRaise"}
+    <FaltaRaiseChart />
+  {:else if stat === "cycle"}
+    <CycleChart />
+  {:else if isPaper(stat)}
+    <PaperBars chart={stat} />
   {/if}
   {#if thumb}
     <!-- How to work it out in your head, under the exact chart. -->
