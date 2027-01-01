@@ -429,6 +429,9 @@ const messages = gameMessages({
     "truco.comic.truth.steps.alt": "Empujás la puerta. Hay huellas mojadas en el piso.",
     "truco.comic.truth.bag.0": "La funda está abierta. Y vacía.",
     "truco.comic.truth.bag.alt": "La funda del traje cuelga abierta y chorreando.",
+    "truco.comic.truth.wipes.0": "Alguien limpia el vidrio de la foto.",
+    "truco.comic.truth.wipes.alt":
+      "Dos manos de mangas negras limpian la foto del club con un trapo. El reflejo todavía tapa media cara.",
     "truco.comic.truth.portrait.0": "Sin el reflejo, por fin se le ve la cara.",
     "truco.comic.truth.portrait.1": "Ganó con tres. Y no festeja.",
     "truco.comic.truth.portrait.alt":
@@ -1291,6 +1294,9 @@ const messages = gameMessages({
     "truco.comic.truth.steps.alt": "You push the door. There are wet footprints on the floor.",
     "truco.comic.truth.bag.0": "The suit bag is open. And empty.",
     "truco.comic.truth.bag.alt": "The suit bag hangs open and dripping.",
+    "truco.comic.truth.wipes.0": "Somebody is wiping the glass of the photo.",
+    "truco.comic.truth.wipes.alt":
+      "Two hands in black sleeves wipe the club's photo with a cloth. The glare still hides half of the face.",
     "truco.comic.truth.portrait.0": "Without the glare, you can see his face at last.",
     "truco.comic.truth.portrait.1": "He won with three. And he isn't celebrating.",
     "truco.comic.truth.portrait.alt":

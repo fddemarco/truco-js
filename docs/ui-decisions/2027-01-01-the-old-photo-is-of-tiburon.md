@@ -6,7 +6,7 @@ It was of Roca holding the cup, which could not be: he left that final, and Tibu
 - **In chapter 1 the shine covers only his face.** His hair, his clothes and the cup can be seen. The player hasn't met Tiburón yet, so there is nobody to recognise, and the champion is there from the first night.
 - **"Nadie gana con 29" has an answer:** the one in the photo won, with 3.
 - **In chapter 4 the player recognises him,** by his loose strand of hair and the cup, the first time they meet.
-- **The shine goes in chapter 5,** after he has told how he became champion: Roca wipes the glass. Only his hand is seen, because Roca in the champion's suit is the last picture of the chapter.
+- **The shine goes in chapter 5,** after he has told how he became champion: Roca wipes the glass. Only his hands are seen, because Roca in the champion's suit is the last picture of the chapter.
 - **Then he looks a little tired.** He isn't happy with that cup, but it is no drama: half-closed eyes and a flat mouth, without bags or a sad brow.
 - **He has no match in his mouth:** he keeps that habit from after the final.
 
