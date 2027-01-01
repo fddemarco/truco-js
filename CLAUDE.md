@@ -20,6 +20,7 @@ Each fact has one home. Read the one you need, and change it in the same pull re
 | The files every game has, and how to add one | `docs/adding-a-game.md` |
 | The API | `docs/api.md`, and a game's own routes in `docs/api/<game>.md` |
 | How the UI looks and behaves | `docs/table-design.md`: read it before changing the UI |
+| Bringing bolita, generala, escoba and chinchón up to truco's UI, still a plan | `docs/next-games-ux.md` |
 | Deploying, the Android app, making art | `docs/deployment.md`, `docs/android.md`, `docs/art-prompts.md` |
 | Modo Fiesta; truco's story mode, and the script of its comics | `docs/party-mode.md`; `docs/story-mode.md`, `docs/story-script.md`; Novata's, still a plan: `docs/novata-story.md`, `docs/novata-songs.md`, `docs/novata-script.md`, `docs/novata-look.md` |
 | Whose it is, and the licences of what others made | `LICENSE`, `docs/licensing.md`: read it before adding a package, a sound, a font or a picture |
