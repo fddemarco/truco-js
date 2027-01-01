@@ -5,7 +5,7 @@ What the mode does today is in [story-mode.md](story-mode.md).
 The six chapters are in the app, with Novato as the player: their shots are in `frontend/src/lib/story/comics/`, `opening.ts` and `teacher.ts` for the first, `road.ts` for the second, `country.ts` for the third, `world.ts` for the fourth, `truth.ts` for the fifth and `equals.ts` for the sixth. The three interludes still have to be drawn.
 **This is not a prompt.** A row of these tables says what happens, and leaves out what the rest of the document says. How to ask an image model for a drawing is in [story-prompts.md](story-prompts.md).
 
-Ninth draft: 188 drawings, 176 for the main story and 12 in three optional interludes. 67 of them are transitions that join one scene to the next.
+Ninth draft: 189 drawings, 177 for the main story and 12 in three optional interludes. 67 of them are transitions that join one scene to the next.
 
 ## The story
 
@@ -15,13 +15,15 @@ You are looking for a new table, and Roca has stopped looking. You don’t just 
 
 ## What happened at 29-3
 
+- **When:** fifteen years before you get to town.
+- **Who they were:** teacher and student. Roca taught Tiburón everything, and Tiburón was the best student he ever had. He could never beat him.
 - **The score:** the final of the Mundial, to 30. Roca had 29 and Tiburón 3. He needed one point.
 - **His cards:** ancho de espadas, ancho de bastos and siete de espadas. He hadn’t won yet, but he couldn’t lose.
-- **Why he left:** his rivals were so afraid of him that it was no longer a game. He put his cards face down and walked out.
-- **Why Tiburón is champion:** whoever leaves the table loses the partido. The cup was engraved with the score as it stood: 29-3.
+- **Why he left:** his rivals were so afraid of him that it was no longer a game. He had hoped that his best student would make him enjoy truco again, and not even he could. He put his cards face down and walked out.
+- **Why Tiburón is champion:** whoever leaves the table loses the partido. The cup was engraved with the score as it stood: 29-3. Nobody has taken it from him since: he is the undisputed champion for fifteen years, until you.
 - **What it cost Roca:** he was right about the fear, and wrong to punish everyone for it. Promesera, from his own team, reached out to him, and he walked past her.
-- **What it cost Tiburón:** he is the champion of a final that he was losing. He kept the three cards, and the match for Roca’s last point, which nobody ever laid. He never looked at the cards, because nobody may turn over a rival’s cards.
-- **The photo:** Tiburón with the cup, that same night, a little tired and not smiling. Roca has it on the wall of the club, with the score under it, and never says who it is. In chapter 1 you don’t know Tiburón yet, so nobody has to hide him: the shine only covers his face. “Nadie gana con 29” is true, and the one in the photo is who won, with 3.
+- **What it cost Tiburón:** he has been champion for fifteen years because of a final that he was losing, and he never beat the one who taught him. He kept the three cards, and the match for Roca’s last point, which nobody ever laid. He never looked at the cards, because nobody may turn over a rival’s cards.
+- **The photo:** Tiburón with the cup, that same night, a little tired and not smiling. Roca keeps it on the wall of the club because it is the greatest thing a student of his has done, and doesn’t say who it is. You recognise him in chapter 4, by his hair and the cup, when you meet him. The shine only goes in chapter 5, when he has told you how he became champion: Roca wipes the glass. In chapter 1 you don’t know Tiburón yet, so nobody has to hide him: the shine only covers his face. “Nadie gana con 29” is true, and the one in the photo is who won, with 3.
 
 It explains what Roca does before we know: why he won’t step into the hall, why the bag stays shut, and why he leaves the table in chapter 3. On the first night he was about to do it again, one point short of winning, and your bluff made him sit down.
 
@@ -364,7 +366,7 @@ The trouble with only speaking in cantos.
 | 1.5a | `south` | The road south in three slices, with the same small bus in each: along the beach, across the empty steppe, into the first snow. |  | Y después, el sur. | NEW, TRANSITION |
 | 1.5b | `snow` | The entrance of a bar, the only light in all that white. The two of you stamp the snow off your boots. |  | La última parada antes del Nacional. No hay otra luz en kilómetros. | NEW ×2, TRANSITION |
 | 1.5c | `window` | Through its frosted window: a stove, a few tables, and a television over the bar. |  |  | NEW, TRANSITION |
-| 2.1 | `bar` | A bar in the snow. You and Roca play. On the television, Tiburón holds the cup without a smile. |  | Una noche larga, un mazo y nieve. Esta vez jugás contra él.<br>En la tele, un hombre levanta una copa. No sonríe.<br>«Ese sí que es campeón», dice el del bar. | NEW ×2 |
+| 2.1 | `bar` | A bar in the snow. You and Roca play. On the television, Tiburón holds the cup without a smile. |  | Una noche larga, un mazo y nieve. Esta vez jugás contra él.<br>En la tele, un hombre levanta una copa. No sonríe.<br>«Quince años campeón», dice el del bar. «Ese sí que sabe.» | NEW ×2 |
 | 2.2 | `still` | Roca’s hand stops in the air, halfway to his mate. |  | La mano de Roca se queda en el aire. | NEW, KEY, MOTIF |
 | 2.3 | `truco` | You see it. You don’t look for his permission. | ¡TRUCO! | Dudó. Lo ves sin que nadie te lo diga al oído. | NEW ×2, KEY, GAMEPLAY |
 | 2.4 | `answer` | The light of the television on his face. He opens his mouth to answer you, and can’t. |  | Roca abre la boca para contestarte.<br>No le sale nada. | REUSE 2.2 (face), KEY |
@@ -465,7 +467,7 @@ How alike the two of you have become.
 | 2.4b | `alone` | You walk alone between the rows of tables. Something golden shines at the end. |  | De este lado de la soga, nadie te habla al oído.<br>Al fondo, algo brilla. | NEW ×2, TRANSITION |
 | 3.1 | `cup` | Alone, in front of the cup. Its plate says 29-3. |  | La copa del mundo. En la chapa hay un resultado: 29-3. | NEW ×2, MOTIF |
 | 3.2 | `memory` | You remember the photo in the club, and the shine over the face. |  | Ya viste esos números, en el club, debajo de una foto vieja.<br>Un reflejo tapaba la cara. | REUSE chapter 1, 7.1 (light), MOTIF |
-| 3.3 | `shark` | In the glass of the case, Tiburón is behind you. |  | **Tiburón:** ¿Te gusta?<br>Es Tiburón, el campeón. No lo escuchaste llegar. | NEW ×2, KEY |
+| 3.3 | `shark` | In the glass of the case, Tiburón is behind you. |  | **Tiburón:** ¿Te gusta?<br>Es Tiburón, quince años campeón. Nadie le pudo ganar.<br>El mismo mechón, la misma copa. El de la foto del club es él. | NEW ×2, KEY |
 | 3.4 | `loveless` | He looks at the cup without love. |  | **Tiburón:** A mí tampoco.<br>Mira la copa como se mira una deuda. | REUSE 3.3 (face) ×2 |
 | 3.4a | `clock` | The one clock strikes the hour. Tiburón walks away, and all over the hall people sit down to practise. |  | El reloj da la hora. Tiburón se va, y todos se sientan a practicar. | NEW, TRANSITION |
 | 3.5 | `nose` | A practice table. Fanfarrón scratches his nose at you. You don’t smile, and you don’t bite your lip. |  | Fanfarrón se rasca la nariz para hacerte reír.<br>No te reís. Y no te mordés el labio. | NEW ×2, KEY, MOTIF |
@@ -491,7 +493,7 @@ The hall is where the Mundial opens, and each rival then waits in their own city
 - **The door:** the corridor is dark now. The rope is on the floor. On the bench with the green cushion there is only the beret, in the light of the moon.
 - **How we see it:** 0.1 from the last row, over many heads. 1.1 from the table, with your hand huge in front. 1.2 and 1.3 from your chair. 1.2a from the steps. 3.1 and 3.2 very near his hands. 3.3 with the cup and the doorway inside the pupils of your eyes. 3.3a running beside you. 3.4 from the corridor, facing you, with the bench in front.
 
-### The final, years ago (2.1 to 2.5)
+### The final, fifteen years ago (2.1 to 2.5)
 
 - **Hour and light:** sepia, like an old photograph, with white edges. The only light comes from the lamp over the table and from the door at the back.
 - **The room:** an older hall, of wood, with a gallery all around it. Paper streamers, spittoons, smoke under the ceiling and hats everywhere. People stand on the chairs.
@@ -524,17 +526,17 @@ The hall is where the Mundial opens, and each rival then waits in their own city
 | 1.1 | `card` | Your last card hits the table. Confetti. |  | Tu última carta pega en la mesa. Sos campeón del mundo. | NEW ×2, KEY, GAMEPLAY |
 | 1.2 | `smile` | Tiburón smiles for the first time. |  | **Tiburón:** Por fin.<br>Es la primera vez que lo ves sonreír. | NEW |
 | 1.2a | `emptied` | The last people leave the hall. You and Tiburón stay with the cup between you, and confetti on the floor. |  | La gente se va. Quedan vos, él y la copa. | NEW ×2, TRANSITION |
-| 1.3 | `plate` | He turns the cup, so that you see the plate: 29-3. |  | **Tiburón:** ¿Ves el resultado?<br>**Tiburón:** El tres soy yo. | NEW, KEY, MOTIF |
+| 1.3 | `plate` | He turns the cup, so that you see the plate: 29-3. |  | **Tiburón:** ¿Ves el resultado?<br>**Tiburón:** El tres soy yo.<br>**Tiburón:** Y el 29, mi maestro. | NEW, KEY, MOTIF |
 | 1.3a | `sepia` | Closer and closer to the plate, in three slices. The gold turns to sepia, and the lines of the engraved 29 and 3 become matches: five closed squares and an open one, and three alone. |  |  | NEW, TRANSITION |
-| 2.1 | `board` | In sepia: the scoreboard, 29 and 3 in matches. The 29 lacks only its last diagonal. On its side, only two hands. Between the players, one match waits on the felt. |  | La final. A uno le faltaba un solo tanto. | NEW, KEY, GAMEPLAY |
-| 2.2 | `sweat` | Tiburón, younger, sweating. Behind him nobody breathes. |  | Enfrente, un Tiburón muy joven ya no tenía nada que hacer. | NEW |
+| 2.1 | `board` | In sepia: the scoreboard, 29 and 3 in matches. The 29 lacks only its last diagonal. On its side, only two hands. Between the players, one match waits on the felt. |  | Quince años atrás. A uno le faltaba un solo tanto. | NEW, KEY, GAMEPLAY |
+| 2.2 | `sweat` | Tiburón, younger, sweating. Behind him nobody breathes. |  | Enfrente, un Tiburón muy joven ya no tenía nada que hacer.<br>Todo lo que sabía se lo había enseñado el otro. | NEW |
 | 2.3 | `leaves` | The two hands leave three cards face down, away from the play, next to the match that waits. |  | Dejó las cartas sin mostrarlas.<br>«Así no tiene gracia», dijo. | NEW, KEY, MOTIF |
 | 2.4 | `walkout` | A back in a bright doorway, with IGNITRO across the jacket. In the front row, Promesera reaches out to him, next to the chair she was keeping. Escribana looks away. |  | Ella le guardaba la silla. Él pasó de largo. | REUSE chapter 3, 3.2 (+ the jacket and the two of them), KEY |
 | 2.5 | `judge` | A judge lifts Tiburón’s arm. With his other hand, Tiburón covers the three cards and the match, before someone turns the cards over. |  | «El que se va, pierde», dijo el juez.<br>Y Tiburón tapó las cartas, para que nadie las diera vuelta. | NEW, KEY, MOTIF |
-| 2.5a | `years` | The same three cards and the same match, half in sepia and half in the colours of today, under the same hand, now older. |  | Desde ese día no las soltó. | NEW, TRANSITION |
+| 2.5a | `years` | The same three cards and the same match, half in sepia and half in the colours of today, under the same hand, now older. |  | Desde ese día no las soltó.<br>**Tiburón:** Quince años campeón. Y a él nunca le pude ganar. | NEW, TRANSITION |
 | 3.1 | `string` | Today. Tiburón takes out the three cards, tied with a string that has never been undone. The match, still not lit, is tied on top of them. |  | **Tiburón:** Le faltaba un tanto.<br>El fósforo de ese tanto nunca llegó a la mesa. | NEW, KEY, MOTIF |
 | 3.2 | `given` | He puts them in your hand, still face down. |  | **Tiburón:** Nunca las miré.<br>**Tiburón:** Se las vas a devolver vos. | REUSE 3.1 (+ your hand) |
-| 3.3 | `remember` | You remember: a cup over three cards, a back in a bright doorway. |  | Una taza sobre tres cartas. Una espalda en una puerta. | REUSE chapter 3, 3.3 (light) ×2 |
+| 3.3 | `remember` | You remember: a cup over three cards, a back in a bright doorway. |  | Una taza sobre tres cartas. Una espalda en una puerta.<br>El maestro de él es el tuyo. | REUSE chapter 3, 3.3 (light) ×2 |
 | 3.3a | `run` | You run between the empty rows with the three cards and their match in your hand. Confetti flies up behind you. |  |  | NEW ×2, TRANSITION |
 | 3.4 | `beret` | You run out to the door. Roca has gone, and the suit bag with him. On the bench there is only his beret. |  | Corrés a la puerta. Roca no está, ni la funda.<br>En el banco queda la boina. | NEW ×2, KEY, MOTIF |
 | 3.4a | `seat` | The plane home, at night. The seat next to yours is empty, and the beret is on it. |  | Volvés solo. La boina viaja en su asiento. | NEW ×2, TRANSITION |
@@ -544,7 +546,8 @@ The hall is where the Mundial opens, and each rival then waits in their own city
 | 4.1b | `glass` | Your face against the window again. This time you don’t smile: chairs on the tables, and one lamp at the back. |  |  | REUSE chapter 1, 1.3c (face, light) ×2, TRANSITION |
 | 4.1c | `steps` | Your hand pushes the door. On the floor, somebody’s wet footprints go in ahead of you. |  | Alguien entró antes que vos, y venía mojado. | NEW ×2, TRANSITION |
 | 4.2 | `bag` | The club, one lamp. The suit bag, open and empty, still dripping. |  | La funda está abierta. Y vacía. | NEW, MOTIF |
-| 4.3 | `portrait` | The whole width: the photo, without the shine. Tiburón, very young, with the cup, a little tired. |  | Sin el reflejo, la foto se ve entera.<br>Es Tiburón, muy joven. Ganó con tres. | NEW, KEY, MOTIF |
+| 4.2a | `wipes` | The photo, with the shine still over the face. A hand in a black sleeve wipes the glass with a white cloth. **Still to be drawn.** |  | Una mano limpia el vidrio de la foto. | NEW ×2, MOTIF |
+| 4.3 | `portrait` | The whole width: the photo, without the shine. Tiburón, very young, with the cup, a little tired. |  | Sin el reflejo, por fin se le ve la cara.<br>Ganó con tres. Y no festeja. | NEW, KEY, MOTIF |
 | 4.3a | `shuffle` | In the glass of the photo, over the cup, two hands are shuffling under the lamp. You turn round. |  | En el vidrio, dos manos mezclan un mazo. | NEW ×2, TRANSITION |
 | 5.1 | `sit` | A whole page: Roca in that suit, white hair combed back, at the table of the first night. The empty chair is yours. |  | **Roca:** Sentate. | NEW, KEY |
 
@@ -615,12 +618,12 @@ He believes the last bluff for a good reason. One mano before, with exactly the 
 | 5.7 | In three slices. His left hand turns the brass knob of the gas. His right hand brings the burning match to the ring. The gas catches, and a circle of blue flames runs all the way round. |  | NEW, KEY |
 | 5.8 | He sets the kettle on the blue flames. The match, blown out and black, smokes between his fingers. Steam is starting to come out of the spout. |  | NEW, KEY |
 | 5.9 | He pours the hot water from the kettle into the mate and hands it to you across the bar. Behind him, the ring is still burning. |  | NEW ×2, KEY |
-| 5.9a | While you drink, he goes to the old photo and looks at it for a long while. He starts to take off the jacket. |  | NEW, TRANSITION |
+| 5.9a | While you drink, he goes to the old photo and looks at it for a long while. That was his best student, he says, and not even he made him want to play again. Then he looks at you, and starts to take off the jacket. |  | NEW, TRANSITION |
 | 6.1 | He hangs his champion’s jacket on your shoulders. The sleeves cover your hands, and IGNITRO covers your whole back. | Te queda grande. | NEW ×2, MOTIF |
 | 6.1a | Everyone squeezes in around you and that jacket, in front of an old camera. The flash fills half the drawing with white. |  | NEW ×2, TRANSITION |
 | 6.2 | On the wall, a new photo next to the old one, with everybody laughing. From its frame hangs the lucky four. |  | NEW ×2, MOTIF |
 | 6.2a | Another night, with rain on the window. In the glass of the new photo, the door of the club opens. |  | NEW, TRANSITION |
-| 6.3 | At the door, wet from the rain, Tiburón. He and Roca look at each other. |  | NEW |
+| 6.3 | At the door, wet from the rain, Tiburón. He and Roca, student and teacher, look at each other after fifteen years. |  | NEW |
 | 6.4 | Roca’s foot pushes out a chair. Only the foot and the empty chair, with a lot of floor around them. The next tap waits one second. |  | NEW, KEY |
 | 6.4a | Tiburón’s wet hand takes the back of that chair. |  | NEW, TRANSITION |
 | 6.5 | A whole page, from the street, through the lit window: everyone brings a chair to one table. The nearest is Promesera’s, next to Roca. He deals, and he is looking at you. |  | NEW ×2, KEY |
@@ -690,7 +693,7 @@ Cantos, card names and nicknames stay in Spanish in every language.
 | Me pica. | Only an itch. It is the joke of the lesson, so nothing clever |
 | ¡ENVIDO! / Real envido. | They are worth two and three, so five empanadas arrive. The drawing shows the five |
 | Estoy a dieta. | A lie to hide that he was kind |
-| Ese sí que es campeón. | “Now that’s a champion”: the barman praises Tiburón in front of Roca |
+| Ese sí que sabe. | “Now he can play”: the barman praises Tiburón in front of Roca |
 | El tres soy yo. | He means the 3 on the plate: “I’m the three” |
 | Así no tiene gracia. | Bored, not cruel: “There’s no fun in this” |
 | Le faltaba un tanto. | One point short of winning. It must be exact |

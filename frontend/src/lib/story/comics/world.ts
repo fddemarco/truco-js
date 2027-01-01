@@ -91,7 +91,7 @@ export const WORLD: Shot[] = [
   },
   {
     id: "shark",
-    says: ["tiburon", null],
+    says: ["tiburon", null, null],
     music: "silencio",
     enter: "dark",
     tall: [0.1, 0.55],

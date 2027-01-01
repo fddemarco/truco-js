@@ -223,7 +223,7 @@ const messages = gameMessages({
       "Por una ventana con escarcha se ve un bar vacío, con una estufa y un televisor prendido.",
     "truco.comic.country.bar.0": "Una noche larga, un mazo y nieve. Esta vez jugás contra él.",
     "truco.comic.country.bar.1": "En la tele, un hombre levanta una copa. No sonríe.",
-    "truco.comic.country.bar.2": "«Ese sí que es campeón», dice el del bar.",
+    "truco.comic.country.bar.2": "«Quince años campeón», dice el del bar. «Ese sí que sabe.»",
     "truco.comic.country.bar.alt":
       "Vos y Roca juegan a las cartas en un bar. En el televisor, Tiburón sostiene una copa.",
     "truco.comic.country.still.0": "La mano de Roca se queda en el aire.",
@@ -337,7 +337,8 @@ const messages = gameMessages({
     "truco.comic.world.memory.alt":
       "La foto vieja del club, con un reflejo en la cara. Abajo dice 29-3.",
     "truco.comic.world.shark.0": "¿Te gusta?",
-    "truco.comic.world.shark.1": "Es Tiburón, el campeón. No lo escuchaste llegar.",
+    "truco.comic.world.shark.1": "Es Tiburón, quince años campeón. Nadie le pudo ganar.",
+    "truco.comic.world.shark.2": "El mismo mechón, la misma copa. El de la foto del club es él.",
     "truco.comic.world.shark.alt": "En el vidrio, detrás de tu reflejo, aparece Tiburón.",
     "truco.comic.world.loveless.0": "A mí tampoco.",
     "truco.comic.world.loveless.1": "Mira la copa como se mira una deuda.",
@@ -375,13 +376,15 @@ const messages = gameMessages({
     "truco.comic.truth.emptied.alt": "En la sala vacía quedan los dos, con la copa en la mesa.",
     "truco.comic.truth.plate.0": "¿Ves el resultado?",
     "truco.comic.truth.plate.1": "El tres soy yo.",
+    "truco.comic.truth.plate.2": "Y el 29, mi maestro.",
     "truco.comic.truth.plate.alt": "Tiburón gira la copa. En la chapa dice 29-3.",
     "truco.comic.truth.sepia.alt":
-      "La chapa de la copa se vuelve un tanteador de fósforos de hace años.",
-    "truco.comic.truth.board.0": "La final. A uno le faltaba un solo tanto.",
+      "La chapa de la copa se vuelve un tanteador de fósforos de hace quince años.",
+    "truco.comic.truth.board.0": "Quince años atrás. A uno le faltaba un solo tanto.",
     "truco.comic.truth.board.alt":
-      "Hace años. En el tanteador, 29 a 3. Dos manos sostienen tres cartas.",
+      "Hace quince años. En el tanteador, 29 a 3. Dos manos sostienen tres cartas.",
     "truco.comic.truth.sweat.0": "Enfrente, un Tiburón muy joven ya no tenía nada que hacer.",
+    "truco.comic.truth.sweat.1": "Todo lo que sabía se lo había enseñado el otro.",
     "truco.comic.truth.sweat.alt": "Tiburón, muy joven, transpira con sus cartas en la mano.",
     "truco.comic.truth.leaves.0": "Dejó las cartas sin mostrarlas.",
     "truco.comic.truth.leaves.1": "«Así no tiene gracia», dijo.",
@@ -394,6 +397,7 @@ const messages = gameMessages({
     "truco.comic.truth.judge.alt":
       "El juez le levanta el brazo a Tiburón, que tapa las cartas con la otra mano.",
     "truco.comic.truth.years.0": "Desde ese día no las soltó.",
+    "truco.comic.truth.years.1": "Quince años campeón. Y a él nunca le pude ganar.",
     "truco.comic.truth.years.alt":
       "La misma mano sobre las mismas cartas, mitad antes y mitad hoy.",
     "truco.comic.truth.string.0": "Le faltaba un tanto.",
@@ -404,6 +408,7 @@ const messages = gameMessages({
     "truco.comic.truth.given.1": "Se las vas a devolver vos.",
     "truco.comic.truth.given.alt": "Tiburón te pone las cartas atadas en la mano.",
     "truco.comic.truth.remember.0": "Una taza sobre tres cartas. Una espalda en una puerta.",
+    "truco.comic.truth.remember.1": "El maestro de él es el tuyo.",
     "truco.comic.truth.remember.alt":
       "Un recuerdo: la taza sobre las cartas, y Roca en la puerta del bar.",
     "truco.comic.truth.run.alt": "Corrés por la sala vacía con las cartas en la mano.",
@@ -424,8 +429,8 @@ const messages = gameMessages({
     "truco.comic.truth.steps.alt": "Empujás la puerta. Hay huellas mojadas en el piso.",
     "truco.comic.truth.bag.0": "La funda está abierta. Y vacía.",
     "truco.comic.truth.bag.alt": "La funda del traje cuelga abierta y chorreando.",
-    "truco.comic.truth.portrait.0": "Sin el reflejo, la foto se ve entera.",
-    "truco.comic.truth.portrait.1": "Es Tiburón, muy joven. Ganó con tres.",
+    "truco.comic.truth.portrait.0": "Sin el reflejo, por fin se le ve la cara.",
+    "truco.comic.truth.portrait.1": "Ganó con tres. Y no festeja.",
     "truco.comic.truth.portrait.alt":
       "La foto del club: Tiburón, muy joven, con la copa y cara de cansado. Abajo dice 29-3.",
     "truco.comic.truth.shuffle.0": "En el vidrio, dos manos mezclan un mazo.",
@@ -494,7 +499,7 @@ const messages = gameMessages({
     "truco.comic.equals.around.alt":
       "Todas rodean la mesa. Mirás a Roca con una mano en el bolsillo.",
     "truco.comic.equals.parcel.0": "Tres cartas viejas y un fósforo, atados con un piolín.",
-    "truco.comic.equals.parcel.1": "Tiburón las guardó todos estos años. Nunca las miró.",
+    "truco.comic.equals.parcel.1": "Tiburón las guardó quince años. Nunca las miró.",
     "truco.comic.equals.parcel.alt": "Dejás el paquetito de cartas frente a las manos de Roca.",
     "truco.comic.equals.turned.0": "Él sí puede darlas vuelta. Son suyas.",
     "truco.comic.equals.turned.1": "Los dos anchos y el siete de espadas. No podía perder.",
@@ -526,7 +531,9 @@ const messages = gameMessages({
     "truco.comic.equals.mate.0": "Tomá. Este está caliente.",
     "truco.comic.equals.mate.alt": "Del otro lado del mostrador, Roca te alcanza un mate.",
     "truco.comic.equals.jacket.0": "Roca mira la foto vieja, un rato largo.",
-    "truco.comic.equals.jacket.1": "Después, se quita el saco.",
+    "truco.comic.equals.jacket.1": "Mi mejor alumno. Por eso está en la pared.",
+    "truco.comic.equals.jacket.2": "Pero ni él me devolvió las ganas de jugar.",
+    "truco.comic.equals.jacket.3": "Te mira, y se quita el saco.",
     "truco.comic.equals.jacket.alt": "Frente a la foto, Roca empieza a sacarse el saco de campeón.",
     "truco.comic.equals.big.0": "Y te lo cuelga en los hombros.",
     "truco.comic.equals.big.1": "Te queda grande.",
@@ -544,7 +551,7 @@ const messages = gameMessages({
     "truco.comic.equals.glass.alt":
       "En el vidrio de la foto nueva se refleja la puerta abierta del club.",
     "truco.comic.equals.tiburon.0": "Tiburón. Sin copa y sin paraguas.",
-    "truco.comic.equals.tiburon.1": "Roca lo mira. Hace años que no se ven.",
+    "truco.comic.equals.tiburon.1": "Roca mira a su alumno. Quince años sin verse.",
     "truco.comic.equals.tiburon.alt":
       "Tiburón, empapado, está parado en la puerta del club lleno. Roca lo mira desde su mesa.",
     "truco.comic.equals.chair.alt": "El pie de Roca empuja una silla vacía hacia afuera.",
@@ -735,7 +742,7 @@ const messages = gameMessages({
     "truco.story.opensLocal": "Se abre después de jugar con Roca.",
     "truco.story.final": "El último partido",
     "truco.story.final.roca":
-      "La final del mundo la iba ganando yo, 29 a 3, y me fui porque me aburría. Con vos no me aburro. Sentate.",
+      "Tiburón fue el mejor alumno que tuve. Esa final se la iba ganando yo, 29 a 3, y me fui: ni él pudo hacer que el truco me volviera a gustar. Con vos me gusta. Sentate.",
     "truco.story.finalWon": "Le ganaste al verdadero campeón.",
     "truco.story.start.title": "¿Quién sos?",
     "truco.story.start.go": "Empezar",
@@ -750,7 +757,7 @@ const messages = gameMessages({
     "truco.story.nacional.roca":
       "Cada provincia tiene su truco, y de visitante se juega como juega el dueño de casa. A cada rival hay que ganarle tres partidos. Si perdés el primero, aprendé. Si perdés el segundo, aprendé más rápido. De las señas que veas, creé la mitad. Yo llevo el termo.",
     "truco.story.mundial.roca":
-      "Ya casi no me queda nada por enseñarte. No te emociones: dije casi. Acá están los maestros del truco. A cada uno lo vas a ver dos veces, y cada partido tiene sus propias reglas: escuchalas antes de sentarte. Si a uno de estos se le escapa una seña, no se le escapó. Si salís primero, te espera Tiburón, el campeón. Y cuidá ese labio.",
+      "Ya casi no me queda nada por enseñarte. No te emociones: dije casi. Acá están los maestros del truco. A cada uno lo vas a ver dos veces, y cada partido tiene sus propias reglas: escuchalas antes de sentarte. Si a uno de estos se le escapa una seña, no se le escapó. Si salís primero, te espera Tiburón: quince años campeón, y nadie se lo discute. Y cuidá ese labio.",
     "truco.story.leagues": "Las ligas",
     "truco.story.barrial.area": "Barrio",
     "truco.story.provincial.area": "Provincia",
@@ -1070,7 +1077,8 @@ const messages = gameMessages({
       "Through a frosted window, an empty bar with a stove and a television on.",
     "truco.comic.country.bar.0": "A long night, a deck and snow. This time you play against him.",
     "truco.comic.country.bar.1": "On the television, a man holds up a cup. He isn't smiling.",
-    "truco.comic.country.bar.2": "“Now that's a champion,” says the man at the bar.",
+    "truco.comic.country.bar.2":
+      "“Fifteen years champion,” says the man at the bar. “Now he can play.”",
     "truco.comic.country.bar.alt":
       "You and Roca play cards in a bar. On the television, Tiburón holds a cup.",
     "truco.comic.country.still.0": "Roca's hand stays in the air.",
@@ -1189,7 +1197,9 @@ const messages = gameMessages({
     "truco.comic.world.memory.alt":
       "The old photo in the club, with a shine over the face. Below, it says 29-3.",
     "truco.comic.world.shark.0": "Do you like it?",
-    "truco.comic.world.shark.1": "It's Tiburón, the champion. You didn't hear him coming.",
+    "truco.comic.world.shark.1": "It's Tiburón, fifteen years champion. Nobody could beat him.",
+    "truco.comic.world.shark.2":
+      "The same strand of hair, the same cup. The one in the club's photo is him.",
     "truco.comic.world.shark.alt": "In the glass, behind your reflection, Tiburón appears.",
     "truco.comic.world.loveless.0": "Neither do I.",
     "truco.comic.world.loveless.1": "He looks at the cup the way you look at a debt.",
@@ -1229,13 +1239,15 @@ const messages = gameMessages({
       "The two of you are left in the empty hall, with the cup on the table.",
     "truco.comic.truth.plate.0": "See the score?",
     "truco.comic.truth.plate.1": "The three is me.",
+    "truco.comic.truth.plate.2": "And the 29, my teacher.",
     "truco.comic.truth.plate.alt": "Tiburón turns the cup. The plate says 29-3.",
     "truco.comic.truth.sepia.alt":
-      "The plate of the cup turns into a scoreboard of matches from years ago.",
-    "truco.comic.truth.board.0": "The final. One of them needed a single point.",
+      "The plate of the cup turns into a scoreboard of matches from fifteen years ago.",
+    "truco.comic.truth.board.0": "Fifteen years back. One of them needed a single point.",
     "truco.comic.truth.board.alt":
-      "Years ago. The scoreboard says 29 to 3. Two hands hold three cards.",
+      "Fifteen years ago. The scoreboard says 29 to 3. Two hands hold three cards.",
     "truco.comic.truth.sweat.0": "Across the table, a very young Tiburón had nothing left to do.",
+    "truco.comic.truth.sweat.1": "Everything he knew, the other one had taught him.",
     "truco.comic.truth.sweat.alt": "A very young Tiburón sweats over his cards.",
     "truco.comic.truth.leaves.0": "He put his cards down without showing them.",
     "truco.comic.truth.leaves.1": "“There's no fun like this,” he said.",
@@ -1249,6 +1261,7 @@ const messages = gameMessages({
     "truco.comic.truth.judge.alt":
       "The judge lifts Tiburón's arm, while his other hand covers the cards.",
     "truco.comic.truth.years.0": "Since that day he hasn't let them go.",
+    "truco.comic.truth.years.1": "Fifteen years champion. And I could never beat him.",
     "truco.comic.truth.years.alt": "The same hand on the same cards, half then and half now.",
     "truco.comic.truth.string.0": "He was one point short.",
     "truco.comic.truth.string.1": "The match for that point never reached the table.",
@@ -1257,6 +1270,7 @@ const messages = gameMessages({
     "truco.comic.truth.given.1": "You're going to give them back.",
     "truco.comic.truth.given.alt": "Tiburón puts the tied cards in your hand.",
     "truco.comic.truth.remember.0": "A cup on top of three cards. A back in a doorway.",
+    "truco.comic.truth.remember.1": "His teacher is yours.",
     "truco.comic.truth.remember.alt":
       "A memory: the cup on the cards, and Roca in the doorway of the bar.",
     "truco.comic.truth.run.alt": "You run through the empty hall with the cards in your hand.",
@@ -1277,8 +1291,8 @@ const messages = gameMessages({
     "truco.comic.truth.steps.alt": "You push the door. There are wet footprints on the floor.",
     "truco.comic.truth.bag.0": "The suit bag is open. And empty.",
     "truco.comic.truth.bag.alt": "The suit bag hangs open and dripping.",
-    "truco.comic.truth.portrait.0": "Without the glare, you can see the whole photo.",
-    "truco.comic.truth.portrait.1": "It's Tiburón, very young. He won with three.",
+    "truco.comic.truth.portrait.0": "Without the glare, you can see his face at last.",
+    "truco.comic.truth.portrait.1": "He won with three. And he isn't celebrating.",
     "truco.comic.truth.portrait.alt":
       "The photo in the club: Tiburón, very young, holding the cup and looking tired. Under it, 29-3.",
     "truco.comic.truth.shuffle.0": "In the glass, two hands are shuffling a deck.",
@@ -1345,7 +1359,7 @@ const messages = gameMessages({
     "truco.comic.equals.around.alt":
       "Everyone stands around the table. You look at Roca, one hand in your pocket.",
     "truco.comic.equals.parcel.0": "Three old cards and a match, tied with a string.",
-    "truco.comic.equals.parcel.1": "Tiburón kept them all these years. He never looked at them.",
+    "truco.comic.equals.parcel.1": "Tiburón kept them for fifteen years. He never looked at them.",
     "truco.comic.equals.parcel.alt": "You put the little parcel of cards in front of Roca's hands.",
     "truco.comic.equals.turned.0": "He can turn them over. They are his.",
     "truco.comic.equals.turned.1": "The two anchos and the siete de espadas. He couldn't lose.",
@@ -1378,7 +1392,9 @@ const messages = gameMessages({
     "truco.comic.equals.mate.0": "Here. This one is hot.",
     "truco.comic.equals.mate.alt": "From across the bar, Roca hands you a mate.",
     "truco.comic.equals.jacket.0": "Roca looks at the old photo for a long while.",
-    "truco.comic.equals.jacket.1": "Then he takes off the jacket.",
+    "truco.comic.equals.jacket.1": "My best student. That's why he's on the wall.",
+    "truco.comic.equals.jacket.2": "But not even he could make me want to play again.",
+    "truco.comic.equals.jacket.3": "He looks at you, and takes off the jacket.",
     "truco.comic.equals.jacket.alt":
       "In front of the photo, Roca starts to take off his champion's jacket.",
     "truco.comic.equals.big.0": "And he hangs it on your shoulders.",
@@ -1397,7 +1413,7 @@ const messages = gameMessages({
     "truco.comic.equals.glass.alt":
       "The open door of the club is reflected in the glass of the new photo.",
     "truco.comic.equals.tiburon.0": "Tiburón. No cup, and no umbrella.",
-    "truco.comic.equals.tiburon.1": "Roca looks at him. They haven't met in years.",
+    "truco.comic.equals.tiburon.1": "Roca looks at his student. Fifteen years without meeting.",
     "truco.comic.equals.tiburon.alt":
       "Tiburón, soaked, stands at the door of the full club. Roca looks at him from his table.",
     "truco.comic.equals.chair.alt": "Roca's foot pushes out an empty chair.",
@@ -1597,7 +1613,7 @@ const messages = gameMessages({
     "truco.story.opensLocal": "It opens after you play with Roca.",
     "truco.story.final": "The last partido",
     "truco.story.final.roca":
-      "I was winning the world final 29 to 3, and I left because I was bored. With you I'm not. Sit down.",
+      "Tiburón was the best student I ever had. I was beating him in that final, 29 to 3, and I left: not even he could make me enjoy truco again. With you I do. Sit down.",
     "truco.story.finalWon": "You beat the true champion.",
     "truco.story.start.title": "Who are you?",
     "truco.story.start.go": "Start",
@@ -1612,7 +1628,7 @@ const messages = gameMessages({
     "truco.story.nacional.roca":
       "Every province has its own truco, and away from home you play the way your host does. You have to win three partidos against each rival. If you lose the first, learn. If you lose the second, learn faster. Of the señas you see, believe half. I'll bring the thermos.",
     "truco.story.mundial.roca":
-      "I have almost nothing left to teach you. Don't get emotional: I said almost. The masters of truco are here. You'll see each of them twice, and every partido has rules of its own: hear them before you sit down. If one of these lets a seña slip, it didn't slip. Finish first, and Tiburón is waiting, the champion. And watch that lip.",
+      "I have almost nothing left to teach you. Don't get emotional: I said almost. The masters of truco are here. You'll see each of them twice, and every partido has rules of its own: hear them before you sit down. If one of these lets a seña slip, it didn't slip. Finish first, and Tiburón is waiting: fifteen years champion, and nobody disputes it. And watch that lip.",
     "truco.story.leagues": "The leagues",
     "truco.story.barrial.area": "Barrio",
     "truco.story.provincial.area": "Province",
