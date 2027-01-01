@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/svelte";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { goto } from "$app/navigation";
 import { createTable } from "$lib/table/create";
@@ -339,5 +339,12 @@ describe("a league's page", () => {
     sit({ id: "c", tier: "mundial", kind: "final", rival: 8 });
     await finish("c", [3, 30]);
     expect(story().final).toBe(true);
+    cleanup();
+
+    // Chapter 6 ends the story, and then the page says what was won.
+    render(StoryPage, { id: "mundial" });
+    expect(screen.queryByTestId("story-map")).toBeNull();
+    await fireEvent.click(button("Saltar"));
+    expect(screen.getByText("Le ganaste al verdadero campeón.")).toBeTruthy();
   });
 });
