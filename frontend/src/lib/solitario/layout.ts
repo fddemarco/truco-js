@@ -45,6 +45,8 @@ const UP_STEP = 0.36;
 const ROW_GAP = 0.04;
 const DOWN_STEP_SIDE = 0.18;
 const UP_STEP_SIDE = 0.6;
+/** Between the longest row and the pilas, in px. */
+const SIDE_GAP = 14;
 
 /** Where the places are, before any card is put on them. */
 interface Places {
@@ -110,7 +112,7 @@ function onTheirSide(room: Room): Places {
     piles: SUITS.map((_, i) => ({ x: side, y: y(3 + i) })),
     columns: Array.from({ length: COLUMNS }, (_, i) => ({ x: pad, y: y(i) })),
     steps: { down: width * DOWN_STEP_SIDE, up: width * UP_STEP_SIDE },
-    length: side - 2 * pad - width,
+    length: side - SIDE_GAP - width - pad,
     sideways: true,
   };
 }
@@ -148,11 +150,14 @@ export function layoutOf(state: State, room: Room): Layout {
       });
   });
 
-  // A long column draws its cards closer together instead of going past the felt.
+  // A long column draws its cards closer together instead of going past its room: first the
+  // face-down ones, to half their step, since there is nothing to read on them.
   state.columns.forEach((column, i) => {
     const { down } = column;
     const ups = Math.max(0, column.cards.length - 1 - down);
-    const downStep = Math.min(steps.down, down ? (length * 0.35) / down : 0);
+    const spare = down ? (length - ups * steps.up) / down : 0;
+    const most = down ? (length * 0.35) / down : 0;
+    const downStep = Math.min(steps.down, most, Math.max(steps.down / 2, spare));
     const upStep = ups ? Math.min(steps.up, (length - downStep * down) / ups) : 0;
     column.cards.forEach((card, z) => {
       const faceUp = z >= down;

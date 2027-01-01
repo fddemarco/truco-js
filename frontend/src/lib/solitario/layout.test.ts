@@ -56,7 +56,10 @@ describe("the layout", () => {
     expect(new Set(at.columns.map((c) => c.y)).size).toBe(7);
     const xs = s.columns[6].cards.slice(6).map((c) => at.cards.get(c)!.x);
     // The number printed on a card ends at a quarter of its width.
-    xs.slice(1).forEach((x, i) => expect(x - xs[i]).toBeGreaterThan(at.card.width * 0.25));
+    xs.slice(1).forEach((x, i) => expect(x - xs[i]).toBeGreaterThan(at.card.width * 0.3));
+    // Even the longest row leaves room before the pilas.
+    const end = xs[xs.length - 1] + at.card.width;
+    expect(at.piles[0].x - end).toBeGreaterThanOrEqual(13.9);
     for (const [width, height] of [
       [844, 260],
       [1366, 640],
