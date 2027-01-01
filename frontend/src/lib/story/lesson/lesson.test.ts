@@ -121,6 +121,18 @@ describe("the buttons", () => {
       .allowed(view({ hand_number: hand }))
       .map(({ kind }) => kind);
 
+  it("only answer his envido, without raising it, until the lessons are over", () => {
+    const pending = [{ family: "envido", chanter: 1 }] as GameView["pending"];
+    const actions = ["envido", "real_envido", "quiero", "no_quiero"].map(move);
+    const lit = (hand_number: number) =>
+      at(hand_number)
+        .allowed(view({ hand_number, pending, actions }))
+        .map(({ kind }) => kind);
+    expect(lit(3)).toEqual(["quiero", "no_quiero"]);
+    expect(lit(4)).toEqual(["quiero", "no_quiero"]);
+    expect(lit(9)).toEqual(["envido", "real_envido", "quiero", "no_quiero"]);
+  });
+
   it("come as he explains them, and the falta never", () => {
     expect(lit(1)).toEqual(["jugar"]);
     expect(lit(3)).toEqual(["jugar", "envido"]);

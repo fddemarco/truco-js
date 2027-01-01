@@ -1,16 +1,15 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import { goto } from "$app/navigation";
-  import { page } from "$app/state";
   import { APP_LOGO, APP_NAME } from "$lib/app";
-  import { flags } from "$lib/flags";
   import { t } from "$lib/i18n.svelte";
   import { renamePrice, tidy } from "$lib/profile/username";
   import { profile, updateProfile, USERNAME_MAX } from "$lib/profile.svelte";
   import { theme } from "$lib/theme.svelte";
   import CharacterPicker from "./CharacterPicker.svelte";
 
-  // First visit: the player picks a username, the only time it is free, and a character before anything else.
+  // The first time it is needed (setting up a local game, or coming into a room): the player picks a
+  // username, the only time it is free, and a character.
+  let { onDone }: { onDone?: () => void } = $props();
   let name = $state(untrack(() => profile.name));
   let character = $state(untrack(() => profile.character));
 
@@ -18,8 +17,7 @@
     event.preventDefault();
     if (!tidy(name)) return;
     updateProfile({ name: tidy(name), character });
-    // The first game is the story's, for whoever opened the app and not a link to somewhere in it.
-    if (flags.story && ["/", "/truco"].includes(page.url.pathname)) void goto("/truco/story");
+    onDone?.();
   }
 </script>
 

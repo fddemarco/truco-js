@@ -52,19 +52,20 @@ const volume = (level: number) => (profile.muted ? 0 : level);
 /** How loud an effect is now, from 0 (off) to 1. */
 export const effectsVolume = (): number => volume(profile.sfxVolume);
 
-export const play = (name: Sfx): void => playFile(src(name));
+export const play = (name: Sfx): void => void playFile(src(name));
 
-/** Any sound file, at the effects' volume; `rate` makes it faster and higher. */
-export function playFile(file: string, rate = 1): void {
+/** Any sound file, at the effects' volume; `rate` makes it faster and higher. What it gives stops it. */
+export function playFile(file: string, rate = 1): () => void {
   const v = volume(profile.sfxVolume);
-  if (!v || typeof Audio === "undefined") return;
+  if (!v || typeof Audio === "undefined") return () => {};
   try {
     const audio = new Audio(file);
     audio.volume = v;
     if (rate !== 1) Object.assign(audio, { preservesPitch: false, playbackRate: rate });
     audio.play().catch(() => {}); // missing file or not allowed yet: stay silent
+    return () => audio.pause();
   } catch {
-    // no audio support
+    return () => {}; // no audio support
   }
 }
 

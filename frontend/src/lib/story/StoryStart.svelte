@@ -5,7 +5,6 @@
   import PageHeader from "$lib/components/PageHeader.svelte";
   import { GAMES } from "$lib/games";
   import { t } from "$lib/i18n.svelte";
-  import { profile } from "$lib/profile.svelte";
   import { chooseHero, heroes, type Hero } from "./story.svelte";
 
   // The story's first screen: which of the two the player is. One tap goes on.
@@ -20,10 +19,9 @@
     void goto("/truco/story/barrial");
   }
 
-  // Not in the page's `load`, which also runs when a link to it is only pointed at. It waits for
-  // the username: whoever came by a link is still choosing it, in a dialog over this page.
+  // Not in the page's `load`, which also runs when a link to it is only pointed at.
   $effect(() => {
-    if (all.length > 1 || !profile.name) return;
+    if (all.length > 1) return;
     untrack(() => chooseHero(all[0]));
     void goto("/truco/story/barrial", { replaceState: true });
   });

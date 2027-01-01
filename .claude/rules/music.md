@@ -23,7 +23,7 @@ paths:
   Record only what changed: every version stays in git.
 - **The story's pieces** (`scores/story.ts`) aren't songs of any playlist: they go round under its comics (`scoreScene`, `.claude/rules/story.md`).
   Each one crosses with its own next round before the silence at its end (`ROUND_S` in `audio.svelte.ts`, `TAIL` in `render.ts`: change them together).
-- **The effects** (`card`, `shuffle`, the story's `rain` and `letter`) are sums of noise and sines: `uv run tools/sounds/effects.py [name...]`.
+- **The effects** (`card`, `shuffle`, the story's `rain`, `letter` and curtain) are sums of noise and sines: `uv run tools/sounds/effects.py [name...]`.
 - Instrumental only, original or with a licence that lets us redistribute it: say where it comes from in `static/audio/LICENSES.md`.
 - One `<audio>` element plays all the songs; a song is fetched when its turn comes and never precached by the service worker (`/audio/` is left out). Keep it so: the tables have no time to spare on a phone.
 - **The playlist tab** (Ajustes, `PlaylistSettings.svelte`) is a jukebox: each game's playlist, or one for the whole app, or everything at random, with play, skip, shuffle and repeat, and a tick per song.

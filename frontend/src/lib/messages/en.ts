@@ -366,7 +366,7 @@ export const en: Record<SharedKey, string> = {
   "controls.desk.senas":
     "Señas: press and hold a face in the bar on the left. Bots make theirs while you are looking at them: the table starts out looking at your partner.",
   "controls.phone.senas":
-    "Señas: tap the Señas button, at the very bottom, or your face at the table, and pick one; hold it and it lasts longer. Bots make theirs while you are looking at them: the table starts out looking at your partner.",
+    "Señas: tap the bubble with your face, on the left, or your face at the table, and pick one; hold it and it lasts longer. Bots make theirs while you are looking at them: the table starts out looking at your partner.",
   "controls.touch.look":
     "Look: tap a rival, or swipe sideways on the table, to look them in the face.",
   "touch.senas": "Señas",

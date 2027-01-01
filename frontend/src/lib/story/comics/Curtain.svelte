@@ -30,11 +30,16 @@
 
   /** How long the title is read, and how long the curtain moves. */
   const TITLE_MS = 3800;
-  const MOVE_MS = 1900;
+  const MOVE_MS = 2700;
   /** The ending's music starts when the piece before is fading, and its two beats come this much
    * after the curtain starts to close (`telon` and `fin`, scripts/music/scores/story.ts). */
   const MUSIC_MS = 500;
   const CHAN_MS = [MUSIC_MS + 3000, MUSIC_MS + 3500];
+
+  /** The cloth and its rings, which last what the curtain moves (tools/sounds/effects.py). */
+  let hush = () => {};
+  const rustle = (how: "opens" | "closes") => (hush = playFile(`/audio/story/curtain-${how}.ogg`));
+  $effect(() => () => hush());
 
   let lifting = $state(false);
   let lit = $state(false);
@@ -47,6 +52,7 @@
         lit = ended = true;
         return;
       }
+      rustle("closes");
       const timers = [
         setTimeout(() => playFile(`/audio/story/${last ? "fin" : "telon"}.ogg`), MUSIC_MS),
         setTimeout(() => (lit = true), CHAN_MS[0]),
@@ -67,13 +73,17 @@
     lifting = true;
     onLift();
     if (calm) onDone();
-    else opening = setTimeout(onDone, MOVE_MS);
+    else {
+      rustle("opens");
+      opening = setTimeout(onDone, MOVE_MS);
+    }
   }
 
   /** What a tap anywhere does. */
   export function tap() {
     if (!closes) return lift();
     if (ended) return onDone();
+    hush();
     lit = ended = true;
   }
 </script>

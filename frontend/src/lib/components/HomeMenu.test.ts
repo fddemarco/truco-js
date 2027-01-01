@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { createRoom, goto } = vi.hoisted(() => ({
   createRoom: vi.fn(async (_: unknown): Promise<{ id: string } | { error: string }> => ({
@@ -12,11 +12,28 @@ vi.mock("$app/navigation", () => ({ goto }));
 
 import { flags, type Flags } from "$lib/flags";
 import { GAMES } from "$lib/games";
+import { updateProfile } from "$lib/profile.svelte";
 import { setStory } from "$lib/story/story.svelte";
 import GameHome from "./GameHome.svelte";
 import HomeMenu from "./HomeMenu.svelte";
 
+beforeEach(() => {
+  goto.mockClear();
+  updateProfile({ name: "Ana" });
+});
+
 describe("HomeMenu", () => {
+  it("asks who the player is before their first room, and then makes it", async () => {
+    updateProfile({ name: "" });
+    render(HomeMenu);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await fireEvent.click(screen.getByRole("button", { name: /^Crear sala/ }));
+    expect(goto).not.toHaveBeenCalled();
+    await fireEvent.input(screen.getByRole("textbox"), { target: { value: "Ana" } });
+    await fireEvent.click(screen.getByRole("button", { name: "Sentarme" }));
+    await vi.waitFor(() => expect(goto).toHaveBeenCalledWith("/play/r1"));
+  });
+
   it("makes a room in one tap, and goes to it", async () => {
     render(HomeMenu);
     await fireEvent.click(screen.getByRole("button", { name: /^Crear sala/ }));

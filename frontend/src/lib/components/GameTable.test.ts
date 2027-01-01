@@ -1115,14 +1115,14 @@ describe("GameTable on a phone", () => {
     expect(table.dataset.focus).not.toBe(before);
   });
 
-  it("has the Señas button by the moves, for whoever plays the whole team too", () => {
-    const button = () =>
-      within(screen.getByTestId("actions")).queryByRole("button", { name: "Señas" });
+  it("has the señas in a bubble apart from the moves, for whoever plays the whole team too", () => {
+    const button = () => screen.queryByRole("button", { name: "Señas" });
     setup(makeView(), mobile);
     expect(button()).toBeTruthy();
     cleanup();
     setup(makeView(), { ...mobile, mates: [0, 2, 4] });
     expect(button()).toBeTruthy();
+    expect(within(screen.getByTestId("actions")).queryByTestId("sena-button")).toBeNull();
   });
 
   it("makes the face of a seña one against one, at any time, and sends nothing", async () => {

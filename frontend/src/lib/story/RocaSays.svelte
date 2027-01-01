@@ -1,5 +1,6 @@
 <script lang="ts">
   import { avatarSrc, CHARACTER_NAMES } from "$lib/avatar/avatar";
+  import Marked from "./Marked.svelte";
 
   // Roca, the player's teacher, explains what comes: his face and one or two sentences.
   // At the end he does it as who he was.
@@ -15,6 +16,6 @@
   <blockquote
     class="rounded-2xl rounded-tl-sm border border-amber-100/15 bg-black/30 px-4 py-3 text-amber-50"
   >
-    {text}
+    <Marked {text} />
   </blockquote>
 </figure>
