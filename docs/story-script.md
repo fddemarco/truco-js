@@ -516,7 +516,7 @@ The hall is where the Mundial opens, and each rival then waits in their own city
 - **On the coat rack:** the suit bag, long and grey, with its zip open to the bottom and an empty hanger inside. It drips on the tiles.
 - **On the wall:** the old photo, straight in front of us, without the shine. Tiburón from the waist up, very young, as in the final: black hair with one loose strand, black vest, white shirt, dark tie, the cup in his hands. He isn’t smiling, and his eyes are half closed: a little tired, no more. Under it, 29-3.
 - **At the back:** Roca’s table with the green felt, his mate, the thermos, the deck and a matchbox. Two chairs, and the one without scratches is pulled out a little.
-- **How we see it:** 4.1a and 4.1b as in chapter 1. 4.1c from the floor, along the footprints. 4.2 from the bar. 4.3 from very near the photo. 4.3a the same photo, with the reflection in its glass. 5.1 from the empty chair, a little above it: Roca in the centre, in the suit, his hands crossed on the deck, looking straight at us.
+- **How we see it:** 4.1a and 4.1b as in chapter 1. 4.1c from the floor, along the footprints. 4.2 from the bar. 4.2a and 4.3 from very near the photo, in exactly the same place. 4.3a the same photo, with the reflection in its glass. 5.1 from the empty chair, a little above it: Roca in the centre, in the suit, his hands crossed on the deck, looking straight at us.
 
 ### What happens in each drawing
 
@@ -546,7 +546,7 @@ The hall is where the Mundial opens, and each rival then waits in their own city
 | 4.1b | `glass` | Your face against the window again. This time you don’t smile: chairs on the tables, and one lamp at the back. |  |  | REUSE chapter 1, 1.3c (face, light) ×2, TRANSITION |
 | 4.1c | `steps` | Your hand pushes the door. On the floor, somebody’s wet footprints go in ahead of you. |  | Alguien entró antes que vos, y venía mojado. | NEW ×2, TRANSITION |
 | 4.2 | `bag` | The club, one lamp. The suit bag, open and empty, still dripping. |  | La funda está abierta. Y vacía. | NEW, MOTIF |
-| 4.2a | `wipes` | The photo, with the shine still over the face. A hand in a black sleeve wipes the glass with a white cloth. **Still to be drawn.** |  | Una mano limpia el vidrio de la foto. | NEW ×2, MOTIF |
+| 4.2a | `wipes` | The photo, with the shine still over the face. Two hands in black sleeves: one holds the frame, and the other wipes the glass with a white cloth. |  | Alguien limpia el vidrio de la foto. | NEW ×2, MOTIF |
 | 4.3 | `portrait` | The whole width: the photo, without the shine. Tiburón, very young, with the cup, a little tired. |  | Sin el reflejo, por fin se le ve la cara.<br>Ganó con tres. Y no festeja. | NEW, KEY, MOTIF |
 | 4.3a | `shuffle` | In the glass of the photo, over the cup, two hands are shuffling under the lamp. You turn round. |  | En el vidrio, dos manos mezclan un mazo. | NEW ×2, TRANSITION |
 | 5.1 | `sit` | A whole page: Roca in that suit, white hair combed back, at the table of the first night. The empty chair is yours. |  | **Roca:** Sentate. | NEW, KEY |
