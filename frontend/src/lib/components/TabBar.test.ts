@@ -11,7 +11,7 @@ const here = () =>
   screen
     .getAllByRole("link")
     .filter((tab) => tab.getAttribute("aria-current"))
-    .map((tab) => tab.textContent?.trim());
+    .map((tab) => tab.getAttribute("aria-label"));
 
 describe("the bar at the bottom", () => {
   beforeEach(() => goTo("/"));
@@ -23,6 +23,12 @@ describe("the bar at the bottom", () => {
       "/",
       "/profile",
     ]);
+  });
+
+  it("shows icons alone, each with its name for a screen reader", () => {
+    render(TabBar);
+    for (const name of ["Tienda", "Juegos", "Vos"])
+      expect(screen.getByRole("link", { name }).textContent?.trim()).toBe("");
   });
 
   it.each([

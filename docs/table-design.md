@@ -407,6 +407,7 @@ Escoba, chinchón and conga are on `CardTable.svelte` ([why](adr/2027-01-01-a-ca
 ## Screens and chrome
 
 - **Where there is a shop, a bar at the bottom has the app's three places** (`TabBar.svelte`): Tienda, Juegos and Vos, under the thumb and always in sight.
+  They are icons alone, with their names for screen readers, and the shop is the golden one, with its icon in black.
   It is on the homes, the shop, the stickers and the settings, and never where the player is in the middle of something (setting up, a lesson, the story, a table).
   It is solid and a row of its own, so what scrolls goes behind it.
 - **Fósforos are drawn as three matches, one on fire,** always through `Fosforos.svelte` or its picture, and never as a single match, which is a point of the tally ([why](ui-decisions/2026-12-29-fosforos-are-three-matches-one-on-fire.md)).
