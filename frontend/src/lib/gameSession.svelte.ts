@@ -167,7 +167,7 @@ export class TrucoSession extends TableSession<GameView, Beat> {
 
   /** The turn to play a card: having a canto to answer doesn't bring a hand to the front. */
   protected override turnOf(view: GameView): number | null {
-    const asked = view.party?.reaction || view.pending?.some((p) => p.family === "flor");
+    const asked = view.pending?.some((p) => p.family === "flor");
     return view.phase === "playing" && !asked ? (view.to_act ?? null) : null;
   }
 

@@ -44,7 +44,6 @@ export const LUDO = cardGame<Schemas["LudoRoomOptions"]>({
     },
     HINTS,
   ],
-  party: null,
   bots: (label) =>
     (
       [

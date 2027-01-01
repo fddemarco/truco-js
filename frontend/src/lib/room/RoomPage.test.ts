@@ -64,7 +64,6 @@ function room(over: Partial<RoomView> = {}): RoomView {
       mode: "strict",
       format,
       scoring: null,
-      party: null,
       team_names: ["Los Horneros", "Las Calandrias"],
       speed: null,
     },
@@ -127,9 +126,6 @@ describe("the host's room", () => {
       mode: "strict",
       team_names: ["Los Horneros", "Las Calandrias"],
     });
-    await click("button", /Modo Fiesta/);
-    await click("button", /^Caos/);
-    expect(calls(PUT, "/options").at(-1)!.body.party).toEqual({ intensity: "caos" });
   });
 
   it("moves someone with two taps, and takes them out", async () => {
@@ -203,7 +199,7 @@ describe("the room of another card game", () => {
       places: 3,
       teams: false,
       seats: [seat(0, "Ana"), seat(1, "Beto")],
-      options: { game: "chinchon", players: 3, deck: 40, limit: 101, party: null },
+      options: { game: "chinchon", players: 3, deck: 40, limit: 101 },
       ...over,
     } as unknown as Partial<RoomView>);
 

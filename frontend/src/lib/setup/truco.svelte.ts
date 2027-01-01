@@ -76,7 +76,6 @@ export const TRUCO: SetupGame<GameOptions> = {
     const last = {
       ...kept,
       mode: flags.interactive ? kept.mode : ("strict" as const),
-      party: flags.party ? kept.party : ("off" as const),
     };
     const rest = { team_names: drawTeamNames(), speed: speedOf(profile.timing) };
     return { options: toOptions(last, profile.scoring, rest), bots: last.bots };
@@ -193,9 +192,6 @@ export const TRUCO: SetupGame<GameOptions> = {
       page: PointsPage,
     });
     return fields;
-  },
-  get party() {
-    return flags.party ? { intro: () => t("play.party.intro") } : null;
   },
 
   bots,

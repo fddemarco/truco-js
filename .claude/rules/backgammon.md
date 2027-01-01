@@ -16,7 +16,7 @@ paths:
 
 - **Backgammon** (`/backgammon`, 2 players): a partido to 1, 3, 5 or 7 points, with the doubling cube or without it (`cubo`, off by default).
 - Its rules are in `docs/reglamento-backgammon.md` (B1-B8), from the international ones: there is no Argentine reglamento.
-- Options: `target`, `cubo`, `assisted`. Offline too, and two people on one device. No browser bots, lab or Modo Fiesta.
+- Options: `target`, `cubo`, `assisted`. Offline too, and two people on one device. No browser bots or lab.
 - **Points are always numbered from their own player's side**: 1 to 6 home, 24 the farthest, 25 the bar, 0 off. The rival's `p` is `25 - p`. A side is 26 counts, in Python and in TypeScript.
 - **A turn is chosen in the browser and sent whole.** `rules.ts` says what can move meanwhile, and the engine checks it all again. `backend/tests/backgammon/test_shared.py` keeps the two equal on `turns.json` (write it again with `uv run python -m tests.backgammon.test_shared`).
 - The table, not the player, passes for whoever can't move (B3.7, B4.4).

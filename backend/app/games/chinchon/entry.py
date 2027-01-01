@@ -22,6 +22,5 @@ ENTRY = GameEntry(
     config=config,
     seats=seats,
     places=lambda o: o.players,
-    party=True,
     client_bots=True,
 )

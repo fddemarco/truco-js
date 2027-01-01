@@ -11,7 +11,7 @@ paths:
 # Truco's engine
 
 The spec is `docs/reglamento-truco.md`; the code cites its numbers, so a rule never changes number (docs/adr/2026-12-27-trucos-rules-in-our-own-words.md).
-Who may act in each phase: `docs/state-machine.md`. The variants (flor, falta envido...): `docs/truco-variants.md`. Modo Fiesta: `party.md`.
+Who may act in each phase: `docs/state-machine.md`. The variants (flor, falta envido...): `docs/truco-variants.md`.
 
 ## The table
 
@@ -33,13 +33,13 @@ Who may act in each phase: `docs/state-machine.md`. The variants (flor, falta en
 
 ## The formats (`GameConfig.format`), in both modes
 
-| Format | Seats | Manos |
-| --- | --- | --- |
-| `reglamento` | 6 | redondas alternating with pica-pica (15.1) |
-| `redonda` | 6 | all redondas |
-| `parejas_pica_pica` | 4 | as the reglamento, with two duelos; ours, not in the reglamento |
-| `parejas` | 4 | all redondas |
-| `pica_pica` | 2 | each mano is one `Contest`, scored like any mano: a falta envido is what the leader lacks, not 6 |
+| Format              | Seats | Manos                                                                                            |
+| ------------------- | ----- | ------------------------------------------------------------------------------------------------ |
+| `reglamento`        | 6     | redondas alternating with pica-pica (15.1)                                                       |
+| `redonda`           | 6     | all redondas                                                                                     |
+| `parejas_pica_pica` | 4     | as the reglamento, with two duelos; ours, not in the reglamento                                  |
+| `parejas`           | 4     | all redondas                                                                                     |
+| `pica_pica`         | 2     | each mano is one `Contest`, scored like any mano: a falta envido is what the leader lacks, not 6 |
 
 One against one has no partners, so no señas and no `nos_vamos_al_mazo`.
 

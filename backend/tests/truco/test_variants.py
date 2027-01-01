@@ -14,8 +14,6 @@ from app.truco.envido import EnvidoCall
 from app.truco.flor import flor_value
 from app.truco.hand import Action, ActionKind, Contest, IllegalAction, PicaPicaHand
 from app.truco.match import Match
-from app.truco.party.run import pool
-from app.truco.party.setup import PartySetup
 from app.truco.scoring import ChainPoints, FaltaRule, PicaPicaRule, Scoring, ScoringError
 from tests.truco.test_hand import HANDS, c
 
@@ -199,15 +197,6 @@ def test_each_duelo_of_a_pica_pica_mano_has_its_flor():
     for move in (K.FLOR, K.CONTRAFLOR_AL_RESTO, K.QUIERO):
         act(hand, move)
     assert hand.points == [0, 12]  # a falta of 6 (15.8) and two flores
-
-
-def test_modo_fiesta_leaves_its_flor_out_of_a_table_with_flor():
-    def ids(scoring):
-        config = GameConfig(scoring=scoring)
-        return {m.id for m in pool(config, PartySetup())}
-
-    assert "flor" in ids(Scoring())
-    assert "flor" not in ids(FLOR)
 
 
 # --- falta envido --------------------------------------------------------------------------

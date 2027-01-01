@@ -8,8 +8,6 @@ import { LOUD, type Beat } from "$lib/animation";
 import { cardName, type Suit } from "$lib/cards";
 import { ACTION_LABELS, HAND_KINDS } from "$lib/game";
 import { t } from "$lib/i18n.svelte";
-import { modName } from "$lib/party/catalog";
-import { describeParty } from "$lib/party/events";
 
 /** A seat's name. */
 export type NameOf = (seat: number | null | undefined) => string;
@@ -22,8 +20,6 @@ export function describeEvent(
 ): string {
   const who = nameOf(e.seat);
   const by = (text: string) => `${who}: ${text}`;
-  const party = describeParty("event" in e ? e.event : e, nameOf, view.team_names);
-  if (party !== null) return party;
   switch (e.kind) {
     case "reparto": {
       // A beat keeps its event: the deal's modality is there.
@@ -81,11 +77,6 @@ const sayingOf = (kind: string): string =>
 /** What a player says out loud in this beat. */
 export function said(b: Beat): string {
   if (b.kind === "declarar") return String(b.number);
-  if (b.kind === "usar_poder") {
-    const power = b.event.power ?? "";
-    return power === "pasar" ? t("party.pass") : `¡${modName(power)}!`;
-  }
-  if (b.kind === "desafio") return `${modName("desafiar")}`;
   const label = sayingOf(b.kind);
   return LOUD.has(b.kind) ? `¡${label}!` : label;
 }

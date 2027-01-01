@@ -15,7 +15,7 @@ paths:
 
 Rules: `docs/reglamento-chancho-va.md` (V1-V8). There is no official reglamento: it writes down the common rules and cites its sources.
 
-- 3 to 6 players, each online person on their own device. Options: eliminación and `assisted`. Offline too. No browser bots, lab or Modo Fiesta.
+- 3 to 6 players, each online person on their own device. Options: eliminación and `assisted`. Offline too. No browser bots or lab.
 - Everyone passes a card at once, and whoever gathers four puts a hand down: a race.
 
 ## The race, on an API with no clock

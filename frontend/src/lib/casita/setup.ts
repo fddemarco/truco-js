@@ -30,7 +30,6 @@ export const CASITA = cardGame<Schemas["CasitaRoomOptions"]>({
     },
     HINTS,
   ],
-  party: null,
   bots: levelGroups,
   sharesDevice: true,
 });

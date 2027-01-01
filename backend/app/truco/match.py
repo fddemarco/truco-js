@@ -9,10 +9,9 @@ import random
 from dataclasses import dataclass, replace
 from enum import StrEnum
 
-from app.truco.cards import Card, new_deck, shuffled_deck
+from app.truco.cards import Card, shuffled_deck
 from app.truco.config import Format, GameConfig
 from app.truco.hand import Action, ActionKind, Contest, PicaPicaHand
-from app.truco.party.run import PartyRun
 from app.truco.scoring import PICA_PICA_FROM
 from app.truco.signals import SenaEvent
 from app.truco.table import choose_first_dealer, mano_of, order_from, other, right_of
@@ -53,8 +52,6 @@ class HandRecord:
 
 
 class Match:
-    party: PartyRun | None = None  # Modo Fiesta (docs/party-mode.md); older games have none
-
     def __init__(
         self,
         first_dealer: int | None = None,
@@ -77,8 +74,6 @@ class Match:
         self._claimable: Contest | None = None
         self._last_hand: Contest | PicaPicaHand | None = None
         self._before_last: tuple[list[int], bool] = ([0, 0], False)
-        if self.config.party is not None:
-            self.party = PartyRun(self.config.party, self.config)
 
     @property
     def players(self) -> int:
@@ -176,9 +171,6 @@ class Match:
     def _deal(self, cards: dict[int, list[Card]] | None) -> Contest | PicaPicaHand:
         mano = mano_of(self.dealer, self.players)
         order = order_from(mano, self.players)
-        if self.party is not None:
-            self.party.before_deal(self)  # reveals: instants may move the score
-        deck: list[Card] | None = None
         if cards is None:
             # One card at a time, starting to the dealer's right (5.5).
             deck = shuffled_deck(self.rng)
@@ -186,15 +178,6 @@ class Match:
             for _ in range(3):
                 for s in order:
                     cards[s].append(deck.pop())
-        party = None
-        if self.party is not None:
-            hands = {s: list(cards[s]) for s in order}
-            if deck is None:
-                dealt = {c for h in hands.values() for c in h}
-                deck = [c for c in new_deck() if c not in dealt]
-                self.party.rng.shuffle(deck)
-            party = self.party.start_mano(hands, order, deck)
-            cards = hands
         self.hand_kind = self.next_hand_kind()
         scores = (self.score[0], self.score[1])
         if self.hand_kind == HandKind.PICA_PICA and self.players == 2:
@@ -206,10 +189,9 @@ class Match:
                 scores=scores,
                 config=self.config,
                 rng=self.rng,
-                party=party,
             )
         elif self.hand_kind == HandKind.PICA_PICA:
-            self.hand = PicaPicaHand(cards, mano, scores, self.config, self.rng, party=party)
+            self.hand = PicaPicaHand(cards, mano, scores, self.config, self.rng)
         else:
             self.hand = Contest(
                 order,
@@ -218,13 +200,8 @@ class Match:
                 scores=scores,
                 config=self.config,
                 rng=self.rng,
-                party=party,
             )
-        hand = self.hand
-        if hand.finished:
-            # Modo Fiesta: a flor scored at the deal reached the target.
-            self._close_hand(self._hand_points())
-        return hand
+        return self.hand
 
     def _hand_points(self) -> tuple[int, int]:
         assert self.hand is not None

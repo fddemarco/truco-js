@@ -25,7 +25,7 @@ How it looks, how it is played and why: `docs/table-design.md`. This is how it i
 - **Every part is always in the page,** and a state switches it off with `off()` (`$lib/view`). Only dialogs and GameOver mount when they open.
 - Each card keeps its key for the whole mano (`keptSlots`), and the action panel's slots never move (`panelSlots`).
 - In interactive mode (`expands` in `ActionPanel`) the rarer moves open in a layer over the cards, so nothing under it moves.
-- Keyed `{#each}` over cards use `cardKeys`: Modo Fiesta repeats faces.
+- Keyed `{#each}` over cards use `cardKeys`: a repeated key stops the table from rendering.
 - Playing the whole team (`mates`) keeps the table `fixed`: always seated from the first of them, with no pan and no señas bar.
   The hand in front goes with the turn while it is the one that plays (`follows` in the session), and stays when another is chosen with the arrows (`onMate`); a canto to answer isn't a turn (`turnOf`).
   The cantos of the one who is due are among the moves of any hand, and go out with their seat's token (`due` in `TrucoSession`).

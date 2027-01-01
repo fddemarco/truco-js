@@ -47,7 +47,6 @@ class GameEntry:
     seats: Callable[[Any], Any]  # a create body's seats, as the session takes them
     places: Callable[[Any], int]  # how many play with these options
     teams: Callable[[Any], bool] = _alone  # two teams, on alternate places; else everyone alone
-    party: bool = False  # it has Modo Fiesta
     client_bots: bool = False  # it has bots that play in the browser
 
     @property
@@ -58,20 +57,16 @@ class GameEntry:
     def table(self, game_id: str, body: Any) -> TableGame[Any]:
         """The table a create request makes. What can't be played raises `GameError`, or
         `ValueError` from the engine."""
-        extra = {"party": body.party.setup() if body.party else None} if self.party else {}
         return self.session(
             game_id,
             self.config(body),
             self.seats(body),
             speed=body.speed,
             assisted=body.assisted,
-            **extra,
         )
 
     def body(self, options: Any, sitters: Sequence[Sitter]) -> BaseModel:
-        """The create request of a room that starts. Client-side bots don't play Modo Fiesta:
-        there they sit as the server's strongest level."""
-        party = self.party and options.party is not None
+        """The create request of a room that starts."""
         seats = []
         for s in sitters:
             seat: dict[str, Any] = {"kind": "human", "name": s.name, "character": s.character}
@@ -80,10 +75,7 @@ class GameEntry:
                 if s.bot.kind == "client_bot":
                     if not self.client_bots:
                         raise GameError(f"{self.id} has no client-side bots")
-                    if party:
-                        seat |= {"kind": "bot", "level": "dificil"}
-                    else:
-                        seat["client_bot"] = s.bot.client_bot
+                    seat["client_bot"] = s.bot.client_bot
             seats.append(self.seat(**seat))
         return self.create(**options.model_dump(exclude={"players"}), seats=seats)
 

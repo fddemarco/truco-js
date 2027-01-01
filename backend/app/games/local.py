@@ -108,8 +108,6 @@ class LocalTables:
             return 200, _PRESETS.dump_python(PRESETS, mode="json"), None
         if method == "GET" and path == "/api/games/scoring":
             return 200, setup.scoring_info(), None
-        if method == "GET" and path == "/api/games/party/modifiers":
-            return 200, [m.model_dump(mode="json") for m in setup.party_catalogue()], None
         p = re.fullmatch(r"/api/(\w+)", path)
         if method == "POST" and p and (entry := _entry(p.group(1))):
             return self._create(entry, body)

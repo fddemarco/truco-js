@@ -502,9 +502,6 @@ describe("TableSession errors", () => {
     card: null,
     number: null,
     sena: null,
-    power: null,
-    target: null,
-    suit: null,
   } as const;
 
   it("catches up, without a word, when a move came too late", async () => {

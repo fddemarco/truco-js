@@ -9,7 +9,7 @@
   import { t } from "$lib/i18n.svelte";
   import { profile } from "$lib/profile.svelte";
   import BotChoice from "$lib/setup/BotChoice.svelte";
-  import { partyOf, type SetupGame } from "$lib/setup/game";
+  import { type SetupGame } from "$lib/setup/game";
   import SetupOptions from "$lib/setup/SetupOptions.svelte";
   import Sheet from "$lib/setup/Sheet.svelte";
   import { closeSheets, openSheet } from "$lib/setup/sheets";
@@ -53,14 +53,12 @@
   const teamNames = $derived(
     game.teamNames?.(options) ?? [0, 1].map((n) => t("setup.team", { n: n + 1 })),
   );
-  const summary = $derived.by(() => {
-    const party = partyOf(options);
-    const facts = [
-      ...game.facts(options),
-      ...(party === "off" ? [] : [`${t("play.party")}: ${t(`play.party.${party}`).toLowerCase()}`]),
-    ];
-    return facts.map((f) => f[0].toUpperCase() + f.slice(1)).join(" · ");
-  });
+  const summary = $derived(
+    game
+      .facts(options)
+      .map((f) => f[0].toUpperCase() + f.slice(1))
+      .join(" · "),
+  );
 
   // --- the bots ---
 

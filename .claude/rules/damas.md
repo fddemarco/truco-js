@@ -16,7 +16,7 @@ paths:
 - **Damas** (`/damas`, 2 players) follows the damas played in Argentina, on 8 by 8 with twelve pieces each: rules in `docs/reglamento-damas.md` (D1-D7), which says where each comes from (the Ruibal box, the Juegos Bonaerenses).
 - It is neither American checkers (there the king moves one cell) nor international draughts (there a man takes backward).
 - Options: `comer` (`obligatorio`, `soplar`) and `assisted`.
-- Offline like truco, and two people on one device too. No browser bots, lab or Modo Fiesta.
+- Offline like truco, and two people on one device too. No browser bots or lab.
 
 ## Backend
 

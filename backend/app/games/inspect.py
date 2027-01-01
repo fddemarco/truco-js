@@ -6,7 +6,7 @@
     uv run python -m app.games.inspect report.json --logs     # the tab's log, engine lines too
 
 An offline game's report carries the game as the browser saved it (the worker's pickle): it is
-loaded back here with the same code, so every hand, the Modo Fiesta deck and the legal moves
+loaded back here with the same code, so every hand and the legal moves
 can be read, and `load(report)` gives the game (any `TableGame`) to replay from in a test. An online
 game's report has the last view the table drew (its state lives in the server's database).
 """

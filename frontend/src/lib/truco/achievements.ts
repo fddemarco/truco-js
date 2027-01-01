@@ -93,15 +93,6 @@ const LIST: Achievement[] = [
     WINS,
     Object.values(OF_FORMAT),
   ),
-  {
-    ...trayectoria(
-      "fiestero",
-      ["Fiestero", "Party animal"],
-      ["Partidos ganados en Modo Fiesta", "Partidos won in Modo Fiesta"],
-      levels(ALL, [1, 5, 10, 25, 50, 100]),
-    ),
-    needs: "party",
-  },
   trayectoria(
     "agresivo",
     ["Agresivo", "Aggressive"],
@@ -264,8 +255,8 @@ export default {
     en: "Finished partidos count, without the champion's help.",
   },
   hazanas: {
-    es: "Una sola vez, en un partido a 30 y sin Modo Fiesta: casi nunca pasan sin buscarlas.",
-    en: "Just once, in a partido to 30 without Modo Fiesta: they hardly ever happen unless you try.",
+    es: "Una sola vez, en un partido a 30: casi nunca pasan sin buscarlas.",
+    en: "Just once, in a partido to 30: they hardly ever happen unless you try.",
   },
   list: LIST,
 
@@ -279,7 +270,6 @@ export default {
     if (won) {
       add("ganador");
       add(OF_FORMAT[view.format] as Glyph);
-      if (view.party) add("fiestero");
     }
 
     // Only for whoever did it the most at the table: a tie is the most too.
@@ -302,7 +292,7 @@ export default {
 
     if (won) deeds.push(...(await beaten(view, team, bots)));
 
-    if (view.target < WHOLE_PARTIDO || view.party) return deeds;
+    if (view.target < WHOLE_PARTIDO) return deeds;
     const once = (id: Glyph, done: boolean) => done && deeds.push({ id, reach: 1 });
     for (const id of SEEN)
       once(

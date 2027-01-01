@@ -58,6 +58,5 @@ ENTRY = TrucoEntry(
     seats=setup.seats,
     places=lambda o: PLAYERS.get(o.format, 6),
     teams=lambda o: True,
-    party=True,
     client_bots=True,
 )

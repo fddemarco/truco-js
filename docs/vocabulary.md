@@ -32,7 +32,6 @@ To add a word, put it in its section, in alphabetical order. A word that means o
 - **bot:** who plays by program, in any game. Never "la máquina", "IA" or "CPU".
 - **compañero, rival:** who plays with you, and who plays against you. In English, *partner* and *rival*.
 - **fósforos:** what is won in truco and spent in the shop. Never "monedas", nor "matches" in the code, where a match is something else.
-- **modificador:** each twist of Modo Fiesta ([party-mode.md](party-mode.md)).
 - **personaje:** the face a player chooses, *character* in English. It says nothing about how a bot plays.
 - **place, seat:** a place is where someone sits, *lugar* in the UI. In the code it is a seat, numbered from 0.
 - **playing for the whole team:** one person with every hand of their side, *jugar por todo el equipo*.

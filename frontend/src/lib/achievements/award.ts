@@ -57,9 +57,6 @@ export const prizesOf = (levels: readonly string[]): number =>
 /** In the purse's gifts, a level whose fósforos were collected. */
 const giftOf = (key: string): string => `achievement.${key}`;
 
-/** Whether this build has the feature an achievement is won with. */
-export const isShown = ({ needs }: Achievement): boolean => !needs || flags[needs];
-
 /** The levels of an achievement whose fósforos wait to be collected. None where there is no shop. */
 export const uncollected = (game: string, each: Achievement): string[] =>
   flags.shop
@@ -76,7 +73,7 @@ export const collect = (game: string, each: Achievement): void =>
 /** Say at the top of the window which achievements were won; of two levels at once, the best. */
 const announce = (game: string, won: readonly string[]): void =>
   unlocked.add(
-    ACHIEVEMENTS[game].list.filter(isShown).flatMap((achievement) => {
+    ACHIEVEMENTS[game].list.flatMap((achievement) => {
       const level = achievement.levels.findLast((l) =>
         won.includes(levelKey(game, achievement, l)),
       );

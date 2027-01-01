@@ -15,7 +15,7 @@ paths:
 
 Rules: `docs/reglamento-canasta.md` (T1-T11). There is no official Argentine reglamento: it is classic canasta as Pagat describes it, citing each source.
 
-- Formats parejas, mano a mano and tres; target 5000, 3000 or 1500; `assisted`. Offline too. No browser bots, lab or Modo Fiesta.
+- Formats parejas, mano a mano and tres; target 5000, 3000 or 1500; `assisted`. Offline too. No browser bots or lab.
 - 108 cards: two English decks (`app/cards/english.py`, `$lib/englishCards.ts`) and four jokers.
 
 ## Backend

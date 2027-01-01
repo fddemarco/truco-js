@@ -69,10 +69,6 @@
   import { settingsAt, type SettingsTab } from "$lib/settings/settings";
   import Mazo from "./Mazo.svelte";
   import PlayingCard from "./PlayingCard.svelte";
-  import CardSmoke from "./party/CardSmoke.svelte";
-  import PartyHud from "./party/PartyHud.svelte";
-  import PartyReveal from "./party/PartyReveal.svelte";
-  import { lastsText } from "$lib/party/inPlay";
   import { describeEvent, said } from "$lib/eventText";
   import Scoreboard from "./Scoreboard.svelte";
   import SeatBadge from "./SeatBadge.svelte";
@@ -355,7 +351,7 @@
   const speaking = $derived(
     move &&
       move.seat !== null &&
-      !["jugar", "declarar", "son_buenas", "carta_trucha", "carta_oculta"].includes(move.kind) &&
+      !["jugar", "declarar", "son_buenas"].includes(move.kind) &&
       !BANNERS.has(move.kind)
       ? move
       : null,
@@ -544,7 +540,7 @@
   const handDue = $derived(fixed ? view.to_act != null && view.to_act === view.me : undefined);
 
   function playCard(card: CardModel) {
-    onAct({ kind: "jugar", card, number: null, sena: null, power: null, target: null, suit: null });
+    onAct({ kind: "jugar", card, number: null, sena: null });
   }
   function typing(target: EventTarget | null) {
     return (
@@ -576,7 +572,7 @@
       if (commandForCode(e.code, keys)) e.preventDefault();
       return;
     }
-    const action = !busy ? actionForKey(e.code, tableMoves, dealt, keys) : null;
+    const action = !busy ? actionForKey(e.code, view.actions, dealt, keys) : null;
     if (action) {
       e.preventDefault();
       onAct(action);
@@ -600,9 +596,8 @@
 
   // --- touch -------------------------------------------------------------------------------
   // Swiping sideways on the phone's table turns to another player; every move has its slot in
-  // the panel (ActionPanel). Modo Fiesta's powers have their own panel (PartyHud).
-  const tableMoves = $derived(view.actions.filter((a) => a.kind !== "usar_poder"));
-  const panelMoves = $derived(busy ? [] : tableMoves);
+  // the panel (ActionPanel).
+  const panelMoves = $derived(busy ? [] : view.actions);
   const table = $derived(status(view));
   const florPending = $derived(view.pending.at(-1)?.family === "flor");
   let swipe: { id: number; x: number; y: number } | null = null;
@@ -688,14 +683,7 @@
           : ''} {won && last ? 'winner' : ''}"
         style="--i: {i}; z-index: {i}"
       >
-        <CardSmoke effect={c.effect}>
-          {#if c.number === 0}
-            <!-- a carta oculta: face down until its ronda closes -->
-            <PlayingCard faceDown class="w-full shadow-md" />
-          {:else}
-            <PlayingCard number={c.number} suit={c.suit as Suit} class="w-full shadow-md" />
-          {/if}
-        </CardSmoke>
+        <PlayingCard number={c.number} suit={c.suit as Suit} class="w-full shadow-md" />
       </div>
     {/each}
   </div>
@@ -1128,13 +1116,6 @@
             >
           </div>
         </div>
-
-        <!-- Modo Fiesta: a game option, so its strip is there for the whole game or never -->
-        {#if view.party}
-          <div class="hit relative flex justify-center px-2 pt-1">
-            <PartyHud {view} {busy} {onAct} {nameOf} compact />
-          </div>
-        {/if}
       </div>
 
       <!-- the viewer's dock: the hand, what is going on, then the moves in their fixed slots -->
@@ -1236,11 +1217,6 @@
       </div>
     </div>
 
-    {#if view.party}<PartyReveal
-        revealed={view.party.revealed.map((r) => ({ id: r.id, side: r.team }))}
-        sideName={(t) => view.team_names[t]}
-        note={lastsText(view.party)}
-      />{/if}
     {#if gameOver}
       <GameOver {view} {myTeam} nameOf={(seat) => nameOf(seat)} />
     {/if}
@@ -1257,8 +1233,8 @@
 
 <!-- The computer: first person at the table, filling the window, in layers (see .layer). The
      board fills the whole window: the players across, the felt with the played cards, the
-     viewer's side. The controls float over it: a rail on the left (the bar, the score, Modo
-     Fiesta, what is going on) and the dock at the bottom (voice and señas, the hand, the
+     viewer's side. The controls float over it: a rail on the left (the bar, the score,
+     what is going on) and the dock at the bottom (voice and señas, the hand, the
      moves). The board keeps its players and cards clear of the controls by their measured
      size (--hud-left, --hud-bottom); the felt itself runs under them. Every part keeps its
      place; sizes come from the window (see .scene.desk). -->
@@ -1418,17 +1394,13 @@
           </div>
         </div>
 
-        <!-- the match, and Modo Fiesta's deck and powers under it; they scroll if the window is
-           too short for both (from the top: a plain centre would cut it off), never sideways (a
+        <!-- the match; it scrolls if the window is too short (from the top: a plain centre would cut it off), never sideways (a
            +N gain or a hover card may poke out) -->
         <div
           bind:this={scoresEl}
           class="scores flex min-h-0 flex-1 flex-col justify-center-safe gap-3 overflow-x-hidden overflow-y-auto"
         >
           <Scoreboard {view} {myTeam} {nameOf} />
-          {#if view.party}
-            <PartyHud {view} {busy} {onAct} {nameOf} />
-          {/if}
         </div>
 
         <!-- whose move it is ("your turn" needs no words: the hand is bright instead of dimmed) -->
@@ -1492,11 +1464,6 @@
       </div>
     </div>
 
-    {#if view.party}<PartyReveal
-        revealed={view.party.revealed.map((r) => ({ id: r.id, side: r.team }))}
-        sideName={(t) => view.team_names[t]}
-        note={lastsText(view.party)}
-      />{/if}
     {#if gameOver}
       <GameOver {view} {myTeam} nameOf={(seat) => nameOf(seat)} />
     {/if}
@@ -1551,8 +1518,8 @@
    * The table's layers, bottom to top, each positioned over the whole scene with its own
    * z-index: the board (the felt, the players, the played cards and the cards in flight), the
    * controls over it (the rail, the dock, the phone's bars), the panels that open from them
-   * (menus, the moves), then whatever takes over the table (Modo Fiesta's reveal, the end of
-   * the partido, the phone's turn-upright notice). The board never makes room for the
+   * (menus, the moves), then whatever takes over the table (the end of the
+   * partido, the phone's turn-upright notice). The board never makes room for the
    * controls: it fills the scene, and keeps its players and cards clear of them by their size.
    */
   .scene {
@@ -1635,7 +1602,7 @@
     grid-column: 1;
     grid-row: 1 / -1;
   }
-  /* The scoreboard (and Modo Fiesta under it) may be wider than the rail: over the floor beside
+  /* The scoreboard may be wider than the rail: over the floor beside
      the table, and in a tall window clear of the dock too, level with the felt's middle. */
   .hud-desk .scores {
     width: var(--score-w);

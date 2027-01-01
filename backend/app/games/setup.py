@@ -14,16 +14,12 @@ from app.games.schemas import (
     FixedDeals,
     GameCreate,
     GameOptions,
-    ModifierInfo,
-    PartySetupModel,
     ScoringInfo,
     ScoringSetup,
     SeatSetup,
 )
 from app.truco.config import Format, GameConfig, RuleMode
 from app.truco.envido import EnvidoCall
-from app.truco.party.run import catalogue
-from app.truco.party.setup import PartySetup
 from app.truco.scoring import (
     REGLAMENTO,
     ChainPoints,
@@ -94,42 +90,9 @@ def scoring(setup: ScoringSetup | None) -> Scoring:
         raise SetupError(str(e)) from e
 
 
-def party(body: GameOptions) -> PartySetup | None:
-    """Modo Fiesta's setup (docs/party-mode.md §7)."""
-    wanted: PartySetupModel | None = body.party
-    if wanted is None:
-        return None
-    known = {m.id for m in catalogue()}
-    unknown = sorted(set(wanted.modifiers or ()) - known)
-    if unknown:
-        raise SetupError(f"Unknown modifiers: {', '.join(unknown)}")
-    modifiers = tuple(wanted.modifiers) if wanted.modifiers is not None else None
-    return PartySetup(intensity=wanted.intensity, modifiers=modifiers, seed=wanted.seed)
-
-
-def party_catalogue() -> list[ModifierInfo]:
-    """Every Modo Fiesta modifier with its scope, kind, grant and power."""
-    return [
-        ModifierInfo(
-            id=m.id,
-            scope=m.scope.value,
-            kind=m.kind.value,
-            grant=m.grant.value,
-            power=m.power,
-            rarity=m.rarity(),
-            partners_only=m.partners_only,
-            passive=m.passive,
-            manos=m.manos,
-        )
-        for m in catalogue()
-    ]
-
-
 def config(body: GameOptions) -> GameConfig:
     try:
-        config = GameConfig(
-            mode=body.mode, format=body.format, scoring=scoring(body.scoring), party=party(body)
-        )
+        config = GameConfig(mode=body.mode, format=body.format, scoring=scoring(body.scoring))
         if not config.mixed:
             # No pica-pica manos: the table doesn't play by that variant, so it doesn't list it.
             config = replace(config, scoring=replace(config.scoring, pica_pica=PicaPicaRule.SUMA))
@@ -148,7 +111,6 @@ def deals(body: GameCreate) -> FixedDeals | None:
     if (
         body.format != Format.PICA_PICA
         or body.mode != RuleMode.STRICT
-        or body.party is not None
         or sum(s.kind == "human" for s in body.seats) != 1
     ):
         raise SetupError("fixed deals are for one person against a bot, one against one, strict")

@@ -5,8 +5,6 @@ const messages = gameMessages({
   es: {
     "hub.chinchon":
       "Armá juegos en silencio y cortá mientras los demás todavía ordenan las cartas.",
-    "chinchon.party.intro": "Un mazo oculto de modificadores: se da vuelta uno cada dos manos.",
-    "chinchon.party.next": "El próximo se da vuelta antes de la mano {n}",
     "chinchon.hint.robar": "Pista: robá del {source}.",
     "chinchon.hint.tirar": "Pista: tirá el {card}.",
     "chinchon.hint.cortar": "Pista: cortá con el {card}.",
@@ -61,7 +59,6 @@ const messages = gameMessages({
     "chinchon.ev.finMano": "Fin de la mano",
     "chinchon.ev.sinCorte": "Se acabó el mazo otra vez: fin de la mano",
     "chinchon.ev.eliminado": "{name} queda afuera",
-    "chinchon.ev.segundaVida": "Segunda vida: {name} vuelve con {n}",
     "chinchon.ev.reenganche": "{name} se reengancha con {n}",
     "chinchon.ev.resultado": "¡Partida para {name}!",
     "chinchon.hand.title": "Cómo bajó cada uno",
@@ -85,8 +82,6 @@ const messages = gameMessages({
   en: {
     "hub.chinchon":
       "Build your sets quietly, and cut while the others are still sorting their cards.",
-    "chinchon.party.intro": "A hidden deck of modifiers: one turns up every two hands.",
-    "chinchon.party.next": "The next one turns up before hand {n}",
     "chinchon.hint.robar": "Hint: draw from the {source}.",
     "chinchon.hint.tirar": "Hint: throw the {card}.",
     "chinchon.hint.cortar": "Hint: cut with the {card}.",
@@ -141,7 +136,6 @@ const messages = gameMessages({
     "chinchon.ev.finMano": "End of the hand",
     "chinchon.ev.sinCorte": "The mazo ran out again: end of the hand",
     "chinchon.ev.eliminado": "{name} is out",
-    "chinchon.ev.segundaVida": "Segunda vida: {name} comes back with {n}",
     "chinchon.ev.reenganche": "{name} rejoins with {n}",
     "chinchon.ev.resultado": "Partida to {name}!",
     "chinchon.hand.title": "How everyone laid down",

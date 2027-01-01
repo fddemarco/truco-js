@@ -7,26 +7,17 @@ from typing import TYPE_CHECKING
 
 from app.games.schemas import (
     ActionModel,
-    ActiveModifierView,
     CardModel,
     ChainSetup,
-    ChallengeView,
     DealtHandView,
     EnvidoView,
     FlorResultView,
     FlorTableView,
-    FlorView,
     GameView,
-    InPlayView,
-    PartyView,
-    PeekView,
     PendingView,
     PlayerSummaryView,
     PlayView,
-    PowerUseView,
-    ReactionView,
     ResultView,
-    RevealView,
     RulesView,
     SeatView,
     SenaSeenView,
@@ -37,11 +28,9 @@ from app.games.schemas import (
 from app.games.stats import DealtHand, PlayerSummary, facts, furthest_behind, summaries
 from app.truco.cards import Card, Suit
 from app.truco.config import RuleMode
+from app.truco.envido import tanto
 from app.truco.flor import FlorState
-from app.truco.hand import Action, Contest, PicaPicaHand
-from app.truco.party.base import REGISTRY, Modifier
-from app.truco.party.mano import ManoParty
-from app.truco.party.run import PartyRun
+from app.truco.hand import Action, Contest
 from app.truco.scoring import Scoring
 from app.truco.table import across, number_of, seats_across, team_of
 
@@ -57,43 +46,8 @@ def to_card(model: CardModel) -> Card:
     return Card(model.number, Suit(model.suit))
 
 
-def card_model(card: Card, effect: str | None = None, shown_as: Card | None = None) -> CardModel:
-    return CardModel(
-        number=card.number,
-        suit=str(card.suit),
-        effect=effect,
-        shown_as=card_model(shown_as) if shown_as is not None else None,
-    )
-
-
-FACE_DOWN = CardModel(number=0, suit="", effect="oculta")
-
-
-def played_card(party: ManoParty | None, me: int | None, owner: int, card: Card, open_: bool):
-    """A card on the table as `me` sees it (Modo Fiesta): a carta oculta stays face down while
-    its ronda is open, a carta falsa fuerte shows its face to everyone but its owner."""
-    if party is None:
-        return card_model(card)
-    if open_ and card in party.hidden:
-        # Face down for the others; its owner sees it, marked.
-        return FACE_DOWN if party.is_hidden_from(me, card) else card_model(card, "oculta")
-    falsa = party.falsas.get(card)
-    if falsa is not None:
-        if card in party.exposed:
-            return card_model(card, "desenmascarada")
-        if me == owner:
-            return card_model(card, "falsa", falsa.face)
-    return card_model(party.shown(me, owner, card))
-
-
-def hand_card(party: ManoParty | None, me: int, card: Card) -> CardModel:
-    """A card in the viewer's hand: a trucha by its face, and what powers did to it."""
-    if party is None:
-        return card_model(card)
-    falsa = party.falsas.get(card)
-    if falsa is not None and card not in party.exposed:
-        return card_model(card, "falsa", falsa.face)
-    return card_model(party.face(me, card), party.marks.get(me, {}).get(card))
+def card_model(card: Card) -> CardModel:
+    return CardModel(number=card.number, suit=str(card.suit))
 
 
 def to_action(model: ActionModel) -> Action:
@@ -103,118 +57,17 @@ def to_action(model: ActionModel) -> Action:
         card=card,
         number=model.number,
         sena=model.sena,
-        power=model.power,
-        target=model.target,
-        suit=Suit(model.suit) if model.suit else None,
     )
 
 
-def action_model(
-    action: Action, party: ManoParty | None = None, seat: int | None = None
-) -> ActionModel:
-    """A legal move as `seat` sees it: a carta trucha is offered by its face."""
+def action_model(action: Action) -> ActionModel:
     card = action.card
-    if card is not None and party is not None and seat is not None:
-        card = party.face(seat, card)
     return ActionModel(
         kind=action.kind,
         card=card_model(card) if card else None,
         number=action.number,
         sena=action.sena,
-        power=action.power,
-        target=action.target,
-        suit=str(action.suit) if action.suit else None,
     )
-
-
-def mano_party(game: "GameSession") -> ManoParty | None:
-    """The Modo Fiesta state of the mano in progress, if any."""
-    hand = game.match.hand
-    if isinstance(hand, (Contest, PicaPicaHand)):
-        return hand.party
-    return None
-
-
-def table_party(game: "GameSession") -> ManoParty | None:
-    """The Modo Fiesta state of the mano on the table: the one in progress, or the last one
-    until the next deal, like its cards (a carta falsa's face stays on the table, so the table
-    still knows one was in play, and the challenges made stay listed)."""
-    hand = game.table_hand()
-    if isinstance(hand, (Contest, PicaPicaHand)):
-        return hand.party
-    return None
-
-
-def _active(m: Modifier) -> ActiveModifierView:
-    return ActiveModifierView(id=m.id, team=m.team, seat=m.seat, target=m.target)
-
-
-def _in_play(run: PartyRun) -> InPlayView | None:
-    now = run.in_play
-    if now is None:
-        return None
-    mod = REGISTRY[now.id]
-    return InPlayView(
-        id=now.id,
-        kind=mod.kind.value,
-        team=now.team,
-        manos=mod.manos,
-        manos_left=run.manos_left,
-        passive=mod.passive,
-    )
-
-
-def _secret(power: str) -> bool:
-    mod = REGISTRY.get(power)
-    return mod is not None and mod.secret
-
-
-def party_view(run: PartyRun, mano: ManoParty | None, me: int | None) -> PartyView:
-    view = PartyView(
-        intensity=run.setup.intensity,
-        slots=len(run.deck),
-        revealed=[
-            RevealView(
-                id=r.id,
-                team=r.team,
-                at=r.at,
-                score=list(r.score) if r.score else None,
-                odds=r.odds,
-            )
-            for r in run.revealed
-        ],
-        next_at=run.next_at,
-        in_play=_in_play(run),
-        charges=[[m.id for m in run.charges[t]] for t in (0, 1)],
-        tricked=run.in_play is not None and run.in_play.id == "carta_trucha",
-    )
-    if mano is not None:
-        view.effects = [_active(m) for m in mano.effects]
-        view.uses = [
-            PowerUseView(
-                power=u.power,
-                seat=None if _secret(u.power) else u.seat,
-                team=team_of(u.seat),
-                target=u.target,
-            )
-            for u in mano.uses
-        ]
-        view.face_up = {s: card_model(c, "boca_arriba") for s, c in mano.face_up.items()}
-        if mano.reactions:
-            r = mano.reactions[0]
-            view.reaction = ReactionView(seat=r.seat, power=r.power)
-        if mano.flor is not None:
-            f = mano.flor
-            view.flor = FlorView(values=dict(f.values), team=f.team, points=f.points, mega=f.mega)
-        view.challenges = [
-            ChallengeView(seat=c.seat, target=c.target, upheld=c.upheld, points=c.points)
-            for c in mano.challenges
-        ]
-        for f in mano.falsas.values():
-            view.falsas[team_of(f.seat)] += 1
-        if me is not None:
-            view.peeks = [PeekView(seat=s, card=card_model(c)) for s, c in mano.peeks.get(me, [])]
-    return view
 
 
 def dealt_hand(hand: DealtHand) -> DealtHandView:
@@ -279,8 +132,6 @@ def build_view(game: "GameSession", me: int | None, look: int | None, now: int) 
     view.rules = rules_view(game.config.scoring)
     if contest is not None:
         fill_contest(view, contest, live_senas=hand is not None, now=now, me=me)
-    if m.party is not None:
-        view.party = party_view(m.party, table_party(game), me)
     if game.config.mode == RuleMode.INTERACTIVE and len(game.seats) > 2:
         view.looks = [s.look if s.kind == "human" else None for s in game.seats]
     if m.result is not None:
@@ -307,12 +158,11 @@ def build_view(game: "GameSession", me: int | None, look: int | None, now: int) 
         else:
             focus = look if look is not None and look in seats_across(me, n) else across(me, n)
         view.senas = [s for s in view.senas if s.seat in (me, focus)]
-        party = mano_party(game)
-        view.my_cards = [hand_card(party, me, c) for c in game.cards_of(me)]
+        view.my_cards = [card_model(c) for c in game.cards_of(me)]
         if game.started and game.ended is None:
-            view.actions = [action_model(a, party, me) for a in m.actions_for(me)]
+            view.actions = [action_model(a) for a in m.actions_for(me)]
         if contest is not None and me in contest.seats:
-            view.my_tanto = contest.seen_tanto(me)
+            view.my_tanto = tanto(contest.dealt[me])
             view.senas_seen = [
                 SenaSeenView(seat=s.seat, sena=s.sena, ronda=s.ronda)
                 for s in contest.senas_seen(me)
@@ -370,10 +220,8 @@ def fill_contest(
     view.pie = contest.seats[-1]
     if contest.pica_pica:
         view.duel = list(contest.seats)
-    closed = len(contest.results)
     view.rounds = [
-        [PlayView(seat=s, card=played_card(contest.party, me, s, c, i >= closed)) for s, c in ronda]
-        for i, ronda in enumerate(contest.rounds)
+        [PlayView(seat=s, card=card_model(c)) for s, c in ronda] for ronda in contest.rounds
     ]
     view.results = list(contest.results)
     view.pending = [
@@ -447,5 +295,5 @@ def seat_view(
         active=in_play and contest is not None and seat in contest.active,
         cards_left=len(game.cards_of(seat)),
         shown=shown,
-        played=game.played_as_seen(seat, me),
+        played=[card_model(c) for c in game.played(seat)],
     )

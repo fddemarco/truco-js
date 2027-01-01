@@ -5,13 +5,12 @@
 - Lost, by what everybody at the table can see. A bot whose own cards can't win may still bluff
   while its rivals can't know it.
 - Won, and an envido won, by what the bot itself knows: its own cards and the ones played.
-
-Not in Modo Fiesta, where a power can still turn a mano over (docs/party-mode.md).
 """
 
 from collections.abc import Sequence
 
 from app.truco.cards import Card, Suit, new_deck
+from app.truco.envido import tanto
 from app.truco.hand import Contest
 from app.truco.rounds import hand_winner
 from app.truco.table import other, team_of
@@ -46,7 +45,7 @@ def is_lost(contest: Contest, seat: int) -> bool:
     out would take this ronda from the rivals, and with it goes the mano (7.6)."""
     team = team_of(seat)
     theirs = _table(contest, other(team))
-    if contest.party is not None or contest.finished or not theirs:
+    if contest.finished or not theirs:
         return False
     ours = _table(contest, team)
     if _still_to_play(contest, team):
@@ -58,7 +57,7 @@ def is_lost(contest: Contest, seat: int) -> bool:
 def is_won(contest: Contest, seat: int) -> bool:
     """Whether some way to play `seat`'s cards wins the mano against anything the rivals may hold,
     with no help from its partners."""
-    if contest.party is not None or contest.finished or seat not in contest.active:
+    if contest.finished or seat not in contest.active:
         return False
     team = team_of(seat)
     mine = [c.rank for c in contest.hands[seat]]
@@ -120,7 +119,7 @@ def _wins(
 def is_envido_won(contest: Contest, seat: int) -> bool:
     """Whether `seat`'s tanto beats any that an active rival could hold. A tie goes to whoever is
     closer to mano (11.6)."""
-    if contest.party is not None or seat not in contest.active:
+    if seat not in contest.active:
         return False
     team = team_of(seat)
     ours = set(contest.dealt[seat]) | {
@@ -132,7 +131,7 @@ def is_envido_won(contest: Contest, seat: int) -> bool:
             (c.envido_value for c in new_deck() if c.suit == suit and c not in ours), reverse=True
         )
         best = max(best, 20 + sum(values[:2]) if len(values) > 1 else max(values, default=0))
-    mine = contest.seen_tanto(seat)
+    mine = tanto(contest.dealt[seat])
     rivals = [s for s in contest.seats if s in contest.active and team_of(s) != team]
     first = all(contest.seats.index(seat) < contest.seats.index(s) for s in rivals)
     return mine > best or (mine == best and first)

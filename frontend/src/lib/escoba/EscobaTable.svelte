@@ -1,8 +1,6 @@
 <script lang="ts">
   import PlayingCard from "$lib/components/PlayingCard.svelte";
   import { i18n, t } from "$lib/i18n.svelte";
-  import PartyReveal from "$lib/components/party/PartyReveal.svelte";
-  import TablePartyStrip from "$lib/components/party/TablePartyStrip.svelte";
   import CardHand from "$lib/table/CardHand.svelte";
   import CardTable from "$lib/table/CardTable.svelte";
   import { spotOf, type Flights } from "$lib/table/flights";
@@ -14,7 +12,6 @@
   import rulesEn from "./rules/en.md?raw";
   import rulesEs from "./rules/es.md?raw";
   import Count from "./Count.svelte";
-  import { ESCOBA_PARTY } from "./party";
   import { summaryOf } from "./summary";
   import { cardsText, cardText, eventText, teamName } from "./text";
   import {
@@ -142,8 +139,6 @@
 
   const teamOfMe = $derived(me !== null ? view.seats[me].team : null);
   const teams = $derived(Array.from({ length: view.teams }, (_, i) => i));
-  // Modo Fiesta's a la vista: everyone's cards face up.
-  const openHand = (seat: number) => view.open_hands?.[seat] ?? [];
 </script>
 
 <svelte:window onkeydown={keydown} />
@@ -173,14 +168,6 @@
         extra={view.escobas[team] ? `🧹${view.escobas[team]}` : ""}
       />
     {/each}
-    {#if view.party}
-      <TablePartyStrip
-        party={view.party}
-        catalogue={ESCOBA_PARTY}
-        sideName={(team) => teamName(view, team)}
-        nextText={(n) => t("escoba.party.next", { n })}
-      />
-    {/if}
   {/snippet}
   {#snippet note(s)}
     {#if teamOfMe !== null && s.team === teamOfMe && view.format === "parejas"}{t(
@@ -188,18 +175,10 @@
       )}{/if}
   {/snippet}
   {#snippet cards(s)}
-    {#if openHand(s.seat).length}
-      <div class="flex gap-0.5" data-testid="open-hand-{s.seat}">
-        {#each openHand(s.seat) as c, k (k)}
-          <PlayingCard number={c.number} suit={suitOf(c)} class="w-5 sm:w-7" />
-        {/each}
-      </div>
-    {:else}
-      {#each { length: s.cards } as _, i (i)}<PlayingCard
-          faceDown
-          class="w-4 {i ? '-ml-2.5' : ''}"
-        />{/each}
-    {/if}
+    {#each { length: s.cards } as _, i (i)}<PlayingCard
+        faceDown
+        class="w-4 {i ? '-ml-2.5' : ''}"
+      />{/each}
   {/snippet}
 
   {#snippet felt()}
@@ -323,13 +302,6 @@
     </div>
   {:else if view.finished && !view.ended && !busy}
     <Summary {view} end={summaryOf(view)} more={{ label: t("escoba.count.title"), body: count }} />
-  {/if}
-  {#if view.party}
-    <PartyReveal
-      revealed={view.party.revealed}
-      sideName={(team) => teamName(view, team)}
-      catalogue={ESCOBA_PARTY}
-    />
   {/if}
 </CardTable>
 

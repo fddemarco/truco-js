@@ -24,7 +24,7 @@ They are behind the `achievements` flag.
 - Where there is a shop, a level's fósforos wait until the player collects them on the page (`collect`), once ever: `prizeOf` (`levels.ts`) says how much, and the purse keeps `achievement.<levelKey>` among its gifts.
 - `lib/achievements/book.svelte.ts`: the counts, in `localStorage`, sealed like the purse because they pay fósforos.
 - `lib/achievements/medal.ts`: a medal is an SVG made from its level's material and the achievement's `glyph`.
-- Truco's groups: Trayectoria has six levels and Rivales four. A Hazaña is won once, in a partido to 30 without Modo Fiesta, and hardly ever happens by itself.
+- Truco's groups: Trayectoria has six levels and Rivales four. A Hazaña is won once, in a partido to 30, and hardly ever happens by itself.
   What only the engine can see is a move logged in `GameSession.stats_log` with its own kind (`turno`, `farol_ganado`, the `FEATS`), so games saved before it still load.
 - A one-player game calls `awardSolo` when it ends (bolita's session). A game with hints, a lesson, adds nothing.
 - Google Play's file has only the games that `published.json` says are ready.

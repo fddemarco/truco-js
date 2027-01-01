@@ -5,7 +5,7 @@ import { otherHandDown, stepBeat } from "./session.svelte";
 import { eventText, numberName } from "./text";
 import type { ChanchoEvent, ChanchoStepView, ChanchoView } from "./types";
 
-const c = (number: number, suit: string) => ({ number, suit, effect: null, shown_as: null });
+const c = (number: number, suit: string) => ({ number, suit });
 const ev = (kind: string, extra: Partial<ChanchoEvent> = {}): ChanchoEvent => ({
   seat: null,
   kind,
@@ -18,7 +18,6 @@ const ev = (kind: string, extra: Partial<ChanchoEvent> = {}): ChanchoEvent => ({
   tantos: null,
   source: null,
   hand_kind: null,
-  power: null,
   target: null,
   team: null,
   words: null,

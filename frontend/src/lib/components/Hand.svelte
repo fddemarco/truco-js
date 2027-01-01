@@ -4,7 +4,6 @@
   import { cardKeys, fanLayout, fanWidth } from "$lib/game";
   import { cssLength, type Length } from "$lib/view";
   import PlayingCard from "./PlayingCard.svelte";
-  import EffectCard from "./party/EffectCard.svelte";
 
   interface Props {
     /**
@@ -52,7 +51,12 @@
             role="img"
             aria-label={cardName(card.number, card.suit as Suit)}
           >
-            <EffectCard {card} width="var(--w)" />
+            <PlayingCard
+              number={card.number}
+              suit={card.suit as Suit}
+              class="shadow-lg"
+              style="width: var(--w)"
+            />
           </div>
         {:else}
           <PlayingCard faceDown class="shadow-md" style="width: var(--w)" />

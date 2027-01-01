@@ -3,7 +3,6 @@
  * bots. The last table's settings are kept in this browser, so the next one starts from them.
  */
 import type { Format, RuleMode } from "$lib/api/client";
-import { PARTY_LEVELS, type PartyLevel } from "./game";
 
 /** How many sit at the table: 1 v 1, 2 v 2 and 3 v 3. */
 export const SIZES = [2, 4, 6] as const;
@@ -14,7 +13,6 @@ export interface TableSetup {
   /** 2 v 2 and 3 v 3 without pica-pica manos. */
   soloRedondas: boolean;
   mode: RuleMode;
-  party: PartyLevel;
   /** The bot chosen for each size ($lib/setup/bots); none: its champion. */
   bots: Partial<Record<Size, string>>;
 }
@@ -23,7 +21,6 @@ export const DEFAULT_SETUP: TableSetup = {
   size: 2,
   soloRedondas: false,
   mode: "strict",
-  party: "off",
   bots: {},
 };
 
@@ -60,7 +57,6 @@ export function parseSetup(raw: string | null): TableSetup {
     size: SIZES.find((s) => s === data.size) ?? DEFAULT_SETUP.size,
     soloRedondas: data.soloRedondas === true,
     mode: data.mode === "interactive" ? "interactive" : "strict",
-    party: PARTY_LEVELS.find((p) => p === data.party) ?? DEFAULT_SETUP.party,
     bots,
   };
 }

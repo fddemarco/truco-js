@@ -5,7 +5,6 @@ pnpm-lock.yaml
 openapi.json
 static/pyodide/
 static/licenses.json
-src/lib/components/party/views.json
 src/lib/*/lab/ratings.md
 build-app
 android

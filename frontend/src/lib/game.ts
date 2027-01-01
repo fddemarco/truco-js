@@ -28,7 +28,6 @@ export const ACTION_LABELS: Record<ActionKind, string> = {
   aceptar_perdon: "Aceptar perdón",
   tapar: "Tapar",
   mostrar: "Mostrar cartas",
-  usar_poder: "Usar poder",
   flor: "Flor",
   contraflor: "Contraflor",
   contraflor_al_resto: "Contraflor al resto",
@@ -77,9 +76,9 @@ export function tableColumns(
 /** Where each card of a hand of `n` sits, in card widths and degrees. Closed, cards overlap
  * 70 %; open (on hover), 70 % of each card shows, spread along an arc. */
 /**
- * Keys for a keyed `{#each}` over cards: `number-suit`, with `#2`, `#3`... on repeats. Modo
- * Fiesta can show the same face twice (cartas ocultas are all `0-`, a carta falsa wears a real
- * card's face), and a duplicate key throws in Svelte and stops the table from rendering.
+ * Keys for a keyed `{#each}` over cards: `number-suit`, with `#2`, `#3`... on repeats: a
+ * deck can have two of a card (chinchón's comodines), and a duplicate key throws in Svelte and
+ * stops the table from rendering.
  */
 export function cardKeys(cards: readonly { number: number; suit: string }[]): string[] {
   const seen = new Map<string, number>();
@@ -259,13 +258,6 @@ export function prompt(
     };
   }
   const other = view.to_act !== null && view.to_act !== undefined && view.to_act !== view.me;
-  // Modo Fiesta: a power waits for someone's answer (Escudo, Rebobinar, a card to pass).
-  const reaction = view.party?.reaction;
-  if (reaction) {
-    return reaction.seat === view.me
-      ? { tone: "answer", key: "game.prompt.power" }
-      : { tone: "wait", key: "game.prompt.wait", vars: { name: name(reaction.seat) } };
-  }
   switch (view.phase) {
     case "declaring":
       if (!other) return { tone: "answer", key: "game.prompt.declare" };
