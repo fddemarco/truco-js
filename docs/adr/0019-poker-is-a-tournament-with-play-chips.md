@@ -1,6 +1,6 @@
 # 0019. Poker is a tournament whose chips live only inside the game
 
-- **Status:** Accepted
+- **Status:** Superseded by [There is no poker](2027-01-01-there-is-no-poker.md)
 - **Date:** 2026-12-22
 - **Pull request:** #108
 
@@ -32,4 +32,4 @@ The API is also stateless and pays for every request ([ADR 0008](0008-fewer-requ
 - A room holds the players for the whole tournament. Someone who is out can watch until the end or leave.
 - The length is limited by the blinds, not by a clock: against bots, about 30 hands with two players and 60 with six at the normal pace. The faster and slower paces change it.
 - The bots' strength is limited by the request's time. In our tests `dificil` beat `normal` one against one in three of every four games. It doesn't learn how each person plays.
-- A change to the bets, the blinds or the pots starts in [the rules](../reglamento-poker.md), whose numbers the engine and its tests cite.
+- A change to the bets, the blinds or the pots starts in the rules (`docs/reglamento-poker.md`, deleted with the game), whose numbers the engine and its tests cite.

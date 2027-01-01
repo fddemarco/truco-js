@@ -12,7 +12,6 @@ from app.games.chinchon.schemas import ChinchonRoomOptions as ChinchonRoomOption
 from app.games.conga.schemas import CongaRoomOptions as CongaRoomOptions
 from app.games.generala.schemas import GeneralaRoomOptions as GeneralaRoomOptions
 from app.games.palabras.schemas import PalabrasRoomOptions as PalabrasRoomOptions
-from app.games.poker.schemas import PokerRoomOptions as PokerRoomOptions
 from app.games.schemas import SeatSetup
 from app.games.table_schemas import READ, TableSeatView, TableView
 
