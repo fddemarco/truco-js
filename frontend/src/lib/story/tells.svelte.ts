@@ -1,5 +1,5 @@
 /**
- * A rival's face at the table of a partido of the story: the seña that slips as a mano starts
+ * A rival's face, one against one or in a duelo of a pica-pica: the seña that slips as it starts
  * (`tells.ts`), and Roca making the player's own ones back. The rival's bot waits for the first
  * (`holds`), so it is seen before any card is played.
  */
@@ -10,8 +10,20 @@ import { log } from "$lib/log";
 import { rollTell, slip } from "./tells";
 import type { Rival, TellChances } from "./tiers";
 
-/** The rival's seat: the player's is 0 (`partido.ts`). */
-export const RIVAL_SEAT = 1;
+/** Which mano, or which of its duelos, a view is at. */
+export const momentOf = ({ hand_number, duel }: Pick<GameView, "hand_number" | "duel">): string =>
+  [hand_number, ...(duel ?? [])].join("-");
+
+/** Who a person plays against alone, when a bot of this browser does: one against one, or in a
+ * duelo. Null for bots against each other, and with partners, where the señas are for them. */
+export function botFaced(
+  { seats, duel }: Pick<GameView, "seats" | "duel">,
+  isBot: (seat: number) => boolean,
+): number | null {
+  const pair = duel ?? (seats.length === 2 ? [0, 1] : []);
+  const bots = pair.filter(isBot);
+  return bots.length === 1 ? bots[0] : null;
+}
 /** Once the cards are dealt, before the seña. */
 export const TELL_AFTER_MS = 500;
 /** How long it is on their face. */
@@ -25,10 +37,11 @@ const seedOf = (text: string) => mix(...Array.from(text, (c) => c.charCodeAt(0))
 
 interface Table {
   id: string;
-  chances: TellChances;
-  mirrors: Rival["mirrors"];
-  /** The cards the rival was dealt, in the sim's. */
-  hand: () => Promise<readonly number[] | null>;
+  /** Who plays against the player now, and what their face gives away. */
+  rival: (view: GameView) => { seat: number; chances: TellChances } | null;
+  mirrors?: Rival["mirrors"];
+  /** The cards a rival was dealt, in the sim's. */
+  hand: (seat: number) => Promise<readonly number[] | null>;
   /** The rival no longer waits. */
   release: () => void;
 }
@@ -36,10 +49,12 @@ interface Table {
 export class Tells {
   /** What the rival's face shows now. */
   sena = $state<Sena | null>(null);
-  /** The seña about to slip, once the table shows its mano. */
-  due = $state.raw<{ mano: number; sena: Sena } | null>(null);
-  /** The last mano looked at. */
-  private mano = 0;
+  /** Whose face it is. */
+  seat = $state<number | null>(null);
+  /** The seña about to slip, once the table shows its mano or duelo (`momentOf`). */
+  due = $state.raw<{ at: string; sena: Sena } | null>(null);
+  /** The last one looked at. */
+  private at = "";
   private holding = false;
   /** The player's seña to make back, once their own is over. */
   private copied: { sena: Sena; ms: number } | null = null;
@@ -48,28 +63,37 @@ export class Tells {
   constructor(private table: Table) {}
 
   /** Whether the rival waits before moving: something is about to slip. */
-  holds({ hand_number, phase, seats }: GameView): boolean {
-    if (phase && hand_number !== this.mano) {
-      this.mano = hand_number;
-      if (!seats[RIVAL_SEAT].played.length) this.roll(hand_number);
+  holds(view: GameView): boolean {
+    const at = momentOf(view);
+    if (view.phase && at !== this.at) {
+      this.at = at;
+      // The one before may have ended with its seña still to come: nobody waits for it.
+      if (this.holding) this.make(null);
+      [this.holding, this.due, this.copied] = [false, null, null];
+      const rival = this.table.rival(view);
+      this.seat = rival?.seat ?? null;
+      if (rival && !view.seats[rival.seat].played.length)
+        this.roll(at, view, rival.seat, rival.chances);
     }
     return this.holding;
   }
 
   /** The same mano always rolls the same, so opening the table again changes nothing. */
-  private roll(mano: number): void {
-    const rng = new Rng(mix(seedOf(this.table.id), mano));
-    const kind = rollTell(this.table.chances, rng);
+  private roll(at: string, view: GameView, seat: number, chances: TellChances): void {
+    const mano = view.hand_number;
+    const rng = new Rng(mix(seedOf(this.table.id), mano, ...(view.duel ? [seat] : [])));
+    const kind = rollTell(chances, rng);
     if (!kind) return;
     this.holding = true;
     this.table
-      .hand()
+      .hand(seat)
       .catch(() => null)
       .then((hand) => {
+        if (at !== this.at) return;
         const sena = hand?.length === 3 ? slip(kind, hand, rng) : null;
         if (!sena) return this.letGo();
-        log.info("story.tell", { game_id: this.table.id, mano, sena, kind });
-        this.due = { mano, sena };
+        log.info("bots.tell", { game_id: this.table.id, mano, seat, sena, kind });
+        this.due = { at, sena };
       });
   }
 
@@ -94,9 +118,10 @@ export class Tells {
     clearTimeout(this.timer);
   }
 
-  private make(sena: Sena, after: number, ms: number, then?: () => void): void {
+  private make(sena: Sena | null, after = 0, ms = 0, then?: () => void): void {
     clearTimeout(this.timer);
     this.sena = null;
+    if (!sena) return;
     this.timer = setTimeout(() => {
       this.sena = sena;
       this.timer = setTimeout(() => {

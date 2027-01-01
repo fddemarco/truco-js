@@ -8,10 +8,18 @@ vi.mock("$lib/api/client", () => ({
   api: { GET: (...a: unknown[]) => GET(...a), POST: (...a: unknown[]) => POST(...a) },
   errorMessage: (e: { detail?: string } | undefined) => e?.detail ?? "Request failed",
 }));
+const botPlays = vi.fn();
+vi.mock("$lib/bots/host", () => ({
+  HostBots: class {
+    has = (seat: number | null) => seat !== null && seat > 0;
+    play = (seat: number) => botPlays(seat);
+  },
+}));
 vi.mock("$lib/audio.svelte", () => ({ play: vi.fn(), sfxFor: () => null }));
 
 const { TrucoSession: TableSession, POLL_MS, DEAL_LAG_MS } = await import("./gameSession.svelte");
-const { loadTokens, saveHost, saveRoom, saveTeam, saveToken } = await import("./table/storage");
+const { loadTokens, saveHost, saveHostedBots, saveRoom, saveTeam, saveToken } =
+  await import("./table/storage");
 const { FULL_POLL_MS, POLL_STUCK_MS } = await import("./table/session.svelte");
 const { updateProfile } = await import("./profile.svelte");
 const { takeNotice } = await import("./table/notice");
@@ -341,6 +349,24 @@ describe("playing a whole team", () => {
     answer({ version: 2, to_act: 1 });
     await game.refresh();
     expect([game.seat, game.revealed]).toEqual([1, false]);
+  });
+});
+
+describe("this browser's bots", () => {
+  it("ask again whether to wait when a duelo gives way to the next", async () => {
+    saveToken("g1", 0, "t");
+    saveHostedBots("g1", { 1: { token: "b", name: "x" } });
+    const game = new TableSession("g1", () => {});
+    const held: unknown[] = [];
+    game.holds = ({ duel }) => {
+      held.push(duel);
+      return !!duel?.includes(0); // the rival alone against the player has something to show
+    };
+    botPlays.mockResolvedValueOnce(4).mockResolvedValue(3);
+    GET.mockResolvedValue(ok(view({ version: 2, duel: [3, 0], to_act: 3 })));
+    game.show(view({ duel: [1, 4], to_act: 1 }));
+    await vi.waitFor(() => expect(held).toContainEqual([3, 0]));
+    expect(botPlays.mock.calls).toEqual([[1], [4]]);
   });
 });
 

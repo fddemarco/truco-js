@@ -34,7 +34,7 @@ Both need a permission that browsers give only on `localhost` or HTTPS.
   `make golden`.
 - **Fuzzing truco** (`tools/bombadil/`): [Bombadil](https://antithesishq.github.io/bombadil/1-introduction.html) plays the offline truco of the real build at random (moves, double taps, drags, keys, reloads, resizes), and after each step checks what must always hold.
   `make fuzz` plays 15 tables, three at once: 1 v 1, 2 v 2 and 3 v 3, each in the five versions of truco. `make fuzz TABLES=120` plays each of those with every mix of the other settings (solo redondas, the whole team, to 15 or 30, the speed), and `FROM=15` goes on from there.
-  From `FROM=120` on they are the same tables in the interactive mode. They need a build that can have it, and today's hasn't: to try them, take `needs` out of `interactive` in `lib/flags.ts` before building.
+  From `FROM=120` on they are the same tables in the interactive mode.
   Chromium has to be installed, or its path in `CHROME`.
   `truco.spec.ts` has the properties: the screen against the engine's log, and the log against `referee.ts`, a second referee written from the reglamento and `docs/truco-variants.md`.
   - It says each different thing once, with its trace: `tools/bombadil/node_modules/.bin/bombadil browser inspect <trace>` shows every state with its screenshot.

@@ -2,7 +2,7 @@
   "features": {
     "everyGame": { "site": true, "app": false },
     "online": { "site": false, "app": false },
-    "interactive": { "site": false, "app": false },
+    "interactive": { "site": true, "app": true },
     "voiceAndCamera": { "site": true, "app": false },
     "accounts": { "site": false, "app": false },
     "shop": { "site": false, "app": true },

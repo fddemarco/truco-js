@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DECK_SIZE, cardId } from "$lib/bots/sim/cards";
 import { Rng } from "$lib/bots/sim/rng";
 import { CAN_SHOW, rollTell, slip, trueSenas } from "./tells";
-import { ROCA, TIER_IDS, TIERS } from "./tiers";
+import { ROCA, TIER_IDS, TIERS, tellsOf } from "./tiers";
 
 const NOTHING = [cardId(4, "espada"), cardId(5, "basto"), cardId(6, "oro")];
 
@@ -51,6 +51,12 @@ describe("a rival's tells", () => {
     }
     expect(Math.abs(slips / N - chances.chance)).toBeLessThan(0.01);
     expect(Math.abs(truths / slips - chances.truth)).toBeLessThan(0.025);
+  });
+
+  it("go by the bot's level outside the story", () => {
+    expect(tellsOf("deep-32-long~50")).toBe(TIERS.barrial.tells);
+    expect(tellsOf("team:champion~10")).toBe(TIERS.nacional.tells);
+    expect(tellsOf("sheriff")).toBe(TIERS.mundial.tells);
   });
 
   it("show nothing true with nothing to show, but can lie", () => {

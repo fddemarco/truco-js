@@ -26,8 +26,9 @@ The table deals 3 s after a mano in strict mode, and 6 s in interactive mode, wh
 ## Client-side bots (ADR 0010)
 
 - A `client_bot` seat is a bot to everyone else, played by the host's browser in every format and mode. It reads `GET /{id}/bot` with the seat's token (`BotState`) and moves with `POST /{id}/bot`, in the sim's integer codes (`app/truco/codes.py`).
-- The server's bot plays what the sims can't: declaring, pardons, objections, reactions, powers, and the manos that `_sim_contest` refuses. The browser hands it a move with a null action.
+- The server's bot plays what the sims can't: declaring, pardons, objections, and the manos that `_sim_contest` refuses. The browser hands it a move with a null action.
 - In interactive mode they make señas too, on their turn of a mano redonda, and notice a person's by the strict chances (`docs/adr/2026-12-27-a-bots-sena-waits-for-the-person.md`).
+- Alone against a person they only let one slip, in the browser: the engine never knows (`lib/story/tells.svelte.ts`).
 - The table waits while the host is away.
 
 ## Names and pictures
