@@ -212,6 +212,17 @@ body::before {
     inset 0 0 0 4px var(--table-inlay),
     inset 0 1px 0 4px rgb(255 240 210 / 0.06);
 }
+/* A lesson's panel is a blackboard in every look (docs/table-design.md, Lessons): what is written in
+   ambers is chalk, white for the text and yellow for what stands out. */
+.table-panel[data-look="pizarra"] {
+  --color-amber-50: var(--table-bright);
+  --color-amber-100: var(--table-ink);
+  --color-amber-200: var(--table-accent-lit);
+  --color-amber-300: var(--table-accent-lit);
+  --color-amber-400: var(--table-accent);
+  --color-amber-500: var(--table-accent-deep);
+  --color-amber-950: var(--table-on-accent);
+}
 /* See-through, for what floats over the table (key map, settings over the game). */
 .table-glass {
   background: linear-gradient(
