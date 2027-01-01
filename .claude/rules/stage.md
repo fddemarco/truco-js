@@ -14,6 +14,7 @@ How a 3D table looks and moves: `docs/table-design.md`, 3D tables.
 - **A scene draws what the rules decided, and decides nothing.** What the table asks of it is an interface in the game's `show.ts`.
 - **There is always a flat table too,** behind the same interface: for browsers without WebGL, and for the tests.
 - A scene says what must be in sight (`Shot`), and the stage fits it in the room `insets` leaves. It draws only while something moves.
+- **No lights, no shadow map, no lit material of three.js:** they are too slow on a phone. Everything is made of `standard()` (a `Surface`, `light.ts`), and its shadow is a `contact` the scene moves with it.
 - Textures and shapes are made in code (`surfaces.ts`); dispose of them (`disposeAll`).
 
 ## Dice (`stage/dice/`, ADR 0017)

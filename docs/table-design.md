@@ -177,8 +177,8 @@ The games of dice, cups, tokens and ships are drawn in 3D (`frontend/src/lib/sta
 
 - **The camera moves between moments, never during one.** Low and wide to open, steep enough to play that nothing hides anything (about 55°), close for a result. A move takes 0.5 to 1.6 s. While something has to be followed, the camera and the player's look stay still.
 - **The shot fits the room the controls leave.** A scene says what must be in sight (`Shot`), and the stage finds the distance for each window. Never place the camera by hand.
-- **One lamp.** Warm, from behind and above; a dim fill from the player's side; a cool rim. The felt and what is on it are the brightest things in the picture.
-- **Everything stands on something.** A thing on the table has its shadow and a dark patch under it (`contact`), which fades as it goes up.
+- **One lamp.** Warm, from behind and above; a dim fill from the player's side; a cool rim. The felt and what is on it are the brightest things in the picture. The light is faked, as in the games of the nineties ([ADR](adr/2027-01-01-the-light-of-the-3d-tables-is-faked.md)).
+- **Everything stands on something.** A thing on the table has a painted shadow under it (`contact`, or `stands` for a slab), longer on the side away from the lamp, which fades as the thing goes up. Nothing casts a real one.
 - **Nothing jumps.** A thing moves only from where it is, from one round to the next too. If the game has to go back, it rewinds.
 - **Scenery is allowed here, off the felt.** It stands beside the game or behind it, it never moves by itself, and a tap may make it do something small. It can't touch the game, cover it or say anything about it. Two or three things at most in a tall window. What a tap makes them do happens in sight: a nut or the glass comes to the middle of the picture, where the player's mouth is, and the siphon stands where its jet can be seen.
 - **Modo Fiesta is the one thing that falls on the felt.** In the cup game a surprise is part of the round, given by the rules, not scenery: it happens while the cups stand still, covers none of them once it is over, and says its name at the top.

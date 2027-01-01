@@ -10,12 +10,12 @@ import type { Shot } from "$lib/stage/stage";
 import {
   contact,
   disposeOf,
-  shadowed,
   slab,
   standard,
   turned,
   vec,
   type Contact,
+  type Surface,
 } from "$lib/stage/surfaces";
 import { Table3D, type TableOptions } from "$lib/stage/table";
 import type { Round, Step } from "./game";
@@ -58,13 +58,13 @@ class Holder extends THREE.Group {
   readonly cup: THREE.Mesh<THREE.BufferGeometry, THREE.Material>;
   readonly shade: Contact;
   /** Its enamel, of its own: Modo Fiesta paints it. */
-  readonly coat: THREE.MeshStandardMaterial;
+  readonly coat: Surface;
   lifted = false;
 
-  constructor(shape: THREE.BufferGeometry, coat: THREE.MeshStandardMaterial, shade: Contact) {
+  constructor(shape: THREE.BufferGeometry, coat: Surface, shade: Contact) {
     super();
     this.coat = coat;
-    this.cup = shadowed(new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(shape, coat));
+    this.cup = new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(shape, coat);
     this.shade = shade;
     this.add(this.cup, shade);
   }
@@ -82,11 +82,9 @@ class Ball extends THREE.Group {
 
   constructor(colour: string, shade: Contact) {
     super();
-    this.marble = shadowed(
-      new THREE.Mesh(
-        new THREE.SphereGeometry(0.4, 32, 20),
-        standard({ color: colour, roughness: 0.35 }),
-      ),
+    this.marble = new THREE.Mesh(
+      new THREE.SphereGeometry(0.4, 32, 20),
+      standard({ color: colour, roughness: 0.35 }),
     );
     this.marble.position.y = 0.4;
     this.add(this.marble, shade);
@@ -182,7 +180,7 @@ class CupTable extends Table3D implements CupShow {
     const { look } = this.stage;
     this.half = placeX(room - 1, room) + 1.6;
     const { half } = this;
-    for (const part of this.mat) part.geometry.dispose();
+    for (const part of this.mat) disposeOf(part, [look.felt, look.brass]);
     for (const h of this.places) h.dispose();
     this.dropExtras();
     this.dry();
@@ -191,7 +189,16 @@ class CupTable extends Table3D implements CupShow {
     this.stage.ambient = 1;
     this.group.clear();
     this.mat = [
-      slab({ w: 2 * half, d: 7, r: 1.2, h: 0.12, y: FLOOR, bevel: 0.03, material: look.felt }),
+      slab({
+        w: 2 * half,
+        d: 7,
+        r: 1.2,
+        h: 0.12,
+        y: FLOOR,
+        bevel: 0.03,
+        material: look.felt,
+        stands: true,
+      }),
       slab({
         w: 2 * half - 0.5,
         d: 6.5,
@@ -231,7 +238,6 @@ class CupTable extends Table3D implements CupShow {
     const holder = new Holder(this.shape, look.enamel.clone(), contact(look, 2.7));
     if (this.glass) {
       holder.cup.material = look.clear;
-      holder.cup.castShadow = false;
       holder.shade.material.opacity = 0.4;
     }
     return holder;
@@ -359,7 +365,6 @@ class CupTable extends Table3D implements CupShow {
       skin.transparent = true;
       const shell = new THREE.Mesh(this.shape, skin);
       cup.material = clear;
-      cup.castShadow = false;
       cup.add(shell);
       return shell;
     });
@@ -373,7 +378,6 @@ class CupTable extends Table3D implements CupShow {
       cup.remove(shells[i]);
       shells[i].material.dispose();
       cup.material = glass ? clear : coat;
-      cup.castShadow = !glass;
     });
   }
 

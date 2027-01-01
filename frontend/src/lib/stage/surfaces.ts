@@ -3,12 +3,15 @@
  * painted and built in code: no image or model is downloaded.
  */
 import * as THREE from "three";
+import { Surface, type SurfaceOptions } from "./light";
+
+export { Surface };
 
 export const vec = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
 type Paint = (c: CanvasRenderingContext2D, width: number, height: number) => void;
 interface PaintedOptions {
-  /** False for a map of heights rather than colours. */
+  /** False for a map that only darkens the colour of what it is on. */
   colour?: boolean;
   repeat?: [number, number];
 }
@@ -26,7 +29,7 @@ export function painted(
   if (colour) texture.colorSpace = THREE.SRGBColorSpace;
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
   if (repeat) texture.repeat.set(...repeat);
-  texture.anisotropy = 8;
+  texture.anisotropy = 4;
   return texture;
 }
 
@@ -41,7 +44,7 @@ export const speckled = (
     size,
     size,
     (c, n) => {
-      c.fillStyle = "#808080";
+      c.fillStyle = "#e0e0e0";
       c.fillRect(0, 0, n, n);
       for (let i = 0; i < count; i++) {
         c.fillStyle = `rgb(${Math.random() < 0.5 ? "0 0 0" : "255 255 255"} / ${strength})`;
@@ -103,8 +106,7 @@ const spot = (size: number, colour: string, stops: readonly [number, number][]) 
     c.fillRect(0, 0, n, n);
   });
 
-export const standard = (options: THREE.MeshStandardMaterialParameters) =>
-  new THREE.MeshStandardMaterial(options);
+export const standard = (options: SurfaceOptions) => new Surface(options);
 
 /** The materials one table uses. Each table makes its own and drops them when it closes. */
 export function makeLook() {
@@ -114,24 +116,22 @@ export function makeLook() {
     table: standard({
       map: woodGrain("#3f2415", "18 8 3", "112 70 40", 4, [0.045, 0.09]),
       roughness: 0.78,
-      envMapIntensity: 0.5,
+      shine: 0.5,
     }),
     trim: standard({
       map: woodGrain("#6d3118", "36 12 4", "170 96 52", 1, [0.12, 0.25]),
       roughness: 0.35,
     }),
     felt: standard({
-      color: "#0b4527",
+      color: "#0e5832",
       roughness: 1,
-      bumpMap: speckled(256, 14000, 0.16, [0.6, 0.6]),
-      bumpScale: 1.6,
-      envMapIntensity: 0.25,
+      map: speckled(256, 14000, 0.16, [0.6, 0.6]),
+      shine: 0.25,
     }),
     leather: standard({
       color: "#4a2413",
       roughness: 0.55,
-      bumpMap: speckled(256, 5000, 0.3, [6, 3]),
-      bumpScale: 1.5,
+      map: speckled(256, 5000, 0.3, [6, 3]),
       ...both,
     }),
     lining: standard({ color: "#7d1f1a", roughness: 0.95, ...both }),
@@ -144,14 +144,28 @@ export function makeLook() {
       transparent: true,
       opacity: 0.26,
       depthWrite: false,
-      envMapIntensity: 1.6,
+      shine: 1.6,
       ...both,
     }),
-    shade: spot(128, "0 0 0", [
-      [0, 0.85],
-      [0.45, 0.5],
-      [1, 0],
-    ]),
+    shade: painted(128, 128, (c, n) => {
+      // Dark under the thing, and a paler tail on the side away from the lamp.
+      const cast = (at: number, r: number, stops: readonly [number, number][]) => {
+        const g = c.createRadialGradient(at * n, at * n, 0, at * n, at * n, r * n);
+        for (const [k, alpha] of stops) g.addColorStop(k, `rgb(0 0 0 / ${alpha})`);
+        c.fillStyle = g;
+        c.fillRect(0, 0, n, n);
+      };
+      cast(0.5, 0.42, [
+        [0, 0.8],
+        [0.7, 0.6],
+        [1, 0],
+      ]);
+      cast(0.6, 0.4, [
+        [0, 0.6],
+        [0.65, 0.5],
+        [1, 0],
+      ]);
+    }),
     steam: spot(64, "255 255 255", [
       [0, 0.8],
       [1, 0],
@@ -186,15 +200,10 @@ export function disposeOf(thing: THREE.Object3D, keep: readonly THREE.Material[]
     if (o instanceof THREE.InstancedMesh) o.dispose();
     for (const m of [o.material].flat() as THREE.Material[]) {
       if (keep.includes(m)) continue;
-      if (m instanceof THREE.MeshStandardMaterial) m.map?.dispose();
+      if (m instanceof THREE.MeshBasicMaterial) m.map?.dispose();
       m.dispose();
     }
   });
-}
-
-export function shadowed<M extends THREE.Mesh>(mesh: M): M {
-  mesh.castShadow = mesh.receiveShadow = true;
-  return mesh;
 }
 
 /** A profile, as [radius, height] points, spun around: cups, bottles, plates. */
@@ -212,6 +221,10 @@ export interface Slab {
   h: number;
   /** The height of its foot. */
   y: number;
+  /** It stands on the table: it darkens the wood around its foot. */
+  stands?: boolean;
+  /** The height of what is inside a frame, which its walls darken. */
+  inside?: number;
   /** Makes it a frame. */
   hole?: { w: number; d: number; r: number };
   bevel?: number;
@@ -219,7 +232,8 @@ export interface Slab {
 }
 
 /** A slab or a frame with rounded corners, lying flat. */
-export function slab({ w, d, r, h, y, hole, bevel = 0.07, material }: Slab): THREE.Mesh {
+export function slab(options: Slab): THREE.Mesh {
+  const { w, d, r, h, y, hole, bevel = 0.07, material, stands, inside } = options;
   const outline = <P extends THREE.Path>(p: P, hw: number, hd: number, radius: number): P => {
     const quarter = Math.PI / 2;
     p.moveTo(-hw + radius, -hd);
@@ -245,7 +259,58 @@ export function slab({ w, d, r, h, y, hole, bevel = 0.07, material }: Slab): THR
   });
   geometry.rotateX(-Math.PI / 2);
   geometry.translate(0, y + bevel, 0);
-  return shadowed(new THREE.Mesh(geometry, material));
+  const mesh = new THREE.Mesh(geometry, material);
+  if (stands) mesh.add(shadeAround(w, d, r, y + 0.004));
+  if (hole && inside !== undefined) mesh.add(shadeWithin(hole.w, hole.d, inside + 0.006));
+  return mesh;
+}
+
+/** A flat shadow, painted `u` pixels to the unit. */
+function shadeSheet(w: number, d: number, y: number, paint: Paint): THREE.Mesh {
+  const u = 128 / Math.max(w, d);
+  const map = painted(Math.ceil(w * u), Math.ceil(d * u), (c, cw, ch) => {
+    c.scale(cw / w, ch / d);
+    paint(c, w, d);
+  });
+  map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping;
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(w, d),
+    new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false }),
+  );
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.y = y;
+  // A finger on a shadow touches what is under it.
+  mesh.raycast = () => {};
+  return mesh;
+}
+
+/** What a slab darkens around its foot, more on the sides away from the lamp. */
+function shadeAround(w: number, d: number, r: number, y: number): THREE.Mesh {
+  const out = 0.9;
+  return shadeSheet(w + 2 * out, d + 2 * out, y, (c) => {
+    // Many faint ones, each a little bigger: a blur that every browser can paint.
+    for (let i = 0; i < 12; i++) {
+      const [near, far] = [0.02 * i, 0.07 * i];
+      c.fillStyle = "rgb(0 0 0 / 0.11)";
+      c.beginPath();
+      c.roundRect(out - near, out - near, w + near + far, d + near + far, r + far);
+      c.fill();
+    }
+  });
+}
+
+/** What the walls of a frame darken inside it, more on the sides of the lamp. */
+function shadeWithin(w: number, d: number, y: number): THREE.Mesh {
+  return shadeSheet(w, d, y, (c) => {
+    for (let i = 0; i < 10; i++) {
+      const [near, far] = [0.06 * i, 0.025 * i];
+      c.fillStyle = "rgb(0 0 0 / 0.09)";
+      c.beginPath();
+      c.rect(0, 0, w, d);
+      c.roundRect(near, near, w - near - far, d - near - far, 0.5);
+      c.fill("evenodd");
+    }
+  });
 }
 
 export type Contact = THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
@@ -258,5 +323,7 @@ export function contact(look: Look, width: number, y = 0.012): Contact {
   );
   mesh.rotation.x = -Math.PI / 2;
   mesh.position.y = y;
+  // A finger on a shadow touches what is under it.
+  mesh.raycast = () => {};
   return mesh;
 }

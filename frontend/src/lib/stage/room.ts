@@ -12,7 +12,6 @@ import type { Stage } from "./stage";
 import {
   contact,
   painted,
-  shadowed,
   slab,
   speckled,
   standard,
@@ -20,6 +19,7 @@ import {
   vec,
   type Contact,
   type Look,
+  type Surface,
 } from "./surfaces";
 
 /** The table's top. The felt of a game lies a little higher, at 0. */
@@ -80,7 +80,7 @@ function bar(): THREE.Mesh {
 interface Parts {
   bulb: THREE.MeshBasicMaterial;
   spout: THREE.Vector3;
-  drink: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+  drink: THREE.Mesh<THREE.BufferGeometry, Surface>;
   /** The dark patch under the glass: it stays on the table. */
   glassShade: Contact;
   nuts: THREE.Mesh[];
@@ -128,7 +128,7 @@ function mate(look: Look): THREE.Group {
       [0.6, 1.6],
       [0, 1.58],
     ]),
-    standard({ color: "#3d1f10", roughness: 0.4, bumpMap: speckled(128, 1500, 0.25, [4, 2]) }),
+    standard({ color: "#3d1f10", roughness: 0.4, map: speckled(128, 1500, 0.25, [4, 2]) }),
   );
   const ring = new THREE.Mesh(
     turned([
@@ -145,8 +145,7 @@ function mate(look: Look): THREE.Group {
     standard({
       color: "#5c6b22",
       roughness: 1,
-      bumpMap: speckled(128, 4000, 0.5, [2, 2]),
-      bumpScale: 4,
+      map: speckled(128, 4000, 0.5, [2, 2]),
     }),
   );
   yerba.rotation.x = -Math.PI / 2;
@@ -158,7 +157,7 @@ function mate(look: Look): THREE.Group {
     vec(1.1, 3.15, -0.25),
   ]);
   const straw = new THREE.Mesh(new THREE.TubeGeometry(bend, 24, 0.065, 8), look.steel);
-  group.add(shadowed(gourd), shadowed(ring), yerba, shadowed(straw), contact(look, 3.2, 0.01));
+  group.add(gourd, ring, yerba, straw, contact(look, 3.2, 0.01));
   return group;
 }
 
@@ -180,10 +179,9 @@ function siphon(look: Look, parts: Partial<Parts>): THREE.Group {
       transparent: true,
       opacity: 0.5,
       side: THREE.DoubleSide,
-      envMapIntensity: 1.8,
+      shine: 1.8,
     }),
   );
-  bottle.castShadow = true;
   const head = new THREE.Mesh(
     turned([
       [0, 4.75],
@@ -204,7 +202,7 @@ function siphon(look: Look, parts: Partial<Parts>): THREE.Group {
   const lever = new THREE.Mesh(new RoundedBoxGeometry(1.1, 0.1, 0.24, 2, 0.04), look.steel);
   lever.position.set(-0.45, 4.6, 0);
   lever.rotation.z = 0.35;
-  group.add(bottle, shadowed(head), shadowed(spout), shadowed(lever), contact(look, 3.4, 0.01));
+  group.add(bottle, head, spout, lever, contact(look, 3.4, 0.01));
   parts.spout = vec(1.18, 3.85, 0);
   return group;
 }
@@ -256,8 +254,7 @@ function peanuts(look: Look, parts: Partial<Parts>): THREE.Group {
   const shell = standard({
     color: "#b9803f",
     roughness: 0.85,
-    bumpMap: speckled(64, 500, 0.5, [2, 2]),
-    bumpScale: 3,
+    map: speckled(64, 500, 0.5, [2, 2]),
   });
   const shape = turned(
     [
@@ -272,14 +269,14 @@ function peanuts(look: Look, parts: Partial<Parts>): THREE.Group {
     14,
   );
   const nuts = Array.from({ length: 9 }, (_, i) => {
-    const nut = shadowed(new THREE.Mesh(shape, shell));
+    const nut = new THREE.Mesh(shape, shell);
     const around = i * 2.4;
     const out = i ? 0.28 + 0.075 * i : 0;
     nut.position.set(Math.cos(around) * out, i > 6 ? 0.42 : 0.24, Math.sin(around) * out);
     nut.rotation.set(Math.PI / 2, 0, around * 1.7);
     return nut;
   });
-  group.add(shadowed(plate), ...nuts, contact(look, 4, 0.01));
+  group.add(plate, ...nuts, contact(look, 4, 0.01));
   parts.nuts = nuts;
   return group;
 }
