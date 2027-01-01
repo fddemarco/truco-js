@@ -54,8 +54,6 @@ interface Places {
   feltWidth: number;
   stock: Box;
   waste: Box;
-  /** From one card of a pozo of three to the next. */
-  fan: Box;
   piles: Box[];
   columns: Box[];
   /** From a column's card to the next, face down and face up, when there is room. */
@@ -87,7 +85,6 @@ function upright(room: Room): Places {
     feltWidth: phone ? room.width : x(COLUMNS - 1) + width + pad,
     stock: { x: x(0), y: pad },
     waste: { x: x(1), y: pad },
-    fan: { x: width * 0.5, y: 0 },
     piles: SUITS.map((_, i) => ({ x: x(3 + i), y: pad })),
     columns: Array.from({ length: COLUMNS }, (_, i) => ({ x: x(i), y: under })),
     steps: { down: height * DOWN_STEP, up: height * UP_STEP },
@@ -96,7 +93,7 @@ function upright(room: Room): Places {
   };
 }
 
-/** Seven rows, and at their right the mazo, the pozo (two rows, for three cards) and the pilas. */
+/** Seven rows, and at their right the mazo, the pozo and, after a gap, the pilas. */
 function onTheirSide(room: Room): Places {
   const pad = PHONE_PAD;
   const height = (room.height - 2 * pad) / (COLUMNS + (COLUMNS - 1) * ROW_GAP);
@@ -108,7 +105,6 @@ function onTheirSide(room: Room): Places {
     feltWidth: room.width,
     stock: { x: side, y: y(0) },
     waste: { x: side, y: y(1) },
-    fan: { x: 0, y: height * 0.5 },
     piles: SUITS.map((_, i) => ({ x: side, y: y(3 + i) })),
     columns: Array.from({ length: COLUMNS }, (_, i) => ({ x: pad, y: y(i) })),
     steps: { down: width * DOWN_STEP_SIDE, up: width * UP_STEP_SIDE },
@@ -120,24 +116,16 @@ function onTheirSide(room: Room): Places {
 export function layoutOf(state: State, room: Room): Layout {
   const phoneUpright = room.width < 640 && room.height > room.width;
   const places = phoneUpright ? onTheirSide(room) : upright(room);
-  const { width, feltWidth, stock, waste, fan, piles, columns, steps, length, sideways } = places;
+  const { width, feltWidth, stock, waste, piles, columns, steps, length, sideways } = places;
   const height = width * RATIO;
   const cards = new Map<Card, Placed>();
 
   state.stock.forEach((card, z) => cards.set(card, { ...stock, z, faceUp: false, source: null }));
 
-  // Turning three shows the last three; only the last one can be played (S5.2).
-  const shown = state.options.draw === 3 ? 3 : 1;
+  // Only the pozo's last card shows, turning three too: it is the one that can be played (S5.2).
   state.waste.forEach((card, z) => {
     const last = z === state.waste.length - 1;
-    const place = Math.max(0, z - Math.max(0, state.waste.length - shown));
-    cards.set(card, {
-      x: waste.x + place * fan.x,
-      y: waste.y + place * fan.y,
-      z,
-      faceUp: true,
-      source: last ? { from: "waste" } : null,
-    });
+    cards.set(card, { ...waste, z, faceUp: true, source: last ? { from: "waste" } : null });
   });
 
   state.piles.forEach((count, suit) => {

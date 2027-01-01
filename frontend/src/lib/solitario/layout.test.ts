@@ -71,6 +71,7 @@ describe("the layout", () => {
     const s = longest();
     const at = layoutOf(s, { width: 900, height: 600 });
     expect(s.waste.map((c) => at.cards.get(c)!.source)).toEqual([null, null, { from: "waste" }]);
+    for (const c of s.waste) expect(at.cards.get(c)).toMatchObject(at.waste);
     expect(s.columns[6].cards.filter((c) => at.cards.get(c)!.source)).toHaveLength(12);
   });
 
