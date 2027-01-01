@@ -15,4 +15,4 @@ Rules: `docs/reglamento-solitario.md` (S1-S7). The columns go down with another 
 - `solver.ts`: only deals that can be won are dealt, and the hint is the next move of a way that wins.
 - A game is kept as its seed and its moves, replayed and checked when it is read back (`records.ts`).
 - Every card is one element that slides to its place (`layout.ts`), so moves, undos and deals animate by themselves.
-- A covered card says its number and its suit in the strip that stays in sight; an uncovered one shows its art, at any size, and its suit's mark (`SuitMark.svelte`) in the empty corner.
+- Every face-up card shows its art with its suit's mark (`SuitMark.svelte`) in the top right corner. On a small card the uncovered ones have a bigger number too; a covered one has no band over its art.

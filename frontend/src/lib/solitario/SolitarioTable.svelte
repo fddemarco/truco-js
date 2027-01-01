@@ -315,20 +315,15 @@
             onanimationend={() => (refused = null)}
           >
             <PlayingCard {number} {suit} faceDown={!at.faceUp} class="w-full rounded-[6%]" />
-            {#if at.strip !== null}
-              <!-- Covered, its number and suit are read in the strip that stays in sight. -->
-              <span
-                class="index suit-{suit}"
-                style="height: {at.strip + 2}px; font-size: {Math.min(
-                  at.strip * 0.82,
-                  layout.card.height * 0.2,
-                )}px"
-              >
-                {number}<SuitMark {suit} class="h-[0.95em] w-auto" />
-              </span>
-            {:else if at.faceUp}
-              <!-- In the corner that every card's art leaves empty, so it hides none of it. -->
+            {#if at.faceUp}
+              <!-- In the corner that every card's art leaves empty. -->
               <SuitMark {suit} class="absolute top-[3%] right-[4.5%] w-[19%]" />
+              {#if !at.covered && layout.card.width < 80}
+                <!-- On a small card the printed number is too small to read. -->
+                <span class="corner suit-{suit}" style="font-size: {layout.card.height * 0.2}px">
+                  {number}
+                </span>
+              {/if}
             {/if}
           </span>
         </button>
@@ -459,16 +454,12 @@
     border-radius: 6px;
     box-shadow: 0 0 0 3px #6ee7b7;
   }
-  .index {
+  .corner {
     position: absolute;
     top: 1px;
     left: 1px;
-    right: 1px;
-    display: flex;
-    align-items: center;
-    gap: 0.2em;
-    padding-left: 0.3em;
-    border-radius: 5px 5px 0 0;
+    padding: 0.08em 0.12em 0.08em 0.2em;
+    border-radius: 5px 0 5px 0;
     background: #f7f1e3;
     line-height: 1;
     font-weight: 900;
