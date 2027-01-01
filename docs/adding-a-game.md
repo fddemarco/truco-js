@@ -2,7 +2,7 @@
 
 A game is a set of files of its own. Nothing lists the games: the API, the browser's offline tables, the hub, the setup screens, the texts and the tests all look for these files, so two games added at once never touch the same line (`docs/adr/2026-12-23-games-register-themselves.md`).
 
-`<id>` is the game's id: lowercase letters, the same everywhere (the folders, the API path, the `game` of a view). Copy the files of the game closest to yours: `naval` (two players, no cards), `domino` (sizes by format, partners), `poker` (2 to 6 players, the English deck).
+`<id>` is the game's id: lowercase letters, the same everywhere (the folders, the API path, the `game` of a view). Copy the files of the game closest to yours: `naval` (two players, no cards), `domino` (sizes by format, partners), `canasta` (the English deck).
 
 ## A table game
 

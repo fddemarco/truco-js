@@ -95,8 +95,10 @@ describe("the popup", () => {
   });
   it("plays any sound", async () => {
     open("sounds");
-    await fireEvent.change(screen.getByLabelText("Carpeta"), { target: { value: "audio/poker" } });
-    const [file] = foldersOf("sounds")["audio/poker"];
+    await fireEvent.change(screen.getByLabelText("Carpeta"), {
+      target: { value: "audio/mahjong" },
+    });
+    const [file] = foldersOf("sounds")["audio/mahjong"];
     await fireEvent.click(screen.getByText(file.split("/")[2]));
     expect(document.querySelector("audio")?.getAttribute("src")).toBe(urlOf(file));
   });

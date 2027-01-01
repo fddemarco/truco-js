@@ -7,7 +7,6 @@ import canasta from "$lib/canasta/cheers";
 import generala from "$lib/generala/cheers";
 import palabras from "$lib/palabras/cheers";
 import { profile, updateProfile } from "$lib/profile.svelte";
-import poker from "$lib/poker/cheers";
 import type { Beat } from "$lib/table/beats";
 import CheersSettings from "$lib/components/CheersSettings.svelte";
 import truco from "$lib/truco/cheers";
@@ -207,12 +206,6 @@ describe("each game scores its moves", () => {
     expect(level(canasta, beat({ events: [down] }))).toBe(0);
     expect(level(canasta, made({ clean: false }))).toBe(1);
     expect(level(canasta, made({ clean: true }))).toBe(3);
-  });
-
-  it("poker: the part of the table's chips in the pozo", () => {
-    const pozo = (amount: number) =>
-      beat({ events: [{ kind: "pozo", seat: 0, amount }] }, { seats: single, stack: 1000 });
-    expect([100, 600, 1000, 2000].map((n) => level(poker, pozo(n)))).toEqual([0, 1, 2, 3]);
   });
 });
 

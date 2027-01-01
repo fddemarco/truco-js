@@ -27,7 +27,7 @@ describe("where the arcade look reaches", () => {
   afterEach(() => nameTable(null));
 
   it("dresses every page of a card game, and only while it is chosen", () => {
-    for (const path of ["/truco", "/truco/rules/cantos", "/poker/local", "/solitario/play"]) {
+    for (const path of ["/truco", "/truco/rules/cantos", "/canasta/local", "/solitario/play"]) {
       expect(arcadeGame(path, "arcade"), path).toBe(path.split("/")[1]);
       expect(arcadeGame(path, "classic"), path).toBeNull();
     }

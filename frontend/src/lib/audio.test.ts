@@ -146,33 +146,33 @@ describe("music", () => {
   });
 
   it("is the same in a game's whole section, its table included", () => {
-    for (const path of ["/poker", "/poker/local", "/poker/learn/1", "/poker/rules"])
-      expect(playlistFor(path)).toBe("poker");
+    for (const path of ["/canasta", "/canasta/local", "/canasta/learn/1", "/canasta/rules"])
+      expect(playlistFor(path)).toBe("canasta");
     expect(playlistFor("/mahjong/play")).toBe("mahjong");
     expect(playlistFor("/play/abc")).toBeNull(); // a link: its page hasn't said which game yet
-    nameTable("poker");
-    expect(playlistFor("/play/abc")).toBe("poker");
+    nameTable("canasta");
+    expect(playlistFor("/play/abc")).toBe("canasta");
     expect(playlistFor("/")).toBe("menu");
     expect(playlistFor("/settings")).toBe("menu");
   });
 
   it("goes around the game's playlist from a song of its own, and on when coming back", async () => {
     const { setPlaylist, startMusic, PLAYLISTS } = await freshAudio();
-    const files = PLAYLISTS.jazz.map((s) => s.file);
-    const first = PLAYLISTS.jazz.findIndex((s) => s.game === "poker");
+    const files = PLAYLISTS.calm.map((s) => s.file);
+    const first = PLAYLISTS.calm.findIndex((s) => s.game === "mahjong");
     const at = (i: number) => files[(first + i) % files.length];
-    setPlaylist("poker");
+    setPlaylist("mahjong");
     await startMusic();
     const [player] = FakeAudio.made;
     for (let i = 0; i < files.length; i++) player.listeners.ended();
     expect(player.loaded).toEqual([...files.keys()].map(at).concat(at(0)));
     setPlaylist("menu");
     expect(player.src).toBe(PLAYLISTS.lounge[0].file);
-    setPlaylist("poker");
+    setPlaylist("mahjong");
     expect(player.src).toBe(at(1));
     const loaded = player.loaded.length;
-    setPlaylist("poker"); // from its home to its table: nothing changes
-    setPlaylist("canasta"); // nor in another game with the same playlist
+    setPlaylist("mahjong"); // from its home to its table: nothing changes
+    setPlaylist("palabras"); // nor in another game with the same playlist
     setPlaylist(null);
     expect(player.loaded).toHaveLength(loaded);
     expect(FakeAudio.made).toHaveLength(1);
@@ -181,7 +181,7 @@ describe("music", () => {
   it("fetches nothing while it is off, and picks up when it is on", async () => {
     const { setPlaylist, startMusic, syncMusicVolume, updateProfile } = await freshAudio();
     updateProfile({ muted: true });
-    setPlaylist("poker");
+    setPlaylist("mahjong");
     expect(await startMusic()).toBe(false);
     expect(FakeAudio.made).toHaveLength(0);
     updateProfile({ muted: false });
@@ -200,12 +200,12 @@ describe("music", () => {
 
   it("skips a song it can't play, and gives up after trying them all", async () => {
     const { setPlaylist, startMusic, PLAYLISTS } = await freshAudio();
-    setPlaylist("poker");
+    setPlaylist("mahjong");
     await startMusic();
     const [player] = FakeAudio.made;
     FakeAudio.allowed = false; // no song ever gets to sound
     for (let i = 0; i < 20; i++) player.listeners.error();
-    expect(player.loaded).toHaveLength(PLAYLISTS.jazz.length);
+    expect(player.loaded).toHaveLength(PLAYLISTS.calm.length);
   });
 
   it("keeps trying to start until the browser allows it", async () => {
@@ -219,47 +219,47 @@ describe("music", () => {
   });
 
   describe("the player's choices", () => {
-    /** At poker, whose playlist is left with three songs: the first one is playing. */
-    async function atPoker() {
+    /** At mahjong, whose playlist is left with three songs: the first one is playing. */
+    async function atMahjong() {
       const audio = await freshAudio();
       const { PLAYLISTS, turnSongs } = audio;
-      const poker = PLAYLISTS.jazz.filter((s) => s.game === "poker");
+      const mahjong = PLAYLISTS.calm.filter((s) => s.game === "mahjong");
       turnSongs(
-        PLAYLISTS.jazz.filter((s) => s.game !== "poker"),
+        PLAYLISTS.calm.filter((s) => s.game !== "mahjong"),
         false,
       );
-      audio.setPlaylist("poker");
+      audio.setPlaylist("mahjong");
       await audio.startMusic();
       const [player] = FakeAudio.made;
-      return { ...audio, player, poker };
+      return { ...audio, player, mahjong };
     }
 
     it("leaves out the songs turned off, and stops one that is playing", async () => {
-      const { player, poker, chooseSongs, nowPlaying } = await atPoker();
-      chooseSongs([poker[1]], false);
-      expect(player.src).toBe(poker[0].file); // another one: what sounds goes on
+      const { player, mahjong, chooseSongs, nowPlaying } = await atMahjong();
+      chooseSongs([mahjong[1]], false);
+      expect(player.src).toBe(mahjong[0].file); // another one: what sounds goes on
       player.listeners.ended();
-      expect(player.src).toBe(poker[2].file);
-      chooseSongs([poker[2]], false);
-      expect(player.src).toBe(poker[0].file);
-      chooseSongs([poker[0]], false); // none left: silence
+      expect(player.src).toBe(mahjong[2].file);
+      chooseSongs([mahjong[2]], false);
+      expect(player.src).toBe(mahjong[0].file);
+      chooseSongs([mahjong[0]], false); // none left: silence
       expect(player.paused).toBe(true);
       expect(nowPlaying).toMatchObject({ song: null, playing: false });
-      chooseSongs([poker[1]], true);
-      expect(player.src).toBe(poker[1].file);
-      expect(nowPlaying).toMatchObject({ song: poker[1], playing: true });
+      chooseSongs([mahjong[1]], true);
+      expect(player.src).toBe(mahjong[1].file);
+      expect(nowPlaying).toMatchObject({ song: mahjong[1], playing: true });
     });
 
     it("plays the chosen playlist wherever the player goes, until each game has its own", async () => {
-      const { player, poker, prefer, setPlaylist, playPlaylist, profile, PLAYLISTS } =
-        await atPoker();
-      playPlaylist("jazz"); // what sounds is in it: it goes on
-      expect(player.loaded).toEqual([poker[0].file]);
+      const { player, mahjong, prefer, setPlaylist, playPlaylist, profile, PLAYLISTS } =
+        await atMahjong();
+      playPlaylist("calm"); // what sounds is in it: it goes on
+      expect(player.loaded).toEqual([mahjong[0].file]);
       playPlaylist("tango");
       expect(profile.playlist.pick).toBe("tango");
       const [one, two] = PLAYLISTS.tango;
       expect(player.src).toBe(one.file);
-      for (const page of ["poker", "menu", "escoba"]) setPlaylist(page);
+      for (const page of ["mahjong", "menu", "escoba"]) setPlaylist(page);
       expect(player.src).toBe(one.file);
       player.listeners.ended();
       expect(player.src).toBe(two.file);
@@ -272,20 +272,21 @@ describe("music", () => {
     });
 
     it("lets the song finish when the choice is undone on the list", async () => {
-      const { player, prefer, setPlaylist, browseSongs, playPlaylist, PLAYLISTS } = await atPoker();
+      const { player, prefer, setPlaylist, browseSongs, playPlaylist, PLAYLISTS } =
+        await atMahjong();
       const close = browseSongs();
       playPlaylist("tango");
       prefer({ pick: null });
-      setPlaylist("poker");
+      setPlaylist("mahjong");
       expect(player.src).toBe(PLAYLISTS.tango[0].file);
       close();
       player.listeners.ended();
-      expect(PLAYLISTS.jazz.map((s) => s.file)).toContain(player.src);
+      expect(PLAYLISTS.calm.map((s) => s.file)).toContain(player.src);
     });
 
     it("plays everything at random with one press, and something else with another", async () => {
       const { player, playAtRandom, setPlaylist, profile, chooseSongs, ALL_SONGS, PLAYLISTS } =
-        await atPoker();
+        await atMahjong();
       vi.mocked(Math.random).mockReturnValue(0.99);
       playAtRandom();
       expect(profile.playlist).toMatchObject({ pick: "all", shuffle: true });
@@ -299,7 +300,7 @@ describe("music", () => {
     });
 
     it("plays a chosen song, then more of its style while the list is open", async () => {
-      const { player, poker, browseSongs, playSong, setPlaylist, PLAYLISTS } = await atPoker();
+      const { player, mahjong, browseSongs, playSong, setPlaylist, PLAYLISTS } = await atMahjong();
       const [one, two] = PLAYLISTS.mediterranean;
       const close = browseSongs();
       playSong(one);
@@ -307,30 +308,30 @@ describe("music", () => {
       expect(player.src).toBe(two.file);
       close(); // back at the table: this one ends, and the game's go on
       player.listeners.ended();
-      expect(player.src).toBe(poker[1].file);
+      expect(player.src).toBe(mahjong[1].file);
       playSong(one);
       setPlaylist("truco");
       expect(PLAYLISTS.tango.map((s) => s.file)).toContain(player.src);
     });
 
     it("skips both ways", async () => {
-      const { player, poker, skipSong } = await atPoker();
+      const { player, mahjong, skipSong } = await atMahjong();
       skipSong(1);
-      expect(player.src).toBe(poker[1].file);
+      expect(player.src).toBe(mahjong[1].file);
       skipSong(-1);
       skipSong(-1);
-      expect(player.src).toBe(poker[2].file);
+      expect(player.src).toBe(mahjong[2].file);
     });
 
     it("shuffles without repeating until all were heard, and goes back", async () => {
-      const { player, poker, prefer, skipSong } = await atPoker();
+      const { player, mahjong, prefer, skipSong } = await atMahjong();
       vi.mocked(Math.random).mockReturnValue(0.99);
       prefer({ shuffle: true });
       skipSong(1);
       skipSong(1);
-      expect(player.loaded).toEqual([poker[0], poker[2], poker[1]].map((s) => s.file));
+      expect(player.loaded).toEqual([mahjong[0], mahjong[2], mahjong[1]].map((s) => s.file));
       skipSong(-1);
-      expect(player.src).toBe(poker[2].file);
+      expect(player.src).toBe(mahjong[2].file);
       for (let i = 0; i < 6; i++) {
         const was = player.src;
         skipSong(1);
@@ -339,18 +340,18 @@ describe("music", () => {
     });
 
     it("repeats the song when asked to", async () => {
-      const { player, poker, prefer } = await atPoker();
+      const { player, mahjong, prefer } = await atMahjong();
       prefer({ repeat: true });
       player.paused = true;
       player.listeners.ended();
-      expect(player.loaded).toEqual([poker[0].file]);
+      expect(player.loaded).toEqual([mahjong[0].file]);
       expect(player.paused).toBe(false);
       player.listeners.error(); // unless it can't be played
-      expect(player.src).toBe(poker[1].file);
+      expect(player.src).toBe(mahjong[1].file);
     });
 
     it("stays paused until the player, or another game's music, starts it", async () => {
-      const { player, togglePlaying, syncMusicVolume, startMusic, setPlaylist } = await atPoker();
+      const { player, togglePlaying, syncMusicVolume, startMusic, setPlaylist } = await atMahjong();
       togglePlaying();
       syncMusicVolume();
       expect(await startMusic()).toBe(false);
