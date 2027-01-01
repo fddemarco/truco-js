@@ -72,7 +72,10 @@ const engine = extract((s) => {
     wrong: rules ? judge(entries, rules) : [],
     score: (last("game.mano_finished")?.score ?? null) as string | null,
     played: whole ? manos.slice(-8) : null,
-    broken: entries.filter((e) => /_failed$|loop_cap/.test(e.event)).map(line),
+    // The voice's model is downloaded apart (`pnpm vosk-model`), so it may not be there.
+    broken: entries
+      .filter((e) => /^(?!voice).*_failed$|loop_cap/.test(e.event))
+      .map(line),
     // A move that came right after another is late, not wrong: the app keeps quiet about it.
     refused: entries.filter((e, i) => /_rejected$/.test(e.event) && !isLate(entries, i)).map(line),
     // Not checked: what had just happened, to read a violation by.

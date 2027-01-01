@@ -396,7 +396,7 @@ export function judge(entries: readonly Entry[], rules: Rules): string[] {
 
   let dealer: number | null = null;
   let picas = false; // somebody got to 5
-  let lastPica = false;
+  let lastPica: boolean | null = null; // null: the log hasn't the last mano's deal
   for (const { event, fields } of entries) {
     if (fields.source !== "engine") continue;
     const seat = Number(fields.seat);
@@ -410,7 +410,7 @@ export function judge(entries: readonly Entry[], rules: Rules): string[] {
       if (dealer !== null && at !== (dealer + 1) % players) say(`seat ${at} dealt after ${dealer} (5.7)`); // prettier-ignore
       dealer = at;
       if (hands && new Set(hands.flat()).size !== 3 * players) say("the deal isn't three cards each (5.5)"); // prettier-ignore
-      if (score) {
+      if (score && lastPica !== null) {
         const most = Math.max(...score);
         picas ||= most >= 5;
         const due: boolean = players > 2 && !redondas && picas && most < target - 5 && !lastPica;
