@@ -1,0 +1,12 @@
+{
+  "name": "@juegos/bombadil",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fuzz": "node fuzz.mjs",
+    "referee": "uv run --project ../../backend python games.py 1000 | node check-referee.mjs"
+  },
+  "dependencies": {
+    "@antithesishq/bombadil": "0.9.0"
+  }
+}
