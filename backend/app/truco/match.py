@@ -253,4 +253,6 @@ class Match:
 
     def _end(self, kind: ResultKind, winner: int) -> None:
         self.result = MatchResult(kind, winner, (self.score[0], self.score[1]))
+        if self.hand is not None:  # a warning cut it short: its cards stay in sight, unscored
+            self._last_hand = self.hand
         self.hand = None

@@ -2,10 +2,14 @@ import random
 from dataclasses import replace
 
 import pytest
+from structlog.testing import capture_logs
 
+from app.games.characters import Character
+from app.games.platform import Seat
+from app.games.session import GameSession
 from app.truco.config import GameConfig, RuleMode
 from app.truco.hand import Action, ActionKind, Contest, IllegalAction, PicaPicaHand
-from app.truco.match import Match, MatchError, ResultKind
+from app.truco.match import HandKind, Match, MatchError, ResultKind
 from app.truco.signals import BodySpot, Sena, SenaEvent
 from app.truco.table import order_from
 from tests.truco.test_hand import HANDS
@@ -443,6 +447,32 @@ def test_interference_by_both_annuls_the_duelo():
     assert m.hand.duels[0].points == [0, 0]
     assert m.warnings == [1, 1]
     assert m.hand.current.seats == [3, 0]
+
+
+def test_a_second_warning_cuts_the_mano_short_without_scoring_it_again():
+    seats = [Seat("human", f"J{i}", Character.ROCA) for i in range(6)]
+    game = GameSession("g", INTERACTIVE, seats, random.Random(1), speed="instant")
+    tokens = [game.join(s) for s in range(6)]
+    m = game.match
+    m.score = [4, 0]
+    while m.hand_kind != HandKind.PICA_PICA:
+        if m.hand is None:
+            game.deal_at = 0
+            game.tick(0)
+        else:
+            assert m.hand.to_act is not None
+            game.act(tokens[m.hand.to_act], Action(K.NOS_VAMOS))
+            m.score = [5, 0]
+    hand, ended = m.hand, len(m.history)
+    assert isinstance(hand, PicaPicaHand)
+    m.warnings = [1, 1]
+    seat = next(s for s in range(6) if s not in hand.current.seats)
+    with capture_logs() as logs:
+        game.sena(tokens[seat], Sena.TRES, BodySpot.LABIO_INFERIOR, 400, None)
+    assert m.result is not None and m.result.kind == ResultKind.SANCION  # 19.2
+    assert len(m.history) == ended
+    assert [e for e in logs if e["event"] == "game.mano_finished"] == []
+    assert game.table_hand() is hand  # the cards stay on the table
 
 
 def test_seña_in_the_duelo_is_recorded():

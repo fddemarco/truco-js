@@ -156,6 +156,7 @@ class GameSession(TableGame[GameView]):
             if self.ended is not None:
                 raise GameError("the game is over")
             warnings = list(self.match.warnings)
+            manos = len(self.match.history)
             try:
                 event = SenaEvent(seat, sena, spot, platform.now_ms(), duration_ms, target)
                 self.match.sena(event)
@@ -168,7 +169,7 @@ class GameSession(TableGame[GameView]):
                 if self.match.warnings[team] > warnings[team]:
                     self._event(EventView(seat=seat, kind="interferencia"))
                     log.warning("game.interference", game_id=self.id, seat=seat, team=team)
-            self._after_change(had_hand=True)
+            self._after_change(manos)
             self.stats_log.score(_duels(self.table_hand()))
             if self._step_events:
                 self._commit(seat)
@@ -483,7 +484,7 @@ class GameSession(TableGame[GameView]):
         self._run_bots()
 
     def _apply(self, seat: int, action: Action) -> None:
-        had_hand = self.match.hand is not None
+        manos = len(self.match.history)
         contests = _duels(self.table_hand())
         had_envido = {id(c) for c in contests if c.envido is not None}
         had_flores = {id(c): len(c.flor.results) for c in contests if c.flor is not None}
@@ -570,7 +571,7 @@ class GameSession(TableGame[GameView]):
             if c.flor is not None:
                 for flor in c.flor.results[had_flores[id(c)] :]:
                     self._flor_resolved(flor)
-        self._after_change(had_hand)
+        self._after_change(manos)
         self.stats_log.score(_duels(self.table_hand()))
         self._note_turn()
         self._commit(seat)
@@ -671,16 +672,17 @@ class GameSession(TableGame[GameView]):
             )
         )
 
-    def _after_change(self, had_hand: bool) -> None:
+    def _after_change(self, manos: int) -> None:
+        """`manos`: how many had ended before the move."""
         m = self.match
-        if had_hand and m.hand is None and m.history:
+        if len(m.history) > manos:
             last = m.history[-1]
             self._event(EventView(kind="fin_mano", points=list(last.points)))
             log.info(
                 "game.mano_finished", game_id=self.id, points=list(last.points), score=list(m.score)
             )
-            last_hand = m.last_hand
-            self._contest = _duels(last_hand)[-1] if last_hand is not None else None
+        if m.hand is None and self._contest is None and m.last_hand is not None:
+            self._contest = _duels(m.last_hand)[-1]
         if m.result == self._announced:
             return
         if m.result is None:

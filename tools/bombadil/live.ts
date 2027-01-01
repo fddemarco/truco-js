@@ -166,6 +166,7 @@ export class LiveContest extends Contest {
     if (kind === "aceptar_perdon") {
       if (!asked?.asked || asked.team === team) return `seat ${seat} pardoned nothing (10.3)`;
       Object.assign(this, asked.state);
+      if (this.envidoBy !== null) this.envidoSinger = teamOf(this.envidoBy);
       this.undo = null;
       return null;
     }

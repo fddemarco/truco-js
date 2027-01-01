@@ -22,8 +22,8 @@ from app.truco.config import Format, GameConfig, RuleMode  # noqa: E402
 from app.truco.envido import VALID_DECLARATIONS, tanto  # noqa: E402
 from app.truco.hand import Action, Contest, PicaPicaHand  # noqa: E402
 from app.truco.hand import ActionKind as K  # noqa: E402
-from app.truco.signals import SPOTS, Sena  # noqa: E402
 from app.truco.scoring import ChainPoints, FaltaRule, PicaPicaRule, Scoring  # noqa: E402
+from app.truco.signals import SPOTS, Sena  # noqa: E402
 
 VERSIONS = json.loads((Path(__file__).parent / "versions.json").read_text())
 FORMATS = {2: [Format.PICA_PICA], 4: [Format.PAREJAS_PICA_PICA, Format.PAREJAS]}
@@ -65,9 +65,7 @@ def scoring(rng: random.Random) -> tuple[str, dict, Scoring]:
     )
 
 
-def live_move(
-    game: GameSession, tokens: list[str], rng: random.Random, daring: float
-) -> bool:
+def live_move(game: GameSession, tokens: list[str], rng: random.Random, daring: float) -> bool:
     """Interactive: a move of anyone who has one, more often of who the table waits for. Between
     manos, only a reclamo. False: nobody did anything."""
     match = game.match
@@ -119,9 +117,9 @@ def partido(seed: int) -> dict:
         tokens = [game.join(s) for s in range(players)]
         while True:
             hand = game.match.hand
-            if interactive and (hand is not None or game.match.history):
-                if live_move(game, tokens, rng, daring):
-                    continue
+            dealt_once = hand is not None or bool(game.match.history)
+            if interactive and dealt_once and live_move(game, tokens, rng, daring):
+                continue
             if game.finished:
                 break
             if hand is None:
@@ -142,9 +140,7 @@ def partido(seed: int) -> dict:
         }
         for e in logs
     ]
-    for entry, cards in zip(
-        (e for e in entries if e["event"] == "game.dealt"), hands, strict=True
-    ):
+    for entry, cards in zip((e for e in entries if e["event"] == "game.dealt"), hands, strict=True):
         entry["fields"]["hands"] = json.dumps(cards)
     rules = {
         "players": players,
@@ -158,9 +154,7 @@ def partido(seed: int) -> dict:
 
 
 if __name__ == "__main__":
-    many, first = (
-        int(a) for a in (sys.argv[1:] + ["200", "0"][len(sys.argv) - 1 :])[:2]
-    )
+    many, first = (int(a) for a in (sys.argv[1:] + ["200", "0"][len(sys.argv) - 1 :])[:2])
     with Pool() as pool:
         for played in pool.imap(partido, range(first, first + many), chunksize=8):
             print(json.dumps(played))
