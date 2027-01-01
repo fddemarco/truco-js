@@ -68,11 +68,21 @@ export const TRUTH: Shot[] = [
   { id: "glass", enter: "fade", tall: [0.45, 0.45], slow: 4, hold: 3500 },
   { id: "steps", says: [null], music: "roca", enter: "push", tall: [0.55, 0.7], slow: 5 },
   { id: "bag", says: [null], enter: "fade", tall: [0.75, 0.65], slow: 5 },
+  // It ends on the view where the next one starts, so that the glare goes with the cloth.
+  {
+    id: "wipes",
+    says: [null],
+    music: "maestro",
+    enter: "dark",
+    tall: [0.5, 0.5],
+    wide: [{ z: 1 }, { x: 0.5, y: 0.3, z: 1.6 }],
+    slow: 5,
+  },
   {
     id: "portrait",
     says: [null, null],
     music: "maestro",
-    enter: "dark",
+    enter: "fade",
     tall: [0.5, 0.5],
     wide: [{ x: 0.5, y: 0.3, z: 1.6 }, { z: 1 }],
     slow: 9,
