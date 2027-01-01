@@ -32,7 +32,6 @@
   import { FINISH_MS, SolitarioSession } from "./session.svelte";
   import { timeText } from "$lib/timeText";
   import { cardText, hintText, suitText } from "./text";
-  import SuitMark from "./SuitMark.svelte";
   import WonPanel from "./WonPanel.svelte";
 
   // The solitario's table. Every card is one element, always on the felt, moved to its place
@@ -143,15 +142,18 @@
   // The mouse never leaves the focus on what it pressed, or Space would press it again.
   const keepFocus = (e: MouseEvent) => e.preventDefault();
 
-  /** Where a card lands on a target; over a column, anywhere down its length counts. */
+  /** Where a card lands on a target; over a column, anywhere along its length counts. */
   function boxOf(target: Target, card: Card, held?: Box): Box {
     if (target.to === "pile") return layout.piles[card & 3];
     const { cards } = table.columns[target.column];
     const box = cards.length
       ? layout.cards.get(cards[cards.length - 1])!
       : layout.columns[target.column];
-    const top = layout.columns[target.column].y;
-    return { x: box.x, y: held ? Math.max(top, Math.min(held.y, box.y)) : box.y };
+    if (!held) return box;
+    const first = layout.columns[target.column];
+    return layout.sideways
+      ? { x: Math.max(first.x, Math.min(held.x, box.x)), y: box.y }
+      : { x: box.x, y: Math.max(first.y, Math.min(held.y, box.y)) };
   }
 
   // --- what is marked ---------------------------------------------------------------------
@@ -315,16 +317,6 @@
             onanimationend={() => (refused = null)}
           >
             <PlayingCard {number} {suit} faceDown={!at.faceUp} class="w-full rounded-[6%]" />
-            {#if at.faceUp}
-              <!-- In the corner that every card's art leaves empty. -->
-              <SuitMark {suit} class="absolute top-[3%] right-[4.5%] w-[19%]" />
-              {#if !at.covered && layout.card.width < 80}
-                <!-- On a small card the printed number is too small to read. -->
-                <span class="corner suit-{suit}" style="font-size: {layout.card.height * 0.2}px">
-                  {number}
-                </span>
-              {/if}
-            {/if}
           </span>
         </button>
       {/each}
@@ -453,29 +445,6 @@
     inset: 0;
     border-radius: 6px;
     box-shadow: 0 0 0 3px #6ee7b7;
-  }
-  .corner {
-    position: absolute;
-    top: 1px;
-    left: 1px;
-    padding: 0.08em 0.12em 0.08em 0.2em;
-    border-radius: 5px 0 5px 0;
-    background: #f7f1e3;
-    line-height: 1;
-    font-weight: 900;
-    font-variant-numeric: tabular-nums;
-  }
-  .suit-espada {
-    color: #1d3f7f;
-  }
-  .suit-basto {
-    color: #1f6b34;
-  }
-  .suit-oro {
-    color: #8a5a00;
-  }
-  .suit-copa {
-    color: #a11d17;
   }
   .stock {
     z-index: 150;

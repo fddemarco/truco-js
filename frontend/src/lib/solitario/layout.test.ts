@@ -34,17 +34,44 @@ describe("the layout", () => {
         expect(c.x + at.card.width).toBeLessThanOrEqual(at.felt.width + 0.01);
         expect(c.y + at.card.height).toBeLessThanOrEqual(h + 0.01);
       }
-      // Two pozo cards never reach the first pila.
-      const wasteRight = Math.max(...state.waste.map((c) => at.cards.get(c)!.x), 0);
-      if (state.waste.length)
-        expect(wasteRight + at.card.width).toBeLessThanOrEqual(at.piles[0].x + 0.01);
+      // Nothing of one place is over another: the pilas, the mazo, the pozo and each column.
+      const places = [
+        ...at.piles.map((box) => [box]),
+        [at.stock],
+        [at.waste, ...state.waste.map((c) => at.cards.get(c)!)],
+        ...state.columns.map((c, i) => [at.columns[i], ...c.cards.map((x) => at.cards.get(x)!)]),
+      ];
+      places.forEach((a, i) =>
+        places.slice(i + 1).forEach((b) => {
+          for (const p of a) for (const q of b) expect(overlap(p, q, at.card)).toBeLessThan(0.001);
+        }),
+      );
     }
+  });
+
+  it("lays the columns on their side on a phone held upright, and leaves each number in sight", () => {
+    const s = longest();
+    const at = layoutOf(s, { width: 390, height: 660 });
+    expect(at.sideways).toBe(true);
+    expect(new Set(at.columns.map((c) => c.y)).size).toBe(7);
+    const xs = s.columns[6].cards.slice(6).map((c) => at.cards.get(c)!.x);
+    // The number printed on a card ends at a quarter of its width.
+    xs.slice(1).forEach((x, i) => expect(x - xs[i]).toBeGreaterThan(at.card.width * 0.3));
+    // Even the longest row leaves room before the pilas.
+    const end = xs[xs.length - 1] + at.card.width;
+    expect(at.piles[0].x - end).toBeGreaterThanOrEqual(13.9);
+    for (const [width, height] of [
+      [844, 260],
+      [1366, 640],
+    ])
+      expect(layoutOf(s, { width, height }).sideways).toBe(false);
   });
 
   it("lets only face-up cards be taken, and only the last of the pozo", () => {
     const s = longest();
     const at = layoutOf(s, { width: 900, height: 600 });
     expect(s.waste.map((c) => at.cards.get(c)!.source)).toEqual([null, null, { from: "waste" }]);
+    for (const c of s.waste) expect(at.cards.get(c)).toMatchObject(at.waste);
     expect(s.columns[6].cards.filter((c) => at.cards.get(c)!.source)).toHaveLength(12);
   });
 

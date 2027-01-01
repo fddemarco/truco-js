@@ -8,7 +8,6 @@ vi.mock("$app/navigation", async () => ({
 }));
 vi.mock("$app/state", async () => ({ page: (await import("$lib/setup/testNav.svelte")).page }));
 
-import { SUITS } from "$lib/cards";
 import { resetNav } from "$lib/setup/testNav.svelte";
 import { targetsOf, type Options, type Source } from "./game";
 import { layoutOf } from "./layout";
@@ -57,15 +56,6 @@ describe("the solitario's table", () => {
     expect(screen.getByTestId("stock").textContent?.trim()).toBe("20");
     expect(status()).toBe("0:00 · 0 jugadas");
     expect(game.count).toBe(0);
-  });
-
-  it("marks every face-up card with its suit, and no face-down one", () => {
-    open();
-    for (const el of document.querySelectorAll("[data-card]")) {
-      const suit = SUITS[Number(el.getAttribute("data-card")) % 4];
-      const marks = [...el.querySelectorAll("[data-suit]")].map((m) => m.getAttribute("data-suit"));
-      expect(marks).toEqual(el.getAttribute("data-up") === "true" ? [suit] : []);
-    }
   });
 
   it("turns the mazo with a click or the space bar, and undoes it", async () => {
