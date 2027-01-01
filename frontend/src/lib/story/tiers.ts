@@ -253,6 +253,13 @@ export const TIERS: Record<TierId, Tier> = {
   },
 };
 
+/** What the face of a bot gives away outside the story: as the league its level is of
+ * (`deep-32-long~25`, `team:champion~25`; $lib/bots/levels). One with no level is at its best. */
+export function tellsOf(bot: string): TellChances {
+  const league: Record<string, TierId> = { 50: "barrial", 25: "provincial", 10: "nacional" };
+  return TIERS[league[bot.split("~")[1]] ?? "mundial"].tells;
+}
+
 /** Who waits at the club once the world champion's series is won: one partido, as many times as
  * the player wants. He is the only one with the whole bot. */
 export const ROCA: Rival = {

@@ -57,8 +57,6 @@ export const FLAGS = {
   },
   interactive: {
     what: "El modo interactivo del truco, y su lección",
-    notInApp: "va con las partidas online",
-    needs: "online",
     at: "/truco/local",
   },
   voiceAndCamera: {

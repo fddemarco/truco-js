@@ -204,6 +204,8 @@ export class TrucoSession extends TableSession<GameView, Beat> {
       if (after === undefined) break;
       turn = after;
       unseen = true;
+      // Another duelo: whether its bot waits is asked again, with its view.
+      if (this.holds && turn !== null && next.duel && !next.duel.includes(turn)) break;
       if (bots.has(turn) && !this.queue.busy && !asking) {
         unseen = false;
         asking = true;

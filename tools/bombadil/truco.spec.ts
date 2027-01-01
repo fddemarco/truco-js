@@ -274,11 +274,6 @@ const sitDown = registerCustomAction(
       mode,
       bots: { [size]: bot },
     });
-    // Off for players while there is no online play: a build that has it listens to this (/dev).
-    if (!strict)
-      keep("flags.draft", {
-        draft: { features: { interactive: { site: true } } },
-      });
     keep("locale", "es");
     keep("log:level", "info");
     window.sessionStorage.setItem(SETUP, JSON.stringify(choice));

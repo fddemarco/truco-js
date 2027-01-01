@@ -35,6 +35,7 @@ It is behind the `story` flag (on in the app, off on the site), and `/dev` start
   `places.json` and `static/ui/story/*.svg` are written by `uv run tools/story/maps.py`: change the script, never them. A new rival needs a place there and in `tiers.ts`.
 - `lib/story/partido.ts`: deals a partido (`createTable`), and `tell` listens to truco's table (`TrucoPage`) for its end. Only the game in `story().table` counts, once.
 - `lib/story/tells.ts`: the señas that slip from a rival (`tells` of a tier, or of a `Rival`), pure, and `tells.svelte.ts` when they are seen: it holds the rival's bot (`holds` of `gameSession`) and has Roca's `mirrors`.
+  Any other table has them too, for a bot alone against the player (`tellsAt`), one against one or in a duelo.
   They never reach the engine: `GameTable` draws them with `face`, and tells the player's with `onFace`.
   After changing what a seña shows or `GOOD_TANTO`, `tells.test.ts` says what `CAN_SHOW` should be.
 - A table that belongs to something else goes back there with `TableShell`'s `back`; the shared kit knows nothing about the story.
