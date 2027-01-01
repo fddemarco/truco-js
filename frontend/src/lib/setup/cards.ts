@@ -52,7 +52,8 @@ export interface CardGame<O extends RoomOptions> {
   sharesDevice: boolean;
 }
 
-/** The switch every card game has: the move a dificil bot would make, on your turn. */
+/** A switch for the move a dificil bot would make, on your turn. A game without it has hints only in
+ * its lessons (docs/ui-decisions/2027-01-01-hints-are-for-the-lessons.md). */
 export const HINTS = {
   key: "assisted",
   values: [false, true],

@@ -293,7 +293,7 @@
   <MascotFloor game="palabras" gameId={view.id} over={view.finished} />
   <header class="corner">
     <TableMenu home="/palabras" guide={PALABRAS_GUIDE} {rules} />
-    <ScreenButton class="rounded-full bg-black/30 p-1.5 text-amber-50 hover:bg-black/45" />
+    <ScreenButton class="table-corner" />
   </header>
 
   <ul class="seats" data-testid="score">

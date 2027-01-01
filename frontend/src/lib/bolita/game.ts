@@ -79,6 +79,9 @@ export interface Game {
   at: number | null;
   found: number;
   missed: number;
+  /** The balls found in a row: since the last miss, and the most of the game. */
+  run: number;
+  bestRun: number;
   /** The rounds played. */
   round: number;
   /** The surprises still to come, the next one first; empty without Modo Fiesta (B7.1). */
@@ -277,6 +280,8 @@ export const newGame = (options: Options, seed = randomSeed()): Game => ({
   at: null,
   found: 0,
   missed: 0,
+  run: 0,
+  bestRun: 0,
   round: 0,
   deck: options.party ? shuffled(options.cups, new Rng(mix(seed, PARTY_SEED))) : [],
 });
@@ -291,12 +296,16 @@ export function choose(game: Game, places: readonly number[], seed = randomSeed(
   const round = roundOf(game);
   const balls = answersOf(round);
   const right = balls.filter((b) => places.includes(b)).length;
+  const all = right === balls.length;
+  const run = all ? game.run + right : 0;
   return {
     ...game,
     seed,
     at: answerOf({ start: balls[0], steps: settling(game.options.cups, round) }),
     found: game.found + right,
-    missed: game.missed + (right === balls.length ? 0 : 1),
+    missed: game.missed + (all ? 0 : 1),
+    run,
+    bestRun: Math.max(game.bestRun, run),
     round: game.round + 1,
     deck: drawFor(game).deck,
   };
@@ -337,13 +346,14 @@ export function parseOptions(raw: unknown): Options | null {
 export function parseGame(raw: unknown): Game | null {
   if (!isObject(raw)) return null;
   const options = parseOptions(raw.options);
-  // A game saved before Modo Fiesta has no rounds and no deck.
-  const { seed, at, found, missed, round = 0, deck = [] } = raw;
+  // An old game has no rounds and no deck, or doesn't know its runs.
+  const { seed, at, found, missed, run = 0, bestRun = 0, round = 0, deck = [] } = raw;
   if (!options || !isCount(seed) || !isCount(found) || !isCount(missed)) return null;
+  if (!isCount(run) || !isCount(bestRun)) return null;
   if (at !== null && !(isCount(at) && at < options.cups)) return null;
   const isSurprise = (id: unknown): id is SurpriseId => SURPRISES.some((s) => s === id);
   if (!isCount(round) || !Array.isArray(deck) || !deck.every(isSurprise)) return null;
-  const game = { options, seed, at, found, missed, round, deck };
+  const game = { options, seed, at, found, missed, run, bestRun, round, deck };
   return isOver(game) ? null : game;
 }
 

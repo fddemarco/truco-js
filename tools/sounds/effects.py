@@ -2,14 +2,15 @@
 # requires-python = ">=3.12"
 # dependencies = ["numpy"]
 # ///
-"""The table's sound effects, `card` and `shuffle`, and the story's, in `frontend/static/audio/`.
+"""The sound effects of the tables and the story, in `frontend/static/audio/`.
 
     uv run tools/sounds/effects.py [name...]
 
 Nothing in them is recorded: they are made of noise and sines, the same every time. A card is a
 slap of filtered noise over the short thump of the felt; a shuffle, some forty of them, small and
-ever closer. The story has the rain on the street, which goes round, and the blip of a letter in a
-dialog box. Needs ffmpeg.
+ever closer. Lifting cards is a slide and a tap, a sweep the whole table gone in one go, and a cut a
+card and a knuckle on the wood. A game won is four notes up, and one lost three down. The story has
+the rain on the street, which goes round, and the blip of a letter in a dialog box. Needs ffmpeg.
 """
 
 import subprocess
@@ -83,6 +84,62 @@ def shuffle() -> np.ndarray:
     return track
 
 
+def capture() -> np.ndarray:
+    """Cards drawn together over the felt, and squared with a tap."""
+    rng = np.random.default_rng(17)
+    track = np.zeros(round(0.42 * RATE))
+    t = seconds(0.2)
+    add(track, 0.22 * noise(rng, 0.2, 900, 6000) * np.sin(np.pi * t / 0.2) ** 2, 0.01)
+    for at in (0.05, 0.1, 0.15):
+        add(track, 0.45 * slap(rng, 0.35, 7000), at)
+    add(track, slap(rng, 0.9, 3200), 0.22)
+    return track
+
+
+def sweep() -> np.ndarray:
+    """A broom over the whole felt, and a bright pair of notes as the last card leaves."""
+    rng = np.random.default_rng(23)
+    track = np.zeros(round(1.0 * RATE))
+    for at, level in ((0.0, 0.5), (0.2, 0.75)):
+        t = seconds(0.26)
+        brush = noise(rng, 0.26, 700, 7500) * np.sin(np.pi * t / 0.26) ** 2
+        add(track, level * brush, at)
+    add(track, tune([784, 1175], 0.09, 0.5), 0.42)
+    return track
+
+
+def cut() -> np.ndarray:
+    """A card put down on its face, and two knocks on the table."""
+    rng = np.random.default_rng(31)
+    track = np.zeros(round(0.55 * RATE))
+    add(track, 0.7 * slap(rng, 1, 3400), 0.005)
+    t = seconds(0.14)
+    wood = (np.sin(2 * np.pi * 190 * t) + 0.5 * np.sin(2 * np.pi * 410 * t)) * np.exp(-t / 0.025)
+    for at in (0.16, 0.3):
+        add(track, 1.5 * wood * np.minimum(t / 0.001, 1), at)
+        add(track, 0.35 * slap(rng, 0.4, 1800), at)
+    return track
+
+
+def tune(notes: list[float], step: float, last: float) -> np.ndarray:
+    """Notes of a small bell, one after another, the last one long."""
+    track = np.zeros(round((step * len(notes) + last + 0.1) * RATE))
+    for i, pitch in enumerate(notes):
+        long = last if i == len(notes) - 1 else step * 2
+        t = seconds(long)
+        wave = sum(np.sin(2 * np.pi * pitch * k * t) / k**1.8 for k in (1, 2, 3))
+        add(track, wave * np.minimum(t / 0.004, 1) * np.exp(-t / (long * 0.35)), i * step)
+    return track
+
+
+def win() -> np.ndarray:
+    return tune([523.25, 659.25, 783.99, 1046.5], 0.13, 1.0)
+
+
+def lose() -> np.ndarray:
+    return tune([392, 349.23, 293.66], 0.22, 0.9)
+
+
 def rain() -> np.ndarray:
     """Fourteen seconds of rain on the cobbles: a hiss that breathes, and drops near and far. Its
     end is folded over its beginning, so it goes round without a seam."""
@@ -113,6 +170,11 @@ def letter() -> np.ndarray:
 EFFECTS = {
     "card": (card, -25),
     "shuffle": (shuffle, -17.5),
+    "capture": (capture, -24),
+    "sweep": (sweep, -21),
+    "cut": (cut, -22),
+    "win": (win, -21),
+    "lose": (lose, -24),
     "story/rain": (rain, -27),
     "story/letter": (letter, -27),
 }

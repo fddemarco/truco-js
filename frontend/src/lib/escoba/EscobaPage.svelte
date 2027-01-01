@@ -6,8 +6,9 @@
   import { preloadDeck } from "$lib/cardPreload";
   import TableShell from "$lib/table/TableShell.svelte";
   import type { TableView } from "$lib/table/types";
+  import cheers from "./cheers";
   import EscobaTable from "./EscobaTable.svelte";
-  import { EscobaSession } from "./session.svelte";
+  import { READING, EscobaSession } from "./session.svelte";
   import { ESCOBA } from "./setup";
 
   // An escoba table: the session keeps it fresh and plays the moves as beats; TableShell
@@ -30,14 +31,15 @@
   });
 </script>
 
-<TableShell {game} gameName={ESCOBA.name}>
+<TableShell {game} gameName={ESCOBA.name} {cheers}>
   {#snippet table(view)}
     <EscobaTable
       {view}
       events={game.beat?.events ?? []}
-      busy={game.busy}
+      busy={game.busy && game.beat?.kind !== READING}
       thinking={game.thinking}
       beatSeat={game.beat?.seat ?? null}
+      flights={game.flights}
       onPlay={(card, take) => game.play(card, take)}
     />
   {/snippet}

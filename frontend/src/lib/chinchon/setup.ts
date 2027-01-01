@@ -1,7 +1,7 @@
 /** How a chinchón table is set up ($lib/setup). */
 import type { Schemas } from "$lib/api/client";
 import { t } from "$lib/i18n.svelte";
-import { cardGame, HINTS } from "$lib/setup/cards";
+import { cardGame } from "$lib/setup/cards";
 import { choiceGroups } from "./bots/roster";
 import { DECKS, LIMITS } from "./types";
 
@@ -47,7 +47,6 @@ export const CHINCHON = cardGame<Schemas["ChinchonRoomOptions"]>({
       hint: () => t("chinchon.reengancheHint"),
       fact: (on) => (on ? "reenganche" : null),
     },
-    HINTS,
   ],
   party: { intro: () => t("chinchon.party.intro"), note: () => t("table.party.swapped") },
   bots: choiceGroups,

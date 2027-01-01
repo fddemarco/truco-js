@@ -1,8 +1,9 @@
-import { fireEvent, render, screen } from "@testing-library/svelte";
+import { DEFAULT_TIMING, paceOf } from "$lib/animation";
+import { fireEvent, render, screen, within } from "@testing-library/svelte";
 import { describe, expect, it, vi } from "vitest";
 import { isLocalRequest } from "$lib/local/server";
 import ChinchonTable from "./ChinchonTable.svelte";
-import { stepBeat } from "./session.svelte";
+import { beatsOf, READING, stepBeat } from "./session.svelte";
 import TIMES from "./times";
 import { eventText } from "./text";
 import {
@@ -136,30 +137,56 @@ describe("the chinchón table", () => {
     table(makeView());
     expect(screen.getByText(/Sueltas: 12/)).toBeTruthy();
     const hand = screen.getByTestId("my-hand");
-    expect(hand.children).toHaveLength(3); // two juegos and the loose card
+    expect(hand.querySelectorAll("button")).toHaveLength(7);
+    expect(within(hand).getAllByTestId("juego")).toHaveLength(2);
   });
 
-  it("throws a picked card, by its button or a second tap", async () => {
+  const button = (name: string | RegExp) => screen.getByRole<HTMLButtonElement>("button", { name });
+
+  it("throws a picked card with its button, and never with a second tap", async () => {
     const { onThrow } = table(throwing());
-    const card = screen.getByRole("button", { name: "2 de oros" });
-    await fireEvent.click(card);
-    await fireEvent.click(screen.getByRole("button", { name: "Tirar" }));
+    await fireEvent.click(button("2 de oros"));
+    await fireEvent.click(button("2 de oros"));
+    expect(onThrow).not.toHaveBeenCalled();
+    expect(button("Tirar").disabled).toBe(true); // it was put back
+    await fireEvent.click(button("2 de oros"));
+    await fireEvent.click(button("Tirar"));
     expect(onThrow).toHaveBeenCalledWith(c(2, "oro"));
-    await fireEvent.click(screen.getByRole("button", { name: "5 de bastos" }));
-    await fireEvent.click(screen.getByRole("button", { name: "5 de bastos" }));
-    expect(onThrow).toHaveBeenLastCalledWith(c(5, "basto"));
   });
 
-  it("cuts with a card that leaves 5 or fewer points, saying what it is worth", async () => {
-    const { onCut, onThrow } = table(throwing());
-    const cut = screen.getByRole("button", { name: "Cortar" }) as HTMLButtonElement;
-    expect(cut.disabled).toBe(true); // nothing picked: greyed out, in its place
-    const rey = screen.getByRole("button", { name: "12 de espadas" });
-    await fireEvent.click(rey);
-    await fireEvent.click(rey); // it can cut: a second tap doesn't throw it
+  it("throws a card let go over the felt, and moves one let go along the hand", async () => {
+    const { onThrow } = table(throwing());
+    const drag = async (name: string, x: number, y: number) => {
+      const at = (type: string, clientX: number, clientY: number) =>
+        fireEvent(button(name), new MouseEvent(type, { bubbles: true, clientX, clientY }));
+      await at("pointerdown", 0, 300);
+      await at("pointermove", x, 300 + y);
+      await at("pointerup", x, 300 + y);
+    };
+    await drag("12 de espadas", 40, 0);
     expect(onThrow).not.toHaveBeenCalled();
-    await fireEvent.click(screen.getByRole("button", { name: "Cortar: menos diez" }));
+    expect(screen.getByText("A mano")).toBeTruthy();
+    await drag("5 de bastos", 0, -200);
+    expect(onThrow).toHaveBeenCalledWith(c(5, "basto"));
+  });
+
+  it("cuts with a second tap on its button, saying what it is worth", async () => {
+    const { onCut, onThrow } = table(throwing());
+    expect(button(/Cortar/).disabled).toBe(true); // nothing picked: greyed out, in its place
+    await fireEvent.click(button("12 de espadas"));
+    const cut = button(/Cortar menos diez/);
+    await fireEvent.click(cut);
+    expect(onCut).not.toHaveBeenCalled();
+    expect(screen.getByText(/Tocá otra vez para cortar/)).toBeTruthy();
+    await fireEvent.click(cut);
     expect(onCut).toHaveBeenCalledWith(c(12, "espada"));
+    expect(onThrow).not.toHaveBeenCalled();
+  });
+
+  it("is played with the keys", async () => {
+    const { onDraw } = table(makeView());
+    await fireEvent.keyDown(window, { key: "p" });
+    expect(onDraw).toHaveBeenCalledWith("pozo");
   });
 
   it("hints where to draw from in assisted mode", () => {
@@ -191,7 +218,8 @@ describe("the chinchón table", () => {
 
   it("sorts the hand by suit or by number", async () => {
     table(makeView());
-    await fireEvent.click(screen.getByRole("button", { name: "Número" }));
+    await fireEvent.click(button(/Ordenar/)); // by suit
+    await fireEvent.click(button(/Ordenar/));
     const names = [...screen.getByTestId("my-hand").querySelectorAll("button")].map((b) =>
       b.getAttribute("aria-label"),
     );
@@ -199,36 +227,50 @@ describe("the chinchón table", () => {
     expect(names.at(-1)).toBe("12 de espadas");
   });
 
-  it("shows everyone's juegos after a cut, and the winner at the end", () => {
-    table(
-      makeView({
-        phase: "terminada",
-        to_act: null,
-        finished: true,
-        winner: 0,
-        my_cards: [],
-        moves: [],
-        arrangement: null,
-        last_hand: {
-          cutter: 0,
-          chinchon: false,
-          seats: [
-            {
-              seat: 0,
-              melds: [HAND.slice(0, 3), HAND.slice(3, 6)],
-              laid_off: [],
-              loose: [],
-              points: -10,
-            },
-            { seat: 1, melds: [], laid_off: [c(4, "oro")], loose: [c(12, "copa")], points: 12 },
-          ],
+  const over = {
+    phase: "terminada" as const,
+    to_act: null,
+    my_cards: [],
+    moves: [],
+    arrangement: null,
+    last_hand: {
+      cutter: 0,
+      chinchon: false,
+      seats: [
+        {
+          seat: 0,
+          melds: [HAND.slice(0, 3), HAND.slice(3, 6)],
+          laid_off: [],
+          loose: [],
+          points: -10,
         },
-      }),
-    );
-    expect(screen.getByText("¡Partida para Ana!")).toBeTruthy();
-    expect(screen.getByText("Cortó Ana")).toBeTruthy();
-    expect(screen.getByText("-10")).toBeTruthy();
-    expect(screen.getByText("+12")).toBeTruthy();
+        { seat: 1, melds: [], laid_off: [c(4, "oro")], loose: [c(12, "copa")], points: 12 },
+      ],
+    },
+  };
+
+  it("shows everyone's juegos after a cut", () => {
+    table(makeView(over));
+    const panel = within(screen.getByTestId("hand-result"));
+    expect(panel.getByText("Cortó Ana")).toBeTruthy();
+    expect(panel.getByText("-10")).toBeTruthy();
+    expect(panel.getByText("+12")).toBeTruthy();
+    expect(screen.queryByTestId("game-over")).toBeNull();
+  });
+
+  it("ends with who won and what stood out", () => {
+    const stats = (seat: number, cuts: number) => ({
+      seat,
+      cuts,
+      menos_diez: 0,
+      chinchones: 0,
+      points: 30,
+    });
+    const player_stats = [stats(0, 3), stats(1, 1)];
+    table(makeView({ ...over, finished: true, winner: 1, player_stats }));
+    expect(screen.getByRole("heading", { name: "Perdiste" })).toBeTruthy();
+    expect(screen.getByTestId("end-cortes").textContent).toContain("Ana cortó 3 veces");
+    expect(screen.queryByTestId("end-menosDiez")).toBeNull();
     expect(screen.getByRole("link", { name: "Nueva partida" }).getAttribute("href")).toBe(
       "/chinchon",
     );
@@ -294,9 +336,19 @@ describe("chinchón's words and beats", () => {
     const theirs = stepBeat({ index: 2, seat: 1, events: [ev("robar")], view }, 0);
     const cut = stepBeat({ index: 3, seat: 1, events: [ev("cortar"), ev("chinchon")], view }, 0);
     expect(mine.think).toBe(0);
-    expect(theirs.think).toBe(TIMES.think.ms);
+    expect(theirs.think).toBe(TIMES.think.ms * paceOf(DEFAULT_TIMING));
     expect(cut.think).toBe(0);
     expect(cut.ms).toBeGreaterThan(theirs.ms);
+  });
+
+  it("leaves the hand's result to be read, but not before the end of the game", () => {
+    const view = makeView();
+    const step = { index: 1, seat: 0, events: [ev("cortar"), ev("fin_mano")], view };
+    const read = beatsOf(step, 0).at(-1)!;
+    expect(read).toMatchObject({ kind: READING, events: [] });
+    expect(read.ms).toBe(TIMES.read.ms * paceOf(DEFAULT_TIMING));
+    expect(beatsOf({ ...step, view: { ...view, finished: true } }, 0)).toHaveLength(1);
+    expect(beatsOf({ ...step, events: [ev("tirar")] }, 0)).toHaveLength(1);
   });
 
   it("sorts cards by suit and by number, comodines last", () => {

@@ -129,7 +129,7 @@
       {/each}
       <span class="text-amber-100/60">{t("chancho.roundNumber", { n: view.hand_number })}</span>
     </div>
-    <ScreenButton class="rounded-full bg-black/30 p-1.5 text-amber-50 hover:bg-black/45" />
+    <ScreenButton class="table-corner" />
   </header>
 
   <!-- the other players -->

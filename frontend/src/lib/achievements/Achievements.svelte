@@ -88,7 +88,7 @@
   <div class="table-panel space-y-7 rounded-2xl p-4 sm:p-6">
     <PageHeader
       title={t("achievements.title")}
-      intro={t("achievements.intro")}
+      intro={ACHIEVEMENTS[game].intro?.[i18n.locale] ?? t("achievements.intro")}
       back={entry.href ?? `/${game}`}
       backLabel={entry.name}
     >
@@ -112,7 +112,10 @@
         <h2 id="achievements-{group}" class="text-lg font-black text-amber-200">
           {t(`achievements.${group}`)}
         </h2>
-        <p class="mb-3 text-sm text-amber-100/80">{t(`achievements.${group}Hint`)}</p>
+        <p class="mb-3 text-sm text-amber-100/80">
+          {(group === "hazanas" && ACHIEVEMENTS[game].hazanas?.[i18n.locale]) ||
+            t(`achievements.${group}Hint`)}
+        </p>
         <ul class="grid gap-3 sm:grid-cols-2">
           {#each tiles as { each, medal, level, due } (each.id)}
             <li

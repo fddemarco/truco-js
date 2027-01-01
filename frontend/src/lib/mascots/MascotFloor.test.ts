@@ -149,7 +149,9 @@ describe("the games' tables", () => {
       )
       .map(([, source]) => source);
   it.each(GAMES.map((g) => g.id))("%s has room for them", (id) => {
-    const source = at(id).join("\n");
+    const own = at(id).join("\n");
+    // The kit's card table has the floor and the felt of those that use it.
+    const source = own.includes("<CardTable") ? tables["../table/CardTable.svelte"] : own;
     expect(source).toContain("<MascotFloor");
     // Something says where its board is.
     expect(source).toMatch(/data-solid|ceiling=/);

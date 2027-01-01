@@ -1,8 +1,7 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import BigChoice from "$lib/components/BigChoice.svelte";
-  import GameHome from "$lib/components/GameHome.svelte";
+  import Home from "$lib/components/Home.svelte";
   import { t } from "$lib/i18n.svelte";
   import { closeSheets, openSheet } from "$lib/setup/sheets";
   import { newGame, recordKey, type Options } from "./game";
@@ -25,10 +24,10 @@
   }
 </script>
 
-<GameHome game="bolita">
-  {#snippet play()}
+<Home game="bolita">
+  {#snippet play(Choice)}
     <div class="space-y-3">
-      <BigChoice
+      <Choice
         main
         icon="play"
         title={t(going ? "bolita.resume" : "bolita.play")}
@@ -40,20 +39,20 @@
           (going ? `. ${t("bolita.count", { n: going.found })}` : "")}
         href="/bolita/play"
       />
-      <BigChoice
+      <Choice
         icon="sliders"
         title={t("bolita.new")}
         hint={t("bolita.newHint")}
         onclick={() => openSheet("bolita")}
       />
       {#if best}
-        <p class="text-center text-sm font-semibold text-amber-100/85" data-testid="records">
+        <p class="text-center text-sm font-semibold" data-testid="records">
           {t("bolita.best", { n: best })}
         </p>
       {/if}
     </div>
   {/snippet}
-</GameHome>
+</Home>
 
 {#if page.state.sheet === "bolita"}
   <NewGame {options} {records} loses={going !== null} onStart={start} onClose={closeSheets} />

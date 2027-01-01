@@ -6,6 +6,7 @@
   import { playersText, t } from "$lib/i18n.svelte";
   import { setupOf } from "$lib/setup/games";
   import { storyFirst } from "$lib/story/first";
+  import BigChoice from "./BigChoice.svelte";
   import HomeCorner from "./HomeCorner.svelte";
   import Icon from "./Icon.svelte";
   import MenuList from "./MenuList.svelte";
@@ -15,7 +16,7 @@
   // A game's home (/escoba, /chinchon), the shape of truco's: its cards on the felt, the two
   // ways to play, then learning and the rules, one level down each.
   // A one-player game has no room or bots: it brings its own ways to play.
-  let { game, play }: { game: string; play?: Snippet } = $props();
+  let { game, play }: { game: string; play?: Snippet<[typeof BigChoice]> } = $props();
 
   const entry = $derived(GAMES.find((g) => g.id === game)!);
   const base = $derived(entry.href ?? `/${game}`);
@@ -49,7 +50,7 @@
         {playersText(entry.players)}
       </p>
     </div>
-    {#if play}{@render play()}{:else}<PlayButtons
+    {#if play}{@render play(BigChoice)}{:else}<PlayButtons
         game={setupOf(game)}
         {...game === "truco" ? storyFirst() : {}}
       />{/if}

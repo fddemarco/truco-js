@@ -3,12 +3,18 @@ import { expect, it } from "vitest";
 import { csv, playAchievements, readIds, sheets } from "../../../scripts/play-achievements.ts";
 
 it("makes files Google Play takes: no repeated names, no commas, no more points than it gives", async () => {
-  const all = await playAchievements();
+  // Of every game, those the app doesn't have yet too.
+  const all = await playAchievements(() => true);
   for (const file of Object.values(sheets(all)))
     expect(String(file).trimEnd().split("\n")).toHaveLength(all.length);
   for (const names of [all.map((a) => a.key), all.map((a) => a.es.name)])
     expect(new Set(names).size).toBe(all.length);
   expect(() => csv([["one, two"]])).toThrow();
+});
+
+it("has only the games that are in the app", async () => {
+  const keys = (await playAchievements()).map(({ key }) => key.split(".")[0]);
+  expect(new Set(keys)).toEqual(new Set(["truco"]));
 });
 
 it("reads the ids Google Play gave, whatever it did to the names", () => {

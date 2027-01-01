@@ -1,6 +1,8 @@
-import { fireEvent, render, screen } from "@testing-library/svelte";
+import { fireEvent, render, screen, within } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { countOf } from "$lib/achievements/award";
+import type { Achievement } from "$lib/achievements/levels";
 import { setLocale } from "$lib/i18n.svelte";
 import { resetNav } from "$lib/setup/testNav.svelte";
 import BolitaHome from "./BolitaHome.svelte";
@@ -159,18 +161,21 @@ describe("the table", () => {
   });
 
   it("ends at the third miss with the record, and plays again", async () => {
-    const { session } = started({ found: 5, missed: 2, at: 1 });
+    const { session } = started({ found: 5, missed: 2, at: 1, run: 1, bestRun: 3 });
     render(BolitaTable, { session });
     session.attach(silent().show);
     await session.shuffle();
     await session.choose((rightPlace(session) + 1) % 4);
     await tick();
-    const result = screen.getByRole("dialog", { name: "Se te escapó tres veces" });
-    expect(result.textContent).toContain("5 bolitas encontradas");
+    // Five are a record here, the first game with these options.
+    const result = screen.getByRole("dialog", { name: "¡Nuevo récord!" });
+    expect(within(result).getByTestId("final-score").textContent).toMatch(/Encontradas\s*5/);
+    expect(within(result).getByTestId("end-racha").textContent).toContain("3 seguidas");
+    expect(countOf("bolita", { id: "encontradas" } as Achievement)).toBe(5);
     expect(gameSave.load()).toBeNull();
     await fireEvent.click(screen.getByRole("button", { name: "Otra partida" }));
     expect(session.game).toMatchObject({ found: 0, missed: 0, at: null, options: OPTIONS });
-    expect(screen.queryByRole("dialog", { name: "Se te escapó tres veces" })).toBeNull();
+    expect(screen.queryByTestId("game-over")).toBeNull();
   });
 
   it("changes the cups and the speed from its menu", async () => {
@@ -179,7 +184,8 @@ describe("the table", () => {
     const table = silent();
     session.attach(table.show);
     await tick();
-    await fireEvent.click(screen.getByRole("button", { name: "Opciones" }));
+    await fireEvent.click(screen.getByTestId("table-menu"));
+    await fireEvent.click(screen.getByRole("menuitem", { name: "Opciones" }));
     await fireEvent.click(screen.getByRole("radio", { name: "7" }));
     await fireEvent.click(screen.getByRole("radio", { name: "Relámpago" }));
     await fireEvent.click(screen.getByRole("switch", { name: "Dos cambios a la vez" }));

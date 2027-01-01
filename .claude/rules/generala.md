@@ -28,5 +28,6 @@ Rules: `docs/reglamento-generala.md` (G1-G7). There is no official reglamento: i
 ## Frontend
 
 - `show.ts` (`DiceShow`) is what the table asks of `scene.ts` (3D) or `FlatDice.svelte`.
-- Tap a die to keep it. A box is chosen first and then written. Keys 1 to 5, space and Enter.
+- Tap a die to keep it. A box is chosen first and then written. Keys 1 to 5, space, the arrows (a box) and Enter.
+- `summary.ts` and `achievements.ts` read everything from the sheets.
 - `rules.ts` is checked against the engine with `made.json`.

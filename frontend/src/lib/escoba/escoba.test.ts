@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/svelte";
+import { DEFAULT_TIMING, paceOf } from "$lib/animation";
+import { fireEvent, render, screen, within } from "@testing-library/svelte";
 import { describe, expect, it, vi } from "vitest";
 import { isLocalRequest } from "$lib/local/server";
 import EscobaTable from "./EscobaTable.svelte";
@@ -89,32 +90,83 @@ function table(view: EscobaView, onPlay = vi.fn(), events: EscobaEvent[] = []) {
 }
 
 describe("the escoba table", () => {
-  it("plays a card in two taps: the card, then what it lifts", async () => {
+  const hand = (name: RegExp) =>
+    within(screen.getByTestId("my-hand")).getByRole("button", { name });
+  const felt = (name: string) => within(screen.getByTestId("mesa")).getByRole("button", { name });
+  const take = (name = /Llevarse/) => screen.getByRole<HTMLButtonElement>("button", { name });
+  const tap = (el: HTMLElement) => fireEvent.click(el);
+
+  it("picks with a card the only thing that it can lift, and plays it with the button", async () => {
     const onPlay = table(makeView());
     expect(screen.getByText(/Te toca/)).toBeTruthy();
-    await fireEvent.click(screen.getByRole("button", { name: /7 de oros/ }));
-    const take = screen.getByRole("button", { name: /Llevarse 5 de copas \+ 3 de bastos/ });
-    await fireEvent.click(take);
+    expect(take().disabled).toBe(true);
+    await tap(hand(/7 de oros/));
+    expect(screen.getByTestId("sum").textContent).toMatch(/7 \+ 5 \+ 3 =\s*15/);
+    expect(felt("5 de copas").getAttribute("aria-pressed")).toBe("true");
+    await tap(take());
     expect(onPlay).toHaveBeenCalledWith(c(7, "oro"), [c(5, "copa"), c(3, "basto")]);
   });
 
-  it("plays a card with a single move on a second tap", async () => {
+  it("plays it on a second tap too", async () => {
     const onPlay = table(makeView());
-    const rey = screen.getByRole("button", { name: /12 de espadas/ });
-    await fireEvent.click(rey);
-    await fireEvent.click(rey);
+    await tap(hand(/12 de espadas/));
+    await tap(hand(/12 de espadas/));
     expect(onPlay).toHaveBeenCalledWith(c(12, "espada"), [c(5, "copa")]);
   });
 
-  it("shows the hint in assisted mode, on its card and its option", async () => {
+  it("lets the player pick off the felt what to lift, and plays it only at 15", async () => {
+    const two = { card: c(7, "oro"), escoba: false };
+    const moves = [
+      { ...two, take: [c(5, "copa"), c(3, "basto")] },
+      { ...two, take: [c(10, "oro")] },
+    ];
+    const onPlay = table(makeView({ moves }));
+    await tap(hand(/7 de oros/));
+    await tap(felt("5 de copas"));
+    expect(screen.getByTestId("sum").textContent).toContain("para 15");
+    expect(take().disabled).toBe(true);
+    await tap(felt("3 de bastos"));
+    await tap(take());
+    expect(onPlay).toHaveBeenCalledWith(c(7, "oro"), moves[0].take);
+  });
+
+  it("leaves on the table a card that lifts nothing, and says so", async () => {
+    const onPlay = table(makeView({ moves: [{ card: c(2, "copa"), take: [], escoba: false }] }));
+    await tap(hand(/2 de copas/));
+    expect(screen.getByTestId("sum").textContent).toContain("queda en la mesa");
+    await tap(screen.getByRole("button", { name: /Dejarla en la mesa/ }));
+    expect(onPlay).toHaveBeenCalledWith(c(2, "copa"), []);
+  });
+
+  it("is played with the keys, which Tab hides", async () => {
+    const onPlay = table(makeView());
+    expect(within(screen.getByTestId("my-hand")).getAllByTestId("key")).toHaveLength(3);
+    await fireEvent.keyDown(window, { key: "Tab" });
+    expect(screen.queryAllByTestId("key")).toEqual([]);
+    await fireEvent.keyDown(window, { key: "Tab" });
+    await fireEvent.keyDown(window, { key: "2" });
+    await fireEvent.keyDown(window, { key: "Enter" });
+    expect(onPlay).toHaveBeenCalledWith(c(12, "espada"), [c(5, "copa")]);
+  });
+
+  it("plays a card let go over the felt", async () => {
+    const onPlay = table(makeView());
+    const card = hand(/12 de espadas/);
+    const at = (type: string, x: number, y: number) =>
+      fireEvent(card, new MouseEvent(type, { bubbles: true, clientX: x, clientY: y }));
+    await at("pointerdown", 0, 300);
+    await at("pointermove", 0, 100);
+    await at("pointerup", 0, 100);
+    expect(onPlay).toHaveBeenCalledWith(c(12, "espada"), [c(5, "copa")]);
+  });
+
+  it("shows a lesson's hint, on its card and in words", () => {
     const hint = { card: c(2, "copa"), take: [c(3, "basto"), c(10, "oro")], escoba: false };
     table(makeView({ assisted: true, hint }));
     expect(screen.getByTestId("hint").textContent).toContain(
       "Pista: jugá el 2 de copas y levantá 3 de bastos + 10 de oros.",
     );
     expect(screen.getAllByTestId("hint-card")).toHaveLength(1);
-    await fireEvent.click(screen.getByRole("button", { name: /2 de copas/ }));
-    expect(screen.getByRole("button", { name: /Pista.*Llevarse 3 de bastos/ })).toBeTruthy();
   });
 
   it("hints a card that stays on the table, and nothing off turn", () => {
@@ -132,8 +184,7 @@ describe("the escoba table", () => {
   it("lets nothing be played out of turn", async () => {
     const onPlay = table(makeView({ to_act: 1 }));
     expect(screen.getByText("Juega Beto")).toBeTruthy();
-    const card = screen.getByRole("button", { name: /7 de oros/ }) as HTMLButtonElement;
-    expect(card.disabled).toBe(true);
+    expect((hand(/7 de oros/) as HTMLButtonElement).disabled).toBe(true);
     expect(onPlay).not.toHaveBeenCalled();
   });
 
@@ -146,33 +197,53 @@ describe("the escoba table", () => {
     expect(screen.getByText("¡Escoba de Beto!")).toBeTruthy();
   });
 
-  it("shows the count between hands and the winner at the end", () => {
-    const count = (team: number, total: number): TeamCount =>
-      ({
-        team,
-        cards: 20,
-        oros: 5,
-        siete_de_oro: team === 0,
-        setenta: 70,
-        escobas: team,
-        points_cartas: 0,
-        points_oros: 0,
-        points_siete: team === 0 ? 1 : 0,
-        points_setenta: 0,
-        total,
-      }) as unknown as TeamCount;
+  const count = (team: number, total: number): TeamCount => ({
+    team,
+    cards: 20,
+    oros: 5,
+    siete_de_oro: team === 0,
+    setenta: 70,
+    escobas: team,
+    points_cartas: 0,
+    points_oros: 0,
+    points_siete: team === 0 ? 1 : 0,
+    points_setenta: 0,
+    total,
+  });
+  const over = {
+    to_act: null,
+    last_count: [count(0, 1), count(1, 1)],
+    my_cards: [],
+    moves: [],
+  };
+
+  it("shows the count between hands", () => {
+    table(makeView(over));
+    expect(screen.getByTestId("count").textContent).toContain("Siete de oro");
+    expect(screen.queryByTestId("game-over")).toBeNull();
+  });
+
+  it("ends with who won, what stood out and the last count", () => {
+    const stats = (seat: number, escobas: number) => ({
+      seat,
+      cards: 60,
+      escobas,
+      best_escobas: escobas,
+      sietes: seat,
+    });
     table(
       makeView({
-        to_act: null,
+        ...over,
         score: [16, 8],
-        last_count: [count(0, 1), count(1, 1)],
         finished: true,
         winner: 0,
-        my_cards: [],
-        moves: [],
+        player_stats: [stats(0, 3), stats(1, 1)],
       }),
     );
-    expect(screen.getByText("¡Partida para Ana!")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "¡Ganaste!" })).toBeTruthy();
+    expect(screen.getByTestId("end-escobas").textContent).toContain("Ana hizo 3 escobas");
+    expect(screen.getByTestId("end-sietes").textContent).toContain("Beto");
+    expect(screen.getByRole("tab", { name: "La cuenta" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Nueva partida" }).getAttribute("href")).toBe(
       "/escoba",
     );
@@ -242,7 +313,7 @@ describe("escoba's words and beats", () => {
     const mine = stepBeat({ index: 1, seat: 0, events: [ev("jugar")], view }, 0);
     const theirs = stepBeat({ index: 2, seat: 1, events: [ev("jugar"), ev("escoba")], view }, 0);
     expect(mine.think).toBe(0);
-    expect(theirs.think).toBe(TIMES.think.ms);
+    expect(theirs.think).toBe(TIMES.think.ms * paceOf(DEFAULT_TIMING));
     expect(theirs.kind).toBe("jugar");
     expect(theirs.ms - theirs.think).toBeGreaterThan(mine.ms);
   });

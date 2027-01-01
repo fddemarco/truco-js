@@ -480,6 +480,13 @@ describe("Modo Fiesta (B7)", () => {
     expect(parseGame({ ...game, round: -1 })).toBeNull();
     const { cups, speed, length, double } = options();
     const old = { options: { cups, speed, length, double }, seed: 1, at: 0, found: 2, missed: 1 };
-    expect(parseGame(old)).toEqual({ ...old, options: options(), round: 0, deck: [] });
+    expect(parseGame(old)).toEqual({
+      ...old,
+      options: options(),
+      round: 0,
+      deck: [],
+      run: 0,
+      bestRun: 0,
+    });
   });
 });

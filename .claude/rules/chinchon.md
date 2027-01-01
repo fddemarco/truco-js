@@ -24,10 +24,12 @@ Rules: `docs/reglamento-chinchon.md` (C1-C9), from the Juegos Bonaerenses' Chin-
 - `app/chinchon/melds.py`: `arrange` puts a hand in the juegos that leave the fewest points, and `lay_down` lays everyone's at a cut, with the lay-offs. The app does it, not the players.
 - What others can't see: the draws from the mazo, and the card put face down to cut.
 - A comodín is a card with the suit `comodin`.
+- `player_stats` (the whole partida) are kept by the session, not by the engine: older saves have none. Conga has them too, but no achievements.
 - After changing the engine: `make golden`, and the port in `lib/chinchon/sim/` has to replay the games.
 
 ## Frontend
 
-- `ChinchonTable.svelte`: tap the mazo or the pozo to draw; pick a card, then Tirar (or tap it again) or Cortar, which says what the cut is worth. ✂ marks the cards that can cut.
+- `ChinchonTable.svelte`, on the kit's `CardTable`: tap the mazo or the pozo to draw; pick a card, then Tirar (or let it go over the felt), or Cortar, which says what the cut is worth and takes two taps. ✂ marks the cards that can cut.
+- `HandResult.svelte` is how everyone laid down, between hands and in the end's second tab.
 - `rules.ts` is a small port of `melds.py`, for the lessons.
 - `variants.ts` has what the table says for chinchón and for conga (`variantOf(view)`).

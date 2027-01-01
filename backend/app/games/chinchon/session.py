@@ -25,6 +25,7 @@ from app.games.chinchon.schemas import (
     ChinchonCreate,
     ChinchonMoveView,
     ChinchonPlay,
+    ChinchonPlayerStats,
     ChinchonSeatView,
     ChinchonStepView,
     ChinchonView,
@@ -155,6 +156,7 @@ class ChinchonSession(TableGame[ChinchonView]):
         self._shown = 0  # the current hand's events already in the table's log
         self._shown_partida = 0  # the partida's (eliminado, reenganche, resultado)
         self.assisted = assisted
+        self._stats = [ChinchonPlayerStats(seat=i) for i in range(config.players)]
 
     # --- what conga changes ---------------------------------------------------------
 
@@ -306,6 +308,8 @@ class ChinchonSession(TableGame[ChinchonView]):
             last_hand=self._last_hand,
             assisted=self.assisted,
         )
+        if self.finished and self._stats is not None:
+            view.player_stats = self._stats
         if p.party is not None:
             view.party = party_view(p.party, len(p.history))
         if hand is None:
@@ -339,6 +343,7 @@ class ChinchonSession(TableGame[ChinchonView]):
 
     _last_hand: HandResultView | None = None  # the last finished hand, everyone's juegos
     assisted = False  # games saved before hints existed
+    _stats: list[ChinchonPlayerStats] | None = None  # and before they were counted
 
     def _hint_rng(self) -> random.Random:
         """A hint's own dice, seeded by the table's version: the same view gives the same
@@ -370,6 +375,7 @@ class ChinchonSession(TableGame[ChinchonView]):
         self._log_events()
         if hand.finished:
             self._last_hand = hand_result(hand)
+            self._count(hand)
             self.partida.close()
             self._log_events()
             p = self.partida
@@ -383,6 +389,21 @@ class ChinchonSession(TableGame[ChinchonView]):
             if p.finished:
                 log.info("game.finished", game_id=self.id, winner=p.winner, scores=p.scores)
         self._commit(seat)
+
+    def _count(self, hand: Hand) -> None:
+        """What a finished hand adds to each seat's numbers."""
+        if self._stats is None:
+            return
+        for seat in hand.seats:
+            before, points, cut = self._stats[seat], hand.points[seat], seat == hand.cutter
+            # A new one each time: the steps' views keep the old.
+            self._stats[seat] = ChinchonPlayerStats(
+                seat=seat,
+                cuts=before.cuts + cut,
+                menos_diez=before.menos_diez + (cut and points < 0),
+                chinchones=before.chinchones + (cut and hand.chinchon),
+                points=before.points + max(0, points),
+            )
 
     def _log_events(self) -> None:
         """The hand's and the partida's new events into the table's log (and the step being

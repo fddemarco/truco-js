@@ -79,8 +79,15 @@ export interface Player {
   bots: Readonly<Record<number, string>>;
 }
 
-export interface GameAchievements<V extends TableView = TableView> {
+/** A game's own. `V` is what it has at the end: the table's view, or a one-player game. */
+export interface GameAchievements<V = TableView> {
   list: readonly Achievement[];
+  /** Its achievements are worth little in Google Play, which has 2000 points for all the games. */
+  small?: true;
+  /** What counts, over the list, when it isn't just the partidas finished. */
+  intro?: Text;
+  /** What a hazaña asks for, when it isn't just to play without Modo Fiesta. */
+  hazanas?: Text;
   deeds: (view: V, player: Player) => Deed[] | Promise<Deed[]>;
 }
 

@@ -1,44 +1,57 @@
 <script lang="ts">
   import "@fontsource/ranchers/latin-400.css";
+  import type { Snippet } from "svelte";
+  import { ACHIEVEMENTS } from "$lib/achievements/award";
   import { cardSrc } from "$lib/cards";
   import { flags } from "$lib/flags";
   import { GAMES } from "$lib/games";
   import Matchbook from "$lib/hub/Matchbook.svelte";
+  import Matchbox from "$lib/hub/Matchbox.svelte";
+  import { PAINTED } from "$lib/hub/painted";
   import PlaySign from "$lib/hub/PlaySign.svelte";
   import { playersText, t } from "$lib/i18n.svelte";
-  import { TRUCO } from "$lib/setup/truco.svelte";
+  import { setupOf } from "$lib/setup/games";
   import { storyFirst } from "$lib/story/first";
+  import type BigChoice from "./BigChoice.svelte";
   import HomeHeader from "./HomeHeader.svelte";
   import PlayButtons from "./PlayButtons.svelte";
 
-  // Truco's home (/truco), on the hub's table: its matchbook is the one just picked up there,
-  // and says the game's name. Beside it, the two ways to play
-  // (PlayButtons), and two cards for what is one level down: the four, the worst of the deck,
-  // to start learning, and the ancho de espadas, which ends any argument, for the reglamento.
-  // The achievements' is a king. The story, where there is one, is the first of the signs.
+  // A game's home on the hub's table: its box is the one just picked up there,
+  // and says the game's name. Beside it, the ways to play
+  // (PlayButtons), and a card for each thing that is one level down: the four, the worst of the
+  // deck, to start learning, the ancho de espadas, which ends any argument, for the reglamento,
+  // and a king for the achievements. Truco's story, where there is one, is the first of the signs.
+  // A one-player game has no room or bots: it brings its own ways to play, drawn with `PlaySign`.
+  let { game: id = "truco", play }: { game?: string; play?: Snippet<[typeof BigChoice]> } =
+    $props();
 
-  const game = GAMES.find((g) => g.id === "truco")!;
-  const CARDS = [
-    {
-      href: "/truco/learn",
-      src: cardSrc(4, "copa"),
-      title: "home.learn",
-      hint: "home.learnHint",
-    },
-    {
-      href: "/truco/rules",
-      src: cardSrc(1, "espada"),
-      title: "home.rules",
-      hint: "home.rulesHint",
-    },
-    {
-      href: "/truco/achievements",
-      src: cardSrc(12, "oro"),
-      title: "achievements.title",
-      hint: "achievements.homeHint",
-    },
-  ] as const;
-  const cards = CARDS.filter((c) => flags.achievements || c.title !== "achievements.title");
+  const game = $derived(GAMES.find((g) => g.id === id)!);
+  const isTruco = $derived(id === "truco");
+  const cards = $derived(
+    [
+      {
+        href: `/${id}/learn`,
+        src: cardSrc(4, "copa"),
+        title: t("home.learn"),
+        hint: t(isTruco ? "home.learnHint" : "gameHome.learnHint"),
+        on: game.lessons !== false,
+      },
+      {
+        href: `/${id}/rules`,
+        src: cardSrc(1, "espada"),
+        title: t("home.rules"),
+        hint: t(isTruco ? "home.rulesHint" : "gameHome.rulesHint"),
+        on: true,
+      },
+      {
+        href: `/${id}/achievements`,
+        src: cardSrc(12, "oro"),
+        title: t("achievements.title"),
+        hint: t("achievements.homeHint"),
+        on: flags.achievements && !!ACHIEVEMENTS[id],
+      },
+    ].filter((card) => card.on),
+  );
 </script>
 
 <div class="home relative mx-auto max-w-5xl">
@@ -46,19 +59,27 @@
 
   <div class="layout">
     <h1 class="sr-only">{game.name}</h1>
-    <div class="book"><Matchbook {game} big /></div>
+    <div class="book">
+      {#if PAINTED[id]?.shape === "book"}<Matchbook {game} big />{:else}<Matchbox {game} />{/if}
+    </div>
     <div class="intro">
-      <p>{t("home.tagline")}</p>
+      <p>{t(isTruco ? "home.tagline" : game.hint)}</p>
       <p class="mt-1 font-bold">{playersText(game.players)}</p>
     </div>
-    <div class="play"><PlayButtons game={TRUCO} choice={PlaySign} {...storyFirst()} /></div>
+    <div class="play">
+      {#if play}{@render play(PlaySign)}{:else}<PlayButtons
+          game={setupOf(id)}
+          choice={PlaySign}
+          {...isTruco ? storyFirst() : {}}
+        />{/if}
+    </div>
     <nav class="more" style:--cards={cards.length} aria-label={t("nav.menu")}>
       {#each cards as card (card.href)}
         <a href={card.href} class="card-link">
           <img src={card.src} alt="" />
           <span class="min-w-0">
-            <span class="name">{t(card.title)}</span>
-            <span class="block text-sm leading-snug">{t(card.hint)}</span>
+            <span class="name">{card.title}</span>
+            <span class="block text-sm leading-snug">{card.hint}</span>
           </span>
         </a>
       {/each}

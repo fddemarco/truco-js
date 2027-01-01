@@ -223,21 +223,27 @@ describe("the hint", () => {
 });
 
 describe("the end", () => {
-  it("shows who won and every sheet", () => {
-    const seats = [seat(0, { full: 30 }), seat(1, { poker: 40 })];
+  const end = () => screen.getByTestId("game-over");
+
+  it("shows who won, what stood out and every sheet", () => {
+    const seats = [seat(0, { full: 30, uno: 0 }), seat(1, { poker: 45 })];
     table(makeView({ seats, to_act: null, winners: [1], finished: true }));
-    const end = screen.getByTestId("end");
-    expect(end.textContent).toContain("¡Partida para Beto!");
-    expect(within(end).getByTestId("total-1").textContent).toBe("40");
+    expect(screen.getByRole("heading", { name: "Perdiste" })).toBeTruthy();
+    expect(screen.getByTestId("end-casilla").textContent).toContain("Beto anotó 45 en Póker");
+    expect(screen.getByTestId("end-servidas").textContent).toContain("Beto sacó 1");
+    expect(screen.getByTestId("end-tachadas").textContent).toContain("Ana tachó 1");
+    expect(screen.queryByTestId("end-generalas")).toBeNull();
+    expect(screen.getByRole("tab", { name: "Planilla" })).toBeTruthy();
+    expect(within(end()).getByTestId("total-1").textContent).toBe("45");
   });
 
   it("says a generala servida won it (G5.2), and who tied (G7.3)", () => {
     const over = { to_act: null, finished: true };
     const { unmount } = table(makeView({ ...over, winners: [0], servida: 0 }));
-    expect(screen.getByTestId("end").textContent).toContain("Generala servida");
+    expect(end().textContent).toContain("Generala servida");
     unmount();
     table(makeView({ ...over, winners: [0, 1] }));
-    expect(screen.getByTestId("end").textContent).toContain("Empate: Ana, Beto");
+    expect(end().textContent).toContain("Empate: Ana, Beto");
   });
 
   it("gives a spectator no buttons, and everyone's sheet a tap away", async () => {

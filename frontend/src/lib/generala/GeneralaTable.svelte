@@ -8,9 +8,11 @@
   import type { Insets } from "$lib/stage/stage";
   import StageCanvas from "$lib/stage/StageCanvas.svelte";
   import { hasWebGL } from "$lib/stage/webgl";
+  import Key from "$lib/table/Key.svelte";
+  import { tableKeys } from "$lib/table/keys.svelte";
+  import Summary from "$lib/table/Summary.svelte";
   import TableMenu from "$lib/table/TableMenu.svelte";
   import Boxes from "./Boxes.svelte";
-  import EndPanel from "./EndPanel.svelte";
   import FlatDice from "./FlatDice.svelte";
   import Planilla from "./Planilla.svelte";
   import { GENERALA_GUIDE } from "./guide";
@@ -18,6 +20,7 @@
   import rulesEs from "./rules/es.md?raw";
   import { paceAt } from "./session.svelte";
   import type { DiceShow } from "./show";
+  import { summaryOf } from "./summary";
   import { boxName, eventText } from "./text";
   import { DICE, type Box, type GeneralaEvent, type GeneralaView } from "./types";
 
@@ -198,20 +201,30 @@
   /** Whose boxes an upright phone shows: this player's, or for who only watches, the turn's. */
   const own = $derived(view.seats[me ?? turn ?? 0]);
 
-  function onKey(e: KeyboardEvent) {
-    if (e.altKey || e.ctrlKey || e.metaKey || !running) return;
-    const on = e.target instanceof HTMLElement ? e.target : null;
-    if (on?.closest("dialog, input, textarea, select")) return;
-    if (/^[1-5]$/.test(e.key)) pick(Number(e.key) - 1);
-    else if (e.key === " " && !on?.closest("button, a")) {
-      e.preventDefault();
-      roll();
-    } else if (e.key === "Enter" && !on?.closest("button, a")) write();
-    else if (e.key === "Escape") [chosen, sheetOpen] = [null, false];
+  /** The next open box, or the one before. */
+  function step(by: number) {
+    const open = view.boxes.filter((box) => worth[box] !== undefined);
+    if (!canWrite || !open.length) return;
+    const at = chosen ? open.indexOf(chosen) + by : by > 0 ? 0 : -1;
+    chosen = open.at(at % open.length)!;
   }
+  const keydown = tableKeys(() =>
+    running
+      ? {
+          ...Object.fromEntries(DICE.map((i) => [String(i + 1), () => pick(i)])),
+          " ": roll,
+          enter: write,
+          arrowright: () => step(1),
+          arrowdown: () => step(1),
+          arrowleft: () => step(-1),
+          arrowup: () => step(-1),
+          escape: () => ([chosen, sheetOpen] = [null, false]),
+        }
+      : {},
+  );
 </script>
 
-<svelte:window onkeydown={onKey} />
+<svelte:window onkeydown={keydown} />
 
 <div class="table-panel stage fixed inset-0 z-30 text-amber-50 select-none">
   <MascotFloor game="generala" gameId={view.id} over={view.finished} ceiling={dock} />
@@ -246,10 +259,11 @@
 
   <header class="bar" bind:this={bar}>
     <TableMenu home="/generala" guide={GENERALA_GUIDE} {rules} />
-    <ScreenButton class="rounded-full bg-black/40 p-1.5 text-amber-50 hover:bg-black/60" />
+    <ScreenButton class="table-corner" />
     <button
       type="button"
       class="scores"
+      class:crowd={view.seats.length > 3}
       aria-label={t("generala.openSheet")}
       onclick={() => (sheetOpen = true)}
       data-testid="scores"
@@ -259,12 +273,15 @@
           <Avatar
             character={s.character}
             label={s.name}
-            class="{view.seats.length > 4 ? 'w-5' : 'w-7'} shrink-0"
+            class="{view.seats.length > 3 ? 'w-6' : 'w-7'} shrink-0"
           />
           <b>{s.total}</b>
         </span>
       {/each}
-      <Icon name="chevronRight" class="h-4 w-4 shrink-0 opacity-70" />
+      {#if view.seats.length <= 3}<Icon
+          name="chevronRight"
+          class="h-4 w-4 shrink-0 opacity-70"
+        />{/if}
     </button>
   </header>
 
@@ -306,11 +323,11 @@
           class="tool"
           class:main={!chosen && left > 0}
           disabled={!canRoll}
-          title="{t('generala.roll')} (␣)"
           onclick={roll}
         >
           {t("generala.roll")}
           {#if rolls > 0 && left > 0}<small>{t("generala.left", { n: left })}</small>{/if}
+          {#if canRoll}<Key k="␣" />{/if}
         </button>
         <button
           type="button"
@@ -322,6 +339,7 @@
         >
           {chosen && !worth[chosen] ? t("generala.crossOut") : t("generala.writeIt")}
           {#if chosen}<small>{boxName(chosen)} · {worth[chosen] ?? 0}</small>{/if}
+          {#if canWrite && chosen}<Key k="↵" />{/if}
         </button>
       </div>
     {/if}
@@ -354,8 +372,16 @@
 {/if}
 
 {#if view.finished && !view.ended && !busy && !rolling}
-  <EndPanel {view} />
+  <div class="theme-table fixed inset-0 z-40">
+    <Summary
+      {view}
+      end={summaryOf(view)}
+      cards={false}
+      more={{ label: t("generala.sheet"), body: everySheet }}
+    />
+  </div>
 {/if}
+{#snippet everySheet()}<Planilla {view} turn={null} />{/snippet}
 
 <style>
   .stage {
@@ -401,6 +427,13 @@
     padding: 0.2rem 0.4rem;
     border-radius: 0.9rem;
     background: var(--table-plate);
+  }
+  /* More than three: two rows, so that nobody's points are cut. */
+  .scores.crowd {
+    flex-wrap: wrap;
+  }
+  .crowd .score {
+    flex-basis: 30%;
   }
   .score {
     display: flex;
@@ -461,6 +494,7 @@
     width: 100%;
   }
   .tool {
+    position: relative;
     display: flex;
     min-height: 3.1rem;
     min-width: 0;

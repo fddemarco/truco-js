@@ -1,16 +1,19 @@
 <script lang="ts">
-  import Avatar from "$lib/components/Avatar.svelte";
-  import Hand from "$lib/components/Hand.svelte";
   import PlayingCard from "$lib/components/PlayingCard.svelte";
-  import ScreenButton from "$lib/components/ScreenButton.svelte";
   import { i18n, t } from "$lib/i18n.svelte";
   import PartyReveal from "$lib/components/party/PartyReveal.svelte";
   import TablePartyStrip from "$lib/components/party/TablePartyStrip.svelte";
-  import MascotFloor from "$lib/mascots/MascotFloor.svelte";
-  import TableMenu from "$lib/table/TableMenu.svelte";
+  import CardHand from "$lib/table/CardHand.svelte";
+  import CardTable from "$lib/table/CardTable.svelte";
+  import { spotOf, type Flights } from "$lib/table/flights";
+  import Key from "$lib/table/Key.svelte";
+  import { tableKeys } from "$lib/table/keys.svelte";
+  import ScorePlate from "$lib/table/ScorePlate.svelte";
+  import Summary from "$lib/table/Summary.svelte";
   import CardFace from "./Card.svelte";
-  import HandPanel from "./HandPanel.svelte";
+  import HandResult from "./HandResult.svelte";
   import { CHINCHON_PARTY } from "./party";
+  import { summaryOf } from "./summary";
   import { cardText, eventText } from "./text";
   import { variantOf } from "./variants";
   import {
@@ -24,16 +27,16 @@
     type ChinchonView,
   } from "./types";
 
-  // Chinchón's table, inside the table kit's shell: the other players across the top, the
-  // mazo and the pozo on the felt, this seat's hand at the bottom. On your turn you tap the
-  // mazo or the pozo to draw, then pick a card and throw it (a second tap throws it too) or
-  // cut with it. Conga is played on this same table (`variants.ts`). Buttons keep their place and grey out when they can't be used.
+  // Chinchón on the kit's card table, and conga too (`variants.ts`). On your turn you take from the
+  // mazo or the pozo, then pick a card and throw it, with its button or letting it go over the
+  // felt, or cut with it. Picking never plays, and cutting takes two taps: it can't be undone.
   let {
     view,
     events,
     busy,
     thinking,
     beatSeat,
+    flights = null,
     onDraw,
     onThrow,
     onCut,
@@ -44,15 +47,14 @@
     busy: boolean;
     thinking: boolean;
     beatSeat: number | null;
+    flights?: Flights | null;
     onDraw: (source: "mazo" | "pozo") => void;
     onThrow: (card: Card) => void;
     onCut: (card: Card) => void;
   } = $props();
   const variant = $derived(variantOf(view));
   const rules = $derived(variant.rules[i18n.locale === "en" ? "en" : "es"]);
-
-  type Sort = "juegos" | "palo" | "numero";
-  const SORTS: Sort[] = ["juegos", "palo", "numero"];
+  const SOURCES = ["mazo", "pozo"] as const;
 
   const me = $derived(view.me ?? null);
   const n = $derived(view.seats.length);
@@ -66,24 +68,56 @@
   const drawing = $derived(myTurn && view.phase === "robar");
   const throwing = $derived(myTurn && view.phase === "tirar");
 
-  let sort = $state<Sort>("juegos");
-  let selected = $state<Card | null>(null);
-  // Unpick a card that left the hand, or when the turn passes.
-  $effect(() => {
-    if (selected && !view.my_cards.some((c) => sameCard(c, selected!))) selected = null;
-    if (!throwing) selected = null;
-  });
+  // --- the hand: how it is sorted, and the card picked --------------------------------------
 
-  /** The hand in groups: each juego, then the loose cards; or one group in a plain order. */
-  const groups = $derived.by((): { cards: Card[]; juego: boolean }[] => {
-    if (sort === "palo") return [{ cards: bySuit(view.my_cards), juego: false }];
-    if (sort === "numero") return [{ cards: byNumber(view.my_cards), juego: false }];
+  type Sort = "juegos" | "palo" | "numero";
+  const SORTS: Sort[] = ["juegos", "palo", "numero"];
+  let sort = $state<Sort>("juegos");
+  /** The player's own order, once they moved a card. */
+  let order = $state.raw<string[] | null>(null);
+
+  const sorted = $derived.by((): { cards: Card[]; joined: boolean }[] => {
+    if (sort === "palo") return [{ cards: bySuit(view.my_cards), joined: false }];
+    if (sort === "numero") return [{ cards: byNumber(view.my_cards), joined: false }];
     const a = view.arrangement;
-    if (!a) return [{ cards: view.my_cards, juego: false }];
+    if (!a) return [{ cards: view.my_cards, joined: false }];
     return [
-      ...a.melds.map((m) => ({ cards: m, juego: true })),
-      { cards: bySuit(a.loose), juego: false },
+      ...a.melds.map((m) => ({ cards: m as Card[], joined: true })),
+      { cards: bySuit(a.loose), joined: false },
     ].filter((g) => g.cards.length);
+  });
+  const groups = $derived.by(() => {
+    if (!order) return sorted;
+    const places = order;
+    // One just drawn goes last.
+    const at = (c: Card) => (places.indexOf(cardKey(c)) + 99) % 99;
+    return [{ cards: [...view.my_cards].sort((a, b) => at(a) - at(b)), joined: false }];
+  });
+  const shown = $derived(groups.flatMap((g) => g.cards));
+  function nextSort() {
+    if (!order) sort = SORTS[(SORTS.indexOf(sort) + 1) % SORTS.length];
+    order = null;
+  }
+  function moveCard(c: Card, to: number) {
+    const keys = shown.map(cardKey).filter((k) => k !== cardKey(c));
+    keys.splice(to, 0, cardKey(c));
+    order = keys;
+  }
+
+  let selected = $state.raw<Card | null>(null);
+  let cutting = $state(false);
+  // Unpick a card that left the hand, or when the turn passes; a new hand is sorted again.
+  $effect(() => {
+    if (!throwing || (selected && !view.my_cards.some((c) => sameCard(c, selected!))))
+      selected = null;
+  });
+  $effect(() => {
+    void cardKey(selected ?? { number: 0, suit: "" });
+    cutting = false;
+  });
+  $effect(() => {
+    void view.hand_number;
+    order = null;
   });
 
   const options = $derived(selected && throwing ? movesOf(view.moves, selected) : []);
@@ -94,14 +128,48 @@
   const canDraw = (source: "mazo" | "pozo") =>
     drawing && view.moves.some((m) => m.kind === "robar" && m.source === source);
 
-  const cutLabel = $derived.by(() => {
-    if (!cutMove) return t("chinchon.cut");
+  const cutWorth = $derived.by(() => {
+    if (!cutMove) return null;
     if (cutMove.chinchon) return t(variant.cut);
-    if (cutMove.points === 0 && view.menos_diez) return t("chinchon.cutMenosDiez");
+    if (cutMove.points === 0 && view.menos_diez) return t("chinchon.hand.menosDiez");
     return t("chinchon.cutPoints", { n: cutMove.points ?? 0 });
   });
 
-  // Assisted mode: the server's hint for this turn, on the mazo, the pozo or a card.
+  function pick(c: Card) {
+    selected = selected && sameCard(selected, c) ? null : c;
+  }
+  function throwCard(card = selected) {
+    if (!card || !movesOf(view.moves, card).some((m) => m.kind === "tirar")) return;
+    selected = null;
+    onThrow(card);
+  }
+  function cut() {
+    if (!selected || !cutMove) return;
+    if (!cutting) {
+      cutting = true;
+      return;
+    }
+    const card = selected;
+    selected = null;
+    onCut(card);
+  }
+  const draw = (source: "mazo" | "pozo") => canDraw(source) && onDraw(source);
+
+  const keydown = tableKeys(() => ({
+    ...(throwing
+      ? Object.fromEntries(shown.map((c, i) => [String(i + 1), () => pick(c)]))
+      : undefined),
+    m: () => draw("mazo"),
+    p: () => draw("pozo"),
+    t: () => throwing && throwCard(),
+    c: cut,
+    o: nextSort,
+    escape: () => (selected = null),
+  }));
+
+  // --- words --------------------------------------------------------------------------------
+
+  // A lesson: the server's hint for this turn, on the mazo, the pozo or a card.
   const hint = $derived(myTurn ? (view.hint ?? null) : null);
   const hintSource = (source: "mazo" | "pozo") => hint?.kind === "robar" && hint.source === source;
   const isHintCard = (c: Card) =>
@@ -113,30 +181,6 @@
     return t(hint.kind === "cortar" ? "chinchon.hint.cortar" : "chinchon.hint.tirar", { card });
   });
 
-  function pick(c: Card) {
-    if (!throwing) return;
-    if (selected && sameCard(selected, c)) {
-      // A second tap throws it, unless it could also cut: then the buttons decide.
-      if (throwMove && !cutMove) throwCard();
-      return;
-    }
-    selected = c;
-  }
-
-  function throwCard() {
-    if (!selected || !throwMove) return;
-    const card = selected;
-    selected = null;
-    onThrow(card);
-  }
-
-  function cut() {
-    if (!selected || !cutMove) return;
-    const card = selected;
-    selected = null;
-    onCut(card);
-  }
-
   // What to do with the card in hand: the mano opens conga's pozo, and a hand low enough to
   // cut says why it may not yet.
   const throwPrompt = $derived.by(() => {
@@ -145,290 +189,284 @@
   });
 
   const line = $derived.by(() => {
-    const shown = events.length ? events : view.events.slice(-2);
-    const texts = shown.map((e) => eventText(e, view)).filter((x): x is string => x !== null);
+    const now = thinking ? [] : events.length ? events : view.events.slice(-2);
+    const texts = now.map((e) => eventText(e, view)).filter((x): x is string => x !== null);
     return texts.at(-1) ?? null;
   });
-  const chinchon = $derived(events.some((e) => e.kind === "chinchon"));
+  const won = $derived(!thinking && events.some((e) => e.kind === "chinchon"));
 
   const handOver = $derived(view.phase === "terminada" || view.finished);
   const showHand = $derived(!view.ended && handOver && !busy && view.last_hand !== null);
-  // Card width on the felt and in the hand: eight cards and the gaps between juegos fit a
-  // phone's width.
-  const handCard = "width: min(4.75rem, calc((100vw - 3rem) / 8.6))";
   const seatName = (seat: number) => view.seats[seat]?.name ?? "";
+  const isDrawn = (c: Card) => !!view.drawn && sameCard(view.drawn, c);
+  const nameOf = (c: Card) =>
+    variant.wild(c, view) ? `${cardText(c)}, ${t("chinchon.wild")}` : cardText(c);
 </script>
 
-<div
-  class="theme-table table-panel fixed inset-0 z-30 flex flex-col gap-2 overflow-hidden p-2 pt-[max(0.5rem,env(safe-area-inset-top))] text-amber-50 select-none"
+<svelte:window onkeydown={keydown} />
+
+<CardTable
+  {view}
+  home={variant.home}
+  guide={variant.guide}
+  {rules}
+  {others}
+  playing={me !== null}
+  turn={view.to_act ?? null}
+  dealer={view.dealer ?? null}
+  dealerLabel={t("chinchon.dealer")}
+  thinking={thinking ? beatSeat : null}
+  {line}
+  loud={won}
+  {flights}
 >
-  <MascotFloor game={view.game} gameId={view.id} over={view.finished} />
-  <!-- the score: every player against the limit -->
-  <header class="flex items-start gap-2 text-xs">
-    <TableMenu home={variant.home} guide={variant.guide} {rules} />
-    <div
-      class="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-1.5"
-      data-testid="score"
+  {#snippet score()}
+    {#each view.seats as s (s.seat)}
+      <ScorePlate name={s.name} value={s.score} of={view.limit} mine={s.seat === me} out={s.out} />
+    {/each}
+    {#if view.party}
+      <TablePartyStrip
+        party={view.party}
+        catalogue={CHINCHON_PARTY}
+        sideName={seatName}
+        nextText={(n) => t("chinchon.party.next", { n: n + 1 })}
+      />
+    {/if}
+  {/snippet}
+  {#snippet note(s)}
+    {#if s.out}<span class="text-rose-200">{t("chinchon.out")}</span>
+    {:else if s.rejoined}{t("chinchon.rejoined")}{/if}
+  {/snippet}
+  {#snippet cards(s)}
+    {#each { length: s.cards } as _, i (i)}<PlayingCard
+        faceDown
+        class="w-5 {i ? '-ml-4' : ''}"
+      />{/each}
+  {/snippet}
+
+  {#snippet felt()}
+    <span class="absolute top-2 left-1/2 -translate-x-1/2 text-xs text-emerald-50/80"
+      >{t("chinchon.handNumber", { n: view.hand_number })}</span
     >
-      {#each view.seats as s (s.seat)}
-        <div
-          class="rounded-full px-2.5 py-1 {s.seat === me
-            ? 'bg-amber-400/25 ring-1 ring-amber-300/60'
-            : 'bg-black/30'} {s.out ? 'opacity-50' : ''}"
-        >
-          <span class="font-semibold {s.out ? 'line-through' : ''}">{s.name}</span>
-          <span class="ml-1 font-black tabular-nums">{s.score}</span>
-          <span class="text-amber-100/60">/ {view.limit}</span>
+    <div class="stacks">
+      {#each SOURCES as source (source)}
+        {@const pozo = source === "pozo" ? view.pozo : null}
+        <div class="stack">
+          <button
+            type="button"
+            class="source"
+            class:can={canDraw(source)}
+            class:hinted={hintSource(source)}
+            data-hint={hintSource(source) || undefined}
+            data-draw
+            data-spot={source}
+            data-card
+            disabled={!canDraw(source)}
+            aria-label={source === "mazo"
+              ? t("chinchon.mazo")
+              : pozo
+                ? `${t("chinchon.pozo")}: ${cardText(pozo)}`
+                : t("chinchon.emptyPozo")}
+            onclick={() => draw(source)}
+          >
+            {#if source === "mazo" && view.stock > 1}
+              <PlayingCard faceDown class="absolute top-1 left-1 w-full opacity-70" />
+            {/if}
+            {#if source === "mazo" && view.stock > 0}
+              <PlayingCard faceDown class="relative w-full" />
+            {:else if pozo}
+              <span class="block" data-spot={spotOf(cardKey(pozo))}
+                ><CardFace card={pozo} class="w-full" /></span
+              >
+            {:else}
+              <span class="empty"></span>
+            {/if}
+            {#if canDraw(source)}<Key k={source === "mazo" ? "M" : "P"} />{/if}
+          </button>
+          <span
+            >{source === "mazo"
+              ? t("chinchon.mazoCount", { n: view.stock })
+              : t("chinchon.pozo")}</span
+          >
         </div>
       {/each}
-      <span class="text-amber-100/60">{t("chinchon.handNumber", { n: view.hand_number })}</span>
-      {#if view.party}
-        <TablePartyStrip
-          party={view.party}
-          catalogue={CHINCHON_PARTY}
-          sideName={seatName}
-          nextText={(n) => t("chinchon.party.next", { n: n + 1 })}
-        />
-      {/if}
     </div>
-    <ScreenButton class="rounded-full bg-black/30 p-1.5 text-amber-50 hover:bg-black/45" />
-  </header>
+  {/snippet}
 
-  <!-- the other players -->
-  <section class="flex justify-around gap-1">
-    {#each others as s (s.seat)}
-      <div
-        class="flex min-w-0 flex-col items-center rounded-xl px-1 py-1 transition {view.to_act ===
-        s.seat
-          ? 'bg-amber-300/20 ring-2 ring-amber-300'
-          : ''} {s.out ? 'opacity-40 grayscale' : ''}"
-        data-testid="seat-{s.seat}"
+  {#snippet prompt()}
+    {#if hintText}
+      <span class="font-semibold text-emerald-200" data-testid="hint">💡 {hintText}</span>
+    {:else if cutting}
+      <span class="font-semibold text-amber-300">{t("chinchon.cutSure")}</span>
+    {:else if drawing}
+      <span class="text-amber-200">{t("chinchon.yourTurn")} · {t("chinchon.drawHint")}</span>
+    {:else if throwing}
+      <span class="text-amber-200">{throwPrompt}</span>
+    {:else if view.to_act !== null && view.to_act !== undefined && !handOver}
+      <span class="text-amber-100/80"
+        >{view.to_act === me
+          ? t("chinchon.yourTurn")
+          : t("chinchon.turnOf", { name: view.seats[view.to_act].name })}</span
       >
-        <div class="relative">
-          <Avatar character={s.character} label={s.name} class="w-12 sm:w-16" />
-          {#if view.dealer === s.seat}
-            <span
-              class="absolute -right-2 -bottom-1 rounded-full bg-amber-400 px-1.5 text-[0.6rem] font-bold text-amber-950"
-              >{t("chinchon.dealer")}</span
-            >
-          {/if}
-        </div>
-        <span class="max-w-24 truncate text-xs font-semibold">{s.name}</span>
-        {#if s.out}
-          <span class="text-[0.65rem] text-rose-200">{t("chinchon.out")}</span>
-        {:else if s.rejoined}
-          <span class="text-[0.65rem] text-amber-200">{t("chinchon.rejoined")}</span>
-        {/if}
-        <div class="mt-0.5 h-8">
-          {#if s.cards}
-            <Hand cards={s.cards} width={14} label={s.name} />
-          {/if}
-        </div>
-        {#if thinking && beatSeat === s.seat}
-          <span class="animate-pulse text-xs">…</span>
-        {/if}
-      </div>
-    {/each}
-  </section>
+    {/if}
+  {/snippet}
 
-  <!-- the mazo and the pozo -->
-  <section
-    data-solid
-    class="felt-inset relative flex min-h-0 flex-1 items-center justify-center gap-6 rounded-[2rem] p-3 {chinchon
-      ? 'chinchon-flash'
-      : ''}"
-    data-testid="mesa"
-  >
-    <div class="flex flex-col items-center gap-1">
-      <button
-        class="relative rounded-lg transition {canDraw('mazo')
-          ? `ring-4 hover:-translate-y-1 ${hintSource('mazo') ? 'ring-emerald-300' : 'ring-amber-300'}`
-          : ''}"
-        data-hint={hintSource("mazo") || undefined}
-        disabled={!canDraw("mazo")}
-        aria-label={t("chinchon.mazo")}
-        onclick={() => onDraw("mazo")}
-      >
-        {#if view.stock > 1}
-          <PlayingCard faceDown class="absolute top-1 left-1 w-20 opacity-70 sm:w-24" />
-        {/if}
-        {#if view.stock > 0}
-          <PlayingCard faceDown class="relative w-20 sm:w-24" />
-        {:else}
-          <div
-            class="aspect-[2/3] w-20 rounded-lg border-2 border-dashed border-emerald-100/30 sm:w-24"
-          ></div>
-        {/if}
-      </button>
-      <span class="text-xs text-emerald-50/80">{t("chinchon.mazoCount", { n: view.stock })}</span>
-    </div>
-    <div class="flex flex-col items-center gap-1">
-      <button
-        class="rounded-lg transition {canDraw('pozo')
-          ? `ring-4 hover:-translate-y-1 ${hintSource('pozo') ? 'ring-emerald-300' : 'ring-amber-300'}`
-          : ''}"
-        data-hint={hintSource("pozo") || undefined}
-        disabled={!canDraw("pozo")}
-        aria-label={view.pozo
-          ? `${t("chinchon.pozo")}: ${cardText(view.pozo)}`
-          : t("chinchon.emptyPozo")}
-        onclick={() => onDraw("pozo")}
-      >
-        {#if view.pozo}
-          {#key cardKey(view.pozo)}
-            <CardFace card={view.pozo} class="pozo-in w-20 sm:w-24" />
-          {/key}
-        {:else}
-          <div
-            class="aspect-[2/3] w-20 rounded-lg border-2 border-dashed border-emerald-100/30 sm:w-24"
-          ></div>
-        {/if}
-      </button>
-      <span class="text-xs text-emerald-50/80">{t("chinchon.pozo")}</span>
-    </div>
-  </section>
+  {#snippet actions()}
+    <button type="button" class="tool" onclick={nextSort}>
+      {t("chinchon.sort")}
+      <small>{t(order ? "chinchon.sort.mano" : `chinchon.sort.${sort}`)}</small>
+    </button>
+    <button
+      type="button"
+      class="tool main"
+      class:soft={cutting}
+      disabled={!throwMove}
+      onclick={() => throwCard()}
+    >
+      {t("chinchon.throw")}
+      {#if throwMove}<Key k="T" />{/if}
+    </button>
+    <button
+      type="button"
+      class="tool"
+      class:main={cutting}
+      class:cuttable={cutMove}
+      disabled={!cutMove}
+      onclick={cut}
+    >
+      {cutting ? t("chinchon.cutNow") : t("chinchon.cut")}
+      {#if cutWorth}<small>{cutWorth}</small>
+      {:else if view.arrangement}<small>{t("chinchon.loose", { n: view.arrangement.points })}</small
+        >{/if}
+      {#if cutMove}<Key k="C" />{/if}
+    </button>
+  {/snippet}
 
-  <p
-    class="min-h-6 text-center text-sm font-semibold {chinchon ? 'text-amber-300' : ''}"
-    aria-live="polite"
-  >
-    {line ?? ""}
-  </p>
-
-  <!-- this seat: the prompt, the buttons, then the hand -->
-  {#if me !== null}
-    <section class="flex flex-col items-center gap-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-      {#if hintText}
-        <p class="text-center text-xs font-semibold text-emerald-200" data-testid="hint">
-          💡 {hintText}
-        </p>
-      {/if}
-      <div class="min-h-5 text-center text-sm">
-        {#if drawing}
-          <span class="text-amber-200">{t("chinchon.yourTurn")} · {t("chinchon.drawHint")}</span>
-        {:else if throwing}
-          <span class="text-amber-200">{throwPrompt}</span>
-        {:else if view.to_act !== null && view.to_act !== undefined && !handOver}
-          <span class="text-amber-100/70"
-            >{t("chinchon.turnOf", { name: view.seats[view.to_act].name })}</span
-          >
-        {/if}
-      </div>
-      <div class="flex w-full max-w-md items-center justify-between gap-2">
-        <div class="flex gap-1" role="group" aria-label={t("chinchon.sort")}>
-          {#each SORTS as s (s)}
-            <button
-              class="rounded-full px-2 py-1 text-xs {sort === s
-                ? 'bg-amber-300/30 font-semibold'
-                : 'bg-black/25 text-amber-100/70'}"
-              aria-pressed={sort === s}
-              onclick={() => (sort = s)}>{t(`chinchon.sort.${s}`)}</button
-            >
-          {/each}
-        </div>
-        <div class="flex gap-2">
-          <button class="btn min-h-10" disabled={!throwMove} onclick={throwCard}
-            >{t("chinchon.throw")}</button
-          >
-          <button class="btn btn-primary min-h-10" disabled={!cutMove} onclick={cut}
-            >{cutLabel}</button
-          >
-        </div>
-      </div>
-      <div class="lively flex items-end justify-center gap-2" data-testid="my-hand">
-        {#each groups as g, gi (gi)}
-          <div
-            class="flex gap-0.5 rounded-lg pb-1 {g.juego ? 'border-b-2 border-amber-300/70' : ''}"
-          >
-            {#each g.cards as c (cardKey(c))}
-              {@const isSelected = selected !== null && sameCard(selected, c)}
-              {@const isDrawn =
-                view.drawn !== null && view.drawn !== undefined && sameCard(view.drawn, c)}
-              <button
-                class="relative rounded-lg transition {isSelected
-                  ? '-translate-y-3 ring-4 ring-amber-300'
-                  : throwing
-                    ? 'hover:-translate-y-1'
-                    : ''} {isDrawn && !isSelected ? 'ring-2 ring-sky-300' : ''} {isHintCard(c) &&
-                !isSelected
-                  ? 'ring-2 ring-emerald-300'
-                  : ''}"
-                disabled={!throwing}
-                aria-pressed={isSelected}
-                aria-label={variant.wild(c, view)
-                  ? `${cardText(c)}, ${t("chinchon.wild")}`
-                  : cardText(c)}
-                title={isDrawn ? t("chinchon.drawn") : undefined}
-                onclick={() => pick(c)}
-              >
-                <CardFace card={c} wild={variant.wild(c, view)} style={handCard} />
-                {#if isHintCard(c)}
-                  <span
-                    class="absolute -top-2 -left-1.5 rounded-full bg-emerald-300 px-1 text-[0.65rem]"
-                    title={t("table.hint")}
-                    data-testid="hint-card">💡</span
-                  >
-                {/if}
-                {#if canCut(c)}
-                  <span
-                    class="absolute -top-1.5 -right-1 rounded-full bg-amber-300 px-1 text-[0.6rem] text-amber-950"
-                    aria-hidden="true">✂</span
-                  >
-                {/if}
-              </button>
-            {/each}
-          </div>
-        {/each}
-      </div>
-      <div class="flex items-center gap-2 text-xs text-amber-100/70">
-        <span class="font-semibold">{view.seats[me].name}</span>
-        {#if view.dealer === me}<span
-            class="rounded-full bg-amber-400 px-1.5 font-bold text-amber-950"
-            >{t("chinchon.dealer")}</span
+  {#snippet hand()}
+    <CardHand
+      {groups}
+      label={t("game.myHand")}
+      {nameOf}
+      keyOf={cardKey}
+      usable={() => throwing}
+      {selected}
+      onTap={pick}
+      onDrop={throwCard}
+      onMove={moveCard}
+      ring={(c) =>
+        isHintCard(c) ? "ring-4 ring-emerald-300" : isDrawn(c) ? "ring-2 ring-sky-300" : ""}
+    >
+      {#snippet face(c)}<CardFace card={c} wild={variant.wild(c, view)} class="w-full" />{/snippet}
+      {#snippet badge(c)}
+        {#if isHintCard(c)}<span
+            class="absolute -top-2 -left-1.5 rounded-full bg-emerald-300 px-1 text-xs"
+            title={t("table.hint")}
+            data-testid="hint-card">💡</span
+          >{:else if canCut(c)}<span
+            class="absolute bottom-1 left-1 rounded-full bg-amber-300 px-1 text-xs text-amber-950"
+            aria-hidden="true">✂</span
           >{/if}
-        {#if view.arrangement}
-          <span>· {t("chinchon.loose", { n: view.arrangement.points })}</span>
-        {/if}
-      </div>
-    </section>
-  {/if}
+      {/snippet}
+    </CardHand>
+  {/snippet}
+  {#snippet flying(flight)}
+    {#if flight.card}<CardFace
+        card={flight.card}
+        wild={variant.wild(flight.card, view)}
+        class="w-full"
+      />{:else}<PlayingCard faceDown class="w-full" />{/if}
+  {/snippet}
 
-  {#if showHand}
-    <HandPanel {view} />
+  {#if showHand && !view.finished}
+    <div
+      class="absolute inset-0 z-40 flex items-center justify-center bg-black/50 p-3"
+      role="dialog"
+      aria-label={t("chinchon.hand.title")}
+    >
+      <section
+        class="table-glass flex max-h-full w-full max-w-lg flex-col rounded-2xl p-3 sm:p-4"
+        data-testid="hand-result"
+      >
+        <HandResult {view} />
+        <p class="mt-2 text-center text-xs text-amber-100/70">{t("chinchon.hand.next")}</p>
+      </section>
+    </div>
+  {:else if showHand}
+    <Summary
+      {view}
+      end={summaryOf(view)}
+      more={{ label: t("chinchon.hand.title"), body: lastHand }}
+    />
   {/if}
   {#if view.party}
     <PartyReveal revealed={view.party.revealed} sideName={seatName} catalogue={CHINCHON_PARTY} />
   {/if}
-</div>
+</CardTable>
+
+{#snippet lastHand()}<HandResult {view} />{/snippet}
 
 <style>
-  .chinchon-flash {
-    animation: chinchon calc(1.2s / var(--pace, 1)) ease-out;
+  .stacks {
+    position: absolute;
+    inset: 1.6rem 0.5rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
   }
-  @keyframes chinchon {
-    0% {
-      box-shadow: inset 0 0 0 0 rgb(252 211 77 / 0.9);
+  .stack {
+    display: grid;
+    justify-items: center;
+    gap: 0.35rem;
+    font-size: 0.75rem;
+    color: #ecfdf5;
+  }
+  .source {
+    position: relative;
+    width: min(var(--card), 4.75rem);
+    border-radius: 4% / 2.7%;
+    transition: transform 0.15s ease-out;
+  }
+  .source.can {
+    cursor: pointer;
+    box-shadow: 0 0 0 4px var(--table-accent-lit);
+  }
+  .source.can.hinted {
+    box-shadow: 0 0 0 4px #6ee7b7;
+  }
+  .source.can:hover {
+    transform: translateY(-0.25rem);
+  }
+  .source:focus-visible {
+    outline: 3px solid var(--table-line);
+    outline-offset: 5px;
+  }
+  .empty {
+    display: block;
+    aspect-ratio: 2 / 3.1;
+    border: 2px dashed rgb(236 253 245 / 0.35);
+    border-radius: 0.5rem;
+  }
+  .tool.soft {
+    filter: saturate(0.4);
+  }
+  .tool.cuttable {
+    border-color: var(--table-accent-lit);
+  }
+  @media (min-width: 768px) and (min-height: 501px) {
+    .stacks {
+      gap: 3.5rem;
     }
-    40% {
-      box-shadow: inset 0 0 60px 12px rgb(252 211 77 / 0.7);
-    }
-    100% {
-      box-shadow: var(--table-felt-shade);
+    .source {
+      width: 6.25rem;
     }
   }
-  :global(.pozo-in) {
-    animation: pozo-in calc(0.35s / var(--pace, 1)) ease-out;
-  }
-  @keyframes pozo-in {
-    from {
-      transform: translateY(-1.5rem) rotate(-8deg);
-      opacity: 0;
+  @media (max-height: 500px) {
+    .stacks {
+      inset: 0.3rem 0.5rem 1.6rem;
     }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .chinchon-flash,
-    :global(.pozo-in) {
-      animation: none;
+    .source {
+      width: 3rem;
     }
   }
 </style>

@@ -339,7 +339,8 @@ describe("partida local of the other card games", () => {
       expect(screen.getByTestId("bots").textContent).toContain("Campeón");
       const table = await started();
       expect(table.path).toBe(`/api/${game}`);
-      expect(table.body).toMatchObject({ ...options, assisted: false });
+      expect(table.body).toMatchObject(options);
+      expect(table.body.assisted ?? false).toBe(false);
       expect(table.people).toEqual(["Franco", ...Array(places - 1).fill(null)]);
       const rest = table.body.seats.slice(1);
       if (bot) expect(table.bots).toEqual({ 1: bot });
@@ -356,11 +357,10 @@ describe("partida local of the other card games", () => {
     await click("radio", "101");
     await click("switch", "Menos diez");
     await click("switch", "Reenganche");
-    await click("switch", "Con pistas");
     await click("button", "Cerrar");
     const button = screen.getByRole("button", { name: /Personalizar/ }).textContent;
-    expect(button).toContain("40 cartas, a 101, sin menos diez, reenganche, con pistas");
-    const options = { deck: 40, limit: 101, menos_diez: false, reenganche: true, assisted: true };
+    expect(button).toContain("40 cartas, a 101, sin menos diez, reenganche");
+    const options = { deck: 40, limit: 101, menos_diez: false, reenganche: true };
     expect((await started()).body).toMatchObject(options);
     unmount();
     open("chinchon");

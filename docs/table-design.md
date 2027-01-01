@@ -39,7 +39,7 @@ one above it.
 | Board (`.layer-board`)  | the floor, the felt, the seats, the played cards and the mazo, cards in flight, banners and the deal countdown                                                                                | `--z-board` (0)                   |
 | Controls (`.layer-hud`) | desktop: the rail (☰, scoreboard, Modo Fiesta, prompt) and the dock (TableInputs, the señas bar, the hand, the action panel). Phone: the top bar, the mano strip, the dock, voice and camera | `--z-hud` (10)                    |
 | Panels                  | the menus, the phone's sheet and their backdrop (inside the controls layer, above its other parts)                                                                                            | higher, inside the controls layer |
-| Takeovers               | PartyReveal, GameOver, MatchEnded (a game that ended early), the phone's turn-upright notice; the settings, how to play (`PanelDialog`) and Modo Fiesta's dialogs (fixed, above the scene)    | 50 and up                         |
+| Takeovers               | PartyReveal, EndScreen, MatchEnded (a game that ended early), the phone's turn-upright notice; the settings, how to play (`PanelDialog`) and Modo Fiesta's dialogs (fixed, above the scene)    | 50 and up                         |
 | Unlocked achievements   | a notice at the top of the window, over any page, that leaves by itself (`Unlocked.svelte`, in the root layout)                                                                               | 68                                |
 
 Rules:
@@ -335,6 +335,16 @@ the bottom right on a computer and along the bottom on a phone:
 - **A card keeps its key for the whole mano** (`keptSlots`). With S D F on cards 1 2 3,
   playing the second leaves S and F on the other two.
 
+### Card games on the kit's table
+
+Escoba, chinchón and conga are on `CardTable.svelte` ([why](adr/2027-01-01-a-card-table-of-the-kit.md)), and so is every card game that comes after them.
+
+- **The rows depend only on the screen:** score, players, felt, one line of prompt, one row of actions, hand. What a game has to say goes in one of them, never in a new one.
+- **A tap picks and a button plays.** A second tap plays only where the move is already whole (escoba). What can't be undone takes two taps on its button (Cortar).
+- **What can be touched is the card itself,** on the felt too, never its name on a button.
+- **A card goes from where it was to where it is,** through what it takes. Nobody sees a card that only one player knows.
+- **No hints outside the lessons** ([why](ui-decisions/2027-01-01-hints-are-for-the-lessons.md)).
+
 ### Señas
 
 - **The one held input.** A seña starts once held 0.2 s (`SENA_PRESS_MS`, the camera's too),
@@ -467,7 +477,7 @@ the bottom right on a computer and along the bottom on a phone:
 - **Every team has a name and an animal,** from one list of ten (`src/lib/teams.ts`).
   The animal is a white outline, with no colours nor details inside, in a pose no other has.
 - **The end's title, score, buttons and summary have air between them,** as much as the
-  screen's height allows (`--room` in `GameOver.svelte`).
+  screen's height allows (`--room` in `EndScreen.svelte`).
 
 ## Checklist for a UI change
 

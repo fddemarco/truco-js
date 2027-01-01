@@ -8,6 +8,7 @@
   import { DEVELOPER, flags, readChosen } from "$lib/flags";
   import { awardFor } from "$lib/achievements/award";
   import { unlocked } from "$lib/achievements/notices.svelte";
+  import { paceOf } from "$lib/animation";
   import { profile } from "$lib/profile.svelte";
   import { stage } from "$lib/victory/stage";
   import { off } from "$lib/view";
@@ -238,7 +239,8 @@
       </button>
     </section>
   {:else if view.started}
-    {@render table(view)}
+    <!-- How long a table's own animations last, next to the slowest-looking ×1. -->
+    <div class="contents" style:--pace={paceOf(profile.timing)}>{@render table(view)}</div>
   {/if}
 {/if}
 

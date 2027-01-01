@@ -95,6 +95,18 @@ class TeamCountView(BaseModel):
     total: int
 
 
+class EscobaPlayerStats(BaseModel):
+    """What one seat did in the whole partida, for the end's summary and the achievements."""
+
+    model_config = READ
+
+    seat: int
+    cards: int = 0  # lifted, with its own (and what it was left with at the end, E7.2)
+    escobas: int = 0
+    best_escobas: int = 0  # the most in one hand
+    sietes: int = 0  # sietes de oro lifted
+
+
 class EscobaStepView(BaseModel):
     """One move (a play or a deal) and what it set off, with the table right after it."""
 
@@ -135,6 +147,10 @@ class EscobaView(TableView[EscobaSeatView]):
     assisted: bool = False  # the partida gives hints
     hint: EscobaMoveView | None = None  # assisted: a dificil bot's move, on their turn
     last_count: list[TeamCountView] | None = None  # the last finished hand's count
+    # Once it is over: what each seat did, and the hands where each team took the four points
+    # that are counted (E8.1 to E8.4). Empty in a partida saved before they were counted.
+    player_stats: list[EscobaPlayerStats] = []
+    full_hands: list[int] = []
     winner: int | None = None  # the team that won the partida
     finished: bool = False
     # The steps after the request's `since` (on arrival: the hand's since the viewer's last

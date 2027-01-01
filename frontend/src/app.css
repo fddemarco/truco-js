@@ -95,6 +95,21 @@ body::before {
   }
 }
 
+/* A round button in a table's corner: the menu, full screen. As big as a finger. */
+.table-corner {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.35);
+  color: var(--table-bright);
+}
+.table-corner:hover {
+  background: rgb(0 0 0 / 0.55);
+}
+
 /*
  * The table's look (dark wood, felt, amber) for screens that belong with the game: the new game
  * setup, the in-game settings and the key map. Inside `.theme-table` the light palette the

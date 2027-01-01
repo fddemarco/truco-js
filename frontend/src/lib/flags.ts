@@ -75,7 +75,7 @@ export const FLAGS = {
   shop: { what: "Tienda, y fósforos por los logros", at: "/shop" },
   payments: { what: "Pagos con plata en la tienda", at: "/shop" },
   sharing: { what: "Fósforos por compartir el juego, en la tienda", at: "/shop" },
-  achievements: { what: "Logros del truco", at: "/truco/achievements" },
+  achievements: { what: "Logros, en los juegos que los tienen", at: "/truco/achievements" },
   story: { what: "Modo historia del truco", at: "/truco/story" },
   novataStory: {
     what: "Elegir a Novata en el modo historia (falta su propia historia)",
@@ -117,6 +117,8 @@ export function resolve(
     FLAG_NAMES.map((name) => {
       const flag: Flag = FLAGS[name];
       const { deprecated } = state.features[name];
+      // The developers' app has every game, off or not: it is where they are tried on a phone.
+      if (name === "everyGame" && build.developer && build.inApp) return [name, !deprecated];
       const impossible =
         deprecated ||
         build.leftOut?.includes(name) ||

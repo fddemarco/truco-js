@@ -24,7 +24,7 @@ import {
   type Song,
 } from "$lib/songs";
 
-export type Sfx = "card" | "shuffle";
+export type Sfx = "card" | "shuffle" | "capture" | "sweep" | "cut" | "win" | "lose";
 
 /**
  * Whose music a page has: its game's id, or "menu". Null at a table that hasn't said its game

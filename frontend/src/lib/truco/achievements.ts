@@ -259,6 +259,14 @@ const SEEN = ["maestro_del_engano", "envido_perfecto", "duelo_de_anchos", "mano_
 type Stats = GameView["player_stats"][number];
 
 export default {
+  intro: {
+    es: "Cuentan los partidos terminados, sin la ayuda del campeón.",
+    en: "Finished partidos count, without the champion's help.",
+  },
+  hazanas: {
+    es: "Una sola vez, en un partido a 30 y sin Modo Fiesta: casi nunca pasan sin buscarlas.",
+    en: "Just once, in a partido to 30 without Modo Fiesta: they hardly ever happen unless you try.",
+  },
   list: LIST,
 
   async deeds(view, { seats, bots }) {

@@ -153,13 +153,14 @@ describe("the table kit", () => {
     /^vitest$/,
     /^@testing-library\//,
     /^\$app\//,
-    /^\$lib\/(api\/client|i18n\.svelte|log|profile\.svelte|avatar\/avatar|flags|local\/server|view|icons|look\/look\.svelte)$/,
+    /^\$lib\/(api\/client|i18n\.svelte|log|profile\.svelte|avatar\/avatar|animation|audio\.svelte|cardBack|cards|controls|screen\.svelte|flags|local\/server|view|icons|look\/look\.svelte)$/,
     /^\$lib\/guide\/(guide|GuideView\.svelte)$/,
     /^\$lib\/cheers\/(grade|cheer\.svelte|CheerLayer\.svelte)$/,
     /^\$lib\/victory\/(mvp|stage|Finale\.svelte)$/,
-    /^\$lib\/achievements\/(award|notices\.svelte)$/,
-    /^\$lib\/components\/(MarkerBadge|Icon|PanelDialog|TimesPanel)\.svelte$/,
+    /^\$lib\/achievements\/(award|medal|notices\.svelte)$/,
+    /^\$lib\/components\/(Avatar|Hand|PlayingCard|ScreenButton|StatTile|MarkerBadge|Icon|PanelDialog|TimesPanel)\.svelte$/,
     /^\$lib\/settings\/SettingsDialog\.svelte$/,
+    /^\$lib\/mascots\/MascotFloor\.svelte$/,
   ];
   const files = import.meta.glob("./*.{ts,svelte}", {
     query: "?raw",

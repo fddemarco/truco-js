@@ -30,7 +30,7 @@ export function stepBeat(
   me: number | null,
   shaken: number | null = null,
 ): GeneralaBeat {
-  const at = timesOf("generala", TIMES);
+  const at = timesOf("generala", TIMES, paceOf(profile.timing));
   const kind = step.events[0]?.kind ?? "reparto";
   const mine = step.seat === me;
   const think = kind === "reparto" || mine ? 0 : at.think;
