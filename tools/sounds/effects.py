@@ -2,15 +2,15 @@
 # requires-python = ">=3.12"
 # dependencies = ["numpy"]
 # ///
-"""The table's sound effects, its cards and how a game ends, and the story's, in `frontend/static/audio/`.
+"""The sound effects of the tables and the story, in `frontend/static/audio/`.
 
     uv run tools/sounds/effects.py [name...]
 
 Nothing in them is recorded: they are made of noise and sines, the same every time. A card is a
 slap of filtered noise over the short thump of the felt; a shuffle, some forty of them, small and
 ever closer. Lifting cards is a slide and a tap, a sweep the whole table gone in one go, and a cut a
-card and a knuckle on the wood. A game won is four notes up, and one lost three down. The story has the rain on the street, which goes round, and the blip of a letter in a
-dialog box. Needs ffmpeg.
+card and a knuckle on the wood. A game won is four notes up, and one lost three down. The story has
+the rain on the street, which goes round, and the blip of a letter in a dialog box. Needs ffmpeg.
 """
 
 import subprocess

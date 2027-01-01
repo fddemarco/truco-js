@@ -33,7 +33,11 @@
   data-testid={id}
 >
   <div class="relative">
-    <img src={medal.startsWith("data:") ? medal : `/ui/stats/${medal}.svg`} alt="" class="medal h-11 w-11 sm:h-14 sm:w-14" />
+    <img
+      src={medal.startsWith("data:") ? medal : `/ui/stats/${medal}.svg`}
+      alt=""
+      class="medal h-11 w-11 sm:h-14 sm:w-14"
+    />
     {#if face}
       <img
         src={face.src}

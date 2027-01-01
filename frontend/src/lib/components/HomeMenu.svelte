@@ -22,7 +22,8 @@
   // deck, to start learning, the ancho de espadas, which ends any argument, for the reglamento,
   // and a king for the achievements. Truco's story, where there is one, is the first of the signs.
   // A one-player game has no room or bots: it brings its own ways to play, drawn with `PlaySign`.
-  let { game: id = "truco", play }: { game?: string; play?: Snippet<[typeof BigChoice]> } = $props();
+  let { game: id = "truco", play }: { game?: string; play?: Snippet<[typeof BigChoice]> } =
+    $props();
 
   const game = $derived(GAMES.find((g) => g.id === id)!);
   const isTruco = $derived(id === "truco");
@@ -58,7 +59,9 @@
 
   <div class="layout">
     <h1 class="sr-only">{game.name}</h1>
-    <div class="book">{#if PAINTED[id]?.shape === "book"}<Matchbook {game} big />{:else}<Matchbox {game} />{/if}</div>
+    <div class="book">
+      {#if PAINTED[id]?.shape === "book"}<Matchbook {game} big />{:else}<Matchbox {game} />{/if}
+    </div>
     <div class="intro">
       <p>{t(isTruco ? "home.tagline" : game.hint)}</p>
       <p class="mt-1 font-bold">{playersText(game.players)}</p>
