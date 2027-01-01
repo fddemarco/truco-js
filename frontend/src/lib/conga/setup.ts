@@ -41,7 +41,6 @@ export const CONGA = cardGame<Schemas["CongaRoomOptions"]>({
       fact: (on) => (on ? null : t("conga.noReenganche")),
     },
   ],
-  party: null,
   bots: levelGroups,
   sharesDevice: true,
 });

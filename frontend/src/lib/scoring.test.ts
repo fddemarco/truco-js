@@ -44,7 +44,7 @@ describe("defaults", () => {
   it("takes no quiero from the configured chain without its last canto", () => {
     const chains = [{ chain: ["truco"], quiero: 4, no_quiero: null }];
     expect(defaults(INFO, chains, ["truco", "retruco"]).no_quiero).toBe(4);
-    expect(defaults(INFO, chains, ["retruco"]).no_quiero).toBe(1);
+    expect(defaults(INFO, chains, ["retruco"]).no_quiero).toBe(4); // skips the truco (12.3)
   });
 });
 

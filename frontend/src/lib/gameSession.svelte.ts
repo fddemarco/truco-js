@@ -120,7 +120,8 @@ export class TrucoSession extends TableSession<GameView, Beat> {
 
   async sena(s: Sena, spot: BodySpot, durationMs: number): Promise<void> {
     const token = this.token;
-    if (!token) return;
+    // The screen may still be playing a mano that is over: nobody is left to see it.
+    if (!token || (this.latest && !this.latest.phase)) return;
     await this.send(
       api.POST("/api/games/{game_id}/sena", {
         params: { path: { game_id: this.gameId }, header: seatHeader(token) },
@@ -133,6 +134,7 @@ export class TrucoSession extends TableSession<GameView, Beat> {
           since: this.since(),
         },
       }) as Promise<ApiResult<unknown>>,
+      [400], // the mano ended while it was being made: late too
     );
   }
 
@@ -167,7 +169,7 @@ export class TrucoSession extends TableSession<GameView, Beat> {
 
   /** The turn to play a card: having a canto to answer doesn't bring a hand to the front. */
   protected override turnOf(view: GameView): number | null {
-    const asked = view.party?.reaction || view.pending?.some((p) => p.family === "flor");
+    const asked = view.pending?.some((p) => p.family === "flor");
     return view.phase === "playing" && !asked ? (view.to_act ?? null) : null;
   }
 
@@ -202,6 +204,8 @@ export class TrucoSession extends TableSession<GameView, Beat> {
       if (after === undefined) break;
       turn = after;
       unseen = true;
+      // Another duelo: whether its bot waits is asked again, with its view.
+      if (this.holds && turn !== null && next.duel && !next.duel.includes(turn)) break;
       if (bots.has(turn) && !this.queue.busy && !asking) {
         unseen = false;
         asking = true;

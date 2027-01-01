@@ -17,7 +17,7 @@ paths:
 A crossword board game. It is `palabras` in the code, and its name on screen is `NAME` in `lib/palabras/types.ts`.
 Rules: `docs/reglamento-palabras.md` (P1-P7).
 
-- 2 to 4 players, in Spanish or English (`lengua`, whatever the app's language is); `assisted`. Offline too. No browser bots, lab or Modo Fiesta.
+- 2 to 4 players, in Spanish or English (`lengua`, whatever the app's language is); `assisted`. Offline too. No browser bots or lab.
 - **The board, the tile counts, the values and the bonus are our own,** never those of the trademarked game, whose name isn't in the app either.
 
 ## The dictionaries

@@ -20,7 +20,6 @@ export default cardGame<DamasOptions>({
   places: () => 2,
   title: ({ comer }) => t(`damas.comer.${comer ?? "obligatorio"}`),
   options: [HINTS],
-  party: null,
   bots: levelGroups,
   sharesDevice: true,
 });

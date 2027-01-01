@@ -18,7 +18,7 @@ paths:
   There is no official reglamento, so it writes down the common rules and cites its sources.
 - Options: `fichas` (4 or 2), `barreras`, `premio`, `assisted`.
 - Offline like truco.
-  No browser bots, lab or Modo Fiesta.
+  No browser bots or lab.
 - **A token is a number, its step** (`board.py`, `rules.ts`): 0 in its casa, 1 on its salida, up to 51 on the track, 52 to 56 on its recta final, 57 on the meta.
   Steps are counted from each player's own salida, so comparing two players' tokens needs `square(arm, step)`.
 - **A seat's `arm` is its place on the board and its colour** (0 to 3, clockwise).

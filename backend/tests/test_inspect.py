@@ -10,11 +10,6 @@ from app.games.local import LocalTables
 from tests.test_games_api import BOT, HUMAN, pick
 
 
-def choose(actions):
-    plain = [a for a in actions if a["kind"] != "usar_poder"]
-    return pick(plain) if plain else actions[0]
-
-
 def offline_report(tmp_path, monkeypatch, **extra) -> tuple[str, dict]:
     monkeypatch.setattr(local, "now_ms", lambda: 10**15)
     tables = LocalTables()
@@ -32,9 +27,7 @@ def offline_report(tmp_path, monkeypatch, **extra) -> tuple[str, dict]:
     view = call("GET", f"/api/games/{game}", token=token)
     for _ in range(20):
         if view["to_act"] == 0 and view["actions"]:
-            view = call(
-                "POST", f"/api/games/{game}/act", {"action": choose(view["actions"])}, token
-            )
+            view = call("POST", f"/api/games/{game}/act", {"action": pick(view["actions"])}, token)
         else:
             view = call("GET", f"/api/games/{game}", token=token)
     report = {
@@ -53,14 +46,13 @@ def offline_report(tmp_path, monkeypatch, **extra) -> tuple[str, dict]:
 
 
 def test_a_report_loads_the_offline_game_back(tmp_path, monkeypatch, capsys):
-    path, report = offline_report(tmp_path, monkeypatch, party={"seed": 3})
+    path, report = offline_report(tmp_path, monkeypatch)
     game = inspect.load(report)
     assert game is not None and game.id == report["game_id"]
     capsys.readouterr()
     assert inspect.main([path]) == 0
     out = capsys.readouterr().out
     assert f"game {game.id}: redonda strict, 6 seats" in out
-    assert "Modo Fiesta: deck" in out
     assert "seat 5 team 1" in out
     assert "1 errors in the log" in out
 

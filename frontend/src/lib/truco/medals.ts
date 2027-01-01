@@ -46,10 +46,6 @@ export const GLYPHS = {
     `<path d="M32 21 v24 M20 25 h7 M20 31 h7 M37 25 h7 M37 31 h7" stroke="${HOLE}" stroke-width="2"/>`,
   // hills under the sun
   todo_terreno: fill(`<circle cx="42" cy="21" r="5"/><path d="M11 43 l14 -22 8 12 4 -6 14 16 z"/>`),
-  // a party hat
-  fiestero:
-    fill(`<path d="M32 17 l12 28 h-24 z"/><circle cx="32" cy="15" r="4"/>`) +
-    `<g fill="${RED}"><circle cx="31" cy="29" r="2.2"/><circle cx="36" cy="38" r="2.2"/><circle cx="27" cy="39" r="2.2"/></g>`,
   agresivo: flame(32, 32, 1.35, INK) + flame(32, 38, 0.6, RED),
   // a shield
   prudente:

@@ -14,7 +14,7 @@ import {
   type ChinchonView,
 } from "./types";
 
-const c = (number: number, suit: string) => ({ number, suit, effect: null, shown_as: null });
+const c = (number: number, suit: string) => ({ number, suit });
 const ev = (kind: string, extra: Partial<ChinchonEvent> = {}): ChinchonEvent =>
   ({
     seat: null,
@@ -273,42 +273,6 @@ describe("the chinchón table", () => {
     expect(screen.queryByTestId("end-menosDiez")).toBeNull();
     expect(screen.getByRole("link", { name: "Nueva partida" }).getAttribute("href")).toBe(
       "/chinchon",
-    );
-  });
-});
-
-describe("chinchón's Modo Fiesta", () => {
-  it("shows the deck and when the next modifier turns up", async () => {
-    table(
-      makeView({
-        party: {
-          intensity: "caos",
-          slots: 4,
-          revealed: [{ id: "segunda_vida", side: 1, at: 2 }],
-          progress: 3,
-          next_at: 4,
-          stage: null,
-          stage_hands: null,
-          permanents: [{ id: "segunda_vida", side: 1, at: 0 }],
-        },
-      }),
-    );
-    await fireEvent.click(screen.getByRole("button", { name: "Modo Fiesta" }));
-    const panel = screen.getByTestId("party-panel");
-    expect(panel.textContent).toContain("Segunda vida · Beto");
-    expect(panel.textContent).toContain("antes de la mano 5");
-  });
-
-  it("tells a reveal and a segunda vida in words", () => {
-    const view = makeView();
-    expect(eventText(ev("modificador", { power: "borron", seat: 0 }), view)).toBe(
-      "Modificador: Borrón para Ana",
-    );
-    expect(eventText(ev("modificador", { power: "pozo_cerrado" }), view)).toBe(
-      "Modificador: Pozo cerrado",
-    );
-    expect(eventText(ev("reenganche", { seat: 1, power: "segunda_vida", number: 80 }), view)).toBe(
-      "Segunda vida: Beto vuelve con 80",
     );
   });
 });

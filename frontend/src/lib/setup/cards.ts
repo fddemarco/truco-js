@@ -7,19 +7,11 @@ import type { RoomOptions } from "$lib/api/client";
 import { speedOf } from "$lib/animation";
 import type { BotCard, BotGroup } from "$lib/components/BotGrid.svelte";
 import { shownElo } from "$lib/elo";
-import { flags } from "$lib/flags";
 import type { TableGameId } from "$lib/games";
 import { t, type MessageKey } from "$lib/i18n.svelte";
 import { profile } from "$lib/profile.svelte";
 import { parseChoice, type BotChoiceGroup } from "$lib/table/roster";
-import {
-  partyOf,
-  type BotMenu,
-  type BotSeat,
-  type LastTable,
-  type SetupGame,
-  type Value,
-} from "./game";
+import { type BotMenu, type BotSeat, type LastTable, type SetupGame, type Value } from "./game";
 
 type Setting = Value | boolean;
 
@@ -47,7 +39,6 @@ export interface CardGame<O extends RoomOptions> {
   teams?(options: O): boolean;
   title(options: O): string;
   options: CardOption<O>[];
-  party: SetupGame<O>["party"];
   bots(label: (name: string) => string): BotChoiceGroup[];
   sharesDevice: boolean;
 }
@@ -62,9 +53,6 @@ export const HINTS = {
   hint: () => t("setup.hintsHint"),
   fact: (on: Setting) => (on ? t("setup.hints").toLowerCase() : null),
 } as const;
-
-/** The server plays these bots at every table; the others play from this browser. */
-const SERVER_ONLY_IN_PARTY: BotSeat = { kind: "bot", level: "dificil" };
 
 function botMenu(groups: BotChoiceGroup[]): BotMenu {
   const all = groups.flatMap((g) => g.bots);
@@ -122,12 +110,10 @@ export function cardGame<O extends RoomOptions>(game: CardGame<O>): SetupGame<O>
       key,
       values.includes(raw[key] as Setting) ? raw[key] : start,
     ]);
-    const party = flags.party && game.party && partyOf(raw as RoomOptions);
     return {
       game: game.id,
       speed: speedOf(profile.timing),
       ...Object.fromEntries(kept),
-      ...(party && { party: party === "off" ? null : { intensity: party } }),
     } as unknown as O;
   }
 
@@ -182,9 +168,6 @@ export function cardGame<O extends RoomOptions>(game: CardGame<O>): SetupGame<O>
               set: (v) => set(options, o.key, v),
             };
       }),
-    get party() {
-      return flags.party ? game.party : null;
-    },
     bots: () =>
       botMenu(
         game.bots((name) =>
@@ -196,19 +179,6 @@ export function cardGame<O extends RoomOptions>(game: CardGame<O>): SetupGame<O>
         ),
       ),
     sharesDevice: game.sharesDevice,
-    table(options, seats) {
-      const party = partyOf(options) !== "off";
-      return {
-        path: game.path,
-        body: {
-          ...options,
-          seats: seats.map((s) =>
-            party && s.kind === "client_bot"
-              ? { name: s.name, character: s.character, ...SERVER_ONLY_IN_PARTY }
-              : s,
-          ),
-        },
-      };
-    },
+    table: (options, seats) => ({ path: game.path, body: { ...options, seats } }),
   };
 }

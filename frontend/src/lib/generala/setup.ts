@@ -26,7 +26,6 @@ export const GENERALA = cardGame<Schemas["GeneralaRoomOptions"]>({
       fact: (on) => (on ? null : t("generala.noDoble")),
     },
   ],
-  party: null,
   bots: (label) =>
     (
       [

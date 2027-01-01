@@ -30,7 +30,6 @@ type Table = {
   body: {
     format: string;
     mode: string;
-    party: { intensity: string } | null;
     scoring: { target: number } | null;
     seats: { kind: string; name: string; character: string; client_bot?: string; level?: string }[];
     [option: string]: unknown;
@@ -67,7 +66,6 @@ describe("partida local", () => {
     expect(table.body).toMatchObject({
       format: "pica_pica",
       mode: "strict",
-      party: null,
       scoring: null,
     });
     expect(table.people).toEqual(["Franco", null]);
@@ -205,33 +203,6 @@ describe("partida local", () => {
     await click("button", /Puntos de cada canto/);
     await click("button", "Volver");
     expect(screen.getByRole("dialog", { name: "Personalizar" })).toBeTruthy();
-  });
-
-  it("picks Modo Fiesta with one tap", async () => {
-    open();
-    await click("button", /Modo Fiesta/);
-    await click("button", /Caos/);
-    expect(menu()).toBeNull();
-    expect(screen.getByRole("button", { name: /Modo Fiesta/ }).textContent).toContain("Caos");
-    expect((await started()).body.party).toEqual({ intensity: "caos" });
-  });
-
-  it.each(["truco", "escoba"])("has no Modo Fiesta in %s without its flag", async (game) => {
-    const switches = flags as Flags;
-    // Left on by the last table, from when there was one.
-    localStorage.setItem("tableSetup", JSON.stringify({ party: "caos" }));
-    localStorage.setItem(
-      "setup:escoba",
-      JSON.stringify({ options: { party: { intensity: "caos" } } }),
-    );
-    switches.party = false;
-    try {
-      open(game);
-      expect(screen.queryByRole("button", { name: /Modo Fiesta/ })).toBeNull();
-      expect((await started()).body.party ?? null).toBeNull();
-    } finally {
-      switches.party = true;
-    }
   });
 
   it("changes every bot at once, or draws them", async () => {
@@ -380,17 +351,6 @@ describe("partida local of the other card games", () => {
     expect(table.bots).toEqual({ 1: "pimc" });
   });
 
-  it("plays Modo Fiesta with the server's strongest bot, and says so", async () => {
-    open("escoba");
-    await click("button", /Modo Fiesta/);
-    expect(menu()!.textContent).toContain("juegan con el bot difícil");
-    await click("button", /^Caos/);
-    const table = await started();
-    expect(table.body.party).toEqual({ intensity: "caos" });
-    expect(table.body.seats[1]).toMatchObject({ kind: "bot", level: "dificil" });
-    expect(table.bots).toEqual({});
-  });
-
   it("shows partners in escoba's 2 v 2 only", async () => {
     open("escoba");
     expect(screen.queryByText("Equipo 1")).toBeNull();
@@ -427,9 +387,8 @@ describe("partida local of the other card games", () => {
     expect((await started()).people).toEqual(["Franco", null, null, "Ana"]);
   });
 
-  it("has no one else on this device where the game is a race, nor Modo Fiesta", async () => {
+  it("has no one else on this device where the game is a race", async () => {
     open("chancho");
-    expect(screen.queryByRole("button", { name: /Modo Fiesta/ })).toBeNull();
     await fireEvent.click(screen.getAllByRole("button", { name: /Difícil$/ })[0]);
     expect(within(menu()!).queryByRole("radio", { name: "Persona" })).toBeNull();
   });

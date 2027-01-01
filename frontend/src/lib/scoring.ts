@@ -67,6 +67,8 @@ export function findChain(info: ScoringInfo, chain: readonly string[]): ChainInf
   return info.chains.find((c) => chainKey(c.chain) === key);
 }
 
+const LADDER = ["truco", "retruco", "vale_cuatro"];
+
 /** Points with nothing configured for this field: "falta" for falta envido querido. */
 export function defaults(
   info: ScoringInfo,
@@ -78,8 +80,12 @@ export function defaults(
     if (set != null) return set;
     return findChain(info, c)?.quiero ?? "falta";
   };
-  // No quiero: what the chain without its last canto is worth querido, or 1 for one canto.
-  const prefix = chain.length > 1 ? quieroOf(chain.slice(0, -1)) : 1;
+  // No quiero: what the chain without its last canto is worth querido, or 1 for one canto. A
+  // truco that skips a level is refused for what that level is worth (12.3).
+  const level = LADDER.indexOf(chain[chain.length - 1]);
+  const skips = level > 0 && chain[chain.length - 2] !== LADDER[level - 1];
+  const before = skips ? LADDER.slice(0, level) : chain.slice(0, -1);
+  const prefix = before.length ? quieroOf(before) : 1;
   return { quiero: quieroOf(chain), no_quiero: prefix === "falta" ? 1 : prefix };
 }
 

@@ -9,9 +9,6 @@ const a = (kind: ActionKind): GameAction => ({
   card: null,
   number: null,
   sena: null,
-  power: null,
-  target: null,
-  suit: null,
 });
 
 describe("the panel at a table with flor", () => {

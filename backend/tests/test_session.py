@@ -63,8 +63,8 @@ def test_the_result_is_announced_once():
     game.match.warn(1)
     game.match.warn(1)
     with capture_logs() as logs:
-        game._after_change(had_hand=False)
-        game._after_change(had_hand=False)
+        game._after_change(manos=0)
+        game._after_change(manos=0)
     assert [e.kind for e in game.events].count("resultado") == 1
     assert sum(e["event"] == "game.finished" for e in logs) == 1
 

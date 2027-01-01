@@ -38,11 +38,10 @@ const deeds = async (view: GameView, seats = [0], bots: Record<number, string> =
   achievements.deeds(view, { seats, bots });
 const ids = (all: Deed[]) => all.map((d) => d.id);
 
-it("a win counts for its format, and in Modo Fiesta", async () => {
+it("a win counts for its format", async () => {
   expect(ids(await deeds(partido([{}, {}])))).toEqual(
     expect.arrayContaining(["ganador", "solista"]),
   );
-  expect(ids(await deeds(partido([{}, {}], { party: {} })))).toContain("fiestero");
   expect(ids(await deeds(partido([{}, {}]), [1]))).not.toContain("ganador");
 });
 
@@ -144,9 +143,8 @@ describe("hazañas", () => {
     ).toEqual([]);
   });
 
-  it("not in a short partido, nor in Modo Fiesta", async () => {
+  it("not in a short partido", async () => {
     const mine = { feats: ["mano_sonada"], truco_cantos: 0 };
     expect(await done(mine, { target: 15 })).toEqual([]);
-    expect(await done(mine, { party: {} })).toEqual([]);
   });
 });

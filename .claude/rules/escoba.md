@@ -16,7 +16,7 @@ paths:
 Rules: `docs/reglamento-escoba-15.md` (E1-E9), from the Juegos Bonaerenses' reglamento, cited by its articles.
 
 - Formats parejas, mano a mano, tres and cuatro; target 15, 21 or 30; `assisted`. Offline too.
-- It has browser bots and a lab (`card-game-bots.md`), and Modo Fiesta (`app/escoba/party.py`, `docs/party-mode.md` §11).
+- It has browser bots and a lab (`card-game-bots.md`).
 
 ## Backend
 

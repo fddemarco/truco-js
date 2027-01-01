@@ -28,7 +28,6 @@ export const DOMINO = cardGame<Schemas["DominoOptions"]>({
     },
     HINTS,
   ],
-  party: null,
   bots: levelGroups,
   sharesDevice: true,
 });

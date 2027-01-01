@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help install dev dev-api dev-web test test-api test-web coverage lint fmt gen-api build clean migrate migration golden party-views shop-prices net-simd marketing fuzz
+.PHONY: help install dev dev-api dev-web test test-api test-web coverage lint fmt gen-api build clean migrate migration golden shop-prices net-simd marketing fuzz
 
 API_PORT ?= 8000
 # 0.0.0.0 lets other machines on the network play (online multiplayer)
@@ -55,9 +55,6 @@ gen-api: ## Regenerate the typed frontend API client from FastAPI's OpenAPI sche
 golden: ## Record seeded Python games for the bots' TS sim parity test (frontend/src/lib/bots/sim/golden/)
 	cd backend && uv run python ../experiments/golden_games.py $(ARGS)
 	cd backend && uv run python ../experiments/golden_card_games.py
-
-party-views: ## Record Modo Fiesta table views per modifier for the frontend's tests (frontend/src/lib/components/party/views.json)
-	cd backend && uv run python ../experiments/party_views.py $(ARGS)
 
 shop-prices: ## Write what the shop's things cost and what gifts pay for the server (backend/app/accounts/prices.json)
 	cd frontend && pnpm exec vitest run src/lib/shop/prices.test.ts -u

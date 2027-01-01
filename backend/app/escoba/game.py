@@ -9,13 +9,9 @@ import random
 from dataclasses import dataclass, field
 from enum import StrEnum
 from itertools import combinations
-from typing import TYPE_CHECKING
 
 from app.cards import Suit
 from app.escoba.cards import SIETE_DE_ORO, Card, deck, setenta, value
-
-if TYPE_CHECKING:
-    from app.escoba.party import EscobaModifier, EscobaParty
 
 FIFTEEN = 15
 HAND_SIZE = 3
@@ -83,8 +79,6 @@ class Event:
     - jugar: `seat` played `card` and lifted `cards`, `escoba` when it cleared the table
     - resto: the last taker got the cards left on the table (E7.2)
     - fin_mano: the count (`points` per team)
-    - modificador: Modo Fiesta revealed `power` (`team` received it; None: the whole table),
-      before the deal; `points` is the score after it
     """
 
     kind: str
@@ -93,8 +87,6 @@ class Event:
     cards: tuple[Card, ...] = ()
     escoba: bool = False
     points: tuple[int, ...] = ()
-    power: str | None = None
-    team: int | None = None
 
 
 @dataclass(frozen=True)
@@ -172,8 +164,6 @@ class Hand:
     to_act: int | None = None
     events: list[Event] = field(default_factory=list)
     result: list[Count] | None = None
-    # Modo Fiesta: the modifiers in play this hand (the stage and the permanents)
-    rules: list[EscobaModifier] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         n, teams = self.config.players, self.config.teams
@@ -280,16 +270,11 @@ class Hand:
         if self.table:
             taker = self.last_taker if self.last_taker is not None else self.dealer
             team = self.config.team_of(taker)
-            for m in self.rules:
-                team = m.resto(team)
             self.piles[team].extend(self.table)
             self.events.append(Event("resto", taker, cards=tuple(self.table)))
             self.table = []
         self.to_act = None
-        result = count(self.piles, self.escobas)
-        for m in self.rules:
-            result = [m.count(t, c) for t, c in enumerate(result)]
-        self.result = result
+        self.result = count(self.piles, self.escobas)
         self.events.append(Event("fin_mano", points=tuple(c.total for c in self.result)))
 
 
@@ -304,7 +289,6 @@ class Partida:
     hand: Hand | None = None
     history: list[list[Count]] = field(default_factory=list)
     winner: int | None = None  # a team
-    party: EscobaParty | None = None  # Modo Fiesta (docs/party-mode.md §11)
 
     def __post_init__(self) -> None:
         self.score = [0] * self.config.teams
@@ -323,12 +307,7 @@ class Partida:
             if not self.hand.finished:
                 raise EscobaError("the hand is still being played")
             self.dealer = (self.dealer + 1) % self.config.players
-        reveals = self.party.before_deal(self) if self.party is not None else []
-        rules = self.party.rules() if self.party is not None else []
-        self.hand = Hand(self.config, self.dealer, self.rng, rules=rules)
-        self.hand.events[:0] = [
-            Event("modificador", power=r.id, team=r.side, points=tuple(self.score)) for r in reveals
-        ]
+        self.hand = Hand(self.config, self.dealer, self.rng)
         return self.hand
 
     def close(self) -> None:
@@ -341,7 +320,5 @@ class Partida:
         self.history.append(hand.result)
         for t, c in enumerate(hand.result):
             self.score[t] += c.total
-        if self.party is not None:
-            self.party.after_hand()
         if max(self.score) >= self.config.target:
             self.winner = _winner(list(self.score))  # a tie at the top: one more hand (E9.3)

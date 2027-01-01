@@ -56,18 +56,3 @@ it("pays what an achievement has won when it is collected", async () => {
     emptyPurse();
   }
 });
-
-it("shows the one of a feature only where the feature is on", () => {
-  const switches = flags as Flags;
-  const before = switches.party;
-  try {
-    for (const on of [false, true]) {
-      switches.party = on;
-      const { unmount } = render(Achievements, { game: "truco" });
-      expect(!!screen.queryByTestId("achievement-fiestero")).toBe(on);
-      unmount();
-    }
-  } finally {
-    switches.party = before;
-  }
-});

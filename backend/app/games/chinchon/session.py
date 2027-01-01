@@ -16,8 +16,6 @@ from app.chinchon.bots import ChinchonLevel, choose
 from app.chinchon.cards import Card, Comodin, Piece
 from app.chinchon.game import ChinchonError, Config, Event, Hand, Move, Partida, Phase
 from app.chinchon.melds import arrange, is_chinchon
-from app.chinchon.party import REGISTRY as PARTY_REGISTRY
-from app.chinchon.party import ChinchonParty
 from app.games.characters import CHARACTER_NAMES, assign_characters
 from app.games.chinchon.schemas import (
     ArrangementView,
@@ -32,10 +30,8 @@ from app.games.chinchon.schemas import (
     HandResultView,
     SeatHandView,
 )
-from app.games.party_view import party_view
 from app.games.platform import GameError, Seat, Step, TableGame
 from app.games.table_schemas import CardModel, EventView, GameSpeed
-from app.party.core import PartySetup
 
 log = structlog.get_logger("game")
 
@@ -134,7 +130,6 @@ class ChinchonSession(TableGame[ChinchonView]):
         rng: random.Random | None = None,
         speed: GameSpeed = "normal",
         assisted: bool = False,
-        party: PartySetup | None = None,
     ) -> None:
         if len(seats) != config.players:
             raise GameError(f"this partida needs {config.players} seats")
@@ -143,16 +138,10 @@ class ChinchonSession(TableGame[ChinchonView]):
             for s in seats
         ):
             raise GameError("every bot needs its level")
-        if party is not None:
-            if any(s.client_bot for s in seats):
-                raise GameError("client-side bots don't play Modo Fiesta yet")
-            unknown = sorted(set(party.modifiers or ()) - set(PARTY_REGISTRY))
-            if unknown:
-                raise GameError(f"Unknown modifiers: {', '.join(unknown)}")
         super().__init__(game_id, seats, speed)
         self.config = config
         self.rng = rng or random.Random()
-        self.partida = self._new_partida(party)
+        self.partida = self._new_partida()
         self._shown = 0  # the current hand's events already in the table's log
         self._shown_partida = 0  # the partida's (eliminado, reenganche, resultado)
         self.assisted = assisted
@@ -160,9 +149,8 @@ class ChinchonSession(TableGame[ChinchonView]):
 
     # --- what conga changes ---------------------------------------------------------
 
-    def _new_partida(self, party: PartySetup | None) -> Partida:
-        run = ChinchonParty(party, self.config) if party is not None else None
-        return Partida(self.config, self.rng, party=run)
+    def _new_partida(self) -> Partida:
+        return Partida(self.config, self.rng)
 
     def _choose(self, hand: Hand, seat: int, level: ChinchonLevel, rng: random.Random) -> Move:
         """A server bot's move."""
@@ -310,8 +298,6 @@ class ChinchonSession(TableGame[ChinchonView]):
         )
         if self.finished and self._stats is not None:
             view.player_stats = self._stats
-        if p.party is not None:
-            view.party = party_view(p.party, len(p.history))
         if hand is None:
             return view
         view.phase = hand.phase.value
@@ -426,11 +412,11 @@ class ChinchonSession(TableGame[ChinchonView]):
 def _event_views(e: Event) -> list[EventView]:
     """An engine event as the table shows it to everyone: the card a seat put face down to
     cut and the one drawn from the mazo stay hidden."""
-    view = EventView(kind=e.kind, seat=e.seat, source=e.source, power=e.power)
+    view = EventView(kind=e.kind, seat=e.seat, source=e.source)
     public = e.kind in ("reparto", "tirar") or (e.kind == "robar" and e.source == "pozo")
     if public and e.card is not None:
         view.card = card_model(e.card)
-    if e.kind in ("fin_mano", "resultado", "modificador"):
+    if e.kind in ("fin_mano", "resultado"):
         view.points = [p or 0 for p in e.points]
     elif e.kind == "reenganche":
         view.number = e.points[0]

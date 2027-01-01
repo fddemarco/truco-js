@@ -2,9 +2,8 @@
   import { page } from "$app/state";
   import type { RoomOptions } from "$lib/api/client";
   import { t } from "$lib/i18n.svelte";
-  import { partyOf, withParty, type SetupGame } from "./game";
+  import { type SetupGame } from "./game";
   import OptionButton from "./OptionButton.svelte";
-  import PartySheet from "./PartySheet.svelte";
   import Segmented from "./Segmented.svelte";
   import Sheet from "./Sheet.svelte";
   import { backSheet, closeSheets, openSheet } from "./sheets";
@@ -12,7 +11,7 @@
 
   /**
    * How a table of any game plays: how many in sight, everything else in floating menus
-   * (Personalizar and, where the game has it, Modo Fiesta) whose buttons say what is set.
+   * (Personalizar) whose buttons say what is set.
    */
   interface Props {
     game: SetupGame<O>;
@@ -29,7 +28,6 @@
   const sizeHint = $derived(game.sizeHint?.(options));
   const fields = $derived(game.fields(options, local));
   const inner = $derived(fields.find((f) => f.kind === "page" && sheet === `option:${f.id}`));
-  const party = $derived(partyOf(options));
 </script>
 
 <div class="space-y-3">
@@ -50,25 +48,13 @@
     />
     {#if sizeHint}<p class="mt-1.5 text-sm text-amber-100/75">{sizeHint}</p>{/if}
   </div>
-  <div class="grid gap-3 {game.party ? 'grid-cols-2' : ''}">
-    <OptionButton
-      icon="sliders"
-      title={t("setup.customize")}
-      hint={game.facts(options).join(", ")}
-      active={fields.some((f) => f.changed)}
-      onclick={() => openSheet("customize")}
-    />
-    {#if game.party}
-      <OptionButton
-        icon="devil"
-        iconClass="text-[#ff7a59]"
-        title={t("play.party")}
-        hint={t(`play.party.${party}`)}
-        active={party !== "off"}
-        onclick={() => openSheet("party")}
-      />
-    {/if}
-  </div>
+  <OptionButton
+    icon="sliders"
+    title={t("setup.customize")}
+    hint={game.facts(options).join(", ")}
+    active={fields.some((f) => f.changed)}
+    onclick={() => openSheet("customize")}
+  />
 </div>
 
 {#if sheet === "customize"}
@@ -142,15 +128,4 @@
   <Sheet title={inner.label} wide onClose={closeSheets} onBack={backSheet}>
     <inner.page {options} {onChange} />
   </Sheet>
-{:else if sheet === "party" && game.party}
-  <PartySheet
-    value={party}
-    intro={game.party.intro(options)}
-    note={game.party.note?.()}
-    onPick={(level) => {
-      onChange(withParty(options, level));
-      closeSheets();
-    }}
-    onClose={closeSheets}
-  />
 {/if}

@@ -78,7 +78,6 @@ def test_match_point_has_its_own_cards():
         {"mode": "interactive"},
         {"format": "redonda", "seats": [HUMAN, *[BOT] * 5]},
         {"seats": [HUMAN, HUMAN]},
-        {"party": {}},
         {"deals": DEALS | {"manos": [[[1, 2, 3], [3, 4, 5]]]}},
     ],
 )

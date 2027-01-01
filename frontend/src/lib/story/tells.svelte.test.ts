@@ -1,7 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GameView } from "$lib/api/client";
 import { cardId } from "$lib/bots/sim/cards";
-import { MIRROR_AFTER_MS, TELL_AFTER_MS, TELL_MS, TELL_REST_MS, Tells } from "./tells.svelte";
+import {
+  botFaced,
+  MIRROR_AFTER_MS,
+  TELL_AFTER_MS,
+  TELL_MS,
+  TELL_REST_MS,
+  Tells,
+} from "./tells.svelte";
 import type { TellChances } from "./tiers";
 
 const SWORD = [cardId(1, "espada"), cardId(4, "basto"), cardId(5, "oro")];
@@ -20,7 +27,7 @@ function sit(chances: TellChances, hand: number[] | null = SWORD, mirrors = fals
   const release = vi.fn();
   const tells = new Tells({
     id: "local.1",
-    chances,
+    rival: () => ({ seat: 1, chances }),
     mirrors,
     hand: () => (hand ? Promise.resolve(hand) : Promise.reject(new Error("offline"))),
     release,
@@ -37,7 +44,7 @@ describe("the rival's face at the table", () => {
     const { tells, release } = sit(ALWAYS);
     expect(tells.holds(mano(1))).toBe(true);
     await hear();
-    expect(tells.due).toEqual({ mano: 1, sena: "sena_01" });
+    expect(tells.due).toEqual({ at: "1", sena: "sena_01" });
     tells.show(100);
     vi.advanceTimersByTime(TELL_AFTER_MS);
     expect(tells.sena).toBe("sena_01");
@@ -48,6 +55,29 @@ describe("the rival's face at the table", () => {
     expect(release).toHaveBeenCalledOnce();
     expect(tells.holds(mano(1))).toBe(false);
     expect(tells.holds(mano(2))).toBe(true);
+  });
+
+  it("lets one slip in each duelo, and never leaves the next one waiting", async () => {
+    const { tells } = sit(ALWAYS);
+    const duelo = (...duel: number[]) => ({ ...mano(4), duel }) as GameView;
+    expect(tells.holds(duelo(0, 1))).toBe(true);
+    await hear();
+    expect(tells.due?.at).toBe("4-0-1");
+    // Over before the table showed it: the next one has its own.
+    expect(tells.holds(duelo(2, 3))).toBe(true);
+    expect(tells.due).toBeNull();
+    await hear();
+    expect(tells.due?.at).toBe("4-2-3");
+  });
+
+  it("is a bot's, alone against a person", () => {
+    const seats = (n: number) => ({ seats: Array(n).fill({}), duel: null as number[] | null });
+    const bots = (s: number) => s !== 0;
+    expect(botFaced(seats(2) as unknown as GameView, bots)).toBe(1);
+    expect(botFaced(seats(4) as unknown as GameView, bots)).toBeNull(); // señas for partners
+    const duelo = (duel: number[]) => ({ ...seats(6), duel }) as unknown as GameView;
+    expect(botFaced(duelo([0, 3]), bots)).toBe(3);
+    expect(botFaced(duelo([1, 4]), bots)).toBeNull();
   });
 
   it.each([

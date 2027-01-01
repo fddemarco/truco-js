@@ -37,9 +37,9 @@ one above it.
 | Layer                   | What is in it                                                                                                                                                                                 | z-index                           |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
 | Board (`.layer-board`)  | the floor, the felt, the seats, the played cards and the mazo, cards in flight, banners and the deal countdown                                                                                | `--z-board` (0)                   |
-| Controls (`.layer-hud`) | desktop: the rail (☰, scoreboard, Modo Fiesta, prompt) and the dock (TableInputs, the señas bar, the hand, the action panel). Phone: the top bar, the mano strip, the dock, voice and camera | `--z-hud` (10)                    |
+| Controls (`.layer-hud`) | desktop: the rail (☰, scoreboard, prompt) and the dock (TableInputs, the señas bar, the hand, the action panel). Phone: the top bar, the mano strip, the dock, voice and camera | `--z-hud` (10)                    |
 | Panels                  | the menus, the phone's sheet and their backdrop (inside the controls layer, above its other parts)                                                                                            | higher, inside the controls layer |
-| Takeovers               | PartyReveal, EndScreen, MatchEnded (a game that ended early), the phone's turn-upright notice; the settings, how to play (`PanelDialog`) and Modo Fiesta's dialogs (fixed, above the scene)    | 50 and up                         |
+| Takeovers               | EndScreen, MatchEnded (a game that ended early), the phone's turn-upright notice; the settings and how to play (`PanelDialog`; fixed, above the scene)    | 50 and up                         |
 | Unlocked achievements   | a notice at the top of the window, over any page, that leaves by itself (`Unlocked.svelte`, in the root layout)                                                                               | 68                                |
 
 Rules:
@@ -127,9 +127,8 @@ Rules:
   `overflow-y-auto`), like the rail's scoreboard.
 - **A panel takes its place's width, and what hangs from a button stays in the window.**
   A part of the rail is `w-full`, never a width of its own (the rail's changes with the
-  window), and it is checked with everything it can hold: Modo Fiesta's with a power for
-  each team, its why open and cards shown. A panel that hangs from a control that can
-  sit near an edge moves in when it would leave the window (`TablePartyStrip`). A part that
+  window), and it is checked with everything it can hold. A panel that hangs from a control that can
+  sit near an edge moves in when it would leave the window. A part that
   scrolls centres its content with `justify-center-safe`: a plain centre cuts off its top.
 - **The scoreboard takes the floor beside the felt.** It is as wide as the floor there lets it
   (`--floor-left`, worked out from the play area), up to about a third of the window's height,
@@ -159,11 +158,12 @@ Rules:
 - **On a phone nothing sits between a face and the played cards.** The rivals' hands aren't
   drawn (the cards played say how many are left), and the mazo is beside the dealer's face,
   toward the middle. On a computer a hand sits by its face and the mazo on the felt.
-- **Every face-up card has its suit's mark.** In the solitario it is a flat shape in one colour
-  (`SuitMark`), in the top right corner that the art leaves empty. A covered card shows its own
-  art in the strip that stays in sight, with no band over it. On a card narrower than 80px the
-  uncovered ones carry a bigger number in the corner too: the printed one is unreadable there. A long column draws
-  its cards closer together; it never goes past the felt or scrolls.
+- **The solitario's cards are the plain cards.** Nothing is drawn over them, covered or not: no
+  band, bigger number or mark. To make them easier to read, make them bigger. On a phone held
+  upright the seven columns lie on their side, one under another and growing to the right, with
+  the mazo, the pozo and the pilas down the right edge, so the cards fill the table and a covered
+  one shows its printed number. A long column draws its cards closer together; it never goes past
+  the felt or scrolls.
 - **Cards stay on the felt,** at least 5px inside its rim, at rest and when a stack spreads
   out to be read (`.felt-room`, `spreadNudge`). The viewer's hand is the exception on a
   computer: it sits on the floor.

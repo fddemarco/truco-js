@@ -29,7 +29,6 @@ export const CANASTA = cardGame<Schemas["CanastaOptions"]>({
     },
     HINTS,
   ],
-  party: null,
   bots: levelGroups,
   sharesDevice: true,
 });

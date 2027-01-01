@@ -15,7 +15,6 @@ Game terms stay in Spanish in the API as they do in the UI: action kinds are the
 - [Concepts](#concepts)
 - [Walkthrough: a pica-pica game with curl](#walkthrough-a-pica-pica-game-with-curl)
 - [Cantos and other moves](#cantos-and-other-moves)
-- [Modo Fiesta](#modo-fiesta-party-mode)
 - [Señas](#señas)
 - [Endpoint reference](#endpoint-reference)
 - [Errors](#errors)
@@ -129,36 +128,6 @@ Raising (retruco or vale cuatro) as an answer also accepts the level below it. I
 
 At a table with flor (`scoring.flor`), whoever holds one must sing it before anything else: that seat is `to_act` and its `actions` are only the flor's, in both modes. The view's `flor` has the flores sung and what they paid, and `rules` the variants the table plays by. Events: `flor`, `contraflor` and `contraflor_al_resto` (`seat`, `stakes`), then `quiero` or `no_quiero`, and `flor_resuelta` (`points`; `seat` and `number`, the best flor, once compared). The rules are in [truco-variants.md](truco-variants.md).
 
-## Modo Fiesta (Party Mode)
-
-A game created with `"party": {}` plays Modo Fiesta ([party-mode.md](party-mode.md)): a hidden deck of up to five modifiers, one revealed at the deal each time the two scores together pass another 10 points. In either rule mode, and with any bots.
-
-```bash
-curl -s -X POST $API/games -H 'content-type: application/json' -d '{
-  "format": "pica_pica", "seats": [{"kind": "human"}, {"kind": "bot"}],
-  "party": {"intensity": "caos", "modifiers": null, "seed": 7}
-}'
-```
-
-`intensity` is `suave`, `normal` (default) or `caos`; `modifiers` limits the draw to some ids; `seed` draws the same run again. `GET /api/games/party/modifiers` lists the catalogue (id, scope, kind, grant, power, rarity, how many `manos` it lasts).
-
-The view's `party` has the number of `slots`, the `revealed` modifiers (with the `team` that received each, or null for the table, and why: the `score` at the sorteo and the `odds` that team had, null without a sorteo), `next_at` (the combined score of the next reveal; already reached, it waits for the one in play to end), `in_play` (one at a time, null for none: `id`, `kind`, the `team` that has it or null for the table or one each, `manos` it lasts, `manos_left` counting the one on the table, `passive`), each team's unused `charges`, the `effects` powers left on this mano, `face_up` cards (Boca arriba) and, for the viewer only, `peeks` (Espía). A charge is used like any move, from `actions`, on your own turn while nothing waits for an answer, once a ronda:
-
-```jsonc
-{"kind": "usar_poder", "power": "robo", "card": {"number": 4, "suit": "copa"}, "target": 1}
-{"kind": "usar_poder", "power": "comodin_blanco", "card": {...}, "suit": "oro"}
-{"kind": "usar_poder", "power": "comodin_negro", "card": {...}, "number": 1}
-{"kind": "usar_poder", "power": "espia", "target": 1}
-{"kind": "usar_poder", "power": "carta_falsa", "card": {...}, "number": 7, "suit": "oro"}
-{"kind": "usar_poder", "power": "desafiar", "target": 1}
-```
-
-Some powers wait for another player's answer: the view's `party.reaction` (`seat`, `power`) names who answers, that seat is `to_act`, and its only `actions` are the reaction's: `{"kind": "usar_poder", "power": "rebobinar"}`, a card to give (`pase_entre_socios`, `pasala`), or `"pasar"`. The view also has `flor` (the flor scored at the deal), `challenges` (each `desafiar`: who, at whom, caught or not, the points) and `falsas` (how many cartas falsas each team holds, never which).
-
-Cards carry what a power did to them, for the viewer: `effect` (`robo`, `cambio`, `comodin`, `barajar`, `espia`, `ancho`, `oculta`, `falsa`, `desenmascarada`, `pase`, `pasala`, `boca_arriba`) and, on your own carta falsa, `shown_as` (the face the table sees). A carta oculta on the table is `{"number": 0, "suit": "", "effect": "oculta"}` for everyone but its owner until its ronda closes.
-
-Events: `modificador` (a reveal: `power`, `team`, and `points`, the score after it), `usar_poder` (`seat`, `power`, `target`; the cards it moved stay private; a carta falsa has no `seat`, only its `team`), `flor_fiesta` (`team`, `points`, `number` the best flor), `desafio` (`seat`, `target`, `upheld`, `number` the sanction), `carta_trucha` (a fake card was played: `card` is the real one) and `carta_oculta` (turned up: `card`). With Carta trucha on, `my_cards`, `my_tanto` and your `actions` show a trucha by its fake face; send it back as you see it.
-
 ## Señas
 
 Señas (Anexo C) only exist with partners, in every format but `pica_pica`. In `pica_pica` every seña answers 400.
@@ -212,8 +181,7 @@ curl -s -X POST $API/games -H 'content-type: application/json' -d '{
 | Method and path | Headers | Body | Answers |
 |---|---|---|---|
 | `GET /api/games/scoring` | | | the canto chains with the reglamento's points, and the default `target` (30) |
-| `GET /api/games/party/modifiers` | | | the Modo Fiesta catalogue |
-| `POST /api/games` | | `GameCreate` (truco): `game` (`truco`, the default; other games have their own create route), `mode`, `format`, `seats`, optional `scoring`, `team_names`, `speed` (`normal`, `fast`, `instant`) `party`, and `deals` (a lesson's fixed cards, below) | 201 `{id, host_token, bot_tokens}` |
+| `POST /api/games` | | `GameCreate` (truco): `game` (`truco`, the default; other games have their own create route), `mode`, `format`, `seats`, optional `scoring`, `team_names`, `speed` (`normal`, `fast`, `instant`) and `deals` (a lesson's fixed cards, below) | 201 `{id, host_token, bot_tokens}` |
 | `POST /api/games/{id}/join` | | `{"seat": 0, "name": "...", "character": "roca"}` (name and character optional) | `{seat, token}` |
 | `GET /api/games/{id}?look=&since=` | `X-Seat-Token` (optional: without it you are a spectator, who sees the game as played with no card information: no hand, no tanto, no señas) | | the view of any game: `game` says which (truco's is a `GameView`, any other's its own) |
 | `POST /api/games/{id}/act` | `X-Seat-Token` | `{"action": {...}, "look": 2, "since": 14}` | the view |
@@ -242,7 +210,7 @@ Where an online game of any kind is set up with other people ([ADR 0011](adr/001
 | `GET /api/rooms/{id}/started` | host | | the same answer, once started |
 | `POST /api/rooms/{id}/again`              | anyone who was in it |                                                                                         | the room again, once the game is over                    |
 
-`options` always names its `game`, which a room keeps, and has that game's create body without `seats`. Truco's are `format`, `mode`, `scoring`, `team_names`, `speed`, `party`; any other game's are in its own file, [api/](api/).
+`options` always names its `game`, which a room keeps, and has that game's create body without `seats`. Truco's are `format`, `mode`, `scoring`, `team_names`, `speed`; any other game's are in its own file, [api/](api/).
 
 A bot is `{"place": 1, "kind": "bot"}` with a `bot_preset` (truco) or a `level` (`facil`, `normal`, `dificil`: the others), or `{"place": 1, "kind": "client_bot", "client_bot": "<name>"}`, which the host's browser plays (escoba's and chinchón's, besides truco's). `seats[].bot` says which: `preset:<key>`, `level:<level>` or the `client_bot`.
 

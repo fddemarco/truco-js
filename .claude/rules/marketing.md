@@ -17,5 +17,5 @@ Google Play's icon, banners and screenshots, the social posts, the avatars' card
 - `film.mjs` films again when the bot doesn't play what the scene needs. The video's cuts follow the marks of the take, not fixed times.
 - The avatars' cards use the drawings of the MVP's scenes, as stills. Their clips move and sound like the scenes, which are experimental, so `make marketing` doesn't make them: `cards.mjs --clips` and then `clips.py` do.
 - The texts are in Spanish and English, because Google Play's page is in both. The rest is in Spanish.
-- The pieces say only what the published app has: no online play, no other games, no prices, and nothing whose flag is off (Modo Fiesta, the MVP's scenes). What shows the story mode goes to `story-mode/`, to be held until it is published.
+- The pieces say only what the published app has: no online play, no other games, no prices, and nothing whose flag is off (the MVP's scenes). What shows the story mode goes to `story-mode/`, to be held until it is published.
 - The store page's words and each post's caption are in [a document of their own](https://claude.ai/artifact/D41e2JqtLChJfxCZuGDmeW).

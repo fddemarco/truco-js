@@ -33,6 +33,5 @@ ENTRY = EscobaEntry(
     seats=seats,
     places=lambda o: config(o).players,
     teams=lambda o: o.format == EscobaFormat.PAREJAS,
-    party=True,
     client_bots=True,
 )

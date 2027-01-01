@@ -42,9 +42,6 @@ const messages = gameMessages({
     "escoba.count.score": "Total",
     "escoba.count.next": "Sigue la próxima mano…",
     "escoba.won": "¡Partida para {name}!",
-    "escoba.party.intro":
-      "Un mazo oculto de modificadores: se da vuelta uno cada {n} puntos, sumando los de todos.",
-    "escoba.party.next": "El próximo se da vuelta a los {n} puntos sumados",
     "escoba.hint.take": "Pista: jugá el {card} y levantá {cards}.",
     "escoba.hint.drop": "Pista: jugá el {card}, que queda en la mesa.",
     "escoba.of15": "para 15",
@@ -101,9 +98,6 @@ const messages = gameMessages({
     "escoba.count.score": "Total",
     "escoba.count.next": "The next hand is coming…",
     "escoba.won": "Partida to {name}!",
-    "escoba.party.intro":
-      "A hidden deck of modifiers: one turns up every {n} points, counting everyone's.",
-    "escoba.party.next": "The next one turns up at {n} points in all",
     "escoba.hint.take": "Hint: play the {card} and pick up {cards}.",
     "escoba.hint.drop": "Hint: play the {card}; it stays on the table.",
     "escoba.of15": "of 15",

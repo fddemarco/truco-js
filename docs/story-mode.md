@@ -170,7 +170,8 @@ As a mano starts, a rival can get nervous and let a seña slip, before any card 
 - The same mano always shows the same, also after closing the app.
 - **Roca also makes the player's señas back at them**, on top of his own. Nobody says so: it is found by playing him.
 - It is only a face. The bots play the same, and none reads the player's.
-- There are none in Roca's lesson, nor in the partido against his other pupil that counts for nothing.
+- There are none in Roca's lesson.
+- Outside the story, a bot alone against the player has them too, with the numbers of the league its level is named after (`tellsOf`).
 - Roca warns about them before each league, in his own words and with no number.
 
 Why: [the UI decision](ui-decisions/2026-12-31-rivals-let-senas-slip.md).

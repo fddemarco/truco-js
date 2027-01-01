@@ -13,8 +13,6 @@ from app.games.table_schemas import (
     CardModel,
     EventView,
     GameSpeed,
-    PartySetupModel,
-    TablePartyView,
     TableSeatView,
     TableView,
 )
@@ -41,8 +39,6 @@ class EscobaOptions(BaseModel):
     speed: GameSpeed = "normal"
     # Assisted: each human seat's view carries a `hint`, the move a dificil bot would make.
     assisted: bool = False
-    # Modo Fiesta (docs/party-mode.md §11): server bots only.
-    party: PartySetupModel | None = None
 
 
 class EscobaCreate(EscobaOptions):
@@ -140,9 +136,6 @@ class EscobaView(TableView[EscobaSeatView]):
     # The cards each team lifted this hand (lifted face up: everyone saw them), for bots.
     lifted: list[list[CardModel]] = []
     last_taker: int | None = None  # the seat that lifted last this hand (E7.2)
-    party: TablePartyView | None = None  # Modo Fiesta
-    # Modo Fiesta's A la vista: every seat's hand, shown to the whole table
-    open_hands: list[list[CardModel]] = []
     moves: list[EscobaMoveView] = []  # the viewer's legal moves, on their turn
     assisted: bool = False  # the partida gives hints
     hint: EscobaMoveView | None = None  # assisted: a dificil bot's move, on their turn

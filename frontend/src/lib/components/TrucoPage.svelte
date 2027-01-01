@@ -12,7 +12,7 @@
   import { Lesson } from "$lib/story/lesson/lesson.svelte";
   import RocaTalk from "$lib/story/lesson/RocaTalk.svelte";
   import { leagueOf, tell, tellsAt } from "$lib/story/partido";
-  import { RIVAL_SEAT } from "$lib/story/tells.svelte";
+  import { momentOf } from "$lib/story/tells.svelte";
   import { leaveRoca, story, taught } from "$lib/story/story.svelte";
   import TableShell from "$lib/table/TableShell.svelte";
   import type { TableView } from "$lib/table/types";
@@ -36,13 +36,13 @@
     if (league && view) untrack(() => void tell(view));
   });
 
-  // Its rival lets a seña slip now and then, before moving.
+  // A rival alone against the player lets a seña slip now and then, before moving.
   const tells = tellsAt(game);
   if (tells) game.holds = (latest) => tells.holds(latest);
   onMount(() => () => tells?.stop());
   $effect(() => {
     const { view, busy } = game;
-    if (tells?.due && !busy && view?.hand_number === tells.due.mano)
+    if (tells?.due && !busy && view && momentOf(view) === tells.due.at)
       untrack(() => tells.show(profile.timing.senaMs));
   });
 
@@ -117,7 +117,7 @@
       onAct={(a) => game.act(a)}
       nextDeal={lesson ? null : game.plan}
       onSena={view.mode === "interactive" ? (s, spot, ms) => game.sena(s, spot, ms) : undefined}
-      face={tells?.sena ? { seat: RIVAL_SEAT, sena: tells.sena } : null}
+      face={tells?.sena && tells.seat !== null ? { seat: tells.seat, sena: tells.sena } : null}
       onFace={(s, ms) => tells?.copy(s, ms)}
       onLook={(s) => game.setLook(s)}
     />

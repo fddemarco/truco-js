@@ -16,7 +16,7 @@ paths:
 Rules: `docs/reglamento-chinchon.md` (C1-C9), from the Juegos Bonaerenses' Chin-Chón reglamento, cited by its articles. The options are marked there.
 
 - 2 to 4 players. Options: deck (50 with two comodines, 48 or 40), limit 100 or 101, menos diez, reenganche, `assisted`. Offline too.
-- It has browser bots and a lab (`card-game-bots.md`), and Modo Fiesta (`app/chinchon/party.py`, `docs/party-mode.md` §11).
+- It has browser bots and a lab (`card-game-bots.md`).
 - **Conga is built on this engine and this table** (`conga.md`): a change here must pass conga's tests too.
 
 ## Backend

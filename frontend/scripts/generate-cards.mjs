@@ -11,7 +11,6 @@
 // static/ui/arcade-back-*.svg        the decks' backs in the arcade look (src/lib/look)
 // static/shop/back-*.svg             the card backs the shop sells (shop-backs.mjs)
 // static/ui/wood-grain.webp          the walnut grain of .table-panel and the table's floor
-// static/ui/smoke.webp               the smoke around a card a power touched (Modo Fiesta)
 // static/icons/icon-*.png, static/apple-touch-icon.png   the installed app's icons, and their
 //                                    paths in static/manifest.webmanifest
 // android/app/src/main/res/mipmap-*  the icon of the app for phones
@@ -307,30 +306,6 @@ function wood() {
   return pixels;
 }
 
-// The wisp of smoke around a card a power touched (party/CardSmoke.svelte): a soft oval broken
-// up by noise, as a mask over the power's colour. Painted here once, so the browser has no
-// noise filter to run for every such card.
-const SMOKE = { width: 192, height: 256 };
-
-/** The smoke's pixels, RGBA: only the alpha counts. */
-function smoke() {
-  const { width, height } = SMOKE;
-  const [dx, dy] = [tileNoise(5, 6, 3, 7), tileNoise(5, 6, 3, 23)];
-  const pixels = Buffer.alloc(width * height * 4);
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const [u, v] = [x / width, y / height];
-      const across = 2 * u - 1 + 0.24 * dx(u, v);
-      const down = 2 * v - 1 + 0.2 * dy(u, v);
-      // Solid to the middle, gone before the image's edge.
-      const edge = Math.min(1, Math.max(0, (1.02 - Math.hypot(across, down)) / 0.5));
-      const rim = Math.min(1, 8 * Math.min(u, v, 1 - u, 1 - v));
-      pixels[(y * width + x) * 4 + 3] = Math.round(255 * edge * rim);
-    }
-  }
-  return pixels;
-}
-
 // --- end-of-partido medallions: a gold-rimmed disc of dark wood, one glyph each ----------
 
 const AMBER = "#fcd34d";
@@ -558,10 +533,6 @@ for (const [density, scale] of Object.entries({
 await sharp(wood(), { raw: { width: WOOD, height: WOOD, channels: 3 } })
   .webp({ quality: 75 })
   .toFile(join(STATIC, "ui/wood-grain.webp"));
-await sharp(smoke(), { raw: { ...SMOKE, channels: 4 } })
-  .blur(3)
-  .webp({ quality: 60, alphaQuality: 70 })
-  .toFile(join(STATIC, "ui/smoke.webp"));
 console.log(
-  "wrote suit icons, fósforos, bot, markers, stat medallions, favicon, logo, app icons, wood and smoke",
+  "wrote suit icons, fósforos, bot, markers, stat medallions, favicon, logo, app icons and wood",
 );

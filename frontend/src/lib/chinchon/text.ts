@@ -1,8 +1,6 @@
 /** Chinchón's words at the table: a card's name and a line for each event. */
 import { cardName, type Suit } from "$lib/cards";
 import { t } from "$lib/i18n.svelte";
-import { modName } from "$lib/party/catalog";
-import { CHINCHON_PARTY } from "./party";
 import { variantOf } from "./variants";
 import { isComodin, type Card, type ChinchonEvent, type ChinchonView } from "./types";
 
@@ -39,15 +37,7 @@ export function eventText(e: ChinchonEvent, view: Named): string | null {
     case "eliminado":
       return t("chinchon.ev.eliminado", { name });
     case "reenganche":
-      return e.power
-        ? t("chinchon.ev.segundaVida", { name, n: e.number ?? 0 })
-        : t("chinchon.ev.reenganche", { name, n: e.number ?? 0 });
-    case "modificador": {
-      const power = modName(e.power ?? "", CHINCHON_PARTY);
-      return name
-        ? t("party.event.revealTeam", { name: power, team: name })
-        : t("party.event.reveal", { name: power });
-    }
+      return t("chinchon.ev.reenganche", { name, n: e.number ?? 0 });
     case "resultado":
       return t("chinchon.ev.resultado", { name });
     default:

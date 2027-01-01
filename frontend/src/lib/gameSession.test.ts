@@ -8,10 +8,18 @@ vi.mock("$lib/api/client", () => ({
   api: { GET: (...a: unknown[]) => GET(...a), POST: (...a: unknown[]) => POST(...a) },
   errorMessage: (e: { detail?: string } | undefined) => e?.detail ?? "Request failed",
 }));
+const botPlays = vi.fn();
+vi.mock("$lib/bots/host", () => ({
+  HostBots: class {
+    has = (seat: number | null) => seat !== null && seat > 0;
+    play = (seat: number) => botPlays(seat);
+  },
+}));
 vi.mock("$lib/audio.svelte", () => ({ play: vi.fn(), sfxFor: () => null }));
 
 const { TrucoSession: TableSession, POLL_MS, DEAL_LAG_MS } = await import("./gameSession.svelte");
-const { loadTokens, saveHost, saveRoom, saveTeam, saveToken } = await import("./table/storage");
+const { loadTokens, saveHost, saveHostedBots, saveRoom, saveTeam, saveToken } =
+  await import("./table/storage");
 const { FULL_POLL_MS, POLL_STUCK_MS } = await import("./table/session.svelte");
 const { updateProfile } = await import("./profile.svelte");
 const { takeNotice } = await import("./table/notice");
@@ -344,6 +352,24 @@ describe("playing a whole team", () => {
   });
 });
 
+describe("this browser's bots", () => {
+  it("ask again whether to wait when a duelo gives way to the next", async () => {
+    saveToken("g1", 0, "t");
+    saveHostedBots("g1", { 1: { token: "b", name: "x" } });
+    const game = new TableSession("g1", () => {});
+    const held: unknown[] = [];
+    game.holds = ({ duel }) => {
+      held.push(duel);
+      return !!duel?.includes(0); // the rival alone against the player has something to show
+    };
+    botPlays.mockResolvedValueOnce(4).mockResolvedValue(3);
+    GET.mockResolvedValue(ok(view({ version: 2, duel: [3, 0], to_act: 3 })));
+    game.show(view({ duel: [1, 4], to_act: 1 }));
+    await vi.waitFor(() => expect(held).toContainEqual([3, 0]));
+    expect(botPlays.mock.calls).toEqual([[1], [4]]);
+  });
+});
+
 describe("TableSession transport", () => {
   it("polls every POLL_MS, and not while hidden", async () => {
     vi.useFakeTimers();
@@ -502,9 +528,6 @@ describe("TableSession errors", () => {
     card: null,
     number: null,
     sena: null,
-    power: null,
-    target: null,
-    suit: null,
   } as const;
 
   it("catches up, without a word, when a move came too late", async () => {
@@ -516,6 +539,19 @@ describe("TableSession errors", () => {
     await game.act(quiero);
     expect(game.error).toBeNull();
     expect(game.latest?.version).toBe(2);
+  });
+
+  it("says nothing of a timed seña that came after the mano", async () => {
+    saveToken("g1", 0, "t");
+    POST.mockResolvedValue(refused(400, "no mano in progress"));
+    const game = new TableSession("g1", () => {});
+    game.seat = 0;
+    await game.sena("sena_12", "nariz", 400);
+    expect(game.error).toBeNull();
+    game.show(view({ phase: null })); // known to be over, though the screen may not have got there
+    POST.mockClear();
+    await game.sena("sena_12", "nariz", 400);
+    expect(POST).not.toHaveBeenCalled();
   });
 
   it("shows what went wrong until a request goes through", async () => {

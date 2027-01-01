@@ -21,7 +21,7 @@ src/
     learn/ guide/      lessons and how to play        tutorial/       truco's lessons
     story/             truco's story mode
     components/        truco's table and shared components             stage/   3D tables
-    bots/ lab/         truco's bots, the card games' lab               party/   Modo Fiesta
+    bots/ lab/         truco's bots, the card games' lab
     hub/ look/         the hub, themes and looks      mascots/ cheers/ victory/   what comes to the table
     local/             offline games                  solo/           saving one-player games
     shop/ achievements/ flags.ts      the app for phones

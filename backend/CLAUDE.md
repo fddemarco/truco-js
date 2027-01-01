@@ -13,7 +13,6 @@ app/
   observability.py logging
   routers/         one module per resource
   cards/           the Spanish and the English deck
-  party/           Modo Fiesta's shared core
   truco/           truco's engine        <game>/        any other game's rules
   bots/            truco's server bots
   games/           games at the table: platform.py (any game), <game>/ (one game), session.py and schemas.py (truco)

@@ -33,7 +33,6 @@ export const PALABRAS = cardGame<Schemas["PalabrasRoomOptions"]>({
     },
     HINTS,
   ],
-  party: null,
   bots: (label) =>
     (
       [

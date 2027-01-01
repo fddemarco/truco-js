@@ -8,9 +8,6 @@ const action = (kind: GameAction["kind"], extra: Partial<GameAction> = {}): Game
   card: null,
   number: null,
   sena: null,
-  power: null,
-  target: null,
-  suit: null,
   ...extra,
 });
 

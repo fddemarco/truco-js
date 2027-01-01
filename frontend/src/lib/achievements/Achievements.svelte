@@ -9,15 +9,7 @@
   import { closeSheets, openSheet } from "$lib/setup/sheets";
   import Fosforos from "$lib/shop/Fosforos.svelte";
   import PurseChip from "$lib/shop/PurseChip.svelte";
-  import {
-    ACHIEVEMENTS,
-    collect,
-    countOf,
-    isShown,
-    levelsReached,
-    prizesOf,
-    uncollected,
-  } from "./award";
+  import { ACHIEVEMENTS, collect, countOf, levelsReached, prizesOf, uncollected } from "./award";
   import { GROUPS, MATERIALS, prizeOf, reached, type Achievement } from "./levels";
   import { medalSrc } from "./medal";
   import { connect, inPlayGames, show, sync } from "./play";
@@ -30,9 +22,7 @@
   const sections = $derived(
     GROUPS.map((group) => ({
       group,
-      tiles: ACHIEVEMENTS[game].list
-        .filter((each) => each.group === group && isShown(each))
-        .map(tile),
+      tiles: ACHIEVEMENTS[game].list.filter((each) => each.group === group).map(tile),
     })).filter((section) => section.tiles.length),
   );
 

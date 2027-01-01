@@ -4,7 +4,7 @@
   import { droppedOnFelt, PRESS_SLOP_PX } from "$lib/controls";
   import { cardKeys, fanLayout, fanWidth } from "$lib/game";
   import { cssLength, type Length } from "$lib/view";
-  import EffectCard from "./party/EffectCard.svelte";
+  import PlayingCard from "./PlayingCard.svelte";
 
   /**
    * The viewer's own hand, the same on a phone and a computer. A click or a tap plays a card,
@@ -135,7 +135,12 @@
         onclick={(e) => click(e, i)}
         oncontextmenu={(e) => e.preventDefault()}
       >
-        <EffectCard {card} width="var(--w)" class="pointer-events-none shadow-lg" />
+        <PlayingCard
+          number={card.number}
+          suit={card.suit as Suit}
+          class="pointer-events-none shadow-lg"
+          style="width: var(--w)"
+        />
         {#if keyLabels[i]}
           <kbd
             class="pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2 rounded bg-slate-950/80 px-1.5 font-mono text-[0.6rem] text-white/80"

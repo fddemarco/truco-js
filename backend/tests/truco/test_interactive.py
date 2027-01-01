@@ -2,10 +2,14 @@ import random
 from dataclasses import replace
 
 import pytest
+from structlog.testing import capture_logs
 
+from app.games.characters import Character
+from app.games.platform import Seat
+from app.games.session import GameSession
 from app.truco.config import GameConfig, RuleMode
 from app.truco.hand import Action, ActionKind, Contest, IllegalAction, PicaPicaHand
-from app.truco.match import Match, MatchError, ResultKind
+from app.truco.match import HandKind, Match, MatchError, ResultKind
 from app.truco.signals import BodySpot, Sena, SenaEvent
 from app.truco.table import order_from
 from tests.truco.test_hand import HANDS
@@ -145,6 +149,21 @@ def test_irregular_canto_answered_is_validated():
     act(h, 1, K.QUIERO)
     play_out(h)
     assert h.points == [4, 0]
+
+
+@pytest.mark.parametrize(("sung", "points"), [(K.RETRUCO, 2), (K.VALE_CUATRO, 3)])
+def test_a_canto_that_skips_a_level_is_refused_for_what_any_other_is(sung, points):
+    h = redonda()  # 12.2, 12.3
+    act(h, 0, sung)
+    act(h, 1, K.NO_QUIERO)
+    assert h.points == [points, 0]
+
+
+def test_leaving_with_their_own_truco_sung_refuses_nothing():
+    h = redonda()  # 8.5: it is the rivals' canto that gets a no quiero
+    act(h, 0, K.VALE_CUATRO)
+    act(h, 0, K.NOS_VAMOS)
+    assert h.points == [0, 1]
 
 
 def test_raising_without_the_right_is_irregular():
@@ -327,6 +346,34 @@ def test_duelo_reclamos_close_even_after_a_conceded_duelo():
     assert not p.duels[0].claims_open
 
 
+def test_a_duelo_settled_by_a_concession_leaves_the_reclamos_before_it_open():
+    # 15.9: nobody has done anything in the next duelo yet.
+    p = PicaPicaHand(HANDS, mano=0, config=INTERACTIVE)
+    act(p, 1, K.MAZO)
+    act(p, 0, K.ENVIDO)
+    act(p, 3, K.QUIERO)
+    p.apply(Action.declare(33), 0)
+    act(p, 3, K.SON_BUENAS)
+    act(p, 0, K.MAZO)
+    act(p, 3, K.RECLAMAR)
+    assert p.duels[0].points == [0, 3]
+    assert p.current.scores == (1, 3)  # the third duelo, after seat 1's concession
+
+
+def test_a_reclamo_keeps_the_interference_in_the_duelo_that_waits():
+    p = PicaPicaHand(HANDS, mano=0, config=INTERACTIVE)
+    act(p, 0, K.ENVIDO)
+    act(p, 3, K.QUIERO)
+    p.apply(Action.declare(33), 0)
+    act(p, 3, K.SON_BUENAS)
+    act(p, 0, K.MAZO)
+    sena = SenaEvent(0, Sena.ANCHO_DE_ESPADAS, BodySpot.CEJAS, 0, 400)
+    assert p.record_sena(sena) == 0  # 15.6: duelo 2 is team 1's, whoever wins it
+    act(p, 3, K.RECLAMAR)
+    assert p.current.forfeited_to == 1
+    assert p.current.scores == (0, 3)
+
+
 # --- Match: reclamos between manos, señas and interference ------------------------------
 
 
@@ -345,6 +392,21 @@ def test_reclamo_after_the_mano_until_the_next_deal():
     assert m.score == [0, 3]
     m.deal()
     assert K.RECLAMAR not in {a.kind for a in m.actions_for(3)}
+
+
+def test_reclamos_wait_for_the_deal_when_the_last_duelos_were_conceded():
+    m = pica_pica_match()
+    for seat in (3, 0, 4, 1):
+        m.play(Action(K.MAZO), seat)
+    before = list(m.score)
+    m.play(Action(K.ENVIDO), 2)
+    m.play(Action(K.QUIERO), 5)
+    m.play(Action.declare(33), 2)
+    m.play(Action(K.SON_BUENAS), 5)
+    m.play(Action(K.MAZO), 2)  # with the cards that had to prove the 33
+    assert m.hand is None
+    m.play(Action(K.RECLAMAR), 5)  # 15.9
+    assert m.score == [before[0], before[1] + 3]
 
 
 def test_reclamo_can_undo_a_partido_won_by_envido():
@@ -385,6 +447,32 @@ def test_interference_by_both_annuls_the_duelo():
     assert m.hand.duels[0].points == [0, 0]
     assert m.warnings == [1, 1]
     assert m.hand.current.seats == [3, 0]
+
+
+def test_a_second_warning_cuts_the_mano_short_without_scoring_it_again():
+    seats = [Seat("human", f"J{i}", Character.ROCA) for i in range(6)]
+    game = GameSession("g", INTERACTIVE, seats, random.Random(1), speed="instant")
+    tokens = [game.join(s) for s in range(6)]
+    m = game.match
+    m.score = [4, 0]
+    while m.hand_kind != HandKind.PICA_PICA:
+        if m.hand is None:
+            game.deal_at = 0
+            game.tick(0)
+        else:
+            assert m.hand.to_act is not None
+            game.act(tokens[m.hand.to_act], Action(K.NOS_VAMOS))
+            m.score = [5, 0]
+    hand, ended = m.hand, len(m.history)
+    assert isinstance(hand, PicaPicaHand)
+    m.warnings = [1, 1]
+    seat = next(s for s in range(6) if s not in hand.current.seats)
+    with capture_logs() as logs:
+        game.sena(tokens[seat], Sena.TRES, BodySpot.LABIO_INFERIOR, 400, None)
+    assert m.result is not None and m.result.kind == ResultKind.SANCION  # 19.2
+    assert len(m.history) == ended
+    assert [e for e in logs if e["event"] == "game.mano_finished"] == []
+    assert game.table_hand() is hand  # the cards stay on the table
 
 
 def test_seña_in_the_duelo_is_recorded():

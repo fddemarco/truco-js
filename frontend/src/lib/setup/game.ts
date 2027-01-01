@@ -99,8 +99,6 @@ export interface SetupGame<O extends RoomOptions = RoomOptions> {
   facts(options: O): string[];
   /** `local`: a game on this device. */
   fields(options: O, local: boolean): Field<O>[];
-  /** Modo Fiesta, in the games that have it. */
-  readonly party: { intro(options: O): string; note?(): string } | null;
 
   /** `local`: a game on this device, where some may still be shut. */
   bots(options: O, local?: boolean): BotMenu;
@@ -115,16 +113,3 @@ export interface SetupGame<O extends RoomOptions = RoomOptions> {
 }
 
 type BotOrPerson = { kind: string; client_bot?: string | null };
-
-/** Modo Fiesta's options are the same in every game that has it. */
-type WithParty = { party?: { intensity?: string } | null };
-
-export const partyOf = (options: RoomOptions): PartyLevel => {
-  const intensity = (options as WithParty).party?.intensity;
-  return PARTY_LEVELS.find((p) => p === intensity) ?? "off";
-};
-
-export const withParty = <O extends RoomOptions>(options: O, level: PartyLevel): O => ({
-  ...options,
-  party: level === "off" ? null : { intensity: level },
-});

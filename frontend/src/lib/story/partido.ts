@@ -8,10 +8,11 @@ import { profile } from "$lib/profile.svelte";
 import { DEFAULT_SCORING, scoringSetup, type ScoringPrefs } from "$lib/scoring";
 import { withVersion } from "$lib/setup/variants";
 import { createTable } from "$lib/table/create";
+import { loadHostedBots } from "$lib/table/storage";
 import { versionFor } from "./league";
 import { finish, look, rivalOf, sit, story, versionIn, type Kind } from "./story.svelte";
-import { RIVAL_SEAT, Tells } from "./tells.svelte";
-import { FINAL_TARGET, TIER_IDS, TIERS, type Rival, type TierId } from "./tiers";
+import { botFaced, Tells } from "./tells.svelte";
+import { FINAL_TARGET, TIER_IDS, TIERS, tellsOf, type Rival, type TierId } from "./tiers";
 
 /** Where a table goes when it is over: its league, or null if it isn't the story's. */
 export function leagueOf(gameId: string): string | null {
@@ -105,16 +106,23 @@ export async function dealFriendly(
   return { path: `/play/${table.id}` };
 }
 
-/** The rival's face in a partido of the story; null at any other table. */
+/** The rivals' faces at a table with this browser's bots: in a partido of the story, as its rival
+ * is, and at any other, as good as each bot is. Roca doesn't give his away while he teaches. */
 export function tellsAt(game: TrucoSession): Tells | null {
-  const { table } = story();
-  if (table?.id !== game.gameId) return null;
-  const rival = rivalOf(table.tier, table.kind, table.rival);
+  const { table, lesson } = story();
+  const bots = loadHostedBots(game.gameId);
+  if (!Object.keys(bots).length || lesson === game.gameId) return null;
+  const rival =
+    table?.id === game.gameId ? rivalOf(table.tier, table.kind, table.rival) : undefined;
+  const chances = rival && (rival.tells ?? TIERS[table!.tier].tells);
   return new Tells({
-    id: table.id,
-    chances: rival.tells ?? TIERS[table.tier].tells,
-    mirrors: rival.mirrors,
-    hand: () => game.botHand(RIVAL_SEAT),
+    id: game.gameId,
+    rival: (view) => {
+      const seat = botFaced(view, (s) => s in bots);
+      return seat === null ? null : { seat, chances: chances ?? tellsOf(bots[seat].name) };
+    },
+    mirrors: rival?.mirrors,
+    hand: (seat) => game.botHand(seat),
     release: () => void game.refresh(),
   });
 }

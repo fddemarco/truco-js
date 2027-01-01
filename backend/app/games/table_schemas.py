@@ -8,7 +8,6 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.games.characters import Character, Marker
-from app.party.core import Intensity, PartySetup
 
 READ = ConfigDict(json_schema_serialization_defaults_required=True)
 
@@ -41,12 +40,6 @@ class TokenRequest(BaseModel):
 class CardModel(BaseModel):
     number: int
     suit: str
-    # Modo Fiesta, what the viewer should notice about this card: "oculta" (face down: number 0,
-    # suit ""), "falsa" (your carta falsa: `shown_as` is the face the table sees),
-    # "desenmascarada", or the power that touched your card ("robo", "cambio", "comodin",
-    # "barajar", "pase", "pasala", "ancho", "espia": a rival saw it).
-    effect: str | None = None
-    shown_as: "CardModel | None" = None
 
 
 class EventView(BaseModel):
@@ -67,15 +60,10 @@ class EventView(BaseModel):
     tantos: list[int | None] | None = None
     words: list[str] | None = None  # palabras jugar: the words made, the main one first
     hand_kind: str | None = None  # reparto: redonda or pica_pica
-    # Modo Fiesta: modificador (a reveal: `points` is the score after it), usar_poder (who, which
-    # and at whom; what it moved is private) and carta_trucha (a fake card played: `card` is real)
-    power: str | None = None
-    target: int | None = None
-    team: int | None = None  # modificador: the team that received it (None: the table or both)
+    target: int | None = None  # the seat a move was aimed at
+    team: int | None = None
     # flor_resuelta (truco with flor): `team`, `points`, and once compared the best one's `seat` and
-    # `number`; also flor_fiesta (`team`, `points`, `number`: the best flor),
-    # desafio (`seat` challenged `target`, `upheld`, `points`: the sanction) and carta_oculta
-    # (a face-down card turned up: `card`)
+    # `number`
 
 
 class TableSeatView(BaseModel):
@@ -136,41 +124,3 @@ class TableView[S: TableSeatView](BaseModel):
     events: list[EventView] = []
     me: int | None = None  # the viewer's seat; None for a spectator
     step: int = -1  # the latest step
-
-
-class PartySetupModel(BaseModel):
-    """Modo Fiesta: a hidden deck of up to five modifiers, revealed one by one as the partida
-    goes on (docs/party-mode.md). Server bots only: no client-side bots yet."""
-
-    intensity: Intensity = Intensity.NORMAL  # how much the modifiers may swing the partida
-    # Only these modifiers may be drawn (ids from the game's catalogue, docs/party-mode.md).
-    modifiers: list[str] | None = Field(None, max_length=50)
-    seed: int | None = None  # the same seed draws the same deck and party draws
-
-    def setup(self) -> PartySetup:
-        mods = tuple(self.modifiers) if self.modifiers is not None else None
-        return PartySetup(intensity=self.intensity, modifiers=mods, seed=self.seed)
-
-
-class PartyRevealView(BaseModel):
-    model_config = READ
-
-    id: str
-    side: int | None  # who received it (escoba: a team; chinchón: a seat); None: the table
-    at: int  # the progress it was revealed at (escoba: combined points; chinchón: hands)
-
-
-class TablePartyView(BaseModel):
-    """Escoba's and chinchón's Modo Fiesta as the table sees it: the deck stays face down
-    until each reveal. Truco's richer one is `PartyView`."""
-
-    model_config = READ
-
-    intensity: Intensity
-    slots: int  # modifiers in the run's deck (up to 5)
-    revealed: list[PartyRevealView]
-    progress: int  # escoba: the combined score; chinchón: hands played
-    next_at: int | None  # the progress of the next reveal (None: none left)
-    stage: PartyRevealView | None = None  # the rule in play until the next stage
-    stage_hands: int | None = None  # hands left for a stage that lasts a few
-    permanents: list[PartyRevealView] = []
