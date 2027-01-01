@@ -8,6 +8,7 @@ vi.mock("$app/navigation", async () => ({
 }));
 vi.mock("$app/state", async () => ({ page: (await import("$lib/setup/testNav.svelte")).page }));
 
+import { SUITS } from "$lib/cards";
 import { resetNav } from "$lib/setup/testNav.svelte";
 import { targetsOf, type Options, type Source } from "./game";
 import { layoutOf } from "./layout";
@@ -16,7 +17,7 @@ import { newGame, SolitarioSession } from "./session.svelte";
 import SolitarioHome from "./SolitarioHome.svelte";
 import SolitarioTable from "./SolitarioTable.svelte";
 
-const ONE: Options = { deck: 40, draw: 1 };
+const ONE: Options = { draw: 1 };
 const line = () => screen.getByTestId("line").textContent?.trim();
 const status = () => screen.getByTestId("status").textContent?.trim();
 const cardEl = (card: number) => document.querySelector(`[data-card="${card}"]`)!;
@@ -51,11 +52,20 @@ beforeEach(() => {
 describe("the solitario's table", () => {
   it("draws the whole deck, and says each face-up card aloud", () => {
     const game = open();
-    expect(document.querySelectorAll("[data-card]")).toHaveLength(40);
+    expect(document.querySelectorAll("[data-card]")).toHaveLength(48);
     expect(screen.getAllByRole("button", { name: /^\d+ de / })).toHaveLength(7);
-    expect(screen.getByTestId("stock").textContent?.trim()).toBe("12");
+    expect(screen.getByTestId("stock").textContent?.trim()).toBe("20");
     expect(status()).toBe("0:00 · 0 jugadas");
     expect(game.count).toBe(0);
+  });
+
+  it("marks every face-up card with its suit, and no face-down one", () => {
+    open();
+    for (const el of document.querySelectorAll("[data-card]")) {
+      const suit = SUITS[Number(el.getAttribute("data-card")) % 4];
+      const marks = [...el.querySelectorAll("[data-suit]")].map((m) => m.getAttribute("data-suit"));
+      expect(marks).toEqual(el.getAttribute("data-up") === "true" ? [suit] : []);
+    }
   });
 
   it("turns the mazo with a click or the space bar, and undoes it", async () => {
@@ -119,7 +129,7 @@ describe("the solitario's table", () => {
   it("says when nothing useful is left", async () => {
     // Played without a thought: whatever turns a card over or empties the pozo, as it comes.
     for (let seed = 0; seed < 60; seed++) {
-      newGame({ deck: 40, draw: 3 }, seed);
+      newGame({ draw: 3 }, seed);
       const game = new SolitarioSession();
       const uncover = () =>
         game.state.columns.some(
@@ -158,9 +168,8 @@ describe("the solitario's table", () => {
     expect(game.state).toEqual(start);
     await fireEvent.keyDown(document.body, { key: "n" });
     await fireEvent.click(screen.getByRole("radio", { name: "de a tres" }));
-    await fireEvent.click(screen.getByRole("radio", { name: "48 cartas" }));
     await fireEvent.click(screen.getByRole("button", { name: "Repartir" }));
-    expect(game.options).toEqual({ deck: 48, draw: 3 });
+    expect(game.options).toEqual({ draw: 3 });
     expect(document.querySelectorAll("[data-card]")).toHaveLength(48);
   });
 });
@@ -185,6 +194,6 @@ describe("the solitario's home", () => {
     await fireEvent.click(screen.getByRole("radio", { name: "de a tres" }));
     await fireEvent.click(screen.getByRole("button", { name: "Repartir" }));
     expect(goto).toHaveBeenCalledWith("/solitario/play", { replaceState: true });
-    expect(loadGame()?.options).toEqual({ deck: 40, draw: 3 });
+    expect(loadGame()?.options).toEqual({ draw: 3 });
   });
 });

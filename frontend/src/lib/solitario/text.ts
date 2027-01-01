@@ -1,12 +1,12 @@
 /** The solitario in words: cards, times and what a hint says. */
 import { cardName, type Suit } from "$lib/cards";
 import { t } from "$lib/i18n.svelte";
-import { face, taken, type Card, type DeckSize, type State } from "./game";
+import { face, taken, type Card, type State } from "./game";
 import type { Hint } from "./session.svelte";
 
 /** "5 de copas": card names are game terms, in Spanish in every language. */
-export function cardText(card: Card, deck: DeckSize): string {
-  const { number, suit } = face(card, deck);
+export function cardText(card: Card): string {
+  const { number, suit } = face(card);
   return cardName(number, suit);
 }
 
@@ -17,11 +17,10 @@ export function hintText(hint: Hint, state: State): string {
   const { move } = hint;
   if (move.kind === "draw")
     return t(state.stock.length ? "solitario.hint.draw" : "solitario.hint.recycle");
-  const { deck } = state.options;
-  const card = cardText(taken(state, move.source)[0], deck);
+  const card = cardText(taken(state, move.source)[0]);
   if (move.target.to === "pile") return t("solitario.hint.pile", { card });
   const on = state.columns[move.target.column].cards.at(-1);
   return on === undefined
     ? t("solitario.hint.empty", { card })
-    : t("solitario.hint.column", { card, on: cardText(on, deck) });
+    : t("solitario.hint.column", { card, on: cardText(on) });
 }

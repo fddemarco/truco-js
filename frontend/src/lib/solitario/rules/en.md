@@ -1,15 +1,14 @@
-The rules the app plays by: the classic seven-column solitaire (Klondike) with truco's cards. Their four suits don't come in red and black, so columns don't alternate colours: each card goes on one of another suit.
+The rules the app plays by: the classic seven-column solitaire (Klondike) with the Spanish deck. Their four suits don't come in red and black, so columns don't alternate colours: each card goes on one of another suit.
 
 ## S1. The deck
 
-1. It is played with truco's cards, without comodines. One person plays.
-2. There are 40: each suit runs from the as to the siete and goes on with the sota (10), the caballo (11) and the rey (12). There are no ochos or nueves, so **the sota comes right after the siete**.
-3. **Option:** 48 cards, with the ochos and the nueves.
+1. It is played with the Spanish deck, without comodines. One person plays.
+2. There are 48: each suit runs from the as to the nueve and goes on with the sota (10), the caballo (11) and the rey (12). Unlike in truco, **the ochos and the nueves are in**: no number is skipped.
 
 ## S2. The deal
 
 1. Seven columns are laid out: one card in the first, two in the second and so on up to seven in the last. Only the last card of each column is face up.
-2. The cards left over are the **mazo**, face down: 12 with the deck of 40 and 20 with the deck of 48.
+2. The cards left over are the **mazo**, face down: there are 20.
 3. The app only deals solitaires that can be won: before dealing it looks for a way to solve it, and shuffles again if it finds none.
 
 ## S3. The columns

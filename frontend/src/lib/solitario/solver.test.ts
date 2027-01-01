@@ -3,12 +3,7 @@ import { describe, expect, it } from "vitest";
 import { apply, cardOf, deal, isWon, type Options, type State } from "./game";
 import { solve } from "./solver";
 
-const WAYS: Options[] = [
-  { deck: 40, draw: 1 },
-  { deck: 40, draw: 3 },
-  { deck: 48, draw: 1 },
-  { deck: 48, draw: 3 },
-];
+const WAYS: Options[] = [{ draw: 1 }, { draw: 3 }];
 
 /** Plays a way through by the game's rules. */
 const follow = (s: State, moves: Parameters<typeof apply>[1][]) =>
@@ -19,7 +14,7 @@ const follow = (s: State, moves: Parameters<typeof apply>[1][]) =>
   }, s);
 
 describe("the solver", () => {
-  it.each(WAYS)("finds a way that the rules allow, in most deals ($deck cards, $draw)", (way) => {
+  it.each(WAYS)("finds a way that the rules allow, in most deals (turning $draw)", (way) => {
     let won = 0;
     for (let seed = 0; seed < 40; seed++) {
       const s = deal(way, seed);
@@ -49,7 +44,7 @@ describe("the solver", () => {
       options: WAYS[0],
       stock: [],
       waste: [],
-      piles: [0, 0, 10, 10],
+      piles: [0, 0, 12, 12],
       columns: [
         { cards: [as, dos], down: 1 },
         { cards: [siete], down: 0 },

@@ -1,19 +1,18 @@
 # Solitario: reglas del juego
 
-Las reglas que sigue la app, numeradas para que el motor (`frontend/src/lib/solitario/`) y sus tests las citen como `(S3.1)`. Es el solitario clásico de siete columnas (Klondike) jugado con las cartas del truco. No tiene reglamento oficial. Lo que la app deja elegir está marcado como **opción**.
+Las reglas que sigue la app, numeradas para que el motor (`frontend/src/lib/solitario/`) y sus tests las citen como `(S3.1)`. Es el solitario clásico de siete columnas (Klondike) jugado con la baraja española. No tiene reglamento oficial. Lo que la app deja elegir está marcado como **opción**.
 
 El Klondike se juega con cartas inglesas y alterna colores: una roja sobre una negra. La baraja española tiene cuatro palos sin dos colores, así que la regla de las columnas se adapta: cada carta va sobre una de **otro palo**. Es la adaptación que usan otros solitarios con esta baraja, como [Solitario Español](https://apps.apple.com/us/app/id568973804) y [iSolitario Español](https://apps.apple.com/es/app/isolitario-espa%C3%B1ol/id1331631805), que también juega con siete columnas, 40 o 48 cartas y el mazo de a una o de a tres. Partir los palos en dos colores (oros y copas contra espadas y bastos) habría obligado a recordar una división que las cartas no muestran.
 
 ## S1. La baraja
 
-1. Se juega con las cartas del truco, sin comodines. Juega una sola persona.
-2. Son 40: cada palo va del as al siete y sigue con la sota (10), el caballo (11) y el rey (12). No hay ochos ni nueves, así que **después del siete viene la sota**.
-3. **Opción:** 48 cartas, con los ochos y los nueves.
+1. Se juega con la baraja española, sin comodines. Juega una sola persona.
+2. Son 48: cada palo va del as al nueve y sigue con la sota (10), el caballo (11) y el rey (12). A diferencia del truco, **están los ochos y los nueves**: no se saltea ningún número.
 
 ## S2. El reparto
 
 1. Se arman siete columnas: la primera con una carta, la segunda con dos y así hasta la séptima, con siete. Solo la última carta de cada columna queda boca arriba.
-2. Las cartas que sobran forman el **mazo**, boca abajo: 12 con la baraja de 40 y 20 con la de 48.
+2. Las cartas que sobran forman el **mazo**, boca abajo: son 20.
 3. La app solo reparte solitarios que se pueden ganar: antes de repartir busca una forma de resolverlo, y si no la encuentra mezcla de nuevo.
 
 ## S3. Las columnas
@@ -52,9 +51,7 @@ El Klondike se juega con cartas inglesas y alterna colores: una roja sobre una n
 
 Medido con el buscador de soluciones de la app (`solver.ts`), mirando hasta 5.000 posiciones por reparto, en 300 repartos al azar de cada forma de jugar. «Sin pensar» es un jugador que hace siempre la primera jugada que ve, en 400 repartos que se pueden ganar.
 
-| Baraja | Mazo     | Repartos con solución encontrada | Gana sin pensar |
-| ------ | -------- | -------------------------------- | --------------- |
-| 40     | de a una | 95%                              | 28%             |
-| 40     | de a 3   | 92%                              | 14%             |
-| 48     | de a una | 94%                              | 23%             |
-| 48     | de a 3   | 90%                              | 10%             |
+| Mazo     | Repartos con solución encontrada | Gana sin pensar |
+| -------- | -------------------------------- | --------------- |
+| de a una | 94%                              | 23%             |
+| de a 3   | 90%                              | 10%             |

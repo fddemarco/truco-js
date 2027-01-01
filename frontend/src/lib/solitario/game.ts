@@ -3,23 +3,24 @@
  * UI: a deal from a seed, the legal moves and what each one leaves (docs/reglamento-solitario.md,
  * whose rules the code cites as `(S3.1)`). States are never changed: a move returns a new one.
  *
- * A card is an int, `value * 4 + suit`, where the value is its place in the suit from 0 (the
- * as) to the rey: a deck of 40 has no ochos or nueves, so there the sota follows the siete (S1.2).
+ * A card is an int, `value * 4 + suit`, where the value is its number less one: every suit goes
+ * from the as to the rey (12) with its ocho and its nueve (S1.2).
  */
 import { SUITS, type Suit } from "../cards.ts";
 import { Rng } from "@juegos/lab/rng";
 
 export type Card = number;
-export type DeckSize = 40 | 48;
 export type DrawSize = 1 | 3;
 
 export interface Options {
-  deck: DeckSize;
   /** How many cards each turn of the mazo shows (S5.1). */
   draw: DrawSize;
 }
 
-export const DEFAULT_OPTIONS: Options = { deck: 40, draw: 1 };
+export const DEFAULT_OPTIONS: Options = { draw: 1 };
+/** From the as to the rey (S1.2). */
+export const SUIT_SIZE = 12;
+export const DECK_SIZE = SUIT_SIZE * SUITS.length;
 export const COLUMNS = 7;
 
 export interface Column {
@@ -48,24 +49,20 @@ export type Target = { to: "pile" } | { to: "column"; column: number };
 /** Turning the mazo (over again once it is empty), or taking cards from one place to another. */
 export type Move = { kind: "draw" } | { kind: "move"; source: Source; target: Target };
 
-const NUMBERS_40 = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12];
-const NUMBERS_48 = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
-
-export const numbersOf = (deck: DeckSize) => (deck === 40 ? NUMBERS_40 : NUMBERS_48);
 export const suitIndex = (card: Card) => card & 3;
 export const valueOf = (card: Card) => card >> 2;
 export const cardOf = (value: number, suit: number): Card => value * 4 + suit;
 /** The rey's value: the last of its suit. */
-export const topValue = (deck: DeckSize) => deck / 4 - 1;
+export const TOP_VALUE = SUIT_SIZE - 1;
 
 /** The number and suit printed on a card. */
-export function face(card: Card, deck: DeckSize): { number: number; suit: Suit } {
-  return { number: numbersOf(deck)[valueOf(card)], suit: SUITS[suitIndex(card)] };
+export function face(card: Card): { number: number; suit: Suit } {
+  return { number: valueOf(card) + 1, suit: SUITS[suitIndex(card)] };
 }
 
 /** The deal of a seed (S2): columns of 1 to 7 cards, only the last one face up, the rest the mazo. */
 export function deal(options: Options, seed: number): State {
-  const cards = Array.from({ length: options.deck }, (_, i) => i);
+  const cards = Array.from({ length: DECK_SIZE }, (_, i) => i);
   new Rng(seed).shuffle(cards);
   const columns: Column[] = [];
   let at = 0;
@@ -83,9 +80,7 @@ export const stacks = (card: Card, on: Card) =>
 /** Whether a column takes `card`: on its last card, or a rey if it is empty (S3.1, S3.4). */
 export function columnTakes(state: State, column: number, card: Card): boolean {
   const { cards } = state.columns[column];
-  return cards.length
-    ? stacks(card, cards[cards.length - 1])
-    : valueOf(card) === topValue(state.options.deck);
+  return cards.length ? stacks(card, cards[cards.length - 1]) : valueOf(card) === TOP_VALUE;
 }
 
 /** Whether `card` is the next one of its suit's pila (S4.1). */
@@ -149,7 +144,7 @@ function turnStock(state: State): State | null {
 }
 
 /** Every suit is in its pila (S6.1). */
-export const isWon = (state: State) => state.piles.every((n) => n === state.options.deck / 4);
+export const isWon = (state: State) => state.piles.every((n) => n === SUIT_SIZE);
 
 /** Where the cards of a source can go, the pila first and an empty column last. */
 export function targetsOf(state: State, source: Source): Target[] {

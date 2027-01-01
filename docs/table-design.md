@@ -161,8 +161,9 @@ Rules:
   toward the middle. On a computer a hand sits by its face and the mazo on the felt.
 - **A covered card says its number and suit.** Where cards overlap in a column (the solitario),
   the strip of each one that stays in sight is a plain band with its number and suit, big
-  enough to read, over the art. On a card narrower than 80px the uncovered ones carry a
-  bigger number in the corner too: the printed one is unreadable there. A long column draws
+  enough to read, over the art. The suit is a flat shape in one colour (`SuitMark`), and an
+  uncovered card has it too, in the top right corner that the art leaves empty. Nothing else is
+  drawn over the art, on a phone either: a bigger number hides the suit. A long column draws
   its cards closer together; it never goes past the felt or scrolls.
 - **Cards stay on the felt,** at least 5px inside its rim, at rest and when a stack spreads
   out to be read (`.felt-room`, `spreadNudge`). The viewer's hand is the exception on a
