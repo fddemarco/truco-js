@@ -14,7 +14,6 @@ import type { Shot } from "$lib/stage/stage";
 import {
   contact,
   painted,
-  shadowed,
   slab,
   standard,
   turned as spun,
@@ -150,7 +149,15 @@ class LudoBoard extends Table3D implements LudoShow {
     super(canvas, options);
     this.options = options;
     const { look, scene } = this.stage;
-    const frame = { w: 16.2, d: 16.2, r: 0.5, h: TOP + 0.12 - FLOOR, y: FLOOR, bevel: 0.1 };
+    const frame = {
+      w: 16.2,
+      d: 16.2,
+      r: 0.5,
+      h: TOP + 0.12 - FLOOR,
+      y: FLOOR,
+      bevel: 0.1,
+      stands: true,
+    };
     const { felt, trim } = look;
     scene.add(slab({ ...frame, hole: { w: 15, d: 15, r: 0.05 }, material: trim }));
     const face = new THREE.Mesh(
@@ -160,20 +167,28 @@ class LudoBoard extends Table3D implements LudoShow {
         map: printed(options.home),
         color: "#a4b4d6",
         roughness: 0.7,
-        envMapIntensity: 0.3,
+        shine: 0.3,
       }),
     );
     face.rotation.x = -Math.PI / 2;
     face.position.y = TOP;
-    face.receiveShadow = true;
     scene.add(face);
 
-    const wall = { w: 9.5, d: 7.5, r: 1, h: 0.85, y: FLOOR, bevel: 0.12, material: trim };
-    this.cube = shadowed(new THREE.Mesh(dieGeometry(), dieMaterial()));
+    const wall = {
+      w: 9.5,
+      d: 7.5,
+      r: 1,
+      h: 0.85,
+      y: FLOOR,
+      bevel: 0.12,
+      material: trim,
+      stands: true,
+    };
+    this.cube = new THREE.Mesh(dieGeometry(), dieMaterial());
     this.die.add(this.cube);
     this.dieShade = contact(look, 1.75, 0.02);
     this.tray.add(
-      slab({ ...wall, hole: { w: 8.5, d: 6.5, r: 0.55 } }),
+      slab({ ...wall, hole: { w: 8.5, d: 6.5, r: 0.55 }, inside: 0 }),
       slab({ w: 8.9, d: 6.9, r: 0.7, h: 0.1, y: -0.1, bevel: 0.01, material: felt }),
       this.die,
       this.dieShade,
@@ -376,7 +391,7 @@ class LudoBoard extends Table3D implements LudoShow {
     const { look, scene } = this.stage;
     for (const { mesh, shade } of this.tokens) scene.remove(mesh, shade);
     this.tokens = places.map(({ seat, token }) => {
-      const mesh = shadowed(new THREE.Mesh(this.pawn, this.inks[this.sides[seat].arm]));
+      const mesh = new THREE.Mesh(this.pawn, this.inks[this.sides[seat].arm]);
       const shade = contact(look, 1.1);
       scene.add(mesh, shade);
       return { seat, token, mesh, shade };

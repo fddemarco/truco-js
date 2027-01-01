@@ -12,17 +12,12 @@ import type { Ship, ShipKind, Shot } from "./types";
 
 vi.mock("three", async (original) => {
   class WebGLRenderer {
-    shadowMap = {};
     setPixelRatio() {}
     setSize() {}
     render() {}
     dispose() {}
   }
-  class PMREMGenerator {
-    fromScene = () => ({ texture: null });
-    dispose() {}
-  }
-  return { ...(await original<typeof THREE>()), WebGLRenderer, PMREMGenerator };
+  return { ...(await original<typeof THREE>()), WebGLRenderer };
 });
 
 /** A 2D context that takes any call and paints nothing. */

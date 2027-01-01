@@ -8,6 +8,7 @@
  */
 import * as THREE from "three";
 import { calm, clamp, ease, mixed } from "./ease";
+import { LIGHT, openRoom } from "./light";
 import { disposeAll, makeLook, vec } from "./surfaces";
 
 /**
@@ -44,9 +45,16 @@ interface Pose {
   spread: number;
 }
 
-const LAMP = 1500;
-const FILL = 0.95;
-const REFLECTIONS = 0.7;
+const LAMP = 1500 / Math.PI;
+
+/** How many frames in a row the stage looks at, and when they are late, in seconds. */
+const WATCHED = 15;
+const LATE = 0.024;
+/** The fewest pixels, for each of the window's. */
+const LEAST_RATIO = 0.7;
+
+/** The pixels this device can draw, once a table found out: the next ones start there. */
+let affordable = Infinity;
 
 export class Stage {
   readonly canvas: HTMLCanvasElement;
@@ -59,22 +67,22 @@ export class Stage {
   ambient = 1;
   /** The table's things that depend on the window's shape. */
   onLayout: ((tall: boolean) => void) | null = null;
+  /** A frame is about to be drawn, with everything already in its place. */
+  onDraw: (() => void) | null = null;
   /** The light moved: `x` is what it shines on, `tilt` how far the camera looks down. */
   onAim: ((x: number, tilt: number) => void) | null = null;
 
   private readonly renderer: THREE.WebGLRenderer;
+  private readonly room: THREE.Texture;
   private readonly camera = new THREE.PerspectiveCamera(24, 1, 2, 160); // long lens: no distortion
   private readonly insets: () => Insets;
-  private readonly key = new THREE.SpotLight("#ffd29a", LAMP, 60, 0.6, 0.95, 2);
-  private readonly fill = new THREE.DirectionalLight("#ffdcb8", FILL);
-  private readonly rim = new THREE.DirectionalLight("#7d9cff", 0.7);
   private readonly resize: ResizeObserver;
   private readonly ticks = new Set<(dt: number) => void>();
   private readonly head = { yaw: 0, tilt: 0, toYaw: 0, toTilt: 0 };
   private pose: Pose = { target: vec(0, 0, 0), distance: 30, tilt: 0.3, spread: 0.55 };
   private shot: Shots | null = null;
   private size: readonly [w: number, h: number] = [0, 0];
-  private ratio = Math.min(devicePixelRatio, 2);
+  private ratio = Math.min(devicePixelRatio, 2, affordable);
   private frame = 0;
   private last = 0;
   private slow: number[] = [];
@@ -86,12 +94,10 @@ export class Stage {
     this.insets = insets;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     this.renderer.setPixelRatio(this.ratio);
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.15;
     this.scene.background = new THREE.Color("#080403");
-    this.light();
+    this.room = openRoom();
     this.resize = new ResizeObserver(() => {
       // It also reports the first size, which must not cut the opening move short.
       const { clientWidth: w, clientHeight: h } = canvas;
@@ -114,61 +120,21 @@ export class Stage {
     this.resize.disconnect();
     this.canvas.removeEventListener("webglcontextrestored", this.draw);
     disposeAll(this.scene, this.look);
-    this.scene.environment?.dispose();
-    this.key.dispose();
+    this.room.dispose();
     this.renderer.dispose();
   }
 
   // --- light ----------------------------------------------------------------------------
 
-  private light(): void {
-    // Reflections: a dark room with a warm lamp overhead and a cool window to one side.
-    const room = new THREE.Scene();
-    const glow = (colour: string, power: number, w: number, h: number, at: THREE.Vector3) => {
-      const material = new THREE.MeshBasicMaterial({
-        color: new THREE.Color(colour).multiplyScalar(power),
-        side: THREE.DoubleSide,
-      });
-      const panel = new THREE.Mesh(new THREE.PlaneGeometry(w, h), material);
-      panel.position.copy(at);
-      panel.lookAt(0, 0, 0);
-      room.add(panel);
-    };
-    room.background = new THREE.Color("#1a100a");
-    glow("#ffc67a", 14, 3, 3, vec(-2, 6, -2));
-    glow("#8fb0ff", 3, 2.5, 5, vec(7, 2.5, -4));
-    glow("#ff9a4a", 1.6, 8, 1.2, vec(0, 1.5, 8));
-    const reflections = new THREE.PMREMGenerator(this.renderer);
-    this.scene.environment = reflections.fromScene(room, 0.03).texture;
-    this.scene.environmentIntensity = REFLECTIONS;
-    reflections.dispose();
-
-    // Key: the lamp, warm, from behind and above, so the tops of things are what shines.
-    // Fill: dim, from the player's side, so fronts stay readable. Rim: the window, cool.
-    const { key } = this;
-    key.castShadow = true;
-    key.shadow.mapSize.setScalar(Math.min(innerWidth, innerHeight) > 600 ? 2048 : 1024);
-    key.shadow.camera.near = 8;
-    key.shadow.camera.far = 32;
-    key.shadow.bias = -0.0004;
-    key.shadow.normalBias = 0.03;
-    key.shadow.radius = 4;
-    for (const light of [key, this.fill, this.rim]) this.scene.add(light, light.target);
-  }
-
   /** The light follows the game: the lamp hangs over whatever the shot looks at. */
   private aimLights(): void {
     const { x } = this.pose.target;
-    this.key.position.set(x - 3.5, 16, -4);
-    this.key.target.position.set(x, 0, -0.4);
-    this.key.angle = this.pose.spread;
-    this.key.intensity = LAMP * this.lampPower;
-    this.fill.position.set(x + 3, 12, 16);
-    this.fill.target.position.set(x, 0, 0);
-    this.fill.intensity = FILL * (0.4 + 0.6 * this.lampPower) * this.ambient;
-    this.scene.environmentIntensity = REFLECTIONS * this.ambient;
-    this.rim.position.set(x + 14, 6, -12);
-    this.rim.target.position.set(x, 0, 0);
+    LIGHT.lamp.value.set(x - 3.5, 16, -4);
+    LIGHT.aim.value.set(x, 0, -0.4).sub(LIGHT.lamp.value).normalize();
+    const { spread } = this.pose;
+    LIGHT.pool.value.set(Math.cos(spread), Math.cos(spread * 0.05));
+    LIGHT.power.value = LAMP * this.lampPower;
+    LIGHT.ambient.value = (0.4 + 0.6 * this.lampPower) * this.ambient;
     this.onAim?.(x, this.pose.tilt);
   }
 
@@ -301,26 +267,29 @@ export class Stage {
       this.last = now;
       const turning = this.turnHead(Math.min(dt, 0.05));
       for (const tick of [...this.ticks]) tick(dt);
+      const moving = this.ticks.size > 0 || turning;
+      if (moving) this.watch(dt);
+      else this.slow = [];
+      this.onDraw?.();
       this.shoot();
       this.renderer.render(this.scene, this.camera);
-      if (this.ticks.size || turning) {
-        this.watch(dt);
-        this.draw();
-      } else this.slow = [];
+      if (moving) this.draw();
     });
   };
 
-  /** A device that can't keep up gets fewer pixels, a step at a time, not a jerky table. */
+  /**
+   * A device that can't keep up gets fewer pixels, not a jerky table: at once as few as it needs,
+   * going by how late its frames are. Before a frame is drawn, because it empties the canvas.
+   */
   private watch(dt: number): void {
-    if (dt > 0.2) return;
     this.slow.push(dt);
-    if (this.slow.length < 40) return;
-    const mean = this.slow.slice(5).reduce((a, b) => a + b) / (this.slow.length - 5);
+    if (this.slow.length < WATCHED) return;
+    const usual = this.slow.sort((a, b) => a - b)[WATCHED >> 1];
     this.slow = [];
-    if (mean <= 0.024 || this.ratio <= 1) return;
-    this.ratio = Math.max(1, this.ratio - 0.35);
+    if (usual <= LATE || this.ratio <= LEAST_RATIO) return;
+    this.ratio = Math.max(LEAST_RATIO, this.ratio * Math.max(0.6, Math.sqrt(0.016 / usual)));
+    affordable = this.ratio;
     this.renderer.setPixelRatio(this.ratio);
-    this.renderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight, false);
   }
 
   /** Calls `step` every frame with the seconds since the last one, until it says it is done. */
