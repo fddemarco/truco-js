@@ -43,8 +43,8 @@ const UP_STEP = 0.36;
 
 /** On their side: the room between rows over a card's height, and the steps over its width. */
 const ROW_GAP = 0.04;
-const DOWN_STEP_SIDE = 0.14;
-const UP_STEP_SIDE = 0.46;
+const DOWN_STEP_SIDE = 0.18;
+const UP_STEP_SIDE = 0.6;
 
 /** Where the places are, before any card is put on them. */
 interface Places {
