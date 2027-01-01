@@ -112,10 +112,14 @@ describe("music", () => {
     const [playlist] = FakeAudio.made;
     const scene = audio.scoreScene();
     scene.play("/audio/story/club.ogg", null);
-    expect(playlist.paused).toBe(true);
+    vi.advanceTimersByTime(600);
+    expect(playlist.paused).toBe(false); // it fades out
+    expect(playlist.volume).toBeCloseTo(audio.profile.musicVolume / 2);
+    vi.advanceTimersByTime(600);
+    expect(playlist).toMatchObject({ paused: true, volume: 0 });
     expect(await audio.startMusic()).toBe(false); // a gesture doesn't bring it back
     const [, club] = FakeAudio.made;
-    expect(club).toMatchObject({ paused: false, loop: true, volume: 0 });
+    expect(club).toMatchObject({ paused: false, loop: true, volume: expect.any(Number) });
     vi.advanceTimersByTime(2_000);
     expect(club.volume).toBeCloseTo(audio.profile.musicVolume);
     scene.play("/audio/story/club.ogg", "/audio/story/rain.ogg");
@@ -124,8 +128,34 @@ describe("music", () => {
     vi.advanceTimersByTime(2_000);
     expect(FakeAudio.made.map((a) => a.paused)).toEqual([true, true, true, false]);
     scene.stop();
+    expect(playlist).toMatchObject({ paused: false, volume: 0 }); // and back in
+    vi.advanceTimersByTime(600);
+    expect(playlist.volume).toBeCloseTo(audio.profile.musicVolume / 2);
     vi.advanceTimersByTime(2_000);
+    expect(playlist.volume).toBeCloseTo(audio.profile.musicVolume);
     expect(FakeAudio.made.map((a) => a.paused)).toEqual([false, true, true, true]);
+    vi.useRealTimers();
+  });
+
+  it("keeps the playlist silent from one scene to the next, and under one inside another", async () => {
+    vi.useFakeTimers();
+    const audio = await freshAudio();
+    audio.setPlaylist("menu");
+    await audio.startMusic();
+    const [playlist] = FakeAudio.made;
+    const first = audio.scoreScene();
+    vi.advanceTimersByTime(2_000);
+    first.stop();
+    const second = audio.scoreScene();
+    expect(playlist.paused).toBe(true);
+    const inside = audio.scoreScene();
+    inside.stop();
+    vi.advanceTimersByTime(2_000);
+    expect(playlist).toMatchObject({ paused: true, volume: 0 });
+    second.stop();
+    vi.advanceTimersByTime(2_000);
+    expect(playlist.paused).toBe(false);
+    expect(playlist.volume).toBeCloseTo(audio.profile.musicVolume);
     vi.useRealTimers();
   });
 
