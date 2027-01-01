@@ -105,7 +105,7 @@ export const EQUALS: Shot[] = [
   { id: "mate", says: ["roca"], enter: "push", tall: [0.55, 0.55] },
   {
     id: "jacket",
-    says: [null, null],
+    says: [null, "roca", "roca", null],
     music: "roca",
     enter: "fade",
     tall: [0.5, 0.5],

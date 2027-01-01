@@ -40,7 +40,7 @@ There are six, each shown once.
 - **Chapter 2**, before the Provincial, as soon as it opens: the trip, the table under the ombú and the town.
 - **Chapter 3**, before the Nacional: the train, four places on the way, the bar in the snow and the theatre.
 - **Chapter 4**, before the Mundial: the goodbye at the club, the plane, the door that Roca doesn't go through, and the hall with the cup and its champion.
-- **Chapter 5**, after Tiburón's series is won and before the last partido: the last mano, the final that Roca left years ago, and the way back to the club.
+- **Chapter 5**, after Tiburón's series is won and before the last partido: the last mano, the final that Roca left fifteen years ago against Tiburón, his best student, and the way back to the club.
 - **Chapter 6**, after Roca is beaten in the last partido: the night until sunrise, the bluff that he believes, the three old cards and the last match, the new photo, and a chair for everybody.
 
 A curtain opens each chapter on its title and closes at its end ([the UI decision](ui-decisions/2027-01-01-each-chapter-has-a-curtain.md)). Chapter 1's opens on the first part and closes on the second.
