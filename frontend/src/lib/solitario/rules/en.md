@@ -22,7 +22,7 @@ The rules the app plays by: the classic seven-column solitaire (Klondike) with t
 
 ## S4. The pilas
 
-1. At the top there are four **pilas**, one per suit. Each starts with the as and goes up one card at a time, always in the same suit, to the rey.
+1. There are four **pilas**, one per suit. Each starts with the as and goes up one card at a time, always in the same suit, to the rey.
 
 ## S5. The mazo and the pozo
 

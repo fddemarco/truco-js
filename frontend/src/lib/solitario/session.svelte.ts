@@ -9,6 +9,7 @@ import {
   finishing,
   isWon,
   tapTarget,
+  type Card,
   type Move,
   type Options,
   type Source,
@@ -64,6 +65,7 @@ export class SolitarioSession {
   /** The deal on the table. */
   seed = $state(0);
   private counted = false;
+  private kept = true;
   /** Time played, in ms. */
   ms = $state(0);
   hint = $state.raw<Hint | null>(null);
@@ -81,7 +83,16 @@ export class SolitarioSession {
   private timer: ReturnType<typeof setTimeout> | null = null;
 
   /** The stored game, or a new one with the last options. `won` games aren't picked up again. */
-  constructor() {
+  constructor(lesson?: { seed: number; state: State }) {
+    if (lesson) {
+      // A lesson's game: played like any other, but neither kept nor counted.
+      this.kept = false;
+      this.load(
+        { options: lesson.state.options, seed: lesson.seed, moves: [], ms: 0, counted: true },
+        [lesson.state],
+      );
+      return;
+    }
     const saved = loadGame();
     const states = saved && replay(saved);
     if (saved && states && !isWon(states[states.length - 1])) this.load(saved, states);
@@ -117,6 +128,7 @@ export class SolitarioSession {
   }
 
   save() {
+    if (!this.kept) return;
     const { options, seed, moves, ms, counted } = this;
     saveGame({ options, seed, moves, ms, counted });
   }
@@ -140,10 +152,13 @@ export class SolitarioSession {
       this.counted = true;
       countPlayed(this.options);
     }
-    if (this.won) countWon(this.options, this.ms, this.count);
+    if (this.won && this.kept) countWon(this.options, this.ms, this.count);
     this.save();
     return true;
   }
+
+  /** A card the player tried had nowhere to go: only a lesson has something to say. */
+  refuse(_card: Card) {}
 
   turn = () => !this.finishingNow && this.play({ kind: "draw" });
 
@@ -187,7 +202,9 @@ export class SolitarioSession {
   };
 
   /** The next move of a way that wins from here (S7.2). */
-  askHint = () => {
+  askHint = () => this.findHint();
+
+  protected findHint() {
     if (this.won || this.finishingNow) return;
     if (!this.plan.length) {
       const found = solve(this.state, HINT_LIMIT);
@@ -198,7 +215,7 @@ export class SolitarioSession {
       this.plan = found.moves;
     }
     this.hint = { kind: "move", move: this.plan[0] };
-  };
+  }
 
   /** Takes every card up to its pila, one at a time (S6.3). */
   playFinish = (stepMs: number) => {

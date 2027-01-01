@@ -8,12 +8,14 @@ import {
   type Guide,
   type Text,
 } from "$lib/guide/guide";
-import { idOf } from "./course";
 import Figure from "./Figure.svelte";
-import { stacks, TOP_VALUE, valueOf } from "./game";
+import { SUITS, type Suit } from "$lib/cards";
+import { cardOf, stacks, TOP_VALUE, valueOf } from "./game";
 
 type Column = { caption?: Text; down?: number; up: Card[]; lit?: number[] };
 const draw = (...columns: Column[]): Drawn => ({ component: Figure, props: { columns } });
+/** A card of the guide as the engine's. */
+const idOf = (c: Card) => cardOf(c.number - 1, SUITS.indexOf(c.suit as Suit));
 const goes = (card: Card, on: Card) => stacks(idOf(card), idOf(on));
 
 const run = cards("12o 11c 10e 9b");
@@ -51,8 +53,8 @@ export const SOLITARIO_GUIDE: Guide = {
     {
       title: l("El objetivo", "The goal"),
       body: l(
-        "Llevar todas las cartas a las cuatro **pilas** de arriba, una por palo, **del as al rey**.",
-        "Take every card to the four **pilas** at the top, one per suit, **from the as to the rey**.",
+        "Llevar todas las cartas a las cuatro **pilas**, una por palo, **del as al rey**.",
+        "Take every card to the four **pilas**, one per suit, **from the as to the rey**.",
       ),
       rows: [
         {
@@ -62,10 +64,10 @@ export const SOLITARIO_GUIDE: Guide = {
       ],
     },
     {
-      title: l("Las columnas bajan", "Columns go down"),
+      title: l("Las columnas, al revés", "Columns, the other way round"),
       body: l(
-        "En las columnas va al revés: **de mayor a menor**, y cada carta sobre una de **otro palo**.",
-        "In the columns it is the other way round: **from high to low**, each card on one of **another suit**.",
+        "En las siete columnas las cartas van **de mayor a menor**, cada una sobre una de **otro palo**.",
+        "In the seven columns the cards go **from high to low**, each one on a card of **another suit**.",
       ),
       figure: draw({ up: run }),
     },

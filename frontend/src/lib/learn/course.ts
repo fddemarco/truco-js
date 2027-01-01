@@ -107,7 +107,8 @@ export interface Level {
   practice: Practice;
 }
 
-export interface Course {
+/** What a path of levels needs: a game's lessons can be played in some other way than steps. */
+export interface LearnPath {
   /** The game's id, which keys the progress on this device. */
   game: string;
   /** Its home, e.g. `/escoba`: lessons live under `<base>/learn`. */
@@ -115,6 +116,10 @@ export interface Course {
   /** The game's name, and a line on what the course teaches. */
   name: string;
   intro: Text;
+  levels: Pick<Level, "id" | "title" | "summary">[];
+}
+
+export interface Course extends LearnPath {
   levels: Level[];
 }
 

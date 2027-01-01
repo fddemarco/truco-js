@@ -22,7 +22,7 @@ Las reglas con las que se juega en la app: el solitario clásico de siete column
 
 ## S4. Las pilas
 
-1. Arriba hay cuatro **pilas**, una por palo. Cada una empieza con el as y sube de a una, siempre del mismo palo, hasta el rey.
+1. Hay cuatro **pilas**, una por palo. Cada una empieza con el as y sube de a una, siempre del mismo palo, hasta el rey.
 
 ## S5. El mazo y el pozo
 

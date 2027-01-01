@@ -2,7 +2,7 @@
  * A course's progress on this device (localStorage, one key per game): each finished level
  * with its best score. Levels are never locked; the course only suggests the next one.
  */
-import type { Course, Level } from "./course";
+import type { LearnPath } from "./course";
 
 export interface LevelResult {
   correct: number;
@@ -49,7 +49,7 @@ export function completeLevel(game: string, id: string, correct: number, total: 
 }
 
 /** The first level not finished yet, or undefined once the course is done. */
-export function nextLevel(course: Course): Level | undefined {
+export function nextLevel<P extends LearnPath>(course: P): P["levels"][number] | undefined {
   const mine = progressOf(course.game);
   return course.levels.find((level) => !mine[level.id]);
 }

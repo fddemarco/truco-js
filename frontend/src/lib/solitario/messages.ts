@@ -34,10 +34,18 @@ const messages = gameMessages({
     "solitario.hint.recycle": "Da vuelta el pozo y empezá otra vez el mazo",
     "solitario.hint.pile": "Llevá el {card} a su pila",
     "solitario.hint.column": "Llevá el {card} sobre el {on}",
-    "solitario.hint.empty": "Llevá el {card} a la columna vacía",
+    "solitario.hint.empty": "Llevá el {card} al lugar vacío",
     "solitario.hint.lost":
       "Desde acá ya no se puede ganar. Deshacé algunas jugadas y pedí otra pista.",
     "solitario.hint.unknown": "No encontré un camino desde acá. Probá deshacer algunas jugadas.",
+    "solitario.lesson.before": "Para lo que sigue falta una jugada antes. {hint}.",
+    "solitario.lesson.why":
+      "El {card} necesita un {over} de otro palo, o que su pila llegue al {under}.",
+    "solitario.lesson.whyAs": "El {card} va a su pila.",
+    "solitario.lesson.whyRey":
+      "El {card} necesita una columna vacía, o que su pila llegue al {under}.",
+    "solitario.lesson.done": "¡Nivel al bolsillo!",
+    "solitario.lesson.won": "¡Te salió! Nivel al bolsillo.",
     "solitario.won": "¡Te salió!",
     "solitario.time": "Tiempo",
     "solitario.moves": "Jugadas",
@@ -78,9 +86,17 @@ const messages = gameMessages({
     "solitario.hint.recycle": "Turn the pozo over and start the mazo again",
     "solitario.hint.pile": "Take the {card} to its pila",
     "solitario.hint.column": "Take the {card} onto the {on}",
-    "solitario.hint.empty": "Take the {card} to the empty column",
+    "solitario.hint.empty": "Take the {card} to the empty place",
     "solitario.hint.lost": "It can no longer be won from here. Undo a few moves and ask again.",
     "solitario.hint.unknown": "I found no way through from here. Try undoing a few moves.",
+    "solitario.lesson.before": "What comes next needs another move first. {hint}.",
+    "solitario.lesson.why":
+      "The {card} needs a {over} of another suit, or its pila to reach the {under}.",
+    "solitario.lesson.whyAs": "The {card} goes to its pila.",
+    "solitario.lesson.whyRey":
+      "The {card} needs an empty column, or its pila to reach the {under}.",
+    "solitario.lesson.done": "Level in the bag!",
+    "solitario.lesson.won": "It came out! Level in the bag.",
     "solitario.won": "It came out!",
     "solitario.time": "Time",
     "solitario.moves": "Moves",

@@ -11,6 +11,8 @@
   import { i18n, t } from "$lib/i18n.svelte";
   import type { IconName } from "$lib/icons";
   import MascotFloor from "$lib/mascots/MascotFloor.svelte";
+  import LessonBar from "$lib/learn/LessonBar.svelte";
+  import { nextLevel } from "$lib/learn/progress.svelte";
   import { profile } from "$lib/profile.svelte";
   import { closeSheets, openSheet } from "$lib/setup/sheets";
   import TableMenu from "$lib/table/TableMenu.svelte";
@@ -25,6 +27,8 @@
     type Target,
   } from "./game";
   import { layoutOf, overlap, type Box } from "./layout";
+  import { LessonSession } from "./lesson.svelte";
+  import { SOLITARIO_LESSONS } from "./lessons";
   import NewGame from "./NewGame.svelte";
   import { SOLITARIO_GUIDE } from "./guide";
   import rulesEn from "./rules/en.md?raw";
@@ -37,7 +41,15 @@
   // The solitario's table. Every card is one element, always on the felt, moved to its place
   // (layout.ts), so a move, an undo or a new deal slides the cards there by itself. A tap or a
   // click takes a card to the first place it fits; dragging it chooses the place.
-  let { game = new SolitarioSession() }: { game?: SolitarioSession } = $props();
+  // A lesson is played here too: its game comes with what to say and how far along it is.
+  let {
+    game = new SolitarioSession(),
+    onReplay,
+  }: { game?: SolitarioSession | LessonSession; onReplay?: () => void } = $props();
+
+  const lesson = $derived(game instanceof LessonSession ? game : null);
+  const nextLesson = $derived(lesson?.finished ? nextLevel(SOLITARIO_LESSONS) : undefined);
+  const learnPath = `${SOLITARIO_LESSONS.base}/learn`;
 
   const table = $derived(game.state);
   const rules = $derived(i18n.locale === "en" ? rulesEn : rulesEs);
@@ -75,6 +87,7 @@
   function done(ok: boolean, card: Card | null = null) {
     if (ok) playSound("card");
     refused = ok ? null : card;
+    if (refused !== null) game.refuse(refused);
   }
   const tap = (card: Card, source: Source) => done(game.tap(source), card);
   const turn = () => done(game.turn());
@@ -123,6 +136,7 @@
     pressed = null;
     drag = null;
     if (!d) return;
+    if (!d.targets.length) game.refuse(d.card);
     const at = layout.cards.get(d.card)!;
     const held = { x: at.x + d.dx, y: at.y + d.dy };
     const best = d.targets
@@ -184,6 +198,7 @@
   });
 
   const line = $derived.by(() => {
+    if (lesson) return lesson.says;
     if (game.hint) return hintText(game.hint, table);
     return game.stuck ? t("solitario.stuck") : "";
   });
@@ -209,7 +224,7 @@
     else if (key === "p") done(game.tap({ from: "waste" }));
     else if (key === "z") game.undo();
     else if (key === "h") game.askHint();
-    else if (key === "n") openSheet("solitario");
+    else if (key === "n" && !lesson) openSheet("solitario");
   }
 
   const finish = () => game.playFinish(Math.max(40, FINISH_MS * pace));
@@ -237,13 +252,21 @@
       can: !!game.finish && !game.finishingNow,
       run: finish,
     },
-    {
-      id: "new",
-      label: t("solitario.newShort"),
-      icon: "cards",
-      can: true,
-      run: () => openSheet("solitario"),
-    },
+    lesson
+      ? {
+          id: "replay",
+          label: t("learn.replay"),
+          icon: "recycle",
+          can: lesson.count > 0,
+          run: () => onReplay?.(),
+        }
+      : {
+          id: "new",
+          label: t("solitario.newShort"),
+          icon: "cards",
+          can: true,
+          run: () => openSheet("solitario"),
+        },
   ]);
 
   const place = (box: Box) =>
@@ -257,15 +280,26 @@
   style="--pace: {pace}"
 >
   <MascotFloor game="solitario" gameId={String(game.seed)} over={game.won} />
-  <header class="grid grid-cols-[2.5rem_1fr_2.5rem] items-center px-2 py-1.5 text-sm">
-    <TableMenu home="/solitario" guide={SOLITARIO_GUIDE} {rules} />
-    <p class="text-center font-semibold tabular-nums" data-testid="status">
-      {t("solitario.status", { time: timeText(game.ms), n: game.count })}
-    </p>
-    <ScreenButton
-      class="justify-self-end rounded-full bg-black/30 p-1.5 text-amber-50 hover:bg-black/45"
-    />
-  </header>
+  {#if lesson}
+    <div class="px-4 pt-2 pb-1">
+      <LessonBar
+        back={learnPath}
+        title={lesson.lesson.title[i18n.locale]}
+        at={lesson.done}
+        total={lesson.total}
+      />
+    </div>
+  {:else}
+    <header class="grid grid-cols-[2.5rem_1fr_2.5rem] items-center px-2 py-1.5 text-sm">
+      <TableMenu home="/solitario" guide={SOLITARIO_GUIDE} {rules} />
+      <p class="text-center font-semibold tabular-nums" data-testid="status">
+        {t("solitario.status", { time: timeText(game.ms), n: game.count })}
+      </p>
+      <ScreenButton
+        class="justify-self-end rounded-full bg-black/30 p-1.5 text-amber-50 hover:bg-black/45"
+      />
+    </header>
+  {/if}
 
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div
@@ -348,13 +382,21 @@
   </div>
 
   <footer class="px-2 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-    <p
-      class="flex min-h-10 items-center justify-center text-center text-sm font-semibold text-balance"
-      aria-live="polite"
-      data-testid="line"
+    <!-- As tall with the next level's button as without it, so the felt never changes size. -->
+    <div
+      class="mx-auto flex max-w-2xl items-center justify-center gap-x-4 gap-y-2 text-center font-semibold {lesson
+        ? 'min-h-24 flex-col text-base leading-snug sm:min-h-14 sm:flex-row'
+        : 'min-h-10 text-sm'}"
     >
-      {line}
-    </p>
+      <p class="text-balance" aria-live="polite" data-testid="line">{line}</p>
+      {#if lesson?.finished}
+        <a
+          class="flex min-h-11 items-center justify-center rounded-xl bg-amber-400 px-6 font-black text-amber-950 hover:bg-amber-300"
+          href={nextLesson ? `${learnPath}/${nextLesson.id}` : learnPath}
+          data-testid="lesson-next">{t(nextLesson ? "learn.nextLevel" : "learn.backToPath")}</a
+        >
+      {/if}
+    </div>
     <div class="mx-auto grid max-w-lg grid-cols-4 gap-2">
       {#each actions as a (a.id)}
         <button
@@ -369,10 +411,12 @@
         </button>
       {/each}
     </div>
-    <p class="keys pt-1.5 text-center text-xs text-amber-100/70">{t("solitario.keys")}</p>
+    {#if !lesson}
+      <p class="keys pt-1.5 text-center text-xs text-amber-100/70">{t("solitario.keys")}</p>
+    {/if}
   </footer>
 
-  {#if game.won}
+  {#if game.won && !lesson}
     <WonPanel
       ms={game.ms}
       moves={game.count}
@@ -383,7 +427,7 @@
   {/if}
 </div>
 
-{#if page.state.sheet === "solitario"}
+{#if page.state.sheet === "solitario" && !lesson}
   <NewGame
     options={game.options}
     onDeal={deal}

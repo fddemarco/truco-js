@@ -1,12 +1,12 @@
 <script lang="ts">
   import { i18n, t } from "$lib/i18n.svelte";
-  import type { Course } from "./course";
+  import type { LearnPath as Path } from "./course";
   import LearnHeader from "./LearnHeader.svelte";
   import LearnPath from "./LearnPath.svelte";
   import { progressOf, resetProgress, stars } from "./progress.svelte";
 
   // A game's course as a path. Its levels have no card of their own, so they show their number.
-  let { course }: { course: Course } = $props();
+  let { course }: { course: Path } = $props();
 
   const mine = $derived(progressOf(course.game));
   const levels = $derived(
