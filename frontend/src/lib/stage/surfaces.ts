@@ -123,7 +123,7 @@ export function makeLook() {
       roughness: 0.35,
     }),
     felt: standard({
-      color: "#0e5832",
+      color: "#0d4b26",
       roughness: 1,
       map: speckled(256, 14000, 0.16, [0.6, 0.6]),
       shine: 0.25,
