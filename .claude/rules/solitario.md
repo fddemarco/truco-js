@@ -16,3 +16,4 @@ Rules: `docs/reglamento-solitario.md` (S1-S7). The columns go down with another 
 - A game is kept as its seed and its moves, replayed and checked when it is read back (`records.ts`).
 - Every card is one element that slides to its place (`layout.ts`), so moves, undos and deals animate by themselves.
 - The cards are the plain ones, with nothing drawn over them. On a phone held upright the columns lie on their side, in seven rows that grow to the right.
+- A lesson (`lessons.ts`) is a real deal played on `SolitarioTable`, and `coach.ts` says what to do from the position. No help text says where things are on the screen: the table has more than one layout, and a test checks it.

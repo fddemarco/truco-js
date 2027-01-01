@@ -16,6 +16,7 @@ paths:
 - `cards("7o 12e J1")` writes cards; `answer` finds the one right option, and throws if there is none or several.
 - `courseProblems` (`check.ts`) is in every course's test.
 - Progress is per game, in this browser (`learn:<game>`).
+- The solitario's lessons are real deals on its own table (`solitario/lessons.ts`, `coach.ts`), on the same path and progress: a `LearnPath` is all that `CourseMap` needs.
 - Truco keeps its own path (`tutorial.md`), on the same screens.
 - A game too simple for lessons has `lessons: false` in its entry.
 

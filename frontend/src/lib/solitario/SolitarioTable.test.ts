@@ -8,8 +8,12 @@ vi.mock("$app/navigation", async () => ({
 }));
 vi.mock("$app/state", async () => ({ page: (await import("$lib/setup/testNav.svelte")).page }));
 
+import { progressOf, resetProgress } from "$lib/learn/progress.svelte";
 import { resetNav } from "$lib/setup/testNav.svelte";
 import { targetsOf, type Options, type Source } from "./game";
+import { movesOf } from "./coach";
+import { LessonSession } from "./lesson.svelte";
+import { lessonOf } from "./lessons";
 import { layoutOf } from "./layout";
 import { loadGame, statsOf } from "./records";
 import { newGame, SolitarioSession } from "./session.svelte";
@@ -45,6 +49,7 @@ vi.mock("$lib/audio.svelte", () => ({ play: vi.fn() }));
 beforeEach(() => {
   localStorage.clear();
   resetNav();
+  resetProgress("solitario");
   goto.mockClear();
 });
 
@@ -161,6 +166,72 @@ describe("the solitario's table", () => {
     await fireEvent.click(screen.getByRole("button", { name: "Repartir" }));
     expect(game.options).toEqual({ draw: 3 });
     expect(document.querySelectorAll("[data-card]")).toHaveLength(48);
+  });
+});
+
+describe("a lesson at the table", () => {
+  const open = (id: string) => {
+    const game = new LessonSession(lessonOf(id)!);
+    const onReplay = vi.fn();
+    render(SolitarioTable, { game, onReplay });
+    return { game, onReplay };
+  };
+  /** Does what the coach's hint says. */
+  const follow = async (game: LessonSession) => {
+    await fireEvent.click(screen.getByRole("button", { name: "Pista" }));
+    if (game.hint?.kind !== "move") throw new Error("no way from here");
+    game.play(game.hint.move);
+  };
+
+  it("asks for each thing in turn, and goes on to the next level", async () => {
+    const { game } = open("columnas");
+    for (let i = 0; i < 20 && !game.finished; i++) {
+      await vi.waitFor(() => expect(line()).toBe(game.says));
+      await follow(game);
+    }
+    expect(game.finished).toBe(true);
+    const next = await screen.findByTestId("lesson-next");
+    expect(next.getAttribute("href")).toBe("/solitario/learn/pilas-y-mazo");
+    // Every task took a hint.
+    expect(progressOf("solitario").columnas).toEqual({ correct: 0, total: 4 });
+    // The game can go on, with its hints.
+    await follow(game);
+    expect(game.count).toBeGreaterThan(4);
+  });
+
+  it("gives its stars to who plays without hints", () => {
+    const { game } = open("pilas-y-mazo");
+    for (let i = 0; i < 20 && !game.finished; i++)
+      if (game.advice && game.advice.kind !== "lost") game.play(game.advice.move);
+    expect(progressOf("solitario")["pilas-y-mazo"]).toEqual({ correct: 4, total: 4 });
+  });
+
+  it("says why a card has nowhere to go", async () => {
+    const { game } = open("columnas");
+    const column = game.state.columns.findIndex(
+      (c, i) =>
+        !targetsOf(game.state, { from: "column", column: i, index: c.cards.length - 1 }).length,
+    );
+    await fireEvent.click(cardEl(game.state.columns[column].cards.at(-1)!));
+    expect(line()).toMatch(/necesita/);
+    expect(game.count).toBe(0);
+  });
+
+  it("leaves the game and the records of the player alone, and starts over", async () => {
+    new SolitarioSession().turn();
+    const saved = loadGame();
+    const { game, onReplay } = open("elegir");
+    game.play(movesOf(game.state).find((m) => game.task.by(game.state, m))!);
+    await vi.waitFor(() => expect(line()).toMatch(/^Ahora es toda tuya/)); // and no move is named
+    for (let i = 0; i < 300 && !game.won; i++)
+      if (game.advice && game.advice.kind !== "lost") game.play(game.advice.move);
+    expect(game.won).toBe(true);
+    expect(loadGame()).toEqual(saved);
+    expect(statsOf(ONE)).toMatchObject({ played: 1, won: 0 });
+    await vi.waitFor(() => expect(line()).toMatch(/^¡Te salió!/));
+    expect(screen.queryByTestId("won")).toBeNull();
+    await fireEvent.click(screen.getByRole("button", { name: "Repetir" }));
+    expect(onReplay).toHaveBeenCalled();
   });
 });
 
