@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { tick } from "svelte";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { createRoom, goto } = vi.hoisted(() => ({
   createRoom: vi.fn(async (_: unknown): Promise<{ id: string } | { error: string }> => ({
@@ -10,9 +11,12 @@ const { createRoom, goto } = vi.hoisted(() => ({
 vi.mock("$lib/room/room.svelte", () => ({ createRoom }));
 vi.mock("$app/navigation", () => ({ goto }));
 
+import { ACHIEVEMENTS, collect } from "$lib/achievements/award";
+import { setCounts } from "$lib/achievements/book.svelte";
 import { flags, type Flags } from "$lib/flags";
 import { GAMES } from "$lib/games";
 import { updateProfile } from "$lib/profile.svelte";
+import { emptyPurse } from "$lib/shop/purse.svelte";
 import { setStory } from "$lib/story/story.svelte";
 import GameHome from "./GameHome.svelte";
 import HomeMenu from "./HomeMenu.svelte";
@@ -102,6 +106,41 @@ describe("HomeMenu", () => {
   it("goes back to the games hub", () => {
     render(HomeMenu);
     expect(screen.getByRole("link", { name: /Juegos/ }).getAttribute("href")).toBe("/");
+  });
+});
+
+describe.each([
+  ["on the table", HomeMenu],
+  ["plain", GameHome],
+])("the achievements of a home %s", (_, Home) => {
+  const switches = flags as Flags;
+  const was = { ...switches };
+  afterEach(() => {
+    Object.assign(switches, was);
+    setCounts({});
+    emptyPurse();
+  });
+  const link = () => screen.getByRole("link", { name: /Logros/ }).textContent;
+
+  it("have a mark while there are matchsticks to collect, and only then", async () => {
+    Object.assign(switches, { shop: true, achievements: true });
+    emptyPurse();
+    setCounts({});
+    render(Home, { game: "truco" });
+    expect(link()).not.toContain("para cobrar");
+    setCounts({ "truco.winner": 1 });
+    await tick();
+    expect(link()).toContain("Hay fósforos para cobrar");
+    for (const each of ACHIEVEMENTS.truco.list) collect("truco", each);
+    await tick();
+    expect(link()).not.toContain("para cobrar");
+  });
+
+  it("have none where there is no shop to collect them in", () => {
+    Object.assign(switches, { shop: false, achievements: true });
+    setCounts({ "truco.winner": 1 });
+    render(Home, { game: "truco" });
+    expect(screen.queryByTestId("waiting")).toBeNull();
   });
 });
 

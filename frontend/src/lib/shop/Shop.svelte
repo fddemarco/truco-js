@@ -13,13 +13,15 @@
   import { accountsHere } from "$lib/account/token";
   import { has, isUsed, lacksPet, use, usedPet } from "./purse.svelte";
   import ShareGame from "./ShareGame.svelte";
+  import { offeredFor } from "./short";
   import ShopTile from "./ShopTile.svelte";
   import { askPrices, products, restore } from "./till.svelte";
   import StickersShelf from "$lib/stickers/StickersShelf.svelte";
 
   // The shop: every thing on its shelf, what everyone has from the start among them, so that
   // going back to it is the same tap. A tap puts on what the player has; what they don't have
-  // opens large, with its price, and is put on as it is bought.
+  // opens large, with its price, and is put on as it is bought. What they are short of matchsticks
+  // for opens the offer of Ignitro full instead (short.ts).
   const open = $derived(itemOf(page.state.sheet ?? ""));
   const TITLES: Record<string, MessageKey> = {
     back: "shop.back",
@@ -34,7 +36,10 @@
     items.filter((item) =>
       item.price === 0 ? !lacksPet(item) : item.price !== null || flags.payments || has(item),
     );
-  const tap = (item: Item) => (has(item) ? use(item) : openSheet(item.id));
+  function tap(item: Item) {
+    if (has(item)) use(item);
+    else if (item.price === null || !offeredFor(item.price)) openSheet(item.id);
+  }
   // Bought, with matchsticks or with money: back to the shelf, to see it on.
   $effect(() => {
     if (open && has(open)) closeSheets();

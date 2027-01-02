@@ -5,7 +5,7 @@
   import type { Character } from "$lib/avatar/avatar";
   import Icon from "$lib/components/Icon.svelte";
   import { i18n, t } from "$lib/i18n.svelte";
-  import { warmLocalTable } from "$lib/local/server";
+  import { warmLocalTable } from "$lib/local/localTable";
   import { variantsOf } from "$lib/setup/variants";
   import { canStillWin, matchesEach, standings } from "./league";
   import { deal, lookBack, scoringFor } from "./match";

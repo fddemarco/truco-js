@@ -1,7 +1,7 @@
 <script lang="ts">
   import "@fontsource/ranchers/latin-400.css";
   import type { Snippet } from "svelte";
-  import { ACHIEVEMENTS } from "$lib/achievements/award";
+  import { ACHIEVEMENTS, isWaiting } from "$lib/achievements/award";
   import { cardSrc } from "$lib/cards";
   import { flags } from "$lib/flags";
   import { GAMES } from "$lib/games";
@@ -15,6 +15,7 @@
   import type BigChoice from "./BigChoice.svelte";
   import HomeHeader from "./HomeHeader.svelte";
   import PlayButtons from "./PlayButtons.svelte";
+  import Waiting from "./Waiting.svelte";
 
   // A game's home on the hub's table: its box is the one just picked up there,
   // and says the game's name. Beside it, the ways to play
@@ -49,6 +50,7 @@
         title: t("achievements.title"),
         hint: t("achievements.homeHint"),
         on: flags.achievements && !!ACHIEVEMENTS[id],
+        waiting: isWaiting(id),
       },
     ].filter((card) => card.on),
   );
@@ -76,7 +78,10 @@
     <nav class="more" style:--cards={cards.length} aria-label={t("nav.menu")}>
       {#each cards as card (card.href)}
         <a href={card.href} class="card-link">
-          <img src={card.src} alt="" />
+          <span class="picture">
+            <img src={card.src} alt="" />
+            {#if card.waiting}<Waiting label={t("achievements.waiting")} />{/if}
+          </span>
           <span class="min-w-0">
             <span class="name">{card.title}</span>
             <span class="block text-sm leading-snug">{card.hint}</span>
@@ -172,9 +177,13 @@
   .card-link:focus-visible {
     outline: 3px solid var(--ink);
   }
-  .card-link img {
+  .picture {
+    position: relative;
     width: 4rem;
     flex-shrink: 0;
+  }
+  .card-link img {
+    width: 100%;
     border-radius: 5px;
     box-shadow: 0 0.2rem 0.5rem rgb(30 12 2 / 0.45);
     transform: rotate(-5deg);

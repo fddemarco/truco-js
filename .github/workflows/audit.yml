@@ -1,5 +1,6 @@
-# Known vulnerabilities in the dependencies that ship: the backend's locked Python packages
-# (pip-audit) and the frontend's production packages (pnpm audit, high and critical).
+# Known vulnerabilities in the dependencies. What ships: the backend's locked Python packages
+# (pip-audit) and the frontend's production packages (pnpm audit, high and critical). The tools
+# that build and test the frontend have a job of their own, so its failure isn't taken for the app's.
 # Apart from the checks (ci.yml) so a new advisory doesn't fail unrelated pull requests:
 # it runs when a lockfile changes, on main, and every Monday. Updates are made by hand.
 name: Audit
@@ -53,5 +54,24 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      # The packages the app ships; dev tools (vitest, the SvelteKit build) are left out.
+      # The packages the app ships.
       - run: pnpm audit --prod --audit-level high
+
+  web-tools:
+    name: Frontend tools (pnpm audit)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      # What builds and tests it: vite, the SvelteKit build, vitest.
+      - run: pnpm audit --dev --audit-level high

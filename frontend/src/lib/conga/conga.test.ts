@@ -5,7 +5,7 @@ import { eventText } from "$lib/chinchon/text";
 import type { ChinchonMove, ChinchonView } from "$lib/chinchon/types";
 import { VARIANTS } from "$lib/chinchon/variants";
 import { cards, type Card } from "$lib/learn/course";
-import { isLocalRequest } from "$lib/local/server";
+import { isLocalRequest } from "$lib/local/localTable";
 
 const seat = (i: number, name: string) => ({
   seat: i,

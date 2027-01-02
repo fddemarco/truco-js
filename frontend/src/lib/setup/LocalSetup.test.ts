@@ -6,7 +6,7 @@ const { createTable, goto } = vi.hoisted(() => ({
   goto: vi.fn(),
 }));
 vi.mock("$lib/table/create", () => ({ createTable }));
-vi.mock("$lib/local/server", () => ({ localGamesAvailable: async () => true }));
+vi.mock("$lib/local/localTable", () => ({ localGamesAvailable: async () => true }));
 vi.mock("$lib/api/client", () => ({ api: { GET: async () => ({ data: null }) } }));
 vi.mock("$app/navigation", async () => ({
   goto,

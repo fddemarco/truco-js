@@ -14,7 +14,8 @@
   import Matchsticks from "$lib/shop/Matchsticks.svelte";
   import ItemPicture from "$lib/shop/ItemPicture.svelte";
   import { itemOfPet, itemOfSkin, ITEMS, nameOf } from "$lib/shop/items";
-  import { buy, isUsed, purse, usedPet } from "$lib/shop/purse.svelte";
+  import { buy, isUsed, usedPet } from "$lib/shop/purse.svelte";
+  import { isDimmed, offeredFor } from "$lib/shop/short";
   import { clothesName } from "$lib/story/clothes";
   import { prizeOf } from "$lib/story/prizes";
   import { isHidden, isMine, isUntold, looksWith, mineWith, toWinWith } from "$lib/story/roster";
@@ -131,8 +132,8 @@
             type="button"
             class="btn btn-primary min-h-12 items-center justify-center gap-3 px-8 text-base"
             aria-label={t("shop.buy", { n: skin.price })}
-            disabled={skin.price > purse.matchsticks}
-            onclick={async () => (await buy(skin)) && (looking = null)}
+            disabled={isDimmed(skin.price)}
+            onclick={async () => !offeredFor(skin.price) && (await buy(skin)) && (looking = null)}
             ><Matchsticks n={skin.price} /></button
           >
           <AccountTrouble />

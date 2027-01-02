@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/svelte";
 import { afterEach, expect, it, vi } from "vitest";
-import { saveLocalGame } from "$lib/local/server";
+import { saveLocalGame } from "$lib/local/localTable";
 import { savePlaying } from "$lib/table/storage";
 import PlayButtons from "./PlayButtons.svelte";
 

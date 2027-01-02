@@ -12,7 +12,7 @@
   import { drawTeamNames } from "$lib/game";
   import { nameOfGame } from "$lib/games";
   import { t } from "$lib/i18n.svelte";
-  import { localGamesAvailable } from "$lib/local/server";
+  import { localGamesAvailable } from "$lib/local/localTable";
   import { markerUrl } from "$lib/markers";
   import { profile } from "$lib/profile.svelte";
   import { createTable } from "$lib/table/create";

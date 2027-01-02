@@ -8,7 +8,7 @@
   import type { Character } from "$lib/avatar/avatar";
   import Icon from "$lib/components/Icon.svelte";
   import { t, type MessageKey } from "$lib/i18n.svelte";
-  import { warmLocalTable } from "$lib/local/server";
+  import { warmLocalTable } from "$lib/local/localTable";
   import { profile, updateProfile } from "$lib/profile.svelte";
   import { dealFriendly, practiceFor } from "./match";
   import ClassScene from "./ClassScene.svelte";

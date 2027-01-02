@@ -1,5 +1,7 @@
 /// <reference types="vitest/config" />
+import adapter from "@sveltejs/adapter-static";
 import { sveltekit } from "@sveltejs/kit/vite";
+import { vitePreprocess } from "@sveltejs/vite-plugin-svelte";
 import tailwindcss from "@tailwindcss/vite";
 import { svelteTesting } from "@testing-library/svelte/vite";
 import { createHash } from "node:crypto";
@@ -29,6 +31,10 @@ const mediaFiles = (): string[] =>
     .map((f) => join(f.parentPath, f.name).split(sep).slice(1).join("/"))
     .sort();
 
+// The app for phones (`pnpm build:app`): its files are already on the phone, so it is built beside
+// the website and has no service worker to keep a copy of them.
+const app = process.env.VITE_EDITION === "app";
+
 export default defineConfig(({ mode }) => ({
   define: {
     __ART_VERSION__: JSON.stringify(mode === "test" ? "" : artVersion()),
@@ -37,11 +43,22 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     leftOut(join(import.meta.dirname, "src/lib")),
     tailwindcss(),
-    sveltekit(),
+    sveltekit({
+      preprocess: vitePreprocess(),
+      // SPA mode: a static site whose routes all fall back to index.html. /api is FastAPI
+      // (the proxy below locally, the `backend` Vercel service where online play is on; docs/deployment.md).
+      adapter: adapter({ fallback: "index.html", pages: app ? "build-app" : "build" }),
+      serviceWorker: { register: !app },
+      // Absolute asset paths: the service worker serves one cached app shell for every route
+      // offline (src/service-worker.ts), so its links can't depend on the page's URL.
+      paths: { relative: false },
+      alias: { $lib: "src/lib" },
+    }),
     svelteTesting({ autoCleanup: false }),
   ],
-  // The camera's face worker is a module worker (MediaPipe's ES module loader).
-  worker: { format: "es" },
+  // The camera's face worker is a module worker (MediaPipe's ES module loader). Workers are built
+  // apart: the offline engine's has every game's Python, and the app only needs its own.
+  worker: { format: "es", plugins: () => [leftOut(join(import.meta.dirname, "src/lib"))] },
   // Vite warns past 500 kB. The two chunks above that load on demand, never with a page: the
   // truco bots' tables (about 800 kB) and three.js at the 3D tables (about 600 kB).
   build: { chunkSizeWarningLimit: 900 },
@@ -59,14 +76,15 @@ export default defineConfig(({ mode }) => ({
     include: ["src/**/*.test.ts", "packages/*/src/**/*.test.ts"],
     setupFiles: ["src/test-setup.ts"],
     // `pnpm test:coverage` (CI): fails below these floors, set just under the suite's numbers
-    // when they were added (lines 85.7%, branches 88.3%, functions 86.1%).
+    // now (lines 86.7%, branches 78.0%, functions 85.3%). Vitest 4 counts more branches than 3 did:
+    // the same tests were 88% then.
     coverage: {
       provider: "v8",
       include: ["src/**/*.{ts,svelte}"],
       // The bot lab is a Node CLI with its own tests; the API types are generated.
       exclude: ["src/**/*.test.ts", "src/lib/bots/lab/**", "src/lib/api/schema.d.ts"],
       reporter: ["text-summary"],
-      thresholds: { lines: 84, statements: 84, branches: 86, functions: 84 },
+      thresholds: { lines: 84, statements: 84, branches: 77, functions: 84 },
     },
   },
 }));

@@ -19,7 +19,7 @@
   import ExitDialog from "./ExitDialog.svelte";
   import Lobby from "./Lobby.svelte";
   import MatchEnded from "./MatchEnded.svelte";
-  import { isLocalGame } from "$lib/local/server";
+  import { isLocalGame } from "$lib/local/localTable";
   import { loadRoom, savePlaying } from "./storage";
   import type { TableSession } from "./session.svelte";
   import type { TableView } from "./types";

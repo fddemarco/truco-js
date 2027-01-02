@@ -3,7 +3,7 @@
  * a pop-up (NoticeDialog): why they were sent out.
  * Kept in sessionStorage, so it never outlives the tab.
  */
-import { isLocalGame } from "$lib/local/server";
+import { isLocalGame } from "$lib/local/localTable";
 
 const KEY = "table.notice";
 

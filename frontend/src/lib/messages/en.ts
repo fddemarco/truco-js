@@ -95,6 +95,7 @@ export const en: Record<SharedKey, string> = {
   "achievements.nextIs": "Next: {goal}",
   "achievements.unlocked": "Achievement unlocked!",
   "achievements.collect": "Collect",
+  "achievements.waiting": "There are matchsticks to collect",
   "achievements.playConnect": "Connect to Google Play",
   "achievements.playShow": "See in Google Play",
   "achievements.playFailed": "Couldn't connect. Your achievements are still saved here.",

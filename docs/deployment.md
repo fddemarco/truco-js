@@ -111,7 +111,7 @@ tag v* on main        ─▶ GitHub Actions release.yml: the whole test suite, t
 push to production    ─▶ Vercel production: build (─▶ alembic upgrade, with online games on) ─▶ live
 any other push        ─▶ no deploy
 every PR and main     ─▶ GitHub Actions ci.yml: ruff, pyright, svelte-check, prettier, build, and the tests that the change can affect
-lockfile PRs, main,   ─▶ GitHub Actions audit.yml: pip-audit (locked runtime packages), pnpm audit --prod (high and critical)
+lockfile PRs, main,   ─▶ GitHub Actions audit.yml: pip-audit (locked runtime packages), pnpm audit (high and critical; what ships and the dev tools apart)
   every Monday
 ```
 
@@ -227,7 +227,7 @@ To check them, play an online game and open Firewall → Traffic filtered by the
    - Environment variables, for Production only: `DATABASE_URL` (the new one), a `STATE_KEY` of its own, `GOOGLE_CLIENT_ID`, `LOG_FILE=false` and `LOG_FORMAT=json`.
    - Deployment Protection: **off** for production. Firewall: the `API rate limit` rule of section 7, and Bot Protection in **Log**, because the app isn't a browser visiting a page and can't answer a challenge.
 4. **Check it.** `https://<server>/api/health` answers `ok` in a private window, and `https://<server>/api/account/deletion` shows Google's button. Then link to that page from the privacy policy, which until now says to write an email to delete an account without the app.
-5. **Tell the app.** Put the server's address and Google's id in `frontend/src/lib/account/server.json`, and take `notInApp` out of `accounts` and `online` in `frontend/src/lib/flags.ts`, in a pull request. The accounts are part of `online`, which also brings the rooms: the app has to send their requests to that server too (`lib/api/client.ts`), and `online` stops being `server: true`. Then turn both on for the app from `/dev`: from there on, nobody plays the app without signing in.
+5. **Tell the app.** Put the server's address and Google's id in `frontend/src/lib/account/address.json`, and take `notInApp` out of `accounts` and `online` in `frontend/src/lib/flags.ts`, in a pull request. The accounts are part of `online`, which also brings the rooms: the app has to send their requests to that server too (`lib/api/client.ts`), and `online` stops being `server: true`. Then turn both on for the app from `/dev`: from there on, nobody plays the app without signing in.
 
 The site asks for no login of its own, and always uses its own server. To try the accounts there (with online games on, section 9), or in `make dev`:
 

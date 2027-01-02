@@ -15,6 +15,7 @@
   } from "$lib/animation";
   import { avatarSrc, SIGNALS, SPOTS, type BodySpot, type Signal } from "$lib/avatar/avatar";
   import { CHARACTER_NAMES } from "$lib/avatar/names";
+  import { behind } from "$lib/avatar/face";
   import type { Suit } from "$lib/cards";
   import {
     inSwipeZone,
@@ -610,6 +611,10 @@
     if (dir === "left") pan(1);
     else if (dir === "right") pan(-1);
   }
+  /** The face on the button that opens the signals. */
+  const wink = $derived(
+    avatarSrc(view.seats[view.me ?? viewer].character, "signal_02", SPOTS.signal_02[0]),
+  );
   // The viewer's own signal, from the tray or the bar: shown on their face once it starts.
   function signalMaking(s: { signal: Signal; spot: BodySpot } | null) {
     making = s ? { code: "pointer", ...s } : null;
@@ -1173,7 +1178,8 @@
         {...off(!signalsTray)}
       >
         <img
-          src={avatarSrc(view.seats[view.me ?? viewer].character, "signal_02", SPOTS.signal_02[0])}
+          src={wink}
+          style={behind(view.seats[view.me ?? viewer].character, wink)}
           alt=""
           class="size-full rounded-full object-cover"
           draggable="false"

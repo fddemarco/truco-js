@@ -17,7 +17,7 @@ import { api, errorMessage } from "$lib/api/client";
 import { DEVELOPER, flags } from "$lib/flags";
 import { t } from "$lib/i18n.svelte";
 import { log } from "$lib/log";
-import { isLocalGame } from "$lib/local/server";
+import { isLocalGame } from "$lib/local/localTable";
 import { profile } from "$lib/profile.svelte";
 import { finaleOf, type Finale } from "$lib/victory/mvp";
 import { BeatQueue, isNewer, type Beat } from "./beats";

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { saveLocalGame } from "$lib/local/server";
+import { saveLocalGame } from "$lib/local/localTable";
 import { wayBack } from "./left";
 import { savePlaying } from "./storage";
 

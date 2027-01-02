@@ -2,7 +2,7 @@
   import { onMount, untrack } from "svelte";
   import { goto } from "$app/navigation";
   import { t } from "$lib/i18n.svelte";
-  import { warmLocalTable } from "$lib/local/server";
+  import { warmLocalTable } from "$lib/local/localTable";
   import RockSays from "../RockSays.svelte";
   import { story, taught } from "../story.svelte";
   import { dealLesson } from "./table";

@@ -9,6 +9,7 @@ import { openSheet } from "$lib/setup/sheets";
 import { flags, type Flags } from "$lib/flags";
 import { pretend, refundAll } from "./pretend";
 import { till } from "./till.svelte";
+import { OFFER } from "./offer";
 import Shop from "./Shop.svelte";
 
 vi.mock("$lib/setup/sheets", () => ({ openSheet: vi.fn(), closeSheets: vi.fn() }));
@@ -103,6 +104,23 @@ describe("the shop", () => {
       render(Shop);
       await fireEvent.click(await screen.findByRole("button", { name: "Ver el precio" }));
       expect(await screen.findByRole("button", { name: /^Comprar por US\$/ })).toBeTruthy();
+    });
+
+    it("is offered by a tap on what there are too few matchsticks for", async () => {
+      const { unmount } = render(Shop);
+      await fireEvent.click(tile(/^Pochoclo 1000/));
+      expect(openSheet).toHaveBeenCalledExactlyOnceWith(OFFER);
+      addMatchsticks(1000);
+      await fireEvent.click(tile(/^Pochoclo 1000/));
+      expect(openSheet).toHaveBeenLastCalledWith("pet-popcorn");
+      unmount();
+    });
+
+    it("is offered by the price in a thing's sheet too, which takes nothing", async () => {
+      render(ItemSheet, { item: popcorn });
+      await fireEvent.click(tile(/^Comprar por 1000/));
+      expect(openSheet).toHaveBeenCalledExactlyOnceWith(OFFER);
+      expect(purse.matchsticks).toBe(WELCOME);
     });
 
     it("isn't in a shop that takes no money, nor are its things", () => {

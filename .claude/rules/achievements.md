@@ -22,6 +22,7 @@ They are behind the `achievements` flag.
 - `lib/achievements/award.ts`: `awardFor`, called by `TableShell` for every view, counts a finished game once. It leaves out games ended early, shared by several people on one device, or played with the champion's help.
   Then it announces the levels won: `notices.svelte.ts` is the queue, and `Unlocked.svelte`, in the root layout, shows them one by one at the top of the window. Whoever is signed in to Google Play Games gets Google's own instead, never both.
 - Where there is a shop, a level's matchsticks wait until the player collects them on the page (`collect`), once ever: `prizeOf` (`levels.ts`) says how much, and the purse keeps `achievement.<levelKey>` among its gifts.
+  Until then the button to that page has a mark in the game's home (`isWaiting`).
 - `lib/achievements/book.svelte.ts`: the counts, in `localStorage`, sealed like the purse because they pay matchsticks.
 - `lib/achievements/medal.ts`: a medal is an SVG made from its level's material and the achievement's `glyph`.
 - Truco's groups: Career has six levels and Opponents four. A Feat is won once, in a match to 30, and hardly ever happens by itself.

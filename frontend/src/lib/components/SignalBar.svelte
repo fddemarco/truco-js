@@ -8,6 +8,7 @@
     type Signal,
   } from "$lib/avatar/avatar";
   import { SIGNAL_NAMES } from "$lib/avatar/names";
+  import { behind } from "$lib/avatar/face";
   import { SIGNAL_PRESS_MS, SignalPress } from "$lib/controls";
   import { t } from "$lib/i18n.svelte";
 
@@ -93,6 +94,7 @@
     >
       <img
         src={avatarSrc(character, signal, SPOTS[signal][0])}
+        style={behind(character, avatarSrc(character, signal, SPOTS[signal][0]))}
         alt=""
         class="pointer-events-none h-full w-full object-cover"
         draggable="false"

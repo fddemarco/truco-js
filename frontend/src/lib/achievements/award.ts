@@ -66,6 +66,10 @@ export const uncollected = (game: string, each: Achievement): string[] =>
         .filter((key) => !purse.gifts.includes(giftOf(key)))
     : [];
 
+/** Whether any of a game's achievements has matchsticks waiting, for the button that leads to them. */
+export const isWaiting = (game: string): boolean =>
+  !!ACHIEVEMENTS[game]?.list.some((each) => uncollected(game, each).length);
+
 /** Collect what an achievement's levels pay, each once ever. */
 export const collect = (game: string, each: Achievement): void =>
   giveGifts(uncollected(game, each).map((key) => [giftOf(key), PRIZES.get(key) ?? 0]));

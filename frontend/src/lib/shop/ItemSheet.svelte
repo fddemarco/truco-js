@@ -6,8 +6,9 @@
   import Matchsticks from "./Matchsticks.svelte";
   import ItemPicture from "./ItemPicture.svelte";
   import { itemOfPet, nameOf, type Item } from "./items";
-  import { buy, lacksPet, purse } from "./purse.svelte";
+  import { buy, lacksPet } from "./purse.svelte";
   import PayFull from "./PayFull.svelte";
+  import { isDimmed, offeredFor } from "./short";
 
   /** One thing of the shop's that the player doesn't have, large, with the ways to have it. */
   let { item }: { item: Item } = $props();
@@ -33,12 +34,13 @@
         <p class="text-center text-amber-50">{t("shop.full.sheet")}</p>
         <PayFull wanted={item} />
       {:else}
+        {@const price = item.price}
         <button
           type="button"
           class="btn btn-primary min-h-12 justify-center text-base"
-          aria-label={t("shop.buy", { n: item.price })}
-          disabled={item.price > purse.matchsticks}
-          onclick={() => buy(item)}><Matchsticks n={item.price} /></button
+          aria-label={t("shop.buy", { n: price })}
+          disabled={isDimmed(price)}
+          onclick={() => offeredFor(price) || buy(item)}><Matchsticks n={price} /></button
         >
         <AccountTrouble />
       {/if}

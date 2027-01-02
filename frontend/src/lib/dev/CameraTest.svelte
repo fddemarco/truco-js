@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
   import { avatarSrc, SPOTS } from "$lib/avatar/avatar";
+  import { behind } from "$lib/avatar/face";
   import { SIGNAL_NAMES } from "$lib/avatar/names";
   import { t, type MessageKey } from "$lib/i18n.svelte";
   import { profile } from "$lib/profile.svelte";
@@ -132,6 +133,7 @@
         {#if shown && shown !== "talk" && shown !== "rest"}
           <img
             src={avatarSrc(profile.character, shown, SPOTS[shown][0])}
+            style={behind(profile.character, avatarSrc(profile.character, shown, SPOTS[shown][0]))}
             alt=""
             class="size-32 rounded-2xl bg-slate-700 object-cover {cue.ask === 'rest'
               ? 'opacity-50'

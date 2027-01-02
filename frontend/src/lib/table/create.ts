@@ -7,7 +7,7 @@
 import { api, errorMessage, offline } from "$lib/api/client";
 import { flags, IN_APP } from "$lib/flags";
 import { t } from "$lib/i18n.svelte";
-import { localGamesAvailable } from "$lib/local/server";
+import { localGamesAvailable } from "$lib/local/localTable";
 import { joinSeat } from "./session.svelte";
 import { pruneGames, saveHost, saveHostedBots, saveTeam } from "./storage";
 

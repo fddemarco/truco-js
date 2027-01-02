@@ -1,10 +1,11 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { goto } from "$app/navigation";
+import { goto, pushState } from "$app/navigation";
 import { createTable } from "$lib/table/create";
 import { profile } from "$lib/profile.svelte";
 import { flags, type Flags } from "$lib/flags";
 import { addMatchsticks, emptyPurse, purse } from "$lib/shop/purse.svelte";
+import { OFFER } from "$lib/shop/offer";
 import { scoringFor } from "./match";
 import StoryPage from "./StoryPage.svelte";
 import StoryStart from "./StoryStart.svelte";
@@ -12,9 +13,9 @@ import { finish, setStory, sit, startLeague, story, type Story } from "./story.s
 import { versionFor } from "./league";
 import { ROCK, TIER_IDS, TIERS } from "./tiers";
 
-vi.mock("$app/navigation", () => ({ goto: vi.fn() }));
+vi.mock("$app/navigation", () => ({ goto: vi.fn(), pushState: vi.fn() }));
 vi.mock("$lib/table/create", () => ({ createTable: vi.fn() }));
-vi.mock("$lib/local/server", async (original) => ({
+vi.mock("$lib/local/localTable", async (original) => ({
   ...(await original<object>()),
   warmLocalTable: vi.fn(),
 }));
@@ -200,6 +201,21 @@ describe("a trip", () => {
     render(StoryPage, { id: "neighborhood" });
     expect(screen.getByRole("button", { name: /Llegar ya/ })).toHaveProperty("disabled", true);
     expect(screen.queryByRole("link", { name: /sin esperas/ })).toBeNull();
+  });
+
+  it("offers Ignitro full to whoever can't pay it, where it is sold", async () => {
+    const switches = flags as Flags;
+    const was = switches.payments;
+    switches.payments = true;
+    try {
+      addMatchsticks(-purse.matchsticks);
+      render(StoryPage, { id: "neighborhood" });
+      await fireEvent.click(screen.getByRole("button", { name: /Llegar ya/ }));
+      expect(pushState).toHaveBeenCalledWith("", expect.objectContaining({ sheet: OFFER }));
+      expect(screen.getByTestId("story-wait")).toBeTruthy();
+    } finally {
+      switches.payments = was;
+    }
   });
 });
 

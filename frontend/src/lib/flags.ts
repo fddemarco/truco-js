@@ -65,7 +65,7 @@ export const FLAGS = {
     at: "/settings",
   },
   accounts: {
-    what: "Accounts with Google: everyone signs in before playing (with the shop, and with Google's id in lib/account/server.json)",
+    what: "Accounts with Google: everyone signs in before playing (with the shop, and with Google's id in lib/account/address.json)",
     notInApp: "its public server is missing (docs/deployment.md)",
     needs: "online",
     at: "/settings/game",

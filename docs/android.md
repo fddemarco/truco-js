@@ -29,7 +29,7 @@ Unzip it, open the `.apk` on the phone and allow the installation. They are sign
 
 ## Build it here
 
-It needs Android Studio (or the Android SDK 36 and Java 21).
+It needs Android Studio (or the Android SDK 36 and Java 21), and ffmpeg.
 
 ```bash
 cd frontend
@@ -39,6 +39,11 @@ cd android && ./gradlew assembleDebug
 ```
 
 `pnpm dev:app` opens the user build in the browser, without Android. `bash scripts/app-smoke.sh <apk> <folder>` tries an APK on the phone or emulator that `adb` sees.
+
+### How much it weighs
+
+`pnpm build:app` ends with what a phone downloads, part by part, and fails above the limit in `scripts/build-app.mjs`.
+Everything is made smaller there, and only there ([how, and what is left to do](adr/2027-01-01-the-app-is-packed-smaller-than-the-site.md)): how much is at the top of `scripts/shrink-app.mjs`.
 
 ## Publish it
 
