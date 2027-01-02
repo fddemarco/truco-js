@@ -187,7 +187,7 @@ Between the two parts of chapter 1 the player plays Rock at truco's own table, o
 - **Each lesson has a question**, answered once: right or wrong, he says why and the match goes on.
 - What can be sung is lit as Rock explains it. Answering and playing a card always are. His envido can only be answered, not raised, while there are lessons left: he never explains a raise.
 - Rock never says what he can't know. A hint about the player's cards comes from the narrator.
-- "Ya sé jugar" skips the rest and goes on to the second part. It is on the league's page, and at the table only for the first seconds. It isn't a match of any league: nothing is won or lost.
+- "Saltar", at the table for the first 8 seconds, skips the rest and goes on to the second part. It isn't a match of any league: nothing is won or lost.
 - Closing the app leaves it halfway, and the league's page goes back to it. If the table is gone or was given up, it starts again.
 
 ## What is missing

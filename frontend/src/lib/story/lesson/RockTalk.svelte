@@ -56,7 +56,7 @@
     </div>
   </div>
 {/if}
-<SkipButton {onSkip} low away={!line || sideways} label={t("truco.lesson.skip")} />
+<SkipButton {onSkip} low away={!line || sideways} />
 
 <style>
   .over {

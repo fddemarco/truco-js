@@ -4,10 +4,10 @@
   import { t } from "$lib/i18n.svelte";
   import { warmLocalTable } from "$lib/local/localTable";
   import RockSays from "../RockSays.svelte";
-  import { story, taught } from "../story.svelte";
+  import { story } from "../story.svelte";
   import { dealLesson } from "./table";
 
-  // The match against Rock, in the place of the league until it is played or skipped. It goes
+  // The match against Rock, in the place of the league until it is played, or skipped at the table. It goes
   // on where it was left.
   let {
     now,
@@ -52,9 +52,6 @@
   <div class="flex flex-wrap justify-center gap-3">
     <button type="button" class="btn btn-primary" disabled={busy} onclick={play}
       >{t(story().lesson ? "truco.story.resume" : "truco.comic.end")}</button
-    >
-    <button type="button" class="btn" disabled={busy} onclick={taught}
-      >{t("truco.lesson.skip")}</button
     >
   </div>
   {#if error}<p class="font-semibold text-red-300" role="alert">{error}</p>{/if}

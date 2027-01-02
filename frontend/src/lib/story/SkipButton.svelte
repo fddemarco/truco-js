@@ -7,14 +7,12 @@
     onSkip,
     away = false,
     low = false,
-    label = t("truco.comic.skip"),
   }: {
     onSkip: () => void;
     /** Something else is there now. Its time runs all the same. */
     away?: boolean;
     /** In the corner itself, and not over the dialog box. */
     low?: boolean;
-    label?: string;
   } = $props();
 
   const SHOWN_MS = 8000;
@@ -36,7 +34,7 @@
     onclick={(event) => {
       event.stopPropagation(); // a tap anywhere else goes on
       onSkip();
-    }}>{label}</button
+    }}>{t("truco.comic.skip")}</button
   >
 {/if}
 
