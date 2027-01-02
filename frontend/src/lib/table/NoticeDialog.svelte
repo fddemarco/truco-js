@@ -1,6 +1,6 @@
 <script lang="ts">
   import { t } from "$lib/i18n.svelte";
-  import { LOCAL_KEEP } from "$lib/local/server";
+  import { LOCAL_KEEP } from "$lib/local/localTable";
   import type { TableNotice } from "./notice";
 
   // Why a table sent the player to this page.

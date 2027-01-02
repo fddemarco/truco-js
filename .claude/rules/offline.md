@@ -12,7 +12,7 @@ paths:
 
 A game where every person is on this device (one against bots, or several sharing it) runs in the browser: the backend's own Python in Pyodide, in a Web Worker. Once the page has loaded it needs no network.
 
-- Its id starts with `local.`. The API client sends its requests to the worker (`lib/local/server.ts`), and `LocalTables` (`app/games/local.py`) answers with the server's JSON. So the table, the polls and the bots are the same.
+- Its id starts with `local.`. The API client sends its requests to the worker (`lib/local/localTable.ts`), and `LocalTables` (`app/games/local.py`) answers with the server's JSON. So the table, the polls and the bots are the same.
 - It is saved in localStorage after every change, as a pickle, and only the last few games are kept.
 - **What is shipped to the browser never imports FastAPI, SQLModel or the database** (`tests/test_local.py`).
 - A game's code is imported when it is first played, so a new game adds nothing to the wait of the others (`docs/adr/2026-12-23-the-browser-loads-only-the-game-it-plays.md`).

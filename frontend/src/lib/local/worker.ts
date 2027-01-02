@@ -2,7 +2,7 @@
 /**
  * The offline table: the backend's game code (`backend/app/games/local.py` and what it
  * imports) run by Pyodide in this module worker. It answers the API requests of games whose
- * id starts with `local.` (see ./server.ts), with the same JSON the server sends.
+ * id starts with `local.` (see ./localTable.ts), with the same JSON the server sends.
  *
  * Pyodide is served from /pyodide/ (`pnpm pyodide` puts it in static/), with the memory of a Python
  * that has already run backend/browser/boot.py and imported every game: starting is loading it.

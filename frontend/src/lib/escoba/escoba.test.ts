@@ -1,7 +1,7 @@
 import { DEFAULT_TIMING, paceOf } from "$lib/animation";
 import { fireEvent, render, screen, within } from "@testing-library/svelte";
 import { describe, expect, it, vi } from "vitest";
-import { isLocalRequest } from "$lib/local/server";
+import { isLocalRequest } from "$lib/local/localTable";
 import EscobaTable from "./EscobaTable.svelte";
 import { stepBeat } from "./session.svelte";
 import TIMES from "./times";

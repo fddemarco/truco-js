@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import server from "./account/server.json";
+import server from "./account/address.json";
 import { FLAG_NAMES, FLAGS, resolve, type Flag } from "./flags";
 import { emptyDraft, type Audience, type Draft, type Published } from "./published";
 

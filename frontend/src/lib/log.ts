@@ -12,7 +12,7 @@
  * Levels: set `localStorage["log:level"]` to debug | info | warn | error (default: debug in
  * development, info otherwise).
  *
- * An offline game's engine logs here too (`source: "engine"`, see $lib/local/server), and
+ * An offline game's engine logs here too (`source: "engine"`, see $lib/local/localTable), and
  * `window.__trucoReport()` (or the table menu's "Informe de depuración") saves everything a
  * bug report needs: see $lib/table/debugReport.
  */

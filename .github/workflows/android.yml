@@ -27,7 +27,6 @@ on:
       - "frontend/src/lib/shop/**"
       - "frontend/src/lib/stickers/**"
       - "frontend/static/stickers/**"
-      - "frontend/svelte.config.js"
       - "frontend/vite.config.ts"
   workflow_dispatch:
 

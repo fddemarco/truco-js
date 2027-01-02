@@ -57,17 +57,32 @@ export function shutPages(lib: string, closed: Iterable<string>): Map<string, st
   );
 }
 
-/** What a glob in the code of `dir` must not find of these games: Vite's own way to say so. */
+/** This folder and every one in it, if it is there. */
+const folders = (path: string): string[] =>
+  existsSync(path)
+    ? [
+        path,
+        ...readdirSync(path, { recursive: true, withFileTypes: true })
+          .filter((entry) => entry.isDirectory() && entry.name !== "__pycache__")
+          .map((entry) => join(entry.parentPath, entry.name)),
+      ]
+    : [];
+
+/**
+ * What a glob in the code of `dir` must not find of these games: Vite's own way to say so.
+ * Each folder by its name: Vite 8 doesn't heed one that leaves out a folder above the glob's own.
+ */
 export function notFound(lib: string, closed: Map<string, boolean>, dir: string): string[] {
   const root = join(lib, "..", "..");
-  const python = relative(dir, join(root, "..", "backend", "app")).replaceAll("\\", "/");
+  const python = join(root, "..", "backend", "app");
   return [...closed].flatMap(([id, announced]) => [
     ...readdirSync(join(lib, id))
       .filter((file) => /\.(ts|json)$/.test(file) && !KEPT.includes(file))
       .filter((file) => !announced || !ON_ITS_BOX.includes(file))
       .map((file) => `!/${relative(root, join(lib, id, file)).replaceAll("\\", "/")}`),
-    `!${python}/${id}/**`,
-    `!${python}/games/${id}/**`,
+    ...[join(python, id), join(python, "games", id)]
+      .flatMap(folders)
+      .map((folder) => `!${relative(dir, folder).replaceAll("\\", "/")}/**`),
   ]);
 }
 

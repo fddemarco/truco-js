@@ -25,9 +25,13 @@
  * - Never cached: the voice lab's speech model (tens of MB, fetched on demand).
  * - In development (`pnpm dev`) it caches nothing.
  */
-import { build, files, version } from "$service-worker";
+import { version } from "$app/env";
+import { assets, immutable } from "$app/manifest";
 import { cacheKey, fill, isHashedEngine, onDemand } from "$lib/precache";
 
+// From the site's root: SvelteKit gives them without the slash.
+const build = immutable.map((f) => `/${f.path}`);
+const files = assets.map((f) => `/${f.path}`);
 const sw = self as unknown as ServiceWorkerGlobalScope;
 const CACHE = `truco-${version}`;
 const API_CACHE = "truco-api";

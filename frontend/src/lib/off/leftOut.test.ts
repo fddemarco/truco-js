@@ -50,6 +50,9 @@ it("leaves the games the app can't open out of its globs, but for an announced o
   expect(out).not.toContain("!/src/lib/ludo/entry.ts");
   expect(out).toContain("!../../../../backend/app/ludo/**");
   expect(out).toContain("!../../../../backend/app/games/ludo/**");
+  // The dictionaries' glob starts at their folder, so the exclusion has to name it.
+  const words = notFound(lib, new Map([["palabras", false]]), join(lib, "local"));
+  expect(words).toContain("!../../../../backend/app/palabras/words/**");
 });
 
 it("adds them to a glob, whichever way it is written", () => {

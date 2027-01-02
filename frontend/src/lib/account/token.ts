@@ -2,12 +2,12 @@
  * Whether this build has accounts, and this device's key to the player's: the token the server gave
  * when they signed in. Apart from the account itself, because the purse asks as it opens.
  *
- * `server.json` says where the players' server is and the id Google knows us by. Neither is secret.
+ * `address.json` says where the players' server is and the id Google knows us by. Neither is secret.
  * Without the id nobody can sign in, so there are no accounts. The site is only for its developers
  * and asks its own server, so what they try never lands among the players' accounts.
  */
 import { flags, IN_APP } from "$lib/flags";
-import server from "./server.json";
+import server from "./address.json";
 
 export const SERVER: Readonly<typeof server> = { ...server, url: IN_APP ? server.url : "" };
 

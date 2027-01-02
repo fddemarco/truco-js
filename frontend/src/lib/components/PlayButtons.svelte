@@ -3,7 +3,7 @@
   import { goto } from "$app/navigation";
   import { flags } from "$lib/flags";
   import { t } from "$lib/i18n.svelte";
-  import { warmLocalTable } from "$lib/local/server";
+  import { warmLocalTable } from "$lib/local/localTable";
   import { createRoom } from "$lib/room/room.svelte";
   import type { SetupGame } from "$lib/setup/game";
   import { wayBack } from "$lib/table/left";

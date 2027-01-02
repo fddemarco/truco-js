@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { WorkerReply, WorkerRequest } from "./protocol";
-import { isLocalRequest, LOCAL_KEEP, LocalTable, saveLocalGame } from "./server";
+import { isLocalRequest, LOCAL_KEEP, LocalTable, saveLocalGame } from "./localTable";
 
 /** A stand-in for the Pyodide worker: answers from `answer`, records what it was sent. */
 class FakeWorker {
