@@ -111,7 +111,7 @@ tag v* on main        ─▶ GitHub Actions release.yml: the whole test suite, t
 push to production    ─▶ Vercel production: build (─▶ alembic upgrade, with online games on) ─▶ live
 any other push        ─▶ no deploy
 every PR and main     ─▶ GitHub Actions ci.yml: ruff, pyright, svelte-check, prettier, build, and the tests that the change can affect
-lockfile PRs, main,   ─▶ GitHub Actions audit.yml: pip-audit (locked runtime packages), pnpm audit --prod (high and critical)
+lockfile PRs, main,   ─▶ GitHub Actions audit.yml: pip-audit (locked runtime packages), pnpm audit (high and critical; what ships and the dev tools apart)
   every Monday
 ```
 
