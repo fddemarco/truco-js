@@ -22,6 +22,7 @@ paths:
 - **To add or change one:** edit the score, `cd frontend && pnpm music --check` (bars that don't add up are errors; a `!` is a long note that rubs against its chord, sometimes on purpose), then `pnpm music <game>/<song>` (needs ffmpeg, about 10 s a song).
   Record only what changed: every version stays in git.
 - **The story's pieces** (`scores/story.ts`) aren't songs of any playlist: they go round under its comics (`scoreScene`, `.claude/rules/story.md`).
+  Each one crosses with its own next round before the silence at its end (`ROUND_S` in `audio.svelte.ts`, `TAIL` in `render.ts`: change them together).
 - **The effects** (`card`, `shuffle`, the story's `rain`, `letter` and curtain) are sums of noise and sines: `uv run tools/sounds/effects.py [name...]`.
 - Instrumental only, original or with a licence that lets us redistribute it: say where it comes from in `static/audio/LICENSES.md`.
 - One `<audio>` element plays all the songs; a song is fetched when its turn comes and never precached by the service worker (`/audio/` is left out). Keep it so: the tables have no time to spare on a phone.
