@@ -2,10 +2,10 @@
 
 It tells the whole end of the story.
 What the mode does today is in [story-mode.md](story-mode.md).
-The six chapters are in the app, with Rookie as the player: their shots are in `frontend/src/lib/story/comics/`, `opening.ts` and `teacher.ts` for the first, `road.ts` for the second, `country.ts` for the third, `world.ts` for the fourth, `truth.ts` for the fifth and `equals.ts` for the sixth. The three interludes still have to be drawn.
+The six chapters are in the app, with Rookie as the player (the second, as it was before it was written again): their shots are in `frontend/src/lib/story/comics/`, `opening.ts` and `teacher.ts` for the first, `road.ts` for the second, `country.ts` for the third, `world.ts` for the fourth, `truth.ts` for the fifth and `equals.ts` for the sixth. The three interludes still have to be drawn.
 **This is not a prompt.** A row of these tables says what happens, and leaves out what the rest of the document says. How to ask an image model for a drawing is in [story-prompts.md](story-prompts.md).
 
-Tenth draft: 195 drawings, 183 for the main story and 12 in three optional interludes. 67 of them are transitions that join one scene to the next.
+Eleventh draft: 191 drawings, 179 for the main story and 12 in three optional interludes. 61 of them are transitions that join one scene to the next.
 
 ## The story
 
@@ -32,7 +32,7 @@ It explains what Rock does before we know: why he won’t step into the hall, wh
 | Chapter | Its job | What you learn | Where it comes back |
 | --- | --- | --- | --- |
 | 1. Un cuatro | You and Rock meet | Nothing yet: nerve, and a lip you bite when you lie | The whole of chapter 6 |
-| 2. Rumbo al Provincial | A lesson that goes wrong | To see a rival hesitate, and that an itch is only an itch | Chapter 3, with Rock, and 4, with Braggart |
+| 2. Rumbo al Provincial | A lesson that goes wrong, and then the face to read is Rock’s | To see a rival hesitate, that an itch is only an itch, and when it isn’t | Chapter 3, with Rock, and 4, with Braggart |
 | 3. Rumbo al Nacional | You challenge the five Flores at once. On the way you play your teacher as an equal, and it costs him | To decide alone, and not to look at cards that aren’t yours | Chapter 4, with Calculator, and 5, with the old cards |
 | 4. Rumbo al Mundial | The pressure, without him | To keep your face still | Chapter 6 |
 | 5. 29 a 3 | The truth about Rock | Who your teacher is |  |
@@ -179,7 +179,7 @@ The places below are how they were asked for. Where a picture is different, the 
 | 2.1 | `club` | Inside, every table is full and loud. The camera goes down the room to Rock, alone, with his mate and an empty chair. |  | Todas las mesas están llenas.<br>Todas menos la del fondo. | KEY |
 | 2.2 | `warned` | You go for that chair with your chest out. The pupil pulls your sleeve. |  | **Novice:** ¡Pará! ¿Vas a esa mesa?<br>**Novata:** Ese es Roca. Con él nadie juega. | ×2 |
 | 2.2a | `alone` | Rock’s table, from the empty chair. The camera starts on his face and moves away, until we see the back of that chair. |  | Un mate, un mazo y una silla que nadie usa.<br>Hace años que Roca juega solo. | KEY, MOTIF |
-| 2.3 | `deals` | You sit down. Rock deals while he fills his mate, and doesn’t look at you. |  | Te sentás igual. Él ceba un mate y reparte, sin mirarte.<br>**Rock:** A treinta. | ×2, KEY |
+| 2.3 | `deals` | You sit down. Rock deals while he fills his mate, and doesn’t look at you. |  | Te sentás igual. Él ceba un mate y reparte, sin mirarte.<br>**Roca:** Una clásica. | ×2, KEY |
 | 3.1 | `accepts` | The first hand. You accept everything, delighted. He wins the envido and the vale cuatro: 11 points, two closed squares and one match. | ¡QUIERO! | Primera mano. Te canta de todo, y a todo le decís que sí.<br>Gana el envido y el vale cuatro. Once tantos de un saque. | ×2, KEY, GAMEPLAY |
 | 3.2 | `loses` | In two slices, two more hands: 22, and then 29. His last square only lacks the diagonal. You have no matches, and your smile is gone. | 22 a 0 / 29 a 0 | Dos manos más, y la mesa se llena de fósforos. Todos de él.<br>A Roca le falta un tanto. A vos, treinta. | ×2, GAMEPLAY |
 | 3.3 | `sighs` | Rock throws his first card of the next hand without looking at it: a twelve. He sighs and starts to get up. |  | **Roca:** Como todos.<br>Tira su carta sin mirarla. Ya se está yendo. | KEY |
@@ -227,9 +227,19 @@ Rock’s generous side, which he would deny.
 
 ## Chapter 2: Rumbo al Provincial
 
-22 drawings, 10 of them transitions.
+17 drawings, 5 of them transitions.
+You learn to read a face, you learn that an itch is only an itch, and the next day the face is Rock’s. He says the same words, and they are a lie.
 
-### The bus station and the road (0.1 to 1.2a)
+**The app still shows the chapter as it was**, with 22 drawings, until the 9 new ones are made ([the decision](ui-decisions/2027-01-02-chapter-2-is-one-story.md)). Then `road.ts`, its messages and its pictures change together.
+
+**Still a draft:** the writing from the asado (1.3) on is being reviewed step by step, so don’t draw from it yet.
+
+- **Nobody of the league plays before the league.** Who teaches you at the asado is Elvira, the lady of the house: she isn’t a rival or an avatar, so what she says is told by the narrator, between «».
+- **Two drawings in a row never have the same camera**, except when the same place shows time going by (2.5 and 2.5a).
+- **Two hands stop in the air**, Elvira’s (2.1) and Notary’s (3.1), and both drawings are framed alike. Rock whispers the first one to you. You see the second by yourself, and you don’t know yet what it means.
+- **You say nothing in 3.3.** In the bar of chapter 3, when he hesitates again, you sing.
+
+### The bus station and the road (0.1 to 1.2b)
 
 - **Hour and light:** dawn at the station, cold and pink, with a white tube light still on. Midday on the road, flat and bright. A low orange sun at the crossing.
 - **The station:** a concrete roof on thin columns, four platforms and a bus with its engine running and its luggage door open. On the left, a coffee stand with steam and a tray of croissants. On the right, a bench with two people asleep on their bags. Pigeons on the ground.
@@ -237,53 +247,51 @@ Rock’s generous side, which he would deny.
 - **Inside the bus:** two rows of brown seats with white cloths on the headrests, a net rack full of parcels, a curtain on a string. You and Rock face each other by the window, with the suitcase as a table between your knees. The suit bag sits across the aisle with its belt on.
 - **On the misted window:** the score drawn with a finger, in the same squares with a diagonal: a long row on his side and nothing on yours. Behind them, cows, a windmill and a wire fence.
 - **The crossing:** two dirt roads, a post with no sign left on it, a water trough and a line of poplars. Nothing else as far as the sky.
-- **How we see it:** 0.1 from the platform, with the pupil’s waving arm in front. 0.2 from above, the bus tiny on a straight road. 1.1 from the aisle. 1.2 very near the glass: your reflection, and the fields through it. 1.2a from the ground, with the dust and the back of the bus.
+- **How we see it:** 0.1 from the platform, with the pupil’s waving arm in front. 1.1 from the aisle. 1.2 very near the glass: your reflection, and the fields through it. 1.2a from the ground, with the dust and the back of the bus. 1.2b from behind you, walking.
 
-### The table under the ombú (1.2b to 2.5a)
+### The table under the ombú (1.3 to 2.5a)
 
 - **Hour and light:** from the last sun to full night. A string of bulbs in the branches, the red of the embers, and a deep blue sky with many stars.
-- **The ombú:** enormous, in the middle and at the back, with roots like benches. A lantern, a horse collar and a hammock hang from it.
-- **The table:** three planks on trestles, very long, coming towards us, with a paper cloth held down by stones. On it, bread, a wooden board with meat, a jug of wine, a bowl of salad, enamel plates, and two rows of matches in the middle, with the deck and the matchbox next to them.
-- **On the left:** the grill on bricks, with ribs on a cross over the fire, a shovel and a dog that doesn’t take its eyes off it.
-- **On the right:** two horses tied to a rail, a cart without a wheel, and a white farmhouse with one window lit.
-- **People:** ten neighbours of all ages on two benches. Minstrel, in his flat black hat, with the guitar against his chair. Scout, with a short silver beard, a leather hat and a red poncho. You sit across from the two of them, and Rock stands behind your right shoulder with his mate.
-- **How we see it:** 1.2b from behind you, walking. 1.3 from the near end of the table, all its length ahead. 2.1 from the side: Minstrel’s still hand in front, and Rock at your ear. 2.2 to 2.5 across the table, one face at a time, always with some of the matches in sight. 2.5a from the grill, over the embers.
+- **The ombú:** enormous, in the middle and at the back, with roots like benches.
+- **The table:** planks on trestles, very long, coming towards us, with a paper cloth held down by stones. On it, bread, meat, a jug of wine and plates, and the matches of the score.
+- **On the left:** the grill on bricks, with ribs on a cross over the fire, and a dog that doesn’t take its eyes off it. Its smoke goes across the table, and it is what makes her nose itch.
+- **On the right:** two horses tied to a rail, and a white farmhouse with one window lit.
+- **People:** neighbours of all ages on two benches, in plain clothes. **Elvira**, the lady of the house: small and sturdy, grey hair in a bun, an ochre shawl with a fringe, a lilac blouse and a white apron with ash on it. She sits at the near left, you across from her on the right, and Rock stands behind you with his mate.
+- **How we see it:** 1.3 from the near end of the table, all its length ahead. 2.1 very near her hand. 2.2 straight down on the table. 2.3 very near her face. 2.4 from the edge of the table, low, with the card huge. 2.5 and 2.5a from the grill, over the fire and then over its embers.
 
-### The hall of the town (2.5b to 3.4)
+### The hall of the town (2.5c to 3.4)
 
-- **Hour and light:** a clear morning, then a white midday.
-- **Outside:** one paved main street with low, flat-fronted houses in pale colours, plane trees and a small green square. The hall is the largest building, tall and white, art deco, with a clock, and strings of small flags cross the street. Over its door hangs a white cloth with the name IGNITRO. Old cars and a pick-up are parked by the kerb.
-- **Inside:** a wide room with a wooden floor, a stage with its red curtain closed, a basketball hoop folded against the wall and rows of empty tables. A desk by the door, with piles of forms, an ink pad, a stamp and a glass with pens.
-- **People inside:** Notary behind the desk, with a bun, sharp glasses and her seal on a chain. Pilgrim stands beside her, in a shawl, with her braided crown and its ribbons. A queue with hats, boots and babies.
-- **The yard:** through a side door. A smaller grill, the same kind of long table, a tree, crates of soda and a bell on a post.
-- **How we see it:** 2.5b from the road, over the roofs. 2.5c over the shoulders of you two. 3.1 from Rock’s place in the queue, facing Notary. 3.2 from behind the desk, with the two of them near and Rock in the light of the door. 3.2a from the grill. 3.3 along the table, as in 1.3 but by day. 3.3a from under the bell. 3.4 from the stage: the four rivals in a row at a table, standing, and the room full behind them.
+- **Hour and light:** a clear morning.
+- **Outside:** the hall is the largest building, tall and white, art deco, with a clock. Over its door hangs a white cloth with the name IGNITRO, and strings of small flags cross the street.
+- **Inside:** a wide room with a wooden floor, a stage with its red curtain closed, tall windows on the right and rows of tables. A desk by the door, with piles of forms, an ink pad, a stamp and a glass with pens.
+- **People inside:** Notary behind the desk, with a bun, sharp glasses and her seal on a chain. Pilgrim beside her, in a shawl, with her braided crown and its ribbons.
+- **Rock never goes in:** in 3.2, 3.3 and 3.4 he is on the doorstep. Chapter 4 says why.
+- **How we see it:** 2.5c over the shoulders of you two. 3.1 very near Notary’s hand, as in 2.1. 3.2 from behind the desk, with the two of them near and Rock in the light of the door. 3.3 near you and Rock, in the doorway, from inside. 3.4 from the doorstep, over your shoulder.
 
 ### What happens in each drawing
 
 | Drawing | Shot | What we see | Over the picture | In the box | Tags |
 | --- | --- | --- | --- | --- | --- |
-| 0.1 | `station` | Dawn at the bus station. Rock carries a long suit bag and you carry your suitcase. The pupil waves from the platform. |  | Ganaste la liga del barrio. La próxima se juega lejos.<br>**Novice:** ¡Traigan algo rico! | NEW ×2, TRANSITION |
-| 0.2 | `leaves` | The bus leaves the last houses behind, and the road opens into the fields. |  | Atrás quedan las últimas casas. Adelante, puro campo. | NEW, TRANSITION |
-| 1.1 | `suitcase` | A bus among cows. You play on a suitcase. The score on the misty window says that Rock wins them all. His long suit bag has a seat of its own. |  | Horas de viaje, una valija de mesa y un mazo.<br>Los tantos van en el vidrio empañado. Todos de Roca.<br>Al lado, una funda larga viaja con asiento propio. De eso no habla. | NEW ×2, MOTIF |
-| 1.2 | `reflection` | In the window’s reflection, you hold your lip still with a finger. |  | Practicás en el reflejo: cara seria y labio quieto.<br>Con un dedo se puede. Sin el dedo, todavía no. | NEW ×2, KEY, MOTIF |
-| 1.2a | `crossing` | Late afternoon. The bus drives off and leaves the two of you at a crossing of dirt roads, in its dust. |  | **Roca:** Es acá.<br>Acá no hay nada. | NEW ×2, TRANSITION |
-| 1.2b | `walk` | You walk along a wire fence with long shadows, towards a big ombú with smoke and small lights under it. |  | **Roca:** Donde hay humo, hay asado. Y donde hay asado, hay truco. | NEW ×2, TRANSITION |
-| 1.3 | `ombu` | Dusk. One long table under an ombú, an asado, a guitar, and matches in squares for the score. |  | Una mesa larga, un ombú y fósforos para los tantos.<br>Nadie pregunta quiénes son. Preguntan si tienen hambre. | NEW |
-| 1.3a | `bench` | They squeeze up on the bench to make room for you. Minstrel deals, and Rock stays standing behind you with his mate. |  | **Payador:** Siéntense, que ya reparto.<br>**Rock:** Yo miro. | NEW ×2, TRANSITION |
-| 2.1 | `hesitates` | Minstrel stops with his hand in the air. Rock, in your ear. |  | Payador te canta truco. Pero la mano se le queda en el aire.<br>**Rock:** Dudó. | NEW ×2, KEY, MOTIF |
-| 2.2 | `caught` | Minstrel shows a five, caught, and you lay the diagonal that closes your square. | ¡QUIERO! | Vos también lo viste.<br>Tenía un cinco. Y vos cerrás un cuadrado. | NEW ×2, GAMEPLAY |
-| 2.3 | `scratches` | Now Scout scratches his beard. In front of him, you smile: got him. |  | Ahora canta Baqueano, y se rasca la barba.<br>Otro que duda. Ya aprendiste. Querés. | NEW ×2 |
-| 2.4 | `ancho` | He puts down the ancho of clubs. The matches fly, and so does your smile. |  | El ancho de bastos.<br>Vuelan los fósforos, y tu sonrisa también. | NEW ×2, KEY, GAMEPLAY |
-| 2.5 | `itches` | He is still scratching. |  | **Baqueano:** Me pica.<br>**Roca:** A veces, una picazón es una picazón. | REUSE 2.3 (face) ×2 |
-| 2.5a | `cardigan` | The same table, later. The fire is down to embers, and you sleep against your suitcase. Rock puts his cardigan over you. |  | De la mesa quedan las brasas. Te dormís sin darte cuenta.<br>A la mañana, el saco de Roca te tapa. Él dice que no sabe nada. | NEW ×2, TRANSITION |
-| 2.5b | `town` | Morning. A small town with flags across the main street, everybody out of doors, and the hall at the end. |  | El pueblo entero está en la calle, y todos hablan de lo mismo. | NEW, TRANSITION |
-| 2.5c | `queue` | The entrance of that building, from behind the two of you in the queue. Through the open doors, a desk and somebody stamping papers. |  | La inscripción del Provincial. Hay cola desde temprano. | NEW ×2, TRANSITION |
-| 3.1 | `stamp` | Notary signs people up. She sees Rock at the door, and her stamp stops. Beside her, Pilgrim’s face falls. |  | **Escribana:** El que sigue.<br>Mira hacia la puerta, y el sello se le queda quieto.<br>No te mira a vos. | NEW |
-| 3.2 | `beret` | He touches his beret. Pilgrim, a ribbon in her hair, holds Notary’s arm: they don’t come over. |  | Roca se toca la boina. Ellas no se acercan.<br>**Promesera:** Dejalo. Si quiere hablar, sabe dónde estamos. | NEW, MOTIF |
-| 3.2a | `grill` | Out in the yard, a grill smokes under a tree. Rock walks to it faster than he has walked all day, and you look back at the door. |  | **Roca:** Vamos, que se enfría.<br>En todo el viaje no caminó tan rápido. | NEW ×2, TRANSITION |
-| 3.3 | `choripan` | You look at them, and then at him. He is very busy with his choripán. |  | Lo conocen. Y él las conoce.<br>**Roca:** Está bueno el chori. | REUSE 1.3 (+ you and Rock) ×2 |
-| 3.3a | `bell` | A hand rings a bell. In the yard everybody stands up, and the doors of the hall open. |  | La campana. Las preguntas quedan para después. | NEW, TRANSITION |
-| 3.4 | `rivals` | The whole width: the four rivals. |  | Payador, Baqueano, Escribana y Promesera.<br>**Rock:** Ahora, a treinta. | NEW |
+| 0.1 | `station` | Dawn at the bus station. Rock carries a long suit bag and you carry your suitcase. The pupil waves from the platform. |  | Ganaste la liga del barrio. La próxima se juega lejos.<br>**Novata:** ¡Traigan algo rico! | DONE ×2, TRANSITION |
+| 1.1 | `suitcase` | A bus among cows. You play on a suitcase. The score on the misty window says that Rock wins them all. His long suit bag has a seat of its own. |  | Horas de viaje, una valija de mesa y un mazo.<br>Los tantos van en el vidrio empañado. Todos de Roca.<br>Al lado, una funda larga viaja con asiento propio. De eso no habla. | DONE ×2, MOTIF |
+| 1.2 | `reflection` | In the window’s reflection, you hold your lip still with a finger. |  | Practicás en el reflejo: cara seria y labio quieto.<br>Con un dedo se puede. Sin el dedo, todavía no. | DONE ×2, KEY, MOTIF |
+| 1.2a | `crossing` | Late afternoon. The bus drives off and leaves the two of you at a crossing of dirt roads, in its dust. |  | **Roca:** Es acá.<br>Acá no hay nada. | DONE ×2, TRANSITION |
+| 1.2b | `walk` | You walk along a wire fence with long shadows, towards a big ombú with smoke and small lights under it. |  | **Roca:** Donde hay humo, hay asado. Y donde hay asado, hay truco. | DONE ×2, TRANSITION |
+| 1.3 | `ombu` | Dusk. One long table under an ombú. Elvira hands you a full plate across it, and Rock stays standing behind you. |  | Nadie pregunta quiénes son. Preguntan si tienen hambre.<br>«Coman», dice doña Elvira, la dueña de casa. «Después jugamos. El que pierde, lava los platos.» | NEW ×2 |
+| 2.1 | `hesitates` | Very near: her hand with a card, stopped in the air over the table. Behind it, out of focus, her eyes go to one side. |  | Doña Elvira te canta truco. Pero la mano se le queda en el aire.<br>**Roca:** Dudó. | NEW, KEY, MOTIF |
+| 2.2 | `caught` | From above: her hand shows a five, and yours lays the diagonal that closes your square. | ¡QUIERO! | Vos también lo viste.<br>Tenía un cinco. Y vos cerrás un cuadrado. | NEW ×2, GAMEPLAY |
+| 2.3 | `scratches` | Her face fills the picture. One finger scratches the tip of her nose, and a thread of smoke goes by. |  | Canta otra vez, y se rasca la nariz.<br>Otra que duda. Ya aprendiste. Sonreís, y querés. | NEW, KEY, MOTIF |
+| 2.4 | `ancho` | The ancho of clubs, huge, on the edge of the table. The matches fly, and so does your smile. |  | El ancho de bastos.<br>Vuelan los fósforos, y tu sonrisa también. | NEW ×2, KEY, GAMEPLAY |
+| 2.5 | `itches` | From the fire, through its smoke: she rubs her nose and laughs, and you hold a tower of dirty plates. Rock drinks his mate. |  | «Me pica», dice doña Elvira. «Es el humo.»<br>**Roca:** A veces, una picazón es una picazón. | NEW ×2, KEY |
+| 2.5a | `cardigan` | The same place, later. The fire is down to embers, and you sleep against your suitcase. Rock puts his cardigan over you. |  | De la mesa quedan las brasas. Te dormís sin darte cuenta.<br>A la mañana, el saco de Roca te tapa. Él dice que no sabe nada. | DONE ×2, TRANSITION |
+| 2.5c | `queue` | The entrance of the hall, from behind the two of you in the queue. Through the open doors, a desk and somebody stamping papers. |  | La inscripción del Provincial. El pueblo entero hace cola. | DONE ×2, TRANSITION |
+| 3.1 | `stamp` | Very near, framed like 2.1: Notary’s hand with the stamp, stopped in the air over a form. Behind it, out of focus, her eyes go to the door. |  | **Escribana:** El que sigue.<br>El sello se le queda en el aire.<br>No te mira a vos. | NEW, KEY, MOTIF |
+| 3.2 | `beret` | From behind the two of them: Rock, small in the bright door, touches his beret. Pilgrim holds Notary’s arm. |  | Roca se toca la boina. Ellas no se acercan.<br>**Promesera:** Dejalo. Si quiere hablar, sabe dónde estamos. | DONE, MOTIF |
+| 3.3 | `excuse` | Near, in the doorway: Rock’s hand is still at his beret, and he scratches under it, looking away. You look at him. |  | **Roca:** Me pica.<br>A veces, una picazón es una picazón.<br>Esta vez, no. | NEW ×2, KEY, MOTIF |
+| 3.4 | `rivals` | The hall, from the doorstep, over your shoulder. Each rival at a table of their own: Minstrel tunes his guitar, Scout looks at the sky through the window, Notary stamps a form, Pilgrim ties a ribbon in her braid. |  | Payador, Baqueano, Escribana y Promesera.<br>**Roca:** Se acabaron las rápidas. Ahora, clásicas. | NEW ×2 |
+
+**DONE** is a drawing that the app already has and that stays as it is.
+The music: `journey` from 0.1. `asado` from 1.3, with `silence` in 2.1 and the asado again from 2.2. `master` from 2.5a. `journey` from 2.5c. `rock` from 3.1. `silence` in 3.3. `match` from 3.4.
 
 Rookie is the player in the first pictures, so the one who waves in 0.1 is Novice.
 The prompts to draw it follow [story-prompts.md](story-prompts.md).
@@ -324,7 +332,7 @@ Each Flor is called after a flower of their land:
 
 It is told in six parts. The first is before the league, and each of the others is seen on arriving at a region, before the matches against its Flor. Nothing in them may say how the matches before went, because the player can have lost them.
 
-On the way, you stop asking Rock with your eyes, and then you play him as an equal. He taught you to see a hesitation, and the first one you see alone is his.
+On the way, you stop asking Rock with your eyes, and then you play him as an equal. He taught you to see a hesitation. In chapter 2 you saw his and said nothing, and now you sing.
 
 ### The theatre (0.1 to 0.4)
 
@@ -715,13 +723,13 @@ Each one gets a reference sheet before the drawings start.
 | Part | Drawings | NEW | REUSE | Files still to make |
 | --- | --- | --- | --- | --- |
 | Chapter 1 | 32 | done for Rookie | | 19, Novice’s |
-| Chapter 2 | 22 | done for Rookie | | 15, Novice’s |
-| Chapter 3 | 36 | done for Rookie | | 22, Novice’s |
+| Chapter 2 | 17 | 9, and 8 done for Rookie | | 9, and 13 of Novice’s |
+| Chapter 3 | 37 | done for Rookie | | 22, Novice’s |
 | Chapter 4 | 26 | done for Rookie | | 18, Novice’s |
-| Chapter 5 | 27 | done for Rookie | | 12, Novice’s |
+| Chapter 5 | 28 | done for Rookie | | 12, Novice’s |
 | Chapter 6 | 39 | done for Rookie | | 15, Novice’s |
 | Three interludes | 12 | 9 | 3 | 21 |
-| Total | 188 | 9 | 3 | 122 |
+| Total | 191 | 18 | 3 | 129 |
 
 - **Files** counts Rookie’s and Novice’s versions apart. The second is made by editing the first: the same picture with the other avatar in it.
 - **Clothes** don’t multiply anything: each chapter is seen at one point of the story, so you wear one outfit in it.
@@ -742,7 +750,8 @@ Calls, card names and nicknames stay in Spanish in every language.
 | Rumbo al Provincial | The name of a league, not of a place: “to the Provincial” |
 | Sentate. | An order from someone who says little. Short, and not polite |
 | Dudó. | One word, whispered: “He hesitated”. In chapter 1, “Como todos.” is just as short: “Like all the others” |
-| Me pica. | Only an itch. It is the joke of the lesson, so nothing clever |
+| Me pica. | Only an itch, so nothing clever. Elvira says it and it is true, Rock says it the next day and it isn’t: it must be the same words |
+| Rápida, clásica | How long a match is, to 15 or to 30, as people say it: “quick” and “classic”. Never “a quince” or “a treinta” |
 | ¡ENVIDO! / Real envido. | They are worth two and three, so five empanadas arrive. The drawing shows the five |
 | Estoy a dieta. | A lie to hide that he was kind |
 | Ese sí que sabe. | “Now he can play”: the barman praises Shark in front of Rock |

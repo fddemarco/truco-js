@@ -49,7 +49,7 @@ const messages = gameMessages({
     "truco.comic.opening.alone.0": "Un mate, un mazo y una silla que nadie usa.",
     "truco.comic.opening.alone.1": "Hace años que Roca juega solo.",
     "truco.comic.opening.deals.0": "Te sentás igual. Él ceba un mate y reparte, sin mirarte.",
-    "truco.comic.opening.deals.1": "A treinta.",
+    "truco.comic.opening.deals.1": "Una clásica.",
     "truco.comic.opening.accepts.0": "Primera mano. Te canta de todo, y a todo le decís que sí.",
     "truco.comic.opening.accepts.1": "Gana el envido y el vale cuatro. Once tantos de un saque.",
     "truco.comic.opening.loses.0": "Dos manos más, y la mesa se llena de fósforos. Todos de él.",
@@ -161,7 +161,7 @@ const messages = gameMessages({
     "truco.comic.road.bell.0": "La campana. Las preguntas quedan para después.",
     "truco.comic.road.bell.alt": "Una mano toca una campana, y todos se levantan de la mesa.",
     "truco.comic.road.rivals.0": "Payador, Baqueano, Escribana y Promesera.",
-    "truco.comic.road.rivals.1": "Ahora, a treinta.",
+    "truco.comic.road.rivals.1": "Se acabaron las rápidas. Ahora, clásicas.",
     "truco.comic.road.rivals.alt": "Los cuatro rivales, detrás de una mesa con paño verde.",
     "truco.comic.ushuaia.call": "¡TRUCO!",
     "truco.comic.tucuman.whisper": "truco",
@@ -649,9 +649,9 @@ const messages = gameMessages({
       "La esquina desde arriba. El paraguas se aleja y ella lo sigue.",
     "truco.class.end": "Listo",
     "truco.class.neighborhood": "Lo básico",
-    "truco.class.provincial": "Los partidos a treinta",
+    "truco.class.provincial": "Las clásicas",
     "truco.class.provincial.0":
-      "Ahora es a treinta. ¿Cuándo salís de las malas y entrás en las buenas?",
+      "Una clásica son treinta tantos. ¿Cuándo salís de las malas y entrás en las buenas?",
     "truco.class.provincial.0.0": "Con 10 puntos",
     "truco.class.provincial.0.1": "Con 16 puntos",
     "truco.class.provincial.0.2": "Con 25 puntos",
@@ -704,11 +704,11 @@ const messages = gameMessages({
     "truco.class.world.2.1": "Siempre",
     "truco.class.world.2.why": "Con buenas cartas. El que va ganando no necesita arriesgar.",
     "truco.lesson.title": "El partido con Roca",
-    "truco.lesson.invite": "Otra. A quince. Pero ahora te miro.",
+    "truco.lesson.invite": "Otra. Amistosa. Pero ahora te miro.",
     "truco.lesson.skip": "Ya sé jugar",
     "truco.lesson.right": "Eso es.",
     "truco.lesson.wrong": "No.",
-    "truco.lesson.1.start.0": "A quince. Primero, una pregunta.",
+    "truco.lesson.1.start.0": "Una rápida. Primero, una pregunta.",
     "truco.lesson.1.start.1": "¿Cuál de estas cartas gana?",
     "truco.lesson.1.start.1.why": "El tres. Acá el número no manda: el tres le gana al rey.",
     "truco.lesson.1.lost.0": "El ancho de espadas. Ninguna carta le gana. Acordate.",
@@ -786,7 +786,7 @@ const messages = gameMessages({
     "truco.story.neighborhood.rock":
       "En este barrio nadie regala nada. Yo tampoco. A cada uno lo vas a cruzar dos veces: el que te gane te debe la revancha. Pasa solo el primero, y si hay empate cuentan los tantos. Mirales la cara: al nervioso se le escapa una seña. Vamos, que se enfría el mate.",
     "truco.story.provincial.rock":
-      "Ganaste en el barrio. Bien. No te agrandes. En la provincia se juega a treinta: hay tiempo para remontar, y también para confiarse. A cada uno lo vas a ver dos veces, y la segunda ya te conoce. También se les escapan señas, pero no las creas todas. Abrigate, que en la ruta refresca.",
+      "Ganaste en el barrio. Bien. No te agrandes. En la provincia se juegan clásicas: hay tiempo para remontar, y también para confiarse. A cada uno lo vas a ver dos veces, y la segunda ya te conoce. También se les escapan señas, pero no las creas todas. Abrigate, que en la ruta refresca.",
     "truco.story.national.rock":
       "Cada provincia tiene su truco, y de visitante se juega como juega el dueño de casa. A cada rival hay que ganarle tres partidos. Si perdés el primero, aprendé. Si perdés el segundo, aprendé más rápido. De las señas que veas, creé la mitad. Yo llevo el termo.",
     "truco.story.world.rock":
@@ -922,7 +922,7 @@ const messages = gameMessages({
     "truco.comic.opening.alone.1": "Rock has been playing alone for years.",
     "truco.comic.opening.deals.0":
       "You sit down anyway. He fills his mate and deals, without looking at you.",
-    "truco.comic.opening.deals.1": "To thirty.",
+    "truco.comic.opening.deals.1": "A classic.",
     "truco.comic.opening.accepts.0":
       "The first hand. He sings everything, and you say yes to all of it.",
     "truco.comic.opening.accepts.1":
@@ -1044,7 +1044,7 @@ const messages = gameMessages({
     "truco.comic.road.bell.0": "The bell. The questions will have to wait.",
     "truco.comic.road.bell.alt": "A hand rings a bell, and everybody gets up from the table.",
     "truco.comic.road.rivals.0": "Minstrel, Scout, Notary and Pilgrim.",
-    "truco.comic.road.rivals.1": "Now we play to thirty.",
+    "truco.comic.road.rivals.1": "No more quick ones. Now, classics.",
     "truco.comic.road.rivals.alt": "The four rivals, behind a table with green felt.",
     "truco.comic.ushuaia.call": "¡TRUCO!",
     "truco.comic.tucuman.whisper": "truco",
@@ -1542,9 +1542,9 @@ const messages = gameMessages({
       "The corner from above. The umbrella goes away, and she follows it.",
     "truco.class.end": "Done",
     "truco.class.neighborhood": "The basics",
-    "truco.class.provincial": "Matches to thirty",
+    "truco.class.provincial": "The classics",
     "truco.class.provincial.0":
-      "Now we play to thirty. When do you go from the *lower half* to the *upper half*?",
+      "A classic is thirty points. When do you go from the *lower half* to the *upper half*?",
     "truco.class.provincial.0.0": "At 10 points",
     "truco.class.provincial.0.1": "At 16 points",
     "truco.class.provincial.0.2": "At 25 points",
@@ -1607,11 +1607,11 @@ const messages = gameMessages({
     "truco.class.world.2.1": "Always",
     "truco.class.world.2.why": "With good cards. Whoever is winning doesn't need to take risks.",
     "truco.lesson.title": "The match with Rock",
-    "truco.lesson.invite": "Again. This time to fifteen, and I'm watching you.",
+    "truco.lesson.invite": "Again. A friendly one. But now I'm watching you.",
     "truco.lesson.skip": "I know how to play",
     "truco.lesson.right": "That's right.",
     "truco.lesson.wrong": "No.",
-    "truco.lesson.1.start.0": "We're playing to fifteen. First, a question.",
+    "truco.lesson.1.start.0": "A quick one. First, a question.",
     "truco.lesson.1.start.1": "Which of these cards wins?",
     "truco.lesson.1.start.1.why": "The 3. Here, the number doesn't decide: a 3 beats a king.",
     "truco.lesson.1.lost.0": "The *ancho de espadas*. No card beats it. Remember that.",
@@ -1697,7 +1697,7 @@ const messages = gameMessages({
     "truco.story.neighborhood.rock":
       "Nobody gives anything away in this neighbourhood, and neither do I. You'll meet each rival twice: whoever beats you owes you a rematch. Only first place moves up, and if there's a tie, the points count. Watch their faces: when they're nervous, a *signal* slips out. Come on, the mate's getting cold.",
     "truco.story.provincial.rock":
-      "You won in the neighbourhood. Good. Don't let it go to your head. In the province, we play to thirty: there's time to come back, and time to get careless too. You'll meet each rival twice, and the second time, they'll know you. *Signals* slip out here too, but don't believe them all. Wrap up warm: it gets cold on the road.",
+      "You won in the neighbourhood. Good. Don't let it go to your head. In the province, we play classics: there's time to come back, and time to get careless too. You'll meet each rival twice, and the second time, they'll know you. *Signals* slip out here too, but don't believe them all. Wrap up warm: it gets cold on the road.",
     "truco.story.national.rock":
       "Every province has its own truco, and away from home, you play the way your host does. You have to win three *matches* against each rival. If you lose the first, learn. If you lose the second, learn faster. Of the *signals* you see, believe half. I'll bring the thermos.",
     "truco.story.world.rock":

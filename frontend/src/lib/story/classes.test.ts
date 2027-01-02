@@ -116,7 +116,7 @@ describe("Rock's classes", () => {
     expect(screen.getByTestId("story-map")).toBeTruthy();
     expect(parseStory(localStorage.getItem("story")).classes).toEqual(["world"]);
     expect(story().classes).toEqual(["world"]);
-    await fireEvent.click(screen.getByRole("button", { name: "Los partidos a treinta" }));
+    await fireEvent.click(screen.getByRole("button", { name: "Las clásicas" }));
     expect(screen.getByTestId("class-scene")).toBeTruthy();
   });
 });

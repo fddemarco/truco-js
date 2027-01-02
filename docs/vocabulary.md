@@ -20,6 +20,7 @@ To add a word, put it in its section, in alphabetical order. A word that means o
 
 - **bluff** (*farol*): a call made with weak cards. Lying about the tally, or with a signal, is a *lie* (14.2).
 - **call** (*canto*): anything sung: envido, truco and their raises. A call is *sung* or *called*, never "bet".
+- **classic, quick** (*clásica, rápida*): in the story, a match to 30 and one to 15. A **friendly** (*amistosa*) is one that counts for nothing. The characters never say "a treinta" or "a quince", and the setup pages keep the numbers.
 - **cover** (*tapar*): to turn one's cards face down and leave the hand, with the cards still on the table (8.1).
 - **falta:** short for falta envido (11.9). *Out of nothing* when it opens the envido, and *a raise* when it answers one: they are measured apart.
 - **fold** (*irse al mazo*): to leave the hand (8.3). Not wanting a call is a *no quiero*, never a fold.
