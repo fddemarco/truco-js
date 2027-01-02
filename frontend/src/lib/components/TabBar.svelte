@@ -12,7 +12,6 @@
 </script>
 
 <script lang="ts">
-  import "@fontsource/ranchers/latin-400.css";
   import { page } from "$app/state";
   import { avatarPortrait } from "$lib/avatar/avatar";
   import { t } from "$lib/i18n.svelte";
@@ -21,7 +20,8 @@
 
   // The bar at the bottom of the app's main pages, under the thumb and always in sight: the shop,
   // the games and the player. The layout shows it where there is a shop; without one, the way to
-  // the profile is in the homes' corner (HomeCorner).
+  // the profile is in the homes' corner (HomeCorner). Icons alone: the names are for who can't see
+  // them. The shop is the golden one.
 
   const path = $derived(page.url.pathname);
   const at = $derived(
@@ -36,13 +36,20 @@
 </script>
 
 {#snippet tab(id: "shop" | "games" | "you", href: string)}
-  <a {href} class="tab" class:here={at === id} aria-current={at === id ? "true" : undefined}>
+  <a
+    {href}
+    class="tab"
+    class:shop={id === "shop"}
+    class:here={at === id}
+    aria-label={t(`tabs.${id}`)}
+    title={t(`tabs.${id}`)}
+    aria-current={at === id ? "true" : undefined}
+  >
     {#if id === "you"}
       <img src={avatarPortrait(profile.character)} alt="" class="portrait" />
     {:else}
-      <Icon name={id === "shop" ? "shop" : "cards"} class="h-6 w-6" />
+      <Icon name={id === "shop" ? "shop" : "cards"} class="h-8 w-8" />
     {/if}
-    <span>{t(`tabs.${id}`)}</span>
   </a>
 {/snippet}
 
@@ -68,16 +75,10 @@
     flex: 1;
     max-width: 10rem;
     height: 3.75rem;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.1rem;
     border-radius: 0.5rem;
     color: #fff3d2;
-    font-family: "Ranchers", "Arial Black", sans-serif;
-    font-size: 1.05rem;
-    line-height: 1.15;
-    letter-spacing: 0.01em;
   }
   .tab:hover {
     background: rgb(255 243 210 / 0.08);
@@ -92,9 +93,33 @@
     outline: 3px solid #ffc52e;
     outline-offset: -4px;
   }
+  .tab.shop {
+    background: linear-gradient(#ffdc73, #ffc52e 45%, #e79a1c);
+    color: #000;
+  }
+  .tab.shop:hover {
+    background: linear-gradient(#ffe59a, #ffd257 45%, #f0a818);
+  }
+  /* Yellow on gold isn't seen, nor black against the bar's edge: here the mark is under the icon. */
+  .tab.shop.here {
+    position: relative;
+    box-shadow: none;
+  }
+  .tab.shop.here::after {
+    position: absolute;
+    bottom: 0.3rem;
+    width: 2rem;
+    height: 3px;
+    border-radius: 999px;
+    background: #000;
+    content: "";
+  }
+  .tab.shop:focus-visible {
+    outline-color: #000;
+  }
   .portrait {
-    width: 1.625rem;
-    height: 1.625rem;
+    width: 2.125rem;
+    height: 2.125rem;
     border-radius: 999px;
     background: rgb(255 243 210 / 0.18);
     object-fit: cover;
@@ -106,8 +131,6 @@
   @media (max-height: 480px) {
     .tab {
       height: 2.75rem;
-      flex-direction: row;
-      gap: 0.5rem;
     }
   }
 </style>

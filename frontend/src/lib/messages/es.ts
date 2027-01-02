@@ -367,7 +367,7 @@ export const es = {
   "controls.desk.senas":
     "Señas: mantené apretada una cara de la barra de la izquierda. Los bots hacen las suyas cuando los estás mirando: la mesa empieza mirando a tu compañero.",
   "controls.phone.senas":
-    "Señas: tocá el botón Señas, abajo de todo, o tu cara en la mesa, y elegí una; si la mantenés apretada, dura más. Los bots hacen las suyas cuando los estás mirando: la mesa empieza mirando a tu compañero.",
+    "Señas: tocá la burbuja con tu cara, a la izquierda, o tu cara en la mesa, y elegí una; si la mantenés apretada, dura más. Los bots hacen las suyas cuando los estás mirando: la mesa empieza mirando a tu compañero.",
   "controls.touch.look":
     "Mirar: tocá a un rival, o deslizá hacia los costados sobre la mesa, para mirarlo a la cara.",
   "touch.senas": "Señas",

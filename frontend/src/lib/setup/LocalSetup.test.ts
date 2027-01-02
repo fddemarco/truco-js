@@ -79,7 +79,7 @@ describe("partida local", () => {
     try {
       const { unmount } = open();
       expect(screen.getByTestId("bots").textContent).toContain("Envidioso");
-      await click("button", /Cambiar/);
+      await fireEvent.click(screen.getByTestId("bots"));
       expect(within(menu()!).getAllByRole("listitem")).toHaveLength(3);
       const shut = within(menu()!).getByRole<HTMLButtonElement>("button", { name: /Maníaco/ });
       expect(shut.disabled).toBe(true);
@@ -240,7 +240,7 @@ describe("partida local", () => {
     expect(within(menu()!).queryByRole("radio", { name: "Persona" })).toBeNull();
     await click("button", "Cerrar");
     await fireEvent.click(places()[0]);
-    await fireEvent.click(within(menu()!).getByRole("button", { name: /Cambiar/ }));
+    await fireEvent.click(within(menu()!).getByTestId("seat-bot"));
     const grid = within(screen.getByRole("dialog"));
     const other = grid.getAllByRole("button", { name: /Pagador/ })[0];
     await fireEvent.click(other);
@@ -280,10 +280,17 @@ describe("partida local", () => {
     expect((await started()).body.seats[0]).toMatchObject({ name: "Franco", character: "voltio" });
   });
 
-  it("goes by the character's name for a player without one", async () => {
-    updateProfile({ ...DEFAULT_PROFILE, name: "", character: "sombra" });
+  it("asks who the player is the first time, and sits them like that", async () => {
+    updateProfile({ ...DEFAULT_PROFILE, name: "" });
     open();
-    expect((await started()).people[0]).toBe(CHARACTER_NAMES.sombra);
+    const welcome = within(screen.getByRole("dialog", { name: "Arrimá una silla" }));
+    await fireEvent.input(welcome.getByRole("textbox"), { target: { value: "Ana" } });
+    await fireEvent.click(welcome.getByRole("button", { name: /Sombra/ }));
+    await fireEvent.click(welcome.getByRole("button", { name: "Sentarme" }));
+    expect(screen.queryByRole("dialog", { name: "Arrimá una silla" })).toBeNull();
+    const { people, body } = await started();
+    expect(people[0]).toBe("Ana");
+    expect(body.seats[0]).toMatchObject({ name: "Ana", character: "sombra" });
   });
 
   it("says why it couldn't start", async () => {

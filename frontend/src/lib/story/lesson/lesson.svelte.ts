@@ -5,7 +5,7 @@
  */
 import type { Beat } from "$lib/animation";
 import type { GameAction, GameView } from "$lib/api/client";
-import { isMatchPoint, LESSON_TARGET, MANOS } from "$lib/bots/rocaLesson";
+import { isMatchPoint, LESSON_TARGET, LESSONS, MANOS } from "$lib/bots/rocaLesson";
 import { Talk, type Line } from "../talk.svelte";
 import { LAST, linesAt } from "./lines";
 
@@ -106,6 +106,12 @@ export class Lesson extends Talk {
   allowed(view: GameView): GameAction[] {
     if (this.lines.length || this.stopped || view.hand_number !== this.mano) return [];
     const sings: readonly string[] = MANOS[Math.min(this.mano, MANOS.length) - 1]?.sings ?? [];
-    return view.actions.filter(({ kind }) => ALWAYS.has(kind) || sings.includes(kind));
+    // He never explains that an envido can be raised (Anexo B): over his, it would look like
+    // singing it twice. It is only answered, until he has nothing left to teach.
+    const raises = this.mano <= LESSONS && view.pending.at(-1)?.family === "envido";
+    return view.actions.filter(
+      ({ kind }) =>
+        ALWAYS.has(kind) || (sings.includes(kind) && !(raises && kind.includes("envido"))),
+    );
   }
 }

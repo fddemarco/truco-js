@@ -45,12 +45,10 @@ describe("the story's start", () => {
     expect(story().hero).toBe("novato");
   });
 
-  it("waits for the username of whoever came by a link", async () => {
+  it("asks for no username", async () => {
     setStory({});
     profile.name = "";
     render(StoryStart);
-    expect(story().hero).toBeNull();
-    profile.name = "Ana";
     await waitFor(() => expect(story().hero).toBe("novato"));
   });
 

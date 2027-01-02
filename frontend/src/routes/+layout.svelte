@@ -11,7 +11,6 @@
   } from "$lib/audio.svelte";
   import TabBar, { hasTabs } from "$lib/components/TabBar.svelte";
   import Tooltip from "$lib/components/Tooltip.svelte";
-  import WelcomeDialog from "$lib/components/WelcomeDialog.svelte";
   import { flags, IN_APP } from "$lib/flags";
   import PurseChip from "$lib/shop/PurseChip.svelte";
   import FullOffer from "$lib/shop/FullOffer.svelte";
@@ -25,7 +24,6 @@
   import { APP_LOGO, APP_NAME } from "$lib/app";
   import { i18n, t } from "$lib/i18n.svelte";
   import { GAMES, isPlayPath } from "$lib/games";
-  import { profile } from "$lib/profile.svelte";
   import { watchScreen } from "$lib/screen.svelte";
   import { theme, watchTheme } from "$lib/theme.svelte";
   import { off } from "$lib/view";
@@ -217,7 +215,6 @@
       </div>
     </main>
     {#if tabs}<div class="relative z-30 col-start-1 row-start-3"><TabBar /></div>{/if}
-    {#if !profile.name}<WelcomeDialog />{/if}
   </div>
 {/if}
 {#if flags.shop && flags.payments && !signingIn}<FullOffer />{/if}

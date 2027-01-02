@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { flags, type Flags } from "$lib/flags";
 import { DEFAULT_PROFILE, parseProfile, profile, updateProfile } from "$lib/profile.svelte";
 import { addFosforos, emptyPurse, purse, WELCOME } from "$lib/shop/purse.svelte";
-import { rename, renamePrice, tidy } from "./username";
+import { nameAs, rename, renamePrice, tidy } from "./username";
 
 const switches = flags as Flags;
 const shop = switches.shop;
@@ -34,6 +34,13 @@ describe("changing the username", () => {
       name: "Dani",
       renames: 3,
     });
+  });
+
+  it("is free the first time, for who was never asked", async () => {
+    updateProfile({ name: "" });
+    expect(nameAs("sombra")).toBe("Sombra");
+    expect(await rename("Beto")).toBe(true);
+    expect([nameAs("sombra"), profile.renames, purse.fosforos]).toEqual(["Beto", 0, WELCOME]);
   });
 
   it("changes nothing without enough of them", async () => {

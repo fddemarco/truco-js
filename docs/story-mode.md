@@ -184,7 +184,7 @@ Between the two parts of chapter 1 the player plays Roca at truco's own table, o
 - **It can't be won.** Whatever the player does, Roca gets to match point, in 16 manos at most.
 - **It stops at match point**, with the cards of the comic's bluff on the table, and the second part plays that last mano.
 - **Each lesson has a question**, answered once: right or wrong, he says why and the partido goes on.
-- What can be sung is lit as Roca explains it. Answering and playing a card always are.
+- What can be sung is lit as Roca explains it. Answering and playing a card always are. His envido can only be answered, not raised, while there are lessons left: he never explains a raise.
 - Roca never says what he can't know. A hint about the player's cards comes from the narrator.
 - "Ya sé jugar" skips the rest and goes on to the second part. It isn't a partido of any league: nothing is won or lost.
 - Closing the app leaves it halfway, and the league's page goes back to it. If the table is gone or was given up, it starts again.

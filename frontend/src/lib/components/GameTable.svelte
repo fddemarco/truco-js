@@ -1164,17 +1164,30 @@
             {florPending}
             expands={view.mode === "interactive"}
             compact
-            senas={senasTray
-              ? {
-                  face: wink,
-                  style: behind(view.seats[view.me ?? viewer].character, wink),
-                  open: sheet === "senas",
-                  onOpen: () => (sheet = "senas"),
-                }
-              : null}
           />
         </div>
       </div>
+
+      <!-- the señas: your own face making one, on the middle left, across from voice and camera.
+           It opens the tray even when none can be made, which then says why. -->
+      <button
+        type="button"
+        class="hit absolute top-1/2 left-2 z-30 size-11 -translate-y-1/2 rounded-full bg-white/85 p-1 shadow select-none hover:bg-white"
+        aria-label={t("touch.senas")}
+        aria-haspopup="dialog"
+        aria-expanded={sheet === "senas"}
+        data-testid="sena-button"
+        onclick={() => (sheet = "senas")}
+        {...off(!senasTray)}
+      >
+        <img
+          src={wink}
+          style={behind(view.seats[view.me ?? viewer].character, wink)}
+          alt=""
+          class="size-full rounded-full object-cover"
+          draggable="false"
+        />
+      </button>
 
       <!-- voice and camera (opt-in): icons only, on the middle right -->
       <div class="hit absolute top-1/2 right-2 z-30 -translate-y-1/2" {...off(view.me === null)}>

@@ -17,5 +17,6 @@ paths:
 - A new skin: its drawing (`docs/art-prompts.md` §1.5), its line in `lib/avatar/skins.ts` and its id in the backend's `characters.py`, then `make gen-api`. Its name fits under a face on a phone: up to some 10 letters.
   An id never changes and is never used again (`docs/adr/2026-12-28-skins-are-characters-the-api-takes-from-anyone.md`).
 - `lib/profile/username.ts`: what a change of username costs (`docs/adr/2026-12-28-changing-the-username-costs-fosforos.md`). Change it only with `rename`; never add another field that edits `profile.name`.
+- `profile.name` is empty until the player sets up a local game or comes into a room, where `WelcomeDialog` asks for it. A table that doesn't ask takes `nameAs(character)`.
 - `lib/avatar/backstories.ts`: who each avatar is. A new avatar needs its own, in both languages, up to some 210 letters: the card keeps room for six rows on the narrowest phone.
   It never tells what the story mode reveals (`docs/story-script.md`).

@@ -5,6 +5,7 @@ import { speedOf } from "$lib/animation";
 import type { Character } from "$lib/avatar/avatar";
 import { ratedBot } from "$lib/bots/roster";
 import { log } from "$lib/log";
+import { nameAs } from "$lib/profile/username";
 import { profile } from "$lib/profile.svelte";
 import { createTable } from "$lib/table/create";
 import type { Level } from "./levels";
@@ -42,12 +43,12 @@ export async function startPractice({ id: level, practice }: Level): Promise<str
     body: {
       mode,
       format,
-      seats: practiceSeats(practice, profile.name, profile.character),
+      seats: practiceSeats(practice, nameAs(profile.character), profile.character),
       team_names: null,
       scoring: null,
       speed: speedOf(profile.timing),
     },
-    people: [profile.name],
+    people: [nameAs(profile.character)],
     ...(rival && { bots: { 1: rival } }),
   });
   if ("error" in table) return table.error;

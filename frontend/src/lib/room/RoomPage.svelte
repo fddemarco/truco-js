@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { goto } from "$app/navigation";
+  import WelcomeDialog from "$lib/components/WelcomeDialog.svelte";
   import { t } from "$lib/i18n.svelte";
   import { profile } from "$lib/profile.svelte";
   import { setupOf } from "$lib/setup/games";
@@ -37,6 +38,7 @@
   </p>
 {/if}
 
+{#if !profile.name}<WelcomeDialog />{/if}
 {#if room.view}
   <RoomScreen {room} view={room.view} game={setupOf(room.view.game)} {entered} />
 {/if}

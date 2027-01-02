@@ -39,8 +39,6 @@
     florPending?: boolean;
     /** The rarer moves wait behind an arrow (the interactive mode). */
     expands?: boolean;
-    /** The way to the señas (a phone, in a game that has them): your own face making one. */
-    senas?: { face: string; style?: string; open: boolean; onOpen: () => void } | null;
   }
 
   let {
@@ -52,7 +50,6 @@
     trucoLevel = 0,
     florPending = false,
     expands = false,
-    senas = null,
   }: Props = $props();
   const ENVIDO_ROW = ["envido", "real_envido", "falta_envido"] as const;
   const FLOR_ROW = ["flor", "contraflor", "contraflor_al_resto"] as const;
@@ -225,31 +222,9 @@
   {@render slot(slots.call, "quiero", "slot-call")}
   {@render slot(slots.raise, nextRaise, "slot-raise")}
 
-  <!-- The señas keep the first place of the last row: open to see them even when none can be made. -->
-  {#if senas}
-    <button
-      type="button"
-      class="flex h-8 items-center justify-center gap-1.5 px-1.5 text-sm select-none {BASE} {TONES.neutral}"
-      aria-haspopup="dialog"
-      aria-expanded={senas.open}
-      data-testid="sena-button"
-      onclick={senas.onOpen}
-    >
-      <img
-        src={senas.face}
-        style={senas.style}
-        alt=""
-        class="size-6 rounded-full bg-white/85 object-cover"
-        draggable="false"
-      />
-      {t("touch.senas")}
-    </button>
-  {/if}
   <!-- The rarer moves, and the other numbers to declare (a farol): the row stays when empty. -->
   <div
-    class="relative flex min-h-8 flex-wrap items-center justify-center gap-y-2 {senas
-      ? 'col-span-2 gap-x-1.5'
-      : 'col-span-3 gap-x-3'}"
+    class="relative col-span-3 flex min-h-8 flex-wrap items-center justify-center gap-x-3 gap-y-2"
     role="group"
     aria-label={t("game.other")}
     data-testid="slot-extras"

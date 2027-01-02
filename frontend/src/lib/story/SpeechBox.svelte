@@ -2,12 +2,14 @@
   import { untrack } from "svelte";
   import { playFile } from "$lib/audio.svelte";
   import { avatarSrc, CHARACTER_NAMES, type Character } from "$lib/avatar/avatar";
+  import Marked from "./Marked.svelte";
+  import { plain } from "./marks";
 
   // The story's dialog box, in the comics and at Roca's table: who speaks, and their line, letter
   // by letter with its blip. Whoever shows it decides what a tap does, and asks `finish` first.
   let {
     who,
-    text,
+    text: marked,
     pause = 0,
     whole = false,
     asks = false,
@@ -15,6 +17,7 @@
   }: {
     /** Null for whoever tells the story. */
     who: Character | null;
+    /** With its marks (`marks.ts`). */
     text: string;
     /** The milliseconds before the first letter. */
     pause?: number;
@@ -26,6 +29,7 @@
     voice?: string;
   } = $props();
 
+  const text = $derived(plain(marked));
   const LETTER_MS = 28;
   let written = $state(0);
   const writing = $derived(written < text.length);
@@ -69,7 +73,7 @@
   {/if}
   <!-- All of it is there from the start, so that no word jumps to the next line. -->
   <p class="line" class:told={!who} aria-hidden="true">
-    {text.slice(0, written)}<span class="unwritten">{text.slice(written)}</span>
+    <Marked text={marked} {written} />
   </p>
   <p class="sr-only" aria-live="polite">{text}</p>
   {#if text && !writing && !asks}<span class="more" aria-hidden="true"></span>{/if}
@@ -126,9 +130,6 @@
   .told {
     padding-left: 0.6rem;
     color: #ffe9b8;
-  }
-  .unwritten {
-    visibility: hidden;
   }
   .more {
     position: absolute;

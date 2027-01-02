@@ -2,8 +2,8 @@
 import { speedOf } from "$lib/animation";
 import { api, type GameView, type SeatSetup } from "$lib/api/client";
 import type { TrucoSession } from "$lib/gameSession.svelte";
-import { t } from "$lib/i18n.svelte";
 import { log } from "$lib/log";
+import { nameAs } from "$lib/profile/username";
 import { profile } from "$lib/profile.svelte";
 import { DEFAULT_SCORING, scoringSetup, type ScoringPrefs } from "$lib/scoring";
 import { withVersion } from "$lib/setup/variants";
@@ -43,7 +43,7 @@ export function scoringFor(
 /** Deals a partido against someone of the story: its table's id, or what failed. */
 function dealTo(who: Rival, scoring: ScoringPrefs): Promise<{ id: string } | { error: string }> {
   const seats: SeatSetup[] = [
-    { kind: "human", name: profile.name, character: look(), bot_preset: null },
+    { kind: "human", name: nameAs(look()), character: look(), bot_preset: null },
     {
       kind: "client_bot",
       name: who.name,
@@ -59,11 +59,11 @@ function dealTo(who: Rival, scoring: ScoringPrefs): Promise<{ id: string } | { e
       format: "pica_pica",
       seats,
       // One against one the teams are the players; a team's name is shorter than a person's.
-      team_names: [profile.name.slice(0, 24).trim() || t("truco.story.you"), who.name],
+      team_names: [nameAs(look()).slice(0, 24).trim(), who.name],
       scoring: scoringSetup(scoring),
       speed: speedOf(profile.timing),
     },
-    people: [profile.name, null],
+    people: [nameAs(look()), null],
     bots: { 1: who.bot },
   });
 }
