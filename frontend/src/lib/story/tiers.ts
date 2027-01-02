@@ -22,8 +22,8 @@ export interface Rival {
   character: Character;
   /** The flower of their land that they are called after: the National's five Flores. */
   flower?: Label;
-  /** Where the match is played. Its point on the map is in `places.json`. */
-  place: Label;
+  /** Where the match is played, if the player travels there. Its point on the map is in `places.json`. */
+  place?: Label;
   /** Who plays for them: a key of `botSpec` ($lib/bots/roster). `~50` is a level ($lib/bots/levels). */
   bot: string;
   /** The version of truco played against them; none: the rulebook. */
@@ -49,7 +49,7 @@ export interface Tier {
   /** What each match's version of truco is drawn from (`versionFor`), instead of the rival's. */
   versions?: readonly VersionId[];
   /** The minutes the player waits, unless they pay ($lib/story/waits): `trip`, to each rival after
-   * the first, and `rest`, until the league starts once another has ended. */
+   * the first (none where the league is played in one town), and `rest`, until the league starts once another has ended. */
   trip: number;
   rest: number;
   /** What opens once the league is won, where there is a champion to challenge: the last rival. */
@@ -95,32 +95,28 @@ export const TIERS: Record<TierId, Tier> = {
     target: 30,
     legs: 2,
     bestOf: 1,
-    trip: 5,
+    trip: 0,
     rest: 4 * 60,
     tells: { chance: 0.2, truth: 0.75 },
     rivals: [
       {
         id: "minstrel",
         character: "minstrel",
-        place: { es: "Madariaga", en: "Madariaga" },
         bot: "envido-lover",
       },
       {
         id: "scout",
         character: "scout",
-        place: { es: "Sierra de la Ventana", en: "Sierra de la Ventana" },
         bot: "bluffer~50",
       },
       {
         id: "pilgrim",
         character: "pilgrim",
-        place: { es: "Luján", en: "Luján" },
         bot: "sheriff~50",
       },
       {
         id: "notary",
         character: "notary",
-        place: { es: "La Plata", en: "La Plata" },
         bot: "deep-32-long~25",
       },
     ],

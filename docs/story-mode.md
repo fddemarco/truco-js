@@ -112,19 +112,20 @@ Beating Rock opens the doctorate, the last classes of the learning path ([the UI
 ## The map, the trips and the rests
 
 Each league has its map: the barrio, the province of Buenos Aires, Argentina and the world. The rivals are in their towns, and the player travels from one to the next: a dashed line shows the trip, and they are there when it ends.
+The Provincial is played in one town, Laprida, so its map has a single pin and nobody travels ([the UI decision](ui-decisions/2027-01-02-the-provincial-is-played-in-one-town.md)).
 Only the leagues already open are shown, and flags only in the World.
 
 | League     | A trip to the next rival | The rest before the league |
 | ---------- | ------------------------ | -------------------------- |
 | Neighborhood    | 1 minute                 | 1 hour                     |
-| Provincial | 5 minutes                | 4 hours                    |
+| Provincial | none                     | 4 hours                    |
 | National   | 30 minutes               | 12 hours                   |
 | World    | 1 hour                   | 24 hours                   |
 
 - The clock starts when the match before ends, and runs with the app closed.
 - Skipping what is left costs 20 matchsticks for each minute of a trip, and 2 for each minute of a rest, in tens ([the record](adr/2026-12-30-skipping-a-wait-is-expensive.md)). Matchsticks are earned with truco's achievements, sharing the app or adding its stickers. They will be sold too ([the record](adr/2026-12-28-matchsticks-are-sold-in-packs.md)).
 - There is no wait to start the story, between matches against the same rival, for a tie-break, or in the champion's series.
-- The second leg of a league has its trips too, and begins with the one from the last town to the first.
+- The second leg of a league with trips has them too, and begins with the one from the last town to the first.
 - Starting a league over, won or lost, has the league's rest.
 - There are waits only where there are matchsticks: with the `shop` flag on, and not for whoever has Ignitro full. To try them on the site, switch both flags on at `/dev`, which can also give matchsticks.
 

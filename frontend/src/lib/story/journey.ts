@@ -13,12 +13,16 @@ interface Places {
   home: Point;
   /** Where the map of the league before is in this one. */
   inner: Point | null;
+  /** Where all of it is played, if nobody travels. */
+  town: Point | null;
   rivals: Record<string, Point>;
 }
 const PLACES = places as unknown as Record<TierId, Places>;
 
 export const mapSrc = (tier: TierId): string => `/ui/story/${tier}.svg`;
 export const homeOf = (tier: TierId): Point => PLACES[tier].home;
+/** The one town where a league is played; null: each rival waits in theirs. */
+export const townOf = (tier: TierId): Point | null => PLACES[tier].town;
 export const placeOf = (tier: TierId, rival: Rival): Point => PLACES[tier].rivals[rival.id];
 
 /** The player's way: home, and then each rival's town in the order they are played. */

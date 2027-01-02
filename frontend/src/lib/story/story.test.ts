@@ -377,13 +377,20 @@ describe("the trips and the rests", () => {
   });
 
   it("cost twenty matchsticks for each minute left of a trip, and less as it goes by", async () => {
+    setStory({ hero: "rookie", won: ["neighborhood", "provincial"] });
+    startLeague("national", 1);
+    for (let i = 0; i < 3; i++) await play("national", true);
+    expect(isTravelling("national")).toBe(true);
+    expect(skipPrice("national", waitLeft("national"))).toBe(600);
+    vi.setSystemTime(Date.now() + 29.6 * MINUTE);
+    expect(skipPrice("national", waitLeft("national"))).toBe(10);
+  });
+
+  it("are not between the rivals of a league played in one town", async () => {
     setStory({ hero: "rookie", won: ["neighborhood"] });
     startLeague("provincial", 1);
     await play("provincial", true);
-    expect(isTravelling("provincial")).toBe(true);
-    expect(skipPrice("provincial", waitLeft("provincial"))).toBe(100);
-    vi.setSystemTime(Date.now() + 4.6 * MINUTE);
-    expect(skipPrice("provincial", waitLeft("provincial"))).toBe(10);
+    expect(waitLeft("provincial")).toBe(0);
   });
 
   it("are over for whoever has Ignitro full, and back if it is refunded", async () => {

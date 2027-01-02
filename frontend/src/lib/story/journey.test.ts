@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { homeOf, mapSrc, placeOf, roadOf, tripOf, whereIs, zoomOf } from "./journey";
+import { homeOf, mapSrc, placeOf, roadOf, townOf, tripOf, whereIs, zoomOf } from "./journey";
 import { TIER_IDS, TIERS } from "./tiers";
 
 const next = (rival: number, leg = 0) =>
@@ -11,7 +11,10 @@ describe("the maps", () => {
   it("have every league, its rivals and the player's home", () => {
     for (const tier of TIER_IDS) {
       expect(existsSync(`static${mapSrc(tier)}`), tier).toBe(true);
-      for (const point of roadOf(tier, TIERS[tier].rivals))
+      const town = townOf(tier);
+      // Only who travels needs the rivals' places, and time to reach them.
+      expect(TIERS[tier].trip === 0, tier).toBe(!!town);
+      for (const point of town ? [town] : roadOf(tier, TIERS[tier].rivals))
         for (const n of point) {
           expect(n, tier).toBeGreaterThan(0);
           expect(n, tier).toBeLessThan(100);

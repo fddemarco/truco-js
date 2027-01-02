@@ -1,17 +1,17 @@
 <script lang="ts">
   import { CHARACTER_NAMES } from "$lib/avatar/names";
   import { fade } from "svelte/transition";
-  import { avatarSrc, countryOf, type Character } from "$lib/avatar/avatar";
-  import Flag from "$lib/avatar/Flag.svelte";
+  import { avatarSrc, type Character } from "$lib/avatar/avatar";
   import Icon from "$lib/components/Icon.svelte";
   import { i18n, t } from "$lib/i18n.svelte";
-  import { homeOf, mapSrc, placeOf, roadOf, tripOf, whereIs, zoomOf } from "./journey";
+  import { homeOf, mapSrc, placeOf, roadOf, townOf, tripOf, whereIs, zoomOf } from "./journey";
   import { against } from "./league";
   import { nextIn, story, tierOf } from "./story.svelte";
-  import { championOf, hasFlags, TIER_IDS, type TierId } from "./tiers";
+  import { championOf, TIER_IDS, type TierId } from "./tiers";
 
   // The league's map: each rival in their town, and a dashed line to the next while
   // the player waits for the trip, who is then there at once: nothing moves on the way. It stays on the page while the league changes, so that going up a league zooms the map out.
+  // A league played in one town has a single pin: the town.
   let {
     id,
     me,
@@ -31,11 +31,7 @@
 
   const at = $derived(whereIs(road, next, waiting));
   const trip = $derived(waiting ? tripOf(road, next) : null);
-
-  /** The rival whose name is shown: the one tapped, or the one who comes next. */
-  let tapped = $state<{ tier: TierId; rival: number } | null>(null);
-  const shown = $derived(tapped?.tier === id ? tapped.rival : (going ?? tier.rivals.length));
-  const who = $derived(tier.rivals[shown - 1]);
+  const town = $derived(townOf(id));
 </script>
 
 <section aria-label={t("truco.story.map", { league: t(`truco.story.${id}`) })}>
@@ -51,63 +47,66 @@
     {/each}
     {#key id}
       <div class="absolute inset-0" in:fade={{ delay: 900, duration: 400 }}>
-        <svg viewBox="0 0 100 100" class="absolute inset-0 h-full w-full" aria-hidden="true">
-          <circle class="home" cx={homeOf(id)[0]} cy={homeOf(id)[1]} r="1.1" />
-          {#if trip}
-            {@const [[x1, y1], [x2, y2]] = trip}
-            <g class="trip" data-testid="story-trip">
-              <line {x1} {y1} {x2} {y2} />
-              <line {x1} {y1} {x2} {y2} class="dash" />
-            </g>
-          {/if}
-        </svg>
-        <ul>
-          {#each tier.rivals as rival, i (rival.id)}
-            {@const [x, y] = placeOf(id, rival)}
-            {@const how = league ? against(tier, league, i + 1) : null}
-            <li>
-              <button
-                type="button"
-                class="pin {how ?? ''}"
-                class:next={going === i + 1}
-                class:shown={shown === i + 1}
-                class:edge={x > 88}
-                style:left="{x}%"
-                style:top="{y}%"
-                aria-pressed={shown === i + 1}
-                aria-label="{CHARACTER_NAMES[rival.character]}, {rival.place[i18n.locale]}{how
-                  ? `: ${t(`truco.story.map.${how}`)}`
-                  : ''}"
-                onclick={() => (tapped = { tier: id, rival: i + 1 })}
-              >
-                <span class="face"><img src={avatarSrc(rival.character)} alt="" /></span>
-                {#if rival === championOf(tier)}
-                  <span class="mark cup"><Icon name="trophy" class="h-full w-full" /></span>
-                {:else if how}
-                  <span class="mark {how}">{how === "won" ? "✓" : "✕"}</span>
-                {/if}
-              </button>
-            </li>
-          {/each}
-        </ul>
-        <span
-          class="pin player"
-          class:beside={at[1] > 82}
-          style:left="{at[0]}%"
-          style:top="{at[1]}%"
-          title={me.name}
-          data-testid="story-player"
-        >
-          <span class="face"><img src={avatarSrc(me.character)} alt="" /></span>
-        </span>
+        {#if town}
+          <span
+            class="pin next town"
+            style:left="{town[0]}%"
+            style:top="{town[1]}%"
+            data-testid="story-town"
+          >
+            <span class="face"><Icon name="trophy" class="h-3/5 w-3/5" /></span>
+          </span>
+        {:else}
+          <svg viewBox="0 0 100 100" class="absolute inset-0 h-full w-full" aria-hidden="true">
+            <circle class="home" cx={homeOf(id)[0]} cy={homeOf(id)[1]} r="1.1" />
+            {#if trip}
+              {@const [[x1, y1], [x2, y2]] = trip}
+              <g class="trip" data-testid="story-trip">
+                <line {x1} {y1} {x2} {y2} />
+                <line {x1} {y1} {x2} {y2} class="dash" />
+              </g>
+            {/if}
+          </svg>
+          <ul>
+            {#each tier.rivals as rival, i (rival.id)}
+              {@const [x, y] = placeOf(id, rival)}
+              {@const how = league ? against(tier, league, i + 1) : null}
+              <li>
+                <span
+                  role="img"
+                  class="pin {how ?? ''}"
+                  class:next={going === i + 1}
+                  class:edge={x > 88}
+                  style:left="{x}%"
+                  style:top="{y}%"
+                  aria-label="{CHARACTER_NAMES[rival.character]}, {rival.place?.[i18n.locale]}{how
+                    ? `: ${t(`truco.story.map.${how}`)}`
+                    : ''}"
+                >
+                  <span class="face"><img src={avatarSrc(rival.character)} alt="" /></span>
+                  {#if rival === championOf(tier)}
+                    <span class="mark cup"><Icon name="trophy" class="h-full w-full" /></span>
+                  {:else if how}
+                    <span class="mark {how}">{how === "won" ? "✓" : "✕"}</span>
+                  {/if}
+                </span>
+              </li>
+            {/each}
+          </ul>
+          <span
+            class="pin player"
+            class:beside={at[1] > 82}
+            style:left="{at[0]}%"
+            style:top="{at[1]}%"
+            title={me.name}
+            data-testid="story-player"
+          >
+            <span class="face"><img src={avatarSrc(me.character)} alt="" /></span>
+          </span>
+        {/if}
       </div>
     {/key}
   </div>
-  <p class="caption">
-    <span class="truncate font-bold text-amber-50">{CHARACTER_NAMES[who.character]}</span>
-    {#if hasFlags(id)}<Flag country={countryOf(who.character)} />{/if}
-    <span class="ml-auto shrink-0 text-amber-100/85">{who.place[i18n.locale]}</span>
-  </p>
 </section>
 
 <style>
@@ -116,7 +115,7 @@
     aspect-ratio: 1;
     overflow: hidden;
     border: 3px solid rgb(74 45 20);
-    border-radius: 1rem 1rem 0 0;
+    border-radius: 1rem;
     background: #a9c7bf;
     container-type: inline-size;
   }
@@ -184,10 +183,6 @@
     height: 100%;
     object-fit: cover;
   }
-  .pin.shown {
-    z-index: 1;
-    --edge: rgb(254 240 138);
-  }
   .pin.next {
     z-index: 2;
     --size: clamp(2.25rem, 12cqw, 4.25rem);
@@ -197,13 +192,10 @@
   .pin.lost .face img {
     filter: grayscale(0.7) brightness(0.8);
   }
-  .pin:focus-visible {
-    z-index: 3;
-    outline: none;
-  }
-  .pin:focus-visible .face {
-    outline: 3px solid rgb(30 27 75);
-    outline-offset: 1px;
+  .town .face {
+    display: grid;
+    place-items: center;
+    color: var(--color-amber-400);
   }
   .mark {
     position: absolute;
@@ -250,14 +242,6 @@
   }
   .player.beside::after {
     display: none;
-  }
-  .caption {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    border-radius: 0 0 1rem 1rem;
-    padding: 0.5rem 0.9rem;
-    background: rgb(74 45 20);
   }
   @media (prefers-reduced-motion: reduce) {
     .layer {

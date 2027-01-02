@@ -13,8 +13,8 @@ Natural Earth's (public domain), read from two npm packages that hold them as lo
 latitude, fetched once into a temporary folder. The neighbourhood is made up.
 
 It writes `frontend/static/ui/story/<league>.svg` and `frontend/src/lib/story/places.json`: where
-each rival waits, in percent of the map, `home` (where the player comes from) and `inner`, the
-part of the map that the one before fills.
+each rival waits, in percent of the map, `town` where a whole league is played in one, `home`
+(where the player comes from) and `inner`, the part of the map that the one before fills.
 """
 
 import io
@@ -93,12 +93,7 @@ HOMES: dict[str, Point] = {
 }
 RIVALS: dict[str, dict[str, Point]] = {
     "neighborhood": {name: on_block(*at) for name, at in BLOCKS.items()},
-    "provincial": {
-        "minstrel": (-57.14, -37.0),  # General Madariaga
-        "scout": (-62.0, -38.13),  # Sierra de la Ventana
-        "pilgrim": (-59.1, -34.57),  # Luján
-        "notary": (-57.95, -34.92),  # La Plata
-    },
+    "provincial": {},
     "national": {
         "spark": (-68.84, -32.89),  # Mendoza
         "penumbra": (-65.22, -26.82),  # San Miguel de Tucumán
@@ -117,6 +112,9 @@ RIVALS: dict[str, dict[str, Point]] = {
         "shark": (151.2, -33.87),  # Sydney
     },
 }
+
+# The leagues played in a single town.
+TOWNS: dict[str, Point] = {"provincial": (-60.8, -37.54)}  # Laprida
 
 
 # ---------- Reading the outlines ----------
@@ -367,6 +365,7 @@ def main() -> None:
         out[league] = {
             "home": percent(at(HOMES[league])),
             "inner": percent(at(centre.get(league, HOMES[league]))) if before else None,
+            "town": percent(at(TOWNS[league])) if league in TOWNS else None,
             "rivals": {name: percent(at(point)) for name, point in rivals.items()},
         }
         before = league

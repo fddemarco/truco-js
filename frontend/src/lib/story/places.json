@@ -2,6 +2,7 @@
   "neighborhood": {
     "home": [28.7, 78.2],
     "inner": null,
+    "town": null,
     "rivals": {
       "pupil": [21.8, 28.7],
       "sparkle": [71.3, 21.8],
@@ -11,16 +12,13 @@
   "provincial": {
     "home": [65.8, 19.9],
     "inner": [65.8, 19.9],
-    "rivals": {
-      "minstrel": [78.4, 46.8],
-      "scout": [31.8, 60.5],
-      "pilgrim": [59.6, 18.1],
-      "notary": [70.6, 22.2]
-    }
+    "town": [43.3, 53.3],
+    "rivals": {}
   },
   "national": {
     "home": [60.7, 32.2],
     "inner": [57.0, 38.7],
+    "town": null,
     "rivals": {
       "spark": [38.7, 27.5],
       "penumbra": [46.3, 12.6],
@@ -32,6 +30,7 @@
   "world": {
     "home": [23.9, 69.8],
     "inner": [21.7, 71.2],
+    "town": null,
     "rivals": {
       "braggart": [24.7, 69.9],
       "maniac": [29.1, 65.2],

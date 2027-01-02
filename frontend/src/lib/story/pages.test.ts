@@ -88,17 +88,23 @@ describe("the map", () => {
     expect(container.querySelectorAll('img[src*="/flags/"]').length).toBeGreaterThan(0);
   });
 
-  it("says where each rival is, and how it went", async () => {
+  it("has each rival in their place, and how it went", async () => {
     startLeague("neighborhood", 1);
     sit({ id: "a", tier: "neighborhood", kind: "match", rival: 1 });
     await finish("a", [15, 9]);
     render(StoryPage, { id: "neighborhood" });
-    expect(button("Novata, La plaza: le ganaste")).toBeTruthy();
-    // The next one is the one whose name is on the map, until another is tapped.
-    expect(button("Chispita, La canchita").getAttribute("aria-pressed")).toBe("true");
-    await fireEvent.click(button("Cantera, El club"));
-    expect(button("Cantera, El club").getAttribute("aria-pressed")).toBe("true");
-    expect(button("Chispita, La canchita").getAttribute("aria-pressed")).toBe("false");
+    expect(screen.getByRole("img", { name: "Novata, La plaza: le ganaste" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Chispita, La canchita" })).toBeTruthy();
+  });
+
+  it("is only the town, where a league is played in one", () => {
+    setStory({ hero: "rookie", won: ["neighborhood"], read: ["road"] });
+    startLeague("provincial", 1);
+    render(StoryPage, { id: "provincial" });
+    const map = within(screen.getByTestId("story-map"));
+    expect(map.getByTestId("story-town")).toBeTruthy();
+    expect(map.queryByTestId("story-player")).toBeNull();
+    expect(map.queryAllByRole("listitem")).toHaveLength(0);
   });
 });
 
