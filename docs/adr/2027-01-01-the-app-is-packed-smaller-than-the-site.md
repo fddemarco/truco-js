@@ -29,13 +29,13 @@ That leaves 28 MB of web files: 10 of music, 7 of engine, 3 each of comics and a
 - **A JavaScript obfuscator:** it makes the code bigger. Vite already shortens its names.
 - **Brotli or xz for the engine:** up to 9% smaller than zstd, but their decoders are heavier or slower on a phone.
 - **No snapshot:** 3 MB less, and several seconds more to start on a phone.
+- **Music and comics that Google Play brings after the install** (Play Asset Delivery): 13 MB less, but the app wouldn't have everything from the first moment. Everything stays in the app.
 - **Smaller files committed in git:** every picture twice in the repository, and two to keep equal.
 
 ## Consequences
 
-- The release APK is 30 MB. 10 MB can't be reached by compressing: the music and the engine alone are 17. It takes both of these, each a decision of its own, and then it is just under:
-  - Music and comics (13 MB) that Google Play brings after the install (Play Asset Delivery). The app would no longer have everything from the first moment.
-  - Truco's engine in TypeScript, in place of Python (7 MB).
+- The release APK is 30 MB, and the goal of 10 MB isn't met: compressing can't reach it, because the music and the engine alone are 17.
+- Truco's engine in TypeScript, in place of Python, would save 7 MB more. It is a decision of its own, not taken.
 - The engine takes about 0.1 s more to start on a computer.
 - The build takes a minute more, and needs ffmpeg.
 - A picture's name doesn't say its format in the app. The stickers stay WebP, which is all that WhatsApp takes.
