@@ -154,7 +154,7 @@ The other matches of each round are played by the rivals' own bots in the browse
 
 ## The tells
 
-As a hand starts, a rival can get nervous and let a signal slip, before any card is played. It can be false.
+As a hand starts, a rival can get nervous and let a signal slip. It can be false.
 
 | Who              | Hands with one | How many of them are true |
 | ---------------- | -------------- | ------------------------- |
@@ -167,7 +167,8 @@ As a hand starts, a rival can get nervous and let a signal slip, before any card
 - It is rolled once for each hand, and the chances hold over all the hands: one hand in five has nothing to show, and only a false signal can come from it.
 - A good envido is true from 27.
 - A false one is what another hand, dealt at random, would show. So no signal is a lie more often than the others.
-- The rival waits until their face is at rest again, so it is always seen before they move.
+- It lasts 1 second in the Neighborhood, 0.85 in the Provincial, 0.65 in the National and 0.5 in the World, Shark's and Rock's too.
+- Nobody waits for it: the rival plays as always, and a card played or a new hand doesn't cut it short. Up to three wait for their turn on the face.
 - The same hand always shows the same, also after closing the app.
 - **Rock also makes the player's signals back at them**, on top of his own. Nobody says so: it is found by playing him.
 - It is only a face. The bots play the same, and none reads the player's.

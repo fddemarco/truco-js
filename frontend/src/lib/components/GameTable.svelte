@@ -299,7 +299,7 @@
   // at who made them ($lib/signals/waiting). Whoever plays a whole team sees every face across.
   const waitingSignals = new WaitingSignals();
   const waiting = $derived.by(() => {
-    void now; // looked at again at each tick, by a clock of its own: 0.3 s is two ticks
+    void now; // looked at again at each tick, by a clock of its own
     return waitingSignals.next(
       view,
       (seat) => fixed || seat === focus,

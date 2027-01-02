@@ -37,14 +37,16 @@
     if (league && view) untrack(() => void tell(view));
   });
 
-  // A rival alone against the player lets a signal slip now and then, before moving.
+  // A rival alone against the player lets a signal slip now and then, as a hand starts. The game
+  // goes on meanwhile.
   const tells = tellsAt(game);
-  if (tells) game.holds = (latest) => tells.holds(latest);
+  if (tells) game.watches = (latest) => tells.watch(latest);
   onMount(() => () => tells?.stop());
   $effect(() => {
-    const { view, busy } = game;
-    if (tells?.due && !busy && view && momentOf(view) === tells.due.at)
-      untrack(() => tells.show(profile.timing.signalMs));
+    const { view, beat } = game;
+    // Once its cards are dealt.
+    if (tells?.due.length && view && beat?.kind !== "deal")
+      untrack(() => tells.show(momentOf(view), profile.timing.signalMs));
   });
 
   // Rock's lesson: he speaks between the moves, and at match point the story goes on.
@@ -118,9 +120,7 @@
       onAct={(a) => game.act(a)}
       nextDeal={lesson ? null : game.plan}
       onSignal={view.mode === "interactive" ? (s, spot, ms) => game.signal(s, spot, ms) : undefined}
-      face={tells?.signal && tells.seat !== null
-        ? { seat: tells.seat, signal: tells.signal }
-        : null}
+      face={tells?.face}
       onFace={(s, ms) => tells?.copy(s, ms)}
       onLook={(s) => game.setLook(s)}
     />

@@ -374,8 +374,9 @@ Escoba, chinchón and conga are on `CardTable.svelte` ([why](adr/2027-01-01-a-ca
   who is looking at whom (the gaze marker).
 - **The table starts out looking at your partner across,** so their signals are seen with nothing
   to tap.
-- **A bot's signal waits for you to look** (`lib/signals/waiting.ts`), then lasts 0.3 s. The table
-  never waits for it, and nothing announces it.
+- **A bot's signal waits for you to look** (`lib/signals/waiting.ts`), then lasts 1 s. The table
+  never waits for it, no card or deal cuts it short, and nothing announces it.
+  Up to three wait for their turn on a face.
 
 ### Keys
 
