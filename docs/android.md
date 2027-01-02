@@ -9,7 +9,7 @@ The website is the developer build. Open `/dev`:
 1. **See this browser as: The app** shows what the app's players will see, shop included, with purchases that charge nobody.
 2. Switch features on and off, for the site and for the app, and choose each game: not there, coming soon, or playable. What the app can't have yet says why. **Deprecated** turns something off for everyone, until its code is deleted. Only this browser sees the changes.
 3. Set how long each event of a game is shown, under **Times on screen**. **Try it** opens the game with a panel at the table: a change is seen from the next event on, and **Ver** shows the last one of that kind again. The times are the same for the site and the app.
-4. **Publish** gives you the new `published.json`: copy it, open it on GitHub from there, paste it over all of the file, and commit it to a new branch with a pull request. Its checks run on that combination, and the Android workflow builds its APK.
+4. **Publish** gives you the new `published.json`: copy it, open it on GitHub from there, paste it over all of the file, and commit it to a new branch with a pull request. Its checks run on that combination, and to have its APK, run the **Android release** workflow on that branch.
 5. Merge it and release a version (`docs/deployment.md`, section 6): the site has it. For the app's players, make the Android release after that.
 
 **Medir la cámara**, under the voice and camera's flag, tests how many signals the camera reads right ([experiments.md](experiments.md)).
@@ -20,7 +20,7 @@ The first button in `/dev` adds 9999 matchsticks, as many times as it is pressed
 
 ## Install it on a phone
 
-The **Android** workflow (Actions, on each pull request that touches the app, or Run workflow) leaves two files to download:
+The **Android release** workflow (**Actions → Android release → Run workflow**, with a branch in **Use workflow from**) deals a truco in an emulator and leaves two files to download:
 
 - `ignitro-user`: what players will have.
 - `ignitro-developer`: everything, with `/dev` in the home's footer. It installs beside the other one.
@@ -74,7 +74,7 @@ The app starts without them ([why](adr/2026-12-29-one-purchase-and-no-server.md)
 
 When they are turned on, everyone starts again with 200 matchsticks, so first decide what happens to those that players have by then, and the achievements that a phone had wait on their page to be collected.
 
-Signing in works only in an app that Google knows by its signing key: the version from Google Play's internal test, not the APKs of the Android workflow.
+Signing in works only in an app that Google knows by its signing key: the version from Google Play's internal test, not the APKs of the Android release workflow.
 
 ### The achievements in Google Play Games
 
@@ -84,14 +84,14 @@ The app counts them by itself; this makes them show in the player's Google Play 
 2. **Make the file.** `cd frontend && pnpm play-achievements zip` writes `play-achievements.zip`: the 106 levels in Spanish and English, with their points and medals. It has only the games that are in the app: when another one is released, import its rows.
 3. **Import it.** In Achievements, on the same menu: Import achievements, upload the file and save as draft. Check a few before going on: once published, an achievement can't be deleted.
 4. **Bring the ids back.** In Achievements, Get resources shows an XML: save it as a file and run `pnpm play-achievements ids <file.xml>`. It writes `src/lib/achievements/play.json`, which goes in a pull request (the ids aren't secret). If it names some it couldn't find, add them there by hand.
-5. **Try it.** Add yourself under Testers, on the same menu; until the game is published there, only testers can sign in. Turn on **Achievements, in the games that have them** for the app in `/dev`, publish it, and install the version from Google Play's internal test: it doesn't work in the APKs of the Android workflow, which have another key.
+5. **Try it.** Add yourself under Testers, on the same menu; until the game is published there, only testers can sign in. Turn on **Achievements, in the games that have them** for the app in `/dev`, publish it, and install the version from Google Play's internal test: it doesn't work in the APKs of the Android release workflow, which have another key.
 6. **Publish** the Play Games Services project (Publishing, on the same menu) with the app's release.
 
 For a new achievement or a new level, add only that one in Play Console by hand, or import a file with just its rows, and bring the ids back again.
 
 The shop's button to share the game (**Matchsticks for sharing the game, in the shop** in `/dev`) sends the app's page in Google Play, which doesn't exist until the first version is published to everyone: turn it on with that release. Play Console shows the visits it brings under the source `app`.
 
-For each version: release the site first, then run the **Android release** workflow with its number (`1.0.0`). It builds what the site runs (the `production` branch), whichever branch you run it from. Then download the `.aab` and upload it in Play Console, first to the internal test. The workflow publishes nothing by itself.
+For each version: release the site first, then run the **Android release** workflow on its tag: in **Use workflow from**, pick it under Tags. The version is the tag's: `v1.4.2` is 1.4.2 for players and 10402 for Google Play, which takes each number once, so another bundle needs another tag. It makes the bundle only if a truco can be dealt in the emulator. Then download the `.aab` and upload it in Play Console, first to the internal test. The workflow publishes nothing by itself.
 
 ## The stickers
 
