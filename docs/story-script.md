@@ -256,7 +256,7 @@ You learn to see a hesitation, you see them everywhere, and an itch nearly sends
 - **The form:** ruled lines with a scribble on each, except one. There is nothing to read on it, and the empty line is always the last.
 - **People:** Notary, with a bun, sharp glasses and a purple suit. Pilgrim, in a pale shawl, with her braided crown and its ribbons. Minstrel, with a black hat, a blue neckerchief and his guitar. Scout, with a brown hat, a white beard and a red poncho.
 - **Rock never goes in:** he is on the other side of the door in 2.2, 4.5 and 5.5. Chapter 4 says why.
-- **How we see it:** 1.3 from high over the street. 1.4 over the shoulders of you two. 2.1 from your side of the desk, looking at her. 2.2 over your shoulder, out through the door. 2.3 very near the form. 4.1 from your place at the table. 4.2 very near the form, as in 2.3. 4.3 from the table, looking at you. 4.4 as 4.1, a little nearer. 4.5 from behind Notary and Pilgrim. 4.6 very near the form, as in 4.2.
+- **How we see it:** 1.3 from high over the street. 1.4 over the shoulders of you two. 2.1 from your side of the desk, looking at her. 2.2 from just inside the door, looking out. 2.3 very near the form. 4.1 from your place at the table. 4.2 very near the form, as in 2.3. 4.3 from the table, looking at you. 4.4 as 4.1, a little nearer. 4.5 from behind Notary and Pilgrim. 4.6 very near the form, as in 4.2.
 
 ### The yard behind the hall (3.1 to 3.5, and 5.1 to 5.4)
 
@@ -279,7 +279,7 @@ You learn to see a hesitation, you see them everywhere, and an itch nearly sends
 | 1.3 | `town` | The main street from above, full of people, and the white hall at its end. |  | El pueblo entero está en la calle, y todos hablan de lo mismo. | DONE, TRANSITION |
 | 1.4 | `queue` | The entrance of the hall, from behind the two of you. Through the open doors, a queue and a desk. |  | Ciento doce anotados. Cinco lugares.<br>**Roca:** Andá vos. Yo miro desde acá. | DONE ×2, TRANSITION |
 | 2.1 | `asks` | Notary at her desk, her pen ready on the form. She doesn’t look up. |  | **Escribana:** ¿Nombre?<br>**Escribana:** ¿Barrio?<br>**Escribana:** ¿Quién te enseñó? | NEW |
-| 2.2 | `tree` | Over your shoulder, through the door: Rock with his back to you and his hands behind him, studying the trunk of a tree. |  | Lo buscás con la mirada.<br>Roca está muy ocupado mirando un árbol. | NEW ×2, KEY |
+| 2.2 | `tree` | From inside, the open door frames the sunny yard. Rock, large in the middle of it, studies the trunk of a tree with his hands behind him. The back of your head is in a corner. |  | Lo buscás con la mirada.<br>Roca está muy ocupado mirando un árbol. | NEW ×2, KEY |
 | 2.3 | `blank` | Very near: the stamp comes down on the form. Every line has its scribble but the last. |  | **Escribana:** En blanco, entonces. Por ahora.<br>**Escribana:** Partidas rápidas. El que pierde dos, se vuelve a casa. | NEW, KEY, MOTIF |
 | 3.1 | `yard` | The yard, with tables under the trees and somebody at every one. You look for yours, and Rock sits down on his bench with his mate and the suit bag. |  | Ciento doce no entran en el salón. Las rápidas se juegan en el patio.<br>**Roca:** Acá sí. | NEW ×2, TRANSITION |
 | 3.2 | `hesitates` | Very near: the first rival’s hand with a card, stopped in the air. Behind it, out of focus, your face and Rock’s, at your ear. |  | Tu primer rival canta truco. La mano se le queda en el aire.<br>**Roca:** Dudó. | NEW ×2, KEY, MOTIF |
