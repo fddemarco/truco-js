@@ -227,13 +227,13 @@ Rock’s generous side, which he would deny.
 
 ## Chapter 2: Rumbo al Provincial
 
-27 drawings, 5 of them transitions.
+24 drawings, 5 of them transitions.
 You learn to see a hesitation, you see them everywhere, and an itch nearly sends you home. Then the one who gives himself away is Rock, and you ask him nothing.
 
-**The app still shows the chapter as it was**, with 22 drawings, until the 19 new ones are made ([the decision](ui-decisions/2027-01-02-chapter-2-is-one-story.md)). Then `road.ts`, its messages and its pictures change together, and so does the line of 2.3 of chapter 3.
+**The app still shows the chapter as it was**, with 22 drawings, until the 16 new ones are made ([the decision](ui-decisions/2027-01-02-chapter-2-is-one-story.md)). Then `road.ts`, its messages and its pictures change together, and so does the line of 2.3 of chapter 3.
 
 - **The question on the form** opens in 2.1 and closes in 4.6: who taught you. First Rock looks away and the line stays empty. Then you point at him, proud, and that is what gives him away.
-- **What you learn in the yard** is one rule: an itch itches always, and a lie only shows when they sing. In 5.2 you use it on Rock.
+- **What you learn in the yard** is one rule: an itch itches always, and a lie only shows when they sing. A man’s hand goes to his cap all day, and Rock’s goes to his beret only when they look at him: in 5.2 you see the difference.
 - **Hands and pens that stop in the air** are framed alike: the first rival’s (3.2) and Notary’s pen (4.4).
 - **Nobody of the league plays before the league.** You lose and win against strangers with no name, each of them one gesture. The four finalists are only met in 4.1.
 - **You ask nothing.** The suit bag is beside you all night, and you don’t open it. Nobody says what Notary wrote.
@@ -258,16 +258,16 @@ You learn to see a hesitation, you see them everywhere, and an itch nearly sends
 - **Rock never goes in:** he is on the other side of the door in 2.2, 4.5 and 5.5. Chapter 4 says why.
 - **How we see it:** 1.3 from high over the street. 1.4 over the shoulders of you two. 2.1 from your side of the desk, looking at her. 2.2 over your shoulder, out through the door. 2.3 very near the form. 4.1 from your place at the table. 4.2 very near the form, as in 2.3. 4.3 from the table, looking at you. 4.4 as 4.1, a little nearer. 4.5 from behind Notary and Pilgrim. 4.6 very near the form, as in 4.2.
 
-### The yard behind the hall (3.1 to 3.8, and 5.1 to 5.4)
+### The yard behind the hall (3.1 to 3.5, and 5.1 to 5.4)
 
-- **Hour and light:** midday in 3.1, with the sun in spots through the leaves, and late afternoon in 3.6 to 3.8. Last light in 5.1, blue night in 5.2, late night with only the embers in 5.3, and a pale early morning in 5.4.
+- **Hour and light:** midday in 3.1 to 3.4, with the sun in spots through the leaves, and the afternoon in 3.5. Last light in 5.1, blue night in 5.2, late night with only the embers in 5.3, and a pale early morning in 5.4.
 - **On the left and at the back:** a big leafy tree, a hedge, a low wall and crates. The bell hangs from a wooden post at the near left.
 - **On the right:** the back of the hall, of red brick, with a brown double door and two windows. At the near right, a brick grill.
 - **The tables:** wooden, with benches, as many as fit under the trees. On each, a deck and the matches of the score.
 - **Rock’s bench:** against the trunk, apart from the tables, in front of the door. On it, his mate, his thermos and the suit bag laid flat.
-- **The air:** white fluff from the trees floats in every drawing of the day. It is what makes people itch.
-- **People:** strangers of all ages in plain clothes. **The first rival:** a thin man with a thin moustache. **The one who itches:** very big and friendly, with a round red nose and braces. **The last one:** an old lady, small and very straight, with a grey cardigan, a pearl earring and her hands folded.
-- **How we see it:** 3.1 from the near corner, as in 3.8, with the whole yard ahead. 3.2 very near his hand. 3.3 four faces, in slices. 3.4 very near his nose. 3.5 low, over the table, with the card huge. 3.6 from your eyes. 3.7 from the side, with Rock behind you two. 3.8 from under the bell. 5.1 from the tables, near the bench. 5.2 the same, by night. 5.3 a little lower, with the glow of the embers from the right. 5.4 from the front, very near the bench.
+- **The air:** white fluff from the trees floats in every drawing of the day.
+- **People:** strangers of all ages with round white faces, in plain clothes of many colours. **The first rival:** only a hand, with a striped cuff. **The four of 3.3:** a bald man in blue, a woman with brown curls in orange, the man of the red cap, with a big moustache and a green shirt, and a boy in yellow with a green cap.
+- **How we see it:** 3.1 from the near corner, as in 3.5, with the whole yard ahead. 3.2 very near his hand. 3.3 four faces, in slices. 3.4 low, over the table, with the card huge. 3.5 from under the bell. 5.1 from the tables, near the bench. 5.2 the same, by night. 5.3 a little lower, with the glow of the embers from the right. 5.4 from the front, very near the bench.
 
 ### What happens in each drawing
 
@@ -283,12 +283,9 @@ You learn to see a hesitation, you see them everywhere, and an itch nearly sends
 | 2.3 | `blank` | Very near: the stamp comes down on the form. Every line has its scribble but the last. |  | **Escribana:** En blanco, entonces. Por ahora.<br>**Escribana:** Partidas rápidas. El que pierde dos, se vuelve a casa. | NEW, KEY, MOTIF |
 | 3.1 | `yard` | The yard, with tables under the trees and somebody at every one. You look for yours, and Rock sits down on his bench with his mate and the suit bag. |  | Ciento doce no entran en el salón. Las rápidas se juegan en el patio.<br>**Roca:** Acá sí. | NEW ×2, TRANSITION |
 | 3.2 | `hesitates` | Very near: the first rival’s hand with a card, stopped in the air. Behind it, out of focus, your face and Rock’s, at your ear. |  | Tu primer rival canta truco. La mano se le queda en el aire.<br>**Roca:** Dudó. | NEW ×2, KEY, MOTIF |
-| 3.3 | `tells` | In four slices, four faces with their cards: one coughs, one blinks, one fixes his cap, one swallows. | ¡QUIERO! | Tenía un cinco. Y ahora los ves en todos lados.<br>Uno tose. Querés. Otro parpadea. Querés.<br>Cuatro partidas, cuatro ganadas. | NEW, GAMEPLAY |
-| 3.4 | `scratches` | The big man’s face fills the picture. One finger scratches the tip of his red nose, and a bit of fluff floats by. |  | Este canta truco y se rasca la nariz.<br>Ya ni lo pensás. | NEW, KEY, MOTIF |
-| 3.5 | `ancho` | Low, over the table: he lays down the ancho of clubs, huge, and his other hand is still scratching. Your smile falls. |  | El ancho de bastos.<br>«Me pica», dice. «Son estos árboles.»<br>**Roca:** A veces, una picazón es una picazón. | NEW ×2, KEY, GAMEPLAY |
-| 3.6 | `lady` | Late afternoon, and every other table is empty. The old lady in front of you, very still, her hands folded on her cards. |  | Una derrota más, y a casa. Queda un solo lugar.<br>Toda la partida, las manos quietas. | NEW |
-| 3.7 | `ear` | The two of you, near, from the side: one of her fingers goes to her earring. Behind, Rock pours himself a mate and looks at nobody. |  | Canta truco, y se toca el aro.<br>Una picazón pica siempre. Lo de ella, solo cuando canta.<br>Querés. Tenía un seis. | NEW ×2, KEY, GAMEPLAY |
-| 3.8 | `bell` | A hand rings the bell. Around your table, everybody turns to it. |  | La campana. Ya están los cinco. | DONE ×2, TRANSITION |
+| 3.3 | `tells` | In four slices, four faces with their cards: one coughs, one blinks, one fixes his red cap, one swallows. | ¡QUIERO! | Tenía un cinco. Y ahora los ves en todos lados.<br>Uno tose. Querés. Otro parpadea. Querés.<br>Tres partidas, tres ganadas. | NEW, GAMEPLAY |
+| 3.4 | `ancho` | Low, over the table: the man of the red cap lays down the ancho of clubs, huge, and his other hand still scratches under the cap. Your smile falls. |  | El de la gorra se la acomoda, y vos ya ni lo pensás.<br>El ancho de bastos. «Es la gorra», dice. «Me pica.»<br>**Roca:** A veces, una picazón es una picazón. | NEW ×2, KEY, GAMEPLAY |
+| 3.5 | `bell` | A hand rings the bell. Around your table, everybody turns to it. |  | Una picazón pica siempre. Una mentira, solo cuando cantan.<br>Con eso te alcanza.<br>La campana. Ya están los cinco. | DONE ×2, TRANSITION |
 | 4.1 | `rivals` | The four finalists around the green table, seen from your place, with the town behind them. |  | Cuatro ya están en la mesa. El quinto lugar es tuyo.<br>Payador, Baqueano, Escribana y Promesera. | DONE |
 | 4.2 | `again` | Very near: your form on the green felt, and Notary’s pen resting on the empty line. |  | **Escribana:** Falta un dato. ¿Quién te enseñó? | NEW, KEY, MOTIF |
 | 4.3 | `proud` | You, from the front, with a huge smile and your arm stretched towards the door. |  | Esta vez no queda en blanco.<br>Señalás la puerta, con orgullo. | NEW ×2, KEY |
@@ -303,7 +300,7 @@ You learn to see a hesitation, you see them everywhere, and an itch nearly sends
 
 **DONE** is a drawing that the app already has and that stays as it is.
 `cardigan` is drawn again because the old one is at the asado: its pose stays, and the place changes.
-The music: `journey` from 0.1. `match` from 3.1, with `silence` in 3.5 and the match again from 3.6. `rock` from 4.1, with `silence` from 4.4. `master` from 5.1. `match` in 5.5.
+The music: `journey` from 0.1. `match` from 3.1, with `silence` in 3.4 and the match again from 3.5. `rock` from 4.1, with `silence` from 4.4. `master` from 5.1. `match` in 5.5.
 
 Rookie is the player in the first pictures, so the one who waves in 0.1 is Novice.
 The prompts to draw it follow [story-prompts.md](story-prompts.md).
@@ -735,13 +732,13 @@ Each one gets a reference sheet before the drawings start.
 | Part | Drawings | NEW | REUSE | Files still to make |
 | --- | --- | --- | --- | --- |
 | Chapter 1 | 32 | done for Rookie | | 19, Novice’s |
-| Chapter 2 | 27 | 19, and 8 done for Rookie | | 19, and 15 of Novice’s |
+| Chapter 2 | 24 | 16, and 8 done for Rookie | | 16, and 14 of Novice’s |
 | Chapter 3 | 37 | done for Rookie | | 22, Novice’s |
 | Chapter 4 | 26 | done for Rookie | | 18, Novice’s |
 | Chapter 5 | 28 | done for Rookie | | 12, Novice’s |
 | Chapter 6 | 39 | done for Rookie | | 15, Novice’s |
 | Three interludes | 12 | 9 | 3 | 21 |
-| Total | 201 | 28 | 3 | 141 |
+| Total | 198 | 25 | 3 | 137 |
 
 - **Files** counts Rookie’s and Novice’s versions apart. The second is made by editing the first: the same picture with the other avatar in it.
 - **Clothes** don’t multiply anything: each chapter is seen at one point of the story, so you wear one outfit in it.
