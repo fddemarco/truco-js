@@ -39,7 +39,8 @@ export const ROAD: Shot[] = [
   { id: "blank", says: ["notary", "notary"], enter: "push", tall: [0.45, 0.45] },
   { id: "yard", says: [null, "rock"], music: "asado", enter: "iris", tall: [0.55, 0.05], slow: 6 },
   { id: "hesitates", says: [null, "rock"], enter: "push", tall: [0.95, 0.3], slow: 3 },
-  { id: "tells", says: [null, null, null], enter: "columns", tall: [0, 1], slow: 8 },
+  // Its three panels are in the middle, where a phone sees them whole.
+  { id: "tells", says: [null, null, null], enter: "fade", tall: [0.5, 0.5] },
   {
     id: "ancho",
     says: [null, null, "rock"],

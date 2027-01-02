@@ -264,8 +264,8 @@ You learn to see a hesitation, you see them everywhere, and an itch nearly sends
 - **The tables:** wooden, with benches, as many as fit under the trees. On each, a deck and the matches of the score.
 - **Rock’s bench:** apart from the tables, in front of the door. On it, his mate and the suit bag laid flat.
 - **The air:** white fluff from the trees floats in every drawing of the day.
-- **People:** strangers of all ages with round white faces, in plain clothes of many colours. **The first rival:** only a hand, with a striped cuff. **The four of 3.3:** a bald man in blue, a woman with brown curls in orange, the man of the red cap, with a big moustache and a green shirt, and a boy in yellow with a green cap.
-- **How we see it:** 3.1 from the near corner, as in 3.5, with the whole yard ahead. 3.2 very near his hand. 3.3 four faces, in slices. 3.4 low, over the table, with the card huge. 3.5 from under the bell. 5.1 from the tables, near the bench. 5.2 the same, by night. 5.3 and 5.4 the same again: only the light and the people change.
+- **People:** strangers of all ages with round white faces, in plain clothes of many colours. **The first rival:** only a hand, with a striped cuff. **The three of 3.3:** a bald man in blue, a woman with brown curls in orange, and the man of the red cap, with a big moustache and a green shirt.
+- **How we see it:** 3.1 from the near corner, as in 3.5, with the whole yard ahead. 3.2 very near his hand. 3.3 three faces, in panels. 3.4 low, over the table, with the card huge. 3.5 from under the bell. 5.1 from the tables, near the bench. 5.2 the same, by night. 5.3 and 5.4 the same again: only the light and the people change.
 
 ### What happens in each drawing
 
@@ -281,7 +281,7 @@ You learn to see a hesitation, you see them everywhere, and an itch nearly sends
 | 2.3 | `blank` | Very near: the stamp comes down on the form. Every line has its scribble but the last. |  | **Escribana:** En blanco, entonces. Por ahora.<br>**Escribana:** Partidas rápidas. El que pierde dos, se vuelve a casa. | DONE, KEY, MOTIF |
 | 3.1 | `yard` | The yard, with tables under the trees and somebody at every one. You look for yours, and Rock sits down on his bench with his mate and the suit bag. |  | Ciento doce no entran en el salón. Las rápidas se juegan en el patio.<br>**Roca:** Acá sí. | DONE ×2, TRANSITION |
 | 3.2 | `hesitates` | Very near: the first rival’s hand with a card, stopped in the air. Behind it, your face and Rock’s, at your ear. |  | Tu primer rival canta truco. La mano se le queda en el aire.<br>**Roca:** Dudó. | DONE ×2, KEY, MOTIF |
-| 3.3 | `tells` | In four slices, four faces with their cards: one coughs, one blinks, one fixes his red cap, one swallows. |  | Tenía un cinco. Y ahora los ves en todos lados.<br>Uno tose. Querés. Otra parpadea. Querés.<br>Tres partidas, tres ganadas. | DONE, GAMEPLAY |
+| 3.3 | `tells` | Three panels in the middle, over the yard out of focus: one coughs, one blinks, one fixes his red cap. |  | Tenía un cinco. Y ahora los ves en todos lados.<br>Uno tose. Querés. Otra parpadea. Querés.<br>Tres partidas, tres ganadas. | DONE, GAMEPLAY |
 | 3.4 | `ancho` | Low, over the table: the man of the red cap lays down the ancho of clubs, huge, and his other hand still scratches under the cap. Your smile falls. |  | El de la gorra se la acomoda, y vos ya ni lo pensás.<br>El ancho de bastos. «Es la gorra», dice. «Me pica.»<br>**Roca:** A veces, una picazón es una picazón. | DONE ×2, KEY, GAMEPLAY |
 | 3.5 | `bell` | A hand rings the bell. Around your table, everybody turns to it. |  | Una picazón pica siempre. Una mentira, solo cuando cantan.<br>Con eso te alcanza.<br>La campana. Ya están los cinco. | DONE ×2, TRANSITION |
 | 4.1 | `rivals` | The four finalists around the green table, seen from your place, with the town behind them. |  | Cuatro ya están en la mesa. El quinto lugar es tuyo.<br>Payador, Baqueano, Escribana y Promesera. | DONE |

@@ -130,7 +130,7 @@ const messages = gameMessages({
     "truco.comic.road.tells.1": "Uno tose. Querés. Otra parpadea. Querés.",
     "truco.comic.road.tells.2": "Tres partidas, tres ganadas.",
     "truco.comic.road.tells.alt":
-      "Cuatro caras con sus cartas: uno tose, una parpadea, uno se acomoda la gorra, otro traga saliva.",
+      "Tres caras con sus cartas: uno tose, otra parpadea y otro se acomoda la gorra.",
     "truco.comic.road.ancho.0": "El de la gorra se la acomoda, y vos ya ni lo pensás.",
     "truco.comic.road.ancho.1": "El ancho de bastos. «Es la gorra», dice. «Me pica.»",
     "truco.comic.road.ancho.2": "A veces, una picazón es una picazón.",
@@ -1010,7 +1010,7 @@ const messages = gameMessages({
     "truco.comic.road.tells.1": "One coughs. **Quiero**. Another blinks. **Quiero**.",
     "truco.comic.road.tells.2": "Three matches, three wins.",
     "truco.comic.road.tells.alt":
-      "Four faces with their cards: one coughs, one blinks, one fixes his cap, one swallows.",
+      "Three faces with their cards: one coughs, one blinks and one fixes his cap.",
     "truco.comic.road.ancho.0": "The one in the cap fixes it, and you don't even think.",
     "truco.comic.road.ancho.1": "The *ancho* of clubs. “It's the cap,” he says. “It itches.”",
     "truco.comic.road.ancho.2": "Sometimes an itch is only an itch.",
