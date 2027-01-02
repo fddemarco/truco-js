@@ -112,7 +112,7 @@ describe("Rock's classes", () => {
     render(StoryPage, { id: "world" });
     expect(screen.getByTestId("class-scene")).toBeTruthy();
     expect(screen.queryByTestId("story-map")).toBeNull();
-    await fireEvent.click(screen.getByRole("button", { name: "Saltar" }));
+    await fireEvent(screen.getByTestId("class-scene"), new Event("cancel"));
     expect(screen.getByTestId("story-map")).toBeTruthy();
     expect(parseStory(localStorage.getItem("story")).classes).toEqual(["world"]);
     expect(story().classes).toEqual(["world"]);

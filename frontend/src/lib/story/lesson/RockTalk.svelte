@@ -5,6 +5,7 @@
   import { MOBILE_QUERY, SIDEWAYS_QUERY } from "$lib/controls";
   import { t } from "$lib/i18n.svelte";
   import { off } from "$lib/view";
+  import SkipButton from "../SkipButton.svelte";
   import TalkBox from "../TalkBox.svelte";
   import type { Lesson } from "./lesson.svelte";
 
@@ -48,27 +49,14 @@
   <div class="over theme-table" onclick={next} data-testid="rock-talk">
     <div class="talk">
       <TalkBox bind:this={box} talk={lesson} whole={calm} />
-      <div class="buttons">
-        <button
-          type="button"
-          class="skip"
-          onclick={(event) => {
-            event.stopPropagation();
-            onSkip();
-          }}>{t("truco.lesson.skip")}</button
-        >
-        <!-- svelte-ignore a11y_autofocus -->
-        <button
-          type="button"
-          class="btn btn-primary go"
-          bind:this={go}
-          autofocus
-          {...off(lesson.asking)}>{t("truco.comic.next")}</button
-        >
-      </div>
+      <!-- svelte-ignore a11y_autofocus -->
+      <button type="button" class="sr-only" bind:this={go} autofocus {...off(lesson.asking)}
+        >{t("truco.comic.next")}</button
+      >
     </div>
   </div>
 {/if}
+<SkipButton {onSkip} low away={!line || sideways} label={t("truco.lesson.skip")} />
 
 <style>
   .over {
@@ -84,25 +72,6 @@
   .talk {
     width: min(100%, 44rem);
     animation: come 0.2s ease-out;
-  }
-  .buttons {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 0.8rem;
-  }
-  .skip {
-    min-height: 2.75rem;
-    border-radius: 0.75rem;
-    padding-inline: 0.9rem;
-    background: rgb(13 10 10 / 0.7);
-    color: #fff4e2;
-    font-weight: 700;
-  }
-  .go {
-    min-width: 9rem;
-    min-height: 2.75rem;
-    justify-content: center;
-    font-size: 1.05rem;
   }
   /* Lower, over the player's side of the felt, so that Rock's cards are seen. */
   @media (min-width: 800px) and (min-height: 500px) {
