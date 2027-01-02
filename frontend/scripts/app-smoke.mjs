@@ -119,7 +119,9 @@ shoot("3-stickers");
 await run("location.href = '/truco/story'");
 await press("button", "Saltar");
 await until("Rock's table", () => run("location.pathname.startsWith('/play/local.')"));
-await press("button", "Ya sé jugar");
+// The same button at the table and in the comic after it: the table has to be gone between the two.
+await press("button", "Saltar");
+await until("the rest of the comic", () => run("!location.pathname.startsWith('/play/local.')"));
 await press("button", "Saltar");
 await until("the end of the comic", () =>
   run("JSON.parse(localStorage.getItem('story')).read.includes('teacher')"),
