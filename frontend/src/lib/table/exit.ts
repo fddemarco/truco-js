@@ -4,7 +4,7 @@
  * menu (TableMenu, truco's own) only adds the rows. Outside a shell there is none.
  */
 import { getContext, setContext } from "svelte";
-import { isLocalGame } from "$lib/local/server";
+import { isLocalGame } from "$lib/local/localTable";
 import type { TableView } from "./types";
 
 export type ExitKind = "forfeit" | "end";

@@ -37,7 +37,7 @@ LIVE |= {K.ACEPTAR_PERDON: 1}
 
 
 def flat(value: object) -> object:
-    """A field as the browser logs it: a list goes as JSON (`lib/local/server.ts`)."""
+    """A field as the browser logs it: a list goes as JSON (`lib/local/localTable.ts`)."""
     return json.dumps(value) if isinstance(value, list) else value
 
 

@@ -3,7 +3,7 @@ paths:
   - "assets/**"
   - "tools/art/**"
   - "docs/art-prompts.md"
-  - "frontend/scripts/{import-art,generate-cards,pattern}.mjs"
+  - "frontend/scripts/{import-art,generate-cards,pattern,shrink-app}.mjs"
 ---
 
 # Art
@@ -17,6 +17,8 @@ How each kind is made, the prompts and the bar to pass: `docs/art-prompts.md`.
 - A resting face is calm: relaxed brows and a closed mouth with a half-smile, the same in the whole cast but for Tiburón and Calculadora, whose own is longer and steeper (`smug` in the kit).
 - The Spanish cards are made with an image model, and the comodines are painted figures on the deck's own card (§2.4). The English deck is drawn whole by a script (§2.7).
 - Suits, badges, textures, the logo and the app's icon come from `frontend/scripts/generate-cards.mjs`.
+
+- The app has its own copy of all of it, smaller (`frontend/scripts/shrink-app.mjs`). There a seña is only what changes of the face: an `<img>` that shows one needs `behind` (`lib/avatar/face.ts`) in its style.
 
 ## Commands
 

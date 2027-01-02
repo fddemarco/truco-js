@@ -7,6 +7,7 @@
     type Character,
     type Sena,
   } from "$lib/avatar/avatar";
+  import { behind } from "$lib/avatar/face";
   import { isDecoded, loadImage, preloadAvatars } from "$lib/avatar/preload";
 
   interface Props {
@@ -68,6 +69,7 @@
   {:else}
     <img
       {src}
+      style={behind(id, src)}
       alt=""
       width="512"
       height="512"

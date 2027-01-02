@@ -14,7 +14,7 @@ import { ROCA, TIER_IDS, TIERS } from "./tiers";
 
 vi.mock("$app/navigation", () => ({ goto: vi.fn() }));
 vi.mock("$lib/table/create", () => ({ createTable: vi.fn() }));
-vi.mock("$lib/local/server", async (original) => ({
+vi.mock("$lib/local/localTable", async (original) => ({
   ...(await original<object>()),
   warmLocalTable: vi.fn(),
 }));

@@ -1,4 +1,4 @@
-/** Messages between the page (./server.ts) and the offline table's worker (./worker.ts). */
+/** Messages between the page (./localTable.ts) and the offline table's worker (./worker.ts). */
 import type { Level } from "$lib/log";
 
 export type WorkerRequest =

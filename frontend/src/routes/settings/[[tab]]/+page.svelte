@@ -30,8 +30,7 @@
     <SettingsMenu
       place={{ game: origin.game, table: false }}
       {tab}
-      onTab={(id) =>
-        goto(`/settings/${id}`, { replaceState: true, noScroll: true, keepFocus: true })}
+      onTab={(id) => goto(`/settings/${id}`, { replaceState: true, reset: false })}
     />
   </div>
 </div>

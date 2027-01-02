@@ -6,7 +6,7 @@ import { flags, type Flags } from "$lib/flags";
 import { account, erase, openAccounts, signIn, signOut, sync } from "./account.svelte";
 import { readToken } from "./token";
 
-vi.mock("./server.json", () => ({ default: { url: "", googleClientId: "ours" } }));
+vi.mock("./address.json", () => ({ default: { url: "", googleClientId: "ours" } }));
 
 const switches = flags as Flags;
 const were = { ...switches };

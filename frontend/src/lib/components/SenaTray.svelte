@@ -8,6 +8,7 @@
     type Character,
     type Sena,
   } from "$lib/avatar/avatar";
+  import { behind } from "$lib/avatar/face";
   import { SENA_PRESS_MS, SENA_TAP_MS, SenaPress } from "$lib/controls";
   import { t } from "$lib/i18n.svelte";
 
@@ -103,6 +104,7 @@
       >
         <img
           src={avatarSrc(character, sena, SPOTS[sena][0])}
+          style={behind(character, avatarSrc(character, sena, SPOTS[sena][0]))}
           alt=""
           class="face pointer-events-none aspect-square rounded-xl bg-slate-700 object-cover"
           draggable="false"

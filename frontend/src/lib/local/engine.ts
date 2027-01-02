@@ -10,6 +10,37 @@ export interface EngineParts {
   base: string;
   /** The memory of a Python that has already imported the games; null if the build couldn't make it. */
   snapshot: string | null;
+  /** The app's: every part but the scripts in one zstd file, each from one byte to another. */
+  pack?: { file: string; parts: Record<string, [from: number, to: number]> };
+}
+
+/** The parts of the app's engine, by name. */
+export async function unpack(root: string, pack: NonNullable<EngineParts["pack"]>) {
+  const { decompress } = await import("fzstd");
+  const whole = decompress(
+    await load(root + pack.file, async (res) => {
+      if (!res.ok) throw new Error(`${res.url}: ${res.status}`);
+      return new Uint8Array(await res.arrayBuffer());
+    }),
+  ) as Uint8Array<ArrayBuffer>;
+  return new Map(
+    Object.entries(pack.parts).map(([name, [from, to]]) => [name, whole.subarray(from, to)]),
+  );
+}
+
+const TYPES: Record<string, string> = { wasm: "application/wasm", json: "application/json" };
+
+/** Pyodide fetches its parts by itself: these it gets from here. Returns what ends it. */
+export function serve(root: string, files: Map<string, Uint8Array<ArrayBuffer>>): () => void {
+  const real = globalThis.fetch;
+  globalThis.fetch = async (input, init) => {
+    const url = input instanceof Request ? input.url : String(input);
+    const data = url.startsWith(root) ? files.get(url.slice(root.length)) : undefined;
+    if (!data) return real(input, init);
+    const type = TYPES[url.split(".").at(-1)!] ?? "application/octet-stream";
+    return new Response(data, { headers: { "content-type": type } });
+  };
+  return () => void (globalThis.fetch = real);
 }
 
 /**

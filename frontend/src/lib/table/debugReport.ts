@@ -10,7 +10,7 @@
  * "Informe de depuración" downloads it too (phones have no console).
  */
 import { log, type Entry } from "$lib/log";
-import { isLocalGame, savedLocalGame } from "$lib/local/server";
+import { isLocalGame, savedLocalGame } from "$lib/local/localTable";
 import type { TableView } from "./types";
 
 export interface DebugReport {
