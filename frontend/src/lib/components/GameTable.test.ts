@@ -1198,6 +1198,28 @@ describe("GameTable on a phone", () => {
     expect(sheet.dataset.open).toBe("true");
   });
 
+  it("plays nothing under the tray, nor with the end of the tap that closes it", async () => {
+    vi.useFakeTimers();
+    const play = action("play", { card: { number: 1, suit: "sword" } });
+    setup(makeView({ mode: "interactive", phase: "playing", actions: [play] }), mobile);
+    const playable = () =>
+      screen.getAllByTestId<HTMLButtonElement>("hand-card").filter((card) => !card.disabled).length;
+    const cover = screen.getByTestId("sheet-cover");
+    expect(playable()).toBeGreaterThan(0);
+    expect(shown(cover)).toBe(false);
+    await fireEvent.click(screen.getByTestId("signal-button"));
+    expect(playable()).toBe(0);
+    const nose = screen.getByTestId("signal-slot-signal_12");
+    await fireEvent.pointerDown(nose, { pointerId: 1 });
+    await fireEvent.pointerUp(nose, { pointerId: 1 });
+    expect(screen.getByTestId("signal-sheet").dataset.open).toBe("false");
+    expect(shown(cover)).toBe(true);
+    expect(playable()).toBe(0);
+    await vi.advanceTimersByTimeAsync(500);
+    expect(shown(cover)).toBe(false);
+    expect(playable()).toBeGreaterThan(0);
+  });
+
   it("offers in the tray only the turn's signals in strict mode, and says when there are none", async () => {
     const legal = action("signal", { signal: "signal_05" });
     const { onAct } = setup(makeView({ actions: [legal] }), mobile);

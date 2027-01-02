@@ -134,6 +134,20 @@
   const sideways = $derived(mobile && !layout && sidewaysQuery.current);
   // The phone's panels, one at a time: the menu, the signals.
   let sheet = $state<"menu" | "signals" | null>(null);
+  // The table stays covered for a moment after a panel closes. The signals close as the finger
+  // lifts, and the click that the same tap still sends, or a second tap, fell on the card or the
+  // call that was under it.
+  const COVERED_MS = 400;
+  let closing = $state(false);
+  $effect(() => {
+    if (sheet) {
+      closing = true;
+      return;
+    }
+    const timer = setTimeout(() => (closing = false), COVERED_MS);
+    return () => clearTimeout(timer);
+  });
+  const covered = $derived(sheet !== null || closing);
 
   let now = $state(Date.now());
   onMount(() => {
@@ -1141,7 +1155,7 @@
           <MyHand
             cards={view.my_cards}
             width="var(--hand)"
-            playable={(c) => !busy && canPlay(view, c.number, c.suit)}
+            playable={(c) => !covered && !busy && canPlay(view, c.number, c.suit)}
             due={handDue}
             onPlay={playCard}
             label={t("game.myHand")}
@@ -1201,10 +1215,11 @@
 
       <!-- the panels, one at a time, over the table -->
       <button
-        class="hit absolute inset-0 z-40 {sheet === 'signals' ? '' : 'bg-black/40'}"
+        class="hit absolute inset-0 z-40 {sheet === 'menu' ? 'bg-black/40' : ''}"
+        data-testid="sheet-cover"
         aria-label={t("help.close")}
         onclick={() => (sheet = null)}
-        {...off(!sheet)}
+        {...off(!covered)}
       ></button>
       <!-- the signals: over the hand and the moves, so the viewer's own face stays in view -->
       <div

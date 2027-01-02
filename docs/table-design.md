@@ -364,6 +364,8 @@ Escoba, chinchón and conga are on `CardTable.svelte` ([why](adr/2027-01-01-a-ca
   Every mode has it, the whole team too. It covers the hand and the
   buttons, never the players. A tap makes a signal of 0.8 s (`SIGNAL_TAP_MS`), holding makes it
   longer, and it closes once one is made.
+  While it is open the cards can't be played, and the table stays covered for 0.4 s after it
+  closes: the end of the same tap, or a second one, would fall on a card or a call.
 - **In 1 v 1 a signal is only a face** (`onlyFaces`), on the phone and on the computer: made at any
   time and never sent. In the story mode the rivals' slip too ([its tells](story-mode.md#the-tells)).
 - **The bar is part of the key hints.** Tab hides it with the keys. Keys 1–8 still make
