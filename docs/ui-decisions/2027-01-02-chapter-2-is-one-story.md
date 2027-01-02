@@ -10,4 +10,4 @@ Now it is one: the player signs up, gets through a day of quick matches, and is 
 - **The asado and the choripán are gone**, and so is the trip to the farm: everything happens in one town, which is also where the league is played.
 - **Matches are *rápidas* and *clásicas***, never "a quince" and "a treinta", which sound like a setting. The class of the Provincial says once that a clásica is thirty points.
 
-The script is in [story-script.md](../story-script.md). The app keeps the old pictures until the new ones are drawn.
+The script is in [story-script.md](../story-script.md). It has 21 drawings. Three more were planned (the silent table, what Notary writes and a morning mate) and left out: the story is the same without them, and Rock leaves sooner.

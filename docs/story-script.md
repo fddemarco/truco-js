@@ -227,16 +227,14 @@ Rock’s generous side, which he would deny.
 
 ## Chapter 2: Rumbo al Provincial
 
-24 drawings, 5 of them transitions.
+21 drawings, 5 of them transitions.
 You learn to see a hesitation, you see them everywhere, and an itch nearly sends you home. Then the one who gives himself away is Rock, and you ask him nothing.
 
-**The app still shows the chapter as it was**, with 22 drawings, until the 16 new ones are made ([the decision](ui-decisions/2027-01-02-chapter-2-is-one-story.md)). Then `road.ts`, its messages and its pictures change together, and so does the line of 2.3 of chapter 3.
-
-- **The question on the form** opens in 2.1 and closes in 4.6: who taught you. First Rock looks away and the line stays empty. Then you point at him, proud, and that is what gives him away.
+- **The question on the form** opens in 2.1 and closes in 4.3: who taught you. First Rock looks away and the line stays empty. Then you point at him, proud, and that is what gives him away.
 - **What you learn in the yard** is one rule: an itch itches always, and a lie only shows when they sing. A man’s hand goes to his cap all day, and Rock’s goes to his beret only when they look at him: in 5.2 you see the difference.
-- **Hands and pens that stop in the air** are framed alike: the first rival’s (3.2) and Notary’s pen (4.4).
+- **Hands and pens that stop in the air** are framed alike: the first rival’s (3.2) and Notary’s pen (4.2).
 - **Nobody of the league plays before the league.** You lose and win against strangers with no name, each of them one gesture. The four finalists are only met in 4.1.
-- **You ask nothing.** The suit bag is beside you all night, and you don’t open it. Nobody says what Notary wrote.
+- **You ask nothing.** The suit bag is beside you all night, and you don’t open it.
 
 ### The bus station and the road (0.1 to 1.2)
 
@@ -247,7 +245,7 @@ You learn to see a hesitation, you see them everywhere, and an itch nearly sends
 - **On the misted window:** the score drawn with a finger, in the same squares with a diagonal: a long row on his side and nothing on yours. Behind them, cows, a windmill and a wire fence.
 - **How we see it:** 0.1 from the platform, with the pupil’s waving arm in front. 1.1 from the aisle. 1.2 very near the glass: your reflection, and the fields through it.
 
-### The town and its hall (1.3 to 2.3, and 4.1 to 4.6)
+### The town and its hall (1.3 to 2.3, and 4.1 to 4.4)
 
 - **Hour and light:** a clear morning for the sign-up. For the finalists, late afternoon, still full daylight, with long patches of sun on the floor.
 - **Outside:** the hall is the largest building, tall and white, art deco, with a clock. Over its door hangs a white cloth with the name IGNITRO, and strings of small flags cross the street.
@@ -255,19 +253,19 @@ You learn to see a hesitation, you see them everywhere, and an itch nearly sends
 - **The desk:** near the door, with piles of forms, an ink pad, a stamp and a glass with pens. For the finalists, one table with green felt takes its place.
 - **The form:** ruled lines with a scribble on each, except one. There is nothing to read on it, and the empty line is always the last.
 - **People:** Notary, with a bun, sharp glasses and a purple suit. Pilgrim, in a pale shawl, with her braided crown and its ribbons. Minstrel, with a black hat, a blue neckerchief and his guitar. Scout, with a brown hat, a white beard and a red poncho.
-- **Rock never goes in:** he is on the other side of the door in 2.2, 4.5 and 5.5. Chapter 4 says why.
-- **How we see it:** 1.3 from high over the street. 1.4 over the shoulders of you two. 2.1 from your side of the desk, looking at her. 2.2 from just inside the door, looking out. 2.3 very near the form. 4.1 from your place at the table. 4.2 very near the form, as in 2.3. 4.3 from the table, looking at you. 4.4 as 4.1, a little nearer. 4.5 from behind Notary and Pilgrim. 4.6 very near the form, as in 4.2.
+- **Rock never goes in:** he is on the other side of the door in 2.2, 4.4 and 5.4. Chapter 4 says why.
+- **How we see it:** 1.3 from high over the street. 1.4 over the shoulders of you two. 2.1 from your side of the desk, looking at her. 2.2 over your shoulder, with the door at the back. 2.3 very near the form. 4.1 from your place at the table. 4.2 very near the form, as in 2.3. 4.3 from the table, looking at you. 4.4 from behind Notary and Pilgrim.
 
 ### The yard behind the hall (3.1 to 3.5, and 5.1 to 5.4)
 
-- **Hour and light:** midday in 3.1 to 3.4, with the sun in spots through the leaves, and the afternoon in 3.5. Last light in 5.1, blue night in 5.2, late night with only the embers in 5.3, and a pale early morning in 5.4.
+- **Hour and light:** midday in 3.1 to 3.4, with the sun in spots through the leaves, and the afternoon in 3.5. Last light in 5.1, blue night in 5.2, late night in 5.3, and a clear early morning in 5.4. By night, only the lamp over the door and the light inside the hall.
 - **On the left and at the back:** a big leafy tree, a hedge, a low wall and crates. The bell hangs from a wooden post at the near left.
 - **On the right:** the back of the hall, of red brick, with a brown double door and two windows. At the near right, a brick grill.
 - **The tables:** wooden, with benches, as many as fit under the trees. On each, a deck and the matches of the score.
-- **Rock’s bench:** against the trunk, apart from the tables, in front of the door. On it, his mate, his thermos and the suit bag laid flat.
+- **Rock’s bench:** apart from the tables, in front of the door. On it, his mate and the suit bag laid flat.
 - **The air:** white fluff from the trees floats in every drawing of the day.
 - **People:** strangers of all ages with round white faces, in plain clothes of many colours. **The first rival:** only a hand, with a striped cuff. **The four of 3.3:** a bald man in blue, a woman with brown curls in orange, the man of the red cap, with a big moustache and a green shirt, and a boy in yellow with a green cap.
-- **How we see it:** 3.1 from the near corner, as in 3.5, with the whole yard ahead. 3.2 very near his hand. 3.3 four faces, in slices. 3.4 low, over the table, with the card huge. 3.5 from under the bell. 5.1 from the tables, near the bench. 5.2 the same, by night. 5.3 a little lower, with the glow of the embers from the right. 5.4 from the front, very near the bench.
+- **How we see it:** 3.1 from the near corner, as in 3.5, with the whole yard ahead. 3.2 very near his hand. 3.3 four faces, in slices. 3.4 low, over the table, with the card huge. 3.5 from under the bell. 5.1 from the tables, near the bench. 5.2 the same, by night. 5.3 and 5.4 the same again: only the light and the people change.
 
 ### What happens in each drawing
 
@@ -278,29 +276,26 @@ You learn to see a hesitation, you see them everywhere, and an itch nearly sends
 | 1.2 | `reflection` | In the window’s reflection, you hold your lip still with a finger. |  | Practicás en el reflejo: cara seria y labio quieto.<br>Con un dedo se puede. Sin el dedo, todavía no. | DONE ×2, KEY, MOTIF |
 | 1.3 | `town` | The main street from above, full of people, and the white hall at its end. |  | El pueblo entero está en la calle, y todos hablan de lo mismo. | DONE, TRANSITION |
 | 1.4 | `queue` | The entrance of the hall, from behind the two of you. Through the open doors, a queue and a desk. |  | Ciento doce anotados. Cinco lugares.<br>**Roca:** Andá vos. Yo miro desde acá. | DONE ×2, TRANSITION |
-| 2.1 | `asks` | Notary at her desk, her pen ready on the form. She doesn’t look up. |  | **Escribana:** ¿Nombre?<br>**Escribana:** ¿Barrio?<br>**Escribana:** ¿Quién te enseñó? | NEW |
-| 2.2 | `tree` | From inside, the open door frames the sunny yard. Rock, large in the middle of it, studies the trunk of a tree with his hands behind him. The back of your head is in a corner. |  | Lo buscás con la mirada.<br>Roca está muy ocupado mirando un árbol. | NEW ×2, KEY |
-| 2.3 | `blank` | Very near: the stamp comes down on the form. Every line has its scribble but the last. |  | **Escribana:** En blanco, entonces. Por ahora.<br>**Escribana:** Partidas rápidas. El que pierde dos, se vuelve a casa. | NEW, KEY, MOTIF |
-| 3.1 | `yard` | The yard, with tables under the trees and somebody at every one. You look for yours, and Rock sits down on his bench with his mate and the suit bag. |  | Ciento doce no entran en el salón. Las rápidas se juegan en el patio.<br>**Roca:** Acá sí. | NEW ×2, TRANSITION |
-| 3.2 | `hesitates` | Very near: the first rival’s hand with a card, stopped in the air. Behind it, out of focus, your face and Rock’s, at your ear. |  | Tu primer rival canta truco. La mano se le queda en el aire.<br>**Roca:** Dudó. | NEW ×2, KEY, MOTIF |
-| 3.3 | `tells` | In four slices, four faces with their cards: one coughs, one blinks, one fixes his red cap, one swallows. | ¡QUIERO! | Tenía un cinco. Y ahora los ves en todos lados.<br>Uno tose. Querés. Otro parpadea. Querés.<br>Tres partidas, tres ganadas. | NEW, GAMEPLAY |
-| 3.4 | `ancho` | Low, over the table: the man of the red cap lays down the ancho of clubs, huge, and his other hand still scratches under the cap. Your smile falls. |  | El de la gorra se la acomoda, y vos ya ni lo pensás.<br>El ancho de bastos. «Es la gorra», dice. «Me pica.»<br>**Roca:** A veces, una picazón es una picazón. | NEW ×2, KEY, GAMEPLAY |
+| 2.1 | `asks` | Notary at her desk, her pen ready on the form. She doesn’t look up. |  | **Escribana:** ¿Nombre?<br>**Escribana:** ¿Barrio?<br>**Escribana:** ¿Quién te enseñó? | DONE |
+| 2.2 | `tree` | Over your shoulder, past Notary: the open door, and outside Rock with his hands behind him, his nose against the trunk of a tree. |  | Lo buscás con la mirada.<br>Roca está muy ocupado mirando un árbol. | DONE ×2, KEY |
+| 2.3 | `blank` | Very near: the stamp comes down on the form. Every line has its scribble but the last. |  | **Escribana:** En blanco, entonces. Por ahora.<br>**Escribana:** Partidas rápidas. El que pierde dos, se vuelve a casa. | DONE, KEY, MOTIF |
+| 3.1 | `yard` | The yard, with tables under the trees and somebody at every one. You look for yours, and Rock sits down on his bench with his mate and the suit bag. |  | Ciento doce no entran en el salón. Las rápidas se juegan en el patio.<br>**Roca:** Acá sí. | DONE ×2, TRANSITION |
+| 3.2 | `hesitates` | Very near: the first rival’s hand with a card, stopped in the air. Behind it, your face and Rock’s, at your ear. |  | Tu primer rival canta truco. La mano se le queda en el aire.<br>**Roca:** Dudó. | DONE ×2, KEY, MOTIF |
+| 3.3 | `tells` | In four slices, four faces with their cards: one coughs, one blinks, one fixes his red cap, one swallows. |  | Tenía un cinco. Y ahora los ves en todos lados.<br>Uno tose. Querés. Otra parpadea. Querés.<br>Tres partidas, tres ganadas. | DONE, GAMEPLAY |
+| 3.4 | `ancho` | Low, over the table: the man of the red cap lays down the ancho of clubs, huge, and his other hand still scratches under the cap. Your smile falls. |  | El de la gorra se la acomoda, y vos ya ni lo pensás.<br>El ancho de bastos. «Es la gorra», dice. «Me pica.»<br>**Roca:** A veces, una picazón es una picazón. | DONE ×2, KEY, GAMEPLAY |
 | 3.5 | `bell` | A hand rings the bell. Around your table, everybody turns to it. |  | Una picazón pica siempre. Una mentira, solo cuando cantan.<br>Con eso te alcanza.<br>La campana. Ya están los cinco. | DONE ×2, TRANSITION |
 | 4.1 | `rivals` | The four finalists around the green table, seen from your place, with the town behind them. |  | Cuatro ya están en la mesa. El quinto lugar es tuyo.<br>Payador, Baqueano, Escribana y Promesera. | DONE |
-| 4.2 | `again` | Very near: your form on the green felt, and Notary’s pen resting on the empty line. |  | **Escribana:** Falta un dato. ¿Quién te enseñó? | NEW, KEY, MOTIF |
-| 4.3 | `proud` | You, from the front, with a huge smile and your arm stretched towards the door. |  | Esta vez no queda en blanco.<br>Señalás la puerta, con orgullo. | NEW ×2, KEY |
-| 4.4 | `silence` | The same table as in 4.1. All four look at the door. Notary’s pen has stopped in the air, and Minstrel’s hand is flat on his strings. |  | Nadie dice nada.<br>A Escribana, la lapicera se le queda en el aire. | NEW, KEY, MOTIF |
-| 4.5 | `beret` | From behind the two of them: Rock, small in the bright door, touches his beret. Pilgrim holds Notary’s arm. |  | Roca se toca la boina. Ellas no se acercan.<br>**Promesera:** Dejalo. Si quiere hablar, sabe dónde estamos. | DONE, KEY, MOTIF |
-| 4.6 | `writes` | Very near: Notary writes on the line, and her other hand covers it. |  | Escribana completa el renglón.<br>No te deja ver qué puso. | NEW, KEY, MOTIF |
-| 5.1 | `gone` | In the last light, his bench with nobody on it. The mate still steams, next to the suit bag. |  | Cuando volvés a mirar, la puerta está vacía.<br>Dejó el mate por la mitad. Y la funda, que no suelta nunca. | NEW, KEY, MOTIF |
-| 5.2 | `bag` | Night. You sit on the bench beside the suit bag. Its zip is a hand away from yours. |  | Todo el día, la boina ni se la tocó. Hasta que lo miraron.<br>Podrías abrir la funda. No la abrís. | NEW ×2, KEY, MOTIF |
-| 5.3 | `cardigan` | Very late, with embers in the grill. You sleep on the bench with your arms around the suit bag. Rock, in his shirt, puts his cardigan over you. |  |  | NEW ×2, KEY |
-| 5.4 | `mate` | Early morning, the same bench. You wake up under the cardigan. He sits next to you and pours a mate, looking ahead. |  | **Roca:** Se enfrió el mate. Hice otro.<br>No explica nada. Vos no preguntás. | NEW ×2, KEY |
-| 5.5 | `doorstep` | From inside the hall: you come in towards us, and Rock stays on the doorstep, in his cardigan, with the suit bag on his shoulder. |  | **Roca:** Se acabaron las rápidas. Ahora, clásicas.<br>Él se queda en la puerta. | NEW ×2 |
+| 4.2 | `again` | Very near: your form on the green felt, and Notary’s pen resting on the empty line. |  | **Escribana:** Falta un dato. ¿Quién te enseñó? | DONE, KEY, MOTIF |
+| 4.3 | `proud` | You, from the front, with a huge smile and your arm stretched towards the door. |  | Esta vez no queda en blanco.<br>Señalás la puerta, con orgullo. | DONE ×2, KEY |
+| 4.4 | `beret` | From behind the two of them: Rock, small in the bright door, touches his beret. Pilgrim holds Notary’s arm. |  | Nadie dice nada.<br>Roca se toca la boina. Ellas no se acercan.<br>**Promesera:** Dejalo. Si quiere hablar, sabe dónde estamos. | DONE, KEY, MOTIF |
+| 5.1 | `gone` | In the last light, his bench with nobody on it. The mate still steams, next to the suit bag. |  | Cuando volvés a mirar, la puerta está vacía.<br>Dejó el mate por la mitad. Y la funda, que no suelta nunca. | DONE, KEY, MOTIF |
+| 5.2 | `bag` | Night. You sit on the bench beside the suit bag. Its zip is a hand away from yours. |  | Todo el día, la boina ni se la tocó. Hasta que lo miraron.<br>Podrías abrir la funda. No la abrís. | DONE ×2, KEY, MOTIF |
+| 5.3 | `cardigan` | Very late. You sleep on the bench, on your suitcase, with the suit bag at your back. Rock, in his shirt, leans over and puts his cardigan over you. |  |  | DONE ×2, KEY |
+| 5.4 | `doorstep` | Morning. Last night’s mate is still on the bench. Rock stands behind it in his cardigan, with a new one, and you walk to the door with your suitcase. |  | **Roca:** Se enfrió el mate. Hice otro.<br>No explica nada. Vos no preguntás.<br>**Roca:** Se acabaron las rápidas. Ahora, clásicas.<br>Él se queda afuera. | DONE ×2, KEY |
 
-**DONE** is a drawing that the app already has and that stays as it is.
-`cardigan` is drawn again because the old one is at the asado: its pose stays, and the place changes.
-The music: `journey` from 0.1. `match` from 3.1, with `silence` in 3.4 and the match again from 3.5. `rock` from 4.1, with `silence` from 4.4. `master` from 5.1. `match` in 5.5.
+**DONE** is a drawing that the app has: every one of them, for Rookie. **×2** is still missing for Novice.
+`tree`, `cardigan` and `doorstep` are put together from other drawings of the chapter, so their place matches them line by line.
+The music: `journey` from 0.1. `asado`, a chacarera, from 3.1, with `silence` in 3.4, and `match` from 3.5. `rock` from 4.1, with `silence` in 4.4. `master` from 5.1. `match` in 5.4.
 
 Rookie is the player in the first pictures, so the one who waves in 0.1 is Novice.
 The prompts to draw it follow [story-prompts.md](story-prompts.md).
@@ -732,13 +727,13 @@ Each one gets a reference sheet before the drawings start.
 | Part | Drawings | NEW | REUSE | Files still to make |
 | --- | --- | --- | --- | --- |
 | Chapter 1 | 32 | done for Rookie | | 19, Novice’s |
-| Chapter 2 | 24 | 16, and 8 done for Rookie | | 16, and 14 of Novice’s |
+| Chapter 2 | 21 | done for Rookie | | 13, Novice’s |
 | Chapter 3 | 37 | done for Rookie | | 22, Novice’s |
 | Chapter 4 | 26 | done for Rookie | | 18, Novice’s |
 | Chapter 5 | 28 | done for Rookie | | 12, Novice’s |
 | Chapter 6 | 39 | done for Rookie | | 15, Novice’s |
 | Three interludes | 12 | 9 | 3 | 21 |
-| Total | 198 | 25 | 3 | 137 |
+| Total | 195 | 9 | 3 | 120 |
 
 - **Files** counts Rookie’s and Novice’s versions apart. The second is made by editing the first: the same picture with the other avatar in it.
 - **Clothes** don’t multiply anything: each chapter is seen at one point of the story, so you wear one outfit in it.

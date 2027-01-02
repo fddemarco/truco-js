@@ -38,7 +38,7 @@ Tie-breaks and series always go by the rulebook.
 There are six, each shown once.
 
 - **Chapter 1**, before the Neighborhood, in two parts with Rock's lesson between them.
-- **Chapter 2**, before the Provincial, as soon as it opens: the trip, the table under the ombú and the town.
+- **Chapter 2**, before the Provincial, as soon as it opens: the trip, the sign-up, the day of quick matches and the night before the finals.
 - **Chapter 3**, in six parts ([the UI decision](ui-decisions/2027-01-01-the-national-is-told-region-by-region.md)):
   - before the National, the sign-up for the five regions at once, the Five Flores and the train;
   - on arriving at each region, before its Flor: what is played there, a table with the locals, and who waits. Ushuaia's has the bar in the snow.
