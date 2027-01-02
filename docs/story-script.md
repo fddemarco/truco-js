@@ -245,27 +245,28 @@ You learn to see a hesitation, you see them everywhere, and an itch nearly sends
 - **On the misted window:** the score drawn with a finger, in the same squares with a diagonal: a long row on his side and nothing on yours. Behind them, cows, a windmill and a wire fence.
 - **How we see it:** 0.1 from the platform, with the pupil’s waving arm in front. 1.1 from the aisle. 1.2 very near the glass: your reflection, and the fields through it.
 
-### The town and its hall (1.3 to 2.3, and 4.1 to 4.4)
+### The town and its hall (1.3 to 2.3, 4.1 to 4.4, and 5.5)
 
-- **Hour and light:** a clear morning for the sign-up. For the finalists, late afternoon, still full daylight, with long patches of sun on the floor.
+- **Hour and light:** a clear morning for the sign-up. For the finalists, late afternoon, still full daylight, with long patches of sun on the floor. Early morning again in 5.5.
 - **Outside:** the hall is the largest building, tall and white, art deco, with a clock. Over its door hangs a white cloth with the name IGNITRO, and strings of small flags cross the street.
 - **Inside:** a wide room with a wooden floor, a stage with its red curtain closed, tall windows on the right and rows of tables. The door to the yard is on the left, at the back.
 - **The desk:** near the door, with piles of forms, an ink pad, a stamp and a glass with pens. For the finalists, one table with green felt takes its place.
+- **The bell:** it hangs inside, from a beam near us. Whoever rings it is only a hand with a blue bandana.
 - **The form:** ruled lines with a scribble on each, except one. There is nothing to read on it, and the empty line is always the last.
 - **People:** Notary, with a bun, sharp glasses and a purple suit. Pilgrim, in a pale shawl, with her braided crown and its ribbons. Minstrel, with a black hat, a blue neckerchief and his guitar. Scout, with a brown hat, a white beard and a red poncho.
-- **Rock never goes in:** he is on the other side of the door in 2.2, 4.4 and 5.4. Chapter 4 says why.
-- **How we see it:** 1.3 from high over the street. 1.4 over the shoulders of you two. 2.1 from your side of the desk, looking at her. 2.2 over your shoulder, with the door at the back. 2.3 very near the form. 4.1 from your place at the table. 4.2 very near the form, as in 2.3. 4.3 from the table, looking at you. 4.4 from behind Notary and Pilgrim.
+- **Rock never goes in:** he is on the other side of the door in 2.2, 4.4 and 5.5. Chapter 4 says why.
+- **How we see it:** 1.3 from high over the street. 1.4 over the shoulders of you two. 2.1 from your side of the desk, looking at her. 2.2 over your shoulder, with the door at the back. 2.3 very near the form. 4.1 from your place at the table. 4.2 very near the form, as in 2.3. 4.3 from the table, looking at you. 4.4 from behind Notary and Pilgrim. 5.5 from under the bell, with the door on the left and the table in the middle.
 
-### The yard behind the hall (3.1 to 3.4, and 5.1 to 5.5)
+### The yard behind the hall (3.1 to 3.4, and 5.1 to 5.4)
 
-- **Hour and light:** midday in 3.1 to 3.4, with the sun in spots through the leaves. Last light in 5.1, blue night in 5.2, late night in 5.3, and a clear morning in 5.4 and 5.5. By night, only the lamp over the door and the light inside the hall.
-- **On the left and at the back:** a big leafy tree, a hedge, a low wall and crates. The bell hangs from a wooden post at the near left.
+- **Hour and light:** midday in 3.1 to 3.4, with the sun in spots through the leaves. Last light in 5.1, blue night in 5.2, late night in 5.3, and a clear morning in 5.4. By night, only the lamp over the door and the light inside the hall.
+- **On the left and at the back:** a big leafy tree, a hedge, a low wall and crates.
 - **On the right:** the back of the hall, of red brick, with a brown double door and two windows. At the near right, a brick grill.
 - **The tables:** wooden, with benches, as many as fit under the trees. On each, a deck and the matches of the score.
 - **Rock’s bench:** apart from the tables, in front of the door. On it, his mate and the suit bag laid flat.
 - **The air:** white fluff from the trees floats in every drawing of the day.
 - **People:** strangers of all ages with round white faces, in plain clothes of many colours. **The first rival:** only a hand, with a striped cuff. **The four of 3.3:** a bald man in blue, a woman with brown curls in orange, the man of the red cap, with a big moustache and a green shirt, and a young man in yellow with a green cap.
-- **How we see it:** 3.1 from the near corner, as in 5.5, with the whole yard ahead. 3.2 very near his hand. 3.3 four faces, in panels. 3.4 low, over the table, with the card huge. 5.1 from the tables, near the bench. 5.2 the same, by night. 5.3 and 5.4 the same again: only the light and the people change. 5.5 from under the bell.
+- **How we see it:** 3.1 from the near corner, with the whole yard ahead. 3.2 very near his hand. 3.3 four faces, in panels. 3.4 low, over the table, with the card huge. 5.1 from the tables, near the bench. 5.2 the same, by night. 5.3 and 5.4 the same again: only the light and the people change.
 
 ### What happens in each drawing
 
@@ -290,11 +291,11 @@ You learn to see a hesitation, you see them everywhere, and an itch nearly sends
 | 5.1 | `gone` | In the last light, his bench with nobody on it. The mate still steams, next to the suit bag. |  | Cuando volvés a mirar, la puerta está vacía.<br>Dejó el mate por la mitad. Y la funda, que no suelta nunca. | DONE, KEY, MOTIF |
 | 5.2 | `bag` | Night. You sit on the bench beside the suit bag. Its zip is a hand away from yours. |  | Todo el día, la boina ni se la tocó. Hasta que lo miraron.<br>Podrías abrir la funda. No la abrís. | DONE ×2, KEY, MOTIF |
 | 5.3 | `cardigan` | Very late. You sleep on the bench, on your suitcase, with the suit bag at your back. Rock, in his shirt, leans over and puts his cardigan over you. |  |  | DONE ×2, KEY |
-| 5.4 | `doorstep` | Morning. Last night’s mate is still on the bench. Rock stands behind it in his cardigan, with a new one, and his eyes follow you: you walk to the door with your suitcase, your back to us. |  | **Roca:** Se enfrió el mate. Hice otro.<br>No explica nada. Vos no preguntás. | DONE ×2, KEY |
-| 5.5 | `bell` | A hand rings the bell. In the yard, everybody turns to it, and so do you. |  | La campana. Empiezan las finales.<br>**Roca:** Se acabaron las rápidas. Ahora, clásicas.<br>Él se queda afuera. | DONE ×2, KEY |
+| 5.4 | `doorstep` | Morning. You have just woken up on the bench, beside last night’s mate. Rock, in his cardigan again, leans over the backrest and hands you a new one, and looks the other way. |  | **Roca:** Se enfrió el mate. Hice otro.<br>No explica nada. Vos no preguntás. | DONE ×2, KEY |
+| 5.5 | `bell` | Inside the hall, a hand rings the bell. The four finalists wait at the green table, with one empty chair. You have just come in with your suitcase, and you look back: Rock is at the door, on the side of the yard, with his mate. |  | La campana. Empiezan las finales.<br>**Roca:** Se acabaron las rápidas. Ahora, clásicas.<br>Él se queda afuera. | DONE ×2, KEY |
 
 **DONE** is a drawing that the app has: every one of them, for Rookie. **×2** is still missing for Novice.
-`tree`, `cardigan` and `doorstep` are put together from other drawings of the chapter, so their place matches them line by line.
+`tree` and `cardigan` are put together from other drawings of the chapter, so their place matches them line by line.
 The music: `journey` from 0.1. `asado`, a chacarera, from 3.1, with `silence` in 3.4. `rock` from 4.1, with `silence` in 4.4. `master` from 5.1. `match` in 5.5.
 
 Rookie is the player in the first pictures, so the one who waves in 0.1 is Novice.

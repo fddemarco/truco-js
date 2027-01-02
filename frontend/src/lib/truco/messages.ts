@@ -164,11 +164,12 @@ const messages = gameMessages({
     "truco.comic.road.doorstep.0": "Se enfrió el mate. Hice otro.",
     "truco.comic.road.doorstep.1": "No explica nada. Vos no preguntás.",
     "truco.comic.road.doorstep.alt":
-      "De mañana, vas hacia la puerta con tu valija. Roca toma mate detrás del banco.",
+      "A la mañana, en el banco, Roca te alcanza un mate nuevo y mira para otro lado.",
     "truco.comic.road.bell.0": "La campana. Empiezan las finales.",
     "truco.comic.road.bell.1": "Se acabaron las rápidas. Ahora, clásicas.",
     "truco.comic.road.bell.2": "Él se queda afuera.",
-    "truco.comic.road.bell.alt": "Una mano toca una campana, y todos se levantan de la mesa.",
+    "truco.comic.road.bell.alt":
+      "Una mano toca la campana del salón. Los cuatro finalistas esperan en la mesa, y Roca mira desde afuera.",
     "truco.comic.ushuaia.call": "¡TRUCO!",
     "truco.comic.tucuman.whisper": "truco",
     "truco.comic.ushuaia.accepts": "Quiero.",
@@ -1043,11 +1044,12 @@ const messages = gameMessages({
     "truco.comic.road.doorstep.0": "The mate got cold. I made another.",
     "truco.comic.road.doorstep.1": "He explains nothing. You don't ask.",
     "truco.comic.road.doorstep.alt":
-      "In the morning, you walk to the door with your suitcase. Rock drinks mate behind the bench.",
+      "In the morning, on the bench, Rock hands you a new mate and looks the other way.",
     "truco.comic.road.bell.0": "The bell. The finals are starting.",
     "truco.comic.road.bell.1": "No more quick ones. Now, classics.",
     "truco.comic.road.bell.2": "He stays outside.",
-    "truco.comic.road.bell.alt": "A hand rings a bell, and everybody gets up from the table.",
+    "truco.comic.road.bell.alt":
+      "A hand rings the bell of the hall. The four finalists wait at the table, and Rock watches from outside.",
     "truco.comic.ushuaia.call": "¡TRUCO!",
     "truco.comic.tucuman.whisper": "truco",
     "truco.comic.ushuaia.accepts": "Quiero.",

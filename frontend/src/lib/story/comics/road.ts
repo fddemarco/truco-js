@@ -87,12 +87,14 @@ export const ROAD: Shot[] = [
     wide: [{ z: 1 }, { x: 0.45, y: 0.55, z: 1.3 }],
     slow: 6,
   },
+  { id: "doorstep", says: ["rock", null], enter: "fade", tall: [0.35, 0.45], slow: 4 },
+  // On a phone, first the bell, and then who stays at the door.
   {
-    id: "doorstep",
-    says: ["rock", null],
-    enter: "fade",
-    tall: [0.3, 0.85],
-    slow: 6,
+    id: "bell",
+    says: [null, "rock", null],
+    music: "match",
+    enter: "flash",
+    tall: [0.8, 0],
+    slow: 5,
   },
-  { id: "bell", says: [null, "rock", null], music: "match", enter: "flash", tall: [0.05, 0.4] },
 ];
