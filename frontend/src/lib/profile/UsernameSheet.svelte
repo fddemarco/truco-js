@@ -6,7 +6,7 @@
   import Sheet from "$lib/setup/Sheet.svelte";
   import { closeSheets } from "$lib/setup/sheets";
   import Fosforos from "$lib/shop/Fosforos.svelte";
-  import { purse } from "$lib/shop/purse.svelte";
+  import { isDimmed, offeredFor } from "$lib/shop/short";
   import { rename, renamePrice, tidy, usernamePrice } from "./username";
 
   // Another username, with what it costs on its button: pressing it is the only question asked.
@@ -16,6 +16,7 @@
 
   async function submit(event: SubmitEvent) {
     event.preventDefault();
+    if (offeredFor(price)) return;
     if (await rename(name)) closeSheets();
   }
 </script>
@@ -41,7 +42,7 @@
       <button
         form="username"
         class="btn btn-primary min-h-12 items-center justify-center gap-3 text-base"
-        disabled={same || price > purse.fosforos}
+        disabled={same || isDimmed(price)}
         >{t("profile.renameDo")}{#if price}<Fosforos n={price} />{/if}</button
       >
       <AccountTrouble />

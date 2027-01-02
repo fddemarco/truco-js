@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { ACHIEVEMENTS } from "$lib/achievements/award";
+  import { ACHIEVEMENTS, isWaiting } from "$lib/achievements/award";
   import { flags } from "$lib/flags";
   import { GAMES, tileCards } from "$lib/games";
   import { playersText, t } from "$lib/i18n.svelte";
@@ -75,6 +75,7 @@
             title={t("achievements.title")}
             hint={t("achievements.homeHint")}
             icon="trophy"
+            waiting={isWaiting(game) ? t("achievements.waiting") : undefined}
             href="{base}/achievements"
           />
         {/if}

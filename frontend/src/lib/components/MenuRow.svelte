@@ -3,6 +3,7 @@
   import { t } from "$lib/i18n.svelte";
   import type { IconName } from "$lib/icons";
   import Icon from "./Icon.svelte";
+  import Waiting from "./Waiting.svelte";
 
   /**
    * One row of a menu: icon, title, a line under it (what it holds or is set to now) and a
@@ -16,10 +17,12 @@
     href?: string;
     onclick?: () => void;
     soon?: boolean;
+    /** What waits for the player behind it, said by a mark on its icon. */
+    waiting?: string;
     /** Replaces the icon, e.g. the player's portrait. */
     lead?: Snippet;
   }
-  let { title, hint, icon, href, onclick, soon = false, lead }: Props = $props();
+  let { title, hint, icon, href, onclick, soon = false, waiting, lead }: Props = $props();
 
   const base =
     "group flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left transition focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-500";
@@ -30,9 +33,10 @@
     {@render lead()}
   {:else if icon}
     <span
-      class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-indigo-700"
+      class="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-indigo-700"
     >
       <Icon name={icon} />
+      {#if waiting}<Waiting label={waiting} />{/if}
     </span>
   {/if}
   <span class="min-w-0 flex-1">
